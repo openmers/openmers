@@ -75,6 +75,17 @@ describe("OutboxPage", () => {
     expect(screen.queryByRole("button", { name: "Requeue" })).not.toBeInTheDocument()
   })
 
+  it("shows a notice instead of querying for a channel-bound admin", async () => {
+    const api = mockApi({
+      "admin.me": me(["outbox:read"], []),
+      "admin.outbox.list": rows,
+    })
+    renderApp("/settings/outbox?embedded=1")
+
+    expect(await screen.findByText("Requires access to all channels.")).toBeInTheDocument()
+    expect(api.callsTo("admin.outbox.list")).toHaveLength(0)
+  })
+
   it("hides Requeue without outbox:write", async () => {
     mockApi({
       "admin.me": me(["outbox:read"]),

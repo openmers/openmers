@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm"
+import { type SQL, sql } from "drizzle-orm"
 import { type Platform, sqlStatement } from "../../../platform"
 // direct file import: checkout's index re-exports the reconcile job, which imports payments
 import { METHOD_MISMATCH_ACTION } from "../../checkout/settle/checkPayment"
@@ -23,6 +23,8 @@ export type ListMethodMismatchesInput = {
   channelId: number
   /** The order's own mismatches; absent lists those whose reservation has no order. */
   orderPublicId?: string
+  /** Subquery of the reservation ids the caller may see (a record policy); absent means all. */
+  reservationIds?: SQL
   limit?: number
 }
 
@@ -54,6 +56,7 @@ export async function listMethodMismatches(
       WHERE a."action" = ${METHOD_MISMATCH_ACTION}
         AND a."channel_id" = ${input.channelId}
         AND ${order}
+        AND ${input.reservationIds ? sql`r."id" IN ${input.reservationIds}` : sql`1 = 1`}
       ORDER BY a."created_at" DESC, a."seq" DESC
       LIMIT ${input.limit ?? 50}`),
   ])

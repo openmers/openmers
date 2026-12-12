@@ -25,9 +25,11 @@ const railTip =
 
 /** Dark main sidebar; collapses to an icon rail while a Settings screen is open. */
 export function Sidebar() {
-  const { can } = usePermissions()
+  const { can, canGlobal } = usePermissions()
   const collapsed = useInSettings()
-  const shown = navItems.filter((item) => can(item.permission))
+  const visible = (item: NavItem) =>
+    item.global ? canGlobal(item.permission) : can(item.permission)
+  const shown = navItems.filter(visible)
   const main = shown.filter((item) => !isSettings(item))
   const firstSetting = shown.find(isSettings)
   const label = cn(collapsed && "sr-only")
@@ -104,11 +106,13 @@ export function Sidebar() {
 
 /** Second panel listing the Settings entries; rendered only while a Settings screen is open. */
 export function SettingsNav() {
-  const { can } = usePermissions()
+  const { can, canGlobal } = usePermissions()
   const [filter, setFilter] = useState("")
   const needle = filter.trim().toLowerCase()
+  const visible = (item: NavItem) =>
+    item.global ? canGlobal(item.permission) : can(item.permission)
   const items = navItems.filter(
-    (item) => isSettings(item) && can(item.permission) && item.label.toLowerCase().includes(needle),
+    (item) => isSettings(item) && visible(item) && item.label.toLowerCase().includes(needle),
   )
   return (
     <nav

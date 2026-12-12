@@ -1,4 +1,5 @@
 import { contract, RpcError } from "@openmers/contract"
+import { canGrant } from "@openmers/core"
 import { Hono } from "hono"
 import { guardOf } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
@@ -12,6 +13,10 @@ export const meRoutes = new Hono<RpcEnv>().post("/me", guardOf(contract.admin.me
     {
       admin: { id: admin.publicId, name: admin.name, email: admin.email },
       permissions: [...admin.permissions].sort(),
+      // Installation-wide state needs `null`-channel grants, like the API gates in `globalAccess.ts`.
+      globalPermissions: [...admin.permissions]
+        .filter((permission) => canGrant(admin.assignments, [], null, permission))
+        .sort(),
       timezone: c.var.rpc.ctx.channel.timezone,
     },
     200,

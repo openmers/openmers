@@ -100,12 +100,15 @@ describe("admin authentication", () => {
     const body = (await me.json()) as {
       admin: { id: string; email: string }
       permissions: string[]
+      globalPermissions: string[]
     }
     expect(body.admin).toMatchObject({
       email: OWNER.email,
       id: expect.stringMatching(/^adm_/),
     })
     expect(body.permissions).toContain("settings:write")
+    // The owner's role is installation-wide, so the same permission counts as global.
+    expect(body.globalPermissions).toContain("settings:write")
     expect(JSON.stringify(body)).not.toMatch(/"id":\s*\d/)
   })
 

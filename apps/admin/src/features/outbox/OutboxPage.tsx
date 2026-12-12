@@ -1,6 +1,7 @@
 import {
   Alert,
   Button,
+  Container,
   createDataTableColumnHelper,
   DataTable,
   DataTablePagination,
@@ -18,6 +19,7 @@ import {
   Tabs,
   TabsList,
   TabsTrigger,
+  Text,
   toast,
   useDataTable,
 } from "@openmers/ui"
@@ -81,7 +83,7 @@ function RequeueAction({ row }: { row: Row }) {
   const [open, setOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const queryClient = useQueryClient()
-  const { can } = usePermissions()
+  const { canGlobal } = usePermissions()
   const requeue = useMutation({
     mutationFn: () => rpc.admin.outbox.requeue({ id: row.id }),
     onSuccess: () => {
@@ -92,7 +94,7 @@ function RequeueAction({ row }: { row: Row }) {
     onError: (failure) => setError(toApiError(failure).message),
   })
 
-  if (!can("outbox:write") || row.status !== "dead") return null
+  if (!canGlobal("outbox:write") || row.status !== "dead") return null
 
   return (
     <>
@@ -141,12 +143,16 @@ function RequeueAction({ row }: { row: Row }) {
 
 /** Settings → Outbox: pending, failed and dead jobs for the active channel, without payload bodies. */
 export function OutboxPage() {
+  const { canGlobal } = usePermissions()
+  // One queue for the whole installation: a channel-bound admin cannot read or requeue its rows.
+  const canRead = canGlobal("outbox:read")
   const pages = useCursorPages(OUTBOX_PAGE_SIZE)
   const [status, setStatus] = useState<OutboxStatus>("dead")
   const query = useQuery({
     ...rpc.admin.outbox.list.queryOptions({
       input: { cursor: pages.cursor, limit: OUTBOX_PAGE_SIZE, status },
     }),
+    enabled: canRead,
     placeholderData: keepPreviousData,
   })
   const instance = useDataTable({
@@ -157,6 +163,17 @@ export function OutboxPage() {
     pagination: pages.pagination(query.data?.nextCursor),
     hasNextPage: Boolean(query.data?.nextCursor),
   })
+
+  if (!canRead) {
+    return (
+      <Container className="flex flex-col gap-2">
+        <Heading level="h2">Outbox</Heading>
+        <Text size="small" className="text-muted-foreground">
+          Requires access to all channels.
+        </Text>
+      </Container>
+    )
+  }
 
   return (
     <DataTable instance={instance} className="rounded-lg bg-card shadow-elevation-card-rest">

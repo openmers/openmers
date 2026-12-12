@@ -36,6 +36,8 @@ export type NavItem = {
   to: string
   label: string
   permission?: string
+  /** Checked against permissions held on all channels, not just the request channel. */
+  global?: boolean
   group?: string
   icon?: LucideIcon
 }
@@ -81,6 +83,7 @@ export const navItems: NavItem[] = [
     to: "/settings/outbox",
     label: "Outbox",
     permission: "outbox:read",
+    global: true,
     group: "Settings",
     icon: Send,
   },

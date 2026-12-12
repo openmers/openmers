@@ -23,9 +23,9 @@ const row = {
   reply: null,
 }
 
-function base(permissions: string[]) {
+function base(permissions: string[], globalPermissions?: string[]) {
   return {
-    "admin.me": me(permissions),
+    "admin.me": me(permissions, globalPermissions),
     "admin.reviews.settings.get": () => ({ enabled: false }),
     "admin.reviews.settings.update": (input: unknown) => ({
       enabled: (input as { enabled: boolean }).enabled,
@@ -71,6 +71,16 @@ describe("ReviewsPage", () => {
     await waitFor(() =>
       expect(api.callsTo("admin.reviews.settings.update")[0]?.input).toEqual({ enabled: true }),
     )
+  })
+
+  it("disables the switch for a channel-bound admin", async () => {
+    const api = mockApi(base(["reviews:moderate", "settings:read", "settings:write"], []))
+    renderApp("/reviews?embedded=1")
+
+    const toggle = await screen.findByRole("switch", { name: "Enable reviews" })
+    expect(toggle).toBeDisabled()
+    expect(screen.getByText("Requires access to all channels.")).toBeInTheDocument()
+    expect(api.callsTo("admin.reviews.settings.update")).toHaveLength(0)
   })
 
   it("approves and rejects through the moderation endpoint", async () => {

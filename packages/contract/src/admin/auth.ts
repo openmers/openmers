@@ -109,6 +109,8 @@ export const adminMe = adminProcedure("session").output(
   z.object({
     admin: z.object({ id: z.string(), name: z.string(), email: z.string() }),
     permissions: z.array(z.string()),
+    /** Subset of `permissions` held on all channels; installation-wide settings need these. */
+    globalPermissions: z.array(z.string()),
     /** IANA zone of the request channel; the dashboard cuts "today" on it. */
     timezone: z.string(),
   }),

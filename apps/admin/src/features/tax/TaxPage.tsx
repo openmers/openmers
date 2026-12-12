@@ -43,8 +43,8 @@ function codeLabel(code: string): string {
 /** Settings → Tax: current zone rates, plus a one-click country preset that creates or updates them. */
 export function TaxPage() {
   const queryClient = useQueryClient()
-  const { can } = usePermissions()
-  const canWrite = can("settings:write")
+  const { canGlobal } = usePermissions()
+  const canWrite = canGlobal("settings:write")
   const [country, setCountry] = useState("")
   const [editing, setEditing] = useState<TaxRateTarget | null>(null)
   const categories = useQuery(rpc.admin.tax.categories.list.queryOptions({ input: {} }))
@@ -81,6 +81,11 @@ export function TaxPage() {
       <Heading level="h2" className="px-6">
         Tax
       </Heading>
+      {canWrite ? null : (
+        <Text size="small" className="px-6 text-muted-foreground">
+          Requires access to all channels.
+        </Text>
+      )}
       <ExternalTaxSection />
       {categories.error ? (
         <Alert variant="error" className="mx-6">

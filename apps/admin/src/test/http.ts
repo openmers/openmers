@@ -49,6 +49,14 @@ export const unauthenticated = () => {
   throw new ApiFail("UNAUTHENTICATED", 401)
 }
 
-export function me(permissions: string[]) {
-  return () => ({ admin: { id: "adm_1", name: "Ada", email: "ada@example.com" }, permissions })
+/**
+ * Signed-in admin. `globalPermissions` defaults to `permissions` (a global admin); pass a subset to
+ * model an admin bound to some channels only.
+ */
+export function me(permissions: string[], globalPermissions: string[] = permissions) {
+  return () => ({
+    admin: { id: "adm_1", name: "Ada", email: "ada@example.com" },
+    permissions,
+    globalPermissions,
+  })
 }

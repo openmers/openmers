@@ -19,6 +19,22 @@ describe("Sidebar", () => {
     expect(screen.queryByRole("navigation", { name: "Settings" })).not.toBeInTheDocument()
   })
 
+  it("hides the outbox entry when outbox:read is not held on all channels", async () => {
+    mockApi({ "admin.me": me(["audit:read", "outbox:read"], []) })
+    renderApp("/settings/audit?embedded=1")
+
+    const panel = await screen.findByRole("navigation", { name: "Settings" })
+    expect(within(panel).queryByRole("link", { name: "Outbox" })).not.toBeInTheDocument()
+  })
+
+  it("shows the outbox entry when outbox:read is held on all channels", async () => {
+    mockApi({ "admin.me": me(["audit:read", "outbox:read"]) })
+    renderApp("/settings/audit?embedded=1")
+
+    const panel = await screen.findByRole("navigation", { name: "Settings" })
+    expect(within(panel).getByRole("link", { name: "Outbox" })).toBeInTheDocument()
+  })
+
   it("collapses to a rail and opens the Settings panel on a Settings route", async () => {
     mockApi({ "admin.me": me(["orders:read", "channels:read", "audit:read"]) })
     renderApp("/settings/channels?embedded=1")

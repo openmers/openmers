@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm"
+import { type SQL, sql } from "drizzle-orm"
 import { type Platform, sqlStatement } from "../../../platform"
 import { OPEN_RESERVATION_STATUSES } from "../../checkout/types"
 
@@ -17,6 +17,8 @@ export type ListPendingTransfersInput = {
   channelId: number
   /** Manual methods that wait for money (`bankTransfer`); cash on delivery is excluded. */
   methodIds: readonly number[]
+  /** Subquery of the reservation ids the caller may see (a record policy); absent means all. */
+  reservationIds?: SQL
   limit?: number
 }
 
@@ -46,6 +48,7 @@ export async function listPendingTransfers(
       WHERE "channel_id" = ${input.channelId}
         AND "status" IN (${statuses})
         AND "payment_method_id" IN (${ids})
+        AND ${input.reservationIds ? sql`"id" IN ${input.reservationIds}` : sql`1 = 1`}
       ORDER BY "created_at" DESC, "public_id" DESC
       LIMIT ${input.limit ?? 100}`),
   ])

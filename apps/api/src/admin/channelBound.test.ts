@@ -72,6 +72,19 @@ describe("a channel-bound admin cannot reach other channels", () => {
     expect((await asOwner("reviews/settings/update", { enabled: false })).status).toBe(200)
   })
 
+  it("me reports global permissions separately from channel permissions", async () => {
+    const { asB, asOwner } = await twoChannels()
+    const bound = (await asB("me", undefined)).body as {
+      permissions: string[]
+      globalPermissions: string[]
+    }
+    expect(bound.permissions).toContain("settings:write")
+    expect(bound.globalPermissions).toEqual([])
+
+    const owner = (await asOwner("me", undefined)).body as { globalPermissions: string[] }
+    expect(owner.globalPermissions).toContain("settings:write")
+  })
+
   it("the outbox needs its permission on all channels", async () => {
     const t = await twoChannels()
     const ops = await wholesaleAdmin(t, "outbox_ops", ["outbox:read", "outbox:write"])

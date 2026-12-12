@@ -28,8 +28,8 @@ function ReviewsSettings() {
 
 function ReviewsSettingsForm({ enabled: saved }: { enabled: boolean }) {
   const queryClient = useQueryClient()
-  const { can } = usePermissions()
-  const canWrite = can("settings:write")
+  const { canGlobal } = usePermissions()
+  const canWrite = canGlobal("settings:write")
   const [enabled, setEnabled] = useState(saved)
 
   const save = useMutation({
@@ -52,6 +52,11 @@ function ReviewsSettingsForm({ enabled: saved }: { enabled: boolean }) {
         />
         <Text size="small">Enable reviews</Text>
       </div>
+      {canWrite ? null : (
+        <Text size="small" className="text-muted-foreground">
+          Requires access to all channels.
+        </Text>
+      )}
       <Text size="small" className="text-muted-foreground">
         Lets signed-in customers rate and review products. Turning it off hides reviews everywhere
         and answers the API with 404.

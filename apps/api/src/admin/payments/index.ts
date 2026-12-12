@@ -5,7 +5,9 @@ import {
   listMethodMismatches,
   listPendingTransfers,
   refundPayment,
+  sqlStatement,
 } from "@openmers/core"
+import { type SQL, sql } from "drizzle-orm"
 import { Hono } from "hono"
 import { fromContract, guardOf } from "../../rpc/adminRoute"
 import type { ApiContext } from "../../rpc/base"
@@ -21,12 +23,19 @@ const pendingTransfers = guardOf(contract.admin.payments.pendingTransfers)
 const methodMismatches = guardOf(contract.admin.payments.methodMismatches)
 
 /**
- * Pending transfers and mismatch rows are reservations with no order yet, so the orders policy cannot
- * match them; an admin under any orders policy sees none and cannot confirm one.
- * shortcut: all-or-nothing, upgrade by matching the policy fields against the reservation snapshot.
+ * Pending transfers and mismatch rows are reservations with no order yet, so the orders policy is
+ * evaluated against a view of the reservations shaped like the order settle() will write: channel,
+ * company and shipping region from the snapshot, never assigned. `undefined` means no policy.
+ * The casts give the view the orders columns' affinity, so comparisons behave as on `orders`.
  */
-async function unrestrictedOrders(context: ApiContext): Promise<boolean> {
-  return (await adminScope(context, "orders")).kind === "allowAll"
+async function visibleReservations(context: ApiContext): Promise<SQL | undefined> {
+  const scope = await adminScope(context, "orders")
+  if (scope.kind === "allowAll") return undefined
+  return sql`(SELECT "id" FROM (SELECT "id", "channel_id",
+      CAST(json_extract("snapshot", '$.companyId') AS INTEGER) AS "company_id",
+      CAST(json_extract("snapshot", '$.addresses.shipping.region') AS TEXT) AS "shipping_region",
+      NULL AS "assigned_admin_id"
+    FROM "checkout_reservations") AS "orders" WHERE ${scope.where})`
 }
 
 /** Admin payments (`/rpc/admin/payments/*`): capture, refund and bank-transfer confirmation. */
@@ -58,17 +67,24 @@ export const paymentsRoutes = new Hono<RpcEnv>()
     return c.json({ refund: r.refundPublicId, state: r.state }, 200)
   })
   .post("/confirmTransfer", confirmTransfer.guard, confirmTransfer.input, async (c) => {
-    if (!(await unrestrictedOrders(c.var.rpc))) throw new RpcError("NOT_FOUND")
+    const reservation = c.req.valid("json").reservation
+    const visible = await visibleReservations(c.var.rpc)
+    if (visible) {
+      const [rows = []] = await c.var.rpc.platform.batch([
+        sqlStatement(sql`SELECT 1 FROM "checkout_reservations"
+          WHERE "public_id" = ${reservation} AND "id" IN ${visible}`),
+      ])
+      if (rows.length === 0) throw new RpcError("NOT_FOUND")
+    }
     const { ctx, methodOf } = await adminCtx(c.var.rpc)
     const r = await confirmBankTransfer(ctx, {
-      reservationPublicId: c.req.valid("json").reservation,
+      reservationPublicId: reservation,
       methodOf,
     })
     return c.json({ order: r.orderPublicId, number: r.number, created: r.created }, 200)
   })
   .post("/pendingTransfers", pendingTransfers, async (c) => {
     const rpc = c.var.rpc
-    if (!(await unrestrictedOrders(rpc))) return c.json({ items: [] }, 200)
     const config = await rpc.commerce.get(rpc.now)
     const methodIds = config.payments
       .all()
@@ -77,12 +93,15 @@ export const paymentsRoutes = new Hono<RpcEnv>()
     const items = await listPendingTransfers(rpc.platform, {
       channelId: rpc.ctx.channel.id,
       methodIds,
+      reservationIds: await visibleReservations(rpc),
     })
     return c.json({ items }, 200)
   })
   .post("/methodMismatches", methodMismatches, async (c) => {
     const rpc = c.var.rpc
-    if (!(await unrestrictedOrders(rpc))) return c.json({ items: [] }, 200)
-    const items = await listMethodMismatches(rpc.platform, { channelId: rpc.ctx.channel.id })
+    const items = await listMethodMismatches(rpc.platform, {
+      channelId: rpc.ctx.channel.id,
+      reservationIds: await visibleReservations(rpc),
+    })
     return c.json({ items }, 200)
   })

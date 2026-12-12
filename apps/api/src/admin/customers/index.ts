@@ -12,7 +12,9 @@ import {
 } from "@openmers/core"
 import { Hono } from "hono"
 import { fromContract } from "../../rpc/adminRoute"
+import type { ApiContext } from "../../rpc/base"
 import type { RpcEnv } from "../../rpc/context"
+import { type Procedure, recordDenial } from "../accessScope"
 import { notesRoutes } from "./notes"
 import { tagsRoutes } from "./tags"
 import { customerProfile, customerSummary } from "./view"
@@ -27,6 +29,22 @@ const legalHold = fromContract(contract.admin.customers.setLegalHold)
 const mergePreview = fromContract(contract.admin.customers.mergePreview)
 const merge = fromContract(contract.admin.customers.merge)
 const exportData = fromContract(contract.admin.customers.exportData)
+
+/**
+ * A customer linked to several channels is one shared record, so writing it needs the permission in
+ * every linked channel, not only the request's. Customers the admin cannot see stay `NOT_FOUND`.
+ */
+async function assertCustomerWrite(context: ApiContext, procedure: Procedure, ...ids: string[]) {
+  for (const id of ids) {
+    const denial = await recordDenial(context, procedure, "customers", id)
+    if (denial === "FORBIDDEN") {
+      throw new RpcError("FORBIDDEN", {
+        message: "customer also belongs to channels you cannot manage",
+      })
+    }
+    if (denial) throw new RpcError(denial)
+  }
+}
 
 /** Admin customers (`/rpc/admin/customers/*`): thin handlers over `core`, scoped to the current channel. */
 export const customersRoutes = new Hono<RpcEnv>()
@@ -59,6 +77,12 @@ export const customersRoutes = new Hono<RpcEnv>()
   })
   .post("/merge", merge.guard, merge.input, async (c) => {
     const input = c.req.valid("json")
+    await assertCustomerWrite(
+      c.var.rpc,
+      contract.admin.customers.merge,
+      input.keepId,
+      input.mergeId,
+    )
     const { counts } = await mergeCustomers(c.var.rpc.ctx.platform, {
       keepPublicId: input.keepId,
       mergePublicId: input.mergeId,
@@ -70,6 +94,7 @@ export const customersRoutes = new Hono<RpcEnv>()
     return c.json({ ok: true as const, counts }, 200)
   })
   .post("/anonymize", anonymize.guard, anonymize.input, async (c) => {
+    await assertCustomerWrite(c.var.rpc, contract.admin.customers.anonymize, c.req.valid("json").id)
     const { changed } = await anonymizeCustomer(c.var.rpc.ctx.platform, {
       customerPublicId: c.req.valid("json").id,
       channelId: c.var.rpc.ctx.channel.id,
@@ -90,6 +115,7 @@ export const customersRoutes = new Hono<RpcEnv>()
     return c.json({ ok: true as const, changed }, 200)
   })
   .post("/disable", disable.guard, disable.input, async (c) => {
+    await assertCustomerWrite(c.var.rpc, contract.admin.customers.disable, c.req.valid("json").id)
     const { changed } = await setCustomerState(c.var.rpc.ctx.platform, {
       customerPublicId: c.req.valid("json").id,
       channelId: c.var.rpc.ctx.channel.id,
@@ -101,6 +127,7 @@ export const customersRoutes = new Hono<RpcEnv>()
     return c.json({ ok: true as const, changed }, 200)
   })
   .post("/enable", enable.guard, enable.input, async (c) => {
+    await assertCustomerWrite(c.var.rpc, contract.admin.customers.enable, c.req.valid("json").id)
     const { changed } = await setCustomerState(c.var.rpc.ctx.platform, {
       customerPublicId: c.req.valid("json").id,
       channelId: c.var.rpc.ctx.channel.id,
@@ -113,6 +140,7 @@ export const customersRoutes = new Hono<RpcEnv>()
   })
   .post("/setLegalHold", legalHold.guard, legalHold.input, async (c) => {
     const input = c.req.valid("json")
+    await assertCustomerWrite(c.var.rpc, contract.admin.customers.setLegalHold, input.id)
     const { changed } = await setLegalHold(c.var.rpc.ctx.platform, {
       customerPublicId: input.id,
       channelId: c.var.rpc.ctx.channel.id,

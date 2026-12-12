@@ -92,6 +92,22 @@ describe("Tax settings", () => {
     expect(await screen.findByText(/4 created, 0 updated, 0 unchanged/)).toBeInTheDocument()
   })
 
+  it("disables rate editing and presets for a channel-bound admin", async () => {
+    mockApi({
+      "admin.me": me(["settings:read", "settings:write"], []),
+      "admin.tax.categories.list": categories,
+      "admin.tax.external.get": external,
+      "admin.tax.presets.list": presets,
+    })
+    renderApp("/settings/tax?embedded=1")
+
+    expect(await screen.findByText("Requires access to all channels.")).toBeInTheDocument()
+    expect(
+      screen.queryByRole("button", { name: /^Edit TR Standard rate,/ }),
+    ).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Apply" })).not.toBeInTheDocument()
+  })
+
   it("hides Apply without settings:write", async () => {
     mockApi({
       "admin.me": me(["settings:read"]),
