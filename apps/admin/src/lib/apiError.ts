@@ -50,6 +50,14 @@ export function toApiError(error: unknown): ApiError {
   return { code, message: messages[code] }
 }
 
+/** Customer writes are only offered with `customers:write`, so a refusal means a shared record. */
+export function customerWriteMessage(error: unknown): string {
+  const { code, message } = toApiError(error)
+  return code === "FORBIDDEN"
+    ? "This customer also belongs to channels you cannot manage."
+    : message
+}
+
 export function apiErrorCode(error: unknown): ApiErrorCode {
   return toApiError(error).code
 }

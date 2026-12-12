@@ -14,7 +14,7 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
-import { toApiError } from "../../lib/apiError"
+import { customerWriteMessage } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 
 /**
@@ -40,7 +40,7 @@ export function CustomerStateAction({ id, state }: { id: string; state: string }
       void queryClient.invalidateQueries({ queryKey: rpc.admin.customers.list.key() })
       setOpen(false)
     },
-    onError: (failure) => setError(toApiError(failure).message),
+    onError: (failure) => setError(customerWriteMessage(failure)),
   })
 
   if (state === "anonymized") return null

@@ -1,6 +1,6 @@
 import { RpcError } from "@openmers/contract/client"
 import { describe, expect, it } from "vitest"
-import { toApiError } from "./apiError"
+import { customerWriteMessage, toApiError } from "./apiError"
 import { safeRedirect } from "./session"
 
 describe("toApiError", () => {
@@ -21,6 +21,13 @@ describe("toApiError", () => {
     const shell = new RpcError("CHANNEL_UNKNOWN", { status: 404 })
     expect(toApiError(shell).code).toBe("CHANNEL_UNKNOWN")
     expect(toApiError(new TypeError("Failed to fetch")).code).toBe("NETWORK")
+  })
+})
+
+describe("customerWriteMessage", () => {
+  it("explains a refused write on a shared customer and keeps other messages", () => {
+    expect(customerWriteMessage(new RpcError("FORBIDDEN"))).toContain("channels you cannot manage")
+    expect(customerWriteMessage(new RpcError("CONFLICT"))).toContain("changed by someone else")
   })
 })
 

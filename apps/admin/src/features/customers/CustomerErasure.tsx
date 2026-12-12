@@ -1,7 +1,7 @@
 import { Container, Heading, Switch, Text, toast } from "@openmers/ui"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
-import { toApiError } from "../../lib/apiError"
+import { customerWriteMessage } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
 
@@ -29,7 +29,7 @@ export function CustomerErasure({
         queryKey: rpc.admin.customers.get.key({ input: { id } }),
       })
     },
-    onError: (failure) => toast.error(toApiError(failure).message),
+    onError: (failure) => toast.error(customerWriteMessage(failure)),
   })
 
   return (

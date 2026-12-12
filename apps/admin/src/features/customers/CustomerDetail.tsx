@@ -26,7 +26,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { useState } from "react"
 import { RpcError, rpc } from "../../lib/api"
-import { toApiError } from "../../lib/apiError"
+import { customerWriteMessage, toApiError } from "../../lib/apiError"
 import { formatDate, formatMoney } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
 import { statusLabel } from "../../lib/statusLabel"
@@ -139,7 +139,7 @@ function anonymizeErrorMessage(error: unknown): string {
   if (error instanceof RpcError && error.code === "LEGAL_HOLD") {
     return "Customer is under legal hold"
   }
-  return toApiError(error).message
+  return customerWriteMessage(error)
 }
 
 function AnonymizeAction({ id }: { id: string }) {

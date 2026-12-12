@@ -16,7 +16,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
-import { toApiError } from "../../lib/apiError"
+import { customerWriteMessage, toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 
 const COUNT_LABELS: Record<string, string> = {
@@ -61,7 +61,7 @@ export function MergeCustomerAction({ id }: { id: string }) {
       setKeepId(null)
       void queryClient.invalidateQueries({ queryKey: rpc.admin.customers.key() })
     },
-    onError: (failure) => setError(toApiError(failure).message),
+    onError: (failure) => setError(customerWriteMessage(failure)),
   })
 
   if (!can("customers:write")) return null
