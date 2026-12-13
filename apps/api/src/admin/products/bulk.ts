@@ -3,7 +3,7 @@ import { CatalogError, createProduct, deleteProduct, upsertMany } from "@openmer
 import { Hono } from "hono"
 import { fromContract } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
-import { recordDenial } from "../accessScope"
+import { productDenial, productScope, productUpdateGate } from "./access"
 
 const createMany = fromContract(contract.admin.products.createMany)
 const upsert = fromContract(contract.admin.products.upsertMany)
@@ -31,8 +31,7 @@ export const bulkRoutes = new Hono<RpcEnv>()
     const results = await upsertMany(
       c.var.rpc.ctx,
       c.req.valid("json").items,
-      async (publicId) =>
-        !(await recordDenial(c.var.rpc, contract.admin.products.upsertMany, "products", publicId)),
+      await productUpdateGate(c.var.rpc, contract.admin.products.upsertMany),
     )
     return c.json(
       results.map((result) =>
@@ -58,12 +57,14 @@ export const bulkRoutes = new Hono<RpcEnv>()
   })
   .post("/deleteMany", removeMany.guard, removeMany.input, async (c) => {
     const results = []
+    const scope = await productScope(c.var.rpc)
     for (const [index, item] of c.req.valid("json").items.entries()) {
-      const denial = await recordDenial(
+      const denial = await productDenial(
         c.var.rpc,
         contract.admin.products.deleteMany,
         "products",
         item.publicId,
+        scope,
       )
       if (denial) {
         results.push({ ok: false as const, index, code: denial })

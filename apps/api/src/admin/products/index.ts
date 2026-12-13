@@ -10,7 +10,8 @@ import {
 import { Hono } from "hono"
 import { fromContract } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
-import { adminScope, assertRecordAccess } from "../accessScope"
+import { adminScope } from "../accessScope"
+import { assertProductAccess } from "./access"
 import { bulkRoutes } from "./bulk"
 import { digitalRoutes } from "./digital"
 import { importRoutes } from "./importCsv"
@@ -39,7 +40,7 @@ export const productsRoutes = new Hono<RpcEnv>()
   )
   .post("/get", get.guard, get.input, async (c) => {
     const { publicId } = c.req.valid("json")
-    await assertRecordAccess(c.var.rpc, contract.admin.products.get, "products", publicId)
+    await assertProductAccess(c.var.rpc, contract.admin.products.get, "products", publicId)
     const product = await getProduct(
       c.var.rpc.ctx,
       publicId,
@@ -54,19 +55,19 @@ export const productsRoutes = new Hono<RpcEnv>()
   })
   .post("/update", update.guard, update.input, async (c) => {
     const input = c.req.valid("json")
-    await assertRecordAccess(c.var.rpc, contract.admin.products.update, "products", input.publicId)
+    await assertProductAccess(c.var.rpc, contract.admin.products.update, "products", input.publicId)
     const updated = await updateProduct(c.var.rpc.ctx, input)
     return c.json({ ok: true as const, ...updated }, 200)
   })
   .post("/duplicate", duplicate.guard, duplicate.input, async (c) => {
     const { publicId } = c.req.valid("json")
-    await assertRecordAccess(c.var.rpc, contract.admin.products.duplicate, "products", publicId)
+    await assertProductAccess(c.var.rpc, contract.admin.products.duplicate, "products", publicId)
     const created = await duplicateProduct(c.var.rpc.ctx, { publicId })
     return c.json({ ok: true as const, ...created }, 200)
   })
   .post("/delete", remove.guard, remove.input, async (c) => {
     const input = c.req.valid("json")
-    await assertRecordAccess(c.var.rpc, contract.admin.products.delete, "products", input.publicId)
+    await assertProductAccess(c.var.rpc, contract.admin.products.delete, "products", input.publicId)
     const deleted = await deleteProduct(c.var.rpc.ctx, input)
     return c.json({ ok: true as const, ...deleted }, 200)
   })

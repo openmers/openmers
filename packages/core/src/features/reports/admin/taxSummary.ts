@@ -1,5 +1,5 @@
 import { channels, orders, refunds } from "@openmers/db"
-import { and, asc, eq, gt, gte, isNull, lt, ne } from "drizzle-orm"
+import { and, asc, eq, gt, gte, isNull, lt, ne, type SQL } from "drizzle-orm"
 import type { Platform } from "../../../platform"
 import { dayBounds } from "../time/dayBounds"
 import { loadOrderRates, type OrderRates, split } from "./orderRates"
@@ -31,6 +31,7 @@ async function addSales(
   channelId: number,
   start: number,
   end: number,
+  scoped: SQL | undefined,
 ): Promise<void> {
   let after = 0
   for (;;) {
@@ -44,6 +45,7 @@ async function addSales(
           gte(orders.placedAt, start),
           lt(orders.placedAt, end),
           gt(orders.id, after),
+          scoped,
         ),
       )
       .orderBy(asc(orders.id))
@@ -97,6 +99,7 @@ async function addRefunds(
   channelId: number,
   start: number,
   end: number,
+  scoped: SQL | undefined,
 ): Promise<void> {
   let after = 0
   for (;;) {
@@ -119,6 +122,7 @@ async function addRefunds(
           gte(refunds.createdAt, start),
           lt(refunds.createdAt, end),
           gt(refunds.id, after),
+          scoped,
         ),
       )
       .orderBy(asc(refunds.id))
@@ -140,14 +144,16 @@ export async function reportTaxSummary(
   p: Pick<Platform, "db">,
   channelId: number,
   input: ReportRangeInput,
+  /** Condition on `orders` (the admin's record policy); sales and refunds of other orders are left out. */
+  scoped?: SQL,
 ): Promise<TaxSummary> {
   const range = validateRange(input)
   const timezone = await loadTimezone(p, channelId)
   const start = dayBounds(range.from, timezone)[0]
   const end = dayBounds(range.to, timezone)[1]
   const buckets = new Map<string, Bucket>()
-  await addSales(p, buckets, channelId, start, end)
-  await addRefunds(p, buckets, channelId, start, end)
+  await addSales(p, buckets, channelId, start, end, scoped)
+  await addRefunds(p, buckets, channelId, start, end, scoped)
 
   const byCurrency = new Map<string, TaxSummaryRate[]>()
   for (const [key, bucket] of buckets) {

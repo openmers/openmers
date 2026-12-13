@@ -95,11 +95,25 @@ export {
   type CreateManualGroupInput,
   createManualGroup,
 } from "./groups/manual/createManualGroup"
+export { deleteManualGroup } from "./groups/manual/deleteManualGroup"
+export {
+  type ListGroupMembersInput,
+  listGroupMembers,
+} from "./groups/manual/listGroupMembers"
+export {
+  type ListManualGroupsInput,
+  listManualGroups,
+  type ManualGroupSummary,
+} from "./groups/manual/listManualGroups"
 export {
   addGroupMember,
   type GroupMemberInput,
   removeGroupMember,
 } from "./groups/manual/membership"
+export {
+  type RenameManualGroupInput,
+  renameManualGroup,
+} from "./groups/manual/renameManualGroup"
 export {
   type CompileRuleOptions,
   type Cond,

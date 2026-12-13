@@ -1,4 +1,10 @@
-import { customerChannels, customers, customerTags } from "@openmers/db"
+import {
+  customerChannels,
+  customerGroupMembers,
+  customerGroups,
+  customers,
+  customerTags,
+} from "@openmers/db"
 import { type SQL, sql } from "drizzle-orm"
 import { type AtomicStatement, type Platform, sqlStatement } from "../../../platform"
 import { CustomerError } from "../types"
@@ -24,6 +30,8 @@ export type ListAdminCustomersInput = {
   limit?: number
   /** Extra condition on `customers` (the admin's record policy); omitted means none. */
   scoped?: SQL
+  /** Only customers that are members of this manual group. */
+  groupPublicId?: string
 }
 
 export const ADMIN_CUSTOMER_PAGE_MAX = 100
@@ -66,6 +74,12 @@ export function listAdminCustomersQuery(input: ListAdminCustomersInput): AtomicS
         AND ${customerChannels.channelId} = ${input.channelId})`,
   ]
   if (input.scoped) where.push(input.scoped)
+  if (input.groupPublicId) {
+    where.push(sql`EXISTS (SELECT 1 FROM ${customerGroupMembers}
+      JOIN ${customerGroups} ON ${customerGroups.id} = ${customerGroupMembers.groupId}
+      WHERE ${customerGroupMembers.customerId} = ${customers.id}
+        AND ${customerGroups.publicId} = ${input.groupPublicId})`)
+  }
   if (input.state) where.push(sql`${customers.state} = ${input.state}`)
   const tag = input.tag?.trim().toLowerCase()
   if (tag) {

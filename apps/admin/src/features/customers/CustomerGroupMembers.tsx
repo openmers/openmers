@@ -1,0 +1,203 @@
+import {
+  Alert,
+  Badge,
+  Button,
+  FocusModal,
+  FocusModalBody,
+  FocusModalClose,
+  FocusModalContent,
+  FocusModalFooter,
+  FocusModalHeader,
+  FocusModalTitle,
+  Input,
+  Label,
+  Skeleton,
+  Text,
+  toast,
+} from "@openmers/ui"
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useState } from "react"
+import { rpc } from "../../lib/api"
+import { toApiError } from "../../lib/apiError"
+import { statusLabel } from "../../lib/statusLabel"
+
+type Group = { id: string; name: string }
+type Member = {
+  id: string
+  email: string
+  firstName: string | null
+  lastName: string | null
+  phone: string | null
+  state: string
+  createdAt: number
+}
+const nameOf = (customer: { firstName: string | null; lastName: string | null }) =>
+  [customer.firstName, customer.lastName].filter(Boolean).join(" ") || "-"
+
+/** Members of one manual group, with search-to-add and remove; the API applies channel and record scope. */
+export function CustomerGroupMembers({
+  group,
+  open,
+  canWrite,
+  onClose,
+}: {
+  group: Group | null
+  open: boolean
+  canWrite: boolean
+  onClose: () => void
+}) {
+  const queryClient = useQueryClient()
+  const [q, setQ] = useState("")
+  const id = group?.id ?? ""
+  const members = useInfiniteQuery({
+    ...rpc.admin.customers.groups.members.list.infiniteOptions({
+      input: (cursor: string | undefined) => ({ id, cursor, limit: 20 }),
+      initialPageParam: undefined as string | undefined,
+      getNextPageParam: (last) => last.nextCursor ?? undefined,
+    }),
+    enabled: open && group !== null,
+  })
+  const search = useQuery({
+    ...rpc.admin.customers.list.queryOptions({ input: { q: q.trim(), limit: 5 } }),
+    enabled: open && q.trim().length > 0,
+  })
+  const invalidate = () => {
+    void queryClient.invalidateQueries({
+      queryKey: rpc.admin.customers.groups.members.list.key(),
+    })
+    void queryClient.invalidateQueries({ queryKey: rpc.admin.customers.groups.list.key() })
+  }
+  const add = useMutation({
+    mutationFn: (customerId: string) => rpc.admin.customers.groups.members.add({ id, customerId }),
+    onSuccess: (result) => {
+      toast.success(result.changed ? "Customer added" : "Already a member")
+      setQ("")
+      invalidate()
+    },
+    onError: (error) => toast.error(toApiError(error).message),
+  })
+  const remove = useMutation({
+    mutationFn: (customerId: string) =>
+      rpc.admin.customers.groups.members.remove({ id, customerId }),
+    onSuccess: () => {
+      toast.success("Customer removed")
+      invalidate()
+    },
+    onError: (error) => toast.error(toApiError(error).message),
+  })
+  const items: Member[] = members.data?.pages.flatMap((page) => page.items) ?? []
+  const memberIds = new Set(items.map((member) => member.id))
+
+  return (
+    <FocusModal open={open} onOpenChange={(next) => !next && onClose()}>
+      <FocusModalContent>
+        <FocusModalHeader>
+          <FocusModalTitle>{group?.name ?? "Group"} members</FocusModalTitle>
+        </FocusModalHeader>
+        <FocusModalBody>
+          {canWrite ? (
+            <div className="mb-4 flex flex-col gap-2">
+              <Label htmlFor="member-search">Add a customer</Label>
+              <Input
+                id="member-search"
+                type="search"
+                placeholder="Search email, name or phone"
+                value={q}
+                onChange={(event) => setQ(event.target.value)}
+              />
+              {search.error ? (
+                <Alert variant="error">{toApiError(search.error).message}</Alert>
+              ) : null}
+              {search.data?.items
+                .filter((customer) => !memberIds.has(customer.id))
+                .map((customer) => (
+                  <div
+                    key={customer.id}
+                    className="flex items-center justify-between gap-3 rounded-md border p-2"
+                  >
+                    <div className="flex min-w-0 flex-col">
+                      <Text size="small" weight="plus" className="truncate">
+                        {customer.email}
+                      </Text>
+                      <Text size="small" className="truncate text-muted-foreground">
+                        {nameOf(customer)}
+                      </Text>
+                    </div>
+                    <Button
+                      type="button"
+                      size="small"
+                      variant="secondary"
+                      isLoading={add.isPending && add.variables === customer.id}
+                      onClick={() => add.mutate(customer.id)}
+                    >
+                      Add
+                    </Button>
+                  </div>
+                ))}
+            </div>
+          ) : null}
+          {members.error ? (
+            <Alert variant="error">{toApiError(members.error).message}</Alert>
+          ) : !members.data ? (
+            <Skeleton className="h-24 w-full" />
+          ) : items.length === 0 ? (
+            <Text size="small" className="text-muted-foreground">
+              No members visible in this view.
+            </Text>
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {items.map((member) => (
+                <li
+                  key={member.id}
+                  className="flex items-center justify-between gap-3 rounded-md border p-2"
+                >
+                  <div className="flex min-w-0 flex-col">
+                    <Text size="small" weight="plus" className="truncate">
+                      {member.email}
+                    </Text>
+                    <Text size="small" className="truncate text-muted-foreground">
+                      {nameOf(member)}
+                    </Text>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Badge size="2xsmall">{statusLabel(member.state)}</Badge>
+                    {canWrite ? (
+                      <Button
+                        type="button"
+                        size="small"
+                        variant="danger"
+                        isLoading={remove.isPending && remove.variables === member.id}
+                        onClick={() => remove.mutate(member.id)}
+                      >
+                        Remove
+                      </Button>
+                    ) : null}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          {members.hasNextPage ? (
+            <Button
+              type="button"
+              size="small"
+              variant="secondary"
+              className="mt-3"
+              isLoading={members.isFetchingNextPage}
+              onClick={() => members.fetchNextPage()}
+            >
+              Load more
+            </Button>
+          ) : null}
+        </FocusModalBody>
+        <FocusModalFooter>
+          <FocusModalClose asChild>
+            <Button type="button" variant="secondary">
+              Close
+            </Button>
+          </FocusModalClose>
+        </FocusModalFooter>
+      </FocusModalContent>
+    </FocusModal>
+  )
+}

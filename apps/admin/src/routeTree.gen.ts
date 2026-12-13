@@ -28,6 +28,7 @@ import { Route as AppCollectionsCollectionIdRouteImport } from './routes/_app/co
 import { Route as AppCollectionsNewRouteImport } from './routes/_app/collections/new'
 import { Route as AppCustomersIndexRouteImport } from './routes/_app/customers/index'
 import { Route as AppCustomersCustomerIdRouteImport } from './routes/_app/customers/$customerId'
+import { Route as AppCustomersGroupsRouteImport } from './routes/_app/customers/groups'
 import { Route as AppMediaIndexRouteImport } from './routes/_app/media/index'
 import { Route as AppOrdersIndexRouteImport } from './routes/_app/orders/index'
 import { Route as AppOrdersOrderIdRouteImport } from './routes/_app/orders/$orderId'
@@ -174,6 +175,11 @@ const AppCustomersIndexRoute = AppCustomersIndexRouteImport.update({
 const AppCustomersCustomerIdRoute = AppCustomersCustomerIdRouteImport.update({
   id: '/customers/$customerId',
   path: '/customers/$customerId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCustomersGroupsRoute = AppCustomersGroupsRouteImport.update({
+  id: '/customers/groups',
+  path: '/customers/groups',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMediaIndexRoute = AppMediaIndexRouteImport.update({
@@ -470,6 +476,7 @@ export interface FileRoutesByFullPath {
   '/collections/$collectionId': typeof AppCollectionsCollectionIdRoute
   '/collections/new': typeof AppCollectionsNewRoute
   '/customers/$customerId': typeof AppCustomersCustomerIdRoute
+  '/customers/groups': typeof AppCustomersGroupsRoute
   '/orders/$orderId': typeof AppOrdersOrderIdRoute
   '/pages/$pageId': typeof AppPagesPageIdRoute
   '/pages/new': typeof AppPagesNewRoute
@@ -542,6 +549,7 @@ export interface FileRoutesByTo {
   '/collections/$collectionId': typeof AppCollectionsCollectionIdRoute
   '/collections/new': typeof AppCollectionsNewRoute
   '/customers/$customerId': typeof AppCustomersCustomerIdRoute
+  '/customers/groups': typeof AppCustomersGroupsRoute
   '/orders/$orderId': typeof AppOrdersOrderIdRoute
   '/pages/$pageId': typeof AppPagesPageIdRoute
   '/pages/new': typeof AppPagesNewRoute
@@ -617,6 +625,7 @@ export interface FileRoutesById {
   '/_app/collections/$collectionId': typeof AppCollectionsCollectionIdRoute
   '/_app/collections/new': typeof AppCollectionsNewRoute
   '/_app/customers/$customerId': typeof AppCustomersCustomerIdRoute
+  '/_app/customers/groups': typeof AppCustomersGroupsRoute
   '/_app/orders/$orderId': typeof AppOrdersOrderIdRoute
   '/_app/pages/$pageId': typeof AppPagesPageIdRoute
   '/_app/pages/new': typeof AppPagesNewRoute
@@ -691,6 +700,7 @@ export interface FileRouteTypes {
     | '/collections/$collectionId'
     | '/collections/new'
     | '/customers/$customerId'
+    | '/customers/groups'
     | '/orders/$orderId'
     | '/pages/$pageId'
     | '/pages/new'
@@ -763,6 +773,7 @@ export interface FileRouteTypes {
     | '/collections/$collectionId'
     | '/collections/new'
     | '/customers/$customerId'
+    | '/customers/groups'
     | '/orders/$orderId'
     | '/pages/$pageId'
     | '/pages/new'
@@ -837,6 +848,7 @@ export interface FileRouteTypes {
     | '/_app/collections/$collectionId'
     | '/_app/collections/new'
     | '/_app/customers/$customerId'
+    | '/_app/customers/groups'
     | '/_app/orders/$orderId'
     | '/_app/pages/$pageId'
     | '/_app/pages/new'
@@ -1038,6 +1050,13 @@ declare module '@tanstack/react-router' {
       path: '/customers/$customerId'
       fullPath: '/customers/$customerId'
       preLoaderRoute: typeof AppCustomersCustomerIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/customers/groups': {
+      id: '/_app/customers/groups'
+      path: '/customers/groups'
+      fullPath: '/customers/groups'
+      preLoaderRoute: typeof AppCustomersGroupsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/media/': {
@@ -1423,6 +1442,7 @@ interface AppRouteChildren {
   AppCollectionsCollectionIdRoute: typeof AppCollectionsCollectionIdRoute
   AppCollectionsNewRoute: typeof AppCollectionsNewRoute
   AppCustomersCustomerIdRoute: typeof AppCustomersCustomerIdRoute
+  AppCustomersGroupsRoute: typeof AppCustomersGroupsRoute
   AppOrdersOrderIdRoute: typeof AppOrdersOrderIdRoute
   AppPagesPageIdRoute: typeof AppPagesPageIdRoute
   AppPagesNewRoute: typeof AppPagesNewRoute
@@ -1489,6 +1509,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCollectionsCollectionIdRoute: AppCollectionsCollectionIdRoute,
   AppCollectionsNewRoute: AppCollectionsNewRoute,
   AppCustomersCustomerIdRoute: AppCustomersCustomerIdRoute,
+  AppCustomersGroupsRoute: AppCustomersGroupsRoute,
   AppOrdersOrderIdRoute: AppOrdersOrderIdRoute,
   AppPagesPageIdRoute: AppPagesPageIdRoute,
   AppPagesNewRoute: AppPagesNewRoute,

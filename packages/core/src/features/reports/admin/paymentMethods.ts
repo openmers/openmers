@@ -1,5 +1,5 @@
 import { channels, orders, paymentMethods, payments } from "@openmers/db"
-import { and, eq, gte, inArray, lt, ne, sql } from "drizzle-orm"
+import { and, eq, gte, inArray, lt, ne, type SQL, sql } from "drizzle-orm"
 import type { Platform } from "../../../platform"
 import { dayBounds } from "../time/dayBounds"
 import { validateRange } from "./range"
@@ -29,6 +29,8 @@ export async function reportPaymentMethods(
   p: Pick<Platform, "db">,
   channelId: number,
   input: ReportRangeInput,
+  /** Condition on `orders` (the admin's record policy); orders outside it are left out. */
+  scoped?: SQL,
 ): Promise<PaymentMethodSales> {
   const range = validateRange(input)
   const timezone = await loadTimezone(p, channelId)
@@ -54,6 +56,7 @@ export async function reportPaymentMethods(
         eq(payments.state, "settled"),
         gte(orders.placedAt, start),
         lt(orders.placedAt, end),
+        scoped,
       ),
     )
     .groupBy(payments.currency, paymentMethods.id)

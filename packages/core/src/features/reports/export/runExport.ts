@@ -8,6 +8,7 @@ import { dayBounds } from "../time/dayBounds"
 import { REPORT_EXPORT_CLEANUP_EVENT } from "./events"
 import { loaderFor } from "./loaders"
 import { collectCsv } from "./readers"
+import { requesterHasPolicy } from "./requesterPolicy"
 import { type ExportKind, isExportKind, RANGE_KINDS, type ReportExportPayload } from "./types"
 
 /** Hard row cap for one export file; the e-mail reports a truncated file instead of cutting silently. */
@@ -84,6 +85,8 @@ export const runReportExport: JobHandler = async (job, ctx) => {
   const p = ctx.platform
   const admin = await loadActiveAdmin(p, payload.adminUserId)
   if (!admin) return
+  // A policy added after the request: the loaders read unscoped, so nothing is exported.
+  if (await requesterHasPolicy(p, payload.adminUserId, payload.kind)) return
   const channel = await loadChannel(p, payload.channelId)
   if (!channel) return
 

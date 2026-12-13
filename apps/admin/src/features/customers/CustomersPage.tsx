@@ -1,5 +1,6 @@
 import {
   Alert,
+  buttonVariants,
   createDataTableColumnHelper,
   createDataTableCommandHelper,
   DataTable,
@@ -13,7 +14,7 @@ import {
   useDataTable,
 } from "@openmers/ui"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import { useNavigate } from "@tanstack/react-router"
+import { Link, useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
@@ -100,6 +101,12 @@ export function CustomersPage() {
     <DataTable instance={instance} className="rounded-lg bg-card shadow-elevation-card-rest">
       <DataTableToolbar className="flex-wrap gap-2">
         <Heading level="h2">Customers</Heading>
+        <Link
+          to="/customers/groups"
+          className={buttonVariants({ variant: "secondary", size: "small" })}
+        >
+          Groups
+        </Link>
         <CustomerTagManager />
         <CustomerFilters
           state={state}

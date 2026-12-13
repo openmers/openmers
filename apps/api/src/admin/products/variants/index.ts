@@ -3,7 +3,7 @@ import { addVariant, changeUnitFactor, removeVariant, updateVariant } from "@ope
 import { Hono } from "hono"
 import { fromContract } from "../../../rpc/adminRoute"
 import type { RpcEnv } from "../../../rpc/context"
-import { assertRecordAccess } from "../../accessScope"
+import { assertProductAccess } from "../access"
 
 const create = fromContract(contract.admin.products.variants.create)
 const update = fromContract(contract.admin.products.variants.update)
@@ -17,7 +17,7 @@ const changeFactor = fromContract(contract.admin.products.variants.changeUnitFac
 export const variantsRoutes = new Hono<RpcEnv>()
   .post("/create", create.guard, create.input, async (c) => {
     const input = c.req.valid("json")
-    await assertRecordAccess(
+    await assertProductAccess(
       c.var.rpc,
       contract.admin.products.variants.create,
       "products",
@@ -28,7 +28,7 @@ export const variantsRoutes = new Hono<RpcEnv>()
   })
   .post("/update", update.guard, update.input, async (c) => {
     const input = c.req.valid("json")
-    await assertRecordAccess(
+    await assertProductAccess(
       c.var.rpc,
       contract.admin.products.variants.update,
       "variants",
@@ -39,7 +39,7 @@ export const variantsRoutes = new Hono<RpcEnv>()
   })
   .post("/remove", remove.guard, remove.input, async (c) => {
     const input = c.req.valid("json")
-    await assertRecordAccess(
+    await assertProductAccess(
       c.var.rpc,
       contract.admin.products.variants.remove,
       "variants",
@@ -50,7 +50,7 @@ export const variantsRoutes = new Hono<RpcEnv>()
   })
   .post("/changeUnitFactor", changeFactor.guard, changeFactor.input, async (c) => {
     const input = c.req.valid("json")
-    await assertRecordAccess(
+    await assertProductAccess(
       c.var.rpc,
       contract.admin.products.variants.changeUnitFactor,
       "variants",

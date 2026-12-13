@@ -30,6 +30,26 @@ export const newRpc = {
     enable: procedure(["admin", "customers", "enable"], customers.enable),
     setLegalHold: procedure(["admin", "customers", "setLegalHold"], customers.setLegalHold),
     exportData: procedure(["admin", "customers", "exportData"], customers.exportData),
+    groups: {
+      list: procedure(["admin", "customers", "groups", "list"], customers.groups.list),
+      create: procedure(["admin", "customers", "groups", "create"], customers.groups.create),
+      rename: procedure(["admin", "customers", "groups", "rename"], customers.groups.rename),
+      delete: procedure(["admin", "customers", "groups", "delete"], customers.groups.delete),
+      members: {
+        list: procedure(
+          ["admin", "customers", "groups", "members", "list"],
+          customers.groups.members.list,
+        ),
+        add: procedure(
+          ["admin", "customers", "groups", "members", "add"],
+          customers.groups.members.add,
+        ),
+        remove: procedure(
+          ["admin", "customers", "groups", "members", "remove"],
+          customers.groups.members.remove,
+        ),
+      },
+    },
     notes: {
       list: procedure(["admin", "customers", "notes", "list"], customers.notes.list),
       add: procedure(["admin", "customers", "notes", "add"], customers.notes.add),

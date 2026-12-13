@@ -1,9 +1,27 @@
 import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
-import { adminCustomers } from "./customers"
+import { pageSchema } from "../shared/pagination"
+import { adminCustomerSummarySchema, adminCustomers } from "./customers"
 
-// Admin smart customer groups (11-musteriler §5): read-only rule preview; the core validates the rule.
+// Admin customer groups (11-musteriler §5): manual membership today; smart groups have a rule preview.
+// A group is a store-wide record, so rename/delete is restricted to admins whose write is global.
+
+const groupId = z.string().min(1).max(64)
+const groupName = z.string().trim().min(1).max(100)
+const group = z.object({
+  id: groupId,
+  name: z.string(),
+  description: z.string().nullable(),
+  affectsCommerce: z.boolean(),
+  memberCount: z.number().int().nonnegative(),
+  createdAt: z.number().int(),
+  updatedAt: z.number().int(),
+})
+const cursorInput = z.object({
+  cursor: z.string().min(1).max(512).optional(),
+  limit: z.number().int().min(1).max(100).optional(),
+})
 
 // Local copy of the customer summary: importing it from `./customers` would be a module cycle.
 const previewCustomerSchema = z.object({
@@ -40,8 +58,97 @@ export const adminCustomerGroupsPreviewRule = adminProcedure("customers:read")
     }),
   )
 
+export const adminCustomerGroupsList = adminProcedure("customers:read")
+  .meta(
+    agentTool({
+      risk: "read",
+      summary:
+        "List manual customer groups with the member count visible through the request channel and record policy.",
+    }),
+  )
+  .output(z.object({ items: z.array(group) }))
+
+export const adminCustomerGroupsCreate = adminProcedure("customers:write")
+  .meta(
+    agentTool({
+      risk: "write",
+      summary: "Create a manual customer group; `affectsCommerce` enters the customer session.",
+    }),
+  )
+  .input(
+    z.object({
+      name: groupName,
+      description: z.string().trim().max(500).nullish(),
+      affectsCommerce: z.boolean(),
+    }),
+  )
+  .output(z.object({ ok: z.literal(true), id: groupId }))
+
+export const adminCustomerGroupsRename = adminProcedure("customers:write")
+  .meta(
+    agentTool({
+      risk: "write",
+      summary:
+        "Rename a manual group; refused for a channel-bound or record-scoped admin because it is store-wide.",
+    }),
+  )
+  .input(z.object({ id: groupId, name: groupName }))
+  .output(z.object({ ok: z.literal(true), changed: z.boolean() }))
+
+export const adminCustomerGroupsDelete = adminProcedure("customers:write")
+  .meta(
+    agentTool({
+      risk: "destructive",
+      summary:
+        "Delete a manual group; refused while a promotion, price list or tax rate references it.",
+    }),
+  )
+  .input(z.object({ id: groupId }))
+  .output(z.object({ ok: z.literal(true), changed: z.boolean() }))
+
+export const adminCustomerGroupsMembersList = adminProcedure("customers:read")
+  .meta(
+    agentTool({
+      risk: "read",
+      summary:
+        "List a manual group's members, newest first, visible through the request channel and record policy.",
+    }),
+  )
+  .input(cursorInput.extend({ id: groupId }))
+  .output(pageSchema(adminCustomerSummarySchema))
+
+export const adminCustomerGroupsMembersAdd = adminProcedure("customers:write")
+  .meta(
+    agentTool({
+      risk: "write",
+      summary: "Add a customer to a manual group; a customer outside the admin's scope is refused.",
+    }),
+  )
+  .input(z.object({ id: groupId, customerId: groupId }))
+  .output(z.object({ ok: z.literal(true), changed: z.boolean() }))
+
+export const adminCustomerGroupsMembersRemove = adminProcedure("customers:write")
+  .meta(
+    agentTool({
+      risk: "write",
+      summary:
+        "Remove a customer from a manual group; a customer outside the admin's scope is refused.",
+    }),
+  )
+  .input(z.object({ id: groupId, customerId: groupId }))
+  .output(z.object({ ok: z.literal(true), changed: z.boolean() }))
+
 export const adminCustomerGroups = {
   previewRule: adminCustomerGroupsPreviewRule,
+  list: adminCustomerGroupsList,
+  create: adminCustomerGroupsCreate,
+  rename: adminCustomerGroupsRename,
+  delete: adminCustomerGroupsDelete,
+  members: {
+    list: adminCustomerGroupsMembersList,
+    add: adminCustomerGroupsMembersAdd,
+    remove: adminCustomerGroupsMembersRemove,
+  },
 }
 
 export const adminCustomersWithGroups = { ...adminCustomers, groups: adminCustomerGroups }

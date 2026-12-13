@@ -136,7 +136,8 @@ describe("admin routes over channel-linked records must check the record's chann
       .filter((file) => !file.includes("__testing__"))
       .filter(
         (file) =>
-          !/\b(assertRecordAccess|recordDenial)\(/.test(
+          // Product helpers (`products/access.ts`) add the record policy on top of `recordDenial`.
+          !/\b(assertRecordAccess|recordDenial|assertProductAccess|productDenial|productUpdateGate)\(/.test(
             readFileSync(join(ADMIN_ROOT, file), "utf8"),
           ),
       )

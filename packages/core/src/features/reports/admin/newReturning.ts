@@ -1,5 +1,5 @@
 import { channels, orders } from "@openmers/db"
-import { and, eq, gte, inArray, lt, ne, sql } from "drizzle-orm"
+import { and, eq, gte, inArray, lt, ne, type SQL, sql } from "drizzle-orm"
 import type { Platform } from "../../../platform"
 import { dayBounds } from "../time/dayBounds"
 import { validateRange } from "./range"
@@ -37,6 +37,8 @@ export async function reportNewReturning(
   p: Pick<Platform, "db">,
   channelId: number,
   input: ReportRangeInput,
+  /** Condition on `orders` (the admin's record policy); "new" then means first order within it. */
+  scoped?: SQL,
 ): Promise<NewReturning> {
   const range = validateRange(input)
   const timezone = await loadTimezone(p, channelId)
@@ -47,6 +49,7 @@ export async function reportNewReturning(
     eq(orders.channelId, channelId),
     ne(orders.state, "cancelled"),
     inArray(orders.paymentStatus, ["paid", "partially_refunded"]),
+    scoped,
   )
   const first = p.db
     .select({

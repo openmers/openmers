@@ -9,7 +9,7 @@ import {
 import { Hono } from "hono"
 import { fromContract } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
-import { assertRecordAccess } from "../accessScope"
+import { assertProductAccess } from "./access"
 
 const procedures = contract.admin.products.digital
 const list = fromContract(procedures.list)
@@ -29,13 +29,13 @@ const auditActor = (actor: CtxActor) =>
 export const digitalRoutes = new Hono<RpcEnv>()
   .post("/list", list.guard, list.input, async (c) => {
     const input = c.req.valid("json")
-    await assertRecordAccess(c.var.rpc, procedures.list, "variants", input.variantId)
+    await assertProductAccess(c.var.rpc, procedures.list, "variants", input.variantId)
     return c.json({ items: await listDigitalAssets(c.var.rpc.ctx, input) }, 200)
   })
   .post("/attach", attach.guard, attach.input, async (c) => {
     const input = c.req.valid("json")
     const { ctx } = c.var.rpc
-    await assertRecordAccess(c.var.rpc, procedures.attach, "variants", input.variantId)
+    await assertProductAccess(c.var.rpc, procedures.attach, "variants", input.variantId)
     const { version } = await attachDigitalAsset(ctx, input)
     await ctx.platform.atomic([
       auditStatement(
@@ -57,7 +57,7 @@ export const digitalRoutes = new Hono<RpcEnv>()
   .post("/remove", remove.guard, remove.input, async (c) => {
     const input = c.req.valid("json")
     const { ctx } = c.var.rpc
-    await assertRecordAccess(c.var.rpc, procedures.remove, "variants", input.variantId)
+    await assertProductAccess(c.var.rpc, procedures.remove, "variants", input.variantId)
     await removeDigitalAsset(ctx, input)
     await ctx.platform.atomic([
       auditStatement(
