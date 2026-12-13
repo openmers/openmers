@@ -2,8 +2,11 @@ import { orderStates, orders, returnStates, returns } from "@openmers/db"
 import { and, eq, inArray, sql } from "drizzle-orm"
 import type { Platform } from "../../../platform"
 
-/** Blocker kinds reported by the erasure preconditions (no ids or personal data). */
-export type AnonymizeBlockerKind = "open_orders" | "open_returns"
+/**
+ * Blocker kinds reported by the erasure preconditions (no ids or personal data);
+ * `pending_payments` comes from `anonymizeReservations.ts`.
+ */
+export type AnonymizeBlockerKind = "open_orders" | "open_returns" | "pending_payments"
 
 export type AnonymizePreconditionResult = {
   openOrders: number

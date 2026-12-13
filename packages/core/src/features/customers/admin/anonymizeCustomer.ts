@@ -29,7 +29,7 @@ import { reviewAnonymizeStatement } from "../../reviews"
 import { auditActorOf } from "../account/auditActor"
 import { CustomerError } from "../types"
 import { cartErasureStatements } from "./anonymizeCarts"
-import { checkAnonymizePreconditions } from "./anonymizePreconditions"
+import { assertAnonymizable, type ReservationReleaser } from "./anonymizeReservations"
 
 export type AnonymizeCustomerInput = {
   customerPublicId: string
@@ -38,6 +38,8 @@ export type AnonymizeCustomerInput = {
   now?: number
   requestId?: string
   actor?: CtxActor
+  /** Checkout's release write; without it any open reservation refuses the erasure. */
+  releaseReservation?: ReservationReleaser
 }
 
 /**
@@ -50,12 +52,17 @@ export type AnonymizeCustomerInput = {
  * - addresses, payment methods, notes, tags, group links, consent state, favourites, back-in-stock
  *   subscriptions and active carts (both also guest ones of the same address) are hard-deleted;
  *   other carts lose their e-mail and addresses;
+ * - checkout reservations whose hold ran out with no payment started are released (stock and coupon
+ *   usage given back); closed reservation snapshots lose the e-mail, addresses and checkout note
+ *   (`anonymizeReservations.ts` lists what stays and why);
  * - reviews stay published but lose the customer link and show an anonymous name;
  * - `consents` (append-only marketing evidence) is untouched; coupon usage rows only lose the e-mail;
  * - orders, payments, refunds, returns and documents are **untouched** for legal retention.
  *
- * A channel-scoped miss reads as `NOT_FOUND`; `legal_hold` refuses with `LEGAL_HOLD`; open orders
- * or open returns refuse with `ANONYMIZE_BLOCKED`; an already anonymized row is an idempotent no-op.
+ * A channel-scoped miss reads as `NOT_FOUND`; `legal_hold` refuses with `LEGAL_HOLD`; open orders,
+ * open returns or a reservation where money may still arrive (payment started, hold still running)
+ * refuse with `ANONYMIZE_BLOCKED`, also when such a payment starts between the check and the batch;
+ * an already anonymized row is an idempotent no-op.
  */
 export async function anonymizeCustomer(
   platform: Platform,
@@ -86,18 +93,8 @@ export async function anonymizeCustomer(
   if (!row) throw new CustomerError("NOT_FOUND", "customer not found")
   if (row.state === "anonymized") return { changed: false }
   if (row.legalHold) throw new CustomerError("LEGAL_HOLD", "customer is under legal hold")
-  const preconditions = await checkAnonymizePreconditions(platform, row.id)
-  if (preconditions.blockers.length > 0) {
-    throw new CustomerError(
-      "ANONYMIZE_BLOCKED",
-      `customer cannot be anonymized: ${preconditions.blockers.join(", ")}`,
-      {
-        blockers: preconditions.blockers,
-        openOrders: preconditions.openOrders,
-        openReturns: preconditions.openReturns,
-      },
-    )
-  }
+  const person = { customerId: row.id, email: row.email, now, release: input.releaseReservation }
+  const reservations = await assertAnonymizable(platform, person)
 
   const userId = row.userId
   let userEmail: string | null = null
@@ -110,7 +107,8 @@ export async function anonymizeCustomer(
     userEmail = user?.email ?? null
   }
 
-  const guard = sql`${customers.state} <> 'anonymized' AND ${customers.legalHold} = 0`
+  const guard = sql`${customers.state} <> 'anonymized' AND ${customers.legalHold} = 0
+    AND ${reservations.guard}`
   // Audit only when this batch actually erased the row (the guarded update above ran).
   const erased = sql`EXISTS (SELECT 1 FROM ${customers} WHERE ${customers.id} = ${row.id}
     AND ${customers.state} = 'anonymized')`
@@ -189,6 +187,7 @@ export async function anonymizeCustomer(
     db.delete(customerTags).where(eq(customerTags.customerId, row.id)).toSQL(),
     db.delete(customerGroupMembers).where(eq(customerGroupMembers.customerId, row.id)).toSQL(),
     ...cartErasureStatements(db, row.id, row.email, erased),
+    ...reservations.statements(erased),
     db.delete(customerConsentState).where(eq(customerConsentState.customerId, row.id)).toSQL(),
     db.delete(addresses).where(eq(addresses.customerId, row.id)).toSQL(),
     db.delete(wishlistItems).where(eq(wishlistItems.customerId, row.id)).toSQL(),
@@ -235,6 +234,7 @@ export async function anonymizeCustomer(
       .limit(1)
     if (current?.legalHold) throw new CustomerError("LEGAL_HOLD", "customer is under legal hold")
     if (current?.state !== "anonymized") {
+      await assertAnonymizable(platform, person)
       throw new CustomerError("NOT_FOUND", "customer not found")
     }
     return { changed: false }

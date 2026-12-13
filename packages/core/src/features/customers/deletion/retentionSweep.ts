@@ -2,6 +2,7 @@ import { customerChannels, customers } from "@openmers/db"
 import { and, asc, gt, isNull, lte, sql } from "drizzle-orm"
 import type { Platform } from "../../../platform"
 import { anonymizeCustomer } from "../admin/anonymizeCustomer"
+import type { ReservationReleaser } from "../admin/anonymizeReservations"
 import { CustomerError } from "../types"
 import { DELETION_WAIT_MS } from "./requestDeletion"
 
@@ -9,6 +10,8 @@ export type RetentionSweepInput = {
   now: number
   /** Rows read per page; the sweep keeps paging until no due customer is left. */
   pageSize?: number
+  /** Checkout's release write, so reservations whose hold ran out are released. */
+  releaseReservation?: ReservationReleaser
 }
 
 /**
@@ -53,14 +56,15 @@ export async function retentionSweep(
           customerPublicId: row.publicId,
           channelId: row.channelId,
           now: input.now,
+          releaseReservation: input.releaseReservation,
         })
         if (changed) anonymized += 1
       } catch (error) {
-        // Open orders/returns leave the request in place, so the next sweep retries it.
+        // Open orders/returns or a payment in progress leave the request in place for the next sweep.
         if (error instanceof CustomerError && error.code === "ANONYMIZE_BLOCKED") {
           const data = error.data ?? {}
           console.warn(
-            `[customers.retention_sweep] skipped: open_orders=${data.openOrders ?? 0} open_returns=${data.openReturns ?? 0}`,
+            `[customers.retention_sweep] skipped: open_orders=${data.openOrders ?? 0} open_returns=${data.openReturns ?? 0} pending_payments=${data.pendingPayments ?? 0}`,
           )
           continue
         }

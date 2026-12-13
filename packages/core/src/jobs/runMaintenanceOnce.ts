@@ -8,7 +8,7 @@ import {
 } from "../features/audit"
 import { notifyBackInStock } from "../features/backInStock"
 import { purgeExpiredCarts, remindAbandonedCarts } from "../features/cart"
-import { reconcileJob, sweepExpired } from "../features/checkout"
+import { reconcileJob, releaseReservationStatements, sweepExpired } from "../features/checkout"
 import { retentionSweep } from "../features/customers/deletion/retentionSweep"
 import { autoCompleteDelivered } from "../features/fulfillment/jobs/autoCompleteDelivered"
 import { purgeExpired } from "../features/idempotency"
@@ -174,7 +174,11 @@ export async function runMaintenanceOnce(
   // Deletion requests past their 10-day wait are anonymized once per UTC day.
   const retention = await run(
     MAINTENANCE_TASKS.retentionSweep,
-    () => retentionSweep(platform, { now: input.now }),
+    () =>
+      retentionSweep(platform, {
+        now: input.now,
+        releaseReservation: releaseReservationStatements,
+      }),
     Math.floor(input.now / DAY_MS) * DAY_MS,
   )
   // Delivered orders move to `completed` after the channel's return window, through the normal

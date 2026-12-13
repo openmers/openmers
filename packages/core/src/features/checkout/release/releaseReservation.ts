@@ -1,5 +1,5 @@
-import { sql } from "drizzle-orm"
-import { affected, type Platform, sqlStatement } from "../../../platform"
+import { type SQL, sql } from "drizzle-orm"
+import { type AtomicStatement, affected, type Platform, sqlStatement } from "../../../platform"
 import { buildReleaseUsageStatements } from "../../promotions"
 import { releaseStatements, type StockLine } from "../../stock"
 import { CheckoutError, OPEN_RESERVATION_STATUSES } from "../types"
@@ -25,10 +25,32 @@ export async function releaseReservation(
   const row = rows[0]
   if (!row) throw new CheckoutError("NOT_FOUND", "reservation not found")
   if (!(OPEN_RESERVATION_STATUSES as readonly unknown[]).includes(row.status)) return false
-  const id = Number(row.id)
-  const snapshot = JSON.parse(String(row.snapshot)) as { allocation?: StockLine[] }
-  const allocation = snapshot.allocation ?? []
+  const stmts = releaseReservationStatements(
+    { id: Number(row.id), snapshot: row.snapshot },
+    ctx.now,
+    { to },
+  )
+  const result = await ctx.platform.atomic(stmts)
+  return affected(result, 0)
+}
 
+/**
+ * The release write itself: the status flips from an open status to `to` (and only when `when`
+ * holds); stock and coupon reversals are bound to "reservation is now in `to`". Also used by
+ * customer erasure inside its own batch.
+ */
+export function releaseReservationStatements(
+  reservation: { id: number; snapshot: unknown },
+  now: number,
+  opts: { to?: ReleaseStatus; when?: SQL } = {},
+): AtomicStatement[] {
+  const to = opts.to ?? "released"
+  const id = reservation.id
+  const raw = reservation.snapshot
+  const snapshot = (typeof raw === "string" ? JSON.parse(raw) : raw) as {
+    allocation?: StockLine[]
+  }
+  const allocation = snapshot?.allocation ?? []
   const open = sql.join(
     OPEN_RESERVATION_STATUSES.map((s) => sql`${s}`),
     sql`, `,
@@ -36,19 +58,12 @@ export async function releaseReservation(
   // `NULL` unless status is `to`: no usage row matches, reversals stay no-ops
   const mine = sql`(SELECT "id" FROM "checkout_reservations" WHERE "id" = ${id}
     AND "status" = ${to})`
-  const stmts = [
-    sqlStatement(sql`UPDATE "checkout_reservations" SET "status" = ${to}, "updated_at" = ${ctx.now}
-      WHERE "id" = ${id} AND "status" IN (${open})`),
+  return [
+    sqlStatement(sql`UPDATE "checkout_reservations" SET "status" = ${to}, "updated_at" = ${now}
+      WHERE "id" = ${id} AND "status" IN (${open})${opts.when ? sql` AND ${opts.when}` : sql``}`),
     ...(allocation.length > 0
-      ? releaseStatements(
-          allocation,
-          { type: "reservation", id },
-          ctx.now,
-          sql`${mine} IS NOT NULL`,
-        )
+      ? releaseStatements(allocation, { type: "reservation", id }, now, sql`${mine} IS NOT NULL`)
       : []),
     ...buildReleaseUsageStatements(mine),
   ]
-  const result = await ctx.platform.atomic(stmts)
-  return affected(result, 0)
 }

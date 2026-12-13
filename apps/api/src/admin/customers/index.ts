@@ -7,6 +7,7 @@ import {
   listAdminCustomers,
   mergeCustomers,
   previewMerge,
+  releaseReservationStatements,
   setCustomerState,
   setLegalHold,
 } from "@openmers/core"
@@ -102,6 +103,7 @@ export const customersRoutes = new Hono<RpcEnv>()
       now: c.var.rpc.ctx.now,
       requestId: c.var.rpc.ctx.requestId,
       actor: c.var.rpc.ctx.actor,
+      releaseReservation: releaseReservationStatements,
     })
     return c.json({ ok: true as const, changed }, 200)
   })

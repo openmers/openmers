@@ -7,7 +7,11 @@ export {
   type ReconcileResult,
   reconcileJob,
 } from "./reconcile/reconcileJob"
-export { type ReleaseStatus, releaseReservation } from "./release/releaseReservation"
+export {
+  type ReleaseStatus,
+  releaseReservation,
+  releaseReservationStatements,
+} from "./release/releaseReservation"
 export {
   allocateStock,
   buildSnapshot,

@@ -150,6 +150,9 @@ function anonymizeErrorMessage(error: unknown): string {
   if (error instanceof RpcError && error.code === "LEGAL_HOLD") {
     return "Customer is under legal hold"
   }
+  if (error instanceof RpcError && error.code === "ANONYMIZE_BLOCKED") {
+    return "Customer has open orders, open returns or a payment in progress; try again once they are closed"
+  }
   return customerWriteMessage(error)
 }
 

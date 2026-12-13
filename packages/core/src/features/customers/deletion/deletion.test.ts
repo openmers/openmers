@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest"
+import { releaseReservationStatements } from "../../checkout"
 import { insertCustomer, insertOrder, NOW, type Setup, setup } from "../merge/__testing__/seed"
 import { cancelDeletion, DELETION_WAIT_MS, requestDeletion } from "./requestDeletion"
 import { retentionSweep } from "./retentionSweep"
@@ -114,6 +115,30 @@ describe("customer deletion requests", () => {
 
     s.conn.prepare("UPDATE orders SET state = 'completed' WHERE customer_id = ?").run(c.id)
     expect(await retentionSweep(s.platform, { now: sweepAt + 1 })).toBe(1)
+    expect(row(s, c.id).state).toBe("anonymized")
+  })
+
+  it("sweep skips a customer with a payment in progress and retries later", async () => {
+    const s = await setup()
+    const c = insertCustomer(s.conn, { channelIds: [s.channelId] })
+    s.conn
+      .prepare(
+        `INSERT INTO checkout_reservations (public_id, cart_id, channel_id, snapshot,
+           payment_method_id, status, expires_at, created_at, updated_at)
+         VALUES ('rsv_sweep', 0, ?, ?, ?, 'payment_pending', ?, ?, ?)`,
+      )
+      .run(s.channelId, JSON.stringify({ customerId: c.id }), s.paymentMethodId, NOW, NOW, NOW)
+    await requestDeletion(s.platform, { customerId: c.id, now: NOW })
+    const sweep = { now: NOW + DELETION_WAIT_MS, releaseReservation: releaseReservationStatements }
+    const log = vi.spyOn(console, "warn").mockImplementation(() => {})
+
+    expect(await retentionSweep(s.platform, sweep)).toBe(0)
+    expect(log.mock.calls[0]?.[0]).toMatch(/pending_payments=1/)
+    log.mockRestore()
+    expect(row(s, c.id).state).toBe("active")
+
+    s.conn.prepare("UPDATE checkout_reservations SET status = 'failed'").run()
+    expect(await retentionSweep(s.platform, sweep)).toBe(1)
     expect(row(s, c.id).state).toBe("anonymized")
   })
 })
