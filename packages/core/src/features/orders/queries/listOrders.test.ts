@@ -24,3 +24,33 @@ describeOnTargets("listOrders placed-at range", (getDb) => {
     expect(await numbers({ from: NOW + DAY, to: NOW + DAY + 1 })).toEqual(["2026-2"])
   })
 })
+
+describeOnTargets("listOrders updatedSince", (getDb) => {
+  it("returns only orders changed since the given time and keeps cursor paging", async () => {
+    const s = seed(getDb())
+    const db = getDb()
+    db.prepare("UPDATE orders SET updated_at = ? WHERE number = '2026-1'").run(NOW)
+    db.prepare("UPDATE orders SET updated_at = ? WHERE number = '2026-2'").run(NOW - DAY)
+    const platform = sqlitePlatform(db)
+
+    const changed = await listOrders(platform, { channelId: s.channel, updatedSince: NOW })
+    expect(changed.items.map((o) => o.number)).toEqual(["2026-1"])
+
+    const first = await listOrders(platform, {
+      channelId: s.channel,
+      updatedSince: NOW - 2 * DAY,
+      limit: 1,
+    })
+    expect(first.items.map((o) => o.number)).toEqual(["2026-2"])
+    expect(first.nextCursor).not.toBeNull()
+
+    const second = await listOrders(platform, {
+      channelId: s.channel,
+      updatedSince: NOW - 2 * DAY,
+      limit: 1,
+      ...(first.nextCursor ? { cursor: first.nextCursor } : {}),
+    })
+    expect(second.items.map((o) => o.number)).toEqual(["2026-1"])
+    expect(second.nextCursor).toBeNull()
+  })
+})

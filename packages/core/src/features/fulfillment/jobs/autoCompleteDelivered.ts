@@ -4,7 +4,7 @@ import { ANONYMOUS_ACTOR } from "../../../ctx"
 import type { Platform } from "../../../platform"
 import { transitionOrder } from "../../orders/transitions/transitionOrder"
 import { OrderError } from "../../orders/types"
-import { loadReturnSettings } from "../returns/settings"
+import { loadReturnSettings, type ReturnSettings } from "../returns/settings"
 
 export type AutoCompleteDeliveredInput = {
   now: number
@@ -17,10 +17,11 @@ const REQUEST_ID = "maintenance.orders.auto_complete_delivered"
 
 /**
  * Moves delivered `placed` orders to `completed` once the channel's return window has closed. A row
- * qualifies only when payment is fully settled, fulfillment is delivered, there is no stock
- * exception and no return is open (`requested`/`approved`). The window starts at the last delivery
- * timestamp of the delivered fulfillments and falls back to their last update when `delivered_at`
- * is missing. Each move goes through `transitionOrder`, so the event row and audit are written.
+ * qualifies only when the channel allows auto-completion, payment is fully settled, fulfillment is
+ * delivered, there is no stock exception and no return is open (`requested`/`approved`). The window
+ * starts at the last delivery timestamp of the delivered fulfillments and falls back to their last
+ * update when `delivered_at` is missing. Each move goes through `transitionOrder`, so the event row
+ * and audit are written.
  * Paged by id and idempotent: a row that no longer matches is left alone on the next tick.
  */
 export async function autoCompleteDelivered(
@@ -28,7 +29,7 @@ export async function autoCompleteDelivered(
   input: AutoCompleteDeliveredInput,
 ): Promise<number> {
   const pageSize = input.pageSize ?? 50
-  const maxDaysByChannel = new Map<number, number>()
+  const settingsByChannel = new Map<number, ReturnSettings>()
   let cursor = 0
   let completed = 0
   for (;;) {
@@ -61,12 +62,13 @@ export async function autoCompleteDelivered(
     for (const row of page) {
       const deliveredAt = row.deliveredAt === null ? null : Number(row.deliveredAt)
       if (deliveredAt === null) continue
-      let maxDays = maxDaysByChannel.get(row.channelId)
-      if (maxDays === undefined) {
-        maxDays = (await loadReturnSettings(platform.db, row.channelId)).settings.maxDays
-        maxDaysByChannel.set(row.channelId, maxDays)
+      let settings = settingsByChannel.get(row.channelId)
+      if (settings === undefined) {
+        settings = (await loadReturnSettings(platform.db, row.channelId)).settings
+        settingsByChannel.set(row.channelId, settings)
       }
-      if (input.now <= deliveredAt + maxDays * DAY_MS) continue
+      if (!settings.autoCompleteDelivered) continue
+      if (input.now <= deliveredAt + settings.maxDays * DAY_MS) continue
       try {
         const moved = await transitionOrder(
           {

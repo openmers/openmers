@@ -2,12 +2,11 @@ import { readFile, stat } from "node:fs/promises"
 import type { IncomingMessage, ServerResponse } from "node:http"
 import { extname, join, resolve, sep } from "node:path"
 import { pathToFileURL } from "node:url"
+import { applyAdminHeaders } from "./adminHeaders"
 
 /**
- * Single-process static hosting for the Node entry (`04-isletme/01-self-host`): the Vite admin build
- * under `/admin` (SPA fallback) and the Astro storefront for everything else. API prefixes stay with
- * Hono; `server.ts` only delegates paths that `handles()` accepts, so channel setup keeps working
- * before a store row exists.
+ * Single-process static hosting for the Node entry (`04-isletme/01-self-host`): the admin build under
+ * `/admin` (SPA fallback), the storefront elsewhere; API prefixes stay with Hono (`handles()`).
  */
 
 /** Paths owned by the Hono app; never served from a site directory. */
@@ -142,6 +141,7 @@ async function serveAdmin(
   res: ServerResponse,
   pathname: string,
 ): Promise<void> {
+  applyAdminHeaders(req, res)
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.writeHead(405, { allow: "GET, HEAD" })
     res.end()

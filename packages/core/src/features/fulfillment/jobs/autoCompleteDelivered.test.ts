@@ -171,6 +171,19 @@ describeOnTargets("orders.auto_complete_delivered", (getDb) => {
     expect(state()).toBe("completed")
   })
 
+  it("does nothing when the channel turns auto-completion off", async () => {
+    const { s, platform, state } = setup(getDb)
+    s.run(
+      `INSERT INTO settings (scope, scope_id, key, value, created_at, updated_at)
+       VALUES ('channel', ?, 'returns.autoCompleteDelivered', 'false', ?, ?)`,
+      s.channel,
+      NOW,
+      NOW,
+    )
+    expect(await autoCompleteDelivered(platform, { now: NOW })).toBe(0)
+    expect(state()).toBe("placed")
+  })
+
   it("is idempotent", async () => {
     const { platform, state } = setup(getDb)
     expect(await autoCompleteDelivered(platform, { now: NOW })).toBe(1)

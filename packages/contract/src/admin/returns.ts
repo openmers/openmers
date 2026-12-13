@@ -21,6 +21,7 @@ export const returnSettingsSchema = z.object({
   description: z.string().max(4000),
   customerCanRequest: z.boolean(),
   autoApprove: z.boolean(),
+  autoCompleteDelivered: z.boolean(),
 })
 
 export const adminReturnsSettingsGet = adminProcedure("settings:read")
@@ -31,7 +32,8 @@ export const adminReturnsSettingsUpdate = adminProcedure("settings:write")
   .meta(
     agentTool({
       risk: "write",
-      summary: "Update the current channel's return window, text and request policy.",
+      summary:
+        "Update the current channel's return window, text, request policy and delivered-order auto-completion.",
     }),
   )
   .input(returnSettingsSchema.partial())

@@ -52,6 +52,7 @@ describeOnTargets("return settings", (getDb) => {
       description: "",
       customerCanRequest: true,
       autoApprove: false,
+      autoCompleteDelivered: true,
     })
   })
 

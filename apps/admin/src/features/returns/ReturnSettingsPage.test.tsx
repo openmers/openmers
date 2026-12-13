@@ -11,6 +11,7 @@ const settings = {
   description: "Send it back within the window.",
   customerCanRequest: true,
   autoApprove: false,
+  autoCompleteDelivered: true,
 }
 
 describe("Return settings", () => {
@@ -39,6 +40,7 @@ describe("Return settings", () => {
         description: "Send it back within the window.",
         customerCanRequest: true,
         autoApprove: true,
+        autoCompleteDelivered: true,
       }),
     )
   })

@@ -23,6 +23,7 @@ type ReturnSettings = {
   description: string
   customerCanRequest: boolean
   autoApprove: boolean
+  autoCompleteDelivered: boolean
 }
 
 /** Settings → Returns: the channel's return window, policy text and request behaviour. */
@@ -49,6 +50,7 @@ function ReturnSettingsForm({ settings }: { settings: ReturnSettings }) {
   const [description, setDescription] = useState(settings.description)
   const [customerCanRequest, setCustomerCanRequest] = useState(settings.customerCanRequest)
   const [autoApprove, setAutoApprove] = useState(settings.autoApprove)
+  const [autoCompleteDelivered, setAutoCompleteDelivered] = useState(settings.autoCompleteDelivered)
 
   const maxDays = Number(days)
   const invalid = !Number.isInteger(maxDays) || maxDays < 1 || maxDays > 365
@@ -60,6 +62,7 @@ function ReturnSettingsForm({ settings }: { settings: ReturnSettings }) {
         description: description.trim(),
         customerCanRequest,
         autoApprove,
+        autoCompleteDelivered,
       }),
     onSuccess: () => {
       toast.success("Return settings saved")
@@ -119,6 +122,17 @@ function ReturnSettingsForm({ settings }: { settings: ReturnSettings }) {
           />
           <Text size="small">Auto-approve returns</Text>
         </div>
+        <div className="flex items-center gap-2">
+          <Switch
+            aria-label="Auto-complete delivered orders"
+            checked={autoCompleteDelivered}
+            onCheckedChange={setAutoCompleteDelivered}
+          />
+          <Text size="small">Auto-complete delivered orders</Text>
+        </div>
+        <Text size="small" className="text-muted-foreground">
+          Completes delivered orders once the return window closes.
+        </Text>
       </fieldset>
       {canSave ? (
         <div className="flex justify-end">

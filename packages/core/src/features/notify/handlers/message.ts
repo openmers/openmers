@@ -1,6 +1,6 @@
 // Reads an outbox payload into a delivery message, resolves the sales channel/language and renders
-// subject/html/text. A stored template overrides the built-in type; the plain-text part always comes
-// from the built-in template because the stored row carries only an HTML body.
+// subject/html/text. A stored template overrides the built-in type; its HTML body is reduced to a
+// readable plain-text part so both parts agree, and the built-in text is only the fallback.
 import { channels, notificationTemplates } from "@openmers/db"
 import { and, eq } from "drizzle-orm"
 import type { Platform } from "../../../platform"
@@ -124,6 +124,45 @@ export async function resolveChannel(
   return row ? { id: row.id, lang: toNotificationLang(row.defaultLang) } : null
 }
 
+function decodeEntities(text: string): string {
+  return (
+    text
+      .replace(/&nbsp;/gi, " ")
+      .replace(/&lt;/gi, "<")
+      .replace(/&gt;/gi, ">")
+      .replace(/&quot;/gi, '"')
+      .replace(/&#39;/gi, "'")
+      // last, so an escaped entity such as `&amp;lt;` is decoded only once
+      .replace(/&amp;/gi, "&")
+  )
+}
+
+/**
+ * Reduces a stored HTML body to readable text. Anchors keep both the label and the URL so a link in
+ * the HTML part still points somewhere in the plain-text part.
+ */
+function htmlToText(html: string): string {
+  return decodeEntities(
+    html
+      .replace(
+        /<a\b[^>]*\bhref\s*=\s*["']([^"']*)["'][^>]*>([\s\S]*?)<\/a>/gi,
+        (_match: string, href: string, label: string) => {
+          const text = label
+            .replace(/<[^>]*>/g, "")
+            .replace(/\s+/g, " ")
+            .trim()
+          return text.length > 0 && text !== href ? `${text} (${href})` : href
+        },
+      )
+      .replace(/<br\s*\/?>/gi, "\n")
+      .replace(/<\/(p|div|li|h[1-6])>/gi, "\n")
+      .replace(/<[^>]*>/g, ""),
+  )
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim()
+}
+
 export type Rendered = { subject: string; html: string; text: string }
 
 export async function renderMessage(
@@ -162,6 +201,9 @@ export async function renderMessage(
       renderTemplate(stored?.body || fallback.html, input.data, "html") +
         (input.footer?.html ?? ""),
     ),
-    text: renderTemplate(fallback.text, input.data, "text") + (input.footer?.text ?? ""),
+    text:
+      (stored?.body
+        ? htmlToText(renderTemplate(stored.body, input.data, "html"))
+        : renderTemplate(fallback.text, input.data, "text")) + (input.footer?.text ?? ""),
   }
 }

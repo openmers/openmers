@@ -23,6 +23,7 @@ import { claimRun } from "../features/scheduled"
 import { finishRun } from "../features/scheduled/queries/finishRun"
 import { getSettings, resolveSetting } from "../features/settings"
 import type { Platform } from "../platform"
+import { purgeExpiredAuth } from "./purgeExpiredAuth"
 import { ALERT_CHECK_TASK, runAlertCheck } from "./runAlertCheck"
 
 /** 04-olaylar-isler-outbox "5 min sweep": the period key is also 5 minutes. */
@@ -35,6 +36,7 @@ export const MAINTENANCE_TASKS = {
   requeueStuck: "outbox.requeue_stuck",
   purgeSent: "outbox.purge_sent",
   purgeIdempotency: "idempotency.purge_expired",
+  purgeExpiredAuth: "auth.purge_expired",
   sweepPendingMedia: "media.sweep_pending",
   sweepCartUploads: "media.sweep_cart_uploads",
   purgeExpiredCarts: "carts.purge_expired",
@@ -192,6 +194,9 @@ export async function runMaintenanceOnce(
     requeueStuck: requeue,
     purgeSent: sent,
     purgeIdempotency: idempotency,
+    purgeExpiredAuth: await run(MAINTENANCE_TASKS.purgeExpiredAuth, () =>
+      purgeExpiredAuth(platform, input.now),
+    ),
     sealAudit: seal,
     archiveAudit: archive,
     retainAudit: retain,

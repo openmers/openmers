@@ -106,6 +106,11 @@ describe("admin site", () => {
       expect(reply.headers["content-type"]).toContain("text/html")
       expect(reply.headers["cache-control"]).toBe("no-cache")
       expect(reply.body).toContain("id=app")
+      // Same-origin framing only: the chat screen's Admin tab embeds this shell.
+      expect(reply.headers["content-security-policy"]).toBe("frame-ancestors 'self'")
+      expect(reply.headers["x-frame-options"]).toBe("SAMEORIGIN")
+      expect(reply.headers["referrer-policy"]).toBe("strict-origin-when-cross-origin")
+      expect(reply.headers["strict-transport-security"]).toBeUndefined()
     }
   })
 

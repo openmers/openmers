@@ -11,7 +11,13 @@ import {
   setupAndLogin,
 } from "../products/__testing__/harness"
 
-const DEFAULTS = { maxDays: 14, description: "", customerCanRequest: true, autoApprove: false }
+const DEFAULTS = {
+  maxDays: 14,
+  description: "",
+  customerCanRequest: true,
+  autoApprove: false,
+  autoCompleteDelivered: true,
+}
 
 describe("admin return settings", () => {
   it("returns the defaults when unset", async () => {
@@ -51,7 +57,13 @@ describe("admin return settings", () => {
     const cookie = await setupAndLogin(h)
     const returns = rpcTestClient(h.app, HOST, cookie).admin.returns
     const updated = await returns.settings.update.$post({
-      json: { maxDays: 21, description: "21 days", customerCanRequest: false, autoApprove: true },
+      json: {
+        maxDays: 21,
+        description: "21 days",
+        customerCanRequest: false,
+        autoApprove: true,
+        autoCompleteDelivered: false,
+      },
     })
     expect(updated.status).toBe(200)
     expect(await updated.json()).toMatchObject({
@@ -59,6 +71,7 @@ describe("admin return settings", () => {
       description: "21 days",
       customerCanRequest: false,
       autoApprove: true,
+      autoCompleteDelivered: false,
     })
 
     await returns.settings.update.$post({ json: { maxDays: 30 } })

@@ -20,7 +20,7 @@ export const adminOrdersList = adminProcedure("orders:read")
     agentTool({
       risk: "read",
       summary:
-        "List orders, newest first; filter by state and placed-at range (from/to epoch ms), or search by order number or customer e-mail.",
+        "List orders, newest first; filter by state and placed-at range (from/to epoch ms), by updatedSince (orders changed since an epoch ms), or search by order number or customer e-mail.",
     }),
   )
   .input(
@@ -33,6 +33,8 @@ export const adminOrdersList = adminProcedure("orders:read")
         /** Placed-at range in epoch ms: `from` inclusive, `to` exclusive. */
         from: z.number().int().min(0).optional(),
         to: z.number().int().min(0).optional(),
+        /** Only orders changed at or after this epoch ms (`updated_at`). */
+        updatedSince: z.number().int().min(0).optional(),
       })
       .refine((v) => v.from === undefined || v.to === undefined || v.from <= v.to, {
         message: "from must not be after to",

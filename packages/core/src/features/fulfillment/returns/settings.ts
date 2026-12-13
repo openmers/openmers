@@ -21,6 +21,8 @@ export type ReturnSettings = {
   customerCanRequest: boolean
   /** Skip `requested` and approve the return immediately. */
   autoApprove: boolean
+  /** Move delivered orders to `completed` once the return window closes. */
+  autoCompleteDelivered: boolean
 }
 
 export const RETURN_SETTINGS_DEFAULTS: ReturnSettings = {
@@ -28,12 +30,14 @@ export const RETURN_SETTINGS_DEFAULTS: ReturnSettings = {
   description: "",
   customerCanRequest: true,
   autoApprove: false,
+  autoCompleteDelivered: true,
 }
 
 export const RETURN_MAX_DAYS_KEY = "returns.maxDays"
 export const RETURN_DESCRIPTION_KEY = "returns.description"
 export const RETURN_CUSTOMER_CAN_REQUEST_KEY = "returns.customerCanRequest"
 export const RETURN_AUTO_APPROVE_KEY = "returns.autoApprove"
+export const RETURN_AUTO_COMPLETE_DELIVERED_KEY = "returns.autoCompleteDelivered"
 
 const maxDaysSchema = z.number().int().min(1).max(365)
 const descriptionSchema = z.string().max(4000)
@@ -60,12 +64,18 @@ registerSetting(RETURN_AUTO_APPROVE_KEY, {
   default: RETURN_SETTINGS_DEFAULTS.autoApprove,
   scopes,
 })
+registerSetting(RETURN_AUTO_COMPLETE_DELIVERED_KEY, {
+  schema: flagSchema,
+  default: RETURN_SETTINGS_DEFAULTS.autoCompleteDelivered,
+  scopes,
+})
 
 export const returnSettingsPatchSchema = z.object({
   maxDays: maxDaysSchema.optional(),
   description: descriptionSchema.optional(),
   customerCanRequest: flagSchema.optional(),
   autoApprove: flagSchema.optional(),
+  autoCompleteDelivered: flagSchema.optional(),
 })
 
 export type ReturnSettingsPatch = z.infer<typeof returnSettingsPatchSchema>
@@ -134,6 +144,13 @@ export async function loadReturnSettings(
         rows,
         channelId,
       ),
+      autoCompleteDelivered: readSetting(
+        RETURN_AUTO_COMPLETE_DELIVERED_KEY,
+        flagSchema,
+        RETURN_SETTINGS_DEFAULTS.autoCompleteDelivered,
+        rows,
+        channelId,
+      ),
     },
     maxDaysConfigured: isConfigured(RETURN_MAX_DAYS_KEY, rows, channelId),
   }
@@ -159,6 +176,9 @@ export async function updateReturnSettings(
     entries.push([RETURN_CUSTOMER_CAN_REQUEST_KEY, patch.customerCanRequest])
   }
   if (patch.autoApprove !== undefined) entries.push([RETURN_AUTO_APPROVE_KEY, patch.autoApprove])
+  if (patch.autoCompleteDelivered !== undefined) {
+    entries.push([RETURN_AUTO_COMPLETE_DELIVERED_KEY, patch.autoCompleteDelivered])
+  }
   for (const [key, value] of entries) {
     await setSetting(
       ctx.platform,

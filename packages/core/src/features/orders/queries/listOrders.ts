@@ -33,6 +33,8 @@ export type ListOrdersInput = {
   /** Placed-at range in epoch ms: `from` inclusive, `to` exclusive. */
   from?: number
   to?: number
+  /** Only orders whose `updated_at` is at or after this epoch ms (changed recently). */
+  updatedSince?: number
   cursor?: string
   limit?: number
   /** Admin record-level policy; absent means an unrestricted shop/owner query. */
@@ -85,6 +87,7 @@ export function listOrdersQuery(input: ListOrdersInput): AtomicStatement {
   }
   if (input.from !== undefined) where.push(sql`"placed_at" >= ${input.from}`)
   if (input.to !== undefined) where.push(sql`"placed_at" < ${input.to}`)
+  if (input.updatedSince !== undefined) where.push(sql`"updated_at" >= ${input.updatedSince}`)
   const term = input.q?.trim().slice(0, 100)
   if (term) {
     const escaped = escapeLike(term)
