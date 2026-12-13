@@ -47,6 +47,12 @@ export type { SmsMessage, SmsProvider, SmsSendResult } from "./ports/sms"
 export type { TemplateErrorCode, TemplateMode } from "./template/engine"
 export { renderTemplate, TemplateError } from "./template/engine"
 export {
+  type AlertAdminData,
+  type AlertAdminSource,
+  alertAdminDataSchema,
+  alertAdminSample,
+  alertAdminType,
+  buildAlertAdminData,
   buildLowStockAdminData,
   buildNewOrderAdminData,
   buildOrderCancelledData,

@@ -77,12 +77,13 @@ describe("withIdempotency", () => {
     const ctx = context()
     // A first call still running leaves the row `in_progress` with the same body hash.
     let release = () => {}
-    const pending = withIdempotency(
-      ctx,
-      scope,
-      { a: 1 },
-      () => new Promise<void>((resolve) => (release = resolve)),
-    )
+    let started = () => {}
+    const running = new Promise<void>((resolve) => (started = resolve))
+    const pending = withIdempotency(ctx, scope, { a: 1 }, () => {
+      started()
+      return new Promise<void>((resolve) => (release = resolve))
+    })
+    await running
     let ran = false
     const error = await caught(
       withIdempotency(ctx, scope, { a: 1 }, async () => {

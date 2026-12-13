@@ -23,6 +23,7 @@ import { claimRun } from "../features/scheduled"
 import { finishRun } from "../features/scheduled/queries/finishRun"
 import { getSettings, resolveSetting } from "../features/settings"
 import type { Platform } from "../platform"
+import { ALERT_CHECK_TASK, runAlertCheck } from "./runAlertCheck"
 
 /** 04-olaylar-isler-outbox "5 min sweep": the period key is also 5 minutes. */
 export const MAINTENANCE_PERIOD_MS = 300_000
@@ -47,6 +48,7 @@ export const MAINTENANCE_TASKS = {
   retentionSweep: "customers.retention_sweep",
   autoCompleteDelivered: "orders.auto_complete_delivered",
   deadManSwitch: DEAD_MAN_SWITCH_TASK,
+  alerts: ALERT_CHECK_TASK,
 } as const
 
 /** Checkout jobs (05-sepet §4, §6); they run only when a payment registry is given. */
@@ -214,6 +216,10 @@ export async function runMaintenanceOnce(
     deadManSwitch: await run(MAINTENANCE_TASKS.deadManSwitch, async () => {
       const result = await runDeadManSwitch(platform, { now: input.now })
       return result.pinged ? 1 : 0
+    }),
+    alerts: await run(MAINTENANCE_TASKS.alerts, async () => {
+      const result = await runAlertCheck(platform, { now: input.now })
+      return result.queued
     }),
   }
   const { payments } = input
