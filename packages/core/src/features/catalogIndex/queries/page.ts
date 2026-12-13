@@ -1,5 +1,5 @@
 import { pageChannels, pages, pageTranslations } from "@openmers/db"
-import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm"
+import { and, asc, eq, inArray, isNull, lte, sql } from "drizzle-orm"
 import { type AtomicStatement, type Db, sqlStatement } from "../../../platform"
 import type { CatalogIndexCtx } from "./shared"
 
@@ -52,10 +52,14 @@ function pick(rows: readonly Translation[], lang: string, fallback: string) {
 }
 
 /**
- * Storefront page model. Only a published page linked to the current channel is visible; the requested
- * language falls back to the channel default when a translation is missing.
+ * Storefront page model. Only a published page, dated at or before now and linked to the current
+ * channel, is visible; the requested language falls back to the channel default.
  */
-export async function getShopPage(ctx: CatalogIndexCtx, slug: string): Promise<ShopPage | null> {
+export async function getShopPage(
+  ctx: CatalogIndexCtx,
+  slug: string,
+  now = Date.now(),
+): Promise<ShopPage | null> {
   const db = ctx.platform.db
   const channelId = ctx.channel.id
   const fallback = ctx.channel.defaultLang
@@ -70,6 +74,7 @@ export async function getShopPage(ctx: CatalogIndexCtx, slug: string): Promise<S
         and(
           isNull(pages.deletedAt),
           eq(pages.status, "published"),
+          lte(pages.publishedAt, now),
           eq(pageChannels.channelId, channelId),
           eq(pageTranslations.slug, slug),
           inArray(pageTranslations.lang, langs),
@@ -103,31 +108,34 @@ export async function getShopPage(ctx: CatalogIndexCtx, slug: string): Promise<S
 }
 
 /**
- * Old page slug -> current slug of the same published page in this channel + language. The channel
- * link, published status and soft-delete check are the visibility gate.
+ * Old page slug -> current slug of the same published, dated page in this channel + language. The
+ * channel link, published status, publish date and soft-delete check are the visibility gate.
  */
 export function resolvePageSlugQuery(input: {
   channelId: number
   lang: string
   slug: string
+  now: number
 }): AtomicStatement {
   return sqlStatement(sql`SELECT pt.slug AS slug
     FROM slug_history sh
     JOIN pages p ON p.id = sh.entity_id AND p.deleted_at IS NULL AND p.status = 'published'
     JOIN page_translations pt ON pt.page_id = p.id AND pt.lang = sh.lang
     WHERE sh.entity_type = 'page' AND sh.lang = ${input.lang} AND sh.slug = ${input.slug}
+      AND p.published_at IS NOT NULL AND p.published_at <= ${input.now}
       AND EXISTS (SELECT 1 FROM page_channels pc
         WHERE pc.page_id = p.id AND pc.channel_id = ${input.channelId})
     LIMIT 1`)
 }
 
-/** `{ slug }` for a previously used page slug, or `null` (unknown, draft, deleted, other channel). */
+/** `{ slug }` for an old page slug, or `null` (unknown, draft, scheduled, deleted, other channel). */
 export async function resolvePageSlug(
   ctx: CatalogIndexCtx,
   slug: string,
+  now = Date.now(),
 ): Promise<{ slug: string } | null> {
   const [rows = []] = await ctx.platform.batch([
-    resolvePageSlugQuery({ channelId: ctx.channel.id, lang: ctx.lang, slug }),
+    resolvePageSlugQuery({ channelId: ctx.channel.id, lang: ctx.lang, slug, now }),
   ])
   const row = rows[0]
   return row && typeof row.slug === "string" ? { slug: row.slug } : null

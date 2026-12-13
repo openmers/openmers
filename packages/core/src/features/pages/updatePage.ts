@@ -1,5 +1,6 @@
 import { pages, pageTranslations, slugHistory } from "@openmers/db"
 import { and, eq, isNull, type SQL, sql } from "drizzle-orm"
+import { resolvePublishedAt } from "../../lib/publishDate"
 import {
   type AtomicStatement,
   affected,
@@ -70,6 +71,8 @@ export async function updatePage(
   const patch: Partial<typeof pages.$inferInsert> = {}
   if (input.patch.status !== undefined) patch.status = input.patch.status
   if (input.patch.robots !== undefined) patch.robots = input.patch.robots
+  const status = input.patch.status ?? row.status
+  patch.publishedAt = resolvePublishedAt(status, row.publishedAt, input.patch.publishedAt, ctx.now)
   const translations =
     input.translations !== undefined ? normalizeTranslations(input.translations) : null
 

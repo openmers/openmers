@@ -14,6 +14,7 @@ const page = (publicId: string, title: string) => ({
   publicId,
   version: 0,
   status: "draft",
+  publishedAt: null,
   robots: null,
   translations: [
     { lang: "en", title, slug: "about", bodyMd: "", seoTitle: null, seoDescription: null },

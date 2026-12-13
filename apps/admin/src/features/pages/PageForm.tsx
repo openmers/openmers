@@ -69,21 +69,33 @@ export function PageForm({
       <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
         {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
         <fieldset className="flex flex-col gap-3" disabled={!canSave}>
-          <div className="flex flex-col gap-1">
-            <Label htmlFor="status">Status</Label>
-            <Select
-              value={values.status}
-              onValueChange={(status) => onChange({ ...values, status: status as PageStatus })}
-            >
-              <SelectTrigger id="status">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="draft">Draft</SelectItem>
-                <SelectItem value="published">Published</SelectItem>
-              </SelectContent>
-            </Select>
-            <Hint>Only published pages are served on the storefront.</Hint>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="status">Status</Label>
+              <Select
+                value={values.status}
+                onValueChange={(status) => onChange({ ...values, status: status as PageStatus })}
+              >
+                <SelectTrigger id="status">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="draft">Draft</SelectItem>
+                  <SelectItem value="published">Published</SelectItem>
+                </SelectContent>
+              </Select>
+              <Hint>Only published, dated pages are served on the storefront.</Hint>
+            </div>
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="publishedAt">Published date</Label>
+              <Input
+                id="publishedAt"
+                type="date"
+                value={values.publishedAt}
+                onChange={(event) => onChange({ ...values, publishedAt: event.target.value })}
+              />
+              <Hint>A published page with no date is stamped on save.</Hint>
+            </div>
           </div>
 
           <div className="flex flex-col gap-1">

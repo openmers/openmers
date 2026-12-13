@@ -51,8 +51,9 @@ export function collectIds(rows: readonly { targetType: MenuTargetType; target: 
 }
 
 /**
- * One query per non-url target type, independent of item count. The channel link, published status
- * and soft-delete check are the visibility gate, so a missing row means the target is dropped.
+ * One query per non-url target type, independent of item count. The channel link, published status,
+ * publish date and soft-delete check are the visibility gate, so a missing row means the target
+ * is dropped.
  */
 export async function resolveTargets(
   db: Db,
@@ -126,6 +127,7 @@ export async function resolveTargets(
           inArray(pages.publicId, [...ids.page]),
           isNull(pages.deletedAt),
           eq(pages.status, "published"),
+          lte(pages.publishedAt, now),
           eq(pageChannels.channelId, channelId),
           inArray(pageTranslations.lang, langs),
         ),

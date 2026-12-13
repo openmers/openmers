@@ -1,5 +1,6 @@
 import { posts, postTranslations, slugHistory } from "@openmers/db"
 import { and, eq, isNull, type SQL, sql } from "drizzle-orm"
+import { resolvePublishedAt } from "../../lib/publishDate"
 import {
   type AtomicStatement,
   affected,
@@ -15,7 +16,6 @@ import {
   postVersionGuard,
   purgeBlog,
   resolveCoverMediaId,
-  resolvePublishedAt,
 } from "./statements"
 import {
   auditActorOf,

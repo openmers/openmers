@@ -42,6 +42,7 @@ export async function getPage(
     publicId: row.publicId,
     version: row.version,
     status: row.status as PageStatus,
+    publishedAt: row.publishedAt ?? null,
     robots: row.robots,
     translations: translations.map((entry) => ({
       lang: entry.lang,

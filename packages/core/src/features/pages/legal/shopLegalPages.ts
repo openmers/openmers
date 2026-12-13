@@ -1,5 +1,5 @@
 import { pageChannels, pages, pageTranslations } from "@openmers/db"
-import { and, eq, inArray, isNull } from "drizzle-orm"
+import { and, eq, inArray, isNull, lte } from "drizzle-orm"
 import type { Ctx } from "../../../ctx"
 import { LEGAL_PAGE_ROLES, type LegalPageRole, resolveLegalPages } from "./legalRoles"
 
@@ -11,9 +11,12 @@ type Row = { publicId: string; lang: string; title: string; slug: string }
 
 /**
  * Published, channel-linked pages for the assigned legal roles, in role order. A role whose page is
- * missing, deleted, unpublished or not linked to the current channel is left out.
+ * missing, deleted, unpublished, scheduled or not linked to the current channel is left out.
  */
-export async function getShopLegalPages(ctx: ShopLegalPageLinkCtx): Promise<ShopLegalPageLink[]> {
+export async function getShopLegalPages(
+  ctx: ShopLegalPageLinkCtx,
+  now = Date.now(),
+): Promise<ShopLegalPageLink[]> {
   const mapping = await resolveLegalPages(ctx.platform.db, ctx.channel.id)
   const ids = [
     ...new Set(
@@ -39,6 +42,7 @@ export async function getShopLegalPages(ctx: ShopLegalPageLinkCtx): Promise<Shop
       and(
         inArray(pages.publicId, ids),
         eq(pages.status, "published"),
+        lte(pages.publishedAt, now),
         isNull(pages.deletedAt),
         eq(pageChannels.channelId, ctx.channel.id),
         inArray(pageTranslations.lang, langs),

@@ -44,12 +44,15 @@ export type PageTranslation = {
 
 export type PagePatch = {
   status?: PageStatus
+  /** Explicit publish date; omitted keeps the stored one and stamps `now` on first publish. */
+  publishedAt?: number | null
   robots?: string | null
 }
 
 export type CreatePageInput = {
   publicId?: string
   status?: PageStatus
+  publishedAt?: number | null
   robots?: string | null
   translations: readonly PageTranslationInput[]
 }
@@ -71,6 +74,7 @@ export type PageDetail = {
   publicId: string
   version: number
   status: PageStatus
+  publishedAt: number | null
   robots: string | null
   translations: PageTranslation[]
   channelIds: string[]
@@ -82,6 +86,7 @@ export type PageListItem = {
   publicId: string
   version: number
   status: PageStatus
+  publishedAt: number | null
   title: string
   slug: string
   channelIds: string[]

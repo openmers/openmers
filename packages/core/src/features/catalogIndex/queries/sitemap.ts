@@ -182,6 +182,7 @@ export async function sitemap(
         and(
           isNull(pages.deletedAt),
           eq(pages.status, "published"),
+          lte(pages.publishedAt, now),
           eq(pageChannels.channelId, ctx.channel.id),
           eq(pageTranslations.lang, lang),
           after === undefined ? undefined : gt(pages.id, after),

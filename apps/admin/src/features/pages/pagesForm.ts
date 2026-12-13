@@ -4,6 +4,7 @@ import {
   pageCreateInputSchema,
   pageUpdateInputSchema,
 } from "@openmers/contract"
+import { dateInput, dateMs } from "../blog/postsForm"
 
 type Client = ContractClient<typeof contract>
 export type PageListItem = Awaited<ReturnType<Client["admin"]["pages"]["list"]>>["items"][number]
@@ -24,10 +25,12 @@ export type PageTranslationValues = {
 export type PageFormValues = {
   translations: PageTranslationValues[]
   status: PageStatus
+  /** `YYYY-MM-DD`; empty leaves the stored date (stamped on first publish). */
+  publishedAt: string
   robots: string
 }
 
-export type PageField = "translations" | "status" | "robots"
+export type PageField = "translations" | "status" | "publishedAt" | "robots"
 export type PageErrors = Partial<Record<PageField | "form", string>>
 
 /** A stored set plus every offered language, existing languages first and never dropped. */
@@ -58,6 +61,7 @@ export function emptyPage(languages: readonly string[]): PageFormValues {
       seoDescription: "",
     })),
     status: "draft",
+    publishedAt: "",
     robots: "",
   }
 }
@@ -77,6 +81,7 @@ export function toPageValues(detail: PageDetail, languages: readonly string[]): 
       }
     }),
     status: detail.status,
+    publishedAt: dateInput(detail.publishedAt),
     robots: detail.robots ?? "",
   }
 }
@@ -107,6 +112,7 @@ export function buildPageCreate(values: PageFormValues): {
 } {
   const input = {
     status: values.status,
+    publishedAt: dateMs(values.publishedAt) ?? undefined,
     robots: orNull(values.robots),
     translations: translations(values),
   }
@@ -122,7 +128,11 @@ export function buildPageUpdate(
     publicId: base.publicId,
     version: base.version,
     translations: translations(values),
-    patch: { status: values.status, robots: orNull(values.robots) },
+    patch: {
+      status: values.status,
+      publishedAt: dateMs(values.publishedAt),
+      robots: orNull(values.robots),
+    },
   }
   const result = pageUpdateInputSchema.safeParse(input)
   return { input, errors: result.success ? {} : collect(result.error.issues) }

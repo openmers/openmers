@@ -72,6 +72,7 @@ export async function listPages(
       publicId: pages.publicId,
       version: pages.version,
       status: pages.status,
+      publishedAt: pages.publishedAt,
       createdAt: pages.createdAt,
       updatedAt: pages.updatedAt,
     })
@@ -115,6 +116,7 @@ export async function listPages(
       publicId: row.publicId,
       version: row.version,
       status: row.status as PageStatus,
+      publishedAt: row.publishedAt ?? null,
       title: chosen?.title ?? "",
       slug: chosen?.slug ?? "",
       channelIds: channelRows.filter((entry) => entry.pageId === row.id).map((e) => e.publicId),

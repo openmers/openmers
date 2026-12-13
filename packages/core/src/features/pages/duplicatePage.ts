@@ -46,6 +46,7 @@ export async function duplicatePage(
         .values({
           publicId,
           status: "draft",
+          publishedAt: null,
           robots: source.robots,
           version: 0,
           createdAt: ctx.now,

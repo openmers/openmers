@@ -330,6 +330,13 @@
       "when": 1797149901111,
       "tag": "0046_media-file-name",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "6",
+      "when": 1797164282520,
+      "tag": "0047_page-publish-date",
+      "breakpoints": true
     }
   ]
 }

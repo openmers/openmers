@@ -5,7 +5,7 @@ import { cursorInputSchema, pageSchema } from "../shared/pagination"
 import { adminPagesLegalRoles } from "./pagesLegal"
 
 // Admin content pages: a flat, channel-linked record with per-language title/slug, a Markdown body,
-// SEO fields and a draft/published status. Identified by `public_id`.
+// SEO fields, a draft/published status and a publish date. Identified by `public_id`.
 
 const publicIdSchema = z.string().trim().min(1).max(64)
 const translationSchema = z.object({
@@ -33,6 +33,7 @@ const storedTranslationSchema = z.object({
 export const pageCreateInputSchema = z.object({
   publicId: z.string().min(1).max(64).optional(),
   status: statusSchema.optional(),
+  publishedAt: z.number().int().nullish(),
   robots: z.string().max(200).nullish(),
   translations: translationsSchema,
 })
@@ -43,6 +44,7 @@ export const pageUpdateInputSchema = z.object({
   translations: translationsSchema.optional(),
   patch: z.object({
     status: statusSchema.optional(),
+    publishedAt: z.number().int().nullish(),
     robots: z.string().max(200).nullish(),
   }),
 })
@@ -56,6 +58,7 @@ const pageListItemSchema = z.object({
   publicId: z.string(),
   version: z.number().int(),
   status: statusSchema,
+  publishedAt: z.number().int().nullable(),
   title: z.string(),
   slug: z.string(),
   channelIds: z.array(z.string()),
@@ -67,6 +70,7 @@ const pageDetailSchema = z.object({
   publicId: z.string(),
   version: z.number().int(),
   status: statusSchema,
+  publishedAt: z.number().int().nullable(),
   robots: z.string().nullable(),
   translations: z.array(storedTranslationSchema),
   channelIds: z.array(z.string()),
@@ -114,13 +118,24 @@ export const adminPagesGet = adminProcedure("pages:read")
 
 /** `admin.pages.create`: linked to the caller's and the default channel. */
 export const adminPagesCreate = adminProcedure("pages:write")
-  .meta(agentTool({ risk: "write", summary: "Create a page with translated titles and slugs." }))
+  .meta(
+    agentTool({
+      risk: "write",
+      summary:
+        "Create a page with translated titles and slugs; a future publish date schedules it.",
+    }),
+  )
   .input(pageCreateInputSchema)
   .output(pageWriteResultSchema)
 
-/** `admin.pages.update`: versioned patch of status/robots or the translation set. */
+/** `admin.pages.update`: versioned patch of status/publish date/robots or the translation set. */
 export const adminPagesUpdate = adminProcedure("pages:write")
-  .meta(agentTool({ risk: "write", summary: "Update a page's fields or translations." }))
+  .meta(
+    agentTool({
+      risk: "write",
+      summary: "Update a page's fields or translations; a future publish date schedules it.",
+    }),
+  )
   .input(pageUpdateInputSchema)
   .output(pageWriteResultSchema)
 

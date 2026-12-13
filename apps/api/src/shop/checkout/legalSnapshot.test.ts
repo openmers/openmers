@@ -10,7 +10,8 @@ afterEach(() => {
 /** Published, channel-linked terms page with one English translation. */
 function publishTerms(h: Awaited<ReturnType<typeof commerceHarness>>) {
   const pageId = h.run(
-    "INSERT INTO pages (public_id, status, version, created_at, updated_at) VALUES ('pg_0000000001', 'published', 3, ?, ?)",
+    "INSERT INTO pages (public_id, status, published_at, version, created_at, updated_at) VALUES ('pg_0000000001', 'published', ?, 3, ?, ?)",
+    NOW,
     NOW,
     NOW,
   )

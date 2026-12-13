@@ -1,5 +1,6 @@
 import { pages, pageTranslations } from "@openmers/db"
 import { sql } from "drizzle-orm"
+import { resolvePublishedAt } from "../../lib/publishDate"
 import { type AtomicStatement, guardedInsertStatement } from "../../platform"
 import { auditStatement } from "../audit"
 import { insertWithPublicId, PUBLIC_ID_PREFIXES } from "../ids"
@@ -24,6 +25,7 @@ export async function createPage(
   const p = ctx.platform
   const translations = normalizeTranslations(input.translations)
   const status: PageStatus = input.status ?? "draft"
+  const publishedAt = resolvePublishedAt(status, null, input.publishedAt, ctx.now)
 
   const resolved = await Promise.all(
     translations.map(async (translation) => ({
@@ -40,6 +42,7 @@ export async function createPage(
         .values({
           publicId,
           status,
+          publishedAt,
           robots: input.robots ?? null,
           version: 0,
           createdAt: ctx.now,

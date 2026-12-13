@@ -118,18 +118,6 @@ export function newPostChannelStatement(publicId: string, channelId: number, now
     WHERE "id" = ${channelId} OR "is_default" = 1`)
 }
 
-/** Resolves the publish timestamp: explicit wins, otherwise stamp `now` on the first publish. */
-export function resolvePublishedAt(
-  status: string,
-  stored: number | null,
-  explicit: number | null | undefined,
-  now: number,
-): number | null {
-  if (explicit !== undefined) return explicit
-  if (status === "published" && stored === null) return now
-  return stored
-}
-
 /** Storefront blog reads carry this tag (see `cache/policy.ts`); a write purges it. */
 export async function purgeBlog(platform: { purge(tags: string[]): Promise<unknown> }) {
   await platform.purge([BLOG])

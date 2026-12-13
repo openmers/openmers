@@ -13,6 +13,7 @@ const detail: PageDetail = {
   publicId: "pg_1",
   version: 2,
   status: "published",
+  publishedAt: 1_700_000_000_000,
   robots: null,
   translations: [
     {
@@ -51,6 +52,7 @@ describe("pages form", () => {
     expect(values.translations.map((item) => item.lang)).toEqual(["en", "tr"])
     expect(values.translations[0]).toMatchObject({ title: "About", slug: "about" })
     expect(values.status).toBe("published")
+    expect(values.publishedAt).toBe("2023-11-14")
 
     const empty = emptyPage(["en"])
     expect(buildPageCreate(empty).errors.form).toBeTruthy()
@@ -78,7 +80,11 @@ describe("pages form", () => {
 
     const updated = buildPageUpdate(detail, values)
     expect(updated.errors).toEqual({})
-    expect(updated.input).toMatchObject({ publicId: "pg_1", version: 2 })
+    expect(updated.input).toMatchObject({
+      publicId: "pg_1",
+      version: 2,
+      patch: { publishedAt: Date.parse("2023-11-14") },
+    })
     expect(updated.input.translations?.map((item) => item.slug)).toEqual(["about", "hakkinda"])
   })
 })

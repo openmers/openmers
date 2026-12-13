@@ -11,6 +11,7 @@ const item = (n: number) => ({
   publicId: `pg_${n}`,
   version: 0,
   status: n === 2 ? "published" : "draft",
+  publishedAt: n === 2 ? 1_700_000_000_000 : null,
   title: `Page ${n}`,
   slug: `page-${n}`,
   channelIds: ["chn_main"],

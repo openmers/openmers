@@ -45,6 +45,16 @@ const columns = [
       </StatusBadge>
     ),
   }),
+  column.accessor("publishedAt", {
+    header: "Published",
+    cell: ({ row }) => (
+      <Text size="small" className="text-muted-foreground">
+        {row.original.publishedAt
+          ? new Date(row.original.publishedAt).toISOString().slice(0, 10)
+          : "—"}
+      </Text>
+    ),
+  }),
   column.accessor("channelIds", {
     header: "Channel",
     cell: ({ row }) => (

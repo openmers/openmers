@@ -1,5 +1,6 @@
 import { posts, postTranslations } from "@openmers/db"
 import { sql } from "drizzle-orm"
+import { resolvePublishedAt } from "../../lib/publishDate"
 import { type AtomicStatement, guardedInsertStatement } from "../../platform"
 import { auditStatement } from "../audit"
 import { insertWithPublicId, PUBLIC_ID_PREFIXES } from "../ids"
@@ -11,7 +12,6 @@ import {
   postIdByPublicId,
   purgeBlog,
   resolveCoverMediaId,
-  resolvePublishedAt,
 } from "./statements"
 import { auditActorOf, type CreatePostInput, type PostAdminCtx, type PostStatus } from "./types"
 

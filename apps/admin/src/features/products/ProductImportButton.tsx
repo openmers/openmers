@@ -1,6 +1,5 @@
 import {
   Alert,
-  Badge,
   Button,
   FocusModal,
   FocusModalBody,
@@ -12,68 +11,39 @@ import {
   Hint,
   Input,
   Label,
-  Table,
-  TableBody,
-  TableCell,
-  TableHeader,
-  TableHeaderCell,
-  TableRow,
-  Text,
   Textarea,
   toast,
 } from "@openmers/ui"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
-
-type ImportResult = Awaited<ReturnType<typeof rpc.admin.products.importCsv>>
+import { Counts, RowErrors } from "./ProductImportResult"
+import {
+  type ImportResult,
+  mergeProductImportResults,
+  type ProductImportChunk,
+  splitProductCsv,
+} from "./productImportChunks"
 
 const EXAMPLE = "sku,name,taxCategoryCode,slug,lang\nMUG-1,Blue mug,standard,blue-mug,en"
 
-function Counts({ result }: { result: ImportResult }) {
-  const { created, updated, unchanged, failed } = result.counts
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <Badge color="green">Created {created}</Badge>
-      <Badge color="blue">Updated {updated}</Badge>
-      <Badge color="grey">Unchanged {unchanged}</Badge>
-      <Badge color={failed > 0 ? "red" : "grey"}>Errors {failed}</Badge>
-    </div>
-  )
+type Progress = { part: number; total: number }
+
+class ImportRunError extends Error {
+  constructor(
+    readonly runId: number,
+    message: string,
+    readonly dryRun: boolean,
+  ) {
+    super(message)
+  }
 }
 
-function RowErrors({ result }: { result: ImportResult }) {
-  const failed = result.rows.filter((row) => !row.ok)
-  if (failed.length === 0) return null
-  return (
-    <div className="flex flex-col gap-2">
-      <Text size="small" weight="plus">
-        Row errors
-      </Text>
-      <div className="overflow-x-auto rounded-lg border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHeaderCell>Line</TableHeaderCell>
-              <TableHeaderCell>Error</TableHeaderCell>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {failed.map((row) => (
-              <TableRow key={row.line}>
-                <TableCell>{row.line}</TableCell>
-                <TableCell>
-                  {row.ok ? null : `${row.code}${row.message ? `: ${row.message}` : ""}`}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-    </div>
-  )
+function writtenRows(result: ImportResult | null): number {
+  if (!result) return 0
+  return result.counts.created + result.counts.updated + result.counts.unchanged
 }
 
 /** Product list CSV import: read or paste, preview counts and row errors, then confirm. */
@@ -86,10 +56,45 @@ export function ProductImportButton() {
   const [preview, setPreview] = useState<ImportResult | null>(null)
   const [imported, setImported] = useState<ImportResult | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [progress, setProgress] = useState<Progress | null>(null)
+  const runIdRef = useRef(0)
 
   const run = useMutation({
-    mutationFn: (dryRun: boolean) => rpc.admin.products.importCsv({ csv: text, dryRun }),
-    onSuccess: (result) => {
+    mutationFn: async (dryRun: boolean) => {
+      const runId = ++runIdRef.current
+      let chunks: ProductImportChunk[]
+      try {
+        chunks = splitProductCsv(text)
+      } catch (failure) {
+        throw new ImportRunError(
+          runId,
+          failure instanceof Error ? failure.message : "Could not split the CSV",
+          dryRun,
+        )
+      }
+      let merged: ImportResult | null = null
+      for (const [index, chunk] of chunks.entries()) {
+        // Editing the text invalidates this run; do not send (or apply) the stale remainder.
+        if (runId !== runIdRef.current) return { runId, result: null }
+        setProgress({ part: index + 1, total: chunks.length })
+        try {
+          const next = await rpc.admin.products.importCsv({ csv: chunk.text, dryRun })
+          merged = mergeProductImportResults(merged, next, chunk)
+        } catch (failure) {
+          const part = `Part ${index + 1} of ${chunks.length} failed`
+          const detail =
+            dryRun || writtenRows(merged) === 0
+              ? part
+              : `${part} after ${writtenRows(merged)} rows were written; re-running is safe (upsert)`
+          throw new ImportRunError(runId, `${detail}: ${toApiError(failure).message}`, dryRun)
+        }
+      }
+      return { runId, result: merged }
+    },
+    onSuccess: ({ runId, result }) => {
+      if (runId !== runIdRef.current) return
+      setProgress(null)
+      if (!result) return
       setError(null)
       if (result.dryRun) {
         setPreview(result)
@@ -98,27 +103,38 @@ export function ProductImportButton() {
       }
       setPreview(null)
       setImported(result)
-      const written = result.counts.created + result.counts.updated + result.counts.unchanged
-      toast.success(`Import: ${written} rows, ${result.counts.failed} errors`)
+      toast.success(`Import: ${writtenRows(result)} rows, ${result.counts.failed} errors`)
       void queryClient.invalidateQueries({ queryKey: rpc.admin.products.key() })
     },
-    onError: (failure) => setError(toApiError(failure).message),
+    onError: (failure) => {
+      if (failure instanceof ImportRunError && failure.runId !== runIdRef.current) return
+      setProgress(null)
+      setError(failure instanceof ImportRunError ? failure.message : toApiError(failure).message)
+      // A failed import may still have committed earlier chunks.
+      if (failure instanceof ImportRunError && !failure.dryRun) {
+        void queryClient.invalidateQueries({ queryKey: rpc.admin.products.key() })
+      }
+    },
   })
 
   if (!can("products:write")) return null
 
   function reset() {
+    runIdRef.current++
     setText("")
     setFileName(null)
     setPreview(null)
     setImported(null)
     setError(null)
+    setProgress(null)
   }
   function changeText(value: string) {
+    runIdRef.current++
     setText(value)
     setPreview(null)
     setImported(null)
     setError(null)
+    setProgress(null)
   }
   async function readFile(file: File | undefined) {
     if (!file) return
@@ -151,6 +167,11 @@ export function ProductImportButton() {
               path as the bulk API. Empty cells leave stored values unchanged.
             </FocusModalDescription>
             {error ? <Alert variant="error">{error}</Alert> : null}
+            {run.isPending && progress ? (
+              <Hint>
+                Part {progress.part} of {progress.total}
+              </Hint>
+            ) : null}
             <div className="flex flex-col gap-1">
               <Label htmlFor="product-import-file">CSV file</Label>
               <Input
@@ -192,7 +213,7 @@ export function ProductImportButton() {
               type="button"
               variant="secondary"
               isLoading={run.isPending && run.variables === true}
-              disabled={text.trim() === ""}
+              disabled={run.isPending || text.trim() === ""}
               onClick={() => run.mutate(true)}
             >
               Preview
@@ -200,7 +221,7 @@ export function ProductImportButton() {
             <Button
               type="button"
               isLoading={run.isPending && run.variables === false}
-              disabled={!preview || validRows === 0}
+              disabled={run.isPending || !preview || validRows === 0}
               onClick={() => run.mutate(false)}
             >
               {validRows > 0 ? `Import ${validRows} rows` : "Import rows"}

@@ -10,6 +10,8 @@ export const pages = sqliteTable(
     id: integer("id").primaryKey(),
     publicId: publicId(),
     status: text("status").notNull().default("draft"),
+    /** Set on first publish; an admin may edit it. Null while never published. */
+    publishedAt: integer("published_at"),
     robots: text("robots"),
     version: integer("version").notNull().default(0),
     deletedAt: integer("deleted_at"),

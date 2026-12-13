@@ -97,7 +97,7 @@ export function dateInput(ms: number | null): string {
   return ms === null ? "" : new Date(ms).toISOString().slice(0, 10)
 }
 
-function dateMs(value: string): number | null {
+export function dateMs(value: string): number | null {
   const trimmed = value.trim()
   if (trimmed === "") return null
   const parsed = Date.parse(trimmed)
