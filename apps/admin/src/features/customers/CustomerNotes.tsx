@@ -27,9 +27,15 @@ type Note = {
 }
 
 /** Internal notes of one customer: list, add, and the author/window-gated edit, pin and delete. */
-export function CustomerNotes({ customerId }: { customerId: string }) {
+export function CustomerNotes({
+  customerId,
+  readOnly = false,
+}: {
+  customerId: string
+  readOnly?: boolean
+}) {
   const { can } = usePermissions()
-  const canWrite = can("customers:write")
+  const canWrite = can("customers:write") && !readOnly
   const queryClient = useQueryClient()
   const [draft, setDraft] = useState("")
   const [editing, setEditing] = useState<{ id: number; body: string } | null>(null)

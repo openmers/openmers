@@ -12,6 +12,7 @@ import { Hono } from "hono"
 import { fromContract } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
 import { adminCtx } from "../commerceCtx"
+import { assertCustomerAccess } from "./access"
 
 const list = fromContract(contract.admin.customers.notes.list)
 const add = fromContract(contract.admin.customers.notes.add)
@@ -33,8 +34,10 @@ function view(note: CustomerNoteView, adminId: number | undefined, now: number) 
 /** Admin customer notes (`/rpc/admin/customers/notes/*`): thin handlers over `core`. */
 export const notesRoutes = new Hono<RpcEnv>()
   .post("/list", list.guard, list.input, async (c) => {
+    const { customerId } = c.req.valid("json")
+    await assertCustomerAccess(c.var.rpc, contract.admin.customers.notes.list, customerId)
     const notes = await listCustomerNotes(c.var.rpc.platform, {
-      customerPublicId: c.req.valid("json").customerId,
+      customerPublicId: customerId,
       channelId: c.var.rpc.ctx.channel.id,
     })
     return c.json(
@@ -44,6 +47,7 @@ export const notesRoutes = new Hono<RpcEnv>()
   })
   .post("/add", add.guard, add.input, async (c) => {
     const input = c.req.valid("json")
+    await assertCustomerAccess(c.var.rpc, contract.admin.customers.notes.add, input.customerId)
     const { ctx } = await adminCtx(c.var.rpc)
     const note = await addCustomerNote(ctx, {
       customerPublicId: input.customerId,
@@ -53,6 +57,7 @@ export const notesRoutes = new Hono<RpcEnv>()
   })
   .post("/update", update.guard, update.input, async (c) => {
     const input = c.req.valid("json")
+    await assertCustomerAccess(c.var.rpc, contract.admin.customers.notes.update, input.customerId)
     const { ctx } = await adminCtx(c.var.rpc)
     const note = await editCustomerNote(ctx, {
       customerPublicId: input.customerId,
@@ -63,6 +68,7 @@ export const notesRoutes = new Hono<RpcEnv>()
   })
   .post("/delete", remove.guard, remove.input, async (c) => {
     const input = c.req.valid("json")
+    await assertCustomerAccess(c.var.rpc, contract.admin.customers.notes.delete, input.customerId)
     const { ctx } = await adminCtx(c.var.rpc)
     await deleteCustomerNote(ctx, {
       customerPublicId: input.customerId,
@@ -72,6 +78,7 @@ export const notesRoutes = new Hono<RpcEnv>()
   })
   .post("/pin", pin.guard, pin.input, async (c) => {
     const input = c.req.valid("json")
+    await assertCustomerAccess(c.var.rpc, contract.admin.customers.notes.pin, input.customerId)
     const { ctx } = await adminCtx(c.var.rpc)
     const note = await pinCustomerNote(ctx, {
       customerPublicId: input.customerId,

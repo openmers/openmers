@@ -1,5 +1,5 @@
 import { customerChannels, customers, customerTags } from "@openmers/db"
-import { sql } from "drizzle-orm"
+import { type SQL, sql } from "drizzle-orm"
 import { type AtomicStatement, type Platform, sqlStatement } from "../../../platform"
 import { CustomerError } from "../types"
 
@@ -22,6 +22,8 @@ export type ListAdminCustomersInput = {
   tag?: string
   cursor?: string
   limit?: number
+  /** Extra condition on `customers` (the admin's record policy); omitted means none. */
+  scoped?: SQL
 }
 
 export const ADMIN_CUSTOMER_PAGE_MAX = 100
@@ -63,6 +65,7 @@ export function listAdminCustomersQuery(input: ListAdminCustomersInput): AtomicS
       WHERE ${customerChannels.customerId} = ${customers.id}
         AND ${customerChannels.channelId} = ${input.channelId})`,
   ]
+  if (input.scoped) where.push(input.scoped)
   if (input.state) where.push(sql`${customers.state} = ${input.state}`)
   const tag = input.tag?.trim().toLowerCase()
   if (tag) {

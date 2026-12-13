@@ -6,9 +6,17 @@ import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 
 /** Customer tags: chips with remove, plus an add field. Writes only with `customers:write`. */
-export function CustomerTags({ id, tags }: { id: string; tags: string[] }) {
+export function CustomerTags({
+  id,
+  tags,
+  readOnly = false,
+}: {
+  id: string
+  tags: string[]
+  readOnly?: boolean
+}) {
   const { can } = usePermissions()
-  const canWrite = can("customers:write")
+  const canWrite = can("customers:write") && !readOnly
   const queryClient = useQueryClient()
   const [draft, setDraft] = useState("")
   const invalidate = () =>

@@ -1,5 +1,5 @@
-import { customerChannels, customerTags } from "@openmers/db"
-import { sql } from "drizzle-orm"
+import { customerChannels, customers, customerTags } from "@openmers/db"
+import { type SQL, sql } from "drizzle-orm"
 import { type Platform, sqlStatement } from "../../../platform"
 
 /** All tags of a customer, alphabetical. */
@@ -49,12 +49,15 @@ export const ADMIN_CUSTOMER_TAG_LIMIT = 200
 export async function listAdminCustomerTags(
   platform: Pick<Platform, "batch">,
   channelId: number,
+  scoped?: SQL,
 ): Promise<AdminCustomerTag[]> {
+  // A record policy counts only the customers it lets through.
   const [rows = []] = await platform.batch([
     sqlStatement(sql`SELECT ct."tag" AS "tag", count(*) AS "customer_count"
       FROM ${customerChannels} cc
       JOIN ${customerTags} ct ON ct."customer_id" = cc."customer_id"
-      WHERE cc."channel_id" = ${channelId}
+      ${scoped ? sql`JOIN ${customers} ON ${customers.id} = cc."customer_id"` : sql``}
+      WHERE cc."channel_id" = ${channelId}${scoped ? sql` AND ${scoped}` : sql``}
       GROUP BY ct."tag"
       ORDER BY "customer_count" DESC, "tag" ASC
       LIMIT ${ADMIN_CUSTOMER_TAG_LIMIT}`),

@@ -36,7 +36,7 @@ function base(
 ) {
   return mockApi({
     "admin.me": me(permissions),
-    "admin.customers.get": () => ({ customer: profile }),
+    "admin.customers.get": () => ({ customer: profile, manageable: true }),
     "admin.customers.notes.list": () => ({ items: [] }),
     ...extra,
   })
@@ -146,7 +146,7 @@ describe("CustomerDetail", () => {
   it("shows a readable message when the customer is under legal hold", async () => {
     const api = mockApi({
       "admin.me": me(WRITE),
-      "admin.customers.get": () => ({ customer }),
+      "admin.customers.get": () => ({ customer, manageable: true }),
       "admin.customers.anonymize": () => {
         throw new ApiFail("LEGAL_HOLD", 409)
       },

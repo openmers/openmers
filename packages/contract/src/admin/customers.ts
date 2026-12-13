@@ -73,7 +73,7 @@ export const adminCustomersGet = adminProcedure("customers:read")
     }),
   )
   .input(z.object({ id }))
-  .output(z.object({ customer: adminCustomerProfileSchema }))
+  .output(z.object({ customer: adminCustomerProfileSchema, manageable: z.boolean() }))
 
 export const adminCustomersAnonymize = adminProcedure("customers:write")
   .meta(

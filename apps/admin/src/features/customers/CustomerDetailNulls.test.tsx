@@ -30,7 +30,7 @@ describe("CustomerDetail with empty fields", () => {
   it("falls back to the email when names are null and shows dashes for missing values", async () => {
     mockApi({
       "admin.me": me(["customers:read", "customers:write"]),
-      "admin.customers.get": () => ({ customer }),
+      "admin.customers.get": () => ({ customer, manageable: true }),
       "admin.customers.notes.list": () => ({ items: [] }),
     })
     renderApp("/customers/cus_2?embedded=1")
@@ -46,6 +46,7 @@ describe("CustomerDetail with empty fields", () => {
       "admin.me": me(["customers:read"]),
       "admin.customers.get": () => ({
         customer: { ...customer, state: "anonymized", email: "anon-cus_2@invalid" },
+        manageable: true,
       }),
       "admin.customers.notes.list": () => ({ items: [] }),
     })

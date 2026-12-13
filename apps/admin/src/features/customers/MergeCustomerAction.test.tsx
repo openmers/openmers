@@ -65,7 +65,7 @@ function preview(canMerge: boolean) {
 function setup(permissions: string[], canMerge = true) {
   return mockApi({
     "admin.me": me(permissions),
-    "admin.customers.get": () => ({ customer }),
+    "admin.customers.get": () => ({ customer, manageable: true }),
     "admin.customers.notes.list": () => ({ items: [] }),
     "admin.customers.list": () => ({
       items: [

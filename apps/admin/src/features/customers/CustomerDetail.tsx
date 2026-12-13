@@ -41,10 +41,11 @@ import { MergeCustomerAction } from "./MergeCustomerAction"
 /** Customer profile with recent orders plus a destructive, irreversible GDPR anonymization. */
 export function CustomerDetail({ id }: { id: string }) {
   const query = useQuery(rpc.admin.customers.get.queryOptions({ input: { id } }))
+  const { can } = usePermissions()
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
   if (!query.data) return <Skeleton className="h-48 w-full" />
 
-  const { customer } = query.data
+  const { customer, manageable } = query.data
   const name = [customer.firstName, customer.lastName].filter(Boolean).join(" ") || customer.email
   const money = (minor: number) => formatMoney(minor, customer.currency)
   const facts: [string, string][] = [
@@ -66,12 +67,21 @@ export function CustomerDetail({ id }: { id: string }) {
         <Badge size="2xsmall">{statusLabel(customer.state)}</Badge>
         {customer.state !== "anonymized" ? (
           <div className="ml-auto flex gap-2">
-            <CustomerBounceAction id={customer.id} emailBouncedAt={customer.emailBouncedAt} />
             <CustomerExportAction id={customer.id} />
-            {customer.state === "active" ? <MergeCustomerAction id={customer.id} /> : null}
-            <CustomerStateAction id={customer.id} state={customer.state} />
-            <AnonymizeAction id={customer.id} />
+            {manageable ? (
+              <>
+                <CustomerBounceAction id={customer.id} emailBouncedAt={customer.emailBouncedAt} />
+                {customer.state === "active" ? <MergeCustomerAction id={customer.id} /> : null}
+                <CustomerStateAction id={customer.id} state={customer.state} />
+                <AnonymizeAction id={customer.id} />
+              </>
+            ) : null}
           </div>
+        ) : null}
+        {can("customers:write") && !manageable ? (
+          <Text size="small" className="w-full text-muted-foreground">
+            This customer also belongs to channels you cannot manage.
+          </Text>
         ) : null}
       </Container>
       <Container className="flex flex-col gap-1">
@@ -94,9 +104,10 @@ export function CustomerDetail({ id }: { id: string }) {
           id={customer.id}
           deletionRequestedAt={customer.deletionRequestedAt}
           legalHold={customer.legalHold}
+          readOnly={!manageable}
         />
       ) : null}
-      <CustomerTags id={customer.id} tags={customer.tags} />
+      <CustomerTags id={customer.id} tags={customer.tags} readOnly={!manageable} />
       <Container className="px-0">
         <Heading level="h3" className="mb-2">
           Last orders
@@ -130,7 +141,7 @@ export function CustomerDetail({ id }: { id: string }) {
           </TableBody>
         </Table>
       </Container>
-      <CustomerNotes customerId={customer.id} />
+      <CustomerNotes customerId={customer.id} readOnly={!manageable} />
     </div>
   )
 }

@@ -1,56 +1,8 @@
-import { createAdminUser } from "@openmers/test-utils"
 import { afterEach, describe, expect, it } from "vitest"
-import { channelId, twoChannels } from "../__testing__/twoChannels"
 import { closeAll } from "../agent/__testing__/harness"
-import { cookieOf, NOW, pair } from "../products/__testing__/harness"
+import { crmSetup as setup } from "./__testing__/crm"
 
 afterEach(closeAll)
-
-async function setup() {
-  const t = await twoChannels()
-  const { h, send } = t
-  const wholesale = channelId(h, "chn_wholesale")
-  const main = channelId(h, "chn_main")
-  await createAdminUser(h.sqlite.write, {
-    email: "wholesale-crm@example.com",
-    password: "wholesale-crm-123",
-    role: {
-      code: "wholesale_crm",
-      permissions: ["customers:read", "customers:write"],
-      channelId: wholesale,
-    },
-    now: NOW,
-  })
-  const login = await h.call("auth/login", {
-    email: "wholesale-crm@example.com",
-    password: "wholesale-crm-123",
-  })
-  const cookie = pair(cookieOf(login))
-  const asCrm = (path: string, input: unknown) =>
-    send(`customers/${path}`, input, { cookie, "x-openmers-channel": "wholesale" })
-  const customer = (publicId: string, channels: number[]) => {
-    const { lastInsertRowid } = h.sqlite.write
-      .prepare(
-        `INSERT INTO customers (public_id, email, email_normalized, source, created_at, updated_at)
-         VALUES (?, ?, ?, 'checkout', ?, ?)`,
-      )
-      .run(publicId, `${publicId}@example.com`, `${publicId}@example.com`, NOW, NOW)
-    for (const channel of channels) {
-      h.sqlite.write
-        .prepare(
-          "INSERT INTO customer_channels (customer_id, channel_id, created_at) VALUES (?, ?, ?)",
-        )
-        .run(lastInsertRowid, channel, NOW)
-    }
-  }
-  const state = (publicId: string) =>
-    (
-      h.sqlite.write.prepare("SELECT state FROM customers WHERE public_id = ?").get(publicId) as {
-        state: string
-      }
-    ).state
-  return { ...t, asCrm, customer, state, wholesale, main }
-}
 
 describe("customers shared across channels", () => {
   it("refuses writes on a customer also linked to a channel the admin cannot manage", async () => {
@@ -82,5 +34,31 @@ describe("customers shared across channels", () => {
       403,
     )
     expect((await asOwner("customers/disable", { id: "cus_shared" })).status).toBe(200)
+  })
+
+  it("applies the all-linked-channels rule to bounce, notes and tags, and flags the profile", async () => {
+    const { asCrm, customer, wholesale, main } = await setup()
+    customer("cus_shared", [wholesale, main])
+    customer("cus_own", [wholesale])
+
+    for (const [path, input] of [
+      ["clearBounce", { id: "cus_shared" }],
+      ["notes/add", { customerId: "cus_shared", body: "hello" }],
+      ["tags/add", { customerId: "cus_shared", tag: "vip" }],
+      ["tags/remove", { customerId: "cus_shared", tag: "vip" }],
+    ] as const) {
+      expect((await asCrm(path, input)).status, path).toBe(403)
+    }
+    expect((await asCrm("notes/list", { customerId: "cus_shared" })).status).toBe(200)
+    expect((await asCrm("get", { id: "cus_shared" })).body.manageable).toBe(false)
+    expect((await asCrm("get", { id: "cus_own" })).body.manageable).toBe(true)
+    expect((await asCrm("tags/add", { customerId: "cus_own", tag: "vip" })).status).toBe(200)
+
+    const bulk = await asCrm("tags/bulk", {
+      tag: "b2b",
+      action: "add",
+      customerIds: ["cus_own", "cus_shared"],
+    })
+    expect(bulk.body).toEqual({ changed: 1, unchanged: 0, missing: 0, skipped: 1 })
   })
 })

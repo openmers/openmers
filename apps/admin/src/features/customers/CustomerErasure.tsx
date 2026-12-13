@@ -13,10 +13,12 @@ export function CustomerErasure({
   id,
   deletionRequestedAt,
   legalHold,
+  readOnly = false,
 }: {
   id: string
   deletionRequestedAt: number | null
   legalHold: boolean
+  readOnly?: boolean
 }) {
   const queryClient = useQueryClient()
   const { can } = usePermissions()
@@ -48,7 +50,7 @@ export function CustomerErasure({
         <Switch
           aria-label="Legal hold"
           checked={legalHold}
-          disabled={!can("customers:write") || mutation.isPending}
+          disabled={!can("customers:write") || readOnly || mutation.isPending}
           onCheckedChange={(on) => mutation.mutate(on)}
         />
         <Text size="small">Legal hold (blocks erasure)</Text>
