@@ -29,3 +29,4 @@ export {
   SeoAdminError,
   type SeoAdminErrorCode,
 } from "./types"
+export { type UpdateRedirectInput, updateRedirect } from "./updateRedirect"

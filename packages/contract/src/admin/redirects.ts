@@ -59,6 +59,24 @@ export const adminRedirectsCreate = adminProcedure("settings:write")
     }),
   )
 
+/** `admin.redirects.update`: retarget an existing redirect and/or change its status code. */
+export const adminRedirectsUpdate = adminProcedure("settings:write")
+  .meta(
+    agentTool({
+      risk: "write",
+      summary: "Update a redirect's target path and/or status code; chains are collapsed.",
+    }),
+  )
+  .input(z.object({ fromPath: pathSchema, toPath: pathSchema, status: statusSchema.optional() }))
+  .output(
+    z.object({
+      ok: z.literal(true),
+      fromPath: z.string(),
+      toPath: z.string(),
+      status: statusSchema,
+    }),
+  )
+
 /** `admin.redirects.delete`: removes one redirect of the request channel by its source path. */
 export const adminRedirectsDelete = adminProcedure("settings:write")
   .meta(agentTool({ risk: "destructive", summary: "Delete a redirect by its source path." }))
@@ -80,6 +98,7 @@ export const adminRedirectsImport = adminProcedure("settings:write")
 export const adminRedirects = {
   list: adminRedirectsList,
   create: adminRedirectsCreate,
+  update: adminRedirectsUpdate,
   delete: adminRedirectsDelete,
   import: adminRedirectsImport,
 }

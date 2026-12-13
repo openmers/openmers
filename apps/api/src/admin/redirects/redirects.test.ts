@@ -38,6 +38,9 @@ describe("admin redirect endpoints", () => {
     const created = await redirects.create.$post({ json: { fromPath: "/a", toPath: "/b" } })
     expect(created.status).toBe(403)
     expect((await redirects.import.$post({ json: { items: [] } })).status).toBe(403)
+    expect((await redirects.update.$post({ json: { fromPath: "/a", toPath: "/c" } })).status).toBe(
+      403,
+    )
   })
 
   it("creates, lists, imports and deletes redirects", async () => {
@@ -108,6 +111,50 @@ describe("admin redirect endpoints", () => {
 
     await redirects.delete.$post({ json: { fromPath: "/old" } })
     expect(purged.length).toBeGreaterThanOrEqual(2)
+  })
+
+  it("updates a redirect's target and status with the create checks", async () => {
+    const h = await harness()
+    const redirects = rpcTestClient(h.app, HOST, await setupAndLogin(h)).admin.redirects
+
+    await redirects.create.$post({ json: { fromPath: "/a", toPath: "/b" } })
+    const updated = await redirects.update.$post({
+      json: { fromPath: "/a", toPath: "/c", status: 302 },
+    })
+    expect(updated.status).toBe(200)
+    expect(await updated.json()).toMatchObject({
+      ok: true,
+      fromPath: "/a",
+      toPath: "/c",
+      status: 302,
+    })
+
+    const listed = await redirects.list.$post({ json: { limit: 10 } })
+    expect(((await listed.json()) as { items: unknown }).items).toMatchObject([
+      { fromPath: "/a", toPath: "/c", status: 302 },
+    ])
+
+    // A row stored before the flattening rule can still point at `/a`; retargeting `/a` to `/x`
+    // must resolve one hop and refuse the self-loop.
+    h.sqlite.write
+      .prepare(
+        `INSERT INTO redirects (channel_id, from_path, to_path, status, source, created_at, updated_at)
+         VALUES (1, '/x', '/a', 301, 'manual', ?, ?)`,
+      )
+      .run(NOW, NOW)
+    expect((await redirects.update.$post({ json: { fromPath: "/a", toPath: "/x" } })).status).toBe(
+      400,
+    )
+    expect((await redirects.update.$post({ json: { fromPath: "/a", toPath: "/a" } })).status).toBe(
+      400,
+    )
+    expect(
+      (await redirects.update.$post({ json: { fromPath: "/missing", toPath: "/y" } })).status,
+    ).toBe(404)
+
+    // Omitting the status keeps the stored code.
+    const kept = await redirects.update.$post({ json: { fromPath: "/a", toPath: "/d" } })
+    expect(await kept.json()).toMatchObject({ fromPath: "/a", toPath: "/d", status: 302 })
   })
 
   it("scopes redirects to the caller's channel", async () => {

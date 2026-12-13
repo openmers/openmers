@@ -58,6 +58,47 @@ export async function createLocation(
   return { publicId }
 }
 
+export type RenameLocationInput = { locationPublicId: string; name: string }
+
+/** Renames a warehouse + audit in one `atomic()`; `NOT_FOUND` when the id is unknown. */
+export async function renameLocation(
+  ctx: StockCtx,
+  input: RenameLocationInput,
+): Promise<{ changed: boolean }> {
+  const name = input.name.trim()
+  if (name.length === 0) throw new StockError("INVALID_INPUT", "location name cannot be empty")
+  const p = ctx.platform
+  const [location] = await p.db
+    .select({ id: stockLocations.id, name: stockLocations.name })
+    .from(stockLocations)
+    .where(eq(stockLocations.publicId, input.locationPublicId))
+    .limit(1)
+  if (!location) throw new StockError("NOT_FOUND", "location not found")
+  if (location.name === name) return { changed: false }
+  const result = await p.atomic([
+    auditStatement(
+      p.db,
+      {
+        actor: auditActorOf(ctx),
+        action: "stock:write",
+        entityType: "stock_location",
+        entityPublicId: input.locationPublicId,
+        channelId: ctx.channel.id,
+        before: { name: location.name },
+        after: { name },
+        requestId: ctx.requestId,
+      },
+      ctx.now,
+    ),
+    p.db
+      .update(stockLocations)
+      .set({ name, updatedAt: ctx.now })
+      .where(eq(stockLocations.id, location.id))
+      .toSQL(),
+  ])
+  return { changed: affected(result, 1) }
+}
+
 /** Links the warehouse to `ctx.channel` or updates its priority (lower first); `NOT_FOUND` if the warehouse is missing. */
 export async function linkLocationToChannel(
   ctx: StockCtx,

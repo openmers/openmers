@@ -2,13 +2,6 @@ import {
   Alert,
   Badge,
   Button,
-  FocusModal,
-  FocusModalBody,
-  FocusModalClose,
-  FocusModalContent,
-  FocusModalFooter,
-  FocusModalHeader,
-  FocusModalTitle,
   Input,
   Label,
   Prompt,
@@ -30,6 +23,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { CustomerGroupMembers } from "./CustomerGroupMembers"
+import { CustomerManualGroupEdit } from "./CustomerManualGroupEdit"
 
 type Group = {
   id: string
@@ -48,8 +42,7 @@ export function CustomerManualGroups() {
   const queryClient = useQueryClient()
   const [name, setName] = useState("")
   const [affectsCommerce, setAffectsCommerce] = useState(false)
-  const [renaming, setRenaming] = useState<Group | null>(null)
-  const [renameTo, setRenameTo] = useState("")
+  const [editing, setEditing] = useState<Group | null>(null)
   const [removing, setRemoving] = useState<Group | null>(null)
   const [members, setMembers] = useState<Group | null>(null)
 
@@ -62,16 +55,6 @@ export function CustomerManualGroups() {
       toast.success("Group created")
       setName("")
       setAffectsCommerce(false)
-      invalidate()
-    },
-    onError: (error) => toast.error(toApiError(error).message),
-  })
-  const rename = useMutation({
-    mutationFn: (group: Group) =>
-      rpc.admin.customers.groups.rename({ id: group.id, name: renameTo }),
-    onSuccess: () => {
-      toast.success("Group renamed")
-      setRenaming(null)
       invalidate()
     },
     onError: (error) => toast.error(toApiError(error).message),
@@ -139,6 +122,7 @@ export function CustomerManualGroups() {
                   {group.affectsCommerce ? <Badge size="2xsmall">Commerce</Badge> : null}
                 </div>
                 <Text size="small" className="text-muted-foreground">
+                  {group.description ? `${group.description} · ` : ""}
                   {group.memberCount} customer{group.memberCount === 1 ? "" : "s"} in this view
                 </Text>
               </div>
@@ -156,12 +140,9 @@ export function CustomerManualGroups() {
                     type="button"
                     size="small"
                     variant="secondary"
-                    onClick={() => {
-                      setRenaming(group)
-                      setRenameTo(group.name)
-                    }}
+                    onClick={() => setEditing(group)}
                   >
-                    Rename
+                    Edit
                   </Button>
                   <Button
                     type="button"
@@ -178,38 +159,12 @@ export function CustomerManualGroups() {
         </ul>
       )}
 
-      <FocusModal open={renaming !== null} onOpenChange={(open) => !open && setRenaming(null)}>
-        <FocusModalContent>
-          <FocusModalHeader>
-            <FocusModalTitle>Rename group</FocusModalTitle>
-          </FocusModalHeader>
-          <FocusModalBody>
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="group-rename">Name</Label>
-              <Input
-                id="group-rename"
-                value={renameTo}
-                onChange={(event) => setRenameTo(event.target.value)}
-              />
-            </div>
-          </FocusModalBody>
-          <FocusModalFooter>
-            <FocusModalClose asChild>
-              <Button type="button" variant="secondary" disabled={rename.isPending}>
-                Cancel
-              </Button>
-            </FocusModalClose>
-            <Button
-              type="button"
-              isLoading={rename.isPending}
-              disabled={renameTo.trim().length === 0}
-              onClick={() => renaming && rename.mutate(renaming)}
-            >
-              Save
-            </Button>
-          </FocusModalFooter>
-        </FocusModalContent>
-      </FocusModal>
+      <CustomerManualGroupEdit
+        key={editing?.id ?? "none"}
+        group={editing}
+        canWrite={canWrite}
+        onClose={() => setEditing(null)}
+      />
 
       <Prompt
         variant="confirmation"

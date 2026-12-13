@@ -68,3 +68,14 @@ export async function productUpdateGate(context: Context, procedure: Procedure) 
   return async (publicId: string) =>
     !(await productDenial(context, procedure, "products", publicId, scope))
 }
+
+/**
+ * A `mayWrite` gate for variant-keyed bulk writes (prices): the variant's product must be in the
+ * policy. Without a policy every entry passes and nothing extra is queried.
+ */
+export async function productVariantGate(context: Context, procedure: Procedure) {
+  const scope = await productScope(context)
+  if (scope.kind === "allowAll") return async () => true
+  return async (publicId: string) =>
+    !(await productDenial(context, procedure, "variants", publicId, scope))
+}

@@ -20,6 +20,7 @@ import { usePermissions } from "../../lib/permissions"
 import { useCursorPages } from "../../lib/useCursorPages"
 import { RedirectCreateForm } from "./RedirectCreateForm"
 import { RedirectDelete } from "./RedirectDelete"
+import { RedirectEdit } from "./RedirectEdit"
 import { RedirectImportForm } from "./RedirectImportForm"
 import {
   emptyRedirect,
@@ -51,7 +52,12 @@ const columns = [
   column.display({
     id: "actions",
     header: "",
-    cell: ({ row }) => <RedirectDelete fromPath={row.original.fromPath} />,
+    cell: ({ row }) => (
+      <div className="flex items-center justify-end gap-2">
+        <RedirectEdit redirect={row.original} />
+        <RedirectDelete fromPath={row.original.fromPath} />
+      </div>
+    ),
   }),
 ]
 

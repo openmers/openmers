@@ -48,6 +48,8 @@ function invalidReason(item: SetPriceItem, minQty: number): string | undefined {
  * after the write the `pl:<public_id>` tag is purged (03-fiyat §5).
  * When the channel has opted in with `sync_prices` and the written list is its default, each item is also
  * copied to the default list of every other channel with the same currency where the variant is assigned.
+ * `mayWrite` rejects a variant the caller may not manage (e.g. outside the admin's record policy): that
+ * entry is not written, reports `NOT_FOUND`, and is not synced to any other list.
  */
 export async function setPrices(
   ctx: PricingCtx,
@@ -56,6 +58,8 @@ export async function setPrices(
     items: readonly SetPriceItem[]
     /** Limits sync targets (e.g. to channels where the admin holds `prices:write`); omitted = all. */
     canSyncTo?: (channelId: number) => boolean
+    /** Per-entry gate; a denied variant is reported as `NOT_FOUND` and never written or synced. */
+    mayWrite?: (variantPublicId: string) => Promise<boolean>
   },
 ): Promise<SetPriceResult[]> {
   const { items } = input
@@ -71,6 +75,14 @@ export async function setPrices(
   const results: SetPriceResult[] = new Array(items.length)
   const written: { index: number; stmt: number }[] = []
   const stmts: AtomicStatement[] = []
+  const mayWrite = input.mayWrite
+  const denied = new Set<number>()
+  if (mayWrite) {
+    const allowed = await Promise.all(items.map((item) => mayWrite(item.variantPublicId)))
+    allowed.forEach((ok, index) => {
+      if (!ok) denied.add(index)
+    })
+  }
   const seen = new Set<string>()
   items.forEach((item, index) => {
     const minQty = item.minQty ?? 1
@@ -82,6 +94,10 @@ export async function setPrices(
       return
     }
     seen.add(key)
+    if (denied.has(index)) {
+      results[index] = { ok: false, index, code: "NOT_FOUND", message: "variant not found" }
+      return
+    }
     const variantId = variantIdByPublicId(item.variantPublicId)
     const guard = and(listGuard, variantExistsGuard(item.variantPublicId)) as SQL
     const upsert = guardedInsertStatement(

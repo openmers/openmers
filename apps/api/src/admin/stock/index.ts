@@ -7,6 +7,7 @@ import {
   linkLocationToChannel,
   listLocations,
   listStockLevels,
+  renameLocation,
   resolveStockSettings,
   updateStockSettings,
 } from "@openmers/core"
@@ -19,6 +20,7 @@ const settingsGet = guardOf(contract.admin.stock.settings.get)
 const settingsUpdate = fromContract(contract.admin.stock.settings.update)
 const locationsList = fromContract(contract.admin.stock.locations.list)
 const locationsCreate = fromContract(contract.admin.stock.locations.create)
+const locationsRename = fromContract(contract.admin.stock.locations.rename)
 const levelsList = fromContract(contract.admin.stock.levels.list)
 const levelsGet = fromContract(contract.admin.stock.levels.get)
 const levelsAdjust = fromContract(contract.admin.stock.levels.adjust)
@@ -45,6 +47,21 @@ export const stockRoutes = new Hono<RpcEnv>()
       })
     }
     return c.json({ ok: true as const, ...created }, 200)
+  })
+  .post("/locations/rename", locationsRename.guard, locationsRename.input, async (c) => {
+    const input = c.req.valid("json")
+    const context = c.var.rpc
+    await assertRecordAccess(
+      context,
+      contract.admin.stock.locations.rename,
+      "locations",
+      input.publicId,
+    )
+    const { changed } = await renameLocation(context.ctx, {
+      locationPublicId: input.publicId,
+      name: input.name,
+    })
+    return c.json({ ok: true as const, changed }, 200)
   })
   .post("/levels/list", levelsList.guard, levelsList.input, async (c) =>
     c.json(await listStockLevels(c.var.rpc.ctx, c.req.valid("json")), 200),

@@ -68,6 +68,33 @@ describe("StockLocationsPage", () => {
     )
   })
 
+  it("renames a location from the row action", async () => {
+    const api = mockApi({
+      "admin.me": me(["stock:read", "stock:write"]),
+      "admin.stock.locations.list": () => locations,
+      "admin.stock.locations.rename": () => ({ ok: true, changed: true }),
+    })
+    const user = userEvent.setup()
+    renderApp("/settings/stock?embedded=1")
+
+    const buttons = await screen.findAllByRole("button", { name: "Rename" })
+    const first = buttons[0]
+    if (!first) throw new Error("expected a rename button")
+    await user.click(first)
+    const dialog = await screen.findByRole("dialog", { hidden: true })
+    const name = within(dialog).getByLabelText("Name")
+    await user.clear(name)
+    await user.type(name, "Ankara Depot")
+    await user.click(within(dialog).getByRole("button", { name: "Save" }))
+
+    await waitFor(() =>
+      expect(api.callsTo("admin.stock.locations.rename")[0]?.input).toEqual({
+        publicId: "loc_1",
+        name: "Ankara Depot",
+      }),
+    )
+  })
+
   it("saves the channel low-stock threshold from settings", async () => {
     const api = mockApi({
       "admin.me": me(["stock:read", "settings:read", "settings:write"]),

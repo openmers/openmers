@@ -47,6 +47,12 @@ export const adminStockLocationsCreate = adminProcedure("stock:write")
   )
   .output(z.object({ ok: z.literal(true), publicId: z.string() }))
 
+/** Renames an existing warehouse; `changed` is false when the name is already the same. */
+export const adminStockLocationsRename = adminProcedure("stock:write")
+  .meta(agentTool({ risk: "write", summary: "Rename a stock location (warehouse)." }))
+  .input(z.object({ publicId: publicIdSchema, name: z.string().trim().min(1).max(200) }))
+  .output(z.object({ ok: z.literal(true), changed: z.boolean() }))
+
 export const adminStockLevelsGet = adminProcedure("stock:read")
   .meta(agentTool({ risk: "read", summary: "Read a variant's stock at each location." }))
   .input(z.object({ variantPublicId: publicIdSchema }))
@@ -152,7 +158,11 @@ export const adminStockSettingsUpdate = adminProcedure("settings:write")
 
 export const adminStock = {
   settings: { get: adminStockSettingsGet, update: adminStockSettingsUpdate },
-  locations: { list: adminStockLocationsList, create: adminStockLocationsCreate },
+  locations: {
+    list: adminStockLocationsList,
+    create: adminStockLocationsCreate,
+    rename: adminStockLocationsRename,
+  },
   levels: {
     list: adminStockLevelsList,
     get: adminStockLevelsGet,

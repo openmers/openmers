@@ -94,6 +94,7 @@ export const groupsRoutes = new Hono<RpcEnv>()
     const { changed } = await renameManualGroup(c.var.rpc.ctx, {
       groupPublicId: input.id,
       name: input.name,
+      description: input.description,
     })
     return c.json({ ok: true as const, changed }, 200)
   })

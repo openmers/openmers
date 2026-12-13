@@ -84,6 +84,7 @@ export const commerceRpc = {
       key: () => [["admin", "stock", "locations"]],
       list: procedure(["admin", "stock", "locations", "list"], stock.locations.list),
       create: procedure(["admin", "stock", "locations", "create"], stock.locations.create),
+      rename: procedure(["admin", "stock", "locations", "rename"], stock.locations.rename),
     },
     levels: {
       key: () => [["admin", "stock", "levels"]],

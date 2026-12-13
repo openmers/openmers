@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react"
+import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { me, mockApi } from "../../test/http"
@@ -66,6 +66,36 @@ describe("RedirectsPage", () => {
     )
     const qs = api.callsTo("admin.redirects.list").map((c) => (c.input as { q?: string }).q)
     expect(qs.filter((q) => q !== undefined)).toEqual(["old"])
+  })
+
+  it("edits a redirect's target and status", async () => {
+    const api = mockApi({
+      "admin.me": me(["settings:read", "settings:write"]),
+      "admin.redirects.list": () => ({ items: [redirect(1)], nextCursor: null }),
+      "admin.redirects.update": () => ({
+        ok: true,
+        fromPath: "/old-1",
+        toPath: "/new-target",
+        status: 302,
+      }),
+    })
+    const user = userEvent.setup()
+    renderApp("/settings/redirects?embedded=1")
+
+    await user.click(await screen.findByRole("button", { name: "Edit" }))
+    const dialog = await screen.findByRole("dialog", { hidden: true })
+    const target = within(dialog).getByLabelText("Target")
+    await user.clear(target)
+    await user.type(target, "/new-target")
+    await user.click(within(dialog).getByRole("button", { name: "Save" }))
+
+    await waitFor(() =>
+      expect(api.callsTo("admin.redirects.update")[0]?.input).toEqual({
+        fromPath: "/old-1",
+        toPath: "/new-target",
+        status: 301,
+      }),
+    )
   })
 
   it("hides the write actions without settings:write", async () => {

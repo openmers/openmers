@@ -50,6 +50,7 @@ export const catalogRpc = {
     key: () => [["admin", "redirects"]],
     list: procedure(["admin", "redirects", "list"], redirects.list),
     create: procedure(["admin", "redirects", "create"], redirects.create),
+    update: procedure(["admin", "redirects", "update"], redirects.update),
     delete: procedure(["admin", "redirects", "delete"], redirects.delete),
     import: procedure(["admin", "redirects", "import"], redirects.import),
   },

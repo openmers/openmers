@@ -13,11 +13,14 @@ import {
   setCollectionProducts,
   updateCollection,
 } from "@openmers/core"
+import { collections, collectionVariants, products, productVariants } from "@openmers/db"
+import { eq } from "drizzle-orm"
 import { Hono } from "hono"
 import { fromContract } from "../../rpc/adminRoute"
+import type { ApiContext } from "../../rpc/base"
 import type { RpcEnv } from "../../rpc/context"
-import { assertRecordAccess } from "../accessScope"
-import { assertProductAccess } from "../products/access"
+import { assertRecordAccess, type Procedure } from "../accessScope"
+import { assertProductAccess, productScope } from "../products/access"
 
 const list = fromContract(contract.admin.collections.list)
 const get = fromContract(contract.admin.collections.get)
@@ -31,6 +34,45 @@ const setProducts = fromContract(contract.admin.collections.setProducts)
 const addProducts = fromContract(contract.admin.collections.addProducts)
 const removeProducts = fromContract(contract.admin.collections.removeProducts)
 const reorderProducts = fromContract(contract.admin.collections.reorderProducts)
+
+type AccessContext = Pick<ApiContext, "admin" | "apiKey" | "platform">
+
+/** Product `public_id`s currently stored in the collection (a replace's dropped members). */
+async function memberProductPublicIds(context: AccessContext, publicId: string): Promise<string[]> {
+  const rows = await context.platform.db
+    .selectDistinct({ publicId: products.publicId })
+    .from(collections)
+    .innerJoin(collectionVariants, eq(collectionVariants.collectionId, collections.id))
+    .innerJoin(productVariants, eq(productVariants.id, collectionVariants.variantId))
+    .innerJoin(products, eq(products.id, productVariants.productId))
+    .where(eq(collections.publicId, publicId))
+  return rows.map((row) => row.publicId)
+}
+
+/** Products a replace adds or drops; kept members are left alone and need not be in scope. */
+function membershipDelta(current: readonly string[], requested: readonly string[]): string[] {
+  const now = new Set(current)
+  const next = new Set(requested.map((id) => id.trim()))
+  return [...[...next].filter((id) => !now.has(id)), ...[...now].filter((id) => !next.has(id))]
+}
+
+/**
+ * The admin must be allowed every product this write adds or removes; one denial rejects the whole
+ * request before anything is written, so membership cannot reach or probe an out-of-policy product.
+ * `currentMembers` (a replace) loads the stored members only after the policy check, so the extra
+ * query is skipped when there is no policy.
+ */
+async function assertMembershipProducts(
+  context: AccessContext,
+  procedure: Procedure,
+  requested: readonly string[],
+  currentMembers?: () => Promise<readonly string[]>,
+): Promise<void> {
+  const scope = await productScope(context)
+  if (scope.kind === "allowAll") return
+  const ids = currentMembers ? membershipDelta(await currentMembers(), requested) : requested
+  await Promise.all(ids.map((id) => assertProductAccess(context, procedure, "products", id, scope)))
+}
 
 /** Admin collections (`/rpc/admin/collections/*`): thin handlers over `core`, scoped to the current channel. */
 export const collectionsRoutes = new Hono<RpcEnv>()
@@ -129,11 +171,11 @@ export const collectionsRoutes = new Hono<RpcEnv>()
   })
   .post("/setProducts", setProducts.guard, setProducts.input, async (c) => {
     const input = c.req.valid("json")
-    await assertRecordAccess(
-      c.var.rpc,
-      contract.admin.collections.setProducts,
-      "collections",
-      input.publicId,
+    const procedure = contract.admin.collections.setProducts
+    await assertRecordAccess(c.var.rpc, procedure, "collections", input.publicId)
+    // A replace only touches the members it adds or drops; kept members stay untouched.
+    await assertMembershipProducts(c.var.rpc, procedure, input.productPublicIds, () =>
+      memberProductPublicIds(c.var.rpc, input.publicId),
     )
     const result = await setCollectionProducts(c.var.rpc.ctx, input)
     c.var.rpc.invalidateCommerce?.()
@@ -141,24 +183,18 @@ export const collectionsRoutes = new Hono<RpcEnv>()
   })
   .post("/addProducts", addProducts.guard, addProducts.input, async (c) => {
     const input = c.req.valid("json")
-    await assertRecordAccess(
-      c.var.rpc,
-      contract.admin.collections.addProducts,
-      "collections",
-      input.publicId,
-    )
+    const procedure = contract.admin.collections.addProducts
+    await assertRecordAccess(c.var.rpc, procedure, "collections", input.publicId)
+    await assertMembershipProducts(c.var.rpc, procedure, input.productPublicIds)
     const result = await addCollectionProducts(c.var.rpc.ctx, input)
     c.var.rpc.invalidateCommerce?.()
     return c.json({ ok: true as const, ...result }, 200)
   })
   .post("/removeProducts", removeProducts.guard, removeProducts.input, async (c) => {
     const input = c.req.valid("json")
-    await assertRecordAccess(
-      c.var.rpc,
-      contract.admin.collections.removeProducts,
-      "collections",
-      input.publicId,
-    )
+    const procedure = contract.admin.collections.removeProducts
+    await assertRecordAccess(c.var.rpc, procedure, "collections", input.publicId)
+    await assertMembershipProducts(c.var.rpc, procedure, input.productPublicIds)
     const result = await removeCollectionProducts(c.var.rpc.ctx, input)
     c.var.rpc.invalidateCommerce?.()
     return c.json({ ok: true as const, ...result }, 200)

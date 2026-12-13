@@ -1,5 +1,11 @@
 import { contract } from "@openmers/contract"
-import { createRedirect, deleteRedirect, importRedirects, listRedirects } from "@openmers/core"
+import {
+  createRedirect,
+  deleteRedirect,
+  importRedirects,
+  listRedirects,
+  updateRedirect,
+} from "@openmers/core"
 import { Hono } from "hono"
 import { fromContract } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
@@ -7,6 +13,7 @@ import { assertRecordAccess } from "../accessScope"
 
 const list = fromContract(contract.admin.redirects.list)
 const create = fromContract(contract.admin.redirects.create)
+const update = fromContract(contract.admin.redirects.update)
 const remove = fromContract(contract.admin.redirects.delete)
 const importRows = fromContract(contract.admin.redirects.import)
 
@@ -18,6 +25,17 @@ export const redirectsRoutes = new Hono<RpcEnv>()
   .post("/create", create.guard, create.input, async (c) => {
     const created = await createRedirect(c.var.rpc.ctx, c.req.valid("json"))
     return c.json({ ok: true as const, ...created }, 200)
+  })
+  .post("/update", update.guard, update.input, async (c) => {
+    const input = c.req.valid("json")
+    await assertRecordAccess(
+      c.var.rpc,
+      contract.admin.redirects.update,
+      "redirects",
+      input.fromPath,
+    )
+    const updated = await updateRedirect(c.var.rpc.ctx, input)
+    return c.json({ ok: true as const, ...updated }, 200)
   })
   .post("/delete", remove.guard, remove.input, async (c) => {
     const { fromPath } = c.req.valid("json")

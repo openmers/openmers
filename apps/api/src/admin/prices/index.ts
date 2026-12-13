@@ -4,6 +4,7 @@ import { Hono } from "hono"
 import { fromContract } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
 import { channelPermission } from "../accessScope"
+import { productVariantGate } from "../products/access"
 
 const get = fromContract(contract.admin.prices.get)
 const noPrice = fromContract(contract.admin.prices.noPrice)
@@ -18,7 +19,13 @@ export const pricesRoutes = new Hono<RpcEnv>()
     c.json(await listNoPriceVariants(c.var.rpc.ctx, c.req.valid("json")), 200),
   )
   .post("/set", set.guard, set.input, async (c) => {
+    const procedure = contract.admin.prices.set
     // Sync copies into other channels' lists: only those where this admin may also write prices.
-    const holds = channelPermission(c.var.rpc, contract.admin.prices.set)?.holds ?? (() => false)
-    return c.json(await setPrices(c.var.rpc.ctx, { ...c.req.valid("json"), canSyncTo: holds }), 200)
+    const holds = channelPermission(c.var.rpc, procedure)?.holds ?? (() => false)
+    // An entry whose variant is outside the admin's `products` policy is not written or synced.
+    const mayWrite = await productVariantGate(c.var.rpc, procedure)
+    return c.json(
+      await setPrices(c.var.rpc.ctx, { ...c.req.valid("json"), canSyncTo: holds, mayWrite }),
+      200,
+    )
   })

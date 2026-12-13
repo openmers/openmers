@@ -105,10 +105,21 @@ export const adminCustomerGroupsRename = adminProcedure("customers:write")
     agentTool({
       risk: "write",
       summary:
-        "Rename a manual group; refused for a channel-bound or record-scoped admin because it is store-wide.",
+        "Rename a manual group or update its description; refused for a channel-bound or record-scoped admin because it is store-wide.",
     }),
   )
-  .input(z.object({ id: groupId, name: groupName }))
+  .input(
+    z
+      .object({
+        id: groupId,
+        name: groupName.optional(),
+        description: z.string().trim().max(500).nullish(),
+      })
+      .refine(
+        (value) => value.name !== undefined || value.description !== undefined,
+        "name or description is required",
+      ),
+  )
   .output(z.object({ ok: z.literal(true), changed: z.boolean() }))
 
 export const adminCustomerGroupsDelete = adminProcedure("customers:write")

@@ -21,6 +21,7 @@ import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { CreateLocationDialog } from "./CreateLocationDialog"
 import { LowStockThresholdForm } from "./LowStockThresholdForm"
+import { RenameLocation } from "./RenameLocation"
 import { StockImportButton } from "./StockImportButton"
 
 /** Settings → Stock: warehouse list plus a lookup into a variant's stock screen. */
@@ -86,6 +87,7 @@ export function StockLocationsPage() {
               <TableHeaderCell>Pickup</TableHeaderCell>
               <TableHeaderCell>Active</TableHeaderCell>
               <TableHeaderCell>Priority</TableHeaderCell>
+              <TableHeaderCell>{""}</TableHeaderCell>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -97,6 +99,9 @@ export function StockLocationsPage() {
                 <TableCell>{location.pickupEnabled ? "Yes" : "No"}</TableCell>
                 <TableCell>{location.active ? "Yes" : "No"}</TableCell>
                 <TableCell>{location.channelPriority ?? "-"}</TableCell>
+                <TableCell>
+                  {can("stock:write") ? <RenameLocation location={location} /> : null}
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>

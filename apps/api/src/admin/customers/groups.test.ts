@@ -155,6 +155,22 @@ describe("manual customer groups", () => {
     expect((await call("delete", { id })).status).toBe(403)
   })
 
+  it("edits a manual group's name or description", async () => {
+    const t = await setup()
+    const id = await group(t)
+    const rename = (input: Record<string, unknown>) =>
+      t.asOwner("customers/groups/rename", { id, ...input })
+    expect((await rename({ name: "Key" })).body.changed).toBe(true)
+    expect((await rename({ description: "Wholesale buyers" })).body.changed).toBe(true)
+    expect((await t.asOwner("customers/groups/list", {})).body.items).toMatchObject([
+      { id, name: "Key", description: "Wholesale buyers" },
+    ])
+    expect((await rename({ description: null })).body.changed).toBe(true)
+    expect((await t.asOwner("customers/groups/list", {})).body.items).toMatchObject([
+      { id, description: null },
+    ])
+  })
+
   it("refuses to delete a group referenced by a price list, tax rate or promotion", async () => {
     const t = await setup()
     const priceGroup = await group(t, "Price")
