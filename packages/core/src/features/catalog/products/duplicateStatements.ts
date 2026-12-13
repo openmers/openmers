@@ -74,8 +74,8 @@ export function copyVariantLinkStatements(
         (price_list_id, variant_id, min_qty, amount, compare_at_amount, currency, created_at, updated_at)
       SELECT price_list_id, ${newVariantId}, min_qty, amount, compare_at_amount, currency, ${now}, ${now}
       FROM prices WHERE variant_id = ${srcVariantId}`),
-    sqlStatement(sql`INSERT INTO collection_variants (collection_id, variant_id)
-      SELECT collection_id, ${newVariantId} FROM collection_variants WHERE variant_id = ${srcVariantId}`),
+    sqlStatement(sql`INSERT INTO collection_variants (collection_id, variant_id, position)
+      SELECT collection_id, ${newVariantId}, position FROM collection_variants WHERE variant_id = ${srcVariantId}`),
     sqlStatement(sql`INSERT INTO product_assets (product_id, variant_id, option_value_id, asset_id, position, created_at)
       SELECT ${newProductId}, ${newVariantId}, NULL, asset_id, position, ${now}
       FROM product_assets WHERE variant_id = ${srcVariantId}`),

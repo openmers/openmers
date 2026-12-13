@@ -93,12 +93,20 @@ export const catalogIndexCollections = sqliteTable(
     channelId: integer("channel_id").notNull(),
     collectionId: integer("collection_id").notNull(),
     variantId: integer("variant_id").notNull(),
+    // copy of the product's `collection_variants.position`: the collection page's default order
+    position: integer("position").notNull().default(0),
   },
   (t) => [
     primaryKey({
       name: "catalog_index_collections_pk",
       columns: [t.channelId, t.collectionId, t.variantId],
     }),
+    index("catalog_index_collections_position_idx").on(
+      t.channelId,
+      t.collectionId,
+      t.position,
+      t.variantId,
+    ),
   ],
 )
 

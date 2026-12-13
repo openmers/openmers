@@ -8,6 +8,7 @@ import {
   listCollections,
   moveCollection,
   removeCollectionProducts,
+  reorderCollectionProducts,
   setCollectionChannels,
   setCollectionProducts,
   updateCollection,
@@ -16,6 +17,7 @@ import { Hono } from "hono"
 import { fromContract } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
 import { assertRecordAccess } from "../accessScope"
+import { assertProductAccess } from "../products/access"
 
 const list = fromContract(contract.admin.collections.list)
 const get = fromContract(contract.admin.collections.get)
@@ -28,6 +30,7 @@ const setChannels = fromContract(contract.admin.collections.setChannels)
 const setProducts = fromContract(contract.admin.collections.setProducts)
 const addProducts = fromContract(contract.admin.collections.addProducts)
 const removeProducts = fromContract(contract.admin.collections.removeProducts)
+const reorderProducts = fromContract(contract.admin.collections.reorderProducts)
 
 /** Admin collections (`/rpc/admin/collections/*`): thin handlers over `core`, scoped to the current channel. */
 export const collectionsRoutes = new Hono<RpcEnv>()
@@ -157,6 +160,16 @@ export const collectionsRoutes = new Hono<RpcEnv>()
       input.publicId,
     )
     const result = await removeCollectionProducts(c.var.rpc.ctx, input)
+    c.var.rpc.invalidateCommerce?.()
+    return c.json({ ok: true as const, ...result }, 200)
+  })
+  .post("/reorderProducts", reorderProducts.guard, reorderProducts.input, async (c) => {
+    const input = c.req.valid("json")
+    const procedure = contract.admin.collections.reorderProducts
+    await assertRecordAccess(c.var.rpc, procedure, "collections", input.publicId)
+    // The moved product must also be one the admin may manage under its record policy.
+    await assertProductAccess(c.var.rpc, procedure, "products", input.productPublicId)
+    const result = await reorderCollectionProducts(c.var.rpc.ctx, input)
     c.var.rpc.invalidateCommerce?.()
     return c.json({ ok: true as const, ...result }, 200)
   })

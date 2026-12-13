@@ -23,6 +23,10 @@ export {
 export { moveCollection } from "./admin/moveCollection"
 export { inheritedBranchReindexStatements, RECOMPUTE_PAGE_MAX } from "./admin/recomputeBranch"
 export {
+  type ReorderCollectionProductsInput,
+  reorderCollectionProducts,
+} from "./admin/reorderProducts"
+export {
   type CollectionFilterOp,
   type FilterNode,
   inheritedAncestorIds,

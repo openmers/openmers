@@ -1,7 +1,7 @@
 import { Button, FocusModal } from "@openmers/ui"
 import { useState } from "react"
 import { VariantForm } from "./VariantForm"
-import type { TaxCategory, VariantDetail, VariantOption } from "./variantForm"
+import type { TaxCategory, VariantDetail, VariantOption } from "./variantFormState"
 
 /** Trigger button plus modal; the form is mounted only while open so each open reseeds from `variant`. */
 export function VariantDialog({

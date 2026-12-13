@@ -28,7 +28,7 @@ import {
   type VariantOption,
   type VariantPatch,
   variantErrorMessage,
-} from "./variantForm"
+} from "./variantFormState"
 
 type SaveInput =
   | { kind: "create"; variant: VariantCreatePayload }

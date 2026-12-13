@@ -110,7 +110,7 @@ export const errorStatusMap: Record<string, number> = {
 }
 
 function channelError(): RpcError {
-  return new RpcError("CHANNEL_UNKNOWN", { message: "kanal çözümlenemedi" })
+  return new RpcError("CHANNEL_UNKNOWN", { message: "channel could not be resolved" })
 }
 
 export function buildRequestCtx(context: ApiInitialContext, customer?: CustomerActor | null): Ctx {
@@ -139,7 +139,7 @@ export function buildRequestCtx(context: ApiInitialContext, customer?: CustomerA
   }
   if (built.kind === "redirect") {
     // Routing happens in the Hono layer; reaching here means the channel table is inconsistent.
-    throw new RpcError("CHANNEL_UNKNOWN", { message: "kanal yönlendirmesi" })
+    throw new RpcError("CHANNEL_UNKNOWN", { message: "channel redirect" })
   }
   return built.ctx
 }

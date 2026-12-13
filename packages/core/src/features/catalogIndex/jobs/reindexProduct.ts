@@ -56,7 +56,12 @@ export function writeStatements(db: Db, built: BuiltIndex): AtomicStatement[] {
     out.push(db.insert(catalogIndexFacets).values(values).onConflictDoNothing().toSQL())
   }
   for (const m of built.collections) {
-    const values = { channelId: m.channelId, collectionId: m.id, variantId: m.variantId }
+    // The product's manual position in the collection (shared by its variants); 0 when unordered.
+    const position = sql`COALESCE((SELECT MIN(cv.position) FROM collection_variants cv
+      JOIN product_variants pv ON pv.id = cv.variant_id
+      WHERE cv.collection_id = ${m.id}
+        AND pv.product_id = (SELECT product_id FROM product_variants WHERE id = ${m.variantId})), 0)`
+    const values = { channelId: m.channelId, collectionId: m.id, variantId: m.variantId, position }
     out.push(db.insert(catalogIndexCollections).values(values).onConflictDoNothing().toSQL())
   }
   for (const view of built.views) {

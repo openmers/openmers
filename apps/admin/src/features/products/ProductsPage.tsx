@@ -29,7 +29,7 @@ import { useCursorPages } from "../../lib/useCursorPages"
 import { ProductBulkDelete } from "./ProductBulkDelete"
 import { ProductExportButton } from "./ProductExportButton"
 import { ProductImportButton } from "./ProductImportButton"
-import { type ProductStatus, statusColor, statusLabel } from "./productForm"
+import { type ProductStatus, statusColor, statusLabel } from "./productFormState"
 
 export const PRODUCTS_PAGE_SIZE = 20
 

@@ -124,8 +124,11 @@ export function mapCollectionWriteError(error: unknown): never {
 export {
   MAX_PRODUCTS,
   memberProductPublicIds,
+  nextPosition,
+  orderedMembers,
   replaceAffectedProducts,
   resolveAssignableProductIds,
   variantIdsOfProducts,
+  variantsOfProducts,
 } from "./membershipStatements"
 export { depthOf, isAncestor, MAX_DEPTH, subtreeHeight } from "./tree"

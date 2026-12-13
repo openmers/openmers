@@ -38,11 +38,11 @@ export const resolveSlugRoute = new Hono<RpcEnv>().get(
     }
     if (input.kind === "collection") {
       const resolved = await resolveCollectionSlug(ctx, input.slug)
-      if (!resolved) throw new RpcError("NOT_FOUND", { message: "koleksiyon bulunamadı" })
+      if (!resolved) throw new RpcError("NOT_FOUND", { message: "collection not found" })
       return c.json({ slug: resolved.slug }, 200)
     }
     const resolved = await resolveSlug(ctx, input.slug)
-    if (!resolved) throw new RpcError("NOT_FOUND", { message: "ürün bulunamadı" })
+    if (!resolved) throw new RpcError("NOT_FOUND", { message: "product not found" })
     if (resolved.product) context.cacheParams.products.push(resolved.product)
     return c.json({ slug: resolved.slug }, 200)
   },

@@ -9,7 +9,7 @@ import {
   TableRow,
 } from "@openmers/ui"
 import { productFields } from "./ProductForm"
-import { diffFields, type ProductFormValues } from "./productForm"
+import { diffFields, type ProductFormValues } from "./productFormState"
 
 /** Version conflict: the server's current values next to the user's, then reload or overwrite. */
 export function ConflictPanel({

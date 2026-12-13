@@ -1,5 +1,5 @@
 import { collectionVariants, productChannels, products, productVariants } from "@openmers/db"
-import { and, eq, inArray, isNull } from "drizzle-orm"
+import { and, eq, inArray, isNull, sql } from "drizzle-orm"
 import type { Db } from "../../../platform"
 import { CollectionError } from "./types"
 
@@ -54,6 +54,47 @@ export async function variantIdsOfProducts(
       and(inArray(productVariants.productId, [...productIds]), isNull(productVariants.deletedAt)),
     )
   return rows.map((row) => row.id)
+}
+
+/** Live variants of the given products with their product's `public_id` (positions are per product). */
+export async function variantsOfProducts(
+  db: Db,
+  productIds: readonly number[],
+): Promise<{ id: number; productPublicId: string }[]> {
+  if (productIds.length === 0) return []
+  return db
+    .select({ id: productVariants.id, productPublicId: products.publicId })
+    .from(productVariants)
+    .innerJoin(products, eq(products.id, productVariants.productId))
+    .where(
+      and(inArray(productVariants.productId, [...productIds]), isNull(productVariants.deletedAt)),
+    )
+}
+
+/** Member products in their collection order: position, then the lowest variant id (pre-order rows). */
+export async function orderedMembers(db: Db, collectionId: number) {
+  return db
+    .select({
+      productId: products.id,
+      publicId: products.publicId,
+      position: sql<number>`min(${collectionVariants.position})`,
+    })
+    .from(collectionVariants)
+    .innerJoin(productVariants, eq(productVariants.id, collectionVariants.variantId))
+    .innerJoin(products, eq(products.id, productVariants.productId))
+    .where(and(eq(collectionVariants.collectionId, collectionId), isNull(products.deletedAt)))
+    .groupBy(products.id)
+    .orderBy(sql`min(${collectionVariants.position})`, sql`min(${collectionVariants.variantId})`)
+}
+
+/** Next free position at the end of the collection's order. */
+export async function nextPosition(db: Db, collectionId: number): Promise<number> {
+  const rows = await db
+    .select({ max: sql<number | null>`max(${collectionVariants.position})` })
+    .from(collectionVariants)
+    .where(eq(collectionVariants.collectionId, collectionId))
+  const max = rows[0]?.max
+  return max === null || max === undefined ? 0 : Number(max) + 1
 }
 
 /** Product `public_id`s of the current membership; the reindex set on a replace/delete. */

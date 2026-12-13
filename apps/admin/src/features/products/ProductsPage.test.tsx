@@ -106,7 +106,9 @@ describe("ProductsPage", () => {
   it("sends the typed search term once, debounced", async () => {
     const api = mockApi({ "admin.me": me(["products:read"]), "admin.products.list": list })
     renderApp("/products?embedded=1")
-    await userEvent.type(await screen.findByPlaceholderText("Search name or SKU"), "tsh-1")
+    // No delay between keys: on a loaded machine a slow keystroke would outlast the debounce.
+    const user = userEvent.setup({ delay: null })
+    await user.type(await screen.findByPlaceholderText("Search name or SKU"), "tsh-1")
     await waitFor(() =>
       expect(api.callsTo("admin.products.list").at(-1)?.input).toEqual({
         limit: PRODUCTS_PAGE_SIZE,

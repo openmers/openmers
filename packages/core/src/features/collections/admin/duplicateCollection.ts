@@ -40,7 +40,7 @@ export async function duplicateCollection(
       .from(collectionTranslations)
       .where(eq(collectionTranslations.collectionId, source.id)),
     p.db
-      .select({ variantId: collectionVariants.variantId })
+      .select({ variantId: collectionVariants.variantId, position: collectionVariants.position })
       .from(collectionVariants)
       .where(eq(collectionVariants.collectionId, source.id)),
     memberProductPublicIds(p.db, source.id),
@@ -103,7 +103,7 @@ export async function duplicateCollection(
       ...variants.map((row) =>
         guardedInsertStatement(
           collectionVariants,
-          { collectionId, variantId: row.variantId },
+          { collectionId, variantId: row.variantId, position: row.position },
           sql`1 = 1`,
         ),
       ),

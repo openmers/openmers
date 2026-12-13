@@ -48,6 +48,8 @@ export const collectionVariants = sqliteTable(
     variantId: integer("variant_id")
       .notNull()
       .references(() => productVariants.id),
+    // manual order of the product inside the collection; every variant of a product shares it
+    position: integer("position").notNull().default(0),
   },
   (t) => [
     primaryKey({ name: "collection_variants_pk", columns: [t.collectionId, t.variantId] }),

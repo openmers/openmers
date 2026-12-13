@@ -109,7 +109,7 @@ export const adminStockLevelsAdjust = adminProcedure("stock:write")
       delta: z
         .number()
         .int()
-        .refine((n) => n !== 0, "fark sıfır olamaz"),
+        .refine((n) => n !== 0, "difference cannot be zero"),
     }),
   )
   .output(z.object({ ok: z.literal(true) }))

@@ -4,7 +4,8 @@ import { join } from "node:path"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 
 const uiRoot = join(process.cwd(), "packages/ui")
-const tailwind = join(uiRoot, "../../node_modules/.bin/tailwindcss")
+// The CLI entry itself: the `.bin` shim is a `.cmd` file on Windows and cannot be spawned directly.
+const tailwind = join(uiRoot, "../../node_modules/@tailwindcss/cli/dist/index.mjs")
 
 let dir: string
 let css: string
@@ -20,7 +21,9 @@ beforeAll(() => {
       '@source inline("bg-card text-foreground shadow-buttons-neutral transition-fg dark:bg-card");',
     ].join("\n"),
   )
-  execFileSync(tailwind, ["-i", input, "-o", join(dir, "output.css")], { cwd: uiRoot })
+  execFileSync(process.execPath, [tailwind, "-i", input, "-o", join(dir, "output.css")], {
+    cwd: uiRoot,
+  })
   css = readFileSync(join(dir, "output.css"), "utf8")
 })
 

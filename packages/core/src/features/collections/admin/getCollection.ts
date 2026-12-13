@@ -7,24 +7,32 @@ import {
   products,
   productVariants,
 } from "@openmers/db"
-import { and, asc, eq, inArray, isNull } from "drizzle-orm"
+import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm"
 import { effectiveVariantIds } from "./effectiveMembership"
 import { loadFilterNodes } from "./filterNodes"
 import { inheritedAncestorIds } from "./resolveFilters"
 import type { CollectionAdminCtx, CollectionDetail } from "./types"
 
-/** Products behind the given variant ids, ordered by public id. */
+/** Products behind the given member variant ids, in the collection's order (position, then variant id). */
 async function productsOfVariants(
   db: CollectionAdminCtx["platform"]["db"],
+  collectionId: number,
   variantIds: readonly number[],
 ): Promise<string[]> {
   if (variantIds.length === 0) return []
   const rows = await db
-    .selectDistinct({ publicId: products.publicId })
-    .from(productVariants)
+    .select({ publicId: products.publicId })
+    .from(collectionVariants)
+    .innerJoin(productVariants, eq(productVariants.id, collectionVariants.variantId))
     .innerJoin(products, eq(products.id, productVariants.productId))
-    .where(inArray(productVariants.id, [...variantIds]))
-    .orderBy(asc(products.publicId))
+    .where(
+      and(
+        eq(collectionVariants.collectionId, collectionId),
+        inArray(collectionVariants.variantId, [...variantIds]),
+      ),
+    )
+    .groupBy(products.id)
+    .orderBy(sql`min(${collectionVariants.position})`, sql`min(${collectionVariants.variantId})`)
   return rows.map((entry) => entry.publicId)
 }
 
@@ -100,7 +108,7 @@ export async function getCollection(
           .from(collections)
           .where(eq(collections.id, row.parentId))
           .limit(1),
-    productsOfVariants(db, [...effective]),
+    productsOfVariants(db, row.id, [...effective]),
     ancestorIds.length === 0
       ? Promise.resolve([])
       : db

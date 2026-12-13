@@ -77,6 +77,10 @@ export const catalogRpc = {
       ["admin", "collections", "removeProducts"],
       collections.removeProducts,
     ),
+    reorderProducts: procedure(
+      ["admin", "collections", "reorderProducts"],
+      collections.reorderProducts,
+    ),
   },
   facets: {
     key: () => [["admin", "facets"]],

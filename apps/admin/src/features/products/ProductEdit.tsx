@@ -24,7 +24,7 @@ import {
   toValues,
   type UpdateInput,
   validate,
-} from "./productForm"
+} from "./productFormState"
 import { VariantsTable } from "./VariantsTable"
 
 export function ProductEdit({ id }: { id: string }) {

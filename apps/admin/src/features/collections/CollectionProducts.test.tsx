@@ -86,4 +86,29 @@ describe("CollectionProducts", () => {
     // The member found earlier keeps its name even though the search hides it.
     expect(screen.getByText("Product 1")).toBeInTheDocument()
   })
+
+  it("moves a member one step with keyboard-reachable up and down buttons", async () => {
+    const api = mockApi({
+      "admin.products.list": list,
+      "admin.collections.reorderProducts": () => ({
+        ok: true,
+        publicId: "col_1",
+        productPublicIds: ["prod_2", "prod_1"],
+      }),
+    })
+    const user = userEvent.setup()
+    const { onSaved } = renderProducts(["prod_1", "prod_2"])
+
+    expect(await screen.findByRole("button", { name: "Move Product 1 up" })).toBeDisabled()
+    expect(screen.getByRole("button", { name: "Move prod_2 down" })).toBeDisabled()
+    screen.getByRole("button", { name: "Move prod_2 up" }).focus()
+    await user.keyboard("{Enter}")
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalledWith(["prod_2", "prod_1"]))
+    expect(api.callsTo("admin.collections.reorderProducts")[0]?.input).toEqual({
+      publicId: "col_1",
+      productPublicId: "prod_2",
+      position: 0,
+    })
+  })
 })

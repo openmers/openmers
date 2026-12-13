@@ -12,7 +12,7 @@ import {
   type FieldErrors,
   toCreateInput,
   validate,
-} from "./productForm"
+} from "./productFormState"
 
 /** New product: one translation and one variant (price and stock are set elsewhere). */
 export function ProductCreate() {

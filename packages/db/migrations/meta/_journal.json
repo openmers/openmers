@@ -337,6 +337,13 @@
       "when": 1797164282520,
       "tag": "0047_page-publish-date",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "6",
+      "when": 1797173358895,
+      "tag": "0048_collection-product-position",
+      "breakpoints": true
     }
   ]
 }

@@ -16,7 +16,7 @@ export const collectionRoute = new Hono<RpcEnv>().get(
     const context = c.var.rpc
     const ctx = { ...context.ctx, platform: readOnlyPlatform(context.platform) }
     const collection = await getShopCollection(ctx, c.req.valid("query").slug)
-    if (!collection) throw new RpcError("NOT_FOUND", { message: "koleksiyon bulunamadı" })
+    if (!collection) throw new RpcError("NOT_FOUND", { message: "collection not found" })
     return c.json(out(collection), 200)
   },
 )

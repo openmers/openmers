@@ -17,7 +17,10 @@ import {
   toPage,
 } from "./shared"
 
-/** `default` = match-table order (variant id); the others read a `catalog_index` sort index. */
+/**
+ * `default` = a collection's manual order, else match-table order (variant id); the others read a
+ * `catalog_index` sort index.
+ */
 export type CatalogSort = "default" | "name" | "newest" | "price"
 
 export type ListFilteredInput = FilterInput & {
@@ -52,8 +55,21 @@ export function listFilteredQuery(input: ListQueryInput): AtomicStatement {
   const exists = (list: readonly MatchFilter[]) => list.map((f) => sql` AND ${existsFilter(f)}`)
 
   if (input.sort === "default") {
-    const [drive, ...rest] = filters
     const after = cursor?.[2] ?? 0
+    const collection = filters.find((f) => f.kind === "collection")
+    if (collection) {
+      // A collection drives in its manual order: (position, variant id) range on the position index.
+      const rest = filters.filter((f) => f !== collection)
+      const from = Number(cursor?.[1] ?? 0)
+      return sqlStatement(sql`SELECT ${CARD_COLUMNS}, d.position AS k FROM catalog_index_collections d
+        JOIN catalog_index ci ON ci.channel_id = d.channel_id AND ci.lang = ${lang}
+          AND ci.variant_id = d.variant_id
+        WHERE d.channel_id = ${channelId} AND d.collection_id = ${collection.id}
+          AND (d.position, d.variant_id) > (${from}, ${after})
+          AND ci.group_first = 1${sql.join(exists(rest))}
+        ORDER BY d.position, d.variant_id LIMIT ${limit + 1}`)
+    }
+    const [drive, ...rest] = filters
     if (!drive) {
       return sqlStatement(sql`SELECT ${CARD_COLUMNS}, NULL AS k FROM catalog_index ci
         WHERE ci.channel_id = ${channelId} AND ci.lang = ${lang} AND ci.variant_id > ${after}

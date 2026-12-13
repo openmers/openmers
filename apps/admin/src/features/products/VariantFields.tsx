@@ -10,7 +10,12 @@ import {
   SelectValue,
 } from "@openmers/ui"
 import type { ReactNode } from "react"
-import type { TaxCategory, VariantErrors, VariantFormValues, VariantOption } from "./variantForm"
+import type {
+  TaxCategory,
+  VariantErrors,
+  VariantFormValues,
+  VariantOption,
+} from "./variantFormState"
 
 /** Radix Select forbids empty values; this sentinel means "no option value chosen". */
 const NONE = "__none__"

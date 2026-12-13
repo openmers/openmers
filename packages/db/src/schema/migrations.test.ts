@@ -63,6 +63,7 @@ describe("migrations", () => {
       "0045_promotion-usage-email.sql",
       "0046_media-file-name.sql",
       "0047_page-publish-date.sql",
+      "0048_collection-product-position.sql",
     ])
   })
 
@@ -104,6 +105,7 @@ describe("migrations", () => {
         "0045_promotion-usage-email.sql",
         "0046_media-file-name.sql",
         "0047_page-publish-date.sql",
+        "0048_collection-product-position.sql",
       ])
       const pairs = (table: string) =>
         old.prepare(`SELECT channel_id FROM ${table} ORDER BY channel_id`).pluck().all()

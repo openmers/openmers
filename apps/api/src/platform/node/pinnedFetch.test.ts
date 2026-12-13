@@ -1,6 +1,6 @@
 import { createServer } from "node:http"
 import type { AddressInfo } from "node:net"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import { createPinnedLookup, createPinnedWebhookFetch, type PinnedLookupEntry } from "./pinnedFetch"
 
 const PUBLIC = "93.184.216.34"
@@ -105,10 +105,15 @@ describe("createPinnedWebhookFetch", () => {
   })
 
   it("falls back to the global fetch without validated addresses", async () => {
-    const fetchImpl = createPinnedWebhookFetch()
-    // Dev mode has no resolver, so the call must not be pinned and must fail on the missing name.
-    await expect(
-      fetchImpl("http://pinned.invalid/hooks", { method: "POST" }, { addresses: [] }),
-    ).rejects.toThrow()
+    // Stubbed: some networks answer even `.invalid` names, so a real request proves nothing.
+    const global = vi.fn(async () => new Response(null, { status: 204 }))
+    vi.stubGlobal("fetch", global)
+    try {
+      const init = { method: "POST" }
+      await createPinnedWebhookFetch()("http://pinned.invalid/hooks", init, { addresses: [] })
+      expect(global).toHaveBeenCalledWith("http://pinned.invalid/hooks", init)
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })

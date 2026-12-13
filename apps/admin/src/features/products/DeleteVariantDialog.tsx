@@ -13,7 +13,7 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
-import { type VariantDetail, variantErrorMessage } from "./variantForm"
+import { type VariantDetail, variantErrorMessage } from "./variantFormState"
 
 /** Confirms and soft-deletes one variant; the server refuses the last variant and stale versions. */
 export function DeleteVariantDialog({

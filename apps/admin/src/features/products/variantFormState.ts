@@ -2,7 +2,7 @@ import { type ContractClient, type contract, productCreateInputSchema } from "@o
 import { RpcError } from "@openmers/contract/client"
 import { toApiError } from "../../lib/apiError"
 import type { FacetValueRef } from "../facets/facetsForm"
-import type { ProductDetail } from "./productForm"
+import type { ProductDetail } from "./productFormState"
 
 type Client = ContractClient<typeof contract>
 export type VariantDetail = ProductDetail["variants"][number]

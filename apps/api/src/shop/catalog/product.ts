@@ -13,7 +13,7 @@ export const productRoute = new Hono<RpcEnv>().get("/product", shopQuery(shape),
   const context = c.var.rpc
   const ctx = { ...context.ctx, platform: readOnlyPlatform(context.platform) }
   const product = await getProductView(ctx, c.req.valid("query").slug)
-  if (!product) throw new RpcError("NOT_FOUND", { message: "ürün bulunamadı" })
+  if (!product) throw new RpcError("NOT_FOUND", { message: "product not found" })
   const publicId = product.product
   if (typeof publicId === "string") context.cacheParams.products.push(publicId)
   return c.json(out({ product }), 200)

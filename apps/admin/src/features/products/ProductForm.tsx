@@ -19,7 +19,7 @@ import {
   type ProductFormValues,
   type ProductStatus,
   statusLabel,
-} from "./productForm"
+} from "./productFormState"
 
 type FieldDef = {
   name: ProductField

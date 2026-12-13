@@ -11,6 +11,9 @@ const SCOPED_QUERIES = ["getOrder", "getProduct", "listOrders", "listProducts"] 
 
 const ADMIN_ROOT = join(process.cwd(), "apps/api/src/admin")
 
+/** Forward slashes on every OS, so the path lists below match on Windows too. */
+const posixRelative = (from: string, to: string) => relative(from, to).replaceAll("\\", "/")
+
 type Violation = { file: string; query: string }
 
 const CALL = new RegExp(`\\b(?:${SCOPED_QUERIES.join("|")})\\s*\\(`, "g")
@@ -66,14 +69,14 @@ describe("admin read paths must pass adminScope", () => {
     const files = adminSources()
     expect(files.length).toBeGreaterThan(0)
     const violations = files.flatMap((file) =>
-      unscopedCalls(readFileSync(file, "utf8"), relative(process.cwd(), file)),
+      unscopedCalls(readFileSync(file, "utf8"), posixRelative(process.cwd(), file)),
     )
     expect(violations.map(describeViolation)).toEqual([])
 
     // Guard the scanner itself: the known routes must be seen, including all four queries.
     const calls = files.flatMap((file) =>
       [...readFileSync(file, "utf8").matchAll(CALL)].map((m) => ({
-        file: relative(process.cwd(), file),
+        file: posixRelative(process.cwd(), file),
         query: m[0].slice(0, m[0].indexOf("(")).trim(),
       })),
     )
@@ -131,7 +134,7 @@ describe("admin routes over channel-linked records must check the record's chann
   it("every get/update/delete/setChannels/bulk route calls assertRecordAccess or recordDenial", () => {
     const files = CHANNEL_LINKED.flatMap((dir) => adminSources(join(ADMIN_ROOT, dir)))
     const unchecked = files
-      .map((file) => relative(ADMIN_ROOT, file))
+      .map((file) => posixRelative(ADMIN_ROOT, file))
       .filter((file) => !NO_RECORD.has(file.slice(file.indexOf("/") + 1)))
       .filter((file) => !file.includes("__testing__"))
       .filter(
@@ -142,7 +145,9 @@ describe("admin routes over channel-linked records must check the record's chann
           ),
       )
     expect(unchecked).toEqual([])
-    expect(files.some((file) => file.endsWith("variants/index.ts"))).toBe(true)
+    expect(
+      files.some((file) => posixRelative(ADMIN_ROOT, file).endsWith("variants/index.ts")),
+    ).toBe(true)
   })
 })
 
@@ -150,7 +155,7 @@ describe("admin routes acting on a named channel must check it", () => {
   it("channel and theme routes reach channels only through targetChannelOr404 or themeChannelId", () => {
     const files = ["channels", "themes"].flatMap((dir) => adminSources(join(ADMIN_ROOT, dir)))
     const bare = files
-      .map((file) => relative(ADMIN_ROOT, file))
+      .map((file) => posixRelative(ADMIN_ROOT, file))
       // `index` holds the snapshot read and the guarded write; `lookup` defines both helpers.
       .filter((file) => !["channels/index.ts", "channels/lookup.ts"].includes(file))
       .filter((file) => /\bchannelOr404\(/.test(readFileSync(join(ADMIN_ROOT, file), "utf8")))

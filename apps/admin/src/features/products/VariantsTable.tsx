@@ -13,7 +13,7 @@ import { rpc } from "../../lib/api"
 import { usePermissions } from "../../lib/permissions"
 import { ChangeUnitFactorDialog } from "./ChangeUnitFactorDialog"
 import { DeleteVariantDialog } from "./DeleteVariantDialog"
-import type { ProductDetail } from "./productForm"
+import type { ProductDetail } from "./productFormState"
 import { VariantDialog } from "./VariantDialog"
 
 /** Variant list with add, edit, delete and the unit factor change; writes need `products:write`. */

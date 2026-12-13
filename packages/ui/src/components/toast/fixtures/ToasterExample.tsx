@@ -1,5 +1,5 @@
 import { Toaster } from "../Toaster"
-import { toast } from "../toast"
+import { toast } from "../toastStore"
 
 export function ToasterExample() {
   return (

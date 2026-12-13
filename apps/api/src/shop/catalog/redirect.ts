@@ -13,6 +13,6 @@ export const redirectRoute = new Hono<RpcEnv>().get("/redirect", shopQuery(shape
   const context = c.var.rpc
   const ctx = { ...context.ctx, platform: readOnlyPlatform(context.platform) }
   const found = await lookupRedirect(ctx, c.req.valid("query").path)
-  if (!found) throw new RpcError("NOT_FOUND", { message: "yönlendirme bulunamadı" })
+  if (!found) throw new RpcError("NOT_FOUND", { message: "redirect not found" })
   return c.json(out(found), 200)
 })

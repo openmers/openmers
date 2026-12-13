@@ -46,7 +46,7 @@ export const productsRoutes = new Hono<RpcEnv>()
       publicId,
       await adminScope(c.var.rpc, "products"),
     )
-    if (!product) throw new RpcError("NOT_FOUND", { message: "ürün bulunamadı" })
+    if (!product) throw new RpcError("NOT_FOUND", { message: "product not found" })
     return c.json(product, 200)
   })
   .post("/create", create.guard, create.input, async (c) => {

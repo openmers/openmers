@@ -7,11 +7,13 @@ import {
   collectionExistsGuard,
   MAX_PRODUCTS,
   mapCollectionWriteError,
+  nextPosition,
   purgeCatalogListings,
   reindexStatements,
   replaceAffectedProducts,
   resolveAssignableProductIds,
   variantIdsOfProducts,
+  variantsOfProducts,
 } from "./statements"
 import {
   auditActorOf,
@@ -20,7 +22,7 @@ import {
   type SetCollectionProductsInput,
 } from "./types"
 
-async function collectionRow(ctx: CollectionAdminCtx, publicId: string) {
+export async function collectionRow(ctx: CollectionAdminCtx, publicId: string) {
   const row = (
     await ctx.platform.db
       .select({ id: collections.id })
@@ -57,11 +59,11 @@ async function resolveRemovableProductIds(
   return rows.map((row) => row.id)
 }
 
-function audit(
+export function audit(
   ctx: CollectionAdminCtx,
   publicId: string,
   productPublicIds: readonly string[],
-  mode: "set" | "add" | "remove",
+  mode: "set" | "add" | "remove" | "reorder",
 ) {
   return auditStatement(
     ctx.platform.db,
@@ -86,7 +88,9 @@ export async function setCollectionProducts(
   const p = ctx.platform
   const row = await collectionRow(ctx, input.publicId)
   const productIds = await resolveAssignableProductIds(p.db, input.productPublicIds, ctx.channel.id)
-  const variantIds = await variantIdsOfProducts(p.db, productIds)
+  const variants = await variantsOfProducts(p.db, productIds)
+  // The given list order becomes the collection order.
+  const order = new Map(input.productPublicIds.map((id, index) => [id.trim(), index]))
   const affected = await replaceAffectedProducts(p.db, row.id, input.productPublicIds)
   const guard = collectionExistsGuard(input.publicId)
   const branch = await inheritedBranchReindexStatements(p.db, row.id, ctx.now, ctx.requestId, guard)
@@ -95,10 +99,14 @@ export async function setCollectionProducts(
     ...reindexStatements(p.db, affected, ctx.now, ctx.requestId, guard),
     ...branch,
     p.db.delete(collectionVariants).where(eq(collectionVariants.collectionId, row.id)).toSQL(),
-    ...variantIds.map((variantId) =>
+    ...variants.map((variant) =>
       p.db
         .insert(collectionVariants)
-        .values({ collectionId: row.id, variantId })
+        .values({
+          collectionId: row.id,
+          variantId: variant.id,
+          position: order.get(variant.productPublicId) ?? 0,
+        })
         .onConflictDoNothing()
         .toSQL(),
     ),
@@ -121,17 +129,24 @@ export async function addCollectionProducts(
   const p = ctx.platform
   const row = await collectionRow(ctx, input.publicId)
   const productIds = await resolveAssignableProductIds(p.db, input.productPublicIds, ctx.channel.id)
-  const variantIds = await variantIdsOfProducts(p.db, productIds)
+  const variants = await variantsOfProducts(p.db, productIds)
+  // New members go to the end in the given order; existing members keep their place.
+  const start = await nextPosition(p.db, row.id)
+  const order = new Map(input.productPublicIds.map((id, index) => [id.trim(), start + index]))
   const guard = collectionExistsGuard(input.publicId)
   const branch = await inheritedBranchReindexStatements(p.db, row.id, ctx.now, ctx.requestId, guard)
   const stmts: AtomicStatement[] = [
     audit(ctx, input.publicId, [...input.productPublicIds], "add"),
     ...reindexStatements(p.db, input.productPublicIds, ctx.now, ctx.requestId, guard),
     ...branch,
-    ...variantIds.map((variantId) =>
+    ...variants.map((variant) =>
       p.db
         .insert(collectionVariants)
-        .values({ collectionId: row.id, variantId })
+        .values({
+          collectionId: row.id,
+          variantId: variant.id,
+          position: order.get(variant.productPublicId) ?? start,
+        })
         .onConflictDoNothing()
         .toSQL(),
     ),

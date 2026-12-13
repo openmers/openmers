@@ -2,6 +2,7 @@ import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
 import { cursorInputSchema, pageSchema } from "../shared/pagination"
+import { adminCollectionsReorderProducts } from "./collectionOrder"
 
 // Admin collections surface: a tree of collections with per-language names/slugs, channel links and
 // manual product membership. Identified by `public_id`; rule-based `filters` are not supported yet.
@@ -243,4 +244,5 @@ export const adminCollections = {
   setProducts: adminCollectionsSetProducts,
   addProducts: adminCollectionsAddProducts,
   removeProducts: adminCollectionsRemoveProducts,
+  reorderProducts: adminCollectionsReorderProducts,
 }

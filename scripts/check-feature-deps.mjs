@@ -107,7 +107,8 @@ export function browserLeaks(dirs, apiDir) {
         const builtin = spec.startsWith("node:") || BUILTINS.has(bare)
         const api =
           spec.startsWith(".") && !relative(apiDir, resolve(dirname(file), spec)).startsWith("..")
-        if (server || builtin || api) leaks.push(`${relative(process.cwd(), file)} -> ${spec}`)
+        if (server || builtin || api)
+          leaks.push(`${relative(process.cwd(), file).replaceAll(sep, "/")} -> ${spec}`)
       }
     }
   }

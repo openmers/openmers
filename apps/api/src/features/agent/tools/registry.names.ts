@@ -31,6 +31,7 @@ export const EXPECTED_TOOL_NAMES = [
   "collections_list",
   "collections_move",
   "collections_remove_products",
+  "collections_reorder_products",
   "collections_set_channels",
   "collections_set_products",
   "collections_update",

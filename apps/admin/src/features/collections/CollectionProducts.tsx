@@ -8,6 +8,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { CollectionMemberOrder } from "./CollectionMemberOrder"
 import type { CollectionDetail } from "./collectionsForm"
 
 export const PRODUCT_PAGE_SIZE = 50
@@ -143,22 +144,13 @@ export function CollectionProducts({
         </div>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <Label>Current members</Label>
-        {collection.productPublicIds.length === 0 ? (
-          <Text size="small" className="text-muted-foreground">
-            No products in this collection.
-          </Text>
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            {collection.productPublicIds.map((publicId) => (
-              <Badge key={publicId} size="2xsmall">
-                {names.current.get(publicId) || publicId}
-              </Badge>
-            ))}
-          </div>
-        )}
-      </div>
+      <CollectionMemberOrder
+        collectionPublicId={collection.publicId}
+        productPublicIds={collection.productPublicIds}
+        label={(publicId) => names.current.get(publicId) || publicId}
+        canWrite={canWrite}
+        onSaved={onSaved}
+      />
     </div>
   )
 }
