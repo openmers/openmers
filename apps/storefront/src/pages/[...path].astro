@@ -82,7 +82,7 @@ if (parsed && !("redirect" in parsed)) {
     Astro.response.headers.set("cache-control", "no-store")
     const visitor = visitorFrom(Astro)
     const result = await createShopApi(lang, visitor).cart.get({})
-    cart = toCartModel(result.cart)
+    cart = toCartModel(result.cart, lang)
     errorMessage = cartErrorMessage(Astro.url.searchParams.get("error"))
     noticeMessage = reorderNotice(Astro.url.searchParams)
     copyResponseCookies(visitor, Astro.response.headers)

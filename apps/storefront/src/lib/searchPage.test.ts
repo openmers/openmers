@@ -58,7 +58,11 @@ describe("search cursor", () => {
   }
 
   it("passes a valid cursor and falls back to the first page for a malformed one", async () => {
-    expect(await cursorFor("abc")).toMatchObject({ cursor: "abc" })
+    expect(await cursorFor("WyJzZWFyY2giLDI0LDVd")).toMatchObject({
+      cursor: "WyJzZWFyY2giLDI0LDVd",
+    })
+    expect(await cursorFor("abc")).toMatchObject({ cursor: undefined })
+    expect(await cursorFor("WyJkZWZhdWx0IiwxLDFd")).toMatchObject({ cursor: undefined })
     expect(await cursorFor("%20")).toMatchObject({ cursor: undefined })
     expect(await cursorFor("x".repeat(513))).toMatchObject({ cursor: undefined })
   })

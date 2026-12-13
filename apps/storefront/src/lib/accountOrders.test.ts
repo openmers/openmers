@@ -66,14 +66,19 @@ function orderView() {
 }
 
 describe("cursor paging", () => {
-  it("keeps a cursor within the contract limit and rejects an oversized one", () => {
-    expect(validCursor("abc")).toBe("abc")
+  it("keeps a decodable cursor and drops malformed or oversized ones", () => {
+    expect(validCursor("WzE3MDQxNjQ2NDAwMDAsN10")).toBe("WzE3MDQxNjQ2NDAwMDAsN10")
+    expect(validCursor("abc")).toBeUndefined()
+    expect(validCursor("W10")).toBeUndefined()
     expect(validCursor("  ")).toBeUndefined()
     expect(validCursor(null)).toBeUndefined()
     expect(validCursor("x".repeat(MAX_CURSOR_LENGTH + 1))).toBeUndefined()
+    const catalog = "WyJkZWZhdWx0IiwxLDFd"
+    expect(validCursor(catalog, "default")).toBe(catalog)
+    expect(validCursor(catalog, "search")).toBeUndefined()
   })
 
-  it("builds a next-page path with the cursor encoded as a query value", () => {
+  it("builds a next-page path from a valid cursor", () => {
     const model = toOrderListModel(
       {
         items: [
@@ -90,14 +95,14 @@ describe("cursor paging", () => {
             placedAt: PLACED_AT,
           },
         ],
-        nextCursor: "a+b/c=",
+        nextCursor: "WzE3MDQxNjQ2NDAwMDAsN10",
       },
       "tr",
       "en",
     )
     expect(model.rows[0]?.href).toBe("/tr/account/orders/ord_1")
     expect(model.rows[0]?.totalText).toContain("12")
-    expect(model.nextPath).toBe("/tr/account/orders?cursor=a%2Bb%2Fc%3D")
+    expect(model.nextPath).toBe("/tr/account/orders?cursor=WzE3MDQxNjQ2NDAwMDAsN10")
   })
 
   it("omits the next link when the cursor is missing or too long", () => {

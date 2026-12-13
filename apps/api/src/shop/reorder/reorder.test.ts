@@ -51,6 +51,20 @@ describe("shop reorder", () => {
     expect((await a.call("shop/cart/get", {})).json.cart.lines).toEqual([])
   })
 
+  it("counts units already in the cart against available stock", async () => {
+    const h = await commerceHarness(closers)
+    const a = await signedIn(h, "a@example.com")
+    const { orderId } = deliveredOrder(h, await customerId(h, "a@example.com"), 2)
+    await a.call("shop/cart/addLine", { variant: h.variant, quantity: 2 })
+    h.run("UPDATE stock_levels SET on_hand = 3, reserved = 0, safety = 0")
+
+    const result = await a.call("shop/reorder/apply", { orderId })
+    expect(result.status).toBe(200)
+    expect(result.json).toEqual({ added: 0, skipped: ["Item"] })
+    const cart = (await a.call("shop/cart/get", {})).json.cart
+    expect(cart.lines).toMatchObject([{ quantity: 2 }])
+  })
+
   it("counts stock across lines of the same variant", async () => {
     const h = await commerceHarness(closers)
     const a = await signedIn(h, "a@example.com")

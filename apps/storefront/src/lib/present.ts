@@ -48,21 +48,33 @@ export type ProductModel = {
   personalization: PersonalizationModel | null
 }
 
-// shortcut: fixed en-US formatting, switch to the channel's language once the API exposes it.
-const LOCALE = "en-US"
+const FALLBACK_LOCALE = "en-US"
 const NO_PRICE = "Price on request"
 
-/** Amounts are integers in the currency's minor unit. */
-export function formatPrice(minor: number, currency: string): string {
-  const format = new Intl.NumberFormat(LOCALE, { style: "currency", currency })
+function moneyFormat(currency: string, lang: string): Intl.NumberFormat {
+  try {
+    return new Intl.NumberFormat(lang, { style: "currency", currency })
+  } catch {
+    return new Intl.NumberFormat(FALLBACK_LOCALE, { style: "currency", currency })
+  }
+}
+
+/** Amounts are integers in the currency's minor unit, rendered in the page language. */
+export function formatPrice(minor: number, currency: string, lang: string): string {
+  const format = moneyFormat(currency, lang)
   const digits = format.resolvedOptions().maximumFractionDigits ?? 2
   return format.format(minor / 10 ** digits)
 }
 
 /** "€10.00", "From €10.00" for a range, a fixed text when there is no price. */
-export function priceText(min: number | null, max: number | null, currency: string): string {
+export function priceText(
+  min: number | null,
+  max: number | null,
+  currency: string,
+  lang: string,
+): string {
   if (min === null) return NO_PRICE
-  const text = formatPrice(min, currency)
+  const text = formatPrice(min, currency, lang)
   return max !== null && max > min ? `From ${text}` : text
 }
 
@@ -79,7 +91,7 @@ export function toCard(
   return {
     href: buildPath({ lang, section: "products", slug: card.slug }, defaultLang),
     name: card.name,
-    priceText: priceText(card.priceMin, card.priceMax, card.currency),
+    priceText: priceText(card.priceMin, card.priceMax, card.currency, lang),
     image: image(card.thumb, card.name),
     rating,
   }
@@ -141,7 +153,7 @@ export function toProduct(data: Record<string, unknown>, lang = "en"): ProductMo
   return {
     id: view.product ?? null,
     title: view.name,
-    priceText: priceText(view.price.min, view.price.max, currency),
+    priceText: priceText(view.price.min, view.price.max, currency, lang),
     description: view.description,
     seo: view.seo,
     hreflang: view.hreflang,
@@ -159,7 +171,7 @@ export function toProduct(data: Record<string, unknown>, lang = "en"): ProductMo
           Object.entries(v.options)
             .map(([option, value]) => valueName(option, value))
             .join(" / ") || v.sku,
-        priceText: amount === null ? NO_PRICE : formatPrice(amount, currency),
+        priceText: amount === null ? NO_PRICE : formatPrice(amount, currency, lang),
         inStock: v.stock !== "out",
       }
     }),

@@ -16,13 +16,18 @@ const card = {
 
 describe("priceText", () => {
   it("formats minor units with the currency's digits", () => {
-    expect(priceText(1999, 1999, "USD")).toBe("$19.99")
-    expect(priceText(500, null, "JPY")).toBe("¥500")
+    expect(priceText(1999, 1999, "USD", "en")).toBe("$19.99")
+    expect(priceText(500, null, "JPY", "en")).toBe("¥500")
+  })
+
+  it("formats with the page language", () => {
+    expect(priceText(1999, 1999, "USD", "tr")).toBe("$19,99")
+    expect(priceText(1999, 1999, "USD", "de")).toBe("19,99\u00a0$")
   })
 
   it("prefixes a range with From and falls back when there is no price", () => {
-    expect(priceText(1000, 2500, "USD")).toBe("From $10.00")
-    expect(priceText(null, null, "USD")).toBe("Price on request")
+    expect(priceText(1000, 2500, "USD", "en")).toBe("From $10.00")
+    expect(priceText(null, null, "USD", "en")).toBe("Price on request")
   })
 })
 

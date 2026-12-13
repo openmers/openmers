@@ -45,6 +45,7 @@ async function loadReorderLines(
   context: Context,
   orderPublicId: string,
   customerId: number | undefined,
+  inCart: ReadonlyMap<number, number>,
 ): Promise<ReorderLine[] | null> {
   const customer =
     customerId === undefined ? sql`` : sql` AND "orders"."customer_id" = ${customerId}`
@@ -75,6 +76,11 @@ async function loadReorderLines(
   for (const row of stockRows) {
     const variantId = num(row.variant_id)
     sellable.set(variantId, Math.max(sellable.get(variantId) ?? 0, num(row.sellable)))
+  }
+  // Units already in the cart are committed to this shopper, so the re-add check must count them.
+  for (const [variantId, quantity] of inCart) {
+    const stock = sellable.get(variantId)
+    if (stock !== undefined) sellable.set(variantId, stock - quantity)
   }
   return lineRows.map((row) => {
     const quantity = num(row.quantity)
@@ -133,9 +139,14 @@ export const reorderRoutes = new Hono<RpcEnv>()
       customerId = requireCustomer(context).id
       orderId = input.orderId
     }
-    const lines = await loadReorderLines(context, orderId, customerId)
+    const existing = await currentCart(context)
+    const inCart = new Map<number, number>()
+    for (const line of existing?.data.lines ?? []) {
+      inCart.set(line.variantId, (inCart.get(line.variantId) ?? 0) + line.quantity)
+    }
+    const lines = await loadReorderLines(context, orderId, customerId, inCart)
     if (!lines) throw new RpcError("NOT_FOUND")
-    const cart = await currentCart(context, { create: true })
+    const cart = existing ?? (await currentCart(context, { create: true }))
     if (!cart) throw new RpcError("NOT_FOUND", { message: "no cart" })
 
     let added = 0

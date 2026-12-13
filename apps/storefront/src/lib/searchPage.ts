@@ -120,7 +120,7 @@ export async function handleSearchPage(Astro: SearchPageContext): Promise<Search
 
   if (query.length > 0) {
     // A malformed cursor falls back to the first page instead of an API error.
-    const page = validCursor(Astro.url.searchParams.get("page"))
+    const page = validCursor(Astro.url.searchParams.get("page"), filters.sort ?? "search")
     const [result, counts] = await Promise.all([
       api.catalog.search({
         q: query,

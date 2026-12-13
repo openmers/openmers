@@ -62,7 +62,7 @@ export const appsRoutes = new Hono<RpcEnv>()
     const adminPublicId = c.var.rpc.admin?.publicId
     if (adminPublicId === undefined) throw new RpcError("FORBIDDEN")
     const app = await appByPublicId(c.var.rpc.ctx.platform, c.req.valid("json").id)
-    if (!app) throw new RpcError("NOT_FOUND", { message: "uygulama kurulu değil" })
+    if (!app) throw new RpcError("NOT_FOUND", { message: "app is not installed" })
     const issuer = appSessionIssuer({
       publicUrl: c.var.rpc.publicUrl,
       channel: c.var.rpc.ctx.channel,
@@ -84,7 +84,7 @@ export const appsRoutes = new Hono<RpcEnv>()
       { publicId: c.req.valid("json").id, adminUserId },
       c.var.rpc.ctx.now,
     )
-    if (!ok) throw new RpcError("NOT_FOUND", { message: "uygulama kurulu değil" })
+    if (!ok) throw new RpcError("NOT_FOUND", { message: "app is not installed" })
     return c.json({ ok: true as const }, 200)
   })
   .post("/resumeWebhooks", resume.guard, resume.input, async (c) => {
@@ -96,6 +96,6 @@ export const appsRoutes = new Hono<RpcEnv>()
       { publicId: c.req.valid("json").id, adminUserId },
       c.var.rpc.ctx.now,
     )
-    if (!ok) throw new RpcError("NOT_FOUND", { message: "askıda webhook aboneliği yok" })
+    if (!ok) throw new RpcError("NOT_FOUND", { message: "no suspended webhook subscription" })
     return c.json({ ok: true as const }, 200)
   })

@@ -105,9 +105,9 @@ function text(record: Record<string, unknown> | null, key: string): string {
 }
 
 /** `shop.cart.get` data → checkout form model; `null` when the cart has no lines. */
-export function toCheckoutModel(data: CartData | null): CheckoutModel | null {
+export function toCheckoutModel(data: CartData | null, lang: string): CheckoutModel | null {
   if (!data || data.lines.length === 0) return null
-  const summary = toCartModel(data)
+  const summary = toCartModel(data, lang)
   if (!summary) return null
   const address = {} as CheckoutAddressModel
   const billing = {} as CheckoutAddressModel
@@ -124,7 +124,7 @@ export function toCheckoutModel(data: CartData | null): CheckoutModel | null {
     shippingOptions: data.shippingOptions.map((option) => ({
       id: option.id,
       name: option.name,
-      amountText: formatPrice(option.amount, data.currency),
+      amountText: formatPrice(option.amount, data.currency, lang),
       selected: option.id === data.shippingMethod,
     })),
     paymentMethods: data.paymentMethods.map((method) => ({
@@ -144,7 +144,7 @@ function dateText(milliseconds: number): string {
 }
 
 /** Bank-transfer `instructions` (the only pending method) → labelled strings. Unknown keys are ignored. */
-export function toInstructionsModel(raw: Record<string, unknown>): InstructionsModel {
+export function toInstructionsModel(raw: Record<string, unknown>, lang: string): InstructionsModel {
   const string = (value: unknown) =>
     typeof value === "string" && value.trim().length > 0 ? value : null
   const amount = typeof raw.amount === "number" ? raw.amount : null
@@ -155,7 +155,7 @@ export function toInstructionsModel(raw: Record<string, unknown>): InstructionsM
     accountName: string(raw.accountName),
     iban: string(raw.iban),
     reference: string(raw.reference),
-    amountText: amount !== null && currency ? formatPrice(amount, currency) : null,
+    amountText: amount !== null && currency ? formatPrice(amount, currency, lang) : null,
     expiresText: expiresAt !== null ? dateText(expiresAt) : null,
   }
 }

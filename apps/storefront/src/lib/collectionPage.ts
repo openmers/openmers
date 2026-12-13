@@ -46,7 +46,7 @@ export async function loadCollectionPage(
     api.catalog.list({
       ...facetInput,
       // A malformed cursor falls back to the first page instead of an API error.
-      cursor: validCursor(url.searchParams.get("page")),
+      cursor: validCursor(url.searchParams.get("page"), filters.sort ?? "default"),
       limit: PAGE_SIZE,
       ...(filters.sort ? { sort: filters.sort } : {}),
     }),

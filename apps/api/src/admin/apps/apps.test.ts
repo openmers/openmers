@@ -205,6 +205,21 @@ describe("admin.apps", () => {
     expect((await global("apps/uninstall", { id })).status).toBe(200)
   })
 
+  it("answers 404 with an English message for an unknown app", async () => {
+    const h = await harness()
+    const cookie = await h.login()
+    for (const path of ["apps/sessionToken", "apps/uninstall", "apps/resumeWebhooks"]) {
+      const res = await h.post(path, { id: "app_missing" }, cookie)
+      expect(res.status).toBe(404)
+      const body = (await res.json()) as { message: string }
+      expect(body.message).toBe(
+        path === "apps/resumeWebhooks"
+          ? "no suspended webhook subscription"
+          : "app is not installed",
+      )
+    }
+  })
+
   it("serves a public JWKS with a 5-minute cache", async () => {
     const h = await harness()
     const res = await h.app.request(`http://${HOST}/.well-known/jwks.json`)

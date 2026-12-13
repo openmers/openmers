@@ -90,7 +90,8 @@ async function handleCheckout(
         errorMessage: null,
         checkout: null,
         state: result.kind,
-        instructions: result.kind === "pending" ? toInstructionsModel(result.instructions) : null,
+        instructions:
+          result.kind === "pending" ? toInstructionsModel(result.instructions, route.lang) : null,
         orderNumber: result.kind === "placed" ? result.orderNumber : null,
       },
     }
@@ -107,7 +108,7 @@ async function handleCheckout(
       ...base,
       idempotencyKey: crypto.randomUUID(),
       errorMessage: checkoutErrorMessage(Astro.url.searchParams.get("error")),
-      checkout: toCheckoutModel(data.cart),
+      checkout: toCheckoutModel(data.cart, route.lang),
       state: "form",
       instructions: null,
       orderNumber: null,

@@ -31,7 +31,9 @@ async function cursorFor(query: string): Promise<unknown> {
 
 describe("loadCollectionPage cursor", () => {
   it("passes a valid cursor and falls back to the first page for a malformed one", async () => {
-    expect(await cursorFor("?page=abc")).toBe("abc")
+    expect(await cursorFor("?page=WyJkZWZhdWx0IiwxLDFd")).toBe("WyJkZWZhdWx0IiwxLDFd")
+    expect(await cursorFor("?page=abc")).toBeUndefined()
+    expect(await cursorFor("?page=WyJuYW1lIiwiTGFtcCIsMTJd")).toBeUndefined()
     expect(await cursorFor("?page=%20%20")).toBeUndefined()
     expect(await cursorFor(`?page=${"x".repeat(513)}`)).toBeUndefined()
     expect(await cursorFor("")).toBeUndefined()

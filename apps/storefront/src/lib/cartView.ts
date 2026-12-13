@@ -33,9 +33,9 @@ export type CartModel = {
 }
 
 /** `shop.cart.get` data → cart page model; `null` is the empty state. */
-export function toCartModel(data: CartData | null): CartModel | null {
+export function toCartModel(data: CartData | null, lang: string): CartModel | null {
   if (!data) return null
-  const money = (minor: number) => formatPrice(minor, data.currency)
+  const money = (minor: number) => formatPrice(minor, data.currency, lang)
   return {
     lines: data.lines.map((line) => ({
       variant: line.variant,

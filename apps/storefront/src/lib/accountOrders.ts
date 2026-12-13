@@ -13,10 +13,40 @@ type OrderData = Awaited<ReturnType<ShopClient["orders"]["get"]>>["order"]
 type ReturnSettingsData = Awaited<ReturnType<ShopClient["returns"]["settings"]>>
 type ReturnItemData = Awaited<ReturnType<ShopClient["returns"]["list"]>>["items"][number]
 
-/** A cursor is accepted only while it is short enough for the contract's `1..512` input. */
-export function validCursor(raw: string | null): string | undefined {
+function decodeCursorArray(cursor: string): unknown[] | undefined {
+  try {
+    const bytes = Uint8Array.from(atob(cursor.replaceAll("-", "+").replaceAll("_", "/")), (c) =>
+      c.charCodeAt(0),
+    )
+    const parsed: unknown = JSON.parse(new TextDecoder().decode(bytes))
+    return Array.isArray(parsed) ? parsed : undefined
+  } catch {
+    return undefined
+  }
+}
+
+/**
+ * A cursor is accepted only while it is short enough for the contract's `1..512` input and decodes
+ * to the array the API issued. `mode` is the catalog sort the API encoded ("default", "name",
+ * "search", ...); order cursors omit it and carry `[placedAt, id]`. Anything else is dropped, so a
+ * hand-edited `?page=` or `?cursor=` shows the first page instead of the API's 400.
+ */
+export function validCursor(raw: string | null, mode?: string): string | undefined {
   const cursor = raw?.trim() ?? ""
-  return cursor.length > 0 && cursor.length <= MAX_CURSOR_LENGTH ? cursor : undefined
+  if (cursor.length === 0 || cursor.length > MAX_CURSOR_LENGTH) return undefined
+  const parsed = decodeCursorArray(cursor)
+  if (!parsed) return undefined
+  if (mode === undefined) {
+    return parsed.length === 2 && Number.isSafeInteger(parsed[0]) && Number.isSafeInteger(parsed[1])
+      ? cursor
+      : undefined
+  }
+  return parsed.length === 3 &&
+    parsed[0] === mode &&
+    (parsed[1] === null || typeof parsed[1] === "string" || typeof parsed[1] === "number") &&
+    Number.isSafeInteger(parsed[2])
+    ? cursor
+    : undefined
 }
 
 /** Dates render in the page language, always in UTC (server-side rendering has no visitor zone). */
@@ -53,7 +83,7 @@ export function toOrderListModel(
       number: item.number,
       dateText: formatOrderDate(item.placedAt, lang),
       state: item.state,
-      totalText: formatPrice(item.totalGross, item.currency),
+      totalText: formatPrice(item.totalGross, item.currency, lang),
     })),
     nextPath: cursor ? `${base}?cursor=${encodeURIComponent(cursor)}` : null,
   }
@@ -122,7 +152,7 @@ export function toOrderDetailModel(
   lang: string,
   defaultLang: string,
 ): OrderDetailModel {
-  const money = (minor: number) => formatPrice(minor, order.currency)
+  const money = (minor: number) => formatPrice(minor, order.currency, lang)
   return {
     id: order.id,
     number: order.number,
@@ -156,8 +186,8 @@ export function toOrderDetailModel(
     payments: order.payments.map((payment) => ({
       id: payment.id,
       state: payment.state,
-      amountText: formatPrice(payment.amount, payment.currency),
-      refundedText: formatPrice(payment.refunded, payment.currency),
+      amountText: formatPrice(payment.amount, payment.currency, lang),
+      refundedText: formatPrice(payment.refunded, payment.currency, lang),
     })),
     fulfillments: order.fulfillments.map((fulfillment) => ({
       state: fulfillment.state,
