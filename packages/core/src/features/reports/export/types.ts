@@ -1,7 +1,15 @@
 import { DomainError, registerDomainStatus } from "../../../errors"
 
 /** Exportable data sets (05-ticaret/16-raporlama.md section 5). */
-export const EXPORT_KINDS = ["orders", "order_lines", "customers", "stock", "products"] as const
+export const EXPORT_KINDS = [
+  "orders",
+  "order_lines",
+  "customers",
+  "stock",
+  "products",
+  "low_stock",
+  "top_customers",
+] as const
 export type ExportKind = (typeof EXPORT_KINDS)[number]
 
 /** The extra read permission each kind needs, on top of `reports:read`. */
@@ -11,10 +19,21 @@ export const EXPORT_PERMISSION: Record<ExportKind, string> = {
   customers: "customers:read",
   stock: "stock:read",
   products: "products:read",
+  low_stock: "stock:read",
+  top_customers: "customers:read",
+}
+
+/** Extra permission a kind needs; top customers carries customer names, like the PII export. */
+export const EXPORT_EXTRA_PERMISSION: Partial<Record<ExportKind, string>> = {
+  top_customers: "customers:read_pii",
 }
 
 /** Kinds that require a `from`/`to` day range. */
-export const RANGE_KINDS: ReadonlySet<ExportKind> = new Set(["orders", "order_lines"])
+export const RANGE_KINDS: ReadonlySet<ExportKind> = new Set([
+  "orders",
+  "order_lines",
+  "top_customers",
+])
 
 export function isExportKind(value: unknown): value is ExportKind {
   return typeof value === "string" && (EXPORT_KINDS as readonly string[]).includes(value)

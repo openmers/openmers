@@ -26,6 +26,7 @@ import { toApiError } from "../../lib/apiError"
 import { formatDate, formatMoney } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
 import { printHtml } from "../../lib/printHtml"
+import { meQuery } from "../../lib/session"
 import { statusLabel } from "../../lib/statusLabel"
 import { useCursorPages } from "../../lib/useCursorPages"
 import { MethodMismatchesCard } from "./MethodMismatches"
@@ -91,6 +92,8 @@ export function OrdersPage() {
   const [state, setState] = useState<OrderState | undefined>()
   const [range, setRange] = useState<DayRange>({})
   const { can } = usePermissions()
+  const { data: me } = useQuery(meQuery())
+  const timezone = me?.timezone ?? "UTC"
   const query = useQuery({
     ...rpc.admin.orders.list.queryOptions({
       input: {
@@ -98,7 +101,7 @@ export function OrdersPage() {
         limit: PAGE_SIZE,
         q: q.trim() || undefined,
         state,
-        ...rangeInput(range),
+        ...rangeInput(range, timezone),
       },
     }),
     placeholderData: keepPreviousData,

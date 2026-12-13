@@ -26,6 +26,45 @@ describe("admin reports export", () => {
     expect(audit.request_id).toBeTruthy()
   })
 
+  it("queues low stock and range-scoped top customer exports", async () => {
+    const h = await harness({ notify: { email }, storage: memoryStorage() })
+    const cookie = await setupAndLogin(h)
+    const reports = rpcTestClient(h.app, HOST, cookie).admin.reports
+    for (const input of [
+      { kind: "low_stock" as const },
+      { kind: "top_customers" as const, from: "2026-01-01", to: "2026-01-02" },
+    ]) {
+      const res = await reports.export.$post({ json: input })
+      expect(res.status, input.kind).toBe(200)
+    }
+  })
+
+  it("needs customers:read_pii for top customers", async () => {
+    const h = await harness({ notify: { email }, storage: memoryStorage() })
+    await setupAndLogin(h)
+    await createAdminUser(h.sqlite.write, {
+      publicId: "adm_customer_reader",
+      name: "Reader",
+      email: "reader@example.com",
+      password: "reader-pass-123",
+      role: {
+        code: "customer_reader",
+        permissions: ["reports:read", "customers:read"],
+        channelId: 1,
+      },
+      now: NOW,
+    })
+    const login = await h.call("auth/login", {
+      email: "reader@example.com",
+      password: "reader-pass-123",
+    })
+    const reports = rpcTestClient(h.app, HOST, pair(cookieOf(login))).admin.reports
+    const res = await reports.export.$post({
+      json: { kind: "top_customers", from: "2026-01-01", to: "2026-01-02" },
+    })
+    expect(res.status).toBe(403)
+  })
+
   it("rejects an admin without the data permission", async () => {
     const h = await harness({ notify: { email }, storage: memoryStorage() })
     await setupAndLogin(h)

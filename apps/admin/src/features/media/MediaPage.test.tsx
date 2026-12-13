@@ -12,6 +12,7 @@ const items = [
     bucket: "public",
     mime: "image/png",
     bytes: 2048,
+    fileName: "logo.png",
     image: { url: "https://cdn.test/med_img.png", width: 10, height: 10, srcset: null },
     createdAt: 0,
   },
@@ -20,6 +21,7 @@ const items = [
     bucket: "private",
     mime: "application/pdf",
     bytes: 512,
+    fileName: null,
     image: null,
     createdAt: 0,
   },
@@ -33,7 +35,8 @@ describe("MediaPage", () => {
     })
     const user = userEvent.setup()
     const { container } = renderApp("/media?embedded=1")
-    expect(await screen.findByRole("cell", { name: "med_img" })).toBeInTheDocument()
+    expect(await screen.findByRole("cell", { name: "logo.png" })).toBeInTheDocument()
+    expect(screen.getByRole("cell", { name: "med_pdf" })).toBeInTheDocument()
     expect(screen.getByRole("cell", { name: "2.0 KB" })).toBeInTheDocument()
     expect(screen.getByRole("cell", { name: "512 B" })).toBeInTheDocument()
     expect(container.querySelector('img[src="https://cdn.test/med_img.png"]')).not.toBeNull()
@@ -109,6 +112,7 @@ describe("MediaPage", () => {
     expect(api.callsTo("admin.media.create")[0]?.input).toEqual({
       mime: "image/png",
       bytes: 1,
+      fileName: "a.png",
       bucket: "public",
     })
   })
@@ -119,7 +123,8 @@ describe("MediaPage", () => {
       "admin.media.list": () => ({ items, nextCursor: null }),
     })
     renderApp("/media?embedded=1")
-    expect(await screen.findByRole("cell", { name: "med_img" })).toBeInTheDocument()
+    expect(await screen.findByRole("cell", { name: "logo.png" })).toBeInTheDocument()
+    expect(screen.getByRole("cell", { name: "med_pdf" })).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Upload" })).not.toBeInTheDocument()
   })
 })

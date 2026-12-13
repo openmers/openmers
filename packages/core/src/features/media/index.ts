@@ -29,6 +29,7 @@ export {
   confirmUpload,
 } from "./upload/confirmUpload"
 export { type CreatedUpload, type CreateUploadInput, createUpload } from "./upload/createUpload"
+export { sanitizeFileName } from "./upload/fileName"
 export {
   type FileMime,
   SNIFF_BYTES,

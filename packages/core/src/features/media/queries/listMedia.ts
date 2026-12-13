@@ -8,6 +8,8 @@ export type MediaListItem = {
   bucket: "public" | "private"
   mime: string | null
   bytes: number | null
+  /** Sanitized upload basename; null for files uploaded before the column existed. */
+  fileName: string | null
   /** Public items only; private ones are reached through a signed link. */
   image: ImageView | null
   createdAt: number
@@ -34,8 +36,8 @@ export async function listMedia(
       ? sql`AND substr("mime", 1, ${mime.length}) = ${mime}`
       : sql`AND "mime" = ${mime}`
   const [rows = []] = await ctx.platform.batch([
-    sqlStatement(sql`SELECT "id", "public_id", "bucket", "key", "mime", "bytes", "width", "height",
-        "sizes", "created_at" FROM "media"
+    sqlStatement(sql`SELECT "id", "public_id", "bucket", "key", "file_name", "mime", "bytes", "width",
+        "height", "sizes", "created_at" FROM "media"
       WHERE "status" = 'ready' AND "owner_kind" IS NULL AND ${inChannel(ctx.channel.id)} ${after} ${byMime}
       ORDER BY "id" DESC LIMIT ${limit + 1}`),
   ])
@@ -46,6 +48,7 @@ export async function listMedia(
     bucket: r.bucket as MediaListItem["bucket"],
     mime: r.mime === null ? null : String(r.mime),
     bytes: num(r.bytes),
+    fileName: r.file_name === null ? null : String(r.file_name),
     image:
       r.bucket === "public"
         ? imageView(ctx.platform.storage, {

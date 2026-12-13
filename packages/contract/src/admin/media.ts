@@ -12,7 +12,13 @@ const id = z.string().min(1).max(64)
 
 export const adminMediaCreate = adminProcedure("media:write")
   .meta(agentTool({ risk: "write", summary: "Create a signed upload ticket for a media file." }))
-  .input(uploadCreateInput.extend({ bucket: z.enum(["public", "private"]).default("public") }))
+  .input(
+    uploadCreateInput.extend({
+      bucket: z.enum(["public", "private"]).default("public"),
+      /** Original file name; only a sanitized basename is stored. */
+      fileName: z.string().max(512).optional(),
+    }),
+  )
   .output(uploadTicketSchema)
 
 export const adminMediaConfirm = adminProcedure("media:write")
@@ -27,6 +33,8 @@ export const adminMediaItem = z.object({
   bucket: z.enum(["public", "private"]),
   mime: z.string().nullable(),
   bytes: z.number().int().nullable(),
+  /** Sanitized upload basename; null for files uploaded before the column existed. */
+  fileName: z.string().nullable(),
   /** Public items only; private ones need a signed link. */
   image: shopImage.nullable(),
   createdAt: z.number().int(),

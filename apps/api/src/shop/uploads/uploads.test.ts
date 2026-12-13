@@ -46,14 +46,22 @@ describe("uploads", () => {
     const h = await commerceHarness(closers)
     const a = await admin(h)
     const image = png(500, 400)
-    const t = await a.call("admin/media/create", { mime: "image/png", bytes: image.byteLength })
+    const t = await a.call("admin/media/create", {
+      mime: "image/png",
+      bytes: image.byteLength,
+      fileName: "../brand/logo.png",
+    })
     expect(t.status).toBe(200)
     await putTo(h, t.json.uploadUrl, image)
     expect((await a.call("admin/media/confirm", { id: t.json.id })).json.status).toBe("ready")
 
     const list = await a.call("admin/media/list", {})
     expect(list.json.items).toHaveLength(1)
-    expect(list.json.items[0]).toMatchObject({ id: t.json.id, bucket: "public" })
+    expect(list.json.items[0]).toMatchObject({
+      id: t.json.id,
+      bucket: "public",
+      fileName: "logo.png",
+    })
     expect(list.json.items[0].image.url).toMatch(/^https:\/\/media\.test\/public\/media\//)
     const byMime = async (mime: string) =>
       (await a.call("admin/media/list", { mime })).json.items.length

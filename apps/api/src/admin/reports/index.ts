@@ -109,7 +109,7 @@ export const reportsRoutes = new Hono<RpcEnv>()
     // The job runs later without the admin's customers policy, so a policy refuses the kinds that
     // carry customer data rather than export customers outside it.
     if (
-      (input.kind === "customers" || input.kind === "orders") &&
+      (input.kind === "customers" || input.kind === "orders" || input.kind === "top_customers") &&
       (await customerScope(context)).kind !== "allowAll"
     ) {
       throw new RpcError("FORBIDDEN")

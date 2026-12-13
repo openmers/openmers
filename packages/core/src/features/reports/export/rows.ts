@@ -65,4 +65,6 @@ export const HEADERS: Record<ExportKind, string[]> = {
     "status",
     "facetValues",
   ],
+  low_stock: ["Variant", "Product", "SKU", "Available"],
+  top_customers: ["Customer", "Name", "Order count", "Total", "Currency"],
 }

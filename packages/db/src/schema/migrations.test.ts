@@ -61,6 +61,7 @@ describe("migrations", () => {
       "0043_back-in-stock.sql",
       "0044_return-rejection-reason.sql",
       "0045_promotion-usage-email.sql",
+      "0046_media-file-name.sql",
     ])
   })
 
@@ -100,6 +101,7 @@ describe("migrations", () => {
         "0043_back-in-stock.sql",
         "0044_return-rejection-reason.sql",
         "0045_promotion-usage-email.sql",
+        "0046_media-file-name.sql",
       ])
       const pairs = (table: string) =>
         old.prepare(`SELECT channel_id FROM ${table} ORDER BY channel_id`).pluck().all()

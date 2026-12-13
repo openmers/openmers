@@ -10,8 +10,10 @@ import {
 import { and, asc, eq, gt, gte, lt, ne, sql } from "drizzle-orm"
 import { toMajorUnits } from "../../../lib/money"
 import type { Platform } from "../../../platform"
+import { lowStockLoader } from "./lowStockLoader"
 import { productLoader } from "./productLoader"
 import type { ExportRow, RowLoader } from "./rows"
+import { topCustomerLoader } from "./topCustomerLoader"
 import type { ExportKind } from "./types"
 
 const iso = (ms: number) => new Date(ms).toISOString()
@@ -215,6 +217,8 @@ export function loaderFor(
   if (kind === "order_lines") return orderLineLoader(p, channelId, range)
   if (kind === "customers") return customerLoader(p, channelId)
   if (kind === "products") return productLoader(p)
+  if (kind === "low_stock") return lowStockLoader(p, channelId)
+  if (kind === "top_customers") return topCustomerLoader(p, channelId, range)
   return stockLoader(p, channelId)
 }
 

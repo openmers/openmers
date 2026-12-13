@@ -34,6 +34,7 @@ type Row = {
   bucket: "public" | "private"
   mime: string | null
   bytes: number | null
+  fileName: string | null
   image: { url: string } | null
   createdAt: number
 }
@@ -84,7 +85,11 @@ export function MediaPage() {
           <span className="txt-compact-small text-fg-subtle">{row.original.mime ?? "File"}</span>
         ),
     }),
-    column.accessor("id", { header: "File" }),
+    column.display({
+      id: "file",
+      header: "File",
+      cell: ({ row }) => row.original.fileName ?? row.original.id,
+    }),
     column.accessor("bytes", {
       header: "Size",
       cell: ({ row }) => (row.original.bytes === null ? "-" : formatBytes(row.original.bytes)),

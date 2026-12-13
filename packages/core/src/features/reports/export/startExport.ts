@@ -6,6 +6,7 @@ import { reportAuditActor } from "../admin/auditActor"
 import { validateRange } from "../admin/range"
 import { REPORT_EXPORT_EVENT } from "./events"
 import {
+  EXPORT_EXTRA_PERMISSION,
   EXPORT_PERMISSION,
   type ExportKind,
   isExportKind,
@@ -58,6 +59,10 @@ export async function startReportExport(
   const permission = EXPORT_PERMISSION[input.kind]
   if (!ctx.permissions.has(permission)) {
     throw new ReportExportError("EXPORT_FORBIDDEN", `missing permission ${permission}`)
+  }
+  const extra = EXPORT_EXTRA_PERMISSION[input.kind]
+  if (extra && !ctx.permissions.has(extra)) {
+    throw new ReportExportError("EXPORT_FORBIDDEN", `missing permission ${extra}`)
   }
   if (!ctx.hasEmailProvider) {
     throw new ReportExportError(

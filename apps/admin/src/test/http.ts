@@ -53,10 +53,15 @@ export const unauthenticated = () => {
  * Signed-in admin. `globalPermissions` defaults to `permissions` (a global admin); pass a subset to
  * model an admin bound to some channels only.
  */
-export function me(permissions: string[], globalPermissions: string[] = permissions) {
+export function me(
+  permissions: string[],
+  globalPermissions: string[] = permissions,
+  timezone = "UTC",
+) {
   return () => ({
     admin: { id: "adm_1", name: "Ada", email: "ada@example.com" },
     permissions,
     globalPermissions,
+    timezone,
   })
 }

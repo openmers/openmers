@@ -3,8 +3,6 @@ import {
   addresses,
   authHandoffs,
   authVerifications,
-  cartLines,
-  carts,
   customerChannels,
   customerConsentState,
   customerGroupMembers,
@@ -30,6 +28,7 @@ import { backInStockErasureStatement } from "../../backInStock"
 import { reviewAnonymizeStatement } from "../../reviews"
 import { auditActorOf } from "../account/auditActor"
 import { CustomerError } from "../types"
+import { cartErasureStatements } from "./anonymizeCarts"
 import { checkAnonymizePreconditions } from "./anonymizePreconditions"
 
 export type AnonymizeCustomerInput = {
@@ -49,8 +48,8 @@ export type AnonymizeCustomerInput = {
  *   no profile fields and no `user_id`;
  * - the linked account's identity rows and login credentials are removed, so it can never sign in again;
  * - addresses, payment methods, notes, tags, group links, consent state, favourites, back-in-stock
- *   subscriptions (also guest ones of the same address) and active carts
- *   are hard-deleted;
+ *   subscriptions and active carts (both also guest ones of the same address) are hard-deleted;
+ *   other carts lose their e-mail and addresses;
  * - reviews stay published but lose the customer link and show an anonymous name;
  * - `consents` (append-only marketing evidence) is untouched; coupon usage rows only lose the e-mail;
  * - orders, payments, refunds, returns and documents are **untouched** for legal retention.
@@ -115,8 +114,6 @@ export async function anonymizeCustomer(
   // Audit only when this batch actually erased the row (the guarded update above ran).
   const erased = sql`EXISTS (SELECT 1 FROM ${customers} WHERE ${customers.id} = ${row.id}
     AND ${customers.state} = 'anonymized')`
-  const cartIds = sql`(${cartLines.cartId} IN (SELECT ${carts.id} FROM ${carts}
-    WHERE ${carts.customerId} = ${row.id} AND ${carts.status} = 'active'))`
   const verificationMatch = userEmail
     ? sql`(${authVerifications.identifier} = ${userEmail}
         OR ${authVerifications.identifier} LIKE ${`%:${userEmail.replace(/[\\%_]/g, "\\$&")}`} ESCAPE '\\'
@@ -191,11 +188,7 @@ export async function anonymizeCustomer(
     db.delete(customerNotes).where(eq(customerNotes.customerId, row.id)).toSQL(),
     db.delete(customerTags).where(eq(customerTags.customerId, row.id)).toSQL(),
     db.delete(customerGroupMembers).where(eq(customerGroupMembers.customerId, row.id)).toSQL(),
-    db.delete(cartLines).where(cartIds).toSQL(),
-    db
-      .delete(carts)
-      .where(and(eq(carts.customerId, row.id), eq(carts.status, "active")))
-      .toSQL(),
+    ...cartErasureStatements(db, row.id, row.email, erased),
     db.delete(customerConsentState).where(eq(customerConsentState.customerId, row.id)).toSQL(),
     db.delete(addresses).where(eq(addresses.customerId, row.id)).toSQL(),
     db.delete(wishlistItems).where(eq(wishlistItems.customerId, row.id)).toSQL(),

@@ -1,6 +1,7 @@
 import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
+import { adminReportsExport } from "./reportsExport"
 
 // Admin reports (05-ticaret/16-raporlama.md sections 4 and 6). Every read is scoped to the request
 // channel; the input never carries a channel. Money stays integer minor units per currency.
@@ -144,12 +145,6 @@ const taxSummarySchema = z.object({
   ),
 })
 
-const exportInput = z.object({
-  kind: z.enum(["orders", "order_lines", "customers", "stock", "products"]),
-  from: daySchema.optional(),
-  to: daySchema.optional(),
-})
-
 export const adminReportsOverview = adminProcedure("reports:read")
   .meta(
     agentTool({
@@ -224,17 +219,6 @@ export const adminReportsRebuild = adminProcedure("settings:write")
   .meta(agentTool({ risk: "write", summary: "Rebuild every report summary row for this channel." }))
   .input(z.object({}))
   .output(z.literal(true))
-
-export const adminReportsExport = adminProcedure("reports:read")
-  .meta(
-    agentTool({
-      risk: "write",
-      summary:
-        "Queue a CSV export (orders, order lines, customers, stock or products) for this channel; the download link arrives by e-mail.",
-    }),
-  )
-  .input(exportInput)
-  .output(z.object({ queued: z.literal(true) }))
 
 export const adminReports = {
   overview: adminReportsOverview,

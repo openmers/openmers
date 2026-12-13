@@ -106,7 +106,7 @@ describe("customers record policy on routes of other resources", () => {
 
   it("refuses exports that carry customer data", async () => {
     const { crmCall } = await setup()
-    for (const kind of ["customers", "orders"]) {
+    for (const kind of ["customers", "orders", "top_customers"]) {
       expect((await crmCall("reports/export", { kind })).status, kind).toBe(403)
     }
   })

@@ -102,7 +102,25 @@ describe("withIdempotency", () => {
     expect(error.code).toBe("IDEMPOTENCY_MISMATCH")
   })
 
-  // Known edge: if run() succeeds but save(200) throws, the catch stores the failure as INTERNAL
-  // and later replays report INTERNAL although the side effects happened.
-  it.todo("a save(200) failure after a successful run is not recorded as INTERNAL")
+  it("keeps the key in progress when save(200) fails after a successful run", async () => {
+    const ctx = context()
+    const atomic = ctx.platform.atomic.bind(ctx.platform)
+    let failWrites = false
+    ctx.platform.atomic = async (stmts) => {
+      if (failWrites) throw new Error("db down")
+      return atomic(stmts)
+    }
+    let runs = 0
+    const run = async () => {
+      runs += 1
+      failWrites = true
+      return { n: runs }
+    }
+    // The operation happened, so the caller gets its result rather than an error.
+    expect(await withIdempotency(ctx, scope, { a: 1 }, run)).toEqual({ n: 1 })
+    failWrites = false
+    const error = await caught(withIdempotency(ctx, scope, { a: 1 }, run))
+    expect(error.code).toBe("CONFLICT")
+    expect(runs).toBe(1)
+  })
 })

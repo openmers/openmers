@@ -9,11 +9,14 @@ import {
   MediaError,
   type UploadPolicy,
 } from "../types"
+import { sanitizeFileName } from "./fileName"
 
 export type CreateUploadInput = {
   /** Declared by the client; verified from the bytes on confirm. */
   mime: string
   bytes: number
+  /** Original file name; stored as a sanitized basename for the library. */
+  fileName?: string
   policy: UploadPolicy
   bucket: "public" | "private"
   /** Path inside the namespace, e.g. `personalization/<cart public id>` or `media`. */
@@ -62,6 +65,7 @@ export async function createUpload(
         status: "pending",
         bucket: input.bucket,
         key,
+        fileName: sanitizeFileName(input.fileName),
         mime,
         bytes: input.bytes,
         ownerKind: input.owner?.kind ?? null,

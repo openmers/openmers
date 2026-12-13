@@ -26,6 +26,7 @@ export const mediaRoutes = new Hono<RpcEnv>()
       await createUpload(c.var.rpc.ctx, {
         mime: input.mime,
         bytes: input.bytes,
+        fileName: input.fileName,
         policy: input.bucket === "private" ? PRIVATE_ADMIN_UPLOADS : ADMIN_UPLOADS,
         bucket: input.bucket,
         prefix: "media",

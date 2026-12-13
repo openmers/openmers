@@ -96,8 +96,8 @@ describe("OrdersPage search", () => {
     await waitFor(() =>
       expect(api.callsTo("admin.orders.list").at(-1)?.input).toEqual({
         limit: 20,
-        from: new Date(now.getFullYear(), now.getMonth(), 10).getTime(),
-        to: new Date(now.getFullYear(), now.getMonth(), 13).getTime(),
+        from: Date.UTC(now.getFullYear(), now.getMonth(), 10),
+        to: Date.UTC(now.getFullYear(), now.getMonth(), 13),
       }),
     )
   })

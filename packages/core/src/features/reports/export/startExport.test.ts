@@ -100,6 +100,18 @@ describeOnTargets("start report export", (getDb) => {
       { code: "EXPORT_BAD_REQUEST" },
     )
   })
+
+  it("needs customers:read_pii for top customers", async () => {
+    const platform = sqlitePlatform(getDb())
+    const permissions = new Set(["reports:read", "customers:read"])
+    await expect(
+      startReportExport(ctxOf(platform, { permissions }), {
+        kind: "top_customers",
+        from: "2026-01-01",
+        to: "2026-01-02",
+      }),
+    ).rejects.toMatchObject({ code: "EXPORT_FORBIDDEN", status: 403 })
+  })
 })
 
 describe("csvCell", () => {

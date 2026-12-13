@@ -4,16 +4,89 @@ import type { ComponentProps } from "react"
 export type Day = NonNullable<ComponentProps<typeof DatePicker>["value"]>
 export type DayRange = { from?: Day; to?: Day }
 
-/** Local midnight of the day, `offset` days later; the list filter takes epoch ms. */
-function dayStart(day: Day, offset = 0): number {
-  return new Date(day.year, day.month - 1, day.day + offset).getTime()
+const CIVIL_PARTS = {
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
+} as const
+
+type Civil = {
+  year: number
+  month: number
+  day: number
+  hour: number
+  minute: number
+  second: number
 }
 
-/** `from` inclusive at the first day's start, `to` exclusive at the day after the last day. */
-export function rangeInput(range: DayRange): { from?: number; to?: number } {
+function formatter(timeZone: string): Intl.DateTimeFormat {
+  const zone = timeZone.trim() === "" ? "UTC" : timeZone
+  try {
+    return new Intl.DateTimeFormat("en-CA", { ...CIVIL_PARTS, timeZone: zone })
+  } catch {
+    return new Intl.DateTimeFormat("en-CA", { ...CIVIL_PARTS, timeZone: "UTC" })
+  }
+}
+
+function civilAt(fmt: Intl.DateTimeFormat, instant: number): Civil {
+  const parts = fmt.formatToParts(new Date(Math.floor(instant / 1000) * 1000))
+  const value = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((part) => part.type === type)?.value ?? "0")
   return {
-    from: range.from ? dayStart(range.from) : undefined,
-    to: range.to ? dayStart(range.to, 1) : undefined,
+    year: value("year"),
+    month: value("month"),
+    day: value("day"),
+    hour: value("hour"),
+    minute: value("minute"),
+    second: value("second"),
+  }
+}
+
+/** How far the zone's wall clock is ahead of UTC at `instant`, in ms (positive east of UTC). */
+function offsetMs(fmt: Intl.DateTimeFormat, instant: number): number {
+  const base = Math.floor(instant / 1000) * 1000
+  const p = civilAt(fmt, base)
+  const wall = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second)
+  return wall - base
+}
+
+/** Epoch ms of local midnight for one calendar day in the channel time zone. */
+function localMidnight(year: number, month: number, day: number, timeZone: string): number {
+  const utcMidnight = Date.UTC(year, month - 1, day)
+  const fmt = formatter(timeZone)
+  let start = utcMidnight
+  for (let i = 0; i < 3; i++) {
+    const next = utcMidnight - offsetMs(fmt, start)
+    if (next === start) break
+    start = next
+  }
+  return start
+}
+
+function shift(day: Day, offset: number): { year: number; month: number; day: number } {
+  const shifted = new Date(Date.UTC(day.year, day.month - 1, day.day + offset))
+  return {
+    year: shifted.getUTCFullYear(),
+    month: shifted.getUTCMonth() + 1,
+    day: shifted.getUTCDate(),
+  }
+}
+
+/**
+ * `from` inclusive at the first day's local start, `to` exclusive at the day after the last day,
+ * both cut on the channel time zone so a DST day is 23 or 25 hours.
+ */
+export function rangeInput(range: DayRange, timeZone: string): { from?: number; to?: number } {
+  // A half-typed year (2, 20, 202) is not a filter yet; the API rejects pre-1970 timestamps.
+  const from = range.from && range.from.year >= 1970 ? shift(range.from, 0) : undefined
+  const to = range.to && range.to.year >= 1970 ? shift(range.to, 1) : undefined
+  return {
+    from: from ? localMidnight(from.year, from.month, from.day, timeZone) : undefined,
+    to: to ? localMidnight(to.year, to.month, to.day, timeZone) : undefined,
   }
 }
 

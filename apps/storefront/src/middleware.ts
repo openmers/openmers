@@ -2,6 +2,7 @@ import { defineMiddleware } from "astro:middleware"
 import { RpcError } from "@openmers/contract/client"
 import { needsNoStore } from "./lib/cacheHeader"
 import { isCrossSiteRequest } from "./lib/csrfGuard"
+import { primaryLocation } from "./lib/domainRedirect"
 import { requestClient, requestHost } from "./lib/requestHost"
 import { applyBaseSecurityHeaders } from "./lib/securityHeader"
 import { visitorFrom } from "./lib/visitor"
@@ -24,6 +25,15 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return new Response("Forbidden", {
       status: 403,
       headers: { "content-type": "text/plain; charset=utf-8" },
+    })
+  }
+  // A secondary domain the channel configured as "redirect" is canonicalised before rendering, so
+  // the SSR API client never receives the API's 301 and cannot follow it in a loop.
+  const canonical = await primaryLocation(request)
+  if (canonical) {
+    return new Response(null, {
+      status: 301,
+      headers: { location: canonical, "cache-control": "public, max-age=3600" },
     })
   }
   // Address headers only: cookie-less reads stay anonymous and cacheable.

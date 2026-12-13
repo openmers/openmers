@@ -25,6 +25,8 @@ export const media = sqliteTable(
     bucket: text("bucket", { enum: ["public", "private"] }).notNull(),
     // content-addressed path
     key: text("key").notNull(),
+    // sanitized basename of the uploaded file; null for rows created before the column existed
+    fileName: text("file_name"),
     mime: text("mime"),
     bytes: integer("bytes"),
     width: integer("width"),

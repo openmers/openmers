@@ -24,10 +24,12 @@ const KINDS = [
   { value: "order_lines", label: "Order lines" },
   { value: "customers", label: "Customers" },
   { value: "stock", label: "Stock" },
+  { value: "low_stock", label: "Low stock" },
+  { value: "top_customers", label: "Top customers" },
 ] as const
 
 type Kind = (typeof KINDS)[number]["value"]
-const RANGE_KINDS: ReadonlySet<Kind> = new Set(["orders", "order_lines"])
+const RANGE_KINDS: ReadonlySet<Kind> = new Set(["orders", "order_lines", "top_customers"])
 
 /** Queues a CSV export for the current channel; no file is produced in the request. */
 export function ExportSection({ today }: { today: string }) {

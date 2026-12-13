@@ -63,10 +63,9 @@ export async function withIdempotency<T>(
   }
   const save = (responseStatus: number, response: unknown) =>
     saveResponse(context.platform, { ...scope, responseStatus, response }, context.now)
+  let value: T
   try {
-    const value = await run()
-    await save(200, value)
-    return value
+    value = await run()
   } catch (caught) {
     // Map first: the record is written before `rpcOnError` can translate the error,
     // so a replay must already carry the public code.
@@ -80,4 +79,11 @@ export async function withIdempotency<T>(
     })
     throw error
   }
+  // The side effects already happened: never record a failure or report one. The row stays
+  // `in_progress`, so the same key gets CONFLICT until the TTL reclaims it, and the caller
+  // still receives the real result instead of an error that would invite a fresh-key retry.
+  await save(200, value).catch((error: unknown) =>
+    console.error("idempotency: response not stored", error),
+  )
+  return value
 }
