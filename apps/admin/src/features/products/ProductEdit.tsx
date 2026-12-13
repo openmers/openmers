@@ -35,7 +35,12 @@ export function ProductEdit({ id }: { id: string }) {
     <div className="flex flex-col gap-4">
       {/* Keyed so opening a copy (same route, new id) resets the form state. */}
       <EditForm key={query.data.publicId} product={query.data} />
-      <VariantsTable variants={query.data.variants} />
+      {/* Variant writes invalidate this query; the keyed form keeps its own state so edits survive. */}
+      <VariantsTable
+        productId={query.data.publicId}
+        variants={query.data.variants}
+        options={query.data.options}
+      />
       {query.data.variants
         .filter((v) => v.fulfillmentType === "digital")
         .map((v) => (

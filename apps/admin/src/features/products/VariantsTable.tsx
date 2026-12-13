@@ -8,19 +8,40 @@ import {
   TableHeaderCell,
   TableRow,
 } from "@openmers/ui"
+import { useQuery } from "@tanstack/react-query"
+import { rpc } from "../../lib/api"
 import { usePermissions } from "../../lib/permissions"
 import { ChangeUnitFactorDialog } from "./ChangeUnitFactorDialog"
+import { DeleteVariantDialog } from "./DeleteVariantDialog"
 import type { ProductDetail } from "./productForm"
+import { VariantDialog } from "./VariantDialog"
 
-/** Variant list; the only variant edit here is the unit factor change. */
-export function VariantsTable({ variants }: { variants: ProductDetail["variants"] }) {
+/** Variant list with add, edit, delete and the unit factor change; writes need `products:write`. */
+export function VariantsTable({
+  productId,
+  variants,
+  options,
+}: {
+  productId: string
+  variants: ProductDetail["variants"]
+  options: ProductDetail["options"]
+}) {
   const { can } = usePermissions()
   const canWrite = can("products:write")
+  const categories = useQuery({
+    ...rpc.admin.tax.categories.list.queryOptions({ input: {} }),
+    enabled: canWrite,
+  })
+  const taxCategories = categories.data?.items ?? []
+
   return (
     <Container className="flex flex-col gap-3 px-0">
-      <Heading level="h3" className="px-6">
-        Variants
-      </Heading>
+      <div className="flex items-center justify-between gap-3 px-6">
+        <Heading level="h3">Variants</Heading>
+        {canWrite ? (
+          <VariantDialog productId={productId} options={options} taxCategories={taxCategories} />
+        ) : null}
+      </div>
       <Table>
         <TableHeader>
           <TableRow>
@@ -42,7 +63,16 @@ export function VariantsTable({ variants }: { variants: ProductDetail["variants"
               <TableCell>{variant.fulfillmentType}</TableCell>
               {canWrite ? (
                 <TableCell className="text-right">
-                  <ChangeUnitFactorDialog variantId={variant.publicId} sku={variant.sku} />
+                  <div className="flex flex-wrap justify-end gap-2">
+                    <VariantDialog
+                      productId={productId}
+                      options={options}
+                      taxCategories={taxCategories}
+                      variant={variant}
+                    />
+                    <ChangeUnitFactorDialog variantId={variant.publicId} sku={variant.sku} />
+                    <DeleteVariantDialog productId={productId} variant={variant} />
+                  </div>
                 </TableCell>
               ) : null}
             </TableRow>

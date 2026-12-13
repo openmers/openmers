@@ -1,0 +1,155 @@
+import { type ContractClient, type contract, productCreateInputSchema } from "@openmers/contract"
+import { RpcError } from "@openmers/contract/client"
+import { toApiError } from "../../lib/apiError"
+import type { FacetValueRef } from "../facets/facetsForm"
+import type { ProductDetail } from "./productForm"
+
+type Client = ContractClient<typeof contract>
+export type VariantDetail = ProductDetail["variants"][number]
+export type VariantOption = ProductDetail["options"][number]
+export type TaxCategory = { code: string; name: string }
+export type VariantCreatePayload = Parameters<
+  Client["admin"]["products"]["variants"]["create"]
+>[0]["variant"]
+export type VariantPatch = Parameters<Client["admin"]["products"]["variants"]["update"]>[0]["patch"]
+
+// The contract's own variant rules, taken from the product create schema so client and server cannot drift.
+const variantInputSchema = productCreateInputSchema.shape.variants.element
+const variantPatchSchema = variantInputSchema.omit({ optionValues: true }).partial()
+
+export type VariantFormValues = {
+  sku: string
+  taxCategoryCode: string
+  barcode: string
+  weight: string
+  length: string
+  width: string
+  height: string
+  trackInventory: boolean
+  allowBackorder: boolean
+  backorderFloor: string
+  minOrderQty: string
+  orderMultiple: string
+  fulfillmentType: "physical" | "digital"
+  leadTimeDays: string
+  /** Create only: `option code -> value code`; the patch endpoint does not accept option values. */
+  optionValues: Record<string, string>
+}
+export type VariantField = keyof VariantFormValues | "form"
+export type VariantErrors = Partial<Record<VariantField, string>>
+
+export const emptyVariant: VariantFormValues = {
+  sku: "",
+  taxCategoryCode: "",
+  barcode: "",
+  weight: "",
+  length: "",
+  width: "",
+  height: "",
+  trackInventory: true,
+  allowBackorder: false,
+  backorderFloor: "",
+  minOrderQty: "",
+  orderMultiple: "",
+  fulfillmentType: "physical",
+  leadTimeDays: "",
+  optionValues: {},
+}
+
+const text = (value: number | null | undefined) => (value == null ? "" : String(value))
+const textOrNull = (value: string) => (value.trim() === "" ? null : value.trim())
+const intOrNull = (value: string) => (value.trim() === "" ? null : Number(value))
+
+/** Loads a stored variant into editable strings; create falls back to the first tax category. */
+export function toVariantValues(
+  variant: VariantDetail | undefined,
+  taxCategoryCode = "",
+): VariantFormValues {
+  if (!variant) return { ...emptyVariant, taxCategoryCode }
+  return {
+    sku: variant.sku,
+    taxCategoryCode: variant.taxCategoryCode,
+    barcode: variant.barcode ?? "",
+    weight: text(variant.weight),
+    length: text(variant.length),
+    width: text(variant.width),
+    height: text(variant.height),
+    trackInventory: variant.trackInventory,
+    allowBackorder: variant.allowBackorder,
+    backorderFloor: text(variant.backorderFloor),
+    minOrderQty: text(variant.minOrderQty),
+    orderMultiple: text(variant.orderMultiple),
+    fulfillmentType: variant.fulfillmentType,
+    leadTimeDays: text(variant.leadTimeDays),
+    optionValues: {},
+  }
+}
+
+/** Fields shared by create and patch; `optionValues` is create-only and handled separately. */
+function editable(values: VariantFormValues) {
+  return {
+    sku: values.sku.trim(),
+    taxCategoryCode: values.taxCategoryCode,
+    barcode: textOrNull(values.barcode),
+    weight: intOrNull(values.weight),
+    length: intOrNull(values.length),
+    width: intOrNull(values.width),
+    height: intOrNull(values.height),
+    trackInventory: values.trackInventory,
+    allowBackorder: values.allowBackorder,
+    backorderFloor: intOrNull(values.backorderFloor),
+    minOrderQty: intOrNull(values.minOrderQty),
+    orderMultiple: intOrNull(values.orderMultiple),
+    fulfillmentType: values.fulfillmentType,
+    leadTimeDays: intOrNull(values.leadTimeDays),
+  }
+}
+
+function optionValues(values: VariantFormValues, options: VariantOption[]) {
+  return options.flatMap((option) => {
+    const value = values.optionValues[option.code]
+    return value ? [{ option: option.code, value }] : []
+  })
+}
+
+const fieldNames = new Set<string>(Object.keys(emptyVariant))
+
+/** Zod issues → one message per field; a nested issue (options/facets) lands on the form. */
+function collect(issues: { path: PropertyKey[]; message: string }[]): VariantErrors {
+  const errors: VariantErrors = {}
+  for (const issue of issues) {
+    const last = issue.path.at(-1)
+    const key = typeof last === "string" && fieldNames.has(last) ? (last as VariantField) : "form"
+    errors[key] ??= issue.message
+  }
+  return errors
+}
+
+export function buildVariantCreate(
+  values: VariantFormValues,
+  facetValues: FacetValueRef[],
+  options: VariantOption[],
+): { variant: VariantCreatePayload; errors: VariantErrors } {
+  const variant = { ...editable(values), optionValues: optionValues(values, options), facetValues }
+  const result = variantInputSchema.safeParse(variant)
+  return { variant, errors: result.success ? {} : collect(result.error.issues) }
+}
+
+export function buildVariantUpdate(
+  values: VariantFormValues,
+  facetValues: FacetValueRef[],
+): { patch: VariantPatch; errors: VariantErrors } {
+  const patch = { ...editable(values), facetValues }
+  const result = variantPatchSchema.safeParse(patch)
+  return { patch, errors: result.success ? {} : collect(result.error.issues) }
+}
+
+/** Domain refusals (last variant, stale version) carry a precise sentence worth showing verbatim. */
+export function variantErrorMessage(error: unknown): string {
+  const fallback = toApiError(error)
+  const domain =
+    fallback.code === "CONFLICT" ||
+    fallback.code === "INVALID_INPUT" ||
+    fallback.code === "NOT_FOUND"
+  return error instanceof RpcError && domain && error.message ? error.message : fallback.message
+}

@@ -1,13 +1,19 @@
 import { Alert, Badge, Button, Heading, Hint, Input, Label, Text, toast } from "@openmers/ui"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useMemo, useState } from "react"
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import type { CollectionDetail } from "./collectionsForm"
 
-const PRODUCT_LIMIT = 100
+export const PRODUCT_PAGE_SIZE = 50
+const SEARCH_DEBOUNCE_MS = 300
 
-/** Manual membership: search the loaded product page, then add or remove one product at a time. */
+/** Manual membership: server search over every product, then add or remove one at a time. */
 export function CollectionProducts({
   collection,
   canWrite,
@@ -19,14 +25,28 @@ export function CollectionProducts({
 }) {
   const queryClient = useQueryClient()
   const [search, setSearch] = useState("")
-  const products = useQuery(
-    rpc.admin.products.list.queryOptions({ input: { limit: PRODUCT_LIMIT } }),
-  )
-  const members = useMemo(() => new Set(collection.productPublicIds), [collection.productPublicIds])
-  const byId = useMemo(
-    () => new Map((products.data?.items ?? []).map((item) => [item.publicId, item])),
+  const [q, setQ] = useState("")
+  useEffect(() => {
+    // One request per pause in typing, not per keystroke.
+    const timer = setTimeout(() => setQ(search.trim()), SEARCH_DEBOUNCE_MS)
+    return () => clearTimeout(timer)
+  }, [search])
+  const products = useInfiniteQuery({
+    ...rpc.admin.products.list.infiniteOptions<string | undefined>({
+      input: (cursor) => ({ cursor, limit: PRODUCT_PAGE_SIZE, q: q || undefined }),
+      initialPageParam: undefined,
+      getNextPageParam: (last) => last.nextCursor ?? undefined,
+    }),
+    placeholderData: keepPreviousData,
+  })
+  const results = useMemo(
+    () => products.data?.pages.flatMap((page) => page.items) ?? [],
     [products.data],
   )
+  const members = useMemo(() => new Set(collection.productPublicIds), [collection.productPublicIds])
+  // Remembers names seen in any search so members outside the current results keep a label.
+  const names = useRef(new Map<string, string>())
+  for (const item of results) names.current.set(item.publicId, item.name || item.slug)
 
   const mutation = useMutation({
     mutationFn: async (input: { action: "add" | "remove"; productPublicId: string }) => {
@@ -51,14 +71,6 @@ export function CollectionProducts({
     onError: (error) => toast.error(toApiError(error).message),
   })
 
-  const term = search.trim().toLowerCase()
-  const results = (products.data?.items ?? []).filter(
-    (item) =>
-      term === "" ||
-      item.name.toLowerCase().includes(term) ||
-      item.slug.toLowerCase().includes(term),
-  )
-
   return (
     <div className="flex flex-col gap-3">
       <Heading level="h2">Products</Heading>
@@ -72,10 +84,10 @@ export function CollectionProducts({
         <Input
           id="collection-product-search"
           value={search}
-          placeholder="Name or slug"
+          placeholder="Name or SKU"
           onChange={(event) => setSearch(event.target.value)}
         />
-        <Hint>Results come from the most recently updated products.</Hint>
+        <Hint>Searches every product, most recently updated first.</Hint>
         <div className="flex flex-col gap-2">
           {results.map((product) => {
             const isMember = members.has(product.publicId)
@@ -117,6 +129,17 @@ export function CollectionProducts({
               No products match the search.
             </Text>
           ) : null}
+          {products.hasNextPage ? (
+            <Button
+              type="button"
+              size="small"
+              variant="secondary"
+              isLoading={products.isFetchingNextPage}
+              onClick={() => void products.fetchNextPage()}
+            >
+              Load more
+            </Button>
+          ) : null}
         </div>
       </div>
 
@@ -128,14 +151,11 @@ export function CollectionProducts({
           </Text>
         ) : (
           <div className="flex flex-wrap gap-2">
-            {collection.productPublicIds.map((publicId) => {
-              const known = byId.get(publicId)
-              return (
-                <Badge key={publicId} size="2xsmall">
-                  {known?.name || publicId}
-                </Badge>
-              )
-            })}
+            {collection.productPublicIds.map((publicId) => (
+              <Badge key={publicId} size="2xsmall">
+                {names.current.get(publicId) || publicId}
+              </Badge>
+            ))}
           </div>
         )}
       </div>
