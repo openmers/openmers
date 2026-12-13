@@ -59,7 +59,7 @@ export async function harness(now: () => number = () => NOW) {
     expect(res.status).toBe(200)
     return (await res.json()) as { publicId: string; key: string }
   }
-  return { sqlite, client, login, loginOwner, post, issue }
+  return { sqlite, platform, client, login, loginOwner, post, issue }
 }
 
 export const cookieOf = (res: Response) =>

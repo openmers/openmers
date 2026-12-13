@@ -51,7 +51,12 @@ function invalidReason(item: SetPriceItem, minQty: number): string | undefined {
  */
 export async function setPrices(
   ctx: PricingCtx,
-  input: { priceListPublicId: string; items: readonly SetPriceItem[] },
+  input: {
+    priceListPublicId: string
+    items: readonly SetPriceItem[]
+    /** Limits sync targets (e.g. to channels where the admin holds `prices:write`); omitted = all. */
+    canSyncTo?: (channelId: number) => boolean
+  },
 ): Promise<SetPriceResult[]> {
   const { items } = input
   if (items.length === 0 || items.length > SET_PRICES_MAX) {
@@ -142,10 +147,9 @@ export async function setPrices(
       sourceListId: sourceRow.id,
     })
   ) {
-    const candidates = await loadSyncCandidates(p.db, {
-      actingChannelId: channelId,
-      currency: sourceRow.currency,
-    })
+    const candidates = (
+      await loadSyncCandidates(p.db, { actingChannelId: channelId, currency: sourceRow.currency })
+    ).filter((candidate) => input.canSyncTo?.(candidate.channelId) ?? true)
     if (candidates.length > 0) {
       const syncItems: SyncPriceItem[] = written.map(({ index }) => {
         const item = items[index] as SetPriceItem

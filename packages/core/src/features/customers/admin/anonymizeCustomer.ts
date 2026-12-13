@@ -16,12 +16,13 @@ import {
   outbox,
   passkeys,
   passwordResetTokens,
+  promotionUsage,
   sessions,
   twoFactors,
   users,
   wishlistItems,
 } from "@openmers/db"
-import { and, eq, inArray, sql } from "drizzle-orm"
+import { and, eq, inArray, or, sql } from "drizzle-orm"
 import { ANONYMOUS_ACTOR, type CtxActor } from "../../../ctx"
 import type { Platform } from "../../../platform"
 import { auditStatement } from "../../audit"
@@ -51,7 +52,7 @@ export type AnonymizeCustomerInput = {
  *   subscriptions (also guest ones of the same address) and active carts
  *   are hard-deleted;
  * - reviews stay published but lose the customer link and show an anonymous name;
- * - `consents` (append-only marketing evidence) is untouched;
+ * - `consents` (append-only marketing evidence) is untouched; coupon usage rows only lose the e-mail;
  * - orders, payments, refunds, returns and documents are **untouched** for legal retention.
  *
  * A channel-scoped miss reads as `NOT_FOUND`; `legal_hold` refuses with `LEGAL_HOLD`; open orders
@@ -122,9 +123,9 @@ export async function anonymizeCustomer(
         OR ${authVerifications.value} = ${String(userId)})`
     : null
 
-  // Whole JSON string values only: a substring match would also hit `joan@x.com` for `an@x.com`.
+  // Whole JSON text values only, lower() on both sides; not substrings (`joan@` vs `an@`).
   const payloadHas = (value: string) =>
-    sql`EXISTS (SELECT 1 FROM json_tree(${outbox.payload}) WHERE type = 'text' AND value = ${value})`
+    sql`EXISTS (SELECT 1 FROM json_tree(${outbox.payload}) WHERE type = 'text' AND lower(value) = lower(${value}))`
 
   const stmts = [
     // Detach the profile first: the default-address FKs and `user_id` must be cleared before those
@@ -160,7 +161,7 @@ export async function anonymizeCustomer(
         db
           .update(notificationLog)
           .set({ recipient: `anon+${row.id}@invalid` })
-          .where(eq(notificationLog.recipient, value))
+          .where(sql`lower(${notificationLog.recipient}) = lower(${value})`)
           .toSQL(),
         db
           .delete(outbox)
@@ -200,6 +201,19 @@ export async function anonymizeCustomer(
     db.delete(wishlistItems).where(eq(wishlistItems.customerId, row.id)).toSQL(),
     reviewAnonymizeStatement(db, row.id),
     backInStockErasureStatement(db, row.id, row.email),
+    db
+      .update(promotionUsage)
+      .set({ email: null })
+      .where(
+        and(
+          or(
+            eq(promotionUsage.customerId, row.id),
+            eq(promotionUsage.email, row.email.normalize("NFC").trim().toLowerCase()),
+          ),
+          erased,
+        ),
+      )
+      .toSQL(),
     ...(userId === null ? [] : [db.delete(users).where(eq(users.id, userId)).toSQL()]),
     auditStatement(
       db,

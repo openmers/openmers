@@ -61,6 +61,8 @@ export const promotionUsage = sqliteTable(
       .references(() => promotions.id),
     // if unknown, no per-customer limit is applied
     customerId: integer("customer_id").references(() => customers.id),
+    // normalized buyer e-mail; the per-customer limit also counts by it, so guest uses are not free
+    email: text("email"),
     reservationId: integer("reservation_id")
       .notNull()
       .references(() => checkoutReservations.id),
@@ -70,6 +72,7 @@ export const promotionUsage = sqliteTable(
   },
   (t) => [
     index("promotion_usage_customer_idx").on(t.promotionId, t.customerId),
+    index("promotion_usage_email_idx").on(t.promotionId, t.email),
     uniqueIndex("promotion_usage_reservation_uq").on(t.promotionId, t.reservationId),
   ],
 )

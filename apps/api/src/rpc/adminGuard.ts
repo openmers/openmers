@@ -49,6 +49,9 @@ async function apiKeyGuard(
   const bearer = /^Bearer +(\S+) *$/i.exec(authorization)?.[1]
   const key = bearer ? await authenticateApiKey(context.platform, bearer, ctx.now) : null
   if (!key) throw new RpcError("UNAUTHENTICATED")
+  // Extra per-key budget on top of the per-client one of the middleware: one key across many IPs.
+  const limit = await context.platform.rateLimit(`apiKey:${key.id}`)
+  if (!limit.ok) throw new RpcError("RATE_LIMITED")
   if (access === "session" || SESSION_ONLY_PERMISSIONS.has(access)) {
     throw new RpcError("FORBIDDEN")
   }

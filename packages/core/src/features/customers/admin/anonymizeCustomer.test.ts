@@ -45,6 +45,31 @@ describe("anonymizeCustomer outbox erasure", () => {
     ])
   })
 
+  it("matches mixed-case addresses in outbox payloads and notification logs", async () => {
+    const s = await setup()
+    const c = insertCustomer(s.conn, { channelIds: [s.channelId] })
+    s.conn.prepare("UPDATE customers SET email = 'an@x.com' WHERE id = ?").run(c.id)
+    job(s, "pending", { recipient: "AN@X.COM" })
+    job(s, "sent", { data: { email: "An@X.com" } })
+    s.conn
+      .prepare(
+        `INSERT INTO notification_log (type, channel, sales_channel_id, recipient, status, outbox_public_id, created_at)
+         VALUES ('notify', 'email', ?, 'AN@X.COM', 'sent', 'evt_anon_case', ?)`,
+      )
+      .run(s.channelId, NOW)
+
+    await anonymizeCustomer(s.platform, {
+      customerPublicId: c.publicId,
+      channelId: s.channelId,
+      now: NOW,
+    })
+
+    expect(payloads(s)).toEqual([{ status: "sent", payload: {} }])
+    expect(s.conn.prepare("SELECT recipient FROM notification_log").pluck().all()).toEqual([
+      `anon+${c.id}@invalid`,
+    ])
+  })
+
   it("treats `_` in the account email literally when dropping verifications", async () => {
     const s = await setup()
     const c = insertCustomer(s.conn, { channelIds: [s.channelId] })

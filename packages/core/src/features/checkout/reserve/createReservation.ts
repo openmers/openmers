@@ -98,6 +98,7 @@ export async function createReservation(
     results: totals.promotions,
     reservationId: resId,
     customerId: data.cart.customerId,
+    email: data.cart.email,
     now,
   })
   const undo: AtomicStatement[] =

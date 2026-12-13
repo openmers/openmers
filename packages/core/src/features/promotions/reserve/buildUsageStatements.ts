@@ -6,8 +6,10 @@ export type UsageInput = {
   results: readonly { promotionId: number; effective: boolean }[]
   /** The reservation written in the same `atomic()`: its id or a subquery yielding the id. */
   reservationId: number | SQL
-  /** If unknown, the per-customer limit is not applied. */
+  /** Counted together with `email`; with neither, the per-customer limit is not applied. */
   customerId: number | null
+  /** Buyer e-mail (guest checkout); falls back to the customer's normalized e-mail. */
+  email?: string | null
   now: number
 }
 
@@ -35,7 +37,7 @@ function assertId(value: number, what: string): void {
  * the second writes 0 too. A second call for the same reservation hits the unique `(promotion_id,
  * reservation_id)` index and the whole `atomic()` is rolled back (no double counting).
  *
- * Per-customer limit: `count(promotion_usage WHERE customer_id) < per_customer_limit`, inside the same
+ * Per-customer limit: `count(promotion_usage WHERE customer_id OR email) < per_customer_limit`, inside the same
  * `G` (02-ticaret decision). Counted rows are open reservations + those turned into orders;
  * a released reservation's row is deleted, so it is not counted.
  */
@@ -51,11 +53,18 @@ export function buildUsageStatements(input: UsageInput): UsageStatements {
   const idSet = sql`(SELECT CAST("value" AS INTEGER) FROM json_each(${JSON.stringify(ids)}))`
   const res = input.reservationId
   const customer = input.customerId
-  const perCustomer =
+  // Same normalization as `customers.email_normalized`, so guest and signed-in uses share one count.
+  const given = input.email?.normalize("NFC").trim().toLowerCase() || null
+  const email =
     customer === null
+      ? sql`${given}`
+      : sql`COALESCE(${given}, (SELECT "email_normalized" FROM "customers" WHERE "id" = ${customer}))`
+  const perCustomer =
+    customer === null && given === null
       ? sql`1 = 1`
       : sql`(g."per_customer_limit" IS NULL OR (SELECT count(*) FROM "promotion_usage" u
-          WHERE u."promotion_id" = g."id" AND u."customer_id" = ${customer}) < g."per_customer_limit")`
+          WHERE u."promotion_id" = g."id" AND (u."customer_id" = ${customer} OR u."email" = ${email}))
+          < g."per_customer_limit")`
   // The id list travels as one JSON parameter and is expanded with `json_each`, so the guard and both
   // statements stay far below D1's 100-bound-parameter limit even with many effective promotions.
   const guard = sql`EXISTS (SELECT 1 FROM "checkout_reservations" r
@@ -64,8 +73,8 @@ export function buildUsageStatements(input: UsageInput): UsageStatements {
       AND (g."usage_limit" IS NULL OR g."used" < g."usage_limit") AND ${perCustomer}) = ${ids.length}`
 
   const insert = sqlStatement(sql`INSERT INTO "promotion_usage"
-      ("promotion_id", "customer_id", "reservation_id", "created_at")
-      SELECT src."id", ${customer}, ${res}, ${input.now} FROM "promotions" src
+      ("promotion_id", "customer_id", "email", "reservation_id", "created_at")
+      SELECT src."id", ${customer}, ${email}, ${res}, ${input.now} FROM "promotions" src
       WHERE src."id" IN ${idSet} AND ${guard}`)
   const update = sqlStatement(sql`UPDATE "promotions" SET "used" = "used" + 1
       WHERE "id" IN ${idSet} AND EXISTS (SELECT 1 FROM "promotion_usage" u

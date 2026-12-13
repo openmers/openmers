@@ -18,4 +18,15 @@ describe("node rate limit budgets", () => {
     platform.close()
     file.close()
   })
+
+  it("gives identity buckets a generous budget over the per-client one", async () => {
+    const file = openTestDb({ file: true })
+    const platform = createNodePlatform({ sqlite: openNodeSqlite(file.path), now: () => 1 })
+    // Several times the strict (60) per-client login allowance.
+    expect(await allowed(() => platform.rateLimit("adminLogin:email:ada@example.com"))).toBe(300)
+    // Plenty of room for a bulk integration.
+    expect(await allowed(() => platform.rateLimit("apiKey:7"))).toBe(600)
+    platform.close()
+    file.close()
+  })
 })

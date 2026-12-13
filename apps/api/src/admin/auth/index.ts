@@ -28,6 +28,11 @@ function resetUrl(publicUrl: string): string {
   return `${publicUrl.replace(/\/+$/, "")}/admin/reset-password`
 }
 
+/** Bucket key of the per-address sign-in limit: trimmed and lowercased so one address is one bucket. */
+export function adminLoginEmailKey(email: string): string {
+  return `adminLogin:email:${email.trim().toLowerCase()}`
+}
+
 /** Better Auth's `Set-Cookie` headers onto the response (`Secure` added on HTTPS, see `forwardSetCookies`). */
 function setCookies(c: Context<RpcEnv>, from: Headers): void {
   const out = new Headers()
@@ -51,6 +56,9 @@ function setCookies(c: Context<RpcEnv>, from: Headers): void {
 export const authRoutes = new Hono<RpcEnv>()
   .post("/login", login.guard, login.input, async (c) => {
     const input = c.req.valid("json")
+    // Second limit on top of the per-client one of the middleware: the same address from many IPs.
+    const limit = await c.var.rpc.platform.rateLimit(adminLoginEmailKey(input.email))
+    if (!limit.ok) throw new RpcError("RATE_LIMITED")
     let headers: Headers
     try {
       ;({ headers } = await c.var.rpc.adminAuth.api.signInEmail({

@@ -113,6 +113,26 @@ describe("admin API with a machine key (Authorization: Bearer)", () => {
     expect((await list(`Bearer ${key}`)).status).toBe(401)
   })
 
+  it("limits requests per API key id and answers 429", async () => {
+    const h = await harness()
+    const cookie = await h.loginOwner()
+    const { key, publicId } = await h.issue(cookie, ["settings:read"])
+    const keyId = h.sqlite.write
+      .prepare("SELECT id FROM api_keys WHERE public_id = ?")
+      .pluck()
+      .get(publicId)
+    const buckets: string[] = []
+    // Refuse only the per-key bucket; the per-client middleware bucket must not trip first.
+    h.platform.rateLimit = async (bucket) => {
+      buckets.push(bucket)
+      return bucket.startsWith("apiKey:") ? { ok: false, retryAfter: 45 } : { ok: true }
+    }
+    const res = await h.post("redirects/list", {}, bearer(key))
+    expect(res.status).toBe(429)
+    expect(await res.json()).toMatchObject({ code: "RATE_LIMITED" })
+    expect(buckets).toContain(`apiKey:${keyId}`)
+  })
+
   it("stops working when the issuing admin is suspended", async () => {
     const h = await harness()
     const cookie = await h.loginOwner()

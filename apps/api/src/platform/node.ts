@@ -21,7 +21,14 @@ export type NodePlatformOptions = {
   /** Clock is injected (can be faked in tests). */
   now?: () => number
   cacheMax?: number
-  rateLimit?: { limit: number; windowMs: number }
+  rateLimit?: {
+    limit: number
+    windowMs: number
+    /** Per admin e-mail sign-in budget; defaults to five times `limit`. */
+    adminLoginLimit?: number
+    /** Per machine key budget; defaults to ten times `limit`. */
+    apiKeyLimit?: number
+  }
   /** Selected at startup (`storageFromEnv`: local disk or S3-compatible); tests pass the memory driver. */
   storage?: Storage
   /** Self-host default; a host with paid features passes its own port. */
@@ -77,12 +84,25 @@ export function createNodePlatform(opts: NodePlatformOptions): NodePlatform {
 
   // One storefront page makes several reads of the general `api` group, so it gets a larger budget;
   // login, checkout, search and upload stay strict. Keys are `channel:group:client`.
+  // Identity buckets (per admin e-mail, per API key) are checked on top of the per-client one, so
+  // they get a generous budget: a third party must not be able to cheaply exhaust a real admin's or
+  // integration's allowance.
   const windowOf = (limit: number) =>
     createFixedWindow({ limit, windowMs: opts.rateLimit?.windowMs ?? 60_000 })
   const strict = windowOf(opts.rateLimit?.limit ?? 60)
   const general = windowOf(opts.rateLimit?.limit ?? 300)
-  const rateLimit: RateLimit = async (key) =>
-    (key.includes(":api:") ? general : strict).hit(key, now())
+  const adminLogin = windowOf(opts.rateLimit?.adminLoginLimit ?? (opts.rateLimit?.limit ?? 60) * 5)
+  const apiKey = windowOf(opts.rateLimit?.apiKeyLimit ?? (opts.rateLimit?.limit ?? 60) * 10)
+  const rateLimit: RateLimit = async (key) => {
+    const bucket = key.startsWith("adminLogin:email:")
+      ? adminLogin
+      : key.startsWith("apiKey:")
+        ? apiKey
+        : key.includes(":api:")
+          ? general
+          : strict
+    return bucket.hit(key, now())
+  }
 
   return {
     db: sqlite.db,

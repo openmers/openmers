@@ -161,22 +161,35 @@ describeOnTargets("promotion usage statements", (getDb) => {
     expect(await p.atomic(again.statements)).toEqual([1, 1])
   })
 
-  it("per-customer limit; not applied to guests", async () => {
+  it("per-customer limit counts by customer or e-mail; a guest with no e-mail is not limited", async () => {
     const p = sqlitePlatform(getDb())
     const s = seed(getDb())
     const promo = s.promotion(null, 1)
     const cus = s.customer()
+    const cusEmail = getDb()
+      .prepare("SELECT email_normalized FROM customers WHERE id = ?")
+      .pluck()
+      .get(cus) as string
     const results = [{ promotionId: promo, effective: true }]
-    const reserve = (customerId: number | null) =>
+    const reserve = (customerId: number | null, email?: string) =>
       p.atomic(
-        buildUsageStatements({ results, reservationId: s.reservation(), customerId, now: NOW })
-          .statements,
+        buildUsageStatements({
+          results,
+          reservationId: s.reservation(),
+          customerId,
+          email,
+          now: NOW,
+        }).statements,
       )
     expect(await reserve(cus)).toEqual([1, 1])
     expect(await reserve(cus)).toEqual([0, 0])
+    // A guest with the signed-in customer's address (any case/whitespace) shares the limit.
+    expect(await reserve(null, ` ${cusEmail.toUpperCase()} `)).toEqual([0, 0])
     expect(await reserve(s.customer())).toEqual([1, 1])
+    expect(await reserve(null, "Guest@Example.com")).toEqual([1, 1])
+    expect(await reserve(null, "guest@example.com ")).toEqual([0, 0])
     expect(await reserve(null)).toEqual([1, 1])
-    expect(used(promo)).toBe(3)
+    expect(used(promo)).toBe(4)
   })
 
   it("a second write for the same reservation hits the unique index (no double counting)", async () => {
