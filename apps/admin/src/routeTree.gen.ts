@@ -58,6 +58,7 @@ import { Route as AppBlogTagsNewRouteImport } from './routes/_app/blog/tags/new'
 import { Route as AppSettingsAdminsIndexRouteImport } from './routes/_app/settings/admins/index'
 import { Route as AppSettingsAdminsAdminIdRouteImport } from './routes/_app/settings/admins/$adminId'
 import { Route as AppSettingsApiKeysIndexRouteImport } from './routes/_app/settings/api-keys/index'
+import { Route as AppSettingsAppsIndexRouteImport } from './routes/_app/settings/apps/index'
 import { Route as AppSettingsChannelsIndexRouteImport } from './routes/_app/settings/channels/index'
 import { Route as AppSettingsChannelsChannelIdRouteImport } from './routes/_app/settings/channels/$channelId'
 import { Route as AppSettingsFacetsIndexRouteImport } from './routes/_app/settings/facets/index'
@@ -327,6 +328,11 @@ const AppSettingsApiKeysIndexRoute = AppSettingsApiKeysIndexRouteImport.update({
   path: '/settings/api-keys/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsAppsIndexRoute = AppSettingsAppsIndexRouteImport.update({
+  id: '/settings/apps/',
+  path: '/settings/apps/',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsChannelsIndexRoute =
   AppSettingsChannelsIndexRouteImport.update({
     id: '/settings/channels/',
@@ -503,6 +509,7 @@ export interface FileRoutesByFullPath {
   '/blog/tags/': typeof AppBlogTagsIndexRoute
   '/settings/admins/': typeof AppSettingsAdminsIndexRoute
   '/settings/api-keys/': typeof AppSettingsApiKeysIndexRoute
+  '/settings/apps/': typeof AppSettingsAppsIndexRoute
   '/settings/channels/': typeof AppSettingsChannelsIndexRoute
   '/settings/facets/': typeof AppSettingsFacetsIndexRoute
   '/settings/menus/': typeof AppSettingsMenusIndexRoute
@@ -573,6 +580,7 @@ export interface FileRoutesByTo {
   '/blog/tags': typeof AppBlogTagsIndexRoute
   '/settings/admins': typeof AppSettingsAdminsIndexRoute
   '/settings/api-keys': typeof AppSettingsApiKeysIndexRoute
+  '/settings/apps': typeof AppSettingsAppsIndexRoute
   '/settings/channels': typeof AppSettingsChannelsIndexRoute
   '/settings/facets': typeof AppSettingsFacetsIndexRoute
   '/settings/menus': typeof AppSettingsMenusIndexRoute
@@ -646,6 +654,7 @@ export interface FileRoutesById {
   '/_app/blog/tags/': typeof AppBlogTagsIndexRoute
   '/_app/settings/admins/': typeof AppSettingsAdminsIndexRoute
   '/_app/settings/api-keys/': typeof AppSettingsApiKeysIndexRoute
+  '/_app/settings/apps/': typeof AppSettingsAppsIndexRoute
   '/_app/settings/channels/': typeof AppSettingsChannelsIndexRoute
   '/_app/settings/facets/': typeof AppSettingsFacetsIndexRoute
   '/_app/settings/menus/': typeof AppSettingsMenusIndexRoute
@@ -718,6 +727,7 @@ export interface FileRouteTypes {
     | '/blog/tags/'
     | '/settings/admins/'
     | '/settings/api-keys/'
+    | '/settings/apps/'
     | '/settings/channels/'
     | '/settings/facets/'
     | '/settings/menus/'
@@ -788,6 +798,7 @@ export interface FileRouteTypes {
     | '/blog/tags'
     | '/settings/admins'
     | '/settings/api-keys'
+    | '/settings/apps'
     | '/settings/channels'
     | '/settings/facets'
     | '/settings/menus'
@@ -860,6 +871,7 @@ export interface FileRouteTypes {
     | '/_app/blog/tags/'
     | '/_app/settings/admins/'
     | '/_app/settings/api-keys/'
+    | '/_app/settings/apps/'
     | '/_app/settings/channels/'
     | '/_app/settings/facets/'
     | '/_app/settings/menus/'
@@ -1226,6 +1238,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsApiKeysIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/apps/': {
+      id: '/_app/settings/apps/'
+      path: '/settings/apps'
+      fullPath: '/settings/apps/'
+      preLoaderRoute: typeof AppSettingsAppsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/channels/': {
       id: '/_app/settings/channels/'
       path: '/settings/channels'
@@ -1429,6 +1448,7 @@ interface AppRouteChildren {
   AppBlogTagsIndexRoute: typeof AppBlogTagsIndexRoute
   AppSettingsAdminsIndexRoute: typeof AppSettingsAdminsIndexRoute
   AppSettingsApiKeysIndexRoute: typeof AppSettingsApiKeysIndexRoute
+  AppSettingsAppsIndexRoute: typeof AppSettingsAppsIndexRoute
   AppSettingsChannelsIndexRoute: typeof AppSettingsChannelsIndexRoute
   AppSettingsFacetsIndexRoute: typeof AppSettingsFacetsIndexRoute
   AppSettingsMenusIndexRoute: typeof AppSettingsMenusIndexRoute
@@ -1495,6 +1515,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppBlogTagsIndexRoute: AppBlogTagsIndexRoute,
   AppSettingsAdminsIndexRoute: AppSettingsAdminsIndexRoute,
   AppSettingsApiKeysIndexRoute: AppSettingsApiKeysIndexRoute,
+  AppSettingsAppsIndexRoute: AppSettingsAppsIndexRoute,
   AppSettingsChannelsIndexRoute: AppSettingsChannelsIndexRoute,
   AppSettingsFacetsIndexRoute: AppSettingsFacetsIndexRoute,
   AppSettingsMenusIndexRoute: AppSettingsMenusIndexRoute,

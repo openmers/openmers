@@ -4,6 +4,12 @@ export {
   DAY_MS,
 } from "./compileRule"
 export {
+  PREVIEW_SAMPLE_SIZE,
+  type PreviewRuleInput,
+  type PreviewRuleResult,
+  previewRule,
+} from "./previewRule"
+export {
   type Cond,
   type ConsentCondition,
   type CountCondition,

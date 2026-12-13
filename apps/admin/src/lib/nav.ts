@@ -206,4 +206,11 @@ export const navItems: NavItem[] = [
     group: "Settings",
     icon: Code,
   },
+  {
+    to: "/settings/apps",
+    label: "Apps",
+    permission: "apps:read",
+    group: "Settings",
+    icon: Package,
+  },
 ]

@@ -10,6 +10,7 @@ const admins = client.admin.admins
 const invites = client.admin.invites
 const roles = client.admin.roles
 const apiKeys = client.admin.apiKeys
+const apps = client.admin.apps
 const notifications = client.admin.notifications
 const wishlist = client.admin.wishlist
 const reviews = client.admin.reviews
@@ -106,6 +107,12 @@ export const newRpc = {
     list: procedure(["admin", "apiKeys", "list"], apiKeys.list),
     create: procedure(["admin", "apiKeys", "create"], apiKeys.create),
     revoke: procedure(["admin", "apiKeys", "revoke"], apiKeys.revoke),
+  },
+  apps: {
+    key: () => [["admin", "apps"]],
+    list: procedure(["admin", "apps", "list"], apps.list),
+    uninstall: procedure(["admin", "apps", "uninstall"], apps.uninstall),
+    resumeWebhooks: procedure(["admin", "apps", "resumeWebhooks"], apps.resumeWebhooks),
   },
   wishlist: {
     key: () => [["admin", "wishlist"]],

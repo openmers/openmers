@@ -40,6 +40,7 @@ export const EXPECTED_TOOL_NAMES = [
   "customers_enable",
   "customers_exportData",
   "customers_get",
+  "customers_groups_previewRule",
   "customers_list",
   "customers_merge",
   "customers_mergePreview",

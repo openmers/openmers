@@ -7,7 +7,7 @@ import { adminBackInStock } from "./backInStock"
 import { adminCarts } from "./carts"
 import { adminChannels } from "./channels"
 import { adminCollections } from "./collections"
-import { adminCustomers } from "./customers"
+import { adminCustomersWithGroups } from "./customerGroups"
 import { adminDocuments } from "./documents"
 import { adminFacets } from "./facets"
 import { adminFulfillments } from "./fulfillments"
@@ -50,7 +50,7 @@ export const admin = {
   facets: adminFacets,
   fulfillments: adminFulfillments,
   collections: adminCollections,
-  customers: adminCustomers,
+  customers: adminCustomersWithGroups,
   pages: adminPages,
   posts: adminPosts,
   postTags: adminPostTags,

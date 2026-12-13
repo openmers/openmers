@@ -15,6 +15,7 @@ import { Hono } from "hono"
 import { fromContract } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
 import { assertCustomerAccess, customerCondition, customerDenial, customerScope } from "./access"
+import { groupsRoutes } from "./groups"
 import { notesRoutes } from "./notes"
 import { tagsRoutes } from "./tags"
 import { customerProfile, customerSummary } from "./view"
@@ -177,3 +178,4 @@ export const customersRoutes = new Hono<RpcEnv>()
   })
   .route("/notes", notesRoutes)
   .route("/tags", tagsRoutes)
+  .route("/groups", groupsRoutes)
