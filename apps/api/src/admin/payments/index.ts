@@ -2,6 +2,7 @@ import { contract, RpcError } from "@openmers/contract"
 import {
   capturePayment,
   confirmBankTransfer,
+  inChunks,
   listMethodMismatches,
   listPendingTransfers,
   refundPayment,
@@ -14,6 +15,7 @@ import type { ApiContext } from "../../rpc/base"
 import type { RpcEnv } from "../../rpc/context"
 import { adminScope } from "../accessScope"
 import { adminCtx } from "../commerceCtx"
+import { customerCondition, customerScope } from "../customers/access"
 import { assertChildOrderAccess } from "../orderAccess"
 
 const capture = fromContract(contract.admin.payments.capture)
@@ -36,6 +38,28 @@ async function visibleReservations(context: ApiContext): Promise<SQL | undefined
       CAST(json_extract("snapshot", '$.addresses.shipping.region') AS TEXT) AS "shipping_region",
       NULL AS "assigned_admin_id"
     FROM "checkout_reservations") AS "orders" WHERE ${scope.where})`
+}
+
+/** The e-mail of a reservation whose customer is outside the admin's customers policy is hidden. */
+async function maskOutsideCustomers<T extends { id: string; email: string | null }>(
+  context: ApiContext,
+  items: T[],
+): Promise<T[]> {
+  const scoped = customerCondition(await customerScope(context))
+  if (!scoped) return items
+  const hidden = await inChunks(items, async (chunk) => {
+    const ids = sql.join(
+      chunk.map((item) => sql`${item.id}`),
+      sql`, `,
+    )
+    const [rows = []] = await context.platform.batch([
+      sqlStatement(sql`SELECT "public_id" FROM "checkout_reservations" WHERE "public_id" IN (${ids})
+        AND json_extract("snapshot", '$.customerId') NOT IN (SELECT "customers"."id" FROM "customers" WHERE ${scoped})`),
+    ])
+    return rows.map((row) => String(row.public_id))
+  })
+  const outside = new Set(hidden)
+  return items.map((item) => (outside.has(item.id) ? { ...item, email: null } : item))
 }
 
 /** Admin payments (`/rpc/admin/payments/*`): capture, refund and bank-transfer confirmation. */
@@ -95,7 +119,7 @@ export const paymentsRoutes = new Hono<RpcEnv>()
       methodIds,
       reservationIds: await visibleReservations(rpc),
     })
-    return c.json({ items }, 200)
+    return c.json({ items: await maskOutsideCustomers(rpc, items) }, 200)
   })
   .post("/methodMismatches", methodMismatches, async (c) => {
     const rpc = c.var.rpc

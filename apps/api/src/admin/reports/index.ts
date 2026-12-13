@@ -1,4 +1,4 @@
-import { contract } from "@openmers/contract"
+import { contract, RpcError } from "@openmers/contract"
 import {
   loadLowStockThreshold,
   rebuildReports,
@@ -14,6 +14,7 @@ import {
 import { Hono } from "hono"
 import { fromContract } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
+import { customerCondition, customerScope } from "../customers/access"
 
 const overview = fromContract(contract.admin.reports.overview)
 const topProducts = fromContract(contract.admin.reports.topProducts)
@@ -61,7 +62,12 @@ export const reportsRoutes = new Hono<RpcEnv>()
   .post("/topCustomers", topCustomers.guard, topCustomers.input, async (c) => {
     const context = c.var.rpc
     return c.json(
-      await reportTopCustomers(context.platform, context.ctx.channel.id, c.req.valid("json")),
+      await reportTopCustomers(
+        context.platform,
+        context.ctx.channel.id,
+        c.req.valid("json"),
+        customerCondition(await customerScope(context)),
+      ),
       200,
     )
   })
@@ -99,6 +105,15 @@ export const reportsRoutes = new Hono<RpcEnv>()
   })
   .post("/export", exportReport.guard, exportReport.input, async (c) => {
     const context = c.var.rpc
+    const input = c.req.valid("json")
+    // The job runs later without the admin's customers policy, so a policy refuses the kinds that
+    // carry customer data rather than export customers outside it.
+    if (
+      (input.kind === "customers" || input.kind === "orders") &&
+      (await customerScope(context)).kind !== "allowAll"
+    ) {
+      throw new RpcError("FORBIDDEN")
+    }
     await startReportExport(
       {
         platform: context.platform,
@@ -109,7 +124,7 @@ export const reportsRoutes = new Hono<RpcEnv>()
         hasEmailProvider: Boolean(context.notify?.email),
         permissions: context.ctx.actor.permissions,
       },
-      c.req.valid("json"),
+      input,
     )
     return c.json({ queued: true as const }, 200)
   })

@@ -1,5 +1,5 @@
 import { channels, customers, orders } from "@openmers/db"
-import { and, eq, gte, inArray, lt, ne, sql } from "drizzle-orm"
+import { and, eq, gte, inArray, lt, ne, type SQL, sql } from "drizzle-orm"
 import type { Platform } from "../../../platform"
 import { dayBounds } from "../time/dayBounds"
 import { validateRange } from "./range"
@@ -39,6 +39,7 @@ async function loadRows(
   channelId: number,
   start: number,
   end: number,
+  scoped: SQL | undefined,
 ): Promise<CustomerRow[]> {
   const displayName = sql<string>`coalesce(nullif(trim(coalesce(${customers.firstName}, '') ||
     ' ' || coalesce(${customers.lastName}, '')), ''), ${customers.email})`
@@ -59,6 +60,7 @@ async function loadRows(
         inArray(orders.paymentStatus, ["paid", "partially_refunded"]),
         gte(orders.placedAt, start),
         lt(orders.placedAt, end),
+        scoped,
       ),
     )
     .groupBy(orders.currency, customers.id)
@@ -74,6 +76,8 @@ export async function reportTopCustomers(
   p: Pick<Platform, "db">,
   channelId: number,
   input: ReportRangeInput & { limit: number },
+  /** Condition on `customers` (the admin's record policy); customers outside it are left out. */
+  scoped?: SQL,
 ): Promise<TopCustomers> {
   const range = validateRange(input)
   if (!Number.isSafeInteger(input.limit) || input.limit < 1 || input.limit > MAX_LIMIT) {
@@ -83,7 +87,7 @@ export async function reportTopCustomers(
   const timezone = await loadTimezone(p, channelId)
   const start = dayBounds(range.from, timezone)[0]
   const end = dayBounds(range.to, timezone)[1]
-  const rows = await loadRows(p, channelId, start, end)
+  const rows = await loadRows(p, channelId, start, end, scoped)
 
   const byCurrency = new Map<string, TopCustomerItem[]>()
   for (const row of rows) {

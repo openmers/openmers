@@ -32,7 +32,10 @@ export async function adminScope(
 export type Procedure = { access?: AdminAccess }
 
 /** Whether the admin holds the procedure's permission in one channel; `null` when it declares none. */
-function channelPermission(context: Pick<ApiContext, "admin" | "apiKey">, procedure: Procedure) {
+export function channelPermission(
+  context: Pick<ApiContext, "admin" | "apiKey">,
+  procedure: Procedure,
+) {
   const assignments = (context.admin ?? context.apiKey)?.assignments
   if (!assignments) throw new RpcError("UNAUTHENTICATED")
   const permission = getAdminAccess(procedure)

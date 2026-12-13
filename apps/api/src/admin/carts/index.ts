@@ -9,6 +9,7 @@ import { Hono } from "hono"
 import { fromContract, guardOf } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
 import { loadCart } from "../../shop/cart/current"
+import { customerCondition, customerScope } from "../customers/access"
 
 const abandonedList = fromContract(contract.admin.carts.abandonedList)
 const reminderGet = guardOf(contract.admin.carts.reminder.get)
@@ -22,6 +23,7 @@ export const cartsRoutes = new Hono<RpcEnv>()
       ...c.req.valid("json"),
       channelId: rpc.ctx.channel.id,
       now: rpc.now,
+      scoped: customerCondition(await customerScope(rpc)),
     })
     // shortcut: one load per row (page ≤ 100); store a cart total if this gets slow.
     const items = await Promise.all(

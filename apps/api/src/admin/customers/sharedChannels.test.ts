@@ -61,4 +61,30 @@ describe("customers shared across channels", () => {
     })
     expect(bulk.body).toEqual({ changed: 1, unchanged: 0, missing: 0, skipped: 1 })
   })
+
+  it("refuses a tag rename that reaches a shared customer and counts unknown bulk ids as missing", async () => {
+    const { h, asCrm, customer, wholesale, main } = await setup()
+    const tag = (id: number, name: string) =>
+      h.sqlite.write
+        .prepare("INSERT INTO customer_tags (customer_id, tag) VALUES (?, ?)")
+        .run(id, name)
+    tag(customer("cus_shared", [wholesale, main]), "vip")
+    tag(customer("cus_own", [wholesale]), "solo")
+    tag(customer("cus_hidden", [main]), "solo")
+
+    const refused = await asCrm("tags/rename", { from: "VIP", to: "gold" })
+    expect(refused.status).toBe(403)
+    expect(refused.body.message).toBe("customer also belongs to channels you cannot manage")
+    expect((await asCrm("tags/rename", { from: "solo", to: "gold" })).body).toEqual({
+      changed: 1,
+      skipped: 0,
+    })
+
+    const bulk = await asCrm("tags/bulk", {
+      tag: "b2b",
+      action: "add",
+      customerIds: ["cus_own", "cus_own", "cus_hidden", "cus_unknown", "cus_shared"],
+    })
+    expect(bulk.body).toEqual({ changed: 1, unchanged: 0, missing: 2, skipped: 1 })
+  })
 })

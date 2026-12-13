@@ -39,7 +39,14 @@ const CURSOR_SHAPE = /^(\d{1,16}):(\d{1,16})$/
  */
 export async function listAbandonedCarts(
   p: Pick<Platform, "db" | "batch">,
-  input: { channelId: number; now: number; cursor?: string; limit?: number },
+  input: {
+    channelId: number
+    now: number
+    cursor?: string
+    limit?: number
+    /** Condition on `customers` (the admin's record policy): carts of other owners are left out. */
+    scoped?: SQL
+  },
 ): Promise<{ items: AbandonedCartRow[]; nextCursor: string | null }> {
   const limit = Math.min(Math.max(1, input.limit ?? ABANDONED_PAGE_DEFAULT), ABANDONED_PAGE_MAX)
   let after = sql``
@@ -49,13 +56,16 @@ export async function listAbandonedCarts(
     const [updatedAt, id] = [Number(match[1]), Number(match[2])]
     after = sql` AND (c."updated_at" < ${updatedAt} OR (c."updated_at" = ${updatedAt} AND c."id" < ${id}))`
   }
+  const owner = input.scoped
+    ? sql` AND (c."customer_id" IS NULL OR c."customer_id" IN (SELECT "customers"."id" FROM "customers" WHERE ${input.scoped}))`
+    : sql``
   const { delayHours } = await resolveCartReminderSettings(p.db, input.channelId)
   const [rows = []] = await p.batch([
     sqlStatement(sql`SELECT c."id", c."public_id", cu."id" AS customer_id, cu."public_id" AS customer_public_id, c."currency", c."updated_at", c."reminded_at",
         coalesce(nullif(trim(c."email"), ''), cu."email") AS email,
         (SELECT sum(l."quantity") FROM "cart_lines" l WHERE l."cart_id" = c."id") AS item_count
       FROM "carts" c LEFT JOIN "customers" cu ON cu."id" = c."customer_id"
-      WHERE ${abandonedCartSql(input.channelId, input.now, delayHours * HOUR_MS)}${after}
+      WHERE ${abandonedCartSql(input.channelId, input.now, delayHours * HOUR_MS)}${after}${owner}
       ORDER BY c."updated_at" DESC, c."id" DESC LIMIT ${limit + 1}`),
   ])
   const page = rows.slice(0, limit)

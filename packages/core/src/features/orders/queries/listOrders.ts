@@ -1,5 +1,5 @@
 import { orders } from "@openmers/db"
-import { sql } from "drizzle-orm"
+import { type SQL, sql } from "drizzle-orm"
 import { type AtomicStatement, type Platform, sqlStatement } from "../../../platform"
 import { allowAllScope, type CompiledScope, withScope } from "../../auth"
 import { OrderError, type OrderState } from "../types"
@@ -28,6 +28,8 @@ export type ListOrdersInput = {
   q?: string
   /** Admin holds `customers:read_pii`; without it `q` never touches customer e-mails. */
   searchEmail?: boolean
+  /** Condition on `customers` (the admin's customers record policy) the e-mail search is limited to. */
+  customerScoped?: SQL
   /** Placed-at range in epoch ms: `from` inclusive, `to` exclusive. */
   from?: number
   to?: number
@@ -91,7 +93,8 @@ export function listOrdersQuery(input: ListOrdersInput): AtomicStatement {
     where.push(
       input.searchEmail
         ? sql`(${number} OR EXISTS (SELECT 1 FROM "customers" WHERE "customers"."id" = "orders"."customer_id"
-            AND "customers"."email_normalized" LIKE ${`%${escaped.toLowerCase()}%`} ESCAPE '\\'))`
+            AND "customers"."email_normalized" LIKE ${`%${escaped.toLowerCase()}%`} ESCAPE '\\'
+            ${input.customerScoped ? sql`AND ${input.customerScoped}` : sql``}))`
         : number,
     )
   }

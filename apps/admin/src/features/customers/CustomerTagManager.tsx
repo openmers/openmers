@@ -19,7 +19,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
-import { toApiError } from "../../lib/apiError"
+import { customerWriteMessage, toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 
 const listInput = {}
@@ -51,7 +51,7 @@ export function CustomerTagManager() {
       })
       void queryClient.invalidateQueries({ queryKey: rpc.admin.customers.list.key() })
     },
-    onError: (error) => toast.error(toApiError(error).message),
+    onError: (error) => toast.error(customerWriteMessage(error)),
   })
 
   const onOpenChange = (next: boolean) => {

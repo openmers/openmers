@@ -26,6 +26,7 @@ import type { RpcEnv } from "../../rpc/context"
 import { orderSummary, orderView } from "../../shop/orders/view"
 import { adminScope } from "../accessScope"
 import { adminCtx } from "../commerceCtx"
+import { customerCondition, customerScope } from "../customers/access"
 import { assertOrderAccess } from "../orderAccess"
 
 const list = fromContract(contract.admin.orders.list)
@@ -61,6 +62,7 @@ export const ordersRoutes = new Hono<RpcEnv>()
       channelId: context.ctx.channel.id,
       ...c.req.valid("json"),
       searchEmail: context.ctx.actor.permissions.has("customers:read_pii"),
+      customerScoped: customerCondition(await customerScope(context)),
       scope: await adminScope(context, "orders"),
     })
     return c.json({ items: page.items.map(orderSummary), nextCursor: page.nextCursor }, 200)
