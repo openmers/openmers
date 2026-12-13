@@ -53,14 +53,12 @@ export function VariantFields({
   change,
   options,
   taxCategories,
-  showOptions,
 }: {
   values: VariantFormValues
   errors: VariantErrors
   change: (patch: Partial<VariantFormValues>) => void
   options: VariantOption[]
   taxCategories: TaxCategory[]
-  showOptions: boolean
 }) {
   return (
     <div className="flex flex-col gap-3">
@@ -145,35 +143,33 @@ export function VariantFields({
           <Label htmlFor="variant-backorder">Allow backorder</Label>
         </div>
       </div>
-      {showOptions
-        ? options.map((option) => (
-            <Field key={option.code} id={`variant-option-${option.code}`} label={option.name}>
-              <Select
-                value={values.optionValues[option.code] || NONE}
-                onValueChange={(value) =>
-                  change({
-                    optionValues: {
-                      ...values.optionValues,
-                      [option.code]: value === NONE ? "" : value,
-                    },
-                  })
-                }
-              >
-                <SelectTrigger id={`variant-option-${option.code}`}>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={NONE}>Not set</SelectItem>
-                  {option.values.map((value) => (
-                    <SelectItem key={value.code} value={value.code}>
-                      {value.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Field>
-          ))
-        : null}
+      {options.map((option) => (
+        <Field key={option.code} id={`variant-option-${option.code}`} label={option.name}>
+          <Select
+            value={values.optionValues[option.code] || NONE}
+            onValueChange={(value) =>
+              change({
+                optionValues: {
+                  ...values.optionValues,
+                  [option.code]: value === NONE ? "" : value,
+                },
+              })
+            }
+          >
+            <SelectTrigger id={`variant-option-${option.code}`}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={NONE}>Not set</SelectItem>
+              {option.values.map((value) => (
+                <SelectItem key={value.code} value={value.code}>
+                  {value.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+      ))}
     </div>
   )
 }

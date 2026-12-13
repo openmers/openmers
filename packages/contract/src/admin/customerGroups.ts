@@ -22,6 +22,22 @@ const cursorInput = z.object({
   cursor: z.string().min(1).max(512).optional(),
   limit: z.number().int().min(1).max(100).optional(),
 })
+const ruleInput = z
+  .record(z.string(), z.unknown())
+  .describe(
+    'Rule as { all?: Cond[], any?: Cond[] } (nesting depth <= 2, <= 12 conditions); a Cond is a nested group or a leaf such as { field: "orders_count", op: ">=", value: 5 }, { field: "total_paid", currency: "USD", op: ">=", value: 100000 } (minor units), { field: "last_order_at", op: "within_days", value: 30 }, { field: "tag", op: "in", value: ["vip"] }.',
+  )
+const smartGroup = z.object({
+  id: groupId,
+  name: z.string(),
+  description: z.string().nullable(),
+  affectsCommerce: z.boolean(),
+  rule: z.record(z.string(), z.unknown()),
+  ruleVersion: z.number().int().nonnegative(),
+  memberCount: z.number().int().nonnegative(),
+  createdAt: z.number().int(),
+  updatedAt: z.number().int(),
+})
 
 // Local copy of the customer summary: importing it from `./customers` would be a module cycle.
 const previewCustomerSchema = z.object({
@@ -106,6 +122,62 @@ export const adminCustomerGroupsDelete = adminProcedure("customers:write")
   .input(z.object({ id: groupId }))
   .output(z.object({ ok: z.literal(true), changed: z.boolean() }))
 
+export const adminCustomerGroupsSmartList = adminProcedure("customers:read")
+  .meta(
+    agentTool({
+      risk: "read",
+      summary:
+        "List smart customer groups with the rule and the preview count visible through the request channel and record policy.",
+    }),
+  )
+  .output(z.object({ items: z.array(smartGroup) }))
+
+export const adminCustomerGroupsSmartCreate = adminProcedure("customers:write")
+  .meta(
+    agentTool({
+      risk: "write",
+      summary:
+        "Create a smart group from a rule; refused for a channel-bound or record-scoped admin because it is store-wide.",
+    }),
+  )
+  .input(
+    z.object({
+      name: groupName,
+      description: z.string().trim().max(500).nullish(),
+      rule: ruleInput,
+    }),
+  )
+  .output(z.object({ ok: z.literal(true), id: groupId }))
+
+export const adminCustomerGroupsSmartUpdate = adminProcedure("customers:write")
+  .meta(
+    agentTool({
+      risk: "write",
+      summary:
+        "Rename a smart group or replace its rule (ruleVersion increments); refused for a channel-bound or record-scoped admin.",
+    }),
+  )
+  .input(
+    z.object({
+      id: groupId,
+      name: groupName.optional(),
+      description: z.string().trim().max(500).nullish(),
+      rule: ruleInput.optional(),
+    }),
+  )
+  .output(z.object({ ok: z.literal(true), changed: z.boolean() }))
+
+export const adminCustomerGroupsSmartDelete = adminProcedure("customers:write")
+  .meta(
+    agentTool({
+      risk: "destructive",
+      summary:
+        "Delete a smart group; refused while a promotion, price list, tax rate or access policy references it.",
+    }),
+  )
+  .input(z.object({ id: groupId }))
+  .output(z.object({ ok: z.literal(true), changed: z.boolean() }))
+
 export const adminCustomerGroupsMembersList = adminProcedure("customers:read")
   .meta(
     agentTool({
@@ -144,6 +216,10 @@ export const adminCustomerGroups = {
   create: adminCustomerGroupsCreate,
   rename: adminCustomerGroupsRename,
   delete: adminCustomerGroupsDelete,
+  smartList: adminCustomerGroupsSmartList,
+  smartCreate: adminCustomerGroupsSmartCreate,
+  smartUpdate: adminCustomerGroupsSmartUpdate,
+  smartDelete: adminCustomerGroupsSmartDelete,
   members: {
     list: adminCustomerGroupsMembersList,
     add: adminCustomerGroupsMembersAdd,

@@ -85,6 +85,22 @@ describe("admin product CSV import endpoint", () => {
     ])
   })
 
+  it("flags an unknown tax category in the preview like the import does", async () => {
+    const h = await harness()
+    const products = rpcTestClient(h.app, HOST, await setupAndLogin(h)).admin.products
+    h.setup()
+    const text = csv("CSV-1,One,standard", "CSV-2,Two,no-such-tax")
+
+    for (const dryRun of [true, false]) {
+      const result = (await (
+        await products.importCsv.$post({ json: { csv: text, dryRun } })
+      ).json()) as Result
+      expect(result.counts).toEqual({ created: 1, updated: 0, unchanged: 0, failed: 1 })
+      expect(result.rows[1]).toMatchObject({ line: 3, ok: false, code: "INVALID_INPUT" })
+      expect(result.rows[1]?.message).toContain("tax category not found")
+    }
+  })
+
   it("applies the optional status column and rejects an unknown status", async () => {
     const h = await harness()
     const products = rpcTestClient(h.app, HOST, await setupAndLogin(h)).admin.products

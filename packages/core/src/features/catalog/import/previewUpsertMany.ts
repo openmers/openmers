@@ -1,3 +1,5 @@
+import { taxCategories } from "@openmers/db"
+import { inArray } from "drizzle-orm"
 import {
   type CatalogCtx,
   CatalogError,
@@ -18,6 +20,20 @@ export type ProductUpsertPreviewResult =
     }
   | { index: number; ok: false; code: CatalogErrorCode; message: string }
 
+/** Same refusal the create write maps from its `tax_category_id` NOT NULL failure. */
+async function assertTaxCategories(ctx: CatalogCtx, entry: CreateProductInput): Promise<void> {
+  const codes = [...new Set(entry.variants.map((variant) => variant.taxCategoryCode))]
+  const found = await ctx.platform.db
+    .select({ code: taxCategories.code })
+    .from(taxCategories)
+    .where(inArray(taxCategories.code, codes))
+  const known = new Set(found.map((row) => row.code))
+  const missing = codes.find((code) => !known.has(code))
+  if (missing !== undefined) {
+    throw new CatalogError("INVALID_INPUT", `tax category not found: ${missing}`)
+  }
+}
+
 async function planOne(
   ctx: CatalogCtx,
   entry: CreateProductInput,
@@ -27,7 +43,11 @@ async function planOne(
   if (!sku) throw new CatalogError("INVALID_INPUT", "at least one variant and an SKU are required")
 
   const row = await findBySku(ctx, sku)
-  if (!row) return { status: "created", publicId: null, version: null }
+  if (!row) {
+    // Only a create writes variants; an update leaves the stored variants untouched.
+    await assertTaxCategories(ctx, entry)
+    return { status: "created", publicId: null, version: null }
+  }
   if (mayUpdate && !(await mayUpdate(row.publicId))) {
     throw new CatalogError("NOT_FOUND", "product not found")
   }
@@ -43,7 +63,7 @@ async function planOne(
 /**
  * Read-only counterpart of `upsertMany`: resolves the natural key and computes the same
  * created/updated/unchanged decision, but never calls `createProduct` or `updateProduct`. The plan can
- * still differ from the write for data the write validates later (for example a missing tax category).
+ * still differ from the write for data the write validates later (for example a taken slug or SKU).
  */
 export async function previewUpsertMany(
   ctx: CatalogCtx,

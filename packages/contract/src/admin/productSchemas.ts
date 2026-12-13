@@ -75,8 +75,8 @@ const productPatchSchema = z.object({
   privateMetadata: jsonObject,
 })
 
+/** `optionValues` given = replace the whole combination (one value per product option). */
 export const variantPatchSchema = variantInputSchema
-  .omit({ optionValues: true })
   .partial()
   .extend({ taxCategoryCode: codeSchema.optional() })
 

@@ -15,7 +15,7 @@ export type VariantPatch = Parameters<Client["admin"]["products"]["variants"]["u
 
 // The contract's own variant rules, taken from the product create schema so client and server cannot drift.
 const variantInputSchema = productCreateInputSchema.shape.variants.element
-const variantPatchSchema = variantInputSchema.omit({ optionValues: true }).partial()
+const variantPatchSchema = variantInputSchema.partial()
 
 export type VariantFormValues = {
   sku: string
@@ -32,7 +32,7 @@ export type VariantFormValues = {
   orderMultiple: string
   fulfillmentType: "physical" | "digital"
   leadTimeDays: string
-  /** Create only: `option code -> value code`; the patch endpoint does not accept option values. */
+  /** `option code -> value code`; the server checks the combination is complete and unique. */
   optionValues: Record<string, string>
 }
 export type VariantField = keyof VariantFormValues | "form"
@@ -81,11 +81,13 @@ export function toVariantValues(
     orderMultiple: text(variant.orderMultiple),
     fulfillmentType: variant.fulfillmentType,
     leadTimeDays: text(variant.leadTimeDays),
-    optionValues: {},
+    optionValues: Object.fromEntries(
+      variant.optionValues.map((entry) => [entry.option, entry.value]),
+    ),
   }
 }
 
-/** Fields shared by create and patch; `optionValues` is create-only and handled separately. */
+/** Fields shared by create and patch; `optionValues` is resolved against the product options. */
 function editable(values: VariantFormValues) {
   return {
     sku: values.sku.trim(),
@@ -138,8 +140,11 @@ export function buildVariantCreate(
 export function buildVariantUpdate(
   values: VariantFormValues,
   facetValues: FacetValueRef[],
+  options: VariantOption[],
 ): { patch: VariantPatch; errors: VariantErrors } {
-  const patch = { ...editable(values), facetValues }
+  // A product without options keeps its (empty) combination untouched.
+  const combination = options.length > 0 ? { optionValues: optionValues(values, options) } : {}
+  const patch = { ...editable(values), ...combination, facetValues }
   const result = variantPatchSchema.safeParse(patch)
   return { patch, errors: result.success ? {} : collect(result.error.issues) }
 }

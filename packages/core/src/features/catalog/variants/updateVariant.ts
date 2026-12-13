@@ -21,8 +21,9 @@ import {
   type UpdateVariantInput,
   type VariantPatch,
 } from "../products/types"
+import { assertVariantCombination, replaceVariantOptionValues } from "./variantCombination"
 
-/** Defined fields; `optionValues` does not change (combination rows are delete+insert, out of scope for this endpoint). */
+/** Defined column fields; `optionValues` and `facetValues` are child rows written separately. */
 function variantPatch(input: VariantPatch): Record<string, unknown> {
   const patch: Record<string, unknown> = {}
   if (input.sku !== undefined) patch.sku = input.sku.trim()
@@ -67,6 +68,10 @@ export async function updateVariant(
           ctx.channel.id,
           await variantAttachedFacetValueIds(p.db, input.publicId),
         )
+  const optionEntries = input.patch.optionValues
+  if (optionEntries !== undefined) {
+    await assertVariantCombination(p.db, input.productPublicId, input.publicId, optionEntries)
+  }
 
   const stmts: AtomicStatement[] = [
     auditStatement(
@@ -77,7 +82,11 @@ export async function updateVariant(
         entityType: "product_variant",
         entityPublicId: input.publicId,
         channelId: ctx.channel.id,
-        after: { publicId: input.publicId, version: next, fields: Object.keys(patch) },
+        after: {
+          publicId: input.publicId,
+          version: next,
+          fields: [...Object.keys(patch), ...(optionEntries === undefined ? [] : ["optionValues"])],
+        },
         requestId: ctx.requestId,
       },
       ctx.now,
@@ -86,6 +95,16 @@ export async function updateVariant(
     enqueueStatement(p.db, reindexJob(input.productPublicId, ctx.requestId), ctx.now, guard),
     ...(facetValueIds !== null
       ? replaceVariantFacetValues(p.db, input.publicId, facetValueIds, ctx.now, guard)
+      : []),
+    ...(optionEntries !== undefined
+      ? replaceVariantOptionValues(
+          p.db,
+          input.productPublicId,
+          input.publicId,
+          optionEntries,
+          ctx.now,
+          guard,
+        )
       : []),
     p.db
       .update(productVariants)

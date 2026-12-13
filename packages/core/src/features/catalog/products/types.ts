@@ -102,9 +102,8 @@ export type UpdateProductInput = {
   patch: ProductPatch
 }
 
-export type VariantPatch = Partial<
-  Omit<ProductVariantInput, "sku" | "taxCategoryCode" | "optionValues">
-> & {
+/** `optionValues` given = replace the whole combination; it is validated against the product. */
+export type VariantPatch = Partial<Omit<ProductVariantInput, "sku" | "taxCategoryCode">> & {
   sku?: string
   taxCategoryCode?: string
 }

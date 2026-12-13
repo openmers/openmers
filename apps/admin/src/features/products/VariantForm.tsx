@@ -87,7 +87,7 @@ export function VariantForm({
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (variant) {
-      const built = buildVariantUpdate(values, facetValues)
+      const built = buildVariantUpdate(values, facetValues, options)
       setErrors(built.errors)
       if (Object.keys(built.errors).length === 0)
         save.mutate({ kind: "update", patch: built.patch })
@@ -115,7 +115,6 @@ export function VariantForm({
             change={change}
             options={options}
             taxCategories={taxCategories}
-            showOptions={!variant}
           />
           <FacetValuesField
             groups={facets.groups}

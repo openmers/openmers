@@ -118,6 +118,31 @@ describe("VariantDialog", () => {
     })
   })
 
+  it("changes a variant's option value", async () => {
+    const values = [
+      { code: "s", position: 0, name: "Small" },
+      { code: "m", position: 1, name: "Medium" },
+    ]
+    const { api, user } = await openEditor(WRITE, {
+      "admin.products.get": () => ({
+        ...product(1, [variant({ optionValues: [{ option: "size", value: "s" }] })]),
+        options: [{ code: "size", position: 0, name: "Size", values }],
+      }),
+      "admin.products.variants.update": () => ({ ok: true, publicId: "var_1", version: 1 }),
+    })
+
+    await user.click(screen.getByRole("button", { name: "Edit TS-S" }))
+    const dialog = within(await screen.findByRole("dialog"))
+    await user.click(dialog.getByRole("combobox", { name: "Size" }))
+    await user.click(await screen.findByRole("option", { name: "Medium" }))
+    await user.click(dialog.getByRole("button", { name: "Save" }))
+
+    expect(await screen.findByText("Variant saved")).toBeInTheDocument()
+    expect(api.callsTo("admin.products.variants.update")[0]?.input).toMatchObject({
+      patch: { optionValues: [{ option: "size", value: "m" }] },
+    })
+  })
+
   it("shows the server's version conflict sentence", async () => {
     const { user } = await openEditor(WRITE, {
       "admin.products.variants.update": () => {

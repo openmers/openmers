@@ -35,6 +35,26 @@ export const newRpc = {
       create: procedure(["admin", "customers", "groups", "create"], customers.groups.create),
       rename: procedure(["admin", "customers", "groups", "rename"], customers.groups.rename),
       delete: procedure(["admin", "customers", "groups", "delete"], customers.groups.delete),
+      previewRule: procedure(
+        ["admin", "customers", "groups", "previewRule"],
+        customers.groups.previewRule,
+      ),
+      smartList: procedure(
+        ["admin", "customers", "groups", "smartList"],
+        customers.groups.smartList,
+      ),
+      smartCreate: procedure(
+        ["admin", "customers", "groups", "smartCreate"],
+        customers.groups.smartCreate,
+      ),
+      smartUpdate: procedure(
+        ["admin", "customers", "groups", "smartUpdate"],
+        customers.groups.smartUpdate,
+      ),
+      smartDelete: procedure(
+        ["admin", "customers", "groups", "smartDelete"],
+        customers.groups.smartDelete,
+      ),
       members: {
         list: procedure(
           ["admin", "customers", "groups", "members", "list"],

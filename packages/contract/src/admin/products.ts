@@ -174,7 +174,12 @@ export const adminVariantsCreate = adminProcedure("products:write")
   .output(writeResultSchema)
 
 export const adminVariantsUpdate = adminProcedure("products:write")
-  .meta(agentTool({ risk: "write", summary: "Update a product variant or its facet values." }))
+  .meta(
+    agentTool({
+      risk: "write",
+      summary: "Update a product variant, its option values or facet values.",
+    }),
+  )
   .input(
     z.object({
       publicId: z.string().min(1).max(64),

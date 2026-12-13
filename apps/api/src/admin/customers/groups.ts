@@ -2,12 +2,16 @@ import { contract, RpcError } from "@openmers/contract"
 import {
   addGroupMember,
   createManualGroup,
+  createSmartGroup,
   deleteManualGroup,
+  deleteSmartGroup,
   listGroupMembers,
   listManualGroups,
+  listSmartGroups,
   previewRule,
   removeGroupMember,
   renameManualGroup,
+  updateSmartGroup,
 } from "@openmers/core"
 import { Hono } from "hono"
 import { fromContract, guardOf } from "../../rpc/adminRoute"
@@ -23,6 +27,10 @@ const list = guardOf(contract.admin.customers.groups.list)
 const create = fromContract(contract.admin.customers.groups.create)
 const rename = fromContract(contract.admin.customers.groups.rename)
 const remove = fromContract(contract.admin.customers.groups.delete)
+const smartList = guardOf(contract.admin.customers.groups.smartList)
+const smartCreate = fromContract(contract.admin.customers.groups.smartCreate)
+const smartUpdate = fromContract(contract.admin.customers.groups.smartUpdate)
+const smartDelete = fromContract(contract.admin.customers.groups.smartDelete)
 const members = contract.admin.customers.groups.members
 const membersList = fromContract(members.list)
 const membersAdd = fromContract(members.add)
@@ -92,6 +100,57 @@ export const groupsRoutes = new Hono<RpcEnv>()
   .post("/delete", remove.guard, remove.input, async (c) => {
     await assertGlobalGroupWrite(c.var.rpc, contract.admin.customers.groups.delete)
     const { changed } = await deleteManualGroup(c.var.rpc.ctx, {
+      groupPublicId: c.req.valid("json").id,
+    })
+    return c.json({ ok: true as const, changed }, 200)
+  })
+  .post("/smartList", smartList, async (c) => {
+    const items = await listSmartGroups(c.var.rpc.platform, {
+      channelId: c.var.rpc.ctx.channel.id,
+      now: c.var.rpc.ctx.now,
+      scoped: customerCondition(await customerScope(c.var.rpc)),
+    })
+    return c.json(
+      {
+        items: items.map((group) => ({
+          id: group.publicId,
+          name: group.name,
+          description: group.description,
+          affectsCommerce: group.affectsCommerce,
+          rule: group.rule,
+          ruleVersion: group.ruleVersion,
+          memberCount: group.memberCount,
+          createdAt: group.createdAt,
+          updatedAt: group.updatedAt,
+        })),
+      },
+      200,
+    )
+  })
+  .post("/smartCreate", smartCreate.guard, smartCreate.input, async (c) => {
+    await assertGlobalGroupWrite(c.var.rpc, contract.admin.customers.groups.smartCreate)
+    const input = c.req.valid("json")
+    const { publicId } = await createSmartGroup(c.var.rpc.ctx, {
+      name: input.name,
+      description: input.description ?? null,
+      rule: input.rule,
+    })
+    return c.json({ ok: true as const, id: publicId }, 200)
+  })
+  .post("/smartUpdate", smartUpdate.guard, smartUpdate.input, async (c) => {
+    await assertGlobalGroupWrite(c.var.rpc, contract.admin.customers.groups.smartUpdate)
+    const input = c.req.valid("json")
+    const { changed } = await updateSmartGroup(c.var.rpc.ctx, {
+      groupPublicId: input.id,
+      name: input.name,
+      description: input.description,
+      rule: input.rule,
+    })
+    return c.json({ ok: true as const, changed }, 200)
+  })
+  .post("/smartDelete", smartDelete.guard, smartDelete.input, async (c) => {
+    await assertGlobalGroupWrite(c.var.rpc, contract.admin.customers.groups.smartDelete)
+    const { changed } = await deleteSmartGroup(c.var.rpc.ctx, {
       groupPublicId: c.req.valid("json").id,
     })
     return c.json({ ok: true as const, changed }, 200)

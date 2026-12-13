@@ -4,6 +4,17 @@ export {
   DAY_MS,
 } from "./compileRule"
 export {
+  type CreateSmartGroupInput,
+  createSmartGroup,
+  SMART_GROUP_LIMIT,
+} from "./createSmartGroup"
+export { deleteSmartGroup } from "./deleteSmartGroup"
+export {
+  type ListSmartGroupsInput,
+  listSmartGroups,
+  type SmartGroupSummary,
+} from "./listSmartGroups"
+export {
   PREVIEW_SAMPLE_SIZE,
   type PreviewRuleInput,
   type PreviewRuleResult,
@@ -27,3 +38,7 @@ export {
   type ValidateRuleResult,
   validateRule,
 } from "./ruleSchema"
+export {
+  type UpdateSmartGroupInput,
+  updateSmartGroup,
+} from "./updateSmartGroup"

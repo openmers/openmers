@@ -1,0 +1,99 @@
+import { describe, expect, it } from "vitest"
+import { prepare } from "../products/__testing__/facetValuesHarness"
+import { createProduct } from "../products/createProduct"
+import { getProduct } from "../products/queries/getProduct"
+import { updateVariant } from "./updateVariant"
+
+const size = (code: string) => ({ code, name: code.toUpperCase() })
+
+async function seeded() {
+  const h = await prepare()
+  const created = await createProduct(h.ctx, {
+    translations: [{ lang: "en", name: "Shirt", slug: "shirt" }],
+    options: [
+      { code: "size", name: "Size", values: [size("s"), size("m"), size("l")] },
+      { code: "color", name: "Color", values: [size("red"), size("blue")] },
+    ],
+    variants: [
+      {
+        sku: "SH-1",
+        taxCategoryCode: "standard",
+        optionValues: [
+          { option: "size", value: "s" },
+          { option: "color", value: "red" },
+        ],
+      },
+      {
+        sku: "SH-2",
+        taxCategoryCode: "standard",
+        optionValues: [
+          { option: "size", value: "m" },
+          { option: "color", value: "red" },
+        ],
+      },
+    ],
+  })
+  const detail = await getProduct(h.ctx, created.publicId)
+  const [first] = detail?.variants ?? []
+  if (!first) throw new Error("no variant")
+  const update = (optionValues: Array<{ option: string; value: string }>, version = 0) =>
+    updateVariant(h.ctx, {
+      publicId: first.publicId,
+      productPublicId: created.publicId,
+      version,
+      patch: { optionValues },
+    })
+  return { h, productId: created.publicId, variantId: first.publicId, update }
+}
+
+describe("updateVariant option values", () => {
+  it("replaces the combination and bumps the version", async () => {
+    const { h, productId, variantId, update } = await seeded()
+    const result = await update([
+      { option: "color", value: "blue" },
+      { option: "size", value: "l" },
+    ])
+    expect(result.version).toBe(1)
+    const variant = (await getProduct(h.ctx, productId))?.variants.find(
+      (row) => row.publicId === variantId,
+    )
+    expect(
+      [...(variant?.optionValues ?? [])].sort((a, b) => a.option.localeCompare(b.option)),
+    ).toEqual([
+      { option: "color", value: "blue" },
+      { option: "size", value: "l" },
+    ])
+  })
+
+  it("rejects a duplicate combination, an unknown value and a missing option", async () => {
+    const { update } = await seeded()
+    await expect(
+      update([
+        { option: "size", value: "m" },
+        { option: "color", value: "red" },
+      ]),
+    ).rejects.toMatchObject({
+      code: "INVALID_INPUT",
+      message: expect.stringContaining("duplicate"),
+    })
+    await expect(
+      update([
+        { option: "size", value: "xl" },
+        { option: "color", value: "red" },
+      ]),
+    ).rejects.toMatchObject({ code: "INVALID_INPUT" })
+    await expect(update([{ option: "size", value: "l" }])).rejects.toMatchObject({
+      code: "INVALID_INPUT",
+    })
+  })
+
+  it("keeps its own combination when re-saved", async () => {
+    const { update } = await seeded()
+    await expect(
+      update([
+        { option: "size", value: "s" },
+        { option: "color", value: "red" },
+      ]),
+    ).resolves.toMatchObject({ version: 1 })
+  })
+})
