@@ -1,5 +1,13 @@
 import { contract, RpcError } from "@openmers/contract"
-import { addLine, parseAddress, removeLine, updateCart, updateLine } from "@openmers/core"
+import {
+  addLine,
+  addMany,
+  parseAddress,
+  parseQuickOrderCsv,
+  removeLine,
+  updateCart,
+  updateLine,
+} from "@openmers/core"
 import { Hono } from "hono"
 import { type RpcEnv, shopContext } from "../../rpc/context"
 import { shopInput, shopOutput } from "../../rpc/shopRoute"
@@ -10,6 +18,7 @@ type Context = Parameters<typeof currentCart>[0]
 
 const shape = contract.shop.cart
 const viewOut = shopOutput(shape.get)
+const addManyOut = shopOutput(shape.addMany)
 
 /** Runs a write against the caller's cart, then returns the recalculated view. */
 async function mutate(
@@ -52,6 +61,32 @@ export const cartRoutes = new Hono<RpcEnv>()
       true,
     )
     return c.json(view, 200)
+  })
+  .post("/addMany", shopInput(shape.addMany), async (c) => {
+    const context = c.var.rpc
+    const input = c.req.valid("json")
+    const parsed = parseQuickOrderCsv(input.csv)
+    let results: { sku: string; quantity: number; status: string; code?: string }[] = []
+    const view = await mutate(
+      context,
+      async (cart) => {
+        // One request writes up to 500 lines, so it gets its own per-cart budget on top of the IP one.
+        const limit = await context.platform.rateLimit(`quickOrder:cart:${cart.data.cart.publicId}`)
+        if (!limit.ok) throw new RpcError("RATE_LIMITED", { message: "too many quick orders" })
+        const done = await addMany(context.ctx, {
+          cartPublicId: cart.data.cart.publicId,
+          channelId: context.ctx.channel.id,
+          rows: parsed.rows,
+          version: input.version,
+        })
+        // Shoppers must not learn that a sku exists in another channel.
+        results = done.lines.map((line) =>
+          line.status === "not_in_channel" ? { ...line, status: "not_found" } : line,
+        )
+      },
+      true,
+    )
+    return c.json(addManyOut({ ...view, results, errors: parsed.errors }), 200)
   })
   .post("/updateLine", shopInput(shape.updateLine), async (c) => {
     const context = c.var.rpc

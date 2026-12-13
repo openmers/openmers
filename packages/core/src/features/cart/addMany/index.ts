@@ -1,3 +1,4 @@
+export { type AddManyInput, type AddManyLine, addMany } from "./addMany"
 export { type AddManyStatus, buildAddManyResult, type SkuLookup } from "./buildAddManyResult"
 export {
   parseQuickOrderCsv,

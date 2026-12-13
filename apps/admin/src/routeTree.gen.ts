@@ -49,6 +49,7 @@ import { Route as AppSettingsOutboxRouteImport } from './routes/_app/settings/ou
 import { Route as AppSettingsReturnsRouteImport } from './routes/_app/settings/returns'
 import { Route as AppSettingsSystemRouteImport } from './routes/_app/settings/system'
 import { Route as AppSettingsTaxRouteImport } from './routes/_app/settings/tax'
+import { Route as AppSettingsThemeRouteImport } from './routes/_app/settings/theme'
 import { Route as AppSettingsWishlistRouteImport } from './routes/_app/settings/wishlist'
 import { Route as AppStockIndexRouteImport } from './routes/_app/stock/index'
 import { Route as HostSSessionIdRouteImport } from './routes/_host/s/$sessionId'
@@ -282,6 +283,11 @@ const AppSettingsTaxRoute = AppSettingsTaxRouteImport.update({
   path: '/settings/tax',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsThemeRoute = AppSettingsThemeRouteImport.update({
+  id: '/settings/theme',
+  path: '/settings/theme',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsWishlistRoute = AppSettingsWishlistRouteImport.update({
   id: '/settings/wishlist',
   path: '/settings/wishlist',
@@ -479,6 +485,7 @@ export interface FileRoutesByFullPath {
   '/settings/returns': typeof AppSettingsReturnsRoute
   '/settings/system': typeof AppSettingsSystemRoute
   '/settings/tax': typeof AppSettingsTaxRoute
+  '/settings/theme': typeof AppSettingsThemeRoute
   '/settings/wishlist': typeof AppSettingsWishlistRoute
   '/s/$sessionId': typeof HostSSessionIdRoute
   '/blog/': typeof AppBlogIndexRoute
@@ -550,6 +557,7 @@ export interface FileRoutesByTo {
   '/settings/returns': typeof AppSettingsReturnsRoute
   '/settings/system': typeof AppSettingsSystemRoute
   '/settings/tax': typeof AppSettingsTaxRoute
+  '/settings/theme': typeof AppSettingsThemeRoute
   '/settings/wishlist': typeof AppSettingsWishlistRoute
   '/s/$sessionId': typeof HostSSessionIdRoute
   '/blog': typeof AppBlogIndexRoute
@@ -624,6 +632,7 @@ export interface FileRoutesById {
   '/_app/settings/returns': typeof AppSettingsReturnsRoute
   '/_app/settings/system': typeof AppSettingsSystemRoute
   '/_app/settings/tax': typeof AppSettingsTaxRoute
+  '/_app/settings/theme': typeof AppSettingsThemeRoute
   '/_app/settings/wishlist': typeof AppSettingsWishlistRoute
   '/_host/s/$sessionId': typeof HostSSessionIdRoute
   '/_app/blog/': typeof AppBlogIndexRoute
@@ -697,6 +706,7 @@ export interface FileRouteTypes {
     | '/settings/returns'
     | '/settings/system'
     | '/settings/tax'
+    | '/settings/theme'
     | '/settings/wishlist'
     | '/s/$sessionId'
     | '/blog/'
@@ -768,6 +778,7 @@ export interface FileRouteTypes {
     | '/settings/returns'
     | '/settings/system'
     | '/settings/tax'
+    | '/settings/theme'
     | '/settings/wishlist'
     | '/s/$sessionId'
     | '/blog'
@@ -841,6 +852,7 @@ export interface FileRouteTypes {
     | '/_app/settings/returns'
     | '/_app/settings/system'
     | '/_app/settings/tax'
+    | '/_app/settings/theme'
     | '/_app/settings/wishlist'
     | '/_host/s/$sessionId'
     | '/_app/blog/'
@@ -1175,6 +1187,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsTaxRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/theme': {
+      id: '/_app/settings/theme'
+      path: '/settings/theme'
+      fullPath: '/settings/theme'
+      preLoaderRoute: typeof AppSettingsThemeRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/wishlist': {
       id: '/_app/settings/wishlist'
       path: '/settings/wishlist'
@@ -1419,6 +1438,7 @@ interface AppRouteChildren {
   AppSettingsReturnsRoute: typeof AppSettingsReturnsRoute
   AppSettingsSystemRoute: typeof AppSettingsSystemRoute
   AppSettingsTaxRoute: typeof AppSettingsTaxRoute
+  AppSettingsThemeRoute: typeof AppSettingsThemeRoute
   AppSettingsWishlistRoute: typeof AppSettingsWishlistRoute
   AppBlogIndexRoute: typeof AppBlogIndexRoute
   AppCollectionsIndexRoute: typeof AppCollectionsIndexRoute
@@ -1484,6 +1504,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsReturnsRoute: AppSettingsReturnsRoute,
   AppSettingsSystemRoute: AppSettingsSystemRoute,
   AppSettingsTaxRoute: AppSettingsTaxRoute,
+  AppSettingsThemeRoute: AppSettingsThemeRoute,
   AppSettingsWishlistRoute: AppSettingsWishlistRoute,
   AppBlogIndexRoute: AppBlogIndexRoute,
   AppCollectionsIndexRoute: AppCollectionsIndexRoute,

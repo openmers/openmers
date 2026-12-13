@@ -1,0 +1,92 @@
+---
+import type { QuickOrderProps } from "../../../lib/quickOrderPage"
+import Layout from "../Layout.astro"
+
+type Props = QuickOrderProps
+const { lang, defaultLang, canonicalPath, title, description, cartPath, csv, outcome } = Astro.props
+const added = outcome?.results.filter((r) => r.status === "added").length ?? 0
+const buttonClass =
+  "rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
+---
+
+<Layout
+  title={title}
+  lang={lang}
+  defaultLang={defaultLang}
+  canonicalPath={canonicalPath}
+  description={description}
+  robots="noindex"
+>
+  <h1 class="h2-webs mb-6">{title}</h1>
+
+  <form method="post" action={canonicalPath} class="mb-8 max-w-2xl rounded-lg border border-border p-4">
+    <label class="mb-2 block text-sm font-medium" for="quick-order-csv">
+      One product per line: SKU,quantity
+    </label>
+    <textarea
+      id="quick-order-csv"
+      name="csv"
+      rows="10"
+      maxlength="100000"
+      required
+      placeholder={"SKU-1,2\nSKU-2,10"}
+      class="w-full rounded-md border border-border bg-background px-3 py-2 font-mono text-sm"
+    >{csv}</textarea>
+    <p class="mt-2 text-xs text-muted-foreground">Up to 500 lines.</p>
+    <button type="submit" class={`mt-4 ${buttonClass}`}>Add to cart</button>
+  </form>
+
+  {
+    outcome?.failed && (
+      <p role="alert" class="mb-6 text-sm text-destructive">
+        The lines could not be added. Please try again in a moment.
+      </p>
+    )
+  }
+
+  {
+    outcome && !outcome.failed && (
+      <section aria-labelledby="quick-order-results" class="max-w-2xl">
+        <h2 id="quick-order-results" class="txt-compact-large-plus mb-3">
+          {added} of {outcome.results.length} lines added
+        </h2>
+        {outcome.errors.length > 0 && (
+          <ul class="mb-4 text-sm text-destructive">
+            {outcome.errors.map((e) => (
+              <li>
+                Line {e.line}: {e.message}
+              </li>
+            ))}
+          </ul>
+        )}
+        {outcome.results.length > 0 && (
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="border-b border-border">
+                <th class="py-2 font-medium">SKU</th>
+                <th class="py-2 font-medium">Quantity</th>
+                <th class="py-2 font-medium">Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              {outcome.results.map((r) => (
+                <tr class="border-b border-border">
+                  <td class="py-2 font-mono">{r.sku}</td>
+                  <td class="py-2">{r.quantity}</td>
+                  <td class={r.status === "added" ? "py-2" : "py-2 text-destructive"}>
+                    {r.message}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        {added > 0 && (
+          <a href={cartPath} class={`mt-6 inline-block ${buttonClass}`}>
+            Go to cart
+          </a>
+        )}
+      </section>
+    )
+  }
+</Layout>

@@ -73,6 +73,23 @@ export const shopCart = {
       }),
     )
     .output(shopCartView),
+  /**
+   * Quick order: `sku,quantity` lines (at most 500 rows) added in one write; every row gets a
+   * result. An unknown, hidden or other-channel sku is `not_found`; `rejected` carries the cart code.
+   */
+  addMany: procedure.input(z.object({ csv: z.string().max(100_000), version })).output(
+    shopCartView.extend({
+      results: z.array(
+        z.object({
+          sku: z.string(),
+          quantity: z.number().int(),
+          status: z.enum(["added", "not_found", "multiple_error", "rejected"]),
+          code: z.string().optional(),
+        }),
+      ),
+      errors: z.array(z.object({ line: z.number().int(), message: z.string() })),
+    }),
+  ),
   updateLine: procedure
     .input(
       z.object({

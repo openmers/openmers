@@ -213,4 +213,11 @@ export const navItems: NavItem[] = [
     group: "Settings",
     icon: Package,
   },
+  {
+    to: "/settings/theme",
+    label: "Theme",
+    permission: "themes:read",
+    group: "Settings",
+    icon: Layers,
+  },
 ]
