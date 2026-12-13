@@ -1,8 +1,5 @@
 import {
-  accounts,
   addresses,
-  authHandoffs,
-  authVerifications,
   customerChannels,
   customerConsentState,
   customerGroupMembers,
@@ -10,17 +7,11 @@ import {
   customerPaymentMethods,
   customers,
   customerTags,
-  notificationLog,
-  outbox,
-  passkeys,
-  passwordResetTokens,
   promotionUsage,
-  sessions,
-  twoFactors,
   users,
   wishlistItems,
 } from "@openmers/db"
-import { and, eq, inArray, or, sql } from "drizzle-orm"
+import { and, eq, or, type SQL, sql } from "drizzle-orm"
 import { ANONYMOUS_ACTOR, type CtxActor } from "../../../ctx"
 import type { Platform } from "../../../platform"
 import { auditStatement } from "../../audit"
@@ -29,6 +20,7 @@ import { reviewAnonymizeStatement } from "../../reviews"
 import { auditActorOf } from "../account/auditActor"
 import { CustomerError } from "../types"
 import { cartErasureStatements } from "./anonymizeCarts"
+import { identityErasureStatements } from "./anonymizeIdentity"
 import { assertAnonymizable, type ReservationReleaser } from "./anonymizeReservations"
 
 export type AnonymizeCustomerInput = {
@@ -109,18 +101,11 @@ export async function anonymizeCustomer(
 
   const guard = sql`${customers.state} <> 'anonymized' AND ${customers.legalHold} = 0
     AND ${reservations.guard}`
-  // Audit only when this batch actually erased the row (the guarded update above ran).
+  // Every later statement runs only when the guarded update below ran; the customer row is never
+  // deleted, so this stays readable through the whole batch.
   const erased = sql`EXISTS (SELECT 1 FROM ${customers} WHERE ${customers.id} = ${row.id}
     AND ${customers.state} = 'anonymized')`
-  const verificationMatch = userEmail
-    ? sql`(${authVerifications.identifier} = ${userEmail}
-        OR ${authVerifications.identifier} LIKE ${`%:${userEmail.replace(/[\\%_]/g, "\\$&")}`} ESCAPE '\\'
-        OR ${authVerifications.value} = ${String(userId)})`
-    : null
-
-  // Whole JSON text values only, lower() on both sides; not substrings (`joan@` vs `an@`).
-  const payloadHas = (value: string) =>
-    sql`EXISTS (SELECT 1 FROM json_tree(${outbox.payload}) WHERE type = 'text' AND lower(value) = lower(${value}))`
+  const gate = (where: SQL) => and(where, erased)
 
   const stmts = [
     // Detach the profile first: the default-address FKs and `user_id` must be cleared before those
@@ -148,51 +133,43 @@ export async function anonymizeCustomer(
       })
       .where(and(eq(customers.id, row.id), guard))
       .toSQL(),
-    // Delivery traces: the recipient column is rewritten; unsent jobs for this address are dropped
-    // and finished/dead ones lose their payload body (it carries the address and name).
-    ...[row.email, row.phone]
-      .filter((v): v is string => !!v)
-      .flatMap((value) => [
-        db
-          .update(notificationLog)
-          .set({ recipient: `anon+${row.id}@invalid` })
-          .where(sql`lower(${notificationLog.recipient}) = lower(${value})`)
-          .toSQL(),
-        db
-          .delete(outbox)
-          .where(and(inArray(outbox.status, ["pending", "failed"]), payloadHas(value)))
-          .toSQL(),
-        db
-          .update(outbox)
-          .set({ payload: {} })
-          .where(and(inArray(outbox.status, ["sent", "dead"]), payloadHas(value)))
-          .toSQL(),
-      ]),
-    db.delete(sessions).where(eq(sessions.customerId, row.id)).toSQL(),
-    ...(userId === null
-      ? []
-      : [
-          db.delete(sessions).where(eq(sessions.userId, userId)).toSQL(),
-          db.delete(accounts).where(eq(accounts.userId, userId)).toSQL(),
-          db.delete(passkeys).where(eq(passkeys.userId, userId)).toSQL(),
-          db.delete(twoFactors).where(eq(twoFactors.userId, userId)).toSQL(),
-          ...(verificationMatch
-            ? [db.delete(authVerifications).where(verificationMatch).toSQL()]
-            : []),
-          db.delete(passwordResetTokens).where(eq(passwordResetTokens.userId, userId)).toSQL(),
-          db.delete(authHandoffs).where(eq(authHandoffs.userId, userId)).toSQL(),
-        ]),
-    db.delete(customerPaymentMethods).where(eq(customerPaymentMethods.customerId, row.id)).toSQL(),
-    db.delete(customerNotes).where(eq(customerNotes.customerId, row.id)).toSQL(),
-    db.delete(customerTags).where(eq(customerTags.customerId, row.id)).toSQL(),
-    db.delete(customerGroupMembers).where(eq(customerGroupMembers.customerId, row.id)).toSQL(),
+    ...identityErasureStatements(
+      db,
+      { customerId: row.id, email: row.email, phone: row.phone, userId, userEmail },
+      erased,
+    ),
+    db
+      .delete(customerPaymentMethods)
+      .where(gate(eq(customerPaymentMethods.customerId, row.id)))
+      .toSQL(),
+    db
+      .delete(customerNotes)
+      .where(gate(eq(customerNotes.customerId, row.id)))
+      .toSQL(),
+    db
+      .delete(customerTags)
+      .where(gate(eq(customerTags.customerId, row.id)))
+      .toSQL(),
+    db
+      .delete(customerGroupMembers)
+      .where(gate(eq(customerGroupMembers.customerId, row.id)))
+      .toSQL(),
     ...cartErasureStatements(db, row.id, row.email, erased),
     ...reservations.statements(erased),
-    db.delete(customerConsentState).where(eq(customerConsentState.customerId, row.id)).toSQL(),
-    db.delete(addresses).where(eq(addresses.customerId, row.id)).toSQL(),
-    db.delete(wishlistItems).where(eq(wishlistItems.customerId, row.id)).toSQL(),
-    reviewAnonymizeStatement(db, row.id),
-    backInStockErasureStatement(db, row.id, row.email),
+    db
+      .delete(customerConsentState)
+      .where(gate(eq(customerConsentState.customerId, row.id)))
+      .toSQL(),
+    db
+      .delete(addresses)
+      .where(gate(eq(addresses.customerId, row.id)))
+      .toSQL(),
+    db
+      .delete(wishlistItems)
+      .where(gate(eq(wishlistItems.customerId, row.id)))
+      .toSQL(),
+    reviewAnonymizeStatement(db, row.id, erased),
+    backInStockErasureStatement(db, row.id, row.email, erased),
     db
       .update(promotionUsage)
       .set({ email: null })
@@ -206,7 +183,14 @@ export async function anonymizeCustomer(
         ),
       )
       .toSQL(),
-    ...(userId === null ? [] : [db.delete(users).where(eq(users.id, userId)).toSQL()]),
+    ...(userId === null
+      ? []
+      : [
+          db
+            .delete(users)
+            .where(gate(eq(users.id, userId)))
+            .toSQL(),
+        ]),
     auditStatement(
       db,
       {

@@ -30,13 +30,14 @@ export function reviewMergeStatements(
 
 /**
  * Erasure (§6): published text stays, the link to the customer is cut and the chosen name is replaced.
+ * Runs only when `ok` holds.
  * shortcut: the "also delete my reviews" erasure option is not offered yet; add it with the admin flow.
  */
-export function reviewAnonymizeStatement(db: Db, customerId: number): AtomicStatement {
+export function reviewAnonymizeStatement(db: Db, customerId: number, ok: SQL): AtomicStatement {
   return db
     .update(reviews)
     .set({ customerId: null, displayName: ANONYMOUS_REVIEWER })
-    .where(eq(reviews.customerId, customerId))
+    .where(and(eq(reviews.customerId, customerId), ok))
     .toSQL()
 }
 

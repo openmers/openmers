@@ -21,16 +21,20 @@ export function backInStockMergeStatements(
   ]
 }
 
-/** Erasure: every subscription of the customer or of their address (also guest ones) is deleted. */
+/**
+ * Erasure: every subscription of the customer or of their address (also guest ones) is deleted,
+ * only when `ok` holds.
+ */
 export function backInStockErasureStatement(
   db: Db,
   customerId: number,
   email: string | null,
+  ok: SQL,
 ): AtomicStatement {
   const byEmail = email ? eq(subs.email, normalizeBackInStockEmail(email)) : sql`0`
   return db
     .delete(subs)
-    .where(or(eq(subs.customerId, customerId), byEmail))
+    .where(and(or(eq(subs.customerId, customerId), byEmail), ok))
     .toSQL()
 }
 
