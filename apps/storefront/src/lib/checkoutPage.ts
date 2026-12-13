@@ -133,11 +133,8 @@ async function handleReturn(
     checkoutPath: route.checkoutPath,
     cartPath: route.cartPath,
   }
-  if (!reservation) {
-    return { view: "return", props: { ...base, status: "not_found", orderNumber: null } }
-  }
-  // The contract rejects longer ids with INVALID_INPUT; such an id cannot exist, so answer 404 here.
-  if (reservation.length > RESERVATION_MAX_LENGTH) {
+  // The contract rejects empty and overlong ids; no such reservation can exist, so answer 404 here.
+  if (!reservation || reservation.length > RESERVATION_MAX_LENGTH) {
     Astro.response.status = MISSING_STATUS
     return {
       view: "return",

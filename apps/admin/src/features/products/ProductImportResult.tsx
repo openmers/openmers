@@ -1,4 +1,5 @@
 import {
+  Alert,
   Badge,
   Table,
   TableBody,
@@ -19,6 +20,20 @@ export function Counts({ result }: { result: ImportResult }) {
       <Badge color="grey">Unchanged {unchanged}</Badge>
       <Badge color={failed > 0 ? "red" : "grey"}>Errors {failed}</Badge>
     </div>
+  )
+}
+
+export function RowWarnings({ result }: { result: ImportResult }) {
+  const warned = result.rows.flatMap((row) => (row.ok && row.warning ? [row] : []))
+  if (warned.length === 0) return null
+  return (
+    <Alert variant="warning">
+      {warned.map((row) => (
+        <div key={row.line}>
+          Line {row.line}: {row.warning}
+        </div>
+      ))}
+    </Alert>
   )
 }
 

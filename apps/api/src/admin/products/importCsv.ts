@@ -19,6 +19,8 @@ type RowResult = {
   status?: "created" | "updated" | "unchanged"
   publicId?: string | null
   version?: number | null
+  sku?: string
+  warning?: string
   code?: string
   message?: string
 }
@@ -83,8 +85,12 @@ export const importRoutes = new Hono<RpcEnv>().post(
       const results = dryRun
         ? await previewUpsertMany(c.var.rpc.ctx, inputs, mayUpdate)
         : await upsertMany(c.var.rpc.ctx, inputs, mayUpdate)
+      const firstLines = new Map<string, number>()
       for (const result of results) {
         const line = lines[result.index] ?? 1
+        const sku = inputs[result.index]?.variants[0]?.sku.trim() ?? ""
+        const first = firstLines.get(sku)
+        if (first === undefined) firstLines.set(sku, line)
         rows.push(
           result.ok
             ? {
@@ -93,6 +99,8 @@ export const importRoutes = new Hono<RpcEnv>().post(
                 status: result.status,
                 publicId: result.publicId,
                 version: result.version,
+                sku,
+                ...(first === undefined ? {} : { warning: `same SKU as line ${first}` }),
               }
             : { line, ok: false, code: result.code, message: result.message },
         )

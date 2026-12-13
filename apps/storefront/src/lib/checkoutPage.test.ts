@@ -32,7 +32,7 @@ beforeEach(() => {
 
 describe("checkout return page reservation", () => {
   it.each([
-    ["empty", "", 200, false],
+    ["empty", "", 404, false],
     ["64 chars", "r".repeat(64), 200, true],
     ["65 chars", "r".repeat(65), 404, false],
     ["5000 chars", "r".repeat(5000), 404, false],

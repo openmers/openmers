@@ -19,7 +19,7 @@ import { useRef, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
-import { Counts, RowErrors } from "./ProductImportResult"
+import { Counts, RowErrors, RowWarnings } from "./ProductImportResult"
 import {
   type ImportResult,
   mergeProductImportResults,
@@ -200,6 +200,7 @@ export function ProductImportButton() {
               <div className="flex flex-col gap-2">
                 <Counts result={shown} />
                 <RowErrors result={shown} />
+                <RowWarnings result={shown} />
                 {preview && preview.counts.failed > 0 ? (
                   <Alert variant="warning">
                     Invalid rows are skipped; the {validRows} valid rows can still be imported.

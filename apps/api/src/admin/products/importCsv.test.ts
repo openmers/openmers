@@ -27,6 +27,21 @@ async function login(h: Awaited<ReturnType<typeof harness>>, email: string, pass
 }
 
 describe("admin product CSV import endpoint", () => {
+  it("warns about a SKU repeated within the file, naming the first line", async () => {
+    const h = await harness()
+    const products = rpcTestClient(h.app, HOST, await setupAndLogin(h)).admin.products
+    h.setup()
+    const text = csv("DUP-1,One,standard", "DUP-2,Two,standard", "DUP-1,Again,standard")
+
+    const preview = await products.importCsv.$post({ json: { csv: text, dryRun: true } })
+    const plan = (await preview.json()) as { rows: { warning?: string }[] }
+    expect(plan.rows.map((row) => row.warning)).toEqual([
+      undefined,
+      undefined,
+      "same SKU as line 2",
+    ])
+  })
+
   it("previews without writing, then imports and stays unchanged on a repeat", async () => {
     const h = await harness()
     const products = rpcTestClient(h.app, HOST, await setupAndLogin(h)).admin.products

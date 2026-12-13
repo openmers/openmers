@@ -169,6 +169,15 @@ export function mergeProductImportResults(
 ): ImportResult {
   const rows = next.rows.map((row) => ({ ...row, line: chunk.lines.get(row.line) ?? row.line }))
   if (!previous) return { ...next, rows }
+  // The server only sees one chunk, so repeats across chunks are flagged here.
+  const firstLines = new Map<string, number>()
+  for (const row of previous.rows) {
+    if (row.ok && row.sku && !firstLines.has(row.sku)) firstLines.set(row.sku, row.line)
+  }
+  const flagged = rows.map((row) => {
+    const first = row.ok && row.sku ? firstLines.get(row.sku) : undefined
+    return first === undefined ? row : { ...row, warning: `same SKU as line ${first}` }
+  })
   return {
     dryRun: next.dryRun,
     total: previous.total + next.total,
@@ -178,6 +187,6 @@ export function mergeProductImportResults(
       unchanged: previous.counts.unchanged + next.counts.unchanged,
       failed: previous.counts.failed + next.counts.failed,
     },
-    rows: [...previous.rows, ...rows],
+    rows: [...previous.rows, ...flagged],
   }
 }

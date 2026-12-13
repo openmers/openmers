@@ -63,6 +63,9 @@ export const productImportRowSchema = z.discriminatedUnion("ok", [
     status: z.enum(["created", "updated", "unchanged"]),
     publicId: z.string().nullable(),
     version: z.number().int().nullable(),
+    sku: z.string().optional(),
+    /** Set when the row repeats an earlier row's SKU: the later row overwrites the earlier one. */
+    warning: z.string().max(500).optional(),
   }),
   z.object({
     line: z.number().int().positive(),
