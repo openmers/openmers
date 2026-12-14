@@ -8,6 +8,7 @@ import { sql } from "drizzle-orm"
 import type { JobHandler } from "../../../jobs/types"
 import { type AtomicStatement, type Db, type Platform, sqlStatement } from "../../../platform"
 import { CATALOG_LISTINGS, productTag } from "../../cache"
+import { syncRuleMemberships } from "../../collections"
 import { loadLowStockThresholds } from "../../stock"
 import { buildIndex } from "../build/buildProductView"
 import type { BuiltIndex } from "../build/types"
@@ -86,6 +87,7 @@ export function writeStatements(db: Db, built: BuiltIndex): AtomicStatement[] {
  * or unassigned product ends with no rows). Purges the product's cache tag and the catalog listings tag afterwards.
  */
 export async function reindexProduct(platform: Platform, productPublicId: string): Promise<void> {
+  await syncRuleMemberships(platform, productPublicId)
   const loaded = await loadProductSource(platform.db, productPublicId)
   if (!loaded) return
   const thresholds = loaded.source

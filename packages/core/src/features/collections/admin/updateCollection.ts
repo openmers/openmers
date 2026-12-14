@@ -7,6 +7,8 @@ import {
   sqlStatement,
 } from "../../../platform"
 import { auditStatement } from "../../audit"
+import { collectionRulesJob } from "./ruleMembership"
+import { resolveRuleFilters } from "./rules"
 import { resolveUpdateSlug } from "./slug"
 import {
   assertManualFilters,
@@ -75,6 +77,8 @@ export async function updateCollection(
   const patch: Partial<typeof collections.$inferInsert> = {}
   if (input.patch.robots !== undefined) patch.robots = input.patch.robots
   if (input.patch.inheritFilters !== undefined) patch.inheritFilters = input.patch.inheritFilters
+  const filters = await resolveRuleFilters(p.db, input.rule)
+  if (filters !== undefined) patch.filters = filters
   const translations =
     input.translations !== undefined ? normalizeTranslations(input.translations) : null
 
@@ -162,6 +166,10 @@ export async function updateCollection(
       guard,
     ),
     ...reindexStatements(p.db, affectedProducts, ctx.now, ctx.requestId, guard),
+    // A new rule re-evaluates members and candidates in chunks; turning manual keeps the members.
+    ...(filters
+      ? [collectionRulesJob(p.db, input.publicId, 0, ctx.now, ctx.requestId, guard)]
+      : []),
     p.db
       .update(collections)
       .set({ ...patch, version: sql`${collections.version} + 1`, updatedAt: ctx.now })

@@ -33,6 +33,17 @@ export {
   MAX_FILTER_DEPTH,
   resolveFilters,
 } from "./admin/resolveFilters"
+export {
+  COLLECTION_RULES_EVENT,
+  collectionRulesHandler,
+  syncRuleMemberships,
+} from "./admin/ruleMembership"
+export {
+  type CollectionRule,
+  type CollectionRuleMatch,
+  type CollectionRuleValue,
+  MAX_RULE_VALUES,
+} from "./admin/rules"
 export { setCollectionChannels } from "./admin/setCollectionChannels"
 export {
   type CollectionAdminCtx,

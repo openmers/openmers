@@ -3,9 +3,14 @@ import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
 import { cursorInputSchema, pageSchema } from "../shared/pagination"
 import { adminCollectionsReorderProducts } from "./collectionOrder"
+import {
+  collectionRuleOutputSchema,
+  collectionRuleSchema,
+  inheritedFilterGroupSchema,
+} from "./collectionRule"
 
 // Admin collections surface: a tree of collections with per-language names/slugs, channel links and
-// manual product membership. Identified by `public_id`; rule-based `filters` are not supported yet.
+// manual or rule-based (`rule`, facet values) product membership. Identified by `public_id`.
 
 const publicIdSchema = z.string().trim().min(1).max(64)
 const translationSchema = z.object({
@@ -31,17 +36,6 @@ const storedTranslationSchema = z.object({
   seoDescription: z.string().nullable(),
 })
 
-const collectionFilterOpSchema = z.object({
-  code: z.string(),
-  args: z.record(z.string(), z.unknown()),
-})
-
-const inheritedFilterGroupSchema = z.object({
-  publicId: z.string(),
-  name: z.string(),
-  filters: z.array(collectionFilterOpSchema),
-})
-
 export const collectionCreateInputSchema = z.object({
   publicId: z.string().min(1).max(64).optional(),
   parentId: z.string().min(1).max(64).nullable().optional(),
@@ -49,8 +43,9 @@ export const collectionCreateInputSchema = z.object({
   translations: translationsSchema,
   robots: z.string().max(200).nullish(),
   inheritFilters: z.boolean().optional(),
-  /** Rejected by the core when non-empty: rule-based membership is not supported yet. */
+  /** Rejected by the core when non-empty; rule-based membership is set with `rule`. */
   filters: z.array(z.unknown()).optional(),
+  rule: collectionRuleSchema.nullish(),
 })
 
 export const collectionUpdateInputSchema = z.object({
@@ -62,6 +57,8 @@ export const collectionUpdateInputSchema = z.object({
     inheritFilters: z.boolean().optional(),
   }),
   filters: z.array(z.unknown()).optional(),
+  /** Missing keeps the mode; `null` turns a rule collection manual and keeps its members. */
+  rule: collectionRuleSchema.nullish(),
 })
 
 export const collectionMoveInputSchema = z.object({
@@ -100,6 +97,8 @@ const collectionDetailSchema = z.object({
   inheritFilters: z.boolean(),
   /** Ancestors whose filters this collection inherits, nearest first. */
   inheritedFilters: z.array(inheritedFilterGroupSchema),
+  /** `null` for a manual collection. */
+  rule: collectionRuleOutputSchema.nullable(),
   robots: z.string().nullable(),
   translations: z.array(storedTranslationSchema),
   channelIds: z.array(z.string()),
@@ -144,15 +143,15 @@ export const adminCollectionsGet = adminProcedure("products:read")
 
 /** `admin.collections.create`: linked to the caller's and the default channel. */
 export const adminCollectionsCreate = adminProcedure("products:write")
-  .meta(
-    agentTool({ risk: "write", summary: "Create a collection with translated names and slugs." }),
-  )
+  .meta(agentTool({ risk: "write", summary: "Create a manual or facet-rule collection." }))
   .input(collectionCreateInputSchema)
   .output(collectionWriteResultSchema)
 
 /** `admin.collections.update`: versioned patch of fields or the translation set. */
 export const adminCollectionsUpdate = adminProcedure("products:write")
-  .meta(agentTool({ risk: "write", summary: "Update a collection's fields or translations." }))
+  .meta(
+    agentTool({ risk: "write", summary: "Update a collection's fields, translations or rule." }),
+  )
   .input(collectionUpdateInputSchema)
   .output(collectionWriteResultSchema)
 

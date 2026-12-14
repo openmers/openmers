@@ -8,6 +8,7 @@ import { sameChannels } from "../channels/channelIds"
 import { CollectionDelete } from "./CollectionDelete"
 import { CollectionForm, type ParentOption } from "./CollectionForm"
 import { CollectionProducts } from "./CollectionProducts"
+import { CollectionRuleEditor } from "./CollectionRuleEditor"
 import {
   buildCollectionUpdate,
   type CollectionDetail,
@@ -115,9 +116,21 @@ function EditForm({ collection }: { collection: CollectionDetail }) {
         onSubmit={() => save.mutate()}
       />
       <Container>
-        <CollectionProducts
+        <CollectionRuleEditor
           collection={base}
           canWrite={canSave}
+          onSaved={(version, rule) => {
+            setBase((current) => ({ ...current, version, rule }))
+            void queryClient.invalidateQueries({
+              queryKey: rpc.admin.collections.get.key({ input: { publicId: base.publicId } }),
+            })
+          }}
+        />
+      </Container>
+      <Container>
+        <CollectionProducts
+          collection={base}
+          canWrite={canSave && base.rule === null}
           onSaved={(productPublicIds) => setBase((current) => ({ ...current, productPublicIds }))}
         />
       </Container>

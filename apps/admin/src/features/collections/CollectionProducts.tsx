@@ -76,7 +76,9 @@ export function CollectionProducts({
     <div className="flex flex-col gap-3">
       <Heading level="h2">Products</Heading>
       <Text size="small" className="text-muted-foreground">
-        Membership applies to every variant of a product. Products must be visible on this channel.
+        {collection.rule
+          ? "Members follow the membership rule and cannot be added, removed or reordered by hand."
+          : "Membership applies to every variant of a product. Products must be visible on this channel."}
       </Text>
       {products.error ? <Alert variant="error">{toApiError(products.error).message}</Alert> : null}
 

@@ -2,6 +2,7 @@ import type { Ctx } from "../../../ctx"
 import { DomainError, registerDomainStatus } from "../../../errors"
 import type { AuditActor } from "../../audit"
 import type { CollectionFilterOp } from "./resolveFilters"
+import type { CollectionRule } from "./rules"
 
 /** Expected collection admin errors are typed, not values. */
 export type CollectionErrorCode = "INVALID_INPUT" | "NOT_FOUND" | "CONFLICT"
@@ -60,8 +61,10 @@ export type CreateCollectionInput = {
   translations: readonly CollectionTranslationInput[]
   robots?: string | null
   inheritFilters?: boolean
-  /** Rule-based membership is not supported yet; a non-empty list is rejected. */
+  /** Raw filter operations are not accepted; a non-empty list is rejected (use `rule`). */
   filters?: readonly unknown[]
+  /** Facet value rule; the collection's members then follow it. Missing or `null` = manual. */
+  rule?: CollectionRule | null
 }
 
 export type UpdateCollectionInput = {
@@ -70,6 +73,8 @@ export type UpdateCollectionInput = {
   translations?: readonly CollectionTranslationInput[]
   patch: CollectionPatch
   filters?: readonly unknown[]
+  /** `undefined` keeps the mode, `null` turns a rule collection manual (members are kept). */
+  rule?: CollectionRule | null
 }
 
 export type MoveCollectionInput = {
@@ -96,6 +101,8 @@ export type CollectionDetail = {
   position: number
   inheritFilters: boolean
   inheritedFilters: CollectionInheritedFilters[]
+  /** `null` for a manual collection. */
+  rule: CollectionRule | null
   robots: string | null
   translations: CollectionTranslation[]
   channelIds: string[]

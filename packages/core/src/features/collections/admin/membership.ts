@@ -3,6 +3,7 @@ import { and, eq, inArray, isNull } from "drizzle-orm"
 import type { AtomicStatement } from "../../../platform"
 import { auditStatement } from "../../audit"
 import { inheritedBranchReindexStatements } from "./recomputeBranch"
+import { assertManualCollection } from "./rules"
 import {
   collectionExistsGuard,
   MAX_PRODUCTS,
@@ -22,15 +23,17 @@ import {
   type SetCollectionProductsInput,
 } from "./types"
 
+/** The collection a manual membership write targets; a rule-based one is refused. */
 export async function collectionRow(ctx: CollectionAdminCtx, publicId: string) {
   const row = (
     await ctx.platform.db
-      .select({ id: collections.id })
+      .select({ id: collections.id, filters: collections.filters })
       .from(collections)
       .where(and(eq(collections.publicId, publicId), isNull(collections.deletedAt)))
       .limit(1)
   )[0]
   if (!row) throw new CollectionError("NOT_FOUND", "collection not found")
+  assertManualCollection(row.filters)
   return row
 }
 

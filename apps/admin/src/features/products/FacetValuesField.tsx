@@ -35,11 +35,13 @@ export function FacetValuesField({
   groups,
   value,
   disabled,
+  hint = "Values attached at the product level.",
   onChange,
 }: {
   groups: FacetGroup[]
   value: FacetValueRef[]
   disabled: boolean
+  hint?: string
   onChange: (value: FacetValueRef[]) => void
 }) {
   const display = withAttached(groups, value)
@@ -61,7 +63,7 @@ export function FacetValuesField({
     <fieldset className="flex flex-col gap-3" disabled={disabled}>
       <legend className="txt-compact-small-plus text-foreground">Facet values</legend>
       <Text size="small" className="text-muted-foreground">
-        Values attached at the product level.
+        {hint}
       </Text>
       {display.length === 0 ? (
         <Text size="small" className="text-muted-foreground">

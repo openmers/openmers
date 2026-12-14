@@ -6,13 +6,10 @@ import { reindexJob } from "../../catalog"
 import { enqueueStatement } from "../../outbox"
 import { CollectionError, type CollectionTranslationInput } from "./types"
 
-/** A non-empty `filters` list would need the rule engine; manual membership only for now. */
+/** Raw `filters` are not accepted; rule-based membership is set through `rule`. */
 export function assertManualFilters(filters: readonly unknown[] | undefined): void {
   if (filters !== undefined && filters.length > 0) {
-    throw new CollectionError(
-      "INVALID_INPUT",
-      "rule-based collection filters are not supported yet",
-    )
+    throw new CollectionError("INVALID_INPUT", "raw collection filters are not accepted; use rule")
   }
 }
 

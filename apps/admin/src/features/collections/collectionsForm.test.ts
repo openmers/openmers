@@ -24,6 +24,7 @@ const detail: CollectionDetail = {
       filters: [{ code: "inStock", args: {} }],
     },
   ],
+  rule: null,
   robots: null,
   translations: [
     {

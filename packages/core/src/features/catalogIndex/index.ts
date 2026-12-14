@@ -1,4 +1,5 @@
 import { defineHandlers } from "../../jobs/registry"
+import { COLLECTION_RULES_EVENT, collectionRulesHandler } from "../collections"
 import { FULL_REINDEX_EVENT, fullReindexHandler } from "./jobs/fullReindex"
 import { reindexProductHandler } from "./jobs/reindexProduct"
 
@@ -93,9 +94,10 @@ export {
 export type { SearchProvider } from "./search/port"
 export { foldText, LANGUAGE_FOLDS, toMatchQuery } from "./text/fold"
 
-/** Outbox handlers of the read model: `reindex(product)` (`product.changed`) and the full reindex chunks. */
+/** Outbox handlers of the read model: `reindex(product)`, collection rule chunks and full reindex chunks. */
 export const catalogIndexHandlers = defineHandlers({
   "product.changed": reindexProductHandler,
+  [COLLECTION_RULES_EVENT]: collectionRulesHandler,
   [FULL_REINDEX_EVENT]: fullReindexHandler,
 })
 export { refreshSalesRanks } from "./jobs/salesRanks"

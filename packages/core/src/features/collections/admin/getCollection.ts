@@ -11,6 +11,7 @@ import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm"
 import { effectiveVariantIds } from "./effectiveMembership"
 import { loadFilterNodes } from "./filterNodes"
 import { inheritedAncestorIds } from "./resolveFilters"
+import { describeRule } from "./rules"
 import type { CollectionAdminCtx, CollectionDetail } from "./types"
 
 /** Products behind the given member variant ids, in the collection's order (position, then variant id). */
@@ -82,6 +83,7 @@ export async function getCollection(
     productPublicIds,
     ancestorRows,
     ancestorTranslations,
+    rule,
   ] = await Promise.all([
     db
       .select({
@@ -126,6 +128,7 @@ export async function getCollection(
           .from(collectionTranslations)
           .where(inArray(collectionTranslations.collectionId, ancestorIds))
           .orderBy(asc(collectionTranslations.lang)),
+    describeRule(db, row.filters),
   ])
 
   const ancestorPublicId = new Map(ancestorRows.map((entry) => [entry.id, entry.publicId]))
@@ -146,6 +149,7 @@ export async function getCollection(
     position: row.position,
     inheritFilters: row.inheritFilters,
     inheritedFilters,
+    rule,
     robots: row.robots,
     translations: translations.map((entry) => ({
       lang: entry.lang,

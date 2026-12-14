@@ -3,6 +3,8 @@ import { and, eq, isNull, sql } from "drizzle-orm"
 import { type AtomicStatement, guardedInsertStatement } from "../../../platform"
 import { auditStatement } from "../../audit"
 import { insertWithPublicId, PUBLIC_ID_PREFIXES } from "../../ids"
+import { collectionRulesJob } from "./ruleMembership"
+import { resolveRuleFilters } from "./rules"
 import { resolveCreateSlug } from "./slug"
 import {
   assertManualFilters,
@@ -64,6 +66,7 @@ export async function createCollection(
   const p = ctx.platform
   assertManualFilters(input.filters)
   const translations = normalizeTranslations(input.translations)
+  const filters = (await resolveRuleFilters(p.db, input.rule)) ?? null
   const parent = await resolveParent(ctx, input.parentId)
   const position = input.position ?? parent.position
   if (position < 0) throw new CollectionError("INVALID_INPUT", "position cannot be negative")
@@ -84,7 +87,7 @@ export async function createCollection(
           publicId,
           parentId: parent.parentId,
           position,
-          filters: null,
+          filters,
           inheritFilters: input.inheritFilters ?? true,
           robots: input.robots ?? null,
           version: 0,
@@ -110,6 +113,7 @@ export async function createCollection(
         ),
       ),
       newCollectionChannelStatement(publicId, ctx.channel.id, ctx.now),
+      ...(filters ? [collectionRulesJob(p.db, publicId, 0, ctx.now, ctx.requestId)] : []),
       auditStatement(
         p.db,
         {
@@ -122,6 +126,7 @@ export async function createCollection(
             publicId,
             parentId: input.parentId ?? null,
             langs: resolved.map((translation) => translation.lang),
+            rule: input.rule ?? null,
           },
           requestId: ctx.requestId,
         },
