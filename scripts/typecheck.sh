@@ -1,6 +1,6 @@
 #!/bin/sh
 # Type check: every workspace package that has a tsconfig.json.
-# shortcut: the Expo app (mobile) is skipped until it has sources to check; storefront .astro files are
+# shortcut: storefront .astro files are
 # not type-checked (astro check needs TypeScript 5/6), only its .ts sources.
 set -e
 fail=0
