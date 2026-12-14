@@ -19,12 +19,9 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
-import {
-  CustomerSmartGroupEditor,
-  DEFAULT_RULE,
-  type SmartGroupDraft,
-} from "./CustomerSmartGroupEditor"
+import { CustomerSmartGroupEditor, type SmartGroupDraft } from "./CustomerSmartGroupEditor"
 import { SmartGroupMembersModal, type SmartGroupPreviewResult } from "./CustomerSmartGroupPreview"
+import { buildRule, defaultRuleDraft, isEditableRule, parseRule } from "./smartGroupRule"
 
 type SmartGroup = {
   id: string
@@ -33,20 +30,6 @@ type SmartGroup = {
   rule: Record<string, unknown>
   ruleVersion: number
   memberCount: number
-}
-
-/** Parses the editor's rule JSON; returns null and toasts when it is not an object. */
-function parseRule(text: string): Record<string, unknown> | null {
-  try {
-    const parsed: unknown = JSON.parse(text)
-    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-      throw new Error("not an object")
-    }
-    return parsed as Record<string, unknown>
-  } catch {
-    toast.error("The rule must be a JSON object")
-    return null
-  }
 }
 
 /** Customers → Groups: save, edit and delete rule-based smart groups and preview their members. */
@@ -105,12 +88,16 @@ export function CustomerSmartGroups() {
     if (!draft) return
     const name = draft.name.trim()
     if (!name) return toast.error("A name is required")
-    const rule = parseRule(draft.ruleText)
-    if (rule) save.mutate({ id: draft.id, name, rule })
+    const { rule, errors } = buildRule(draft.rule)
+    if (errors.length > 0) return toast.error(errors[0] ?? "Invalid rule")
+    save.mutate({ id: draft.id, name, rule })
   }
   const openEdit = (group: SmartGroup) => {
+    if (!isEditableRule(group.rule)) {
+      return toast.error("This rule is too complex for the builder; edit it through the API")
+    }
     setPreview(null)
-    setDraft({ id: group.id, name: group.name, ruleText: JSON.stringify(group.rule, null, 2) })
+    setDraft({ id: group.id, name: group.name, rule: parseRule(group.rule) })
   }
   const openView = (group: SmartGroup) => {
     setPreview(null)
@@ -129,7 +116,7 @@ export function CustomerSmartGroups() {
             variant="secondary"
             onClick={() => {
               setPreview(null)
-              setDraft({ name: "", ruleText: DEFAULT_RULE })
+              setDraft({ name: "", rule: defaultRuleDraft() })
             }}
           >
             New smart group
@@ -201,8 +188,9 @@ export function CustomerSmartGroups() {
         onSubmit={submit}
         onPreview={() => {
           if (!draft) return
-          const rule = parseRule(draft.ruleText)
-          if (rule) previewRule.mutate(rule)
+          const { rule, errors } = buildRule(draft.rule)
+          if (errors.length > 0) return toast.error(errors[0] ?? "Invalid rule")
+          previewRule.mutate(rule)
         }}
         preview={preview}
         previewLoading={previewRule.isPending}

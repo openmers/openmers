@@ -1,0 +1,216 @@
+import {
+  Checkbox,
+  Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Switch,
+  Text,
+} from "@openmers/ui"
+import {
+  CONSENT_CHANNELS,
+  CONSENT_PURPOSES,
+  type ConsentDraft,
+  type CountDraft,
+  type CountryDraft,
+  CUSTOMER_SOURCES,
+  type DateDraft,
+  type FlagDraft,
+  type LabelDraft,
+  type SmartRuleCondition,
+  type SourceDraft,
+  type TotalPaidDraft,
+} from "./smartGroupRule"
+
+type NumberDraft = CountDraft | DateDraft
+
+function NumberValue({
+  draft,
+  onChange,
+}: {
+  draft: NumberDraft
+  onChange: (draft: NumberDraft) => void
+}) {
+  return (
+    <Input
+      inputMode="numeric"
+      value={draft.value}
+      aria-label={draft.kind === "date" ? "Days" : "Value"}
+      placeholder={draft.kind === "date" ? "Days" : "Value"}
+      onChange={(event) => onChange({ ...draft, value: event.target.value })}
+    />
+  )
+}
+
+function TotalPaidValue({
+  draft,
+  onChange,
+}: {
+  draft: TotalPaidDraft
+  onChange: (draft: TotalPaidDraft) => void
+}) {
+  return (
+    <div className="grid gap-2 sm:grid-cols-2">
+      <Input
+        value={draft.currency}
+        maxLength={3}
+        aria-label="Currency"
+        placeholder="USD"
+        onChange={(event) => onChange({ ...draft, currency: event.target.value })}
+      />
+      <Input
+        inputMode="numeric"
+        value={draft.value}
+        aria-label="Amount in minor units"
+        placeholder="Amount in minor units"
+        onChange={(event) => onChange({ ...draft, value: event.target.value })}
+      />
+    </div>
+  )
+}
+
+function SourceValue({
+  draft,
+  onChange,
+}: {
+  draft: SourceDraft
+  onChange: (draft: SourceDraft) => void
+}) {
+  return (
+    <div className="flex flex-wrap gap-3">
+      {CUSTOMER_SOURCES.map((source) => {
+        const checked = draft.value.includes(source)
+        return (
+          <div key={source} className="flex items-center gap-2">
+            <Checkbox
+              aria-label={source}
+              checked={checked}
+              onCheckedChange={() =>
+                onChange({
+                  ...draft,
+                  value: checked
+                    ? draft.value.filter((item) => item !== source)
+                    : [...draft.value, source],
+                })
+              }
+            />
+            <Text size="small" className="capitalize">
+              {source}
+            </Text>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+function ConsentValue({
+  draft,
+  onChange,
+}: {
+  draft: ConsentDraft
+  onChange: (draft: ConsentDraft) => void
+}) {
+  return (
+    <div className="grid gap-2 sm:grid-cols-3">
+      <Select
+        value={draft.channel}
+        onValueChange={(channel) => onChange({ ...draft, channel } as ConsentDraft)}
+      >
+        <SelectTrigger aria-label="Channel">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {CONSENT_CHANNELS.map((channel) => (
+            <SelectItem key={channel} value={channel}>
+              {channel}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <Select
+        value={draft.purpose}
+        onValueChange={(purpose) => onChange({ ...draft, purpose } as ConsentDraft)}
+      >
+        <SelectTrigger aria-label="Purpose">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {CONSENT_PURPOSES.map((purpose) => (
+            <SelectItem key={purpose} value={purpose}>
+              {purpose}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <Select
+        value={draft.value}
+        onValueChange={(value) => onChange({ ...draft, value } as ConsentDraft)}
+      >
+        <SelectTrigger aria-label="Consent state">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="granted">granted</SelectItem>
+          <SelectItem value="withdrawn">withdrawn</SelectItem>
+        </SelectContent>
+      </Select>
+    </div>
+  )
+}
+
+/** Typed value inputs for one rule condition. */
+export function SmartRuleValueInput({
+  condition,
+  onChange,
+}: {
+  condition: SmartRuleCondition
+  onChange: (condition: SmartRuleCondition) => void
+}) {
+  switch (condition.kind) {
+    case "group":
+      return null
+    case "count":
+    case "date":
+      return <NumberValue draft={condition} onChange={(draft) => onChange(draft)} />
+    case "total_paid":
+      return <TotalPaidValue draft={condition} onChange={(draft) => onChange(draft)} />
+    case "flag":
+      return (
+        <div className="flex items-center gap-2">
+          <Switch
+            checked={condition.value}
+            aria-label="Value"
+            onCheckedChange={(value) => onChange({ ...condition, value } as FlagDraft)}
+          />
+          <Text size="small">{condition.value ? "Yes" : "No"}</Text>
+        </div>
+      )
+    case "country":
+      return (
+        <Input
+          value={condition.value}
+          aria-label="Country codes"
+          placeholder="US, DE"
+          onChange={(event) =>
+            onChange({ ...condition, value: event.target.value } as CountryDraft)
+          }
+        />
+      )
+    case "label":
+      return (
+        <Input
+          value={condition.value}
+          aria-label="Values"
+          placeholder={condition.field === "tag" ? "vip, wholesale" : "Group names"}
+          onChange={(event) => onChange({ ...condition, value: event.target.value } as LabelDraft)}
+        />
+      )
+    case "source":
+      return <SourceValue draft={condition} onChange={(draft) => onChange(draft)} />
+    case "consent":
+      return <ConsentValue draft={condition} onChange={(draft) => onChange(draft)} />
+  }
+}

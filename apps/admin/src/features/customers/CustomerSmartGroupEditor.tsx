@@ -9,17 +9,12 @@ import {
   FocusModalTitle,
   Input,
   Label,
-  Textarea,
 } from "@openmers/ui"
 import { SmartGroupPreview, type SmartGroupPreviewResult } from "./CustomerSmartGroupPreview"
+import { SmartGroupRuleBuilder } from "./SmartGroupRuleBuilder"
+import type { SmartGroupDraft } from "./smartGroupRule"
 
-export type SmartGroupDraft = { id?: string; name: string; ruleText: string }
-
-export const DEFAULT_RULE = JSON.stringify(
-  { all: [{ field: "orders_count", op: ">=", value: 1 }] },
-  null,
-  2,
-)
+export type { SmartGroupDraft }
 
 /** Rule editor for a new or existing smart group, with a preview of the customers it matches. */
 export function CustomerSmartGroupEditor({
@@ -57,13 +52,11 @@ export function CustomerSmartGroupEditor({
                 onChange={(event) => draft && onChange({ ...draft, name: event.target.value })}
               />
             </div>
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="smart-group-rule">Rule (JSON)</Label>
-              <Textarea
-                id="smart-group-rule"
-                className="min-h-48 font-mono"
-                value={draft?.ruleText ?? ""}
-                onChange={(event) => draft && onChange({ ...draft, ruleText: event.target.value })}
+            <div className="flex flex-col gap-2">
+              <Label>Rule</Label>
+              <SmartGroupRuleBuilder
+                rule={draft?.rule ?? { kind: "group", mode: "all", conditions: [] }}
+                onChange={(rule) => draft && onChange({ ...draft, rule })}
               />
             </div>
             <SmartGroupPreview preview={preview} loading={previewLoading} />

@@ -1,0 +1,139 @@
+import {
+  Button,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Text,
+} from "@openmers/ui"
+import { SmartRuleConditionCard } from "./SmartRuleConditionCard"
+import {
+  countLeaves,
+  emptyCondition,
+  emptyGroup,
+  RULE_FIELDS,
+  RULE_MAX_CONDITIONS,
+  RULE_MAX_DEPTH,
+  type RuleFieldKey,
+  type SmartRuleCondition,
+  type SmartRuleGroup,
+} from "./smartGroupRule"
+
+function ConditionGroup({
+  group,
+  depth,
+  onChange,
+  onRemove,
+}: {
+  group: SmartRuleGroup
+  depth: number
+  onChange: (group: SmartRuleGroup) => void
+  onRemove?: () => void
+}) {
+  const canAdd = countLeaves(group) < RULE_MAX_CONDITIONS
+
+  const replace = (index: number, condition: SmartRuleCondition) =>
+    onChange({
+      ...group,
+      conditions: group.conditions.map((item, at) => (at === index ? condition : item)),
+    })
+  const remove = (index: number) =>
+    onChange({ ...group, conditions: group.conditions.filter((_, at) => at !== index) })
+
+  return (
+    <div className="flex flex-col gap-3 rounded-lg border p-3">
+      <div className="flex flex-wrap items-end gap-2">
+        <div className="flex flex-col gap-1">
+          <Label>Combine</Label>
+          <Select
+            value={group.mode}
+            onValueChange={(mode) => onChange({ ...group, mode: mode as "all" | "any" })}
+          >
+            <SelectTrigger aria-label="Combine conditions" className="w-fit min-w-36">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Match all</SelectItem>
+              <SelectItem value="any">Match any</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="flex flex-col gap-1">
+          <Label>Add condition</Label>
+          <Select
+            value=""
+            disabled={!canAdd}
+            onValueChange={(key) =>
+              onChange({
+                ...group,
+                conditions: [...group.conditions, emptyCondition(key as RuleFieldKey)],
+              })
+            }
+          >
+            <SelectTrigger aria-label="Add condition" className="w-fit min-w-48">
+              <SelectValue placeholder="Choose a field" />
+            </SelectTrigger>
+            <SelectContent>
+              {RULE_FIELDS.map((field) => (
+                <SelectItem key={field.key} value={field.key}>
+                  {field.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        {depth < RULE_MAX_DEPTH && canAdd ? (
+          <Button
+            type="button"
+            size="small"
+            variant="secondary"
+            onClick={() => onChange({ ...group, conditions: [...group.conditions, emptyGroup()] })}
+          >
+            Add group
+          </Button>
+        ) : null}
+        {onRemove ? (
+          <Button type="button" size="small" variant="secondary" onClick={onRemove}>
+            Remove group
+          </Button>
+        ) : null}
+      </div>
+      {group.conditions.length === 0 ? (
+        <Text size="small" className="text-muted-foreground">
+          Add a condition to this group.
+        </Text>
+      ) : null}
+      {group.conditions.map((condition, index) =>
+        condition.kind === "group" ? (
+          <ConditionGroup
+            key={condition.id}
+            group={condition}
+            depth={depth + 1}
+            onChange={(next) => replace(index, next)}
+            onRemove={() => remove(index)}
+          />
+        ) : (
+          <SmartRuleConditionCard
+            key={condition.id}
+            condition={condition}
+            onChange={(next) => replace(index, next)}
+            onRemove={() => remove(index)}
+          />
+        ),
+      )}
+    </div>
+  )
+}
+
+/** Structured editor for one smart-group rule; the stored rule shape is produced by `buildRule`. */
+export function SmartGroupRuleBuilder({
+  rule,
+  onChange,
+}: {
+  rule: SmartRuleGroup
+  onChange: (rule: SmartRuleGroup) => void
+}) {
+  return <ConditionGroup group={rule} depth={1} onChange={onChange} />
+}
