@@ -46,6 +46,8 @@ export const commerceRpc = {
     key: () => [["admin", "orders"]],
     list: procedure(["admin", "orders", "list"], orders.list),
     get: procedure(["admin", "orders", "get"], orders.get),
+    create: procedure(["admin", "orders", "create"], orders.create),
+    createOptions: procedure(["admin", "orders", "createOptions"], orders.createOptions),
     transition: procedure(["admin", "orders", "transition"], orders.transition),
     cancel: procedure(["admin", "orders", "cancel"], orders.cancel),
     steps: procedure(["admin", "orders", "steps"], orders.steps),

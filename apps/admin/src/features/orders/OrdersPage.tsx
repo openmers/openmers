@@ -30,6 +30,7 @@ import { meQuery } from "../../lib/session"
 import { statusLabel } from "../../lib/statusLabel"
 import { useCursorPages } from "../../lib/useCursorPages"
 import { MethodMismatchesCard } from "./MethodMismatches"
+import { OrderCreateDialog } from "./OrderCreateDialog"
 import { type DayRange, OrderDateRange, rangeInput } from "./OrderDateRange"
 import { PendingTransfersCard } from "./PendingTransfersCard"
 
@@ -182,6 +183,7 @@ export function OrdersPage() {
           >
             Print packing slips{selectedIds.length > 0 ? ` (${selectedIds.length})` : ""}
           </Button>
+          {can("orders:write") ? <OrderCreateDialog /> : null}
         </DataTableToolbar>
         {query.error ? (
           <Alert variant="error" className="m-6">
