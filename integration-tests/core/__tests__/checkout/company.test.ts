@@ -99,7 +99,7 @@ describeOnTargets("checkout company binding", (getDb) => {
     })
   }
 
-  it("a non-member and a member of several companies get no company", async () => {
+  it("a non-member gets no company; a member of several companies must choose", async () => {
     const s = await setup()
     const customerId = addCustomer(getDb())
     expect(await resolveOrderCompany(s.p, customerId)).toBeNull()
@@ -115,7 +115,9 @@ describeOnTargets("checkout company binding", (getDb) => {
 
     addMember(getDb(), addCompany(getDb(), "approved"), customerId, "buyer")
     addMember(getDb(), addCompany(getDb(), "approved"), customerId, "buyer")
-    expect(await resolveOrderCompany(s.p, customerId)).toBeNull()
+    await expect(resolveOrderCompany(s.p, customerId)).rejects.toMatchObject({
+      code: "INVALID_INPUT",
+    })
   })
 
   it("a suspension after the check loses inside the atomic()", async () => {

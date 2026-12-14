@@ -98,6 +98,12 @@ async function handleCheckout(
   }
 
   const data = await api.cart.get()
+  let companies: { id: string; name: string; status: string; role: string }[] = []
+  try {
+    companies = (await api.account.company.get()).companies
+  } catch (error) {
+    if (!(error instanceof RpcError && error.code === "UNAUTHENTICATED")) throw error
+  }
   copyResponseCookies(visitor, Astro.response.headers)
   if (!data.cart || data.cart.lines.length === 0) {
     return { response: redirectWithCookies(visitor, route.cartPath, 302) }
@@ -108,7 +114,7 @@ async function handleCheckout(
       ...base,
       idempotencyKey: crypto.randomUUID(),
       errorMessage: checkoutErrorMessage(Astro.url.searchParams.get("error")),
-      checkout: toCheckoutModel(data.cart, route.lang),
+      checkout: toCheckoutModel(data.cart, route.lang, companies),
       state: "form",
       instructions: null,
       orderNumber: null,

@@ -1,0 +1,31 @@
+---
+import type { CheckoutCompanyModel } from "../../../lib/checkoutView"
+
+type Props = { options: CheckoutCompanyModel[] }
+const { options } = Astro.props
+---
+
+<fieldset class="mb-2 flex flex-col gap-2">
+  <legend class="txt-compact-small text-muted-foreground">Order for</legend>
+  {
+    options.map((company) => (
+      <label class="flex items-start gap-2 text-sm">
+        <input
+          type="radio"
+          name="company"
+          value={company.id}
+          checked={company.selected}
+          disabled={company.disabled}
+          required={!company.disabled}
+          class="mt-1"
+        />
+        <span>
+          {company.name}
+          {company.disabled && company.reason && (
+            <span class="block text-muted-foreground">{company.reason}</span>
+          )}
+        </span>
+      </label>
+    ))
+  }
+</fieldset>

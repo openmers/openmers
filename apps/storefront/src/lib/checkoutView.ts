@@ -30,6 +30,14 @@ export type CheckoutShippingModel = {
 }
 export type CheckoutPaymentModel = { code: string; name: string }
 
+export type CheckoutCompanyModel = {
+  id: string
+  name: string
+  disabled: boolean
+  reason: string | null
+  selected: boolean
+}
+
 export type CheckoutModel = {
   summary: CartModel
   email: string
@@ -39,6 +47,8 @@ export type CheckoutModel = {
   hasBillingAddress: boolean
   shippingOptions: CheckoutShippingModel[]
   paymentMethods: CheckoutPaymentModel[]
+  /** Shown only when the signed-in customer has two or more company memberships. */
+  companyOptions: CheckoutCompanyModel[]
   version: number
 }
 
@@ -104,8 +114,35 @@ function text(record: Record<string, unknown> | null, key: string): string {
   return typeof value === "string" ? value : ""
 }
 
+const ORDER_ROLES = new Set(["admin", "buyer"])
+
+type CompanyMembership = { id: string; name: string; status: string; role: string }
+
+function companyOptions(companies: readonly CompanyMembership[]): CheckoutCompanyModel[] {
+  if (companies.length < 2) return []
+  const options = companies.map((company) => {
+    const disabled = company.status !== "approved" || !ORDER_ROLES.has(company.role)
+    const reason =
+      company.status === "pending"
+        ? "Pending approval"
+        : company.status !== "approved"
+          ? "Suspended"
+          : !ORDER_ROLES.has(company.role)
+            ? "Your role cannot place orders"
+            : null
+    return { id: company.id, name: company.name, disabled, reason, selected: false }
+  })
+  const firstAllowed = options.find((option) => !option.disabled)
+  if (firstAllowed) firstAllowed.selected = true
+  return options
+}
+
 /** `shop.cart.get` data → checkout form model; `null` when the cart has no lines. */
-export function toCheckoutModel(data: CartData | null, lang: string): CheckoutModel | null {
+export function toCheckoutModel(
+  data: CartData | null,
+  lang: string,
+  companies: readonly CompanyMembership[] = [],
+): CheckoutModel | null {
   if (!data || data.lines.length === 0) return null
   const summary = toCartModel(data, lang)
   if (!summary) return null
@@ -131,6 +168,7 @@ export function toCheckoutModel(data: CartData | null, lang: string): CheckoutMo
       code: method.code,
       name: method.name,
     })),
+    companyOptions: companyOptions(companies),
     version: data.version,
   }
 }
@@ -170,6 +208,7 @@ const CHECKOUT_ERROR_MESSAGES: Record<CheckoutErrorCode, string> = {
   shipping_failed: "Could not save the shipping method.",
   payment_failed: "That payment method is not available right now.",
   terms_required: "Accept the terms to place your order.",
+  company_required: "Choose the company to place this order for.",
   company_blocked:
     "Your company account can't place orders right now. Ask your company admin to check its status and your role.",
   checkout_failed: "Your order could not be placed. Please try again.",

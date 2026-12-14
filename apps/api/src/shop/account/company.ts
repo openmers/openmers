@@ -1,5 +1,5 @@
 import { contract, RpcError } from "@openmers/contract"
-import { applyCompany, getOwnCompany } from "@openmers/core"
+import { applyCompany, listOwnCompanies } from "@openmers/core"
 import { Hono } from "hono"
 import type { RpcEnv } from "../../rpc/context"
 import { shopInput, shopOutput } from "../../rpc/shopRoute"
@@ -24,8 +24,11 @@ export const companyRoutes = new Hono<RpcEnv>()
   .post("/get", async (c) => {
     const context = c.var.rpc
     const customer = requireCustomer(context)
-    const own = await getOwnCompany(context.platform, customer.id)
-    return c.json({ company: own ? toView(own) : null }, 200)
+    const companies = await listOwnCompanies(context.platform, customer.id)
+    return c.json(
+      { company: companies[0] ? toView(companies[0]) : null, companies: companies.map(toView) },
+      200,
+    )
   })
   .post("/apply", shopInput(company.apply), async (c) => {
     const context = c.var.rpc

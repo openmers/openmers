@@ -13,6 +13,7 @@ export {
 export { type CreateCompanyInput, createCompany } from "./createCompany"
 export { getCompany } from "./getCompany"
 export { type ListCompaniesInput, listCompanies } from "./listCompanies"
+export { listCustomerCompanies } from "./listCustomerCompanies"
 export {
   type AddCompanyMemberInput,
   addCompanyMember,

@@ -21,6 +21,7 @@ describe("New order", () => {
         paymentMethods: [{ code: "bank", name: "Bank transfer", settlesOnConfirm: false }],
         shippingMethods: [],
       }),
+      "admin.companies.forCustomer": () => ({ items: [] }),
       "admin.customers.list": () => ({
         items: [
           {

@@ -114,6 +114,20 @@ export const adminCompaniesGet = adminProcedure("customers:read")
   .input(z.object({ id }))
   .output(z.object({ company: companyDetailSchema }))
 
+export const adminCompaniesForCustomer = adminProcedure("customers:read")
+  .meta(
+    agentTool({
+      risk: "read",
+      summary: "List one customer's company memberships with status and role.",
+    }),
+  )
+  .input(z.object({ customerId: id }))
+  .output(
+    z.object({
+      items: z.array(z.object({ id, name: z.string(), status, role })),
+    }),
+  )
+
 export const adminCompaniesCreate = adminProcedure("customers:write")
   .meta(agentTool({ risk: "write", summary: "Create a company; the default status is pending." }))
   .input(
@@ -199,6 +213,7 @@ export const adminCompaniesRemoveAddress = adminProcedure("customers:write")
 export const adminCompanies = {
   list: adminCompaniesList,
   get: adminCompaniesGet,
+  forCustomer: adminCompaniesForCustomer,
   create: adminCompaniesCreate,
   update: adminCompaniesUpdate,
   addMember: adminCompaniesAddMember,

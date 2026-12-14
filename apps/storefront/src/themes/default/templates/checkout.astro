@@ -4,6 +4,7 @@ import { loadLegalPages } from "../../../lib/legalPages"
 import PersonalizationLines from "../components/PersonalizationLines.astro"
 import Layout from "../Layout.astro"
 import CheckoutAddress from "./checkoutAddress.astro"
+import CheckoutCompany from "./checkoutCompany.astro"
 import CheckoutNote from "./checkoutNote.astro"
 
 type Props = CheckoutProps
@@ -153,6 +154,11 @@ const termsLink = legalLinks.find((link) => link.role === "terms")
                   <input type="hidden" name="action" value="place" />
                   <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
                   <input type="hidden" name="version" value={checkout.version} />
+                  {
+                    checkout.companyOptions.length > 0 && (
+                      <CheckoutCompany options={checkout.companyOptions} />
+                    )
+                  }
                   {checkout.paymentMethods.map((method) => (
                     <label class="flex items-center gap-2 text-sm">
                       <input type="radio" name="paymentMethod" value={method.code} required />

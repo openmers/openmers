@@ -92,6 +92,7 @@ export const newRpc = {
     key: () => [["admin", "companies"]],
     list: procedure(["admin", "companies", "list"], companies.list),
     get: procedure(["admin", "companies", "get"], companies.get),
+    forCustomer: procedure(["admin", "companies", "forCustomer"], companies.forCustomer),
     create: procedure(["admin", "companies", "create"], companies.create),
     update: procedure(["admin", "companies", "update"], companies.update),
     addMember: procedure(["admin", "companies", "addMember"], companies.addMember),

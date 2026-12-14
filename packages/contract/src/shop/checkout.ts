@@ -26,6 +26,8 @@ export const shopCheckout = {
         consents: z.array(z.string().min(1).max(64)).max(20).optional(),
         /** Optional plain-text note from the customer, copied to a customer-visible order note. */
         note: z.string().trim().max(5000).optional(),
+        /** Public id of one of the customer's companies; required when the customer has 2+ memberships. */
+        company: z.string().min(1).max(64).optional(),
         version: z.number().int().min(0).optional(),
       }),
     )

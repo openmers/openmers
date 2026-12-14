@@ -20,7 +20,10 @@ describe("shop account company application", () => {
   it("creates one pending company with the applicant as admin and refuses a second application", async () => {
     const h = await commerceHarness(closers)
     const customer = await signedIn(h, "owner@example.com")
-    expect((await customer.call("shop/account/company/get")).json).toEqual({ company: null })
+    expect((await customer.call("shop/account/company/get")).json).toEqual({
+      company: null,
+      companies: [],
+    })
 
     const applied = await customer.call("shop/account/company/apply", {
       name: " Acme Ltd ",

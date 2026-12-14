@@ -1,25 +1,54 @@
 import { sql } from "drizzle-orm"
 import { type Platform, sqlStatement } from "../../../platform"
 import { rolesWithAbility } from "../../companies"
+import { CheckoutError } from "../types"
 
 /** Roles that may place a company order (`order` ability). */
 export const ORDER_ABLE_ROLES = rolesWithAbility("order")
 
 /**
- * Company an order belongs to when the customer is a member of exactly one company. Zero or more
- * than one membership is ambiguous, so no company is attached (company switching is a later item).
+ * Company an order belongs to. The company id, when given, is a public id and must match one of
+ * the customer's own memberships. Zero memberships means no company (an explicit id is refused);
+ * one membership binds automatically (another id is refused); two or more require an explicit id.
+ * Approval and role checks stay in createReservation.
  */
 export async function resolveOrderCompany(
   p: Pick<Platform, "batch">,
   customerId: number | null,
+  companyPublicId?: string,
 ): Promise<number | null> {
-  if (customerId === null) return null
+  if (customerId === null) {
+    if (companyPublicId !== undefined) {
+      throw new CheckoutError("COMPANY_ORDER_NOT_ALLOWED", "order has no customer for the company")
+    }
+    return null
+  }
   const [rows = []] = await p.batch([
-    sqlStatement(sql`SELECT "company_id" FROM "company_members"
-      WHERE "customer_id" = ${customerId} ORDER BY "company_id"`),
+    sqlStatement(sql`SELECT m."company_id", c."public_id" FROM "company_members" m
+      JOIN "companies" c ON c."id" = m."company_id"
+      WHERE m."customer_id" = ${customerId} ORDER BY m."company_id"`),
   ])
-  const row = rows[0]
-  return rows.length === 1 && row ? Number(row.company_id) : null
+  if (rows.length === 0) {
+    if (companyPublicId !== undefined) {
+      throw new CheckoutError("COMPANY_ORDER_NOT_ALLOWED", "company is not one of the customer's")
+    }
+    return null
+  }
+  if (rows.length === 1) {
+    const row = rows[0]
+    if (row && companyPublicId !== undefined && String(row.public_id) !== companyPublicId) {
+      throw new CheckoutError("COMPANY_ORDER_NOT_ALLOWED", "company is not one of the customer's")
+    }
+    return row ? Number(row.company_id) : null
+  }
+  if (companyPublicId === undefined) {
+    throw new CheckoutError("INVALID_INPUT", "company required")
+  }
+  const match = rows.find((row) => String(row.public_id) === companyPublicId)
+  if (!match) {
+    throw new CheckoutError("COMPANY_ORDER_NOT_ALLOWED", "company is not one of the customer's")
+  }
+  return Number(match.company_id)
 }
 
 export type OrderCompanyState = { status: string; role: string } | null

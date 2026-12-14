@@ -1,2 +1,2 @@
 export { type ApplyCompanyInput, applyCompany } from "./applyCompany"
-export { getOwnCompany, type OwnCompany } from "./getOwnCompany"
+export { getOwnCompany, listOwnCompanies, type OwnCompany } from "./getOwnCompany"

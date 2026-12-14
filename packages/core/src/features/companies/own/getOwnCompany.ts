@@ -10,12 +10,12 @@ export type OwnCompany = {
   role: CompanyMemberRole
 }
 
-/** The signed-in customer's latest company membership, or `null` when none exists. */
-export async function getOwnCompany(
+/** Every company membership of one customer, newest first. */
+export async function listOwnCompanies(
   p: Pick<Platform, "db">,
   customerId: number,
-): Promise<OwnCompany | null> {
-  const [row] = await p.db
+): Promise<OwnCompany[]> {
+  const rows = await p.db
     .select({
       publicId: companies.publicId,
       name: companies.name,
@@ -26,6 +26,13 @@ export async function getOwnCompany(
     .innerJoin(companies, eq(companies.id, companyMembers.companyId))
     .where(eq(companyMembers.customerId, customerId))
     .orderBy(desc(companyMembers.createdAt), desc(companyMembers.id))
-    .limit(1)
-  return row ?? null
+  return rows
+}
+
+/** The signed-in customer's latest company membership, or `null` when none exists. */
+export async function getOwnCompany(
+  p: Pick<Platform, "db">,
+  customerId: number,
+): Promise<OwnCompany | null> {
+  return (await listOwnCompanies(p, customerId))[0] ?? null
 }

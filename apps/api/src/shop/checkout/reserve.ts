@@ -28,6 +28,7 @@ type Input = {
   lastName?: string
   consents?: string[]
   note?: string
+  company?: string
   version?: number
 }
 
@@ -86,9 +87,11 @@ async function place(context: Context, input: Input) {
   }
   // Only a signed-in customer's own membership can bind the order to a company; a guest stays
   // without one even when the e-mail matches an existing company member.
-  const companyId = context.customer
-    ? await resolveOrderCompany(context.platform, context.customer.id)
-    : null
+  const companyId = await resolveOrderCompany(
+    context.platform,
+    context.customer?.id ?? null,
+    input.company,
+  )
   const now = context.now
   const expiresAt = now + holdMs(method)
   const legalPages = await legalSnapshot(context.ctx)

@@ -161,7 +161,13 @@ export const shopAccount = {
   },
   company: {
     /** The session customer's company application/membership, or `null` before applying. */
-    get: procedure.output(z.object({ company: shopCompanyApplicationSchema.nullable() })),
+    get: procedure.output(
+      z.object({
+        company: shopCompanyApplicationSchema.nullable(),
+        /** Every membership of the session customer, newest first. */
+        companies: z.array(shopCompanyApplicationSchema),
+      }),
+    ),
     /** Creates a pending company with the applicant as its admin member; a second membership is refused. */
     apply: procedure
       .input(

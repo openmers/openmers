@@ -48,6 +48,8 @@ export const adminOrdersCreate = adminProcedure("orders:write")
       shippingMethod: id.optional(),
       /** Code of a manual payment method linked to the channel. */
       paymentMethod: z.string().min(1).max(64),
+      /** Public id of one of the customer's companies; required when the customer has 2+ memberships. */
+      company: z.string().min(1).max(64).optional(),
       note: z.string().trim().max(5000).optional(),
     }),
   )

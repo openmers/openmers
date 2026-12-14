@@ -49,7 +49,7 @@ async function place(context: ApiContext, input: Input) {
     input.lines.map((line) => line.variant),
   )
   const shippingAddress = parseAddress(input.shippingAddress)
-  const companyId = await resolveOrderCompany(context.platform, customer.id)
+  const companyId = await resolveOrderCompany(context.platform, customer.id, input.company)
   await assertOrderInScope(context, shippingAddress.region ?? null, companyId)
   const method = (await manualMethods(context)).find((m) => m.code === input.paymentMethod)
   if (!method) throw new RpcError("INVALID_INPUT", { message: "unknown payment method" })

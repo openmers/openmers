@@ -40,6 +40,7 @@ export const EXPECTED_TOOL_NAMES = [
   "companies_addAddress",
   "companies_addMember",
   "companies_create",
+  "companies_forCustomer",
   "companies_get",
   "companies_list",
   "companies_removeAddress",

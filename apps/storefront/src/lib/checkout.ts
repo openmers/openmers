@@ -13,6 +13,7 @@ export type CheckoutErrorCode =
   | "shipping_failed"
   | "payment_failed"
   | "terms_required"
+  | "company_required"
   | "company_blocked"
   | "checkout_failed"
 
@@ -120,6 +121,9 @@ function mapError(error: unknown, fallback: CheckoutErrorCode): CheckoutErrorCod
   if (error.code === "CART_CHANGED") return "cart_changed"
   if (error.code === "NOT_FOUND") return "cart_empty"
   if (error.code === "TERMS_REQUIRED") return "terms_required"
+  if (error.code === "INVALID_INPUT" && /company required/i.test(error.message)) {
+    return "company_required"
+  }
   if (error.code === "COMPANY_ORDER_NOT_ALLOWED") return "company_blocked"
   return fallback
 }
@@ -170,6 +174,7 @@ async function placeOrder(
   context.headers["Idempotency-Key"] = idempotencyKey
   const version = intField(formData, "version")
   const note = field(formData, "note")
+  const company = field(formData, "company")
   // Consents arrive as repeated checkbox values; the server decides which ones are required.
   const consents = formData
     .getAll("consents")
@@ -179,6 +184,7 @@ async function placeOrder(
   try {
     const result = await api.checkout.reserve({
       paymentMethod,
+      ...(company ? { company } : {}),
       ...(note ? { note } : {}),
       ...(consents.length > 0 ? { consents } : {}),
       ...(version === undefined ? {} : { version }),

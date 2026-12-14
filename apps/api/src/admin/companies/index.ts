@@ -5,6 +5,7 @@ import {
   createCompany,
   getCompany,
   listCompanies,
+  listCustomerCompanies,
   removeCompanyAddress,
   removeCompanyMember,
   updateCompany,
@@ -18,6 +19,7 @@ import { assertGlobalAccess } from "../globalAccess"
 
 const list = fromContract(contract.admin.companies.list)
 const get = fromContract(contract.admin.companies.get)
+const forCustomer = fromContract(contract.admin.companies.forCustomer)
 const create = fromContract(contract.admin.companies.create)
 const update = fromContract(contract.admin.companies.update)
 const addMember = fromContract(contract.admin.companies.addMember)
@@ -52,6 +54,13 @@ export const companiesRoutes = new Hono<RpcEnv>()
     }))
     const addresses = company.addresses.map(withId)
     return c.json({ company: { ...withId(company), members, addresses } }, 200)
+  })
+  .post("/forCustomer", forCustomer.guard, forCustomer.input, async (c) => {
+    const rpc = c.var.rpc
+    assertGlobalAccess(rpc, contract.admin.companies.forCustomer)
+    const items = await listCustomerCompanies(rpc.platform, c.req.valid("json").customerId)
+    if (!items) throw new RpcError("NOT_FOUND")
+    return c.json({ items: items.map(({ publicId, ...rest }) => ({ id: publicId, ...rest })) }, 200)
   })
   .post("/create", create.guard, create.input, async (c) => {
     const rpc = c.var.rpc

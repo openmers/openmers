@@ -50,11 +50,18 @@ export function OrderCreateDialog() {
   const [lines, setLines] = useState<AmendmentAddition[]>([])
   const [payment, setPayment] = useState("")
   const [shipping, setShipping] = useState("")
+  const [company, setCompany] = useState("")
   // A fresh key per attempt: a stored failure would otherwise replay on retry.
   const [key, setKey] = useState(() => crypto.randomUUID())
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const options = useQuery({ ...rpc.admin.orders.createOptions.queryOptions(), enabled: open })
+  const companiesQuery = useQuery({
+    ...rpc.admin.companies.forCustomer.queryOptions({
+      input: { customerId: customer?.id ?? "" },
+    }),
+    enabled: open && customer !== null,
+  })
   const create = useMutation({
     mutationFn: (input: Parameters<typeof rpc.admin.orders.create>[0]) =>
       rpc.admin.orders.create(input),
@@ -63,6 +70,7 @@ export function OrderCreateDialog() {
       setOpen(false)
       setKey(crypto.randomUUID())
       setCustomer(null)
+      setCompany("")
       setLines([])
       void queryClient.invalidateQueries({ queryKey: rpc.admin.orders.key() })
       void queryClient.invalidateQueries({ queryKey: rpc.admin.payments.key() })
@@ -79,10 +87,14 @@ export function OrderCreateDialog() {
   const paymentCode = payment || options.data?.paymentMethods[0]?.code || ""
   // Physical goods need a method, so the first one is preselected; digital orders pick "No shipping".
   const shippingId = shipping || options.data?.shippingMethods[0]?.id || NONE
+  const companies = companiesQuery.data?.items ?? []
+  const needsCompany = customer !== null && companies.length >= 2
+  const companyReady =
+    customer === null || (!companiesQuery.isPending && (!needsCompany || company !== ""))
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!customer || lines.length === 0 || !paymentCode) return
+    if (!customer || lines.length === 0 || !paymentCode || !companyReady) return
     const data = new FormData(event.currentTarget)
     const value = (name: string) => String(data.get(name) ?? "").trim()
     const address = Object.fromEntries(
@@ -100,13 +112,14 @@ export function OrderCreateDialog() {
       },
       shippingMethod: shippingId === NONE ? undefined : shippingId,
       paymentMethod: paymentCode,
+      company: needsCompany ? company : undefined,
       note: value("note") || undefined,
     })
   }
 
   const error = create.error ? toApiError(create.error) : undefined
   const busy = create.isPending
-  const ready = customer !== null && lines.length > 0 && paymentCode !== ""
+  const ready = customer !== null && lines.length > 0 && paymentCode !== "" && companyReady
 
   return (
     <>
@@ -136,8 +149,32 @@ export function OrderCreateDialog() {
               ) : null}
               <div className="flex flex-col gap-1">
                 <Label>Customer</Label>
-                <OrderCustomerPicker value={customer} disabled={busy} onChange={setCustomer} />
+                <OrderCustomerPicker
+                  value={customer}
+                  disabled={busy}
+                  onChange={(next) => {
+                    setCustomer(next)
+                    setCompany("")
+                  }}
+                />
               </div>
+              {needsCompany ? (
+                <div className="flex flex-col gap-1">
+                  <Label>Company</Label>
+                  <Select value={company} onValueChange={setCompany} disabled={busy}>
+                    <SelectTrigger aria-label="Company">
+                      <SelectValue placeholder="Choose company" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {companies.map((row) => (
+                        <SelectItem key={row.id} value={row.id}>
+                          {row.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              ) : null}
               <AddLinePicker additions={lines} disabled={busy} onChange={setLines} />
               <div className="grid grid-cols-2 gap-3">
                 {ADDRESS.map((field) => (
