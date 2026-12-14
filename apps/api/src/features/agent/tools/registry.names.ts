@@ -37,6 +37,7 @@ export const EXPECTED_TOOL_NAMES = [
   "collections_update",
   "customers_anonymize",
   "customers_clearBounce",
+  "customers_create",
   "customers_disable",
   "customers_enable",
   "customers_exportData",

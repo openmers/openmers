@@ -23,6 +23,7 @@ import { usePermissions } from "../../lib/permissions"
 import { statusLabel } from "../../lib/statusLabel"
 import { useCursorPages } from "../../lib/useCursorPages"
 import { type BulkTagAction, CustomerBulkTagDialog } from "./CustomerBulkTagDialog"
+import { CustomerCreateDialog } from "./CustomerCreateDialog"
 import { CustomerFilters, type CustomerState } from "./CustomerFilters"
 import { CustomerTagManager } from "./CustomerTagManager"
 
@@ -107,6 +108,7 @@ export function CustomersPage() {
         >
           Groups
         </Link>
+        {canWrite ? <CustomerCreateDialog /> : null}
         <CustomerTagManager />
         <CustomerFilters
           state={state}

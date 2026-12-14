@@ -1,5 +1,6 @@
 import { customerChannels, customers } from "@openmers/db"
 import { eq, sql } from "drizzle-orm"
+import type { AtomicStatement } from "../../../platform"
 import { insertWithPublicId } from "../../ids"
 import type { CustomersCtx } from "../types"
 import { normalizeEmail } from "./normalizeEmail"
@@ -11,6 +12,46 @@ export type UpsertCheckoutCustomerInput = {
   lastName?: string | null
   phone?: string | null
   locale?: string | null
+}
+
+export type NewCustomerSource = "checkout" | "admin"
+
+/**
+ * The customer row plus its channel link, shared by every create path. A checkout upsert keeps an
+ * existing row (`ON CONFLICT DO NOTHING`); an admin create lets the `email_normalized` unique index fail.
+ */
+export function newCustomerStatements(
+  ctx: CustomersCtx,
+  publicId: string,
+  input: UpsertCheckoutCustomerInput,
+  source: NewCustomerSource,
+): AtomicStatement[] {
+  const p = ctx.platform
+  const emailNormalized = normalizeEmail(input.email)
+  const customerId = sql`(SELECT ${customers.id} FROM ${customers} WHERE ${customers.emailNormalized} = ${emailNormalized})`
+  const insert = p.db.insert(customers).values({
+    publicId,
+    email: input.email.trim(),
+    emailNormalized,
+    firstName: input.firstName ?? null,
+    lastName: input.lastName ?? null,
+    phone: input.phone ?? null,
+    locale: input.locale ?? null,
+    source,
+    createdAt: ctx.now,
+    updatedAt: ctx.now,
+  })
+  return [
+    (source === "checkout"
+      ? insert.onConflictDoNothing({ target: customers.emailNormalized })
+      : insert
+    ).toSQL(),
+    p.db
+      .insert(customerChannels)
+      .values({ customerId, channelId: input.channelId, createdAt: ctx.now })
+      .onConflictDoNothing()
+      .toSQL(),
+  ]
 }
 
 export type UpsertCheckoutCustomerResult = {
@@ -32,32 +73,9 @@ export async function upsertCheckoutCustomer(
 ): Promise<UpsertCheckoutCustomerResult> {
   const p = ctx.platform
   const emailNormalized = normalizeEmail(input.email)
-  const customerId = sql`(SELECT ${customers.id} FROM ${customers} WHERE ${customers.emailNormalized} = ${emailNormalized})`
   const generated = await insertWithPublicId(
     p,
-    (publicId) => [
-      p.db
-        .insert(customers)
-        .values({
-          publicId,
-          email: input.email.trim(),
-          emailNormalized,
-          firstName: input.firstName ?? null,
-          lastName: input.lastName ?? null,
-          phone: input.phone ?? null,
-          locale: input.locale ?? null,
-          source: "checkout",
-          createdAt: ctx.now,
-          updatedAt: ctx.now,
-        })
-        .onConflictDoNothing({ target: customers.emailNormalized })
-        .toSQL(),
-      p.db
-        .insert(customerChannels)
-        .values({ customerId, channelId: input.channelId, createdAt: ctx.now })
-        .onConflictDoNothing()
-        .toSQL(),
-    ],
+    (publicId) => newCustomerStatements(ctx, publicId, input, "checkout"),
     { prefix: "cus_" },
   )
   const [row] = await p.db

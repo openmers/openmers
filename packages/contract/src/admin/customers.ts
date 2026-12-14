@@ -2,6 +2,7 @@ import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
 import { pageSchema } from "../shared/pagination"
+import { adminCustomersCreate } from "./customerCreate"
 import { adminCustomersExportData } from "./customerExport"
 import { adminCustomersMerge, adminCustomersMergePreview } from "./customerMerge"
 import { adminCustomersTagsBulk } from "./customerTagsBulk"
@@ -10,10 +11,6 @@ import { adminCustomersTagsBulk } from "./customerTagsBulk"
 
 const id = z.string().min(1).max(64)
 const ok = z.literal(true)
-const cursorInput = z.object({
-  cursor: z.string().min(1).max(512).optional(),
-  limit: z.number().int().min(1).max(100).optional(),
-})
 
 export const adminCustomerSummarySchema = z.object({
   id: z.string(),
@@ -57,7 +54,9 @@ export const adminCustomersList = adminProcedure("customers:read")
     }),
   )
   .input(
-    cursorInput.extend({
+    z.object({
+      cursor: z.string().min(1).max(512).optional(),
+      limit: z.number().int().min(1).max(100).optional(),
       q: z.string().trim().max(100).optional(),
       state: z.enum(["active", "disabled", "anonymized"]).optional(),
       tag: z.string().trim().max(40).optional(),
@@ -237,6 +236,7 @@ const adminCustomersTags = {
 export const adminCustomers = {
   list: adminCustomersList,
   get: adminCustomersGet,
+  create: adminCustomersCreate,
   mergePreview: adminCustomersMergePreview,
   merge: adminCustomersMerge,
   anonymize: adminCustomersAnonymize,

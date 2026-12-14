@@ -3,6 +3,7 @@ import {
   adminExportCustomerData,
   anonymizeCustomer,
   clearBounce,
+  createAdminCustomer,
   getAdminCustomer,
   listAdminCustomers,
   mergeCustomers,
@@ -22,6 +23,7 @@ import { customerProfile, customerSummary } from "./view"
 
 const list = fromContract(contract.admin.customers.list)
 const get = fromContract(contract.admin.customers.get)
+const create = fromContract(contract.admin.customers.create)
 const anonymize = fromContract(contract.admin.customers.anonymize)
 const clearBounceRoute = fromContract(contract.admin.customers.clearBounce)
 const disable = fromContract(contract.admin.customers.disable)
@@ -56,6 +58,22 @@ export const customersRoutes = new Hono<RpcEnv>()
       customer.publicId,
     )
     return c.json({ customer: customerProfile(customer), manageable: denial === null }, 200)
+  })
+  .post("/create", create.guard, create.input, async (c) => {
+    const { email, firstName, lastName, phone } = c.req.valid("json")
+    const scope = customerCondition(await customerScope(c.var.rpc))
+    const { publicId } = await createAdminCustomer(
+      c.var.rpc.ctx,
+      {
+        email,
+        channelId: c.var.rpc.ctx.channel.id,
+        firstName: firstName || null,
+        lastName: lastName || null,
+        phone: phone || null,
+      },
+      scope,
+    )
+    return c.json({ ok: true as const, id: publicId }, 200)
   })
   .post("/mergePreview", mergePreview.guard, mergePreview.input, async (c) => {
     const input = c.req.valid("json")

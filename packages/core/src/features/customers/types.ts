@@ -5,6 +5,7 @@ import { DomainError, registerDomainStatus } from "../../errors"
 export type CustomerErrorCode =
   | "INVALID_INPUT"
   | "NOT_FOUND"
+  | "FORBIDDEN"
   | "CONFLICT"
   | "LEGAL_HOLD"
   | "LIMIT_EXCEEDED"
@@ -16,6 +17,7 @@ export type CustomerErrorCode =
 const CUSTOMER_STATUS = {
   INVALID_INPUT: 400,
   NOT_FOUND: 404,
+  FORBIDDEN: 403,
   CONFLICT: 409,
   LEGAL_HOLD: 409,
   LIMIT_EXCEEDED: 409,

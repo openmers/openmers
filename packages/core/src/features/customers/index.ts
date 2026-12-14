@@ -29,6 +29,7 @@ export {
 } from "./admin/anonymizePreconditions"
 export type { ReservationReleaser } from "./admin/anonymizeReservations"
 export { type ClearBounceInput, clearBounce } from "./admin/clearBounce"
+export { type CreateAdminCustomerInput, createAdminCustomer } from "./admin/createCustomer"
 export {
   type AdminCustomerOrder,
   type AdminCustomerProfile,
