@@ -3,7 +3,7 @@ import { CatalogError, createProduct, deleteProduct, upsertMany } from "@openmer
 import { Hono } from "hono"
 import { fromContract } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
-import { productDenial, productScope, productUpdateGate } from "./access"
+import { productCondition, productDenial, productScope, productUpdateGate } from "./access"
 
 const createMany = fromContract(contract.admin.products.createMany)
 const upsert = fromContract(contract.admin.products.upsertMany)
@@ -16,9 +16,10 @@ const removeMany = fromContract(contract.admin.products.deleteMany)
 export const bulkRoutes = new Hono<RpcEnv>()
   .post("/createMany", createMany.guard, createMany.input, async (c) => {
     const results = []
+    const scope = await productCondition(c.var.rpc)
     for (const [index, item] of c.req.valid("json").items.entries()) {
       try {
-        const created = await createProduct(c.var.rpc.ctx, item)
+        const created = await createProduct(c.var.rpc.ctx, item, scope)
         results.push({ ok: true as const, index, value: { ok: true as const, ...created } })
       } catch (error) {
         if (!(error instanceof CatalogError)) throw error
@@ -32,6 +33,7 @@ export const bulkRoutes = new Hono<RpcEnv>()
       c.var.rpc.ctx,
       c.req.valid("json").items,
       await productUpdateGate(c.var.rpc, contract.admin.products.upsertMany),
+      await productCondition(c.var.rpc),
     )
     return c.json(
       results.map((result) =>

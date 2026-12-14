@@ -1,5 +1,6 @@
 import { taxCategories } from "@openmers/db"
 import { inArray } from "drizzle-orm"
+import { newProductInScope, type ProductScope } from "../products/scopeGuard"
 import {
   type CatalogCtx,
   CatalogError,
@@ -38,6 +39,7 @@ async function planOne(
   ctx: CatalogCtx,
   entry: CreateProductInput,
   mayUpdate?: (publicId: string) => Promise<boolean>,
+  mayCreate?: () => Promise<boolean>,
 ): Promise<Omit<Extract<ProductUpsertPreviewResult, { ok: true }>, "index" | "ok">> {
   const sku = entry.variants[0]?.sku.trim()
   if (!sku) throw new CatalogError("INVALID_INPUT", "at least one variant and an SKU are required")
@@ -46,6 +48,9 @@ async function planOne(
   if (!row) {
     // Only a create writes variants; an update leaves the stored variants untouched.
     await assertTaxCategories(ctx, entry)
+    if (mayCreate && !(await mayCreate())) {
+      throw new CatalogError("FORBIDDEN", "the product would be outside your access policy")
+    }
     return { status: "created", publicId: null, version: null }
   }
   if (mayUpdate && !(await mayUpdate(row.publicId))) {
@@ -64,11 +69,14 @@ async function planOne(
  * Read-only counterpart of `upsertMany`: resolves the natural key and computes the same
  * created/updated/unchanged decision, but never calls `createProduct` or `updateProduct`. The plan can
  * still differ from the write for data the write validates later (for example a taken slug or SKU).
+ * `scope` refuses a new row the write would refuse; every new product gets the same links, so it is
+ * checked once per call.
  */
 export async function previewUpsertMany(
   ctx: CatalogCtx,
   entries: readonly CreateProductInput[],
   mayUpdate?: (publicId: string) => Promise<boolean>,
+  scope?: ProductScope,
 ): Promise<ProductUpsertPreviewResult[]> {
   if (entries.length === 0 || entries.length > UPSERT_MAX_ENTRIES) {
     throw new CatalogError(
@@ -76,10 +84,12 @@ export async function previewUpsertMany(
       `entry count must be between 1 and ${UPSERT_MAX_ENTRIES}`,
     )
   }
+  let allowed: Promise<boolean> | undefined
+  const mayCreate = scope && (() => (allowed ??= newProductInScope(ctx, scope)))
   const results: ProductUpsertPreviewResult[] = []
   for (const [index, entry] of entries.entries()) {
     try {
-      results.push({ index, ok: true, ...(await planOne(ctx, entry, mayUpdate)) })
+      results.push({ index, ok: true, ...(await planOne(ctx, entry, mayUpdate, mayCreate)) })
     } catch (error) {
       if (!(error instanceof CatalogError)) throw error
       results.push({ index, ok: false, code: error.code, message: error.message })

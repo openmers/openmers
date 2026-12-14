@@ -17,9 +17,10 @@ import { assertOptionCombinations } from "./assertOptionCombinations"
 import {
   insertProductFacetValues,
   insertVariantFacetValues,
-  resolveFacetValueIds,
+  resolveOptionalFacetValueIds,
 } from "./facetValues"
 import { resolveCreateTranslations } from "./resolveSlug"
+import { type ProductScope, scopeGuardStatement } from "./scopeGuard"
 import {
   assertUniqueLangs,
   assertUniqueOptionValues,
@@ -42,6 +43,7 @@ import { auditActorOf, type CatalogCtx, type CreateProductInput } from "./types"
 export async function createProduct(
   ctx: CatalogCtx,
   input: CreateProductInput,
+  scope?: ProductScope,
 ): Promise<{ publicId: string; version: number }> {
   const p = ctx.platform
   assertHasVariant(input.variants)
@@ -50,18 +52,15 @@ export async function createProduct(
   assertOptionCombinations(options, input.variants)
   for (const variant of input.variants) assertUniqueOptionValues(variant.optionValues)
   // Validate all facet values before any write; a new product has no attached values to keep.
-  const productFacetValueIds =
-    input.facetValues === undefined
-      ? null
-      : await resolveFacetValueIds(p.db, input.facetValues, ctx.channel.id)
+  const productFacetValueIds = await resolveOptionalFacetValueIds(
+    p.db,
+    input.facetValues,
+    ctx.channel.id,
+  )
   // Manual slugs are normalized; missing ones are generated from the name with a suffix.
   const translations = await resolveCreateTranslations(p.db, input.translations)
   const variantFacetValueIds = await Promise.all(
-    input.variants.map((variant) =>
-      variant.facetValues === undefined
-        ? Promise.resolve(null)
-        : resolveFacetValueIds(p.db, variant.facetValues, ctx.channel.id),
-    ),
+    input.variants.map((v) => resolveOptionalFacetValueIds(p.db, v.facetValues, ctx.channel.id)),
   )
 
   const build = (productPublicId: string): AtomicStatement[] => {
@@ -234,6 +233,7 @@ export async function createProduct(
       ),
     )
     stmts.push(enqueueStatement(p.db, reindexJob(productPublicId, ctx.requestId), ctx.now))
+    if (scope) stmts.push(scopeGuardStatement(productPublicId, scope, ctx.now))
     return stmts
   }
 

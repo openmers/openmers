@@ -11,7 +11,7 @@ import { Hono } from "hono"
 import { fromContract } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
 import { adminScope } from "../accessScope"
-import { assertProductAccess } from "./access"
+import { assertProductAccess, productCondition } from "./access"
 import { bulkRoutes } from "./bulk"
 import { digitalRoutes } from "./digital"
 import { importRoutes } from "./importCsv"
@@ -50,7 +50,8 @@ export const productsRoutes = new Hono<RpcEnv>()
     return c.json(product, 200)
   })
   .post("/create", create.guard, create.input, async (c) => {
-    const created = await createProduct(c.var.rpc.ctx, c.req.valid("json"))
+    const scope = await productCondition(c.var.rpc)
+    const created = await createProduct(c.var.rpc.ctx, c.req.valid("json"), scope)
     return c.json({ ok: true as const, ...created }, 200)
   })
   .post("/update", update.guard, update.input, async (c) => {
@@ -62,7 +63,8 @@ export const productsRoutes = new Hono<RpcEnv>()
   .post("/duplicate", duplicate.guard, duplicate.input, async (c) => {
     const { publicId } = c.req.valid("json")
     await assertProductAccess(c.var.rpc, contract.admin.products.duplicate, "products", publicId)
-    const created = await duplicateProduct(c.var.rpc.ctx, { publicId })
+    const scope = await productCondition(c.var.rpc)
+    const created = await duplicateProduct(c.var.rpc.ctx, { publicId }, scope)
     return c.json({ ok: true as const, ...created }, 200)
   })
   .post("/delete", remove.guard, remove.input, async (c) => {

@@ -9,7 +9,7 @@ import {
 import { Hono } from "hono"
 import { fromContract } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
-import { productUpdateGate } from "./access"
+import { productCondition, productUpdateGate } from "./access"
 
 const importCsv = fromContract(contract.admin.products.importCsv)
 
@@ -82,9 +82,10 @@ export const importRoutes = new Hono<RpcEnv>().post(
 
     if (inputs.length > 0) {
       const mayUpdate = await productUpdateGate(c.var.rpc, contract.admin.products.importCsv)
+      const scope = await productCondition(c.var.rpc)
       const results = dryRun
-        ? await previewUpsertMany(c.var.rpc.ctx, inputs, mayUpdate)
-        : await upsertMany(c.var.rpc.ctx, inputs, mayUpdate)
+        ? await previewUpsertMany(c.var.rpc.ctx, inputs, mayUpdate, scope)
+        : await upsertMany(c.var.rpc.ctx, inputs, mayUpdate, scope)
       const firstLines = new Map<string, number>()
       for (const result of results) {
         const line = lines[result.index] ?? 1

@@ -203,6 +203,10 @@ export function mapWriteError(error: unknown): never {
   if (/NOT NULL/i.test(message) && /tax_category_id/i.test(message)) {
     throw new CatalogError("INVALID_INPUT", "tax category not found")
   }
+  // `scopeGuardStatement` failed: the new product is outside the caller's record policy.
+  if (/NOT NULL/i.test(message) && /products\.public_id/i.test(message)) {
+    throw new CatalogError("FORBIDDEN", "the product would be outside your access policy")
+  }
   if (/NOT NULL/i.test(message) && /option_(value_)?id/i.test(message)) {
     throw new CatalogError("INVALID_INPUT", "option or option value not found")
   }

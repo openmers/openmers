@@ -3,10 +3,11 @@ import { DomainError, registerDomainStatus } from "../../../errors"
 import type { AuditActor } from "../../audit"
 
 /** Expected catalog errors are returned as typed errors carrying a `code`, not as values. */
-export type CatalogErrorCode = "INVALID_INPUT" | "NOT_FOUND" | "CONFLICT"
+export type CatalogErrorCode = "INVALID_INPUT" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT"
 
 const CATALOG_STATUS = {
   INVALID_INPUT: 400,
+  FORBIDDEN: 403,
   NOT_FOUND: 404,
   CONFLICT: 409,
 } as const satisfies Record<CatalogErrorCode, number>

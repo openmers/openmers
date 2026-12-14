@@ -1,4 +1,5 @@
 import { createProduct } from "../products/createProduct"
+import type { ProductScope } from "../products/scopeGuard"
 import {
   type CatalogCtx,
   CatalogError,
@@ -35,12 +36,13 @@ async function upsertOne(
   ctx: CatalogCtx,
   entry: CreateProductInput,
   mayUpdate?: (publicId: string) => Promise<boolean>,
+  scope?: ProductScope,
 ): Promise<{ status: ProductUpsertStatus; publicId: string; version: number }> {
   const sku = entry.variants[0]?.sku.trim()
   if (!sku) throw new CatalogError("INVALID_INPUT", "at least one variant and an SKU are required")
 
   const row = await findBySku(ctx, sku)
-  if (!row) return { status: "created", ...(await createProduct(ctx, entry)) }
+  if (!row) return { status: "created", ...(await createProduct(ctx, entry, scope)) }
   // The caller's record-channel check; a product it may not write is reported as missing.
   if (mayUpdate && !(await mayUpdate(row.publicId))) {
     throw new CatalogError("NOT_FOUND", "product not found")
@@ -62,12 +64,13 @@ async function upsertOne(
  * Product upsert by primary variant SKU: missing -> `createProduct`, found and identical -> no write,
  * found and changed -> `updateProduct`. One request, one result per entry (same index order), and a
  * bad entry reports its typed code without aborting the rest of the batch. `mayUpdate` rejects a found
- * product before it is compared or written.
+ * product before it is compared or written; `scope` refuses a create outside it (`createProduct`).
  */
 export async function upsertMany(
   ctx: CatalogCtx,
   entries: readonly CreateProductInput[],
   mayUpdate?: (publicId: string) => Promise<boolean>,
+  scope?: ProductScope,
 ): Promise<ProductUpsertResult[]> {
   if (entries.length === 0 || entries.length > UPSERT_MAX_ENTRIES) {
     throw new CatalogError(
@@ -78,7 +81,7 @@ export async function upsertMany(
   const results: ProductUpsertResult[] = []
   for (const [index, entry] of entries.entries()) {
     try {
-      results.push({ index, ok: true, ...(await upsertOne(ctx, entry, mayUpdate)) })
+      results.push({ index, ok: true, ...(await upsertOne(ctx, entry, mayUpdate, scope)) })
     } catch (error) {
       if (!(error instanceof CatalogError)) throw error
       results.push({ index, ok: false, code: error.code, message: error.message })

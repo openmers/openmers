@@ -89,6 +89,15 @@ export async function resolveFacetValueIds(
   return ids
 }
 
+/** `resolveFacetValueIds` for a create's optional list: `null` when none is given. */
+export async function resolveOptionalFacetValueIds(
+  db: Db,
+  refs: readonly FacetValueInput[] | undefined,
+  channelId: number,
+): Promise<number[] | null> {
+  return refs === undefined ? null : resolveFacetValueIds(db, refs, channelId)
+}
+
 /** Facet values currently attached to one product (identity set for the "may be kept" rule). */
 export async function productAttachedFacetValueIds(
   db: Db,

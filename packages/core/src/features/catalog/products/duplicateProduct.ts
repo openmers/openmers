@@ -10,6 +10,7 @@ import {
   copyProductLinkStatements,
   copyVariantLinkStatements,
 } from "./duplicateStatements"
+import { type ProductScope, scopeGuardStatement } from "./scopeGuard"
 import {
   mapWriteError,
   productChannelStatements,
@@ -28,6 +29,7 @@ import { auditActorOf, type CatalogCtx, CatalogError } from "./types"
 export async function duplicateProduct(
   ctx: CatalogCtx,
   input: { publicId: string },
+  scope?: ProductScope,
 ): Promise<{ publicId: string; version: number }> {
   const db = ctx.platform.db
   const source = (
@@ -147,6 +149,7 @@ export async function duplicateProduct(
       ),
     )
     stmts.push(enqueueStatement(db, reindexJob(publicId, ctx.requestId), ctx.now))
+    if (scope) stmts.push(scopeGuardStatement(publicId, scope, ctx.now))
     return stmts
   }
 
