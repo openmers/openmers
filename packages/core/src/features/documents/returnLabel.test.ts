@@ -28,6 +28,7 @@ const order = (over: Partial<OrderView> = {}): OrderView => ({
   shippingTotal: 0,
   stockException: false,
   hasPersonalization: false,
+  tags: [],
   placedAt: Date.UTC(2025, 0, 2),
   lang: "en",
   shippingAddress: { firstName: "Ada", lastName: "Lovelace", city: "London" },

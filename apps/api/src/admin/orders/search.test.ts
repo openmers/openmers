@@ -55,5 +55,6 @@ describe("admin order search", () => {
       assertNoFullScan(h.sqlite.write, listOrdersQuery({ channelId: 1, q: "a_b", searchEmail }))
     }
     assertNoFullScan(h.sqlite.write, listOrdersQuery({ channelId: 1, from: 1, to: 2 }))
+    assertNoFullScan(h.sqlite.write, listOrdersQuery({ channelId: 1, tag: "vip" }))
   })
 })

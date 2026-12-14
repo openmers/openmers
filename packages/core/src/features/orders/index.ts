@@ -82,6 +82,21 @@ export {
   type OrderStepStatus,
   type OrderStepView,
 } from "./steps/listOrderSteps"
+export {
+  BULK_TAG_MAX_ORDERS,
+  type BulkTagOrdersInput,
+  type BulkTagOrdersResult,
+  bulkTagOrders,
+} from "./tags/bulk"
+export {
+  type AddOrderTagInput,
+  addOrderTag,
+  type RemoveOrderTagInput,
+  removeOrderTag,
+} from "./tags/mutations"
+export { normalizeOrderTag, ORDER_TAG_LIMIT, ORDER_TAG_MAX_LENGTH } from "./tags/normalize"
+export { countOrderTags, hasOrderTag, listOrderTags } from "./tags/read"
+export { type OrderTagCtx, OrderTagError, type OrderTagErrorCode } from "./tags/types"
 export { applyTransition, type TransitionInput } from "./transitions/applyTransition"
 export {
   type OrderAdminCtx,

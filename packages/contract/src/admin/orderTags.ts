@@ -1,0 +1,60 @@
+import { z } from "zod"
+import { adminProcedure } from "../shared/adminProcedure"
+import { agentTool } from "../shared/agentTool"
+import { orderSummarySchema, orderViewSchema } from "../shop/orders"
+
+// Admin order tags (07-siparis): orders:write, channel-scoped, every write audited.
+
+const id = z.string().min(1).max(64)
+const ok = z.literal(true)
+const tagValue = z.string().trim().min(1).max(64)
+
+/** Admin order reads add the order's tags; the shop schemas leave them out. */
+export const adminOrderSummarySchema = orderSummarySchema.extend({
+  tags: z.array(z.string()),
+})
+export const adminOrderViewSchema = orderViewSchema.extend({
+  tags: z.array(z.string()),
+})
+
+export const adminOrdersTagsAdd = adminProcedure("orders:write")
+  .meta(
+    agentTool({
+      risk: "write",
+      summary: "Add a tag to an order (trimmed, lowercase, idempotent).",
+    }),
+  )
+  .input(z.object({ orderId: id, tag: tagValue }))
+  .output(z.object({ ok, added: z.boolean() }))
+
+export const adminOrdersTagsRemove = adminProcedure("orders:write")
+  .meta(agentTool({ risk: "write", summary: "Remove a tag from an order (idempotent)." }))
+  .input(z.object({ orderId: id, tag: tagValue }))
+  .output(z.object({ ok, removed: z.boolean() }))
+
+const tagCount = z.number().int().nonnegative()
+
+export const adminOrdersTagsBulk = adminProcedure("orders:write")
+  .meta(
+    agentTool({
+      risk: "write",
+      summary:
+        "Add or remove one tag on up to 100 orders (idempotent); returns changed/unchanged/missing/skipped counts.",
+    }),
+  )
+  .input(
+    z.object({
+      tag: tagValue,
+      action: z.enum(["add", "remove"]),
+      orderIds: z.array(id).min(1).max(100),
+    }),
+  )
+  .output(
+    z.object({ changed: tagCount, unchanged: tagCount, missing: tagCount, skipped: tagCount }),
+  )
+
+export const adminOrdersTags = {
+  add: adminOrdersTagsAdd,
+  remove: adminOrdersTagsRemove,
+  bulk: adminOrdersTagsBulk,
+}

@@ -10,6 +10,7 @@ import {
   DataTableTable,
   DataTableToolbar,
   Heading,
+  Input,
   Select,
   SelectContent,
   SelectItem,
@@ -30,12 +31,14 @@ import { meQuery } from "../../lib/session"
 import { statusLabel } from "../../lib/statusLabel"
 import { useCursorPages } from "../../lib/useCursorPages"
 import { MethodMismatchesCard } from "./MethodMismatches"
+import { type OrderBulkTagAction, OrderBulkTagDialog } from "./OrderBulkTagDialog"
 import { OrderCreateDialog } from "./OrderCreateDialog"
 import { type DayRange, OrderDateRange, rangeInput } from "./OrderDateRange"
 import { PendingTransfersCard } from "./PendingTransfersCard"
 
 const PAGE_SIZE = 20
 const MAX_BATCH = 50
+const MAX_TAG_BATCH = 100
 const ALL = "all"
 const STATES = ["placed", "completed", "cancelled"] as const
 type OrderState = (typeof STATES)[number]
@@ -90,6 +93,8 @@ export function OrdersPage() {
   const [selection, setSelection] = useState<DataTableRowSelectionState>({})
   const selectedIds = Object.keys(selection)
   const [q, setQ] = useState("")
+  const [tag, setTag] = useState("")
+  const [bulkAction, setBulkAction] = useState<OrderBulkTagAction | null>(null)
   const [state, setState] = useState<OrderState | undefined>()
   const [range, setRange] = useState<DayRange>({})
   const { can } = usePermissions()
@@ -102,6 +107,7 @@ export function OrdersPage() {
         limit: PAGE_SIZE,
         q: q.trim() || undefined,
         state,
+        tag: tag.trim() || undefined,
         ...rangeInput(range, timezone),
       },
     }),
@@ -134,6 +140,8 @@ export function OrdersPage() {
     onRowClick: (_event, row) => navigate({ to: "/orders/$orderId", params: { orderId: row.id } }),
   })
   const canPrint = selectedIds.length > 0 && selectedIds.length <= MAX_BATCH
+  const canWrite = can("orders:write")
+  const canTag = canWrite && selectedIds.length > 0 && selectedIds.length <= MAX_TAG_BATCH
 
   return (
     <div className="flex flex-col gap-6">
@@ -162,6 +170,16 @@ export function OrdersPage() {
               ))}
             </SelectContent>
           </Select>
+          <Input
+            className="w-36"
+            aria-label="Tag filter"
+            placeholder="Tag"
+            value={tag}
+            onChange={(event) => {
+              setTag(event.target.value)
+              pages.reset()
+            }}
+          />
           <OrderDateRange
             value={range}
             onChange={(next) => {
@@ -183,7 +201,29 @@ export function OrdersPage() {
           >
             Print packing slips{selectedIds.length > 0 ? ` (${selectedIds.length})` : ""}
           </Button>
-          {can("orders:write") ? <OrderCreateDialog /> : null}
+          {canWrite ? (
+            <>
+              <Button
+                type="button"
+                size="small"
+                variant="secondary"
+                disabled={!canTag}
+                onClick={() => setBulkAction("add")}
+              >
+                Add tag{selectedIds.length > 0 ? ` (${selectedIds.length})` : ""}
+              </Button>
+              <Button
+                type="button"
+                size="small"
+                variant="secondary"
+                disabled={!canTag}
+                onClick={() => setBulkAction("remove")}
+              >
+                Remove tag
+              </Button>
+            </>
+          ) : null}
+          {canWrite ? <OrderCreateDialog /> : null}
         </DataTableToolbar>
         {query.error ? (
           <Alert variant="error" className="m-6">
@@ -196,6 +236,12 @@ export function OrdersPage() {
         )}
         <DataTablePagination />
       </DataTable>
+      <OrderBulkTagDialog
+        action={bulkAction}
+        orderIds={selectedIds}
+        onClose={() => setBulkAction(null)}
+        onDone={() => setSelection({})}
+      />
     </div>
   )
 }

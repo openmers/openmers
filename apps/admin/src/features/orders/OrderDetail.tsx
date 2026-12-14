@@ -25,6 +25,7 @@ import { MethodMismatchAlert } from "./MethodMismatches"
 import { NotesSection } from "./NotesSection"
 import { OrderActions } from "./OrderActions"
 import { OrderSteps } from "./OrderSteps"
+import { OrderTags } from "./OrderTags"
 import { ReturnsPanel } from "./ReturnsPanel"
 
 /** Order view with its money actions (cancel, capture), notes, documents and fulfillment. */
@@ -119,6 +120,7 @@ export function OrderDetail({ id }: { id: string }) {
           ))}
         </dl>
       </Container>
+      <OrderTags id={order.id} tags={order.tags} />
       <EditItemsPanel order={order} />
       <DocumentsSection orderId={order.id} />
       <DownloadsSection orderId={order.id} />

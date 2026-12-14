@@ -63,6 +63,11 @@ export const commerceRpc = {
     entitlements: {
       list: procedure(["admin", "orders", "entitlements", "list"], orders.entitlements.list),
     },
+    tags: {
+      add: procedure(["admin", "orders", "tags", "add"], orders.tags.add),
+      remove: procedure(["admin", "orders", "tags", "remove"], orders.tags.remove),
+      bulk: procedure(["admin", "orders", "tags", "bulk"], orders.tags.bulk),
+    },
   },
   reports: {
     key: () => [["admin", "reports"]],

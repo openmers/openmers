@@ -35,6 +35,8 @@ export type ListOrdersInput = {
   to?: number
   /** Only orders whose `updated_at` is at or after this epoch ms (changed recently). */
   updatedSince?: number
+  /** Exact tag match through `order_tags_tag_idx`; trimmed + lowercased. */
+  tag?: string
   cursor?: string
   limit?: number
   /** Admin record-level policy; absent means an unrestricted shop/owner query. */
@@ -88,6 +90,10 @@ export function listOrdersQuery(input: ListOrdersInput): AtomicStatement {
   if (input.from !== undefined) where.push(sql`"placed_at" >= ${input.from}`)
   if (input.to !== undefined) where.push(sql`"placed_at" < ${input.to}`)
   if (input.updatedSince !== undefined) where.push(sql`"updated_at" >= ${input.updatedSince}`)
+  const tag = input.tag?.trim().toLowerCase()
+  if (tag) {
+    where.push(sql`"id" IN (SELECT "order_id" FROM "order_tags" WHERE "tag" = ${tag})`)
+  }
   const term = input.q?.trim().slice(0, 100)
   if (term) {
     const escaped = escapeLike(term)
@@ -122,6 +128,23 @@ export async function listOrders(
   const [rows = []] = await p.batch([listOrdersQuery(input)])
   const page = rows.slice(0, limit)
   const last = page[page.length - 1]
+  const tagRows =
+    page.length === 0
+      ? []
+      : ((
+          await p.batch([
+            sqlStatement(sql`SELECT "order_id", "tag" FROM "order_tags"
+              WHERE "order_id" IN (${sql.join(
+                page.map((r) => sql`${Number(r.id)}`),
+                sql`, `,
+              )}) ORDER BY "tag"`),
+          ])
+        )[0] ?? [])
+  const tagsByOrder = new Map<number, string[]>()
+  for (const t of tagRows) {
+    const id = Number(t.order_id)
+    tagsByOrder.set(id, [...(tagsByOrder.get(id) ?? []), String(t.tag)])
+  }
   return {
     items: page.map((r) => ({
       publicId: String(r.public_id),
@@ -134,6 +157,7 @@ export async function listOrders(
       hasPersonalization: Number(r.has_personalization) === 1,
       stockException: Number(r.stock_exception) === 1,
       placedAt: Number(r.placed_at),
+      tags: tagsByOrder.get(Number(r.id)) ?? [],
     })),
     nextCursor:
       rows.length > limit && last ? encode([Number(last.placed_at), Number(last.id)]) : null,

@@ -1,5 +1,13 @@
 import { sql } from "drizzle-orm"
-import { check, index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core"
+import {
+  check,
+  index,
+  integer,
+  primaryKey,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from "drizzle-orm/sqlite-core"
 import { adminUsers } from "./admin-auth"
 import { checkoutReservations } from "./cart"
 import { channels } from "./channels"
@@ -121,6 +129,20 @@ const orderId = () =>
   integer("order_id")
     .notNull()
     .references(() => orders.id)
+
+// admin-only labels on an order; trimmed, lowercase, at most 20 per order (application rule)
+export const orderTags = sqliteTable(
+  "order_tags",
+  {
+    orderId: orderId(),
+    tag: text("tag").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ name: "order_tags_pk", columns: [t.orderId, t.tag] }),
+    index("order_tags_tag_idx").on(t.tag),
+  ],
+)
 
 // append-only; no CHECK on kind (a built-in app hook writes its own kind)
 export const orderEvents = sqliteTable(

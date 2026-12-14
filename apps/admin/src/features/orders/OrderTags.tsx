@@ -1,0 +1,81 @@
+import { Badge, Button, Container, Heading, Input, Text, toast } from "@openmers/ui"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { useState } from "react"
+import { rpc } from "../../lib/api"
+import { toApiError } from "../../lib/apiError"
+import { usePermissions } from "../../lib/permissions"
+
+/** Order tags: chips with remove, plus an add field. Writes only with `orders:write`. */
+export function OrderTags({ id, tags = [] }: { id: string; tags?: string[] }) {
+  const { can } = usePermissions()
+  const canWrite = can("orders:write")
+  const queryClient = useQueryClient()
+  const [draft, setDraft] = useState("")
+  const invalidate = () =>
+    void queryClient.invalidateQueries({
+      queryKey: rpc.admin.orders.get.key({ input: { id } }),
+    })
+  const onError = (error: unknown) => toast.error(toApiError(error).message)
+
+  const add = useMutation({
+    mutationFn: () => rpc.admin.orders.tags.add({ orderId: id, tag: draft }),
+    onSuccess: () => {
+      setDraft("")
+      invalidate()
+    },
+    onError,
+  })
+  const remove = useMutation({
+    mutationFn: (tag: string) => rpc.admin.orders.tags.remove({ orderId: id, tag }),
+    onSuccess: invalidate,
+    onError,
+  })
+
+  return (
+    <Container className="flex flex-col gap-2 px-0">
+      <Heading level="h3">Tags</Heading>
+      <div className="flex flex-wrap items-center gap-2">
+        {tags.length === 0 ? (
+          <Text size="small" className="text-muted-foreground">
+            No tags yet.
+          </Text>
+        ) : null}
+        {tags.map((tag) => (
+          <div key={tag} className="flex items-center gap-1">
+            <Badge size="2xsmall">{tag}</Badge>
+            {canWrite ? (
+              <Button
+                type="button"
+                size="small"
+                variant="secondary"
+                aria-label={`Remove tag ${tag}`}
+                disabled={remove.isPending}
+                onClick={() => remove.mutate(tag)}
+              >
+                Remove
+              </Button>
+            ) : null}
+          </div>
+        ))}
+      </div>
+      {canWrite ? (
+        <div className="flex items-end gap-2">
+          <Input
+            aria-label="New order tag"
+            placeholder="e.g. urgent"
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+          />
+          <Button
+            type="button"
+            size="small"
+            disabled={add.isPending || draft.trim().length === 0}
+            onClick={() => add.mutate()}
+          >
+            Add tag
+          </Button>
+        </div>
+      ) : null}
+    </Container>
+  )
+}

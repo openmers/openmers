@@ -47,6 +47,8 @@ export type OrderView = {
   stockException: boolean
   hasPersonalization: boolean
   placedAt: number
+  /** Admin labels; sorted alphabetically. */
+  tags: string[]
   /** Order language; documents fall back to `en`. */
   lang: string
   /** Address snapshot copied at checkout; `null` when the order has no shipping address. */
@@ -84,7 +86,7 @@ export async function getOrder(
     table: orders,
     where: filters,
   }).where
-  const [rows = [], lines = [], payments = [], fulfillments = []] = await p.batch([
+  const [rows = [], lines = [], payments = [], fulfillments = [], tags = []] = await p.batch([
     sqlStatement(sql`SELECT "orders".* FROM "orders" WHERE ${where ?? sql`1 = 1`}`),
     sqlStatement(sql`SELECT l."public_id", l."name", l."sku", l."quantity",
         l."unit_price_net", l."unit_price_gross", l."personalization",
@@ -98,6 +100,8 @@ export async function getOrder(
     sqlStatement(sql`SELECT f."state", f."carrier", f."tracking_number", f."delivered_at"
       FROM "fulfillments" f JOIN "orders" ON "orders"."id" = f."order_id"
       WHERE ${where ?? sql`1 = 1`} ORDER BY f."id"`),
+    sqlStatement(sql`SELECT t."tag" FROM "order_tags" t JOIN "orders" ON "orders"."id" = t."order_id"
+      WHERE ${where ?? sql`1 = 1`} ORDER BY t."tag"`),
   ])
   const o = rows[0]
   if (!o) return null
@@ -116,6 +120,7 @@ export async function getOrder(
     stockException: Number(o.stock_exception) === 1,
     hasPersonalization: Number(o.has_personalization) === 1,
     placedAt: Number(o.placed_at),
+    tags: tags.map((t) => String(t.tag)),
     lang: String(o.lang),
     shippingAddress: json(o.shipping_address),
     lines: lines.map((l) => ({

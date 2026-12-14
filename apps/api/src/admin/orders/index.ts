@@ -29,6 +29,7 @@ import { adminCtx } from "../commerceCtx"
 import { customerCondition, customerScope } from "../customers/access"
 import { assertOrderAccess } from "../orderAccess"
 import { orderCreateRoutes } from "./create"
+import { orderTagsRoutes } from "./tags"
 
 const list = fromContract(contract.admin.orders.list)
 const get = fromContract(contract.admin.orders.get)
@@ -236,4 +237,5 @@ export const ordersRoutes = new Hono<RpcEnv>()
     )
     return c.json({ items }, 200)
   })
+  .route("/tags", orderTagsRoutes)
   .route("/", orderCreateRoutes)

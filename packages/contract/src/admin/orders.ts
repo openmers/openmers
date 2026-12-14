@@ -2,10 +2,11 @@ import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
 import { pageSchema } from "../shared/pagination"
-import { orderCursorInput, orderSummarySchema, orderViewSchema } from "../shop/orders"
+import { orderCursorInput } from "../shop/orders"
 import { adminOrdersAmend, adminOrdersAmendPreview } from "./orderAmendment"
 import { adminOrdersCreate, adminOrdersCreateOptions } from "./orderCreate"
 import { adminOrdersEntitlementsList } from "./orderEntitlements"
+import { adminOrderSummarySchema, adminOrdersTags, adminOrderViewSchema } from "./orderTags"
 
 export * from "./orderAmendment"
 export * from "./orderCreate"
@@ -37,13 +38,15 @@ export const adminOrdersList = adminProcedure("orders:read")
         to: z.number().int().min(0).optional(),
         /** Only orders changed at or after this epoch ms (`updated_at`). */
         updatedSince: z.number().int().min(0).optional(),
+        /** Exact tag on the order (trimmed, lowercase). */
+        tag: z.string().trim().max(64).optional(),
       })
       .refine((v) => v.from === undefined || v.to === undefined || v.from <= v.to, {
         message: "from must not be after to",
         path: ["from"],
       }),
   )
-  .output(pageSchema(orderSummarySchema))
+  .output(pageSchema(adminOrderSummarySchema))
 
 /** A refused capture/release/pending event whose payment method differs from the checkout's. */
 export const methodMismatchSchema = z.object({
@@ -65,7 +68,7 @@ export const adminOrdersGet = adminProcedure("orders:read")
     }),
   )
   .input(z.object({ id }))
-  .output(z.object({ order: orderViewSchema, paymentWarnings: z.array(methodMismatchSchema) }))
+  .output(z.object({ order: adminOrderViewSchema, paymentWarnings: z.array(methodMismatchSchema) }))
 
 /** Cancellation has its own endpoint (stock release + refunds). */
 export const adminOrdersTransition = adminProcedure("orders:write")
@@ -233,6 +236,7 @@ export const adminOrders = {
   amend: adminOrdersAmend,
   notes: adminOrdersNotes,
   entitlements: { list: adminOrdersEntitlementsList },
+  tags: adminOrdersTags,
 }
 
 export const adminPayments = {
