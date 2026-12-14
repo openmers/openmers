@@ -61,3 +61,39 @@ export const companyMembers = sqliteTable(
     check("company_members_role_ck", sql`${t.role} IN ('admin', 'buyer', 'approver', 'viewer')`),
   ],
 )
+
+export const companyAddressTypes = ["shipping", "billing"] as const
+export type CompanyAddressType = (typeof companyAddressTypes)[number]
+
+// Shared company address book (02-sirket-hesaplari §1): open to every member, written by company admins.
+// Address text can be personal data, so audits store ids and type only.
+export const companyAddresses = sqliteTable(
+  "company_addresses",
+  {
+    id: integer("id").primaryKey(),
+    publicId: publicId(),
+    companyId: integer("company_id")
+      .notNull()
+      .references(() => companies.id),
+    type: text("type", { enum: companyAddressTypes }).notNull(),
+    label: text("label"),
+    contactName: text("contact_name"),
+    addressLine1: text("address_line1").notNull(),
+    addressLine2: text("address_line2"),
+    city: text("city").notNull(),
+    region: text("region"),
+    district: text("district"),
+    postalCode: text("postal_code"),
+    // ISO 3166-1 alpha-2
+    country: text("country").notNull(),
+    phone: text("phone"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex("company_addresses_public_id_uq").on(t.publicId),
+    index("company_addresses_company_idx").on(t.companyId),
+    check("company_addresses_type_ck", sql`${t.type} IN ('shipping', 'billing')`),
+    check("company_addresses_country_ck", sql`length(${t.country}) = 2`),
+  ],
+)

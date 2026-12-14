@@ -18,6 +18,7 @@ import { type ReactNode, useState } from "react"
 import { rpc } from "../../lib/api"
 import { apiErrorCode, toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { CompanyAddresses } from "./CompanyAddresses"
 import { CompanyMembers } from "./CompanyMembers"
 import {
   buildCompanyUpdate,
@@ -193,6 +194,7 @@ function EditCompany({ company }: { company: Detail }) {
         </div>
       </Container>
       <CompanyMembers companyId={base.id} members={company.members} canWrite={canSave} />
+      <CompanyAddresses companyId={base.id} addresses={company.addresses} canWrite={canSave} />
     </div>
   )
 }

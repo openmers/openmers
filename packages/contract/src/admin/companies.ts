@@ -33,8 +33,59 @@ export const adminCompanyMemberSchema = z.object({
   updatedAt: z.number().int(),
 })
 
+const addressText = (max: number) => z.string().trim().max(max).nullish()
+const addressCountry = z
+  .string()
+  .trim()
+  .regex(/^[A-Za-z]{2}$/)
+const addressPostalCode = z
+  .string()
+  .trim()
+  .regex(/^[A-Za-z0-9][A-Za-z0-9 -]{1,10}[A-Za-z0-9]$/)
+  .nullish()
+const addressPhone = z
+  .string()
+  .trim()
+  .regex(/^\+[1-9]\d{6,14}$/)
+  .nullish()
+export const companyAddressTypes = ["shipping", "billing"] as const
+const addressType = z.enum(companyAddressTypes)
+
+/** Shared company address input; field rules mirror the customer address schema in core. */
+const companyAddressInput = z.object({
+  type: addressType,
+  label: addressText(50),
+  contactName: addressText(100),
+  addressLine1: z.string().trim().min(1).max(200),
+  addressLine2: addressText(200),
+  city: z.string().trim().min(1).max(100),
+  region: addressText(100),
+  district: addressText(100),
+  postalCode: addressPostalCode,
+  country: addressCountry,
+  phone: addressPhone,
+})
+
+export const adminCompanyAddressSchema = z.object({
+  id: z.string(),
+  type: addressType,
+  label: z.string().nullable(),
+  contactName: z.string().nullable(),
+  addressLine1: z.string(),
+  addressLine2: z.string().nullable(),
+  city: z.string(),
+  region: z.string().nullable(),
+  district: z.string().nullable(),
+  postalCode: z.string().nullable(),
+  country: z.string(),
+  phone: z.string().nullable(),
+  createdAt: z.number().int(),
+  updatedAt: z.number().int(),
+})
+
 const companyDetailSchema = adminCompanySummarySchema.extend({
   members: z.array(adminCompanyMemberSchema),
+  addresses: z.array(adminCompanyAddressSchema),
 })
 
 const taxId = z.string().trim().min(1).max(32)
@@ -115,6 +166,36 @@ export const adminCompaniesRemoveMember = adminProcedure("customers:write")
   .input(z.object({ id, memberId: id }))
   .output(z.object({ ok: z.literal(true), changed: z.boolean() }))
 
+export const adminCompaniesAddAddress = adminProcedure("customers:write")
+  .meta(
+    agentTool({
+      risk: "write",
+      summary: "Add a shipping or billing address to a company's address book (at most 50).",
+    }),
+  )
+  .input(companyAddressInput.extend({ id }))
+  .output(z.object({ ok: z.literal(true), id: z.string() }))
+
+export const adminCompaniesUpdateAddress = adminProcedure("customers:write")
+  .meta(
+    agentTool({
+      risk: "write",
+      summary: "Replace one address in a company's address book.",
+    }),
+  )
+  .input(companyAddressInput.extend({ id, addressId: id }))
+  .output(z.object({ ok: z.literal(true), id: z.string() }))
+
+export const adminCompaniesRemoveAddress = adminProcedure("customers:write")
+  .meta(
+    agentTool({
+      risk: "destructive",
+      summary: "Delete one address from a company's address book.",
+    }),
+  )
+  .input(z.object({ id, addressId: id }))
+  .output(z.object({ ok: z.literal(true), changed: z.boolean() }))
+
 export const adminCompanies = {
   list: adminCompaniesList,
   get: adminCompaniesGet,
@@ -123,4 +204,7 @@ export const adminCompanies = {
   addMember: adminCompaniesAddMember,
   updateMember: adminCompaniesUpdateMember,
   removeMember: adminCompaniesRemoveMember,
+  addAddress: adminCompaniesAddAddress,
+  updateAddress: adminCompaniesUpdateAddress,
+  removeAddress: adminCompaniesRemoveAddress,
 }

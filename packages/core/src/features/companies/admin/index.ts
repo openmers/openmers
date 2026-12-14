@@ -1,3 +1,15 @@
+export {
+  type AddCompanyAddressInput,
+  addCompanyAddress,
+  COMPANY_ADDRESS_LIMIT,
+  type CompanyAddress,
+  type CompanyAddressInput,
+  companyAddressSchema,
+  type RemoveCompanyAddressInput,
+  removeCompanyAddress,
+  type UpdateCompanyAddressInput,
+  updateCompanyAddress,
+} from "./addresses"
 export { type CreateCompanyInput, createCompany } from "./createCompany"
 export { getCompany } from "./getCompany"
 export { type ListCompaniesInput, listCompanies } from "./listCompanies"
@@ -10,6 +22,7 @@ export {
   updateCompanyMember,
 } from "./members"
 export type {
+  CompanyAddressSummary,
   CompanyDetail,
   CompanyMemberSummary,
   CompanySummary,

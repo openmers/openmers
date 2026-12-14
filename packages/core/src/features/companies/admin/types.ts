@@ -1,15 +1,16 @@
-import type { CompanyMemberRole, CompanyStatus } from "@openmers/db"
+import type { CompanyAddressType, CompanyMemberRole, CompanyStatus } from "@openmers/db"
 import type { Ctx } from "../../../ctx"
 import { DomainError, registerDomainStatus } from "../../../errors"
 import type { AuditActor } from "../../audit"
 
 /** Expected company admin errors carry a stable code (mapped to HTTP status in the API layer). */
-export type CompanyAdminErrorCode = "INVALID_INPUT" | "NOT_FOUND" | "CONFLICT"
+export type CompanyAdminErrorCode = "INVALID_INPUT" | "NOT_FOUND" | "CONFLICT" | "LIMIT_EXCEEDED"
 
 const COMPANY_ADMIN_STATUS = {
   INVALID_INPUT: 400,
   NOT_FOUND: 404,
   CONFLICT: 409,
+  LIMIT_EXCEEDED: 409,
 } as const satisfies Record<CompanyAdminErrorCode, number>
 registerDomainStatus(COMPANY_ADMIN_STATUS)
 
@@ -48,7 +49,27 @@ export type CompanyMemberSummary = {
   updatedAt: number
 }
 
-export type CompanyDetail = CompanySummary & { members: CompanyMemberSummary[] }
+export type CompanyAddressSummary = {
+  publicId: string
+  type: CompanyAddressType
+  label: string | null
+  contactName: string | null
+  addressLine1: string
+  addressLine2: string | null
+  city: string
+  region: string | null
+  district: string | null
+  postalCode: string | null
+  country: string
+  phone: string | null
+  createdAt: number
+  updatedAt: number
+}
+
+export type CompanyDetail = CompanySummary & {
+  members: CompanyMemberSummary[]
+  addresses: CompanyAddressSummary[]
+}
 
 /** `audit_log` actor; anonymous/customer callers are recorded as system. */
 export function auditActorOf(ctx: CompanyAdminCtx): AuditActor {

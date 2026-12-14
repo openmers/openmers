@@ -25,7 +25,23 @@ describe("admin companies global access", () => {
 
     expect((await bound("companies/list", {})).status).toBe(403)
     expect((await bound("companies/create", { name: "Example Co" })).status).toBe(403)
-    expect((await t.asOwner("companies/create", { name: "Example Co" })).status).toBe(200)
+    const created = await t.asOwner("companies/create", { name: "Example Co" })
+    expect(created.status).toBe(200)
+    const companyId = (created.body as { id: string }).id
+    const address = {
+      type: "shipping",
+      addressLine1: "1 Main Street",
+      city: "Istanbul",
+      country: "TR",
+    }
+    expect((await bound("companies/addAddress", { id: companyId, ...address })).status).toBe(403)
+    expect(
+      (await bound("companies/updateAddress", { id: companyId, addressId: "cad_x", ...address }))
+        .status,
+    ).toBe(403)
+    expect(
+      (await bound("companies/removeAddress", { id: companyId, addressId: "cad_x" })).status,
+    ).toBe(403)
     const list = await t.asOwner("companies/list", {})
     expect(list.status).toBe(200)
     expect(list.body).toMatchObject({ items: [{ id: expect.stringMatching(/^com_/) }] })

@@ -1,11 +1,14 @@
 import { contract, RpcError } from "@openmers/contract"
 import {
+  addCompanyAddress,
   addCompanyMember,
   createCompany,
   getCompany,
   listCompanies,
+  removeCompanyAddress,
   removeCompanyMember,
   updateCompany,
+  updateCompanyAddress,
   updateCompanyMember,
 } from "@openmers/core"
 import { Hono } from "hono"
@@ -20,6 +23,9 @@ const update = fromContract(contract.admin.companies.update)
 const addMember = fromContract(contract.admin.companies.addMember)
 const updateMember = fromContract(contract.admin.companies.updateMember)
 const removeMember = fromContract(contract.admin.companies.removeMember)
+const addAddress = fromContract(contract.admin.companies.addAddress)
+const updateAddress = fromContract(contract.admin.companies.updateAddress)
+const removeAddress = fromContract(contract.admin.companies.removeAddress)
 
 /** Core rows use `publicId`; the contract calls it `id`. */
 const withId = <T extends { publicId: string }>({ publicId, ...rest }: T) => ({
@@ -44,7 +50,8 @@ export const companiesRoutes = new Hono<RpcEnv>()
       ...withId(member),
       customerId: customerPublicId,
     }))
-    return c.json({ company: { ...withId(company), members } }, 200)
+    const addresses = company.addresses.map(withId)
+    return c.json({ company: { ...withId(company), members, addresses } }, 200)
   })
   .post("/create", create.guard, create.input, async (c) => {
     const rpc = c.var.rpc
@@ -93,6 +100,34 @@ export const companiesRoutes = new Hono<RpcEnv>()
     const { changed } = await removeCompanyMember(rpc.ctx, {
       companyPublicId: input.id,
       memberPublicId: input.memberId,
+    })
+    return c.json({ ok: true as const, changed }, 200)
+  })
+  .post("/addAddress", addAddress.guard, addAddress.input, async (c) => {
+    const rpc = c.var.rpc
+    assertGlobalAccess(rpc, contract.admin.companies.addAddress)
+    const { id, ...address } = c.req.valid("json")
+    const { publicId } = await addCompanyAddress(rpc.ctx, { companyPublicId: id, address })
+    return c.json({ ok: true as const, id: publicId }, 200)
+  })
+  .post("/updateAddress", updateAddress.guard, updateAddress.input, async (c) => {
+    const rpc = c.var.rpc
+    assertGlobalAccess(rpc, contract.admin.companies.updateAddress)
+    const { id, addressId, ...address } = c.req.valid("json")
+    const { publicId } = await updateCompanyAddress(rpc.ctx, {
+      companyPublicId: id,
+      addressPublicId: addressId,
+      address,
+    })
+    return c.json({ ok: true as const, id: publicId }, 200)
+  })
+  .post("/removeAddress", removeAddress.guard, removeAddress.input, async (c) => {
+    const rpc = c.var.rpc
+    assertGlobalAccess(rpc, contract.admin.companies.removeAddress)
+    const input = c.req.valid("json")
+    const { changed } = await removeCompanyAddress(rpc.ctx, {
+      companyPublicId: input.id,
+      addressPublicId: input.addressId,
     })
     return c.json({ ok: true as const, changed }, 200)
   })

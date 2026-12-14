@@ -18,6 +18,7 @@ const company: CompanyDetail = {
   createdAt: 1,
   updatedAt: 2,
   members: [],
+  addresses: [],
 }
 
 describe("company form values", () => {

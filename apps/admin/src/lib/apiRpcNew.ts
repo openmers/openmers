@@ -97,6 +97,9 @@ export const newRpc = {
     addMember: procedure(["admin", "companies", "addMember"], companies.addMember),
     updateMember: procedure(["admin", "companies", "updateMember"], companies.updateMember),
     removeMember: procedure(["admin", "companies", "removeMember"], companies.removeMember),
+    addAddress: procedure(["admin", "companies", "addAddress"], companies.addAddress),
+    updateAddress: procedure(["admin", "companies", "updateAddress"], companies.updateAddress),
+    removeAddress: procedure(["admin", "companies", "removeAddress"], companies.removeAddress),
   },
   media: {
     key: () => [["admin", "media"]],

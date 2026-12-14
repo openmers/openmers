@@ -1,3 +1,5 @@
+import type { CompanyAddress } from "./companyAddressesForm"
+
 export const companyStatuses = ["pending", "approved", "suspended"] as const
 export type CompanyStatus = (typeof companyStatuses)[number]
 
@@ -46,7 +48,10 @@ export type CompanyMember = {
   updatedAt: number
 }
 
-export type CompanyDetail = CompanyListItem & { members: CompanyMember[] }
+export type CompanyDetail = CompanyListItem & {
+  members: CompanyMember[]
+  addresses: CompanyAddress[]
+}
 
 export type CompanyFormValues = {
   name: string

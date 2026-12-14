@@ -1,7 +1,7 @@
-import { companies, companyMembers, customers } from "@openmers/db"
+import { companies, companyAddresses, companyMembers, customers } from "@openmers/db"
 import { asc, eq } from "drizzle-orm"
 import type { Platform } from "../../../platform"
-import type { CompanyDetail, CompanyMemberSummary } from "./types"
+import type { CompanyAddressSummary, CompanyDetail, CompanyMemberSummary } from "./types"
 
 /** One company with its members; a missing company reads as `null` (the API maps it to 404). */
 export async function getCompany(
@@ -42,6 +42,27 @@ export async function getCompany(
     .where(eq(companyMembers.companyId, row.id))
     .orderBy(asc(companyMembers.createdAt), asc(companyMembers.id))
 
+  const addresses = await p.db
+    .select({
+      publicId: companyAddresses.publicId,
+      type: companyAddresses.type,
+      label: companyAddresses.label,
+      contactName: companyAddresses.contactName,
+      addressLine1: companyAddresses.addressLine1,
+      addressLine2: companyAddresses.addressLine2,
+      city: companyAddresses.city,
+      region: companyAddresses.region,
+      district: companyAddresses.district,
+      postalCode: companyAddresses.postalCode,
+      country: companyAddresses.country,
+      phone: companyAddresses.phone,
+      createdAt: companyAddresses.createdAt,
+      updatedAt: companyAddresses.updatedAt,
+    })
+    .from(companyAddresses)
+    .where(eq(companyAddresses.companyId, row.id))
+    .orderBy(asc(companyAddresses.createdAt), asc(companyAddresses.id))
+
   return {
     publicId: row.publicId,
     name: row.name,
@@ -52,6 +73,24 @@ export async function getCompany(
     version: row.version,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
+    addresses: addresses.map(
+      (address): CompanyAddressSummary => ({
+        publicId: address.publicId,
+        type: address.type,
+        label: address.label,
+        contactName: address.contactName,
+        addressLine1: address.addressLine1,
+        addressLine2: address.addressLine2,
+        city: address.city,
+        region: address.region,
+        district: address.district,
+        postalCode: address.postalCode,
+        country: address.country,
+        phone: address.phone,
+        createdAt: address.createdAt,
+        updatedAt: address.updatedAt,
+      }),
+    ),
     members: members.map(
       (member): CompanyMemberSummary => ({
         publicId: member.publicId,
