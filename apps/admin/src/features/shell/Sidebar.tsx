@@ -4,6 +4,7 @@ import { Link, useMatchRoute } from "@tanstack/react-router"
 import { Fragment, useState } from "react"
 import { type NavItem, navItems, SETTINGS_GROUP } from "../../lib/nav"
 import { usePermissions } from "../../lib/permissions"
+import { GlobalSearch } from "./GlobalSearch"
 
 const isSettings = (item: NavItem) => item.group === SETTINGS_GROUP
 
@@ -26,6 +27,7 @@ const railTip =
 /** Dark main sidebar; collapses to an icon rail while a Settings screen is open. */
 export function Sidebar() {
   const { can, canGlobal } = usePermissions()
+  const [searchOpen, setSearchOpen] = useState(false)
   const collapsed = useInSettings()
   const visible = (item: NavItem) =>
     item.global ? canGlobal(item.permission) : can(item.permission)
@@ -44,10 +46,11 @@ export function Sidebar() {
       <Text size="small" weight="plus" className={cn("px-2 py-2 text-fg-on-color", label)}>
         OpenMers
       </Text>
-      {/* shortcut: there is no command palette yet, so this only shows the shortcut; wire it up once one exists. */}
       <button
         type="button"
         aria-label="Search"
+        aria-haspopup="dialog"
+        onClick={() => setSearchOpen(true)}
         className="txt-compact-small mb-2 flex items-center gap-2 rounded-lg bg-nav-hover px-2 py-1.5 text-nav-muted hover:bg-nav-active"
       >
         <Search />
@@ -100,6 +103,7 @@ export function Sidebar() {
           </Link>
         </Tooltip>
       ) : null}
+      <GlobalSearch open={searchOpen} onOpenChange={setSearchOpen} />
     </nav>
   )
 }
