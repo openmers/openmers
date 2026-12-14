@@ -133,6 +133,8 @@ export const COMMERCE_TOOL_NAMES = [
   "stock_locations_rename",
   "stock_settings_get",
   "stock_settings_update",
+  "store_settings_get",
+  "store_settings_update",
   "system_status",
   "tax_categories_list",
   "tax_external_get",

@@ -12,3 +12,11 @@ export {
   type SettingScope,
 } from "./registry"
 export { resolveSetting, type SettingRow } from "./resolveSetting"
+export {
+  loadStoreBrand,
+  STORE_ADDRESS_KEY,
+  STORE_LOGO_KEY,
+  type StoreBrand,
+  type StoreBrandPatch,
+  updateStoreBrand,
+} from "./storeBrand"

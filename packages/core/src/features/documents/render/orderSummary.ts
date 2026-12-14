@@ -1,5 +1,6 @@
 import type { OrderView } from "../../orders"
 import { documentLang, type Labels, labelsFor } from "../labels"
+import type { DocumentStore } from "../types"
 import { escapeHtml, header, money, personalizationLines, shell, shipToBlock } from "./helpers"
 
 function lineRows(order: OrderView, price: (minor: number) => string): string {
@@ -31,12 +32,16 @@ function totals(order: OrderView, l: Labels, price: (minor: number) => string): 
 }
 
 /** Order summary: priced lines plus the order totals. */
-export function orderSummaryHtml(order: OrderView, channelName: string): string {
+export function orderSummaryHtml(
+  order: OrderView,
+  channelName: string,
+  store?: DocumentStore,
+): string {
   const lang = documentLang(order.lang)
   const l = labelsFor(lang)
   const price = money(lang, order.currency)
   const body =
-    header(l.orderSummary, order, channelName, l) +
+    header(l.orderSummary, order, channelName, l, store) +
     shipToBlock(order, l) +
     `<table><thead><tr>` +
     `<th>${escapeHtml(l.item)}</th><th>${escapeHtml(l.sku)}</th>` +

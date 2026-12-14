@@ -63,7 +63,7 @@ export const notificationsRoutes = new Hono<RpcEnv>()
     return c.json({ ok: true as const }, 200)
   })
   .post("/preview", preview.guard, preview.input, async (c) => {
-    const rendered = await renderPreview(c.var.rpc.platform.db, {
+    const rendered = await renderPreview(c.var.rpc.platform, {
       ...c.req.valid("json"),
       channelId: c.var.rpc.ctx.channel.id,
     })

@@ -166,7 +166,7 @@ function htmlToText(html: string): string {
 export type Rendered = { subject: string; html: string; text: string }
 
 export async function renderMessage(
-  p: Pick<Platform, "db">,
+  p: Pick<Platform, "db" | "storage">,
   input: {
     type: string
     lang: NotificationLang
@@ -196,7 +196,7 @@ export async function renderMessage(
       ? renderTemplate(stored.subject, input.data, "text")
       : renderTemplate(fallback.subject, input.data, "text"),
     html: await layoutForChannel(
-      p.db,
+      p,
       input.salesChannelId,
       renderTemplate(stored?.body || fallback.html, input.data, "html") +
         (input.footer?.html ?? ""),

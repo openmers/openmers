@@ -5,6 +5,7 @@ import {
   generatePackingSlips,
   getOrder,
   getReturn,
+  loadStoreBrand,
 } from "@openmers/core"
 import { Hono } from "hono"
 import { fromContract } from "../../rpc/adminRoute"
@@ -31,7 +32,12 @@ export const documentsRoutes = new Hono<RpcEnv>()
     if (!order) throw new RpcError("NOT_FOUND")
     const channelName = context.ctx.channel.statementName ?? context.ctx.channel.code
     return c.json(
-      await generateDocument(context.ctx, { kind: input.kind, order, channelName }),
+      await generateDocument(context.ctx, {
+        kind: input.kind,
+        order,
+        channelName,
+        store: await loadStoreBrand(context.platform, context.ctx.channel.id),
+      }),
       200,
     )
   })
@@ -48,7 +54,8 @@ export const documentsRoutes = new Hono<RpcEnv>()
       orders.push(order)
     }
     const channelName = context.ctx.channel.statementName ?? context.ctx.channel.code
-    return c.json(await generatePackingSlips(context.ctx, { orders, channelName }), 200)
+    const store = await loadStoreBrand(context.platform, context.ctx.channel.id)
+    return c.json(await generatePackingSlips(context.ctx, { orders, channelName, store }), 200)
   })
   .post("/returnLabel", returnLabel.guard, returnLabel.input, async (c) => {
     const context = c.var.rpc
@@ -64,5 +71,6 @@ export const documentsRoutes = new Hono<RpcEnv>()
     })
     if (!order) throw new RpcError("NOT_FOUND")
     const channelName = context.ctx.channel.statementName ?? context.ctx.channel.code
-    return c.json(buildReturnLabel(item, order, channelName), 200)
+    const store = await loadStoreBrand(context.platform, channelId)
+    return c.json(buildReturnLabel(item, order, channelName, store), 200)
   })

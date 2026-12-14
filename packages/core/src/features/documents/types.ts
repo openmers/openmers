@@ -13,4 +13,8 @@ export type DocumentInput = {
   order: OrderView
   /** Customer-facing channel name printed in the header. */
   channelName: string
+  /** Store address and logo from the settings; absent or empty prints nothing. */
+  store?: DocumentStore
 }
+
+export type DocumentStore = { address: string; logoUrl: string | null }

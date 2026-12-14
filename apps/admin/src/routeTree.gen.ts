@@ -48,6 +48,7 @@ import { Route as AppSettingsCartReminderRouteImport } from './routes/_app/setti
 import { Route as AppSettingsNotificationsRouteImport } from './routes/_app/settings/notifications'
 import { Route as AppSettingsOutboxRouteImport } from './routes/_app/settings/outbox'
 import { Route as AppSettingsReturnsRouteImport } from './routes/_app/settings/returns'
+import { Route as AppSettingsStoreRouteImport } from './routes/_app/settings/store'
 import { Route as AppSettingsSystemRouteImport } from './routes/_app/settings/system'
 import { Route as AppSettingsTaxRouteImport } from './routes/_app/settings/tax'
 import { Route as AppSettingsThemeRouteImport } from './routes/_app/settings/theme'
@@ -279,6 +280,11 @@ const AppSettingsReturnsRoute = AppSettingsReturnsRouteImport.update({
   path: '/settings/returns',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsStoreRoute = AppSettingsStoreRouteImport.update({
+  id: '/settings/store',
+  path: '/settings/store',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsSystemRoute = AppSettingsSystemRouteImport.update({
   id: '/settings/system',
   path: '/settings/system',
@@ -490,6 +496,7 @@ export interface FileRoutesByFullPath {
   '/settings/notifications': typeof AppSettingsNotificationsRoute
   '/settings/outbox': typeof AppSettingsOutboxRoute
   '/settings/returns': typeof AppSettingsReturnsRoute
+  '/settings/store': typeof AppSettingsStoreRoute
   '/settings/system': typeof AppSettingsSystemRoute
   '/settings/tax': typeof AppSettingsTaxRoute
   '/settings/theme': typeof AppSettingsThemeRoute
@@ -563,6 +570,7 @@ export interface FileRoutesByTo {
   '/settings/notifications': typeof AppSettingsNotificationsRoute
   '/settings/outbox': typeof AppSettingsOutboxRoute
   '/settings/returns': typeof AppSettingsReturnsRoute
+  '/settings/store': typeof AppSettingsStoreRoute
   '/settings/system': typeof AppSettingsSystemRoute
   '/settings/tax': typeof AppSettingsTaxRoute
   '/settings/theme': typeof AppSettingsThemeRoute
@@ -639,6 +647,7 @@ export interface FileRoutesById {
   '/_app/settings/notifications': typeof AppSettingsNotificationsRoute
   '/_app/settings/outbox': typeof AppSettingsOutboxRoute
   '/_app/settings/returns': typeof AppSettingsReturnsRoute
+  '/_app/settings/store': typeof AppSettingsStoreRoute
   '/_app/settings/system': typeof AppSettingsSystemRoute
   '/_app/settings/tax': typeof AppSettingsTaxRoute
   '/_app/settings/theme': typeof AppSettingsThemeRoute
@@ -714,6 +723,7 @@ export interface FileRouteTypes {
     | '/settings/notifications'
     | '/settings/outbox'
     | '/settings/returns'
+    | '/settings/store'
     | '/settings/system'
     | '/settings/tax'
     | '/settings/theme'
@@ -787,6 +797,7 @@ export interface FileRouteTypes {
     | '/settings/notifications'
     | '/settings/outbox'
     | '/settings/returns'
+    | '/settings/store'
     | '/settings/system'
     | '/settings/tax'
     | '/settings/theme'
@@ -862,6 +873,7 @@ export interface FileRouteTypes {
     | '/_app/settings/notifications'
     | '/_app/settings/outbox'
     | '/_app/settings/returns'
+    | '/_app/settings/store'
     | '/_app/settings/system'
     | '/_app/settings/tax'
     | '/_app/settings/theme'
@@ -1192,6 +1204,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsReturnsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/store': {
+      id: '/_app/settings/store'
+      path: '/settings/store'
+      fullPath: '/settings/store'
+      preLoaderRoute: typeof AppSettingsStoreRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/system': {
       id: '/_app/settings/system'
       path: '/settings/system'
@@ -1456,6 +1475,7 @@ interface AppRouteChildren {
   AppSettingsNotificationsRoute: typeof AppSettingsNotificationsRoute
   AppSettingsOutboxRoute: typeof AppSettingsOutboxRoute
   AppSettingsReturnsRoute: typeof AppSettingsReturnsRoute
+  AppSettingsStoreRoute: typeof AppSettingsStoreRoute
   AppSettingsSystemRoute: typeof AppSettingsSystemRoute
   AppSettingsTaxRoute: typeof AppSettingsTaxRoute
   AppSettingsThemeRoute: typeof AppSettingsThemeRoute
@@ -1523,6 +1543,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsNotificationsRoute: AppSettingsNotificationsRoute,
   AppSettingsOutboxRoute: AppSettingsOutboxRoute,
   AppSettingsReturnsRoute: AppSettingsReturnsRoute,
+  AppSettingsStoreRoute: AppSettingsStoreRoute,
   AppSettingsSystemRoute: AppSettingsSystemRoute,
   AppSettingsTaxRoute: AppSettingsTaxRoute,
   AppSettingsThemeRoute: AppSettingsThemeRoute,

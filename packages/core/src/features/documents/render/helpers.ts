@@ -2,6 +2,7 @@ import { escapeHtml } from "../../../lib/html"
 import { formatPrice } from "../../../lib/money"
 import type { OrderView } from "../../orders"
 import type { DocumentLang, Labels } from "../labels"
+import type { DocumentStore } from "../types"
 
 const LOCALE: Record<DocumentLang, string> = { en: "en-US", tr: "tr-TR" }
 
@@ -74,13 +75,41 @@ export function personalizationLines(value: Record<string, unknown> | null): str
     .join("")
 }
 
-export function header(title: string, order: OrderView, channelName: string, l: Labels): string {
+/** Logo above the store name; a `height` attribute, so the print CSS stays as it is. */
+export function storeLogo(store: DocumentStore | undefined, alt: string): string {
+  if (!store?.logoUrl) return ""
+  return `<img src="${escapeHtml(store.logoUrl)}" alt="${escapeHtml(alt)}" height="48">`
+}
+
+/** Store address as escaped lines; empty when unset. */
+export function storeAddressLines(store: DocumentStore | undefined): string {
+  return (store?.address ?? "")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0)
+    .map((line) => escapeHtml(line))
+    .join("<br>")
+}
+
+/** Right-hand header column with the store address; nothing when unset. */
+export function storeAddressColumn(store: DocumentStore | undefined): string {
+  const lines = storeAddressLines(store)
+  return lines ? `<div class="meta">${lines}</div>` : ""
+}
+
+export function header(
+  title: string,
+  order: OrderView,
+  channelName: string,
+  l: Labels,
+  store?: DocumentStore,
+): string {
   const number = escapeHtml(order.number)
   return (
-    `<header><div><div class="brand">${escapeHtml(channelName)}</div>` +
+    `<header><div>${storeLogo(store, channelName)}<div class="brand">${escapeHtml(channelName)}</div>` +
     `<h1>${escapeHtml(title)}</h1>` +
     `<div class="meta">${escapeHtml(l.order)} #${number} · ${escapeHtml(l.date)} ${isoDate(order.placedAt)}</div>` +
-    `</div></header>`
+    `</div>${storeAddressColumn(store)}</header>`
   )
 }
 

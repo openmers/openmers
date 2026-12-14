@@ -24,6 +24,7 @@ export type Labels = {
   customer: string
   reason: string
   status: string
+  returnTo: string
 }
 
 const EN: Labels = {
@@ -50,6 +51,7 @@ const EN: Labels = {
   customer: "Customer",
   reason: "Reason",
   status: "Status",
+  returnTo: "Return to",
 }
 
 const TR: Labels = {
@@ -76,6 +78,7 @@ const TR: Labels = {
   customer: "Müşteri",
   reason: "Neden",
   status: "Durum",
+  returnTo: "İade adresi",
 }
 
 const CATALOG: Record<DocumentLang, Labels> = { en: EN, tr: TR }

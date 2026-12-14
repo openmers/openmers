@@ -2,6 +2,7 @@ import type { Ctx } from "../../../ctx"
 import type { OrderView } from "../../orders"
 import { documentLang, labelsFor } from "../labels"
 import { escapeHtml, shell } from "../render/helpers"
+import type { DocumentStore } from "../types"
 import { generateDocument } from "./generateDocument"
 
 /** Each generated document's inner markup, reused verbatim so the batch page cannot drift. */
@@ -32,7 +33,7 @@ const PAGE_CSS =
  */
 export async function generatePackingSlips(
   ctx: Pick<Ctx, "platform" | "now">,
-  input: { orders: OrderView[]; channelName: string },
+  input: { orders: OrderView[]; channelName: string; store?: DocumentStore },
 ): Promise<{ html: string }> {
   const ordered = orderForBatch(input.orders)
   const pages: string[] = []
@@ -41,6 +42,7 @@ export async function generatePackingSlips(
       kind: "packing_slip",
       order,
       channelName: input.channelName,
+      store: input.store,
     })
     const mark = order.hasPersonalization
       ? `<div class="personalized">${escapeHtml(labelsFor(documentLang(order.lang)).personalized)}</div>`

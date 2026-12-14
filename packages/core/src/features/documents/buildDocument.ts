@@ -3,12 +3,12 @@ import { deliveryNoteHtml } from "./render/deliveryNote"
 import { orderSummaryHtml } from "./render/orderSummary"
 import { packingSlipHtml } from "./render/packingSlip"
 import { type ReturnLabelInput, returnLabelHtml } from "./render/returnLabel"
-import type { DocumentInput, DocumentKind, DocumentResult } from "./types"
+import type { DocumentInput, DocumentKind, DocumentResult, DocumentStore } from "./types"
 
 const RENDERERS: Record<DocumentKind, (input: DocumentInput) => string> = {
-  order_summary: ({ order, channelName }) => orderSummaryHtml(order, channelName),
-  packing_slip: ({ order, channelName }) => packingSlipHtml(order, channelName),
-  delivery_note: ({ order, channelName }) => deliveryNoteHtml(order, channelName),
+  order_summary: ({ order, channelName, store }) => orderSummaryHtml(order, channelName, store),
+  packing_slip: ({ order, channelName, store }) => packingSlipHtml(order, channelName, store),
+  delivery_note: ({ order, channelName, store }) => deliveryNoteHtml(order, channelName, store),
 }
 
 /** Windows/macOS-safe file name; the order number is generated, the sanitizer is defense in depth. */
@@ -30,9 +30,10 @@ export function buildReturnLabel(
   ret: ReturnLabelInput,
   order: OrderView,
   channelName: string,
+  store?: DocumentStore,
 ): DocumentResult {
   return {
-    html: returnLabelHtml(ret, order, channelName),
+    html: returnLabelHtml(ret, order, channelName, store),
     filename: fileName("return_label", ret.returnCode ?? ret.publicId),
   }
 }

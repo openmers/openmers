@@ -1,5 +1,12 @@
 import { contract, RpcError } from "@openmers/contract"
-import { cancelOrder, generateDocument, getGuestOrder, getOrder, listOrders } from "@openmers/core"
+import {
+  cancelOrder,
+  generateDocument,
+  getGuestOrder,
+  getOrder,
+  listOrders,
+  loadStoreBrand,
+} from "@openmers/core"
 import { Hono } from "hono"
 import { type RpcEnv, shopContext } from "../../rpc/context"
 import { shopInput, shopOutput } from "../../rpc/shopRoute"
@@ -83,6 +90,12 @@ export const ordersRoutes = new Hono<RpcEnv>()
           })
     if (!order) throw new RpcError("NOT_FOUND")
     const channelName = context.ctx.channel.statementName ?? context.ctx.channel.code
-    const doc = await generateDocument(context.ctx, { kind: "order_summary", order, channelName })
+    const store = await loadStoreBrand(context.platform, channelId)
+    const doc = await generateDocument(context.ctx, {
+      kind: "order_summary",
+      order,
+      channelName,
+      store,
+    })
     return c.json(documentOut(doc), 200)
   })

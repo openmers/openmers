@@ -1,9 +1,14 @@
 import type { OrderView } from "../../orders"
 import { documentLang, labelsFor } from "../labels"
+import type { DocumentStore } from "../types"
 import { escapeHtml, header, personalizationLines, shell, shipToBlock } from "./helpers"
 
 /** Packing slip: quantities only, never a price column (it is not a waybill either). */
-export function packingSlipHtml(order: OrderView, channelName: string): string {
+export function packingSlipHtml(
+  order: OrderView,
+  channelName: string,
+  store?: DocumentStore,
+): string {
   const lang = documentLang(order.lang)
   const l = labelsFor(lang)
   const rows = order.lines
@@ -15,7 +20,7 @@ export function packingSlipHtml(order: OrderView, channelName: string): string {
     )
     .join("")
   const body =
-    header(l.packingSlip, order, channelName, l) +
+    header(l.packingSlip, order, channelName, l, store) +
     shipToBlock(order, l) +
     `<table><thead><tr>` +
     `<th>${escapeHtml(l.item)}</th><th>${escapeHtml(l.sku)}</th>` +

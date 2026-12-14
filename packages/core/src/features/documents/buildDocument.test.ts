@@ -103,6 +103,26 @@ describe("buildDocument", () => {
     }
   })
 
+  it("prints the escaped store logo and address; empty store settings change nothing", () => {
+    const store = { address: "1 <b>Main</b> St\nLondon", logoUrl: 'https://cdn.test/l.png"><x' }
+    for (const kind of ["order_summary", "packing_slip", "delivery_note"] as const) {
+      const plain = buildDocument({ kind, order: order(), channelName: "Shop" }).html
+      const empty = { address: " ", logoUrl: null }
+      expect(buildDocument({ kind, order: order(), channelName: "Shop", store: empty }).html).toBe(
+        plain,
+      )
+      const { html } = buildDocument({ kind, order: order(), channelName: "Shop", store })
+      expect(html).toContain(
+        '<img src="https://cdn.test/l.png&quot;&gt;&lt;x" alt="Shop" height="48">',
+      )
+      expect(html).toContain(
+        '<div class="meta">1 &lt;b&gt;Main&lt;/b&gt; St<br>London</div></header>',
+      )
+      expect(html).not.toMatch(/<b>|<x/)
+      expect(html.match(/<div/g)?.length).toBe(html.match(/<\/div>/g)?.length)
+    }
+  })
+
   it("names the file from the kind and order number", () => {
     expect(
       buildDocument({ kind: "delivery_note", order: order(), channelName: "S" }).filename,

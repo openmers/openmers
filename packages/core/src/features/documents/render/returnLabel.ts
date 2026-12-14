@@ -1,6 +1,7 @@
 import type { OrderView } from "../../orders"
 import { documentLang, labelsFor } from "../labels"
-import { addressLines, escapeHtml, isoDate, shell } from "./helpers"
+import type { DocumentStore } from "../types"
+import { addressLines, escapeHtml, isoDate, shell, storeAddressLines, storeLogo } from "./helpers"
 
 /** The return fields the label prints; structurally a subset of the returns feature's view. */
 export type ReturnLabelInput = {
@@ -13,10 +14,14 @@ export type ReturnLabelInput = {
 }
 
 /**
- * Return label: what is coming back and from whom, for the parcel or the warehouse desk. There is
- * no store address setting yet, so no return-to block is printed.
+ * Return label: what is coming back, from whom and, when the store address is set, where to.
  */
-export function returnLabelHtml(ret: ReturnLabelInput, order: OrderView, channelName: string) {
+export function returnLabelHtml(
+  ret: ReturnLabelInput,
+  order: OrderView,
+  channelName: string,
+  store?: DocumentStore,
+) {
   const lang = documentLang(order.lang)
   const l = labelsFor(lang)
   const byId = new Map(order.lines.map((line) => [line.publicId, line]))
@@ -32,14 +37,18 @@ export function returnLabelHtml(ret: ReturnLabelInput, order: OrderView, channel
     .join("")
   const code = ret.returnCode ?? ret.publicId
   const customer = addressLines(order.shippingAddress)
+  const returnTo = storeAddressLines(store)
   const body =
-    `<header><div><div class="brand">${escapeHtml(channelName)}</div>` +
+    `<header><div>${storeLogo(store, channelName)}<div class="brand">${escapeHtml(channelName)}</div>` +
     `<h1>${escapeHtml(l.returnLabel)}</h1>` +
     `<div class="meta">${escapeHtml(l.returnNumber)} ${escapeHtml(code)} · ` +
     `${escapeHtml(l.order)} #${escapeHtml(order.number)} · ` +
     `${escapeHtml(l.date)} ${isoDate(ret.createdAt)}</div>` +
     `<div class="meta">${escapeHtml(l.status)}: ${escapeHtml(ret.state)}</div>` +
     `</div></header>` +
+    (returnTo
+      ? `<section class="address"><h2>${escapeHtml(l.returnTo)}</h2>${returnTo}</section>`
+      : "") +
     (customer
       ? `<section class="address"><h2>${escapeHtml(l.customer)}</h2>${customer}</section>`
       : "") +

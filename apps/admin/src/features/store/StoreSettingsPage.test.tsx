@@ -1,0 +1,47 @@
+import { screen, waitFor } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { me, mockApi } from "../../test/http"
+import { renderApp } from "../../test/renderApp"
+
+afterEach(() => vi.unstubAllGlobals())
+
+const settings = { address: "1 Main St", logoMediaId: null, logoUrl: null }
+
+describe("Store details", () => {
+  it("saves the address without touching the unchanged logo", async () => {
+    const api = mockApi({
+      "admin.me": me(["settings:read", "settings:write"]),
+      "admin.store.settings.get": () => settings,
+      "admin.store.settings.update": (input) => ({
+        ...settings,
+        ...(input as Partial<typeof settings>),
+      }),
+    })
+    const user = userEvent.setup()
+    renderApp("/settings/store?embedded=1")
+
+    expect(await screen.findByRole("heading", { name: "Store details" })).toBeInTheDocument()
+    const address = screen.getByLabelText("Store address")
+    await user.clear(address)
+    await user.type(address, "2 Side St")
+    await user.click(screen.getByRole("button", { name: "Save" }))
+
+    await waitFor(() =>
+      expect(api.callsTo("admin.store.settings.update")[0]?.input).toEqual({
+        address: "2 Side St",
+      }),
+    )
+  })
+
+  it("hides Save without settings:write", async () => {
+    mockApi({
+      "admin.me": me(["settings:read"]),
+      "admin.store.settings.get": () => settings,
+    })
+    renderApp("/settings/store?embedded=1")
+
+    expect(await screen.findByLabelText("Store address")).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument()
+  })
+})

@@ -2,6 +2,7 @@
 // send. Every store change is audited in the same atomic unit, like other settings writes.
 import { notificationSettings, notificationTemplates } from "@openmers/db"
 import { and, eq, sql } from "drizzle-orm"
+import type { Platform } from "../../../platform"
 import { auditStatement } from "../../audit"
 import { safeError } from "../handlers/deliveryLog"
 import type { EmailProvider } from "../ports/email"
@@ -123,11 +124,11 @@ function redactSendError(error: unknown, recipient: string): string {
 
 /** Renders like preview and sends only to the signed-in admin; never throws on provider failure. */
 export async function sendTest(
-  p: Pick<NotificationAdminCtx["platform"], "db">,
+  p: Pick<Platform, "db" | "storage">,
   input: TemplateTarget & { channelId: number; subject?: string; html?: string },
   options: TestSendOptions,
 ): Promise<TestSendResult> {
-  const rendered = await renderPreview(p.db, input)
+  const rendered = await renderPreview(p, input)
   const email = options.email
   if (!email) return { status: "skipped_no_provider" }
   try {

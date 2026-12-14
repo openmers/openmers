@@ -31,6 +31,7 @@ import { adminReturns } from "./returns"
 import { adminReviews } from "./reviews"
 import { adminShippingMethods } from "./shippingMethods"
 import { adminStock } from "./stock"
+import { adminStore } from "./store"
 import { adminSystem } from "./system"
 import { adminTax } from "./tax"
 import { adminThemes } from "./themes"
@@ -62,6 +63,7 @@ export const admin = {
   priceLists: adminPriceLists,
   prices: adminPrices,
   stock: adminStock,
+  store: adminStore,
   system: adminSystem,
   tax: adminTax,
   themes: adminThemes,
@@ -216,18 +218,7 @@ export {
   productStatusSchema,
   productUpdateInputSchema,
 } from "./products"
-export {
-  adminPromotions,
-  adminPromotionsCreate,
-  adminPromotionsDelete,
-  adminPromotionsGet,
-  adminPromotionsList,
-  adminPromotionsSetChannels,
-  adminPromotionsUpdate,
-  promotionCreateInputSchema,
-  promotionSetChannelsInputSchema,
-  promotionUpdateInputSchema,
-} from "./promotions"
+export * from "./promotions"
 export * from "./redirects"
 export * from "./returns"
 export * from "./reviews"
@@ -244,6 +235,7 @@ export {
   shippingMethodUpdateInputSchema,
 } from "./shippingMethods"
 export * from "./stock"
+export * from "./store"
 export { adminSystem, adminSystemStatus } from "./system"
 export * from "./tax"
 export * from "./themes"

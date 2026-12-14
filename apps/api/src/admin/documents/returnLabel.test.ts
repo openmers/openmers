@@ -48,6 +48,21 @@ describe("admin return label", () => {
     expect(h.one<number>("SELECT COUNT(*) FROM documents")).toBe(0)
   })
 
+  it("prints the store address set through admin store settings as the return-to block", async () => {
+    const h = await commerceHarness(closers)
+    const { order } = await guestPurchase(h)
+    const returnId = insertReturn(h, order.id, "Too small")
+    const a = await admin(h)
+    const set = await a.call("admin/store/settings/update", { address: "Depot <1>\nLondon" })
+    expect(set.status).toBe(200)
+    expect(set.json).toEqual({ address: "Depot <1>\nLondon", logoMediaId: null, logoUrl: null })
+    expect((await a.call("admin/store/settings/get", {})).json.address).toBe("Depot <1>\nLondon")
+    const bad = await a.call("admin/store/settings/update", { logoMediaId: "med_none" })
+    expect(bad.status).toBe(400)
+    const r = await a.call("admin/documents/returnLabel", { returnId })
+    expect(r.json.html).toContain("<h2>Return to</h2>Depot &lt;1&gt;<br>London</section>")
+  })
+
   it("an unknown or another channel's return is 404", async () => {
     const h = await commerceHarness(closers)
     const { order } = await guestPurchase(h)

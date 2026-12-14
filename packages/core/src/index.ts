@@ -50,7 +50,12 @@ export * from "./features/reports"
 export * from "./features/reviews"
 export * from "./features/secrets"
 export * from "./features/seo"
-export { getSettingsVersion } from "./features/settings"
+export {
+  getSettingsVersion,
+  loadStoreBrand,
+  type StoreBrand,
+  updateStoreBrand,
+} from "./features/settings"
 export * from "./features/shipping"
 export * from "./features/stock"
 export * from "./features/system"

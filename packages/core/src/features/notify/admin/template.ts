@@ -2,7 +2,7 @@
 // template, render it with the type's sample data, and reject a template that cannot render.
 import { notificationTemplates } from "@openmers/db"
 import { and, eq } from "drizzle-orm"
-import type { Db } from "../../../platform"
+import type { Db, Platform } from "../../../platform"
 import { renderTemplate, TemplateError } from "../template/engine"
 import { layoutForChannel } from "../template/layout"
 import {
@@ -129,13 +129,13 @@ export async function effectiveTemplate(
 
 /** Preview/test-send: an unsaved override replaces the effective part; nothing is persisted. */
 export async function renderPreview(
-  db: Pick<Db, "select">,
+  p: Pick<Platform, "db" | "storage">,
   input: TemplateTarget & { channelId: number; subject?: string; html?: string },
 ): Promise<Rendered> {
-  const effective = await effectiveTemplate(db, input)
+  const effective = await effectiveTemplate(p.db, input)
   const subject = input.subject ?? effective.subject
   const html = input.html ?? effective.html
   const definition = requireType(input.type)
   const rendered = renderPair(definition, input.lang, subject, html)
-  return { ...rendered, html: await layoutForChannel(db, input.channelId, rendered.html) }
+  return { ...rendered, html: await layoutForChannel(p, input.channelId, rendered.html) }
 }

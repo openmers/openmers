@@ -10,5 +10,6 @@ export {
   type DocumentInput,
   type DocumentKind,
   type DocumentResult,
+  type DocumentStore,
   documentKinds,
 } from "./types"

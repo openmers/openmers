@@ -77,6 +77,19 @@ describe("buildReturnLabel", () => {
     expect(filename).toBe("return-label-..-b-x.html")
   })
 
+  it("prints a return-to block and logo from the store settings, escaped", () => {
+    const store = { address: "Depot <1>\nIstanbul", logoUrl: "https://cdn.test/logo.png" }
+    const { html } = buildReturnLabel(ret(), order(), "Shop", store)
+    expect(html).toContain("<h2>Return to</h2>Depot &lt;1&gt;<br>Istanbul</section>")
+    expect(html).toContain('<img src="https://cdn.test/logo.png" alt="Shop" height="48">')
+    expect(buildReturnLabel(ret(), order({ lang: "tr" }), "S", store).html).toContain("İade adresi")
+    const plain = buildReturnLabel(ret(), order(), "Shop").html
+    expect(plain).not.toContain("Return to")
+    expect(buildReturnLabel(ret(), order(), "Shop", { address: "", logoUrl: null }).html).toBe(
+      plain,
+    )
+  })
+
   it("prints Turkish labels and omits the customer block without an address", () => {
     const { html } = buildReturnLabel(ret(), order({ lang: "tr", shippingAddress: null }), "S")
     expect(html).toContain("İade etiketi")

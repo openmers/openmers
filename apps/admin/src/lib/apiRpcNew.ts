@@ -13,6 +13,7 @@ const apiKeys = client.admin.apiKeys
 const apps = client.admin.apps
 const notifications = client.admin.notifications
 const wishlist = client.admin.wishlist
+const store = client.admin.store
 const reviews = client.admin.reviews
 const backInStock = client.admin.backInStock
 const carts = client.admin.carts
@@ -160,6 +161,13 @@ export const newRpc = {
     settings: {
       get: procedure(["admin", "wishlist", "settings", "get"], wishlist.settings.get),
       update: procedure(["admin", "wishlist", "settings", "update"], wishlist.settings.update),
+    },
+  },
+  store: {
+    key: () => [["admin", "store"]],
+    settings: {
+      get: procedure(["admin", "store", "settings", "get"], store.settings.get),
+      update: procedure(["admin", "store", "settings", "update"], store.settings.update),
     },
   },
   backInStock: {
