@@ -26,6 +26,8 @@ import { Route as AppCartsAbandonedRouteImport } from './routes/_app/carts/aband
 import { Route as AppCollectionsIndexRouteImport } from './routes/_app/collections/index'
 import { Route as AppCollectionsCollectionIdRouteImport } from './routes/_app/collections/$collectionId'
 import { Route as AppCollectionsNewRouteImport } from './routes/_app/collections/new'
+import { Route as AppCompaniesIndexRouteImport } from './routes/_app/companies/index'
+import { Route as AppCompaniesCompanyIdRouteImport } from './routes/_app/companies/$companyId'
 import { Route as AppCustomersIndexRouteImport } from './routes/_app/customers/index'
 import { Route as AppCustomersCustomerIdRouteImport } from './routes/_app/customers/$customerId'
 import { Route as AppCustomersGroupsRouteImport } from './routes/_app/customers/groups'
@@ -166,6 +168,16 @@ const AppCollectionsCollectionIdRoute =
 const AppCollectionsNewRoute = AppCollectionsNewRouteImport.update({
   id: '/collections/new',
   path: '/collections/new',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCompaniesIndexRoute = AppCompaniesIndexRouteImport.update({
+  id: '/companies/',
+  path: '/companies/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCompaniesCompanyIdRoute = AppCompaniesCompanyIdRouteImport.update({
+  id: '/companies/$companyId',
+  path: '/companies/$companyId',
   getParentRoute: () => AppRoute,
 } as any)
 const AppCustomersIndexRoute = AppCustomersIndexRouteImport.update({
@@ -481,6 +493,7 @@ export interface FileRoutesByFullPath {
   '/carts/abandoned': typeof AppCartsAbandonedRoute
   '/collections/$collectionId': typeof AppCollectionsCollectionIdRoute
   '/collections/new': typeof AppCollectionsNewRoute
+  '/companies/$companyId': typeof AppCompaniesCompanyIdRoute
   '/customers/$customerId': typeof AppCustomersCustomerIdRoute
   '/customers/groups': typeof AppCustomersGroupsRoute
   '/orders/$orderId': typeof AppOrdersOrderIdRoute
@@ -504,6 +517,7 @@ export interface FileRoutesByFullPath {
   '/s/$sessionId': typeof HostSSessionIdRoute
   '/blog/': typeof AppBlogIndexRoute
   '/collections/': typeof AppCollectionsIndexRoute
+  '/companies/': typeof AppCompaniesIndexRoute
   '/customers/': typeof AppCustomersIndexRoute
   '/media/': typeof AppMediaIndexRoute
   '/orders/': typeof AppOrdersIndexRoute
@@ -555,6 +569,7 @@ export interface FileRoutesByTo {
   '/carts/abandoned': typeof AppCartsAbandonedRoute
   '/collections/$collectionId': typeof AppCollectionsCollectionIdRoute
   '/collections/new': typeof AppCollectionsNewRoute
+  '/companies/$companyId': typeof AppCompaniesCompanyIdRoute
   '/customers/$customerId': typeof AppCustomersCustomerIdRoute
   '/customers/groups': typeof AppCustomersGroupsRoute
   '/orders/$orderId': typeof AppOrdersOrderIdRoute
@@ -578,6 +593,7 @@ export interface FileRoutesByTo {
   '/s/$sessionId': typeof HostSSessionIdRoute
   '/blog': typeof AppBlogIndexRoute
   '/collections': typeof AppCollectionsIndexRoute
+  '/companies': typeof AppCompaniesIndexRoute
   '/customers': typeof AppCustomersIndexRoute
   '/media': typeof AppMediaIndexRoute
   '/orders': typeof AppOrdersIndexRoute
@@ -632,6 +648,7 @@ export interface FileRoutesById {
   '/_app/carts/abandoned': typeof AppCartsAbandonedRoute
   '/_app/collections/$collectionId': typeof AppCollectionsCollectionIdRoute
   '/_app/collections/new': typeof AppCollectionsNewRoute
+  '/_app/companies/$companyId': typeof AppCompaniesCompanyIdRoute
   '/_app/customers/$customerId': typeof AppCustomersCustomerIdRoute
   '/_app/customers/groups': typeof AppCustomersGroupsRoute
   '/_app/orders/$orderId': typeof AppOrdersOrderIdRoute
@@ -655,6 +672,7 @@ export interface FileRoutesById {
   '/_host/s/$sessionId': typeof HostSSessionIdRoute
   '/_app/blog/': typeof AppBlogIndexRoute
   '/_app/collections/': typeof AppCollectionsIndexRoute
+  '/_app/companies/': typeof AppCompaniesIndexRoute
   '/_app/customers/': typeof AppCustomersIndexRoute
   '/_app/media/': typeof AppMediaIndexRoute
   '/_app/orders/': typeof AppOrdersIndexRoute
@@ -708,6 +726,7 @@ export interface FileRouteTypes {
     | '/carts/abandoned'
     | '/collections/$collectionId'
     | '/collections/new'
+    | '/companies/$companyId'
     | '/customers/$customerId'
     | '/customers/groups'
     | '/orders/$orderId'
@@ -731,6 +750,7 @@ export interface FileRouteTypes {
     | '/s/$sessionId'
     | '/blog/'
     | '/collections/'
+    | '/companies/'
     | '/customers/'
     | '/media/'
     | '/orders/'
@@ -782,6 +802,7 @@ export interface FileRouteTypes {
     | '/carts/abandoned'
     | '/collections/$collectionId'
     | '/collections/new'
+    | '/companies/$companyId'
     | '/customers/$customerId'
     | '/customers/groups'
     | '/orders/$orderId'
@@ -805,6 +826,7 @@ export interface FileRouteTypes {
     | '/s/$sessionId'
     | '/blog'
     | '/collections'
+    | '/companies'
     | '/customers'
     | '/media'
     | '/orders'
@@ -858,6 +880,7 @@ export interface FileRouteTypes {
     | '/_app/carts/abandoned'
     | '/_app/collections/$collectionId'
     | '/_app/collections/new'
+    | '/_app/companies/$companyId'
     | '/_app/customers/$customerId'
     | '/_app/customers/groups'
     | '/_app/orders/$orderId'
@@ -881,6 +904,7 @@ export interface FileRouteTypes {
     | '/_host/s/$sessionId'
     | '/_app/blog/'
     | '/_app/collections/'
+    | '/_app/companies/'
     | '/_app/customers/'
     | '/_app/media/'
     | '/_app/orders/'
@@ -1048,6 +1072,20 @@ declare module '@tanstack/react-router' {
       path: '/collections/new'
       fullPath: '/collections/new'
       preLoaderRoute: typeof AppCollectionsNewRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/companies/': {
+      id: '/_app/companies/'
+      path: '/companies'
+      fullPath: '/companies/'
+      preLoaderRoute: typeof AppCompaniesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/companies/$companyId': {
+      id: '/_app/companies/$companyId'
+      path: '/companies/$companyId'
+      fullPath: '/companies/$companyId'
+      preLoaderRoute: typeof AppCompaniesCompanyIdRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/customers/': {
@@ -1460,6 +1498,7 @@ interface AppRouteChildren {
   AppCartsAbandonedRoute: typeof AppCartsAbandonedRoute
   AppCollectionsCollectionIdRoute: typeof AppCollectionsCollectionIdRoute
   AppCollectionsNewRoute: typeof AppCollectionsNewRoute
+  AppCompaniesCompanyIdRoute: typeof AppCompaniesCompanyIdRoute
   AppCustomersCustomerIdRoute: typeof AppCustomersCustomerIdRoute
   AppCustomersGroupsRoute: typeof AppCustomersGroupsRoute
   AppOrdersOrderIdRoute: typeof AppOrdersOrderIdRoute
@@ -1482,6 +1521,7 @@ interface AppRouteChildren {
   AppSettingsWishlistRoute: typeof AppSettingsWishlistRoute
   AppBlogIndexRoute: typeof AppBlogIndexRoute
   AppCollectionsIndexRoute: typeof AppCollectionsIndexRoute
+  AppCompaniesIndexRoute: typeof AppCompaniesIndexRoute
   AppCustomersIndexRoute: typeof AppCustomersIndexRoute
   AppMediaIndexRoute: typeof AppMediaIndexRoute
   AppOrdersIndexRoute: typeof AppOrdersIndexRoute
@@ -1528,6 +1568,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCartsAbandonedRoute: AppCartsAbandonedRoute,
   AppCollectionsCollectionIdRoute: AppCollectionsCollectionIdRoute,
   AppCollectionsNewRoute: AppCollectionsNewRoute,
+  AppCompaniesCompanyIdRoute: AppCompaniesCompanyIdRoute,
   AppCustomersCustomerIdRoute: AppCustomersCustomerIdRoute,
   AppCustomersGroupsRoute: AppCustomersGroupsRoute,
   AppOrdersOrderIdRoute: AppOrdersOrderIdRoute,
@@ -1550,6 +1591,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsWishlistRoute: AppSettingsWishlistRoute,
   AppBlogIndexRoute: AppBlogIndexRoute,
   AppCollectionsIndexRoute: AppCollectionsIndexRoute,
+  AppCompaniesIndexRoute: AppCompaniesIndexRoute,
   AppCustomersIndexRoute: AppCustomersIndexRoute,
   AppMediaIndexRoute: AppMediaIndexRoute,
   AppOrdersIndexRoute: AppOrdersIndexRoute,

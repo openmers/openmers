@@ -35,6 +35,23 @@ describe("Sidebar", () => {
     expect(within(panel).getByRole("link", { name: "Outbox" })).toBeInTheDocument()
   })
 
+  it("shows Companies only when customers:read is held on all channels", async () => {
+    mockApi({ "admin.me": me(["customers:read"], []) })
+    renderApp("/home?embedded=1")
+
+    const nav = await screen.findByRole("navigation", { name: "Main" })
+    expect(within(nav).getByRole("link", { name: "Customers" })).toBeInTheDocument()
+    expect(within(nav).queryByRole("link", { name: "Companies" })).not.toBeInTheDocument()
+  })
+
+  it("shows Companies for an admin with global customers:read", async () => {
+    mockApi({ "admin.me": me(["customers:read"]) })
+    renderApp("/home?embedded=1")
+
+    const nav = await screen.findByRole("navigation", { name: "Main" })
+    expect(within(nav).getByRole("link", { name: "Companies" })).toBeInTheDocument()
+  })
+
   it("collapses to a rail and opens the Settings panel on a Settings route", async () => {
     mockApi({ "admin.me": me(["orders:read", "channels:read", "audit:read"]) })
     renderApp("/settings/channels?embedded=1")

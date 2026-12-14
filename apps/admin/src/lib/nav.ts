@@ -66,6 +66,13 @@ export const navItems: NavItem[] = [
   { to: "/reviews", label: "Reviews", permission: "reviews:moderate", icon: Inbox },
   { to: "/customers", label: "Customers", permission: "customers:read", icon: Users },
   {
+    to: "/companies",
+    label: "Companies",
+    permission: "customers:read",
+    global: true,
+    icon: Landmark,
+  },
+  {
     to: "/settings/store",
     label: "Store details",
     permission: "settings:read",

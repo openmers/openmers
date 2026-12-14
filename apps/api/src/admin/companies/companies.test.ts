@@ -25,6 +25,9 @@ describe("admin companies global access", () => {
 
     expect((await bound("companies/list", {})).status).toBe(403)
     expect((await bound("companies/create", { name: "Example Co" })).status).toBe(403)
-    expect((await t.asOwner("companies/list", {})).status).toBe(200)
+    expect((await t.asOwner("companies/create", { name: "Example Co" })).status).toBe(200)
+    const list = await t.asOwner("companies/list", {})
+    expect(list.status).toBe(200)
+    expect(list.body).toMatchObject({ items: [{ id: expect.stringMatching(/^com_/) }] })
   })
 })

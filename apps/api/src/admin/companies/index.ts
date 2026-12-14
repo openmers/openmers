@@ -21,19 +21,30 @@ const addMember = fromContract(contract.admin.companies.addMember)
 const updateMember = fromContract(contract.admin.companies.updateMember)
 const removeMember = fromContract(contract.admin.companies.removeMember)
 
+/** Core rows use `publicId`; the contract calls it `id`. */
+const withId = <T extends { publicId: string }>({ publicId, ...rest }: T) => ({
+  id: publicId,
+  ...rest,
+})
+
 /** Admin companies (`/rpc/admin/companies/*`): installation-wide rows, so every route needs global access. */
 export const companiesRoutes = new Hono<RpcEnv>()
   .post("/list", list.guard, list.input, async (c) => {
     const rpc = c.var.rpc
     assertGlobalAccess(rpc, contract.admin.companies.list)
-    return c.json(await listCompanies(rpc.platform, c.req.valid("json")), 200)
+    const page = await listCompanies(rpc.platform, c.req.valid("json"))
+    return c.json({ items: page.items.map(withId), nextCursor: page.nextCursor }, 200)
   })
   .post("/get", get.guard, get.input, async (c) => {
     const rpc = c.var.rpc
     assertGlobalAccess(rpc, contract.admin.companies.get)
     const company = await getCompany(rpc.platform, c.req.valid("json").id)
     if (!company) throw new RpcError("NOT_FOUND")
-    return c.json({ company }, 200)
+    const members = company.members.map(({ customerPublicId, ...member }) => ({
+      ...withId(member),
+      customerId: customerPublicId,
+    }))
+    return c.json({ company: { ...withId(company), members } }, 200)
   })
   .post("/create", create.guard, create.input, async (c) => {
     const rpc = c.var.rpc
