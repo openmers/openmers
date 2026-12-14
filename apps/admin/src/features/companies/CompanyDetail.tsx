@@ -47,7 +47,6 @@ function EditCompany({ company }: { company: Detail }) {
   const [values, setValues] = useState<CompanyFormValues>(() => toCompanyValues(company))
   const [errors, setErrors] = useState<FieldErrors>({})
   const [conflict, setConflict] = useState(false)
-
   function update<K extends keyof CompanyFormValues>(key: K, value: CompanyFormValues[K]) {
     setValues((current) => ({ ...current, [key]: value }))
   }
@@ -80,7 +79,27 @@ function EditCompany({ company }: { company: Detail }) {
       setErrors({ form: toApiError(error).message })
     },
   })
-
+  const decision = useMutation({
+    mutationFn: (status: CompanyStatus) =>
+      rpc.admin.companies.update({ id: base.id, version: base.version, patch: { status } }),
+    onSuccess: (result, status) => {
+      setBase((current) => ({ ...current, status, version: result.version }))
+      setValues((current) => ({ ...current, status }))
+      setConflict(false)
+      toast.success(status === "approved" ? "Company approved" : "Company rejected")
+      void queryClient.invalidateQueries({
+        queryKey: rpc.admin.companies.get.key({ input: { id: company.id } }),
+      })
+      void queryClient.invalidateQueries({ queryKey: rpc.admin.companies.list.key() })
+    },
+    onError: (error) => {
+      if (apiErrorCode(error) === "CONFLICT") {
+        setConflict(true)
+        return
+      }
+      setErrors({ form: toApiError(error).message })
+    },
+  })
   async function reload() {
     const fresh = await rpc.admin.companies.get({ id: company.id })
     setBase(fresh.company)
@@ -100,10 +119,33 @@ function EditCompany({ company }: { company: Detail }) {
     <div className="flex flex-col gap-4">
       <Container className="flex flex-wrap items-center gap-3">
         <Heading level="h1">{base.name}</Heading>
+        {base.status === "pending" && canSave ? (
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              size="small"
+              isLoading={decision.isPending && decision.variables === "approved"}
+              disabled={decision.isPending}
+              onClick={() => decision.mutate("approved")}
+            >
+              Approve
+            </Button>
+            <Button
+              type="button"
+              size="small"
+              variant="danger"
+              isLoading={decision.isPending && decision.variables === "suspended"}
+              disabled={decision.isPending}
+              onClick={() => decision.mutate("suspended")}
+            >
+              Reject
+            </Button>
+          </div>
+        ) : null}
         {canSave ? (
           <Button
             type="button"
-            className="ml-auto"
+            className={base.status === "pending" ? undefined : "ml-auto"}
             size="small"
             isLoading={save.isPending}
             onClick={submit}

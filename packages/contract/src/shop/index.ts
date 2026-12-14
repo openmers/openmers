@@ -35,6 +35,7 @@ export {
   shopAccount,
   shopAddressInput,
   shopAddressOutput,
+  shopCompanyApplicationSchema,
 } from "./account"
 export { shopBackInStock } from "./backInStock"
 export {

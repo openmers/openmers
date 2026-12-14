@@ -8,8 +8,9 @@ type Props = {
   accountPath: string
   ordersPath: string
   addressesPath: string
+  companyPath: string
 }
-const { customer, accountPath, ordersPath, addressesPath } = Astro.props
+const { customer, accountPath, ordersPath, addressesPath, companyPath } = Astro.props
 const inputClass = "rounded-md border border-border bg-background px-3 py-1.5 text-sm"
 const buttonClass =
   "mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
@@ -23,6 +24,7 @@ const sectionClass = "mt-8 flex max-w-md flex-col gap-3 rounded-lg border border
   <p class="mt-1 text-sm text-muted-foreground">{customer.email}</p>
   <a href={ordersPath} class={`${linkClass} mt-4 inline-block`}>My orders</a>
   <a href={addressesPath} class={`${linkClass} mt-2 block`}>My addresses</a>
+  <a href={companyPath} class={`${linkClass} mt-2 block`}>Company account</a>
   <form method="post" action={accountPath} class="mt-2">
     <input type="hidden" name="action" value="exportData" />
     <button type="submit" class={linkClass}>Download my data</button>

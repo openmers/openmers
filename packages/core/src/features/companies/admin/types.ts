@@ -4,10 +4,16 @@ import { DomainError, registerDomainStatus } from "../../../errors"
 import type { AuditActor } from "../../audit"
 
 /** Expected company admin errors carry a stable code (mapped to HTTP status in the API layer). */
-export type CompanyAdminErrorCode = "INVALID_INPUT" | "NOT_FOUND" | "CONFLICT" | "LIMIT_EXCEEDED"
+export type CompanyAdminErrorCode =
+  | "INVALID_INPUT"
+  | "FORBIDDEN"
+  | "NOT_FOUND"
+  | "CONFLICT"
+  | "LIMIT_EXCEEDED"
 
 const COMPANY_ADMIN_STATUS = {
   INVALID_INPUT: 400,
+  FORBIDDEN: 403,
   NOT_FOUND: 404,
   CONFLICT: 409,
   LIMIT_EXCEEDED: 409,

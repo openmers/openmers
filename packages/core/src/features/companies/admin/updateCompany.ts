@@ -2,6 +2,7 @@ import { type CompanyStatus, companies } from "@openmers/db"
 import { and, eq, sql } from "drizzle-orm"
 import { type AtomicStatement, affected } from "../../../platform"
 import { auditStatement } from "../../audit"
+import { enqueueStatement } from "../../outbox"
 import {
   assertCompanyName,
   assertCompanyStatus,
@@ -38,6 +39,7 @@ export async function updateCompany(
   const [row] = await p.db
     .select({
       id: companies.id,
+      status: companies.status,
       taxId: companies.taxId,
       taxIdType: companies.taxIdType,
     })
@@ -82,12 +84,35 @@ export async function updateCompany(
       ctx.now,
       guard,
     ),
+  ]
+  const decision =
+    row.status === "pending" && (patch.status === "approved" || patch.status === "suspended")
+      ? patch.status
+      : null
+  if (decision !== null) {
+    const transitionGuard = sql`EXISTS (SELECT 1 FROM ${companies}
+      WHERE ${companies.publicId} = ${input.publicId} AND ${companies.version} = ${input.version}
+        AND ${companies.status} = 'pending')`
+    stmts.push(
+      enqueueStatement(
+        p.db,
+        {
+          kind: "event",
+          event: decision === "approved" ? "company.approved" : "company.rejected",
+          payload: { company: input.publicId, status: decision },
+        },
+        ctx.now,
+        transitionGuard,
+      ),
+    )
+  }
+  stmts.push(
     p.db
       .update(companies)
       .set({ ...patch, version: sql`${companies.version} + 1`, updatedAt: ctx.now })
       .where(and(eq(companies.publicId, input.publicId), eq(companies.version, input.version)))
       .toSQL(),
-  ]
+  )
 
   const result = await p.atomic(stmts)
   if (!affected(result, stmts.length - 1)) await classifyCompanyMiss(p.db, input.publicId)

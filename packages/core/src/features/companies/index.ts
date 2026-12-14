@@ -1,6 +1,7 @@
 export * from "./admin"
 export { can } from "./can"
 export { applyRepDiscount, type RepDiscountResult } from "./onBehalf/applyRepDiscount"
+export { type ApplyCompanyInput, applyCompany, getOwnCompany, type OwnCompany } from "./own"
 export {
   COMPANY_ROLES,
   type CompanyAbility,

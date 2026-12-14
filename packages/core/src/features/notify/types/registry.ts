@@ -7,6 +7,8 @@ import { adminPasswordResetType } from "./admin_password_reset"
 import { alertAdminType } from "./alert_admin"
 import { backInStockType } from "./back_in_stock"
 import { cartReminderType } from "./cart_reminder"
+import { companyApprovedType } from "./company_approved"
+import { companyRejectedType } from "./company_rejected"
 import { exportReadyType } from "./export_ready"
 import { lowStockAdminType } from "./low_stock_admin"
 import { newOrderAdminType } from "./new_order_admin"
@@ -62,6 +64,8 @@ export const NOTIFICATION_TYPES = {
   cart_reminder: cartReminderType,
   back_in_stock: backInStockType,
   alert_admin: alertAdminType,
+  company_approved: companyApprovedType,
+  company_rejected: companyRejectedType,
 } as const satisfies Record<string, NotificationTypeDefinition>
 
 export type NotificationTypeCode = keyof typeof NOTIFICATION_TYPES

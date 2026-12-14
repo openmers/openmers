@@ -10,6 +10,17 @@ export const customerEmailSchema = z.email().max(254)
 
 const okOutput = z.object({ ok: z.literal(true) })
 const versionOutput = z.object({ version: z.number().int() })
+
+const companyStatus = z.enum(["pending", "approved", "suspended"])
+const companyRole = z.enum(["admin", "buyer", "approver", "viewer"])
+
+export const shopCompanyApplicationSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  status: companyStatus,
+  role: companyRole,
+})
+
 const consentOutput = z.object({ marketingEmail: z.boolean() })
 
 const text = (max: number) => z.string().max(max).nullish()
@@ -147,6 +158,20 @@ export const shopAccount = {
     setDefault: procedure
       .input(z.object({ id: addressId, version, kind: z.enum(["shipping", "billing"]) }))
       .output(versionOutput),
+  },
+  company: {
+    /** The session customer's company application/membership, or `null` before applying. */
+    get: procedure.output(z.object({ company: shopCompanyApplicationSchema.nullable() })),
+    /** Creates a pending company with the applicant as its admin member; a second membership is refused. */
+    apply: procedure
+      .input(
+        z.object({
+          name: z.string().trim().min(1).max(200),
+          taxId: z.string().trim().min(1).max(32),
+          taxIdType: z.string().trim().min(2).max(16),
+        }),
+      )
+      .output(z.object({ ok: z.literal(true), company: shopCompanyApplicationSchema })),
   },
   consent: {
     /** The session customer's marketing e-mail consent; `false` when none was ever recorded. */

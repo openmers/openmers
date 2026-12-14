@@ -1,0 +1,113 @@
+---
+import type { AccountCompanyProps } from "../../../lib/accountCompanyView"
+import Layout from "../Layout.astro"
+
+type Props = AccountCompanyProps
+const {
+  lang,
+  defaultLang,
+  canonicalPath,
+  title,
+  description,
+  accountPath,
+  companyPath,
+  statusMessage,
+  errorMessage,
+  membership,
+  form,
+} = Astro.props
+const inputClass = "rounded-md border border-border bg-background px-3 py-1.5 text-sm"
+const buttonClass =
+  "mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
+const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
+const labelClass = "txt-compact-small text-muted-foreground"
+---
+
+<Layout
+  title={title}
+  lang={lang}
+  defaultLang={defaultLang}
+  canonicalPath={canonicalPath}
+  description={description}
+  robots="noindex"
+>
+  <div class="mb-4 flex items-center justify-between gap-4">
+    <h1 class="h2-webs">{title}</h1>
+    <a href={accountPath} class={linkClass}>Account</a>
+  </div>
+
+  {
+    statusMessage && (
+      <p role="status" class="mb-6 rounded-lg border border-border bg-muted px-4 py-3 text-sm text-foreground">
+        {statusMessage}
+      </p>
+    )
+  }
+  {
+    errorMessage && (
+      <p role="alert" class="mb-6 rounded-lg border border-border-error bg-muted px-4 py-3 text-sm text-fg-error">
+        {errorMessage}
+      </p>
+    )
+  }
+
+  {
+    membership ? (
+      <section class="max-w-md rounded-lg border border-border p-6">
+        <p class="txt-compact-large-plus">{membership.name}</p>
+        <dl class="mt-4 flex flex-col gap-2 text-sm">
+          <div class="flex justify-between gap-4">
+            <dt class="text-muted-foreground">Status</dt>
+            <dd>{membership.statusLabel}</dd>
+          </div>
+          <div class="flex justify-between gap-4">
+            <dt class="text-muted-foreground">Role</dt>
+            <dd>{membership.roleLabel}</dd>
+          </div>
+        </dl>
+      </section>
+    ) : (
+      <section class="max-w-md rounded-lg border border-border p-6">
+        <h2 class="txt-compact-large-plus mb-4">Apply for a company account</h2>
+        <form method="post" action={companyPath} class="flex flex-col gap-3">
+          <input type="hidden" name="action" value="apply" />
+          <label for="company-name" class={labelClass}>Company name</label>
+          <input
+            id="company-name"
+            name="name"
+            type="text"
+            required
+            maxlength={200}
+            value={form.name}
+            class={inputClass}
+          />
+          <label for="company-tax-id" class={labelClass}>Tax id</label>
+          <input
+            id="company-tax-id"
+            name="taxId"
+            type="text"
+            required
+            maxlength={32}
+            value={form.taxId}
+            class={inputClass}
+          />
+          <label for="company-tax-id-type" class={labelClass}>Tax id type</label>
+          <input
+            id="company-tax-id-type"
+            name="taxIdType"
+            type="text"
+            required
+            minlength={2}
+            maxlength={16}
+            placeholder="e.g. TR"
+            value={form.taxIdType}
+            class={inputClass}
+          />
+          <button type="submit" class={buttonClass}>Submit application</button>
+        </form>
+      </section>
+    )
+  }
+
+  <a href={accountPath} class={`${linkClass} mt-8 inline-block`}>Back to your account</a>
+</Layout>

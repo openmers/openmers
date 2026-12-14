@@ -11,6 +11,7 @@ import { type RpcEnv, shopContext } from "../../rpc/context"
 import { shopInput } from "../../rpc/shopRoute"
 import { addressesRoutes } from "./addresses"
 import { authRoutes } from "./auth"
+import { companyRoutes } from "./company"
 import { consentRoutes } from "./consent"
 import { requireCustomer } from "./requireCustomer"
 
@@ -69,4 +70,5 @@ export const accountRoutes = new Hono<RpcEnv>()
     return c.json(data, 200)
   })
   .route("/addresses", addressesRoutes)
+  .route("/company", companyRoutes)
   .route("/consent", consentRoutes)

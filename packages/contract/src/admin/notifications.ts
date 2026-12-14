@@ -24,6 +24,8 @@ const notificationTypeSchema = z.enum([
   "cart_reminder",
   "back_in_stock",
   "alert_admin",
+  "company_approved",
+  "company_rejected",
 ])
 const langSchema = z.enum(["en", "tr"])
 

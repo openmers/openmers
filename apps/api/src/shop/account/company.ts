@@ -1,0 +1,40 @@
+import { contract, RpcError } from "@openmers/contract"
+import { applyCompany, getOwnCompany } from "@openmers/core"
+import { Hono } from "hono"
+import type { RpcEnv } from "../../rpc/context"
+import { shopInput, shopOutput } from "../../rpc/shopRoute"
+import { requireCustomer } from "./requireCustomer"
+
+const company = contract.shop.account.company
+const applyOut = shopOutput(company.apply)
+
+/** Core rows use `publicId`; the contract calls it `id`. */
+const toView = (row: {
+  publicId: string
+  name: string
+  status: "pending" | "approved" | "suspended"
+  role: "admin" | "buyer" | "approver" | "viewer"
+}) => ({ id: row.publicId, name: row.name, status: row.status, role: row.role })
+
+/**
+ * The session customer's company application (`/rpc/shop/account/company/*`). Guests are refused
+ * with 401; an unverified customer (no bound session in practice) gets 403 from core.
+ */
+export const companyRoutes = new Hono<RpcEnv>()
+  .post("/get", async (c) => {
+    const context = c.var.rpc
+    const customer = requireCustomer(context)
+    const own = await getOwnCompany(context.platform, customer.id)
+    return c.json({ company: own ? toView(own) : null }, 200)
+  })
+  .post("/apply", shopInput(company.apply), async (c) => {
+    const context = c.var.rpc
+    const customer = requireCustomer(context)
+    const limit = await context.platform.rateLimit(`company:customer:${customer.id}`)
+    if (!limit.ok) throw new RpcError("RATE_LIMITED", { message: "too many company applications" })
+    const created = await applyCompany(context.ctx, {
+      customerId: customer.id,
+      ...c.req.valid("json"),
+    })
+    return c.json(applyOut({ ok: true as const, company: toView(created) }), 200)
+  })

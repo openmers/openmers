@@ -9,6 +9,7 @@ import {
 } from "../../auth"
 import { backInStockHandler } from "./backInStock"
 import { cartReminderHandler } from "./cartReminder"
+import { companyApprovedHandler, companyRejectedHandler } from "./companyDecision"
 import { createDeliveryHandler, type DeliveryOptions } from "./delivery"
 import { lowStockAdminHandler } from "./lowStockAdmin"
 import { newOrderAdminHandler } from "./newOrderAdmin"
@@ -48,6 +49,8 @@ export function createNotifyHandlers(options: DeliveryOptions = {}): JobHandlers
     "stock.low": lowStockAdminHandler,
     "cart.reminder": cartReminderHandler,
     "back_in_stock.available": backInStockHandler,
+    "company.approved": companyApprovedHandler,
+    "company.rejected": companyRejectedHandler,
     [NOTIFY_SEND_TOPIC]: deliver,
     [PASSWORD_RESET_EMAIL_EVENT]: deliver,
     [ADMIN_INVITE_EMAIL_EVENT]: deliver,

@@ -1,0 +1,11 @@
+---
+import { handleAccountCompany } from "../../../lib/accountCompanyPage"
+import NotFound from "../../../themes/default/templates/404.astro"
+import CompanyView from "../../../themes/default/templates/accountCompany.astro"
+
+const result = await handleAccountCompany(Astro)
+if ("response" in result) return result.response
+---
+
+{result.view === "company" && <CompanyView {...result.props} />}
+{result.view === "missing" && <NotFound />}

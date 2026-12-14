@@ -16,6 +16,7 @@ import { runChangePassword, runUpdateProfile } from "./accountProfile"
 import {
   type AccountKind,
   accountAddressesPath,
+  accountCompanyPath,
   accountOrdersPath,
   accountPath,
   resolveAccountRoute,
@@ -95,6 +96,7 @@ function paths(lang: string, defaultLang: string) {
     accountPath: accountPath(lang, defaultLang, "overview"),
     ordersPath: accountOrdersPath(lang, defaultLang),
     addressesPath: accountAddressesPath(lang, defaultLang),
+    companyPath: accountCompanyPath(lang, defaultLang),
     signInPath: accountPath(lang, defaultLang, "signIn"),
     signUpPath: accountPath(lang, defaultLang, "signUp"),
     forgotPath: accountPath(lang, defaultLang, "forgot"),

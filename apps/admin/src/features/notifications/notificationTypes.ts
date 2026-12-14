@@ -18,6 +18,8 @@ export type NotificationType =
   | "cart_reminder"
   | "back_in_stock"
   | "alert_admin"
+  | "company_approved"
+  | "company_rejected"
 
 export type NotificationLang = "en" | "tr"
 
@@ -40,6 +42,8 @@ export const NOTIFICATION_TYPE_ORDER: readonly NotificationType[] = [
   "cart_reminder",
   "back_in_stock",
   "alert_admin",
+  "company_approved",
+  "company_rejected",
 ]
 
 export const NOTIFICATION_LANGS: readonly NotificationLang[] = ["en", "tr"]
@@ -63,6 +67,8 @@ export const NOTIFICATION_LABELS: Record<NotificationType, string> = {
   cart_reminder: "Abandoned cart reminder",
   back_in_stock: "Back in stock",
   alert_admin: "System alert (admin)",
+  company_approved: "Company approved",
+  company_rejected: "Company rejected",
 }
 
 /** Password resets, admin invites and export links have no other delivery route. */

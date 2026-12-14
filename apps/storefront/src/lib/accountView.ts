@@ -24,6 +24,7 @@ export type AccountProps = {
   accountPath: string
   ordersPath: string
   addressesPath: string
+  companyPath: string
   signInPath: string
   signUpPath: string
   forgotPath: string
