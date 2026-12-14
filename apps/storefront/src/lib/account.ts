@@ -17,6 +17,8 @@ export const ACCOUNT_STATUS = {
   deletionRequested: "deletion_requested",
   deletionCancelled: "deletion_cancelled",
   favouriteRemoved: "favourite_removed",
+  profileUpdated: "profile_updated",
+  passwordChanged: "password_changed",
 } as const
 
 export const ACCOUNT_ERROR = {
@@ -26,16 +28,17 @@ export const ACCOUNT_ERROR = {
   resetFailed: "reset_failed",
   verifyFailed: "verify_failed",
   missingToken: "missing_token",
+  passwordChangeFailed: "password_change_failed",
   requestFailed: "request_failed",
 } as const
 
-function field(formData: FormData, name: string): string {
+export function field(formData: FormData, name: string): string {
   const value = formData.get(name)
   return typeof value === "string" ? value.trim() : ""
 }
 
 /** Passwords are used verbatim: a leading or trailing space is part of the secret. */
-function raw(formData: FormData, name: string): string {
+export function raw(formData: FormData, name: string): string {
   const value = formData.get(name)
   return typeof value === "string" ? value : ""
 }
@@ -44,15 +47,15 @@ function email(formData: FormData): string {
   return field(formData, "email").toLowerCase()
 }
 
-function path(context: AccountActionContext, kind: AccountKind): string {
+export function path(context: AccountActionContext, kind: AccountKind): string {
   return accountPath(context.lang, context.defaultLang, kind)
 }
 
-function withStatus(location: string, code: string): string {
+export function withStatus(location: string, code: string): string {
   return `${location}?status=${code}`
 }
 
-function withError(location: string, code: string): string {
+export function withError(location: string, code: string): string {
   return `${location}?error=${code}`
 }
 

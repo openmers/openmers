@@ -84,6 +84,18 @@ export const shopAccount = {
     confirmPasswordReset: procedure
       .input(z.object({ token: z.string().min(1).max(2048), password: customerPasswordSchema }))
       .output(okOutput),
+    /**
+     * Session only (`om_s`). A wrong current password is `INVALID_INPUT`; on success every session of the
+     * customer ends and a fresh `om_s` is set for the caller.
+     */
+    changePassword: procedure
+      .input(
+        z.object({
+          currentPassword: z.string().min(1).max(128),
+          newPassword: customerPasswordSchema,
+        }),
+      )
+      .output(okOutput),
   },
   me: procedure.output(
     z.object({
@@ -98,6 +110,16 @@ export const shopAccount = {
       deletionRequestedAt: z.number().int().nullable(),
     }),
   ),
+  /** The session customer's name; `version`-guarded like address writes, empty values clear the field. */
+  updateProfile: procedure
+    .input(
+      z.object({
+        version,
+        firstName: z.string().trim().max(100).nullish(),
+        lastName: z.string().trim().max(100).nullish(),
+      }),
+    )
+    .output(versionOutput),
   /** Asks for erasure of the session customer after a 10-day wait; repeating it keeps the first date. */
   requestDeletion: procedure.output(okOutput),
   /** Withdraws a pending erasure request; `ok` also when none is pending. */

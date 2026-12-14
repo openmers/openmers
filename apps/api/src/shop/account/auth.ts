@@ -1,5 +1,6 @@
 import { contract, RpcError } from "@openmers/contract"
 import {
+  auditStatement,
   canResendVerification,
   consumePasswordResetToken,
   requestPasswordReset,
@@ -12,6 +13,7 @@ import { forwardSetCookies } from "../../auth/cookies"
 import { setCredentialPassword } from "../../auth/password"
 import type { RpcEnv } from "../../rpc/context"
 import { shopInput } from "../../rpc/shopRoute"
+import { requireCustomer } from "./requireCustomer"
 
 // Thin Better Auth wrappers; rate limiting is the Hono `login` bucket (`/auth/` path). The reset paths
 // carry `/auth/` too, so they share that bucket; no extra per-account counter exists yet.
@@ -31,6 +33,8 @@ function resetUrl(publicUrl: string): string {
  * - `resendVerification`: always `ok`; core caps real unverified accounts (1/min, 5/day).
  * - `requestPasswordReset`: always `ok`;a missing account writes nothing (no enumeration).
  * - `confirmPasswordReset`: the core token is single use; the new password goes through Better Auth.
+ * - `changePassword`: session only; Better Auth checks the current password, ends every session of the
+ *   account and sets a fresh cookie for the caller; then an audit row (no secrets).
  */
 export const authRoutes = new Hono<RpcEnv>()
   .post("/signUp", shopInput(auth.signUp), async (c) => {
@@ -139,5 +143,45 @@ export const authRoutes = new Hono<RpcEnv>()
     // A password change ends every other session; the WebView can sign in again with the new one.
     const authContext = await context.customerAuth.$context
     await authContext.internalAdapter.deleteUserSessions(String(result.userId))
+    return c.json(ok, 200)
+  })
+  .post("/changePassword", shopInput(auth.changePassword), async (c) => {
+    const input = c.req.valid("json")
+    const context = c.var.rpc
+    const customer = requireCustomer(context)
+    let headers: Headers
+    try {
+      ;({ headers } = await context.customerAuth.api.changePassword({
+        body: {
+          currentPassword: input.currentPassword,
+          newPassword: input.newPassword,
+          revokeOtherSessions: true,
+        },
+        headers: context.reqHeaders,
+        returnHeaders: true,
+      }))
+    } catch (error) {
+      if (isAPIError(error)) {
+        throw new RpcError("INVALID_INPUT", { message: "current password is incorrect" })
+      }
+      throw error
+    }
+    forwardSetCookies(headers, context.resHeaders, context.https)
+    const { platform, now, requestId, channel } = context.ctx
+    await platform.atomic([
+      auditStatement(
+        platform.db,
+        {
+          // Audit actors have no customer type; the entity names the account that changed.
+          actor: { type: "system" },
+          action: "customers:change_password",
+          entityType: "customer",
+          entityPublicId: customer.publicId,
+          channelId: channel.id,
+          requestId,
+        },
+        now,
+      ),
+    ])
     return c.json(ok, 200)
   })

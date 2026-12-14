@@ -12,6 +12,7 @@ import {
   runSignUp,
   runVerify,
 } from "./account"
+import { runChangePassword, runUpdateProfile } from "./accountProfile"
 import {
   type AccountKind,
   accountAddressesPath,
@@ -127,6 +128,8 @@ async function dispatch(
       if (action === "requestDeletion") return runRequestDeletion(api, context)
       if (action === "cancelDeletion") return runCancelDeletion(api, context)
       if (action === "removeFavourite") return runRemoveFavourite(formData, api, context)
+      if (action === "updateProfile") return runUpdateProfile(formData, api, context)
+      if (action === "changePassword") return runChangePassword(formData, api, context)
       return runSignOut(api, context)
     }
     default:

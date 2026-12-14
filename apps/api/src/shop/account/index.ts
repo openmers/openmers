@@ -1,12 +1,14 @@
-import { RpcError } from "@openmers/contract"
+import { contract, RpcError } from "@openmers/contract"
 import {
   cancelDeletion,
   exportCustomerData,
   getAccountProfile,
   requestDeletion,
+  updateAccountProfile,
 } from "@openmers/core"
 import { Hono } from "hono"
 import { type RpcEnv, shopContext } from "../../rpc/context"
+import { shopInput } from "../../rpc/shopRoute"
 import { addressesRoutes } from "./addresses"
 import { authRoutes } from "./auth"
 import { consentRoutes } from "./consent"
@@ -34,6 +36,14 @@ export const accountRoutes = new Hono<RpcEnv>()
       },
       200,
     )
+  })
+  .post("/updateProfile", shopInput(contract.shop.account.updateProfile), async (c) => {
+    const customer = requireCustomer(c.var.rpc)
+    const r = await updateAccountProfile(c.var.rpc.ctx, {
+      customerId: customer.id,
+      ...c.req.valid("json"),
+    })
+    return c.json(r, 200)
   })
   .post("/requestDeletion", async (c) => {
     const context = c.var.rpc

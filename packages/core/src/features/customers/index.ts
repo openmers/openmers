@@ -5,6 +5,7 @@ export {
   listAccountAddresses,
 } from "./account/getAccount"
 export { type LinkedCustomer, linkUserOnVerified } from "./account/linkUserOnVerified"
+export { type UpdateAccountProfileInput, updateAccountProfile } from "./account/updateProfile"
 export { type AddAddressInput, addAddress } from "./addresses/addAddress"
 export { type DeleteAddressInput, deleteAddress } from "./addresses/deleteAddress"
 export {

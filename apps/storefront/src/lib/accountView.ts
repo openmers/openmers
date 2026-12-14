@@ -8,6 +8,10 @@ import type { FavouriteModel } from "./wishlist"
 export type AccountCustomerModel = {
   displayName: string
   email: string
+  firstName: string
+  lastName: string
+  /** Customer row version the profile form sends back. */
+  version: number
 }
 
 export type AccountProps = {
@@ -57,6 +61,8 @@ const STATUS_MESSAGES: Record<string, string> = {
   deletion_requested: "Your account is scheduled for deletion.",
   deletion_cancelled: "Account deletion cancelled.",
   favourite_removed: "Favourite removed.",
+  profile_updated: "Your name was saved.",
+  password_changed: "Your password was changed. Other devices were signed out.",
 }
 
 const ERROR_MESSAGES: Record<string, string> = {
@@ -66,6 +72,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   reset_failed: "This reset link is invalid or has expired.",
   verify_failed: "This verification link is invalid or has expired.",
   missing_token: "This link is missing its token.",
+  password_change_failed: "Your current password is incorrect.",
   request_failed: "Something went wrong. Please try again in a moment.",
 }
 
@@ -94,7 +101,14 @@ export function toCustomerModel(profile: {
   email: string
   firstName: string | null
   lastName: string | null
+  version: number
 }): AccountCustomerModel {
   const name = [profile.firstName, profile.lastName].filter(Boolean).join(" ").trim()
-  return { displayName: name || profile.email, email: profile.email }
+  return {
+    displayName: name || profile.email,
+    email: profile.email,
+    firstName: profile.firstName ?? "",
+    lastName: profile.lastName ?? "",
+    version: profile.version,
+  }
 }

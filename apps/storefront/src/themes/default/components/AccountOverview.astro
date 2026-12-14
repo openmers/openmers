@@ -1,0 +1,87 @@
+---
+import { MIN_PASSWORD } from "../../../lib/account"
+import type { AccountCustomerModel } from "../../../lib/accountView"
+
+type Props = {
+  customer: AccountCustomerModel
+  /** The overview path every form here posts back to. */
+  accountPath: string
+  ordersPath: string
+  addressesPath: string
+}
+const { customer, accountPath, ordersPath, addressesPath } = Astro.props
+const inputClass = "rounded-md border border-border bg-background px-3 py-1.5 text-sm"
+const buttonClass =
+  "mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
+const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
+const labelClass = "txt-compact-small text-muted-foreground"
+const sectionClass = "mt-8 flex max-w-md flex-col gap-3 rounded-lg border border-border p-6"
+---
+
+<div class="max-w-md rounded-lg border border-border p-6">
+  <p class="txt-compact-large-plus">{customer.displayName}</p>
+  <p class="mt-1 text-sm text-muted-foreground">{customer.email}</p>
+  <a href={ordersPath} class={`${linkClass} mt-4 inline-block`}>My orders</a>
+  <a href={addressesPath} class={`${linkClass} mt-2 block`}>My addresses</a>
+  <form method="post" action={accountPath} class="mt-2">
+    <input type="hidden" name="action" value="exportData" />
+    <button type="submit" class={linkClass}>Download my data</button>
+  </form>
+  <form method="post" action={accountPath} class="mt-6">
+    <button type="submit" class={buttonClass}>Sign out</button>
+  </form>
+</div>
+
+<form method="post" action={accountPath} class={sectionClass}>
+  <h2 class="txt-compact-large-plus">Your name</h2>
+  <input type="hidden" name="action" value="updateProfile" />
+  <input type="hidden" name="version" value={customer.version} />
+  <label for="firstName" class={labelClass}>First name</label>
+  <input
+    id="firstName"
+    name="firstName"
+    autocomplete="given-name"
+    maxlength={100}
+    value={customer.firstName}
+    class={inputClass}
+  />
+  <label for="lastName" class={labelClass}>Last name</label>
+  <input
+    id="lastName"
+    name="lastName"
+    autocomplete="family-name"
+    maxlength={100}
+    value={customer.lastName}
+    class={inputClass}
+  />
+  <button type="submit" class={buttonClass}>Save name</button>
+</form>
+
+<form method="post" action={accountPath} class={sectionClass}>
+  <h2 class="txt-compact-large-plus">Change password</h2>
+  <input type="hidden" name="action" value="changePassword" />
+  <input type="hidden" name="username" autocomplete="username" value={customer.email} />
+  <label for="currentPassword" class={labelClass}>Current password</label>
+  <input
+    id="currentPassword"
+    name="currentPassword"
+    type="password"
+    autocomplete="current-password"
+    maxlength={128}
+    required
+    class={inputClass}
+  />
+  <label for="newPassword" class={labelClass}>New password</label>
+  <input
+    id="newPassword"
+    name="newPassword"
+    type="password"
+    autocomplete="new-password"
+    minlength={MIN_PASSWORD}
+    maxlength={128}
+    required
+    class={inputClass}
+  />
+  <p class="text-sm text-muted-foreground">Other devices will be signed out.</p>
+  <button type="submit" class={buttonClass}>Change password</button>
+</form>
