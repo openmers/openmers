@@ -20,6 +20,7 @@ const messages: Record<ApiErrorCode, string> = {
   COUPON_EXHAUSTED: "The coupon limit is reached.",
   INVALID_TRANSITION: "This status change is not allowed.",
   REFUND_EXCEEDS: "The refund exceeds the captured amount.",
+  COMPANY_ORDER_NOT_ALLOWED: "This customer's company cannot place orders (status or role).",
   DOMAIN_LOCKED: "This domain keeps the store or this admin reachable and cannot be removed.",
   SETUP_REQUIRED: "The store is not set up yet.",
   SETUP_DONE: "Setup is already complete.",

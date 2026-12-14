@@ -184,6 +184,7 @@ describe("runCheckoutAction place", () => {
     const cases: [unknown, string][] = [
       [new RpcError("CART_CHANGED"), "cart_changed"],
       [new RpcError("NOT_FOUND"), "cart_empty"],
+      [new RpcError("COMPANY_ORDER_NOT_ALLOWED"), "company_blocked"],
       [new Error("boom"), "checkout_failed"],
     ]
     for (const [error, code] of cases) {

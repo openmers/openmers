@@ -123,6 +123,55 @@ describe("admin manual orders", () => {
     expect((await h.client().call("admin/orders/create", body(h, id))).status).toBe(401)
   })
 
+  it("binds a manual order to the customer's single approved company", async () => {
+    const h = await commerceHarness(closers)
+    const a = await admin(h)
+    const id = await customer(a)
+    const customerId = h.one<number>("SELECT id FROM customers WHERE public_id = ?", id)
+    const companyId = h.run(
+      `INSERT INTO companies (public_id, name, status, version, created_at, updated_at)
+       VALUES ('com_manual', 'Manual Co', 'approved', 0, ?, ?)`,
+      NOW,
+      NOW,
+    )
+    h.run(
+      `INSERT INTO company_members (public_id, company_id, customer_id, role, created_at, updated_at)
+       VALUES ('cmb_manual', ?, ?, 'buyer', ?, ?)`,
+      companyId,
+      customerId,
+      NOW,
+      NOW,
+    )
+    const r = await a.call("admin/orders/create", body(h, id, { paymentMethod: "cod" }))
+    expect(r.status).toBe(200)
+    expect(h.one<number>("SELECT company_id FROM orders")).toBe(companyId)
+  })
+
+  it("refuses a manual order when the company role lacks the order ability", async () => {
+    const h = await commerceHarness(closers)
+    const a = await admin(h)
+    const id = await customer(a)
+    const customerId = h.one<number>("SELECT id FROM customers WHERE public_id = ?", id)
+    const companyId = h.run(
+      `INSERT INTO companies (public_id, name, status, version, created_at, updated_at)
+       VALUES ('com_viewer', 'Viewer Co', 'approved', 0, ?, ?)`,
+      NOW,
+      NOW,
+    )
+    h.run(
+      `INSERT INTO company_members (public_id, company_id, customer_id, role, created_at, updated_at)
+       VALUES ('cmb_viewer', ?, ?, 'viewer', ?, ?)`,
+      companyId,
+      customerId,
+      NOW,
+      NOW,
+    )
+    const r = await a.call("admin/orders/create", body(h, id, { paymentMethod: "cod" }))
+    expect(r.status).toBe(403)
+    expect(r.json).toMatchObject({ code: "COMPANY_ORDER_NOT_ALLOWED" })
+    expect(h.one<number>("SELECT count(*) FROM checkout_reservations")).toBe(0)
+  })
+
   it("refuses an order outside the admin's orders policy", async () => {
     const h = await commerceHarness(closers)
     const a = await admin(h)
@@ -138,5 +187,28 @@ describe("admin manual orders", () => {
       }),
     )
     expect(inside.status).toBe(200)
+  })
+
+  it("checks a company-scoped orders policy against the customer's company", async () => {
+    const h = await commerceHarness(closers)
+    const a = await admin(h)
+    const id = await customer(a)
+    const companyId = h.run(
+      `INSERT INTO companies (public_id, name, status, version, created_at, updated_at)
+       VALUES ('com_scope', 'Scope Co', 'approved', 0, ?, ?)`,
+      NOW,
+      NOW,
+    )
+    h.run(
+      `INSERT INTO company_members (public_id, company_id, customer_id, role, created_at, updated_at)
+       VALUES ('cmb_scope', ?, (SELECT id FROM customers WHERE public_id = ?), 'buyer', ?, ?)`,
+      companyId,
+      id,
+      NOW,
+      NOW,
+    )
+    const scoped = await scopedAdmin(h, { company_id: companyId })
+    const r = await scoped.call("admin/orders/create", body(h, id, { paymentMethod: "cod" }))
+    expect(r.status).toBe(200)
   })
 })

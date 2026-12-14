@@ -15,6 +15,8 @@ export const adminOrderSummarySchema = orderSummarySchema.extend({
 })
 export const adminOrderViewSchema = orderViewSchema.extend({
   tags: z.array(z.string()),
+  /** Company the order belongs to; `null` for personal and ambiguous-membership orders. */
+  company: z.object({ id: z.string(), name: z.string() }).nullable(),
 })
 
 export const adminOrdersTagsAdd = adminProcedure("orders:write")

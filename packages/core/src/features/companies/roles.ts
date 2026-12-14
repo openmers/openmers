@@ -9,3 +9,8 @@ export const ROLE_ABILITIES: Readonly<Record<CompanyRole, readonly CompanyAbilit
   buyer: ["order", "view_orders", "view_quotes"],
   viewer: ["view_orders", "view_quotes"],
 }
+
+/** Roles that hold one ability; same table the admin screen and the checks read. */
+export function rolesWithAbility(ability: CompanyAbility): CompanyRole[] {
+  return COMPANY_ROLES.filter((role) => ROLE_ABILITIES[role].includes(ability))
+}

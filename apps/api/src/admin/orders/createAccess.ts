@@ -90,15 +90,19 @@ export async function assertOrderVariants(context: Context, publicIds: string[])
 
 /**
  * The order settle() will write must be one the admin's orders policy lets them see: it is matched
- * as a row shaped like `orders` (channel, no company, the shipping region, not assigned), the same
+ * as a row shaped like `orders` (channel, company, shipping region, not assigned), the same
  * view the pending-transfer routes use. Refused as `FORBIDDEN` before anything is written.
  */
-export async function assertOrderInScope(context: Context, region: string | null): Promise<void> {
+export async function assertOrderInScope(
+  context: Context,
+  region: string | null,
+  companyId: number | null,
+): Promise<void> {
   const scope = await adminScope(context, "orders")
   if (scope.kind === "allowAll") return
   const [rows = []] = await context.platform.batch([
     sqlStatement(sql`SELECT 1 FROM (SELECT ${context.ctx.channel.id} AS "channel_id",
-        CAST(NULL AS INTEGER) AS "company_id", CAST(${region} AS TEXT) AS "shipping_region",
+        CAST(${companyId} AS INTEGER) AS "company_id", CAST(${region} AS TEXT) AS "shipping_region",
         NULL AS "assigned_admin_id") AS "orders" WHERE ${scope.where}`),
   ])
   if (rows.length === 0) {

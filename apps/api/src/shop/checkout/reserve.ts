@@ -8,6 +8,7 @@ import {
   MARKETING_EMAIL_CONSENT,
   type PaymentMethod,
   recordConsent,
+  resolveOrderCompany,
   settle,
   upsertCheckoutCustomer,
 } from "@openmers/core"
@@ -83,6 +84,11 @@ async function place(context: Context, input: Input) {
     // snapshot-only binding: the guest cart itself stays without a customer
     data = { ...data, cart: { ...data.cart, customerId: guest.customerId, email } }
   }
+  // Only a signed-in customer's own membership can bind the order to a company; a guest stays
+  // without one even when the e-mail matches an existing company member.
+  const companyId = context.customer
+    ? await resolveOrderCompany(context.platform, context.customer.id)
+    : null
   const now = context.now
   const expiresAt = now + holdMs(method)
   const legalPages = await legalSnapshot(context.ctx)
@@ -102,6 +108,7 @@ async function place(context: Context, input: Input) {
     paymentMethodId: method.id,
     expiresAt,
     source: "web",
+    companyId,
     legalPages,
     legalPolicyVersion,
     consents: Object.fromEntries((input.consents ?? []).map((c) => [c, now])),

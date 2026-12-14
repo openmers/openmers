@@ -6,6 +6,7 @@ import {
   createCart,
   createReservation,
   parseAddress,
+  resolveOrderCompany,
   settle,
   updateCart,
 } from "@openmers/core"
@@ -48,7 +49,8 @@ async function place(context: ApiContext, input: Input) {
     input.lines.map((line) => line.variant),
   )
   const shippingAddress = parseAddress(input.shippingAddress)
-  await assertOrderInScope(context, shippingAddress.region ?? null)
+  const companyId = await resolveOrderCompany(context.platform, customer.id)
+  await assertOrderInScope(context, shippingAddress.region ?? null, companyId)
   const method = (await manualMethods(context)).find((m) => m.code === input.paymentMethod)
   if (!method) throw new RpcError("INVALID_INPUT", { message: "unknown payment method" })
   const config = await context.commerce.get(context.now)
@@ -94,6 +96,7 @@ async function place(context: ApiContext, input: Input) {
     paymentMethodId: method.id,
     expiresAt,
     source: "admin",
+    companyId,
     customerNote: input.note ?? null,
   })
   const start = await method.handler.createCheckout(

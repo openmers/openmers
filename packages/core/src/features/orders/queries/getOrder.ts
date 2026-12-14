@@ -49,6 +49,8 @@ export type OrderView = {
   placedAt: number
   /** Admin labels; sorted alphabetically. */
   tags: string[]
+  /** Company the order belongs to; absent on callers that build a partial view. */
+  company?: { publicId: string; name: string } | null
   /** Order language; documents fall back to `en`. */
   lang: string
   /** Address snapshot copied at checkout; `null` when the order has no shipping address. */
@@ -87,7 +89,9 @@ export async function getOrder(
     where: filters,
   }).where
   const [rows = [], lines = [], payments = [], fulfillments = [], tags = []] = await p.batch([
-    sqlStatement(sql`SELECT "orders".* FROM "orders" WHERE ${where ?? sql`1 = 1`}`),
+    sqlStatement(sql`SELECT "orders".*, c."public_id" AS "company_public_id", c."name" AS "company_name"
+      FROM "orders" LEFT JOIN "companies" c ON c."id" = "orders"."company_id"
+      WHERE ${where ?? sql`1 = 1`}`),
     sqlStatement(sql`SELECT l."public_id", l."name", l."sku", l."quantity",
         l."unit_price_net", l."unit_price_gross", l."personalization",
         ${returnableQuantitySql} AS "returnable"
@@ -121,6 +125,10 @@ export async function getOrder(
     hasPersonalization: Number(o.has_personalization) === 1,
     placedAt: Number(o.placed_at),
     tags: tags.map((t) => String(t.tag)),
+    company:
+      o.company_public_id == null
+        ? null
+        : { publicId: String(o.company_public_id), name: String(o.company_name) },
     lang: String(o.lang),
     shippingAddress: json(o.shipping_address),
     lines: lines.map((l) => ({

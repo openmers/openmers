@@ -170,6 +170,8 @@ const CHECKOUT_ERROR_MESSAGES: Record<CheckoutErrorCode, string> = {
   shipping_failed: "Could not save the shipping method.",
   payment_failed: "That payment method is not available right now.",
   terms_required: "Accept the terms to place your order.",
+  company_blocked:
+    "Your company account can't place orders right now. Ask your company admin to check its status and your role.",
   checkout_failed: "Your order could not be placed. Please try again.",
 }
 

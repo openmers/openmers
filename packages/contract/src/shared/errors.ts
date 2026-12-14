@@ -21,6 +21,8 @@ export const errorCodes = [
   "COUPON_EXHAUSTED",
   "INVALID_TRANSITION",
   "REFUND_EXCEEDS",
+  // B2B: the company is not approved or the member role may not order.
+  "COMPANY_ORDER_NOT_ALLOWED",
   // Channel domains: the write would leave the store or the caller's own host unreachable.
   "DOMAIN_LOCKED",
   // Setup gate (`setupGate`): admin is closed before setup / setup is locked afterwards.

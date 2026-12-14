@@ -11,6 +11,8 @@ export type CheckoutErrorCode =
   | "COUPON_EXHAUSTED"
   /** Settlement payment amount or currency differs from the reservation snapshot. */
   | "PAYMENT_MISMATCH"
+  /** Company is not approved or the member role lacks the `order` ability. */
+  | "COMPANY_ORDER_NOT_ALLOWED"
   /** Reservation state moved under a settlement twice in a row; retry later. */
   | "CONFLICT"
 
@@ -21,6 +23,7 @@ const CHECKOUT_STATUS = {
   INSUFFICIENT_STOCK: 409,
   COUPON_EXHAUSTED: 409,
   PAYMENT_MISMATCH: 409,
+  COMPANY_ORDER_NOT_ALLOWED: 403,
   CONFLICT: 409,
 } as const satisfies Record<CheckoutErrorCode, number>
 registerDomainStatus(CHECKOUT_STATUS)

@@ -11,10 +11,11 @@ export async function orderView(
   order: OrderView,
 ) {
   const links = await orderImageLinks(ctx, order)
-  const { publicId, lines, payments, fulfillments, ...rest } = order
+  const { publicId, lines, payments, fulfillments, company, ...rest } = order
   return {
     id: publicId,
     ...rest,
+    company: company ? { id: company.publicId, name: company.name } : null,
     lines: lines.map(({ publicId: id, ...l }) => ({ id, ...l, images: links.get(id) ?? {} })),
     payments: payments.map(({ publicId: id, ...p }) => ({ id, ...p })),
     fulfillments,

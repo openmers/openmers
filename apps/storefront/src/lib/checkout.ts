@@ -13,6 +13,7 @@ export type CheckoutErrorCode =
   | "shipping_failed"
   | "payment_failed"
   | "terms_required"
+  | "company_blocked"
   | "checkout_failed"
 
 export type CheckoutActionResult =
@@ -119,6 +120,7 @@ function mapError(error: unknown, fallback: CheckoutErrorCode): CheckoutErrorCod
   if (error.code === "CART_CHANGED") return "cart_changed"
   if (error.code === "NOT_FOUND") return "cart_empty"
   if (error.code === "TERMS_REQUIRED") return "terms_required"
+  if (error.code === "COMPANY_ORDER_NOT_ALLOWED") return "company_blocked"
   return fallback
 }
 

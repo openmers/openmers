@@ -14,6 +14,7 @@ import { buildUsageStatements } from "../../promotions"
 import { lowStockThresholdSql, reserveStatements, type StockRef, stockOpGuard } from "../../stock"
 import { CheckoutError } from "../types"
 import { allocateStock, buildSnapshot, type SnapshotInput } from "./buildSnapshot"
+import { orderCompanyAllowed, orderCompanyGuardSql, readOrderCompany } from "./orderCompany"
 
 export type ReservationSource = "web" | "agent" | "admin" | "api"
 
@@ -24,6 +25,11 @@ export type CreateReservationInput = {
   paymentMethodId: number
   expiresAt: number
   source?: ReservationSource
+  /**
+   * Company resolved by the caller for this customer; `null` for no company. Omitted keeps the
+   * cart's own company (and so the old behaviour). A company is guarded in the atomic() condition.
+   */
+  companyId?: number | null
 } & Pick<
   SnapshotInput,
   "consents" | "legalPolicyVersion" | "legalPages" | "attribution" | "customerNote"
@@ -70,6 +76,18 @@ export async function createReservation(
 ): Promise<{ publicId: string }> {
   const { data, totals, now } = { ...input, now: ctx.now }
   assertReservable(data, totals)
+  const companyId = input.companyId === undefined ? data.cart.companyId : input.companyId
+  const cartData: CartData = { ...data, cart: { ...data.cart, companyId } }
+  const customerId = cartData.cart.customerId
+  if (companyId !== null) {
+    if (customerId === null) {
+      throw new CheckoutError("COMPANY_ORDER_NOT_ALLOWED", "order has no customer for the company")
+    }
+    const state = await readOrderCompany(ctx.platform, customerId, companyId)
+    if (!orderCompanyAllowed(state)) {
+      throw new CheckoutError("COMPANY_ORDER_NOT_ALLOWED", "company cannot place orders")
+    }
+  }
   const allocation = allocateStock(data)
   const publicId = newPublicId("rsv_")
   const resId = sql`(SELECT "id" FROM "checkout_reservations" WHERE "public_id" = ${publicId})`
@@ -77,6 +95,10 @@ export async function createReservation(
   const cartHolds = sql`EXISTS (SELECT 1 FROM "carts" WHERE "id" = ${data.cart.id}
     AND "version" = ${data.cart.version} AND "status" = 'active')`
   const stockHolds = allocation.length > 0 ? stockOpGuard("reserve", allocation, ref) : sql`1 = 1`
+  const companyHolds =
+    companyId !== null && customerId !== null
+      ? orderCompanyGuardSql(customerId, companyId)
+      : sql`1 = 1`
 
   const insert = guardedInsertStatement(
     checkoutReservations,
@@ -84,7 +106,7 @@ export async function createReservation(
       publicId,
       cartId: data.cart.id,
       channelId: data.cart.channelId,
-      snapshot: buildSnapshot({ ...input, allocation, now }),
+      snapshot: buildSnapshot({ ...input, data: cartData, allocation, now }),
       paymentMethodId: input.paymentMethodId,
       status: "active",
       expiresAt: input.expiresAt,
@@ -92,7 +114,7 @@ export async function createReservation(
       createdAt: now,
       updatedAt: now,
     },
-    sql`${cartHolds} AND ${stockHolds}`,
+    sql`${cartHolds} AND ${stockHolds} AND ${companyHolds}`,
   )
   const usage = buildUsageStatements({
     results: totals.promotions,
@@ -125,15 +147,29 @@ export async function createReservation(
 
   const stmts = [insert, ...usage.statements, ...undo, ...stock]
   const result = await ctx.platform.atomic(stmts)
-  if (!affected(result, 0)) throw await whyNot(ctx.platform, data)
+  if (!affected(result, 0)) throw await whyNot(ctx.platform, cartData, companyId)
   if (undo.length > 0 && affected(result, 1 + usage.statements.length)) {
     throw new CheckoutError("COUPON_EXHAUSTED", "coupon usage limit reached")
   }
   return { publicId }
 }
 
-/** Extra read round: cart version changed -> cart; otherwise the stock condition failed. */
-async function whyNot(p: Pick<Platform, "batch">, data: CartData): Promise<CheckoutError> {
+/**
+ * Extra read round: the company no longer allows the order, cart version changed -> cart;
+ * otherwise the stock condition failed.
+ */
+async function whyNot(
+  p: Pick<Platform, "batch">,
+  data: CartData,
+  companyId: number | null,
+): Promise<CheckoutError> {
+  const customerId = data.cart.customerId
+  if (companyId !== null && customerId !== null) {
+    const state = await readOrderCompany(p, customerId, companyId)
+    if (!orderCompanyAllowed(state)) {
+      return new CheckoutError("COMPANY_ORDER_NOT_ALLOWED", "company cannot place orders")
+    }
+  }
   const [rows = []] = await p.batch([
     sqlStatement(sql`SELECT "version", "status" FROM "carts" WHERE "id" = ${data.cart.id}`),
   ])

@@ -23,6 +23,7 @@ export {
   createReservation,
   type ReservationSource,
 } from "./reserve/createReservation"
+export { resolveOrderCompany } from "./reserve/orderCompany"
 export {
   type SettleCtx,
   type SettleInput,

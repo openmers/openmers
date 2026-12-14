@@ -13,6 +13,7 @@ import {
   Text,
 } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
+import { Link } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate, formatMoney } from "../../lib/format"
@@ -54,6 +55,18 @@ export function OrderDetail({ id }: { id: string }) {
         <Text size="small" className="text-muted-foreground">
           {formatDate(order.placedAt)}
         </Text>
+        {order.company ? (
+          <Text size="small" className="text-muted-foreground">
+            Company:{" "}
+            <Link
+              to="/companies/$companyId"
+              params={{ companyId: order.company.id }}
+              className="hover:underline"
+            >
+              {order.company.name}
+            </Link>
+          </Text>
+        ) : null}
         <OrderActions order={order} />
       </Container>
       {order.stockException ? (
