@@ -1,4 +1,5 @@
 import { productVariants, variantOptionValues } from "@openmers/db"
+import { sql } from "drizzle-orm"
 import { type AtomicStatement, affected, guardedInsertStatement } from "../../../platform"
 import { auditStatement } from "../../audit"
 import { newPublicId, PUBLIC_ID_PREFIXES } from "../../ids"
@@ -24,14 +25,13 @@ import {
   type CatalogCtx,
   CatalogError,
 } from "../products/types"
+import { assertVariantCombination, combinationFreeGuard } from "./variantCombination"
 
 /**
  * Adds a variant to an existing product: variant + `variant_option_values` + channel assignments + audit +
  * `reindex` job in one `atomic()`. If the product is missing, no statement writes (`NOT_FOUND`). Option values
  * must belong to the product's options; the composite FK is the last gate.
- *
- * Note: **combination uniqueness** against existing variants needs a read, so it is not validated here;
- * only duplicates within the payload are rejected (deviation: `createProduct` validates fully).
+ * The combination must be complete and free: checked by a read first and again as a write condition.
  */
 export async function addVariant(
   ctx: CatalogCtx,
@@ -47,7 +47,14 @@ export async function addVariant(
     variant.facetValues === undefined
       ? null
       : await resolveFacetValueIds(ctx.platform.db, variant.facetValues, ctx.channel.id)
-  const exists = productExistsGuard(input.productPublicId)
+  const entries = variant.optionValues ?? []
+  const checkCombination = () =>
+    assertVariantCombination(p.db, input.productPublicId, publicId, entries)
+  await checkCombination()
+  const found = productExistsGuard(input.productPublicId)
+  const exists = entries.length
+    ? sql`${found} AND ${combinationFreeGuard(input.productPublicId, publicId, entries)}`
+    : found
   const variantGuard = variantExistsGuard(publicId)
 
   const stmts: AtomicStatement[] = [
@@ -116,6 +123,8 @@ export async function addVariant(
   try {
     const result = await p.atomic(stmts)
     if (!affected(result, 0)) {
+      // Either the product is gone or another write took the combination after the read.
+      await checkCombination()
       throw new CatalogError("NOT_FOUND", "product not found")
     }
   } catch (error) {

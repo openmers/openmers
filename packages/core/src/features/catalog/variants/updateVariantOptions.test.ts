@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import { prepare } from "../products/__testing__/facetValuesHarness"
 import { createProduct } from "../products/createProduct"
 import { getProduct } from "../products/queries/getProduct"
+import { addVariant } from "./addVariant"
 import { updateVariant } from "./updateVariant"
 
 const size = (code: string) => ({ code, name: code.toUpperCase() })
@@ -110,6 +111,27 @@ describe("updateVariant option values", () => {
       variant.optionValues.some((entry) => entry.value === "l"),
     )
     expect(taken).toHaveLength(1)
+  })
+
+  it("refuses to add a variant with a taken or incomplete combination, also concurrently", async () => {
+    const { h, productId } = await seeded()
+    const add = (sku: string, size: string, color?: string) =>
+      addVariant(h.ctx, {
+        productPublicId: productId,
+        variant: {
+          sku,
+          taxCategoryCode: "standard",
+          optionValues: [
+            { option: "size", value: size },
+            ...(color ? [{ option: "color", value: color }] : []),
+          ],
+        },
+      })
+    await expect(add("SH-3", "s", "red")).rejects.toMatchObject({ code: "INVALID_INPUT" })
+    await expect(add("SH-3", "l")).rejects.toMatchObject({ code: "INVALID_INPUT" })
+    const results = await Promise.allSettled([add("SH-4", "l", "blue"), add("SH-5", "l", "blue")])
+    expect(results.map((result) => result.status).sort()).toEqual(["fulfilled", "rejected"])
+    expect((await getProduct(h.ctx, productId))?.variants).toHaveLength(3)
   })
 
   it("keeps its own combination when re-saved", async () => {
