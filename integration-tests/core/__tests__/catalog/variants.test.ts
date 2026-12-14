@@ -68,19 +68,27 @@ describeOnTargets("catalog variant writes", (getDb) => {
 
   it("an option value is added to the variant; unknown option INVALID_INPUT", async () => {
     const { ctx } = await prepare()
-    const product = await createProduct(ctx, productWithFourVariants())
+    const full = productWithFourVariants()
+    // Leave size m + colour blue free: a new variant needs an untaken, complete combination.
+    const product = await createProduct(ctx, { ...full, variants: full.variants.slice(0, 3) })
     const added = await addVariant(ctx, {
       productPublicId: product.publicId,
       variant: {
-        sku: "TS-xl-red",
+        sku: "TS-m-blue",
         taxCategoryCode: "standard",
-        optionValues: [{ option: "size", value: "m" }],
+        optionValues: [
+          { option: "size", value: "m" },
+          { option: "color", value: "blue" },
+        ],
       },
     })
     const detail = await getProduct(ctx, product.publicId)
-    expect(detail?.variants.find((v) => v.publicId === added.publicId)?.optionValues).toEqual([
-      { option: "size", value: "m" },
-    ])
+    expect(detail?.variants.find((v) => v.publicId === added.publicId)?.optionValues).toEqual(
+      expect.arrayContaining([
+        { option: "size", value: "m" },
+        { option: "color", value: "blue" },
+      ]),
+    )
     await expect(
       addVariant(ctx, {
         productPublicId: product.publicId,
