@@ -1,0 +1,95 @@
+import { type CompanyStatus, companies } from "@openmers/db"
+import { and, eq, sql } from "drizzle-orm"
+import { type AtomicStatement, affected } from "../../../platform"
+import { auditStatement } from "../../audit"
+import {
+  assertCompanyName,
+  assertCompanyStatus,
+  assertPaymentTerms,
+  classifyCompanyMiss,
+  normalizeTaxId,
+} from "./statements"
+import { auditActorOf, type CompanyAdminCtx, CompanyAdminError } from "./types"
+
+export type CompanyPatch = {
+  name?: string
+  taxId?: string | null
+  taxIdType?: string | null
+  paymentTermsDays?: number | null
+  status?: CompanyStatus
+}
+
+export type UpdateCompanyInput = {
+  publicId: string
+  /** The version the client saw; a concurrent write returns `CONFLICT`. */
+  version: number
+  patch: CompanyPatch
+}
+
+/**
+ * Update conditional on `version`; the audit row is bound to the old version and the bumping
+ * `UPDATE` runs last, so a race-losing call writes nothing and returns `CONFLICT`.
+ */
+export async function updateCompany(
+  ctx: CompanyAdminCtx,
+  input: UpdateCompanyInput,
+): Promise<{ publicId: string; version: number }> {
+  const p = ctx.platform
+  const [row] = await p.db
+    .select({
+      id: companies.id,
+      taxId: companies.taxId,
+      taxIdType: companies.taxIdType,
+    })
+    .from(companies)
+    .where(eq(companies.publicId, input.publicId))
+    .limit(1)
+  if (!row) throw new CompanyAdminError("NOT_FOUND", "company not found")
+
+  const patch: Partial<typeof companies.$inferInsert> = {}
+  if (input.patch.name !== undefined) patch.name = assertCompanyName(input.patch.name)
+  if (input.patch.status !== undefined) {
+    assertCompanyStatus(input.patch.status)
+    patch.status = input.patch.status
+  }
+  if (input.patch.paymentTermsDays !== undefined) {
+    assertPaymentTerms(input.patch.paymentTermsDays)
+    patch.paymentTermsDays = input.patch.paymentTermsDays
+  }
+  if (input.patch.taxId !== undefined || input.patch.taxIdType !== undefined) {
+    const tax = normalizeTaxId(
+      input.patch.taxIdType === undefined ? row.taxIdType : input.patch.taxIdType,
+      input.patch.taxId === undefined ? row.taxId : input.patch.taxId,
+    )
+    patch.taxId = tax.taxId
+    patch.taxIdType = tax.taxIdType
+  }
+
+  const next = input.version + 1
+  const guard = sql`EXISTS (SELECT 1 FROM ${companies}
+    WHERE ${companies.publicId} = ${input.publicId} AND ${companies.version} = ${input.version})`
+  const stmts: AtomicStatement[] = [
+    auditStatement(
+      p.db,
+      {
+        actor: auditActorOf(ctx),
+        action: "companies:update",
+        entityType: "company",
+        entityPublicId: input.publicId,
+        after: { publicId: input.publicId, version: next, fields: Object.keys(patch) },
+        requestId: ctx.requestId,
+      },
+      ctx.now,
+      guard,
+    ),
+    p.db
+      .update(companies)
+      .set({ ...patch, version: sql`${companies.version} + 1`, updatedAt: ctx.now })
+      .where(and(eq(companies.publicId, input.publicId), eq(companies.version, input.version)))
+      .toSQL(),
+  ]
+
+  const result = await p.atomic(stmts)
+  if (!affected(result, stmts.length - 1)) await classifyCompanyMiss(p.db, input.publicId)
+  return { publicId: input.publicId, version: next }
+}

@@ -1,5 +1,6 @@
 import {
   addresses,
+  companyMembers,
   customerChannels,
   customerConsentState,
   customerGroupMembers,
@@ -153,6 +154,10 @@ export async function anonymizeCustomer(
     db
       .delete(customerGroupMembers)
       .where(gate(eq(customerGroupMembers.customerId, row.id)))
+      .toSQL(),
+    db
+      .delete(companyMembers)
+      .where(gate(eq(companyMembers.customerId, row.id)))
       .toSQL(),
     ...cartErasureStatements(db, row.id, row.email, erased),
     ...reservations.statements(erased),

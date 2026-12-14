@@ -7,6 +7,7 @@ import { adminBackInStock } from "./backInStock"
 import { adminCarts } from "./carts"
 import { adminChannels } from "./channels"
 import { adminCollections } from "./collections"
+import { adminCompanies } from "./companies"
 import { adminCustomersWithGroups } from "./customerGroups"
 import { adminDocuments } from "./documents"
 import { adminFacets } from "./facets"
@@ -51,6 +52,7 @@ export const admin = {
   facets: adminFacets,
   fulfillments: adminFulfillments,
   collections: adminCollections,
+  companies: adminCompanies,
   customers: adminCustomersWithGroups,
   pages: adminPages,
   posts: adminPosts,
@@ -141,6 +143,7 @@ export {
   collectionSetProductsInputSchema,
   collectionUpdateInputSchema,
 } from "./collections"
+export * from "./companies"
 export * from "./customerMerge"
 export * from "./customers"
 export * from "./documents"

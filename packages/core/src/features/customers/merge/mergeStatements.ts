@@ -1,6 +1,7 @@
 import {
   addresses,
   carts,
+  companyMembers,
   consents,
   customerChannels,
   customerConsentState,
@@ -112,6 +113,13 @@ export function dedupeStatements(db: Db, ids: MergeIds, ok: SQL): AtomicStatemen
     db
       .delete(customerGroupMembers)
       .where(and(eq(customerGroupMembers.customerId, mergeId), ok))
+      .toSQL(),
+    // Memberships move to the kept customer; where both belong to a company, the kept role wins.
+    sqlStatement(sql`UPDATE OR IGNORE ${companyMembers} SET customer_id = ${keepId}
+      WHERE ${companyMembers.customerId} = ${mergeId} AND ${ok}`),
+    db
+      .delete(companyMembers)
+      .where(and(eq(companyMembers.customerId, mergeId), ok))
       .toSQL(),
     sqlStatement(sql`INSERT OR IGNORE INTO ${customerConsentState}
       (customer_id, channel, purpose, status, updated_at)
