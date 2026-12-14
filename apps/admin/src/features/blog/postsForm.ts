@@ -92,9 +92,11 @@ export function emptyPost(languages: readonly string[]): PostFormValues {
   }
 }
 
-/** `YYYY-MM-DD` for a date input; empty for an unset date. */
+/** Local `YYYY-MM-DDTHH:mm` for a datetime-local input; empty for an unset date. */
 export function dateInput(ms: number | null): string {
-  return ms === null ? "" : new Date(ms).toISOString().slice(0, 10)
+  if (ms === null) return ""
+  const local = ms - new Date(ms).getTimezoneOffset() * 60_000
+  return new Date(local).toISOString().slice(0, 16)
 }
 
 export function dateMs(value: string): number | null {

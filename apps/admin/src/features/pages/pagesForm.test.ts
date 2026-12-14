@@ -52,7 +52,7 @@ describe("pages form", () => {
     expect(values.translations.map((item) => item.lang)).toEqual(["en", "tr"])
     expect(values.translations[0]).toMatchObject({ title: "About", slug: "about" })
     expect(values.status).toBe("published")
-    expect(values.publishedAt).toBe("2023-11-14")
+    expect(values.publishedAt).toMatch(/^2023-11-1[45]T\d{2}:\d{2}$/)
 
     const empty = emptyPage(["en"])
     expect(buildPageCreate(empty).errors.form).toBeTruthy()
@@ -83,7 +83,8 @@ describe("pages form", () => {
     expect(updated.input).toMatchObject({
       publicId: "pg_1",
       version: 2,
-      patch: { publishedAt: Date.parse("2023-11-14") },
+      // Local input has minute precision, so the stored seconds are dropped.
+      patch: { publishedAt: 1_699_999_980_000 },
     })
     expect(updated.input.translations?.map((item) => item.slug)).toEqual(["about", "hakkinda"])
   })

@@ -87,14 +87,14 @@ export function PageForm({
               <Hint>Only published, dated pages are served on the storefront.</Hint>
             </div>
             <div className="flex flex-col gap-1">
-              <Label htmlFor="publishedAt">Published date</Label>
+              <Label htmlFor="publishedAt">Published at</Label>
               <Input
                 id="publishedAt"
-                type="date"
+                type="datetime-local"
                 value={values.publishedAt}
                 onChange={(event) => onChange({ ...values, publishedAt: event.target.value })}
               />
-              <Hint>A published page with no date is stamped on save.</Hint>
+              <Hint>Your local time. A published page with no date is stamped on save.</Hint>
             </div>
           </div>
 

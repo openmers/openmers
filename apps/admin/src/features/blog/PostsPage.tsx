@@ -25,6 +25,7 @@ import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { useCursorPages } from "../../lib/useCursorPages"
 import type { PostListItem } from "./postsForm"
+import { dateInput } from "./postsForm"
 
 export const POSTS_PAGE_SIZE = 100
 
@@ -47,9 +48,7 @@ const columns = [
     header: "Published",
     cell: ({ row }) => (
       <Text size="small" className="text-muted-foreground">
-        {row.original.publishedAt
-          ? new Date(row.original.publishedAt).toISOString().slice(0, 10)
-          : "—"}
+        {row.original.publishedAt ? dateInput(row.original.publishedAt).replace("T", " ") : "—"}
       </Text>
     ),
   }),

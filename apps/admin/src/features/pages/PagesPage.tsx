@@ -25,6 +25,7 @@ import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { statusLabel } from "../../lib/statusLabel"
 import { useCursorPages } from "../../lib/useCursorPages"
+import { dateInput } from "../blog/postsForm"
 import { LegalPagesCard } from "./LegalPagesCard"
 import type { PageListItem } from "./pagesForm"
 
@@ -49,9 +50,7 @@ const columns = [
     header: "Published",
     cell: ({ row }) => (
       <Text size="small" className="text-muted-foreground">
-        {row.original.publishedAt
-          ? new Date(row.original.publishedAt).toISOString().slice(0, 10)
-          : "—"}
+        {row.original.publishedAt ? dateInput(row.original.publishedAt).replace("T", " ") : "—"}
       </Text>
     ),
   }),
