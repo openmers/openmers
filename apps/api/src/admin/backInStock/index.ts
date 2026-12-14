@@ -7,6 +7,7 @@ import {
 import { Hono } from "hono"
 import { fromContract, guardOf } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
+import { productCondition } from "../products/access"
 
 const shape = contract.admin.backInStock
 const settingsGet = guardOf(shape.settings.get)
@@ -34,6 +35,7 @@ export const backInStockRoutes = new Hono<RpcEnv>()
     const items = await listBackInStockDemand(rpc.platform, {
       channelId: rpc.ctx.channel.id,
       limit,
+      scoped: await productCondition(rpc),
     })
     return c.json({ items }, 200)
   })

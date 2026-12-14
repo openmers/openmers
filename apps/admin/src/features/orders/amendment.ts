@@ -9,6 +9,15 @@ import { toApiError } from "../../lib/apiError"
 export type AmendEdit =
   | { kind: "quantity"; lineId: string; quantity: number }
   | { kind: "remove"; lineId: string }
+  | { kind: "add"; variantId: string; quantity: number }
+
+/** A variant the admin picked to add, with the display fields the preview has not resolved yet. */
+export type AmendmentAddition = {
+  variantId: string
+  name: string
+  sku: string | null
+  quantity: number
+}
 
 type AmendmentPrices = { quantity: number; unitPriceNet: number; unitPriceGross: number }
 export type AmendmentSplit = { net: number; tax: number; gross: number }
@@ -70,11 +79,12 @@ export function normalizeQuantity(value: number): number {
   return Math.min(MAX_QUANTITY, Math.max(1, Math.trunc(value)))
 }
 
-/** Contract edits for the rows the admin changed; untouched lines stay out of the request. */
+/** Contract edits for the rows the admin changed plus any picked additions. */
 export function buildEdits(
   lines: readonly AmendableLine[],
   quantities: Readonly<Record<string, number>>,
   removed: Readonly<Record<string, boolean>>,
+  additions: readonly AmendmentAddition[] = [],
 ): AmendEdit[] {
   const edits: AmendEdit[] = []
   for (const line of lines) {
@@ -87,21 +97,30 @@ export function buildEdits(
       edits.push({ kind: "quantity", lineId: line.id, quantity })
     }
   }
+  for (const addition of additions) {
+    edits.push({
+      kind: "add",
+      variantId: addition.variantId,
+      quantity: normalizeQuantity(addition.quantity),
+    })
+  }
   return edits
 }
 
-/**
- * Stable identity of an edit list. A preview is only fresh while its signature matches the current
- * rows, so any change to a quantity or a removal invalidates it.
- */
+/** Stable identity of an edit list, keyed by its line id or, for additions, its variant id. */
 export function editSignature(edits: readonly AmendEdit[]): string {
   const canonical = edits
-    .map((edit) =>
-      edit.kind === "remove"
-        ? { kind: edit.kind, lineId: edit.lineId }
-        : { kind: edit.kind, lineId: edit.lineId, quantity: edit.quantity },
-    )
-    .sort((left, right) => left.lineId.localeCompare(right.lineId))
+    .map((edit) => ({
+      key: edit.kind === "add" ? edit.variantId : edit.lineId,
+      body:
+        edit.kind === "remove"
+          ? { kind: edit.kind, lineId: edit.lineId }
+          : edit.kind === "add"
+            ? { kind: edit.kind, variantId: edit.variantId, quantity: edit.quantity }
+            : { kind: edit.kind, lineId: edit.lineId, quantity: edit.quantity },
+    }))
+    .sort((left, right) => left.key.localeCompare(right.key))
+    .map((entry) => entry.body)
   return JSON.stringify(canonical)
 }
 

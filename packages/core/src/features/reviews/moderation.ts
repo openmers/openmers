@@ -6,7 +6,7 @@ import {
   type reviewStatuses,
   reviews,
 } from "@openmers/db"
-import { and, desc, eq, sql } from "drizzle-orm"
+import { and, desc, eq, type SQL, sql } from "drizzle-orm"
 import type { Platform } from "../../platform"
 import { type AuditActor, auditStatement } from "../audit"
 import { type ReviewReply, replyOf } from "./reply"
@@ -98,6 +98,8 @@ export async function listReviews(
     rating?: number
     cursor?: string | null
     limit?: number
+    /** Admin `products` record policy; reviews of products outside it are left out. */
+    scoped?: SQL
   },
 ): Promise<{ items: AdminReview[]; nextCursor: string | null }> {
   const db = platform.db
@@ -149,6 +151,7 @@ export async function listReviews(
         input.rating ? eq(reviews.rating, input.rating) : undefined,
         match,
         after,
+        input.scoped,
       ),
     )
     .orderBy(desc(reviews.createdAt), desc(reviews.id))

@@ -10,7 +10,6 @@ import {
   FocusModalHeader,
   FocusModalTitle,
   Hint,
-  Input,
   Text,
   toast,
 } from "@openmers/ui"
@@ -19,8 +18,10 @@ import { useEffect, useState } from "react"
 import { rpc } from "../../lib/api"
 import { formatMoney } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
+import { AddLinePicker } from "./AddLinePicker"
 import {
   type AmendEdit,
+  type AmendmentAddition,
   type AmendmentPreview,
   blockerText,
   buildEdits,
@@ -29,6 +30,7 @@ import {
   normalizeQuantity,
   serverMessage,
 } from "./amendment"
+import { EditLineRow } from "./EditLineRow"
 
 type EditableLine = {
   id: string
@@ -55,6 +57,7 @@ export function EditItemsPanel({ order }: { order: EditableOrder }) {
   const [open, setOpen] = useState(false)
   const [quantities, setQuantities] = useState<Record<string, number>>({})
   const [removed, setRemoved] = useState<Record<string, boolean>>({})
+  const [additions, setAdditions] = useState<AmendmentAddition[]>([])
   const [preview, setPreview] = useState<StoredPreview | null>(null)
   const [previewError, setPreviewError] = useState<string | null>(null)
   const [applyError, setApplyError] = useState<string | null>(null)
@@ -62,11 +65,12 @@ export function EditItemsPanel({ order }: { order: EditableOrder }) {
     if (!open) return
     setQuantities(Object.fromEntries(order.lines.map((line) => [line.id, line.quantity])))
     setRemoved({})
+    setAdditions([])
     setPreview(null)
     setPreviewError(null)
     setApplyError(null)
   }, [open, order.lines])
-  const edits = buildEdits(order.lines, quantities, removed)
+  const edits = buildEdits(order.lines, quantities, removed, additions)
   const signature = editSignature(edits)
   const fresh = preview && preview.signature === signature ? preview.data : null
   const stale = preview !== null && fresh === null
@@ -77,7 +81,7 @@ export function EditItemsPanel({ order }: { order: EditableOrder }) {
 
   const requestPreview = useMutation({
     mutationFn: async () => {
-      const next = buildEdits(order.lines, quantities, removed)
+      const next = buildEdits(order.lines, quantities, removed, additions)
       const data = await rpc.admin.orders.amendPreview({ id: order.id, edits: next })
       return { data: data as AmendmentPreview, signature: editSignature(next) }
     },
@@ -117,6 +121,10 @@ export function EditItemsPanel({ order }: { order: EditableOrder }) {
     setRemoved((current) => ({ ...current, [line.id]: !current[line.id] }))
     setPreviewError(null)
   }
+  const changeAdditions = (next: AmendmentAddition[]) => {
+    setAdditions(next)
+    setPreviewError(null)
+  }
   const applyNow = () => {
     if (!fresh) return
     setApplyError(null)
@@ -139,41 +147,21 @@ export function EditItemsPanel({ order }: { order: EditableOrder }) {
               previewed version.
             </FocusModalDescription>
             {order.lines.map((line) => (
-              <div
+              <EditLineRow
                 key={line.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3"
-              >
-                <div className="flex flex-col">
-                  <Text size="small" weight="plus">
-                    {line.name}
-                  </Text>
-                  <Text size="small" className="text-muted-foreground">
-                    {line.sku ?? "-"} · ordered {line.quantity}
-                  </Text>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Input
-                    type="number"
-                    min={1}
-                    max={1_000_000}
-                    className="w-24"
-                    aria-label={`Quantity for ${line.name}`}
-                    disabled={removed[line.id] === true || apply.isPending}
-                    value={quantities[line.id] ?? line.quantity}
-                    onChange={(event) => changeQuantity(line, Number(event.target.value))}
-                  />
-                  <Button
-                    type="button"
-                    size="small"
-                    variant="secondary"
-                    disabled={apply.isPending}
-                    onClick={() => toggleRemoved(line)}
-                  >
-                    {removed[line.id] ? "Undo" : "Remove"}
-                  </Button>
-                </div>
-              </div>
+                line={line}
+                quantity={quantities[line.id] ?? line.quantity}
+                removed={removed[line.id] === true}
+                disabled={apply.isPending}
+                onQuantity={(value) => changeQuantity(line, value)}
+                onToggleRemoved={() => toggleRemoved(line)}
+              />
             ))}
+            <AddLinePicker
+              additions={additions}
+              disabled={apply.isPending}
+              onChange={changeAdditions}
+            />
 
             {fresh ? (
               <div className="flex flex-col gap-2 rounded-lg border p-3">

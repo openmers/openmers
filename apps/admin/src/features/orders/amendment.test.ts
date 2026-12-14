@@ -29,6 +29,18 @@ describe("order amendment helpers", () => {
     ])
   })
 
+  it("emits one add per picked variant with its normalized quantity", () => {
+    expect(
+      buildEdits(lines, { line_1: 2, line_2: 1 }, {}, [
+        { variantId: "var_2", name: "Mug", sku: "MUG-1", quantity: 3 },
+        { variantId: "var_3", name: "Cap", sku: null, quantity: 0 },
+      ]),
+    ).toEqual([
+      { kind: "add", variantId: "var_2", quantity: 3 },
+      { kind: "add", variantId: "var_3", quantity: 1 },
+    ])
+  })
+
   it("normalizes typed quantities into the contract range", () => {
     expect(normalizeQuantity(0)).toBe(1)
     expect(normalizeQuantity(-3)).toBe(1)
@@ -49,6 +61,18 @@ describe("order amendment helpers", () => {
     expect(left).toBe(right)
     expect(editSignature([{ kind: "quantity", lineId: "line_2", quantity: 4 }])).not.toBe(
       editSignature([{ kind: "quantity", lineId: "line_2", quantity: 3 }]),
+    )
+  })
+
+  it("signs additions by variant and quantity", () => {
+    expect(editSignature([{ kind: "add", variantId: "var_2", quantity: 2 }])).not.toBe(
+      editSignature([{ kind: "add", variantId: "var_2", quantity: 3 }]),
+    )
+    expect(editSignature([{ kind: "add", variantId: "var_2", quantity: 2 }])).not.toBe(
+      editSignature([{ kind: "add", variantId: "var_3", quantity: 2 }]),
+    )
+    expect(editSignature([{ kind: "add", variantId: "var_2", quantity: 2 }])).toBe(
+      editSignature([{ kind: "add", variantId: "var_2", quantity: 2 }]),
     )
   })
 

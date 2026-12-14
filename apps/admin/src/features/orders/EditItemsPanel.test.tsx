@@ -150,6 +150,64 @@ describe("EditItemsPanel", () => {
     await waitFor(() => expect(api.callsTo("admin.orders.get").length).toBeGreaterThan(1))
   })
 
+  it("adds a searched variant through preview and apply", async () => {
+    const api = mockApi({
+      ...handlers(),
+      "admin.stock.levels.list": () => ({
+        items: [
+          {
+            variantId: "var_2",
+            sku: "MUG-1",
+            productName: "Mug",
+            onHand: 10,
+            reserved: 0,
+            available: 10,
+          },
+        ],
+        nextCursor: null,
+      }),
+      "admin.orders.amendPreview": () =>
+        preview({
+          lines: [
+            {
+              lineId: null,
+              variantId: "var_2",
+              name: "Mug",
+              sku: "MUG-1",
+              change: "added",
+              before: null,
+              after: { quantity: 3, unitPriceNet: 1_000, unitPriceGross: 1_200 },
+              beforeAmount: null,
+              afterAmount: { net: 3_000, tax: 600, gross: 3_600 },
+            },
+          ],
+        }),
+      "admin.orders.amend": () => ({ applied: true, version: 4, preview: preview() }),
+    })
+    renderApp("/orders/ord_1?embedded=1")
+    const { user, dialog } = await openPanel()
+
+    await user.type(dialog.getByRole("searchbox", { name: "Search variants" }), "mug")
+    await user.click(await dialog.findByRole("button", { name: "Mug · MUG-1" }))
+    fireEvent.change(dialog.getByRole("spinbutton", { name: "Add quantity for Mug" }), {
+      target: { value: "3" },
+    })
+    await user.click(dialog.getByRole("button", { name: "Preview" }))
+    await waitFor(() => expect(dialog.getByRole("button", { name: "Apply" })).toBeEnabled())
+    await user.click(dialog.getByRole("button", { name: "Apply" }))
+
+    await waitFor(() => expect(api.callsTo("admin.orders.amend")).toHaveLength(1))
+    expect(api.callsTo("admin.orders.amendPreview")[0]?.input).toEqual({
+      id: "ord_1",
+      edits: [{ kind: "add", variantId: "var_2", quantity: 3 }],
+    })
+    expect(api.callsTo("admin.orders.amend")[0]?.input).toEqual({
+      id: "ord_1",
+      edits: [{ kind: "add", variantId: "var_2", quantity: 3 }],
+      expectedVersion: 3,
+    })
+  })
+
   it("shows the server's conflict message verbatim", async () => {
     mockApi({
       ...handlers(),

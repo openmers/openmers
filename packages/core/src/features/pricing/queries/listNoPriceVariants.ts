@@ -7,6 +7,8 @@ import { PricingError } from "../types"
 export type ListNoPriceVariantsInput = {
   cursor?: string
   limit?: number
+  /** Admin `products` record policy; variants of products outside it are left out. */
+  scoped?: SQL
 }
 
 export type NoPriceVariantItem = {
@@ -79,7 +81,7 @@ export function listNoPriceVariantsQuery(
     .from(productChannels)
     .innerJoin(products, eq(products.id, productChannels.productId))
     .innerJoin(productVariants, eq(productVariants.productId, products.id))
-    .where(and(...filters))
+    .where(and(...filters, input.scoped))
     .orderBy(asc(productVariants.id))
     .limit(noPricePageSize(input.limit) + 1)
 }

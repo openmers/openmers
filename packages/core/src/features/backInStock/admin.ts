@@ -5,7 +5,7 @@ import {
   productVariants,
   backInStockSubscriptions as subs,
 } from "@openmers/db"
-import { and, count, desc, eq, isNull, sql } from "drizzle-orm"
+import { and, count, desc, eq, isNull, type SQL, sql } from "drizzle-orm"
 import type { Platform } from "../../platform"
 import { assertBackInStockEnabled } from "./subscribe"
 
@@ -25,7 +25,12 @@ export type BackInStockDemand = {
  */
 export async function listBackInStockDemand(
   platform: Pick<Platform, "db">,
-  input: { channelId: number; limit: number },
+  input: {
+    channelId: number
+    limit: number
+    /** Admin `products` record policy; variants of products outside it are left out. */
+    scoped?: SQL
+  },
 ): Promise<BackInStockDemand[]> {
   await assertBackInStockEnabled(platform.db)
   const waiting = count(subs.id)
@@ -46,7 +51,7 @@ export async function listBackInStockDemand(
     .from(subs)
     .innerJoin(productVariants, eq(productVariants.id, subs.variantId))
     .innerJoin(products, eq(products.id, productVariants.productId))
-    .where(and(eq(subs.channelId, input.channelId), isNull(subs.notifiedAt)))
+    .where(and(eq(subs.channelId, input.channelId), isNull(subs.notifiedAt), input.scoped))
     .groupBy(subs.variantId)
     .orderBy(desc(waiting), desc(subs.variantId))
     .limit(input.limit)

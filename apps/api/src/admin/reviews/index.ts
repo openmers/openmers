@@ -15,8 +15,9 @@ import { eq } from "drizzle-orm"
 import { Hono } from "hono"
 import { fromContract, guardOf } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
-import { assertRecordAccess } from "../accessScope"
+import type { Procedure } from "../accessScope"
 import { assertGlobalAccess } from "../globalAccess"
+import { assertProductAccess, productCondition } from "../products/access"
 
 // The app's own permission; registered here because the core reviews feature may not import auth.
 registerAppPermissions(REVIEWS_APP_ID, ["reviews:moderate"])
@@ -35,11 +36,12 @@ function auditActorOf(actor: CtxActor) {
 }
 
 /**
- * A review write is a write on its product. An unknown review passes; the core command reports it.
+ * A review write is a write on its product, so a product outside the admin's `products` policy is
+ * `NOT_FOUND`. An unknown review passes; the core command reports it.
  */
 async function assertReviewAccess(
   rpc: RpcEnv["Variables"]["rpc"],
-  procedure: Parameters<typeof assertRecordAccess>[1],
+  procedure: Procedure,
   reviewId: string,
 ) {
   const [row] = await rpc.platform.db
@@ -48,7 +50,7 @@ async function assertReviewAccess(
     .innerJoin(products, eq(products.id, reviews.productId))
     .where(eq(reviews.publicId, reviewId))
     .limit(1)
-  if (row) await assertRecordAccess(rpc, procedure, "products", row.productId)
+  if (row) await assertProductAccess(rpc, procedure, "products", row.productId)
 }
 
 /**
@@ -82,6 +84,7 @@ export const reviewsRoutes = new Hono<RpcEnv>()
         rating: input.rating,
         cursor: input.cursor,
         limit: input.limit,
+        scoped: await productCondition(rpc),
       }),
       200,
     )

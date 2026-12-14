@@ -15,6 +15,12 @@ import { Hono } from "hono"
 import { fromContract, guardOf } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
 import { assertRecordAccess, recordDenial } from "../accessScope"
+import {
+  assertProductAccess,
+  productCondition,
+  productDenial,
+  productScope,
+} from "../products/access"
 
 const settingsGet = guardOf(contract.admin.stock.settings.get)
 const settingsUpdate = fromContract(contract.admin.stock.settings.update)
@@ -63,20 +69,21 @@ export const stockRoutes = new Hono<RpcEnv>()
     })
     return c.json({ ok: true as const, changed }, 200)
   })
-  .post("/levels/list", levelsList.guard, levelsList.input, async (c) =>
-    c.json(await listStockLevels(c.var.rpc.ctx, c.req.valid("json")), 200),
-  )
+  .post("/levels/list", levelsList.guard, levelsList.input, async (c) => {
+    const scoped = await productCondition(c.var.rpc)
+    return c.json(await listStockLevels(c.var.rpc.ctx, { ...c.req.valid("json"), scoped }), 200)
+  })
   .post("/levels/get", levelsGet.guard, levelsGet.input, async (c) => {
     const { variantPublicId } = c.req.valid("json")
     const procedure = contract.admin.stock.levels.get
-    await assertRecordAccess(c.var.rpc, procedure, "variants", variantPublicId)
+    await assertProductAccess(c.var.rpc, procedure, "variants", variantPublicId)
     return c.json(await getStockLevels(c.var.rpc.ctx, variantPublicId), 200)
   })
   .post("/levels/adjust", levelsAdjust.guard, levelsAdjust.input, async (c) => {
     const input = c.req.valid("json")
     const context = c.var.rpc
     const procedure = contract.admin.stock.levels.adjust
-    await assertRecordAccess(context, procedure, "variants", input.variantPublicId)
+    await assertProductAccess(context, procedure, "variants", input.variantPublicId)
     await assertRecordAccess(context, procedure, "locations", input.locationPublicId)
     await adjustStock(context.ctx, input)
     return c.json({ ok: true as const }, 200)
@@ -84,8 +91,9 @@ export const stockRoutes = new Hono<RpcEnv>()
   .post("/levels/importCsv", levelsImportCsv.guard, levelsImportCsv.input, async (c) => {
     const context = c.var.rpc
     const procedure = contract.admin.stock.levels.importCsv
+    const scope = await productScope(context)
     const mayWrite = async (variantPublicId: string, locationPublicId: string) =>
-      !(await recordDenial(context, procedure, "variants", variantPublicId)) &&
+      !(await productDenial(context, procedure, "variants", variantPublicId, scope)) &&
       !(await recordDenial(context, procedure, "locations", locationPublicId))
     return c.json(await importStockCsv(context.ctx, c.req.valid("json").csv, mayWrite), 200)
   })

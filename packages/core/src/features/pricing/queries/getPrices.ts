@@ -1,4 +1,4 @@
-import { priceLists, prices, productVariants } from "@openmers/db"
+import { priceLists, prices, products, productVariants } from "@openmers/db"
 import { and, asc, eq, inArray, isNull, type SQL } from "drizzle-orm"
 import { chunked, type Db } from "../../../platform"
 import type { PriceCandidate } from "../resolve/resolvePrice"
@@ -8,6 +8,8 @@ export type GetPricesInput = {
   variantPublicIds: readonly string[]
   /** If not given, all of the channel's lists; if given, only these (the session set). */
   priceListPublicIds?: readonly string[]
+  /** Admin `products` record policy; variants of products outside it return no rows. */
+  scoped?: SQL
 }
 
 /** Price row + the list's selection fields; the resolver (`resolvePrice`) takes this directly. */
@@ -26,15 +28,22 @@ export function getPricesQuery(db: Db, channelId: number, input: GetPricesInput)
     .select({ id: priceLists.id })
     .from(priceLists)
     .where(and(...listFilter))
+  const variantFilter: SQL[] = [
+    inArray(productVariants.publicId, [...input.variantPublicIds]),
+    isNull(productVariants.deletedAt),
+  ]
+  if (input.scoped) {
+    variantFilter.push(
+      inArray(
+        productVariants.productId,
+        db.select({ id: products.id }).from(products).where(input.scoped),
+      ),
+    )
+  }
   const variantIds = db
     .select({ id: productVariants.id })
     .from(productVariants)
-    .where(
-      and(
-        inArray(productVariants.publicId, [...input.variantPublicIds]),
-        isNull(productVariants.deletedAt),
-      ),
-    )
+    .where(and(...variantFilter))
   return db
     .select({
       priceList: priceLists.publicId,
@@ -73,6 +82,7 @@ export async function getPrices(
         ...(await getPricesQuery(ctx.platform.db, ctx.channel.id, {
           variantPublicIds: variants,
           priceListPublicIds,
+          scoped: input.scoped,
         })),
       )
     }

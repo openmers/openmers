@@ -11,6 +11,12 @@ type ProductRecord = "products" | "variants"
 /** The admin's `products` record policy (allow-all without one). */
 export const productScope = (context: Context) => adminScope(context, "products")
 
+/** The policy as a condition on `products` for list queries, `undefined` without one. */
+export async function productCondition(context: Context) {
+  const scope = await productScope(context)
+  return scope.kind === "allowAll" ? undefined : withScope(scope, { table: products }).where
+}
+
 /** Whether the policy lets the product (or the variant's product) through. */
 async function inScope(
   context: Context,

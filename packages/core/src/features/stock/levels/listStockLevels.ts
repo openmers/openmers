@@ -1,10 +1,11 @@
 import {
   channelStockLocations,
+  products,
   productTranslations,
   productVariants,
   stockLevels,
 } from "@openmers/db"
-import { and, asc, eq, gt, isNull, type SQL, sql } from "drizzle-orm"
+import { and, asc, eq, gt, inArray, isNull, type SQL, sql } from "drizzle-orm"
 import type { Db } from "../../../platform"
 import { loadLowStockThreshold } from "../settings"
 import { type StockCtx, StockError } from "../types"
@@ -14,6 +15,8 @@ export type ListStockLevelsInput = {
   limit?: number
   q?: string
   lowOnly?: boolean
+  /** Admin `products` record policy; variants of products outside it are left out. */
+  scoped?: SQL
 }
 
 export type StockLevelRow = {
@@ -49,9 +52,24 @@ function pageSize(limit: number | undefined): number {
 export function listStockLevelsQuery(
   db: Db,
   channelId: number,
-  input: { cursor?: string; limit?: number; q?: string; lang: string; threshold?: number },
+  input: {
+    cursor?: string
+    limit?: number
+    q?: string
+    lang: string
+    threshold?: number
+    scoped?: SQL
+  },
 ) {
   const filters: SQL[] = []
+  if (input.scoped) {
+    filters.push(
+      inArray(
+        productVariants.productId,
+        db.select({ id: products.id }).from(products).where(input.scoped),
+      ),
+    )
+  }
   if (input.cursor) {
     if (!CURSOR_SHAPE.test(input.cursor)) throw new StockError("INVALID_INPUT", "invalid cursor")
     filters.push(gt(stockLevels.variantId, Number(input.cursor)))
