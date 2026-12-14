@@ -5,7 +5,7 @@ import {
   productVariants,
   variantOptionValues,
 } from "@openmers/db"
-import { and, eq, isNull, ne, type SQL } from "drizzle-orm"
+import { and, eq, isNull, ne, type SQL, sql } from "drizzle-orm"
 import { type AtomicStatement, type Db, guardedInsertStatement } from "../../../platform"
 import { assertOptionCombinations } from "../products/assertOptionCombinations"
 import { optionIdByCode, optionValueIdByCode, variantIdByPublicId } from "../products/statements"
@@ -74,6 +74,27 @@ export async function assertVariantCombination(
       throw new CatalogError("INVALID_INPUT", `duplicate combination: ${key}`)
     }
   }
+}
+
+/**
+ * Write-time half of the check above: true while no other live variant carries every value in `entries`.
+ * Two writers can both pass the read; inside their batches only the first one still matches this.
+ */
+export function combinationFreeGuard(
+  productPublicId: string,
+  variantPublicId: string,
+  entries: readonly Entry[],
+): SQL {
+  const ids = entries.map((entry) =>
+    optionValueIdByCode(productPublicId, entry.option.trim(), entry.value.trim()),
+  )
+  return sql`NOT EXISTS (SELECT 1 FROM ${variantOptionValues}
+    JOIN ${productVariants} ON ${productVariants.id} = ${variantOptionValues.variantId}
+    WHERE ${productVariants.publicId} <> ${variantPublicId}
+      AND ${productVariants.deletedAt} IS NULL
+      AND ${variantOptionValues.optionValueId} IN (${sql.join(ids, sql`, `)})
+    GROUP BY ${variantOptionValues.variantId}
+    HAVING count(*) = ${ids.length})`
 }
 
 /** Replaces the variant's option value rows (rows are never updated: delete + insert), all under `guard`. */

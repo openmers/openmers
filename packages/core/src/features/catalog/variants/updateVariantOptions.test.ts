@@ -87,6 +87,31 @@ describe("updateVariant option values", () => {
     })
   })
 
+  it("lets only one of two concurrent updates take the same combination", async () => {
+    const { h, productId } = await seeded()
+    const variants = (await getProduct(h.ctx, productId))?.variants ?? []
+    const results = await Promise.allSettled(
+      variants.map((variant) =>
+        updateVariant(h.ctx, {
+          publicId: variant.publicId,
+          productPublicId: productId,
+          version: 0,
+          patch: {
+            optionValues: [
+              { option: "size", value: "l" },
+              { option: "color", value: "blue" },
+            ],
+          },
+        }),
+      ),
+    )
+    expect(results.map((result) => result.status).sort()).toEqual(["fulfilled", "rejected"])
+    const taken = (await getProduct(h.ctx, productId))?.variants.filter((variant) =>
+      variant.optionValues.some((entry) => entry.value === "l"),
+    )
+    expect(taken).toHaveLength(1)
+  })
+
   it("keeps its own combination when re-saved", async () => {
     const { update } = await seeded()
     await expect(

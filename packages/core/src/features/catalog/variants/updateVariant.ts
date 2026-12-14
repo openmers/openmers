@@ -21,7 +21,11 @@ import {
   type UpdateVariantInput,
   type VariantPatch,
 } from "../products/types"
-import { assertVariantCombination, replaceVariantOptionValues } from "./variantCombination"
+import {
+  assertVariantCombination,
+  combinationFreeGuard,
+  replaceVariantOptionValues,
+} from "./variantCombination"
 
 /** Defined column fields; `optionValues` and `facetValues` are child rows written separately. */
 function variantPatch(input: VariantPatch): Record<string, unknown> {
@@ -56,7 +60,6 @@ export async function updateVariant(
 ): Promise<{ publicId: string; version: number }> {
   const p = ctx.platform
   const next = input.version + 1
-  const guard = variantOfProductGuard(input.productPublicId, input.publicId, input.version)
   const patch = variantPatch(input.patch)
   // Validate before the batch so an unknown/other-channel value writes nothing.
   const facetValueIds =
@@ -72,6 +75,12 @@ export async function updateVariant(
   if (optionEntries !== undefined) {
     await assertVariantCombination(p.db, input.productPublicId, input.publicId, optionEntries)
   }
+
+  const free = optionEntries?.length
+    ? combinationFreeGuard(input.productPublicId, input.publicId, optionEntries)
+    : undefined
+  const owned = variantOfProductGuard(input.productPublicId, input.publicId, input.version)
+  const guard = free ? sql`${owned} AND ${free}` : owned
 
   const stmts: AtomicStatement[] = [
     auditStatement(
@@ -118,6 +127,7 @@ export async function updateVariant(
           eq(productVariants.publicId, input.publicId),
           eq(productVariants.version, input.version),
           isNull(productVariants.deletedAt),
+          free,
         ),
       )
       .toSQL(),
