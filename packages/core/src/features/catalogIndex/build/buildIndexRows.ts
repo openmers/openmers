@@ -118,6 +118,7 @@ export function buildIndexRows(
       .map((f) => f.names[lang] ?? f.code)
       .join(" ")
 
+  const salesRank = source.salesRanks?.[channel.id] ?? null
   const rows: IndexRow[] = []
   for (const lang of channel.langs) {
     const t = translationFor(source, channel.id, lang)
@@ -147,7 +148,8 @@ export function buildIndexRows(
         leadTimeDays: v.leadTimeDays,
         sortName: fold(t.name),
         createdAt: source.createdAt,
-        salesRank: null,
+        // product-level rank: only the card row participates in the sales sort
+        salesRank: groupFirst ? salesRank : null,
         groupFirst,
         fts: groupFirst
           ? {

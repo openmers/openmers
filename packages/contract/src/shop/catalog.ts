@@ -80,7 +80,7 @@ export const shopMenu = z.object({
 
 const cursor = z.string().max(512).optional()
 const limit = z.number().int().min(1).max(100).optional()
-const sort = z.enum(["default", "name", "newest", "price"]).optional()
+const sort = z.enum(["default", "name", "newest", "price", "sales"]).optional()
 const searchTerm = z.string().trim().min(1).max(200)
 const filters = {
   /** Collection public id. */

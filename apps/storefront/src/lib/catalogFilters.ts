@@ -2,10 +2,11 @@
 // only: no Astro, no I/O. Unknown or malformed values are ignored so a hand-edited URL never errors.
 
 /** Sorts the catalog list accepts; `default` means "no explicit sort". */
-export type CatalogSort = "default" | "name" | "newest" | "price"
+export type CatalogSort = "default" | "name" | "newest" | "price" | "sales"
 
 export const SORT_OPTIONS: readonly { value: CatalogSort; label: string }[] = [
   { value: "default", label: "Featured" },
+  { value: "sales", label: "Best selling" },
   { value: "name", label: "Name" },
   { value: "newest", label: "Newest" },
   { value: "price", label: "Price" },
@@ -39,7 +40,7 @@ export function parseFacets(values: Iterable<string>): string[] {
 
 /** A known non-default sort, or `null` for `default`, an unknown value or an absent one. */
 export function parseSort(raw: string | null): Exclude<CatalogSort, "default"> | null {
-  return raw === "name" || raw === "newest" || raw === "price" ? raw : null
+  return raw === "name" || raw === "newest" || raw === "price" || raw === "sales" ? raw : null
 }
 
 /** Read `facet` (repeated) and `sort` from a query string, ignoring everything else. */

@@ -19,9 +19,9 @@ import {
 
 /**
  * `default` = a collection's manual order, else match-table order (variant id); the others read a
- * `catalog_index` sort index.
+ * `catalog_index` sort index. `sales` orders by `sales_rank` (best first, unsold last).
  */
-export type CatalogSort = "default" | "name" | "newest" | "price"
+export type CatalogSort = "default" | "name" | "newest" | "price" | "sales"
 
 export type ListFilteredInput = FilterInput & {
   sort?: CatalogSort
@@ -38,11 +38,26 @@ export type ListQueryInput = {
   limit: number
 }
 
-const SORT_KEY = {
+type NamedSort = Exclude<CatalogSort, "default" | "sales">
+
+const SORT_KEY: Record<NamedSort, { column: SQL; desc: boolean }> = {
   name: { column: sql.raw("ci.sort_name"), desc: false },
   newest: { column: sql.raw("ci.created_at"), desc: true },
   price: { column: sql.raw("ci.price_min"), desc: false },
-} as const
+}
+
+/** Best-seller order: ranked products first, then unsold cards (`sales_rank IS NULL`) by variant id. */
+export const SALES_ORDER = sql`(ci.sales_rank IS NULL), ci.sales_rank, ci.variant_id`
+
+/** Keyset over `(sales_rank, variant_id)`; a null rank cursor continues through the unsold tail. */
+export function salesKeyset(cursor: Cursor | undefined): SQL {
+  if (!cursor) return sql``
+  const rank = cursor[1]
+  const variant = cursor[2]
+  if (rank === null) return sql` AND ci.sales_rank IS NULL AND ci.variant_id > ${variant}`
+  return sql` AND (ci.sales_rank IS NULL OR ci.sales_rank > ${rank}
+    OR (ci.sales_rank = ${rank} AND ci.variant_id > ${variant}))`
+}
 
 /**
  * 02-katalog §4. Default sort starts from the most selective filter's match table (PK range by variant id)
@@ -83,6 +98,13 @@ export function listFilteredQuery(input: ListQueryInput): AtomicStatement {
       WHERE d.channel_id = ${channelId} AND d.${column} = ${drive.id} AND d.variant_id > ${after}
         AND ci.group_first = 1${sql.join(exists(rest))}
       ORDER BY d.variant_id LIMIT ${limit + 1}`)
+  }
+
+  if (input.sort === "sales") {
+    return sqlStatement(sql`SELECT ${CARD_COLUMNS}, ci.sales_rank AS k FROM catalog_index ci
+      WHERE ci.channel_id = ${channelId} AND ci.lang = ${lang} AND ci.group_first = 1
+        ${salesKeyset(cursor)}${sql.join(exists(filters))}
+      ORDER BY ${SALES_ORDER} LIMIT ${limit + 1}`)
   }
 
   const { column, desc } = SORT_KEY[input.sort]

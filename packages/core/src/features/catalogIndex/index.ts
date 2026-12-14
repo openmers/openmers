@@ -98,3 +98,4 @@ export const catalogIndexHandlers = defineHandlers({
   "product.changed": reindexProductHandler,
   [FULL_REINDEX_EVENT]: fullReindexHandler,
 })
+export { refreshSalesRanks } from "./jobs/salesRanks"

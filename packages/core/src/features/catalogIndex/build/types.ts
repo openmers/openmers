@@ -93,6 +93,8 @@ export type ProductSource = {
   collectionChannels: Readonly<Record<number, number[]>>
   /** Collection id → public id; the storefront reads the first one for related products. */
   collectionPublicIds: Readonly<Record<number, string>>
+  /** Channel id → the product's sales rank (1 = best seller); missing when never sold. */
+  salesRanks?: Readonly<Record<number, number>>
 }
 
 export type FtsText = { name: string; sku: string; facetText: string; descriptionExcerpt: string }

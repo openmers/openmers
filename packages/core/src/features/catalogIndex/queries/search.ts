@@ -2,7 +2,7 @@ import { type SQL, sql } from "drizzle-orm"
 import { type AtomicStatement, sqlStatement } from "../../../platform"
 import { toMatchQuery } from "../text/fold"
 import { existsFilter, type FilterInput, type MatchFilter, resolveFilters } from "./filters"
-import type { CatalogSort } from "./listFiltered"
+import { type CatalogSort, SALES_ORDER, salesKeyset } from "./listFiltered"
 import {
   CARD_COLUMNS,
   type CatalogIndexCtx,
@@ -24,15 +24,18 @@ export type SearchInput = FilterInput & {
 /** Deepest result reachable by paging; relevance pages past it are not useful. */
 export const SEARCH_MAX_OFFSET = 1000
 
-const SORT_KEY = {
+type NamedSort = Exclude<CatalogSort, "default" | "sales">
+
+const SORT_KEY: Record<NamedSort, { column: SQL; desc: boolean }> = {
   name: { column: sql.raw("ci.sort_name"), desc: false },
   newest: { column: sql.raw("ci.created_at"), desc: true },
   price: { column: sql.raw("ci.price_min"), desc: false },
-} as const
+}
 
 /** Same keyset predicate as the filtered list, over the search hits only. */
 function keyset(sort: Exclude<CatalogSort, "default">, cursor: Cursor | undefined): SQL {
   if (!cursor) return sql``
+  if (sort === "sales") return salesKeyset(cursor)
   const { column, desc } = SORT_KEY[sort]
   return desc
     ? sql` AND (${column}, ci.variant_id) < (${cursor[1]}, ${cursor[2]})`
@@ -75,6 +78,12 @@ function sortedQuery(input: {
   cursor?: Cursor
   limit: number
 }): AtomicStatement {
+  if (input.sort === "sales") {
+    return sqlStatement(sql`SELECT ${CARD_COLUMNS}, ci.sales_rank AS k FROM catalog_index ci
+      WHERE ci.channel_id = ${input.channelId} AND ci.lang = ${input.lang}
+        AND ${matchExists(input.match)}${salesKeyset(input.cursor)}${filterList(input.filters)}
+      ORDER BY ${SALES_ORDER} LIMIT ${input.limit + 1}`)
+  }
   const { column, desc } = SORT_KEY[input.sort]
   // unpriced cards are left out of the price sort (they cannot be sold, 01-kanallar no_price)
   const priced = input.sort === "price" ? sql` AND ci.price_min IS NOT NULL` : sql``

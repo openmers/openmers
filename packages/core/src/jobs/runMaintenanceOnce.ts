@@ -8,6 +8,7 @@ import {
 } from "../features/audit"
 import { notifyBackInStock } from "../features/backInStock"
 import { purgeExpiredCarts, remindAbandonedCarts } from "../features/cart"
+import { refreshSalesRanks } from "../features/catalogIndex"
 import { reconcileJob, releaseReservationStatements, sweepExpired } from "../features/checkout"
 import { retentionSweep } from "../features/customers/deletion/retentionSweep"
 import { autoCompleteDelivered } from "../features/fulfillment/jobs/autoCompleteDelivered"
@@ -49,6 +50,7 @@ export const MAINTENANCE_TASKS = {
   verifyReports: "reports.verify",
   retentionSweep: "customers.retention_sweep",
   autoCompleteDelivered: "orders.auto_complete_delivered",
+  refreshCatalogSales: "catalog.refresh_sales",
   deadManSwitch: DEAD_MAN_SWITCH_TASK,
   alerts: ALERT_CHECK_TASK,
 } as const
@@ -134,6 +136,9 @@ export async function runMaintenanceOnce(
     return result
   }
 
+  const daily = (task: string, work: () => Promise<number>) =>
+    run(task, work, Math.floor(input.now / DAY_MS) * DAY_MS)
+
   const requeue = await run(MAINTENANCE_TASKS.requeueStuck, () =>
     requeueStuck(platform, { now: input.now, limits }),
   )
@@ -170,20 +175,15 @@ export async function runMaintenanceOnce(
   const media = { platform, now: input.now }
   // Reports verify once per UTC day: "did the stored summary match a rebuild?"; the result is the
   // number of (channel, day) pairs that differed and were repaired.
-  const reports = await run(
-    MAINTENANCE_TASKS.verifyReports,
-    () => verifyRecentDays(platform, { now: input.now }),
-    Math.floor(input.now / DAY_MS) * DAY_MS,
+  const reports = await daily(MAINTENANCE_TASKS.verifyReports, () =>
+    verifyRecentDays(platform, { now: input.now }),
   )
   // Deletion requests past their 10-day wait are anonymized once per UTC day.
-  const retention = await run(
-    MAINTENANCE_TASKS.retentionSweep,
-    () =>
-      retentionSweep(platform, {
-        now: input.now,
-        releaseReservation: releaseReservationStatements,
-      }),
-    Math.floor(input.now / DAY_MS) * DAY_MS,
+  const retention = await daily(MAINTENANCE_TASKS.retentionSweep, () =>
+    retentionSweep(platform, {
+      now: input.now,
+      releaseReservation: releaseReservationStatements,
+    }),
   )
   // Delivered orders move to `completed` after the channel's return window, through the normal
   // transition (event row and audit).
@@ -203,6 +203,9 @@ export async function runMaintenanceOnce(
     verifyReports: reports,
     retentionSweep: retention,
     autoCompleteDelivered: autoComplete,
+    refreshCatalogSales: await daily(MAINTENANCE_TASKS.refreshCatalogSales, () =>
+      refreshSalesRanks(platform).then(() => 0),
+    ),
     sweepPendingMedia: await run(MAINTENANCE_TASKS.sweepPendingMedia, () => sweepPending(media)),
     sweepCartUploads: await run(MAINTENANCE_TASKS.sweepCartUploads, () => sweepCartUploads(media)),
     purgeExpiredCarts: await run(MAINTENANCE_TASKS.purgeExpiredCarts, () =>

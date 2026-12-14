@@ -12,6 +12,7 @@ import { loadLowStockThresholds } from "../../stock"
 import { buildIndex } from "../build/buildProductView"
 import type { BuiltIndex } from "../build/types"
 import { loadProductSource } from "../load/loadProductSource"
+import { loadIndexedSalesRanks } from "./salesRanks"
 
 /** 02-ticaret `product_view`: a larger row is not written; the job fails and reports the product. */
 export const PRODUCT_VIEW_MAX_BYTES = 512 * 1024
@@ -93,8 +94,10 @@ export async function reindexProduct(platform: Platform, productPublicId: string
         loaded.source.channels.map((channel) => channel.id),
       )
     : new Map<number, number>()
-  const built: BuiltIndex = loaded.source
-    ? buildIndex(loaded.source, thresholds)
+  const source = loaded.source
+  if (source) source.salesRanks = await loadIndexedSalesRanks(platform.db, source.id)
+  const built: BuiltIndex = source
+    ? buildIndex(source, thresholds)
     : { rows: [], facets: [], collections: [], views: [] }
   for (const view of built.views) {
     if (new TextEncoder().encode(JSON.stringify(view.data)).length > PRODUCT_VIEW_MAX_BYTES) {

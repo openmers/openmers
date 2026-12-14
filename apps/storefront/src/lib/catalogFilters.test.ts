@@ -33,6 +33,7 @@ describe("catalog filter parsing", () => {
     expect(parseSort("name")).toBe("name")
     expect(parseSort("newest")).toBe("newest")
     expect(parseSort("price")).toBe("price")
+    expect(parseSort("sales")).toBe("sales")
     expect(parseSort("default")).toBeNull()
     expect(parseSort("rank")).toBeNull()
     expect(parseSort(null)).toBeNull()

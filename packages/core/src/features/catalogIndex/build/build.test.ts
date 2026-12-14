@@ -102,6 +102,20 @@ describe("buildIndexRows", () => {
     expect(built.collections).toEqual([{ channelId: 1, id: 50, variantId: 10 }])
   })
 
+  it("writes the product sales rank on the card row only; unsold means null", () => {
+    const ranked = buildIndexRows(
+      source({ salesRanks: { 1: 3, 2: 7 } }),
+      { id: 1, langs: ["en"], currency: "TRY" },
+    ).rows
+    expect(ranked.map((r) => r.salesRank)).toEqual([3, null])
+    const other = buildIndexRows(source(), {
+      id: 1,
+      langs: ["en"],
+      currency: "TRY",
+    }).rows
+    expect(other[0]?.salesRank).toBeNull()
+  })
+
   it("only the group_first row has folded FTS text with every SKU", () => {
     const rows = buildIndexRows(source(), { id: 1, langs: ["tr"], currency: "TRY" }).rows
     expect(rows[0]?.fts).toEqual({
