@@ -67,11 +67,15 @@ function safeValue(value: unknown, seen: WeakSet<object>): unknown {
   return out
 }
 
+// A request id is a UUID, which the long-token rule would otherwise blank and break correlation.
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 function sanitizeFields(fields: LogFields): Record<string, unknown> {
   const seen = new WeakSet<object>()
   const out: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(fields)) {
-    out[key] = isSecretKey(key) ? "[redacted]" : safeValue(value, seen)
+    if (key === "requestId" && typeof value === "string" && UUID.test(value)) out[key] = value
+    else out[key] = isSecretKey(key) ? "[redacted]" : safeValue(value, seen)
   }
   return out
 }

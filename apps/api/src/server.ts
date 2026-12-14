@@ -22,6 +22,7 @@ import { createCommerceConfig } from "./commerce/config"
 import { fakeExternalTaxPort } from "./commerce/fakeExternalTax"
 import { httpExternalTaxPort } from "./commerce/httpExternalTax"
 import { agentRuntimeFromEnv } from "./features/agent/runtime"
+import { withRequestLog } from "./middleware/requestLog"
 import { emailConfigFromEnv } from "./platform/email"
 import { readEnv } from "./platform/env"
 import { createNodePlatform } from "./platform/node"
@@ -124,7 +125,7 @@ const sites = createStaticSites({
   adminDir: env.OPENMERS_ADMIN_DIR,
   storefrontDir: env.OPENMERS_STOREFRONT_DIR,
 })
-const apiListener = getRequestListener(app.fetch)
+const apiListener = getRequestListener(withRequestLog(app.fetch, (line) => console.log(line)))
 const server = workerOnly
   ? undefined
   : createServer((incoming, outgoing) => {

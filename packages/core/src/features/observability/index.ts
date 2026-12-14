@@ -10,3 +10,4 @@ export {
   runDeadManSwitch,
 } from "./deadManSwitch"
 export * from "./log"
+export { redactUrlQuery } from "./trace/redactUrlQuery"
