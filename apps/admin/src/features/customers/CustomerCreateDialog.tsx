@@ -16,7 +16,7 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { type FormEvent, useState } from "react"
-import { rpc } from "../../lib/api"
+import { RpcError, rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 
 const FIELDS = [
@@ -25,6 +25,34 @@ const FIELDS = [
   { name: "lastName", label: "Last name", type: "text", required: false },
   { name: "phone", label: "Phone", type: "tel", required: false },
 ] as const
+
+type FieldName = (typeof FIELDS)[number]["name"]
+type FieldErrors = Partial<Record<FieldName | "form", string>>
+
+/** Server validation issues land on the matching field; other errors stay in the form alert. */
+function fieldErrorsOf(error: unknown): FieldErrors {
+  if (!error) return {}
+  if (error instanceof RpcError) {
+    const issues = (error.data as { issues?: unknown } | undefined)?.issues
+    if (Array.isArray(issues)) {
+      const errors: FieldErrors = {}
+      for (const issue of issues) {
+        const path = (issue as { path?: unknown }).path
+        const message = (issue as { message?: unknown }).message
+        const key = Array.isArray(path) && typeof path[0] === "string" ? path[0] : undefined
+        const text = typeof message === "string" ? message : "Invalid value."
+        const field = FIELDS.find((item) => item.name === key)
+        if (field) errors[field.name] ??= text
+        else errors.form ??= text
+      }
+      if (Object.keys(errors).length > 0) return errors
+    }
+  }
+  const api = toApiError(error)
+  return {
+    form: api.code === "CONFLICT" ? "A customer with this email already exists." : api.message,
+  }
+}
 
 /** "New customer" action: creates a profile in the current channel and opens it. */
 export function CustomerCreateDialog() {
@@ -54,7 +82,7 @@ export function CustomerCreateDialog() {
     })
   }
 
-  const error = create.error ? toApiError(create.error) : undefined
+  const errors = fieldErrorsOf(create.error)
 
   return (
     <>
@@ -77,13 +105,7 @@ export function CustomerCreateDialog() {
               <FocusModalDescription>
                 No account or invite is sent and no marketing consent is recorded.
               </FocusModalDescription>
-              {error ? (
-                <Alert variant="error">
-                  {error.code === "CONFLICT"
-                    ? "A customer with this email already exists."
-                    : error.message}
-                </Alert>
-              ) : null}
+              {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
               {FIELDS.map((field) => (
                 <div key={field.name} className="flex flex-col gap-1">
                   <Label htmlFor={`new-customer-${field.name}`}>{field.label}</Label>
@@ -94,6 +116,11 @@ export function CustomerCreateDialog() {
                     autoComplete="off"
                     required={field.required}
                   />
+                  {errors[field.name] ? (
+                    <span role="alert" className="txt-compact-xsmall text-fg-error">
+                      {errors[field.name]}
+                    </span>
+                  ) : null}
                 </div>
               ))}
             </FocusModalBody>

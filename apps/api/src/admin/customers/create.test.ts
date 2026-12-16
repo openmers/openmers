@@ -89,6 +89,16 @@ describe("admin customers create", () => {
     expect((await t.asCrm("create", { email: "inside@example.com" })).status).toBe(200)
   })
 
+  it("rejects a malformed phone with a validation error", async () => {
+    const t = await crmSetup()
+    const r = await t.asCrm("create", { email: "bad-phone@example.com", phone: "abc" })
+    expect(r.status).toBe(400)
+    expect(r.body.code).toBe("BAD_REQUEST")
+    const issues = (r.body.data as { issues: { path: string[] }[] }).issues
+    expect(issues[0]?.path).toEqual(["phone"])
+    expect(row(t, "SELECT count(*) AS n FROM customers")?.n).toBe(0)
+  })
+
   it("requires customers:write", async () => {
     const { h, restricted } = await withAdmin(["customers:read"])
     if (!restricted) throw new Error("restricted admin missing")
