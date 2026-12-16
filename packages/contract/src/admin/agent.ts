@@ -10,6 +10,8 @@ const sessionSchema = z.object({
   id: z.string(),
   title: z.string(),
   status: z.enum(["idle", "running", "awaiting_approval", "error"]),
+  /** Model chosen for this session; null = the default model. */
+  model: z.string().nullable(),
   createdAt: z.number().int(),
   updatedAt: z.number().int(),
 })
@@ -52,7 +54,12 @@ export const agentEventSchema = z.discriminatedUnion("type", [
 
 /** Whether an LLM endpoint is configured; any admin session may ask (the chat shows a notice). */
 export const adminAgentStatus = adminProcedure("session").output(
-  z.object({ configured: z.boolean(), model: z.string().optional() }),
+  z.object({
+    configured: z.boolean(),
+    /** Selectable models, default first; empty when the agent is off. */
+    models: z.array(z.string()),
+    defaultModel: z.string().optional(),
+  }),
 )
 
 export const adminAgentSessionsList = adminProcedure("agent:use").output(
@@ -60,7 +67,13 @@ export const adminAgentSessionsList = adminProcedure("agent:use").output(
 )
 
 export const adminAgentSessionsCreate = adminProcedure("agent:use")
-  .input(z.object({ title: z.string().trim().min(1).max(200).optional() }))
+  .input(
+    z.object({
+      title: z.string().trim().min(1).max(200).optional(),
+      /** Must be one of `agent.status` `models`; omitted = the default model. */
+      model: z.string().min(1).max(200).optional(),
+    }),
+  )
   .output(z.object({ id: z.string() }))
 
 export const adminAgentSessionsGet = adminProcedure("agent:use")
@@ -75,7 +88,14 @@ export const adminAgentSessionsGet = adminProcedure("agent:use")
 
 /** Appends the user message and starts the loop; 409 `CONFLICT` while a loop already runs. */
 export const adminAgentSend = adminProcedure("agent:use")
-  .input(z.object({ sessionId: id, text: z.string().trim().min(1).max(8000) }))
+  .input(
+    z.object({
+      sessionId: id,
+      text: z.string().trim().min(1).max(8000),
+      /** Must be one of `agent.status` `models`; omitted = the session's current model. */
+      model: z.string().min(1).max(200).optional(),
+    }),
+  )
   .output(z.object({ ok: z.literal(true) }))
 
 /**

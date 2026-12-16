@@ -1,4 +1,14 @@
-import { Alert, Button, Text, Textarea } from "@openmers/ui"
+import {
+  Alert,
+  Button,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Text,
+  Textarea,
+} from "@openmers/ui"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { Transcript } from "./Transcript"
@@ -7,9 +17,14 @@ import { useAgent } from "./useAgent"
 /** Left column: sessions, transcript, composer. Store and Admin tabs keep working without an agent. */
 export function ChatPanel({ sessionId }: { sessionId?: string }) {
   const [draft, setDraft] = useState("")
+  const [picked, setPicked] = useState<{ sessionId?: string; model: string }>()
   const navigate = useNavigate()
   const agent = useAgent(sessionId)
   const { configured, running } = agent
+  const models = agent.status.data?.models ?? []
+  const sessionModel =
+    agent.transcript.data?.session.model ?? agent.status.data?.defaultModel ?? models[0] ?? ""
+  const model = picked && picked.sessionId === sessionId ? picked.model : sessionModel
   const awaiting = agent.transcript.data?.session.status === "awaiting_approval"
   const canSend =
     configured &&
@@ -32,7 +47,7 @@ export function ChatPanel({ sessionId }: { sessionId?: string }) {
 
   function submit() {
     if (!canSend) return
-    agent.send.mutate(draft.trim(), { onSuccess: () => setDraft("") })
+    agent.send.mutate({ text: draft.trim(), model }, { onSuccess: () => setDraft("") })
   }
 
   return (
@@ -147,9 +162,30 @@ export function ChatPanel({ sessionId }: { sessionId?: string }) {
           disabled={!configured || !sessionId || awaiting}
         />
         <div className="flex items-center justify-between gap-2">
-          <Button type="button" size="small" variant="transparent" disabled>
-            Attach
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button type="button" size="small" variant="transparent" disabled>
+              Attach
+            </Button>
+            {models.length > 1 && (
+              <Select
+                size="small"
+                value={model}
+                disabled={!sessionId}
+                onValueChange={(next) => setPicked({ sessionId, model: next })}
+              >
+                <SelectTrigger aria-label="Model">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {models.map((id) => (
+                    <SelectItem key={id} value={id}>
+                      {id}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          </div>
           <div className="flex gap-2">
             <Button type="button" size="small" variant="secondary" disabled>
               Build

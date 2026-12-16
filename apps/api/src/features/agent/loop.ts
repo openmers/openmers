@@ -70,6 +70,7 @@ export async function runLoop(deps: LoopDeps, held: Held): Promise<LoopEnd> {
         messages: history,
         tools: deps.tools.map((t) => t.def),
         effort: deps.effort,
+        model: session?.model ?? deps.provider.model,
       })) {
         if (event.type === "done") done = event
         else emit(event)

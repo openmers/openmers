@@ -117,3 +117,16 @@ export async function releaseAgentSession(
       WHERE "id" = ${input.id} AND "lock_token" = ${input.token}`),
   ])
 }
+
+/** Records the model chosen for the next turn of a session. */
+export async function setAgentSessionModel(
+  p: P,
+  input: { id: number; model: string },
+  now: number,
+): Promise<void> {
+  await p.atomic([
+    sqlStatement(sql`UPDATE "agent_sessions"
+      SET "model" = ${input.model}, "updated_at" = ${now}
+      WHERE "id" = ${input.id}`),
+  ])
+}

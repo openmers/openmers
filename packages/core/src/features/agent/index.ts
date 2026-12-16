@@ -10,6 +10,7 @@ export {
   listAgentSessions,
   lockAgentSession,
   releaseAgentSession,
+  setAgentSessionModel,
 } from "./sessions"
 export { stripForStrict } from "./tools/stripForStrict"
 export {

@@ -35,6 +35,8 @@ export type LlmRequest = {
   messages: readonly ChatMessage[]
   tools: readonly ToolDef[]
   effort: Effort
+  /** Session model; omitted = the provider's default model. */
+  model?: string
   signal?: AbortSignal
 }
 

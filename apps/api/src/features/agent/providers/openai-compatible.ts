@@ -64,7 +64,7 @@ export function openAiCompatibleProvider(opts: OpenAiCompatibleOptions): LlmProv
           ...(opts.apiKey ? { authorization: `Bearer ${opts.apiKey}` } : {}),
         },
         body: JSON.stringify({
-          model: opts.model,
+          model: req.model ?? opts.model,
           messages,
           ...(req.tools.length ? { tools: req.tools } : {}),
           reasoning_effort: req.effort,

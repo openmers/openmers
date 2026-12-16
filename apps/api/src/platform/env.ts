@@ -46,6 +46,8 @@ export const envSchema = z.object({
   OPENMERS_LLM_BASE_URL: z.string().url().optional(),
   OPENMERS_LLM_API_KEY: z.string().min(1).optional(),
   OPENMERS_LLM_MODEL: z.string().min(1).optional(),
+  /** Comma-separated extra model ids selectable per session (default model is always included). */
+  AGENT_MODELS: z.string().optional(),
   OPENMERS_LLM_REASONING_EFFORT: z.enum(["low", "high", "max"]).default("high"),
   // Dev/test only: allow localhost/private webhook targets (SSRF guard off). Default off; never set in production.
   /** External tax HTTP endpoint; HTTPS required except localhost. Unset = adapter off. */

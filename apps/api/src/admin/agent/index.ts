@@ -7,9 +7,15 @@ import {
   listAgentSessions,
   listAgentToolCalls,
   lockAgentSession,
+  setAgentSessionModel,
 } from "@openmers/core"
 import { Hono } from "hono"
-import { sessionView, transcriptView } from "../../features/agent/runtime"
+import {
+  runtimeDefaultModel,
+  runtimeModels,
+  sessionView,
+  transcriptView,
+} from "../../features/agent/runtime"
 import { undoCheckpoint, undoLine } from "../../features/agent/undo"
 import { fromContract, guardOf } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
@@ -34,9 +40,13 @@ const approveRoute = fromContract(agent.approve)
 export const agentRoutes = new Hono<RpcEnv>()
   .post("/status", status, (c) => {
     const runtime = c.var.rpc.agent
-    const body: { configured: boolean; model?: string } = runtime
-      ? { configured: true, model: runtime.provider.model }
-      : { configured: false }
+    const body: { configured: boolean; models: string[]; defaultModel?: string } = runtime
+      ? {
+          configured: true,
+          models: runtimeModels(runtime),
+          defaultModel: runtimeDefaultModel(runtime),
+        }
+      : { configured: false, models: [] }
     return c.json(body, 200)
   })
   .post("/sessions/list", list, async (c) => {
@@ -49,13 +59,18 @@ export const agentRoutes = new Hono<RpcEnv>()
   })
   .post("/sessions/create", create.guard, create.input, async (c) => {
     const context = c.var.rpc
+    const input = c.req.valid("json")
+    const runtime = context.agent
+    if (input.model && runtime && !runtimeModels(runtime).includes(input.model)) {
+      throw new RpcError("INVALID_INPUT", { message: "unknown model" })
+    }
     const id = await createAgentSession(
       context.platform,
       {
         adminUserId: adminId(context),
         channelId: context.ctx.channel.id,
-        title: c.req.valid("json").title ?? "New session",
-        model: context.agent?.provider.model ?? null,
+        title: input.title ?? "New session",
+        model: runtime ? (input.model ?? runtimeDefaultModel(runtime)) : null,
       },
       Date.now(),
     )
@@ -75,6 +90,9 @@ export const agentRoutes = new Hono<RpcEnv>()
     const input = c.req.valid("json")
     const runtime = context.agent
     if (!runtime) throw new RpcError("CONFLICT", { message: "agent is not configured" })
+    if (input.model && !runtimeModels(runtime).includes(input.model)) {
+      throw new RpcError("INVALID_INPUT", { message: "unknown model" })
+    }
     const session = await ownSession(context, input.sessionId)
     // A user message between a tool call and its result would break the provider history.
     if (session.status === "awaiting_approval") {
@@ -85,6 +103,13 @@ export const agentRoutes = new Hono<RpcEnv>()
       !(await lockAgentSession(context.platform, { id: session.id, token: held.token }, Date.now()))
     ) {
       throw new RpcError("CONFLICT", { message: "the agent is already working in this session" })
+    }
+    if (input.model && input.model !== session.model) {
+      await setAgentSessionModel(
+        context.platform,
+        { id: session.id, model: input.model },
+        Date.now(),
+      )
     }
     const content = { role: "user", content: input.text }
     await appendAgentMessage(context.platform, held, { role: "user", content }, Date.now())

@@ -7,7 +7,7 @@ afterEach(closeAll)
 describe("admin agent endpoints", () => {
   it("reports not configured without an LLM endpoint and refuses to send", async () => {
     const { call } = await harness()
-    expect((await call("agent/status")).body).toEqual({ configured: false })
+    expect((await call("agent/status")).body).toEqual({ configured: false, models: [] })
     const { body } = await call("agent/sessions/create", {})
     expect((await call("agent/send", { sessionId: body.id, text: "hi" })).status).toBe(409)
   })
@@ -25,7 +25,11 @@ describe("admin agent endpoints", () => {
       gate,
     )
     const { call } = await harness({ provider, effort: "high" })
-    expect((await call("agent/status")).body).toEqual({ configured: true, model: "fake-model" })
+    expect((await call("agent/status")).body).toEqual({
+      configured: true,
+      models: ["fake-model"],
+      defaultModel: "fake-model",
+    })
 
     const { body: created } = await call("agent/sessions/create", { title: "Stock" })
     const id = created.id as string
@@ -46,6 +50,34 @@ describe("admin agent endpoints", () => {
     ])
     expect((await call("agent/sessions/list")).body.items).toHaveLength(1)
     expect((await call("agent/sessions/get", { id: "ags_missing" })).status).toBe(404)
+  })
+
+  it("lists selectable models, rejects an unknown one and passes the chosen model to the provider", async () => {
+    const { provider, requests } = fakeProvider([{ text: "ok" }])
+    const h = await harness({
+      provider,
+      effort: "high",
+      models: ["fake-model", "alt-model"],
+      defaultModel: "fake-model",
+    })
+    expect((await h.call("agent/status")).body).toEqual({
+      configured: true,
+      models: ["fake-model", "alt-model"],
+      defaultModel: "fake-model",
+    })
+    expect((await h.call("agent/sessions/create", { model: "nope" })).status).toBe(400)
+    expect((await h.call("agent/sessions/create", { model: "alt-model" })).status).toBe(200)
+    const { body: created } = await h.call("agent/sessions/create", { model: "alt-model" })
+    const id = created.id as string
+    expect((await h.call("agent/send", { sessionId: id, text: "hi", model: "nope" })).status).toBe(
+      400,
+    )
+    expect(
+      (await h.call("agent/send", { sessionId: id, text: "hi", model: "alt-model" })).status,
+    ).toBe(200)
+    const view = await settle(h.call, id)
+    expect(view.session.model).toBe("alt-model")
+    expect(requests.map((r) => r.model)).toEqual(["alt-model"])
   })
 
   it("a user without products:write gets a FORBIDDEN tool result and no product row", async () => {

@@ -6,7 +6,22 @@ import type { ChatMessage, Effort, LlmProvider } from "./providers/types"
 export type AgentRuntime = {
   provider: LlmProvider
   effort: Effort
+  /** Models selectable per session, default first; omitted = the provider's model only. */
+  models?: string[]
+  defaultModel?: string
   log?: (message: string, error: unknown) => void
+}
+
+/** Selectable models of a runtime; falls back to the provider's default model. */
+export function runtimeModels(runtime: Pick<AgentRuntime, "provider" | "models">): string[] {
+  return runtime.models?.length ? runtime.models : [runtime.provider.model]
+}
+
+/** Default model of a runtime; falls back to the provider's default model. */
+export function runtimeDefaultModel(
+  runtime: Pick<AgentRuntime, "provider" | "defaultModel">,
+): string {
+  return runtime.defaultModel ?? runtime.provider.model
 }
 
 /** Built from env at startup; `undefined` unless both base URL and model are set. */
@@ -15,15 +30,24 @@ export function agentRuntimeFromEnv(env: {
   OPENMERS_LLM_API_KEY?: string
   OPENMERS_LLM_MODEL?: string
   OPENMERS_LLM_REASONING_EFFORT: Effort
+  AGENT_MODELS?: string
 }): AgentRuntime | undefined {
   if (!env.OPENMERS_LLM_BASE_URL || !env.OPENMERS_LLM_MODEL) return undefined
+  const defaultModel = env.OPENMERS_LLM_MODEL
+  const extra = (env.AGENT_MODELS ?? "")
+    .split(",")
+    .map((id) => id.trim())
+    .filter(Boolean)
+  const models = [...new Set([defaultModel, ...extra])]
   return {
     provider: openAiCompatibleProvider({
       baseUrl: env.OPENMERS_LLM_BASE_URL,
       apiKey: env.OPENMERS_LLM_API_KEY,
-      model: env.OPENMERS_LLM_MODEL,
+      model: defaultModel,
     }),
     effort: env.OPENMERS_LLM_REASONING_EFFORT,
+    models,
+    defaultModel,
     log: (message, error) => console.error(message, error),
   }
 }
@@ -33,6 +57,7 @@ export function sessionView(s: AgentSession) {
     id: s.publicId,
     title: s.title,
     status: s.status,
+    model: s.model,
     createdAt: s.createdAt,
     updatedAt: s.updatedAt,
   }

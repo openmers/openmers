@@ -6,11 +6,18 @@ import { renderApp } from "../../test/renderApp"
 
 afterEach(() => vi.unstubAllGlobals())
 
-const session = { id: "ags_1", title: "Best sellers", status: "idle", createdAt: 1, updatedAt: 1 }
+const session = {
+  id: "ags_1",
+  title: "Best sellers",
+  status: "idle",
+  model: "m",
+  createdAt: 1,
+  updatedAt: 1,
+}
 
 describe("chat panel", () => {
   it("shows the no-key notice and keeps sending off when the agent is not configured", async () => {
-    mockApi({ "admin.me": me([]), "admin.agent.status": () => ({ configured: false }) })
+    mockApi({ "admin.me": me([]), "admin.agent.status": () => ({ configured: false, models: [] }) })
     renderApp("/")
 
     expect(await screen.findByText("No LLM key configured")).toBeInTheDocument()
@@ -21,7 +28,11 @@ describe("chat panel", () => {
   it("renders the persisted transcript with reasoning and tool cards", async () => {
     const api = mockApi({
       "admin.me": me(["agent:use"]),
-      "admin.agent.status": () => ({ configured: true, model: "m" }),
+      "admin.agent.status": () => ({
+        configured: true,
+        models: ["m"],
+        defaultModel: "m",
+      }),
       "admin.agent.sessions.list": () => ({ items: [session] }),
       "admin.agent.sessions.get": () => ({
         session,
@@ -59,7 +70,11 @@ describe("chat panel", () => {
     const user = userEvent.setup()
     const api = mockApi({
       "admin.me": me(["agent:use"]),
-      "admin.agent.status": () => ({ configured: true, model: "m" }),
+      "admin.agent.status": () => ({
+        configured: true,
+        models: ["m"],
+        defaultModel: "m",
+      }),
       "admin.agent.sessions.list": () => ({ items: [session] }),
       "admin.agent.sessions.get": () => ({ session, messages: [], toolCalls: [] }),
       // Never answers: the first send stays pending.
