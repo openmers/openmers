@@ -17,6 +17,8 @@ export const adminOrderViewSchema = orderViewSchema.extend({
   tags: z.array(z.string()),
   /** Company the order belongs to; `null` for personal and ambiguous-membership orders. */
   company: z.object({ id: z.string(), name: z.string() }).nullable(),
+  /** Snapshotted company payment terms in days; `null` when not set or no company. */
+  paymentTermsDays: z.number().int().nullable(),
 })
 
 export const adminOrdersTagsAdd = adminProcedure("orders:write")

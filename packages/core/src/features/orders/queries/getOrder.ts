@@ -51,6 +51,8 @@ export type OrderView = {
   tags: string[]
   /** Company the order belongs to; absent on callers that build a partial view. */
   company?: { publicId: string; name: string } | null
+  /** Snapshotted company payment terms in days; `null` when the order has no fixed terms. */
+  paymentTermsDays: number | null
   /** Order language; documents fall back to `en`. */
   lang: string
   /** Address snapshot copied at checkout; `null` when the order has no shipping address. */
@@ -129,6 +131,7 @@ export async function getOrder(
       o.company_public_id == null
         ? null
         : { publicId: String(o.company_public_id), name: String(o.company_name) },
+    paymentTermsDays: o.payment_terms_days == null ? null : Number(o.payment_terms_days),
     lang: String(o.lang),
     shippingAddress: json(o.shipping_address),
     lines: lines.map((l) => ({

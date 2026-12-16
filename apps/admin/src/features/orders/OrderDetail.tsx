@@ -67,6 +67,11 @@ export function OrderDetail({ id }: { id: string }) {
             </Link>
           </Text>
         ) : null}
+        {order.paymentTermsDays != null ? (
+          <Text size="small" className="text-muted-foreground">
+            Payment terms: Net {order.paymentTermsDays} days
+          </Text>
+        ) : null}
         <OrderActions order={order} />
       </Container>
       {order.stockException ? (

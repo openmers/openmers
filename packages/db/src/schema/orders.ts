@@ -51,6 +51,8 @@ export const orders = sqliteTable(
       .notNull()
       .references(() => customers.id),
     companyId: integer("company_id"),
+    // Snapshot of the company's payment terms at order creation; null without a company or terms.
+    paymentTermsDays: integer("payment_terms_days"),
     placedByCustomerId: integer("placed_by_customer_id").references(() => customers.id),
     // settlement: INSERT ... ON CONFLICT(reservation_id) DO NOTHING
     reservationId: integer("reservation_id")

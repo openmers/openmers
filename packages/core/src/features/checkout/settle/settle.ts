@@ -22,6 +22,7 @@ import { CheckoutError, OPEN_RESERVATION_STATUSES } from "../types"
 import { checkPayment } from "./checkPayment"
 import { recordSecondPayment } from "./duplicatePayment"
 import { LATE_RESERVATION_STATUSES, lateStock } from "./lateSettlement"
+import { orderCompanyTermsDays } from "./orderCompanyTerms"
 import { orderChildStatements } from "./orderStatements"
 import { orderLegalRecord, parseSnapshot, type SettleSnapshot } from "./snapshot"
 
@@ -73,8 +74,7 @@ async function readState(p: Pick<Platform, "batch">, publicId: string) {
     sqlStatement(sql`SELECT o."public_id", o."number", o."stock_exception" FROM "orders" o
       JOIN "checkout_reservations" r ON r."id" = o."reservation_id" WHERE r."public_id" = ${publicId}`),
   ])
-  const r = res[0]
-  const o = ord[0]
+  const [r, o] = [res[0], ord[0]]
   const reservation: Reservation | null = r
     ? {
         id: Number(r.id),
@@ -168,6 +168,7 @@ async function buildSettlement(
       channelId: res.channelId,
       customerId,
       companyId: snap.companyId,
+      paymentTermsDays: orderCompanyTermsDays(snap.companyId),
       reservationId: R,
       source: sql`(SELECT "source" FROM "checkout_reservations" WHERE "id" = ${R})`,
       settlementToken: token,

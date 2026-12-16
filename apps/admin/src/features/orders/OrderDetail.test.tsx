@@ -82,6 +82,25 @@ describe("OrderDetail", () => {
     expect(await screen.findByText(/Stock was not reserved for this order/i)).toBeInTheDocument()
   })
 
+  it("shows the snapshotted payment terms only when set", async () => {
+    mockApi({
+      "admin.me": me(["orders:read"]),
+      "admin.orders.get": () => ({ order: { ...order, paymentTermsDays: 30 } }),
+    })
+    renderApp("/orders/ord_1?embedded=1")
+    expect(await screen.findByText("Payment terms: Net 30 days")).toBeInTheDocument()
+  })
+
+  it("hides payment terms when the order has none", async () => {
+    mockApi({
+      "admin.me": me(["orders:read"]),
+      "admin.orders.get": () => ({ order: { ...order, paymentTermsDays: null } }),
+    })
+    renderApp("/orders/ord_1?embedded=1")
+    expect(await screen.findByRole("heading", { name: "Order 1001" })).toBeInTheDocument()
+    expect(screen.queryByText(/Payment terms:/)).not.toBeInTheDocument()
+  })
+
   it("renders a guest order with no address, no SKU, no notes and an untracked shipment", async () => {
     const guest = {
       ...order,
