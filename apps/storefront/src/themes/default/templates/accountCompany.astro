@@ -13,7 +13,7 @@ const {
   companyPath,
   statusMessage,
   errorMessage,
-  membership,
+  memberships,
   form,
 } = Astro.props
 const inputClass = "rounded-md border border-border bg-background px-3 py-1.5 text-sm"
@@ -52,36 +52,40 @@ const labelClass = "txt-compact-small text-muted-foreground"
   }
 
   {
-    membership ? (
-      <section class="max-w-md rounded-lg border border-border p-6">
-        <p class="txt-compact-large-plus">{membership.name}</p>
-        <dl class="mt-4 flex flex-col gap-2 text-sm">
-          <div class="flex justify-between gap-4">
-            <dt class="text-muted-foreground">Status</dt>
-            <dd>{membership.statusLabel}</dd>
-          </div>
-          <div class="flex justify-between gap-4">
-            <dt class="text-muted-foreground">Role</dt>
-            <dd>{membership.roleLabel}</dd>
-          </div>
-          {
-            membership.paymentTermsText && (
+    memberships.length > 0 ? (
+      <div class="flex max-w-md flex-col gap-4">
+        {memberships.map((membership) => (
+          <section class="max-w-md rounded-lg border border-border p-6">
+            <p class="txt-compact-large-plus">{membership.name}</p>
+            <dl class="mt-4 flex flex-col gap-2 text-sm">
               <div class="flex justify-between gap-4">
-                <dt class="text-muted-foreground">Payment terms</dt>
-                <dd>{membership.paymentTermsText}</dd>
+                <dt class="text-muted-foreground">Status</dt>
+                <dd>{membership.statusLabel}</dd>
               </div>
-            )
-          }
-          {
-            membership.priceListName && (
               <div class="flex justify-between gap-4">
-                <dt class="text-muted-foreground">Price list</dt>
-                <dd>{membership.priceListName}</dd>
+                <dt class="text-muted-foreground">Role</dt>
+                <dd>{membership.roleLabel}</dd>
               </div>
-            )
-          }
-        </dl>
-      </section>
+              {
+                membership.paymentTermsText && (
+                  <div class="flex justify-between gap-4">
+                    <dt class="text-muted-foreground">Payment terms</dt>
+                    <dd>{membership.paymentTermsText}</dd>
+                  </div>
+                )
+              }
+              {
+                membership.priceListName && (
+                  <div class="flex justify-between gap-4">
+                    <dt class="text-muted-foreground">Price list</dt>
+                    <dd>{membership.priceListName}</dd>
+                  </div>
+                )
+              }
+            </dl>
+          </section>
+        ))}
+      </div>
     ) : (
       <section class="max-w-md rounded-lg border border-border p-6">
         <h2 class="txt-compact-large-plus mb-4">Apply for a company account</h2>

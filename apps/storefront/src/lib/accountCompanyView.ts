@@ -11,7 +11,7 @@ export type AccountCompanyProps = {
   signInPath: string
   statusMessage: string | null
   errorMessage: string | null
-  membership: CompanyMembershipModel | null
+  memberships: CompanyMembershipModel[]
   form: CompanyFormModel
 }
 

@@ -88,7 +88,7 @@ export async function handleAccountCompany(
       return { response: redirectWithCookies(visitor, result.location, result.status) }
     }
 
-    const { company } = await api.account.company.get()
+    const { companies } = await api.account.company.get()
     copyResponseCookies(visitor, Astro.response.headers)
     return {
       view: "company",
@@ -103,7 +103,7 @@ export async function handleAccountCompany(
         signInPath,
         statusMessage: companyStatusMessage(Astro.url.searchParams.get("status")),
         errorMessage: companyErrorMessage(Astro.url.searchParams.get("error")),
-        membership: company ? toCompanyMembershipModel(company) : null,
+        memberships: companies.map(toCompanyMembershipModel),
         form: emptyCompanyForm(),
       },
     }
