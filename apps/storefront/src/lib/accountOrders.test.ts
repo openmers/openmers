@@ -39,6 +39,7 @@ function orderView() {
     taxTotal: 500,
     discountTotal: 100,
     shippingTotal: 600,
+    paymentTermsDays: null,
     stockException: false,
     lines: [
       {

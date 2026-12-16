@@ -28,6 +28,8 @@ export const orderViewSchema = orderSummarySchema.extend({
   taxTotal: money,
   discountTotal: money,
   shippingTotal: money,
+  /** Snapshotted company payment terms in days; `null` when the order has no fixed terms. */
+  paymentTermsDays: z.number().int().nullable(),
   lines: z.array(
     z.object({
       id: z.string(),

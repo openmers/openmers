@@ -17,6 +17,7 @@ function order(overrides: Record<string, unknown> = {}) {
     taxTotal: 500,
     discountTotal: 100,
     shippingTotal: 600,
+    paymentTermsDays: null,
     stockException: false,
     lines: [],
     payments: [] as {
@@ -42,6 +43,13 @@ describe("order cancel button", () => {
     expect(cancellable({ fulfillmentStatus: "fulfilled" })).toBe(false)
     const held = { id: "pay_1", amount: 5000, currency: "USD", state: "authorized", refunded: 0 }
     expect(cancellable({ payments: [held] })).toBe(false)
+  })
+
+  it("shows the company payment terms only when set", () => {
+    const model = (days: number | null) =>
+      toOrderDetailModel(order({ paymentTermsDays: days }), "en", "en").paymentTermsText
+    expect(model(30)).toBe("Payment terms: Net 30 days")
+    expect(model(null)).toBeNull()
   })
 
   it("has a notice for both outcomes", () => {

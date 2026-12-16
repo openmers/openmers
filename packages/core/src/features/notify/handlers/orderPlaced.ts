@@ -58,6 +58,7 @@ export const orderPlacedHandler: JobHandler = async (job, ctx) => {
           subtotalNet: order.subtotalNet,
           shippingTotal: order.shippingTotal,
           totalGross: order.totalGross,
+          paymentTermsDays: order.paymentTermsDays,
           customerName: name,
           lines,
         },

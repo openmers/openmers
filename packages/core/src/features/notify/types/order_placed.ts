@@ -13,6 +13,8 @@ export const orderPlacedDataSchema = z.object({
   subtotal: z.string(),
   shipping: z.string(),
   total: z.string(),
+  /** Formatted company payment terms, e.g. "Net 30 days"; omitted when the order has none. */
+  paymentTerms: z.string().optional(),
   lines: z.array(
     z.object({
       name: z.string(),
@@ -34,6 +36,7 @@ export type OrderPlacedSource = {
   subtotalNet: number
   shippingTotal: number
   totalGross: number
+  paymentTermsDays?: number | null
   customerName: string
   lines: readonly {
     name: string
@@ -59,6 +62,11 @@ export function buildOrderPlacedData(
     subtotal: money(source.subtotalNet),
     shipping: money(source.shippingTotal),
     total: money(source.totalGross),
+    ...(source.paymentTermsDays != null
+      ? {
+          paymentTerms: `Net ${source.paymentTermsDays} ${lang === "tr" ? "gün" : "days"}`,
+        }
+      : {}),
     lines: source.lines.map((line) => ({
       name: line.name,
       quantity: line.quantity,
@@ -78,6 +86,7 @@ const en = {
     "{{/each}}</ul>" +
     "<p>Subtotal: {{ subtotal }}<br>Shipping: {{ shipping }}<br>" +
     "<strong>Total: {{ total }}</strong></p>" +
+    "{{#if paymentTerms}}<p>Payment terms: {{ paymentTerms }}</p>{{/if}}" +
     '{{#if url}}<p><a href="{{ url }}">View your order</a></p>{{/if}}',
   text:
     "Hi {{ customerName }},\n\n" +
@@ -85,6 +94,7 @@ const en = {
     "{{#each lines}}- {{ name }} x {{ quantity }} - {{ total }}" +
     "{{#each personalization}}\n  {{ label }}: {{ value }}{{/each}}\n{{/each}}" +
     "\nSubtotal: {{ subtotal }}\nShipping: {{ shipping }}\nTotal: {{ total }}\n" +
+    "{{#if paymentTerms}}Payment terms: {{ paymentTerms }}\n{{/if}}" +
     "{{#if url}}\nView your order: {{ url }}\n{{/if}}",
 }
 
@@ -98,6 +108,7 @@ const tr = {
     "{{/each}}</ul>" +
     "<p>Ara toplam: {{ subtotal }}<br>Kargo: {{ shipping }}<br>" +
     "<strong>Toplam: {{ total }}</strong></p>" +
+    "{{#if paymentTerms}}<p>Ödeme koşulları: {{ paymentTerms }}</p>{{/if}}" +
     '{{#if url}}<p><a href="{{ url }}">Siparişinizi görüntüleyin</a></p>{{/if}}',
   text:
     "Merhaba {{ customerName }},\n\n" +
@@ -105,6 +116,7 @@ const tr = {
     "{{#each lines}}- {{ name }} x {{ quantity }} - {{ total }}" +
     "{{#each personalization}}\n  {{ label }}: {{ value }}{{/each}}\n{{/each}}" +
     "\nAra toplam: {{ subtotal }}\nKargo: {{ shipping }}\nToplam: {{ total }}\n" +
+    "{{#if paymentTerms}}Ödeme koşulları: {{ paymentTerms }}\n{{/if}}" +
     "{{#if url}}\nSiparişinizi görüntüleyin: {{ url }}\n{{/if}}",
 }
 

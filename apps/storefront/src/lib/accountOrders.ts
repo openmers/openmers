@@ -139,6 +139,8 @@ export type OrderDetailModel = {
   paymentStatus: string
   fulfillmentStatus: string
   documentPath: string
+  /** "Payment terms: Net N days" when the order has company terms; otherwise null. */
+  paymentTermsText: string | null
   lines: OrderLineModel[]
   totals: OrderTotalsModel
   payments: OrderPaymentModel[]
@@ -161,6 +163,8 @@ export function toOrderDetailModel(
     paymentStatus: order.paymentStatus,
     fulfillmentStatus: order.fulfillmentStatus,
     documentPath: accountOrderDocumentPath(lang, defaultLang, order.id),
+    paymentTermsText:
+      order.paymentTermsDays == null ? null : `Payment terms: Net ${order.paymentTermsDays} days`,
     cancellable:
       order.state === "placed" &&
       order.paymentStatus === "awaiting" &&
