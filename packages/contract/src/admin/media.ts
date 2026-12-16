@@ -6,7 +6,7 @@ import { shopImage } from "../shop/catalog"
 import { uploadCreateInput, uploadResultSchema, uploadTicketSchema } from "../shop/uploads"
 
 // Admin media library (12-medya): upload with a signed URL, confirm, list, delete. Delete is
-// refused while a product, digital asset, fulfillment or poster still uses the item.
+// refused while a product, digital asset, fulfillment, poster or store logo still uses the item.
 
 const id = z.string().min(1).max(64)
 

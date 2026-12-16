@@ -10,7 +10,7 @@ export type MediaErrorCode =
   | "NOT_FOUND"
   /** The client has not uploaded the object yet; confirm may be retried. */
   | "NOT_UPLOADED"
-  /** Referenced by a product, digital asset, fulfillment or poster. */
+  /** Referenced by a product, digital asset, fulfillment, poster or store logo. */
   | "IN_USE"
 
 const MEDIA_STATUS = {
