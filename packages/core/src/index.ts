@@ -3,6 +3,7 @@ export * from "./ctx"
 export * from "./errors"
 export * from "./events"
 export * from "./features/agent"
+export * from "./features/agentMemory"
 export * from "./features/apps"
 export {
   type AuditListItem,

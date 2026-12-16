@@ -68,6 +68,15 @@ export async function listAgentSessions(
   return rows.map(toSession)
 }
 
+/** Looks up one session by internal id (loop prompt injection needs its channel). */
+export async function findAgentSessionById(p: P, id: number): Promise<AgentSession | null> {
+  const [rows = []] = await p.batch([
+    sqlStatement(sql`SELECT ${COLUMNS} FROM "agent_sessions" WHERE "id" = ${id}`),
+  ])
+  const row = rows[0]
+  return row ? toSession(row) : null
+}
+
 /** Sessions belong to their admin: another admin's id reads as missing. */
 export async function findAgentSession(
   p: P,

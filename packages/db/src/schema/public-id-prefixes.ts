@@ -62,6 +62,7 @@ export const PUBLIC_ID_PREFIXES = {
   themes: "thm_",
   theme_builds: "thb_",
   agent_sessions: "ags_",
+  agent_memories: "agm_",
   invoices: "inv_",
   customer_payment_methods: "cpm_",
   bia_reviews_reviews: "rev_",

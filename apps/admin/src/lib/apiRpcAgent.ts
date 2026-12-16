@@ -3,6 +3,7 @@ import { client, procedure, unwrap } from "./apiRpcShared"
 const auth = client.admin.auth
 const setup = client.admin.setup
 const agent = client.admin.agent
+const agentMemory = client.admin.agentMemory
 
 /** One live loop event (`agentEventSchema` in the contract); the stream ends with `done`. */
 export type AgentEvent =
@@ -64,5 +65,12 @@ export const agentRpc = {
     events,
     undo: procedure(["admin", "agent", "undo"], agent.undo),
     approve: procedure(["admin", "agent", "approve"], agent.approve),
+  },
+  agentMemory: {
+    key: () => [["admin", "agentMemory"]],
+    list: procedure(["admin", "agentMemory", "list"], agentMemory.list),
+    create: procedure(["admin", "agentMemory", "create"], agentMemory.create),
+    update: procedure(["admin", "agentMemory", "update"], agentMemory.update),
+    delete: procedure(["admin", "agentMemory", "delete"], agentMemory.delete),
   },
 }

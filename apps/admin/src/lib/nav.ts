@@ -179,6 +179,13 @@ export const navItems: NavItem[] = [
     icon: Heart,
   },
   {
+    to: "/settings/agent-memory",
+    label: "Memory",
+    permission: "agent:use",
+    group: "Settings",
+    icon: ScrollText,
+  },
+  {
     to: "/settings/back-in-stock",
     label: "Back in stock",
     permission: "settings:read",

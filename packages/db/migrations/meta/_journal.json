@@ -379,6 +379,13 @@
       "when": 1797416248693,
       "tag": "0053_order-payment-terms",
       "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "6",
+      "when": 1797462324893,
+      "tag": "0054_agent-memory",
+      "breakpoints": true
     }
   ]
 }

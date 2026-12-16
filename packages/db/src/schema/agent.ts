@@ -17,6 +17,8 @@ import { createdAt, publicId, updatedAt } from "./columns"
 
 export const agentSessionStatuses = ["idle", "running", "awaiting_approval", "error"] as const
 
+export const agentMemoryKinds = ["fact", "rule", "note"] as const
+
 export const agentSessions = sqliteTable(
   "agent_sessions",
   {
@@ -105,6 +107,34 @@ export const agentToolCalls = sqliteTable(
     check(
       "agent_tool_calls_status_ck",
       sql`${t.status} IN ('pending_approval', 'approved', 'rejected', 'running', 'done', 'failed')`,
+    ),
+  ],
+)
+
+// Channel-level store memory the chat agent always sees in its prompt (admin-managed; max 50 per channel).
+export const agentMemories = sqliteTable(
+  "agent_memories",
+  {
+    id: integer("id").primaryKey(),
+    publicId: publicId(),
+    channelId: integer("channel_id")
+      .notNull()
+      .references(() => channels.id),
+    kind: text("kind", { enum: agentMemoryKinds }).notNull(),
+    content: text("content").notNull(),
+    createdBy: integer("created_by")
+      .notNull()
+      .references(() => adminUsers.id),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex("agent_memories_public_id_uq").on(t.publicId),
+    index("agent_memories_channel_idx").on(t.channelId),
+    check("agent_memories_kind_ck", sql`${t.kind} IN ('fact', 'rule', 'note')`),
+    check(
+      "agent_memories_content_length_ck",
+      sql`length(${t.content}) >= 1 AND length(${t.content}) <= 500`,
     ),
   ],
 )

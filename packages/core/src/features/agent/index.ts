@@ -6,6 +6,7 @@ export {
   type AgentSessionStatus,
   createAgentSession,
   findAgentSession,
+  findAgentSessionById,
   listAgentSessions,
   lockAgentSession,
   releaseAgentSession,

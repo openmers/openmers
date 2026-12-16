@@ -1,5 +1,6 @@
 import { adminAdmins, adminApiKeys, adminRoles } from "./access"
 import { adminAgent } from "./agent"
+import { adminAgentMemory } from "./agentMemory"
 import { adminApps } from "./apps"
 import { adminAudit } from "./audit"
 import { adminAuth, adminMe, adminSetupCreate, adminSetupTaxCountries } from "./auth"
@@ -79,6 +80,7 @@ export const admin = {
   notifications: adminNotifications,
   onboarding: adminOnboarding,
   agent: adminAgent,
+  agentMemory: adminAgentMemory,
   apps: adminApps,
   reviews: adminReviews,
   wishlist: adminWishlist,
@@ -92,6 +94,7 @@ export {
   roleUpdateInputSchema,
 } from "./access"
 export { adminAgent, adminAgentApprove, agentEventSchema } from "./agent"
+export * from "./agentMemory"
 export {
   adminApps,
   adminAppsInstallPrivate,
