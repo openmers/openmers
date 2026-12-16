@@ -49,6 +49,7 @@ export const CORE_PERMISSIONS = [
   "outbox:read",
   "outbox:write",
   "agent:use",
+  "agent:publish",
   "themes:read",
   "themes:write",
   "reports:read",

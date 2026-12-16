@@ -52,6 +52,7 @@ export async function approve(
         invokerFor(context),
         call.name,
         call.input,
+        context.admin?.permissions.has("agent:publish") ?? false,
       )
       await finishAgentToolCall(
         context.platform,

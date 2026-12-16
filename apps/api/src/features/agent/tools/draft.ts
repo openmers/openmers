@@ -1,40 +1,64 @@
+import { parseProductCsv } from "@openmers/core"
+
 type Json = Record<string, unknown>
+type GuardResult = { input: unknown } | { error: "PUBLISH_FORBIDDEN" }
+
+/** Tools that always publish or activate: they need `agent:publish` whatever the input. */
+const ALWAYS_PUBLISH = new Set(["themes_publishBuild", "themes_publishSettings", "themes_rollback"])
+
+function itemsOf(args: Json): Json[] {
+  return Array.isArray(args.items) ? (args.items as Json[]) : []
+}
+
+function patchOf(args: Json): Json {
+  return (args.patch ?? {}) as Json
+}
+
+function csvPublishes(args: Json): boolean {
+  if (args.dryRun === true || typeof args.csv !== "string") return false
+  const parsed = parseProductCsv(args.csv, "en")
+  return parsed.entries.some((entry) => entry.input.status === "active")
+}
+
+/** Whether this call would publish or activate a draft (conditional tools only when the input asks). */
+export function publishes(name: string, input: unknown): boolean {
+  if (ALWAYS_PUBLISH.has(name)) return true
+  const args = (input ?? {}) as Json
+  if (name === "products_upsertMany") {
+    return itemsOf(args).some((item) => item.status === "active")
+  }
+  if (name === "products_update") return patchOf(args).status === "active"
+  if (name === "products_importCsv") return csvPublishes(args)
+  if (name === "promotions_create" || name === "payment_methods_create") {
+    return args.enabled === true
+  }
+  if (name === "promotions_update" || name === "payment_methods_update") {
+    return patchOf(args).enabled === true
+  }
+  if (name === "pages_create" || name === "posts_create") return args.status === "published"
+  if (name === "pages_update" || name === "posts_update") {
+    return patchOf(args).status === "published"
+  }
+  return false
+}
 
 /**
- * Draft-first, enforced at the tool boundary and not in the prompt (§1.2): a created product is always a
- * draft, and the agent cannot publish an existing one. Publishing stays a human action.
+ * Draft-first guard at the tool boundary: a publish/activate call needs `agent:publish`; without it the
+ * call is refused with PUBLISH_FORBIDDEN. Non-publishing creations are forced to a draft/disabled state.
  */
-export function enforceDraft(
-  name: string,
-  input: unknown,
-): { input: unknown } | { error: "DRAFT_ONLY" } {
+export function enforceDraft(name: string, input: unknown, canPublish = false): GuardResult {
   const args = (input ?? {}) as Json
-  if (name === "products_create") return { input: { ...args, status: "draft" } }
-  if (name === "products_upsertMany") {
-    // Forcing `draft` would unpublish an existing live product; a new one is a draft by default.
-    const items = Array.isArray(args.items) ? (args.items as Json[]) : []
-    if (items.some((item) => item.status === "active")) return { error: "DRAFT_ONLY" }
+  if (publishes(name, input)) {
+    if (!canPublish) return { error: "PUBLISH_FORBIDDEN" }
     return { input }
   }
+  if (name === "products_create") return { input: { ...args, status: "draft" } }
   if (name === "products_createMany") {
-    const items = Array.isArray(args.items) ? (args.items as Json[]) : []
-    return { input: { ...args, items: items.map((item) => ({ ...item, status: "draft" })) } }
+    return {
+      input: { ...args, items: itemsOf(args).map((item) => ({ ...item, status: "draft" })) },
+    }
   }
-  if (name === "products_update") {
-    const patch = (args.patch ?? {}) as Json
-    if (patch.status === "active") return { error: "DRAFT_ONLY" }
-  }
-  // Promotions: a promotion the agent creates starts disabled; enabling one stays a human action.
   if (name === "promotions_create") return { input: { ...args, enabled: false } }
-  if (name === "promotions_update") {
-    const patch = (args.patch ?? {}) as Json
-    if (patch.enabled === true) return { error: "DRAFT_ONLY" }
-  }
-  // Payment methods: one the agent creates starts disabled; enabling it stays a human action.
   if (name === "payment_methods_create") return { input: { ...args, enabled: false } }
-  if (name === "payment_methods_update") {
-    const patch = (args.patch ?? {}) as Json
-    if (patch.enabled === true) return { error: "DRAFT_ONLY" }
-  }
   return { input }
 }

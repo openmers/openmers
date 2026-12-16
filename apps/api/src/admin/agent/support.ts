@@ -49,6 +49,7 @@ export function startLoop(context: ApiContext, held: Held, agent: AgentRuntime):
       tools: agentToolList(),
       invoke: invokerFor(context),
       effort: agent.effort,
+      canPublish: context.admin?.permissions.has("agent:publish") ?? false,
       now: Date.now,
       log: agent.log,
     },

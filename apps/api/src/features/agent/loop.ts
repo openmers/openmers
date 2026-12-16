@@ -23,6 +23,8 @@ export type LoopDeps = {
   tools: readonly AgentTool[]
   invoke: Invoke
   effort: Effort
+  /** Whether the actor holds `agent:publish` (publishing/activating drafts). */
+  canPublish?: boolean
   now: () => number
   maxSteps?: number
   maxToolCalls?: number
@@ -110,7 +112,9 @@ export async function runLoop(deps: LoopDeps, held: Held): Promise<LoopEnd> {
         }
         // Every call gets a result, even over the cap: the next request needs one per tool call id.
         const result =
-          calls > maxToolCalls ? limitReached : await runTool(deps.tools, deps.invoke, name, args)
+          calls > maxToolCalls
+            ? limitReached
+            : await runTool(deps.tools, deps.invoke, name, args, deps.canPublish ?? false)
         await finishAgentToolCall(
           p,
           held,

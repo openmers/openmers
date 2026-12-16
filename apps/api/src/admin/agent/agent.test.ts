@@ -87,4 +87,57 @@ describe("admin agent endpoints", () => {
     }
     expect(count.n).toBe(0)
   })
+  it("refuses publishing without agent:publish, allows a draft write, allows publishing with it", async () => {
+    const pageInput = { translations: [{ lang: "en", title: "About" }] }
+    const { provider: deniedProvider } = fakeProvider([
+      { calls: [["pages_create", JSON.stringify({ ...pageInput, status: "published" })]] },
+      { calls: [["pages_create", JSON.stringify(pageInput)]] },
+      { text: "Saved as draft." },
+    ])
+    const h = await harness({ provider: deniedProvider, effort: "high" })
+    await addAdmin(h.sqlite, {
+      code: "editor",
+      email: "editor@example.com",
+      password: "editor-1",
+      permissions: ["agent:use", "pages:write"],
+    })
+    expect(
+      (await h.call("auth/login", { email: "editor@example.com", password: "editor-1" })).status,
+    ).toBe(200)
+    const { body: draftSession } = await h.call("agent/sessions/create", {})
+    await h.call("agent/send", { sessionId: draftSession.id, text: "create about page" })
+    const deniedView = await settle(h.call, draftSession.id)
+    expect(deniedView.toolCalls).toMatchObject([
+      { name: "pages_create", status: "failed", resultSummary: "error: FORBIDDEN" },
+      { name: "pages_create", status: "done" },
+    ])
+    const statuses = h.sqlite.write.prepare("SELECT status FROM pages ORDER BY id").pluck().all()
+    expect(statuses).toEqual(["draft"])
+
+    const { provider: allowedProvider } = fakeProvider([
+      { calls: [["pages_create", JSON.stringify({ ...pageInput, status: "published" })]] },
+      { text: "Published." },
+    ])
+    const h2 = await harness({ provider: allowedProvider, effort: "high" })
+    await addAdmin(h2.sqlite, {
+      code: "publisher",
+      email: "publisher@example.com",
+      password: "publisher-1",
+      permissions: ["agent:use", "agent:publish", "pages:write"],
+    })
+    expect(
+      (
+        await h2.call("auth/login", {
+          email: "publisher@example.com",
+          password: "publisher-1",
+        })
+      ).status,
+    ).toBe(200)
+    const { body: publishSession } = await h2.call("agent/sessions/create", {})
+    await h2.call("agent/send", { sessionId: publishSession.id, text: "publish about page" })
+    const allowedView = await settle(h2.call, publishSession.id)
+    expect(allowedView.toolCalls).toMatchObject([{ name: "pages_create", status: "done" }])
+    const status = h2.sqlite.write.prepare("SELECT status FROM pages").pluck().get()
+    expect(status).toBe("published")
+  })
 })

@@ -1,61 +1,16 @@
-import { admin, RpcError } from "@openmers/contract"
+import { RpcError } from "@openmers/contract"
 import {
-  appendAgentMessage,
-  createAgentSession,
-  createDefaultChannel,
   findAgentSession,
   listAgentMessages,
   listAgentToolCalls,
   lockAgentSession,
 } from "@openmers/core"
-import { createAdminUser, openTestDb } from "@openmers/test-utils"
-import { afterEach, describe, expect, it, vi } from "vitest"
-import { createNodePlatform } from "../../platform/node"
-import { openNodeSqlite } from "../../platform/node/sqlite"
+import { describe, expect, it, vi } from "vitest"
 import { fakeProvider } from "./__testing__/fakeProvider"
+import { NOW, started, tools } from "./__testing__/loopHarness"
 import { runLoop } from "./loop"
 import { SYSTEM_PROMPT } from "./prompt"
-import { agentTools } from "./tools/registry"
 
-const NOW = 1_700_000_000_000
-const closers: (() => void)[] = []
-afterEach(() => {
-  for (const close of closers.splice(0)) close()
-})
-async function started(text: string) {
-  const file = openTestDb({ file: true })
-  const sqlite = openNodeSqlite(file.path)
-  const platform = createNodePlatform({ sqlite, now: () => NOW, kek: "test-kek" })
-  closers.push(() => {
-    platform.close()
-    file.close()
-  })
-  await createDefaultChannel(platform, { publicId: "chn_main", code: "main" }, NOW)
-  await createAdminUser(sqlite.write, {
-    id: 1,
-    publicId: "adm_a",
-    name: "A",
-    email: "a@example.com",
-    now: NOW,
-  })
-  const publicId = await createAgentSession(
-    platform,
-    { adminUserId: 1, channelId: 1, title: "t", model: null },
-    NOW,
-  )
-  const session = await findAgentSession(platform, { publicId, adminUserId: 1 })
-  if (!session) throw new Error("no session")
-  const held = { sessionId: session.id, token: "tok" }
-  await lockAgentSession(platform, { id: session.id, token: "tok" }, NOW)
-  await appendAgentMessage(
-    platform,
-    held,
-    { role: "user", content: { role: "user", content: text } },
-    NOW,
-  )
-  return { platform, held, publicId, sqlite }
-}
-const tools = agentTools(admin)
 describe("agent loop", () => {
   it("injects the channel's store memory as labelled data into the system prompt", async () => {
     const { platform, held, sqlite } = await started("hello")
@@ -80,50 +35,6 @@ describe("agent loop", () => {
     expect(SYSTEM_PROMPT).toMatch(/waits for the user's approval/)
   })
 
-  it("forces draft on create and rejects publishing an existing product", async () => {
-    const { platform, held } = await started("prepare drafts")
-    const invoke = vi.fn(async (path: readonly string[], _input?: unknown) => {
-      if (path.join(".") === "admin.products.create") {
-        return { ok: true, publicId: "prod_new", version: 0 }
-      }
-      return { ok: true, publicId: "prod_1", version: 1 }
-    })
-    const { provider } = fakeProvider([
-      {
-        calls: [
-          [
-            "products_create",
-            JSON.stringify({
-              status: "active",
-              translations: [{ lang: "en", name: "N", slug: "n" }],
-              variants: [{ sku: "N-1", taxCategoryCode: "standard" }],
-            }),
-          ],
-        ],
-      },
-      {
-        calls: [
-          [
-            "products_update",
-            JSON.stringify({ publicId: "prod_1", version: 0, patch: { status: "active" } }),
-          ],
-        ],
-      },
-      { text: "ok" },
-    ])
-    await runLoop({ platform, provider, tools, invoke, effort: "high", now: () => NOW }, held)
-    expect(invoke).toHaveBeenCalledTimes(1)
-    expect(invoke.mock.calls[0]?.[1]).toMatchObject({ status: "draft" })
-    const calls = await listAgentToolCalls(platform, held.sessionId)
-    expect(calls[0]?.undo).toEqual({
-      kind: "product.create",
-      publicId: "prod_new",
-      versionAfter: 0,
-    })
-    expect(calls[1]).toMatchObject({ name: "products_update", status: "failed" })
-    const messages = await listAgentMessages(platform, held.sessionId)
-    expect(JSON.stringify(messages)).toContain("DRAFT_ONLY")
-  })
   it("a 403 from a tool becomes a tool result and the turn still finishes", async () => {
     const { platform, held, publicId } = await started("list products")
     const { provider, requests } = fakeProvider([

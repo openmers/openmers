@@ -56,6 +56,13 @@ describe("resolvePermissions", () => {
 })
 
 describe("permission registry", () => {
+  it("includes agent:publish next to agent:use", () => {
+    const all = allPermissions()
+    expect(all.has("agent:use")).toBe(true)
+    expect(all.has("agent:publish")).toBe(true)
+    expect(isPermission("agent:publish")).toBe(true)
+  })
+
   it("a built-in app adds permissions; format and collisions are checked", () => {
     expect(isPermission("reviews:moderate")).toBe(false)
     registerAppPermissions("reviews", ["reviews:moderate"])

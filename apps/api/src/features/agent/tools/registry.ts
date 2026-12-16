@@ -91,7 +91,12 @@ function withIssues(error: RpcError): string {
 const isRisky = (risk: AgentTool["risk"]) => risk !== "read" && risk !== "write"
 
 /** Parses and executes one tool call; the caller has already decided whether the risk allows it. */
-async function executeTool(tool: AgentTool, invoke: Invoke, args: string): Promise<ToolResult> {
+async function executeTool(
+  tool: AgentTool,
+  invoke: Invoke,
+  args: string,
+  canPublish: boolean,
+): Promise<ToolResult> {
   let input: unknown
   try {
     input = args.trim() ? JSON.parse(args) : {}
@@ -99,9 +104,12 @@ async function executeTool(tool: AgentTool, invoke: Invoke, args: string): Promi
     return fail("INVALID_INPUT", "arguments are not valid JSON")
   }
   if (tool.risk === "write") {
-    const guarded = enforceDraft(tool.name, input)
+    const guarded = enforceDraft(tool.name, input, canPublish)
     if ("error" in guarded)
-      return fail(guarded.error, "the agent cannot publish; save a draft instead")
+      return fail(
+        "FORBIDDEN",
+        "needs agent:publish; ask an admin to publish by hand in the admin UI",
+      )
     input = guarded.input
   }
   try {
@@ -138,11 +146,12 @@ export async function runTool(
   invoke: Invoke,
   name: string,
   args: string,
+  canPublish = false,
 ): Promise<ToolResult> {
   const tool = tools.find((t) => t.name === name)
   if (!tool) return fail("UNKNOWN_TOOL", `no tool named ${name}`)
   if (isRisky(tool.risk)) throw new Error(`${name} needs user approval and cannot run in the loop`)
-  return executeTool(tool, invoke, args)
+  return executeTool(tool, invoke, args, canPublish)
 }
 
 /** Runs an approved call; only the approve route uses this, with the approver's own context. */
@@ -151,8 +160,9 @@ export async function runApprovedTool(
   invoke: Invoke,
   name: string,
   args: string,
+  canPublish = false,
 ): Promise<ToolResult> {
   const tool = tools.find((t) => t.name === name)
   if (!tool) return fail("UNKNOWN_TOOL", `no tool named ${name}`)
-  return executeTool(tool, invoke, args)
+  return executeTool(tool, invoke, args, canPublish)
 }
