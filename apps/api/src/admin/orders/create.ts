@@ -83,6 +83,7 @@ async function place(context: ApiContext, input: Input) {
       customer: { id: customer.id, publicId: customer.publicId, groupIds, priceListIds: [] },
     },
     cartPublicId,
+    { companyId },
   )
   if (!cart) throw new RpcError("NOT_FOUND", { message: "cart not found" })
   const data = {

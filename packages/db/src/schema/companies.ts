@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm"
 import { check, index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core"
 import { createdAt, publicId, updatedAt } from "./columns"
 import { customers } from "./customers"
+import { priceLists } from "./pricing"
 
 // 02-sirket-hesaplari sections 1-2: companies and their customer memberships. Tables are global
 // (not channel-scoped); channel access is decided by the storefront and admin gates.
@@ -23,6 +24,8 @@ export const companies = sqliteTable(
     taxIdType: text("tax_id_type"),
     status: text("status", { enum: companyStatuses }).notNull().default("pending"),
     paymentTermsDays: integer("payment_terms_days"),
+    // Company price list; takes precedence over customer-group price lists in cart pricing.
+    priceListId: integer("price_list_id").references(() => priceLists.id),
     version: integer("version").notNull().default(0),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -30,6 +33,7 @@ export const companies = sqliteTable(
   (t) => [
     uniqueIndex("companies_public_id_uq").on(t.publicId),
     index("companies_created_idx").on(t.createdAt),
+    index("companies_price_list_idx").on(t.priceListId),
     check("companies_status_ck", sql`${t.status} IN ('pending', 'approved', 'suspended')`),
     check(
       "companies_payment_terms_ck",

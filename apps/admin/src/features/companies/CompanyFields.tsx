@@ -1,0 +1,119 @@
+import {
+  Container,
+  Input,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@openmers/ui"
+import type { ReactNode } from "react"
+import { CompanyPriceListSelect } from "./CompanyPriceListSelect"
+import {
+  type CompanyFormValues,
+  type CompanyStatus,
+  companyStatuses,
+  companyStatusLabel,
+  type FieldErrors,
+} from "./companiesForm"
+
+type UpdateField = <K extends keyof CompanyFormValues>(key: K, value: CompanyFormValues[K]) => void
+
+/** Editable company record fields (name, tax, payment terms, price list, status). */
+export function CompanyFields({
+  values,
+  errors,
+  canSave,
+  update,
+}: {
+  values: CompanyFormValues
+  errors: FieldErrors
+  canSave: boolean
+  update: UpdateField
+}) {
+  return (
+    <Container className="grid max-w-3xl grid-cols-2 gap-4">
+      <div className="col-span-2 flex flex-col gap-1">
+        <Label htmlFor="company-name">Name</Label>
+        <Input
+          id="company-name"
+          value={values.name}
+          disabled={!canSave}
+          onChange={(event) => update("name", event.currentTarget.value)}
+        />
+        {errors.name ? <FieldError>{errors.name}</FieldError> : null}
+      </div>
+      <div className="flex flex-col gap-1">
+        <Label htmlFor="company-tax-id">Tax id</Label>
+        <Input
+          id="company-tax-id"
+          value={values.taxId}
+          disabled={!canSave}
+          onChange={(event) => update("taxId", event.currentTarget.value)}
+        />
+        {errors.taxId ? <FieldError>{errors.taxId}</FieldError> : null}
+      </div>
+      <div className="flex flex-col gap-1">
+        <Label htmlFor="company-tax-type">Tax id type</Label>
+        <Input
+          id="company-tax-type"
+          value={values.taxIdType}
+          disabled={!canSave}
+          placeholder="e.g. VKN"
+          onChange={(event) => update("taxIdType", event.currentTarget.value)}
+        />
+        {errors.taxIdType ? <FieldError>{errors.taxIdType}</FieldError> : null}
+      </div>
+      <div className="flex flex-col gap-1">
+        <Label htmlFor="company-payment-terms">Payment terms (days)</Label>
+        <Input
+          id="company-payment-terms"
+          type="number"
+          min={0}
+          max={3650}
+          value={values.paymentTermsDays}
+          disabled={!canSave}
+          onChange={(event) => update("paymentTermsDays", event.currentTarget.value)}
+        />
+        {errors.paymentTermsDays ? <FieldError>{errors.paymentTermsDays}</FieldError> : null}
+      </div>
+      <div className="flex flex-col gap-1">
+        <Label htmlFor="company-price-list">Price list</Label>
+        <CompanyPriceListSelect
+          id="company-price-list"
+          value={values.priceListId}
+          disabled={!canSave}
+          onValueChange={(value) => update("priceListId", value)}
+        />
+      </div>
+      <div className="flex flex-col gap-1">
+        <Label htmlFor="company-status">Status</Label>
+        <Select
+          value={values.status}
+          disabled={!canSave}
+          onValueChange={(value) => update("status", value as CompanyStatus)}
+        >
+          <SelectTrigger id="company-status" aria-label="Status">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {companyStatuses.map((status) => (
+              <SelectItem key={status} value={status}>
+                {companyStatusLabel[status]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+    </Container>
+  )
+}
+
+export function FieldError({ children }: { children: ReactNode }) {
+  return (
+    <span role="alert" className="txt-compact-xsmall text-fg-error">
+      {children}
+    </span>
+  )
+}

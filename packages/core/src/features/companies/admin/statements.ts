@@ -1,4 +1,4 @@
-import { companies, companyMemberRoles, companyStatuses } from "@openmers/db"
+import { companies, companyMemberRoles, companyStatuses, priceLists } from "@openmers/db"
 import { eq } from "drizzle-orm"
 import type { Db } from "../../../platform"
 import { validateTaxIdFormat } from "../validateTaxIdFormat"
@@ -46,6 +46,21 @@ export function assertPaymentTerms(value: number | null | undefined): void {
   if (!Number.isInteger(value) || value < 0 || value > 3650) {
     throw new CompanyAdminError("INVALID_INPUT", "payment terms must be 0-3650 days")
   }
+}
+
+/** Resolves an optional price list public id to its internal id; unknown ids are refused. */
+export async function resolveCompanyPriceList(
+  db: Db,
+  publicId: string | null | undefined,
+): Promise<number | null> {
+  if (publicId === null || publicId === undefined) return null
+  const [row] = await db
+    .select({ id: priceLists.id })
+    .from(priceLists)
+    .where(eq(priceLists.publicId, publicId))
+    .limit(1)
+  if (!row) throw new CompanyAdminError("INVALID_INPUT", "unknown price list")
+  return row.id
 }
 
 export function assertCompanyName(value: string): string {

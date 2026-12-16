@@ -17,6 +17,7 @@ export const adminCompanySummarySchema = z.object({
   taxIdType: z.string().nullable(),
   status,
   paymentTermsDays: z.number().int().nullable(),
+  priceListId: z.string().nullable(),
   version: z.number().int(),
   createdAt: z.number().int(),
   updatedAt: z.number().int(),
@@ -91,6 +92,7 @@ const companyDetailSchema = adminCompanySummarySchema.extend({
 const taxId = z.string().trim().min(1).max(32)
 const taxIdType = z.string().trim().min(2).max(16)
 const paymentTermsDays = z.number().int().min(0).max(3650)
+const priceListId = z.string().min(1).max(64)
 
 export const adminCompaniesList = adminProcedure("customers:read")
   .meta(
@@ -136,6 +138,7 @@ export const adminCompaniesCreate = adminProcedure("customers:write")
       taxId: taxId.optional(),
       taxIdType: taxIdType.optional(),
       paymentTermsDays: paymentTermsDays.optional(),
+      priceListId: priceListId.nullable().optional(),
       status: status.optional(),
     }),
   )
@@ -145,7 +148,8 @@ export const adminCompaniesUpdate = adminProcedure("customers:write")
   .meta(
     agentTool({
       risk: "write",
-      summary: "Update a company's name, tax fields, payment terms or status with a version check.",
+      summary:
+        "Update a company's name, tax fields, payment terms, price list or status with a version check.",
     }),
   )
   .input(
@@ -157,6 +161,7 @@ export const adminCompaniesUpdate = adminProcedure("customers:write")
         taxId: taxId.nullable().optional(),
         taxIdType: taxIdType.nullable().optional(),
         paymentTermsDays: paymentTermsDays.nullable().optional(),
+        priceListId: priceListId.nullable().optional(),
         status: status.optional(),
       }),
     }),

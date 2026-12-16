@@ -18,7 +18,7 @@ import {
   requireIdempotencyKey,
   withIdempotency,
 } from "../../rpc/idempotency"
-import { currentCart } from "../cart/current"
+import { currentCart, loadCart } from "../cart/current"
 
 type Context = Parameters<typeof currentCart>[0]
 type Input = {
@@ -92,6 +92,12 @@ async function place(context: Context, input: Input) {
     context.customer?.id ?? null,
     input.company,
   )
+  // The chosen order company may differ from the customer's single approved company; price with it.
+  const priced =
+    companyId === null
+      ? cart
+      : ((await loadCart(context, cart.data.cart.publicId, { companyId })) ?? cart)
+  const totals = priced.totals
   const now = context.now
   const expiresAt = now + holdMs(method)
   const legalPages = await legalSnapshot(context.ctx)
@@ -107,7 +113,7 @@ async function place(context: Context, input: Input) {
   }
   const { publicId } = await createReservation(context.ctx, {
     data,
-    totals: cart.totals,
+    totals,
     paymentMethodId: method.id,
     expiresAt,
     source: "web",
@@ -129,7 +135,7 @@ async function place(context: Context, input: Input) {
   }
   const start = await method.handler.createCheckout(
     { now },
-    { publicId, amount: cart.totals.gross, currency: cart.totals.currency },
+    { publicId, amount: totals.gross, currency: totals.currency },
     method.args,
   )
   const placed = method.handler.settleOnConfirm

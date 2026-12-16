@@ -365,6 +365,13 @@
       "when": 1797255119606,
       "tag": "0051_company-addresses",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "6",
+      "when": 1797413208173,
+      "tag": "0052_company-price-list",
+      "breakpoints": true
     }
   ]
 }

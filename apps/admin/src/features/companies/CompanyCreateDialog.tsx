@@ -22,6 +22,7 @@ import { useNavigate } from "@tanstack/react-router"
 import { type ReactNode, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { CompanyPriceListSelect } from "./CompanyPriceListSelect"
 import {
   buildCompanyCreate,
   type CompanyFormValues,
@@ -113,6 +114,13 @@ export function CompanyCreateDialog() {
                 />
               </Field>
             </div>
+            <Field label="Price list" htmlFor="company-price-list">
+              <CompanyPriceListSelect
+                id="company-price-list"
+                value={values.priceListId}
+                onValueChange={(value) => update("priceListId", value)}
+              />
+            </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field
                 label="Payment terms (days)"

@@ -7,7 +7,9 @@ import {
   externalTaxEnabled,
   findCustomerCart,
   loadCartData,
+  resolveCompanyPriceListId,
   retireEmptyCart,
+  selectPriceLists,
 } from "@openmers/core"
 import { CART_COOKIE, cartCookie, readCookie } from "../../auth/cartToken"
 import { type CommerceConfig, sessionPriceLists } from "../../commerce/config"
@@ -42,8 +44,17 @@ async function setCookie(context: Ctx, publicId: string): Promise<void> {
   context.resHeaders?.append("set-cookie", cartCookie(value, context.https))
 }
 
+export type LoadCartOptions = {
+  /** Chosen order company (`resolveOrderCompany`); its price list overrides the cart default. */
+  companyId?: number | null
+}
+
 /** Cart data (two rounds, `loadCartData`) + totals from in-memory configuration. */
-export async function loadCart(context: Ctx, cartPublicId: string): Promise<LoadedCart | null> {
+export async function loadCart(
+  context: Ctx,
+  cartPublicId: string,
+  opts: LoadCartOptions = {},
+): Promise<LoadedCart | null> {
   const config = await context.commerce.get(context.now)
   const { channel } = context.ctx
   const promotions = config.promotions.get(channel.id) ?? []
@@ -58,6 +69,20 @@ export async function loadCart(context: Ctx, cartPublicId: string): Promise<Load
     config.externalTax && (await externalTaxEnabled(context.platform.db, channel.id))
       ? config.externalTax
       : undefined
+  const customerId = context.customer?.id ?? data.cart.customerId
+  const companyPriceListId =
+    customerId === null
+      ? null
+      : await resolveCompanyPriceListId(context.platform, {
+          customerId,
+          companyId: opts.companyId,
+        })
+  // Company list first, then customer-group lists; `sessionPriceLists` preserves this order and
+  // `resolvePrice` breaks same-type/priority ties by it, so the company list wins equal priority.
+  const ownPriceLists = selectPriceLists({
+    companyPriceListId,
+    groupPriceListIds: context.customer?.priceListIds ?? [],
+  })
   const totals = await calculateWithExternalTax(
     data,
     {
@@ -70,7 +95,7 @@ export async function loadCart(context: Ctx, cartPublicId: string): Promise<Load
       shippingMethods: config.shippingMethods,
       tax: config.tax,
       customerGroupIds: context.customer?.groupIds,
-      priceLists: sessionPriceLists(config, channel.id, context.customer?.priceListIds ?? []),
+      priceLists: sessionPriceLists(config, channel.id, ownPriceLists),
       now: context.now,
     },
     port,
@@ -86,11 +111,11 @@ export async function loadCart(context: Ctx, cartPublicId: string): Promise<Load
  */
 export async function currentCart(
   context: Ctx,
-  opts: { create?: boolean } = {},
+  opts: { create?: boolean } & LoadCartOptions = {},
 ): Promise<LoadedCart | null> {
   const raw = readCookie(context.reqHeaders, CART_COOKIE)
   const fromCookie = raw ? await context.cartSigner.verify(raw) : null
-  const cookieCart = fromCookie ? await loadCart(context, fromCookie) : null
+  const cookieCart = fromCookie ? await loadCart(context, fromCookie, opts) : null
   if (cookieCart && usable(context, cookieCart.data)) return cookieCart
 
   const { customer } = context
@@ -130,5 +155,5 @@ export async function currentCart(
   }
   if (!publicId) return null
   if (publicId !== fromCookie) await setCookie(context, publicId)
-  return loadCart(context, publicId)
+  return loadCart(context, publicId, opts)
 }

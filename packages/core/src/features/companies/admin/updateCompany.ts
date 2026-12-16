@@ -9,6 +9,7 @@ import {
   assertPaymentTerms,
   classifyCompanyMiss,
   normalizeTaxId,
+  resolveCompanyPriceList,
 } from "./statements"
 import { auditActorOf, type CompanyAdminCtx, CompanyAdminError } from "./types"
 
@@ -17,6 +18,7 @@ export type CompanyPatch = {
   taxId?: string | null
   taxIdType?: string | null
   paymentTermsDays?: number | null
+  priceListId?: string | null
   status?: CompanyStatus
 }
 
@@ -57,6 +59,9 @@ export async function updateCompany(
   if (input.patch.paymentTermsDays !== undefined) {
     assertPaymentTerms(input.patch.paymentTermsDays)
     patch.paymentTermsDays = input.patch.paymentTermsDays
+  }
+  if (input.patch.priceListId !== undefined) {
+    patch.priceListId = await resolveCompanyPriceList(p.db, input.patch.priceListId)
   }
   if (input.patch.taxId !== undefined || input.patch.taxIdType !== undefined) {
     const tax = normalizeTaxId(

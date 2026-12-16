@@ -72,6 +72,25 @@ describe("resolvePrice", () => {
     expect(pick([row({ currency: "EUR" })])).toEqual({ ok: false, code: "NO_PRICE" })
   })
 
+  it("same-type higher priority wins regardless of session order", () => {
+    const group = row({ priceList: "pl_group", type: "contract", priority: 10, amount: 100 })
+    const company = row({ priceList: "pl_company", type: "contract", priority: 0, amount: 200 })
+    expect(pick([group, company], 1, { priceLists: ["pl_company", "pl_group"] })).toMatchObject({
+      price: { priceList: "pl_group", amount: 100 },
+    })
+  })
+
+  it("same-type same-priority ties are broken by the session list order", () => {
+    const group = row({ priceList: "pl_group", type: "contract", priority: 5, amount: 100 })
+    const company = row({ priceList: "pl_company", type: "contract", priority: 5, amount: 200 })
+    expect(pick([group, company], 1, { priceLists: ["pl_company", "pl_group"] })).toMatchObject({
+      price: { priceList: "pl_company", amount: 200 },
+    })
+    expect(pick([company, group], 1, { priceLists: ["pl_group", "pl_company"] })).toMatchObject({
+      price: { priceList: "pl_group", amount: 100 },
+    })
+  })
+
   it("no price gives NO_PRICE (not 0); an invalid quantity also gives NO_PRICE", () => {
     expect(pick([])).toEqual({ ok: false, code: "NO_PRICE" })
     expect(pick([row({ minQty: 10 })], 9)).toEqual({ ok: false, code: "NO_PRICE" })

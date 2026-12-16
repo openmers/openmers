@@ -39,6 +39,7 @@ export type CompanySummary = {
   taxIdType: string | null
   status: CompanyStatus
   paymentTermsDays: number | null
+  priceListId: string | null
   version: number
   createdAt: number
   updatedAt: number

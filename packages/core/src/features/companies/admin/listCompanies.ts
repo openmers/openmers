@@ -44,8 +44,9 @@ export async function listCompanies(
   const [rows = []] = await p.batch([
     sqlStatement(sql`SELECT ${companies.id}, ${companies.publicId}, ${companies.name},
         ${companies.taxId}, ${companies.taxIdType}, ${companies.status},
-        ${companies.paymentTermsDays}, ${companies.version}, ${companies.createdAt},
-        ${companies.updatedAt}
+        ${companies.paymentTermsDays}, ${companies.priceListId}, ${companies.version},
+        ${companies.createdAt}, ${companies.updatedAt},
+        (SELECT "public_id" FROM "price_lists" WHERE "id" = ${companies.priceListId}) AS price_list
       FROM ${companies} WHERE ${filters}
       ORDER BY ${companies.createdAt} DESC, ${companies.id} DESC LIMIT ${limit + 1}`),
   ])
@@ -59,6 +60,7 @@ export async function listCompanies(
       taxIdType: row.tax_id_type === null ? null : String(row.tax_id_type),
       status: String(row.status) as CompanySummary["status"],
       paymentTermsDays: row.payment_terms_days === null ? null : Number(row.payment_terms_days),
+      priceListId: row.price_list === null ? null : String(row.price_list),
       version: Number(row.version),
       createdAt: Number(row.created_at),
       updatedAt: Number(row.updated_at),

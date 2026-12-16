@@ -32,6 +32,7 @@ export type CompanyListItem = {
   taxIdType: string | null
   status: CompanyStatus
   paymentTermsDays: number | null
+  priceListId: string | null
   version: number
   createdAt: number
   updatedAt: number
@@ -58,6 +59,7 @@ export type CompanyFormValues = {
   taxId: string
   taxIdType: string
   paymentTermsDays: string
+  priceListId: string
   status: CompanyStatus
 }
 export type CompanyField = keyof CompanyFormValues
@@ -68,6 +70,7 @@ export const emptyCompany: CompanyFormValues = {
   taxId: "",
   taxIdType: "",
   paymentTermsDays: "",
+  priceListId: "",
   status: "pending",
 }
 
@@ -76,6 +79,7 @@ export type CompanyCreateInput = {
   taxId?: string
   taxIdType?: string
   paymentTermsDays?: number
+  priceListId?: string
   status?: CompanyStatus
 }
 
@@ -84,6 +88,7 @@ export type CompanyUpdatePatch = {
   taxId?: string | null
   taxIdType?: string | null
   paymentTermsDays?: number | null
+  priceListId?: string | null
   status?: CompanyStatus
 }
 
@@ -100,11 +105,12 @@ export function toCompanyValues(company: CompanyListItem): CompanyFormValues {
     taxId: company.taxId ?? "",
     taxIdType: company.taxIdType ?? "",
     paymentTermsDays: company.paymentTermsDays === null ? "" : String(company.paymentTermsDays),
+    priceListId: company.priceListId ?? "",
     status: company.status,
   }
 }
 
-const trimmed = (value: string) => value.trim()
+const trimmed = (value: string | undefined) => (value ?? "").trim()
 const orUndefined = (value: string) => (trimmed(value) === "" ? undefined : trimmed(value))
 const orNull = (value: string) => (trimmed(value) === "" ? null : trimmed(value))
 
@@ -154,6 +160,7 @@ export function buildCompanyCreate(values: CompanyFormValues): {
     taxId: orUndefined(values.taxId),
     taxIdType: orUndefined(values.taxIdType),
     paymentTermsDays: Number.isNaN(terms) ? undefined : (terms ?? undefined),
+    priceListId: orUndefined(values.priceListId),
     status: values.status,
   }
   return { input, errors }
@@ -175,6 +182,7 @@ export function buildCompanyUpdate(
       taxId: orNull(values.taxId),
       taxIdType: orNull(values.taxIdType),
       paymentTermsDays: Number.isNaN(terms) ? null : terms,
+      priceListId: orNull(values.priceListId),
       status: values.status,
     },
   }

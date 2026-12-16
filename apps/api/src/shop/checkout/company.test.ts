@@ -182,3 +182,55 @@ describe("checkout company choice with multiple memberships", () => {
     expect(h.one<number>("SELECT company_id FROM orders")).toBe(first.companyId)
   })
 })
+
+describe("company price list", () => {
+  it("prices a member's cart with the company price list", async () => {
+    const h = await commerceHarness(closers)
+    const c = await signedIn(h, "priced@example.com")
+    const customerId = h.one<number>(
+      "SELECT id FROM customers WHERE email = ?",
+      "priced@example.com",
+    )
+    const priceListId = h.run(
+      `INSERT INTO price_lists (public_id, name, channel_id, currency, type, priority,
+         includes_tax, created_at, updated_at)
+       VALUES ('pl_company', 'Company', (SELECT id FROM channels LIMIT 1), 'USD', 'contract', 0,
+         0, ?, ?)`,
+      h.clock.now,
+      h.clock.now,
+    )
+    const variantId = h.one<number>(
+      "SELECT id FROM product_variants WHERE public_id = ?",
+      h.variant,
+    )
+    h.run(
+      `INSERT INTO prices (price_list_id, variant_id, min_qty, amount, currency,
+         created_at, updated_at) VALUES (?, ?, 1, 800, 'USD', ?, ?)`,
+      priceListId,
+      variantId,
+      h.clock.now,
+      h.clock.now,
+    )
+    const companyId = h.run(
+      `INSERT INTO companies (public_id, name, status, price_list_id, version,
+         created_at, updated_at) VALUES ('com_priced', 'Priced Co', 'approved', ?, 0, ?, ?)`,
+      priceListId,
+      h.clock.now,
+      h.clock.now,
+    )
+    h.run(
+      `INSERT INTO company_members (public_id, company_id, customer_id, role, created_at, updated_at)
+       VALUES ('cmb_priced', ?, ?, 'buyer', ?, ?)`,
+      companyId,
+      customerId,
+      h.clock.now,
+      h.clock.now,
+    )
+    expect((await c.call("shop/cart/addLine", { variant: h.variant, quantity: 1 })).status).toBe(
+      200,
+    )
+    const got = await c.call("shop/cart/get")
+    expect(got.status).toBe(200)
+    expect(got.json.cart.lines[0]).toMatchObject({ unitPrice: 800, amount: 800 })
+  })
+})

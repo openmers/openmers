@@ -14,6 +14,7 @@ const company: CompanyDetail = {
   taxIdType: "VKN",
   status: "approved",
   paymentTermsDays: 30,
+  priceListId: null,
   version: 4,
   createdAt: 1,
   updatedAt: 2,
@@ -28,6 +29,7 @@ describe("company form values", () => {
       taxId: "1234567890",
       taxIdType: "VKN",
       paymentTermsDays: "30",
+      priceListId: "",
       status: "approved",
     })
   })
@@ -59,6 +61,7 @@ describe("buildCompanyCreate", () => {
       taxId: " 123 ",
       taxIdType: " VKN ",
       paymentTermsDays: "45",
+      priceListId: "",
       status: "approved",
     })
     expect(input).toMatchObject({
@@ -99,6 +102,7 @@ describe("buildCompanyUpdate", () => {
       taxId: "",
       taxIdType: "",
       paymentTermsDays: "",
+      priceListId: "",
       status: "suspended",
     })
     expect(errors).toEqual({})
@@ -110,6 +114,7 @@ describe("buildCompanyUpdate", () => {
         taxId: null,
         taxIdType: null,
         paymentTermsDays: null,
+        priceListId: null,
         status: "suspended",
       },
     })

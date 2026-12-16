@@ -1,31 +1,16 @@
-import {
-  Alert,
-  Button,
-  Container,
-  Heading,
-  Input,
-  Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Skeleton,
-  toast,
-} from "@openmers/ui"
+import { Alert, Button, Container, Heading, Skeleton, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { type ReactNode, useState } from "react"
+import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { apiErrorCode, toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { CompanyAddresses } from "./CompanyAddresses"
+import { CompanyFields } from "./CompanyFields"
 import { CompanyMembers } from "./CompanyMembers"
 import {
   buildCompanyUpdate,
   type CompanyFormValues,
   type CompanyStatus,
-  companyStatuses,
-  companyStatusLabel,
   type CompanyDetail as Detail,
   type FieldErrors,
   toCompanyValues,
@@ -61,6 +46,7 @@ function EditCompany({ company }: { company: Detail }) {
         taxId: values.taxId.trim() === "" ? null : values.taxId.trim(),
         taxIdType: values.taxIdType.trim() === "" ? null : values.taxIdType.trim(),
         paymentTermsDays: terms === "" ? null : Number(terms),
+        priceListId: values.priceListId.trim() === "" ? null : values.priceListId.trim(),
         status: values.status,
         version: result.version,
       }))
@@ -170,81 +156,9 @@ function EditCompany({ company }: { company: Detail }) {
           <Alert variant="error">{errors.form}</Alert>
         </Container>
       ) : null}
-      <Container className="grid max-w-3xl grid-cols-2 gap-4">
-        <div className="col-span-2 flex flex-col gap-1">
-          <Label htmlFor="company-name">Name</Label>
-          <Input
-            id="company-name"
-            value={values.name}
-            disabled={!canSave}
-            onChange={(event) => update("name", event.currentTarget.value)}
-          />
-          {errors.name ? <FieldError>{errors.name}</FieldError> : null}
-        </div>
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="company-tax-id">Tax id</Label>
-          <Input
-            id="company-tax-id"
-            value={values.taxId}
-            disabled={!canSave}
-            onChange={(event) => update("taxId", event.currentTarget.value)}
-          />
-          {errors.taxId ? <FieldError>{errors.taxId}</FieldError> : null}
-        </div>
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="company-tax-type">Tax id type</Label>
-          <Input
-            id="company-tax-type"
-            value={values.taxIdType}
-            disabled={!canSave}
-            placeholder="e.g. VKN"
-            onChange={(event) => update("taxIdType", event.currentTarget.value)}
-          />
-          {errors.taxIdType ? <FieldError>{errors.taxIdType}</FieldError> : null}
-        </div>
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="company-payment-terms">Payment terms (days)</Label>
-          <Input
-            id="company-payment-terms"
-            type="number"
-            min={0}
-            max={3650}
-            value={values.paymentTermsDays}
-            disabled={!canSave}
-            onChange={(event) => update("paymentTermsDays", event.currentTarget.value)}
-          />
-          {errors.paymentTermsDays ? <FieldError>{errors.paymentTermsDays}</FieldError> : null}
-        </div>
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="company-status">Status</Label>
-          <Select
-            value={values.status}
-            disabled={!canSave}
-            onValueChange={(value) => update("status", value as CompanyStatus)}
-          >
-            <SelectTrigger id="company-status" aria-label="Status">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {companyStatuses.map((status) => (
-                <SelectItem key={status} value={status}>
-                  {companyStatusLabel[status]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      </Container>
+      <CompanyFields values={values} errors={errors} canSave={canSave} update={update} />
       <CompanyMembers companyId={base.id} members={company.members} canWrite={canSave} />
       <CompanyAddresses companyId={base.id} addresses={company.addresses} canWrite={canSave} />
     </div>
-  )
-}
-
-function FieldError({ children }: { children: ReactNode }) {
-  return (
-    <span role="alert" className="txt-compact-xsmall text-fg-error">
-      {children}
-    </span>
   )
 }

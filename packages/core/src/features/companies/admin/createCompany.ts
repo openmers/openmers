@@ -6,6 +6,7 @@ import {
   assertCompanyStatus,
   assertPaymentTerms,
   normalizeTaxId,
+  resolveCompanyPriceList,
 } from "./statements"
 import { auditActorOf, type CompanyAdminCtx } from "./types"
 
@@ -15,6 +16,7 @@ export type CreateCompanyInput = {
   taxIdType?: string | null
   status?: CompanyStatus
   paymentTermsDays?: number | null
+  priceListId?: string | null
 }
 
 /**
@@ -31,6 +33,7 @@ export async function createCompany(
   assertCompanyStatus(status)
   assertPaymentTerms(input.paymentTermsDays)
   const tax = normalizeTaxId(input.taxIdType, input.taxId)
+  const priceListId = await resolveCompanyPriceList(p.db, input.priceListId)
 
   const publicId = await insertWithPublicId(
     p,
@@ -44,6 +47,7 @@ export async function createCompany(
           taxIdType: tax.taxIdType,
           status,
           paymentTermsDays: input.paymentTermsDays ?? null,
+          priceListId,
           version: 0,
           createdAt: ctx.now,
           updatedAt: ctx.now,
@@ -56,7 +60,7 @@ export async function createCompany(
           action: "companies:create",
           entityType: "company",
           entityPublicId: id,
-          after: { publicId: id, name, status, taxIdType: tax.taxIdType },
+          after: { publicId: id, name, status, taxIdType: tax.taxIdType, priceListId },
           requestId: ctx.requestId,
         },
         ctx.now,

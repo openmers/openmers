@@ -1,4 +1,4 @@
-import { companies, companyAddresses, companyMembers, customers } from "@openmers/db"
+import { companies, companyAddresses, companyMembers, customers, priceLists } from "@openmers/db"
 import { asc, eq } from "drizzle-orm"
 import type { Platform } from "../../../platform"
 import type { CompanyAddressSummary, CompanyDetail, CompanyMemberSummary } from "./types"
@@ -17,11 +17,13 @@ export async function getCompany(
       taxIdType: companies.taxIdType,
       status: companies.status,
       paymentTermsDays: companies.paymentTermsDays,
+      priceListId: priceLists.publicId,
       version: companies.version,
       createdAt: companies.createdAt,
       updatedAt: companies.updatedAt,
     })
     .from(companies)
+    .leftJoin(priceLists, eq(priceLists.id, companies.priceListId))
     .where(eq(companies.publicId, publicId))
     .limit(1)
   if (!row) return null
@@ -70,6 +72,7 @@ export async function getCompany(
     taxIdType: row.taxIdType,
     status: row.status,
     paymentTermsDays: row.paymentTermsDays,
+    priceListId: row.priceListId,
     version: row.version,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,

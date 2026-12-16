@@ -121,16 +121,32 @@ export function createCommerceConfig(opts: {
 }
 
 /**
- * Price lists a session may use (`public_id`): the channel's non-contract lists plus the
- * customer's own lists. Contract lists never leak to guests.
+ * Price lists a session may use (`public_id`): the customer's own lists first (company list before
+ * group lists, see `selectPriceLists`) then the channel's non-contract lists. Contract lists never
+ * leak to guests.
  */
 export function sessionPriceLists(
   config: CommerceConfig,
   channelId: number,
   customerListIds: readonly number[],
 ): string[] {
-  const own = new Set(customerListIds)
-  return config.priceLists
-    .filter((l) => (l.channelId === channelId && l.type !== "contract") || own.has(l.id))
-    .map((l) => l.publicId)
+  const ownIds = new Set(customerListIds)
+  const byId = new Map(config.priceLists.map((list) => [list.id, list]))
+  const ordered: PriceListRow[] = []
+  const seen = new Set<number>()
+  for (const id of customerListIds) {
+    const list = byId.get(id)
+    if (list && !seen.has(list.id)) {
+      ordered.push(list)
+      seen.add(list.id)
+    }
+  }
+  for (const list of config.priceLists) {
+    if (seen.has(list.id)) continue
+    if (list.channelId === channelId && list.type !== "contract" && !ownIds.has(list.id)) {
+      ordered.push(list)
+      seen.add(list.id)
+    }
+  }
+  return ordered.map((list) => list.publicId)
 }
