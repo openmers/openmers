@@ -4,6 +4,7 @@ import {
   collectionUpdateInputSchema,
   type contract,
 } from "@openmers/contract"
+import type { FacetValueRef } from "../facets/facetsForm"
 
 type Client = ContractClient<typeof contract>
 export type CollectionListItem = Awaited<
@@ -34,6 +35,20 @@ export type CollectionFilterOp = InheritedFilterGroup["filters"][number]
 
 export type CollectionField = "translations" | "parentId" | "position"
 export type CollectionErrors = Partial<Record<CollectionField | "form", string>>
+
+export type CollectionRuleMode = "manual" | "all" | "any"
+export type CollectionRuleSelection = { mode: CollectionRuleMode; values: FacetValueRef[] }
+export type CollectionRuleDetail = NonNullable<CollectionDetail["rule"]>
+
+/** Controlled membership state seeded from a stored rule. */
+export function ruleSelection(rule: CollectionDetail["rule"]): CollectionRuleSelection {
+  return { mode: rule?.match ?? "manual", values: [...(rule?.values ?? [])] }
+}
+
+/** `null` when manual; otherwise a rule the create/update input accepts. */
+export function ruleFromSelection(selection: CollectionRuleSelection): CollectionRuleDetail | null {
+  return selection.mode === "manual" ? null : { match: selection.mode, values: selection.values }
+}
 
 /** A stored set plus every offered language, existing languages first and never dropped. */
 export function mergeLangs(
@@ -117,7 +132,10 @@ function collect(issues: { path: PropertyKey[]; message: string }[]): Collection
 }
 
 /** Mirrors the contract rules; the client and server cannot drift. */
-export function buildCollectionCreate(values: CollectionFormValues): {
+export function buildCollectionCreate(
+  values: CollectionFormValues,
+  rule: CollectionRuleSelection = { mode: "manual", values: [] },
+): {
   input: CollectionCreateInput
   errors: CollectionErrors
 } {
@@ -126,6 +144,7 @@ export function buildCollectionCreate(values: CollectionFormValues): {
     position: position(values),
     inheritFilters: values.inheritFilters,
     translations: translations(values),
+    rule: ruleFromSelection(rule),
   }
   const result = collectionCreateInputSchema.safeParse(input)
   return { input, errors: result.success ? {} : collect(result.error.issues) }

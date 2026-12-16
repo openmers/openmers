@@ -44,6 +44,7 @@ export function CollectionForm({
   onChange,
   onChannelChange,
   onSubmit,
+  ruleEditor,
   children,
 }: {
   mode: "create" | "edit"
@@ -60,6 +61,8 @@ export function CollectionForm({
   onChange: (values: CollectionFormValues) => void
   onChannelChange: (channelIds: string[]) => void
   onSubmit: () => void
+  /** Optional membership section, e.g. the rule editor on the create form. */
+  ruleEditor?: ReactNode
   children?: ReactNode
 }) {
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -143,6 +146,8 @@ export function CollectionForm({
               </div>
             ) : null}
           </div>
+
+          {ruleEditor}
 
           <div className="flex flex-col gap-1">
             <Label htmlFor="position">Position</Label>

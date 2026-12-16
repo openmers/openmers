@@ -6,18 +6,21 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { CollectionForm, type ParentOption } from "./CollectionForm"
+import { CollectionRuleEditor } from "./CollectionRuleEditor"
 import {
   buildCollectionCreate,
   type CollectionErrors,
   type CollectionFormValues,
   channelLanguages,
   emptyCollection,
+  ruleSelection,
 } from "./collectionsForm"
 
 export function CollectionCreate() {
   const navigate = useNavigate()
   const { can } = usePermissions()
   const [values, setValues] = useState<CollectionFormValues>(() => emptyCollection(["en"]))
+  const [rule, setRule] = useState(() => ruleSelection(null))
   const [errors, setErrors] = useState<CollectionErrors>({})
   const canReadChannels = can("channels:read")
   const channels = useQuery({
@@ -69,7 +72,7 @@ export function CollectionCreate() {
   })
 
   function submit() {
-    const { input, errors: found } = buildCollectionCreate(values)
+    const { input, errors: found } = buildCollectionCreate(values, rule)
     setErrors(found)
     if (Object.keys(found).length === 0) create.mutate(input)
   }
@@ -91,6 +94,15 @@ export function CollectionCreate() {
         onChannelChange={() => undefined}
         onChange={setValues}
         onSubmit={submit}
+        ruleEditor={
+          <CollectionRuleEditor
+            mode={rule.mode}
+            values={rule.values}
+            canWrite={can("products:write")}
+            onChange={setRule}
+            manualHint="Pick products by hand after creating the collection."
+          />
+        }
       />
     </div>
   )

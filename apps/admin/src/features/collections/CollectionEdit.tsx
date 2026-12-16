@@ -13,6 +13,8 @@ import {
   buildCollectionUpdate,
   type CollectionDetail,
   type CollectionErrors,
+  ruleFromSelection,
+  ruleSelection,
   toCollectionValues,
 } from "./collectionsForm"
 import { DuplicateCollectionButton } from "./DuplicateCollectionButton"
@@ -46,6 +48,7 @@ function EditForm({ collection }: { collection: CollectionDetail }) {
   const [values, setValues] = useState(() => toCollectionValues(collection, []))
   const [channelIds, setChannelIds] = useState<string[]>(() => [...collection.channelIds])
   const [errors, setErrors] = useState<CollectionErrors>({})
+  const [rule, setRule] = useState(() => ruleSelection(collection.rule))
 
   const save = useMutation({
     mutationFn: async () => {
@@ -90,6 +93,27 @@ function EditForm({ collection }: { collection: CollectionDetail }) {
     onError: (error) => setErrors({ form: toApiError(error).message }),
   })
 
+  const saveRule = useMutation({
+    mutationFn: async () => {
+      const next = ruleFromSelection(rule)
+      const result = await rpc.admin.collections.update({
+        publicId: base.publicId,
+        version: base.version,
+        patch: {},
+        rule: next,
+      })
+      return { version: result.version, rule: next }
+    },
+    onSuccess: ({ version, rule: saved }) => {
+      toast.success(saved ? "Rule saved; members update shortly" : "Collection is manual")
+      setBase((current) => ({ ...current, version, rule: saved }))
+      void queryClient.invalidateQueries({
+        queryKey: rpc.admin.collections.get.key({ input: { publicId: base.publicId } }),
+      })
+    },
+    onError: (error) => toast.error(toApiError(error).message),
+  })
+
   return (
     <div className="flex flex-col gap-4">
       <Container className="flex flex-wrap items-center justify-between gap-3">
@@ -117,14 +141,12 @@ function EditForm({ collection }: { collection: CollectionDetail }) {
       />
       <Container>
         <CollectionRuleEditor
-          collection={base}
+          mode={rule.mode}
+          values={rule.values}
           canWrite={canSave}
-          onSaved={(version, rule) => {
-            setBase((current) => ({ ...current, version, rule }))
-            void queryClient.invalidateQueries({
-              queryKey: rpc.admin.collections.get.key({ input: { publicId: base.publicId } }),
-            })
-          }}
+          onChange={setRule}
+          onSave={() => saveRule.mutate()}
+          pending={saveRule.isPending}
         />
       </Container>
       <Container>

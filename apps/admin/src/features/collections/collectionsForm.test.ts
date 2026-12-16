@@ -8,6 +8,8 @@ import {
   filterLabel,
   inheritedFilterGroups,
   mergeLangs,
+  ruleFromSelection,
+  ruleSelection,
   toCollectionValues,
 } from "./collectionsForm"
 
@@ -101,6 +103,39 @@ describe("collections form", () => {
     const toggled = buildCollectionUpdate(detail, { ...values, inheritFilters: false })
     expect(toggled.errors).toEqual({})
     expect(toggled.input.patch).toEqual({ inheritFilters: false })
+  })
+
+  it("sends a create rule and rejects a rule without values", () => {
+    const valid: CollectionFormValues = {
+      ...emptyCollection(["en"]),
+      translations: [
+        {
+          lang: "en",
+          name: "Red",
+          slug: "red",
+          description: "",
+          seoTitle: "",
+          seoDescription: "",
+        },
+      ],
+    }
+    const rule = { mode: "all" as const, values: [{ facetCode: "color", code: "red" }] }
+    const created = buildCollectionCreate(valid, rule)
+    expect(created.errors).toEqual({})
+    expect(created.input.rule).toEqual({
+      match: "all",
+      values: [{ facetCode: "color", code: "red" }],
+    })
+
+    const manual = buildCollectionCreate(valid)
+    expect(manual.errors).toEqual({})
+    expect(manual.input.rule).toBeNull()
+
+    const emptyRule = buildCollectionCreate(valid, { mode: "any", values: [] })
+    expect(emptyRule.errors.form).toBeTruthy()
+
+    expect(ruleSelection(null)).toEqual({ mode: "manual", values: [] })
+    expect(ruleFromSelection({ mode: "manual", values: [] })).toBeNull()
   })
 
   it("labels inherited filters in human-readable form", () => {
