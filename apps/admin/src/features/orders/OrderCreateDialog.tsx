@@ -27,6 +27,7 @@ import { toApiError } from "../../lib/apiError"
 import { formatMoney } from "../../lib/format"
 import { AddLinePicker } from "./AddLinePicker"
 import type { AmendmentAddition } from "./amendment"
+import { isCompanyBlocked, OrderCompanySelect } from "./OrderCompanySelect"
 import { OrderCustomerPicker, type PickedCustomer } from "./OrderCustomerPicker"
 
 const ADDRESS = [
@@ -89,8 +90,11 @@ export function OrderCreateDialog() {
   const shippingId = shipping || options.data?.shippingMethods[0]?.id || NONE
   const companies = companiesQuery.data?.items ?? []
   const needsCompany = customer !== null && companies.length >= 2
+  const singleBlocked =
+    customer !== null && companies.length === 1 && isCompanyBlocked(companies[0]!)
   const companyReady =
-    customer === null || (!companiesQuery.isPending && (!needsCompany || company !== ""))
+    customer === null ||
+    (!companiesQuery.isPending && !singleBlocked && (!needsCompany || company !== ""))
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -158,23 +162,12 @@ export function OrderCreateDialog() {
                   }}
                 />
               </div>
-              {needsCompany ? (
-                <div className="flex flex-col gap-1">
-                  <Label>Company</Label>
-                  <Select value={company} onValueChange={setCompany} disabled={busy}>
-                    <SelectTrigger aria-label="Company">
-                      <SelectValue placeholder="Choose company" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {companies.map((row) => (
-                        <SelectItem key={row.id} value={row.id}>
-                          {row.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              ) : null}
+              <OrderCompanySelect
+                companies={companies}
+                value={company}
+                onChange={setCompany}
+                disabled={busy}
+              />
               <AddLinePicker additions={lines} disabled={busy} onChange={setLines} />
               <div className="grid grid-cols-2 gap-3">
                 {ADDRESS.map((field) => (

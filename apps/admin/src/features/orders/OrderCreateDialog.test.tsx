@@ -74,6 +74,100 @@ describe("New order", () => {
     )
   })
 
+  it("disables non-approved companies in the company select", async () => {
+    mockApi({
+      ...base,
+      "admin.me": me(["orders:read", "orders:write", "customers:read"]),
+      "admin.orders.createOptions": () => ({ paymentMethods: [], shippingMethods: [] }),
+      "admin.companies.forCustomer": () => ({
+        items: [
+          { id: "com_ok", name: "OK Co", status: "approved", role: "admin" },
+          { id: "com_sus", name: "Blocked Co", status: "suspended", role: "admin" },
+          { id: "com_pen", name: "Pending Co", status: "pending", role: "buyer" },
+        ],
+      }),
+      "admin.customers.list": () => ({
+        items: [
+          {
+            id: "cus_1",
+            email: "ada@example.com",
+            firstName: "Ada",
+            lastName: null,
+            phone: null,
+            state: "active",
+            createdAt: 0,
+          },
+        ],
+        nextCursor: null,
+      }),
+    })
+    const user = userEvent.setup()
+    renderApp("/orders?embedded=1")
+
+    await user.click(await screen.findByRole("button", { name: "New order" }))
+    await user.type(screen.getByLabelText("Search customers"), "ada")
+    await user.click(await screen.findByRole("button", { name: /ada@example.com/ }))
+    await user.click(await screen.findByRole("combobox", { name: "Company" }))
+
+    expect(await screen.findByRole("option", { name: "OK Co" })).not.toHaveAttribute(
+      "aria-disabled",
+    )
+    expect(screen.getByRole("option", { name: "Blocked Co · Suspended" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    )
+    expect(screen.getByRole("option", { name: "Pending Co · Pending approval" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    )
+  })
+
+  it("refuses create when the customer's only company is suspended", async () => {
+    mockApi({
+      ...base,
+      "admin.me": me(["orders:read", "orders:write", "customers:read"]),
+      "admin.orders.createOptions": () => ({
+        paymentMethods: [{ code: "bank", name: "Bank transfer", settlesOnConfirm: false }],
+        shippingMethods: [],
+      }),
+      "admin.companies.forCustomer": () => ({
+        items: [{ id: "com_sus", name: "Blocked Co", status: "suspended", role: "admin" }],
+      }),
+      "admin.customers.list": () => ({
+        items: [
+          {
+            id: "cus_1",
+            email: "ada@example.com",
+            firstName: "Ada",
+            lastName: null,
+            phone: null,
+            state: "active",
+            createdAt: 0,
+          },
+        ],
+        nextCursor: null,
+      }),
+      "admin.stock.levels.list": () => ({
+        items: [{ variantId: "var_1", sku: "PEN-1", productName: "Pen" }],
+        nextCursor: null,
+      }),
+    })
+    const user = userEvent.setup()
+    renderApp("/orders?embedded=1")
+
+    await user.click(await screen.findByRole("button", { name: "New order" }))
+    await user.type(screen.getByLabelText("Search customers"), "ada")
+    await user.click(await screen.findByRole("button", { name: /ada@example.com/ }))
+    await user.type(screen.getByLabelText("Search variants"), "pen")
+    await user.click(await screen.findByRole("button", { name: "Pen · PEN-1" }))
+
+    expect(
+      await screen.findByText("This customer's company cannot place orders (status or role)."),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole("combobox", { name: "Company" })).not.toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Create order" })).toBeDisabled()
+  })
+
   it("is hidden without orders:write", async () => {
     mockApi({ ...base, "admin.me": me(["orders:read"]) })
     renderApp("/orders?embedded=1")
