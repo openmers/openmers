@@ -1,4 +1,9 @@
-import { createProduct, refreshSalesRanks, reindexProduct } from "@openmers/core"
+import {
+  BESTSELLER_WINDOW_DAYS,
+  createProduct,
+  refreshSalesRanks,
+  reindexProduct,
+} from "@openmers/core"
 import { describe, expect, it } from "vitest"
 import { harness } from "./catalogHarness"
 
@@ -52,7 +57,7 @@ describe("shop catalog best selling sort", () => {
         .run(NOW, NOW).lastInsertRowid,
     )
     let orderNo = 0
-    const sell = (publicId: string, quantity: number, state = "placed") => {
+    const sell = (publicId: string, quantity: number, state = "placed", placedAt = NOW) => {
       orderNo += 1
       const reservation = Number(
         h.sqlite.write
@@ -78,7 +83,7 @@ describe("shop catalog best selling sort", () => {
             customer,
             reservation,
             state,
-            NOW,
+            placedAt,
             NOW,
           ).lastInsertRowid,
       )
@@ -95,10 +100,12 @@ describe("shop catalog best selling sort", () => {
     sell(floor.publicId, 5)
     sell(h.product, 2)
     sell(floor.publicId, 100, "cancelled")
+    // older than the bestseller window: must not count
+    sell(h.product, 50, "placed", NOW - (BESTSELLER_WINDOW_DAYS + 1) * 24 * 60 * 60 * 1000)
     await reindexProduct(h.platform, h.product)
     await reindexProduct(h.platform, floor.publicId)
     await reindexProduct(h.platform, never.publicId)
-    await refreshSalesRanks(h.platform)
+    await refreshSalesRanks(h.platform, NOW)
     // a later product reindex keeps the rank
     await reindexProduct(h.platform, floor.publicId)
 

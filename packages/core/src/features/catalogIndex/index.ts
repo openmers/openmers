@@ -100,4 +100,4 @@ export const catalogIndexHandlers = defineHandlers({
   [COLLECTION_RULES_EVENT]: collectionRulesHandler,
   [FULL_REINDEX_EVENT]: fullReindexHandler,
 })
-export { refreshSalesRanks } from "./jobs/salesRanks"
+export { BESTSELLER_WINDOW_DAYS, refreshSalesRanks } from "./jobs/salesRanks"

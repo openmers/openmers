@@ -2,12 +2,18 @@ import { sql } from "drizzle-orm"
 import { type Db, type Platform, sqlStatement } from "../../../platform"
 import { CATALOG_LISTINGS } from "../../cache"
 
+export const BESTSELLER_WINDOW_DAYS = 30
+
 /**
  * 02-katalog: rewrites `sales_rank` (1 = best seller per channel, by line quantity of non-cancelled
- * orders, ties to the lower product id) on the card rows in one statement. Only changed rows are
- * written; unsold products keep NULL.
+ * orders placed within the last `BESTSELLER_WINDOW_DAYS` days, ties to the lower product id) on the
+ * card rows in one statement. Only changed rows are written; unsold products keep NULL.
  */
-export async function refreshSalesRanks(platform: Platform): Promise<void> {
+export async function refreshSalesRanks(
+  platform: Platform,
+  now: number = Date.now(),
+): Promise<void> {
+  const since = now - BESTSELLER_WINDOW_DAYS * 24 * 60 * 60 * 1000
   await platform.atomic([
     sqlStatement(sql`WITH ranked AS MATERIALIZED (
       SELECT o.channel_id AS channel_id, pv.product_id AS product_id,
@@ -16,7 +22,7 @@ export async function refreshSalesRanks(platform: Platform): Promise<void> {
       FROM orders o
       JOIN order_lines ol ON ol.order_id = o.id
       JOIN product_variants pv ON pv.id = ol.variant_id
-      WHERE o.state <> 'cancelled'
+      WHERE o.state <> 'cancelled' AND o.placed_at >= ${since}
       GROUP BY o.channel_id, pv.product_id
     )
     UPDATE catalog_index SET sales_rank = (SELECT r.rank FROM ranked r
