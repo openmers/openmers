@@ -64,6 +64,22 @@ const labelClass = "txt-compact-small text-muted-foreground"
             <dt class="text-muted-foreground">Role</dt>
             <dd>{membership.roleLabel}</dd>
           </div>
+          {
+            membership.paymentTermsText && (
+              <div class="flex justify-between gap-4">
+                <dt class="text-muted-foreground">Payment terms</dt>
+                <dd>{membership.paymentTermsText}</dd>
+              </div>
+            )
+          }
+          {
+            membership.priceListName && (
+              <div class="flex justify-between gap-4">
+                <dt class="text-muted-foreground">Price list</dt>
+                <dd>{membership.priceListName}</dd>
+              </div>
+            )
+          }
         </dl>
       </section>
     ) : (

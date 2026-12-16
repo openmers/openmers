@@ -69,4 +69,56 @@ describe("shop account company application", () => {
     expect(bad.json).toMatchObject({ code: "INVALID_INPUT" })
     expect(h.one<number>("SELECT count(*) FROM companies")).toBe(0)
   })
+
+  it("returns payment terms and price list name for the company membership", async () => {
+    const h = await commerceHarness(closers)
+    const withTerms = await signedIn(h, "terms@example.com")
+    const plain = await signedIn(h, "plain@example.com")
+
+    await plain.call("shop/account/company/apply", APPLICATION)
+    const plainGet = await plain.call("shop/account/company/get")
+    expect(plainGet.json.company).toMatchObject({
+      paymentTermsDays: null,
+      priceListName: null,
+    })
+
+    const customerId = h.one<number>(
+      "SELECT id FROM customers WHERE email = ?",
+      "terms@example.com",
+    )
+    const priceListId = h.run(
+      `INSERT INTO price_lists (public_id, name, channel_id, currency, type, priority,
+         includes_tax, created_at, updated_at)
+       VALUES ('pl_terms', 'Wholesale List', (SELECT id FROM channels LIMIT 1), 'USD', 'contract', 0,
+         0, ?, ?)`,
+      h.clock.now,
+      h.clock.now,
+    )
+    const companyId = h.run(
+      `INSERT INTO companies (public_id, name, status, payment_terms_days, price_list_id, version,
+         created_at, updated_at) VALUES ('com_terms', 'Terms Co', 'approved', 30, ?, 0, ?, ?)`,
+      priceListId,
+      h.clock.now,
+      h.clock.now,
+    )
+    h.run(
+      `INSERT INTO company_members (public_id, company_id, customer_id, role, created_at, updated_at)
+       VALUES ('cmb_terms', ?, ?, 'buyer', ?, ?)`,
+      companyId,
+      customerId,
+      h.clock.now,
+      h.clock.now,
+    )
+
+    const got = await withTerms.call("shop/account/company/get")
+    expect(got.status).toBe(200)
+    expect(got.json.company).toMatchObject({
+      id: "com_terms",
+      name: "Terms Co",
+      status: "approved",
+      role: "buyer",
+      paymentTermsDays: 30,
+      priceListName: "Wholesale List",
+    })
+  })
 })

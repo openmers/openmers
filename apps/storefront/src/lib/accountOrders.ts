@@ -149,12 +149,18 @@ export type OrderDetailModel = {
   cancellable: boolean
 }
 
+/** "Net N days" for a payment-terms value; null when the company has no terms. */
+export function paymentTermsText(days: number | null): string | null {
+  return days == null ? null : `Net ${days} days`
+}
+
 export function toOrderDetailModel(
   order: OrderData,
   lang: string,
   defaultLang: string,
 ): OrderDetailModel {
   const money = (minor: number) => formatPrice(minor, order.currency, lang)
+  const terms = paymentTermsText(order.paymentTermsDays)
   return {
     id: order.id,
     number: order.number,
@@ -163,8 +169,7 @@ export function toOrderDetailModel(
     paymentStatus: order.paymentStatus,
     fulfillmentStatus: order.fulfillmentStatus,
     documentPath: accountOrderDocumentPath(lang, defaultLang, order.id),
-    paymentTermsText:
-      order.paymentTermsDays == null ? null : `Payment terms: Net ${order.paymentTermsDays} days`,
+    paymentTermsText: terms == null ? null : `Payment terms: ${terms}`,
     cancellable:
       order.state === "placed" &&
       order.paymentStatus === "awaiting" &&

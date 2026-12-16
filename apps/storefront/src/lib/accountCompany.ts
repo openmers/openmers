@@ -1,3 +1,4 @@
+import { paymentTermsText } from "./accountOrders"
 import type { ShopClient } from "./api"
 import { ownValue } from "./ownValue"
 
@@ -58,6 +59,9 @@ export type CompanyMembershipModel = {
   statusLabel: string
   role: string
   roleLabel: string
+  /** "Net N days" when the company has payment terms; otherwise null. */
+  paymentTermsText: string | null
+  priceListName: string | null
 }
 
 export function toCompanyMembershipModel(company: CompanyItem): CompanyMembershipModel {
@@ -68,6 +72,8 @@ export function toCompanyMembershipModel(company: CompanyItem): CompanyMembershi
     statusLabel: ownValue(STATUS_LABELS, company.status) ?? company.status,
     role: company.role,
     roleLabel: ownValue(ROLE_LABELS, company.role) ?? company.role,
+    paymentTermsText: paymentTermsText(company.paymentTermsDays),
+    priceListName: company.priceListName,
   }
 }
 

@@ -14,7 +14,16 @@ const toView = (row: {
   name: string
   status: "pending" | "approved" | "suspended"
   role: "admin" | "buyer" | "approver" | "viewer"
-}) => ({ id: row.publicId, name: row.name, status: row.status, role: row.role })
+  paymentTermsDays: number | null
+  priceListName: string | null
+}) => ({
+  id: row.publicId,
+  name: row.name,
+  status: row.status,
+  role: row.role,
+  paymentTermsDays: row.paymentTermsDays,
+  priceListName: row.priceListName,
+})
 
 /**
  * The session customer's company application (`/rpc/shop/account/company/*`). Guests are refused

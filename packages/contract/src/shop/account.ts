@@ -21,6 +21,12 @@ export const shopCompanyApplicationSchema = z.object({
   role: companyRole,
 })
 
+/** Company membership view including the assigned price list and payment terms, when set. */
+export const shopCompanyMembershipSchema = shopCompanyApplicationSchema.extend({
+  paymentTermsDays: z.number().int().nullable(),
+  priceListName: z.string().nullable(),
+})
+
 const consentOutput = z.object({ marketingEmail: z.boolean() })
 
 const text = (max: number) => z.string().max(max).nullish()
@@ -163,9 +169,9 @@ export const shopAccount = {
     /** The session customer's company application/membership, or `null` before applying. */
     get: procedure.output(
       z.object({
-        company: shopCompanyApplicationSchema.nullable(),
+        company: shopCompanyMembershipSchema.nullable(),
         /** Every membership of the session customer, newest first. */
-        companies: z.array(shopCompanyApplicationSchema),
+        companies: z.array(shopCompanyMembershipSchema),
       }),
     ),
     /** Creates a pending company with the applicant as its admin member; a second membership is refused. */
