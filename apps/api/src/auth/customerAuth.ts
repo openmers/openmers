@@ -1,8 +1,12 @@
 import {
+  CHANNEL_HEADER,
   commerceGroupIds,
   enqueueStatement,
+  indexDomains,
   linkUserOnVerified,
+  loadChannels,
   type Platform,
+  resolveRequestChannel,
   VERIFICATION_EMAIL_EVENT,
 } from "@openmers/core"
 import * as schema from "@openmers/db"
@@ -35,6 +39,32 @@ export type CustomerAuthOptions = {
 function verificationLink(publicUrl: string, token: string): string {
   const base = publicUrl.replace(/\/+$/, "")
   return `${base}/account/verify?token=${encodeURIComponent(token)}`
+}
+
+/** Request channel of the email-verification request; `null` when no channel resolves. */
+async function requestChannelId(
+  platform: Platform,
+  request: Request | undefined,
+): Promise<number | null> {
+  if (!request) return null
+  try {
+    const channels = await loadChannels(platform)
+    const url = new URL(request.url)
+    const shopPath =
+      url.pathname.startsWith("/rpc/shop/") || url.pathname.startsWith("/api/catalog/")
+    const host =
+      (shopPath ? request.headers.get("x-openmers-host") : null) ??
+      request.headers.get("host") ??
+      url.host
+    const resolved = resolveRequestChannel({
+      snapshot: { channels, byDomain: indexDomains(channels), version: 0 },
+      host,
+      channelHeader: request.headers.get(CHANNEL_HEADER),
+    })
+    return resolved.channel.id
+  } catch {
+    return null
+  }
 }
 
 /**
@@ -82,10 +112,10 @@ export function createCustomerAuth(opts: CustomerAuthOptions) {
           ),
         ])
       },
-      async afterEmailVerification(user) {
+      async afterEmailVerification(user, request) {
         await linkUserOnVerified(
           { platform, now: now(), requestId: "auth" },
-          { userId: Number(user.id) },
+          { userId: Number(user.id), channelId: await requestChannelId(platform, request) },
         )
       },
     },

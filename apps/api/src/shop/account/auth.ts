@@ -55,6 +55,8 @@ export const authRoutes = new Hono<RpcEnv>()
       await c.var.rpc.customerAuth.api.verifyEmail({
         query: { token: c.req.valid("json").token },
         headers: c.var.rpc.reqHeaders,
+        // The verification hook links the customer to the request channel.
+        request: c.req.raw,
       })
     } catch (error) {
       if (isAPIError(error)) throw new RpcError("INVALID_INPUT")
