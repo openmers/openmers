@@ -45,7 +45,11 @@ export function HostShell({ sessionId }: { sessionId?: string }) {
         <StoreTab />
       </TabsContent>
       <TabsContent value="admin" forceMount className={panelClass}>
-        <AdminTab initialPath={search.path ?? DEFAULT_ADMIN_PATH} />
+        <AdminTab
+          initialPath={search.path ?? DEFAULT_ADMIN_PATH}
+          active={tab === "admin"}
+          onActivate={() => selectTab("admin")}
+        />
       </TabsContent>
       <TabsContent value="code" className={panelClass}>
         <div className="flex flex-1 items-center justify-center p-6">

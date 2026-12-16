@@ -7,6 +7,7 @@
 export type HostMessage =
   | { type: "navigate"; path: string }
   | { type: "dataChanged"; keys: unknown[][] }
+  | { type: "openSearch" }
 
 /** Embedded admin → host. `path` never carries the `embedded` flag. */
 export type AdminMessage = { type: "ready" } | { type: "routeChanged"; path: string }
@@ -21,6 +22,7 @@ const isPath = (value: unknown): value is string =>
 const validators: Record<BridgeMessage["type"], (data: Record<string, unknown>) => boolean> = {
   navigate: (data) => isPath(data.path),
   dataChanged: (data) => Array.isArray(data.keys) && data.keys.every(Array.isArray),
+  openSearch: () => true,
   ready: () => true,
   routeChanged: (data) => isPath(data.path),
 }

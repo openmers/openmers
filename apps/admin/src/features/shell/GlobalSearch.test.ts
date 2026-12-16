@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest"
 import { mapSearchResults } from "./globalSearchResults"
 
 describe("mapSearchResults", () => {
-  it("keeps products, orders and customers in order with labels and details", () => {
+  it("keeps products, orders, customers, collections and pages in order with labels and details", () => {
     const results = mapSearchResults({
       products: [{ publicId: "p1", name: "Lamp", slug: "lamp" }],
       orders: [{ id: "o1", number: "1001", state: "placed" }],
       customers: [{ id: "c1", email: "jane@example.com", firstName: "Jane", lastName: "Doe" }],
+      collections: [{ publicId: "col1", name: "Lighting", slug: "lighting" }],
+      pages: [{ publicId: "pg1", title: "About", slug: "about" }],
     })
 
     expect(results).toEqual([
@@ -33,6 +35,22 @@ describe("mapSearchResults", () => {
         label: "Jane Doe",
         detail: "jane@example.com",
         customerId: "c1",
+      },
+      {
+        kind: "collection",
+        group: "Collections",
+        id: "col1",
+        label: "Lighting",
+        detail: "lighting",
+        collectionId: "col1",
+      },
+      {
+        kind: "page",
+        group: "Pages",
+        id: "pg1",
+        label: "About",
+        detail: "about",
+        pageId: "pg1",
       },
     ])
   })

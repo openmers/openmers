@@ -42,6 +42,29 @@ describe("chat host", () => {
     expect(post).toHaveBeenCalledWith({ type: "dataChanged", keys: [[]] }, window.location.origin)
   })
 
+  it("forwards Ctrl+K outside the iframe, switching to the Admin tab first", async () => {
+    mockApi({ "admin.me": me([]) })
+    const { router } = renderApp("/")
+    await screen.findByRole("tab", { name: "Store", selected: true })
+    const target = adminFrame().contentWindow as Window
+    const post = vi.spyOn(target, "postMessage")
+    act(() => {
+      window.dispatchEvent(
+        new MessageEvent("message", {
+          data: { type: "ready" },
+          origin: window.location.origin,
+          source: target,
+        }),
+      )
+    })
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true }))
+    })
+    await screen.findByRole("tab", { name: "Admin", selected: true })
+    expect(router.state.location.search).toMatchObject({ tab: "admin" })
+    expect(post).toHaveBeenCalledWith({ type: "openSearch" }, window.location.origin)
+  })
+
   it("loads admin screens embedded and follows the frame's reported route", async () => {
     mockApi({ "admin.me": me([]) })
     renderApp("/s/ses_1?tab=admin")

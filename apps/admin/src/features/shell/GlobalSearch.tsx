@@ -12,30 +12,13 @@ import {
   Skeleton,
   Text,
 } from "@openmers/ui"
-import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
-import {
-  Fragment,
-  type KeyboardEvent as ReactKeyboardEvent,
-  useEffect,
-  useMemo,
-  useState,
-} from "react"
-import { rpc } from "../../lib/api"
-import { toApiError } from "../../lib/apiError"
-import { usePermissions } from "../../lib/permissions"
-import { mapSearchResults, type SearchResult } from "./globalSearchResults"
+import { Fragment, type KeyboardEvent as ReactKeyboardEvent, useEffect, useState } from "react"
+import { type HostMessage, listenBridge } from "../../lib/hostBridge"
+import type { SearchResult } from "./globalSearchResults"
+import { useGlobalSearch } from "./useGlobalSearch"
 
-function useDebouncedValue(value: string, delay: number) {
-  const [debounced, setDebounced] = useState(value)
-  useEffect(() => {
-    const timer = setTimeout(() => setDebounced(value), delay)
-    return () => clearTimeout(timer)
-  }, [value, delay])
-  return debounced
-}
-
-/** Command-style search dialog; opens from the sidebar button and Ctrl/Cmd+K. */
+/** Command-style search dialog; opens from the sidebar button, Ctrl/Cmd+K and the host bridge. */
 export function GlobalSearch({
   open,
   onOpenChange,
@@ -44,55 +27,15 @@ export function GlobalSearch({
   onOpenChange: (open: boolean) => void
 }) {
   const navigate = useNavigate()
-  const { can } = usePermissions()
-  const [query, setQuery] = useState("")
+  const { query, setQuery, trimmed, results, errorMessage, loading } = useGlobalSearch(open)
   const [active, setActive] = useState(0)
-  const trimmed = query.trim()
-  const debounced = useDebouncedValue(trimmed, 250)
-  const canProducts = can("products:read")
-  const canOrders = can("orders:read")
-  const canCustomers = can("customers:read")
-  const enabled = open && debounced.length > 0
-
-  const products = useQuery({
-    ...rpc.admin.products.list.queryOptions({ input: { q: debounced, limit: 5 } }),
-    enabled: enabled && canProducts,
-    placeholderData: keepPreviousData,
-  })
-  const orders = useQuery({
-    ...rpc.admin.orders.list.queryOptions({ input: { q: debounced, limit: 5 } }),
-    enabled: enabled && canOrders,
-    placeholderData: keepPreviousData,
-  })
-  const customers = useQuery({
-    ...rpc.admin.customers.list.queryOptions({ input: { q: debounced, limit: 5 } }),
-    enabled: enabled && canCustomers,
-    placeholderData: keepPreviousData,
-  })
-
-  const results = useMemo(
-    () =>
-      mapSearchResults({
-        products: canProducts ? products.data?.items : undefined,
-        orders: canOrders ? orders.data?.items : undefined,
-        customers: canCustomers ? customers.data?.items : undefined,
-      }),
-    [canProducts, canOrders, canCustomers, products.data, orders.data, customers.data],
-  )
-
-  const error = products.error ?? orders.error ?? customers.error
-  const errorMessage = error ? toApiError(error).message : null
-  const waiting = trimmed.length > 0 && debounced !== trimmed
-  const loading =
-    enabled && (waiting || products.isLoading || orders.isLoading || customers.isLoading)
-  const activeResult = results[active]
 
   useEffect(() => {
     if (!open) {
       setQuery("")
       setActive(0)
     }
-  }, [open])
+  }, [open, setQuery])
 
   useEffect(() => {
     function onKeyDown(event: globalThis.KeyboardEvent) {
@@ -104,6 +47,17 @@ export function GlobalSearch({
     window.addEventListener("keydown", onKeyDown)
     return () => window.removeEventListener("keydown", onKeyDown)
   }, [onOpenChange])
+
+  useEffect(
+    () =>
+      listenBridge<HostMessage>(
+        window,
+        () => window.parent,
+        ["openSearch"],
+        () => onOpenChange(true),
+      ),
+    [onOpenChange],
+  )
 
   useEffect(() => {
     if (!open) return
@@ -117,8 +71,15 @@ export function GlobalSearch({
       void navigate({ to: "/products/$productId", params: { productId: result.productId } })
     } else if (result.kind === "order") {
       void navigate({ to: "/orders/$orderId", params: { orderId: result.orderId } })
-    } else {
+    } else if (result.kind === "customer") {
       void navigate({ to: "/customers/$customerId", params: { customerId: result.customerId } })
+    } else if (result.kind === "collection") {
+      void navigate({
+        to: "/collections/$collectionId",
+        params: { collectionId: result.collectionId },
+      })
+    } else {
+      void navigate({ to: "/pages/$pageId", params: { pageId: result.pageId } })
     }
   }
 
@@ -130,11 +91,14 @@ export function GlobalSearch({
     } else if (event.key === "ArrowUp") {
       event.preventDefault()
       setActive((current) => (current - 1 + results.length) % results.length)
-    } else if (event.key === "Enter" && activeResult) {
+    } else if (event.key === "Enter" && results[active]) {
       event.preventDefault()
-      openResult(activeResult)
+      openResult(results[active] as SearchResult)
     }
   }
+
+  const activeResult = results[active]
+  const labels = "Search products, orders, customers, collections and pages"
 
   return (
     <FocusModal open={open} onOpenChange={onOpenChange}>
@@ -143,9 +107,7 @@ export function GlobalSearch({
           <FocusModalTitle>Search</FocusModalTitle>
         </FocusModalHeader>
         <FocusModalBody className="flex flex-col gap-3">
-          <FocusModalDescription className="sr-only">
-            Search products, orders and customers.
-          </FocusModalDescription>
+          <FocusModalDescription className="sr-only">{labels}.</FocusModalDescription>
           <Input
             autoFocus
             type="search"
@@ -155,8 +117,8 @@ export function GlobalSearch({
               setActive(0)
             }}
             onKeyDown={onInputKeyDown}
-            placeholder="Search products, orders and customers"
-            aria-label="Search products, orders and customers"
+            placeholder={labels}
+            aria-label={labels}
             maxLength={100}
             role="combobox"
             aria-expanded={open}
@@ -167,7 +129,6 @@ export function GlobalSearch({
           {errorMessage ? <Alert variant="error">{errorMessage}</Alert> : null}
           {loading ? (
             <div className="flex flex-col gap-2" aria-live="polite">
-              <Skeleton className="h-7 w-full" />
               <Skeleton className="h-7 w-full" />
               <Skeleton className="h-7 w-full" />
             </div>
@@ -218,7 +179,7 @@ export function GlobalSearch({
             </Text>
           ) : (
             <Text size="small" className="text-fg-muted">
-              Search products, orders and customers.
+              {labels}.
             </Text>
           )}
           <div className="flex items-center justify-end gap-2 border-t border-border pt-2">

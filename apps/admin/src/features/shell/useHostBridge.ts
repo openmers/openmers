@@ -26,7 +26,8 @@ export function useHostBridge(enabled: boolean) {
       HOST_TYPES,
       (message) => {
         if (message.type === "navigate") void router.navigate({ href: withEmbedded(message.path) })
-        else for (const queryKey of message.keys) void queryClient.invalidateQueries({ queryKey })
+        else if (message.type === "dataChanged")
+          for (const queryKey of message.keys) void queryClient.invalidateQueries({ queryKey })
       },
     )
     sendBridge(window.parent, { type: "ready" })

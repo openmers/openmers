@@ -114,7 +114,7 @@ describeOnTargets("page admin", (getDb) => {
     const s = await pageHarness(getDb())
     await createPage(s.ctx, {
       translations: [
-        { lang: "en", title: "Shipping 100%", slug: "shipping" },
+        { lang: "en", title: "Shipping 100%", slug: "deliver-100" },
         { lang: "tr", title: "Kargo", slug: "kargo" },
       ],
     })
@@ -126,6 +126,7 @@ describeOnTargets("page admin", (getDb) => {
       (await listPages(s.ctx, input)).items.map((i) => i.title).sort()
     expect(await titles({ q: "kar" })).toEqual(["Shipping 100%"])
     expect(await titles({ q: "0%" })).toEqual(["Shipping 100%"])
+    expect(await titles({ q: "deliver" })).toEqual(["Shipping 100%"])
     expect(await titles({ q: "_" })).toEqual([])
     expect(await titles({ status: "published" })).toEqual(["About"])
     expect(await titles({ status: "draft", q: "about" })).toEqual([])

@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react"
+import { act, fireEvent, screen, within } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { me, mockApi } from "../../test/http"
 import { renderApp } from "../../test/renderApp"
@@ -50,6 +50,24 @@ describe("Sidebar", () => {
 
     const nav = await screen.findByRole("navigation", { name: "Main" })
     expect(within(nav).getByRole("link", { name: "Companies" })).toBeInTheDocument()
+  })
+
+  it("opens the search dialog when the host sends openSearch", async () => {
+    mockApi({ "admin.me": me(["products:read"]) })
+    renderApp("/home?embedded=1")
+
+    await screen.findByRole("navigation", { name: "Main" })
+    expect(screen.queryByLabelText(/Search products/)).not.toBeInTheDocument()
+    act(() => {
+      window.dispatchEvent(
+        new MessageEvent("message", {
+          data: { type: "openSearch" },
+          origin: window.location.origin,
+          source: window,
+        }),
+      )
+    })
+    expect(await screen.findByLabelText(/Search products/)).toBeInTheDocument()
   })
 
   it("collapses to a rail and opens the Settings panel on a Settings route", async () => {

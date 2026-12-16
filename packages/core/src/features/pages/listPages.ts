@@ -6,7 +6,7 @@ import { PageError } from "./types"
 export type ListPagesInput = {
   cursor?: string
   limit?: number
-  /** Title search over every language. */
+  /** Title or slug search over every language. */
   q?: string
   status?: PageStatus
 }
@@ -55,7 +55,8 @@ export async function listPages(
     const pattern = `%${escapeLike(term)}%`
     filters.push(sql`EXISTS (SELECT 1 FROM ${pageTranslations}
       WHERE ${pageTranslations.pageId} = ${pages.id}
-        AND ${pageTranslations.title} LIKE ${pattern} ESCAPE '\\')`)
+        AND (${pageTranslations.title} LIKE ${pattern} ESCAPE '\\'
+          OR ${pageTranslations.slug} LIKE ${pattern} ESCAPE '\\'))`)
   }
   if (input.cursor) {
     const cursor = decodeCursor(input.cursor)

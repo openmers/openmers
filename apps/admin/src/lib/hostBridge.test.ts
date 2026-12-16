@@ -62,6 +62,9 @@ describe("hostBridge", () => {
     deliver("navigate")
     expect(received).toEqual([])
     expect(parseMessage<AdminMessage>({ type: "ready" }, ["ready"])).toEqual({ type: "ready" })
+    expect(parseMessage<HostMessage>({ type: "openSearch" }, ["openSearch"])).toEqual({
+      type: "openSearch",
+    })
   })
 
   it("round-trips navigate from sender to listener on the same origin", () => {

@@ -8,6 +8,8 @@ type CustomerItem = {
   firstName: string | null
   lastName: string | null
 }
+type CollectionItem = { publicId: string; name: string; slug: string }
+type PageItem = { publicId: string; title: string; slug: string }
 
 export type SearchResult =
   | {
@@ -34,12 +36,30 @@ export type SearchResult =
       detail: string
       customerId: string
     }
+  | {
+      kind: "collection"
+      group: "Collections"
+      id: string
+      label: string
+      detail: string
+      collectionId: string
+    }
+  | {
+      kind: "page"
+      group: "Pages"
+      id: string
+      label: string
+      detail: string
+      pageId: string
+    }
 
-/** Maps the three list responses to one ordered result list: products, orders, then customers. */
+/** Maps the list responses to one ordered result list: products, orders, customers, collections, pages. */
 export function mapSearchResults(input: {
   products?: readonly ProductItem[]
   orders?: readonly OrderItem[]
   customers?: readonly CustomerItem[]
+  collections?: readonly CollectionItem[]
+  pages?: readonly PageItem[]
 }): SearchResult[] {
   const results: SearchResult[] = []
   for (const product of input.products ?? []) {
@@ -71,6 +91,26 @@ export function mapSearchResults(input: {
       label: name || customer.email,
       detail: name ? customer.email : "",
       customerId: customer.id,
+    })
+  }
+  for (const collection of input.collections ?? []) {
+    results.push({
+      kind: "collection",
+      group: "Collections",
+      id: collection.publicId,
+      label: collection.name,
+      detail: collection.slug,
+      collectionId: collection.publicId,
+    })
+  }
+  for (const page of input.pages ?? []) {
+    results.push({
+      kind: "page",
+      group: "Pages",
+      id: page.publicId,
+      label: page.title,
+      detail: page.slug,
+      pageId: page.publicId,
     })
   }
   return results

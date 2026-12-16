@@ -9,9 +9,18 @@ import { FrameToolbar } from "./FrameToolbar"
 const ADMIN_TYPES = ["ready", "routeChanged"] as const
 
 /** The admin's own screens in embedded mode; the address bar follows the iframe's route. */
-export function AdminTab({ initialPath }: { initialPath: string }) {
+export function AdminTab({
+  initialPath,
+  active,
+  onActivate,
+}: {
+  initialPath: string
+  active: boolean
+  onActivate: () => void
+}) {
   const frame = useRef<HTMLIFrameElement>(null)
   const ready = useRef(false)
+  const pendingSearch = useRef(false)
   const current = useRef(initialPath)
   const [path, setPath] = useState(initialPath)
   // `src` only changes on an explicit (re)load; in-frame navigation never touches it.
@@ -38,12 +47,32 @@ export function AdminTab({ initialPath }: { initialPath: string }) {
         () => frame.current?.contentWindow,
         ADMIN_TYPES,
         (message) => {
-          if (message.type === "ready") ready.current = true
-          else track(message.path)
+          if (message.type === "ready") {
+            ready.current = true
+            if (pendingSearch.current) {
+              pendingSearch.current = false
+              sendBridge(frame.current?.contentWindow, { type: "openSearch" })
+            }
+          } else track(message.path)
         },
       ),
     [track],
   )
+
+  // Ctrl/Cmd+K outside the iframe opens the embedded search, switching to Admin first when hidden.
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (!((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === "k"))
+        return
+      if (event.defaultPrevented) return
+      event.preventDefault()
+      if (!active) onActivate()
+      if (ready.current) sendBridge(frame.current?.contentWindow, { type: "openSearch" })
+      else pendingSearch.current = true
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [active, onActivate])
 
   // The embedded admin reads the channel once at start-up; a host channel switch reloads it in place.
   useEffect(() => {
