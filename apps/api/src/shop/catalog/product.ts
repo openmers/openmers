@@ -3,6 +3,7 @@ import { getProductView } from "@openmers/core"
 import { Hono } from "hono"
 import type { RpcEnv } from "../../rpc/context"
 import { shopOutput, shopQuery } from "../../rpc/shopRoute"
+import { companyPriceLists, withProductPrices } from "./companyPrices"
 import { readOnlyPlatform } from "./readOnlyPlatform"
 
 const shape = contract.shop.catalog.product
@@ -16,5 +17,7 @@ export const productRoute = new Hono<RpcEnv>().get("/product", shopQuery(shape),
   if (!product) throw new RpcError("NOT_FOUND", { message: "product not found" })
   const publicId = product.product
   if (typeof publicId === "string") context.cacheParams.products.push(publicId)
-  return c.json(out({ product }), 200)
+  const lists = await companyPriceLists({ ...context, ctx })
+  const view = lists ? await withProductPrices(ctx, product, lists, context.now) : product
+  return c.json(out({ product: view }), 200)
 })

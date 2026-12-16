@@ -21,27 +21,23 @@ export const priceListsRoutes = new Hono<RpcEnv>()
   .post("/list", list.guard, list.input, async (c) =>
     c.json(await listPriceLists(c.var.rpc.ctx), 200),
   )
-  .post("/create", create.guard, create.input, async (c) =>
-    c.json(
-      { ok: true as const, ...(await createPriceList(c.var.rpc.ctx, c.req.valid("json"))) },
-      200,
-    ),
-  )
-  .post("/update", update.guard, update.input, async (c) =>
-    c.json(
-      { ok: true as const, ...(await updatePriceList(c.var.rpc.ctx, c.req.valid("json"))) },
-      200,
-    ),
-  )
-  .post("/duplicate", duplicate.guard, duplicate.input, async (c) =>
-    c.json(
-      { ok: true as const, ...(await duplicatePriceList(c.var.rpc.ctx, c.req.valid("json"))) },
-      200,
-    ),
-  )
-  .post("/delete", remove.guard, remove.input, async (c) =>
-    c.json(
-      { ok: true as const, ...(await deletePriceList(c.var.rpc.ctx, c.req.valid("json"))) },
-      200,
-    ),
-  )
+  .post("/create", create.guard, create.input, async (c) => {
+    const created = await createPriceList(c.var.rpc.ctx, c.req.valid("json"))
+    c.var.rpc.invalidateCommerce?.()
+    return c.json({ ok: true as const, ...created }, 200)
+  })
+  .post("/update", update.guard, update.input, async (c) => {
+    const updated = await updatePriceList(c.var.rpc.ctx, c.req.valid("json"))
+    c.var.rpc.invalidateCommerce?.()
+    return c.json({ ok: true as const, ...updated }, 200)
+  })
+  .post("/duplicate", duplicate.guard, duplicate.input, async (c) => {
+    const copy = await duplicatePriceList(c.var.rpc.ctx, c.req.valid("json"))
+    c.var.rpc.invalidateCommerce?.()
+    return c.json({ ok: true as const, ...copy }, 200)
+  })
+  .post("/delete", remove.guard, remove.input, async (c) => {
+    const removed = await deletePriceList(c.var.rpc.ctx, c.req.valid("json"))
+    c.var.rpc.invalidateCommerce?.()
+    return c.json({ ok: true as const, ...removed }, 200)
+  })

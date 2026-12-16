@@ -36,11 +36,13 @@ export const onRequest = defineMiddleware(async (context, next) => {
       headers: { location: canonical, "cache-control": "public, max-age=3600" },
     })
   }
-  // Address headers only: cookie-less reads stay anonymous and cacheable.
-  const client = { ...visitorFrom(context), cookie: null, responseCookies: undefined }
+  // Forward the visitor (cookie included) so personalized catalog reads see the session; an
+  // anonymous request still has no cookie and stays cacheable.
+  const client = visitorFrom(context)
   const response = await requestClient
     .run(client, () => requestHost.run(request.headers.get("host") ?? "", () => next()))
     .catch(tooManyRequests)
+  for (const cookie of client.responseCookies ?? []) response.headers.append("set-cookie", cookie)
   if (needsNoStore(request, response)) response.headers.set("cache-control", "private, no-store")
   applyBaseSecurityHeaders(request, response)
   response.headers.set("Content-Security-Policy", `frame-ancestors 'self' ${adminOrigin}`)

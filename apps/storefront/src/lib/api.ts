@@ -70,13 +70,14 @@ export function createShopApi(
     if (extraHeaders) Object.assign(headers, extraHeaders)
     return headers
   }
-  const collect = visitor
+  const client = visitor ?? requestClient.getStore()
+  const collect = client?.responseCookies
     ? async (url: string, init: RequestInit) => {
         const response = await fetch(url, init)
         const set = response.headers.getSetCookie()
-        visitor.responseCookies?.push(...set)
+        client.responseCookies?.push(...set)
         // Later calls of this request must see them, e.g. the cart an upload just created.
-        visitor.cookie = withSetCookies(visitor.cookie, set)
+        client.cookie = withSetCookies(client.cookie, set)
         return response
       }
     : undefined
