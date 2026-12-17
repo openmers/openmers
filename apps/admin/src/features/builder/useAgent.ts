@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useEffect, useState } from "react"
 import { rpc } from "../../lib/api"
+import type { StoreElement } from "../../lib/hostBridge"
 import { noteAgentChange } from "./agentChanges"
 
 /** Text and reasoning streamed by the running loop, not yet persisted. */
@@ -58,6 +59,7 @@ export function useAgent(sessionId?: string) {
       text: string
       model?: string
       page?: { path: string; title?: string }
+      element?: StoreElement
     }) => rpc.admin.agent.send({ sessionId: sessionId ?? "", ...input }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: rpc.admin.agent.key() }),
   })

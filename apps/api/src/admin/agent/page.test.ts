@@ -56,4 +56,38 @@ describe("agent page context", () => {
     })
     expect(res.status).toBe(400)
   })
+
+  it("appends the picked element line every time and sanitizes it", async () => {
+    const { provider, requests } = fakeProvider([{ text: "ok" }, { text: "ok" }])
+    const h = await harness({ provider, effort: "high" })
+    const { body: created } = await h.call("agent/sessions/create", {})
+    const id = created.id as string
+    const element = {
+      selector: "#buy\n",
+      text: "Add ] to cart\r\nnow\u0000",
+      path: "/products/prod_1\n",
+    }
+    expect((await h.call("agent/send", { sessionId: id, text: "change it", element })).status).toBe(
+      200,
+    )
+    let view = await settle(h.call, id)
+    expect(view.messages[0]).toMatchObject({ role: "user", text: "change it" })
+    expect(requests[0]?.messages.at(-1)).toMatchObject({
+      role: "user",
+      content:
+        'change it\n\n[Store element selected: #buy text: "Add  to cartnow" on /products/prod_1]',
+    })
+
+    expect((await h.call("agent/send", { sessionId: id, text: "again", element })).status).toBe(200)
+    view = await settle(h.call, id)
+    expect(requests[1]?.messages.at(-1)).toMatchObject({
+      role: "user",
+      content:
+        'again\n\n[Store element selected: #buy text: "Add  to cartnow" on /products/prod_1]',
+    })
+    expect((view.messages as Json[]).filter((m) => m.role === "user").map((m) => m.text)).toEqual([
+      "change it",
+      "again",
+    ])
+  })
 })

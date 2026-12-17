@@ -102,6 +102,14 @@ export const adminAgentSend = adminProcedure("agent:use")
           title: z.string().max(120).optional(),
         })
         .optional(),
+      /** Store preview element picked by the admin, appended as one context line. */
+      element: z
+        .object({
+          selector: z.string().min(1).max(200),
+          text: z.string().max(80),
+          path: z.string().min(1).max(200),
+        })
+        .optional(),
     }),
   )
   .output(z.object({ ok: z.literal(true) }))

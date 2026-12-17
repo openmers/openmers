@@ -3,8 +3,12 @@ import {
   type AdminMessage,
   type HostMessage,
   listenBridge,
+  listenStoreBridge,
   parseMessage,
+  parseStoreMessage,
+  type StoreMessage,
   sendBridge,
+  sendStoreBridge,
   withEmbedded,
   withoutEmbedded,
 } from "./hostBridge"
@@ -92,5 +96,66 @@ describe("hostBridge", () => {
   it("adds and removes the embedded flag without touching the rest of the path", () => {
     expect(withEmbedded("/products?q=a#top")).toBe("/products?q=a&embedded=1#top")
     expect(withoutEmbedded("/products?embedded=1&q=a")).toBe("/products?q=a")
+  })
+})
+
+describe("store preview bridge", () => {
+  const STOREFRONT = "http://localhost:4321"
+
+  it("accepts a pick only from the preview origin and source", () => {
+    const received: StoreMessage[] = []
+    const frame = { postMessage: vi.fn() } as unknown as Window
+    cleanups.push(
+      listenStoreBridge(
+        window,
+        () => frame,
+        STOREFRONT,
+        ["openmers:pick"],
+        (message) => received.push(message),
+      ),
+    )
+    const pick = {
+      type: "openmers:pick",
+      selector: "#buy",
+      text: "Add to cart",
+      path: "/products/prod_1",
+    }
+    // Wrong origin.
+    window.dispatchEvent(
+      new MessageEvent("message", { data: pick, origin: "https://evil.example", source: frame }),
+    )
+    // Wrong source window.
+    window.dispatchEvent(
+      new MessageEvent("message", { data: pick, origin: STOREFRONT, source: window }),
+    )
+    expect(received).toEqual([])
+    window.dispatchEvent(
+      new MessageEvent("message", { data: pick, origin: STOREFRONT, source: frame }),
+    )
+    expect(received).toEqual([pick])
+  })
+
+  it("rejects malformed pick payloads and sends start to the explicit origin", () => {
+    expect(
+      parseStoreMessage({ type: "openmers:pick", selector: "", text: "x", path: "/" }, [
+        "openmers:pick",
+      ]),
+    ).toBeNull()
+    expect(
+      parseStoreMessage(
+        { type: "openmers:pick", selector: "#a", text: "x".repeat(81), path: "/" },
+        ["openmers:pick"],
+      ),
+    ).toBeNull()
+    expect(
+      parseStoreMessage({ type: "openmers:pick", selector: "#a", text: "x", path: "//evil" }, [
+        "openmers:pick",
+      ]),
+    ).toBeNull()
+    const target = { postMessage: vi.fn() } as unknown as Window
+    sendStoreBridge(target, STOREFRONT, { type: "openmers:pick:start" })
+    expect(target.postMessage).toHaveBeenCalledWith({ type: "openmers:pick:start" }, STOREFRONT)
+    sendStoreBridge(target, "*", { type: "openmers:pick:start" })
+    expect(target.postMessage).toHaveBeenCalledTimes(1)
   })
 })

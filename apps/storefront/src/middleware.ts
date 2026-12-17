@@ -1,14 +1,12 @@
 import { defineMiddleware } from "astro:middleware"
 import { RpcError } from "@openmers/contract/client"
+import { adminOrigin } from "./lib/adminOrigin"
 import { needsNoStore } from "./lib/cacheHeader"
 import { isCrossSiteRequest } from "./lib/csrfGuard"
 import { primaryLocation } from "./lib/domainRedirect"
 import { requestClient, requestHost } from "./lib/requestHost"
 import { applyBaseSecurityHeaders } from "./lib/securityHeader"
 import { visitorFrom } from "./lib/visitor"
-
-// The admin Store tab embeds the storefront in an iframe; only the admin origin may frame it.
-const adminOrigin = process.env.OPENMERS_ADMIN_ORIGIN ?? "http://localhost:5173"
 
 // Without this a rate limited render surfaces as "page not found".
 function tooManyRequests(error: unknown): Response {

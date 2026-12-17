@@ -1,6 +1,7 @@
 ---
 import "./theme.css"
 import { accountPath } from "../../lib/accountRoutes"
+import { adminOrigin } from "../../lib/adminOrigin"
 import { loadLegalPages } from "../../lib/legalPages"
 import { loadMenus } from "../../lib/menus"
 import { type Alternate, buildPath } from "../../lib/routes"
@@ -27,6 +28,9 @@ type Props = {
   /** Root-relative RSS feed path, advertised with `<link rel="alternate">`. */
   feedPath?: string
 }
+const pickEnabled =
+  Astro.url.searchParams.get("om_pick") === "1" &&
+  Astro.request.headers.get("sec-fetch-dest") === "iframe"
 const {
   title,
   lang = "en",
@@ -67,6 +71,7 @@ const others = languages
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {pickEnabled && <meta name="openmers-admin-origin" content={adminOrigin} />}
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
     {robots && <meta name="robots" content={robots} />}
@@ -167,5 +172,13 @@ const others = languages
         </div>
       </footer>
     )}
+    {
+      pickEnabled && (
+        <script>
+          import { installPicker } from "../../lib/picker"
+          installPicker()
+        </script>
+      )
+    }
   </body>
 </html>

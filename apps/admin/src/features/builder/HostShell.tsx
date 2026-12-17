@@ -2,6 +2,7 @@ import { ResizableSplit, Tabs, TabsContent, TabsList, TabsTrigger, Text } from "
 import { Code, LayoutDashboard, type LucideIcon, Store } from "@openmers/ui/icons"
 import { useNavigate, useSearch } from "@tanstack/react-router"
 import { useState } from "react"
+import type { StoreElement } from "../../lib/hostBridge"
 import { type AdminPage, AdminTab } from "./AdminTab"
 import { ChatPanel } from "./ChatPanel"
 import { HostTopBar } from "./HostTopBar"
@@ -24,6 +25,7 @@ export function HostShell({ sessionId }: { sessionId?: string }) {
   const navigate = useNavigate()
   const tab = search.tab ?? "store"
   const [adminPage, setAdminPage] = useState<AdminPage>()
+  const [storeElement, setStoreElement] = useState<StoreElement>()
 
   function selectTab(value: string) {
     const next = WORKSPACE_TABS.find((item) => item === value)
@@ -44,7 +46,7 @@ export function HostShell({ sessionId }: { sessionId?: string }) {
         })}
       </TabsList>
       <TabsContent value="store" forceMount className={panelClass}>
-        <StoreTab />
+        <StoreTab onElement={setStoreElement} />
       </TabsContent>
       <TabsContent value="admin" forceMount className={panelClass}>
         <AdminTab
@@ -71,7 +73,14 @@ export function HostShell({ sessionId }: { sessionId?: string }) {
         className="flex-1"
         defaultSize={35}
         handleLabel="Resize chat and workspace"
-        start={<ChatPanel sessionId={sessionId} page={adminPage} />}
+        start={
+          <ChatPanel
+            sessionId={sessionId}
+            page={adminPage}
+            element={storeElement}
+            onDismissElement={() => setStoreElement(undefined)}
+          />
+        }
         end={workspace}
       />
     </div>

@@ -1,5 +1,6 @@
 import {
   Alert,
+  Badge,
   Button,
   Select,
   SelectContent,
@@ -12,6 +13,7 @@ import {
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { toApiError } from "../../lib/apiError"
+import type { StoreElement } from "../../lib/hostBridge"
 import { Transcript } from "./Transcript"
 import { useAgent } from "./useAgent"
 
@@ -19,9 +21,13 @@ import { useAgent } from "./useAgent"
 export function ChatPanel({
   sessionId,
   page,
+  element,
+  onDismissElement,
 }: {
   sessionId?: string
   page?: { path: string; title?: string }
+  element?: StoreElement
+  onDismissElement?: () => void
 }) {
   const [draft, setDraft] = useState("")
   const [picked, setPicked] = useState<{ sessionId?: string; model: string }>()
@@ -54,8 +60,18 @@ export function ChatPanel({
 
   function submit() {
     if (!canSend) return
-    const input = { text: draft.trim(), model, ...(page ? { page } : {}) }
-    agent.send.mutate(input, { onSuccess: () => setDraft("") })
+    const input = {
+      text: draft.trim(),
+      model,
+      ...(page ? { page } : {}),
+      ...(element ? { element } : {}),
+    }
+    agent.send.mutate(input, {
+      onSuccess: () => {
+        setDraft("")
+        onDismissElement?.()
+      },
+    })
   }
 
   return (
@@ -155,6 +171,28 @@ export function ChatPanel({
           </Alert>
         )}
       </div>
+      {element && (
+        <div className="flex items-center justify-between gap-2 border-t px-3 py-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <Badge size="2xsmall" color="blue">
+              Element
+            </Badge>
+            <Text size="small" className="truncate">
+              {element.selector}
+              {element.text ? ` — ${element.text}` : ""}
+            </Text>
+          </div>
+          <Button
+            type="button"
+            size="small"
+            variant="transparent"
+            aria-label="Remove selected element"
+            onClick={() => onDismissElement?.()}
+          >
+            Dismiss
+          </Button>
+        </div>
+      )}
       <form
         className="flex flex-col gap-2 border-t p-3"
         onSubmit={(event) => {

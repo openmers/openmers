@@ -17,10 +17,32 @@ export type AdminMessage =
 
 export type BridgeMessage = HostMessage | AdminMessage
 
+/** Store preview element picked in the cross-origin storefront iframe. */
+export type StoreElement = { selector: string; text: string; path: string }
+
+/** Host ↔ store preview protocol (the storefront is another origin). */
+export type StoreMessage =
+  | { type: "openmers:pick:start" }
+  | { type: "openmers:pick:stop" }
+  | ({ type: "openmers:pick" } & StoreElement)
+
 export const EMBEDDED_PARAM = "embedded"
 
 const isPath = (value: unknown): value is string =>
   typeof value === "string" && value.startsWith("/") && !value.startsWith("//")
+
+const storeValidators: Record<StoreMessage["type"], (data: Record<string, unknown>) => boolean> = {
+  "openmers:pick:start": () => true,
+  "openmers:pick:stop": () => true,
+  "openmers:pick": (data) =>
+    typeof data.selector === "string" &&
+    data.selector.length > 0 &&
+    data.selector.length <= 200 &&
+    typeof data.text === "string" &&
+    data.text.length <= 80 &&
+    isPath(data.path) &&
+    data.path.length <= 200,
+}
 
 const validators: Record<BridgeMessage["type"], (data: Record<string, unknown>) => boolean> = {
   navigate: (data) => isPath(data.path),
@@ -43,6 +65,50 @@ export function parseMessage<T extends BridgeMessage>(
   const type = record.type as T["type"]
   if (!accepted.includes(type)) return null
   return validators[type](record) ? (record as T) : null
+}
+
+/** Pure parser for messages exchanged with the cross-origin store preview iframe. */
+export function parseStoreMessage(
+  data: unknown,
+  accepted: readonly StoreMessage["type"][],
+): StoreMessage | null {
+  if (typeof data !== "object" || data === null) return null
+  const record = data as Record<string, unknown>
+  const type = record.type as StoreMessage["type"]
+  if (!accepted.includes(type)) return null
+  return storeValidators[type](record) ? (record as StoreMessage) : null
+}
+
+/**
+ * Listens for messages from `source()` on exactly `origin` (the preview iframe and its origin).
+ * Both the origin and the source window are required; anything else is dropped.
+ */
+export function listenStoreBridge(
+  self: Window,
+  source: () => MessageEventSource | null | undefined,
+  origin: string,
+  accepted: readonly StoreMessage["type"][],
+  onMessage: (message: StoreMessage) => void,
+) {
+  function handle(event: MessageEvent) {
+    if (event.origin !== origin) return
+    const expected = source()
+    if (!expected || event.source !== expected) return
+    const message = parseStoreMessage(event.data, accepted)
+    if (message) onMessage(message)
+  }
+  self.addEventListener("message", handle)
+  return () => self.removeEventListener("message", handle)
+}
+
+/** Posts to the store preview restricted to its explicit origin (never `*`). */
+export function sendStoreBridge(
+  target: Window | null | undefined,
+  targetOrigin: string,
+  message: StoreMessage,
+) {
+  if (!targetOrigin || targetOrigin === "*") return
+  target?.postMessage(message, targetOrigin)
 }
 
 /**
