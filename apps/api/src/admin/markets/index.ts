@@ -1,5 +1,11 @@
 import { contract } from "@openmers/contract"
-import { createMarket, deleteMarket, listMarkets, updateMarket } from "@openmers/core"
+import {
+  createMarket,
+  deleteMarket,
+  listMarkets,
+  missingTranslations,
+  updateMarket,
+} from "@openmers/core"
 import { Hono } from "hono"
 import { fromContract, guardOf } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
@@ -8,6 +14,7 @@ const list = guardOf(contract.admin.markets.list)
 const create = fromContract(contract.admin.markets.create)
 const update = fromContract(contract.admin.markets.update)
 const remove = fromContract(contract.admin.markets.delete)
+const missing = fromContract(contract.admin.markets.missingTranslations)
 
 /** Admin markets (`/rpc/admin/markets/*`): CRUD scoped to the request channel. */
 export const marketsRoutes = new Hono<RpcEnv>()
@@ -25,4 +32,8 @@ export const marketsRoutes = new Hono<RpcEnv>()
     const { id } = c.req.valid("json")
     await deleteMarket(c.var.rpc.ctx, id)
     return c.json({ ok: true as const, id }, 200)
+  })
+  .post("/missingTranslations", missing.guard, missing.input, async (c) => {
+    const { publicId } = c.req.valid("json")
+    return c.json(await missingTranslations(c.var.rpc.ctx, publicId), 200)
   })

@@ -9,5 +9,9 @@ export const marketsRpc = {
     create: procedure(["admin", "markets", "create"], markets.create),
     update: procedure(["admin", "markets", "update"], markets.update),
     delete: procedure(["admin", "markets", "delete"], markets.delete),
+    missingTranslations: procedure(
+      ["admin", "markets", "missingTranslations"],
+      markets.missingTranslations,
+    ),
   },
 }

@@ -20,6 +20,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { MarketDialog } from "./MarketDialog"
+import { MissingTranslationsPanel } from "./MissingTranslationsPanel"
 import type { MarketRow } from "./marketForm"
 
 /** Settings -> Markets: the active channel's currency/language bundles. */
@@ -29,6 +30,7 @@ export function MarketsPage() {
   const canWrite = can("settings:write")
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState<MarketRow | null>(null)
+  const [missingMarket, setMissingMarket] = useState<MarketRow | null>(null)
   const query = useQuery(rpc.admin.markets.list.queryOptions())
   const refresh = () => queryClient.invalidateQueries({ queryKey: rpc.admin.markets.key() })
 
@@ -108,8 +110,17 @@ export function MarketsPage() {
                   />
                 </TableCell>
                 <TableCell>
+                  <Button
+                    size="small"
+                    variant="secondary"
+                    onClick={() =>
+                      setMissingMarket((current) => (current?.id === market.id ? null : market))
+                    }
+                  >
+                    Missing translations
+                  </Button>
                   {canWrite ? (
-                    <div className="flex gap-2">
+                    <div className="mt-2 flex gap-2">
                       <Button size="small" variant="secondary" onClick={() => openDialog(market)}>
                         Edit
                       </Button>
@@ -129,6 +140,11 @@ export function MarketsPage() {
           </TableBody>
         </Table>
       )}
+      {missingMarket ? (
+        <div className="px-6">
+          <MissingTranslationsPanel key={missingMarket.id} market={missingMarket} />
+        </div>
+      ) : null}
       <MarketDialog open={open} market={editing} onOpenChange={setOpen} />
     </Container>
   )

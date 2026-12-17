@@ -136,6 +136,7 @@ export const EXPECTED_TOOL_NAMES = [
   "markets_create",
   "markets_delete",
   "markets_list",
+  "markets_missingTranslations",
   "markets_update",
   "media_confirm",
   "media_create",

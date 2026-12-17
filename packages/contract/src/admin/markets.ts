@@ -68,6 +68,35 @@ export const adminMarketsUpdate = adminProcedure("settings:write")
   .input(marketUpdateInputSchema)
   .output(z.object({ ok: z.literal(true), item: marketItemSchema }))
 
+const missingGroupSchema = z.object({
+  count: z.number().int(),
+  items: z.array(z.object({ publicId: z.string(), name: z.string() })),
+})
+
+const missingTranslationsReportSchema = z.object({
+  marketId: z.string(),
+  lang: z.string(),
+  products: missingGroupSchema,
+  collections: missingGroupSchema,
+  pages: missingGroupSchema,
+})
+
+export const marketMissingTranslationsInputSchema = z.object({
+  publicId: marketId,
+})
+
+/** `admin.markets.missingTranslations`: missing translations for one market's language. */
+export const adminMarketsMissingTranslations = adminProcedure("settings:read")
+  .meta(
+    agentTool({
+      risk: "read",
+      summary:
+        "Report products, collections and pages missing translations for a market's language.",
+    }),
+  )
+  .input(marketMissingTranslationsInputSchema)
+  .output(missingTranslationsReportSchema)
+
 /** `admin.markets.delete`: remove a market of the current channel. */
 export const adminMarketsDelete = adminProcedure("settings:write")
   .meta(agentTool({ risk: "destructive", summary: "Delete a market." }))
@@ -79,4 +108,5 @@ export const adminMarkets = {
   create: adminMarketsCreate,
   update: adminMarketsUpdate,
   delete: adminMarketsDelete,
+  missingTranslations: adminMarketsMissingTranslations,
 }
