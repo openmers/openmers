@@ -3,6 +3,7 @@ import { cn } from "@openmers/ui"
 import { Outlet, useSearch } from "@tanstack/react-router"
 import { $channel } from "../../lib/channel"
 import { AdminModeSwitch } from "./AdminModeSwitch"
+import { PageHeader } from "./PageHeader"
 import { SettingsNav, Sidebar, useInSettings } from "./Sidebar"
 import { useHostBridge } from "./useHostBridge"
 
@@ -18,9 +19,12 @@ export function AppShell() {
       <Sidebar />
       {inSettings ? <SettingsNav /> : null}
       <div className="my-1 mr-1 flex min-w-0 flex-1 overflow-hidden rounded-2xl bg-card">
-        <main key={channel} className="min-w-0 flex-1 overflow-y-auto p-6">
-          <div className={cn("flex flex-col gap-4", inSettings && "mx-auto max-w-3xl")}>
-            <Outlet />
+        <main key={channel} className="min-w-0 flex-1 overflow-y-auto">
+          <PageHeader embedded={embedded} />
+          <div className={cn("p-6", inSettings && "mx-auto max-w-3xl")}>
+            <div className="flex flex-col gap-4">
+              <Outlet />
+            </div>
           </div>
         </main>
       </div>

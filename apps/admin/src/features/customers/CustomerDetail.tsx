@@ -30,6 +30,7 @@ import { customerWriteMessage, toApiError } from "../../lib/apiError"
 import { formatDate, formatMoney } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
 import { statusLabel } from "../../lib/statusLabel"
+import { usePageTitle } from "../shell/usePageTitle"
 import { CustomerBounceAction } from "./CustomerBounceAction"
 import { CustomerCredit } from "./CustomerCredit"
 import { CustomerErasure } from "./CustomerErasure"
@@ -42,6 +43,12 @@ import { MergeCustomerAction } from "./MergeCustomerAction"
 /** Customer profile with recent orders plus a destructive, irreversible GDPR anonymization. */
 export function CustomerDetail({ id }: { id: string }) {
   const query = useQuery(rpc.admin.customers.get.queryOptions({ input: { id } }))
+  const preferredCustomer = query.data?.customer
+  const pageTitle = preferredCustomer
+    ? [preferredCustomer.firstName, preferredCustomer.lastName].filter(Boolean).join(" ") ||
+      preferredCustomer.email
+    : null
+  usePageTitle(pageTitle)
   const { can } = usePermissions()
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
   if (!query.data) return <Skeleton className="h-48 w-full" />

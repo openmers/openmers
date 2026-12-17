@@ -5,6 +5,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { sameChannels } from "../channels/channelIds"
+import { usePageTitle } from "../shell/usePageTitle"
 import { CollectionDelete } from "./CollectionDelete"
 import { CollectionForm, type ParentOption } from "./CollectionForm"
 import { CollectionProducts } from "./CollectionProducts"
@@ -21,6 +22,8 @@ import { DuplicateCollectionButton } from "./DuplicateCollectionButton"
 
 export function CollectionEdit({ publicId }: { publicId: string }) {
   const query = useQuery(rpc.admin.collections.get.queryOptions({ input: { publicId } }))
+  const record = query.data
+  usePageTitle(record ? record.translations[0]?.name || record.publicId : null)
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
   if (!query.data) return <Skeleton className="h-48 w-full" />
   return <EditForm key={query.data.publicId} collection={query.data} />

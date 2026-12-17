@@ -5,6 +5,7 @@ import { rpc } from "../../lib/api"
 import { apiErrorCode, toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import type { FacetValueRef } from "../facets/facetsForm"
+import { usePageTitle } from "../shell/usePageTitle"
 import { ConflictPanel } from "./ConflictPanel"
 import { DigitalFiles } from "./DigitalFiles"
 import { DuplicateProductButton } from "./DuplicateProductButton"
@@ -30,6 +31,7 @@ import { VariantsTable } from "./VariantsTable"
 
 export function ProductEdit({ id }: { id: string }) {
   const query = useQuery(rpc.admin.products.get.queryOptions({ input: { publicId: id } }))
+  usePageTitle(query.data?.translations[0]?.name ?? null)
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
   if (!query.data) return <Skeleton className="h-48 w-full" />
   return (

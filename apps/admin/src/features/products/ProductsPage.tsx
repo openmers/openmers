@@ -41,12 +41,29 @@ type Row = {
   status: ProductStatus
   updatedAt: number
   hasUnpricedVariant?: boolean
+  thumbnailUrl?: string | null
 }
 
 const ALL = "all"
 
 const column = createDataTableColumnHelper<Row>()
 const columns = [
+  column.display({
+    id: "thumbnail",
+    header: "Image",
+    cell: ({ row }) => (
+      <div className="size-10 overflow-hidden rounded-md border border-border bg-muted">
+        {row.original.thumbnailUrl ? (
+          <img
+            src={row.original.thumbnailUrl}
+            alt=""
+            loading="lazy"
+            className="size-full object-cover"
+          />
+        ) : null}
+      </div>
+    ),
+  }),
   column.accessor("name", { header: "Name" }),
   column.accessor("slug", { header: "Slug" }),
   column.accessor("status", {

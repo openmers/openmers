@@ -184,3 +184,56 @@ describe("listProducts unpriced variant flag", () => {
     expect(page.items.map((item) => item.hasUnpricedVariant)).toEqual([false])
   })
 })
+
+describe("listProducts thumbnailUrl", () => {
+  it("returns the first ready public asset in the channel and null otherwise", async () => {
+    const { conn, channel, ctxFor } = await prepare()
+    const main = await channel("chn_main")
+    const other = await channel("chn_other")
+    const mainCtx = ctxFor(main)
+    const create = (slug: string, sku: string) =>
+      createProduct(mainCtx, {
+        translations: [{ lang: "en", name: slug, slug }],
+        variants: [{ sku, taxCategoryCode: "standard" }],
+      })
+    const withAsset = await create("with-asset", "SKU-A")
+    const noAsset = await create("no-asset", "SKU-B")
+    const otherAsset = await create("other-asset", "SKU-C")
+
+    const idOf = (table: string, publicId: string) =>
+      conn.prepare(`SELECT id FROM ${table} WHERE public_id = ?`).pluck().get(publicId) as number
+    const addMedia = (publicId: string, key: string, channelId: number) => {
+      conn
+        .prepare(
+          "INSERT INTO media (public_id, status, bucket, key, created_at, updated_at) VALUES (?, 'ready', 'public', ?, ?, ?)",
+        )
+        .run(publicId, key, NOW, NOW)
+      const mediaId = idOf("media", publicId)
+      conn
+        .prepare("INSERT INTO media_channels (media_id, channel_id, created_at) VALUES (?, ?, ?)")
+        .run(mediaId, channelId, NOW)
+      return mediaId
+    }
+    const attach = (productPublicId: string, assetId: number, position: number) => {
+      conn
+        .prepare(
+          "INSERT INTO product_assets (product_id, asset_id, position, created_at) VALUES (?, ?, ?, ?)",
+        )
+        .run(idOf("products", productPublicId), assetId, position, NOW)
+    }
+
+    const later = addMedia("med_later", "later.jpg", main.id)
+    const first = addMedia("med_first", "first.jpg", main.id)
+    attach(withAsset.publicId, later, 1)
+    attach(withAsset.publicId, first, 0)
+    const foreign = addMedia("med_foreign", "foreign.jpg", other.id)
+    attach(otherAsset.publicId, foreign, 0)
+
+    const page = await listProducts(mainCtx, { limit: 100 })
+    const thumb = (publicId: string) =>
+      page.items.find((item) => item.publicId === publicId)?.thumbnailUrl
+    expect(thumb(withAsset.publicId)).toBe("https://media.test/first.jpg")
+    expect(thumb(noAsset.publicId)).toBeNull()
+    expect(thumb(otherAsset.publicId)).toBeNull()
+  })
+})

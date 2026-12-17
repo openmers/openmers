@@ -1,4 +1,12 @@
-import { prices, products, productTranslations, productVariants } from "@openmers/db"
+import {
+  media,
+  mediaChannels,
+  prices,
+  productAssets,
+  products,
+  productTranslations,
+  productVariants,
+} from "@openmers/db"
 import { and, desc, eq, inArray, isNull, lt, notExists, or, type SQL, sql } from "drizzle-orm"
 import { type Db, inChunks } from "../../../../platform"
 import { allowAllScope, type CompiledScope, withScope } from "../../../auth"
@@ -25,6 +33,8 @@ export type ProductListItem = {
   slug: string
   /** True when at least one active variant has no price in the channel's default list. */
   hasUnpricedVariant: boolean
+  /** URL of the product's first ready, public asset in this channel; null when it has none. */
+  thumbnailUrl: string | null
 }
 
 export const PRODUCT_PAGE_DEFAULT = 50
@@ -120,6 +130,38 @@ export function unpricedVariantProductIdsQuery(
     .groupBy(productVariants.productId)
 }
 
+/**
+ * First ready, public asset key per product for the page's ids, one query per chunk. Channel-linked
+ * media only, mirroring the admin media library; ordered by position, then id.
+ */
+async function firstAssetKeys(
+  db: Db,
+  channelId: number,
+  productIds: number[],
+): Promise<Map<number, string>> {
+  const rows = await inChunks(productIds, (chunk) =>
+    db
+      .select({ productId: productAssets.productId, key: media.key })
+      .from(productAssets)
+      .innerJoin(media, eq(media.id, productAssets.assetId))
+      .innerJoin(
+        mediaChannels,
+        and(eq(mediaChannels.mediaId, media.id), eq(mediaChannels.channelId, channelId)),
+      )
+      .where(
+        and(
+          inArray(productAssets.productId, chunk),
+          eq(media.status, "ready"),
+          eq(media.bucket, "public"),
+        ),
+      )
+      .orderBy(productAssets.productId, productAssets.position, productAssets.id),
+  )
+  const out = new Map<number, string>()
+  for (const row of rows) if (!out.has(row.productId)) out.set(row.productId, row.key)
+  return out
+}
+
 /** The page's product ids that have an unpriced active variant; one query per page. */
 async function unpricedProductIds(
   db: Db,
@@ -155,10 +197,12 @@ export async function listProducts(
   )
 
   const unpriced = await unpricedProductIds(db, ctx.channel.defaultPriceListId, ids)
+  const thumbKeys = await firstAssetKeys(db, ctx.channel.id, ids)
 
   const items = page.map((row) => {
     const forProduct = translations.filter((t) => t.productId === row.id)
     const chosen = forProduct.find((t) => t.lang === ctx.lang) ?? forProduct[0]
+    const key = thumbKeys.get(row.id)
     return {
       publicId: row.publicId,
       version: row.version,
@@ -168,6 +212,7 @@ export async function listProducts(
       name: chosen?.name ?? "",
       slug: chosen?.slug ?? "",
       hasUnpricedVariant: unpriced.has(row.id),
+      thumbnailUrl: key === undefined ? null : ctx.platform.storage.url(key),
     }
   })
   const last = page.at(-1)

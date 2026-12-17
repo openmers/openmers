@@ -1,3 +1,4 @@
+import { memoryStorage } from "@openmers/core"
 import { createAdminUser } from "@openmers/test-utils"
 import { describe, expect, it } from "vitest"
 import { rpcTestClient } from "../../rpc/__testing__/hc"
@@ -156,5 +157,54 @@ describe("admin product endpoints", () => {
       json: { publicId: last.publicId, productPublicId, version: 0 },
     })
     expect(refused.status).toBe(400)
+  })
+
+  it("list returns a thumbnail URL for a product with an asset and null without", async () => {
+    const h = await harness({ storage: memoryStorage() })
+    const cookie = await setupAndLogin(h)
+    h.setup()
+    const products = rpcTestClient(h.app, HOST, cookie).admin.products
+    const create = async (slug: string) =>
+      (
+        (await (
+          await products.create.$post({
+            json: {
+              ...PRODUCT,
+              translations: [{ lang: "en", name: slug, slug }],
+              variants: PRODUCT.variants.map((v, i) => ({ ...v, sku: `${slug}-${i}` })),
+            },
+          })
+        ).json()) as { publicId: string }
+      ).publicId
+    const withAsset = await create("with-asset")
+    const withoutAsset = await create("without-asset")
+
+    const conn = h.sqlite.write
+    conn
+      .prepare(
+        "INSERT INTO media (public_id, status, bucket, key, created_at, updated_at) VALUES ('med_thumb', 'ready', 'public', 'thumb.jpg', ?, ?)",
+      )
+      .run(NOW, NOW)
+    const mediaId = conn.prepare("SELECT id FROM media WHERE public_id = 'med_thumb'").pluck().get()
+    const channelId = conn
+      .prepare("SELECT id FROM channels WHERE public_id = 'chn_main'")
+      .pluck()
+      .get()
+    conn
+      .prepare("INSERT INTO media_channels (media_id, channel_id, created_at) VALUES (?, ?, ?)")
+      .run(mediaId, channelId, NOW)
+    conn
+      .prepare(
+        "INSERT INTO product_assets (product_id, asset_id, position, created_at) VALUES ((SELECT id FROM products WHERE public_id = ?), ?, 0, ?)",
+      )
+      .run(withAsset, mediaId, NOW)
+
+    const listed = (await (await products.list.$post({ json: { limit: 10 } })).json()) as {
+      items: { publicId: string; thumbnailUrl: string | null }[]
+    }
+    const thumb = (publicId: string) =>
+      listed.items.find((item) => item.publicId === publicId)?.thumbnailUrl
+    expect(thumb(withAsset)).toContain("thumb.jpg")
+    expect(thumb(withoutAsset)).toBeNull()
   })
 })

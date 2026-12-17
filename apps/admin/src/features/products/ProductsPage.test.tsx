@@ -63,6 +63,29 @@ describe("ProductsPage", () => {
     )
   })
 
+  it("renders a thumbnail image or a placeholder box in the image column", async () => {
+    mockApi({
+      "admin.me": me(["products:read"]),
+      "admin.products.list": () => ({
+        items: [{ ...product(1), thumbnailUrl: "https://cdn.test/p1.jpg" }, product(2)],
+        nextCursor: null,
+      }),
+    })
+    renderApp("/products?embedded=1")
+
+    const firstRow = (await screen.findByRole("cell", { name: "Product 1" })).closest("tr")
+    const img = firstRow?.querySelector("img")
+    expect(img).toHaveAttribute("src", "https://cdn.test/p1.jpg")
+    expect(img).toHaveAttribute("alt", "")
+    expect(img).toHaveAttribute("loading", "lazy")
+    expect(img).toHaveClass("object-cover")
+    expect(firstRow?.querySelector("div.size-10.rounded-md")).not.toBeNull()
+
+    const secondRow = (await screen.findByRole("cell", { name: "Product 2" })).closest("tr")
+    expect(secondRow?.querySelector("img")).toBeNull()
+    expect(secondRow?.querySelector("div.size-10.rounded-md")).not.toBeNull()
+  })
+
   it("shows a No price badge only for products with an unpriced variant", async () => {
     mockApi({
       "admin.me": me(["products:read"]),

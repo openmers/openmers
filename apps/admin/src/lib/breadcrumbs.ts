@@ -1,0 +1,65 @@
+import { type NavItem, navItems, SETTINGS_GROUP } from "./nav"
+
+export type Crumb = { label: string; to?: string }
+
+type Entry = { item: NavItem; parent?: NavItem }
+
+const isSettingsItem = (item: NavItem) => item.group === SETTINGS_GROUP
+
+const flatNav = (items: NavItem[], parent?: NavItem): Entry[] =>
+  items.flatMap((item) => [
+    { item, parent },
+    ...(item.children ? flatNav(item.children, item) : []),
+  ])
+
+const matchesPath = (to: string, pathname: string) =>
+  pathname === to || pathname.startsWith(`${to}/`)
+
+function decodeSegment(segment: string): string {
+  try {
+    return decodeURIComponent(segment)
+  } catch {
+    return segment
+  }
+}
+
+/** Breadcrumb trail for the current path, using the nav tree and an optional page title for detail records. */
+export function buildBreadcrumbs(pathname: string, title?: string): Crumb[] {
+  const clean = (pathname.split(/[?#]/)[0] || "/").replace(/\/+$/, "") || "/"
+  const entries = flatNav(navItems)
+  let best: Entry | undefined
+  for (const entry of entries) {
+    if (!matchesPath(entry.item.to, clean)) continue
+    if (!best || entry.item.to.length > best.item.to.length) best = entry
+  }
+
+  if (best && isSettingsItem(best.item)) {
+    const firstSettings = navItems.find(isSettingsItem)
+    return [
+      { label: SETTINGS_GROUP, to: firstSettings?.to ?? "/settings/store" },
+      { label: best.item.label },
+    ]
+  }
+
+  if (!best) {
+    const last = clean.split("/").filter(Boolean).at(-1)
+    return [{ label: last ? decodeSegment(last) : SETTINGS_GROUP }]
+  }
+
+  const { item, parent } = best
+  const rest = clean.slice(item.to.length).replace(/^\/+/, "")
+  const isDetail = rest.length > 0
+  const recordLabel = title?.trim() || (rest === "new" ? "New" : decodeSegment(rest))
+
+  if (parent) {
+    if (!isDetail) return [{ label: parent.label, to: parent.to }, { label: item.label }]
+    return [
+      { label: parent.label, to: parent.to },
+      { label: item.label, to: item.to },
+      { label: recordLabel },
+    ]
+  }
+
+  if (!isDetail) return [{ label: item.label }]
+  return [{ label: item.label, to: item.to }, { label: recordLabel }]
+}

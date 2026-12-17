@@ -18,6 +18,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate, formatMoney } from "../../lib/format"
 import { statusLabel } from "../../lib/statusLabel"
+import { usePageTitle } from "../shell/usePageTitle"
 import { DocumentsSection } from "./DocumentsSection"
 import { DownloadsSection } from "./DownloadsSection"
 import { EditItemsPanel } from "./EditItemsPanel"
@@ -32,6 +33,7 @@ import { ReturnsPanel } from "./ReturnsPanel"
 /** Order view with its money actions (cancel, capture), notes, documents and fulfillment. */
 export function OrderDetail({ id }: { id: string }) {
   const query = useQuery(rpc.admin.orders.get.queryOptions({ input: { id } }))
+  usePageTitle(query.data ? `#${query.data.order.number}` : null)
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
   if (!query.data) return <Skeleton className="h-48 w-full" />
 
