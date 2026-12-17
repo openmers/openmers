@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
+import { agentTool } from "../shared/agentTool"
 
 // Agent chat (07-istemciler/05-agentic-builder §8, §10): the loop runs on the server; the browser starts it
 // with `send`, follows it through `events` and reloads persisted state with `sessions.get` on reconnect.
@@ -133,6 +134,34 @@ export const adminAgentApprove = adminProcedure("agent:use")
   )
   .output(z.object({ ok: z.literal(true) }))
 
+const usageSchema = z.object({
+  /** Prompt + completion tokens used today (UTC) in the request channel. */
+  used: z.number().int(),
+  /** Daily token limit; 0 = unlimited. */
+  limit: z.number().int(),
+})
+
+export const adminAgentUsageGet = adminProcedure("settings:read")
+  .meta(
+    agentTool({
+      name: "agent_usage_get",
+      risk: "read",
+      summary: "Read today's agent token usage and daily limit for this channel.",
+    }),
+  )
+  .output(usageSchema)
+
+export const adminAgentUsageSetLimit = adminProcedure("settings:write")
+  .meta(
+    agentTool({
+      name: "agent_usage_set_limit",
+      risk: "write",
+      summary: "Set the channel's daily agent token limit (0 = unlimited).",
+    }),
+  )
+  .input(z.object({ limit: z.number().int().min(0).max(1_000_000_000_000) }))
+  .output(usageSchema)
+
 export const adminAgent = {
   status: adminAgentStatus,
   sessions: {
@@ -144,4 +173,5 @@ export const adminAgent = {
   events: adminAgentEvents,
   undo: adminAgentUndo,
   approve: adminAgentApprove,
+  usage: { get: adminAgentUsageGet, setLimit: adminAgentUsageSetLimit },
 }

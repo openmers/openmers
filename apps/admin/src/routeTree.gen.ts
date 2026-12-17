@@ -45,6 +45,7 @@ import { Route as AppPromotionsPromotionIdRouteImport } from './routes/_app/prom
 import { Route as AppPromotionsNewRouteImport } from './routes/_app/promotions/new'
 import { Route as AppReturnsIndexRouteImport } from './routes/_app/returns/index'
 import { Route as AppSettingsAgentMemoryRouteImport } from './routes/_app/settings/agent-memory'
+import { Route as AppSettingsAgentUsageRouteImport } from './routes/_app/settings/agent-usage'
 import { Route as AppSettingsAuditRouteImport } from './routes/_app/settings/audit'
 import { Route as AppSettingsBackInStockRouteImport } from './routes/_app/settings/back-in-stock'
 import { Route as AppSettingsCartReminderRouteImport } from './routes/_app/settings/cart-reminder'
@@ -265,6 +266,11 @@ const AppReturnsIndexRoute = AppReturnsIndexRouteImport.update({
 const AppSettingsAgentMemoryRoute = AppSettingsAgentMemoryRouteImport.update({
   id: '/settings/agent-memory',
   path: '/settings/agent-memory',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsAgentUsageRoute = AppSettingsAgentUsageRouteImport.update({
+  id: '/settings/agent-usage',
+  path: '/settings/agent-usage',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSettingsAuditRoute = AppSettingsAuditRouteImport.update({
@@ -510,6 +516,7 @@ export interface FileRoutesByFullPath {
   '/promotions/$promotionId': typeof AppPromotionsPromotionIdRoute
   '/promotions/new': typeof AppPromotionsNewRoute
   '/settings/agent-memory': typeof AppSettingsAgentMemoryRoute
+  '/settings/agent-usage': typeof AppSettingsAgentUsageRoute
   '/settings/audit': typeof AppSettingsAuditRoute
   '/settings/back-in-stock': typeof AppSettingsBackInStockRoute
   '/settings/cart-reminder': typeof AppSettingsCartReminderRoute
@@ -587,6 +594,7 @@ export interface FileRoutesByTo {
   '/promotions/$promotionId': typeof AppPromotionsPromotionIdRoute
   '/promotions/new': typeof AppPromotionsNewRoute
   '/settings/agent-memory': typeof AppSettingsAgentMemoryRoute
+  '/settings/agent-usage': typeof AppSettingsAgentUsageRoute
   '/settings/audit': typeof AppSettingsAuditRoute
   '/settings/back-in-stock': typeof AppSettingsBackInStockRoute
   '/settings/cart-reminder': typeof AppSettingsCartReminderRoute
@@ -667,6 +675,7 @@ export interface FileRoutesById {
   '/_app/promotions/$promotionId': typeof AppPromotionsPromotionIdRoute
   '/_app/promotions/new': typeof AppPromotionsNewRoute
   '/_app/settings/agent-memory': typeof AppSettingsAgentMemoryRoute
+  '/_app/settings/agent-usage': typeof AppSettingsAgentUsageRoute
   '/_app/settings/audit': typeof AppSettingsAuditRoute
   '/_app/settings/back-in-stock': typeof AppSettingsBackInStockRoute
   '/_app/settings/cart-reminder': typeof AppSettingsCartReminderRoute
@@ -746,6 +755,7 @@ export interface FileRouteTypes {
     | '/promotions/$promotionId'
     | '/promotions/new'
     | '/settings/agent-memory'
+    | '/settings/agent-usage'
     | '/settings/audit'
     | '/settings/back-in-stock'
     | '/settings/cart-reminder'
@@ -823,6 +833,7 @@ export interface FileRouteTypes {
     | '/promotions/$promotionId'
     | '/promotions/new'
     | '/settings/agent-memory'
+    | '/settings/agent-usage'
     | '/settings/audit'
     | '/settings/back-in-stock'
     | '/settings/cart-reminder'
@@ -902,6 +913,7 @@ export interface FileRouteTypes {
     | '/_app/promotions/$promotionId'
     | '/_app/promotions/new'
     | '/_app/settings/agent-memory'
+    | '/_app/settings/agent-usage'
     | '/_app/settings/audit'
     | '/_app/settings/back-in-stock'
     | '/_app/settings/cart-reminder'
@@ -1219,6 +1231,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsAgentMemoryRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/agent-usage': {
+      id: '/_app/settings/agent-usage'
+      path: '/settings/agent-usage'
+      fullPath: '/settings/agent-usage'
+      preLoaderRoute: typeof AppSettingsAgentUsageRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/audit': {
       id: '/_app/settings/audit'
       path: '/settings/audit'
@@ -1528,6 +1547,7 @@ interface AppRouteChildren {
   AppPromotionsPromotionIdRoute: typeof AppPromotionsPromotionIdRoute
   AppPromotionsNewRoute: typeof AppPromotionsNewRoute
   AppSettingsAgentMemoryRoute: typeof AppSettingsAgentMemoryRoute
+  AppSettingsAgentUsageRoute: typeof AppSettingsAgentUsageRoute
   AppSettingsAuditRoute: typeof AppSettingsAuditRoute
   AppSettingsBackInStockRoute: typeof AppSettingsBackInStockRoute
   AppSettingsCartReminderRoute: typeof AppSettingsCartReminderRoute
@@ -1599,6 +1619,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppPromotionsPromotionIdRoute: AppPromotionsPromotionIdRoute,
   AppPromotionsNewRoute: AppPromotionsNewRoute,
   AppSettingsAgentMemoryRoute: AppSettingsAgentMemoryRoute,
+  AppSettingsAgentUsageRoute: AppSettingsAgentUsageRoute,
   AppSettingsAuditRoute: AppSettingsAuditRoute,
   AppSettingsBackInStockRoute: AppSettingsBackInStockRoute,
   AppSettingsCartReminderRoute: AppSettingsCartReminderRoute,

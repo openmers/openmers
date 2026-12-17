@@ -107,6 +107,7 @@ export const errorStatusMap: Record<string, number> = {
   COMPANY_ORDER_NOT_ALLOWED: 403,
   DOMAIN_LOCKED: 409,
   RATE_LIMITED: 429,
+  TOO_MANY: 429,
   INTERNAL: 500,
 }
 

@@ -30,8 +30,7 @@ import {
   Warehouse,
 } from "@openmers/ui/icons"
 
-/** Sidebar entry; `permission` hides it when the admin lacks it (the API still enforces). */
-/** `group` titles a run of entries; "Settings" entries live in their own panel, not the main sidebar. */
+/** Sidebar entry; `permission` hides it when missing (API enforces); `group` titles a run of entries. */
 export type NavItem = {
   to: string
   label: string
@@ -184,6 +183,13 @@ export const navItems: NavItem[] = [
     permission: "agent:use",
     group: "Settings",
     icon: ScrollText,
+  },
+  {
+    to: "/settings/agent-usage",
+    label: "AI usage",
+    permission: "settings:read",
+    group: "Settings",
+    icon: Activity,
   },
   {
     to: "/settings/back-in-stock",

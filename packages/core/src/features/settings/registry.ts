@@ -38,7 +38,9 @@ export class SettingError extends DomainError<SettingErrorCode> {
 }
 
 // Secrets live in the vault (07-yapilandirma "Settings store"); a key carrying these names cannot be a setting.
-const SECRET_LIKE = /(secret|password|passwd|token|api[_-]?key|private[_-]?key|credential)/i
+// A `token_limit` key is a numeric quota, not a credential.
+const SECRET_LIKE =
+  /(secret|password|passwd|token(?!_limit\b)|api[_-]?key|private[_-]?key|credential)/i
 
 export function looksLikeSecret(key: string): boolean {
   return SECRET_LIKE.test(key)

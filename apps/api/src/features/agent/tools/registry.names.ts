@@ -8,6 +8,8 @@ export const EXPECTED_TOOL_NAMES = [
   "agent_memory_delete",
   "agent_memory_list",
   "agent_memory_update",
+  "agent_usage_get",
+  "agent_usage_set_limit",
   "apiKeys_create",
   "apiKeys_list",
   "apiKeys_revoke",

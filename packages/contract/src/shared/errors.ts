@@ -13,6 +13,8 @@ export const errorCodes = [
   "NOT_FOUND",
   "CONFLICT",
   "RATE_LIMITED",
+  /** A daily usage quota is exhausted; the message names the limit. */
+  "TOO_MANY",
   "CHANNEL_UNKNOWN",
   "INSUFFICIENT_STOCK",
   "IDEMPOTENCY_MISMATCH",

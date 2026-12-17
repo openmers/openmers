@@ -16,6 +16,7 @@ const messages: Record<ApiErrorCode, string> = {
   NOT_FOUND: "The record was not found.",
   CONFLICT: "The record was changed by someone else. Reload and try again.",
   RATE_LIMITED: "Too many requests. Wait a moment and try again.",
+  TOO_MANY: "Daily AI limit reached",
   CHANNEL_UNKNOWN: "The selected channel is unknown.",
   INSUFFICIENT_STOCK: "Not enough stock.",
   IDEMPOTENCY_MISMATCH: "This request was already sent with different data.",

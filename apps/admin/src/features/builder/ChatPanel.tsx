@@ -11,6 +11,7 @@ import {
 } from "@openmers/ui"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
+import { toApiError } from "../../lib/apiError"
 import { Transcript } from "./Transcript"
 import { useAgent } from "./useAgent"
 
@@ -143,7 +144,7 @@ export function ChatPanel({ sessionId }: { sessionId?: string }) {
         )}
         {agent.send.isError && (
           <Alert variant="error">
-            <Text size="small">The message could not be sent.</Text>
+            <Text size="small">{toApiError(agent.send.error).message}</Text>
           </Alert>
         )}
       </div>

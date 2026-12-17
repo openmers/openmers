@@ -3,10 +3,12 @@ import {
   appendAgentMessage,
   appendAgentNote,
   createAgentSession,
+  getAgentUsageSummary,
   listAgentMessages,
   listAgentSessions,
   listAgentToolCalls,
   lockAgentSession,
+  setAgentDailyTokenLimit,
   setAgentSessionModel,
 } from "@openmers/core"
 import { Hono } from "hono"
@@ -19,6 +21,7 @@ import {
 import { undoCheckpoint, undoLine } from "../../features/agent/undo"
 import { fromContract, guardOf } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
+import { auditActorOf } from "../auditActor"
 import { approve } from "./approve"
 import { streamEvents } from "./events"
 import { adminId, invokerFor, ownSession, startLoop } from "./support"
@@ -32,6 +35,8 @@ const send = fromContract(agent.send)
 const events = fromContract(agent.events)
 const undo = fromContract(agent.undo)
 const approveRoute = fromContract(agent.approve)
+const usageGet = guardOf(agent.usage.get)
+const usageSetLimit = fromContract(agent.usage.setLimit)
 
 /**
  * Agent chat (`/rpc/admin/agent/*`): the loop runs on the server; the browser starts it with `send`,
@@ -94,6 +99,10 @@ export const agentRoutes = new Hono<RpcEnv>()
       throw new RpcError("INVALID_INPUT", { message: "unknown model" })
     }
     const session = await ownSession(context, input.sessionId)
+    const usage = await getAgentUsageSummary(context.platform, context.ctx.channel.id, Date.now())
+    if (usage.limit > 0 && usage.used >= usage.limit) {
+      throw new RpcError("TOO_MANY", { message: "Daily AI limit reached" })
+    }
     // A user message between a tool call and its result would break the provider history.
     if (session.status === "awaiting_approval") {
       throw new RpcError("CONFLICT", { message: "approve or reject the pending action first" })
@@ -151,3 +160,20 @@ export const agentRoutes = new Hono<RpcEnv>()
   .post("/approve", approveRoute.guard, approveRoute.input, async (c) =>
     c.json(await approve(c.var.rpc, c.req.valid("json")), 200),
   )
+  .post("/usage/get", usageGet, async (c) => {
+    const rpc = c.var.rpc
+    return c.json(await getAgentUsageSummary(rpc.platform, rpc.ctx.channel.id, Date.now()), 200)
+  })
+  .post("/usage/setLimit", usageSetLimit.guard, usageSetLimit.input, async (c) => {
+    const rpc = c.var.rpc
+    const now = Date.now()
+    const { limit } = c.req.valid("json")
+    const usage = await setAgentDailyTokenLimit(
+      rpc.platform,
+      rpc.ctx.channel.id,
+      limit,
+      now,
+      auditActorOf(rpc.ctx.actor),
+    )
+    return c.json(usage, 200)
+  })
