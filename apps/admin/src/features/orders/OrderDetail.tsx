@@ -18,6 +18,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate, formatMoney } from "../../lib/format"
 import { statusLabel } from "../../lib/statusLabel"
+import { PageContainer } from "../shell/PageContainer"
 import { usePageTitle } from "../shell/usePageTitle"
 import { DocumentsSection } from "./DocumentsSection"
 import { DownloadsSection } from "./DownloadsSection"
@@ -48,7 +49,7 @@ export function OrderDetail({ id }: { id: string }) {
   ]
 
   return (
-    <div className="flex flex-col gap-4">
+    <PageContainer>
       <Container className="flex flex-wrap items-center gap-3">
         <Heading level="h1">Order {order.number}</Heading>
         <Badge size="2xsmall">{statusLabel(order.state)}</Badge>
@@ -148,6 +149,6 @@ export function OrderDetail({ id }: { id: string }) {
       <FulfillmentPanel orderId={order.id} lines={order.lines} />
       <ReturnsPanel orderId={order.id} lines={order.lines} currency={order.currency} />
       <OrderSteps orderId={order.id} />
-    </div>
+    </PageContainer>
   )
 }

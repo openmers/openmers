@@ -5,6 +5,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { sameChannels } from "../channels/channelIds"
+import { PageContainer } from "../shell/PageContainer"
 import { DuplicatePageButton } from "./DuplicatePageButton"
 import { PageDelete } from "./PageDelete"
 import { PageForm } from "./PageForm"
@@ -77,7 +78,7 @@ function EditForm({ page }: { page: PageDetail }) {
   })
 
   return (
-    <div className="flex flex-col gap-4">
+    <PageContainer>
       <Container className="flex flex-wrap items-center justify-between gap-3">
         <Heading level="h1">{values.translations[0]?.title || base.publicId}</Heading>
         {canSave ? (
@@ -99,6 +100,6 @@ function EditForm({ page }: { page: PageDetail }) {
         onChange={setValues}
         onSubmit={() => save.mutate()}
       />
-    </div>
+    </PageContainer>
   )
 }

@@ -193,4 +193,35 @@ describe("Sidebar", () => {
       expect(within(panel).queryByRole("heading", { name: heading })).not.toBeInTheDocument()
     }
   })
+
+  it("keeps the Settings top block fixed while only the settings list scrolls", async () => {
+    mockApi({ "admin.me": me(["channels:read", "audit:read"]) })
+    renderApp("/settings/channels?embedded=1")
+
+    const panel = await screen.findByRole("navigation", { name: "Settings" })
+    const scroll = within(panel).getByTestId("settings-nav-scroll")
+    expect(scroll).toHaveClass(
+      "overflow-y-auto",
+      "[scrollbar-width:thin]",
+      "[scrollbar-color:var(--color-nav-active)_transparent]",
+    )
+    expect(scroll).toContainElement(within(panel).getByRole("link", { name: "Channels" }))
+    expect(scroll).not.toContainElement(within(panel).getByLabelText("Filter settings"))
+    expect(scroll).not.toContainElement(within(panel).getByRole("link", { name: "Back to home" }))
+  })
+
+  it("keeps the main sidebar brand and search fixed while the nav list scrolls", async () => {
+    mockApi({ "admin.me": me(["orders:read", "channels:read"]) })
+    renderApp("/home?embedded=1")
+
+    const nav = await screen.findByRole("navigation", { name: "Main" })
+    const scroll = within(nav).getByTestId("main-nav-scroll")
+    expect(scroll).toHaveClass(
+      "overflow-y-auto",
+      "[scrollbar-width:thin]",
+      "[scrollbar-color:var(--color-nav-active)_transparent]",
+    )
+    expect(scroll).toContainElement(within(nav).getByRole("link", { name: "Orders" }))
+    expect(scroll).not.toContainElement(within(nav).getByRole("button", { name: "Search" }))
+  })
 })

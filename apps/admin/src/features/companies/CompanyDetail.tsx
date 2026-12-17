@@ -4,6 +4,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { apiErrorCode, toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { PageContainer } from "../shell/PageContainer"
 import { CompanyAddresses } from "./CompanyAddresses"
 import { CompanyFields } from "./CompanyFields"
 import { CompanyMembers } from "./CompanyMembers"
@@ -102,7 +103,7 @@ function EditCompany({ company }: { company: Detail }) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <PageContainer>
       <Container className="flex flex-wrap items-center gap-3">
         <Heading level="h1">{base.name}</Heading>
         {base.status === "pending" && canSave ? (
@@ -159,6 +160,6 @@ function EditCompany({ company }: { company: Detail }) {
       <CompanyFields values={values} errors={errors} canSave={canSave} update={update} />
       <CompanyMembers companyId={base.id} members={company.members} canWrite={canSave} />
       <CompanyAddresses companyId={base.id} addresses={company.addresses} canWrite={canSave} />
-    </div>
+    </PageContainer>
   )
 }

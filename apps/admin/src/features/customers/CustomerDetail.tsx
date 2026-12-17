@@ -30,6 +30,7 @@ import { customerWriteMessage, toApiError } from "../../lib/apiError"
 import { formatDate, formatMoney } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
 import { statusLabel } from "../../lib/statusLabel"
+import { PageContainer } from "../shell/PageContainer"
 import { usePageTitle } from "../shell/usePageTitle"
 import { CustomerBounceAction } from "./CustomerBounceAction"
 import { CustomerCredit } from "./CustomerCredit"
@@ -69,7 +70,7 @@ export function CustomerDetail({ id }: { id: string }) {
   ]
 
   return (
-    <div className="flex flex-col gap-4">
+    <PageContainer>
       <Container className="flex flex-wrap items-center gap-3">
         <Heading level="h1">{name}</Heading>
         <Badge size="2xsmall">{statusLabel(customer.state)}</Badge>
@@ -151,7 +152,7 @@ export function CustomerDetail({ id }: { id: string }) {
       </Container>
       <CustomerCredit customerId={customer.id} readOnly={!manageable} />
       <CustomerNotes customerId={customer.id} readOnly={!manageable} />
-    </div>
+    </PageContainer>
   )
 }
 

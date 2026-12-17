@@ -5,6 +5,7 @@ import { useEffect, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { PageContainer } from "../shell/PageContainer"
 import { PostForm } from "./PostForm"
 import {
   buildPostCreate,
@@ -88,7 +89,7 @@ export function PostCreate() {
   })
 
   return (
-    <div className="flex flex-col gap-4">
+    <PageContainer>
       <Container>
         <Heading level="h1">New post</Heading>
       </Container>
@@ -108,6 +109,6 @@ export function PostCreate() {
         onChange={setValues}
         onSubmit={() => create.mutate()}
       />
-    </div>
+    </PageContainer>
   )
 }

@@ -5,6 +5,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { PageContainer } from "../shell/PageContainer"
 import { ProductForm } from "./ProductForm"
 import {
   type CreateInput,
@@ -39,7 +40,7 @@ export function ProductCreate() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <PageContainer>
       <Container>
         <Heading level="h1">New product</Heading>
       </Container>
@@ -53,6 +54,6 @@ export function ProductCreate() {
         onSubmit={submit}
         taxCategories={categories.data?.items ?? []}
       />
-    </div>
+    </PageContainer>
   )
 }

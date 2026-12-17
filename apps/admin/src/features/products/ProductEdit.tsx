@@ -5,6 +5,7 @@ import { rpc } from "../../lib/api"
 import { apiErrorCode, toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import type { FacetValueRef } from "../facets/facetsForm"
+import { PageContainer } from "../shell/PageContainer"
 import { usePageTitle } from "../shell/usePageTitle"
 import { ConflictPanel } from "./ConflictPanel"
 import { DigitalFiles } from "./DigitalFiles"
@@ -35,7 +36,7 @@ export function ProductEdit({ id }: { id: string }) {
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
   if (!query.data) return <Skeleton className="h-48 w-full" />
   return (
-    <div className="flex flex-col gap-4">
+    <PageContainer>
       {/* Keyed so opening a copy (same route, new id) resets the form state. */}
       <EditForm key={query.data.publicId} product={query.data} />
       {/* Variant writes invalidate this query; the keyed form keeps its own state so edits survive. */}
@@ -49,7 +50,7 @@ export function ProductEdit({ id }: { id: string }) {
         .map((v) => (
           <DigitalFiles key={v.publicId} variantId={v.publicId} sku={v.sku} />
         ))}
-    </div>
+    </PageContainer>
   )
 }
 

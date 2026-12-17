@@ -5,6 +5,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { sameChannels } from "../channels/channelIds"
+import { PageContainer } from "../shell/PageContainer"
 import { usePageTitle } from "../shell/usePageTitle"
 import { CollectionDelete } from "./CollectionDelete"
 import { CollectionForm, type ParentOption } from "./CollectionForm"
@@ -118,7 +119,7 @@ function EditForm({ collection }: { collection: CollectionDetail }) {
   })
 
   return (
-    <div className="flex flex-col gap-4">
+    <PageContainer>
       <Container className="flex flex-wrap items-center justify-between gap-3">
         <Heading level="h1">{values.translations[0]?.name || base.publicId}</Heading>
         <div className="flex items-center gap-2">
@@ -159,6 +160,6 @@ function EditForm({ collection }: { collection: CollectionDetail }) {
           onSaved={(productPublicIds) => setBase((current) => ({ ...current, productPublicIds }))}
         />
       </Container>
-    </div>
+    </PageContainer>
   )
 }

@@ -5,6 +5,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { PageContainer } from "../shell/PageContainer"
 import { TagForm } from "./TagForm"
 import { buildTagCreate, emptyTag, type TagErrors, type TagFormValues } from "./tagsForm"
 
@@ -31,7 +32,7 @@ export function TagCreate() {
   })
 
   return (
-    <div className="flex flex-col gap-4">
+    <PageContainer>
       <Container>
         <Heading level="h1">New tag</Heading>
       </Container>
@@ -44,6 +45,6 @@ export function TagCreate() {
         onChange={setValues}
         onSubmit={() => create.mutate()}
       />
-    </div>
+    </PageContainer>
   )
 }

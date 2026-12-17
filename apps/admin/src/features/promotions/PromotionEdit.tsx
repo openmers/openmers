@@ -4,6 +4,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { apiErrorCode, toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { PageContainer } from "../shell/PageContainer"
 import { DuplicatePromotionButton } from "./DuplicatePromotionButton"
 import { PromotionDelete } from "./PromotionDelete"
 import { PromotionForm } from "./PromotionForm"
@@ -90,7 +91,7 @@ function EditForm({ promotion }: { promotion: PromotionDetail }) {
   const channelOptions = canReadChannels ? channels.data : undefined
 
   return (
-    <div className="flex flex-col gap-4">
+    <PageContainer>
       <Container className="flex flex-wrap items-center justify-between gap-3">
         <Heading level="h1">{promotion.name}</Heading>
         {canSave ? (
@@ -121,6 +122,6 @@ function EditForm({ promotion }: { promotion: PromotionDetail }) {
         onSubmit={submit}
         channels={channelOptions}
       />
-    </div>
+    </PageContainer>
   )
 }

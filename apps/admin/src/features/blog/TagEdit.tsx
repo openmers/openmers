@@ -4,6 +4,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { PageContainer } from "../shell/PageContainer"
 import { TagDelete } from "./TagDelete"
 import { TagForm } from "./TagForm"
 import {
@@ -50,7 +51,7 @@ function EditForm({ tag }: { tag: PostTagDetail }) {
   })
 
   return (
-    <div className="flex flex-col gap-4">
+    <PageContainer>
       <Container className="flex flex-wrap items-center justify-between gap-3">
         <Heading level="h1">{values.translations[0]?.name || base.publicId}</Heading>
         {canSave ? <TagDelete publicId={base.publicId} version={base.version} /> : null}
@@ -64,6 +65,6 @@ function EditForm({ tag }: { tag: PostTagDetail }) {
         onChange={setValues}
         onSubmit={() => save.mutate()}
       />
-    </div>
+    </PageContainer>
   )
 }

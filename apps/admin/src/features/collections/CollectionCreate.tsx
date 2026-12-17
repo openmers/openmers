@@ -5,6 +5,7 @@ import { useEffect, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { PageContainer } from "../shell/PageContainer"
 import { CollectionForm, type ParentOption } from "./CollectionForm"
 import { CollectionRuleEditor } from "./CollectionRuleEditor"
 import {
@@ -78,7 +79,7 @@ export function CollectionCreate() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <PageContainer>
       <Container>
         <Heading level="h1">New collection</Heading>
       </Container>
@@ -104,6 +105,6 @@ export function CollectionCreate() {
           />
         }
       />
-    </div>
+    </PageContainer>
   )
 }

@@ -15,6 +15,7 @@ import { useEffect, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { PageContainer } from "../shell/PageContainer"
 import { PageForm } from "./PageForm"
 import {
   buildPageCreate,
@@ -97,7 +98,7 @@ export function PageCreate() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <PageContainer>
       <Container className="flex flex-col gap-3">
         <Heading level="h1">New page</Heading>
         {templates.data ? (
@@ -130,6 +131,6 @@ export function PageCreate() {
         onChange={setValues}
         onSubmit={() => create.mutate()}
       />
-    </div>
+    </PageContainer>
   )
 }

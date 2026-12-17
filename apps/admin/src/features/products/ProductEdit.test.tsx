@@ -70,6 +70,12 @@ async function openEditor(
 }
 
 describe("ProductEdit", () => {
+  it("renders the edit form inside the centered PageContainer wrapper", async () => {
+    const { title } = await openEditor(WRITE, {})
+    expect(title.closest(".max-w-3xl")).not.toBeNull()
+    expect(title.closest(".mx-auto")).not.toBeNull()
+  })
+
   it("saves with the loaded version and shows a success toast", async () => {
     const ok = () => ({ ok: true, publicId: "prod_1", version: 4 })
     const { api, title, user } = await openEditor(WRITE, { "admin.products.update": ok })

@@ -79,63 +79,68 @@ export function Sidebar() {
         <span className={cn("flex-1 text-left", label)}>Search</span>
         <Kbd className={cn("border-transparent bg-nav-hover text-nav-muted", label)}>Ctrl K</Kbd>
       </button>
-      {main.map((item, index) => (
-        <Fragment key={item.to}>
-          {item.group && item.group !== main[index - 1]?.group ? (
-            <Text
-              size="xsmall"
-              weight="plus"
-              className={cn("px-2 pt-4 pb-1 text-nav-muted", label)}
+      <div
+        data-testid="main-nav-scroll"
+        className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto [scrollbar-width:thin] [scrollbar-color:var(--color-nav-active)_transparent]"
+      >
+        {main.map((item, index) => (
+          <Fragment key={item.to}>
+            {item.group && item.group !== main[index - 1]?.group ? (
+              <Text
+                size="xsmall"
+                weight="plus"
+                className={cn("px-2 pt-4 pb-1 text-nav-muted", label)}
+              >
+                {item.group}
+              </Text>
+            ) : null}
+            <Tooltip
+              content={item.label}
+              side="right"
+              className={railTip}
+              disabled={!collapsed}
+              asChild
             >
-              {item.group}
-            </Text>
-          ) : null}
+              <Link
+                to={item.to}
+                activeOptions={{ exact: item.to === "/" }}
+                className={cn(railLink, collapsed && railDim)}
+              >
+                {item.icon ? <item.icon /> : null}
+                <span className={label}>{item.label}</span>
+              </Link>
+            </Tooltip>
+            {item.children && isOpen(item)
+              ? item.children.filter(visible).map((child) => (
+                  <Link
+                    key={child.to}
+                    to={child.to}
+                    className={cn(railLink, "pl-7", collapsed && "hidden")}
+                  >
+                    <span>{child.label}</span>
+                  </Link>
+                ))
+              : null}
+          </Fragment>
+        ))}
+        {firstSetting ? (
           <Tooltip
-            content={item.label}
+            content={SETTINGS_GROUP}
             side="right"
             className={railTip}
             disabled={!collapsed}
             asChild
           >
             <Link
-              to={item.to}
-              activeOptions={{ exact: item.to === "/" }}
-              className={cn(railLink, collapsed && railDim)}
+              to={firstSetting.to}
+              className={cn("mt-auto", railLink, collapsed && "bg-nav-active text-fg-on-color")}
             >
-              {item.icon ? <item.icon /> : null}
-              <span className={label}>{item.label}</span>
+              <Settings />
+              <span className={label}>{SETTINGS_GROUP}</span>
             </Link>
           </Tooltip>
-          {item.children && isOpen(item)
-            ? item.children.filter(visible).map((child) => (
-                <Link
-                  key={child.to}
-                  to={child.to}
-                  className={cn(railLink, "pl-7", collapsed && "hidden")}
-                >
-                  <span>{child.label}</span>
-                </Link>
-              ))
-            : null}
-        </Fragment>
-      ))}
-      {firstSetting ? (
-        <Tooltip
-          content={SETTINGS_GROUP}
-          side="right"
-          className={railTip}
-          disabled={!collapsed}
-          asChild
-        >
-          <Link
-            to={firstSetting.to}
-            className={cn("mt-auto", railLink, collapsed && "bg-nav-active text-fg-on-color")}
-          >
-            <Settings />
-            <span className={label}>{SETTINGS_GROUP}</span>
-          </Link>
-        </Tooltip>
-      ) : null}
+        ) : null}
+      </div>
       <GlobalSearch open={searchOpen} onOpenChange={setSearchOpen} />
     </nav>
   )
@@ -154,7 +159,7 @@ export function SettingsNav() {
   return (
     <nav
       aria-label={SETTINGS_GROUP}
-      className="flex w-60 shrink-0 flex-col gap-1 overflow-y-auto bg-nav p-2 text-nav-foreground"
+      className="flex w-60 shrink-0 flex-col gap-1 bg-nav p-2 text-nav-foreground"
     >
       <Link
         to="/home"
@@ -175,25 +180,30 @@ export function SettingsNav() {
           onChange={(event) => setFilter(event.target.value)}
         />
       </div>
-      {groupSettings(items).map((section) => (
-        <div key={section.title} className="flex flex-col gap-1">
-          <Text
-            size="xsmall"
-            weight="plus"
-            className="px-2 pt-3 pb-0.5 text-nav-muted"
-            role="heading"
-            aria-level={2}
-          >
-            {section.title}
-          </Text>
-          {section.items.map((item) => (
-            <Link key={item.to} to={item.to} className={railLink}>
-              {item.icon ? <item.icon /> : null}
-              {item.label}
-            </Link>
-          ))}
-        </div>
-      ))}
+      <div
+        data-testid="settings-nav-scroll"
+        className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto [scrollbar-width:thin] [scrollbar-color:var(--color-nav-active)_transparent]"
+      >
+        {groupSettings(items).map((section) => (
+          <div key={section.title} className="flex flex-col gap-1">
+            <Text
+              size="xsmall"
+              weight="plus"
+              className="px-2 pt-3 pb-0.5 text-nav-muted"
+              role="heading"
+              aria-level={2}
+            >
+              {section.title}
+            </Text>
+            {section.items.map((item) => (
+              <Link key={item.to} to={item.to} className={railLink}>
+                {item.icon ? <item.icon /> : null}
+                {item.label}
+              </Link>
+            ))}
+          </div>
+        ))}
+      </div>
     </nav>
   )
 }
