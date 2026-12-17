@@ -2,7 +2,7 @@ import { emailCampaigns } from "@openmers/db"
 import { eq, sql } from "drizzle-orm"
 import { type Platform, sqlStatement } from "../../platform"
 import { enqueueStatement } from "../outbox"
-import { toCampaignView } from "./read"
+import { deliveryCountsByCampaign, toCampaignView } from "./read"
 import { listCampaignRecipientEmails } from "./recipients"
 import { EmailCampaignError, type EmailCampaignView } from "./types"
 
@@ -57,8 +57,11 @@ export async function queueCampaign(
     .from(emailCampaigns)
     .where(eq(emailCampaigns.id, campaign.id))
     .limit(1)
+  const counts = updated
+    ? (await deliveryCountsByCampaign(p, [updated.publicId])).get(updated.publicId)
+    : undefined
   const view = updated
-    ? toCampaignView(updated)
+    ? toCampaignView(updated, counts)
     : {
         publicId: campaign.publicId,
         name: campaign.name,
@@ -66,6 +69,9 @@ export async function queueCampaign(
         body: campaign.body,
         status: "queued" as const,
         recipientCount: recipients.length,
+        pendingCount: 0,
+        sentCount: 0,
+        failedCount: 0,
         createdAt: campaign.createdAt,
         updatedAt: now,
       }

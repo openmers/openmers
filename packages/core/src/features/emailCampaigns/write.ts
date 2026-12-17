@@ -41,6 +41,9 @@ export async function createCampaign(
     body: row.body,
     status: row.status,
     recipientCount: row.recipientCount,
+    pendingCount: 0,
+    sentCount: 0,
+    failedCount: 0,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   }
@@ -94,7 +97,7 @@ export async function duplicateCampaign(
     updatedAt: now,
   }
   await p.db.insert(emailCampaigns).values(row)
-  return { ...row }
+  return { ...row, pendingCount: 0, sentCount: 0, failedCount: 0 }
 }
 
 export async function deleteCampaign(

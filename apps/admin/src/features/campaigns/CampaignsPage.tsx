@@ -27,6 +27,9 @@ export type Campaign = {
   body: string
   status: "draft" | "queued" | "sent"
   recipientCount: number
+  pendingCount: number
+  sentCount: number
+  failedCount: number
   createdAt: number
   updatedAt: number
 }
@@ -66,6 +69,7 @@ export function CampaignsPage() {
               <TableHeaderCell>Subject</TableHeaderCell>
               <TableHeaderCell>Status</TableHeaderCell>
               <TableHeaderCell className="text-right">Recipients</TableHeaderCell>
+              <TableHeaderCell>Delivery</TableHeaderCell>
               <TableHeaderCell>Updated</TableHeaderCell>
               {canWrite ? <TableHeaderCell /> : null}
             </TableRow>
@@ -77,6 +81,11 @@ export function CampaignsPage() {
                 <TableCell>{item.subject}</TableCell>
                 <TableCell className="capitalize">{item.status}</TableCell>
                 <TableCell className="text-right tabular-nums">{item.recipientCount}</TableCell>
+                <TableCell className="text-xs tabular-nums text-muted-foreground">
+                  {item.status === "queued"
+                    ? `${item.pendingCount} pending · ${item.sentCount} sent · ${item.failedCount} failed`
+                    : "—"}
+                </TableCell>
                 <TableCell>{formatDate(item.updatedAt)}</TableCell>
                 {canWrite ? (
                   <TableCell className="flex justify-end gap-2">

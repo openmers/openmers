@@ -10,6 +10,9 @@ export type EmailCampaignView = {
   body: string
   status: EmailCampaignStatus
   recipientCount: number
+  pendingCount: number
+  sentCount: number
+  failedCount: number
   createdAt: number
   updatedAt: number
 }

@@ -14,6 +14,9 @@ export const campaignSchema = z.object({
   body: z.string(),
   status: campaignStatusSchema,
   recipientCount: z.number().int(),
+  pendingCount: z.number().int(),
+  sentCount: z.number().int(),
+  failedCount: z.number().int(),
   createdAt: z.number().int(),
   updatedAt: z.number().int(),
 })
@@ -25,7 +28,13 @@ const campaignFields = {
 }
 
 export const adminCampaignsList = adminProcedure("customers:read")
-  .meta(agentTool({ risk: "read", summary: "List marketing email campaigns, newest first." }))
+  .meta(
+    agentTool({
+      risk: "read",
+      summary:
+        "List marketing email campaigns, newest first, with delivery outbox counts (pending, sent, failed).",
+    }),
+  )
   .output(z.object({ items: z.array(campaignSchema) }))
 
 export const adminCampaignsGet = adminProcedure("customers:read")

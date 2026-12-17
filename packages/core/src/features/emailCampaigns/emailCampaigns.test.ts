@@ -131,6 +131,42 @@ describe("email campaigns", () => {
     })
   })
 
+  it("counts outbox delivery status per queued campaign in the list", async () => {
+    const s = await setup()
+    for (let i = 0; i < 3; i++) {
+      const c = insertCustomer(s.conn, { channelIds: [s.channelId] })
+      grantMarketing(s, c.id)
+    }
+    const first = await createCampaign(s.platform, {
+      name: "First",
+      subject: "Hi",
+      body: "Body",
+      now: NOW,
+    })
+    const second = await createCampaign(s.platform, {
+      name: "Second",
+      subject: "Hi",
+      body: "Body",
+      now: NOW + 1,
+    })
+    await queueCampaign(s.platform, first.publicId, NOW + 2)
+    await queueCampaign(s.platform, second.publicId, NOW + 3)
+    const ids = (
+      s.conn.prepare("SELECT id, payload FROM outbox ORDER BY id").all() as {
+        id: number
+        payload: string
+      }[]
+    ).filter((r) => r.payload.includes(first.publicId))
+    const setStatus = s.conn.prepare("UPDATE outbox SET status = ? WHERE id = ?")
+    setStatus.run("sent", ids[0]?.id)
+    setStatus.run("failed", ids[1]?.id)
+    const listed = await listCampaigns(s.platform)
+    const a = listed.find((c) => c.publicId === first.publicId)
+    const b = listed.find((c) => c.publicId === second.publicId)
+    expect(a).toMatchObject({ pendingCount: 1, sentCount: 1, failedCount: 1 })
+    expect(b).toMatchObject({ pendingCount: 3, sentCount: 0, failedCount: 0 })
+  })
+
   it("previews recipient count and sample respecting consent and matching the queued count", async () => {
     const s = await setup()
     const consentedIds: number[] = []
