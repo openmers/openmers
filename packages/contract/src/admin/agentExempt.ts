@@ -24,6 +24,8 @@ export const AGENT_EXEMPT: Record<string, string> = {
   "agent.events": "Live loop event stream consumed by the UI.",
   "agent.undo": "Reverses the agent's own checkpoint; the human presses it.",
   "agent.approve": "The human approval decision itself; a tool cannot approve tools.",
+  "agent.drafts.publish":
+    "Publishing drafts is a human click gated by agent:publish; the agent cannot publish.",
   // Granting admin access is deliberate privilege escalation, kept human-only.
   "invites.create": "Grants admin access and sends an invite mail; kept human-only.",
   "roles.create": "Defines a permission set that can later be granted; kept human-only.",

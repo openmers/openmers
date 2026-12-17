@@ -16,6 +16,7 @@ import { Route as InviteRouteImport } from './routes/invite'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SetupRouteImport } from './routes/setup'
+import { Route as AppAgentDraftsRouteImport } from './routes/_app/agent-drafts'
 import { Route as AppHomeRouteImport } from './routes/_app/home'
 import { Route as AppReviewsRouteImport } from './routes/_app/reviews'
 import { Route as HostIndexRouteImport } from './routes/_host/index'
@@ -120,6 +121,11 @@ const SetupRoute = SetupRouteImport.update({
   id: '/setup',
   path: '/setup',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppAgentDraftsRoute = AppAgentDraftsRouteImport.update({
+  id: '/agent-drafts',
+  path: '/agent-drafts',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppHomeRoute = AppHomeRouteImport.update({
   id: '/home',
@@ -498,6 +504,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/setup': typeof SetupRoute
+  '/agent-drafts': typeof AppAgentDraftsRoute
   '/home': typeof AppHomeRoute
   '/reviews': typeof AppReviewsRoute
   '/blog/$postId': typeof AppBlogPostIdRoute
@@ -576,6 +583,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/setup': typeof SetupRoute
+  '/agent-drafts': typeof AppAgentDraftsRoute
   '/home': typeof AppHomeRoute
   '/reviews': typeof AppReviewsRoute
   '/blog/$postId': typeof AppBlogPostIdRoute
@@ -656,6 +664,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/setup': typeof SetupRoute
+  '/_app/agent-drafts': typeof AppAgentDraftsRoute
   '/_app/home': typeof AppHomeRoute
   '/_app/reviews': typeof AppReviewsRoute
   '/_host/': typeof HostIndexRoute
@@ -737,6 +746,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/setup'
+    | '/agent-drafts'
     | '/home'
     | '/reviews'
     | '/blog/$postId'
@@ -815,6 +825,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/setup'
+    | '/agent-drafts'
     | '/home'
     | '/reviews'
     | '/blog/$postId'
@@ -894,6 +905,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/setup'
+    | '/_app/agent-drafts'
     | '/_app/home'
     | '/_app/reviews'
     | '/_host/'
@@ -1027,6 +1039,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/setup'
       preLoaderRoute: typeof SetupRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_app/agent-drafts': {
+      id: '/_app/agent-drafts'
+      path: '/agent-drafts'
+      fullPath: '/agent-drafts'
+      preLoaderRoute: typeof AppAgentDraftsRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/home': {
       id: '/_app/home'
@@ -1529,6 +1548,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppAgentDraftsRoute: typeof AppAgentDraftsRoute
   AppHomeRoute: typeof AppHomeRoute
   AppReviewsRoute: typeof AppReviewsRoute
   AppBlogPostIdRoute: typeof AppBlogPostIdRoute
@@ -1601,6 +1621,7 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppAgentDraftsRoute: AppAgentDraftsRoute,
   AppHomeRoute: AppHomeRoute,
   AppReviewsRoute: AppReviewsRoute,
   AppBlogPostIdRoute: AppBlogPostIdRoute,

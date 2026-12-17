@@ -19,6 +19,8 @@ export type UndoRecord =
       versionAfter: number
       before: Json
     }
+  | { kind: "promotion.create"; publicId: string }
+  | { kind: "paymentMethod.create"; publicId: string }
 
 const productGet = ["admin", "products", "get"] as const
 
@@ -64,6 +66,15 @@ export function captureUndo(
 ): UndoRecord | null {
   const args = (input ?? {}) as Json
   const out = (result ?? {}) as Json
+  if (
+    (name === "promotions_create" || name === "promotions_duplicate") &&
+    typeof out.publicId === "string"
+  ) {
+    return { kind: "promotion.create", publicId: out.publicId }
+  }
+  if (name === "payment_methods_create" && typeof out.code === "string") {
+    return { kind: "paymentMethod.create", publicId: out.code }
+  }
   const publicId = typeof out.publicId === "string" ? out.publicId : null
   if (!publicId) return null
   if (name === "products_create" || name === "products_duplicate") {

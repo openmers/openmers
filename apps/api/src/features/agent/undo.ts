@@ -13,6 +13,8 @@ const path = {
   remove: ["admin", "products", "delete"],
   variantUpdate: ["admin", "products", "variants", "update"],
   variantRemove: ["admin", "products", "variants", "remove"],
+  promotionRemove: ["admin", "promotions", "delete"],
+  paymentMethodRemove: ["admin", "paymentMethods", "delete"],
 } as const
 
 type Detail = { version?: number; variants?: { publicId?: string; version?: number }[] }
@@ -42,6 +44,14 @@ async function revert(invoke: Invoke, undo: UndoRecord): Promise<string | null> 
     if (undo.kind === "product.create") {
       // Delete only the version the agent created; a later human edit makes it a CONFLICT skip.
       await invoke(path.remove, { publicId: undo.publicId, version: undo.versionAfter })
+      return null
+    }
+    if (undo.kind === "promotion.create") {
+      await invoke(path.promotionRemove, { publicId: undo.publicId })
+      return null
+    }
+    if (undo.kind === "paymentMethod.create") {
+      await invoke(path.paymentMethodRemove, { code: undo.publicId })
       return null
     }
     if (undo.kind === "product.update") {

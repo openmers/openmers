@@ -70,6 +70,10 @@ export const agentRpc = {
       get: procedure(["admin", "agent", "usage", "get"], agentUsage.get),
       setLimit: procedure(["admin", "agent", "usage", "setLimit"], agentUsage.setLimit),
     },
+    drafts: {
+      list: procedure(["admin", "agent", "drafts", "list"], agent.drafts.list),
+      publish: procedure(["admin", "agent", "drafts", "publish"], agent.drafts.publish),
+    },
   },
   agentMemory: {
     key: () => [["admin", "agentMemory"]],

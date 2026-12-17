@@ -29,7 +29,7 @@ import {
   Users,
   Warehouse,
 } from "@openmers/ui/icons"
-
+import { agentDraftsNavItem } from "./navAgentDrafts"
 /** Sidebar entry; `permission` hides it when missing (API enforces); `group` titles a run of entries. */
 export type NavItem = {
   to: string
@@ -42,9 +42,8 @@ export type NavItem = {
 }
 
 export const SETTINGS_GROUP = "Settings"
-
 /** Nav registry: core entries; built-in apps append to this list later (extension registry). */
-export const navItems: NavItem[] = [
+const coreNavItems: NavItem[] = [
   { to: "/home", label: "Home", icon: House },
   { to: "/products", label: "Products", permission: "products:read", icon: Package },
   { to: "/collections", label: "Collections", permission: "products:read", icon: Layers },
@@ -248,3 +247,4 @@ export const navItems: NavItem[] = [
     icon: Layers,
   },
 ]
+export const navItems: NavItem[] = [...coreNavItems, agentDraftsNavItem]

@@ -4,6 +4,7 @@ import { COMMERCE_TOOL_NAMES } from "./registry.names.commerce"
 export const EXPECTED_TOOL_NAMES = [
   "admins_get",
   "admins_list",
+  "agent_drafts_list",
   "agent_memory_create",
   "agent_memory_delete",
   "agent_memory_list",

@@ -30,6 +30,7 @@ import { fromContract, guardOf } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
 import { auditActorOf } from "../auditActor"
 import { approve } from "./approve"
+import { listDrafts, publishDrafts } from "./drafts"
 import { streamEvents } from "./events"
 import { adminId, invokerFor, ownSession, startLoop } from "./support"
 
@@ -44,6 +45,8 @@ const undo = fromContract(agent.undo)
 const approveRoute = fromContract(agent.approve)
 const usageGet = guardOf(agent.usage.get)
 const usageSetLimit = fromContract(agent.usage.setLimit)
+const draftsList = guardOf(agent.drafts.list)
+const draftsPublish = fromContract(agent.drafts.publish)
 
 /**
  * Agent chat (`/rpc/admin/agent/*`): the loop runs on the server; the browser starts it with `send`,
@@ -198,3 +201,7 @@ export const agentRoutes = new Hono<RpcEnv>()
     )
     return c.json(usage, 200)
   })
+  .post("/drafts/list", draftsList, async (c) => c.json(await listDrafts(c.var.rpc), 200))
+  .post("/drafts/publish", draftsPublish.guard, draftsPublish.input, async (c) =>
+    c.json(await publishDrafts(c.var.rpc, c.req.valid("json")), 200),
+  )
