@@ -45,6 +45,7 @@ export const PUBLIC_ID_PREFIXES = {
   blog_comments: "bcm_",
   redirects: "rdr_",
   documents: "doc_",
+  email_campaigns: "cmp_",
   // catalog 01 (`01-cekirdek-isletme.md` "public_id prefixes")
   admin_users: "adm_",
   roles: "rol_",

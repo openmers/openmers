@@ -18,6 +18,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SetupRouteImport } from './routes/setup'
 import { Route as AppAgentDraftsRouteImport } from './routes/_app/agent-drafts'
 import { Route as AppAgentsRouteImport } from './routes/_app/agents'
+import { Route as AppCampaignsRouteImport } from './routes/_app/campaigns'
 import { Route as AppGiftCardsRouteImport } from './routes/_app/gift-cards'
 import { Route as AppHomeRouteImport } from './routes/_app/home'
 import { Route as AppReviewsRouteImport } from './routes/_app/reviews'
@@ -134,6 +135,11 @@ const AppAgentDraftsRoute = AppAgentDraftsRouteImport.update({
 const AppAgentsRoute = AppAgentsRouteImport.update({
   id: '/agents',
   path: '/agents',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCampaignsRoute = AppCampaignsRouteImport.update({
+  id: '/campaigns',
+  path: '/campaigns',
   getParentRoute: () => AppRoute,
 } as any)
 const AppGiftCardsRoute = AppGiftCardsRouteImport.update({
@@ -531,6 +537,7 @@ export interface FileRoutesByFullPath {
   '/setup': typeof SetupRoute
   '/agent-drafts': typeof AppAgentDraftsRoute
   '/agents': typeof AppAgentsRoute
+  '/campaigns': typeof AppCampaignsRoute
   '/gift-cards': typeof AppGiftCardsRoute
   '/home': typeof AppHomeRoute
   '/reviews': typeof AppReviewsRoute
@@ -614,6 +621,7 @@ export interface FileRoutesByTo {
   '/setup': typeof SetupRoute
   '/agent-drafts': typeof AppAgentDraftsRoute
   '/agents': typeof AppAgentsRoute
+  '/campaigns': typeof AppCampaignsRoute
   '/gift-cards': typeof AppGiftCardsRoute
   '/home': typeof AppHomeRoute
   '/reviews': typeof AppReviewsRoute
@@ -699,6 +707,7 @@ export interface FileRoutesById {
   '/setup': typeof SetupRoute
   '/_app/agent-drafts': typeof AppAgentDraftsRoute
   '/_app/agents': typeof AppAgentsRoute
+  '/_app/campaigns': typeof AppCampaignsRoute
   '/_app/gift-cards': typeof AppGiftCardsRoute
   '/_app/home': typeof AppHomeRoute
   '/_app/reviews': typeof AppReviewsRoute
@@ -785,6 +794,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/agent-drafts'
     | '/agents'
+    | '/campaigns'
     | '/gift-cards'
     | '/home'
     | '/reviews'
@@ -868,6 +878,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/agent-drafts'
     | '/agents'
+    | '/campaigns'
     | '/gift-cards'
     | '/home'
     | '/reviews'
@@ -952,6 +963,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/_app/agent-drafts'
     | '/_app/agents'
+    | '/_app/campaigns'
     | '/_app/gift-cards'
     | '/_app/home'
     | '/_app/reviews'
@@ -1101,6 +1113,13 @@ declare module '@tanstack/react-router' {
       path: '/agents'
       fullPath: '/agents'
       preLoaderRoute: typeof AppAgentsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/campaigns': {
+      id: '/_app/campaigns'
+      path: '/campaigns'
+      fullPath: '/campaigns'
+      preLoaderRoute: typeof AppCampaignsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/gift-cards': {
@@ -1627,6 +1646,7 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppAgentDraftsRoute: typeof AppAgentDraftsRoute
   AppAgentsRoute: typeof AppAgentsRoute
+  AppCampaignsRoute: typeof AppCampaignsRoute
   AppGiftCardsRoute: typeof AppGiftCardsRoute
   AppHomeRoute: typeof AppHomeRoute
   AppReviewsRoute: typeof AppReviewsRoute
@@ -1704,6 +1724,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppAgentDraftsRoute: AppAgentDraftsRoute,
   AppAgentsRoute: AppAgentsRoute,
+  AppCampaignsRoute: AppCampaignsRoute,
   AppGiftCardsRoute: AppGiftCardsRoute,
   AppHomeRoute: AppHomeRoute,
   AppReviewsRoute: AppReviewsRoute,

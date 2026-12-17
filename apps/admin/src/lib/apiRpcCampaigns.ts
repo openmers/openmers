@@ -1,0 +1,15 @@
+import { client, procedure } from "./apiRpcShared"
+
+const campaigns = client.admin.campaigns
+
+export const campaignsRpc = {
+  campaigns: {
+    key: () => [["admin", "campaigns"]],
+    list: procedure(["admin", "campaigns", "list"], campaigns.list),
+    get: procedure(["admin", "campaigns", "get"], campaigns.get),
+    create: procedure(["admin", "campaigns", "create"], campaigns.create),
+    update: procedure(["admin", "campaigns", "update"], campaigns.update),
+    delete: procedure(["admin", "campaigns", "delete"], campaigns.delete),
+    queue: procedure(["admin", "campaigns", "queue"], campaigns.queue),
+  },
+}

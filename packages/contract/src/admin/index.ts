@@ -1,11 +1,11 @@
 import { adminAdmins, adminApiKeys, adminRoles } from "./access"
+import { adminMisc } from "./adminMisc"
 import { adminAgent } from "./agent"
 import { adminAgentMemory } from "./agentMemory"
 import { adminAgents } from "./agents"
 import { adminApps } from "./apps"
 import { adminAudit } from "./audit"
 import { adminAuth, adminMe, adminSetupCreate, adminSetupTaxCountries } from "./auth"
-import { adminBackInStock } from "./backInStock"
 import { adminCarts } from "./carts"
 import { adminChannels } from "./channels"
 import { adminCheckout } from "./checkout"
@@ -33,14 +33,12 @@ import { adminPromotions } from "./promotions"
 import { adminRedirects } from "./redirects"
 import { adminReports } from "./reports"
 import { adminReturns } from "./returns"
-import { adminReviews } from "./reviews"
 import { adminShippingMethods } from "./shippingMethods"
 import { adminStock } from "./stock"
 import { adminStore } from "./store"
 import { adminSystem } from "./system"
 import { adminTax } from "./tax"
 import { adminThemes } from "./themes"
-import { adminWishlist } from "./wishlist"
 export const admin = {
   setup: { create: adminSetupCreate, taxCountries: adminSetupTaxCountries },
   auth: adminAuth,
@@ -88,9 +86,7 @@ export const admin = {
   agentMemory: adminAgentMemory,
   agents: adminAgents,
   apps: adminApps,
-  reviews: adminReviews,
-  wishlist: adminWishlist,
-  backInStock: adminBackInStock,
+  ...adminMisc,
 }
 export * from "./access"
 export { adminAgent, adminAgentApprove, agentEventSchema } from "./agent"
@@ -151,6 +147,7 @@ export * from "./companies"
 export * from "./customerMerge"
 export * from "./customers"
 export * from "./documents"
+export * from "./emailCampaigns"
 export {
   adminFacets,
   adminFacetsCreate,

@@ -52,6 +52,7 @@ const coreNavItems: NavItem[] = [
   { to: "/blog", label: "Blog", permission: "pages:read", icon: Newspaper },
   { to: "/blog/comments", label: "Blog comments", permission: "pages:read", icon: Inbox },
   { to: "/blog/tags", label: "Blog tags", permission: "pages:read", icon: Tags },
+  { to: "/campaigns", label: "Campaigns", permission: "customers:read", icon: Send },
   { to: "/media", label: "Media", permission: "media:read", icon: Columns3 },
   { to: "/promotions", label: "Promotions", permission: "promotions:read", icon: Percent },
   { to: "/orders", label: "Orders", permission: "orders:read", icon: Inbox },

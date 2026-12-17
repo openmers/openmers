@@ -10,6 +10,7 @@ import { auditRoutes } from "../admin/audit"
 import { authRoutes } from "../admin/auth"
 import { backInStockRoutes as adminBackInStockRoutes } from "../admin/backInStock"
 import { blogCommentsRoutes as adminBlogCommentsRoutes } from "../admin/blogComments"
+import { campaignsRoutes } from "../admin/campaigns"
 import { cartsRoutes } from "../admin/carts"
 import { channelsRoutes } from "../admin/channels"
 import { checkoutRoutes as adminCheckoutRoutes } from "../admin/checkout"
@@ -92,6 +93,7 @@ export const rpcApp = new Hono<RpcEnv>()
   .route("/admin/channels", channelsRoutes)
   .route("/admin/checkout", adminCheckoutRoutes)
   .route("/admin/companies", companiesRoutes)
+  .route("/admin/campaigns", campaignsRoutes)
   .route("/admin/customers", customersRoutes)
   .route("/admin/invites", invitesRoutes)
   .route("/admin/apiKeys", apiKeysRoutes)

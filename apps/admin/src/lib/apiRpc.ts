@@ -1,5 +1,6 @@
 import { agentRpc } from "./apiRpcAgent"
 import { blogCommentsRpc } from "./apiRpcBlogComments"
+import { campaignsRpc } from "./apiRpcCampaigns"
 import { catalogRpc } from "./apiRpcCatalog"
 import { commerceRpc } from "./apiRpcCommerce"
 import { giftCardsRpc } from "./apiRpcGiftCards"
@@ -18,5 +19,6 @@ export const rpc = {
     ...commerceRpc,
     ...productsRpc,
     ...agentRpc,
+    ...campaignsRpc,
   },
 }

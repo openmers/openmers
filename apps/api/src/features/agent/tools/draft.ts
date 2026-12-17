@@ -4,7 +4,12 @@ type Json = Record<string, unknown>
 type GuardResult = { input: unknown } | { error: "PUBLISH_FORBIDDEN" }
 
 /** Tools that always publish or activate: they need `agent:publish` whatever the input. */
-const ALWAYS_PUBLISH = new Set(["themes_publishBuild", "themes_publishSettings", "themes_rollback"])
+const ALWAYS_PUBLISH = new Set([
+  "campaigns_queue",
+  "themes_publishBuild",
+  "themes_publishSettings",
+  "themes_rollback",
+])
 
 function itemsOf(args: Json): Json[] {
   return Array.isArray(args.items) ? (args.items as Json[]) : []
