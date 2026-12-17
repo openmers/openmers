@@ -4,7 +4,7 @@ import {
   getBlogCommentsSettings,
   listBlogComments,
   moderateBlogComment,
-  setBlogCommentsEnabled,
+  setBlogCommentsSettings,
 } from "@openmers/core"
 import { Hono } from "hono"
 import { fromContract, guardOf } from "../../rpc/adminRoute"
@@ -29,10 +29,10 @@ export const blogCommentsRoutes = new Hono<RpcEnv>()
   .post("/settings/update", settingsUpdate.guard, settingsUpdate.input, async (c) => {
     const rpc = c.var.rpc
     return c.json(
-      await setBlogCommentsEnabled(
+      await setBlogCommentsSettings(
         rpc.platform,
         rpc.ctx.channel.id,
-        c.req.valid("json").enabled,
+        c.req.valid("json"),
         rpc.now,
         auditActorOf(rpc.ctx.actor),
       ),

@@ -21,6 +21,7 @@ const notificationTypeSchema = z.enum([
   "admin_password_reset",
   "review_pending_admin",
   "low_stock_admin",
+  "blog_comment_admin",
   "cart_reminder",
   "back_in_stock",
   "alert_admin",

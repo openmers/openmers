@@ -8,6 +8,7 @@ import {
   PASSWORD_RESET_EMAIL_EVENT,
 } from "../../auth"
 import { backInStockHandler } from "./backInStock"
+import { blogCommentAdminHandler } from "./blogCommentAdmin"
 import { cartReminderHandler } from "./cartReminder"
 import { companyApprovedHandler, companyRejectedHandler } from "./companyDecision"
 import { createDeliveryHandler, type DeliveryOptions } from "./delivery"
@@ -47,6 +48,7 @@ export function createNotifyHandlers(options: DeliveryOptions = {}): JobHandlers
     "refund.settled": refundSettledHandler,
     "review.pending": reviewPendingAdminHandler,
     "stock.low": lowStockAdminHandler,
+    "blog.comment.pending": blogCommentAdminHandler,
     "cart.reminder": cartReminderHandler,
     "back_in_stock.available": backInStockHandler,
     "company.approved": companyApprovedHandler,

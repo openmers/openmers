@@ -6,6 +6,7 @@ import { adminInviteType } from "./admin_invite"
 import { adminPasswordResetType } from "./admin_password_reset"
 import { alertAdminType } from "./alert_admin"
 import { backInStockType } from "./back_in_stock"
+import { blogCommentAdminType } from "./blog_comment_admin"
 import { cartReminderType } from "./cart_reminder"
 import { companyApprovedType } from "./company_approved"
 import { companyRejectedType } from "./company_rejected"
@@ -61,6 +62,7 @@ export const NOTIFICATION_TYPES = {
   admin_password_reset: adminPasswordResetType,
   review_pending_admin: reviewPendingAdminType,
   low_stock_admin: lowStockAdminType,
+  blog_comment_admin: blogCommentAdminType,
   cart_reminder: cartReminderType,
   back_in_stock: backInStockType,
   alert_admin: alertAdminType,

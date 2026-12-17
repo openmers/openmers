@@ -20,7 +20,10 @@ async function setup(getDb: () => Parameters<typeof blogHarness>[0] extends neve
 describeOnTargets("blog comments", (getDb) => {
   it("is off by default and rejects when disabled, per channel", async () => {
     const { s, postId } = await setup(getDb)
-    expect(await getBlogCommentsSettings(s.p.db, s.channelA.id)).toEqual({ enabled: false })
+    expect(await getBlogCommentsSettings(s.p.db, s.channelA.id)).toEqual({
+      enabled: false,
+      commentNotify: true,
+    })
     await expect(
       submitComment(s.p, { channelId: s.channelA.id, postId, authorName: "Ada", body: "Hi" }, NOW),
     ).rejects.toMatchObject({ code: "APP_DISABLED" })
@@ -29,8 +32,14 @@ describeOnTargets("blog comments", (getDb) => {
     ).rejects.toBeInstanceOf(BlogCommentError)
 
     await setBlogCommentsEnabled(s.p, s.channelA.id, true, NOW, actor)
-    expect(await getBlogCommentsSettings(s.p.db, s.channelA.id)).toEqual({ enabled: true })
-    expect(await getBlogCommentsSettings(s.p.db, s.channelB.id)).toEqual({ enabled: false })
+    expect(await getBlogCommentsSettings(s.p.db, s.channelA.id)).toEqual({
+      enabled: true,
+      commentNotify: true,
+    })
+    expect(await getBlogCommentsSettings(s.p.db, s.channelB.id)).toEqual({
+      enabled: false,
+      commentNotify: true,
+    })
     await expect(
       submitComment(s.p, { channelId: s.channelB.id, postId, authorName: "Ada", body: "Hi" }, NOW),
     ).rejects.toMatchObject({ code: "APP_DISABLED" })
@@ -122,5 +131,43 @@ describeOnTargets("blog comments", (getDb) => {
         now: NOW,
       }),
     ).rejects.toMatchObject({ code: "NOT_FOUND" })
+  })
+
+  it("queues one comment notice for pending comments, none for spam or with notify off", async () => {
+    const { s, postId } = await setup(getDb)
+    await setBlogCommentsEnabled(s.p, s.channelA.id, true, NOW, actor)
+    const noticeCount = () =>
+      Number(
+        s.db
+          .prepare("SELECT count(*) FROM outbox WHERE event = 'blog.comment.pending'")
+          .pluck()
+          .get() ?? 0,
+      )
+    await submitComment(
+      s.p,
+      { channelId: s.channelA.id, postId, authorName: "Ada", body: "Hello" },
+      NOW,
+    )
+    expect(noticeCount()).toBe(1)
+    await submitComment(
+      s.p,
+      { channelId: s.channelA.id, postId, authorName: "Ada", body: "great casino offer" },
+      NOW,
+    )
+    expect(noticeCount()).toBe(1)
+    const { setBlogCommentsSettings } = await import("./commentsSettings")
+    await setBlogCommentsSettings(
+      s.p,
+      s.channelA.id,
+      { enabled: true, commentNotify: false },
+      NOW,
+      actor,
+    )
+    await submitComment(
+      s.p,
+      { channelId: s.channelA.id, postId, authorName: "Ada", body: "Another" },
+      NOW,
+    )
+    expect(noticeCount()).toBe(1)
   })
 })

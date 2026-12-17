@@ -5,7 +5,10 @@ import { cursorInputSchema, pageSchema } from "../shared/pagination"
 
 const id = z.string().min(1).max(64)
 export const blogCommentStatusSchema = z.enum(["pending", "approved", "spam", "rejected"])
-export const blogCommentsSettingsSchema = z.object({ enabled: z.boolean() })
+export const blogCommentsSettingsSchema = z.object({
+  enabled: z.boolean(),
+  commentNotify: z.boolean(),
+})
 
 export const adminBlogCommentSchema = z.object({
   id: z.string(),

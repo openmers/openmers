@@ -8,7 +8,7 @@ export const featureDependencies: Record<string, readonly string[]> = {
   audit: ["ids"],
   auth: ["audit", "customers", "ids", "settings"],
   backInStock: ["audit", "outbox", "settings"],
-  blog: ["audit", "cache", "catalog", "ids", "media", "settings"],
+  blog: ["audit", "cache", "catalog", "ids", "media", "outbox", "settings"],
   cache: [],
   cart: ["audit", "ids", "media", "outbox", "pricing", "promotions", "settings", "shipping", "tax"],
   catalog: ["audit", "auth", "cache", "ids", "outbox"],

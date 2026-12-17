@@ -24,6 +24,7 @@ export {
 } from "./admin"
 export { createNotifyHandlers } from "./handlers"
 export { BACK_IN_STOCK_PRODUCT_PATH, backInStockHandler } from "./handlers/backInStock"
+export { blogCommentAdminHandler } from "./handlers/blogCommentAdmin"
 export { CART_REMINDER_PATH, cartReminderHandler } from "./handlers/cartReminder"
 export { createDeliveryHandler, type DeliveryOptions } from "./handlers/delivery"
 export { lowStockAdminHandler } from "./handlers/lowStockAdmin"
@@ -52,7 +53,13 @@ export {
   alertAdminDataSchema,
   alertAdminSample,
   alertAdminType,
+  type BlogCommentAdminData,
+  type BlogCommentAdminSource,
+  blogCommentAdminDataSchema,
+  blogCommentAdminSample,
+  blogCommentAdminType,
   buildAlertAdminData,
+  buildBlogCommentAdminData,
   buildLowStockAdminData,
   buildNewOrderAdminData,
   buildOrderCancelledData,

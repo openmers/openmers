@@ -8,14 +8,21 @@ import { resolveSetting } from "../settings/resolveSetting"
 
 /** Channel setting; off by default. */
 export const BLOG_COMMENTS_SETTING_KEY = "blog.comments"
+/** Channel setting; on by default. */
+export const BLOG_COMMENT_NOTIFY_SETTING_KEY = "blog.commentNotify"
 
 registerSetting(BLOG_COMMENTS_SETTING_KEY, {
   schema: z.boolean(),
   default: false,
   scopes: ["channel", "global"],
 })
+registerSetting(BLOG_COMMENT_NOTIFY_SETTING_KEY, {
+  schema: z.boolean(),
+  default: true,
+  scopes: ["channel", "global"],
+})
 
-export type BlogCommentsSettings = { enabled: boolean }
+export type BlogCommentsSettings = { enabled: boolean; commentNotify: boolean }
 
 export async function getBlogCommentsSettings(
   db: Db,
@@ -26,9 +33,43 @@ export async function getBlogCommentsSettings(
     { scope: "channel", scopeId: channelId },
   ])
   const value = resolveSetting(BLOG_COMMENTS_SETTING_KEY, rows, channelId)
-  return { enabled: value === true }
+  const notify = resolveSetting(BLOG_COMMENT_NOTIFY_SETTING_KEY, rows, channelId)
+  return { enabled: value === true, commentNotify: notify !== false }
 }
 
+export async function setBlogCommentsSettings(
+  p: Pick<Platform, "db" | "atomic">,
+  channelId: number,
+  settings: BlogCommentsSettings,
+  now: number,
+  actor: AuditActor,
+): Promise<BlogCommentsSettings> {
+  await setSetting(
+    p,
+    {
+      scope: "channel",
+      scopeId: channelId,
+      key: BLOG_COMMENTS_SETTING_KEY,
+      value: settings.enabled,
+    },
+    now,
+    actor,
+  )
+  await setSetting(
+    p,
+    {
+      scope: "channel",
+      scopeId: channelId,
+      key: BLOG_COMMENT_NOTIFY_SETTING_KEY,
+      value: settings.commentNotify,
+    },
+    now,
+    actor,
+  )
+  return settings
+}
+
+/** Compatibility helper: changes only the comments toggle and keeps the notify preference. */
 export async function setBlogCommentsEnabled(
   p: Pick<Platform, "db" | "atomic">,
   channelId: number,
@@ -36,11 +77,6 @@ export async function setBlogCommentsEnabled(
   now: number,
   actor: AuditActor,
 ): Promise<BlogCommentsSettings> {
-  await setSetting(
-    p,
-    { scope: "channel", scopeId: channelId, key: BLOG_COMMENTS_SETTING_KEY, value: enabled },
-    now,
-    actor,
-  )
-  return { enabled }
+  const current = await getBlogCommentsSettings(p.db, channelId)
+  return setBlogCommentsSettings(p, channelId, { ...current, enabled }, now, actor)
 }

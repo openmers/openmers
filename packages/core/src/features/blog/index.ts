@@ -17,10 +17,12 @@ export {
   type PublicBlogComment,
 } from "./commentsList"
 export {
+  BLOG_COMMENT_NOTIFY_SETTING_KEY,
   BLOG_COMMENTS_SETTING_KEY,
   type BlogCommentsSettings,
   getBlogCommentsSettings,
   setBlogCommentsEnabled,
+  setBlogCommentsSettings,
 } from "./commentsSettings"
 export { createPost } from "./createPost"
 export { deletePost } from "./deletePost"

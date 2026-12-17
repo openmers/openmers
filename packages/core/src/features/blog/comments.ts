@@ -4,6 +4,7 @@ import { DomainError, registerDomainStatus } from "../../errors"
 import type { Platform } from "../../platform"
 import { type AuditActor, auditStatement } from "../audit"
 import { insertWithPublicId, PUBLIC_ID_PREFIXES } from "../ids"
+import { enqueueStatement } from "../outbox"
 import { getBlogCommentsSettings } from "./commentsSettings"
 
 export const BLOG_COMMENT_LIMITS = { authorName: 100, authorEmail: 254, body: 5000, page: 50 }
@@ -100,7 +101,10 @@ export async function submitComment(
   now: number,
 ): Promise<{ id: string; status: "pending" | "spam" }> {
   const db = platform.db
-  await assertBlogCommentsEnabled(db, input.channelId)
+  const settings = await getBlogCommentsSettings(db, input.channelId)
+  if (!settings.enabled) {
+    throw new BlogCommentError("APP_DISABLED", "blog comments are not enabled")
+  }
   const authorName = clean(input.authorName, "authorName", BLOG_COMMENT_LIMITS.authorName, true)
   const body = clean(input.body, "body", BLOG_COMMENT_LIMITS.body, true)
   const authorEmail = clean(
@@ -116,20 +120,37 @@ export async function submitComment(
   const status = isSpamComment(body, input.honeypot) ? "spam" : "pending"
   const id = await insertWithPublicId(
     platform,
-    (publicId) => [
-      db
-        .insert(blogComments)
-        .values({
-          publicId,
-          postId,
-          authorName,
-          authorEmail: authorEmail || null,
-          body,
-          status,
-          createdAt: now,
-        })
-        .toSQL(),
-    ],
+    (publicId) => {
+      const statements = [
+        db
+          .insert(blogComments)
+          .values({
+            publicId,
+            postId,
+            authorName,
+            authorEmail: authorEmail || null,
+            body,
+            status,
+            createdAt: now,
+          })
+          .toSQL(),
+      ]
+      // Spam is never announced; the notify preference is read in the same request.
+      if (status === "pending" && settings.commentNotify) {
+        statements.push(
+          enqueueStatement(
+            db,
+            {
+              kind: "event",
+              event: "blog.comment.pending",
+              payload: { comment: publicId, channel: input.channelId },
+            },
+            now,
+          ),
+        )
+      }
+      return statements
+    },
     { prefix: PUBLIC_ID_PREFIXES.blog_comments },
   )
   return { id, status }

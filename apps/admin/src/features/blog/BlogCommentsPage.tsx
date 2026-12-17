@@ -39,7 +39,8 @@ function Settings() {
   })
   const queryClient = useQueryClient()
   const save = useMutation({
-    mutationFn: (enabled: boolean) => rpc.admin.blogComments.settings.update({ enabled }),
+    mutationFn: (settings: { enabled: boolean; commentNotify: boolean }) =>
+      rpc.admin.blogComments.settings.update(settings),
     onSuccess: () => {
       toast.success("Blog comments setting saved")
       void queryClient.invalidateQueries({
@@ -59,9 +60,18 @@ function Settings() {
           aria-label="Enable blog comments"
           checked={query.data.enabled}
           disabled={!canWrite || save.isPending}
-          onCheckedChange={(enabled) => save.mutate(enabled)}
+          onCheckedChange={(enabled) => save.mutate({ ...query.data, enabled })}
         />
         <Text size="small">Enable blog comments</Text>
+      </div>
+      <div className="flex items-center gap-2">
+        <Switch
+          aria-label="Email me about new comments"
+          checked={query.data.commentNotify}
+          disabled={!canWrite || save.isPending}
+          onCheckedChange={(commentNotify) => save.mutate({ ...query.data, commentNotify })}
+        />
+        <Text size="small">Email me about new comments</Text>
       </div>
       <Text size="small" className="text-muted-foreground">
         Shows the comment form and approved comments on blog posts of the active channel.
