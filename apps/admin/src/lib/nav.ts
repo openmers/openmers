@@ -50,6 +50,7 @@ const coreNavItems: NavItem[] = [
   { to: "/collections", label: "Collections", permission: "products:read", icon: Layers },
   { to: "/pages", label: "Pages", permission: "pages:read", icon: FileText },
   { to: "/blog", label: "Blog", permission: "pages:read", icon: Newspaper },
+  { to: "/blog/comments", label: "Blog comments", permission: "pages:read", icon: Inbox },
   { to: "/blog/tags", label: "Blog tags", permission: "pages:read", icon: Tags },
   { to: "/media", label: "Media", permission: "media:read", icon: Columns3 },
   { to: "/promotions", label: "Promotions", permission: "promotions:read", icon: Percent },

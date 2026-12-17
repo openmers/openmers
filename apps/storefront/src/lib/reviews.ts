@@ -172,7 +172,12 @@ export async function runReviewAction(
 }
 
 export type ProductPostContext = VisitorContext & {
-  request: { method: string; headers: Headers; formData: () => Promise<FormData> }
+  request: {
+    method: string
+    headers: Headers
+    formData: () => Promise<FormData>
+    clone: () => { formData: () => Promise<FormData> }
+  }
   url: URL
 }
 

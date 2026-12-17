@@ -35,4 +35,6 @@ export const AGENT_EXEMPT: Record<string, string> = {
   "admins.assign": "Grants a role to an admin; kept human-only.",
   "admins.unassign": "Revokes an admin's role; kept human-only.",
   "admins.setStatus": "Suspends or restores an admin's access; kept human-only.",
+  "blogComments.settings.get": "Channel setting read for the admin UI.",
+  "blogComments.settings.update": "Channel setting write for the admin UI.",
 }

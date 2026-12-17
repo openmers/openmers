@@ -1,5 +1,6 @@
 import { RpcError } from "@openmers/contract/client"
 import type { ShopClient } from "./api"
+import { type BlogCommentsModel, loadBlogComments } from "./blogComments"
 import { type PostCardModel, type PostModel, toPost, toPostCard, toPostTag } from "./presentBlog"
 import { type Alternate, buildPath } from "./routes"
 
@@ -10,6 +11,7 @@ export type BlogResult =
   | {
       view: "blog" | "blogTag" | "post"
       post?: PostModel
+      comments?: BlogCommentsModel | null
       postCards?: PostCardModel[]
       tagHeading?: string
       title: string
@@ -34,6 +36,7 @@ export async function loadBlog(
   info: Info,
   canonicalPath: string | undefined,
   page: string | undefined,
+  searchParams: URLSearchParams = new URLSearchParams(),
 ): Promise<BlogResult | null> {
   const { lang } = parsed
   if (parsed.tag) {
@@ -95,9 +98,11 @@ export async function loadBlog(
     if (canonicalPath && !alternates.some((a) => sameLang(a.lang, lang))) {
       alternates.push({ lang, path: canonicalPath })
     }
+    const comments = await loadBlogComments(api, data.publicId, lang, searchParams)
     return {
       view: "post",
       post: model,
+      comments,
       title: model.seoTitle?.trim() || model.title,
       description: model.seoDescription?.trim() || model.excerpt || model.title,
       alternates,

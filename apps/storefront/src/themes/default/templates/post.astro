@@ -1,12 +1,15 @@
 ---
+import type { BlogCommentsModel } from "../../../lib/blogComments"
 import { articleJsonLd, jsonLdScript } from "../../../lib/jsonld"
 import type { PostModel } from "../../../lib/presentBlog"
 import { type Alternate, buildPath } from "../../../lib/routes"
 import { breadcrumbJsonLd } from "../../../lib/structuredData"
+import BlogComments from "../components/BlogComments.astro"
 import Layout from "../Layout.astro"
 
 type Props = {
   post: PostModel
+  comments: BlogCommentsModel | null
   origin: string
   canonicalUrl: string
   lang: string
@@ -19,6 +22,7 @@ type Props = {
 }
 const {
   post,
+  comments,
   origin,
   canonicalUrl,
   lang,
@@ -91,5 +95,6 @@ const jsonLd = jsonLdScript(
       set:html={post.html}
     />
   </article>
+  {comments && <BlogComments postId={post.id} comments={comments} />}
   <script type="application/ld+json" set:html={jsonLd} />
 </Layout>

@@ -2,11 +2,12 @@
 import { RpcError } from "@openmers/contract/client"
 import { createShopApi, getChannelInfo } from "../lib/api"
 import type { BackInStockModel } from "../lib/backInStock"
+import type { BlogCommentsModel } from "../lib/blogComments"
 import { loadBlog } from "../lib/blogPage"
-import { handleCartPost } from "../lib/cartActions"
 import { type CartModel, cartErrorMessage, reorderNotice, toCartModel } from "../lib/cartView"
 import { type CatalogFilters, emptyCatalogFilters, type FacetGroup } from "../lib/catalogFilters"
 import { loadCollectionPage } from "../lib/collectionPage"
+import { handlePagePost } from "../lib/pagePost"
 import {
   type CardModel,
   type CollectionModel,
@@ -15,7 +16,7 @@ import {
   toPage,
 } from "../lib/present"
 import type { PostCardModel, PostModel } from "../lib/presentBlog"
-import { handleProductPost, loadProductPage } from "../lib/productPage"
+import { loadProductPage } from "../lib/productPage"
 import { loadRatedCards } from "../lib/ratings"
 import type { ReviewsModel } from "../lib/reviews"
 import { type Alternate, buildPath, parsePath } from "../lib/routes"
@@ -25,10 +26,8 @@ import type { WishlistToggleModel } from "../lib/wishlist"
 import StoreView from "../themes/default/View.astro"
 
 // JS-free mutations: POST → 303 (the action layer copies any API `Set-Cookie` onto the redirect).
-const postResponse = await handleCartPost(Astro)
+const postResponse = await handlePagePost(Astro)
 if (postResponse) return postResponse
-const productResponse = await handleProductPost(Astro)
-if (productResponse) return productResponse
 
 const info = await getChannelInfo()
 const parsed = parsePath(Astro.url.pathname, {
@@ -47,6 +46,7 @@ let related: CardModel[] = []
 let collection: CollectionModel | null = null
 let content: PageModel | null = null
 let post: PostModel | null = null
+let postComments: BlogCommentsModel | null = null
 let postCards: PostCardModel[] = []
 let tagHeading: string | null = null
 let nextPagePath: string | undefined
@@ -186,10 +186,12 @@ if (parsed && !("redirect" in parsed)) {
       info,
       canonicalPath,
       Astro.url.searchParams.get("page") ?? undefined,
+      Astro.url.searchParams,
     )
     if (result && "redirect" in result) return Astro.redirect(result.redirect, 301)
     if (result) {
       post = result.post ?? null
+      postComments = result.comments ?? null
       postCards = result.postCards ?? []
       tagHeading = result.tagHeading ?? null
       title = result.title
@@ -228,6 +230,7 @@ if (view === "missing") {
   collection={collection}
   content={content}
   post={post}
+  postComments={postComments}
   postCards={postCards}
   tagHeading={tagHeading}
   alternates={alternates}

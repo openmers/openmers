@@ -8,7 +8,8 @@ export const AGENT_TOOL_NAMES: readonly string[] = `
   agents_update apiKeys_create apiKeys_list apiKeys_revoke
   apps_installPrivate apps_list apps_resumeWebhooks apps_sessionToken
   apps_uninstall audit_list backInStock_settings_get backInStock_settings_update
-  backInStock_subscriptions_demand carts_abandonedList carts_reminder_get carts_reminder_update
+  backInStock_subscriptions_demand blog_comments_list blog_comments_moderate
+  carts_abandonedList carts_reminder_get carts_reminder_update
   channels_domains_add channels_domains_remove channels_domains_setPrimary channels_get
   channels_list channels_update checkout_fields_get checkout_fields_update
   collections_add_products collections_create

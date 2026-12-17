@@ -1,3 +1,27 @@
+export {
+  assertBlogCommentsEnabled,
+  BLOG_COMMENT_LIMITS,
+  BlogCommentError,
+  type BlogCommentErrorCode,
+  type BlogCommentStatus,
+  isSpamComment,
+  moderateBlogComment,
+  type SubmitCommentInput,
+  stripHtml,
+  submitComment,
+} from "./comments"
+export {
+  type AdminBlogComment,
+  listApprovedComments,
+  listBlogComments,
+  type PublicBlogComment,
+} from "./commentsList"
+export {
+  BLOG_COMMENTS_SETTING_KEY,
+  type BlogCommentsSettings,
+  getBlogCommentsSettings,
+  setBlogCommentsEnabled,
+} from "./commentsSettings"
 export { createPost } from "./createPost"
 export { deletePost } from "./deletePost"
 export { duplicatePost } from "./duplicatePost"

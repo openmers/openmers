@@ -62,3 +62,27 @@ export const shopBlog = {
   /** Tag heading (name + alternates) for a tag with published posts; unknown 404. */
   postTag: procedure.input(z.object({ slug })).output(shopPostTagDetail),
 }
+
+export const shopPostComment = z.object({
+  id: z.string(),
+  authorName: z.string(),
+  body: z.string(),
+  createdAt: z.number().int(),
+})
+
+const postId = z.string().min(1).max(64)
+
+export const shopBlogComments = {
+  list: procedure.input(z.object({ postId })).output(z.object({ items: z.array(shopPostComment) })),
+  create: procedure
+    .input(
+      z.object({
+        postId,
+        authorName: z.string().min(1).max(100),
+        authorEmail: z.string().max(254).optional().nullable(),
+        body: z.string().min(1).max(5000),
+        website: z.string().max(200).optional(),
+      }),
+    )
+    .output(z.object({ id: z.string(), status: z.enum(["pending", "spam"]) })),
+}

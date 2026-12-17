@@ -24,6 +24,7 @@ import { Route as AppReviewsRouteImport } from './routes/_app/reviews'
 import { Route as HostIndexRouteImport } from './routes/_host/index'
 import { Route as AppBlogIndexRouteImport } from './routes/_app/blog/index'
 import { Route as AppBlogPostIdRouteImport } from './routes/_app/blog/$postId'
+import { Route as AppBlogCommentsRouteImport } from './routes/_app/blog/comments'
 import { Route as AppBlogNewRouteImport } from './routes/_app/blog/new'
 import { Route as AppCartsAbandonedRouteImport } from './routes/_app/carts/abandoned'
 import { Route as AppCollectionsIndexRouteImport } from './routes/_app/collections/index'
@@ -163,6 +164,11 @@ const AppBlogIndexRoute = AppBlogIndexRouteImport.update({
 const AppBlogPostIdRoute = AppBlogPostIdRouteImport.update({
   id: '/blog/$postId',
   path: '/blog/$postId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppBlogCommentsRoute = AppBlogCommentsRouteImport.update({
+  id: '/blog/comments',
+  path: '/blog/comments',
   getParentRoute: () => AppRoute,
 } as any)
 const AppBlogNewRoute = AppBlogNewRouteImport.update({
@@ -529,6 +535,7 @@ export interface FileRoutesByFullPath {
   '/home': typeof AppHomeRoute
   '/reviews': typeof AppReviewsRoute
   '/blog/$postId': typeof AppBlogPostIdRoute
+  '/blog/comments': typeof AppBlogCommentsRoute
   '/blog/new': typeof AppBlogNewRoute
   '/carts/abandoned': typeof AppCartsAbandonedRoute
   '/collections/$collectionId': typeof AppCollectionsCollectionIdRoute
@@ -611,6 +618,7 @@ export interface FileRoutesByTo {
   '/home': typeof AppHomeRoute
   '/reviews': typeof AppReviewsRoute
   '/blog/$postId': typeof AppBlogPostIdRoute
+  '/blog/comments': typeof AppBlogCommentsRoute
   '/blog/new': typeof AppBlogNewRoute
   '/carts/abandoned': typeof AppCartsAbandonedRoute
   '/collections/$collectionId': typeof AppCollectionsCollectionIdRoute
@@ -696,6 +704,7 @@ export interface FileRoutesById {
   '/_app/reviews': typeof AppReviewsRoute
   '/_host/': typeof HostIndexRoute
   '/_app/blog/$postId': typeof AppBlogPostIdRoute
+  '/_app/blog/comments': typeof AppBlogCommentsRoute
   '/_app/blog/new': typeof AppBlogNewRoute
   '/_app/carts/abandoned': typeof AppCartsAbandonedRoute
   '/_app/collections/$collectionId': typeof AppCollectionsCollectionIdRoute
@@ -780,6 +789,7 @@ export interface FileRouteTypes {
     | '/home'
     | '/reviews'
     | '/blog/$postId'
+    | '/blog/comments'
     | '/blog/new'
     | '/carts/abandoned'
     | '/collections/$collectionId'
@@ -862,6 +872,7 @@ export interface FileRouteTypes {
     | '/home'
     | '/reviews'
     | '/blog/$postId'
+    | '/blog/comments'
     | '/blog/new'
     | '/carts/abandoned'
     | '/collections/$collectionId'
@@ -946,6 +957,7 @@ export interface FileRouteTypes {
     | '/_app/reviews'
     | '/_host/'
     | '/_app/blog/$postId'
+    | '/_app/blog/comments'
     | '/_app/blog/new'
     | '/_app/carts/abandoned'
     | '/_app/collections/$collectionId'
@@ -1131,6 +1143,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/$postId'
       fullPath: '/blog/$postId'
       preLoaderRoute: typeof AppBlogPostIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/blog/comments': {
+      id: '/_app/blog/comments'
+      path: '/blog/comments'
+      fullPath: '/blog/comments'
+      preLoaderRoute: typeof AppBlogCommentsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/blog/new': {
@@ -1612,6 +1631,7 @@ interface AppRouteChildren {
   AppHomeRoute: typeof AppHomeRoute
   AppReviewsRoute: typeof AppReviewsRoute
   AppBlogPostIdRoute: typeof AppBlogPostIdRoute
+  AppBlogCommentsRoute: typeof AppBlogCommentsRoute
   AppBlogNewRoute: typeof AppBlogNewRoute
   AppCartsAbandonedRoute: typeof AppCartsAbandonedRoute
   AppCollectionsCollectionIdRoute: typeof AppCollectionsCollectionIdRoute
@@ -1688,6 +1708,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppHomeRoute: AppHomeRoute,
   AppReviewsRoute: AppReviewsRoute,
   AppBlogPostIdRoute: AppBlogPostIdRoute,
+  AppBlogCommentsRoute: AppBlogCommentsRoute,
   AppBlogNewRoute: AppBlogNewRoute,
   AppCartsAbandonedRoute: AppCartsAbandonedRoute,
   AppCollectionsCollectionIdRoute: AppCollectionsCollectionIdRoute,

@@ -33,6 +33,8 @@ export const EXPECTED_TOOL_NAMES = [
   "backInStock_settings_get",
   "backInStock_settings_update",
   "backInStock_subscriptions_demand",
+  "blog_comments_list",
+  "blog_comments_moderate",
   "carts_abandonedList",
   "carts_reminder_get",
   "carts_reminder_update",

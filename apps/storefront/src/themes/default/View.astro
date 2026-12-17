@@ -1,5 +1,6 @@
 ---
 import type { BackInStockModel } from "../../lib/backInStock"
+import type { BlogCommentsModel } from "../../lib/blogComments"
 import type { CartModel } from "../../lib/cartView"
 import type { CatalogFilters, FacetGroup } from "../../lib/catalogFilters"
 import type { CardModel, CollectionModel, PageModel, ProductModel } from "../../lib/present"
@@ -30,6 +31,7 @@ type Props = {
   collection: CollectionModel | null
   content: PageModel | null
   post: PostModel | null
+  postComments: BlogCommentsModel | null
   postCards: PostCardModel[]
   tagHeading: string | null
   alternates: Alternate[]
@@ -59,6 +61,7 @@ const {
   collection,
   content,
   post,
+  postComments,
   postCards,
   tagHeading,
   alternates,
@@ -164,6 +167,7 @@ const {
   ) : view === "post" && post ? (
     <Post
       post={post}
+      comments={postComments}
       origin={origin}
       canonicalUrl={`${origin}${canonicalPath}`}
       lang={lang}

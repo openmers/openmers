@@ -20,6 +20,7 @@ export type PostCardModel = {
 }
 
 export type PostModel = {
+  id: string
   title: string
   html: string
   cover: PostCoverModel | null
@@ -53,6 +54,7 @@ function tagLink(
 /** `shop.catalog.post` → post page model; the Markdown body is rendered to sanitized HTML. */
 export function toPost(post: Post, lang: string, defaultLang: string): PostModel {
   return {
+    id: post.publicId,
     title: post.title,
     html: renderMarkdown(post.bodyMd),
     cover: post.cover ? { url: post.cover.url, alt: post.cover.alt ?? post.title } : null,

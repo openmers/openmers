@@ -110,7 +110,10 @@ export async function loadProductPage(
  */
 export async function handleProductPost(context: ProductPostContext): Promise<Response | null> {
   if (context.request.method !== "POST") return null
-  const form = await context.request.formData().catch(() => null)
+  const form = await context.request
+    .clone()
+    .formData()
+    .catch(() => null)
   if (!form) return null
   return (
     (await handleReviewPost(context, form)) ??

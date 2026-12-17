@@ -25,7 +25,7 @@ import { adminOrders, adminPayments } from "./orders"
 import { adminOutbox } from "./outbox"
 import { adminPages } from "./pages"
 import { adminPaymentMethods } from "./paymentMethods"
-import { adminPosts } from "./posts"
+import { adminPostsWithComments } from "./posts"
 import { adminPostTags } from "./postTags"
 import { adminPriceLists, adminPrices } from "./pricing"
 import { adminProducts } from "./products"
@@ -61,7 +61,7 @@ export const admin = {
   companies: adminCompanies,
   customers: adminCustomersWithGroups,
   pages: adminPages,
-  posts: adminPosts,
+  ...adminPostsWithComments,
   postTags: adminPostTags,
   promotions: adminPromotions,
   redirects: adminRedirects,

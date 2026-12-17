@@ -3,6 +3,7 @@ import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
 import { cursorInputSchema, pageSchema } from "../shared/pagination"
 import { shopCover } from "../shop/blog"
+import { adminBlogComments } from "./blogComments"
 
 // Admin blog posts: translated title/slug/excerpt/Markdown body, SEO, author, publish date and
 // per-channel visibility. Identified by `public_id`.
@@ -185,3 +186,10 @@ export const adminPosts = {
   setChannels: adminPostsSetChannels,
   setTags: adminPostsSetTags,
 }
+
+export const adminPostsWithComments = {
+  posts: adminPosts,
+  blogComments: adminBlogComments,
+}
+
+export * from "./blogComments"

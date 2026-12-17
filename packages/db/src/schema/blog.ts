@@ -1,4 +1,13 @@
-import { index, integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core"
+import { sql } from "drizzle-orm"
+import {
+  check,
+  index,
+  integer,
+  primaryKey,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from "drizzle-orm/sqlite-core"
 import { channels } from "./channels"
 import { createdAt, publicId, updatedAt } from "./columns"
 import { media } from "./media"
@@ -111,5 +120,32 @@ export const postChannels = sqliteTable(
   (t) => [
     primaryKey({ name: "post_channels_pk", columns: [t.postId, t.channelId] }),
     index("post_channels_channel_idx").on(t.channelId, t.postId),
+  ],
+)
+
+export const blogCommentStatuses = ["pending", "approved", "spam", "rejected"] as const
+
+export const blogComments = sqliteTable(
+  "blog_comments",
+  {
+    id: integer("id").primaryKey(),
+    publicId: publicId(),
+    postId: integer("post_id")
+      .notNull()
+      .references(() => posts.id),
+    authorName: text("author_name").notNull(),
+    authorEmail: text("author_email"),
+    body: text("body").notNull(),
+    status: text("status", { enum: blogCommentStatuses }).notNull().default("pending"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("blog_comments_public_id_uq").on(t.publicId),
+    index("blog_comments_post_idx").on(t.postId, t.status, t.createdAt),
+    index("blog_comments_queue_idx").on(t.status, t.createdAt),
+    check(
+      "blog_comments_status_ck",
+      sql`${t.status} IN ('pending', 'approved', 'spam', 'rejected')`,
+    ),
   ],
 )
