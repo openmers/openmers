@@ -1,5 +1,6 @@
 import { Badge, Text } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
+import { Link } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
 import type { AgentRun } from "./types"
 
@@ -29,6 +30,15 @@ export function AgentRowRuns({ agentId }: { agentId: string }) {
         <Text size="small" className="max-w-80 truncate text-muted-foreground">
           {latest.summary}
         </Text>
+      ) : null}
+      {latest.sessionId ? (
+        <Link
+          to="/s/$sessionId"
+          params={{ sessionId: latest.sessionId }}
+          className="text-sm font-medium hover:underline"
+        >
+          Open chat
+        </Link>
       ) : null}
     </div>
   )

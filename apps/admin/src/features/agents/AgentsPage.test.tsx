@@ -86,6 +86,31 @@ describe("Agents page", () => {
     )
   })
 
+  it("links the last run session to the chat", async () => {
+    mockApi({
+      "admin.me": me(["agent:use"]),
+      "admin.agents.templates": () => ({ items: [template] }),
+      "admin.agents.list": () => ({ items: [agent] }),
+      "admin.agents.runs.list": () => ({
+        items: [
+          {
+            publicId: "agr_0000000001",
+            trigger: "manual",
+            periodKey: null,
+            status: "done",
+            sessionId: "ags_0000000001",
+            summary: "All done",
+            startedAt: 1,
+            finishedAt: 2,
+          },
+        ],
+      }),
+    })
+    renderApp("/agents?embedded=1")
+    const link = await screen.findByRole("link", { name: "Open chat" })
+    expect(link).toHaveAttribute("href", "/s/ags_0000000001")
+  })
+
   it("hides the screen without agent:use", async () => {
     mockApi({ "admin.me": me(["orders:read"]) })
     renderApp("/agents?embedded=1")

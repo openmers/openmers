@@ -49,6 +49,19 @@ describe("agent manual runs", () => {
       { name: "products_list", status: "done" },
       { name: "agents_list", status: "failed", resultSummary: "error: UNKNOWN_TOOL" },
     ])
+    const report = session.body.messages.at(-1)
+    expect(report).toMatchObject({ role: "assistant" })
+    expect(report.text).toContain("Agent run Catalog watcher finished: done")
+    expect(report.text).toContain("All done")
+
+    const sessions = await call("agent/sessions/list", {})
+    expect(sessions.status).toBe(200)
+    expect(sessions.body.items).toContainEqual(
+      expect.objectContaining({
+        id: res.body.sessionId,
+        title: expect.stringMatching(/^Catalog watcher/),
+      }),
+    )
 
     const runs = await call("agents/runs/list", { publicId })
     expect(runs.status).toBe(200)
@@ -57,6 +70,37 @@ describe("agent manual runs", () => {
       publicId: res.body.publicId,
       status: "done",
     })
+  })
+
+  it("appends a failed report and keeps the session listable", async () => {
+    const provider = {
+      id: "broken",
+      model: "broken-model",
+      async *stream() {
+        yield* [] as never[]
+        throw new Error("provider down")
+      },
+    }
+    const { call } = await harness({ provider, effort: "high" })
+    const created = await call("agents/create", {
+      name: "Broken watcher",
+      category: "Operations",
+      triggerKind: "manual",
+      instructions: "Fail.",
+      allowedTools: [],
+    })
+    const res = await call("agents/run", { publicId: created.body.publicId })
+    expect(res.status).toBe(200)
+    expect(res.body).toMatchObject({ status: "failed", summary: null })
+
+    const session = await call("agent/sessions/get", { id: res.body.sessionId })
+    expect(session.status).toBe(200)
+    expect(session.body.messages.at(-1)).toMatchObject({
+      role: "assistant",
+      text: "Agent run Broken watcher finished: failed",
+    })
+    const sessions = await call("agent/sessions/list", {})
+    expect(sessions.body.items).toContainEqual(expect.objectContaining({ id: res.body.sessionId }))
   })
 
   it("refuses a disabled agent and requires an LLM runtime", async () => {

@@ -29,6 +29,8 @@ export type LoopDeps = {
   maxSteps?: number
   maxToolCalls?: number
   publish?: (sessionId: number, event: AgentEvent) => void
+  /** Runs before `done`; a returned event is emitted after the lock is released and before `done`. */
+  onEnd?: (status: LoopEnd) => Promise<AgentEvent | null>
   log?: (message: string, error: unknown) => void
 }
 
@@ -138,7 +140,14 @@ export async function runLoop(deps: LoopDeps, held: Held): Promise<LoopEnd> {
     status = "error"
     deps.log?.("agent loop failed", error)
   } finally {
+    let finalEvent: AgentEvent | null = null
+    try {
+      finalEvent = (await deps.onEnd?.(status)) ?? null
+    } catch (error) {
+      deps.log?.("agent loop finish hook failed", error)
+    }
     await releaseAgentSession(p, { id: held.sessionId, token: held.token, status }, deps.now())
+    if (finalEvent) emit(finalEvent)
     emit({ type: "done", status })
   }
   return status

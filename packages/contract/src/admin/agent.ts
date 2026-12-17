@@ -57,6 +57,13 @@ export const agentEventSchema = z.discriminatedUnion("type", [
     type: z.literal("done"),
     status: z.enum(["idle", "error", "awaiting_approval"]),
   }),
+  z.object({
+    type: z.literal("run_report"),
+    runId: z.string(),
+    agentName: z.string(),
+    status: z.enum(["done", "failed"]),
+    summary: z.string().nullable(),
+  }),
 ])
 
 /** Whether an LLM endpoint is configured; any admin session may ask (the chat shows a notice). */

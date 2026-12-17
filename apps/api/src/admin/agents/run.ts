@@ -2,6 +2,7 @@ import {
   type AgentRow,
   type AgentRun,
   appendAgentMessage,
+  appendAgentNote,
   createAgentSession,
   findAgentSession,
   listAgentMessages,
@@ -63,7 +64,7 @@ export async function executeAgentRun(
     {
       adminUserId: agent.createdBy,
       channelId: agent.channelId,
-      title: `Agent: ${agent.name}`.slice(0, 200),
+      title: `${agent.name}: agent run`.slice(0, 200),
       model: runtimeDefaultModel(runtime),
     },
     now,
@@ -91,6 +92,7 @@ export async function executeAgentRun(
     { role: "user", content: { role: "user", content: agent.instructions } },
     now,
   )
+  let reportedSummary: string | null | undefined
   const end = await runLoop(
     {
       platform: context.platform,
@@ -101,15 +103,37 @@ export async function executeAgentRun(
       canPublish: context.admin?.permissions.has("agent:publish") ?? false,
       now: Date.now,
       log: runtime.log,
+      onEnd: async (result) => {
+        if (result === "awaiting_approval") return null
+        const status = result === "error" ? "failed" : "done"
+        const summary = lastAssistantText(await listAgentMessages(context.platform, session.id))
+        reportedSummary = summary
+        const header = `Agent run ${agent.name} finished: ${status}`
+        const text = summary ? `${header}\n\n${summary}` : header
+        await appendAgentNote(
+          context.platform,
+          session.id,
+          { content: { role: "assistant", content: text } },
+          Date.now(),
+        )
+        return {
+          type: "run_report",
+          runId: run.publicId,
+          agentName: agent.name,
+          status,
+          summary,
+        }
+      },
     },
     held,
   )
   const messages = await listAgentMessages(context.platform, session.id)
   const status =
     end === "error" ? "failed" : end === "awaiting_approval" ? "awaiting_approval" : "done"
+  const summary = reportedSummary === undefined ? lastAssistantText(messages) : reportedSummary
   const updated = await updateAgentRun(context.platform, run.publicId, {
     status,
-    summary: lastAssistantText(messages),
+    summary,
     finishedAt: Date.now(),
   })
   return updated ?? run

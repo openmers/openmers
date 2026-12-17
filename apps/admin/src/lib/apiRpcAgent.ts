@@ -12,6 +12,13 @@ export type AgentEvent =
   | { type: "text" | "reasoning"; delta: string }
   | { type: "step" }
   | { type: "done"; status: "idle" | "error" | "awaiting_approval" }
+  | {
+      type: "run_report"
+      runId: string
+      agentName: string
+      status: "done" | "failed"
+      summary: string | null
+    }
 
 /**
  * Live events of a running session over SSE (`POST /rpc/admin/agent/events`, one JSON event per
