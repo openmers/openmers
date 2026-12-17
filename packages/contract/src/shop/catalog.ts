@@ -98,6 +98,9 @@ export const shopCatalog = {
       code: z.string(),
       defaultLang: z.string(),
       langs: z.array(z.string()),
+      markets: z.array(
+        z.object({ id: z.string(), name: z.string(), currency: z.string(), lang: z.string() }),
+      ),
       checkoutFields: checkoutFieldsSchema,
     }),
   ),

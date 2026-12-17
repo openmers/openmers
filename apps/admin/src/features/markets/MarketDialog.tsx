@@ -1,0 +1,147 @@
+import {
+  Alert,
+  Button,
+  FocusModal,
+  FocusModalBody,
+  FocusModalClose,
+  FocusModalContent,
+  FocusModalFooter,
+  FocusModalHeader,
+  FocusModalTitle,
+  Hint,
+  Input,
+  Label,
+  Switch,
+  toast,
+} from "@openmers/ui"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { type FormEvent, useEffect, useState } from "react"
+import { rpc } from "../../lib/api"
+import { toApiError } from "../../lib/apiError"
+import {
+  emptyMarket,
+  type MarketErrors,
+  type MarketRow,
+  type MarketValues,
+  toMarketInput,
+  toMarketValues,
+  validateMarket,
+} from "./marketForm"
+
+export function MarketDialog({
+  open,
+  market,
+  onOpenChange,
+}: {
+  open: boolean
+  market: MarketRow | null
+  onOpenChange: (open: boolean) => void
+}) {
+  const queryClient = useQueryClient()
+  const [values, setValues] = useState<MarketValues>(emptyMarket)
+  const [errors, setErrors] = useState<MarketErrors>({})
+  useEffect(() => {
+    if (!open) return
+    setValues(market ? toMarketValues(market) : emptyMarket)
+    setErrors({})
+  }, [open, market])
+
+  const save = useMutation({
+    mutationFn: async () => {
+      const input = toMarketInput(values)
+      if (market) return rpc.admin.markets.update({ id: market.id, patch: input })
+      return rpc.admin.markets.create(input)
+    },
+    onSuccess: () => {
+      toast.success(market ? "Market saved" : "Market created")
+      void queryClient.invalidateQueries({ queryKey: rpc.admin.markets.key() })
+      onOpenChange(false)
+    },
+    onError: (error) => setErrors({ form: toApiError(error).message }),
+  })
+
+  function submit(event: FormEvent) {
+    event.preventDefault()
+    const found = validateMarket(values)
+    setErrors(found)
+    if (Object.keys(found).length === 0) save.mutate()
+  }
+  function update<K extends keyof MarketValues>(key: K, value: MarketValues[K]) {
+    setValues((current) => ({ ...current, [key]: value }))
+  }
+
+  return (
+    <FocusModal open={open} onOpenChange={onOpenChange}>
+      <FocusModalContent>
+        <form onSubmit={submit}>
+          <FocusModalHeader>
+            <FocusModalTitle>{market ? "Edit market" : "New market"}</FocusModalTitle>
+          </FocusModalHeader>
+          <FocusModalBody className="flex flex-col gap-3">
+            {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="market-name">Name</Label>
+              <Input
+                id="market-name"
+                value={values.name}
+                onChange={(e) => update("name", e.target.value)}
+              />
+              {errors.name ? <Hint variant="error">{errors.name}</Hint> : null}
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="flex flex-col gap-1">
+                <Label htmlFor="market-currency">Currency</Label>
+                <Input
+                  id="market-currency"
+                  placeholder="EUR"
+                  value={values.currency}
+                  onChange={(e) => update("currency", e.target.value.toUpperCase())}
+                />
+                {errors.currency ? <Hint variant="error">{errors.currency}</Hint> : null}
+              </div>
+              <div className="flex flex-col gap-1">
+                <Label htmlFor="market-lang">Language</Label>
+                <Input
+                  id="market-lang"
+                  placeholder="de"
+                  value={values.lang}
+                  onChange={(e) => update("lang", e.target.value)}
+                />
+                {errors.lang ? <Hint variant="error">{errors.lang}</Hint> : null}
+              </div>
+            </div>
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="market-position">Position</Label>
+              <Input
+                id="market-position"
+                type="number"
+                min={0}
+                value={values.position}
+                onChange={(e) => update("position", e.target.value)}
+              />
+              {errors.position ? <Hint variant="error">{errors.position}</Hint> : null}
+            </div>
+            <div className="flex items-center gap-2">
+              <Switch
+                id="market-enabled"
+                checked={values.enabled}
+                onCheckedChange={(checked) => update("enabled", checked)}
+              />
+              <Label htmlFor="market-enabled">Enabled</Label>
+            </div>
+          </FocusModalBody>
+          <FocusModalFooter>
+            <FocusModalClose asChild>
+              <Button type="button" variant="secondary" disabled={save.isPending}>
+                Cancel
+              </Button>
+            </FocusModalClose>
+            <Button type="submit" isLoading={save.isPending}>
+              Save
+            </Button>
+          </FocusModalFooter>
+        </form>
+      </FocusModalContent>
+    </FocusModal>
+  )
+}

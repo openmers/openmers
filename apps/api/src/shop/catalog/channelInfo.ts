@@ -1,5 +1,7 @@
 import { contract } from "@openmers/contract"
 import { getCheckoutFields } from "@openmers/core"
+import { markets } from "@openmers/db"
+import { and, asc, eq } from "drizzle-orm"
 import { Hono } from "hono"
 import type { RpcEnv } from "../../rpc/context"
 import { shopOutput, shopQuery } from "../../rpc/shopRoute"
@@ -18,6 +20,16 @@ export const channelInfoRoute = new Hono<RpcEnv>().get(
         code: channel.code,
         defaultLang: channel.defaultLang,
         langs: [...channel.langs],
+        markets: await platform.db
+          .select({
+            id: markets.publicId,
+            name: markets.name,
+            currency: markets.currency,
+            lang: markets.lang,
+          })
+          .from(markets)
+          .where(and(eq(markets.channelId, channel.id), eq(markets.enabled, true)))
+          .orderBy(asc(markets.position), asc(markets.id)),
         checkoutFields: await getCheckoutFields(platform.db, channel.id),
       }),
       200,

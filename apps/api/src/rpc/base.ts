@@ -42,6 +42,8 @@ export type ApiInitialContext = {
   channelHeader: string | null
   /** `x-openmers-lang`: requested language; falls back to the channel default. */
   lang?: string | null
+  /** `x-openmers-currency`: requested currency; falls back to the channel default. */
+  currency?: string | null
   /** Configured public origin (`OPENMERS_PUBLIC_URL`); app session `iss` is bound to it. */
   publicUrl?: string
   now: number
@@ -135,6 +137,7 @@ export function buildRequestCtx(context: ApiInitialContext, customer?: CustomerA
       host: context.host,
       channelHeader: context.channelHeader,
       lang: context.lang ?? undefined,
+      currency: context.currency ?? undefined,
       now: context.now,
       requestId: context.requestId,
     })

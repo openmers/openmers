@@ -4,7 +4,8 @@ import { adminOrigin } from "./lib/adminOrigin"
 import { needsNoStore } from "./lib/cacheHeader"
 import { isCrossSiteRequest } from "./lib/csrfGuard"
 import { primaryLocation } from "./lib/domainRedirect"
-import { requestClient, requestHost } from "./lib/requestHost"
+import { marketCookieHeader, pathInMarket, resolveMarket } from "./lib/market"
+import { requestClient, requestHost, requestMarket } from "./lib/requestHost"
 import { applyBaseSecurityHeaders } from "./lib/securityHeader"
 import { visitorFrom } from "./lib/visitor"
 
@@ -37,8 +38,30 @@ export const onRequest = defineMiddleware(async (context, next) => {
   // Forward the visitor (cookie included) so personalized catalog reads see the session; an
   // anonymous request still has no cookie and stays cacheable.
   const client = visitorFrom(context)
+  const host = request.headers.get("host") ?? ""
   const response = await requestClient
-    .run(client, () => requestHost.run(request.headers.get("host") ?? "", () => next()))
+    .run(client, () =>
+      requestHost.run(host, async () => {
+        const { info, market } = await resolveMarket(request).catch(() => ({
+          info: null,
+          market: null,
+        }))
+        const url = new URL(request.url)
+        const pickedId = url.searchParams.get("om_market")
+        const picked = (info?.markets ?? []).find((item) => item.id === pickedId) ?? null
+        if (info && picked) {
+          const location = pathInMarket(url, info, picked) ?? url.pathname
+          return new Response(null, {
+            status: 303,
+            headers: { location, "set-cookie": marketCookieHeader(picked.id) },
+          })
+        }
+        return requestMarket.run(
+          market ? { currency: market.currency, lang: market.lang } : undefined,
+          () => next(),
+        )
+      }),
+    )
     .catch(tooManyRequests)
   for (const cookie of client.responseCookies ?? []) response.headers.append("set-cookie", cookie)
   if (needsNoStore(request, response)) response.headers.set("cache-control", "private, no-store")

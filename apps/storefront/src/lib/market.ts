@@ -1,0 +1,46 @@
+import { type ChannelInfo, createShopApi, getChannelInfo } from "./api"
+import { buildPath, parsePath } from "./routes"
+
+export const MARKET_COOKIE = "om_market"
+
+export type MarketInfo = NonNullable<ChannelInfo["markets"]>[number]
+
+export function marketCookie(request: Request): string | null {
+  const header = request.headers.get("cookie")
+  if (!header) return null
+  for (const pair of header.split(";")) {
+    const at = pair.indexOf("=")
+    if (at < 0) continue
+    if (pair.slice(0, at).trim() === MARKET_COOKIE)
+      return decodeURIComponent(pair.slice(at + 1).trim())
+  }
+  return null
+}
+
+export function activeMarket(info: ChannelInfo | null, id: string | null): MarketInfo | null {
+  if (!info || !id) return null
+  return (info.markets ?? []).find((market) => market.id === id) ?? null
+}
+
+/** Resolve the visitor's channel and market (best effort: a failed lookup leaves defaults). */
+export async function resolveMarket(request: Request): Promise<{
+  info: ChannelInfo | null
+  market: MarketInfo | null
+}> {
+  const info = await getChannelInfo(createShopApi()).catch(() => null)
+  return { info, market: activeMarket(info, marketCookie(request)) }
+}
+
+/** Language-prefixed path of the same page for a market, or null when the path is unknown. */
+export function pathInMarket(url: URL, info: ChannelInfo, market: MarketInfo): string | null {
+  const parsed = parsePath(url.pathname, { defaultLang: info.defaultLang, langs: info.langs })
+  if (!parsed || "redirect" in parsed) return null
+  const next = new URL(url.toString())
+  next.searchParams.delete("om_market")
+  const path = buildPath({ ...parsed, lang: market.lang }, info.defaultLang)
+  return `${path}${next.search}`
+}
+
+export function marketCookieHeader(id: string): string {
+  return `${MARKET_COOKIE}=${encodeURIComponent(id)}; Path=/; Max-Age=31536000; SameSite=Lax`
+}

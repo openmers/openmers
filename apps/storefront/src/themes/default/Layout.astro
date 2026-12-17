@@ -2,7 +2,9 @@
 import "./theme.css"
 import { accountPath } from "../../lib/accountRoutes"
 import { adminOrigin } from "../../lib/adminOrigin"
+import { getChannelInfo } from "../../lib/api"
 import { loadLegalPages } from "../../lib/legalPages"
+import { marketCookie } from "../../lib/market"
 import { loadMenus } from "../../lib/menus"
 import { type Alternate, buildPath } from "../../lib/routes"
 import { searchPath } from "../../lib/searchPage"
@@ -51,6 +53,9 @@ const [menus, legalLinks] = await Promise.all([
   loadLegalPages(Astro.request, lang, defaultLang),
 ])
 const origin = Astro.url.origin
+const info = await getChannelInfo().catch(() => null)
+const markets = info?.markets ?? []
+const activeMarketId = marketCookie(Astro.request)
 const canonical = canonicalPath ? `${origin}${canonicalPath}` : null
 const absolute = (value: string) =>
   /^https?:\/\//i.test(value) ? value : `${origin}${value.startsWith("/") ? "" : "/"}${value}`
@@ -129,6 +134,19 @@ const others = languages
           >
             Account
           </a>
+          {markets.length > 1 && (
+            <nav aria-label="Market" className="flex items-center gap-3">
+              {markets.map((market) => (
+                <a
+                  href={`${Astro.url.pathname}?om_market=${market.id}`}
+                  aria-current={market.id === activeMarketId ? "true" : undefined}
+                  className="txt-compact-small uppercase text-muted-foreground hover:text-foreground"
+                >
+                  {market.name} ({market.currency})
+                </a>
+              ))}
+            </nav>
+          )}
           {others.length > 0 && (
             <nav aria-label="Language" class="flex items-center gap-3">
               {others.map((alternate) => (

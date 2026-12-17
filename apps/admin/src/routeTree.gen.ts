@@ -77,6 +77,7 @@ import { Route as AppSettingsChannelsChannelIdRouteImport } from './routes/_app/
 import { Route as AppSettingsFacetsIndexRouteImport } from './routes/_app/settings/facets/index'
 import { Route as AppSettingsFacetsFacetCodeRouteImport } from './routes/_app/settings/facets/$facetCode'
 import { Route as AppSettingsFacetsNewRouteImport } from './routes/_app/settings/facets/new'
+import { Route as AppSettingsMarketsIndexRouteImport } from './routes/_app/settings/markets/index'
 import { Route as AppSettingsMenusIndexRouteImport } from './routes/_app/settings/menus/index'
 import { Route as AppSettingsMenusHandleRouteImport } from './routes/_app/settings/menus/$handle'
 import { Route as AppSettingsPaymentsIndexRouteImport } from './routes/_app/settings/payments/index'
@@ -440,6 +441,11 @@ const AppSettingsFacetsNewRoute = AppSettingsFacetsNewRouteImport.update({
   path: '/settings/facets/new',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsMarketsIndexRoute = AppSettingsMarketsIndexRouteImport.update({
+  id: '/settings/markets/',
+  path: '/settings/markets/',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsMenusIndexRoute = AppSettingsMenusIndexRouteImport.update({
   id: '/settings/menus/',
   path: '/settings/menus/',
@@ -604,6 +610,7 @@ export interface FileRoutesByFullPath {
   '/settings/apps/': typeof AppSettingsAppsIndexRoute
   '/settings/channels/': typeof AppSettingsChannelsIndexRoute
   '/settings/facets/': typeof AppSettingsFacetsIndexRoute
+  '/settings/markets/': typeof AppSettingsMarketsIndexRoute
   '/settings/menus/': typeof AppSettingsMenusIndexRoute
   '/settings/payments/': typeof AppSettingsPaymentsIndexRoute
   '/settings/prices/': typeof AppSettingsPricesIndexRoute
@@ -688,6 +695,7 @@ export interface FileRoutesByTo {
   '/settings/apps': typeof AppSettingsAppsIndexRoute
   '/settings/channels': typeof AppSettingsChannelsIndexRoute
   '/settings/facets': typeof AppSettingsFacetsIndexRoute
+  '/settings/markets': typeof AppSettingsMarketsIndexRoute
   '/settings/menus': typeof AppSettingsMenusIndexRoute
   '/settings/payments': typeof AppSettingsPaymentsIndexRoute
   '/settings/prices': typeof AppSettingsPricesIndexRoute
@@ -775,6 +783,7 @@ export interface FileRoutesById {
   '/_app/settings/apps/': typeof AppSettingsAppsIndexRoute
   '/_app/settings/channels/': typeof AppSettingsChannelsIndexRoute
   '/_app/settings/facets/': typeof AppSettingsFacetsIndexRoute
+  '/_app/settings/markets/': typeof AppSettingsMarketsIndexRoute
   '/_app/settings/menus/': typeof AppSettingsMenusIndexRoute
   '/_app/settings/payments/': typeof AppSettingsPaymentsIndexRoute
   '/_app/settings/prices/': typeof AppSettingsPricesIndexRoute
@@ -861,6 +870,7 @@ export interface FileRouteTypes {
     | '/settings/apps/'
     | '/settings/channels/'
     | '/settings/facets/'
+    | '/settings/markets/'
     | '/settings/menus/'
     | '/settings/payments/'
     | '/settings/prices/'
@@ -945,6 +955,7 @@ export interface FileRouteTypes {
     | '/settings/apps'
     | '/settings/channels'
     | '/settings/facets'
+    | '/settings/markets'
     | '/settings/menus'
     | '/settings/payments'
     | '/settings/prices'
@@ -1031,6 +1042,7 @@ export interface FileRouteTypes {
     | '/_app/settings/apps/'
     | '/_app/settings/channels/'
     | '/_app/settings/facets/'
+    | '/_app/settings/markets/'
     | '/_app/settings/menus/'
     | '/_app/settings/payments/'
     | '/_app/settings/prices/'
@@ -1528,6 +1540,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsFacetsNewRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/markets/': {
+      id: '/_app/settings/markets/'
+      path: '/settings/markets'
+      fullPath: '/settings/markets/'
+      preLoaderRoute: typeof AppSettingsMarketsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/menus/': {
       id: '/_app/settings/menus/'
       path: '/settings/menus'
@@ -1712,6 +1731,7 @@ interface AppRouteChildren {
   AppSettingsAppsIndexRoute: typeof AppSettingsAppsIndexRoute
   AppSettingsChannelsIndexRoute: typeof AppSettingsChannelsIndexRoute
   AppSettingsFacetsIndexRoute: typeof AppSettingsFacetsIndexRoute
+  AppSettingsMarketsIndexRoute: typeof AppSettingsMarketsIndexRoute
   AppSettingsMenusIndexRoute: typeof AppSettingsMenusIndexRoute
   AppSettingsPaymentsIndexRoute: typeof AppSettingsPaymentsIndexRoute
   AppSettingsPricesIndexRoute: typeof AppSettingsPricesIndexRoute
@@ -1792,6 +1812,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsAppsIndexRoute: AppSettingsAppsIndexRoute,
   AppSettingsChannelsIndexRoute: AppSettingsChannelsIndexRoute,
   AppSettingsFacetsIndexRoute: AppSettingsFacetsIndexRoute,
+  AppSettingsMarketsIndexRoute: AppSettingsMarketsIndexRoute,
   AppSettingsMenusIndexRoute: AppSettingsMenusIndexRoute,
   AppSettingsPaymentsIndexRoute: AppSettingsPaymentsIndexRoute,
   AppSettingsPricesIndexRoute: AppSettingsPricesIndexRoute,

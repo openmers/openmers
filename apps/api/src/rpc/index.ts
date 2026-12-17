@@ -22,6 +22,7 @@ import { facetsRoutes } from "../admin/facets"
 import { fulfillmentsRoutes } from "../admin/fulfillments"
 import { giftCardsRoutes as adminGiftCardsRoutes } from "../admin/gift-cards"
 import { invitesRoutes } from "../admin/invites"
+import { marketsRoutes } from "../admin/markets"
 import { meRoutes } from "../admin/me"
 import { mediaRoutes } from "../admin/media"
 import { menusRoutes } from "../admin/menus"
@@ -97,6 +98,7 @@ export const rpcApp = new Hono<RpcEnv>()
   .route("/admin/customers", customersRoutes)
   .route("/admin/invites", invitesRoutes)
   .route("/admin/apiKeys", apiKeysRoutes)
+  .route("/admin/markets", marketsRoutes)
   .route("/admin/media", mediaRoutes)
   .route("/admin/menus", menusRoutes)
   .route("/admin/notifications", notificationsRoutes)

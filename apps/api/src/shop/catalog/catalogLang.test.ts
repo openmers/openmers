@@ -11,6 +11,7 @@ describe("shop catalog language", () => {
       code: "main",
       defaultLang: "en",
       langs: ["en", "tr"],
+      markets: [],
       checkoutFields: {
         company: "optional",
         addressLine2: "optional",

@@ -8,3 +8,6 @@ export const requestHost = new AsyncLocalStorage<string>()
 // The visitor's address chain, for the API's per-client rate limit: without it every cookie-less
 // read counts against the storefront server's own address.
 export const requestClient = new AsyncLocalStorage<ShopVisitor>()
+
+/** Selected market of the visitor (cookie-backed): currency applied to every API call. */
+export const requestMarket = new AsyncLocalStorage<{ currency: string; lang: string } | undefined>()

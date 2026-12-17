@@ -42,6 +42,7 @@ export const featureDependencies: Record<string, readonly string[]> = {
   giftCards: ["audit", "customers", "ids", "storeCredit"],
   idempotency: [],
   ids: [],
+  markets: ["ids"],
   media: ["audit", "ids"],
   menus: ["audit", "cache", "ids"],
   notify: ["audit", "auth", "ids", "orders", "outbox", "settings", "stock"],

@@ -18,6 +18,7 @@ export const PUBLIC_ID_PREFIXES = {
   companies: "com_",
   quotes: "quo_",
   channels: "chn_",
+  markets: "mkt_",
   price_lists: "pl_",
   // catalog 02 (`02-ticaret.md`)
   stock_locations: "loc_",

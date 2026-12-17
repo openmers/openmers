@@ -1,6 +1,7 @@
 export { type BuildCtxInput, type BuildCtxResult, buildCtx, pickLang } from "./buildCtx"
 export {
   CHANNEL_HEADER,
+  CURRENCY_HEADER,
   channelFromHeader,
   LANG_HEADER,
   type ResolveRequestChannelInput,

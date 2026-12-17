@@ -2,6 +2,7 @@ import {
   CHANNEL_HEADER,
   type ChannelRegistry,
   type ChannelSnapshot,
+  CURRENCY_HEADER,
   createUnsubscribeSigner,
   deprecationHeaders,
   type EmailProvider,
@@ -153,7 +154,6 @@ export function createApp(opts: AppOptions): Hono<AppEnv> {
 
   // Public key set for app iframes: channel-independent, so it is registered before channel resolution.
   app.get("/.well-known/jwks.json", jwksRoute({ platform: opts.platform, now: opts.now }))
-
   // Liveness probe: channel-independent like the key set; one `select 1`, no detail in the body.
   app.get("/healthz", healthRoute({ platform: opts.platform }))
   // Readiness probe: same channel-independent placement; DB + outbox + migrations, no detail in the body.
@@ -189,6 +189,7 @@ export function createApp(opts: AppOptions): Hono<AppEnv> {
       host,
       channelHeader,
       lang,
+      currency: c.req.header(CURRENCY_HEADER) ?? null,
       publicUrl: opts.publicUrl,
       now,
       requestId: c.get("requestId"),

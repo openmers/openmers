@@ -17,6 +17,7 @@ import { adminFacets } from "./facets"
 import { adminFulfillments } from "./fulfillments"
 import { adminGiftCards } from "./giftCards"
 import { adminInvites } from "./invites"
+import { adminMarkets } from "./markets"
 import { adminMedia } from "./media"
 import { adminMenus } from "./menus"
 import { adminNotifications } from "./notifications"
@@ -78,6 +79,7 @@ export const admin = {
   payments: adminPayments,
   paymentMethods: adminPaymentMethods,
   outbox: adminOutbox,
+  markets: adminMarkets,
   media: adminMedia,
   menus: adminMenus,
   notifications: adminNotifications,
@@ -169,6 +171,7 @@ export {
 } from "./facets"
 export * from "./giftCards"
 export { adminInvites } from "./invites"
+export * from "./markets"
 export * from "./media"
 export * from "./menus"
 export * from "./notifications"

@@ -1,6 +1,6 @@
 import type { CheckoutFields } from "@openmers/contract"
 import { createShopClient, type ShopClient } from "@openmers/contract/client"
-import { requestClient, requestHost } from "./requestHost"
+import { requestClient, requestHost, requestMarket } from "./requestHost"
 
 /** Typed Shop API client; the storefront never sees the admin router. */
 export type { ShopClient }
@@ -9,6 +9,7 @@ export type ChannelInfo = {
   code: string
   defaultLang: string
   langs: string[]
+  markets?: { id: string; name: string; currency: string; lang: string }[]
   checkoutFields?: CheckoutFields
 }
 
@@ -71,6 +72,8 @@ export function createShopApi(
     if (host) headers["x-openmers-host"] = host
     if (channel) headers["x-openmers-channel"] = channel
     if (lang) headers["x-openmers-lang"] = lang
+    const currency = requestMarket.getStore()?.currency
+    if (currency) headers["x-openmers-currency"] = currency
     const client = visitor ?? requestClient.getStore()
     if (client) Object.assign(headers, visitorHeaders(client))
     if (extraHeaders) Object.assign(headers, extraHeaders)

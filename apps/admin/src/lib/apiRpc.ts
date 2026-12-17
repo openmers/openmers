@@ -4,6 +4,7 @@ import { campaignsRpc } from "./apiRpcCampaigns"
 import { catalogRpc } from "./apiRpcCatalog"
 import { commerceRpc } from "./apiRpcCommerce"
 import { giftCardsRpc } from "./apiRpcGiftCards"
+import { marketsRpc } from "./apiRpcMarkets"
 import { newRpc } from "./apiRpcNew"
 import { productsRpc } from "./apiRpcProducts"
 
@@ -13,6 +14,7 @@ export { RpcError } from "./apiRpcShared"
 export const rpc = {
   admin: {
     ...catalogRpc,
+    ...marketsRpc,
     ...giftCardsRpc,
     ...blogCommentsRpc,
     ...newRpc,
