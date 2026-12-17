@@ -93,3 +93,35 @@ export function QuestionCard({
     </div>
   )
 }
+
+/** The store preview element picked by the admin, shown above the composer. */
+export function ElementChip({
+  element,
+  onDismiss,
+}: {
+  element: { selector: string; text?: string }
+  onDismiss: () => void
+}) {
+  return (
+    <div className="flex items-center justify-between gap-2 border-t px-3 py-2">
+      <div className="flex min-w-0 items-center gap-2">
+        <Badge size="2xsmall" color="blue">
+          Element
+        </Badge>
+        <Text size="small" className="truncate">
+          {element.selector}
+          {element.text ? ` — ${element.text}` : ""}
+        </Text>
+      </div>
+      <Button
+        type="button"
+        size="small"
+        variant="transparent"
+        aria-label="Remove selected element"
+        onClick={onDismiss}
+      >
+        Dismiss
+      </Button>
+    </div>
+  )
+}

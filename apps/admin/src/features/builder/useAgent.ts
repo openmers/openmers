@@ -60,6 +60,7 @@ export function useAgent(sessionId?: string) {
       model?: string
       page?: { path: string; title?: string }
       element?: StoreElement
+      attachment?: { name: string; csv: string }
     }) => rpc.admin.agent.send({ sessionId: sessionId ?? "", ...input }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: rpc.admin.agent.key() }),
   })

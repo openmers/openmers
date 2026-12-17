@@ -110,6 +110,13 @@ export const adminAgentSend = adminProcedure("agent:use")
           path: z.string().min(1).max(200),
         })
         .optional(),
+      /** One CSV file attached to the message; appended as a data block the model can import. */
+      attachment: z
+        .object({
+          name: z.string().min(1).max(120),
+          csv: z.string().max(200_000),
+        })
+        .optional(),
     }),
   )
   .output(z.object({ ok: z.literal(true) }))

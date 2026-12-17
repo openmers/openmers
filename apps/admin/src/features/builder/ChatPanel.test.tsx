@@ -98,4 +98,44 @@ describe("chat panel", () => {
     await user.click(screen.getByRole("button", { name: "New" }))
     expect(await screen.findByText("A new session could not be started.")).toBeInTheDocument()
   })
+
+  it("attaches one CSV file, shows a removable chip and sends it with the message", async () => {
+    const user = userEvent.setup()
+    const api = mockApi({
+      "admin.me": me(["agent:use"]),
+      "admin.agent.status": () => ({
+        configured: true,
+        models: ["m"],
+        defaultModel: "m",
+      }),
+      "admin.agent.sessions.list": () => ({ items: [session] }),
+      "admin.agent.sessions.get": () => ({ session, messages: [], toolCalls: [] }),
+      "admin.agent.send": () => ({ ok: true }),
+    })
+    renderApp("/s/ags_1")
+
+    const message = await screen.findByLabelText("Message")
+    await vi.waitFor(() => expect(message).toBeEnabled())
+    await user.click(message)
+    await user.paste("Import these products")
+
+    const csv = "sku,name\nMUG-1,Blue mug"
+    const file = new File([csv], "products.csv", { type: "text/csv" })
+    Object.defineProperty(file, "text", { value: async () => csv })
+    const input = screen.getByLabelText("Attach CSV file")
+    await user.upload(input, file)
+    expect(await screen.findByText("products.csv")).toBeInTheDocument()
+
+    const send = screen.getByRole("button", { name: "Send" })
+    await vi.waitFor(() => expect(send).toBeEnabled())
+    await user.click(send)
+
+    await vi.waitFor(() => expect(api.callsTo("admin.agent.send")).toHaveLength(1))
+    expect(api.callsTo("admin.agent.send")[0]?.input).toMatchObject({
+      sessionId: "ags_1",
+      text: "Import these products",
+      attachment: { name: "products.csv", csv },
+    })
+    await vi.waitFor(() => expect(screen.queryByText("products.csv")).not.toBeInTheDocument())
+  })
 })

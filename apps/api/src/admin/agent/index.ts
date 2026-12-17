@@ -12,6 +12,7 @@ import {
   setAgentSessionModel,
 } from "@openmers/core"
 import { Hono } from "hono"
+import { appendAttachmentBlock } from "../../features/agent/attachment"
 import {
   appendElementMarker,
   appendPageMarker,
@@ -127,6 +128,7 @@ export const agentRoutes = new Hono<RpcEnv>()
       )
     }
     let text = input.text
+    if (input.attachment) text = appendAttachmentBlock(text, input.attachment)
     if (input.element) text = appendElementMarker(text, input.element)
     if (input.page) {
       const messages = await listAgentMessages(context.platform, session.id)

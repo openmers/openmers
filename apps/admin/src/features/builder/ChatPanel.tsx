@@ -1,6 +1,5 @@
 import {
   Alert,
-  Badge,
   Button,
   Select,
   SelectContent,
@@ -14,6 +13,8 @@ import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { toApiError } from "../../lib/apiError"
 import type { StoreElement } from "../../lib/hostBridge"
+import { CsvAttachmentBar, CsvFileInput, useCsvAttachment } from "./ChatAttachment"
+import { ElementChip } from "./ChatParts"
 import { Transcript } from "./Transcript"
 import { useAgent } from "./useAgent"
 
@@ -31,6 +32,7 @@ export function ChatPanel({
 }) {
   const [draft, setDraft] = useState("")
   const [picked, setPicked] = useState<{ sessionId?: string; model: string }>()
+  const csv = useCsvAttachment()
   const navigate = useNavigate()
   const agent = useAgent(sessionId)
   const { configured, running } = agent
@@ -65,10 +67,12 @@ export function ChatPanel({
       model,
       ...(page ? { page } : {}),
       ...(element ? { element } : {}),
+      ...(csv.attachment ? { attachment: csv.attachment } : {}),
     }
     agent.send.mutate(input, {
       onSuccess: () => {
         setDraft("")
+        csv.clear()
         onDismissElement?.()
       },
     })
@@ -171,28 +175,7 @@ export function ChatPanel({
           </Alert>
         )}
       </div>
-      {element && (
-        <div className="flex items-center justify-between gap-2 border-t px-3 py-2">
-          <div className="flex min-w-0 items-center gap-2">
-            <Badge size="2xsmall" color="blue">
-              Element
-            </Badge>
-            <Text size="small" className="truncate">
-              {element.selector}
-              {element.text ? ` — ${element.text}` : ""}
-            </Text>
-          </div>
-          <Button
-            type="button"
-            size="small"
-            variant="transparent"
-            aria-label="Remove selected element"
-            onClick={() => onDismissElement?.()}
-          >
-            Dismiss
-          </Button>
-        </div>
-      )}
+      {element && <ElementChip element={element} onDismiss={() => onDismissElement?.()} />}
       <form
         className="flex flex-col gap-2 border-t p-3"
         onSubmit={(event) => {
@@ -200,6 +183,7 @@ export function ChatPanel({
           submit()
         }}
       >
+        <CsvAttachmentBar attachment={csv.attachment} error={csv.error} onRemove={csv.clear} />
         <Textarea
           aria-label="Message"
           placeholder="Ask the agent…"
@@ -209,7 +193,14 @@ export function ChatPanel({
         />
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Button type="button" size="small" variant="transparent" disabled>
+            <CsvFileInput inputRef={csv.inputRef} onPick={(file) => void csv.pick(file)} />
+            <Button
+              type="button"
+              size="small"
+              variant="transparent"
+              disabled={!configured || !sessionId || awaiting}
+              onClick={() => csv.inputRef.current?.click()}
+            >
               Attach
             </Button>
             {models.length > 1 && (

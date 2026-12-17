@@ -1,4 +1,5 @@
 import type { AgentMessage, AgentSession, AgentToolCall } from "@openmers/core"
+import { stripAttachmentBlock } from "./attachment"
 import { stripPageMarker } from "./pageContext"
 import { openAiCompatibleProvider } from "./providers/openai-compatible"
 import type { ChatMessage, Effort, LlmProvider } from "./providers/types"
@@ -76,6 +77,13 @@ function pendingInput(input: string): Record<string, unknown> | null {
   }
 }
 
+function userText(content: string | null): string | null {
+  if (typeof content !== "string") return content
+  const stripped = stripAttachmentBlock(stripPageMarker(content))
+  if (!stripped.attachment) return stripped.text
+  return `${stripped.text}\n\nattached: ${stripped.attachment}`
+}
+
 /** User and assistant turns for the chat; tool messages are shown through the tool call rows. */
 export function transcriptView(messages: AgentMessage[], toolCalls: AgentToolCall[]) {
   // A checkpoint is undoable while at least one write of that turn (or a later one) is reversable.
@@ -102,7 +110,7 @@ export function transcriptView(messages: AgentMessage[], toolCalls: AgentToolCal
         {
           seq: m.seq,
           role: "user",
-          text: typeof c.content === "string" ? stripPageMarker(c.content) : c.content,
+          text: userText(c.content),
           reasoning: null,
           undoable: undoableFrom(m.seq),
         },
