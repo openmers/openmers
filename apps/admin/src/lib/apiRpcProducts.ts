@@ -28,6 +28,10 @@ export const productsRpc = {
         products.variants.changeUnitFactor,
       ),
     },
+    related: {
+      get: procedure(["admin", "products", "related", "get"], products.related.get),
+      set: procedure(["admin", "products", "related", "set"], products.related.set),
+    },
     digital: {
       list: procedure(["admin", "products", "digital", "list"], products.digital.list),
       attach: procedure(["admin", "products", "digital", "attach"], products.digital.attach),

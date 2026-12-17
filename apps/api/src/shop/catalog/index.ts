@@ -12,6 +12,7 @@ import { postsRoute } from "./posts"
 import { postTagRoute } from "./postTag"
 import { productRoute } from "./product"
 import { redirectRoute } from "./redirect"
+import { relatedRoute } from "./related"
 import { resolveSlugRoute } from "./resolveSlug"
 import { searchRoute } from "./search"
 import { sitemapRoute } from "./sitemap"
@@ -27,6 +28,7 @@ export const catalogRoutes = new Hono<RpcEnv>()
   .route("/", facetsRoute)
   .route("/", searchRoute)
   .route("/", productRoute)
+  .route("/", relatedRoute)
   .route("/", collectionRoute)
   .route("/", pageRoute)
   .route("/", menuRoute)

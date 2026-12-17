@@ -73,6 +73,11 @@ export {
   type ShopPostTagAlternate,
   type ShopPostTagDetail,
 } from "./queries/postTag"
+export {
+  listRelatedProducts,
+  RELATED_PRODUCTS_MAX,
+  relatedProductsQuery,
+} from "./queries/related"
 export { resolveSlug, resolveSlugQuery } from "./queries/resolveSlug"
 export { type SearchInput, search, searchQuery } from "./queries/search"
 export {

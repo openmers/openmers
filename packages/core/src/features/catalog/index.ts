@@ -38,6 +38,12 @@ export {
   type ProductListItem,
   productPageSize,
 } from "./products/queries/listProducts"
+export {
+  getRelatedProducts,
+  MAX_RELATED_PRODUCTS,
+  type SetRelatedProductsInput,
+  setRelatedProducts,
+} from "./products/related"
 export { reindexJob } from "./products/statements"
 export {
   type AddVariantInput,

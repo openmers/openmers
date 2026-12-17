@@ -77,13 +77,7 @@ export async function loadProductPage(
     alternates.push({ lang: input.lang, path: canonicalPath })
   }
   const wishlist = await loadWishlistToggle(api, product.id)
-  // First channel-visible collection; one list read, the product itself is dropped inside.
-  const related = await loadRelatedProducts(
-    api,
-    { productId: product.id, collection: product.collections[0] ?? null },
-    input.lang,
-    input.defaultLang,
-  )
+  const related = await loadRelatedProducts(api, product.id, input.lang, input.defaultLang)
   const reviewsBase = await loadProductReviews(
     api,
     product.id,

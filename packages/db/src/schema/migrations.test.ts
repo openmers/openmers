@@ -73,6 +73,7 @@ describe("migrations", () => {
       "0055_agents.sql",
       "0056_store-credit.sql",
       "0057_gift-cards.sql",
+      "0058_product-related.sql",
     ])
   })
 
@@ -124,6 +125,7 @@ describe("migrations", () => {
         "0055_agents.sql",
         "0056_store-credit.sql",
         "0057_gift-cards.sql",
+        "0058_product-related.sql",
       ])
       const pairs = (table: string) =>
         old.prepare(`SELECT channel_id FROM ${table} ORDER BY channel_id`).pluck().all()

@@ -15,6 +15,7 @@ import { assertProductAccess, productCondition } from "./access"
 import { bulkRoutes } from "./bulk"
 import { digitalRoutes } from "./digital"
 import { importRoutes } from "./importCsv"
+import { relatedRoutes } from "./related"
 import { variantsRoutes } from "./variants"
 
 const list = fromContract(contract.admin.products.list)
@@ -74,6 +75,7 @@ export const productsRoutes = new Hono<RpcEnv>()
     return c.json({ ok: true as const, ...deleted }, 200)
   })
   .route("/variants", variantsRoutes)
+  .route("/related", relatedRoutes)
   .route("/digital", digitalRoutes)
   .route("/", importRoutes)
   .route("/", bulkRoutes)

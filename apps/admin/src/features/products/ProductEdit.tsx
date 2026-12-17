@@ -12,6 +12,7 @@ import { FacetValuesField } from "./FacetValuesField"
 import { useFacetValueOptions } from "./facetValueOptions"
 import { PersonalizationFields } from "./PersonalizationFields"
 import { ProductForm } from "./ProductForm"
+import { ProductRelated } from "./ProductRelated"
 import {
   type PersonalizationValues,
   personalizationError,
@@ -154,6 +155,7 @@ function EditForm({ product }: { product: ProductDetail }) {
           onChange={setFacetValues}
         />
       </Container>
+      <ProductRelated productId={product.publicId} canWrite={canSave} />
     </div>
   )
 }

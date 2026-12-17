@@ -12,6 +12,7 @@ import {
   productImportRowSchema,
 } from "./productBulk"
 import { adminProductsDigital } from "./productDigital"
+import { adminProductsRelated } from "./productRelated"
 import {
   productCreateInputSchema,
   productRefSchema,
@@ -234,4 +235,5 @@ export const adminProducts = {
     changeUnitFactor: adminVariantsChangeUnitFactor,
   },
   digital: adminProductsDigital,
+  related: adminProductsRelated,
 }

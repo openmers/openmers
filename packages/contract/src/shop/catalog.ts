@@ -111,6 +111,10 @@ export const shopCatalog = {
   search: procedure
     .input(z.object({ ...filters, q: searchTerm, sort, cursor, limit }))
     .output(shopCatalogPage),
+  /** Storefront "You may also like" cards for a product: active, channel-visible related links. */
+  related: procedure
+    .input(z.object({ product: z.string().min(1).max(64) }))
+    .output(shopCatalogPage),
   /** The ready product page model (`product_view.data`); unknown slug 404. */
   product: procedure
     .input(z.object({ slug: z.string().min(1).max(200) }))
