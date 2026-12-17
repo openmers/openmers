@@ -3,6 +3,7 @@ import { and, eq } from "drizzle-orm"
 import { newPublicId, PUBLIC_ID_PREFIXES } from "../ids"
 import { toCampaignView } from "./read"
 import {
+  CAMPAIGN_LIMITS,
   EmailCampaignError,
   type EmailCampaignPlatform,
   type EmailCampaignView,
@@ -66,6 +67,34 @@ export async function updateCampaign(
     .returning()
   if (!updated) throw new EmailCampaignError("INVALID_STATE", "campaign was queued concurrently")
   return toCampaignView(updated)
+}
+
+/** Copies a campaign as a new draft with the same subject and body; recipients reset to 0. */
+export async function duplicateCampaign(
+  p: Pick<EmailCampaignPlatform, "db">,
+  publicId: string,
+  now: number,
+): Promise<EmailCampaignView> {
+  const [source] = await p.db
+    .select()
+    .from(emailCampaigns)
+    .where(eq(emailCampaigns.publicId, publicId))
+    .limit(1)
+  if (!source) throw new EmailCampaignError("NOT_FOUND", "campaign not found")
+  const suffix = " (copy)"
+  const name = `${source.name.slice(0, CAMPAIGN_LIMITS.name - suffix.length).trimEnd()}${suffix}`
+  const row = {
+    publicId: newPublicId(PUBLIC_ID_PREFIXES.email_campaigns),
+    name,
+    subject: source.subject,
+    body: source.body,
+    status: "draft" as const,
+    recipientCount: 0,
+    createdAt: now,
+    updatedAt: now,
+  }
+  await p.db.insert(emailCampaigns).values(row)
+  return { ...row }
 }
 
 export async function deleteCampaign(

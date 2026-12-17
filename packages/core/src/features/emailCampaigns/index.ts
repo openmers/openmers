@@ -17,6 +17,7 @@ export {
   type CreateCampaignInput,
   createCampaign,
   deleteCampaign,
+  duplicateCampaign,
   type UpdateCampaignInput,
   updateCampaign,
 } from "./write"

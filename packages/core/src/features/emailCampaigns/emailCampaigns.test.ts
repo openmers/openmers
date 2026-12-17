@@ -3,6 +3,7 @@ import { insertCustomer, NOW, setup } from "../customers/merge/__testing__/seed"
 import {
   createCampaign,
   deleteCampaign,
+  duplicateCampaign,
   EMAIL_CAMPAIGN_SEND_EVENT,
   EmailCampaignError,
   getCampaign,
@@ -57,6 +58,32 @@ describe("email campaigns", () => {
     )
   })
 
+  it("duplicates a campaign into a draft with a copy name and reset recipients", async () => {
+    const s = await setup()
+    const longName = "x".repeat(200)
+    const created = await createCampaign(s.platform, {
+      name: longName,
+      subject: "Big sale",
+      body: "Hello there",
+      now: NOW,
+    })
+    const copy = await duplicateCampaign(s.platform, created.publicId, NOW + 5)
+    expect(copy).toMatchObject({
+      name: `${"x".repeat(193)} (copy)`,
+      subject: "Big sale",
+      body: "Hello there",
+      status: "draft",
+      recipientCount: 0,
+      createdAt: NOW + 5,
+      updatedAt: NOW + 5,
+    })
+    expect(copy.publicId).not.toBe(created.publicId)
+    expect(copy.name.length).toBe(200)
+    await expect(duplicateCampaign(s.platform, "cmp_missing", NOW)).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    })
+  })
+
   it("queues one outbox message per consented customer and locks the campaign", async () => {
     const s = await setup()
     const consented = insertCustomer(s.conn, { channelIds: [s.channelId] })
@@ -75,7 +102,13 @@ describe("email campaigns", () => {
     })
     const result = await queueCampaign(s.platform, created.publicId, NOW + 2)
     expect(result.queued).toBe(1)
-    expect(result.campaign).toMatchObject({ status: "queued", recipientCount: 1 })
+    expect(result.campaign).toMatchObject({
+      status: "queued",
+      recipientCount: 1,
+      updatedAt: NOW + 2,
+    })
+    const listed = await listCampaigns(s.platform)
+    expect(listed[0]).toMatchObject({ status: "queued", recipientCount: 1, updatedAt: NOW + 2 })
 
     const rows = s.conn
       .prepare("SELECT kind, event, payload FROM outbox WHERE event = ?")

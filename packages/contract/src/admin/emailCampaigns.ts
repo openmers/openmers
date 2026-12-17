@@ -76,6 +76,16 @@ export const adminCampaignsQueue = adminProcedure("customers:write")
   .input(z.object({ publicId: z.string().min(1) }))
   .output(z.object({ campaign: campaignSchema, queued: z.number().int() }))
 
+export const adminCampaignsDuplicate = adminProcedure("customers:write")
+  .meta(
+    agentTool({
+      risk: "write",
+      summary: "Copy a campaign as a new draft with the same subject and body.",
+    }),
+  )
+  .input(z.object({ publicId: z.string().min(1) }))
+  .output(campaignSchema)
+
 export const adminCampaignsPreview = adminProcedure("customers:read")
   .meta(
     agentTool({
@@ -93,6 +103,7 @@ export const adminCampaigns = {
   create: adminCampaignsCreate,
   update: adminCampaignsUpdate,
   delete: adminCampaignsDelete,
+  duplicate: adminCampaignsDuplicate,
   queue: adminCampaignsQueue,
   preview: adminCampaignsPreview,
 }

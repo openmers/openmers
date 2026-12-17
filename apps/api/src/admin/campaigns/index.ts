@@ -2,6 +2,7 @@ import { contract } from "@openmers/contract"
 import {
   createCampaign,
   deleteCampaign,
+  duplicateCampaign,
   getCampaign,
   listCampaigns,
   previewCampaignRecipients,
@@ -19,6 +20,7 @@ const create = fromContract(shape.create)
 const update = fromContract(shape.update)
 const remove = fromContract(shape.delete)
 const queue = fromContract(shape.queue)
+const duplicate = fromContract(shape.duplicate)
 const preview = fromContract(shape.preview)
 
 /** Admin marketing e-mail campaigns (`/rpc/admin/campaigns/*`): draft CRUD and queueing. */
@@ -42,6 +44,12 @@ export const campaignsRoutes = new Hono<RpcEnv>()
     await deleteCampaign(c.var.rpc.platform, c.req.valid("json").publicId)
     return c.json({ ok: true as const }, 200)
   })
+  .post("/duplicate", duplicate.guard, duplicate.input, async (c) =>
+    c.json(
+      await duplicateCampaign(c.var.rpc.platform, c.req.valid("json").publicId, c.var.rpc.now),
+      200,
+    ),
+  )
   .post("/queue", queue.guard, queue.input, async (c) =>
     c.json(
       await queueCampaign(c.var.rpc.platform, c.req.valid("json").publicId, c.var.rpc.now),

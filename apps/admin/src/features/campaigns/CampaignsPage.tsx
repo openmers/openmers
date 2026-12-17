@@ -18,7 +18,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
-import { CampaignDialog, QueueButton } from "./CampaignDialogs"
+import { CampaignDialog, DuplicateButton, QueueButton } from "./CampaignDialogs"
 
 export type Campaign = {
   publicId: string
@@ -93,6 +93,7 @@ export function CampaignsPage() {
                         <QueueButton campaign={item} />
                       </>
                     ) : null}
+                    <DuplicateButton campaign={item} />
                   </TableCell>
                 ) : null}
               </TableRow>

@@ -14,6 +14,7 @@ describe("campaign agent tools", () => {
       "campaigns_create",
       "campaigns_update",
       "campaigns_delete",
+      "campaigns_duplicate",
       "campaigns_preview",
       "campaigns_queue",
     ]) {
@@ -21,6 +22,7 @@ describe("campaign agent tools", () => {
     }
     expect(byName.get("campaigns_create")?.risk).toBe("write")
     expect(byName.get("campaigns_update")?.risk).toBe("write")
+    expect(byName.get("campaigns_duplicate")?.risk).toBe("write")
     expect(byName.get("campaigns_delete")?.risk).toBe("destructive")
     expect(byName.get("campaigns_queue")?.risk).toBe("destructive")
     expect(byName.get("campaigns_preview")?.risk).toBe("read")

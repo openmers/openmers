@@ -10,6 +10,7 @@ export const campaignsRpc = {
     create: procedure(["admin", "campaigns", "create"], campaigns.create),
     update: procedure(["admin", "campaigns", "update"], campaigns.update),
     delete: procedure(["admin", "campaigns", "delete"], campaigns.delete),
+    duplicate: procedure(["admin", "campaigns", "duplicate"], campaigns.duplicate),
     queue: procedure(["admin", "campaigns", "queue"], campaigns.queue),
     preview: procedure(["admin", "campaigns", "preview"], campaigns.preview),
   },

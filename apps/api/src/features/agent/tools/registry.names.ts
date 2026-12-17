@@ -37,6 +37,7 @@ export const EXPECTED_TOOL_NAMES = [
   "blog_comments_moderate",
   "campaigns_create",
   "campaigns_delete",
+  "campaigns_duplicate",
   "campaigns_get",
   "campaigns_list",
   "campaigns_preview",
