@@ -2,6 +2,7 @@ import {
   Alert,
   Container,
   Heading,
+  Input,
   Skeleton,
   Table,
   TableBody,
@@ -11,7 +12,8 @@ import {
   TableRow,
   Text,
 } from "@openmers/ui"
-import { useQuery } from "@tanstack/react-query"
+import { keepPreviousData, useQuery } from "@tanstack/react-query"
+import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate, formatMoney } from "../../lib/format"
@@ -25,7 +27,11 @@ const STATUS_LABELS = { active: "Unused", redeemed: "Redeemed", void: "Void" } a
 export function GiftCardsPage() {
   const { can } = usePermissions()
   const canWrite = can("customers:write")
-  const query = useQuery(rpc.admin.giftCards.list.queryOptions())
+  const [q, setQ] = useState("")
+  const query = useQuery({
+    ...rpc.admin.giftCards.list.queryOptions({ input: { q: q.trim() || undefined } }),
+    placeholderData: keepPreviousData,
+  })
 
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
   if (!query.data) return <Skeleton className="h-24 w-full" />
@@ -37,6 +43,14 @@ export function GiftCardsPage() {
         <Heading level="h2">Gift cards</Heading>
         {canWrite ? <CreateGiftCardDialog /> : null}
       </div>
+      <Input
+        type="search"
+        value={q}
+        onChange={(event) => setQ(event.target.value)}
+        placeholder="Search by code or note"
+        aria-label="Search gift cards"
+        className="max-w-sm"
+      />
       {items.length === 0 ? (
         <Container className="px-0">
           <Text size="small" className="text-muted-foreground">

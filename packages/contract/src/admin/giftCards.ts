@@ -40,9 +40,11 @@ export const adminGiftCardsList = adminProcedure("customers:read")
     agentTool({
       name: "gift_cards_list",
       risk: "read",
-      summary: "List gift cards in the current channel with status and last four code digits.",
+      summary:
+        "List gift cards in the current channel with status and last four code digits; optionally filter by text in code_last4 or note.",
     }),
   )
+  .input(z.object({ q: z.string().trim().max(100).optional() }))
   .output(z.object({ items: z.array(giftCardSchema) }))
 
 export const adminGiftCardsVoid = adminProcedure("customers:write")
