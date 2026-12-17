@@ -49,6 +49,8 @@ async function place(context: ApiContext, input: Input) {
     input.lines.map((line) => line.variant),
   )
   const shippingAddress = parseAddress(input.shippingAddress)
+  const billingAddress =
+    input.billingAddress === undefined ? null : parseAddress(input.billingAddress)
   const companyId = await resolveOrderCompany(context.platform, customer.id, input.company)
   await assertOrderInScope(context, shippingAddress.region ?? null, companyId)
   const method = (await manualMethods(context)).find((m) => m.code === input.paymentMethod)
@@ -74,7 +76,7 @@ async function place(context: ApiContext, input: Input) {
   }
   await updateCart(ctx, {
     cartPublicId,
-    patch: { shippingAddress, billingAddress: null, shippingMethodId: shipping?.id ?? null },
+    patch: { shippingAddress, billingAddress, shippingMethodId: shipping?.id ?? null },
   })
   const groupIds = await commerceGroupIds(context.platform, customer.id)
   const cart = await loadCart(

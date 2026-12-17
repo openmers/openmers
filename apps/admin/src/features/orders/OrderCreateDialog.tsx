@@ -9,13 +9,13 @@ import {
   FocusModalFooter,
   FocusModalHeader,
   FocusModalTitle,
-  Input,
   Label,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Switch,
   Textarea,
   toast,
 } from "@openmers/ui"
@@ -27,20 +27,9 @@ import { toApiError } from "../../lib/apiError"
 import { formatMoney } from "../../lib/format"
 import { AddLinePicker } from "./AddLinePicker"
 import type { AmendmentAddition } from "./amendment"
+import { ADDRESS_FIELDS, OrderAddressFields } from "./OrderAddressFields"
 import { isCompanyBlocked, OrderCompanySelect } from "./OrderCompanySelect"
 import { OrderCustomerPicker, type PickedCustomer } from "./OrderCustomerPicker"
-
-const ADDRESS = [
-  { name: "firstName", label: "First name", required: false },
-  { name: "lastName", label: "Last name", required: false },
-  { name: "addressLine1", label: "Address", required: true },
-  { name: "addressLine2", label: "Address line 2", required: false },
-  { name: "city", label: "City", required: true },
-  { name: "region", label: "Region", required: false },
-  { name: "postalCode", label: "Postal code", required: false },
-  { name: "country", label: "Country (2 letters)", required: true },
-  { name: "phone", label: "Phone", required: false },
-] as const
 
 const NONE = "none"
 
@@ -52,6 +41,7 @@ export function OrderCreateDialog() {
   const [payment, setPayment] = useState("")
   const [shipping, setShipping] = useState("")
   const [company, setCompany] = useState("")
+  const [billingDiffers, setBillingDiffers] = useState(false)
   // A fresh key per attempt: a stored failure would otherwise replay on retry.
   const [key, setKey] = useState(() => crypto.randomUUID())
   const navigate = useNavigate()
@@ -72,6 +62,7 @@ export function OrderCreateDialog() {
       setKey(crypto.randomUUID())
       setCustomer(null)
       setCompany("")
+      setBillingDiffers(false)
       setLines([])
       void queryClient.invalidateQueries({ queryKey: rpc.admin.orders.key() })
       void queryClient.invalidateQueries({ queryKey: rpc.admin.payments.key() })
@@ -101,19 +92,23 @@ export function OrderCreateDialog() {
     if (!customer || lines.length === 0 || !paymentCode || !companyReady) return
     const data = new FormData(event.currentTarget)
     const value = (name: string) => String(data.get(name) ?? "").trim()
-    const address = Object.fromEntries(
-      ADDRESS.map((field) => [field.name, value(field.name) || undefined]),
-    )
+    const readAddress = (prefix = "") => {
+      const field = (name: string) => value(`${prefix}${name}`)
+      return {
+        ...Object.fromEntries(
+          ADDRESS_FIELDS.map((entry) => [entry.name, field(entry.name) || undefined]),
+        ),
+        addressLine1: field("addressLine1"),
+        city: field("city"),
+        country: field("country").toUpperCase(),
+      }
+    }
     create.mutate({
       idempotencyKey: key,
       customer: customer.id,
       lines: lines.map((line) => ({ variant: line.variantId, quantity: line.quantity })),
-      shippingAddress: {
-        ...address,
-        addressLine1: value("addressLine1"),
-        city: value("city"),
-        country: value("country").toUpperCase(),
-      },
+      shippingAddress: readAddress(),
+      billingAddress: billingDiffers ? readAddress("billing_") : undefined,
       shippingMethod: shippingId === NONE ? undefined : shippingId,
       paymentMethod: paymentCode,
       company: needsCompany ? company : undefined,
@@ -169,20 +164,24 @@ export function OrderCreateDialog() {
                 disabled={busy}
               />
               <AddLinePicker additions={lines} disabled={busy} onChange={setLines} />
-              <div className="grid grid-cols-2 gap-3">
-                {ADDRESS.map((field) => (
-                  <div key={field.name} className="flex flex-col gap-1">
-                    <Label htmlFor={`new-order-${field.name}`}>{field.label}</Label>
-                    <Input
-                      id={`new-order-${field.name}`}
-                      name={field.name}
-                      autoComplete="off"
-                      required={field.required}
-                      disabled={busy}
-                    />
-                  </div>
-                ))}
+              <OrderAddressFields idPrefix="new-order" disabled={busy} />
+              <div className="flex items-center gap-2">
+                <Switch
+                  id="new-order-billing-differs"
+                  aria-label="Billing address differs"
+                  checked={billingDiffers}
+                  onCheckedChange={setBillingDiffers}
+                  disabled={busy}
+                />
+                <Label htmlFor="new-order-billing-differs">Billing address differs</Label>
               </div>
+              {billingDiffers ? (
+                <OrderAddressFields
+                  idPrefix="new-order-billing"
+                  namePrefix="billing_"
+                  disabled={busy}
+                />
+              ) : null}
               <div className="grid grid-cols-2 gap-3">
                 <div className="flex flex-col gap-1">
                   <Label>Shipping method</Label>

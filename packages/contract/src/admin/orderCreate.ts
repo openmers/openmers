@@ -44,6 +44,8 @@ export const adminOrdersCreate = adminProcedure("orders:write")
         .min(1)
         .max(100),
       shippingAddress: shopAddressInput,
+      /** Omitted when billing equals shipping. */
+      billingAddress: shopAddressInput.optional(),
       /** Omitted for orders with nothing to ship. */
       shippingMethod: id.optional(),
       /** Code of a manual payment method linked to the channel. */
