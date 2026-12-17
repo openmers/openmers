@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { cartErrorMessage, reorderNotice } from "./cartView"
+import { cartErrorMessage, marketCartNotice, reorderNotice } from "./cartView"
 
 const notice = (query: string) => reorderNotice(new URLSearchParams(query))
 
@@ -20,5 +20,16 @@ describe("cartErrorMessage", () => {
     expect(cartErrorMessage("coupon_failed")).toContain("coupon")
     expect(cartErrorMessage("constructor")).toBe("Something went wrong. Please try again.")
     expect(cartErrorMessage("toString")).toBe("Something went wrong. Please try again.")
+  })
+})
+
+describe("marketCartNotice", () => {
+  it("shows only when the cart currency differs from the market currency", () => {
+    expect(marketCartNotice("USD", "EUR")).toBe(
+      "Your cart stays in USD. Start a new cart to switch.",
+    )
+    expect(marketCartNotice("USD", "USD")).toBeNull()
+    expect(marketCartNotice("USD", undefined)).toBeNull()
+    expect(marketCartNotice(null, "EUR")).toBeNull()
   })
 })

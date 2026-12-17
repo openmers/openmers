@@ -4,7 +4,7 @@ import { createShopApi, getChannelInfo } from "../lib/api"
 import type { BackInStockModel } from "../lib/backInStock"
 import type { BlogCommentsModel } from "../lib/blogComments"
 import { loadBlog } from "../lib/blogPage"
-import { type CartModel, cartErrorMessage, reorderNotice, toCartModel } from "../lib/cartView"
+import { type CartModel, cartErrorMessage, cartPageNotice, toCartModel } from "../lib/cartView"
 import { type CatalogFilters, emptyCatalogFilters, type FacetGroup } from "../lib/catalogFilters"
 import { loadCollectionPage } from "../lib/collectionPage"
 import { handlePagePost } from "../lib/pagePost"
@@ -84,7 +84,7 @@ if (parsed && !("redirect" in parsed)) {
     const result = await createShopApi(lang, visitor).cart.get({})
     cart = toCartModel(result.cart, lang)
     errorMessage = cartErrorMessage(Astro.url.searchParams.get("error"))
-    noticeMessage = reorderNotice(Astro.url.searchParams)
+    noticeMessage = cartPageNotice(Astro.url.searchParams, result.cart?.currency ?? null)
     copyResponseCookies(visitor, Astro.response.headers)
     title = "Cart"
     description = "Cart"

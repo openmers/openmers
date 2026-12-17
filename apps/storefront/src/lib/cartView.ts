@@ -2,6 +2,7 @@ import type { ShopClient } from "./api"
 import { ownValue } from "./ownValue"
 import { type PersonalizationLine, personalizationLines } from "./personalizationValues"
 import { formatPrice } from "./present"
+import { requestMarket } from "./requestHost"
 
 export type CartData = NonNullable<Awaited<ReturnType<ShopClient["cart"]["get"]>>["cart"]>
 
@@ -92,4 +93,26 @@ export function reorderNotice(searchParams: URLSearchParams): string | null {
     return "Items from your order were added to your cart."
   const items = skipped === 1 ? "1 item" : `${Math.min(skipped, 999)} items`
   return `${items} from your order could not be added to your cart.`
+}
+
+/** Shown when the selected market currency differs from a cart that keeps its own currency. */
+export function marketCartNotice(
+  cartCurrency: string | null,
+  marketCurrency: string | undefined,
+): string | null {
+  if (!cartCurrency || !marketCurrency || cartCurrency === marketCurrency) return null
+  return `Your cart stays in ${cartCurrency}. Start a new cart to switch.`
+}
+
+/** Cart page notice: market currency mismatch, plus any reorder outcome from the URL. */
+export function cartPageNotice(
+  searchParams: URLSearchParams,
+  cartCurrency: string | null,
+): string | null {
+  const market = requestMarket.getStore()?.currency
+  return (
+    [marketCartNotice(cartCurrency, market), reorderNotice(searchParams)]
+      .filter(Boolean)
+      .join(" ") || null
+  )
 }
