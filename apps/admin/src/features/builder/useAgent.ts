@@ -54,8 +54,11 @@ export function useAgent(sessionId?: string) {
   }, [sessionId, running, queryClient])
 
   const send = useMutation({
-    mutationFn: (input: { text: string; model?: string }) =>
-      rpc.admin.agent.send({ sessionId: sessionId ?? "", ...input }),
+    mutationFn: (input: {
+      text: string
+      model?: string
+      page?: { path: string; title?: string }
+    }) => rpc.admin.agent.send({ sessionId: sessionId ?? "", ...input }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: rpc.admin.agent.key() }),
   })
   const undo = useMutation({

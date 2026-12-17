@@ -1,4 +1,5 @@
 import type { AgentMessage, AgentSession, AgentToolCall } from "@openmers/core"
+import { stripPageMarker } from "./pageContext"
 import { openAiCompatibleProvider } from "./providers/openai-compatible"
 import type { ChatMessage, Effort, LlmProvider } from "./providers/types"
 
@@ -101,7 +102,7 @@ export function transcriptView(messages: AgentMessage[], toolCalls: AgentToolCal
         {
           seq: m.seq,
           role: "user",
-          text: c.content,
+          text: typeof c.content === "string" ? stripPageMarker(c.content) : c.content,
           reasoning: null,
           undoable: undoableFrom(m.seq),
         },

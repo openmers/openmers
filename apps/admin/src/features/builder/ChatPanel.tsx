@@ -16,7 +16,13 @@ import { Transcript } from "./Transcript"
 import { useAgent } from "./useAgent"
 
 /** Left column: sessions, transcript, composer. Store and Admin tabs keep working without an agent. */
-export function ChatPanel({ sessionId }: { sessionId?: string }) {
+export function ChatPanel({
+  sessionId,
+  page,
+}: {
+  sessionId?: string
+  page?: { path: string; title?: string }
+}) {
   const [draft, setDraft] = useState("")
   const [picked, setPicked] = useState<{ sessionId?: string; model: string }>()
   const navigate = useNavigate()
@@ -48,7 +54,8 @@ export function ChatPanel({ sessionId }: { sessionId?: string }) {
 
   function submit() {
     if (!canSend) return
-    agent.send.mutate({ text: draft.trim(), model }, { onSuccess: () => setDraft("") })
+    const input = { text: draft.trim(), model, ...(page ? { page } : {}) }
+    agent.send.mutate(input, { onSuccess: () => setDraft("") })
   }
 
   return (

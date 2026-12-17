@@ -10,7 +10,10 @@ export type HostMessage =
   | { type: "openSearch" }
 
 /** Embedded admin → host. `path` never carries the `embedded` flag. */
-export type AdminMessage = { type: "ready" } | { type: "routeChanged"; path: string }
+export type AdminMessage =
+  | { type: "ready" }
+  | { type: "routeChanged"; path: string }
+  | { type: "openmers:page"; path: string; title?: string }
 
 export type BridgeMessage = HostMessage | AdminMessage
 
@@ -25,6 +28,9 @@ const validators: Record<BridgeMessage["type"], (data: Record<string, unknown>) 
   openSearch: () => true,
   ready: () => true,
   routeChanged: (data) => isPath(data.path),
+  "openmers:page": (data) =>
+    isPath(data.path) &&
+    (data.title === undefined || (typeof data.title === "string" && data.title.length <= 120)),
 }
 
 /** Pure parser: the message when `data` is a well-formed message of one of `accepted`, else `null`. */

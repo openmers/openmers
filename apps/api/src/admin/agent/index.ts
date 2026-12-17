@@ -13,6 +13,11 @@ import {
 } from "@openmers/core"
 import { Hono } from "hono"
 import {
+  appendPageMarker,
+  lastPageMarker,
+  sanitizePagePath,
+} from "../../features/agent/pageContext"
+import {
   runtimeDefaultModel,
   runtimeModels,
   sessionView,
@@ -120,7 +125,19 @@ export const agentRoutes = new Hono<RpcEnv>()
         Date.now(),
       )
     }
-    const content = { role: "user", content: input.text }
+    let text = input.text
+    if (input.page) {
+      const messages = await listAgentMessages(context.platform, session.id)
+      const lastUser = [...messages]
+        .reverse()
+        .find((m) => (m.content as { role?: string }).role === "user")
+      const previous = lastUser
+        ? lastPageMarker((lastUser.content as { content?: unknown }).content)
+        : null
+      const path = sanitizePagePath(input.page.path)
+      if (previous !== path) text = appendPageMarker(text, path)
+    }
+    const content = { role: "user", content: text }
     await appendAgentMessage(context.platform, held, { role: "user", content }, Date.now())
     startLoop(context, held, runtime)
     return c.json({ ok: true as const }, 200)

@@ -65,6 +65,17 @@ describe("hostBridge", () => {
     expect(parseMessage<HostMessage>({ type: "openSearch" }, ["openSearch"])).toEqual({
       type: "openSearch",
     })
+    expect(
+      parseMessage<AdminMessage>(
+        { type: "openmers:page", path: "/products/prod_1", title: "Product" },
+        ["openmers:page"],
+      ),
+    ).toEqual({ type: "openmers:page", path: "/products/prod_1", title: "Product" })
+    expect(
+      parseMessage<AdminMessage>({ type: "openmers:page", path: "//evil.example" }, [
+        "openmers:page",
+      ]),
+    ).toBeNull()
   })
 
   it("round-trips navigate from sender to listener on the same origin", () => {

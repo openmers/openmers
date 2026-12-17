@@ -36,10 +36,9 @@ export function useHostBridge(enabled: boolean) {
 
   useEffect(() => {
     if (enabled && window.parent !== window) {
-      sendBridge(window.parent, {
-        type: "routeChanged",
-        path: stripAdminBase(withoutEmbedded(href)),
-      })
+      const path = stripAdminBase(withoutEmbedded(href))
+      sendBridge(window.parent, { type: "routeChanged", path })
+      sendBridge(window.parent, { type: "openmers:page", path })
     }
   }, [enabled, href])
 }

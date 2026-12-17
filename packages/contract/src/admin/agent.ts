@@ -95,6 +95,13 @@ export const adminAgentSend = adminProcedure("agent:use")
       text: z.string().trim().min(1).max(8000),
       /** Must be one of `agent.status` `models`; omitted = the session's current model. */
       model: z.string().min(1).max(200).optional(),
+      /** Admin page open in the host when the message is sent, as model context (never a tool). */
+      page: z
+        .object({
+          path: z.string().min(1).max(200).startsWith("/"),
+          title: z.string().max(120).optional(),
+        })
+        .optional(),
     }),
   )
   .output(z.object({ ok: z.literal(true) }))

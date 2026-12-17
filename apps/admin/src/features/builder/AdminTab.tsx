@@ -6,17 +6,22 @@ import { type AdminMessage, listenBridge, sendBridge, withEmbedded } from "../..
 import { $agentChanges } from "./agentChanges"
 import { FrameToolbar } from "./FrameToolbar"
 
-const ADMIN_TYPES = ["ready", "routeChanged"] as const
+const ADMIN_TYPES = ["ready", "routeChanged", "openmers:page"] as const
+
+/** The page open in the embedded admin, reported by the iframe for the chat's page context. */
+export type AdminPage = { path: string; title?: string }
 
 /** The admin's own screens in embedded mode; the address bar follows the iframe's route. */
 export function AdminTab({
   initialPath,
   active,
   onActivate,
+  onPage,
 }: {
   initialPath: string
   active: boolean
   onActivate: () => void
+  onPage?: (page: AdminPage) => void
 }) {
   const frame = useRef<HTMLIFrameElement>(null)
   const ready = useRef(false)
@@ -53,10 +58,16 @@ export function AdminTab({
               pendingSearch.current = false
               sendBridge(frame.current?.contentWindow, { type: "openSearch" })
             }
+          } else if (message.type === "openmers:page") {
+            onPage?.(
+              message.title === undefined
+                ? { path: message.path }
+                : { path: message.path, title: message.title },
+            )
           } else track(message.path)
         },
       ),
-    [track],
+    [track, onPage],
   )
 
   // Ctrl/Cmd+K outside the iframe opens the embedded search, switching to Admin first when hidden.

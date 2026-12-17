@@ -1,4 +1,5 @@
 import { act, screen, waitFor, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { me, mockApi } from "../../test/http"
 import { renderApp } from "../../test/renderApp"
@@ -85,6 +86,50 @@ describe("chat host", () => {
       "href",
       "/orders",
     )
+  })
+
+  it("keeps the page reported by the embedded admin and sends it with chat messages", async () => {
+    const user = userEvent.setup()
+    const session = {
+      id: "ags_1",
+      title: "Stock",
+      status: "idle",
+      model: "m",
+      createdAt: 1,
+      updatedAt: 1,
+    }
+    const api = mockApi({
+      "admin.me": me(["agent:use"]),
+      "admin.agent.status": () => ({ configured: true, models: ["m"], defaultModel: "m" }),
+      "admin.agent.sessions.list": () => ({ items: [session] }),
+      "admin.agent.sessions.get": () => ({ session, messages: [], toolCalls: [] }),
+      "admin.agent.send": () => ({ ok: true }),
+    })
+    renderApp("/s/ags_1?tab=admin")
+
+    await screen.findByRole("tab", { name: "Admin", selected: true })
+    const source = adminFrame().contentWindow as Window
+    act(() => {
+      window.dispatchEvent(
+        new MessageEvent("message", {
+          data: { type: "openmers:page", path: "/products/prod_1", title: "Product" },
+          origin: window.location.origin,
+          source,
+        }),
+      )
+    })
+    const message = await screen.findByLabelText("Message")
+    await waitFor(() => expect(message).toBeEnabled())
+    await user.click(message)
+    await user.paste("Update this product")
+    await user.click(screen.getByRole("button", { name: "Send" }))
+    await waitFor(() => expect(api.callsTo("admin.agent.send")).toHaveLength(1))
+    expect(api.callsTo("admin.agent.send")[0]?.input).toEqual({
+      sessionId: "ags_1",
+      text: "Update this product",
+      model: "m",
+      page: { path: "/products/prod_1", title: "Product" },
+    })
   })
 
   it("redirects a top-level admin route into the host's Admin tab", async () => {
