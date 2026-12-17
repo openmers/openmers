@@ -1,6 +1,13 @@
 import { emailCampaigns, outbox } from "@openmers/db"
-import { desc, eq, inArray, sql } from "drizzle-orm"
+import { and, desc, eq, inArray, type SQL, sql } from "drizzle-orm"
 import { EmailCampaignError, type EmailCampaignPlatform, type EmailCampaignView } from "./types"
+
+export type ListCampaignsInput = { q?: string }
+
+/** `%` and `_` in user input are literals; the query always binds them as parameters. */
+function escapeLike(value: string): string {
+  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`)
+}
 
 export type CampaignDeliveryCounts = {
   pendingCount: number
@@ -72,10 +79,21 @@ export async function deliveryCountsByCampaign(
 
 export async function listCampaigns(
   p: Pick<EmailCampaignPlatform, "db">,
+  input: ListCampaignsInput = {},
 ): Promise<EmailCampaignView[]> {
+  const filters: SQL[] = []
+  const term = input.q?.trim().slice(0, 100)
+  if (term) {
+    const pattern = `%${escapeLike(term)}%`
+    filters.push(
+      sql`(${emailCampaigns.name} LIKE ${pattern} ESCAPE '\\'
+        OR ${emailCampaigns.subject} LIKE ${pattern} ESCAPE '\\')`,
+    )
+  }
   const rows = await p.db
     .select()
     .from(emailCampaigns)
+    .where(and(...filters))
     .orderBy(desc(emailCampaigns.createdAt), desc(emailCampaigns.id))
   const counts = await deliveryCountsByCampaign(
     p,

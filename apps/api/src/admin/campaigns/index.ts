@@ -10,11 +10,11 @@ import {
   updateCampaign,
 } from "@openmers/core"
 import { Hono } from "hono"
-import { fromContract, guardOf } from "../../rpc/adminRoute"
+import { fromContract } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
 
 const shape = contract.admin.campaigns
-const list = guardOf(shape.list)
+const list = fromContract(shape.list)
 const get = fromContract(shape.get)
 const create = fromContract(shape.create)
 const update = fromContract(shape.update)
@@ -25,7 +25,9 @@ const preview = fromContract(shape.preview)
 
 /** Admin marketing e-mail campaigns (`/rpc/admin/campaigns/*`): draft CRUD and queueing. */
 export const campaignsRoutes = new Hono<RpcEnv>()
-  .post("/list", list, async (c) => c.json({ items: await listCampaigns(c.var.rpc.platform) }, 200))
+  .post("/list", list.guard, list.input, async (c) =>
+    c.json({ items: await listCampaigns(c.var.rpc.platform, c.req.valid("json")) }, 200),
+  )
   .post("/get", get.guard, get.input, async (c) =>
     c.json(await getCampaign(c.var.rpc.platform, c.req.valid("json").publicId), 200),
   )

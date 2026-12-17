@@ -3,6 +3,7 @@ import {
   Button,
   Container,
   Heading,
+  Input,
   Skeleton,
   Table,
   TableBody,
@@ -12,7 +13,7 @@ import {
   TableRow,
   Text,
 } from "@openmers/ui"
-import { useQuery } from "@tanstack/react-query"
+import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
@@ -38,7 +39,11 @@ export type Campaign = {
 export function CampaignsPage() {
   const { can } = usePermissions()
   const canWrite = can("customers:write")
-  const query = useQuery(rpc.admin.campaigns.list.queryOptions())
+  const [q, setQ] = useState("")
+  const query = useQuery({
+    ...rpc.admin.campaigns.list.queryOptions({ input: { q: q.trim() || undefined } }),
+    placeholderData: keepPreviousData,
+  })
   const [editing, setEditing] = useState<Campaign | null | undefined>(undefined)
 
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
@@ -55,6 +60,14 @@ export function CampaignsPage() {
           </Button>
         ) : null}
       </div>
+      <Input
+        type="search"
+        value={q}
+        onChange={(event) => setQ(event.target.value)}
+        placeholder="Search by name or subject"
+        aria-label="Search campaigns"
+        className="max-w-sm"
+      />
       {items.length === 0 ? (
         <Container className="px-0">
           <Text size="small" className="text-muted-foreground">

@@ -32,9 +32,10 @@ export const adminCampaignsList = adminProcedure("customers:read")
     agentTool({
       risk: "read",
       summary:
-        "List marketing email campaigns, newest first, with delivery outbox counts (pending, sent, failed).",
+        "List marketing email campaigns, newest first, with delivery outbox counts (pending, sent, failed); optionally filter by text in the name or subject.",
     }),
   )
+  .input(z.object({ q: z.string().trim().max(100).optional() }))
   .output(z.object({ items: z.array(campaignSchema) }))
 
 export const adminCampaignsGet = adminProcedure("customers:read")

@@ -44,4 +44,39 @@ describe("CampaignsPage", () => {
       }),
     )
   })
+
+  it("keeps the search input mounted and focused while results reload", async () => {
+    let release: (() => void) | undefined
+    const pending = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    const api = mockApi({
+      "admin.me": me(["customers:read", "customers:write"]),
+      "admin.campaigns.list": async (input: unknown) => {
+        if ((input as { q?: string } | undefined)?.q) await pending
+        return { items: [row("cmp_draft", "Draft", "draft")] }
+      },
+    })
+    renderApp("/campaigns?embedded=1")
+    const user = userEvent.setup()
+    expect(await screen.findByRole("cell", { name: "draft" })).toBeInTheDocument()
+
+    const input = screen.getByRole("searchbox", { name: "Search campaigns" })
+    await user.click(input)
+    await user.type(input, "spring")
+    await waitFor(() =>
+      expect(
+        api
+          .callsTo("admin.campaigns.list")
+          .some((call) => (call.input as { q?: string })?.q === "spring"),
+      ).toBe(true),
+    )
+
+    expect(input).toHaveValue("spring")
+    expect(input).toHaveFocus()
+    expect(screen.getByRole("cell", { name: "draft" })).toBeInTheDocument()
+
+    release?.()
+    await waitFor(() => expect(input).toHaveFocus())
+  })
 })
