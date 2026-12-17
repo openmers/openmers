@@ -54,16 +54,14 @@ export function CustomerSmartGroups() {
     },
   })
   const save = useMutation({
-    mutationFn: async (input: { id?: string; name: string; rule: Record<string, unknown> }) => {
-      if (input.id) {
-        await rpc.admin.customers.groups.smartUpdate({
-          id: input.id,
-          name: input.name,
-          rule: input.rule,
-        })
-      } else {
-        await rpc.admin.customers.groups.smartCreate({ name: input.name, rule: input.rule })
-      }
+    mutationFn: async (input: {
+      id?: string
+      name: string
+      description: string | null
+      rule: Record<string, unknown>
+    }) => {
+      if (input.id) await rpc.admin.customers.groups.smartUpdate({ ...input, id: input.id })
+      else await rpc.admin.customers.groups.smartCreate(input)
       return { ok: true as const }
     },
     onSuccess: () => {
@@ -88,16 +86,22 @@ export function CustomerSmartGroups() {
     if (!draft) return
     const name = draft.name.trim()
     if (!name) return toast.error("A name is required")
+    const description = draft.description.trim() === "" ? null : draft.description.trim()
     const { rule, errors } = buildRule(draft.rule)
     if (errors.length > 0) return toast.error(errors[0] ?? "Invalid rule")
-    save.mutate({ id: draft.id, name, rule })
+    save.mutate({ id: draft.id, name, description, rule })
   }
   const openEdit = (group: SmartGroup) => {
     if (!isEditableRule(group.rule)) {
       return toast.error("This rule is too complex for the builder; edit it through the API")
     }
     setPreview(null)
-    setDraft({ id: group.id, name: group.name, rule: parseRule(group.rule) })
+    setDraft({
+      id: group.id,
+      name: group.name,
+      description: group.description ?? "",
+      rule: parseRule(group.rule),
+    })
   }
   const openView = (group: SmartGroup) => {
     setPreview(null)
@@ -116,7 +120,7 @@ export function CustomerSmartGroups() {
             variant="secondary"
             onClick={() => {
               setPreview(null)
-              setDraft({ name: "", rule: defaultRuleDraft() })
+              setDraft({ name: "", description: "", rule: defaultRuleDraft() })
             }}
           >
             New smart group
@@ -143,6 +147,11 @@ export function CustomerSmartGroups() {
                   <Text weight="plus">{group.name}</Text>
                   <Badge size="2xsmall">Rule v{group.ruleVersion}</Badge>
                 </div>
+                {group.description ? (
+                  <Text size="small" className="text-muted-foreground">
+                    {group.description}
+                  </Text>
+                ) : null}
                 <Text size="small" className="text-muted-foreground">
                   {group.memberCount} customer{group.memberCount === 1 ? "" : "s"} match in this
                   view

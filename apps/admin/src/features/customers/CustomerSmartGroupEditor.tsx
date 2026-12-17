@@ -9,6 +9,7 @@ import {
   FocusModalTitle,
   Input,
   Label,
+  Textarea,
 } from "@openmers/ui"
 import { SmartGroupPreview, type SmartGroupPreviewResult } from "./CustomerSmartGroupPreview"
 import { SmartGroupRuleBuilder } from "./SmartGroupRuleBuilder"
@@ -50,6 +51,18 @@ export function CustomerSmartGroupEditor({
                 id="smart-group-name"
                 value={draft?.name ?? ""}
                 onChange={(event) => draft && onChange({ ...draft, name: event.target.value })}
+              />
+            </div>
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="smart-group-description">Description</Label>
+              <Textarea
+                id="smart-group-description"
+                rows={3}
+                placeholder="Shown to admins only"
+                value={draft?.description ?? ""}
+                onChange={(event) =>
+                  draft && onChange({ ...draft, description: event.target.value })
+                }
               />
             </div>
             <div className="flex flex-col gap-2">

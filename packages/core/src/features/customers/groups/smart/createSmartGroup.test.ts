@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest"
 import type { CustomerAdminCtx } from "../../types"
 import { NOW, setup } from "./__testing__/seed"
 import { createSmartGroup, SMART_GROUP_LIMIT } from "./createSmartGroup"
+import { listSmartGroups } from "./listSmartGroups"
+import { updateSmartGroup } from "./updateSmartGroup"
 
 const rule = { all: [{ field: "orders_count", op: ">=", value: 1 }] }
 
@@ -27,5 +29,25 @@ describe("createSmartGroup", () => {
       .prepare("SELECT count(*) AS n FROM customer_groups WHERE kind = 'smart'")
       .get() as { n: number }
     expect(stored.n).toBe(SMART_GROUP_LIMIT)
+  })
+
+  it("stores, returns and updates the description", async () => {
+    const s = await setup()
+    const ctx = {
+      platform: s.platform,
+      actor: { type: "admin", id: "1" },
+      requestId: "req",
+      now: NOW,
+    } as unknown as CustomerAdminCtx
+    const created = await createSmartGroup(ctx, { name: "group", description: "First", rule })
+    const list = () => listSmartGroups(s.platform, { channelId: s.channelId, now: NOW })
+    expect((await list())[0]?.description).toBe("First")
+
+    const updated = await updateSmartGroup(ctx, {
+      groupPublicId: created.publicId,
+      description: "Second",
+    })
+    expect(updated.changed).toBe(true)
+    expect((await list())[0]?.description).toBe("Second")
   })
 })

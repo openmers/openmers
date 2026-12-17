@@ -88,6 +88,10 @@ describe("agent tool registry", () => {
     const params = JSON.stringify(create?.def.function.parameters)
     expect(params).toContain('"translations"')
     expect(params).toContain('"variants"')
+    for (const name of ["customers_groups_smartCreate", "customers_groups_smartUpdate"]) {
+      const tool = tools.find((t) => t.name === name)
+      expect(JSON.stringify(tool?.def.function.parameters)).toContain('"description"')
+    }
   })
   it("names the failing fields of a validation error", async () => {
     const invoke = async () => {

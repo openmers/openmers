@@ -102,7 +102,12 @@ export type SmartRuleCondition =
   | ConsentDraft
   | SmartRuleGroup
 
-export type SmartGroupDraft = { id?: string; name: string; rule: SmartRuleGroup }
+export type SmartGroupDraft = {
+  id?: string
+  name: string
+  description: string
+  rule: SmartRuleGroup
+}
 
 export const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value)
