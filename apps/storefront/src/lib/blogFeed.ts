@@ -1,3 +1,4 @@
+import { htmlToText } from "./htmlText"
 import { buildPath } from "./routes"
 import { xmlEscape } from "./sitemap"
 
@@ -44,7 +45,8 @@ export function buildBlogFeed(items: readonly BlogFeedItem[], options: BlogFeedO
     lines.push(`      <title>${text(item.title)}</title>`)
     lines.push(`      <link>${text(link)}</link>`)
     lines.push(`      <guid isPermaLink="true">${text(link)}</guid>`)
-    if (item.excerpt) lines.push(`      <description>${text(item.excerpt)}</description>`)
+    if (item.excerpt)
+      lines.push(`      <description>${text(htmlToText(item.excerpt))}</description>`)
     lines.push(`      <pubDate>${new Date(item.publishedAt).toUTCString()}</pubDate>`)
     lines.push("    </item>")
   }

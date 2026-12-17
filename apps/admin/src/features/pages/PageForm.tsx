@@ -14,11 +14,11 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
-  Textarea,
 } from "@openmers/ui"
 import { type FormEvent, type ReactNode, useState } from "react"
+import { RichTextEditor } from "../../components/RichTextEditor"
 import { type ChannelOption, ChannelsField } from "../channels/ChannelsField"
-import { renderMarkdown } from "./markdown"
+import { renderContent } from "./markdown"
 import type { PageErrors, PageFormValues, PageStatus, PageTranslationValues } from "./pagesForm"
 
 /** Controlled page fields; the caller validates against the mirrored contract rules. */
@@ -156,14 +156,13 @@ export function PageForm({
                       <div
                         className="min-h-64 space-y-3 rounded-lg border border-border bg-card p-4 text-sm"
                         // biome-ignore lint/security/noDangerouslySetInnerHtml: markdown-it runs with html disabled, so raw HTML never reaches the preview
-                        dangerouslySetInnerHTML={{ __html: renderMarkdown(item.bodyMd) }}
+                        dangerouslySetInnerHTML={{ __html: renderContent(item.bodyMd) }}
                       />
                     ) : (
-                      <Textarea
-                        id={`body-${item.lang}`}
-                        className="min-h-64 font-mono text-sm"
+                      <RichTextEditor
                         value={item.bodyMd}
-                        onChange={(event) => rename(index, { bodyMd: event.target.value })}
+                        placeholder="Write a page body"
+                        onChange={(bodyMd) => rename(index, { bodyMd })}
                       />
                     )}
                   </div>

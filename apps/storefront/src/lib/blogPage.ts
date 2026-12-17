@@ -1,6 +1,7 @@
 import { RpcError } from "@openmers/contract/client"
 import type { ShopClient } from "./api"
 import { type BlogCommentsModel, loadBlogComments } from "./blogComments"
+import { htmlToText } from "./htmlText"
 import { type PostCardModel, type PostModel, toPost, toPostCard, toPostTag } from "./presentBlog"
 import { type Alternate, buildPath } from "./routes"
 
@@ -104,7 +105,7 @@ export async function loadBlog(
       post: model,
       comments,
       title: model.seoTitle?.trim() || model.title,
-      description: model.seoDescription?.trim() || model.excerpt || model.title,
+      description: model.seoDescription?.trim() || htmlToText(model.excerpt ?? "") || model.title,
       alternates,
       canonicalPath,
     }

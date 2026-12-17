@@ -1,5 +1,6 @@
 ---
 import type { BlogCommentsModel } from "../../../lib/blogComments"
+import { htmlToText } from "../../../lib/htmlText"
 import { articleJsonLd, jsonLdScript } from "../../../lib/jsonld"
 import type { PostModel } from "../../../lib/presentBlog"
 import { type Alternate, buildPath } from "../../../lib/routes"
@@ -45,7 +46,7 @@ const breadcrumbLd = jsonLdScript(
 const jsonLd = jsonLdScript(
   articleJsonLd({
     headline: post.title,
-    description: post.seoDescription ?? post.excerpt,
+    description: post.seoDescription ?? htmlToText(post.excerpt ?? ""),
     datePublished: post.publishedAt,
     dateModified: post.updatedAt,
     authorName: post.authorName,

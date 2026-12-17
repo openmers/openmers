@@ -1,11 +1,10 @@
 import { Alert, Container, Heading, Skeleton, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useState } from "react"
+import { type ReactNode, useState } from "react"
 import { rpc } from "../../lib/api"
 import { apiErrorCode, toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import type { FacetValueRef } from "../facets/facetsForm"
-import { PageContainer } from "../shell/PageContainer"
 import { usePageTitle } from "../shell/usePageTitle"
 import { ConflictPanel } from "./ConflictPanel"
 import { DigitalFiles } from "./DigitalFiles"
@@ -36,9 +35,8 @@ export function ProductEdit({ id }: { id: string }) {
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
   if (!query.data) return <Skeleton className="h-48 w-full" />
   return (
-    <PageContainer>
-      {/* Keyed so opening a copy (same route, new id) resets the form state. */}
-      <EditForm key={query.data.publicId} product={query.data} />
+    /* Keyed so opening a copy (same route, new id) resets the form state. */
+    <EditForm key={query.data.publicId} product={query.data}>
       {/* Variant writes invalidate this query; the keyed form keeps its own state so edits survive. */}
       <VariantsTable
         productId={query.data.publicId}
@@ -50,12 +48,12 @@ export function ProductEdit({ id }: { id: string }) {
         .map((v) => (
           <DigitalFiles key={v.publicId} variantId={v.publicId} sku={v.sku} />
         ))}
-    </PageContainer>
+    </EditForm>
   )
 }
 
 /** Edits against `base` (its `version` is sent); a 409 loads the server copy for comparison. */
-function EditForm({ product }: { product: ProductDetail }) {
+function EditForm({ product, children }: { product: ProductDetail; children?: ReactNode }) {
   const queryClient = useQueryClient()
   const { can } = usePermissions()
   const canSave = can("products:write")
@@ -103,62 +101,69 @@ function EditForm({ product }: { product: ProductDetail }) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <Container className="flex items-center justify-between gap-4">
-        <Heading level="h1">{product.translations[0]?.name ?? product.publicId}</Heading>
-        {canSave ? <DuplicateProductButton publicId={product.publicId} /> : null}
-      </Container>
-      {conflict ? (
-        <Container>
-          <ConflictPanel
-            mine={values}
-            server={toValues(conflict)}
-            pending={save.isPending}
-            onReload={() => {
-              setBase(conflict)
-              setValues(toValues(conflict))
-              setFacetValues([...conflict.facetValues])
-              setPersonalization(
-                toPersonalizationValues(
-                  conflict.personalization,
-                  conflict.translations[0]?.lang ?? "en",
-                ),
-              )
-              setConflict(null)
-            }}
-            onOverwrite={() => {
-              setBase(conflict)
-              submit(conflict)
-            }}
-          />
-        </Container>
-      ) : null}
-      <ProductForm
-        mode="edit"
-        values={values}
-        errors={errors}
-        canSave={canSave}
-        pending={save.isPending}
-        onChange={setValues}
-        onSubmit={() => submit(base)}
-      />
-      <Container>
-        <PersonalizationFields
-          value={personalization}
-          disabled={!canSave}
-          error={errors.personalization}
-          onChange={setPersonalization}
-        />
-      </Container>
-      <Container>
-        <FacetValuesField
-          groups={options.groups}
-          value={facetValues}
-          disabled={!canSave}
-          onChange={setFacetValues}
-        />
-      </Container>
-      <ProductRelated productId={product.publicId} canWrite={canSave} />
-    </div>
+    <ProductForm
+      mode="edit"
+      values={values}
+      errors={errors}
+      canSave={canSave}
+      pending={save.isPending}
+      onChange={setValues}
+      onSubmit={() => submit(base)}
+      header={
+        <>
+          <Container className="flex items-center justify-between gap-4">
+            <Heading level="h1">{product.translations[0]?.name ?? product.publicId}</Heading>
+            {canSave ? <DuplicateProductButton publicId={product.publicId} /> : null}
+          </Container>
+          {conflict ? (
+            <Container>
+              <ConflictPanel
+                mine={values}
+                server={toValues(conflict)}
+                pending={save.isPending}
+                onReload={() => {
+                  setBase(conflict)
+                  setValues(toValues(conflict))
+                  setFacetValues([...conflict.facetValues])
+                  setPersonalization(
+                    toPersonalizationValues(
+                      conflict.personalization,
+                      conflict.translations[0]?.lang ?? "en",
+                    ),
+                  )
+                  setConflict(null)
+                }}
+                onOverwrite={() => {
+                  setBase(conflict)
+                  submit(conflict)
+                }}
+              />
+            </Container>
+          ) : null}
+        </>
+      }
+      mainExtra={
+        <>
+          <Container>
+            <PersonalizationFields
+              value={personalization}
+              disabled={!canSave}
+              error={errors.personalization}
+              onChange={setPersonalization}
+            />
+          </Container>
+          <Container>
+            <FacetValuesField
+              groups={options.groups}
+              value={facetValues}
+              disabled={!canSave}
+              onChange={setFacetValues}
+            />
+          </Container>
+          <ProductRelated productId={product.publicId} canWrite={canSave} />
+          {children}
+        </>
+      }
+    />
   )
 }

@@ -1,81 +1,8 @@
-import {
-  Alert,
-  Button,
-  Container,
-  Hint,
-  Input,
-  Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Textarea,
-} from "@openmers/ui"
+import { Alert, Button, Container, Heading } from "@openmers/ui"
 import type { FormEvent, ReactNode } from "react"
-import {
-  type FieldErrors,
-  type ProductField,
-  type ProductFormValues,
-  type ProductStatus,
-  statusLabel,
-} from "./productFormState"
-
-type FieldDef = {
-  name: ProductField
-  label: string
-  multiline?: boolean
-  createOnly?: boolean
-  status?: boolean
-}
-
-function StatusSelect({
-  value,
-  onChange,
-}: {
-  value: ProductStatus
-  onChange: (value: ProductStatus) => void
-}) {
-  return (
-    <Select value={value} onValueChange={(next) => onChange(next as ProductStatus)}>
-      <SelectTrigger id="status" aria-labelledby="status-label">
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {Object.entries(statusLabel).map(([option, label]) => (
-          <SelectItem key={option} value={option}>
-            {label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  )
-}
-
-function TaxCategorySelect({
-  value,
-  onChange,
-  categories,
-}: {
-  value: string
-  onChange: (value: string) => void
-  categories: { code: string; name: string }[]
-}) {
-  return (
-    <Select value={value} onValueChange={onChange}>
-      <SelectTrigger id="taxCategoryCode" aria-labelledby="taxCategoryCode-label">
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {categories.map((category) => (
-          <SelectItem key={category.code} value={category.code}>
-            {category.name}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  )
-}
+import { PageColumns } from "../shell/PageColumns"
+import { type FieldDef, ProductFieldRow } from "./ProductFieldRow"
+import type { FieldErrors, ProductField, ProductFormValues } from "./productFormState"
 
 export const productFields: FieldDef[] = [
   { name: "lang", label: "Language", createOnly: true },
@@ -90,6 +17,8 @@ export const productFields: FieldDef[] = [
   { name: "taxCategoryCode", label: "Tax category", createOnly: true },
 ]
 
+const SEO_FIELDS = new Set<ProductField>(["seoTitle", "seoDescription", "robots"])
+
 /** Controlled product fields; validation happens in the caller with the contract schema. */
 export function ProductForm({
   mode,
@@ -101,6 +30,9 @@ export function ProductForm({
   onSubmit,
   children,
   taxCategories = [],
+  header,
+  mainExtra,
+  asideExtra,
 }: {
   mode: "create" | "edit"
   values: ProductFormValues
@@ -112,70 +44,76 @@ export function ProductForm({
   children?: ReactNode
   /** Codes from `admin.tax.categories.list`; empty until the query resolves. */
   taxCategories?: { code: string; name: string }[]
+  /** Main-column content above the field card (title, conflict panel). */
+  header?: ReactNode
+  /** Main-column cards below the field card (personalization, variants, media). */
+  mainExtra?: ReactNode
+  /** Right-column cards below Status and SEO. */
+  asideExtra?: ReactNode
 }) {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     onSubmit()
   }
 
+  const shown = productFields.filter((field) => mode === "create" || !field.createOnly)
+  const statusField = shown.find((field) => field.status)
+  const seoFields = shown.filter((field) => SEO_FIELDS.has(field.name))
+  const mainFields = shown.filter((field) => !field.status && !SEO_FIELDS.has(field.name))
+  const row = (field: FieldDef) => (
+    <ProductFieldRow
+      key={field.name}
+      field={field}
+      values={values}
+      errors={errors}
+      canSave={canSave}
+      onChange={onChange}
+      taxCategories={taxCategories}
+    />
+  )
+
   return (
-    <Container>
-      <form className="flex flex-col gap-3" onSubmit={submit} noValidate>
-        {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
-        <fieldset className="flex flex-col gap-3" disabled={!canSave}>
-          {productFields
-            .filter((field) => mode === "create" || !field.createOnly)
-            .map((field) => {
-              const error = errors[field.name]
-              const props = {
-                id: field.name,
-                value: values[field.name],
-                "aria-invalid": error ? true : undefined,
-                "aria-describedby": error ? `${field.name}-error` : undefined,
-                onChange: (event: { target: { value: string } }) =>
-                  onChange({ ...values, [field.name]: event.target.value }),
-              }
-              return (
-                <div key={field.name} className="flex flex-col gap-1">
-                  <Label id={`${field.name}-label`} htmlFor={field.name}>
-                    {field.label}
-                  </Label>
-                  {field.status ? (
-                    <StatusSelect
-                      value={values.status}
-                      onChange={(status) => onChange({ ...values, status })}
-                    />
-                  ) : field.name === "taxCategoryCode" ? (
-                    <TaxCategorySelect
-                      value={values.taxCategoryCode}
-                      categories={taxCategories}
-                      onChange={(taxCategoryCode) => onChange({ ...values, taxCategoryCode })}
-                    />
-                  ) : field.multiline ? (
-                    <Textarea {...props} />
-                  ) : (
-                    <Input {...props} />
-                  )}
-                  {error ? (
-                    <Hint id={`${field.name}-error`} variant="error">
-                      {error}
-                    </Hint>
-                  ) : field.name === "slug" ? (
-                    <Hint id="slug-hint">Generated from the title when left empty.</Hint>
-                  ) : null}
-                </div>
-              )
-            })}
-        </fieldset>
-        <div className="flex items-center justify-end gap-2">
-          {children}
-          {canSave ? (
-            <Button type="submit" isLoading={pending}>
-              {mode === "create" ? "Create" : "Save"}
-            </Button>
+    <PageColumns
+      main={
+        <>
+          {header}
+          <Container>
+            <form className="flex flex-col gap-3" onSubmit={submit} noValidate>
+              {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
+              <fieldset className="flex flex-col gap-3" disabled={!canSave}>
+                {mainFields.map(row)}
+              </fieldset>
+              <div className="flex items-center justify-end gap-2">
+                {children}
+                {canSave ? (
+                  <Button type="submit" isLoading={pending}>
+                    {mode === "create" ? "Create" : "Save"}
+                  </Button>
+                ) : null}
+              </div>
+            </form>
+          </Container>
+          {mainExtra}
+        </>
+      }
+      aside={
+        <>
+          {statusField ? (
+            <Container>
+              <fieldset className="flex flex-col gap-3" disabled={!canSave}>
+                {row(statusField)}
+              </fieldset>
+            </Container>
           ) : null}
-        </div>
-      </form>
-    </Container>
+          <Container className="flex flex-col gap-3">
+            <Heading level="h2">SEO</Heading>
+            <fieldset className="flex flex-col gap-3" disabled={!canSave}>
+              {seoFields.map(row)}
+            </fieldset>
+          </Container>
+          {asideExtra}
+        </>
+      }
+    />
   )
 }

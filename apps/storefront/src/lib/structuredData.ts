@@ -1,3 +1,4 @@
+import { htmlToText } from "./htmlText"
 import type { ProductModel, ProductStockBucket } from "./present"
 
 export { jsonLdScript } from "./jsonld"
@@ -75,7 +76,7 @@ export function productJsonLd(input: ProductJsonLdInput): Record<string, unknown
     "@context": SCHEMA,
     "@type": "Product",
     name: product.title,
-    description: product.description ?? undefined,
+    description: product.description ? htmlToText(product.description) : undefined,
     sku,
     image: images.length > 0 ? images : undefined,
     offers,

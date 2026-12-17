@@ -1,0 +1,38 @@
+import { describe, expect, it } from "vitest"
+import { sanitizeHtml } from "./sanitize"
+
+describe("sanitizeHtml", () => {
+  it("keeps allow-listed tags and plain text", () => {
+    expect(sanitizeHtml("<p>Hello <strong>world</strong></p>")).toBe(
+      "<p>Hello <strong>world</strong></p>",
+    )
+    expect(sanitizeHtml("Plain text")).toBe("Plain text")
+    expect(sanitizeHtml("a < b")).toBe("a &lt; b")
+  })
+
+  it("drops script, event handlers, javascript URLs and svg", () => {
+    expect(sanitizeHtml("<p>Hi</p><script>alert(1)</script>")).toBe("<p>Hi</p>")
+    expect(sanitizeHtml('<img src="x" onerror="alert(1)" alt="a">')).toBe('<img src="x" alt="a">')
+    expect(sanitizeHtml('<a href="javascript:alert(1)">x</a>')).toBe(
+      '<a rel="noopener noreferrer">x</a>',
+    )
+    expect(sanitizeHtml('<a href="java&#x09;script:alert(1)">x</a>')).toBe(
+      '<a rel="noopener noreferrer">x</a>',
+    )
+    expect(sanitizeHtml('<svg onload="alert(1)"></svg><p>x</p>')).toBe("<p>x</p>")
+    expect(sanitizeHtml('<iframe src="https://evil.test"></iframe><p>x</p>')).toBe("<p>x</p>")
+  })
+
+  it("forces rel noopener noreferrer and restricts styles", () => {
+    expect(sanitizeHtml('<a href="https://ok.test" target="_blank" rel="x">x</a>')).toBe(
+      '<a href="https://ok.test" target="_blank" rel="noopener noreferrer">x</a>',
+    )
+    expect(
+      sanitizeHtml('<span style="color: red; text-align: center; position: fixed">x</span>'),
+    ).toBe('<span style="color: red; text-align: center">x</span>')
+  })
+
+  it("strips unknown tags but keeps their text", () => {
+    expect(sanitizeHtml("<p><div>keep</div><custom>me</custom></p>")).toBe("<p>keepme</p>")
+  })
+})

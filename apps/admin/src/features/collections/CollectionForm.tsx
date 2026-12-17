@@ -16,9 +16,9 @@ import {
   TabsList,
   TabsTrigger,
   Text,
-  Textarea,
 } from "@openmers/ui"
 import type { FormEvent, ReactNode } from "react"
+import { RichTextEditor } from "../../components/RichTextEditor"
 import { type ChannelOption, ChannelsField } from "../channels/ChannelsField"
 import type {
   CollectionErrors,
@@ -203,10 +203,10 @@ export function CollectionForm({
                   </div>
                   <div className="flex flex-col gap-1">
                     <Label htmlFor={`description-${item.lang}`}>Description ({item.lang})</Label>
-                    <Textarea
-                      id={`description-${item.lang}`}
+                    <RichTextEditor
                       value={item.description}
-                      onChange={(event) => rename(index, { description: event.target.value })}
+                      placeholder="Write a description"
+                      onChange={(description) => rename(index, { description })}
                     />
                   </div>
                 </TabsContent>

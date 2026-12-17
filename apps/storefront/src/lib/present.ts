@@ -1,6 +1,6 @@
 import { z } from "zod"
 import type { ShopClient } from "./api"
-import { renderMarkdown } from "./markdown"
+import { renderContent } from "./markdown"
 import { type PersonalizationModel, toPersonalization } from "./personalization"
 import type { CardRating } from "./ratings"
 import { buildPath } from "./routes"
@@ -232,7 +232,7 @@ export type PageModel = {
 export function toPage(page: Page): PageModel {
   return {
     title: page.title,
-    html: renderMarkdown(page.bodyMd),
+    html: renderContent(page.bodyMd),
     seoTitle: page.seoTitle,
     seoDescription: page.seoDescription,
     robots: page.robots,

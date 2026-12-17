@@ -10,7 +10,8 @@ import {
   Textarea,
 } from "@openmers/ui"
 import { useState } from "react"
-import { renderMarkdown } from "./markdown"
+import { RichTextEditor } from "../../components/RichTextEditor"
+import { renderContent } from "./markdown"
 import type { PostErrors, PostFormValues, PostTranslationValues } from "./postsForm"
 
 /** Per-language title, slug, excerpt, Markdown body and SEO fields. */
@@ -89,14 +90,13 @@ export function PostTranslationFields({
                 <div
                   className="min-h-64 space-y-3 rounded-lg border border-border bg-card p-4 text-sm"
                   // biome-ignore lint/security/noDangerouslySetInnerHtml: markdown-it runs with html disabled
-                  dangerouslySetInnerHTML={{ __html: renderMarkdown(item.bodyMd) }}
+                  dangerouslySetInnerHTML={{ __html: renderContent(item.bodyMd) }}
                 />
               ) : (
-                <Textarea
-                  id={`body-${item.lang}`}
-                  className="min-h-64 font-mono text-sm"
+                <RichTextEditor
                   value={item.bodyMd}
-                  onChange={(event) => rename(index, { bodyMd: event.target.value })}
+                  placeholder="Write a post body"
+                  onChange={(bodyMd) => rename(index, { bodyMd })}
                 />
               )}
             </div>

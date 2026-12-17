@@ -1,5 +1,6 @@
 import { channels, media, mediaChannels, postChannels, posts, postTags } from "@openmers/db"
 import { and, eq, inArray, type SQL, sql } from "drizzle-orm"
+import { sanitizeHtml } from "../../lib/sanitize"
 import { type AtomicStatement, type Db, sqlStatement } from "../../platform"
 import { BLOG } from "../cache"
 import { PostError, type PostTranslationInput } from "./types"
@@ -20,7 +21,15 @@ export function normalizeTranslations(
     }
     if (seen.has(lang)) throw new PostError("INVALID_INPUT", `duplicate post language: ${lang}`)
     seen.add(lang)
-    return { ...row, lang, title }
+    return {
+      ...row,
+      lang,
+      title,
+      excerpt:
+        row.excerpt === undefined || row.excerpt === null ? row.excerpt : sanitizeHtml(row.excerpt),
+      bodyMd:
+        row.bodyMd === undefined || row.bodyMd === null ? row.bodyMd : sanitizeHtml(row.bodyMd),
+    }
   })
 }
 

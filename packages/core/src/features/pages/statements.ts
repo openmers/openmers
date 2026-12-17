@@ -1,5 +1,6 @@
 import { channels, pageChannels, pages } from "@openmers/db"
 import { inArray, type SQL, sql } from "drizzle-orm"
+import { sanitizeHtml } from "../../lib/sanitize"
 import { type AtomicStatement, type Db, sqlStatement } from "../../platform"
 import { PAGES } from "../cache"
 import { PageError, type PageTranslationInput } from "./types"
@@ -20,7 +21,13 @@ export function normalizeTranslations(
     }
     if (seen.has(lang)) throw new PageError("INVALID_INPUT", `duplicate page language: ${lang}`)
     seen.add(lang)
-    return { ...row, lang, title }
+    return {
+      ...row,
+      lang,
+      title,
+      bodyMd:
+        row.bodyMd === undefined || row.bodyMd === null ? row.bodyMd : sanitizeHtml(row.bodyMd),
+    }
   })
 }
 

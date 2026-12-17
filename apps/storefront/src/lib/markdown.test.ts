@@ -13,3 +13,16 @@ describe("renderMarkdown", () => {
     expect(html).not.toContain("href")
   })
 })
+
+import { renderContent } from "./markdown"
+
+describe("renderContent", () => {
+  it("passes stored rich-text HTML through unchanged", () => {
+    const html = "<p>Hello <strong>world</strong></p>"
+    expect(renderContent(html)).toBe(html)
+  })
+
+  it("still renders Markdown for legacy plain bodies", () => {
+    expect(renderContent("Hello **world**")).toContain("<strong>world</strong>")
+  })
+})

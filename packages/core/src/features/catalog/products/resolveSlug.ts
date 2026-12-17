@@ -1,5 +1,6 @@
 import { productTranslations } from "@openmers/db"
 import { and, eq, ne } from "drizzle-orm"
+import { sanitizeHtml } from "../../../lib/sanitize"
 import type { Db } from "../../../platform"
 import { toSlug } from "../slug"
 import { CatalogError, type ProductTranslationInput } from "./types"
@@ -66,6 +67,10 @@ export async function resolveCreateTranslations(
   return Promise.all(
     translations.map(async (translation) => ({
       ...translation,
+      description:
+        translation.description === undefined || translation.description === null
+          ? translation.description
+          : sanitizeHtml(translation.description),
       slug: await resolveCreateSlug(db, translation.lang, translation.name, translation.slug),
     })),
   )
@@ -81,6 +86,10 @@ export async function resolveUpdateTranslations(
   return Promise.all(
     translations.map(async (translation) => ({
       ...translation,
+      description:
+        translation.description === undefined || translation.description === null
+          ? translation.description
+          : sanitizeHtml(translation.description),
       slug: await resolveUpdateSlug(
         db,
         translation.lang,

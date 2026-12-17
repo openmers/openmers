@@ -1,5 +1,6 @@
 import { channels, collectionChannels, collections } from "@openmers/db"
 import { inArray, type SQL, sql } from "drizzle-orm"
+import { sanitizeHtml } from "../../../lib/sanitize"
 import { type AtomicStatement, type Db, sqlStatement } from "../../../platform"
 import { CATALOG_LISTINGS } from "../../cache"
 import { reindexJob } from "../../catalog"
@@ -31,7 +32,15 @@ export function normalizeTranslations(
       throw new CollectionError("INVALID_INPUT", `duplicate collection language: ${lang}`)
     }
     seen.add(lang)
-    return { ...row, lang, name }
+    return {
+      ...row,
+      lang,
+      name,
+      description:
+        row.description === undefined || row.description === null
+          ? row.description
+          : sanitizeHtml(row.description),
+    }
   })
 }
 

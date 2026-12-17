@@ -7,6 +7,7 @@ import {
   parseCatalogFilters,
   withCatalogFilters,
 } from "./catalogFilters"
+import { htmlToText } from "./htmlText"
 import { type CardModel, type CollectionModel, toCollection } from "./present"
 import { loadRatedCards } from "./ratings"
 import { type Alternate, buildPath } from "./routes"
@@ -70,7 +71,10 @@ export async function loadCollectionPage(
       ? withCatalogFilters(basePath, filters, list.nextCursor)
       : undefined,
     title: collection.seoTitle?.trim() || collection.title,
-    description: collection.seoDescription?.trim() || collection.description || collection.title,
+    description:
+      collection.seoDescription?.trim() ||
+      htmlToText(collection.description ?? "") ||
+      collection.title,
     alternates,
   }
 }

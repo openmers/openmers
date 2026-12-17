@@ -1,5 +1,5 @@
 import type { ShopClient } from "./api"
-import { renderMarkdown } from "./markdown"
+import { renderContent } from "./markdown"
 import { buildPath } from "./routes"
 
 type Post = Awaited<ReturnType<ShopClient["catalog"]["post"]>>
@@ -57,7 +57,7 @@ export function toPost(post: Post, lang: string, defaultLang: string): PostModel
   return {
     id: post.publicId,
     title: post.title,
-    html: renderMarkdown(post.bodyMd),
+    html: renderContent(post.bodyMd),
     cover: post.cover ? { url: post.cover.url, alt: post.cover.alt ?? post.title } : null,
     excerpt: post.excerpt,
     seoTitle: post.seoTitle,

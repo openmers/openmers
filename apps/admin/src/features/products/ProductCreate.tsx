@@ -5,7 +5,6 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
-import { PageContainer } from "../shell/PageContainer"
 import { ProductForm } from "./ProductForm"
 import {
   type CreateInput,
@@ -40,20 +39,20 @@ export function ProductCreate() {
   }
 
   return (
-    <PageContainer>
-      <Container>
-        <Heading level="h1">New product</Heading>
-      </Container>
-      <ProductForm
-        mode="create"
-        values={values}
-        errors={errors}
-        canSave={can("products:write")}
-        pending={create.isPending}
-        onChange={setValues}
-        onSubmit={submit}
-        taxCategories={categories.data?.items ?? []}
-      />
-    </PageContainer>
+    <ProductForm
+      mode="create"
+      values={values}
+      errors={errors}
+      canSave={can("products:write")}
+      pending={create.isPending}
+      onChange={setValues}
+      onSubmit={submit}
+      taxCategories={categories.data?.items ?? []}
+      header={
+        <Container>
+          <Heading level="h1">New product</Heading>
+        </Container>
+      }
+    />
   )
 }
