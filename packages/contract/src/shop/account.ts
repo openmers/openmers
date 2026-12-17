@@ -190,6 +190,19 @@ export const shopAccount = {
     get: procedure
       .input(z.object({ currency: z.string().length(3).optional() }))
       .output(z.object({ balance: z.number().int(), currency: z.string() })),
+    /** The session customer's own ledger entries, newest first, capped at 20; no internal ids. */
+    history: procedure.input(z.object({ currency: z.string().length(3).optional() })).output(
+      z.object({
+        entries: z.array(
+          z.object({
+            amount: z.number().int(),
+            currency: z.string(),
+            reason: z.string(),
+            createdAt: z.number().int(),
+          }),
+        ),
+      }),
+    ),
   },
   giftCards: {
     /** Redeems one gift card into the session customer's store credit; success returns the new balance. */

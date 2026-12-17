@@ -1,3 +1,4 @@
+import type { AccountCreditEntry } from "./accountCredit"
 import type { AccountKind } from "./accountRoutes"
 import { ownValue } from "./ownValue"
 import type { FavouriteModel } from "./wishlist"
@@ -41,6 +42,8 @@ export type AccountProps = {
   deletionRequestedAt: string | null
   /** Formatted store credit balance, or `null` when the lookup failed. */
   storeCreditBalance: string | null
+  /** Formatted store credit ledger rows, or `null` when the lookup failed or the app is off. */
+  creditHistory: AccountCreditEntry[] | null
 }
 
 const TITLES: Record<AccountKind, string> = {

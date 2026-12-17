@@ -29,11 +29,12 @@ export async function getBalance(
   return Number(rows[0]?.balance ?? 0)
 }
 
-/** One customer's ledger rows, newest first. */
+/** One customer's ledger rows, newest first; an optional limit caps the result. */
 export async function listEntries(
   platform: Pick<Platform, "batch">,
   customerId: number,
   currency?: string,
+  limit?: number,
 ): Promise<StoreCreditEntryView[]> {
   const [rows = []] = await platform.batch([
     sqlStatement(sql`SELECT "id", "public_id", "amount", "currency", "reason", "order_id",
@@ -41,7 +42,8 @@ export async function listEntries(
       FROM "store_credit_entries"
       WHERE "customer_id" = ${customerId}
         ${currency === undefined ? sql`` : sql`AND "currency" = ${currency}`}
-      ORDER BY "created_at" DESC, "id" DESC`),
+      ORDER BY "created_at" DESC, "id" DESC
+      ${limit === undefined ? sql`` : sql`LIMIT ${limit}`}`),
   ])
   return rows.map((row) => toView(row))
 }

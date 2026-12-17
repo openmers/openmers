@@ -32,6 +32,7 @@ const {
   favourites,
   deletionRequestedAt,
   storeCreditBalance,
+  creditHistory,
 } = Astro.props
 const inputClass = "rounded-md border border-border bg-background px-3 py-1.5 text-sm"
 const buttonClass =
@@ -90,7 +91,7 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
 
   {
     kind === "overview" && customer && (
-      <AccountGiftCard actionPath={accountPath} balanceText={storeCreditBalance} />
+      <AccountGiftCard actionPath={accountPath} balanceText={storeCreditBalance} creditHistory={creditHistory} />
     )
   }
 

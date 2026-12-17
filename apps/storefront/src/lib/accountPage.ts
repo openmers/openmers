@@ -13,6 +13,7 @@ import {
   runSignUp,
   runVerify,
 } from "./account"
+import { loadAccountCredit } from "./accountCredit"
 import { runChangePassword, runUpdateProfile } from "./accountProfile"
 import {
   type AccountKind,
@@ -205,6 +206,7 @@ export async function handleAccountPage(
     favourites: null,
     deletionRequestedAt: null,
     storeCreditBalance: null,
+    creditHistory: null,
   }
 
   if (kind !== "overview") return { view: "account", props: base }
@@ -212,12 +214,7 @@ export async function handleAccountPage(
   try {
     const data = await api.account.me()
     const favourites = await loadFavourites(api)
-    let credit: { balance: number; currency: string } | null = null
-    try {
-      credit = await api.account.credit.get({})
-    } catch {
-      credit = null
-    }
+    const { credit, creditHistory } = await loadAccountCredit(api, lang)
     copyResponseCookies(visitor, Astro.response.headers)
     return {
       view: "account",
@@ -230,6 +227,7 @@ export async function handleAccountPage(
             ? null
             : formatDeletionDate(data.deletionRequestedAt, lang),
         storeCreditBalance: credit ? formatPrice(credit.balance, credit.currency, lang) : null,
+        creditHistory,
       },
     }
   } catch (error) {

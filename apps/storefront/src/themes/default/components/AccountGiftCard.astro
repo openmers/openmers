@@ -1,7 +1,13 @@
 ---
-type Props = { actionPath: string; balanceText: string | null }
+import type { AccountCreditEntry } from "../../../lib/accountCredit"
 
-const { actionPath, balanceText } = Astro.props
+type Props = {
+  actionPath: string
+  balanceText: string | null
+  creditHistory: AccountCreditEntry[] | null
+}
+
+const { actionPath, balanceText, creditHistory } = Astro.props
 const inputClass = "rounded-md border border-border bg-background px-3 py-1.5 text-sm"
 const buttonClass =
   "mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
@@ -14,6 +20,28 @@ const buttonClass =
       <p class="mt-2 text-sm text-muted-foreground">
         Store credit balance: <span class="tabular-nums">{balanceText}</span>
       </p>
+    )
+  }
+  {
+    creditHistory && creditHistory.length > 0 && (
+      <table class="mt-4 w-full text-left text-sm">
+        <thead class="txt-compact-small text-muted-foreground">
+          <tr>
+            <th class="pb-1 font-normal">Date</th>
+            <th class="pb-1 font-normal">Amount</th>
+            <th class="pb-1 font-normal">Reason</th>
+          </tr>
+        </thead>
+        <tbody>
+          {creditHistory.map((entry) => (
+            <tr class="border-t border-border">
+              <td class="py-1 pr-2 whitespace-nowrap">{entry.date}</td>
+              <td class="py-1 pr-2 tabular-nums whitespace-nowrap">{entry.amount}</td>
+              <td class="py-1">{entry.reason}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     )
   }
   <form method="post" action={actionPath} class="mt-3 flex flex-col gap-3">

@@ -1,5 +1,5 @@
 import { contract } from "@openmers/contract"
-import { getBalance } from "@openmers/core"
+import { getBalance, listEntries } from "@openmers/core"
 import { Hono } from "hono"
 import { type RpcEnv, shopContext } from "../../rpc/context"
 import { shopInput } from "../../rpc/shopRoute"
@@ -16,4 +16,17 @@ export const creditRoutes = new Hono<RpcEnv>()
     const currency = (c.req.valid("json").currency ?? context.ctx.currency).toUpperCase()
     const balance = await getBalance(context.platform, customer.id, currency)
     return c.json({ balance, currency }, 200)
+  })
+  .post("/history", shopInput(shape.history), async (c) => {
+    const context = c.var.rpc
+    const customer = requireCustomer(context)
+    const currency = (c.req.valid("json").currency ?? context.ctx.currency).toUpperCase()
+    const rows = await listEntries(context.platform, customer.id, currency, 20)
+    const entries = rows.map((row) => ({
+      amount: row.amount,
+      currency: row.currency,
+      reason: row.reason,
+      createdAt: row.createdAt,
+    }))
+    return c.json({ entries }, 200)
   })
