@@ -77,6 +77,7 @@ export function MarketsPage() {
             <TableRow>
               <TableHeaderCell>Name</TableHeaderCell>
               <TableHeaderCell>Currency</TableHeaderCell>
+              <TableHeaderCell>Prices</TableHeaderCell>
               <TableHeaderCell>Language</TableHeaderCell>
               <TableHeaderCell>Enabled</TableHeaderCell>
               <TableHeaderCell />
@@ -94,6 +95,9 @@ export function MarketsPage() {
                   ) : null}
                 </TableCell>
                 <TableCell>{market.currency}</TableCell>
+                <TableCell className="text-muted-foreground">
+                  {market.pricedVariantCount} variants priced in {market.currency}
+                </TableCell>
                 <TableCell>{market.lang}</TableCell>
                 <TableCell>
                   <Switch

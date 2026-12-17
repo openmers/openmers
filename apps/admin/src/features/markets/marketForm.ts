@@ -5,6 +5,7 @@ export type MarketRow = {
   lang: string
   enabled: boolean
   position: number
+  pricedVariantCount: number
 }
 
 export type MarketValues = {

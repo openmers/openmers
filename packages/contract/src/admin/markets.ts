@@ -19,6 +19,7 @@ const marketItemSchema = z.object({
   lang: z.string(),
   enabled: z.boolean(),
   position: z.number().int(),
+  pricedVariantCount: z.number().int(),
 })
 
 export const marketCreateInputSchema = z.object({

@@ -46,4 +46,58 @@ describeOnTargets("markets CRUD", (getDb) => {
     await deleteMarket(ctx, eu.id)
     await expect(deleteMarket(ctx, eu.id)).rejects.toMatchObject({ code: "MARKET_NOT_FOUND" })
   })
+
+  it("counts distinct variants priced in each market's currency", async () => {
+    const db = getDb()
+    const { ctx } = await harness(db)
+    db.prepare(
+      "INSERT INTO tax_categories (code, name, created_at, updated_at) VALUES ('standard','Standard',?,?)",
+    ).run(NOW, NOW)
+    const taxId = db.prepare("SELECT id FROM tax_categories WHERE code = 'standard'").pluck().get()
+    const channelId = db
+      .prepare("SELECT id FROM channels WHERE public_id = 'chn_main'")
+      .pluck()
+      .get()
+    db.prepare(
+      "INSERT INTO products (id, public_id, status, version, created_at, updated_at) VALUES (1,'prod_1','active',0,?,?)",
+    ).run(NOW, NOW)
+    for (const [id, sku] of [
+      [1, "SKU-1"],
+      [2, "SKU-2"],
+    ] as const) {
+      db.prepare(
+        "INSERT INTO product_variants (id, public_id, product_id, sku, tax_category_id, created_at, updated_at) VALUES (?,?,1,?,?,?,?)",
+      ).run(id, `vrn_${id}`, sku, taxId, NOW, NOW)
+    }
+    const list = (id: number, currency: string) =>
+      db
+        .prepare(
+          `INSERT INTO price_lists (id, public_id, name, channel_id, currency, type, priority, includes_tax, created_at, updated_at)
+           VALUES (?,?,?,?,?,'base',0,0,?,?)`,
+        )
+        .run(id, `pl_${id}`, `Base ${currency}`, channelId, currency, NOW, NOW)
+    const price = (listId: number, variantId: number, currency: string, minQty = 1) =>
+      db
+        .prepare(
+          "INSERT INTO prices (price_list_id, variant_id, min_qty, amount, currency, created_at, updated_at) VALUES (?,?,?,1000,?,?,?)",
+        )
+        .run(listId, variantId, minQty, currency, NOW, NOW)
+    list(1, "USD")
+    list(2, "EUR")
+
+    const eu = await createMarket(ctx, { name: "EU", currency: "EUR", lang: "de" })
+    const us = await createMarket(ctx, { name: "US", currency: "USD", lang: "en" })
+    const counts = async () =>
+      Object.fromEntries((await listMarkets(ctx)).map((m) => [m.name, m.pricedVariantCount]))
+    expect(await counts()).toEqual({ EU: 0, US: 0 })
+
+    price(1, 1, "USD")
+    price(1, 1, "USD", 5)
+    expect(await counts()).toEqual({ EU: 0, US: 1 })
+
+    price(2, 2, "EUR")
+    expect(await counts()).toEqual({ EU: 1, US: 1 })
+    expect((await updateMarket(ctx, eu.id, { name: "Europe" })).pricedVariantCount).toBe(1)
+    expect((await updateMarket(ctx, us.id, { name: "USA" })).pricedVariantCount).toBe(1)
+  })
 })

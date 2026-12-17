@@ -31,6 +31,7 @@ export type MarketView = {
   lang: string
   enabled: boolean
   position: number
+  pricedVariantCount: number
 }
 
 export type MarketsCtx = Pick<Ctx, "platform" | "channel" | "now" | "requestId">

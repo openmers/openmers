@@ -1,6 +1,7 @@
 import { markets } from "@openmers/db"
 import { and, asc, eq, ne } from "drizzle-orm"
 import { insertWithPublicId } from "../ids"
+import { pricedVariantCounts } from "./pricedVariants"
 import {
   MarketError,
   type MarketInput,
@@ -22,7 +23,7 @@ function validate(ctx: MarketsCtx, input: MarketPatch): void {
   }
 }
 
-function view(row: typeof markets.$inferSelect): MarketView {
+function view(row: typeof markets.$inferSelect, pricedVariantCount: number): MarketView {
   return {
     id: row.publicId,
     name: row.name,
@@ -30,7 +31,13 @@ function view(row: typeof markets.$inferSelect): MarketView {
     lang: row.lang,
     enabled: row.enabled,
     position: row.position,
+    pricedVariantCount,
   }
+}
+
+async function viewOne(ctx: MarketsCtx, row: typeof markets.$inferSelect): Promise<MarketView> {
+  const counts = await pricedVariantCounts(ctx)
+  return view(row, counts.get(row.currency) ?? 0)
 }
 
 function isUnique(error: unknown): boolean {
@@ -43,7 +50,8 @@ export async function listMarkets(ctx: MarketsCtx): Promise<MarketView[]> {
     .from(markets)
     .where(eq(markets.channelId, ctx.channel.id))
     .orderBy(asc(markets.position), asc(markets.id))
-  return rows.map(view)
+  const counts = await pricedVariantCounts(ctx)
+  return rows.map((row) => view(row, counts.get(row.currency) ?? 0))
 }
 
 export async function createMarket(ctx: MarketsCtx, input: MarketInput): Promise<MarketView> {
@@ -84,7 +92,7 @@ export async function createMarket(ctx: MarketsCtx, input: MarketInput): Promise
   const row = (
     await ctx.platform.db.select().from(markets).where(eq(markets.publicId, publicId)).limit(1)
   )[0]
-  return view(row!)
+  return viewOne(ctx, row!)
 }
 
 async function find(ctx: MarketsCtx, id: string): Promise<typeof markets.$inferSelect> {
@@ -139,7 +147,7 @@ export async function updateMarket(
     if (isUnique(error)) throw new MarketError("MARKET_CONFLICT", "a market with this name exists")
     throw error
   }
-  return view(await find(ctx, id))
+  return viewOne(ctx, await find(ctx, id))
 }
 
 export async function deleteMarket(ctx: MarketsCtx, id: string): Promise<void> {
