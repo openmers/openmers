@@ -67,6 +67,7 @@ function setup(permissions: string[], canMerge = true) {
     "admin.me": me(permissions),
     "admin.customers.get": () => ({ customer, manageable: true }),
     "admin.customers.notes.list": () => ({ items: [] }),
+    "admin.customers.credit.get": () => ({ balance: 0, currency: "USD", entries: [] }),
     "admin.customers.list": () => ({
       items: [
         {

@@ -33,6 +33,7 @@ describe("CustomerDetail anonymize", () => {
       "admin.me": me(["customers:read", "customers:write"]),
       "admin.customers.get": () => ({ customer, manageable: true }),
       "admin.customers.notes.list": () => ({ items: [] }),
+      "admin.customers.credit.get": () => ({ balance: 0, currency: "USD", entries: [] }),
       "admin.customers.anonymize": () => {
         throw new ApiFail("ANONYMIZE_BLOCKED", 409)
       },

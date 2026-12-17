@@ -33,6 +33,7 @@ export const PUBLIC_ID_PREFIXES = {
   digital_entitlements: "ent_",
   addresses: "adr_",
   customer_notes: "cnt_",
+  store_credit_entries: "scr_",
   customer_groups: "cgr_",
   customer_exports: "cex_",
   media: "med_",

@@ -32,6 +32,7 @@ describe("CustomerDetail with empty fields", () => {
       "admin.me": me(["customers:read", "customers:write"]),
       "admin.customers.get": () => ({ customer, manageable: true }),
       "admin.customers.notes.list": () => ({ items: [] }),
+      "admin.customers.credit.get": () => ({ balance: 0, currency: "USD", entries: [] }),
     })
     renderApp("/customers/cus_2?embedded=1")
 
@@ -49,6 +50,7 @@ describe("CustomerDetail with empty fields", () => {
         manageable: true,
       }),
       "admin.customers.notes.list": () => ({ items: [] }),
+      "admin.customers.credit.get": () => ({ balance: 0, currency: "USD", entries: [] }),
     })
     renderApp("/customers/cus_2?embedded=1")
 

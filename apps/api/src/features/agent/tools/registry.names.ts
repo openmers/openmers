@@ -68,6 +68,8 @@ export const EXPECTED_TOOL_NAMES = [
   "customers_anonymize",
   "customers_clearBounce",
   "customers_create",
+  "customers_credit_adjust",
+  "customers_credit_get",
   "customers_disable",
   "customers_enable",
   "customers_exportData",

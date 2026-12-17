@@ -31,6 +31,7 @@ import { formatDate, formatMoney } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
 import { statusLabel } from "../../lib/statusLabel"
 import { CustomerBounceAction } from "./CustomerBounceAction"
+import { CustomerCredit } from "./CustomerCredit"
 import { CustomerErasure } from "./CustomerErasure"
 import { CustomerExportAction } from "./CustomerExportAction"
 import { CustomerNotes } from "./CustomerNotes"
@@ -141,6 +142,7 @@ export function CustomerDetail({ id }: { id: string }) {
           </TableBody>
         </Table>
       </Container>
+      <CustomerCredit customerId={customer.id} readOnly={!manageable} />
       <CustomerNotes customerId={customer.id} readOnly={!manageable} />
     </div>
   )

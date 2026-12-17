@@ -59,6 +59,7 @@ export const featureDependencies: Record<string, readonly string[]> = {
   settings: ["audit"],
   shipping: ["audit", "channels", "ids", "outbox", "tax"],
   stock: ["audit", "catalog", "ids", "outbox", "settings"],
+  storeCredit: ["audit", "customers", "ids"],
   system: ["outbox"],
   tax: ["channels", "extend", "ids", "settings"],
   themes: ["audit", "ids"],

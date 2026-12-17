@@ -38,6 +38,7 @@ function base(
     "admin.me": me(permissions),
     "admin.customers.get": () => ({ customer: profile, manageable: true }),
     "admin.customers.notes.list": () => ({ items: [] }),
+    "admin.customers.credit.get": () => ({ balance: 0, currency: "USD", entries: [] }),
     ...extra,
   })
 }
@@ -95,7 +96,6 @@ describe("CustomerDetail", () => {
       }),
     )
   })
-
   it("disables the account after confirming the dialog", async () => {
     const api = base(WRITE, customer, {
       "admin.customers.disable": () => ({ ok: true, changed: true }),

@@ -2,6 +2,7 @@ import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
 import { pageSchema } from "../shared/pagination"
+import { adminCustomersCredit } from "./customerCredit"
 import { adminCustomerSummarySchema, adminCustomers } from "./customers"
 
 // Admin customer groups (11-musteriler §5): manual membership today; smart groups have a rule preview.
@@ -238,4 +239,8 @@ export const adminCustomerGroups = {
   },
 }
 
-export const adminCustomersWithGroups = { ...adminCustomers, groups: adminCustomerGroups }
+export const adminCustomersWithGroups = {
+  ...adminCustomers,
+  groups: adminCustomerGroups,
+  credit: adminCustomersCredit,
+}

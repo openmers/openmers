@@ -80,6 +80,10 @@ export const newRpc = {
       delete: procedure(["admin", "customers", "notes", "delete"], customers.notes.delete),
       pin: procedure(["admin", "customers", "notes", "pin"], customers.notes.pin),
     },
+    credit: {
+      get: procedure(["admin", "customers", "credit", "get"], customers.credit.get),
+      adjust: procedure(["admin", "customers", "credit", "adjust"], customers.credit.adjust),
+    },
     tags: {
       add: procedure(["admin", "customers", "tags", "add"], customers.tags.add),
       remove: procedure(["admin", "customers", "tags", "remove"], customers.tags.remove),

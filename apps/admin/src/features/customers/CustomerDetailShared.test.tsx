@@ -32,6 +32,7 @@ describe("CustomerDetail for a customer shared with unmanaged channels", () => {
       "admin.me": me(["customers:read", "customers:write", "customers:read_pii"]),
       "admin.customers.get": () => ({ customer, manageable: false }),
       "admin.customers.notes.list": () => ({ items: [] }),
+      "admin.customers.credit.get": () => ({ balance: 0, currency: "USD", entries: [] }),
     })
     renderApp("/customers/cus_shared?embedded=1")
 
