@@ -79,6 +79,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   password_change_failed: "Your current password is incorrect.",
   request_failed: "Something went wrong. Please try again in a moment.",
   gift_card_failed: "This gift card code is invalid or has already been used.",
+  rate_limited: "Too many attempts, try again later.",
 }
 
 export function accountStatusMessage(code: string | null): string | null {

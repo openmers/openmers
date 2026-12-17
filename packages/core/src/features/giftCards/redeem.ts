@@ -29,8 +29,7 @@ function invalidCode(): GiftCardError {
  * Redeems a gift card into the customer's store credit ledger exactly once. The guarded ledger insert
  * and the active → redeemed update run in one `atomic()`: a second or concurrent redeem writes nothing
  * and gets the same generic `INVALID_INPUT` as a wrong, used, expired or void code.
- *
- * ponytail: no rate limit on redemption attempts; add a throttle at the API layer when abuse appears.
+
  */
 export async function redeemGiftCard(
   platform: Pick<Platform, "atomic" | "batch">,

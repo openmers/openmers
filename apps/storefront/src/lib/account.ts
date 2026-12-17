@@ -1,3 +1,4 @@
+import { RpcError } from "@openmers/contract/client"
 import { type AccountKind, accountPath } from "./accountRoutes"
 import type { ShopClient } from "./api"
 
@@ -32,6 +33,7 @@ export const ACCOUNT_ERROR = {
   passwordChangeFailed: "password_change_failed",
   requestFailed: "request_failed",
   giftCardFailed: "gift_card_failed",
+  rateLimited: "rate_limited",
 } as const
 
 export function field(formData: FormData, name: string): string {
@@ -229,7 +231,7 @@ export async function runVerify(
   }
 }
 
-/** Redeems a gift card into the signed-in customer's store credit; failures stay generic. */
+/** Redeems a gift card; failures stay generic except throttling. */
 export async function runRedeemGiftCard(
   formData: FormData,
   api: ShopClient,
@@ -240,8 +242,9 @@ export async function runRedeemGiftCard(
   if (!code) return withError(page, ACCOUNT_ERROR.giftCardFailed)
   try {
     await api.account.giftCards.redeem({ code })
-  } catch {
-    return withError(page, ACCOUNT_ERROR.giftCardFailed)
+  } catch (error) {
+    const throttled = error instanceof RpcError && error.code === "RATE_LIMITED"
+    return withError(page, throttled ? ACCOUNT_ERROR.rateLimited : ACCOUNT_ERROR.giftCardFailed)
   }
   return withStatus(page, ACCOUNT_STATUS.giftCardRedeemed)
 }
