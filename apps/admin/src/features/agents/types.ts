@@ -49,6 +49,8 @@ export type AgentTemplate = {
   allowedTools: string[]
 }
 
+export const AGENT_EVENT_TOPICS = ["order.placed", "stock.low", "cart.reminder"] as const
+
 export const AGENT_CATEGORIES: AgentCategory[] = [
   "Storefront",
   "Content",

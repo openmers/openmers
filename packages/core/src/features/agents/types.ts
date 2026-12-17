@@ -13,6 +13,9 @@ export const AGENT_CATEGORIES = [
 ] as const
 export type AgentCategory = (typeof AGENT_CATEGORIES)[number]
 
+export const AGENT_EVENT_TOPICS = ["order.placed", "stock.low", "cart.reminder"] as const
+export type AgentEventTopic = (typeof AGENT_EVENT_TOPICS)[number]
+
 export const AGENT_SOURCES = ["template", "custom"] as const
 export type AgentSource = (typeof AGENT_SOURCES)[number]
 

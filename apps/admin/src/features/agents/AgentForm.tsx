@@ -20,6 +20,7 @@ import { toApiError } from "../../lib/apiError"
 import { AGENT_TOOL_OPTIONS } from "./agentTools"
 import {
   AGENT_CATEGORIES,
+  AGENT_EVENT_TOPICS,
   type Agent,
   type AgentCategory,
   type AgentTriggerKind,
@@ -146,12 +147,18 @@ export function AgentForm({ agent, onCancel, onSaved }: Props) {
       {triggerKind === "event" ? (
         <div className="flex flex-col gap-1">
           <Label htmlFor="agent-event">Event</Label>
-          <Input
-            id="agent-event"
-            placeholder="order.placed"
-            value={event}
-            onChange={(input) => setEvent(input.target.value)}
-          />
+          <Select value={event} onValueChange={setEvent}>
+            <SelectTrigger id="agent-event">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {AGENT_EVENT_TOPICS.map((item) => (
+                <SelectItem key={item} value={item}>
+                  {item}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       ) : null}
       <div className="flex flex-col gap-1">

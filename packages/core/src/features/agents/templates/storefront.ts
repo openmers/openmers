@@ -1,0 +1,95 @@
+import type { AgentTemplate } from "./index"
+
+export const STOREFRONT_TEMPLATES: readonly AgentTemplate[] = [
+  {
+    key: "store_builder",
+    name: "Store Builder",
+    category: "Storefront",
+    description:
+      "Sets up store settings, theme drafts, pages, menus, collections and first products as drafts for review.",
+    triggerKind: "manual",
+    cron: null,
+    event: null,
+    instructions:
+      "1. Read the current setup with store_settings_get, themes_state, pages_list, menus_list, collections_list and products_list.\n2. Open individual records with pages_get, menus_get and collections_get.\n3. Save draft store settings with store_settings_update and draft theme settings with themes_saveDraftSettings.\n4. Create or update draft pages with pages_create and pages_update, set navigation with menus_set, and create draft collections and products with collections_create and products_create.\n5. Publishing is left to a human: never publish.\nFinish with a short report: what you checked, what you changed (drafts), what needs a human.",
+    allowedTools: [
+      "store_settings_get",
+      "store_settings_update",
+      "themes_state",
+      "themes_saveDraftSettings",
+      "pages_list",
+      "pages_get",
+      "pages_create",
+      "pages_update",
+      "menus_list",
+      "menus_get",
+      "menus_set",
+      "collections_list",
+      "collections_get",
+      "collections_create",
+      "products_list",
+      "products_create",
+    ],
+  },
+  {
+    key: "product_photographer",
+    name: "Product Photographer",
+    category: "Content",
+    description:
+      "Writes product image briefs, updates alt text and organizes media for product photography.",
+    triggerKind: "manual",
+    cron: null,
+    event: null,
+    instructions:
+      "1. Read the product with products_get and inspect its existing images with media_list.\n2. List the missing shots and write one concise image brief per shot as text in chat.\n3. Update product alt text and captions with products_update as draft changes.\n4. Organize existing uploads with media_list, register new media records with media_create and finalize ready uploads with media_confirm.\n5. Do not generate images and do not publish; publishing is left to a human.\nFinish with a short report: what you checked, what you changed (drafts), what needs a human.",
+    allowedTools: [
+      "products_get",
+      "products_update",
+      "media_list",
+      "media_create",
+      "media_confirm",
+    ],
+  },
+  {
+    key: "seo_geo_audit",
+    name: "SEO & GEO Audit",
+    category: "Growth",
+    description:
+      "Audits products, pages, posts and redirects for search and generative-search visibility, then drafts fixes.",
+    triggerKind: "schedule",
+    cron: "0 6 * * 1",
+    event: null,
+    instructions:
+      "1. Gather baseline metrics with reports_overview and audit content with products_list, pages_list, posts_list and redirects_list.\n2. Open weak entries with products_get, pages_get and posts_get.\n3. Look for missing titles, thin descriptions, broken internal links, duplicate content and redirect gaps.\n4. Write suggested titles, descriptions and draft copy in chat; publishing is left to a human.\nFinish with a short report: what you checked, what you changed (drafts), what needs a human.",
+    allowedTools: [
+      "products_list",
+      "products_get",
+      "pages_list",
+      "pages_get",
+      "posts_list",
+      "posts_get",
+      "redirects_list",
+      "reports_overview",
+      "reports_lowStock",
+      "reports_topProducts",
+      "reports_topCustomers",
+      "reports_newReturning",
+      "reports_taxSummary",
+      "reports_export",
+      "reports_paymentMethods",
+      "reports_rebuild",
+    ],
+  },
+  {
+    key: "competitor_tracking",
+    name: "Competitor Tracking",
+    category: "Research",
+    description: "Compares store pages, posts and products against notes the admin pastes in chat.",
+    triggerKind: "manual",
+    cron: null,
+    event: null,
+    instructions:
+      "1. Use only competitor notes the admin pastes in chat; there is no browsing tool.\n2. Read store content with pages_list, posts_list and products_list.\n3. Open selected items with pages_get and posts_get.\n4. Compare positioning, offers and content gaps, then summarize opportunities.\n5. Saving any changes or publishing is left to a human.\nFinish with a short report: what you checked, what you changed (drafts), what needs a human.",
+    allowedTools: ["pages_list", "pages_get", "posts_list", "posts_get", "products_list"],
+  },
+]

@@ -36,11 +36,13 @@ export {
   AGENT_ALLOWED_TOOLS_MAX,
   AGENT_CATEGORIES,
   AGENT_EVENT_MAX,
+  AGENT_EVENT_TOPICS,
   AGENT_INSTRUCTIONS_MAX,
   AGENT_NAME_MAX,
   AGENT_SOURCES,
   AGENT_TRIGGER_KINDS,
   AGENTS_MAX_PER_CHANNEL,
   AgentError,
+  type AgentEventTopic,
 } from "./types"
 export { type UpdateAgentInput, updateAgent } from "./update"

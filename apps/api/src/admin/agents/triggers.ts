@@ -1,4 +1,5 @@
 import {
+  AGENT_EVENT_TOPICS,
   defineHandlers,
   type JobContext,
   type JobHandlers,
@@ -11,9 +12,8 @@ import type { AgentRuntime } from "../../features/agent/runtime"
 import { backgroundAdminContext } from "../../rpc/background"
 import { executeAgentRun } from "./run"
 
-// Existing outbox events wired to event-triggered agents. `cart.abandoned` and `low_stock` are
-// template placeholders with no producer; they stay unwired until such events are emitted.
-export const AGENT_EVENT_TOPICS = ["order.placed", "stock.low", "cart.reminder"] as const
+// Existing outbox events wired to event-triggered agents.
+export { AGENT_EVENT_TOPICS }
 
 async function executeStarted(
   platform: Platform,

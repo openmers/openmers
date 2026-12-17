@@ -3,6 +3,7 @@ import {
   AGENT_ALLOWED_TOOLS_MAX,
   AGENT_CATEGORIES,
   AGENT_EVENT_MAX,
+  AGENT_EVENT_TOPICS,
   AGENT_INSTRUCTIONS_MAX,
   AGENT_NAME_MAX,
   AGENT_SOURCES,
@@ -128,7 +129,11 @@ export function normalizeTriggerFields(input: {
     if (typeof input.event !== "string" || input.event.trim() === "") {
       throw new AgentError("INVALID_INPUT", "event agents require an event name")
     }
-    return { triggerKind, cron: null, event: normalizeAgentEvent(input.event) }
+    const event = normalizeAgentEvent(input.event)
+    if (!(AGENT_EVENT_TOPICS as readonly string[]).includes(event)) {
+      throw new AgentError("INVALID_INPUT", `event must be one of ${AGENT_EVENT_TOPICS.join(", ")}`)
+    }
+    return { triggerKind, cron: null, event }
   }
   return { triggerKind, cron: null, event: null }
 }
