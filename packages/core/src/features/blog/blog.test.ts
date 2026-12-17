@@ -156,4 +156,32 @@ describeOnTargets("blog admin", (getDb) => {
     await setPostChannels(s.ctx, { publicId: live.publicId, channelIds: [] })
     expect(await getShopPost(shop, "live-post")).toBeNull()
   })
+
+  it("schedules a draft with a future date and reveals it at that time", async () => {
+    const s = await blogHarness(getDb())
+    const shop = { platform: s.p, channel: s.channelA, lang: "en" }
+    const at = NOW + 1_000_000
+    const created = await createPost(s.ctx, {
+      status: "draft",
+      publishedAt: at,
+      translations: [{ lang: "en", title: "Timed", slug: "timed" }],
+    })
+    expect((await getPost(s.ctx, created.publicId))?.status).toBe("published")
+    expect(await getShopPost(shop, "timed", NOW)).toBeNull()
+    expect(await getShopPost(shop, "timed", at - 1)).toBeNull()
+    expect((await getShopPost(shop, "timed", at))?.title).toBe("Timed")
+    expect((await listShopPosts(shop, {}, at)).items.map((item) => item.slug)).toEqual(["timed"])
+
+    const draft = await createPost(s.ctx, {
+      translations: [{ lang: "en", title: "Later", slug: "later" }],
+    })
+    await updatePost(s.ctx, {
+      publicId: draft.publicId,
+      version: 0,
+      patch: { publishedAt: at },
+    })
+    expect((await getPost(s.ctx, draft.publicId))?.status).toBe("published")
+    expect(await getShopPost(shop, "later", NOW)).toBeNull()
+    expect((await getShopPost(shop, "later", at))?.title).toBe("Later")
+  })
 })

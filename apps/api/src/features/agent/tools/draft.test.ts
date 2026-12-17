@@ -23,6 +23,16 @@ describe("enforceDraft publishing guard", () => {
     expect(enforceDraft("themes_rollback", {})).toEqual({ error: "PUBLISH_FORBIDDEN" })
   })
 
+  it("treats a future publish date on posts as publishing", () => {
+    const now = 1_700_000_000_000
+    expect(publishes("posts_create", { status: "draft", publishedAt: now + 1 }, now)).toBe(true)
+    expect(publishes("posts_update", { patch: { publishedAt: now + 1 } }, now)).toBe(true)
+    expect(publishes("posts_update", { patch: { publishedAt: now - 1 } }, now)).toBe(false)
+    expect(
+      enforceDraft("posts_update", { patch: { publishedAt: Date.now() + 1_000_000 } }),
+    ).toEqual({ error: "PUBLISH_FORBIDDEN" })
+  })
+
   it("allows publish calls with agent:publish", () => {
     const input = { publicId: "p_1", version: 0, patch: { status: "active" } }
     expect(enforceDraft("products_update", input, true)).toEqual({ input })

@@ -78,6 +78,15 @@ export async function updatePost(
   }
   const status = input.patch.status ?? row.status
   patch.publishedAt = resolvePublishedAt(status, row.publishedAt, input.patch.publishedAt, ctx.now)
+  // Setting a future date without an explicit draft choice schedules the post (status published).
+  if (
+    status === "draft" &&
+    input.patch.status === undefined &&
+    patch.publishedAt !== null &&
+    patch.publishedAt > ctx.now
+  ) {
+    patch.status = "published"
+  }
 
   const translations =
     input.translations !== undefined ? normalizeTranslations(input.translations) : null

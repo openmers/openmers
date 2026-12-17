@@ -20,8 +20,13 @@ function csvPublishes(args: Json): boolean {
   return parsed.entries.some((entry) => entry.input.status === "active")
 }
 
+/** A future publish date is a scheduled publish. */
+function schedules(args: Json, now: number): boolean {
+  return typeof args.publishedAt === "number" && args.publishedAt > now
+}
+
 /** Whether this call would publish or activate a draft (conditional tools only when the input asks). */
-export function publishes(name: string, input: unknown): boolean {
+export function publishes(name: string, input: unknown, now = Date.now()): boolean {
   if (ALWAYS_PUBLISH.has(name)) return true
   const args = (input ?? {}) as Json
   if (name === "products_upsertMany") {
@@ -35,9 +40,12 @@ export function publishes(name: string, input: unknown): boolean {
   if (name === "promotions_update" || name === "payment_methods_update") {
     return patchOf(args).enabled === true
   }
-  if (name === "pages_create" || name === "posts_create") return args.status === "published"
-  if (name === "pages_update" || name === "posts_update") {
-    return patchOf(args).status === "published"
+  if (name === "pages_create") return args.status === "published"
+  if (name === "pages_update") return patchOf(args).status === "published"
+  if (name === "posts_create") return args.status === "published" || schedules(args, now)
+  if (name === "posts_update") {
+    const patch = patchOf(args)
+    return patch.status === "published" || schedules(patch, now)
   }
   return false
 }

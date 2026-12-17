@@ -38,11 +38,27 @@ const columns = [
   column.accessor("slug", { header: "Slug" }),
   column.accessor("status", {
     header: "Status",
-    cell: ({ row }) => (
-      <StatusBadge color={row.original.status === "published" ? "green" : "grey"}>
-        {row.original.status === "published" ? "Published" : "Draft"}
-      </StatusBadge>
-    ),
+    cell: ({ row }) => {
+      const scheduled =
+        row.original.status === "published" &&
+        row.original.publishedAt !== null &&
+        row.original.publishedAt > Date.now()
+      if (scheduled) {
+        return (
+          <div className="flex items-center gap-2">
+            <StatusBadge color="orange">Scheduled</StatusBadge>
+            <Text size="small" className="text-muted-foreground">
+              {dateInput(row.original.publishedAt).replace("T", " ")}
+            </Text>
+          </div>
+        )
+      }
+      return (
+        <StatusBadge color={row.original.status === "published" ? "green" : "grey"}>
+          {row.original.status === "published" ? "Published" : "Draft"}
+        </StatusBadge>
+      )
+    },
   }),
   column.accessor("publishedAt", {
     header: "Published",

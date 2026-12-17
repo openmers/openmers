@@ -25,8 +25,10 @@ export async function createPost(
 ): Promise<{ publicId: string; version: number }> {
   const p = ctx.platform
   const translations = normalizeTranslations(input.translations)
-  const status: PostStatus = input.status ?? "draft"
-  const publishedAt = resolvePublishedAt(status, null, input.publishedAt, ctx.now)
+  const publishedAt = resolvePublishedAt(input.status ?? "draft", null, input.publishedAt, ctx.now)
+  // A future date schedules the post: published status, hidden until the storefront clock passes it.
+  const scheduled = publishedAt !== null && publishedAt > ctx.now
+  const status: PostStatus = scheduled ? "published" : (input.status ?? "draft")
   const coverMediaId = input.coverMediaId
     ? await resolveCoverMediaId(p.db, ctx.channel.id, input.coverMediaId)
     : null

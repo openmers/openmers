@@ -88,14 +88,14 @@ export function PostForm({
               <Hint>Only published, dated posts are served on the storefront.</Hint>
             </div>
             <div className="flex flex-col gap-1">
-              <Label htmlFor="publishedAt">Published at</Label>
+              <Label htmlFor="publishedAt">Publish at</Label>
               <Input
                 id="publishedAt"
                 type="datetime-local"
                 value={values.publishedAt}
                 onChange={(event) => onChange({ ...values, publishedAt: event.target.value })}
               />
-              <Hint>Your local time. A published post with no date is stamped on save.</Hint>
+              <Hint>Your local time. A future date schedules the post and it goes live then.</Hint>
             </div>
             <div className="flex flex-col gap-1">
               <Label htmlFor="authorName">Author</Label>
