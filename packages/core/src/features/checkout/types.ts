@@ -1,5 +1,7 @@
 import { DomainError, registerDomainStatus } from "../../errors"
 
+export type StoreCreditSnapshot = { customerId: number; amount: number }
+
 export type CheckoutErrorCode =
   | "INVALID_INPUT"
   | "NOT_FOUND"

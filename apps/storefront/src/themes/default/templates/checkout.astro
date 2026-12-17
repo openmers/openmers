@@ -6,6 +6,7 @@ import Layout from "../Layout.astro"
 import CheckoutAddress from "./checkoutAddress.astro"
 import CheckoutCompany from "./checkoutCompany.astro"
 import CheckoutNote from "./checkoutNote.astro"
+import CheckoutStoreCredit from "./checkoutStoreCredit.astro"
 
 type Props = CheckoutProps
 const {
@@ -26,7 +27,6 @@ const {
 const legalLinks = await loadLegalPages(Astro.request, lang, defaultLang)
 const termsLink = legalLinks.find((link) => link.role === "terms")
 ---
-
 <Layout
   title={title}
   lang={lang}
@@ -36,7 +36,6 @@ const termsLink = legalLinks.find((link) => link.role === "terms")
   robots="noindex"
 >
   <h1 class="h2-webs mb-6">Checkout</h1>
-
   {
     errorMessage && (
       <p
@@ -47,7 +46,6 @@ const termsLink = legalLinks.find((link) => link.role === "terms")
       </p>
     )
   }
-
   {
     state === "placed" ? (
       <div class="rounded-lg border border-border p-8 text-center">
@@ -114,7 +112,6 @@ const termsLink = legalLinks.find((link) => link.role === "terms")
             hasBillingAddress={checkout.hasBillingAddress}
             lang={lang}
           />
-
           <section class="rounded-lg border border-border p-4">
             <h2 class="txt-compact-large-plus mb-4">Shipping</h2>
             {
@@ -143,7 +140,6 @@ const termsLink = legalLinks.find((link) => link.role === "terms")
               )
             }
           </section>
-
           <section class="rounded-lg border border-border p-4">
             <h2 class="txt-compact-large-plus mb-4">Payment</h2>
             {
@@ -166,6 +162,9 @@ const termsLink = legalLinks.find((link) => link.role === "terms")
                     </label>
                   ))}
                   <CheckoutNote />
+                  {checkout.storeCredit && (
+                    <CheckoutStoreCredit available={checkout.storeCredit.available} availableText={checkout.storeCredit.availableText} currency={checkout.currency} lang={lang} />
+                  )}
                   {
                     termsLink && (
                       <label class="flex items-start gap-2 text-sm">
@@ -190,7 +189,6 @@ const termsLink = legalLinks.find((link) => link.role === "terms")
             }
           </section>
         </div>
-
         <aside class="h-fit rounded-lg border border-border p-4">
           <h2 class="txt-compact-large-plus mb-3">Order summary</h2>
           <ul class="flex flex-col gap-2 text-sm">
@@ -221,9 +219,13 @@ const termsLink = legalLinks.find((link) => link.role === "terms")
               <dt class="text-muted-foreground">Tax</dt>
               <dd>{checkout.summary.totals.taxText}</dd>
             </div>
+            <div class="hidden justify-between" data-checkout-credit-row>
+              <dt class="text-muted-foreground">Store credit</dt>
+              <dd data-checkout-credit></dd>
+            </div>
             <div class="mt-2 flex justify-between border-t border-border pt-2 font-medium">
               <dt>Total</dt>
-              <dd>{checkout.summary.totals.totalText}</dd>
+              <dd data-checkout-total data-total-minor={checkout.summary.totals.totalMinor}>{checkout.summary.totals.totalText}</dd>
             </div>
           </dl>
           <a href={cartPath} class="mt-4 inline-block text-sm text-fg-interactive hover:text-fg-interactive-hover">
@@ -233,7 +235,6 @@ const termsLink = legalLinks.find((link) => link.role === "terms")
       </div>
     ) : null
   }
-
   {
     legalLinks.length > 0 && (
       <nav aria-label="Legal" class="mt-8 flex flex-wrap gap-4 border-t border-border pt-4">

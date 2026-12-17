@@ -25,7 +25,7 @@ import { LATE_RESERVATION_STATUSES, lateStock } from "./lateSettlement"
 import { orderCompanyTermsDays } from "./orderCompanyTerms"
 import { orderChildStatements } from "./orderStatements"
 import { orderLegalRecord, parseSnapshot, type SettleSnapshot } from "./snapshot"
-
+import * as storeCredit from "./storeCredit"
 export type SettlePayment = {
   amount: number
   currency: string
@@ -36,7 +36,6 @@ export type SettlePayment = {
   methodId?: number
   statementDescriptor?: string | null
 }
-
 export type SettleInput = {
   reservationPublicId: string
   /** Omitted for methods that settle without money (cash on delivery, credit terms). */
@@ -47,7 +46,6 @@ export type SettleInput = {
   lang?: string
   numberFormat?: OrderNumberFormat
 }
-
 export type SettleResult = {
   orderPublicId: string
   number: string
@@ -55,9 +53,7 @@ export type SettleResult = {
   created: boolean
   stockException: boolean
 }
-
 export type SettleCtx = { platform: Pick<Platform, "atomic" | "batch" | "db">; now: number }
-
 type Reservation = {
   id: number
   status: string
@@ -66,7 +62,6 @@ type Reservation = {
   cartId: number
   methodId: number
 }
-
 async function readState(p: Pick<Platform, "batch">, publicId: string) {
   const [res = [], ord = []] = await p.batch([
     sqlStatement(sql`SELECT "id", "status", "snapshot", "channel_id", "cart_id", "payment_method_id"
@@ -94,7 +89,6 @@ async function readState(p: Pick<Platform, "batch">, publicId: string) {
     : null
   return { reservation, order }
 }
-
 /**
  * Settlement (05-sepet §5, 21.9): webhook, return page and reconciliation all call this. One
  * `atomic()`: counter + `INSERT orders … ON CONFLICT(reservation_id) DO NOTHING` carrying a fresh
@@ -119,7 +113,6 @@ export async function settle(ctx: SettleCtx, input: SettleInput): Promise<Settle
   }
   throw new CheckoutError("CONFLICT", "reservation changed during settlement")
 }
-
 async function buildSettlement(
   ctx: SettleCtx,
   res: Reservation,
@@ -133,6 +126,8 @@ async function buildSettlement(
   }
   const customerId = input.customerId ?? snap.customerId
   if (customerId === null) throw new CheckoutError("INVALID_INPUT", "reservation has no customer")
+  await storeCredit.assertCreditAvailable(ctx, snap)
+  const due = storeCredit.dueAfterCredit(snap)
   const statuses = sql.join(
     (late ? LATE_RESERVATION_STATUSES : OPEN_RESERVATION_STATUSES).map((s) => sql`${s}`),
     sql`, `,
@@ -142,7 +137,8 @@ async function buildSettlement(
   const R = res.id
   const fresh = sql`EXISTS (SELECT 1 FROM "checkout_reservations" WHERE "id" = ${R}
       AND "status" IN (${statuses}))
-    AND NOT EXISTS (SELECT 1 FROM "orders" WHERE "reservation_id" = ${R})`
+    AND NOT EXISTS (SELECT 1 FROM "orders" WHERE "reservation_id" = ${R})
+    AND ${storeCredit.creditBalanceGuard(snap)}`
   const won = sql`EXISTS (SELECT 1 FROM "orders" WHERE "reservation_id" = ${R}
     AND "settlement_token" = ${token})`
   const orderId = sql`(SELECT "id" FROM "orders" WHERE "public_id" = ${orderPublicId})`
@@ -175,14 +171,14 @@ async function buildSettlement(
       currency: snap.currency,
       subtotalNet: snap.totals.net - snap.shipping.net,
       taxTotal: snap.totals.tax,
-      totalGross: snap.totals.gross,
-      discountTotal: snap.totals.discount,
+      totalGross: due,
+      discountTotal: snap.totals.discount + storeCredit.creditAmount(snap),
       shippingTotal: snap.shipping.gross,
       shippingAddress: snap.addresses.shipping ?? undefined,
       billingAddress: snap.addresses.billing ?? undefined,
       shippingRegion: (snap.addresses.shipping?.region as string | undefined) ?? null,
       paymentStatus: derivePaymentState(
-        snap.totals.gross,
+        due,
         pay ? [{ state: pay.state, amount: pay.amount, refunded: 0 }] : [],
       ),
       lang,
@@ -198,6 +194,7 @@ async function buildSettlement(
     counter.statement,
     { ...insert, sql: `${insert.sql} on conflict ("reservation_id") do nothing` },
     ...orderChildStatements(snap, orderId, won, lang, now),
+    ...storeCredit.creditStatements(snap, orderId, counter.number, won, res.channelId, now),
     ...(pay
       ? [
           guardedInsertStatement(

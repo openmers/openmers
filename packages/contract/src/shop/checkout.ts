@@ -29,6 +29,8 @@ export const shopCheckout = {
         /** Public id of one of the customer's companies; required when the customer has 2+ memberships. */
         company: z.string().min(1).max(64).optional(),
         version: z.number().int().min(0).optional(),
+        /** Apply the signed-in customer's store credit to this order. */
+        useStoreCredit: z.boolean().optional(),
       }),
     )
     .output(

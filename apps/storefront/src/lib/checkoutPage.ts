@@ -99,8 +99,13 @@ async function handleCheckout(
 
   const data = await api.cart.get()
   let companies: { id: string; name: string; status: string; role: string }[] = []
+  let storeCredit: { balance: number; currency: string } | null = null
   try {
     companies = (await api.account.company.get()).companies
+    if (data.cart) {
+      const credit = await api.account.credit.get({ currency: data.cart.currency })
+      if (credit.balance > 0) storeCredit = credit
+    }
   } catch (error) {
     if (!(error instanceof RpcError && error.code === "UNAUTHENTICATED")) throw error
   }
@@ -114,7 +119,7 @@ async function handleCheckout(
       ...base,
       idempotencyKey: crypto.randomUUID(),
       errorMessage: checkoutErrorMessage(Astro.url.searchParams.get("error")),
-      checkout: toCheckoutModel(data.cart, route.lang, companies),
+      checkout: toCheckoutModel(data.cart, route.lang, companies, storeCredit),
       state: "form",
       instructions: null,
       orderNumber: null,

@@ -1,0 +1,50 @@
+---
+type Props = { available: number; availableText: string; currency: string; lang: string }
+const { available, availableText, currency, lang } = Astro.props
+---
+
+<label class="flex items-start gap-2 text-sm">
+  <input
+    id="checkout-use-credit"
+    type="checkbox"
+    name="useStoreCredit"
+    value="1"
+    class="mt-1"
+    data-credit-available={available}
+    data-credit-currency={currency}
+    data-credit-lang={lang}
+  />
+  <span>Use store credit ({availableText} available)</span>
+</label>
+
+<script>
+  const box = document.getElementById("checkout-use-credit") as HTMLInputElement | null
+  if (box) {
+    const available = Number(box.dataset.creditAvailable ?? 0)
+    const currency = box.dataset.creditCurrency ?? "USD"
+    const lang = box.dataset.creditLang ?? "en"
+    const total = document.querySelector<HTMLElement>("[data-checkout-total]")
+    const row = document.querySelector<HTMLElement>("[data-checkout-credit-row]")
+    const creditText = document.querySelector<HTMLElement>("[data-checkout-credit]")
+    const baseTotal = Number(total?.dataset.totalMinor ?? 0)
+    const format = (minor: number) => {
+      try {
+        const fmt = new Intl.NumberFormat(lang, { style: "currency", currency })
+        const digits = fmt.resolvedOptions().maximumFractionDigits ?? 2
+        return fmt.format(minor / 10 ** digits)
+      } catch {
+        return String(minor / 100)
+      }
+    }
+    const sync = () => {
+      const credit = box.checked ? Math.min(available, baseTotal) : 0
+      if (total) total.textContent = format(baseTotal - credit)
+      if (creditText) creditText.textContent = credit > 0 ? `-${format(credit)}` : ""
+      if (row) {
+        row.classList.toggle("hidden", credit <= 0)
+        row.classList.toggle("flex", credit > 0)
+      }
+    }
+    box.addEventListener("change", sync)
+  }
+</script>

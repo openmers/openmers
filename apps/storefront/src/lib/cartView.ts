@@ -25,6 +25,9 @@ export type CartTotalsModel = {
   shippingText: string
   taxText: string
   totalText: string
+  /** Raw minor units for client-side checkout previews. */
+  discountMinor: number
+  totalMinor: number
 }
 export type CartModel = {
   lines: CartLineModel[]
@@ -55,6 +58,8 @@ export function toCartModel(data: CartData | null, lang: string): CartModel | nu
       shippingText: money(data.totals.shipping),
       taxText: money(data.totals.tax),
       totalText: money(data.totals.gross),
+      discountMinor: data.totals.discount,
+      totalMinor: data.totals.gross,
     },
   }
 }

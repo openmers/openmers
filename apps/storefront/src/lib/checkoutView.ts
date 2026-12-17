@@ -38,8 +38,16 @@ export type CheckoutCompanyModel = {
   selected: boolean
 }
 
+export type CheckoutStoreCreditModel = {
+  available: number
+  availableText: string
+}
+
 export type CheckoutModel = {
   summary: CartModel
+  currency: string
+  /** Present only for a signed-in customer with a positive balance in the cart currency. */
+  storeCredit: CheckoutStoreCreditModel | null
   email: string
   address: CheckoutAddressModel
   /** Empty values when the billing address is the same as the shipping address. */
@@ -142,6 +150,7 @@ export function toCheckoutModel(
   data: CartData | null,
   lang: string,
   companies: readonly CompanyMembership[] = [],
+  storeCredit: { balance: number; currency: string } | null = null,
 ): CheckoutModel | null {
   if (!data || data.lines.length === 0) return null
   const summary = toCartModel(data, lang)
@@ -154,6 +163,14 @@ export function toCheckoutModel(
   }
   return {
     summary,
+    currency: data.currency,
+    storeCredit:
+      storeCredit && storeCredit.balance > 0
+        ? {
+            available: storeCredit.balance,
+            availableText: formatPrice(storeCredit.balance, storeCredit.currency, lang),
+          }
+        : null,
     email: data.email ?? "",
     address,
     billing,

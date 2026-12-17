@@ -1,6 +1,7 @@
 import { RpcError, TERMS_CONSENT } from "@openmers/contract"
 import {
   createReservation,
+  getBalance,
   getShopLegalPages,
   issueGuestToken,
   legalPolicyVersionFrom,
@@ -30,6 +31,7 @@ type Input = {
   note?: string
   company?: string
   version?: number
+  useStoreCredit?: boolean
 }
 
 const HOSTED_HOLD_MS = 35 * 60_000
@@ -98,6 +100,15 @@ async function place(context: Context, input: Input) {
       ? cart
       : ((await loadCart(context, cart.data.cart.publicId, { companyId })) ?? cart)
   const totals = priced.totals
+  if (input.useStoreCredit && !context.customer) {
+    throw new RpcError("INVALID_INPUT", { message: "store credit requires a signed-in customer" })
+  }
+  let storeCredit: { customerId: number; amount: number } | null = null
+  if (input.useStoreCredit && context.customer) {
+    const balance = await getBalance(context.platform, context.customer.id, totals.currency)
+    const amount = Math.min(balance, totals.gross)
+    if (amount > 0) storeCredit = { customerId: context.customer.id, amount }
+  }
   const now = context.now
   const expiresAt = now + holdMs(method)
   const legalPages = await legalSnapshot(context.ctx)
@@ -122,6 +133,7 @@ async function place(context: Context, input: Input) {
     legalPolicyVersion,
     consents: Object.fromEntries((input.consents ?? []).map((c) => [c, now])),
     customerNote: input.note ?? null,
+    storeCredit,
   })
   // the marketing box only grants; leaving it unticked never withdraws an earlier consent
   const customerId = context.customer?.id ?? data.cart.customerId
@@ -133,19 +145,27 @@ async function place(context: Context, input: Input) {
       textVersion: legalPolicyVersion,
     })
   }
-  const start = await method.handler.createCheckout(
-    { now },
-    { publicId, amount: totals.gross, currency: totals.currency },
-    method.args,
-  )
-  const placed = method.handler.settleOnConfirm
-    ? await settle(context.ctx, { reservationPublicId: publicId })
-    : null
+  const payable = totals.gross - (storeCredit?.amount ?? 0)
+  const start =
+    payable > 0
+      ? await method.handler.createCheckout(
+          { now },
+          { publicId, amount: payable, currency: totals.currency },
+          method.args,
+        )
+      : null
+  const placed =
+    payable <= 0 || method.handler.settleOnConfirm
+      ? await settle(context.ctx, { reservationPublicId: publicId })
+      : null
   const next = placed
     ? { kind: "placed" as const }
-    : "redirectUrl" in start
+    : start && "redirectUrl" in start
       ? { kind: "redirect" as const, url: start.redirectUrl }
-      : { kind: "pending" as const, instructions: { ...start.instructions } }
+      : {
+          kind: "pending" as const,
+          instructions: { ...(start && "instructions" in start ? start.instructions : {}) },
+        }
   return {
     reservation: publicId,
     expiresAt,

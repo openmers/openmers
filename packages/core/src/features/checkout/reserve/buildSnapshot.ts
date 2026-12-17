@@ -1,7 +1,7 @@
 import type { CartData, CartTotals } from "../../cart"
 import type { LegalPageVersions } from "../../pages"
 import type { StockLine } from "../../stock"
-import { CheckoutError } from "../types"
+import { CheckoutError, type StoreCreditSnapshot } from "../types"
 
 /**
  * Location allocation (pure): the total quantity of each stock-tracked variant goes to the first
@@ -51,6 +51,8 @@ export type SnapshotInput = {
   attribution?: Readonly<Record<string, unknown>>
   /** Optional plain-text order note typed by the customer at checkout. */
   customerNote?: string | null
+  /** Store credit applied at reservation time; spent when the order is placed. */
+  storeCredit?: StoreCreditSnapshot | null
 }
 
 /** Trimmed 0..5000 character customer note; blank becomes `null`, over the limit is rejected. */
@@ -93,6 +95,7 @@ export function buildSnapshot(input: SnapshotInput): Record<string, unknown> {
     shipping,
     promotions: totals.promotions.filter((p) => p.effective),
     adjustments: totals.adjustments,
+    storeCredit: input.storeCredit ?? null,
     totals: {
       subtotal: totals.subtotal,
       discount: totals.discount,

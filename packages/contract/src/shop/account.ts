@@ -185,6 +185,12 @@ export const shopAccount = {
       )
       .output(z.object({ ok: z.literal(true), company: shopCompanyApplicationSchema })),
   },
+  credit: {
+    /** The session customer's own store credit balance in the requested (or channel) currency. */
+    get: procedure
+      .input(z.object({ currency: z.string().length(3).optional() }))
+      .output(z.object({ balance: z.number().int(), currency: z.string() })),
+  },
   consent: {
     /** The session customer's marketing e-mail consent; `false` when none was ever recorded. */
     get: procedure.output(consentOutput),

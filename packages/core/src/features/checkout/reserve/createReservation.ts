@@ -32,7 +32,7 @@ export type CreateReservationInput = {
   companyId?: number | null
 } & Pick<
   SnapshotInput,
-  "consents" | "legalPolicyVersion" | "legalPages" | "attribution" | "customerNote"
+  "consents" | "legalPolicyVersion" | "legalPages" | "attribution" | "customerNote" | "storeCredit"
 >
 
 function assertReservable(data: CartData, totals: CartTotals): void {

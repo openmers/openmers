@@ -2,6 +2,7 @@ import type { ShippingTotals, TotalsLine } from "../../cart"
 import type { LegalPageVersions } from "../../pages"
 import type { Adjustment, PromotionResult } from "../../promotions"
 import type { StockLine } from "../../stock"
+import type { StoreCreditSnapshot } from "../types"
 
 /** The parts of the reservation snapshot (`buildSnapshot`) settlement reads. */
 export type SettleSnapshot = {
@@ -27,6 +28,22 @@ export type SettleSnapshot = {
   legalPages: LegalPageVersions
   /** Customer's optional checkout note; absent in older reservations. */
   customerNote: string | null
+  /** Store credit applied to this reservation; absent on older snapshots. */
+  storeCredit: StoreCreditSnapshot | null
+}
+
+function parseStoreCredit(raw: unknown): StoreCreditSnapshot | null {
+  if (!raw || typeof raw !== "object") return null
+  const value = raw as { customerId?: unknown; amount?: unknown }
+  if (
+    !Number.isInteger(value.customerId) ||
+    !Number.isInteger(value.amount) ||
+    Number(value.customerId) <= 0 ||
+    Number(value.amount) <= 0
+  ) {
+    return null
+  }
+  return { customerId: Number(value.customerId), amount: Number(value.amount) }
 }
 
 export function parseSnapshot(raw: unknown): SettleSnapshot {
@@ -55,6 +72,7 @@ export function parseSnapshot(raw: unknown): SettleSnapshot {
     legalPages: s.legalPages ?? {},
     customerNote:
       typeof s.customerNote === "string" && s.customerNote.length > 0 ? s.customerNote : null,
+    storeCredit: parseStoreCredit(s.storeCredit),
   }
 }
 

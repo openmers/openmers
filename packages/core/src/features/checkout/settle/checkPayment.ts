@@ -3,6 +3,7 @@ import { auditStatement } from "../../audit"
 import { CheckoutError } from "../types"
 import type { SettleCtx, SettleInput } from "./settle"
 import type { SettleSnapshot } from "./snapshot"
+import { dueAfterCredit } from "./storeCredit"
 
 /** Audit action of a refused event of another method than the reservation's. */
 export const METHOD_MISMATCH_ACTION = "payment:method_mismatch"
@@ -36,7 +37,7 @@ export async function checkPayment(
     throw new CheckoutError("PAYMENT_MISMATCH", "payment method does not match the reservation")
   }
   const snap = res.snapshot
-  if (pay.amount !== snap.totals.gross || pay.currency !== snap.currency) {
+  if (pay.amount !== dueAfterCredit(snap) || pay.currency !== snap.currency) {
     throw new CheckoutError("PAYMENT_MISMATCH", "payment does not match the reservation")
   }
 }
