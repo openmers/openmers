@@ -2,6 +2,7 @@ import { useStore } from "@nanostores/react"
 import { cn } from "@openmers/ui"
 import { Outlet, useSearch } from "@tanstack/react-router"
 import { $channel } from "../../lib/channel"
+import { AdminModeSwitch } from "./AdminModeSwitch"
 import { SettingsNav, Sidebar, useInSettings } from "./Sidebar"
 import { useHostBridge } from "./useHostBridge"
 
@@ -23,6 +24,7 @@ export function AppShell() {
           </div>
         </main>
       </div>
+      <AdminModeSwitch mode="plain" embedded={embedded} />
     </div>
   )
 }

@@ -46,10 +46,40 @@ describe("Sidebar", () => {
 
   it("shows Companies for an admin with global customers:read", async () => {
     mockApi({ "admin.me": me(["customers:read"]) })
-    renderApp("/home?embedded=1")
+    renderApp("/customers?embedded=1")
 
     const nav = await screen.findByRole("navigation", { name: "Main" })
     expect(within(nav).getByRole("link", { name: "Companies" })).toBeInTheDocument()
+  })
+
+  it("keeps submenu children collapsed on home", async () => {
+    mockApi({ "admin.me": me(["products:read", "orders:read", "customers:read"]) })
+    renderApp("/home?embedded=1")
+
+    const nav = await screen.findByRole("navigation", { name: "Main" })
+    expect(within(nav).getByRole("link", { name: "Products" })).toBeInTheDocument()
+    expect(within(nav).queryByRole("link", { name: "Collections" })).not.toBeInTheDocument()
+    expect(within(nav).queryByRole("link", { name: "Returns" })).not.toBeInTheDocument()
+  })
+
+  it("expands submenu children on the parent route", async () => {
+    mockApi({ "admin.me": me(["products:read", "stock:read", "customers:read"]) })
+    renderApp("/products?embedded=1")
+
+    const nav = await screen.findByRole("navigation", { name: "Main" })
+    expect(within(nav).getByRole("link", { name: "Products" })).toBeInTheDocument()
+    expect(await within(nav).findByRole("link", { name: "Collections" })).toBeInTheDocument()
+    expect(within(nav).getByRole("link", { name: "Stock" })).toBeInTheDocument()
+    expect(within(nav).queryByRole("link", { name: "Returns" })).not.toBeInTheDocument()
+  })
+
+  it("expands submenu children on a child route and hides unpermitted ones", async () => {
+    mockApi({ "admin.me": me(["products:read"]) })
+    renderApp("/collections?embedded=1")
+
+    const nav = await screen.findByRole("navigation", { name: "Main" })
+    expect(await within(nav).findByRole("link", { name: "Collections" })).toBeInTheDocument()
+    expect(within(nav).queryByRole("link", { name: "Stock" })).not.toBeInTheDocument()
   })
 
   it("opens the search dialog when the host sends openSearch", async () => {

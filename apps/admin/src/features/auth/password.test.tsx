@@ -1,10 +1,14 @@
 import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
+import { ADMIN_MODE_STORAGE_KEY } from "../../lib/adminMode"
 import { ApiFail, me, mockApi, unauthenticated } from "../../test/http"
 import { renderApp } from "../../test/renderApp"
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  localStorage.clear()
+  vi.unstubAllGlobals()
+})
 
 describe("admin password pages", () => {
   it("links from sign in to the forgot page and confirms without naming the account", async () => {
@@ -70,6 +74,7 @@ describe("admin password pages", () => {
         return { ok: true }
       },
     })
+    localStorage.setItem(ADMIN_MODE_STORAGE_KEY, "agent")
     const user = userEvent.setup()
     renderApp("/")
 

@@ -1,10 +1,15 @@
 import { screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { ADMIN_MODE_STORAGE_KEY } from "../../lib/adminMode"
 import { ApiFail, me, mockApi } from "../../test/http"
 import { renderApp } from "../../test/renderApp"
 
-afterEach(() => vi.unstubAllGlobals())
+beforeEach(() => localStorage.setItem(ADMIN_MODE_STORAGE_KEY, "agent"))
+afterEach(() => {
+  localStorage.clear()
+  vi.unstubAllGlobals()
+})
 
 const session = {
   id: "ags_1",

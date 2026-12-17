@@ -3,6 +3,7 @@ import { Code, LayoutDashboard, type LucideIcon, Store } from "@openmers/ui/icon
 import { useNavigate, useSearch } from "@tanstack/react-router"
 import { useState } from "react"
 import type { StoreElement } from "../../lib/hostBridge"
+import { AdminModeSwitch } from "../shell/AdminModeSwitch"
 import { type AdminPage, AdminTab } from "./AdminTab"
 import { ChatPanel } from "./ChatPanel"
 import { HostTopBar } from "./HostTopBar"
@@ -83,6 +84,7 @@ export function HostShell({ sessionId }: { sessionId?: string }) {
         }
         end={workspace}
       />
+      <AdminModeSwitch mode="agent" />
     </div>
   )
 }

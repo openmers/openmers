@@ -1,12 +1,15 @@
 import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { ADMIN_MODE_STORAGE_KEY } from "../../lib/adminMode"
 import { $channel, CHANNEL_STORAGE_KEY } from "../../lib/channel"
 import { ApiFail, me, mockApi } from "../../test/http"
 import { renderApp } from "../../test/renderApp"
 
+beforeEach(() => localStorage.setItem(ADMIN_MODE_STORAGE_KEY, "agent"))
 afterEach(() => {
   vi.unstubAllGlobals()
+  localStorage.clear()
   $channel.set("")
 })
 

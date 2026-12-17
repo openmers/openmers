@@ -1,11 +1,16 @@
 import { act, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { ADMIN_MODE_STORAGE_KEY } from "../../lib/adminMode"
 import { me, mockApi } from "../../test/http"
 import { renderApp } from "../../test/renderApp"
 import { noteAgentChange } from "./agentChanges"
 
-afterEach(() => vi.unstubAllGlobals())
+beforeEach(() => localStorage.setItem(ADMIN_MODE_STORAGE_KEY, "agent"))
+afterEach(() => {
+  localStorage.clear()
+  vi.unstubAllGlobals()
+})
 
 const adminFrame = () => screen.getByTitle("Admin screen") as HTMLIFrameElement
 
@@ -132,14 +137,13 @@ describe("chat host", () => {
     })
   })
 
-  it("redirects a top-level admin route into the host's Admin tab", async () => {
+  it("renders a top-level admin route standalone", async () => {
     mockApi({ "admin.me": me(["orders:read"]) })
     const { router } = renderApp("/orders/ord_1")
 
-    await screen.findByRole("tab", { name: "Admin", selected: true })
-    expect(router.state.location.pathname).toBe("/")
-    expect(router.state.location.search).toEqual({ tab: "admin", path: "/orders/ord_1" })
-    expect(adminFrame().getAttribute("src")).toBe("/orders/ord_1?embedded=1")
+    expect(await screen.findByRole("navigation", { name: "Main" })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe("/orders/ord_1")
+    expect(screen.queryByTitle("Admin screen")).not.toBeInTheDocument()
   })
 
   it("hides the outer bar in embedded mode and keeps the admin nav", async () => {

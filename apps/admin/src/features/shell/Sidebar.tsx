@@ -29,10 +29,14 @@ export function Sidebar() {
   const { can, canGlobal } = usePermissions()
   const [searchOpen, setSearchOpen] = useState(false)
   const collapsed = useInSettings()
+  const matchRoute = useMatchRoute()
   const visible = (item: NavItem) =>
     item.global ? canGlobal(item.permission) : can(item.permission)
   const shown = navItems.filter(visible)
   const main = shown.filter((item) => !isSettings(item))
+  const isActive = (to: string) => !!matchRoute({ to, fuzzy: true })
+  const isOpen = (item: NavItem) =>
+    isActive(item.to) || (item.children?.some((child) => isActive(child.to)) ?? false)
   const firstSetting = shown.find(isSettings)
   const label = cn(collapsed && "sr-only")
   return (
@@ -84,6 +88,17 @@ export function Sidebar() {
               <span className={label}>{item.label}</span>
             </Link>
           </Tooltip>
+          {item.children && isOpen(item)
+            ? item.children.filter(visible).map((child) => (
+                <Link
+                  key={child.to}
+                  to={child.to}
+                  className={cn(railLink, "pl-7", collapsed && "hidden")}
+                >
+                  <span>{child.label}</span>
+                </Link>
+              ))
+            : null}
         </Fragment>
       ))}
       {firstSetting ? (

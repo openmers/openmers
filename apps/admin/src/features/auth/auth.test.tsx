@@ -4,7 +4,10 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { ApiFail, me, mockApi, unauthenticated } from "../../test/http"
 import { renderApp } from "../../test/renderApp"
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  localStorage.clear()
+  vi.unstubAllGlobals()
+})
 
 describe("admin auth flow", () => {
   it("redirects an unauthenticated visit to login and keeps the target", async () => {
@@ -16,7 +19,7 @@ describe("admin auth flow", () => {
     expect(router.state.location.search).toEqual({ redirect: "/orders" })
   })
 
-  it("signs in, reloads the session and lands on the chat host", async () => {
+  it("signs in, reloads the session and lands on the plain admin", async () => {
     let signedIn = false
     const api = mockApi({
       "admin.me": () => (signedIn ? me([])() : unauthenticated()),
@@ -32,8 +35,8 @@ describe("admin auth flow", () => {
     await user.type(screen.getByLabelText("Password"), "correct-horse")
     await user.click(screen.getByRole("button", { name: "Sign in" }))
 
-    expect(await screen.findByRole("tab", { name: "Store" })).toBeInTheDocument()
-    await waitFor(() => expect(router.state.location.pathname).toBe("/"))
+    expect(await screen.findByRole("heading", { name: "Dashboard" })).toBeInTheDocument()
+    await waitFor(() => expect(router.state.location.pathname).toBe("/home"))
     expect(api.callsTo("admin.auth.login")[0]).toMatchObject({
       input: { email: "ada@example.com", password: "correct-horse" },
       credentials: "include",
