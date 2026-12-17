@@ -22,6 +22,45 @@ import {
 } from "@openmers/ui/icons"
 import type { NavItem } from "./nav"
 
+export const MORE_SETTINGS_SECTION = "More"
+
+/** Label-based settings sections; unmatched entries fall into More. */
+export const settingsSections: { title: string; labels: readonly string[] }[] = [
+  {
+    title: "Store",
+    labels: [
+      "Store details",
+      "Channels",
+      "Markets",
+      "Tax",
+      "Shipping",
+      "Payments",
+      "Returns",
+      "Checkout fields",
+    ],
+  },
+  {
+    title: "Catalog",
+    labels: ["Stock", "Price lists", "Facets", "Menus", "Redirects"],
+  },
+  {
+    title: "Customers",
+    labels: ["Favourites", "Back in stock", "Abandoned cart reminder", "Notifications"],
+  },
+  {
+    title: "AI",
+    labels: ["Memory", "AI usage", "Agent drafts", "Agent templates", "Templates"],
+  },
+  {
+    title: "Access",
+    labels: ["Roles", "Admins", "API keys", "Apps"],
+  },
+  {
+    title: "System",
+    labels: ["Audit log", "Outbox", "System"],
+  },
+]
+
 export const coreSettingsNavItems: NavItem[] = [
   {
     to: "/settings/store",

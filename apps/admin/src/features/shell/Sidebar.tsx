@@ -3,10 +3,28 @@ import { ChevronLeft, Search, Settings } from "@openmers/ui/icons"
 import { Link, useMatchRoute } from "@tanstack/react-router"
 import { Fragment, useState } from "react"
 import { type NavItem, navItems, SETTINGS_GROUP } from "../../lib/nav"
+import { MORE_SETTINGS_SECTION, settingsSections } from "../../lib/navSettings"
 import { usePermissions } from "../../lib/permissions"
 import { GlobalSearch } from "./GlobalSearch"
 
 const isSettings = (item: NavItem) => item.group === SETTINGS_GROUP
+
+/** Group settings entries by section title; unmatched entries go to More. */
+function groupSettings(items: NavItem[]) {
+  const groups: { title: string; items: NavItem[] }[] = []
+  const placed = new Set<string>()
+  for (const section of settingsSections) {
+    const sectionItems = section.labels
+      .map((label) => items.find((item) => item.label === label))
+      .filter((item): item is NavItem => !!item)
+    if (!sectionItems.length) continue
+    for (const item of sectionItems) placed.add(item.to)
+    groups.push({ title: section.title, items: sectionItems })
+  }
+  const more = items.filter((item) => !placed.has(item.to))
+  if (more.length) groups.push({ title: MORE_SETTINGS_SECTION, items: more })
+  return groups
+}
 
 /** True when the current route is one of the Settings entries (or below one). */
 export function useInSettings() {
@@ -157,11 +175,24 @@ export function SettingsNav() {
           onChange={(event) => setFilter(event.target.value)}
         />
       </div>
-      {items.map((item) => (
-        <Link key={item.to} to={item.to} className={railLink}>
-          {item.icon ? <item.icon /> : null}
-          {item.label}
-        </Link>
+      {groupSettings(items).map((section) => (
+        <div key={section.title} className="flex flex-col gap-1">
+          <Text
+            size="xsmall"
+            weight="plus"
+            className="px-2 pt-3 pb-0.5 text-nav-muted"
+            role="heading"
+            aria-level={2}
+          >
+            {section.title}
+          </Text>
+          {section.items.map((item) => (
+            <Link key={item.to} to={item.to} className={railLink}>
+              {item.icon ? <item.icon /> : null}
+              {item.label}
+            </Link>
+          ))}
+        </div>
       ))}
     </nav>
   )

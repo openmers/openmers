@@ -116,5 +116,81 @@ describe("Sidebar", () => {
     })
     expect(within(panel).queryByRole("link", { name: "Channels" })).not.toBeInTheDocument()
     expect(within(panel).getByRole("link", { name: "Audit log" })).toBeInTheDocument()
+    expect(within(panel).getByRole("heading", { name: "System" })).toBeInTheDocument()
+    expect(within(panel).queryByRole("heading", { name: "Store" })).not.toBeInTheDocument()
+    expect(within(panel).queryByRole("heading", { name: "More" })).not.toBeInTheDocument()
+  })
+
+  it("groups all settings entries under section headings with Theme in More", async () => {
+    const all = [
+      "settings:read",
+      "channels:read",
+      "audit:read",
+      "outbox:read",
+      "stock:read",
+      "prices:read",
+      "products:read",
+      "pages:read",
+      "agent:use",
+      "roles:read",
+      "admins:read",
+      "apiKeys:read",
+      "apps:read",
+      "themes:read",
+    ]
+    mockApi({ "admin.me": me(all) })
+    renderApp("/settings/store?embedded=1")
+
+    const panel = await screen.findByRole("navigation", { name: "Settings" })
+    for (const heading of ["Store", "Catalog", "Customers", "AI", "Access", "System", "More"]) {
+      expect(within(panel).getByRole("heading", { name: heading })).toBeInTheDocument()
+    }
+    const labels = [
+      "Store details",
+      "Channels",
+      "Tax",
+      "Shipping",
+      "Payments",
+      "Returns",
+      "Checkout fields",
+      "Stock",
+      "Price lists",
+      "Facets",
+      "Menus",
+      "Redirects",
+      "Favourites",
+      "Back in stock",
+      "Abandoned cart reminder",
+      "Notifications",
+      "Memory",
+      "AI usage",
+      "Agent drafts",
+      "Roles",
+      "Admins",
+      "API keys",
+      "Apps",
+      "Audit log",
+      "Outbox",
+      "System",
+      "Theme",
+    ]
+    for (const label of labels) {
+      expect(within(panel).getByRole("link", { name: label })).toBeInTheDocument()
+    }
+    const more = within(panel).getByRole("heading", { name: "More" }).closest("div")
+    expect(more).not.toBeNull()
+    expect(within(more as HTMLElement).getByRole("link", { name: "Theme" })).toBeInTheDocument()
+  })
+
+  it("hides empty sections when permissions leave only one group", async () => {
+    mockApi({ "admin.me": me(["channels:read"]) })
+    renderApp("/settings/channels?embedded=1")
+
+    const panel = await screen.findByRole("navigation", { name: "Settings" })
+    expect(within(panel).getByRole("heading", { name: "Store" })).toBeInTheDocument()
+    expect(within(panel).getByRole("link", { name: "Channels" })).toBeInTheDocument()
+    for (const heading of ["Catalog", "Customers", "AI", "Access", "System", "More"]) {
+      expect(within(panel).queryByRole("heading", { name: heading })).not.toBeInTheDocument()
+    }
   })
 })
