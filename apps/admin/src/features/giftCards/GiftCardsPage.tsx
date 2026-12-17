@@ -19,6 +19,8 @@ import { usePermissions } from "../../lib/permissions"
 import { CreateGiftCardDialog } from "./CreateGiftCardDialog"
 import { VoidGiftCardButton } from "./VoidGiftCardButton"
 
+const STATUS_LABELS = { active: "Unused", redeemed: "Redeemed", void: "Void" } as const
+
 /** Gift cards: list with last four digits, create and void. The plain code only appears on create. */
 export function GiftCardsPage() {
   const { can } = usePermissions()
@@ -62,7 +64,7 @@ export function GiftCardsPage() {
                 <TableCell className="text-right tabular-nums">
                   {formatMoney(item.amount, item.currency)}
                 </TableCell>
-                <TableCell>{item.status}</TableCell>
+                <TableCell>{STATUS_LABELS[item.status]}</TableCell>
                 <TableCell>{item.note ?? "—"}</TableCell>
                 <TableCell>{item.expiresAt === null ? "—" : formatDate(item.expiresAt)}</TableCell>
                 <TableCell>
