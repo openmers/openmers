@@ -14,6 +14,7 @@ import { authRoutes } from "./auth"
 import { companyRoutes } from "./company"
 import { consentRoutes } from "./consent"
 import { creditRoutes } from "./credit"
+import { giftCardsRoutes } from "./giftCards"
 import { requireCustomer } from "./requireCustomer"
 
 /** Shop account (`/rpc/shop/account/*`): auth, the session customer's profile (no internal id), addresses, consent. */
@@ -74,3 +75,4 @@ export const accountRoutes = new Hono<RpcEnv>()
   .route("/company", companyRoutes)
   .route("/consent", consentRoutes)
   .route("/credit", creditRoutes)
+  .route("/giftCards", giftCardsRoutes)

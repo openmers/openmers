@@ -1,0 +1,37 @@
+---
+type Props = { actionPath: string; balanceText: string | null }
+
+const { actionPath, balanceText } = Astro.props
+const inputClass = "rounded-md border border-border bg-background px-3 py-1.5 text-sm"
+const buttonClass =
+  "mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
+---
+
+<section class="mt-6 max-w-md rounded-lg border border-border p-6">
+  <h2 class="txt-compact-large-plus">Redeem a gift card</h2>
+  {
+    balanceText && (
+      <p class="mt-2 text-sm text-muted-foreground">
+        Store credit balance: <span class="tabular-nums">{balanceText}</span>
+      </p>
+    )
+  }
+  <form method="post" action={actionPath} class="mt-3 flex flex-col gap-3">
+    <input type="hidden" name="action" value="redeemGiftCard" />
+    <label for="gift-card-code" class="txt-compact-small text-muted-foreground">
+      Gift card code
+    </label>
+    <input
+      id="gift-card-code"
+      name="code"
+      type="text"
+      autocomplete="off"
+      required
+      placeholder="XXXX-XXXX-XXXX-XXXX"
+      class={inputClass}
+    />
+    <button type="submit" class={buttonClass}>
+      Redeem gift card
+    </button>
+  </form>
+</section>

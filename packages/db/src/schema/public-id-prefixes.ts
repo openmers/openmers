@@ -34,6 +34,7 @@ export const PUBLIC_ID_PREFIXES = {
   addresses: "adr_",
   customer_notes: "cnt_",
   store_credit_entries: "scr_",
+  gift_cards: "gft_",
   customer_groups: "cgr_",
   customer_exports: "cex_",
   media: "med_",

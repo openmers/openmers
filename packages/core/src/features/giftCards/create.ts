@@ -1,0 +1,143 @@
+import { giftCards } from "@openmers/db"
+import { ANONYMOUS_ACTOR, type CtxActor } from "../../ctx"
+import { affected, type Platform } from "../../platform"
+import { auditStatement } from "../audit"
+import { auditActorOf } from "../customers/account/auditActor"
+import { newPublicId, PUBLIC_ID_PREFIXES } from "../ids"
+import {
+  generateGiftCardCode,
+  giftCardLast4,
+  hashGiftCardCode,
+  normalizeGiftCardCode,
+} from "./codes"
+import { GiftCardError, type GiftCardView } from "./types"
+
+export const GIFT_CARD_NOTE_MAX = 200
+
+export type CreateGiftCardInput = {
+  amount: number
+  currency: string
+  note?: string | null
+  expiresAt?: number | null
+  channelId: number
+  /** Defaults to the actor's admin id; explicit for callers without an admin actor. */
+  createdBy?: number
+  actor?: CtxActor
+  now?: number
+  requestId?: string
+}
+
+export type CreateGiftCardResult = { code: string; giftCard: GiftCardView }
+
+function normalizeCurrency(currency: string): string {
+  const value = currency.trim().toUpperCase()
+  if (!/^[A-Z]{3}$/.test(value)) {
+    throw new GiftCardError("INVALID_INPUT", "currency must be a 3-letter code")
+  }
+  return value
+}
+
+function normalizeNote(note: string | null | undefined): string | null {
+  if (note === null || note === undefined) return null
+  const trimmed = note.trim()
+  if (trimmed.length === 0) return null
+  if (trimmed.length > GIFT_CARD_NOTE_MAX) {
+    throw new GiftCardError("INVALID_INPUT", "note must be at most 200 characters")
+  }
+  return trimmed
+}
+
+function normalizeExpiresAt(expiresAt: number | null | undefined): number | null {
+  if (expiresAt === null || expiresAt === undefined) return null
+  if (!Number.isSafeInteger(expiresAt)) {
+    throw new GiftCardError("INVALID_INPUT", "expiresAt must be an epoch millisecond integer")
+  }
+  return expiresAt
+}
+
+/**
+ * Creates one active gift card and returns its plain code once, together with the stored row fields.
+ * Only the SHA-256 hash of the normalized code is persisted; an audit row records the creation.
+ */
+export async function createGiftCard(
+  platform: Pick<Platform, "atomic" | "batch" | "db">,
+  input: CreateGiftCardInput,
+): Promise<CreateGiftCardResult> {
+  if (!Number.isSafeInteger(input.amount) || input.amount <= 0) {
+    throw new GiftCardError("INVALID_INPUT", "amount must be a positive integer")
+  }
+  const createdBy =
+    input.createdBy ?? (input.actor?.type === "admin" ? (input.actor.id ?? null) : null)
+  if (createdBy === null) {
+    throw new GiftCardError("FORBIDDEN", "only a signed-in admin can create gift cards")
+  }
+  const currency = normalizeCurrency(input.currency)
+  const note = normalizeNote(input.note)
+  const expiresAt = normalizeExpiresAt(input.expiresAt)
+  const now = input.now ?? Date.now()
+  const actor = input.actor ?? ANONYMOUS_ACTOR
+
+  const code = generateGiftCardCode()
+  const normalized = normalizeGiftCardCode(code)
+  const codeHash = await hashGiftCardCode(normalized)
+  const codeLast4 = giftCardLast4(normalized)
+  const publicId = newPublicId(PUBLIC_ID_PREFIXES.gift_cards)
+
+  const result = await platform.atomic([
+    platform.db
+      .insert(giftCards)
+      .values({
+        publicId,
+        channelId: input.channelId,
+        codeHash,
+        codeLast4,
+        amount: input.amount,
+        currency,
+        note,
+        status: "active",
+        redeemedByCustomerId: null,
+        redeemedAt: null,
+        expiresAt,
+        createdBy,
+        createdAt: now,
+      })
+      .toSQL(),
+    auditStatement(
+      platform.db,
+      {
+        actor: auditActorOf(actor),
+        action: "giftCards:create",
+        entityType: "gift_card",
+        entityPublicId: publicId,
+        channelId: input.channelId,
+        after: {
+          publicId,
+          amount: input.amount,
+          currency,
+          codeLast4,
+          note,
+          expiresAt,
+        },
+        requestId: input.requestId,
+      },
+      now,
+    ),
+  ])
+  if (!affected(result, 0)) throw new GiftCardError("CONFLICT", "gift card could not be created")
+
+  return {
+    code,
+    giftCard: {
+      publicId,
+      amount: input.amount,
+      currency,
+      note,
+      codeLast4,
+      status: "active",
+      expiresAt,
+      redeemedAt: null,
+      redeemedByCustomerId: null,
+      createdAt: now,
+    },
+  }
+}

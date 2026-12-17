@@ -14,6 +14,7 @@ import { adminCustomersWithGroups } from "./customerGroups"
 import { adminDocuments } from "./documents"
 import { adminFacets } from "./facets"
 import { adminFulfillments } from "./fulfillments"
+import { adminGiftCards } from "./giftCards"
 import { adminInvites } from "./invites"
 import { adminMedia } from "./media"
 import { adminMenus } from "./menus"
@@ -53,6 +54,7 @@ export const admin = {
   products: adminProducts,
   facets: adminFacets,
   fulfillments: adminFulfillments,
+  giftCards: adminGiftCards,
   collections: adminCollections,
   companies: adminCompanies,
   customers: adminCustomersWithGroups,
@@ -88,13 +90,7 @@ export const admin = {
   wishlist: adminWishlist,
   backInStock: adminBackInStock,
 }
-export {
-  adminAdmins,
-  adminRoles,
-  roleAssignmentInputSchema,
-  roleCreateInputSchema,
-  roleUpdateInputSchema,
-} from "./access"
+export * from "./access"
 export { adminAgent, adminAgentApprove, agentEventSchema } from "./agent"
 export * from "./agentMemory"
 export {
@@ -171,6 +167,7 @@ export {
   facetValueSetChannelsInputSchema,
   facetValueUpdateInputSchema,
 } from "./facets"
+export * from "./giftCards"
 export { adminInvites } from "./invites"
 export * from "./media"
 export * from "./menus"

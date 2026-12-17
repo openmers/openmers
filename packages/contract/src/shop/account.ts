@@ -191,6 +191,12 @@ export const shopAccount = {
       .input(z.object({ currency: z.string().length(3).optional() }))
       .output(z.object({ balance: z.number().int(), currency: z.string() })),
   },
+  giftCards: {
+    /** Redeems one gift card into the session customer's store credit; success returns the new balance. */
+    redeem: procedure
+      .input(z.object({ code: z.string().trim().min(1).max(64) }))
+      .output(z.object({ balance: z.number().int(), currency: z.string() })),
+  },
   consent: {
     /** The session customer's marketing e-mail consent; `false` when none was ever recorded. */
     get: procedure.output(consentOutput),

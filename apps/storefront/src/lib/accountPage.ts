@@ -3,6 +3,7 @@ import {
   ACCOUNT_ERROR,
   runCancelDeletion,
   runForgot,
+  runRedeemGiftCard,
   runRemoveFavourite,
   runRequestDeletion,
   runResendVerification,
@@ -30,6 +31,7 @@ import {
   toCustomerModel,
 } from "./accountView"
 import { createShopApi, getChannelInfo } from "./api"
+import { formatPrice } from "./present"
 import { copyResponseCookies, type VisitorContext, visitorFrom } from "./visitor"
 import { loadFavourites } from "./wishlist"
 
@@ -132,6 +134,7 @@ async function dispatch(
       if (action === "removeFavourite") return runRemoveFavourite(formData, api, context)
       if (action === "updateProfile") return runUpdateProfile(formData, api, context)
       if (action === "changePassword") return runChangePassword(formData, api, context)
+      if (action === "redeemGiftCard") return runRedeemGiftCard(formData, api, context)
       return runSignOut(api, context)
     }
     default:
@@ -201,6 +204,7 @@ export async function handleAccountPage(
     customer: null,
     favourites: null,
     deletionRequestedAt: null,
+    storeCreditBalance: null,
   }
 
   if (kind !== "overview") return { view: "account", props: base }
@@ -208,6 +212,12 @@ export async function handleAccountPage(
   try {
     const data = await api.account.me()
     const favourites = await loadFavourites(api)
+    let credit: { balance: number; currency: string } | null = null
+    try {
+      credit = await api.account.credit.get({})
+    } catch {
+      credit = null
+    }
     copyResponseCookies(visitor, Astro.response.headers)
     return {
       view: "account",
@@ -219,6 +229,7 @@ export async function handleAccountPage(
           data.deletionRequestedAt === null
             ? null
             : formatDeletionDate(data.deletionRequestedAt, lang),
+        storeCreditBalance: credit ? formatPrice(credit.balance, credit.currency, lang) : null,
       },
     }
   } catch (error) {

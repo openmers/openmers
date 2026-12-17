@@ -1,0 +1,46 @@
+import { contract } from "@openmers/contract"
+import { createGiftCard, listGiftCards, voidGiftCard } from "@openmers/core"
+import { Hono } from "hono"
+import { fromContract, guardOf } from "../../rpc/adminRoute"
+import type { RpcEnv } from "../../rpc/context"
+import { adminCtx } from "../commerceCtx"
+
+const create = fromContract(contract.admin.giftCards.create)
+const list = guardOf(contract.admin.giftCards.list)
+const voidCard = fromContract(contract.admin.giftCards.void)
+
+/** Admin gift cards (`/rpc/admin/giftCards/*`): thin handlers over `core`, scoped to the channel. */
+export const giftCardsRoutes = new Hono<RpcEnv>()
+  .post("/create", create.guard, create.input, async (c) => {
+    const input = c.req.valid("json")
+    const { ctx } = await adminCtx(c.var.rpc)
+    const result = await createGiftCard(ctx.platform, {
+      amount: input.amount,
+      currency: input.currency?.toUpperCase() ?? c.var.rpc.ctx.currency,
+      note: input.note ?? null,
+      expiresAt: input.expiresAt ?? null,
+      channelId: ctx.channelId,
+      actor: ctx.actor,
+      now: ctx.now,
+      requestId: ctx.requestId,
+    })
+    return c.json(result, 200)
+  })
+  .post("/list", list, async (c) => {
+    const items = await listGiftCards(c.var.rpc.platform, {
+      channelId: c.var.rpc.ctx.channel.id,
+    })
+    return c.json({ items }, 200)
+  })
+  .post("/void", voidCard.guard, voidCard.input, async (c) => {
+    const { id } = c.req.valid("json")
+    const { ctx } = await adminCtx(c.var.rpc)
+    const giftCard = await voidGiftCard(ctx.platform, {
+      publicId: id,
+      channelId: ctx.channelId,
+      actor: ctx.actor,
+      now: ctx.now,
+      requestId: ctx.requestId,
+    })
+    return c.json({ giftCard }, 200)
+  })

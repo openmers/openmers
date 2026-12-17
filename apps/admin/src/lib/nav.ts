@@ -54,15 +54,11 @@ const coreNavItems: NavItem[] = [
   { to: "/promotions", label: "Promotions", permission: "promotions:read", icon: Percent },
   { to: "/orders", label: "Orders", permission: "orders:read", icon: Inbox },
   { to: "/returns", label: "Returns", permission: "orders:read", icon: Undo2 },
-  {
-    to: "/carts/abandoned",
-    label: "Abandoned carts",
-    permission: "customers:read",
-    icon: Send,
-  },
+  { to: "/carts/abandoned", label: "Abandoned carts", permission: "customers:read", icon: Send },
   { to: "/stock", label: "Stock", permission: "stock:read", icon: Warehouse },
   { to: "/reviews", label: "Reviews", permission: "reviews:moderate", icon: Inbox },
   { to: "/customers", label: "Customers", permission: "customers:read", icon: Users },
+  { to: "/gift-cards", label: "Gift cards", permission: "customers:read", icon: BadgeDollarSign },
   {
     to: "/companies",
     label: "Companies",

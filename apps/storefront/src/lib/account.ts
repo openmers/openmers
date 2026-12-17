@@ -19,6 +19,7 @@ export const ACCOUNT_STATUS = {
   favouriteRemoved: "favourite_removed",
   profileUpdated: "profile_updated",
   passwordChanged: "password_changed",
+  giftCardRedeemed: "gift_card_redeemed",
 } as const
 
 export const ACCOUNT_ERROR = {
@@ -30,6 +31,7 @@ export const ACCOUNT_ERROR = {
   missingToken: "missing_token",
   passwordChangeFailed: "password_change_failed",
   requestFailed: "request_failed",
+  giftCardFailed: "gift_card_failed",
 } as const
 
 export function field(formData: FormData, name: string): string {
@@ -225,4 +227,21 @@ export async function runVerify(
   } catch {
     return `${withError(page, ACCOUNT_ERROR.verifyFailed)}&token=${encodeURIComponent(token)}`
   }
+}
+
+/** Redeems a gift card into the signed-in customer's store credit; failures stay generic. */
+export async function runRedeemGiftCard(
+  formData: FormData,
+  api: ShopClient,
+  context: AccountActionContext,
+): Promise<string> {
+  const page = path(context, "overview")
+  const code = field(formData, "code")
+  if (!code) return withError(page, ACCOUNT_ERROR.giftCardFailed)
+  try {
+    await api.account.giftCards.redeem({ code })
+  } catch {
+    return withError(page, ACCOUNT_ERROR.giftCardFailed)
+  }
+  return withStatus(page, ACCOUNT_STATUS.giftCardRedeemed)
 }

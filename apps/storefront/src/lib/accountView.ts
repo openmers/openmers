@@ -39,6 +39,8 @@ export type AccountProps = {
   favourites: FavouriteModel[] | null
   /** Formatted pending erasure date, or `null` when no request is pending. */
   deletionRequestedAt: string | null
+  /** Formatted store credit balance, or `null` when the lookup failed. */
+  storeCreditBalance: string | null
 }
 
 const TITLES: Record<AccountKind, string> = {
@@ -64,6 +66,7 @@ const STATUS_MESSAGES: Record<string, string> = {
   favourite_removed: "Favourite removed.",
   profile_updated: "Your name was saved.",
   password_changed: "Your password was changed. Other devices were signed out.",
+  gift_card_redeemed: "Gift card redeemed. Your store credit balance is updated.",
 }
 
 const ERROR_MESSAGES: Record<string, string> = {
@@ -75,6 +78,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   missing_token: "This link is missing its token.",
   password_change_failed: "Your current password is incorrect.",
   request_failed: "Something went wrong. Please try again in a moment.",
+  gift_card_failed: "This gift card code is invalid or has already been used.",
 }
 
 export function accountStatusMessage(code: string | null): string | null {

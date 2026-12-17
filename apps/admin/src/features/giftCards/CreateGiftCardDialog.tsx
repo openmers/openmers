@@ -1,0 +1,179 @@
+import {
+  Alert,
+  Button,
+  Copy,
+  FocusModal,
+  FocusModalBody,
+  FocusModalClose,
+  FocusModalContent,
+  FocusModalDescription,
+  FocusModalFooter,
+  FocusModalHeader,
+  FocusModalTitle,
+  Hint,
+  Input,
+  Label,
+} from "@openmers/ui"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { type FormEvent, useState } from "react"
+import { rpc } from "../../lib/api"
+import { toApiError } from "../../lib/apiError"
+import { toMinorUnits } from "../prices/money"
+
+function expiryFromDate(value: string): number | null {
+  if (!value) return null
+  const [year, month, day] = value.split("-").map(Number)
+  if (!year || !month || !day) return null
+  return Date.UTC(year, month - 1, day, 23, 59, 59, 999)
+}
+
+/** Opens the create dialog, shows the plain code once, then forgets it on close. */
+export function CreateGiftCardDialog() {
+  const queryClient = useQueryClient()
+  const [open, setOpen] = useState(false)
+  const [amount, setAmount] = useState("")
+  const [currency, setCurrency] = useState("USD")
+  const [note, setNote] = useState("")
+  const [expiresOn, setExpiresOn] = useState("")
+  const [code, setCode] = useState<string | null>(null)
+
+  const create = useMutation({
+    mutationFn: (input: {
+      amount: number
+      currency: string
+      note?: string
+      expiresAt: number | null
+    }) => rpc.admin.giftCards.create(input),
+    onSuccess: (result) => {
+      setCode(result.code)
+      void queryClient.invalidateQueries({ queryKey: rpc.admin.giftCards.key() })
+    },
+  })
+
+  function close() {
+    setOpen(false)
+    setAmount("")
+    setCurrency("USD")
+    setNote("")
+    setExpiresOn("")
+    setCode(null)
+    create.reset()
+  }
+
+  const codeCurrency = currency.trim().toUpperCase()
+  const minor = /^[A-Z]{3}$/.test(codeCurrency) ? toMinorUnits(amount, codeCurrency) : null
+  const valid = minor !== null && minor > 0
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (minor === null || minor <= 0) return
+    const trimmedNote = note.trim()
+    create.mutate({
+      amount: minor,
+      currency: codeCurrency,
+      ...(trimmedNote ? { note: trimmedNote } : {}),
+      expiresAt: expiryFromDate(expiresOn),
+    })
+  }
+
+  return (
+    <>
+      <Button size="small" variant="secondary" onClick={() => setOpen(true)}>
+        Create gift card
+      </Button>
+      <FocusModal open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>
+        <FocusModalContent>
+          {code ? (
+            <>
+              <FocusModalHeader>
+                <FocusModalTitle>Gift card created</FocusModalTitle>
+              </FocusModalHeader>
+              <FocusModalBody className="flex flex-col gap-3">
+                <Alert variant="warning">This code is shown only once. Copy it now.</Alert>
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="gift-card-code">Gift card code</Label>
+                  <div className="flex items-center gap-2">
+                    <Input id="gift-card-code" readOnly value={code} />
+                    <Copy content={code} />
+                  </div>
+                  <Hint>Give the code to the customer; it cannot be shown again.</Hint>
+                </div>
+              </FocusModalBody>
+              <FocusModalFooter>
+                <Button type="button" onClick={close}>
+                  Done
+                </Button>
+              </FocusModalFooter>
+            </>
+          ) : (
+            <form onSubmit={submit} noValidate>
+              <FocusModalHeader>
+                <FocusModalTitle>Create gift card</FocusModalTitle>
+              </FocusModalHeader>
+              <FocusModalBody className="flex flex-col gap-3">
+                <FocusModalDescription>
+                  The amount is added to the customer&apos;s store credit when the code is redeemed.
+                </FocusModalDescription>
+                {create.error ? (
+                  <Alert variant="error">{toApiError(create.error).message}</Alert>
+                ) : null}
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="gift-card-amount">Amount</Label>
+                  <Input
+                    id="gift-card-amount"
+                    type="number"
+                    step="any"
+                    min="0"
+                    value={amount}
+                    disabled={create.isPending}
+                    onChange={(event) => setAmount(event.target.value)}
+                  />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="gift-card-currency">Currency</Label>
+                  <Input
+                    id="gift-card-currency"
+                    maxLength={3}
+                    value={currency}
+                    disabled={create.isPending}
+                    onChange={(event) => setCurrency(event.target.value)}
+                  />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="gift-card-note">Note (optional)</Label>
+                  <Input
+                    id="gift-card-note"
+                    maxLength={200}
+                    value={note}
+                    disabled={create.isPending}
+                    onChange={(event) => setNote(event.target.value)}
+                  />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="gift-card-expires">Expires (optional)</Label>
+                  <Input
+                    id="gift-card-expires"
+                    type="date"
+                    value={expiresOn}
+                    disabled={create.isPending}
+                    onChange={(event) => setExpiresOn(event.target.value)}
+                  />
+                </div>
+              </FocusModalBody>
+              <FocusModalFooter>
+                <FocusModalClose asChild>
+                  <Button type="button" variant="secondary" disabled={create.isPending}>
+                    Cancel
+                  </Button>
+                </FocusModalClose>
+                <Button type="submit" isLoading={create.isPending} disabled={!valid}>
+                  Create gift card
+                </Button>
+              </FocusModalFooter>
+            </form>
+          )}
+        </FocusModalContent>
+      </FocusModal>
+    </>
+  )
+}
