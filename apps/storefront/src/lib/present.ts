@@ -131,7 +131,9 @@ const productViewSchema = z.object({
         id: z.string(),
         sku: z.string(),
         options: z.record(z.string(), z.string()).catch({}),
-        prices: z.array(z.object({ amount: z.number() })).catch([]),
+        prices: z
+          .array(z.object({ amount: z.number(), currency: z.string().optional() }))
+          .catch([]),
         stock: z.string(),
       }),
     )
@@ -164,6 +166,7 @@ export function toProduct(data: Record<string, unknown>, lang = "en"): ProductMo
     personalization: toPersonalization(data.personalization, lang),
     variants: view.variants.map((v) => {
       const amount = v.prices[0]?.amount ?? null
+      const variantCurrency = v.prices[0]?.currency ?? currency
       return {
         id: v.id,
         sku: v.sku,
@@ -171,7 +174,7 @@ export function toProduct(data: Record<string, unknown>, lang = "en"): ProductMo
           Object.entries(v.options)
             .map(([option, value]) => valueName(option, value))
             .join(" / ") || v.sku,
-        priceText: amount === null ? NO_PRICE : formatPrice(amount, currency, lang),
+        priceText: amount === null ? NO_PRICE : formatPrice(amount, variantCurrency, lang),
         inStock: v.stock !== "out",
       }
     }),

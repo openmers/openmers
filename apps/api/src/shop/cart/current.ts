@@ -10,6 +10,7 @@ import {
   resolveCompanyPriceListId,
   retireEmptyCart,
   selectPriceLists,
+  setEmptyCartCurrency,
 } from "@openmers/core"
 import { CART_COOKIE, cartCookie, readCookie } from "../../auth/cartToken"
 import { type CommerceConfig, sessionPriceLists } from "../../commerce/config"
@@ -103,6 +104,22 @@ export async function loadCart(
   return { config, data, totals }
 }
 
+async function syncEmptyCartCurrency(
+  context: Ctx,
+  loaded: LoadedCart,
+  opts: LoadCartOptions,
+): Promise<LoadedCart> {
+  if (loaded.data.lines.length > 0 || loaded.data.cart.currency === context.ctx.currency) {
+    return loaded
+  }
+  const changed = await setEmptyCartCurrency(context.ctx, {
+    cartPublicId: loaded.data.cart.publicId,
+    currency: context.ctx.currency,
+  })
+  if (!changed) return loaded
+  return (await loadCart(context, loaded.data.cart.publicId, opts)) ?? loaded
+}
+
 /**
  * The caller's cart. Fast path: the signed `om_c` cookie names a usable cart → two rounds. Signed
  * in without a usable cookie cart: the customer's own active cart wins; when they have none, or
@@ -116,7 +133,9 @@ export async function currentCart(
   const raw = readCookie(context.reqHeaders, CART_COOKIE)
   const fromCookie = raw ? await context.cartSigner.verify(raw) : null
   const cookieCart = fromCookie ? await loadCart(context, fromCookie, opts) : null
-  if (cookieCart && usable(context, cookieCart.data)) return cookieCart
+  if (cookieCart && usable(context, cookieCart.data)) {
+    return syncEmptyCartCurrency(context, cookieCart, opts)
+  }
 
   const { customer } = context
   const channelId = context.ctx.channel.id
@@ -155,5 +174,6 @@ export async function currentCart(
   }
   if (!publicId) return null
   if (publicId !== fromCookie) await setCookie(context, publicId)
-  return loadCart(context, publicId, opts)
+  const loaded = await loadCart(context, publicId, opts)
+  return loaded ? syncEmptyCartCurrency(context, loaded, opts) : null
 }
