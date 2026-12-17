@@ -12,7 +12,7 @@ export type BlogCommentsModel = { items: BlogCommentItem[]; notice: string | nul
 const NOTICES: Record<string, string> = {
   pending: "Thanks, your comment is pending approval.",
   invalid: "Please add your name and a comment.",
-  rate: "Too many comments for now, please try again later.",
+  rate: "Too many comments, try again later.",
   failed: "We could not submit your comment. Please try again.",
 }
 

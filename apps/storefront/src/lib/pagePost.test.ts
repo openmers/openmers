@@ -1,3 +1,4 @@
+import { RpcError } from "@openmers/contract/client"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { handlePagePost } from "./pagePost"
 
@@ -47,5 +48,20 @@ describe("handlePagePost", () => {
       body: "Nice post",
       website: undefined,
     })
+  })
+
+  it("sends a rate-limited comment back with the rate notice", async () => {
+    api.blogComments.create.mockRejectedValueOnce(new RpcError("RATE_LIMITED"))
+    const response = await handlePagePost(
+      context(
+        post("/blog/hello", {
+          action: "blogComment",
+          postId: "pst_1",
+          authorName: "Ada",
+          body: "Nice post",
+        }),
+      ),
+    )
+    expect(response?.headers.get("location")).toBe("/blog/hello?comment=rate")
   })
 })
