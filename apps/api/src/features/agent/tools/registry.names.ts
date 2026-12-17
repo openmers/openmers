@@ -5,6 +5,8 @@ export const EXPECTED_TOOL_NAMES = [
   "admins_get",
   "admins_list",
   "agent_drafts_list",
+  "agent_drafts_recover",
+  "agent_drafts_recoverable",
   "agent_memory_create",
   "agent_memory_delete",
   "agent_memory_list",

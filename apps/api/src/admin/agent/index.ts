@@ -30,7 +30,7 @@ import { fromContract, guardOf } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
 import { auditActorOf } from "../auditActor"
 import { approve } from "./approve"
-import { listDrafts, publishDrafts } from "./drafts"
+import { listDrafts, listRecoverableDrafts, publishDrafts, recoverDraft } from "./drafts"
 import { streamEvents } from "./events"
 import { adminId, invokerFor, ownSession, startLoop } from "./support"
 
@@ -47,6 +47,8 @@ const usageGet = guardOf(agent.usage.get)
 const usageSetLimit = fromContract(agent.usage.setLimit)
 const draftsList = guardOf(agent.drafts.list)
 const draftsPublish = fromContract(agent.drafts.publish)
+const draftsRecoverable = guardOf(agent.drafts.recoverable)
+const draftsRecover = fromContract(agent.drafts.recover)
 
 /**
  * Agent chat (`/rpc/admin/agent/*`): the loop runs on the server; the browser starts it with `send`,
@@ -204,4 +206,10 @@ export const agentRoutes = new Hono<RpcEnv>()
   .post("/drafts/list", draftsList, async (c) => c.json(await listDrafts(c.var.rpc), 200))
   .post("/drafts/publish", draftsPublish.guard, draftsPublish.input, async (c) =>
     c.json(await publishDrafts(c.var.rpc, c.req.valid("json")), 200),
+  )
+  .post("/drafts/recoverable", draftsRecoverable, async (c) =>
+    c.json(await listRecoverableDrafts(c.var.rpc), 200),
+  )
+  .post("/drafts/recover", draftsRecover.guard, draftsRecover.input, async (c) =>
+    c.json(await recoverDraft(c.var.rpc, c.req.valid("json")), 200),
   )

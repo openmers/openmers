@@ -1,6 +1,12 @@
 import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
+import {
+  adminAgentDraftsList,
+  adminAgentDraftsPublish,
+  adminAgentDraftsRecover,
+  adminAgentDraftsRecoverable,
+} from "./agentDrafts"
 
 // Agent chat (07-istemciler/05-agentic-builder §8, §10): the loop runs on the server; the browser starts it
 // with `send`, follows it through `events` and reloads persisted state with `sessions.get` on reconnect.
@@ -163,51 +169,6 @@ const usageSchema = z.object({
   limit: z.number().int(),
 })
 
-const draftKindSchema = z.enum(["product", "promotion", "paymentMethod"])
-
-const agentDraftSchema = z.object({
-  kind: draftKindSchema,
-  publicId: z.string(),
-  name: z.string(),
-  sessionId: z.string(),
-  createdAt: z.number().int(),
-})
-
-export const adminAgentDraftsList = adminProcedure("agent:use")
-  .meta(
-    agentTool({
-      name: "agent_drafts_list",
-      risk: "read",
-      summary: "List drafts the agent created that are still draft or disabled in this channel.",
-    }),
-  )
-  .output(z.object({ items: z.array(agentDraftSchema) }))
-
-const publishDraftItemSchema = z.object({
-  kind: draftKindSchema,
-  publicId: z.string().min(1).max(64),
-})
-
-export const adminAgentDraftsPublish = adminProcedure("agent:publish")
-  .input(
-    z.union([
-      z.object({ items: z.array(publishDraftItemSchema).min(1).max(50) }),
-      z.array(publishDraftItemSchema).min(1).max(50),
-    ]),
-  )
-  .output(
-    z.object({
-      items: z.array(
-        z.object({
-          kind: draftKindSchema,
-          publicId: z.string(),
-          ok: z.boolean(),
-          error: z.string().optional(),
-        }),
-      ),
-    }),
-  )
-
 export const adminAgentUsageGet = adminProcedure("settings:read")
   .meta(
     agentTool({
@@ -241,5 +202,10 @@ export const adminAgent = {
   undo: adminAgentUndo,
   approve: adminAgentApprove,
   usage: { get: adminAgentUsageGet, setLimit: adminAgentUsageSetLimit },
-  drafts: { list: adminAgentDraftsList, publish: adminAgentDraftsPublish },
+  drafts: {
+    list: adminAgentDraftsList,
+    publish: adminAgentDraftsPublish,
+    recoverable: adminAgentDraftsRecoverable,
+    recover: adminAgentDraftsRecover,
+  },
 }

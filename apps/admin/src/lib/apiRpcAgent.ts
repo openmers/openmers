@@ -73,6 +73,8 @@ export const agentRpc = {
     drafts: {
       list: procedure(["admin", "agent", "drafts", "list"], agent.drafts.list),
       publish: procedure(["admin", "agent", "drafts", "publish"], agent.drafts.publish),
+      recoverable: procedure(["admin", "agent", "drafts", "recoverable"], agent.drafts.recoverable),
+      recover: procedure(["admin", "agent", "drafts", "recover"], agent.drafts.recover),
     },
   },
   agentMemory: {

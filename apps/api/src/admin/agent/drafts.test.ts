@@ -138,4 +138,51 @@ describe("admin agent drafts", () => {
     })
     expect(ok.body.items[0]).toMatchObject({ ok: true })
   })
+
+  it("lists undone drafts within 7 days and recovers soft-deleted creations", async () => {
+    const { provider } = createDrafts()
+    const h = await harness({ provider, effort: "high" })
+    const { body: session } = await h.call("agent/sessions/create", {})
+    expect(
+      (await h.call("agent/send", { sessionId: session.id, text: "make drafts" })).status,
+    ).toBe(200)
+    const view = await settle(h.call, session.id)
+    const seq = view.messages[0].seq as number
+    const undone = await h.call("agent/undo", { sessionId: session.id, messageSeq: seq })
+    expect(undone.body).toEqual({ undone: 3, skipped: [] })
+
+    const listed = await h.call("agent/drafts/recoverable")
+    expect(listed.status).toBe(200)
+    const items = listed.body.items as {
+      kind: string
+      publicId: string
+      name: string
+      sessionId: string
+      undoneAt: number
+    }[]
+    expect(items.map((item) => item.kind)).toEqual(["product"])
+    const first = items[0] as { kind: string; publicId: string; name: string }
+    expect(first.name).toBe("Agent tee")
+    expect(listed.body.skippedKinds).toEqual(["promotion", "paymentMethod"])
+
+    const recovered = await h.call("agent/drafts/recover", {
+      kind: "product",
+      publicId: first.publicId,
+    })
+    expect(recovered.body).toEqual({
+      kind: "product",
+      publicId: first.publicId,
+      ok: true,
+    })
+    expect((await h.call("products/get", { publicId: first.publicId })).status).toBe(200)
+    expect((await h.call("agent/drafts/recoverable")).body.items).toEqual([])
+
+    // An undone call older than 7 days drops out of the recovery list.
+    h.sqlite.write
+      .prepare(
+        "UPDATE agent_tool_calls SET undone_at = ?, status = 'done' WHERE undone_at IS NOT NULL",
+      )
+      .run(Date.now() - 8 * 24 * 60 * 60 * 1000)
+    expect((await h.call("agent/drafts/recoverable")).body.items).toEqual([])
+  })
 })

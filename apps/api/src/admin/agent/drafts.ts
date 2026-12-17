@@ -1,5 +1,11 @@
 import { RpcError } from "@openmers/contract"
-import { listAgentDrafts, sqlStatement } from "@openmers/core"
+import {
+  listAgentDrafts,
+  listRecoverableAgentDrafts,
+  recoverAgentDraft,
+  sqlStatement,
+  UNRECOVERABLE_DRAFT_KINDS,
+} from "@openmers/core"
 import { sql } from "drizzle-orm"
 import type { Invoke } from "../../features/agent/tools/invoke"
 import { rpcInvoker } from "../../rpc"
@@ -81,4 +87,46 @@ export async function publishDrafts(
   const results: PublishResult[] = []
   for (const item of items) results.push(await publishOne(context, invoke, item))
   return { items: results }
+}
+
+/** Undone agent-created drafts still soft-deleted within the 7-day recovery window. */
+export async function listRecoverableDrafts(context: ApiContext) {
+  return {
+    items: await listRecoverableAgentDrafts(
+      context.platform,
+      context.ctx.channel.id,
+      Date.now(),
+      adminId(context),
+    ),
+    skippedKinds: [...UNRECOVERABLE_DRAFT_KINDS],
+  }
+}
+
+const RECOVER_PERMISSION: Record<string, string> = {
+  product: "products:write",
+  variant: "products:write",
+  collection: "products:write",
+  page: "pages:write",
+  post: "pages:write",
+}
+
+/** Restores one soft-deleted draft through core with the caller's own ctx; requires the kind's write permission. */
+export async function recoverDraft(
+  context: ApiContext,
+  input: { kind: string; publicId: string },
+): Promise<{ kind: string; publicId: string; ok: boolean; error?: string }> {
+  const permission = RECOVER_PERMISSION[input.kind]
+  if (!permission) {
+    return {
+      ...input,
+      ok: false,
+      error: `recovery is not supported for ${input.kind}`,
+    }
+  }
+  if (!context.ctx.actor.permissions.has(permission)) {
+    throw new RpcError("FORBIDDEN", { message: `missing permission: ${permission}` })
+  }
+  const result = await recoverAgentDraft(context.ctx, input)
+  if (result === "restored") return { ...input, ok: true }
+  return { ...input, ok: false, error: "draft not found or not deleted" }
 }

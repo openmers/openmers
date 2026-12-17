@@ -21,6 +21,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
+import { RecoverableDraftsTable } from "./RecoverableDraftsTable"
 
 type DraftKind = "product" | "promotion" | "paymentMethod"
 type Draft = {
@@ -31,7 +32,6 @@ type Draft = {
   createdAt: number
 }
 type PublishResult = { kind: DraftKind; publicId: string; ok: boolean; error?: string }
-
 const KIND_LABEL: Record<DraftKind, string> = {
   product: "Product",
   promotion: "Promotion",
@@ -180,6 +180,7 @@ export function AgentDraftsPage() {
           </Table>
         </div>
       )}
+      <RecoverableDraftsTable />
     </Container>
   )
 }
