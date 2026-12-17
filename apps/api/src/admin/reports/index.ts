@@ -1,6 +1,11 @@
 import { contract, RpcError } from "@openmers/contract"
 import {
+  downloadReportCsv,
+  type ExportKind,
+  isExportKind,
   loadLowStockThreshold,
+  REPORT_EXPORT_DOWNLOAD_MAX_ROWS,
+  ReportExportError,
   rebuildReports,
   reportLowStock,
   reportNewReturning,
@@ -15,7 +20,7 @@ import {
 import { orders } from "@openmers/db"
 import { and } from "drizzle-orm"
 import { Hono } from "hono"
-import { fromContract } from "../../rpc/adminRoute"
+import { fromContract, requirePermission } from "../../rpc/adminRoute"
 import type { ApiContext } from "../../rpc/base"
 import type { RpcEnv } from "../../rpc/context"
 import { adminScope } from "../accessScope"
@@ -38,6 +43,22 @@ const orderCondition = async (context: ApiContext) =>
 /** Pre-aggregated stats tables have no order rows to filter, so a restricted admin is refused. */
 async function assertUnscopedOrders(context: ApiContext): Promise<void> {
   if ((await adminScope(context, "orders")).kind !== "allowAll") throw new RpcError("FORBIDDEN")
+}
+
+/**
+ * The record-policy checks shared by queued and direct exports: the job and the direct read both
+ * skip the admin's record policies, so a policy refuses the kinds that carry its rows.
+ */
+async function assertExportKindAccess(context: ApiContext, kind: ExportKind): Promise<void> {
+  if (
+    (kind === "customers" || kind === "orders" || kind === "top_customers") &&
+    (await customerScope(context)).kind !== "allowAll"
+  ) {
+    throw new RpcError("FORBIDDEN")
+  }
+  if (kind === "orders" || kind === "order_lines" || kind === "top_customers") {
+    await assertUnscopedOrders(context)
+  }
 }
 
 /** Admin reports (`/rpc/admin/reports/*`): reads and rebuild scoped to the request channel. */
@@ -137,17 +158,7 @@ export const reportsRoutes = new Hono<RpcEnv>()
   .post("/export", exportReport.guard, exportReport.input, async (c) => {
     const context = c.var.rpc
     const input = c.req.valid("json")
-    // The job runs later without the admin's record policies, so a policy refuses the kinds that
-    // carry its rows rather than export rows outside it; the job re-checks before it reads.
-    if (
-      (input.kind === "customers" || input.kind === "orders" || input.kind === "top_customers") &&
-      (await customerScope(context)).kind !== "allowAll"
-    ) {
-      throw new RpcError("FORBIDDEN")
-    }
-    if (input.kind === "orders" || input.kind === "order_lines" || input.kind === "top_customers") {
-      await assertUnscopedOrders(context)
-    }
+    await assertExportKindAccess(context, input.kind)
     await startReportExport(
       {
         platform: context.platform,
@@ -161,4 +172,34 @@ export const reportsRoutes = new Hono<RpcEnv>()
       input,
     )
     return c.json({ queued: true as const }, 200)
+  })
+  .get("/export/download", requirePermission("reports:read"), async (c) => {
+    const context = c.var.rpc
+    const kind = c.req.query("kind")
+    if (!isExportKind(kind)) throw new RpcError("INVALID_INPUT", { message: "unknown export kind" })
+    await assertExportKindAccess(context, kind)
+    const maxRows = context.reportExportMaxRows ?? REPORT_EXPORT_DOWNLOAD_MAX_ROWS
+    const result = await downloadReportCsv(
+      {
+        platform: context.platform,
+        channelId: context.ctx.channel.id,
+        now: context.now,
+        actor: context.ctx.actor,
+        requestId: context.ctx.requestId,
+        permissions: context.ctx.actor.permissions,
+      },
+      { kind, from: c.req.query("from"), to: c.req.query("to") },
+      maxRows,
+    )
+    if (result.status === "too_large") {
+      throw new ReportExportError(
+        "EXPORT_TOO_LARGE",
+        `export has more than ${maxRows} rows; use the queued export`,
+      )
+    }
+    return c.body(result.csv, 200, {
+      "content-type": "text/csv; charset=utf-8",
+      "content-disposition": `attachment; filename="${result.filename}"`,
+      "cache-control": "no-store",
+    })
   })

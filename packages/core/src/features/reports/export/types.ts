@@ -53,6 +53,7 @@ export type ReportExportPayload = {
 const STATUS = {
   EXPORT_BAD_REQUEST: 400,
   EXPORT_FORBIDDEN: 403,
+  EXPORT_TOO_LARGE: 413,
   EXPORT_UNAVAILABLE: 500,
 } as const
 registerDomainStatus(STATUS)

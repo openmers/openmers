@@ -77,6 +77,8 @@ export type ApiInitialContext = {
   resHeaders?: Headers
   /** Server-only actor for background agent runs; never read from a request header. */
   internalAdmin?: AdminActor
+  /** Test override for the synchronous CSV download row cap; defaults to the core constant. */
+  reportExportMaxRows?: number
 }
 
 export type ApiContext = ApiInitialContext & {

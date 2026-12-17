@@ -24,6 +24,7 @@ afterEach(() => {
 export type HarnessOptions = {
   notify?: { email?: EmailProvider; from?: string }
   storage?: Storage
+  reportExportMaxRows?: number
 }
 
 /** Same pattern as `admin.test.ts`: real SQLite + migrations + default channel. */
@@ -51,6 +52,7 @@ export async function harness(options: HarnessOptions = {}) {
     now: () => NOW,
     authSecret: SECRET,
     notify: options.notify,
+    reportExportMaxRows: options.reportExportMaxRows,
   })
   const call = (path: string, input?: unknown, cookie?: string) =>
     app.request(`http://${HOST}/rpc/admin/${path}`, {

@@ -11,13 +11,10 @@ import {
   SelectTrigger,
   SelectValue,
   Text,
-  toast,
   toDateValue,
 } from "@openmers/ui"
-import { useMutation } from "@tanstack/react-query"
 import { useState } from "react"
-import { rpc } from "../../lib/api"
-import { toApiError } from "../../lib/apiError"
+import { csvExportErrorMessage, useCsvExport } from "../reports/useCsvExport"
 
 const KINDS = [
   { value: "orders", label: "Orders" },
@@ -31,24 +28,20 @@ const KINDS = [
 type Kind = (typeof KINDS)[number]["value"]
 const RANGE_KINDS: ReadonlySet<Kind> = new Set(["orders", "order_lines", "top_customers"])
 
-/** Queues a CSV export for the current channel; no file is produced in the request. */
+/** Downloads a CSV export for the current channel; exports over the row cap queue by e-mail. */
 export function ExportSection({ today }: { today: string }) {
   const [kind, setKind] = useState<Kind>("orders")
   const [from, setFrom] = useState(today)
   const [to, setTo] = useState(today)
   const needsRange = RANGE_KINDS.has(kind)
 
-  const start = useMutation({
-    mutationFn: () => rpc.admin.reports.export(needsRange ? { kind, from, to } : { kind }),
-    onSuccess: () => toast.success("Export queued"),
-    onError: (error) => toast.error(toApiError(error).message),
-  })
+  const start = useCsvExport()
 
   return (
     <Container className="flex flex-col gap-3">
       <Heading level="h2">Export data</Heading>
       <Text size="small" className="text-muted-foreground">
-        The download link will arrive by e-mail to your address.
+        Downloads as CSV; very large exports are queued and the link arrives by e-mail.
       </Text>
       <div className="flex flex-wrap items-end gap-2">
         <div className="flex flex-col gap-1">
@@ -106,15 +99,19 @@ export function ExportSection({ today }: { today: string }) {
           type="button"
           size="small"
           isLoading={start.isPending}
-          onClick={() => start.mutate()}
+          onClick={() => start.mutate(needsRange ? { kind, from, to } : { kind })}
         >
           Export
         </Button>
       </div>
       {start.isError ? (
-        <Alert variant="error">{toApiError(start.error).message}</Alert>
+        <Alert variant="error">{csvExportErrorMessage(start.error)}</Alert>
       ) : start.isSuccess ? (
-        <Alert variant="success">Export queued. The download link will arrive by e-mail.</Alert>
+        <Alert variant="success">
+          {start.data === "queued"
+            ? "Export queued. The download link will arrive by e-mail."
+            : "Export downloaded."}
+        </Alert>
       ) : null}
     </Container>
   )

@@ -12,7 +12,6 @@ import {
   logError,
   type PaymentHandler,
   type Platform,
-  resolveRequestChannel,
 } from "@openmers/core"
 import type { Context } from "hono"
 import { Hono } from "hono"
@@ -24,6 +23,7 @@ import type { AgentRuntime } from "./features/agent/runtime"
 import { healthRoute, readyRoute } from "./health"
 import { jwksRoute } from "./hooks/jwks"
 import { paymentWebhook } from "./hooks/payments/[method]"
+import { hostOf, redirectUrl, resolveOrNull } from "./http/appHelpers"
 import type { AppEnv } from "./http/env"
 import { apiError } from "./http/errors"
 import { isHttps, type SecureOptions, secureResponse } from "./http/secure"
@@ -72,31 +72,8 @@ export type AppOptions = SecureOptions & {
   edge?: EdgeCacheOptions
   /** Migration file names shipped with the build; omitted when the runtime cannot list them (Workers). */
   migrationFiles?: readonly string[]
-}
-
-/** `Host`: a header on a real server, taken from the URL in `app.request` tests. */
-function hostOf(c: { req: { header(name: string): string | undefined; url: string } }): string {
-  return c.req.header("host") ?? new URL(c.req.url).host
-}
-
-function redirectUrl(requestUrl: string, to: string, https: boolean): string {
-  const url = new URL(requestUrl)
-  url.host = to
-  url.protocol = https ? "https:" : url.protocol
-  return url.toString()
-}
-
-/** Unknown domain/key throws `ChannelError`; mapped to 404 in the API (no fallback to default). */
-function resolveOrNull(input: {
-  snapshot: ChannelSnapshot
-  host: string
-  channelHeader: string | null
-}): ReturnType<typeof resolveRequestChannel> | null {
-  try {
-    return resolveRequestChannel(input)
-  } catch {
-    return null
-  }
+  /** Test override for the synchronous CSV download row cap. */
+  reportExportMaxRows?: number
 }
 
 /**
@@ -205,6 +182,7 @@ export function createApp(opts: AppOptions): Hono<AppEnv> {
       agent: opts.agent,
       notify: opts.notify,
       webhookAllowPrivate: opts.webhookAllowPrivate,
+      reportExportMaxRows: opts.reportExportMaxRows,
       cacheParams: { products: [] },
     }
     c.set("apiContext", context)

@@ -2,6 +2,13 @@ export * from "./admin"
 export type { ProductDelta, ReportLine, SalesDelta } from "./delta/deltas"
 export { runReportExportCleanup } from "./export/cleanup"
 export { csvCell, csvLine } from "./export/csv"
+export {
+  downloadReportCsv,
+  REPORT_EXPORT_DOWNLOAD_MAX_ROWS,
+  type ReportCsvDownloadCtx,
+  type ReportCsvDownloadInput,
+  type ReportCsvDownloadResult,
+} from "./export/downloadCsv"
 export { REPORT_EXPORT_CLEANUP_EVENT, REPORT_EXPORT_EVENT } from "./export/events"
 export { REPORT_EXPORT_MAX_ROWS, runReportExport } from "./export/runExport"
 export {

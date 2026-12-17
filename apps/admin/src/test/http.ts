@@ -10,7 +10,12 @@ export class ApiFail {
 }
 
 type Handler = (input: unknown) => unknown
-export type Call = { path: string; input: unknown; credentials?: RequestCredentials }
+export type Call = {
+  path: string
+  url: string
+  input: unknown
+  credentials?: RequestCredentials
+}
 
 function json(body: unknown, status: number): Response {
   return new Response(JSON.stringify(body), {
@@ -30,7 +35,7 @@ export function mockApi(handlers: Record<string, Handler>) {
       .replace(/^\/rpc\//, "")
       .replace(/\//g, ".")
     const input = typeof init?.body === "string" ? JSON.parse(init.body) : undefined
-    calls.push({ path, input, credentials: init?.credentials })
+    calls.push({ path, url, input, credentials: init?.credentials })
     const handler = handlers[path]
     if (!handler) return json({ ok: false, code: "NOT_FOUND" }, 404)
     try {

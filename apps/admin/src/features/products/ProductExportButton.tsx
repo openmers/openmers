@@ -1,17 +1,11 @@
-import { Button, toast } from "@openmers/ui"
-import { useMutation } from "@tanstack/react-query"
-import { rpc } from "../../lib/api"
-import { toApiError } from "../../lib/apiError"
+import { Button } from "@openmers/ui"
 import { usePermissions } from "../../lib/permissions"
+import { useCsvExport } from "../reports/useCsvExport"
 
-/** Queues a products CSV export in the product CSV import format; the link arrives by e-mail. */
+/** Downloads a products CSV export in the product CSV import format; large exports queue by e-mail. */
 export function ProductExportButton() {
   const { can } = usePermissions()
-  const start = useMutation({
-    mutationFn: () => rpc.admin.reports.export({ kind: "products" }),
-    onSuccess: () => toast.success("Export queued"),
-    onError: (error) => toast.error(toApiError(error).message),
-  })
+  const start = useCsvExport()
 
   if (!can("reports:read") || !can("products:read")) return null
 
@@ -20,7 +14,7 @@ export function ProductExportButton() {
       size="small"
       variant="secondary"
       isLoading={start.isPending}
-      onClick={() => start.mutate()}
+      onClick={() => start.mutate({ kind: "products" })}
     >
       Export CSV
     </Button>
