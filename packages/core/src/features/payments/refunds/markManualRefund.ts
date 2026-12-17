@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm"
 import { affected, sqlStatement } from "../../../platform"
 import { newPublicId } from "../../ids"
+import { restoreOrderCredit } from "../../storeCredit"
 import { PaymentError } from "../types"
 import {
   assertAmount,
@@ -58,7 +59,15 @@ export async function markManualRefund(
     ]),
   ]
   const result = await ctx.platform.atomic(stmts)
-  if (affected(result, 0)) return { refundPublicId: publicId }
+  if (affected(result, 0)) {
+    await restoreOrderCredit(ctx.platform, {
+      orderId: pay.orderId,
+      reason: "Order refunded",
+      cap: input.amount,
+      now: ctx.now,
+    })
+    return { refundPublicId: publicId }
+  }
   const prior = input.idempotencyKey ? await refundByKey(ctx.platform, input.idempotencyKey) : null
   if (prior) return { refundPublicId: prior.publicId }
   throw new PaymentError("REFUND_EXCEEDS", "refunds exceed payment")

@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm"
 import { affected, sqlStatement } from "../../../platform"
 import { newPublicId } from "../../ids"
+import { restoreOrderCredit } from "../../storeCredit"
 import type { HandlerArgs, PaymentHandler } from "../port/paymentHandler"
 import { PaymentError } from "../types"
 import {
@@ -97,5 +98,11 @@ export async function createRefund(
       setState("settled", sql`, "provider_refund_id" = ${result.providerRefundId ?? null}`),
     ]),
   )
+  await restoreOrderCredit(ctx.platform, {
+    orderId: pay.orderId,
+    reason: "Order refunded",
+    cap: input.amount,
+    now: ctx.now,
+  })
   return { refundPublicId: publicId, state: "settled" }
 }

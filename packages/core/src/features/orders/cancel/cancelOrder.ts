@@ -5,6 +5,7 @@ import type { HandlerArgs, PaymentHandler } from "../../payments/port/paymentHan
 import { createRefund, type RefundOutcome } from "../../payments/refunds/createRefund"
 import { openAdminRefunds } from "../../payments/refunds/ledger"
 import { releaseStatements, type StockLine } from "../../stock"
+import { restoreOrderCredit } from "../../storeCredit"
 import { applyTransition } from "../transitions/applyTransition"
 import { type OrderAdminCtx, orderAudit } from "../transitions/transitionOrder"
 import { OrderError } from "../types"
@@ -107,6 +108,14 @@ export async function cancelOrder(
     ],
   })
   if (!cancelled) return { cancelled, refunds: [], failedRefunds: [] }
+
+  await restoreOrderCredit(ctx.platform, {
+    orderId: Number(o.id),
+    reason: "Order cancelled",
+    now: ctx.now,
+    actor: ctx.actor,
+    requestId: ctx.requestId,
+  })
 
   const refunds: RefundOutcome[] = []
   const failedRefunds: CancelRefundFailure[] = []

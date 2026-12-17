@@ -11,6 +11,13 @@ export {
   resolveStoreCreditCustomer,
 } from "./read"
 export {
+  ORDER_CREDIT_RESTORE_REASONS,
+  type OrderCreditRestoreReason,
+  type RestoreOrderCreditInput,
+  type RestoreOrderCreditResult,
+  restoreOrderCredit,
+} from "./restore"
+export {
   type StoreCreditCtx,
   type StoreCreditEntryView,
   StoreCreditError,
