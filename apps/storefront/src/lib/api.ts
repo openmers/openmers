@@ -12,6 +12,7 @@ export type ChannelInfo = {
   langs: string[]
   markets?: { id: string; name: string; currency: string; lang: string }[]
   checkoutFields?: CheckoutFields
+  themeVars?: Record<string, string>
 }
 
 /**

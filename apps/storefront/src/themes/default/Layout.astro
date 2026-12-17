@@ -8,6 +8,7 @@ import { marketCookie } from "../../lib/market"
 import { loadMenus } from "../../lib/menus"
 import { type Alternate, buildPath } from "../../lib/routes"
 import { searchPath } from "../../lib/searchPage"
+import { themeVarsStyle as buildThemeVarsStyle } from "../../lib/themeVarsStyle"
 import MenuNav from "./components/MenuNav.astro"
 
 type Props = {
@@ -55,6 +56,7 @@ const [menus, legalLinks] = await Promise.all([
 const origin = Astro.url.origin
 const info = await getChannelInfo().catch(() => null)
 const markets = info?.markets ?? []
+const themeVarsStyle = buildThemeVarsStyle(info?.themeVars)
 const activeMarketId = marketCookie(Astro.request)
 const canonical = canonicalPath ? `${origin}${canonicalPath}` : null
 const absolute = (value: string) =>
@@ -72,7 +74,7 @@ const others = languages
   }))
 ---
 
-<html lang={lang}>
+<html lang={lang} style={themeVarsStyle}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

@@ -40,6 +40,7 @@ describe("admin customers create", () => {
       source: "admin",
       state: "active",
       user_id: null,
+      created_by: t.crmId,
     })
     const channels = t.h.sqlite.write
       .prepare(

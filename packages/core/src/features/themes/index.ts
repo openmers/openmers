@@ -8,6 +8,7 @@ export {
   type SaveDraftInput,
   saveDraft,
 } from "./settings"
+export { themeSettingsToCssVars } from "./themeSettingsToCssVars"
 export {
   assertSettingsObject,
   DEFAULT_SHELL_VERSION,

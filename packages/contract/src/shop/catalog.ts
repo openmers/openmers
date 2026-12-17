@@ -103,6 +103,7 @@ export const shopCatalog = {
         z.object({ id: z.string(), name: z.string(), currency: z.string(), lang: z.string() }),
       ),
       checkoutFields: checkoutFieldsSchema,
+      themeVars: z.record(z.string(), z.string()).optional(),
     }),
   ),
   list: procedure.input(z.object({ ...filters, sort, cursor, limit })).output(shopCatalogPage),

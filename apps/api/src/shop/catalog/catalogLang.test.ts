@@ -21,6 +21,7 @@ describe("shop catalog language", () => {
         state: "optional",
         postalCode: "optional",
       },
+      themeVars: {},
     })
 
     const tr = await h.get("product?slug=masa-lambasi", { "x-openmers-lang": "tr" })

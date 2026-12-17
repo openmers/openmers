@@ -25,6 +25,7 @@ export function newCustomerStatements(
   publicId: string,
   input: UpsertCheckoutCustomerInput,
   source: NewCustomerSource,
+  createdBy: number | null = null,
 ): AtomicStatement[] {
   const p = ctx.platform
   const emailNormalized = normalizeEmail(input.email)
@@ -38,6 +39,7 @@ export function newCustomerStatements(
     phone: input.phone ?? null,
     locale: input.locale ?? null,
     source,
+    createdBy,
     createdAt: ctx.now,
     updatedAt: ctx.now,
   })

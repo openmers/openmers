@@ -53,10 +53,12 @@ export async function createAdminCustomer(
   scope?: SQL,
 ): Promise<{ publicId: string }> {
   try {
+    // Audit pointer only: the admin account that created the row; API-key/agent actors stay null.
+    const createdBy = ctx.actor.type === "admin" ? (ctx.actor.id ?? null) : null
     const publicId = await insertWithPublicId(
       ctx.platform,
       (id) => [
-        ...newCustomerStatements(ctx, id, input, "admin"),
+        ...newCustomerStatements(ctx, id, input, "admin", createdBy),
         auditStatement(
           ctx.platform.db,
           {
