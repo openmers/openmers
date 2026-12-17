@@ -10,8 +10,16 @@ const prices = client.admin.prices
 const fulfillments = client.admin.fulfillments
 const documents = client.admin.documents
 const payments = client.admin.payments
+const checkout = client.admin.checkout
 
 export const commerceRpc = {
+  checkout: {
+    key: () => [["admin", "checkout"]],
+    fields: {
+      get: procedure(["admin", "checkout", "fields", "get"], checkout.fields.get),
+      update: procedure(["admin", "checkout", "fields", "update"], checkout.fields.update),
+    },
+  },
   tax: {
     key: () => [["admin", "tax"]],
     categories: {

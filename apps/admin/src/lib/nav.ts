@@ -30,6 +30,7 @@ import {
   Warehouse,
 } from "@openmers/ui/icons"
 import { agentDraftsNavItem } from "./navAgentDrafts"
+import { checkoutFieldsNavItem } from "./navCheckoutFields"
 /** Sidebar entry; `permission` hides it when missing (API enforces); `group` titles a run of entries. */
 export type NavItem = {
   to: string
@@ -243,4 +244,4 @@ const coreNavItems: NavItem[] = [
     icon: Layers,
   },
 ]
-export const navItems: NavItem[] = [...coreNavItems, agentDraftsNavItem]
+export const navItems: NavItem[] = [...coreNavItems, agentDraftsNavItem, checkoutFieldsNavItem]

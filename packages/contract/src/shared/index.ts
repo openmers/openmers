@@ -2,6 +2,16 @@ export { type AdminAccess, adminProcedure, getAdminAccess } from "./adminProcedu
 export { type AgentToolMeta, agentTool, getAgentTool } from "./agentTool"
 export { BULK_MAX_RECORDS, bulkInput, bulkResult, bulkResults } from "./bulk"
 export {
+  CHECKOUT_FIELD_NAMES,
+  type CheckoutFieldMode,
+  type CheckoutFieldName,
+  type CheckoutFields,
+  checkoutFieldModes,
+  checkoutFieldsPatchSchema,
+  checkoutFieldsSchema,
+  defaultCheckoutFields,
+} from "./checkoutFields"
+export {
   type ErrorCode,
   type ErrorResult,
   errorCodeSchema,

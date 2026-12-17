@@ -7,6 +7,7 @@ import {
   type CheckoutProps,
   type CheckoutReturnProps,
   checkoutErrorMessage,
+  DEFAULT_CHECKOUT_FIELDS,
   toCheckoutModel,
   toInstructionsModel,
 } from "./checkoutView"
@@ -119,7 +120,13 @@ async function handleCheckout(
       ...base,
       idempotencyKey: crypto.randomUUID(),
       errorMessage: checkoutErrorMessage(Astro.url.searchParams.get("error")),
-      checkout: toCheckoutModel(data.cart, route.lang, companies, storeCredit),
+      checkout: toCheckoutModel(
+        data.cart,
+        route.lang,
+        companies,
+        storeCredit,
+        info.checkoutFields ?? DEFAULT_CHECKOUT_FIELDS,
+      ),
       state: "form",
       instructions: null,
       orderNumber: null,

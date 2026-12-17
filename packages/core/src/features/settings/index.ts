@@ -1,3 +1,16 @@
+export {
+  CHECKOUT_FIELD_NAMES,
+  CHECKOUT_FIELDS_KEY,
+  type CheckoutFieldMode,
+  type CheckoutFieldName,
+  type CheckoutFields,
+  checkoutFieldModes,
+  DEFAULT_CHECKOUT_FIELDS,
+  getCheckoutFields,
+  missingRequiredCheckoutFields,
+  stripHiddenCheckoutFields,
+  updateCheckoutFields,
+} from "./checkoutFields"
 export { getSettings, type ScopeRef } from "./queries/getSettings"
 export { getSettingsVersion } from "./queries/getSettingsVersion"
 export { markSetupCompleted } from "./queries/markSetupCompleted"

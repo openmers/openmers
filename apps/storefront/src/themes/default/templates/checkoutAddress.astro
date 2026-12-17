@@ -1,4 +1,5 @@
 ---
+import type { CheckoutFields } from "@openmers/contract"
 import type { CheckoutAddressModel } from "../../../lib/checkoutView"
 import CountrySelect from "./countrySelect.astro"
 
@@ -8,12 +9,21 @@ type Props = {
   address: CheckoutAddressModel
   billing: CheckoutAddressModel
   hasBillingAddress: boolean
+  fields: CheckoutFields
   lang: string
 }
-const { checkoutPath, email, address, billing, hasBillingAddress, lang } = Astro.props
+const {
+  checkoutPath,
+  email,
+  address,
+  billing,
+  hasBillingAddress,
+  fields: checkoutFields,
+  lang,
+} = Astro.props
 
 const inputClass = "rounded-md border border-border bg-background px-3 py-1.5 text-sm"
-const fields: {
+const allFields: {
   name: keyof CheckoutAddressModel
   label: string
   autocomplete: string
@@ -35,8 +45,23 @@ const fields: {
   { name: "taxIdType", label: "Tax number type", autocomplete: "off", maxLength: 30 },
 ]
 
+const CONFIGURABLE: Partial<Record<keyof CheckoutAddressModel, keyof CheckoutFields>> = {
+  company: "company",
+  addressLine2: "addressLine2",
+  region: "state",
+  district: "district",
+  postalCode: "postalCode",
+  phone: "phone",
+}
+const modeOf = (name: keyof CheckoutAddressModel) => {
+  const key = CONFIGURABLE[name]
+  return key ? checkoutFields[key] : "optional"
+}
 const TAX_FIELDS: (keyof CheckoutAddressModel)[] = ["taxId", "taxIdType"]
-const shippingFields = fields.filter((field) => !TAX_FIELDS.includes(field.name))
+const visibleFields = allFields.filter((field) => modeOf(field.name) !== "hidden")
+const shippingFields = visibleFields
+  .filter((field) => !TAX_FIELDS.includes(field.name))
+  .map((field) => ({ ...field, required: field.required || modeOf(field.name) === "required" }))
 ---
 
 <section class="rounded-lg border border-border p-4">
@@ -94,7 +119,7 @@ const shippingFields = fields.filter((field) => !TAX_FIELDS.includes(field.name)
       </p>
       <div class="mt-3 flex flex-col gap-3">
         {
-          fields.map((field) => (
+          visibleFields.map((field) => (
             <div class="flex flex-col gap-1">
               <label
                 for={`checkout-billing-${field.name}`}

@@ -7,7 +7,19 @@ describe("shop catalog language", () => {
     const info = await h.get("channel-info")
     expect(info.status).toBe(200)
     expect(info.headers.get("cache-control")).toMatch(/^public,/)
-    expect(await info.json()).toEqual({ code: "main", defaultLang: "en", langs: ["en", "tr"] })
+    expect(await info.json()).toEqual({
+      code: "main",
+      defaultLang: "en",
+      langs: ["en", "tr"],
+      checkoutFields: {
+        company: "optional",
+        addressLine2: "optional",
+        phone: "optional",
+        district: "optional",
+        state: "optional",
+        postalCode: "optional",
+      },
+    })
 
     const tr = await h.get("product?slug=masa-lambasi", { "x-openmers-lang": "tr" })
     expect(tr.status).toBe(200)

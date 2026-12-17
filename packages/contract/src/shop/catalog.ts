@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { checkoutFieldsSchema } from "../shared/checkoutFields"
 import { legalPageRoleSchema } from "../shared/legalPages"
 import { procedure } from "../shared/procedure"
 import { shopBlog } from "./blog"
@@ -97,6 +98,7 @@ export const shopCatalog = {
       code: z.string(),
       defaultLang: z.string(),
       langs: z.array(z.string()),
+      checkoutFields: checkoutFieldsSchema,
     }),
   ),
   list: procedure.input(z.object({ ...filters, sort, cursor, limit })).output(shopCatalogPage),

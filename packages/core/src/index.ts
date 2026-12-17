@@ -55,9 +55,20 @@ export * from "./features/reviews"
 export * from "./features/secrets"
 export * from "./features/seo"
 export {
+  CHECKOUT_FIELD_NAMES,
+  CHECKOUT_FIELDS_KEY,
+  type CheckoutFieldMode,
+  type CheckoutFieldName,
+  type CheckoutFields,
+  checkoutFieldModes,
+  DEFAULT_CHECKOUT_FIELDS,
+  getCheckoutFields,
   getSettingsVersion,
   loadStoreBrand,
+  missingRequiredCheckoutFields,
   type StoreBrand,
+  stripHiddenCheckoutFields,
+  updateCheckoutFields,
   updateStoreBrand,
 } from "./features/settings"
 export * from "./features/shipping"

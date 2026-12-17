@@ -8,6 +8,7 @@ import { adminAuth, adminMe, adminSetupCreate, adminSetupTaxCountries } from "./
 import { adminBackInStock } from "./backInStock"
 import { adminCarts } from "./carts"
 import { adminChannels } from "./channels"
+import { adminCheckout } from "./checkout"
 import { adminCollections } from "./collections"
 import { adminCompanies } from "./companies"
 import { adminCustomersWithGroups } from "./customerGroups"
@@ -47,6 +48,7 @@ export const admin = {
   audit: adminAudit,
   carts: adminCarts,
   channels: adminChannels,
+  checkout: adminCheckout,
   invites: adminInvites,
   apiKeys: adminApiKeys,
   roles: adminRoles,
@@ -126,6 +128,7 @@ export {
   adminChannelsUpdate,
   channelUpdateInputSchema,
 } from "./channels"
+export * from "./checkout"
 export {
   adminCollections,
   adminCollectionsAddProducts,

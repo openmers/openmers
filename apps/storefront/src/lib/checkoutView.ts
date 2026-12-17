@@ -1,10 +1,8 @@
+import type { CheckoutFields } from "@openmers/contract"
 import type { CartData, CartModel } from "./cartView"
 import { toCartModel } from "./cartView"
 import type { CheckoutErrorCode } from "./checkout"
 import { formatPrice } from "./present"
-
-// Presentation model for the checkout page: money and dates are rendered here, the template only
-// prints strings. Address values are prefilled from the cart but stay plain strings.
 
 export type CheckoutAddressModel = {
   firstName: string
@@ -43,6 +41,15 @@ export type CheckoutStoreCreditModel = {
   availableText: string
 }
 
+export const DEFAULT_CHECKOUT_FIELDS: CheckoutFields = {
+  company: "optional",
+  addressLine2: "optional",
+  phone: "optional",
+  district: "optional",
+  state: "optional",
+  postalCode: "optional",
+}
+
 export type CheckoutModel = {
   summary: CartModel
   currency: string
@@ -58,6 +65,7 @@ export type CheckoutModel = {
   /** Shown only when the signed-in customer has two or more company memberships. */
   companyOptions: CheckoutCompanyModel[]
   version: number
+  fields: CheckoutFields
 }
 
 export type InstructionsModel = {
@@ -151,6 +159,7 @@ export function toCheckoutModel(
   lang: string,
   companies: readonly CompanyMembership[] = [],
   storeCredit: { balance: number; currency: string } | null = null,
+  fields: CheckoutFields = DEFAULT_CHECKOUT_FIELDS,
 ): CheckoutModel | null {
   if (!data || data.lines.length === 0) return null
   const summary = toCartModel(data, lang)
@@ -187,6 +196,7 @@ export function toCheckoutModel(
     })),
     companyOptions: companyOptions(companies),
     version: data.version,
+    fields,
   }
 }
 

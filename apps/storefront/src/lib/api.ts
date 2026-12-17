@@ -1,10 +1,16 @@
+import type { CheckoutFields } from "@openmers/contract"
 import { createShopClient, type ShopClient } from "@openmers/contract/client"
 import { requestClient, requestHost } from "./requestHost"
 
 /** Typed Shop API client; the storefront never sees the admin router. */
 export type { ShopClient }
 
-export type ChannelInfo = { code: string; defaultLang: string; langs: string[] }
+export type ChannelInfo = {
+  code: string
+  defaultLang: string
+  langs: string[]
+  checkoutFields?: CheckoutFields
+}
 
 /**
  * Request context the API needs to see the same visitor: the cart cookie, the client IP headers

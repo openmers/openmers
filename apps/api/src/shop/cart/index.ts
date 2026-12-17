@@ -2,9 +2,12 @@ import { contract, RpcError } from "@openmers/contract"
 import {
   addLine,
   addMany,
+  getCheckoutFields,
+  missingRequiredCheckoutFields,
   parseAddress,
   parseQuickOrderCsv,
   removeLine,
+  stripHiddenCheckoutFields,
   updateCart,
   updateLine,
 } from "@openmers/core"
@@ -172,8 +175,19 @@ export const cartRoutes = new Hono<RpcEnv>()
     const context = c.var.rpc
     const input = c.req.valid("json")
     const view = await mutate(context, async (cart) => {
-      const shipping = parseAddress(input.shipping)
-      const billing = input.billing ? parseAddress(input.billing) : null
+      const fields = await getCheckoutFields(context.ctx.platform.db, context.ctx.channel.id)
+      const check = (raw: Record<string, unknown>) => {
+        const parsed = parseAddress(stripHiddenCheckoutFields(raw, fields))
+        const missing = missingRequiredCheckoutFields(parsed, fields)
+        if (missing.length > 0) {
+          throw new RpcError("INVALID_INPUT", {
+            message: `required checkout field missing: ${missing.join(", ")}`,
+          })
+        }
+        return parsed
+      }
+      const shipping = check(input.shipping as Record<string, unknown>)
+      const billing = input.billing ? check(input.billing as Record<string, unknown>) : null
       return updateCart(context.ctx, {
         cartPublicId: cart.data.cart.publicId,
         version: input.version ?? cart.data.cart.version,

@@ -11,6 +11,7 @@ import { authRoutes } from "../admin/auth"
 import { backInStockRoutes as adminBackInStockRoutes } from "../admin/backInStock"
 import { cartsRoutes } from "../admin/carts"
 import { channelsRoutes } from "../admin/channels"
+import { checkoutRoutes as adminCheckoutRoutes } from "../admin/checkout"
 import { collectionsRoutes } from "../admin/collections"
 import { companiesRoutes } from "../admin/companies"
 import { customersRoutes } from "../admin/customers"
@@ -86,6 +87,7 @@ export const rpcApp = new Hono<RpcEnv>()
   .route("/admin/admins", adminsRoutes)
   .route("/admin/audit", auditRoutes)
   .route("/admin/channels", channelsRoutes)
+  .route("/admin/checkout", adminCheckoutRoutes)
   .route("/admin/companies", companiesRoutes)
   .route("/admin/customers", customersRoutes)
   .route("/admin/invites", invitesRoutes)

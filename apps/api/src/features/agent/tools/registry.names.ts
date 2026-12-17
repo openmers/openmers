@@ -42,6 +42,8 @@ export const EXPECTED_TOOL_NAMES = [
   "channels_get",
   "channels_list",
   "channels_update",
+  "checkout_fields_get",
+  "checkout_fields_update",
   "collections_add_products",
   "collections_create",
   "collections_delete",
