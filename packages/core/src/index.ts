@@ -4,6 +4,7 @@ export * from "./errors"
 export * from "./events"
 export * from "./features/agent"
 export * from "./features/agentMemory"
+export * from "./features/agents"
 export * from "./features/apps"
 export {
   type AuditListItem,

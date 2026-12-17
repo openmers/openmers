@@ -1,0 +1,148 @@
+import { z } from "zod"
+import { adminProcedure } from "../shared/adminProcedure"
+import { agentTool } from "../shared/agentTool"
+
+// Channel-scoped agent configuration: custom agents and agents created from built-in templates.
+// Execution/triggers are a later slice; this surface only stores configuration and lists templates.
+
+const id = z.string().min(1).max(64)
+const categorySchema = z.enum([
+  "Storefront",
+  "Content",
+  "Email",
+  "Growth",
+  "Operations",
+  "Reports",
+  "Research",
+  "Support",
+])
+const sourceSchema = z.enum(["template", "custom"])
+const triggerKindSchema = z.enum(["schedule", "event", "manual"])
+const allowedToolsSchema = z.array(z.string().min(1).max(100)).max(100)
+
+const agentSchema = z.object({
+  publicId: z.string(),
+  name: z.string(),
+  category: categorySchema,
+  source: sourceSchema,
+  templateKey: z.string().nullable(),
+  triggerKind: triggerKindSchema,
+  cron: z.string().nullable(),
+  event: z.string().nullable(),
+  instructions: z.string(),
+  allowedTools: z.array(z.string()),
+  enabled: z.boolean(),
+  createdAt: z.number().int(),
+  updatedAt: z.number().int(),
+})
+
+const templateSchema = z.object({
+  key: z.string(),
+  name: z.string(),
+  category: categorySchema,
+  description: z.string(),
+  triggerKind: triggerKindSchema,
+  cron: z.string().nullable(),
+  event: z.string().nullable(),
+  instructions: z.string(),
+  allowedTools: z.array(z.string()),
+})
+
+export const adminAgentsTemplates = adminProcedure("agent:use")
+  .meta(
+    agentTool({
+      name: "agents_templates",
+      risk: "read",
+      summary:
+        "List the built-in agent templates with their categories, triggers and default tools.",
+    }),
+  )
+  .output(z.object({ items: z.array(templateSchema) }))
+
+export const adminAgentsList = adminProcedure("agent:use")
+  .meta(
+    agentTool({
+      name: "agents_list",
+      risk: "read",
+      summary: "List the agents configured in the current channel.",
+    }),
+  )
+  .output(z.object({ items: z.array(agentSchema) }))
+
+export const adminAgentsGet = adminProcedure("agent:use")
+  .meta(
+    agentTool({
+      name: "agents_get",
+      risk: "read",
+      summary: "Read one agent's configuration by public id.",
+    }),
+  )
+  .input(z.object({ publicId: id }))
+  .output(agentSchema)
+
+export const adminAgentsCreate = adminProcedure("agent:use")
+  .meta(
+    agentTool({
+      name: "agents_create",
+      risk: "write",
+      summary: "Create a custom agent or an agent from a template key in the current channel.",
+    }),
+  )
+  .input(
+    z.object({
+      templateKey: z.string().min(1).max(100).nullable().optional(),
+      name: z.string().min(1).max(120).optional(),
+      category: categorySchema.optional(),
+      triggerKind: triggerKindSchema.optional(),
+      cron: z.string().max(100).nullable().optional(),
+      event: z.string().max(100).nullable().optional(),
+      instructions: z.string().min(1).max(4000).optional(),
+      allowedTools: allowedToolsSchema.optional(),
+      enabled: z.boolean().optional(),
+    }),
+  )
+  .output(agentSchema)
+
+export const adminAgentsUpdate = adminProcedure("agent:use")
+  .meta(
+    agentTool({
+      name: "agents_update",
+      risk: "write",
+      summary:
+        "Change an agent's name, instructions, trigger fields, allowed tools or enabled state.",
+    }),
+  )
+  .input(
+    z.object({
+      publicId: id,
+      name: z.string().min(1).max(120).optional(),
+      category: categorySchema.optional(),
+      triggerKind: triggerKindSchema.optional(),
+      cron: z.string().max(100).nullable().optional(),
+      event: z.string().max(100).nullable().optional(),
+      instructions: z.string().min(1).max(4000).optional(),
+      allowedTools: allowedToolsSchema.optional(),
+      enabled: z.boolean().optional(),
+    }),
+  )
+  .output(agentSchema)
+
+export const adminAgentsDelete = adminProcedure("agent:use")
+  .meta(
+    agentTool({
+      name: "agents_delete",
+      risk: "destructive",
+      summary: "Delete one agent from the current channel.",
+    }),
+  )
+  .input(z.object({ publicId: id }))
+  .output(z.object({ ok: z.literal(true) }))
+
+export const adminAgents = {
+  templates: adminAgentsTemplates,
+  list: adminAgentsList,
+  get: adminAgentsGet,
+  create: adminAgentsCreate,
+  update: adminAgentsUpdate,
+  delete: adminAgentsDelete,
+}

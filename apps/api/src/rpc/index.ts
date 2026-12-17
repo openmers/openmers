@@ -3,6 +3,7 @@ import { Hono } from "hono"
 import { adminsRoutes } from "../admin/admins"
 import { agentRoutes } from "../admin/agent"
 import { agentMemoryRoutes } from "../admin/agentMemory"
+import { agentsRoutes } from "../admin/agents"
 import { apiKeysRoutes } from "../admin/apiKeys"
 import { appsRoutes } from "../admin/apps"
 import { auditRoutes } from "../admin/audit"
@@ -126,6 +127,7 @@ export const rpcApp = new Hono<RpcEnv>()
   .route("/admin/auth", authRoutes)
   .route("/admin/agent", agentRoutes)
   .route("/admin/agentMemory", agentMemoryRoutes)
+  .route("/admin/agents", agentsRoutes)
   .route("/admin", meRoutes)
   .onError(rpcOnError)
 

@@ -5,6 +5,7 @@ const setup = client.admin.setup
 const agent = client.admin.agent
 const agentUsage = client.admin.agent.usage
 const agentMemory = client.admin.agentMemory
+const agents = client.admin.agents
 
 /** One live loop event (`agentEventSchema` in the contract); the stream ends with `done`. */
 export type AgentEvent =
@@ -83,5 +84,14 @@ export const agentRpc = {
     create: procedure(["admin", "agentMemory", "create"], agentMemory.create),
     update: procedure(["admin", "agentMemory", "update"], agentMemory.update),
     delete: procedure(["admin", "agentMemory", "delete"], agentMemory.delete),
+  },
+  agents: {
+    key: () => [["admin", "agents"]],
+    templates: procedure(["admin", "agents", "templates"], agents.templates),
+    list: procedure(["admin", "agents", "list"], agents.list),
+    get: procedure(["admin", "agents", "get"], agents.get),
+    create: procedure(["admin", "agents", "create"], agents.create),
+    update: procedure(["admin", "agents", "update"], agents.update),
+    delete: procedure(["admin", "agents", "delete"], agents.delete),
   },
 }

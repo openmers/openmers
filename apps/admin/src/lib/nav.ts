@@ -40,11 +40,11 @@ export type NavItem = {
   group?: string
   icon?: LucideIcon
 }
-
 export const SETTINGS_GROUP = "Settings"
 /** Nav registry: core entries; built-in apps append to this list later (extension registry). */
 const coreNavItems: NavItem[] = [
   { to: "/home", label: "Home", icon: House },
+  { to: "/agents", label: "Agents", permission: "agent:use", icon: ScrollText },
   { to: "/products", label: "Products", permission: "products:read", icon: Package },
   { to: "/collections", label: "Collections", permission: "products:read", icon: Layers },
   { to: "/pages", label: "Pages", permission: "pages:read", icon: FileText },

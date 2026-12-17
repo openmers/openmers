@@ -1,6 +1,7 @@
 import { adminAdmins, adminApiKeys, adminRoles } from "./access"
 import { adminAgent } from "./agent"
 import { adminAgentMemory } from "./agentMemory"
+import { adminAgents } from "./agents"
 import { adminApps } from "./apps"
 import { adminAudit } from "./audit"
 import { adminAuth, adminMe, adminSetupCreate, adminSetupTaxCountries } from "./auth"
@@ -81,6 +82,7 @@ export const admin = {
   onboarding: adminOnboarding,
   agent: adminAgent,
   agentMemory: adminAgentMemory,
+  agents: adminAgents,
   apps: adminApps,
   reviews: adminReviews,
   wishlist: adminWishlist,

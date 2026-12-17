@@ -1,4 +1,5 @@
 import { admin, RpcError } from "@openmers/contract"
+import { AGENT_TEMPLATES, AGENT_TOOL_NAMES } from "@openmers/core"
 import { describe, expect, it } from "vitest"
 import { agentTools, runTool } from "./registry"
 import { EXPECTED_TOOL_NAMES } from "./registry.names"
@@ -7,11 +8,12 @@ const tools = agentTools(admin)
 describe("agent tool registry", () => {
   it("exposes read, write and risky tools generated from the contract", () => {
     expect(tools.map((t) => t.name)).toEqual(EXPECTED_TOOL_NAMES)
-    expect(tools.filter((t) => t.risk === "write")).toHaveLength(118)
+    expect(tools.filter((t) => t.risk === "write")).toHaveLength(120)
     const risky = (risk: string) => tools.filter((t) => t.risk === risk).map((t) => t.name)
     expect({ destructive: risky("destructive"), money: risky("money") }).toEqual({
       destructive: [
         "agent_memory_delete",
+        "agents_delete",
         "apiKeys_revoke",
         "apps_installPrivate",
         "apps_uninstall",
@@ -68,6 +70,15 @@ describe("agent tool registry", () => {
     })
     const params = JSON.stringify(tools.map((t) => t.def.function.parameters))
     expect(params).not.toMatch(/minLength|maxLength|minItems|maxItems/)
+  })
+  it("agent templates only use tools present in the agent tool registry", () => {
+    const names = new Set(tools.map((tool) => tool.name))
+    for (const template of AGENT_TEMPLATES) {
+      for (const name of template.allowedTools) {
+        expect(names.has(name), `${template.key}: ${name}`).toBe(true)
+      }
+    }
+    expect([...AGENT_TOOL_NAMES].sort()).toEqual([...EXPECTED_TOOL_NAMES].sort())
   })
   it("exposes the procedure input fields to the model", () => {
     const create = tools.find((t) => t.name === "products_create")

@@ -1,0 +1,82 @@
+// Known agent tool names available to agent configuration (`allowed_tools` is a subset of this list).
+// Mirrors the contract's agentTool names; apps/api registry tests fail if the two drift apart.
+export const AGENT_TOOL_NAMES: readonly string[] = `
+  admins_get admins_list agent_drafts_list agent_drafts_recover
+  agent_drafts_recoverable agent_memory_create agent_memory_delete agent_memory_list
+  agent_memory_update agent_usage_get agent_usage_set_limit agents_create
+  agents_delete agents_get agents_list agents_templates
+  agents_update apiKeys_create apiKeys_list apiKeys_revoke
+  apps_installPrivate apps_list apps_resumeWebhooks apps_sessionToken
+  apps_uninstall audit_list backInStock_settings_get backInStock_settings_update
+  backInStock_subscriptions_demand carts_abandonedList carts_reminder_get carts_reminder_update
+  channels_domains_add channels_domains_remove channels_domains_setPrimary channels_get
+  channels_list channels_update collections_add_products collections_create
+  collections_delete collections_duplicate collections_get collections_list
+  collections_move collections_remove_products collections_reorder_products collections_set_channels
+  collections_set_products collections_update companies_addAddress companies_addMember
+  companies_create companies_forCustomer companies_get companies_list
+  companies_removeAddress companies_removeMember companies_update companies_updateAddress
+  companies_updateMember customers_anonymize customers_clearBounce customers_create
+  customers_disable customers_enable customers_exportData customers_get
+  customers_groups_create customers_groups_delete customers_groups_list customers_groups_members_add
+  customers_groups_members_list customers_groups_members_remove customers_groups_previewRule customers_groups_rename
+  customers_groups_smartCreate customers_groups_smartDelete customers_groups_smartList customers_groups_smartUpdate
+  customers_list customers_merge customers_mergePreview customers_notes_add
+  customers_notes_delete customers_notes_list customers_notes_pin customers_notes_update
+  customers_setLegalHold customers_tags_add customers_tags_bulk customers_tags_list
+  customers_tags_remove customers_tags_rename documents_batch documents_get
+  documents_returnLabel facets_create facets_delete facets_get
+  facets_list facets_set_channels facets_update facets_values_create
+  facets_values_delete facets_values_set_channels facets_values_update fulfillments_cancel
+  fulfillments_create fulfillments_list fulfillments_markDelivered fulfillments_markShipped
+  media_confirm media_create media_delete media_list
+  menus_delete menus_duplicate menus_get menus_list
+  menus_set notifications_list notifications_preview notifications_settings_update
+  notifications_templates_get notifications_templates_reset notifications_templates_save notifications_testSend
+  onboarding_checklist orders_amend orders_amendPreview orders_cancel
+  orders_create orders_createOptions orders_entitlements_list orders_get
+  orders_list orders_notes_add orders_notes_delete orders_notes_edit
+  orders_notes_list orders_notes_pin orders_steps orders_tags_add
+  orders_tags_bulk orders_tags_remove orders_transition outbox_list
+  outbox_listDead outbox_requeue pages_create pages_delete
+  pages_duplicate pages_get pages_legalRoles_get pages_legalRoles_set
+  pages_legalTemplates pages_list pages_set_channels pages_update
+  payment_methods_create payment_methods_delete payment_methods_get payment_methods_list
+  payment_methods_set_channels payment_methods_update payments_capture payments_confirmTransfer
+  payments_methodMismatches payments_pendingTransfers payments_refund posts_create
+  posts_delete posts_duplicate posts_get posts_list
+  posts_set_channels posts_set_tags posts_update postTags_create
+  postTags_delete postTags_get postTags_list postTags_update
+  priceLists_create priceLists_delete priceLists_duplicate priceLists_list
+  priceLists_update prices_get prices_noPrice prices_set
+  products_create products_createMany products_delete products_deleteMany
+  products_digital_attach products_digital_list products_digital_remove products_duplicate
+  products_get products_importCsv products_list products_update
+  products_upsertMany products_variants_changeUnitFactor products_variants_create products_variants_remove
+  products_variants_update promotions_create promotions_delete promotions_duplicate
+  promotions_get promotions_list promotions_set_channels promotions_update
+  redirects_create redirects_delete redirects_import redirects_list
+  redirects_update reports_export reports_lowStock reports_newReturning
+  reports_overview reports_paymentMethods reports_rebuild reports_taxSummary
+  reports_topCustomers reports_topProducts returns_approve returns_create
+  returns_get returns_list returns_receive returns_reject
+  returns_setShipment returns_settings_get returns_settings_update reviews_list
+  reviews_moderate reviews_moderateMany reviews_reply reviews_settings_get
+  reviews_settings_update roles_get roles_list roles_permissions
+  shipping_methods_create shipping_methods_delete shipping_methods_duplicate shipping_methods_get
+  shipping_methods_list shipping_methods_set_channels shipping_methods_update stock_levels_adjust
+  stock_levels_get stock_levels_importCsv stock_levels_list stock_locations_create
+  stock_locations_list stock_locations_rename stock_settings_get stock_settings_update
+  store_settings_get store_settings_update system_status tax_categories_list
+  tax_external_get tax_external_update tax_presets_list tax_presets_use
+  tax_rates_set themes_publishBuild themes_publishSettings themes_rollback
+  themes_saveDraftSettings themes_state wishlist_settings_get wishlist_settings_update
+`
+  .trim()
+  .split(/\s+/)
+
+const KNOWN = new Set(AGENT_TOOL_NAMES)
+
+export function isKnownAgentTool(name: string): boolean {
+  return KNOWN.has(name)
+}
