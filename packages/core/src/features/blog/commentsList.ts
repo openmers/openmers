@@ -1,5 +1,5 @@
 import { blogComments, postChannels, posts } from "@openmers/db"
-import { and, asc, desc, eq, sql } from "drizzle-orm"
+import { and, asc, desc, eq, or, sql } from "drizzle-orm"
 import type { Platform } from "../../platform"
 import {
   assertBlogCommentsEnabled,
@@ -45,12 +45,18 @@ export type AdminBlogComment = {
   createdAt: number
 }
 
+/** `%` and `_` in user input are literals; the query always binds them as parameters. */
+function escapeLike(value: string): string {
+  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`)
+}
+
 export async function listBlogComments(
   platform: Pick<Platform, "db">,
   input: {
     channelId: number
     status?: BlogCommentStatus
     postId?: string
+    q?: string
     cursor?: string | null
     limit?: number
   },
@@ -58,6 +64,8 @@ export async function listBlogComments(
   const db = platform.db
   await assertBlogCommentsEnabled(db, input.channelId)
   const limit = Math.min(Math.max(Math.trunc(input.limit ?? 20), 1), BLOG_COMMENT_LIMITS.page)
+  const term = input.q?.trim().slice(0, 100)
+  const pattern = term ? `%${escapeLike(term)}%` : null
   const after = input.cursor
     ? sql`(${blogComments.createdAt}, ${blogComments.id}) < (SELECT c.created_at, c.id FROM ${blogComments} c WHERE c.public_id = ${input.cursor})`
     : undefined
@@ -81,6 +89,13 @@ export async function listBlogComments(
       and(
         input.status ? eq(blogComments.status, input.status) : undefined,
         input.postId ? eq(posts.publicId, input.postId) : undefined,
+        pattern
+          ? or(
+              sql`${blogComments.authorName} LIKE ${pattern} ESCAPE '\\'`,
+              sql`${blogComments.authorEmail} LIKE ${pattern} ESCAPE '\\'`,
+              sql`${blogComments.body} LIKE ${pattern} ESCAPE '\\'`,
+            )
+          : undefined,
         after,
       ),
     )

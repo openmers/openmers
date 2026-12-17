@@ -3,6 +3,7 @@ import {
   Button,
   Container,
   Heading,
+  Input,
   Select,
   SelectContent,
   SelectItem,
@@ -13,7 +14,7 @@ import {
   Text,
   toast,
 } from "@openmers/ui"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
@@ -84,9 +85,13 @@ function Moderation() {
   const { can } = usePermissions()
   const canModerate = can("pages:write")
   const [status, setStatus] = useState<Status>("pending")
+  const [q, setQ] = useState("")
   const queryClient = useQueryClient()
   const query = useQuery({
-    ...rpc.admin.blogComments.list.queryOptions({ input: { status, limit: 50 } }),
+    ...rpc.admin.blogComments.list.queryOptions({
+      input: { status, limit: 50, q: q.trim() || undefined },
+    }),
+    placeholderData: keepPreviousData,
   })
   const moderate = useMutation({
     mutationFn: (input: { id: string; status: Status }) => rpc.admin.blogComments.moderate(input),
@@ -115,6 +120,14 @@ function Moderation() {
           </SelectContent>
         </Select>
       </div>
+      <Input
+        type="search"
+        value={q}
+        onChange={(event) => setQ(event.target.value)}
+        placeholder="Search by name, email or comment"
+        aria-label="Search blog comments"
+        className="max-w-sm"
+      />
       {query.error ? (
         <Alert variant="error">
           {toApiError(query.error).message === "blog comments are not enabled"

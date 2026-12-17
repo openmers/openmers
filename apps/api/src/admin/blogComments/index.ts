@@ -47,6 +47,7 @@ export const blogCommentsRoutes = new Hono<RpcEnv>()
         channelId: rpc.ctx.channel.id,
         status: input.status,
         postId: input.postId,
+        q: input.q,
         cursor: input.cursor,
         limit: input.limit,
       }),

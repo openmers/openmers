@@ -32,13 +32,15 @@ export const adminBlogCommentsList = adminProcedure("pages:read")
     agentTool({
       risk: "read",
       name: "blog_comments_list",
-      summary: "List blog comments of the channel, newest first; filter by status or post.",
+      summary:
+        "List blog comments of the channel, newest first; filter by status, post or text search.",
     }),
   )
   .input(
     cursorInputSchema.extend({
       status: blogCommentStatusSchema.optional(),
       postId: z.string().min(1).max(64).optional(),
+      q: z.string().trim().max(100).optional(),
     }),
   )
   .output(pageSchema(adminBlogCommentSchema))
