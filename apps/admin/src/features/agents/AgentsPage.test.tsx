@@ -45,6 +45,17 @@ describe("Agents page", () => {
         ...(input as { enabled?: boolean; name?: string }),
       }),
       "admin.agents.create": () => ({ ...agent, publicId: "agt_0000000002" }),
+      "admin.agents.runs.list": () => ({ items: [] }),
+      "admin.agents.run": () => ({
+        publicId: "agr_0000000001",
+        trigger: "manual",
+        periodKey: null,
+        status: "done",
+        sessionId: null,
+        summary: "done",
+        startedAt: 1,
+        finishedAt: 2,
+      }),
     })
     const user = userEvent.setup()
     renderApp("/agents?embedded=1")

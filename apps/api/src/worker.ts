@@ -15,9 +15,11 @@ import {
   runOutboxOnce,
   unconsumedEventHandlers,
 } from "@openmers/core"
+import { agentEventHandlers, runAgentCronTick } from "./admin/agents/triggers"
 import { createApp } from "./app"
 import { createCommerceConfig } from "./commerce/config"
 import { httpExternalTaxPort } from "./commerce/httpExternalTax"
+import { agentRuntimeFromEnv } from "./features/agent/runtime"
 import {
   type CloudflareEnv,
   type CloudflarePlatform,
@@ -55,20 +57,23 @@ export type RequestContext = { waitUntil(promise: Promise<unknown>): void }
 /** The Workers global Cache API shape this entry point reads (`caches.default`). */
 type CachesLike = { default?: EdgeCacheStorage }
 
-const JOB_HANDLERS: JobHandlers = composeJobHandlers(
-  catalogIndexHandlers,
-  // SMTP is Node-only for now; the Worker keeps skipping e-mail (no provider).
-  createNotifyHandlers(),
-  createReportHandlers(),
-  unconsumedEventHandlers,
-  defineHandlers({
-    "return.refund_requested": createReturnRefundHandler(
-      async ({ platform, now }) => (await createCommerceConfig({ platform }).get(now)).payments,
-    ),
-    // No `allowPrivate` on the Worker: the delivery guard always checks resolved addresses.
-    webhook: createDeliverWebhook({ resolve: createDohResolver() }),
-  }),
-)
+function jobHandlers(runtime: ReturnType<typeof agentRuntimeFromEnv>): JobHandlers {
+  return composeJobHandlers(
+    agentEventHandlers(runtime),
+    catalogIndexHandlers,
+    // SMTP is Node-only for now; the Worker keeps skipping e-mail (no provider).
+    createNotifyHandlers(),
+    createReportHandlers(),
+    unconsumedEventHandlers,
+    defineHandlers({
+      "return.refund_requested": createReturnRefundHandler(
+        async ({ platform, now }) => (await createCommerceConfig({ platform }).get(now)).payments,
+      ),
+      // No `allowPrivate` on the Worker: the delivery guard always checks resolved addresses.
+      webhook: createDeliverWebhook({ resolve: createDohResolver() }),
+    }),
+  )
+}
 
 function isConfigError(error: unknown): error is WorkerConfigError {
   return error instanceof WorkerConfigError
@@ -192,7 +197,9 @@ async function tick(kind: "scheduled" | "queue", env: WorkerEnv, now: number): P
   try {
     const config = readWorkerEnv(env)
     const platform = platformFor(env, config)
-    const counters = await runOutboxOnce(platform, JOB_HANDLERS, { now, limit: 20 })
+    const runtime = agentRuntimeFromEnv(config)
+    await runAgentCronTick(platform, runtime, now)
+    const counters = await runOutboxOnce(platform, jobHandlers(runtime), { now, limit: 20 })
     if (kind === "queue") return
     const commerce = createCommerceConfig({ platform, publicUrl: config.OPENMERS_PUBLIC_URL })
     await runMaintenanceOnce(platform, { now, payments: (await commerce.get(now)).payments })

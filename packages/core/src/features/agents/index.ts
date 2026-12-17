@@ -1,6 +1,27 @@
 export { type CreateAgentInput, createAgent } from "./create"
+export { matchesCron, utcMinuteKey } from "./cron"
 export { deleteAgent } from "./delete"
-export { findAgentRow, getAgent, listAgents, listAgentsByChannel, toAgent } from "./read"
+export {
+  type AgentRow,
+  findAgentRow,
+  getAgent,
+  listAgents,
+  listAgentsByChannel,
+  toAgent,
+} from "./read"
+export {
+  type AgentRun,
+  type AgentRunStatus,
+  type AgentRunTrigger,
+  findAgentRowById,
+  findAgentRun,
+  listAgentRuns,
+  listDueCronAgents,
+  startAgentRun,
+  startCronAgentRuns,
+  startEventAgentRuns,
+  updateAgentRun,
+} from "./runs"
 export { AGENT_TEMPLATES, type AgentTemplate, findAgentTemplate } from "./templates"
 export { AGENT_TOOL_NAMES, isKnownAgentTool } from "./toolNames"
 export type {

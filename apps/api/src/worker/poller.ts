@@ -38,6 +38,8 @@ export type PollerOptions = {
   payments?: (now: number) => Promise<Pick<PaymentRegistry, "all">>
   /** A tick error does not crash the process; it is reported and the next tick is awaited. */
   onError?: (error: unknown) => void
+  /** Extra per-tick work (agent cron triggers); runs even when the outbox batch is empty. */
+  onTick?: (now: number) => Promise<void>
 }
 
 export type Poller = {
@@ -68,6 +70,7 @@ export function createPoller(opts: PollerOptions): Poller {
 
   async function round(): Promise<OutboxRunCounters> {
     const at = now()
+    await opts.onTick?.(at)
     const counters = await runOutboxOnce(opts.platform, opts.handlers, { now: at, limit })
     if (lastMaintenanceAt === undefined || at - lastMaintenanceAt >= maintenanceEveryMs) {
       lastMaintenanceAt = at

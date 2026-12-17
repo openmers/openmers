@@ -26,6 +26,17 @@ export type Agent = {
   updatedAt: number
 }
 
+export type AgentRun = {
+  publicId: string
+  trigger: "manual" | "schedule" | "event"
+  periodKey: string | null
+  status: "running" | "done" | "failed" | "awaiting_approval"
+  sessionId: string | null
+  summary: string | null
+  startedAt: number
+  finishedAt: number | null
+}
+
 export type AgentTemplate = {
   key: string
   name: string

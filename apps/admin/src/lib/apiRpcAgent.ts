@@ -93,5 +93,9 @@ export const agentRpc = {
     create: procedure(["admin", "agents", "create"], agents.create),
     update: procedure(["admin", "agents", "update"], agents.update),
     delete: procedure(["admin", "agents", "delete"], agents.delete),
+    run: procedure(["admin", "agents", "run"], agents.run),
+    runs: {
+      list: procedure(["admin", "agents", "runs", "list"], agents.runs.list),
+    },
   },
 }

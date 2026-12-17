@@ -34,6 +34,12 @@ export const workerEnvSchema = z.object({
   OPENMERS_EXTERNAL_TAX_URL: z.string().url().optional(),
   /** Bearer token for the external tax endpoint; never logged. */
   OPENMERS_EXTERNAL_TAX_TOKEN: z.string().min(1).optional(),
+  /** Admin agent LLM endpoint; unset = agent off (cron/event runs stay queued). */
+  OPENMERS_LLM_BASE_URL: z.string().url().optional(),
+  OPENMERS_LLM_API_KEY: z.string().min(1).optional(),
+  OPENMERS_LLM_MODEL: z.string().min(1).optional(),
+  OPENMERS_LLM_REASONING_EFFORT: z.enum(["low", "high", "max"]).default("high"),
+  AGENT_MODELS: z.string().optional(),
 })
 
 export type WorkerConfig = z.infer<typeof workerEnvSchema>

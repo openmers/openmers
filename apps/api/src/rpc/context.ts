@@ -1,4 +1,4 @@
-import type { AdminAccess } from "@openmers/contract"
+import { type AdminAccess, RpcError } from "@openmers/contract"
 import type { Context } from "hono"
 import { createMiddleware } from "hono/factory"
 import type { AppEnv } from "../http/env"
@@ -38,8 +38,18 @@ export function adminContext(access: AdminAccess) {
   return createMiddleware<RpcEnv>(async (c, next) => {
     const context = { ...c.var.apiContext, resHeaders: new Headers() }
     const ctx = buildRequestCtx({ ...context, api: "admin" })
-    const path = c.req.path.split("/").filter(Boolean).slice(1)
-    const guard = await guardAdmin({ context, ctx, path, procedure: { access } })
+    const internal = context.internalAdmin
+    let guard: Awaited<ReturnType<typeof guardAdmin>>
+    if (internal) {
+      if (access !== "session" && !internal.permissions.has(access)) throw new RpcError("FORBIDDEN")
+      guard = {
+        actor: { type: "admin", id: internal.id, permissions: internal.permissions },
+        admin: internal,
+      }
+    } else {
+      const path = c.req.path.split("/").filter(Boolean).slice(1)
+      guard = await guardAdmin({ context, ctx, path, procedure: { access } })
+    }
     c.set("rpc", {
       ...context,
       ctx: { ...ctx, actor: guard.actor },

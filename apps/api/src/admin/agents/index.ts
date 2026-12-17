@@ -1,15 +1,19 @@
-import { contract } from "@openmers/contract"
+import { contract, RpcError } from "@openmers/contract"
 import {
   AGENT_TEMPLATES,
   createAgent,
   deleteAgent,
+  findAgentRow,
   getAgent,
+  listAgentRuns,
   listAgents,
+  startAgentRun,
   updateAgent,
 } from "@openmers/core"
 import { Hono } from "hono"
 import { fromContract, guardOf } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
+import { executeAgentRun, runView } from "./run"
 
 const shape = contract.admin.agents
 const templates = guardOf(shape.templates)
@@ -18,6 +22,8 @@ const get = fromContract(shape.get)
 const create = fromContract(shape.create)
 const update = fromContract(shape.update)
 const remove = fromContract(shape.delete)
+const run = fromContract(shape.run)
+const runsList = fromContract(shape.runs.list)
 
 /** Admin agents (`/rpc/admin/agents/*`): templates catalog and channel-scoped agent configuration. */
 export const agentsRoutes = new Hono<RpcEnv>()
@@ -35,4 +41,23 @@ export const agentsRoutes = new Hono<RpcEnv>()
   .post("/delete", remove.guard, remove.input, async (c) => {
     const result = await deleteAgent(c.var.rpc.ctx, c.req.valid("json").publicId)
     return c.json({ ok: true as const, ...result }, 200)
+  })
+  .post("/run", run.guard, run.input, async (c) => {
+    const rpc = c.var.rpc
+    const runtime = rpc.agent
+    if (!runtime) throw new RpcError("CONFLICT", { message: "agent is not configured" })
+    const row = await findAgentRow(rpc.ctx, c.req.valid("json").publicId)
+    if (!row) throw new RpcError("NOT_FOUND", { message: "agent not found" })
+    const started = await startAgentRun(rpc.platform, row.id, "manual", null, Date.now())
+    if (!started) throw new RpcError("CONFLICT", { message: "agent is disabled" })
+    const finished = await executeAgentRun(rpc, row, started, runtime)
+    return c.json(runView(finished), 200)
+  })
+  .post("/runs/list", runsList.guard, runsList.input, async (c) => {
+    const rpc = c.var.rpc
+    const input = c.req.valid("json")
+    const row = await findAgentRow(rpc.ctx, input.publicId)
+    if (!row) throw new RpcError("NOT_FOUND", { message: "agent not found" })
+    const items = await listAgentRuns(rpc.platform, row.id, input.limit ?? 20)
+    return c.json({ items: items.map(runView) }, 200)
   })

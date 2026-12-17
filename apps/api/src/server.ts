@@ -16,6 +16,7 @@ import {
   logError,
   unconsumedEventHandlers,
 } from "@openmers/core"
+import { agentEventHandlers, runAgentCronTick } from "./admin/agents/triggers"
 import { createApp } from "./app"
 import { runBootCompatibilityCheck } from "./boot/compat"
 import { createCommerceConfig } from "./commerce/config"
@@ -67,11 +68,16 @@ const commerce = createCommerceConfig({
   externalTax: httpExternalTaxPort() ?? fakeExternalTaxPort(),
 })
 
+const agentRuntime = agentRuntimeFromEnv(env)
 // Handlers arrive with their own features; unregistered topics become `failed`.
 const poller = createPoller({
   platform,
   payments: async (now) => (await commerce.get(now)).payments,
+  onTick: async (now) => {
+    await runAgentCronTick(platform, agentRuntime, now)
+  },
   handlers: composeJobHandlers(
+    agentEventHandlers(agentRuntime),
     catalogIndexHandlers,
     createNotifyHandlers({
       email: notifyEmail?.email,
@@ -114,7 +120,7 @@ const app = createApp({
   authSecret: env.OPENMERS_AUTH_SECRET,
   publicUrl: env.OPENMERS_PUBLIC_URL,
   localStorage: local,
-  agent: agentRuntimeFromEnv(env),
+  agent: agentRuntime,
   notify: notifyEmail,
   webhookAllowPrivate: env.OPENMERS_WEBHOOK_ALLOW_PRIVATE,
   behindCloudflare: env.OPENMERS_BEHIND_CLOUDFLARE,

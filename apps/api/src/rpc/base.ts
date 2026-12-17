@@ -1,5 +1,6 @@
 import { RpcError } from "@openmers/contract"
 import {
+  type AdminActor,
   type ApiSurface,
   buildCtx,
   ChannelError,
@@ -72,6 +73,8 @@ export type ApiInitialContext = {
   cacheParams: CacheParams
   /** Headers (renewed session cookies, `cache-control`) the route copies onto its response. */
   resHeaders?: Headers
+  /** Server-only actor for background agent runs; never read from a request header. */
+  internalAdmin?: AdminActor
 }
 
 export type ApiContext = ApiInitialContext & {

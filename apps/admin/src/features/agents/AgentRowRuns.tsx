@@ -1,0 +1,35 @@
+import { Badge, Text } from "@openmers/ui"
+import { useQuery } from "@tanstack/react-query"
+import { rpc } from "../../lib/api"
+import type { AgentRun } from "./types"
+
+const STATUS_COLOR: Record<AgentRun["status"], "green" | "red" | "orange" | "grey"> = {
+  running: "orange",
+  done: "green",
+  failed: "red",
+  awaiting_approval: "orange",
+}
+
+/** Latest run of one agent, shown as a small status line under its row. */
+export function AgentRowRuns({ agentId }: { agentId: string }) {
+  const runs = useQuery({
+    ...rpc.admin.agents.runs.list.queryOptions({ input: { publicId: agentId, limit: 1 } }),
+  })
+  const latest = runs.data?.items[0]
+  if (!latest) return null
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Text size="small" className="text-muted-foreground">
+        Last run:
+      </Text>
+      <Badge color={STATUS_COLOR[latest.status]} size="2xsmall">
+        {latest.status}
+      </Badge>
+      {latest.summary ? (
+        <Text size="small" className="max-w-80 truncate text-muted-foreground">
+          {latest.summary}
+        </Text>
+      ) : null}
+    </div>
+  )
+}

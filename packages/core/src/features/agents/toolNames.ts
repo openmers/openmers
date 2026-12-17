@@ -4,7 +4,7 @@ export const AGENT_TOOL_NAMES: readonly string[] = `
   admins_get admins_list agent_drafts_list agent_drafts_recover
   agent_drafts_recoverable agent_memory_create agent_memory_delete agent_memory_list
   agent_memory_update agent_usage_get agent_usage_set_limit agents_create
-  agents_delete agents_get agents_list agents_templates
+  agents_delete agents_get agents_list agents_run agents_runs agents_templates
   agents_update apiKeys_create apiKeys_list apiKeys_revoke
   apps_installPrivate apps_list apps_resumeWebhooks apps_sessionToken
   apps_uninstall audit_list backInStock_settings_get backInStock_settings_update

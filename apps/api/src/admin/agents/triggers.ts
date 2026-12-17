@@ -1,0 +1,82 @@
+import {
+  defineHandlers,
+  type JobContext,
+  type JobHandlers,
+  type OutboxJob,
+  type Platform,
+  startCronAgentRuns,
+  startEventAgentRuns,
+} from "@openmers/core"
+import type { AgentRuntime } from "../../features/agent/runtime"
+import { backgroundAdminContext } from "../../rpc/background"
+import { executeAgentRun } from "./run"
+
+// Existing outbox events wired to event-triggered agents. `cart.abandoned` and `low_stock` are
+// template placeholders with no producer; they stay unwired until such events are emitted.
+export const AGENT_EVENT_TOPICS = ["order.placed", "stock.low", "cart.reminder"] as const
+
+async function executeStarted(
+  platform: Platform,
+  runtime: AgentRuntime | undefined,
+  now: number,
+  started: Awaited<ReturnType<typeof startCronAgentRuns>>,
+): Promise<number> {
+  if (!runtime) return 0
+  let count = 0
+  for (const { agent, run } of started) {
+    const context = await backgroundAdminContext(platform, {
+      adminUserId: agent.createdBy,
+      channelId: agent.channelId,
+      now,
+    })
+    if (!context) continue
+    await executeAgentRun(context, agent, run, runtime)
+    count += 1
+  }
+  return count
+}
+
+/** Starts runs for cron agents matching the current UTC minute and executes them when a runtime exists. */
+export async function runAgentCronTick(
+  platform: Platform,
+  runtime: AgentRuntime | undefined,
+  now: number,
+): Promise<number> {
+  const started = await startCronAgentRuns(platform, now)
+  return executeStarted(platform, runtime, now, started)
+}
+
+/** Starts runs for enabled event agents subscribed to one outbox event and executes them. */
+export async function handleAgentEvent(
+  platform: Platform,
+  runtime: AgentRuntime | undefined,
+  input: { event: string; jobPublicId: string; payload: Record<string, unknown>; now: number },
+): Promise<number> {
+  const channel = input.payload.channel
+  const channelId = typeof channel === "number" ? channel : undefined
+  const started = await startEventAgentRuns(platform, {
+    event: input.event,
+    jobPublicId: input.jobPublicId,
+    now: input.now,
+    channelId,
+  })
+  return executeStarted(platform, runtime, input.now, started)
+}
+
+/** Outbox handlers for the existing domain events event-triggered agents can subscribe to. */
+export function agentEventHandlers(runtime?: AgentRuntime): JobHandlers {
+  const handlers = Object.fromEntries(
+    AGENT_EVENT_TOPICS.map((event) => [
+      event,
+      async (job: OutboxJob, ctx: JobContext) => {
+        await handleAgentEvent(ctx.platform, runtime, {
+          event,
+          jobPublicId: job.publicId,
+          payload: job.payload,
+          now: ctx.now,
+        })
+      },
+    ]),
+  )
+  return defineHandlers(handlers)
+}

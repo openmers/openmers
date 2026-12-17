@@ -17,6 +17,8 @@ export const EXPECTED_TOOL_NAMES = [
   "agents_delete",
   "agents_get",
   "agents_list",
+  "agents_run",
+  "agents_runs",
   "agents_templates",
   "agents_update",
   "apiKeys_create",

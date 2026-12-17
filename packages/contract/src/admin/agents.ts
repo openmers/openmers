@@ -127,6 +127,41 @@ export const adminAgentsUpdate = adminProcedure("agent:use")
   )
   .output(agentSchema)
 
+const runStatusSchema = z.enum(["running", "done", "failed", "awaiting_approval"])
+
+const runSchema = z.object({
+  publicId: z.string(),
+  trigger: z.enum(["manual", "schedule", "event"]),
+  periodKey: z.string().nullable(),
+  status: runStatusSchema,
+  sessionId: z.string().nullable(),
+  summary: z.string().nullable(),
+  startedAt: z.number().int(),
+  finishedAt: z.number().int().nullable(),
+})
+
+export const adminAgentsRun = adminProcedure("agent:use")
+  .meta(
+    agentTool({
+      name: "agents_run",
+      risk: "write",
+      summary: "Start one manual run of an agent in the current channel.",
+    }),
+  )
+  .input(z.object({ publicId: id }))
+  .output(runSchema)
+
+export const adminAgentsRunsList = adminProcedure("agent:use")
+  .meta(
+    agentTool({
+      name: "agents_runs",
+      risk: "read",
+      summary: "List the latest runs of an agent in the current channel.",
+    }),
+  )
+  .input(z.object({ publicId: id, limit: z.number().int().min(1).max(20).optional() }))
+  .output(z.object({ items: z.array(runSchema) }))
+
 export const adminAgentsDelete = adminProcedure("agent:use")
   .meta(
     agentTool({
@@ -145,4 +180,6 @@ export const adminAgents = {
   create: adminAgentsCreate,
   update: adminAgentsUpdate,
   delete: adminAgentsDelete,
+  run: adminAgentsRun,
+  runs: { list: adminAgentsRunsList },
 }

@@ -1,9 +1,10 @@
 import { Badge, Button, Switch, Text, toast } from "@openmers/ui"
-import { useMutation } from "@tanstack/react-query"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { AgentForm } from "./AgentForm"
+import { AgentRowRuns } from "./AgentRowRuns"
 import { type Agent, triggerSummary } from "./types"
 
 type Props = {
@@ -42,6 +43,7 @@ function AgentRow({
   onCloseEdit: () => void
   onChanged: () => void
 }) {
+  const queryClient = useQueryClient()
   const toggle = useMutation({
     mutationFn: (enabled: boolean) =>
       rpc.admin.agents.update({ publicId: agent.publicId, enabled }),
@@ -55,6 +57,17 @@ function AgentRow({
     mutationFn: () => rpc.admin.agents.delete({ publicId: agent.publicId }),
     onSuccess: () => {
       toast.success("Agent deleted")
+      onChanged()
+    },
+    onError: (error) => toast.error(toApiError(error).message),
+  })
+  const run = useMutation({
+    mutationFn: () => rpc.admin.agents.run({ publicId: agent.publicId }),
+    onSuccess: () => {
+      toast.success("Agent run started")
+      void queryClient.invalidateQueries({
+        queryKey: rpc.admin.agents.runs.list.key({ input: { publicId: agent.publicId } }),
+      })
       onChanged()
     },
     onError: (error) => toast.error(toApiError(error).message),
@@ -90,6 +103,7 @@ function AgentRow({
         <Text size="small" className="text-muted-foreground">
           {agent.allowedTools.length} allowed tool{agent.allowedTools.length === 1 ? "" : "s"}
         </Text>
+        <AgentRowRuns agentId={agent.publicId} />
       </div>
       <div className="flex items-center gap-2">
         <Switch
@@ -98,6 +112,16 @@ function AgentRow({
           disabled={toggle.isPending}
           onCheckedChange={(enabled) => toggle.mutate(enabled)}
         />
+        <Button
+          type="button"
+          size="small"
+          variant="secondary"
+          isLoading={run.isPending}
+          disabled={!agent.enabled}
+          onClick={() => run.mutate()}
+        >
+          Run now
+        </Button>
         <Button type="button" size="small" variant="secondary" onClick={onEdit}>
           Edit
         </Button>
