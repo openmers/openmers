@@ -21,7 +21,7 @@ export async function listApprovedComments(
 ): Promise<{ items: PublicBlogComment[] }> {
   const db = platform.db
   await assertBlogCommentsEnabled(db, input.channelId)
-  const postId = await livePostId(db, input.channelId, input.postId, input.now ?? Date.now())
+  const postId = (await livePostId(db, input.channelId, input.postId, input.now ?? Date.now())).id
   const rows = await db
     .select({
       id: blogComments.publicId,

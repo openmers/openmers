@@ -25,6 +25,7 @@ export const posts = sqliteTable(
     authorName: text("author_name"),
     coverMediaId: integer("cover_media_id").references(() => media.id),
     robots: text("robots"),
+    commentsEnabled: integer("comments_enabled", { mode: "boolean" }).notNull().default(true),
     version: integer("version").notNull().default(0),
     deletedAt: integer("deleted_at"),
     createdAt: createdAt(),

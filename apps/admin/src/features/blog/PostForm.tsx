@@ -10,6 +10,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Switch,
 } from "@openmers/ui"
 import type { FormEvent, ReactNode } from "react"
 import { type ChannelOption, ChannelsField } from "../channels/ChannelsField"
@@ -113,6 +114,15 @@ export function PostForm({
                 placeholder="noindex, nofollow"
                 onChange={(event) => onChange({ ...values, robots: event.target.value })}
               />
+            </div>
+            <div className="flex items-center gap-2">
+              <Switch
+                id="commentsEnabled"
+                aria-label="Allow comments"
+                checked={values.commentsEnabled}
+                onCheckedChange={(commentsEnabled) => onChange({ ...values, commentsEnabled })}
+              />
+              <Label htmlFor="commentsEnabled">Allow comments</Label>
             </div>
           </div>
 

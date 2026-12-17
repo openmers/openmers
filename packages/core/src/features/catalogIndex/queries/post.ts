@@ -52,6 +52,7 @@ export type ShopPost = {
   robots: string | null
   slug: string
   authorName: string | null
+  commentsEnabled: boolean
   publishedAt: number
   updatedAt: number
   tags: ShopPostTag[]
@@ -142,6 +143,7 @@ export async function getShopPost(
         publicId: posts.publicId,
         robots: posts.robots,
         authorName: posts.authorName,
+        commentsEnabled: posts.commentsEnabled,
         publishedAt: posts.publishedAt,
         updatedAt: posts.updatedAt,
         coverKey: media.key,
@@ -192,6 +194,7 @@ export async function getShopPost(
     robots: row.robots,
     slug: display.slug,
     authorName: row.authorName,
+    commentsEnabled: row.commentsEnabled,
     publishedAt: row.publishedAt,
     updatedAt: row.updatedAt,
     tags: await tagsOfPost(db, row.id, ctx.lang, fallback),

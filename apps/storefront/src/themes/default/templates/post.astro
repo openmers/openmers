@@ -95,6 +95,8 @@ const jsonLd = jsonLdScript(
       set:html={post.html}
     />
   </article>
-  {comments && <BlogComments postId={post.id} comments={comments} />}
+  {comments && (
+    <BlogComments postId={post.id} comments={comments} commentsEnabled={post.commentsEnabled} />
+  )}
   <script type="application/ld+json" set:html={jsonLd} />
 </Layout>

@@ -55,6 +55,8 @@ export type PostPatch = {
   robots?: string | null
   /** Cover media `public_id`; `null` clears it and omitted keeps the stored cover. */
   coverMediaId?: string | null
+  /** Whether readers may submit comments; omitted keeps the stored value. */
+  commentsEnabled?: boolean
 }
 
 export type CreatePostInput = {
@@ -65,6 +67,8 @@ export type CreatePostInput = {
   robots?: string | null
   /** Cover media `public_id`; `null` means no cover. */
   coverMediaId?: string | null
+  /** Whether readers may submit comments; defaults to true. */
+  commentsEnabled?: boolean
   translations: readonly PostTranslationInput[]
 }
 
@@ -96,6 +100,8 @@ export type PostDetail = {
   robots: string | null
   /** Cover media `public_id`, `null` when unset. */
   coverMediaId: string | null
+  /** Whether readers may submit comments on this post. */
+  commentsEnabled: boolean
   /** Ready URL of the cover; `null` when unset or the media row is gone. */
   cover: PostCover | null
   translations: PostTranslation[]

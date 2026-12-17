@@ -29,6 +29,7 @@ export type PostModel = {
   seoDescription: string | null
   robots: string | null
   authorName: string | null
+  commentsEnabled: boolean
   publishedAt: number
   updatedAt: number
   tags: PostTagLinkModel[]
@@ -63,6 +64,7 @@ export function toPost(post: Post, lang: string, defaultLang: string): PostModel
     seoDescription: post.seoDescription,
     robots: post.robots,
     authorName: post.authorName,
+    commentsEnabled: post.commentsEnabled,
     publishedAt: post.publishedAt,
     updatedAt: post.updatedAt,
     tags: post.tags.map((tag) => tagLink(tag, lang, defaultLang)),

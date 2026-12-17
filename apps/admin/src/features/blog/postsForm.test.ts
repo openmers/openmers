@@ -18,6 +18,7 @@ const detail: PostDetail = {
   authorName: "Ada",
   robots: null,
   coverMediaId: "med_1",
+  commentsEnabled: true,
   cover: { url: "https://media.test/public/cover.jpg" },
   translations: [
     {

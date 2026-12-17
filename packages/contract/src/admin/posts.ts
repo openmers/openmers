@@ -40,6 +40,8 @@ export const postCreateInputSchema = z.object({
   robots: z.string().max(200).nullish(),
   /** Cover media `public_id`; must be a public image of the same channel. */
   coverMediaId: z.string().trim().min(1).max(64).nullable().optional(),
+  /** Whether readers may submit comments on this post; defaults to true. */
+  commentsEnabled: z.boolean().optional(),
   translations: translationsSchema,
 })
 
@@ -54,6 +56,7 @@ export const postUpdateInputSchema = z.object({
     robots: z.string().max(200).nullish(),
     /** `null` clears the cover; omitted keeps it. */
     coverMediaId: z.string().trim().min(1).max(64).nullable().optional(),
+    commentsEnabled: z.boolean().optional(),
   }),
 })
 
@@ -89,6 +92,8 @@ const postDetailSchema = z.object({
   robots: z.string().nullable(),
   /** Cover media `public_id`, `null` when unset. */
   coverMediaId: z.string().nullable(),
+  /** Whether readers may submit comments on this post. */
+  commentsEnabled: z.boolean(),
   /** Ready URL for the cover preview; `null` when unset or the media is gone. */
   cover: shopCover.nullable(),
   translations: z.array(storedTranslationSchema),

@@ -31,6 +31,7 @@ export type PostFormValues = {
   robots: string
   /** Cover media `public_id`; empty means no cover. */
   coverMediaId: string
+  commentsEnabled: boolean
 }
 
 export type PostField =
@@ -40,6 +41,7 @@ export type PostField =
   | "authorName"
   | "robots"
   | "coverMediaId"
+  | "commentsEnabled"
 export type PostErrors = Partial<Record<PostField | "form", string>>
 
 /** A stored set plus every offered language, existing languages first and never dropped. */
@@ -89,6 +91,7 @@ export function emptyPost(languages: readonly string[]): PostFormValues {
     authorName: "",
     robots: "",
     coverMediaId: "",
+    commentsEnabled: true,
   }
 }
 
@@ -126,6 +129,7 @@ export function toPostValues(detail: PostDetail, languages: readonly string[]): 
     authorName: detail.authorName ?? "",
     robots: detail.robots ?? "",
     coverMediaId: detail.coverMediaId ?? "",
+    commentsEnabled: detail.commentsEnabled,
   }
 }
 
@@ -163,6 +167,7 @@ export function buildPostCreate(values: PostFormValues): {
     authorName: orNull(values.authorName),
     robots: orNull(values.robots),
     coverMediaId: coverOrNull(values.coverMediaId),
+    commentsEnabled: values.commentsEnabled,
     translations: translations(values),
   }
   const result = postCreateInputSchema.safeParse(input)
@@ -183,6 +188,7 @@ export function buildPostUpdate(
       authorName: orNull(values.authorName),
       robots: orNull(values.robots),
       coverMediaId: coverOrNull(values.coverMediaId),
+      commentsEnabled: values.commentsEnabled,
     },
   }
   const result = postUpdateInputSchema.safeParse(input)

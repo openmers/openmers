@@ -70,6 +70,9 @@ export async function updatePost(
   if (input.patch.status !== undefined) patch.status = input.patch.status
   if (input.patch.authorName !== undefined) patch.authorName = input.patch.authorName
   if (input.patch.robots !== undefined) patch.robots = input.patch.robots
+  if (input.patch.commentsEnabled !== undefined) {
+    patch.commentsEnabled = input.patch.commentsEnabled
+  }
   if (input.patch.coverMediaId !== undefined) {
     patch.coverMediaId =
       input.patch.coverMediaId === null

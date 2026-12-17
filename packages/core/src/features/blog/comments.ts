@@ -63,7 +63,7 @@ export async function livePostId(
   now: number,
 ) {
   const [row] = await db
-    .select({ id: posts.id })
+    .select({ id: posts.id, commentsEnabled: posts.commentsEnabled })
     .from(posts)
     .innerJoin(
       postChannels,
@@ -79,7 +79,7 @@ export async function livePostId(
     )
     .limit(1)
   if (!row) throw new BlogCommentError("NOT_FOUND", "post not found")
-  return row.id
+  return row
 }
 function clean(value: string | null | undefined, field: string, max: number, required: boolean) {
   const v = stripHtml(value ?? "")
@@ -116,7 +116,11 @@ export async function submitComment(
   if (authorEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(authorEmail)) {
     throw new BlogCommentError("INVALID_INPUT", "authorEmail is invalid")
   }
-  const postId = await livePostId(db, input.channelId, input.postId, now)
+  const post = await livePostId(db, input.channelId, input.postId, now)
+  if (!post.commentsEnabled) {
+    throw new BlogCommentError("APP_DISABLED", "blog comments are closed for this post")
+  }
+  const postId = post.id
   const status = isSpamComment(body, input.honeypot) ? "spam" : "pending"
   const id = await insertWithPublicId(
     platform,

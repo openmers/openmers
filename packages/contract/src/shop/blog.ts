@@ -21,6 +21,7 @@ export const shopPost = z.object({
   robots: z.string().nullable(),
   slug: z.string(),
   authorName: z.string().nullable(),
+  commentsEnabled: z.boolean(),
   publishedAt: z.number().int(),
   updatedAt: z.number().int(),
   tags: z.array(shopPostTag),

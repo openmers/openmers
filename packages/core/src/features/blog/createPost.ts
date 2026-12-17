@@ -52,6 +52,7 @@ export async function createPost(
           authorName: input.authorName ?? null,
           robots: input.robots ?? null,
           coverMediaId,
+          commentsEnabled: input.commentsEnabled ?? true,
           version: 0,
           createdAt: ctx.now,
           updatedAt: ctx.now,

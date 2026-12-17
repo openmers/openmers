@@ -87,6 +87,7 @@ export async function getPost(
     authorName: row.authorName ?? null,
     robots: row.robots,
     coverMediaId: storedCover?.publicId ?? null,
+    commentsEnabled: row.commentsEnabled,
     cover,
     translations: translations.map((entry) => ({
       lang: entry.lang,

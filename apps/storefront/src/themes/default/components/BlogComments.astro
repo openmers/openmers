@@ -4,8 +4,9 @@ import type { BlogCommentsModel } from "../../../lib/blogComments"
 type Props = {
   postId: string
   comments: BlogCommentsModel
+  commentsEnabled: boolean
 }
-const { postId, comments } = Astro.props
+const { postId, comments, commentsEnabled } = Astro.props
 ---
 
 <section class="mt-12 border-t border-border pt-8">
@@ -24,6 +25,7 @@ const { postId, comments } = Astro.props
   ) : (
     <p class="mb-8 text-sm text-muted-foreground">No comments yet.</p>
   )}
+  {commentsEnabled ? (
   <form method="post" class="flex max-w-xl flex-col gap-3">
     <input type="hidden" name="action" value="blogComment" />
     <input type="hidden" name="postId" value={postId} />
@@ -46,4 +48,7 @@ const { postId, comments } = Astro.props
       Post comment
     </button>
   </form>
+  ) : (
+    <p class="text-sm text-muted-foreground">Comments are closed for this post.</p>
+  )}
 </section>

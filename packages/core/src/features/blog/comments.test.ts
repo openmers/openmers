@@ -5,6 +5,8 @@ import { BlogCommentError, moderateBlogComment, submitComment } from "./comments
 import { listApprovedComments, listBlogComments } from "./commentsList"
 import { getBlogCommentsSettings, setBlogCommentsEnabled } from "./commentsSettings"
 import { createPost } from "./createPost"
+import { getPost } from "./getPost"
+import { updatePost } from "./updatePost"
 
 const actor = { type: "admin" as const, id: 1 }
 
@@ -131,6 +133,32 @@ describeOnTargets("blog comments", (getDb) => {
         now: NOW,
       }),
     ).rejects.toMatchObject({ code: "NOT_FOUND" })
+  })
+
+  it("closes comments per post: closed rejects, open accepts, default is true", async () => {
+    const { s, postId } = await setup(getDb)
+    expect((await getPost(s.ctx, postId))?.commentsEnabled).toBe(true)
+    await setBlogCommentsEnabled(s.p, s.channelA.id, true, NOW, actor)
+    await updatePost(s.ctx, {
+      publicId: postId,
+      version: 0,
+      patch: { commentsEnabled: false },
+    })
+    expect((await getPost(s.ctx, postId))?.commentsEnabled).toBe(false)
+    await expect(
+      submitComment(s.p, { channelId: s.channelA.id, postId, authorName: "Ada", body: "Hi" }, NOW),
+    ).rejects.toMatchObject({ code: "APP_DISABLED" })
+    await updatePost(s.ctx, {
+      publicId: postId,
+      version: 1,
+      patch: { commentsEnabled: true },
+    })
+    const created = await submitComment(
+      s.p,
+      { channelId: s.channelA.id, postId, authorName: "Ada", body: "Hi" },
+      NOW,
+    )
+    expect(created.status).toBe("pending")
   })
 
   it("queues one comment notice for pending comments, none for spam or with notify off", async () => {
