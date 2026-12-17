@@ -78,6 +78,10 @@ export async function handleQuickOrderPage(
 ): Promise<QuickOrderPageResult> {
   const info = await getChannelInfo()
   Astro.response.headers.set("cache-control", "no-store")
+  if (info.type !== "b2b" && info.type !== "hybrid") {
+    Astro.response.status = 404
+    return { view: "missing", lang: info.defaultLang, defaultLang: info.defaultLang }
+  }
   const resolved = resolveSearchLang(Astro.params.lang, info)
   if (resolved === null) {
     Astro.response.status = 404

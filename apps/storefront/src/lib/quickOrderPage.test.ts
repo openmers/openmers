@@ -1,6 +1,30 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import type { ShopClient } from "./api"
-import { quickOrderPath, resultMessage, runQuickOrder } from "./quickOrderPage"
+import {
+  handleQuickOrderPage,
+  type QuickOrderPageContext,
+  quickOrderPath,
+  resultMessage,
+  runQuickOrder,
+} from "./quickOrderPage"
+
+const channel = vi.hoisted(() => ({
+  info: { code: "main", type: "b2c", defaultLang: "en", langs: ["en"] },
+}))
+
+vi.mock("./api", () => ({
+  createShopApi: () => ({}),
+  getChannelInfo: async () => channel.info,
+}))
+
+function context(): QuickOrderPageContext {
+  return {
+    request: new Request("https://shop.test/quick-order"),
+    url: new URL("https://shop.test/quick-order"),
+    params: {},
+    response: { status: 200, headers: new Headers() },
+  }
+}
 
 const client = (addMany: (input: { csv: string }) => Promise<unknown>) =>
   ({ cart: { addMany } }) as unknown as ShopClient
@@ -37,6 +61,18 @@ describe("quick order page", () => {
       errors: [{ line: 2, message: "bad" }],
       failed: false,
     })
+  })
+
+  it.each([
+    ["b2c", 404, "missing"],
+    ["b2b", 200, "quickOrder"],
+    ["hybrid", 200, "quickOrder"],
+  ] as const)("gates the page by channel type: %s", async (type, status, view) => {
+    channel.info = { code: "main", type, defaultLang: "en", langs: ["en"] }
+    const Astro = context()
+    const result = await handleQuickOrderPage(Astro)
+    expect(Astro.response.status).toBe(status)
+    expect("view" in result ? result.view : "response").toBe(view)
   })
 
   it("turns an API failure into one notice", async () => {

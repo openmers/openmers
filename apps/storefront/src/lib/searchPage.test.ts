@@ -16,7 +16,7 @@ const api = vi.hoisted(() => ({
 
 vi.mock("./api", () => ({
   createShopApi: () => api,
-  getChannelInfo: async () => ({ defaultLang: "en", langs: ["en"] }),
+  getChannelInfo: async () => ({ type: "b2c", defaultLang: "en", langs: ["en"] }),
 }))
 
 const INFO = { defaultLang: "en", langs: ["en", "tr", "de"] }

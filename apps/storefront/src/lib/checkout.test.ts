@@ -4,7 +4,7 @@ import type { ShopClient } from "./api"
 import { runCheckoutAction, safeRedirectUrl } from "./checkout"
 import { checkoutPath, resolveCheckoutRoute } from "./checkoutRoutes"
 
-const INFO = { code: "default", defaultLang: "en", langs: ["en", "tr"] }
+const INFO = { code: "default", type: "b2c" as const, defaultLang: "en", langs: ["en", "tr"] }
 
 function form(entries: Record<string, string>): FormData {
   const data = new FormData()

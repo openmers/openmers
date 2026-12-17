@@ -8,7 +8,7 @@ const api = vi.hoisted(() => ({
 
 vi.mock("./api", () => ({
   createShopApi: () => api,
-  getChannelInfo: async () => ({ code: "main", defaultLang: "en", langs: ["en"] }),
+  getChannelInfo: async () => ({ code: "main", type: "b2c", defaultLang: "en", langs: ["en"] }),
 }))
 
 function post(path: string, entries: Record<string, string>): Request {

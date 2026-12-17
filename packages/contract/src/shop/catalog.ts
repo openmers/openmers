@@ -96,6 +96,7 @@ export const shopCatalog = {
   channelInfo: procedure.output(
     z.object({
       code: z.string(),
+      type: z.enum(["b2c", "b2b", "hybrid"]),
       defaultLang: z.string(),
       langs: z.array(z.string()),
       markets: z.array(

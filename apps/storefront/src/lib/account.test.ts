@@ -17,7 +17,7 @@ import { accountErrorMessage, accountStatusMessage, formatDeletionDate } from ".
 import type { ShopClient } from "./api"
 
 const EN = { lang: "en", defaultLang: "en" }
-const INFO = { code: "default", defaultLang: "en", langs: ["en", "tr"] }
+const INFO = { code: "default", type: "b2c" as const, defaultLang: "en", langs: ["en", "tr"] }
 
 function form(entries: Record<string, string>): FormData {
   const data = new FormData()
