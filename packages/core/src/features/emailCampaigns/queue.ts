@@ -1,8 +1,9 @@
-import { customerConsentState, customers, emailCampaigns } from "@openmers/db"
-import { and, eq, isNull, sql } from "drizzle-orm"
+import { emailCampaigns } from "@openmers/db"
+import { eq, sql } from "drizzle-orm"
 import { type Platform, sqlStatement } from "../../platform"
 import { enqueueStatement } from "../outbox"
 import { toCampaignView } from "./read"
+import { listCampaignRecipientEmails } from "./recipients"
 import { EmailCampaignError, type EmailCampaignView } from "./types"
 
 export const EMAIL_CAMPAIGN_SEND_EVENT = "email_campaign.send"
@@ -27,21 +28,8 @@ export async function queueCampaign(
   if (campaign.status !== "draft")
     throw new EmailCampaignError("INVALID_STATE", "only draft campaigns can be queued")
 
-  const recipients = await p.db
-    .select({ email: customers.email })
-    .from(customers)
-    .innerJoin(customerConsentState, eq(customerConsentState.customerId, customers.id))
-    .where(
-      and(
-        eq(customers.state, "active"),
-        isNull(customers.emailBouncedAt),
-        isNull(customers.mergedInto),
-        eq(customerConsentState.channel, "email"),
-        eq(customerConsentState.purpose, "marketing"),
-        eq(customerConsentState.status, "granted"),
-      ),
-    )
-    .orderBy(customers.id)
+  const emails = await listCampaignRecipientEmails(p)
+  const recipients = emails.map((email) => ({ email }))
 
   const statements = recipients.map((r) =>
     enqueueStatement(

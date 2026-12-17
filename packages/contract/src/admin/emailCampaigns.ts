@@ -76,6 +76,17 @@ export const adminCampaignsQueue = adminProcedure("customers:write")
   .input(z.object({ publicId: z.string().min(1) }))
   .output(z.object({ campaign: campaignSchema, queued: z.number().int() }))
 
+export const adminCampaignsPreview = adminProcedure("customers:read")
+  .meta(
+    agentTool({
+      risk: "read",
+      summary:
+        "Preview how many customers would receive a campaign and up to 10 sample addresses, using the queueing rule.",
+    }),
+  )
+  .input(z.object({ publicId: z.string().min(1) }))
+  .output(z.object({ count: z.number().int(), sample: z.array(z.string()) }))
+
 export const adminCampaigns = {
   list: adminCampaignsList,
   get: adminCampaignsGet,
@@ -83,4 +94,5 @@ export const adminCampaigns = {
   update: adminCampaignsUpdate,
   delete: adminCampaignsDelete,
   queue: adminCampaignsQueue,
+  preview: adminCampaignsPreview,
 }

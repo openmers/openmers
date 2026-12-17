@@ -14,6 +14,7 @@ describe("campaign agent tools", () => {
       "campaigns_create",
       "campaigns_update",
       "campaigns_delete",
+      "campaigns_preview",
       "campaigns_queue",
     ]) {
       expect(byName.has(name), name).toBe(true)
@@ -22,6 +23,7 @@ describe("campaign agent tools", () => {
     expect(byName.get("campaigns_update")?.risk).toBe("write")
     expect(byName.get("campaigns_delete")?.risk).toBe("destructive")
     expect(byName.get("campaigns_queue")?.risk).toBe("destructive")
+    expect(byName.get("campaigns_preview")?.risk).toBe("read")
   })
 
   it("requires publish permission for queueing and refuses risky auto-run", async () => {

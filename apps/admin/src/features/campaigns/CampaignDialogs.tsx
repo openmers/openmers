@@ -14,7 +14,7 @@ import {
   Textarea,
   toast,
 } from "@openmers/ui"
-import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
@@ -24,6 +24,10 @@ export function QueueButton({ campaign }: { campaign: Campaign }) {
   const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const preview = useQuery({
+    ...rpc.admin.campaigns.preview.queryOptions({ input: { publicId: campaign.publicId } }),
+    enabled: open,
+  })
   const queue = useMutation({
     mutationFn: () => rpc.admin.campaigns.queue({ publicId: campaign.publicId }),
     onSuccess: (result) => {
@@ -58,6 +62,26 @@ export function QueueButton({ campaign }: { campaign: Campaign }) {
               {campaign.name}
               ”. Sending is not performed yet.
             </FocusModalDescription>
+            {preview.isPending ? (
+              <p className="mt-3 text-sm text-muted-foreground">Loading recipients…</p>
+            ) : preview.error ? (
+              <Alert variant="error" className="mt-3">
+                {toApiError(preview.error).message}
+              </Alert>
+            ) : preview.data ? (
+              <div className="mt-3 flex flex-col gap-1 text-sm">
+                <p className="font-medium">
+                  {preview.data.count} recipient(s) will receive this email.
+                </p>
+                {preview.data.sample.length > 0 ? (
+                  <ul className="list-disc pl-5 text-muted-foreground">
+                    {preview.data.sample.map((email) => (
+                      <li key={email}>{email}</li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+            ) : null}
             {error ? (
               <Alert variant="error" className="mt-3">
                 {error}
@@ -70,7 +94,12 @@ export function QueueButton({ campaign }: { campaign: Campaign }) {
                 Cancel
               </Button>
             </FocusModalClose>
-            <Button type="button" isLoading={queue.isPending} onClick={() => queue.mutate()}>
+            <Button
+              type="button"
+              isLoading={queue.isPending}
+              disabled={!preview.data || preview.data.count === 0}
+              onClick={() => queue.mutate()}
+            >
               Queue send
             </Button>
           </FocusModalFooter>

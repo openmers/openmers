@@ -4,6 +4,7 @@ import {
   deleteCampaign,
   getCampaign,
   listCampaigns,
+  previewCampaignRecipients,
   queueCampaign,
   updateCampaign,
 } from "@openmers/core"
@@ -18,6 +19,7 @@ const create = fromContract(shape.create)
 const update = fromContract(shape.update)
 const remove = fromContract(shape.delete)
 const queue = fromContract(shape.queue)
+const preview = fromContract(shape.preview)
 
 /** Admin marketing e-mail campaigns (`/rpc/admin/campaigns/*`): draft CRUD and queueing. */
 export const campaignsRoutes = new Hono<RpcEnv>()
@@ -45,4 +47,7 @@ export const campaignsRoutes = new Hono<RpcEnv>()
       await queueCampaign(c.var.rpc.platform, c.req.valid("json").publicId, c.var.rpc.now),
       200,
     ),
+  )
+  .post("/preview", preview.guard, preview.input, async (c) =>
+    c.json(await previewCampaignRecipients(c.var.rpc.platform, c.req.valid("json").publicId), 200),
   )

@@ -1,5 +1,10 @@
+export {
+  type CampaignRecipientPreview,
+  previewCampaignRecipients,
+} from "./preview"
 export { EMAIL_CAMPAIGN_SEND_EVENT, type QueueCampaignResult, queueCampaign } from "./queue"
 export { getCampaign, listCampaigns, toCampaignView } from "./read"
+export { listCampaignRecipientEmails, RECIPIENT_SAMPLE_LIMIT } from "./recipients"
 export {
   CAMPAIGN_LIMITS,
   EmailCampaignError,

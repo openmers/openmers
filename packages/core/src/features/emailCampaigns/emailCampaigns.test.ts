@@ -7,6 +7,7 @@ import {
   EmailCampaignError,
   getCampaign,
   listCampaigns,
+  previewCampaignRecipients,
   queueCampaign,
   updateCampaign,
 } from "./index"
@@ -95,5 +96,48 @@ describe("email campaigns", () => {
     await expect(deleteCampaign(s.platform, created.publicId)).rejects.toMatchObject({
       code: "INVALID_STATE",
     })
+  })
+
+  it("previews recipient count and sample respecting consent and matching the queued count", async () => {
+    const s = await setup()
+    const consentedIds: number[] = []
+    for (let i = 0; i < 12; i++) {
+      const c = insertCustomer(s.conn, { channelIds: [s.channelId] })
+      grantMarketing(s, c.id)
+      consentedIds.push(c.id)
+    }
+    const notConsented = insertCustomer(s.conn, { channelIds: [s.channelId] })
+    const revoked = insertCustomer(s.conn, { channelIds: [s.channelId] })
+    grantMarketing(s, revoked.id)
+    s.conn
+      .prepare(
+        `UPDATE customer_consent_state SET status = 'withdrawn'
+         WHERE customer_id = ? AND channel = 'email' AND purpose = 'marketing'`,
+      )
+      .run(revoked.id)
+    expect(notConsented.id).toBeGreaterThan(0)
+
+    const created = await createCampaign(s.platform, {
+      name: "Sale",
+      subject: "Big sale",
+      body: "Hello there",
+      now: NOW,
+    })
+    const preview = await previewCampaignRecipients(s.platform, created.publicId)
+    expect(preview.count).toBe(consentedIds.length)
+    expect(preview.sample).toHaveLength(10)
+    for (const email of preview.sample) {
+      expect(email).toMatch(/@example\.com$/)
+    }
+    const excluded = s.conn
+      .prepare("SELECT public_id FROM customers WHERE id IN (?, ?)")
+      .all(notConsented.id, revoked.id) as { public_id: string }[]
+    for (const row of excluded) {
+      expect(preview.sample).not.toContain(`${row.public_id}@example.com`)
+    }
+
+    const queued = await queueCampaign(s.platform, created.publicId, NOW + 2)
+    expect(preview.count).toBe(queued.queued)
+    expect(queued.campaign.recipientCount).toBe(preview.count)
   })
 })
