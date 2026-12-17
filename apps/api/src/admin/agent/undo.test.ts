@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest"
 import { fakeProvider } from "../../features/agent/__testing__/fakeProvider"
 import type { AgentRuntime } from "../../features/agent/runtime"
+import { UNDO_WINDOW_MS } from "../../features/agent/tools/undo"
 import { addAdmin, closeAll, harness, type Json, OWNER, settle } from "./__testing__/harness"
 
 afterEach(closeAll)
@@ -133,5 +134,49 @@ describe("checkpoint undo", () => {
       .prepare("UPDATE agent_sessions SET status = 'awaiting_approval' WHERE public_id = ?")
       .run(session.id)
     expect((await h.call("agent/undo", { sessionId: session.id, messageSeq: 1 })).status).toBe(409)
+  })
+
+  it("skips calls older than the undo window and clears the undoable flag", async () => {
+    const slot: { current?: AgentRuntime["provider"] } = {}
+    const h = await harness(lateProvider(slot))
+    slot.current = fakeProvider([]).provider
+    const { body: session } = await h.call("agent/sessions/create", {})
+    const created = "pg_window_old"
+    slot.current = fakeProvider([
+      {
+        calls: [
+          [
+            "pages_create",
+            JSON.stringify({
+              publicId: created,
+              translations: [{ lang: "en", title: "Old page", slug: "old-page" }],
+            }),
+          ],
+        ],
+      },
+      { text: "Draft ready." },
+    ]).provider
+    await h.call("agent/send", { sessionId: session.id, text: "prepare page" })
+    const view = await settle(h.call, session.id)
+    expect(view.messages[0].undoable).toBe(true)
+
+    const old = Date.now() - UNDO_WINDOW_MS - 1000
+    h.sqlite.write
+      .prepare(
+        "UPDATE agent_tool_calls SET created_at = ? WHERE session_id = (SELECT id FROM agent_sessions WHERE public_id = ?)",
+      )
+      .run(old, session.id)
+    const aged = (await h.call("agent/sessions/get", { id: session.id })).body
+    expect(aged.messages[0].undoable).toBe(false)
+
+    const seq = view.messages[0].seq as number
+    const { body: result } = await h.call("agent/undo", { sessionId: session.id, messageSeq: seq })
+    expect(result).toEqual({
+      undone: 0,
+      skipped: [{ publicId: created, reason: "too old to undo" }],
+    })
+    expect((await h.call("pages/get", { publicId: created })).status).toBe(200)
+    const after = (await h.call("agent/sessions/get", { id: session.id })).body
+    expect(after.messages.at(-1).text).toContain("0 undone, 1 skipped (too old to undo)")
   })
 })

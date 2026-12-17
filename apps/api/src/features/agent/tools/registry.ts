@@ -122,7 +122,7 @@ async function executeTool(
         summary: summarize(data),
       }
     }
-    const undo = captureUndo(tool.name, input, before, data)
+    const undo = await captureUndo(tool.name, invoke, input, before, data)
     const summary = undo ? summarize(data) : `${summarize(data)} (not undoable)`
     return {
       ok: true,

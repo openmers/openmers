@@ -3,6 +3,7 @@ import { stripAttachmentBlock } from "./attachment"
 import { stripPageMarker } from "./pageContext"
 import { openAiCompatibleProvider } from "./providers/openai-compatible"
 import type { ChatMessage, Effort, LlmProvider } from "./providers/types"
+import { UNDO_WINDOW_MS } from "./tools/undo"
 
 /** What the API needs to run the agent; absent = agent not configured. */
 export type AgentRuntime = {
@@ -85,8 +86,13 @@ function userText(content: string | null): string | null {
 }
 
 /** User and assistant turns for the chat; tool messages are shown through the tool call rows. */
-export function transcriptView(messages: AgentMessage[], toolCalls: AgentToolCall[]) {
-  // A checkpoint is undoable while at least one write of that turn (or a later one) is reversable.
+export function transcriptView(
+  messages: AgentMessage[],
+  toolCalls: AgentToolCall[],
+  now = Date.now(),
+) {
+  // A checkpoint is undoable while at least one write of that turn (or a later one) is reversable
+  // and inside the undo window.
   const undoableFrom = (seq: number) =>
     toolCalls.some(
       (c) =>
@@ -94,6 +100,7 @@ export function transcriptView(messages: AgentMessage[], toolCalls: AgentToolCal
         c.status === "done" &&
         c.undo !== null &&
         c.undoneAt === null &&
+        now - c.createdAt <= UNDO_WINDOW_MS &&
         c.messageSeq >= seq,
     )
   type Turn = {
@@ -127,9 +134,11 @@ export function transcriptView(messages: AgentMessage[], toolCalls: AgentToolCal
       },
     ]
   })
-  const calls = toolCalls.map(({ risk, undo: _undo, undoneAt: _undoneAt, ...rest }) => {
-    if (rest.status !== "pending_approval") return rest
-    return { ...rest, risk, parsedInput: pendingInput(rest.input) }
-  })
+  const calls = toolCalls.map(
+    ({ risk, undo: _undo, undoneAt: _undoneAt, createdAt: _createdAt, ...rest }) => {
+      if (rest.status !== "pending_approval") return rest
+      return { ...rest, risk, parsedInput: pendingInput(rest.input) }
+    },
+  )
   return { messages: turns, toolCalls: calls }
 }

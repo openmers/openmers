@@ -9,6 +9,7 @@ export type AgentMessage = { seq: number; role: AgentRole; content: unknown; cre
 
 export type AgentToolCall = {
   messageSeq: number
+  createdAt: number
   callId: string
   name: string
   input: string
@@ -182,12 +183,13 @@ export async function appendAgentNote(
 
 export async function listAgentToolCalls(p: P, sessionId: number): Promise<AgentToolCall[]> {
   const [rows = []] = await p.batch([
-    sqlStatement(sql`SELECT "message_seq", "call_id", "name", "input", "risk", "status",
+    sqlStatement(sql`SELECT "message_seq", "created_at", "call_id", "name", "input", "risk", "status",
         "result_summary", "undo", "undone_at"
       FROM "agent_tool_calls" WHERE "session_id" = ${sessionId} ORDER BY "id"`),
   ])
   return rows.map((r) => ({
     messageSeq: Number(r.message_seq),
+    createdAt: Number(r.created_at),
     callId: String(r.call_id),
     name: String(r.name),
     input: String(r.input),
