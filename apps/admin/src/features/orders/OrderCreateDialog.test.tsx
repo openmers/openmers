@@ -36,9 +36,17 @@ describe("New order", () => {
         ],
         nextCursor: null,
       }),
-      "admin.stock.levels.list": () => ({
-        items: [{ variantId: "var_1", sku: "PEN-1", productName: "Pen" }],
-        nextCursor: null,
+      "admin.orders.searchVariants": () => ({
+        items: [
+          {
+            publicId: "var_1",
+            sku: "PEN-1",
+            productName: "Pen",
+            variantName: "",
+            price: null,
+            currency: "USD",
+          },
+        ],
       }),
       "admin.orders.create": () => ({
         reservation: "rsv_1",
@@ -147,9 +155,17 @@ describe("New order", () => {
         ],
         nextCursor: null,
       }),
-      "admin.stock.levels.list": () => ({
-        items: [{ variantId: "var_1", sku: "PEN-1", productName: "Pen" }],
-        nextCursor: null,
+      "admin.orders.searchVariants": () => ({
+        items: [
+          {
+            publicId: "var_1",
+            sku: "PEN-1",
+            productName: "Pen",
+            variantName: "",
+            price: null,
+            currency: "USD",
+          },
+        ],
       }),
     })
     const user = userEvent.setup()

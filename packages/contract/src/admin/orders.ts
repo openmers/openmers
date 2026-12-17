@@ -6,11 +6,15 @@ import { orderCursorInput } from "../shop/orders"
 import { adminOrdersAmend, adminOrdersAmendPreview } from "./orderAmendment"
 import { adminOrdersCreate, adminOrdersCreateOptions } from "./orderCreate"
 import { adminOrdersEntitlementsList } from "./orderEntitlements"
+import { methodMismatchSchema, orderStepSchema, pendingTransferSchema } from "./orderSchemas"
 import { adminOrderSummarySchema, adminOrdersTags, adminOrderViewSchema } from "./orderTags"
+import { adminOrdersSearchVariants } from "./orderVariantSearch"
 
 export * from "./orderAmendment"
 export * from "./orderCreate"
 export * from "./orderEntitlements"
+export * from "./orderSchemas"
+export * from "./orderVariantSearch"
 
 // Admin orders and payments (07-siparis, 06-odeme §5): channel-scoped, every write audited.
 // Payment actions use `orders:write` (no separate payments permission in the dictionary).
@@ -47,18 +51,6 @@ export const adminOrdersList = adminProcedure("orders:read")
       }),
   )
   .output(pageSchema(adminOrderSummarySchema))
-
-/** A refused capture/release/pending event whose payment method differs from the checkout's. */
-export const methodMismatchSchema = z.object({
-  reservation: z.string(),
-  event: z.enum(["capture", "release", "pending"]),
-  method: z.string(),
-  reservationMethod: z.string(),
-  reference: z.string().nullable(),
-  amount: z.number().int().nullable(),
-  currency: z.string().nullable(),
-  at: z.number().int(),
-})
 
 export const adminOrdersGet = adminProcedure("orders:read")
   .meta(
@@ -116,15 +108,6 @@ export const adminPaymentsConfirmTransfer = adminProcedure("orders:write")
   )
   .input(z.object({ reservation: id }))
   .output(z.object({ order: z.string(), number: z.string(), created: z.boolean() }))
-
-export const pendingTransferSchema = z.object({
-  id: z.string(),
-  email: z.string().nullable(),
-  amount: z.number().int(),
-  currency: z.string(),
-  created: z.number().int(),
-  expires: z.number().int(),
-})
 
 /** Manual-transfer reservations still waiting for money, newest first. */
 export const adminPaymentsPendingTransfers = adminProcedure("orders:read")
@@ -193,18 +176,6 @@ export const adminOrdersNotesPin = adminProcedure("orders:write")
   .input(z.object({ orderId: id, id: noteId }))
   .output(z.object({ note: orderNoteSchema }))
 
-export const orderStepSchema = z.object({
-  id: z.string(),
-  kind: z.string(),
-  topic: z.string(),
-  status: z.enum(["pending", "sending", "sent", "failed", "dead"]),
-  attempts: z.number().int(),
-  lastError: z.string().nullable(),
-  nextAttemptAt: z.number().int(),
-  createdAt: z.number().int(),
-  updatedAt: z.number().int(),
-})
-
 /** Outbox steps of one order (invoice, label, notification); never the payload body. */
 export const adminOrdersSteps = adminProcedure("orders:read")
   .meta(
@@ -227,6 +198,7 @@ export const adminOrdersNotes = {
 export const adminOrders = {
   list: adminOrdersList,
   get: adminOrdersGet,
+  searchVariants: adminOrdersSearchVariants,
   create: adminOrdersCreate,
   createOptions: adminOrdersCreateOptions,
   transition: adminOrdersTransition,

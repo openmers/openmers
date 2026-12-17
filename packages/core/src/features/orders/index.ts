@@ -76,6 +76,14 @@ export {
   type OrderSummary,
 } from "./queries/listOrders"
 export {
+  type OrderVariantSearchItem,
+  type SearchOrderVariantsInput,
+  searchOrderVariants,
+  searchOrderVariantsQuery,
+  VARIANT_SEARCH_DEFAULT,
+  VARIANT_SEARCH_MAX,
+} from "./queries/searchOrderVariants"
+export {
   type ListOrderStepsInput,
   listOrderSteps,
   ORDER_STEP_ERROR_MAX,

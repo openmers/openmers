@@ -4,17 +4,18 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import type { AmendmentAddition } from "./amendment"
 
-type StockRow = {
-  variantId: string
+type VariantRow = {
+  publicId: string
   sku: string
   productName: string
+  variantName: string
 }
 
 const SEARCH_LIMIT = 8
 
 /**
- * Variant search for the amendment panel. It reuses the channel stock list (search by SKU or
- * product name) and turns a pick into an `add` edit the shared preview/confirm flow validates.
+ * Variant search for the order panels. It searches every variant sold in the channel by SKU or
+ * product name and turns a pick into an `add` edit the shared preview/confirm flow validates.
  */
 export function AddLinePicker({
   additions,
@@ -27,18 +28,23 @@ export function AddLinePicker({
 }) {
   const [q, setQ] = useState("")
   const query = useQuery({
-    ...rpc.admin.stock.levels.list.queryOptions({
-      input: { limit: SEARCH_LIMIT, q: q.trim() || undefined },
+    ...rpc.admin.orders.searchVariants.queryOptions({
+      input: { limit: SEARCH_LIMIT, q: q.trim() },
     }),
     enabled: q.trim().length > 0,
   })
   const chosen = new Set(additions.map((addition) => addition.variantId))
-  const results = (query.data?.items ?? []).filter((row) => !chosen.has(row.variantId))
-  const select = (row: StockRow) => {
-    if (chosen.has(row.variantId)) return
+  const results = (query.data?.items ?? []).filter((row) => !chosen.has(row.publicId))
+  const select = (row: VariantRow) => {
+    if (chosen.has(row.publicId)) return
     onChange([
       ...additions,
-      { variantId: row.variantId, name: row.productName, sku: row.sku, quantity: 1 },
+      {
+        variantId: row.publicId,
+        name: row.variantName ? `${row.productName} · ${row.variantName}` : row.productName,
+        sku: row.sku,
+        quantity: 1,
+      },
     ])
     setQ("")
   }
@@ -71,7 +77,7 @@ export function AddLinePicker({
         <div className="flex flex-col gap-1">
           {results.map((row) => (
             <Button
-              key={row.variantId}
+              key={row.publicId}
               type="button"
               size="small"
               variant="secondary"
@@ -79,7 +85,7 @@ export function AddLinePicker({
               disabled={disabled}
               onClick={() => select(row)}
             >
-              {row.productName} · {row.sku}
+              {`${row.productName}${row.variantName ? ` · ${row.variantName}` : ""} · ${row.sku}`}
             </Button>
           ))}
         </div>

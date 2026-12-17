@@ -153,18 +153,17 @@ describe("EditItemsPanel", () => {
   it("adds a searched variant through preview and apply", async () => {
     const api = mockApi({
       ...handlers(),
-      "admin.stock.levels.list": () => ({
+      "admin.orders.searchVariants": () => ({
         items: [
           {
-            variantId: "var_2",
+            publicId: "var_2",
             sku: "MUG-1",
             productName: "Mug",
-            onHand: 10,
-            reserved: 0,
-            available: 10,
+            variantName: "",
+            price: null,
+            currency: "USD",
           },
         ],
-        nextCursor: null,
       }),
       "admin.orders.amendPreview": () =>
         preview({
