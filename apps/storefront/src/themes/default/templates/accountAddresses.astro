@@ -100,7 +100,9 @@ const secondaryButton = "rounded-md border border-border px-3 py-1.5 text-sm hov
                 <input type="hidden" name="action" value="delete" />
                 <input type="hidden" name="id" value={address.id} />
                 <input type="hidden" name="version" value={version} />
-                <button type="submit" class={secondaryButton}>Delete</button>
+                <button type="submit" aria-label={`Delete ${address.title || address.id}`} class={secondaryButton}>
+                  Delete
+                </button>
               </form>
               <a href={address.editPath} class={linkClass}>Edit</a>
             </div>

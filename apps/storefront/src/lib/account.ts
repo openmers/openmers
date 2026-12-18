@@ -1,12 +1,11 @@
 import { RpcError } from "@openmers/contract/client"
+import { MIN_PASSWORD } from "./accountHints"
 import { type AccountKind, accountPath } from "./accountRoutes"
 import type { ShopClient } from "./api"
 
 // JS-free account mutations. Every function is pure orchestration over FormData and the shop client,
 // so each action is unit-tested without Astro. All routes redirect with known `?status=`/`?error=`
 // codes only: input is never echoed and no e-mail or password ever lands in a URL.
-
-export const MIN_PASSWORD = 8
 
 export type AccountActionContext = { lang: string; defaultLang: string }
 

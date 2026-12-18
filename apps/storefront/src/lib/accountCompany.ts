@@ -8,6 +8,18 @@ type CompanyItem = NonNullable<
   Awaited<ReturnType<ShopClient["account"]["company"]["get"]>>["company"]
 >
 
+export const TAX_ID_MAX_LENGTH = 32
+export const TAX_ID_TYPE_MIN_LENGTH = 2
+export const TAX_ID_TYPE_MAX_LENGTH = 16
+
+export function taxIdHint(): string {
+  return `At most ${TAX_ID_MAX_LENGTH} characters`
+}
+
+export function taxIdTypeHint(): string {
+  return `${TAX_ID_TYPE_MIN_LENGTH}-${TAX_ID_TYPE_MAX_LENGTH} characters`
+}
+
 export type CompanyApplyInput = { name: string; taxId: string; taxIdType: string }
 export type CompanyFormModel = { name: string; taxId: string; taxIdType: string }
 
@@ -30,9 +42,9 @@ export function parseCompanyForm(
     name.length === 0 ||
     name.length > 200 ||
     taxId.length === 0 ||
-    taxId.length > 32 ||
-    taxIdType.length < 2 ||
-    taxIdType.length > 16
+    taxId.length > TAX_ID_MAX_LENGTH ||
+    taxIdType.length < TAX_ID_TYPE_MIN_LENGTH ||
+    taxIdType.length > TAX_ID_TYPE_MAX_LENGTH
   ) {
     return { ok: false, error: "invalid" }
   }

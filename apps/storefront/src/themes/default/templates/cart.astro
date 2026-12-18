@@ -119,6 +119,7 @@ const empty = !cart || cart.lines.length === 0
                     <input type="hidden" name="lineKey" value={line.lineKey} />
                     <button
                       type="submit"
+                      aria-label={`Remove ${line.name || line.variant}`}
                       class="text-sm text-fg-error hover:underline"
                     >
                       Remove

@@ -1,5 +1,5 @@
 ---
-import { MIN_PASSWORD } from "../../../lib/account"
+import { MIN_PASSWORD, passwordHint } from "../../../lib/accountHints"
 import type { AccountProps } from "../../../lib/accountView"
 import AccountConsent from "../components/AccountConsent.astro"
 import AccountDeletion from "../components/AccountDeletion.astro"
@@ -166,9 +166,11 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
           type="password"
           autocomplete="new-password"
           minlength={MIN_PASSWORD}
+          aria-describedby="password-hint"
           required
           class={inputClass}
         />
+        <p id="password-hint" class="txt-compact-small text-muted-foreground">{passwordHint()}</p>
         <button type="submit" class={buttonClass}>
           Create account
         </button>
@@ -216,9 +218,11 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
           type="password"
           autocomplete="new-password"
           minlength={MIN_PASSWORD}
+          aria-describedby="password-hint"
           required
           class={inputClass}
         />
+        <p id="password-hint" class="txt-compact-small text-muted-foreground">{passwordHint()}</p>
         <button type="submit" class={buttonClass}>
           Save new password
         </button>

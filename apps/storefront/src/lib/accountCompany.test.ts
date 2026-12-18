@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { toCompanyMembershipModel } from "./accountCompany"
+import { taxIdHint, taxIdTypeHint, toCompanyMembershipModel } from "./accountCompany"
 import type { AccountCompanyProps } from "./accountCompanyView"
 
 const COMPANY = {
@@ -10,6 +10,13 @@ const COMPANY = {
   paymentTermsDays: 30,
   priceListName: "Wholesale List",
 }
+
+describe("company field hints", () => {
+  it("matches the form limits", () => {
+    expect(taxIdHint()).toBe("At most 32 characters")
+    expect(taxIdTypeHint()).toBe("2-16 characters")
+  })
+})
 
 describe("company membership view model", () => {
   it("maps payment terms and the assigned price list to display rows", () => {

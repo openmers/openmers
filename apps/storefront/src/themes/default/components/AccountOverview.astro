@@ -1,5 +1,5 @@
 ---
-import { MIN_PASSWORD } from "../../../lib/account"
+import { MIN_PASSWORD, passwordHint } from "../../../lib/accountHints"
 import type { AccountCustomerModel } from "../../../lib/accountView"
 
 type Props = {
@@ -80,10 +80,12 @@ const sectionClass = "mt-8 flex max-w-md flex-col gap-3 rounded-lg border border
     type="password"
     autocomplete="new-password"
     minlength={MIN_PASSWORD}
+    aria-describedby="newPassword-hint"
     maxlength={128}
     required
     class={inputClass}
   />
+  <p id="newPassword-hint" class="txt-compact-small text-muted-foreground">{passwordHint()}</p>
   <p class="text-sm text-muted-foreground">Other devices will be signed out.</p>
   <button type="submit" class={buttonClass}>Change password</button>
 </form>

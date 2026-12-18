@@ -23,7 +23,11 @@ const { actionPath, favourites } = Astro.props
               <input type="hidden" name="action" value="removeFavourite" />
               <input type="hidden" name="productId" value={item.productId} />
               {item.variantId && <input type="hidden" name="variantId" value={item.variantId} />}
-              <button type="submit" class="text-fg-interactive hover:text-fg-interactive-hover">
+              <button
+                type="submit"
+                aria-label={`Remove ${item.productId}`}
+                class="text-fg-interactive hover:text-fg-interactive-hover"
+              >
                 Remove
               </button>
             </form>

@@ -4,12 +4,12 @@ import {
   ACCOUNT_STATUS,
   type AccountActionContext,
   field,
-  MIN_PASSWORD,
   path,
   raw,
   withError,
   withStatus,
 } from "./account"
+import { MIN_PASSWORD } from "./accountHints"
 import type { ShopClient } from "./api"
 
 // Overview forms of the signed-in customer: name and password. Same redirect-code contract as `account.ts`.
