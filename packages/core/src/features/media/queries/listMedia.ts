@@ -28,13 +28,15 @@ export async function listMedia(
 ): Promise<{ items: MediaListItem[]; nextCursor: number | null }> {
   const limit = Math.min(Math.max(1, input.limit ?? 50), MEDIA_PAGE_MAX)
   const after = input.cursor === undefined ? sql`` : sql`AND "id" < ${input.cursor}`
-  // A trailing "/" means a type prefix ("image/"); anything else is an exact type.
+  // A trailing "/" means a type prefix ("image/"); "other" is neither image nor PDF; else an exact type.
   const mime = input.mime
   const byMime = !mime
     ? sql``
-    : mime.endsWith("/")
-      ? sql`AND substr("mime", 1, ${mime.length}) = ${mime}`
-      : sql`AND "mime" = ${mime}`
+    : mime === "other"
+      ? sql`AND coalesce("mime", '') NOT LIKE 'image/%' AND coalesce("mime", '') <> 'application/pdf'`
+      : mime.endsWith("/")
+        ? sql`AND substr("mime", 1, ${mime.length}) = ${mime}`
+        : sql`AND "mime" = ${mime}`
   const [rows = []] = await ctx.platform.batch([
     sqlStatement(sql`SELECT "id", "public_id", "bucket", "key", "file_name", "mime", "bytes", "width",
         "height", "sizes", "created_at" FROM "media"

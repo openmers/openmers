@@ -105,6 +105,11 @@ describe("MediaPage", () => {
     await waitFor(() =>
       expect(api.callsTo("admin.media.list").at(-1)?.input).toMatchObject({ mime: "image/" }),
     )
+    await user.click(screen.getByRole("combobox", { name: "Type filter" }))
+    await user.click(await screen.findByRole("option", { name: "Other" }))
+    await waitFor(() =>
+      expect(api.callsTo("admin.media.list").at(-1)?.input).toMatchObject({ mime: "other" }),
+    )
 
     const image = new File(["x"], "a.png", { type: "image/png" })
     await user.upload(screen.getByLabelText("Upload file"), image)

@@ -44,7 +44,10 @@ export const adminMediaList = adminProcedure("media:read")
   .meta(agentTool({ risk: "read", summary: "List media library items, newest first." }))
   .input(
     cursorInputSchema.extend({
-      /** Ends with "/" for a type prefix ("image/"), otherwise an exact type ("application/pdf"). */
+      /**
+       * Ends with "/" for a type prefix ("image/"), otherwise an exact type ("application/pdf");
+       * "other" matches files that are neither image nor PDF.
+       */
       mime: z.string().trim().min(1).max(100).optional(),
     }),
   )

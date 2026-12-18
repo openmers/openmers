@@ -21,6 +21,7 @@ const ALL = "all"
 const KINDS = [
   { value: "image/", label: "Images" },
   { value: "application/pdf", label: "PDF" },
+  { value: "other", label: "Other" },
 ]
 /** Mirrors the server's admin upload policies; images go public, other files private. */
 const ACCEPT =
