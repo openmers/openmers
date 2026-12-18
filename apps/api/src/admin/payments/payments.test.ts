@@ -72,6 +72,8 @@ describe("admin payments", () => {
     expect(res.json.items).toEqual([
       {
         id: bank.json.reservation,
+        orderId: null,
+        number: null,
         email: "pending@example.com",
         amount: 2000,
         currency: "USD",

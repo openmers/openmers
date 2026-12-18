@@ -14,6 +14,8 @@ export const methodMismatchSchema = z.object({
 
 export const pendingTransferSchema = z.object({
   id: z.string(),
+  orderId: z.string().nullable(),
+  number: z.string().nullable(),
   email: z.string().nullable(),
   amount: z.number().int(),
   currency: z.string(),

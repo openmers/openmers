@@ -6,6 +6,9 @@ import { OPEN_RESERVATION_STATUSES } from "../../checkout/types"
 export type PendingTransfer = {
   /** Reservation public id; also the reference the customer writes on the transfer. */
   id: string
+  /** Order settled from this reservation, when settlement already ran. */
+  orderId: string | null
+  number: string | null
   email: string | null
   amount: number
   currency: string
@@ -40,20 +43,26 @@ export async function listPendingTransfers(
     sql`, `,
   )
   const [rows = []] = await p.batch([
-    sqlStatement(sql`SELECT "public_id", "expires_at", "created_at",
-        json_extract("snapshot", '$.email') AS "email",
-        json_extract("snapshot", '$.totals.gross') AS "amount",
-        json_extract("snapshot", '$.currency') AS "currency"
+    sqlStatement(sql`SELECT "checkout_reservations"."public_id", "order"."public_id" AS "order_public_id",
+        "order"."number", "checkout_reservations"."expires_at",
+        "checkout_reservations"."created_at",
+        json_extract("checkout_reservations"."snapshot", '$.email') AS "email",
+        json_extract("checkout_reservations"."snapshot", '$.totals.gross') AS "amount",
+        json_extract("checkout_reservations"."snapshot", '$.currency') AS "currency"
       FROM "checkout_reservations"
-      WHERE "channel_id" = ${input.channelId}
-        AND "status" IN (${statuses})
-        AND "payment_method_id" IN (${ids})
-        AND ${input.reservationIds ? sql`"id" IN ${input.reservationIds}` : sql`1 = 1`}
-      ORDER BY "created_at" DESC, "public_id" DESC
+      LEFT JOIN "orders" AS "order" ON "order"."reservation_id" = "checkout_reservations"."id"
+      WHERE "checkout_reservations"."channel_id" = ${input.channelId}
+        AND "checkout_reservations"."status" IN (${statuses})
+        AND "checkout_reservations"."payment_method_id" IN (${ids})
+        AND ${input.reservationIds ? sql`"checkout_reservations"."id" IN ${input.reservationIds}` : sql`1 = 1`}
+      ORDER BY "checkout_reservations"."created_at" DESC,
+        "checkout_reservations"."public_id" DESC
       LIMIT ${input.limit ?? 100}`),
   ])
   return rows.map((row) => ({
     id: String(row.public_id),
+    orderId: row.order_public_id == null ? null : String(row.order_public_id),
+    number: row.number == null ? null : String(row.number),
     email: row.email == null ? null : String(row.email),
     amount: Number(row.amount),
     currency: String(row.currency),

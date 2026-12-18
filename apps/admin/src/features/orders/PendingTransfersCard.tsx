@@ -14,6 +14,7 @@ import {
   toast,
 } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { Link } from "@tanstack/react-router"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
@@ -22,6 +23,8 @@ import { usePermissions } from "../../lib/permissions"
 
 type PendingTransfer = {
   id: string
+  orderId: string | null
+  number: string | null
   email: string | null
   amount: number
   currency: string
@@ -68,9 +71,19 @@ export function PendingTransfersCard() {
             className="flex flex-wrap items-center gap-3 border-t border-border pt-3"
           >
             <div className="min-w-0 flex-1">
-              <Text size="small" weight="plus">
-                {item.id}
-              </Text>
+              {item.orderId && item.number ? (
+                <Link
+                  to="/orders/$orderId"
+                  params={{ orderId: item.orderId }}
+                  className="txt-compact-small-plus hover:underline"
+                >
+                  {item.number}
+                </Link>
+              ) : (
+                <Text size="small" weight="plus">
+                  {item.id}
+                </Text>
+              )}
               <Text size="small" className="text-muted-foreground">
                 {item.email ?? "Guest"} · {formatDate(item.created)}
               </Text>

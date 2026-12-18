@@ -1,0 +1,66 @@
+import { screen, waitFor } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { me, mockApi } from "../../test/http"
+import { renderApp } from "../../test/renderApp"
+
+afterEach(() => vi.unstubAllGlobals())
+
+const company = {
+  id: "cmp_1",
+  name: "Acme",
+  taxId: "1234567890",
+  taxIdType: "VKN",
+  status: "approved",
+  paymentTermsDays: 30,
+  priceListId: null,
+  version: 1,
+  createdAt: 0,
+  updatedAt: 0,
+}
+
+describe("CompaniesPage", () => {
+  it("lists companies with status and terms", async () => {
+    mockApi({
+      "admin.me": me(["customers:read"]),
+      "admin.companies.list": () => ({ items: [company], nextCursor: null }),
+    })
+    renderApp("/companies?embedded=1")
+
+    expect(await screen.findByRole("cell", { name: "Acme" })).toBeInTheDocument()
+    expect(screen.getByRole("cell", { name: "1234567890" })).toBeInTheDocument()
+    expect(screen.getByRole("cell", { name: "VKN" })).toBeInTheDocument()
+    expect(screen.getByRole("cell", { name: "Approved" })).toBeInTheDocument()
+    expect(screen.getByRole("cell", { name: "30 days" })).toBeInTheDocument()
+  })
+
+  it("sends the search term to the list query", async () => {
+    const api = mockApi({
+      "admin.me": me(["customers:read"]),
+      "admin.companies.list": () => ({ items: [company], nextCursor: null }),
+    })
+    const user = userEvent.setup()
+    renderApp("/companies?embedded=1")
+
+    expect(await screen.findByRole("cell", { name: "Acme" })).toBeInTheDocument()
+    await user.type(screen.getByRole("searchbox"), "acme")
+
+    await waitFor(() =>
+      expect(api.callsTo("admin.companies.list").at(-1)?.input).toEqual({
+        limit: 20,
+        q: "acme",
+      }),
+    )
+  })
+
+  it("shows the empty state when no companies exist", async () => {
+    mockApi({
+      "admin.me": me(["customers:read"]),
+      "admin.companies.list": () => ({ items: [], nextCursor: null }),
+    })
+    renderApp("/companies?embedded=1")
+
+    expect(await screen.findByText("No companies")).toBeInTheDocument()
+    expect(screen.getByText("B2B companies appear here.")).toBeInTheDocument()
+  })
+})
