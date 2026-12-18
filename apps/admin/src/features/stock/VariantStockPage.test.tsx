@@ -36,6 +36,29 @@ describe("VariantStockPage", () => {
     )
   })
 
+  it("marks an invalid delta and links the error hint", async () => {
+    mockApi({
+      "admin.me": me(["stock:read", "stock:write"]),
+      "admin.stock.levels.get": () => levels,
+    })
+    const user = userEvent.setup()
+    renderApp("/settings/stock/var_1?embedded=1")
+
+    const delta = await screen.findByLabelText("Delta")
+    expect(delta).not.toHaveAttribute("aria-invalid")
+    expect(delta).not.toHaveAttribute("aria-describedby")
+
+    await user.type(delta, "0")
+
+    expect(delta).toHaveAttribute("aria-invalid", "true")
+    expect(delta).toHaveAttribute("aria-describedby", "stock-delta-error")
+    expect(screen.getByText("Enter a whole number other than zero.")).toHaveAttribute(
+      "id",
+      "stock-delta-error",
+    )
+    expect(screen.getByRole("button", { name: "Adjust stock" })).toBeDisabled()
+  })
+
   it("hides the adjust form without stock:write", async () => {
     mockApi({
       "admin.me": me(["stock:read"]),

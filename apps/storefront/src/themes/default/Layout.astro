@@ -138,12 +138,12 @@ const others = languages
             Account
           </a>
           {markets.length > 1 && (
-            <nav aria-label="Market" className="flex items-center gap-3">
+            <nav aria-label="Market" class="flex items-center gap-3">
               {markets.map((market) => (
                 <a
                   href={`${Astro.url.pathname}?om_market=${market.id}`}
                   aria-current={market.id === activeMarketId ? "true" : undefined}
-                  className="txt-compact-small uppercase text-muted-foreground hover:text-foreground"
+                  class="txt-compact-small uppercase text-muted-foreground hover:text-foreground"
                 >
                   {market.name} ({market.currency})
                 </a>

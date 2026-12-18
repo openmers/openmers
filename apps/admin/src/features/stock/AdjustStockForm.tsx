@@ -51,6 +51,7 @@ export function AdjustStockForm({
 
   const parsed = Number(delta)
   const valid = delta.trim() !== "" && Number.isInteger(parsed) && parsed !== 0
+  const invalid = delta.trim() !== "" && !valid
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -83,10 +84,14 @@ export function AdjustStockForm({
           type="number"
           value={delta}
           placeholder="e.g. 10 or -3"
+          aria-invalid={invalid ? true : undefined}
+          aria-describedby={invalid ? "stock-delta-error" : undefined}
           onChange={(event) => setDelta(event.target.value)}
         />
-        {delta.trim() !== "" && !valid ? (
-          <Hint variant="error">Enter a whole number other than zero.</Hint>
+        {invalid ? (
+          <Hint id="stock-delta-error" variant="error">
+            Enter a whole number other than zero.
+          </Hint>
         ) : null}
       </div>
       <div>

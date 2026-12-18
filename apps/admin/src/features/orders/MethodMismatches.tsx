@@ -1,4 +1,4 @@
-import { Alert, Text } from "@openmers/ui"
+import { Alert, Skeleton, Text } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
@@ -58,5 +58,6 @@ export function MethodMismatchesCard() {
       </Alert>
     )
   }
+  if (query.isLoading) return <Skeleton className="h-16 w-full" />
   return <MethodMismatchAlert items={query.data?.items ?? []} />
 }
