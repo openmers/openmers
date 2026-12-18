@@ -76,9 +76,9 @@ describe("back-in-stock subscriptions", () => {
     expect(s.rows()).toEqual([
       { variant_id: v.id, email: "ada@example.com", customer_id: null, notified_at: null },
     ])
-    expect(await listBackInStockDemand(s.platform, { channelId: s.channelId, limit: 10 })).toEqual([
-      expect.objectContaining({ variantId: v.publicId, waiting: 1 }),
-    ])
+    expect(
+      (await listBackInStockDemand(s.platform, { channelId: s.channelId, limit: 10 })).items,
+    ).toEqual([expect.objectContaining({ variantId: v.publicId, waiting: 1 })])
   })
 
   it("names demand rows in the default language and falls back to the SKU", async () => {
@@ -101,7 +101,9 @@ describe("back-in-stock subscriptions", () => {
       .run(productOf(a))
     s.conn.prepare("DELETE FROM product_translations WHERE product_id = ?").run(productOf(b))
     const sku = s.conn.prepare("SELECT sku FROM product_variants WHERE id = ?").pluck().get(b.id)
-    expect(await listBackInStockDemand(s.platform, { channelId: s.channelId, limit: 10 })).toEqual([
+    expect(
+      (await listBackInStockDemand(s.platform, { channelId: s.channelId, limit: 10 })).items,
+    ).toEqual([
       expect.objectContaining({ variantId: b.publicId, name: sku, waiting: 2 }),
       expect.objectContaining({ variantId: a.publicId, name: defaultName, waiting: 1 }),
     ])
@@ -121,6 +123,44 @@ describe("back-in-stock subscriptions", () => {
     // A notified row no longer counts.
     s.conn.prepare("UPDATE bia_back_in_stock_subscriptions SET notified_at = 1 WHERE id = 1").run()
     await s.subscribe(last.publicId, "cap@example.com")
+  })
+
+  it("pages demand by keyset without gaps or duplicates", async () => {
+    const s = await bisSetup({ count: 5 })
+    const [a, b] = s.variants
+    const c = s.variants[2]!
+    await s.subscribe(a.publicId, "a@example.com")
+    await s.subscribe(b.publicId, "b@example.com")
+    await s.subscribe(b.publicId, "b2@example.com")
+    await s.subscribe(c.publicId, "c@example.com")
+    await s.subscribe(c.publicId, "c2@example.com")
+    const all = await listBackInStockDemand(s.platform, { channelId: s.channelId, limit: 10 })
+    expect(all.nextCursor).toBeNull()
+    expect(all.items.map((i) => i.waiting)).toEqual([2, 2, 1])
+
+    const seen: string[] = []
+    let cursor: string | undefined
+    let pages = 0
+    for (;;) {
+      const page = await listBackInStockDemand(s.platform, {
+        channelId: s.channelId,
+        limit: 2,
+        cursor,
+      })
+      seen.push(...page.items.map((i) => i.variantId))
+      pages += 1
+      if (!page.nextCursor) {
+        expect(page.nextCursor).toBeNull()
+        break
+      }
+      cursor = page.nextCursor
+    }
+    expect(pages).toBe(2)
+    expect(seen).toEqual(all.items.map((i) => i.variantId))
+    expect(new Set(seen).size).toBe(seen.length)
+    await expect(
+      listBackInStockDemand(s.platform, { channelId: s.channelId, limit: 2, cursor: "nope" }),
+    ).rejects.toMatchObject({ code: "INVALID_INPUT" })
   })
 
   it("links only the customer's own address and follows merge, export and erasure", async () => {

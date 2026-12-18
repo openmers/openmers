@@ -15,10 +15,13 @@ import {
   toast,
 } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { useCursorPages } from "../../lib/useCursorPages"
+
+const DEMAND_PAGE_SIZE = 50
 
 /** Settings → Back in stock: the store-wide on/off flag and how many shoppers wait per variant. */
 export function BackInStockSettingsPage() {
@@ -86,15 +89,38 @@ function BackInStockSettingsForm({ enabled: saved }: { enabled: boolean }) {
 
 /** Variants with the most pending sign-ups in the current channel; addresses never reach the admin. */
 function BackInStockDemand() {
-  const query = useQuery(rpc.admin.backInStock.subscriptions.demand.queryOptions({ input: {} }))
+  const pages = useCursorPages(DEMAND_PAGE_SIZE)
+  const [items, setItems] = useState<
+    { variantId: string; productId: string; sku: string; name: string; waiting: number }[]
+  >([])
+  const query = useQuery(
+    rpc.admin.backInStock.subscriptions.demand.queryOptions({
+      input: { cursor: pages.cursor, limit: DEMAND_PAGE_SIZE },
+    }),
+  )
+
+  useEffect(() => {
+    if (!query.data) return
+    setItems((current) => {
+      const known = new Set(current.map((item) => item.variantId))
+      const added = query.data.items.filter((item) => !known.has(item.variantId))
+      return added.length > 0 ? [...current, ...added] : current
+    })
+  }, [query.data])
 
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
   if (!query.data) return <Skeleton className="h-24 w-full" />
 
+  const nextCursor = query.data.nextCursor
+  const loadMore = () => {
+    if (!nextCursor) return
+    pages.pagination(nextCursor).onPaginationChange({ pageIndex: Number.MAX_SAFE_INTEGER })
+  }
+
   return (
     <div className="flex flex-col gap-2">
       <Heading level="h3">Waiting shoppers</Heading>
-      {query.data.items.length === 0 ? (
+      {items.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
           No one is waiting for a restock.
         </Text>
@@ -109,7 +135,7 @@ function BackInStockDemand() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {query.data.items.map((item) => (
+              {items.map((item) => (
                 <TableRow key={item.variantId}>
                   <TableCell>{item.name}</TableCell>
                   <TableCell>{item.sku}</TableCell>
@@ -120,6 +146,11 @@ function BackInStockDemand() {
           </Table>
         </div>
       )}
+      {nextCursor ? (
+        <Button type="button" size="small" variant="secondary" onClick={loadMore}>
+          Load more
+        </Button>
+      ) : null}
     </div>
   )
 }

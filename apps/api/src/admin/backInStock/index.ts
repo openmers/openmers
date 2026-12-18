@@ -31,11 +31,12 @@ export const backInStockRoutes = new Hono<RpcEnv>()
   })
   .post("/subscriptions/demand", demand.guard, demand.input, async (c) => {
     const rpc = c.var.rpc
-    const { limit } = c.req.valid("json")
-    const items = await listBackInStockDemand(rpc.platform, {
+    const { limit, cursor } = c.req.valid("json")
+    const page = await listBackInStockDemand(rpc.platform, {
       channelId: rpc.ctx.channel.id,
       limit,
+      cursor,
       scoped: await productCondition(rpc),
     })
-    return c.json({ items }, 200)
+    return c.json(page, 200)
   })

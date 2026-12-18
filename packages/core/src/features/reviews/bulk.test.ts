@@ -44,6 +44,43 @@ describe("moderateReviews", () => {
     ).toBe(3)
   })
 
+  it("leaves nothing applied when a row in the batch fails", async () => {
+    const s = await reviewSetup()
+    const ids: string[] = []
+    for (let i = 0; i < 3; i++) {
+      const c = s.customer()
+      const { id } = await createReview(
+        s.platform,
+        { customerId: c.id, channelId: s.channelId },
+        { productId: s.product.publicId, rating: 4, body: "Fine", locale: "en" },
+        NOW,
+      )
+      ids.push(id)
+    }
+    s.conn.exec(`CREATE TRIGGER fail_review BEFORE UPDATE ON bia_reviews_reviews
+      WHEN NEW.public_id = '${ids[2]}' BEGIN SELECT RAISE(ABORT, 'boom'); END`)
+    await expect(
+      moderateReviews(s.platform, {
+        reviewIds: ids,
+        status: "approved",
+        actor,
+        now: NOW + 1,
+      }),
+    ).rejects.toThrow(/boom/)
+    expect(
+      s.conn
+        .prepare("SELECT count(*) FROM bia_reviews_reviews WHERE status = 'approved'")
+        .pluck()
+        .get(),
+    ).toBe(0)
+    expect(
+      s.conn
+        .prepare("SELECT count(*) FROM audit_log WHERE action = 'reviews:moderate'")
+        .pluck()
+        .get(),
+    ).toBe(0)
+  })
+
   it("rejects an empty or oversized id list", async () => {
     const s = await reviewSetup()
     const base = { status: "rejected", actor, now: NOW } as const

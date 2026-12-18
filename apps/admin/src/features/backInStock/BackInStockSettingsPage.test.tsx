@@ -14,6 +14,7 @@ const base = {
   }),
   "admin.backInStock.subscriptions.demand": () => ({
     items: [{ variantId: "v1", productId: "p1", sku: "TEE-RED-M", name: "Red tee", waiting: 7 }],
+    nextCursor: null,
   }),
 }
 
@@ -37,6 +38,38 @@ describe("Back-in-stock settings", () => {
         enabled: true,
       }),
     )
+  })
+
+  it("loads the next page of waiting shoppers with the returned cursor", async () => {
+    const api = mockApi({
+      ...base,
+      "admin.backInStock.subscriptions.demand": (input: unknown) =>
+        (input as { cursor?: string }).cursor === "p2"
+          ? {
+              items: [
+                { variantId: "v2", productId: "p2", sku: "CAP-BLK", name: "Black cap", waiting: 3 },
+              ],
+              nextCursor: null,
+            }
+          : {
+              items: [
+                { variantId: "v1", productId: "p1", sku: "TEE-RED-M", name: "Red tee", waiting: 7 },
+              ],
+              nextCursor: "p2",
+            },
+    })
+    const user = userEvent.setup()
+    renderApp("/settings/back-in-stock?embedded=1")
+
+    expect(await screen.findByRole("cell", { name: "TEE-RED-M" })).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Load more" }))
+    expect(await screen.findByRole("cell", { name: "CAP-BLK" })).toBeInTheDocument()
+    expect(screen.getByRole("cell", { name: "TEE-RED-M" })).toBeInTheDocument()
+    expect(api.callsTo("admin.backInStock.subscriptions.demand")[1]?.input).toEqual({
+      cursor: "p2",
+      limit: 50,
+    })
+    expect(screen.queryByRole("button", { name: "Load more" })).not.toBeInTheDocument()
   })
 
   it("is read-only without settings:write and hides demand without stock:read", async () => {

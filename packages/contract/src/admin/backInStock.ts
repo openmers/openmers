@@ -28,7 +28,12 @@ export const adminBackInStockDemand = adminProcedure("stock:read")
       summary: "List out-of-stock variants with the most shoppers waiting for a restock alert.",
     }),
   )
-  .input(z.object({ limit: z.number().int().min(1).max(100).default(50) }))
+  .input(
+    z.object({
+      limit: z.number().int().min(1).max(100).default(50),
+      cursor: z.string().optional(),
+    }),
+  )
   .output(
     z.object({
       items: z.array(
@@ -40,6 +45,7 @@ export const adminBackInStockDemand = adminProcedure("stock:read")
           waiting: z.number().int(),
         }),
       ),
+      nextCursor: z.string().nullable(),
     }),
   )
 
