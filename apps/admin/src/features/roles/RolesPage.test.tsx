@@ -1,4 +1,5 @@
-import { screen } from "@testing-library/react"
+import { screen, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { me, mockApi } from "../../test/http"
 import { renderApp } from "../../test/renderApp"
@@ -48,5 +49,32 @@ describe("RolesPage", () => {
     renderApp("/settings/roles?embedded=1")
 
     expect(await screen.findByRole("button", { name: "New role" })).toBeInTheDocument()
+  })
+
+  it("sorts by name on header click", async () => {
+    mockApi(handlers(["roles:read"]))
+    const user = userEvent.setup()
+    renderApp("/settings/roles?embedded=1")
+    await screen.findByRole("cell", { name: "Role 2" })
+
+    const names = () =>
+      screen
+        .getAllByRole("row")
+        .slice(1)
+        .map((row) => within(row).getAllByRole("cell")[0]?.textContent)
+
+    await user.click(screen.getByRole("button", { name: "Name" }))
+    expect(names()).toEqual(["Role 2", "SuperAdmin"])
+    expect(screen.getByRole("columnheader", { name: "Name" })).toHaveAttribute(
+      "aria-sort",
+      "ascending",
+    )
+
+    await user.click(screen.getByRole("button", { name: "Name" }))
+    expect(names()).toEqual(["SuperAdmin", "Role 2"])
+    expect(screen.getByRole("columnheader", { name: "Name" })).toHaveAttribute(
+      "aria-sort",
+      "descending",
+    )
   })
 })

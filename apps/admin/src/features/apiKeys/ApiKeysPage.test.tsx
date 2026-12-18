@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react"
+import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { me, mockApi } from "../../test/http"
@@ -153,6 +153,24 @@ describe("ApiKeysPage", () => {
     expect(api.callsTo("admin.apiKeys.create")[0]?.input).toMatchObject({
       expiresAt: new Date("2999-06-30T23:59:59.999").getTime(),
     })
+  })
+
+  it("sorts by name on header click", async () => {
+    mockApi(handlers(["apiKeys:read"]))
+    const user = userEvent.setup()
+    renderApp("/settings/api-keys?embedded=1")
+    await screen.findByRole("cell", { name: "Deploy bot" })
+
+    const names = () =>
+      screen
+        .getAllByRole("row")
+        .slice(1)
+        .map((row) => within(row).getAllByRole("cell")[0]?.textContent)
+
+    await user.click(screen.getByRole("button", { name: "Name" }))
+    expect(names()).toEqual(["Deploy bot", "Old sync"])
+    await user.click(screen.getByRole("button", { name: "Name" }))
+    expect(names()).toEqual(["Old sync", "Deploy bot"])
   })
 
   it("revokes an active key after confirmation", async () => {

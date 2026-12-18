@@ -40,6 +40,8 @@ export interface DataTableOptions<TData extends DataTableRowData> {
     state: DataTableSortingState | null
     onSortingChange: (state: DataTableSortingState | null) => void
   }
+  /** Sort rows locally; only use when all rows are loaded (not server-paged). */
+  clientSorting?: boolean
   search?: {
     state: string
     onSearchChange: (state: string) => void

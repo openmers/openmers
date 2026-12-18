@@ -34,6 +34,22 @@ describe("DataTable", () => {
     expect(onSortingChange).toHaveBeenLastCalledWith({ id: "name", desc: true })
   })
 
+  it("sorts loaded rows locally when clientSorting is enabled", async () => {
+    const user = userEvent.setup()
+    render(<DataTableExample clientSorting />)
+    const firstCells = () =>
+      screen
+        .getAllByRole("row")
+        .slice(1)
+        .map((row) => within(row).getAllByRole("cell")[1]?.textContent)
+
+    await user.click(screen.getByRole("button", { name: "Name" }))
+    expect(firstCells()).toEqual(["Boot", "Sandal", "Sneaker"])
+
+    await user.click(screen.getByRole("button", { name: "Name" }))
+    expect(firstCells()).toEqual(["Sneaker", "Sandal", "Boot"])
+  })
+
   it("adds and removes a filter through the filter menu and bar", async () => {
     const user = userEvent.setup()
     const onFilteringChange = vi.fn()

@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react"
+import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { me, mockApi } from "../../test/http"
@@ -61,6 +61,24 @@ describe("AdminsPage", () => {
     expect(await screen.findByText("editor @ main")).toBeInTheDocument()
     expect(await screen.findByText("Active")).toBeInTheDocument()
     expect(await screen.findByText("Invited")).toBeInTheDocument()
+  })
+
+  it("sorts by name on header click", async () => {
+    mockApi(handlers(["admins:read"]))
+    const user = userEvent.setup()
+    renderApp("/settings/admins?embedded=1")
+    await screen.findByRole("cell", { name: "Ada" })
+
+    const names = () =>
+      screen
+        .getAllByRole("row")
+        .slice(1)
+        .map((row) => within(row).getAllByRole("cell")[0]?.textContent)
+
+    await user.click(screen.getByRole("button", { name: "Name" }))
+    expect(names()).toEqual(["Ada", "Grace"])
+    await user.click(screen.getByRole("button", { name: "Name" }))
+    expect(names()).toEqual(["Grace", "Ada"])
   })
 
   it("hides the invite action without admins:write", async () => {

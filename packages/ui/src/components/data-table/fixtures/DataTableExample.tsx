@@ -41,6 +41,7 @@ type Props = {
   onCommand?: (ids: string[]) => void
   onColumnOrderChange?: (state: string[]) => void
   enableColumnOrder?: boolean
+  clientSorting?: boolean
 }
 
 const defaultData: Product[] = [
@@ -96,6 +97,7 @@ export function DataTableExample({
   onCommand,
   onColumnOrderChange,
   enableColumnOrder = true,
+  clientSorting = false,
 }: Props) {
   const [sorting, setSorting] = useState<{ id: string; desc: boolean } | null>(null)
   const [filtering, setFiltering] = useState<Record<string, unknown>>({})
@@ -121,6 +123,7 @@ export function DataTableExample({
     getRowId: (row) => row.id,
     rowCount,
     onRowClick,
+    clientSorting,
     sorting: {
       state: sorting,
       onSortingChange: (next) => {

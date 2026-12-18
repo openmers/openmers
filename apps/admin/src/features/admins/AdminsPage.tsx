@@ -10,6 +10,7 @@ import {
 } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
+import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
@@ -28,8 +29,8 @@ export function AdminsPage() {
     enabled: can("channels:read"),
   })
   const columns = [
-    column.accessor("name", { header: "Name" }),
-    column.accessor("email", { header: "Email" }),
+    column.accessor("name", { header: "Name", enableSorting: true }),
+    column.accessor("email", { header: "Email", enableSorting: true }),
     column.accessor("status", {
       header: "Status",
       cell: ({ row }) => (
@@ -44,11 +45,14 @@ export function AdminsPage() {
       cell: ({ row }) => assignmentsLabel(row.original.assignments, channels.data),
     }),
   ]
+  const [sorting, setSorting] = useState<{ id: string; desc: boolean } | null>(null)
   const instance = useDataTable({
     data: query.data ?? [],
     columns,
     getRowId: (row) => row.publicId,
     isLoading: query.isPending,
+    clientSorting: true,
+    sorting: { state: sorting, onSortingChange: setSorting },
     onRowClick: (_event, row) =>
       void navigate({ to: "/settings/admins/$adminId", params: { adminId: row.publicId } }),
   })

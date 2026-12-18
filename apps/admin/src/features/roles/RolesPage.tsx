@@ -12,6 +12,7 @@ import {
 } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
+import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
@@ -19,8 +20,8 @@ import type { RoleListItem } from "./rolesForm"
 
 const column = createDataTableColumnHelper<RoleListItem>()
 const columns = [
-  column.accessor("name", { header: "Name" }),
-  column.accessor("code", { header: "Code" }),
+  column.accessor("name", { header: "Name", enableSorting: true }),
+  column.accessor("code", { header: "Code", enableSorting: true }),
   column.accessor("isSystem", {
     header: "Type",
     cell: ({ row }) =>
@@ -37,7 +38,7 @@ const columns = [
     header: "Permissions",
     cell: ({ row }) => (row.original.isSystem ? "All" : row.original.permissions.length),
   }),
-  column.accessor("assignmentCount", { header: "Assignments" }),
+  column.accessor("assignmentCount", { header: "Assignments", enableSorting: true }),
 ]
 
 /** Every role; a store has few, so the list is not paginated. */
@@ -45,11 +46,14 @@ export function RolesPage() {
   const navigate = useNavigate()
   const { can } = usePermissions()
   const query = useQuery(rpc.admin.roles.list.queryOptions())
+  const [sorting, setSorting] = useState<{ id: string; desc: boolean } | null>(null)
   const instance = useDataTable({
     data: query.data ?? [],
     columns,
     getRowId: (row) => row.publicId,
     isLoading: query.isPending,
+    clientSorting: true,
+    sorting: { state: sorting, onSortingChange: setSorting },
     onRowClick: (_event, row) =>
       void navigate({ to: "/settings/roles/$roleId", params: { roleId: row.publicId } }),
   })

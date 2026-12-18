@@ -30,7 +30,7 @@ export function useDataTable<TData extends DataTableRowData>(
     getRowId: options.getRowId,
     enableRowSelection: options.rowSelection?.enableRowSelection ?? false,
     enableHiding: options.columnVisibility !== undefined,
-    manualSorting: true,
+    manualSorting: !options.clientSorting,
     manualFiltering: true,
     state: {
       sorting: sortingState ? [sortingState] : [],

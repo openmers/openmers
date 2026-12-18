@@ -148,6 +148,15 @@ export function DataTableHeaderCell({
         },
       )}
       style={isSpecial ? undefined : sizeStyle(column.columnDef)}
+      aria-sort={
+        canSort
+          ? column.getIsSorted() === "asc"
+            ? "ascending"
+            : column.getIsSorted() === "desc"
+              ? "descending"
+              : "none"
+          : undefined
+      }
     >
       <Tag
         type={canSort ? "button" : undefined}

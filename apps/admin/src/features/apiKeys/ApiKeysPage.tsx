@@ -11,6 +11,7 @@ import {
   useDataTable,
 } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
+import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
@@ -36,9 +37,10 @@ export function ApiKeysPage() {
     enabled: can("channels:read"),
   })
   const columns = [
-    column.accessor("name", { header: "Name" }),
+    column.accessor("name", { header: "Name", enableSorting: true }),
     column.accessor("keyPrefix", {
       header: "Key prefix",
+      enableSorting: true,
       cell: ({ row }) => <Code>{row.original.keyPrefix}</Code>,
     }),
     column.display({
@@ -53,6 +55,7 @@ export function ApiKeysPage() {
     }),
     column.accessor("createdAt", {
       header: "Created",
+      enableSorting: true,
       cell: ({ row }) => formatDate(row.original.createdAt),
     }),
     column.display({
@@ -97,11 +100,14 @@ export function ApiKeysPage() {
         ) : null,
     }),
   ]
+  const [sorting, setSorting] = useState<{ id: string; desc: boolean } | null>(null)
   const instance = useDataTable({
     data: query.data ?? [],
     columns,
     getRowId: (row) => row.publicId,
     isLoading: query.isPending,
+    clientSorting: true,
+    sorting: { state: sorting, onSortingChange: setSorting },
   })
 
   return (
