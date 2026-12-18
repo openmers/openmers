@@ -32,6 +32,7 @@ export {
   EyeOff,
   FileText,
   Funnel,
+  Globe,
   Heart,
   House,
   Inbox,

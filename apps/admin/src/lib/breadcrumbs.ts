@@ -2,6 +2,10 @@ import { type NavItem, navItems, SETTINGS_GROUP } from "./nav"
 
 export type Crumb = { label: string; to?: string }
 
+const ROUTE_LABELS: Record<string, string> = {
+  "/customers/groups": "Customer groups",
+}
+
 type Entry = { item: NavItem; parent?: NavItem }
 
 const isSettingsItem = (item: NavItem) => item.group === SETTINGS_GROUP
@@ -49,7 +53,8 @@ export function buildBreadcrumbs(pathname: string, title?: string): Crumb[] {
   const { item, parent } = best
   const rest = clean.slice(item.to.length).replace(/^\/+/, "")
   const isDetail = rest.length > 0
-  const recordLabel = title?.trim() || (rest === "new" ? "New" : decodeSegment(rest))
+  const recordLabel =
+    title?.trim() || ROUTE_LABELS[clean] || (rest === "new" ? "New" : decodeSegment(rest))
 
   if (parent) {
     if (!isDetail) return [{ label: parent.label, to: parent.to }, { label: item.label }]

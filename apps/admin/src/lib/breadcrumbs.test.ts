@@ -33,4 +33,11 @@ describe("buildBreadcrumbs", () => {
       { label: "Collections" },
     ])
   })
+
+  it("labels the customer groups route instead of its raw segment", () => {
+    expect(buildBreadcrumbs("/customers/groups")).toEqual([
+      { label: "Customers", to: "/customers" },
+      { label: "Customer groups" },
+    ])
+  })
 })

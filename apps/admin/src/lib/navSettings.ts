@@ -4,6 +4,7 @@ import {
   Bell,
   Code,
   CreditCard,
+  Globe,
   Heart,
   Landmark,
   Layers,
@@ -81,7 +82,7 @@ export const coreSettingsNavItems: NavItem[] = [
     label: "Markets",
     permission: "settings:read",
     group: "Settings",
-    icon: Landmark,
+    icon: Globe,
   },
   {
     to: "/settings/audit",
