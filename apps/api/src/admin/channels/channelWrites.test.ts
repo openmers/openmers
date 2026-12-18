@@ -107,6 +107,27 @@ describe("admin.channels writes", () => {
     expect((await channels.get.$post({ json: { id: "chn_none" } })).status).toBe(404)
   })
 
+  it("update toggles price sync through get and audits the changed field", async () => {
+    const h = await harness()
+    const channels = h.client()
+    const before = await channels.get.$post({ json: { id: "chn_main" } })
+    const beforeBody = await before.json()
+    if (!("version" in beforeBody)) throw new Error("unexpected get response")
+    expect(beforeBody).toMatchObject({ syncPrices: false })
+
+    const saved = await channels.update.$post({
+      json: { ...settings, syncPrices: true, version: beforeBody.version },
+    })
+    expect(saved.status).toBe(200)
+    const after = await (await channels.get.$post({ json: { id: "chn_main" } })).json()
+    expect(after).toMatchObject({ syncPrices: true })
+    const row = h.sqlite.write
+      .prepare("SELECT before, after FROM audit_log WHERE action = 'channels:update'")
+      .get() as { before: string; after: string }
+    expect(JSON.parse(row.before).syncPrices).toBe(false)
+    expect(JSON.parse(row.after).syncPrices).toBe(true)
+  })
+
   it("added domain is served on the next request; duplicates are CONFLICT", async () => {
     const h = await harness()
     expect((await h.client("new.test").list.$post({ json: {} })).status).toBe(404)

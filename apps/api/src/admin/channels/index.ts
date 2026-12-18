@@ -33,6 +33,7 @@ export const channelsRoutes = new Hono<RpcEnv>()
         id: channel.publicId,
         code: channel.code,
         statementName: channel.statementName,
+        syncPrices: channel.syncPrices,
         defaultCurrency: channel.defaultCurrency,
         defaultLang: channel.defaultLang,
         isDefault: channel.isDefault,

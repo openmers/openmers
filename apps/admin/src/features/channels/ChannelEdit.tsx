@@ -8,6 +8,7 @@ import {
   Input,
   Label,
   Skeleton,
+  Switch,
   toast,
 } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
@@ -28,7 +29,9 @@ import {
   validate,
 } from "./channelForm"
 
-const fields: { name: ChannelField; label: string; hint?: string }[] = [
+type TextField = Exclude<ChannelField, "syncPrices">
+
+const fields: { name: TextField; label: string; hint?: string }[] = [
   { name: "statementName", label: "Display name", hint: "Shown on the storefront when set" },
   { name: "defaultCurrency", label: "Default currency" },
   { name: "currencies", label: "Currencies", hint: "Comma separated, e.g. USD, EUR" },
@@ -112,6 +115,18 @@ function SettingsForm({ channel }: { channel: ChannelDetail }) {
               </div>
             )
           })}
+          <div className="flex items-center gap-2">
+            <Switch
+              id="syncPrices"
+              checked={values.syncPrices}
+              aria-label="Sync prices"
+              onCheckedChange={(checked) => setValues({ ...values, syncPrices: checked })}
+            />
+            <div className="flex flex-col">
+              <Label htmlFor="syncPrices">Sync prices</Label>
+              <Hint>Copy price list changes to other channels in the same currency.</Hint>
+            </div>
+          </div>
         </fieldset>
         {canSave ? (
           <div className="flex justify-end">

@@ -14,6 +14,7 @@ const channel = (version = 3) => ({
   id: "chn_main",
   code: "main",
   statementName: null as string | null,
+  syncPrices: false,
   defaultCurrency: "USD",
   defaultLang: "en",
   isDefault: true,
@@ -81,6 +82,7 @@ describe("Channels settings", () => {
       id: "chn_main",
       version: 3,
       statementName: "Acme Store",
+      syncPrices: false,
       defaultCurrency: "EUR",
       currencies: ["USD", "EUR"],
       defaultLang: "en",
@@ -121,6 +123,25 @@ describe("Channels settings", () => {
 
     await user.click(screen.getByRole("button", { name: "Remove shop.test" }))
     expect(await screen.findByText(/cannot be removed/)).toBeInTheDocument()
+  })
+
+  it("toggles the price sync setting and saves it with the form", async () => {
+    const api = mockApi({
+      "admin.me": me(WRITE),
+      "admin.channels.get": () => channel(),
+      "admin.channels.update": () => ({ ok: true, id: "chn_main", version: 4 }),
+    })
+    const user = userEvent.setup()
+    renderApp("/settings/channels/chn_main?embedded=1")
+
+    const toggle = await screen.findByRole("switch", { name: "Sync prices" })
+    expect(toggle).not.toBeChecked()
+    await user.click(toggle)
+    expect(toggle).toBeChecked()
+    await user.click(screen.getByRole("button", { name: "Save" }))
+    await vi.waitFor(() =>
+      expect(api.callsTo("admin.channels.update")[0]?.input).toMatchObject({ syncPrices: true }),
+    )
   })
 
   it("hides write controls without channels:write", async () => {
