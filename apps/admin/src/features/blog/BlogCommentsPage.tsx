@@ -15,6 +15,7 @@ import {
   toast,
 } from "@openmers/ui"
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { Link } from "@tanstack/react-router"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
@@ -151,7 +152,14 @@ function Moderation() {
                   </Text>
                 ) : null}
                 <Text size="small" className="text-muted-foreground">
-                  {comment.postId} · {formatDate(comment.createdAt)}
+                  <Link
+                    to="/blog/$postId"
+                    params={{ postId: comment.postId }}
+                    className="hover:underline"
+                  >
+                    {comment.postId}
+                  </Link>{" "}
+                  · {formatDate(comment.createdAt)}
                 </Text>
                 <StatusBadge color={statusColor[comment.status as Status]}>
                   {comment.status}

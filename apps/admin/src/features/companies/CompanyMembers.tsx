@@ -10,6 +10,7 @@ import {
   FocusModalHeader,
   FocusModalTitle,
   Heading,
+  Hint,
   Input,
   Label,
   Select,
@@ -91,6 +92,7 @@ export function CompanyMembers({
     onError: (error) => toast.error(toApiError(error).message),
   })
   const memberIds = new Set(members.map((member) => member.customerId))
+  const candidates = (search.data?.items ?? []).filter((customer) => !memberIds.has(customer.id))
 
   return (
     <div className="flex flex-col gap-3">
@@ -106,32 +108,33 @@ export function CompanyMembers({
             onChange={(event) => setQ(event.currentTarget.value)}
           />
           {search.error ? <Alert variant="error">{toApiError(search.error).message}</Alert> : null}
-          {search.data?.items
-            .filter((customer) => !memberIds.has(customer.id))
-            .map((customer) => (
-              <div
-                key={customer.id}
-                className="flex items-center justify-between gap-3 rounded-md border p-2"
-              >
-                <div className="flex min-w-0 flex-col">
-                  <Text size="small" weight="plus" className="truncate">
-                    {customer.email}
-                  </Text>
-                  <Text size="small" className="truncate text-muted-foreground">
-                    {nameOf(customer)}
-                  </Text>
-                </div>
-                <Button
-                  type="button"
-                  size="small"
-                  variant="secondary"
-                  isLoading={add.isPending && add.variables === customer.id}
-                  onClick={() => add.mutate(customer.id)}
-                >
-                  Add
-                </Button>
+          {candidates.map((customer) => (
+            <div
+              key={customer.id}
+              className="flex items-center justify-between gap-3 rounded-md border p-2"
+            >
+              <div className="flex min-w-0 flex-col">
+                <Text size="small" weight="plus" className="truncate">
+                  {customer.email}
+                </Text>
+                <Text size="small" className="truncate text-muted-foreground">
+                  {nameOf(customer)}
+                </Text>
               </div>
-            ))}
+              <Button
+                type="button"
+                size="small"
+                variant="secondary"
+                isLoading={add.isPending && add.variables === customer.id}
+                onClick={() => add.mutate(customer.id)}
+              >
+                Add
+              </Button>
+            </div>
+          ))}
+          {q.trim().length > 0 && !search.isPending && candidates.length === 0 ? (
+            <Hint>No matching customers.</Hint>
+          ) : null}
         </div>
       ) : null}
       {members.length === 0 ? (

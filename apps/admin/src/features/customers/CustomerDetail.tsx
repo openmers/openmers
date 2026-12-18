@@ -3,6 +3,7 @@ import {
   Badge,
   Container,
   Heading,
+  Hint,
   Skeleton,
   Table,
   TableBody,
@@ -101,36 +102,40 @@ export function CustomerDetail({ id }: { id: string }) {
               <Heading level="h3" className="mb-2">
                 Last orders
               </Heading>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHeaderCell>Order</TableHeaderCell>
-                    <TableHeaderCell>Placed</TableHeaderCell>
-                    <TableHeaderCell>Status</TableHeaderCell>
-                    <TableHeaderCell className="text-right">Total</TableHeaderCell>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {customer.lastOrders.map((order) => (
-                    <TableRow key={order.id}>
-                      <TableCell>
-                        <Link
-                          to="/orders/$orderId"
-                          params={{ orderId: order.id }}
-                          className="txt-compact-small-plus hover:underline"
-                        >
-                          {order.number}
-                        </Link>
-                      </TableCell>
-                      <TableCell>{formatDate(order.placedAt)}</TableCell>
-                      <TableCell>{statusLabel(order.state)}</TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {money(order.totalGross)}
-                      </TableCell>
+              {customer.lastOrders.length === 0 ? (
+                <Hint>No orders yet.</Hint>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHeaderCell>Order</TableHeaderCell>
+                      <TableHeaderCell>Placed</TableHeaderCell>
+                      <TableHeaderCell>Status</TableHeaderCell>
+                      <TableHeaderCell className="text-right">Total</TableHeaderCell>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {customer.lastOrders.map((order) => (
+                      <TableRow key={order.id}>
+                        <TableCell>
+                          <Link
+                            to="/orders/$orderId"
+                            params={{ orderId: order.id }}
+                            className="txt-compact-small-plus hover:underline"
+                          >
+                            {order.number}
+                          </Link>
+                        </TableCell>
+                        <TableCell>{formatDate(order.placedAt)}</TableCell>
+                        <TableCell>{statusLabel(order.state)}</TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          {money(order.totalGross)}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
             </Container>
             {customer.state !== "anonymized" ? (
               <CustomerErasure
