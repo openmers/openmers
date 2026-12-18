@@ -15,6 +15,7 @@ export function RoleChannelPicker({
   roles,
   channels,
   disabled,
+  describedBy,
   onChange,
 }: {
   idPrefix: string
@@ -23,6 +24,7 @@ export function RoleChannelPicker({
   roles: RoleOption[]
   channels: ChannelOption[]
   disabled: boolean
+  describedBy?: string
   onChange: (next: { roleId: string; channelId: string | null }) => void
 }) {
   return (
@@ -34,7 +36,12 @@ export function RoleChannelPicker({
           onValueChange={(value) => onChange({ roleId: value, channelId })}
           disabled={disabled || roles.length === 0}
         >
-          <SelectTrigger id={`${idPrefix}-role`} className="w-48">
+          <SelectTrigger
+            id={`${idPrefix}-role`}
+            className="w-48"
+            aria-describedby={describedBy}
+            aria-invalid={describedBy ? true : undefined}
+          >
             <SelectValue placeholder="Select role" />
           </SelectTrigger>
           <SelectContent>

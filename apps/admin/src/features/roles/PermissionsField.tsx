@@ -6,11 +6,13 @@ export function PermissionsField({
   permissions,
   value,
   disabled,
+  describedBy,
   onChange,
 }: {
   permissions: string[]
   value: string[]
   disabled: boolean
+  describedBy?: string
   onChange: (permissions: string[]) => void
 }) {
   const groups = groupPermissions(permissions)
@@ -41,6 +43,8 @@ export function PermissionsField({
                   checked={value.includes(permission)}
                   disabled={disabled}
                   aria-label={permission}
+                  aria-describedby={describedBy}
+                  aria-invalid={describedBy ? true : undefined}
                   onCheckedChange={(checked) => toggle(permission, checked)}
                 />
                 <Text size="small">{permission}</Text>

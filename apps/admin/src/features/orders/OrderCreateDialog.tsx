@@ -21,7 +21,7 @@ import {
 } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
-import { type FormEvent, useState } from "react"
+import { type FormEvent, useId, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatMoney } from "../../lib/format"
@@ -44,6 +44,9 @@ export function OrderCreateDialog() {
   const [billingDiffers, setBillingDiffers] = useState(false)
   // A fresh key per attempt: a stored failure would otherwise replay on retry.
   const [key, setKey] = useState(() => crypto.randomUUID())
+  const customerId = useId()
+  const shippingId_ = useId()
+  const paymentId = useId()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const options = useQuery({ ...rpc.admin.orders.createOptions.queryOptions(), enabled: open })
@@ -147,8 +150,9 @@ export function OrderCreateDialog() {
                 <Alert variant="error">{toApiError(options.error).message}</Alert>
               ) : null}
               <div className="flex flex-col gap-1">
-                <Label>Customer</Label>
+                <Label htmlFor={customerId}>Customer</Label>
                 <OrderCustomerPicker
+                  id={customerId}
                   value={customer}
                   disabled={busy}
                   onChange={(next) => {
@@ -184,9 +188,9 @@ export function OrderCreateDialog() {
               ) : null}
               <div className="grid grid-cols-2 gap-3">
                 <div className="flex flex-col gap-1">
-                  <Label>Shipping method</Label>
+                  <Label htmlFor={shippingId_}>Shipping method</Label>
                   <Select value={shippingId} onValueChange={setShipping} disabled={busy}>
-                    <SelectTrigger aria-label="Shipping method">
+                    <SelectTrigger id={shippingId_}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -200,9 +204,9 @@ export function OrderCreateDialog() {
                   </Select>
                 </div>
                 <div className="flex flex-col gap-1">
-                  <Label>Payment method</Label>
+                  <Label htmlFor={paymentId}>Payment method</Label>
                   <Select value={paymentCode} onValueChange={setPayment} disabled={busy}>
-                    <SelectTrigger aria-label="Payment method">
+                    <SelectTrigger id={paymentId}>
                       <SelectValue placeholder="Choose" />
                     </SelectTrigger>
                     <SelectContent>

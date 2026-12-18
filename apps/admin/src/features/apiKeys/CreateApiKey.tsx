@@ -134,7 +134,7 @@ export function CreateApiKey() {
                     onChange={(event) => setValues({ ...values, name: event.target.value })}
                   />
                   {errors.name ? (
-                    <Hint id="api-key-name-error" variant="error">
+                    <Hint id="api-key-name-error" variant="error" role="alert">
                       {errors.name}
                     </Hint>
                   ) : (
@@ -148,9 +148,14 @@ export function CreateApiKey() {
                     permissions={permissions}
                     value={values.permissions}
                     disabled={create.isPending}
+                    describedBy={errors.permissions ? "api-key-permissions-error" : undefined}
                     onChange={(next) => setValues({ ...values, permissions: next })}
                   />
-                  {errors.permissions ? <Hint variant="error">{errors.permissions}</Hint> : null}
+                  {errors.permissions ? (
+                    <Hint id="api-key-permissions-error" variant="error" role="alert">
+                      {errors.permissions}
+                    </Hint>
+                  ) : null}
                 </div>
 
                 <div className="flex flex-col gap-2">
@@ -187,7 +192,7 @@ export function CreateApiKey() {
                     onChange={(event) => setValues({ ...values, expiresOn: event.target.value })}
                   />
                   {errors.expiresOn ? (
-                    <Hint id="api-key-expires-error" variant="error">
+                    <Hint id="api-key-expires-error" variant="error" role="alert">
                       {errors.expiresOn}
                     </Hint>
                   ) : (

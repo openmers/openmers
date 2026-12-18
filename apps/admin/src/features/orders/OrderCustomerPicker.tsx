@@ -9,10 +9,12 @@ const SEARCH_LIMIT = 8
 
 /** Customer search for the manual order form: one pick, by name or e-mail, in this channel. */
 export function OrderCustomerPicker({
+  id,
   value,
   disabled,
   onChange,
 }: {
+  id?: string
   value: PickedCustomer | null
   disabled: boolean
   onChange: (next: PickedCustomer | null) => void
@@ -44,6 +46,7 @@ export function OrderCustomerPicker({
   return (
     <div className="flex flex-col gap-2 rounded-lg border p-3">
       <Input
+        id={id}
         type="search"
         size="small"
         value={q}

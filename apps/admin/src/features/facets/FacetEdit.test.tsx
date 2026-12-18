@@ -61,6 +61,25 @@ describe("FacetCreate", () => {
 })
 
 describe("FacetEdit", () => {
+  it("links name errors to every language input and announces them", async () => {
+    mockApi({
+      "admin.me": me(WRITE),
+      "admin.channels.list": channels,
+      "admin.facets.get": () => detail(),
+    })
+    const user = userEvent.setup()
+    renderApp("/settings/facets/color?embedded=1")
+
+    const name = await screen.findByLabelText("Name (en)")
+    await user.clear(name)
+    await user.click(screen.getByRole("button", { name: "Save" }))
+
+    const alert = await screen.findByRole("alert")
+    expect(alert).toHaveAttribute("id", "names-error")
+    expect(name).toHaveAttribute("aria-describedby", "names-error")
+    expect(screen.getByLabelText("Name (fr)")).toHaveAttribute("aria-describedby", "names-error")
+  })
+
   it("sends every stored language back on save", async () => {
     const api = mockApi({
       "admin.me": me(WRITE),

@@ -94,4 +94,33 @@ describe("AdminsPage", () => {
       assignments: [{ roleId: "rol_2", channelId: null }],
     })
   })
+
+  it("announces invite errors as alerts linked to their controls", async () => {
+    mockApi(handlers(["admins:read", "admins:write", "roles:read", "channels:read"]))
+    const user = userEvent.setup()
+    renderApp("/settings/admins?embedded=1")
+
+    await user.click(await screen.findByRole("button", { name: "Invite admin" }))
+    await user.click(screen.getByRole("button", { name: "Send invite" }))
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Email is required.")
+    expect(screen.getByLabelText("Email")).toHaveAttribute("aria-describedby", "invite-email-error")
+  })
+
+  it("links assignment errors to the role pickers", async () => {
+    mockApi(handlers(["admins:read", "admins:write", "roles:read", "channels:read"]))
+    const user = userEvent.setup()
+    renderApp("/settings/admins?embedded=1")
+
+    await user.click(await screen.findByRole("button", { name: "Invite admin" }))
+    await user.type(await screen.findByLabelText("Email"), "new@example.com")
+    await user.click(screen.getByRole("button", { name: "Add assignment" }))
+    await user.click(screen.getByRole("button", { name: "Send invite" }))
+
+    expect(await screen.findByRole("alert")).toHaveAttribute("id", "invite-assignments-error")
+    expect(screen.getByRole("combobox", { name: "Role" })).toHaveAttribute(
+      "aria-describedby",
+      "invite-assignments-error",
+    )
+  })
 })

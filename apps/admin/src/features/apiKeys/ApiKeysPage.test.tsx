@@ -102,6 +102,24 @@ describe("ApiKeysPage", () => {
     expect(screen.queryByDisplayValue("om_live_secret_value")).not.toBeInTheDocument()
   })
 
+  it("links the permissions error to the permission checkboxes", async () => {
+    mockApi({
+      ...handlers(["apiKeys:read", "apiKeys:write", "products:read"]),
+    })
+    const user = userEvent.setup()
+    renderApp("/settings/api-keys?embedded=1")
+
+    await user.click(await screen.findByRole("button", { name: "Create API key" }))
+    await user.type(await screen.findByLabelText("Name"), "Deploy bot")
+    await user.click(screen.getByRole("button", { name: "Create key" }))
+
+    expect(await screen.findByRole("alert")).toHaveAttribute("id", "api-key-permissions-error")
+    expect(screen.getByRole("checkbox", { name: "products:read" })).toHaveAttribute(
+      "aria-describedby",
+      "api-key-permissions-error",
+    )
+  })
+
   it("sends the chosen expiry date as the end of that day", async () => {
     const api = mockApi({
       ...handlers(["apiKeys:read", "apiKeys:write", "products:read"]),
@@ -121,6 +139,11 @@ describe("ApiKeysPage", () => {
     await user.type(screen.getByLabelText("Expires"), "2000-01-01")
     await user.click(screen.getByRole("button", { name: "Create key" }))
     expect(await screen.findByText("Pick a future date.")).toBeInTheDocument()
+    expect(screen.getByRole("alert")).toHaveTextContent("Pick a future date.")
+    expect(screen.getByLabelText("Expires")).toHaveAttribute(
+      "aria-describedby",
+      "api-key-expires-error",
+    )
     expect(api.callsTo("admin.apiKeys.create")).toHaveLength(0)
 
     await user.clear(screen.getByLabelText("Expires"))

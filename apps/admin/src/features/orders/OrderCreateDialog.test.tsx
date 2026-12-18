@@ -113,9 +113,13 @@ describe("New order", () => {
     renderApp("/orders?embedded=1")
 
     await user.click(await screen.findByRole("button", { name: "New order" }))
+    expect(screen.getByLabelText("Customer")).toHaveAttribute("aria-label", "Search customers")
     await user.type(screen.getByLabelText("Search customers"), "ada")
     await user.click(await screen.findByRole("button", { name: /ada@example.com/ }))
-    await user.click(await screen.findByRole("combobox", { name: "Company" }))
+    expect(screen.getByLabelText("Shipping method")).toBeInTheDocument()
+    expect(screen.getByLabelText("Payment method")).toBeInTheDocument()
+    expect(screen.getByLabelText("Customer note")).toBeInTheDocument()
+    await user.click(screen.getByLabelText("Company"))
 
     expect(await screen.findByRole("option", { name: "OK Co" })).not.toHaveAttribute(
       "aria-disabled",

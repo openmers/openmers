@@ -64,7 +64,7 @@ export function FacetForm({
               </Hint>
             ) : null}
             {errors.code ? (
-              <Hint id="code-error" variant="error">
+              <Hint id="code-error" variant="error" role="alert">
                 {errors.code}
               </Hint>
             ) : null}
@@ -92,11 +92,16 @@ export function FacetForm({
                   id={`name-${item.lang}`}
                   value={item.name}
                   aria-invalid={errors.translations ? true : undefined}
+                  aria-describedby={errors.translations ? "names-error" : undefined}
                   onChange={(event) => rename(item.lang, event.target.value)}
                 />
               </div>
             ))}
-            {errors.translations ? <Hint variant="error">{errors.translations}</Hint> : null}
+            {errors.translations ? (
+              <Hint id="names-error" variant="error" role="alert">
+                {errors.translations}
+              </Hint>
+            ) : null}
           </div>
         </fieldset>
 

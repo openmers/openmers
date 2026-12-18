@@ -118,7 +118,7 @@ export function InviteAdmin() {
                   onChange={(event) => setValues({ ...values, email: event.target.value })}
                 />
                 {errors.email ? (
-                  <Hint id="invite-email-error" variant="error">
+                  <Hint id="invite-email-error" variant="error" role="alert">
                     {errors.email}
                   </Hint>
                 ) : null}
@@ -134,7 +134,7 @@ export function InviteAdmin() {
                   onChange={(event) => setValues({ ...values, name: event.target.value })}
                 />
                 {errors.name ? (
-                  <Hint id="invite-name-error" variant="error">
+                  <Hint id="invite-name-error" variant="error" role="alert">
                     {errors.name}
                   </Hint>
                 ) : (
@@ -148,6 +148,7 @@ export function InviteAdmin() {
                   <div key={assignment.id} className="flex flex-wrap items-end gap-2">
                     <RoleChannelPicker
                       idPrefix={`invite-${index}`}
+                      describedBy={errors.assignments ? "invite-assignments-error" : undefined}
                       roleId={assignment.roleId}
                       channelId={assignment.channelId}
                       roles={roles.data ?? []}
@@ -173,7 +174,9 @@ export function InviteAdmin() {
                   </div>
                 ))}
                 {errors.assignments ? (
-                  <Hint variant="error">{errors.assignments}</Hint>
+                  <Hint id="invite-assignments-error" variant="error" role="alert">
+                    {errors.assignments}
+                  </Hint>
                 ) : (
                   <Hint>Optional; roles can also be assigned after the invite is accepted.</Hint>
                 )}

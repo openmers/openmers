@@ -7,6 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@openmers/ui"
+import { useId } from "react"
 import { COMPANY_ORDER_NOT_ALLOWED_MESSAGE } from "../../lib/apiError"
 
 type CompanyMembership = { id: string; name: string; status: string; role: string }
@@ -37,15 +38,16 @@ export function OrderCompanySelect({
   onChange: (value: string) => void
   disabled: boolean
 }) {
+  const companyId = useId()
   const onlyBlocked = companies.length === 1 ? companyBlockReason(companies[0]!) : null
   if (companies.length < 2) {
     return onlyBlocked ? <Hint variant="error">{COMPANY_ORDER_NOT_ALLOWED_MESSAGE}</Hint> : null
   }
   return (
     <div className="flex flex-col gap-1">
-      <Label>Company</Label>
+      <Label htmlFor={companyId}>Company</Label>
       <Select value={value} onValueChange={onChange} disabled={disabled}>
-        <SelectTrigger aria-label="Company">
+        <SelectTrigger id={companyId}>
           <SelectValue placeholder="Choose company" />
         </SelectTrigger>
         <SelectContent>
