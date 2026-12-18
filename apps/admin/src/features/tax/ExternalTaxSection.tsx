@@ -44,7 +44,7 @@ function ExternalTaxForm({ state }: { state: ExternalTaxState }) {
         <Switch
           aria-label="Use external tax service"
           checked={enabled}
-          disabled={!canWrite || !state.configured}
+          disabled={!canWrite || !state.configured || save.isPending}
           onCheckedChange={setEnabled}
         />
         <Text size="small">Use external tax service</Text>

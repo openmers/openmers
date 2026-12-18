@@ -173,6 +173,23 @@ describe("Tax settings", () => {
     ).not.toBeInTheDocument()
     expect(screen.getAllByRole("cell", { name: "20%" }).length).toBeGreaterThan(0)
   })
+  it("disables the external tax switch while saving", async () => {
+    mockApi({
+      "admin.me": me(["settings:read", "settings:write"]),
+      "admin.tax.categories.list": categories,
+      "admin.tax.external.get": external,
+      "admin.tax.presets.list": () => ({ reviewed: "2026-12", items: [] }),
+      "admin.tax.external.update": () => new Promise(() => {}),
+    })
+    const user = userEvent.setup()
+    renderApp("/settings/tax?embedded=1")
+
+    const toggle = await screen.findByRole("switch", { name: "Use external tax service" })
+    await user.click(toggle)
+    await user.click(screen.getByRole("button", { name: "Save" }))
+    await waitFor(() => expect(toggle).toBeDisabled())
+  })
+
   it("saves the external tax toggle", async () => {
     const api = mockApi({
       "admin.me": me(["settings:read", "settings:write"]),

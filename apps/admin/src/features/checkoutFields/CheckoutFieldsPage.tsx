@@ -59,6 +59,7 @@ function CheckoutFieldsForm({ saved }: { saved: CheckoutFields }) {
   const { can } = usePermissions()
   const canWrite = can("settings:write")
   const [fields, setFields] = useState<CheckoutFields>(saved)
+  const dirty = FIELDS.some(({ key }) => fields[key] !== saved[key])
 
   const save = useMutation({
     mutationFn: () => rpc.admin.checkout.fields.update(fields),
@@ -75,7 +76,7 @@ function CheckoutFieldsForm({ saved }: { saved: CheckoutFields }) {
         Choose which optional address fields shoppers see at checkout in this channel. E-mail,
         address, city and country stay required.
       </p>
-      <fieldset className="flex flex-col gap-3" disabled={!canWrite}>
+      <fieldset className="flex flex-col gap-3" disabled={!canWrite || save.isPending}>
         {FIELDS.map(({ key, label }) => (
           <div key={key} className="flex items-center justify-between gap-4">
             <Label htmlFor={`checkout-field-${key}`}>{label}</Label>
@@ -101,7 +102,12 @@ function CheckoutFieldsForm({ saved }: { saved: CheckoutFields }) {
       </fieldset>
       {canWrite ? (
         <div className="flex justify-end">
-          <Button type="button" isLoading={save.isPending} onClick={() => save.mutate()}>
+          <Button
+            type="button"
+            isLoading={save.isPending}
+            disabled={!dirty}
+            onClick={() => save.mutate()}
+          >
             Save
           </Button>
         </div>

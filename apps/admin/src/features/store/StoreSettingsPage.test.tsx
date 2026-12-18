@@ -34,6 +34,24 @@ describe("Store details", () => {
     )
   })
 
+  it("disables Save until dirty and locks the fieldset while saving", async () => {
+    mockApi({
+      "admin.me": me(["settings:read", "settings:write"]),
+      "admin.store.settings.get": () => settings,
+      "admin.store.settings.update": () => new Promise(() => {}),
+    })
+    const user = userEvent.setup()
+    renderApp("/settings/store?embedded=1")
+
+    const address = await screen.findByLabelText("Store address")
+    const save = screen.getByRole("button", { name: "Save" })
+    expect(save).toBeDisabled()
+    await user.type(address, " x")
+    expect(save).toBeEnabled()
+    await user.click(save)
+    await waitFor(() => expect(address).toBeDisabled())
+  })
+
   it("hides Save without settings:write", async () => {
     mockApi({
       "admin.me": me(["settings:read"]),

@@ -42,6 +42,7 @@ function StoreSettingsForm({ settings }: { settings: StoreSettings }) {
   const canReadMedia = can("media:read")
   const [address, setAddress] = useState(settings.address)
   const [logoMediaId, setLogoMediaId] = useState(settings.logoMediaId ?? "")
+  const dirty = address !== settings.address || logoMediaId !== (settings.logoMediaId ?? "")
   const media = useQuery({
     ...rpc.admin.media.list.queryOptions({ input: { limit: 50, mime: "image/" } }),
     enabled: canReadMedia,
@@ -75,7 +76,7 @@ function StoreSettingsForm({ settings }: { settings: StoreSettings }) {
 
   return (
     <form className="flex max-w-lg flex-col gap-3" onSubmit={submit} noValidate>
-      <fieldset className="flex flex-col gap-3" disabled={!canSave}>
+      <fieldset className="flex flex-col gap-3" disabled={!canSave || save.isPending}>
         <div className="flex flex-col gap-1">
           <Label htmlFor="store-address">Store address</Label>
           <Textarea
@@ -103,7 +104,7 @@ function StoreSettingsForm({ settings }: { settings: StoreSettings }) {
       </fieldset>
       {canSave ? (
         <div className="flex justify-end">
-          <Button type="submit" isLoading={save.isPending}>
+          <Button type="submit" isLoading={save.isPending} disabled={!dirty}>
             Save
           </Button>
         </div>

@@ -38,6 +38,25 @@ describe("Checkout fields settings", () => {
     )
   })
 
+  it("disables Save until a field changes and locks inputs while saving", async () => {
+    mockApi({
+      "admin.me": me(["settings:read", "settings:write"]),
+      "admin.checkout.fields.get": () => defaults,
+      "admin.checkout.fields.update": () => new Promise(() => {}),
+    })
+    const user = userEvent.setup()
+    renderApp("/settings/checkout-fields?embedded=1")
+
+    expect(await screen.findByLabelText("Company")).toBeInTheDocument()
+    const save = screen.getByRole("button", { name: "Save" })
+    expect(save).toBeDisabled()
+    await user.click(screen.getByRole("combobox", { name: "Company" }))
+    await user.click(await screen.findByRole("option", { name: "Required" }))
+    expect(save).toBeEnabled()
+    await user.click(save)
+    await waitFor(() => expect(screen.getByLabelText("Company")).toBeDisabled())
+  })
+
   it("hides Save without settings:write", async () => {
     mockApi({
       "admin.me": me(["settings:read"]),
