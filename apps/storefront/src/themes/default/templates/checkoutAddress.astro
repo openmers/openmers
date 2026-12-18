@@ -1,5 +1,6 @@
 ---
 import type { CheckoutFields } from "@openmers/contract"
+import { fieldErrorAria, fieldErrorId } from "../../../lib/addressFormErrors"
 import type { CheckoutAddressModel } from "../../../lib/checkoutView"
 import CountrySelect from "./countrySelect.astro"
 
@@ -11,6 +12,7 @@ type Props = {
   hasBillingAddress: boolean
   fields: CheckoutFields
   lang: string
+  errors?: Record<string, string>
 }
 const {
   checkoutPath,
@@ -20,6 +22,7 @@ const {
   hasBillingAddress,
   fields: checkoutFields,
   lang,
+  errors = {},
 } = Astro.props
 
 const inputClass = "rounded-md border border-border bg-background px-3 py-1.5 text-sm"
@@ -77,8 +80,16 @@ const shippingFields = visibleFields
         autocomplete="email"
         required
         value={email}
-        class={inputClass}
+        class={`${inputClass} ${errors.email ? "border-border-error" : ""}`}
+        {...fieldErrorAria("email", errors.email)}
       />
+      {
+        errors.email && (
+          <p id={fieldErrorId("email")} class="txt-compact-small text-fg-error">
+            {errors.email}
+          </p>
+        )
+      }
     </div>
     {
       shippingFields.map((field) => (
@@ -95,8 +106,16 @@ const shippingFields = visibleFields
             maxlength={field.maxLength}
             pattern={field.pattern}
             value={address[field.name]}
-            class={inputClass}
+            class={`${inputClass} ${errors[field.name] ? "border-border-error" : ""}`}
+            {...fieldErrorAria(field.name, errors[field.name])}
           />
+          {
+            errors[field.name] && (
+              <p id={fieldErrorId(field.name)} class="txt-compact-small text-fg-error">
+                {errors[field.name]}
+              </p>
+            )
+          }
         </div>
       ))
     }
@@ -108,6 +127,7 @@ const shippingFields = visibleFields
       lang={lang}
       required
       selectClass={inputClass}
+      error={errors.country}
     />
     <details
       class="rounded-md border border-border p-3"
@@ -135,8 +155,16 @@ const shippingFields = visibleFields
                 maxlength={field.maxLength}
                 pattern={field.pattern}
                 value={billing[field.name]}
-                class={inputClass}
+                class={`${inputClass} ${errors[`billing_${field.name}`] ? "border-border-error" : ""}`}
+                {...fieldErrorAria(`billing_${field.name}`, errors[`billing_${field.name}`])}
               />
+              {
+                errors[`billing_${field.name}`] && (
+                  <p id={fieldErrorId(`billing_${field.name}`)} class="txt-compact-small text-fg-error">
+                    {errors[`billing_${field.name}`]}
+                  </p>
+                )
+              }
             </div>
           ))
         }
@@ -147,6 +175,7 @@ const shippingFields = visibleFields
           value={billing.country}
           lang={lang}
           selectClass={inputClass}
+          error={errors.billing_country}
         />
       </div>
     </details>

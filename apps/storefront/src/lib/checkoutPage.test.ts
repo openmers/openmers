@@ -4,6 +4,8 @@ import { type CheckoutPageContext, handleCheckoutPage } from "./checkoutPage"
 
 const api = vi.hoisted(() => ({
   checkout: { return: vi.fn() },
+  cart: { get: vi.fn(), setAddress: vi.fn(), setShippingMethod: vi.fn() },
+  account: { company: { get: vi.fn() }, credit: { get: vi.fn() } },
 }))
 
 vi.mock("./api", () => ({
@@ -11,9 +13,9 @@ vi.mock("./api", () => ({
   getChannelInfo: async () => ({ code: "main", type: "b2c", defaultLang: "en", langs: ["en"] }),
 }))
 
-function context(query: string): CheckoutPageContext {
+function context(query: string, formData = new FormData()): CheckoutPageContext {
   return {
-    request: { method: "GET", headers: new Headers(), formData: async () => new FormData() },
+    request: { method: "GET", headers: new Headers(), formData: async () => formData },
     url: new URL(`https://shop.test/checkout/return${query}`),
     params: {},
     response: { status: 200, headers: new Headers() },
@@ -55,5 +57,60 @@ describe("checkout return page reservation", () => {
 
     api.checkout.return.mockRejectedValueOnce(new RpcError("INTERNAL"))
     await expect(handleCheckoutPage(context("?reservation=res_2"), "return")).rejects.toThrow()
+  })
+})
+
+describe("checkout address error re-render", () => {
+  it("re-renders submitted values on invalid address instead of redirecting", async () => {
+    const form = new FormData()
+    for (const [key, value] of Object.entries({
+      action: "address",
+      email: "a@example.com",
+      addressLine1: "Main 1",
+      city: "Berlin",
+      country: "",
+      postalCode: "!",
+    }))
+      form.set(key, value)
+    api.cart.get.mockResolvedValue({
+      cart: {
+        currency: "EUR",
+        lines: [
+          {
+            variant: "v1",
+            lineKey: "",
+            name: "Item",
+            sku: "s",
+            quantity: 1,
+            unitPrice: 100,
+            gross: 100,
+            available: true,
+            personalization: {},
+            images: [],
+          },
+        ],
+        couponCodes: [],
+        totals: { subtotal: 100, discount: 0, shipping: 0, tax: 0, gross: 100 },
+        shippingAddress: null,
+        billingAddress: null,
+        shippingOptions: [],
+        paymentMethods: [],
+        version: 1,
+      },
+    })
+    api.account.company.get.mockResolvedValue({ companies: [] })
+    api.account.credit.get.mockResolvedValue({ balance: 0 })
+    const Astro = context("", form)
+    Astro.request.method = "POST"
+    Astro.url = new URL("https://shop.test/checkout")
+    const result = await handleCheckoutPage(Astro, "checkout")
+    if (!("view" in result) || result.view !== "checkout") throw new Error("expected checkout view")
+    expect(result.props.checkout?.address.addressLine1).toBe("Main 1")
+    expect(result.props.checkout?.address.postalCode).toBe("!")
+    expect(result.props.fieldErrors).toEqual({
+      country: "This field is required.",
+      postalCode: "Enter a valid postal code.",
+    })
+    expect(api.cart.setAddress).not.toHaveBeenCalled()
   })
 })

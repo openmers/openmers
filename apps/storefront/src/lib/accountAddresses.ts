@@ -97,6 +97,13 @@ export function emptyAddressForm(): AddressFormModel {
   return form
 }
 
+/** Reads the posted address form back into the form model so a failed save can re-render it. */
+export function addressFormFromFormData(formData: FormData): AddressFormModel {
+  const form = emptyAddressForm()
+  for (const key of ADDRESS_FORM_FIELDS) form[key] = field(formData, key)
+  return form
+}
+
 /** One address → the prefilled edit/add form; a `null` address gives the empty form. */
 export function toAddressFormModel(item: AddressItem | null): AddressFormModel {
   const form = emptyAddressForm()

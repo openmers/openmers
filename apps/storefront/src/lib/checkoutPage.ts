@@ -1,9 +1,11 @@
+import type { CheckoutFields } from "@openmers/contract"
 import { RpcError } from "@openmers/contract/client"
+import { checkoutAddressFieldErrors } from "./addressFormErrors"
 import { type ChannelInfo, createShopApi, getChannelInfo } from "./api"
-import type { CheckoutActionContext } from "./checkout"
-import { runCheckoutAction } from "./checkout"
+import { type CheckoutActionContext, runCheckoutAction } from "./checkout"
 import { type CheckoutKind, type CheckoutRoute, resolveCheckoutRoute } from "./checkoutRoutes"
 import {
+  type CheckoutAddressModel,
   type CheckoutProps,
   type CheckoutReturnProps,
   checkoutErrorMessage,
@@ -33,6 +35,42 @@ export type CheckoutPageResult =
 const MISSING_STATUS = 404
 /** Same cap as `shop.checkout.return` input `reservation`. */
 const RESERVATION_MAX_LENGTH = 64
+const ADDRESS_ERROR_CODES = new Set(["email_required", "address_invalid", "billing_invalid"])
+const ADDRESS_KEYS: readonly (keyof CheckoutAddressModel)[] = [
+  "firstName",
+  "lastName",
+  "company",
+  "addressLine1",
+  "addressLine2",
+  "city",
+  "region",
+  "district",
+  "postalCode",
+  "country",
+  "phone",
+  "taxId",
+  "taxIdType",
+]
+
+function readAddress(formData: FormData, prefix: string): CheckoutAddressModel {
+  const address = {} as CheckoutAddressModel
+  for (const key of ADDRESS_KEYS) {
+    const value = formData.get(`${prefix}${key}`)
+    address[key] = typeof value === "string" ? value.trim() : ""
+  }
+  return address
+}
+
+function readSubmittedForm(formData: FormData) {
+  const email = formData.get("email")
+  const billing = readAddress(formData, "billing_")
+  return {
+    email: typeof email === "string" ? email.trim() : "",
+    address: readAddress(formData, ""),
+    billing,
+    hasBillingAddress: Object.values(billing).some(Boolean),
+  }
+}
 
 function missing(
   Astro: CheckoutPageContext,
@@ -71,6 +109,7 @@ async function handleCheckout(
     cartPath: route.cartPath,
   }
 
+  let formError: { code: string; formData: FormData } | null = null
   if (Astro.request.method === "POST") {
     const context: CheckoutActionContext = {
       checkoutPath: route.checkoutPath,
@@ -79,22 +118,30 @@ async function handleCheckout(
     }
     const formData = await Astro.request.formData()
     const result = await runCheckoutAction(formData, api, context)
-    if (result.kind === "redirect" || result.kind === "error") {
+    if (result.kind === "redirect") {
       return { response: redirectWithCookies(visitor, result.location, 303) }
     }
-    copyResponseCookies(visitor, Astro.response.headers)
-    return {
-      view: "checkout",
-      props: {
-        ...base,
-        idempotencyKey: "",
-        errorMessage: null,
-        checkout: null,
-        state: result.kind,
-        instructions:
-          result.kind === "pending" ? toInstructionsModel(result.instructions, route.lang) : null,
-        orderNumber: result.kind === "placed" ? result.orderNumber : null,
-      },
+    if (result.kind === "error") {
+      if (!ADDRESS_ERROR_CODES.has(result.code)) {
+        return { response: redirectWithCookies(visitor, result.location, 303) }
+      }
+      formError = { code: result.code, formData }
+    } else {
+      copyResponseCookies(visitor, Astro.response.headers)
+      return {
+        view: "checkout",
+        props: {
+          ...base,
+          idempotencyKey: "",
+          errorMessage: null,
+          fieldErrors: {},
+          checkout: null,
+          state: result.kind,
+          instructions:
+            result.kind === "pending" ? toInstructionsModel(result.instructions, route.lang) : null,
+          orderNumber: result.kind === "placed" ? result.orderNumber : null,
+        },
+      }
     }
   }
 
@@ -114,19 +161,27 @@ async function handleCheckout(
   if (!data.cart || data.cart.lines.length === 0) {
     return { response: redirectWithCookies(visitor, route.cartPath, 302) }
   }
+  const errorCode = formError?.code ?? Astro.url.searchParams.get("error")
+  const fields: CheckoutFields = info.checkoutFields ?? DEFAULT_CHECKOUT_FIELDS
+  const checkout = toCheckoutModel(data.cart, route.lang, companies, storeCredit, fields)
+  if (checkout && formError) {
+    const submitted = readSubmittedForm(formError.formData)
+    checkout.email = submitted.email
+    checkout.address = submitted.address
+    checkout.billing = submitted.billing
+    checkout.hasBillingAddress = submitted.hasBillingAddress
+  }
   return {
     view: "checkout",
     props: {
       ...base,
       idempotencyKey: crypto.randomUUID(),
-      errorMessage: checkoutErrorMessage(Astro.url.searchParams.get("error")),
-      checkout: toCheckoutModel(
-        data.cart,
-        route.lang,
-        companies,
-        storeCredit,
-        info.checkoutFields ?? DEFAULT_CHECKOUT_FIELDS,
+      errorMessage: checkoutErrorMessage(errorCode),
+      fieldErrors: checkoutAddressFieldErrors(
+        errorCode,
+        checkout ? { address: checkout.address, billing: checkout.billing, fields } : null,
       ),
+      checkout,
       state: "form",
       instructions: null,
       orderNumber: null,

@@ -1,6 +1,7 @@
 import { RpcError } from "@openmers/contract/client"
 import {
   addressErrorMessage,
+  addressFormFromFormData,
   addressStatusMessage,
   emptyAddressForm,
   toAddressFormModel,
@@ -14,6 +15,7 @@ import {
   accountPath,
   resolveAccountRoute,
 } from "./accountRoutes"
+import { accountAddressFieldErrors } from "./addressFormErrors"
 import { createShopApi, getChannelInfo } from "./api"
 import { copyResponseCookies, type VisitorContext, visitorFrom } from "./visitor"
 
@@ -105,19 +107,24 @@ export async function handleAccountAddresses(
   }
 
   try {
+    let submitted: ReturnType<typeof addressFormFromFormData> | null = null
     if (Astro.request.method === "POST") {
-      const result = await runListAction(await Astro.request.formData(), api, context)
+      const formData = await Astro.request.formData()
+      const result = await runListAction(formData, api, context)
       if (result.kind === "missing") {
         Astro.response.status = MISSING_STATUS
         return { view: "missing", lang, defaultLang }
       }
-      return {
-        response: redirectWithCookies(visitor, result.location, result.status),
+      if (result.location !== `${addressesPath}?error=invalid`) {
+        return { response: redirectWithCookies(visitor, result.location, result.status) }
       }
+      submitted = addressFormFromFormData(formData)
     }
 
     const list = await api.account.addresses.list()
     copyResponseCookies(visitor, Astro.response.headers)
+    const form = submitted ?? emptyAddressForm()
+    const errorCode = submitted ? "invalid" : Astro.url.searchParams.get("error")
     return {
       view: "list",
       props: {
@@ -131,9 +138,12 @@ export async function handleAccountAddresses(
         signInPath: signInFor(lang, defaultLang),
         version: list.version,
         rows: toAddressRows(list.items, lang, defaultLang),
-        form: emptyAddressForm(),
-        statusMessage: addressStatusMessage(Astro.url.searchParams.get("status")),
-        errorMessage: addressErrorMessage(Astro.url.searchParams.get("error")),
+        form,
+        statusMessage: submitted
+          ? null
+          : addressStatusMessage(Astro.url.searchParams.get("status")),
+        errorMessage: addressErrorMessage(errorCode),
+        fieldErrors: accountAddressFieldErrors(errorCode, form),
       },
     }
   } catch (error) {
@@ -167,14 +177,18 @@ export async function handleAccountAddress(
   }
 
   try {
+    let submitted: ReturnType<typeof addressFormFromFormData> | null = null
     if (Astro.request.method === "POST") {
-      const form = await Astro.request.formData()
-      const result = await runUpdateAddress(form, api, context, id)
+      const formData = await Astro.request.formData()
+      const result = await runUpdateAddress(formData, api, context, id)
       if (result.kind === "missing") {
         Astro.response.status = MISSING_STATUS
         return { view: "missing", lang, defaultLang }
       }
-      return { response: redirectWithCookies(visitor, result.location, result.status) }
+      if (result.location !== `${editPath}?error=invalid`) {
+        return { response: redirectWithCookies(visitor, result.location, result.status) }
+      }
+      submitted = addressFormFromFormData(formData)
     }
 
     const list = await api.account.addresses.list()
@@ -184,6 +198,8 @@ export async function handleAccountAddress(
       return { view: "missing", lang, defaultLang }
     }
     copyResponseCookies(visitor, Astro.response.headers)
+    const form = submitted ?? toAddressFormModel(item)
+    const errorCode = submitted ? "invalid" : Astro.url.searchParams.get("error")
     return {
       view: "edit",
       props: {
@@ -197,9 +213,12 @@ export async function handleAccountAddress(
         signInPath: signInFor(lang, defaultLang),
         id,
         version: list.version,
-        form: toAddressFormModel(item),
-        statusMessage: addressStatusMessage(Astro.url.searchParams.get("status")),
-        errorMessage: addressErrorMessage(Astro.url.searchParams.get("error")),
+        form,
+        statusMessage: submitted
+          ? null
+          : addressStatusMessage(Astro.url.searchParams.get("status")),
+        errorMessage: addressErrorMessage(errorCode),
+        fieldErrors: accountAddressFieldErrors(errorCode, form),
       },
     }
   } catch (error) {

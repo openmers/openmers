@@ -17,6 +17,7 @@ const {
   version,
   statusMessage,
   errorMessage,
+  fieldErrors,
 } = Astro.props
 const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
 const secondaryButton = "rounded-md border border-border px-3 py-1.5 text-sm hover:bg-muted"
@@ -117,7 +118,7 @@ const secondaryButton = "rounded-md border border-border px-3 py-1.5 text-sm hov
     <form method="post" action={addressesPath} class="flex flex-col gap-3">
       <input type="hidden" name="action" value="create" />
       <input type="hidden" name="version" value={version} />
-      <AccountAddressFields form={form} idPrefix="address-new" lang={lang} />
+      <AccountAddressFields form={form} idPrefix="address-new" lang={lang} errors={fieldErrors} />
       <label class="flex items-center gap-2 text-sm">
         <input type="checkbox" name="defaultShipping" value="on" />
         Default shipping address

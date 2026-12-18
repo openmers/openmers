@@ -111,7 +111,7 @@ const termsLink = legalLinks.find((link) => link.role === "terms")
             billing={checkout.billing}
             hasBillingAddress={checkout.hasBillingAddress}
             fields={checkout.fields}
-            lang={lang}
+            lang={lang} errors={Astro.props.fieldErrors}
           />
           <section class="rounded-lg border border-border p-4">
             <h2 class="txt-compact-large-plus mb-4">Shipping</h2>

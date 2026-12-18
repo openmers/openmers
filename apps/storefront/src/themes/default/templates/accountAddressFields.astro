@@ -1,9 +1,15 @@
 ---
 import type { AddressFormField, AddressFormModel } from "../../../lib/accountAddresses"
+import { fieldErrorAria, fieldErrorId } from "../../../lib/addressFormErrors"
 import CountrySelect from "./countrySelect.astro"
 
-type Props = { form: AddressFormModel; idPrefix: string; lang: string }
-const { form, idPrefix, lang } = Astro.props
+type Props = {
+  form: AddressFormModel
+  idPrefix: string
+  lang: string
+  errors?: Partial<Record<string, string>>
+}
+const { form, idPrefix, lang, errors = {} } = Astro.props
 
 const inputClass = "rounded-md border border-border bg-background px-3 py-1.5 text-sm"
 const fields: {
@@ -45,8 +51,16 @@ const fields: {
         maxlength={field.maxLength}
         pattern={field.pattern}
         value={form[field.name]}
-        class={inputClass}
+        class={`${inputClass} ${errors[field.name] ? "border-border-error" : ""}`}
+        {...fieldErrorAria(field.name, errors[field.name])}
       />
+      {
+        errors[field.name] && (
+          <p id={fieldErrorId(field.name)} class="txt-compact-small text-fg-error">
+            {errors[field.name]}
+          </p>
+        )
+      }
     </div>
   ))
 }
@@ -59,4 +73,5 @@ const fields: {
   lang={lang}
   required
   selectClass={inputClass}
+  error={errors.country}
 />

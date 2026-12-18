@@ -13,6 +13,7 @@ type CommonProps = {
   signInPath: string
   statusMessage: string | null
   errorMessage: string | null
+  fieldErrors: Record<string, string>
 }
 
 export type AccountAddressesListProps = CommonProps & {

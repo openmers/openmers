@@ -1,4 +1,5 @@
 ---
+import { fieldErrorAria, fieldErrorId } from "../../../lib/addressFormErrors"
 import { countryOptions } from "../../../lib/countries"
 
 type Props = {
@@ -9,15 +10,23 @@ type Props = {
   lang: string
   required?: boolean
   selectClass: string
+  error?: string
 }
-const { id, name, label, value, lang, required = false, selectClass } = Astro.props
+const { id, name, label, value, lang, required = false, selectClass, error } = Astro.props
 const options = countryOptions(lang)
 const selected = value.trim().toUpperCase()
 ---
 
 <div class="flex flex-col gap-1">
   <label for={id} class="txt-compact-small text-muted-foreground">{label}</label>
-  <select id={id} name={name} autocomplete="country" required={required} class={selectClass}>
+  <select
+    id={id}
+    name={name}
+    autocomplete="country"
+    required={required}
+    class={`${selectClass} ${error ? "border-border-error" : ""}`}
+    {...fieldErrorAria(name, error)}
+  >
     <option value="">Select a country</option>
     {
       options.map((option) => (
@@ -27,4 +36,11 @@ const selected = value.trim().toUpperCase()
       ))
     }
   </select>
+  {
+    error && (
+      <p id={fieldErrorId(name)} class="txt-compact-small text-fg-error">
+        {error}
+      </p>
+    )
+  }
 </div>
