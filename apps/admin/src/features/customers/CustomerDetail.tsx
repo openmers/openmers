@@ -46,6 +46,10 @@ export function CustomerDetail({ id }: { id: string }) {
   if (!query.data) return <Skeleton className="h-48 w-full" />
 
   const { customer, manageable } = query.data
+  const merged =
+    customer.state === "merged" ||
+    (customer as { mergedInto?: number | string | null }).mergedInto != null
+  const canChangeState = !merged && (customer.state === "active" || customer.state === "disabled")
   const name = [customer.firstName, customer.lastName].filter(Boolean).join(" ") || customer.email
   const money = (minor: number) => formatMoney(minor, customer.currency)
   const facts: [string, string][] = [
@@ -71,9 +75,15 @@ export function CustomerDetail({ id }: { id: string }) {
             {manageable ? (
               <>
                 <CustomerBounceAction id={customer.id} emailBouncedAt={customer.emailBouncedAt} />
-                {customer.state === "active" ? <MergeCustomerAction id={customer.id} /> : null}
-                <CustomerStateAction id={customer.id} state={customer.state} />
-                <CustomerAnonymizeAction id={customer.id} />
+                {customer.state === "active" && !merged ? (
+                  <MergeCustomerAction id={customer.id} />
+                ) : null}
+                {canChangeState ? (
+                  <CustomerStateAction id={customer.id} state={customer.state} />
+                ) : null}
+                {canChangeState ? (
+                  <CustomerAnonymizeAction id={customer.id} state={customer.state} />
+                ) : null}
               </>
             ) : null}
           </div>

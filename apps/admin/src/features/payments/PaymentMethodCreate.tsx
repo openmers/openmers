@@ -6,6 +6,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { useDefaultChannel } from "../channels/useDefaultChannel"
+import { PageContainer } from "../shell/PageContainer"
 import { PaymentMethodForm } from "./PaymentMethodForm"
 import {
   buildCreate,
@@ -68,7 +69,7 @@ export function PaymentMethodCreate() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <PageContainer>
       <Container>
         <Heading level="h1">New payment method</Heading>
       </Container>
@@ -82,6 +83,6 @@ export function PaymentMethodCreate() {
         onSubmit={submit}
         channels={channelOptions}
       />
-    </div>
+    </PageContainer>
   )
 }

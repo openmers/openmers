@@ -69,7 +69,7 @@ export function CampaignsPage() {
         className="max-w-sm"
       />
       {items.length === 0 ? (
-        <Container className="px-0">
+        <Container>
           <Text size="small" className="text-muted-foreground">
             No campaigns yet.
           </Text>

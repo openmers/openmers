@@ -5,6 +5,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { PageContainer } from "../shell/PageContainer"
 import { RoleForm } from "./RoleForm"
 import {
   buildCreate,
@@ -41,7 +42,7 @@ export function RoleCreate() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <PageContainer>
       <Container>
         <Heading level="h1">New role</Heading>
       </Container>
@@ -57,6 +58,6 @@ export function RoleCreate() {
         onChange={setValues}
         onSubmit={submit}
       />
-    </div>
+    </PageContainer>
   )
 }

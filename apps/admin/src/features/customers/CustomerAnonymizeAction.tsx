@@ -28,7 +28,7 @@ function anonymizeErrorMessage(error: unknown): string {
 }
 
 /** Irreversible GDPR anonymization button and confirmation dialog. */
-export function CustomerAnonymizeAction({ id }: { id: string }) {
+export function CustomerAnonymizeAction({ id, state = "active" }: { id: string; state?: string }) {
   const [open, setOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const queryClient = useQueryClient()
@@ -47,6 +47,7 @@ export function CustomerAnonymizeAction({ id }: { id: string }) {
   })
 
   if (!can("customers:write")) return null
+  if (state !== "active" && state !== "disabled") return null
 
   return (
     <>

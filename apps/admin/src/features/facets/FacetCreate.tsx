@@ -5,6 +5,7 @@ import { useEffect, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { PageContainer } from "../shell/PageContainer"
 import { FacetForm } from "./FacetForm"
 import {
   buildFacetCreate,
@@ -62,7 +63,7 @@ export function FacetCreate() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <PageContainer>
       <Container>
         <Heading level="h1">New facet</Heading>
       </Container>
@@ -77,6 +78,6 @@ export function FacetCreate() {
         onChange={setValues}
         onSubmit={submit}
       />
-    </div>
+    </PageContainer>
   )
 }

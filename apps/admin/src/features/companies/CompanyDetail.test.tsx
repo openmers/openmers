@@ -1,0 +1,52 @@
+import { screen, within } from "@testing-library/react"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { me, mockApi } from "../../test/http"
+import { renderApp } from "../../test/renderApp"
+
+afterEach(() => vi.unstubAllGlobals())
+
+const company = {
+  id: "cmp_1",
+  name: "Acme",
+  taxId: null,
+  taxIdType: null,
+  status: "approved",
+  paymentTermsDays: null,
+  priceListId: null,
+  version: 1,
+  createdAt: 0,
+  updatedAt: 0,
+  members: [
+    {
+      id: "mem_1",
+      customerId: "cus_1",
+      email: "ada@example.com",
+      firstName: "Ada",
+      lastName: "Lovelace",
+      role: "buyer",
+      createdAt: 0,
+      updatedAt: 0,
+    },
+  ],
+  addresses: [],
+}
+
+describe("CompanyDetail", () => {
+  it("renders fields in the main column and members/addresses in the aside", async () => {
+    mockApi({
+      "admin.me": me(["customers:read", "customers:write"]),
+      "admin.companies.get": () => ({ company }),
+      "admin.priceLists.list": () => [],
+    })
+    renderApp("/companies/cmp_1")
+
+    const heading = await screen.findByRole("heading", { name: "Acme" })
+    expect(heading.closest(".max-w-5xl")).not.toBeNull()
+    const members = screen.getByRole("heading", { name: "Members" })
+    const aside = members.parentElement?.parentElement
+    expect(aside).toHaveClass("lg:sticky")
+    expect(aside?.contains(screen.getByRole("heading", { name: "Addresses" }))).toBe(true)
+    const nav = await screen.findByRole("navigation", { name: "Breadcrumb" })
+    expect(within(nav).getByText("Acme")).toBeInTheDocument()
+  })
+})

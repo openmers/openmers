@@ -15,6 +15,8 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { apiErrorCode, toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { PageContainer } from "../shell/PageContainer"
+import { usePageTitle } from "../shell/usePageTitle"
 import { DuplicateMenuButton } from "./DuplicateMenuButton"
 import { MenuItemsEditor } from "./MenuItemsEditor"
 import {
@@ -45,6 +47,7 @@ function MenuEditor({ menu }: { menu: MenuDetail }) {
   const [version, setVersion] = useState(menu.version)
   const [errors, setErrors] = useState<MenuErrors>({ items: {} })
   const [conflict, setConflict] = useState<string | null>(null)
+  usePageTitle(menu.handle)
 
   const save = useMutation({
     mutationFn: async () => {
@@ -74,7 +77,7 @@ function MenuEditor({ menu }: { menu: MenuDetail }) {
   })
 
   return (
-    <div className="flex flex-col gap-4">
+    <PageContainer>
       <Container className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col gap-1">
           <Link to="/settings/menus" className="text-sm text-fg-muted hover:underline">
@@ -134,6 +137,6 @@ function MenuEditor({ menu }: { menu: MenuDetail }) {
           ) : null}
         </form>
       </Container>
-    </div>
+    </PageContainer>
   )
 }

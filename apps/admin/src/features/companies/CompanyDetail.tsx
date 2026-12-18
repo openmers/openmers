@@ -4,7 +4,8 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { apiErrorCode, toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
-import { PageContainer } from "../shell/PageContainer"
+import { PageColumns } from "../shell/PageColumns"
+import { usePageTitle } from "../shell/usePageTitle"
 import { CompanyAddresses } from "./CompanyAddresses"
 import { CompanyFields } from "./CompanyFields"
 import { CompanyMembers } from "./CompanyMembers"
@@ -33,6 +34,7 @@ function EditCompany({ company }: { company: Detail }) {
   const [values, setValues] = useState<CompanyFormValues>(() => toCompanyValues(company))
   const [errors, setErrors] = useState<FieldErrors>({})
   const [conflict, setConflict] = useState(false)
+  usePageTitle(base.name)
   function update<K extends keyof CompanyFormValues>(key: K, value: CompanyFormValues[K]) {
     setValues((current) => ({ ...current, [key]: value }))
   }
@@ -103,63 +105,71 @@ function EditCompany({ company }: { company: Detail }) {
   }
 
   return (
-    <PageContainer>
-      <Container className="flex flex-wrap items-center gap-3">
-        <Heading level="h1">{base.name}</Heading>
-        {base.status === "pending" && canSave ? (
-          <div className="ml-auto flex flex-wrap items-center gap-2">
-            <Button
-              type="button"
-              size="small"
-              isLoading={decision.isPending && decision.variables === "approved"}
-              disabled={decision.isPending}
-              onClick={() => decision.mutate("approved")}
-            >
-              Approve
-            </Button>
-            <Button
-              type="button"
-              size="small"
-              variant="danger"
-              isLoading={decision.isPending && decision.variables === "suspended"}
-              disabled={decision.isPending}
-              onClick={() => decision.mutate("suspended")}
-            >
-              Reject
-            </Button>
-          </div>
-        ) : null}
-        {canSave ? (
-          <Button
-            type="button"
-            className={base.status === "pending" ? undefined : "ml-auto"}
-            size="small"
-            isLoading={save.isPending}
-            onClick={submit}
-          >
-            Save
-          </Button>
-        ) : null}
-      </Container>
-      {conflict ? (
-        <Container className="flex flex-wrap items-center gap-3">
-          <Alert variant="warning">
-            Someone else saved this company while you were editing. Reload to see the current
-            values.
-          </Alert>
-          <Button type="button" variant="secondary" onClick={() => void reload()}>
-            Reload
-          </Button>
-        </Container>
-      ) : null}
-      {errors.form ? (
-        <Container>
-          <Alert variant="error">{errors.form}</Alert>
-        </Container>
-      ) : null}
-      <CompanyFields values={values} errors={errors} canSave={canSave} update={update} />
-      <CompanyMembers companyId={base.id} members={company.members} canWrite={canSave} />
-      <CompanyAddresses companyId={base.id} addresses={company.addresses} canWrite={canSave} />
-    </PageContainer>
+    <PageColumns
+      main={
+        <>
+          <Container className="flex flex-wrap items-center gap-3">
+            <Heading level="h1">{base.name}</Heading>
+            {base.status === "pending" && canSave ? (
+              <div className="ml-auto flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  size="small"
+                  isLoading={decision.isPending && decision.variables === "approved"}
+                  disabled={decision.isPending}
+                  onClick={() => decision.mutate("approved")}
+                >
+                  Approve
+                </Button>
+                <Button
+                  type="button"
+                  size="small"
+                  variant="danger"
+                  isLoading={decision.isPending && decision.variables === "suspended"}
+                  disabled={decision.isPending}
+                  onClick={() => decision.mutate("suspended")}
+                >
+                  Reject
+                </Button>
+              </div>
+            ) : null}
+            {canSave ? (
+              <Button
+                type="button"
+                className={base.status === "pending" ? undefined : "ml-auto"}
+                size="small"
+                isLoading={save.isPending}
+                onClick={submit}
+              >
+                Save
+              </Button>
+            ) : null}
+          </Container>
+          {conflict ? (
+            <Container className="flex flex-wrap items-center gap-3">
+              <Alert variant="warning">
+                Someone else saved this company while you were editing. Reload to see the current
+                values.
+              </Alert>
+              <Button type="button" variant="secondary" onClick={() => void reload()}>
+                Reload
+              </Button>
+            </Container>
+          ) : null}
+          {errors.form ? (
+            <Container>
+              <Alert variant="error">{errors.form}</Alert>
+            </Container>
+          ) : null}
+          <CompanyFields values={values} errors={errors} canSave={canSave} update={update} />
+        </>
+      }
+      aside={
+        <>
+          <CompanyMembers companyId={base.id} members={company.members} canWrite={canSave} />
+          <CompanyAddresses companyId={base.id} addresses={company.addresses} canWrite={canSave} />
+        </>
+      }
+    />
   )
 }

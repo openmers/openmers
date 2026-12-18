@@ -6,6 +6,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { useDefaultChannel } from "../channels/useDefaultChannel"
+import { PageContainer } from "../shell/PageContainer"
 import { ShippingMethodForm } from "./ShippingMethodForm"
 import {
   buildCreate,
@@ -70,7 +71,7 @@ export function ShippingMethodCreate() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <PageContainer>
       <Container>
         <Heading level="h1">New shipping method</Heading>
       </Container>
@@ -90,6 +91,6 @@ export function ShippingMethodCreate() {
         channels={channelOptions}
         {...options}
       />
-    </div>
+    </PageContainer>
   )
 }

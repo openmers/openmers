@@ -5,6 +5,8 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { sameChannels } from "../channels/channelIds"
+import { PageContainer } from "../shell/PageContainer"
+import { usePageTitle } from "../shell/usePageTitle"
 import { PaymentMethodDelete } from "./PaymentMethodDelete"
 import { PaymentMethodForm } from "./PaymentMethodForm"
 import {
@@ -33,6 +35,7 @@ function EditForm({ method }: { method: PaymentMethodDetail }) {
   const [base, setBase] = useState(method)
   const [values, setValues] = useState<PaymentFormValues>(() => toValues(method))
   const [errors, setErrors] = useState<FieldErrors>({})
+  usePageTitle(base.name)
   const canReadChannels = can("channels:read")
   const channels = useQuery({
     ...rpc.admin.channels.list.queryOptions(),
@@ -67,7 +70,7 @@ function EditForm({ method }: { method: PaymentMethodDetail }) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <PageContainer>
       <Container className="flex flex-wrap items-center justify-between gap-3">
         <Heading level="h1">{method.name}</Heading>
         {canSave ? <PaymentMethodDelete code={method.code} /> : null}
@@ -82,6 +85,6 @@ function EditForm({ method }: { method: PaymentMethodDetail }) {
         onSubmit={submit}
         channels={channelOptions}
       />
-    </div>
+    </PageContainer>
   )
 }

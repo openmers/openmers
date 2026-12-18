@@ -5,6 +5,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { sameChannels } from "../channels/channelIds"
+import { usePageTitle } from "../shell/usePageTitle"
 import { DuplicatePageButton } from "./DuplicatePageButton"
 import { PageDelete } from "./PageDelete"
 import { PageForm } from "./PageForm"
@@ -38,6 +39,7 @@ function EditForm({ page }: { page: PageDetail }) {
   const [values, setValues] = useState<PageFormValues>(() => toPageValues(page, []))
   const [channelIds, setChannelIds] = useState<string[]>(() => [...page.channelIds])
   const [errors, setErrors] = useState<PageErrors>({})
+  usePageTitle(values.translations[0]?.title || base.publicId)
 
   const save = useMutation({
     mutationFn: async () => {

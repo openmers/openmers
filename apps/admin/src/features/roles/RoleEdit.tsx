@@ -4,6 +4,8 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { PageContainer } from "../shell/PageContainer"
+import { usePageTitle } from "../shell/usePageTitle"
 import { RoleDelete } from "./RoleDelete"
 import { RoleForm } from "./RoleForm"
 import {
@@ -40,6 +42,7 @@ function EditForm({ role }: { role: RoleDetail }) {
     ...rpc.admin.roles.permissions.queryOptions(),
     enabled: can("roles:read"),
   })
+  usePageTitle(base.name)
   const refresh = () => queryClient.invalidateQueries({ queryKey: rpc.admin.roles.key() })
 
   const save = useMutation({
@@ -74,7 +77,7 @@ function EditForm({ role }: { role: RoleDetail }) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <PageContainer>
       <Container className="flex flex-wrap items-center justify-between gap-3">
         <Heading level="h1">{role.name}</Heading>
         {canSave ? <RoleDelete roleId={role.publicId} /> : null}
@@ -91,6 +94,6 @@ function EditForm({ role }: { role: RoleDetail }) {
         onChange={setValues}
         onSubmit={submit}
       />
-    </div>
+    </PageContainer>
   )
 }

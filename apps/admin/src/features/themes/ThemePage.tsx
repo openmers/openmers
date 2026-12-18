@@ -2,6 +2,7 @@ import { Alert, Container, Heading, Skeleton, Text } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { usePermissions } from "../../lib/permissions"
+import { PageContainer } from "../shell/PageContainer"
 import { ThemeBuilds } from "./ThemeBuilds"
 import { ThemeSettingsEditor } from "./ThemeSettingsEditor"
 import { serverErrorMessage } from "./themeForm"
@@ -19,7 +20,7 @@ export function ThemePage() {
 
   const state = query.data
   return (
-    <div className="flex flex-col gap-4">
+    <PageContainer>
       <Container className="flex flex-col gap-1">
         <Heading level="h1">Theme</Heading>
         <Text size="small" className="text-muted-foreground">
@@ -31,6 +32,6 @@ export function ThemePage() {
       <ThemeBuilds state={state} canWrite={canWrite} />
       {/* Keyed by version: a save, publish or conflict reload starts from the server copy. */}
       <ThemeSettingsEditor key={state.settings.version} state={state} canWrite={canWrite} />
-    </div>
+    </PageContainer>
   )
 }

@@ -6,6 +6,8 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { sameChannels } from "../channels/channelIds"
+import { PageContainer } from "../shell/PageContainer"
+import { usePageTitle } from "../shell/usePageTitle"
 import { FacetDelete } from "./FacetDelete"
 import { FacetForm } from "./FacetForm"
 import { FacetValuesTable } from "./FacetValuesTable"
@@ -42,6 +44,7 @@ function EditForm({ facet }: { facet: FacetDetail }) {
   const [values, setValues] = useState(() => toFacetValues(facet, []))
   const [channelIds, setChannelIds] = useState<string[]>(() => [...facet.channelIds])
   const [errors, setErrors] = useState<FacetErrors>({})
+  usePageTitle(base.code)
 
   const save = useMutation({
     mutationFn: async ({ input, channelIds }: Save) => {
@@ -88,7 +91,7 @@ function EditForm({ facet }: { facet: FacetDetail }) {
   const languages = values.translations.map((item) => item.lang)
 
   return (
-    <div className="flex flex-col gap-4">
+    <PageContainer>
       <Container className="flex flex-wrap items-center justify-between gap-3">
         <Heading level="h1">{base.code}</Heading>
         {canSave ? <FacetDelete code={base.code} /> : null}
@@ -113,6 +116,6 @@ function EditForm({ facet }: { facet: FacetDetail }) {
           canWrite={canSave}
         />
       </Container>
-    </div>
+    </PageContainer>
   )
 }

@@ -5,6 +5,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { sameChannels } from "../channels/channelIds"
+import { usePageTitle } from "../shell/usePageTitle"
 import { DuplicatePostButton } from "./DuplicatePostButton"
 import { PostDelete } from "./PostDelete"
 import { PostForm } from "./PostForm"
@@ -50,6 +51,7 @@ function EditForm({ post }: { post: PostDetail }) {
   const [channelIds, setChannelIds] = useState<string[]>(() => [...post.channelIds])
   const [tagIds, setTagIds] = useState<string[]>(() => [...post.tagIds])
   const [errors, setErrors] = useState<PostErrors>({})
+  usePageTitle(values.translations[0]?.title || base.publicId)
 
   const save = useMutation({
     mutationFn: async () => {

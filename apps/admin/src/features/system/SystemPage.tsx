@@ -5,6 +5,7 @@ import type { ReactNode } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
+import { PageContainer } from "../shell/PageContainer"
 
 function Card({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -35,7 +36,7 @@ export function SystemPage() {
   const { data } = query
 
   return (
-    <div className="flex flex-col gap-4">
+    <PageContainer>
       <div className="flex flex-col gap-1">
         <Heading level="h1">System</Heading>
         <Text className="text-muted-foreground">Read-only status of this OpenMers instance.</Text>
@@ -69,6 +70,6 @@ export function SystemPage() {
           </Container>
         </>
       )}
-    </div>
+    </PageContainer>
   )
 }

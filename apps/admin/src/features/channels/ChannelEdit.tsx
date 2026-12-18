@@ -15,6 +15,8 @@ import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { apiErrorCode, toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { PageContainer } from "../shell/PageContainer"
+import { usePageTitle } from "../shell/usePageTitle"
 import { ChannelDomains } from "./ChannelDomains"
 import {
   type ChannelDetail,
@@ -36,14 +38,15 @@ const fields: { name: ChannelField; label: string; hint?: string }[] = [
 
 export function ChannelEdit({ id }: { id: string }) {
   const query = useQuery(rpc.admin.channels.get.queryOptions({ input: { id } }))
+  usePageTitle(query.data?.code ?? null)
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
   if (!query.data) return <Skeleton className="h-48 w-full" />
   return (
-    <div className="flex flex-col gap-4">
+    <PageContainer>
       {/* Keyed by version: a save or a conflict reload starts the form from the server copy. */}
       <SettingsForm key={query.data.version} channel={query.data} />
       <ChannelDomains channel={query.data} />
-    </div>
+    </PageContainer>
   )
 }
 

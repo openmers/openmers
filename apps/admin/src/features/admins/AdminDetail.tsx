@@ -4,6 +4,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { meQuery } from "../../lib/session"
+import { PageColumns } from "../shell/PageColumns"
 import { AdminAssignments } from "./AdminAssignments"
 import { AdminStatus } from "./AdminStatus"
 import type { AdminDetail as Detail } from "./adminsForm"
@@ -30,33 +31,38 @@ function DetailView({ admin }: { admin: Detail }) {
   })
 
   return (
-    <div className="flex flex-col gap-4">
-      <Container className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <Heading level="h1">{admin.name}</Heading>
-          <Text size="small" className="text-muted-foreground">
-            {admin.email}
-          </Text>
-        </div>
-        <AdminStatus admin={admin} canWrite={canWrite} self={self} />
-      </Container>
+    <PageColumns
+      main={
+        <>
+          <Container className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex flex-col gap-1">
+              <Heading level="h1">{admin.name}</Heading>
+              <Text size="small" className="text-muted-foreground">
+                {admin.email}
+              </Text>
+            </div>
+            <AdminStatus admin={admin} canWrite={canWrite} self={self} />
+          </Container>
 
-      {self && canWrite ? (
-        <Container>
-          <Hint>You cannot change your own roles or status.</Hint>
+          {self && canWrite ? (
+            <Container>
+              <Hint>You cannot change your own roles or status.</Hint>
+            </Container>
+          ) : null}
+        </>
+      }
+      aside={
+        <Container className="flex flex-col gap-3">
+          <Heading level="h3">Assignments</Heading>
+          <AdminAssignments
+            admin={admin}
+            roles={roles.data}
+            channels={channels.data}
+            canWrite={canWrite}
+            self={self}
+          />
         </Container>
-      ) : null}
-
-      <Container className="flex flex-col gap-3">
-        <Heading level="h3">Assignments</Heading>
-        <AdminAssignments
-          admin={admin}
-          roles={roles.data}
-          channels={channels.data}
-          canWrite={canWrite}
-          self={self}
-        />
-      </Container>
-    </div>
+      }
+    />
   )
 }

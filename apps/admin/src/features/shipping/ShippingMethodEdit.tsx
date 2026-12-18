@@ -5,6 +5,8 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { sameChannels } from "../channels/channelIds"
+import { PageContainer } from "../shell/PageContainer"
+import { usePageTitle } from "../shell/usePageTitle"
 import { DuplicateShippingMethodButton } from "./DuplicateShippingMethodButton"
 import { ShippingMethodDelete } from "./ShippingMethodDelete"
 import { ShippingMethodForm } from "./ShippingMethodForm"
@@ -35,6 +37,7 @@ function EditForm({ method }: { method: ShippingMethodDetail }) {
   const [base, setBase] = useState(method)
   const [values, setValues] = useState<ShippingFormValues>(() => toValues(method))
   const [errors, setErrors] = useState<FieldErrors>({})
+  usePageTitle(base.name)
   const canReadChannels = can("channels:read")
   const channels = useQuery({
     ...rpc.admin.channels.list.queryOptions(),
@@ -73,7 +76,7 @@ function EditForm({ method }: { method: ShippingMethodDetail }) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <PageContainer>
       <Container className="flex flex-wrap items-center justify-between gap-3">
         <Heading level="h1">{method.name}</Heading>
         {canSave ? (
@@ -99,6 +102,6 @@ function EditForm({ method }: { method: ShippingMethodDetail }) {
         channels={channelOptions}
         {...options}
       />
-    </div>
+    </PageContainer>
   )
 }

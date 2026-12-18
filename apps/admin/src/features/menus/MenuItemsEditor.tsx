@@ -35,6 +35,13 @@ type Props = {
   onChange: (items: DraftItem[]) => void
 }
 
+/** Whether an item error belongs to the given field (validation emits one message per item). */
+function fieldInvalid(message: string | undefined, field: "label" | "target"): true | undefined {
+  if (message === undefined) return undefined
+  const isLabel = message.startsWith("Label")
+  return (field === "label" ? isLabel : !isLabel) ? true : undefined
+}
+
 /** Nested, ordered menu items with add/remove/move controls (no drag and drop). */
 export function MenuItemsEditor({ items, errors, canSave, depth = 1, onChange }: Props) {
   if (items.length === 0) {
@@ -53,7 +60,7 @@ export function MenuItemsEditor({ items, errors, canSave, depth = 1, onChange }:
                   id={`label-${item.id}`}
                   value={item.label}
                   disabled={!canSave}
-                  aria-invalid={errors.items[item.id]?.startsWith("Label") ? true : undefined}
+                  aria-invalid={fieldInvalid(errors.items[item.id], "label")}
                   onChange={(event) =>
                     onChange(updateItem(items, item.id, { label: event.target.value }))
                   }
@@ -89,11 +96,7 @@ export function MenuItemsEditor({ items, errors, canSave, depth = 1, onChange }:
                   placeholder={
                     item.targetType === "url" ? "https://example.com or /path" : "public id"
                   }
-                  aria-invalid={
-                    errors.items[item.id] && !errors.items[item.id]?.startsWith("Label")
-                      ? true
-                      : undefined
-                  }
+                  aria-invalid={fieldInvalid(errors.items[item.id], "target")}
                   onChange={(event) =>
                     onChange(updateItem(items, item.id, { target: event.target.value }))
                   }

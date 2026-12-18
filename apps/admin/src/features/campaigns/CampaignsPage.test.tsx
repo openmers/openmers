@@ -30,6 +30,18 @@ function open() {
 }
 
 describe("CampaignsPage", () => {
+  it("renders the empty state inside a padded container", async () => {
+    mockApi({
+      "admin.me": me(["customers:read"]),
+      "admin.campaigns.list": () => ({ items: [] }),
+    })
+    renderApp("/campaigns?embedded=1")
+
+    const empty = await screen.findByText("No campaigns yet.")
+    expect(empty.parentElement).not.toBeNull()
+    expect(empty.parentElement).not.toHaveClass("px-0")
+  })
+
   it("duplicates a row and hides Edit for non-drafts", async () => {
     const { api, user } = open()
     expect(await screen.findByRole("cell", { name: "queued" })).toBeInTheDocument()
