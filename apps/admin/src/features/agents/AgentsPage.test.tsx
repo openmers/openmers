@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { me, mockApi } from "../../test/http"
+import { ApiFail, me, mockApi } from "../../test/http"
 import { renderApp } from "../../test/renderApp"
 
 afterEach(() => vi.unstubAllGlobals())
@@ -117,5 +117,20 @@ describe("Agents page", () => {
     expect(
       await screen.findByText("You do not have permission for this action."),
     ).toBeInTheDocument()
+  })
+
+  it("shows an inline error on the row when its latest run fails to load", async () => {
+    mockApi({
+      "admin.me": me(["agent:use"]),
+      "admin.agents.templates": () => ({ items: [template] }),
+      "admin.agents.list": () => ({ items: [agent] }),
+      "admin.agents.runs.list": () => {
+        throw new ApiFail("INTERNAL", 500)
+      },
+    })
+    renderApp("/agents?embedded=1")
+
+    expect(await screen.findByText("Weekly digest")).toBeInTheDocument()
+    expect(await screen.findByText("Something went wrong on the server.")).toBeInTheDocument()
   })
 })

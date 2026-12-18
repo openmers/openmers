@@ -1,7 +1,8 @@
-import { Badge, Text } from "@openmers/ui"
+import { Alert, Badge, Text } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
+import { toApiError } from "../../lib/apiError"
 import type { AgentRun } from "./types"
 
 const STATUS_COLOR: Record<AgentRun["status"], "green" | "red" | "orange" | "grey"> = {
@@ -17,6 +18,9 @@ export function AgentRowRuns({ agentId }: { agentId: string }) {
     ...rpc.admin.agents.runs.list.queryOptions({ input: { publicId: agentId, limit: 1 } }),
   })
   const latest = runs.data?.items[0]
+  if (runs.error) {
+    return <Alert variant="error">{toApiError(runs.error).message}</Alert>
+  }
   if (!latest) return null
   return (
     <div className="flex flex-wrap items-center gap-2">

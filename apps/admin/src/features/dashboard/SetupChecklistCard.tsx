@@ -1,7 +1,8 @@
-import { Container, Heading, Text } from "@openmers/ui"
+import { Alert, Container, Heading, Text } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
+import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 
 type SetupStepKey =
@@ -48,7 +49,15 @@ export function SetupChecklistCard() {
     enabled: allowed,
   })
   const pending = query.data?.pending ?? []
-  if (!allowed || pending.length === 0) return null
+  if (!allowed) return null
+  if (query.error) {
+    return (
+      <Container className="flex flex-col gap-3">
+        <Alert variant="error">{toApiError(query.error).message}</Alert>
+      </Container>
+    )
+  }
+  if (pending.length === 0) return null
 
   return (
     <Container className="flex flex-col gap-3">

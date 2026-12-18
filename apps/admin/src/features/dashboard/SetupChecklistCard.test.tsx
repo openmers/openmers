@@ -1,6 +1,6 @@
 import { screen, waitFor } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { me, mockApi } from "../../test/http"
+import { ApiFail, me, mockApi } from "../../test/http"
 import { renderApp } from "../../test/renderApp"
 
 afterEach(() => vi.unstubAllGlobals())
@@ -45,5 +45,18 @@ describe("SetupChecklistCard", () => {
     await waitFor(() =>
       expect(screen.queryByText("Finish setting up your store")).not.toBeInTheDocument(),
     )
+  })
+
+  it("shows the API message instead of hiding when the checklist request fails", async () => {
+    mockApi({
+      "admin.me": me(["settings:read"]),
+      "admin.onboarding.checklist": () => {
+        throw new ApiFail("INTERNAL", 500)
+      },
+    })
+    renderApp("/home?embedded=1")
+
+    expect(await screen.findByText("Something went wrong on the server.")).toBeInTheDocument()
+    expect(screen.queryByText("Finish setting up your store")).not.toBeInTheDocument()
   })
 })
