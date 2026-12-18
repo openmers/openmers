@@ -1,5 +1,7 @@
 import { Alert, Badge, Heading, Skeleton } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
+import { Link } from "@tanstack/react-router"
+import type { ReactNode } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import type { MarketRow } from "./marketForm"
@@ -9,7 +11,17 @@ type Group = {
   items: { publicId: string; name: string }[]
 }
 
-function GroupView({ title, group }: { title: string; group: Group }) {
+const linkClass = "hover:text-foreground hover:underline"
+
+function GroupView({
+  title,
+  group,
+  link,
+}: {
+  title: string
+  group: Group
+  link: (item: Group["items"][number]) => ReactNode
+}) {
   return (
     <div className="flex flex-col gap-1">
       <div className="flex items-center gap-2">
@@ -22,8 +34,7 @@ function GroupView({ title, group }: { title: string; group: Group }) {
         <ul className="flex flex-col gap-0.5 text-sm text-muted-foreground">
           {group.items.map((item) => (
             <li key={item.publicId}>
-              {item.name || item.publicId}{" "}
-              <span className="font-mono text-xs">{item.publicId}</span>
+              {link(item)} <span className="font-mono text-xs">{item.publicId}</span>
             </li>
           ))}
         </ul>
@@ -49,9 +60,41 @@ export function MissingTranslationsPanel({ market }: { market: MarketRow }) {
         Missing translations: {market.name} ({report.lang})
       </Heading>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <GroupView title="Products" group={report.products} />
-        <GroupView title="Collections" group={report.collections} />
-        <GroupView title="Pages" group={report.pages} />
+        <GroupView
+          title="Products"
+          group={report.products}
+          link={(item) => (
+            <Link
+              to="/products/$productId"
+              params={{ productId: item.publicId }}
+              className={linkClass}
+            >
+              {item.name || item.publicId}
+            </Link>
+          )}
+        />
+        <GroupView
+          title="Collections"
+          group={report.collections}
+          link={(item) => (
+            <Link
+              to="/collections/$collectionId"
+              params={{ collectionId: item.publicId }}
+              className={linkClass}
+            >
+              {item.name || item.publicId}
+            </Link>
+          )}
+        />
+        <GroupView
+          title="Pages"
+          group={report.pages}
+          link={(item) => (
+            <Link to="/pages/$pageId" params={{ pageId: item.publicId }} className={linkClass}>
+              {item.name || item.publicId}
+            </Link>
+          )}
+        />
       </div>
     </div>
   )

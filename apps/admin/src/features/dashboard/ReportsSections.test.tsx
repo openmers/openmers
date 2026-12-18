@@ -43,13 +43,19 @@ describe("Dashboard report sections", () => {
     renderApp("/home?embedded=1")
 
     expect(await screen.findByRole("heading", { name: "Low stock" })).toBeInTheDocument()
-    expect(await screen.findByText("Aurora Mug")).toBeInTheDocument()
+    expect(await screen.findByRole("link", { name: "Aurora Mug" })).toHaveAttribute(
+      "href",
+      expect.stringContaining("/settings/stock/var_1"),
+    )
     expect(screen.getByText("Ceramic / 350 ml")).toBeInTheDocument()
     expect(screen.getByText("MUG-1")).toBeInTheDocument()
     expect(screen.getByRole("cell", { name: "2" })).toBeInTheDocument()
 
     expect(await screen.findByRole("heading", { name: "Top customers" })).toBeInTheDocument()
-    expect(await screen.findByText("Ada Lovelace")).toBeInTheDocument()
+    expect(await screen.findByRole("link", { name: "Ada Lovelace" })).toHaveAttribute(
+      "href",
+      expect.stringContaining("/customers/cus_1"),
+    )
     expect(screen.getByRole("cell", { name: "3" })).toBeInTheDocument()
     expect(screen.getByText("$125.00")).toBeInTheDocument()
   })

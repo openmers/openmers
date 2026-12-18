@@ -44,6 +44,8 @@ export type AccountProps = {
   storeCreditBalance: string | null
   /** Formatted store credit ledger rows, or `null` when the lookup failed or the app is off. */
   creditHistory: AccountCreditEntry[] | null
+  /** Current marketing e-mail consent; `null` when the lookup failed, hiding the section. */
+  marketingEmail: boolean | null
 }
 
 const TITLES: Record<AccountKind, string> = {
@@ -70,6 +72,7 @@ const STATUS_MESSAGES: Record<string, string> = {
   profile_updated: "Your name was saved.",
   password_changed: "Your password was changed. Other devices were signed out.",
   gift_card_redeemed: "Gift card redeemed. Your store credit balance is updated.",
+  consent_updated: "Your marketing e-mail preference was saved.",
 }
 
 const ERROR_MESSAGES: Record<string, string> = {

@@ -13,6 +13,7 @@ import {
   Text,
 } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
+import { Link } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 
@@ -52,7 +53,19 @@ export function TopCustomersSection({ range }: { range: { from: string; to: stri
                   <TableBody>
                     {row.items.map((item) => (
                       <TableRow key={item.customerPublicId}>
-                        <TableCell>{item.displayName}</TableCell>
+                        <TableCell>
+                          {item.customerPublicId ? (
+                            <Link
+                              to="/customers/$customerId"
+                              params={{ customerId: item.customerPublicId }}
+                              className="txt-compact-small-plus hover:underline"
+                            >
+                              {item.displayName}
+                            </Link>
+                          ) : (
+                            item.displayName
+                          )}
+                        </TableCell>
                         <TableCell className="text-right tabular-nums">{item.orderCount}</TableCell>
                         <TableCell className="text-right tabular-nums">
                           <Money amount={item.total} currency={row.currency} />

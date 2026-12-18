@@ -12,6 +12,7 @@ import {
   Text,
 } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
+import { Link } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 
@@ -57,7 +58,17 @@ export function LowStockSection() {
               {query.data.items.map((item) => (
                 <TableRow key={item.variantPublicId}>
                   <TableCell>
-                    <span className="block max-w-xs truncate">{item.productName}</span>
+                    {item.variantPublicId ? (
+                      <Link
+                        to="/settings/stock/$variantPublicId"
+                        params={{ variantPublicId: item.variantPublicId }}
+                        className="block max-w-xs truncate hover:underline"
+                      >
+                        {item.productName}
+                      </Link>
+                    ) : (
+                      <span className="block max-w-xs truncate">{item.productName}</span>
+                    )}
                     {item.variantName ? (
                       <Text size="small" className="text-muted-foreground">
                         {item.variantName}

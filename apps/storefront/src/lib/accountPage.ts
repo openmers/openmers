@@ -13,6 +13,7 @@ import {
   runSignUp,
   runVerify,
 } from "./account"
+import { loadMarketingConsent, runSetConsent } from "./accountConsent"
 import { loadAccountCredit } from "./accountCredit"
 import { runChangePassword, runUpdateProfile } from "./accountProfile"
 import {
@@ -136,6 +137,7 @@ async function dispatch(
       if (action === "updateProfile") return runUpdateProfile(formData, api, context)
       if (action === "changePassword") return runChangePassword(formData, api, context)
       if (action === "redeemGiftCard") return runRedeemGiftCard(formData, api, context)
+      if (action === "setConsent") return runSetConsent(formData, api, context)
       return runSignOut(api, context)
     }
     default:
@@ -207,6 +209,7 @@ export async function handleAccountPage(
     deletionRequestedAt: null,
     storeCreditBalance: null,
     creditHistory: null,
+    marketingEmail: null,
   }
 
   if (kind !== "overview") return { view: "account", props: base }
@@ -215,6 +218,7 @@ export async function handleAccountPage(
     const data = await api.account.me()
     const favourites = await loadFavourites(api)
     const { credit, creditHistory } = await loadAccountCredit(api, lang)
+    const marketingEmail = await loadMarketingConsent(api)
     copyResponseCookies(visitor, Astro.response.headers)
     return {
       view: "account",
@@ -228,6 +232,7 @@ export async function handleAccountPage(
             : formatDeletionDate(data.deletionRequestedAt, lang),
         storeCreditBalance: credit ? formatPrice(credit.balance, credit.currency, lang) : null,
         creditHistory,
+        marketingEmail,
       },
     }
   } catch (error) {
