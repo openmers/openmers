@@ -3,6 +3,7 @@ import {
   Button,
   Container,
   Heading,
+  Hint,
   Label,
   Skeleton,
   Text,
@@ -23,6 +24,9 @@ type MemoryItem = {
   createdAt: number
   updatedAt: number
 }
+
+/** Mirrors memoryContentSchema max(500) in packages/contract/src/admin/agentMemory.ts. */
+const MEMORY_CONTENT_MAX = 500
 
 const GROUPS: { kind: Kind; title: string; hint: string }[] = [
   { kind: "fact", title: "Facts", hint: "Background the agent should know about the store." },
@@ -114,11 +118,15 @@ function MemoryGroup({
           <Label htmlFor={`new-${kind}`}>Add {title.toLowerCase().replace(/s$/, "")}</Label>
           <Textarea
             id={`new-${kind}`}
-            maxLength={500}
+            maxLength={MEMORY_CONTENT_MAX}
+            aria-describedby={`new-${kind}-hint`}
             value={draft}
             placeholder={`Write a ${kind}...`}
             onChange={(event) => setDraft(event.target.value)}
           />
+          <Hint id={`new-${kind}-hint`}>
+            {draft.length}/{MEMORY_CONTENT_MAX} characters
+          </Hint>
           <div className="flex justify-end">
             <Button
               type="button"
@@ -168,7 +176,7 @@ function MemoryRow({ item, canWrite }: { item: MemoryItem; canWrite: boolean }) 
         <>
           <Textarea
             aria-label="Edit memory"
-            maxLength={500}
+            maxLength={MEMORY_CONTENT_MAX}
             value={text}
             onChange={(event) => setText(event.target.value)}
           />

@@ -12,6 +12,7 @@ import {
   TableHeader,
   TableHeaderCell,
   TableRow,
+  Text,
   toast,
 } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
@@ -73,6 +74,10 @@ export function MarketsPage() {
         </Alert>
       ) : !query.data ? (
         <Skeleton className="mx-6 h-24" />
+      ) : query.data.length === 0 ? (
+        <Text size="small" className="px-6 text-muted-foreground">
+          No markets yet.
+        </Text>
       ) : (
         <Table>
           <TableHeader>
