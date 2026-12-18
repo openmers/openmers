@@ -1,0 +1,11 @@
+---
+import { RICH_TEXT_CLASS } from "../../../lib/richTextClasses"
+
+type Props = {
+  html: string
+  class?: string
+}
+const { html, class: className } = Astro.props
+---
+
+<div class:list={[RICH_TEXT_CLASS, className]} set:html={html} />

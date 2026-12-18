@@ -1,0 +1,20 @@
+/** Shared Tailwind descendant variants for sanitized rich-text HTML. */
+export const RICH_TEXT_CLASS = [
+  "[&_p]:mb-3",
+  "[&_h1]:text-2xl [&_h1]:font-semibold",
+  "[&_h2]:mt-8 [&_h2]:text-2xl [&_h2]:font-semibold",
+  "[&_h3]:mt-6 [&_h3]:text-xl [&_h3]:font-semibold",
+  "[&_h4]:text-lg [&_h4]:font-semibold",
+  "[&_h5]:text-base [&_h5]:font-semibold",
+  "[&_h6]:text-sm [&_h6]:font-semibold",
+  "[&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:mb-1",
+  "[&_a]:underline [&_a]:text-foreground",
+  "[&_blockquote]:border-l [&_blockquote]:border-border [&_blockquote]:pl-4",
+  "[&_img]:max-w-full [&_img]:rounded-lg",
+  "[&_table]:block [&_table]:w-full [&_table]:overflow-x-auto [&_table]:border-collapse",
+  "[&_td]:border [&_td]:border-border [&_td]:px-2 [&_td]:py-1",
+  "[&_th]:border [&_th]:border-border [&_th]:px-2 [&_th]:py-1 [&_th]:text-left",
+  "[&_hr]:my-6 [&_hr]:border-border",
+  "[&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:border [&_pre]:border-border [&_pre]:p-4",
+  "[&_code]:font-mono [&_code]:text-sm",
+].join(" ")
