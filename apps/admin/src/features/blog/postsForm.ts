@@ -7,7 +7,7 @@ import {
 
 type Client = ContractClient<typeof contract>
 export type PostListItem = Awaited<ReturnType<Client["admin"]["posts"]["list"]>>["items"][number]
-export type CoverMediaOption = { publicId: string; url: string }
+export type CoverMediaOption = { publicId: string; url: string; fileName?: string | null }
 export type PostDetail = Awaited<ReturnType<Client["admin"]["posts"]["get"]>>
 export type PostCreateInput = Parameters<Client["admin"]["posts"]["create"]>[0]
 export type PostUpdateInput = Parameters<Client["admin"]["posts"]["update"]>[0]
@@ -62,14 +62,23 @@ export function mergeLangs(
 
 /** Public images of the library plus the stored cover, so a cover older than the page is kept. */
 export function coverMediaOptions(
-  items: readonly { id: string; mime: string | null; image: { url: string } | null }[],
+  items: readonly {
+    id: string
+    mime: string | null
+    fileName?: string | null
+    image: { url: string } | null
+  }[],
   current?: CoverMediaOption | null,
 ): CoverMediaOption[] {
   const options = new Map<string, CoverMediaOption>()
   if (current) options.set(current.publicId, current)
   for (const item of items) {
     if (!item.image || !(item.mime ?? "").startsWith("image/")) continue
-    options.set(item.id, { publicId: item.id, url: item.image.url })
+    options.set(item.id, {
+      publicId: item.id,
+      url: item.image.url,
+      fileName: item.fileName ?? null,
+    })
   }
   return [...options.values()]
 }

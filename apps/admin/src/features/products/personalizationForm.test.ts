@@ -150,6 +150,26 @@ describe("personalizationError", () => {
     expect(personalizationError(badLength)).toMatch(/max length/)
   })
 
+  it("rejects an unsafe stored pattern", () => {
+    const nested = toPersonalizationValues(stored, "en")
+    const row = nested.fields[0]
+    if (!row) throw new Error("missing field")
+    row.source = { ...textField, pattern: "(a+)+" }
+    expect(personalizationError(nested)).toMatch(/nested quantifiers/)
+
+    const backref = toPersonalizationValues(stored, "en")
+    const backrefRow = backref.fields[0]
+    if (!backrefRow) throw new Error("missing field")
+    backrefRow.source = { ...textField, pattern: "(a)\\1" }
+    expect(personalizationError(backref)).toMatch(/backreferences/)
+
+    const valid = toPersonalizationValues(
+      { ...stored, fields: [{ ...textField, pattern: "^[A-Z]{3}$" }] },
+      "en",
+    )
+    expect(personalizationError(valid)).toBeNull()
+  })
+
   it("rejects an enabled definition without fields", () => {
     expect(personalizationError({ enabled: true, fields: [] })).toMatch(/at least one field/)
   })

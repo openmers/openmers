@@ -2,6 +2,8 @@
 // definition as JSON; this module maps it to flat form rows and merges edits back without dropping
 // server-only properties (surcharge, pattern, per-language labels, image limits, ...).
 
+import { patternProblem } from "./personalizationPattern"
+
 export const PERSONALIZATION_TYPES = ["text", "select", "image", "boolean"] as const
 export type PersonalizationFieldType = (typeof PERSONALIZATION_TYPES)[number]
 
@@ -198,6 +200,11 @@ export function personalizationError(value: PersonalizationValues): string | nul
       const maxLength = Number.parseInt(row.maxLength, 10)
       if (!Number.isInteger(maxLength) || maxLength < 1 || maxLength > 1000) {
         return `Field ${position}: max length must be between 1 and 1000.`
+      }
+      const source = isRecord(row.source) ? row.source : {}
+      if (typeof source.pattern === "string") {
+        const problem = patternProblem(source.pattern)
+        if (problem) return `Field ${position}: ${problem}.`
       }
     }
   }

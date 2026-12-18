@@ -5,17 +5,13 @@ import {
   Heading,
   Hint,
   Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   Skeleton,
   Textarea,
   toast,
 } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
+import { MediaPicker } from "../../components/MediaPicker"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
@@ -55,7 +51,6 @@ function StoreSettingsForm({ settings }: { settings: StoreSettings }) {
       ? { publicId: settings.logoMediaId, url: settings.logoUrl }
       : null
   const options = coverMediaOptions(media.data?.items ?? [], current)
-  const selected = options.find((item) => item.publicId === logoMediaId)
 
   const save = useMutation({
     mutationFn: () =>
@@ -93,35 +88,17 @@ function StoreSettingsForm({ settings }: { settings: StoreSettings }) {
           <Hint>Printed on order documents, return labels and e-mails. Leave empty to hide.</Hint>
         </div>
         {canReadMedia ? (
-          <div className="flex flex-col gap-1">
-            <Label htmlFor="store-logo">Logo</Label>
-            <div className="flex items-center gap-3">
-              <Select
-                value={logoMediaId || "none"}
-                onValueChange={(value) => setLogoMediaId(value === "none" ? "" : value)}
-              >
-                <SelectTrigger id="store-logo">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">No logo</SelectItem>
-                  {options.map((item, index) => (
-                    <SelectItem key={item.publicId} value={item.publicId}>
-                      Image {index + 1}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {selected ? (
-                <img
-                  src={selected.url}
-                  alt="Selected logo"
-                  className="h-16 w-16 rounded border border-border object-contain"
-                />
-              ) : null}
-            </div>
-            <Hint>Pick a public image from the media library.</Hint>
-          </div>
+          <MediaPicker
+            id="store-logo"
+            label="Logo"
+            value={logoMediaId}
+            options={options}
+            noneLabel="No logo"
+            previewAlt="Selected logo"
+            previewClassName="object-contain"
+            hint="Pick a public image from the media library."
+            onChange={setLogoMediaId}
+          />
         ) : null}
       </fieldset>
       {canSave ? (

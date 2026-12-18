@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { personalizationPatternProblem } from "./pattern"
 
 // 05-sepet §1.1: closed schema (no arbitrary code), at most 10 fields. `label`/`options` are
 // translatable text; validation only looks at option values.
@@ -11,7 +12,14 @@ const textField = z.object({
   ...base,
   type: z.literal("text"),
   maxLength: z.number().int().min(1).max(1000).default(250),
-  pattern: z.string().max(200).optional(),
+  pattern: z
+    .string()
+    .max(200)
+    .superRefine((value, ctx) => {
+      const problem = personalizationPatternProblem(value)
+      if (problem) ctx.addIssue({ code: "custom", message: problem })
+    })
+    .optional(),
   multiline: z.boolean().default(false),
   customizesGoods: z.boolean().default(true),
 })
