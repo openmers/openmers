@@ -8,7 +8,6 @@ import {
   TableHeaderCell,
   TableRow,
 } from "@openmers/ui"
-import { productFields } from "./ProductForm"
 import { diffFields, type ProductFormValues } from "./productFormState"
 
 /** Version conflict: the server's current values next to the user's, then reload or overwrite. */
@@ -25,7 +24,7 @@ export function ConflictPanel({
   onReload: () => void
   onOverwrite: () => void
 }) {
-  const changed = new Set(diffFields(mine, server))
+  const changed = diffFields(mine, server)
   return (
     <div className="flex flex-col gap-3">
       <Alert variant="warning">
@@ -40,15 +39,13 @@ export function ConflictPanel({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {productFields
-            .filter((field) => changed.has(field.name))
-            .map((field) => (
-              <TableRow key={field.name}>
-                <TableCell>{field.label}</TableCell>
-                <TableCell>{mine[field.name] || "-"}</TableCell>
-                <TableCell>{server[field.name] || "-"}</TableCell>
-              </TableRow>
-            ))}
+          {changed.map((row) => (
+            <TableRow key={row.key}>
+              <TableCell>{row.label}</TableCell>
+              <TableCell>{row.mine || "-"}</TableCell>
+              <TableCell>{row.server || "-"}</TableCell>
+            </TableRow>
+          ))}
         </TableBody>
       </Table>
       <div className="flex justify-end gap-2">

@@ -1,13 +1,14 @@
 import { Container, Heading, toast } from "@openmers/ui"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { ProductForm } from "./ProductForm"
 import {
   type CreateInput,
+  channelLanguages,
   emptyProduct,
   type FieldErrors,
   toCreateInput,
@@ -18,9 +19,39 @@ import {
 export function ProductCreate() {
   const navigate = useNavigate()
   const { can } = usePermissions()
-  const [values, setValues] = useState(emptyProduct)
+  const [values, setValues] = useState(() => emptyProduct(["en"]))
   const [errors, setErrors] = useState<FieldErrors>({})
   const categories = useQuery(rpc.admin.tax.categories.list.queryOptions({ input: {} }))
+  const canReadChannels = can("channels:read")
+  const channels = useQuery({
+    ...rpc.admin.channels.list.queryOptions(),
+    enabled: canReadChannels,
+  })
+
+  useEffect(() => {
+    if (!channels.data) return
+    const languages = channelLanguages(channels.data)
+    setValues((current) => {
+      const missing = languages.filter(
+        (lang) => !current.translations.some((item) => item.lang === lang),
+      )
+      if (missing.length === 0) return current
+      return {
+        ...current,
+        translations: [
+          ...current.translations,
+          ...missing.map((lang) => ({
+            lang,
+            name: "",
+            slug: "",
+            description: "",
+            seoTitle: "",
+            seoDescription: "",
+          })),
+        ],
+      }
+    })
+  }, [channels.data])
 
   const create = useMutation({
     mutationFn: (input: CreateInput) => rpc.admin.products.create(input),

@@ -25,6 +25,14 @@ const product = (version: number, name = "T-shirt") => ({
   updatedAt: 0,
   translations: [
     { lang: "en", name, slug: "tshirt", description: null, seoTitle: null, seoDescription: null },
+    {
+      lang: "tr",
+      name: "Tişört",
+      slug: "tisort",
+      description: null,
+      seoTitle: null,
+      seoDescription: null,
+    },
   ],
   options: [],
   variants: [
@@ -89,7 +97,10 @@ describe("ProductEdit", () => {
     expect(api.callsTo("admin.products.update")[0]?.input).toMatchObject({
       publicId: "prod_1",
       version: 3,
-      translations: [{ lang: "en", name: "Shirt", slug: "tshirt" }],
+      translations: [
+        { lang: "en", name: "Shirt", slug: "tshirt" },
+        { lang: "tr", name: "Tişört", slug: "tisort" },
+      ],
     })
   })
 
@@ -147,7 +158,7 @@ describe("ProductEdit", () => {
     expect(await screen.findByText("Product saved")).toBeInTheDocument()
     expect(api.callsTo("admin.products.update")[1]?.input).toMatchObject({
       version: 5,
-      translations: [{ name: "My name" }],
+      translations: expect.arrayContaining([expect.objectContaining({ name: "My name" })]),
     })
   })
 

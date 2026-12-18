@@ -24,13 +24,17 @@ export const statusLabel: Record<ProductStatus, string> = {
 }
 export const statusColor = { draft: "grey", active: "green", archived: "orange" } as const
 
-export type ProductFormValues = {
+export type ProductTranslationValues = {
   lang: string
   name: string
   slug: string
   description: string
   seoTitle: string
   seoDescription: string
+}
+
+export type ProductFormValues = {
+  translations: ProductTranslationValues[]
   robots: string
   status: ProductStatus
   /** Create only: the first variant (a product needs at least one). */
@@ -40,46 +44,75 @@ export type ProductFormValues = {
 export type ProductField = keyof ProductFormValues
 export type FieldErrors = Partial<Record<ProductField | "form" | "personalization", string>>
 
-export const emptyProduct: ProductFormValues = {
-  lang: "en",
-  name: "",
-  slug: "",
-  description: "",
-  seoTitle: "",
-  seoDescription: "",
-  robots: "",
-  status: "draft",
-  sku: "",
-  taxCategoryCode: "standard",
+export function emptyProduct(languages: readonly string[]): ProductFormValues {
+  const langs = languages.length > 0 ? languages : ["en"]
+  return {
+    translations: langs.map((lang) => ({
+      lang,
+      name: "",
+      slug: "",
+      description: "",
+      seoTitle: "",
+      seoDescription: "",
+    })),
+    robots: "",
+    status: "draft",
+    sku: "",
+    taxCategoryCode: "standard",
+  }
 }
 
-// shortcut: the form edits the first translation only; other languages are sent back unchanged. Upgrade with admin i18n.
-export function toValues(product: ProductDetail): ProductFormValues {
-  const t = product.translations[0]
+/** A stored set plus every offered language, existing languages first and never dropped. */
+export function mergeLangs(
+  existing: readonly { lang: string }[],
+  languages: readonly string[],
+): string[] {
+  const seen = new Set<string>()
+  const merged: string[] = []
+  for (const lang of [...existing.map((item) => item.lang), ...languages]) {
+    const value = lang.trim()
+    if (value === "" || seen.has(value)) continue
+    seen.add(value)
+    merged.push(value)
+  }
+  return merged
+}
+
+export function toValues(
+  product: ProductDetail,
+  languages: readonly string[] = [],
+): ProductFormValues {
+  const byLang = new Map(product.translations.map((item) => [item.lang, item]))
   return {
-    ...emptyProduct,
-    lang: t?.lang ?? emptyProduct.lang,
-    name: t?.name ?? "",
-    slug: t?.slug ?? "",
-    description: t?.description ?? "",
-    seoTitle: t?.seoTitle ?? "",
-    seoDescription: t?.seoDescription ?? "",
+    translations: mergeLangs(product.translations, languages).map((lang) => {
+      const stored = byLang.get(lang)
+      return {
+        lang,
+        name: stored?.name ?? "",
+        slug: stored?.slug ?? "",
+        description: stored?.description ?? "",
+        seoTitle: stored?.seoTitle ?? "",
+        seoDescription: stored?.seoDescription ?? "",
+      }
+    }),
     robots: product.robots ?? "",
     status: product.status,
+    sku: "",
+    taxCategoryCode: "standard",
   }
 }
 
 const orNull = (value: string) => (value.trim() === "" ? null : value)
 
-function translation(values: ProductFormValues) {
-  return {
-    lang: values.lang,
-    name: values.name,
-    slug: values.slug,
-    description: orNull(values.description),
-    seoTitle: orNull(values.seoTitle),
-    seoDescription: orNull(values.seoDescription),
-  }
+function translations(values: ProductFormValues) {
+  return values.translations.map((item) => ({
+    lang: item.lang.trim(),
+    name: item.name.trim(),
+    slug: item.slug.trim() === "" ? undefined : item.slug.trim(),
+    description: orNull(item.description),
+    seoTitle: orNull(item.seoTitle),
+    seoDescription: orNull(item.seoDescription),
+  }))
 }
 
 /** `facetValues` is sent only when the product-level selection differs from the loaded product. */
@@ -92,7 +125,7 @@ export function toUpdateInput(
   const input: UpdateInput = {
     publicId: base.publicId,
     version: base.version,
-    translations: [translation(values), ...base.translations.slice(1)],
+    translations: translations(values),
     patch: { robots: orNull(values.robots), status: values.status },
   }
   if (facetValues && !sameFacetValues(facetValues, base.facetValues)) {
@@ -102,7 +135,7 @@ export function toUpdateInput(
     input.patch.personalization = toPersonalizationPatch(
       personalization,
       base.personalization,
-      values.lang,
+      values.translations[0]?.lang ?? "en",
     )
   }
   return input
@@ -110,21 +143,27 @@ export function toUpdateInput(
 
 export function toCreateInput(values: ProductFormValues): CreateInput {
   return {
-    translations: [translation(values)],
+    translations: translations(values),
     variants: [{ sku: values.sku, taxCategoryCode: values.taxCategoryCode }],
     robots: orNull(values.robots),
     status: values.status,
   }
 }
 
-const fieldNames = new Set<string>(Object.keys(emptyProduct))
+const fieldNames = new Set<string>(["translations", "robots", "status", "sku", "taxCategoryCode"])
 
-/** Zod issues → one message per form field; the issue path ends with the field name. */
+/** Zod issues → one message per form field; translation issues land on `translations`. */
 function collect(issues: { path: PropertyKey[]; message: string }[]): FieldErrors {
   const errors: FieldErrors = {}
   for (const issue of issues) {
+    const first = issue.path[0]
     const last = issue.path.at(-1)
-    const key = typeof last === "string" && fieldNames.has(last) ? (last as ProductField) : "form"
+    const key =
+      first === "translations"
+        ? "translations"
+        : typeof last === "string" && fieldNames.has(last)
+          ? (last as ProductField)
+          : "form"
     errors[key] ??= issue.message
   }
   return errors
@@ -143,7 +182,57 @@ export function validate(
   return errors
 }
 
+export type ConflictRow = { key: string; label: string; mine: string; server: string }
+
+const PRODUCT_FIELD_LABELS: Partial<Record<ProductField, string>> = {
+  robots: "Robots",
+  status: "Status",
+  sku: "SKU",
+  taxCategoryCode: "Tax category",
+}
+
+const TRANSLATION_LABELS: Record<keyof ProductTranslationValues, string> = {
+  lang: "Language",
+  name: "Title",
+  slug: "Handle",
+  description: "Description",
+  seoTitle: "SEO title",
+  seoDescription: "SEO description",
+}
+
 /** Fields whose server value differs from the user's, for the version-conflict view. */
-export function diffFields(mine: ProductFormValues, server: ProductFormValues): ProductField[] {
-  return (Object.keys(mine) as ProductField[]).filter((key) => mine[key] !== server[key])
+export function diffFields(mine: ProductFormValues, server: ProductFormValues): ConflictRow[] {
+  const rows: ConflictRow[] = []
+  for (const [field, label] of Object.entries(PRODUCT_FIELD_LABELS) as [ProductField, string][]) {
+    if (mine[field] !== server[field]) {
+      rows.push({ key: field, label, mine: String(mine[field]), server: String(server[field]) })
+    }
+  }
+  for (const item of mine.translations) {
+    const other = server.translations.find((entry) => entry.lang === item.lang)
+    for (const field of Object.keys(TRANSLATION_LABELS) as (keyof ProductTranslationValues)[]) {
+      if (item[field] !== (other?.[field] ?? "")) {
+        rows.push({
+          key: `${field}-${item.lang}`,
+          label: `${TRANSLATION_LABELS[field]} (${item.lang})`,
+          mine: item[field],
+          server: other?.[field] ?? "",
+        })
+      }
+    }
+  }
+  return rows
+}
+
+/** Unique channel languages exposed by `admin.channels.list` (each channel's default language). */
+export function channelLanguages(
+  channels: readonly { defaultLang: string }[] | undefined,
+): string[] {
+  if (!channels) return []
+  const seen = new Set<string>()
+  for (const channel of channels) {
+    const lang = channel.defaultLang.trim()
+    if (lang !== "") seen.add(lang)
+  }
+  return [...seen]
 }

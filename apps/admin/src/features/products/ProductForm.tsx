@@ -1,23 +1,18 @@
 import { Alert, Button, Container, Heading } from "@openmers/ui"
-import type { FormEvent, ReactNode } from "react"
+import { type FormEvent, type ReactNode, useState } from "react"
 import { PageColumns } from "../shell/PageColumns"
 import { type FieldDef, ProductFieldRow } from "./ProductFieldRow"
+import { ProductSeoFields, ProductTranslationFields } from "./ProductTranslationFields"
 import type { FieldErrors, ProductField, ProductFormValues } from "./productFormState"
 
 export const productFields: FieldDef[] = [
-  { name: "lang", label: "Language", createOnly: true },
-  { name: "name", label: "Title" },
-  { name: "status", label: "Status", status: true },
-  { name: "slug", label: "Handle" },
-  { name: "description", label: "Description", multiline: true },
-  { name: "seoTitle", label: "SEO title" },
-  { name: "seoDescription", label: "SEO description", multiline: true },
   { name: "robots", label: "Robots" },
+  { name: "status", label: "Status", status: true },
   { name: "sku", label: "SKU", createOnly: true },
   { name: "taxCategoryCode", label: "Tax category", createOnly: true },
 ]
 
-const SEO_FIELDS = new Set<ProductField>(["seoTitle", "seoDescription", "robots"])
+const SEO_FIELDS = new Set<ProductField>(["robots"])
 
 /** Controlled product fields; validation happens in the caller with the contract schema. */
 export function ProductForm({
@@ -51,6 +46,8 @@ export function ProductForm({
   /** Right-column cards below Status and SEO. */
   asideExtra?: ReactNode
 }) {
+  const [lang, setLang] = useState(values.translations[0]?.lang ?? "en")
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     onSubmit()
@@ -66,7 +63,6 @@ export function ProductForm({
       field={field}
       values={values}
       errors={errors}
-      canSave={canSave}
       onChange={onChange}
       taxCategories={taxCategories}
     />
@@ -81,6 +77,13 @@ export function ProductForm({
             <form className="flex flex-col gap-3" onSubmit={submit} noValidate>
               {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
               <fieldset className="flex flex-col gap-3" disabled={!canSave}>
+                <ProductTranslationFields
+                  values={values}
+                  errors={errors}
+                  onChange={onChange}
+                  lang={lang}
+                  onLangChange={setLang}
+                />
                 {mainFields.map(row)}
               </fieldset>
               <div className="flex items-center justify-end gap-2">
@@ -108,6 +111,7 @@ export function ProductForm({
           <Container className="flex flex-col gap-3">
             <Heading level="h2">SEO</Heading>
             <fieldset className="flex flex-col gap-3" disabled={!canSave}>
+              <ProductSeoFields values={values} onChange={onChange} lang={lang} />
               {seoFields.map(row)}
             </fieldset>
           </Container>

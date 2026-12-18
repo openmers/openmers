@@ -7,9 +7,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Textarea,
 } from "@openmers/ui"
-import { RichTextEditor } from "../../components/RichTextEditor"
 import type {
   FieldErrors,
   ProductField,
@@ -21,7 +19,6 @@ import { statusLabel } from "./productFormState"
 export type FieldDef = {
   name: ProductField
   label: string
-  multiline?: boolean
   createOnly?: boolean
   status?: boolean
 }
@@ -78,21 +75,20 @@ export function ProductFieldRow({
   field,
   values,
   errors,
-  canSave,
   onChange,
   taxCategories,
 }: {
   field: FieldDef
   values: ProductFormValues
   errors: FieldErrors
-  canSave: boolean
   onChange: (values: ProductFormValues) => void
   taxCategories: { code: string; name: string }[]
 }) {
   const error = errors[field.name]
+  const value = String(values[field.name] ?? "")
   const props = {
     id: field.name,
-    value: values[field.name],
+    value,
     "aria-invalid": error ? true : undefined,
     "aria-describedby": error ? `${field.name}-error` : undefined,
     onChange: (event: { target: { value: string } }) =>
@@ -114,15 +110,6 @@ export function ProductFieldRow({
           categories={taxCategories}
           onChange={(taxCategoryCode) => onChange({ ...values, taxCategoryCode })}
         />
-      ) : field.name === "description" ? (
-        <RichTextEditor
-          value={values.description}
-          placeholder="Write a description"
-          disabled={!canSave}
-          onChange={(description) => onChange({ ...values, description })}
-        />
-      ) : field.multiline ? (
-        <Textarea {...props} />
       ) : (
         <Input {...props} />
       )}
@@ -130,8 +117,6 @@ export function ProductFieldRow({
         <Hint id={`${field.name}-error`} variant="error">
           {error}
         </Hint>
-      ) : field.name === "slug" ? (
-        <Hint id="slug-hint">Generated from the title when left empty.</Hint>
       ) : null}
     </div>
   )
