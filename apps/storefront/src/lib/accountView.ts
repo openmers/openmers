@@ -1,6 +1,7 @@
 import type { AccountCreditEntry } from "./accountCredit"
 import type { AccountKind } from "./accountRoutes"
 import { ownValue } from "./ownValue"
+import { formatUtcDate } from "./utcDate"
 import type { FavouriteModel } from "./wishlist"
 
 // Presentation model for the account pages. Templates only print strings; unknown query codes map to
@@ -100,12 +101,7 @@ export function accountErrorMessage(code: string | null): string | null {
 
 /** Dates render in the page language, always in UTC (server-side rendering has no visitor zone). */
 export function formatDeletionDate(ms: number, lang: string): string {
-  const options: Intl.DateTimeFormatOptions = { dateStyle: "medium", timeZone: "UTC" }
-  try {
-    return new Intl.DateTimeFormat(lang, options).format(ms)
-  } catch {
-    return new Intl.DateTimeFormat("en-US", options).format(ms)
-  }
+  return formatUtcDate(lang, { dateStyle: "medium" }, ms)
 }
 
 /** Profile from `shop.account.me` → the overview model; the name falls back to the e-mail. */

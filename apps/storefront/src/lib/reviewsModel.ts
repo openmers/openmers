@@ -1,12 +1,9 @@
 import { toReplyModel } from "./reviewReply"
+import { formatUtcDate } from "./utcDate"
 
 /** Dates render in the page language, always in UTC (server-side rendering has no visitor zone). */
 export function formatReviewDate(ms: number, lang: string): string {
-  try {
-    return new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeZone: "UTC" }).format(ms)
-  } catch {
-    return new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" }).format(ms)
-  }
+  return formatUtcDate(lang, { dateStyle: "medium" }, ms)
 }
 
 export type ReviewItemModel = {

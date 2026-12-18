@@ -2,6 +2,7 @@ import { accountOrderDocumentPath, accountOrderPath, accountOrdersPath } from ".
 import type { ShopClient } from "./api"
 import { type PersonalizationLine, personalizationLines } from "./personalizationValues"
 import { formatPrice } from "./present"
+import { formatUtcDate } from "./utcDate"
 
 // Presentation model and pure parsing for the JS-free order pages. No I/O and no Astro, so the
 // cursor rules, the detail model and the return form are unit-tested without a request.
@@ -51,11 +52,7 @@ export function validCursor(raw: string | null, mode?: string): string | undefin
 
 /** Dates render in the page language, always in UTC (server-side rendering has no visitor zone). */
 export function formatOrderDate(ms: number, lang: string): string {
-  try {
-    return new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeZone: "UTC" }).format(ms)
-  } catch {
-    return new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" }).format(ms)
-  }
+  return formatUtcDate(lang, { dateStyle: "medium" }, ms)
 }
 
 export type OrderListRowModel = {
