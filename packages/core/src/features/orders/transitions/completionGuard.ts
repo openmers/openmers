@@ -27,24 +27,53 @@ export const leftToShipSql = sql`EXISTS (SELECT 1 FROM "order_lines" l
 /** Write guard for `-> completed`; re-checked inside the atomic write so a race cannot slip by. */
 export const completableSql = sql`(${fullyPaidSql} AND NOT ${leftToShipSql})`
 
+export type OrderCompletion = { canComplete: boolean; completeBlockedReason: string | null }
+
+/** Shared completion rule: the view's advisory fields and the write guard both call this. */
+export function orderCompletion(input: {
+  state: string
+  fullyPaid: boolean
+  leftToShip: boolean
+}): OrderCompletion {
+  const completeBlockedReason =
+    input.state !== "placed"
+      ? "order cannot be completed: it is not open"
+      : !input.fullyPaid
+        ? "order cannot be completed: it is not fully paid"
+        : input.leftToShip
+          ? "order cannot be completed: some items have not been shipped yet"
+          : null
+  return { canComplete: completeBlockedReason === null, completeBlockedReason }
+}
+
+/** Reads the order's current facts and evaluates the shared completion rule. */
+export async function assessOrderCompletion(
+  platform: Pick<Platform, "batch">,
+  orderPublicId: string,
+): Promise<OrderCompletion> {
+  const [rows = []] = await platform.batch([
+    sqlStatement(sql`SELECT "state", ${fullyPaidSql} AS "paid", ${leftToShipSql} AS "open"
+      FROM "orders" WHERE "public_id" = ${orderPublicId}`),
+  ])
+  const row = rows[0]
+  if (!row) throw new OrderError("NOT_FOUND", "order not found")
+  return orderCompletion({
+    state: String(row.state),
+    fullyPaid: Number(row.paid) !== 0,
+    leftToShip: Number(row.open) !== 0,
+  })
+}
+
 /** Reads the order now and throws a readable refusal when it cannot be completed yet. */
 export async function assertCompletable(
   platform: Pick<Platform, "batch">,
   orderPublicId: string,
 ): Promise<void> {
-  const [rows = []] = await platform.batch([
-    sqlStatement(sql`SELECT ${fullyPaidSql} AS "paid", ${leftToShipSql} AS "open"
-      FROM "orders" WHERE "public_id" = ${orderPublicId}`),
-  ])
-  const row = rows[0]
-  if (!row) throw new OrderError("NOT_FOUND", "order not found")
-  if (!Number(row.paid)) {
-    throw new OrderError("INVALID_TRANSITION", "order cannot be completed: it is not fully paid")
-  }
-  if (Number(row.open)) {
+  const completion = await assessOrderCompletion(platform, orderPublicId)
+  if (!completion.canComplete) {
     throw new OrderError(
       "INVALID_TRANSITION",
-      "order cannot be completed: some items have not been shipped yet",
+      completion.completeBlockedReason ?? "cannot complete",
     )
   }
 }

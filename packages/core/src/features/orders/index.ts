@@ -107,6 +107,11 @@ export { countOrderTags, hasOrderTag, listOrderTags } from "./tags/read"
 export { type OrderTagCtx, OrderTagError, type OrderTagErrorCode } from "./tags/types"
 export { applyTransition, type TransitionInput } from "./transitions/applyTransition"
 export {
+  assessOrderCompletion,
+  type OrderCompletion,
+  orderCompletion,
+} from "./transitions/completionGuard"
+export {
   type OrderAdminCtx,
   readOrderState,
   transitionOrder,

@@ -2,6 +2,7 @@ import { contract, RpcError } from "@openmers/contract"
 import {
   addOrderNote,
   applyAmendment,
+  assessOrderCompletion,
   buildAmendment,
   cancelOrder,
   deleteOrderNote,
@@ -82,7 +83,9 @@ export const ordersRoutes = new Hono<RpcEnv>()
       channelId: context.ctx.channel.id,
       orderPublicId: order.publicId,
     })
-    return c.json({ order: await orderView(context, order), paymentWarnings }, 200)
+    const view = await orderView(context, order)
+    const completion = await assessOrderCompletion(context.platform, order.publicId)
+    return c.json({ order: { ...view, ...completion }, paymentWarnings }, 200)
   })
   .post("/amendPreview", amendPreview.guard, amendPreview.input, async (c) => {
     const context = c.var.rpc

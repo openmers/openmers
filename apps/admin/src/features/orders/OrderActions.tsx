@@ -22,7 +22,14 @@ import { usePermissions } from "../../lib/permissions"
 
 type Payment = { id: string; amount: number; state: string }
 type OrderActionsProps = {
-  order: { id: string; state: string; currency: string; payments: Payment[] }
+  order: {
+    id: string
+    state: string
+    currency: string
+    payments: Payment[]
+    canComplete: boolean
+    completeBlockedReason: string | null
+  }
 }
 
 type Dialog = { kind: "cancel" } | { kind: "capture"; payment: Payment } | { kind: "complete" }
@@ -89,9 +96,8 @@ export function OrderActions({ order }: OrderActionsProps) {
   })
 
   if (!can("orders:write")) return null
-  // Mirrors core's ORDER_TRANSITIONS (`placed -> completed`); the API rejects anything else.
-  const canComplete = order.state === "placed"
-  const canCancel = order.state === "placed"
+  const isOpen = order.state === "placed"
+  const canCancel = isOpen
   const authorized = order.payments.filter((payment) => payment.state === "authorized")
   // Stays visible after the refetch hides the actions of the now cancelled order.
   const warning =
@@ -101,15 +107,28 @@ export function OrderActions({ order }: OrderActionsProps) {
         manually.
       </Alert>
     ) : null
-  if (!canCancel && !canComplete && authorized.length === 0) return warning
+  if (!isOpen && authorized.length === 0) return warning
 
   return (
     <div className="flex flex-wrap items-center gap-2">
       {warning}
-      {canComplete ? (
-        <Button type="button" size="small" onClick={() => open({ kind: "complete" })}>
-          Complete order
-        </Button>
+      {isOpen ? (
+        <div className="flex flex-col items-start gap-1">
+          <Button
+            type="button"
+            size="small"
+            disabled={!order.canComplete}
+            title={order.completeBlockedReason ?? undefined}
+            onClick={() => open({ kind: "complete" })}
+          >
+            Complete order
+          </Button>
+          {!order.canComplete && order.completeBlockedReason ? (
+            <Text size="small" className="text-muted-foreground">
+              {order.completeBlockedReason}
+            </Text>
+          ) : null}
+        </div>
       ) : null}
       {canCancel ? (
         <Button

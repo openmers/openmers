@@ -32,6 +32,8 @@ const order = {
   lines: [],
   payments: [authorized],
   fulfillments: [],
+  canComplete: true,
+  completeBlockedReason: null,
 }
 
 function handlers(overrides: Record<string, unknown> = {}) {
@@ -62,6 +64,19 @@ describe("OrderActions", () => {
     expect(await screen.findByRole("heading", { name: "Order 1001" })).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Cancel order" })).toBeNull()
     expect(screen.queryByRole("button", { name: "Complete order" })).toBeNull()
+  })
+
+  it("disables complete and shows the reason when the order cannot be completed", async () => {
+    mockApi(
+      handlers({
+        canComplete: false,
+        completeBlockedReason: "order cannot be completed: it is not fully paid",
+      }),
+    )
+    renderApp("/orders/ord_1?embedded=1")
+
+    expect(await screen.findByRole("button", { name: "Complete order" })).toBeDisabled()
+    expect(screen.getByText("order cannot be completed: it is not fully paid")).toBeInTheDocument()
   })
 
   it("completes a placed order after confirming", async () => {

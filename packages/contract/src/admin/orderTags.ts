@@ -19,6 +19,10 @@ export const adminOrderViewSchema = orderViewSchema.extend({
   company: z.object({ id: z.string(), name: z.string() }).nullable(),
   /** Snapshotted company payment terms in days; `null` when not set or no company. */
   paymentTermsDays: z.number().int().nullable(),
+  /** Whether `admin.orders.transition` to `completed` would pass its guards right now. */
+  canComplete: z.boolean(),
+  /** Readable refusal when `canComplete` is false; `null` otherwise. */
+  completeBlockedReason: z.string().nullable(),
 })
 
 export const adminOrdersTagsAdd = adminProcedure("orders:write")
