@@ -21,7 +21,7 @@ function renderExport() {
 }
 
 function stubDownloadEnv() {
-  const createObjectURL = vi.fn(() => "blob:test")
+  const createObjectURL = vi.fn((_blob: Blob) => "blob:test")
   const revokeObjectURL = vi.fn()
   Object.assign(URL, { createObjectURL, revokeObjectURL })
   const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {})
@@ -53,7 +53,7 @@ describe("useCsvExport", () => {
     expect(String(url)).toContain("/admin/reports/export/download?kind=products")
     expect(init.credentials).toBe("include")
     expect(createObjectURL).toHaveBeenCalled()
-    const blob = createObjectURL.mock.calls[0][0] as Blob
+    const blob = createObjectURL.mock.calls[0]![0]!
     expect(blob.type).toMatch(/^text\/csv/)
     expect(blob.size).toBeGreaterThan(0)
     expect(click).toHaveBeenCalled()
