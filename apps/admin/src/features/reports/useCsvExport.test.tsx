@@ -52,7 +52,10 @@ describe("useCsvExport", () => {
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
     expect(String(url)).toContain("/admin/reports/export/download?kind=products")
     expect(init.credentials).toBe("include")
-    expect(createObjectURL).toHaveBeenCalledWith(expect.any(Blob))
+    expect(createObjectURL).toHaveBeenCalled()
+    const blob = createObjectURL.mock.calls[0][0] as Blob
+    expect(blob.type).toMatch(/^text\/csv/)
+    expect(blob.size).toBeGreaterThan(0)
     expect(click).toHaveBeenCalled()
     expect(success).toHaveBeenCalledWith("Export downloaded")
   })

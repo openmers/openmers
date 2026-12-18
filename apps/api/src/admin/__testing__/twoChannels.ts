@@ -4,6 +4,7 @@ import type { Json } from "../agent/__testing__/harness"
 import {
   cookieOf,
   type H,
+  type HarnessOptions,
   HOST,
   harness,
   NOW,
@@ -32,8 +33,8 @@ export const channelId = (h: { sqlite: H["sqlite"] }, publicId: string) =>
  * A main channel with a signed-in owner (all channels) and an admin whose only role is bound to the
  * wholesale channel. `asB` calls with that admin's session and the wholesale channel header.
  */
-export async function twoChannels() {
-  const h = await harness()
+export async function twoChannels(options: HarnessOptions = {}) {
+  const h = await harness(options)
   h.setup()
   await insertChannel(h.platform, WHOLESALE, NOW)
   const owner = await setupAndLogin(h)
