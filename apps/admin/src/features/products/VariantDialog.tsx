@@ -9,11 +9,13 @@ export function VariantDialog({
   options,
   taxCategories,
   variant,
+  disabled = false,
 }: {
   productId: string
   options: VariantOption[]
   taxCategories: TaxCategory[]
   variant?: VariantDetail
+  disabled?: boolean
 }) {
   const [open, setOpen] = useState(false)
   return (
@@ -22,6 +24,7 @@ export function VariantDialog({
         size="small"
         variant={variant ? "secondary" : "primary"}
         aria-label={variant ? `Edit ${variant.sku}` : undefined}
+        disabled={disabled}
         onClick={() => setOpen(true)}
       >
         {variant ? "Edit" : "Add variant"}

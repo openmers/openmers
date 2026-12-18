@@ -1,4 +1,5 @@
 import {
+  Alert,
   Container,
   Heading,
   Table,
@@ -10,6 +11,7 @@ import {
 } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
+import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { ChangeUnitFactorDialog } from "./ChangeUnitFactorDialog"
 import { DeleteVariantDialog } from "./DeleteVariantDialog"
@@ -39,9 +41,19 @@ export function VariantsTable({
       <div className="flex items-center justify-between gap-3 px-6">
         <Heading level="h3">Variants</Heading>
         {canWrite ? (
-          <VariantDialog productId={productId} options={options} taxCategories={taxCategories} />
+          <VariantDialog
+            productId={productId}
+            options={options}
+            taxCategories={taxCategories}
+            disabled={categories.isPending}
+          />
         ) : null}
       </div>
+      {categories.error ? (
+        <Alert variant="error" className="mx-6">
+          {toApiError(categories.error).message}
+        </Alert>
+      ) : null}
       <Table>
         <TableHeader>
           <TableRow>
@@ -69,6 +81,7 @@ export function VariantsTable({
                       options={options}
                       taxCategories={taxCategories}
                       variant={variant}
+                      disabled={categories.isPending}
                     />
                     <ChangeUnitFactorDialog variantId={variant.publicId} sku={variant.sku} />
                     <DeleteVariantDialog productId={productId} variant={variant} />

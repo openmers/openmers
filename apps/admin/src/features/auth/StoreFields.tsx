@@ -1,4 +1,5 @@
 import {
+  Alert,
   Heading,
   Label,
   Select,
@@ -11,6 +12,7 @@ import {
 import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
+import { toApiError } from "../../lib/apiError"
 
 const currencies = ["USD", "EUR", "TRY", "GBP"]
 const languages = [
@@ -85,6 +87,9 @@ export function StoreFields() {
   return (
     <div className="flex flex-col gap-3">
       <Heading level="h3">Store</Heading>
+      {taxCountries.error ? (
+        <Alert variant="error">{toApiError(taxCountries.error).message}</Alert>
+      ) : null}
       <StoreSelect
         name="currency"
         label="Currency"

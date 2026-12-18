@@ -1,7 +1,8 @@
-import { Button, Hint, Input, Text } from "@openmers/ui"
+import { Alert, Button, Hint, Input, Text } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
+import { toApiError } from "../../lib/apiError"
 import type { AmendmentAddition } from "./amendment"
 
 type VariantRow = {
@@ -90,7 +91,10 @@ export function AddLinePicker({
           ))}
         </div>
       ) : null}
-      {q.trim().length > 0 && !query.isPending && results.length === 0 ? (
+      {q.trim().length > 0 && query.error ? (
+        <Alert variant="error">{toApiError(query.error).message}</Alert>
+      ) : null}
+      {q.trim().length > 0 && !query.error && !query.isPending && results.length === 0 ? (
         <Hint>No matching variants.</Hint>
       ) : null}
       {additions.map((addition) => (
