@@ -19,6 +19,8 @@ vi.mock("@tinymce/tinymce-react", () => ({
       aria-label="Rich text"
       value={value}
       placeholder={(init as { placeholder?: string }).placeholder}
+      data-toolbar-mode={(init as { toolbar_mode?: string }).toolbar_mode}
+      data-toolbar={(init as { toolbar?: string }).toolbar}
       disabled={disabled}
       onChange={(event) => onEditorChange(event.target.value)}
     />
@@ -36,6 +38,36 @@ describe("RichTextEditor", () => {
     const user = userEvent.setup()
     await user.type(field, "!")
     expect(onChange).toHaveBeenLastCalledWith("<p>Hi</p>!")
+  })
+
+  it("wraps the toolbar instead of overflowing it", async () => {
+    render(<RichTextEditor value="" onChange={() => {}} />)
+    const field = await screen.findByLabelText("Rich text")
+
+    expect(field).toHaveAttribute("data-toolbar-mode", "wrap")
+    const toolbar = field.getAttribute("data-toolbar") ?? ""
+    for (const item of [
+      "blocks",
+      "bold",
+      "italic",
+      "underline",
+      "forecolor",
+      "alignleft",
+      "aligncenter",
+      "alignright",
+      "link",
+      "image",
+      "media",
+      "table",
+      "bullist",
+      "numlist",
+      "outdent",
+      "indent",
+      "removeformat",
+      "code",
+    ]) {
+      expect(toolbar.split(/\s+/)).toContain(item)
+    }
   })
 
   it("disables the editor when requested", async () => {

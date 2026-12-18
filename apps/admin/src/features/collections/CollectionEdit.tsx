@@ -5,7 +5,6 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { sameChannels } from "../channels/channelIds"
-import { PageContainer } from "../shell/PageContainer"
 import { usePageTitle } from "../shell/usePageTitle"
 import { CollectionDelete } from "./CollectionDelete"
 import { CollectionForm, type ParentOption } from "./CollectionForm"
@@ -119,47 +118,53 @@ function EditForm({ collection }: { collection: CollectionDetail }) {
   })
 
   return (
-    <PageContainer>
-      <Container className="flex flex-wrap items-center justify-between gap-3">
-        <Heading level="h1">{values.translations[0]?.name || base.publicId}</Heading>
-        <div className="flex items-center gap-2">
-          {canSave ? <DuplicateCollectionButton publicId={base.publicId} /> : null}
-          {can("products:delete") ? (
-            <CollectionDelete publicId={base.publicId} version={base.version} />
-          ) : null}
-        </div>
-      </Container>
-      <CollectionForm
-        mode="edit"
-        values={values}
-        errors={errors}
-        canSave={canSave}
-        pending={save.isPending}
-        parents={parents}
-        inheritedFilters={base.inheritedFilters}
-        channels={canReadChannels ? channels.data : undefined}
-        channelIds={channelIds}
-        onChannelChange={setChannelIds}
-        onChange={setValues}
-        onSubmit={() => save.mutate()}
-      />
-      <Container>
-        <CollectionRuleEditor
-          mode={rule.mode}
-          values={rule.values}
-          canWrite={canSave}
-          onChange={setRule}
-          onSave={() => saveRule.mutate()}
-          pending={saveRule.isPending}
-        />
-      </Container>
-      <Container>
-        <CollectionProducts
-          collection={base}
-          canWrite={canSave && base.rule === null}
-          onSaved={(productPublicIds) => setBase((current) => ({ ...current, productPublicIds }))}
-        />
-      </Container>
-    </PageContainer>
+    <CollectionForm
+      mode="edit"
+      values={values}
+      errors={errors}
+      canSave={canSave}
+      pending={save.isPending}
+      parents={parents}
+      inheritedFilters={base.inheritedFilters}
+      channels={canReadChannels ? channels.data : undefined}
+      channelIds={channelIds}
+      onChannelChange={setChannelIds}
+      onChange={setValues}
+      onSubmit={() => save.mutate()}
+      header={
+        <Container className="flex flex-wrap items-center justify-between gap-3">
+          <Heading level="h1">{values.translations[0]?.name || base.publicId}</Heading>
+          <div className="flex items-center gap-2">
+            {canSave ? <DuplicateCollectionButton publicId={base.publicId} /> : null}
+            {can("products:delete") ? (
+              <CollectionDelete publicId={base.publicId} version={base.version} />
+            ) : null}
+          </div>
+        </Container>
+      }
+      mainExtra={
+        <>
+          <Container>
+            <CollectionRuleEditor
+              mode={rule.mode}
+              values={rule.values}
+              canWrite={canSave}
+              onChange={setRule}
+              onSave={() => saveRule.mutate()}
+              pending={saveRule.isPending}
+            />
+          </Container>
+          <Container>
+            <CollectionProducts
+              collection={base}
+              canWrite={canSave && base.rule === null}
+              onSaved={(productPublicIds) =>
+                setBase((current) => ({ ...current, productPublicIds }))
+              }
+            />
+          </Container>
+        </>
+      }
+    />
   )
 }

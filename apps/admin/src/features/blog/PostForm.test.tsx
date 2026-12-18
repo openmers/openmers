@@ -29,3 +29,35 @@ describe("PostForm cover", () => {
     )
   })
 })
+
+describe("PostForm layout", () => {
+  it("puts title and body in main, status and SEO in the aside", () => {
+    render(
+      <PostForm
+        mode="create"
+        values={emptyPost(["en"])}
+        errors={{}}
+        canSave
+        pending={false}
+        channelIds={[]}
+        tagIds={[]}
+        onChange={() => undefined}
+        onChannelChange={() => undefined}
+        onTagChange={() => undefined}
+        onSubmit={() => undefined}
+      />,
+    )
+
+    const title = screen.getByLabelText("Title (en)")
+    const mainColumn = title.closest(".lg\\:col-span-2")
+    expect(mainColumn).not.toBeNull()
+    expect(mainColumn?.contains(screen.getByText("Body (en)"))).toBe(true)
+
+    const status = screen.getByRole("combobox", { name: "Status" })
+    const asideColumn = status.closest(".lg\\:sticky")
+    expect(asideColumn).not.toBeNull()
+    expect(asideColumn?.contains(screen.getByLabelText("Robots"))).toBe(true)
+    expect(asideColumn?.contains(screen.getByLabelText("SEO title (en)"))).toBe(true)
+    expect(asideColumn?.contains(title)).toBe(false)
+  })
+})

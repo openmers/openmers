@@ -5,7 +5,6 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { sameChannels } from "../channels/channelIds"
-import { PageContainer } from "../shell/PageContainer"
 import { DuplicatePageButton } from "./DuplicatePageButton"
 import { PageDelete } from "./PageDelete"
 import { PageForm } from "./PageForm"
@@ -78,28 +77,28 @@ function EditForm({ page }: { page: PageDetail }) {
   })
 
   return (
-    <PageContainer>
-      <Container className="flex flex-wrap items-center justify-between gap-3">
-        <Heading level="h1">{values.translations[0]?.title || base.publicId}</Heading>
-        {canSave ? (
-          <div className="flex items-center gap-2">
-            <DuplicatePageButton publicId={base.publicId} />
-            <PageDelete publicId={base.publicId} version={base.version} />
-          </div>
-        ) : null}
-      </Container>
-      <PageForm
-        mode="edit"
-        values={values}
-        errors={errors}
-        canSave={canSave}
-        pending={save.isPending}
-        channels={canReadChannels ? channels.data : undefined}
-        channelIds={channelIds}
-        onChannelChange={setChannelIds}
-        onChange={setValues}
-        onSubmit={() => save.mutate()}
-      />
-    </PageContainer>
+    <PageForm
+      mode="edit"
+      values={values}
+      errors={errors}
+      canSave={canSave}
+      pending={save.isPending}
+      channels={canReadChannels ? channels.data : undefined}
+      channelIds={channelIds}
+      onChannelChange={setChannelIds}
+      onChange={setValues}
+      onSubmit={() => save.mutate()}
+      header={
+        <Container className="flex flex-wrap items-center justify-between gap-3">
+          <Heading level="h1">{values.translations[0]?.title || base.publicId}</Heading>
+          {canSave ? (
+            <div className="flex items-center gap-2">
+              <DuplicatePageButton publicId={base.publicId} />
+              <PageDelete publicId={base.publicId} version={base.version} />
+            </div>
+          ) : null}
+        </Container>
+      }
+    />
   )
 }

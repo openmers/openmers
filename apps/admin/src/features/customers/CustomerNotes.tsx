@@ -80,7 +80,7 @@ export function CustomerNotes({
   const notes = query.data.items as Note[]
 
   return (
-    <Container className="flex flex-col gap-3 px-0">
+    <Container className="flex flex-col gap-3">
       <Heading level="h3">Notes</Heading>
       {notes.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
@@ -88,7 +88,7 @@ export function CustomerNotes({
         </Text>
       ) : null}
       {notes.map((note) => (
-        <Container key={note.id} className="flex flex-col gap-2 px-0">
+        <Container key={note.id} className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2">
             {note.pinned ? <Badge size="2xsmall">Pinned</Badge> : null}
             <Text size="small">{note.authorName}</Text>

@@ -36,7 +36,7 @@ export function DownloadsSection({ orderId }: { orderId: string }) {
   if (items.length === 0) return null
 
   return (
-    <Container className="flex flex-col gap-2 px-0">
+    <Container className="flex flex-col gap-2">
       <Heading level="h3">Downloads</Heading>
       <Table>
         <TableHeader>

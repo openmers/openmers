@@ -5,7 +5,6 @@ import { useEffect, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
-import { PageContainer } from "../shell/PageContainer"
 import { CollectionForm, type ParentOption } from "./CollectionForm"
 import { CollectionRuleEditor } from "./CollectionRuleEditor"
 import {
@@ -79,32 +78,32 @@ export function CollectionCreate() {
   }
 
   return (
-    <PageContainer>
-      <Container>
-        <Heading level="h1">New collection</Heading>
-      </Container>
-      <CollectionForm
-        mode="create"
-        values={values}
-        errors={errors}
-        canSave={can("products:write")}
-        pending={create.isPending}
-        parents={parents}
-        channels={canReadChannels ? channels.data : undefined}
-        channelIds={[]}
-        onChannelChange={() => undefined}
-        onChange={setValues}
-        onSubmit={submit}
-        ruleEditor={
-          <CollectionRuleEditor
-            mode={rule.mode}
-            values={rule.values}
-            canWrite={can("products:write")}
-            onChange={setRule}
-            manualHint="Pick products by hand after creating the collection."
-          />
-        }
-      />
-    </PageContainer>
+    <CollectionForm
+      mode="create"
+      values={values}
+      errors={errors}
+      canSave={can("products:write")}
+      pending={create.isPending}
+      parents={parents}
+      channels={canReadChannels ? channels.data : undefined}
+      channelIds={[]}
+      onChannelChange={() => undefined}
+      onChange={setValues}
+      onSubmit={submit}
+      ruleEditor={
+        <CollectionRuleEditor
+          mode={rule.mode}
+          values={rule.values}
+          canWrite={can("products:write")}
+          onChange={setRule}
+          manualHint="Pick products by hand after creating the collection."
+        />
+      }
+      header={
+        <Container>
+          <Heading level="h1">New collection</Heading>
+        </Container>
+      }
+    />
   )
 }

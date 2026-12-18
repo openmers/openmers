@@ -148,6 +148,7 @@ describe("Sidebar", () => {
     const labels = [
       "Store details",
       "Channels",
+      "Markets",
       "Tax",
       "Shipping",
       "Payments",

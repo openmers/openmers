@@ -34,6 +34,7 @@ export function RichTextEditor({ value, onChange, placeholder, disabled }: RichT
       plugins: "link image media table lists code",
       toolbar:
         "blocks | bold italic underline forecolor | alignleft aligncenter alignright | link image media table | bullist numlist outdent indent | removeformat | code",
+      toolbar_mode: "wrap" as const,
       min_height: 200,
       placeholder: placeholder ?? "",
     }),

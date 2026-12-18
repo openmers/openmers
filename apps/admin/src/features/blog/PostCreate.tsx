@@ -5,7 +5,6 @@ import { useEffect, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
-import { PageContainer } from "../shell/PageContainer"
 import { PostForm } from "./PostForm"
 import {
   buildPostCreate,
@@ -89,26 +88,26 @@ export function PostCreate() {
   })
 
   return (
-    <PageContainer>
-      <Container>
-        <Heading level="h1">New post</Heading>
-      </Container>
-      <PostForm
-        mode="create"
-        values={values}
-        errors={errors}
-        canSave={can("pages:write")}
-        pending={create.isPending}
-        channels={canReadChannels ? channels.data : undefined}
-        channelIds={channelIds}
-        tags={canReadTags ? tags.data?.items : undefined}
-        tagIds={tagIds}
-        media={canReadMedia ? coverMediaOptions(media.data?.items ?? []) : undefined}
-        onChannelChange={setChannelIds}
-        onTagChange={setTagIds}
-        onChange={setValues}
-        onSubmit={() => create.mutate()}
-      />
-    </PageContainer>
+    <PostForm
+      mode="create"
+      values={values}
+      errors={errors}
+      canSave={can("pages:write")}
+      pending={create.isPending}
+      channels={canReadChannels ? channels.data : undefined}
+      channelIds={channelIds}
+      tags={canReadTags ? tags.data?.items : undefined}
+      tagIds={tagIds}
+      media={canReadMedia ? coverMediaOptions(media.data?.items ?? []) : undefined}
+      onChannelChange={setChannelIds}
+      onTagChange={setTagIds}
+      onChange={setValues}
+      onSubmit={() => create.mutate()}
+      header={
+        <Container>
+          <Heading level="h1">New post</Heading>
+        </Container>
+      }
+    />
   )
 }

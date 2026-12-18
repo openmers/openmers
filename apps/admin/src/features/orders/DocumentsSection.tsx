@@ -20,7 +20,7 @@ export function DocumentsSection({ orderId }: { orderId: string }) {
   })
 
   return (
-    <Container className="flex flex-col gap-3 px-0">
+    <Container className="flex flex-col gap-3">
       <Heading level="h3">Documents</Heading>
       <div className="flex flex-wrap gap-2">
         {DOCUMENTS.map((document) => (

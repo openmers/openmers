@@ -57,7 +57,7 @@ export function OrderSteps({ orderId }: { orderId: string }) {
 
   const { items } = query.data
   return (
-    <Container className="flex flex-col gap-3 px-0">
+    <Container className="flex flex-col gap-3">
       <Heading level="h3">Steps</Heading>
       {items.length === 0 ? (
         <Text size="small" className="text-muted-foreground">

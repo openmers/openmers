@@ -77,6 +77,13 @@ export const coreSettingsNavItems: NavItem[] = [
     icon: Store,
   },
   {
+    to: "/settings/markets",
+    label: "Markets",
+    permission: "settings:read",
+    group: "Settings",
+    icon: Landmark,
+  },
+  {
     to: "/settings/audit",
     label: "Audit log",
     permission: "audit:read",

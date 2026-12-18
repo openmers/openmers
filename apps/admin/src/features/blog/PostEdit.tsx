@@ -5,7 +5,6 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { sameChannels } from "../channels/channelIds"
-import { PageContainer } from "../shell/PageContainer"
 import { DuplicatePostButton } from "./DuplicatePostButton"
 import { PostDelete } from "./PostDelete"
 import { PostForm } from "./PostForm"
@@ -79,41 +78,41 @@ function EditForm({ post }: { post: PostDetail }) {
   })
 
   return (
-    <PageContainer>
-      <Container className="flex flex-wrap items-center justify-between gap-3">
-        <Heading level="h1">{values.translations[0]?.title || base.publicId}</Heading>
-        {canSave ? (
-          <div className="flex items-center gap-2">
-            <DuplicatePostButton publicId={base.publicId} />
-            <PostDelete publicId={base.publicId} version={base.version} />
-          </div>
-        ) : null}
-      </Container>
-      <PostForm
-        mode="edit"
-        values={values}
-        errors={errors}
-        canSave={canSave}
-        pending={save.isPending}
-        channels={canReadChannels ? channels.data : undefined}
-        channelIds={channelIds}
-        tags={canReadTags ? tags.data?.items : undefined}
-        tagIds={tagIds}
-        media={
-          canReadMedia
-            ? coverMediaOptions(
-                media.data?.items ?? [],
-                post.coverMediaId && post.cover
-                  ? { publicId: post.coverMediaId, url: post.cover.url }
-                  : null,
-              )
-            : undefined
-        }
-        onChannelChange={setChannelIds}
-        onTagChange={setTagIds}
-        onChange={setValues}
-        onSubmit={() => save.mutate()}
-      />
-    </PageContainer>
+    <PostForm
+      mode="edit"
+      values={values}
+      errors={errors}
+      canSave={canSave}
+      pending={save.isPending}
+      channels={canReadChannels ? channels.data : undefined}
+      channelIds={channelIds}
+      tags={canReadTags ? tags.data?.items : undefined}
+      tagIds={tagIds}
+      media={
+        canReadMedia
+          ? coverMediaOptions(
+              media.data?.items ?? [],
+              post.coverMediaId && post.cover
+                ? { publicId: post.coverMediaId, url: post.cover.url }
+                : null,
+            )
+          : undefined
+      }
+      onChannelChange={setChannelIds}
+      onTagChange={setTagIds}
+      onChange={setValues}
+      onSubmit={() => save.mutate()}
+      header={
+        <Container className="flex flex-wrap items-center justify-between gap-3">
+          <Heading level="h1">{values.translations[0]?.title || base.publicId}</Heading>
+          {canSave ? (
+            <div className="flex items-center gap-2">
+              <DuplicatePostButton publicId={base.publicId} />
+              <PostDelete publicId={base.publicId} version={base.version} />
+            </div>
+          ) : null}
+        </Container>
+      }
+    />
   )
 }

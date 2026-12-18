@@ -15,7 +15,6 @@ import { useEffect, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
-import { PageContainer } from "../shell/PageContainer"
 import { PageForm } from "./PageForm"
 import {
   buildPageCreate,
@@ -98,39 +97,39 @@ export function PageCreate() {
   }
 
   return (
-    <PageContainer>
-      <Container className="flex flex-col gap-3">
-        <Heading level="h1">New page</Heading>
-        {templates.data ? (
-          <div className="flex max-w-sm flex-col gap-1">
-            <Label>Start from a legal draft (not legal text, needs review)</Label>
-            <Select onValueChange={applyTemplate}>
-              <SelectTrigger aria-label="Legal draft">
-                <SelectValue placeholder="No template" />
-              </SelectTrigger>
-              <SelectContent>
-                {templates.data.map((item) => (
-                  <SelectItem key={item.key} value={item.key}>
-                    {item.title}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        ) : null}
-      </Container>
-      <PageForm
-        mode="create"
-        values={values}
-        errors={errors}
-        canSave={can("pages:write")}
-        pending={create.isPending}
-        channels={canReadChannels ? channels.data : undefined}
-        channelIds={channelIds}
-        onChannelChange={setChannelIds}
-        onChange={setValues}
-        onSubmit={() => create.mutate()}
-      />
-    </PageContainer>
+    <PageForm
+      mode="create"
+      values={values}
+      errors={errors}
+      canSave={can("pages:write")}
+      pending={create.isPending}
+      channels={canReadChannels ? channels.data : undefined}
+      channelIds={channelIds}
+      onChannelChange={setChannelIds}
+      onChange={setValues}
+      onSubmit={() => create.mutate()}
+      header={
+        <Container className="flex flex-col gap-3">
+          <Heading level="h1">New page</Heading>
+          {templates.data ? (
+            <div className="flex max-w-sm flex-col gap-1">
+              <Label>Start from a legal draft (not legal text, needs review)</Label>
+              <Select onValueChange={applyTemplate}>
+                <SelectTrigger aria-label="Legal draft">
+                  <SelectValue placeholder="No template" />
+                </SelectTrigger>
+                <SelectContent>
+                  {templates.data.map((item) => (
+                    <SelectItem key={item.key} value={item.key}>
+                      {item.title}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          ) : null}
+        </Container>
+      }
+    />
   )
 }

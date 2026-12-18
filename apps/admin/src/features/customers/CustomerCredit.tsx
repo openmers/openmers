@@ -71,7 +71,7 @@ export function CustomerCredit({
   const valid = Number.isSafeInteger(minorAmount) && minorAmount !== 0 && reason.trim() !== ""
 
   return (
-    <Container className="flex flex-col gap-3 px-0">
+    <Container className="flex flex-col gap-3">
       <Heading level="h3">Store credit</Heading>
       <Text size="small">
         Balance: <span className="tabular-nums">{formatMoney(balance, currency)}</span>

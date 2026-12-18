@@ -44,7 +44,7 @@ export function ReturnsPanel({
   }
 
   return (
-    <Container className="flex flex-col gap-3 px-0">
+    <Container className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
         <Heading level="h3">Returns</Heading>
         {canWrite ? (

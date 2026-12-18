@@ -71,3 +71,20 @@ describe("CollectionForm inherited filters", () => {
     expect(screen.queryByText(/Inherited from/)).not.toBeInTheDocument()
   })
 })
+
+describe("CollectionForm two-column layout", () => {
+  it("keeps names and descriptions in main and SEO in the aside card", () => {
+    renderForm({})
+
+    const name = screen.getByLabelText("Name (en)")
+    const mainColumn = name.closest(".lg\\:col-span-2")
+    expect(mainColumn).not.toBeNull()
+    expect(mainColumn?.contains(screen.getByText("Description (en)"))).toBe(true)
+
+    const seoHeading = screen.getByRole("heading", { name: "SEO" })
+    const asideColumn = seoHeading.closest(".lg\\:sticky")
+    expect(asideColumn).not.toBeNull()
+    expect(asideColumn?.contains(screen.getByLabelText("SEO title (en)"))).toBe(true)
+    expect(asideColumn?.contains(name)).toBe(false)
+  })
+})

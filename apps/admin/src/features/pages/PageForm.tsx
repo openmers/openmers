@@ -2,6 +2,7 @@ import {
   Alert,
   Button,
   Container,
+  Heading,
   Hint,
   Input,
   Label,
@@ -10,16 +11,13 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
 } from "@openmers/ui"
 import { type FormEvent, type ReactNode, useState } from "react"
-import { RichTextEditor } from "../../components/RichTextEditor"
 import { type ChannelOption, ChannelsField } from "../channels/ChannelsField"
-import { renderContent } from "./markdown"
-import type { PageErrors, PageFormValues, PageStatus, PageTranslationValues } from "./pagesForm"
+import { PageColumns } from "../shell/PageColumns"
+import { PageSeoFields } from "./PageSeoFields"
+import { PageTranslationFields } from "./PageTranslationFields"
+import type { PageErrors, PageFormValues, PageStatus } from "./pagesForm"
 
 /** Controlled page fields; the caller validates against the mirrored contract rules. */
 export function PageForm({
@@ -33,6 +31,8 @@ export function PageForm({
   onChange,
   onChannelChange,
   onSubmit,
+  header,
+  mainExtra,
   children,
 }: {
   mode: "create" | "edit"
@@ -46,170 +46,100 @@ export function PageForm({
   onChange: (values: PageFormValues) => void
   onChannelChange: (channelIds: string[]) => void
   onSubmit: () => void
+  /** Main-column content above the form card (page title and actions). */
+  header?: ReactNode
+  /** Main-column cards below the form card. */
+  mainExtra?: ReactNode
   children?: ReactNode
 }) {
-  const [preview, setPreview] = useState(false)
+  const [lang, setLang] = useState(values.translations[0]?.lang ?? "en")
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     onSubmit()
   }
 
-  function rename(index: number, patch: Partial<PageTranslationValues>) {
-    onChange({
-      ...values,
-      translations: values.translations.map((item, i) =>
-        i === index ? { ...item, ...patch } : item,
-      ),
-    })
-  }
-
   return (
-    <Container>
-      <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
-        {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
-        <fieldset className="flex flex-col gap-3" disabled={!canSave}>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="status">Status</Label>
-              <Select
-                value={values.status}
-                onValueChange={(status) => onChange({ ...values, status: status as PageStatus })}
-              >
-                <SelectTrigger id="status">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="draft">Draft</SelectItem>
-                  <SelectItem value="published">Published</SelectItem>
-                </SelectContent>
-              </Select>
-              <Hint>Only published, dated pages are served on the storefront.</Hint>
-            </div>
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="publishedAt">Published at</Label>
-              <Input
-                id="publishedAt"
-                type="datetime-local"
-                value={values.publishedAt}
-                onChange={(event) => onChange({ ...values, publishedAt: event.target.value })}
-              />
-              <Hint>Your local time. A published page with no date is stamped on save.</Hint>
-            </div>
-          </div>
+    <PageColumns
+      main={
+        <>
+          {header}
+          <Container>
+            <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
+              {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
+              <fieldset className="flex flex-col gap-3" disabled={!canSave}>
+                <PageTranslationFields
+                  values={values}
+                  errors={errors}
+                  onChange={onChange}
+                  lang={lang}
+                  onLangChange={setLang}
+                />
+              </fieldset>
 
-          <div className="flex flex-col gap-1">
-            <Label htmlFor="robots">Robots</Label>
-            <Input
-              id="robots"
-              value={values.robots}
-              placeholder="noindex, nofollow"
-              onChange={(event) => onChange({ ...values, robots: event.target.value })}
-            />
-          </div>
+              {channels ? (
+                <ChannelsField
+                  channels={channels}
+                  value={channelIds}
+                  noun="page"
+                  disabled={!canSave}
+                  onChange={onChannelChange}
+                />
+              ) : null}
 
-          <div className="flex flex-col gap-2">
-            <Label>Translations</Label>
-            <Tabs defaultValue={values.translations[0]?.lang ?? "en"}>
-              <TabsList>
-                {values.translations.map((item) => (
-                  <TabsTrigger key={item.lang} value={item.lang}>
-                    {item.lang}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-              {values.translations.map((item, index) => (
-                <TabsContent key={item.lang} value={item.lang} className="flex flex-col gap-2">
-                  <div className="flex flex-col gap-1">
-                    <Label htmlFor={`title-${item.lang}`}>Title ({item.lang})</Label>
-                    <Input
-                      id={`title-${item.lang}`}
-                      value={item.title}
-                      aria-invalid={errors.translations ? true : undefined}
-                      onChange={(event) => rename(index, { title: event.target.value })}
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <Label htmlFor={`slug-${item.lang}`}>Slug ({item.lang})</Label>
-                    <Input
-                      id={`slug-${item.lang}`}
-                      value={item.slug}
-                      onChange={(event) => rename(index, { slug: event.target.value })}
-                    />
-                    <Hint>
-                      Leave empty to generate from the title; an unchanged stored slug is kept.
-                    </Hint>
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <div className="flex items-center justify-between">
-                      <Label htmlFor={`body-${item.lang}`}>Body ({item.lang})</Label>
-                      <Button
-                        type="button"
-                        size="small"
-                        variant="secondary"
-                        onClick={() => setPreview((current) => !current)}
-                      >
-                        {preview ? "Edit" : "Preview"}
-                      </Button>
-                    </div>
-                    {preview ? (
-                      <div
-                        className="min-h-64 space-y-3 rounded-lg border border-border bg-card p-4 text-sm"
-                        // biome-ignore lint/security/noDangerouslySetInnerHtml: markdown-it runs with html disabled, so raw HTML never reaches the preview
-                        dangerouslySetInnerHTML={{ __html: renderContent(item.bodyMd) }}
-                      />
-                    ) : (
-                      <RichTextEditor
-                        value={item.bodyMd}
-                        placeholder="Write a page body"
-                        onChange={(bodyMd) => rename(index, { bodyMd })}
-                      />
-                    )}
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <Label htmlFor={`seoTitle-${item.lang}`}>SEO title ({item.lang})</Label>
-                    <Input
-                      id={`seoTitle-${item.lang}`}
-                      value={item.seoTitle}
-                      onChange={(event) => rename(index, { seoTitle: event.target.value })}
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <Label htmlFor={`seoDescription-${item.lang}`}>
-                      SEO description ({item.lang})
-                    </Label>
-                    <Input
-                      id={`seoDescription-${item.lang}`}
-                      value={item.seoDescription}
-                      onChange={(event) => rename(index, { seoDescription: event.target.value })}
-                    />
-                  </div>
-                </TabsContent>
-              ))}
-            </Tabs>
-            {errors.translations ? <Hint variant="error">{errors.translations}</Hint> : null}
-          </div>
-        </fieldset>
-
-        {channels ? (
-          <ChannelsField
-            channels={channels}
-            value={channelIds}
-            noun="page"
-            disabled={!canSave}
-            onChange={onChannelChange}
-          />
-        ) : null}
-
-        <div className="flex items-center justify-end gap-2">
-          {children}
-          {canSave ? (
-            <Button type="submit" isLoading={pending}>
-              {mode === "create" ? "Create" : "Save"}
-            </Button>
-          ) : null}
-        </div>
-      </form>
-    </Container>
+              <div className="flex items-center justify-end gap-2">
+                {children}
+                {canSave ? (
+                  <Button type="submit" isLoading={pending}>
+                    {mode === "create" ? "Create" : "Save"}
+                  </Button>
+                ) : null}
+              </div>
+            </form>
+          </Container>
+          {mainExtra}
+        </>
+      }
+      aside={
+        <>
+          <Container>
+            <fieldset className="flex flex-col gap-3" disabled={!canSave}>
+              <div className="flex flex-col gap-1">
+                <Label htmlFor="status">Status</Label>
+                <Select
+                  value={values.status}
+                  onValueChange={(status) => onChange({ ...values, status: status as PageStatus })}
+                >
+                  <SelectTrigger id="status">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="draft">Draft</SelectItem>
+                    <SelectItem value="published">Published</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Hint>Only published, dated pages are served on the storefront.</Hint>
+              </div>
+              <div className="flex flex-col gap-1">
+                <Label htmlFor="publishedAt">Published at</Label>
+                <Input
+                  id="publishedAt"
+                  type="datetime-local"
+                  value={values.publishedAt}
+                  onChange={(event) => onChange({ ...values, publishedAt: event.target.value })}
+                />
+                <Hint>Your local time. A published page with no date is stamped on save.</Hint>
+              </div>
+            </fieldset>
+          </Container>
+          <Container className="flex flex-col gap-3">
+            <Heading level="h2">SEO</Heading>
+            <fieldset className="flex flex-col gap-3" disabled={!canSave}>
+              <PageSeoFields values={values} onChange={onChange} lang={lang} />
+            </fieldset>
+          </Container>
+        </>
+      }
+    />
   )
 }

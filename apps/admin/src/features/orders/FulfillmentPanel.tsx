@@ -68,7 +68,7 @@ export function FulfillmentPanel({ orderId, lines }: { orderId: string; lines: L
   if (!query.data) return <Skeleton className="h-24 w-full" />
 
   return (
-    <Container className="flex flex-col gap-3 px-0">
+    <Container className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
         <Heading level="h3">Shipments</Heading>
         {canWrite ? (

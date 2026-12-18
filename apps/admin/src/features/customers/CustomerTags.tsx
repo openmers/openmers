@@ -40,7 +40,7 @@ export function CustomerTags({
   })
 
   return (
-    <Container className="flex flex-col gap-2 px-0">
+    <Container className="flex flex-col gap-2">
       <Heading level="h3">Tags</Heading>
       <div className="flex flex-wrap items-center gap-2">
         {tags.length === 0 ? (
