@@ -3,6 +3,7 @@ import type { CartData, CartModel } from "./cartView"
 import { toCartModel } from "./cartView"
 import type { CheckoutErrorCode } from "./checkout"
 import { formatPrice } from "./present"
+import { formatUtcDate } from "./utcDate"
 
 export type CheckoutAddressModel = {
   firstName: string
@@ -200,14 +201,6 @@ export function toCheckoutModel(
   }
 }
 
-function dateText(milliseconds: number): string {
-  return new Intl.DateTimeFormat("en-US", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "UTC",
-  }).format(new Date(milliseconds))
-}
-
 /** Bank-transfer `instructions` (the only pending method) → labelled strings. Unknown keys are ignored. */
 export function toInstructionsModel(raw: Record<string, unknown>, lang: string): InstructionsModel {
   const string = (value: unknown) =>
@@ -221,7 +214,10 @@ export function toInstructionsModel(raw: Record<string, unknown>, lang: string):
     iban: string(raw.iban),
     reference: string(raw.reference),
     amountText: amount !== null && currency ? formatPrice(amount, currency, lang) : null,
-    expiresText: expiresAt !== null ? dateText(expiresAt) : null,
+    expiresText:
+      expiresAt !== null
+        ? formatUtcDate(lang, { dateStyle: "medium", timeStyle: "short" }, expiresAt)
+        : null,
   }
 }
 

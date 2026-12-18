@@ -1,6 +1,7 @@
 import { RpcError } from "@openmers/contract/client"
 import type { ShopClient } from "./api"
 import { ownValue } from "./ownValue"
+import { formatUtcDate } from "./utcDate"
 
 // Digital downloads block of the order pages. The page lists entitlements only; a download is a
 // form POST that the server answers with a 303 to the short-lived signed link, so no signed URL is
@@ -32,14 +33,14 @@ export function toDownloadModels(
   lang: string,
   now: number,
 ): DownloadModel[] {
-  const date = new Intl.DateTimeFormat(lang, { dateStyle: "medium" })
+  const options: Intl.DateTimeFormatOptions = { dateStyle: "medium" }
   return items.map((item) => {
     const expired = item.expiresAt <= now
     const note = expired
       ? "Expired"
       : item.remaining === 0
         ? "Download limit reached"
-        : `${item.remaining} downloads left · available until ${date.format(item.expiresAt)}`
+        : `${item.remaining} downloads left · available until ${formatUtcDate(lang, options, item.expiresAt)}`
     return { id: item.id, label: item.label, note, available: !expired && item.remaining > 0 }
   })
 }

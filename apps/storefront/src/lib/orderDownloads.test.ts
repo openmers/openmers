@@ -70,6 +70,16 @@ describe("order downloads", () => {
     expect(models[2]?.note).toBe("Download limit reached")
   })
 
+  it("formats the availability date in the page language and UTC", () => {
+    const now = Date.UTC(2026, 0, 10, 0, 0)
+    const expiresAt = Date.UTC(2026, 0, 12, 23, 30)
+    const expected = (lang: string) =>
+      new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeZone: "UTC" }).format(expiresAt)
+    const items = [{ id: "ent_1", label: "Manual", remaining: 2, expiresAt }]
+    expect(toDownloadModels(items, "de-DE", now)[0]?.note).toContain(expected("de-DE"))
+    expect(toDownloadModels(items, "not a locale!", now)[0]?.note).toContain(expected("en-US"))
+  })
+
   it("redirects to the link without caching it or leaking the page as referrer", () => {
     const response = downloadRedirect("https://files.test/signed")
     expect(response.status).toBe(303)

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { CheckoutErrorCode } from "./checkout"
-import { checkoutErrorMessage } from "./checkoutView"
+import { checkoutErrorMessage, toInstructionsModel } from "./checkoutView"
 
 const FALLBACK = "Something went wrong. Please try again."
 
@@ -37,5 +37,31 @@ describe("checkoutErrorMessage", () => {
   it("falls back for Object.prototype keys", () => {
     expect(checkoutErrorMessage("constructor")).toBe(FALLBACK)
     expect(checkoutErrorMessage("toString")).toBe(FALLBACK)
+  })
+})
+
+describe("toInstructionsModel", () => {
+  const expiresAt = Date.UTC(2026, 0, 5, 13, 45)
+
+  it("formats the expiry in the page language and UTC", () => {
+    const model = toInstructionsModel({ expiresAt }, "de-DE")
+    expect(model.expiresText).toBe(
+      new Intl.DateTimeFormat("de-DE", {
+        dateStyle: "medium",
+        timeStyle: "short",
+        timeZone: "UTC",
+      }).format(expiresAt),
+    )
+  })
+
+  it("falls back to en-US for an invalid language", () => {
+    const model = toInstructionsModel({ expiresAt }, "not a locale!")
+    expect(model.expiresText).toBe(
+      new Intl.DateTimeFormat("en-US", {
+        dateStyle: "medium",
+        timeStyle: "short",
+        timeZone: "UTC",
+      }).format(expiresAt),
+    )
   })
 })
