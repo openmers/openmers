@@ -12,6 +12,7 @@ import {
   TableHeader,
   TableHeaderCell,
   TableRow,
+  Text,
   toast,
 } from "@openmers/ui"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
@@ -67,43 +68,53 @@ export function ChannelDomains({ channel }: { channel: ChannelDetail }) {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {channel.domains.map((d) => (
-            <TableRow key={d.domain}>
-              <TableCell>{d.domain}</TableCell>
-              <TableCell>
-                {d.isPrimary ? (
-                  <Badge size="2xsmall" color="green">
-                    Primary
-                  </Badge>
-                ) : (
-                  d.secondaryMode
-                )}
+          {channel.domains.length === 0 ? (
+            <TableRow>
+              <TableCell colSpan={canWrite ? 3 : 2}>
+                <Text size="small" className="text-muted-foreground">
+                  No domains yet.
+                </Text>
               </TableCell>
-              {canWrite ? (
-                <TableCell className="flex justify-end gap-2">
-                  {d.isPrimary ? null : (
+            </TableRow>
+          ) : (
+            channel.domains.map((d) => (
+              <TableRow key={d.domain}>
+                <TableCell>{d.domain}</TableCell>
+                <TableCell>
+                  {d.isPrimary ? (
+                    <Badge size="2xsmall" color="green">
+                      Primary
+                    </Badge>
+                  ) : (
+                    d.secondaryMode
+                  )}
+                </TableCell>
+                {canWrite ? (
+                  <TableCell className="flex justify-end gap-2">
+                    {d.isPrimary ? null : (
+                      <Button
+                        size="small"
+                        variant="secondary"
+                        disabled={write.isPending}
+                        onClick={() => write.mutate({ action: "setPrimary", domain: d.domain })}
+                      >
+                        Make primary
+                      </Button>
+                    )}
                     <Button
                       size="small"
-                      variant="secondary"
+                      variant="danger"
+                      aria-label={`Remove ${d.domain}`}
                       disabled={write.isPending}
-                      onClick={() => write.mutate({ action: "setPrimary", domain: d.domain })}
+                      onClick={() => write.mutate({ action: "remove", domain: d.domain })}
                     >
-                      Make primary
+                      Remove
                     </Button>
-                  )}
-                  <Button
-                    size="small"
-                    variant="danger"
-                    aria-label={`Remove ${d.domain}`}
-                    disabled={write.isPending}
-                    onClick={() => write.mutate({ action: "remove", domain: d.domain })}
-                  >
-                    Remove
-                  </Button>
-                </TableCell>
-              ) : null}
-            </TableRow>
-          ))}
+                  </TableCell>
+                ) : null}
+              </TableRow>
+            ))
+          )}
         </TableBody>
       </Table>
       {canWrite ? (

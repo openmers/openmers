@@ -125,6 +125,16 @@ describe("Channels settings", () => {
     expect(await screen.findByText(/cannot be removed/)).toBeInTheDocument()
   })
 
+  it("shows an empty state when the channel has no domains", async () => {
+    mockApi({
+      "admin.me": me(WRITE),
+      "admin.channels.get": () => ({ ...channel(), domains: [] }),
+    })
+    renderApp("/settings/channels/chn_main?embedded=1")
+
+    expect(await screen.findByText("No domains yet.")).toBeInTheDocument()
+  })
+
   it("toggles the price sync setting and saves it with the form", async () => {
     const api = mockApi({
       "admin.me": me(WRITE),

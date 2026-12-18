@@ -1,11 +1,13 @@
 ---
 import type { PageModel } from "../../../lib/present"
-import type { Alternate } from "../../../lib/routes"
+import { type Alternate, buildPath } from "../../../lib/routes"
+import { breadcrumbJsonLd, jsonLdScript } from "../../../lib/structuredData"
 import RichText from "../components/RichText.astro"
 import Layout from "../Layout.astro"
 
 type Props = {
   page: PageModel
+  origin: string
   lang: string
   defaultLang: string
   alternates: Alternate[]
@@ -14,8 +16,23 @@ type Props = {
   title: string
   description: string
 }
-const { page, lang, defaultLang, alternates, languages, canonicalPath, title, description } =
-  Astro.props
+const {
+  page,
+  origin,
+  lang,
+  defaultLang,
+  alternates,
+  languages,
+  canonicalPath,
+  title,
+  description,
+} = Astro.props
+const breadcrumbLd = jsonLdScript(
+  breadcrumbJsonLd([
+    { name: "Home", url: `${origin}${buildPath({ lang }, defaultLang)}` },
+    { name: page.title, url: `${origin}${canonicalPath}` },
+  ]),
+)
 ---
 
 <Layout
@@ -30,4 +47,5 @@ const { page, lang, defaultLang, alternates, languages, canonicalPath, title, de
 >
   <h1 class="mb-6 text-3xl font-semibold text-foreground">{page.title}</h1>
   <RichText html={page.html} class="space-y-4 text-base leading-relaxed" />
+  <script type="application/ld+json" set:html={breadcrumbLd} />
 </Layout>
