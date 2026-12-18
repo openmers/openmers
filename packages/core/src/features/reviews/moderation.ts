@@ -87,7 +87,7 @@ function escapeLike(value: string): string {
 
 /**
  * Moderation queue: reviews of products linked to the channel, newest first, optionally one status,
- * one rating, or a `q` text match on the default product name, review title or body. `cursor` is the last review id of the previous page. The author's customer id is not returned.
+ * one rating, or a `q` text match on any product name translation, review title or body. `cursor` is the last review id of the previous page. The author's customer id is not returned.
  */
 export async function listReviews(
   platform: Pick<Platform, "db">,
@@ -116,7 +116,6 @@ export async function listReviews(
         OR ${reviews.body} LIKE ${pattern} ESCAPE '\\'
         OR EXISTS (SELECT 1 FROM ${productTranslations}
           WHERE ${productTranslations.productId} = ${reviews.productId}
-            AND ${productTranslations.channelId} IS NULL
             AND ${productTranslations.name} LIKE ${pattern} ESCAPE '\\'))`
     : undefined
   const rows = await db

@@ -1,7 +1,5 @@
 import {
   Alert,
-  createDataTableColumnHelper,
-  createDataTableCommandHelper,
   DataTable,
   DataTableCommandBar,
   DataTablePagination,
@@ -15,105 +13,26 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  StatusBadge,
   toast,
   useDataTable,
 } from "@openmers/ui"
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Link } from "@tanstack/react-router"
 import { useState } from "react"
-import { rpc } from "../../lib/api"
+import { RpcError, rpc } from "../../lib/api"
 import { apiErrorCode, toApiError } from "../../lib/apiError"
-import { formatDate } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
 import { useCursorPages } from "../../lib/useCursorPages"
-import { ReviewActions } from "./ReviewActions"
 import { ReviewRatingSelect } from "./ReviewRatingSelect"
-import type { ReviewReply } from "./ReviewReplyControl"
+import {
+  columns,
+  command,
+  FILTERS,
+  type ReviewStatus,
+  selectableColumns,
+  statusLabel,
+} from "./reviewQueueColumns"
 
 export const REVIEWS_PAGE_SIZE = 20
-
-type ReviewStatus = "pending" | "approved" | "flagged" | "rejected"
-
-type Row = {
-  id: string
-  productId: string
-  rating: number
-  title: string | null
-  body: string
-  displayName: string
-  status: ReviewStatus
-  verifiedPurchase: boolean
-  locale: string
-  source: "storefront" | "import" | "invite"
-  createdAt: number
-  updatedAt: number
-  reply: ReviewReply
-}
-
-const statusLabel: Record<ReviewStatus, string> = {
-  pending: "Pending",
-  approved: "Approved",
-  flagged: "Flagged",
-  rejected: "Rejected",
-}
-
-const statusColor: Record<ReviewStatus, "green" | "red" | "orange" | "blue"> = {
-  pending: "orange",
-  approved: "green",
-  flagged: "blue",
-  rejected: "red",
-}
-
-const FILTERS: ReviewStatus[] = ["pending", "approved", "flagged", "rejected"]
-
-const column = createDataTableColumnHelper<Row>()
-const command = createDataTableCommandHelper().command
-
-const columns = [
-  column.accessor("rating", {
-    header: "Rating",
-    cell: ({ row }) => <span className="tabular-nums">{row.original.rating} / 5</span>,
-  }),
-  column.accessor("title", {
-    header: "Title",
-    cell: ({ row }) => row.original.title ?? "-",
-  }),
-  column.accessor("body", {
-    header: "Body",
-    cell: ({ row }) => <span className="line-clamp-2">{row.original.body}</span>,
-  }),
-  column.accessor("productId", {
-    header: "Product",
-    cell: ({ row }) => (
-      <Link
-        to="/products/$productId"
-        params={{ productId: row.original.productId }}
-        className="txt-compact-small-plus hover:underline"
-      >
-        {row.original.productId}
-      </Link>
-    ),
-  }),
-  column.accessor("createdAt", {
-    header: "Date",
-    cell: ({ row }) => formatDate(row.original.createdAt),
-  }),
-  column.accessor("status", {
-    header: "Status",
-    cell: ({ row }) => (
-      <StatusBadge color={statusColor[row.original.status]}>
-        {statusLabel[row.original.status]}
-      </StatusBadge>
-    ),
-  }),
-  column.display({
-    id: "actions",
-    header: "",
-    cell: ({ row }) => <ReviewActions review={row.original} />,
-  }),
-]
-const selectableColumns = [column.select(), ...columns]
 
 /** Cursor-paged moderation queue of the reviews built-in app, newest first. */
 export function ReviewQueue() {
@@ -150,6 +69,15 @@ export function ReviewQueue() {
     }),
     placeholderData: keepPreviousData,
   })
+  const isNotFound =
+    query.error instanceof RpcError
+      ? query.error.status === 404
+      : apiErrorCode(query.error) === "NOT_FOUND"
+  const settings = useQuery({
+    ...rpc.admin.reviews.settings.get.queryOptions(),
+    enabled: isNotFound,
+  })
+  const reviewsOff = isNotFound && settings.data?.enabled === false
   const instance = useDataTable({
     data: query.data?.items ?? [],
     columns: canModerate ? selectableColumns : columns,
@@ -222,7 +150,7 @@ export function ReviewQueue() {
       </DataTableToolbar>
       {query.error ? (
         <Alert variant="error" className="m-6">
-          {apiErrorCode(query.error) === "NOT_FOUND"
+          {reviewsOff
             ? "Reviews are turned off. Turn them on above to moderate."
             : toApiError(query.error).message}
         </Alert>

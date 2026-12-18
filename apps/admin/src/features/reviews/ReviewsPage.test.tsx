@@ -1,49 +1,12 @@
 import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { ApiFail, me, mockApi } from "../../test/http"
+import { ApiFail, mockApi } from "../../test/http"
 import { renderApp } from "../../test/renderApp"
 import { REVIEWS_PAGE_SIZE } from "./ReviewQueue"
+import { base, row } from "./reviewsTestHelpers"
 
 afterEach(() => vi.unstubAllGlobals())
-
-const row = {
-  id: "rev_1",
-  productId: "prod_1",
-  rating: 5,
-  title: "Lovely",
-  body: "Exactly as described.",
-  displayName: "Ada",
-  status: "pending",
-  verifiedPurchase: true,
-  locale: "en",
-  source: "storefront",
-  createdAt: 1_700_000_000_000,
-  updatedAt: 1_700_000_000_000,
-  reply: null,
-}
-
-function base(permissions: string[], globalPermissions?: string[]) {
-  return {
-    "admin.me": me(permissions, globalPermissions),
-    "admin.reviews.settings.get": () => ({ enabled: false }),
-    "admin.reviews.settings.update": (input: unknown) => ({
-      enabled: (input as { enabled: boolean }).enabled,
-    }),
-    "admin.reviews.list": () => ({ items: [row], nextCursor: null }),
-    "admin.reviews.moderate": (input: unknown) => ({
-      ...(input as { id: string; status: string }),
-      changed: true,
-    }),
-    "admin.reviews.reply": (input: unknown) => ({
-      id: (input as { id: string }).id,
-      reply: (input as { body: string }).body
-        ? { body: (input as { body: string }).body, repliedAt: 1_700_000_000_000 }
-        : null,
-      changed: true,
-    }),
-  }
-}
 
 describe("ReviewsPage", () => {
   it("saves the on/off switch and shows the pending queue", async () => {
@@ -189,33 +152,6 @@ describe("ReviewsPage", () => {
         body: "Thanks!",
       }),
     )
-  })
-
-  it("explains a turned-off reviews app instead of a generic error", async () => {
-    mockApi({
-      ...base(["reviews:moderate"]),
-      "admin.reviews.list": () => {
-        throw new ApiFail("NOT_FOUND", 404)
-      },
-    })
-    renderApp("/reviews?embedded=1")
-
-    expect(
-      await screen.findByText("Reviews are turned off. Turn them on above to moderate."),
-    ).toBeInTheDocument()
-  })
-
-  it("keeps the generic message for other queue errors", async () => {
-    mockApi({
-      ...base(["reviews:moderate"]),
-      "admin.reviews.list": () => {
-        throw new ApiFail("INTERNAL", 500)
-      },
-    })
-    renderApp("/reviews?embedded=1")
-
-    expect(await screen.findByText("Something went wrong on the server.")).toBeInTheDocument()
-    expect(screen.queryByText(/Reviews are turned off/)).not.toBeInTheDocument()
   })
 
   it("shows an existing reply and removes it", async () => {
