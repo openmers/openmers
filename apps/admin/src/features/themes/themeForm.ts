@@ -12,6 +12,61 @@ export type ParsedSettings =
   | { ok: true; value: Record<string, unknown> }
   | { ok: false; error: string }
 
+/** Keys the core theme CSS variable mapper understands; other keys stay untouched. */
+export const COLOR_SETTING_KEYS = [
+  "primaryColor",
+  "accentColor",
+  "backgroundColor",
+  "foregroundColor",
+] as const
+export type ColorSettingKey = (typeof COLOR_SETTING_KEYS)[number]
+export const HEX_COLOR_PATTERN = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/
+export const INVALID_COLOR_MESSAGE = "Use a hex color such as #RGB or #RRGGBB."
+
+export function isValidHexColor(value: string): boolean {
+  return HEX_COLOR_PATTERN.test(value)
+}
+
+/** Current color field values; non-string values are shown as empty and caught by validation. */
+export function readColorFields(
+  settings: Record<string, unknown>,
+): Record<ColorSettingKey, string> {
+  const fields = {} as Record<ColorSettingKey, string>
+  for (const key of COLOR_SETTING_KEYS) {
+    const value = settings[key]
+    fields[key] = typeof value === "string" ? value : ""
+  }
+  return fields
+}
+
+/** Writes one color key into the settings object; empty input removes the key. Unknown keys stay. */
+export function applyColorField(
+  settings: Record<string, unknown>,
+  key: ColorSettingKey,
+  value: string,
+): Record<string, unknown> {
+  const next = { ...settings }
+  const trimmed = value.trim()
+  if (trimmed === "") delete next[key]
+  else next[key] = trimmed
+  return next
+}
+
+/** Validation errors for present color keys; missing keys are allowed. */
+export function colorFieldErrors(
+  settings: Record<string, unknown>,
+): Partial<Record<ColorSettingKey, string>> {
+  const errors: Partial<Record<ColorSettingKey, string>> = {}
+  for (const key of COLOR_SETTING_KEYS) {
+    const value = settings[key]
+    if (value === undefined) continue
+    if (typeof value !== "string" || !HEX_COLOR_PATTERN.test(value)) {
+      errors[key] = INVALID_COLOR_MESSAGE
+    }
+  }
+  return errors
+}
+
 /** Draft settings when present, otherwise the published copy the API returns. */
 export function settingsText(state: ThemeState): string {
   return JSON.stringify(state.settings.draft ?? state.settings.published, null, 2)

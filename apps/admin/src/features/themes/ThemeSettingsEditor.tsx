@@ -20,7 +20,11 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
+import { ThemeColorFields } from "./ThemeColorFields"
 import {
+  applyColorField,
+  type ColorSettingKey,
+  colorFieldErrors,
   isConflict,
   parseSettings,
   serverErrorMessage,
@@ -61,11 +65,24 @@ export function ThemeSettingsEditor({ state, canWrite }: Props) {
     },
   })
 
+  const parsedText = parseSettings(text)
+  const settingsObject = parsedText.ok ? parsedText.value : null
+
+  function updateColor(key: ColorSettingKey, value: string) {
+    if (!parsedText.ok) return
+    setErrors({})
+    setText(JSON.stringify(applyColorField(parsedText.value, key, value), null, 2))
+  }
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const parsed = parseSettings(text)
     if (!parsed.ok) {
       setErrors({ json: parsed.error })
+      return
+    }
+    if (Object.keys(colorFieldErrors(parsed.value)).length > 0) {
+      setErrors({ form: "Fix the invalid color values before saving." })
       return
     }
     setErrors({})
@@ -91,6 +108,7 @@ export function ThemeSettingsEditor({ state, canWrite }: Props) {
         </Alert>
       )}
       <form className="flex flex-col gap-3" onSubmit={submit} noValidate>
+        <ThemeColorFields settings={settingsObject} onChange={updateColor} />
         <div className="flex flex-col gap-1">
           <Label htmlFor="theme-settings">Settings JSON</Label>
           <Textarea
