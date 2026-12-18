@@ -83,8 +83,8 @@ Other useful scripts: `pnpm format` (Biome auto-fix), `pnpm test:e2e` (end-to-en
 
 Open a GitHub issue for bugs and include steps to reproduce, expected and actual behavior, and your environment (Node version, self-hosted or Workers).
 
-This repository has no `SECURITY.md`. Report vulnerabilities privately through GitHub Security Advisories on this repository (Security tab → Report a vulnerability). Do not open a public issue for security problems.
+Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md). Do not open a public issue for security problems.
 
 ## License
 
-OpenMers is released under the MIT License. See `package.json` for the license field and `NOTICE` for the copyright line.
+OpenMers is released under the MIT License. See `LICENSE` for the full license text, `package.json` for the license field, and `NOTICE` for the copyright line.
