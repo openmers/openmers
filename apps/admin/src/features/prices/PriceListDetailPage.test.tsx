@@ -27,12 +27,24 @@ function handlers(permissions: string[]) {
     "admin.me": me(permissions),
     "admin.priceLists.list": () => [baseList],
     "admin.prices.get": () => [],
+    "admin.orders.searchVariants": () => ({
+      items: [
+        {
+          publicId: "var_1",
+          sku: "MUG-1",
+          productName: "Mug",
+          variantName: "",
+          price: null,
+          currency: "USD",
+        },
+      ],
+    }),
   }
 }
 
 async function addVariant(user: ReturnType<typeof userEvent.setup>) {
-  await user.type(await screen.findByLabelText("Variant ID"), "var_1")
-  await user.click(screen.getByRole("button", { name: "Add variant" }))
+  await user.type(await screen.findByRole("searchbox", { name: "Search variants" }), "mug")
+  await user.click(await screen.findByRole("button", { name: "Mug · MUG-1" }))
 }
 
 describe("PriceListDetailPage", () => {
@@ -64,6 +76,26 @@ describe("PriceListDetailPage", () => {
       }),
     )
     expect(await screen.findByText("Saved")).toBeInTheDocument()
+  })
+
+  it("searches variants by name or SKU and shows the picked name and SKU", async () => {
+    const api = mockApi(handlers(["prices:read", "prices:write"]))
+    const user = userEvent.setup()
+    renderApp("/settings/prices/pl_base?embedded=1")
+
+    expect(await screen.findByRole("heading", { name: "Basic" })).toBeInTheDocument()
+    await user.type(screen.getByRole("searchbox", { name: "Search variants" }), "mug")
+
+    const option = await screen.findByRole("button", { name: "Mug · MUG-1" })
+    await user.click(option)
+
+    await waitFor(() =>
+      expect(api.callsTo("admin.orders.searchVariants").at(-1)?.input).toEqual({
+        limit: 8,
+        q: "mug",
+      }),
+    )
+    expect(await screen.findByText("Mug · MUG-1")).toBeInTheDocument()
   })
 
   it("hides the save action and price inputs without prices:write", async () => {
