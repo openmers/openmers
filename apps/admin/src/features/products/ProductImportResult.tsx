@@ -25,12 +25,18 @@ export function Counts({ result }: { result: ImportResult }) {
 
 export function RowWarnings({ result }: { result: ImportResult }) {
   const warned = result.rows.flatMap((row) => (row.ok && row.warning ? [row] : []))
-  if (warned.length === 0) return null
+  const unknown = result.unknownTaxCategories ?? []
+  if (warned.length === 0 && unknown.length === 0) return null
   return (
     <Alert variant="warning">
       {warned.map((row) => (
         <div key={row.line}>
           Line {row.line}: {row.warning}
+        </div>
+      ))}
+      {unknown.map((item) => (
+        <div key={`tax-${item.line}-${item.code}`}>
+          Line {item.line}: unknown tax category code &quot;{item.code}&quot;
         </div>
       ))}
     </Alert>

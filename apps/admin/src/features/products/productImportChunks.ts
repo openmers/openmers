@@ -168,7 +168,18 @@ export function mergeProductImportResults(
   chunk: ProductImportChunk,
 ): ImportResult {
   const rows = next.rows.map((row) => ({ ...row, line: chunk.lines.get(row.line) ?? row.line }))
-  if (!previous) return { ...next, rows }
+  const unknownTaxCategories = (next.unknownTaxCategories ?? []).map((item) => ({
+    ...item,
+    line: chunk.lines.get(item.line) ?? item.line,
+  }))
+  const mergedUnknown = [...(previous?.unknownTaxCategories ?? []), ...unknownTaxCategories]
+  if (!previous) {
+    return {
+      ...next,
+      rows,
+      ...(mergedUnknown.length > 0 ? { unknownTaxCategories: mergedUnknown } : {}),
+    }
+  }
   // The server only sees one chunk, so repeats across chunks are flagged here.
   const firstLines = new Map<string, number>()
   for (const row of previous.rows) {
@@ -188,5 +199,6 @@ export function mergeProductImportResults(
       failed: previous.counts.failed + next.counts.failed,
     },
     rows: [...previous.rows, ...flagged],
+    ...(mergedUnknown.length > 0 ? { unknownTaxCategories: mergedUnknown } : {}),
   }
 }

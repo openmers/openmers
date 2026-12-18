@@ -1,6 +1,7 @@
 import { contract, productCreateInputSchema, RpcError } from "@openmers/contract"
 import {
   type CreateProductInput,
+  findUnknownTaxCategories,
   PRODUCT_IMPORT_MAX_ROWS,
   parseProductCsv,
   previewUpsertMany,
@@ -80,12 +81,19 @@ export const importRoutes = new Hono<RpcEnv>().post(
       }
     }
 
+    const unknownTaxCategories: { line: number; code: string }[] = []
     if (inputs.length > 0) {
       const mayUpdate = await productUpdateGate(c.var.rpc, contract.admin.products.importCsv)
       const scope = await productCondition(c.var.rpc)
       const results = dryRun
         ? await previewUpsertMany(c.var.rpc.ctx, inputs, mayUpdate, scope)
         : await upsertMany(c.var.rpc.ctx, inputs, mayUpdate, scope)
+      if (dryRun) {
+        const unknown = await findUnknownTaxCategories(c.var.rpc.ctx, inputs)
+        for (const item of unknown) {
+          unknownTaxCategories.push({ line: lines[item.index] ?? 1, code: item.code })
+        }
+      }
       const firstLines = new Map<string, number>()
       for (const result of results) {
         const line = lines[result.index] ?? 1
@@ -114,6 +122,15 @@ export const importRoutes = new Hono<RpcEnv>().post(
       if (!row.ok) counts.failed++
       else if (row.status) counts[row.status]++
     }
-    return c.json({ dryRun, total: parsed.dataRows, counts, rows }, 200)
+    return c.json(
+      {
+        dryRun,
+        total: parsed.dataRows,
+        counts,
+        rows,
+        ...(dryRun ? { unknownTaxCategories } : {}),
+      },
+      200,
+    )
   },
 )

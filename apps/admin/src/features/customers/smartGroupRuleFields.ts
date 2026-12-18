@@ -3,7 +3,7 @@
 // the admin app cannot import that package, so the limits and enums are repeated here.
 
 export const RULE_MAX_CONDITIONS = 12
-export const RULE_MAX_DEPTH = 2
+export const RULE_MAX_DEPTH = 5
 
 export const COUNT_FIELDS = ["orders_count", "paid_orders_count"] as const
 export const DATE_FIELDS = ["last_order_at", "first_order_at", "created_at"] as const

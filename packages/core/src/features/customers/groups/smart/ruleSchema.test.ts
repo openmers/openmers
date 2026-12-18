@@ -49,11 +49,13 @@ describe("validateRule", () => {
     expect(errorsOf({ all }).join("\n")).toMatch(/at most 12 conditions/)
   })
 
-  it("rejects three levels of nesting", () => {
-    const errors = errorsOf({
-      all: [{ any: [{ all: [{ field: "orders_count", op: ">=", value: 1 }] }] }],
-    })
-    expect(errors.join("\n")).toMatch(/nesting deeper than 2 levels/)
+  it("accepts five levels of nesting and rejects deeper", () => {
+    const leaf = { field: "orders_count", op: ">=", value: 1 }
+    const nested = (depth: number): unknown =>
+      depth === 1 ? { all: [leaf] } : { all: [nested(depth - 1)] }
+    expect(validateRule(nested(5)).ok).toBe(true)
+    const errors = errorsOf(nested(6))
+    expect(errors.join("\n")).toMatch(/nesting deeper than 5 levels/)
   })
 
   it("rejects an unknown field", () => {

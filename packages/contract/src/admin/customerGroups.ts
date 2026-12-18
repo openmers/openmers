@@ -26,7 +26,7 @@ const cursorInput = z.object({
 const ruleInput = z
   .record(z.string(), z.unknown())
   .describe(
-    'Rule as { all?: Cond[], any?: Cond[] } (nesting depth <= 2, <= 12 conditions); a Cond is a nested group or a leaf such as { field: "orders_count", op: ">=", value: 5 }, { field: "total_paid", currency: "USD", op: ">=", value: 100000 } (minor units), { field: "last_order_at", op: "within_days", value: 30 }, { field: "tag", op: "in", value: ["vip"] }.',
+    'Rule as { all?: Cond[], any?: Cond[] } (nesting depth <= 5, <= 12 conditions); a Cond is a nested group or a leaf such as { field: "orders_count", op: ">=", value: 5 }, { field: "total_paid", currency: "USD", op: ">=", value: 100000 } (minor units), { field: "last_order_at", op: "within_days", value: 30 }, { field: "tag", op: "in", value: ["vip"] }.',
   )
 const smartGroup = z.object({
   id: groupId,
@@ -64,7 +64,7 @@ export const adminCustomerGroupsPreviewRule = adminProcedure("customers:read")
       rule: z
         .record(z.string(), z.unknown())
         .describe(
-          'Rule as { all?: Cond[], any?: Cond[] } (nesting depth <= 2, <= 12 conditions); a Cond is a nested group or a leaf such as { field: "orders_count", op: ">=", value: 5 }, { field: "total_paid", currency: "USD", op: ">=", value: 100000 } (minor units), { field: "last_order_at", op: "within_days", value: 30 }, { field: "tag", op: "in", value: ["vip"] }.',
+          'Rule as { all?: Cond[], any?: Cond[] } (nesting depth <= 5, <= 12 conditions); a Cond is a nested group or a leaf such as { field: "orders_count", op: ">=", value: 5 }, { field: "total_paid", currency: "USD", op: ">=", value: 100000 } (minor units), { field: "last_order_at", op: "within_days", value: 30 }, { field: "tag", op: "in", value: ["vip"] }.',
         ),
     }),
   )

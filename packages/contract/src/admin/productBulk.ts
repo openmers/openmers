@@ -75,6 +75,12 @@ export const productImportRowSchema = z.discriminatedUnion("ok", [
   }),
 ])
 
+/** Preview-only row whose tax category code does not exist; import still runs unchanged. */
+const productImportUnknownTaxCategorySchema = z.object({
+  line: z.number().int().positive(),
+  code: z.string().min(1).max(100),
+})
+
 export const productImportResultSchema = z.object({
   dryRun: z.boolean(),
   total: z.number().int().nonnegative(),
@@ -85,6 +91,8 @@ export const productImportResultSchema = z.object({
     failed: z.number().int().nonnegative(),
   }),
   rows: z.array(productImportRowSchema),
+  /** Set on previews: rows whose tax category code is unknown, reported as warnings. */
+  unknownTaxCategories: z.array(productImportUnknownTaxCategorySchema).optional(),
 })
 
 /**

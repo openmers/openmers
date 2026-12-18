@@ -11,6 +11,10 @@ export {
   previewUpsertMany,
 } from "./import/previewUpsertMany"
 export {
+  findUnknownTaxCategories,
+  type UnknownTaxCategory,
+} from "./import/unknownTaxCategories"
+export {
   type ProductUpsertResult,
   type ProductUpsertStatus,
   UPSERT_MAX_ENTRIES,

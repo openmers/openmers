@@ -110,6 +110,26 @@ describe("smart group rule mapping", () => {
     expect(countLeaves(defaultRuleDraft())).toBe(1)
     expect(countLeaves(parseRule(nestedRule))).toBe(5)
   })
+
+  it("round-trips rules nested three and four levels deep", () => {
+    const leaf = { field: "orders_count", op: ">=", value: 1 }
+    const nest = (depth: number): Record<string, unknown> =>
+      depth <= 1 ? { all: [leaf] } : { any: [leaf, nest(depth - 1)] }
+    for (const depth of [3, 4]) {
+      const stored = nest(depth)
+      const draft = parseRule(stored)
+      expect(buildRule(draft).errors).toEqual([])
+      expect(toRuleValue(draft)).toEqual(stored)
+      expect(isEditableRule(stored)).toBe(true)
+    }
+  })
+
+  it("refuses rules nested deeper than the maximum instead of dropping them", () => {
+    const leaf = { field: "orders_count", op: ">=", value: 1 }
+    let stored: Record<string, unknown> = { all: [leaf] }
+    for (let level = 0; level < 5; level += 1) stored = { any: [leaf, stored] }
+    expect(isEditableRule(stored)).toBe(false)
+  })
 })
 
 describe("isEditableRule", () => {

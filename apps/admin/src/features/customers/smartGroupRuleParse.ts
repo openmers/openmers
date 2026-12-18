@@ -93,17 +93,12 @@ function parseItems(items: unknown[], depth: number, counter: Counter): SmartRul
       continue
     }
     if (depth >= RULE_MAX_DEPTH) continue
-    const nestedItems = Array.isArray(item.all) ? item.all : Array.isArray(item.any) ? item.any : []
-    const nested = parseItems(nestedItems, depth + 1, counter)
+    const allItems = Array.isArray(item.all) ? item.all : []
+    const anyItems = Array.isArray(item.any) ? item.any : []
+    const mode = allItems.length > 0 ? ("all" as const) : ("any" as const)
+    const nested = parseItems(mode === "all" ? allItems : anyItems, depth + 1, counter)
     if (nested.length > 0) {
-      parsed.push(
-        withDraftId({
-          kind: "group" as const,
-          mode:
-            Array.isArray(item.all) && item.all.length > 0 ? ("all" as const) : ("any" as const),
-          conditions: nested,
-        }),
-      )
+      parsed.push(withDraftId({ kind: "group" as const, mode, conditions: nested }))
     }
   }
   return parsed
@@ -129,13 +124,16 @@ export function parseRule(rule: unknown): SmartRuleGroup {
 
 /**
  * Whether the builder can hold the rule without changing it. A group with both `all` and `any` only fits
- * at the root, and only when its `any` list has no groups of its own.
+ * at the root, and only when its `any` list has no groups of its own. Rules nested past the
+ * builder's maximum depth are refused so that opening them never drops conditions.
  */
-export function isEditableRule(rule: unknown, root = true): boolean {
+export function isEditableRule(rule: unknown, root = true, depth = 1): boolean {
   if (!isObject(rule)) return false
   const all = Array.isArray(rule.all) ? rule.all : []
   const any = Array.isArray(rule.any) ? rule.any : []
   const nested = (items: unknown[]) => items.filter((i) => isObject(i) && !("field" in i))
   if (all.length > 0 && any.length > 0 && (!root || nested(any).length > 0)) return false
-  return nested([...all, ...any]).every((group) => isEditableRule(group, false))
+  const groups = nested([...all, ...any])
+  if (depth >= RULE_MAX_DEPTH) return groups.length === 0
+  return groups.every((group) => isEditableRule(group, false, depth + 1))
 }

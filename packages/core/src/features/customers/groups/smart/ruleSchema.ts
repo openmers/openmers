@@ -2,10 +2,10 @@ import { consentChannels, consentPurposes, customerSources } from "@openmers/db"
 import { z } from "zod"
 
 // Closed smart-group rule schema (docs/05-ticaret/11-musteriler.md section 5.2).
-// A rule is a tree of groups (`all`/`any`) at most two levels deep with at most 12 leaf conditions.
+// A rule is a tree of groups (`all`/`any`) at most five levels deep with at most 12 leaf conditions.
 
 export const RULE_MAX_CONDITIONS = 12
-export const RULE_MAX_DEPTH = 2
+export const RULE_MAX_DEPTH = 5
 
 const nonNegativeInt = z.number().int().min(0)
 const currencyCode = z.string().regex(/^[A-Za-z]{3}$/, "expected a three-letter currency code")
