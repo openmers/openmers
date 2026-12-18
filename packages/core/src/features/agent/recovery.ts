@@ -17,6 +17,7 @@ export type RecoverableDraft = {
   sessionId: string
   createdAt: number
   undoneAt: number
+  productPublicId?: string
 }
 
 type Candidate = {
@@ -25,18 +26,31 @@ type Candidate = {
   sessionId: string
   createdAt: number
   undoneAt: number
+  productPublicId?: string
 }
 
 /** Maps a stored undo record of a creation call to its recoverable draft kind, if any. */
-function recoverableOf(undo: unknown): { kind: RecoverableDraftKind; publicId: string } | null {
+function recoverableOf(undo: unknown): {
+  kind: RecoverableDraftKind
+  publicId: string
+  productPublicId?: string
+} | null {
   if (!undo || typeof undo !== "object") return null
-  const record = undo as { kind?: unknown; publicId?: unknown }
+  const record = undo as { kind?: unknown; publicId?: unknown; productPublicId?: unknown }
   if (typeof record.publicId !== "string") return null
   if (record.kind === "product.create") return { kind: "product", publicId: record.publicId }
   if (record.kind === "page.create") return { kind: "page", publicId: record.publicId }
   if (record.kind === "post.create") return { kind: "post", publicId: record.publicId }
   if (record.kind === "collection.create") return { kind: "collection", publicId: record.publicId }
-  if (record.kind === "variant.create") return { kind: "variant", publicId: record.publicId }
+  if (record.kind === "variant.create") {
+    return {
+      kind: "variant",
+      publicId: record.publicId,
+      ...(typeof record.productPublicId === "string"
+        ? { productPublicId: record.productPublicId }
+        : {}),
+    }
+  }
   return null
 }
 
@@ -84,6 +98,28 @@ async function loadNames(
     (rows as unknown as { publicId: unknown; name: unknown }[]).map((row) => [
       String(row.publicId),
       String(row.name),
+    ]),
+  )
+}
+
+async function loadVariantParents(
+  platform: Pick<Platform, "batch">,
+  ids: string[],
+): Promise<Map<string, string>> {
+  if (ids.length === 0) return new Map()
+  const list = sql.join(
+    ids.map((id) => sql`${id}`),
+    sql`, `,
+  )
+  const [rows = []] = await platform.batch([
+    sqlStatement(sql`SELECT v."public_id" AS "publicId", p."public_id" AS "productPublicId"
+      FROM "product_variants" v JOIN "products" p ON p."id" = v."product_id"
+      WHERE v."public_id" IN (${list}) AND v."deleted_at" IS NOT NULL`),
+  ])
+  return new Map(
+    (rows as unknown as { publicId: unknown; productPublicId: unknown }[]).map((row) => [
+      String(row.publicId),
+      String(row.productPublicId),
     ]),
   )
 }
@@ -143,11 +179,21 @@ export async function listRecoverableAgentDrafts(
   for (const kind of kinds) {
     names.set(kind, await loadNames(platform, kind, idsOf(candidates, kind)))
   }
+  const variantParentIds = await loadVariantParents(
+    platform,
+    candidates
+      .filter((candidate) => candidate.kind === "variant")
+      .map((candidate) => candidate.publicId),
+  )
   const out: RecoverableDraft[] = []
   for (const candidate of candidates) {
     const name = names.get(candidate.kind)?.get(candidate.publicId)
     if (name === undefined) continue
-    out.push({ ...candidate, name })
+    const productPublicId =
+      candidate.kind === "variant"
+        ? (candidate.productPublicId ?? variantParentIds.get(candidate.publicId))
+        : undefined
+    out.push({ ...candidate, name, ...(productPublicId ? { productPublicId } : {}) })
   }
   return out
 }

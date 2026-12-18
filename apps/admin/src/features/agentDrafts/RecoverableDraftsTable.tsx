@@ -27,6 +27,7 @@ type RecoverableDraft = {
   sessionId: string
   createdAt: number
   undoneAt: number
+  productPublicId?: string
 }
 type RecoverResult = { kind: string; publicId: string; ok: boolean; error?: string }
 
@@ -166,6 +167,28 @@ function RecoverableLink({ draft }: { draft: RecoverableDraft }) {
       <Link
         to="/collections/$collectionId"
         params={{ collectionId: draft.publicId }}
+        className="text-fg hover:underline"
+      >
+        {draft.name}
+      </Link>
+    )
+  }
+  if (draft.kind === "post") {
+    return (
+      <Link
+        to="/blog/$postId"
+        params={{ postId: draft.publicId }}
+        className="text-fg hover:underline"
+      >
+        {draft.name}
+      </Link>
+    )
+  }
+  if (draft.kind === "variant" && draft.productPublicId) {
+    return (
+      <Link
+        to="/products/$productId"
+        params={{ productId: draft.productPublicId }}
         className="text-fg hover:underline"
       >
         {draft.name}

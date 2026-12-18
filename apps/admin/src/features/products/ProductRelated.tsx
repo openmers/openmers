@@ -12,6 +12,7 @@ import {
   toast,
 } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { Link } from "@tanstack/react-router"
 import { useEffect, useMemo, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
@@ -22,8 +23,24 @@ const SEARCH_DEBOUNCE_MS = 300
 
 function RelatedLabel({ publicId }: { publicId: string }) {
   const query = useQuery(rpc.admin.products.get.queryOptions({ input: { publicId } }))
+  if (query.isPending) return <Skeleton className="h-5 w-32" />
+  if (query.error) {
+    return (
+      <Text size="small" className="text-muted-foreground">
+        Product unavailable
+      </Text>
+    )
+  }
   const name = query.data?.translations[0]?.name
-  return <Text size="small">{name || publicId}</Text>
+  return (
+    <Link
+      to="/products/$productId"
+      params={{ productId: publicId }}
+      className="text-sm text-fg hover:underline"
+    >
+      {name || "Untitled product"}
+    </Link>
+  )
 }
 
 /** Related (cross-sell) products card: search/pick products, remove, then save in order. */

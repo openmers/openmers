@@ -36,6 +36,7 @@ const recoverableDraftSchema = z.object({
   sessionId: z.string(),
   createdAt: z.number().int(),
   undoneAt: z.number().int(),
+  productPublicId: z.string().optional(),
 })
 
 export const adminAgentDraftsRecoverable = adminProcedure("agent:use")

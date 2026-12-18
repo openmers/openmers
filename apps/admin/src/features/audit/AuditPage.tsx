@@ -11,6 +11,7 @@ import {
   useDataTable,
 } from "@openmers/ui"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
+import { Link } from "@tanstack/react-router"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
@@ -47,11 +48,12 @@ const columns = [
   }),
   column.accessor("entityType", {
     header: "Entity",
-    cell: ({ row }) => {
-      const { entityType, entityPublicId } = row.original
-      if (!entityType) return "-"
-      return entityPublicId ? `${entityType} · ${entityPublicId}` : entityType
-    },
+    cell: ({ row }) => (
+      <AuditEntity
+        entityType={row.original.entityType}
+        entityPublicId={row.original.entityPublicId}
+      />
+    ),
   }),
   column.accessor("channelId", {
     header: "Channel",
@@ -59,6 +61,48 @@ const columns = [
       row.original.channelId === null ? "global" : String(row.original.channelId),
   }),
 ]
+
+function AuditEntity({
+  entityType,
+  entityPublicId,
+}: {
+  entityType: string | null
+  entityPublicId: string | null
+}) {
+  if (!entityType) return "-"
+  const label = entityPublicId ? `${entityType} · ${entityPublicId}` : entityType
+  if (!entityPublicId) return entityType
+  const className = "text-fg hover:underline"
+  if (entityType === "product") {
+    return (
+      <Link to="/products/$productId" params={{ productId: entityPublicId }} className={className}>
+        {label}
+      </Link>
+    )
+  }
+  if (entityType === "order") {
+    return (
+      <Link to="/orders/$orderId" params={{ orderId: entityPublicId }} className={className}>
+        {label}
+      </Link>
+    )
+  }
+  if (entityType === "page") {
+    return (
+      <Link to="/pages/$pageId" params={{ pageId: entityPublicId }} className={className}>
+        {label}
+      </Link>
+    )
+  }
+  if (entityType === "post") {
+    return (
+      <Link to="/blog/$postId" params={{ postId: entityPublicId }} className={className}>
+        {label}
+      </Link>
+    )
+  }
+  return label
+}
 
 /** Settings → Audit log: read-only, newest first, scoped to the active channel. */
 export function AuditPage() {

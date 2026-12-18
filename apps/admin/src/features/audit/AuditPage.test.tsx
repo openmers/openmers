@@ -55,4 +55,43 @@ describe("AuditPage", () => {
       entityType: undefined,
     })
   })
+
+  it("links product, order, page and post entities and leaves other types as text", async () => {
+    const entities = [
+      { id: "aud_1", entityType: "product", entityPublicId: "prod_1", action: "products:write" },
+      { id: "aud_2", entityType: "order", entityPublicId: "ord_1", action: "orders:write" },
+      { id: "aud_3", entityType: "page", entityPublicId: "page_1", action: "pages:write" },
+      { id: "aud_4", entityType: "post", entityPublicId: "post_1", action: "posts:write" },
+      { id: "aud_5", entityType: "settings", entityPublicId: "set_1", action: "settings:write" },
+    ]
+    mockApi({
+      "admin.me": me(["audit:read"]),
+      "admin.audit.list": () => ({
+        items: entities.map((entity, index) => ({
+          ...row(index),
+          ...entity,
+        })),
+        nextCursor: null,
+      }),
+    })
+    renderApp("/settings/audit?embedded=1")
+
+    expect(await screen.findByRole("link", { name: "product · prod_1" })).toHaveAttribute(
+      "href",
+      "/products/prod_1?embedded=1",
+    )
+    expect(screen.getByRole("link", { name: "order · ord_1" })).toHaveAttribute(
+      "href",
+      "/orders/ord_1?embedded=1",
+    )
+    expect(screen.getByRole("link", { name: "page · page_1" })).toHaveAttribute(
+      "href",
+      "/pages/page_1?embedded=1",
+    )
+    expect(screen.getByRole("link", { name: "post · post_1" })).toHaveAttribute(
+      "href",
+      "/blog/post_1?embedded=1",
+    )
+    expect(screen.getByText("settings · set_1").closest("a")).toBeNull()
+  })
 })
