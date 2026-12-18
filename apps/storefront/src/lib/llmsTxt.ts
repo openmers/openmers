@@ -6,6 +6,7 @@ import { itemUrl } from "./sitemap"
 
 export type LlmsChannel = {
   code: string
+  name?: string | null
   defaultLang: string
   langs: readonly string[]
 }
@@ -126,7 +127,7 @@ export function buildLlmsTxt(input: LlmsTxtInput): string {
   const lang = channel.defaultLang
   const home = `${origin}${buildPath({ lang }, channel.defaultLang)}`
   const lines = [
-    `# ${text(host)}`,
+    `# ${text(channel.name?.trim() || host)}`,
     "",
     `> Public catalog and storefront information for ${text(host)}.`,
     "",

@@ -13,6 +13,7 @@ afterEach(() => {
 const channel = (version = 3) => ({
   id: "chn_main",
   code: "main",
+  statementName: null as string | null,
   defaultCurrency: "USD",
   defaultLang: "en",
   isDefault: true,
@@ -63,6 +64,7 @@ describe("Channels settings", () => {
     const user = userEvent.setup()
     renderApp("/settings/channels/chn_main?embedded=1")
 
+    await user.type(await screen.findByLabelText("Display name"), "Acme Store")
     const currency = await screen.findByLabelText("Default currency")
     await user.clear(currency)
     await user.type(currency, "eur")
@@ -78,6 +80,7 @@ describe("Channels settings", () => {
     expect(api.callsTo("admin.channels.update")[0]?.input).toEqual({
       id: "chn_main",
       version: 3,
+      statementName: "Acme Store",
       defaultCurrency: "EUR",
       currencies: ["USD", "EUR"],
       defaultLang: "en",

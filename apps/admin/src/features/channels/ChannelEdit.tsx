@@ -29,6 +29,7 @@ import {
 } from "./channelForm"
 
 const fields: { name: ChannelField; label: string; hint?: string }[] = [
+  { name: "statementName", label: "Display name", hint: "Shown on the storefront when set" },
   { name: "defaultCurrency", label: "Default currency" },
   { name: "currencies", label: "Currencies", hint: "Comma separated, e.g. USD, EUR" },
   { name: "defaultLang", label: "Default language" },

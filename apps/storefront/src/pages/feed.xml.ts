@@ -49,7 +49,7 @@ export const GET: APIRoute = async ({ url }) => {
       origin: url.origin,
       lang,
       defaultLang: info.defaultLang,
-      title: `Product feed (${lang})`,
+      title: `${info.name?.trim() || "Product feed"} (${lang})`,
       description: "Product feed",
     }),
   )

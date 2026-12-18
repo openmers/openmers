@@ -9,6 +9,7 @@ describe("shop catalog language", () => {
     expect(info.headers.get("cache-control")).toMatch(/^public,/)
     expect(await info.json()).toEqual({
       code: "main",
+      name: null,
       type: "b2c",
       defaultLang: "en",
       langs: ["en", "tr"],

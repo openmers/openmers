@@ -32,6 +32,7 @@ export const channelsRoutes = new Hono<RpcEnv>()
       {
         id: channel.publicId,
         code: channel.code,
+        statementName: channel.statementName,
         defaultCurrency: channel.defaultCurrency,
         defaultLang: channel.defaultLang,
         isDefault: channel.isDefault,
@@ -52,11 +53,18 @@ export const channelsRoutes = new Hono<RpcEnv>()
   .post("/update", update.guard, update.input, async (c) => {
     const input = c.req.valid("json")
     const channel = targetChannelOr404(c.var.rpc, contract.admin.channels.update, input.id)
-    const { id, version, ...patch } = input
+    const { id, version, ...rawPatch } = input
+    const patch = {
+      ...rawPatch,
+      ...(rawPatch.statementName !== undefined
+        ? { statementName: rawPatch.statementName?.trim() || null }
+        : {}),
+    }
     const rpc = c.var.rpc
     // Before/after of the fields that differ from the snapshot; no audit row when none do.
     const keys = (Object.keys(patch) as (keyof typeof patch)[]).filter(
-      (key) => JSON.stringify(patch[key]) !== JSON.stringify(channel[key]),
+      (key) =>
+        patch[key] !== undefined && JSON.stringify(patch[key]) !== JSON.stringify(channel[key]),
     )
     // Same version condition as the update: a conflict writes no audit or job row.
     const versionMatches = sql`EXISTS (SELECT 1 FROM ${channels} WHERE ${channels.id} = ${channel.id} AND ${channels.settingsVersion} = ${version})`

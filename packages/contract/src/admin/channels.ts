@@ -27,6 +27,7 @@ const domainSchema = z
   .regex(/^[A-Za-z0-9.-]+(:\d+)?\.?$/)
 
 const channelDetailSchema = channelItemSchema.extend({
+  statementName: z.string().nullable(),
   currencies: z.array(z.string()),
   langs: z.array(z.string()),
   timezone: z.string(),
@@ -56,6 +57,7 @@ export const adminChannelsGet = adminProcedure("channels:read")
 export const channelUpdateInputSchema = z.object({
   id: channelIdSchema,
   version: z.number().int().min(0),
+  statementName: z.string().trim().max(200).nullable().optional(),
   defaultCurrency: currencySchema,
   currencies: z.array(currencySchema).min(1).max(50),
   defaultLang: langSchema,
@@ -68,7 +70,7 @@ export const adminChannelsUpdate = adminProcedure("channels:write")
   .meta(
     agentTool({
       risk: "write",
-      summary: "Update a channel's default currency, languages and timezone.",
+      summary: "Update a channel's display name, default currency, languages and timezone.",
     }),
   )
   .input(channelUpdateInputSchema)

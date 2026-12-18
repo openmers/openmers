@@ -18,6 +18,18 @@ describe("llms.txt", () => {
     expect(body).toContain("Language: en. Available languages: en, tr.")
   })
 
+  it("uses the channel display name as the title when set", () => {
+    const body = buildLlmsTxt({
+      origin: "https://shop.test",
+      host: "shop.test",
+      channel: { ...channel, name: "  Acme Store  " },
+      products: [],
+      collections: [],
+      pages: [],
+    })
+    expect(body.startsWith("# Acme Store\n")).toBe(true)
+  })
+
   it("links products, collections and pages from sitemap slugs", () => {
     const body = buildLlmsTxt({
       origin: "https://shop.test",

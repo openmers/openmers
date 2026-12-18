@@ -45,7 +45,7 @@ const {
   languages = [],
   type = "website",
   image,
-  siteName,
+  siteName: siteNameProp,
   feedPath,
 } = Astro.props
 
@@ -55,6 +55,7 @@ const [menus, legalLinks] = await Promise.all([
 ])
 const origin = Astro.url.origin
 const info = await getChannelInfo().catch(() => null)
+const siteName = siteNameProp?.trim() || info?.name?.trim() || null
 const markets = info?.markets ?? []
 const themeVarsStyle = buildThemeVarsStyle(info?.themeVars)
 const activeMarketId = marketCookie(Astro.request)

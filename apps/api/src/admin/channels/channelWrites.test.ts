@@ -72,6 +72,7 @@ const cookieOf = (res: Response) =>
 
 const settings = {
   id: "chn_main",
+  statementName: "Acme Store",
   defaultCurrency: "EUR",
   currencies: ["EUR", "USD"],
   defaultLang: "de",
@@ -86,7 +87,7 @@ describe("admin.channels writes", () => {
     const before = await channels.get.$post({ json: { id: "chn_main" } })
     const beforeBody = await before.json()
     if (!("version" in beforeBody)) throw new Error("unexpected get response")
-    expect(beforeBody).toMatchObject({ id: "chn_main", isDefault: true })
+    expect(beforeBody).toMatchObject({ id: "chn_main", isDefault: true, statementName: null })
     const version = beforeBody.version
 
     const saved = await channels.update.$post({ json: { ...settings, version } })

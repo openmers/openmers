@@ -92,6 +92,8 @@ describe("agent tool registry", () => {
       const tool = tools.find((t) => t.name === name)
       expect(JSON.stringify(tool?.def.function.parameters)).toContain('"description"')
     }
+    const channelsUpdate = tools.find((t) => t.name === "channels_update")
+    expect(JSON.stringify(channelsUpdate?.def.function.parameters)).toContain('"statementName"')
   })
   it("names the failing fields of a validation error", async () => {
     const invoke = async () => {

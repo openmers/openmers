@@ -7,6 +7,7 @@ export type { ShopClient }
 
 export type ChannelInfo = {
   code: string
+  name?: string | null
   type: "b2c" | "b2b" | "hybrid"
   defaultLang: string
   langs: string[]

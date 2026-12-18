@@ -19,6 +19,7 @@ export const channelInfoRoute = new Hono<RpcEnv>().get(
     return c.json(
       out({
         code: channel.code,
+        name: channel.statementName,
         type: channel.type,
         defaultLang: channel.defaultLang,
         langs: [...channel.langs],
