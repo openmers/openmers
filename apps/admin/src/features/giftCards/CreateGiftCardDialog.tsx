@@ -61,8 +61,13 @@ export function CreateGiftCardDialog() {
   }
 
   const codeCurrency = currency.trim().toUpperCase()
-  const minor = /^[A-Z]{3}$/.test(codeCurrency) ? toMinorUnits(amount, codeCurrency) : null
-  const valid = minor !== null && minor > 0
+  const currencyValid = /^[A-Z]{3}$/.test(codeCurrency)
+  const parsedMinor = toMinorUnits(amount, codeCurrency)
+  const amountValid = parsedMinor !== null && parsedMinor > 0
+  const amountError = amountValid ? null : "Enter an amount greater than 0."
+  const currencyError = currencyValid ? null : "Use a 3-letter currency code, e.g. USD."
+  const minor = currencyValid ? parsedMinor : null
+  const valid = amountValid && currencyValid
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -126,8 +131,15 @@ export function CreateGiftCardDialog() {
                     min="0"
                     value={amount}
                     disabled={create.isPending}
+                    aria-invalid={amountError ? true : undefined}
+                    aria-describedby={amountError ? "gift-card-amount-error" : undefined}
                     onChange={(event) => setAmount(event.target.value)}
                   />
+                  {amountError ? (
+                    <Hint id="gift-card-amount-error" variant="error">
+                      {amountError}
+                    </Hint>
+                  ) : null}
                 </div>
                 <div className="flex flex-col gap-1">
                   <Label htmlFor="gift-card-currency">Currency</Label>
@@ -136,8 +148,15 @@ export function CreateGiftCardDialog() {
                     maxLength={3}
                     value={currency}
                     disabled={create.isPending}
+                    aria-invalid={currencyError ? true : undefined}
+                    aria-describedby={currencyError ? "gift-card-currency-error" : undefined}
                     onChange={(event) => setCurrency(event.target.value)}
                   />
+                  {currencyError ? (
+                    <Hint id="gift-card-currency-error" variant="error">
+                      {currencyError}
+                    </Hint>
+                  ) : null}
                 </div>
                 <div className="flex flex-col gap-1">
                   <Label htmlFor="gift-card-note">Note (optional)</Label>

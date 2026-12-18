@@ -3,6 +3,7 @@ import {
   Button,
   Container,
   Heading,
+  Hint,
   Input,
   Label,
   Skeleton,
@@ -68,6 +69,15 @@ export function CustomerCredit({
   if (!query.data) return <Skeleton className="h-24 w-full" />
   const { balance, currency, entries } = query.data
   const minorAmount = parseSignedMinorUnits(amount, currency)
+  const amountTrimmed = amount.trim()
+  const amountError =
+    amountTrimmed === ""
+      ? null
+      : !Number.isSafeInteger(minorAmount)
+        ? "Enter a valid number, e.g. 12.50 or -5."
+        : minorAmount === 0
+          ? "Amount cannot be zero."
+          : null
   const valid = Number.isSafeInteger(minorAmount) && minorAmount !== 0 && reason.trim() !== ""
 
   return (
@@ -112,8 +122,15 @@ export function CustomerCredit({
               step="any"
               placeholder="e.g. 12.50 or -5"
               value={amount}
+              aria-invalid={amountError ? true : undefined}
+              aria-describedby={amountError ? "store-credit-amount-error" : undefined}
               onChange={(event) => setAmount(event.target.value)}
             />
+            {amountError ? (
+              <Hint id="store-credit-amount-error" variant="error">
+                {amountError}
+              </Hint>
+            ) : null}
           </div>
           <div className="flex flex-col gap-1">
             <Label htmlFor="store-credit-reason">Reason</Label>

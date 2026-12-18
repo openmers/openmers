@@ -102,6 +102,24 @@ describe("CustomerCredit", () => {
     )
   })
 
+  it("marks the amount invalid and explains why the button is disabled", async () => {
+    mockApi({
+      "admin.me": me(["customers:read", "customers:write"]),
+      "admin.customers.get": () => ({ customer, manageable: true }),
+      "admin.customers.notes.list": () => ({ items: [] }),
+      "admin.customers.credit.get": () => ({ balance: 1500, currency: "USD", entries: [] }),
+    })
+    const user = userEvent.setup()
+    renderApp("/customers/cus_1?embedded=1")
+
+    const amount = await screen.findByLabelText("Amount (negative to deduct)")
+    expect(amount).not.toHaveAttribute("aria-invalid")
+    await user.type(amount, "0")
+    expect(amount).toHaveAttribute("aria-invalid", "true")
+    expect(screen.getByText("Amount cannot be zero.")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Adjust" })).toBeDisabled()
+  })
+
   it("uses the currency's minor-unit exponent for a 0-decimal currency", async () => {
     const api = mockApi({
       "admin.me": me(["customers:read", "customers:write"]),
