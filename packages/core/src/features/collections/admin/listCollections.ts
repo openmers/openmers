@@ -1,5 +1,6 @@
 import { collectionChannels, collections, collectionTranslations } from "@openmers/db"
 import { and, asc, eq, gt, inArray, isNull, or, type SQL, sql } from "drizzle-orm"
+import { escapeLike } from "../../../lib/like"
 import { decodeCollectionCursor, encodeCollectionCursor } from "./cursor"
 import { effectiveProductCounts } from "./effectiveCounts"
 import type { CollectionAdminCtx, CollectionListItem } from "./types"
@@ -18,11 +19,6 @@ export const COLLECTION_PAGE_MAX = 250
 
 export function collectionPageSize(limit: number | undefined): number {
   return Math.min(Math.max(1, limit ?? COLLECTION_PAGE_DEFAULT), COLLECTION_PAGE_MAX)
-}
-
-/** `%` and `_` in user input are literals; the query always binds them as parameters. */
-function escapeLike(value: string): string {
-  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`)
 }
 
 /** Keyset page over `(position, public_id)` ascending; a parent filter keeps the tree readable. */

@@ -1,5 +1,6 @@
 import { facetChannels, facets, facetTranslations } from "@openmers/db"
 import { and, desc, eq, lt, or, type SQL, sql } from "drizzle-orm"
+import { escapeLike } from "../../../lib/like"
 import { decodeFacetCursor, encodeFacetCursor } from "./cursor"
 import type { FacetAdminCtx, FacetListItem } from "./types"
 
@@ -16,11 +17,6 @@ export const FACET_PAGE_MAX = 100
 
 export function facetPageSize(limit: number | undefined): number {
   return Math.min(Math.max(1, limit ?? FACET_PAGE_DEFAULT), FACET_PAGE_MAX)
-}
-
-/** `%` and `_` in user input are literals; the query always binds them as parameters. */
-function escapeLike(value: string): string {
-  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`)
 }
 
 /**

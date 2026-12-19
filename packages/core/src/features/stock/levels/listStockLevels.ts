@@ -6,6 +6,7 @@ import {
   stockLevels,
 } from "@openmers/db"
 import { and, asc, eq, gt, inArray, isNull, type SQL, sql } from "drizzle-orm"
+import { escapeLike } from "../../../lib/like"
 import type { Db } from "../../../platform"
 import { loadLowStockThreshold } from "../settings"
 import { type StockCtx, StockError } from "../types"
@@ -33,11 +34,6 @@ export const STOCK_LEVELS_PAGE_DEFAULT = 50
 export const STOCK_LEVELS_PAGE_MAX = 100
 
 const CURSOR_SHAPE = /^\d{1,16}$/
-
-/** `%` and `_` in user input are literals; the query always binds them as parameters. */
-function escapeLike(value: string): string {
-  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`)
-}
 
 function pageSize(limit: number | undefined): number {
   return Math.min(Math.max(1, limit ?? STOCK_LEVELS_PAGE_DEFAULT), STOCK_LEVELS_PAGE_MAX)

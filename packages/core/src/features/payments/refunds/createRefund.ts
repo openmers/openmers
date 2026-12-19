@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm"
+import { errorReason } from "../../../lib/errorReason"
 import { affected, sqlStatement } from "../../../platform"
 import { newPublicId } from "../../ids"
 import { restoreOrderCredit } from "../../storeCredit"
@@ -82,7 +83,8 @@ export async function createRefund(
       input.args,
       { idempotencyKey: input.idempotencyKey },
     )
-  } catch {
+  } catch (error) {
+    console.warn(`[payments.refund] refund ${publicId} unknown: ${errorReason(error)}`)
     await ctx.platform.atomic([setState("unknown")])
     return { refundPublicId: publicId, state: "unknown" }
   }

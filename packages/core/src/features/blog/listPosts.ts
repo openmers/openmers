@@ -7,6 +7,7 @@ import {
   postTranslations,
 } from "@openmers/db"
 import { and, asc, eq, inArray, isNull, or, type SQL, sql } from "drizzle-orm"
+import { escapeLike } from "../../lib/like"
 import type { PostAdminCtx, PostListItem, PostStatus } from "./types"
 import { PostError } from "./types"
 
@@ -48,11 +49,6 @@ function olderThan(cursor: Cursor): SQL {
     and(sql`${posts.publishedAt} = ${cursor.publishedAt}`, sql`${posts.id} < ${cursor.id}`),
   )
   return or(isNull(posts.publishedAt), newer) as SQL
-}
-
-/** `%` and `_` in user input are literals; the query always binds them as parameters. */
-function escapeLike(value: string): string {
-  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`)
 }
 
 /** Keyset list ordered by `published_at DESC, id DESC` (drafts with no date last). */

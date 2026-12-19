@@ -1,5 +1,6 @@
 import { channels, pageChannels, pages, pageTranslations } from "@openmers/db"
 import { and, asc, eq, inArray, isNull, lt, or, type SQL, sql } from "drizzle-orm"
+import { escapeLike } from "../../lib/like"
 import type { PageAdminCtx, PageListItem, PageStatus } from "./types"
 import { PageError } from "./types"
 
@@ -25,11 +26,6 @@ function decodeCursor(value: string): Cursor {
   const match = CURSOR_SHAPE.exec(value)
   if (!match) throw new PageError("INVALID_INPUT", "invalid cursor")
   return { createdAt: Number(match[1]), publicId: match[2] as string }
-}
-
-/** `%` and `_` in user input are literals; the query always binds them as parameters. */
-function escapeLike(value: string): string {
-  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`)
 }
 
 /** Keyset page over `(created_at, public_id)` descending. */

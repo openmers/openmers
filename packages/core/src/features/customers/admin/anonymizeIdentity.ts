@@ -10,6 +10,7 @@ import {
   twoFactors,
 } from "@openmers/db"
 import { and, eq, inArray, type SQL, sql } from "drizzle-orm"
+import { escapeLike } from "../../../lib/like"
 import type { AtomicStatement, Db } from "../../../platform"
 
 export type ErasedIdentity = {
@@ -35,7 +36,7 @@ export function identityErasureStatements(
     sql`EXISTS (SELECT 1 FROM json_tree(${outbox.payload}) WHERE type = 'text' AND lower(value) = lower(${value}))`
   const verificationMatch = userEmail
     ? sql`(${authVerifications.identifier} = ${userEmail}
-        OR ${authVerifications.identifier} LIKE ${`%:${userEmail.replace(/[\\%_]/g, "\\$&")}`} ESCAPE '\\'
+        OR ${authVerifications.identifier} LIKE ${`%:${escapeLike(userEmail)}`} ESCAPE '\\'
         OR ${authVerifications.value} = ${String(userId)})`
     : null
 

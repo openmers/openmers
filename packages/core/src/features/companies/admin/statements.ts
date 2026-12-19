@@ -24,11 +24,6 @@ export function decodeCompanyCursor(value: string): Cursor {
   throw new CompanyAdminError("INVALID_INPUT", "invalid cursor")
 }
 
-/** `%` and `_` in user input are literals; the query always binds them as parameters. */
-export function escapeLike(value: string): string {
-  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`)
-}
-
 export function assertCompanyStatus(value: string | undefined): void {
   if (value !== undefined && !(companyStatuses as readonly string[]).includes(value)) {
     throw new CompanyAdminError("INVALID_INPUT", "unknown company status")

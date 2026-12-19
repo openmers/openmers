@@ -1,12 +1,8 @@
 import { companies } from "@openmers/db"
 import { sql } from "drizzle-orm"
+import { escapeLike } from "../../../lib/like"
 import { type Platform, sqlStatement } from "../../../platform"
-import {
-  assertCompanyStatus,
-  decodeCompanyCursor,
-  encodeCompanyCursor,
-  escapeLike,
-} from "./statements"
+import { assertCompanyStatus, decodeCompanyCursor, encodeCompanyCursor } from "./statements"
 import type { CompanySummary } from "./types"
 
 export type ListCompaniesInput = {

@@ -1,5 +1,6 @@
 import { promotionChannels, promotions } from "@openmers/db"
 import { and, desc, eq, lt, or, type SQL, sql } from "drizzle-orm"
+import { escapeLike } from "../../../lib/like"
 import { decodePromotionCursor, encodePromotionCursor } from "./cursor"
 import type { PromotionAdminCtx, PromotionListItem } from "./types"
 
@@ -15,11 +16,6 @@ export const PROMOTION_PAGE_MAX = 100
 
 export function promotionPageSize(limit: number | undefined): number {
   return Math.min(Math.max(1, limit ?? PROMOTION_PAGE_DEFAULT), PROMOTION_PAGE_MAX)
-}
-
-/** `%` and `_` in user input are literals; the query always binds them as parameters. */
-function escapeLike(value: string): string {
-  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`)
 }
 
 /**

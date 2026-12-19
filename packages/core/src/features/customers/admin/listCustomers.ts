@@ -6,6 +6,7 @@ import {
   customerTags,
 } from "@openmers/db"
 import { type SQL, sql } from "drizzle-orm"
+import { escapeLike } from "../../../lib/like"
 import { type AtomicStatement, type Platform, sqlStatement } from "../../../platform"
 import { CustomerError } from "../types"
 
@@ -54,11 +55,6 @@ function decode(value: string): Cursor {
     }
   } catch {}
   throw new CustomerError("INVALID_INPUT", "invalid cursor")
-}
-
-/** `%` and `_` in user input are literals; the query always binds them as parameters. */
-function escapeLike(value: string): string {
-  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`)
 }
 
 /**

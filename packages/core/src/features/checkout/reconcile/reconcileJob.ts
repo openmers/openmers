@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm"
+import { errorReason } from "../../../lib/errorReason"
 import { sqlStatement } from "../../../platform"
 // direct file imports: the payments index re-exports the webhook, which imports checkout
 import type { RefundCtx } from "../../payments/refunds/ledger"
@@ -60,8 +61,9 @@ export async function reconcileJob(
       if ((out.kind === "paid" && out.created) || ("changed" in out && out.changed)) {
         result.changed++
       }
-    } catch {
+    } catch (error) {
       // provider does not know it yet or is down: next run
+      console.warn(`[checkout.reconcile] skipped reservation ${publicId}: ${errorReason(error)}`)
     }
   }
   for (const refund of await listUnknownRefunds(ctx.platform, input.limit ?? 50)) {
@@ -74,8 +76,11 @@ export async function reconcileJob(
         args: method.args,
       })
       if (r !== "unresolved") result.refunds++
-    } catch {
+    } catch (error) {
       // unresolved: stays `unknown` for the next run or an admin
+      console.warn(
+        `[checkout.reconcile] refund ${refund.publicId} unresolved: ${errorReason(error)}`,
+      )
     }
   }
   return result
