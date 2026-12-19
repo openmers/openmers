@@ -3,7 +3,7 @@
 import { notificationTemplates } from "@openmers/db"
 import { and, eq } from "drizzle-orm"
 import type { Db, Platform } from "../../../platform"
-import { renderTemplate, TemplateError } from "../template/engine"
+import { renderSubject, renderTemplate, TemplateError } from "../template/engine"
 import { layoutForChannel } from "../template/layout"
 import {
   defaultTemplates,
@@ -58,7 +58,7 @@ function render(
   const data = sampleData(definition)
   try {
     return {
-      subject: renderTemplate(subject, data, "text"),
+      subject: renderSubject(subject, data),
       html: renderTemplate(html, data, "html"),
       text: renderTemplate(defaultTemplates(definition, lang).text, data, "text"),
     }

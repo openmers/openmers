@@ -4,7 +4,8 @@ const FIELDS = [
   { min: 0, max: 23 },
   { min: 1, max: 31 },
   { min: 1, max: 12 },
-  { min: 0, max: 6 },
+  // 0 and 7 are both Sunday.
+  { min: 0, max: 7 },
 ] as const
 
 function parseField(field: string, min: number, max: number): Set<number> | null {
@@ -37,6 +38,12 @@ function parseField(field: string, min: number, max: number): Set<number> | null
     for (let value = start; value <= end; value += step) out.add(value)
   }
   return out
+}
+
+/** Whether one cron field (0 = minute ... 4 = day of week) parses to at least one valid value. */
+export function isValidCronField(field: string, index: number): boolean {
+  const spec = FIELDS[index]
+  return spec !== undefined && parseField(field, spec.min, spec.max) !== null
 }
 
 /** Whether a 5-field cron expression matches the given instant (UTC). Invalid expressions never match. */

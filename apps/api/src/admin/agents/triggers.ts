@@ -7,6 +7,7 @@ import {
   type Platform,
   startCronAgentRuns,
   startEventAgentRuns,
+  updateAgentRun,
 } from "@openmers/core"
 import type { AgentRuntime } from "../../features/agent/runtime"
 import { backgroundAdminContext } from "../../rpc/background"
@@ -24,14 +25,26 @@ async function executeStarted(
   if (!runtime) return 0
   let count = 0
   for (const { agent, run } of started) {
-    const context = await backgroundAdminContext(platform, {
-      adminUserId: agent.createdBy,
-      channelId: agent.channelId,
-      now,
-    })
-    if (!context) continue
-    await executeAgentRun(context, agent, run, runtime)
-    count += 1
+    // One failing run must not leave the remaining started runs stuck in "running".
+    try {
+      const context = await backgroundAdminContext(platform, {
+        adminUserId: agent.createdBy,
+        channelId: agent.channelId,
+        now,
+      })
+      if (!context) continue
+      await executeAgentRun(context, agent, run, runtime)
+      count += 1
+    } catch (error) {
+      runtime.log?.(`agent run ${run.publicId} failed`, error)
+      await updateAgentRun(platform, run.publicId, {
+        status: "failed",
+        summary: error instanceof Error ? error.message.slice(0, 500) : "agent run failed",
+        finishedAt: Date.now(),
+      }).catch((markError: unknown) =>
+        runtime.log?.(`agent run ${run.publicId} not marked failed`, markError),
+      )
+    }
   }
   return count
 }

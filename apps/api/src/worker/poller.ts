@@ -70,7 +70,12 @@ export function createPoller(opts: PollerOptions): Poller {
 
   async function round(): Promise<OutboxRunCounters> {
     const at = now()
-    await opts.onTick?.(at)
+    // A failing agent tick must not starve the outbox batch and maintenance.
+    try {
+      await opts.onTick?.(at)
+    } catch (error) {
+      opts.onError?.(error)
+    }
     const counters = await runOutboxOnce(opts.platform, opts.handlers, { now: at, limit })
     if (lastMaintenanceAt === undefined || at - lastMaintenanceAt >= maintenanceEveryMs) {
       lastMaintenanceAt = at

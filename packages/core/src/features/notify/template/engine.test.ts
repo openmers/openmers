@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { renderTemplate, TemplateError } from "./engine"
+import { renderSubject, renderTemplate, TemplateError } from "./engine"
 
 const errorCode = (source: string, data: unknown = {}) => {
   try {
@@ -74,5 +74,13 @@ describe("renderTemplate", () => {
     expect(errorCode("{{& name }}")).toBe("invalid_path")
     expect(errorCode("{{ a..b }}")).toBe("invalid_path")
     expect(errorCode("{{#if}}x{{/if}}")).toBe("unknown_block")
+  })
+})
+
+describe("renderSubject", () => {
+  it("collapses line breaks from data into a single space", () => {
+    const data = { name: "Ada \r\nBcc: evil@example.test\n\n  x" }
+    expect(renderSubject("Hi {{ name }}!", data)).toBe("Hi Ada Bcc: evil@example.test x!")
+    expect(renderSubject("Order {{ n }}", { n: "7" })).toBe("Order 7")
   })
 })

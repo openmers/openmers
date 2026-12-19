@@ -204,3 +204,8 @@ export function renderTemplate(source: string, data: unknown, mode: TemplateMode
   renderNodes(parse(tokenize(source)), [data], mode, output)
   return output.join("")
 }
+
+/** Renders a mail subject; line breaks from interpolated data collapse to one space (no header injection). */
+export function renderSubject(source: string, data: unknown): string {
+  return renderTemplate(source, data, "text").replace(/\s*[\r\n]+\s*/g, " ")
+}

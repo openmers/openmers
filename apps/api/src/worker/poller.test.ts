@@ -101,4 +101,31 @@ describeOnTargets("poller", (getDb) => {
     expect(fake.pending()).toBe(false)
     expect((await platform.db.select().from(outbox))[0]?.lastError).toBe("handler patladı")
   })
+
+  it("an onTick error is reported and the outbox batch still runs", async () => {
+    const platform = nodePlatform(getDb())
+    await platform.atomic([
+      enqueueStatement(
+        platform.db,
+        { publicId: "evt_tick", kind: "event", event: "order.placed", payload: {} },
+        NOW,
+      ),
+    ])
+    const errors: unknown[] = []
+    const poller = createPoller({
+      platform,
+      handlers: defineHandlers({ "order.placed": () => undefined }),
+      scheduler: fakeScheduler().scheduler,
+      now: () => NOW,
+      onTick: async () => {
+        throw new Error("tick failed")
+      },
+      onError: (error) => errors.push(error),
+    })
+
+    const counters = await poller.tick()
+    expect(counters).toEqual({ claimed: 1, sent: 1, failed: 0, dead: 0 })
+    expect(errors).toHaveLength(1)
+    expect((errors[0] as Error).message).toBe("tick failed")
+  })
 })

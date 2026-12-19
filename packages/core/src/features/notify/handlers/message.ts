@@ -9,7 +9,7 @@ import {
   ADMIN_PASSWORD_RESET_EMAIL_EVENT,
   PASSWORD_RESET_EMAIL_EVENT,
 } from "../../auth"
-import { renderTemplate } from "../template/engine"
+import { renderSubject, renderTemplate } from "../template/engine"
 import { layoutForChannel } from "../template/layout"
 import {
   buildAdminInviteData,
@@ -192,9 +192,7 @@ export async function renderMessage(
     )
     .limit(1)
   return {
-    subject: stored?.subject
-      ? renderTemplate(stored.subject, input.data, "text")
-      : renderTemplate(fallback.subject, input.data, "text"),
+    subject: renderSubject(stored?.subject || fallback.subject, input.data),
     html: await layoutForChannel(
       p,
       input.salesChannelId,

@@ -31,4 +31,14 @@ describeOnTargets("renderMessage stored body", (getDb) => {
     expect(rendered.text).not.toContain("has been delivered")
     expect(rendered.text.endsWith("Unsubscribe")).toBe(true)
   })
+  it("strips line breaks injected into the subject through data", async () => {
+    const { s, platform } = base(getDb)
+    const rendered = await renderMessage(platform, {
+      type: "order_delivered",
+      lang: "en",
+      salesChannelId: s.channel,
+      data: { number: "ORD-9\r\nBcc: evil@example.test", customerName: "Ada", lines: [] },
+    })
+    expect(rendered.subject).toBe("Your order ORD-9 Bcc: evil@example.test has been delivered")
+  })
 })

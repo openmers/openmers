@@ -1,3 +1,4 @@
+import { isValidCronField } from "./cron"
 import { isKnownAgentTool } from "./toolNames"
 import {
   AGENT_ALLOWED_TOOLS_MAX,
@@ -55,8 +56,8 @@ export function normalizeAgentCron(value: string): string {
   if (fields.length !== CRON_FIELDS) {
     throw new AgentError("INVALID_INPUT", "cron must have exactly 5 fields")
   }
-  for (const field of fields) {
-    if (!CRON_FIELD.test(field) || !/[0-9*]/.test(field)) {
+  for (const [index, field] of fields.entries()) {
+    if (!CRON_FIELD.test(field) || !isValidCronField(field, index)) {
       throw new AgentError("INVALID_INPUT", `invalid cron field: ${field}`)
     }
   }
