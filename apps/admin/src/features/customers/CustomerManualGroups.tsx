@@ -78,6 +78,7 @@ export function CustomerManualGroups() {
             <Label htmlFor="group-name">New group</Label>
             <Input
               id="group-name"
+              maxLength={100}
               placeholder="e.g. Wholesale VIP"
               value={name}
               onChange={(event) => setName(event.target.value)}

@@ -168,6 +168,7 @@ export function StartReturnDialog({
               <Label htmlFor="return-reason">Reason</Label>
               <Textarea
                 id="return-reason"
+                maxLength={500}
                 value={reason}
                 onChange={(event) => setReason(event.target.value)}
               />

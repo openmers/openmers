@@ -173,6 +173,7 @@ export function OrdersPage() {
           <Input
             className="w-36"
             aria-label="Tag filter"
+            maxLength={64}
             placeholder="Tag"
             value={tag}
             onChange={(event) => {

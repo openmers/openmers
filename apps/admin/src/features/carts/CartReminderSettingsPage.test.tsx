@@ -41,7 +41,8 @@ describe("Abandoned cart reminder settings", () => {
     await user.clear(delay)
     await user.type(delay, "200")
 
-    expect(screen.getByText(/between 1 and 168/)).toBeInTheDocument()
+    expect(screen.getByRole("alert")).toHaveTextContent(/between 1 and 168/)
+    expect(delay).toHaveAccessibleDescription(/between 1 and 168/)
     expect(screen.getByRole("button", { name: "Save" })).toBeDisabled()
   })
 

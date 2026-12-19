@@ -137,6 +137,7 @@ export function CustomerCredit({
             <Input
               id="store-credit-reason"
               placeholder="e.g. goodwill credit"
+              maxLength={200}
               value={reason}
               onChange={(event) => setReason(event.target.value)}
             />

@@ -49,6 +49,7 @@ export function CustomerSmartGroupEditor({
               <Label htmlFor="smart-group-name">Name</Label>
               <Input
                 id="smart-group-name"
+                maxLength={100}
                 value={draft?.name ?? ""}
                 onChange={(event) => draft && onChange({ ...draft, name: event.target.value })}
               />
@@ -58,6 +59,7 @@ export function CustomerSmartGroupEditor({
               <Textarea
                 id="smart-group-description"
                 rows={3}
+                maxLength={500}
                 placeholder="Shown to admins only"
                 value={draft?.description ?? ""}
                 onChange={(event) =>

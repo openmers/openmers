@@ -74,6 +74,7 @@ export function OrderBulkTagDialog({
           <Input
             aria-label="Order tag"
             placeholder="e.g. urgent"
+            maxLength={64}
             value={tag}
             onChange={(event) => setTag(event.target.value)}
           />

@@ -21,7 +21,15 @@ type ReorderLine = {
   available: boolean
 }
 
-const json = (raw: unknown): unknown => (typeof raw === "string" ? JSON.parse(raw) : null)
+// A corrupt personalization column must not fail the whole reorder; that line just loses it.
+function json(raw: unknown): unknown {
+  if (typeof raw !== "string") return null
+  try {
+    return JSON.parse(raw)
+  } catch {
+    return null
+  }
+}
 const num = (raw: unknown): number => Number(raw)
 
 /** An image personalization stores a `med_…` upload id that belongs to the cart it was placed from. */

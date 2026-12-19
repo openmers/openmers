@@ -116,4 +116,16 @@ describe("shop reorder", () => {
     expect(result.status).toBe(200)
     expect(result.json).toEqual({ added: 0, skipped: ["Item"] })
   })
+
+  it("ignores a corrupt personalization column instead of failing", async () => {
+    const h = await commerceHarness(closers)
+    await signedIn(h, "a@example.com")
+    const { orderId, lineId } = deliveredOrder(h, await customerId(h, "a@example.com"), 1)
+    h.run("UPDATE order_lines SET personalization = ? WHERE public_id = ?", "{broken", lineId)
+    const token = await issueGuestToken({ platform: h.platform, now: NOW }, orderId)
+
+    const result = await h.client().call("shop/reorder/apply", { token })
+    expect(result.status).toBe(200)
+    expect(result.json).toEqual({ added: 1, skipped: [] })
+  })
 })

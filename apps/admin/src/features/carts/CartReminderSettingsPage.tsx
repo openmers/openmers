@@ -75,10 +75,11 @@ function CartReminderForm({ saved }: { saved: Settings }) {
           value={delay}
           disabled={!canWrite || save.isPending}
           aria-invalid={!delayValid}
+          aria-describedby={delayValid ? undefined : "cart-reminder-delay-error"}
           onChange={(event) => setDelay(event.target.value)}
         />
         {delayValid ? null : (
-          <Text size="small" className="text-fg-error">
+          <Text id="cart-reminder-delay-error" role="alert" size="small" className="text-fg-error">
             Enter a whole number of hours between 1 and 168.
           </Text>
         )}

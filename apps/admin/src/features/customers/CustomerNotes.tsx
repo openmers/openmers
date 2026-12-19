@@ -102,6 +102,7 @@ export function CustomerNotes({
               <Textarea
                 aria-label="Edit note"
                 rows={3}
+                maxLength={5000}
                 value={editing.body}
                 onChange={(event) => setEditing({ id: note.id, body: event.target.value })}
               />
@@ -166,6 +167,7 @@ export function CustomerNotes({
           <Textarea
             aria-label="New note"
             rows={3}
+            maxLength={5000}
             placeholder="Add an internal note"
             value={draft}
             onChange={(event) => setDraft(event.target.value)}

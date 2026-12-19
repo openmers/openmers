@@ -93,7 +93,9 @@ export function DigitalFiles({ variantId, sku }: { variantId: string; sku: strin
         Downloadable files: {sku}
       </Heading>
       {query.error ? (
-        <Text className="px-6 text-fg-error">{toApiError(query.error).message}</Text>
+        <Text role="alert" className="px-6 text-fg-error">
+          {toApiError(query.error).message}
+        </Text>
       ) : !query.data ? (
         <Skeleton className="mx-6 h-12" />
       ) : query.data.items.length === 0 ? (
@@ -163,7 +165,11 @@ export function DigitalFiles({ variantId, sku }: { variantId: string; sku: strin
           </Button>
         </div>
       ) : null}
-      {error ? <Text className="px-6 text-fg-error">{error}</Text> : null}
+      {error ? (
+        <Text role="alert" className="px-6 text-fg-error">
+          {error}
+        </Text>
+      ) : null}
       <Prompt open={removeId !== null} onOpenChange={(open) => !open && setRemoveId(null)}>
         <PromptContent>
           <PromptHeader>

@@ -175,6 +175,7 @@ export function OrderActions({ order }: OrderActionsProps) {
                   aria-label="Cancellation reason"
                   placeholder="Reason (optional)"
                   rows={3}
+                  maxLength={500}
                   value={reason}
                   onChange={(event) => setReason(event.target.value)}
                 />

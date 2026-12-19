@@ -68,6 +68,7 @@ export function ReviewReplyControl({ reviewId, reply }: Props) {
           <Textarea
             aria-label="Store reply"
             rows={3}
+            maxLength={5000}
             placeholder="Write a public reply"
             value={draft}
             onChange={(event) => setDraft(event.target.value)}

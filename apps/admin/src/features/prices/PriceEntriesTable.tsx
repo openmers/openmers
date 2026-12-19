@@ -106,7 +106,11 @@ export function PriceEntriesTable({
   return (
     <div className="flex flex-col gap-3">
       <Heading level="h3">Prices</Heading>
-      {error ? <Text className="text-fg-error">{error}</Text> : null}
+      {error ? (
+        <Text role="alert" className="text-fg-error">
+          {error}
+        </Text>
+      ) : null}
       <Table>
         <TableRow>
           <TableCell>Variant</TableCell>

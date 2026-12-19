@@ -61,6 +61,7 @@ export function CustomerManualGroupEdit({
             <Label htmlFor="group-edit-name">Name</Label>
             <Input
               id="group-edit-name"
+              maxLength={100}
               value={name}
               onChange={(event) => setName(event.target.value)}
             />
@@ -70,6 +71,7 @@ export function CustomerManualGroupEdit({
             <Textarea
               id="group-edit-description"
               rows={3}
+              maxLength={500}
               placeholder="Shown to admins only"
               value={description}
               onChange={(event) => setDescription(event.target.value)}

@@ -59,7 +59,9 @@ export function VariantSearchPicker({
         onChange={(event) => setQ(event.currentTarget.value)}
       />
       {query.error ? (
-        <Text className="text-fg-error">{toApiError(query.error).message}</Text>
+        <Text role="alert" className="text-fg-error">
+          {toApiError(query.error).message}
+        </Text>
       ) : null}
       {q.trim().length > 0 && results.length > 0 ? (
         <div className="flex flex-col gap-1">
