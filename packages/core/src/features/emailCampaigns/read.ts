@@ -1,13 +1,9 @@
 import { emailCampaigns, outbox } from "@openmers/db"
 import { and, desc, eq, inArray, type SQL, sql } from "drizzle-orm"
+import { escapeLike } from "../../lib/like"
 import { EmailCampaignError, type EmailCampaignPlatform, type EmailCampaignView } from "./types"
 
 export type ListCampaignsInput = { q?: string }
-
-/** `%` and `_` in user input are literals; the query always binds them as parameters. */
-function escapeLike(value: string): string {
-  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`)
-}
 
 export type CampaignDeliveryCounts = {
   pendingCount: number

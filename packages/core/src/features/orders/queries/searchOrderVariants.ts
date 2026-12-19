@@ -12,6 +12,7 @@ import {
   variantOptionValues,
 } from "@openmers/db"
 import { and, asc, eq, inArray, isNull, type SQL, sql } from "drizzle-orm"
+import { escapeLike } from "../../../lib/like"
 import { type Db, inChunks, type Platform } from "../../../platform"
 
 export type SearchOrderVariantsInput = {
@@ -37,11 +38,6 @@ export const VARIANT_SEARCH_MAX = 50
 
 function pageSize(limit: number | undefined): number {
   return Math.min(Math.max(1, Math.trunc(limit ?? VARIANT_SEARCH_DEFAULT)), VARIANT_SEARCH_MAX)
-}
-
-/** `%` and `_` in user input are literals; the query always binds them as parameters. */
-function escapeLike(value: string): string {
-  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`)
 }
 
 function pickName(

@@ -8,6 +8,7 @@ import {
   productVariants,
 } from "@openmers/db"
 import { and, desc, eq, inArray, isNull, lt, notExists, or, type SQL, sql } from "drizzle-orm"
+import { escapeLike } from "../../../../lib/like"
 import { type Db, inChunks } from "../../../../platform"
 import { allowAllScope, type CompiledScope, withScope } from "../../../auth"
 import type { CatalogCtx, ProductStatus } from "../types"
@@ -42,11 +43,6 @@ export const PRODUCT_PAGE_MAX = 100
 
 export function productPageSize(limit: number | undefined): number {
   return Math.min(Math.max(1, limit ?? PRODUCT_PAGE_DEFAULT), PRODUCT_PAGE_MAX)
-}
-
-/** `%` and `_` in user input are literals; the query always binds them as parameters. */
-function escapeLike(value: string): string {
-  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`)
 }
 
 /**

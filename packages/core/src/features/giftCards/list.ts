@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm"
+import { escapeLike } from "../../lib/like"
 import { type Platform, sqlStatement } from "../../platform"
 import { toGiftCardView } from "./read"
 import type { GiftCardView } from "./types"
@@ -6,10 +7,6 @@ import type { GiftCardView } from "./types"
 export type ListGiftCardsInput = { channelId: number; limit?: number; q?: string }
 
 const DEFAULT_LIMIT = 200
-
-function escapeLike(value: string): string {
-  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`)
-}
 
 /** Gift cards of one channel, newest first; code hashes never leave the database. */
 export async function listGiftCards(

@@ -7,6 +7,7 @@ import {
   reviews,
 } from "@openmers/db"
 import { and, desc, eq, type SQL, sql } from "drizzle-orm"
+import { escapeLike } from "../../lib/like"
 import type { Platform } from "../../platform"
 import { type AuditActor, auditStatement } from "../audit"
 import { type ReviewReply, replyOf } from "./reply"
@@ -78,11 +79,6 @@ export type AdminReview = {
   createdAt: number
   updatedAt: number
   reply: ReviewReply | null
-}
-
-/** `%` and `_` in user input are literals; the query always binds them as parameters. */
-function escapeLike(value: string): string {
-  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`)
 }
 
 /**

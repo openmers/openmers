@@ -1,5 +1,6 @@
 import { blogComments, postChannels, posts } from "@openmers/db"
 import { and, asc, desc, eq, or, sql } from "drizzle-orm"
+import { escapeLike } from "../../lib/like"
 import type { Platform } from "../../platform"
 import {
   assertBlogCommentsEnabled,
@@ -43,11 +44,6 @@ export type AdminBlogComment = {
   body: string
   status: BlogCommentStatus
   createdAt: number
-}
-
-/** `%` and `_` in user input are literals; the query always binds them as parameters. */
-function escapeLike(value: string): string {
-  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`)
 }
 
 export async function listBlogComments(

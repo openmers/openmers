@@ -5,6 +5,7 @@
 import { customers, notificationLog, notificationSettings } from "@openmers/db"
 import { and, eq, isNotNull } from "drizzle-orm"
 import type { JobHandler } from "../../../jobs/types"
+import { errorReason } from "../../../lib/errorReason"
 import type { Platform } from "../../../platform"
 import type { EmailProvider } from "../ports/email"
 import {
@@ -154,7 +155,10 @@ export function createDeliveryHandler(options: DeliveryOptions = {}): JobHandler
     }
     // The mail is out: a failed log write must not fail the job, or the retry would send it again.
     await writeLog(p, { ...log, status: "sent", providerId: result.providerId, error: null }).catch(
-      () => {},
+      (error) =>
+        console.warn(
+          `[notify.delivery] sent log write failed for ${job.publicId}: ${errorReason(error)}`,
+        ),
     )
   }
 }

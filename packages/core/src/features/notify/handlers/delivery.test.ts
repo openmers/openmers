@@ -21,6 +21,7 @@ describeOnTargets("notify delivery", (getDb) => {
     const { db, platform } = base(getDb)
     await createAdminInvite(platform, { email: "new@example.com" }, NOW)
     const job = eventJob(db, ADMIN_INVITE_EMAIL_EVENT)
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
     let sends = 0
     const handlers = createNotifyHandlers({
       email: {
@@ -36,5 +37,9 @@ describeOnTargets("notify delivery", (getDb) => {
     ).resolves.toBeUndefined()
     expect(sends).toBe(1)
     expect(db.prepare("SELECT status FROM notification_log").all()).toEqual([])
+    expect(warn).toHaveBeenCalledWith(
+      `[notify.delivery] sent log write failed for ${job.publicId}: Error: log write failed`,
+    )
+    warn.mockRestore()
   })
 })
