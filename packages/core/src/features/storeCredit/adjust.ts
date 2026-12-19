@@ -1,6 +1,7 @@
+import { storeCreditEntries } from "@openmers/db"
 import { sql } from "drizzle-orm"
 import { ANONYMOUS_ACTOR, type CtxActor } from "../../ctx"
-import { type Platform, sqlStatement } from "../../platform"
+import { guardedInsertStatement, type Platform, sqlStatement } from "../../platform"
 import { auditStatement } from "../audit"
 import { auditActorOf } from "../customers/account/auditActor"
 import { newPublicId, PUBLIC_ID_PREFIXES } from "../ids"
@@ -81,12 +82,25 @@ export async function adjustStoreCredit(
 
   const publicId = newPublicId(PUBLIC_ID_PREFIXES.store_credit_entries)
   const createdBy = actor.type === "admin" ? (actor.id ?? null) : null
+  const guard = sql`COALESCE((SELECT SUM("amount") FROM "store_credit_entries"
+      WHERE "customer_id" = ${customerId} AND "currency" = ${input.currency}), 0) + ${input.amount} >= 0`
+  const auditGuard = sql`EXISTS (SELECT 1 FROM "store_credit_entries" WHERE "public_id" = ${publicId})`
   await platform.atomic([
-    sqlStatement(sql`INSERT INTO "store_credit_entries"
-      ("public_id", "channel_id", "customer_id", "amount", "currency", "reason", "order_id",
-        "created_by", "created_at")
-      VALUES (${publicId}, ${input.channelId}, ${customerId}, ${input.amount}, ${input.currency},
-        ${reason}, ${input.orderId ?? null}, ${createdBy}, ${now})`),
+    guardedInsertStatement(
+      storeCreditEntries,
+      {
+        publicId,
+        channelId: input.channelId,
+        customerId,
+        amount: input.amount,
+        currency: input.currency,
+        reason,
+        orderId: input.orderId ?? null,
+        createdBy,
+        createdAt: now,
+      },
+      guard,
+    ),
     auditStatement(
       platform.db,
       {
@@ -99,13 +113,17 @@ export async function adjustStoreCredit(
         requestId: input.requestId,
       },
       now,
+      auditGuard,
     ),
   ])
 
   const [rows = []] = await platform.batch([
     sqlStatement(sql`SELECT "id" FROM "store_credit_entries" WHERE "public_id" = ${publicId}`),
   ])
-  const id = Number(rows[0]?.id ?? 0)
+  if (!rows[0]) {
+    throw new StoreCreditError("CONFLICT", "store credit balance cannot go negative")
+  }
+  const id = Number(rows[0].id)
   return {
     balance,
     entry: {

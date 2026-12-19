@@ -5,6 +5,8 @@ import { procedure } from "../shared/procedure"
 // The file goes straight to storage with the signed URL; confirm checks the real bytes.
 
 const id = z.string().min(1).max(64)
+// Mirrors `CUSTOMER_UPLOADS.maxBytes` in core; contract stays free of server imports.
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 
 export const uploadTicketSchema = z.object({
   id: z.string(),
@@ -25,7 +27,7 @@ export const uploadResultSchema = z.object({
 
 export const uploadCreateInput = z.object({
   mime: z.string().min(1).max(100),
-  bytes: z.number().int().min(1),
+  bytes: z.number().int().min(1).max(MAX_UPLOAD_BYTES),
 })
 
 export const shopUploads = {

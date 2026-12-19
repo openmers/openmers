@@ -101,6 +101,28 @@ describe("store credit", () => {
     expect(await getBalance(s.p, s.customer.id, "USD")).toBe(1000)
   })
 
+  it("allows only one of two concurrent debits to spend the balance", async () => {
+    const s = await setup()
+    await adjustStoreCredit(s.p, input(s, 1000))
+
+    const results = await Promise.allSettled([
+      adjustStoreCredit(s.p, input(s, -1000, "Debit A")),
+      adjustStoreCredit(s.p, input(s, -1000, "Debit B")),
+    ])
+    const fulfilled = results.filter((r) => r.status === "fulfilled")
+    const rejected = results.filter((r) => r.status === "rejected")
+    expect(fulfilled).toHaveLength(1)
+    expect(rejected).toHaveLength(1)
+    expect(await getBalance(s.p, s.customer.id, "USD")).toBe(0)
+    const entries = await listEntries(s.p, s.customer.id, "USD")
+    expect(entries.filter((e) => e.amount === -1000)).toHaveLength(1)
+    const audits = s.conn
+      .prepare("SELECT count(*) FROM audit_log WHERE action = ?")
+      .pluck()
+      .get("customers:credit.adjust") as number
+    expect(audits).toBe(2)
+  })
+
   it("writes an audit row and rejects unknown customers", async () => {
     const s = await setup()
     await adjustStoreCredit(s.p, input(s, 250))

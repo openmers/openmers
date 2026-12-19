@@ -64,7 +64,8 @@ export const shopReturns = {
                 quantity: z.number().int().min(1),
               }),
             )
-            .min(1),
+            .min(1)
+            .max(100),
           kind: returnKindSchema,
           reason: z.string().trim().max(500).optional(),
         }),
