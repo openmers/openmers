@@ -95,3 +95,68 @@ describe("personalization", () => {
     expect(await lineKey({})).toBe("")
   })
 })
+
+// Raw definitions bypass the schema so edge cases it would reject can still be exercised.
+type Def = Parameters<typeof validatePersonalization>[0]
+const raw = (fields: Record<string, unknown>[]) => ({ enabled: true, fields }) as unknown as Def
+
+describe("personalization edge cases", () => {
+  it("maxLength counts code points, so emoji count once", () => {
+    const d = raw([{ key: "t", type: "text", maxLength: 3, multiline: false }])
+    expect(validatePersonalization(d, { t: "😀😀😀" })).toEqual({ t: "😀😀😀" })
+    expect(reason(() => validatePersonalization(d, { t: "😀😀😀😀" }))).toBe("MAX_LENGTH")
+  })
+
+  it("multiline keeps line breaks and normalizes CR; single line drops them", () => {
+    const multi = validatePersonalization(def, { color: "gold", note: " a\r\nb\rc\u0007 " })
+    expect(multi).toEqual({ color: "gold", note: "a\nb\nc" })
+    const single = validatePersonalization(def, { color: "gold", engraving: "Ab\r\nCd" })
+    expect(single).toEqual({ color: "gold", engraving: "AbCd" })
+  })
+
+  it("image: null bytes or null mime fail the configured checks", () => {
+    const d = raw([{ key: "img", type: "image", maxBytes: 100, mime: ["image/png"] }])
+    const run = (info: { mime: string | null; bytes: number | null }) =>
+      reason(() => validatePersonalization(d, { img: "med_1" }, () => info))
+    expect(run({ mime: "image/png", bytes: null })).toBe("TOO_LARGE")
+    expect(run({ mime: null, bytes: 10 })).toBe("MIME")
+    const open = raw([{ key: "img", type: "image" }])
+    const out = validatePersonalization(open, { img: "med_1" }, () => ({ mime: null, bytes: null }))
+    expect(out).toEqual({ img: "med_1" })
+  })
+
+  it("image: maxBytes 0 allows only empty files (the schema rejects 0 upfront)", () => {
+    const d = raw([{ key: "img", type: "image", maxBytes: 0 }])
+    const run = (bytes: number) =>
+      reason(() => validatePersonalization(d, { img: "m" }, () => ({ mime: "x", bytes })))
+    expect(run(0)).toBe("ok")
+    expect(run(1)).toBe("TOO_LARGE")
+    const parsed = effectiveDefinition(
+      { enabled: true, fields: [{ key: "img", type: "image", maxBytes: 0 }] },
+      null,
+    )
+    expect(parsed).toBeNull()
+  })
+
+  it("a broken pattern raises INVALID_INPUT instead of a field reason", () => {
+    const d = raw([{ key: "t", type: "text", maxLength: 10, pattern: "([a-z" }])
+    expect(reason(() => validatePersonalization(d, { t: "abc" }))).toBe("INVALID_INPUT")
+  })
+
+  it("boolean false is dropped; non-boolean is a type error", () => {
+    const d = raw([{ key: "gift", type: "boolean" }])
+    expect(validatePersonalization(d, { gift: false })).toBeNull()
+    expect(validatePersonalization(d, { gift: true })).toEqual({ gift: true })
+    expect(reason(() => validatePersonalization(d, { gift: "yes" }))).toBe("INVALID_TYPE")
+  })
+
+  it("required fields that normalize to empty are REQUIRED", () => {
+    const d = raw([
+      { key: "t", type: "text", maxLength: 10, required: true },
+      { key: "b", type: "boolean", required: true },
+    ])
+    expect(reason(() => validatePersonalization(d, { t: " \u200B ", b: true }))).toBe("REQUIRED")
+    expect(reason(() => validatePersonalization(d, { t: "x", b: false }))).toBe("REQUIRED")
+    expect(reason(() => validatePersonalization(d, null))).toBe("REQUIRED")
+  })
+})
