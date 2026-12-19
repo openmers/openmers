@@ -8,9 +8,8 @@ export const ADMIN_BASE = import.meta.env.BASE_URL.replace(/\/$/, "")
 export function stripAdminBase(path: string): string {
   if (!ADMIN_BASE) return path
   if (path === ADMIN_BASE) return "/"
-  if (path.startsWith(`${ADMIN_BASE}/`) || path.startsWith(`${ADMIN_BASE}?`)) {
-    return path.slice(ADMIN_BASE.length) || "/"
-  }
+  if (path.startsWith(`${ADMIN_BASE}/`)) return path.slice(ADMIN_BASE.length) || "/"
+  if (path.startsWith(`${ADMIN_BASE}?`)) return `/${path.slice(ADMIN_BASE.length)}`
   return path
 }
 

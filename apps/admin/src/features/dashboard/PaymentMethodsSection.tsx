@@ -35,28 +35,34 @@ export function PaymentMethodsSection({ range }: { range: { from: string; to: st
         query.data.currencies.map((row) => (
           <div key={row.currency} className="flex flex-col gap-2">
             <Text weight="plus">{row.currency}</Text>
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHeaderCell>Payment method</TableHeaderCell>
-                    <TableHeaderCell className="text-right">Orders</TableHeaderCell>
-                    <TableHeaderCell className="text-right">Revenue</TableHeaderCell>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {row.items.map((item) => (
-                    <TableRow key={item.methodCode}>
-                      <TableCell>{item.methodName}</TableCell>
-                      <TableCell className="text-right tabular-nums">{item.orderCount}</TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        <Money amount={item.total} currency={row.currency} />
-                      </TableCell>
+            {row.items.length === 0 ? (
+              <Text size="small" className="text-muted-foreground">
+                No paid payments in this period.
+              </Text>
+            ) : (
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHeaderCell>Payment method</TableHeaderCell>
+                      <TableHeaderCell className="text-right">Orders</TableHeaderCell>
+                      <TableHeaderCell className="text-right">Revenue</TableHeaderCell>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
+                  </TableHeader>
+                  <TableBody>
+                    {row.items.map((item) => (
+                      <TableRow key={item.methodCode}>
+                        <TableCell>{item.methodName}</TableCell>
+                        <TableCell className="text-right tabular-nums">{item.orderCount}</TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          <Money amount={item.total} currency={row.currency} />
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
           </div>
         ))
       )}

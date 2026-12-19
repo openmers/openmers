@@ -51,7 +51,7 @@ const buttonClass =
           {added} of {outcome.results.length} lines added
         </h2>
         {outcome.errors.length > 0 && (
-          <ul class="mb-4 text-sm text-destructive">
+          <ul role="alert" class="mb-4 text-sm text-destructive">
             {outcome.errors.map((e) => (
               <li>
                 Line {e.line}: {e.message}
@@ -63,9 +63,9 @@ const buttonClass =
           <table class="w-full text-left text-sm">
             <thead>
               <tr class="border-b border-border">
-                <th class="py-2 font-medium">SKU</th>
-                <th class="py-2 font-medium">Quantity</th>
-                <th class="py-2 font-medium">Result</th>
+                <th scope="col" class="py-2 font-medium">SKU</th>
+                <th scope="col" class="py-2 font-medium">Quantity</th>
+                <th scope="col" class="py-2 font-medium">Result</th>
               </tr>
             </thead>
             <tbody>

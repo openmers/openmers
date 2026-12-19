@@ -31,13 +31,27 @@ describe("Dashboard sales by payment method", () => {
     expect(screen.getByText("$99.00")).toBeInTheDocument()
   })
 
-  it("shows an empty state", async () => {
+  it("shows an empty state when there are no currencies", async () => {
     mockApi({
       "admin.me": me(["reports:read"]),
       "admin.reports.paymentMethods": () => ({ ...range, currencies: [] }),
     })
     renderApp("/home?embedded=1")
 
+    expect(await screen.findByText("No paid payments in this period.")).toBeInTheDocument()
+  })
+
+  it("shows an empty state when a currency has no payment rows", async () => {
+    mockApi({
+      "admin.me": me(["reports:read"]),
+      "admin.reports.paymentMethods": () => ({
+        ...range,
+        currencies: [{ currency: "USD", items: [] }],
+      }),
+    })
+    renderApp("/home?embedded=1")
+
+    expect(await screen.findByText("USD")).toBeInTheDocument()
     expect(await screen.findByText("No paid payments in this period.")).toBeInTheDocument()
   })
 })

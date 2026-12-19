@@ -32,5 +32,7 @@ export async function requireSession(queryClient: QueryClient, href: string) {
 
 /** Only same-app paths are followed after login (no open redirect). */
 export function safeRedirect(target: string | undefined): string {
-  return target?.startsWith("/") && !target.startsWith("//") ? target : "/"
+  return target?.startsWith("/") && !target.startsWith("//") && !target.startsWith("/\\")
+    ? target
+    : "/"
 }

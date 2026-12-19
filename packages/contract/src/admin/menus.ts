@@ -45,13 +45,45 @@ const menuItemNodeSchema: z.ZodType<MenuItemNode> = z.lazy(() =>
   }),
 )
 
-export const menuSetInputSchema = z.object({
-  handle: handleSchema,
-  title: z.string().trim().min(1).max(200),
-  /** Required to match the stored version when the menu already exists. */
-  version: z.number().int().min(0).optional(),
-  items: z.array(menuItemInputSchema).max(100),
-})
+const MENU_MAX_DEPTH = 3
+const MENU_MAX_ITEMS = 100
+
+function menuItemsTooDeep(items: readonly MenuItemInput[], depth: number): boolean {
+  if (depth > MENU_MAX_DEPTH) return true
+  return items.some((item) => item.children && menuItemsTooDeep(item.children, depth + 1))
+}
+
+function countMenuItems(items: readonly MenuItemInput[]): number {
+  return items.reduce(
+    (total, item) => total + 1 + (item.children ? countMenuItems(item.children) : 0),
+    0,
+  )
+}
+
+export const menuSetInputSchema = z
+  .object({
+    handle: handleSchema,
+    title: z.string().trim().min(1).max(200),
+    /** Required to match the stored version when the menu already exists. */
+    version: z.number().int().min(0).optional(),
+    items: z.array(menuItemInputSchema).max(100),
+  })
+  .superRefine((value, ctx) => {
+    if (menuItemsTooDeep(value.items, 1)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["items"],
+        message: `Menus can be at most ${MENU_MAX_DEPTH} levels deep.`,
+      })
+    }
+    if (countMenuItems(value.items) > MENU_MAX_ITEMS) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["items"],
+        message: `A menu can have at most ${MENU_MAX_ITEMS} items.`,
+      })
+    }
+  })
 
 const menuListItemSchema = z.object({
   publicId: z.string(),
