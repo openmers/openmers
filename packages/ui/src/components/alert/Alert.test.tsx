@@ -27,6 +27,28 @@ describe("Alert", () => {
     expect(icon).toHaveClass(className)
   })
 
+  it.each([
+    ["error", "alert"],
+    ["success", "status"],
+    ["info", "status"],
+    ["warning", null],
+  ] as const)("gives the %s variant role %s", (variant, role) => {
+    const { container } = render(<Alert variant={variant}>Heads up</Alert>)
+
+    expect(container.firstElementChild?.getAttribute("role") ?? null).toBe(role)
+  })
+
+  it("lets callers override the role", () => {
+    render(
+      <Alert variant="error" role="note">
+        Heads up
+      </Alert>,
+    )
+
+    expect(screen.getByRole("note")).toHaveTextContent("Heads up")
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+  })
+
   it("reserves a dismiss column when dismissible", () => {
     const { container } = render(<Alert dismissible>Heads up</Alert>)
 

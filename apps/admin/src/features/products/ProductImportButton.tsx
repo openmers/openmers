@@ -22,10 +22,14 @@ import { usePermissions } from "../../lib/permissions"
 import { Counts, RowErrors, RowWarnings } from "./ProductImportResult"
 import {
   type ImportResult,
+  MAX_CHARS_PER_CHUNK,
   mergeProductImportResults,
   type ProductImportChunk,
   splitProductCsv,
 } from "./productImportChunks"
+
+// The server caps each request, not the whole paste; text is split into chunks before sending.
+const MAX_PASTE_CHARS = MAX_CHARS_PER_CHUNK * 10
 
 const EXAMPLE = "sku,name,taxCategoryCode,slug,lang\nMUG-1,Blue mug,standard,blue-mug,en"
 
@@ -187,6 +191,7 @@ export function ProductImportButton() {
               <Textarea
                 id="product-import-text"
                 rows={8}
+                maxLength={MAX_PASTE_CHARS}
                 placeholder={EXAMPLE}
                 value={text}
                 onChange={(event) => changeText(event.target.value)}

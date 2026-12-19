@@ -42,6 +42,7 @@ export function FrameToolbar({ label, path, onGo, onReload, onBack, openHref, ch
         <Input
           aria-label={label}
           size="small"
+          maxLength={2048}
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
         />

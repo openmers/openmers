@@ -16,6 +16,14 @@ const icons = {
   warning: CircleExclamationPoint,
 }
 
+// Errors interrupt assistive tech; success and info are polite live updates; warnings stay static.
+const roles = {
+  info: "status",
+  error: "alert",
+  success: "status",
+  warning: undefined,
+} as const
+
 export function Alert({
   variant = "info",
   dismissible = false,
@@ -36,6 +44,7 @@ export function Alert({
         dismissible ? "grid-cols-[20px_1fr_20px]" : "grid-cols-[20px_1fr]",
         className,
       )}
+      role={roles[variant]}
       {...rest}
     >
       <Icon className={alertIconVariants({ variant })} aria-hidden="true" />

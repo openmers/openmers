@@ -32,7 +32,7 @@ async function executeStarted(
         channelId: agent.channelId,
         now,
       })
-      if (!context) continue
+      if (!context) throw new Error("no admin context")
       await executeAgentRun(context, agent, run, runtime)
       count += 1
     } catch (error) {

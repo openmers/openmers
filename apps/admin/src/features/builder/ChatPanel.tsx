@@ -186,6 +186,7 @@ export function ChatPanel({
         <CsvAttachmentBar attachment={csv.attachment} error={csv.error} onRemove={csv.clear} />
         <Textarea
           aria-label="Message"
+          maxLength={8000}
           placeholder="Ask the agent…"
           value={draft}
           onChange={(event) => setDraft(event.target.value)}

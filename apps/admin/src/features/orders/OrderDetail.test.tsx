@@ -68,7 +68,9 @@ describe("OrderDetail", () => {
     await user.type(input, "urgent")
     await user.click(screen.getByRole("button", { name: "Add tag" }))
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Some fields are invalid.")
+    const alerts = await screen.findAllByRole("alert")
+    const tagError = alerts.find((alert) => alert.id === "order-tag-error")
+    expect(tagError).toHaveTextContent("Some fields are invalid.")
     expect(input).toHaveAttribute("aria-invalid", "true")
     expect(input).toHaveAttribute("aria-describedby", "order-tag-error")
   })

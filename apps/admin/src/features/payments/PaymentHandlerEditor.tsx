@@ -42,6 +42,7 @@ function FieldInput({
       <Input
         id={id}
         inputMode={numeric ? "numeric" : "text"}
+        maxLength={field.maxLength ?? 500}
         value={value}
         disabled={disabled}
         onChange={(event) => onChange(setField(form, field.name, event.target.value))}

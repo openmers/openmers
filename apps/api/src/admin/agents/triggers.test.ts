@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   started: [] as { agent: Record<string, unknown>; run: { publicId: string } }[],
   updateAgentRun: vi.fn(async () => null),
   executeAgentRun: vi.fn(),
+  context: vi.fn(async (): Promise<unknown> => ({})),
 }))
 
 vi.mock("@openmers/core", async (importOriginal) => ({
@@ -14,7 +15,7 @@ vi.mock("@openmers/core", async (importOriginal) => ({
   startEventAgentRuns: async () => mocks.started,
   updateAgentRun: mocks.updateAgentRun,
 }))
-vi.mock("../../rpc/background", () => ({ backgroundAdminContext: async () => ({}) }))
+vi.mock("../../rpc/background", () => ({ backgroundAdminContext: mocks.context }))
 vi.mock("./run", () => ({ executeAgentRun: mocks.executeAgentRun }))
 
 const { handleAgentEvent, runAgentCronTick } = await import("./triggers")
@@ -39,6 +40,8 @@ describe("agent triggers", () => {
   beforeEach(() => {
     mocks.updateAgentRun.mockClear()
     mocks.executeAgentRun.mockReset()
+    mocks.context.mockReset()
+    mocks.context.mockResolvedValue({})
   })
 
   it("a failing cron run is marked failed and the rest still run", async () => {
@@ -64,5 +67,18 @@ describe("agent triggers", () => {
     expect(count).toBe(1)
     expect(mocks.executeAgentRun).toHaveBeenCalledTimes(2)
     expect(mocks.updateAgentRun).toHaveBeenCalledTimes(1)
+  })
+
+  it("a run without an admin context is marked failed and the rest still run", async () => {
+    const { runtime } = setup()
+    mocks.executeAgentRun.mockImplementation(async (_ctx, _agent, run) => run)
+    mocks.context.mockResolvedValueOnce(null)
+    expect(await runAgentCronTick(platform, runtime, 1_000)).toBe(1)
+    expect(mocks.executeAgentRun).toHaveBeenCalledTimes(1)
+    expect(mocks.updateAgentRun).toHaveBeenCalledWith(
+      platform,
+      "run_a",
+      expect.objectContaining({ status: "failed", summary: "no admin context" }),
+    )
   })
 })
