@@ -58,7 +58,11 @@ export const emptyVariant: VariantFormValues = {
 
 const text = (value: number | null | undefined) => (value == null ? "" : String(value))
 const textOrNull = (value: string) => (value.trim() === "" ? null : value.trim())
-const intOrNull = (value: string) => (value.trim() === "" ? null : Number(value))
+// Decimals pass through so the contract's int rule flags the field instead of silently truncating.
+const intOrNull = (value: string) => {
+  const parsed = value.trim() === "" ? Number.NaN : Number(value)
+  return Number.isFinite(parsed) ? parsed : null
+}
 
 /** Loads a stored variant into editable strings; create falls back to the first tax category. */
 export function toVariantValues(
