@@ -49,6 +49,7 @@ export function StartReturnDialog({
   const [kind, setKind] = useState<Kind>("withdrawal")
   const [reason, setReason] = useState("")
   const [autoApprove, setAutoApprove] = useState(false)
+  const [touched, setTouched] = useState(false)
 
   useEffect(() => {
     if (!open) return
@@ -58,6 +59,7 @@ export function StartReturnDialog({
     setKind("withdrawal")
     setReason("")
     setAutoApprove(false)
+    setTouched(false)
   }, [open, lines])
 
   const create = useMutation({
@@ -106,9 +108,10 @@ export function StartReturnDialog({
                     <Checkbox
                       aria-label={`Return ${line.name}`}
                       checked={picked[line.id] ?? false}
-                      onCheckedChange={(checked) =>
+                      onCheckedChange={(checked) => {
                         setPicked((current) => ({ ...current, [line.id]: checked }))
-                      }
+                        setTouched(true)
+                      }}
                     />
                     <Text size="small">{line.name}</Text>
                   </div>
@@ -177,7 +180,11 @@ export function StartReturnDialog({
               />
               <Text size="small">Approve immediately</Text>
             </div>
-            {selectedCount === 0 ? <Hint variant="error">Select at least one line.</Hint> : null}
+            {touched && selectedCount === 0 ? (
+              <Hint variant="error" role="alert">
+                Select at least one line.
+              </Hint>
+            ) : null}
           </div>
         </FocusModalBody>
         <FocusModalFooter>

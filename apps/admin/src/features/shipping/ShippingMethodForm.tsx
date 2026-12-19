@@ -1,81 +1,13 @@
-import {
-  Alert,
-  Button,
-  Container,
-  Hint,
-  Input,
-  Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@openmers/ui"
+import { Alert, Button, Container, Hint, Input, Label } from "@openmers/ui"
 import type { FormEvent, ReactNode } from "react"
 import { type ChannelOption, ChannelsField } from "../channels/ChannelsField"
 import { ShippingCalculatorEditor } from "./ShippingCalculatorEditor"
-import type { FieldErrors, ShippingField, ShippingFormValues } from "./shippingForm"
-
-const NONE = "__none__"
+import { FieldError, SelectField } from "./ShippingFormFields"
+import type { FieldErrors, ShippingFormValues } from "./shippingForm"
 
 export type ZoneOption = { id: string; name: string }
 export type TaxOption = { code: string; name: string }
 export type PickupOption = { publicId: string; name: string }
-
-type SelectFieldProps = {
-  id: string
-  label: string
-  value: string
-  placeholder: string
-  disabled: boolean
-  options: { value: string; label: string }[]
-  optionalLabel?: string
-  onChange: (value: string) => void
-}
-
-function SelectField({
-  id,
-  label,
-  value,
-  placeholder,
-  disabled,
-  options,
-  optionalLabel,
-  onChange,
-}: SelectFieldProps) {
-  return (
-    <div className="flex flex-col gap-1">
-      <Label htmlFor={id}>{label}</Label>
-      <Select
-        value={value === "" && optionalLabel ? NONE : value}
-        disabled={disabled}
-        onValueChange={(next) => onChange(next === NONE ? "" : next)}
-      >
-        <SelectTrigger id={id} aria-label={label}>
-          <SelectValue placeholder={placeholder} />
-        </SelectTrigger>
-        <SelectContent>
-          {optionalLabel ? <SelectItem value={NONE}>{optionalLabel}</SelectItem> : null}
-          {options.map((option) => (
-            <SelectItem key={option.value} value={option.value}>
-              {option.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
-  )
-}
-
-function FieldError({ name, errors }: { name: ShippingField; errors: FieldErrors }) {
-  const error = errors[name]
-  if (!error) return null
-  return (
-    <Hint id={`${name}-error`} variant="error">
-      {error}
-    </Hint>
-  )
-}
 
 /** Controlled shipping method fields; the caller validates with the mirrored schemas. */
 export function ShippingMethodForm({
@@ -112,6 +44,9 @@ export function ShippingMethodForm({
   }
 
   const nameError = errors.name
+  const zoneError = errors.zoneId
+  const taxError = errors.taxCategoryCode
+  const pickupError = errors.pickupLocationId
 
   return (
     <Container>
@@ -139,6 +74,7 @@ export function ShippingMethodForm({
               disabled={!canSave}
               optionalLabel="Everywhere"
               options={zones.map((zone) => ({ value: zone.id, label: zone.name }))}
+              error={zoneError}
               onChange={(zoneId) => onChange({ ...values, zoneId })}
             />
           ) : (
@@ -147,10 +83,15 @@ export function ShippingMethodForm({
               <Input
                 id="zoneId"
                 value={values.zoneId}
+                aria-invalid={zoneError ? true : undefined}
+                aria-describedby={zoneError ? "zoneId-error" : undefined}
                 onChange={(event) => onChange({ ...values, zoneId: event.target.value })}
               />
-              <Hint>Empty means everywhere.</Hint>
-              <FieldError name="zoneId" errors={errors} />
+              {zoneError ? (
+                <FieldError name="zoneId" errors={errors} />
+              ) : (
+                <Hint>Empty means everywhere.</Hint>
+              )}
             </div>
           )}
 
@@ -165,6 +106,7 @@ export function ShippingMethodForm({
                 value: category.code,
                 label: category.name,
               }))}
+              error={taxError}
               onChange={(taxCategoryCode) => onChange({ ...values, taxCategoryCode })}
             />
           ) : (
@@ -173,6 +115,8 @@ export function ShippingMethodForm({
               <Input
                 id="taxCategoryCode"
                 value={values.taxCategoryCode}
+                aria-invalid={taxError ? true : undefined}
+                aria-describedby={taxError ? "taxCategoryCode-error" : undefined}
                 onChange={(event) => onChange({ ...values, taxCategoryCode: event.target.value })}
               />
               <FieldError name="taxCategoryCode" errors={errors} />
@@ -191,6 +135,7 @@ export function ShippingMethodForm({
                 value: location.publicId,
                 label: location.name,
               }))}
+              error={pickupError}
               onChange={(pickupLocationId) => onChange({ ...values, pickupLocationId })}
             />
           ) : (
@@ -199,10 +144,15 @@ export function ShippingMethodForm({
               <Input
                 id="pickupLocationId"
                 value={values.pickupLocationId}
+                aria-invalid={pickupError ? true : undefined}
+                aria-describedby={pickupError ? "pickupLocationId-error" : undefined}
                 onChange={(event) => onChange({ ...values, pickupLocationId: event.target.value })}
               />
-              <Hint>Empty means not a pickup method.</Hint>
-              <FieldError name="pickupLocationId" errors={errors} />
+              {pickupError ? (
+                <FieldError name="pickupLocationId" errors={errors} />
+              ) : (
+                <Hint>Empty means not a pickup method.</Hint>
+              )}
             </div>
           )}
         </fieldset>

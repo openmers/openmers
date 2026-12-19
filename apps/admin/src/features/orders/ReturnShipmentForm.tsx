@@ -81,6 +81,7 @@ export function ReturnShipmentForm({ data, onSaved }: { data: Shipment; onSaved:
           <Label htmlFor={field("carrier")}>Carrier</Label>
           <Input
             id={field("carrier")}
+            maxLength={120}
             value={carrier}
             onChange={(event) => setCarrier(event.target.value)}
           />
@@ -89,6 +90,7 @@ export function ReturnShipmentForm({ data, onSaved }: { data: Shipment; onSaved:
           <Label htmlFor={field("tracking")}>Tracking number</Label>
           <Input
             id={field("tracking")}
+            maxLength={120}
             value={tracking}
             onChange={(event) => setTracking(event.target.value)}
           />

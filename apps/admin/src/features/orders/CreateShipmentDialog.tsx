@@ -37,12 +37,14 @@ export function CreateShipmentDialog({
   const [qty, setQty] = useState<Record<string, number>>({})
   const [carrier, setCarrier] = useState("")
   const [tracking, setTracking] = useState("")
+  const [touched, setTouched] = useState(false)
 
   useEffect(() => {
     if (!open) return
     setQty(Object.fromEntries(lines.map((line) => [line.id, 0])))
     setCarrier("")
     setTracking("")
+    setTouched(false)
   }, [open, lines])
 
   const create = useMutation({
@@ -90,20 +92,37 @@ export function CreateShipmentDialog({
                     min={0}
                     max={line.quantity}
                     value={qty[line.id] ?? 0}
-                    onChange={(event) => setQty({ ...qty, [line.id]: Number(event.target.value) })}
+                    onChange={(event) => {
+                      setQty({ ...qty, [line.id]: Number(event.target.value) })
+                      setTouched(true)
+                    }}
                   />
                 </div>
               </div>
             ))}
             <div className="flex flex-col gap-1">
               <Label htmlFor="carrier">Carrier</Label>
-              <Input id="carrier" value={carrier} onChange={(e) => setCarrier(e.target.value)} />
+              <Input
+                id="carrier"
+                maxLength={120}
+                value={carrier}
+                onChange={(e) => setCarrier(e.target.value)}
+              />
             </div>
             <div className="flex flex-col gap-1">
               <Label htmlFor="tracking">Tracking number</Label>
-              <Input id="tracking" value={tracking} onChange={(e) => setTracking(e.target.value)} />
+              <Input
+                id="tracking"
+                maxLength={120}
+                value={tracking}
+                onChange={(e) => setTracking(e.target.value)}
+              />
             </div>
-            {selectedUnits === 0 ? <Hint variant="error">Select at least one line.</Hint> : null}
+            {touched && selectedUnits === 0 ? (
+              <Hint variant="error" role="alert">
+                Select at least one line.
+              </Hint>
+            ) : null}
           </div>
         </FocusModalBody>
         <FocusModalFooter>
