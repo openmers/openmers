@@ -1,6 +1,7 @@
 import type { Storage } from "../../platform"
 import { type AuditArchive, type AuditArchiveHeader, archiveKey, monthKey } from "./archive"
 import { type AuditRow, auditRowHash } from "./chain"
+import { toHex } from "./hex"
 
 /** One archived sealed row: enough to recompute the chain link. */
 export type AuditArchiveRow = { seq: number; rowHash: string; row: AuditRow }
@@ -14,10 +15,6 @@ export type AuditArchiveContent = {
 
 // `audit.retention_days` allows up to 3650 days; probe that whole window when no descriptor is given.
 const SEARCH_MONTHS = Math.ceil(3650 / 28) + 2
-
-function toHex(buffer: ArrayBuffer): string {
-  return Array.from(new Uint8Array(buffer), (b) => b.toString(16).padStart(2, "0")).join("")
-}
 
 async function sha256Hex(bytes: ArrayBuffer): Promise<string> {
   return toHex(await crypto.subtle.digest("SHA-256", bytes))

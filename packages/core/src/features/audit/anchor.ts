@@ -1,16 +1,15 @@
 import { auditAnchors, auditLog } from "@openmers/db"
 import { and, asc, desc, eq, gte, isNotNull, lte } from "drizzle-orm"
 import type { Db, Platform, Storage } from "../../platform"
+import { type AnchorKek, anchorSignature, hasValidSignature } from "./anchorCrypto"
 import type { AuditArchive } from "./archive"
 import { archiveMonthKeys, descriptorMatches, findArchiveContent } from "./archiveProof"
-import { canonicalJson } from "./chain"
 
-/**
- * KEK-shaped key material (a raw string or an HKDF `CryptoKey`). It is deliberately not imported
- * from `features/secrets`: the dependency manifest forbids `audit -> secrets` (the secrets feature
- * already depends on audit), so the composition root passes `platform.secrets.kek` in.
- */
-export type AnchorKek = CryptoKey | string
+export {
+  type AnchorKek,
+  anchorPayload,
+  anchorSignature,
+} from "./anchorCrypto"
 
 export type AnchorRow = typeof auditAnchors.$inferSelect
 
@@ -42,78 +41,10 @@ export type VerifyAnchorsResult = {
 }
 
 const DAY_MS = 86_400_000
-const ANCHOR_SALT = new TextEncoder().encode("openmers/audit/anchor-salt")
-const ANCHOR_INFO = new TextEncoder().encode("openmers/audit/anchor/v1")
-const ANCHOR_CONTEXT = "openmers/audit/anchor/v1\n"
-const encoder = new TextEncoder()
 
 /** UTC day start (epoch ms) of `now`; the anchor table is keyed by it. */
 export function anchorDay(now: number): number {
   return Math.floor(now / DAY_MS) * DAY_MS
-}
-
-/** HMAC input; the context prefix keeps it apart from other HMAC uses of the same KEK. */
-export function anchorPayload(anchor: { day: number; lastSeq: number; lastHash: string }): string {
-  const { day, lastSeq, lastHash } = anchor
-  return `${ANCHOR_CONTEXT}${canonicalJson({ day, lastSeq, lastHash })}`
-}
-
-/** HKDF-SHA-256(kek) -> HMAC-SHA-256 key, bound to the audit anchor purpose. */
-async function anchorKey(kek: AnchorKek): Promise<CryptoKey> {
-  if (typeof kek === "string" && kek === "") throw new Error("KEK is empty")
-  const material =
-    typeof kek === "string"
-      ? await crypto.subtle.importKey("raw", encoder.encode(kek), "HKDF", false, ["deriveKey"])
-      : kek
-  return crypto.subtle.deriveKey(
-    {
-      name: "HKDF",
-      hash: "SHA-256",
-      salt: ANCHOR_SALT,
-      info: ANCHOR_INFO,
-    },
-    material,
-    { name: "HMAC", hash: "SHA-256", length: 256 },
-    false,
-    ["sign", "verify"],
-  )
-}
-
-function toHex(buffer: ArrayBuffer): string {
-  return Array.from(new Uint8Array(buffer), (b) => b.toString(16).padStart(2, "0")).join("")
-}
-
-function fromHex(hex: string): Uint8Array<ArrayBuffer> | undefined {
-  if (hex.length === 0 || hex.length % 2 !== 0 || /[^0-9a-f]/i.test(hex)) return undefined
-  const out = new Uint8Array(hex.length / 2)
-  for (let i = 0; i < out.length; i += 1) {
-    out[i] = Number.parseInt(hex.slice(i * 2, i * 2 + 2), 16)
-  }
-  return out
-}
-
-/** HMAC-SHA-256 hex over `anchorPayload`, key derived from the KEK. */
-export async function anchorSignature(
-  kek: AnchorKek,
-  anchor: { day: number; lastSeq: number; lastHash: string },
-): Promise<string> {
-  const signature = await crypto.subtle.sign(
-    "HMAC",
-    await anchorKey(kek),
-    encoder.encode(anchorPayload(anchor)),
-  )
-  return toHex(signature)
-}
-
-async function hasValidSignature(kek: AnchorKek, anchor: AnchorRow): Promise<boolean> {
-  const signature = fromHex(anchor.signature)
-  if (signature === undefined) return false
-  return crypto.subtle.verify(
-    "HMAC",
-    await anchorKey(kek),
-    signature,
-    encoder.encode(anchorPayload(anchor)),
-  )
 }
 
 /**

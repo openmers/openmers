@@ -2,6 +2,7 @@ import { auditAnchors, auditLog } from "@openmers/db"
 import { and, asc, gt, gte, isNotNull, lt, type SQL } from "drizzle-orm"
 import type { Platform, Storage } from "../../platform"
 import { type AuditRow, canonicalJson } from "./chain"
+import { toHex } from "./hex"
 
 export const DEFAULT_AUDIT_RETENTION_DAYS = 730
 
@@ -66,10 +67,6 @@ export function archiveKey(month: string): string {
  */
 export function expiryCutoff(now: number, retentionDays = DEFAULT_AUDIT_RETENTION_DAYS): number {
   return monthStart(now - retentionDays * DAY_MS)
-}
-
-function toHex(buffer: ArrayBuffer): string {
-  return Array.from(new Uint8Array(buffer), (b) => b.toString(16).padStart(2, "0")).join("")
 }
 
 async function sha256Hex(bytes: ArrayBuffer): Promise<string> {

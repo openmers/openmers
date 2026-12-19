@@ -1,4 +1,5 @@
 import type { auditLog } from "@openmers/db"
+import { toHex } from "./hex"
 
 export type AuditRow = typeof auditLog.$inferSelect
 
@@ -37,10 +38,6 @@ export function canonicalAuditRow(row: AuditRow): string {
   const picked: Record<string, unknown> = {}
   for (const field of CHAIN_FIELDS) picked[field] = row[field]
   return canonicalJson(picked)
-}
-
-function toHex(buffer: ArrayBuffer): string {
-  return Array.from(new Uint8Array(buffer), (b) => b.toString(16).padStart(2, "0")).join("")
 }
 
 /**
