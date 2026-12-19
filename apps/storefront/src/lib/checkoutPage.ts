@@ -3,9 +3,9 @@ import { RpcError } from "@openmers/contract/client"
 import { checkoutAddressFieldErrors } from "./addressFormErrors"
 import { type ChannelInfo, createShopApi, getChannelInfo } from "./api"
 import { type CheckoutActionContext, runCheckoutAction } from "./checkout"
+import { readSubmittedForm } from "./checkoutForm"
 import { type CheckoutKind, type CheckoutRoute, resolveCheckoutRoute } from "./checkoutRoutes"
 import {
-  type CheckoutAddressModel,
   type CheckoutProps,
   type CheckoutReturnProps,
   checkoutErrorMessage,
@@ -36,41 +36,6 @@ const MISSING_STATUS = 404
 /** Same cap as `shop.checkout.return` input `reservation`. */
 const RESERVATION_MAX_LENGTH = 64
 const ADDRESS_ERROR_CODES = new Set(["email_required", "address_invalid", "billing_invalid"])
-const ADDRESS_KEYS: readonly (keyof CheckoutAddressModel)[] = [
-  "firstName",
-  "lastName",
-  "company",
-  "addressLine1",
-  "addressLine2",
-  "city",
-  "region",
-  "district",
-  "postalCode",
-  "country",
-  "phone",
-  "taxId",
-  "taxIdType",
-]
-
-function readAddress(formData: FormData, prefix: string): CheckoutAddressModel {
-  const address = {} as CheckoutAddressModel
-  for (const key of ADDRESS_KEYS) {
-    const value = formData.get(`${prefix}${key}`)
-    address[key] = typeof value === "string" ? value.trim() : ""
-  }
-  return address
-}
-
-function readSubmittedForm(formData: FormData) {
-  const email = formData.get("email")
-  const billing = readAddress(formData, "billing_")
-  return {
-    email: typeof email === "string" ? email.trim() : "",
-    address: readAddress(formData, ""),
-    billing,
-    hasBillingAddress: Object.values(billing).some(Boolean),
-  }
-}
 
 function missing(
   Astro: CheckoutPageContext,

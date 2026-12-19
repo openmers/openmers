@@ -5,10 +5,10 @@ import { type Platform, sqlStatement } from "../../../platform"
 import type { PaymentMethod, PaymentRegistry } from "../registry/paymentMethods"
 import { PaymentError } from "../types"
 import { createRefund } from "./createRefund"
-import { openAdminRefunds } from "./ledger"
 import { auditReturnRefund } from "./returnRefundAudit"
+import { type Line, loadRefundBase, type ManualRefundDue, planCoverage } from "./returnRefundPlan"
 
-type Line = { orderLineId: number; quantity: number }
+export type { ManualRefundDue } from "./returnRefundPlan"
 
 /** `returns.lines` stores internal line ids as `order_line_id`; tolerate a parsed array too. */
 export function storedLines(value: unknown): Line[] {
@@ -41,108 +41,7 @@ function parse(payload: Record<string, unknown>): Parsed {
   return { ret, order, lines: lines as Line[], shipping }
 }
 
-type RefundPayment = {
-  publicId: string
-  methodId: number
-  /** What the payment can still refund after settled, external and open admin refunds. */
-  remaining: number
-  /** Amount already refunded for this return's key; `null` when it was never used. */
-  prior: number | null
-}
-
-type RefundBase = {
-  /** Remaining due after the per-line gross, shipping and this return's earlier refunds. */
-  due: number
-  payments: RefundPayment[]
-}
-
-type RefundStep = { paymentPublicId: string; methodId: number; amount: number }
-
-type Coverage = {
-  /** Due still owed once refund-capable payments take their share (manual remainder). */
-  due: number
-  refunds: RefundStep[]
-  manual: ManualRefundDue | null
-}
-
-export type ManualRefundDue = { paymentPublicId: string; amount: number }
-
 type MethodLookup = (methodId: number) => Pick<PaymentMethod, "handler"> | undefined
-
-/**
- * Shared money rule for a return: per-line gross (`unit_price_gross`, after line and allocated
- * order discounts), plus the order's `shipping_total` for a withdrawal that completes the order,
- * minus refunds already recorded under `return:<ret>:<payment>`. `shipping` is decided by the
- * caller (the job trusts its payload; the read recomputes it from the received returns).
- */
-async function loadRefundBase(
-  platform: Pick<Platform, "batch">,
-  input: {
-    orderPublicId: string
-    returnPublicId: string
-    lines: readonly Line[]
-    shipping: boolean
-  },
-): Promise<RefundBase> {
-  const prefix = `return:${input.returnPublicId}:`
-  const [orderLines = [], payments = [], orders = []] = await platform.batch([
-    sqlStatement(sql`SELECT l."id", l."unit_price_gross" FROM "order_lines" l
-      JOIN "orders" o ON o."id" = l."order_id" WHERE o."public_id" = ${input.orderPublicId}`),
-    // remaining mirrors createRefund's cap (open admin refunds count as taken)
-    sqlStatement(sql`SELECT p."public_id", p."payment_method_id",
-        p."amount" - p."refunded_amount" - p."external_refunded_amount"
-          - ${openAdminRefunds(sql`p."id"`)} AS "remaining",
-        (SELECT CASE WHEN r."state" = 'failed' THEN 0 ELSE r."amount" END FROM "refunds" r
-          WHERE r."idempotency_key" = ${prefix} || p."public_id") AS "prior"
-      FROM "payments" p JOIN "orders" o ON o."id" = p."order_id"
-      WHERE o."public_id" = ${input.orderPublicId} AND p."state" = 'settled' ORDER BY p."id"`),
-    sqlStatement(
-      sql`SELECT "shipping_total" FROM "orders" WHERE "public_id" = ${input.orderPublicId}`,
-    ),
-  ])
-  const gross = new Map(orderLines.map((l) => [Number(l.id), Number(l.unit_price_gross)]))
-  let due = input.shipping ? Number(orders[0]?.shipping_total ?? 0) : 0
-  for (const line of input.lines) {
-    const unit = gross.get(line.orderLineId)
-    if (unit === undefined) throw new PaymentError("NOT_FOUND", "return line not in order")
-    due += unit * line.quantity
-  }
-  const rows = payments.map((p) => ({
-    publicId: String(p.public_id),
-    methodId: Number(p.payment_method_id),
-    remaining: Number(p.remaining),
-    prior: p.prior == null ? null : Number(p.prior),
-  }))
-  for (const p of rows) if (p.prior != null) due -= p.prior
-  return { due, payments: rows }
-}
-
-/**
- * Splits the due between the refund-capable settled payments the job takes (in payment order,
- * skipping any that already refunded under this key) and the first manual payment that can still
- * take the rest. A failed refund frees its share again.
- */
-function planCoverage(base: RefundBase, canRefund: (methodId: number) => boolean): Coverage {
-  let due = base.due
-  const refunds: RefundStep[] = []
-  for (const p of base.payments) {
-    if (due <= 0) break
-    if (p.prior != null) continue
-    const amount = Math.min(due, p.remaining)
-    if (amount <= 0 || !canRefund(p.methodId)) continue
-    refunds.push({ paymentPublicId: p.publicId, methodId: p.methodId, amount })
-    due -= amount
-  }
-  let manual: ManualRefundDue | null = null
-  if (due > 0) {
-    for (const p of base.payments) {
-      if (p.prior != null || canRefund(p.methodId) || p.remaining <= 0) continue
-      manual = { paymentPublicId: p.publicId, amount: Math.min(due, p.remaining) }
-      break
-    }
-  }
-  return { due, refunds, manual }
-}
 
 /**
  * `return.refund_requested` consumer: refunds the gross paid for the returned quantities
