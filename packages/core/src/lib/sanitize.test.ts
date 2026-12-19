@@ -35,4 +35,17 @@ describe("sanitizeHtml", () => {
   it("strips unknown tags but keeps their text", () => {
     expect(sanitizeHtml("<p><div>keep</div><custom>me</custom></p>")).toBe("<p>keepme</p>")
   })
+
+  it("replaces out-of-range and surrogate character references instead of throwing", () => {
+    for (const ref of [
+      "&#x110000;",
+      "&#99999999;",
+      "&#xD800;",
+      "&#57343;",
+      "&#99999999999999999999;",
+    ]) {
+      expect(sanitizeHtml(`<img alt="a${ref}b">`)).toBe('<img alt="a\ufffdb">')
+    }
+    expect(sanitizeHtml('<img alt="&#x10FFFF;&#65;">')).toBe('<img alt="\u{10ffff}A">')
+  })
 })

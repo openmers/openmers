@@ -90,11 +90,11 @@ export function buildCreate(values: RoleFormValues): {
   }
 }
 
-/** Order-insensitive comparison: `setPermissions` replaces the whole set. */
+/** Order-insensitive multiset comparison: `setPermissions` replaces the whole set. */
 export function samePermissions(left: readonly string[], right: readonly string[]): boolean {
   if (left.length !== right.length) return false
-  const set = new Set(right)
-  return left.every((permission) => set.has(permission))
+  const sortedRight = [...right].sort()
+  return [...left].sort().every((permission, index) => permission === sortedRight[index])
 }
 
 export function buildUpdate(

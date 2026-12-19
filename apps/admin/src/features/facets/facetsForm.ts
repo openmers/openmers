@@ -166,11 +166,13 @@ export function buildFacetValueUpdate(
 /** A product-level `(facetCode, code)` reference. */
 export type FacetValueRef = { facetCode: string; code: string }
 
-/** Order-insensitive comparison so an untouched set is not re-sent. */
+/** Order-insensitive multiset comparison so an untouched set is not re-sent. */
 export function sameFacetValues(left: FacetValueRef[], right: FacetValueRef[]): boolean {
   if (left.length !== right.length) return false
-  const keys = new Set(left.map((item) => `${item.facetCode}\u0000${item.code}`))
-  return right.every((item) => keys.has(`${item.facetCode}\u0000${item.code}`))
+  const keys = (items: FacetValueRef[]) =>
+    items.map((item) => `${item.facetCode}\u0000${item.code}`).sort()
+  const sortedRight = keys(right)
+  return keys(left).every((key, index) => key === sortedRight[index])
 }
 
 /** Unique channel languages exposed by `admin.channels.list` (each channel's default language). */

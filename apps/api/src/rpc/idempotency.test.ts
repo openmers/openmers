@@ -1,6 +1,6 @@
 import { RpcError } from "@openmers/contract"
 import { openTestDb } from "@openmers/test-utils"
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import { createNodePlatform } from "../platform/node"
 import { openNodeSqlite } from "../platform/node/sqlite"
 import { type IdempotencyScope, withIdempotency } from "./idempotency"
@@ -117,8 +117,18 @@ describe("withIdempotency", () => {
       failWrites = true
       return { n: runs }
     }
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {})
     // The operation happened, so the caller gets its result rather than an error.
     expect(await withIdempotency(ctx, scope, { a: 1 }, run)).toEqual({ n: 1 })
+    // One structured line (string), not the raw error object.
+    expect(logged).toHaveBeenCalledTimes(1)
+    const line = String(logged.mock.calls[0]?.[0])
+    expect(logged.mock.calls[0]).toHaveLength(1)
+    expect(JSON.parse(line)).toMatchObject({
+      level: "error",
+      msg: "idempotency: response not stored",
+    })
+    logged.mockRestore()
     failWrites = false
     const error = await caught(withIdempotency(ctx, scope, { a: 1 }, run))
     expect(error.code).toBe("CONFLICT")

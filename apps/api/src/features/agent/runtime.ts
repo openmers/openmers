@@ -1,4 +1,4 @@
-import type { AgentMessage, AgentSession, AgentToolCall } from "@openmers/core"
+import { type AgentMessage, type AgentSession, type AgentToolCall, logError } from "@openmers/core"
 import { stripAttachmentBlock } from "./attachment"
 import { stripPageMarker } from "./pageContext"
 import { openAiCompatibleProvider } from "./providers/openai-compatible"
@@ -51,7 +51,7 @@ export function agentRuntimeFromEnv(env: {
     effort: env.OPENMERS_LLM_REASONING_EFFORT,
     models,
     defaultModel,
-    log: (message, error) => console.error(message, error),
+    log: logError,
   }
 }
 

@@ -97,6 +97,9 @@ describe("update and changed-permission detection", () => {
     expect(samePermissions(["a", "b"], ["b", "a"])).toBe(true)
     expect(samePermissions(["a"], ["a", "b"])).toBe(false)
     expect(samePermissions(["a", "b"], ["a", "a"])).toBe(false)
+    expect(samePermissions(["a", "a"], ["a", "b"])).toBe(false)
+    expect(samePermissions(["a", "a", "b"], ["a", "b", "b"])).toBe(false)
+    expect(samePermissions(["b", "a", "a"], ["a", "b", "a"])).toBe(true)
     expect(samePermissions([], [])).toBe(true)
   })
 

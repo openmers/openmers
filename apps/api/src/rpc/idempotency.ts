@@ -3,6 +3,7 @@ import {
   DomainError,
   getResponse,
   type IdempotencyActorType,
+  logError,
   reserveKey,
   saveResponse,
 } from "@openmers/core"
@@ -83,7 +84,7 @@ export async function withIdempotency<T>(
   // `in_progress`, so the same key gets CONFLICT until the TTL reclaims it, and the caller
   // still receives the real result instead of an error that would invite a fresh-key retry.
   await save(200, value).catch((error: unknown) =>
-    console.error("idempotency: response not stored", error),
+    logError("idempotency: response not stored", error),
   )
   return value
 }

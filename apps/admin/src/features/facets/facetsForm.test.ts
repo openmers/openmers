@@ -100,6 +100,14 @@ describe("sameFacetValues", () => {
     expect(sameFacetValues([a], [a, b])).toBe(false)
     expect(sameFacetValues([a], [{ facetCode: "size", code: "red" }])).toBe(false)
   })
+
+  it("counts duplicates", () => {
+    const a = { facetCode: "color", code: "red" }
+    const b = { facetCode: "size", code: "m" }
+    expect(sameFacetValues([a, a], [a, b])).toBe(false)
+    expect(sameFacetValues([a, b], [a, a])).toBe(false)
+    expect(sameFacetValues([a, a, b], [b, a, a])).toBe(true)
+  })
 })
 
 describe("channelLanguages", () => {

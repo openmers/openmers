@@ -1,6 +1,7 @@
 import { readFile, stat } from "node:fs/promises"
 import type { IncomingMessage, ServerResponse } from "node:http"
 import { extname, resolve, sep } from "node:path"
+import { logError } from "@openmers/core"
 
 const CONTENT_TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -79,7 +80,7 @@ export function notFound(res: ServerResponse): void {
 }
 
 export function serverError(res: ServerResponse, error: unknown): void {
-  console.error("statik site hatası:", error)
+  logError("static site error", error)
   if (!res.headersSent) res.writeHead(500, { "content-type": "text/plain; charset=utf-8" })
   if (!res.writableEnded) res.end("Internal error")
 }
