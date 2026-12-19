@@ -20,7 +20,14 @@ export type CartState = { id: number; version: number }
 type LineState = { id: number; quantity: number }
 type VariantState = { id: number; product: unknown; variant: unknown }
 
-const json = (raw: unknown): unknown => (typeof raw === "string" ? JSON.parse(raw) : null)
+const json = (raw: unknown): unknown => {
+  if (typeof raw !== "string") return null
+  try {
+    return JSON.parse(raw)
+  } catch {
+    return null
+  }
+}
 
 /**
  * One read round before writing: cart (`active`), variant (not deleted, product `active`) and optionally the line.

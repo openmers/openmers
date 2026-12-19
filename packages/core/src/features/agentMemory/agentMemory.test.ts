@@ -67,6 +67,43 @@ describeOnTargets("agent memory", (getDb) => {
     expect(await listAgentMemories(h.ctx)).toEqual([])
   })
 
+  it("keeps the 50-entry cap when a row is added between the count and the insert", async () => {
+    const h = await harness(getDb())
+    const channelId = Number(
+      h.db.prepare("SELECT id FROM channels WHERE public_id = 'chn_main'").pluck().get(),
+    )
+    const insert = h.db.prepare(
+      `INSERT INTO agent_memories (public_id, channel_id, kind, content, created_by, created_at, updated_at)
+       VALUES (?, ?, 'fact', 'seeded', 1, ?, ?)`,
+    )
+    for (let i = 0; i < AGENT_MEMORY_MAX_PER_CHANNEL - 1; i += 1) {
+      insert.run(`agm_seed_${String(i).padStart(4, "0")}`, channelId, NOW, NOW)
+    }
+    let injected = false
+    const racing = {
+      ...h.ctx,
+      platform: {
+        ...h.platform,
+        atomic: async (statements: Parameters<typeof h.platform.atomic>[0]) => {
+          if (!injected) {
+            injected = true
+            insert.run("agm_racer", channelId, NOW, NOW)
+          }
+          return h.platform.atomic(statements)
+        },
+      },
+    } as AgentMemoryCtx
+    await expect(createAgentMemory(racing, { kind: "note", content: "one more" })).rejects.toThrow(
+      /at most 50/,
+    )
+    expect(
+      h.db
+        .prepare("SELECT count(*) FROM agent_memories WHERE channel_id = ?")
+        .pluck()
+        .get(channelId),
+    ).toBe(AGENT_MEMORY_MAX_PER_CHANNEL)
+  })
+
   it("rejects invalid input and enforces the 50-entry channel limit", async () => {
     const h = await harness(getDb())
     await expect(

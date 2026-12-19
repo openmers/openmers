@@ -7,7 +7,14 @@ import type { CartData, CartLineData, CartRow } from "./cartData"
 type P = Pick<Platform, "db" | "batch">
 
 const num = (v: unknown): number | null => (v === null || v === undefined ? null : Number(v))
-const json = <T>(v: unknown): T | null => (typeof v === "string" ? (JSON.parse(v) as T) : null)
+const json = <T>(v: unknown, fallback: T | null = null): T | null => {
+  if (typeof v !== "string") return fallback
+  try {
+    return JSON.parse(v) as T
+  } catch {
+    return fallback
+  }
+}
 
 function mapCart(r: Record<string, unknown>): CartRow {
   return {
@@ -89,7 +96,7 @@ export async function loadCartData(
   if (!first) return null
   const cart = mapCart(first)
   const lines = lineRows.map(mapLine)
-  const minOrderAmounts = json<Record<string, number>>(channelRows[0]?.min_order_amounts)
+  const minOrderAmounts = json<Record<string, number>>(channelRows[0]?.min_order_amounts, null)
   const defaultShippingZoneId = num(channelRows[0]?.default_shipping_zone_id)
   const requirements = collectRequirements(p, input.promotions ?? [], {
     customerId: cart.customerId,

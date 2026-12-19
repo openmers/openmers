@@ -40,7 +40,7 @@ export const adminCampaignsList = adminProcedure("customers:read")
 
 export const adminCampaignsGet = adminProcedure("customers:read")
   .meta(agentTool({ risk: "read", summary: "Read one marketing email campaign." }))
-  .input(z.object({ publicId: z.string().min(1) }))
+  .input(z.object({ publicId: z.string().min(1).max(64) }))
   .output(campaignSchema)
 
 export const adminCampaignsCreate = adminProcedure("customers:write")
@@ -62,7 +62,7 @@ export const adminCampaignsUpdate = adminProcedure("customers:write")
   )
   .input(
     z.object({
-      publicId: z.string().min(1),
+      publicId: z.string().min(1).max(64),
       name: campaignFields.name.optional(),
       subject: campaignFields.subject.optional(),
       body: campaignFields.body.optional(),
@@ -72,7 +72,7 @@ export const adminCampaignsUpdate = adminProcedure("customers:write")
 
 export const adminCampaignsDelete = adminProcedure("customers:write")
   .meta(agentTool({ risk: "destructive", summary: "Delete a draft marketing email campaign." }))
-  .input(z.object({ publicId: z.string().min(1) }))
+  .input(z.object({ publicId: z.string().min(1).max(64) }))
   .output(z.object({ ok: z.literal(true) }))
 
 export const adminCampaignsQueue = adminProcedure("customers:write")
@@ -83,7 +83,7 @@ export const adminCampaignsQueue = adminProcedure("customers:write")
         "Queue a draft campaign: one outbox message per consented recipient. Needs approval.",
     }),
   )
-  .input(z.object({ publicId: z.string().min(1) }))
+  .input(z.object({ publicId: z.string().min(1).max(64) }))
   .output(z.object({ campaign: campaignSchema, queued: z.number().int() }))
 
 export const adminCampaignsDuplicate = adminProcedure("customers:write")
@@ -93,7 +93,7 @@ export const adminCampaignsDuplicate = adminProcedure("customers:write")
       summary: "Copy a campaign as a new draft with the same subject and body.",
     }),
   )
-  .input(z.object({ publicId: z.string().min(1) }))
+  .input(z.object({ publicId: z.string().min(1).max(64) }))
   .output(campaignSchema)
 
 export const adminCampaignsPreview = adminProcedure("customers:read")
@@ -104,7 +104,7 @@ export const adminCampaignsPreview = adminProcedure("customers:read")
         "Preview how many customers would receive a campaign and up to 10 sample addresses, using the queueing rule.",
     }),
   )
-  .input(z.object({ publicId: z.string().min(1) }))
+  .input(z.object({ publicId: z.string().min(1).max(64) }))
   .output(z.object({ count: z.number().int(), sample: z.array(z.string()) }))
 
 export const adminCampaigns = {

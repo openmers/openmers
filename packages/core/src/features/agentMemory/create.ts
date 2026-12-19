@@ -1,5 +1,6 @@
 import { agentMemories } from "@openmers/db"
-import { count, eq } from "drizzle-orm"
+import { count, eq, sql } from "drizzle-orm"
+import { guardedInsertStatement } from "../../platform"
 import { insertWithPublicId, PUBLIC_ID_PREFIXES } from "../ids"
 import type { AgentMemory, AgentMemoryCtx, AgentMemoryKind } from "./types"
 import {
@@ -31,12 +32,14 @@ export async function createAgentMemory(
       `a channel can keep at most ${AGENT_MEMORY_MAX_PER_CHANNEL} memory entries`,
     )
   }
+  const guard = sql`(SELECT count(*) FROM "agent_memories"
+    WHERE "channel_id" = ${ctx.channel.id}) < ${AGENT_MEMORY_MAX_PER_CHANNEL}`
   const publicId = await insertWithPublicId(
     ctx.platform,
     (id) => [
-      ctx.platform.db
-        .insert(agentMemories)
-        .values({
+      guardedInsertStatement(
+        agentMemories,
+        {
           publicId: id,
           channelId: ctx.channel.id,
           kind,
@@ -44,10 +47,22 @@ export async function createAgentMemory(
           createdBy: adminId,
           createdAt: ctx.now,
           updatedAt: ctx.now,
-        })
-        .toSQL(),
+        },
+        guard,
+      ),
     ],
     { prefix: PUBLIC_ID_PREFIXES.agent_memories },
   )
+  const [inserted] = await ctx.platform.db
+    .select({ id: agentMemories.id })
+    .from(agentMemories)
+    .where(eq(agentMemories.publicId, publicId))
+    .limit(1)
+  if (!inserted) {
+    throw new AgentMemoryError(
+      "LIMIT_REACHED",
+      `a channel can keep at most ${AGENT_MEMORY_MAX_PER_CHANNEL} memory entries`,
+    )
+  }
   return { publicId, kind, content, createdAt: ctx.now, updatedAt: ctx.now }
 }

@@ -97,7 +97,7 @@ export function AgentDraftsPage() {
         </Text>
       </div>
       {errors.length > 0 ? (
-        <Alert variant="error">
+        <Alert variant="error" role="alert">
           <ul className="flex flex-col gap-1">
             {errors.map((message) => (
               <li key={message}>

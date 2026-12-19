@@ -14,6 +14,13 @@ type Props = {
 
 export function AgentList({ items, onChanged }: Props) {
   const [editing, setEditing] = useState<string | null>(null)
+  if (items.length === 0) {
+    return (
+      <Text size="small" className="text-muted-foreground">
+        No agents yet.
+      </Text>
+    )
+  }
   return (
     <ul className="flex flex-col gap-2">
       {items.map((agent) => (

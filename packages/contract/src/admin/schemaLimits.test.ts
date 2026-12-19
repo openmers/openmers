@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { adminBackInStockDemand } from "./backInStock"
 import { collectionCreateInputSchema, collectionUpdateInputSchema } from "./collections"
+import { adminCampaigns } from "./emailCampaigns"
 import { adminFulfillmentsCreate } from "./fulfillments"
 import { adminRedirectsCreate } from "./redirects"
 import { adminReturnsReceive } from "./returns"
@@ -57,6 +58,24 @@ describe("admin contract bounds", () => {
     expect(schema.safeParse({ id: "ret_1", restock: [line] }).success).toBe(true)
     expect(schema.safeParse({ id: "ret_1", restock: Array(100).fill(line) }).success).toBe(true)
     expect(schema.safeParse({ id: "ret_1", restock: Array(101).fill(line) }).success).toBe(false)
+  })
+
+  it("email campaign public ids stay within 1 to 64 characters", () => {
+    const schemas = [
+      adminCampaigns.get,
+      adminCampaigns.update,
+      adminCampaigns.delete,
+      adminCampaigns.queue,
+      adminCampaigns.duplicate,
+      adminCampaigns.preview,
+    ]
+    for (const procedure of schemas) {
+      const input = procedure.inputSchema
+      expect(input.safeParse({ publicId: "cmp_1" }).success).toBe(true)
+      expect(input.safeParse({ publicId: "x".repeat(64) }).success).toBe(true)
+      expect(input.safeParse({ publicId: "" }).success).toBe(false)
+      expect(input.safeParse({ publicId: "x".repeat(65) }).success).toBe(false)
+    }
   })
 
   it("back-in-stock demand cursor stays within 1 to 512 characters", () => {

@@ -223,7 +223,7 @@ export function NotificationTemplateForm({
       {[save, preview, testSend].map(({ error, variables: failed }, index) =>
         error && failed === lang ? (
           // biome-ignore lint/suspicious/noArrayIndexKey: fixed list of three actions
-          <Alert key={index} variant="error">
+          <Alert key={index} variant="error" role="alert">
             {toApiError(error).message}
           </Alert>
         ) : null,

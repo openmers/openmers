@@ -4,7 +4,14 @@ import type { SkuLookup } from "../addMany/buildAddManyResult"
 
 export type ResolvedSku = SkuLookup & { publicId: string; product: unknown; variant: unknown }
 
-const json = (raw: unknown): unknown => (typeof raw === "string" ? JSON.parse(raw) : null)
+const json = (raw: unknown): unknown => {
+  if (typeof raw !== "string") return null
+  try {
+    return JSON.parse(raw)
+  } catch {
+    return null
+  }
+}
 
 /**
  * Sku → variants carrying it, with the same filters as a single add (variant and product not
