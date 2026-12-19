@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm"
+import { parseJsonOr } from "../../../lib/json"
 import { type AtomicStatement, type Storage, sqlStatement } from "../../../platform"
 import { imageView, type StoredImage } from "../../media"
 import type { CatalogIndexCtx } from "./shared"
@@ -37,7 +38,7 @@ export async function getProductView(
     getProductViewQuery({ channelId: ctx.channel.id, lang: ctx.lang, slug }),
   ])
   const data = rows[0]?.data
-  return typeof data === "string"
-    ? withImageUrls(ctx.platform.storage, JSON.parse(data) as View)
-    : null
+  // a corrupt row reads as missing (404) rather than a 500
+  const view = typeof data === "string" ? parseJsonOr<View | null>(data, null) : null
+  return view && typeof view === "object" ? withImageUrls(ctx.platform.storage, view) : null
 }

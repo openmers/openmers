@@ -17,10 +17,16 @@ export type AppSessionIssuerInput = {
  * channel's primary domain. The request `Host` header is never an input.
  */
 export function appSessionIssuer(input: AppSessionIssuerInput): string {
-  if (input.publicUrl?.trim()) return new URL(input.publicUrl).origin
-  const primary = input.channel.domains.find((domain) => domain.isPrimary)
-  if (!primary) {
-    throw new AppError("INVALID_APP_SESSION", "app session origin is not configured")
+  const notConfigured = () =>
+    new AppError("INVALID_APP_SESSION", "app session origin is not configured")
+  if (input.publicUrl?.trim()) {
+    try {
+      return new URL(input.publicUrl).origin
+    } catch {
+      throw notConfigured()
+    }
   }
+  const primary = input.channel.domains.find((domain) => domain.isPrimary)
+  if (!primary) throw notConfigured()
   return `https://${primary.domain}`
 }

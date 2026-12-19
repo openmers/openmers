@@ -1,0 +1,30 @@
+import { describe, expect, it } from "vitest"
+import { addressFields } from "./address"
+
+const base = { addressLine1: "Main St 1", city: "Istanbul", country: "TR" }
+const ok = (patch: Record<string, unknown>) =>
+  addressFields.safeParse({ ...base, ...patch }).success
+
+describe("addressFields", () => {
+  it("accepts and rejects postal codes", () => {
+    expect(ok({ postalCode: "34000" })).toBe(true)
+    expect(ok({ postalCode: "SW1A 1AA" })).toBe(true)
+    expect(ok({ postalCode: "1" })).toBe(false)
+    expect(ok({ postalCode: "-3400" })).toBe(false)
+  })
+
+  it("accepts E.164 phones only", () => {
+    expect(ok({ phone: "+905551112233" })).toBe(true)
+    expect(ok({ phone: "05551112233" })).toBe(false)
+    expect(ok({ phone: "+0123456789" })).toBe(false)
+  })
+
+  it("upper-cases the country", () => {
+    expect(addressFields.parse({ ...base, country: "tr" }).country).toBe("TR")
+  })
+
+  it("rejects a 51-character label", () => {
+    expect(ok({ label: "x".repeat(50) })).toBe(true)
+    expect(ok({ label: "x".repeat(51) })).toBe(false)
+  })
+})

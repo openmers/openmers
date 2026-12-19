@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm"
 import type { JobContext, JobHandler } from "../../../jobs/types"
+import { parseJsonOr } from "../../../lib/json"
 import { type Platform, sqlStatement } from "../../../platform"
 import type { PaymentMethod, PaymentRegistry } from "../registry/paymentMethods"
 import { PaymentError } from "../types"
@@ -10,8 +11,8 @@ import { auditReturnRefund } from "./returnRefundAudit"
 type Line = { orderLineId: number; quantity: number }
 
 /** `returns.lines` stores internal line ids as `order_line_id`; tolerate a parsed array too. */
-function storedLines(value: unknown): Line[] {
-  const raw = typeof value === "string" ? JSON.parse(value) : value
+export function storedLines(value: unknown): Line[] {
+  const raw = typeof value === "string" ? parseJsonOr(value, null) : value
   if (!Array.isArray(raw)) return []
   return raw.flatMap((entry) => {
     const orderLineId = Number((entry as { order_line_id?: unknown }).order_line_id)

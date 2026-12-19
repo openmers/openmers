@@ -1,5 +1,6 @@
 import { orders } from "@openmers/db"
 import { sql } from "drizzle-orm"
+import { parseJsonOr } from "../../../lib/json"
 import { type Platform, sqlStatement } from "../../../platform"
 import { allowAllScope, type CompiledScope, withScope } from "../../auth"
 import { getPricesQuery, resolvePrice } from "../../pricing"
@@ -16,9 +17,9 @@ export type LoadAmendmentInput = {
   scope?: CompiledScope
 }
 
-const asRecord = (value: unknown): Record<string, unknown> | null => {
+export const asRecord = (value: unknown): Record<string, unknown> | null => {
   if (value == null) return null
-  if (typeof value === "string") return JSON.parse(value) as Record<string, unknown>
+  if (typeof value === "string") return parseJsonOr<Record<string, unknown> | null>(value, null)
   return value as Record<string, unknown>
 }
 

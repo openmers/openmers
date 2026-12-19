@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm"
 import type { Ctx } from "../../../ctx"
 import { DomainError, registerDomainStatus } from "../../../errors"
+import { parseJsonOr } from "../../../lib/json"
 import type { Storage } from "../../../platform"
 import { type ImageView, imageView, type StoredImage } from "../../media"
 import type { StockBucket } from "../../stock"
@@ -49,16 +50,19 @@ export const pageSize = (limit: number | undefined) =>
 export const CARD_COLUMNS = sql.raw(`ci.product_public_id, ci.slug, ci.name, ci.sku, ci.thumb,
   ci.price_min, ci.price_max, ci.currency, ci.stock_bucket, ci.lead_time_days, ci.variant_id AS v`)
 
+// a corrupt thumb drops the image, not the whole listing
+function thumbOf(storage: Pick<Storage, "url">, raw: unknown): ImageView | null {
+  const image = typeof raw === "string" ? parseJsonOr<StoredImage | null>(raw, null) : null
+  return image ? imageView(storage, image) : null
+}
+
 export function toCard(storage: Pick<Storage, "url">, row: Record<string, unknown>): CatalogCard {
   return {
     product: row.product_public_id as string,
     slug: row.slug as string,
     name: row.name as string,
     sku: row.sku as string,
-    thumb:
-      typeof row.thumb === "string"
-        ? imageView(storage, JSON.parse(row.thumb) as StoredImage)
-        : null,
+    thumb: thumbOf(storage, row.thumb),
     priceMin: (row.price_min as number | null) ?? null,
     priceMax: (row.price_max as number | null) ?? null,
     currency: row.currency as string,

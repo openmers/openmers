@@ -1,4 +1,5 @@
 import { type SQL, sql } from "drizzle-orm"
+import { parseJsonOr } from "../../../lib/json"
 import { type AtomicStatement, affected, type Platform, sqlStatement } from "../../../platform"
 import { buildReleaseUsageStatements } from "../../promotions"
 import { releaseStatements, type StockLine } from "../../stock"
@@ -47,7 +48,8 @@ export function releaseReservationStatements(
   const to = opts.to ?? "released"
   const id = reservation.id
   const raw = reservation.snapshot
-  const snapshot = (typeof raw === "string" ? JSON.parse(raw) : raw) as {
+  // a corrupt snapshot releases no stock instead of failing the whole batch
+  const snapshot = (typeof raw === "string" ? parseJsonOr(raw, null) : raw) as {
     allocation?: StockLine[]
   }
   const allocation = snapshot?.allocation ?? []

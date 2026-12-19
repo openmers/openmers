@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm"
+import { parseJsonOr } from "../../../lib/json"
 import { type Platform, sqlStatement } from "../../../platform"
 import type { StockLine } from "../../stock"
 
@@ -94,7 +95,8 @@ export async function loadAmendmentFacts(
     ])
   const order = orderRows[0]
   if (!order) return null
-  const snapshot = order.snapshot == null ? {} : JSON.parse(String(order.snapshot))
+  // `?? {}` also covers a stored JSON `null`
+  const snapshot = (order.snapshot == null ? null : parseJsonOr(String(order.snapshot), {})) ?? {}
   return {
     orderId: Number(order.id),
     version: Number(order.updated_at),
