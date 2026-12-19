@@ -27,6 +27,7 @@ import {
   colorFieldErrors,
   isConflict,
   parseSettings,
+  sameSettings,
   serverErrorMessage,
   settingsText,
   type ThemeState,
@@ -42,8 +43,7 @@ export function ThemeSettingsEditor({ state, canWrite }: Props) {
   const themeId = state.theme?.id
   // Publishing keeps the stored draft, so only a draft that differs from the live copy is pending.
   const pending =
-    state.settings.draft !== null &&
-    JSON.stringify(state.settings.draft) !== JSON.stringify(state.settings.published)
+    state.settings.draft !== null && !sameSettings(state.settings.draft, state.settings.published)
   const canSave = canWrite && themeId !== undefined
   const refresh = () => queryClient.invalidateQueries({ queryKey: rpc.admin.themes.key() })
 

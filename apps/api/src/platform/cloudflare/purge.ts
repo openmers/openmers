@@ -1,4 +1,4 @@
-import type { Purge } from "@openmers/core"
+import { logError, type Purge } from "@openmers/core"
 import { type EdgeCacheStorage, edgeCacheKey, SEGMENT_PARAM } from "./edgeCache"
 
 export type PurgeOutcome = { ok: boolean; error?: unknown }
@@ -11,7 +11,7 @@ export type PurgeOptions = {
   edge?: EdgeCacheStorage
   /** Injected for tests; defaults to the global `fetch`. */
   fetch?: typeof fetch
-  /** Logged, never thrown; defaults to `console.error`. */
+  /** Logged, never thrown; defaults to `logError`. */
   log?: (message: string, error: unknown) => void
   /** Tags per REST call; Cloudflare's documented maximum. */
   maxTagsPerRequest?: number
@@ -58,7 +58,7 @@ export async function purgeTags(
   const unique = [...new Set(tags.map((t) => t.trim()).filter((t) => t.length > 0))]
   if (unique.length === 0) return { ok: true }
 
-  const log = opts.log ?? ((m, e) => console.error(m, e))
+  const log = opts.log ?? logError
   const urls = unique.filter(isAbsoluteUrl)
   const named = unique.filter((t) => !isAbsoluteUrl(t))
 

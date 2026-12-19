@@ -86,6 +86,21 @@ export function parseSettings(text: string): ParsedSettings {
   return { ok: true, value: parsed as Record<string, unknown> }
 }
 
+function sortedKeyJson(value: unknown): string {
+  if (value === null || typeof value !== "object") return JSON.stringify(value) ?? "null"
+  if (Array.isArray(value)) return `[${value.map(sortedKeyJson).join(",")}]`
+  const entries = Object.entries(value)
+    .filter(([, item]) => item !== undefined)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([key, item]) => `${JSON.stringify(key)}:${sortedKeyJson(item)}`)
+  return `{${entries.join(",")}}`
+}
+
+/** Settings are free-form JSON saved as typed, so key order alone must not count as a change. */
+export function sameSettings(a: unknown, b: unknown): boolean {
+  return sortedKeyJson(a) === sortedKeyJson(b)
+}
+
 /** A stable label for a build row; the contract has no display name. */
 export function buildLabel(build: ThemeBuild): string {
   return `${build.shellVersion} · ${build.commitSha.slice(0, 7)}`

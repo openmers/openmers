@@ -50,4 +50,32 @@ describe("createSmartGroup", () => {
     expect(updated.changed).toBe(true)
     expect((await list())[0]?.description).toBe("Second")
   })
+
+  it("treats a rule that differs only in key order as unchanged", async () => {
+    const s = await setup()
+    const ctx = {
+      platform: s.platform,
+      actor: { type: "admin", id: "1" },
+      requestId: "req",
+      now: NOW,
+    } as unknown as CustomerAdminCtx
+    const nested = {
+      any: [{ field: "country", op: "in", value: ["tr"] }],
+      all: [{ field: "orders_count", op: ">=", value: 1 }],
+    }
+    const created = await createSmartGroup(ctx, { name: "group", rule: nested })
+    // validateRule rebuilds groups as all/any and leaves in schema key order, so stored JSON is canonical.
+    const reordered = {
+      all: [{ value: 1, op: ">=", field: "orders_count" }],
+      any: [{ value: ["TR"], field: "country", op: "in" }],
+    }
+    const same = await updateSmartGroup(ctx, { groupPublicId: created.publicId, rule: reordered })
+    expect(same.changed).toBe(false)
+
+    const changed = await updateSmartGroup(ctx, {
+      groupPublicId: created.publicId,
+      rule: { all: [{ field: "orders_count", op: ">=", value: 2 }] },
+    })
+    expect(changed.changed).toBe(true)
+  })
 })

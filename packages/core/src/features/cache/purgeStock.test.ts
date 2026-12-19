@@ -37,6 +37,8 @@ describe("purgeStock", () => {
     }
     expect(await purgeStock(purge, "prd_02")).toBe(false)
     expect(warn).toHaveBeenCalledTimes(1)
-    expect(String(warn.mock.calls[0]?.[0])).toContain("product:prd_02")
+    expect(warn.mock.calls[0]).toEqual([
+      "stock cache purge failed (best effort): product:prd_02: Error: down",
+    ])
   })
 })

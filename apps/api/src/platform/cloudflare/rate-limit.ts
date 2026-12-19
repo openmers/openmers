@@ -1,10 +1,10 @@
-import type { RateLimit } from "@openmers/core"
+import { logError, type RateLimit } from "@openmers/core"
 import type { RateLimitBinding } from "./bindings"
 
 export type RateLimitOptions = {
   /** Seconds reported in `Retry-After` when the limiter refuses; the binding does not say. */
   windowSeconds?: number
-  /** Logged, never thrown; defaults to `console.error`. */
+  /** Logged, never thrown; defaults to `logError`. */
   log?: (message: string, error: unknown) => void
 }
 
@@ -20,7 +20,7 @@ export function createRateLimit(
   binding: RateLimitBinding | undefined,
   opts: RateLimitOptions = {},
 ): RateLimit {
-  const log = opts.log ?? ((m, e) => console.error(m, e))
+  const log = opts.log ?? logError
   const retryAfter = opts.windowSeconds ?? DEFAULT_WINDOW_SECONDS
 
   return async (key) => {

@@ -1,3 +1,4 @@
+import { errorReason } from "../../lib/errorReason"
 import type { Purge } from "../../platform"
 import { productTag } from "./tags"
 
@@ -10,7 +11,9 @@ export type PurgeStockOptions = {
 }
 
 function logFailure(failure: StockPurgeFailure): void {
-  console.warn(`stock cache purge failed (best effort): ${failure.tag}`, failure.error)
+  console.warn(
+    `stock cache purge failed (best effort): ${failure.tag}: ${errorReason(failure.error)}`,
+  )
 }
 
 /**

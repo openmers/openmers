@@ -5,7 +5,19 @@ import {
   isValidHexColor,
   parseSettings,
   readColorFields,
+  sameSettings,
 } from "./themeForm"
+
+describe("sameSettings", () => {
+  it("ignores key order at every depth but not array order or values", () => {
+    const a = { primaryColor: "#000", nav: { items: [1, 2], label: "x" } }
+    expect(sameSettings(a, { nav: { label: "x", items: [1, 2] }, primaryColor: "#000" })).toBe(true)
+    expect(sameSettings(a, { ...a, nav: { label: "x", items: [2, 1] } })).toBe(false)
+    expect(sameSettings(a, { ...a, primaryColor: "#111" })).toBe(false)
+    expect(sameSettings({ a: 1 }, { a: 1, b: 2 })).toBe(false)
+    expect(sameSettings({ a: 1 }, null)).toBe(false)
+  })
+})
 
 describe("theme color form mapping", () => {
   it("reads the four known color keys and ignores unknown keys", () => {

@@ -38,6 +38,16 @@ describe("createRateLimit", () => {
     expect(log).toHaveBeenCalledOnce()
   })
 
+  it("logs one formatted line, not the raw error object, by default", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined)
+    const { binding } = fakeLimiter(new Error("binding down"))
+    expect(await createRateLimit(binding)("key")).toEqual({ ok: true })
+    expect(error).toHaveBeenCalledOnce()
+    expect(error.mock.calls[0]).toHaveLength(1)
+    expect(typeof error.mock.calls[0]?.[0]).toBe("string")
+    error.mockRestore()
+  })
+
   it("passes every request when no binding is configured", async () => {
     expect(await createRateLimit(undefined)("key")).toEqual({ ok: true })
   })

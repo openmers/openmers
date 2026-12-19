@@ -1,5 +1,5 @@
 import type { Entitlements, Platform, Storage } from "@openmers/core"
-import { selfHostEntitlements } from "@openmers/core"
+import { logError, selfHostEntitlements } from "@openmers/core"
 import { d1Atomic, d1Batch } from "./cloudflare/atomic"
 import type {
   D1Binding,
@@ -48,7 +48,7 @@ export type CloudflarePlatformOptions = {
   kek?: string
   cacheTtlSeconds?: number
   rateLimitWindowSeconds?: number
-  /** Shared logger for adapters that swallow errors; defaults to `console.error`. */
+  /** Shared logger for adapters that swallow errors; defaults to `logError`. */
   log?: (message: string, error: unknown) => void
   /** Injected for tests (purge REST call); defaults to the global `fetch`. */
   fetch?: typeof fetch
@@ -89,7 +89,7 @@ export function createCloudflarePlatform(
   opts: CloudflarePlatformOptions = {},
 ): CloudflarePlatform {
   if (!env.DB) throw new Error("Cloudflare platform requires the D1 binding `DB`")
-  const log = opts.log ?? ((m, e) => console.error(m, e))
+  const log = opts.log ?? logError
   const d1 = createD1(env.DB, { bookmark: opts.bookmark })
 
   return {

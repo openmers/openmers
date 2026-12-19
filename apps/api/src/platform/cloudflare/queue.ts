@@ -1,4 +1,4 @@
-import type { Enqueue } from "@openmers/core"
+import { type Enqueue, logError } from "@openmers/core"
 import type { QueueBinding, WaitUntil } from "./bindings"
 
 export type EnqueueOptions = {
@@ -8,7 +8,7 @@ export type EnqueueOptions = {
   waitUntil?: WaitUntil
   /** Consumer tick used with `waitUntil` when no queue is bound (one batch per nudge). */
   run?: () => Promise<void>
-  /** Logged, never thrown; defaults to `console.error`. */
+  /** Logged, never thrown; defaults to `logError`. */
   log?: (message: string, error: unknown) => void
 }
 
@@ -20,7 +20,7 @@ export type EnqueueOptions = {
  * sweep (or the self-host poller) picks the row up later.
  */
 export function createEnqueue(opts: EnqueueOptions = {}): Enqueue {
-  const log = opts.log ?? ((m, e) => console.error(m, e))
+  const log = opts.log ?? logError
 
   return async (job) => {
     if (opts.queue) {

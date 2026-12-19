@@ -1,4 +1,9 @@
-import { API_KEY_DISPLAY_PREFIX_LENGTH, isBlockedAddress, type Platform } from "@openmers/core"
+import {
+  API_KEY_DISPLAY_PREFIX_LENGTH,
+  isBlockedAddress,
+  logError,
+  type Platform,
+} from "@openmers/core"
 import type { MiddlewareHandler } from "hono"
 import type { AppEnv } from "../http/env"
 import { apiError } from "../http/errors"
@@ -53,7 +58,7 @@ export function clientOf(
 
 export type RateLimitOptions = {
   platform: Pick<Platform, "rateLimit">
-  /** Limiter error; defaults to `console.error`. */
+  /** Limiter error; defaults to `logError`. */
   log?: (message: string, error: unknown) => void
   /** Cloudflare sits in front of a Node server: take `cf-connecting-ip` from any peer. */
   behindCloudflare?: boolean
@@ -68,7 +73,7 @@ export type RateLimitOptions = {
  * channel middleware.
  */
 export function rateLimit(opts: RateLimitOptions): MiddlewareHandler<AppEnv> {
-  const log = opts.log ?? ((m, e) => console.error(m, e))
+  const log = opts.log ?? logError
   return async (c, next) => {
     if (c.req.path.startsWith(WEBHOOK_PREFIX)) return next()
     const group = routeGroup(c.req.path)
