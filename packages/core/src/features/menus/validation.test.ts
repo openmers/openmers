@@ -32,6 +32,22 @@ describe("menu validation", () => {
     ).not.toThrow()
   })
 
+  it("rejects site paths with backslashes or control characters", () => {
+    const check = (target: string) => () =>
+      flattenMenuItems([{ label: "a", targetType: "url", target }])
+    for (const target of [
+      "/\\evil.com",
+      "/\t/evil.com",
+      "/a\n/b",
+      "/a b",
+      "//evil.com",
+      "javascript:x",
+    ]) {
+      expect(check(target)).toThrow(expect.objectContaining({ code: "INVALID_INPUT" }))
+    }
+    for (const target of ["/ok/path", "https://ok.example"]) expect(check(target)).not.toThrow()
+  })
+
   it("rejects empty and 121-character labels", () => {
     expect(() => flattenMenuItems([item("   ")])).toThrow(/label/)
     expect(() => flattenMenuItems([item("x".repeat(121))])).toThrow(/label/)

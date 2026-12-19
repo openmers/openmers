@@ -11,7 +11,22 @@ import {
   previewCampaignRecipients,
   queueCampaign,
   updateCampaign,
+  validateCampaignFields,
 } from "./index"
+
+describe("validateCampaignFields body", () => {
+  it("sanitises the body and rejects one that sanitises to empty", () => {
+    const { body } = validateCampaignFields({
+      body: '<a href="javascript:x()">a</a><script>1</script><p>ok</p>',
+    })
+    expect(body).toContain("<p>ok</p>")
+    expect(body).not.toContain("javascript:")
+    expect(body).not.toContain("<script")
+    expect(() => validateCampaignFields({ body: "<script>1</script>" })).toThrow(
+      expect.objectContaining({ code: "INVALID_INPUT" }),
+    )
+  })
+})
 
 function grantMarketing(s: Awaited<ReturnType<typeof setup>>, customerId: number) {
   s.conn

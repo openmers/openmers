@@ -66,6 +66,19 @@ describe("toMenuLinks", () => {
     ])
   })
 
+  it("drops site paths with backslashes or control characters", () => {
+    const hrefs = [
+      "/\\evil.com",
+      "/\t/evil.com",
+      "/ok/path",
+      "//evil.com",
+      "https://ok.example",
+      "javascript:x",
+    ]
+    const links = toMenuLinks(hrefs.map((href) => item("L", href)))
+    expect(links.map((link) => link.href)).toEqual(["/ok/path", "https://ok.example"])
+  })
+
   it("caps rendering at two levels", () => {
     const links = toMenuLinks([
       item("Top", "/top", [item("Child", "/child", [item("Grandchild", "/grandchild")])]),

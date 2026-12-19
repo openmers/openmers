@@ -37,7 +37,8 @@ export function normalizeMenuTitle(title: string): string {
 /** Absolute http(s) or a site-relative path; `javascript:` and other schemes are rejected. */
 function isAllowedUrl(value: string): boolean {
   if (value.startsWith("https://") || value.startsWith("http://")) return true
-  return value.startsWith("/") && !value.startsWith("//")
+  // Browsers read "\" as "/" and strip tab/newline, so "/\evil.com" would turn protocol-relative.
+  return value.startsWith("/") && !value.startsWith("//") && !/[\\\s\p{Cc}]/u.test(value)
 }
 
 function normalizeTarget(targetType: MenuTargetType, target: string): string {

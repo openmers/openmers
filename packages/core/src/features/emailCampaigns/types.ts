@@ -1,4 +1,5 @@
 import { DomainError, registerDomainStatus } from "../../errors"
+import { sanitizeHtml } from "../../lib/sanitize"
 import type { Platform } from "../../platform"
 
 export type EmailCampaignStatus = "draft" | "queued" | "sent"
@@ -58,7 +59,7 @@ export function validateCampaignFields(input: { name?: string; subject?: string;
     out.subject = value
   }
   if (input.body !== undefined) {
-    const value = input.body.trim()
+    const value = sanitizeHtml(input.body).trim()
     if (value.length === 0) throw new EmailCampaignError("INVALID_INPUT", "body is required")
     if (value.length > CAMPAIGN_LIMITS.body)
       throw new EmailCampaignError("INVALID_INPUT", "body is too long")

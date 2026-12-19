@@ -12,7 +12,8 @@ const emptyMenus = (): Menus => ({ main: [], footer: [] })
 /** Keep http(s) and single-slash site paths; drop protocol-relative and every other scheme. */
 export function isSafeMenuHref(href: string): boolean {
   if (/^https?:\/\//i.test(href)) return true
-  return href.startsWith("/") && !href.startsWith("//")
+  // Browsers read "\" as "/" and strip tab/newline, so "/\evil.com" would turn protocol-relative.
+  return href.startsWith("/") && !href.startsWith("//") && !/[\\\s\p{Cc}]/u.test(href)
 }
 
 /** Pure projection: drops unsafe hrefs and caps rendering at two levels (top level + children). */
