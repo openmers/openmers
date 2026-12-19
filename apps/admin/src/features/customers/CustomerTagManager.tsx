@@ -80,6 +80,7 @@ export function CustomerTagManager() {
                 </Text>
                 <Input
                   aria-label="New tag name"
+                  maxLength={40}
                   placeholder="e.g. vip"
                   value={renaming.to}
                   onChange={(event) => setRenaming({ ...renaming, to: event.target.value })}

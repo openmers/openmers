@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { me, mockApi } from "../../test/http"
+import { ApiFail, me, mockApi } from "../../test/http"
 import { renderApp } from "../../test/renderApp"
 
 afterEach(() => vi.unstubAllGlobals())
@@ -123,6 +123,23 @@ describe("AdminsPage", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Email is required.")
     expect(screen.getByLabelText("Email")).toHaveAttribute("aria-describedby", "invite-email-error")
+  })
+
+  it("surfaces role and channel load failures and blocks sending", async () => {
+    const rolesError = () => {
+      throw new ApiFail("INTERNAL", 500)
+    }
+    mockApi({
+      ...handlers(["admins:read", "admins:write", "roles:read", "channels:read"]),
+      "admin.roles.list": rolesError,
+      "admin.channels.list": rolesError,
+    })
+    const user = userEvent.setup()
+    renderApp("/settings/admins?embedded=1")
+
+    await user.click(await screen.findByRole("button", { name: "Invite admin" }))
+    expect(await screen.findByText("Something went wrong on the server.")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Send invite" })).toBeDisabled()
   })
 
   it("links assignment errors to the role pickers", async () => {

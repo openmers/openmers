@@ -70,6 +70,7 @@ export function CustomerTags({
         <div className="flex items-end gap-2">
           <Input
             aria-label="New tag"
+            maxLength={40}
             placeholder="e.g. vip"
             value={draft}
             onChange={(event) => setDraft(event.target.value)}

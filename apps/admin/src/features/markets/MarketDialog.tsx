@@ -88,9 +88,15 @@ export function MarketDialog({
                 id="market-name"
                 maxLength={MARKET_NAME_MAX_LENGTH}
                 value={values.name}
+                aria-invalid={errors.name ? true : undefined}
+                aria-describedby={errors.name ? "market-name-error" : undefined}
                 onChange={(e) => update("name", e.target.value)}
               />
-              {errors.name ? <Hint variant="error">{errors.name}</Hint> : null}
+              {errors.name ? (
+                <Hint id="market-name-error" variant="error" role="alert">
+                  {errors.name}
+                </Hint>
+              ) : null}
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-1">
@@ -99,9 +105,15 @@ export function MarketDialog({
                   id="market-currency"
                   placeholder="EUR"
                   value={values.currency}
+                  aria-invalid={errors.currency ? true : undefined}
+                  aria-describedby={errors.currency ? "market-currency-error" : undefined}
                   onChange={(e) => update("currency", e.target.value.toUpperCase())}
                 />
-                {errors.currency ? <Hint variant="error">{errors.currency}</Hint> : null}
+                {errors.currency ? (
+                  <Hint id="market-currency-error" variant="error" role="alert">
+                    {errors.currency}
+                  </Hint>
+                ) : null}
               </div>
               <div className="flex flex-col gap-1">
                 <Label htmlFor="market-lang">Language</Label>
@@ -110,9 +122,15 @@ export function MarketDialog({
                   placeholder="de"
                   maxLength={MARKET_LANG_MAX_LENGTH}
                   value={values.lang}
+                  aria-invalid={errors.lang ? true : undefined}
+                  aria-describedby={errors.lang ? "market-lang-error" : undefined}
                   onChange={(e) => update("lang", e.target.value)}
                 />
-                {errors.lang ? <Hint variant="error">{errors.lang}</Hint> : null}
+                {errors.lang ? (
+                  <Hint id="market-lang-error" variant="error" role="alert">
+                    {errors.lang}
+                  </Hint>
+                ) : null}
               </div>
             </div>
             <div className="flex flex-col gap-1">
@@ -123,9 +141,15 @@ export function MarketDialog({
                 min={0}
                 max={MARKET_POSITION_MAX}
                 value={values.position}
+                aria-invalid={errors.position ? true : undefined}
+                aria-describedby={errors.position ? "market-position-error" : undefined}
                 onChange={(e) => update("position", e.target.value)}
               />
-              {errors.position ? <Hint variant="error">{errors.position}</Hint> : null}
+              {errors.position ? (
+                <Hint id="market-position-error" variant="error" role="alert">
+                  {errors.position}
+                </Hint>
+              ) : null}
             </div>
             <div className="flex items-center gap-2">
               <Switch

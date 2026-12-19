@@ -40,7 +40,9 @@ describe("CustomerTagManager", () => {
 
     await user.click(await screen.findByRole("button", { name: "Manage tags" }))
     await user.click(await screen.findByRole("button", { name: "Rename or merge vip" }))
-    await user.type(screen.getByRole("textbox", { name: "New tag name" }), "priority")
+    const input = screen.getByRole("textbox", { name: "New tag name" })
+    expect(input).toHaveAttribute("maxLength", "40")
+    await user.type(input, "priority")
     await user.click(screen.getByRole("button", { name: "Rename tag" }))
 
     await waitFor(() =>

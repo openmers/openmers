@@ -142,7 +142,9 @@ describe("RedirectsPage", () => {
     const user = userEvent.setup()
     renderApp("/settings/redirects?embedded=1")
 
-    await user.type(await screen.findByLabelText("From"), "/from")
+    expect(await screen.findByLabelText("From")).toHaveAttribute("maxLength", "500")
+    expect(screen.getByLabelText("To")).toHaveAttribute("maxLength", "500")
+    await user.type(screen.getByLabelText("From"), "/from")
     await user.type(screen.getByLabelText("To"), "/to")
     await user.click(screen.getByRole("button", { name: "Add" }))
     await waitFor(() =>

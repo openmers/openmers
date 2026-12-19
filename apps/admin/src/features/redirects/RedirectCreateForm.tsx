@@ -44,6 +44,7 @@ export function RedirectCreateForm({
             <Label htmlFor="fromPath">From</Label>
             <Input
               id="fromPath"
+              maxLength={500}
               placeholder="/old-path"
               value={values.fromPath}
               disabled={!canSave}
@@ -54,6 +55,7 @@ export function RedirectCreateForm({
             <Label htmlFor="toPath">To</Label>
             <Input
               id="toPath"
+              maxLength={500}
               placeholder="/new-path"
               value={values.toPath}
               disabled={!canSave}

@@ -9,13 +9,10 @@ import {
   FocusModalFooter,
   FocusModalHeader,
   FocusModalTitle,
-  Input,
-  Label,
-  Textarea,
   toast,
 } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { type FormEvent, useState } from "react"
+import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import type { Campaign } from "./CampaignsPage"
@@ -129,94 +126,5 @@ export function QueueButton({ campaign }: { campaign: Campaign }) {
         </FocusModalContent>
       </FocusModal>
     </>
-  )
-}
-
-export function CampaignDialog({
-  campaign,
-  onClose,
-}: {
-  campaign: Campaign | null
-  onClose: () => void
-}) {
-  const queryClient = useQueryClient()
-  const [name, setName] = useState(campaign?.name ?? "")
-  const [subject, setSubject] = useState(campaign?.subject ?? "")
-  const [body, setBody] = useState(campaign?.body ?? "")
-  const valid = name.trim().length > 0 && subject.trim().length > 0 && body.trim().length > 0
-  const save = useMutation({
-    mutationFn: () =>
-      campaign
-        ? rpc.admin.campaigns.update({
-            publicId: campaign.publicId,
-            name: name.trim(),
-            subject: subject.trim(),
-            body: body.trim(),
-          })
-        : rpc.admin.campaigns.create({
-            name: name.trim(),
-            subject: subject.trim(),
-            body: body.trim(),
-          }),
-    onSuccess: () => {
-      toast.success(campaign ? "Campaign saved" : "Campaign created")
-      void queryClient.invalidateQueries({ queryKey: rpc.admin.campaigns.key() })
-      onClose()
-    },
-  })
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (valid) save.mutate()
-  }
-
-  return (
-    <FocusModal open onOpenChange={(next) => (next ? undefined : onClose())}>
-      <FocusModalContent>
-        <form onSubmit={submit} noValidate>
-          <FocusModalHeader>
-            <FocusModalTitle>{campaign ? "Edit campaign" : "New campaign"}</FocusModalTitle>
-          </FocusModalHeader>
-          <FocusModalBody className="flex flex-col gap-3">
-            {save.error ? <Alert variant="error">{toApiError(save.error).message}</Alert> : null}
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="campaign-name">Name</Label>
-              <Input
-                id="campaign-name"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-              />
-            </div>
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="campaign-subject">Subject</Label>
-              <Input
-                id="campaign-subject"
-                value={subject}
-                onChange={(event) => setSubject(event.target.value)}
-              />
-            </div>
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="campaign-body">Body</Label>
-              <Textarea
-                id="campaign-body"
-                rows={8}
-                value={body}
-                onChange={(event) => setBody(event.target.value)}
-              />
-            </div>
-          </FocusModalBody>
-          <FocusModalFooter>
-            <FocusModalClose asChild>
-              <Button type="button" variant="secondary" disabled={save.isPending}>
-                Cancel
-              </Button>
-            </FocusModalClose>
-            <Button type="submit" isLoading={save.isPending} disabled={!valid}>
-              Save
-            </Button>
-          </FocusModalFooter>
-        </form>
-      </FocusModalContent>
-    </FocusModal>
   )
 }

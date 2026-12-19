@@ -1,4 +1,5 @@
 import { screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { ApiFail, me, mockApi } from "../../test/http"
 import { renderApp } from "../../test/renderApp"
@@ -34,6 +35,27 @@ describe("MarketsPage", () => {
     renderApp("/settings/markets?embedded=1")
     expect(await screen.findByText("Germany")).toBeInTheDocument()
     expect(screen.getByText("3 variants priced in EUR")).toBeInTheDocument()
+  })
+
+  it("links market validation errors to their inputs", async () => {
+    mockApi({
+      "admin.me": me(["settings:read", "settings:write"]),
+      "admin.markets.list": () => [],
+    })
+    const user = userEvent.setup()
+    renderApp("/settings/markets?embedded=1")
+
+    await user.click(await screen.findByRole("button", { name: "New market" }))
+    await user.click(screen.getByRole("button", { name: "Save" }))
+
+    const labels = { name: "Name", currency: "Currency", lang: "Language" }
+    for (const [field, label] of Object.entries(labels)) {
+      const input = screen.getByLabelText(label)
+      expect(input).toHaveAttribute("aria-invalid", "true")
+      expect(input).toHaveAttribute("aria-describedby", `market-${field}-error`)
+      const hint = document.getElementById(`market-${field}-error`)
+      expect(hint).toHaveAttribute("role", "alert")
+    }
   })
 
   it("shows the error alert when listing fails", async () => {

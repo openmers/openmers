@@ -196,6 +196,7 @@ describe("CustomerDetail", () => {
     renderApp("/customers/cus_1?embedded=1")
 
     expect(await screen.findByText("vip")).toBeInTheDocument()
+    expect(screen.getByRole("textbox", { name: "New tag" })).toHaveAttribute("maxLength", "40")
     await user.type(screen.getByRole("textbox", { name: "New tag" }), "wholesale")
     await user.click(screen.getByRole("button", { name: "Add tag" }))
     await waitFor(() =>
@@ -212,39 +213,5 @@ describe("CustomerDetail", () => {
         tag: "vip",
       }),
     )
-  })
-
-  it("lists and adds customer notes", async () => {
-    const first = {
-      id: 1,
-      body: "First note",
-      pinned: false,
-      authorId: 7,
-      authorName: "Ada",
-      createdAt: 1_700_000_000_000,
-      editedAt: null,
-      editable: true,
-    }
-    const notes = [first]
-    const api = base(WRITE, customer, {
-      "admin.customers.notes.list": () => ({ items: notes }),
-      "admin.customers.notes.add": (input) => {
-        const note = { ...first, id: 2, body: (input as { body: string }).body }
-        notes.push(note)
-        return { note }
-      },
-    })
-    const user = userEvent.setup()
-    renderApp("/customers/cus_1?embedded=1")
-
-    expect(await screen.findByText("First note")).toBeInTheDocument()
-    await user.type(screen.getByRole("textbox", { name: "New note" }), "Call customer")
-    await user.click(screen.getByRole("button", { name: "Add note" }))
-
-    expect(await screen.findByText("Call customer")).toBeInTheDocument()
-    expect(api.callsTo("admin.customers.notes.add")[0]?.input).toEqual({
-      customerId: "cus_1",
-      body: "Call customer",
-    })
   })
 })

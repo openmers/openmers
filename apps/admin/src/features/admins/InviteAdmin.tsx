@@ -44,6 +44,8 @@ export function InviteAdmin() {
     ...rpc.admin.channels.list.queryOptions(),
     enabled: open && can("channels:read"),
   })
+  const queryError =
+    roles.error || channels.error ? toApiError(roles.error ?? channels.error).message : undefined
 
   const create = useMutation({
     mutationFn: (input: InviteInput) => rpc.admin.invites.create(input),
@@ -105,6 +107,7 @@ export function InviteAdmin() {
               <FocusModalDescription>
                 The invitee sets their first password from the emailed link.
               </FocusModalDescription>
+              {queryError ? <Alert variant="error">{queryError}</Alert> : null}
               {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
 
               <div className="flex flex-col gap-1">
@@ -193,7 +196,7 @@ export function InviteAdmin() {
                   Cancel
                 </Button>
               </FocusModalClose>
-              <Button type="submit" isLoading={create.isPending}>
+              <Button type="submit" isLoading={create.isPending} disabled={Boolean(queryError)}>
                 Send invite
               </Button>
             </FocusModalFooter>

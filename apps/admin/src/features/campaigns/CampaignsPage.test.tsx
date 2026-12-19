@@ -57,6 +57,30 @@ describe("CampaignsPage", () => {
     )
   })
 
+  it("caps campaign fields and explains missing values", async () => {
+    mockApi({
+      "admin.me": me(["customers:read", "customers:write"]),
+      "admin.campaigns.list": () => ({ items: [] }),
+    })
+    const user = userEvent.setup()
+    renderApp("/campaigns?embedded=1")
+
+    await user.click(await screen.findByRole("button", { name: "New campaign" }))
+    expect(screen.getByLabelText("Name")).toHaveAttribute("maxLength", "200")
+    expect(screen.getByLabelText("Subject")).toHaveAttribute("maxLength", "200")
+    expect(screen.getByLabelText("Body")).toHaveAttribute("maxLength", "100000")
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled()
+    expect(screen.queryAllByRole("alert")).toHaveLength(0)
+    expect(screen.getByLabelText("Name")).not.toHaveAttribute("aria-describedby")
+
+    await user.click(screen.getByLabelText("Name"))
+    await user.tab()
+    expect(screen.getByRole("alert")).toHaveTextContent("Name is required.")
+    expect(screen.getByLabelText("Name")).toHaveAttribute("aria-describedby", "campaign-name-error")
+    expect(screen.getByLabelText("Name")).toHaveAttribute("aria-invalid", "true")
+    expect(screen.queryAllByRole("alert")).toHaveLength(1)
+  })
+
   it("keeps the search input mounted and focused while results reload", async () => {
     let release: (() => void) | undefined
     const pending = new Promise<void>((resolve) => {
