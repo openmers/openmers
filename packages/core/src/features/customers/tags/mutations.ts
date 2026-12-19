@@ -1,13 +1,19 @@
 import { customerChannels, customerTags } from "@openmers/db"
 import { type SQL, sql } from "drizzle-orm"
 import type { CtxActor } from "../../../ctx"
-import { type AtomicStatement, type Platform, sqlStatement } from "../../../platform"
+import {
+  type AtomicStatement,
+  affected,
+  guardedInsertStatement,
+  type Platform,
+  sqlStatement,
+} from "../../../platform"
 import { auditStatement } from "../../audit"
 import { auditActorOf } from "../account/auditActor"
 import { loadScopedCustomer } from "../admin/scope"
 import { CustomerError } from "../types"
 import { CUSTOMER_TAG_LIMIT, normalizeTag } from "./normalize"
-import { countCustomerTags, hasCustomerTag } from "./read"
+import { hasCustomerTag } from "./read"
 
 export type CustomerTagCtx = {
   platform: Pick<Platform, "atomic" | "batch" | "db">
@@ -67,18 +73,20 @@ export async function addCustomerTag(
   const customer = await resolveCustomer(ctx, input.customerPublicId)
   const tag = normalizeTag(input.tag)
   if (await hasCustomerTag(ctx.platform, customer.id, tag)) return { added: false }
-  if ((await countCustomerTags(ctx.platform, customer.id)) >= CUSTOMER_TAG_LIMIT) {
-    throw new CustomerError(
-      "LIMIT_EXCEEDED",
-      `a customer may have at most ${CUSTOMER_TAG_LIMIT} tags`,
-    )
-  }
-  await ctx.platform.atomic([
-    sqlStatement(sql`INSERT INTO "customer_tags" ("customer_id", "tag") VALUES (${customer.id}, ${tag})
-      ON CONFLICT ("customer_id", "tag") DO NOTHING`),
-    audit(ctx, "customers:tag.add", input.customerPublicId, { tag }),
+  const guard = sql`(SELECT count(*) FROM ${customerTags}
+    WHERE ${customerTags.customerId} = ${customer.id}) < ${CUSTOMER_TAG_LIMIT}
+    AND NOT EXISTS (SELECT 1 FROM ${customerTags}
+      WHERE ${customerTags.customerId} = ${customer.id} AND ${customerTags.tag} = ${tag})`
+  const result = await ctx.platform.atomic([
+    audit(ctx, "customers:tag.add", input.customerPublicId, { tag }, guard),
+    guardedInsertStatement(customerTags, { customerId: customer.id, tag }, guard),
   ])
-  return { added: true }
+  if (affected(result, 1)) return { added: true }
+  if (await hasCustomerTag(ctx.platform, customer.id, tag)) return { added: false }
+  throw new CustomerError(
+    "LIMIT_EXCEEDED",
+    `a customer may have at most ${CUSTOMER_TAG_LIMIT} tags`,
+  )
 }
 
 export type RemoveCustomerTagInput = Scope & { tag: string }

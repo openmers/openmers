@@ -1,11 +1,16 @@
 import { orders, orderTags } from "@openmers/db"
 import { type SQL, sql } from "drizzle-orm"
-import { type AtomicStatement, sqlStatement } from "../../../platform"
+import {
+  type AtomicStatement,
+  affected,
+  guardedInsertStatement,
+  sqlStatement,
+} from "../../../platform"
 import { auditStatement } from "../../audit"
 import { allowAllScope, type CompiledScope, withScope } from "../../auth"
 import { auditActorOf } from "../../customers/account/auditActor"
 import { normalizeOrderTag, ORDER_TAG_LIMIT } from "./normalize"
-import { countOrderTags, hasOrderTag } from "./read"
+import { hasOrderTag } from "./read"
 import { type OrderTagCtx, OrderTagError } from "./types"
 
 type Scope = { orderPublicId: string; scope?: CompiledScope }
@@ -60,16 +65,17 @@ export async function addOrderTag(
   const orderId = await resolveOrderId(ctx, input)
   const tag = normalizeOrderTag(input.tag)
   if (await hasOrderTag(ctx.platform, orderId, tag)) return { added: false }
-  if ((await countOrderTags(ctx.platform, orderId)) >= ORDER_TAG_LIMIT) {
-    throw new OrderTagError("LIMIT_EXCEEDED", `an order may have at most ${ORDER_TAG_LIMIT} tags`)
-  }
-  await ctx.platform.atomic([
-    sqlStatement(sql`INSERT INTO ${orderTags} ("order_id", "tag", "created_at")
-      VALUES (${orderId}, ${tag}, ${ctx.now})
-      ON CONFLICT ("order_id", "tag") DO NOTHING`),
-    audit(ctx, "orders:tag.add", input.orderPublicId, { tag }),
+  const guard = sql`(SELECT count(*) FROM ${orderTags}
+    WHERE ${orderTags.orderId} = ${orderId}) < ${ORDER_TAG_LIMIT}
+    AND NOT EXISTS (SELECT 1 FROM ${orderTags}
+      WHERE ${orderTags.orderId} = ${orderId} AND ${orderTags.tag} = ${tag})`
+  const result = await ctx.platform.atomic([
+    audit(ctx, "orders:tag.add", input.orderPublicId, { tag }, guard),
+    guardedInsertStatement(orderTags, { orderId, tag, createdAt: ctx.now }, guard),
   ])
-  return { added: true }
+  if (affected(result, 1)) return { added: true }
+  if (await hasOrderTag(ctx.platform, orderId, tag)) return { added: false }
+  throw new OrderTagError("LIMIT_EXCEEDED", `an order may have at most ${ORDER_TAG_LIMIT} tags`)
 }
 
 export type RemoveOrderTagInput = Scope & { tag: string }

@@ -9,7 +9,6 @@ import { listOrderTags } from "./read"
 import { OrderTagError } from "./types"
 
 const NOW = 1_700_000_000_000
-type Platform = ReturnType<typeof sqlitePlatform>
 
 async function setup() {
   const conn = openTestDb()
@@ -118,6 +117,37 @@ describe("order tags", () => {
     await expect(
       addOrderTag(ctx, { orderPublicId: "ord_otag_a", tag: "   " }),
     ).rejects.toMatchObject({ code: "INVALID_INPUT" })
+  })
+
+  it("keeps the tag cap when a row is added between the check and the insert", async () => {
+    const { conn, ctx } = await setup()
+    const orderId = Number(
+      conn.prepare("SELECT id FROM orders WHERE public_id = 'ord_otag_a'").pluck().get(),
+    )
+    const insert = conn.prepare(
+      "INSERT INTO order_tags (order_id, tag, created_at) VALUES (?, ?, ?)",
+    )
+    for (let i = 0; i < ORDER_TAG_LIMIT - 1; i += 1) insert.run(orderId, `s${i}`, NOW)
+    let injected = false
+    const racing = {
+      ...ctx,
+      platform: {
+        ...ctx.platform,
+        atomic: async (statements: Parameters<typeof ctx.platform.atomic>[0]) => {
+          if (!injected) {
+            injected = true
+            insert.run(orderId, "racer", NOW)
+          }
+          return ctx.platform.atomic(statements)
+        },
+      },
+    }
+    await expect(
+      addOrderTag(racing, { orderPublicId: "ord_otag_a", tag: "overflow" }),
+    ).rejects.toMatchObject({ code: "LIMIT_EXCEEDED" })
+    expect(
+      conn.prepare("SELECT count(*) FROM order_tags WHERE order_id = ?").pluck().get(orderId),
+    ).toBe(ORDER_TAG_LIMIT)
   })
 
   it("treats an order outside the channel as NOT_FOUND", async () => {

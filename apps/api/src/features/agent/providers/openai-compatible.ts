@@ -36,7 +36,14 @@ async function* sseData(body: ReadableStream<Uint8Array>): AsyncGenerator<Chunk>
       if (!line.startsWith("data:")) continue
       const data = line.slice(5).trim()
       if (data === "[DONE]") return
-      yield JSON.parse(data) as Chunk
+      let chunk: unknown
+      try {
+        chunk = JSON.parse(data)
+      } catch {
+        continue
+      }
+      if (!chunk || typeof chunk !== "object" || Array.isArray(chunk)) continue
+      yield chunk as Chunk
     }
   }
 }

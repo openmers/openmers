@@ -2,7 +2,7 @@ import type { ShippingTotals, TotalsLine } from "../../cart"
 import type { LegalPageVersions } from "../../pages"
 import type { Adjustment, PromotionResult } from "../../promotions"
 import type { StockLine } from "../../stock"
-import type { StoreCreditSnapshot } from "../types"
+import { CheckoutError, type StoreCreditSnapshot } from "../types"
 
 /** The parts of the reservation snapshot (`buildSnapshot`) settlement reads. */
 export type SettleSnapshot = {
@@ -47,7 +47,18 @@ function parseStoreCredit(raw: unknown): StoreCreditSnapshot | null {
 }
 
 export function parseSnapshot(raw: unknown): SettleSnapshot {
-  const s = (typeof raw === "string" ? JSON.parse(raw) : raw) as Partial<SettleSnapshot>
+  let value = raw
+  if (typeof raw === "string") {
+    try {
+      value = JSON.parse(raw)
+    } catch {
+      throw new CheckoutError("INVALID_INPUT", "reservation snapshot is malformed JSON")
+    }
+  }
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new CheckoutError("INVALID_INPUT", "reservation snapshot must be a JSON object")
+  }
+  const s = value as Partial<SettleSnapshot>
   return {
     currency: String(s.currency),
     customerId: s.customerId ?? null,

@@ -48,6 +48,7 @@ export function ProductTranslationFields({
               <Input
                 id={`name-${item.lang}`}
                 value={item.name}
+                maxLength={300}
                 aria-invalid={errors.translations ? true : undefined}
                 aria-describedby={errors.translations ? "translations-error" : undefined}
                 onChange={(event) =>
@@ -60,6 +61,7 @@ export function ProductTranslationFields({
               <Input
                 id={`slug-${item.lang}`}
                 value={item.slug}
+                maxLength={200}
                 onChange={(event) =>
                   renameTranslation(values, onChange, index, { slug: event.target.value })
                 }
@@ -108,6 +110,7 @@ export function ProductSeoFields({
         <Input
           id={`seoTitle-${item.lang}`}
           value={item.seoTitle}
+          maxLength={200}
           onChange={(event) =>
             renameTranslation(values, onChange, index, { seoTitle: event.target.value })
           }
@@ -118,6 +121,7 @@ export function ProductSeoFields({
         <Input
           id={`seoDescription-${item.lang}`}
           value={item.seoDescription}
+          maxLength={500}
           onChange={(event) =>
             renameTranslation(values, onChange, index, { seoDescription: event.target.value })
           }

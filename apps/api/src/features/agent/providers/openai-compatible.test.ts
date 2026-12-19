@@ -86,6 +86,36 @@ describe("openai-compatible provider", () => {
     expect(body.messages).toEqual([{ role: "system", content: "sys" }, ...history])
   })
 
+  it("skips malformed SSE data chunks", async () => {
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(
+          new TextEncoder().encode(
+            'data: {bad json}\ndata: {"choices":[{"delta":{"content":"ok"}}]}\ndata: [DONE]\n\n',
+          ),
+        )
+        controller.close()
+      },
+    })
+    const provider = openAiCompatibleProvider({
+      baseUrl: "http://llm.test/v1",
+      model: "m",
+      fetch: (async () =>
+        new Response(body, { headers: { "content-type": "text/event-stream" } })) as typeof fetch,
+    })
+    const events = await collect(
+      provider.stream({ system: "s", messages: [], tools: [], effort: "low" }),
+    )
+    expect(events).toEqual([
+      { type: "text", delta: "ok" },
+      {
+        type: "done",
+        message: { role: "assistant", content: "ok" },
+        usage: undefined,
+      },
+    ])
+  })
+
   it("throws on an error status", async () => {
     const provider = openAiCompatibleProvider({
       baseUrl: "http://llm.test/v1",

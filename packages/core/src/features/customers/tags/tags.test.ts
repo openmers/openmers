@@ -103,6 +103,37 @@ describe("customer tags", () => {
     ).rejects.toMatchObject({ code: "LIMIT_EXCEEDED" })
   })
 
+  it("keeps the tag cap when a row is added between the check and the insert", async () => {
+    const { conn, p, channelId, adminId } = await setup()
+    const base = ctx(p, channelId, adminId)
+    const customer = insertCustomer(conn, channelId, "cus_race")
+    const insert = conn.prepare("INSERT INTO customer_tags (customer_id, tag) VALUES (?, ?)")
+    for (let i = 0; i < CUSTOMER_TAG_LIMIT - 1; i += 1) insert.run(customer.id, `s${i}`)
+    let injected = false
+    const racing = {
+      ...base,
+      platform: {
+        ...p,
+        atomic: async (statements: Parameters<typeof p.atomic>[0]) => {
+          if (!injected) {
+            injected = true
+            insert.run(customer.id, "racer")
+          }
+          return p.atomic(statements)
+        },
+      },
+    }
+    await expect(
+      addCustomerTag(racing, { customerPublicId: customer.publicId, tag: "overflow" }),
+    ).rejects.toMatchObject({ code: "LIMIT_EXCEEDED" })
+    expect(
+      conn
+        .prepare("SELECT count(*) FROM customer_tags WHERE customer_id = ?")
+        .pluck()
+        .get(customer.id),
+    ).toBe(CUSTOMER_TAG_LIMIT)
+  })
+
   it("hides unknown or out-of-channel customers and rejects anonymized ones", async () => {
     const { conn, p, channelId, adminId } = await setup()
     const c = ctx(p, channelId, adminId)

@@ -25,7 +25,14 @@ type StoredLine = { order_line_id?: unknown; quantity?: unknown; restockable?: u
 
 /** `returns.lines` is a JSON array (raw `batch` returns text); tolerate a parsed array too. */
 export function parseStoredLines(value: unknown): ReturnLine[] {
-  const raw = typeof value === "string" ? JSON.parse(value) : value
+  let raw = value
+  if (typeof value === "string") {
+    try {
+      raw = JSON.parse(value)
+    } catch {
+      return []
+    }
+  }
   if (!Array.isArray(raw)) return []
   return (raw as StoredLine[]).flatMap((line) => {
     const orderLineId = Number(line.order_line_id)

@@ -84,6 +84,14 @@ describe("ProductEdit", () => {
     expect(title.closest(".mx-auto")).not.toBeNull()
   })
 
+  it("limits translation fields to the contract lengths", async () => {
+    const { title } = await openEditor(WRITE, {})
+    expect(title).toHaveAttribute("maxLength", "300")
+    expect(screen.getByLabelText("Handle")).toHaveAttribute("maxLength", "200")
+    expect(screen.getByLabelText("SEO title")).toHaveAttribute("maxLength", "200")
+    expect(screen.getByLabelText("SEO description")).toHaveAttribute("maxLength", "500")
+  })
+
   it("saves with the loaded version and shows a success toast", async () => {
     const ok = () => ({ ok: true, publicId: "prod_1", version: 4 })
     const { api, title, user } = await openEditor(WRITE, { "admin.products.update": ok })

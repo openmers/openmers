@@ -4,6 +4,7 @@ import { expect, it } from "vitest"
 import { sqlitePlatform } from "../../__testing__/sqlitePlatform"
 import { NOW, seed } from "../__testing__/seed"
 import { approveReturn } from "./approveReturn"
+import { parseStoredLines } from "./loadReturn"
 import { getReturn } from "./queries/getReturn"
 import { listReturns } from "./queries/listReturns"
 import { receiveReturn } from "./receiveReturn"
@@ -48,6 +49,13 @@ function setup(getDb: () => Database.Database) {
 }
 
 describeOnTargets("returns", (getDb) => {
+  it("parses malformed stored lines as empty and keeps valid ones", () => {
+    expect(parseStoredLines("{not json")).toEqual([])
+    expect(parseStoredLines('[{"order_line_id":1,"quantity":2,"restockable":true}]')).toEqual([
+      { orderLineId: 1, quantity: 2, restockable: true },
+    ])
+  })
+
   it("rejects a quantity above the delivered amount", async () => {
     const { s, ctx, one, linePublicId } = setup(getDb)
     await expect(
