@@ -6,6 +6,8 @@ import { copyResponseCookies } from "./visitor"
 // JS-free POST actions of the signed-in order page (return request, "Buy again", cancel). Kept apart so the
 // request handler stays small; both return the redirect response with the API's cookies copied.
 
+const MAX_IDEMPOTENCY_KEY_LENGTH = 128
+
 function redirect(visitor: ShopVisitor, location: string, status: number): Response {
   const headers = new Headers({ location, "cache-control": "no-store" })
   copyResponseCookies(visitor, headers)
@@ -28,8 +30,10 @@ export async function submitReturn(
 ): Promise<Response> {
   const parsed = parseReturnForm(formData, lines)
   if (!parsed.ok) return redirect(visitor, `${actionPath}?error=${parsed.error}`, 303)
+  const rawKey = formData.get("idempotencyKey")
+  const key = typeof rawKey === "string" ? rawKey.trim() : ""
   extraHeaders["Idempotency-Key"] =
-    (formData.get("idempotencyKey") as string | null)?.trim() || crypto.randomUUID()
+    key.length > 0 && key.length <= MAX_IDEMPOTENCY_KEY_LENGTH ? key : crypto.randomUUID()
   try {
     await api.returns.request({
       orderId,
