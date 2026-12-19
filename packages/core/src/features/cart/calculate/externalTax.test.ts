@@ -188,6 +188,12 @@ describe("calculateWithExternalTax", () => {
           taxes: input.lines.map((l) => ({ id: l.id, tax: l.amount + 1 })),
         }),
       },
+      ...[-1, 10_001, Number.NaN].map((rateBp) => ({
+        quote: async (input: ExternalTaxInput) => ({
+          ok: true as const,
+          taxes: input.lines.map((l) => ({ id: l.id, tax: 0, rateBp })),
+        }),
+      })),
     ]
     for (const port of ports)
       expect(await calculateWithExternalTax(d, config, port)).toEqual(internal)

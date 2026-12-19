@@ -86,6 +86,13 @@ export async function receiveReturn(ctx: ReturnCtx, input: ReceiveReturnInput): 
   })
 }
 
+/** Stock units for `returned` of `ordered` line items; null when nothing sane can be restocked. */
+export function restockUnits(returned: number, ordered: number, stockUnits: number): number | null {
+  if (!(ordered > 0)) return null
+  const units = Math.round((returned * stockUnits) / ordered)
+  return Number.isSafeInteger(units) && units > 0 ? units : null
+}
+
 /** `on_hand + units` and one `return` movement per restocked line; `units` mirrors the order line ratio. */
 function restockStatements(
   ret: ReturnRow,
@@ -99,9 +106,8 @@ function restockStatements(
     if (!(overrides.get(line.orderLineId) ?? line.restockable)) continue
     const row = byId.get(line.orderLineId)
     if (!row || row.location_id == null) continue
-    const ordered = Number(row.quantity)
-    const units = Math.round((line.quantity * Number(row.stock_units)) / ordered)
-    if (units <= 0) continue
+    const units = restockUnits(line.quantity, Number(row.quantity), Number(row.stock_units))
+    if (units === null) continue
     out.push(
       sqlStatement(sql`INSERT INTO "stock_movements"
         ("variant_id", "location_id", "kind", "quantity", "units", "ref_type", "ref_id", "created_at")

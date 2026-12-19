@@ -14,21 +14,23 @@ export type CartTaxSource = "internal" | "external" | "fallback"
 
 /**
  * Accepts only a quote that taxes every sent line with a whole, non-negative minor amount, and
- * never more than a tax-inclusive line's gross (its net would go negative).
+ * never more than a tax-inclusive line's gross (its net would go negative); a reported rate must
+ * be within 0..10000 basis points.
  */
 function validated(port: ExternalTaxPort, inclusive: ReadonlySet<string>): ExternalTaxPort {
   return {
     async quote(input) {
       const quote = await port.quote(input)
       if (!quote.ok) return quote
-      const byId = new Map(quote.taxes.map((t) => [t.id, t.tax]))
+      const byId = new Map(quote.taxes.map((t) => [t.id, t]))
       for (const l of input.lines) {
-        const tax = byId.get(l.id)
+        const { tax, rateBp } = byId.get(l.id) ?? {}
         if (
           tax === undefined ||
           !Number.isSafeInteger(tax) ||
           tax < 0 ||
-          (inclusive.has(l.id) && tax > l.amount)
+          (inclusive.has(l.id) && tax > l.amount) ||
+          (rateBp !== undefined && !(rateBp >= 0 && rateBp <= 10_000))
         ) {
           return { ok: false, reason: `invalid external tax for line ${l.id}` }
         }
@@ -40,7 +42,7 @@ function validated(port: ExternalTaxPort, inclusive: ReadonlySet<string>): Exter
 
 /** Rate the external quote implies for a line: the reported basis points, else tax over net. */
 function externalRateBp(reported: number | undefined, tax: number, net: number): number {
-  if (reported !== undefined && Number.isFinite(reported)) return Math.max(0, Math.round(reported))
+  if (reported !== undefined) return Math.round(reported)
   return net > 0 ? Math.round((tax * 10_000) / net) : 0
 }
 

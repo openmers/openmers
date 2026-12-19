@@ -115,6 +115,10 @@ describe("gift cards", () => {
     await expect(
       createGiftCard(s.p, { ...base, actor: { type: "anonymous", permissions: new Set() } }),
     ).rejects.toMatchObject({ code: "FORBIDDEN" })
+    for (const expiresAt of [0, -1, 1.5])
+      await expect(createGiftCard(s.p, { ...base, expiresAt })).rejects.toMatchObject({
+        code: "INVALID_INPUT",
+      })
   })
 
   it("redeems once into store credit and rejects a second redeem generically", async () => {

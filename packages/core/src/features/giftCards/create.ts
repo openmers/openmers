@@ -49,8 +49,11 @@ function normalizeNote(note: string | null | undefined): string | null {
 
 function normalizeExpiresAt(expiresAt: number | null | undefined): number | null {
   if (expiresAt === null || expiresAt === undefined) return null
-  if (!Number.isSafeInteger(expiresAt)) {
-    throw new GiftCardError("INVALID_INPUT", "expiresAt must be an epoch millisecond integer")
+  if (!Number.isSafeInteger(expiresAt) || expiresAt <= 0) {
+    throw new GiftCardError(
+      "INVALID_INPUT",
+      "expiresAt must be a positive epoch millisecond integer",
+    )
   }
   return expiresAt
 }
