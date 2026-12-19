@@ -26,7 +26,9 @@ export const NO_PRICE_PAGE_DEFAULT = 50
 export const NO_PRICE_PAGE_MAX = 200
 
 export function noPricePageSize(limit: number | undefined): number {
-  return Math.min(Math.max(1, limit ?? NO_PRICE_PAGE_DEFAULT), NO_PRICE_PAGE_MAX)
+  const size =
+    limit !== undefined && Number.isFinite(limit) ? Math.trunc(limit) : NO_PRICE_PAGE_DEFAULT
+  return Math.min(Math.max(1, size), NO_PRICE_PAGE_MAX)
 }
 
 const CURSOR_SHAPE = /^\d{1,16}$/
