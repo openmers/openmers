@@ -111,6 +111,23 @@ describeOnTargets("audit monthly archive", (getDb) => {
     expect(unsealed?.rowHash).toBeNull()
   })
 
+  it("pages through more rows than one page and archives the same objects", async () => {
+    const p = platform()
+    for (let i = 0; i < 5; i += 1) await addRow(p, `j${i}`, JAN + i * DAY_MS)
+    for (let i = 0; i < 3; i += 1) await addRow(p, `f${i}`, FEB + i * DAY_MS)
+    await addRow(p, "recent", RECENT)
+    await seal(p)
+
+    const paged = await archiveExpiredAudit(p, { now: NOW, pageSize: 2 })
+    expect(paged.map((a) => [a.month, a.count, a.firstSeq, a.lastSeq])).toEqual([
+      ["2023-01", 5, 1, 5],
+      ["2023-02", 3, 6, 8],
+    ])
+    // A fresh store with the default page size must produce byte-identical objects.
+    const whole = await archiveExpiredAudit(platform(), { now: NOW })
+    expect(whole).toEqual(paged)
+  })
+
   it("rejects and writes nothing when the storage write fails", async () => {
     const p = platform()
     await addRow(p, "a", JAN)

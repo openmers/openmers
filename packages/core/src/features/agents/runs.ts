@@ -1,5 +1,5 @@
 import { agentRuns, agentSessions, agents } from "@openmers/db"
-import { and, desc, eq, isNotNull, sql } from "drizzle-orm"
+import { and, asc, desc, eq, inArray, isNotNull, sql } from "drizzle-orm"
 import type { Platform } from "../../platform"
 import { sqlStatement } from "../../platform"
 import { newPublicId, PUBLIC_ID_PREFIXES } from "../ids"
@@ -133,15 +133,47 @@ export async function listDueCronAgents(p: Pick<Platform, "db">, now: number): P
   return rows.filter((row) => row.cron !== null && matchesCron(row.cron, now))
 }
 
-/** Starts one run per due cron agent; period key is the UTC minute so a tick cannot double-run. */
+export const MAX_CRON_STARTS_PER_TICK = 25
+const CRON_CATCH_UP_MINUTES = 4
+
+/**
+ * Starts at most MAX_CRON_STARTS_PER_TICK cron runs, lowest agent id first. Each agent is keyed on its
+ * latest due UTC minute within the catch-up window, so leftovers from a capped tick start on the next
+ * one; an agent whose latest due minute is already claimed is up to date and skipped.
+ */
 export async function startCronAgentRuns(
   p: P,
   now: number,
 ): Promise<{ agent: AgentRow; run: AgentRun }[]> {
-  const due = await listDueCronAgents(p, now)
-  const key = utcMinuteKey(now)
+  const rows = await p.db
+    .select()
+    .from(agents)
+    .where(
+      and(eq(agents.enabled, true), eq(agents.triggerKind, "schedule"), isNotNull(agents.cron)),
+    )
+    .orderBy(asc(agents.id))
+  const minutes = Array.from({ length: CRON_CATCH_UP_MINUTES + 1 }, (_, k) => now - k * 60_000)
+  const keys = minutes.map(utcMinuteKey)
+  const claimed = new Set(
+    (
+      await p.db
+        .select({ agentId: agentRuns.agentId, periodKey: agentRuns.periodKey })
+        .from(agentRuns)
+        .where(inArray(agentRuns.periodKey, keys))
+    ).map((r) => `${Number(r.agentId)}:${r.periodKey}`),
+  )
   const out: { agent: AgentRow; run: AgentRun }[] = []
-  for (const agent of due) {
+  let attempts = 0
+  for (const agent of rows) {
+    if (attempts >= MAX_CRON_STARTS_PER_TICK) break
+    const cron = agent.cron
+    // Skip minutes that ended before the agent existed.
+    const k = minutes.findIndex(
+      (m) => cron !== null && agent.createdAt < m - (m % 60_000) + 60_000 && matchesCron(cron, m),
+    )
+    const key = keys[k]
+    if (key === undefined || claimed.has(`${agent.id}:${key}`)) continue
+    attempts += 1
     const run = await startAgentRun(p, agent.id, "schedule", key, now)
     if (run) out.push({ agent, run })
   }

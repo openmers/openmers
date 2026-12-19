@@ -50,6 +50,9 @@ describe("admin agent endpoints", () => {
     ])
     expect((await call("agent/sessions/list")).body.items).toHaveLength(1)
     expect((await call("agent/sessions/get", { id: "ags_missing" })).status).toBe(404)
+    const oversized = `ags_${"x".repeat(61)}`
+    expect((await call("agent/sessions/get", { id: oversized })).status).toBe(400)
+    expect((await call("agent/send", { sessionId: oversized, text: "hi" })).status).toBe(400)
   })
 
   it("lists selectable models, rejects an unknown one and passes the chosen model to the provider", async () => {

@@ -4,7 +4,13 @@ import { expect, it } from "vitest"
 import { sqlitePlatform } from "../__testing__/sqlitePlatform"
 import { loadChannels } from "../channels"
 import { createAgent } from "./create"
-import { listAgentRuns, startAgentRun, startCronAgentRuns, startEventAgentRuns } from "./runs"
+import {
+  listAgentRuns,
+  MAX_CRON_STARTS_PER_TICK,
+  startAgentRun,
+  startCronAgentRuns,
+  startEventAgentRuns,
+} from "./runs"
 import type { AgentCtx } from "./types"
 
 const NOW = Date.parse("2026-01-05T10:30:00Z")
@@ -118,5 +124,30 @@ describeOnTargets("agent runs", (getDb) => {
         now: NOW,
       }),
     ).toEqual([])
+  })
+
+  it("caps cron starts per tick and catches up leftovers on the next tick", async () => {
+    const h = await harness(getDb())
+    const total = MAX_CRON_STARTS_PER_TICK + 2
+    const ids: string[] = []
+    for (let i = 0; i < total; i += 1) {
+      const agent = await createAgent(h.ctx, {
+        name: `Cron ${i}`,
+        category: "Reports",
+        triggerKind: "schedule",
+        cron: "30 10 * * *",
+        instructions: "Summarize.",
+        allowedTools: [],
+      })
+      ids.push(agent.publicId)
+    }
+    const first = await startCronAgentRuns(h.platform, NOW)
+    expect(first.map((r) => r.agent.publicId)).toEqual(ids.slice(0, MAX_CRON_STARTS_PER_TICK))
+    const second = await startCronAgentRuns(h.platform, NOW + 60_000)
+    expect(second.map((r) => r.agent.publicId)).toEqual(ids.slice(MAX_CRON_STARTS_PER_TICK))
+    expect(second.map((r) => r.run.periodKey)).toEqual(["2026-01-05T10:30", "2026-01-05T10:30"])
+    expect(await startCronAgentRuns(h.platform, NOW + 120_000)).toEqual([])
+    // Beyond the catch-up window nothing due remains.
+    expect(await startCronAgentRuns(h.platform, NOW + 5 * 60_000)).toEqual([])
   })
 })

@@ -1,5 +1,5 @@
 import { auditAnchors, auditLog } from "@openmers/db"
-import { and, asc, gte, isNotNull, lt } from "drizzle-orm"
+import { and, asc, gt, gte, isNotNull, lt, type SQL } from "drizzle-orm"
 import type { Platform, Storage } from "../../platform"
 import { type AuditRow, canonicalJson } from "./chain"
 
@@ -26,6 +26,8 @@ export type ArchiveAuditInput = {
    * `audit -> settings`, so this module never reads the setting itself.
    */
   retentionDays?: number
+  /** Rows read per query; both the month scan and each month's row read page by `seq`. */
+  pageSize?: number
 }
 
 /** First line of the gzip payload: the month's bounds and the chain link on both sides. */
@@ -135,6 +137,26 @@ function linesFor(
   ].join("\n")
 }
 
+/** All rows matching `where`, in seq order, read `pageSize` at a time. */
+async function readRows(
+  p: Pick<Platform, "db">,
+  where: SQL | undefined,
+  pageSize: number,
+): Promise<AuditRow[]> {
+  const rows: AuditRow[] = []
+  for (let cursor = 0; ; ) {
+    const page = await p.db
+      .select()
+      .from(auditLog)
+      .where(and(where, gt(auditLog.seq, cursor)))
+      .orderBy(asc(auditLog.seq))
+      .limit(pageSize)
+    rows.push(...page)
+    if (page.length < pageSize) return rows
+    cursor = page[page.length - 1]?.seq ?? cursor
+  }
+}
+
 /**
  * Archives every sealed row older than the retention window into one gzip NDJSON object per UTC
  * month. Unsealed rows are never archived (the sealing job owns them).
@@ -148,22 +170,24 @@ export async function archiveExpiredAudit(
   input: ArchiveAuditInput,
 ): Promise<AuditArchive[]> {
   const cutoff = expiryCutoff(input.now, input.retentionDays ?? DEFAULT_AUDIT_RETENTION_DAYS)
-  const rows = await p.db
-    .select()
-    .from(auditLog)
-    .where(and(isNotNull(auditLog.rowHash), lt(auditLog.createdAt, cutoff)))
-    .orderBy(asc(auditLog.seq))
-
-  const groups = new Map<string, AuditRow[]>()
-  for (const row of rows) {
-    const month = monthKey(row.createdAt)
-    const group = groups.get(month)
-    if (group) group.push(row)
-    else groups.set(month, [row])
+  const pageSize = input.pageSize ?? 500
+  const expired = and(isNotNull(auditLog.rowHash), lt(auditLog.createdAt, cutoff))
+  // Months in order of their first row by seq, matching the archive order of a single full read.
+  const months = new Set<string>()
+  for (let cursor = 0; ; ) {
+    const page = await p.db
+      .select({ seq: auditLog.seq, createdAt: auditLog.createdAt })
+      .from(auditLog)
+      .where(and(expired, gt(auditLog.seq, cursor)))
+      .orderBy(asc(auditLog.seq))
+      .limit(pageSize)
+    for (const row of page) months.add(monthKey(row.createdAt))
+    if (page.length < pageSize) break
+    cursor = page[page.length - 1]?.seq ?? cursor
   }
 
   const archives: AuditArchive[] = []
-  for (const [month, monthRows] of groups) {
+  for (const month of months) {
     const key = archiveKey(month)
     // `head` is cheaper than a read; the object is only opened when it already exists.
     if (await p.storage.head(key)) {
@@ -181,12 +205,17 @@ export async function archiveExpiredAudit(
       continue
     }
 
+    const { start, end } = monthRange(month)
+    const monthRows = await readRows(
+      p,
+      and(expired, gte(auditLog.createdAt, start), lt(auditLog.createdAt, end)),
+      pageSize,
+    )
     const first = monthRows[0]
     const last = monthRows[monthRows.length - 1]
     if (!first || !last || last.rowHash === null)
       throw new Error(`audit archive has no bounds: ${key}`)
 
-    const { start, end } = monthRange(month)
     const anchors = await p.db
       .select()
       .from(auditAnchors)
