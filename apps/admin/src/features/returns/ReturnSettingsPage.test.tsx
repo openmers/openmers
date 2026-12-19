@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react"
+import { fireEvent, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { me, mockApi } from "../../test/http"
@@ -54,5 +54,27 @@ describe("Return settings", () => {
 
     expect(await screen.findByLabelText("Return window (days)")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument()
+  })
+})
+
+describe("Return settings description", () => {
+  it("caps the description at 4000 characters and flags an overlong value", async () => {
+    mockApi({
+      "admin.me": me(["settings:read", "settings:write"]),
+      "admin.returns.settings.get": () => settings,
+    })
+    const user = userEvent.setup()
+    renderApp("/settings/returns?embedded=1")
+
+    const description = await screen.findByLabelText("Description")
+    expect(description).toHaveAttribute("maxLength", "4000")
+
+    fireEvent.change(description, { target: { value: "x".repeat(4001) } })
+    const alert = await screen.findByRole("alert")
+    expect(alert).toHaveAttribute("id", "return-description-error")
+    expect(alert).toHaveTextContent("Description must be at most 4000 characters.")
+    expect(description).toHaveAttribute("aria-invalid", "true")
+    expect(description).toHaveAttribute("aria-describedby", "return-description-error")
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled()
   })
 })

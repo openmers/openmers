@@ -189,3 +189,44 @@ describe("PromotionEdit", () => {
     expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument()
   })
 })
+
+describe("promotionsForm priority", () => {
+  it("rejects an empty priority and never sends NaN", async () => {
+    const { buildCreate } = await import("./promotionsForm")
+    const base = {
+      name: "Sale",
+      couponCode: "",
+      startsAt: "",
+      endsAt: "",
+      priority: "",
+      usageLimit: "",
+      perCustomerLimit: "",
+      enabled: false,
+      stackable: false,
+      applyToContract: false,
+      conditions: [],
+      actions: [],
+      channelIds: [],
+    }
+    const built = buildCreate(base)
+    expect(built.errors.priority).toBe("Priority is required.")
+    expect(Number.isNaN(built.input.priority)).toBe(false)
+    expect(built.input.priority).toBe(0)
+  })
+})
+
+describe("PromotionForm priority error", () => {
+  it("shows the required error in the form without calling the API", async () => {
+    const { api, user } = openCreate({
+      "admin.promotions.create": () => ({ ok: true, publicId: "prm_new", version: 0 }),
+    })
+    await user.type(await screen.findByLabelText("Name"), "Empty priority")
+    const priority = screen.getByLabelText("Priority")
+    await user.clear(priority)
+    await user.click(screen.getByRole("button", { name: "Create" }))
+
+    expect(await screen.findByText("Priority is required.")).toBeInTheDocument()
+    expect(priority).toHaveAttribute("aria-describedby", "priority-error")
+    expect(api.callsTo("admin.promotions.create")).toHaveLength(0)
+  })
+})

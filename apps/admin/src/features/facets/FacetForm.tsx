@@ -53,6 +53,7 @@ export function FacetForm({
             <Label htmlFor="code">Code</Label>
             <Input
               id="code"
+              maxLength={64}
               value={values.code}
               aria-invalid={errors.code ? true : undefined}
               aria-describedby={errors.code ? "code-error" : undefined}
@@ -90,6 +91,7 @@ export function FacetForm({
                 <Label htmlFor={`name-${item.lang}`}>Name ({item.lang})</Label>
                 <Input
                   id={`name-${item.lang}`}
+                  maxLength={200}
                   value={item.name}
                   aria-invalid={errors.translations ? true : undefined}
                   aria-describedby={errors.translations ? "names-error" : undefined}

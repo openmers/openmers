@@ -54,6 +54,7 @@ function ReturnSettingsForm({ settings }: { settings: ReturnSettings }) {
 
   const maxDays = Number(days)
   const invalid = !Number.isInteger(maxDays) || maxDays < 1 || maxDays > 365
+  const descriptionTooLong = description.length > 4000
 
   const save = useMutation({
     mutationFn: () =>
@@ -73,7 +74,7 @@ function ReturnSettingsForm({ settings }: { settings: ReturnSettings }) {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!invalid) save.mutate()
+    if (!invalid && !descriptionTooLong) save.mutate()
   }
 
   return (
@@ -99,12 +100,21 @@ function ReturnSettingsForm({ settings }: { settings: ReturnSettings }) {
           <Label htmlFor="return-description">Description</Label>
           <Textarea
             id="return-description"
+            maxLength={4000}
             value={description}
+            aria-invalid={descriptionTooLong ? true : undefined}
+            aria-describedby={descriptionTooLong ? "return-description-error" : undefined}
             onChange={(event) => setDescription(event.target.value)}
           />
-          <Text size="small" className="text-muted-foreground">
-            Shown to customers on the return form.
-          </Text>
+          {descriptionTooLong ? (
+            <Hint id="return-description-error" variant="error" role="alert">
+              Description must be at most 4000 characters.
+            </Hint>
+          ) : (
+            <Text size="small" className="text-muted-foreground">
+              Shown to customers on the return form.
+            </Text>
+          )}
         </div>
         <div className="flex items-center gap-2">
           <Switch
@@ -136,7 +146,7 @@ function ReturnSettingsForm({ settings }: { settings: ReturnSettings }) {
       </fieldset>
       {canSave ? (
         <div className="flex justify-end">
-          <Button type="submit" isLoading={save.isPending} disabled={invalid}>
+          <Button type="submit" isLoading={save.isPending} disabled={invalid || descriptionTooLong}>
             Save
           </Button>
         </div>

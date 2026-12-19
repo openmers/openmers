@@ -66,9 +66,11 @@ function fromLocalInput(value: string): number | null {
 
 const orNull = (value: string) => (value.trim() === "" ? null : value.trim())
 
-function intOrNaN(value: string): number {
+function parsePriority(value: string): number {
   const text = value.trim()
-  return text === "" ? Number.NaN : Number(text)
+  if (text === "") return Number.NaN
+  const parsed = Number(text)
+  return Number.isInteger(parsed) ? parsed : Number.NaN
 }
 
 function nullableInt(value: string): number | null {
@@ -144,7 +146,8 @@ function validateValues(
   }
   checkDate(values.startsAt, "startsAt", errors)
   checkDate(values.endsAt, "endsAt", errors)
-  if (!Number.isInteger(Number(values.priority.trim()))) {
+  if (values.priority.trim() === "") errors.priority = "Priority is required."
+  else if (Number.isNaN(parsePriority(values.priority))) {
     errors.priority = "Priority must be a whole number."
   }
   checkLimit(values.usageLimit, "usageLimit", errors)
@@ -160,12 +163,13 @@ function toPatch(
   conditions: ReturnType<typeof parseRules>["rules"],
   actions: ReturnType<typeof parseRules>["rules"],
 ): Patch {
+  const priority = parsePriority(values.priority)
   return {
     name: values.name.trim(),
     startsAt: fromLocalInput(values.startsAt),
     endsAt: fromLocalInput(values.endsAt),
     enabled: values.enabled,
-    priority: intOrNaN(values.priority),
+    priority: Number.isNaN(priority) ? 0 : priority,
     couponCode: orNull(values.couponCode),
     usageLimit: nullableInt(values.usageLimit),
     perCustomerLimit: nullableInt(values.perCustomerLimit),

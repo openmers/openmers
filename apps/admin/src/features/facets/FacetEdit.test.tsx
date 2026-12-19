@@ -149,3 +149,51 @@ describe("FacetEdit", () => {
     expect(screen.queryByRole("button", { name: "Add value" })).not.toBeInTheDocument()
   })
 })
+
+describe("facet length limits", () => {
+  it("caps facet code and name inputs at the contract limits", async () => {
+    mockApi({
+      "admin.me": me(WRITE),
+      "admin.channels.list": channels,
+      "admin.facets.get": () => detail(),
+    })
+    renderApp("/settings/facets/color?embedded=1")
+
+    expect(await screen.findByLabelText("Code")).toHaveAttribute("maxLength", "64")
+    expect(screen.getByLabelText("Name (en)")).toHaveAttribute("maxLength", "200")
+  })
+
+  it("links facet value errors to inputs and announces them", async () => {
+    mockApi({
+      "admin.me": me(WRITE),
+      "admin.channels.list": channels,
+      "admin.facets.get": () => detail(),
+    })
+    const user = userEvent.setup()
+    renderApp("/settings/facets/color?embedded=1")
+
+    await user.click(await screen.findByRole("button", { name: "Add value" }))
+    const code = await waitFor(() => {
+      const element = document.getElementById("value-code")
+      if (!element) throw new Error("value-code not rendered")
+      return element
+    })
+    expect(code).toHaveAttribute("maxLength", "64")
+    const name = document.getElementById("value-name-en")
+    expect(name).toHaveAttribute("maxLength", "200")
+
+    await user.click(screen.getByRole("button", { name: "Create" }))
+
+    await screen.findByText("Code is required.")
+    const codeAlert = document.getElementById("value-code-error")
+    expect(codeAlert).toHaveAttribute("role", "alert")
+    expect(codeAlert).toHaveTextContent("Code is required.")
+    expect(code).toHaveAttribute("aria-invalid", "true")
+    expect(code).toHaveAttribute("aria-describedby", "value-code-error")
+
+    const nameAlert = document.getElementById("value-names-error")
+    expect(nameAlert).toHaveAttribute("role", "alert")
+    expect(name).toHaveAttribute("aria-invalid", "true")
+    expect(name).toHaveAttribute("aria-describedby", "value-names-error")
+  })
+})

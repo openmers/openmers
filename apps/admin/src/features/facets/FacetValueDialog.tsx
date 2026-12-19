@@ -111,24 +111,36 @@ export function FacetValueDialog({
               <Label htmlFor="value-code">Code</Label>
               <Input
                 id="value-code"
+                maxLength={64}
                 value={values.code}
                 aria-invalid={errors.code ? true : undefined}
+                aria-describedby={errors.code ? "value-code-error" : undefined}
                 onChange={(event) => setValues({ ...values, code: event.target.value })}
               />
-              {errors.code ? <Hint variant="error">{errors.code}</Hint> : null}
+              {errors.code ? (
+                <Hint id="value-code-error" variant="error" role="alert">
+                  {errors.code}
+                </Hint>
+              ) : null}
             </div>
             {values.translations.map((item) => (
               <div key={item.lang} className="flex flex-col gap-1">
                 <Label htmlFor={`value-name-${item.lang}`}>Name ({item.lang})</Label>
                 <Input
                   id={`value-name-${item.lang}`}
+                  maxLength={200}
                   value={item.name}
                   aria-invalid={errors.translations ? true : undefined}
+                  aria-describedby={errors.translations ? "value-names-error" : undefined}
                   onChange={(event) => rename(item.lang, event.target.value)}
                 />
               </div>
             ))}
-            {errors.translations ? <Hint variant="error">{errors.translations}</Hint> : null}
+            {errors.translations ? (
+              <Hint id="value-names-error" variant="error" role="alert">
+                {errors.translations}
+              </Hint>
+            ) : null}
             {value && channels ? (
               <ChannelsField
                 channels={channels}
