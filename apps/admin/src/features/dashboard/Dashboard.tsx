@@ -84,7 +84,9 @@ export function Dashboard() {
           ) : null}
 
           {overview.error ? (
-            <Alert variant="error">{toApiError(overview.error).message}</Alert>
+            <Alert variant="error" role="alert">
+              {toApiError(overview.error).message}
+            </Alert>
           ) : !overview.data ? (
             <Skeleton className="h-40 w-full" />
           ) : overview.data.currencies.length === 0 ? (
@@ -102,7 +104,9 @@ export function Dashboard() {
           <Container className="flex flex-col gap-3">
             <Heading level="h2">Top products</Heading>
             {topProducts.error ? (
-              <Alert variant="error">{toApiError(topProducts.error).message}</Alert>
+              <Alert variant="error" role="alert">
+                {toApiError(topProducts.error).message}
+              </Alert>
             ) : !topProducts.data ? (
               <Skeleton className="h-32 w-full" />
             ) : topProducts.data.currencies.length === 0 ? (
@@ -128,7 +132,9 @@ export function Dashboard() {
           <LowStockSection />
 
           {taxSummary.error ? (
-            <Alert variant="error">{toApiError(taxSummary.error).message}</Alert>
+            <Alert variant="error" role="alert">
+              {toApiError(taxSummary.error).message}
+            </Alert>
           ) : !taxSummary.data ? (
             <Skeleton className="h-32 w-full" />
           ) : (

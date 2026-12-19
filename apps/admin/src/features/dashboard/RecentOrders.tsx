@@ -20,7 +20,12 @@ import { formatDate } from "../../lib/format"
 export function RecentOrders() {
   const query = useQuery(rpc.admin.orders.list.queryOptions({ input: { limit: 5 } }))
 
-  if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
+  if (query.error)
+    return (
+      <Alert variant="error" role="alert">
+        {toApiError(query.error).message}
+      </Alert>
+    )
   if (!query.data) return <Skeleton className="h-32 w-full" />
   if (query.data.items.length === 0) {
     return (

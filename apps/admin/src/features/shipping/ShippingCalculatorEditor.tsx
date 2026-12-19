@@ -21,6 +21,9 @@ import {
   type TierForm,
 } from "./shippingCalculators"
 
+// Integer args have no string cap in the contract; past the safe-integer digit count they lose precision.
+const INT_INPUT_MAX_LENGTH = String(Number.MAX_SAFE_INTEGER).length
+
 function setField(form: CalcForm, name: string, value: CalcForm[string]): CalcForm {
   return { ...form, [name]: value }
 }
@@ -50,6 +53,7 @@ function TierRows({
             <Input
               id={`tier-${index}-upTo`}
               inputMode="numeric"
+              maxLength={INT_INPUT_MAX_LENGTH}
               value={row.upTo}
               disabled={disabled}
               onChange={(event) => replace(index, { ...row, upTo: event.target.value })}
@@ -60,6 +64,7 @@ function TierRows({
             <Input
               id={`tier-${index}-amount`}
               inputMode="numeric"
+              maxLength={INT_INPUT_MAX_LENGTH}
               value={row.amount}
               disabled={disabled}
               onChange={(event) => replace(index, { ...row, amount: event.target.value })}
@@ -124,6 +129,7 @@ function FieldInput({
       <Input
         id={id}
         inputMode="numeric"
+        maxLength={INT_INPUT_MAX_LENGTH}
         value={typeof value === "string" ? value : ""}
         disabled={disabled}
         onChange={(event) => onChange(setField(form, field.name, event.target.value))}

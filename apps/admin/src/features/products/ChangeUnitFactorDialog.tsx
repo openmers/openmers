@@ -68,7 +68,11 @@ export function ChangeUnitFactorDialog({ variantId, sku }: { variantId: string; 
                 Stock units one sale of this variant uses. Only possible while the variant has no
                 open reservation or order.
               </FocusModalDescription>
-              {error ? <Alert variant="error">{error}</Alert> : null}
+              {error ? (
+                <Alert variant="error" role="alert">
+                  {error}
+                </Alert>
+              ) : null}
               <div className="flex flex-col gap-1">
                 <Label htmlFor={inputId}>Unit factor</Label>
                 <Input id={inputId} name="unitFactor" type="number" min={1} step={1} required />

@@ -6,7 +6,9 @@ import { toApiError } from "../../lib/apiError"
 export function ErrorView({ error, reset }: ErrorComponentProps) {
   return (
     <div className="flex flex-col items-start gap-3 p-6">
-      <Alert variant="error">{toApiError(error).message}</Alert>
+      <Alert variant="error" role="alert">
+        {toApiError(error).message}
+      </Alert>
       <Button variant="secondary" onClick={reset}>
         Try again
       </Button>

@@ -50,7 +50,11 @@ export function RebuildButton() {
         Rebuild summaries
       </Button>
       {message ? (
-        <Alert variant={rebuild.isError ? "error" : "success"} className="w-full">
+        <Alert
+          variant={rebuild.isError ? "error" : "success"}
+          role={rebuild.isError ? "alert" : undefined}
+          className="w-full"
+        >
           {message}
         </Alert>
       ) : null}

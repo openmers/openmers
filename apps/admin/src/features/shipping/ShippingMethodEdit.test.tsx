@@ -79,6 +79,7 @@ describe("ShippingMethodCreate", () => {
 
     await user.type(await screen.findByLabelText("Name"), "Welcome")
     await user.type(await screen.findByLabelText("Amount (minor units)"), "700")
+    expect(screen.getByLabelText("Amount (minor units)")).toHaveAttribute("maxLength", "16")
     const main = await screen.findByRole("checkbox", { name: "main" })
     await waitFor(() => expect(main).toBeChecked())
     await user.click(screen.getByRole("checkbox", { name: "other" }))

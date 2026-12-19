@@ -17,11 +17,12 @@ type TextField = {
   label: string
   type?: string
   hint?: string
+  maxLength?: number
 }
 
 const textFields: TextField[] = [
-  { name: "name", label: "Name" },
-  { name: "couponCode", label: "Coupon code" },
+  { name: "name", label: "Name", maxLength: 200 },
+  { name: "couponCode", label: "Coupon code", maxLength: 100 },
   { name: "startsAt", label: "Starts at", type: "datetime-local" },
   { name: "endsAt", label: "Ends at", type: "datetime-local" },
   { name: "priority", label: "Priority", type: "number", hint: "Higher runs first." },
@@ -91,6 +92,7 @@ export function PromotionForm({
                 <Input
                   id={field.name}
                   type={field.type}
+                  maxLength={field.maxLength}
                   value={values[field.name]}
                   aria-invalid={error ? true : undefined}
                   aria-describedby={error ? `${field.name}-error` : undefined}

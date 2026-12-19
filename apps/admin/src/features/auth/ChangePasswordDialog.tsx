@@ -79,7 +79,11 @@ export function ChangePasswordDialog({
             <FocusModalDescription>
               Your other sessions are signed out after the change.
             </FocusModalDescription>
-            {error ? <Alert variant="error">{error}</Alert> : null}
+            {error ? (
+              <Alert variant="error" role="alert">
+                {error}
+              </Alert>
+            ) : null}
             <div className="flex flex-col gap-1">
               <Label htmlFor="current-password">Current password</Label>
               <Input
@@ -87,6 +91,7 @@ export function ChangePasswordDialog({
                 name="currentPassword"
                 type="password"
                 autoComplete="current-password"
+                maxLength={128}
                 required
               />
             </div>
@@ -97,6 +102,7 @@ export function ChangePasswordDialog({
                 name="newPassword"
                 type="password"
                 autoComplete="new-password"
+                maxLength={128}
                 required
               />
             </div>

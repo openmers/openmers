@@ -24,7 +24,9 @@ export function NewReturningSection({ range }: { range: { from: string; to: stri
     <Container className="flex flex-col gap-3">
       <Heading level="h2">New vs returning customers</Heading>
       {query.error ? (
-        <Alert variant="error">{toApiError(query.error).message}</Alert>
+        <Alert variant="error" role="alert">
+          {toApiError(query.error).message}
+        </Alert>
       ) : !query.data ? (
         <Skeleton className="h-32 w-full" />
       ) : query.data.currencies.length === 0 ? (

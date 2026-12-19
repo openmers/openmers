@@ -13,6 +13,9 @@ import {
 } from "@openmers/ui"
 import { emptyRule, findDef, type RuleDef, type RuleForm } from "./promotionsRules"
 
+// Integer args have no string cap in the contract; past the safe-integer digit count they lose precision.
+const INT_INPUT_MAX_LENGTH = String(Number.MAX_SAFE_INTEGER).length
+
 type Props = {
   title: string
   addLabel: string
@@ -58,6 +61,7 @@ function RuleFields({
               <Input
                 id={id}
                 inputMode={field.kind === "intList" ? "text" : "numeric"}
+                maxLength={field.kind === "int" ? INT_INPUT_MAX_LENGTH : undefined}
                 value={typeof value === "string" ? value : ""}
                 disabled={disabled}
                 onChange={(event) => setArg(field.name, event.target.value)}

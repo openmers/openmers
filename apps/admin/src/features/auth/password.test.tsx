@@ -83,7 +83,10 @@ describe("admin password pages", () => {
     await user.type(await screen.findByLabelText("Current password"), "wrong-horse")
     await user.type(screen.getByLabelText("New password"), "brand-new-horse")
     await user.click(screen.getByRole("button", { name: "Change password" }))
-    expect(await screen.findByText("The current password is incorrect.")).toBeInTheDocument()
+    expect(await screen.findByRole("alert")).toHaveTextContent("The current password is incorrect.")
+    for (const label of ["Current password", "New password"]) {
+      expect(screen.getByLabelText(label)).toHaveAttribute("maxLength", "128")
+    }
 
     await user.click(screen.getByRole("button", { name: "Change password" }))
     await waitFor(() => expect(api.callsTo("admin.auth.changePassword")).toHaveLength(2))
