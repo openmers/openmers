@@ -41,6 +41,24 @@ describe("CustomerManualGroups", () => {
     )
   })
 
+  it("shows No matching customers when a search returns nothing", async () => {
+    mockApi({
+      "admin.me": me(["customers:read", "customers:write"]),
+      "admin.customers.groups.list": () => ({ items: [group] }),
+      "admin.customers.groups.smartList": () => ({ items: [] }),
+      "admin.customers.groups.members.list": () => ({ items: [], nextCursor: null }),
+      "admin.customers.list": () => ({ items: [], nextCursor: null }),
+    })
+    const user = userEvent.setup()
+    renderApp("/customers/groups?embedded=1")
+
+    await user.click(await screen.findByRole("button", { name: "Members" }))
+    const dialog = await screen.findByRole("dialog", { hidden: true })
+    await user.type(within(dialog).getByLabelText("Add a customer"), "nobody@example.com")
+
+    expect(await within(dialog).findByText("No matching customers.")).toBeInTheDocument()
+  })
+
   it("hides Edit without customers:write", async () => {
     mockApi({
       "admin.me": me(["customers:read"]),

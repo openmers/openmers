@@ -87,6 +87,8 @@ export function CustomerGroupMembers({
   })
   const items: Member[] = members.data?.pages.flatMap((page) => page.items) ?? []
   const memberIds = new Set(items.map((member) => member.id))
+  const searchResults = search.data?.items.filter((customer) => !memberIds.has(customer.id)) ?? []
+  const searchEmpty = q.trim().length > 0 && search.isSuccess && searchResults.length === 0
 
   return (
     <FocusModal open={open} onOpenChange={(next) => !next && onClose()}>
@@ -107,33 +109,35 @@ export function CustomerGroupMembers({
               />
               {search.error ? (
                 <Alert variant="error">{toApiError(search.error).message}</Alert>
+              ) : searchEmpty ? (
+                <Text size="small" className="text-muted-foreground">
+                  No matching customers.
+                </Text>
               ) : null}
-              {search.data?.items
-                .filter((customer) => !memberIds.has(customer.id))
-                .map((customer) => (
-                  <div
-                    key={customer.id}
-                    className="flex items-center justify-between gap-3 rounded-md border p-2"
-                  >
-                    <div className="flex min-w-0 flex-col">
-                      <Text size="small" weight="plus" className="truncate">
-                        {customer.email}
-                      </Text>
-                      <Text size="small" className="truncate text-muted-foreground">
-                        {nameOf(customer)}
-                      </Text>
-                    </div>
-                    <Button
-                      type="button"
-                      size="small"
-                      variant="secondary"
-                      isLoading={add.isPending && add.variables === customer.id}
-                      onClick={() => add.mutate(customer.id)}
-                    >
-                      Add
-                    </Button>
+              {searchResults.map((customer) => (
+                <div
+                  key={customer.id}
+                  className="flex items-center justify-between gap-3 rounded-md border p-2"
+                >
+                  <div className="flex min-w-0 flex-col">
+                    <Text size="small" weight="plus" className="truncate">
+                      {customer.email}
+                    </Text>
+                    <Text size="small" className="truncate text-muted-foreground">
+                      {nameOf(customer)}
+                    </Text>
                   </div>
-                ))}
+                  <Button
+                    type="button"
+                    size="small"
+                    variant="secondary"
+                    isLoading={add.isPending && add.variables === customer.id}
+                    onClick={() => add.mutate(customer.id)}
+                  >
+                    Add
+                  </Button>
+                </div>
+              ))}
             </div>
           ) : null}
           {members.error ? (

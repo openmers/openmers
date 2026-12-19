@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react"
+import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { ApiFail, me, mockApi } from "../../test/http"
@@ -140,6 +140,18 @@ describe("AdminsPage", () => {
     await user.click(await screen.findByRole("button", { name: "Invite admin" }))
     expect(await screen.findByText("Something went wrong on the server.")).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Send invite" })).toBeDisabled()
+  })
+
+  it("disables Add assignment once 50 assignments exist", async () => {
+    mockApi(handlers(["admins:read", "admins:write", "roles:read", "channels:read"]))
+    const user = userEvent.setup()
+    renderApp("/settings/admins?embedded=1")
+
+    await user.click(await screen.findByRole("button", { name: "Invite admin" }))
+    const add = await screen.findByRole("button", { name: "Add assignment" })
+    for (let index = 0; index < 50; index++) fireEvent.click(add)
+
+    await waitFor(() => expect(add).toBeDisabled())
   })
 
   it("links assignment errors to the role pickers", async () => {

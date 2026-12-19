@@ -73,6 +73,9 @@ export type InviteErrors = {
 
 export const emptyInvite: InviteValues = { email: "", name: "", assignments: [] }
 
+/** Contract maximum for `admin.invites.create` assignments. */
+export const MAX_INVITE_ASSIGNMENTS = 50
+
 /** Approximates the contract's email rule; the API still validates the address. */
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -91,6 +94,9 @@ export function buildInvite(values: InviteValues): {
   if (name.length > 100) errors.name = "Name must be at most 100 characters."
 
   const assignments: { roleId: string; channelId: string | null }[] = []
+  if (values.assignments.length > MAX_INVITE_ASSIGNMENTS) {
+    errors.assignments = `At most ${MAX_INVITE_ASSIGNMENTS} assignments are allowed.`
+  }
   for (const draft of values.assignments) {
     if (draft.roleId === "") {
       errors.assignments = "Choose a role for each assignment, or remove the empty one."

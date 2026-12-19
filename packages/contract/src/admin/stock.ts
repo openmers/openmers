@@ -115,6 +115,8 @@ export const adminStockLevelsAdjust = adminProcedure("stock:write")
       delta: z
         .number()
         .int()
+        .min(Number.MIN_SAFE_INTEGER)
+        .max(Number.MAX_SAFE_INTEGER)
         .refine((n) => n !== 0, "difference cannot be zero"),
     }),
   )

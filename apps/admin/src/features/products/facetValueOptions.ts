@@ -35,9 +35,10 @@ export function useFacetValueOptions() {
     })),
   })
   const channelCode = useStore($channel)
+  const canReadChannels = can("channels:read")
   const channels = useQuery({
     ...rpc.admin.channels.list.queryOptions(),
-    enabled: can("channels:read"),
+    enabled: canReadChannels,
   })
   const activeChannel = channels.data?.find((channel) =>
     channelCode ? channel.code === channelCode : channel.isDefault,
@@ -47,8 +48,13 @@ export function useFacetValueOptions() {
   for (const detail of details) {
     const facet = detail.data
     if (!facet) continue
+    if (canReadChannels && !activeChannel) continue
     const offered = facet.values
-      .filter((value) => !activeChannel || value.channelIds.includes(activeChannel.id))
+      .filter(
+        (value) =>
+          !canReadChannels ||
+          (activeChannel !== undefined && value.channelIds.includes(activeChannel.id)),
+      )
       .map((value) => ({
         facetCode: facet.code,
         code: value.code,
@@ -63,5 +69,11 @@ export function useFacetValueOptions() {
     })
   }
 
-  return { groups, isLoading: list.isPending || details.some((detail) => detail.isPending) }
+  return {
+    groups,
+    isLoading:
+      list.isPending ||
+      details.some((detail) => detail.isPending) ||
+      (canReadChannels && channels.isPending),
+  }
 }

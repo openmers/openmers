@@ -25,6 +25,7 @@ import {
   type InviteErrors,
   type InviteInput,
   type InviteValues,
+  MAX_INVITE_ASSIGNMENTS,
 } from "./adminsForm"
 import { RoleChannelPicker } from "./RoleChannelPicker"
 
@@ -67,6 +68,7 @@ export function InviteAdmin() {
   }
 
   function addRow() {
+    if (values.assignments.length >= MAX_INVITE_ASSIGNMENTS) return
     setValues((current) => ({
       ...current,
       assignments: [
@@ -184,7 +186,13 @@ export function InviteAdmin() {
                   <Hint>Optional; roles can also be assigned after the invite is accepted.</Hint>
                 )}
                 <div>
-                  <Button type="button" size="small" variant="secondary" onClick={addRow}>
+                  <Button
+                    type="button"
+                    size="small"
+                    variant="secondary"
+                    disabled={values.assignments.length >= MAX_INVITE_ASSIGNMENTS}
+                    onClick={addRow}
+                  >
                     Add assignment
                   </Button>
                 </div>
