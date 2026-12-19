@@ -39,14 +39,20 @@ export type CancelOrderResult = {
  * both release sets are added and the stock guard makes the non-matching one a no-op, so no extra
  * read decides it. A late order with `stock_exception` holds nothing and releases nothing.
  */
-function parseSnapshotAllocation(value: unknown): StockLine[] {
+/** A corrupt snapshot releases nothing but is logged, since its reserved stock stays held. */
+export function parseSnapshotAllocation(value: unknown): StockLine[] {
+  let parsed: unknown
   try {
-    const parsed: unknown = JSON.parse(String(value))
-    if (parsed && typeof parsed === "object" && "allocation" in parsed) {
-      const allocation = (parsed as { allocation?: unknown }).allocation
-      if (Array.isArray(allocation)) return allocation as StockLine[]
-    }
-  } catch {}
+    parsed = JSON.parse(String(value))
+  } catch {
+    // fixed text: a JSON SyntaxError message quotes the raw snapshot
+    console.warn("[orders.cancel] reservation snapshot is not valid JSON")
+    return []
+  }
+  const allocation =
+    parsed && typeof parsed === "object" ? (parsed as { allocation?: unknown }).allocation : null
+  if (Array.isArray(allocation)) return allocation as StockLine[]
+  console.warn("[orders.cancel] reservation snapshot has no allocation array")
   return []
 }
 
