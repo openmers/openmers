@@ -199,6 +199,23 @@ describe("upsertMany", () => {
     expect(slugs).toEqual(["twin", "twin-2"])
   })
 
+  it("sanitises the description when updating an existing SKU", async () => {
+    const { conn, ctx } = await prepare()
+    await upsertMany(ctx, [entry("Shirt", "shirt", "SH-1")])
+    const dirty = "<p>ok</p><script>alert(1)</script><img src=x onerror=alert(1)>"
+    const [updated] = await upsertMany(ctx, [
+      {
+        ...entry("Shirt", "shirt", "SH-1"),
+        translations: [{ lang: "en", name: "Shirt", description: dirty }],
+      },
+    ])
+    expect(updated).toMatchObject({ ok: true, status: "updated" })
+    const stored = conn.prepare("SELECT description FROM product_translations").pluck().get()
+    expect(stored).toContain("<p>ok</p>")
+    expect(stored).not.toContain("<script")
+    expect(stored).not.toContain("onerror")
+  })
+
   it("rejects an empty batch and more than 500 entries without writing", async () => {
     const { ctx, rows } = await prepare()
     await expect(upsertMany(ctx, [])).rejects.toMatchObject({ code: "INVALID_INPUT" })

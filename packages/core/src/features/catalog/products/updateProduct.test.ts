@@ -36,4 +36,42 @@ describe("updateProduct translations", () => {
       '{"title":"Social"}',
     )
   })
+
+  it("sanitises the description and leaves it untouched when translations are not sent", async () => {
+    const h = await prepare()
+    const created = await createProduct(h.ctx, {
+      status: "active",
+      translations: [{ lang: "en", name: "Shirt", slug: "shirt" }],
+      variants: [{ sku: "SH-1", taxCategoryCode: "standard" }],
+    })
+    const description = () =>
+      h.conn
+        .prepare("SELECT description FROM product_translations WHERE channel_id IS NULL")
+        .pluck()
+        .get() as string
+    const updated = await updateProduct(h.ctx, {
+      publicId: created.publicId,
+      version: created.version,
+      patch: {},
+      translations: [
+        {
+          lang: "en",
+          name: "Shirt",
+          slug: "shirt",
+          description: "<p>ok</p><script>alert(1)</script><img src=x onerror=alert(1)>",
+        },
+      ],
+    })
+    expect(description()).toContain("<p>ok</p>")
+    expect(description()).not.toContain("<script")
+    expect(description()).not.toContain("onerror")
+    const stored = description()
+
+    await updateProduct(h.ctx, {
+      publicId: created.publicId,
+      version: updated.version,
+      patch: { status: "draft" },
+    })
+    expect(description()).toBe(stored)
+  })
 })

@@ -13,7 +13,7 @@ import {
   replaceProductFacetValues,
   resolveFacetValueIds,
 } from "./facetValues"
-import { resolveUpdateSlug } from "./resolveSlug"
+import { resolveUpdateTranslations } from "./resolveSlug"
 import {
   assertUniqueLangs,
   classifyProductMiss,
@@ -138,18 +138,12 @@ export async function updateProduct(
             )
     storedSlugs = new Map(stored.map((row) => [row.lang, row.slug]))
     storedSocial = new Map(stored.map((row) => [row.lang, row.social]))
-    resolvedTranslations = await Promise.all(
-      input.translations.map(async (translation) => ({
-        ...translation,
-        slug: await resolveUpdateSlug(
-          p.db,
-          translation.lang,
-          translation.name,
-          translation.slug,
-          storedSlugs?.get(translation.lang),
-          productId,
-        ),
-      })),
+    // Slugs resolved and descriptions sanitised at this write boundary, the same as on create.
+    resolvedTranslations = await resolveUpdateTranslations(
+      p.db,
+      input.translations,
+      storedSlugs,
+      productId,
     )
   }
 

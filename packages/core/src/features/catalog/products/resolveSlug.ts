@@ -59,6 +59,13 @@ export async function generateSlug(
   return candidate
 }
 
+/** Rich-text description is sanitised at every write; missing/null stays as given (patch/null semantics). */
+export function sanitizeProductDescription(
+  description: string | null | undefined,
+): string | null | undefined {
+  return description === undefined || description === null ? description : sanitizeHtml(description)
+}
+
 /** Create: each translation gets a slug (manual -> normalized, missing -> generated). */
 export async function resolveCreateTranslations(
   db: Db,
@@ -67,10 +74,7 @@ export async function resolveCreateTranslations(
   return Promise.all(
     translations.map(async (translation) => ({
       ...translation,
-      description:
-        translation.description === undefined || translation.description === null
-          ? translation.description
-          : sanitizeHtml(translation.description),
+      description: sanitizeProductDescription(translation.description),
       slug: await resolveCreateSlug(db, translation.lang, translation.name, translation.slug),
     })),
   )
@@ -86,10 +90,7 @@ export async function resolveUpdateTranslations(
   return Promise.all(
     translations.map(async (translation) => ({
       ...translation,
-      description:
-        translation.description === undefined || translation.description === null
-          ? translation.description
-          : sanitizeHtml(translation.description),
+      description: sanitizeProductDescription(translation.description),
       slug: await resolveUpdateSlug(
         db,
         translation.lang,
