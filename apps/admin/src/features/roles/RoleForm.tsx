@@ -54,6 +54,7 @@ export function RoleForm({
             <Label htmlFor="code">Code</Label>
             <Input
               id="code"
+              maxLength={64}
               value={values.code}
               readOnly={mode === "edit"}
               disabled={mode === "edit"}
@@ -71,6 +72,7 @@ export function RoleForm({
             <Label htmlFor="name">Name</Label>
             <Input
               id="name"
+              maxLength={100}
               value={values.name}
               aria-invalid={errors.name ? true : undefined}
               aria-describedby={errors.name ? "name-error" : undefined}
@@ -83,6 +85,7 @@ export function RoleForm({
             <Label htmlFor="description">Description</Label>
             <Textarea
               id="description"
+              maxLength={500}
               value={values.description}
               aria-invalid={errors.description ? true : undefined}
               aria-describedby={errors.description ? "description-error" : undefined}

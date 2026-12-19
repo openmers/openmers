@@ -98,6 +98,7 @@ export function MergeCustomerAction({ id }: { id: string }) {
             </FocusModalDescription>
             <Input
               type="search"
+              maxLength={100}
               aria-label="Search the kept customer"
               placeholder="Search by name, email or phone"
               value={draft}

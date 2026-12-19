@@ -86,6 +86,7 @@ export function StockLevelsPage() {
         </div>
         <Input
           type="search"
+          maxLength={100}
           size="small"
           value={q}
           placeholder="Search SKU or product"

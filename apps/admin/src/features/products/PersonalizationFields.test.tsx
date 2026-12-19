@@ -27,7 +27,7 @@ describe("PersonalizationFields", () => {
     await user.click(screen.getByLabelText("Enable personalization"))
     await user.click(screen.getByRole("button", { name: "Add field" }))
 
-    expect(screen.getByLabelText("Key")).toBeInTheDocument()
+    expect(screen.getByLabelText("Key")).toHaveAttribute("maxLength", "40")
     await user.click(screen.getByRole("button", { name: "Remove field" }))
     expect(screen.queryByLabelText("Key")).not.toBeInTheDocument()
   })

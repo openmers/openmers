@@ -86,6 +86,7 @@ export function CollectionProducts({
         <Label htmlFor="collection-product-search">Search products</Label>
         <Input
           id="collection-product-search"
+          maxLength={100}
           value={search}
           placeholder="Name or SKU"
           onChange={(event) => setSearch(event.target.value)}

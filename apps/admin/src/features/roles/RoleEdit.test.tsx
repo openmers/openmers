@@ -65,6 +65,9 @@ describe("RoleCreate", () => {
       "admin.roles.get": () => role(),
     })
 
+    expect(await screen.findByLabelText("Code")).toHaveAttribute("maxLength", "64")
+    expect(screen.getByLabelText("Name")).toHaveAttribute("maxLength", "100")
+    expect(screen.getByLabelText("Description")).toHaveAttribute("maxLength", "500")
     await user.type(await screen.findByLabelText("Code"), "editor")
     await user.type(await screen.findByLabelText("Name"), "Editor")
     await user.type(await screen.findByLabelText("Description"), "Store editor")

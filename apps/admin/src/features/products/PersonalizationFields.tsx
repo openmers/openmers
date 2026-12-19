@@ -77,6 +77,7 @@ function FieldRow({
           </Label>
           <Input
             id={`${id}-key`}
+            maxLength={40}
             value={field.key}
             placeholder="engraving"
             onChange={(event) => update({ key: event.target.value })}
