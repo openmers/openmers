@@ -1,4 +1,5 @@
 import { RpcError } from "@openmers/contract/client"
+import { blamesBillingAddress } from "./addressFormErrors"
 import type { ShopClient } from "./api"
 
 // JS-free checkout mutations. `runCheckoutAction` is pure orchestration over the step forms and the
@@ -143,7 +144,14 @@ async function setAddress(
     await api.cart.setAddress({ shipping, ...(billing ? { billing } : {}), email })
     return { kind: "redirect", location: context.checkoutPath }
   } catch (error) {
-    return fail(context, mapError(error, "address_invalid"))
+    const code = mapError(error, "address_invalid")
+    const billingAtFault =
+      code === "address_invalid" &&
+      billing !== null &&
+      error instanceof RpcError &&
+      error.code === "INVALID_INPUT" &&
+      blamesBillingAddress(shipping, billing, error.message)
+    return fail(context, billingAtFault ? "billing_invalid" : code)
   }
 }
 

@@ -130,6 +130,27 @@ function validateSection(
   return errors
 }
 
+/**
+ * True when an API `INVALID_INPUT` on setAddress is the billing section's fault: shipping passes the
+ * same field rules the page shows (plus the required fields named in the error) and billing fails them.
+ */
+export function blamesBillingAddress(
+  shipping: Record<string, string | undefined>,
+  billing: Record<string, string | undefined>,
+  message: string,
+): boolean {
+  const missing = /required checkout field missing: (.+)/.exec(message)?.[1]?.split(", ") ?? []
+  const required = [
+    ...REQUIRED_SHIPPING,
+    ...missing.map(
+      (name) => CONFIGURABLE[name as keyof CheckoutFields] ?? (name as keyof CheckoutAddressModel),
+    ),
+  ]
+  const failing = (values: Record<string, string | undefined>) =>
+    Object.keys(validateSection(values as CheckoutAddressModel, required, new Set(), "")).length > 0
+  return !failing(shipping) && failing(billing)
+}
+
 /** Checkout address step: maps `?error=` codes to the fields that failed validation. */
 export function checkoutAddressFieldErrors(
   code: string | null,

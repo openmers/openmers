@@ -1,3 +1,4 @@
+import { RpcError } from "@openmers/contract/client"
 import { describe, expect, it, vi } from "vitest"
 import type { ShopClient } from "./api"
 import { runCheckoutAction } from "./checkout"
@@ -90,5 +91,45 @@ describe("runCheckoutAction billing address", () => {
     )
     expect(result).toMatchObject({ kind: "error", code: "billing_invalid" })
     expect(cart.setAddress).not.toHaveBeenCalled()
+  })
+
+  const base = {
+    action: "address",
+    email: "a@example.com",
+    addressLine1: "Main 1",
+    city: "Berlin",
+    country: "DE",
+    phone: "+4915112345678",
+    billing_addressLine1: "Office 2",
+    billing_city: "Hamburg",
+    billing_country: "DE",
+  }
+
+  it.each([
+    ["a missing required billing phone", {}, "required checkout field missing: phone"],
+    ["a malformed billing postal code", { billing_postalCode: "!" }, "invalid postalCode"],
+  ])("reports %s from the API as billing_invalid", async (_label, extra, message) => {
+    const { client, cart } = fakeClient()
+    cart.setAddress.mockRejectedValue(new RpcError("INVALID_INPUT", { message }))
+    const result = await runCheckoutAction(form({ ...base, ...extra }), client, context())
+    expect(result).toEqual({
+      kind: "error",
+      code: "billing_invalid",
+      location: "/checkout?error=billing_invalid",
+    })
+  })
+
+  it("keeps address_invalid when the shipping section is at fault", async () => {
+    const { client, cart } = fakeClient()
+    cart.setAddress.mockRejectedValue(
+      new RpcError("INVALID_INPUT", { message: "required checkout field missing: phone" }),
+    )
+    const { phone: _phone, ...noShippingPhone } = base
+    const result = await runCheckoutAction(
+      form({ ...noShippingPhone, billing_phone: "+4915112345678" }),
+      client,
+      context(),
+    )
+    expect(result).toMatchObject({ code: "address_invalid" })
   })
 })
