@@ -52,6 +52,10 @@ describe("StockLocationsPage", () => {
 
     await user.click(await screen.findByRole("button", { name: "Create location" }))
     const dialog = await screen.findByRole("dialog", { hidden: true })
+    expect(within(dialog).getByLabelText("Name")).toHaveAttribute("maxLength", "200")
+    expect(within(dialog).getByLabelText("Address line 1")).toHaveAttribute("maxLength", "200")
+    expect(within(dialog).getByLabelText("Postal code")).toHaveAttribute("maxLength", "20")
+    expect(within(dialog).getByLabelText("Country code")).toHaveAttribute("maxLength", "2")
     await user.type(within(dialog).getByLabelText("Name"), "Ankara Depot")
     await user.type(within(dialog).getByLabelText("City"), "Ankara")
     await user.type(within(dialog).getByLabelText("Country code"), "tr")
@@ -86,6 +90,27 @@ describe("StockLocationsPage", () => {
     expect(submit).toBeEnabled()
   })
 
+  it("shows the required name error only after blur and links it to the input", async () => {
+    mockApi({
+      "admin.me": me(["stock:read", "stock:write"]),
+      "admin.stock.locations.list": () => locations,
+    })
+    const user = userEvent.setup()
+    renderApp("/settings/stock?embedded=1")
+
+    await user.click(await screen.findByRole("button", { name: "Create location" }))
+    const dialog = await screen.findByRole("dialog", { hidden: true })
+    const name = within(dialog).getByLabelText("Name")
+    expect(within(dialog).queryByText("Name is required.")).not.toBeInTheDocument()
+    await user.click(name)
+    await user.tab()
+    const alert = await within(dialog).findByRole("alert")
+    expect(alert).toHaveTextContent("Name is required.")
+    expect(alert).toHaveAttribute("id", "name-error")
+    expect(name).toHaveAttribute("aria-invalid", "true")
+    expect(name).toHaveAttribute("aria-describedby", "name-error")
+  })
+
   it("renames a location from the row action", async () => {
     const api = mockApi({
       "admin.me": me(["stock:read", "stock:write"]),
@@ -101,7 +126,13 @@ describe("StockLocationsPage", () => {
     await user.click(first)
     const dialog = await screen.findByRole("dialog", { hidden: true })
     const name = within(dialog).getByLabelText("Name")
+    expect(name).toHaveAttribute("maxLength", "200")
+    expect(within(dialog).queryByText("Name is required.")).not.toBeInTheDocument()
     await user.clear(name)
+    await user.tab()
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("Name is required.")
+    expect(name).toHaveAttribute("aria-invalid", "true")
+    expect(name).toHaveAttribute("aria-describedby", "location-rename-error")
     await user.type(name, "Ankara Depot")
     await user.click(within(dialog).getByRole("button", { name: "Save" }))
 

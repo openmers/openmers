@@ -1,5 +1,6 @@
 import { agents } from "@openmers/db"
-import { count, eq } from "drizzle-orm"
+import { count, eq, sql } from "drizzle-orm"
+import { guardedInsertStatement } from "../../platform"
 import { insertWithPublicId, PUBLIC_ID_PREFIXES } from "../ids"
 import { findAgentTemplate } from "./templates"
 import type { Agent, AgentCategory, AgentCtx, AgentTriggerKind } from "./types"
@@ -66,12 +67,14 @@ export async function createAgent(ctx: AgentCtx, input: CreateAgentInput): Promi
     )
   }
 
+  const guard = sql`(SELECT count(*) FROM "agents"
+    WHERE "channel_id" = ${ctx.channel.id}) < ${AGENTS_MAX_PER_CHANNEL}`
   const publicId = await insertWithPublicId(
     ctx.platform,
     (id) => [
-      ctx.platform.db
-        .insert(agents)
-        .values({
+      guardedInsertStatement(
+        agents,
+        {
           publicId: id,
           channelId: ctx.channel.id,
           name,
@@ -87,11 +90,23 @@ export async function createAgent(ctx: AgentCtx, input: CreateAgentInput): Promi
           createdBy: adminId,
           createdAt: ctx.now,
           updatedAt: ctx.now,
-        })
-        .toSQL(),
+        },
+        guard,
+      ),
     ],
     { prefix: PUBLIC_ID_PREFIXES.agents },
   )
+  const [inserted] = await ctx.platform.db
+    .select({ id: agents.id })
+    .from(agents)
+    .where(eq(agents.publicId, publicId))
+    .limit(1)
+  if (!inserted) {
+    throw new AgentError(
+      "LIMIT_REACHED",
+      `a channel can keep at most ${AGENTS_MAX_PER_CHANNEL} agents`,
+    )
+  }
   return {
     publicId,
     name,

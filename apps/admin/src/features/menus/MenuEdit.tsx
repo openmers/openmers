@@ -28,7 +28,7 @@ import {
   toMenuInput,
   validateDraft,
 } from "./menuTree"
-import type { MenuDetail } from "./menuTypes"
+import { MENU_MAX_TITLE_LENGTH, type MenuDetail } from "./menuTypes"
 
 export function MenuEdit({ handle }: { handle: string }) {
   const query = useQuery(rpc.admin.menus.get.queryOptions({ input: { handle } }))
@@ -104,6 +104,7 @@ function MenuEditor({ menu }: { menu: MenuDetail }) {
             <Label htmlFor="menu-title">Title</Label>
             <Input
               id="menu-title"
+              maxLength={MENU_MAX_TITLE_LENGTH}
               value={title}
               aria-invalid={errors.title ? true : undefined}
               onChange={(event) => setTitle(event.target.value)}

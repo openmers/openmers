@@ -56,6 +56,7 @@ describe("MenuEdit", () => {
 
     expect(await screen.findByText("Broken target")).toBeInTheDocument()
     const title = screen.getByLabelText("Title")
+    expect(title).toHaveAttribute("maxLength", "200")
     await user.clear(title)
     await user.type(title, "Main navigation")
     const labels = screen.getAllByLabelText("Label")

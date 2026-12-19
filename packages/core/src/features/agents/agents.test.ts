@@ -119,6 +119,39 @@ describeOnTargets("agents", (getDb) => {
     ).rejects.toThrow(/unknown agent tool/)
   })
 
+  it("keeps the 30-agent cap when a row is added between the count and the insert", async () => {
+    const h = await harness(getDb())
+    const channelId = Number(
+      h.db.prepare("SELECT id FROM channels WHERE public_id = 'chn_main'").pluck().get(),
+    )
+    const insert = h.db.prepare(
+      `INSERT INTO agents (public_id, channel_id, name, category, source, template_key,
+         trigger_kind, cron, event, instructions, allowed_tools, enabled, created_by, created_at, updated_at)
+       VALUES (?, ?, 'seeded', 'Content', 'custom', NULL, 'manual', NULL, NULL, 'seeded', '[]', 1, 1, ?, ?)`,
+    )
+    for (let i = 0; i < AGENTS_MAX_PER_CHANNEL - 1; i += 1) {
+      insert.run(`agt_seed_${String(i).padStart(4, "0")}`, channelId, NOW, NOW)
+    }
+    let injected = false
+    const racing = {
+      ...h.ctx,
+      platform: {
+        ...h.platform,
+        atomic: async (statements: Parameters<typeof h.platform.atomic>[0]) => {
+          if (!injected) {
+            injected = true
+            insert.run("agt_racer", channelId, NOW, NOW)
+          }
+          return h.platform.atomic(statements)
+        },
+      },
+    } as AgentCtx
+    await expect(createAgent(racing, customInput)).rejects.toThrow(/at most 30/)
+    expect(
+      h.db.prepare("SELECT count(*) FROM agents WHERE channel_id = ?").pluck().get(channelId),
+    ).toBe(AGENTS_MAX_PER_CHANNEL)
+  })
+
   it("enforces the 30-agent channel limit", async () => {
     const h = await harness(getDb())
     const channelId = Number(

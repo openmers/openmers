@@ -22,6 +22,9 @@ import {
 } from "./menuTree"
 import {
   MENU_MAX_DEPTH,
+  MENU_MAX_LABEL_LENGTH,
+  MENU_MAX_TARGET_LENGTH,
+  MENU_MAX_URL_LENGTH,
   MENU_TARGET_LABELS,
   MENU_TARGET_TYPES,
   type MenuTargetType,
@@ -58,6 +61,7 @@ export function MenuItemsEditor({ items, errors, canSave, depth = 1, onChange }:
                 <Label htmlFor={`label-${item.id}`}>Label</Label>
                 <Input
                   id={`label-${item.id}`}
+                  maxLength={MENU_MAX_LABEL_LENGTH}
                   value={item.label}
                   disabled={!canSave}
                   aria-invalid={fieldInvalid(errors.items[item.id], "label")}
@@ -91,6 +95,9 @@ export function MenuItemsEditor({ items, errors, canSave, depth = 1, onChange }:
                 <Label htmlFor={`target-${item.id}`}>Target</Label>
                 <Input
                   id={`target-${item.id}`}
+                  maxLength={
+                    item.targetType === "url" ? MENU_MAX_URL_LENGTH : MENU_MAX_TARGET_LENGTH
+                  }
                   value={item.target}
                   disabled={!canSave}
                   placeholder={

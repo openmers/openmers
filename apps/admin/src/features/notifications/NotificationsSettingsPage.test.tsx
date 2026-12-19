@@ -72,6 +72,8 @@ describe("Notifications settings", () => {
 
     await user.click(await screen.findByRole("button", { name: "Edit Order placed" }))
     const subject = await screen.findByLabelText("Subject (EN)")
+    expect(subject).toHaveAttribute("maxLength", "100000")
+    expect(screen.getByLabelText("HTML (EN)")).toHaveAttribute("maxLength", "100000")
     await user.clear(subject)
     await user.type(subject, "Welcome aboard")
     await user.click(screen.getByRole("button", { name: "Save" }))

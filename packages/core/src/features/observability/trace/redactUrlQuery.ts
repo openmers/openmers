@@ -1,3 +1,11 @@
+function decodeKey(key: string): string {
+  try {
+    return decodeURIComponent(key)
+  } catch {
+    return key
+  }
+}
+
 /** Masks the values of the listed query parameters (case-insensitive) in a URL string. */
 export function redactUrlQuery(url: string, keys: readonly string[]): string {
   const hidden = new Set(keys.map((key) => key.toLowerCase()))
@@ -9,7 +17,7 @@ export function redactUrlQuery(url: string, keys: readonly string[]): string {
     .split("&")
     .map((pair) => {
       const [key = ""] = pair.split("=")
-      return hidden.has(decodeURIComponent(key).toLowerCase()) ? `${key}=[redacted]` : pair
+      return hidden.has(decodeKey(key).toLowerCase()) ? `${key}=[redacted]` : pair
     })
     .join("&")
   return `${url.slice(0, at + 1)}${masked}${hash === -1 ? "" : url.slice(hash)}`

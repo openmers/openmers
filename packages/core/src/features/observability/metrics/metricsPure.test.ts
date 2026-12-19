@@ -15,4 +15,6 @@ it("formats samples", () => {
 it("redacts query secrets", () => {
   expect(redactUrlQuery("/x?a=1&Token=abc&b=2#h", ["token"])).toBe("/x?a=1&Token=[redacted]&b=2#h")
   expect(redactUrlQuery("/x", ["token"])).toBe("/x")
+  expect(redactUrlQuery("/x?a%zz=1&token=abc", ["token"])).toBe("/x?a%zz=1&token=[redacted]")
+  expect(redactUrlQuery("/x?a%zz=1", ["token"])).toBe("/x?a%zz=1")
 })

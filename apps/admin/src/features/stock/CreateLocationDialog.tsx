@@ -54,6 +54,8 @@ export function CreateLocationDialog({
   const queryClient = useQueryClient()
   const [values, setValues] = useState<LocationValues>(emptyLocation)
   const [error, setError] = useState<string | null>(null)
+  const [touched, setTouched] = useState(false)
+  const [submitted, setSubmitted] = useState(false)
   const create = useMutation({
     mutationFn: (input: CreateLocationInput) => rpc.admin.stock.locations.create(input),
     onSuccess: () => {
@@ -61,6 +63,8 @@ export function CreateLocationDialog({
       void queryClient.invalidateQueries({ queryKey: rpc.admin.stock.locations.key() })
       setValues(emptyLocation)
       setError(null)
+      setTouched(false)
+      setSubmitted(false)
       onOpenChange(false)
     },
     onError: (failure) => setError(toApiError(failure).message),
@@ -69,38 +73,65 @@ export function CreateLocationDialog({
   const set = (name: keyof LocationValues, value: string | boolean) =>
     setValues((current) => ({ ...current, [name]: value }))
 
+  const nameError =
+    (touched || submitted) && values.name.trim() === "" ? "Name is required." : undefined
+
   return (
     <FocusModal
       open={open}
       onOpenChange={(next) => {
-        if (!next) setError(null)
+        if (!next) {
+          setError(null)
+          setTouched(false)
+          setSubmitted(false)
+        }
         onOpenChange(next)
       }}
     >
       <FocusModalContent>
         <form
+          noValidate
           onSubmit={(event) => {
             event.preventDefault()
-            create.mutate(toCreateInput(values))
+            setSubmitted(true)
+            if (values.name.trim() !== "") create.mutate(toCreateInput(values))
           }}
         >
           <FocusModalHeader>
             <FocusModalTitle>Create location</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody className="flex flex-col gap-3">
-            {error ? <Alert variant="error">{error}</Alert> : null}
-            {textFields.map((field) => (
-              <div key={field.name} className="flex flex-col gap-1">
-                <Label htmlFor={field.name}>{field.label}</Label>
-                <Input
-                  id={field.name}
-                  value={String(values[field.name])}
-                  placeholder={field.placeholder}
-                  onChange={(event) => set(field.name, event.target.value)}
-                />
-                {field.hint ? <Hint>{field.hint}</Hint> : null}
-              </div>
-            ))}
+            {error ? (
+              <Alert variant="error" role="alert">
+                {error}
+              </Alert>
+            ) : null}
+            {textFields.map((field) => {
+              const fieldError = field.name === "name" ? nameError : undefined
+              const maxLength =
+                field.name === "postalCode" ? 20 : field.name === "countryCode" ? 2 : 200
+              return (
+                <div key={field.name} className="flex flex-col gap-1">
+                  <Label htmlFor={field.name}>{field.label}</Label>
+                  <Input
+                    id={field.name}
+                    maxLength={maxLength}
+                    value={String(values[field.name])}
+                    placeholder={field.placeholder}
+                    aria-invalid={fieldError ? true : undefined}
+                    aria-describedby={fieldError ? `${field.name}-error` : undefined}
+                    onBlur={field.name === "name" ? () => setTouched(true) : undefined}
+                    onChange={(event) => set(field.name, event.target.value)}
+                  />
+                  {fieldError ? (
+                    <Hint id={`${field.name}-error`} variant="error" role="alert">
+                      {fieldError}
+                    </Hint>
+                  ) : null}
+                  {field.hint ? <Hint>{field.hint}</Hint> : null}
+                </div>
+              )
+            })}
             <div className="flex flex-col gap-1">
               <Label htmlFor="channelPriority">Channel priority</Label>
               <Input

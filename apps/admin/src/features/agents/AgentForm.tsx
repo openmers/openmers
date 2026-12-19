@@ -138,6 +138,7 @@ export function AgentForm({ agent, onCancel, onSaved }: Props) {
           <Label htmlFor="agent-cron">Cron (5 fields)</Label>
           <Input
             id="agent-cron"
+            maxLength={100}
             placeholder="0 9 * * 1"
             value={cron}
             onChange={(input) => setCron(input.target.value)}

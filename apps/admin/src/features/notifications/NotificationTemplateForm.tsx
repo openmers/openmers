@@ -149,6 +149,7 @@ export function NotificationTemplateForm({
               <Label htmlFor={`subject-${value}`}>Subject ({value.toUpperCase()})</Label>
               <Input
                 id={`subject-${value}`}
+                maxLength={100_000}
                 value={draftFor(value).subject}
                 disabled={!canWrite}
                 onChange={(event) => patch(value, { subject: event.target.value })}
@@ -158,6 +159,7 @@ export function NotificationTemplateForm({
               <Label htmlFor={`html-${value}`}>HTML ({value.toUpperCase()})</Label>
               <Textarea
                 id={`html-${value}`}
+                maxLength={100_000}
                 className="min-h-64 font-mono text-sm"
                 value={draftFor(value).html}
                 disabled={!canWrite}

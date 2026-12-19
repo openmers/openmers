@@ -1,5 +1,4 @@
 import {
-  Alert,
   Button,
   FocusModal,
   FocusModalBody,
@@ -8,6 +7,7 @@ import {
   FocusModalFooter,
   FocusModalHeader,
   FocusModalTitle,
+  Hint,
   Input,
   Label,
   toast,
@@ -22,6 +22,8 @@ export function RenameLocation({ location }: { location: { publicId: string; nam
   const [open, setOpen] = useState(false)
   const [name, setName] = useState(location.name)
   const [error, setError] = useState<string | null>(null)
+  const [touched, setTouched] = useState(false)
+  const [submitted, setSubmitted] = useState(false)
   const queryClient = useQueryClient()
   const rename = useMutation({
     mutationFn: () => rpc.admin.stock.locations.rename({ publicId: location.publicId, name }),
@@ -33,6 +35,9 @@ export function RenameLocation({ location }: { location: { publicId: string; nam
     onError: (failure) => setError(toApiError(failure).message),
   })
 
+  const nameError = name.trim() === "" ? "Name is required." : undefined
+  const shownError = (touched || submitted ? nameError : undefined) ?? error ?? undefined
+
   return (
     <>
       <Button
@@ -42,6 +47,8 @@ export function RenameLocation({ location }: { location: { publicId: string; nam
         onClick={() => {
           setName(location.name)
           setError(null)
+          setTouched(false)
+          setSubmitted(false)
           setOpen(true)
         }}
       >
@@ -53,18 +60,25 @@ export function RenameLocation({ location }: { location: { publicId: string; nam
             <FocusModalTitle>Rename location</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody>
-            {error ? (
-              <Alert variant="error" className="mb-3">
-                {error}
-              </Alert>
-            ) : null}
             <div className="flex flex-col gap-1">
               <Label htmlFor="location-rename">Name</Label>
               <Input
                 id="location-rename"
+                maxLength={200}
                 value={name}
-                onChange={(event) => setName(event.target.value)}
+                aria-invalid={shownError ? true : undefined}
+                aria-describedby={shownError ? "location-rename-error" : undefined}
+                onBlur={() => setTouched(true)}
+                onChange={(event) => {
+                  setName(event.target.value)
+                  setError(null)
+                }}
               />
+              {shownError ? (
+                <Hint id="location-rename-error" variant="error" role="alert">
+                  {shownError}
+                </Hint>
+              ) : null}
             </div>
           </FocusModalBody>
           <FocusModalFooter>
@@ -77,7 +91,10 @@ export function RenameLocation({ location }: { location: { publicId: string; nam
               type="button"
               isLoading={rename.isPending}
               disabled={name.trim().length === 0}
-              onClick={() => rename.mutate()}
+              onClick={() => {
+                setSubmitted(true)
+                if (name.trim() !== "") rename.mutate()
+              }}
             >
               Save
             </Button>
