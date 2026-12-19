@@ -30,6 +30,7 @@ function originHost(origin: string | undefined): string | null {
 export function csrfOrigin(): MiddlewareHandler<AppEnv> {
   return async (c, next) => {
     if (SAFE_METHODS.has(c.req.method)) return next()
+    // No Content-Type (body-less RPC calls) passes: behind the dev proxy Origin never matches Host.
     if (!isFormType(c.req.header("content-type"))) return next()
     if (c.req.header("authorization")) return next()
     if (c.req.path.startsWith(WEBHOOK_PREFIX)) return next()

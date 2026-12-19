@@ -61,6 +61,14 @@ describe("admin media routes", () => {
     expect((await noPerm("media/delete", { id: "med_x" })).status).toBe(403)
   })
 
+  it("accepts only a plain decimal list cursor", async () => {
+    const t = await setup()
+    for (const cursor of [" ", "1e3", "0x10", "-1", "1.5"]) {
+      expect((await t.asOwner("media/list", { cursor })).status).toBe(400)
+    }
+    expect((await t.asOwner("media/list", { cursor: "5" })).status).toBe(200)
+  })
+
   it("create, confirm, list and delete are channel-scoped; delete writes an audit row", async () => {
     const t = await setup()
     const image = png(400, 300)

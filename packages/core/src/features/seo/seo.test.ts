@@ -23,6 +23,13 @@ describeOnTargets("redirect admin", (getDb) => {
       "/x?y",
       "/x#y",
       `/${"a".repeat(500)}`,
+      "/\\evil.com",
+      "/\\/evil.com",
+      "/\t/evil.com",
+      "/\n/evil.com",
+      "/a b",
+      "/x\u0000",
+      "/x\u007f",
     ]) {
       expect(() => normalizePath(bad)).toThrowError()
     }

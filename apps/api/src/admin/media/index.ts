@@ -47,8 +47,12 @@ export const mediaRoutes = new Hono<RpcEnv>()
   })
   .post("/list", list.guard, list.input, async (c) => {
     const input = c.req.valid("json")
+    // Number() alone would accept " " or "1e3"; the cursor is a plain decimal id.
     const cursor = input.cursor === undefined ? undefined : Number(input.cursor)
-    if (cursor !== undefined && !Number.isSafeInteger(cursor)) {
+    if (
+      cursor !== undefined &&
+      (!/^\d+$/.test(input.cursor ?? "") || !Number.isSafeInteger(cursor))
+    ) {
       throw new RpcError("INVALID_INPUT", { message: "invalid cursor" })
     }
     const page = await listMedia(c.var.rpc.ctx, { cursor, limit: input.limit, mime: input.mime })
