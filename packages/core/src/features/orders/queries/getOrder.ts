@@ -71,8 +71,17 @@ export type GetOrderInput = {
   scope?: CompiledScope
 }
 
-const json = (v: unknown) =>
-  typeof v === "string" ? (JSON.parse(v) as Record<string, unknown>) : null
+const json = (v: unknown): Record<string, unknown> | null => {
+  if (typeof v !== "string") return null
+  try {
+    const parsed: unknown = JSON.parse(v)
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+      ? (parsed as Record<string, unknown>)
+      : null
+  } catch {
+    return null
+  }
+}
 
 /**
  * Order detail in one `batch` (order, lines, payments). Every query carries the same channel (and

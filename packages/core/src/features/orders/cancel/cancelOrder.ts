@@ -39,6 +39,17 @@ export type CancelOrderResult = {
  * both release sets are added and the stock guard makes the non-matching one a no-op, so no extra
  * read decides it. A late order with `stock_exception` holds nothing and releases nothing.
  */
+function parseSnapshotAllocation(value: unknown): StockLine[] {
+  try {
+    const parsed: unknown = JSON.parse(String(value))
+    if (parsed && typeof parsed === "object" && "allocation" in parsed) {
+      const allocation = (parsed as { allocation?: unknown }).allocation
+      if (Array.isArray(allocation)) return allocation as StockLine[]
+    }
+  } catch {}
+  return []
+}
+
 /**
  * Write-time guard of a customer's own cancel, on the `"orders"` row: nothing shipped, no money
  * authorized or settled, and no payment attempt still open (it could settle after the cancel).
@@ -80,8 +91,7 @@ export async function cancelOrder(
   }
   if (!allowed[0])
     throw new OrderError("INVALID_TRANSITION", "order has a payment held or in progress")
-  const allocation =
-    (JSON.parse(String(o.snapshot)) as { allocation?: StockLine[] }).allocation ?? []
+  const allocation = parseSnapshotAllocation(o.snapshot)
   const cancelled = await applyTransition(ctx, {
     orderPublicId: input.orderPublicId,
     from: "placed",

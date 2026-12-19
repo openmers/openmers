@@ -90,3 +90,17 @@ describeOnTargets("cancelOrder refunds", (getDb) => {
     expect(refund.mock.calls[0]?.[2]).toBe(600)
   })
 })
+
+describeOnTargets("cancelOrder snapshot fallback", (getDb) => {
+  it("cancels without releasing stock when the snapshot has no allocation array", async () => {
+    const s = await setup(getDb)
+    s.run("UPDATE checkout_reservations SET snapshot = ? WHERE id = ?", "{}", s.order)
+    const result = await cancelOrder(
+      { ...s.ctx, now: NOW + 5 },
+      { orderPublicId: "ord_st", methodOf: () => undefined },
+    )
+    expect(result.cancelled).toBe(true)
+    expect(s.one("SELECT state FROM orders")).toBe("cancelled")
+    expect(s.one("SELECT reserved FROM stock_levels WHERE variant_id = ?", s.pen)).toBe(2)
+  })
+})

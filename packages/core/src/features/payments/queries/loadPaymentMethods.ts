@@ -13,8 +13,17 @@ export type PaymentMethodRow = {
   channelIds: number[]
 }
 
-const json = (v: unknown): Record<string, unknown> =>
-  typeof v === "string" && v !== "" ? (JSON.parse(v) as Record<string, unknown>) : {}
+const json = (v: unknown): Record<string, unknown> => {
+  if (typeof v !== "string" || v === "") return {}
+  try {
+    const parsed: unknown = JSON.parse(v)
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+      ? (parsed as Record<string, unknown>)
+      : {}
+  } catch {
+    return {}
+  }
+}
 
 /** Every method + its `payment_method_channels` links in one `batch` (small table, kept in memory). */
 export async function loadPaymentMethods(p: Pick<Platform, "batch">): Promise<PaymentMethodRow[]> {

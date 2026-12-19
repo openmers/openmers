@@ -67,10 +67,16 @@ export function EditPriceListDialog({ list, onClose }: { list: PriceList; onClos
               <Input
                 id="edit-price-list-name"
                 value={values.name}
+                maxLength={200}
                 aria-invalid={errors.name ? true : undefined}
+                aria-describedby={errors.name ? "name-error" : undefined}
                 onChange={(event) => set("name", event.target.value)}
               />
-              {errors.name ? <Hint variant="error">{errors.name}</Hint> : null}
+              {errors.name ? (
+                <Hint id="name-error" variant="error" role="alert">
+                  {errors.name}
+                </Hint>
+              ) : null}
             </div>
             <div className="flex flex-col gap-1">
               <Label htmlFor="edit-price-list-currency">Currency</Label>
@@ -84,9 +90,14 @@ export function EditPriceListDialog({ list, onClose }: { list: PriceList; onClos
                 inputMode="numeric"
                 value={values.priority}
                 aria-invalid={errors.priority ? true : undefined}
+                aria-describedby={errors.priority ? "priority-error" : undefined}
                 onChange={(event) => set("priority", event.target.value)}
               />
-              {errors.priority ? <Hint variant="error">{errors.priority}</Hint> : null}
+              {errors.priority ? (
+                <Hint id="priority-error" variant="error" role="alert">
+                  {errors.priority}
+                </Hint>
+              ) : null}
             </div>
             <div className="flex flex-col gap-1">
               <Label htmlFor="edit-price-list-starts-at">Starts at</Label>
@@ -95,9 +106,14 @@ export function EditPriceListDialog({ list, onClose }: { list: PriceList; onClos
                 type="datetime-local"
                 value={values.startsAt}
                 aria-invalid={errors.startsAt ? true : undefined}
+                aria-describedby={errors.startsAt ? "startsAt-error" : undefined}
                 onChange={(event) => set("startsAt", event.target.value)}
               />
-              {errors.startsAt ? <Hint variant="error">{errors.startsAt}</Hint> : null}
+              {errors.startsAt ? (
+                <Hint id="startsAt-error" variant="error" role="alert">
+                  {errors.startsAt}
+                </Hint>
+              ) : null}
             </div>
             <div className="flex flex-col gap-1">
               <Label htmlFor="edit-price-list-ends-at">Ends at</Label>
@@ -106,9 +122,14 @@ export function EditPriceListDialog({ list, onClose }: { list: PriceList; onClos
                 type="datetime-local"
                 value={values.endsAt}
                 aria-invalid={errors.endsAt ? true : undefined}
+                aria-describedby={errors.endsAt ? "endsAt-error" : undefined}
                 onChange={(event) => set("endsAt", event.target.value)}
               />
-              {errors.endsAt ? <Hint variant="error">{errors.endsAt}</Hint> : null}
+              {errors.endsAt ? (
+                <Hint id="endsAt-error" variant="error" role="alert">
+                  {errors.endsAt}
+                </Hint>
+              ) : null}
             </div>
             <div className="flex items-center gap-2">
               <Checkbox
