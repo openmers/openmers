@@ -7,6 +7,7 @@ import { importRedirects } from "./importRedirects"
 import { listRedirects } from "./listRedirects"
 import { lookupRedirect } from "./lookupRedirect"
 import { normalizePath } from "./normalizePath"
+import { updateRedirect } from "./updateRedirect"
 
 describeOnTargets("redirect admin", (getDb) => {
   it("normalizes paths and rejects scheme, host, query, fragment and long input", () => {
@@ -39,6 +40,24 @@ describeOnTargets("redirect admin", (getDb) => {
     await createRedirect(s.ctx, { fromPath: "/d", toPath: "/a" })
     expect(targetOf(s.db, "/d")).toBe("/c")
     expect(count(s.db, "audit_log")).toBe(3)
+  })
+
+  it("retargets and collapses rows whose target is the updated source", async () => {
+    const s = await seoHarness(getDb())
+    await createRedirect(s.ctx, { fromPath: "/a", toPath: "/b" })
+    s.db
+      .prepare(
+        "INSERT INTO redirects (channel_id, from_path, to_path, status, source, created_at, updated_at) VALUES (1, '/x', '/a', 301, 'manual', 1, 1)",
+      )
+      .run()
+    await updateRedirect(s.ctx, { fromPath: "/a", toPath: "/c" })
+    expect(targetOf(s.db, "/a")).toBe("/c")
+    expect(targetOf(s.db, "/x")).toBe("/c")
+    // A target that is itself a source resolves to its target for both rows.
+    await createRedirect(s.ctx, { fromPath: "/b", toPath: "/c" })
+    await updateRedirect(s.ctx, { fromPath: "/a", toPath: "/b" })
+    expect(targetOf(s.db, "/a")).toBe("/c")
+    expect(targetOf(s.db, "/x")).toBe("/c")
   })
 
   it("rejects an existing source, a self redirect and an invalid status", async () => {

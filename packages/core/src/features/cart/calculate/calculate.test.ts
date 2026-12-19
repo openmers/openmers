@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { CompiledPromotion } from "../../promotions"
 import type { CartData, CartLineData } from "../queries/cartData"
+import { CartError } from "../types"
 import { calculate } from "./calculate"
 import type { CalcConfig } from "./types"
 
@@ -221,5 +222,16 @@ describe("calculate", () => {
     // no channel default zone: the zoned method stays ineligible
     const noFallback = calculate({ ...d, defaultShippingZoneId: null }, cfg)
     expect(noFallback.shipping).toMatchObject({ methodId: null, amount: 0 })
+  })
+
+  it("throws INVALID_INPUT when a line amount leaves the safe integer range", () => {
+    const huge = data([line(1, { quantity: Number.MAX_SAFE_INTEGER })])
+    try {
+      calculate(huge, config())
+      throw new Error("expected calculate to throw")
+    } catch (error) {
+      expect(error).toBeInstanceOf(CartError)
+      expect(error).toMatchObject({ code: "INVALID_INPUT", status: 400 })
+    }
   })
 })

@@ -2,6 +2,7 @@ import { resolvePrice } from "../../../pricing"
 import { effectiveDefinition } from "../../personalization/schema"
 import { surchargePerUnit } from "../../personalization/surcharge"
 import type { CartData } from "../../queries/cartData"
+import { CartError } from "../../types"
 import type { CalcConfig, CartTotals, PricedLine } from "../types"
 
 /**
@@ -35,7 +36,8 @@ export function priceLines(
     const { price } = resolved
     const unitPrice = price.amount + surcharge
     const amount = unitPrice * line.quantity
-    if (!Number.isSafeInteger(amount)) throw new Error("line amount is too large")
+    if (!Number.isSafeInteger(amount))
+      throw new CartError("INVALID_INPUT", "line amount is too large")
     lines.push({
       key: String(line.id),
       lineId: line.id,

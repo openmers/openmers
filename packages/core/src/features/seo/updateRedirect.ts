@@ -1,5 +1,5 @@
 import { redirects } from "@openmers/db"
-import { and, eq } from "drizzle-orm"
+import { and, eq, sql } from "drizzle-orm"
 import { affected } from "../../platform"
 import { auditStatement } from "../audit"
 import { REDIRECTS } from "../cache"
@@ -68,6 +68,17 @@ export async function updateRedirect(
       .update(redirects)
       .set({ toPath, status, updatedAt: ctx.now })
       .where(and(eq(redirects.channelId, ctx.channel.id), eq(redirects.fromPath, fromPath)))
+      .toSQL(),
+    db
+      .update(redirects)
+      .set({ toPath, updatedAt: ctx.now })
+      .where(
+        and(
+          eq(redirects.channelId, ctx.channel.id),
+          eq(redirects.toPath, fromPath),
+          sql`${redirects.fromPath} <> ${toPath}`,
+        ),
+      )
       .toSQL(),
   ])
   if (!affected(result, 1)) throw new SeoAdminError("NOT_FOUND", "redirect not found")

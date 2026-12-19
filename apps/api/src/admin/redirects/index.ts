@@ -23,7 +23,10 @@ export const redirectsRoutes = new Hono<RpcEnv>()
     c.json(await listRedirects(c.var.rpc.ctx, c.req.valid("json")), 200),
   )
   .post("/create", create.guard, create.input, async (c) => {
-    const created = await createRedirect(c.var.rpc.ctx, c.req.valid("json"))
+    const created = await createRedirect(c.var.rpc.ctx, {
+      ...c.req.valid("json"),
+      source: "manual",
+    })
     return c.json({ ok: true as const, ...created }, 200)
   })
   .post("/update", update.guard, update.input, async (c) => {

@@ -44,7 +44,7 @@ export const collectionCreateInputSchema = z.object({
   robots: z.string().max(200).nullish(),
   inheritFilters: z.boolean().optional(),
   /** Rejected by the core when non-empty; rule-based membership is set with `rule`. */
-  filters: z.array(z.unknown()).optional(),
+  filters: z.array(z.unknown()).max(0).optional(),
   rule: collectionRuleSchema.nullish(),
 })
 
@@ -56,7 +56,7 @@ export const collectionUpdateInputSchema = z.object({
     robots: z.string().max(200).nullish(),
     inheritFilters: z.boolean().optional(),
   }),
-  filters: z.array(z.unknown()).optional(),
+  filters: z.array(z.unknown()).max(0).optional(),
   /** Missing keeps the mode; `null` turns a rule collection manual and keeps its members. */
   rule: collectionRuleSchema.nullish(),
 })

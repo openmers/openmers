@@ -47,7 +47,6 @@ export const adminRedirectsCreate = adminProcedure("settings:write")
       fromPath: pathSchema,
       toPath: pathSchema,
       status: statusSchema.optional(),
-      source: sourceSchema.optional(),
     }),
   )
   .output(

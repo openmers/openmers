@@ -29,7 +29,10 @@ export const adminFulfillmentsCreate = adminProcedure("orders:write")
   .input(
     z.object({
       orderId: id,
-      lines: z.array(z.object({ orderLineId: id, quantity: z.number().int().min(1) })).min(1),
+      lines: z
+        .array(z.object({ orderLineId: id, quantity: z.number().int().min(1) }))
+        .min(1)
+        .max(100),
       carrier: z.string().trim().max(120).optional(),
       trackingNumber: z.string().trim().max(120).optional(),
     }),
