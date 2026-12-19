@@ -114,11 +114,13 @@ describe("isBlockedIpv6", () => {
     expect(v6("::8.8.8.8")).toBe(false)
   })
 
-  it("does not decode NAT64 or 6to4 prefixes", () => {
-    // finding: NAT64 64:ff9b::/96 carrying 127.0.0.1 is not blocked
-    expect(v6("64:ff9b::7f00:1")).toBe(false)
-    // finding: 6to4 2002::/16 carrying 127.0.0.1 is not blocked
-    expect(v6("2002:7f00:1::")).toBe(false)
+  it("decodes NAT64 and 6to4 prefixes to the embedded IPv4", () => {
+    expect(v6("64:ff9b::7f00:1")).toBe(true)
+    expect(v6("64:ff9b::10.0.0.1")).toBe(true)
+    expect(v6("2002:7f00:1::")).toBe(true)
+    expect(v6("2002:a9fe:a9fe::1")).toBe(true)
+    expect(v6("64:ff9b::8.8.8.8")).toBe(false)
+    expect(v6("2002:808:808::1")).toBe(false)
   })
 
   it("fails closed for unparseable addresses", () => {

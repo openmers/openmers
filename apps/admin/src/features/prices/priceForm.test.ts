@@ -35,13 +35,11 @@ const list = {
 } as unknown as PriceList
 
 describe("priceForm priority parsing", () => {
-  it("accepts negative and non-decimal integer notations", () => {
+  it("accepts negative decimals and rejects exponent and hex notations", () => {
     expect(buildCreate(values({ priority: "-5" })).input.priority).toBe(-5)
-    // finding: exponent and hex notations pass as integers (1e3 -> 1000, 0x10 -> 16)
-    expect(buildCreate(values({ priority: "1e3" })).input.priority).toBe(1000)
-    expect(buildCreate(values({ priority: "0x10" })).input.priority).toBe(16)
-    expect(errorsOf({ priority: "1e3" }).priority).toBeUndefined()
-    expect(errorsOf({ priority: "0x10" }).priority).toBeUndefined()
+    expect(errorsOf({ priority: "1e3" }).priority).toBe("Enter a whole number.")
+    expect(errorsOf({ priority: "0x10" }).priority).toBe("Enter a whole number.")
+    expect(errorsOf({ priority: "+5" }).priority).toBe("Enter a whole number.")
   })
 
   it("rejects fractions and text, treats blank as unset", () => {
@@ -54,14 +52,14 @@ describe("priceForm priority parsing", () => {
   it("caps priority at the int32 maximum", () => {
     expect(errorsOf({ priority: "2147483647" }).priority).toBeUndefined()
     expect(errorsOf({ priority: "2147483648" }).priority).toBe("Enter a whole number.")
-    // finding: there is no lower bound, values below int32 minimum pass
+    // The contract sets no lower bound on priority, so neither does the form.
     expect(errorsOf({ priority: "-2147483649" }).priority).toBeUndefined()
   })
 })
 
 describe("priceForm validate", () => {
   it("does not check that endsAt follows startsAt", () => {
-    // finding: an end date before the start date passes client validation
+    // The contract does not order endsAt after startsAt, so the form does not either.
     const errors = errorsOf({ startsAt: "2026-05-02T10:00", endsAt: "2026-05-01T10:00" })
     expect(errors).toEqual({})
   })

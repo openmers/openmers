@@ -51,8 +51,8 @@ function fromLocalInput(value: string): number | null {
 function nullableInt(value: string): number | null {
   const text = value.trim()
   if (text === "") return null
-  const parsed = Number(text)
-  return Number.isInteger(parsed) ? parsed : Number.NaN
+  // Plain decimal only: Number() would also accept "1e3" and "0x10".
+  return /^-?\d+$/.test(text) ? Number(text) : Number.NaN
 }
 
 export function toValues(list: PriceList): PriceListValues {

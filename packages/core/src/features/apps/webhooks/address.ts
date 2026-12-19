@@ -103,6 +103,15 @@ export function isBlockedIpv6(bytes: Uint8Array): boolean {
     // Public IPv4 is only allowed through the mapped/legacy form if the embedded address is public.
     return isBlockedIpv4([a, b, c, d])
   }
+  // NAT64 64:ff9b::/96 carries the IPv4 in the last 4 bytes; 6to4 2002::/16 carries it in bytes 2-5.
+  const isNat64 =
+    bytes[0] === 0x00 &&
+    bytes[1] === 0x64 &&
+    bytes[2] === 0xff &&
+    bytes[3] === 0x9b &&
+    bytes.slice(4, 12).every((b) => b === 0)
+  if (isNat64) return isBlockedIpv4(embeddedIpv4(bytes, 12))
+  if (bytes[0] === 0x20 && bytes[1] === 0x02) return isBlockedIpv4(embeddedIpv4(bytes, 2))
   return false
 }
 
