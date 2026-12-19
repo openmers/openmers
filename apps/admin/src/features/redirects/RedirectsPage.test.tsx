@@ -110,6 +110,23 @@ describe("RedirectsPage", () => {
     expect(screen.queryByRole("button", { name: "Import" })).not.toBeInTheDocument()
   })
 
+  it("keeps Import disabled until there is a row to import", async () => {
+    mockApi({
+      "admin.me": me(["settings:read", "settings:write"]),
+      "admin.redirects.list": () => ({ items: [redirect(1)], nextCursor: null }),
+    })
+    const user = userEvent.setup()
+    renderApp("/settings/redirects?embedded=1")
+
+    const button = await screen.findByRole("button", { name: "Import" })
+    expect(button).toBeDisabled()
+    const textarea = screen.getByLabelText("Import")
+    await user.type(textarea, "# comment")
+    expect(button).toBeDisabled()
+    await user.type(textarea, "\n/old /new")
+    expect(button).toBeEnabled()
+  })
+
   it("adds a redirect and imports pasted rows", async () => {
     const api = mockApi({
       "admin.me": me(["settings:read", "settings:write"]),

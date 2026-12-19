@@ -8,7 +8,11 @@ const DISABLED = "APP_DISABLED"
 const RATE_LIMITED = "RATE_LIMITED"
 
 export type BlogCommentItem = { id: string; authorName: string; body: string; dateText: string }
-export type BlogCommentsModel = { items: BlogCommentItem[]; notice: string | null }
+export type BlogCommentsModel = {
+  items: BlogCommentItem[]
+  notice: string | null
+  noticeIsError: boolean
+}
 
 const NOTICES: Record<string, string> = {
   pending: "Thanks, your comment is pending approval.",
@@ -43,7 +47,7 @@ export async function loadBlogComments(
   }
   const code = searchParams.get("comment") ?? ""
   const notice = Object.hasOwn(NOTICES, code) ? (NOTICES[code] ?? null) : null
-  return { items, notice }
+  return { items, notice, noticeIsError: notice !== null && code !== "pending" }
 }
 
 export type BlogCommentPostContext = VisitorContext & {

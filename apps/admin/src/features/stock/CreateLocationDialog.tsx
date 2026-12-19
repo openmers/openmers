@@ -134,7 +134,7 @@ export function CreateLocationDialog({
                 Cancel
               </Button>
             </FocusModalClose>
-            <Button type="submit" isLoading={create.isPending}>
+            <Button type="submit" isLoading={create.isPending} disabled={values.name.trim() === ""}>
               Create location
             </Button>
           </FocusModalFooter>

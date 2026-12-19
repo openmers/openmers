@@ -1,4 +1,5 @@
 import { Button, Container, Label, Textarea } from "@openmers/ui"
+import { parseImport } from "./redirectsForm"
 
 /** Bulk paste: one `from to` pair per line, imported with per-row results in a toast. */
 export function RedirectImportForm({
@@ -14,6 +15,7 @@ export function RedirectImportForm({
   onChange: (text: string) => void
   onSubmit: () => void
 }) {
+  const hasItems = parseImport(text).items.length > 0
   return (
     <Container className="flex flex-col gap-2">
       <Label htmlFor="redirect-import">Import</Label>
@@ -27,7 +29,13 @@ export function RedirectImportForm({
       />
       {canImport ? (
         <div className="flex justify-end">
-          <Button type="button" variant="secondary" isLoading={pending} onClick={onSubmit}>
+          <Button
+            type="button"
+            variant="secondary"
+            isLoading={pending}
+            disabled={!hasItems}
+            onClick={onSubmit}
+          >
             Import
           </Button>
         </div>

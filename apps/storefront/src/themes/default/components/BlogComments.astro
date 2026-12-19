@@ -11,7 +11,7 @@ const { postId, comments, commentsEnabled } = Astro.props
 
 <section class="mt-12 border-t border-border pt-8">
   <h2 class="mb-4 text-2xl font-semibold">Comments</h2>
-  {comments.notice && <p class="mb-4 text-sm text-muted-foreground">{comments.notice}</p>}
+  {comments.notice && <p role={comments.noticeIsError ? "alert" : "status"} class="mb-4 text-sm text-muted-foreground">{comments.notice}</p>}
   {comments.items.length > 0 ? (
     <ul class="mb-8 flex flex-col gap-4">
       {comments.items.map((comment) => (

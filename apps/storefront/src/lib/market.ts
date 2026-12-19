@@ -11,8 +11,13 @@ export function marketCookie(request: Request): string | null {
   for (const pair of header.split(";")) {
     const at = pair.indexOf("=")
     if (at < 0) continue
-    if (pair.slice(0, at).trim() === MARKET_COOKIE)
-      return decodeURIComponent(pair.slice(at + 1).trim())
+    if (pair.slice(0, at).trim() === MARKET_COOKIE) {
+      try {
+        return decodeURIComponent(pair.slice(at + 1).trim())
+      } catch {
+        return null
+      }
+    }
   }
   return null
 }

@@ -68,6 +68,24 @@ describe("StockLocationsPage", () => {
     )
   })
 
+  it("keeps Create location disabled until a name is entered", async () => {
+    mockApi({
+      "admin.me": me(["stock:read", "stock:write"]),
+      "admin.stock.locations.list": () => locations,
+    })
+    const user = userEvent.setup()
+    renderApp("/settings/stock?embedded=1")
+
+    await user.click(await screen.findByRole("button", { name: "Create location" }))
+    const dialog = await screen.findByRole("dialog", { hidden: true })
+    const submit = within(dialog).getByRole("button", { name: "Create location" })
+    expect(submit).toBeDisabled()
+    await user.type(within(dialog).getByLabelText("Name"), "   ")
+    expect(submit).toBeDisabled()
+    await user.type(within(dialog).getByLabelText("Name"), "Ankara")
+    expect(submit).toBeEnabled()
+  })
+
   it("renames a location from the row action", async () => {
     const api = mockApi({
       "admin.me": me(["stock:read", "stock:write"]),

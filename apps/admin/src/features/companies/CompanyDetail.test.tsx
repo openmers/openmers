@@ -1,6 +1,6 @@
 import { screen, within } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { me, mockApi } from "../../test/http"
+import { ApiFail, me, mockApi } from "../../test/http"
 import { renderApp } from "../../test/renderApp"
 
 afterEach(() => vi.unstubAllGlobals())
@@ -48,5 +48,19 @@ describe("CompanyDetail", () => {
     expect(aside?.contains(screen.getByRole("heading", { name: "Addresses" }))).toBe(true)
     const nav = await screen.findByRole("navigation", { name: "Breadcrumb" })
     expect(within(nav).getByText("Acme")).toBeInTheDocument()
+  })
+
+  it("shows the price list load error instead of only 'No price list'", async () => {
+    mockApi({
+      "admin.me": me(["customers:read", "customers:write"]),
+      "admin.companies.get": () => ({ company }),
+      "admin.priceLists.list": () => {
+        throw new ApiFail("INTERNAL", 500)
+      },
+    })
+    renderApp("/companies/cmp_1")
+
+    expect(await screen.findByText("Something went wrong on the server.")).toBeInTheDocument()
+    expect(screen.getByRole("combobox", { name: "Price list" })).toBeInTheDocument()
   })
 })
