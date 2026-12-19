@@ -13,3 +13,15 @@ describe("account password inputs", () => {
     for (const input of passwordInputs) expect(input).toContain('maxlength="128"')
   })
 })
+
+describe("account orders empty state", () => {
+  const ordersFile = readFileSync(
+    new URL("../themes/default/templates/accountOrders.astro", import.meta.url),
+    "utf8",
+  )
+
+  it("links to the storefront home with a Continue shopping link", () => {
+    expect(ordersFile).toContain("href={buildPath({ lang }, defaultLang)}")
+    expect(ordersFile).toContain("Continue shopping")
+  })
+})

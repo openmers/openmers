@@ -11,6 +11,8 @@ const isAdminPath = (value: unknown): value is string =>
   typeof value === "string" &&
   value.startsWith("/") &&
   !value.startsWith("//") &&
+  !value.includes("\\") &&
+  ![...value].some((c) => c.charCodeAt(0) < 0x20 || c.charCodeAt(0) === 0x7f) &&
   !/^\/(s\/|[?#]|$)/.test(value)
 
 export function parseHostSearch(search: Record<string, unknown>): HostSearch {

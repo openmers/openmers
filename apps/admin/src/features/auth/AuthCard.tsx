@@ -35,7 +35,11 @@ export function AuthCard({
     <div className="flex min-h-screen items-center justify-center bg-background p-6">
       <Container className="flex w-full max-w-sm flex-col gap-4">
         <Heading level="h2">{title}</Heading>
-        {error ? <Alert variant="error">{error}</Alert> : null}
+        {error ? (
+          <Alert variant="error" role="alert">
+            {error}
+          </Alert>
+        ) : null}
         <form className="flex flex-col gap-3" onSubmit={submit}>
           {fields.map((field) => (
             <div key={field.name} className="flex flex-col gap-1">

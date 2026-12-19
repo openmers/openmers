@@ -67,6 +67,7 @@ export function TagForm({
                   <Input
                     id={`name-${item.lang}`}
                     value={item.name}
+                    maxLength={200}
                     aria-invalid={errors.translations ? true : undefined}
                     onChange={(event) => rename(index, { name: event.target.value })}
                   />
@@ -76,6 +77,7 @@ export function TagForm({
                   <Input
                     id={`slug-${item.lang}`}
                     value={item.slug}
+                    maxLength={200}
                     onChange={(event) => rename(index, { slug: event.target.value })}
                   />
                   <Hint>

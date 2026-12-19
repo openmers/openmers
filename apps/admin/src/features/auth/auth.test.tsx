@@ -1,8 +1,9 @@
-import { screen, waitFor } from "@testing-library/react"
+import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { ApiFail, me, mockApi, unauthenticated } from "../../test/http"
 import { renderApp } from "../../test/renderApp"
+import { AuthCard } from "./AuthCard"
 
 afterEach(() => {
   localStorage.clear()
@@ -99,4 +100,20 @@ describe("admin auth flow", () => {
       },
     })
   }, 15_000) // many user-event steps; exceeds 5 s when the full suite runs in parallel
+})
+
+describe("AuthCard error", () => {
+  it("marks the error alert with role=alert", () => {
+    render(
+      <AuthCard
+        title="Sign in"
+        fields={[]}
+        submitLabel="Sign in"
+        error="Wrong credentials"
+        pending={false}
+        onSubmit={() => undefined}
+      />,
+    )
+    expect(screen.getByRole("alert")).toHaveTextContent("Wrong credentials")
+  })
 })

@@ -77,6 +77,7 @@ export function CustomerBulkTagDialog({
             aria-label="Tag"
             placeholder="e.g. vip"
             value={tag}
+            maxLength={40}
             onChange={(event) => setTag(event.target.value)}
           />
         </div>
