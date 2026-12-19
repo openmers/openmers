@@ -157,6 +157,7 @@ describe("StockLocationsPage", () => {
     renderApp("/settings/stock?embedded=1")
 
     const field = await screen.findByLabelText("Low-stock threshold")
+    expect(field).toHaveAttribute("maxLength", "9")
     await user.clear(field)
     await user.type(field, "8")
     await user.click(screen.getByRole("button", { name: "Save" }))

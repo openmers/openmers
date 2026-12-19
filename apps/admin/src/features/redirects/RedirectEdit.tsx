@@ -72,12 +72,19 @@ export function RedirectEdit({ redirect }: { redirect: RedirectListItem }) {
             <FocusModalTitle>Edit redirect</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody className="flex flex-col gap-3">
-            {error ? <Alert variant="error">{error}</Alert> : null}
+            {error ? (
+              <Alert id="redirect-edit-error" role="alert" variant="error">
+                {error}
+              </Alert>
+            ) : null}
             <div className="flex flex-col gap-1">
               <Label htmlFor="redirect-edit-target">Target</Label>
               <Input
                 id="redirect-edit-target"
                 value={toPath}
+                maxLength={500}
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? "redirect-edit-error" : undefined}
                 onChange={(event) => setToPath(event.target.value)}
               />
             </div>

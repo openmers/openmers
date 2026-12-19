@@ -95,6 +95,7 @@ export function TaxRateDialog({ target, onClose }: { target: TaxRateTarget; onCl
             <Input
               id="tax-rate-percent"
               inputMode="decimal"
+              maxLength={6}
               autoFocus
               value={value}
               aria-invalid={error ? true : undefined}

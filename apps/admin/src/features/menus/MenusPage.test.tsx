@@ -99,4 +99,26 @@ describe("MenusPage", () => {
     await waitFor(() => expect(api.callsTo("admin.menus.delete")).toHaveLength(1))
     expect(api.callsTo("admin.menus.delete")[0]?.input).toEqual({ handle: "menu-1" })
   })
+
+  it("caps new menu fields and links the error to them after submit", async () => {
+    mockApi({
+      "admin.me": me(["pages:read", "pages:write"]),
+      "admin.menus.list": () => ({ items: [], nextCursor: null }),
+    })
+    const user = userEvent.setup()
+    renderApp("/settings/menus?embedded=1")
+
+    await user.click(await screen.findByRole("button", { name: "New menu" }))
+    const handle = await screen.findByLabelText("Handle")
+    const title = screen.getByLabelText("Title")
+    expect(handle).toHaveAttribute("maxLength", "40")
+    expect(title).toHaveAttribute("maxLength", "200")
+    expect(handle).not.toHaveAttribute("aria-invalid")
+
+    await user.click(screen.getByRole("button", { name: "Create" }))
+    expect(handle).toHaveAttribute("aria-invalid", "true")
+    expect(handle).toHaveAttribute("aria-describedby", "menu-create-error")
+    expect(document.getElementById("menu-create-error")).toHaveTextContent(/Handle must be/)
+    expect(document.getElementById("menu-create-error")).toHaveAttribute("role", "alert")
+  })
 })

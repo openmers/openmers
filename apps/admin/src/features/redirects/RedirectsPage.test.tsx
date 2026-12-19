@@ -85,7 +85,13 @@ describe("RedirectsPage", () => {
     await user.click(await screen.findByRole("button", { name: "Edit" }))
     const dialog = await screen.findByRole("dialog", { hidden: true })
     const target = within(dialog).getByLabelText("Target")
+    expect(target).toHaveAttribute("maxLength", "500")
+    expect(target).not.toHaveAttribute("aria-invalid")
     await user.clear(target)
+    await user.click(within(dialog).getByRole("button", { name: "Save" }))
+    expect(target).toHaveAttribute("aria-invalid", "true")
+    expect(target).toHaveAttribute("aria-describedby", "redirect-edit-error")
+    expect(document.getElementById("redirect-edit-error")).toHaveAttribute("role", "alert")
     await user.type(target, "/new-target")
     await user.click(within(dialog).getByRole("button", { name: "Save" }))
 

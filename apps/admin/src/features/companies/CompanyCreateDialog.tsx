@@ -91,6 +91,7 @@ export function CompanyCreateDialog() {
               <Input
                 id="company-name"
                 value={values.name}
+                maxLength={200}
                 autoComplete="off"
                 onChange={(event) => update("name", event.currentTarget.value)}
               />
@@ -100,6 +101,7 @@ export function CompanyCreateDialog() {
                 <Input
                   id="company-tax-id"
                   value={values.taxId}
+                  maxLength={32}
                   autoComplete="off"
                   onChange={(event) => update("taxId", event.currentTarget.value)}
                 />
@@ -108,6 +110,7 @@ export function CompanyCreateDialog() {
                 <Input
                   id="company-tax-type"
                   value={values.taxIdType}
+                  maxLength={16}
                   autoComplete="off"
                   placeholder="e.g. VKN"
                   onChange={(event) => update("taxIdType", event.currentTarget.value)}

@@ -58,6 +58,7 @@ function LowStockThresholdFields({ lowStockThreshold }: { lowStockThreshold: num
           <Input
             id="low-stock-threshold"
             inputMode="numeric"
+            maxLength={9}
             value={value}
             aria-invalid={invalid ? true : undefined}
             aria-describedby={invalid ? "low-stock-threshold-error" : undefined}

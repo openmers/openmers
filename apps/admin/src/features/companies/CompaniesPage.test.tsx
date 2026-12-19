@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react"
+import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { me, mockApi } from "../../test/http"
@@ -62,5 +62,22 @@ describe("CompaniesPage", () => {
 
     expect(await screen.findByText("No companies")).toBeInTheDocument()
     expect(screen.getByText("B2B companies appear here.")).toBeInTheDocument()
+  })
+
+  it("caps the new company fields at the contract limits", async () => {
+    mockApi({
+      "admin.me": me(["customers:read", "customers:write"]),
+      "admin.companies.list": () => ({ items: [], nextCursor: null }),
+      "admin.priceLists.list": () => [],
+    })
+    const user = userEvent.setup()
+    renderApp("/companies?embedded=1")
+
+    await user.click(await screen.findByRole("button", { name: "New company" }))
+    const dialog = await screen.findByRole("dialog", { hidden: true })
+    expect(within(dialog).getByLabelText("Name")).toHaveAttribute("maxLength", "200")
+    expect(within(dialog).getByLabelText("Tax id")).toHaveAttribute("maxLength", "32")
+    expect(within(dialog).getByLabelText("Tax id type")).toHaveAttribute("maxLength", "16")
+    expect(within(dialog).queryByRole("alert")).not.toBeInTheDocument()
   })
 })

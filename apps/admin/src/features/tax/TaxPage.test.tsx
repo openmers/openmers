@@ -136,6 +136,7 @@ describe("Tax settings", () => {
 
     await user.click(await screen.findByRole("button", { name: /^Edit FR Standard rate,/ }))
     const input = await screen.findByLabelText("Rate (%)")
+    expect(input).toHaveAttribute("maxLength", "6")
     await user.clear(input)
     await user.type(input, "5,5")
     await user.click(screen.getByRole("button", { name: "Save" }))

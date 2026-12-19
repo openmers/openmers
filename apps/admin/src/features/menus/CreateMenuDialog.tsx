@@ -61,13 +61,20 @@ export function CreateMenuDialog({
             Menus belong to the active channel. The handle is permanent and used in links.
           </FocusModalDescription>
           <div className="mt-3 flex flex-col gap-3">
-            {error ? <Alert variant="error">{error}</Alert> : null}
+            {error ? (
+              <Alert id="menu-create-error" role="alert" variant="error">
+                {error}
+              </Alert>
+            ) : null}
             <div className="flex flex-col gap-1">
               <Label htmlFor="menu-handle">Handle</Label>
               <Input
                 id="menu-handle"
                 value={handle}
                 placeholder="main-navigation"
+                maxLength={40}
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? "menu-create-error" : undefined}
                 onChange={(event) => setHandle(event.target.value)}
               />
               <Hint>Lowercase letters, digits and hyphens, up to 40 characters.</Hint>
@@ -78,6 +85,9 @@ export function CreateMenuDialog({
                 id="menu-title"
                 value={title}
                 placeholder="Main navigation"
+                maxLength={MENU_MAX_TITLE_LENGTH}
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? "menu-create-error" : undefined}
                 onChange={(event) => setTitle(event.target.value)}
               />
             </div>
