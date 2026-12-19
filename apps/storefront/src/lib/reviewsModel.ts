@@ -24,6 +24,7 @@ export type ReviewsModel = {
   nextCursor: string | null
   signedIn: boolean
   notice: string | null
+  noticeIsError: boolean
 }
 
 type ApiReview = {

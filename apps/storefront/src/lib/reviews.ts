@@ -93,6 +93,7 @@ export async function loadProductReviews(
     nextCursor: pages.at(-1)?.nextCursor ?? null,
     signedIn,
     notice: null,
+    noticeIsError: false,
   }
 }
 
@@ -107,6 +108,12 @@ const NOTICES: Record<string, string> = {
 /** Only redirect codes travel in the URL, so a crafted link can never write the notice text. */
 export function reviewNotice(searchParams: URLSearchParams): string | null {
   return ownValue(NOTICES, searchParams.get("review") ?? "") ?? null
+}
+
+/** The pending notice is a success; every other known review code is an error. */
+export function reviewNoticeIsError(searchParams: URLSearchParams): boolean {
+  const code = searchParams.get("review") ?? ""
+  return (ownValue(NOTICES, code) ?? null) !== null && code !== "pending"
 }
 
 function field(formData: FormData, name: string): string {

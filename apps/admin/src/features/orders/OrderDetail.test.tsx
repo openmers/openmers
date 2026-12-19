@@ -1,6 +1,7 @@
 import { screen, waitFor } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { me, mockApi } from "../../test/http"
+import { ApiFail, me, mockApi } from "../../test/http"
 import { renderApp } from "../../test/renderApp"
 
 afterEach(() => vi.unstubAllGlobals())
@@ -48,6 +49,28 @@ describe("OrderDetail", () => {
     expect(screen.getByText("$20.50")).toBeInTheDocument()
     expect(screen.getByText("$125.50")).toBeInTheDocument()
     expect(api.callsTo("admin.orders.get")[0]?.input).toEqual({ id: "ord_1" })
+  })
+
+  it("links a tag add error to the max-length tag input", async () => {
+    mockApi({
+      "admin.me": me(["orders:read", "orders:write"]),
+      "admin.orders.get": () => ({ order: { ...order, tags: [] } }),
+      "admin.orders.tags.add": () => {
+        throw new ApiFail("INVALID_INPUT", 400, "tag is not allowed")
+      },
+    })
+    renderApp("/orders/ord_1?embedded=1")
+    const user = userEvent.setup()
+    const input = await screen.findByLabelText("New order tag")
+    expect(input).toHaveAttribute("maxlength", "64")
+    expect(input).not.toHaveAttribute("aria-invalid")
+
+    await user.type(input, "urgent")
+    await user.click(screen.getByRole("button", { name: "Add tag" }))
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Some fields are invalid.")
+    expect(input).toHaveAttribute("aria-invalid", "true")
+    expect(input).toHaveAttribute("aria-describedby", "order-tag-error")
   })
 
   it("shows the personalization values of a line", async () => {

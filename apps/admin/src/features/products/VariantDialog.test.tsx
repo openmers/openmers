@@ -143,6 +143,21 @@ describe("VariantDialog", () => {
     })
   })
 
+  it("shows a required-field error linked to its input only after submit", async () => {
+    const { user } = await openEditor(WRITE, {})
+    await user.click(screen.getByRole("button", { name: "Add variant" }))
+    const dialog = within(await screen.findByRole("dialog"))
+    const sku = dialog.getByLabelText("SKU")
+    expect(sku).not.toHaveAttribute("aria-invalid")
+    expect(dialog.queryByRole("alert")).not.toBeInTheDocument()
+
+    await user.click(dialog.getByRole("button", { name: "Add" }))
+
+    expect(sku).toHaveAttribute("aria-invalid", "true")
+    expect(sku).toHaveAttribute("aria-describedby", "variant-sku-error")
+    expect(dialog.getByRole("alert")).toHaveTextContent(/.+/)
+  })
+
   it("shows the server's version conflict sentence", async () => {
     const { user } = await openEditor(WRITE, {
       "admin.products.variants.update": () => {

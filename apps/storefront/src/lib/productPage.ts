@@ -10,6 +10,7 @@ import {
   parseReviewCursor,
   type ReviewsModel,
   reviewNotice,
+  reviewNoticeIsError,
 } from "./reviews"
 import { type Alternate, buildPath } from "./routes"
 import { copyResponseCookies, type VisitorContext, visitorFrom } from "./visitor"
@@ -85,7 +86,11 @@ export async function loadProductPage(
     input.lang,
   )
   const reviews = reviewsBase
-    ? { ...reviewsBase, notice: reviewNotice(context.url.searchParams) }
+    ? {
+        ...reviewsBase,
+        notice: reviewNotice(context.url.searchParams),
+        noticeIsError: reviewNoticeIsError(context.url.searchParams),
+      }
     : null
   // Only an out-of-stock variant shows the form, so a fully stocked product skips the read.
   const backInStock = product.variants.some((v) => !v.inStock)

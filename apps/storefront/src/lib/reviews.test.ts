@@ -1,7 +1,13 @@
 import { RpcError } from "@openmers/contract/client"
 import { describe, expect, it, vi } from "vitest"
 import type { ShopClient } from "./api"
-import { loadProductReviews, parseReviewCursor, reviewNotice, runReviewAction } from "./reviews"
+import {
+  loadProductReviews,
+  parseReviewCursor,
+  reviewNotice,
+  reviewNoticeIsError,
+  runReviewAction,
+} from "./reviews"
 
 const PRODUCT = "/en/products/lamp"
 const CONTEXT = { productPath: PRODUCT, signInPath: "/en/account/sign-in" }
@@ -140,6 +146,18 @@ describe("reviewNotice", () => {
     expect(reviewNotice(new URLSearchParams(""))).toBeNull()
     expect(reviewNotice(new URLSearchParams("review=constructor"))).toBeNull()
     expect(reviewNotice(new URLSearchParams("review=toString"))).toBeNull()
+  })
+})
+
+describe("reviewNoticeIsError", () => {
+  it("treats pending as success and known error codes as alerts", () => {
+    expect(reviewNoticeIsError(new URLSearchParams("review=pending"))).toBe(false)
+    expect(reviewNoticeIsError(new URLSearchParams("review=conflict"))).toBe(true)
+    expect(reviewNoticeIsError(new URLSearchParams("review=invalid"))).toBe(true)
+    expect(reviewNoticeIsError(new URLSearchParams("review=rate"))).toBe(true)
+    expect(reviewNoticeIsError(new URLSearchParams("review=failed"))).toBe(true)
+    expect(reviewNoticeIsError(new URLSearchParams("review=unknown"))).toBe(false)
+    expect(reviewNoticeIsError(new URLSearchParams(""))).toBe(false)
   })
 })
 

@@ -4,7 +4,7 @@ import type { ReviewsModel } from "../../../lib/reviews"
 type Props = { reviews: ReviewsModel; actionPath: string; signInPath: string; productId: string }
 
 const { reviews, actionPath, signInPath, productId } = Astro.props
-const { count, average, items, nextCursor, signedIn, notice } = reviews
+const { count, average, items, nextCursor, signedIn, notice, noticeIsError } = reviews
 const loadMorePath = nextCursor ? `${actionPath}?reviews=${encodeURIComponent(nextCursor)}` : null
 const averageText = average === null ? null : average.toFixed(1)
 const countText = count === 1 ? "1 review" : `${count} reviews`
@@ -16,7 +16,7 @@ const buttonClass = "rounded-md border border-border px-3 py-1.5 text-sm hover:b
   <h2 class="txt-compact-large-plus">Reviews</h2>
   {
     notice && (
-      <p role="status" class="mt-2 rounded-md border border-border bg-muted px-3 py-2 text-sm">
+      <p role={noticeIsError ? "alert" : "status"} class="mt-2 rounded-md border border-border bg-muted px-3 py-2 text-sm">
         {notice}
       </p>
     )

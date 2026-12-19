@@ -31,7 +31,7 @@ export const adminBackInStockDemand = adminProcedure("stock:read")
   .input(
     z.object({
       limit: z.number().int().min(1).max(100).default(50),
-      cursor: z.string().optional(),
+      cursor: z.string().min(1).max(512).optional(),
     }),
   )
   .output(

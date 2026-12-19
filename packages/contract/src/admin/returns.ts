@@ -120,7 +120,11 @@ export const adminReturnsReceive = adminProcedure("orders:write")
   .input(
     z.object({
       id,
-      restock: z.array(z.object({ orderLineId: id, restockable: z.boolean() })).optional(),
+      restock: z
+        .array(z.object({ orderLineId: id, restockable: z.boolean() }))
+        .min(1)
+        .max(100)
+        .optional(),
     }),
   )
   .output(z.object({ ok }))

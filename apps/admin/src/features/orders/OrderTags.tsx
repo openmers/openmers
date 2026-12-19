@@ -1,4 +1,4 @@
-import { Badge, Button, Container, Heading, Input, Text, toast } from "@openmers/ui"
+import { Badge, Button, Container, Heading, Hint, Input, Text, toast } from "@openmers/ui"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -11,6 +11,7 @@ export function OrderTags({ id, tags = [] }: { id: string; tags?: string[] }) {
   const canWrite = can("orders:write")
   const queryClient = useQueryClient()
   const [draft, setDraft] = useState("")
+  const [draftError, setDraftError] = useState<string | null>(null)
   const invalidate = () =>
     void queryClient.invalidateQueries({
       queryKey: rpc.admin.orders.get.key({ input: { id } }),
@@ -21,9 +22,10 @@ export function OrderTags({ id, tags = [] }: { id: string; tags?: string[] }) {
     mutationFn: () => rpc.admin.orders.tags.add({ orderId: id, tag: draft }),
     onSuccess: () => {
       setDraft("")
+      setDraftError(null)
       invalidate()
     },
-    onError,
+    onError: (error: unknown) => setDraftError(toApiError(error).message),
   })
   const remove = useMutation({
     mutationFn: (tag: string) => rpc.admin.orders.tags.remove({ orderId: id, tag }),
@@ -59,21 +61,34 @@ export function OrderTags({ id, tags = [] }: { id: string; tags?: string[] }) {
         ))}
       </div>
       {canWrite ? (
-        <div className="flex items-end gap-2">
-          <Input
-            aria-label="New order tag"
-            placeholder="e.g. urgent"
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-          />
-          <Button
-            type="button"
-            size="small"
-            disabled={add.isPending || draft.trim().length === 0}
-            onClick={() => add.mutate()}
-          >
-            Add tag
-          </Button>
+        <div className="flex flex-col gap-1">
+          <div className="flex items-end gap-2">
+            <Input
+              aria-label="New order tag"
+              placeholder="e.g. urgent"
+              maxLength={64}
+              aria-invalid={draftError ? true : undefined}
+              aria-describedby={draftError ? "order-tag-error" : undefined}
+              value={draft}
+              onChange={(event) => {
+                setDraft(event.target.value)
+                setDraftError(null)
+              }}
+            />
+            <Button
+              type="button"
+              size="small"
+              disabled={add.isPending || draft.trim().length === 0}
+              onClick={() => add.mutate()}
+            >
+              Add tag
+            </Button>
+          </div>
+          {draftError ? (
+            <Hint id="order-tag-error" variant="error" role="alert">
+              {draftError}
+            </Hint>
+          ) : null}
         </div>
       ) : null}
     </Container>

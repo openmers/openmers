@@ -46,7 +46,11 @@ function Field({
     <div className="flex flex-col gap-1">
       <Label htmlFor={id}>{label}</Label>
       {children}
-      {error ? <Hint variant="error">{error}</Hint> : null}
+      {error ? (
+        <Hint id={`${id}-error`} variant="error" role="alert">
+          {error}
+        </Hint>
+      ) : null}
     </div>
   )
 }
@@ -73,6 +77,7 @@ export function VariantFields({
             id="variant-sku"
             value={values.sku}
             aria-invalid={errors.sku ? true : undefined}
+            aria-describedby={errors.sku ? "variant-sku-error" : undefined}
             onChange={(event) => change({ sku: event.target.value })}
           />
         </Field>
@@ -81,7 +86,11 @@ export function VariantFields({
             value={values.taxCategoryCode}
             onValueChange={(taxCategoryCode) => change({ taxCategoryCode })}
           >
-            <SelectTrigger id="variant-tax">
+            <SelectTrigger
+              id="variant-tax"
+              aria-invalid={errors.taxCategoryCode ? true : undefined}
+              aria-describedby={errors.taxCategoryCode ? "variant-tax-error" : undefined}
+            >
               <SelectValue placeholder="Select" />
             </SelectTrigger>
             <SelectContent>
@@ -113,6 +122,8 @@ export function VariantFields({
           <Input
             id="variant-barcode"
             value={values.barcode}
+            aria-invalid={errors.barcode ? true : undefined}
+            aria-describedby={errors.barcode ? "variant-barcode-error" : undefined}
             onChange={(event) => change({ barcode: event.target.value })}
           />
         </Field>
@@ -125,6 +136,8 @@ export function VariantFields({
               max={name === "backorderFloor" ? 0 : undefined}
               step={1}
               value={values[name]}
+              aria-invalid={errors[name] ? true : undefined}
+              aria-describedby={errors[name] ? `variant-${name}-error` : undefined}
               onChange={(event) => change({ [name]: event.target.value })}
             />
           </Field>

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest"
+import { adminBackInStockDemand } from "./backInStock"
 import { collectionCreateInputSchema, collectionUpdateInputSchema } from "./collections"
 import { adminFulfillmentsCreate } from "./fulfillments"
 import { adminRedirectsCreate } from "./redirects"
+import { adminReturnsReceive } from "./returns"
 import { adminStockLevelsAdjust } from "./stock"
 
 const line = { orderLineId: "ol_1", quantity: 1 }
@@ -45,5 +47,24 @@ describe("admin contract bounds", () => {
       source: "auto",
     }) as Record<string, unknown>
     expect(parsed).not.toHaveProperty("source")
+  })
+
+  it("returns receive restock accepts 1 to 100 entries", () => {
+    const schema = adminReturnsReceive.inputSchema
+    const line = { orderLineId: "ol_1", restockable: true }
+    expect(schema.safeParse({ id: "ret_1" }).success).toBe(true)
+    expect(schema.safeParse({ id: "ret_1", restock: [] }).success).toBe(false)
+    expect(schema.safeParse({ id: "ret_1", restock: [line] }).success).toBe(true)
+    expect(schema.safeParse({ id: "ret_1", restock: Array(100).fill(line) }).success).toBe(true)
+    expect(schema.safeParse({ id: "ret_1", restock: Array(101).fill(line) }).success).toBe(false)
+  })
+
+  it("back-in-stock demand cursor stays within 1 to 512 characters", () => {
+    const schema = adminBackInStockDemand.inputSchema
+    expect(schema.safeParse({}).success).toBe(true)
+    expect(schema.safeParse({ cursor: "c1" }).success).toBe(true)
+    expect(schema.safeParse({ cursor: "x".repeat(512) }).success).toBe(true)
+    expect(schema.safeParse({ cursor: "" }).success).toBe(false)
+    expect(schema.safeParse({ cursor: "x".repeat(513) }).success).toBe(false)
   })
 })
