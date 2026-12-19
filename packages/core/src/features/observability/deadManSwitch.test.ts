@@ -34,7 +34,10 @@ describeOnTargets("runDeadManSwitch", (getDb) => {
 
     expect(result).toEqual({ heartbeatAt: NOW, pinged: true })
     expect(await p.cache.get(deadManHeartbeatKey())).toBe(NOW)
-    expect(fetchMock).toHaveBeenCalledWith(PING_URL, { method: "GET" })
+    expect(fetchMock).toHaveBeenCalledWith(PING_URL, {
+      method: "GET",
+      signal: expect.any(AbortSignal),
+    })
   })
 
   it("does nothing beyond the heartbeat when no URL is configured", async () => {
@@ -71,7 +74,10 @@ describeOnTargets("runDeadManSwitch", (getDb) => {
 
     expect(result.pinged).toBe(true)
     expect(await p.cache.get(deadManHeartbeatKey(7))).toBe(NOW)
-    expect(fetchMock).toHaveBeenCalledWith(channelUrl, { method: "GET" })
+    expect(fetchMock).toHaveBeenCalledWith(channelUrl, {
+      method: "GET",
+      signal: expect.any(AbortSignal),
+    })
   })
 
   it("swallows a failed ping, logs it and keeps the heartbeat", async () => {
@@ -99,6 +105,32 @@ describeOnTargets("runDeadManSwitch", (getDb) => {
     } finally {
       logs.restore()
     }
+  })
+
+  it("bounds the ping with a timeout signal and cancels the unread body", async () => {
+    const p = platform()
+    await setSetting(
+      p,
+      { scope: "global", scopeId: 0, key: DEAD_MAN_PING_URL_KEY, value: PING_URL },
+      NOW,
+      { type: "system" },
+    )
+    const cancel = vi.fn()
+    const body = new ReadableStream({ cancel })
+    let signal: AbortSignal | null | undefined
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init?: RequestInit) => {
+        signal = init?.signal
+        return new Response(body)
+      }),
+    )
+
+    const result = await runDeadManSwitch(p, { now: NOW, timeoutMs: 1000 })
+
+    expect(result.pinged).toBe(true)
+    expect(signal).toBeInstanceOf(AbortSignal)
+    expect(cancel).toHaveBeenCalled()
   })
 
   it("swallows a timed-out ping and keeps the heartbeat", async () => {

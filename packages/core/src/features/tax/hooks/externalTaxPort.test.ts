@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import {
   type ExternalTaxAmount,
   type ExternalTaxInput,
@@ -75,5 +75,55 @@ describe("quoteWithFallback", () => {
     })
 
     expect(seen).toBe(input)
+  })
+
+  it.each([
+    ["NaN tax", [{ id: "line-1", tax: Number.NaN }]],
+    ["negative tax", [{ id: "line-1", tax: -1 }]],
+    ["fractional tax", [{ id: "line-1", tax: 1.5 }]],
+    ["unknown id", [{ id: "line-9", tax: 1 }]],
+    ["out of range rate", [{ id: "line-1", tax: 1, rateBp: 10_001 }]],
+    [
+      "duplicate id",
+      [
+        { id: "line-1", tax: 1 },
+        { id: "line-1", tax: 1 },
+      ],
+    ],
+    ["not an array", null],
+  ])("falls back on a malformed answer: %s", async (_name, taxes) => {
+    const reasons: unknown[] = []
+    const port = portReturning(async () => ({ ok: true, taxes }) as never)
+
+    await expect(
+      quoteWithFallback(port, input, internalCalc, { onFallback: (err) => reasons.push(err) }),
+    ).resolves.toEqual({ source: "fallback", taxes: internal })
+    expect(reasons).toHaveLength(1)
+    expect(reasons[0]).toBeInstanceOf(Error)
+  })
+
+  it("rejects more entries than sent lines", async () => {
+    const two: ExternalTaxInput = {
+      ...input,
+      lines: [...input.lines, { id: "line-2", amount: 1, category: "standard" }],
+    }
+    const port = portReturning(async () => ({
+      ok: true,
+      taxes: ["line-1", "line-2", "line-3"].map((id) => ({ id, tax: 1 })),
+    }))
+    const r = await quoteWithFallback(port, two, internalCalc)
+    expect(r.source).toBe("fallback")
+  })
+
+  it("reports the thrown reason to onFallback", async () => {
+    const boom = new Error("network down")
+    const onFallback = vi.fn()
+    const port = portReturning(async () => {
+      throw boom
+    })
+
+    await quoteWithFallback(port, input, internalCalc, { onFallback })
+
+    expect(onFallback).toHaveBeenCalledWith(boom)
   })
 })

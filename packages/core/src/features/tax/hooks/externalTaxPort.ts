@@ -52,13 +52,40 @@ export type QuoteWithFallbackOptions = {
   timeoutMs?: number
   /** Injectable timer so tests and runtimes without global timers control the clock. */
   setTimer?: (fn: () => void, ms: number) => () => void
+  /** Called with the reason whenever the built-in calculator replaces the external quote. */
+  onFallback?: (err: unknown) => void
 }
 
 export const DEFAULT_EXTERNAL_TAX_TIMEOUT_MS = 2000
 
 /**
+ * Rejects a provider answer that is not a plain per-line list: each id must be one of the sent
+ * lines and appear once, tax a whole non-negative minor amount, a reported rate within 0..10000 bp.
+ */
+function checkTaxes(input: ExternalTaxInput, taxes: unknown): ExternalTaxAmount[] {
+  if (!Array.isArray(taxes) || taxes.length > input.lines.length) {
+    throw new Error("external tax quote has an invalid line list")
+  }
+  const sent = new Set(input.lines.map((l) => l.id))
+  const seen = new Set<string>()
+  for (const t of taxes as ExternalTaxAmount[]) {
+    if (
+      !sent.has(t?.id) ||
+      seen.has(t.id) ||
+      !Number.isSafeInteger(t.tax) ||
+      t.tax < 0 ||
+      (t.rateBp !== undefined && !(t.rateBp >= 0 && t.rateBp <= 10_000))
+    ) {
+      throw new Error(`invalid external tax for line ${String(t?.id)}`)
+    }
+    seen.add(t.id)
+  }
+  return taxes as ExternalTaxAmount[]
+}
+
+/**
  * Quotes tax through `port` and falls back to `internalCalc` on a timeout, a thrown error or an
- * explicit `ok: false`. The result records which path produced the numbers. Cart and checkout wiring
+ * explicit `ok: false` or a malformed answer. The result records which path produced the numbers. Cart and checkout wiring
  * stays with the caller; this function only guards one external call.
  */
 export async function quoteWithFallback(
@@ -72,7 +99,7 @@ export async function quoteWithFallback(
       async () => {
         const quote = await port.quote(input)
         if (!quote.ok) throw new Error(quote.reason ?? "external tax quote refused")
-        return quote.taxes
+        return checkTaxes(input, quote.taxes)
       },
       {
         ms: options.timeoutMs ?? DEFAULT_EXTERNAL_TAX_TIMEOUT_MS,
@@ -80,7 +107,8 @@ export async function quoteWithFallback(
       },
     )
     return { source: "external", taxes }
-  } catch {
+  } catch (err) {
+    options.onFallback?.(err)
     return { source: "fallback", taxes: internalCalc(input) }
   }
 }

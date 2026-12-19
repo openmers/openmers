@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest"
 import { buildAddManyResult } from "./addMany/buildAddManyResult"
-import { parseQuickOrderCsv } from "./addMany/parseQuickOrderCsv"
+import {
+  parseQuickOrderCsv,
+  QUICK_ORDER_MAX_CHARS,
+  QUICK_ORDER_MAX_ERRORS,
+} from "./addMany/parseQuickOrderCsv"
 import { minOrderTotal } from "./rules/minOrderTotal"
 import { qtyRules } from "./rules/qtyRules"
 
@@ -30,6 +34,20 @@ describe("quick order", () => {
     const lead = parseQuickOrderCsv("\n# export\nSKU,qty\nA1,2\nsku,qty")
     expect(lead.rows).toEqual([{ sku: "A1", quantity: 2 }])
     expect(lead.errors.map((e) => e.line)).toEqual([5])
+  })
+  it("accepts digit-only quantities within the line limit", () => {
+    const parsed = parseQuickOrderCsv(
+      "A,1e3\nB,0x10\nC,1.0\nD,10000\nE,9999\nF,99999999999999999999",
+    )
+    expect(parsed.rows).toEqual([{ sku: "E", quantity: 9999 }])
+    expect(parsed.errors.map((e) => e.line)).toEqual([1, 2, 3, 4, 6])
+    expect(parsed.errors[3]?.message).toMatch(/at most 9999/)
+  })
+  it("caps collected errors and input length", () => {
+    expect(parseQuickOrderCsv("bad\n".repeat(200)).errors).toHaveLength(QUICK_ORDER_MAX_ERRORS)
+    const long = parseQuickOrderCsv("x".repeat(QUICK_ORDER_MAX_CHARS + 1))
+    expect(long.rows).toEqual([])
+    expect(long.errors).toEqual([{ line: 0, message: expect.stringMatching(/longer than/) }])
   })
   it("classifies each row", () => {
     const lookup = new Map([

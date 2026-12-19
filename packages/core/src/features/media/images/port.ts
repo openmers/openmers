@@ -12,6 +12,7 @@ export async function generateLadder(
   processor: ImageProcessor | undefined,
   storage: Pick<Storage, "put" | "delete">,
   input: { key: string; width: number | null; bytes: () => Promise<Uint8Array> },
+  options: { onError?: (err: unknown) => void } = {},
 ): Promise<number[]> {
   const steps = sizeLadder(input.width)
   if (!processor || steps.length === 0) return []
@@ -24,7 +25,8 @@ export async function generateLadder(
       done.push(width)
     }
     return done
-  } catch {
+  } catch (err) {
+    options.onError?.(err)
     await Promise.allSettled(done.map((w) => storage.delete(sizedKey(input.key, w))))
     return []
   }

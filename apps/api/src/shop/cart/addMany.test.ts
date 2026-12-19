@@ -66,9 +66,12 @@ describe("shop cart addMany", () => {
       { sku: "GONE-1", quantity: 1, status: "not_found" },
       { sku: "NOPE", quantity: 1, status: "not_found" },
       { sku: "PEN-1", quantity: 1, status: "added" },
-      { sku: "PEN-1", quantity: 10000, status: "rejected", code: "INVALID_INPUT" },
     ])
-    expect(res.json.errors).toEqual([{ line: 9, message: expect.any(String) }])
+    // over the per-line maximum is a parse error now, not a rejected row
+    expect(res.json.errors).toEqual([
+      { line: 8, message: expect.stringMatching(/at most 9999/) },
+      { line: 9, message: expect.any(String) },
+    ])
     expect(res.json.cart.lines).toHaveLength(1)
     expect(res.json.cart.lines[0]).toMatchObject({ sku: "PEN-1", quantity: 3, unitPrice: 1000 })
   })

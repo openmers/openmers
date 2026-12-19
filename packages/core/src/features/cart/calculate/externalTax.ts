@@ -13,9 +13,8 @@ import type { CalcConfig, CartTotals, TotalsLine } from "./types"
 export type CartTaxSource = "internal" | "external" | "fallback"
 
 /**
- * Accepts only a quote that taxes every sent line with a whole, non-negative minor amount, and
- * never more than a tax-inclusive line's gross (its net would go negative); a reported rate must
- * be within 0..10000 basis points.
+ * Accepts only a quote that taxes every sent line, and never more than a tax-inclusive line's
+ * gross (its net would go negative). Amount, rate and id shape are checked by `quoteWithFallback`.
  */
 function validated(port: ExternalTaxPort, inclusive: ReadonlySet<string>): ExternalTaxPort {
   return {
@@ -24,14 +23,8 @@ function validated(port: ExternalTaxPort, inclusive: ReadonlySet<string>): Exter
       if (!quote.ok) return quote
       const byId = new Map(quote.taxes.map((t) => [t.id, t]))
       for (const l of input.lines) {
-        const { tax, rateBp } = byId.get(l.id) ?? {}
-        if (
-          tax === undefined ||
-          !Number.isSafeInteger(tax) ||
-          tax < 0 ||
-          (inclusive.has(l.id) && tax > l.amount) ||
-          (rateBp !== undefined && !(rateBp >= 0 && rateBp <= 10_000))
-        ) {
+        const tax = byId.get(l.id)?.tax
+        if (tax === undefined || (inclusive.has(l.id) && tax > l.amount)) {
           return { ok: false, reason: `invalid external tax for line ${l.id}` }
         }
       }

@@ -66,12 +66,16 @@ function readPingUrl(rows: readonly SettingRow[], channelId: number | null): str
 }
 
 async function ping(url: string, input: DeadManSwitchInput): Promise<void> {
+  const ms = input.timeoutMs ?? DEAD_MAN_PING_TIMEOUT_MS
   await withTimeout(
     async () => {
-      const response = await fetch(url, { method: "GET" })
+      // the signal also stops the socket once withTimeout has given up on it
+      const response = await fetch(url, { method: "GET", signal: AbortSignal.timeout(ms) })
+      // the body is never read; cancel it so the connection is released
+      await response.body?.cancel()
       if (!response.ok) throw new Error(`dead-man ping responded ${response.status}`)
     },
-    { ms: input.timeoutMs ?? DEAD_MAN_PING_TIMEOUT_MS, setTimer: input.setTimer },
+    { ms, setTimer: input.setTimer },
   )
 }
 

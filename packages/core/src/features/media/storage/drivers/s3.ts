@@ -5,6 +5,8 @@ export type S3StorageOptions = S3Credentials & {
   /** CDN or bucket domain serving `public/` keys, e.g. `https://media.example.com`. */
   publicBaseUrl: string
   fetch?: typeof fetch
+  /** Per-request timeout in milliseconds; defaults to 30 seconds. */
+  timeoutMs?: number
 }
 
 /** Immutable keys (random or content digest), so a year of caching is safe. */
@@ -18,6 +20,12 @@ async function toBytes(body: StorageBody): Promise<BodyInit> {
   return body instanceof Uint8Array ? new Uint8Array(body) : body
 }
 
+/** Content-Length as a size, or 0 when the header is missing or not a whole byte count. */
+function contentLength(res: Response): number {
+  const n = Number(res.headers.get("content-length") ?? 0)
+  return Number.isSafeInteger(n) && n >= 0 ? n : 0
+}
+
 /**
  * S3-compatible driver (AWS S3, R2 S3 API, MinIO, Spaces, Backblaze) over `fetch` + SigV4.
  * shortcut: the real clock signs driver calls; a skewed host clock gets 403s from the provider.
@@ -29,6 +37,7 @@ export function s3Storage(opts: S3StorageOptions): Storage {
     doFetch(await presign(opts, { method, key, expiresIn: OP_TTL, now: Date.now() }), {
       ...init,
       method,
+      signal: AbortSignal.timeout(opts.timeoutMs ?? 30_000),
     })
   const fail = (op: string, res: Response) => new Error(`s3 ${op} failed: ${res.status}`)
 
@@ -45,7 +54,7 @@ export function s3Storage(opts: S3StorageOptions): Storage {
       if (res.status === 404) return null
       if (!res.ok || !res.body) throw fail("get", res)
       return {
-        size: Number(res.headers.get("content-length") ?? 0),
+        size: contentLength(res),
         contentType: res.headers.get("content-type") ?? undefined,
         etag: res.headers.get("etag") ?? undefined,
         body: res.body,
@@ -60,7 +69,7 @@ export function s3Storage(opts: S3StorageOptions): Storage {
       if (res.status === 404) return null
       if (!res.ok) throw fail("head", res)
       return {
-        size: Number(res.headers.get("content-length") ?? 0),
+        size: contentLength(res),
         contentType: res.headers.get("content-type") ?? undefined,
         etag: res.headers.get("etag") ?? undefined,
       }
