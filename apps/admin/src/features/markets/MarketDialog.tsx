@@ -20,6 +20,9 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import {
   emptyMarket,
+  MARKET_LANG_MAX_LENGTH,
+  MARKET_NAME_MAX_LENGTH,
+  MARKET_POSITION_MAX,
   type MarketErrors,
   type MarketRow,
   type MarketValues,
@@ -83,6 +86,7 @@ export function MarketDialog({
               <Label htmlFor="market-name">Name</Label>
               <Input
                 id="market-name"
+                maxLength={MARKET_NAME_MAX_LENGTH}
                 value={values.name}
                 onChange={(e) => update("name", e.target.value)}
               />
@@ -104,6 +108,7 @@ export function MarketDialog({
                 <Input
                   id="market-lang"
                   placeholder="de"
+                  maxLength={MARKET_LANG_MAX_LENGTH}
                   value={values.lang}
                   onChange={(e) => update("lang", e.target.value)}
                 />
@@ -116,6 +121,7 @@ export function MarketDialog({
                 id="market-position"
                 type="number"
                 min={0}
+                max={MARKET_POSITION_MAX}
                 value={values.position}
                 onChange={(e) => update("position", e.target.value)}
               />

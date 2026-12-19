@@ -10,6 +10,7 @@ import {
   TableHeader,
   TableHeaderCell,
   TableRow,
+  Text,
 } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
@@ -30,6 +31,10 @@ export function ChannelsPage() {
         </Alert>
       ) : !query.data ? (
         <Skeleton className="mx-6 h-24" />
+      ) : query.data.length === 0 ? (
+        <Text size="small" className="px-6 text-muted-foreground">
+          No channels yet.
+        </Text>
       ) : (
         <Table>
           <TableHeader>

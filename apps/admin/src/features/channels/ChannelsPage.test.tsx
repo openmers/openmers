@@ -22,12 +22,12 @@ describe("ChannelsPage", () => {
     expect(screen.getByRole("cell", { name: "EUR" })).toBeInTheDocument()
   })
 
-  it("renders only the header row when there are no channels", async () => {
+  it("shows an empty state instead of a table when there are no channels", async () => {
     mockApi({ "admin.me": me(["channels:read"]), "admin.channels.list": () => [] })
     renderApp("/settings/channels?embedded=1")
 
-    expect(await screen.findByRole("columnheader", { name: "Code" })).toBeInTheDocument()
-    expect(screen.getAllByRole("row")).toHaveLength(1)
+    expect(await screen.findByText("No channels yet.")).toBeInTheDocument()
+    expect(screen.queryByRole("table")).not.toBeInTheDocument()
   })
 
   it("shows the mapped error", async () => {

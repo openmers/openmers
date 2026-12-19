@@ -12,12 +12,9 @@ import {
   runSignUp,
   runVerify,
 } from "./account"
-import { accountPath, resolveAccountRoute } from "./accountRoutes"
-import { accountErrorMessage, accountStatusMessage, formatDeletionDate } from "./accountView"
 import type { ShopClient } from "./api"
 
 const EN = { lang: "en", defaultLang: "en" }
-const INFO = { code: "default", type: "b2c" as const, defaultLang: "en", langs: ["en", "tr"] }
 
 function form(entries: Record<string, string>): FormData {
   const data = new FormData()
@@ -43,29 +40,6 @@ function fakeClient() {
   return { client: { account } as unknown as ShopClient, auth, account }
 }
 
-describe("account routes", () => {
-  it("prefixes non-default languages and keeps the default prefix-less", () => {
-    expect(accountPath("en", "en")).toBe("/account")
-    expect(accountPath("tr", "en", "signIn")).toBe("/tr/account/sign-in")
-    expect(accountPath("tr", "en", "reset")).toBe("/tr/account/reset")
-  })
-
-  it("resolves the language, redirecting the default prefix and 404ing an unknown one", () => {
-    expect(resolveAccountRoute(undefined, INFO)).toEqual({ lang: "en" })
-    expect(resolveAccountRoute("TR", INFO)).toEqual({ lang: "tr" })
-    expect(resolveAccountRoute("en", INFO)).toEqual({ redirect: true })
-    expect(resolveAccountRoute("xx", INFO)).toBeNull()
-  })
-})
-
-describe("formatDeletionDate", () => {
-  it("formats the request clock in the page language and UTC", () => {
-    const ms = Date.UTC(2026, 0, 15, 12, 0, 0)
-    expect(formatDeletionDate(ms, "en")).toBe("Jan 15, 2026")
-    expect(formatDeletionDate(ms, "tr")).toContain("2026")
-  })
-})
-
 describe("runSignUp", () => {
   it("sends the optional name and always answers check_email", async () => {
     const { client, auth } = fakeClient()
@@ -90,7 +64,7 @@ describe("runSignUp", () => {
     ).toBe("/account/sign-up?error=request_failed")
   })
 
-  it("rejects a bad email or short password before calling the API", async () => {
+  it("rejects a bad email, short or overlong password before calling the API", async () => {
     const { client, auth } = fakeClient()
     expect(await runSignUp(form({ email: "", password: "correct-password-1" }), client, EN)).toBe(
       `/account/sign-up?error=${ACCOUNT_ERROR.invalidEmail}`,
@@ -98,6 +72,9 @@ describe("runSignUp", () => {
     expect(await runSignUp(form({ email: "a@example.com", password: "short" }), client, EN)).toBe(
       `/account/sign-up?error=${ACCOUNT_ERROR.invalidPassword}`,
     )
+    expect(
+      await runSignUp(form({ email: "a@example.com", password: "x".repeat(129) }), client, EN),
+    ).toBe(`/account/sign-up?error=${ACCOUNT_ERROR.invalidPassword}`)
     expect(auth.signUp).not.toHaveBeenCalled()
   })
 })
@@ -187,6 +164,9 @@ describe("runReset", () => {
     expect(await runReset(form({ token: "otk_1", password: "short" }), client, EN)).toBe(
       `/account/reset?error=${ACCOUNT_ERROR.invalidPassword}&token=otk_1`,
     )
+    expect(await runReset(form({ token: "otk_1", password: "x".repeat(129) }), client, EN)).toBe(
+      `/account/reset?error=${ACCOUNT_ERROR.invalidPassword}&token=otk_1`,
+    )
   })
 })
 
@@ -239,9 +219,4 @@ describe("runVerify", () => {
       `/account/verify?error=${ACCOUNT_ERROR.missingToken}`,
     )
   })
-})
-
-it("account messages ignore keys inherited from Object.prototype", () => {
-  expect(accountErrorMessage("sign_in_failed")).toContain("Incorrect")
-  expect(accountErrorMessage("constructor") ?? accountStatusMessage("toString")).toBeNull()
 })

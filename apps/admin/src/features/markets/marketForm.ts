@@ -38,13 +38,25 @@ export type MarketErrors = Partial<
   Record<"name" | "currency" | "lang" | "position" | "form", string>
 >
 
+/** Mirrors the limits in `packages/contract/src/admin/markets.ts`; the API validates again. */
+export const MARKET_NAME_MAX_LENGTH = 100
+export const MARKET_LANG_MIN_LENGTH = 2
+export const MARKET_LANG_MAX_LENGTH = 10
+export const MARKET_POSITION_MAX = 9999
+
 export function validateMarket(values: MarketValues): MarketErrors {
   const errors: MarketErrors = {}
-  if (!values.name.trim()) errors.name = "Name is required"
+  const name = values.name.trim()
+  if (!name) errors.name = "Name is required"
+  else if (name.length > MARKET_NAME_MAX_LENGTH) errors.name = "Name is too long"
   if (!/^[A-Z]{3}$/.test(values.currency.trim())) errors.currency = "Use a 3-letter code"
-  if (values.lang.trim().length < 2) errors.lang = "Language code is required"
+  const lang = values.lang.trim()
+  if (lang.length < MARKET_LANG_MIN_LENGTH) errors.lang = "Language code is required"
+  else if (lang.length > MARKET_LANG_MAX_LENGTH) errors.lang = "Language code is too long"
   const position = Number(values.position)
-  if (!Number.isInteger(position) || position < 0) errors.position = "Use a whole number"
+  if (!Number.isInteger(position) || position < 0 || position > MARKET_POSITION_MAX) {
+    errors.position = `Use a whole number between 0 and ${MARKET_POSITION_MAX}`
+  }
   return errors
 }
 

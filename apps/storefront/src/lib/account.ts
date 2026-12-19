@@ -1,5 +1,5 @@
 import { RpcError } from "@openmers/contract/client"
-import { MIN_PASSWORD } from "./accountHints"
+import { passwordLengthError } from "./accountPassword"
 import { type AccountKind, accountPath } from "./accountRoutes"
 import type { ShopClient } from "./api"
 
@@ -75,7 +75,7 @@ export async function runSignUp(
   const address = email(formData)
   const password = raw(formData, "password")
   if (!address) return withError(page, ACCOUNT_ERROR.invalidEmail)
-  if (password.length < MIN_PASSWORD) return withError(page, ACCOUNT_ERROR.invalidPassword)
+  if (passwordLengthError(password)) return withError(page, ACCOUNT_ERROR.invalidPassword)
   const name = field(formData, "name")
   try {
     await api.account.auth.signUp({ email: address, password, ...(name ? { name } : {}) })
@@ -156,7 +156,7 @@ export async function runReset(
   const token = field(formData, "token")
   const password = raw(formData, "password")
   if (!token) return withError(page, ACCOUNT_ERROR.missingToken)
-  if (password.length < MIN_PASSWORD) {
+  if (passwordLengthError(password)) {
     return `${withError(page, ACCOUNT_ERROR.invalidPassword)}&token=${encodeURIComponent(token)}`
   }
   try {

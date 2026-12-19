@@ -23,6 +23,7 @@ const { downloads, actionPath } = Astro.props
               <input type="hidden" name={DOWNLOAD_FIELD} value={item.id} />
               <button
                 type="submit"
+                aria-label={`Download ${item.label}`}
                 class="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
               >
                 Download
