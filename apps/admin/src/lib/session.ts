@@ -32,7 +32,16 @@ export async function requireSession(queryClient: QueryClient, href: string) {
 
 /** Only same-app paths are followed after login (no open redirect). */
 export function safeRedirect(target: string | undefined): string {
-  return target?.startsWith("/") && !target.startsWith("//") && !target.startsWith("/\\")
-    ? target
-    : "/"
+  return isSafeRedirect(target) ? target : "/"
+}
+
+// Browsers read `\` as `/` and drop tabs/newlines, so `/\evil` or `/\t/evil` would become `//evil`.
+export function isSafeRedirect(target: unknown): target is string {
+  return (
+    typeof target === "string" &&
+    target.startsWith("/") &&
+    !target.startsWith("//") &&
+    !target.includes("\\") &&
+    ![...target].some((c) => c.charCodeAt(0) < 0x20 || c.charCodeAt(0) === 0x7f)
+  )
 }

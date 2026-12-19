@@ -1,5 +1,6 @@
 import { redirects } from "@openmers/db"
-import { and, desc, eq, like, lt, or, type SQL } from "drizzle-orm"
+import { and, desc, eq, lt, or, type SQL, sql } from "drizzle-orm"
+import { escapeLike } from "../../lib/like"
 import { decodeRedirectCursor, encodeRedirectCursor } from "./cursor"
 import type { RedirectListItem, RedirectSource, RedirectStatus, SeoAdminCtx } from "./types"
 
@@ -25,7 +26,9 @@ export async function listRedirects(
   const db = ctx.platform.db
   const limit = redirectPageSize(input.limit)
   const filters: SQL[] = [eq(redirects.channelId, ctx.channel.id)]
-  if (input.q) filters.push(like(redirects.fromPath, `%${input.q.trim()}%`))
+  if (input.q) {
+    filters.push(sql`${redirects.fromPath} LIKE ${`%${escapeLike(input.q.trim())}%`} ESCAPE '\\'`)
+  }
   if (input.cursor) {
     const cursor = decodeRedirectCursor(input.cursor)
     const older = lt(redirects.updatedAt, cursor.updatedAt)

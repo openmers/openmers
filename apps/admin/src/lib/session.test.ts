@@ -14,4 +14,10 @@ describe("safeRedirect", () => {
     expect(safeRedirect("http://evil.example")).toBe("/")
     expect(safeRedirect(undefined)).toBe("/")
   })
+
+  it("rejects backslashes and control characters anywhere", () => {
+    for (const bad of ["/a\\b", "/\t/evil.example", "/\n/evil.example", "/x\u0000", "/x\u007f"]) {
+      expect(safeRedirect(bad)).toBe("/")
+    }
+  })
 })

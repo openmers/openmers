@@ -109,6 +109,18 @@ describeOnTargets("redirect admin", (getDb) => {
     expect(count(s.db, "audit_log")).toBe(3)
   })
 
+  it("treats % and _ in the filter as literals", async () => {
+    const s = await seoHarness(getDb())
+    for (const fromPath of ["/a_b", "/axb", "/100%25", "/100x25"]) {
+      await createRedirect(s.ctx, { fromPath, toPath: "/x" })
+    }
+    const paths = async (q: string) =>
+      (await listRedirects(s.ctx, { limit: 10, q })).items.map((item) => item.fromPath)
+    expect(await paths("_")).toEqual(["/a_b"])
+    expect(await paths("a_b")).toEqual(["/a_b"])
+    expect(await paths("%")).toEqual(["/100%25"])
+  })
+
   it("imports with per-row created/skipped results", async () => {
     const s = await seoHarness(getDb())
     const result = await importRedirects(s.ctx, [

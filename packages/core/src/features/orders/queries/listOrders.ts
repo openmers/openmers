@@ -1,5 +1,6 @@
 import { orders } from "@openmers/db"
 import { type SQL, sql } from "drizzle-orm"
+import { escapeLike } from "../../../lib/like"
 import { type AtomicStatement, type Platform, sqlStatement } from "../../../platform"
 import { allowAllScope, type CompiledScope, withScope } from "../../auth"
 import { OrderError, type OrderState } from "../types"
@@ -44,11 +45,6 @@ export type ListOrdersInput = {
 }
 
 export const ORDER_PAGE_MAX = 100
-
-/** `%` and `_` in user input are literals; the query always binds them as parameters. */
-function escapeLike(value: string): string {
-  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`)
-}
 
 type Cursor = [placedAt: number, id: number]
 

@@ -16,6 +16,12 @@ describe("parseHostSearch", () => {
     }
   })
 
+  it("drops non-string paths and array tabs", () => {
+    expect(parseHostSearch({ path: ["/orders"] })).toEqual({})
+    expect(parseHostSearch({ path: 42 })).toEqual({})
+    expect(parseHostSearch({ tab: ["admin"] })).toEqual({})
+  })
+
   it("rejects protocol-relative, backslash and control-character paths", () => {
     for (const path of [
       "//evil.example",
