@@ -9,7 +9,7 @@ import {
 } from "@openmers/db"
 import { and, asc, eq, inArray, isNull, lt, lte, or, type SQL, sql } from "drizzle-orm"
 import { pickTranslation, type ShopCover, type ShopPostTag, shopCoverOf } from "./post"
-import type { CatalogIndexCtx } from "./shared"
+import { type CatalogIndexCtx, CatalogIndexError } from "./shared"
 
 export type ShopPostListItem = {
   title: string
@@ -34,7 +34,7 @@ export function encodePostCursor(publishedAt: number, id: number): string {
 
 export function decodePostCursor(value: string): { publishedAt: number; id: number } {
   const match = CURSOR_SHAPE.exec(value)
-  if (!match) return { publishedAt: Number.MAX_SAFE_INTEGER, id: Number.MAX_SAFE_INTEGER }
+  if (!match) throw new CatalogIndexError("INVALID_INPUT", "invalid cursor")
   return { publishedAt: Number(match[1]), id: Number(match[2]) }
 }
 

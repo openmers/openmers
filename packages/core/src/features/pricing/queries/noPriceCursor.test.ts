@@ -7,14 +7,24 @@ import {
 } from "./listNoPriceVariants"
 
 describe("decodeNoPriceCursor", () => {
-  it("parses up to 16 digits", () => {
+  it("parses up to 15 digits", () => {
     expect(decodeNoPriceCursor("0")).toBe(0)
     expect(decodeNoPriceCursor("42")).toBe(42)
-    expect(decodeNoPriceCursor("9007199254740991")).toBe(Number.MAX_SAFE_INTEGER)
+    expect(decodeNoPriceCursor("9".repeat(15))).toBe(999_999_999_999_999)
   })
 
-  it("rejects malformed, non-numeric and 17-digit cursors", () => {
-    for (const value of ["", "abc", "-1", "1.5", "1e3", " 1", "1:2", "1".repeat(17)]) {
+  it("rejects malformed, non-numeric and 16-digit cursors", () => {
+    for (const value of [
+      "",
+      "abc",
+      "-1",
+      "1.5",
+      "1e3",
+      " 1",
+      "1:2",
+      "1".repeat(16),
+      "9007199254740991",
+    ]) {
       expect(() => decodeNoPriceCursor(value), value).toThrow(
         expect.objectContaining({ code: "INVALID_INPUT" }),
       )

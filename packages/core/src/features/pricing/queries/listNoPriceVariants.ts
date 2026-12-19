@@ -31,7 +31,8 @@ export function noPricePageSize(limit: number | undefined): number {
   return Math.min(Math.max(1, size), NO_PRICE_PAGE_MAX)
 }
 
-const CURSOR_SHAPE = /^\d{1,16}$/
+// 15 digits keeps the id below 2^53 so it parses without precision loss.
+const CURSOR_SHAPE = /^\d{1,15}$/
 
 /** The cursor only carries the variant's internal id; the row's public id is what the client sees. */
 export function decodeNoPriceCursor(value: string): number {

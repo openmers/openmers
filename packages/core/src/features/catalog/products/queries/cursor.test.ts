@@ -14,12 +14,15 @@ describe("product cursor", () => {
       )
     }
     expect(() => decodeProductCursor(`1:${"a".repeat(65)}`)).toThrow()
-    expect(() => decodeProductCursor(`${"1".repeat(17)}:prd_1`)).toThrow()
+    expect(() => decodeProductCursor(`${"1".repeat(16)}:prd_1`)).toThrow()
   })
 
-  it("accepts a 16-digit timestamp, rounding past the safe integer range", () => {
-    expect(decodeProductCursor("9007199254740991:p").updatedAt).toBe(Number.MAX_SAFE_INTEGER)
-    // Current behaviour: digits beyond 2^53 lose precision instead of being rejected.
-    expect(decodeProductCursor("9999999999999999:p").updatedAt).toBe(10_000_000_000_000_000)
+  it("accepts a 15-digit timestamp and rejects 16 digits", () => {
+    expect(decodeProductCursor(`${"9".repeat(15)}:p`).updatedAt).toBe(999_999_999_999_999)
+    for (const value of ["9007199254740991:p", "9999999999999999:p"]) {
+      expect(() => decodeProductCursor(value), value).toThrow(
+        expect.objectContaining({ code: "INVALID_INPUT" }),
+      )
+    }
   })
 })
