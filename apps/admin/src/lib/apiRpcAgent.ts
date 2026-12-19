@@ -40,7 +40,14 @@ async function* events(sessionId: string, signal?: AbortSignal): AsyncGenerator<
     buffer = frames.pop() ?? ""
     for (const frame of frames) {
       for (const line of frame.split("\n")) {
-        if (line.startsWith("data:")) yield JSON.parse(line.slice(5).trim()) as AgentEvent
+        if (!line.startsWith("data:")) continue
+        let event: unknown
+        try {
+          event = JSON.parse(line.slice(5).trim())
+        } catch {
+          continue
+        }
+        yield event as AgentEvent
       }
     }
   }

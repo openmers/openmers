@@ -152,4 +152,14 @@ describe("admin digital files", () => {
     expect(ok.headers.get("cache-control")).toBe("private, no-store")
     expect(ok.headers.get("content-type")).toBe("application/pdf")
   })
+
+  it("the storage route answers 400 for a malformed percent-encoded key", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "om-digital-"))
+    closers.push(() => void rm(dir, { recursive: true, force: true }))
+    const storage = localStorage({ dir, baseUrl: "http://api.test", secret: "test-secret" })
+    const app = new Hono<AppEnv>()
+    mountLocalStorage(app, storage, () => NOW)
+    expect((await app.request("/storage/public/%E0%A4%A")).status).toBe(400)
+    expect((await app.request("/storage/public/%E0%A4%A", { method: "PUT" })).status).toBe(400)
+  })
 })

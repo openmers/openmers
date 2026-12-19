@@ -11,7 +11,13 @@ import { apiError } from "./errors"
  * at the largest upload policy; the type is checked on confirm, not here.
  */
 export function mountLocalStorage(app: Hono<AppEnv>, storage: LocalStorage, now: () => number) {
-  const keyOf = (path: string) => decodeURIComponent(path.slice(STORAGE_ROUTE.length))
+  const keyOf = (path: string): string | null => {
+    try {
+      return decodeURIComponent(path.slice(STORAGE_ROUTE.length))
+    } catch {
+      return null
+    }
+  }
   const signed = (
     c: { req: { query(k: string): string | undefined } },
     method: string,
@@ -20,6 +26,7 @@ export function mountLocalStorage(app: Hono<AppEnv>, storage: LocalStorage, now:
 
   app.get(`${STORAGE_ROUTE}*`, async (c) => {
     const key = keyOf(c.req.path)
+    if (key === null) return apiError(c, 400, "INVALID_INPUT")
     const isPublic = key.startsWith("public/")
     if (!isPublic && !signed(c, "GET", key)) return apiError(c, 403, "FORBIDDEN")
     const obj = await storage.get(key).catch(() => null)
@@ -35,6 +42,7 @@ export function mountLocalStorage(app: Hono<AppEnv>, storage: LocalStorage, now:
 
   app.put(`${STORAGE_ROUTE}*`, async (c) => {
     const key = keyOf(c.req.path)
+    if (key === null) return apiError(c, 400, "INVALID_INPUT")
     if (!signed(c, "PUT", key)) return apiError(c, 403, "FORBIDDEN")
     const max = key.startsWith("private/") ? PRIVATE_ADMIN_UPLOADS.maxBytes : ADMIN_UPLOADS.maxBytes
     const length = Number(c.req.header("content-length"))

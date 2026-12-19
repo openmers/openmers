@@ -32,9 +32,17 @@ export function inChannel(channelId: number): SQL {
     WHERE mc."media_id" = "media"."id" AND mc."channel_id" = ${channelId})`
 }
 
+function parseJson(value: string): unknown {
+  try {
+    return JSON.parse(value) as unknown
+  } catch {
+    return []
+  }
+}
+
 /** Object keys of a row: the original plus its generated sizes. */
 export function objectKeys(key: string, sizes: unknown): string[] {
-  const list = typeof sizes === "string" ? (JSON.parse(sizes) as unknown) : sizes
+  const list = typeof sizes === "string" ? parseJson(sizes) : sizes
   const widths = Array.isArray(list) ? list.filter((w): w is number => typeof w === "number") : []
   return [key, ...widths.map((w) => sizedKey(key, w))]
 }

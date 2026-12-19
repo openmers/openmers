@@ -1,10 +1,10 @@
 import { describeOnTargets } from "@openmers/test-utils"
 import type Database from "better-sqlite3"
-import { expect, it } from "vitest"
+import { describe, expect, it } from "vitest"
 import { sqlitePlatform } from "../../__testing__/sqlitePlatform"
 import { updateStoreBrand } from "../../settings/storeBrand"
 import { MediaError } from "../types"
-import { deleteMedia } from "./deleteMedia"
+import { deleteMedia, objectKeys } from "./deleteMedia"
 
 const NOW = 1_700_000_000_000
 const ACTOR = { type: "admin" as const, id: 1 }
@@ -30,6 +30,18 @@ function seedMedia(db: Database.Database, publicId: string, channelId: number) {
     NOW,
   )
 }
+
+describe("objectKeys", () => {
+  it("keeps the original key and ignores sizes that are not valid JSON", () => {
+    expect(objectKeys("public/a.png", "[100,200]")).toEqual([
+      "public/a.png",
+      "public/a_100.webp",
+      "public/a_200.webp",
+    ])
+    expect(objectKeys("public/a.png", "not-json")).toEqual(["public/a.png"])
+    expect(objectKeys("public/a.png", null)).toEqual(["public/a.png"])
+  })
+})
 
 describeOnTargets("media delete usage", (getDb) => {
   it("refuses deleting a media item used as the channel logo, then allows it after clearing", async () => {

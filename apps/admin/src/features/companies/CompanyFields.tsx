@@ -38,32 +38,40 @@ export function CompanyFields({
         <Label htmlFor="company-name">Name</Label>
         <Input
           id="company-name"
+          maxLength={200}
           value={values.name}
           disabled={!canSave}
+          aria-describedby={errors.name ? "company-name-error" : undefined}
           onChange={(event) => update("name", event.currentTarget.value)}
         />
-        {errors.name ? <FieldError>{errors.name}</FieldError> : null}
+        {errors.name ? <FieldError id="company-name-error">{errors.name}</FieldError> : null}
       </div>
       <div className="flex flex-col gap-1">
         <Label htmlFor="company-tax-id">Tax id</Label>
         <Input
           id="company-tax-id"
+          maxLength={32}
           value={values.taxId}
           disabled={!canSave}
+          aria-describedby={errors.taxId ? "company-tax-id-error" : undefined}
           onChange={(event) => update("taxId", event.currentTarget.value)}
         />
-        {errors.taxId ? <FieldError>{errors.taxId}</FieldError> : null}
+        {errors.taxId ? <FieldError id="company-tax-id-error">{errors.taxId}</FieldError> : null}
       </div>
       <div className="flex flex-col gap-1">
         <Label htmlFor="company-tax-type">Tax id type</Label>
         <Input
           id="company-tax-type"
+          maxLength={16}
           value={values.taxIdType}
           disabled={!canSave}
           placeholder="e.g. VKN"
+          aria-describedby={errors.taxIdType ? "company-tax-id-type-error" : undefined}
           onChange={(event) => update("taxIdType", event.currentTarget.value)}
         />
-        {errors.taxIdType ? <FieldError>{errors.taxIdType}</FieldError> : null}
+        {errors.taxIdType ? (
+          <FieldError id="company-tax-id-type-error">{errors.taxIdType}</FieldError>
+        ) : null}
       </div>
       <div className="flex flex-col gap-1">
         <Label htmlFor="company-payment-terms">Payment terms (days)</Label>
@@ -74,9 +82,12 @@ export function CompanyFields({
           max={3650}
           value={values.paymentTermsDays}
           disabled={!canSave}
+          aria-describedby={errors.paymentTermsDays ? "company-payment-terms-error" : undefined}
           onChange={(event) => update("paymentTermsDays", event.currentTarget.value)}
         />
-        {errors.paymentTermsDays ? <FieldError>{errors.paymentTermsDays}</FieldError> : null}
+        {errors.paymentTermsDays ? (
+          <FieldError id="company-payment-terms-error">{errors.paymentTermsDays}</FieldError>
+        ) : null}
       </div>
       <div className="flex flex-col gap-1">
         <Label htmlFor="company-price-list">Price list</Label>
@@ -110,9 +121,9 @@ export function CompanyFields({
   )
 }
 
-export function FieldError({ children }: { children: ReactNode }) {
+export function FieldError({ id, children }: { id?: string; children: ReactNode }) {
   return (
-    <span role="alert" className="txt-compact-xsmall text-fg-error">
+    <span id={id} role="alert" className="txt-compact-xsmall text-fg-error">
       {children}
     </span>
   )

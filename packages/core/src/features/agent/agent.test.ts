@@ -12,6 +12,7 @@ import {
   AgentLockLost,
   appendAgentMessage,
   listAgentMessages,
+  listAgentToolCalls,
   recordAgentToolCall,
 } from "./transcript"
 
@@ -72,5 +73,21 @@ describeOnTargets("agent sessions", (getDb) => {
     expect(await recordAgentToolCall(p, held, call, NOW)).toBe(true)
     expect(await recordAgentToolCall(p, held, call, NOW)).toBe(false)
     expect(await findAgentSession(p, { publicId: session.publicId, adminUserId: 2 })).toBeNull()
+  })
+
+  it("falls back to null content and undo when stored JSON is malformed", async () => {
+    const { p, session } = await seed()
+    const db = getDb()
+    db.prepare(
+      `INSERT INTO agent_messages (session_id, seq, role, content, usage, created_at)
+       VALUES (?, 1, 'user', 'not-json', NULL, ?)`,
+    ).run(session.id, NOW)
+    db.prepare(
+      `INSERT INTO agent_tool_calls
+         (session_id, message_seq, call_id, name, input, risk, status, undo, created_at, updated_at)
+       VALUES (?, 1, 'c_bad', 't', '{}', 'write', 'done', 'not-json', ?, ?)`,
+    ).run(session.id, NOW, NOW)
+    expect((await listAgentMessages(p, session.id)).map((m) => m.content)).toEqual([null])
+    expect((await listAgentToolCalls(p, session.id)).map((c) => c.undo)).toEqual([null])
   })
 })

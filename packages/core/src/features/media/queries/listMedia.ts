@@ -17,6 +17,15 @@ export type MediaListItem = {
 
 export const MEDIA_PAGE_MAX = 100
 
+function parseSizes(value: string): number[] {
+  try {
+    const parsed = JSON.parse(value) as unknown
+    return Array.isArray(parsed) ? (parsed as number[]) : []
+  } catch {
+    return []
+  }
+}
+
 /**
  * Admin library: ready items of the caller's channel not owned by a cart/order, newest first,
  * keyset on the id.
@@ -57,7 +66,7 @@ export async function listMedia(
             key: String(r.key),
             width: num(r.width),
             height: num(r.height),
-            sizes: typeof r.sizes === "string" ? (JSON.parse(r.sizes) as number[]) : [],
+            sizes: typeof r.sizes === "string" ? parseSizes(r.sizes) : [],
           })
         : null,
     createdAt: Number(r.created_at),

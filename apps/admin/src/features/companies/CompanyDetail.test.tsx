@@ -1,4 +1,5 @@
 import { screen, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { ApiFail, me, mockApi } from "../../test/http"
 import { renderApp } from "../../test/renderApp"
@@ -62,5 +63,28 @@ describe("CompanyDetail", () => {
 
     expect(await screen.findByText("Something went wrong on the server.")).toBeInTheDocument()
     expect(screen.getByRole("combobox", { name: "Price list" })).toBeInTheDocument()
+  })
+})
+
+describe("CompanyFields", () => {
+  it("links errors to inputs and caps field lengths", async () => {
+    mockApi({
+      "admin.me": me(["customers:read", "customers:write"]),
+      "admin.companies.get": () => ({ company }),
+      "admin.priceLists.list": () => [],
+      "admin.companies.update": () => ({ version: 2 }),
+    })
+    renderApp("/companies/cmp_1")
+    const user = userEvent.setup()
+    const name = await screen.findByLabelText("Name")
+    expect(name).toHaveAttribute("maxLength", "200")
+    expect(screen.getByLabelText("Tax id")).toHaveAttribute("maxLength", "32")
+    expect(screen.getByLabelText("Tax id type")).toHaveAttribute("maxLength", "16")
+
+    await user.clear(name)
+    await user.click(screen.getByRole("button", { name: "Save" }))
+    expect(name).toHaveAttribute("aria-describedby", "company-name-error")
+    expect(document.getElementById("company-name-error")).toHaveTextContent("Name is required.")
+    expect(screen.getByLabelText("Tax id")).not.toHaveAttribute("aria-describedby")
   })
 })

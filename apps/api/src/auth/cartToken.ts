@@ -55,7 +55,13 @@ export function createCartSigner(secret: string): CartSigner {
 export function readCookie(headers: Headers, name: string): string | null {
   for (const part of (headers.get("cookie") ?? "").split(";")) {
     const [k, ...v] = part.trim().split("=")
-    if (k === name) return decodeURIComponent(v.join("="))
+    if (k === name) {
+      try {
+        return decodeURIComponent(v.join("="))
+      } catch {
+        return null
+      }
+    }
   }
   return null
 }

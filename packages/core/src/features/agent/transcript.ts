@@ -31,6 +31,14 @@ export class AgentLockLost extends Error {
   }
 }
 
+function parseJson(value: string, fallback: unknown): unknown {
+  try {
+    return JSON.parse(value) as unknown
+  } catch {
+    return fallback
+  }
+}
+
 const holds = (h: Held) =>
   sql`EXISTS (SELECT 1 FROM "agent_sessions" WHERE "id" = ${h.sessionId} AND "lock_token" = ${h.token})`
 
@@ -71,7 +79,7 @@ export async function listAgentMessages(p: P, sessionId: number): Promise<AgentM
   return rows.map((r) => ({
     seq: Number(r.seq),
     role: r.role as AgentRole,
-    content: JSON.parse(String(r.content)) as unknown,
+    content: parseJson(String(r.content), null),
     createdAt: Number(r.created_at),
   }))
 }
@@ -196,7 +204,7 @@ export async function listAgentToolCalls(p: P, sessionId: number): Promise<Agent
     risk: r.risk as AgentRisk,
     status: String(r.status),
     resultSummary: r.result_summary === null ? null : String(r.result_summary),
-    undo: r.undo === null || r.undo === undefined ? null : JSON.parse(String(r.undo)),
+    undo: r.undo === null || r.undo === undefined ? null : parseJson(String(r.undo), null),
     undoneAt: r.undone_at === null || r.undone_at === undefined ? null : Number(r.undone_at),
   }))
 }

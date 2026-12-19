@@ -25,6 +25,23 @@ function seedMedia(
 }
 
 describeOnTargets("listMedia", (getDb) => {
+  it("ignores malformed sizes JSON instead of failing the list", async () => {
+    const db = getDb()
+    const p = sqlitePlatform(db)
+    db.prepare(
+      `INSERT INTO channels
+         (public_id, code, is_default, default_currency, currencies, default_lang, langs, created_at, updated_at)
+       VALUES ('chn_b', 'b', 0, 'USD', '["USD"]', 'en', '["en"]', ?, ?)`,
+    ).run(NOW, NOW)
+    const b = Number(db.prepare("SELECT id FROM channels WHERE code = 'b'").pluck().get())
+    seedMedia(db, "med_bad", "image/png", b)
+    db.prepare("UPDATE media SET sizes = 'not-json' WHERE public_id = 'med_bad'").run()
+
+    const listed = await listMedia({ platform: p, channel: { id: b } }, {})
+    expect(listed.items.map((i) => i.id)).toEqual(["med_bad"])
+    expect(listed.items[0]?.image?.srcset).toBeNull()
+  })
+
   it("filters other as files that are neither image nor PDF", async () => {
     const db = getDb()
     const p = sqlitePlatform(db)
