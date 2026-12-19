@@ -32,7 +32,7 @@ export const SITEMAP_MAX = 1000
 type Row = { id: number }
 
 /** Opaque-ish cursor: the last record's integer id (variant id for products). */
-function decodeCursor(value: string | undefined): number | undefined {
+export function decodeCursor(value: string | undefined): number | undefined {
   if (value === undefined) return undefined
   if (!/^\d{1,15}$/.test(value)) throw new CatalogIndexError("INVALID_INPUT", "invalid cursor")
   return Number(value)

@@ -8,8 +8,10 @@ export type ListMenusInput = { cursor?: string; limit?: number }
 export const MENU_PAGE_DEFAULT = 50
 export const MENU_PAGE_MAX = 100
 
-function pageSize(limit: number | undefined): number {
-  return Math.min(Math.max(1, limit ?? MENU_PAGE_DEFAULT), MENU_PAGE_MAX)
+/** Whole page size within bounds; a missing, NaN or infinite limit uses the default. */
+export function pageSize(limit: number | undefined): number {
+  const size = limit !== undefined && Number.isFinite(limit) ? Math.trunc(limit) : MENU_PAGE_DEFAULT
+  return Math.min(Math.max(1, size), MENU_PAGE_MAX)
 }
 
 type Cursor = { createdAt: number; publicId: string }

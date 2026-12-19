@@ -35,8 +35,11 @@ export const STOCK_LEVELS_PAGE_MAX = 100
 
 const CURSOR_SHAPE = /^\d{1,16}$/
 
-function pageSize(limit: number | undefined): number {
-  return Math.min(Math.max(1, limit ?? STOCK_LEVELS_PAGE_DEFAULT), STOCK_LEVELS_PAGE_MAX)
+/** Whole page size within bounds; a missing, NaN or infinite limit uses the default. */
+export function pageSize(limit: number | undefined): number {
+  const size =
+    limit !== undefined && Number.isFinite(limit) ? Math.trunc(limit) : STOCK_LEVELS_PAGE_DEFAULT
+  return Math.min(Math.max(1, size), STOCK_LEVELS_PAGE_MAX)
 }
 
 /**

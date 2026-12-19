@@ -11,8 +11,10 @@ export type ListPostTagsInput = {
 export const TAG_PAGE_DEFAULT = 100
 export const TAG_PAGE_MAX = 250
 
-function pageSize(limit: number | undefined): number {
-  return Math.min(Math.max(1, limit ?? TAG_PAGE_DEFAULT), TAG_PAGE_MAX)
+/** Whole page size within bounds; a missing, NaN or infinite limit uses the default. */
+export function pageSize(limit: number | undefined): number {
+  const size = limit !== undefined && Number.isFinite(limit) ? Math.trunc(limit) : TAG_PAGE_DEFAULT
+  return Math.min(Math.max(1, size), TAG_PAGE_MAX)
 }
 
 type Cursor = { createdAt: number; publicId: string }

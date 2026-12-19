@@ -32,7 +32,7 @@ export function encodePostCursor(publishedAt: number, id: number): string {
   return `${publishedAt}:${id}`
 }
 
-function decodePostCursor(value: string): { publishedAt: number; id: number } {
+export function decodePostCursor(value: string): { publishedAt: number; id: number } {
   const match = CURSOR_SHAPE.exec(value)
   if (!match) return { publishedAt: Number.MAX_SAFE_INTEGER, id: Number.MAX_SAFE_INTEGER }
   return { publishedAt: Number(match[1]), id: Number(match[2]) }
