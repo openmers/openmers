@@ -185,6 +185,10 @@ describe("runCheckoutAction place", () => {
       [new RpcError("CART_CHANGED"), "cart_changed"],
       [new RpcError("NOT_FOUND"), "cart_empty"],
       [new RpcError("COMPANY_ORDER_NOT_ALLOWED"), "company_blocked"],
+      [
+        new RpcError("INVALID_INPUT", { message: "required checkout field missing: phone" }),
+        "address_invalid",
+      ],
       [new Error("boom"), "checkout_failed"],
     ]
     for (const [error, code] of cases) {

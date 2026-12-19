@@ -5,7 +5,6 @@ import {
   commerceGroupIds,
   createCart,
   createReservation,
-  parseAddress,
   resolveOrderCompany,
   settle,
   updateCart,
@@ -16,6 +15,7 @@ import { fromContract, guardOf } from "../../rpc/adminRoute"
 import type { ApiContext } from "../../rpc/base"
 import type { RpcEnv } from "../../rpc/context"
 import { withIdempotency } from "../../rpc/idempotency"
+import { channelAddressChecker } from "../../shop/cart/checkoutAddress"
 import { loadCart } from "../../shop/cart/current"
 import { holdMs } from "../../shop/checkout/reserve"
 import { auditActorOf } from "../auditActor"
@@ -48,9 +48,12 @@ async function place(context: ApiContext, input: Input) {
     context,
     input.lines.map((line) => line.variant),
   )
-  const shippingAddress = parseAddress(input.shippingAddress)
+  const checkAddress = await channelAddressChecker(ctx.platform.db, channel.id)
+  const shippingAddress = checkAddress(input.shippingAddress as Record<string, unknown>)
   const billingAddress =
-    input.billingAddress === undefined ? null : parseAddress(input.billingAddress)
+    input.billingAddress === undefined
+      ? null
+      : checkAddress(input.billingAddress as Record<string, unknown>)
   const companyId = await resolveOrderCompany(context.platform, customer.id, input.company)
   await assertOrderInScope(context, shippingAddress.region ?? null, companyId)
   const method = (await manualMethods(context)).find((m) => m.code === input.paymentMethod)

@@ -105,7 +105,7 @@ describeOnTargets("stock levels", (getDb) => {
     expect(await getStockLevels(s.ctx, s.variants.a)).toEqual([
       { location: s.location, onHand: 4, reserved: 0, safety: 0, available: 4, version: 1 },
     ])
-    assertNoFullScan(getDb(), getStockLevelsQuery(s.p.db, s.variants.a).toSQL())
+    assertNoFullScan(getDb(), getStockLevelsQuery(s.p.db, s.ctx.channel.id, s.variants.a).toSQL())
     expect(await listLocations(s.ctx)).toMatchObject([
       { publicId: s.location, name: "Ana depo", channelPriority: 0 },
     ])

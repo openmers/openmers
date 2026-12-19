@@ -74,6 +74,7 @@ export async function cancelOrder(
   input: CancelOrderInput,
 ): Promise<CancelOrderResult> {
   const self = input.customerId === undefined ? undefined : selfCancelSql(input.customerId)
+  const unfulfilled = sql`"orders"."fulfillment_status" = 'unfulfilled'`
   const owner =
     input.customerId === undefined ? sql`` : sql` AND o."customer_id" = ${input.customerId}`
   const [orders = [], payments = [], allowed = []] = await ctx.platform.batch([
@@ -104,7 +105,7 @@ export async function cancelOrder(
     to: "cancelled",
     actor: { type: ctx.actor.type, id: ctx.actor.id },
     data: input.reason ? { reason: input.reason } : undefined,
-    when: self,
+    when: self === undefined ? unfulfilled : sql`${self} AND ${unfulfilled}`,
     extra: (won) => [
       ...(allocation.length > 0
         ? [

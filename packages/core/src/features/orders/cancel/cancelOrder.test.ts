@@ -1,5 +1,6 @@
 import { describeOnTargets } from "@openmers/test-utils"
 import { expect, it, vi } from "vitest"
+import { createFulfillment } from "../../fulfillment/create/createFulfillment"
 import type { PaymentHandler } from "../../payments/port/paymentHandler"
 import { NOW, stockSeed as setup } from "../edit/__testing__/stockSeed"
 import { cancelOrder } from "./cancelOrder"
@@ -102,5 +103,44 @@ describeOnTargets("cancelOrder snapshot fallback", (getDb) => {
     expect(result.cancelled).toBe(true)
     expect(s.one("SELECT state FROM orders")).toBe("cancelled")
     expect(s.one("SELECT reserved FROM stock_levels WHERE variant_id = ?", s.pen)).toBe(2)
+  })
+})
+
+describeOnTargets("cancelOrder write-time fulfillment guard", (getDb) => {
+  it("loses to a concurrent fulfillment without releasing stock", async () => {
+    const s = await setup(getDb)
+    s.run("UPDATE orders SET payment_status = 'paid' WHERE id = ?", s.order)
+    const lineId = Number(s.one("SELECT id FROM order_lines LIMIT 1"))
+    const real = s.ctx.platform
+    let raced = false
+    const racing = {
+      ...real,
+      batch: async (queries: Parameters<typeof real.batch>[0]) => {
+        const rows = await real.batch(queries)
+        if (!raced) {
+          raced = true
+          await createFulfillment(
+            {
+              platform: real,
+              now: NOW + 2,
+              actor: { type: "admin", id: 1, permissions: new Set(["orders:write"]) },
+              requestId: "req_race",
+              channelId: s.ctx.channelId,
+            },
+            { orderPublicId: "ord_st", lines: [{ id: lineId, quantity: 1 }] },
+          )
+        }
+        return rows
+      },
+    }
+    const result = await cancelOrder(
+      { ...s.ctx, platform: racing, now: NOW + 5 },
+      { orderPublicId: "ord_st", methodOf: () => undefined },
+    )
+    expect(result.cancelled).toBe(false)
+    expect(s.one("SELECT state FROM orders")).toBe("placed")
+    expect(s.one("SELECT fulfillment_status FROM orders")).toBe("partially_fulfilled")
+    expect(s.one("SELECT reserved FROM stock_levels WHERE variant_id = ?", s.pen)).toBe(1)
+    expect(s.one("SELECT count(*) FROM stock_movements WHERE kind = 'release'")).toBe(0)
   })
 })

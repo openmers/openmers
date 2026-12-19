@@ -189,7 +189,9 @@ describe("admin price and stock endpoints", () => {
       variants: { publicId: string }[]
     }
     const variant = detail.variants[0]?.publicId as string
-    const loc = (await json(await h.call("stock/locations/create", { name: "Depo" }, cookie))) as {
+    const loc = (await json(
+      await h.call("stock/locations/create", { name: "Depo", channelPriority: 0 }, cookie),
+    )) as {
       publicId: string
     }
 

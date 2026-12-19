@@ -19,6 +19,7 @@ import {
   requireIdempotencyKey,
   withIdempotency,
 } from "../../rpc/idempotency"
+import { channelAddressChecker } from "../cart/checkoutAddress"
 import { currentCart, loadCart } from "../cart/current"
 
 type Context = Parameters<typeof currentCart>[0]
@@ -86,6 +87,17 @@ async function place(context: Context, input: Input) {
     })
     // snapshot-only binding: the guest cart itself stays without a customer
     data = { ...data, cart: { ...data.cart, customerId: guest.customerId, email } }
+  }
+  const checkAddress = await channelAddressChecker(context.ctx.platform.db, channel.id)
+  const shippingAddress = data.cart.shippingAddress
+  const billingAddress = data.cart.billingAddress
+  data = {
+    ...data,
+    cart: {
+      ...data.cart,
+      shippingAddress: shippingAddress ? checkAddress(shippingAddress) : null,
+      billingAddress: billingAddress ? checkAddress(billingAddress) : null,
+    },
   }
   // Only a signed-in customer's own membership can bind the order to a company; a guest stays
   // without one even when the e-mail matches an existing company member.

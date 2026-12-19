@@ -125,6 +125,9 @@ function mapError(error: unknown, fallback: CheckoutErrorCode): CheckoutErrorCod
   if (error.code === "INVALID_INPUT" && /company required/i.test(error.message)) {
     return "company_required"
   }
+  if (error.code === "INVALID_INPUT" && /required checkout field missing/i.test(error.message)) {
+    return "address_invalid"
+  }
   if (error.code === "COMPANY_ORDER_NOT_ALLOWED") return "company_blocked"
   return fallback
 }
