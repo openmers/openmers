@@ -3,7 +3,7 @@ import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { $channel } from "../../lib/channel"
-import { me, mockApi } from "../../test/http"
+import { ApiFail, me, mockApi } from "../../test/http"
 import { renderApp } from "../../test/renderApp"
 
 afterEach(() => {
@@ -105,6 +105,21 @@ describe("PaymentMethodCreate", () => {
         channelIds: ["chn_main", "chn_other"],
       }),
     )
+  })
+
+  it("shows an error and disables Create when the channels query fails", async () => {
+    mockApi({
+      "admin.me": me(WRITE),
+      "admin.channels.list": () => {
+        throw new ApiFail("FORBIDDEN", 403)
+      },
+    })
+    renderApp("/settings/payments/new?embedded=1")
+
+    expect(
+      await screen.findByText("You do not have permission for this action."),
+    ).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Create" })).toBeDisabled()
   })
 
   it("rejects the reserved code `new`", async () => {

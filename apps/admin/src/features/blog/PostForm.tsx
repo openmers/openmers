@@ -34,6 +34,7 @@ export function PostForm({
   tags,
   tagIds,
   media,
+  queryError,
   onChange,
   onChannelChange,
   onTagChange,
@@ -53,6 +54,8 @@ export function PostForm({
   tagIds: string[]
   /** Latest public images; `undefined` hides the cover field (no media permission). */
   media?: CoverMediaOption[]
+  /** Failed required-query message; blocks submit while set. */
+  queryError?: string
   onChange: (values: PostFormValues) => void
   onChannelChange: (channelIds: string[]) => void
   onTagChange: (tagIds: string[]) => void
@@ -82,6 +85,7 @@ export function PostForm({
           {header}
           <Container>
             <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
+              {queryError ? <Alert variant="error">{queryError}</Alert> : null}
               {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
               <fieldset className="flex flex-col gap-3" disabled={!canSave}>
                 {media ? (
@@ -140,7 +144,7 @@ export function PostForm({
               <div className="flex items-center justify-end gap-2">
                 {children}
                 {canSave ? (
-                  <Button type="submit" isLoading={pending}>
+                  <Button type="submit" isLoading={pending} disabled={Boolean(queryError)}>
                     {mode === "create" ? "Create" : "Save"}
                   </Button>
                 ) : null}

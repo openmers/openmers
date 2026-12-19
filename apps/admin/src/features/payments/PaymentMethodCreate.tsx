@@ -30,6 +30,8 @@ export function PaymentMethodCreate() {
     enabled: canReadChannels,
   })
   const channelOptions = canReadChannels ? channels.data : undefined
+  const queryError =
+    canReadChannels && channels.error ? toApiError(channels.error).message : undefined
   const selection = useDefaultChannel({
     channels: channelOptions,
     value: values.channelIds,
@@ -82,6 +84,7 @@ export function PaymentMethodCreate() {
         onChange={changeValues}
         onSubmit={submit}
         channels={channelOptions}
+        queryError={queryError}
       />
     </PageContainer>
   )

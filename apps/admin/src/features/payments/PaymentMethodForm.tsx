@@ -24,6 +24,7 @@ export function PaymentMethodForm({
   onChange,
   onSubmit,
   channels,
+  queryError,
   children,
 }: {
   mode: "create" | "edit"
@@ -35,6 +36,8 @@ export function PaymentMethodForm({
   onSubmit: () => void
   /** `undefined` when the admin cannot list channels. */
   channels?: ChannelOption[]
+  /** Failed required-query message; blocks submit while set. */
+  queryError?: string
   children?: ReactNode
 }) {
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -45,6 +48,7 @@ export function PaymentMethodForm({
   return (
     <Container>
       <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
+        {queryError ? <Alert variant="error">{queryError}</Alert> : null}
         {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
         <fieldset className="flex flex-col gap-3" disabled={!canSave}>
           <div className="flex flex-col gap-1">
@@ -129,7 +133,7 @@ export function PaymentMethodForm({
         <div className="flex items-center justify-end gap-2">
           {children}
           {canSave ? (
-            <Button type="submit" isLoading={pending}>
+            <Button type="submit" isLoading={pending} disabled={Boolean(queryError)}>
               {mode === "create" ? "Create" : "Save"}
             </Button>
           ) : null}

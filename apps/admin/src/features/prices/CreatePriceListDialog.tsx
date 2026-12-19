@@ -42,7 +42,7 @@ function FieldError({ name, errors }: { name: keyof PriceListValues; errors: Fie
   const error = errors[name]
   if (!error) return null
   return (
-    <Hint id={`${name}-error`} variant="error">
+    <Hint id={`${name}-error`} role="alert" variant="error">
       {error}
     </Hint>
   )
@@ -104,6 +104,7 @@ export function CreatePriceListDialog({
                 id="price-list-name"
                 value={values.name}
                 aria-invalid={errors.name ? true : undefined}
+                aria-describedby={errors.name ? "name-error" : undefined}
                 onChange={(event) => set("name", event.target.value)}
               />
               <FieldError name="name" errors={errors} />
@@ -116,6 +117,7 @@ export function CreatePriceListDialog({
                 placeholder="USD"
                 maxLength={3}
                 aria-invalid={errors.currency ? true : undefined}
+                aria-describedby={errors.currency ? "currency-error" : undefined}
                 onChange={(event) => set("currency", event.target.value.toUpperCase())}
               />
               {errors.currency ? (
@@ -150,6 +152,7 @@ export function CreatePriceListDialog({
                 inputMode="numeric"
                 value={values.priority}
                 aria-invalid={errors.priority ? true : undefined}
+                aria-describedby={errors.priority ? "priority-error" : undefined}
                 onChange={(event) => set("priority", event.target.value)}
               />
               <FieldError name="priority" errors={errors} />
@@ -161,6 +164,7 @@ export function CreatePriceListDialog({
                 type="datetime-local"
                 value={values.startsAt}
                 aria-invalid={errors.startsAt ? true : undefined}
+                aria-describedby={errors.startsAt ? "startsAt-error" : undefined}
                 onChange={(event) => set("startsAt", event.target.value)}
               />
               <FieldError name="startsAt" errors={errors} />
@@ -172,6 +176,7 @@ export function CreatePriceListDialog({
                 type="datetime-local"
                 value={values.endsAt}
                 aria-invalid={errors.endsAt ? true : undefined}
+                aria-describedby={errors.endsAt ? "endsAt-error" : undefined}
                 onChange={(event) => set("endsAt", event.target.value)}
               />
               <FieldError name="endsAt" errors={errors} />

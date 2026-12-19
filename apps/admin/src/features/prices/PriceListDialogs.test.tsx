@@ -101,4 +101,27 @@ describe("PriceListDialogs", () => {
       ),
     ).toBeInTheDocument()
   })
+
+  it("links each field error to its input and marks the error as an alert", async () => {
+    mockApi(handlers(["prices:read", "prices:write"]))
+    const user = userEvent.setup()
+    renderApp("/settings/prices?embedded=1")
+
+    await user.click(await screen.findByRole("button", { name: "Create price list" }))
+    const dialog = await screen.findByRole("dialog", { hidden: true })
+    await user.click(within(dialog).getByRole("button", { name: "Create price list" }))
+
+    const name = within(dialog).getByLabelText("Name")
+    expect(name).toHaveAttribute("aria-invalid", "true")
+    expect(name).toHaveAttribute("aria-describedby", "name-error")
+    expect(within(dialog).getByText("Name is required.")).toHaveAttribute("role", "alert")
+
+    const currency = within(dialog).getByLabelText("Currency")
+    expect(currency).toHaveAttribute("aria-invalid", "true")
+    expect(currency).toHaveAttribute("aria-describedby", "currency-error")
+    expect(within(dialog).getByText("Use a three-letter currency code, e.g. USD.")).toHaveAttribute(
+      "role",
+      "alert",
+    )
+  })
 })

@@ -115,9 +115,17 @@ export function CustomerCreateDialog() {
                     type={field.type}
                     autoComplete="off"
                     required={field.required}
+                    aria-invalid={errors[field.name] ? true : undefined}
+                    aria-describedby={
+                      errors[field.name] ? `new-customer-${field.name}-error` : undefined
+                    }
                   />
                   {errors[field.name] ? (
-                    <span role="alert" className="txt-compact-xsmall text-fg-error">
+                    <span
+                      id={`new-customer-${field.name}-error`}
+                      role="alert"
+                      className="txt-compact-xsmall text-fg-error"
+                    >
                       {errors[field.name]}
                     </span>
                   ) : null}

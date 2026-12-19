@@ -64,6 +64,13 @@ export function PostCreate() {
     })
   }, [channels.data])
 
+  const failed = [
+    canReadMedia ? media.error : null,
+    canReadChannels ? channels.error : null,
+    canReadTags ? tags.error : null,
+  ].find((error) => error !== null)
+  const queryError = failed ? toApiError(failed).message : undefined
+
   const create = useMutation({
     mutationFn: async () => {
       const { input, errors: found } = buildPostCreate(values)
@@ -99,6 +106,7 @@ export function PostCreate() {
       tags={canReadTags ? tags.data?.items : undefined}
       tagIds={tagIds}
       media={canReadMedia ? coverMediaOptions(media.data?.items ?? []) : undefined}
+      queryError={queryError}
       onChannelChange={setChannelIds}
       onTagChange={setTagIds}
       onChange={setValues}

@@ -57,4 +57,30 @@ describe("New customer", () => {
     expect(await screen.findByText("No customers")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "New customer" })).not.toBeInTheDocument()
   })
+
+  it("links server field issues to their inputs", async () => {
+    mockApi({
+      "admin.me": me(["customers:read", "customers:write"]),
+      "admin.customers.list": list,
+      "admin.customers.tags.list": tags,
+      "admin.customers.create": () => {
+        throw new ApiFail("INVALID_INPUT", 400, "Invalid input", {
+          issues: [{ path: ["email"], message: "Enter a valid email." }],
+        })
+      },
+    })
+    const user = userEvent.setup()
+    renderApp("/customers?embedded=1")
+
+    await user.click(await screen.findByRole("button", { name: "New customer" }))
+    await user.type(screen.getByLabelText("Email"), "ada@example.com")
+    await user.click(screen.getByRole("button", { name: "Create customer" }))
+
+    const email = screen.getByLabelText("Email")
+    expect(await screen.findByRole("alert")).toHaveTextContent("Enter a valid email.")
+    expect(email).toHaveAttribute("aria-invalid", "true")
+    expect(email).toHaveAttribute("aria-describedby", "new-customer-email-error")
+    expect(screen.getByLabelText("First name")).not.toHaveAttribute("aria-invalid")
+    expect(screen.getByLabelText("First name")).not.toHaveAttribute("aria-describedby")
+  })
 })
