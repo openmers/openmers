@@ -198,7 +198,12 @@ async function tick(kind: "scheduled" | "queue", env: WorkerEnv, now: number): P
     const config = readWorkerEnv(env)
     const platform = platformFor(env, config)
     const runtime = agentRuntimeFromEnv(config)
-    await runAgentCronTick(platform, runtime, now)
+    // A failing agent tick must not starve the outbox batch and maintenance.
+    try {
+      await runAgentCronTick(platform, runtime, now)
+    } catch (error) {
+      logError(`${kind} agent tick failed`, error)
+    }
     const counters = await runOutboxOnce(platform, jobHandlers(runtime), { now, limit: 20 })
     if (kind === "queue") return
     const commerce = createCommerceConfig({ platform, publicUrl: config.OPENMERS_PUBLIC_URL })

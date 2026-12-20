@@ -93,4 +93,13 @@ describe("worker entry point", () => {
     const row = d1.sqlite.prepare("SELECT COUNT(*) AS n FROM scheduled_runs").get() as { n: number }
     expect(row.n).toBeGreaterThan(0)
   })
+
+  it("still runs maintenance when the agent cron tick fails", async () => {
+    const d1 = migratedD1()
+    // Hiding the agents table makes the agent tick throw.
+    d1.sqlite.exec("ALTER TABLE agents RENAME TO agents_hidden")
+    await worker.scheduled({ scheduledTime: NOW, cron: "*/5 * * * *" }, env())
+    const row = d1.sqlite.prepare("SELECT COUNT(*) AS n FROM scheduled_runs").get() as { n: number }
+    expect(row.n).toBeGreaterThan(0)
+  })
 })
