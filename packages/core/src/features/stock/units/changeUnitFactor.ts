@@ -54,12 +54,12 @@ export async function changeUnitFactor(ctx: StockCtx, input: ChangeUnitFactorInp
   if (!variant) throw new StockError("NOT_FOUND", "variant not found")
   if (variant.unitFactor === unitFactor) return
 
-  // The audit row is inserted after the update in the same transaction. Its guard checks the written
-  // value itself, so a no-write conflict adds no row; column references stay inside a subquery because
-  // an `INSERT ... SELECT` has no `product_variants` in scope.
+  // The audit row is inserted before the update in the same transaction, guarded on the update's own
+  // pre-state, so a no-write conflict (incl. a concurrent identical change) adds no row; column
+  // references stay inside a subquery because an `INSERT ... SELECT` has no `product_variants` in scope.
   const auditGuard = sql`EXISTS (
       SELECT 1 FROM "product_variants" pv
-      WHERE pv."id" = ${variant.id} AND pv."unit_factor" = ${unitFactor}
+      WHERE pv."id" = ${variant.id} AND pv."unit_factor" <> ${unitFactor}
     )
     AND ${noOpenReferenceGuard(variant.id)}`
   const update = p.db
@@ -90,7 +90,7 @@ export async function changeUnitFactor(ctx: StockCtx, input: ChangeUnitFactorInp
     ctx.now,
     auditGuard,
   )
-  const [changed] = await p.atomic([update, audit])
+  const [, changed] = await p.atomic([audit, update])
   if (!changed) {
     throw new StockError(
       "CONFLICT",

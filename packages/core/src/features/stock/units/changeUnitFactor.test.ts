@@ -200,4 +200,26 @@ describeOnTargets("changeUnitFactor", (getDb) => {
       changeUnitFactor(ctx, { variantPublicId: "missing", unitFactor: 2 }),
     ).rejects.toMatchObject({ code: "NOT_FOUND" })
   })
+
+  it("a losing identical concurrent change is CONFLICT and writes no audit row", async () => {
+    const { conn, ctx, seed } = await setup(getDb)
+    seed.variant({ unitFactor: 1 })
+    const input = { variantPublicId: "var_1", unitFactor: 12 }
+    const p = ctx.platform
+    const racing: StockCtx = {
+      ...ctx,
+      platform: {
+        ...p,
+        atomic: async (stmts) => {
+          await changeUnitFactor(ctx, input)
+          return p.atomic(stmts)
+        },
+      },
+    }
+
+    await expect(changeUnitFactor(racing, input)).rejects.toBeInstanceOf(StockError)
+    expect(
+      conn.prepare("SELECT count(*) FROM audit_log WHERE action = 'stock:write'").pluck().get(),
+    ).toBe(1)
+  })
 })

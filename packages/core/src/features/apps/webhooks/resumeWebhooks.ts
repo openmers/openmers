@@ -33,11 +33,11 @@ export async function resumeWebhooks(
       ),
     )
     .toSQL()
-  // Guard reads the updated row: only this write leaves the cleared state with `updated_at = now`.
+  // Audit runs first on the update's pre-state, so a losing concurrent resume writes no row.
   const guard = sql`EXISTS (SELECT 1 FROM ${appInstallations}
     WHERE ${appInstallations.publicId} = ${input.publicId}
-      AND ${appInstallations.webhooksSuspendedAt} IS NULL
-      AND ${appInstallations.updatedAt} = ${now})`
+      AND ${appInstallations.status} <> 'uninstalled'
+      AND ${appInstallations.webhooksSuspendedAt} IS NOT NULL)`
   const audit = auditStatement(
     p.db,
     {
@@ -50,6 +50,6 @@ export async function resumeWebhooks(
     now,
     guard,
   )
-  const [affected = 0] = await p.atomic([update, audit])
+  const [, affected = 0] = await p.atomic([audit, update])
   return affected > 0
 }

@@ -118,4 +118,29 @@ describe("mergeCustomers guards", () => {
       .get()
     expect(owner).toBe(merge.id)
   })
+
+  it("writes no audit row when an identical concurrent merge wins", async () => {
+    const s = await setup()
+    const keep = insertCustomer(s.conn, { channelIds: [s.channelId] })
+    const merge = insertCustomer(s.conn, { channelIds: [s.channelId] })
+    const input = {
+      keepPublicId: keep.publicId,
+      mergePublicId: merge.publicId,
+      channelId: s.channelId,
+    }
+    const racing = {
+      ...s.platform,
+      atomic: async (stmts: Parameters<typeof s.platform.atomic>[0]) => {
+        await mergeCustomers(s.platform, input)
+        return s.platform.atomic(stmts)
+      },
+    }
+
+    await expect(mergeCustomers(racing, input)).rejects.toMatchObject({ code: "CUSTOMER_MERGED" })
+    const audits = s.conn
+      .prepare("SELECT count(*) FROM audit_log WHERE action = 'customers:merge'")
+      .pluck()
+      .get()
+    expect(audits).toBe(1)
+  })
 })

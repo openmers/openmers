@@ -74,11 +74,12 @@ export async function rollback(
       after: { publishedBuildId: previous.publicId, previousBuildId: current?.publicId ?? null },
     },
     now,
+    // Audit first on the pre-state pointer; a post-state guard also matches a concurrent identical rollback.
     sql`EXISTS (SELECT 1 FROM ${channelThemes}
       WHERE ${channelThemes.channelId} = ${input.channelId}
-        AND ${channelThemes.themeBuildId} = ${previous.id})`,
+        AND ${channelThemes.themeBuildId} = ${link.themeBuildId})`,
   )
-  const [rows = 0] = await p.atomic([update, audit])
+  const [, rows = 0] = await p.atomic([audit, update])
   if (rows === 0) {
     throw new ThemeError("CONFLICT", "theme pointer changed concurrently")
   }

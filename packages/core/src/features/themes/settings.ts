@@ -124,9 +124,11 @@ export async function saveDraft(
       after: { version: input.expectedVersion + 1 },
     },
     now,
-    versionExists(input.channelId, themeId, input.expectedVersion + 1),
+    versionExists(input.channelId, themeId, input.expectedVersion),
   )
-  const [rows = 0] = await p.atomic([update, audit])
+  // Audit first, guarded on the pre-state; the version-bumping update runs last so a race
+  // loser matches neither (both guards see the winner's bumped version).
+  const [, rows = 0] = await p.atomic([audit, update])
   if (rows === 0) {
     throw new ThemeError("CONFLICT", "theme settings changed concurrently")
   }
@@ -176,9 +178,11 @@ export async function publishSettings(
       after: { version: input.expectedVersion + 1 },
     },
     now,
-    versionExists(input.channelId, themeId, input.expectedVersion + 1),
+    versionExists(input.channelId, themeId, input.expectedVersion),
   )
-  const [rows = 0] = await p.atomic([update, audit])
+  // Audit first, guarded on the pre-state; the version-bumping update runs last so a race
+  // loser matches neither (both guards see the winner's bumped version).
+  const [, rows = 0] = await p.atomic([audit, update])
   if (rows === 0) {
     throw new ThemeError("CONFLICT", "theme settings changed concurrently")
   }

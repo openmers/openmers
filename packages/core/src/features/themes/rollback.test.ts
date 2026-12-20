@@ -121,4 +121,47 @@ describeOnTargets("theme rollback", (getDb) => {
     expect((await themeState(p, 1)).publishedBuild?.id).toBe("thb_other")
     expect(audits()).toEqual([])
   })
+
+  it("an identical concurrent rollback loses with CONFLICT and writes no audit row", async () => {
+    const { p, audits } = await setup()
+    const racing = {
+      ...p,
+      atomic: async (stmts: Parameters<typeof p.atomic>[0]) => {
+        await rollback(p, { channelId: 1, actor: ACTOR }, NOW)
+        return p.atomic(stmts)
+      },
+    }
+    await expect(rollback(racing, { channelId: 1, actor: ACTOR }, NOW)).rejects.toMatchObject({
+      code: "CONFLICT",
+    })
+    expect(audits()).toHaveLength(1)
+  })
+
+  it("an identical concurrent publish loses with CONFLICT and writes no audit row", async () => {
+    const { conn, p } = await setup()
+    await p.db.insert(themeBuilds).values({
+      publicId: "thb_other",
+      themeId: 1,
+      commitSha: "sha-other",
+      state: "ready",
+      shellVersion: "1.0.0",
+      createdAt: NOW,
+      finishedAt: NOW,
+    })
+    const input = { channelId: 1, buildPublicId: "thb_other", expectedVersion: 1, actor: ACTOR }
+    const racing = {
+      ...p,
+      atomic: async (stmts: Parameters<typeof p.atomic>[0]) => {
+        await publishBuild(p, input, NOW)
+        return p.atomic(stmts)
+      },
+    }
+    await expect(publishBuild(racing, input, NOW)).rejects.toMatchObject({ code: "CONFLICT" })
+    const publishAudits = conn
+      .prepare("SELECT count(*) FROM audit_log WHERE action = 'themes:publish_build'")
+      .pluck()
+      .get()
+    // One from the setup publish, one from the race winner.
+    expect(publishAudits).toBe(2)
+  })
 })

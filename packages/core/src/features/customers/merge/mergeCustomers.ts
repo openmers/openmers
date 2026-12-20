@@ -1,5 +1,3 @@
-import { customers } from "@openmers/db"
-import { sql } from "drizzle-orm"
 import { ANONYMOUS_ACTOR, type CtxActor } from "../../../ctx"
 import type { Platform } from "../../../platform"
 import { auditStatement } from "../../audit"
@@ -44,15 +42,11 @@ export async function mergeCustomers(
   const profile = profileStatements(db, ids, ok, now)
   const repoint = repointStatements(db, ids, ok)
   const dedupe = dedupeStatements(db, ids, ok)
-  const markIndex = repoint.length + dedupe.length + profile.markIndex
-  // Audit only when this batch marked the source (the version moved exactly one step past the preview).
-  const marked = sql`EXISTS (SELECT 1 FROM ${customers} WHERE ${customers.id} = ${ids.mergeId}
-    AND ${customers.mergedInto} = ${ids.keepId} AND ${customers.version} = ${ids.mergeVersion + 1})`
+  // The audit row goes first, guarded on the pre-state (`ok`): a post-state guard would also match
+  // when a concurrent identical merge already marked the source, writing a phantom audit row.
+  const markIndex = 1 + repoint.length + dedupe.length + profile.markIndex
 
   const result = await platform.atomic([
-    ...repoint,
-    ...dedupe,
-    ...profile.stmts,
     auditStatement(
       db,
       {
@@ -65,8 +59,11 @@ export async function mergeCustomers(
         requestId: input.requestId,
       },
       now,
-      marked,
+      ok,
     ),
+    ...repoint,
+    ...dedupe,
+    ...profile.stmts,
   ])
 
   if ((result[markIndex] ?? 0) === 0) {

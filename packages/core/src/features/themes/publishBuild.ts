@@ -37,7 +37,7 @@ function pointerIs(channelId: number, buildId: number) {
  *
  * Statement order matters: the version bump is guarded by the pointer the caller saw, and the
  * pointer swap is guarded by the new version. A stale version or a moved pointer therefore
- * leaves both untouched (all or nothing).
+ * leaves both untouched (all or nothing). The audit row runs first, on the bump's pre-state.
  */
 export async function publishBuild(
   p: Pick<Platform, "db" | "atomic">,
@@ -102,13 +102,14 @@ export async function publishBuild(
       after: { publishedBuildId: build.publicId, previousBuildId: current.buildPublicId },
     },
     now,
+    // Pre-state guard (same as the bump): a post-state guard also matches a concurrent identical publish.
     and(
-      settingsVersionIs(input.channelId, current.themeId, nextVersion),
-      pointerIs(input.channelId, build.id),
+      settingsVersionIs(input.channelId, current.themeId, input.expectedVersion),
+      pointerIs(input.channelId, current.buildId),
     ),
   )
 
-  const [bumpRows = 0, pointerRows = 0] = await p.atomic([bump, pointer, audit])
+  const [, bumpRows = 0, pointerRows = 0] = await p.atomic([audit, bump, pointer])
   if (bumpRows === 0 || pointerRows === 0) {
     throw new ThemeError("CONFLICT", "theme or settings changed concurrently")
   }
