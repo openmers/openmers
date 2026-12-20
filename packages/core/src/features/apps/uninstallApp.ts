@@ -2,7 +2,12 @@ import { appInstallations } from "@openmers/db"
 import { and, eq, ne, sql } from "drizzle-orm"
 import type { Platform } from "../../platform"
 import { auditStatement } from "../audit"
+import { enqueueStatement } from "../outbox"
 import { AppError } from "./types"
+import { webhookUrlsForTopic } from "./webhooks/subscriptionIndex"
+
+/** Sent only to the app being removed; the delivery worker accepts this topic for an uninstalled row. */
+export const APP_UNINSTALLED_TOPIC = "app.uninstalled"
 
 export type UninstallAppInput = {
   publicId: string
@@ -12,6 +17,7 @@ export type UninstallAppInput = {
 /**
  * Marks the installation `uninstalled` and bumps `version`; the token stops working immediately because
  * `appByToken` only accepts `active`. The row (and its token hash) stays as the audit actor.
+ * An app subscribed to `app.uninstalled` (and not suspended) gets that delivery in the same `atomic()`.
  * Returns `false` when there is no active installation with this id.
  */
 export async function uninstallApp(
@@ -19,6 +25,16 @@ export async function uninstallApp(
   input: UninstallAppInput,
   now: number,
 ): Promise<boolean> {
+  const [app] = await p.db
+    .select({
+      id: appInstallations.id,
+      manifest: appInstallations.manifest,
+      webhooksSuspendedAt: appInstallations.webhooksSuspendedAt,
+    })
+    .from(appInstallations)
+    .where(eq(appInstallations.publicId, input.publicId))
+    .limit(1)
+  // Guarded statements run before the UPDATE: the guard reads the pre-uninstall state.
   const guard = sql`EXISTS (SELECT 1 FROM ${appInstallations}
     WHERE ${appInstallations.publicId} = ${input.publicId}
       AND ${appInstallations.status} <> 'uninstalled')`
@@ -50,8 +66,26 @@ export async function uninstallApp(
     now,
     guard,
   )
-  const [affected = 0] = await p.atomic([update, audit])
-  return affected > 0
+  const notify =
+    app &&
+    app.webhooksSuspendedAt === null &&
+    webhookUrlsForTopic(app.manifest, APP_UNINSTALLED_TOPIC).length > 0
+      ? [
+          enqueueStatement(
+            p.db,
+            {
+              kind: "webhook",
+              event: APP_UNINSTALLED_TOPIC,
+              payload: { app: input.publicId, uninstalledAt: now },
+              appInstallationId: app.id,
+            },
+            now,
+            guard,
+          ),
+        ]
+      : []
+  const result = await p.atomic([...notify, audit, update])
+  return (result.at(-1) ?? 0) > 0
 }
 
 /** Loads an installation that must still be installed; `APP_NOT_FOUND` otherwise. */

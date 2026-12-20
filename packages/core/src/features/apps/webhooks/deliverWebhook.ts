@@ -4,6 +4,7 @@ import type { JobContext, JobHandler, OutboxJob } from "../../../jobs/types"
 import type { AtomicStatement, Db, Platform } from "../../../platform"
 import { auditStatement } from "../../audit"
 import { useSecret } from "../../secrets"
+import { APP_UNINSTALLED_TOPIC } from "../uninstallApp"
 import { assertPublicHttps, type HostResolver } from "./assertPublicHttps"
 import { webhookSecretRef } from "./secret"
 import { EVENT_HEADER, EVENT_ID_HEADER, SIGNATURE_HEADER, signPayload } from "./signPayload"
@@ -89,7 +90,11 @@ async function loadActiveApp(p: Pick<Platform, "db">, job: OutboxJob): Promise<A
     .from(appInstallations)
     .where(eq(appInstallations.id, job.appInstallationId))
     .limit(1)
-  if (app?.status !== "active") throw new Error("webhook installation is not active")
+  // The uninstall notice is queued in the uninstall's own atomic() and must still reach the app.
+  const allowed =
+    app?.status === "active" ||
+    (app?.status === "uninstalled" && job.topic === APP_UNINSTALLED_TOPIC)
+  if (!app || !allowed) throw new Error("webhook installation is not active")
   return app
 }
 

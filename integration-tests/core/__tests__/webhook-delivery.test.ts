@@ -1,106 +1,28 @@
 import { appInstallations, auditLog, outbox } from "@openmers/db"
-import { createAdminUser, describeOnTargets } from "@openmers/test-utils"
+import { describeOnTargets } from "@openmers/test-utils"
 import { eq } from "drizzle-orm"
 import { expect, it } from "vitest"
 import {
   createDeliverWebhook,
-  defineHandlers,
-  enqueueWebhookStatements,
-  installPrivateApp,
   requeueDead,
   runOutboxOnce,
   verifySignature,
-  type WebhookFetch,
 } from "../../../packages/core/src"
-import { testPlatform } from "./helpers"
-
-// The test body runs on real SQLite; only the network is fake (04-genisletme/03 §7).
-const NOW = 1_700_000_000_000
-const ADMIN_ID = 1
-const HOOK = "https://app.example/hooks"
-const PUBLIC_RESOLVE = async () => ["93.184.216.34"]
-
-type Platform = ReturnType<typeof testPlatform>
-
-async function install(p: Platform, withWebhook: boolean) {
-  const result = await installPrivateApp(
-    p,
-    {
-      name: "Loyalty",
-      permissions: [],
-      installedByAdminId: ADMIN_ID,
-      webhooks: withWebhook ? [{ topic: "order.placed", url: HOOK }] : [],
-    },
-    NOW,
-  )
-  expect(result.webhookSecret).toMatch(/^whsec_/)
-  return result
-}
-
-async function enqueue(p: Platform, topic = "order.placed") {
-  const statements = await enqueueWebhookStatements(p, {
-    topic,
-    payload: { order: "ord_test01" },
-    now: NOW,
-  })
-  if (statements.length > 0) await p.atomic(statements)
-  return statements.length
-}
-
-function fakeFetch(status: number) {
-  const calls: { url: string; init: RequestInit }[] = []
-  const fetchImpl: WebhookFetch = async (url, init) => {
-    calls.push({ url, init })
-    return new Response(status === 204 ? null : "{}", { status })
-  }
-  return { calls, fetchImpl }
-}
-
-function handler(fetchImpl: WebhookFetch) {
-  return defineHandlers({
-    webhook: createDeliverWebhook({
-      fetch: fetchImpl,
-      resolve: PUBLIC_RESOLVE,
-      allowPrivate: false,
-      timeoutMs: 1_000,
-    }),
-  })
-}
-
-function job(appInstallationId: number) {
-  return {
-    id: 1,
-    publicId: "evt_test000001",
-    kind: "webhook" as const,
-    topic: "order.placed",
-    payload: { order: "ord_test01" },
-    appInstallationId,
-    attempts: 0,
-  }
-}
-
-async function appRow(p: Platform, publicId: string) {
-  const [row] = await p.db
-    .select()
-    .from(appInstallations)
-    .where(eq(appInstallations.publicId, publicId))
-  if (!row) throw new Error("no app")
-  return row
-}
+import {
+  appRow,
+  enqueue,
+  fakeFetch,
+  HOOK,
+  handler,
+  install,
+  job,
+  NOW,
+  PUBLIC_RESOLVE,
+  webhookPlatform,
+} from "./webhookHelpers"
 
 describeOnTargets("webhook delivery", (getDb) => {
-  async function platform() {
-    const conn = getDb()
-    await createAdminUser(conn, {
-      id: ADMIN_ID,
-      publicId: "adm_wh_test01",
-      name: "Admin",
-      email: "admin@example.com",
-      now: NOW,
-    })
-    // Webhook secrets need an awake vault.
-    return { ...testPlatform(conn), secrets: { kek: "test-kek" } }
-  }
+  const platform = () => webhookPlatform(getDb())
 
   it("writes no outbox row when nothing is subscribed", async () => {
     const p = await platform()
