@@ -40,7 +40,10 @@ export type AmendmentFacts = {
   held: number
   lines: Map<string, LineFacts>
   variants: Map<string, VariantFacts>
-  /** Sellable stock of the added and already ordered variants in the channel's locations, priority order. */
+  /**
+   * Sellable stock of the added and already ordered variants in the channel's locations, priority
+   * order. An inactive warehouse stays listed with 0, so an increase on a line stored there fails.
+   */
   locations: { variantId: number; locationId: number; sellable: number }[]
 }
 
@@ -84,10 +87,12 @@ export async function loadAmendmentFacts(
           "unit_factor", "base_variant_id"
         FROM "product_variants" WHERE "public_id" IN (${ids})`),
       sqlStatement(sql`SELECT s."variant_id", s."location_id",
-          s."on_hand" - s."reserved" - s."safety" AS "sellable"
+          CASE WHEN w."active" = 1 THEN s."on_hand" - s."reserved" - s."safety" ELSE 0 END
+            AS "sellable"
         FROM "stock_levels" s
         JOIN "channel_stock_locations" c
           ON c."location_id" = s."location_id" AND c."channel_id" = ${input.channelId}
+        JOIN "stock_locations" w ON w."id" = s."location_id"
         JOIN "product_variants" v ON v."id" = s."variant_id"
         WHERE v."public_id" IN (${ids}) OR s."variant_id" IN
           (SELECT "variant_id" FROM "order_lines" WHERE "order_id" = ${orderId})

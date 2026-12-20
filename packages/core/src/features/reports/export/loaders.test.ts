@@ -195,4 +195,18 @@ describeOnTargets("export loaders", (getDb) => {
     expect(text).toContain("Product MUG-1")
     expect(text).not.toContain("CUP-1")
   })
+
+  it("leaves an inactive warehouse out of low stock", async () => {
+    const db = getDb()
+    const alpha = channel(db, "alpha")
+    lowStock(db, alpha, "OFF-1", 0)
+    db.prepare("UPDATE stock_locations SET active = 0 WHERE public_id = 'loc_OFF-1'").run()
+
+    const csv = await collectCsv(
+      loaderFor(sqlitePlatform(db), "low_stock", alpha, null),
+      "low_stock",
+      100,
+    )
+    expect(csv.lines.join("\n")).not.toContain("OFF-1")
+  })
 })

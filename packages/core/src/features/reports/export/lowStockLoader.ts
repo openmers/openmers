@@ -4,6 +4,7 @@ import {
   productTranslations,
   productVariants,
   stockLevels,
+  stockLocations,
 } from "@openmers/db"
 import { and, asc, eq, gt, inArray, isNull, sql } from "drizzle-orm"
 import type { Platform } from "../../../platform"
@@ -44,6 +45,10 @@ export function lowStockLoader(p: Pick<Platform, "db">, channelId: number): RowL
           eq(channelStockLocations.locationId, stockLevels.locationId),
           eq(channelStockLocations.channelId, channelId),
         ),
+      )
+      .innerJoin(
+        stockLocations,
+        and(eq(stockLocations.id, stockLevels.locationId), eq(stockLocations.active, true)),
       )
       .innerJoin(
         productVariants,

@@ -6,6 +6,7 @@ import {
   productTranslations,
   productVariants,
   stockLevels,
+  stockLocations,
   variantOptionValues,
 } from "@openmers/db"
 import { and, eq, inArray, isNull, sql } from "drizzle-orm"
@@ -48,6 +49,10 @@ async function loadLowStockRows(
         eq(channelStockLocations.locationId, stockLevels.locationId),
         eq(channelStockLocations.channelId, channelId),
       ),
+    )
+    .innerJoin(
+      stockLocations,
+      and(eq(stockLocations.id, stockLevels.locationId), eq(stockLocations.active, true)),
     )
     .innerJoin(
       productVariants,

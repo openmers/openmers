@@ -52,6 +52,21 @@ describeOnTargets("applyAmendment stock", (getDb) => {
     expect(s.one("SELECT count(*) FROM audit_log WHERE action = 'orders:amend'")).toBe(0)
   })
 
+  it("allocates nothing new from an inactive warehouse but still releases a decrease there", async () => {
+    const s = await setup(getDb)
+    s.run("UPDATE stock_locations SET active = 0")
+    await expect(
+      s.amend([{ kind: "add", variantId: "var_ink", quantity: 1 }]),
+    ).rejects.toMatchObject({ code: "CONFLICT" })
+    await expect(
+      s.amend([{ kind: "quantity", lineId: "itm_st", quantity: 3 }]),
+    ).rejects.toMatchObject({ code: "CONFLICT" })
+    expect([s.reserved(s.pen), s.reserved(s.ink)]).toEqual([2, 0])
+
+    await s.amend([{ kind: "quantity", lineId: "itm_st", quantity: 1 }], "req_down")
+    expect(s.reserved(s.pen)).toBe(1)
+  })
+
   it("refuses discounts, fulfillments, late-settled stock and totals below captured money", async () => {
     const s = await setup(getDb)
     const decrease = (requestId: string) =>
