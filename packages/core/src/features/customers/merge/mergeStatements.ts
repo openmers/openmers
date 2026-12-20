@@ -134,11 +134,16 @@ export function dedupeStatements(db: Db, ids: MergeIds, ok: SQL): AtomicStatemen
       .delete(companyMembers)
       .where(and(eq(companyMembers.customerId, mergeId), ok))
       .toSQL(),
-    sqlStatement(sql`INSERT OR IGNORE INTO ${customerConsentState}
+    // Consent: the newer state wins on a duplicate key (a tie goes to withdrawn), so an opt-out survives.
+    sqlStatement(sql`INSERT INTO ${customerConsentState}
       (customer_id, channel, purpose, status, updated_at)
       SELECT ${keepId}, ${customerConsentState.channel}, ${customerConsentState.purpose},
         ${customerConsentState.status}, ${customerConsentState.updatedAt}
-      FROM ${customerConsentState} WHERE ${customerConsentState.customerId} = ${mergeId} AND ${ok}`),
+      FROM ${customerConsentState} WHERE ${customerConsentState.customerId} = ${mergeId} AND ${ok}
+      ON CONFLICT (customer_id, channel, purpose) DO UPDATE
+      SET status = excluded.status, updated_at = excluded.updated_at
+      WHERE excluded.updated_at > customer_consent_state.updated_at
+        OR (excluded.updated_at = customer_consent_state.updated_at AND excluded.status = 'withdrawn')`),
     db
       .delete(customerConsentState)
       .where(and(eq(customerConsentState.customerId, mergeId), ok))
