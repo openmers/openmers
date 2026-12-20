@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { type CheckoutPageContext, handleCheckoutPage } from "./checkoutPage"
 
 const api = vi.hoisted(() => ({
-  checkout: { return: vi.fn() },
+  checkout: { return: vi.fn(), reserve: vi.fn() },
   cart: { get: vi.fn(), setAddress: vi.fn(), setShippingMethod: vi.fn() },
   account: { company: { get: vi.fn() }, credit: { get: vi.fn() } },
 }))
@@ -112,5 +112,52 @@ describe("checkout address error re-render", () => {
       postalCode: "Enter a valid postal code.",
     })
     expect(api.cart.setAddress).not.toHaveBeenCalled()
+  })
+
+  it("keeps the saved cart address when a failed place step re-renders the page", async () => {
+    api.cart.get.mockResolvedValue({
+      cart: {
+        currency: "EUR",
+        email: "saved@example.com",
+        shippingAddress: { addressLine1: "Saved 1", city: "Hamburg", country: "DE" },
+        billingAddress: null,
+        lines: [
+          {
+            variant: "v1",
+            lineKey: "",
+            name: "Item",
+            sku: "s",
+            quantity: 1,
+            unitPrice: 100,
+            gross: 100,
+            available: true,
+            personalization: {},
+            images: [],
+          },
+        ],
+        couponCodes: [],
+        totals: { subtotal: 100, discount: 0, shipping: 0, tax: 0, gross: 100 },
+        shippingOptions: [],
+        paymentMethods: [{ code: "card", name: "Card" }],
+        version: 1,
+      },
+    })
+    api.checkout.reserve.mockRejectedValueOnce(
+      new RpcError("INVALID_INPUT", { message: "required checkout field missing: phone" }),
+    )
+    api.account.company.get.mockResolvedValue({ companies: [] })
+    api.account.credit.get.mockResolvedValue({ balance: 0 })
+    const form = new FormData()
+    form.set("action", "place")
+    form.set("paymentMethod", "card")
+    const Astro = context("", form)
+    Astro.request.method = "POST"
+    Astro.url = new URL("https://shop.test/checkout")
+    const result = await handleCheckoutPage(Astro, "checkout")
+    if (!("view" in result) || result.view !== "checkout") throw new Error("expected checkout view")
+    expect(result.props.errorMessage).toBe("Check the address fields and try again.")
+    expect(result.props.checkout?.email).toBe("saved@example.com")
+    expect(result.props.checkout?.address.addressLine1).toBe("Saved 1")
+    expect(result.props.checkout?.address.city).toBe("Hamburg")
   })
 })
