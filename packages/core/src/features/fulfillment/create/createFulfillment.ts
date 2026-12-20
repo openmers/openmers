@@ -6,6 +6,7 @@ import {
   guardedInsertStatement,
   sqlStatement,
 } from "../../../platform"
+import { enqueueWebhookStatements } from "../../apps/webhooks/enqueueWebhook"
 import { auditStatement } from "../../audit"
 import { allowAllScope, type CompiledScope, withScope } from "../../auth"
 import { auditActorOf } from "../../customers/account/auditActor"
@@ -94,6 +95,7 @@ export async function createFulfillment(
   const orderGuard = sql`EXISTS (SELECT 1 FROM "orders" WHERE "id" = ${orderId}
     AND "state" <> 'cancelled' AND "payment_status" IN ${FULFILLABLE_PAYMENT})`
   const won = sql`EXISTS (SELECT 1 FROM "fulfillments" WHERE "public_id" = ${publicId})`
+  const payload = { order: input.orderPublicId, fulfillment: publicId }
   const stmts: AtomicStatement[] = [
     guardedInsertStatement(
       fulfillments,
@@ -128,14 +130,16 @@ export async function createFulfillment(
     refreshFulfillmentState(orderId, ctx.now, won),
     enqueueStatement(
       ctx.platform.db,
-      {
-        kind: "event",
-        event: "order.fulfilled",
-        payload: { order: input.orderPublicId, fulfillment: publicId },
-      },
+      { kind: "event", event: "order.fulfilled", payload },
       ctx.now,
       won,
     ),
+    ...(await enqueueWebhookStatements(ctx.platform, {
+      topic: "order.fulfilled",
+      payload,
+      now: ctx.now,
+      when: won,
+    })),
     auditStatement(
       ctx.platform.db,
       {

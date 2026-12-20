@@ -1,6 +1,7 @@
 import { returns } from "@openmers/db"
 import { sql } from "drizzle-orm"
 import { affected, guardedInsertStatement, sqlStatement } from "../../../platform"
+import { enqueueWebhookStatements } from "../../apps/webhooks/enqueueWebhook"
 import { auditStatement } from "../../audit"
 import { auditActorOf } from "../../customers/account/auditActor"
 import { newPublicId } from "../../ids"
@@ -131,6 +132,7 @@ export async function requestReturn(
   const guard = sql`EXISTS (SELECT 1 FROM "orders" WHERE "id" = ${orderId}
     AND "channel_id" = ${ctx.channelId} AND "state" <> 'cancelled')${sql.join(caps)}`
   const won = sql`EXISTS (SELECT 1 FROM "returns" WHERE "public_id" = ${publicId})`
+  const payload = { return: publicId, order: input.orderPublicId }
   const stmts = [
     guardedInsertStatement(
       returns,
@@ -164,14 +166,16 @@ export async function requestReturn(
     ),
     enqueueStatement(
       ctx.platform.db,
-      {
-        kind: "event",
-        event: "return.requested",
-        payload: { return: publicId, order: input.orderPublicId },
-      },
+      { kind: "event", event: "return.requested", payload },
       ctx.now,
       won,
     ),
+    ...(await enqueueWebhookStatements(ctx.platform, {
+      topic: "return.requested",
+      payload,
+      now: ctx.now,
+      when: won,
+    })),
   ]
   const result = await ctx.platform.atomic(stmts)
   if (!affected(result, 0)) throw new ReturnError("CONFLICT", "order state changed")

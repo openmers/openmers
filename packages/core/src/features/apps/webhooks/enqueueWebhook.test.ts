@@ -19,8 +19,10 @@ const DAY = 86_400_000
 const TOPICS = [
   "order.cancelled",
   "refund.settled",
+  "order.fulfilled",
   "fulfillment.shipped",
   "fulfillment.delivered",
+  "return.requested",
   "return.approved",
   "return.rejected",
 ]
@@ -92,7 +94,7 @@ describeOnTargets("webhook fan-out", (getDb) => {
     expect(webhookRows(conn, "refund.settled")).toBe(1)
   })
 
-  it("wires fulfillment.shipped and fulfillment.delivered", async () => {
+  it("wires order.fulfilled, fulfillment.shipped and fulfillment.delivered", async () => {
     const conn = getDb()
     await subscribe(conn)
     const s = fulfillmentSeed(conn)
@@ -111,13 +113,14 @@ describeOnTargets("webhook fan-out", (getDb) => {
       orderPublicId,
       lines: [{ id: s.line, quantity: 1 }],
     })
+    expect(webhookRows(conn, "order.fulfilled")).toBe(1)
     await markShipped(ctx, { fulfillmentPublicId: publicId })
     expect(webhookRows(conn, "fulfillment.shipped")).toBe(1)
     await markDelivered(ctx, { fulfillmentPublicId: publicId })
     expect(webhookRows(conn, "fulfillment.delivered")).toBe(1)
   })
 
-  it("wires return.approved and return.rejected", async () => {
+  it("wires return.requested, return.approved and return.rejected", async () => {
     const conn = getDb()
     await subscribe(conn)
     const s = fulfillmentSeed(conn)
@@ -155,6 +158,7 @@ describeOnTargets("webhook fan-out", (getDb) => {
       lines: [{ orderLinePublicId: linePublicId, quantity: 1 }],
       kind: "other",
     })
+    expect(webhookRows(conn, "return.requested")).toBe(1)
     await approveReturn(ctx, { returnPublicId: first.publicId })
     expect(webhookRows(conn, "return.approved")).toBe(1)
     const second = await requestReturn(ctx, {
