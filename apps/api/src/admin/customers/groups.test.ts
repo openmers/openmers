@@ -121,7 +121,7 @@ describe("manual customer groups", () => {
     expect((await t.asOwner("customers/groups/delete", { id })).body.changed).toBe(true)
   })
 
-  it("refuses rename and delete for a record-restricted admin with global channel access", async () => {
+  it("refuses create, rename and delete for a record-restricted admin with global channel access", async () => {
     const t = await setup()
     const id = await group(t)
     const restricted = await createAdminUser(t.h.sqlite.write, {
@@ -151,6 +151,7 @@ describe("manual customer groups", () => {
     )
     const call = (path: string, input: unknown) =>
       t.send(`customers/groups/${path}`, input, { cookie })
+    expect((await call("create", { name: "Nope", affectsCommerce: false })).status).toBe(403)
     expect((await call("rename", { id, name: "Nope" })).status).toBe(403)
     expect((await call("delete", { id })).status).toBe(403)
   })

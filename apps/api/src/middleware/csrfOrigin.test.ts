@@ -37,11 +37,27 @@ describe("csrfOrigin", () => {
     )
   })
 
-  it("skips safe methods, JSON bodies and requests without a Content-Type", async () => {
+  it("skips safe methods and JSON bodies", async () => {
     const evil = { origin: "http://evil.test" }
     expect(await status("/rpc/x", { ...FORM, ...evil }, "GET")).toBe(200)
     expect(await status("/rpc/x", { ...evil, "content-type": "application/json" })).toBe(200)
-    expect(await status("/rpc/x", evil)).toBe(200)
+  })
+
+  it("rejects a body-less post from a foreign or null origin", async () => {
+    expect(await status("/rpc/admin/auth/logout", { origin: "http://evil.test" })).toBe(403)
+    expect(await status("/rpc/x", { origin: "null" })).toBe(403)
+    const crossSite = { origin: "http://evil.test", "sec-fetch-site": "cross-site" }
+    expect(await status("/rpc/x", crossSite)).toBe(403)
+  })
+
+  it("lets a body-less post through same-origin, without Origin or behind the dev proxy", async () => {
+    expect(await status("/rpc/x", { origin: "http://shop.test" })).toBe(200)
+    expect(await status("/rpc/x", {})).toBe(200)
+    const proxied = { origin: "http://localhost:5173", "sec-fetch-site": "same-origin" }
+    expect(await status("/rpc/x", proxied)).toBe(200)
+    expect(await status("/rpc/x", { origin: "http://evil.test", authorization: "Bearer k" })).toBe(
+      200,
+    )
   })
 
   it("exempts requests with an Authorization header and signed webhook paths", async () => {

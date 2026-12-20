@@ -38,7 +38,7 @@ const membersRemove = fromContract(members.remove)
 
 /**
  * A group is store-wide, so only an all-channel admin with an unrestricted `customers` policy may
- * rename or delete it; anyone else would change a record that other scopes depend on.
+ * create, rename or delete it; anyone else would change a record that other scopes depend on.
  */
 async function assertGlobalGroupWrite(
   rpc: Pick<ApiContext, "admin" | "apiKey" | "platform">,
@@ -80,6 +80,7 @@ export const groupsRoutes = new Hono<RpcEnv>()
     )
   })
   .post("/create", create.guard, create.input, async (c) => {
+    await assertGlobalGroupWrite(c.var.rpc, contract.admin.customers.groups.create)
     const input = c.req.valid("json")
     const { publicId } = await createManualGroup(c.var.rpc.ctx, {
       name: input.name,
