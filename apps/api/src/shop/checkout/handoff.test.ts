@@ -31,6 +31,21 @@ describe("shop.checkout.handoff", () => {
     expect((me.json.customer as Json).email).toBe("mobile@example.com")
   })
 
+  it("refuses a cart cookie without the owner's session", async () => {
+    const h = await commerceHarness(closers)
+    const owner = await signedIn(h, "owner@example.com")
+    await owner.call("shop/cart/addLine", { variant: h.variant, quantity: 1 })
+    const cart = owner.jar.get("om_c") as string
+
+    expect((await h.client({ om_c: cart }).call("shop/checkout/handoff/issue")).status).toBe(400)
+    const other = await signedIn(h, "other@example.com")
+    other.jar.set("om_c", cart)
+    expect((await other.call("shop/checkout/handoff/issue")).status).toBe(400)
+
+    expect((await owner.call("shop/account/auth/signOut")).status).toBe(200)
+    expect(owner.jar.get("om_c")).toBe("")
+  })
+
   it("rejects a reused code with the same response as an unknown one", async () => {
     const h = await commerceHarness(closers)
     const mobile = await signedIn(h, "second@example.com")

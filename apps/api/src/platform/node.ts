@@ -93,14 +93,22 @@ export function createNodePlatform(opts: NodePlatformOptions): NodePlatform {
   const general = windowOf(opts.rateLimit?.limit ?? 300)
   const adminLogin = windowOf(opts.rateLimit?.adminLoginLimit ?? (opts.rateLimit?.limit ?? 60) * 5)
   const apiKey = windowOf(opts.rateLimit?.apiKeyLimit ?? (opts.rateLimit?.limit ?? 60) * 10)
+  // Brute-force and spam targets keep tight, long windows: failed gift card codes per customer and
+  // per address, blog comments per address.
+  const giftCardRedeem = createFixedWindow({ limit: 5, windowMs: 15 * 60_000 })
+  const blogComment = createFixedWindow({ limit: 10, windowMs: 24 * 60 * 60_000 })
   const rateLimit: RateLimit = async (key) => {
-    const bucket = key.startsWith("adminLogin:email:")
-      ? adminLogin
-      : key.startsWith("apiKey:")
-        ? apiKey
-        : key.includes(":api:")
-          ? general
-          : strict
+    const bucket = key.startsWith("giftCardRedeem:")
+      ? giftCardRedeem
+      : key.startsWith("blogComment:")
+        ? blogComment
+        : key.startsWith("adminLogin:email:")
+          ? adminLogin
+          : key.startsWith("apiKey:")
+            ? apiKey
+            : key.includes(":api:")
+              ? general
+              : strict
     return bucket.hit(key, now())
   }
 

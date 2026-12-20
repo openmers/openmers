@@ -7,13 +7,15 @@ import { startCustomerSession } from "../../auth/customerSession"
 import type { ApiContext } from "../../rpc/base"
 
 /**
- * `shop.checkout.handoff.issue`: public, but the signed `om_c` cart cookie must name a usable cart
- * of a signed-in customer; the core code is bound to that customer (`auth_handoffs.user_id`).
+ * `shop.checkout.handoff.issue`: the signed `om_c` cart cookie must name a usable cart of the
+ * customer signed in on this request; the cookie alone outlives sign-out, so it never proves
+ * identity. The core code is bound to that customer (`auth_handoffs.user_id`).
  */
 export async function issue(context: ApiContext) {
   const raw = readCookie(context.reqHeaders, CART_COOKIE)
   const cartPublicId = raw ? await context.cartSigner.verify(raw) : null
-  if (!cartPublicId) throw new RpcError("INVALID_INPUT", { message: "no cart" })
+  if (!cartPublicId || !context.customer)
+    throw new RpcError("INVALID_INPUT", { message: "no cart" })
 
   const [row] = await context.platform.db
     .select({ userId: customers.userId })
@@ -24,6 +26,7 @@ export async function issue(context: ApiContext) {
         eq(carts.publicId, cartPublicId),
         eq(carts.channelId, context.ctx.channel.id),
         eq(carts.status, "active"),
+        eq(carts.customerId, context.customer.id),
         eq(customers.state, "active"),
       ),
     )

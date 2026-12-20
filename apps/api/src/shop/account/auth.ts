@@ -9,6 +9,7 @@ import {
 import { isAPIError } from "better-auth/api"
 import { hashPassword } from "better-auth/crypto"
 import { Hono } from "hono"
+import { CART_COOKIE } from "../../auth/cartToken"
 import { forwardSetCookies } from "../../auth/cookies"
 import { setCredentialPassword } from "../../auth/password"
 import type { RpcEnv } from "../../rpc/context"
@@ -106,6 +107,11 @@ export const authRoutes = new Hono<RpcEnv>()
     } catch (error) {
       if (!isAPIError(error)) throw error
     }
+    // the cart cookie names the customer's cart; it must not outlive the session on this device
+    context.resHeaders?.append(
+      "set-cookie",
+      `${CART_COOKIE}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax`,
+    )
     return c.json(ok, 200)
   })
   .post("/requestPasswordReset", shopInput(auth.requestPasswordReset), async (c) => {

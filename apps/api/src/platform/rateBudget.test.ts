@@ -26,6 +26,9 @@ describe("node rate limit budgets", () => {
     expect(await allowed(() => platform.rateLimit("adminLogin:email:ada@example.com"))).toBe(300)
     // Plenty of room for a bulk integration.
     expect(await allowed(() => platform.rateLimit("apiKey:7"))).toBe(600)
+    // Brute-force and spam targets stay tight.
+    expect(await allowed(() => platform.rateLimit("giftCardRedeem:ip:1.2.3.4"))).toBe(5)
+    expect(await allowed(() => platform.rateLimit("blogComment:ip:1.2.3.4"))).toBe(10)
     platform.close()
     file.close()
   })

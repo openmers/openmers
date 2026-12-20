@@ -62,6 +62,9 @@ describe("shop account consent", () => {
     }
     await buy("plain@example.com", ["personalized_notice"], "consent-key-0001")
     await buy("opt-in@example.com", ["marketing_email"], "consent-key-0002")
+    // a guest typing a registered customer's e-mail must not opt that customer in
+    await signedIn(h, "member@example.com")
+    await buy("member@example.com", ["marketing_email"], "consent-key-0003")
 
     const rows = h.sqlite.write
       .prepare(

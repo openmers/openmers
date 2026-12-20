@@ -75,6 +75,9 @@ async function place(context: Context, input: Input) {
   if (!method) throw new RpcError("INVALID_INPUT", { message: "unknown payment method" })
 
   let data = cart.data
+  // an existing row found by e-mail may belong to someone else, so only the signed-in customer or a
+  // freshly created guest row may be opted in from this request
+  let consentCustomerId = context.customer?.id ?? null
   if (!context.customer) {
     if (!channel.guestCheckout) throw new RpcError("UNAUTHENTICATED")
     const email = input.email ?? data.cart.email
@@ -89,6 +92,7 @@ async function place(context: Context, input: Input) {
     })
     // snapshot-only binding: the guest cart itself stays without a customer
     data = { ...data, cart: { ...data.cart, customerId: guest.customerId, email } }
+    if (guest.created) consentCustomerId = guest.customerId
   }
   const checkAddress = await channelAddressChecker(context.ctx.platform.db, channel.id)
   const shippingAddress = data.cart.shippingAddress
@@ -150,10 +154,9 @@ async function place(context: Context, input: Input) {
     storeCredit,
   })
   // the marketing box only grants; leaving it unticked never withdraws an earlier consent
-  const customerId = context.customer?.id ?? data.cart.customerId
-  if (customerId && input.consents?.includes(MARKETING_EMAIL_CONSENT)) {
+  if (consentCustomerId && input.consents?.includes(MARKETING_EMAIL_CONSENT)) {
     await recordConsent(context.ctx, {
-      customerId,
+      customerId: consentCustomerId,
       granted: true,
       source: "checkout",
       textVersion: legalPolicyVersion,

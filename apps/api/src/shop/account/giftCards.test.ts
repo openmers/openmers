@@ -41,7 +41,7 @@ describe("shop account gift card redeem", () => {
     expect(blocked.json).toMatchObject({ code: "RATE_LIMITED" })
   })
 
-  it("still redeems a correct code under the limit and successes do not count", async () => {
+  it("still redeems a correct code under the limit; every attempt counts", async () => {
     const { customer, code } = await setup()
     for (let i = 0; i < 4; i++) {
       await customer.call("shop/account/giftCards/redeem", { code: WRONG })
@@ -49,9 +49,18 @@ describe("shop account gift card redeem", () => {
     const ok = await customer.call("shop/account/giftCards/redeem", { code })
     expect(ok.status).toBe(200)
     expect(ok.json).toMatchObject({ balance: 1000, currency: "USD" })
-    const fifth = await customer.call("shop/account/giftCards/redeem", { code: WRONG })
-    expect(fifth.status).toBe(400)
     const sixth = await customer.call("shop/account/giftCards/redeem", { code: WRONG })
     expect(sixth.status).toBe(429)
+  })
+
+  it("lets only five of many parallel guesses through", async () => {
+    const { customer } = await setup()
+    const results = await Promise.all(
+      Array.from({ length: 8 }, () =>
+        customer.call("shop/account/giftCards/redeem", { code: WRONG }),
+      ),
+    )
+    expect(results.filter((r) => r.status === 400)).toHaveLength(5)
+    expect(results.filter((r) => r.status === 429)).toHaveLength(3)
   })
 })
