@@ -43,9 +43,17 @@ export type Normalized =
 
 export type CheckoutTarget = { publicId: string; amount: number; currency: string }
 
-export type CheckoutStart =
+/** The provider's own checkout session; reconciliation looks it up by `reference`. */
+export type ProviderSession = {
+  reference: string
+  /** Epoch ms after which the provider no longer accepts a payment on this session. */
+  expiresAt?: number
+}
+
+export type CheckoutStart = (
   | { redirectUrl: string }
   | { pending: true; instructions?: Readonly<Record<string, unknown>> }
+) & { session?: ProviderSession }
 
 export type PaymentRef = {
   publicId: string

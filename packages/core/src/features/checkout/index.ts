@@ -24,6 +24,7 @@ export {
   type ReservationSource,
 } from "./reserve/createReservation"
 export { resolveOrderCompany } from "./reserve/orderCompany"
+export { startCheckout } from "./reserve/startCheckout"
 export {
   type SettleCtx,
   type SettleInput,

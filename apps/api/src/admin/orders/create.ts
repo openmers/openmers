@@ -7,6 +7,7 @@ import {
   createReservation,
   resolveOrderCompany,
   settle,
+  startCheckout,
   updateCart,
 } from "@openmers/core"
 import { Hono } from "hono"
@@ -105,11 +106,11 @@ async function place(context: ApiContext, input: Input) {
     companyId,
     customerNote: input.note ?? null,
   })
-  const start = await method.handler.createCheckout(
-    { now: context.now },
-    { publicId, amount: cart.totals.gross, currency: cart.totals.currency },
-    method.args,
-  )
+  const start = await startCheckout(ctx, method, {
+    publicId,
+    amount: cart.totals.gross,
+    currency: cart.totals.currency,
+  })
   const placed = method.handler.settleOnConfirm
     ? await settle(ctx, { reservationPublicId: publicId })
     : null

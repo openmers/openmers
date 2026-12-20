@@ -13,6 +13,8 @@ export type InitializeResponse = IyzicoResponse & {
   token?: string
   paymentPageUrl?: string
   checkoutFormContent?: string
+  /** Seconds the checkout form token stays usable. */
+  tokenExpireTime?: number
 }
 
 export type OperationResponse = IyzicoResponse & { refundHostReference?: string }

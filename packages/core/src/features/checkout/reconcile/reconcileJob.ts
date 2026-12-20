@@ -9,6 +9,7 @@ import {
 } from "../../payments/refunds/resolveUnknownRefund"
 import type { PaymentRegistry } from "../../payments/registry/paymentMethods"
 import { applyNormalized } from "../../payments/webhook/applyNormalized"
+import { releaseReservation } from "../release/releaseReservation"
 import { OPEN_RESERVATION_STATUSES } from "../types"
 
 export type ReconcileInput = {
@@ -20,12 +21,18 @@ export type ReconcileInput = {
 
 export type ReconcileResult = { checked: number; changed: number; refunds: number }
 
+/** Margin past the provider session's own expiry before a still-unpaid hold is let go. */
+export const SESSION_GRACE_MS = 3_600_000
+
 /**
  * Reconciliation (05-sepet §6, 06 §5): open reservations of methods with `fetchStatus` and
  * `unknown` refunds are re-read from the provider and fed into the normal settle / release /
  * refund paths, so the system converges even if a webhook never arrives. Reservations are looked
- * up by their public id (the reference handed to `createCheckout`). A provider error skips that
- * row until the next run.
+ * up by the provider session reference `createCheckout` returned (else their public id).
+ * A hold is only let go when the provider reports a failure, or still reports it unpaid
+ * `SESSION_GRACE_MS` after the session's reported expiry. A provider error keeps the hold.
+ * Every checked row moves to the back of the queue (`updated_at`), so rows that never resolve
+ * cannot fill the batch and starve the rest.
  */
 export async function reconcileJob(
   ctx: RefundCtx,
@@ -44,19 +51,36 @@ export async function reconcileJob(
     sql`, `,
   )
   const [rows = []] = await ctx.platform.batch([
-    sqlStatement(sql`SELECT "public_id", "payment_method_id" FROM "checkout_reservations"
+    sqlStatement(sql`SELECT "public_id", "payment_method_id",
+        json_extract("snapshot", '$.providerSession.reference') AS "session_reference",
+        json_extract("snapshot", '$.providerSession.expiresAt') AS "session_expires_at"
+      FROM "checkout_reservations"
       WHERE "status" IN (${statuses}) AND "payment_method_id" IN (${ids})
         AND "created_at" <= ${ctx.now - (input.olderThanMs ?? 900_000)}
-      ORDER BY "expires_at" LIMIT ${input.limit ?? 50}`),
+      ORDER BY "updated_at", "id" LIMIT ${input.limit ?? 50}`),
   ])
   for (const r of rows) {
     const method = byId.get(Number(r.payment_method_id))
     const publicId = String(r.public_id)
     if (!method?.handler.fetchStatus) continue
     result.checked++
+    const reference = r.session_reference == null ? publicId : String(r.session_reference)
+    const sessionExpiresAt = r.session_expires_at == null ? null : Number(r.session_expires_at)
     try {
-      const truth = await method.handler.fetchStatus({ now: ctx.now }, publicId, method.args)
+      const truth = await method.handler.fetchStatus({ now: ctx.now }, reference, method.args)
       if (truth.kind === "refundSync" || truth.reservationPublicId !== publicId) continue
+      if (
+        truth.kind === "pending" &&
+        sessionExpiresAt !== null &&
+        ctx.now >= sessionExpiresAt + SESSION_GRACE_MS
+      ) {
+        const released = await releaseReservation(ctx, {
+          reservationPublicId: publicId,
+          status: "expired",
+        })
+        if (released) result.changed++
+        continue
+      }
       const out = await applyNormalized(ctx, method, { ...truth, eventId: `reconcile:${publicId}` })
       if ((out.kind === "paid" && out.created) || ("changed" in out && out.changed)) {
         result.changed++
@@ -64,6 +88,11 @@ export async function reconcileJob(
     } catch (error) {
       // provider does not know it yet or is down: next run
       console.warn(`[checkout.reconcile] skipped reservation ${publicId}: ${errorReason(error)}`)
+    } finally {
+      await ctx.platform.atomic([
+        sqlStatement(sql`UPDATE "checkout_reservations" SET "updated_at" = ${ctx.now}
+          WHERE "public_id" = ${publicId} AND "status" IN (${statuses})`),
+      ])
     }
   }
   for (const refund of await listUnknownRefunds(ctx.platform, input.limit ?? 50)) {

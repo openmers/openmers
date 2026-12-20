@@ -89,7 +89,7 @@ export function createIyzicoPaymentHandler(deps: { fetch?: FetchLike } = {}): Pa
   const doFetch: FetchLike = deps.fetch ?? ((input, init) => fetch(input, init))
 
   async function createCheckout(
-    _ctx: HandlerCtx,
+    ctx: HandlerCtx,
     target: CheckoutTarget,
     handlerArgs: HandlerArgs,
   ): Promise<CheckoutStart> {
@@ -100,9 +100,19 @@ export function createIyzicoPaymentHandler(deps: { fetch?: FetchLike } = {}): Pa
       checkoutPayload(args, target),
     )
     if (response.status === "failure") throw providerFailure(response)
-    if (response.paymentPageUrl) return { redirectUrl: response.paymentPageUrl }
+    // the form token is what `fetchStatus` looks up; `tokenExpireTime` is in seconds
+    const session = response.token
+      ? {
+          reference: response.token,
+          ...(typeof response.tokenExpireTime === "number"
+            ? { expiresAt: ctx.now + response.tokenExpireTime * 1000 }
+            : {}),
+        }
+      : undefined
+    if (response.paymentPageUrl) return { redirectUrl: response.paymentPageUrl, session }
     if (response.token) {
       return {
+        session,
         pending: true,
         instructions: {
           token: response.token,

@@ -11,6 +11,7 @@ import {
   recordConsent,
   resolveOrderCompany,
   settle,
+  startCheckout,
   upsertCheckoutCustomer,
 } from "@openmers/core"
 import { CART_COOKIE, readCookie } from "../../auth/cartToken"
@@ -39,8 +40,9 @@ const HOSTED_HOLD_MS = 35 * 60_000
 const MANUAL_HOLD_MS = 72 * 3_600_000
 
 /**
- * Local hold: hosted pages get the provider session + tolerance (only a webhook releases them);
- * manual methods use their `expiresInHours` argument when set (the sweep releases them).
+ * Local hold: hosted pages get the provider session + tolerance (a webhook or reconciliation
+ * releases them); manual methods use their `expiresInHours` argument when set (the sweep
+ * releases them).
  */
 export function holdMs(method: PaymentMethod): number {
   if (method.handler.kind !== "manual") return HOSTED_HOLD_MS
@@ -160,11 +162,11 @@ async function place(context: Context, input: Input) {
   const payable = totals.gross - (storeCredit?.amount ?? 0)
   const start =
     payable > 0
-      ? await method.handler.createCheckout(
-          { now },
-          { publicId, amount: payable, currency: totals.currency },
-          method.args,
-        )
+      ? await startCheckout(context.ctx, method, {
+          publicId,
+          amount: payable,
+          currency: totals.currency,
+        })
       : null
   const placed =
     payable <= 0 || method.handler.settleOnConfirm

@@ -49,6 +49,7 @@ export type {
   Normalized,
   PaymentHandler,
   PaymentRef,
+  ProviderSession,
   WebhookRequest,
 } from "./port/paymentHandler"
 export { loadPaymentMethods, type PaymentMethodRow } from "./queries/loadPaymentMethods"
