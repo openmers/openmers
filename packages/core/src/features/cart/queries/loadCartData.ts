@@ -42,6 +42,7 @@ function mapLine(r: Record<string, unknown>): CartLineData {
     name: String(r.name),
     sku: String(r.sku),
     productId: Number(r.product_id),
+    collectionIds: json<number[]>(r.collection_ids) ?? [],
     quantity: Number(r.quantity),
     minOrderQty: num(r.min_order_qty),
     lineKey: String(r.line_key),
@@ -84,7 +85,10 @@ export async function loadCartData(
         coalesce((SELECT t."name" FROM "product_translations" t
           WHERE t."product_id" = v."product_id" AND t."channel_id" IS NULL
           ORDER BY t."lang" = ${lang} DESC, t."id" LIMIT 1), v."sku") AS name,
-        v."sku"
+        v."sku",
+        coalesce((SELECT json_group_array(cv."collection_id") FROM "collection_variants" cv
+          JOIN "collections" c ON c."id" = cv."collection_id"
+          WHERE cv."variant_id" = v."id" AND c."deleted_at" IS NULL), '[]') AS collection_ids
       FROM "cart_lines" l JOIN "product_variants" v ON v."id" = l."variant_id"
       JOIN "products" p ON p."id" = v."product_id"
       WHERE l."cart_id" = (SELECT "id" FROM "carts" WHERE "public_id" = ${input.cartPublicId})

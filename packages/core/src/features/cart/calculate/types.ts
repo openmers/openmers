@@ -21,6 +21,7 @@ export type PricedLine = {
   lineId: number
   variantId: number
   productId: number
+  collectionIds?: readonly number[]
   quantity: number
   priceList: string
   priceType: PriceListType

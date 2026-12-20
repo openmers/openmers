@@ -28,6 +28,8 @@ export type CartLineData = {
   name: string
   sku: string
   productId: number
+  /** Active collection memberships of the variant (promotion collection filters). */
+  collectionIds?: number[]
   quantity: number
   /** Variant minimum order quantity (`min_order_qty`); `null`/absent means no minimum. */
   minOrderQty?: number | null

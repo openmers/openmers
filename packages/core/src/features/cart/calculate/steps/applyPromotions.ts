@@ -22,6 +22,7 @@ export function promoteLines(
         key: l.key,
         variantId: l.variantId,
         productId: l.productId,
+        collectionIds: l.collectionIds,
         quantity: l.quantity,
         amount: l.amount,
         priceType: l.priceType,

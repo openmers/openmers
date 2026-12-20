@@ -43,6 +43,7 @@ export function priceLines(
       lineId: line.id,
       variantId: line.variantId,
       productId: line.productId,
+      collectionIds: line.collectionIds,
       quantity: line.quantity,
       priceList: price.priceList,
       priceType: price.type,
