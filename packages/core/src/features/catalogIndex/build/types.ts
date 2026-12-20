@@ -87,8 +87,8 @@ export type ProductSource = {
   /** Channels the product is assigned to (`product_channels`). */
   channels: SourceChannel[]
   prices: SourcePrice[]
-  /** Sellable (`on_hand − reserved − safety`, all warehouses) by variant id, bundle bases included. */
-  available: Readonly<Record<number, number>>
+  /** Sellable (`on_hand − reserved − safety`) by channel id then variant id, bundle bases included. */
+  available: Readonly<Record<number, Readonly<Record<number, number>>>>
   /** Collection id → channels it is visible in (`collection_channels`). */
   collectionChannels: Readonly<Record<number, number[]>>
   /** Collection id → public id; the storefront reads the first one for related products. */

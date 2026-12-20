@@ -51,7 +51,7 @@ function source(over: Partial<ProductSource> = {}): ProductSource {
       { channelId: 1, variantId: 11, minQty: 1, amount: 900 },
       { channelId: 2, variantId: 11, minQty: 1, amount: 1 },
     ],
-    available: { 10: 0, 11: 3 },
+    available: { 1: { 10: 0, 11: 3 }, 2: { 11: 4 } },
     collectionChannels: { 50: [1], 51: [2] },
     collectionPublicIds: { 50: "col_50", 51: "col_51" },
     ...over,
@@ -78,7 +78,7 @@ describe("buildIndexRows", () => {
   it("stock bucket per variant; untracked is in stock, a bundle divides its base", () => {
     const s = source({
       variants: [variant(10), variant(11, { trackInventory: false }), variant(13, { baseVariantId: 20, unitFactor: 12 })],
-      available: { 10: 0, 20: 25 },
+      available: { 1: { 10: 0, 20: 25 } },
     })
     const rows = buildIndexRows(s, { id: 1, langs: ["en"], currency: "TRY" }).rows
     expect(rows.map((r) => r.stockBucket)).toEqual(["out", "in_stock", "low"])

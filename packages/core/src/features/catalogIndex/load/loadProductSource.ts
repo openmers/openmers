@@ -1,4 +1,5 @@
 import {
+  channelStockLocations,
   channels,
   priceLists,
   prices,
@@ -70,19 +71,42 @@ async function loadPrices(
   return out
 }
 
-async function loadAvailable(db: Db, variantIds: number[]): Promise<Record<number, number>> {
-  if (variantIds.length === 0) return {}
-  const rows = await inChunks(variantIds, (chunk) =>
-    db
-      .select({
-        variantId: stockLevels.variantId,
-        available: sql<number>`sum(${stockLevels.onHand} - ${stockLevels.reserved} - ${stockLevels.safety})`,
-      })
-      .from(stockLevels)
-      .where(inArray(stockLevels.variantId, chunk))
-      .groupBy(stockLevels.variantId),
-  )
-  return Object.fromEntries(rows.map((r) => [r.variantId, Number(r.available)]))
+async function loadAvailable(
+  db: Db,
+  channelIds: number[],
+  variantIds: number[],
+): Promise<Record<number, Record<number, number>>> {
+  if (channelIds.length === 0 || variantIds.length === 0) return {}
+  const out: Record<number, Record<number, number>> = {}
+  // Both sides are bound lists; nested chunks keep the same rows as one query under D1's limit.
+  for (const variantChunk of chunked(variantIds)) {
+    for (const channelChunk of chunked(channelIds)) {
+      const rows = await db
+        .select({
+          channelId: channelStockLocations.channelId,
+          variantId: stockLevels.variantId,
+          available: sql<number>`sum(${stockLevels.onHand} - ${stockLevels.reserved} - ${stockLevels.safety})`,
+        })
+        .from(stockLevels)
+        .innerJoin(
+          channelStockLocations,
+          eq(channelStockLocations.locationId, stockLevels.locationId),
+        )
+        .where(
+          and(
+            inArray(stockLevels.variantId, variantChunk),
+            inArray(channelStockLocations.channelId, channelChunk),
+          ),
+        )
+        .groupBy(channelStockLocations.channelId, stockLevels.variantId)
+      for (const r of rows) {
+        const byVariant = out[r.channelId] ?? {}
+        out[r.channelId] = byVariant
+        byVariant[r.variantId] = Number(r.available)
+      }
+    }
+  }
+  return out
 }
 
 /**
@@ -133,7 +157,11 @@ export async function loadProductSource(
       channelRows.map((c) => c.id),
       ids,
     ),
-    loadAvailable(db, [...new Set([...ids, ...bases])]),
+    loadAvailable(
+      db,
+      channelRows.map((c) => c.id),
+      [...new Set([...ids, ...bases])],
+    ),
   ])
 
   const byVariant = {

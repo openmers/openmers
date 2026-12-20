@@ -87,7 +87,7 @@ export function buildProductView(
         .filter((p) => p.channelId === channel.id && p.variantId === v.id)
         .sort((a, b) => a.minQty - b.minQty)
         .map((p) => ({ minQty: p.minQty, amount: p.amount })),
-      stock: variantBucket(source, v, thresholds),
+      stock: variantBucket(source, channel.id, v, thresholds),
       leadTimeDays: v.leadTimeDays,
       images: resolveVariantImages(source.assets, v),
     })),

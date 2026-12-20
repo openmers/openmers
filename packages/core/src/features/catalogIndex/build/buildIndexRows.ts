@@ -30,14 +30,16 @@ export function translationFor(
 /** Untracked variants are always in stock; a bundle sells `floor(base / unit_factor)` (04-stok §8). */
 export function variantBucket(
   source: ProductSource,
+  channelId: number,
   variant: SourceVariant,
   thresholds: BucketThresholds = DEFAULT_BUCKET_THRESHOLDS,
 ): StockBucket {
   if (!variant.trackInventory) return "in_stock"
+  const stock = source.available[channelId] ?? {}
   const available =
     variant.baseVariantId === null
-      ? (source.available[variant.id] ?? 0)
-      : Math.floor((source.available[variant.baseVariantId] ?? 0) / variant.unitFactor)
+      ? (stock[variant.id] ?? 0)
+      : Math.floor((stock[variant.baseVariantId] ?? 0) / variant.unitFactor)
   return stockBucket(available, thresholds)
 }
 
@@ -144,7 +146,7 @@ export function buildIndexRows(
         priceMin: groupFirst ? range.min : own.min,
         priceMax: groupFirst ? range.max : own.max,
         currency: channel.currency,
-        stockBucket: variantBucket(source, v, thresholds),
+        stockBucket: variantBucket(source, channel.id, v, thresholds),
         leadTimeDays: v.leadTimeDays,
         sortName: fold(t.name),
         createdAt: source.createdAt,
