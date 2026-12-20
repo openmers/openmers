@@ -1,6 +1,6 @@
 import { redirects } from "@openmers/db"
-import { and, eq } from "drizzle-orm"
-import { normalizePath } from "./normalizePath"
+import { and, eq, inArray } from "drizzle-orm"
+import { pathForms } from "./normalizePath"
 import type { RedirectStatus, SeoAdminCtx } from "./types"
 
 /**
@@ -11,9 +11,9 @@ export async function lookupRedirect(
   ctx: Pick<SeoAdminCtx, "platform" | "channel">,
   path: string,
 ): Promise<{ to: string; status: RedirectStatus } | null> {
-  let fromPath: string
+  let forms: string[]
   try {
-    fromPath = normalizePath(path)
+    forms = pathForms(path)
   } catch {
     return null
   }
@@ -21,9 +21,10 @@ export async function lookupRedirect(
     await ctx.platform.db
       .select({ to: redirects.toPath, status: redirects.status })
       .from(redirects)
-      .where(and(eq(redirects.channelId, ctx.channel.id), eq(redirects.fromPath, fromPath)))
+      .where(and(eq(redirects.channelId, ctx.channel.id), inArray(redirects.fromPath, forms)))
       .limit(1)
   )[0]
   if (!row) return null
-  return { to: row.to, status: row.status as RedirectStatus }
+  // Rows written before paths were encoded may hold a raw target; a Location header must be ASCII.
+  return { to: pathForms(row.to)[0] as string, status: row.status as RedirectStatus }
 }

@@ -14,7 +14,7 @@ export {
   redirectPageSize,
 } from "./listRedirects"
 export { lookupRedirect } from "./lookupRedirect"
-export { normalizePath } from "./normalizePath"
+export { normalizePath, pathForms } from "./normalizePath"
 export {
   auditActorOf,
   type CreateRedirectInput,

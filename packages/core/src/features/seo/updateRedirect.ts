@@ -1,9 +1,9 @@
 import { redirects } from "@openmers/db"
-import { and, eq, sql } from "drizzle-orm"
+import { and, eq, inArray, notInArray } from "drizzle-orm"
 import { affected } from "../../platform"
 import { auditStatement } from "../audit"
 import { REDIRECTS } from "../cache"
-import { normalizePath } from "./normalizePath"
+import { normalizePath, pathForms } from "./normalizePath"
 import { auditActorOf, type RedirectStatus, type SeoAdminCtx, SeoAdminError } from "./types"
 
 export type UpdateRedirectInput = { fromPath: string; toPath: string; status?: RedirectStatus }
@@ -18,18 +18,20 @@ export async function updateRedirect(
 ): Promise<{ fromPath: string; toPath: string; status: RedirectStatus }> {
   const p = ctx.platform
   const db = p.db
-  const fromPath = normalizePath(input.fromPath)
+  const fromForms = pathForms(input.fromPath)
   const requested = normalizePath(input.toPath)
-  if (fromPath === requested) {
+  if (fromForms[0] === requested) {
     throw new SeoAdminError("INVALID_INPUT", "source and target cannot be the same path")
   }
 
   const [existing] = await db
-    .select({ toPath: redirects.toPath, status: redirects.status })
+    .select({ fromPath: redirects.fromPath, toPath: redirects.toPath, status: redirects.status })
     .from(redirects)
-    .where(and(eq(redirects.channelId, ctx.channel.id), eq(redirects.fromPath, fromPath)))
+    .where(and(eq(redirects.channelId, ctx.channel.id), inArray(redirects.fromPath, fromForms)))
     .limit(1)
   if (!existing) throw new SeoAdminError("NOT_FOUND", "redirect not found")
+  // The stored key is kept as is; a row written before paths were encoded may hold the raw form.
+  const fromPath = existing.fromPath
 
   const status = input.status ?? existing.status
   if (status !== 301 && status !== 302) {
@@ -39,10 +41,15 @@ export async function updateRedirect(
   const [forwarded] = await db
     .select({ toPath: redirects.toPath })
     .from(redirects)
-    .where(and(eq(redirects.channelId, ctx.channel.id), eq(redirects.fromPath, requested)))
+    .where(
+      and(
+        eq(redirects.channelId, ctx.channel.id),
+        inArray(redirects.fromPath, pathForms(input.toPath)),
+      ),
+    )
     .limit(1)
-  const toPath = forwarded ? forwarded.toPath : requested
-  if (toPath === fromPath) {
+  const toPath = forwarded ? normalizePath(forwarded.toPath) : requested
+  if (toPath === fromForms[0]) {
     throw new SeoAdminError("INVALID_INPUT", "redirect would point to itself")
   }
   if (toPath === existing.toPath && status === existing.status) {
@@ -75,8 +82,8 @@ export async function updateRedirect(
       .where(
         and(
           eq(redirects.channelId, ctx.channel.id),
-          eq(redirects.toPath, fromPath),
-          sql`${redirects.fromPath} <> ${toPath}`,
+          inArray(redirects.toPath, fromForms),
+          notInArray(redirects.fromPath, pathForms(toPath)),
         ),
       )
       .toSQL(),

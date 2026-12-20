@@ -1,3 +1,4 @@
+import { pathForms } from "@openmers/core"
 import {
   channelStockLocations,
   collectionChannels,
@@ -26,7 +27,7 @@ import {
   shippingMethods,
   stockLocations,
 } from "@openmers/db"
-import { and, eq } from "drizzle-orm"
+import { and, eq, inArray } from "drizzle-orm"
 import type { ApiContext } from "../rpc/base"
 
 type Db = ApiContext["platform"]["db"]
@@ -103,7 +104,7 @@ export const RECORD_CHANNELS = {
     db
       .select({ channelId: redirects.channelId })
       .from(redirects)
-      .where(eq(redirects.fromPath, key)),
+      .where(inArray(redirects.fromPath, redirectKeyForms(key))),
   customers: (db: Db, key: string) =>
     db
       .select({ channelId: customerChannels.channelId })
@@ -128,4 +129,13 @@ const FACET_VALUE_SEPARATOR = "\u0000"
 
 export function facetValueKey(facetCode: string, code: string): string {
   return `${facetCode}${FACET_VALUE_SEPARATOR}${code}`
+}
+
+// A redirect may be stored raw or encoded; an invalid path has no row, so the core call reports it.
+function redirectKeyForms(key: string): string[] {
+  try {
+    return pathForms(key)
+  } catch {
+    return [key]
+  }
 }

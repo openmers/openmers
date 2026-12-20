@@ -1,8 +1,8 @@
 import { redirects } from "@openmers/db"
-import { and, eq, sql } from "drizzle-orm"
+import { and, eq, inArray, sql } from "drizzle-orm"
 import { auditStatement } from "../audit"
 import { REDIRECTS } from "../cache"
-import { normalizePath } from "./normalizePath"
+import { normalizePath, pathForms } from "./normalizePath"
 import {
   auditActorOf,
   type CreateRedirectInput,
@@ -47,6 +47,7 @@ export async function createRedirect(
 ): Promise<{ fromPath: string; toPath: string; status: RedirectStatus }> {
   const p = ctx.platform
   const db = p.db
+  const fromForms = pathForms(input.fromPath)
   const fromPath = normalizePath(input.fromPath)
   const requested = normalizePath(input.toPath)
   const status = statusOf(input.status)
@@ -59,7 +60,7 @@ export async function createRedirect(
     await db
       .select({ fromPath: redirects.fromPath })
       .from(redirects)
-      .where(and(eq(redirects.channelId, ctx.channel.id), eq(redirects.fromPath, fromPath)))
+      .where(and(eq(redirects.channelId, ctx.channel.id), inArray(redirects.fromPath, fromForms)))
       .limit(1)
   )[0]
   if (existing) throw new SeoAdminError("CONFLICT", "a redirect for this path already exists")
@@ -68,10 +69,15 @@ export async function createRedirect(
     await db
       .select({ toPath: redirects.toPath })
       .from(redirects)
-      .where(and(eq(redirects.channelId, ctx.channel.id), eq(redirects.fromPath, requested)))
+      .where(
+        and(
+          eq(redirects.channelId, ctx.channel.id),
+          inArray(redirects.fromPath, pathForms(input.toPath)),
+        ),
+      )
       .limit(1)
   )[0]
-  const toPath = forwarded ? forwarded.toPath : requested
+  const toPath = forwarded ? normalizePath(forwarded.toPath) : requested
   if (toPath === fromPath) {
     throw new SeoAdminError("INVALID_INPUT", "redirect would point to itself")
   }
@@ -82,7 +88,7 @@ export async function createRedirect(
     db
       .update(redirects)
       .set({ toPath, updatedAt: ctx.now })
-      .where(and(eq(redirects.channelId, ctx.channel.id), eq(redirects.toPath, fromPath)))
+      .where(and(eq(redirects.channelId, ctx.channel.id), inArray(redirects.toPath, fromForms)))
       .toSQL(),
     db
       .insert(redirects)

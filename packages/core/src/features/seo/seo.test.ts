@@ -135,4 +135,38 @@ describeOnTargets("redirect admin", (getDb) => {
       "import",
     )
   })
+
+  it("encodes non-ASCII paths once and still serves rows stored raw", async () => {
+    const encoded = "/%C3%BCr%C3%BCn"
+    for (const form of ["/ürün", "/%c3%bcr%C3%bcn/", encoded])
+      expect(normalizePath(form)).toBe(encoded)
+    expect(normalizePath("/100%")).toBe("/100%25")
+    expect(normalizePath("/100%25")).toBe("/100%25")
+
+    const s = await seoHarness(getDb())
+    await createRedirect(s.ctx, { fromPath: "/eski", toPath: "/yeni-ürün" })
+    expect(await lookupRedirect(s.ctx, "/eski")).toEqual({
+      to: "/yeni-%C3%BCr%C3%BCn",
+      status: 301,
+    })
+
+    s.db
+      .prepare(
+        "INSERT INTO redirects (channel_id, from_path, to_path, status, source, created_at, updated_at) VALUES (1, '/ürün', '/çanta', 301, 'manual', 1, 1)",
+      )
+      .run()
+    expect(await lookupRedirect(s.ctx, encoded)).toEqual({ to: "/%C3%A7anta", status: 301 })
+    await expect(createRedirect(s.ctx, { fromPath: encoded, toPath: "/x" })).rejects.toMatchObject({
+      code: "CONFLICT",
+    })
+    await expect(
+      updateRedirect(s.ctx, { fromPath: "/ürün", toPath: encoded }),
+    ).rejects.toMatchObject({
+      code: "INVALID_INPUT",
+    })
+    await updateRedirect(s.ctx, { fromPath: "/ürün", toPath: "/x" })
+    expect(targetOf(s.db, "/ürün")).toBe("/x")
+    await deleteRedirect(s.ctx, { fromPath: "/ürün" })
+    expect(targetOf(s.db, "/ürün")).toBeUndefined()
+  })
 })

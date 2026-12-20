@@ -1,9 +1,9 @@
 import { redirects } from "@openmers/db"
-import { and, eq, sql } from "drizzle-orm"
+import { and, eq, inArray, sql } from "drizzle-orm"
 import { affected } from "../../platform"
 import { auditStatement } from "../audit"
 import { REDIRECTS } from "../cache"
-import { normalizePath } from "./normalizePath"
+import { pathForms } from "./normalizePath"
 import { auditActorOf, type SeoAdminCtx, SeoAdminError } from "./types"
 
 /** Deletes one channel redirect and records the audit entry only when the row existed. */
@@ -12,9 +12,10 @@ export async function deleteRedirect(
   input: { fromPath: string },
 ): Promise<{ fromPath: string }> {
   const p = ctx.platform
-  const fromPath = normalizePath(input.fromPath)
+  const forms = pathForms(input.fromPath)
+  const fromPath = forms[0] as string
   const exists = sql`EXISTS (SELECT 1 FROM ${redirects}
-    WHERE ${redirects.channelId} = ${ctx.channel.id} AND ${redirects.fromPath} = ${fromPath})`
+    WHERE ${redirects.channelId} = ${ctx.channel.id} AND ${inArray(redirects.fromPath, forms)})`
   const stmts = [
     auditStatement(
       p.db,
@@ -32,7 +33,7 @@ export async function deleteRedirect(
     ),
     p.db
       .delete(redirects)
-      .where(and(eq(redirects.channelId, ctx.channel.id), eq(redirects.fromPath, fromPath)))
+      .where(and(eq(redirects.channelId, ctx.channel.id), inArray(redirects.fromPath, forms)))
       .toSQL(),
   ]
   const result = await p.atomic(stmts)
