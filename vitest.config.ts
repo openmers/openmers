@@ -27,6 +27,13 @@ export default defineConfig({
           include: ["integration-tests/core/__tests__/**/*.test.ts"],
         },
       },
+      // Concurrent writers on a file database (two connections): exactly one winner.
+      {
+        test: {
+          name: "race",
+          include: ["integration-tests/race/__tests__/**/*.test.ts"],
+        },
+      },
       {
         plugins: [react()],
         test: {
