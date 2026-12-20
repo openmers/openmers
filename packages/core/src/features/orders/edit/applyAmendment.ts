@@ -10,6 +10,7 @@ import { auditStatement } from "../../audit"
 import type { CompiledScope } from "../../auth"
 import { auditActorOf } from "../../customers/account/auditActor"
 import { newPublicId } from "../../ids"
+import { enqueueStatement } from "../../outbox"
 // direct file import: the payments index re-exports the webhook (index-to-index cycle)
 import { paymentStatusSql } from "../../payments/state/derivePaymentState"
 import { lowStockConfig } from "../../stock"
@@ -210,6 +211,13 @@ export async function applyAmendment(
         data: { edits: input.edits, totals: preview.totals },
         createdAt: ctx.now,
       },
+      applied,
+    ),
+    // reports rebuild the placed day: an already booked `order.placed` holds the old lines
+    enqueueStatement(
+      ctx.platform.db,
+      { kind: "event", event: "order.amended", payload: { order: input.orderPublicId } },
+      ctx.now,
       applied,
     ),
     sqlStatement(sql`UPDATE "orders"

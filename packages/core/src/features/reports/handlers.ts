@@ -1,5 +1,6 @@
 import { defineHandlers } from "../../jobs/registry"
 import type { JobHandlers } from "../../jobs/types"
+import { applyOrderAmended } from "./apply/applyOrderAmended"
 import { applyOrderCancelled } from "./apply/applyOrderCancelled"
 import { applyOrderPlaced } from "./apply/applyOrderPlaced"
 import { applyRefundSettled } from "./apply/applyRefundSettled"
@@ -18,6 +19,7 @@ export function createReportHandlers(): JobHandlers {
   return defineHandlers({
     "order.placed": applyOrderPlaced,
     "order.cancelled": applyOrderCancelled,
+    "order.amended": applyOrderAmended,
     "refund.settled": applyRefundSettled,
     [REPORT_REBUILD_EVENT]: rebuildReportDays,
     [REPORT_EXPORT_EVENT]: runReportExport,
