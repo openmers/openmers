@@ -165,6 +165,21 @@ describe("admin agent drafts", () => {
     expect(first.name).toBe("Agent tee")
     expect(listed.body.skippedKinds).toEqual(["promotion", "paymentMethod"])
 
+    // A live product took the SKU meanwhile: the restore is refused with a clear conflict.
+    const taken = await h.call("products/create", {
+      ...PRODUCT,
+      translations: [{ lang: "en", name: "Taken", slug: "taken" }],
+    })
+    expect(taken.status).toBe(200)
+    const blocked = await h.call("agent/drafts/recover", {
+      kind: "product",
+      publicId: first.publicId,
+    })
+    expect(blocked.status).toBe(409)
+    h.sqlite.write
+      .prepare("UPDATE product_variants SET sku = 'AT-2' WHERE deleted_at IS NULL")
+      .run()
+
     const recovered = await h.call("agent/drafts/recover", {
       kind: "product",
       publicId: first.publicId,

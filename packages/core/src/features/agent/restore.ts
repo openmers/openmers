@@ -7,6 +7,7 @@ import { auditStatement } from "../audit"
 import { BLOG, CATALOG_LISTINGS, PAGES } from "../cache"
 import { reindexJob } from "../catalog"
 import { enqueueStatement } from "../outbox"
+import { revived, skuTaken } from "./skuTaken"
 
 type RecoveryCtx = Pick<Ctx, "platform" | "actor" | "requestId" | "now" | "channel">
 
@@ -21,7 +22,7 @@ function guardOf(table: string, id: number, deletedAt: number) {
   return sql`EXISTS (SELECT 1 FROM ${sql.raw(`"${table}"`)} WHERE "id" = ${id} AND "deleted_at" = ${deletedAt})`
 }
 
-export type RecoverResult = "restored" | "not_found" | "unsupported"
+export type RecoverResult = "restored" | "not_found" | "unsupported" | "conflict"
 
 async function restoreProduct(ctx: RecoveryCtx, publicId: string): Promise<RecoverResult> {
   const p = ctx.platform
@@ -31,6 +32,8 @@ async function restoreProduct(ctx: RecoveryCtx, publicId: string): Promise<Recov
     .where(and(eq(products.publicId, publicId), isNotNull(products.deletedAt)))
     .limit(1)
   if (!row || row.deletedAt === null) return "not_found"
+  const revivedVariants = and(eq(revived.productId, row.id), eq(revived.deletedAt, row.deletedAt))
+  if (await skuTaken(p, revivedVariants)) return "conflict"
   const next = row.version + 1
   const guard = guardOf("products", row.id, row.deletedAt)
   const stmts: AtomicStatement[] = [
@@ -74,12 +77,16 @@ async function restoreVariant(ctx: RecoveryCtx, publicId: string): Promise<Recov
       version: productVariants.version,
       deletedAt: productVariants.deletedAt,
       productPublicId: products.publicId,
+      productDeletedAt: products.deletedAt,
     })
     .from(productVariants)
     .innerJoin(products, eq(products.id, productVariants.productId))
     .where(and(eq(productVariants.publicId, publicId), isNotNull(productVariants.deletedAt)))
     .limit(1)
   if (!row || row.deletedAt === null) return "not_found"
+  // A live variant under a deleted product would be an orphan; restore the product instead.
+  if (row.productDeletedAt !== null) return "conflict"
+  if (await skuTaken(p, eq(revived.id, row.id))) return "conflict"
   const next = row.version + 1
   const guard = guardOf("product_variants", row.id, row.deletedAt)
   const stmts: AtomicStatement[] = [

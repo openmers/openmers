@@ -74,7 +74,8 @@ function seedVariant(
   db: Database.Database,
   publicId: string,
   productId: number,
-  deletedAt: number,
+  deletedAt: number | null,
+  sku = publicId,
 ) {
   db.prepare(
     "INSERT OR IGNORE INTO tax_categories (code, name, created_at, updated_at) VALUES ('standard', 'Standard', ?, ?)",
@@ -86,7 +87,7 @@ function seedVariant(
     `INSERT INTO product_variants
        (public_id, product_id, sku, tax_category_id, version, deleted_at, created_at, updated_at)
      VALUES (?, ?, ?, ?, 1, ?, ?, ?)`,
-  ).run(publicId, productId, publicId, taxId, deletedAt, NOW, NOW)
+  ).run(publicId, productId, sku, taxId, deletedAt, NOW, NOW)
 }
 
 describeOnTargets("agent draft recovery", (getDb) => {
@@ -169,5 +170,37 @@ describeOnTargets("agent draft recovery", (getDb) => {
     expect(await recoverAgentDraft(ctx, { kind: "promotion", publicId: "prm_x" })).toBe(
       "unsupported",
     )
+  })
+
+  it("refuses a restore that would revive a live SKU or orphan a variant", async () => {
+    const db = getDb()
+    const platform = sqlitePlatform(db)
+    const main = seedChannel(db, "chn_main", "main")
+    const ctx = {
+      platform,
+      actor: { type: "admin", id: 1, permissions: new Set<string>() },
+      requestId: "req",
+      now: NOW,
+      channel: { id: main },
+    } as unknown as Ctx
+    const gone = seedProduct(db, "prod_gone", "Gone tee", NOW)
+    seedVariant(db, "var_gone", gone, NOW, "SKU-1")
+    const live = seedProduct(db, "prod_live", "Live tee", NOW)
+    db.prepare("UPDATE products SET deleted_at = NULL WHERE id = ?").run(live)
+    seedVariant(db, "var_live", live, null, "SKU-1")
+    seedVariant(db, "var_dup", live, NOW, "SKU-1")
+    const deletedLive = seedProduct(db, "prod_other", "Other tee", NOW)
+    seedVariant(db, "var_orphan", deletedLive, NOW - 1, "SKU-2")
+
+    expect(await recoverAgentDraft(ctx, { kind: "product", publicId: "prod_gone" })).toBe(
+      "conflict",
+    )
+    expect(await recoverAgentDraft(ctx, { kind: "variant", publicId: "var_dup" })).toBe("conflict")
+    expect(await recoverAgentDraft(ctx, { kind: "variant", publicId: "var_orphan" })).toBe(
+      "conflict",
+    )
+    expect(
+      db.prepare("SELECT count(*) FROM product_variants WHERE deleted_at IS NULL").pluck().get(),
+    ).toBe(1)
   })
 })

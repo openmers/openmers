@@ -128,5 +128,11 @@ export async function recoverDraft(
   }
   const result = await recoverAgentDraft(context.ctx, input)
   if (result === "restored") return { ...input, ok: true }
+  if (result === "conflict") {
+    throw new RpcError("CONFLICT", {
+      message:
+        "cannot restore: an active variant already uses its SKU, or its product is still deleted",
+    })
+  }
   return { ...input, ok: false, error: "draft not found or not deleted" }
 }
