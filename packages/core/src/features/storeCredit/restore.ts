@@ -4,7 +4,7 @@ import { ANONYMOUS_ACTOR, type CtxActor } from "../../ctx"
 import { affected, guardedInsertStatement, type Platform, sqlStatement } from "../../platform"
 import { auditStatement } from "../audit"
 import { auditActorOf } from "../customers/account/auditActor"
-import { newPublicId, PUBLIC_ID_PREFIXES } from "../ids"
+import { newPublicId, PUBLIC_ID_PREFIXES, parsePublicId } from "../ids"
 
 export const ORDER_CREDIT_RESTORE_REASONS = ["Order cancelled", "Order refunded"] as const
 export type OrderCreditRestoreReason = (typeof ORDER_CREDIT_RESTORE_REASONS)[number]
@@ -14,6 +14,8 @@ export type RestoreOrderCreditInput = {
   reason: OrderCreditRestoreReason
   /** Most credit this call may restore; omitted restores whatever remains up to the spent amount. */
   cap?: number
+  /** The refund this restore belongs to: each refund restores once; without it, once per reason. */
+  refundPublicId?: string
   now: number
   actor?: CtxActor
   requestId?: string
@@ -22,22 +24,30 @@ export type RestoreOrderCreditInput = {
 export type RestoreOrderCreditResult = { restored: number; entryPublicId: string | null }
 
 /**
- * Returns store credit spent on an order to the customer. Idempotent per order + reason: an
- * existing restore with the same reason is a no-op, and the total restored across reasons never
- * exceeds the credit spent on the order. Writes the ledger entry and an audit row in one `atomic()`.
+ * Returns store credit spent on an order to the customer. Idempotent per refund (`refundPublicId`)
+ * or else per order + reason: a replay is a no-op, and the total restored across refunds and
+ * reasons never exceeds the credit spent on the order. Writes the ledger entry and an audit row in one `atomic()`.
  */
 export async function restoreOrderCredit(
   platform: Pick<Platform, "atomic" | "batch" | "db">,
   input: RestoreOrderCreditInput,
+  attempt = 1,
 ): Promise<RestoreOrderCreditResult> {
+  // The entry id is derived from the refund id, so a replayed refund finds its own entry.
+  const refundBody = input.refundPublicId ? parsePublicId(input.refundPublicId)?.body : undefined
+  const publicId = refundBody
+    ? `${PUBLIC_ID_PREFIXES.store_credit_entries}${refundBody}`
+    : newPublicId(PUBLIC_ID_PREFIXES.store_credit_entries)
+  const once = refundBody
+    ? sql`e."public_id" = ${publicId}`
+    : sql`e."order_id" = ${input.orderId} AND e."reason" = ${input.reason}`
   const [rows = []] = await platform.batch([
     sqlStatement(sql`SELECT o."channel_id", c."public_id" AS "customer_public_id",
         s."customer_id", s."currency", s."spent",
         (SELECT coalesce(sum(e."amount"), 0) FROM "store_credit_entries" e
           WHERE e."order_id" = o."id"
             AND e."reason" IN (${ORDER_CREDIT_RESTORE_REASONS[0]}, ${ORDER_CREDIT_RESTORE_REASONS[1]})) AS "restored",
-        EXISTS (SELECT 1 FROM "store_credit_entries" e
-          WHERE e."order_id" = o."id" AND e."reason" = ${input.reason}) AS "has_reason",
+        EXISTS (SELECT 1 FROM "store_credit_entries" e WHERE ${once}) AS "has_reason",
         (SELECT coalesce(sum(e."amount"), 0) FROM "store_credit_entries" e
           WHERE e."customer_id" = s."customer_id" AND e."currency" = s."currency") AS "balance"
       FROM "orders" o
@@ -58,10 +68,8 @@ export async function restoreOrderCredit(
 
   const now = input.now
   const actor = input.actor ?? ANONYMOUS_ACTOR
-  const publicId = newPublicId(PUBLIC_ID_PREFIXES.store_credit_entries)
   const createdBy = actor.type === "admin" ? (actor.id ?? null) : null
-  const guard = sql`NOT EXISTS (SELECT 1 FROM "store_credit_entries" e
-      WHERE e."order_id" = ${input.orderId} AND e."reason" = ${input.reason})
+  const guard = sql`NOT EXISTS (SELECT 1 FROM "store_credit_entries" e WHERE ${once})
     AND (SELECT coalesce(sum(e."amount"), 0) FROM "store_credit_entries" e
       WHERE e."order_id" = ${input.orderId}
         AND e."reason" IN (${ORDER_CREDIT_RESTORE_REASONS[0]}, ${ORDER_CREDIT_RESTORE_REASONS[1]})) + ${amount}
@@ -105,7 +113,9 @@ export async function restoreOrderCredit(
       auditGuard,
     ),
   ])
-  return affected(result, 0)
-    ? { restored: amount, entryPublicId: publicId }
+  if (affected(result, 0)) return { restored: amount, entryPublicId: publicId }
+  // A concurrent restore moved the total; re-read so this one still gets what is left.
+  return attempt < 3
+    ? restoreOrderCredit(platform, input, attempt + 1)
     : { restored: 0, entryPublicId: null }
 }

@@ -4,6 +4,7 @@ import { cancelOrder } from "../orders/cancel/cancelOrder"
 import { NOW, stockSeed as setup } from "../orders/edit/__testing__/stockSeed"
 import { markManualRefund } from "../payments/refunds/markManualRefund"
 import { getBalance } from "./read"
+import { restoreOrderCredit } from "./restore"
 
 function ensureAdmin(s: Awaited<ReturnType<typeof setup>>) {
   s.run(
@@ -96,6 +97,26 @@ describeOnTargets("store credit restore", (getDb) => {
         idempotencyKey: "refund-2",
       },
     )
+    expect(await getBalance(s.ctx.platform, customerId, "USD")).toBe(1000)
+  })
+
+  it("each distinct refund restores up to its amount; a replayed refund is a no-op", async () => {
+    const s = await setup(getDb)
+    const customerId = Number(s.one("SELECT id FROM customers WHERE public_id = 'cus_st'"))
+    const channelId = Number(s.one("SELECT channel_id FROM orders WHERE id = ?", s.order))
+    seedCredit(s, customerId, s.order, channelId, 1000, 500)
+    const restore = (refundPublicId: string, cap: number) =>
+      restoreOrderCredit(s.ctx.platform, {
+        orderId: s.order,
+        reason: "Order refunded",
+        refundPublicId,
+        cap,
+        now: NOW + 5,
+      })
+    expect((await restore("ref_AAAAAAAAAA", 200)).restored).toBe(200)
+    expect((await restore("ref_AAAAAAAAAA", 200)).restored).toBe(0)
+    expect((await restore("ref_BBBBBBBBBB", 100)).restored).toBe(100)
+    expect((await restore("ref_CCCCCCCCCC", 900)).restored).toBe(200)
     expect(await getBalance(s.ctx.platform, customerId, "USD")).toBe(1000)
   })
 

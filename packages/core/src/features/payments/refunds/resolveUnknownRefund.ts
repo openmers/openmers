@@ -81,6 +81,7 @@ export async function resolveUnknownRefund(
   await restoreOrderCredit(ctx.platform, {
     orderId: pay.orderId,
     reason: "Order refunded",
+    refundPublicId: refund.publicId,
     cap: refund.amount,
     now: ctx.now,
   })

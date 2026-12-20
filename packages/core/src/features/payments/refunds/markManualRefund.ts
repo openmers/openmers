@@ -63,6 +63,7 @@ export async function markManualRefund(
     await restoreOrderCredit(ctx.platform, {
       orderId: pay.orderId,
       reason: "Order refunded",
+      refundPublicId: publicId,
       cap: input.amount,
       now: ctx.now,
     })

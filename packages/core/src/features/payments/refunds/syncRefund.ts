@@ -79,6 +79,7 @@ export async function syncRefund(
       await restoreOrderCredit(ctx.platform, {
         orderId: pay.orderId,
         reason: "Order refunded",
+        refundPublicId: publicId,
         cap: d.delta,
         now: ctx.now,
       })
