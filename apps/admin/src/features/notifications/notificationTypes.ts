@@ -9,6 +9,7 @@ export type NotificationType =
   | "payment_pending"
   | "new_order_admin"
   | "password_reset"
+  | "verification_email"
   | "refund_settled"
   | "export_ready"
   | "admin_invite"
@@ -33,6 +34,7 @@ export const NOTIFICATION_TYPE_ORDER: readonly NotificationType[] = [
   "payment_pending",
   "new_order_admin",
   "password_reset",
+  "verification_email",
   "refund_settled",
   "export_ready",
   "admin_invite",
@@ -58,6 +60,7 @@ export const NOTIFICATION_LABELS: Record<NotificationType, string> = {
   payment_pending: "Payment pending",
   new_order_admin: "New order (admin)",
   password_reset: "Password reset",
+  verification_email: "E-mail verification",
   refund_settled: "Refund settled",
   export_ready: "Export ready (admin)",
   admin_invite: "Admin invite",
@@ -75,6 +78,7 @@ export const NOTIFICATION_LABELS: Record<NotificationType, string> = {
 export function isTypeLocked(type: NotificationType): boolean {
   return (
     type === "password_reset" ||
+    type === "verification_email" ||
     type === "export_ready" ||
     type === "admin_invite" ||
     type === "admin_password_reset"

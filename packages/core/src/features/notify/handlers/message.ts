@@ -8,12 +8,14 @@ import {
   ADMIN_INVITE_EMAIL_EVENT,
   ADMIN_PASSWORD_RESET_EMAIL_EVENT,
   PASSWORD_RESET_EMAIL_EVENT,
+  VERIFICATION_EMAIL_EVENT,
 } from "../../auth"
 import { renderSubject, renderTemplate } from "../template/engine"
 import { layoutForChannel } from "../template/layout"
 import {
   buildAdminInviteData,
   buildPasswordResetData,
+  buildVerificationEmailData,
   defaultTemplates,
   type NotificationLang,
   notificationType,
@@ -60,6 +62,20 @@ export function readMessage(
     const token = typeof payload.token === "string" ? payload.token : ""
     return {
       type: "password_reset",
+      channel: "email",
+      recipient: data.email,
+      salesChannelId: asNumber(payload.salesChannelId),
+      lang: payload.lang,
+      data,
+      secrets: [data.email, token, data.url ?? ""],
+    }
+  }
+  if (topic === VERIFICATION_EMAIL_EVENT) {
+    const data = buildVerificationEmailData(payload)
+    if (data.email.length === 0) return null
+    const token = typeof payload.token === "string" ? payload.token : ""
+    return {
+      type: "verification_email",
       channel: "email",
       recipient: data.email,
       salesChannelId: asNumber(payload.salesChannelId),

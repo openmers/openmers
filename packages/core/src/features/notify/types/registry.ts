@@ -23,6 +23,7 @@ import { refundSettledType } from "./refund_settled"
 import { returnApprovedType } from "./return_approved"
 import { returnRejectedType } from "./return_rejected"
 import { reviewPendingAdminType } from "./review_pending_admin"
+import { verificationEmailType } from "./verification_email"
 
 export type NotificationLang = "en" | "tr"
 
@@ -56,6 +57,7 @@ export const NOTIFICATION_TYPES = {
   payment_pending: paymentPendingType,
   new_order_admin: newOrderAdminType,
   password_reset: passwordResetType,
+  verification_email: verificationEmailType,
   refund_settled: refundSettledType,
   export_ready: exportReadyType,
   admin_invite: adminInviteType,

@@ -71,6 +71,7 @@ export {
   buildRefundSettledData,
   buildReturnApprovedData,
   buildReviewPendingAdminData,
+  buildVerificationEmailData,
   type CompanyApprovedData,
   type CompanyRejectedData,
   companyApprovedDataSchema,
@@ -148,4 +149,8 @@ export {
   reviewPendingAdminSample,
   reviewPendingAdminType,
   toNotificationLang,
+  type VerificationEmailData,
+  verificationEmailDataSchema,
+  verificationEmailSample,
+  verificationEmailType,
 } from "./types"

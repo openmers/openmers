@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest"
 import { isTypeLocked, NOTIFICATION_LABELS, NOTIFICATION_TYPE_ORDER } from "./notificationTypes"
 
-const LOCKED = ["password_reset", "export_ready", "admin_invite", "admin_password_reset"] as const
+const LOCKED = [
+  "password_reset",
+  "verification_email",
+  "export_ready",
+  "admin_invite",
+  "admin_password_reset",
+] as const
 
 describe("isTypeLocked", () => {
   it.each(LOCKED)("locks %s", (type) => {

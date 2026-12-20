@@ -15,6 +15,7 @@ const notificationTypeSchema = z.enum([
   "payment_pending",
   "new_order_admin",
   "password_reset",
+  "verification_email",
   "refund_settled",
   "export_ready",
   "admin_invite",
