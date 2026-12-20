@@ -84,9 +84,14 @@ export async function refundPayment(
   return outcome
 }
 
+/** Lease duration of an in-flight capture; a dead process's claim expires after this. */
+export const CAPTURE_CLAIM_MS = 60_000
+
 /**
- * Captures an authorized payment through the handler, then `authorized → settled` (amount set to
- * the captured amount) + cached order payment status + audit in one `atomic()`.
+ * Captures an authorized payment through the handler. The payment is claimed atomically first
+ * (`capture_claimed_at` lease on the authorized row of a non-cancelled order), `authorized → settled`
+ * (amount set to the captured amount) + cached order payment status + audit follow in one
+ * `atomic()`; a refused call or provider error releases the claim so the capture can be retried.
  */
 export async function capturePayment(
   ctx: AdminPaymentCtx,
@@ -99,15 +104,43 @@ export async function capturePayment(
   if (pay.state !== "authorized") throw new PaymentError("INVALID_INPUT", "payment not authorized")
   const method = input.methodOf(pay.methodId)
   if (!method?.handler.capture) throw new PaymentError("NOT_SUPPORTED", "handler cannot capture")
+  const fresh = sql`("capture_claimed_at" IS NULL OR "capture_claimed_at" <= ${ctx.now - CAPTURE_CLAIM_MS})`
+  const claim = await ctx.platform.atomic([
+    sqlStatement(sql`UPDATE "payments" SET "capture_claimed_at" = ${ctx.now}, "updated_at" = ${ctx.now}
+      WHERE "id" = ${pay.id} AND "state" = 'authorized' AND ${fresh}
+        AND EXISTS (SELECT 1 FROM "orders" o WHERE o."id" = "order_id" AND o."state" <> 'cancelled')`),
+  ])
+  if (!affected(claim, 0)) {
+    const why = sql`SELECT CASE WHEN o."state" = 'cancelled' THEN 'order is cancelled'
+      WHEN p."state" <> 'authorized' THEN 'payment not authorized' ELSE 'capture already in progress' END AS "reason"
+      FROM "payments" p JOIN "orders" o ON o."id" = p."order_id" WHERE p."id" = ${pay.id}`
+    const [rows = []] = await ctx.platform.batch([sqlStatement(why)])
+    throw new PaymentError("INVALID_INPUT", String(rows[0]?.reason ?? "payment not authorized"))
+  }
+  const release = () =>
+    ctx.platform.atomic([
+      sqlStatement(sql`UPDATE "payments" SET "capture_claimed_at" = NULL, "updated_at" = ${ctx.now}
+        WHERE "id" = ${pay.id} AND "state" = 'authorized' AND "capture_claimed_at" = ${ctx.now}`),
+    ])
   const ref = { publicId: pay.publicId, reference: pay.reference, amount, currency: pay.currency }
-  const result = await method.handler.capture({ now: ctx.now }, ref, amount, method.args)
-  if (!result.ok) throw new PaymentError("NOT_SUPPORTED", "provider declined the capture")
-  const won = sql`EXISTS (SELECT 1 FROM "payments" WHERE "id" = ${pay.id} AND "state" = 'authorized')`
+  let result: Awaited<ReturnType<NonNullable<typeof method.handler.capture>>>
+  try {
+    result = await method.handler.capture({ now: ctx.now }, ref, amount, method.args)
+  } catch (error) {
+    await release()
+    throw error
+  }
+  if (!result.ok) {
+    await release()
+    throw new PaymentError("NOT_SUPPORTED", "provider declined the capture")
+  }
+  const claimed = sql`EXISTS (SELECT 1 FROM "payments" WHERE "id" = ${pay.id} AND "state" = 'authorized')`
   // audit only when this call moved the state; the flipping update goes after it
   const stmts = [
-    audit(ctx, pay, "payments:capture", { amount }, won),
+    audit(ctx, pay, "payments:capture", { amount }, claimed),
     sqlStatement(sql`UPDATE "payments" SET "state" = 'settled', "amount" = ${amount},
-      "updated_at" = ${ctx.now} WHERE "id" = ${pay.id} AND "state" = 'authorized'`),
+      "capture_claimed_at" = NULL, "updated_at" = ${ctx.now}
+      WHERE "id" = ${pay.id} AND "state" = 'authorized'`),
     refreshDerivedState(pay.orderId, ctx.now),
   ]
   if (!affected(await ctx.platform.atomic(stmts), 1)) {

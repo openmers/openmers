@@ -63,6 +63,8 @@ export const payments = sqliteTable(
     amount: integer("amount").notNull(),
     currency: text("currency").notNull(),
     state: text("state", { enum: paymentStates }).notNull(),
+    // lease timestamp of an in-flight admin capture; stale claims are reclaimable
+    captureClaimedAt: integer("capture_claimed_at"),
     providerReference: text("provider_reference"),
     // additive total of manually recorded (provider-untouched) refunds
     externalRefundedAmount: integer("external_refunded_amount").notNull().default(0),

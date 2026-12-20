@@ -442,6 +442,13 @@
       "when": 1797499527865,
       "tag": "0062_post-comments-flag",
       "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "6",
+      "when": 1797730366107,
+      "tag": "0063_capture-claim",
+      "breakpoints": true
     }
   ]
 }
