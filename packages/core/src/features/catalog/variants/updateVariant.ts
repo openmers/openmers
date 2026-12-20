@@ -127,7 +127,7 @@ export async function updateVariant(
           eq(productVariants.publicId, input.publicId),
           eq(productVariants.version, input.version),
           isNull(productVariants.deletedAt),
-          free,
+          guard,
         ),
       )
       .toSQL(),
