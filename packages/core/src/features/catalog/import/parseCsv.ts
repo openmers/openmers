@@ -41,7 +41,8 @@ const REQUIRED = ["sku", "name", "taxcategorycode"]
 const STATUSES = new Set<string>(["draft", "active", "archived"] satisfies ProductStatus[])
 
 function parseStatus(value: string): ProductStatus | ProductCsvRowError {
-  if (STATUSES.has(value)) return value as ProductStatus
+  const normalized = value.trim().toLowerCase()
+  if (STATUSES.has(normalized)) return normalized as ProductStatus
   return { line: 0, message: `status must be draft, active or archived, got "${value}"` }
 }
 

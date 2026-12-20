@@ -44,7 +44,7 @@ export function readCsvRecords(text: string): {
         }
       } else {
         field += character
-        if (character === "\n") line++
+        if (character === "\n" || (character === "\r" && text[index + 1] !== "\n")) line++
       }
       continue
     }

@@ -96,6 +96,17 @@ describe("parseProductCsv", () => {
     ])
   })
 
+  it("normalizes status case and surrounding whitespace", () => {
+    const csv = [
+      `${HEADER},status`,
+      "A-1,Alpha,standard, Active ",
+      "B-2,Bravo,standard,ARCHIVED",
+    ].join("\n")
+    const result = parseProductCsv(csv, "en")
+    expect(result.errors).toEqual([])
+    expect(result.entries.map((entry) => entry.input.status)).toEqual(["active", "archived"])
+  })
+
   it("leaves status unset when the column is missing", () => {
     const result = parseProductCsv(`${HEADER}\nA-1,Alpha,standard`, "en")
     expect(result.errors).toEqual([])

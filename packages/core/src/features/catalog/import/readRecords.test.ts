@@ -41,6 +41,20 @@ describe("readCsvRecords", () => {
     })
   })
 
+  it("counts a lone CR inside quotes as a line break", () => {
+    expect(readCsvRecords('a,"x\ry"\nb').records).toEqual([
+      { line: 1, cells: ["a", "x\ry"] },
+      { line: 3, cells: ["b"] },
+    ])
+  })
+
+  it("counts a CRLF inside quotes as one line break", () => {
+    expect(readCsvRecords('a,"x\r\ny"\nb').records).toEqual([
+      { line: 1, cells: ["a", "x\r\ny"] },
+      { line: 3, cells: ["b"] },
+    ])
+  })
+
   it("reports an unterminated quote at the record's line and returns no records", () => {
     expect(readCsvRecords('a\n"b,c\nd')).toEqual({
       records: [],
