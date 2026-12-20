@@ -1,6 +1,7 @@
 import { describeOnTargets } from "@openmers/test-utils"
 import { expect, it, vi } from "vitest"
 import { createFulfillment } from "../../fulfillment/create/createFulfillment"
+import { CAPTURE_CLAIM_MS } from "../../payments/admin/adminPayments"
 import type { PaymentHandler } from "../../payments/port/paymentHandler"
 import { NOW, stockSeed as setup } from "../edit/__testing__/stockSeed"
 import { cancelOrder } from "./cancelOrder"
@@ -142,5 +143,50 @@ describeOnTargets("cancelOrder write-time fulfillment guard", (getDb) => {
     expect(s.one("SELECT fulfillment_status FROM orders")).toBe("partially_fulfilled")
     expect(s.one("SELECT reserved FROM stock_levels WHERE variant_id = ?", s.pen)).toBe(1)
     expect(s.one("SELECT count(*) FROM stock_movements WHERE kind = 'release'")).toBe(0)
+  })
+})
+
+describeOnTargets("cancelOrder capture claim guard", (getDb) => {
+  it("refuses to cancel while a payment capture holds a live claim", async () => {
+    const s = await setup(getDb)
+    s.run(
+      `INSERT INTO payments (public_id, order_id, payment_method_id, amount, currency, state,
+         capture_claimed_at, created_at, updated_at)
+       VALUES ('pay_claim', ?, ?, 2000, 'USD', 'authorized', ?, ?, ?)`,
+      s.order,
+      s.payment,
+      NOW + 5,
+      NOW,
+      NOW,
+    )
+    await expect(
+      cancelOrder(
+        { ...s.ctx, now: NOW + 5 },
+        { orderPublicId: "ord_st", methodOf: () => undefined },
+      ),
+    ).rejects.toMatchObject({ code: "CONFLICT" })
+    expect(s.one("SELECT state FROM orders")).toBe("placed")
+    expect(s.one("SELECT state FROM payments WHERE public_id = 'pay_claim'")).toBe("authorized")
+    expect(s.one("SELECT reserved FROM stock_levels WHERE variant_id = ?", s.pen)).toBe(2)
+  })
+
+  it("ignores a stale capture claim whose lease expired", async () => {
+    const s = await setup(getDb)
+    s.run(
+      `INSERT INTO payments (public_id, order_id, payment_method_id, amount, currency, state,
+         capture_claimed_at, created_at, updated_at)
+       VALUES ('pay_claim', ?, ?, 2000, 'USD', 'settled', ?, ?, ?)`,
+      s.order,
+      s.payment,
+      NOW - CAPTURE_CLAIM_MS - 1,
+      NOW,
+      NOW,
+    )
+    const result = await cancelOrder(
+      { ...s.ctx, now: NOW + 5 },
+      { orderPublicId: "ord_st", methodOf: () => undefined },
+    )
+    expect(result.cancelled).toBe(true)
+    expect(s.one("SELECT state FROM orders")).toBe("cancelled")
   })
 })

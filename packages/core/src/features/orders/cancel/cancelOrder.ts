@@ -1,6 +1,7 @@
 import { type SQL, sql } from "drizzle-orm"
 import { sqlStatement } from "../../../platform"
 // direct file imports: the payments index re-exports the webhook, which imports checkout → orders
+import { CAPTURE_CLAIM_MS } from "../../payments/admin/adminPayments"
 import type { HandlerArgs, PaymentHandler } from "../../payments/port/paymentHandler"
 import { createRefund, type RefundOutcome } from "../../payments/refunds/createRefund"
 import { openAdminRefunds } from "../../payments/refunds/ledger"
@@ -69,15 +70,21 @@ function selfCancelSql(customerId: number): SQL {
       WHERE pp."reservation_id" = "orders"."reservation_id" AND pp."state" = 'pending')`
 }
 
+function liveCaptureSql(now: number): SQL {
+  return sql`EXISTS (SELECT 1 FROM "payments" p WHERE p."order_id" = "orders"."id"
+    AND p."capture_claimed_at" IS NOT NULL AND p."capture_claimed_at" > ${now - CAPTURE_CLAIM_MS})`
+}
+
 export async function cancelOrder(
   ctx: OrderAdminCtx,
   input: CancelOrderInput,
 ): Promise<CancelOrderResult> {
   const self = input.customerId === undefined ? undefined : selfCancelSql(input.customerId)
   const unfulfilled = sql`"orders"."fulfillment_status" = 'unfulfilled'`
+  const noLiveCapture = sql`NOT (${liveCaptureSql(ctx.now)})`
   const owner =
     input.customerId === undefined ? sql`` : sql` AND o."customer_id" = ${input.customerId}`
-  const [orders = [], payments = [], allowed = []] = await ctx.platform.batch([
+  const [orders = [], payments = [], allowed = [], claims = []] = await ctx.platform.batch([
     sqlStatement(sql`SELECT o."id", o."state", o."fulfillment_status", o."reservation_id",
         r."snapshot" FROM "orders" o JOIN "checkout_reservations" r ON r."id" = o."reservation_id"
       WHERE o."public_id" = ${input.orderPublicId} AND o."channel_id" = ${ctx.channelId}${owner}`),
@@ -89,6 +96,8 @@ export async function cancelOrder(
       WHERE o."public_id" = ${input.orderPublicId} AND p."state" = 'settled' ORDER BY p."id"`),
     sqlStatement(sql`SELECT 1 AS "ok" FROM "orders" WHERE "public_id" = ${input.orderPublicId}
       AND ${self ?? sql`1 = 1`}`),
+    sqlStatement(sql`SELECT 1 AS "ok" FROM "orders" WHERE "public_id" = ${input.orderPublicId}
+      AND ${liveCaptureSql(ctx.now)}`),
   ])
   const o = orders[0]
   if (!o) throw new OrderError("NOT_FOUND", "order not found")
@@ -96,16 +105,18 @@ export async function cancelOrder(
   if (o.fulfillment_status !== "unfulfilled") {
     throw new OrderError("INVALID_TRANSITION", "order is already being fulfilled")
   }
+  if (claims[0]) throw new OrderError("CONFLICT", "a payment capture is in progress")
   if (!allowed[0])
     throw new OrderError("INVALID_TRANSITION", "order has a payment held or in progress")
   const allocation = parseSnapshotAllocation(o.snapshot)
+  const when = self === undefined ? unfulfilled : sql`${self} AND ${unfulfilled}`
   const cancelled = await applyTransition(ctx, {
     orderPublicId: input.orderPublicId,
     from: "placed",
     to: "cancelled",
     actor: { type: ctx.actor.type, id: ctx.actor.id },
     data: input.reason ? { reason: input.reason } : undefined,
-    when: self === undefined ? unfulfilled : sql`${self} AND ${unfulfilled}`,
+    when: sql`${when} AND ${noLiveCapture}`,
     extra: (won) => [
       ...(allocation.length > 0
         ? [
@@ -124,7 +135,14 @@ export async function cancelOrder(
         : [orderAudit(ctx, input.orderPublicId, { from: "placed", to: "cancelled" }, won)]),
     ],
   })
-  if (!cancelled) return { cancelled, refunds: [], failedRefunds: [] }
+  if (!cancelled) {
+    const [live = []] = await ctx.platform.batch([
+      sqlStatement(sql`SELECT 1 AS "ok" FROM "orders" WHERE "public_id" = ${input.orderPublicId}
+        AND ${liveCaptureSql(ctx.now)}`),
+    ])
+    if (live[0]) throw new OrderError("CONFLICT", "a payment capture is in progress")
+    return { cancelled, refunds: [], failedRefunds: [] }
+  }
 
   await restoreOrderCredit(ctx.platform, {
     orderId: Number(o.id),
