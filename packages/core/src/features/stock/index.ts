@@ -23,6 +23,7 @@ export {
   type StockDrift,
 } from "./jobs/auditReserved"
 export { type AdjustStockInput, adjustStock } from "./levels/adjustStock"
+export { channelAvailableSql } from "./levels/channelAvailable"
 export {
   getStockLevels,
   getStockLevelsQuery,

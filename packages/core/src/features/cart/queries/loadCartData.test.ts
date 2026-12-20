@@ -177,6 +177,10 @@ it("loads a pack's base variant and its stock", async () => {
     const data = await loadCartData(sqlitePlatform(db), { cartPublicId: "cart_1", lang: "en" })
     expect(data?.lines[0]).toMatchObject({ baseVariantId: base, unitFactor: 2 })
     expect(data?.stock).toEqual([{ variantId: base, locationId: loc, sellable: 4, priority: 0 }])
+    // an inactive warehouse is not offered to allocation
+    db.prepare("UPDATE stock_locations SET active = 0 WHERE id = ?").run(loc)
+    const off = await loadCartData(sqlitePlatform(db), { cartPublicId: "cart_1", lang: "en" })
+    expect(off?.stock).toEqual([])
   } finally {
     db.close()
   }

@@ -9,6 +9,7 @@ export function sellableUnitsSql(channelId: number | SQLWrapper) {
   return sql<number>`(SELECT coalesce(sum(s."on_hand" - s."reserved" - s."safety"), 0)
     FROM "stock_levels" s JOIN "channel_stock_locations" c
       ON c."location_id" = s."location_id" AND c."channel_id" = ${channelId}
+    JOIN "stock_locations" l ON l."id" = s."location_id" AND l."active" = 1
     WHERE s."variant_id" = coalesce(${productVariants.baseVariantId}, ${productVariants.id}))`
 }
 

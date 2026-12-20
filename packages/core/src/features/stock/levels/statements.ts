@@ -4,7 +4,9 @@ import { type AtomicStatement, type Db, guardedInsertStatement } from "../../../
 import { reindexForVariantStatement } from "../../catalog/products/reindexForVariant"
 import { variantIdByPublicId } from "../../catalog/products/statements"
 import type { BucketThresholds } from "../bucket/stockBucket"
+import { lowStockThresholdSql } from "../notify/lowStock"
 import { StockError } from "../types"
+import { channelAvailableSql } from "./channelAvailable"
 
 export function locationIdByPublicId(publicId: string): SQL {
   return sql`(SELECT ${stockLocations.id} FROM ${stockLocations} WHERE ${stockLocations.publicId} = ${publicId})`
@@ -44,32 +46,40 @@ export function levelGuard(variantId: SQL, locationId: SQL, cond: SQL): SQL {
     WHERE s."variant_id" = ${variantId} AND s."location_id" = ${locationId} AND ${cond})`
 }
 
-/** The variant's sellable across all warehouses (`on_hand − reserved − safety`); walks the PK prefix. */
-function availableSql(variantId: SQL): SQL {
-  return sql`(SELECT coalesce(sum("on_hand" - "reserved" - "safety"), 0)
-    FROM "stock_levels" WHERE "variant_id" = ${variantId})`
-}
-
-function bucketSql(available: SQL, t: BucketThresholds): SQL {
+function bucketSql(available: SQL, low: number | SQL): SQL {
   return sql`(CASE WHEN ${available} <= 0 THEN 'out'
-    WHEN ${available} <= ${t.low} THEN 'low' ELSE 'in_stock' END)`
+    WHEN ${available} <= ${low} THEN 'low' ELSE 'in_stock' END)`
 }
 
 /**
- * The same rule as `stockBucket`, in SQL: true if the bucket of the sellable read **before** the write differs from
- * the bucket after `+ delta`. The `reindex` statement comes before the update.
+ * The same rule as `stockBucket`, in SQL: true if, for any channel selling from warehouse
+ * `locationId` (linked and active), the bucket of its sellable read **before** the write differs
+ * from the bucket after `+ delta`. The reindex job rebuilds every channel of the product, so one
+ * row covers them all. `t` is the writing channel's threshold; others use their stored setting.
+ * The `reindex` statement comes before the update.
  */
 export function bucketChangeGuard(
   variantId: SQL,
   delta: SQL,
   t: BucketThresholds,
+  scope: StockScope,
   unitFactor = 1,
 ): SQL {
-  const before = availableSql(variantId)
+  const channel = sql`w."channel_id"`
+  const before = channelAvailableSql(variantId, channel)
+  const after = sql`(${before} + (${delta}))`
+  const low = sql`(CASE WHEN ${channel} = ${scope.channelId} THEN ${t.low}
+    ELSE ${lowStockThresholdSql(channel)} END)`
   // a bundle sells `floor(base / unit_factor)` as in `variantBucket` (a bound number may be REAL)
   const per = (n: SQL) => (unitFactor === 1 ? n : sql`CAST(${n} / ${unitFactor} AS INTEGER)`)
-  return sql`${bucketSql(per(before), t)} <> ${bucketSql(per(sql`(${before} + ${delta})`), t)}`
+  return sql`EXISTS (SELECT 1 FROM "channel_stock_locations" w
+    JOIN "stock_locations" wl ON wl."id" = w."location_id" AND wl."active" = 1
+    WHERE w."location_id" = ${scope.locationId}
+      AND ${bucketSql(per(before), low)} <> ${bucketSql(per(after), low)})`
 }
+
+/** The writing channel (its threshold may be given explicitly) and the warehouse it writes. */
+export type StockScope = { channelId: number; locationId: number | SQL }
 
 export type StockBundle = { id: number; baseVariantId: number; unitFactor: number }
 
@@ -93,14 +103,14 @@ export function stockReindexStatements(
   variantId: number,
   delta: number | SQL,
   bundles: readonly StockBundle[],
-  input: { thresholds: BucketThresholds; now: number; guard: SQL; requestId?: string },
+  input: StockScope & { thresholds: BucketThresholds; now: number; guard: SQL; requestId?: string },
 ): AtomicStatement[] {
   const base = sql`${variantId}`
   const reindex = (target: number, unitFactor: number) =>
     reindexForVariantStatement(
       sql`${target}`,
       input.now,
-      sql`${input.guard} AND ${bucketChangeGuard(base, sql`${delta}`, input.thresholds, unitFactor)}`,
+      sql`${input.guard} AND ${bucketChangeGuard(base, sql`${delta}`, input.thresholds, input, unitFactor)}`,
       input.requestId,
     )
   return [

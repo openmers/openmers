@@ -44,6 +44,14 @@ export function seed(db: Database.Database) {
     NOW,
   )
   run(
+    `INSERT INTO channel_stock_locations (channel_id, location_id, priority, created_at, updated_at)
+     VALUES (?, ?, 0, ?, ?)`,
+    channel,
+    location,
+    NOW,
+    NOW,
+  )
+  run(
     `INSERT INTO stock_levels (variant_id, location_id, on_hand, reserved, created_at, updated_at)
      VALUES (?, ?, 10, 5, ?, ?)`,
     variant,

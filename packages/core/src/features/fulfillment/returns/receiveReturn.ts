@@ -54,6 +54,7 @@ export async function receiveReturn(ctx: ReturnCtx, input: ReceiveReturnInput): 
       baseVariantId: Number(row.base_variant_id),
       unitFactor: Number(row.unit_factor),
     })),
+    channelId: ctx.channelId,
     thresholds: { low: await loadLowStockThreshold(ctx.platform.db, ctx.channelId) },
     now: ctx.now,
     requestId: ctx.requestId,
@@ -118,6 +119,7 @@ export function restockUnits(returned: number, ordered: number, stockUnits: numb
 
 type RestockContext = {
   bundles: StockBundle[]
+  channelId: number
   thresholds: BucketThresholds
   now: number
   requestId: string
@@ -149,6 +151,7 @@ function restockStatements(
       // before the update: the guard reads the sellable before the write
       ...stockReindexStatements(Number(row.variant_id), units, restock.bundles, {
         ...restock,
+        locationId: Number(row.location_id),
         now,
         guard: when,
       }),

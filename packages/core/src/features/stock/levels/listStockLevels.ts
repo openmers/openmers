@@ -4,6 +4,7 @@ import {
   productTranslations,
   productVariants,
   stockLevels,
+  stockLocations,
 } from "@openmers/db"
 import { and, asc, eq, gt, inArray, isNull, type SQL, sql } from "drizzle-orm"
 import { escapeLike } from "../../../lib/like"
@@ -81,7 +82,9 @@ export function listStockLevelsQuery(
         WHERE ${productTranslations.productId} = ${productVariants.productId}
           AND ${productTranslations.name} LIKE ${pattern} ESCAPE '\\'))`)
   }
-  const available = sql<number>`sum(${stockLevels.onHand} - ${stockLevels.reserved} - ${stockLevels.safety})`
+  // inactive warehouses stay in the on-hand totals but do not sell
+  const available = sql<number>`sum(CASE WHEN ${stockLocations.active} = 1
+    THEN ${stockLevels.onHand} - ${stockLevels.reserved} - ${stockLevels.safety} ELSE 0 END)`
   const productName = sql<
     string | null
   >`(SELECT ${productTranslations.name} FROM ${productTranslations}
@@ -106,6 +109,7 @@ export function listStockLevelsQuery(
         eq(channelStockLocations.channelId, channelId),
       ),
     )
+    .innerJoin(stockLocations, eq(stockLocations.id, stockLevels.locationId))
     .innerJoin(
       productVariants,
       and(eq(productVariants.id, stockLevels.variantId), isNull(productVariants.deletedAt)),

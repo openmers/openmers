@@ -145,6 +145,7 @@ export async function loadCartData(
         s."on_hand" - s."reserved" - s."safety" AS sellable, c."priority"
       FROM "stock_levels" s JOIN "channel_stock_locations" c
         ON c."location_id" = s."location_id" AND c."channel_id" = ${cart.channelId}
+      JOIN "stock_locations" l ON l."id" = s."location_id" AND l."active" = 1
       WHERE s."variant_id" IN (${idList(chunk)}) ORDER BY c."priority", s."location_id"`),
   )
   const batchRows = await p.batch([...priceQueries, ...stockQueries, ...requirements.queries])

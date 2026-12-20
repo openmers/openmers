@@ -5,7 +5,7 @@ import { auditStatement } from "../../audit"
 import { variantIdByPublicId } from "../../catalog/products/statements"
 import { auditActorOf } from "../../catalog/products/types"
 import type { BucketThresholds } from "../bucket/stockBucket"
-import { lowStockStatements } from "../notify/lowStock"
+import { locationLowStockStatements } from "../notify/lowStock"
 import { loadLowStockThreshold } from "../settings"
 import { assertCount, type StockCtx, StockError } from "../types"
 import {
@@ -60,10 +60,11 @@ export async function setStock(
   const lowStock =
     variant === undefined
       ? []
-      : lowStockStatements(
+      : await locationLowStockStatements(
           { db: p.db },
           { channelId: ctx.channel.id, threshold: thresholds.low, now: ctx.now },
-          [{ variantId: variant.id, delta }],
+          input.locationPublicId,
+          { variantId: variant.id, delta, locationId },
           fits,
         )
 
@@ -105,6 +106,8 @@ export async function setStock(
       ? []
       : stockReindexStatements(variant.id, delta, await loadStockBundles(p.db, variant.id), {
           thresholds,
+          channelId: ctx.channel.id,
+          locationId,
           now: ctx.now,
           guard: fits,
           requestId: ctx.requestId,

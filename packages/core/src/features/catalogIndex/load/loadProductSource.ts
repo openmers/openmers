@@ -9,6 +9,7 @@ import {
   productTranslations,
   productVariants,
   stockLevels,
+  stockLocations,
   variantChannels,
   variantFacetValues,
   variantOptionValues,
@@ -91,6 +92,10 @@ async function loadAvailable(
         .innerJoin(
           channelStockLocations,
           eq(channelStockLocations.locationId, stockLevels.locationId),
+        )
+        .innerJoin(
+          stockLocations,
+          and(eq(stockLocations.id, stockLevels.locationId), eq(stockLocations.active, true)),
         )
         .where(
           and(

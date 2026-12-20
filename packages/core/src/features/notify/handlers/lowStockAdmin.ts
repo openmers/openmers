@@ -16,7 +16,7 @@ import { and, eq, inArray, isNull, or, sql } from "drizzle-orm"
 import type { JobHandler } from "../../../jobs/types"
 import type { Platform } from "../../../platform"
 import { SUPER_ADMIN_ROLE } from "../../auth"
-import { loadLowStockThreshold } from "../../stock"
+import { channelAvailableSql, loadLowStockThreshold } from "../../stock"
 import { buildLowStockAdminData } from "../types"
 import { buildNotifyStatements } from "./shared"
 
@@ -78,11 +78,11 @@ export const lowStockAdminHandler: JobHandler = async (job, ctx) => {
   if (!variant) return
 
   const [level] = await p.db
-    .select({
-      available: sql<number>`coalesce(sum("on_hand" - "reserved" - "safety"), 0)`,
-    })
+    .select({ available: sql<number>`${channelAvailableSql(variantId, channelId)}` })
     .from(stockLevels)
+    // no stock row at all reads as 0 below
     .where(eq(stockLevels.variantId, variantId))
+    .limit(1)
   const available = Number(level?.available ?? 0)
   const threshold = await loadLowStockThreshold(p.db, channelId)
   // Restocked before the job ran, or the low bucket is disabled: nothing to report.

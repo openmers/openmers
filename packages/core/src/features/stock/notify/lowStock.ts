@@ -1,13 +1,13 @@
 // Low-stock crossing producer (SIRA 238): a variant is low when its sellable quantity
-// (`on_hand − reserved − safety` across warehouses) is at or below the channel threshold. A write
+// (`on_hand − reserved − safety` across the channel's active linked warehouses) is at or below the channel threshold. A write
 // that moves it from above to at-or-below enqueues one `stock.low` event in the same `atomic()`;
 // later writes below the threshold do not enqueue anything.
 
-import { settings } from "@openmers/db"
-import type { SQL } from "drizzle-orm"
-import { sql } from "drizzle-orm"
+import { channelStockLocations, settings, stockLocations } from "@openmers/db"
+import { and, eq, type SQL, sql } from "drizzle-orm"
 import type { AtomicStatement, Db, Platform } from "../../../platform"
 import { enqueueStatement } from "../../outbox"
+import { channelAvailableSql, channelDeltaSql } from "../levels/channelAvailable"
 import { DEFAULT_LOW_STOCK_THRESHOLD, STOCK_LOW_STOCK_THRESHOLD_KEY } from "../settings"
 
 /** Outbox event the notify handler consumes; see `handlers/lowStockAdmin.ts`. */
@@ -20,23 +20,22 @@ export type LowStockConfig = {
   now: number
 }
 
-/** One variant and how this write changes its sellable quantity (negative reduces it). */
-export type LowStockTarget = { variantId: number; delta: number | SQL }
+/**
+ * One variant and how this write changes its sellable quantity (negative reduces it). `locationId`
+ * is the written warehouse; without it the delta is taken as already within the channel.
+ */
+export type LowStockTarget = { variantId: number; delta: number | SQL; locationId?: number | SQL }
 
-function availableSql(variantId: number | SQL): SQL {
-  return sql`(SELECT coalesce(sum("on_hand" - "reserved" - "safety"), 0)
-    FROM "stock_levels" WHERE "variant_id" = ${variantId})`
-}
-
-/** True only when the write crosses from above the threshold to at-or-below it. */
+/** True only when the write crosses the channel's sellable from above the threshold to at-or-below it. */
 export function lowStockCrossingGuard(
-  variantId: number | SQL,
-  delta: number | SQL,
+  target: LowStockTarget,
+  channelId: number,
   threshold: number | SQL,
 ): SQL {
-  const before = availableSql(variantId)
+  const before = channelAvailableSql(target.variantId, channelId)
+  const delta = channelDeltaSql(target.delta, channelId, target.locationId)
   return sql`${threshold} > 0 AND ${before} > ${threshold}
-    AND (${before} + (${delta})) <= ${threshold}`
+    AND (${before} + ${delta}) <= ${threshold}`
 }
 
 /**
@@ -54,7 +53,7 @@ export function lowStockStatements(
   for (const target of targets) {
     // A no-op delta (a shipment lowers on_hand and reserved together) cannot cross.
     if (typeof target.delta === "number" && target.delta === 0) continue
-    const crossing = lowStockCrossingGuard(target.variantId, target.delta, config.threshold)
+    const crossing = lowStockCrossingGuard(target, config.channelId, config.threshold)
     statements.push(
       enqueueStatement(
         p.db,
@@ -69,6 +68,39 @@ export function lowStockStatements(
     )
   }
   return statements
+}
+
+/**
+ * Low-stock rows for a write to one warehouse: every channel selling from it (linked, active) can
+ * cross, each with its own threshold (`config.threshold` for the writing channel).
+ */
+export async function locationLowStockStatements(
+  p: Pick<Platform, "db">,
+  config: LowStockConfig,
+  locationPublicId: string,
+  target: LowStockTarget,
+  when?: SQL,
+): Promise<AtomicStatement[]> {
+  const channels = await p.db
+    .select({ id: channelStockLocations.channelId })
+    .from(channelStockLocations)
+    .innerJoin(
+      stockLocations,
+      and(eq(stockLocations.id, channelStockLocations.locationId), eq(stockLocations.active, true)),
+    )
+    .where(eq(stockLocations.publicId, locationPublicId))
+  return channels.flatMap(({ id }) =>
+    lowStockStatements(
+      p,
+      {
+        channelId: id,
+        now: config.now,
+        threshold: id === config.channelId ? config.threshold : lowStockThresholdSql(id),
+      },
+      [target],
+      when,
+    ),
+  )
 }
 
 /** Sum the write quantities per variant so a multi-warehouse line can cross its variant threshold. */
@@ -87,7 +119,7 @@ export function variantDeltas(
 export type StockLowStock = LowStockConfig & { db: Db }
 
 /** Channel → global → code default, resolved inside the write's own SQL (no extra round trip). */
-export function lowStockThresholdSql(channelId: number): SQL {
+export function lowStockThresholdSql(channelId: number | SQL): SQL {
   const key = STOCK_LOW_STOCK_THRESHOLD_KEY
   return sql`coalesce(
     (SELECT json_extract("value", '$') FROM ${settings}

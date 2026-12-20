@@ -144,4 +144,61 @@ describeOnTargets("stock.low notifications", (getDb) => {
     expect(payload.data.threshold).toBe("5")
     expect(payload.data.link).toBe("https://shop.test/admin/stock")
   })
+
+  it("counts only the channel's active linked warehouses", async () => {
+    const { db, platform, s, ctx, stockEvents } = await stockCtx(getDb)
+    // big stock the channel cannot sell: one unlinked warehouse, one linked but inactive
+    for (const [publicId, linked, active] of [
+      ["loc_far", false, 1],
+      ["loc_off", true, 0],
+    ] as const) {
+      const id = run(
+        db,
+        `INSERT INTO stock_locations (public_id, name, active, created_at, updated_at)
+         VALUES (?, 'W', ?, ?, ?)`,
+        publicId,
+        active,
+        NOW,
+        NOW,
+      )
+      if (linked) {
+        run(
+          db,
+          `INSERT INTO channel_stock_locations (channel_id, location_id, priority, created_at,
+             updated_at) VALUES (?, ?, 1, ?, ?)`,
+          s.channel,
+          id,
+          NOW,
+          NOW,
+        )
+      }
+      run(
+        db,
+        `INSERT INTO stock_levels (variant_id, location_id, on_hand, created_at, updated_at)
+         VALUES (?, ?, 1000, ?, ?)`,
+        s.variant,
+        id,
+        NOW,
+        NOW,
+      )
+    }
+    await adjustStock(ctx, { variantPublicId: "var_1", locationPublicId: "loc_1", delta: 5 })
+    await adjustStock(ctx, { variantPublicId: "var_1", locationPublicId: "loc_1", delta: -6 })
+    expect(stockEvents()).toBe(1)
+
+    assign(
+      db,
+      insertAdmin(db, "adm_writer", "writer@example.com"),
+      insertRole(db, "role_w", "W", "stock:write"),
+      s.channel,
+    )
+    await handlerFor(createNotifyHandlers(), "stock.low")(eventJob(db, "stock.low"), {
+      platform,
+      now: NOW,
+    })
+    const payload = JSON.parse(
+      one<string>(db, "SELECT payload FROM outbox WHERE kind = 'notify' LIMIT 1"),
+    ) as { data: { available: string } }
+    expect(payload.data.available).toBe("4")
+  })
 })

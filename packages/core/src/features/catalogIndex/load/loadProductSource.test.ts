@@ -116,3 +116,20 @@ it("counts only channels' own warehouses when building per-channel stock buckets
     db.close()
   }
 })
+
+it("leaves inactive warehouses out of the stock bucket", async () => {
+  const db = openTestDb()
+  try {
+    seed(db)
+    db.prepare("UPDATE stock_locations SET active = 0 WHERE public_id = 'loc_2'").run()
+    const source = (await loadProductSource(sqlitePlatform(db).db, "prod_1"))?.source
+    if (!source) throw new Error("source missing")
+    const built = buildIndex(source)
+    expect(built.rows.map((r) => [r.channelId, r.stockBucket])).toEqual([
+      [1, "out"],
+      [2, "out"],
+    ])
+  } finally {
+    db.close()
+  }
+})

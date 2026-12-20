@@ -130,6 +130,16 @@ describeOnTargets("listStockLevels", (getDb) => {
     )
   })
 
+  it("keeps inactive warehouses in on-hand totals but not in available", async () => {
+    const { db, ctx } = setup()
+    // the warehouse holding the shirt's 5 units
+    db.prepare(
+      "UPDATE stock_locations SET active = 0 WHERE id = (SELECT location_id FROM stock_levels WHERE on_hand = 5)",
+    ).run()
+    const page = await listStockLevels(ctx, { limit: 1 })
+    expect(page.items[0]).toMatchObject({ sku: "SHIRT-M", onHand: 15, reserved: 2, available: 7 })
+  })
+
   it("filters by SKU or product name with literal wildcards", async () => {
     const { ctx } = setup()
     const skus = async (q: string) =>
