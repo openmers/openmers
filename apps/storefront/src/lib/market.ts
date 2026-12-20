@@ -1,5 +1,5 @@
 import { type ChannelInfo, createShopApi, getChannelInfo } from "./api"
-import { buildPath, parsePath } from "./routes"
+import { type Alternate, buildPath, parsePath } from "./routes"
 
 export const MARKET_COOKIE = "om_market"
 
@@ -44,6 +44,20 @@ export function pathInMarket(url: URL, info: ChannelInfo, market: MarketInfo): s
   next.searchParams.delete("om_market")
   const path = buildPath({ ...parsed, lang: market.lang }, info.defaultLang)
   return `${path}${next.search}`
+}
+
+/**
+ * Market switch link: the page's own translation in the market's language when there is one (its
+ * slug may differ), else the current path; the middleware turns it into the market's path.
+ */
+export function marketSwitchHref(
+  pathname: string,
+  alternates: readonly Alternate[],
+  market: Pick<MarketInfo, "id" | "lang">,
+): string {
+  const lang = market.lang.toLowerCase()
+  const path = alternates.find((a) => a.lang.toLowerCase() === lang)?.path ?? pathname
+  return `${path}?om_market=${encodeURIComponent(market.id)}`
 }
 
 export function marketCookieHeader(id: string): string {

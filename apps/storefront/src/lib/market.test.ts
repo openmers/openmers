@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { marketCookie } from "./market"
+import { marketCookie, marketSwitchHref } from "./market"
 
 function request(cookie: string): Request {
   return new Request("https://shop.test/", { headers: { cookie } })
@@ -17,5 +17,24 @@ describe("marketCookie", () => {
 
   it("returns null when the cookie is absent", () => {
     expect(marketCookie(request("other=1"))).toBeNull()
+  })
+})
+
+describe("marketSwitchHref", () => {
+  const alternates = [
+    { lang: "en", path: "/products/pen" },
+    { lang: "de", path: "/de/produkte/stift" },
+  ]
+
+  it("links to the page's alternate in the market's language", () => {
+    expect(marketSwitchHref("/products/pen", alternates, { id: "de", lang: "de" })).toBe(
+      "/de/produkte/stift?om_market=de",
+    )
+  })
+
+  it("keeps the current path without an alternate for that language", () => {
+    expect(marketSwitchHref("/products/pen", alternates, { id: "fr", lang: "fr" })).toBe(
+      "/products/pen?om_market=fr",
+    )
   })
 })

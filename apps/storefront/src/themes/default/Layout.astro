@@ -4,7 +4,7 @@ import { accountPath } from "../../lib/accountRoutes"
 import { adminOrigin } from "../../lib/adminOrigin"
 import { getChannelInfo } from "../../lib/api"
 import { loadLegalPages } from "../../lib/legalPages"
-import { marketCookie } from "../../lib/market"
+import { marketCookie, marketSwitchHref } from "../../lib/market"
 import { loadMenus } from "../../lib/menus"
 import { type Alternate, buildPath } from "../../lib/routes"
 import { searchPath } from "../../lib/searchPage"
@@ -141,7 +141,7 @@ const others = languages
             <nav aria-label="Market" class="flex items-center gap-3">
               {markets.map((market) => (
                 <a
-                  href={`${Astro.url.pathname}?om_market=${market.id}`}
+                  href={marketSwitchHref(Astro.url.pathname, alternates, market)}
                   aria-current={market.id === activeMarketId ? "true" : undefined}
                   class="txt-compact-small uppercase text-muted-foreground hover:text-foreground"
                 >
