@@ -44,7 +44,8 @@ export type Agent = {
   updatedAt: number
 }
 
-export type AgentCtx = Pick<Ctx, "platform" | "channel" | "actor" | "now">
+export type AgentCtx = Pick<Ctx, "platform" | "channel" | "actor" | "now"> &
+  Partial<Pick<Ctx, "requestId">>
 
 export type AgentErrorCode = "INVALID_INPUT" | "NOT_FOUND" | "LIMIT_REACHED" | "FORBIDDEN"
 

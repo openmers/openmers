@@ -48,6 +48,10 @@ export const agentsRoutes = new Hono<RpcEnv>()
     if (!runtime) throw new RpcError("CONFLICT", { message: "agent is not configured" })
     const row = await findAgentRow(rpc.ctx, c.req.valid("json").publicId)
     if (!row) throw new RpcError("NOT_FOUND", { message: "agent not found" })
+    // A run acts with the owner's permissions and session, so only the owner may start one.
+    if (row.createdBy !== rpc.admin?.id) {
+      throw new RpcError("FORBIDDEN", { message: "only the agent owner can run it" })
+    }
     const started = await startAgentRun(rpc.platform, row.id, "manual", null, Date.now())
     if (!started) throw new RpcError("CONFLICT", { message: "agent is disabled" })
     const finished = await executeAgentRun(rpc, row, started, runtime)

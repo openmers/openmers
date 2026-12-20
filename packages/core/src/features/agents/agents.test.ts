@@ -2,6 +2,7 @@ import { describeOnTargets } from "@openmers/test-utils"
 import type Database from "better-sqlite3"
 import { expect, it } from "vitest"
 import { sqlitePlatform } from "../__testing__/sqlitePlatform"
+import { allPermissions } from "../auth"
 import { loadChannels } from "../channels"
 import { createAgent } from "./create"
 import { deleteAgent } from "./delete"
@@ -167,5 +168,40 @@ describeOnTargets("agents", (getDb) => {
     }
     await expect(createAgent(h.ctx, customInput)).rejects.toThrow(/at most 30/)
     await expect(createAgent(h.ctxB, customInput)).resolves.toMatchObject({ name: "My agent" })
+  })
+
+  it("hands ownership to a non-owner who changes what or when the agent runs", async () => {
+    const h = await harness(getDb())
+    h.db
+      .prepare(
+        `INSERT INTO admin_users (id, public_id, name, email, status, created_at, updated_at)
+         VALUES (2, 'adm_b', 'B', 'b@example.com', 'active', ?, ?)`,
+      )
+      .run(NOW, NOW)
+    const owner = (publicId: string) =>
+      h.db.prepare("SELECT created_by FROM agents WHERE public_id = ?").pluck().get(publicId)
+    const audits = () =>
+      h.db
+        .prepare("SELECT count(*) FROM audit_log WHERE action = 'agents:owner_change'")
+        .pluck()
+        .get()
+    const { publicId } = await createAgent(h.ctx, { ...customInput, enabled: false })
+    const editor = {
+      ...h.ctx,
+      actor: { type: "admin" as const, id: 2, permissions: new Set(["agent:use"]) },
+    }
+
+    await updateAgent(editor, { publicId, name: "Renamed", instructions: customInput.instructions })
+    expect(owner(publicId)).toBe(1)
+    await updateAgent(editor, { publicId, enabled: true })
+    expect(owner(publicId)).toBe(2)
+    expect(audits()).toBe(1)
+
+    await updateAgent(h.ctx, { publicId, instructions: "Owner one again." })
+    expect(owner(publicId)).toBe(1)
+    const superadmin = { ...editor, actor: { ...editor.actor, permissions: allPermissions() } }
+    await updateAgent(superadmin, { publicId, allowedTools: ["products_list"] })
+    expect(owner(publicId)).toBe(1)
+    expect(audits()).toBe(2)
   })
 })

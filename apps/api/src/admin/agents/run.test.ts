@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest"
 import { fakeProvider } from "../../features/agent/__testing__/fakeProvider"
-import { closeAll, harness } from "../agent/__testing__/harness"
+import { addAdmin, closeAll, harness } from "../agent/__testing__/harness"
 
 afterEach(closeAll)
 
@@ -119,5 +119,22 @@ describe("agent manual runs", () => {
 
     const off = await harness()
     expect((await off.call("agents/run", { publicId: created.body.publicId })).status).toBe(409)
+  })
+
+  it("refuses a manual run by an admin who does not own the agent", async () => {
+    const { provider } = fakeProvider([{ text: "ok" }])
+    const { call, sqlite } = await harness({ provider, effort: "high" })
+    const created = await call("agents/create", {
+      name: "Owned",
+      category: "Content",
+      triggerKind: "manual",
+      instructions: "Do nothing.",
+      allowedTools: [],
+    })
+    const other = { email: "other@example.com", password: "other-password-123" }
+    await addAdmin(sqlite, { code: "agentUser", permissions: ["agent:use"], ...other })
+    expect((await call("auth/login", other)).status).toBe(200)
+    expect((await call("agents/get", { publicId: created.body.publicId })).status).toBe(200)
+    expect((await call("agents/run", { publicId: created.body.publicId })).status).toBe(403)
   })
 })
