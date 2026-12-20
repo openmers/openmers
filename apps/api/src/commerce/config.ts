@@ -10,6 +10,7 @@ import {
   loadPromotions,
   loadShippingMethods,
   loadTaxConfig,
+  orderSessionPriceLists,
   type PaymentHandler,
   type PaymentRegistry,
   type Platform,
@@ -130,23 +131,5 @@ export function sessionPriceLists(
   channelId: number,
   customerListIds: readonly number[],
 ): string[] {
-  const ownIds = new Set(customerListIds)
-  const byId = new Map(config.priceLists.map((list) => [list.id, list]))
-  const ordered: PriceListRow[] = []
-  const seen = new Set<number>()
-  for (const id of customerListIds) {
-    const list = byId.get(id)
-    if (list && !seen.has(list.id)) {
-      ordered.push(list)
-      seen.add(list.id)
-    }
-  }
-  for (const list of config.priceLists) {
-    if (seen.has(list.id)) continue
-    if (list.channelId === channelId && list.type !== "contract" && !ownIds.has(list.id)) {
-      ordered.push(list)
-      seen.add(list.id)
-    }
-  }
-  return ordered.map((list) => list.publicId)
+  return orderSessionPriceLists(config.priceLists, channelId, customerListIds)
 }
