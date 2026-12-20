@@ -22,12 +22,16 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate, formatMoney } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
-import { currencyFractionDigits } from "../prices/money"
+import { toMinorUnits } from "../prices/money"
 
-function parseSignedMinorUnits(value: string, currency: string): number {
+/** Signed major-unit text → minor units; rejects excess decimals via `toMinorUnits`. */
+export function parseSignedMinorUnits(value: string, currency: string): number {
   const text = value.trim()
-  if (!/^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(text)) return Number.NaN
-  return Math.round(Number(text) * 10 ** currencyFractionDigits(currency))
+  if (text.startsWith("-")) {
+    const minor = toMinorUnits(text.slice(1), currency)
+    return minor === null ? Number.NaN : -minor
+  }
+  return toMinorUnits(text, currency) ?? Number.NaN
 }
 
 /** Store credit balance, append-only ledger and manual adjustment form. */

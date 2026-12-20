@@ -29,6 +29,12 @@ import { toApiError } from "../../lib/apiError"
 type Line = { id: string; name: string; quantity: number }
 type Kind = "withdrawal" | "other"
 
+/** Valid return quantity for one line, or null when empty/zero/over-ordered. */
+export function returnQuantity(value: number | undefined, ordered: number): number | null {
+  if (value === undefined) return 1
+  return Number.isInteger(value) && value >= 1 && value <= ordered ? value : null
+}
+
 /** Admin-initiated return: pick lines and quantities, choose the kind, then create it. */
 export function StartReturnDialog({
   open,
@@ -66,12 +72,16 @@ export function StartReturnDialog({
     mutationFn: () => {
       const selected = lines
         .filter((line) => picked[line.id])
-        .map((line) => ({
-          orderLineId: line.id,
-          quantity: Math.min(Math.max(1, qty[line.id] ?? 1), line.quantity),
-          // Left untouched, the server decides (custom or digital goods never restock).
-          restockable: restock[line.id],
-        }))
+        .map((line) => {
+          const quantity = returnQuantity(qty[line.id], line.quantity)
+          if (quantity === null) throw new Error("Invalid quantity")
+          return {
+            orderLineId: line.id,
+            quantity,
+            // Left untouched, the server decides (custom or digital goods never restock).
+            restockable: restock[line.id],
+          }
+        })
       return rpc.admin.returns.create({
         orderId,
         lines: selected,
@@ -89,6 +99,9 @@ export function StartReturnDialog({
   })
 
   const selectedCount = lines.filter((line) => picked[line.id]).length
+  const hasInvalidQty = lines.some(
+    (line) => picked[line.id] && returnQuantity(qty[line.id], line.quantity) === null,
+  )
 
   return (
     <FocusModal open={open} onOpenChange={onOpenChange}>
@@ -130,6 +143,9 @@ export function StartReturnDialog({
                         min={1}
                         max={line.quantity}
                         value={qty[line.id] ?? 1}
+                        aria-invalid={
+                          returnQuantity(qty[line.id], line.quantity) === null ? true : undefined
+                        }
                         onChange={(event) =>
                           setQty((current) => ({
                             ...current,
@@ -137,6 +153,11 @@ export function StartReturnDialog({
                           }))
                         }
                       />
+                      {returnQuantity(qty[line.id], line.quantity) === null ? (
+                        <Hint variant="error" role="alert">
+                          Enter a quantity between 1 and {line.quantity}.
+                        </Hint>
+                      ) : null}
                     </div>
                     <div className="flex items-center gap-2 pb-2">
                       <Switch
@@ -197,7 +218,7 @@ export function StartReturnDialog({
           <Button
             type="button"
             isLoading={create.isPending}
-            disabled={selectedCount === 0}
+            disabled={selectedCount === 0 || hasInvalidQty}
             onClick={() => create.mutate()}
           >
             Create return

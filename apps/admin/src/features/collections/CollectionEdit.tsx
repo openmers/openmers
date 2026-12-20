@@ -58,6 +58,8 @@ function EditForm({ collection }: { collection: CollectionDetail }) {
       const built = buildCollectionUpdate(base, values)
       if (Object.keys(built.errors).length > 0) throw Object.assign(new Error("invalid"), { built })
       const result = await rpc.admin.collections.update(built.input)
+      // The update is committed even if move/setChannels fails, so a retry must send the new version.
+      setBase((current) => ({ ...current, version: result.version }))
       const nextParentId = values.parentId === "" ? null : values.parentId
       const nextPosition = values.position.trim() === "" ? base.position : Number(values.position)
       if (nextParentId !== base.parentId || nextPosition !== base.position) {

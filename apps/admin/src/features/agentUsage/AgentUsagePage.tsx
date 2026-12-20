@@ -48,16 +48,23 @@ export function AgentUsagePage() {
   )
 }
 
+/** Empty draft must not coerce to 0 ("unlimited"); invalid input returns null. */
+export function parseAgentLimit(draft: string): number | null {
+  if (draft.trim() === "") return null
+  const value = Number(draft)
+  return Number.isInteger(value) && value >= 0 ? value : null
+}
+
 function AgentUsageLimitForm({ limit: saved }: { limit: number }) {
   const queryClient = useQueryClient()
   const { can } = usePermissions()
   const canWrite = can("settings:write")
   const [draft, setDraft] = useState(String(saved))
-  const value = Number(draft)
-  const valid = Number.isInteger(value) && value >= 0
+  const value = parseAgentLimit(draft)
+  const valid = value !== null
 
   const save = useMutation({
-    mutationFn: () => rpc.admin.agent.usage.setLimit({ limit: value }),
+    mutationFn: () => rpc.admin.agent.usage.setLimit({ limit: value ?? 0 }),
     onSuccess: (next) => {
       setDraft(String(next.limit))
       toast.success("Daily AI limit saved")

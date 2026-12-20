@@ -46,6 +46,8 @@ function EditForm({ page }: { page: PageDetail }) {
       const { input, errors: found } = buildPageUpdate(base, values)
       if (Object.keys(found).length > 0) throw Object.assign(new Error("invalid"), { found })
       const result = await rpc.admin.pages.update(input)
+      // The update is committed even if setChannels fails, so a retry must send the new version.
+      setBase((current) => ({ ...current, version: result.version }))
       if (canReadChannels && !sameChannels(channelIds, base.channelIds)) {
         await rpc.admin.pages.setChannels({ publicId: result.publicId, channelIds })
       }
