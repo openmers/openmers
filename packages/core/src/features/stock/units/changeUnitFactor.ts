@@ -1,6 +1,7 @@
 import { productVariants } from "@openmers/db"
 import { type SQL, sql } from "drizzle-orm"
 import { auditStatement } from "../../audit"
+import { reindexForVariantStatement } from "../../catalog/products/reindexForVariant"
 import { auditActorOf } from "../../catalog/products/types"
 import { type StockCtx, StockError } from "../types"
 
@@ -90,7 +91,9 @@ export async function changeUnitFactor(ctx: StockCtx, input: ChangeUnitFactorInp
     ctx.now,
     auditGuard,
   )
-  const [, changed] = await p.atomic([audit, update])
+  // the listing's stock bucket is `floor(base / unit_factor)`, so the product must be reindexed
+  const reindex = reindexForVariantStatement(sql`${variant.id}`, ctx.now, auditGuard, ctx.requestId)
+  const [, , changed] = await p.atomic([audit, reindex, update])
   if (!changed) {
     throw new StockError(
       "CONFLICT",

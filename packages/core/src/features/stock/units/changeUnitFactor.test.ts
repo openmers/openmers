@@ -137,6 +137,22 @@ describeOnTargets("changeUnitFactor", (getDb) => {
     expect(factorOf(variant)).toEqual({ unit_factor: 12, version: 1 })
   })
 
+  it("enqueues a reindex of the product only when the factor changes", async () => {
+    const { conn, ctx, seed } = await setup(getDb)
+    const variant = seed.variant({ unitFactor: 1 })
+    const reindexRows = () => conn.prepare("SELECT kind, dedupe_key FROM outbox").all()
+
+    await changeUnitFactor(ctx, { variantPublicId: "var_1", unitFactor: 12 })
+    expect(reindexRows()).toEqual([{ kind: "reindex", dedupe_key: "product:prod_1" }])
+
+    conn.prepare("DELETE FROM outbox").run()
+    seed.reservation("active", [{ variantId: variant, locationId: 1, quantity: 2 }])
+    await expect(
+      changeUnitFactor(ctx, { variantPublicId: "var_1", unitFactor: 6 }),
+    ).rejects.toMatchObject({ code: "CONFLICT" })
+    expect(reindexRows()).toEqual([])
+  })
+
   it("rejects with CONFLICT while an open reservation includes the variant", async () => {
     const { ctx, seed, factorOf } = await setup(getDb)
     const variant = seed.variant({ unitFactor: 1 })
