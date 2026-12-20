@@ -67,9 +67,26 @@ describeOnTargets("fulfillment state", (getDb) => {
       "cancelled",
     )
     expect(one<number>("SELECT on_hand FROM stock_levels WHERE variant_id = ?", s.variant)).toBe(10)
+    expect(one<number>("SELECT reserved FROM stock_levels WHERE variant_id = ?", s.variant)).toBe(5)
     expect(one<number>("SELECT sum(units) FROM stock_movements WHERE kind = 'return'")).toBe(2)
+    expect(
+      one<number>(
+        "SELECT sum(units) FROM stock_movements WHERE kind = 'reservation' AND ref_type = 'fulfillment'",
+      ),
+    ).toBe(2)
     expect(one<string>("SELECT fulfillment_status FROM orders WHERE id = ?", s.order)).toBe(
       "unfulfilled",
     )
+  })
+
+  it("re-ships a cancelled shipment once against the restored reservation", async () => {
+    const { s, ctx, one, fulfill } = setup()
+    const { publicId } = await fulfill(2)
+    await cancelFulfillment(ctx, { fulfillmentPublicId: publicId })
+    await fulfill(3)
+    expect(one<number>("SELECT on_hand FROM stock_levels WHERE variant_id = ?", s.variant)).toBe(7)
+    // the other 2 reserved units stay with the other order
+    expect(one<number>("SELECT reserved FROM stock_levels WHERE variant_id = ?", s.variant)).toBe(2)
+    await expect(fulfill(1)).rejects.toMatchObject({ code: "INVALID_INPUT" })
   })
 })

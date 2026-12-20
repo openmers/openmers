@@ -13,10 +13,10 @@ import { auditActorOf } from "../../customers/account/auditActor"
 import { newPublicId } from "../../ids"
 import { refreshFulfillmentState } from "../../orders"
 import { enqueueStatement } from "../../outbox"
-import { lowStockConfig, type StockLine } from "../../stock"
+import { lowStockConfig, StockError, type StockLine } from "../../stock"
 import { getFulfillmentHandler } from "../handlers/registry"
 import { type FulfillmentCtx, FulfillmentError } from "../types"
-import { commitStockStatements } from "./commitStock"
+import { commitStockHolds, commitStockStatements } from "./commitStock"
 
 export type FulfillmentLineInput = {
   orderLinePublicId?: string
@@ -94,6 +94,8 @@ export async function createFulfillment(
   const locationId = input.locationId ?? (first ? (byId.get(first.id)?.location_id ?? null) : null)
   const orderGuard = sql`EXISTS (SELECT 1 FROM "orders" WHERE "id" = ${orderId}
     AND "state" <> 'cancelled' AND "payment_status" IN ${FULFILLABLE_PAYMENT})`
+  // The shipment row only exists when its stock commit holds, so a shortage writes nothing.
+  const holds = commitStockHolds(allocation)
   const won = sql`EXISTS (SELECT 1 FROM "fulfillments" WHERE "public_id" = ${publicId})`
   const payload = { order: input.orderPublicId, fulfillment: publicId }
   const stmts: AtomicStatement[] = [
@@ -111,7 +113,7 @@ export async function createFulfillment(
         createdAt: ctx.now,
         updatedAt: ctx.now,
       },
-      orderGuard,
+      holds ? sql`${orderGuard} AND ${holds}` : orderGuard,
     ),
     ...requested.map((line) =>
       guardedInsertStatement(
@@ -156,7 +158,13 @@ export async function createFulfillment(
     ),
   ]
   const result = await ctx.platform.atomic(stmts)
-  if (!affected(result, 0)) throw new FulfillmentError("CONFLICT", "order state changed")
+  if (!affected(result, 0)) {
+    const [short = []] = holds
+      ? await ctx.platform.batch([sqlStatement(sql`SELECT 1 AS "short" WHERE NOT (${holds})`)])
+      : []
+    if (short[0]) throw new StockError("INSUFFICIENT_STOCK", "insufficient stock")
+    throw new FulfillmentError("CONFLICT", "order state changed")
+  }
   await getFulfillmentHandler("manual")?.prepare?.({ fulfillmentPublicId: publicId, now: ctx.now })
   return { publicId }
 }

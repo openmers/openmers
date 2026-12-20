@@ -13,8 +13,9 @@ type RestoreLine = {
 }
 
 /**
- * pending → cancelled: the committed quantities go back to `on_hand` with a `return` movement
- * (`ref_type = 'fulfillment'`); `reserved` is not re-added because the order is not shipping.
+ * pending → cancelled: undoes the shipment's stock commit. The units go back to `on_hand` (a
+ * `return` movement) and to `reserved` (a `reservation` movement), both `ref_type = 'fulfillment'`,
+ * so the order's reservation is whole again and a later order cancel or re-ship moves it once.
  */
 export async function cancelFulfillment(
   ctx: FulfillmentCtx,
@@ -49,9 +50,11 @@ function restoreStatements(
     out.push(
       sqlStatement(sql`INSERT INTO "stock_movements"
         ("variant_id", "location_id", "kind", "quantity", "units", "ref_type", "ref_id", "created_at")
-        SELECT ${line.variant_id}, ${line.location_id}, 'return', ${units}, ${units},
-          'fulfillment', ${fulfillmentId}, ${now} WHERE ${when}`),
+        SELECT ${line.variant_id}, ${line.location_id}, kind, ${units}, ${units},
+          'fulfillment', ${fulfillmentId}, ${now} FROM (SELECT 'return' AS kind
+            UNION ALL SELECT 'reservation') WHERE ${when}`),
       sqlStatement(sql`UPDATE "stock_levels" SET "on_hand" = "on_hand" + ${units},
+          "reserved" = "reserved" + ${units},
           "version" = "version" + 1, "updated_at" = ${now}
         WHERE "variant_id" = ${line.variant_id} AND "location_id" = ${line.location_id}
           AND ${when}`),

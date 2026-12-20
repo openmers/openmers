@@ -1,6 +1,7 @@
 import { describeOnTargets } from "@openmers/test-utils"
 import { expect, it, vi } from "vitest"
 import { createFulfillment } from "../../fulfillment/create/createFulfillment"
+import { cancelFulfillment } from "../../fulfillment/state/cancelFulfillment"
 import { CAPTURE_CLAIM_MS } from "../../payments/admin/adminPayments"
 import type { PaymentHandler } from "../../payments/port/paymentHandler"
 import { NOW, stockSeed as setup } from "../edit/__testing__/stockSeed"
@@ -143,6 +144,28 @@ describeOnTargets("cancelOrder write-time fulfillment guard", (getDb) => {
     expect(s.one("SELECT fulfillment_status FROM orders")).toBe("partially_fulfilled")
     expect(s.one("SELECT reserved FROM stock_levels WHERE variant_id = ?", s.pen)).toBe(1)
     expect(s.one("SELECT count(*) FROM stock_movements WHERE kind = 'release'")).toBe(0)
+  })
+})
+
+describeOnTargets("cancelOrder after a cancelled shipment", (getDb) => {
+  it("releases the reservation once and leaves other reservations alone", async () => {
+    const s = await setup(getDb)
+    s.run("UPDATE orders SET payment_status = 'paid' WHERE id = ?", s.order)
+    // 3 more units reserved by other orders at the same level
+    s.run("UPDATE stock_levels SET reserved = reserved + 3 WHERE variant_id = ?", s.pen)
+    const lineId = Number(s.one("SELECT id FROM order_lines LIMIT 1"))
+    const { publicId } = await createFulfillment(s.ctx, {
+      orderPublicId: "ord_st",
+      lines: [{ id: lineId, quantity: 2 }],
+    })
+    await cancelFulfillment(s.ctx, { fulfillmentPublicId: publicId })
+    const result = await cancelOrder(
+      { ...s.ctx, now: NOW + 5 },
+      { orderPublicId: "ord_st", methodOf: () => undefined },
+    )
+    expect(result.cancelled).toBe(true)
+    expect(s.reserved(s.pen)).toBe(3)
+    expect(s.one("SELECT on_hand FROM stock_levels WHERE variant_id = ?", s.pen)).toBe(10)
   })
 })
 

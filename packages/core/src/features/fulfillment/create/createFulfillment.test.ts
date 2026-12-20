@@ -75,6 +75,21 @@ describeOnTargets("createFulfillment", (getDb) => {
     expect(one<number>("SELECT count(*) FROM fulfillments")).toBe(0)
   })
 
+  it("writes no shipment when the stock commit falls short", async () => {
+    const { s, ctx, one } = setup()
+    getDb().prepare("UPDATE stock_levels SET reserved = 1 WHERE variant_id = ?").run(s.variant)
+    const orderPublicId = one<string>("SELECT public_id FROM orders WHERE id = ?", s.order)
+    await expect(
+      createFulfillment(ctx, { orderPublicId, lines: [{ id: s.line, quantity: 2 }] }),
+    ).rejects.toMatchObject({ code: "INSUFFICIENT_STOCK" })
+    expect(one<number>("SELECT count(*) FROM fulfillments")).toBe(0)
+    expect(one<number>("SELECT count(*) FROM fulfillment_lines")).toBe(0)
+    expect(one<number>("SELECT on_hand FROM stock_levels WHERE variant_id = ?", s.variant)).toBe(10)
+    expect(one<string>("SELECT fulfillment_status FROM orders WHERE id = ?", s.order)).toBe(
+      "unfulfilled",
+    )
+  })
+
   it("rejects a cancelled order", async () => {
     const { s, ctx, one } = setup()
     getDb().prepare("UPDATE orders SET state = 'cancelled' WHERE id = ?").run(s.order)

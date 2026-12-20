@@ -18,6 +18,23 @@ function aggregate(lines: readonly StockLine[]): Row[] {
   return [...by.values()]
 }
 
+function requestTable(rows: readonly Row[]): string {
+  const values = rows.map((r) => `(${r.variantId}, ${r.locationId}, ${r.units})`).join(", ")
+  return `(SELECT column1 AS variant_id, column2 AS location_id, column3 AS n FROM (VALUES ${values}))`
+}
+
+function holdsSql(req: string): SQL {
+  return sql`NOT EXISTS (SELECT 1 FROM ${sql.raw(req)} AS req
+    LEFT JOIN "stock_levels" s ON s."variant_id" = req.variant_id AND s."location_id" = req.location_id
+    WHERE s."variant_id" IS NULL OR s."reserved" < req.n)`
+}
+
+/** Whether every level still holds what the shipment commits; `undefined` when nothing is committed. */
+export function commitStockHolds(lines: readonly StockLine[]): SQL | undefined {
+  const rows = aggregate(lines)
+  return rows.length === 0 ? undefined : holdsSql(requestTable(rows))
+}
+
 /**
  * Commit the shipped quantities the way the stock commit does (`reserved −`, `on_hand −`, one
  * `sale` movement) but per shipment: the guard is the reservation counter, so partial shipments
@@ -32,12 +49,8 @@ export function commitStockStatements(
 ): AtomicStatement[] {
   const rows = aggregate(lines)
   if (rows.length === 0) return []
-  const values = rows.map((r) => `(${r.variantId}, ${r.locationId}, ${r.units})`).join(", ")
-  const req = `(SELECT column1 AS variant_id, column2 AS location_id, column3 AS n FROM (VALUES ${values}))`
-  const holds = sql`NOT EXISTS (SELECT 1 FROM ${sql.raw(req)} AS req
-    LEFT JOIN "stock_levels" s ON s."variant_id" = req.variant_id AND s."location_id" = req.location_id
-    WHERE s."variant_id" IS NULL OR s."reserved" < req.n)`
-  const guard = sql`${won} AND ${holds}`
+  const req = requestTable(rows)
+  const guard = sql`${won} AND ${holdsSql(req)}`
   const n = `(SELECT req.n FROM ${req} AS req
     WHERE req.variant_id = "stock_levels"."variant_id" AND req.location_id = "stock_levels"."location_id")`
   // The shipment lowers on_hand and reserved together, so sellable does not change and the
