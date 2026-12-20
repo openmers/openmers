@@ -8,7 +8,9 @@ import {
 import { and, eq, gt, isNull, sql } from "drizzle-orm"
 import type { AtomicStatement, Db, Platform } from "../../platform"
 import { generateToken, hashToken, newPublicId } from "../ids"
-import type { ResolvedGrant } from "./admin/types"
+import { assertCanReplaceGrants } from "./admin/assignments"
+import { mapAccessWriteError } from "./admin/statements"
+import type { AdminAccessCtx, ResolvedGrant } from "./admin/types"
 
 /** One-time secret family; the plain token is shown once and only its digest is stored. */
 export const ADMIN_INVITE_TOKEN_PREFIX = "otk_"
@@ -43,6 +45,8 @@ export type CreateAdminInviteInput = {
    * invited row cannot sign in, so they take effect when the invite is accepted.
    */
   assignments?: readonly ResolvedGrant[]
+  /** Inviting admin; re-inviting an `invited` row replaces its assignments only if they may revoke. */
+  actor?: AdminAccessCtx["actor"]
 }
 
 /** An existing active or suspended admin is never re-invited into an `invited` row. */
@@ -144,6 +148,21 @@ export async function createAdminInvite(
         .where(and(eq(adminInvites.adminUserId, existing.id), isNull(adminInvites.acceptedAt)))
         .toSQL(),
     )
+    if (input.assignments) {
+      await assertCanReplaceGrants(p.db, input.actor, existing.id, input.assignments)
+      // Guarded on status so an invite accepted meanwhile never loses an active admin's roles.
+      statements.push(
+        p.db
+          .delete(adminRoleAssignments)
+          .where(
+            and(
+              eq(adminRoleAssignments.adminUserId, existing.id),
+              sql`EXISTS (SELECT 1 FROM ${adminUsers} WHERE ${adminUsers.id} = ${existing.id} AND ${adminUsers.status} = 'invited')`,
+            ),
+          )
+          .toSQL(),
+      )
+    }
   }
   for (const grant of input.assignments ?? []) {
     statements.push(
@@ -172,7 +191,11 @@ export async function createAdminInvite(
       now,
     ),
   )
-  await p.atomic(statements)
+  try {
+    await p.atomic(statements)
+  } catch (error) {
+    mapAccessWriteError(error)
+  }
   return { ok: true, adminPublicId }
 }
 

@@ -24,7 +24,11 @@ export const invitesRoutes = new Hono<RpcEnv>().post(
   async (c) => {
     const input = c.req.valid("json")
     const { platform } = c.var.rpc.ctx
-    const assignments = await resolveGrants(accessCtx(c.var.rpc), input.assignments ?? [])
+    const access = accessCtx(c.var.rpc)
+    // Omitted keeps a pending invite's roles; a given list (even empty) replaces them.
+    const assignments = input.assignments
+      ? await resolveGrants(access, input.assignments)
+      : undefined
     const result = await createAdminInvite(
       platform,
       {
@@ -32,6 +36,7 @@ export const invitesRoutes = new Hono<RpcEnv>().post(
         name: input.name,
         requestId: c.var.rpc.ctx.requestId,
         assignments,
+        actor: access.actor,
         ...(c.var.rpc.publicUrl ? { inviteUrl: inviteUrl(c.var.rpc.publicUrl) } : {}),
       },
       c.var.rpc.ctx.now,

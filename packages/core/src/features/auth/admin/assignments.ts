@@ -1,6 +1,6 @@
-import { adminRoleAssignments } from "@openmers/db"
+import { adminRoleAssignments, rolePermissions, roles } from "@openmers/db"
 import { and, eq, type SQL, sql } from "drizzle-orm"
-import { type AtomicStatement, affected } from "../../../platform"
+import { type AtomicStatement, affected, type Db } from "../../../platform"
 import { auditStatement } from "../../audit"
 import { bumpAdminSessionVersion } from "../session/bumpSessionVersion"
 import { assertCanGrant, roleGrants } from "./escalation"
@@ -35,6 +35,36 @@ export async function resolveGrants(
     out.push({ roleId: role.id, channelId })
   }
   return out
+}
+
+/**
+ * Replacing an admin's assignments with `next` takes away every current one not in it; each removal
+ * passes the same escalation rule as `unassignRole`. No actor means nothing may be taken away.
+ */
+export async function assertCanReplaceGrants(
+  db: Db,
+  actor: AdminAccessCtx["actor"] | undefined,
+  adminId: number,
+  next: readonly ResolvedGrant[],
+): Promise<void> {
+  const current = await db
+    .select({
+      roleId: adminRoleAssignments.roleId,
+      channelId: adminRoleAssignments.channelId,
+      code: roles.code,
+    })
+    .from(adminRoleAssignments)
+    .innerJoin(roles, eq(roles.id, adminRoleAssignments.roleId))
+    .where(eq(adminRoleAssignments.adminUserId, adminId))
+  for (const row of current) {
+    if (next.some((g) => g.roleId === row.roleId && g.channelId === row.channelId)) continue
+    const perms = await db
+      .select({ permission: rolePermissions.permission })
+      .from(rolePermissions)
+      .where(eq(rolePermissions.roleId, row.roleId))
+    const role = { code: row.code, permissions: perms.map((p) => p.permission) }
+    assertCanGrant(actor?.assignments ?? [], roleGrants(role), row.channelId, "admins:write")
+  }
 }
 
 export type AssignmentInput = AssignmentRef & { adminId: string }

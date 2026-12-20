@@ -200,4 +200,41 @@ describeOnTargets("admin users", (getDb) => {
     await createAdminInvite(s.p, { email: "new@example.com", assignments }, NOW + 1)
     expect((await getAdmin(s.p, invite.adminPublicId))?.assignments).toHaveLength(1)
   })
+
+  it("re-inviting a pending admin replaces assignments only when the actor may revoke them", async () => {
+    const s = await accessHarness(getDb())
+    const manager = await s.seedAdmin("m@example.com", {
+      code: "manager",
+      permissions: ["admins:write", "orders:read"],
+      channelId: s.second,
+    })
+    const viewer = await createRole(s.owner, { code: "v", name: "V", permissions: ["orders:read"] })
+    const superId = s.db
+      .prepare("SELECT public_id FROM roles WHERE code = 'SuperAdmin'")
+      .pluck()
+      .get()
+    const both = await resolveGrants(s.owner, [
+      { roleId: superId as string, channelId: null },
+      { roleId: viewer.publicId, channelId: "chn_second" },
+    ])
+    const invite = await createAdminInvite(
+      s.p,
+      { email: "new@example.com", assignments: both },
+      NOW,
+    )
+    if (!invite.ok) throw new Error("invite failed")
+    const fewer = await resolveGrants(manager.ctx, [
+      { roleId: viewer.publicId, channelId: "chn_second" },
+    ])
+    const reinvite = (actor: typeof s.owner.actor, at: number) =>
+      createAdminInvite(s.p, { email: "new@example.com", assignments: fewer, actor }, at)
+
+    await expect(reinvite(manager.ctx.actor, NOW + 1)).rejects.toMatchObject({ code: "FORBIDDEN" })
+    expect((await getAdmin(s.p, invite.adminPublicId))?.assignments).toHaveLength(2)
+
+    await reinvite(s.owner.actor, NOW + 2)
+    expect((await getAdmin(s.p, invite.adminPublicId))?.assignments).toEqual([
+      expect.objectContaining({ roleId: viewer.publicId, channelId: "chn_second" }),
+    ])
+  })
 })
