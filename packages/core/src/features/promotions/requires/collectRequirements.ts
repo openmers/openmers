@@ -1,5 +1,5 @@
 import { orders } from "@openmers/db"
-import { count, eq } from "drizzle-orm"
+import { and, eq, ne, sql } from "drizzle-orm"
 import type { AtomicStatement, BatchRows, Platform } from "../../../platform"
 import { CUSTOMER_ORDER_COUNT } from "../operations/conditions/firstOrder"
 import type { CompiledPromotion } from "../types"
@@ -13,14 +13,16 @@ type Requirement = {
 }
 
 const REQUIREMENTS: Record<string, Requirement> = {
+  // Every channel counts (a returning customer elsewhere is not new); a cancelled order is not a real one.
   [CUSTOMER_ORDER_COUNT]: {
     query: (p, ctx) =>
       ctx.customerId === null
         ? null
         : p.db
-            .select({ n: count() })
+            // Raw batch rows are keyed by the SQL column name, so the count needs an explicit alias.
+            .select({ n: sql<number>`count(*)`.as("n") })
             .from(orders)
-            .where(eq(orders.customerId, ctx.customerId))
+            .where(and(eq(orders.customerId, ctx.customerId), ne(orders.state, "cancelled")))
             .toSQL(),
     read: (rows) => Number(rows[0]?.n ?? 0),
   },
