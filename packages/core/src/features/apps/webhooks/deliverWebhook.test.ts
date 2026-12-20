@@ -78,6 +78,28 @@ describe("webhook delivery", () => {
     expect(seen[0]?.resolution).toEqual({ addresses: VALIDATED })
   })
 
+  it("resolves when the delivery succeeds but the counter reset fails", async () => {
+    const base = platform(conn)
+    const app = await installed(base, conn)
+    let atomicCalls = 0
+    const p: Platform = {
+      ...base,
+      atomic: async () => {
+        atomicCalls += 1
+        throw new Error("db blip")
+      },
+    }
+    const fetchImpl: WebhookFetch = async () => new Response(null, { status: 204 })
+
+    await expect(
+      createDeliverWebhook({ fetch: fetchImpl, resolve: async () => VALIDATED, timeoutMs: 1_000 })(
+        job(app.id),
+        { platform: p, now: NOW },
+      ),
+    ).resolves.toBeUndefined()
+    expect(atomicCalls).toBe(1)
+  })
+
   it("sends an empty address list when no resolver ran", async () => {
     const p = platform(conn)
     const app = await installed(p, conn)

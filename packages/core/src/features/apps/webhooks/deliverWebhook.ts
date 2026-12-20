@@ -161,6 +161,11 @@ export function createDeliverWebhook(options: WebhookDeliveryOptions = {}): JobH
       await p.atomic(failureStatements(p.db, app, ctx.now, threshold))
       throw error
     }
-    await p.atomic([successStatement(p.db, app.id, ctx.now)])
+    try {
+      await p.atomic([successStatement(p.db, app.id, ctx.now)])
+    } catch {
+      // The webhook was already delivered; a failed counter reset must not trigger a resend.
+      // The counter resets on the next successful delivery.
+    }
   }
 }
