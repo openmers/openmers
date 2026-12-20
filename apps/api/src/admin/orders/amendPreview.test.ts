@@ -92,7 +92,10 @@ describe("admin order amendment preview", () => {
       edits: [{ kind: "remove", lineId }],
     })
     expect(preview.status).toBe(200)
-    expect(preview.json.blockers).toEqual([{ code: "ORDER_NOT_PLACED", state: "completed" }])
+    expect(preview.json.blockers).toEqual([
+      { code: "ORDER_NOT_PLACED", state: "completed" },
+      { code: "EMPTY_ORDER" },
+    ])
   })
 
   it("requires orders:write and the record-level scope", async () => {

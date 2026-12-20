@@ -130,6 +130,9 @@ export function buildAmendment(input: AmendmentInput): AmendmentPreview {
     }
     state.quantity = edit.quantity
   }
+  // a shipping-only order is a cancellation, not an amendment
+  const kept = [...working.values()].some((state) => !state.removed)
+  if (!kept && added.length === 0) blockers.push({ code: "EMPTY_ORDER" })
 
   const diffs: AmendmentLineDiff[] = []
   const beforeSlots: (number | null)[] = []

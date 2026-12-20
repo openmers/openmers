@@ -101,14 +101,29 @@ describe("buildAmendment", () => {
   it("removes a line and takes its stock units back", () => {
     const preview = buildAmendment(
       input({
-        lines: [line({ quantity: 3, unitFactor: 2 })],
+        lines: [
+          line({ quantity: 3, unitFactor: 2 }),
+          line({ lineId: "itm_2", variantId: "var_9" }),
+        ],
         edits: [{ kind: "remove", lineId: "itm_1" }],
       }),
     )
     expect(preview.blockers).toEqual([])
-    expect(preview.totals.after).toEqual({ net: 0, tax: 0, gross: 0 })
+    expect(preview.totals.after).toEqual({ net: 1000, tax: 0, gross: 1000 })
     expect(preview.stockDelta).toEqual([{ variantId: "var_1", units: -6 }])
     expect(preview.lines[0]).toMatchObject({ change: "removed", after: null })
+  })
+
+  it("refuses removing every line unless a line is added", () => {
+    const remove = { kind: "remove", lineId: "itm_1" } as const
+    expect(buildAmendment(input({ edits: [remove] })).blockers).toEqual([{ code: "EMPTY_ORDER" }])
+    const swapped = buildAmendment(
+      input({
+        variants: [variant()],
+        edits: [remove, { kind: "add", variantId: "var_2", quantity: 1 }],
+      }),
+    )
+    expect(swapped.blockers).toEqual([])
   })
 
   it("adds a variant line at its current price and adds stock", () => {

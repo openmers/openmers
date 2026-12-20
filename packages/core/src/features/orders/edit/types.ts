@@ -59,6 +59,7 @@ export type AmendmentBlocker =
   | { code: "BELOW_SHIPPED"; lineId: string; quantity: number; shippedQuantity: number }
   | { code: "ORDER_HAS_DISCOUNTS" }
   | { code: "TOTAL_BELOW_HELD" }
+  | { code: "EMPTY_ORDER" }
   | { code: "ADD_MULTI_UNIT"; variantId: string }
   | { code: "INSUFFICIENT_STOCK"; variantId: string }
   | { code: "LINE_HAS_DOWNLOADS"; lineId: string }

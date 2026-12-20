@@ -117,8 +117,14 @@ describe("admin order amendment preview refusals", () => {
       NOW,
       NOW,
     )
+    const variantId = downloaded.h.one<string>(
+      "SELECT public_id FROM product_variants WHERE id = ?",
+      downloaded.row.variantId,
+    )
+    // an added line keeps the order non-empty, so the download refusal is the one reported
     const removed = await downloaded.preview([
       { kind: "remove", lineId: downloaded.row.linePublicId },
+      { kind: "add", variantId, quantity: 1 },
     ])
     expect(removed.json.blockers).toContainEqual({
       code: "LINE_HAS_DOWNLOADS",

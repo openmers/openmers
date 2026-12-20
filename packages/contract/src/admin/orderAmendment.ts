@@ -40,6 +40,7 @@ const amendmentBlockerSchema = z.object({
     "BELOW_SHIPPED",
     "ORDER_HAS_DISCOUNTS",
     "TOTAL_BELOW_HELD",
+    "EMPTY_ORDER",
     "ADD_MULTI_UNIT",
     "INSUFFICIENT_STOCK",
     "LINE_HAS_DOWNLOADS",

@@ -32,6 +32,7 @@ export type AmendmentBlocker = {
     | "BELOW_SHIPPED"
     | "ORDER_HAS_DISCOUNTS"
     | "TOTAL_BELOW_HELD"
+    | "EMPTY_ORDER"
     | "ADD_MULTI_UNIT"
     | "INSUFFICIENT_STOCK"
     | "LINE_HAS_DOWNLOADS"
@@ -138,6 +139,7 @@ const BLOCKER_TEXT: Record<AmendmentBlocker["code"], string> = {
   BELOW_SHIPPED: "The quantity is below the shipped quantity.",
   ORDER_HAS_DISCOUNTS: "The order has discounts; adjust them before editing lines.",
   TOTAL_BELOW_HELD: "The new total is below the amount already captured or authorized.",
+  EMPTY_ORDER: "An order needs at least one line; cancel the order instead.",
   ADD_MULTI_UNIT: "A bundle or multi-unit variant cannot be added.",
   INSUFFICIENT_STOCK: "There is not enough sellable stock.",
   LINE_HAS_DOWNLOADS: "A line with granted downloads cannot be removed.",
