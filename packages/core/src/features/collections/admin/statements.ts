@@ -137,4 +137,4 @@ export {
   variantIdsOfProducts,
   variantsOfProducts,
 } from "./membershipStatements"
-export { depthOf, isAncestor, MAX_DEPTH, subtreeHeight } from "./tree"
+export { depthOf, isAncestor, MAX_DEPTH, moveGuard, subtreeHeight } from "./tree"

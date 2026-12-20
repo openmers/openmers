@@ -9,6 +9,7 @@ import {
   MAX_DEPTH,
   mapCollectionWriteError,
   memberProductPublicIds,
+  moveGuard,
   purgeCatalogListings,
   reindexStatements,
   subtreeHeight,
@@ -60,7 +61,7 @@ async function resolveTarget(
   return { id: row.id, parentId: parent.id }
 }
 
-/** Re-parents and positions one collection; cycles and the depth cap are refused. */
+/** Re-parents and positions one collection; cycles and the depth cap are refused, also at write time. */
 export async function moveCollection(
   ctx: CollectionAdminCtx,
   input: MoveCollectionInput,
@@ -68,7 +69,7 @@ export async function moveCollection(
   const p = ctx.platform
   if (input.position < 0) throw new CollectionError("INVALID_INPUT", "position cannot be negative")
   const target = await resolveTarget(ctx, input.publicId, input.parentId)
-  const guard = collectionExistsGuard(input.publicId)
+  const guard = sql`${collectionExistsGuard(input.publicId)} AND ${moveGuard(target.id, target.parentId)}`
   const affectedProducts = await memberProductPublicIds(p.db, target.id)
 
   try {
@@ -96,7 +97,8 @@ export async function moveCollection(
     ]
     const result = await p.atomic(stmts)
     if (!affected(result, stmts.length - 1)) {
-      throw new CollectionError("NOT_FOUND", "collection not found")
+      // The read-time checks passed, so the tree changed concurrently (deleted, moved or re-nested).
+      throw new CollectionError("CONFLICT", "the collection tree changed; retry the move")
     }
   } catch (error) {
     if (error instanceof CollectionError) throw error
