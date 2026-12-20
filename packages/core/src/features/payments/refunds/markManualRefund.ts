@@ -33,7 +33,8 @@ export async function markManualRefund(
   const pay = await loadPayment(ctx.platform, sql`p."public_id" = ${input.paymentPublicId}`)
   if (!pay) throw new PaymentError("NOT_FOUND", "payment not found")
   const publicId = newPublicId("ref_")
-  const cap = sql`EXISTS (SELECT 1 FROM "payments" WHERE "id" = ${pay.id}
+  // only a settled payment holds captured money; in the condition so a racing state change is seen
+  const cap = sql`EXISTS (SELECT 1 FROM "payments" WHERE "id" = ${pay.id} AND "state" = 'settled'
     AND "refunded_amount" + "external_refunded_amount" + ${input.amount}
       + ${openAdminRefunds(sql`${pay.id}`)} <= "amount")`
   const mine = refundExists(publicId)
@@ -63,5 +64,6 @@ export async function markManualRefund(
   }
   const prior = input.idempotencyKey ? await refundByKey(ctx.platform, input.idempotencyKey) : null
   if (prior) return { refundPublicId: prior.publicId }
+  if (pay.state !== "settled") throw new PaymentError("INVALID_INPUT", "payment not settled")
   throw new PaymentError("REFUND_EXCEEDS", "refunds exceed payment")
 }
