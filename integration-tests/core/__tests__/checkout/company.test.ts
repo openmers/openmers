@@ -84,18 +84,29 @@ describeOnTargets("checkout company binding", (getDb) => {
     { status: "suspended", role: "buyer" },
     { status: "approved", role: "viewer" },
   ]) {
-    it(`refuses a ${sample.status} company with the ${sample.role} role`, async () => {
+    it(`a ${sample.status} company with the ${sample.role} role is refused only when chosen`, async () => {
       const s = await setup()
       const customerId = addCustomer(getDb())
       const companyId = addCompany(getDb(), sample.status)
       addMember(getDb(), companyId, customerId, sample.role)
       const cart = await s.cart(customerId)
       const input = await s.prepare(cart)
-      const resolved = await resolveOrderCompany(s.p, customerId)
-      await expect(
-        createReservation(s.ctx, { ...input, companyId: resolved }),
-      ).rejects.toMatchObject({ code: "COMPANY_ORDER_NOT_ALLOWED" })
+      const publicId = getDb()
+        .prepare("SELECT public_id FROM companies WHERE id = ?")
+        .pluck()
+        .get(companyId) as string
+      const chosen = await resolveOrderCompany(s.p, customerId, publicId)
+      expect(chosen).toBe(companyId)
+      await expect(createReservation(s.ctx, { ...input, companyId: chosen })).rejects.toMatchObject(
+        { code: "COMPANY_ORDER_NOT_ALLOWED" },
+      )
       expect(reservations()).toBe(0)
+
+      // without a choice the sole membership does not bind, so the personal order goes through
+      const resolved = await resolveOrderCompany(s.p, customerId)
+      expect(resolved).toBeNull()
+      await createReservation(s.ctx, { ...input, companyId: resolved })
+      expect(reservations()).toBe(1)
     })
   }
 

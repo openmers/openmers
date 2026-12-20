@@ -9,8 +9,9 @@ export const ORDER_ABLE_ROLES = rolesWithAbility("order")
 /**
  * Company an order belongs to. The company id, when given, is a public id and must match one of
  * the customer's own memberships. Zero memberships means no company (an explicit id is refused);
- * one membership binds automatically (another id is refused); two or more require an explicit id.
- * Approval and role checks stay in createReservation.
+ * one membership binds automatically only when it can order (approved, order role), else the order
+ * stays personal (another id is refused); two or more require an explicit id. An explicit id is
+ * bound as is: approval and role checks stay in createReservation.
  */
 export async function resolveOrderCompany(
   p: Pick<Platform, "batch">,
@@ -24,7 +25,7 @@ export async function resolveOrderCompany(
     return null
   }
   const [rows = []] = await p.batch([
-    sqlStatement(sql`SELECT m."company_id", c."public_id" FROM "company_members" m
+    sqlStatement(sql`SELECT m."company_id", c."public_id", c."status", m."role" FROM "company_members" m
       JOIN "companies" c ON c."id" = m."company_id"
       WHERE m."customer_id" = ${customerId} ORDER BY m."company_id"`),
   ])
@@ -39,7 +40,9 @@ export async function resolveOrderCompany(
     if (row && companyPublicId !== undefined && String(row.public_id) !== companyPublicId) {
       throw new CheckoutError("COMPANY_ORDER_NOT_ALLOWED", "company is not one of the customer's")
     }
-    return row ? Number(row.company_id) : null
+    if (!row) return null
+    const canOrder = orderCompanyAllowed({ status: String(row.status), role: String(row.role) })
+    return companyPublicId !== undefined || canOrder ? Number(row.company_id) : null
   }
   if (companyPublicId === undefined) {
     throw new CheckoutError("INVALID_INPUT", "company required")

@@ -38,9 +38,9 @@ function addMembership(
 async function member(h: Harness, email: string, status: string, role: string) {
   const c = await signedIn(h, email)
   const customerId = h.one<number>("SELECT id FROM customers WHERE email = ?", email)
-  const { companyId } = addMembership(h, customerId, status, role)
+  const { companyId, publicId } = addMembership(h, customerId, status, role)
   await c.call("shop/cart/addLine", { variant: h.variant, quantity: 1 })
-  return { c, customerId, companyId }
+  return { c, customerId, companyId, publicId }
 }
 
 describe("checkout company binding", () => {
@@ -57,17 +57,25 @@ describe("checkout company binding", () => {
     expect(h.one<number>("SELECT company_id FROM orders")).toBe(companyId)
   })
 
-  it("refuses a suspended company and places no order", async () => {
+  it("refuses a chosen suspended company; without a choice the order is personal", async () => {
     const h = await commerceHarness(closers)
-    const { c } = await member(h, "suspended@example.com", "suspended", "buyer")
+    const { c, publicId } = await member(h, "suspended@example.com", "suspended", "buyer")
     const r = await c.call(
       "shop/checkout/reserve",
-      { paymentMethod: "cod" },
+      { paymentMethod: "cod", company: publicId },
       { "idempotency-key": "company-key-0002" },
     )
     expect(r.status).toBe(403)
     expect(r.json).toMatchObject({ code: "COMPANY_ORDER_NOT_ALLOWED" })
     expect(h.one<number>("SELECT count(*) FROM orders")).toBe(0)
+
+    const personal = await c.call(
+      "shop/checkout/reserve",
+      { paymentMethod: "cod" },
+      { "idempotency-key": "company-key-0012" },
+    )
+    expect(personal.status).toBe(200)
+    expect(h.one<number | null>("SELECT company_id FROM orders")).toBeNull()
   })
 
   it("leaves a non-member's order without a company", async () => {

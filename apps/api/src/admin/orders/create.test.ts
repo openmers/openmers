@@ -166,10 +166,19 @@ describe("admin manual orders", () => {
       NOW,
       NOW,
     )
-    const r = await a.call("admin/orders/create", body(h, id, { paymentMethod: "cod" }))
+    const r = await a.call(
+      "admin/orders/create",
+      body(h, id, { paymentMethod: "cod", company: "com_viewer" }),
+    )
     expect(r.status).toBe(403)
     expect(r.json).toMatchObject({ code: "COMPANY_ORDER_NOT_ALLOWED" })
     expect(h.one<number>("SELECT count(*) FROM checkout_reservations")).toBe(0)
+    // without a chosen company the viewer membership does not bind, so the order is personal
+    const personal = await a.call(
+      "admin/orders/create",
+      body(h, id, { paymentMethod: "cod", idempotencyKey: "manual-order-0002" }),
+    )
+    expect(personal.status).toBe(200)
   })
 
   it("refuses an order outside the admin's orders policy", async () => {
