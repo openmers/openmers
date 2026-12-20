@@ -44,14 +44,17 @@ export async function queueCampaign(
       sql`EXISTS (SELECT 1 FROM ${emailCampaigns} WHERE ${emailCampaigns.id} = ${campaign.id} AND ${emailCampaigns.status} = 'draft')`,
     ),
   )
-  statements.push(
+  // Chunked enqueues keep each atomic batch under DB limits; a failure between chunks is safe to retry since the draft-status guard and dedupeKey skip already-enqueued rows.
+  for (let i = 0; i < statements.length; i += 200) {
+    await p.atomic(statements.slice(i, i + 200))
+  }
+  await p.atomic([
     sqlStatement(
       sql`UPDATE ${emailCampaigns} SET status = 'queued', recipient_count = ${recipients.length},
           updated_at = ${now}
         WHERE ${emailCampaigns.id} = ${campaign.id} AND ${emailCampaigns.status} = 'draft'`,
     ),
-  )
-  await p.atomic(statements)
+  ])
   const [updated] = await p.db
     .select()
     .from(emailCampaigns)
