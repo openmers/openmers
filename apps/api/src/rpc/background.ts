@@ -5,7 +5,8 @@ import {
   loadChannels,
   type Platform,
 } from "@openmers/core"
-import { sql } from "drizzle-orm"
+import { adminUsers } from "@openmers/db"
+import { eq } from "drizzle-orm"
 import { type ApiContext, type ApiInitialContext, buildRequestCtx } from "./base"
 
 /**
@@ -16,20 +17,15 @@ export async function backgroundAdminContext(
   platform: Platform,
   input: { adminUserId: number; channelId: number; now: number },
 ): Promise<ApiContext | null> {
-  const [rows = []] = await platform.batch([
-    platform.db
-      .select({ sessionVersion: sql<number>`"session_version"` })
-      .from(sql`"admin_users"`)
-      .where(sql`"id" = ${input.adminUserId}`)
-      .toSQL() as never,
-  ])
-  const version = rows[0]
-    ? Number((rows[0] as { sessionVersion?: number }).sessionVersion ?? 0)
-    : null
-  if (version === null) return null
+  const [row] = await platform.db
+    .select({ sessionVersion: adminUsers.sessionVersion })
+    .from(adminUsers)
+    .where(eq(adminUsers.id, input.adminUserId))
+    .limit(1)
+  if (!row) return null
   const admin = await loadAdminActor(platform, {
     adminUserId: input.adminUserId,
-    sessionVersion: version,
+    sessionVersion: row.sessionVersion,
     channelId: input.channelId,
   })
   if (!admin) return null
