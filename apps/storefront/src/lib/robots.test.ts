@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { DISALLOWED_PATHS, robotsTxt } from "./robots"
+import { DISALLOWED_PATHS, disallowedPaths, robotsTxt } from "./robots"
 
 describe("robots.txt", () => {
   it("allows everything, blocks the account paths and points at the absolute sitemap", () => {
@@ -13,5 +13,16 @@ describe("robots.txt", () => {
 
   it("normalizes a trailing slash on the origin", () => {
     expect(robotsTxt("https://shop.test/")).toContain("Sitemap: https://shop.test/sitemap.xml")
+  })
+
+  it("disallows the localized cart and every language-prefixed entry of the channel", () => {
+    expect(disallowedPaths({ defaultLang: "tr", langs: ["tr", "en"] })).toEqual([
+      "/sepet",
+      "/checkout",
+      "/account",
+      "/en/cart",
+      "/en/checkout",
+      "/en/account",
+    ])
   })
 })
