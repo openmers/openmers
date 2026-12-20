@@ -1,5 +1,5 @@
 import { promotions } from "@openmers/db"
-import { and, eq, sql } from "drizzle-orm"
+import { and, eq, type SQL, sql } from "drizzle-orm"
 import { type AtomicStatement, affected } from "../../../platform"
 import { auditStatement } from "../../audit"
 import { enqueueStatement } from "../../outbox"
@@ -65,7 +65,19 @@ export async function updatePromotion(
   assertPriority(input.patch.priority)
   const patch = promotionPatch(input.patch)
   const next = input.version + 1
-  const guard = promotionVersionGuard(input.publicId, input.version)
+  // With one date given, the window is checked against the stored other date in SQL (no read-decide-write).
+  const { startsAt, endsAt } = input.patch
+  const datesGiven = startsAt !== undefined || endsAt !== undefined
+  const starts: SQL = startsAt !== undefined ? sql`${startsAt}` : sql`${promotions.startsAt}`
+  const ends: SQL = endsAt !== undefined ? sql`${endsAt}` : sql`${promotions.endsAt}`
+  const windowOk = datesGiven
+    ? sql`(${starts} IS NULL OR ${ends} IS NULL OR ${starts} < ${ends})`
+    : undefined
+  const versionGuard = promotionVersionGuard(input.publicId, input.version)
+  const guard = windowOk
+    ? sql`(${versionGuard} AND EXISTS (SELECT 1 FROM ${promotions}
+        WHERE ${promotions.publicId} = ${input.publicId} AND ${windowOk}))`
+    : versionGuard
   const stmts: AtomicStatement[] = [
     auditStatement(
       p.db,
@@ -85,13 +97,32 @@ export async function updatePromotion(
     p.db
       .update(promotions)
       .set({ ...patch, version: sql`${promotions.version} + 1`, updatedAt: ctx.now })
-      .where(and(eq(promotions.publicId, input.publicId), eq(promotions.version, input.version)))
+      .where(
+        and(
+          eq(promotions.publicId, input.publicId),
+          eq(promotions.version, input.version),
+          windowOk,
+        ),
+      )
       .toSQL(),
   ]
 
   try {
     const result = await p.atomic(stmts)
-    if (!affected(result, stmts.length - 1)) await classifyPromotionMiss(p.db, input.publicId)
+    if (!affected(result, stmts.length - 1)) {
+      if (windowOk) {
+        const [row] = await p.db
+          .select({ version: promotions.version })
+          .from(promotions)
+          .where(eq(promotions.publicId, input.publicId))
+          .limit(1)
+        // Version still matches, so the stored other date broke the window.
+        if (row?.version === input.version) {
+          throw new PromotionAdminError("INVALID_INPUT", "start must be before end")
+        }
+      }
+      await classifyPromotionMiss(p.db, input.publicId)
+    }
   } catch (error) {
     mapPromotionWriteError(error)
   }

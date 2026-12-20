@@ -62,6 +62,35 @@ describeOnTargets("promotion admin", (getDb) => {
     ).rejects.toMatchObject({ code: "CONFLICT" })
   })
 
+  it("update rejects a single date that breaks the stored window, writing nothing", async () => {
+    const s = await promoHarness(getDb())
+    const created = await createPromotion(s.ctx, {
+      name: "Window",
+      actions: [ACTION],
+      startsAt: 1000,
+      endsAt: 2000,
+    })
+    const audits = count(getDb(), "audit_log", "action = 'promotions:write'")
+    const { publicId } = created
+    await expect(
+      updatePromotion(s.ctx, { publicId, version: 0, patch: { startsAt: 2000 } }),
+    ).rejects.toMatchObject({ code: "INVALID_INPUT" })
+    await expect(
+      updatePromotion(s.ctx, { publicId, version: 0, patch: { endsAt: 500 } }),
+    ).rejects.toMatchObject({ code: "INVALID_INPUT" })
+    await expect(
+      updatePromotion(s.ctx, { publicId, version: 3, patch: { endsAt: 500 } }),
+    ).rejects.toMatchObject({ code: "CONFLICT" })
+    expect(count(getDb(), "audit_log", "action = 'promotions:write'")).toBe(audits)
+    expect(await getPromotion(s.ctx, publicId)).toMatchObject({
+      startsAt: 1000,
+      endsAt: 2000,
+      version: 0,
+    })
+    const ok = await updatePromotion(s.ctx, { publicId, version: 0, patch: { endsAt: 3000 } })
+    expect(ok.version).toBe(1)
+  })
+
   it("setChannels replaces the set, accepts an empty set, and rejects unknown channels", async () => {
     const s = await promoHarness(getDb())
     const created = await createPromotion(s.ctx, { name: "Channels" })
