@@ -37,12 +37,12 @@ beforeEach(() => {
 describe("loadBlog index", () => {
   it("lists posts with language alternates and paging paths", async () => {
     api.catalog.posts.mockResolvedValueOnce({ items: [{ slug: "a" }], nextCursor: "c/2" })
-    const result = await loadBlog(shop, { lang: "en", section: "blog" }, info, "/blog", "c1")
-    expect(api.catalog.posts).toHaveBeenCalledWith({ cursor: "c1", limit: 24 })
+    const result = await loadBlog(shop, { lang: "en", section: "blog" }, info, "/blog", "17:3")
+    expect(api.catalog.posts).toHaveBeenCalledWith({ cursor: "17:3", limit: 24 })
     expect(result).toMatchObject({
       view: "blog",
       postCards: [{ slug: "a" }],
-      canonicalPath: "/blog?page=c1",
+      canonicalPath: "/blog?page=17%3A3",
       nextPagePath: "/blog?page=c%2F2",
       alternates: [
         { lang: "en", path: "/blog" },
@@ -54,6 +54,12 @@ describe("loadBlog index", () => {
   it("keeps the bare canonical path without a page and omits the next page", async () => {
     const result = await loadBlog(shop, { lang: "en", section: "blog" }, info, "/blog", undefined)
     expect(result).toMatchObject({ canonicalPath: "/blog", nextPagePath: undefined })
+  })
+
+  it("falls back to the first page for a malformed cursor", async () => {
+    const result = await loadBlog(shop, { lang: "en", section: "blog" }, info, "/blog", "x:1")
+    expect(api.catalog.posts).toHaveBeenCalledWith({ cursor: undefined, limit: 24 })
+    expect(result).toMatchObject({ canonicalPath: "/blog" })
   })
 })
 
@@ -95,12 +101,12 @@ describe("loadBlog tag", () => {
 
   it("lists the tag's posts with paging", async () => {
     api.catalog.posts.mockResolvedValueOnce({ items: [], nextCursor: "n" })
-    const result = await loadBlog(shop, parsed, info, "/blog/tag/news", "p")
-    expect(api.catalog.posts).toHaveBeenCalledWith({ tag: "news", cursor: "p", limit: 24 })
+    const result = await loadBlog(shop, parsed, info, "/blog/tag/news", "n:4")
+    expect(api.catalog.posts).toHaveBeenCalledWith({ tag: "news", cursor: "n:4", limit: 24 })
     expect(result).toMatchObject({
       view: "blogTag",
       tagHeading: "News",
-      canonicalPath: "/blog/tag/news?page=p",
+      canonicalPath: "/blog/tag/news?page=n%3A4",
       nextPagePath: "/blog/tag/news?page=n",
       alternates: [{ lang: "en", path: "/blog/tag/news" }],
     })

@@ -30,6 +30,9 @@ function notFound(error: unknown): null {
 
 const sameLang = (a: string, b: string) => a.toLowerCase() === b.toLowerCase()
 
+// Mirrors the core post cursor (`<publishedAt|n>:<id>`): a hand-edited `?page=` shows the first page.
+const POST_CURSOR = /^(n|\d{1,15}):(\d{1,15})$/
+
 /** Loads the blog index, a tag listing or one post; null keeps the 404/redirect lookup path. */
 export async function loadBlog(
   api: ShopClient,
@@ -40,6 +43,7 @@ export async function loadBlog(
   searchParams: URLSearchParams = new URLSearchParams(),
 ): Promise<BlogResult | null> {
   const { lang } = parsed
+  const cursor = page && POST_CURSOR.test(page) ? page : undefined
   if (parsed.tag) {
     const tagData = await api.catalog.postTag({ slug: parsed.tag }).then((res) => res, notFound)
     if (!tagData) {
@@ -54,7 +58,7 @@ export async function loadBlog(
       return null
     }
     const model = toPostTag(tagData)
-    const list = await api.catalog.posts({ tag: parsed.tag, cursor: page, limit: 24 })
+    const list = await api.catalog.posts({ tag: parsed.tag, cursor, limit: 24 })
     const alternates = model.hreflang.map((h) => ({
       lang: h.lang,
       path: buildPath({ lang: h.lang, section: "blog", tag: h.slug }, info.defaultLang),
@@ -73,7 +77,8 @@ export async function loadBlog(
       title: model.name,
       description: model.name,
       alternates,
-      canonicalPath: page && basePath ? `${basePath}?page=${encodeURIComponent(page)}` : basePath,
+      canonicalPath:
+        cursor && basePath ? `${basePath}?page=${encodeURIComponent(cursor)}` : basePath,
       nextPagePath,
     }
   }
@@ -111,7 +116,7 @@ export async function loadBlog(
     }
   }
 
-  const list = await api.catalog.posts({ cursor: page, limit: 24 })
+  const list = await api.catalog.posts({ cursor, limit: 24 })
   const alternates = info.langs.map((l) => ({
     lang: l,
     path: buildPath({ lang: l, section: "blog" }, info.defaultLang),
@@ -123,7 +128,7 @@ export async function loadBlog(
     title: "Blog",
     description: "Blog",
     alternates,
-    canonicalPath: page && basePath ? `${basePath}?page=${encodeURIComponent(page)}` : basePath,
+    canonicalPath: cursor && basePath ? `${basePath}?page=${encodeURIComponent(cursor)}` : basePath,
     nextPagePath: list.nextCursor
       ? `${basePath}?page=${encodeURIComponent(list.nextCursor)}`
       : undefined,
