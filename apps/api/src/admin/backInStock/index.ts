@@ -7,6 +7,7 @@ import {
 import { Hono } from "hono"
 import { fromContract, guardOf } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
+import { assertGlobalAccess } from "../globalAccess"
 import { productCondition } from "../products/access"
 
 const shape = contract.admin.backInStock
@@ -21,6 +22,8 @@ export const backInStockRoutes = new Hono<RpcEnv>()
   )
   .post("/settings/update", settingsUpdate.guard, settingsUpdate.input, async (c) => {
     const rpc = c.var.rpc
+    // One switch for the whole installation, not per channel.
+    assertGlobalAccess(rpc, shape.settings.update)
     const actor = rpc.ctx.actor
     const auditActor =
       actor.type === "admin" || actor.type === "app" || actor.type === "apiKey"

@@ -52,6 +52,15 @@ describe("admin backInStock routes", () => {
     expect((await t.asOwner("backInStock/settings/get", {})).body).toEqual({ enabled: false })
   })
 
+  it("a channel-bound admin cannot flip the store-wide flags", async () => {
+    const t = await setup()
+    // The wholesale admin holds settings:write on wholesale only.
+    expect((await t.asB("backInStock/settings/update", { enabled: true })).status).toBe(403)
+    expect((await t.asB("wishlist/settings/update", { enabled: true })).status).toBe(403)
+    expect((await t.asOwner("backInStock/settings/get", {})).body).toEqual({ enabled: false })
+    expect(t.audit()).toEqual([])
+  })
+
   it("updates the store-wide setting and audits the signed-in admin", async () => {
     const t = await setup()
     const ownerId = t.h.sqlite.write
