@@ -6,10 +6,12 @@ describe("plain", () => {
   it.each([
     ["<b>Nice</b> fit", "Nice fit"],
     ["<<b>script>x<</b>/script>", "x"],
-    // Leftover `>` is plain text; no tag survives.
-    ["<scr<b>ipt>alert(1)</scr</b>ipt>", "ipt>alert(1)ipt>"],
-    ["ok <img src=x onerror=alert(1)", "ok"],
-    ["ok <img src=x onerror=alert(1)//", "ok"],
+    ["<scr<b>ipt>alert(1)</scr</b>ipt>", "alert(1)"],
+    // An unterminated opener is inert text; consumers escape it on output.
+    ["ok <img src=x onerror=alert(1)", "ok <img src=x onerror=alert(1)"],
+    ["line<br/>break<br />", "linebreak"],
+    ["if a<b then it works", "if a<b then it works"],
+    ["x <b and c", "x <b and c"],
     ["<!-- note -->hi", "hi"],
     ["5 < 6 and 7 > 3", "5 < 6 and 7 > 3"],
     ["a <3 b", "a <3 b"],

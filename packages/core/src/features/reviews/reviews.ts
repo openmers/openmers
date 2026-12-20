@@ -85,18 +85,17 @@ export async function liveProductId(
 }
 
 /**
- * Plain text only (§2 "HTML is stripped"); the storefront still escapes on output. Strips until
- * stable so nested pieces like `<<b>script>` cannot reassemble a tag, then drops an unterminated
- * tag opener (`<img onerror=...`). Only `<` followed by a letter, `!`, `/` or `?` starts a tag (as
- * in HTML), so text like "5 < 6 and 7 > 3" stays.
+ * Plain text only (§2 "HTML is stripped"); the storefront still escapes on output. Strips comments
+ * and complete tag shapes until stable so nested pieces like `<<b>script>` cannot reassemble a tag.
+ * Anything else stays text, so "if a<b then" and "5 < 6 and 7 > 3" are kept as written.
  */
 export function plain(value: string): string {
   let out = value
   for (let prev = ""; prev !== out; ) {
     prev = out
-    out = out.replace(/<[a-z!/?][^>]*>/gi, "")
+    out = out.replace(/<!--[\s\S]*?-->|<\/?[a-z][a-z0-9]*(\s[^<>]*)?\/?>/gi, "")
   }
-  return out.replace(/<[a-z!/?][\s\S]*$/i, "").trim()
+  return out.trim()
 }
 
 function text(value: string | null | undefined, field: string, max: number): string | null {
