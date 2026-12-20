@@ -1,5 +1,6 @@
 import { products, productTranslations, productVariants } from "@openmers/db"
 import { and, eq, isNull } from "drizzle-orm"
+import { assertExtensionFields } from "../products/assertExtensionFields"
 import { loadProductFacetValueRefs } from "../products/facetValues"
 import { resolveUpdateTranslations } from "../products/resolveSlug"
 import type {
@@ -181,6 +182,8 @@ function mergeTranslations(
 
 export async function planUpdate(ctx: CatalogCtx, row: LoadedProduct, entry: CreateProductInput) {
   const patch = patchOf(entry)
+  // Same refusal as the write, so the preview reports it too.
+  assertExtensionFields(patch)
   const stored = await loadTranslations(ctx, row.id)
   const translations = (await resolveUpdateTranslations(
     ctx.platform.db,

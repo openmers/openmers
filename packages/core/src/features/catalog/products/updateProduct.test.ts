@@ -74,4 +74,32 @@ describe("updateProduct translations", () => {
     })
     expect(description()).toBe(stored)
   })
+
+  it("accepts custom fields under the limit and rejects oversized ones and metadata", async () => {
+    const h = await prepare()
+    const base = {
+      translations: [{ lang: "en", name: "Shirt", slug: "shirt" }],
+      variants: [{ sku: "SH-1", taxCategoryCode: "standard" }],
+    }
+    const big = { note: "x".repeat(3 * 1024) }
+    const huge = { note: "x".repeat(17 * 1024) }
+    await expect(createProduct(h.ctx, { ...base, customFields: huge })).rejects.toThrow(
+      "customFields:",
+    )
+    await expect(createProduct(h.ctx, { ...base, metadata: big })).rejects.toThrow("metadata:")
+    expect(h.conn.prepare("SELECT count(*) FROM products").pluck().get()).toBe(0)
+
+    const created = await createProduct(h.ctx, { ...base, customFields: { color: "red" } })
+    expect(h.conn.prepare("SELECT custom_fields FROM products").pluck().get()).toBe(
+      '{"color":"red"}',
+    )
+    await expect(
+      updateProduct(h.ctx, {
+        publicId: created.publicId,
+        version: created.version,
+        patch: { privateMetadata: big },
+      }),
+    ).rejects.toThrow("privateMetadata:")
+    expect(h.conn.prepare("SELECT private_metadata FROM products").pluck().get()).toBeNull()
+  })
 })

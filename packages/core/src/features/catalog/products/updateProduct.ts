@@ -8,6 +8,7 @@ import {
 } from "../../../platform"
 import { auditStatement } from "../../audit"
 import { enqueueStatement } from "../../outbox"
+import { assertExtensionFields } from "./assertExtensionFields"
 import {
   productAttachedFacetValueIds,
   replaceProductFacetValues,
@@ -89,6 +90,7 @@ export async function updateProduct(
 ): Promise<{ publicId: string; version: number }> {
   const p = ctx.platform
   if (input.translations) assertUniqueLangs(input.translations)
+  assertExtensionFields(input.patch)
   const next = input.version + 1
   const guard = productVersionGuard(input.publicId, input.version)
   const patch = productPatch(input.patch)

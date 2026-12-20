@@ -225,4 +225,22 @@ describe("upsertMany", () => {
     await expect(upsertMany(ctx, many)).rejects.toMatchObject({ code: "INVALID_INPUT" })
     expect(rows("products")).toBe(0)
   })
+
+  it("reports invalid custom fields and metadata per entry, on create and on update", async () => {
+    const { ctx, rows } = await prepare()
+    await upsertMany(ctx, [entry("Alpha", "alpha", "SKU-A")])
+    const big = { note: "x".repeat(17 * 1024) }
+
+    const results = await upsertMany(ctx, [
+      entry("Bravo", "bravo", "SKU-B", { customFields: big }),
+      entry("Alpha", "alpha", "SKU-A", { metadata: big }),
+    ])
+    expect(statuses(results)).toEqual(["INVALID_INPUT", "INVALID_INPUT"])
+    expect(rows("products")).toBe(1)
+
+    const valid = await upsertMany(ctx, [
+      entry("Bravo", "bravo", "SKU-B", { customFields: { color: "red" } }),
+    ])
+    expect(statuses(valid)).toEqual(["created"])
+  })
 })

@@ -3,6 +3,7 @@ import type { AtomicStatement } from "../../../platform"
 import { auditStatement } from "../../audit"
 import { insertWithPublicId, newPublicId, PUBLIC_ID_PREFIXES } from "../../ids"
 import { enqueueStatement } from "../../outbox"
+import { assertExtensionFields } from "./assertExtensionFields"
 import { assertHasVariant } from "./assertHasVariant"
 import { assertOptionCombinations } from "./assertOptionCombinations"
 import { optionRows, translationRows, variantRows } from "./createProductRows"
@@ -36,6 +37,7 @@ export async function createProduct(
   const p = ctx.platform
   assertHasVariant(input.variants)
   assertUniqueLangs(input.translations)
+  assertExtensionFields(input)
   const options = input.options ?? []
   assertOptionCombinations(options, input.variants)
   for (const variant of input.variants) assertUniqueOptionValues(variant.optionValues)
