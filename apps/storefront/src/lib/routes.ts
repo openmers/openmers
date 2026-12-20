@@ -140,7 +140,9 @@ export function parsePath(pathname: string, options: PathOptions): ParsedPath {
     // A section name from another language: 301 to the localized path.
     const other = sectionAcrossLanguages(rest[0] as string)
     if (!other) return null
-    const slug = rest.length > 1 ? decode(rest.slice(1).join("/")) : null
+    if (rest.length === 1)
+      return { redirect: buildPath({ lang, section: other }, options.defaultLang) }
+    const slug = decode(rest.slice(1).join("/"))
     if (slug === null) return null
     return { redirect: buildPath({ lang, section: other, slug }, options.defaultLang) }
   }

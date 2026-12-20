@@ -94,6 +94,8 @@ describe("parsePath", () => {
     expect(parsePath("/collections/x", trDefault)).toEqual({
       redirect: "/koleksiyonlar/x",
     })
+    expect(parsePath("/cart", trDefault)).toEqual({ redirect: "/sepet" })
+    expect(parsePath("/en/sepet", trDefault)).toEqual({ redirect: "/en/cart" })
   })
 
   it("returns null for a language not offered by the channel and unknown sections", () => {
