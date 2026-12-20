@@ -9,7 +9,7 @@ import {
 } from "@openmers/core"
 import { runApprovedTool } from "../../features/agent/tools/registry"
 import type { ApiContext } from "../../rpc/base"
-import { agentToolList, invokerFor, ownSession, startLoop } from "./support"
+import { invokerFor, ownSession, sessionToolList, startLoop } from "./support"
 
 /**
  * Approves or rejects one parked call. The status flips conditionally so a double click cannot run the
@@ -45,10 +45,12 @@ export async function approve(
     if (!decided) {
       throw new RpcError("CONFLICT", { message: "this call is not waiting for approval" })
     }
+    // A tool outside the run agent's list fails as unknown instead of running.
+    const tools = await sessionToolList(context, session.id)
     let content: unknown
     if (input.decision === "approve") {
       const result = await runApprovedTool(
-        agentToolList(),
+        tools,
         invokerFor(context),
         call.name,
         call.input,
@@ -87,7 +89,7 @@ export async function approve(
       )
     } else {
       resumed = true
-      startLoop(context, held, agent)
+      startLoop(context, held, agent, tools)
     }
   } catch (error) {
     if (!resumed) {

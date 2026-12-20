@@ -14,6 +14,7 @@ export {
   type AgentRunStatus,
   type AgentRunTrigger,
   findAgentRowById,
+  findAgentRowBySessionId,
   findAgentRun,
   listAgentRuns,
   listDueCronAgents,

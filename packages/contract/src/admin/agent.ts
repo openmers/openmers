@@ -190,7 +190,7 @@ export const adminAgentUsageSetLimit = adminProcedure("settings:write")
   .meta(
     agentTool({
       name: "agent_usage_set_limit",
-      risk: "write",
+      risk: "money",
       summary: "Set the channel's daily agent token limit (0 = unlimited).",
     }),
   )

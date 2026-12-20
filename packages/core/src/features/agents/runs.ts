@@ -122,6 +122,20 @@ export async function findAgentRowById(
   return row ?? null
 }
 
+/** The agent whose run owns this session, or null for a plain chat session. */
+export async function findAgentRowBySessionId(
+  p: Pick<Platform, "db">,
+  sessionId: number,
+): Promise<AgentRow | null> {
+  const [row] = await p.db
+    .select({ agent: agents })
+    .from(agentRuns)
+    .innerJoin(agents, eq(agents.id, agentRuns.agentId))
+    .where(eq(agentRuns.sessionId, sessionId))
+    .limit(1)
+  return row?.agent ?? null
+}
+
 /** Enabled cron agents whose expression matches the current UTC minute. */
 export async function listDueCronAgents(p: Pick<Platform, "db">, now: number): Promise<AgentRow[]> {
   const rows = await p.db

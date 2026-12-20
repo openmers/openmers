@@ -32,7 +32,7 @@ import { auditActorOf } from "../auditActor"
 import { approve } from "./approve"
 import { listDrafts, listRecoverableDrafts, publishDrafts, recoverDraft } from "./drafts"
 import { streamEvents } from "./events"
-import { adminId, invokerFor, ownSession, startLoop } from "./support"
+import { adminId, invokerFor, ownSession, sessionToolList, startLoop } from "./support"
 
 const agent = contract.admin.agent
 const status = guardOf(agent.status)
@@ -119,6 +119,7 @@ export const agentRoutes = new Hono<RpcEnv>()
     if (session.status === "awaiting_approval") {
       throw new RpcError("CONFLICT", { message: "approve or reject the pending action first" })
     }
+    const tools = await sessionToolList(context, session.id)
     const held = { sessionId: session.id, token: crypto.randomUUID() }
     if (
       !(await lockAgentSession(context.platform, { id: session.id, token: held.token }, Date.now()))
@@ -148,7 +149,7 @@ export const agentRoutes = new Hono<RpcEnv>()
     }
     const content = { role: "user", content: text }
     await appendAgentMessage(context.platform, held, { role: "user", content }, Date.now())
-    startLoop(context, held, runtime)
+    startLoop(context, held, runtime, tools)
     return c.json({ ok: true as const }, 200)
   })
   .post("/events", events.guard, events.input, async (c) => {
