@@ -11,6 +11,9 @@ export type SettleSnapshot = {
   companyId: number | null
   lines: (TotalsLine & {
     variantPublicId?: string
+    /** Absent on snapshots written before bundles reached checkout: the variant itself, factor read live. */
+    baseVariantId?: number | null
+    unitFactor?: number
     personalization: Record<string, unknown> | null
   })[]
   shipping: Omit<ShippingTotals, "options">

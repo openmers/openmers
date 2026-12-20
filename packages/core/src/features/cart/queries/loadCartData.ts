@@ -53,6 +53,8 @@ function mapLine(r: Record<string, unknown>): CartLineData {
     taxCategoryId: Number(r.tax_category_id),
     physical: r.fulfillment_type === "physical",
     trackInventory: Number(r.track_inventory) === 1,
+    baseVariantId: num(r.base_variant_id),
+    unitFactor: Number(r.unit_factor) || 1,
     weight: num(r.weight),
     length: num(r.length),
     width: num(r.width),
@@ -79,7 +81,8 @@ export async function loadCartData(
   const [cartRows = [], lineRows = [], channelRows = []] = await p.batch([
     sqlStatement(sql`SELECT * FROM "carts" WHERE "public_id" = ${input.cartPublicId}`),
     sqlStatement(sql`SELECT l.*, v."public_id" AS variant_public_id, v."product_id",
-        v."tax_category_id", v."fulfillment_type", v."track_inventory", v."weight", v."length",
+        v."tax_category_id", v."fulfillment_type", v."track_inventory", v."base_variant_id",
+        v."unit_factor", v."weight", v."length",
         v."width", v."height", v."min_order_qty", v."personalization" AS vp,
         p."personalization" AS pp,
         coalesce((SELECT t."name" FROM "product_translations" t
@@ -117,7 +120,10 @@ export async function loadCartData(
     }
   }
 
-  const variantIds = [...new Set(lines.map((l) => l.variantId))]
+  // Base variants too: bundle/pack stock lives on the base (pickup eligibility reads it).
+  const variantIds = [
+    ...new Set(lines.flatMap((l) => [l.variantId, l.baseVariantId ?? l.variantId])),
+  ]
   const chunks = chunked(variantIds)
   const idList = (chunk: number[]) =>
     sql.join(

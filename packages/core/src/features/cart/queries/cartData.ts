@@ -42,6 +42,9 @@ export type CartLineData = {
   taxCategoryId: number
   physical: boolean
   trackInventory: boolean
+  /** A bundle/pack sells from this variant's stock, `unitFactor` units per item. */
+  baseVariantId?: number | null
+  unitFactor?: number
   weight: number | null
   length: number | null
   width: number | null

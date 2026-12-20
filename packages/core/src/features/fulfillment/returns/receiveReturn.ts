@@ -32,8 +32,10 @@ type LineStock = {
 export async function receiveReturn(ctx: ReturnCtx, input: ReceiveReturnInput): Promise<void> {
   const ret = await loadReturn(ctx, input.returnPublicId)
   const [rows = []] = await ctx.platform.batch([
-    sqlStatement(sql`SELECT "id", "public_id", "variant_id", "location_id", "quantity",
-        "stock_units" FROM "order_lines" WHERE "order_id" = ${ret.orderId}`),
+    // `variant_id` is the stock row's variant: a bundle line restocks its base variant
+    sqlStatement(sql`SELECT l."id", l."public_id", l."location_id", l."quantity", l."stock_units",
+        coalesce((SELECT "base_variant_id" FROM "product_variants" WHERE "id" = l."variant_id"),
+          l."variant_id") AS "variant_id" FROM "order_lines" l WHERE l."order_id" = ${ret.orderId}`),
   ])
   // runs before this return's own state update, so it is counted by id
   const completes = sql`NOT EXISTS (SELECT 1 FROM "order_lines" l

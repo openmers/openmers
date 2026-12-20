@@ -138,3 +138,46 @@ it("loads variant collection memberships so collection-filtered promotions apply
     db.close()
   }
 })
+
+it("loads a pack's base variant and its stock", async () => {
+  const db = openTestDb()
+  try {
+    seed(db)
+    const run = (sql: string, ...args: unknown[]) =>
+      Number(db.prepare(sql).run(...args).lastInsertRowid)
+    const base = run(
+      `INSERT INTO product_variants (public_id, product_id, sku, tax_category_id, created_at,
+         updated_at) VALUES ('var_0', 1, 'PEN-0', 1, ?, ?)`,
+      NOW,
+      NOW,
+    )
+    db.prepare(
+      "UPDATE product_variants SET base_variant_id = ?, unit_factor = 2 WHERE public_id = 'var_1'",
+    ).run(base)
+    const loc = run(
+      "INSERT INTO stock_locations (public_id, name, created_at, updated_at) VALUES ('loc_1', 'Main', ?, ?)",
+      NOW,
+      NOW,
+    )
+    run(
+      `INSERT INTO channel_stock_locations (channel_id, location_id, priority, created_at,
+         updated_at) VALUES (1, ?, 0, ?, ?)`,
+      loc,
+      NOW,
+      NOW,
+    )
+    run(
+      `INSERT INTO stock_levels (variant_id, location_id, on_hand, created_at, updated_at)
+       VALUES (?, ?, 4, ?, ?)`,
+      base,
+      loc,
+      NOW,
+      NOW,
+    )
+    const data = await loadCartData(sqlitePlatform(db), { cartPublicId: "cart_1", lang: "en" })
+    expect(data?.lines[0]).toMatchObject({ baseVariantId: base, unitFactor: 2 })
+    expect(data?.stock).toEqual([{ variantId: base, locationId: loc, sellable: 4, priority: 0 }])
+  } finally {
+    db.close()
+  }
+})

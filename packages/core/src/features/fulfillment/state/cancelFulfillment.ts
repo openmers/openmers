@@ -23,8 +23,10 @@ export async function cancelFulfillment(
 ): Promise<void> {
   const fulfillment = await loadFulfillment(ctx, input.fulfillmentPublicId)
   const [lines = []] = await ctx.platform.batch([
-    sqlStatement(sql`SELECT fl."quantity", l."variant_id", l."location_id", l."quantity" AS "ordered",
-        l."stock_units" FROM "fulfillment_lines" fl
+    // `variant_id` is the stock row's variant: a bundle line restores its base variant's stock
+    sqlStatement(sql`SELECT fl."quantity", l."location_id", l."quantity" AS "ordered",
+        l."stock_units", coalesce((SELECT "base_variant_id" FROM "product_variants" WHERE "id" = l."variant_id"),
+          l."variant_id") AS "variant_id" FROM "fulfillment_lines" fl
       JOIN "order_lines" l ON l."id" = fl."order_line_id"
       WHERE fl."fulfillment_id" = ${fulfillment.id}`),
   ])

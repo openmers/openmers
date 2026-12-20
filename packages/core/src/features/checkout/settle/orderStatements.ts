@@ -53,7 +53,8 @@ export function orderChildStatements(
     const name = sql`coalesce((SELECT t."name" FROM "product_translations" t
       WHERE t."product_id" = ${variant(l.variantId, "product_id")} AND t."channel_id" IS NULL
       ORDER BY t."lang" = ${lang} DESC, t."id" LIMIT 1), ${variant(l.variantId, "sku")})`
-    const at = snap.allocation.find((a) => a.variantId === l.variantId)
+    // the allocation is keyed by stock row: a bundle's is its base variant's
+    const at = snap.allocation.find((a) => a.variantId === (l.baseVariantId ?? l.variantId))
     out.push(
       guardedInsertStatement(
         orderLines,
@@ -68,7 +69,11 @@ export function orderChildStatements(
           baseUnitPrice: l.baseUnitPrice,
           surcharge: l.surcharge,
           quantity: l.quantity,
-          stockUnits: sql`${l.quantity} * ${variant(l.variantId, "unit_factor")}`,
+          // the factor the allocation reserved with, so releases and commits match it
+          stockUnits:
+            l.unitFactor === undefined
+              ? sql`${l.quantity} * ${variant(l.variantId, "unit_factor")}`
+              : l.quantity * l.unitFactor,
           locationId: at?.locationId ?? null,
           personalization: l.personalization ?? undefined,
           fulfillmentType: variant(l.variantId, "fulfillment_type"),

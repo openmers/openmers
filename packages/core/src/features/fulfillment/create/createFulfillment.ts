@@ -67,7 +67,10 @@ export async function createFulfillment(
   const [orderRows = [], lineRows = []] = await ctx.platform.batch([
     sqlStatement(sql`SELECT "orders"."id", "orders"."state", "orders"."payment_status",
         "orders"."reservation_id" FROM "orders" WHERE ${where ?? sql`1 = 1`}`),
-    sqlStatement(sql`SELECT l."id", l."public_id", l."variant_id", l."location_id", l."quantity",
+    // `variant_id` is the stock row's variant: a bundle line moves its base variant's stock
+    sqlStatement(sql`SELECT l."id", l."public_id", l."location_id", l."quantity",
+        coalesce((SELECT "base_variant_id" FROM "product_variants" WHERE "id" = l."variant_id"),
+          l."variant_id") AS "variant_id",
         l."stock_units", l."fulfillment_type",
         coalesce((SELECT sum(fl."quantity") FROM "fulfillment_lines" fl
           JOIN "fulfillments" f ON f."id" = fl."fulfillment_id"

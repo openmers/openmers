@@ -35,4 +35,15 @@ describe("pickupEligible", () => {
   it("fails when stock is short by one", () => {
     expect(pickupEligible({ pickupLocationId: 5 }, [line(1, 4)], stockAt)).toBe(false)
   })
+
+  it("reads packs from the base variant, summing every line on the same base", () => {
+    const pack = { ...line(7, 1), baseVariantId: 1, unitFactor: 2 }
+    expect(pickupEligible({ pickupLocationId: 5 }, [pack, line(1, 1)], stockAt)).toBe(true)
+    expect(pickupEligible({ pickupLocationId: 5 }, [pack, line(1, 2)], stockAt)).toBe(false)
+  })
+
+  it("accepts untracked variants without stock rows", () => {
+    const untracked = { ...line(9, 50), trackInventory: false }
+    expect(pickupEligible({ pickupLocationId: 5 }, [untracked], stockAt)).toBe(true)
+  })
 })

@@ -22,6 +22,11 @@ export type ShipLine = {
   variantId: number
   quantity: number
   physical: boolean
+  /** Stock source of a bundle/pack and units per item; absent means the variant itself, 1. */
+  baseVariantId?: number | null
+  unitFactor?: number
+  /** `false`: untracked, always available; absent means tracked. */
+  trackInventory?: boolean
   weight: number | null
   length: number | null
   width: number | null
