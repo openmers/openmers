@@ -13,12 +13,16 @@ import type { ContentfulStatusCode } from "hono/utils/http-status"
 import type { CommerceConfigSource } from "../../commerce/config"
 import type { AppEnv } from "../../http/env"
 import { apiError } from "../../http/errors"
+import { clientOf } from "../../middleware/rateLimit"
 
 export type WebhookRouteOptions = {
   platform: Platform
   commerce: CommerceConfigSource
   now?: () => number
   log?: (message: string, error: unknown) => void
+  /** Same client resolution as the rate limit middleware. */
+  behindCloudflare?: boolean
+  isProxy?: (address: string) => boolean
 }
 
 type Answer = [ContentfulStatusCode, "INVALID_INPUT" | "CONFLICT" | "NOT_FOUND" | "INTERNAL"]
@@ -92,9 +96,39 @@ async function browserReturn(
 }
 
 /**
+ * The browser return is unsigned, so it gets the per-client budget the `/hooks/` exemption skips.
+ * `null` lets the request through; a limiter error fails open like the middleware.
+ */
+async function returnLimited(
+  c: Context<AppEnv>,
+  opts: WebhookRouteOptions,
+  code: string,
+  log: Log,
+): Promise<Response | null> {
+  const env = c.env as { incoming?: { socket?: { remoteAddress?: string } } } | undefined
+  const client = clientOf(
+    (n) => c.req.header(n),
+    env?.incoming?.socket?.remoteAddress,
+    opts.behindCloudflare,
+    opts.isProxy,
+  )
+  try {
+    const result = await opts.platform.rateLimit(`hooks:return:${code}:${client}`)
+    if (result.ok) return null
+    const res = apiError(c, 429, "RATE_LIMITED")
+    res.headers.set("Retry-After", String(Math.max(1, Math.ceil(result.retryAfter ?? 60))))
+    return res
+  } catch (error) {
+    log(`payment browser return ${code} rate limit failed`, error)
+    return null
+  }
+}
+
+/**
  * `POST /hooks/payments/:method`, the single webhook route (22.9): it never knows the provider;
  * the method's handler verifies and normalizes. CSRF and rate limiting skip `/hooks/` (the
- * signature is the check). An unknown or disabled method is 404; internal errors never leak.
+ * signature is the check); the unsigned browser return is limited here. An unknown or disabled
+ * method is 404; internal errors never leak.
  * A hosted page's browser return is detected by the handler (`browserReturn`) before the signed
  * webhook flow, so the two never mix.
  */
@@ -108,7 +142,10 @@ export function paymentWebhook(opts: WebhookRouteOptions) {
     const body = await c.req.text()
     const headers = c.req.raw.headers
     const reference = method.handler.browserReturn?.({ body, headers }) ?? null
-    if (reference !== null) return browserReturn(c, opts, method, reference, now, log)
+    if (reference !== null) {
+      const limited = await returnLimited(c, opts, method.code, log)
+      return limited ?? browserReturn(c, opts, method, reference, now, log)
+    }
     try {
       await handleWebhook({ platform: opts.platform, now }, { method, request: { body, headers } })
       return c.json({ ok: true })

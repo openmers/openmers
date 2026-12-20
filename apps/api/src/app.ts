@@ -209,7 +209,14 @@ export function createApp(opts: AppOptions): Hono<AppEnv> {
 
   app.post(
     "/hooks/payments/:method",
-    paymentWebhook({ platform: opts.platform, commerce, now: opts.now, log }),
+    paymentWebhook({
+      platform: opts.platform,
+      commerce,
+      now: opts.now,
+      log,
+      behindCloudflare: opts.behindCloudflare,
+      isProxy: opts.isProxy,
+    }),
   )
 
   app.all("/api/openapi.json", (c) => c.json(restOpenApi()))
