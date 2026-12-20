@@ -26,7 +26,7 @@ function requestTable(rows: readonly Row[]): string {
 function holdsSql(req: string): SQL {
   return sql`NOT EXISTS (SELECT 1 FROM ${sql.raw(req)} AS req
     LEFT JOIN "stock_levels" s ON s."variant_id" = req.variant_id AND s."location_id" = req.location_id
-    WHERE s."variant_id" IS NULL OR s."reserved" < req.n)`
+    WHERE s."variant_id" IS NULL OR s."reserved" < req.n OR s."on_hand" < req.n)`
 }
 
 /** Whether every level still holds what the shipment commits; `undefined` when nothing is committed. */
