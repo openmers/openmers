@@ -10,9 +10,11 @@ import {
   customers,
   customerTags,
   digitalEntitlements,
+  giftCards,
   orders,
   promotionUsage,
   sessions,
+  storeCreditEntries,
   users,
 } from "@openmers/db"
 import { and, eq, inArray, type SQL, sql } from "drizzle-orm"
@@ -82,6 +84,17 @@ export function repointStatements(db: Db, ids: MergeIds, ok: SQL): AtomicStateme
       .update(promotionUsage)
       .set({ customerId: keepId })
       .where(and(eq(promotionUsage.customerId, mergeId), ok))
+      .toSQL(),
+    // The ledger is append-only and balances are per-currency sums, so moving rows adds both balances.
+    db
+      .update(storeCreditEntries)
+      .set({ customerId: keepId })
+      .where(and(eq(storeCreditEntries.customerId, mergeId), ok))
+      .toSQL(),
+    db
+      .update(giftCards)
+      .set({ redeemedByCustomerId: keepId })
+      .where(and(eq(giftCards.redeemedByCustomerId, mergeId), ok))
       .toSQL(),
   ]
 }
