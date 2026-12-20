@@ -1,6 +1,7 @@
 import { type SQL, sql } from "drizzle-orm"
 import { type AtomicStatement, affected, sqlStatement } from "../../../platform"
 import { ownedMedia } from "../../media"
+import { CART_TTL_MS } from "../carts/carts"
 import { effectiveDefinition } from "../personalization/schema"
 import { validatePersonalization } from "../personalization/validate"
 import { type CartCtx, CartError } from "../types"
@@ -90,9 +91,13 @@ export const cartGuard = (cart: CartState): SQL =>
   sql`EXISTS (SELECT 1 FROM "carts" WHERE "id" = ${cart.id} AND "version" = ${cart.version}
     AND "status" = 'active')`
 
-/** Last statement: `version + 1`; placed last because line statements check the same version. */
+/**
+ * Last statement: `version + 1` and a fresh `expires_at` (a cart in use is not abandoned); placed
+ * last because line statements check the same version.
+ */
 export function bumpVersion(cart: CartState, now: number): AtomicStatement {
-  return sqlStatement(sql`UPDATE "carts" SET "version" = "version" + 1, "updated_at" = ${now}
+  return sqlStatement(sql`UPDATE "carts" SET "version" = "version" + 1, "updated_at" = ${now},
+      "expires_at" = ${now + CART_TTL_MS}
     WHERE "id" = ${cart.id} AND "version" = ${cart.version} AND "status" = 'active'`)
 }
 

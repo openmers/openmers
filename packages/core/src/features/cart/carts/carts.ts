@@ -40,7 +40,7 @@ export async function adoptCart(
 ): Promise<boolean> {
   const result = await ctx.platform.atomic([
     sqlStatement(sql`UPDATE "carts" SET "customer_id" = ${input.customerId},
-        "version" = "version" + 1, "updated_at" = ${ctx.now}
+        "version" = "version" + 1, "updated_at" = ${ctx.now}, "expires_at" = ${ctx.now + CART_TTL_MS}
       WHERE "public_id" = ${input.cartPublicId} AND "customer_id" IS NULL AND "status" = 'active'`),
   ])
   return affected(result, 0)
@@ -67,7 +67,7 @@ export async function setEmptyCartCurrency(
 ): Promise<boolean> {
   const result = await ctx.platform.atomic([
     sqlStatement(sql`UPDATE "carts" SET "currency" = ${input.currency},
-        "version" = "version" + 1, "updated_at" = ${ctx.now}
+        "version" = "version" + 1, "updated_at" = ${ctx.now}, "expires_at" = ${ctx.now + CART_TTL_MS}
       WHERE "public_id" = ${input.cartPublicId} AND "status" = 'active'
         AND "currency" <> ${input.currency}
         AND NOT EXISTS (SELECT 1 FROM "cart_lines" WHERE "cart_lines"."cart_id" = "carts"."id")`),
@@ -111,7 +111,12 @@ export async function updateCart(
   ].filter((s) => s !== false)
   const result = await ctx.platform.atomic([
     sqlStatement(sql`UPDATE "carts" SET ${sql.join(
-      [...sets, sql`"version" = "version" + 1`, sql`"updated_at" = ${ctx.now}`],
+      [
+        ...sets,
+        sql`"version" = "version" + 1`,
+        sql`"updated_at" = ${ctx.now}`,
+        sql`"expires_at" = ${ctx.now + CART_TTL_MS}`,
+      ],
       sql`, `,
     )} WHERE "public_id" = ${input.cartPublicId} AND "version" = ${version}
       AND "status" = 'active'`),
