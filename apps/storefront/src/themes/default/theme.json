@@ -1,0 +1,7 @@
+{
+  "id": "openmers.default",
+  "name": "Default",
+  "version": "1.0.0",
+  "engine": "^1.0.0",
+  "supports": { "b2b": true, "blog": true }
+}

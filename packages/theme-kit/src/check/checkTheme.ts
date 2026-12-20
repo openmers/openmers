@@ -1,3 +1,5 @@
+import { checkDependencies } from "./checkDependencies"
+import { checkManifest } from "./checkManifest"
 import { FORBIDDEN_PATTERNS } from "./forbiddenPatterns"
 
 export type ThemeFile = { path: string; content: string }
@@ -5,7 +7,10 @@ export type ThemeProblem = { path: string; line: number; rule: string }
 
 const SOURCE = /\.(?:[cm]?[jt]sx?|astro|svelte)$/
 
-/** Static scan of a theme's source files; returns every forbidden pattern hit with its line. */
+/**
+ * Static check of a theme tree (paths relative to the theme root): every forbidden pattern hit in
+ * source files, then the `theme.json` manifest and the `package.json` dependency allowlist.
+ */
 export function checkTheme(files: readonly ThemeFile[]): ThemeProblem[] {
   const problems: ThemeProblem[] = []
   for (const file of files) {
@@ -16,5 +21,5 @@ export function checkTheme(files: readonly ThemeFile[]): ThemeProblem[] {
       }
     })
   }
-  return problems
+  return [...problems, ...checkManifest(files), ...checkDependencies(files)]
 }
