@@ -123,6 +123,35 @@ describe("store credit", () => {
     expect(audits).toBe(2)
   })
 
+  it("returns and audits the balance after the write when another entry lands first", async () => {
+    const s = await setup()
+    await adjustStoreCredit(s.p, input(s, 1000))
+    const racing: typeof s.p = {
+      ...s.p,
+      atomic: async (statements) => {
+        // a concurrent grant between the balance read and the guarded insert
+        s.conn
+          .prepare(
+            `INSERT INTO store_credit_entries (public_id, channel_id, customer_id, amount,
+               currency, reason, created_at) VALUES ('scr_race', ?, ?, 300, 'USD', 'Race', ?)`,
+          )
+          .run(s.channelId, s.customer.id, NOW)
+        return s.p.atomic(statements)
+      },
+    }
+    const result = await adjustStoreCredit(racing, input(s, -200, "Debit"))
+    const ledger = await getBalance(s.p, s.customer.id, "USD")
+    expect(ledger).toBe(1100)
+    expect(result.balance).toBe(ledger)
+    const after = JSON.parse(
+      s.conn
+        .prepare("SELECT after FROM audit_log WHERE action = ? ORDER BY seq DESC LIMIT 1")
+        .pluck()
+        .get("customers:credit.adjust") as string,
+    )
+    expect(after).toMatchObject({ amount: -200, reason: "Debit", balance: 1100 })
+  })
+
   it("writes an audit row and rejects unknown customers", async () => {
     const s = await setup()
     await adjustStoreCredit(s.p, input(s, 250))

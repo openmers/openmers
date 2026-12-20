@@ -2,9 +2,9 @@ import { storeCreditEntries } from "@openmers/db"
 import { sql } from "drizzle-orm"
 import { ANONYMOUS_ACTOR, type CtxActor } from "../../ctx"
 import { affected, guardedInsertStatement, type Platform, sqlStatement } from "../../platform"
-import { auditStatement } from "../audit"
 import { auditActorOf } from "../customers/account/auditActor"
 import { newPublicId, PUBLIC_ID_PREFIXES, parsePublicId } from "../ids"
+import { balanceAuditStatement } from "./balanceAudit"
 
 export const ORDER_CREDIT_RESTORE_REASONS = ["Order cancelled", "Order refunded"] as const
 export type OrderCreditRestoreReason = (typeof ORDER_CREDIT_RESTORE_REASONS)[number]
@@ -47,9 +47,7 @@ export async function restoreOrderCredit(
         (SELECT coalesce(sum(e."amount"), 0) FROM "store_credit_entries" e
           WHERE e."order_id" = o."id"
             AND e."reason" IN (${ORDER_CREDIT_RESTORE_REASONS[0]}, ${ORDER_CREDIT_RESTORE_REASONS[1]})) AS "restored",
-        EXISTS (SELECT 1 FROM "store_credit_entries" e WHERE ${once}) AS "has_reason",
-        (SELECT coalesce(sum(e."amount"), 0) FROM "store_credit_entries" e
-          WHERE e."customer_id" = s."customer_id" AND e."currency" = s."currency") AS "balance"
+        EXISTS (SELECT 1 FROM "store_credit_entries" e WHERE ${once}) AS "has_reason"
       FROM "orders" o
       JOIN (SELECT "customer_id", "channel_id", "currency", sum(-"amount") AS "spent"
         FROM "store_credit_entries" WHERE "order_id" = ${input.orderId} AND "amount" < 0
@@ -93,8 +91,7 @@ export async function restoreOrderCredit(
       },
       guard,
     ),
-    auditStatement(
-      platform.db,
+    balanceAuditStatement(
       {
         actor: auditActorOf(actor),
         action: "customers:credit.adjust",
@@ -105,12 +102,12 @@ export async function restoreOrderCredit(
           entry: publicId,
           amount,
           reason: input.reason,
-          balance: Number(row.balance) + amount,
         },
         requestId: input.requestId,
       },
       now,
       auditGuard,
+      { customerId: Number(row.customer_id), currency: String(row.currency) },
     ),
   ])
   if (affected(result, 0)) return { restored: amount, entryPublicId: publicId }

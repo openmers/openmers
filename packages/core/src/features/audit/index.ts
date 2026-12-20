@@ -24,7 +24,7 @@ export {
   type ReadArchive,
   readArchiveObject,
 } from "./archive"
-export { auditStatement } from "./auditStatement"
+export { auditStatement, auditValues } from "./auditStatement"
 export {
   type AuditRow,
   auditRowHash,

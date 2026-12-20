@@ -2,9 +2,10 @@ import { storeCreditEntries } from "@openmers/db"
 import { sql } from "drizzle-orm"
 import { ANONYMOUS_ACTOR, type CtxActor } from "../../ctx"
 import { guardedInsertStatement, type Platform, sqlStatement } from "../../platform"
-import { auditStatement } from "../audit"
+import { newAuditPublicId } from "../audit"
 import { auditActorOf } from "../customers/account/auditActor"
 import { newPublicId, PUBLIC_ID_PREFIXES } from "../ids"
+import { balanceAuditStatement } from "./balanceAudit"
 import { getBalance } from "./read"
 import { StoreCreditError } from "./types"
 
@@ -74,9 +75,9 @@ export async function adjustStoreCredit(
   }
   const customerId = Number(customer.id)
 
+  // early refusal only; the guarded insert below is what keeps the balance non-negative
   const current = await getBalance(platform, customerId, input.currency)
-  const balance = current + input.amount
-  if (balance < 0) {
+  if (current + input.amount < 0) {
     throw new StoreCreditError("CONFLICT", "store credit balance cannot go negative")
   }
 
@@ -85,6 +86,7 @@ export async function adjustStoreCredit(
   const guard = sql`COALESCE((SELECT SUM("amount") FROM "store_credit_entries"
       WHERE "customer_id" = ${customerId} AND "currency" = ${input.currency}), 0) + ${input.amount} >= 0`
   const auditGuard = sql`EXISTS (SELECT 1 FROM "store_credit_entries" WHERE "public_id" = ${publicId})`
+  const auditPublicId = newAuditPublicId()
   await platform.atomic([
     guardedInsertStatement(
       storeCreditEntries,
@@ -101,31 +103,35 @@ export async function adjustStoreCredit(
       },
       guard,
     ),
-    auditStatement(
-      platform.db,
+    balanceAuditStatement(
       {
+        publicId: auditPublicId,
         actor: auditActorOf(actor),
         action: "customers:credit.adjust",
         entityType: "customer",
         entityPublicId: input.customerId,
         channelId: input.channelId,
-        after: { entry: publicId, amount: input.amount, reason, balance },
+        after: { entry: publicId, amount: input.amount, reason },
         requestId: input.requestId,
       },
       now,
       auditGuard,
+      { customerId, currency: input.currency },
     ),
   ])
 
   const [rows = []] = await platform.batch([
-    sqlStatement(sql`SELECT "id" FROM "store_credit_entries" WHERE "public_id" = ${publicId}`),
+    // the balance as of this write, recorded by the audit row in the same atomic batch
+    sqlStatement(sql`SELECT e."id", json_extract(a."after", '$.balance') AS "balance"
+      FROM "store_credit_entries" e JOIN "audit_log" a ON a."public_id" = ${auditPublicId}
+      WHERE e."public_id" = ${publicId}`),
   ])
   if (!rows[0]) {
     throw new StoreCreditError("CONFLICT", "store credit balance cannot go negative")
   }
   const id = Number(rows[0].id)
   return {
-    balance,
+    balance: Number(rows[0].balance),
     entry: {
       id,
       publicId,
