@@ -14,7 +14,7 @@ export type ReturnStateInput = {
   /** Stored with a rejection; null clears any earlier value. */
   rejectionReason?: string | null
   /** Statements that must see the pre-state (restock, refund event); bound to `won`. */
-  extra?: (won: SQL) => AtomicStatement[]
+  extra?: (won: SQL) => AtomicStatement[] | Promise<AtomicStatement[]>
 }
 
 /**
@@ -32,7 +32,7 @@ export async function applyReturnState(ctx: ReturnCtx, input: ReturnStateInput):
   const rejection =
     input.to === "rejected" ? sql`, "rejection_reason" = ${input.rejectionReason ?? null}` : sql``
   const stmts: AtomicStatement[] = [
-    ...(input.extra?.(won) ?? []),
+    ...((await input.extra?.(won)) ?? []),
     auditStatement(
       ctx.platform.db,
       {

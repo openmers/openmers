@@ -1,3 +1,4 @@
+import { enqueueWebhookStatements } from "../../apps/webhooks/enqueueWebhook"
 import { enqueueStatement } from "../../outbox"
 import { applyReturnState } from "./applyState"
 import { loadReturn } from "./loadReturn"
@@ -13,17 +14,22 @@ export async function approveReturn(
     ret,
     to: "approved",
     expectShipment: true,
-    extra: (won) => [
-      enqueueStatement(
-        ctx.platform.db,
-        {
-          kind: "event",
-          event: "return.approved",
-          payload: { order: ret.orderPublicId, return: ret.publicId },
-        },
-        ctx.now,
-        won,
-      ),
-    ],
+    extra: async (won) => {
+      const payload = { order: ret.orderPublicId, return: ret.publicId }
+      return [
+        enqueueStatement(
+          ctx.platform.db,
+          { kind: "event", event: "return.approved", payload },
+          ctx.now,
+          won,
+        ),
+        ...(await enqueueWebhookStatements(ctx.platform, {
+          topic: "return.approved",
+          payload,
+          now: ctx.now,
+          when: won,
+        })),
+      ]
+    },
   })
 }

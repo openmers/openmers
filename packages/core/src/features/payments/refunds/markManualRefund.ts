@@ -52,11 +52,11 @@ export async function markManualRefund(
       },
       cap,
     ),
-    ...refundTail(ctx, pay, publicId, mine, [
+    ...(await refundTail(ctx, pay, publicId, mine, [
       sqlStatement(sql`UPDATE "payments"
         SET "external_refunded_amount" = "external_refunded_amount" + ${input.amount},
           "updated_at" = ${ctx.now} WHERE "id" = ${pay.id} AND ${mine}`),
-    ]),
+    ])),
   ]
   const result = await ctx.platform.atomic(stmts)
   if (affected(result, 0)) {

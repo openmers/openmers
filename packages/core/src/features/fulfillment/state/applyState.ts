@@ -11,7 +11,7 @@ export type StateInput = {
   fulfillment: FulfillmentRow
   to: "shipped" | "delivered" | "cancelled"
   /** Statements that must see the pre-state (stock restore); bound to `won`. */
-  extra?: (won: SQL) => AtomicStatement[]
+  extra?: (won: SQL) => AtomicStatement[] | Promise<AtomicStatement[]>
   /** Extra `SET` fragment (carrier, tracking, delivered_at). */
   set?: SQL
   /** Whether the cached order column changes (delivered/cancelled do). */
@@ -31,7 +31,7 @@ export async function applyFulfillmentState(ctx: FulfillmentCtx, input: StateInp
   const won = sql`EXISTS (SELECT 1 FROM "fulfillments" WHERE "public_id" = ${fulfillment.publicId}
     AND "state" = ${fulfillment.state})`
   const stmts: AtomicStatement[] = [
-    ...(input.extra?.(won) ?? []),
+    ...((await input.extra?.(won)) ?? []),
     auditStatement(
       ctx.platform.db,
       {

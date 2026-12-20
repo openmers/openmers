@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm"
+import { enqueueWebhookStatements } from "../../apps/webhooks/enqueueWebhook"
 import { enqueueStatement } from "../../outbox"
 import type { FulfillmentCtx } from "../types"
 import { applyFulfillmentState } from "./applyState"
@@ -18,17 +19,22 @@ export async function markShipped(
     to: "shipped",
     set: sql`${carrier}${tracking}`,
     refresh: false,
-    extra: (won) => [
-      enqueueStatement(
-        ctx.platform.db,
-        {
-          kind: "event",
-          event: "fulfillment.shipped",
-          payload: { order: fulfillment.orderPublicId, fulfillment: fulfillment.publicId },
-        },
-        ctx.now,
-        won,
-      ),
-    ],
+    extra: async (won) => {
+      const payload = { order: fulfillment.orderPublicId, fulfillment: fulfillment.publicId }
+      return [
+        enqueueStatement(
+          ctx.platform.db,
+          { kind: "event", event: "fulfillment.shipped", payload },
+          ctx.now,
+          won,
+        ),
+        ...(await enqueueWebhookStatements(ctx.platform, {
+          topic: "fulfillment.shipped",
+          payload,
+          now: ctx.now,
+          when: won,
+        })),
+      ]
+    },
   })
 }

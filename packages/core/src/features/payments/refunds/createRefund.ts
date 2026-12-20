@@ -101,7 +101,7 @@ export async function createRefund(
   }
   const pending = refundExists(publicId, "pending")
   await ctx.platform.atomic(
-    refundTail(ctx, pay, publicId, pending, [
+    await refundTail(ctx, pay, publicId, pending, [
       sqlStatement(sql`UPDATE "payments" SET "refunded_amount" = "refunded_amount" + ${input.amount},
         "updated_at" = ${ctx.now} WHERE "id" = ${pay.id} AND ${pending}`),
       setState("settled", sql`, "provider_refund_id" = ${result.providerRefundId ?? null}`),

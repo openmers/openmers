@@ -71,7 +71,7 @@ export async function resolveUnknownRefund(
   const settled = sql`${refundExists(refund.publicId, "settled")}
     AND "refunded_amount" = ${pay.providerRefunded}`
   const result = await ctx.platform.atomic(
-    refundTail(ctx, pay, refund.publicId, open, [
+    await refundTail(ctx, pay, refund.publicId, open, [
       setState("settled", totalIs(pay.providerRefunded, covered)),
       sqlStatement(sql`UPDATE "payments" SET "refunded_amount" = "refunded_amount" + ${refund.amount},
         "updated_at" = ${ctx.now} WHERE "id" = ${pay.id} AND ${settled}`),

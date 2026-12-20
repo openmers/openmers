@@ -6,6 +6,7 @@ import {
   type Platform,
   sqlStatement,
 } from "../../../platform"
+import { enqueueWebhookStatements } from "../../apps/webhooks/enqueueWebhook"
 // direct file import: orders/cancel imports the refund ledger (index-to-index cycle)
 import { refreshDerivedState } from "../../orders/derived/refreshDerivedState"
 import { enqueueStatement } from "../../outbox"
@@ -122,24 +123,31 @@ export const refundExists = (publicId: string, state?: string) =>
  * writes (payment update; the guard-flipping statement last), then the cached order payment
  * status (idempotent, after the payment update).
  */
-export function refundTail(
+export async function refundTail(
   ctx: RefundCtx,
   pay: LoadedPayment,
   refundPublicId: string,
   guard: SQL,
   writes: readonly AtomicStatement[],
-): AtomicStatement[] {
+): Promise<AtomicStatement[]> {
+  const payload = { refund: refundPublicId, payment: pay.publicId, order: pay.orderPublicId }
   return [
     enqueueStatement(
       ctx.platform.db,
       {
         kind: "invoice",
         event: "refund.settled",
-        payload: { refund: refundPublicId, payment: pay.publicId, order: pay.orderPublicId },
+        payload,
       },
       ctx.now,
       guard,
     ),
+    ...(await enqueueWebhookStatements(ctx.platform, {
+      topic: "refund.settled",
+      payload,
+      now: ctx.now,
+      when: guard,
+    })),
     ...writes,
     refreshDerivedState(pay.orderId, ctx.now),
   ]

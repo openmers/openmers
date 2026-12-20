@@ -68,11 +68,11 @@ export async function syncRefund(
         },
         pre,
       ),
-      ...refundTail(ctx, pay, publicId, mine, [
+      ...(await refundTail(ctx, pay, publicId, mine, [
         sqlStatement(sql`UPDATE "payments" SET "refunded_amount" = ${d.providerRefunded},
           "updated_at" = ${ctx.now} WHERE "id" = ${pay.id}
           AND "refunded_amount" = ${pay.providerRefunded} AND ${mine}`),
-      ]),
+      ])),
     ]
     const result = await ctx.platform.atomic(stmts)
     if (affected(result, 0)) {

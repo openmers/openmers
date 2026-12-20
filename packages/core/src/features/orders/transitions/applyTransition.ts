@@ -7,6 +7,7 @@ import {
   type Platform,
   sqlStatement,
 } from "../../../platform"
+import { enqueueWebhookStatements } from "../../apps/webhooks/enqueueWebhook"
 import { enqueueStatement } from "../../outbox"
 import { OrderError, type OrderState } from "../types"
 import { completableSql } from "./completionGuard"
@@ -46,6 +47,7 @@ export async function applyTransition(
   const ready = input.when ? sql`${completable} AND (${input.when})` : completable
   const won = sql`EXISTS (SELECT 1 FROM "orders" WHERE "public_id" = ${input.orderPublicId}
     AND "state" = ${input.from}${ready})`
+  const payload = { order: input.orderPublicId, from: input.from, to: input.to }
   const stmts = [
     guardedInsertStatement(
       orderEvents,
@@ -65,11 +67,17 @@ export async function applyTransition(
       {
         kind: "event",
         event: `order.${input.to}`,
-        payload: { order: input.orderPublicId, from: input.from, to: input.to },
+        payload,
       },
       ctx.now,
       won,
     ),
+    ...(await enqueueWebhookStatements(ctx.platform, {
+      topic: `order.${input.to}`,
+      payload,
+      now: ctx.now,
+      when: won,
+    })),
     ...(input.extra?.(won) ?? []),
     sqlStatement(sql`UPDATE "orders" SET "state" = ${input.to}, "updated_at" = ${ctx.now}
       WHERE "public_id" = ${input.orderPublicId} AND "state" = ${input.from}${ready}`),
