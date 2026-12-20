@@ -54,6 +54,12 @@ export async function updatePriceList(
     input.patch.endsAt !== undefined ? sql`${input.patch.endsAt}` : sql`${priceLists.endsAt}`
   const windowOk = sql`(${starts} IS NULL OR ${ends} IS NULL OR ${starts} < ${ends})`
   const guard = priceListGuard(input.publicId, ctx.channel.id, windowOk)
+  // The expiry job only ever sets `expired`; an end moved to the future (or cleared) brings the list back.
+  const endsAt = input.patch.endsAt
+  const reactivate =
+    endsAt === null || (endsAt !== undefined && endsAt > ctx.now)
+      ? { status: "active" as const }
+      : {}
 
   const stmts: AtomicStatement[] = [
     auditStatement(
@@ -72,7 +78,7 @@ export async function updatePriceList(
     ),
     p.db
       .update(priceLists)
-      .set({ ...patch, updatedAt: ctx.now })
+      .set({ ...patch, ...reactivate, updatedAt: ctx.now })
       .where(
         and(
           eq(priceLists.publicId, input.publicId),

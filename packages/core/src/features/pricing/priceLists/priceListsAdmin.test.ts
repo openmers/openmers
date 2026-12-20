@@ -68,6 +68,22 @@ describeOnTargets("updatePriceList / deletePriceList", (getDb) => {
     expect(row).toEqual({ starts_at: NOW, ends_at: NOW + 1000 })
   })
 
+  it("reactivates an expired list when its end moves to the future or is cleared", async () => {
+    const { ctx, publicId } = await setup()
+    const expire = () =>
+      getDb().prepare("UPDATE price_lists SET status = 'expired' WHERE public_id = ?").run(publicId)
+    const status = () =>
+      getDb().prepare("SELECT status FROM price_lists WHERE public_id = ?").pluck().get(publicId)
+    expire()
+    await updatePriceList(ctx, { publicId, patch: { name: "Renamed" } })
+    expect(status()).toBe("expired")
+    await updatePriceList(ctx, { publicId, patch: { endsAt: NOW + 1000 } })
+    expect(status()).toBe("active")
+    expire()
+    await updatePriceList(ctx, { publicId, patch: { endsAt: null } })
+    expect(status()).toBe("active")
+  })
+
   it("writes a trimmed name and an audit row", async () => {
     const { ctx, publicId } = await setup()
     const before = Number(auditCount(publicId))
