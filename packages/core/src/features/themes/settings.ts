@@ -93,7 +93,15 @@ export async function saveDraft(
       },
       now,
     )
-    await p.atomic([insert, audit])
+    try {
+      // One atomic batch: a losing first save rolls its audit row back with the insert.
+      await p.atomic([insert, audit])
+    } catch (error) {
+      if (/UNIQUE/i.test(String(error))) {
+        throw new ThemeError("CONFLICT", "theme settings changed concurrently")
+      }
+      throw error
+    }
     return { version: 1 }
   }
 
