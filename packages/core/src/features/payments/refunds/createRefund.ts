@@ -22,6 +22,8 @@ export type CreateRefundInput = {
   /** Client key; also passed to the provider. Same key = same refund. */
   idempotencyKey: string
   reason?: string
+  /** Return this refund belongs to (`returns.public_id`), stored as `refunds.return_id`. */
+  returnPublicId?: string
   /** Handler + args of the method the payment was made with (06 §7). */
   handler: PaymentHandler
   args: HandlerArgs
@@ -58,6 +60,11 @@ export async function createRefund(
     source: "admin" as const,
     reason: input.reason ?? null,
     idempotencyKey: input.idempotencyKey,
+    ...(input.returnPublicId === undefined
+      ? {}
+      : {
+          returnId: sql`SELECT "id" FROM "returns" WHERE "public_id" = ${input.returnPublicId}`,
+        }),
   }
   const started = await ctx.platform.atomic([insertRefund(ctx, pay, row, cap)])
   if (!affected(started, 0)) {

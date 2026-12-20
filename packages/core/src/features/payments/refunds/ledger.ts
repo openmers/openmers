@@ -81,6 +81,7 @@ export type RefundRow = {
   idempotencyKey?: string | null
   providerEventId?: string | null
   providerRefundId?: string | null
+  returnId?: number | SQL | null
 }
 
 /** `INSERT refunds … WHERE guard ON CONFLICT DO NOTHING` (event/refund/idempotency uniqueness). */

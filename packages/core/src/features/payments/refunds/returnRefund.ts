@@ -81,6 +81,7 @@ export function createReturnRefundHandler(
         amount: step.amount,
         idempotencyKey: `return:${ret}:${step.paymentPublicId}`,
         reason: "return received",
+        returnPublicId: ret,
         handler: method.handler,
         args: method.args,
       })

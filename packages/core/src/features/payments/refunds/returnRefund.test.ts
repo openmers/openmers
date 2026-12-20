@@ -112,6 +112,15 @@ describeOnTargets("return refund job", (getDb) => {
     expect(one("SELECT refunded_amount FROM payments WHERE public_id = 'pay_1'")).toBe(2400)
   })
 
+  it("stores the return id on the refund row", async () => {
+    const { receive, one } = await setup(getDb(), "settled")
+    const { run, publicId } = await receive(2, "other")
+    await run()
+    expect(
+      one("SELECT return_id FROM refunds WHERE idempotency_key = ?", `return:${publicId}:pay_1`),
+    ).toBe(one("SELECT id FROM returns WHERE public_id = ?", publicId))
+  })
+
   it("refunds nothing when no payment was captured", async () => {
     const { receive, refund, one } = await setup(getDb(), "authorized")
     await (await receive(2, "other")).run()
