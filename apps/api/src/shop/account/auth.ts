@@ -5,6 +5,7 @@ import {
   consumePasswordResetToken,
   requestPasswordReset,
   restorePasswordResetToken,
+  retireOpenResetTokens,
 } from "@openmers/core"
 import { isAPIError } from "better-auth/api"
 import { hashPassword } from "better-auth/crypto"
@@ -158,8 +159,9 @@ export const authRoutes = new Hono<RpcEnv>()
     const context = c.var.rpc
     const customer = requireCustomer(context)
     let headers: Headers
+    let userId: number
     try {
-      ;({ headers } = await context.customerAuth.api.changePassword({
+      const changed = await context.customerAuth.api.changePassword({
         body: {
           currentPassword: input.currentPassword,
           newPassword: input.newPassword,
@@ -167,7 +169,9 @@ export const authRoutes = new Hono<RpcEnv>()
         },
         headers: context.reqHeaders,
         returnHeaders: true,
-      }))
+      })
+      headers = changed.headers
+      userId = Number(changed.response.user.id)
     } catch (error) {
       if (isAPIError(error)) {
         throw new RpcError("INVALID_INPUT", { message: "current password is incorrect" })
@@ -177,6 +181,8 @@ export const authRoutes = new Hono<RpcEnv>()
     forwardSetCookies(headers, context.resHeaders, context.https)
     const { platform, now, requestId, channel } = context.ctx
     await platform.atomic([
+      // A reset link mailed before the change must not set the password afterwards.
+      retireOpenResetTokens(platform.db, userId, now),
       auditStatement(
         platform.db,
         {

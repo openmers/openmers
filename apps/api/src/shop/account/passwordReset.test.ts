@@ -172,6 +172,35 @@ describe("shop.account password reset", () => {
     expect(await reused.text()).toBe(await unknown.text())
   })
 
+  it("retires an open reset link when the signed-in customer changes the password", async () => {
+    const h = await harness()
+    await h.post("shop/account/auth/requestPasswordReset", { email: h.email })
+    const token = h.resetToken()
+
+    const signIn = await h.post("shop/account/auth/signIn", { email: h.email, password: OLD })
+    const cookie = signIn.headers
+      .getSetCookie()
+      .find((c) => c.startsWith("om_s="))
+      ?.split(";")[0]
+    const changed = await h.app.request(`http://${HOST}/rpc/shop/account/auth/changePassword`, {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie: cookie ?? "" },
+      body: JSON.stringify({ currentPassword: OLD, newPassword: NEW }),
+    })
+    expect(changed.status).toBe(200)
+
+    const confirmed = await h.post("shop/account/auth/confirmPasswordReset", {
+      token,
+      password: "attacker-password-1",
+    })
+    expect(confirmed.status).toBe(400)
+    const hash = h.sqlite.write
+      .prepare("SELECT password FROM accounts WHERE provider_id = 'credential'")
+      .pluck()
+      .get() as string
+    expect(await verifyPassword({ hash, password: NEW })).toBe(true)
+  })
+
   it("keeps the token usable when the password write fails", async () => {
     const h = await harness()
     await h.post("shop/account/auth/requestPasswordReset", { email: h.email })

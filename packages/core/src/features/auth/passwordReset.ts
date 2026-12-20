@@ -73,6 +73,18 @@ function emailStatement(db: Db, mail: ResetEmail, now: number): AtomicStatement 
 }
 
 /**
+ * Marks every unused reset token of the account used. Run on a new reset request and after a
+ * password change, so a link mailed earlier cannot set the password afterwards.
+ */
+export function retireOpenResetTokens(db: Db, userId: number, now: number): AtomicStatement {
+  return db
+    .update(passwordResetTokens)
+    .set({ usedAt: now })
+    .where(and(eq(passwordResetTokens.userId, userId), isNull(passwordResetTokens.usedAt)))
+    .toSQL()
+}
+
+/**
  * Starts a password reset (`08-kimlik-dogrulama` §2): in one `atomic()`, earlier unused tokens are
  * retired, a hashed single-use token is inserted and the e-mail row is written to the outbox.
  * A missing account writes nothing and returns the same result; the token is generated and hashed
@@ -110,11 +122,7 @@ export async function requestPasswordReset(
   const expiresAt = now + (input.ttlMs ?? PASSWORD_RESET_TTL_MS)
   await p.atomic([
     // One live reset link per account: a new request makes the previous ones unusable.
-    p.db
-      .update(passwordResetTokens)
-      .set({ usedAt: now })
-      .where(and(eq(passwordResetTokens.userId, account.id), isNull(passwordResetTokens.usedAt)))
-      .toSQL(),
+    retireOpenResetTokens(p.db, account.id, now),
     p.db
       .insert(passwordResetTokens)
       .values({ userId: account.id, tokenHash, expiresAt, createdAt: now })
