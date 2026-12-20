@@ -5,7 +5,8 @@ import { removeRows, SWEEP_LIMIT } from "./removeRows"
 
 /**
  * Personalization images of carts that were never bought: the cart is gone or past `expires_at`
- * and no order was placed from it. Images of purchased carts stay (order lines reference them).
+ * and no order was placed or payment attempted from it. Images of purchased carts stay (order
+ * lines reference them); a pending payment may still become an order.
  */
 export async function sweepCartUploads(
   ctx: MediaCtx,
@@ -15,7 +16,10 @@ export async function sweepCartUploads(
     AND NOT EXISTS (SELECT 1 FROM "carts" c WHERE c."id" = "media"."owner_id"
       AND c."expires_at" > ${ctx.now})
     AND NOT EXISTS (SELECT 1 FROM "checkout_reservations" r
-      JOIN "orders" o ON o."reservation_id" = r."id" WHERE r."cart_id" = "media"."owner_id")`
+      JOIN "orders" o ON o."reservation_id" = r."id" WHERE r."cart_id" = "media"."owner_id")
+    AND NOT EXISTS (SELECT 1 FROM "checkout_reservations" r
+      JOIN "pending_payments" pp ON pp."reservation_id" = r."id"
+      WHERE r."cart_id" = "media"."owner_id")`
   const [rows = []] = await ctx.platform.batch([
     sqlStatement(sql`SELECT "id", "key", "sizes" FROM "media" WHERE ${abandoned}
       LIMIT ${input.limit ?? SWEEP_LIMIT}`),
