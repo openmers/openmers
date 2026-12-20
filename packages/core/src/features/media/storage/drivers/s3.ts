@@ -76,6 +76,12 @@ export function s3Storage(opts: S3StorageOptions): Storage {
     },
     url: (key) => `${base}/${key}`,
     signedUrl: (key, o) =>
-      presign(opts, { method: o.method, key, expiresIn: o.expiresIn, now: o.now }),
+      presign(opts, {
+        method: o.method,
+        key,
+        expiresIn: o.expiresIn,
+        now: o.now,
+        contentType: o.contentType,
+      }),
   }
 }

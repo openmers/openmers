@@ -18,6 +18,8 @@ export type PresignInput = {
   /** Seconds, 1..604800. */
   expiresIn: number
   now: number
+  /** Signed as a header: the request must send exactly this `Content-Type`. */
+  contentType?: string
 }
 
 const encoder = new TextEncoder()
@@ -51,7 +53,7 @@ export function objectUrl(c: S3Credentials, key: string): URL {
   return new URL(`${base.protocol}//${c.bucket}.${base.host}/${path}`)
 }
 
-/** A presigned URL (`X-Amz-*` query, `UNSIGNED-PAYLOAD`, only `host` signed). */
+/** A presigned URL (`X-Amz-*` query, `UNSIGNED-PAYLOAD`; signs `host`, plus `content-type` if given). */
 export async function presign(c: S3Credentials, input: PresignInput): Promise<string> {
   if (!Number.isInteger(input.expiresIn) || input.expiresIn < 1 || input.expiresIn > 604_800) {
     throw new Error("expiresIn must be 1..604800 seconds")
@@ -60,12 +62,15 @@ export async function presign(c: S3Credentials, input: PresignInput): Promise<st
   const date = amzDate(input.now)
   const day = date.slice(0, 8)
   const scope = `${day}/${c.region}/s3/aws4_request`
+  const headers: [string, string][] = [["host", url.host]]
+  if (input.contentType !== undefined) headers.unshift(["content-type", input.contentType.trim()])
+  const signedHeaders = headers.map(([name]) => name).join(";")
   const params: [string, string][] = [
     ["X-Amz-Algorithm", "AWS4-HMAC-SHA256"],
     ["X-Amz-Credential", `${c.accessKeyId}/${scope}`],
     ["X-Amz-Date", date],
     ["X-Amz-Expires", String(input.expiresIn)],
-    ["X-Amz-SignedHeaders", "host"],
+    ["X-Amz-SignedHeaders", signedHeaders],
   ]
   const query = params
     .map(([k, v]) => `${rfc3986(k)}=${rfc3986(v)}`)
@@ -75,8 +80,8 @@ export async function presign(c: S3Credentials, input: PresignInput): Promise<st
     input.method,
     url.pathname,
     query,
-    `host:${url.host}\n`,
-    "host",
+    `${headers.map(([name, value]) => `${name}:${value}`).join("\n")}\n`,
+    signedHeaders,
     "UNSIGNED-PAYLOAD",
   ].join("\n")
   const toSign = [

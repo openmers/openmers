@@ -12,6 +12,8 @@ export type SignedUrlOptions = {
   expiresIn: number
   /** Signing clock (ms); injected so links are reproducible in tests. */
   now: number
+  /** `PUT` only: the upload must send this `Content-Type` (signed where the driver can enforce it). */
+  contentType?: string
 }
 
 export type Storage = {

@@ -18,6 +18,16 @@ const withLength = (length: string | null) =>
   })
 
 describe("s3Storage", () => {
+  it("signs the upload content-type into a PUT link", async () => {
+    const url = await s3Storage(creds).signedUrl("public/a.png", {
+      method: "PUT",
+      expiresIn: 900,
+      now: 0,
+      contentType: "image/png",
+    })
+    expect(new URL(url).searchParams.get("X-Amz-SignedHeaders")).toBe("content-type;host")
+  })
+
   it("aborts a request that never answers after timeoutMs", async () => {
     let signal: AbortSignal | undefined
     const storage = s3Storage({

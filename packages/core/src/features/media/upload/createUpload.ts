@@ -28,6 +28,7 @@ export type CreatedUpload = {
   id: string
   /** Direct `PUT` to storage: the body never passes the API (Worker body limit does not apply). */
   uploadUrl: string
+  /** Must be sent with the `PUT`: S3-compatible storage signs `content-type`, so another type fails. */
   headers: Record<string, string>
   expiresAt: number
 }
@@ -88,6 +89,7 @@ export async function createUpload(
     method: "PUT",
     expiresIn: LINK_TTL_SECONDS,
     now: ctx.now,
+    contentType: mime,
   })
   return {
     id: publicId,
