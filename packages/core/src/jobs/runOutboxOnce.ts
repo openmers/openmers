@@ -75,7 +75,20 @@ export async function runOutboxOnce(
   if (ids.length === 0) return counters
 
   const jobs = await loadClaimed(platform.db, ids)
+  const started = Date.now()
   for (const job of jobs) {
+    // Refresh the claim per row so a slow batch is not requeued under us; skip rows we no longer own.
+    const [owned = 0] = await platform.atomic([
+      platform.db
+        .update(outbox)
+        .set({ claimedAt: input.now + (Date.now() - started) })
+        .where(
+          and(eq(outbox.id, job.id), eq(outbox.status, "sending"), eq(outbox.claimedAt, input.now)),
+        )
+        .toSQL(),
+    ])
+    if (owned === 0) continue
+
     // Webhook rows carry the domain event in `event` (for the signature) but dispatch by kind.
     const handler = handlerFor(handlers, job.kind === "webhook" ? "webhook" : job.topic)
     let error: string | undefined
