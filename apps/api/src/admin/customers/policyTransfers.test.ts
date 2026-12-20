@@ -25,7 +25,7 @@ async function reserve(h: Harness, n: number, customerId: number | null): Promis
 }
 
 describe("pending transfers under a customers policy", () => {
-  it("hides the e-mail of reservations whose customer is outside the policy", async () => {
+  it("hides the e-mail of reservations whose customer is outside the policy or a guest", async () => {
     const h = await commerceHarness(closers)
     const crm = await createAdminUser(h.sqlite.write, {
       email: "transfer-crm@example.com",
@@ -71,7 +71,8 @@ describe("pending transfers under a customers policy", () => {
     expect(emails).toEqual({
       [mine]: "transfer-1@example.com",
       [other]: null,
-      [guest]: "transfer-3@example.com",
+      // a guest has no customer inside the policy, so a restricted admin does not see the e-mail
+      [guest]: null,
     })
   })
 })
