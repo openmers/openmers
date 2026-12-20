@@ -35,6 +35,7 @@ export {
   type StockLevelRow,
 } from "./levels/listStockLevels"
 export { type SetStockInput, setStock } from "./levels/setStock"
+export { type StockBundle, stockReindexStatements } from "./levels/statements"
 export {
   type CreateLocationInput,
   createLocation,

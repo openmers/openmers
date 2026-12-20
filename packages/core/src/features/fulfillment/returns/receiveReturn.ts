@@ -1,6 +1,12 @@
 import { type SQL, sql } from "drizzle-orm"
 import { type AtomicStatement, sqlStatement } from "../../../platform"
 import { enqueueStatement } from "../../outbox"
+import {
+  type BucketThresholds,
+  loadLowStockThreshold,
+  type StockBundle,
+  stockReindexStatements,
+} from "../../stock"
 import { applyReturnState } from "./applyState"
 import { loadReturn, type ReturnRow } from "./loadReturn"
 import { type ReturnCtx, ReturnError } from "./types"
@@ -31,12 +37,27 @@ type LineStock = {
  */
 export async function receiveReturn(ctx: ReturnCtx, input: ReceiveReturnInput): Promise<void> {
   const ret = await loadReturn(ctx, input.returnPublicId)
-  const [rows = []] = await ctx.platform.batch([
-    // `variant_id` is the stock row's variant: a bundle line restocks its base variant
+  // `variant_id` is the stock row's variant: a bundle line restocks its base variant
+  const stockVariant = sql`coalesce((SELECT "base_variant_id" FROM "product_variants"
+    WHERE "id" = l."variant_id"), l."variant_id")`
+  const [rows = [], bundleRows = []] = await ctx.platform.batch([
     sqlStatement(sql`SELECT l."id", l."public_id", l."location_id", l."quantity", l."stock_units",
-        coalesce((SELECT "base_variant_id" FROM "product_variants" WHERE "id" = l."variant_id"),
-          l."variant_id") AS "variant_id" FROM "order_lines" l WHERE l."order_id" = ${ret.orderId}`),
+        ${stockVariant} AS "variant_id" FROM "order_lines" l WHERE l."order_id" = ${ret.orderId}`),
+    // bundles built on those variants: their bucket follows the restocked base
+    sqlStatement(sql`SELECT "id", "base_variant_id", "unit_factor" FROM "product_variants"
+      WHERE "deleted_at" IS NULL AND "base_variant_id" IN (SELECT ${stockVariant}
+        FROM "order_lines" l WHERE l."order_id" = ${ret.orderId})`),
   ])
+  const restock: RestockContext = {
+    bundles: bundleRows.map((row) => ({
+      id: Number(row.id),
+      baseVariantId: Number(row.base_variant_id),
+      unitFactor: Number(row.unit_factor),
+    })),
+    thresholds: { low: await loadLowStockThreshold(ctx.platform.db, ctx.channelId) },
+    now: ctx.now,
+    requestId: ctx.requestId,
+  }
   // runs before this return's own state update, so it is counted by id
   const completes = sql`NOT EXISTS (SELECT 1 FROM "order_lines" l
     WHERE l."order_id" = ${ret.orderId} AND l."quantity" > COALESCE((
@@ -81,7 +102,7 @@ export async function receiveReturn(ctx: ReturnCtx, input: ReceiveReturnInput): 
     ret,
     to: "received",
     extra: (won) => [
-      ...restockStatements(ret, byId, overrides, ctx.now, won),
+      ...restockStatements(ret, byId, overrides, restock, won),
       refundEvent(true, sql`${won} AND ${completes}`),
       refundEvent(false, sql`${won} AND NOT ${completes}`),
     ],
@@ -95,12 +116,22 @@ export function restockUnits(returned: number, ordered: number, stockUnits: numb
   return Number.isSafeInteger(units) && units > 0 ? units : null
 }
 
-/** `on_hand + units` and one `return` movement per restocked line; `units` mirrors the order line ratio. */
+type RestockContext = {
+  bundles: StockBundle[]
+  thresholds: BucketThresholds
+  now: number
+  requestId: string
+}
+
+/**
+ * `on_hand + units` and one `return` movement per restocked line; `units` mirrors the order line
+ * ratio. A bucket change (the variant's or a bundle's on it) queues a reindex, as a stock adjust does.
+ */
 function restockStatements(
   ret: ReturnRow,
   byId: Map<number, LineStock>,
   overrides: Map<number, boolean>,
-  now: number,
+  { now, ...restock }: RestockContext,
   when: SQL,
 ): AtomicStatement[] {
   const out: AtomicStatement[] = []
@@ -115,6 +146,12 @@ function restockStatements(
         ("variant_id", "location_id", "kind", "quantity", "units", "ref_type", "ref_id", "created_at")
         SELECT ${row.variant_id}, ${row.location_id}, 'return', ${units}, ${units},
           'return', ${ret.id}, ${now} WHERE ${when}`),
+      // before the update: the guard reads the sellable before the write
+      ...stockReindexStatements(Number(row.variant_id), units, restock.bundles, {
+        ...restock,
+        now,
+        guard: when,
+      }),
       sqlStatement(sql`UPDATE "stock_levels" SET "on_hand" = "on_hand" + ${units},
           "version" = "version" + 1, "updated_at" = ${now}
         WHERE "variant_id" = ${row.variant_id} AND "location_id" = ${row.location_id}

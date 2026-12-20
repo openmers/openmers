@@ -1,8 +1,7 @@
 import { productVariants, stockLevels, stockMovements } from "@openmers/db"
-import { eq, type SQL, sql } from "drizzle-orm"
+import { eq, sql } from "drizzle-orm"
 import { type AtomicStatement, affected, guardedInsertStatement } from "../../../platform"
 import { auditStatement } from "../../audit"
-import { reindexForVariantStatement } from "../../catalog/products/reindexForVariant"
 import { variantIdByPublicId } from "../../catalog/products/statements"
 import { auditActorOf } from "../../catalog/products/types"
 import type { BucketThresholds } from "../bucket/stockBucket"
@@ -10,11 +9,12 @@ import { lowStockStatements } from "../notify/lowStock"
 import { loadLowStockThreshold } from "../settings"
 import { type StockCtx, StockError } from "../types"
 import {
-  bucketChangeGuard,
   classifyLevelMiss,
   ensureLevelStatement,
   levelGuard,
+  loadStockBundles,
   locationIdByPublicId,
+  stockReindexStatements,
 } from "./statements"
 
 export type AdjustStockInput = {
@@ -88,12 +88,14 @@ export async function adjustStock(
       ctx.now,
       fits,
     ),
-    reindexForVariantStatement(
-      variantId,
-      ctx.now,
-      sql`${fits} AND ${bucketChangeGuard(variantId, sql`${delta}`, thresholds)}` as SQL,
-      ctx.requestId,
-    ),
+    ...(variant === undefined
+      ? []
+      : stockReindexStatements(variant.id, delta, await loadStockBundles(p.db, variant.id), {
+          thresholds,
+          now: ctx.now,
+          guard: fits,
+          requestId: ctx.requestId,
+        })),
     ...lowStock,
     p.db
       .update(stockLevels)

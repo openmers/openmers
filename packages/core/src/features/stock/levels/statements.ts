@@ -1,6 +1,7 @@
 import { productVariants, stockLevels, stockLocations } from "@openmers/db"
-import { eq, type SQL, sql } from "drizzle-orm"
+import { and, eq, isNull, type SQL, sql } from "drizzle-orm"
 import { type AtomicStatement, type Db, guardedInsertStatement } from "../../../platform"
+import { reindexForVariantStatement } from "../../catalog/products/reindexForVariant"
 import { variantIdByPublicId } from "../../catalog/products/statements"
 import type { BucketThresholds } from "../bucket/stockBucket"
 import { StockError } from "../types"
@@ -58,9 +59,54 @@ function bucketSql(available: SQL, t: BucketThresholds): SQL {
  * The same rule as `stockBucket`, in SQL: true if the bucket of the sellable read **before** the write differs from
  * the bucket after `+ delta`. The `reindex` statement comes before the update.
  */
-export function bucketChangeGuard(variantId: SQL, delta: SQL, t: BucketThresholds): SQL {
+export function bucketChangeGuard(
+  variantId: SQL,
+  delta: SQL,
+  t: BucketThresholds,
+  unitFactor = 1,
+): SQL {
   const before = availableSql(variantId)
-  return sql`${bucketSql(before, t)} <> ${bucketSql(sql`(${before} + ${delta})`, t)}`
+  // a bundle sells `floor(base / unit_factor)` as in `variantBucket` (a bound number may be REAL)
+  const per = (n: SQL) => (unitFactor === 1 ? n : sql`CAST(${n} / ${unitFactor} AS INTEGER)`)
+  return sql`${bucketSql(per(before), t)} <> ${bucketSql(per(sql`(${before} + ${delta})`), t)}`
+}
+
+export type StockBundle = { id: number; baseVariantId: number; unitFactor: number }
+
+/** Live bundles built on one stock variant, for `stockReindexStatements`. */
+export function loadStockBundles(db: Db, variantId: number): Promise<StockBundle[]> {
+  return db
+    .select({
+      id: productVariants.id,
+      baseVariantId: sql<number>`${variantId}`,
+      unitFactor: productVariants.unitFactor,
+    })
+    .from(productVariants)
+    .where(and(eq(productVariants.baseVariantId, variantId), isNull(productVariants.deletedAt)))
+}
+
+/**
+ * `reindex` jobs for `delta` units on stock variant `variantId`: its own product and every bundle
+ * built on it, each only when its bucket changes and `guard` holds. Put them before the level update.
+ */
+export function stockReindexStatements(
+  variantId: number,
+  delta: number | SQL,
+  bundles: readonly StockBundle[],
+  input: { thresholds: BucketThresholds; now: number; guard: SQL; requestId?: string },
+): AtomicStatement[] {
+  const base = sql`${variantId}`
+  const reindex = (target: number, unitFactor: number) =>
+    reindexForVariantStatement(
+      sql`${target}`,
+      input.now,
+      sql`${input.guard} AND ${bucketChangeGuard(base, sql`${delta}`, input.thresholds, unitFactor)}`,
+      input.requestId,
+    )
+  return [
+    reindex(variantId, 1),
+    ...bundles.filter((b) => b.baseVariantId === variantId).map((b) => reindex(b.id, b.unitFactor)),
+  ]
 }
 
 /** 0 rows: `NOT_FOUND` if the variant/warehouse is missing, `INVALID_INPUT` for a bundle variant; returns otherwise. */
