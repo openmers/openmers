@@ -63,6 +63,38 @@ describe("admin post tag routes", () => {
     }
   })
 
+  it("a channel-bound editor may not update or delete global tags", async () => {
+    const t = await setup()
+    await createAdminUser(t.h.sqlite.write, {
+      publicId: "adm_tag_editor",
+      name: "Editor",
+      email: "tag-editor@example.com",
+      password: "tag-editor-123",
+      role: {
+        code: "tag_editor",
+        permissions: ["pages:read", "pages:write"],
+        channelId: channelId(t.h, "chn_wholesale"),
+      },
+      now: NOW,
+    })
+    const login = await t.h.call("auth/login", {
+      email: "tag-editor@example.com",
+      password: "tag-editor-123",
+    })
+    const editor = { cookie: pair(cookieOf(login)), "x-openmers-channel": "wholesale" }
+    const publicId = (await t.asOwner("postTags/create", { translations: EN })).body
+      .publicId as string
+    for (const [path, input] of [
+      ["postTags/update", { publicId, version: 0, translations: EN }],
+      ["postTags/delete", { publicId, version: 0 }],
+    ] as const) {
+      const res = await t.send(path, input, editor)
+      expect(res.status, path).toBe(403)
+      expect(res.body).toMatchObject({ code: "FORBIDDEN" })
+    }
+    expect((await t.asOwner("postTags/get", { publicId })).body).toMatchObject({ version: 0 })
+  })
+
   it("create → list → get → update → delete", async () => {
     const t = await setup()
 
