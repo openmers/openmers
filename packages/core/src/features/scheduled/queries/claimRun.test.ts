@@ -3,7 +3,8 @@ import { describeOnTargets, expectExactlyOneWinner, openTestDb } from "@openmers
 import type Database from "better-sqlite3"
 import { describe, expect, it } from "vitest"
 import { sqlitePlatform } from "../../__testing__/sqlitePlatform"
-import { claimRun } from "./claimRun"
+import { claimRun, STALE_RUN_MS } from "./claimRun"
+import { finishRun } from "./finishRun"
 
 const NOW = 1_700_000_000_000
 const PERIOD = Math.floor(NOW / 300_000) * 300_000
@@ -22,6 +23,33 @@ describeOnTargets("scheduled_runs claiming", (getDb) => {
     expect((await p.db.select().from(scheduledRuns))[0]).toMatchObject({
       status: "running",
       startedAt: NOW,
+    })
+  })
+
+  it("a failed or stale run is claimed again once; a done or fresh one is not", async () => {
+    const p = platform()
+    const claim = (task: string, now: number) => claimRun(p, { task, period: PERIOD, now })
+    const finish = (task: string, status: "done" | "failed") =>
+      finishRun(p, { task, period: PERIOD, now: NOW, status })
+    await claim("done", NOW)
+    await finish("done", "done")
+    expect(await claim("done", NOW + 1)).toBe(false)
+
+    await claim("failed", NOW)
+    await finish("failed", "failed")
+    expect(await claim("failed", NOW + 1)).toBe(true)
+    expect(await claim("failed", NOW + 2)).toBe(false)
+
+    await claim("stuck", NOW)
+    expect(await claim("stuck", NOW + STALE_RUN_MS)).toBe(false)
+    expect(await claim("stuck", NOW + STALE_RUN_MS + 1)).toBe(true)
+    expect(await claim("stuck", NOW + STALE_RUN_MS + 2)).toBe(false)
+    const rows = await p.db.select().from(scheduledRuns)
+    expect(rows.find((row) => row.task === "failed")).toMatchObject({
+      status: "running",
+      startedAt: NOW + 1,
+      error: null,
+      finishedAt: null,
     })
   })
 })

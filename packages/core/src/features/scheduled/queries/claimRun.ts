@@ -1,4 +1,5 @@
 import { scheduledRuns } from "@openmers/db"
+import { and, eq, lt, or } from "drizzle-orm"
 import type { AtomicStatement, Db, Platform } from "../../../platform"
 
 export type ClaimRunInput = {
@@ -8,9 +9,13 @@ export type ClaimRunInput = {
   now: number
 }
 
+/** A `running` row older than this is taken as a crashed worker and may be claimed again. */
+export const STALE_RUN_MS = 15 * 60_000
+
 /**
  * Conditionally inserts the run into the unique `(task, period)` row; exactly one of two triggers wins.
- * If the row already exists, 0 rows are returned and the task does not run.
+ * An existing row is reclaimed only when it `failed` or has been `running` for `STALE_RUN_MS`, so the
+ * next tick retries; otherwise 0 rows are returned and the task does not run.
  */
 export function claimRunStatement(db: Db, input: ClaimRunInput): AtomicStatement {
   return db
@@ -23,7 +28,23 @@ export function claimRunStatement(db: Db, input: ClaimRunInput): AtomicStatement
       createdAt: input.now,
       updatedAt: input.now,
     })
-    .onConflictDoNothing({ target: [scheduledRuns.task, scheduledRuns.period] })
+    .onConflictDoUpdate({
+      target: [scheduledRuns.task, scheduledRuns.period],
+      set: {
+        status: "running",
+        startedAt: input.now,
+        finishedAt: null,
+        error: null,
+        updatedAt: input.now,
+      },
+      setWhere: or(
+        eq(scheduledRuns.status, "failed"),
+        and(
+          eq(scheduledRuns.status, "running"),
+          lt(scheduledRuns.startedAt, input.now - STALE_RUN_MS),
+        ),
+      ),
+    })
     .toSQL()
 }
 
