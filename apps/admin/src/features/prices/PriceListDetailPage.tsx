@@ -1,5 +1,5 @@
 import { Alert, Container, Heading, Skeleton, Text } from "@openmers/ui"
-import { useQuery } from "@tanstack/react-query"
+import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -21,6 +21,8 @@ export function PriceListDetailPage({ priceListId }: { priceListId: string }) {
       input: { variantPublicIds: variantIds, priceListPublicIds: [priceListId] },
     }),
     enabled: variantIds.length > 0,
+    // Keeps the table mounted (and typed prices) while a newly added variant loads.
+    placeholderData: keepPreviousData,
   })
   const list = lists.data?.find((item) => item.publicId === priceListId)
 
@@ -66,7 +68,6 @@ export function PriceListDetailPage({ priceListId }: { priceListId: string }) {
             <Skeleton className="h-24" />
           ) : (
             <PriceEntriesTable
-              key={variantIds.join(",")}
               priceListId={priceListId}
               currency={list.currency}
               variantIds={variantIds}

@@ -21,21 +21,13 @@ function existingRow(rows: PriceRow[], variantId: string): PriceRow | undefined 
   return rows.find((row) => row.variant === variantId && row.minQty === 1)
 }
 
-function initialValues(
-  variantIds: string[],
-  rows: PriceRow[],
-  currency: string,
-): Record<string, PriceEntryValues> {
-  const values: Record<string, PriceEntryValues> = {}
-  for (const variantId of variantIds) {
-    const row = existingRow(rows, variantId)
-    values[variantId] = {
-      variantPublicId: variantId,
-      amount: row ? toMajorUnits(row.amount, currency) : "",
-      compareAt: row?.compareAtAmount == null ? "" : toMajorUnits(row.compareAtAmount, currency),
-    }
+function initialEntry(variantId: string, rows: PriceRow[], currency: string): PriceEntryValues {
+  const row = existingRow(rows, variantId)
+  return {
+    variantPublicId: variantId,
+    amount: row ? toMajorUnits(row.amount, currency) : "",
+    compareAt: row?.compareAtAmount == null ? "" : toMajorUnits(row.compareAtAmount, currency),
   }
-  return values
 }
 
 /** Editable prices for the entered variants; `prices.set` returns one result per row. */
@@ -53,7 +45,9 @@ export function PriceEntriesTable({
   canWrite: boolean
 }) {
   const queryClient = useQueryClient()
-  const [values, setValues] = useState(() => initialValues(variantIds, rows, currency))
+  // Only typed entries live in state, so new variants and refetched rows never discard them.
+  const [edited, setEdited] = useState<Record<string, PriceEntryValues>>({})
+  const entryFor = (id: string) => edited[id] ?? initialEntry(id, rows, currency)
   const [results, setResults] = useState<Record<string, string>>({})
   const [error, setError] = useState<string | null>(null)
   const symbol = currencySymbol(currency)
@@ -85,14 +79,14 @@ export function PriceEntriesTable({
   })
 
   function update(variantId: string, field: "amount" | "compareAt", value: string) {
-    setValues((current) => {
-      const entry = current[variantId] ?? { variantPublicId: variantId, amount: "", compareAt: "" }
+    setEdited((current) => {
+      const entry = current[variantId] ?? initialEntry(variantId, rows, currency)
       return { ...current, [variantId]: { ...entry, [field]: value } }
     })
   }
 
   function submit() {
-    const entries = variantIds.map((id) => values[id]).filter((entry) => entry !== undefined)
+    const entries = variantIds.map(entryFor)
     const built = buildPriceItems(entries, currency)
     setResults({})
     if (built.invalid.length > 0) {
@@ -119,7 +113,7 @@ export function PriceEntriesTable({
           {canWrite ? <TableCell>Result</TableCell> : null}
         </TableRow>
         {variantIds.map((variantId) => {
-          const entry = values[variantId]
+          const entry = entryFor(variantId)
           const row = byVariant[variantId]
           return (
             <TableRow key={variantId}>
@@ -131,7 +125,7 @@ export function PriceEntriesTable({
                     symbol={symbol}
                     code={currency}
                     aria-label={`Amount ${variantId}`}
-                    value={entry?.amount ?? ""}
+                    value={entry.amount}
                     onChange={(event) => update(variantId, "amount", event.target.value)}
                   />
                 ) : (
@@ -145,7 +139,7 @@ export function PriceEntriesTable({
                     symbol={symbol}
                     code={currency}
                     aria-label={`Compare at ${variantId}`}
-                    value={entry?.compareAt ?? ""}
+                    value={entry.compareAt}
                     onChange={(event) => update(variantId, "compareAt", event.target.value)}
                   />
                 ) : (

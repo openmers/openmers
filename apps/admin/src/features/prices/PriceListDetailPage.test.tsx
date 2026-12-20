@@ -78,6 +78,27 @@ describe("PriceListDetailPage", () => {
     expect(await screen.findByText("Saved")).toBeInTheDocument()
   })
 
+  it("keeps typed prices when another variant is added", async () => {
+    const mug = handlers([])["admin.orders.searchVariants"]().items[0]
+    mockApi({
+      ...handlers(["prices:read", "prices:write"]),
+      "admin.orders.searchVariants": () => ({
+        items: [mug, { ...mug, publicId: "var_2", sku: "CUP-1", productName: "Cup" }],
+      }),
+    })
+    const user = userEvent.setup()
+    renderApp("/settings/prices/pl_base?embedded=1")
+
+    expect(await screen.findByRole("heading", { name: "Basic" })).toBeInTheDocument()
+    await addVariant(user)
+    await user.type(await screen.findByLabelText("Amount var_1"), "9.5")
+    await user.type(screen.getByRole("searchbox", { name: "Search variants" }), "cup")
+    await user.click(await screen.findByRole("button", { name: "Cup · CUP-1" }))
+
+    expect(await screen.findByLabelText("Amount var_2")).toBeInTheDocument()
+    expect(screen.getByLabelText("Amount var_1")).toHaveValue("9.5")
+  })
+
   it("searches variants by name or SKU and shows the picked name and SKU", async () => {
     const api = mockApi(handlers(["prices:read", "prices:write"]))
     const user = userEvent.setup()
