@@ -115,7 +115,7 @@ describe("gift cards", () => {
     await expect(
       createGiftCard(s.p, { ...base, actor: { type: "anonymous", permissions: new Set() } }),
     ).rejects.toMatchObject({ code: "FORBIDDEN" })
-    for (const expiresAt of [0, -1, 1.5])
+    for (const expiresAt of [0, -1, 1.5, NOW - 1, NOW])
       await expect(createGiftCard(s.p, { ...base, expiresAt })).rejects.toMatchObject({
         code: "INVALID_INPUT",
       })
@@ -173,7 +173,7 @@ describe("gift cards", () => {
       channelId: s.channelId,
       actor: admin(s),
       now: NOW,
-      expiresAt: NOW,
+      expiresAt: NOW + 1,
     })
     const voided = await createGiftCard(s.p, {
       amount: 500,

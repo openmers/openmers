@@ -47,7 +47,7 @@ function normalizeNote(note: string | null | undefined): string | null {
   return trimmed
 }
 
-function normalizeExpiresAt(expiresAt: number | null | undefined): number | null {
+function normalizeExpiresAt(expiresAt: number | null | undefined, now: number): number | null {
   if (expiresAt === null || expiresAt === undefined) return null
   if (!Number.isSafeInteger(expiresAt) || expiresAt <= 0) {
     throw new GiftCardError(
@@ -55,6 +55,7 @@ function normalizeExpiresAt(expiresAt: number | null | undefined): number | null
       "expiresAt must be a positive epoch millisecond integer",
     )
   }
+  if (expiresAt <= now) throw new GiftCardError("INVALID_INPUT", "expiresAt must be in the future")
   return expiresAt
 }
 
@@ -76,8 +77,8 @@ export async function createGiftCard(
   }
   const currency = normalizeCurrency(input.currency)
   const note = normalizeNote(input.note)
-  const expiresAt = normalizeExpiresAt(input.expiresAt)
   const now = input.now ?? Date.now()
+  const expiresAt = normalizeExpiresAt(input.expiresAt, now)
   const actor = input.actor ?? ANONYMOUS_ACTOR
 
   const code = generateGiftCardCode()

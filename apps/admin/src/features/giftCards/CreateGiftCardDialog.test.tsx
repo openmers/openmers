@@ -2,7 +2,7 @@ import { toast } from "@openmers/ui"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { me, mockApi } from "../../test/http"
+import { ApiFail, me, mockApi } from "../../test/http"
 import { renderApp } from "../../test/renderApp"
 
 afterEach(() => {
@@ -12,24 +12,26 @@ afterEach(() => {
 
 const PERMS = ["customers:read", "customers:write"]
 
-async function openDialog() {
+async function openDialog(create?: () => unknown) {
   const api = mockApi({
     "admin.me": me(PERMS),
     "admin.giftCards.list": () => ({ items: [] }),
-    "admin.giftCards.create": () => ({
-      code: "ABCD-EFGH-IJKL-MNOP",
-      giftCard: {
-        publicId: "gft_new",
-        codeLast4: "MNOP",
-        amount: 1250,
-        currency: "USD",
-        status: "active",
-        note: null,
-        expiresAt: null,
-        redeemedAt: null,
-        createdAt: 1_700_000_000_000,
-      },
-    }),
+    "admin.giftCards.create":
+      create ??
+      (() => ({
+        code: "ABCD-EFGH-IJKL-MNOP",
+        giftCard: {
+          publicId: "gft_new",
+          codeLast4: "MNOP",
+          amount: 1250,
+          currency: "USD",
+          status: "active",
+          note: null,
+          expiresAt: null,
+          redeemedAt: null,
+          createdAt: 1_700_000_000_000,
+        },
+      })),
   })
   renderApp("/gift-cards?embedded=1")
   const user = userEvent.setup()
@@ -45,7 +47,11 @@ describe("CreateGiftCardDialog", () => {
 
     expect(button).toBeDisabled()
     expect(dialog.getByLabelText("Amount")).toHaveAttribute("aria-invalid", "true")
-    expect(dialog.getByText("Enter an amount greater than 0.")).toBeInTheDocument()
+    expect(
+      dialog.getByText("Enter an amount greater than 0 with at most 2 decimals."),
+    ).toBeInTheDocument()
+    await user.type(dialog.getByLabelText("Amount"), "1.005")
+    expect(button).toBeDisabled()
 
     const currency = dialog.getByLabelText("Currency")
     await user.clear(currency)
@@ -71,5 +77,25 @@ describe("CreateGiftCardDialog", () => {
       await screen.findByText("This code is shown only once. Copy it now."),
     ).toBeInTheDocument()
     expect(screen.getByLabelText("Gift card code")).toHaveValue("ABCD-EFGH-IJKL-MNOP")
+  })
+  it("limits the expiry to today or later and blocks a past date", async () => {
+    const { user, dialog } = await openDialog()
+    const expires = dialog.getByLabelText("Expires (optional)")
+    expect(expires).toHaveAttribute("min", new Date().toISOString().slice(0, 10))
+
+    await user.type(dialog.getByLabelText("Amount"), "5")
+    await user.type(expires, "2000-01-01")
+    expect(expires).toHaveAttribute("aria-invalid", "true")
+    expect(dialog.getByText("Pick today or a later date.")).toBeInTheDocument()
+    expect(dialog.getByRole("button", { name: "Create gift card" })).toBeDisabled()
+  })
+
+  it("shows the server's refusal", async () => {
+    const { user, dialog } = await openDialog(() => {
+      throw new ApiFail("INVALID_INPUT", 400)
+    })
+    await user.type(dialog.getByLabelText("Amount"), "5")
+    await user.click(dialog.getByRole("button", { name: "Create gift card" }))
+    expect(await dialog.findByText("Some fields are invalid.")).toBeInTheDocument()
   })
 })

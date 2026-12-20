@@ -18,7 +18,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
-import { toMinorUnits } from "../prices/money"
+import { currencyFractionDigits, toMinorUnits } from "../prices/money"
 
 function expiryFromDate(value: string): number | null {
   if (!value) return null
@@ -64,14 +64,22 @@ export function CreateGiftCardDialog() {
   const currencyValid = /^[A-Z]{3}$/.test(codeCurrency)
   const parsedMinor = toMinorUnits(amount, codeCurrency)
   const amountValid = parsedMinor !== null && parsedMinor > 0
-  const amountError = amountValid ? null : "Enter an amount greater than 0."
+  const digits = currencyFractionDigits(codeCurrency)
+  const amountError = amountValid
+    ? null
+    : digits === 0
+      ? "Enter a whole amount greater than 0."
+      : `Enter an amount greater than 0 with at most ${digits} decimals.`
   const currencyError = currencyValid ? null : "Use a 3-letter currency code, e.g. USD."
+  // The expiry is the end of the picked day in UTC, so the earliest valid day is today's UTC date.
+  const today = new Date().toISOString().slice(0, 10)
+  const expiryError = expiresOn && expiresOn < today ? "Pick today or a later date." : null
   const minor = currencyValid ? parsedMinor : null
-  const valid = amountValid && currencyValid
+  const valid = amountValid && currencyValid && !expiryError
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (minor === null || minor <= 0) return
+    if (!valid || minor === null) return
     const trimmedNote = note.trim()
     create.mutate({
       amount: minor,
@@ -173,10 +181,18 @@ export function CreateGiftCardDialog() {
                   <Input
                     id="gift-card-expires"
                     type="date"
+                    min={today}
                     value={expiresOn}
                     disabled={create.isPending}
+                    aria-invalid={expiryError ? true : undefined}
+                    aria-describedby={expiryError ? "gift-card-expires-error" : undefined}
                     onChange={(event) => setExpiresOn(event.target.value)}
                   />
+                  {expiryError ? (
+                    <Hint id="gift-card-expires-error" variant="error">
+                      {expiryError}
+                    </Hint>
+                  ) : null}
                 </div>
               </FocusModalBody>
               <FocusModalFooter>
