@@ -52,7 +52,8 @@ async function isSignedIn(api: ShopClient): Promise<boolean> {
 /**
  * Reads approved reviews and the rating summary; `null` when the app is off so nothing renders.
  * Starting from the newest page, it follows the cursor chain until the requested page so a
- * "load more" link appends to what is already shown.
+ * "load more" link appends to what is already shown; a cursor beyond `MAX_LOAD_PAGES` pages
+ * shows only its own page.
  */
 export async function loadProductReviews(
   api: ShopClient,
@@ -77,7 +78,16 @@ export async function loadProductReviews(
       if (next === cursor || !page.nextCursor) break
       next = page.nextCursor
       guard += 1
-      if (guard >= MAX_LOAD_PAGES) break
+      if (guard >= MAX_LOAD_PAGES) {
+        // Past the bound only the requested page shows, so its own next cursor keeps advancing.
+        const only = await api.reviews.list({
+          productId,
+          ...(cursor ? { cursor } : {}),
+          limit: REVIEW_PAGE_SIZE,
+        })
+        pages.splice(0, pages.length, only)
+        break
+      }
     }
   } catch (error) {
     await signedInPromise.catch(() => false)
