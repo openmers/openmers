@@ -45,6 +45,8 @@ function EditForm({ promotion }: { promotion: PromotionDetail }) {
   const save = useMutation({
     mutationFn: async ({ input, channelIds }: Submit) => {
       const result = await rpc.admin.promotions.update(input)
+      // The update is committed even if `setChannels` fails, so a retry must send the new version.
+      setBase((current) => ({ ...current, version: result.version }))
       if (channelIds) {
         await rpc.admin.promotions.setChannels({ publicId: input.publicId, channelIds })
       }
