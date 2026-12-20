@@ -35,6 +35,7 @@ export type CancelOrderResult = {
  * balance (an `unknown` provider outcome stays for reconciliation; the order stays cancelled).
  * A refund that throws is recorded in `failedRefunds` and the remaining payments are still tried.
  * Only unfulfilled orders: shipment-aware partial release comes with fulfillment.
+ * Cancelling an already cancelled order skips the transition and retries credit and refunds.
  *
  * Stock was reserved either under the reservation (normal) or under the order (late settlement);
  * both release sets are added and the stock guard makes the non-matching one a no-op, so no extra
@@ -80,8 +81,6 @@ export async function cancelOrder(
   input: CancelOrderInput,
 ): Promise<CancelOrderResult> {
   const self = input.customerId === undefined ? undefined : selfCancelSql(input.customerId)
-  const unfulfilled = sql`"orders"."fulfillment_status" = 'unfulfilled'`
-  const noLiveCapture = sql`NOT (${liveCaptureSql(ctx.now)})`
   const owner =
     input.customerId === undefined ? sql`` : sql` AND o."customer_id" = ${input.customerId}`
   const [orders = [], payments = [], allowed = [], claims = []] = await ctx.platform.batch([
@@ -101,13 +100,81 @@ export async function cancelOrder(
   ])
   const o = orders[0]
   if (!o) throw new OrderError("NOT_FOUND", "order not found")
-  if (o.state !== "placed") throw new OrderError("INVALID_TRANSITION", "order is not open")
+  // an admin cancel of a cancelled order resumes the credit and refund steps a crash left undone
+  const resumed = o.state === "cancelled" && input.customerId === undefined
+  if (o.state !== "placed" && !resumed) {
+    throw new OrderError("INVALID_TRANSITION", "order is not open")
+  }
   if (o.fulfillment_status !== "unfulfilled") {
     throw new OrderError("INVALID_TRANSITION", "order is already being fulfilled")
   }
   if (claims[0]) throw new OrderError("CONFLICT", "a payment capture is in progress")
   if (!allowed[0])
     throw new OrderError("INVALID_TRANSITION", "order has a payment held or in progress")
+  if (!resumed) {
+    const cancelled = await transitionToCancelled(ctx, input, o, self)
+    if (!cancelled) return { cancelled, refunds: [], failedRefunds: [] }
+  }
+
+  // credit and refunds are idempotent (order + reason, `cancel:<payment>` key), so a retry is safe
+  let creditError: unknown
+  let restored = 0
+  try {
+    ;({ restored } = await restoreOrderCredit(ctx.platform, {
+      orderId: Number(o.id),
+      reason: "Order cancelled",
+      now: ctx.now,
+      actor: ctx.actor,
+      requestId: ctx.requestId,
+    }))
+  } catch (error) {
+    creditError = error
+  }
+
+  const refunds: RefundOutcome[] = []
+  const failedRefunds: CancelRefundFailure[] = []
+  for (const p of payments) {
+    const remaining = Number(p.remaining)
+    const method = input.methodOf(Number(p.payment_method_id))
+    // no provider refund: the admin records a manual refund (06 §5)
+    if (remaining <= 0 || !method?.handler.refund) continue
+    const paymentPublicId = String(p.public_id)
+    try {
+      refunds.push(
+        await createRefund(ctx, {
+          paymentPublicId,
+          amount: remaining,
+          idempotencyKey: `cancel:${paymentPublicId}`,
+          reason: input.reason ?? "order cancelled",
+          handler: method.handler,
+          args: method.args,
+        }),
+      )
+    } catch (error) {
+      failedRefunds.push({
+        paymentPublicId,
+        error: error instanceof Error ? error.message : String(error),
+      })
+    }
+  }
+  // surfaced only after the refunds ran; a retry restores the credit
+  if (creditError !== undefined) throw creditError
+  // a resume with nothing left to do is a repeated cancel, refused as before
+  if (resumed && restored === 0 && refunds.length === 0 && failedRefunds.length === 0) {
+    throw new OrderError("INVALID_TRANSITION", "order is not open")
+  }
+  return { cancelled: true, refunds, failedRefunds }
+}
+
+/** `placed → cancelled` with the stock release and audit row in one `atomic()`. */
+async function transitionToCancelled(
+  ctx: OrderAdminCtx,
+  input: CancelOrderInput,
+  o: Record<string, unknown>,
+  self: SQL | undefined,
+): Promise<boolean> {
+  const unfulfilled = sql`"orders"."fulfillment_status" = 'unfulfilled'`
+  const noLiveCapture = sql`NOT (${liveCaptureSql(ctx.now)})`
   const allocation = parseSnapshotAllocation(o.snapshot)
   const when = self === undefined ? unfulfilled : sql`${self} AND ${unfulfilled}`
   const cancelled = await applyTransition(ctx, {
@@ -141,42 +208,6 @@ export async function cancelOrder(
         AND ${liveCaptureSql(ctx.now)}`),
     ])
     if (live[0]) throw new OrderError("CONFLICT", "a payment capture is in progress")
-    return { cancelled, refunds: [], failedRefunds: [] }
   }
-
-  await restoreOrderCredit(ctx.platform, {
-    orderId: Number(o.id),
-    reason: "Order cancelled",
-    now: ctx.now,
-    actor: ctx.actor,
-    requestId: ctx.requestId,
-  })
-
-  const refunds: RefundOutcome[] = []
-  const failedRefunds: CancelRefundFailure[] = []
-  for (const p of payments) {
-    const remaining = Number(p.remaining)
-    const method = input.methodOf(Number(p.payment_method_id))
-    // no provider refund: the admin records a manual refund (06 §5)
-    if (remaining <= 0 || !method?.handler.refund) continue
-    const paymentPublicId = String(p.public_id)
-    try {
-      refunds.push(
-        await createRefund(ctx, {
-          paymentPublicId,
-          amount: remaining,
-          idempotencyKey: `cancel:${paymentPublicId}`,
-          reason: input.reason ?? "order cancelled",
-          handler: method.handler,
-          args: method.args,
-        }),
-      )
-    } catch (error) {
-      failedRefunds.push({
-        paymentPublicId,
-        error: error instanceof Error ? error.message : String(error),
-      })
-    }
-  }
-  return { cancelled, refunds, failedRefunds }
+  return cancelled
 }
