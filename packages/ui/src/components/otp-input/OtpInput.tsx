@@ -98,7 +98,6 @@ export function OtpInput({
         onChange={(event) => handleChange(event.target.value)}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        maxLength={codeLength}
         pattern="[0-9]*"
         inputMode="numeric"
         autoComplete="one-time-code"

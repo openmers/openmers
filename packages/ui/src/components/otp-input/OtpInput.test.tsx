@@ -46,6 +46,18 @@ describe("OtpInput", () => {
     expect(onComplete).toHaveBeenCalledWith("123456")
   })
 
+  it("completes from a pasted code with a space or dash", async () => {
+    const user = userEvent.setup()
+    const onComplete = vi.fn()
+    render(<OtpInput onComplete={onComplete} />)
+
+    await user.click(screen.getByLabelText("One-time password"))
+    await user.paste("123-456")
+
+    expect(onComplete).toHaveBeenCalledWith("123456")
+    expect(cells()[5]).toHaveTextContent("6")
+  })
+
   it("supports a custom length and group size", () => {
     render(<OtpInput length={4} groupSize={2} />)
 
