@@ -127,7 +127,7 @@ describeOnTargets("webhook delivery", (getDb) => {
     await p.atomic([p.db.update(outbox).set({ status: "dead", attempts: 10 }).toSQL()])
     const [dead] = await p.db.select().from(outbox)
     if (!dead) throw new Error("no row")
-    expect(await requeueDead(p, dead.publicId, NOW + 1)).toBe(true)
+    expect(await requeueDead(p, dead.publicId, NOW + 1)).toBe("requeued")
     const [row] = await p.db.select().from(outbox)
     expect(row).toMatchObject({ status: "pending", attempts: 0, lastError: null })
   })

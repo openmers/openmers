@@ -1,7 +1,13 @@
 import { contract, RpcError } from "@openmers/contract"
-import { auditStatement, listDeadOutbox, listOutbox, requeueDead } from "@openmers/core"
+import {
+  auditStatement,
+  listDeadOutbox,
+  listOutbox,
+  requeueableDeadWhere,
+  requeueDead,
+} from "@openmers/core"
 import { outbox } from "@openmers/db"
-import { and, eq, sql } from "drizzle-orm"
+import { sql } from "drizzle-orm"
 import { Hono } from "hono"
 import { fromContract } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
@@ -70,9 +76,14 @@ export const outboxRoutes = new Hono<RpcEnv>()
         requestId: rpc.ctx.requestId,
       },
       rpc.now,
-      sql`EXISTS (SELECT 1 FROM ${outbox} WHERE ${and(eq(outbox.publicId, id), eq(outbox.status, "dead"))})`,
+      sql`EXISTS (SELECT 1 FROM ${outbox} WHERE ${requeueableDeadWhere(id)})`,
     )
-    const ok = await requeueDead(rpc.platform, id, rpc.now, [audit])
-    if (!ok) throw new RpcError("NOT_FOUND", { message: "dead outbox row not found" })
+    const result = await requeueDead(rpc.platform, id, rpc.now, [audit])
+    if (result === "payload_cleared") {
+      throw new RpcError("CONFLICT", { message: "payload was cleared, cannot resend" })
+    }
+    if (result === "not_found") {
+      throw new RpcError("NOT_FOUND", { message: "dead outbox row not found" })
+    }
     return c.json({ ok: true as const }, 200)
   })

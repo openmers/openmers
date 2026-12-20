@@ -14,6 +14,9 @@ const SENSITIVE_PAYLOAD_KEYS: Readonly<Record<string, readonly string[]>> = {
   "notify.send": ["data", "email", "recipient", "token", "url"],
 }
 
+/** Events whose dead rows lost their secrets, so they can never be delivered again. */
+export const SCRUBBED_EVENTS: readonly string[] = Object.keys(SENSITIVE_PAYLOAD_KEYS)
+
 /**
  * SQL expression for a finished row's payload: removes the event's sensitive keys and leaves every
  * other event byte-for-byte untouched. Safe to put in the same `UPDATE` as the status transition.

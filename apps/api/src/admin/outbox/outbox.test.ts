@@ -126,6 +126,29 @@ describe("admin.outbox", () => {
     ])
   })
 
+  it("refuses to requeue a dead row whose secrets were scrubbed", async () => {
+    const h = await harness()
+    expect((await h.post("setup/create", OWNER)).status).toBe(200)
+    const cookie = await h.login()
+    h.sqlite.write
+      .prepare(
+        `INSERT INTO outbox (public_id, kind, event, payload, status, attempts, priority,
+           next_attempt_at, created_at, updated_at)
+         VALUES ('evt_dead000002', 'notify', 'notify.send', '{"type":"order_placed"}', 'dead', 10, 0, ?, ?, ?)`,
+      )
+      .run(NOW, NOW, NOW)
+
+    const res = await h.client(cookie).requeue.$post({ json: { id: "evt_dead000002" } })
+    expect(res.status).toBe(409)
+    expect(await res.text()).toContain("payload was cleared, cannot resend")
+    const row = h.sqlite.read.prepare(`SELECT status FROM outbox`).get()
+    expect(row).toEqual({ status: "dead" })
+    const audits = h.sqlite.read
+      .prepare(`SELECT 1 FROM audit_log WHERE action = 'outbox:requeue'`)
+      .all()
+    expect(audits).toEqual([])
+  })
+
   it("filters by status, pages newest first and never returns payloads", async () => {
     const h = await harness()
     expect((await h.post("setup/create", OWNER)).status).toBe(200)

@@ -42,4 +42,19 @@ describeOnTargets("notify delivery", (getDb) => {
     )
     warn.mockRestore()
   })
+
+  it("a row whose secrets were scrubbed fails instead of counting as sent", async () => {
+    const { db, platform } = base(getDb)
+    await createAdminInvite(platform, { email: "new@example.com" }, NOW)
+    const job = eventJob(db, ADMIN_INVITE_EMAIL_EVENT)
+    const { email: _email, token: _token, url: _url, ...scrubbed } = job.payload
+    const handlers = createNotifyHandlers({ email: { send: async () => ({ providerId: "p-1" }) } })
+
+    await expect(
+      handlerFor(handlers, ADMIN_INVITE_EMAIL_EVENT)(
+        { ...job, payload: scrubbed },
+        { platform, now: NOW },
+      ),
+    ).rejects.toThrow("notify message unreadable")
+  })
 })

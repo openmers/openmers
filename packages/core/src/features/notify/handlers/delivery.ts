@@ -65,7 +65,8 @@ async function isBounced(p: Pick<Platform, "db">, recipient: string): Promise<bo
 export function createDeliveryHandler(options: DeliveryOptions = {}): JobHandler {
   return async (job, ctx) => {
     const message = readMessage(job.payload, job.topic)
-    if (!message) return
+    // An unreadable row (e.g. a dead row whose secrets were scrubbed) must fail, not count as sent.
+    if (!message) throw new Error(`notify message unreadable for ${job.topic}`)
     const definition = notificationType(message.type)
     if (!definition) return
     const p = ctx.platform
