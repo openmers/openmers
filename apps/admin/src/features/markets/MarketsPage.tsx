@@ -103,7 +103,8 @@ export function MarketsPage() {
                 </TableCell>
                 <TableCell>{market.currency}</TableCell>
                 <TableCell className="text-muted-foreground">
-                  {market.pricedVariantCount} variants priced in {market.currency}
+                  {market.pricedVariantCount} variant{market.pricedVariantCount === 1 ? "" : "s"}{" "}
+                  priced in {market.currency}
                 </TableCell>
                 <TableCell>{market.lang}</TableCell>
                 <TableCell>

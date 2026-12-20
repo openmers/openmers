@@ -30,11 +30,21 @@ describe("MarketsPage", () => {
           position: 0,
           pricedVariantCount: 3,
         },
+        {
+          id: "mkt_fr",
+          name: "France",
+          currency: "EUR",
+          lang: "fr",
+          enabled: true,
+          position: 1,
+          pricedVariantCount: 1,
+        },
       ],
     })
     renderApp("/settings/markets?embedded=1")
     expect(await screen.findByText("Germany")).toBeInTheDocument()
     expect(screen.getByText("3 variants priced in EUR")).toBeInTheDocument()
+    expect(screen.getByText("1 variant priced in EUR")).toBeInTheDocument()
   })
 
   it("links market validation errors to their inputs", async () => {
