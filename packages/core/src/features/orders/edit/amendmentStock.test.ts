@@ -121,4 +121,39 @@ describeOnTargets("applyAmendment stock", (getDb) => {
     await refused("r5", /fulfillments/)
     expect(s.reserved(s.pen)).toBe(2)
   })
+
+  it("raises the low-stock alert for every channel selling from the warehouse", async () => {
+    const s = await setup(getDb)
+    const threshold = (channelId: number, value: number) =>
+      s.run(
+        `INSERT INTO settings (scope, scope_id, key, value, created_at, updated_at)
+         VALUES ('channel', ?, 'stock.lowStockThreshold', ?, ?, ?)`,
+        channelId,
+        String(value),
+        NOW,
+        NOW,
+      )
+    const other = s.run(
+      `INSERT INTO channels (public_id, code, default_currency, currencies, langs, created_at,
+         updated_at) VALUES ('chn_other', 'other', 'USD', '["USD"]', '["en"]', ?, ?)`,
+      NOW,
+      NOW,
+    )
+    s.run(
+      `INSERT INTO channel_stock_locations (channel_id, location_id, priority, created_at, updated_at)
+       SELECT ?, id, 0, ?, ? FROM stock_locations`,
+      other,
+      NOW,
+      NOW,
+    )
+    threshold(s.ctx.channelId, 1)
+    threshold(other, 6)
+    // pen sellable 8 → 5: crosses only the other channel's threshold
+    await s.amend([{ kind: "quantity", lineId: "itm_st", quantity: 5 }])
+    expect(
+      s.one(
+        "SELECT group_concat(json_extract(payload, '$.channel')) FROM outbox WHERE event = 'stock.low'",
+      ),
+    ).toBe(String(other))
+  })
 })

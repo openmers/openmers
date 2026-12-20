@@ -13,7 +13,7 @@ import { newPublicId } from "../../ids"
 import { enqueueStatement } from "../../outbox"
 // direct file import: the payments index re-exports the webhook (index-to-index cycle)
 import { paymentStatusSql } from "../../payments/state/derivePaymentState"
-import { lowStockConfig } from "../../stock"
+import { linkedLowStockConfig } from "../../stock"
 import { fulfillmentStatusSql } from "../derived/refreshDerivedState"
 import type { OrderAdminCtx } from "../transitions/transitionOrder"
 import { OrderError } from "../types"
@@ -88,6 +88,8 @@ export async function applyAmendment(
     )
   }
   const plan = planAmendment(facts, preview)
+  const reserved = plan.reserve.map((line) => line.locationId)
+  const lowStock = await linkedLowStockConfig(ctx.platform.db, ctx.channelId, ctx.now, reserved)
 
   const won = sql`EXISTS (SELECT 1 FROM "orders" WHERE "id" = ${orderId}
       AND "updated_at" = ${version})
@@ -115,9 +117,7 @@ export async function applyAmendment(
       ctx.now,
       won,
     ),
-    ...stockStatements(plan, facts, ctx.now, applied, {
-      ...lowStockConfig(ctx.platform.db, ctx.channelId, ctx.now),
-    }),
+    ...stockStatements(plan, facts, ctx.now, applied, lowStock),
   ]
   const unitFactors = new Map(loaded.lines.map((line) => [line.lineId, line.unitFactor]))
   const addedLocations = [...plan.addedLocations]

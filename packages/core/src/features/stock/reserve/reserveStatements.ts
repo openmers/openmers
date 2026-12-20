@@ -1,6 +1,6 @@
 import { type SQL, sql } from "drizzle-orm"
 import { type AtomicStatement, sqlStatement } from "../../../platform"
-import { lowStockStatements, type StockLowStock, variantDeltas } from "../notify/lowStock"
+import { reserveLowStockStatements, type StockLowStock } from "../notify/lowStock"
 import { StockError, type StockLine, type StockRef } from "../types"
 
 /**
@@ -129,14 +129,7 @@ export function stockOpStatements(
   // A reserve lowers sellable, so it can cross the low-stock threshold. A commit lowers on_hand
   // and reserved together, so its sellable delta is zero; the helper emits nothing for it.
   const lowStockRows =
-    lowStock && op !== "release"
-      ? lowStockStatements(
-          { db: lowStock.db },
-          lowStock,
-          op === "reserve" ? variantDeltas(items, -1) : [],
-          guard,
-        )
-      : []
+    lowStock && op === "reserve" ? reserveLowStockStatements(lowStock, items, guard) : []
   return spec.ref ? [...lowStockRows, update, movement] : [movement, ...lowStockRows, update]
 }
 

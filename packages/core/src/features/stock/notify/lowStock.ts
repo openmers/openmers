@@ -4,7 +4,7 @@
 // later writes below the threshold do not enqueue anything.
 
 import { channelStockLocations, settings, stockLocations } from "@openmers/db"
-import { and, eq, type SQL, sql } from "drizzle-orm"
+import { and, eq, inArray, type SQL, sql } from "drizzle-orm"
 import type { AtomicStatement, Db, Platform } from "../../../platform"
 import { enqueueStatement } from "../../outbox"
 import { channelAvailableSql, channelDeltaSql } from "../levels/channelAvailable"
@@ -115,8 +115,64 @@ export function variantDeltas(
   return [...totals].map(([variantId, quantity]) => ({ variantId, delta: sign * quantity }))
 }
 
-/** Caller helper: the event config with the platform database attached. */
-export type StockLowStock = LowStockConfig & { db: Db }
+/**
+ * Caller helper: the event config with the platform database attached. `channels` lists every
+ * channel selling from the written warehouses; without it only `channelId` is checked.
+ */
+export type StockLowStock = LowStockConfig & { db: Db; channels?: readonly number[] }
+
+/** Config for a write spanning these warehouses: every active-linked channel can cross. */
+export async function linkedLowStockConfig(
+  db: Db,
+  channelId: number,
+  now: number,
+  locationIds: readonly number[],
+): Promise<StockLowStock> {
+  const rows =
+    locationIds.length === 0
+      ? []
+      : await db
+          .selectDistinct({ id: channelStockLocations.channelId })
+          .from(channelStockLocations)
+          .innerJoin(
+            stockLocations,
+            and(
+              eq(stockLocations.id, channelStockLocations.locationId),
+              eq(stockLocations.active, true),
+            ),
+          )
+          .where(inArray(channelStockLocations.locationId, [...locationIds]))
+  const channels = [...new Set([channelId, ...rows.map((row) => row.id)])]
+  return { ...lowStockConfig(db, channelId, now), channels }
+}
+
+/**
+ * Low-stock rows for a reserve over several warehouses. Each linked channel gets one target per
+ * variant whose delta counts only the lines in warehouses that channel sells from.
+ */
+export function reserveLowStockStatements(
+  config: StockLowStock,
+  lines: readonly { variantId: number; locationId: number; quantity: number }[],
+  when: SQL,
+): AtomicStatement[] {
+  const p = { db: config.db }
+  if (!config.channels) return lowStockStatements(p, config, variantDeltas(lines, -1), when)
+  return config.channels.flatMap((channelId) => {
+    const byVariant = new Map<number, SQL[]>()
+    for (const line of lines) {
+      const parts = byVariant.get(line.variantId) ?? []
+      parts.push(channelDeltaSql(-line.quantity, channelId, line.locationId))
+      byVariant.set(line.variantId, parts)
+    }
+    const targets = [...byVariant].map(([variantId, parts]) => ({
+      variantId,
+      delta: sql`(${sql.join(parts, sql` + `)})`,
+    }))
+    const threshold =
+      channelId === config.channelId ? config.threshold : lowStockThresholdSql(channelId)
+    return lowStockStatements(p, { channelId, now: config.now, threshold }, targets, when)
+  })
+}
 
 /** Channel → global → code default, resolved inside the write's own SQL (no extra round trip). */
 export function lowStockThresholdSql(channelId: number | SQL): SQL {

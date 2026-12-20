@@ -49,6 +49,7 @@ export {
 export {
   type LowStockConfig,
   type LowStockTarget,
+  linkedLowStockConfig,
   lowStockConfig,
   lowStockCrossingGuard,
   lowStockStatements,

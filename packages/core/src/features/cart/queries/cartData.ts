@@ -60,6 +60,8 @@ export type CartStock = {
   locationId: number
   sellable: number
   priority: number
+  /** Every channel linked to this warehouse (low-stock alerts on reserve). */
+  channels?: number[]
 }
 
 /** `calculate`'s database input (at most two rounds, `loadCartData`). */

@@ -142,7 +142,9 @@ export async function loadCartData(
   )
   const stockQueries = chunks.map((chunk) =>
     sqlStatement(sql`SELECT s."variant_id", s."location_id",
-        s."on_hand" - s."reserved" - s."safety" AS sellable, c."priority"
+        s."on_hand" - s."reserved" - s."safety" AS sellable, c."priority",
+        (SELECT json_group_array(o."channel_id") FROM "channel_stock_locations" o
+          WHERE o."location_id" = s."location_id") AS channels
       FROM "stock_levels" s JOIN "channel_stock_locations" c
         ON c."location_id" = s."location_id" AND c."channel_id" = ${cart.channelId}
       JOIN "stock_locations" l ON l."id" = s."location_id" AND l."active" = 1
@@ -176,6 +178,7 @@ export async function loadCartData(
       locationId: Number(r.location_id),
       sellable: Number(r.sellable),
       priority: Number(r.priority),
+      channels: json<number[]>(r.channels, []) ?? [],
     })),
     promoData: requirements.read(reqRows as BatchRows[]),
     minOrderAmounts,

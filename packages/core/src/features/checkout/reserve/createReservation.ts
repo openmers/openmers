@@ -11,7 +11,7 @@ import type { CartData, CartTotals } from "../../cart"
 import { minOrderTotal, qtyRules } from "../../cart/rules"
 import { newPublicId } from "../../ids"
 import { buildUsageStatements } from "../../promotions"
-import { lowStockThresholdSql, reserveStatements, type StockRef, stockOpGuard } from "../../stock"
+import { lowStockConfig, reserveStatements, type StockRef, stockOpGuard } from "../../stock"
 import { CheckoutError } from "../types"
 import { allocateStock, buildSnapshot, type SnapshotInput } from "./buildSnapshot"
 import { orderCompanyAllowed, orderCompanyGuardSql, readOrderCompany } from "./orderCompany"
@@ -133,13 +133,14 @@ export async function createReservation(
         ]
   const active = sql`EXISTS (SELECT 1 FROM "checkout_reservations"
     WHERE "public_id" = ${publicId} AND "status" = 'active')`
+  // Linked channels come from the cart read, so the reservation stays one round trip.
+  const located = new Set(allocation.map((line) => line.locationId))
+  const linked = data.stock.flatMap((s) => (located.has(s.locationId) ? (s.channels ?? []) : []))
   const lowStock =
     allocation.length > 0
       ? {
-          db: ctx.platform.db,
-          channelId: data.cart.channelId,
-          threshold: lowStockThresholdSql(data.cart.channelId),
-          now,
+          ...lowStockConfig(ctx.platform.db, data.cart.channelId, now),
+          channels: [...new Set([data.cart.channelId, ...linked])],
         }
       : undefined
   const stock =

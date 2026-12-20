@@ -109,6 +109,50 @@ describeOnTargets("checkout reservation", (getDb) => {
     expect(level(getDb(), s.ids.a)).toMatchObject({ reserved: 2 })
   })
 
+  it("raises the low-stock alert for every channel selling from the reserved warehouse", async () => {
+    const s = await setup({ a: 5, b: 5 })
+    const db = getDb()
+    const run = (text: string, ...args: unknown[]) =>
+      Number(db.prepare(text).run(...args).lastInsertRowid)
+    const main = Number(db.prepare("SELECT id FROM channels").pluck().get())
+    const other = run(
+      `INSERT INTO channels (public_id, code, default_currency, currencies, langs, created_at,
+         updated_at) VALUES ('chn_other', 'other', 'USD', '["USD"]', '["en"]', ?, ?)`,
+      NOW,
+      NOW,
+    )
+    run(
+      `INSERT INTO channel_stock_locations (channel_id, location_id, priority, created_at, updated_at)
+       SELECT ?, id, 0, ?, ? FROM stock_locations WHERE public_id = ?`,
+      other,
+      NOW,
+      NOW,
+      s.location,
+    )
+    for (const [channelId, threshold] of [
+      [main, 1],
+      [other, 4],
+    ]) {
+      run(
+        `INSERT INTO settings (scope, scope_id, key, value, created_at, updated_at)
+         VALUES ('channel', ?, 'stock.lowStockThreshold', ?, ?, ?)`,
+        channelId,
+        String(threshold),
+        NOW,
+        NOW,
+      )
+    }
+    const cart = s.cart()
+    await s.add(cart, s.variants.a, 2)
+    // sellable 5 → 3: crosses only the other channel's threshold
+    await s.reserve(cart)
+    const channels = db
+      .prepare("SELECT json_extract(payload, '$.channel') FROM outbox WHERE event = 'stock.low'")
+      .pluck()
+      .all()
+    expect(channels).toEqual([other])
+  })
+
   it("release returns stock and coupon count; second release is a no-op", async () => {
     const s = await setup({ a: 5, b: 5 })
     const promo = s.coupon("SAVE10", 1)

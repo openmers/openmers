@@ -11,7 +11,7 @@ import { newPublicId } from "../../ids"
 import { buildCounterStatement, DEFAULT_ORDER_NUMBER, numberPeriod } from "../../orders"
 import { enqueueStatement } from "../../outbox"
 import { derivePaymentState } from "../../payments/state/derivePaymentState"
-import { lowStockConfig } from "../../stock"
+import { linkedLowStockConfig } from "../../stock"
 import { CheckoutError, OPEN_RESERVATION_STATUSES } from "../types"
 import { LATE_RESERVATION_STATUSES, lateStock } from "./lateSettlement"
 import { orderCompanyTermsDays } from "./orderCompanyTerms"
@@ -92,7 +92,14 @@ export async function buildSettlement(
     when: fresh,
     format: input.numberFormat,
   })
-  const lowStock = late ? lowStockConfig(ctx.platform.db, res.channelId, now) : undefined
+  const lowStock = late
+    ? await linkedLowStockConfig(
+        ctx.platform.db,
+        res.channelId,
+        now,
+        snap.allocation.map((line) => line.locationId),
+      )
+    : undefined
   const stock = late
     ? lateStock(snap.allocation, orderId, won, now, lowStock)
     : { stockException: false as const, statements: [] }
