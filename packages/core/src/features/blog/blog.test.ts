@@ -183,5 +183,15 @@ describeOnTargets("blog admin", (getDb) => {
     expect((await getPost(s.ctx, draft.publicId))?.status).toBe("published")
     expect(await getShopPost(shop, "later", NOW)).toBeNull()
     expect((await getShopPost(shop, "later", at))?.title).toBe("Later")
+
+    // Back to draft keeps the stored future date; a later title edit must not reschedule it.
+    await updatePost(s.ctx, { publicId: draft.publicId, version: 1, patch: { status: "draft" } })
+    await updatePost(s.ctx, {
+      publicId: draft.publicId,
+      version: 2,
+      patch: {},
+      translations: [{ lang: "en", title: "Renamed", slug: "later" }],
+    })
+    expect((await getPost(s.ctx, draft.publicId))?.status).toBe("draft")
   })
 })
