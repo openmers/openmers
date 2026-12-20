@@ -1,5 +1,6 @@
 import {
   addresses,
+  blogComments,
   companyMembers,
   customerChannels,
   customerConsentState,
@@ -17,7 +18,7 @@ import { ANONYMOUS_ACTOR, type CtxActor } from "../../../ctx"
 import type { Platform } from "../../../platform"
 import { auditStatement } from "../../audit"
 import { backInStockErasureStatement } from "../../backInStock"
-import { reviewAnonymizeStatement } from "../../reviews"
+import { ANONYMOUS_REVIEWER, reviewAnonymizeStatement } from "../../reviews"
 import { auditActorOf } from "../account/auditActor"
 import { CustomerError } from "../types"
 import { cartErasureStatements } from "./anonymizeCarts"
@@ -48,7 +49,8 @@ export type AnonymizeCustomerInput = {
  * - checkout reservations whose hold ran out with no payment started are released (stock and coupon
  *   usage given back); closed reservation snapshots lose the e-mail, addresses and checkout note
  *   (`anonymizeReservations.ts` lists what stays and why);
- * - reviews stay published but lose the customer link and show an anonymous name;
+ * - reviews stay published but lose the customer link and show an anonymous name; blog comments
+ *   under the same address keep their text but lose the e-mail and name;
  * - `consents` (append-only marketing evidence) is untouched; coupon usage rows only lose the e-mail;
  * - orders, payments, refunds, returns and documents are **untouched** for legal retention.
  *
@@ -174,6 +176,12 @@ export async function anonymizeCustomer(
       .where(gate(eq(wishlistItems.customerId, row.id)))
       .toSQL(),
     reviewAnonymizeStatement(db, row.id, erased),
+    // Comments carry no customer link, only the address the author typed.
+    db
+      .update(blogComments)
+      .set({ authorEmail: null, authorName: ANONYMOUS_REVIEWER })
+      .where(gate(sql`lower(${blogComments.authorEmail}) = lower(${row.email})`))
+      .toSQL(),
     backInStockErasureStatement(db, row.id, row.email, erased),
     db
       .update(promotionUsage)
