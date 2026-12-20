@@ -53,7 +53,11 @@ export async function updateShippingMethod(
     update.taxCategoryId = await resolveTaxCategoryId(p.db, patch.taxCategoryCode)
   }
   if (patch.pickupLocationId !== undefined) {
-    update.pickupLocationId = await resolvePickupLocationId(p.db, patch.pickupLocationId)
+    update.pickupLocationId = await resolvePickupLocationId(
+      p.db,
+      patch.pickupLocationId,
+      ctx.channel.id,
+    )
   }
   if (patch.checkerCode !== undefined) {
     update.checkerCode = normalizeCheckerCode(patch.checkerCode)

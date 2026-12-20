@@ -46,7 +46,11 @@ export async function createShippingMethod(
   const calculatorArgs = validateCalculator(calculatorCode, input.calculatorArgs)
   const zoneId = await resolveZoneId(p.db, input.zoneId)
   const taxCategoryId = await resolveTaxCategoryId(p.db, input.taxCategoryCode)
-  const pickupLocationId = await resolvePickupLocationId(p.db, input.pickupLocationId)
+  const pickupLocationId = await resolvePickupLocationId(
+    p.db,
+    input.pickupLocationId,
+    ctx.channel.id,
+  )
 
   const build = (publicId: string) => [
     p.db

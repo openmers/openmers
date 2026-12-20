@@ -54,6 +54,48 @@ describeOnTargets("shipping method admin", (getDb) => {
     expect(count(getDb(), "shipping_methods")).toBe(0)
   })
 
+  it("rejects a pickup location not linked to the shipping method's channel", async () => {
+    const db = getDb()
+    const s = await shippingMethodHarness(db)
+    const insertLocation = (publicId: string, channelId: number) => {
+      const id = Number(
+        db
+          .prepare(
+            `INSERT INTO stock_locations (public_id, name, created_at, updated_at)
+             VALUES (?, ?, 1, 1)`,
+          )
+          .run(publicId, publicId).lastInsertRowid,
+      )
+      db.prepare(
+        `INSERT INTO channel_stock_locations (channel_id, location_id, priority, created_at, updated_at)
+         VALUES (?, ?, 0, 1, 1)`,
+      ).run(channelId, id)
+    }
+    insertLocation("loc_a", s.channelA.id)
+    insertLocation("loc_b", s.channelB.id)
+
+    const foreign = { ...BASE, name: "Foreign", pickupLocationId: "loc_b" }
+    await expect(createShippingMethod(s.ctx, foreign)).rejects.toMatchObject({
+      code: "INVALID_INPUT",
+      message: "unknown pickup location: loc_b",
+    })
+    expect(count(db, "shipping_methods")).toBe(0)
+
+    const created = await createShippingMethod(s.ctx, {
+      ...BASE,
+      name: "Pickup",
+      pickupLocationId: "loc_a",
+    })
+    expect((await getShippingMethod(s.ctx, created.publicId))?.pickupLocationId).toBe("loc_a")
+    await expect(
+      updateShippingMethod(s.ctx, {
+        publicId: created.publicId,
+        patch: { pickupLocationId: "loc_b" },
+      }),
+    ).rejects.toMatchObject({ code: "INVALID_INPUT", message: "unknown pickup location: loc_b" })
+    expect((await getShippingMethod(s.ctx, created.publicId))?.pickupLocationId).toBe("loc_a")
+  })
+
   it("update changes fields and revalidates the effective calculator pair", async () => {
     const s = await shippingMethodHarness(getDb())
     const created = await createShippingMethod(s.ctx, BASE)

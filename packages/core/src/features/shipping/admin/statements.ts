@@ -1,4 +1,5 @@
 import {
+  channelStockLocations,
   channels,
   shippingMethodChannels,
   shippingMethods,
@@ -6,7 +7,7 @@ import {
   taxCategories,
   zones,
 } from "@openmers/db"
-import { eq, inArray, type SQL, sql } from "drizzle-orm"
+import { and, eq, inArray, type SQL, sql } from "drizzle-orm"
 import { type AtomicStatement, type Db, guardedInsertStatement } from "../../../platform"
 import { BUILT_IN_CALCULATORS } from "../calculators"
 import { ShippingMethodAdminError } from "./types"
@@ -53,16 +54,24 @@ export async function resolveTaxCategoryId(db: Db, code: string): Promise<number
   return row.id
 }
 
-/** Pickup location `public_id` → internal id; `null`/omitted means "not pickup". */
+/** Pickup location `public_id` → internal id, limited to locations linked to the channel; `null`/omitted means "not pickup". */
 export async function resolvePickupLocationId(
   db: Db,
   publicId: string | null | undefined,
+  channelId: number,
 ): Promise<number | null> {
   if (publicId === null || publicId === undefined) return null
   const row = (
     await db
       .select({ id: stockLocations.id })
       .from(stockLocations)
+      .innerJoin(
+        channelStockLocations,
+        and(
+          eq(channelStockLocations.locationId, stockLocations.id),
+          eq(channelStockLocations.channelId, channelId),
+        ),
+      )
       .where(eq(stockLocations.publicId, publicId))
       .limit(1)
   )[0]
