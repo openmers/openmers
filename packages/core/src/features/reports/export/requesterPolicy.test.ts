@@ -76,6 +76,11 @@ describeOnTargets("report export requester policy", (getDb) => {
     expect(await requesterHasPolicy(platform, own, "stock")).toBe(false)
     expect(await requesterHasPolicy(platform, viaRole, "customers")).toBe(true)
     expect(await requesterHasPolicy(platform, viaRole, "order_lines")).toBe(false)
+    policy(db, "products", { roleId: role })
+    for (const kind of ["products", "stock", "low_stock"] as const) {
+      expect(await requesterHasPolicy(platform, viaRole, kind), kind).toBe(true)
+      expect(await requesterHasPolicy(platform, own, kind), kind).toBe(false)
+    }
   })
 
   it("writes nothing when the requester gained an orders policy after queueing", async () => {

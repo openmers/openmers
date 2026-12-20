@@ -59,6 +59,12 @@ async function assertExportKindAccess(context: ApiContext, kind: ExportKind): Pr
   if (kind === "orders" || kind === "order_lines" || kind === "top_customers") {
     await assertUnscopedOrders(context)
   }
+  if (
+    (kind === "products" || kind === "stock" || kind === "low_stock") &&
+    (await adminScope(context, "products")).kind !== "allowAll"
+  ) {
+    throw new RpcError("FORBIDDEN")
+  }
 }
 
 /** Admin reports (`/rpc/admin/reports/*`): reads and rebuild scoped to the request channel. */

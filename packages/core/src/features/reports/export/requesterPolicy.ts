@@ -4,11 +4,16 @@ import type { Platform } from "../../../platform"
 import type { ExportKind } from "./types"
 
 /** The record-policy resources whose rows each kind carries; the loaders cannot apply a policy. */
-const POLICY_RESOURCES: Partial<Record<ExportKind, readonly ("orders" | "customers")[]>> = {
+const POLICY_RESOURCES: Partial<
+  Record<ExportKind, readonly ("orders" | "customers" | "products")[]>
+> = {
   orders: ["orders", "customers"],
   order_lines: ["orders"],
   customers: ["customers"],
   top_customers: ["orders", "customers"],
+  products: ["products"],
+  stock: ["products"],
+  low_stock: ["products"],
 }
 
 /**
