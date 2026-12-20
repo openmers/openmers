@@ -14,6 +14,7 @@ import {
   buildCollectionUpdate,
   type CollectionDetail,
   type CollectionErrors,
+  type CollectionUpdateInput,
   ruleFromSelection,
   ruleSelection,
   toCollectionValues,
@@ -54,10 +55,8 @@ function EditForm({ collection }: { collection: CollectionDetail }) {
   const [rule, setRule] = useState(() => ruleSelection(collection.rule))
 
   const save = useMutation({
-    mutationFn: async () => {
-      const built = buildCollectionUpdate(base, values)
-      if (Object.keys(built.errors).length > 0) throw Object.assign(new Error("invalid"), { built })
-      const result = await rpc.admin.collections.update(built.input)
+    mutationFn: async (input: CollectionUpdateInput) => {
+      const result = await rpc.admin.collections.update(input)
       // The update is committed even if move/setChannels fails, so a retry must send the new version.
       setBase((current) => ({ ...current, version: result.version }))
       const nextParentId = values.parentId === "" ? null : values.parentId
@@ -119,6 +118,12 @@ function EditForm({ collection }: { collection: CollectionDetail }) {
     onError: (error) => toast.error(toApiError(error).message),
   })
 
+  function submit() {
+    const built = buildCollectionUpdate(base, values)
+    setErrors(built.errors)
+    if (Object.keys(built.errors).length === 0) save.mutate(built.input)
+  }
+
   return (
     <CollectionForm
       mode="edit"
@@ -132,7 +137,7 @@ function EditForm({ collection }: { collection: CollectionDetail }) {
       channelIds={channelIds}
       onChannelChange={setChannelIds}
       onChange={setValues}
-      onSubmit={() => save.mutate()}
+      onSubmit={() => submit()}
       header={
         <Container className="flex flex-wrap items-center justify-between gap-3">
           <Heading level="h1">{values.translations[0]?.name || base.publicId}</Heading>

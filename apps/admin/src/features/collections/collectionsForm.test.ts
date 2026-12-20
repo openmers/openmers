@@ -148,6 +148,16 @@ describe("collections form", () => {
     ])
   })
 
+  it("rejects an invalid position on update while allowing empty and whole numbers", () => {
+    const values = toCollectionValues(detail, ["en", "tr"])
+    for (const position of ["-1", "1.5"]) {
+      const updated = buildCollectionUpdate(detail, { ...values, position })
+      expect(updated.errors.position).toBeTruthy()
+    }
+    expect(buildCollectionUpdate(detail, { ...values, position: "" }).errors).toEqual({})
+    expect(buildCollectionUpdate(detail, { ...values, position: "2" }).errors).toEqual({})
+  })
+
   it("omits an untouched, never stored language but keeps a cleared stored one", () => {
     const values = toCollectionValues(detail, ["en", "tr", "de"])
     const updated = buildCollectionUpdate(detail, values)

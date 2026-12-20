@@ -125,10 +125,14 @@ function translations(values: CollectionFormValues, stored: readonly { lang: str
     }))
 }
 
-function position(values: CollectionFormValues): number | undefined {
-  if (values.position.trim() === "") return undefined
-  const parsed = Number(values.position)
-  return Number.isInteger(parsed) && parsed >= 0 ? parsed : undefined
+function parsePosition(raw: string): { value?: number; error?: string } {
+  const trimmed = raw.trim()
+  if (trimmed === "") return {}
+  const parsed = Number(trimmed)
+  if (!Number.isInteger(parsed) || parsed < 0) {
+    return { error: "Use a whole number 0 or greater" }
+  }
+  return { value: parsed }
 }
 
 function collect(issues: { path: PropertyKey[]; message: string }[]): CollectionErrors {
@@ -145,21 +149,25 @@ export function buildCollectionCreate(
   input: CollectionCreateInput
   errors: CollectionErrors
 } {
+  const position = parsePosition(values.position)
   const input = {
     parentId: values.parentId === "" ? null : values.parentId,
-    position: position(values),
+    position: position.value,
     inheritFilters: values.inheritFilters,
     translations: translations(values),
     rule: ruleFromSelection(rule),
   }
   const result = collectionCreateInputSchema.safeParse(input)
-  return { input, errors: result.success ? {} : collect(result.error.issues) }
+  const errors = result.success ? {} : collect(result.error.issues)
+  if (position.error) errors.position = position.error
+  return { input, errors }
 }
 
 export function buildCollectionUpdate(
   base: CollectionDetail,
   values: CollectionFormValues,
 ): { input: CollectionUpdateInput; errors: CollectionErrors } {
+  const position = parsePosition(values.position)
   const input = {
     publicId: base.publicId,
     version: base.version,
@@ -170,7 +178,9 @@ export function buildCollectionUpdate(
         : { inheritFilters: values.inheritFilters },
   }
   const result = collectionUpdateInputSchema.safeParse(input)
-  return { input, errors: result.success ? {} : collect(result.error.issues) }
+  const errors = result.success ? {} : collect(result.error.issues)
+  if (position.error) errors.position = position.error
+  return { input, errors }
 }
 
 /** Unique channel languages exposed by `admin.channels.list` (each channel's default language). */
