@@ -4,6 +4,7 @@ import { parseJsonOr } from "../../../lib/json"
 import { type Platform, sqlStatement } from "../../../platform"
 import { allowAllScope, type CompiledScope, withScope } from "../../auth"
 import { resolveCompanyPriceListId } from "../../companies"
+import { commerceGroupIds } from "../../customers"
 import {
   getPricesQuery,
   orderSessionPriceLists,
@@ -146,6 +147,10 @@ export async function loadAmendmentInput(
       defaultTaxZoneId:
         order.default_tax_zone_id == null ? null : Number(order.default_tax_zone_id),
       quantities,
+      customerGroupIds:
+        quantities.size === 0 || order.customer_id == null
+          ? []
+          : await commerceGroupIds(platform, Number(order.customer_id)),
       priceLists:
         quantities.size === 0
           ? []
@@ -168,6 +173,7 @@ type AddedVariantsInput = {
   address: Address | null
   defaultTaxZoneId: number | null
   quantities: ReadonlyMap<string, number>
+  customerGroupIds: readonly number[]
   priceLists: readonly string[]
 }
 
@@ -216,6 +222,7 @@ async function addedVariants(
       rates: tax.rates,
       zoneId,
       taxCategoryId: Number(row.tax_category_id),
+      customerGroupIds: input.customerGroupIds,
     }).reduce((sum, rate) => sum + rate.rateBp, 0)
     const split = splitGrossNet({
       amount: price.price.amount,

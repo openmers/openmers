@@ -65,4 +65,49 @@ describeOnTargets("loadAmendmentInput pricing", (getDb) => {
     run("UPDATE orders SET company_id = ? WHERE id = ?", company, order)
     expect((await load())?.variants[0]?.unitPriceGross).toBe(300)
   })
+
+  it("taxes an added line at the order customer's group rate", async () => {
+    const { ctx, run } = await stockSeed(getDb)
+    const zone = run(
+      "INSERT INTO zones (public_id, name, created_at, updated_at) VALUES ('zon_st', 'Z', ?, ?)",
+      NOW,
+      NOW,
+    )
+    run("UPDATE channels SET default_tax_zone_id = ? WHERE id = ?", zone, ctx.channelId)
+    const group = run(
+      `INSERT INTO customer_groups (public_id, name, kind, affects_commerce, created_at, updated_at)
+       VALUES ('cgr_st', 'B2B', 'manual', 1, ?, ?)`,
+      NOW,
+      NOW,
+    )
+    run(
+      `INSERT INTO customer_group_members (group_id, customer_id, source, added_at)
+       VALUES (?, (SELECT id FROM customers WHERE public_id = 'cus_st'), 'manual', ?)`,
+      group,
+      NOW,
+    )
+    for (const [publicId, groupId, rateBp] of [
+      ["txr_std", null, 2000],
+      ["txr_grp", group, 0],
+    ] as const) {
+      run(
+        `INSERT INTO tax_rates (public_id, zone_id, tax_category_id, customer_group_id, rate_bp,
+           created_at, updated_at) VALUES (?, ?, (SELECT id FROM tax_categories WHERE code = 'std'),
+           ?, ?, ?, ?)`,
+        publicId,
+        zone,
+        groupId,
+        rateBp,
+        NOW,
+        NOW,
+      )
+    }
+    const input = await loadAmendmentInput(ctx.platform, {
+      orderPublicId: "ord_st",
+      channelId: ctx.channelId,
+      now: NOW + 1,
+      edits: [{ kind: "add", variantId: "var_ink", quantity: 1 }],
+    })
+    expect(input?.variants[0]?.taxRateBp).toBe(0)
+  })
 })
