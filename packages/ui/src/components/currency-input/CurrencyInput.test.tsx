@@ -1,6 +1,6 @@
-import { render, screen } from "@testing-library/react"
+import { act, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import { CurrencyInput } from "./CurrencyInput"
 
 describe("CurrencyInput", () => {
@@ -44,6 +44,22 @@ describe("CurrencyInput", () => {
     render(<CurrencyInput symbol="$" code="usd" aria-invalid aria-label="Amount" />)
 
     expect(screen.getByRole("textbox").parentElement).toHaveClass("!shadow-borders-error")
+  })
+
+  it("clears the invalid state on edit and still forwards onChange", async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(<CurrencyInput symbol="$" code="usd" required onChange={onChange} aria-label="Amount" />)
+
+    const input = screen.getByRole("textbox") as HTMLInputElement
+    act(() => {
+      input.checkValidity()
+    })
+    expect(input.parentElement).toHaveClass("!shadow-borders-error")
+
+    await user.type(input, "5")
+    expect(input.parentElement).not.toHaveClass("!shadow-borders-error")
+    expect(onChange).toHaveBeenCalled()
   })
 
   it("accepts typed values and forwards rest props", async () => {

@@ -1,4 +1,4 @@
-import { type ComponentProps, type FormEvent, useRef, useState } from "react"
+import { type ChangeEvent, type ComponentProps, type FormEvent, useRef, useState } from "react"
 import { cn } from "../../utils/cn"
 import { Text } from "../text"
 import { type CurrencyInputVariants, currencyInputVariants } from "./variants"
@@ -16,6 +16,7 @@ export function CurrencyInput({
   disabled,
   "aria-invalid": ariaInvalid,
   onInvalid,
+  onChange,
   className,
   ...rest
 }: Props) {
@@ -27,6 +28,12 @@ export function CurrencyInput({
   function handleInvalid(event: FormEvent<HTMLInputElement>) {
     setValid(event.currentTarget.validity.valid)
     onInvalid?.(event)
+  }
+
+  // an edit clears the error from the last submit; the next submit re-checks validity
+  function handleChange(event: ChangeEvent<HTMLInputElement>) {
+    setValid(true)
+    onChange?.(event)
   }
 
   return (
@@ -58,6 +65,7 @@ export function CurrencyInput({
         disabled={disabled}
         aria-invalid={ariaInvalid}
         onInvalid={handleInvalid}
+        onChange={handleChange}
         ref={innerRef}
         {...rest}
       />
