@@ -27,12 +27,17 @@ export function toMajorUnits(minor: number, currency: string): string {
 }
 
 /**
- * Major-unit text → integer minor units. Returns null for an empty, non-positive or malformed
- * amount so the caller can keep the save button disabled.
+ * Major-unit text → integer minor units. Returns null for an empty, negative or malformed amount,
+ * or one with more decimals than the currency has, so the caller can keep the save button disabled.
+ * Digits are joined as text: float math mis-rounds (1.005 * 100 = 100.49…).
  */
 export function toMinorUnits(value: string, currency: string): number | null {
   const text = value.trim().replace(",", ".")
   if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(text)) return null
-  const minor = Math.round(Number(text) * 10 ** currencyFractionDigits(currency))
-  return Number.isSafeInteger(minor) && minor >= 0 ? minor : null
+  const digits = currencyFractionDigits(currency)
+  const [whole = "", fraction = ""] = text.split(".")
+  // Trailing zeros past the minor unit lose nothing ("1.500" USD); any other extra digit is rejected.
+  if (fraction.replace(/0+$/, "").length > digits) return null
+  const minor = Number(whole + fraction.padEnd(digits, "0").slice(0, digits))
+  return Number.isSafeInteger(minor) ? minor : null
 }

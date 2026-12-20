@@ -40,4 +40,23 @@ describe("currency helpers", () => {
     expect(toMinorUnits("-1", "USD")).toBeNull()
     expect(toMinorUnits("1e3", "USD")).toBeNull()
   })
+
+  it("converts with exact decimal arithmetic, not float rounding", () => {
+    expect(toMinorUnits("1.005", "KWD")).toBe(1005)
+    expect(toMinorUnits("1.01", "USD")).toBe(101)
+    expect(toMinorUnits("0.29", "USD")).toBe(29)
+    expect(toMinorUnits("0.285", "KWD")).toBe(285)
+    expect(toMinorUnits(".5", "USD")).toBe(50)
+    expect(toMinorUnits("7.", "USD")).toBe(700)
+    expect(toMinorUnits("1.500", "USD")).toBe(150)
+    expect(toMinorUnits("10.0", "JPY")).toBe(10)
+  })
+
+  it("returns null for more decimals than the currency has or an unsafe amount", () => {
+    expect(toMinorUnits("1.005", "USD")).toBeNull()
+    expect(toMinorUnits("0.285", "USD")).toBeNull()
+    expect(toMinorUnits("10.5", "JPY")).toBeNull()
+    expect(toMinorUnits("1.2345", "KWD")).toBeNull()
+    expect(toMinorUnits("9".repeat(17), "USD")).toBeNull()
+  })
 })
