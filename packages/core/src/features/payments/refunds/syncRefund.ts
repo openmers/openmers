@@ -1,7 +1,6 @@
 import { sql } from "drizzle-orm"
 import { affected, sqlStatement } from "../../../platform"
 import { newPublicId } from "../../ids"
-import { restoreOrderCredit } from "../../storeCredit"
 import { PaymentError } from "../types"
 import { cumulativeDelta } from "./cumulativeDelta"
 import { insertRefund, loadPayment, type RefundCtx, refundExists, refundTail } from "./ledger"
@@ -76,13 +75,6 @@ export async function syncRefund(
     ]
     const result = await ctx.platform.atomic(stmts)
     if (affected(result, 0)) {
-      await restoreOrderCredit(ctx.platform, {
-        orderId: pay.orderId,
-        reason: "Order refunded",
-        refundPublicId: publicId,
-        cap: d.delta,
-        now: ctx.now,
-      })
       return { applied: true, refundPublicId: publicId }
     }
   }

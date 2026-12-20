@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm"
 import type { JobContext, JobHandler } from "../../../jobs/types"
 import { parseJsonOr } from "../../../lib/json"
 import { type Platform, sqlStatement } from "../../../platform"
+import { restoreOrderCredit } from "../../storeCredit"
 import type { PaymentMethod, PaymentRegistry } from "../registry/paymentMethods"
 import { PaymentError } from "../types"
 import { createRefund } from "./createRefund"
@@ -51,7 +52,8 @@ type MethodLookup = (methodId: number) => Pick<PaymentMethod, "handler"> | undef
  * completing return carries that flag, so shipping goes back once per order. Keyed `return:<ret>:<payment>`, so a
  * redelivery finds the earlier refund (createRefund returns it) and only an unrefunded rest is
  * started; a `failed` refund frees its share for another payment, never for a second attempt on
- * the same one. Payments without a provider refund are left to the admin (manual refund).
+ * the same one. Payments without a provider refund are left to the admin (manual refund). Card
+ * first: only the part no payment can still refund goes back as store credit (up to what was spent).
  */
 export function createReturnRefundHandler(
   methods: (ctx: JobContext) => Promise<Pick<PaymentRegistry, "all">>,
@@ -66,13 +68,26 @@ export function createReturnRefundHandler(
     })
     if (base.due <= 0) return
     const [channelRows = []] = await ctx.platform.batch([
-      sqlStatement(sql`SELECT "channel_id" FROM "orders" WHERE "public_id" = ${order}`),
+      sqlStatement(sql`SELECT "id", "channel_id" FROM "orders" WHERE "public_id" = ${order}`),
     ])
     const channelId = channelRows[0] ? Number(channelRows[0].channel_id) : null
     const registry = await methods(ctx)
     const all = registry.all()
     const methodOf = (id: number) => all.find((m) => m.id === id)
     const plan = planCoverage(base, (id) => Boolean(methodOf(id)?.handler.refund))
+    // Credit is decided on the first pass only, before any refund under this return's key: a
+    // redelivery finds a prior (or the entry, whose id derives from the return id) and adds nothing,
+    // even when refunds outside this return moved the payments' remaining in between.
+    const firstPass = base.payments.every((p) => p.prior == null)
+    if (firstPass && plan.credit > 0 && channelRows[0]) {
+      await restoreOrderCredit(ctx.platform, {
+        orderId: Number(channelRows[0].id),
+        reason: "Order refunded",
+        refundPublicId: ret,
+        cap: plan.credit,
+        now: ctx.now,
+      })
+    }
     for (const step of plan.refunds) {
       const method = methodOf(step.methodId)
       if (!method?.handler.refund) continue

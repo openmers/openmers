@@ -2,6 +2,7 @@ import { describeOnTargets } from "@openmers/test-utils"
 import { expect, it } from "vitest"
 import { cancelOrder } from "../orders/cancel/cancelOrder"
 import { NOW, stockSeed as setup } from "../orders/edit/__testing__/stockSeed"
+import type { PaymentHandler } from "../payments/port/paymentHandler"
 import { markManualRefund } from "../payments/refunds/markManualRefund"
 import { getBalance } from "./read"
 import { restoreOrderCredit } from "./restore"
@@ -68,7 +69,7 @@ describeOnTargets("store credit restore", (getDb) => {
     expect(s.one("SELECT count(*) FROM audit_log WHERE action = 'customers:credit.adjust'")).toBe(1)
   })
 
-  it("partial refund restores at most the credit spent once", async () => {
+  it("a payment refund never restores credit: the refund itself is the value paid back", async () => {
     const s = await setup(getDb)
     ensureAdmin(s)
     const customerId = Number(s.one("SELECT id FROM customers WHERE public_id = 'cus_st'"))
@@ -82,21 +83,39 @@ describeOnTargets("store credit restore", (getDb) => {
       NOW,
       NOW,
     )
-    const ctx = { platform: s.ctx.platform, now: NOW + 5 }
-    await markManualRefund(ctx, {
-      paymentPublicId: "pay_st",
-      amount: 700,
-      idempotencyKey: "refund-1",
-    })
-    expect(await getBalance(s.ctx.platform, customerId, "USD")).toBe(1000)
-    await markManualRefund(
-      { platform: s.ctx.platform, now: NOW + 6 },
-      {
-        paymentPublicId: "pay_st",
-        amount: 100,
-        idempotencyKey: "refund-2",
-      },
+    const refund = (amount: number, idempotencyKey: string, now: number) =>
+      markManualRefund(
+        { platform: s.ctx.platform, now },
+        { paymentPublicId: "pay_st", amount, idempotencyKey },
+      )
+    // card first: 700 back on the card is 700 of value, so the 500 credit stays spent
+    await refund(700, "refund-1", NOW + 5)
+    expect(await getBalance(s.ctx.platform, customerId, "USD")).toBe(500)
+    await refund(300, "refund-2", NOW + 6)
+    expect(await getBalance(s.ctx.platform, customerId, "USD")).toBe(500)
+  })
+
+  it("cancel refunds the card and restores the credit spent exactly once", async () => {
+    const s = await setup(getDb)
+    ensureAdmin(s)
+    const customerId = Number(s.one("SELECT id FROM customers WHERE public_id = 'cus_st'"))
+    const channelId = Number(s.one("SELECT channel_id FROM orders WHERE id = ?", s.order))
+    seedCredit(s, customerId, s.order, channelId, 1000, 500)
+    s.run(
+      `INSERT INTO payments (public_id, order_id, payment_method_id, amount, currency, state,
+         created_at, updated_at) VALUES ('pay_st', ?, ?, 1000, 'USD', 'settled', ?, ?)`,
+      s.order,
+      s.payment,
+      NOW,
+      NOW,
     )
+    const handler = { refund: async () => ({ ok: true as const }) } as unknown as PaymentHandler
+    const result = await cancelOrder(
+      { ...s.ctx, now: NOW + 5 },
+      { orderPublicId: "ord_st", methodOf: () => ({ handler, args: {} }) },
+    )
+    expect(result.refunds.map((r) => r.state)).toEqual(["settled"])
+    expect(s.one("SELECT refunded_amount FROM payments WHERE public_id = 'pay_st'")).toBe(1000)
     expect(await getBalance(s.ctx.platform, customerId, "USD")).toBe(1000)
   })
 

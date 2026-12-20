@@ -14,7 +14,7 @@ export type RestoreOrderCreditInput = {
   reason: OrderCreditRestoreReason
   /** Most credit this call may restore; omitted restores whatever remains up to the spent amount. */
   cap?: number
-  /** The refund this restore belongs to: each refund restores once; without it, once per reason. */
+  /** The refund or return this restore belongs to: each restores once; without it, once per reason. */
   refundPublicId?: string
   now: number
   actor?: CtxActor
@@ -33,7 +33,7 @@ export async function restoreOrderCredit(
   input: RestoreOrderCreditInput,
   attempt = 1,
 ): Promise<RestoreOrderCreditResult> {
-  // The entry id is derived from the refund id, so a replayed refund finds its own entry.
+  // The entry id is derived from the refund or return id, so a replay finds its own entry.
   const refundBody = input.refundPublicId ? parsePublicId(input.refundPublicId)?.body : undefined
   const publicId = refundBody
     ? `${PUBLIC_ID_PREFIXES.store_credit_entries}${refundBody}`

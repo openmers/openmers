@@ -1,6 +1,5 @@
 import { type SQL, sql } from "drizzle-orm"
 import { affected, type Platform, sqlStatement } from "../../../platform"
-import { restoreOrderCredit } from "../../storeCredit"
 import type { HandlerArgs, PaymentHandler } from "../port/paymentHandler"
 import { loadPayment, openAdminRefunds, type RefundCtx, refundExists, refundTail } from "./ledger"
 
@@ -78,12 +77,5 @@ export async function resolveUnknownRefund(
     ]),
   )
   if (!affected(result, result.length - 2)) return "unresolved"
-  await restoreOrderCredit(ctx.platform, {
-    orderId: pay.orderId,
-    reason: "Order refunded",
-    refundPublicId: refund.publicId,
-    cap: refund.amount,
-    now: ctx.now,
-  })
   return "settled"
 }

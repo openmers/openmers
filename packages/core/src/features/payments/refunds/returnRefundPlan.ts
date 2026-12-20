@@ -27,6 +27,8 @@ type Coverage = {
   due: number
   refunds: RefundStep[]
   manual: ManualRefundDue | null
+  /** Due no open payment can take (store credit paid for it): restored as store credit. */
+  credit: number
 }
 
 export type ManualRefundDue = { paymentPublicId: string; amount: number }
@@ -103,5 +105,8 @@ export function planCoverage(base: RefundBase, canRefund: (methodId: number) => 
       break
     }
   }
-  return { due, refunds, manual }
+  // card first: only value beyond what the payments can still refund goes back as credit; a
+  // failed or manual refund leaves the payment's remaining refundable, so it counts too
+  const open = base.payments.reduce((sum, p) => sum + Math.max(0, p.remaining), 0)
+  return { due, refunds, manual, credit: Math.max(0, base.due - open) }
 }
