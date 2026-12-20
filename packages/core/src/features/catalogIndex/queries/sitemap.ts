@@ -9,12 +9,14 @@ import {
   postChannels,
   posts,
   postTranslations,
+  products,
 } from "@openmers/db"
 import { and, asc, eq, gt, inArray, isNull, lte, type SQL } from "drizzle-orm"
 import { type CatalogIndexCtx, CatalogIndexError } from "./shared"
 import {
   alternatesOf,
   COLLECTION_COLS,
+  indexable,
   PAGE_COLS,
   POST_COLS,
   type SitemapAlternate,
@@ -31,7 +33,7 @@ export const SITEMAP_MAX = 1000
 
 type Row = { id: number }
 
-/** Opaque-ish cursor: the last record's integer id (variant id for products). */
+/** Last record integer id (variant id for products). */
 export function decodeCursor(value: string | undefined): number | undefined {
   if (value === undefined) return undefined
   if (!/^\d{1,15}$/.test(value)) throw new CatalogIndexError("INVALID_INPUT", "invalid cursor")
@@ -42,12 +44,12 @@ function size(limit: number | undefined): number {
   return Math.min(Math.max(1, Math.trunc(limit ?? SITEMAP_DEFAULT)), SITEMAP_MAX)
 }
 
-/** Channel languages only; the sitemap never advertises a language the channel does not serve. */
+/** Channel languages only. */
 function channelLangs(ctx: CatalogIndexCtx): string[] {
   return [...ctx.channel.langs]
 }
 
-/** Requested language must be served by the channel (otherwise the caller asked for nothing). */
+/** Requested language must be served by the channel. */
 function checkedLang(ctx: CatalogIndexCtx, lang: string): string {
   if (!ctx.channel.langs.includes(lang)) {
     throw new CatalogIndexError("INVALID_INPUT", "channel does not offer this language")
@@ -55,7 +57,7 @@ function checkedLang(ctx: CatalogIndexCtx, lang: string): string {
   return lang
 }
 
-/** Trim the `limit + 1` probe row and derive the next cursor from the last retained record. */
+/** Trim the probe row and derive the cursor. */
 function paginate<T extends Row>(rows: T[], limit: number, cursorOf: (row: T) => number) {
   const page = rows.slice(0, limit)
   const last = page.at(-1)
@@ -77,11 +79,13 @@ async function productItems(
       lastmod: catalogIndex.createdAt,
     })
     .from(catalogIndex)
+    .innerJoin(products, eq(products.id, catalogIndex.productId))
     .where(
       and(
         eq(catalogIndex.channelId, ctx.channel.id),
         eq(catalogIndex.lang, lang),
         eq(catalogIndex.groupFirst, true),
+        indexable(products.robots),
         cursor === undefined ? undefined : gt(catalogIndex.variantId, cursor),
       ),
     )
@@ -99,12 +103,14 @@ async function productItems(
             slug: catalogIndex.slug,
           })
           .from(catalogIndex)
+          .innerJoin(products, eq(products.id, catalogIndex.productId))
           .where(
             and(
               eq(catalogIndex.channelId, ctx.channel.id),
               eq(catalogIndex.groupFirst, true),
               inArray(catalogIndex.productId, ids),
               inArray(catalogIndex.lang, channelLangs(ctx)),
+              indexable(products.robots),
             ),
           )
           .orderBy(asc(catalogIndex.lang))
@@ -148,6 +154,7 @@ export async function sitemap(
       .where(
         and(
           isNull(collections.deletedAt),
+          indexable(collections.robots),
           eq(collectionChannels.channelId, ctx.channel.id),
           eq(collectionTranslations.lang, lang),
           after === undefined ? undefined : gt(collections.id, after),
@@ -181,6 +188,7 @@ export async function sitemap(
       .where(
         and(
           isNull(pages.deletedAt),
+          indexable(pages.robots),
           eq(pages.status, "published"),
           lte(pages.publishedAt, now),
           eq(pageChannels.channelId, ctx.channel.id),
@@ -209,6 +217,7 @@ export async function sitemap(
 
   const filters: (SQL | undefined)[] = [
     isNull(posts.deletedAt),
+    indexable(posts.robots),
     eq(posts.status, "published"),
     lte(posts.publishedAt, now),
     eq(postChannels.channelId, ctx.channel.id),

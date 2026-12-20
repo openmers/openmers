@@ -45,6 +45,55 @@ describeOnTargets("page admin", (getDb) => {
     expect((await getPage(s.ctx, first.publicId))?.translations[0]?.slug).toBe("about-deals")
   })
 
+  it("retargets a reused old slug to its newest owner and keeps the earlier redirect", async () => {
+    const s = await pageHarness(getDb())
+    const a = await createPage(s.ctx, {
+      status: "published",
+      translations: [{ lang: "en", title: "Alpha", slug: "x" }],
+    })
+    const b = await createPage(s.ctx, {
+      status: "published",
+      translations: [{ lang: "en", title: "Beta", slug: "beta" }],
+    })
+    const shop = { platform: s.p, channel: s.channelA, lang: "en" }
+    // A: x -> y records x for A.
+    await updatePage(s.ctx, {
+      publicId: a.publicId,
+      version: 0,
+      translations: [{ lang: "en", title: "Alpha", slug: "y" }],
+      patch: {},
+    })
+    // B takes x, then becomes z: the rewrite must point x at B, not keep A.
+    await updatePage(s.ctx, {
+      publicId: b.publicId,
+      version: 0,
+      translations: [{ lang: "en", title: "Beta", slug: "x" }],
+      patch: {},
+    })
+    // Until B moves again the old x row still names A, so the link lands on A's y.
+    expect(await resolvePageSlug(shop, "x")).toEqual({ slug: "y" })
+    await updatePage(s.ctx, {
+      publicId: b.publicId,
+      version: 1,
+      translations: [{ lang: "en", title: "Beta", slug: "z" }],
+      patch: {},
+    })
+    expect(await resolvePageSlug(shop, "x")).toEqual({ slug: "z" })
+    const owner = Number(
+      s.db
+        .prepare(
+          "SELECT entity_id FROM slug_history WHERE entity_type = 'page' AND lang = 'en' AND slug = 'x'",
+        )
+        .pluck()
+        .get(),
+    )
+    const bId = Number(
+      s.db.prepare("SELECT id FROM pages WHERE public_id = ?").pluck().get(b.publicId),
+    )
+    expect(owner).toBe(bId)
+    expect(a.publicId).not.toBe(b.publicId)
+  })
+
   it("serves only published pages linked to the current channel", async () => {
     const s = await pageHarness(getDb())
     const draft = await createPage(s.ctx, {

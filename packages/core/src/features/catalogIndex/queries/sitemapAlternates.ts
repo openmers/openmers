@@ -1,9 +1,14 @@
 import { collectionTranslations, pageTranslations, postTranslations } from "@openmers/db"
-import { and, asc, inArray } from "drizzle-orm"
+import { and, asc, inArray, type SQL, sql } from "drizzle-orm"
 import type { SQLiteColumn, SQLiteTable } from "drizzle-orm/sqlite-core"
 import type { Db } from "../../../platform"
 
 export type SitemapAlternate = { lang: string; slug: string }
+
+/** Noindex/none robots rows stay out; NULL robots remain included. */
+export function indexable(column: SQLiteColumn): SQL {
+  return sql`(${column} IS NULL OR (lower(${column}) NOT LIKE '%noindex%' AND lower(${column}) NOT LIKE '%none%'))`
+}
 
 type TranslationCols = {
   table: SQLiteTable

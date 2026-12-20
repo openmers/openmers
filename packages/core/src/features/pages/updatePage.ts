@@ -36,7 +36,7 @@ function historyUpsert(
     SELECT 'page', (SELECT ${pages.id} FROM ${pages} WHERE ${pages.publicId} = ${publicId}),
       ${lang}, ${slug}, ${now}
     WHERE ${guard}
-    ON CONFLICT (entity_type, lang, slug) DO UPDATE SET created_at = excluded.created_at`)
+    ON CONFLICT (entity_type, lang, slug) DO UPDATE SET created_at = excluded.created_at, entity_id = excluded.entity_id`)
 }
 
 /** A slug that is current again is not a redirect source: drop this page's row for it. */

@@ -29,7 +29,7 @@ function historyUpsert(
     SELECT 'post_tag', (SELECT ${postTags.id} FROM ${postTags} WHERE ${postTags.publicId} = ${publicId}),
       ${lang}, ${slug}, ${now}
     WHERE ${guard}
-    ON CONFLICT (entity_type, lang, slug) DO UPDATE SET created_at = excluded.created_at`)
+    ON CONFLICT (entity_type, lang, slug) DO UPDATE SET created_at = excluded.created_at, entity_id = excluded.entity_id`)
 }
 
 function historyDelete(publicId: string, lang: string, slug: string, guard: SQL): AtomicStatement {
