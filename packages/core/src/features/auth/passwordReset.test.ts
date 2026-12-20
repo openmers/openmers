@@ -8,6 +8,7 @@ import { hashToken } from "../ids"
 import {
   consumePasswordResetToken,
   PASSWORD_RESET_EMAIL_EVENT,
+  PASSWORD_RESET_WINDOW_MS,
   requestPasswordReset,
 } from "./passwordReset"
 
@@ -98,6 +99,20 @@ describeOnTargets("password reset request", (getDb) => {
       ok: true,
       userId: 1,
     })
+  })
+
+  it("stops at three reset mails per account per hour, with the same response", async () => {
+    const p = sqlitePlatform(getDb())
+    seedUser(getDb())
+
+    for (let i = 0; i < 4; i++) {
+      expect(await requestPasswordReset(p, { email: EMAIL }, NOW + i)).toEqual({ ok: true })
+    }
+    expect(count(getDb(), "password_reset_tokens")).toBe(3)
+    expect(count(getDb(), "outbox")).toBe(3)
+
+    await requestPasswordReset(p, { email: EMAIL }, NOW + PASSWORD_RESET_WINDOW_MS)
+    expect(count(getDb(), "password_reset_tokens")).toBe(4)
   })
 
   it("the digest lookup uses the unique index", () => {

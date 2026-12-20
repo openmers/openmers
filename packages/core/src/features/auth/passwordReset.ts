@@ -1,5 +1,5 @@
 import { outbox, passwordResetTokens, users } from "@openmers/db"
-import { and, eq, gt, isNull } from "drizzle-orm"
+import { and, eq, gt, isNull, sql } from "drizzle-orm"
 import type { AtomicStatement, Db, Platform } from "../../platform"
 import { generateToken, hashToken, newPublicId } from "../ids"
 
@@ -11,6 +11,10 @@ export const PASSWORD_RESET_EMAIL_EVENT = "customer.password_reset"
 
 /** Short lived by design (`08-kimlik-dogrulama` §2). */
 export const PASSWORD_RESET_TTL_MS = 60 * 60 * 1000
+
+/** Per-account request budget: at most three reset mails per rolling hour. */
+export const PASSWORD_RESET_WINDOW_MS = 60 * 60 * 1000
+export const PASSWORD_RESET_MAX_PER_WINDOW = 3
 
 export type RequestPasswordResetInput = {
   email: string
@@ -72,7 +76,8 @@ function emailStatement(db: Db, mail: ResetEmail, now: number): AtomicStatement 
  * Starts a password reset (`08-kimlik-dogrulama` §2): in one `atomic()`, earlier unused tokens are
  * retired, a hashed single-use token is inserted and the e-mail row is written to the outbox.
  * A missing account writes nothing and returns the same result; the token is generated and hashed
- * before the lookup either way, so the obvious timing difference is not there.
+ * before the lookup either way, so the obvious timing difference is not there. An account that
+ * already received the hourly budget also gets that result, with no new token or mail.
  */
 export async function requestPasswordReset(
   p: Pick<Platform, "db" | "atomic">,
@@ -89,6 +94,18 @@ export async function requestPasswordReset(
     .where(eq(users.email, email))
     .limit(1)
   if (!account) return { ok: true }
+
+  // Retired tokens count too: the budget covers every mail already sent in the window.
+  const [recent] = await p.db
+    .select({ sent: sql<number>`count(*)` })
+    .from(passwordResetTokens)
+    .where(
+      and(
+        eq(passwordResetTokens.userId, account.id),
+        gt(passwordResetTokens.createdAt, now - PASSWORD_RESET_WINDOW_MS),
+      ),
+    )
+  if (recent && recent.sent >= PASSWORD_RESET_MAX_PER_WINDOW) return { ok: true }
 
   const expiresAt = now + (input.ttlMs ?? PASSWORD_RESET_TTL_MS)
   await p.atomic([
