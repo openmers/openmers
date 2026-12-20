@@ -53,8 +53,9 @@ async function maskOutsideCustomers<T extends { id: string; email: string | null
       sql`, `,
     )
     const [rows = []] = await context.platform.batch([
+      // a guest reservation (no customerId) has no customer in scope, so it is masked too
       sqlStatement(sql`SELECT "public_id" FROM "checkout_reservations" WHERE "public_id" IN (${ids})
-        AND json_extract("snapshot", '$.customerId') NOT IN (SELECT "customers"."id" FROM "customers" WHERE ${scoped})`),
+        AND coalesce(json_extract("snapshot", '$.customerId') IN (SELECT "customers"."id" FROM "customers" WHERE ${scoped}), 0) = 0`),
     ])
     return rows.map((row) => String(row.public_id))
   })
