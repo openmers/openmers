@@ -129,6 +129,25 @@ describe("shop account", () => {
     expect(payload.url).not.toContain("/account/verify")
   })
 
+  it("updateProfile keeps an omitted name and clears empty or null ones", async () => {
+    const h = await harness()
+    const c = await register(h, "p@example.com")
+    expect(
+      (await h.call("updateProfile", { version: 1, firstName: "Jane", lastName: "Doe" }, c)).status,
+    ).toBe(200)
+    const kept = await h.call("updateProfile", { version: 2, lastName: " Smith " }, c)
+    expect(kept.json).toEqual({ version: 3 })
+    expect((await h.call("me", undefined, c)).json.customer).toMatchObject({
+      firstName: "Jane",
+      lastName: "Smith",
+    })
+    await h.call("updateProfile", { version: 3, firstName: null, lastName: "" }, c)
+    expect((await h.call("me", undefined, c)).json.customer).toMatchObject({
+      firstName: null,
+      lastName: null,
+    })
+  })
+
   it("address CRUD with version checks, ownership 404 and no-store", async () => {
     const h = await harness()
     const a = await register(h, "a@example.com")

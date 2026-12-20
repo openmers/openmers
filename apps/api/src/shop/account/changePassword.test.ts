@@ -124,7 +124,7 @@ describe("shop.account password change and profile", () => {
     const cleared = await h.call("updateProfile", { version: version + 1, lastName: "" }, cookie)
     expect(cleared.status).toBe(200)
     expect((await h.call("me", {}, cookie)).json.customer).toMatchObject({
-      firstName: null,
+      firstName: "Ada",
       lastName: null,
     })
   })

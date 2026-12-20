@@ -17,12 +17,14 @@ export async function updateAccountProfile(
   input: UpdateAccountProfileInput,
 ): Promise<{ version: number }> {
   const p = ctx.platform
+  const patch: Partial<typeof customers.$inferInsert> = {}
+  if (input.firstName !== undefined) patch.firstName = input.firstName?.trim() || null
+  if (input.lastName !== undefined) patch.lastName = input.lastName?.trim() || null
   const result = await p.atomic([
     p.db
       .update(customers)
       .set({
-        firstName: input.firstName?.trim() || null,
-        lastName: input.lastName?.trim() || null,
+        ...patch,
         version: sql`${customers.version} + 1`,
         updatedAt: ctx.now,
       })
