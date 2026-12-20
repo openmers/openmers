@@ -123,18 +123,25 @@ describe("admin campaigns routes", () => {
     expect((await t.asOwner("campaigns/get", { publicId: copyId })).status).toBe(404)
   })
 
-  it("channel-bound admin needs the permission on the request channel; no audit rows", async () => {
+  it("channel-bound admin answers 403 on every route, even on its own channel", async () => {
     const t = await setup()
     const wholesale = await wholesaleStaff(t)
     const created = await t.asOwner("campaigns/create", FIELDS)
     const publicId = (created.body as { publicId: string }).publicId
-    // On wholesale the admin holds customers:read/write; on main it does not.
-    expect((await wholesale("campaigns/get", { publicId })).status).toBe(200)
-    expect(
-      (await t.send("campaigns/get", { publicId }, { cookie: t.b, "x-openmers-channel": "main" }))
-        .status,
-    ).toBe(403)
-    expect((await wholesale("campaigns/delete", { publicId })).status).toBe(200)
-    expect(t.auditRows()).toEqual([])
+    const before = t.auditRows().length
+    // Recipients span every channel, so customers:read/write on wholesale alone is not enough.
+    for (const [path, input] of [
+      ["campaigns/list", {}],
+      ["campaigns/get", { publicId }],
+      ["campaigns/create", FIELDS],
+      ["campaigns/update", { publicId, subject: "New" }],
+      ["campaigns/delete", { publicId }],
+      ["campaigns/duplicate", { publicId }],
+      ["campaigns/queue", { publicId }],
+      ["campaigns/preview", { publicId }],
+    ] as const) {
+      expect((await wholesale(path, input)).status, path).toBe(403)
+    }
+    expect(t.auditRows().length).toBe(before)
   })
 })
