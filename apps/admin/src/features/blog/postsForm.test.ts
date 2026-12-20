@@ -94,4 +94,23 @@ describe("posts form", () => {
     )
     expect(options.map((item) => item.publicId)).toEqual(["med_old", "med_img"])
   })
+
+  it("omits an untouched, never stored language but keeps a cleared stored one", () => {
+    const values = toPostValues(detail, ["en", "tr"])
+    expect(values.translations.map((item) => item.lang)).toEqual(["en", "tr"])
+    const updated = buildPostUpdate(detail, values)
+    expect(updated.errors).toEqual({})
+    expect(updated.input.translations?.map((item) => item.lang)).toEqual(["en"])
+
+    expect(buildPostCreate(values).input.translations.map((item) => item.lang)).toEqual(["en"])
+
+    const cleared = buildPostUpdate(detail, {
+      ...values,
+      translations: values.translations.map((item) =>
+        item.lang === "en" ? { ...item, title: "", slug: "", excerpt: "", bodyMd: "" } : item,
+      ),
+    })
+    expect(cleared.input.translations?.map((item) => item.lang)).toEqual(["en"])
+    expect(cleared.errors.form).toBeTruthy()
+  })
 })

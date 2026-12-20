@@ -147,16 +147,22 @@ const orNull = (value: string) => (value.trim() === "" ? null : value)
 /** Empty selection means no cover; a chosen media `public_id` is sent as-is. */
 const coverOrNull = (value: string) => (value.trim() === "" ? null : value.trim())
 
-function translations(values: PostFormValues) {
-  return values.translations.map((item) => ({
-    lang: item.lang.trim(),
-    title: item.title.trim(),
-    slug: item.slug.trim() === "" ? undefined : item.slug.trim(),
-    excerpt: orNull(item.excerpt),
-    bodyMd: item.bodyMd,
-    seoTitle: orNull(item.seoTitle),
-    seoDescription: orNull(item.seoDescription),
-  }))
+/** An untouched, never stored language is left out so it cannot fail the required-title rule. */
+function translations(values: PostFormValues, stored: readonly { lang: string }[] = []) {
+  const kept = new Set(stored.map((item) => item.lang))
+  const blank = ({ lang: _, ...fields }: PostFormValues["translations"][number]) =>
+    Object.values(fields).every((value) => value.trim() === "")
+  return values.translations
+    .filter((item) => kept.has(item.lang) || !blank(item))
+    .map((item) => ({
+      lang: item.lang.trim(),
+      title: item.title.trim(),
+      slug: item.slug.trim() === "" ? undefined : item.slug.trim(),
+      excerpt: orNull(item.excerpt),
+      bodyMd: item.bodyMd,
+      seoTitle: orNull(item.seoTitle),
+      seoDescription: orNull(item.seoDescription),
+    }))
 }
 
 function collect(issues: { message: string }[]): PostErrors {
@@ -190,7 +196,7 @@ export function buildPostUpdate(
   const input = {
     publicId: base.publicId,
     version: base.version,
-    translations: translations(values),
+    translations: translations(values, base.translations),
     patch: {
       status: values.status,
       publishedAt: dateMs(values.publishedAt),

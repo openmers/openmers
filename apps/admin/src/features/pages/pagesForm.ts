@@ -88,15 +88,21 @@ export function toPageValues(detail: PageDetail, languages: readonly string[]): 
 
 const orNull = (value: string) => (value.trim() === "" ? null : value)
 
-function translations(values: PageFormValues) {
-  return values.translations.map((item) => ({
-    lang: item.lang.trim(),
-    title: item.title.trim(),
-    slug: item.slug.trim() === "" ? undefined : item.slug.trim(),
-    bodyMd: item.bodyMd,
-    seoTitle: orNull(item.seoTitle),
-    seoDescription: orNull(item.seoDescription),
-  }))
+/** An untouched, never stored language is left out so it cannot fail the required-title rule. */
+function translations(values: PageFormValues, stored: readonly { lang: string }[] = []) {
+  const kept = new Set(stored.map((item) => item.lang))
+  const blank = ({ lang: _, ...fields }: PageFormValues["translations"][number]) =>
+    Object.values(fields).every((value) => value.trim() === "")
+  return values.translations
+    .filter((item) => kept.has(item.lang) || !blank(item))
+    .map((item) => ({
+      lang: item.lang.trim(),
+      title: item.title.trim(),
+      slug: item.slug.trim() === "" ? undefined : item.slug.trim(),
+      bodyMd: item.bodyMd,
+      seoTitle: orNull(item.seoTitle),
+      seoDescription: orNull(item.seoDescription),
+    }))
 }
 
 function collect(issues: { path: PropertyKey[]; message: string }[]): PageErrors {
@@ -127,7 +133,7 @@ export function buildPageUpdate(
   const input = {
     publicId: base.publicId,
     version: base.version,
-    translations: translations(values),
+    translations: translations(values, base.translations),
     patch: {
       status: values.status,
       publishedAt: dateMs(values.publishedAt),

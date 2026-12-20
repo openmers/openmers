@@ -108,15 +108,21 @@ export function toCollectionValues(
 
 const orNull = (value: string) => (value.trim() === "" ? null : value)
 
-function translations(values: CollectionFormValues) {
-  return values.translations.map((item) => ({
-    lang: item.lang.trim(),
-    name: item.name.trim(),
-    slug: item.slug.trim() === "" ? undefined : item.slug.trim(),
-    description: orNull(item.description),
-    seoTitle: orNull(item.seoTitle),
-    seoDescription: orNull(item.seoDescription),
-  }))
+/** An untouched, never stored language is left out so it cannot fail the required-title rule. */
+function translations(values: CollectionFormValues, stored: readonly { lang: string }[] = []) {
+  const kept = new Set(stored.map((item) => item.lang))
+  const blank = ({ lang: _, ...fields }: CollectionFormValues["translations"][number]) =>
+    Object.values(fields).every((value) => value.trim() === "")
+  return values.translations
+    .filter((item) => kept.has(item.lang) || !blank(item))
+    .map((item) => ({
+      lang: item.lang.trim(),
+      name: item.name.trim(),
+      slug: item.slug.trim() === "" ? undefined : item.slug.trim(),
+      description: orNull(item.description),
+      seoTitle: orNull(item.seoTitle),
+      seoDescription: orNull(item.seoDescription),
+    }))
 }
 
 function position(values: CollectionFormValues): number | undefined {
@@ -157,7 +163,7 @@ export function buildCollectionUpdate(
   const input = {
     publicId: base.publicId,
     version: base.version,
-    translations: translations(values),
+    translations: translations(values, base.translations),
     patch:
       values.inheritFilters === base.inheritFilters
         ? {}

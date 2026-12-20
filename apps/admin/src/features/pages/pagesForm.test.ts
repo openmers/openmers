@@ -88,4 +88,24 @@ describe("pages form", () => {
     })
     expect(updated.input.translations?.map((item) => item.slug)).toEqual(["about", "hakkinda"])
   })
+
+  it("omits an untouched, never stored language but keeps a cleared stored one", () => {
+    const values = toPageValues(detail, ["en", "tr", "de"])
+    const updated = buildPageUpdate(detail, values)
+    expect(updated.errors).toEqual({})
+    expect(updated.input.translations?.map((item) => item.lang)).toEqual(["en", "tr"])
+    expect(buildPageCreate(values).input.translations.map((item) => item.lang)).toEqual([
+      "en",
+      "tr",
+    ])
+
+    const cleared = buildPageUpdate(detail, {
+      ...values,
+      translations: values.translations.map((item) =>
+        item.lang === "tr" ? { ...item, title: "", slug: "", bodyMd: "" } : item,
+      ),
+    })
+    expect(cleared.input.translations?.map((item) => item.lang)).toEqual(["en", "tr"])
+    expect(cleared.errors.form).toBeTruthy()
+  })
 })

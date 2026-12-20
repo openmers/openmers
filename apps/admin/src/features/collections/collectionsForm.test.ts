@@ -147,4 +147,20 @@ describe("collections form", () => {
       { parentId: "col_parent", parentName: "Parent", labels: ["In stock"] },
     ])
   })
+
+  it("omits an untouched, never stored language but keeps a cleared stored one", () => {
+    const values = toCollectionValues(detail, ["en", "tr", "de"])
+    const updated = buildCollectionUpdate(detail, values)
+    expect(updated.errors).toEqual({})
+    expect(updated.input.translations?.map((item) => item.lang)).toEqual(["en", "tr"])
+
+    const cleared = buildCollectionUpdate(detail, {
+      ...values,
+      translations: values.translations.map((item) =>
+        item.lang === "tr" ? { ...item, name: "", slug: "", description: "" } : item,
+      ),
+    })
+    expect(cleared.input.translations?.map((item) => item.lang)).toEqual(["en", "tr"])
+    expect(cleared.errors.form).toBeTruthy()
+  })
 })
