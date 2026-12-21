@@ -22,7 +22,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { type FormEvent, useId, useState } from "react"
-import { rpc } from "../../lib/api"
+import { RpcError, rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatMoney } from "../../lib/format"
 import { AddLinePicker } from "./AddLinePicker"
@@ -42,7 +42,7 @@ export function OrderCreateDialog() {
   const [shipping, setShipping] = useState("")
   const [company, setCompany] = useState("")
   const [billingDiffers, setBillingDiffers] = useState(false)
-  // A fresh key per attempt: a stored failure would otherwise replay on retry.
+  // Idempotency key, kept across ambiguous failures and renewed after a definite refusal.
   const [key, setKey] = useState(() => crypto.randomUUID())
   const customerId = useId()
   const shippingId_ = useId()
@@ -59,7 +59,12 @@ export function OrderCreateDialog() {
   const create = useMutation({
     mutationFn: (input: Parameters<typeof rpc.admin.orders.create>[0]) =>
       rpc.admin.orders.create(input),
-    onError: () => setKey(crypto.randomUUID()),
+    // Renew only after a definite server refusal (a stored failure would replay on retry); network
+    // errors and 5xx may have succeeded server-side, so the same key keeps a retry idempotent.
+    onError: (failure) => {
+      const { code } = toApiError(failure)
+      if (failure instanceof RpcError && code !== "INTERNAL") setKey(crypto.randomUUID())
+    },
     onSuccess: (result) => {
       setOpen(false)
       setKey(crypto.randomUUID())

@@ -14,7 +14,7 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
-import { rpc } from "../../lib/api"
+import { RpcError, rpc } from "../../lib/api"
 import { apiErrorCode, toApiError } from "../../lib/apiError"
 
 /** Confirms and deletes an unused facet; the API's 409 means products or variants still use it. */
@@ -31,9 +31,12 @@ export function FacetDelete({ code }: { code: string }) {
       void navigate({ to: "/settings/facets" })
     },
     onError: (failure) => {
+      // A 409 carries the server's reason (products, variants or rule collections); the fixed text is the fallback.
+      const serverText = failure instanceof RpcError ? failure.message : ""
       setError(
         apiErrorCode(failure) === "CONFLICT"
-          ? "This facet is used by products or variants; remove it from them before deleting."
+          ? serverText ||
+              "This facet is used by products or variants; remove it from them before deleting."
           : toApiError(failure).message,
       )
     },

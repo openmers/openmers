@@ -189,6 +189,11 @@ describe("runCheckoutAction place", () => {
         new RpcError("INVALID_INPUT", { message: "required checkout field missing: phone" }),
         "address_invalid",
       ],
+      [new RpcError("INVALID_INPUT", { message: "shipping address required" }), "address_invalid"],
+      [
+        new RpcError("INVALID_INPUT", { message: "shipping method not selected" }),
+        "shipping_failed",
+      ],
       [new Error("boom"), "checkout_failed"],
     ]
     for (const [error, code] of cases) {

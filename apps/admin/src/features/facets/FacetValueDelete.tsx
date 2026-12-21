@@ -13,7 +13,7 @@ import {
 } from "@openmers/ui"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
-import { rpc } from "../../lib/api"
+import { RpcError, rpc } from "../../lib/api"
 import { apiErrorCode, toApiError } from "../../lib/apiError"
 import type { FacetValueDetail } from "./facetsForm"
 
@@ -38,9 +38,12 @@ export function FacetValueDelete({
       setOpen(false)
     },
     onError: (failure) => {
+      // A 409 carries the server's reason (products, variants or rule collections); the fixed text is the fallback.
+      const serverText = failure instanceof RpcError ? failure.message : ""
       setError(
         apiErrorCode(failure) === "CONFLICT"
-          ? "This value is used by products or variants; remove it from them before deleting."
+          ? serverText ||
+              "This value is used by products or variants; remove it from them before deleting."
           : toApiError(failure).message,
       )
     },
