@@ -1,7 +1,7 @@
 import { describeOnTargets } from "@openmers/test-utils"
 import { expect, it } from "vitest"
 import { blogHarness, NOW } from "./__testing__/harness"
-import { BlogCommentError, moderateBlogComment, submitComment } from "./comments"
+import { BlogCommentError, moderateBlogComment, stripHtml, submitComment } from "./comments"
 import { listApprovedComments, listBlogComments } from "./commentsList"
 import { getBlogCommentsSettings, setBlogCommentsEnabled } from "./commentsSettings"
 import { createPost } from "./createPost"
@@ -198,4 +198,9 @@ describeOnTargets("blog comments", (getDb) => {
     )
     expect(noticeCount()).toBe(1)
   })
+})
+
+it("stripHtml removes complete tags but keeps text after an unclosed less-than sign", () => {
+  expect(stripHtml("works if a<b and c")).toBe("works if a<b and c")
+  expect(stripHtml("hi <b>there</b><script>x</script>")).toBe("hi therex")
 })

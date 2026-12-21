@@ -80,7 +80,7 @@ type GuardInput = {
  * The single gate of the Admin surface (from the route's context middleware, once per request):
  * 1) setup gate (`setupGate`), 2) the procedure's access (closed if missing, 403),
  * 3) `om_a` session → `loadAdminActor` (admin + channel permissions; 401 if missing), or a machine
- *    key when an `Authorization` header is present (`apiKeyGuard`),
+ *    key when an `Authorization: Bearer` header is present (`apiKeyGuard`),
  * 4) 403 if the actor lacks the permission in the meta.
  */
 export async function requirePermission(input: GuardInput): Promise<AdminGuardResult> {
@@ -97,7 +97,9 @@ export async function requirePermission(input: GuardInput): Promise<AdminGuardRe
   if (access === "public") return { actor: { ...ANONYMOUS_ACTOR, permissions: new Set() } }
 
   const authorization = context.reqHeaders.get("authorization")
-  if (authorization !== null) return apiKeyGuard(context, ctx, access, authorization)
+  // Only a Bearer credential takes the key path; other schemes (e.g. Basic from a proxy) fall through to the session.
+  if (authorization !== null && /^Bearer\b/i.test(authorization))
+    return apiKeyGuard(context, ctx, access, authorization)
 
   const result = await context.adminAuth.api.getSession({
     headers: context.reqHeaders,

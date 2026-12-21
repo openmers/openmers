@@ -7,7 +7,7 @@ import {
   productVariants,
   reviews,
 } from "@openmers/db"
-import { and, desc, eq, isNull } from "drizzle-orm"
+import { and, desc, eq, inArray, isNull } from "drizzle-orm"
 import { DomainError, registerDomainStatus } from "../../errors"
 import type { AtomicStatement, Db, Platform } from "../../platform"
 import { insertWithPublicId, isPublicIdCollision, PUBLIC_ID_PREFIXES } from "../ids"
@@ -124,7 +124,7 @@ export type CreateReviewInput = {
 
 /**
  * A signed-in customer reviews a live product once (§2). It starts `pending` and is public only after
- * approval; it is a verified purchase when one of the customer's delivered orders holds the product.
+ * approval; it is a verified purchase when one of the customer's delivered, still-paid orders holds the product.
  */
 export async function createReview(
   platform: Pick<Platform, "db" | "atomic">,
@@ -161,6 +161,7 @@ export async function createReview(
           eq(orders.customerId, author.customerId),
           eq(orders.channelId, author.channelId),
           eq(orders.fulfillmentStatus, "delivered"),
+          inArray(orders.paymentStatus, ["paid", "partially_refunded"]),
           eq(productVariants.productId, productId),
         ),
       )

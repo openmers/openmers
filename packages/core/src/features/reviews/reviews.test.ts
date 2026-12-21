@@ -107,6 +107,20 @@ describe("reviews", () => {
     )
   })
 
+  it("does not verify a delivered order that was fully refunded", async () => {
+    const s = await reviewSetup()
+    const c = s.customer()
+    deliveredOrder(s, c.id, s.product.id)
+    s.conn.prepare("UPDATE orders SET payment_status = 'refunded'").run()
+    const created = await createReview(
+      s.platform,
+      { customerId: c.id, channelId: s.channelId },
+      { productId: s.product.publicId, rating: 5, body: "Refunded", locale: "en" },
+      NOW,
+    )
+    expect(created.verifiedPurchase).toBe(false)
+  })
+
   it("lists and aggregates approved reviews only, newest first with a cursor", async () => {
     const s = await reviewSetup()
     const ref = { channelId: s.channelId, productId: s.product.publicId }

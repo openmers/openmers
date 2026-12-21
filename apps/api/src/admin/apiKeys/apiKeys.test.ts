@@ -106,7 +106,8 @@ describe("admin API with a machine key (Authorization: Bearer)", () => {
 
     expect((await list(`Bearer omk_live_${"0".repeat(64)}`)).status).toBe(401)
     expect((await list("Bearer not-a-key")).status).toBe(401)
-    expect((await list(`Basic ${key}`)).status).toBe(401)
+    // A non-Bearer scheme is not a key attempt: the session cookie decides.
+    expect((await list(`Basic ${key}`)).status).toBe(200)
     expect((await list(`Bearer ${key}`)).status).toBe(200)
 
     expect((await h.client(cookie).revoke.$post({ json: { publicId } })).status).toBe(200)

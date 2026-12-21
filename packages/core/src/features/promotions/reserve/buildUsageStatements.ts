@@ -153,3 +153,18 @@ export function buildReleaseUsageStatements(reservationId: number | SQL): Atomic
     sqlStatement(sql`DELETE FROM "promotion_usage" WHERE "id" IN (SELECT u."id" FROM ${mine})`),
   ]
 }
+
+/**
+ * Inverse statements on order cancel: `used − 1` (never below 0) on every promotion the order
+ * consumed, then its usage rows are deleted, both only when `when` holds (the cancel that won).
+ * A repeat cancel finds no rows left, so it changes nothing.
+ */
+export function buildOrderCancelUsageStatements(orderId: number, when: SQL): AtomicStatement[] {
+  assertId(orderId, "order id")
+  return [
+    sqlStatement(sql`UPDATE "promotions" SET "used" = "used" - 1 WHERE "used" > 0
+      AND "id" IN (SELECT u."promotion_id" FROM "promotion_usage" u WHERE u."order_id" = ${orderId})
+      AND ${when}`),
+    sqlStatement(sql`DELETE FROM "promotion_usage" WHERE "order_id" = ${orderId} AND ${when}`),
+  ]
+}

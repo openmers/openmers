@@ -157,6 +157,24 @@ export async function listOrderEntitlements(
   })
 }
 
+/**
+ * Statement for the refund's own atomic: revokes the entitlements of the lines the refund pays
+ * back. A refund records its line selection only through its return (`refunds.return_id`), so a
+ * line counts once that return lists it and non-rejected returns cover its quantity (as
+ * `NOT_RETURNED`). Unlike the read-side check, the revocation stays if the return is later
+ * rejected: the money is gone. A full order refund is already refused by `PAID`. Idempotent.
+ */
+export function revokeRefundedEntitlements(refundPublicId: string, now: number, when: SQL) {
+  return sqlStatement(sql`UPDATE "digital_entitlements"
+    SET "revoked_at" = ${now}, "updated_at" = ${now}
+    WHERE "revoked_at" IS NULL AND "order_line_id" IN (SELECT l."id"
+      FROM "refunds" f JOIN "returns" r ON r."id" = f."return_id", json_each(r."lines") j
+      JOIN "order_lines" l ON l."id" = json_extract(j.value, '$.order_line_id')
+        AND l."order_id" = r."order_id"
+      WHERE f."public_id" = ${refundPublicId} AND NOT (${NOT_RETURNED}))
+      AND ${when}`)
+}
+
 function owned(ownership: DownloadOwnership): SQL {
   const owner =
     "customerId" in ownership

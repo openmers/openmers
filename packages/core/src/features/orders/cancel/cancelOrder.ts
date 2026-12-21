@@ -5,6 +5,7 @@ import { CAPTURE_CLAIM_MS } from "../../payments/admin/adminPayments"
 import type { HandlerArgs, PaymentHandler } from "../../payments/port/paymentHandler"
 import { createRefund, type RefundOutcome } from "../../payments/refunds/createRefund"
 import { openAdminRefunds } from "../../payments/refunds/ledger"
+import { buildOrderCancelUsageStatements } from "../../promotions"
 import { releaseStatements, type StockLine } from "../../stock"
 import { restoreOrderCredit } from "../../storeCredit"
 import { applyTransition } from "../transitions/applyTransition"
@@ -166,7 +167,7 @@ export async function cancelOrder(
   return { cancelled: true, refunds, failedRefunds }
 }
 
-/** `placed → cancelled` with the stock release and audit row in one `atomic()`. */
+/** `placed → cancelled` with the stock and promotion usage release and audit row in one `atomic()`. */
 async function transitionToCancelled(
   ctx: OrderAdminCtx,
   input: CancelOrderInput,
@@ -196,6 +197,8 @@ async function transitionToCancelled(
             ...releaseStatements(allocation, { type: "order", id: Number(o.id) }, ctx.now, won),
           ]
         : []),
+      // coupon usage comes back so usage and per-customer limits can be used again
+      ...buildOrderCancelUsageStatements(Number(o.id), won),
       // audit_log holds privileged actors only; the customer is recorded on the order event
       ...(ctx.actor.type === "customer"
         ? []

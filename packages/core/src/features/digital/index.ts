@@ -17,4 +17,5 @@ export {
   listDownloads,
   listOrderEntitlements,
   type OrderEntitlementView,
+  revokeRefundedEntitlements,
 } from "./entitlements"

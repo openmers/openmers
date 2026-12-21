@@ -36,7 +36,7 @@ export function stripHtml(value: string): string {
     prev = out
     out = out.replace(/<[a-z!/?][^>]*>/gi, "")
   }
-  return out.replace(/<[a-z!/?][\s\S]*$/i, "").trim()
+  return out.trim()
 }
 const BANNED_WORDS = ["viagra", "casino", "porn", "payday loan", "crypto giveaway"]
 

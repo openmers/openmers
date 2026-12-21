@@ -7,6 +7,7 @@ import {
   sqlStatement,
 } from "../../../platform"
 import { enqueueWebhookStatements } from "../../apps/webhooks/enqueueWebhook"
+import { revokeRefundedEntitlements } from "../../digital"
 // direct file import: orders/cancel imports the refund ledger (index-to-index cycle)
 import { refreshDerivedState } from "../../orders/derived/refreshDerivedState"
 import { enqueueStatement } from "../../outbox"
@@ -119,7 +120,8 @@ export const refundExists = (publicId: string, state?: string) =>
     : sql`EXISTS (SELECT 1 FROM "refunds" WHERE "public_id" = ${publicId})`
 
 /**
- * Tail of every money-moving refund write: e-invoice refund outbox step (guarded), the caller's
+ * Tail of every money-moving refund write: e-invoice refund outbox step (guarded), revocation of
+ * the digital entitlements the refund pays back (guarded), the caller's
  * writes (payment update; the guard-flipping statement last), then the cached order payment
  * status (idempotent, after the payment update).
  */
@@ -148,6 +150,8 @@ export async function refundTail(
       now: ctx.now,
       when: guard,
     })),
+    // before the writes: they flip the guard, and callers read results counted from the end
+    revokeRefundedEntitlements(refundPublicId, ctx.now, guard),
     ...writes,
     refreshDerivedState(pay.orderId, ctx.now),
   ]
