@@ -9,8 +9,11 @@ import { adminCtx } from "../commerceCtx"
 export async function orderDetail(context: ApiContext, orderPublicId: string) {
   const { platform } = context
   const channelId = context.ctx.channel.id
-  const scope = await adminScope(context, "orders")
-  const order = await getOrder(platform, { orderPublicId, channelId, scope })
+  const order = await getOrder(platform, {
+    orderPublicId,
+    channelId,
+    scope: await adminScope(context, "orders"),
+  })
   if (!order) throw new RpcError("NOT_FOUND")
   const paymentWarnings = await listMethodMismatches(platform, { channelId, orderPublicId })
   const view = await orderView(context, order)
