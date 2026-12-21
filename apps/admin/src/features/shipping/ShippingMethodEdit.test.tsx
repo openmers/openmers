@@ -1,5 +1,5 @@
 import { toast } from "@openmers/ui"
-import { screen, waitFor } from "@testing-library/react"
+import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { $channel } from "../../lib/channel"
@@ -28,11 +28,19 @@ const method = () => ({
 })
 
 const channels = () => [
-  { id: "chn_main", code: "main", defaultCurrency: "USD", defaultLang: "en", isDefault: true },
+  {
+    id: "chn_main",
+    code: "main",
+    defaultCurrency: "USD",
+    currencies: ["USD", "EUR"],
+    defaultLang: "en",
+    isDefault: true,
+  },
   {
     id: "chn_other",
     code: "other",
     defaultCurrency: "EUR",
+    currencies: ["EUR"],
     defaultLang: "de",
     isDefault: false,
   },
@@ -124,6 +132,25 @@ describe("ShippingMethodCreate", () => {
 
     await waitFor(() => expect(api.callsTo("admin.shippingMethods.get")).not.toHaveLength(0))
     expect(api.callsTo("admin.shippingMethods.setChannels")).toHaveLength(0)
+  })
+
+  it("adds the fee for another currency the channels sell in", async () => {
+    const { api, user } = openCreate({
+      "admin.shippingMethods.create": () => ({ ok: true, publicId: "shm_new" }),
+      "admin.shippingMethods.get": () => ({ ...method(), publicId: "shm_new" }),
+    })
+    await user.type(await screen.findByLabelText("Name"), "Post")
+    await user.type(await screen.findByLabelText("Amount (minor units)"), "500")
+    await user.click(await screen.findByRole("combobox", { name: "Add fees in another currency" }))
+    await user.click(await screen.findByRole("option", { name: "EUR" }))
+    const eur = within(await screen.findByRole("group", { name: "EUR fees" }))
+    await user.type(eur.getByLabelText("Amount (minor units)"), "450")
+    await user.click(screen.getByRole("button", { name: "Create" }))
+    await waitFor(() =>
+      expect(api.callsTo("admin.shippingMethods.create")[0]?.input).toMatchObject({
+        calculatorArgs: { amount: 500, currencies: { EUR: { amount: 450 } } },
+      }),
+    )
   })
 
   it("warns when the tax options fail to load", async () => {

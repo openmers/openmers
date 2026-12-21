@@ -10,6 +10,7 @@ import {
 import { and, eq, inArray, type SQL, sql } from "drizzle-orm"
 import { type AtomicStatement, type Db, guardedInsertStatement } from "../../../platform"
 import { BUILT_IN_CALCULATORS } from "../calculators"
+import type { CurrencyArgs } from "../types"
 import { ShippingMethodAdminError } from "./types"
 
 type Json = Record<string, unknown>
@@ -17,15 +18,32 @@ type Json = Record<string, unknown>
 /**
  * Validates `calculator_code` + `calculator_args` against the built-in calculators: an unknown code or
  * arguments rejected by the schema is `INVALID_INPUT`. The stored row can therefore always be quoted.
+ * `args.currencies` may hold the same arguments again per currency code; each set is validated alike.
  */
 export function validateCalculator(code: string, args: unknown): Json {
   const def = BUILT_IN_CALCULATORS.get(code)
   if (!def) throw new ShippingMethodAdminError("INVALID_INPUT", `unknown calculator: ${code}`)
-  const parsed = def.args.safeParse(args ?? {})
-  if (!parsed.success) {
-    throw new ShippingMethodAdminError("INVALID_INPUT", `${code}: ${parsed.error.message}`)
+  const parse = (value: unknown, label: string) => {
+    const parsed = def.args.safeParse(value)
+    if (!parsed.success) {
+      throw new ShippingMethodAdminError("INVALID_INPUT", `${label}: ${parsed.error.message}`)
+    }
+    return parsed.data as Json
   }
-  return parsed.data as Json
+  const base = parse(args ?? {}, code)
+  const extra = (args as Json | null | undefined)?.currencies
+  if (extra === undefined || extra === null) return base
+  if (typeof extra !== "object" || Array.isArray(extra)) {
+    throw new ShippingMethodAdminError("INVALID_INPUT", "currencies must be an object")
+  }
+  const currencies: CurrencyArgs = {}
+  for (const [currency, value] of Object.entries(extra)) {
+    if (!/^[A-Z]{3}$/.test(currency)) {
+      throw new ShippingMethodAdminError("INVALID_INPUT", `invalid currency code: ${currency}`)
+    }
+    currencies[currency] = parse(value, `${code} ${currency}`)
+  }
+  return Object.keys(currencies).length > 0 ? { ...base, currencies } : base
 }
 
 /** Zone `public_id` → internal id; `null`/omitted means "everywhere". Unknown zone is `INVALID_INPUT`. */

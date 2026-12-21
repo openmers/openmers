@@ -35,7 +35,7 @@ export function ShippingMethodForm({
   zones?: ZoneOption[]
   taxCategories?: TaxOption[]
   pickupLocations?: PickupOption[]
-  channels?: ChannelOption[]
+  channels?: (ChannelOption & { currencies: string[] })[]
   children?: ReactNode
 }) {
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -162,8 +162,16 @@ export function ShippingMethodForm({
           form={values.calculator}
           disabled={!canSave}
           error={errors.calculator}
-          onChange={(calculatorCode, calculator) =>
-            onChange({ ...values, calculatorCode, calculator })
+          currencyForms={values.currencyCalculators}
+          currencies={[...new Set(channels?.flatMap((channel) => channel.currencies) ?? [])].sort()}
+          onChange={(calculatorCode, calculator) => {
+            // Another calculator takes other arguments, so the old fee sets cannot be kept.
+            const same = calculatorCode === values.calculatorCode
+            const currencyCalculators = same ? values.currencyCalculators : {}
+            onChange({ ...values, calculatorCode, calculator, currencyCalculators })
+          }}
+          onCurrencyFormsChange={(currencyCalculators) =>
+            onChange({ ...values, currencyCalculators })
           }
         />
 

@@ -5,6 +5,7 @@ import {
   emptyShipping,
   type ShippingFormValues,
   type ShippingMethodDetail,
+  toValues,
 } from "./shippingForm"
 
 const values = (patch: Partial<ShippingFormValues> = {}): ShippingFormValues => ({
@@ -33,6 +34,14 @@ describe("shippingForm validation", () => {
     const { input, errors } = buildCreate(values())
     expect(errors).toEqual({})
     expect(input.calculatorArgs).toEqual({ amount: 500 })
+  })
+
+  it("round-trips fees per currency and names the currency of a bad one", () => {
+    const calculatorArgs = { amount: 500, currencies: { EUR: { amount: 450 } } }
+    const loaded = toValues({ ...base, calculatorArgs })
+    expect(loaded.currencyCalculators).toEqual({ EUR: { amount: "450" } })
+    expect(buildUpdate(base, loaded).input.patch.calculatorArgs).toEqual(calculatorArgs)
+    expect(errorsOf({ currencyCalculators: { EUR: { amount: "" } } }).calculator).toMatch(/^EUR: /)
   })
 
   it("limits zone and pickup ids to 64 characters after trimming", () => {

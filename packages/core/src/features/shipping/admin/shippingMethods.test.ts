@@ -96,6 +96,24 @@ describeOnTargets("shipping method admin", (getDb) => {
     expect((await getShippingMethod(s.ctx, created.publicId))?.pickupLocationId).toBe("loc_a")
   })
 
+  it("stores fees per currency and rejects a bad code or a bad argument set", async () => {
+    const s = await shippingMethodHarness(getDb())
+    const currencies = { EUR: { amount: 450 } }
+    const { publicId } = await createShippingMethod(s.ctx, {
+      ...BASE,
+      calculatorArgs: { amount: 500, currencies },
+    })
+    expect((await getShippingMethod(s.ctx, publicId))?.calculatorArgs).toEqual({
+      amount: 500,
+      currencies,
+    })
+    for (const bad of [{ eur: { amount: 1 } }, { EUR: { amount: -1 } }, [1]]) {
+      await expect(
+        createShippingMethod(s.ctx, { ...BASE, calculatorArgs: { amount: 1, currencies: bad } }),
+      ).rejects.toMatchObject({ code: "INVALID_INPUT" })
+    }
+  })
+
   it("update changes fields and revalidates the effective calculator pair", async () => {
     const s = await shippingMethodHarness(getDb())
     const created = await createShippingMethod(s.ctx, BASE)

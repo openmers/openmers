@@ -8,6 +8,7 @@ const channelItemSchema = z.object({
   id: z.string(),
   code: z.string(),
   defaultCurrency: z.string(),
+  currencies: z.array(z.string()),
   defaultLang: z.string(),
   isDefault: z.boolean(),
 })
@@ -29,7 +30,6 @@ const domainSchema = z
 const channelDetailSchema = channelItemSchema.extend({
   statementName: z.string().nullable(),
   syncPrices: z.boolean(),
-  currencies: z.array(z.string()),
   langs: z.array(z.string()),
   timezone: z.string(),
   version: z.number().int(),

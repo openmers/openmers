@@ -16,6 +16,7 @@ const shippingMethodPatchSchema = z.object({
   checkerCode: z.string().trim().max(100).nullish(),
   checkerArgs: jsonRecord.nullish(),
   calculatorCode: z.string().trim().min(1).max(100).optional(),
+  /** `currencies` inside holds the same arguments per ISO 4217 code for carts in that currency. */
   calculatorArgs: jsonRecord.optional(),
   /** Tax category `code` (e.g. `standard`). */
   taxCategoryCode: z.string().trim().min(1).max(100).optional(),
@@ -93,7 +94,8 @@ export const adminShippingMethodsCreate = adminProcedure("settings:write")
     agentTool({
       risk: "write",
       name: "shipping_methods_create",
-      summary: "Create a shipping method; it is offered on the current channel.",
+      summary:
+        "Create a shipping method; it is offered on the current channel. calculatorArgs are in the channel's default currency; add calculatorArgs.currencies, e.g. {EUR: {amount: 450}}, to offer it in others.",
     }),
   )
   .input(shippingMethodCreateInputSchema)
@@ -105,7 +107,8 @@ export const adminShippingMethodsUpdate = adminProcedure("settings:write")
     agentTool({
       risk: "write",
       name: "shipping_methods_update",
-      summary: "Update a shipping method's calculator, zone or tax category.",
+      summary:
+        "Update a shipping method's calculator, zone or tax category. calculatorArgs replaces the whole set, fees per currency (calculatorArgs.currencies) included.",
     }),
   )
   .input(shippingMethodUpdateInputSchema)

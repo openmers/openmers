@@ -45,6 +45,29 @@ describe("calculate: shipping currency and free-over threshold", () => {
     expect(calculate(data([line(1)], "EUR"), cfg).shipping.methodId).toBe(7)
   })
 
+  it("charges the fee set for the cart's currency, in the default currency too", () => {
+    const cfg = config()
+    const tiers = [{ upTo: null, amount: 300 }]
+    cfg.shippingMethods = [
+      method(7, "flat", { amount: 500, currencies: { EUR: { amount: 450 } } }),
+      method(8, "freeOver", {
+        threshold: 1,
+        amount: 500,
+        currencies: { EUR: { threshold: 10_000_000, amount: 90 } },
+      }),
+      method(9, "weightTier", { tiers, currencies: { GBP: { tiers } } }),
+    ]
+    const options = (currency: string, defaultCurrency: string) =>
+      calculate({ ...data([line(1)], currency), defaultCurrency }, cfg).shipping.options.map(
+        (o) => [o.methodId, o.amount],
+      )
+    expect(options("EUR", "USD")).toEqual([
+      [8, 90],
+      [7, 450],
+    ])
+    expect(options("EUR", "EUR")).toContainEqual([7, 450])
+  })
+
   it("threshold and final lines come from the same promotion outcome", () => {
     const halfShipping: CompiledPromotion = {
       ...tenPercent(),

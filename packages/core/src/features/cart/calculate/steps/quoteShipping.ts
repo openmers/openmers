@@ -1,4 +1,4 @@
-import { BUILT_IN_CALCULATORS, quoteShipping } from "../../../shipping"
+import { BUILT_IN_CALCULATORS, type CurrencyArgs, quoteShipping } from "../../../shipping"
 import type { Address } from "../../../tax"
 import type { CartAddress, CartData } from "../../queries/cartData"
 import type { CalcConfig, ShippingTotals } from "../types"
@@ -57,17 +57,19 @@ export function shipCart(data: CartData, config: CalcConfig, subtotal: number): 
 }
 
 /**
- * Built-in fees and free-over thresholds are stored without a currency and mean the channel
- * default's minor units, so a cart in another currency is not offered them (per-currency fees need
- * a schema field). A free flat method costs nothing in any currency and stays.
+ * Fees and free-over thresholds in the cart's currency. The method's own arguments mean the channel
+ * default currency; `calculatorArgs.currencies[code]` holds a full argument set for another one and
+ * wins when present. A method with no fee in the cart's currency is not offered: an amount is never
+ * converted or read in the wrong currency. A free flat method costs nothing anywhere and stays.
  */
 function payableIn(data: CartData, config: CalcConfig): CalcConfig["shippingMethods"] {
-  if (!data.defaultCurrency || data.cart.currency === data.defaultCurrency) {
-    return config.shippingMethods
-  }
-  return config.shippingMethods.filter(
-    (m) =>
-      !BUILT_IN_CALCULATORS.has(m.calculatorCode) ||
-      (m.calculatorCode === "flat" && m.calculatorArgs.amount === 0),
-  )
+  const { currency } = data.cart
+  const isDefault = !data.defaultCurrency || currency === data.defaultCurrency
+  return config.shippingMethods.flatMap((m) => {
+    if (!BUILT_IN_CALCULATORS.has(m.calculatorCode)) return [m]
+    const own = (m.calculatorArgs.currencies as CurrencyArgs | undefined)?.[currency]
+    if (own) return [{ ...m, calculatorArgs: own }]
+    const free = m.calculatorCode === "flat" && m.calculatorArgs.amount === 0
+    return isDefault || free ? [m] : []
+  })
 }

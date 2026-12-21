@@ -24,6 +24,8 @@ export type ShippingFormValues = {
   pickupLocationId: string
   calculatorCode: string
   calculator: CalcForm
+  /** Extra argument sets by currency code (`calculatorArgs.currencies`). */
+  currencyCalculators: Record<string, CalcForm>
   channelIds: string[]
 }
 
@@ -45,7 +47,18 @@ export const emptyShipping: ShippingFormValues = {
   pickupLocationId: "",
   calculatorCode: "flat",
   calculator: defaultCalculator ? emptyCalculatorArgs(defaultCalculator) : {},
+  currencyCalculators: {},
   channelIds: [],
+}
+
+function currencyForms(method: ShippingMethodDetail): Record<string, CalcForm> {
+  const stored = (method.calculatorArgs.currencies ?? {}) as Record<string, Record<string, unknown>>
+  return Object.fromEntries(
+    Object.entries(stored).map(([code, args]) => [
+      code,
+      calculatorToForm(method.calculatorCode, args),
+    ]),
+  )
 }
 
 export function toValues(method: ShippingMethodDetail): ShippingFormValues {
@@ -56,6 +69,7 @@ export function toValues(method: ShippingMethodDetail): ShippingFormValues {
     pickupLocationId: method.pickupLocationId ?? "",
     calculatorCode: method.calculatorCode,
     calculator: calculatorToForm(method.calculatorCode, method.calculatorArgs),
+    currencyCalculators: currencyForms(method),
     channelIds: [...method.channelIds],
   }
 }
@@ -92,7 +106,14 @@ function calculatorArgs(values: ShippingFormValues, errors: FieldErrors): Record
   }
   const parsed = parseCalculatorArgs(def, values.calculator)
   if (parsed.error) errors.calculator = parsed.error
-  return parsed.args ?? {}
+  const currencies: Record<string, unknown> = {}
+  for (const [code, form] of Object.entries(values.currencyCalculators)) {
+    const extra = parseCalculatorArgs(def, form)
+    if (extra.error) errors.calculator ??= `${code}: ${extra.error}`
+    currencies[code] = extra.args
+  }
+  const args = parsed.args ?? {}
+  return Object.keys(currencies).length > 0 ? { ...args, currencies } : args
 }
 
 function toPatch(values: ShippingFormValues, args: Record<string, unknown>) {

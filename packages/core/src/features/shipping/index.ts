@@ -10,4 +10,11 @@ export {
   quoteShipping,
   type ShippingOption,
 } from "./quote/quoteShipping"
-export type { CalcResult, CalculatorDef, Parcel, ShipLine, ShippingMethod } from "./types"
+export type {
+  CalcResult,
+  CalculatorDef,
+  CurrencyArgs,
+  Parcel,
+  ShipLine,
+  ShippingMethod,
+} from "./types"

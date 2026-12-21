@@ -1,5 +1,8 @@
 import type { z } from "zod"
 
+/** `calculatorArgs.currencies`: ISO 4217 code → the calculator's full argument set in that currency. */
+export type CurrencyArgs = Record<string, Record<string, unknown>>
+
 /** In-memory shipping method (`shipping_methods` + `shipping_method_channels`). */
 export type ShippingMethod = {
   id: number
