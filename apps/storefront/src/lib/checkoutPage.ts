@@ -9,6 +9,7 @@ import {
   type CheckoutProps,
   type CheckoutReturnProps,
   checkoutErrorMessage,
+  companyOptions,
   DEFAULT_CHECKOUT_FIELDS,
   toCheckoutModel,
   toInstructionsModel,
@@ -110,11 +111,19 @@ async function handleCheckout(
     }
   }
 
-  const data = await api.cart.get()
   let companies: { id: string; name: string; status: string; role: string }[] = []
   let storeCredit: { balance: number; currency: string } | null = null
   try {
     companies = (await api.account.company.get()).companies
+  } catch (error) {
+    if (!(error instanceof RpcError && error.code === "UNAUTHENTICATED")) throw error
+  }
+  // Reserve prices the order with the chosen company's list, so the page shows that same price.
+  const company =
+    companyOptions(companies, Astro.url.searchParams.get("company")).find((o) => o.selected)?.id ??
+    null
+  const data = company ? await api.checkout.cart({ company }) : await api.cart.get()
+  try {
     if (data.cart) {
       const credit = await api.account.credit.get({ currency: data.cart.currency })
       if (credit.balance > 0) storeCredit = credit
@@ -128,7 +137,7 @@ async function handleCheckout(
   }
   const errorCode = formError?.code ?? Astro.url.searchParams.get("error")
   const fields: CheckoutFields = info.checkoutFields ?? DEFAULT_CHECKOUT_FIELDS
-  const checkout = toCheckoutModel(data.cart, route.lang, companies, storeCredit, fields)
+  const checkout = toCheckoutModel(data.cart, route.lang, companies, storeCredit, fields, company)
   // Only the address form carries the email/address fields; a failed place/shipping step re-renders
   // the values already saved on the cart instead of blanking them with an order form's fields.
   if (checkout && formError && formError.formData.get("action") === "address") {

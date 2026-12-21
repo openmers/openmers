@@ -184,6 +184,7 @@ async function placeOrder(
   const idempotencyKey = field(formData, "idempotencyKey") || crypto.randomUUID()
   context.headers["Idempotency-Key"] = idempotencyKey
   const version = intField(formData, "version")
+  const total = intField(formData, "total")
   const note = field(formData, "note")
   const company = field(formData, "company")
   const useStoreCredit = field(formData, "useStoreCredit") === "1"
@@ -200,6 +201,7 @@ async function placeOrder(
       ...(note ? { note } : {}),
       ...(consents.length > 0 ? { consents } : {}),
       ...(version === undefined ? {} : { version }),
+      ...(total === undefined ? {} : { total }),
       ...(useStoreCredit ? { useStoreCredit: true } : {}),
     })
     if (result.next.kind === "redirect") {
@@ -211,7 +213,11 @@ async function placeOrder(
     }
     return { kind: "placed", orderNumber: result.order?.number ?? "" }
   } catch (error) {
-    return fail(context, mapError(error, "checkout_failed"))
+    const failed = fail(context, mapError(error, "checkout_failed"))
+    // keep the chosen company so the page re-renders with its prices
+    return company && failed.kind === "error"
+      ? { ...failed, location: `${failed.location}&company=${encodeURIComponent(company)}` }
+      : failed
   }
 }
 

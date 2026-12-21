@@ -5,6 +5,7 @@ import PersonalizationLines from "../components/PersonalizationLines.astro"
 import Layout from "../Layout.astro"
 import CheckoutAddress from "./checkoutAddress.astro"
 import CheckoutCompany from "./checkoutCompany.astro"
+import CheckoutInstructions from "./checkoutInstructions.astro"
 import CheckoutNote from "./checkoutNote.astro"
 import CheckoutStoreCredit from "./checkoutStoreCredit.astro"
 
@@ -57,50 +58,7 @@ const termsLink = legalLinks.find((link) => link.role === "terms")
         )}
       </div>
     ) : state === "pending" && instructions ? (
-      <div class="max-w-xl rounded-lg border border-border p-6">
-        <h2 class="txt-compact-large-plus">Complete your bank transfer</h2>
-        <p class="mt-2 text-sm text-muted-foreground">
-          Your order is reserved. Use the reference below so we can match the payment.
-        </p>
-        <dl class="mt-6 flex flex-col gap-2 text-sm">
-          {instructions.bankName && (
-            <div class="flex justify-between gap-4">
-              <dt class="text-muted-foreground">Bank</dt>
-              <dd>{instructions.bankName}</dd>
-            </div>
-          )}
-          {instructions.accountName && (
-            <div class="flex justify-between gap-4">
-              <dt class="text-muted-foreground">Account name</dt>
-              <dd>{instructions.accountName}</dd>
-            </div>
-          )}
-          {instructions.iban && (
-            <div class="flex justify-between gap-4">
-              <dt class="text-muted-foreground">IBAN</dt>
-              <dd>{instructions.iban}</dd>
-            </div>
-          )}
-          {instructions.reference && (
-            <div class="flex justify-between gap-4">
-              <dt class="text-muted-foreground">Reference</dt>
-              <dd>{instructions.reference}</dd>
-            </div>
-          )}
-          {instructions.amountText && (
-            <div class="flex justify-between gap-4">
-              <dt class="text-muted-foreground">Amount</dt>
-              <dd>{instructions.amountText}</dd>
-            </div>
-          )}
-          {instructions.expiresText && (
-            <div class="flex justify-between gap-4">
-              <dt class="text-muted-foreground">Reserved until</dt>
-              <dd>{instructions.expiresText}</dd>
-            </div>
-          )}
-        </dl>
-      </div>
+      <CheckoutInstructions instructions={instructions} />
     ) : checkout ? (
       <div class="grid gap-10 lg:grid-cols-[1fr_20rem]">
         <div class="flex flex-col gap-8">
@@ -151,6 +109,7 @@ const termsLink = legalLinks.find((link) => link.role === "terms")
                   <input type="hidden" name="action" value="place" />
                   <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
                   <input type="hidden" name="version" value={checkout.version} />
+                  <input type="hidden" name="total" value={checkout.summary.totals.totalMinor} />
                   {
                     checkout.companyOptions.length > 0 && (
                       <CheckoutCompany options={checkout.companyOptions} />

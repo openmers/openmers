@@ -1,6 +1,7 @@
 import { z } from "zod"
 import { procedure } from "../shared/procedure"
 import { customerEmailSchema } from "./account"
+import { shopCartView } from "./cart"
 import { orderRefSchema } from "./orders"
 
 // Checkout (05-sepet §3, §5-6): `reserve` needs an `Idempotency-Key` header (same key + same body
@@ -29,6 +30,8 @@ export const shopCheckout = {
         /** Public id of one of the customer's companies; required when the customer has 2+ memberships. */
         company: z.string().min(1).max(64).optional(),
         version: z.number().int().min(0).optional(),
+        /** Gross total (minor units) the customer was shown; a differently priced cart → CART_CHANGED. */
+        total: z.number().int().min(0).optional(),
         /** Apply the signed-in customer's store credit to this order. */
         useStoreCredit: z.boolean().optional(),
       }),
@@ -48,6 +51,8 @@ export const shopCheckout = {
         guestToken: z.string().nullable(),
       }),
     ),
+  /** The caller's cart priced for one of the customer's companies (that company's price list). */
+  cart: procedure.input(z.object({ company: z.string().min(1).max(64) })).output(shopCartView),
   return: procedure
     .input(
       z.object({

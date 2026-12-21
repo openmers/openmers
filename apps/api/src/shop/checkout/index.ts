@@ -1,7 +1,10 @@
 import { contract } from "@openmers/contract"
+import { resolveOrderCompany } from "@openmers/core"
 import { Hono } from "hono"
 import { type RpcEnv, shopContext } from "../../rpc/context"
-import { shopInput } from "../../rpc/shopRoute"
+import { shopInput, shopOutput } from "../../rpc/shopRoute"
+import { currentCart } from "../cart/current"
+import { cartView } from "../cart/view"
 import { issue, redeem } from "./handoff"
 import { reserve } from "./reserve"
 import { checkoutReturn } from "./return"
@@ -14,6 +17,22 @@ export const checkoutRoutes = new Hono<RpcEnv>()
   .post("/reserve", shopInput(shape.reserve), async (c) =>
     c.json(await reserve(c.var.rpc, c.req.valid("json")), 200),
   )
+  .post("/cart", shopInput(shape.cart), async (c) => {
+    const context = c.var.rpc
+    const { company } = c.req.valid("json")
+    // same company resolution as reserve, so the shown cart is priced like the order
+    const companyId = await resolveOrderCompany(
+      context.platform,
+      context.customer?.id ?? null,
+      company,
+    )
+    const view = await cartView(
+      context,
+      await currentCart(context, { companyId }),
+      context.ctx.channel.id,
+    )
+    return c.json(shopOutput(shape.cart)(view), 200)
+  })
   .post("/return", shopInput(shape.return), async (c) =>
     c.json(await checkoutReturn(c.var.rpc, c.req.valid("json")), 200),
   )

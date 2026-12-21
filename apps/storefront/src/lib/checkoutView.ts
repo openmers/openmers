@@ -1,6 +1,5 @@
 import type { CheckoutFields } from "@openmers/contract"
-import type { CartData, CartModel } from "./cartView"
-import { toCartModel } from "./cartView"
+import { type CartData, type CartModel, toCartModel } from "./cartView"
 import type { CheckoutErrorCode } from "./checkout"
 import { formatPrice } from "./present"
 import { formatUtcDate } from "./utcDate"
@@ -37,10 +36,7 @@ export type CheckoutCompanyModel = {
   selected: boolean
 }
 
-export type CheckoutStoreCreditModel = {
-  available: number
-  availableText: string
-}
+export type CheckoutStoreCreditModel = { available: number; availableText: string }
 
 export const DEFAULT_CHECKOUT_FIELDS: CheckoutFields = {
   company: "optional",
@@ -136,7 +132,11 @@ const ORDER_ROLES = new Set(["admin", "buyer"])
 
 type CompanyMembership = { id: string; name: string; status: string; role: string }
 
-function companyOptions(companies: readonly CompanyMembership[]): CheckoutCompanyModel[] {
+/** Company radios; `wanted` (an order-able id) is preselected, otherwise the first order-able one. */
+export function companyOptions(
+  companies: readonly CompanyMembership[],
+  wanted: string | null = null,
+): CheckoutCompanyModel[] {
   if (companies.length < 2) return []
   const options = companies.map((company) => {
     const disabled = company.status !== "approved" || !ORDER_ROLES.has(company.role)
@@ -150,8 +150,9 @@ function companyOptions(companies: readonly CompanyMembership[]): CheckoutCompan
             : null
     return { id: company.id, name: company.name, disabled, reason, selected: false }
   })
-  const firstAllowed = options.find((option) => !option.disabled)
-  if (firstAllowed) firstAllowed.selected = true
+  const allowed = options.filter((option) => !option.disabled)
+  const chosen = allowed.find((option) => option.id === wanted) ?? allowed[0]
+  if (chosen) chosen.selected = true
   return options
 }
 
@@ -162,6 +163,7 @@ export function toCheckoutModel(
   companies: readonly CompanyMembership[] = [],
   storeCredit: { balance: number; currency: string } | null = null,
   fields: CheckoutFields = DEFAULT_CHECKOUT_FIELDS,
+  company: string | null = null,
 ): CheckoutModel | null {
   if (!data || data.lines.length === 0) return null
   const summary = toCartModel(data, lang)
@@ -196,7 +198,7 @@ export function toCheckoutModel(
       code: method.code,
       name: method.name,
     })),
-    companyOptions: companyOptions(companies),
+    companyOptions: companyOptions(companies, company),
     version: data.version,
     fields,
   }

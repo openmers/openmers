@@ -29,3 +29,15 @@ const { options } = Astro.props
     ))
   }
 </fieldset>
+
+<script>
+  // Each company may have its own price list: reload so the shown prices match the charged ones.
+  for (const radio of document.querySelectorAll<HTMLInputElement>('input[name="company"]')) {
+    radio.addEventListener("change", () => {
+      const url = new URL(window.location.href)
+      url.searchParams.set("company", radio.value)
+      url.searchParams.delete("error")
+      window.location.assign(url)
+    })
+  }
+</script>

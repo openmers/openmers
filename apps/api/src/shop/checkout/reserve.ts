@@ -33,6 +33,7 @@ type Input = {
   note?: string
   company?: string
   version?: number
+  total?: number
   useStoreCredit?: boolean
 }
 
@@ -118,6 +119,8 @@ async function place(context: Context, input: Input) {
       ? cart
       : ((await loadCart(context, cart.data.cart.publicId, { companyId })) ?? cart)
   const totals = priced.totals
+  // the order company's price list may differ from the one the page was rendered with
+  if (input.total !== undefined && input.total !== totals.gross) throw new RpcError("CART_CHANGED")
   if (input.useStoreCredit && !context.customer) {
     throw new RpcError("INVALID_INPUT", { message: "store credit requires a signed-in customer" })
   }
