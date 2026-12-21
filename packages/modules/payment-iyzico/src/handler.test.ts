@@ -89,6 +89,7 @@ describe("iyzico handler", () => {
     const body = JSON.parse(String(calls[0]?.init.body))
     expect(body.price).toBe("10.50")
     expect(body.paidPrice).toBe("10.50")
+    expect(body.enabledInstallments).toEqual([1])
     expect(body.conversationId).toBe("res_1")
     expect(body.basketId).toBe("res_1")
     expect(body.currency).toBe("TRY")

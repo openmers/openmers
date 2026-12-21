@@ -41,18 +41,23 @@ describe("normalizeDetail", () => {
     })
   })
 
-  it("prefers paidPrice over price and conversationId over basketId", () => {
+  it("settles on the merchant price when paidPrice carries an installment fee", () => {
     const result = normalizeDetail(
       {
         paymentStatus: "SUCCESS",
-        paidPrice: "12",
-        price: "10",
+        paidPrice: "1080.00",
+        price: "1000.00",
         conversationId: "c",
         basketId: "b",
       },
       "fb",
     )
-    expect(result).toMatchObject({ kind: "paid", amount: 1200, reservationPublicId: "c" })
+    expect(result).toMatchObject({ kind: "paid", amount: 100000, reservationPublicId: "c" })
+  })
+
+  it("falls back to paidPrice when price is missing", () => {
+    const result = normalizeDetail({ paymentStatus: "SUCCESS", paidPrice: "12" }, "fb")
+    expect(result).toMatchObject({ kind: "paid", amount: 1200 })
   })
 
   it("maps FAILURE to release and anything else to pending", () => {

@@ -67,6 +67,8 @@ function checkoutPayload(args: IyzicoArgs, target: CheckoutTarget): Record<strin
     conversationId: target.publicId,
     price,
     paidPrice: price,
+    // Single payment only: installment fees would make the charge differ from the reservation.
+    enabledInstallments: [1],
     currency: target.currency,
     basketId: target.publicId,
     paymentGroup: "PRODUCT",

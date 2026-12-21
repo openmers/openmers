@@ -62,7 +62,8 @@ export function normalizeDetail(detail: PaymentDetail, fallbackReference: string
     return { kind: "refundSync", eventId, reference, refundedAmount: refunded, currency }
   }
   if (paymentStatus === "SUCCESS") {
-    const paid = detail.paidPrice ?? detail.price
+    // `price` is the merchant basket total; `paidPrice` adds any installment fee the buyer bears.
+    const paid = detail.price ?? detail.paidPrice
     return {
       kind: "paid",
       eventId,

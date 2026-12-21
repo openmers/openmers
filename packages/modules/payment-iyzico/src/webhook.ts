@@ -71,7 +71,8 @@ export async function verifyIyzicoWebhook(
     }
   }
   if (status === "SUCCESS") {
-    const amount = text(body.paidPrice) ?? text(body.price) ?? "0"
+    // Merchant price first: `paidPrice` includes any installment fee the buyer bears.
+    const amount = text(body.price) ?? text(body.paidPrice) ?? "0"
     return {
       kind: "paid",
       ...base,

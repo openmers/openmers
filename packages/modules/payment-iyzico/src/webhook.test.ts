@@ -56,6 +56,24 @@ describe("iyzico webhook", () => {
     })
   })
 
+  it("settles a webhook on the merchant price, not the installment-inflated paidPrice", async () => {
+    const payload = {
+      paymentConversationId: "res_1",
+      paymentId: "22484060",
+      status: "SUCCESS",
+      iyziEventType: "API_AUTH",
+      price: "1000.00",
+      paidPrice: "1080.00",
+    }
+    const signed = `${ARGS.secretKey}${payload.iyziEventType}${payload.paymentId}${payload.paymentConversationId}${payload.status}`
+    const signature = await expectedHmacHex(ARGS.secretKey, signed)
+    const normalized = await verifyIyzicoWebhook(ARGS, {
+      body: JSON.stringify(payload),
+      headers: headers(signature),
+    })
+    expect(normalized).toMatchObject({ kind: "paid", amount: 100000 })
+  })
+
   it("verifies the direct formula and maps FAILURE to release", async () => {
     const payload = {
       paymentConversationId: "res_1",
