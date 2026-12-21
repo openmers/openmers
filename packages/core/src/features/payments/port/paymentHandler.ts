@@ -50,7 +50,16 @@ export type Normalized =
       providerRefundId?: string
     })
 
-export type CheckoutTarget = { publicId: string; amount: number; currency: string }
+/** An authentic event that is not about a payment of this shop: answered 200, nothing is written. */
+export type WebhookIgnored = { kind: "ignored" }
+
+export type CheckoutTarget = {
+  publicId: string
+  amount: number
+  currency: string
+  /** The buyer's address, so a hosted page can prefill it. */
+  email?: string
+}
 
 /** The provider's own checkout session; reconciliation looks it up by `reference`. */
 export type ProviderSession = {
@@ -98,7 +107,7 @@ export interface PaymentHandler {
     ctx: HandlerCtx,
     request: WebhookRequest,
     args: HandlerArgs,
-  ): Promise<Normalized | null>
+  ): Promise<Normalized | WebhookIgnored | null>
   /**
    * Pure: returns the provider reference when the request is the shopper's browser coming back
    * from a hosted page, else `null`. The webhook route then re-reads the truth with `fetchStatus`.

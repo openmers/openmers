@@ -56,6 +56,7 @@ export type {
   PaymentHandler,
   PaymentRef,
   ProviderSession,
+  WebhookIgnored,
   WebhookRequest,
 } from "./port/paymentHandler"
 export { loadPaymentMethods, type PaymentMethodRow } from "./queries/loadPaymentMethods"

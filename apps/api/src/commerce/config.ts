@@ -21,6 +21,7 @@ import {
 import { sql } from "drizzle-orm"
 import { isFakePaymentEnabled, registerFakePaymentHandler } from "./fakePayment"
 import { createIyzicoHandler, registerIyzicoHandler } from "./iyzico"
+import { createStripeHandler, registerStripeHandler } from "./stripe"
 
 type PriceListRow = { id: number; publicId: string; channelId: number; type: string }
 
@@ -91,11 +92,13 @@ export function createCommerceConfig(opts: {
 }): CommerceConfigSource {
   // Provider modules are wired here: admin writes validate the code, the registry offers it.
   registerIyzicoHandler()
+  registerStripeHandler()
   // Development only: the unsigned fake handler is never offered (or registered) in production.
   registerFakePaymentHandler()
   const handlers = {
     ...BUILT_IN_PAYMENT_HANDLERS,
     iyzico: createIyzicoHandler(opts.platform, opts.publicUrl),
+    stripe: createStripeHandler(opts.platform, opts.publicUrl),
     ...(isFakePaymentEnabled() ? { fake: fakePayment } : {}),
     ...opts.handlers,
   }

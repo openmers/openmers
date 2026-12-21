@@ -1,4 +1,4 @@
-import type { Normalized, WebhookRequest } from "../port/paymentHandler"
+import type { Normalized, WebhookIgnored, WebhookRequest } from "../port/paymentHandler"
 import type { RefundCtx } from "../refunds/ledger"
 import type { PaymentMethod } from "../registry/paymentMethods"
 import { PaymentError } from "../types"
@@ -17,11 +17,12 @@ export type { WebhookOutcome }
 export async function handleWebhook(
   ctx: RefundCtx,
   input: { method: PaymentMethod; request: WebhookRequest },
-): Promise<WebhookOutcome> {
+): Promise<WebhookOutcome | WebhookIgnored> {
   const { handler, args } = input.method
   const hctx = { now: ctx.now }
   const nudge = await handler.verifyWebhook(hctx, input.request, args)
   if (!nudge) throw new PaymentError("INVALID_SIGNATURE", "webhook signature rejected")
+  if (nudge.kind === "ignored") return nudge
   const ref = "reference" in nudge ? nudge.reference : undefined
   const truth: Normalized =
     handler.fetchStatus && ref

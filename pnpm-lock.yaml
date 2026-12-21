@@ -171,6 +171,9 @@ importers:
       '@openmers/builtin-payment-iyzico':
         specifier: workspace:*
         version: link:../../packages/modules/payment-iyzico
+      '@openmers/builtin-payment-stripe':
+        specifier: workspace:*
+        version: link:../../packages/modules/payment-stripe
       '@openmers/contract':
         specifier: workspace:*
         version: link:../../packages/contract
@@ -374,7 +377,14 @@ importers:
 
   packages/modules/payment-paytr: {}
 
-  packages/modules/payment-stripe: {}
+  packages/modules/payment-stripe:
+    dependencies:
+      '@openmers/core':
+        specifier: workspace:*
+        version: link:../../core
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
 
   packages/modules/search-meilisearch: {}
 

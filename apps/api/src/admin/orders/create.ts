@@ -114,6 +114,7 @@ async function place(context: ApiContext, input: Input) {
           publicId,
           amount: payable,
           currency: cart.totals.currency,
+          ...(customer.email ? { email: customer.email } : {}),
         })
       : null
   const placed =

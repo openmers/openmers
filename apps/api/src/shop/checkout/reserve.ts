@@ -182,6 +182,7 @@ async function place(context: Context, input: Input) {
           publicId,
           amount: payable,
           currency: totals.currency,
+          ...(data.cart.email ? { email: data.cart.email } : {}),
         })
       : null
   const placed =

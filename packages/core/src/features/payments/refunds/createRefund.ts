@@ -110,11 +110,15 @@ export async function createRefund(
     await ctx.platform.atomic(setState("failed"))
     return { refundPublicId: publicId, state: "failed" }
   }
+  // The money has moved: a reference the provider reuses is dropped, never a reason to fail here.
+  const refundId = result.providerRefundId ?? null
+  const freshId = sql`CASE WHEN EXISTS (SELECT 1 FROM "refunds" r WHERE r."payment_id" = ${pay.id}
+    AND r."provider_refund_id" = ${refundId}) THEN NULL ELSE ${refundId} END`
   await ctx.platform.atomic(
     await refundTail(ctx, pay, publicId, pending, [
       sqlStatement(sql`UPDATE "payments" SET "refunded_amount" = "refunded_amount" + ${input.amount},
         "updated_at" = ${ctx.now} WHERE "id" = ${pay.id} AND ${pending}`),
-      ...setState("settled", sql`, "provider_refund_id" = ${result.providerRefundId ?? null}`),
+      ...setState("settled", sql`, "provider_refund_id" = ${freshId}`),
     ]),
   )
   return { refundPublicId: publicId, state: "settled" }
