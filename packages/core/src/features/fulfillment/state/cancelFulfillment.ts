@@ -1,8 +1,8 @@
 import { type SQL, sql } from "drizzle-orm"
 import { type AtomicStatement, sqlStatement } from "../../../platform"
-import type { FulfillmentCtx } from "../types"
+import { type FulfillmentCtx, FulfillmentError } from "../types"
 import { applyFulfillmentState } from "./applyState"
-import { loadFulfillment } from "./loadFulfillment"
+import { type FulfillmentRow, loadFulfillment } from "./loadFulfillment"
 
 type RestoreLine = {
   quantity: number
@@ -16,12 +16,17 @@ type RestoreLine = {
  * pending → cancelled: undoes the shipment's stock commit. The units go back to `on_hand` (a
  * `return` movement) and to `reserved` (a `reservation` movement), both `ref_type = 'fulfillment'`,
  * so the order's reservation is whole again and a later order cancel or re-ship moves it once.
+ * A stock-exception order reserved nothing, so only `on_hand` comes back. A completed order is
+ * closed: its shipments cannot be cancelled (checked up front and again in the write).
  */
 export async function cancelFulfillment(
   ctx: FulfillmentCtx,
   input: { fulfillmentPublicId: string },
 ): Promise<void> {
   const fulfillment = await loadFulfillment(ctx, input.fulfillmentPublicId)
+  if (fulfillment.orderState === "completed") {
+    throw new FulfillmentError("CONFLICT", "order is completed")
+  }
   const [lines = []] = await ctx.platform.batch([
     // `variant_id` is the stock row's variant: a bundle line restores its base variant's stock
     sqlStatement(sql`SELECT fl."quantity", l."location_id", l."quantity" AS "ordered",
@@ -33,18 +38,26 @@ export async function cancelFulfillment(
   await applyFulfillmentState(ctx, {
     fulfillment,
     to: "cancelled",
-    extra: (won) => restoreStatements(lines as RestoreLine[], fulfillment.id, ctx.now, won),
+    guard: sql`EXISTS (SELECT 1 FROM "orders" WHERE "id" = ${fulfillment.orderId}
+      AND "state" <> 'completed')`,
+    extra: (won) => restoreStatements(lines as RestoreLine[], fulfillment, ctx.now, won),
     refresh: true,
   })
 }
 
 function restoreStatements(
   lines: RestoreLine[],
-  fulfillmentId: number,
+  fulfillment: FulfillmentRow,
   now: number,
   when: SQL,
 ): AtomicStatement[] {
   const out: AtomicStatement[] = []
+  const exception = fulfillment.stockException
+  const kinds = exception
+    ? sql`SELECT 'return' AS kind`
+    : sql`SELECT 'return' AS kind UNION ALL SELECT 'reservation'`
+  const reserved = (units: number) =>
+    exception ? sql`` : sql`"reserved" = "reserved" + ${units}, `
   for (const line of lines) {
     if (line.location_id == null) continue
     const units = Math.round((line.quantity * line.stock_units) / line.ordered)
@@ -53,11 +66,9 @@ function restoreStatements(
       sqlStatement(sql`INSERT INTO "stock_movements"
         ("variant_id", "location_id", "kind", "quantity", "units", "ref_type", "ref_id", "created_at")
         SELECT ${line.variant_id}, ${line.location_id}, kind, ${units}, ${units},
-          'fulfillment', ${fulfillmentId}, ${now} FROM (SELECT 'return' AS kind
-            UNION ALL SELECT 'reservation') WHERE ${when}`),
+          'fulfillment', ${fulfillment.id}, ${now} FROM (${kinds}) WHERE ${when}`),
       sqlStatement(sql`UPDATE "stock_levels" SET "on_hand" = "on_hand" + ${units},
-          "reserved" = "reserved" + ${units},
-          "version" = "version" + 1, "updated_at" = ${now}
+          ${reserved(units)}"version" = "version" + 1, "updated_at" = ${now}
         WHERE "variant_id" = ${line.variant_id} AND "location_id" = ${line.location_id}
           AND ${when}`),
     )

@@ -14,6 +14,8 @@ export type StateInput = {
   extra?: (won: SQL) => AtomicStatement[] | Promise<AtomicStatement[]>
   /** Extra `SET` fragment (carrier, tracking, delivered_at). */
   set?: SQL
+  /** Extra write condition; when it fails nothing is written and the move is a `CONFLICT`. */
+  guard?: SQL
   /** Whether the cached order column changes (delivered/cancelled do). */
   refresh: boolean
 }
@@ -28,8 +30,9 @@ export async function applyFulfillmentState(ctx: FulfillmentCtx, input: StateInp
   if (!canFulfillmentTransition(fulfillment.state, input.to)) {
     throw new FulfillmentError("CONFLICT", `${fulfillment.state} -> ${input.to} is not allowed`)
   }
+  const guard = input.guard ? sql` AND ${input.guard}` : sql``
   const won = sql`EXISTS (SELECT 1 FROM "fulfillments" WHERE "public_id" = ${fulfillment.publicId}
-    AND "state" = ${fulfillment.state})`
+    AND "state" = ${fulfillment.state})${guard}`
   const stmts: AtomicStatement[] = [
     ...((await input.extra?.(won)) ?? []),
     auditStatement(
@@ -48,7 +51,7 @@ export async function applyFulfillmentState(ctx: FulfillmentCtx, input: StateInp
     ),
     sqlStatement(sql`UPDATE "fulfillments" SET "state" = ${input.to}, "updated_at" = ${ctx.now}
       ${input.set ?? sql``} WHERE "public_id" = ${fulfillment.publicId}
-      AND "state" = ${fulfillment.state}`),
+      AND "state" = ${fulfillment.state}${guard}`),
     // after the flip, so the derived column sees the new state; harmless on a lost race
     ...(input.refresh ? [refreshFulfillmentState(fulfillment.orderId, ctx.now)] : []),
   ]

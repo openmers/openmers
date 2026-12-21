@@ -72,7 +72,7 @@ export async function createFulfillment(
   }).where
   const [orderRows = [], lineRows = []] = await ctx.platform.batch([
     sqlStatement(sql`SELECT "orders"."id", "orders"."state", ${fulfillablePaymentSql} AS "payable",
-        "orders"."reservation_id" FROM "orders" WHERE ${where ?? sql`1 = 1`}`),
+        "orders"."reservation_id", "orders"."stock_exception" FROM "orders" WHERE ${where ?? sql`1 = 1`}`),
     // `variant_id` is the stock row's variant: a bundle line moves its base variant's stock
     sqlStatement(sql`SELECT l."id", l."public_id", l."location_id", l."quantity",
         coalesce((SELECT "base_variant_id" FROM "product_variants" WHERE "id" = l."variant_id"),
@@ -96,13 +96,14 @@ export async function createFulfillment(
 
   const publicId = newPublicId("ful_")
   const orderId = Number(order.id)
+  const exception = Number(order.stock_exception) === 1
   const first = requested[0]
   const locationId = input.locationId ?? (first ? (byId.get(first.id)?.location_id ?? null) : null)
   const orderGuard = sql`EXISTS (SELECT 1 FROM "orders" WHERE "id" = ${orderId}
-    AND "state" <> 'cancelled' AND ${fulfillablePaymentSql})`
+    AND "state" <> 'cancelled' AND "stock_exception" = ${exception ? 1 : 0} AND ${fulfillablePaymentSql})`
   // The shipment row only exists when its stock commit holds and every line still fits, so a
   // shortage or a concurrent shipment of the same lines writes nothing; later writes hang on `won`.
-  const holds = commitStockHolds(allocation)
+  const holds = commitStockHolds(allocation, exception)
   const fits = sql.join(
     requested.map((line) => remainingFits(line.id, line.quantity)),
     sql` AND `,
@@ -137,9 +138,16 @@ export async function createFulfillment(
         sql`${won} AND ${remainingFits(line.id, line.quantity)}`,
       ),
     ),
-    ...commitStockStatements(allocation, publicId, ctx.now, won, {
-      ...lowStockConfig(ctx.platform.db, ctx.channelId, ctx.now),
-    }),
+    ...commitStockStatements(
+      allocation,
+      publicId,
+      ctx.now,
+      won,
+      {
+        ...lowStockConfig(ctx.platform.db, ctx.channelId, ctx.now),
+      },
+      exception,
+    ),
     refreshFulfillmentState(orderId, ctx.now, won),
     enqueueStatement(
       ctx.platform.db,

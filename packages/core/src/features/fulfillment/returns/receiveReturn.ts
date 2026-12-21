@@ -143,17 +143,20 @@ function restockStatements(
     if (!row || row.location_id == null) continue
     const units = restockUnits(line.quantity, Number(row.quantity), Number(row.stock_units))
     if (units === null) continue
+    // no stock_levels row (deleted / never created): neither movement nor update is written
+    const guard = sql`${when} AND EXISTS (SELECT 1 FROM "stock_levels"
+      WHERE "variant_id" = ${row.variant_id} AND "location_id" = ${row.location_id})`
     out.push(
       sqlStatement(sql`INSERT INTO "stock_movements"
         ("variant_id", "location_id", "kind", "quantity", "units", "ref_type", "ref_id", "created_at")
         SELECT ${row.variant_id}, ${row.location_id}, 'return', ${units}, ${units},
-          'return', ${ret.id}, ${now} WHERE ${when}`),
+          'return', ${ret.id}, ${now} WHERE ${guard}`),
       // before the update: the guard reads the sellable before the write
       ...stockReindexStatements(Number(row.variant_id), units, restock.bundles, {
         ...restock,
         locationId: Number(row.location_id),
         now,
-        guard: when,
+        guard,
       }),
       sqlStatement(sql`UPDATE "stock_levels" SET "on_hand" = "on_hand" + ${units},
           "version" = "version" + 1, "updated_at" = ${now}

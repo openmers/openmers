@@ -8,6 +8,8 @@ export type FulfillmentRow = {
   state: FulfillmentState
   orderId: number
   orderPublicId: string
+  orderState: string
+  stockException: boolean
 }
 
 /** One shipment inside the channel; another channel's id reads as missing. */
@@ -16,7 +18,8 @@ export async function loadFulfillment(
   fulfillmentPublicId: string,
 ): Promise<FulfillmentRow> {
   const [rows = []] = await ctx.platform.batch([
-    sqlStatement(sql`SELECT f."id", f."public_id", f."state", f."order_id", o."public_id" AS "order_public_id"
+    sqlStatement(sql`SELECT f."id", f."public_id", f."state", f."order_id", o."public_id" AS "order_public_id",
+        o."state" AS "order_state", o."stock_exception"
       FROM "fulfillments" f JOIN "orders" o ON o."id" = f."order_id"
       WHERE f."public_id" = ${fulfillmentPublicId} AND o."channel_id" = ${ctx.channelId}`),
   ])
@@ -28,5 +31,7 @@ export async function loadFulfillment(
     state: String(row.state) as FulfillmentState,
     orderId: Number(row.order_id),
     orderPublicId: String(row.order_public_id),
+    orderState: String(row.order_state),
+    stockException: Number(row.stock_exception) === 1,
   }
 }
