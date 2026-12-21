@@ -1,7 +1,8 @@
 import { sql } from "drizzle-orm"
 import { auditStatement } from "../../audit"
+import { releaseReservation } from "../release/releaseReservation"
 import { CheckoutError } from "../types"
-import type { SettleCtx, SettleInput } from "./settle"
+import type { SettleCtx, SettleInput, SettlePayment } from "./settle"
 import type { SettleSnapshot } from "./snapshot"
 import { dueAfterCredit } from "./storeCredit"
 
@@ -40,6 +41,32 @@ export async function checkPayment(
   if (pay.amount !== dueAfterCredit(snap) || pay.currency !== snap.currency) {
     throw new CheckoutError("PAYMENT_MISMATCH", "payment does not match the reservation")
   }
+}
+
+/**
+ * The applied store credit is gone but the rest was already paid: no order can be placed, so the
+ * capture is refused like a method mismatch (audited once, listed for a human to refund) and the
+ * hold is let go so reconciliation stops retrying it. A late (already released) reservation only
+ * gets the audit.
+ */
+export async function refuseCreditShortfall(
+  ctx: SettleCtx,
+  reservationPublicId: string,
+  res: { methodId: number; channelId: number },
+  pay: SettlePayment,
+): Promise<never> {
+  const method = pay.methodId ?? res.methodId
+  await auditMethodMismatch(ctx, reservationPublicId, res.channelId, {
+    method,
+    reservationMethod: res.methodId,
+    reference: pay.reference,
+    amount: pay.amount,
+    currency: pay.currency,
+    state: pay.state,
+    reason: "store_credit",
+  })
+  await releaseReservation(ctx, { reservationPublicId, status: "failed" })
+  throw new CheckoutError("PAYMENT_MISMATCH", "store credit no longer covers the reservation")
 }
 
 /**

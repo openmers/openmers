@@ -3,7 +3,7 @@ import { type SQL, sql } from "drizzle-orm"
 import { type AtomicStatement, guardedInsertStatement, type Platform } from "../../../platform"
 import { newPublicId } from "../../ids"
 import { getBalance } from "../../storeCredit"
-import { CheckoutError, type StoreCreditSnapshot } from "../types"
+import type { StoreCreditSnapshot } from "../types"
 import type { SettleSnapshot } from "./snapshot"
 
 export function creditAmount(snap: Pick<SettleSnapshot, "storeCredit">): number {
@@ -20,15 +20,13 @@ export function dueAfterCredit(snap: {
 }
 
 /** Re-check the balance before placing; the atomic guard catches a race after this read. */
-export async function assertCreditAvailable(
+export async function creditAvailable(
   ctx: { platform: Pick<Platform, "batch"> },
   snap: SettleSnapshot,
-): Promise<void> {
+): Promise<boolean> {
   const credit = snap.storeCredit
-  if (!credit || credit.amount <= 0) return
-  if ((await getBalance(ctx.platform, credit.customerId, snap.currency)) < credit.amount) {
-    throw new CheckoutError("CONFLICT", "insufficient store credit balance")
-  }
+  if (!credit || credit.amount <= 0) return true
+  return (await getBalance(ctx.platform, credit.customerId, snap.currency)) >= credit.amount
 }
 
 /** Condition on the order insert: the customer still has at least the applied credit. */

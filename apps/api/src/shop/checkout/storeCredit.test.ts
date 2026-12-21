@@ -99,7 +99,7 @@ describe("checkout store credit", () => {
     ).toBe(`Order ${order.number}`)
   })
 
-  it("fails with CONFLICT if the balance drops before settlement", async () => {
+  it("fails the reservation if the balance drops before a paid settlement", async () => {
     const h = await commerceHarness(closers)
     const c = await signedIn(h, "race@example.com")
     grant(h, "race@example.com", 400)
@@ -129,7 +129,7 @@ describe("checkout store credit", () => {
     expect(
       h.one<number>("SELECT count(*) FROM store_credit_entries WHERE order_id IS NOT NULL"),
     ).toBe(0)
-    expect(h.one<string>("SELECT status FROM checkout_reservations")).toBe("active")
+    expect(h.one<string>("SELECT status FROM checkout_reservations")).toBe("failed")
   })
 
   it("refuses store credit for guests", async () => {

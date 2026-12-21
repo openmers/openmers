@@ -13,6 +13,7 @@ import { enqueueStatement } from "../../outbox"
 import { derivePaymentState } from "../../payments/state/derivePaymentState"
 import { linkedLowStockConfig } from "../../stock"
 import { CheckoutError, OPEN_RESERVATION_STATUSES } from "../types"
+import { refuseCreditShortfall } from "./checkPayment"
 import { LATE_RESERVATION_STATUSES, lateStock } from "./lateSettlement"
 import { orderCompanyTermsDays } from "./orderCompanyTerms"
 import { orderChildStatements } from "./orderStatements"
@@ -69,7 +70,11 @@ export async function buildSettlement(
   }
   const customerId = input.customerId ?? snap.customerId
   if (customerId === null) throw new CheckoutError("INVALID_INPUT", "reservation has no customer")
-  await storeCredit.assertCreditAvailable(ctx, snap)
+  if (!(await storeCredit.creditAvailable(ctx, snap))) {
+    if (input.payment)
+      await refuseCreditShortfall(ctx, input.reservationPublicId, res, input.payment)
+    throw new CheckoutError("CONFLICT", "insufficient store credit balance")
+  }
   const due = storeCredit.dueAfterCredit(snap)
   const statuses = sql.join(
     (late ? LATE_RESERVATION_STATUSES : OPEN_RESERVATION_STATUSES).map((s) => sql`${s}`),

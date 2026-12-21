@@ -82,7 +82,7 @@ describe("[sqlite] gift card balance race", () => {
           s.settle(s.paid(r.publicId, gross - credit), i === 0 ? x : y).then(winnerOnly),
         ),
       )
-      expectExactlyOneWinner(results, "CONFLICT")
+      expectExactlyOneWinner(results, "PAYMENT_MISMATCH")
 
       const check = file.connect()
       expect(await getBalance(sqlitePlatform(check), s.customerId, "USD")).toBe(gross - credit)
