@@ -64,7 +64,8 @@ export const adminTaxRatesSet = adminProcedure("settings:write")
   .meta(
     agentTool({
       risk: "money",
-      summary: "Set or clear one tax rate for a zone and category (basis points, 20% = 2000).",
+      summary:
+        "Set or clear one tax rate for a zone and category (basis points, 20% = 2000). Clearing a rate in use is refused; set 0 instead.",
     }),
   )
   .input(

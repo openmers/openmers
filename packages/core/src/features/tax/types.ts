@@ -1,9 +1,9 @@
 import { DomainError, registerDomainStatus } from "../../errors"
 
 /** Expected tax errors are typed errors carrying a `code` (same pattern as pricing). */
-export type TaxErrorCode = "INVALID_INPUT" | "NOT_FOUND"
+export type TaxErrorCode = "INVALID_INPUT" | "NOT_FOUND" | "CONFLICT"
 
-const TAX_STATUS = { INVALID_INPUT: 400, NOT_FOUND: 404 } as const satisfies Record<
+const TAX_STATUS = { INVALID_INPUT: 400, NOT_FOUND: 404, CONFLICT: 409 } as const satisfies Record<
   TaxErrorCode,
   number
 >

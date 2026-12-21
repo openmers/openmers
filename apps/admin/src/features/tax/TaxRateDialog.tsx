@@ -101,8 +101,8 @@ export function TaxRateDialog({ target, onClose }: { target: TaxRateTarget; onCl
         </FocusModalHeader>
         <FocusModalBody>
           <FocusModalDescription>
-            Set the tax rate for {target.zoneName} · {target.categoryName}. Use Clear rate to remove
-            it.
+            Set the tax rate for {target.zoneName} · {target.categoryName}. Set 0 to sell without
+            tax; Clear rate works only while no product or shipping method uses it.
           </FocusModalDescription>
           <form id="tax-rate-form" className="flex flex-col gap-2" onSubmit={submit} noValidate>
             <Label htmlFor="tax-rate-percent">Rate (%)</Label>

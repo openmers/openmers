@@ -1,4 +1,11 @@
-import { taxCategories, taxRates, zones } from "@openmers/db"
+import {
+  products,
+  productVariants,
+  shippingMethods,
+  taxCategories,
+  taxRates,
+  zones,
+} from "@openmers/db"
 import { describeOnTargets } from "@openmers/test-utils"
 import { eq } from "drizzle-orm"
 import { expect, it } from "vitest"
@@ -89,6 +96,43 @@ describeOnTargets("tax rates", (getDb) => {
       change: "unchanged",
       before: null,
     })
+  })
+
+  it("refuses to clear a rate a shipping method or a live variant still uses", async () => {
+    const db = getDb()
+    const p = sqlitePlatform(db)
+    await seed(p)
+    const input = { zonePublicId: await zonePublicId(p), categoryCode: "standard", rateBp: null }
+    const rate = await standardRate(p)
+    const category = rate?.taxCategoryId ?? 0
+    await p.db.insert(shippingMethods).values({
+      publicId: "shm_a",
+      name: "Post",
+      calculatorCode: "flat",
+      calculatorArgs: { amount: 1 },
+      taxCategoryId: category,
+      createdAt: NOW,
+      updatedAt: NOW,
+    })
+    await expect(setTaxRate(p, input, NOW)).rejects.toMatchObject({ code: "CONFLICT" })
+    await p.db.delete(shippingMethods)
+
+    const [product] = await p.db
+      .insert(products)
+      .values({ publicId: "prd_a", createdAt: NOW, updatedAt: NOW })
+      .returning({ id: products.id })
+    await p.db.insert(productVariants).values({
+      publicId: "var_a",
+      productId: product?.id ?? 0,
+      sku: "A",
+      taxCategoryId: category,
+      createdAt: NOW,
+      updatedAt: NOW,
+    })
+    await expect(setTaxRate(p, input, NOW)).rejects.toMatchObject({ code: "CONFLICT" })
+    expect((await setTaxRate(p, { ...input, rateBp: 0 }, NOW)).change).toBe("updated")
+    await p.db.update(productVariants).set({ deletedAt: NOW })
+    expect((await setTaxRate(p, input, NOW)).change).toBe("deleted")
   })
 
   it("rejects an unknown zone", async () => {
