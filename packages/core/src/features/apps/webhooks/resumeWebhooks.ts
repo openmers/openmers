@@ -1,5 +1,5 @@
-import { appInstallations } from "@openmers/db"
-import { and, eq, isNotNull, ne, sql } from "drizzle-orm"
+import { appInstallations, outbox } from "@openmers/db"
+import { and, eq, inArray, isNotNull, ne, sql } from "drizzle-orm"
 import type { Platform } from "../../../platform"
 import { auditStatement } from "../../audit"
 
@@ -9,7 +9,8 @@ export type ResumeWebhooksInput = {
 }
 
 /**
- * Clears `webhooks_suspended_at` and the failure counter so deliveries start again (`apps:write`).
+ * Clears `webhooks_suspended_at` and the failure counter so deliveries start again (`apps:write`);
+ * the app's deferred webhook rows become due now instead of waiting out the deferral.
  * `false` when no suspended, still-installed app has this id.
  */
 export async function resumeWebhooks(
@@ -50,6 +51,23 @@ export async function resumeWebhooks(
     now,
     guard,
   )
-  const [, affected = 0] = await p.atomic([audit, update])
+  const requeue = p.db
+    .update(outbox)
+    .set({ nextAttemptAt: now, updatedAt: now })
+    .where(
+      and(
+        eq(outbox.kind, "webhook"),
+        inArray(outbox.status, ["pending", "failed"]),
+        inArray(
+          outbox.appInstallationId,
+          p.db
+            .select({ id: appInstallations.id })
+            .from(appInstallations)
+            .where(eq(appInstallations.publicId, input.publicId)),
+        ),
+      ),
+    )
+    .toSQL()
+  const [, affected = 0] = await p.atomic([audit, update, requeue])
   return affected > 0
 }

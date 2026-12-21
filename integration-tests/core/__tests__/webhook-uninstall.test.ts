@@ -82,14 +82,16 @@ describeOnTargets("app.uninstalled delivery", (getDb) => {
     expect(other.app.status).toBe("active")
   })
 
-  it("rejects any other topic for an uninstalled app", async () => {
+  it("settles any other topic for an uninstalled app without posting", async () => {
     const p = await platform()
     const { app } = await install(p, true)
     await uninstallApp(p, { publicId: app.publicId, adminUserId: ADMIN_ID }, NOW)
+    const { calls, fetchImpl } = fakeFetch(200)
     const deliver = createDeliverWebhook({
-      fetch: fakeFetch(200).fetchImpl,
+      fetch: fetchImpl,
       resolve: PUBLIC_RESOLVE,
     })
-    await expect(deliver(job(app.id), { platform: p, now: NOW })).rejects.toThrow("not active")
+    await expect(deliver(job(app.id), { platform: p, now: NOW })).resolves.toBeUndefined()
+    expect(calls).toHaveLength(0)
   })
 })

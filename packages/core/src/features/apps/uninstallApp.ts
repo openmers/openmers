@@ -1,5 +1,5 @@
-import { appInstallations } from "@openmers/db"
-import { and, eq, ne, sql } from "drizzle-orm"
+import { appInstallations, outbox } from "@openmers/db"
+import { and, eq, inArray, ne, sql } from "drizzle-orm"
 import type { Platform } from "../../platform"
 import { auditStatement } from "../audit"
 import { enqueueStatement } from "../outbox"
@@ -17,7 +17,8 @@ export type UninstallAppInput = {
 /**
  * Marks the installation `uninstalled` and bumps `version`; the token stops working immediately because
  * `appByToken` only accepts `active`. The row (and its token hash) stays as the audit actor.
- * An app subscribed to `app.uninstalled` (and not suspended) gets that delivery in the same `atomic()`.
+ * An app subscribed to `app.uninstalled` (and not suspended) gets that delivery in the same `atomic()`;
+ * its other queued webhook rows settle as `sent` there too, so they never retry into `dead`.
  * Returns `false` when there is no active installation with this id.
  */
 export async function uninstallApp(
@@ -66,6 +67,23 @@ export async function uninstallApp(
     now,
     guard,
   )
+  // Runs before the notice insert and under the guard, so it never settles an `app.uninstalled` row.
+  const settle = app
+    ? [
+        p.db
+          .update(outbox)
+          .set({ status: "sent", claimedAt: null, lastError: "app uninstalled", updatedAt: now })
+          .where(
+            and(
+              eq(outbox.appInstallationId, app.id),
+              eq(outbox.kind, "webhook"),
+              inArray(outbox.status, ["pending", "failed"]),
+              guard,
+            ),
+          )
+          .toSQL(),
+      ]
+    : []
   const notify =
     app &&
     app.webhooksSuspendedAt === null &&
@@ -84,7 +102,7 @@ export async function uninstallApp(
           ),
         ]
       : []
-  const result = await p.atomic([...notify, audit, update])
+  const result = await p.atomic([...settle, ...notify, audit, update])
   return (result.at(-1) ?? 0) > 0
 }
 

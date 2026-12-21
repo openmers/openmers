@@ -1,8 +1,9 @@
-import { appInstallations } from "@openmers/db"
-import { eq, sql } from "drizzle-orm"
+import { appInstallations, outbox } from "@openmers/db"
+import { and, eq, sql } from "drizzle-orm"
 import type { JobContext, JobHandler, OutboxJob } from "../../../jobs/types"
 import type { AtomicStatement, Db, Platform } from "../../../platform"
 import { auditStatement } from "../../audit"
+import { OUTBOX_LIMITS } from "../../outbox/types"
 import { useSecret } from "../../secrets"
 import { APP_UNINSTALLED_TOPIC } from "../uninstallApp"
 import { assertPublicHttps, type HostResolver } from "./assertPublicHttps"
@@ -83,7 +84,8 @@ function successStatement(db: Db, id: number, now: number): AtomicStatement {
     .toSQL()
 }
 
-async function loadActiveApp(p: Pick<Platform, "db">, job: OutboxJob): Promise<ActiveApp> {
+/** `null` = the app is gone or uninstalled: nothing to deliver, so the row settles instead of dying. */
+async function loadActiveApp(p: Pick<Platform, "db">, job: OutboxJob): Promise<ActiveApp | null> {
   if (job.appInstallationId === null) throw new Error("webhook job has no installation")
   const [app] = await p.db
     .select()
@@ -94,8 +96,25 @@ async function loadActiveApp(p: Pick<Platform, "db">, job: OutboxJob): Promise<A
   const allowed =
     app?.status === "active" ||
     (app?.status === "uninstalled" && job.topic === APP_UNINSTALLED_TOPIC)
-  if (!app || !allowed) throw new Error("webhook installation is not active")
-  return app
+  return app && allowed ? app : null
+}
+
+/**
+ * Suspended app: hand the claimed row back to `pending` an hour later without counting an attempt,
+ * so it never goes `dead`; resume pulls it forward. `markSent` then finds no `sending` row.
+ */
+function deferStatement(db: Db, job: OutboxJob, now: number): AtomicStatement {
+  return db
+    .update(outbox)
+    .set({
+      status: "pending",
+      claimedAt: null,
+      nextAttemptAt: now + OUTBOX_LIMITS.maxBackoffMs,
+      lastError: "webhook subscriptions are suspended",
+      updatedAt: now,
+    })
+    .where(and(eq(outbox.id, job.id), eq(outbox.status, "sending")))
+    .toSQL()
 }
 
 async function postWebhook(
@@ -148,13 +167,18 @@ async function postWebhook(
  * Outbox `webhook` handler: load installation + vault secret, sign, POST with a 10 s timeout.
  * Success resets `consecutive_failures`; a failure throws so the dispatcher applies the outbox backoff,
  * and the counter is bumped here; the 20th consecutive failure suspends the installation (audit row).
+ * A row for an uninstalled/missing app settles as `sent`; a suspended app's row is deferred.
  */
 export function createDeliverWebhook(options: WebhookDeliveryOptions = {}): JobHandler {
   const threshold = options.suspendAfter ?? SUSPEND_AFTER_FAILURES
   return async (job, ctx) => {
     const p = ctx.platform
     const app = await loadActiveApp(p, job)
-    if (app.webhooksSuspendedAt !== null) throw new Error("webhook subscriptions are suspended")
+    if (!app) return
+    if (app.webhooksSuspendedAt !== null) {
+      await p.atomic([deferStatement(p.db, job, ctx.now)])
+      return
+    }
     try {
       await postWebhook(p, job, app, ctx, options)
     } catch (error) {
