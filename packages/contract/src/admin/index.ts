@@ -22,10 +22,11 @@ import { adminMedia } from "./media"
 import { adminMenus } from "./menus"
 import { adminNotifications } from "./notifications"
 import { adminOnboarding } from "./onboarding"
-import { adminOrders, adminPayments } from "./orders"
+import { adminOrders } from "./orders"
 import { adminOutbox } from "./outbox"
 import { adminPages } from "./pages"
 import { adminPaymentMethods } from "./paymentMethods"
+import { adminPayments } from "./payments"
 import { adminPostsWithComments } from "./posts"
 import { adminPostTags } from "./postTags"
 import { adminPriceLists, adminPrices } from "./pricing"
@@ -93,14 +94,7 @@ export const admin = {
 export * from "./access"
 export { adminAgent, adminAgentApprove, agentEventSchema } from "./agent"
 export * from "./agentMemory"
-export {
-  adminApps,
-  adminAppsInstallPrivate,
-  adminAppsList,
-  adminAppsResumeWebhooks,
-  adminAppsSessionToken,
-  adminAppsUninstall,
-} from "./apps"
+export * from "./apps"
 export { adminAudit, adminAuditList } from "./audit"
 export {
   adminAuthAcceptInvite,

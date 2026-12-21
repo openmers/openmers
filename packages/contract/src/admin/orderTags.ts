@@ -23,6 +23,10 @@ export const adminOrderViewSchema = orderViewSchema.extend({
   canComplete: z.boolean(),
   /** Readable refusal when `canComplete` is false; `null` otherwise. */
   completeBlockedReason: z.string().nullable(),
+  /** Unpaid rest `admin.payments.markPaid` would record; `null` when it does not apply. */
+  payableByHand: z.number().int().nullable(),
+  /** Store credit the order spent and how much of it went back; `null` when it spent none. */
+  storeCredit: z.object({ used: z.number().int(), returned: z.number().int() }).nullable(),
 })
 
 export const adminOrdersTagsAdd = adminProcedure("orders:write")

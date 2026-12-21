@@ -2,14 +2,11 @@ import { contract, RpcError } from "@openmers/contract"
 import {
   addOrderNote,
   applyAmendment,
-  assessOrderCompletion,
   buildAmendment,
   cancelOrder,
   deleteOrderNote,
   editOrderNote,
   evaluateAmendment,
-  getOrder,
-  listMethodMismatches,
   listOrderEntitlements,
   listOrderNotes,
   listOrderSteps,
@@ -24,13 +21,14 @@ import {
 import { Hono } from "hono"
 import { fromContract } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
-import { orderSummary, orderView } from "../../shop/orders/view"
+import { orderSummary } from "../../shop/orders/view"
 import { adminScope } from "../accessScope"
 import { adminCtx } from "../commerceCtx"
 import { customerCondition, customerScope } from "../customers/access"
 import { assertOrderAccess } from "../orderAccess"
 import { orderCreateRoutes } from "./create"
 import { assertAddedVariants } from "./createAccess"
+import { orderDetail } from "./detail"
 import { orderTagsRoutes } from "./tags"
 import { orderVariantSearchRoutes } from "./variantSearch"
 
@@ -72,22 +70,9 @@ export const ordersRoutes = new Hono<RpcEnv>()
     })
     return c.json({ items: page.items.map(orderSummary), nextCursor: page.nextCursor }, 200)
   })
-  .post("/get", get.guard, get.input, async (c) => {
-    const context = c.var.rpc
-    const order = await getOrder(context.platform, {
-      orderPublicId: c.req.valid("json").id,
-      channelId: context.ctx.channel.id,
-      scope: await adminScope(context, "orders"),
-    })
-    if (!order) throw new RpcError("NOT_FOUND")
-    const paymentWarnings = await listMethodMismatches(context.platform, {
-      channelId: context.ctx.channel.id,
-      orderPublicId: order.publicId,
-    })
-    const view = await orderView(context, order)
-    const completion = await assessOrderCompletion(context.platform, order.publicId)
-    return c.json({ order: { ...view, ...completion }, paymentWarnings }, 200)
-  })
+  .post("/get", get.guard, get.input, async (c) =>
+    c.json(await orderDetail(c.var.rpc, c.req.valid("json").id), 200),
+  )
   .post("/amendPreview", amendPreview.guard, amendPreview.input, async (c) => {
     const context = c.var.rpc
     const input = c.req.valid("json")

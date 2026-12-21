@@ -6,7 +6,7 @@ import { orderCursorInput } from "../shop/orders"
 import { adminOrdersAmend, adminOrdersAmendPreview } from "./orderAmendment"
 import { adminOrdersCreate, adminOrdersCreateOptions } from "./orderCreate"
 import { adminOrdersEntitlementsList } from "./orderEntitlements"
-import { methodMismatchSchema, orderStepSchema, pendingTransferSchema } from "./orderSchemas"
+import { methodMismatchSchema, orderStepSchema } from "./orderSchemas"
 import { adminOrderSummarySchema, adminOrdersTags, adminOrderViewSchema } from "./orderTags"
 import { adminOrdersSearchVariants } from "./orderVariantSearch"
 
@@ -16,8 +16,7 @@ export * from "./orderEntitlements"
 export * from "./orderSchemas"
 export * from "./orderVariantSearch"
 
-// Admin orders and payments (07-siparis, 06-odeme §5): channel-scoped, every write audited.
-// Payment actions use `orders:write` (no separate payments permission in the dictionary).
+// Admin orders (07-siparis): channel-scoped, every write audited.
 
 const id = z.string().min(1).max(64)
 const ok = z.literal(true)
@@ -79,55 +78,6 @@ export const adminOrdersCancel = adminProcedure("orders:write")
       failedRefunds: z.array(z.object({ paymentId: z.string(), error: z.string() })),
     }),
   )
-
-export const adminPaymentsCapture = adminProcedure("orders:write")
-  .meta(agentTool({ risk: "money", summary: "Capture an authorized payment." }))
-  .input(z.object({ id, amount: z.number().int().min(1).optional() }))
-  .output(z.object({ ok, state: z.string() }))
-
-/** Same `idempotencyKey` = same refund (double click); also passed to the provider. */
-export const adminPaymentsRefund = adminProcedure("orders:write")
-  .meta(agentTool({ risk: "money", summary: "Refund a payment, fully or in part." }))
-  .input(
-    z.object({
-      id,
-      amount: z.number().int().min(1),
-      idempotencyKey: z.string().min(8).max(128),
-      reason: z.string().trim().max(500).optional(),
-    }),
-  )
-  .output(z.object({ refund: z.string(), state: z.string() }))
-
-/** Bank transfer received: settles the pending reservation; repeating returns the same order. */
-export const adminPaymentsConfirmTransfer = adminProcedure("orders:write")
-  .meta(
-    agentTool({
-      risk: "money",
-      summary: "Confirm a bank transfer and settle its reserved order.",
-    }),
-  )
-  .input(z.object({ reservation: id }))
-  .output(z.object({ order: z.string(), number: z.string(), created: z.boolean() }))
-
-/** Manual-transfer reservations still waiting for money, newest first. */
-export const adminPaymentsPendingTransfers = adminProcedure("orders:read")
-  .meta(
-    agentTool({
-      risk: "read",
-      summary: "List bank-transfer reservations waiting for confirmation.",
-    }),
-  )
-  .output(z.object({ items: z.array(pendingTransferSchema) }))
-
-/** Refused events of another method whose checkout never became an order, newest first. */
-export const adminPaymentsMethodMismatches = adminProcedure("orders:read")
-  .meta(
-    agentTool({
-      risk: "read",
-      summary: "List refused payment events whose method differs from a checkout without an order.",
-    }),
-  )
-  .output(z.object({ items: z.array(methodMismatchSchema) }))
 
 const noteId = z.number().int().positive()
 const noteBody = z.string().trim().min(1).max(5000)
@@ -209,12 +159,4 @@ export const adminOrders = {
   notes: adminOrdersNotes,
   entitlements: { list: adminOrdersEntitlementsList },
   tags: adminOrdersTags,
-}
-
-export const adminPayments = {
-  capture: adminPaymentsCapture,
-  refund: adminPaymentsRefund,
-  confirmTransfer: adminPaymentsConfirmTransfer,
-  pendingTransfers: adminPaymentsPendingTransfers,
-  methodMismatches: adminPaymentsMethodMismatches,
 }

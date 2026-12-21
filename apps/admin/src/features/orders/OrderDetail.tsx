@@ -30,6 +30,7 @@ import { NotesSection } from "./NotesSection"
 import { OrderActions } from "./OrderActions"
 import { OrderSteps } from "./OrderSteps"
 import { OrderTags } from "./OrderTags"
+import { PaymentsPanel } from "./PaymentsPanel"
 import { ReturnsPanel } from "./ReturnsPanel"
 
 /** Order view with its money actions (cancel, capture), notes, documents and fulfillment. */
@@ -145,6 +146,7 @@ export function OrderDetail({ id }: { id: string }) {
                 ))}
               </dl>
             </Container>
+            <PaymentsPanel order={order} />
             <EditItemsPanel order={order} />
             <DocumentsSection orderId={order.id} />
             <DownloadsSection orderId={order.id} />

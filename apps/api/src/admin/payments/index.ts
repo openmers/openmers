@@ -5,6 +5,8 @@ import {
   inChunks,
   listMethodMismatches,
   listPendingTransfers,
+  markOrderPaid,
+  refundOrderCredit,
   refundPayment,
   sqlStatement,
 } from "@openmers/core"
@@ -16,10 +18,12 @@ import type { RpcEnv } from "../../rpc/context"
 import { adminScope } from "../accessScope"
 import { adminCtx } from "../commerceCtx"
 import { customerCondition, customerScope } from "../customers/access"
-import { assertChildOrderAccess } from "../orderAccess"
+import { assertChildOrderAccess, assertOrderAccess } from "../orderAccess"
 
 const capture = fromContract(contract.admin.payments.capture)
 const refund = fromContract(contract.admin.payments.refund)
+const markPaid = fromContract(contract.admin.payments.markPaid)
+const refundCredit = fromContract(contract.admin.payments.refundCredit)
 const confirmTransfer = fromContract(contract.admin.payments.confirmTransfer)
 const pendingTransfers = guardOf(contract.admin.payments.pendingTransfers)
 const methodMismatches = guardOf(contract.admin.payments.methodMismatches)
@@ -90,6 +94,19 @@ export const paymentsRoutes = new Hono<RpcEnv>()
       methodOf,
     })
     return c.json({ refund: r.refundPublicId, state: r.state }, 200)
+  })
+  .post("/markPaid", markPaid.guard, markPaid.input, async (c) => {
+    const { order } = c.req.valid("json")
+    await assertOrderAccess(c.var.rpc, order)
+    const { ctx, methodOf } = await adminCtx(c.var.rpc)
+    const r = await markOrderPaid(ctx, { orderPublicId: order, methodOf })
+    return c.json({ payment: r.paymentPublicId, amount: r.amount }, 200)
+  })
+  .post("/refundCredit", refundCredit.guard, refundCredit.input, async (c) => {
+    const { order, ...input } = c.req.valid("json")
+    await assertOrderAccess(c.var.rpc, order)
+    const { ctx } = await adminCtx(c.var.rpc)
+    return c.json(await refundOrderCredit(ctx, { orderPublicId: order, ...input }), 200)
   })
   .post("/confirmTransfer", confirmTransfer.guard, confirmTransfer.input, async (c) => {
     const reservation = c.req.valid("json").reservation

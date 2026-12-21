@@ -49,7 +49,8 @@ export const AGENT_TOOL_NAMES: readonly string[] = `
   pages_legalTemplates pages_list pages_set_channels pages_update
   payment_methods_create payment_methods_delete payment_methods_get payment_methods_list
   payment_methods_set_channels payment_methods_update payments_capture payments_confirmTransfer
-  payments_methodMismatches payments_pendingTransfers payments_refund posts_create
+  payments_markPaid payments_methodMismatches payments_pendingTransfers payments_refund
+  payments_refundCredit posts_create
   posts_delete posts_duplicate posts_get posts_list
   posts_set_channels posts_set_tags posts_update postTags_create
   postTags_delete postTags_get postTags_list postTags_update

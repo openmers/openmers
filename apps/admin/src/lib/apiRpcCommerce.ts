@@ -145,6 +145,8 @@ export const commerceRpc = {
     key: () => [["admin", "payments"]],
     capture: procedure(["admin", "payments", "capture"], payments.capture),
     refund: procedure(["admin", "payments", "refund"], payments.refund),
+    markPaid: procedure(["admin", "payments", "markPaid"], payments.markPaid),
+    refundCredit: procedure(["admin", "payments", "refundCredit"], payments.refundCredit),
     confirmTransfer: procedure(["admin", "payments", "confirmTransfer"], payments.confirmTransfer),
     pendingTransfers: procedure(
       ["admin", "payments", "pendingTransfers"],
