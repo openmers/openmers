@@ -180,4 +180,13 @@ describe("product facet value assignment", () => {
     expect(fourth[0]).toMatchObject({ ok: true, status: "updated", version: 2 })
     expect(await h.links(publicId)).toEqual({ product: [], variant: [] })
   })
+
+  it("creates a product with more than 100 distinct values in one facet", async () => {
+    const h = await prepare()
+    h.addFacet("size")
+    const refs = Array.from({ length: 100 }, (_, i) => ({ facetCode: "size", code: `v${i}` }))
+    for (const ref of refs) h.addFacetValue("size", ref.code, ["chn_main"])
+    const created = await createProduct(h.ctx, productInput("SKU-1", refs))
+    expect((await h.links(created.publicId)).product).toHaveLength(100)
+  })
 })

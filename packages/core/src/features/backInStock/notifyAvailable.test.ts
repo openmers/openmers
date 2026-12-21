@@ -125,4 +125,25 @@ describe("notifyBackInStock", () => {
     expect(payload).toMatchObject({ type: "back_in_stock", lang: "tr", recipient: email })
     expect(payload.data.url).toMatch(/^https:\/\/shop\.test\/products\/.+/)
   })
+
+  it("links the channel-override slug and name over the neutral translation", async () => {
+    const s = await notifySetup()
+    const v = s.variants[0] as { id: number; publicId: string }
+    s.conn
+      .prepare(
+        `INSERT INTO product_translations (product_id, lang, channel_id, name, slug, created_at, updated_at)
+         SELECT product_id, (SELECT default_lang FROM channels WHERE id = ?), ?, 'Override name', 'override-slug', ?, ?
+         FROM product_variants WHERE id = ?`,
+      )
+      .run(s.channelId, s.channelId, NOW, NOW, v.id)
+    await s.subscribe(v.publicId, "ada@example.com")
+    s.stock(v.id, 3)
+    await notifyBackInStock(s.platform, { now: NOW })
+    await backInStockHandler(s.job(s.events()[0] as never), { platform: s.platform, now: NOW })
+    const payload = JSON.parse(
+      s.one("SELECT payload FROM outbox WHERE kind = 'notify'") as string,
+    ) as { data: { url?: string; productName: string } }
+    expect(payload.data.url).toBe("https://shop.test/products/override-slug")
+    expect(payload.data.productName).toBe("Override name")
+  })
 })

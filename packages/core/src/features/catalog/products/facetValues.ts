@@ -8,7 +8,13 @@ import {
   variantFacetValues,
 } from "@openmers/db"
 import { and, eq, inArray, type SQL, sql } from "drizzle-orm"
-import { type AtomicStatement, type Db, guardedInsertStatement } from "../../../platform"
+import {
+  type AtomicStatement,
+  chunked,
+  type Db,
+  guardedInsertStatement,
+  inChunks,
+} from "../../../platform"
 import { productIdByPublicId, variantIdByPublicId } from "./statements"
 import { CatalogError, type FacetValueInput } from "./types"
 
@@ -39,13 +45,19 @@ function normalizeRefs(refs: readonly FacetValueInput[]): NormalizedRef[] {
 async function resolveRefs(db: Db, refs: readonly FacetValueInput[]): Promise<number[]> {
   const normalized = normalizeRefs(refs)
   if (normalized.length === 0) return []
-  const facetCodes = [...new Set(normalized.map((ref) => ref.facetCode))]
-  const valueCodes = [...new Set(normalized.map((ref) => ref.code))]
-  const rows = await db
-    .select({ id: facetValues.id, facetCode: facets.code, code: facetValues.code })
-    .from(facetValues)
-    .innerJoin(facets, eq(facets.id, facetValues.facetId))
-    .where(and(inArray(facets.code, facetCodes), inArray(facetValues.code, valueCodes)))
+  // Each chunk binds at most 2 x 40 codes, under the 100-parameter statement limit.
+  const rows: { id: number; facetCode: string; code: string }[] = []
+  for (const chunk of chunked(normalized, 40)) {
+    const facetCodes = [...new Set(chunk.map((ref) => ref.facetCode))]
+    const valueCodes = [...new Set(chunk.map((ref) => ref.code))]
+    rows.push(
+      ...(await db
+        .select({ id: facetValues.id, facetCode: facets.code, code: facetValues.code })
+        .from(facetValues)
+        .innerJoin(facets, eq(facets.id, facetValues.facetId))
+        .where(and(inArray(facets.code, facetCodes), inArray(facetValues.code, valueCodes)))),
+    )
+  }
   const byPair = new Map(rows.map((row) => [`${row.facetCode}\u0000${row.code}`, row.id]))
   return normalized.map((ref) => {
     const id = byPair.get(`${ref.facetCode}\u0000${ref.code}`)
@@ -71,15 +83,17 @@ export async function resolveFacetValueIds(
   if (ids.length === 0) return []
   const candidates = ids.filter((id) => !attached.has(id))
   if (candidates.length === 0) return ids
-  const links = await db
-    .select({ id: facetValueChannels.facetValueId })
-    .from(facetValueChannels)
-    .where(
-      and(
-        inArray(facetValueChannels.facetValueId, [...new Set(candidates)]),
-        eq(facetValueChannels.channelId, channelId),
+  const links = await inChunks([...new Set(candidates)], (chunk) =>
+    db
+      .select({ id: facetValueChannels.facetValueId })
+      .from(facetValueChannels)
+      .where(
+        and(
+          inArray(facetValueChannels.facetValueId, chunk),
+          eq(facetValueChannels.channelId, channelId),
+        ),
       ),
-    )
+  )
   const linked = new Set(links.map((row) => row.id))
   for (const id of candidates) {
     if (!linked.has(id)) {

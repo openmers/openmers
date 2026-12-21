@@ -112,6 +112,36 @@ describe("createAdminInvite", () => {
     })
     expect(await acceptAdminInvite(p, second, NOW + 2)).toMatchObject({ ok: true, email: EMAIL })
   })
+
+  it("writes nothing when the invite is accepted between the read and the write", async () => {
+    const conn = openTestDb()
+    const base = sqlitePlatform(conn)
+    seedInvitedAdmin(conn)
+    const roleId = Number(
+      conn
+        .prepare(
+          "INSERT INTO roles (public_id, code, name, created_at, updated_at) VALUES ('rol_race0001', 'race', 'Race', ?, ?)",
+        )
+        .run(NOW, NOW).lastInsertRowid,
+    )
+    // the invited admin accepts right before the batch runs
+    const p = {
+      ...base,
+      atomic: ((stmts) => {
+        conn.prepare("UPDATE admin_users SET status = 'active' WHERE email = ?").run(EMAIL)
+        return base.atomic(stmts)
+      }) as typeof base.atomic,
+    }
+    const result = await createAdminInvite(
+      p,
+      { email: EMAIL, assignments: [{ roleId, channelId: null }] },
+      NOW,
+    )
+    expect(result).toEqual({ ok: false, code: "ALREADY_ADMIN" })
+    expect(count(conn, "admin_role_assignments")).toBe(0)
+    expect(count(conn, "admin_invites")).toBe(0)
+    expect(count(conn, "outbox")).toBe(0)
+  })
 })
 
 describe("acceptAdminInvite", () => {

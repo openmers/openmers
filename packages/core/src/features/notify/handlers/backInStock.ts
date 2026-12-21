@@ -18,11 +18,15 @@ export const backInStockHandler: JobHandler = async (job, ctx) => {
   const [rows = []] = await p.batch([
     sqlStatement(sql`SELECT b."channel_id", b."email", b."locale",
         coalesce((SELECT t."name" FROM "product_translations" t
-          WHERE t."product_id" = v."product_id" AND t."channel_id" IS NULL
-          ORDER BY lower(t."lang") = lower(b."locale") DESC, t."id" LIMIT 1), v."sku") AS name,
+          WHERE t."product_id" = v."product_id"
+            AND (t."channel_id" IS NULL OR t."channel_id" = b."channel_id")
+          ORDER BY lower(t."lang") = lower(b."locale") DESC,
+            t."channel_id" IS NOT NULL DESC, t."id" LIMIT 1), v."sku") AS name,
         (SELECT t."slug" FROM "product_translations" t
-          WHERE t."product_id" = v."product_id" AND t."channel_id" IS NULL
-          ORDER BY lower(t."lang") = lower(ch."default_lang") DESC, t."id" LIMIT 1) AS slug,
+          WHERE t."product_id" = v."product_id"
+            AND (t."channel_id" IS NULL OR t."channel_id" = b."channel_id")
+          ORDER BY lower(t."lang") = lower(ch."default_lang") DESC,
+            t."channel_id" IS NOT NULL DESC, t."id" LIMIT 1) AS slug,
         (SELECT d."domain" FROM "channel_domains" d
           WHERE d."channel_id" = b."channel_id" AND d."is_primary" = 1 LIMIT 1) AS domain
       FROM "bia_back_in_stock_subscriptions" b

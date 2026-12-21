@@ -122,8 +122,10 @@ export async function createAdminInvite(
 
   const adminPublicId = existing?.publicId ?? newPublicId(PUBLIC_ID_PREFIXES.admin_users)
   // The invite row is written in the same statement batch as the admin row, so the id is a
-  // sub-select in that case; an existing invited row already has one.
-  const adminIdSql = sql`(SELECT ${adminUsers.id} FROM ${adminUsers} WHERE ${adminUsers.email} = ${email})`
+  // sub-select in that case; an existing invited row already has one. It is NULL once the admin
+  // left `invited` (accepted after the read above), so the NOT NULL grant/invite inserts abort the
+  // whole batch: no roles, token or mail land on an active admin.
+  const adminIdSql = sql`(SELECT ${adminUsers.id} FROM ${adminUsers} WHERE ${adminUsers.email} = ${email} AND ${adminUsers.status} = 'invited')`
 
   const statements: AtomicStatement[] = []
   if (!existing) {
@@ -194,6 +196,12 @@ export async function createAdminInvite(
   try {
     await p.atomic(statements)
   } catch (error) {
+    const [current] = await p.db
+      .select({ status: adminUsers.status })
+      .from(adminUsers)
+      .where(eq(adminUsers.email, email))
+      .limit(1)
+    if (current && current.status !== "invited") return { ok: false, code: "ALREADY_ADMIN" }
     mapAccessWriteError(error)
   }
   return { ok: true, adminPublicId }
