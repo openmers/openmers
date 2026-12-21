@@ -57,9 +57,12 @@ export type RequestContext = { waitUntil(promise: Promise<unknown>): void }
 /** The Workers global Cache API shape this entry point reads (`caches.default`). */
 type CachesLike = { default?: EdgeCacheStorage }
 
-function jobHandlers(runtime: ReturnType<typeof agentRuntimeFromEnv>): JobHandlers {
+function jobHandlers(
+  runtime: ReturnType<typeof agentRuntimeFromEnv>,
+  commerce: ReturnType<typeof createCommerceConfig>,
+): JobHandlers {
   return composeJobHandlers(
-    agentEventHandlers(runtime),
+    agentEventHandlers(runtime, commerce),
     catalogIndexHandlers,
     // SMTP is Node-only for now; the Worker keeps skipping e-mail (no provider).
     createNotifyHandlers(),
@@ -198,15 +201,18 @@ async function tick(kind: "scheduled" | "queue", env: WorkerEnv, now: number): P
     const config = readWorkerEnv(env)
     const platform = platformFor(env, config)
     const runtime = agentRuntimeFromEnv(config)
+    const commerce = createCommerceConfig({ platform, publicUrl: config.OPENMERS_PUBLIC_URL })
     // A failing agent tick must not starve the outbox batch and maintenance.
     try {
-      await runAgentCronTick(platform, runtime, now)
+      await runAgentCronTick(platform, runtime, now, commerce)
     } catch (error) {
       logError(`${kind} agent tick failed`, error)
     }
-    const counters = await runOutboxOnce(platform, jobHandlers(runtime), { now, limit: 20 })
+    const counters = await runOutboxOnce(platform, jobHandlers(runtime, commerce), {
+      now,
+      limit: 20,
+    })
     if (kind === "queue") return
-    const commerce = createCommerceConfig({ platform, publicUrl: config.OPENMERS_PUBLIC_URL })
     await runMaintenanceOnce(platform, { now, payments: (await commerce.get(now)).payments })
     console.log("scheduled tick", counters)
   } catch (error) {

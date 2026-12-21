@@ -1,12 +1,7 @@
-import {
-  type AdminActor,
-  indexDomains,
-  loadAdminActor,
-  loadChannels,
-  type Platform,
-} from "@openmers/core"
+import { indexDomains, loadAdminActor, loadChannels, type Platform } from "@openmers/core"
 import { adminUsers } from "@openmers/db"
 import { eq } from "drizzle-orm"
+import type { CommerceConfigSource } from "../commerce/config"
 import { type ApiContext, type ApiInitialContext, buildRequestCtx } from "./base"
 
 /**
@@ -15,7 +10,7 @@ import { type ApiContext, type ApiInitialContext, buildRequestCtx } from "./base
  */
 export async function backgroundAdminContext(
   platform: Platform,
-  input: { adminUserId: number; channelId: number; now: number },
+  input: { adminUserId: number; channelId: number; now: number; commerce: CommerceConfigSource },
 ): Promise<ApiContext | null> {
   const [row] = await platform.db
     .select({ sessionVersion: adminUsers.sessionVersion })
@@ -45,7 +40,7 @@ export async function backgroundAdminContext(
     customerAuth: {} as never,
     reqHeaders: new Headers(),
     https: false,
-    commerce: {} as never,
+    commerce: input.commerce,
     cartSigner: {} as never,
     unsubscribeSigner: {} as never,
     cacheParams: { products: [] },

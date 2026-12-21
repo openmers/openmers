@@ -28,6 +28,7 @@ function eligibleSql(channelId: number, now: number, delayMs: number, limit: num
 function reminderStatements(
   p: Pick<Platform, "db">,
   cart: { id: number; publicId: string },
+  channelId: number,
   now: number,
 ): AtomicStatement[] {
   const unreminded = sql`EXISTS (SELECT 1 FROM "carts" WHERE "id" = ${cart.id}
@@ -38,7 +39,7 @@ function reminderStatements(
       {
         kind: "event",
         event: CART_REMINDER_EVENT,
-        payload: { cart: cart.publicId },
+        payload: { cart: cart.publicId, channel: channelId },
         dedupeKey: `cart_reminder:${cart.publicId}`,
       },
       now,
@@ -76,7 +77,12 @@ export async function remindAbandonedCarts(
     ])
     if (carts.length === 0) continue
     const statements = carts.flatMap((r) =>
-      reminderStatements(p, { id: Number(r.id), publicId: String(r.public_id) }, input.now),
+      reminderStatements(
+        p,
+        { id: Number(r.id), publicId: String(r.public_id) },
+        channelId,
+        input.now,
+      ),
     )
     const result = await p.atomic(statements)
     for (let i = 1; i < result.length; i += 2) marked += result[i] ?? 0

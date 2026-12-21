@@ -1,5 +1,6 @@
 import type { Platform } from "@openmers/core"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+import type { CommerceConfigSource } from "../../commerce/config"
 import type { AgentRuntime } from "../../features/agent/runtime"
 
 const mocks = vi.hoisted(() => ({
@@ -21,6 +22,7 @@ vi.mock("./run", () => ({ executeAgentRun: mocks.executeAgentRun }))
 const { handleAgentEvent, runAgentCronTick } = await import("./triggers")
 
 const platform = {} as Platform
+const commerce = {} as CommerceConfigSource
 
 function setup() {
   const log = vi.fn()
@@ -46,7 +48,7 @@ describe("agent triggers", () => {
 
   it("a failing cron run is marked failed and the rest still run", async () => {
     const { log, runtime } = setup()
-    expect(await runAgentCronTick(platform, runtime, 1_000)).toBe(1)
+    expect(await runAgentCronTick(platform, runtime, 1_000, commerce)).toBe(1)
     expect(mocks.executeAgentRun).toHaveBeenCalledTimes(2)
     expect(mocks.updateAgentRun).toHaveBeenCalledWith(
       platform,
@@ -58,12 +60,17 @@ describe("agent triggers", () => {
 
   it("a failing event run does not stop the remaining event runs", async () => {
     const { runtime } = setup()
-    const count = await handleAgentEvent(platform, runtime, {
-      event: "order.placed",
-      jobPublicId: "job_1",
-      payload: {},
-      now: 1_000,
-    })
+    const count = await handleAgentEvent(
+      platform,
+      runtime,
+      {
+        event: "order.placed",
+        jobPublicId: "job_1",
+        payload: { channel: 1 },
+        now: 1_000,
+      },
+      commerce,
+    )
     expect(count).toBe(1)
     expect(mocks.executeAgentRun).toHaveBeenCalledTimes(2)
     expect(mocks.updateAgentRun).toHaveBeenCalledTimes(1)
@@ -73,7 +80,7 @@ describe("agent triggers", () => {
     const { runtime } = setup()
     mocks.executeAgentRun.mockImplementation(async (_ctx, _agent, run) => run)
     mocks.context.mockResolvedValueOnce(null)
-    expect(await runAgentCronTick(platform, runtime, 1_000)).toBe(1)
+    expect(await runAgentCronTick(platform, runtime, 1_000, commerce)).toBe(1)
     expect(mocks.executeAgentRun).toHaveBeenCalledTimes(1)
     expect(mocks.updateAgentRun).toHaveBeenCalledWith(
       platform,

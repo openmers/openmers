@@ -22,6 +22,11 @@ function seed(db: Database.Database) {
      VALUES ('chn_main', 'main', 1, 'USD', '["USD"]', 'en', '["en"]', ?, ?)`,
   ).run(NOW, NOW)
   db.prepare(
+    `INSERT INTO channels
+       (public_id, code, is_default, default_currency, currencies, default_lang, langs, created_at, updated_at)
+     VALUES ('chn_second', 'second', 0, 'USD', '["USD"]', 'en', '["en"]', ?, ?)`,
+  ).run(NOW, NOW)
+  db.prepare(
     `INSERT INTO admin_users (id, public_id, name, email, status, created_at, updated_at)
      VALUES (1, 'adm_a', 'A', 'a@example.com', 'active', ?, ?)`,
   ).run(NOW, NOW)
@@ -32,10 +37,12 @@ async function harness(db: Database.Database) {
   const platform = sqlitePlatform(db)
   const channels = await loadChannels(platform)
   const channel = channels[0]
-  if (!channel) throw new Error("no channel")
+  const channelB = channels.find((entry) => entry.publicId === "chn_second")
+  if (!channel || !channelB) throw new Error("no channel")
   const actor = { type: "admin" as const, id: 1, permissions: new Set(["agent:use"]) }
   const ctx: AgentCtx = { platform, channel, actor, now: NOW }
-  return { platform, ctx }
+  const ctxB: AgentCtx = { platform, channel: channelB, actor, now: NOW }
+  return { platform, ctx, ctxB }
 }
 
 describeOnTargets("agent runs", (getDb) => {
@@ -115,6 +122,7 @@ describeOnTargets("agent runs", (getDb) => {
       event: "order.placed",
       jobPublicId: "evt_1",
       now: NOW,
+      channelId: h.ctx.channel.id,
     })
     expect(eventRuns.map((r) => r.agent.publicId)).toEqual([event.publicId])
     expect(
@@ -122,8 +130,52 @@ describeOnTargets("agent runs", (getDb) => {
         event: "order.placed",
         jobPublicId: "evt_1",
         now: NOW,
+        channelId: h.ctx.channel.id,
       }),
     ).toEqual([])
+    // Without a channel nothing starts.
+    expect(
+      await startEventAgentRuns(h.platform, {
+        event: "order.placed",
+        jobPublicId: "evt_2",
+        now: NOW,
+      }),
+    ).toEqual([])
+  })
+
+  it("an order in channel A starts only A's agent", async () => {
+    const h = await harness(getDb())
+    await createAgent(h.ctx, {
+      name: "Orders A",
+      category: "Support",
+      triggerKind: "event",
+      event: "order.placed",
+      instructions: "A.",
+      allowedTools: [],
+    })
+    const eventB = await createAgent(h.ctxB, {
+      name: "Orders B",
+      category: "Support",
+      triggerKind: "event",
+      event: "order.placed",
+      instructions: "B.",
+      allowedTools: [],
+    })
+    const runs = await startEventAgentRuns(h.platform, {
+      event: "order.placed",
+      jobPublicId: "evt_order_a",
+      now: NOW,
+      channelId: h.ctx.channel.id,
+    })
+    expect(runs.map((r) => r.agent.publicId)).not.toContain(eventB.publicId)
+    expect(runs.map((r) => r.agent.channelId)).toEqual([h.ctx.channel.id])
+    const runsB = await startEventAgentRuns(h.platform, {
+      event: "order.placed",
+      jobPublicId: "evt_order_b",
+      now: NOW,
+      channelId: h.ctxB.channel.id,
+    })
+    expect(runsB.map((r) => r.agent.publicId)).toEqual([eventB.publicId])
   })
 
   it("caps cron starts per tick and catches up leftovers on the next tick", async () => {

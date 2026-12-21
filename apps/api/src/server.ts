@@ -74,10 +74,10 @@ const poller = createPoller({
   platform,
   payments: async (now) => (await commerce.get(now)).payments,
   onTick: async (now) => {
-    await runAgentCronTick(platform, agentRuntime, now)
+    await runAgentCronTick(platform, agentRuntime, now, commerce)
   },
   handlers: composeJobHandlers(
-    agentEventHandlers(agentRuntime),
+    agentEventHandlers(agentRuntime, commerce),
     catalogIndexHandlers,
     createNotifyHandlers({
       email: notifyEmail?.email,

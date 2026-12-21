@@ -199,16 +199,18 @@ export async function startEventAgentRuns(
   p: P,
   input: { event: string; jobPublicId: string; now: number; channelId?: number },
 ): Promise<{ agent: AgentRow; run: AgentRun }[]> {
-  const conditions = [
-    eq(agents.enabled, true),
-    eq(agents.triggerKind, "event"),
-    eq(agents.event, input.event),
-  ]
-  if (input.channelId !== undefined) conditions.push(eq(agents.channelId, input.channelId))
+  if (input.channelId === undefined) return []
   const rows = await p.db
     .select()
     .from(agents)
-    .where(and(...conditions))
+    .where(
+      and(
+        eq(agents.enabled, true),
+        eq(agents.triggerKind, "event"),
+        eq(agents.event, input.event),
+        eq(agents.channelId, input.channelId),
+      ),
+    )
   const out: { agent: AgentRow; run: AgentRun }[] = []
   for (const agent of rows) {
     const run = await startAgentRun(p, agent.id, "event", `event:${input.jobPublicId}`, input.now)

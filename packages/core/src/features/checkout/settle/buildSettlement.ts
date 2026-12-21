@@ -185,7 +185,12 @@ export async function buildSettlement(
       {
         kind: "event",
         event: "order.placed",
-        payload: { order: orderPublicId, reservation: input.reservationPublicId, late },
+        payload: {
+          order: orderPublicId,
+          reservation: input.reservationPublicId,
+          late,
+          channel: res.channelId,
+        },
       },
       now,
       won,
