@@ -202,7 +202,7 @@ describe("admin price and stock endpoints", () => {
       total: 3,
       applied: 1,
       errors: [
-        { line: 3, message: 'unknown sku "K-2"' },
+        { line: 3, message: 'sku "K-2" or location "Depo" not found' },
         { line: 4, message: `on_hand must be a whole number of at least 0, got "'-3"` },
       ],
     })

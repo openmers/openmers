@@ -9,7 +9,7 @@ import {
 import { Hono } from "hono"
 import { fromContract } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
-import { assertRecordAccess } from "../accessScope"
+import { assertRecordAccess, redirectKey } from "../accessScope"
 
 const list = fromContract(contract.admin.redirects.list)
 const create = fromContract(contract.admin.redirects.create)
@@ -35,14 +35,19 @@ export const redirectsRoutes = new Hono<RpcEnv>()
       c.var.rpc,
       contract.admin.redirects.update,
       "redirects",
-      input.fromPath,
+      redirectKey(c.var.rpc.ctx.channel.id, input.fromPath),
     )
     const updated = await updateRedirect(c.var.rpc.ctx, input)
     return c.json({ ok: true as const, ...updated }, 200)
   })
   .post("/delete", remove.guard, remove.input, async (c) => {
     const { fromPath } = c.req.valid("json")
-    await assertRecordAccess(c.var.rpc, contract.admin.redirects.delete, "redirects", fromPath)
+    await assertRecordAccess(
+      c.var.rpc,
+      contract.admin.redirects.delete,
+      "redirects",
+      redirectKey(c.var.rpc.ctx.channel.id, fromPath),
+    )
     const deleted = await deleteRedirect(c.var.rpc.ctx, { fromPath })
     return c.json({ ok: true as const, ...deleted }, 200)
   })

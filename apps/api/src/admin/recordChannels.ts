@@ -100,11 +100,19 @@ export const RECORD_CHANNELS = {
       .from(facetChannels)
       .innerJoin(facets, eq(facets.id, facetChannels.facetId))
       .where(eq(facets.code, key)),
-  redirects: (db: Db, key: string) =>
-    db
+  redirects: (db: Db, key: string) => {
+    // The unique index is (channel_id, from_path): the same path may exist in several channels.
+    const at = key.indexOf(FACET_VALUE_SEPARATOR)
+    return db
       .select({ channelId: redirects.channelId })
       .from(redirects)
-      .where(inArray(redirects.fromPath, redirectKeyForms(key))),
+      .where(
+        and(
+          eq(redirects.channelId, Number(key.slice(0, at))),
+          inArray(redirects.fromPath, redirectKeyForms(key.slice(at + 1))),
+        ),
+      )
+  },
   customers: (db: Db, key: string) =>
     db
       .select({ channelId: customerChannels.channelId })
@@ -129,6 +137,11 @@ const FACET_VALUE_SEPARATOR = "\u0000"
 
 export function facetValueKey(facetCode: string, code: string): string {
   return `${facetCode}${FACET_VALUE_SEPARATOR}${code}`
+}
+
+/** Internal composite key for a redirect record check: the request channel's id plus the from path. */
+export function redirectKey(channelId: number, fromPath: string): string {
+  return `${channelId}${FACET_VALUE_SEPARATOR}${fromPath}`
 }
 
 // A redirect may be stored raw or encoded; an invalid path has no row, so the core call reports it.

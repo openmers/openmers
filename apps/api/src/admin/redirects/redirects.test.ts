@@ -173,4 +173,24 @@ describe("admin redirect endpoints", () => {
     expect(((await listed.json()) as { items: unknown }).items).toEqual([])
     expect((await wholesale.delete.$post({ json: { fromPath: "/shared" } })).status).toBe(404)
   })
+
+  it("lets a sub-channel admin change their own redirect when the same path exists in the main channel", async () => {
+    const { asB, asOwner, send, b } = await twoChannels()
+    const own = { fromPath: "/shared", toPath: "/wholesale" }
+    expect(
+      (await asOwner("redirects/create", { fromPath: "/shared", toPath: "/main" })).status,
+    ).toBe(200)
+    expect((await asB("redirects/create", own)).status).toBe(200)
+    expect((await asB("redirects/update", { ...own, toPath: "/w2" })).status).toBe(200)
+    // The main channel's row is out of reach for the wholesale-only admin.
+    const onMain = (path: string, input: unknown) =>
+      send(path, input, { cookie: b, "x-openmers-channel": "main" })
+    expect((await onMain("redirects/update", { fromPath: "/shared", toPath: "/x" })).status).toBe(
+      403,
+    )
+    expect((await onMain("redirects/delete", { fromPath: "/shared" })).status).toBe(403)
+    expect((await asB("redirects/delete", { fromPath: "/shared" })).status).toBe(200)
+    const main = await asOwner("redirects/list", { limit: 10 })
+    expect(main.body.items).toMatchObject([{ fromPath: "/shared", toPath: "/main" }])
+  })
 })

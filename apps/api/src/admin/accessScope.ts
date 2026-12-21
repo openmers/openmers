@@ -10,7 +10,7 @@ import { and, eq, inArray } from "drizzle-orm"
 import type { ApiContext } from "../rpc/base"
 import { RECORD_CHANNELS } from "./recordChannels"
 
-export { facetValueKey } from "./recordChannels"
+export { facetValueKey, redirectKey } from "./recordChannels"
 
 /**
  * The signed-in admin's record-level scope for one resource. The root middleware sets `admin` (or

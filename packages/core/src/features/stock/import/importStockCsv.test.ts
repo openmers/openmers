@@ -12,10 +12,12 @@ async function seeded() {
     variants: [{ sku: "MUG-1", taxCategoryCode: "standard" }],
   })
   const run = (sql: string, ...args: unknown[]) => h.conn.prepare(sql).run(...args)
-  for (const [publicId, name] of [
-    ["loc_main", "Main"],
-    ["loc_a", "Twin"],
-    ["loc_b", "twin"],
+  for (const [publicId, name, channel] of [
+    ["loc_main", "Main", "chn_main"],
+    ["loc_a", "Twin", "chn_main"],
+    ["loc_b", "twin", "chn_main"],
+    ["loc_second", "Main", "chn_second"],
+    ["loc_orphan", "Orphan", null],
   ]) {
     run(
       "INSERT INTO stock_locations (public_id, name, created_at, updated_at) VALUES (?, ?, ?, ?)",
@@ -24,6 +26,17 @@ async function seeded() {
       NOW,
       NOW,
     )
+    if (channel) {
+      run(
+        `INSERT INTO channel_stock_locations (channel_id, location_id, priority, created_at, updated_at)
+         VALUES ((SELECT id FROM channels WHERE public_id = ?),
+                 (SELECT id FROM stock_locations WHERE public_id = ?), 0, ?, ?)`,
+        channel,
+        publicId,
+        NOW,
+        NOW,
+      )
+    }
   }
   const onHand = (location: string) =>
     h.conn
@@ -35,6 +48,9 @@ async function seeded() {
       .get(location) as number | undefined
   return { ...h, onHand }
 }
+
+const secondId = (h: Awaited<ReturnType<typeof seeded>>) =>
+  h.conn.prepare("SELECT id FROM channels WHERE public_id = 'chn_second'").pluck().get() as number
 
 describe("parseStockCsv", () => {
   it("reads columns in any order and reports bad rows by line", () => {
@@ -73,10 +89,10 @@ describe("importStockCsv", () => {
       total: 6,
       applied: 2,
       errors: [
-        { line: 3, message: 'unknown sku "NOPE"' },
-        { line: 4, message: 'unknown location "Nowhere"' },
+        { line: 3, message: 'sku "NOPE" or location "Main" not found' },
+        { line: 4, message: 'sku "MUG-1" or location "Nowhere" not found' },
         { line: 5, message: 'location name "twin" is not unique; use its id' },
-        { line: 7, message: `unknown sku "'=HYPERLINK(1)"` },
+        { line: 7, message: `sku "'=HYPERLINK(1)" or location "Main" not found` },
       ],
     })
     expect(h.onHand("loc_main")).toBe(12)
@@ -94,5 +110,45 @@ describe("importStockCsv", () => {
     expect(denied.applied).toBe(0)
     expect(denied.errors[0]?.line).toBe(2)
     expect(h.onHand("loc_main")).toBe(3)
+  })
+
+  it("scopes skus and locations to the channel with one not-found message", async () => {
+    const h = await seeded()
+    await createProduct(
+      { ...h.ctx, channel: { ...h.ctx.channel, id: secondId(h) } },
+      {
+        status: "active",
+        translations: [{ lang: "en", name: "Cup", slug: "cup" }],
+        variants: [{ sku: "CUP-1", taxCategoryCode: "standard" }],
+      },
+    )
+    // New variants are also linked to the default channel; keep CUP-1 on the second channel only.
+    h.conn
+      .prepare(
+        `DELETE FROM variant_channels WHERE channel_id = ? AND variant_id =
+           (SELECT id FROM product_variants WHERE sku = 'CUP-1')`,
+      )
+      .run(h.ctx.channel.id)
+    const csv = [
+      "sku,location,on_hand",
+      "MUG-1,Main,5",
+      "CUP-1,Main,1",
+      "MUG-1,loc_second,1",
+      "MUG-1,Orphan,1",
+    ].join("\n")
+    const result = await importStockCsv(h.ctx, csv)
+    expect(result.applied).toBe(1)
+    expect(result.errors).toEqual([
+      { line: 3, message: 'sku "CUP-1" or location "Main" not found' },
+      { line: 4, message: 'sku "MUG-1" or location "loc_second" not found' },
+      { line: 5, message: 'sku "MUG-1" or location "Orphan" not found' },
+    ])
+    expect(h.onHand("loc_main")).toBe(5)
+    expect(h.onHand("loc_second")).toBeUndefined()
+
+    const second = { ...h.ctx, channel: { ...h.ctx.channel, id: secondId(h) } }
+    const other = await importStockCsv(second, "sku,location,on_hand\nCUP-1,main,7")
+    expect(other).toEqual({ total: 1, applied: 1, errors: [] })
+    expect(h.onHand("loc_second")).toBe(7)
   })
 })

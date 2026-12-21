@@ -19,9 +19,14 @@ export type CreateLocationInput = {
   countryCode?: string | null
   active?: boolean
   pickupEnabled?: boolean
+  /** Priority of the link to `ctx.channel` (lower first); defaults to 0. */
+  channelPriority?: number
 }
 
-/** Warehouse + audit in one `atomic()`; linking to a channel is separate (`linkLocationToChannel`). */
+/**
+ * Warehouse + its `ctx.channel` link + audit in one `atomic()`. The link is always written so the
+ * location never lands outside every channel's scope; `linkLocationToChannel` changes the priority.
+ */
 export async function createLocation(
   ctx: StockCtx,
   input: CreateLocationInput,
@@ -31,13 +36,25 @@ export async function createLocation(
   if (input.countryCode != null && !/^[A-Z]{2}$/.test(input.countryCode)) {
     throw new StockError("INVALID_INPUT", "country code must be two uppercase letters")
   }
+  const { channelPriority = 0, ...location } = input
+  assertCount(channelPriority, "priority")
   const p = ctx.platform
   const publicId = await insertWithPublicId(
     p,
     (publicId) => [
       p.db
         .insert(stockLocations)
-        .values({ ...input, publicId, name, createdAt: ctx.now, updatedAt: ctx.now })
+        .values({ ...location, publicId, name, createdAt: ctx.now, updatedAt: ctx.now })
+        .toSQL(),
+      p.db
+        .insert(channelStockLocations)
+        .values({
+          channelId: ctx.channel.id,
+          locationId: locationIdByPublicId(publicId),
+          priority: channelPriority,
+          createdAt: ctx.now,
+          updatedAt: ctx.now,
+        })
         .toSQL(),
       auditStatement(
         p.db,

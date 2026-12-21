@@ -1,5 +1,10 @@
-import { productVariants, stockLocations } from "@openmers/db"
-import { and, inArray, isNull } from "drizzle-orm"
+import {
+  channelStockLocations,
+  productVariants,
+  stockLocations,
+  variantChannels,
+} from "@openmers/db"
+import { and, eq, inArray, isNull } from "drizzle-orm"
 import { chunked } from "../../../platform"
 import { setStock } from "../levels/setStock"
 import { loadLowStockThreshold } from "../settings"
@@ -26,17 +31,31 @@ async function variantsBySku(ctx: StockCtx, skus: string[]): Promise<Map<string,
     const rows = await ctx.platform.db
       .select({ sku: productVariants.sku, publicId: productVariants.publicId })
       .from(productVariants)
+      .innerJoin(
+        variantChannels,
+        and(
+          eq(variantChannels.variantId, productVariants.id),
+          eq(variantChannels.channelId, ctx.channel.id),
+        ),
+      )
       .where(and(inArray(productVariants.sku, part), isNull(productVariants.deletedAt)))
     for (const row of rows) out.set(row.sku, row.publicId)
   }
   return out
 }
 
-/** Location keys: the public id, or the name (case-insensitive) when it is unique. */
+/** `ctx.channel`'s location keys: the public id, or the name (case-insensitive) when it is unique. */
 async function locationsByKey(ctx: StockCtx): Promise<Map<string, string | null>> {
   const rows = await ctx.platform.db
     .select({ publicId: stockLocations.publicId, name: stockLocations.name })
     .from(stockLocations)
+    .innerJoin(
+      channelStockLocations,
+      and(
+        eq(channelStockLocations.locationId, stockLocations.id),
+        eq(channelStockLocations.channelId, ctx.channel.id),
+      ),
+    )
   const out = new Map<string, string | null>()
   for (const row of rows) {
     const name = row.name.trim().toLowerCase()
@@ -68,21 +87,18 @@ export async function importStockCsv(
     for (const entry of parsed.entries) {
       const fail = (message: string) => errors.push({ line: entry.line, message })
       const variantPublicId = variants.get(entry.sku)
-      if (!variantPublicId) {
-        fail(`unknown sku ${echo(entry.sku)}`)
-        continue
-      }
       const locationPublicId =
         locations.get(entry.location) ?? locations.get(entry.location.toLowerCase())
-      if (locationPublicId === undefined) {
-        fail(`unknown location ${echo(entry.location)}`)
-        continue
-      }
       if (locationPublicId === null) {
         fail(`location name ${echo(entry.location)} is not unique; use its id`)
         continue
       }
-      if (!(await mayWrite(variantPublicId, locationPublicId))) {
+      if (
+        !variantPublicId ||
+        !locationPublicId ||
+        !(await mayWrite(variantPublicId, locationPublicId))
+      ) {
+        // One message for unknown, other-channel and denied rows: no cross-channel existence oracle.
         fail(`sku ${echo(entry.sku)} or location ${echo(entry.location)} not found`)
         continue
       }

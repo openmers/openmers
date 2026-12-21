@@ -4,7 +4,6 @@ import {
   createLocation,
   getStockLevels,
   importStockCsv,
-  linkLocationToChannel,
   listLocations,
   listStockLevels,
   renameLocation,
@@ -44,14 +43,7 @@ export const stockRoutes = new Hono<RpcEnv>()
     c.json(await listLocations(c.var.rpc.ctx), 200),
   )
   .post("/locations/create", locationsCreate.guard, locationsCreate.input, async (c) => {
-    const { channelPriority, ...location } = c.req.valid("json")
-    const created = await createLocation(c.var.rpc.ctx, location)
-    if (channelPriority !== undefined) {
-      await linkLocationToChannel(c.var.rpc.ctx, {
-        locationPublicId: created.publicId,
-        priority: channelPriority,
-      })
-    }
+    const created = await createLocation(c.var.rpc.ctx, c.req.valid("json"))
     return c.json({ ok: true as const, ...created }, 200)
   })
   .post("/locations/rename", locationsRename.guard, locationsRename.input, async (c) => {

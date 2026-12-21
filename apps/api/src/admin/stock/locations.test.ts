@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import { rpcTestClient } from "../../rpc/__testing__/hc"
 import { cookieOf, HOST, harness, NOW, pair, setupAndLogin } from "../products/__testing__/harness"
 
-type Location = { publicId: string; name: string }
+type Location = { publicId: string; name: string; channelPriority: number | null }
 
 describe("admin stock locations", () => {
   it("creates, lists and renames a warehouse", async () => {
@@ -22,7 +22,14 @@ describe("admin stock locations", () => {
     expect(await renamed.json()).toEqual({ ok: true, changed: true })
 
     const list = await h.call("stock/locations/list", {}, cookie)
-    expect((await list.json()) as Location[]).toMatchObject([{ publicId, name: "Main depot" }])
+    expect((await list.json()) as Location[]).toMatchObject([
+      { publicId, name: "Main depot", channelPriority: 0 },
+    ])
+
+    const ranked = await h.call("stock/locations/create", { name: "B", channelPriority: 3 }, cookie)
+    const second = ((await ranked.json()) as { publicId: string }).publicId
+    const all = (await (await h.call("stock/locations/list", {}, cookie)).json()) as Location[]
+    expect(all.find((item) => item.publicId === second)).toMatchObject({ channelPriority: 3 })
 
     const same = await h.call("stock/locations/rename", { publicId, name: "Main depot" }, cookie)
     expect(await same.json()).toEqual({ ok: true, changed: false })

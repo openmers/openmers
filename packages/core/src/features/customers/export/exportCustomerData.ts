@@ -14,6 +14,8 @@ import type { Platform } from "../../../platform"
 import { exportCustomerBackInStock } from "../../backInStock"
 import { exportCustomerReviews } from "../../reviews"
 import { listAccountAddresses } from "../account/getAccount"
+import { COMMERCE_EXPORT_LIMITS, exportCommerceSections, reservationView } from "./exportCommerce"
+import { exportLedgerSections, LEDGER_EXPORT_LIMITS } from "./exportLedger"
 
 /** Row caps per section; a capped section is named in `truncated`. */
 export const CUSTOMER_EXPORT_LIMITS = {
@@ -24,6 +26,8 @@ export const CUSTOMER_EXPORT_LIMITS = {
   favourites: 500,
   reviews: 500,
   backInStock: 500,
+  ...LEDGER_EXPORT_LIMITS,
+  ...COMMERCE_EXPORT_LIMITS,
 } as const
 
 export type ExportCustomerDataInput = { customerId: number; channelId: number; now: number }
@@ -75,6 +79,8 @@ export async function exportCustomerData(
     favouriteRows,
     reviewRows,
     backInStockRows,
+    [storeCreditRows, giftCardRows, couponUsageRows, companyRows],
+    [entitlementRows, documentRows, cartRows, cartLineRows, reservationRows],
   ] = await Promise.all([
     listAccountAddresses(platform, customerId),
     db
@@ -176,6 +182,8 @@ export async function exportCustomerData(
       .limit(CUSTOMER_EXPORT_LIMITS.favourites + 1),
     exportCustomerReviews(db, customerId, CUSTOMER_EXPORT_LIMITS.reviews + 1),
     exportCustomerBackInStock(db, customerId, channelId, CUSTOMER_EXPORT_LIMITS.backInStock + 1),
+    exportLedgerSections(db, customerId, profile.email),
+    exportCommerceSections(db, customerId, profile.email),
   ])
 
   const truncated: string[] = []
@@ -189,6 +197,11 @@ export async function exportCustomerData(
   const linesByOrder = new Map<number, Omit<(typeof lines)[number], "key" | "orderKey">[]>()
   for (const { key: _k, orderKey, ...line } of lines) {
     linesByOrder.set(orderKey, [...(linesByOrder.get(orderKey) ?? []), line])
+  }
+
+  const cartLinesByCart = new Map<number, Omit<(typeof cartLineRows)[number], "cartKey">[]>()
+  for (const { cartKey, ...line } of cap("cartLines", cartLineRows)) {
+    cartLinesByCart.set(cartKey, [...(cartLinesByCart.get(cartKey) ?? []), line])
   }
 
   return {
@@ -212,6 +225,17 @@ export async function exportCustomerData(
     favourites: cap("favourites", favouriteRows),
     reviews: cap("reviews", reviewRows),
     backInStock: cap("backInStock", backInStockRows),
+    storeCredit: cap("storeCredit", storeCreditRows),
+    giftCards: cap("giftCards", giftCardRows),
+    couponUsage: cap("couponUsage", couponUsageRows),
+    companies: cap("companies", companyRows),
+    digitalEntitlements: cap("entitlements", entitlementRows),
+    documents: cap("documents", documentRows),
+    carts: cartRows.map(({ key, ...cart }) => ({ ...cart, lines: cartLinesByCart.get(key) ?? [] })),
+    checkoutReservations: cap("reservations", reservationRows).map(({ snapshot, ...row }) => ({
+      ...row,
+      ...reservationView(snapshot),
+    })),
   }
 }
 

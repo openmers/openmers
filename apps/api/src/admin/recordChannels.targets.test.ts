@@ -59,6 +59,12 @@ describe("target-channel and linked-record checks for a channel-bound admin", ()
     const mainLocation = await location(asOwner, 0)
     const ownLocation = await location(asB, 0)
     const unlinked = await location(asOwner)
+    // createLocation always links the creating channel; drop it to model a legacy unlinked location.
+    h.sqlite.write
+      .prepare(
+        "DELETE FROM channel_stock_locations WHERE location_id = (SELECT id FROM stock_locations WHERE public_id = ?)",
+      )
+      .run(unlinked)
 
     const adjust = (variantPublicId: string, locationPublicId: string) =>
       asB("stock/levels/adjust", { variantPublicId, locationPublicId, delta: 1 })
