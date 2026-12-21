@@ -7,8 +7,10 @@ import {
   restorePasswordResetToken,
   retireOpenResetTokens,
 } from "@openmers/core"
+import { customers, sessions } from "@openmers/db"
 import { isAPIError } from "better-auth/api"
 import { hashPassword } from "better-auth/crypto"
+import { eq } from "drizzle-orm"
 import { Hono } from "hono"
 import { CART_COOKIE } from "../../auth/cartToken"
 import { forwardSetCookies } from "../../auth/cookies"
@@ -158,9 +160,29 @@ export const authRoutes = new Hono<RpcEnv>()
       await restorePasswordResetToken(context.ctx.platform, input.token, context.ctx.now)
       throw error
     }
+    const { platform, now, requestId, channel } = context.ctx
+    const [customer] = await platform.db
+      .select({ publicId: customers.publicId })
+      .from(customers)
+      .where(eq(customers.userId, result.userId))
+      .limit(1)
     // A password change ends every other session; the WebView can sign in again with the new one.
-    const authContext = await context.customerAuth.$context
-    await authContext.internalAdapter.deleteUserSessions(String(result.userId))
+    // Sessions have no secondary storage, so a plain delete shares the audit row's batch.
+    await platform.atomic([
+      platform.db.delete(sessions).where(eq(sessions.userId, result.userId)).toSQL(),
+      auditStatement(
+        platform.db,
+        {
+          actor: { type: "system" },
+          action: "customers:reset_password",
+          entityType: "customer",
+          entityPublicId: customer?.publicId,
+          channelId: channel.id,
+          requestId,
+        },
+        now,
+      ),
+    ])
     return c.json(ok, 200)
   })
   .post("/changePassword", shopInput(auth.changePassword), async (c) => {

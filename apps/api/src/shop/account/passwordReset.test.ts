@@ -80,7 +80,7 @@ async function harness(options: { publicUrl?: string } = {}) {
           .get() as string,
       ) as { token: string }
     ).token
-  return { app, sqlite, post, email, resetToken }
+  return { app, sqlite, post, email, resetToken, customerPublicId: customer.publicId }
 }
 
 describe("shop.account password reset", () => {
@@ -154,6 +154,13 @@ describe("shop.account password reset", () => {
       .get() as string
     expect(await verifyPassword({ hash, password: NEW })).toBe(true)
     expect(await verifyPassword({ hash, password: OLD })).toBe(false)
+    expect(
+      h.sqlite.write
+        .prepare(
+          "SELECT entity_type, entity_public_id FROM audit_log WHERE action = 'customers:reset_password'",
+        )
+        .all(),
+    ).toEqual([{ entity_type: "customer", entity_public_id: h.customerPublicId }])
 
     const signIn = await h.post("shop/account/auth/signIn", { email: h.email, password: NEW })
     expect(signIn.status).toBe(200)

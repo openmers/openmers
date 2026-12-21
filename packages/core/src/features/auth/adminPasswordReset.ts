@@ -144,3 +144,23 @@ export async function consumeAdminPasswordReset(
     .limit(1)
   return row ? { ok: true, ...row } : { ok: false, code: "INVALID_OR_EXPIRED" }
 }
+
+/**
+ * Undoes a successful `consumeAdminPasswordReset` or `acceptAdminInvite` (both stamp `accepted_at` on
+ * the same table) when the writes that followed failed, so the link can be retried. Only the
+ * consumption stamped at `acceptedAt` is undone.
+ */
+export async function restoreAdminInviteToken(
+  p: Pick<Platform, "db" | "atomic">,
+  token: string,
+  acceptedAt: number,
+): Promise<void> {
+  const tokenHash = await hashToken(token)
+  await p.atomic([
+    p.db
+      .update(adminInvites)
+      .set({ acceptedAt: null })
+      .where(and(eq(adminInvites.tokenHash, tokenHash), eq(adminInvites.acceptedAt, acceptedAt)))
+      .toSQL(),
+  ])
+}

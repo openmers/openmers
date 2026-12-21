@@ -9,6 +9,7 @@ import {
   insertRefund,
   loadPayment,
   openAdminRefunds,
+  type RefundAudit,
   type RefundCtx,
   refundByKey,
   refundExists,
@@ -26,6 +27,8 @@ export type CreateRefundInput = {
   /** Handler + args of the method the payment was made with (06 §7). */
   handler: PaymentHandler
   args: HandlerArgs
+  /** Written with the final state flip (not on a replay). */
+  audit?: RefundAudit
 }
 
 export type RefundOutcome = { refundPublicId: string; state: string }
@@ -68,15 +71,22 @@ export async function createRefund(
   }
   const started = await ctx.platform.atomic([insertRefund(ctx, pay, row, cap)])
   if (!affected(started, 0)) {
-    const prior = await refundByKey(ctx.platform, input.idempotencyKey)
+    const prior = await refundByKey(ctx.platform, input.idempotencyKey, {
+      pay,
+      amount: input.amount,
+    })
     if (prior) return { refundPublicId: prior.publicId, state: prior.state }
     if (pay.state !== "settled") throw new PaymentError("INVALID_INPUT", "payment not settled")
     throw new PaymentError("REFUND_EXCEEDS", "refunds exceed payment")
   }
 
-  const setState = (state: string, extra = sql``) =>
+  const pending = refundExists(publicId, "pending")
+  // the audit goes before the flip so it sees the row still pending
+  const setState = (state: string, extra = sql``) => [
+    ...(input.audit ? [input.audit({ refundPublicId: publicId, state }, pending)] : []),
     sqlStatement(sql`UPDATE "refunds" SET "state" = ${state}, "updated_at" = ${ctx.now} ${extra}
-      WHERE "public_id" = ${publicId} AND "state" = 'pending'`)
+      WHERE "public_id" = ${publicId} AND "state" = 'pending'`),
+  ]
   let result: Awaited<ReturnType<typeof refund>>
   try {
     result = await refund(
@@ -93,19 +103,18 @@ export async function createRefund(
     )
   } catch (error) {
     console.warn(`[payments.refund] refund ${publicId} unknown: ${errorReason(error)}`)
-    await ctx.platform.atomic([setState("unknown")])
+    await ctx.platform.atomic(setState("unknown"))
     return { refundPublicId: publicId, state: "unknown" }
   }
   if (!result.ok) {
-    await ctx.platform.atomic([setState("failed")])
+    await ctx.platform.atomic(setState("failed"))
     return { refundPublicId: publicId, state: "failed" }
   }
-  const pending = refundExists(publicId, "pending")
   await ctx.platform.atomic(
     await refundTail(ctx, pay, publicId, pending, [
       sqlStatement(sql`UPDATE "payments" SET "refunded_amount" = "refunded_amount" + ${input.amount},
         "updated_at" = ${ctx.now} WHERE "id" = ${pay.id} AND ${pending}`),
-      setState("settled", sql`, "provider_refund_id" = ${result.providerRefundId ?? null}`),
+      ...setState("settled", sql`, "provider_refund_id" = ${result.providerRefundId ?? null}`),
     ]),
   )
   return { refundPublicId: publicId, state: "settled" }

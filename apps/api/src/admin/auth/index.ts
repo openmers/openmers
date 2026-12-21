@@ -5,6 +5,7 @@ import {
   bumpAdminSessionVersion,
   consumeAdminPasswordReset,
   requestAdminPasswordReset,
+  restoreAdminInviteToken,
 } from "@openmers/core"
 import { adminInvites, adminUsers } from "@openmers/db"
 import { isAPIError } from "better-auth/api"
@@ -91,30 +92,36 @@ export const authRoutes = new Hono<RpcEnv>()
     const result = await acceptAdminInvite(platform, input.token, now)
     if (!result.ok) throw new RpcError("INVALID_INPUT", { message: "invalid or expired invite" })
 
-    await setCredentialPassword(
-      c.var.rpc.adminAuth,
-      String(result.adminUserId),
-      await hashPassword(input.password),
-    )
-    // Core has no "activate admin" command: the status write lives here.
-    await platform.atomic([
-      platform.db
-        .update(adminUsers)
-        .set({ status: "active", emailVerified: true, updatedAt: new Date(now) })
-        .where(eq(adminUsers.id, result.adminUserId))
-        .toSQL(),
-      auditStatement(
-        platform.db,
-        {
-          actor: { type: "system" },
-          action: "admins:accept_invite",
-          entityType: "admin_user",
-          entityPublicId: result.adminPublicId,
-          requestId,
-        },
-        now,
-      ),
-    ])
+    try {
+      await setCredentialPassword(
+        c.var.rpc.adminAuth,
+        String(result.adminUserId),
+        await hashPassword(input.password),
+      )
+      // Core has no "activate admin" command: the status write lives here.
+      await platform.atomic([
+        platform.db
+          .update(adminUsers)
+          .set({ status: "active", emailVerified: true, updatedAt: new Date(now) })
+          .where(eq(adminUsers.id, result.adminUserId))
+          .toSQL(),
+        auditStatement(
+          platform.db,
+          {
+            actor: { type: "system" },
+            action: "admins:accept_invite",
+            entityType: "admin_user",
+            entityPublicId: result.adminPublicId,
+            requestId,
+          },
+          now,
+        ),
+      ])
+    } catch (error) {
+      // Nothing activated the admin, so the invite must stay usable for a retry.
+      await restoreAdminInviteToken(platform, input.token, now)
+      throw error
+    }
     return c.json({ ok: true as const }, 200)
   })
   .post("/changePassword", changePassword.guard, changePassword.input, async (c) => {
@@ -189,24 +196,31 @@ export const authRoutes = new Hono<RpcEnv>()
     if (!result.ok)
       throw new RpcError("INVALID_INPUT", { message: "invalid or expired reset link" })
 
-    await setCredentialPassword(
-      c.var.rpc.adminAuth,
-      String(result.adminUserId),
-      await hashPassword(input.password),
-    )
-    await platform.atomic([
-      bumpAdminSessionVersion(platform.db, { adminId: result.adminUserId }, now),
-      auditStatement(
-        platform.db,
-        {
-          actor: { type: "system" },
-          action: "admins:reset_password",
-          entityType: "admin_user",
-          entityPublicId: result.adminPublicId,
-          requestId,
-        },
-        now,
-      ),
-    ])
+    // The password goes through Better Auth, so it cannot share the bump's batch: a failure of
+    // either restores the link, and a retry rewrites the password and bumps again.
+    try {
+      await setCredentialPassword(
+        c.var.rpc.adminAuth,
+        String(result.adminUserId),
+        await hashPassword(input.password),
+      )
+      await platform.atomic([
+        bumpAdminSessionVersion(platform.db, { adminId: result.adminUserId }, now),
+        auditStatement(
+          platform.db,
+          {
+            actor: { type: "system" },
+            action: "admins:reset_password",
+            entityType: "admin_user",
+            entityPublicId: result.adminPublicId,
+            requestId,
+          },
+          now,
+        ),
+      ])
+    } catch (error) {
+      await restoreAdminInviteToken(platform, input.token, now)
+      throw error
+    }
     return c.json({ ok: true as const }, 200)
   })

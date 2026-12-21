@@ -109,6 +109,12 @@ export function insertRefund(ctx: RefundCtx, pay: LoadedPayment, row: RefundRow,
   return { ...stmt, sql: `${stmt.sql} on conflict do nothing` }
 }
 
+/** Extra statement (an audit row) a caller writes with a refund's final state flip, under `guard`. */
+export type RefundAudit = (
+  outcome: { refundPublicId: string; state: string },
+  guard: SQL,
+) => AtomicStatement
+
 /** Sum of open (`pending`/`unknown`) admin refunds: money that may still leave; caps count it. */
 export const openAdminRefunds = (paymentId: SQL) =>
   sql`coalesce((SELECT sum(r."amount") FROM "refunds" r WHERE r."payment_id" = ${paymentId}
@@ -157,11 +163,27 @@ export async function refundTail(
   ]
 }
 
-/** Existing refund by client key (double click / resend returns the first one). */
-export async function refundByKey(platform: Pick<Platform, "batch">, key: string) {
+/**
+ * Existing refund by client key (double click / resend returns the first one). The key is
+ * globally unique, so a key already used for another payment, amount or currency is a CONFLICT.
+ */
+export async function refundByKey(
+  platform: Pick<Platform, "batch">,
+  key: string,
+  expected: { pay: LoadedPayment; amount: number },
+) {
   const [rows = []] = await platform.batch([
-    sqlStatement(sql`SELECT "public_id", "state" FROM "refunds" WHERE "idempotency_key" = ${key}`),
+    sqlStatement(sql`SELECT "public_id", "state", "payment_id", "amount", "currency"
+      FROM "refunds" WHERE "idempotency_key" = ${key}`),
   ])
   const r = rows[0]
-  return r ? { publicId: String(r.public_id), state: String(r.state) } : null
+  if (!r) return null
+  if (
+    Number(r.payment_id) !== expected.pay.id ||
+    Number(r.amount) !== expected.amount ||
+    String(r.currency) !== expected.pay.currency
+  ) {
+    throw new PaymentError("CONFLICT", "idempotency key already used for a different refund")
+  }
+  return { publicId: String(r.public_id), state: String(r.state) }
 }

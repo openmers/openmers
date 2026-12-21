@@ -6,7 +6,13 @@ import { auditActorOf } from "../../customers/account/auditActor"
 // direct file import: orders' index exports the cancel flow, which imports refunds
 import { refreshDerivedState } from "../../orders/derived/refreshDerivedState"
 import { createRefund, type RefundOutcome } from "../refunds/createRefund"
-import { assertAmount, type LoadedPayment, loadPayment, type RefundCtx } from "../refunds/ledger"
+import {
+  assertAmount,
+  type LoadedPayment,
+  loadPayment,
+  type RefundAudit,
+  type RefundCtx,
+} from "../refunds/ledger"
 import { markManualRefund } from "../refunds/markManualRefund"
 import type { PaymentMethod } from "../registry/paymentMethods"
 import { PaymentError } from "../types"
@@ -51,7 +57,7 @@ function audit(
 
 /**
  * Admin refund (06 §5): through the provider when the handler can refund (`createRefund`: the
- * cap is a database condition), otherwise recorded as a manual refund. Audited after the write.
+ * cap is a database condition), otherwise recorded as a manual refund. Audited with the final write.
  */
 export async function refundPayment(
   ctx: AdminPaymentCtx,
@@ -66,22 +72,24 @@ export async function refundPayment(
   assertAmount(input.amount)
   const pay = await channelPayment(ctx, input.paymentPublicId)
   const method = input.methodOf(pay.methodId)
-  const base = { paymentPublicId: pay.publicId, amount: input.amount, reason: input.reason }
-  const outcome: RefundOutcome = method?.handler.refund
-    ? await createRefund(ctx, {
-        ...base,
-        idempotencyKey: input.idempotencyKey,
-        handler: method.handler,
-        args: method.args,
-      })
-    : {
-        ...(await markManualRefund(ctx, { ...base, idempotencyKey: input.idempotencyKey })),
-        state: "settled",
-      }
-  await ctx.platform.atomic([
-    audit(ctx, pay, "payments:refund", { refund: outcome.refundPublicId, amount: input.amount }),
-  ])
-  return outcome
+  const base = {
+    paymentPublicId: pay.publicId,
+    amount: input.amount,
+    reason: input.reason,
+    idempotencyKey: input.idempotencyKey,
+    // in the refund's final atomic, guarded: a replay or crash cannot add or lose the row
+    audit: ((o, guard) =>
+      audit(
+        ctx,
+        pay,
+        "payments:refund",
+        { refund: o.refundPublicId, amount: input.amount, state: o.state },
+        guard,
+      )) satisfies RefundAudit,
+  }
+  return method?.handler.refund
+    ? await createRefund(ctx, { ...base, handler: method.handler, args: method.args })
+    : { ...(await markManualRefund(ctx, base)), state: "settled" }
 }
 
 /** Lease duration of an in-flight capture; a dead process's claim expires after this. */

@@ -7,6 +7,7 @@ import {
   insertRefund,
   loadPayment,
   openAdminRefunds,
+  type RefundAudit,
   type RefundCtx,
   refundByKey,
   refundExists,
@@ -18,6 +19,8 @@ export type ManualRefundInput = {
   amount: number
   reason?: string
   idempotencyKey?: string
+  /** Written with the record (not on a replay). */
+  audit?: RefundAudit
 }
 
 /**
@@ -56,13 +59,16 @@ export async function markManualRefund(
       sqlStatement(sql`UPDATE "payments"
         SET "external_refunded_amount" = "external_refunded_amount" + ${input.amount},
           "updated_at" = ${ctx.now} WHERE "id" = ${pay.id} AND ${mine}`),
+      ...(input.audit ? [input.audit({ refundPublicId: publicId, state: "settled" }, mine)] : []),
     ])),
   ]
   const result = await ctx.platform.atomic(stmts)
   if (affected(result, 0)) {
     return { refundPublicId: publicId }
   }
-  const prior = input.idempotencyKey ? await refundByKey(ctx.platform, input.idempotencyKey) : null
+  const prior = input.idempotencyKey
+    ? await refundByKey(ctx.platform, input.idempotencyKey, { pay, amount: input.amount })
+    : null
   if (prior) return { refundPublicId: prior.publicId }
   if (pay.state !== "settled") throw new PaymentError("INVALID_INPUT", "payment not settled")
   throw new PaymentError("REFUND_EXCEEDS", "refunds exceed payment")

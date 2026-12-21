@@ -24,6 +24,7 @@ export {
   consumeAdminPasswordReset,
   type RequestAdminPasswordResetInput,
   requestAdminPasswordReset,
+  restoreAdminInviteToken,
 } from "./adminPasswordReset"
 export {
   type ExchangeHandoffResult,

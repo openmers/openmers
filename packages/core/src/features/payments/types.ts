@@ -18,6 +18,8 @@ export type PaymentErrorCode =
   | "NOT_SUPPORTED"
   /** Refund event arrived while an admin refund is in flight; the provider should retry. */
   | "REFUND_IN_FLIGHT"
+  /** Idempotency key already belongs to a different refund. */
+  | "CONFLICT"
 
 const RETRYABLE: ReadonlySet<PaymentErrorCode> = new Set([
   "UNKNOWN_EVENT",
@@ -35,6 +37,7 @@ const PAYMENT_STATUS = {
   REFUND_EXCEEDS: 409,
   NOT_SUPPORTED: 409,
   REFUND_IN_FLIGHT: 500,
+  CONFLICT: 409,
 } as const satisfies Record<PaymentErrorCode, number>
 registerDomainStatus(PAYMENT_STATUS)
 
