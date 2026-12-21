@@ -80,7 +80,8 @@ const noticeChannelSchema = z.enum(["form", "email", "written"])
  */
 export const adminReturnsCreate = adminProcedure("orders:write")
   .meta(
-    agentTool({ risk: "write", summary: "Open a return for a customer without the shop window." }),
+    // money: `autoApprove` commits the shop to a return whose receipt queues the provider refund.
+    agentTool({ risk: "money", summary: "Open a return for a customer without the shop window." }),
   )
   .input(
     z.object({
@@ -116,7 +117,12 @@ export const adminReturnsReject = adminProcedure("orders:write")
 
 /** Received restocks eligible lines by default; `restock` overrides the per-line decision. */
 export const adminReturnsReceive = adminProcedure("orders:write")
-  .meta(agentTool({ risk: "write", summary: "Receive an approved return and restock its lines." }))
+  .meta(
+    agentTool({
+      risk: "money",
+      summary: "Receive an approved return, restock its lines and queue the customer's refund.",
+    }),
+  )
   .input(
     z.object({
       id,

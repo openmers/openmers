@@ -19,9 +19,9 @@ export type UndoRecord =
       versionAfter: number
       before: Json
     }
-  | { kind: "promotion.create"; publicId: string }
+  | { kind: "promotion.create"; publicId: string; versionAfter: number }
   | { kind: "promotion.update"; publicId: string; versionAfter: number; before: Json }
-  | { kind: "paymentMethod.create"; publicId: string }
+  | { kind: "paymentMethod.create"; publicId: string; after: Json | null }
   | { kind: "paymentMethod.update"; publicId: string; before: { patch: Json }; after: Json }
   | { kind: "page.create"; publicId: string; versionAfter: number }
   | { kind: "page.update"; publicId: string; versionAfter: number; before: Before }
@@ -126,10 +126,17 @@ export async function captureUndo(
     (name === "promotions_create" || name === "promotions_duplicate") &&
     typeof out.publicId === "string"
   ) {
-    return { kind: "promotion.create", publicId: out.publicId }
+    return { kind: "promotion.create", publicId: out.publicId, versionAfter: Number(out.version) }
   }
   if (name === "payment_methods_create" && typeof out.code === "string") {
-    return { kind: "paymentMethod.create", publicId: out.code }
+    // No version column: keep a snapshot so undo can tell a later human edit apart. The record
+    // stays even when unreadable, since the drafts list is built from it.
+    const after = await readDetail(invoke, path.paymentMethodGet, { code: out.code })
+    return {
+      kind: "paymentMethod.create",
+      publicId: out.code,
+      after: after ? paymentMethodSnapshot(after) : null,
+    }
   }
   if (name === "payment_methods_update") {
     if (!before) return null

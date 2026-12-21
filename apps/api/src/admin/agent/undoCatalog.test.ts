@@ -106,6 +106,7 @@ describe("checkpoint undo for collections and promotions", () => {
 
     const view = await runCalls(h, slot, [
       ["promotions_create", JSON.stringify({ publicId: "prm_undo_new", name: "Fresh" })],
+      ["promotions_create", JSON.stringify({ publicId: "prm_undo_kept", name: "Kept" })],
       [
         "promotions_update",
         JSON.stringify({ publicId: restored, version: 0, patch: { priority: 5, name: "Changed" } }),
@@ -124,6 +125,9 @@ describe("checkpoint undo for collections and promotions", () => {
         })
       ).status,
     ).toBe(200)
+    // A human edits a promotion the agent created; undo must keep it.
+    const kept = { publicId: "prm_undo_kept", version: 0, patch: { name: "Human" } }
+    expect((await h.call("promotions/update", kept)).status).toBe(200)
 
     const seq = view.messages[0].seq as number
     const { body: result } = await h.call("agent/undo", {
@@ -132,9 +136,13 @@ describe("checkpoint undo for collections and promotions", () => {
     })
     expect(result).toEqual({
       undone: 2,
-      skipped: [{ publicId: touched, reason: "changed by someone else" }],
+      skipped: [
+        { publicId: touched, reason: "changed by someone else" },
+        { publicId: "prm_undo_kept", reason: "changed by someone else" },
+      ],
     })
     expect((await h.call("promotions/get", { publicId: "prm_undo_new" })).status).toBe(404)
+    expect((await h.call("promotions/get", { publicId: "prm_undo_kept" })).body.name).toBe("Human")
     const afterRestored = (await h.call("promotions/get", { publicId: restored })).body
     expect(afterRestored.priority).toBe(1)
     expect(afterRestored.name).toBe("Restored")

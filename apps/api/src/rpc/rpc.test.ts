@@ -63,7 +63,7 @@ describe("Hono RPC app", () => {
       ["tax/categories/list", "products:read", { risk: "read" }],
       ["tax/presets/use", "settings:write", { risk: "money" }],
       ["returns/settings/get", "settings:read", { risk: "read" }],
-      ["returns/create", "orders:write", { risk: "write" }],
+      ["returns/create", "orders:write", { risk: "money" }],
       ["orders/cancel", "orders:write", { risk: "money" }],
       ["orders/notes/pin", "orders:write", { risk: "write" }],
       ["reports/overview", "reports:read", { risk: "read" }],

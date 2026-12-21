@@ -53,6 +53,15 @@ async function variantVersion(
   return typeof variant?.version === "number" ? variant.version : null
 }
 
+async function paymentMethodChanged(
+  invoke: Invoke,
+  code: string,
+  after: Record<string, unknown>,
+): Promise<boolean> {
+  const current = (await invoke(path.paymentMethodGet, { code })) as Record<string, unknown>
+  return JSON.stringify(paymentMethodSnapshot(current)) !== JSON.stringify(after)
+}
+
 /** One reverse operation through the normal procedures; `null` = reversed, a string = skip reason. */
 async function revert(invoke: Invoke, undo: UndoRecord): Promise<string | null> {
   try {
@@ -62,10 +71,17 @@ async function revert(invoke: Invoke, undo: UndoRecord): Promise<string | null> 
       return null
     }
     if (undo.kind === "promotion.create") {
+      // Delete takes no version, so compare it first; a later human edit makes it a CHANGED skip.
+      const current = (await invoke(path.promotionGet, { publicId: undo.publicId })) as Detail
+      if (current.version !== undo.versionAfter) return CHANGED
       await invoke(path.promotionRemove, { publicId: undo.publicId })
       return null
     }
     if (undo.kind === "paymentMethod.create") {
+      // Without a snapshot an edit cannot be ruled out, so keep the method.
+      if (!undo.after || (await paymentMethodChanged(invoke, undo.publicId, undo.after))) {
+        return CHANGED
+      }
       await invoke(path.paymentMethodRemove, { code: undo.publicId })
       return null
     }
@@ -144,13 +160,7 @@ async function revert(invoke: Invoke, undo: UndoRecord): Promise<string | null> 
       return null
     }
     // paymentMethod.update: payment methods have no version, so compare the stored snapshot instead.
-    const current = (await invoke(path.paymentMethodGet, { code: undo.publicId })) as Record<
-      string,
-      unknown
-    >
-    if (JSON.stringify(paymentMethodSnapshot(current)) !== JSON.stringify(undo.after)) {
-      return CHANGED
-    }
+    if (await paymentMethodChanged(invoke, undo.publicId, undo.after)) return CHANGED
     await invoke(path.paymentMethodUpdate, {
       code: undo.publicId,
       patch: undo.before.patch,

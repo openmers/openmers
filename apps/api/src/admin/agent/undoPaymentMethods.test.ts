@@ -37,6 +37,7 @@ describe("checkpoint undo for payment methods", () => {
       {
         calls: [
           ["payment_methods_create", JSON.stringify(METHOD("cod_undo_new", "Fresh"))],
+          ["payment_methods_create", JSON.stringify(METHOD("cod_undo_kept", "Kept"))],
           [
             "payment_methods_update",
             JSON.stringify({ code: restored, patch: { name: "Changed", position: 4 } }),
@@ -52,14 +53,21 @@ describe("checkpoint undo for payment methods", () => {
     expect(
       (await h.call("paymentMethods/update", { code: touched, patch: { name: "Human" } })).status,
     ).toBe(200)
+    // A human edits a method the agent created; undo must keep it.
+    const kept = { code: "cod_undo_kept", patch: { name: "Human" } }
+    expect((await h.call("paymentMethods/update", kept)).status).toBe(200)
 
     const seq = view.messages[0].seq as number
     const { body: result } = await h.call("agent/undo", { sessionId: session.id, messageSeq: seq })
     expect(result).toEqual({
       undone: 2,
-      skipped: [{ publicId: touched, reason: "changed by someone else" }],
+      skipped: [
+        { publicId: touched, reason: "changed by someone else" },
+        { publicId: "cod_undo_kept", reason: "changed by someone else" },
+      ],
     })
     expect((await h.call("paymentMethods/get", { code: "cod_undo_new" })).status).toBe(404)
+    expect((await h.call("paymentMethods/get", { code: "cod_undo_kept" })).body.name).toBe("Human")
     const afterRestored = (await h.call("paymentMethods/get", { code: restored })).body
     expect(afterRestored.name).toBe("Restored")
     expect(afterRestored.position).toBe(0)

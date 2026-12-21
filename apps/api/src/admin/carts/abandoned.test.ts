@@ -30,6 +30,18 @@ describe("admin abandoned carts", () => {
       NOW,
       NOW,
     )
+    run(
+      "INSERT INTO product_channels (product_id, channel_id, created_at) VALUES (?, ?, ?)",
+      product,
+      channel.id,
+      NOW,
+    )
+    run(
+      "INSERT INTO variant_channels (variant_id, channel_id, created_at) VALUES (?, ?, ?)",
+      variant,
+      channel.id,
+      NOW,
+    )
     const list = run(
       `INSERT INTO price_lists (public_id, name, channel_id, currency, type, priority, includes_tax,
          created_at, updated_at) VALUES ('pl_1', 'Base', ?, ?, 'base', 0, 1, ?, ?)`,
@@ -138,6 +150,18 @@ describe("admin abandoned carts", () => {
       product,
       tax,
       NOW,
+      NOW,
+    )
+    run(
+      "INSERT INTO product_channels (product_id, channel_id, created_at) VALUES (?, ?, ?)",
+      product,
+      channel.id,
+      NOW,
+    )
+    run(
+      "INSERT INTO variant_channels (variant_id, channel_id, created_at) VALUES (?, ?, ?)",
+      variant,
+      channel.id,
       NOW,
     )
     const list = run(

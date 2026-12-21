@@ -64,4 +64,20 @@ describe("agent parity", () => {
       .map(([path]) => path)
     expect(unguarded).toEqual([])
   })
+
+  it("tools that queue refunds need money approval", () => {
+    // Summaries name refunds; returns create (autoApprove) and receive reach the refund outbox step.
+    const refunding = all.filter(([path, proc]) => {
+      const meta = getAgentTool(proc as never)
+      if (!meta || meta.risk === "read") return false
+      return /refund/i.test(meta.summary) || /^returns\.(create|receive)$/.test(path)
+    })
+    expect(refunding.map(([path]) => path)).toEqual(
+      expect.arrayContaining(["returns.create", "returns.receive", "payments.refund"]),
+    )
+    const unguarded = refunding
+      .filter(([, proc]) => getAgentTool(proc as never)?.risk !== "money")
+      .map(([path]) => path)
+    expect(unguarded).toEqual([])
+  })
 })
