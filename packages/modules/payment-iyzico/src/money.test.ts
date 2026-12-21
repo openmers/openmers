@@ -20,6 +20,19 @@ describe("iyzico money strings", () => {
     expect(decimalToMinor("100", "JPY")).toBe(100)
   })
 
+  it("uses the same currency digits as the rest of the system", () => {
+    expect(minorToDecimal(1_000_000, "IRR")).toBe("1000000")
+    expect(minorToDecimal(12_345, "TWD")).toBe("123.45")
+    for (const [amount, currency] of [
+      [1_000_000, "IRR"],
+      [12_345, "TWD"],
+      [1050, "TRY"],
+      [100, "JPY"],
+    ] as const) {
+      expect(decimalToMinor(minorToDecimal(amount, currency), currency)).toBe(amount)
+    }
+  })
+
   it("rejects non-integer minor amounts and malformed decimals", () => {
     expect(() => minorToDecimal(10.5, "TRY")).toThrow()
     expect(() => decimalToMinor("ten", "TRY")).toThrow()

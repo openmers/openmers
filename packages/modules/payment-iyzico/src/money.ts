@@ -2,15 +2,13 @@
  * Integer minor units <-> decimal strings. iyzico expects decimal strings (`"10.50"`) and we
  * only ever send strings built with integer string maths, never floats.
  */
-const ZERO_DECIMAL = new Set(["JPY", "KRW", "VND", "CLP", "ISK", "HUF", "TWD"])
-const THREE_DECIMAL = new Set(["BHD", "KWD", "OMR", "JOD", "TND"])
-
-/** Minor-unit exponent of a currency; defaults to 2 (TRY, USD, EUR, ...). */
+/**
+ * Minor-unit exponent of a currency, read exactly as core `formatPrice` and `convertCurrency`
+ * read it (JPY 0, IRR 0, TRY 2, TWD 2, KWD 3) so stored, shown and charged amounts agree.
+ */
 export function currencyExponent(currency: string): number {
-  const code = currency.toUpperCase()
-  if (ZERO_DECIMAL.has(code)) return 0
-  if (THREE_DECIMAL.has(code)) return 3
-  return 2
+  const format = new Intl.NumberFormat("en-US", { style: "currency", currency })
+  return format.resolvedOptions().maximumFractionDigits ?? 2
 }
 
 /** `1050` TRY -> `"10.50"`. No float arithmetic; `amount` is an integer minor-unit value. */
