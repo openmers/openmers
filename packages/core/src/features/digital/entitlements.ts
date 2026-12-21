@@ -50,6 +50,14 @@ export type OrderEntitlementView = {
 // Same "paid" set the fulfillment guard uses; a cancelled order never grants downloads.
 const PAID = sql`o."state" <> 'cancelled' AND o."payment_status" IN ('paid', 'partially_refunded')`
 
+// A line (alias `l`) whose open or settled returns cover its quantity is withdrawn: no grant, list
+// or download. Counted from the request on, so a pending withdrawal cannot be downloaded before
+// its refund; a rejected return gives access back.
+const NOT_RETURNED = sql`l."quantity" > coalesce((
+  SELECT sum(json_extract(j.value, '$.quantity')) FROM "returns" r, json_each(r."lines") j
+  WHERE r."order_id" = l."order_id" AND r."state" <> 'rejected'
+    AND json_extract(j.value, '$.order_line_id') = l."id"), 0)`
+
 /**
  * Lazily grants one download entitlement per paid digital order line, for the newest version of
  * the variant's digital asset. Idempotent: the insert re-checks the line, so a concurrent call adds
@@ -62,7 +70,7 @@ export async function ensureEntitlements(ctx: DigitalCtx, order: DigitalOrderRef
           ORDER BY a."version" DESC, a."id" DESC LIMIT 1) AS "media_id"
       FROM "order_lines" l JOIN "orders" o ON o."id" = l."order_id"
       WHERE o."public_id" = ${order.orderPublicId} AND o."channel_id" = ${order.channelId}
-        AND ${PAID} AND l."fulfillment_type" = 'digital'
+        AND ${PAID} AND l."fulfillment_type" = 'digital' AND ${NOT_RETURNED}
         AND NOT EXISTS (SELECT 1 FROM "digital_entitlements" e WHERE e."order_line_id" = l."id")`),
   ])
   let created = 0
@@ -103,7 +111,7 @@ export async function listDownloads(
       JOIN "order_lines" l ON l."id" = e."order_line_id"
       JOIN "orders" o ON o."id" = l."order_id"
       WHERE o."public_id" = ${order.orderPublicId} AND o."channel_id" = ${order.channelId}
-        AND e."revoked_at" IS NULL
+        AND e."revoked_at" IS NULL AND ${NOT_RETURNED}
       ORDER BY l."id"`),
   ])
   return rows.map((r) => ({
@@ -156,7 +164,7 @@ function owned(ownership: DownloadOwnership): SQL {
       : sql`o."public_id" = ${ownership.orderPublicId}`
   return sql`"order_line_id" IN (SELECT l."id" FROM "order_lines" l
     JOIN "orders" o ON o."id" = l."order_id"
-    WHERE o."channel_id" = ${ownership.channelId} AND ${owner} AND ${PAID})`
+    WHERE o."channel_id" = ${ownership.channelId} AND ${owner} AND ${PAID} AND ${NOT_RETURNED})`
 }
 
 /**

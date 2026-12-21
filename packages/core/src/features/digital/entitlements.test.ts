@@ -154,6 +154,47 @@ describeOnTargets("digital entitlements", (getDb) => {
     expect(row?.revokedAt).toBe(NOW)
   })
 
+  it("a returned digital line is no longer granted, listed or downloadable", async () => {
+    const { s, ref, at, owner, one } = setup(getDb())
+    const physical = s.run(
+      `INSERT INTO order_lines (public_id, order_id, variant_id, name, sku, unit_price_net,
+         unit_price_gross, base_unit_price, quantity, stock_units, location_id, fulfillment_type)
+       SELECT 'itm_phys', order_id, variant_id, name, sku, unit_price_net, unit_price_gross,
+         base_unit_price, 1, 1, location_id, 'physical' FROM order_lines WHERE id = ?`,
+      s.line,
+    )
+    const ret = (id: string, state: string, lines: { order_line_id: number; quantity: number }[]) =>
+      s.run(
+        `INSERT INTO returns (public_id, order_id, lines, kind, state, created_at, updated_at)
+         VALUES (?, ?, ?, 'withdrawal', ?, ?, ?)`,
+        id,
+        s.order,
+        JSON.stringify(lines),
+        state,
+        NOW,
+        NOW,
+      )
+    s.run("UPDATE orders SET payment_status = 'partially_refunded' WHERE id = ?", s.order)
+    // unrelated physical line and a rejected digital return keep access
+    ret("ret_phys", "received", [{ order_line_id: physical, quantity: 1 }])
+    ret("ret_rej", "rejected", [{ order_line_id: s.line, quantity: 3 }])
+    const [item] = await listDownloads(at(NOW), ref)
+    const id = item?.publicId ?? ""
+    await expect(claimDownload(at(NOW), id, owner)).resolves.toMatchObject({
+      url: expect.any(String),
+    })
+    // a partial return of the digital line keeps it too
+    ret("ret_part", "received", [{ order_line_id: s.line, quantity: 1 }])
+    expect(await listDownloads(at(NOW), ref)).toHaveLength(1)
+    ret("ret_rest", "requested", [{ order_line_id: s.line, quantity: 2 }])
+    expect(await listDownloads(at(NOW), ref)).toEqual([])
+    await expect(claimDownload(at(NOW), id, owner).catch(code)).resolves.toBe("NOT_FOUND")
+    expect(one("SELECT downloads FROM digital_entitlements")).toBe(1)
+    // no lazy grant either
+    s.run("DELETE FROM digital_entitlements")
+    expect(await ensureEntitlements(at(NOW), ref)).toBe(0)
+  })
+
   it("another owner sees NOT_FOUND", async () => {
     const { s, ref, at, owner } = setup(getDb())
     const [item] = await listDownloads(at(NOW), ref)
