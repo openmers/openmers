@@ -128,6 +128,31 @@ describeOnTargets("tax presets", (getDb) => {
     expect(members.filter((member) => member.country === "DE")).toHaveLength(1)
   })
 
+  it("refuses when a pre-existing zone that would win checkout already covers the country", async () => {
+    const p = sqlitePlatform(getDb())
+    const [europe] = await p.db
+      .insert(zones)
+      .values({ publicId: "zone_europe", name: "Europe", createdAt: NOW, updatedAt: NOW })
+      .returning({ id: zones.id })
+    await p.db.insert(zoneMembers).values([
+      { zoneId: europe?.id ?? 0, country: "DE" },
+      { zoneId: europe?.id ?? 0, country: "FR" },
+    ])
+    await expect(applyTaxPreset(p, "DE", NOW)).rejects.toThrow(/"Europe" \(zone_europe\)/)
+
+    // A whole-country member plus a subdivision also wins over a new zone.
+    const [tr] = await p.db
+      .insert(zones)
+      .values({ publicId: "zone_tr", name: "Turkey", createdAt: NOW, updatedAt: NOW })
+      .returning({ id: zones.id })
+    await p.db.insert(zoneMembers).values([
+      { zoneId: tr?.id ?? 0, country: "TR" },
+      { zoneId: tr?.id ?? 0, country: "TR", region: "TR-34" },
+    ])
+    await expect(applyTaxPreset(p, "TR", NOW)).rejects.toThrow(/"Turkey"/)
+    expect(await p.db.select().from(zones)).toHaveLength(2)
+  })
+
   it("rejects a country without a preset", async () => {
     const p = sqlitePlatform(getDb())
     await expect(applyTaxPreset(p, "US", NOW)).rejects.toBeInstanceOf(TaxError)

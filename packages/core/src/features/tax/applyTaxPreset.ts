@@ -4,6 +4,7 @@ import type { AtomicStatement, Platform } from "../../platform"
 import { newPublicId, PUBLIC_ID_PREFIXES } from "../ids"
 import { TAX_PRESETS } from "./presetData"
 import { taxCategoryIdByCode, taxPreset, zoneIdByPublicId } from "./presets"
+import { taxZone } from "./strategies/taxZone"
 import { TaxError } from "./types"
 
 export type ApplyTaxPresetResult = {
@@ -34,7 +35,10 @@ export async function applyTaxPreset(
   }
   const preset = taxPreset(countryCode)
   const [zoneRows, memberRows, categoryRows, rateRows] = await Promise.all([
-    p.db.select({ id: zones.id, name: zones.name }).from(zones).orderBy(zones.id),
+    p.db
+      .select({ id: zones.id, publicId: zones.publicId, name: zones.name })
+      .from(zones)
+      .orderBy(zones.id),
     p.db
       .select({
         zoneId: zoneMembers.zoneId,
@@ -66,6 +70,19 @@ export async function applyTaxPreset(
       members.length === 1 && members[0]?.country === countryCode && members[0]?.region === null
     )
   })
+  // A lower-id or broader zone already covering the country would keep winning at checkout.
+  const winnerId = taxZone({
+    zones: zoneRows.map((zone) => ({ ...zone, members: membersByZone.get(zone.id) ?? [] })),
+    address: { country: countryCode },
+    channelDefaultZoneId: null,
+  })
+  if (winnerId !== null && winnerId !== existingZone?.id) {
+    const winner = zoneRows.find((zone) => zone.id === winnerId)
+    throw new TaxError(
+      "INVALID_INPUT",
+      `zone "${winner?.name}" (${winner?.publicId}) already covers ${countryCode} and would keep its rates; edit that zone's rates or remove ${countryCode} from it first`,
+    )
+  }
 
   const statements: AtomicStatement[] = []
   const zoneName = existingZone?.name ?? countryCode
