@@ -210,14 +210,19 @@ async function addedVariants(
   const out: AmendmentVariant[] = []
   for (const row of variantRows) {
     const variantId = String(row.public_id)
+    const candidates = priceRows.filter((candidate) => candidate.variant === variantId)
     const price = resolvePrice({
-      candidates: priceRows.filter((candidate) => candidate.variant === variantId),
+      candidates,
       priceLists: input.priceLists,
       quantity: input.quantities.get(variantId) ?? 1,
       currency: input.currency,
       now: input.now,
     })
     if (!price.ok) continue
+    // The resolved list decides gross/net, as in cart pricing; the channel flag is the fallback.
+    const includesTax =
+      candidates.find((c) => c.priceList === price.price.priceList)?.includesTax ??
+      input.includesTax
     const rateBp = taxLine({
       rates: tax.rates,
       zoneId,
@@ -227,7 +232,7 @@ async function addedVariants(
     const split = splitGrossNet({
       amount: price.price.amount,
       rateBp,
-      includesTax: input.includesTax,
+      includesTax,
     })
     out.push({
       variantId,
@@ -236,7 +241,7 @@ async function addedVariants(
       unitPriceNet: split.net,
       unitPriceGross: split.gross,
       taxRateBp: rateBp,
-      includesTax: input.includesTax,
+      includesTax,
       unitFactor: Number(row.unit_factor) || 1,
     })
   }

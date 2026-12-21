@@ -13,7 +13,7 @@ export type GetPricesInput = {
 }
 
 /** Price row + the list's selection fields; the resolver (`resolvePrice`) takes this directly. */
-export type PriceRow = PriceCandidate & { variant: string }
+export type PriceRow = PriceCandidate & { variant: string; includesTax: boolean }
 
 /**
  * A single query: `price_list_id IN (...) AND variant_id IN (...)`; served by the `prices` PK
@@ -52,6 +52,7 @@ export function getPricesQuery(db: Db, channelId: number, input: GetPricesInput)
       startsAt: priceLists.startsAt,
       endsAt: priceLists.endsAt,
       status: priceLists.status,
+      includesTax: priceLists.includesTax,
       variant: productVariants.publicId,
       minQty: prices.minQty,
       amount: prices.amount,

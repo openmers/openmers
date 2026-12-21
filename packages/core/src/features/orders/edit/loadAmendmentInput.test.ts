@@ -110,4 +110,73 @@ describeOnTargets("loadAmendmentInput pricing", (getDb) => {
     })
     expect(input?.variants[0]?.taxRateBp).toBe(0)
   })
+
+  it("prices an added line by the resolved list's tax mode, not the channel's", async () => {
+    const { ctx, run, ink, order } = await stockSeed(getDb)
+    const zone = run(
+      "INSERT INTO zones (public_id, name, created_at, updated_at) VALUES ('zon_st', 'Z', ?, ?)",
+      NOW,
+      NOW,
+    )
+    run(
+      "UPDATE channels SET prices_include_tax = 1, default_tax_zone_id = ? WHERE id = ?",
+      zone,
+      ctx.channelId,
+    )
+    run("UPDATE price_lists SET includes_tax = 1 WHERE public_id = 'pl_st'")
+    run(
+      `INSERT INTO tax_rates (public_id, zone_id, tax_category_id, rate_bp, created_at, updated_at)
+       VALUES ('txr_std', ?, (SELECT id FROM tax_categories WHERE code = 'std'), 2000, ?, ?)`,
+      zone,
+      NOW,
+      NOW,
+    )
+    // tax-exclusive B2B contract list on a tax-inclusive channel
+    const b2b = run(
+      `INSERT INTO price_lists (public_id, name, channel_id, currency, type, priority,
+         includes_tax, status, created_at, updated_at)
+       VALUES ('pl_b2b', 'b2b', ?, 'USD', 'contract', 0, 0, 'active', ?, ?)`,
+      ctx.channelId,
+      NOW,
+      NOW,
+    )
+    run(
+      `INSERT INTO prices (price_list_id, variant_id, min_qty, amount, currency, created_at,
+         updated_at) VALUES (?, ?, 1, 1000, 'USD', ?, ?)`,
+      b2b,
+      ink,
+      NOW,
+      NOW,
+    )
+    const company = run(
+      `INSERT INTO companies (public_id, name, status, price_list_id, created_at, updated_at)
+       VALUES ('cmp_st', 'Acme', 'approved', ?, ?, ?)`,
+      b2b,
+      NOW,
+      NOW,
+    )
+    run(
+      `INSERT INTO company_members (public_id, company_id, customer_id, role, created_at,
+         updated_at) VALUES ('cmm_st', ?, (SELECT customer_id FROM orders WHERE id = ?), 'buyer',
+         ?, ?)`,
+      company,
+      order,
+      NOW,
+      NOW,
+    )
+    run("UPDATE orders SET company_id = ? WHERE id = ?", company, order)
+
+    const input = await loadAmendmentInput(ctx.platform, {
+      orderPublicId: "ord_st",
+      channelId: ctx.channelId,
+      now: NOW + 1,
+      edits: [{ kind: "add", variantId: "var_ink", quantity: 1 }],
+    })
+    expect(input?.variants[0]).toMatchObject({
+      unitPriceNet: 1000,
+      unitPriceGross: 1200,
+      taxRateBp: 2000,
+      includesTax: false,
+    })
+  })
 })
