@@ -195,4 +195,27 @@ describeOnTargets("checkout reservation", (getDb) => {
     expect(used(promo)).toBe(1)
     expect(level(getDb(), s.ids.a)).toMatchObject({ reserved: 1 })
   })
+
+  it("coupon disabled or expired after pricing: COUPON_EXHAUSTED, nothing written", async () => {
+    const s = await setup({ a: 5, b: 5 })
+    const promo = s.coupon("GONE", 100)
+    const cart = s.cart(["GONE"])
+    await s.add(cart, s.variants.a, 1)
+    const priced = await s.prepare(cart)
+    expect(priced.totals.discount).toBe(100)
+    const set = getDb().prepare("UPDATE promotions SET enabled = ?, ends_at = ? WHERE id = ?")
+    for (const [enabled, endsAt] of [
+      [0, null],
+      [1, NOW],
+    ]) {
+      set.run(enabled, endsAt, promo)
+      await expect(createReservation(s.ctx, priced)).rejects.toMatchObject({
+        code: "COUPON_EXHAUSTED",
+        status: 409,
+      })
+    }
+    expect(reservations()).toBe(0)
+    expect(used(promo)).toBe(0)
+    expect(level(getDb(), s.ids.a)).toMatchObject({ reserved: 0 })
+  })
 })

@@ -67,8 +67,8 @@ function assertReservable(data: CartData, totals: CartTotals): void {
  *    1's condition; if it fails, statement 3 deletes the new reservation (no usage row written).
  * 4. Stock reservation + movements, extra guard "reservation exists as `active`": nothing is
  *    written if 1 skipped or 3 deleted.
- * On failure the cause is told apart: 3 deleted -> coupon; 1 skipped -> one read round checks
- * the cart version, unchanged means stock.
+ * On failure the cause is told apart: 3 deleted -> coupon (limit reached, disabled or out of
+ * its date window); 1 skipped -> one read round checks the cart version, unchanged means stock.
  */
 export async function createReservation(
   ctx: { platform: Pick<Platform, "atomic" | "batch" | "db">; now: number },
@@ -150,7 +150,10 @@ export async function createReservation(
   const result = await ctx.platform.atomic(stmts)
   if (!affected(result, 0)) throw await whyNot(ctx.platform, cartData, companyId)
   if (undo.length > 0 && affected(result, 1 + usage.statements.length)) {
-    throw new CheckoutError("COUPON_EXHAUSTED", "coupon usage limit reached")
+    throw new CheckoutError(
+      "COUPON_EXHAUSTED",
+      "coupon is no longer available (limit reached, disabled or expired)",
+    )
   }
   return { publicId }
 }

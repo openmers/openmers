@@ -1,70 +1,11 @@
 import { describeOnTargets, withD1ParamLimit } from "@openmers/test-utils"
-import type Database from "better-sqlite3"
 import { expect, it } from "vitest"
 import { sqlitePlatform } from "../../__testing__/sqlitePlatform"
 import { loadPromotions } from "../queries/loadPromotions"
 import { compilePromotions } from "../registry/compilePromotions"
 import { collectRequirements } from "../requires/collectRequirements"
+import { NOW, seed } from "./__testing__/seed"
 import { buildReleaseUsageStatements, buildUsageStatements } from "./buildUsageStatements"
-
-const NOW = 1_700_000_000_000
-
-function seed(db: Database.Database) {
-  let n = 0
-  const run = (sql: string, ...args: unknown[]) =>
-    Number(db.prepare(sql).run(...args).lastInsertRowid)
-  const channel = run(
-    `INSERT INTO channels (public_id, code, default_currency, currencies, langs, created_at, updated_at)
-     VALUES ('chn_1', 'c1', 'USD', '["USD"]', '["en"]', ?, ?)`,
-    NOW,
-    NOW,
-  )
-  const pm = run(
-    `INSERT INTO payment_methods (code, name, position, handler_code, created_at, updated_at)
-     VALUES ('pm', 'pm', 0, 'manual', ?, ?)`,
-    NOW,
-    NOW,
-  )
-  return {
-    run,
-    reservation: (status = "active") =>
-      run(
-        `INSERT INTO checkout_reservations (public_id, cart_id, channel_id, snapshot,
-           payment_method_id, status, expires_at, created_at, updated_at)
-         VALUES (?, 0, ?, '{}', ?, ?, ?, ?, ?)`,
-        `rsv_${++n}`,
-        channel,
-        pm,
-        status,
-        NOW,
-        NOW,
-        NOW,
-      ),
-    customer: () =>
-      run(
-        `INSERT INTO customers (public_id, email, email_normalized, source, created_at, updated_at)
-         VALUES (?, ?, ?, 'checkout', ?, ?)`,
-        `cus_${++n}`,
-        `c${n}@example.com`,
-        `c${n}@example.com`,
-        NOW,
-        NOW,
-      ),
-    promotion: (usageLimit: number | null, perCustomerLimit: number | null = null) =>
-      run(
-        `INSERT INTO promotions (public_id, name, enabled, priority, usage_limit, per_customer_limit,
-           conditions, actions, stackable, created_at, updated_at)
-         VALUES (?, 'P', 1, 0, ?, ?, '[{"code":"firstOrder","args":{}}]',
-           '[{"code":"linePercent","args":{"bp":1000}}]', 1, ?, ?)`,
-        `prm_${++n}`,
-        usageLimit,
-        perCustomerLimit,
-        NOW,
-        NOW,
-      ),
-    channel,
-  }
-}
 
 describeOnTargets("promotion usage statements", (getDb) => {
   const used = (id: number) =>
@@ -161,7 +102,7 @@ describeOnTargets("promotion usage statements", (getDb) => {
     expect(await p.atomic(again.statements)).toEqual([1, 1])
   })
 
-  it("per-customer limit counts by customer or e-mail; a guest with no e-mail is not limited", async () => {
+  it("per-customer limit counts by customer or e-mail; a guest with no identity cannot use it", async () => {
     const p = sqlitePlatform(getDb())
     const s = seed(getDb())
     const promo = s.promotion(null, 1)
@@ -188,8 +129,20 @@ describeOnTargets("promotion usage statements", (getDb) => {
     expect(await reserve(s.customer())).toEqual([1, 1])
     expect(await reserve(null, "Guest@Example.com")).toEqual([1, 1])
     expect(await reserve(null, "guest@example.com ")).toEqual([0, 0])
-    expect(await reserve(null)).toEqual([1, 1])
-    expect(used(promo)).toBe(4)
+    // No customer and a blank e-mail: nothing to count against, so a limited promotion fails.
+    expect(await reserve(null)).toEqual([0, 0])
+    expect(await reserve(null, "   ")).toEqual([0, 0])
+    expect(used(promo)).toBe(3)
+    // Without a per-customer limit an anonymous guest still passes.
+    const open = s.promotion(null)
+    const anon = buildUsageStatements({
+      results: [{ promotionId: open, effective: true }],
+      reservationId: s.reservation(),
+      customerId: null,
+      email: " ",
+      now: NOW,
+    })
+    expect(await p.atomic(anon.statements)).toEqual([1, 1])
   })
 
   it("a second write for the same reservation hits the unique index (no double counting)", async () => {

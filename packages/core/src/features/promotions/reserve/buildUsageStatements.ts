@@ -6,7 +6,7 @@ export type UsageInput = {
   results: readonly { promotionId: number; effective: boolean }[]
   /** The reservation written in the same `atomic()`: its id or a subquery yielding the id. */
   reservationId: number | SQL
-  /** Counted together with `email`; with neither, the per-customer limit is not applied. */
+  /** Counted together with `email`; with neither, a per-customer-limited promotion fails the guard. */
   customerId: number | null
   /** Buyer e-mail (guest checkout); falls back to the customer's normalized e-mail. */
   email?: string | null
@@ -30,7 +30,8 @@ function assertId(value: number, what: string): void {
 /**
  * Usage statements for the reservation `atomic()` (08-promosyon §3, 02-ticaret `promotion_usage`).
  * **All or nothing, without throwing** (same pattern as stock reservation): `G` combines the condition of all
- * effective promotions (reservation `active`, `usage_limit IS NULL OR used < usage_limit`,
+ * effective promotions (reservation `active`, promotion still `enabled` and inside its
+ * `starts_at`/`ends_at` window at `now`, `usage_limit IS NULL OR used < usage_limit`,
  * per-customer limit) into a single subquery not tied to the outer row; `INSERT ... SELECT ...
  * WHERE G` is evaluated once and writes either one row per promotion or none. Then
  * `used + 1` only increments on promotions that have a usage row for this reservation: if the first statement wrote 0 rows
@@ -61,7 +62,8 @@ export function buildUsageStatements(input: UsageInput): UsageStatements {
       : sql`COALESCE(${given}, (SELECT "email_normalized" FROM "customers" WHERE "id" = ${customer}))`
   const perCustomer =
     customer === null && given === null
-      ? sql`1 = 1`
+      ? // No identity to count against: only promotions without a per-customer limit pass.
+        sql`g."per_customer_limit" IS NULL`
       : sql`(g."per_customer_limit" IS NULL OR (SELECT count(*) FROM "promotion_usage" u
           WHERE u."promotion_id" = g."id" AND (u."customer_id" = ${customer} OR u."email" = ${email}))
           < g."per_customer_limit")`
@@ -69,7 +71,9 @@ export function buildUsageStatements(input: UsageInput): UsageStatements {
   // statements stay far below D1's 100-bound-parameter limit even with many effective promotions.
   const guard = sql`EXISTS (SELECT 1 FROM "checkout_reservations" r
       WHERE r."id" = ${res} AND r."status" = 'active')
-    AND (SELECT count(*) FROM "promotions" g WHERE g."id" IN ${idSet}
+    AND (SELECT count(*) FROM "promotions" g WHERE g."id" IN ${idSet} AND g."enabled" = 1
+      AND (g."starts_at" IS NULL OR g."starts_at" <= ${input.now})
+      AND (g."ends_at" IS NULL OR g."ends_at" > ${input.now})
       AND (g."usage_limit" IS NULL OR g."used" < g."usage_limit") AND ${perCustomer}) = ${ids.length}`
 
   const insert = sqlStatement(sql`INSERT INTO "promotion_usage"
