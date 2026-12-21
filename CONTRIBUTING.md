@@ -25,6 +25,22 @@ pnpm --filter @openmers/storefront-app dev
 
 Local configuration uses `.env` and `.env.local` (see `.env.example` for the variable names). Never commit secrets or `.env` files.
 
+## Run on Cloudflare
+
+Locally, both Workers run in the Workers runtime with one local D1 database. Put `OPENMERS_AUTH_SECRET` and `OPENMERS_KEK` in `apps/api/.dev.vars` first.
+
+```bash
+pnpm build:cloudflare
+pnpm dev:cloudflare      # storefront on http://localhost:8788
+```
+
+To deploy, create a D1 database, a KV namespace, an R2 bucket and a queue with `wrangler`, then:
+
+1. Copy `apps/api/wrangler.jsonc` and `apps/storefront/wrangler.jsonc` to `wrangler.<name>.jsonc` (ignored by git) and fill in your ids, names and addresses.
+2. Apply migrations: `pnpm exec wrangler d1 migrations apply DB --remote -c apps/api/wrangler.<name>.jsonc`
+3. Build: `OPENMERS_WRANGLER_CONFIG=./wrangler.<name>.jsonc pnpm build:cloudflare`
+4. Deploy the API, then the storefront: `pnpm exec wrangler deploy -c apps/api/wrangler.<name>.jsonc` and `pnpm exec wrangler deploy -c apps/storefront/dist-cloudflare/server/wrangler.json`
+
 ## Repository layout
 
 ```
@@ -41,12 +57,11 @@ packages/*            tokens, theme-kit, app-sdk, app-bridge, test-utils, genera
 integration-tests     api, core, race, contract suites
 scripts               repository gates and helpers
 deploy                Docker, reverse proxy, service files
-docs                  design documents (written in Turkish)
 ```
 
 ## The single gate: `pnpm verify`
 
-Every pull request and push to `main` runs `pnpm install --frozen-lockfile` followed by `pnpm verify`. It runs, in order:
+Every pull request and push to `main` runs `pnpm install --frozen-lockfile` followed by the parts of `pnpm verify`, in parallel jobs. Locally it runs, in order:
 
 - `pnpm lint` — Biome check.
 - `pnpm check:size` — source files over 250 lines fail (migrations, generated files, and docs are excluded).
@@ -54,9 +69,9 @@ Every pull request and push to `main` runs `pnpm install --frozen-lockfile` foll
 - `pnpm check:deps` — feature dependency manifest is declared and acyclic; browser packages contain no server code.
 - `pnpm check:admin-ui` — admin UI contract check.
 - `pnpm typecheck` — every workspace package with a `tsconfig.json`.
-- `pnpm test` — Vitest unit and integration suite.
 - `pnpm build` — workspace build.
 - `pnpm --filter @openmers/ui size-check` — UI package size budget.
+- `pnpm test` — Vitest unit and integration suite. Tests in `describeOnTargets` run on SQLite and on D1 in the local Workers runtime.
 
 Other useful scripts: `pnpm format` (Biome auto-fix), `pnpm test:e2e` (end-to-end tests), `pnpm check:bundle` (post-build bundle sizes).
 
@@ -68,6 +83,7 @@ Other useful scripts: `pnpm format` (Biome auto-fix), `pnpm test:e2e` (end-to-en
 - Admin and chat-agent tool parity: every admin procedure must carry `agentTool` metadata or be listed with a reason in `packages/contract/src/admin/agentExempt.ts`. A contract test enforces this; a new admin endpoint cannot merge without one of the two.
 - Add tests for new logic. Unit tests sit next to the source as `*.test.ts` / `*.spec.ts`; integration tests live under `integration-tests/{api,core,race,contract}`.
 - Keep files small: aim under 150 lines; 250 is the hard limit enforced by `check:size`.
+- Every feature must work on both targets: Node.js + SQLite and Cloudflare Workers + D1. Do not use interactive transactions; use `atomic()`.
 - `packages/core` must not import Node.js modules or read `process.env` (enforced by Biome).
 - Never edit an applied migration. Add a new numbered migration and append its journal entry.
 

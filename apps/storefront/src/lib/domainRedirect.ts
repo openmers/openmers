@@ -1,3 +1,5 @@
+import { apiFetch } from "./apiFetch"
+
 const origin = process.env.OPENMERS_API_ORIGIN ?? "http://localhost:3000"
 const CACHE_TTL_MS = 10_000
 const cache = new Map<string, { at: number; location: string | null }>()
@@ -51,7 +53,7 @@ async function probe(
  */
 export async function primaryLocation(
   request: Request,
-  fetchImpl: typeof fetch = fetch,
+  fetchImpl: typeof fetch = apiFetch,
 ): Promise<string | null> {
   const current = new URL(request.url)
   const host = request.headers.get("host") ?? current.host

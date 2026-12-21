@@ -27,6 +27,7 @@ import {
 } from "./platform/cloudflare"
 import { createEdgeCache, type EdgeCacheStorage } from "./platform/cloudflare/edgeCache"
 import { r2Storage } from "./platform/cloudflare/r2"
+import { readBookmark, withBookmark } from "./worker/bookmark"
 import { createDohResolver } from "./worker/doh"
 import { r2S3Credentials, readWorkerEnv, type WorkerConfig, WorkerConfigError } from "./worker/env"
 
@@ -40,10 +41,10 @@ import { r2S3Credentials, readWorkerEnv, type WorkerConfig, WorkerConfigError } 
  * `fetch` cannot reach private ranges, but the guard still checks every resolved address before
  * sending. Known residual risk (roadmap 64.1): the resolved address is not pinned for the
  * subsequent fetch, leaving a DNS rebinding window.
+ *
+ * Export only the handler object and types: the runtime refuses to start when an entry module exports
+ * any other value.
  */
-
-export const BOOKMARK_HEADER = "x-d1-bookmark"
-export const BOOKMARK_COOKIE = "om_bm"
 
 /** Worker `env` is the binding set plus plain vars and secrets; only strings are configuration. */
 export type WorkerEnv = CloudflareEnv & Record<string, unknown>
@@ -116,45 +117,6 @@ function platformFor(
   } catch (error) {
     throw new WorkerConfigError(errorMessage(error))
   }
-}
-
-function readBookmark(request: Request): string | undefined {
-  const header = request.headers.get(BOOKMARK_HEADER)
-  if (header) return header
-  const cookies = request.headers.get("cookie")
-  if (!cookies) return undefined
-  for (const part of cookies.split(";")) {
-    const [name, ...rest] = part.trim().split("=")
-    if (name !== BOOKMARK_COOKIE) continue
-    try {
-      return decodeURIComponent(rest.join("="))
-    } catch {
-      return undefined
-    }
-  }
-  return undefined
-}
-
-function bookmarkCookie(bookmark: string, request: Request): string {
-  const secure = new URL(request.url).protocol === "https:" ? "; Secure" : ""
-  return `${BOOKMARK_COOKIE}=${encodeURIComponent(bookmark)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=300${secure}`
-}
-
-/** Hands the read-session bookmark to the next request as both a header and a cookie. */
-function withBookmark(
-  response: Response,
-  bookmark: string | undefined,
-  request: Request,
-): Response {
-  if (!bookmark) return response
-  const headers = new Headers(response.headers)
-  headers.set(BOOKMARK_HEADER, bookmark)
-  headers.append("set-cookie", bookmarkCookie(bookmark, request))
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
-  })
 }
 
 async function handleRequest(

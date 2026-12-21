@@ -1,7 +1,9 @@
 import { openTestDb } from "@openmers/test-utils"
 import { afterEach, describe, expect, it } from "vitest"
 import { createFakeD1, type FakeD1 } from "./platform/cloudflare/fakeD1"
-import worker, { BOOKMARK_COOKIE, BOOKMARK_HEADER, type WorkerEnv } from "./worker"
+import * as entry from "./worker"
+import worker, { type WorkerEnv } from "./worker"
+import { BOOKMARK_COOKIE, BOOKMARK_HEADER } from "./worker/bookmark"
 
 const SECRET = "test-auth-secret-0123456789abcdef0123"
 const NOW = 1_700_000_000_000
@@ -42,6 +44,10 @@ function request(path = "/api/health", headers: Record<string, string> = {}): Re
 }
 
 describe("worker entry point", () => {
+  it("exports only the handler object (the Workers runtime rejects other values)", () => {
+    expect(Object.keys(entry)).toEqual(["default"])
+  })
+
   it("serves the health path through the app", async () => {
     const response = await worker.fetch(request(), env())
     expect(response.status).toBe(200)

@@ -1,0 +1,16 @@
+// Cloudflare Workers config for the storefront; `pnpm build:cloudflare` reads it. Deploy the API first:
+// the `API` service binding must name an existing Worker.
+{
+  "name": "openmers-storefront",
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "binding": "ASSETS", "directory": "./dist-cloudflare" },
+  "services": [{ "binding": "API", "service": "openmers-api" }],
+  "vars": {
+    // Channel code served by this Worker. Remove it when channel domains select the channel.
+    "OPENMERS_CHANNEL": "default",
+    "OPENMERS_API_ORIGIN": "https://api.example.com",
+    "OPENMERS_ADMIN_ORIGIN": "https://api.example.com"
+  }
+}

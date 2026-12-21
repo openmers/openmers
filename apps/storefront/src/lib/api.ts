@@ -1,5 +1,6 @@
 import type { CheckoutFields } from "@openmers/contract"
 import { createShopClient, type ShopClient } from "@openmers/contract/client"
+import { apiFetch } from "./apiFetch"
 import { requestClient, requestHost, requestMarket } from "./requestHost"
 
 /** Typed Shop API client; the storefront never sees the admin router. */
@@ -85,14 +86,14 @@ export function createShopApi(
   const client = visitor ?? requestClient.getStore()
   const collect = client?.responseCookies
     ? async (url: string, init: RequestInit) => {
-        const response = await fetch(url, init)
+        const response = await apiFetch(url, init)
         const set = response.headers.getSetCookie()
         client.responseCookies?.push(...set)
         // Later calls of this request must see them, e.g. the cart an upload just created.
         client.cookie = withSetCookies(client.cookie, set)
         return response
       }
-    : undefined
+    : (url: string, init: RequestInit) => apiFetch(url, init)
   // Catalog reads are `GET /api/catalog/...`; every other Shop area is a plain JSON `/rpc/shop` route.
   return createShopClient({ origin, headers, fetch: collect })
 }

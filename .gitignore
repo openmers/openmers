@@ -1,6 +1,10 @@
 node_modules
 dist
+dist-cloudflare
 .wrangler
+.dev.vars
+# Account-specific Cloudflare configs (real ids and domains)
+wrangler.*.jsonc
 *.sqlite
 .env*
 !.env.example

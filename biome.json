@@ -8,6 +8,8 @@
       "!.orkestra",
       "!pnpm-lock.yaml",
       "!**/dist",
+      "!**/dist-cloudflare",
+      "!**/.wrangler",
       "!**/build",
       "!**/.wrangler",
       "!apps/api/data"

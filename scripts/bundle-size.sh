@@ -4,7 +4,7 @@
 # The Workers paid limit is 10 MB compressed, so the API bundle stays well under it.
 API_BUNDLE_MAX_MB=6
 
-for d in apps/*/dist apps/*/build packages/*/dist packages/*/*/dist; do
+for d in apps/*/dist apps/*/dist-cloudflare apps/*/build packages/*/dist packages/*/*/dist; do
   [ -d "$d" ] && echo "$(du -sh "$d" | cut -f1) - $d"
 done | sort -hr
 

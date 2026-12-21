@@ -9,10 +9,25 @@
 // and secrets OPENMERS_S3_ACCESS_KEY_ID / OPENMERS_S3_SECRET_ACCESS_KEY.
 // Replace every REPLACE_ME value before a real deploy.
 {
-  "name": "REPLACE_ME-openmers-api",
+  "name": "openmers-api",
   "main": "dist/worker.js",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
+  // The admin SPA (`scripts/build-cloudflare.sh` copies it here); API paths always reach the Worker.
+  "assets": {
+    "directory": "dist/assets",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": [
+      "/api/*",
+      "/rpc/*",
+      "/hooks/*",
+      "/healthz",
+      "/readyz",
+      "/uploads/*",
+      "/storage/*",
+      "/.well-known/*"
+    ]
+  },
   "vars": {
     "OPENMERS_PUBLIC_URL": "https://REPLACE_ME.example.com",
     "OPENMERS_MEDIA_URL": "https://REPLACE_ME-media.example.com",
@@ -21,7 +36,7 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "REPLACE_ME-openmers",
+      "database_name": "openmers",
       "database_id": "REPLACE_ME_D1_DATABASE_ID",
       "migrations_dir": "../../packages/db/migrations"
     }
@@ -35,19 +50,19 @@
   "r2_buckets": [
     {
       "binding": "MEDIA",
-      "bucket_name": "REPLACE_ME-media"
+      "bucket_name": "openmers-media"
     }
   ],
   "queues": {
     "producers": [
       {
         "binding": "JOBS",
-        "queue": "REPLACE_ME-openmers-jobs"
+        "queue": "openmers-jobs"
       }
     ],
     "consumers": [
       {
-        "queue": "REPLACE_ME-openmers-jobs",
+        "queue": "openmers-jobs",
         "max_batch_size": 1
       }
     ]
