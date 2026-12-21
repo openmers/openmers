@@ -1,8 +1,9 @@
 import { customerChannels, customers, users } from "@openmers/db"
-import { and, eq, isNull, ne, sql } from "drizzle-orm"
+import { and, eq, isNull, ne, type SQL, sql } from "drizzle-orm"
 import type { AtomicStatement } from "../../../platform"
 import { insertWithPublicId } from "../../ids"
 import { normalizeEmail } from "../email/normalizeEmail"
+import { resolveMergeTarget } from "../merge/resolveMergeTarget"
 import type { CustomersCtx } from "../types"
 
 export type LinkedCustomer = { customerId: number; publicId: string }
@@ -12,7 +13,8 @@ export type LinkedCustomer = { customerId: number; publicId: string }
  * customer row (and its guest orders) stays unbound, so signing up with someone else's email reveals
  * nothing. The guest row for the same email is reused (one row per email); if there is none, a
  * `source = register` row is created. Returns `null` when the user is not verified, the row is already
- * bound to another user, or the customer is anonymized.
+ * bound to another user, or the customer is anonymized. A row merged away keeps its email: the user is then
+ * bound to the active row it was merged into (also through chains), or to nothing when there is none.
  */
 export async function linkUserOnVerified(
   ctx: CustomersCtx,
@@ -31,10 +33,27 @@ export async function linkUserOnVerified(
     AND ${users.emailVerified} = 1)`
 
   const channelId = input.channelId ?? null
+  const [byEmail] = await p.db
+    .select({ id: customers.id, mergedInto: customers.mergedInto })
+    .from(customers)
+    .where(eq(customers.emailNormalized, emailNormalized))
+    .limit(1)
+  if (byEmail && byEmail.mergedInto !== null) {
+    const target = await resolveMergeTarget(p.db, byEmail.id)
+    if (target?.state !== "active" || target.userId !== null) return null
+    const live = and(
+      eq(customers.id, target.id),
+      isNull(customers.mergedInto),
+      eq(customers.state, "active"),
+    )
+    await p.atomic(bindStatements(ctx, input.userId, live, verified, channelId))
+    return boundCustomer(ctx, input.userId)
+  }
+
   await insertWithPublicId(
     p,
     (publicId) => {
-      const statements: AtomicStatement[] = [
+      return [
         p.db
           .insert(customers)
           .values({
@@ -47,48 +66,73 @@ export async function linkUserOnVerified(
           })
           .onConflictDoNothing({ target: customers.emailNormalized })
           .toSQL(),
-        p.db
-          .update(customers)
-          .set({
-            userId: input.userId,
-            emailVerifiedAt: sql`coalesce(${customers.emailVerifiedAt}, ${ctx.now})`,
-            version: sql`${customers.version} + 1`,
-            updatedAt: ctx.now,
-          })
-          .where(
-            and(
-              eq(customers.emailNormalized, emailNormalized),
-              isNull(customers.userId),
-              ne(customers.state, "anonymized"),
-              verified,
-              sql`NOT EXISTS (SELECT 1 FROM ${customers} c2 WHERE c2.user_id = ${input.userId})`,
-            ),
-          )
-          .toSQL(),
+        ...bindStatements(
+          ctx,
+          input.userId,
+          and(eq(customers.emailNormalized, emailNormalized), isNull(customers.mergedInto)),
+          verified,
+          channelId,
+        ),
       ]
-      if (channelId !== null) {
-        // The channel link goes to the customer this user is bound to, if the bind above actually took.
-        const customerId = sql`(SELECT ${customers.id} FROM ${customers}
-          WHERE ${customers.emailNormalized} = ${emailNormalized}
-            AND ${customers.userId} = ${input.userId}
-            AND ${customers.state} <> 'anonymized')`
-        statements.push(
-          p.db
-            .insert(customerChannels)
-            .values({ customerId, channelId, createdAt: ctx.now })
-            .onConflictDoNothing()
-            .toSQL(),
-        )
-      }
-      return statements
     },
     { prefix: "cus_" },
   )
 
-  const [row] = await p.db
+  return boundCustomer(ctx, input.userId)
+}
+
+/**
+ * Binds the unbound, non-anonymized customer picked by `where` to the user, guarded in SQL so a concurrent
+ * merge, email change or second bind cannot slip in; then links the bound customer to the channel.
+ */
+function bindStatements(
+  ctx: CustomersCtx,
+  userId: number,
+  where: SQL | undefined,
+  verified: SQL,
+  channelId: number | null,
+): AtomicStatement[] {
+  const p = ctx.platform
+  const statements: AtomicStatement[] = [
+    p.db
+      .update(customers)
+      .set({
+        userId,
+        emailVerifiedAt: sql`coalesce(${customers.emailVerifiedAt}, ${ctx.now})`,
+        version: sql`${customers.version} + 1`,
+        updatedAt: ctx.now,
+      })
+      .where(
+        and(
+          where,
+          isNull(customers.userId),
+          ne(customers.state, "anonymized"),
+          verified,
+          sql`NOT EXISTS (SELECT 1 FROM ${customers} c2 WHERE c2.user_id = ${userId})`,
+        ),
+      )
+      .toSQL(),
+  ]
+  if (channelId !== null) {
+    // The channel link goes to the customer this user is bound to, if the bind above actually took.
+    const customerId = sql`(SELECT ${customers.id} FROM ${customers}
+      WHERE ${customers.userId} = ${userId} AND ${customers.state} <> 'anonymized')`
+    statements.push(
+      p.db
+        .insert(customerChannels)
+        .values({ customerId, channelId, createdAt: ctx.now })
+        .onConflictDoNothing()
+        .toSQL(),
+    )
+  }
+  return statements
+}
+
+async function boundCustomer(ctx: CustomersCtx, userId: number): Promise<LinkedCustomer | null> {
+  const [row] = await ctx.platform.db
     .select({ id: customers.id, publicId: customers.publicId })
     .from(customers)
-    .where(and(eq(customers.userId, input.userId), ne(customers.state, "anonymized")))
+    .where(and(eq(customers.userId, userId), ne(customers.state, "anonymized")))
     .limit(1)
   return row ? { customerId: row.id, publicId: row.publicId } : null
 }

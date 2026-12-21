@@ -9,6 +9,7 @@ import {
 import { and, eq, sql } from "drizzle-orm"
 import { type AtomicStatement, affected, type Db } from "../../../platform"
 import { auditStatement } from "../../audit"
+import { notInCollectionRule, ruleCollectionCount } from "./ruleReferences"
 import {
   facetValueExistsGuard,
   facetValueIdByCode,
@@ -38,6 +39,13 @@ async function classifyDeleteMiss(db: Db, facetCode: string, code: string): Prom
       "facet value is in use by products or variants: remove it from them first",
     )
   }
+  const rules = await ruleCollectionCount(db, sql`(${row.id})`)
+  if (rules > 0) {
+    throw new FacetAdminError(
+      "CONFLICT",
+      `facet value is used by ${rules} rule collection(s): remove it from their rules first`,
+    )
+  }
   throw new FacetAdminError("CONFLICT", "facet value could not be deleted")
 }
 
@@ -56,7 +64,8 @@ export async function deleteFacetValue(
   const unused = sql`NOT EXISTS (SELECT 1 FROM ${productFacetValues}
       WHERE ${productFacetValues.facetValueId} = ${facetValueId})
     AND NOT EXISTS (SELECT 1 FROM ${variantFacetValues}
-      WHERE ${variantFacetValues.facetValueId} = ${facetValueId})`
+      WHERE ${variantFacetValues.facetValueId} = ${facetValueId})
+    AND ${notInCollectionRule(sql`(${facetValueId})`)}`
   const guard = sql`${facetValueExistsGuard(facetCode, code)} AND ${unused}`
   const stmts: AtomicStatement[] = [
     auditStatement(

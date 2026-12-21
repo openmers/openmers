@@ -54,7 +54,11 @@ export async function ensureOrder(
   if (!shipping) throw new Error("seeded shipping method missing")
   await updateCart(
     { platform, now },
-    { cartPublicId, version, patch: { shippingMethodId: shipping.id } },
+    {
+      cartPublicId,
+      version,
+      patch: { shippingMethodId: shipping.id, shippingAddress: { country: SEED.country } },
+    },
   )
 
   const data = await loadCartData(platform, {

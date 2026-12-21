@@ -8,6 +8,7 @@ import {
   sqlStatement,
 } from "../../../platform"
 import type { CartData, CartTotals } from "../../cart"
+import { toAddress } from "../../cart/calculate/steps/quoteShipping"
 import { minOrderTotal, qtyRules } from "../../cart/rules"
 import { newPublicId } from "../../ids"
 import { buildUsageStatements } from "../../promotions"
@@ -49,6 +50,11 @@ function assertReservable(data: CartData, totals: CartTotals): void {
     throw new CheckoutError("INVALID_INPUT", "cart has unavailable lines")
   if (totals.shipping.needsShipping && totals.shipping.methodId === null) {
     throw new CheckoutError("INVALID_INPUT", "shipping method not selected")
+  }
+  // A delivered (non-pickup) order needs a destination; tax and the zone also depend on it.
+  const method = totals.shipping.options.find((o) => o.methodId === totals.shipping.methodId)
+  if (method && method.pickupLocationId === null && !toAddress(data.cart.shippingAddress)) {
+    throw new CheckoutError("INVALID_INPUT", "shipping address required")
   }
   // Variant minimum quantity and order multiple (pure rule already in cart/rules).
   for (const line of data.lines) {

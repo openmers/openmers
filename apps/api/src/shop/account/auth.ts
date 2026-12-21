@@ -48,10 +48,17 @@ function resetUrl(publicUrl: string): string {
 export const authRoutes = new Hono<RpcEnv>()
   .post("/signUp", shopInput(auth.signUp), async (c) => {
     const input = c.req.valid("json")
+    const body = { email: input.email, password: input.password, name: input.name ?? "" }
     try {
       await c.var.rpc.customerAuth.api.signUpEmail({
-        body: { email: input.email, password: input.password, name: input.name ?? "" },
+        body,
         headers: c.var.rpc.reqHeaders,
+        // `onExistingUserSignUp` only gets the request; it reads the new password from this body.
+        request: new Request(c.req.url, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body),
+        }),
       })
     } catch (error) {
       if (isAPIError(error)) throw new RpcError("INVALID_INPUT")

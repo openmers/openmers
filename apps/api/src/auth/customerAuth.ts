@@ -13,6 +13,7 @@ import * as schema from "@openmers/db"
 import { type BetterAuthOptions, betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
 import { and, eq } from "drizzle-orm"
+import { handleExistingSignUp } from "./existingSignUp"
 import { withHashedSessionTokens } from "./hashedSessions"
 
 /** Storefront session cookie (`08-kimlik-dogrulama` §1); separate from the admin `om_a`. */
@@ -87,13 +88,26 @@ export function createCustomerAuth(opts: CustomerAuthOptions) {
   const { platform } = opts
   const { db } = platform
   const now = opts.now ?? Date.now
-  return betterAuth({
+  const auth = betterAuth({
     appName: "openmers-shop",
     secret: customerSecret(opts.secret),
     baseURL: opts.baseURL,
     database: (options: BetterAuthOptions) =>
       withHashedSessionTokens(drizzleAdapter(db, { provider: "sqlite", schema })(options)),
-    emailAndPassword: { enabled: true, requireEmailVerification: true },
+    emailAndPassword: {
+      enabled: true,
+      requireEmailVerification: true,
+      // Pre-hijack guard: a repeated sign-up of an unverified address takes over its password.
+      async onExistingUserSignUp({ user }, request) {
+        await handleExistingSignUp({
+          platform,
+          now,
+          user,
+          request,
+          sendVerificationEmail: (email) => auth.api.sendVerificationEmail({ body: { email } }),
+        })
+      },
+    },
     emailVerification: {
       sendOnSignUp: true,
       autoSignInAfterVerification: false,
@@ -172,6 +186,7 @@ export function createCustomerAuth(opts: CustomerAuthOptions) {
     rateLimit: { enabled: false },
     telemetry: { enabled: false },
   })
+  return auth
 }
 
 export type CustomerAuth = ReturnType<typeof createCustomerAuth>

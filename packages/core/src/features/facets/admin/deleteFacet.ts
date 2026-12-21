@@ -11,6 +11,7 @@ import {
 import { eq, sql } from "drizzle-orm"
 import { type AtomicStatement, affected, type Db } from "../../../platform"
 import { auditStatement } from "../../audit"
+import { notInCollectionRule, ruleCollectionCount } from "./ruleReferences"
 import {
   facetExistsGuard,
   facetReferenceCount,
@@ -29,6 +30,14 @@ async function classifyDeleteMiss(db: Db, code: string): Promise<never> {
     throw new FacetAdminError(
       "CONFLICT",
       "facet is in use by products or variants: remove its values from them first",
+    )
+  }
+  const ids = sql`(SELECT ${facetValues.id} FROM ${facetValues} WHERE ${facetValues.facetId} = ${row.id})`
+  const rules = await ruleCollectionCount(db, ids)
+  if (rules > 0) {
+    throw new FacetAdminError(
+      "CONFLICT",
+      `facet values are used by ${rules} rule collection(s): remove them from their rules first`,
     )
   }
   throw new FacetAdminError("CONFLICT", "facet could not be deleted")
@@ -51,8 +60,8 @@ export async function deleteFacet(
     OR EXISTS (SELECT 1 FROM ${variantFacetValues}
       WHERE ${variantFacetValues.facetValueId} IN (
         SELECT ${facetValues.id} FROM ${facetValues} WHERE ${facetValues.facetId} = ${facetId}))`
-  const guard = sql`${facetExistsGuard(code)} AND NOT (${used})`
   const valueIds = sql`(SELECT ${facetValues.id} FROM ${facetValues} WHERE ${facetValues.facetId} = ${facetId})`
+  const guard = sql`${facetExistsGuard(code)} AND NOT (${used}) AND ${notInCollectionRule(valueIds)}`
   const stmts: AtomicStatement[] = [
     auditStatement(
       p.db,

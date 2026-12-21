@@ -2,6 +2,7 @@ import { customerChannels, customers } from "@openmers/db"
 import { eq, sql } from "drizzle-orm"
 import type { AtomicStatement } from "../../../platform"
 import { insertWithPublicId } from "../../ids"
+import { resolveMergeTarget } from "../merge/resolveMergeTarget"
 import type { CustomersCtx } from "../types"
 import { normalizeEmail } from "./normalizeEmail"
 
@@ -67,7 +68,8 @@ export type UpsertCheckoutCustomerResult = {
  * (`user_id` empty, `source = checkout`). An existing row is **never** changed: without login, checkout does
  * not touch the profile or the address book (the order keeps its own address snapshot). Marketplace
  * customers are written by their own import path with `source = marketplace`; this function never creates them.
- * The unique index on `email_normalized` decides races (`ON CONFLICT DO NOTHING`, then read).
+ * The unique index on `email_normalized` decides races (`ON CONFLICT DO NOTHING`, then read). A row merged
+ * away keeps its email, so the order goes to the row it was merged into (also through chains).
  */
 export async function upsertCheckoutCustomer(
   ctx: CustomersCtx,
@@ -81,10 +83,24 @@ export async function upsertCheckoutCustomer(
     { prefix: "cus_" },
   )
   const [row] = await p.db
-    .select({ id: customers.id, publicId: customers.publicId })
+    .select({ id: customers.id, publicId: customers.publicId, mergedInto: customers.mergedInto })
     .from(customers)
     .where(eq(customers.emailNormalized, emailNormalized))
     .limit(1)
   if (!row) throw new Error("checkout customer row missing after upsert")
+  if (row.mergedInto !== null) {
+    const target = await resolveMergeTarget(p.db, row.id)
+    if (!target || target.state === "anonymized") {
+      throw new Error("checkout customer merged into a missing or erased customer")
+    }
+    await p.atomic([
+      p.db
+        .insert(customerChannels)
+        .values({ customerId: target.id, channelId: input.channelId, createdAt: ctx.now })
+        .onConflictDoNothing()
+        .toSQL(),
+    ])
+    return { customerId: target.id, publicId: target.publicId, created: false }
+  }
   return { customerId: row.id, publicId: row.publicId, created: row.publicId === generated }
 }
