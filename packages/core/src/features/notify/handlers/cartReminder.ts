@@ -4,6 +4,7 @@
 import { sql } from "drizzle-orm"
 import type { JobHandler } from "../../../jobs/types"
 import { sqlStatement } from "../../../platform"
+import { blockingReservationsSql } from "../../cart/reminder/abandoned"
 import { type CartReminderData, toNotificationLang } from "../types"
 import { buildNotifyStatements, customerName } from "./shared"
 
@@ -23,7 +24,7 @@ export const cartReminderHandler: JobHandler = async (job, ctx) => {
       FROM "carts" c JOIN "customers" cu ON cu."id" = c."customer_id"
       JOIN "channels" ch ON ch."id" = c."channel_id"
       WHERE c."public_id" = ${cartPublicId} AND c."status" = 'active'
-        AND NOT EXISTS (SELECT 1 FROM "checkout_reservations" r WHERE r."cart_id" = c."id")
+        AND NOT ${blockingReservationsSql()}
         AND cu."user_id" IS NOT NULL AND cu."state" = 'active' AND trim(cu."email") <> ''
         AND cu."email_bounced_at" IS NULL AND cu."deletion_requested_at" IS NULL
         AND EXISTS (SELECT 1 FROM "customer_consent_state" s WHERE s."customer_id" = cu."id"

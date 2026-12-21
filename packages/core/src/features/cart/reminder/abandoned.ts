@@ -9,14 +9,27 @@ export const ABANDONED_PAGE_MAX = 100
 
 /**
  * An abandoned cart (alias `c`): `active`, not expired, idle for `delayMs` (every line write bumps
- * `updated_at`), at least one line, and no checkout reservation (in checkout or already an order).
+ * `updated_at`), at least one line, and no blocking checkout reservation (active, payment_pending
+ * or settled). Failed, expired and released reservations do not block a reminder.
  * Shared by the reminder job and the admin list so both mean the same carts.
  */
+// Local copy of checkout's open-reservation statuses (checkout/types); cart must not import
+// checkout, which depends on cart. Keep in sync with OPEN_RESERVATION_STATUSES there.
+export const BLOCKING_RESERVATION_STATUSES = ["active", "payment_pending", "settled"] as const
+
+export function blockingReservationsSql(): SQL {
+  const statuses = sql.join(
+    BLOCKING_RESERVATION_STATUSES.map((s) => sql`${s}`),
+    sql`, `,
+  )
+  return sql`EXISTS (SELECT 1 FROM "checkout_reservations" r WHERE r."cart_id" = c."id" AND r."status" IN (${statuses}))`
+}
+
 export function abandonedCartSql(channelId: number, now: number, delayMs: number): SQL {
   return sql`c."channel_id" = ${channelId} AND c."status" = 'active'
       AND c."expires_at" > ${now} AND c."updated_at" <= ${now - delayMs}
       AND EXISTS (SELECT 1 FROM "cart_lines" l WHERE l."cart_id" = c."id")
-      AND NOT EXISTS (SELECT 1 FROM "checkout_reservations" r WHERE r."cart_id" = c."id")`
+      AND NOT ${blockingReservationsSql()}`
 }
 
 export type AbandonedCartRow = {

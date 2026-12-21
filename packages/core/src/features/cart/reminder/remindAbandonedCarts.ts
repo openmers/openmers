@@ -60,20 +60,25 @@ export async function remindAbandonedCarts(
   input: { now: number; limit?: number },
 ): Promise<number> {
   let left = input.limit ?? CART_REMINDER_LIMIT
-  const [channelRows = []] = await p.batch([sqlStatement(sql`SELECT "id" FROM "channels"`)])
+  const [channelRows = []] = await p.batch([
+    sqlStatement(sql`SELECT "id" FROM "channels" ORDER BY "id"`),
+  ])
   const channelIds = channelRows.map((r) => Number(r.id))
   const refs: ScopeRef[] = [
     { scope: "global", scopeId: 0 },
     ...channelIds.map((id) => ({ scope: "channel" as const, scopeId: id })),
   ]
   const rows = await getSettings(p.db, refs)
-  let marked = 0
-  for (const channelId of channelIds) {
-    if (left <= 0) break
+  const enabled = channelIds.flatMap((channelId) => {
     const settings = readCartReminderSettings(rows, channelId)
-    if (!settings.enabled) continue
+    return settings.enabled ? [{ channelId, settings }] : []
+  })
+  let marked = 0
+  for (const [index, { channelId, settings }] of enabled.entries()) {
+    if (left <= 0) break
+    const budget = Math.ceil(left / (enabled.length - index))
     const [carts = []] = await p.batch([
-      sqlStatement(eligibleSql(channelId, input.now, settings.delayHours * HOUR_MS, left)),
+      sqlStatement(eligibleSql(channelId, input.now, settings.delayHours * HOUR_MS, budget)),
     ])
     if (carts.length === 0) continue
     const statements = carts.flatMap((r) =>

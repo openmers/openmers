@@ -1,5 +1,5 @@
 import { customerConsentState, customers } from "@openmers/db"
-import { and, eq, isNull } from "drizzle-orm"
+import { and, eq, isNull, sql } from "drizzle-orm"
 import type { EmailCampaignPlatform } from "./types"
 
 export const RECIPIENT_SAMPLE_LIMIT = 10
@@ -20,6 +20,8 @@ export async function listCampaignRecipientEmails(
         eq(customers.state, "active"),
         isNull(customers.emailBouncedAt),
         isNull(customers.mergedInto),
+        isNull(customers.deletionRequestedAt),
+        sql`trim(${customers.email}) <> ''`,
         eq(customerConsentState.channel, "email"),
         eq(customerConsentState.purpose, "marketing"),
         eq(customerConsentState.status, "granted"),

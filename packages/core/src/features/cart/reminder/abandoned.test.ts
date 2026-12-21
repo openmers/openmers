@@ -138,6 +138,41 @@ describeOnTargets("listAbandonedCarts", (getDb) => {
     })
   })
 
+  it("lists a cart whose only reservation failed or expired as abandoned", async () => {
+    const db = getDb()
+    const f = fixtures(db)
+    const p = sqlitePlatform(db)
+    f.run(
+      `INSERT INTO payment_methods (code, name, position, handler_code, created_at, updated_at)
+       VALUES ('pm', 'pm', 0, 'manual', ?, ?)`,
+      NOW,
+      NOW,
+    )
+    const failed = f.cart({ idleHours: 26 })
+    const expired = f.cart({ idleHours: 27 })
+    for (const [publicId, status, cartId] of [
+      ["res_failed", "failed", failed],
+      ["res_expired", "expired", expired],
+    ] as const) {
+      f.run(
+        `INSERT INTO checkout_reservations (public_id, cart_id, channel_id, snapshot,
+           payment_method_id, status, expires_at, created_at, updated_at)
+         SELECT ?, id, ?, '{}', (SELECT id FROM payment_methods LIMIT 1), ?, ?, ?, ?
+         FROM carts WHERE public_id = ?`,
+        publicId,
+        f.channel,
+        status,
+        NOW + HOUR,
+        NOW,
+        NOW,
+        cartId,
+      )
+    }
+
+    const page = await listAbandonedCarts(p, { channelId: f.channel, now: NOW })
+    expect(page.items.map((row) => row.cartId)).toEqual([failed, expired])
+  })
+
   it("uses the channel's reminder delay and pages with an updatedAt:id cursor", async () => {
     const db = getDb()
     const f = fixtures(db)
