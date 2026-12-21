@@ -13,9 +13,11 @@ const revoke = fromContract(contract.admin.apiKeys.revoke)
  * a bearer credential is handled by the admin guard (`rpc/adminGuard.ts`).
  */
 export const apiKeysRoutes = new Hono<RpcEnv>()
-  .post("/list", guardOf(contract.admin.apiKeys.list), async (c) =>
-    c.json(await listApiKeys(c.var.rpc.ctx.platform), 200),
-  )
+  .post("/list", guardOf(contract.admin.apiKeys.list), async (c) => {
+    const { admin, apiKey, ctx } = c.var.rpc
+    const assignments = (admin ?? apiKey)?.assignments ?? []
+    return c.json(await listApiKeys(ctx.platform, assignments), 200)
+  })
   .post("/create", create.guard, create.input, async (c) =>
     c.json(
       { ok: true as const, ...(await createApiKey(accessCtx(c.var.rpc), c.req.valid("json"))) },

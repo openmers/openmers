@@ -1,5 +1,6 @@
 import { createAdminUser } from "@openmers/test-utils"
 import { afterEach, describe, expect, it } from "vitest"
+import { WHOLESALE } from "../__testing__/twoChannels"
 import { bearer, closeHarnesses, harness, NOW } from "./apiKeys.testUtils"
 
 afterEach(closeHarnesses)
@@ -26,6 +27,40 @@ describe("machine key lifecycle", () => {
     expect((await h.post("redirects/list", {}, bearer(key))).status).toBe(401)
     const [item] = (await (await h.client(cookie).list.$post()).json()) as { expiresAt: number }[]
     expect(item?.expiresAt).toBe(NOW + 60 * 60_000)
+  })
+
+  it("limits a channel admin to the keys of their channels; revoking needs only apiKeys:write", async () => {
+    const h = await harness()
+    const owner = await h.loginOwner()
+    const wholesaleId = h.sqlite.write
+      .prepare("SELECT id FROM channels WHERE public_id = ?")
+      .pluck()
+      .get(WHOLESALE.publicId) as number
+    await createAdminUser(h.sqlite.write, {
+      email: "k@example.com",
+      password: "keys-password-123",
+      role: {
+        code: "keys",
+        permissions: ["apiKeys:read", "apiKeys:write"],
+        channelId: wholesaleId,
+      },
+      now: NOW,
+    })
+    const main = await h.issue(owner, ["settings:read"], ["chn_main"])
+    const everywhere = await h.issue(owner, ["settings:read"])
+    const both = await h.issue(owner, ["settings:read"], ["chn_main", WHOLESALE.publicId])
+    const own = await h.issue(owner, ["settings:read"], [WHOLESALE.publicId])
+    const cookie = await h.login("k@example.com", "keys-password-123")
+    const headers = { cookie, "x-openmers-channel": WHOLESALE.code }
+
+    const list = await h.post("apiKeys/list", {}, headers)
+    expect(((await list.json()) as { publicId: string }[]).map((k) => k.publicId)).toEqual([
+      own.publicId,
+    ])
+    const revoke = async (publicId: string) =>
+      (await h.post("apiKeys/revoke", { publicId }, headers)).status
+    for (const key of [main, everywhere, both]) expect(await revoke(key.publicId)).toBe(403)
+    expect(await revoke(own.publicId)).toBe(200)
   })
 
   it("refuses an expiry in the past on create", async () => {

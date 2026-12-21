@@ -1,6 +1,11 @@
 import type { ChatMessage, LlmProvider, LlmRequest, ToolCall } from "../providers/types"
 
-type Reply = { text?: string; reasoning?: string; calls?: [name: string, args: string][] }
+type Reply = {
+  text?: string
+  reasoning?: string
+  calls?: [name: string, args: string][]
+  truncated?: boolean
+}
 
 /** Scripted provider: one reply per model call; records every request. `gate` delays the first reply. */
 export function fakeProvider(replies: Reply[], gate?: Promise<void>) {
@@ -25,7 +30,7 @@ export function fakeProvider(replies: Reply[], gate?: Promise<void>) {
         ...(reply.reasoning ? { reasoning_content: reply.reasoning } : {}),
         ...(calls.length ? { tool_calls: calls } : {}),
       }
-      yield { type: "done", message }
+      yield { type: "done", message, ...(reply.truncated ? { truncated: true } : {}) }
     },
   }
   return { provider, requests }

@@ -1,5 +1,6 @@
 import { collectionChannels, collections, collectionTranslations } from "@openmers/db"
 import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm"
+import { safeDescription } from "../../../lib/sanitize"
 import { type AtomicStatement, type Db, sqlStatement } from "../../../platform"
 import type { CatalogIndexCtx } from "./shared"
 
@@ -154,7 +155,7 @@ export async function getShopCollection(
   return {
     publicId: row.publicId,
     name: display.name,
-    description: display.description,
+    description: safeDescription(display.description),
     seoTitle: display.seoTitle,
     seoDescription: display.seoDescription,
     robots: row.robots,

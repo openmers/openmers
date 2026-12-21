@@ -6,7 +6,6 @@ export {
   findAgentRow,
   getAgent,
   listAgents,
-  listAgentsByChannel,
   toAgent,
 } from "./read"
 export {

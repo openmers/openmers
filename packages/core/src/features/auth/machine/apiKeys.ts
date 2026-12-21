@@ -2,10 +2,10 @@ import { apiKeys, channels, PUBLIC_ID_PREFIXES } from "@openmers/db"
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm"
 import { auditStatement } from "../../audit"
 import { newPublicId } from "../../ids"
-import { assertCanGrant } from "../admin/escalation"
+import { assertCanGrant, canGrant } from "../admin/escalation"
 import { auditActor, resolveChannel, validPermissions } from "../admin/statements"
 import { type AdminAccessCtx, AdminAccessError } from "../admin/types"
-import { isPermission } from "../permissions/registry"
+import type { RoleAssignment } from "../permissions/resolvePermissions"
 import { issueKey } from "./machineKey"
 
 /** Characters of the plain key kept for display (`omk_live_ab1`); the rest exists only as a digest. */
@@ -117,11 +117,15 @@ export async function createApiKey(
 }
 
 // shortcut: keys are few per store, so the list is not paginated; add a cursor if that changes.
-/** Every key, newest first; never the plain key or its digest. */
+/**
+ * Keys whose every channel is one where the caller holds `apiKeys:read` (an all-channel key needs it
+ * everywhere), newest first; never the plain key or its digest.
+ */
 export async function listApiKeys(
   p: Pick<AdminAccessCtx["platform"], "db">,
+  assignments: readonly RoleAssignment[],
 ): Promise<ApiKeyItem[]> {
-  const rows = await p.db
+  const all = await p.db
     .select({
       publicId: apiKeys.publicId,
       name: apiKeys.name,
@@ -135,6 +139,9 @@ export async function listApiKeys(
     })
     .from(apiKeys)
     .orderBy(desc(apiKeys.id))
+  const rows = all.filter((r) =>
+    (r.channelIds ?? [null]).every((id) => canGrant(assignments, [], id, "apiKeys:read")),
+  )
   const ids = [...new Set(rows.flatMap((r) => r.channelIds ?? []))]
   const channelRows =
     ids.length === 0
@@ -156,8 +163,9 @@ export async function listApiKeys(
 }
 
 /**
- * Revokes a key; a second call is a no-op that writes nothing. Taking a key away follows the same
- * escalation rule as issuing it.
+ * Revokes a key; a second call is a no-op that writes nothing. Needs only
+ * `apiKeys:write` in each of the key's channels: a leaked key must be stoppable by whoever manages
+ * keys there, even when it can do more than they can.
  */
 export async function revokeApiKey(
   ctx: AdminAccessCtx,
@@ -165,16 +173,12 @@ export async function revokeApiKey(
 ): Promise<void> {
   const p = ctx.platform
   const [key] = await p.db
-    .select({ id: apiKeys.id, permissions: apiKeys.permissions, channelIds: apiKeys.channelIds })
+    .select({ id: apiKeys.id, channelIds: apiKeys.channelIds })
     .from(apiKeys)
     .where(eq(apiKeys.publicId, input.publicId))
     .limit(1)
   if (!key) throw new AdminAccessError("NOT_FOUND", "api key not found")
-  assertCanIssue(
-    ctx,
-    key.permissions.filter((perm) => isPermission(perm)),
-    key.channelIds ?? [null],
-  )
+  assertCanIssue(ctx, [], key.channelIds ?? [null])
   const active = and(eq(apiKeys.id, key.id), isNull(apiKeys.revokedAt))
   const stillActive = sql`EXISTS (SELECT 1 FROM ${apiKeys} WHERE ${active})`
   await p.atomic([

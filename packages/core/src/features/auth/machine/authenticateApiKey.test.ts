@@ -47,7 +47,7 @@ describeOnTargets("authenticateApiKey", (getDb) => {
       permissions: ["orders:read"],
       expiresAt: NOW + 1000,
     })
-    expect((await listApiKeys(s.p))[0]?.expiresAt).toBe(NOW + 1000)
+    expect((await listApiKeys(s.p, s.owner.actor.assignments))[0]?.expiresAt).toBe(NOW + 1000)
     expect(await authenticateApiKey(s.p, key, NOW + 999)).not.toBeNull()
     expect(await authenticateApiKey(s.p, key, NOW + 1000)).toBeNull()
   })
@@ -55,7 +55,7 @@ describeOnTargets("authenticateApiKey", (getDb) => {
   it("records last use at most once per interval", async () => {
     const s = await accessHarness(getDb())
     const { key } = await createApiKey(s.owner, { name: "x", permissions: ["orders:read"] })
-    const lastUsed = async () => (await listApiKeys(s.p))[0]?.lastUsedAt
+    const lastUsed = async () => (await listApiKeys(s.p, s.owner.actor.assignments))[0]?.lastUsedAt
     expect(await lastUsed()).toBeNull()
     await authenticateApiKey(s.p, key, NOW)
     expect(await lastUsed()).toBe(NOW)

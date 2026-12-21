@@ -214,3 +214,13 @@ export function sanitizeHtml(source: string): string {
   }
   return out
 }
+
+/** Rich text on its way to a client: sanitised again, so a row written past the services is safe too. */
+export function safeDescription(value: string | null): string | null {
+  return value === null ? null : sanitizeHtml(value)
+}
+
+/** Page/post body: HTML is sanitised; a legacy Markdown body stays as is (its renderer escapes HTML). */
+export function safeBody(value: string): string {
+  return value.trimStart().startsWith("<") ? sanitizeHtml(value) : value
+}

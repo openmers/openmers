@@ -8,7 +8,7 @@ import {
 import { describe, expect, it, vi } from "vitest"
 import { fakeProvider } from "./__testing__/fakeProvider"
 import { NOW, started, tools } from "./__testing__/loopHarness"
-import { runLoop } from "./loop"
+import { runLoop, STEP_LIMIT_NOTICE, TRUNCATED_NOTICE } from "./loop"
 import { SYSTEM_PROMPT } from "./prompt"
 
 describe("agent loop", () => {
@@ -107,6 +107,25 @@ describe("agent loop", () => {
     expect(requests).toHaveLength(2)
     const session = await findAgentSession(platform, { publicId, adminUserId: 1 })
     expect(session?.status).toBe("awaiting_approval")
+  })
+
+  it("says so when it stops at the step limit or the reply is cut off, and not otherwise", async () => {
+    const last = async (replies: Parameters<typeof fakeProvider>[0]) => {
+      const { platform, held } = await started("work")
+      const { provider } = fakeProvider(replies)
+      const invoke = vi.fn(async () => [])
+      const deps = { platform, provider, tools, invoke, effort: "high" as const, now: () => NOW }
+      expect(await runLoop({ ...deps, maxSteps: 2 }, held)).toBe("idle")
+      const texts = (await listAgentMessages(platform, held.sessionId)).map((m) => m.content)
+      return texts.slice(-2).map((m) => (m as { content: unknown }).content)
+    }
+    const call: { calls: [string, string][] } = { calls: [["channels_list", ""]] }
+    expect((await last([call, call, call])).at(-1)).toBe(STEP_LIMIT_NOTICE)
+    expect(await last([{ text: "Half an ans", truncated: true }])).toEqual([
+      "Half an ans",
+      TRUNCATED_NOTICE,
+    ])
+    expect((await last([call, { text: "Finished." }])).at(-1)).toBe("Finished.")
   })
 
   it("caps tool calls per turn and ends with an error status if the model fails", async () => {

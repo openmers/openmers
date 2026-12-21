@@ -1,5 +1,6 @@
 import { pageChannels, pages, pageTranslations } from "@openmers/db"
 import { and, asc, eq, inArray, isNull, lte, sql } from "drizzle-orm"
+import { safeBody } from "../../../lib/sanitize"
 import { type AtomicStatement, type Db, sqlStatement } from "../../../platform"
 import type { CatalogIndexCtx } from "./shared"
 
@@ -98,7 +99,7 @@ export async function getShopPage(
   return {
     publicId: row.publicId,
     title: display.title,
-    bodyMd: display.bodyMd,
+    bodyMd: safeBody(display.bodyMd),
     seoTitle: display.seoTitle,
     seoDescription: display.seoDescription,
     robots: row.robots,

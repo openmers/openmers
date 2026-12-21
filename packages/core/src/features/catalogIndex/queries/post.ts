@@ -8,6 +8,7 @@ import {
   postTranslations,
 } from "@openmers/db"
 import { and, asc, eq, inArray, isNull, lte, sql } from "drizzle-orm"
+import { safeBody } from "../../../lib/sanitize"
 import type { Db, Storage } from "../../../platform"
 import { imageView } from "../../media"
 import type { CatalogIndexCtx } from "./shared"
@@ -188,7 +189,7 @@ export async function getShopPost(
     publicId: row.publicId,
     title: display.title,
     excerpt: display.excerpt,
-    bodyMd: display.bodyMd,
+    bodyMd: safeBody(display.bodyMd),
     seoTitle: display.seoTitle,
     seoDescription: display.seoDescription,
     robots: row.robots,

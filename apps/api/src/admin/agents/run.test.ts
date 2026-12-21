@@ -135,8 +135,8 @@ describe("agent manual runs", () => {
     const other = { email: "other@example.com", password: "other-password-123" }
     await addAdmin(sqlite, { code: "agentUser", permissions: ["agent:use"], ...other })
     expect((await call("auth/login", other)).status).toBe(200)
-    expect((await call("agents/get", { publicId: created.body.publicId })).status).toBe(200)
-    expect((await call("agents/run", { publicId: created.body.publicId })).status).toBe(403)
+    expect((await call("agents/get", { publicId: created.body.publicId })).status).toBe(404)
+    expect((await call("agents/run", { publicId: created.body.publicId })).status).toBe(404)
   })
 
   it("refuses a manual run when the daily limit is used up", async () => {

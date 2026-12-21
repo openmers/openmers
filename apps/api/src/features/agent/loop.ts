@@ -17,6 +17,12 @@ import { type AgentTool, type Invoke, runTool, type ToolResult } from "./tools/r
 export const MAX_STEPS = 8
 export const MAX_TOOL_CALLS = 12
 
+/** Stored as the agent's own message, so the chat and a run's summary both show why it stopped. */
+export const STEP_LIMIT_NOTICE =
+  "I stopped because I reached the limit of steps for one turn, so this may be unfinished. Ask me to continue and I will go on from here."
+export const TRUNCATED_NOTICE =
+  "My reply was cut off because it got too long, so it is incomplete. Ask me to continue, or split the task into smaller parts."
+
 export type LoopDeps = {
   platform: Pick<Platform, "atomic" | "batch">
   provider: LlmProvider
@@ -58,6 +64,7 @@ export async function runLoop(deps: LoopDeps, held: Held): Promise<LoopEnd> {
   const maxToolCalls = deps.maxToolCalls ?? MAX_TOOL_CALLS
   let status: LoopEnd = "idle"
   let calls = 0
+  let notice: string | null = STEP_LIMIT_NOTICE
   try {
     const session = await findAgentSessionById(p, held.sessionId)
     const memories = session ? await listAgentMemoriesByChannel(p, session.channelId) : []
@@ -79,6 +86,20 @@ export async function runLoop(deps: LoopDeps, held: Held): Promise<LoopEnd> {
       }
       if (!done) throw new Error("the model stream ended without a message")
       const message = done.message
+      if (done.truncated) {
+        // A provider refuses a history message with neither text nor calls: a cut-off with no text is
+        // told by the notice alone.
+        if (message.content) {
+          await appendAgentMessage(
+            p,
+            held,
+            { role: "assistant", content: message, usage: done.usage },
+            deps.now(),
+          )
+        }
+        notice = TRUNCATED_NOTICE
+        break
+      }
       const seq = await appendAgentMessage(
         p,
         held,
@@ -86,7 +107,10 @@ export async function runLoop(deps: LoopDeps, held: Held): Promise<LoopEnd> {
         deps.now(),
       )
       emit({ type: "step" })
-      if (!message.tool_calls?.length) break
+      if (!message.tool_calls?.length) {
+        notice = null
+        break
+      }
 
       let pending = false
       for (const call of message.tool_calls) {
@@ -133,8 +157,14 @@ export async function runLoop(deps: LoopDeps, held: Held): Promise<LoopEnd> {
       }
       if (pending) {
         status = "awaiting_approval"
+        notice = null
         break
       }
+    }
+    if (notice) {
+      const content = { role: "assistant", content: notice }
+      await appendAgentMessage(p, held, { role: "assistant", content }, deps.now())
+      emit({ type: "step" })
     }
   } catch (error) {
     status = "error"

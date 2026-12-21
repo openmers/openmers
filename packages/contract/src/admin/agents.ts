@@ -64,7 +64,7 @@ export const adminAgentsList = adminProcedure("agent:use")
     agentTool({
       name: "agents_list",
       risk: "read",
-      summary: "List the agents configured in the current channel.",
+      summary: "List your own agents in the current channel (a superadmin gets every agent).",
     }),
   )
   .output(z.object({ items: z.array(agentSchema) }))
@@ -167,7 +167,7 @@ export const adminAgentsDelete = adminProcedure("agent:use")
     agentTool({
       name: "agents_delete",
       risk: "destructive",
-      summary: "Delete one agent from the current channel.",
+      summary: "Delete one of your agents from the current channel (a superadmin can delete any).",
     }),
   )
   .input(z.object({ publicId: id }))

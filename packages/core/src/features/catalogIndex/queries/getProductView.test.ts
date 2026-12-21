@@ -23,12 +23,15 @@ function seed(db: Database.Database, channelId: number, robots: string | null) {
      VALUES (?, 'en', 'p-noindex', ?, ?)`,
     channelId,
     productId,
-    JSON.stringify({ name: "Hidden product" }),
+    JSON.stringify({
+      name: "Hidden product",
+      description: '<p onclick="x()">Soft</p><script>alert(1)</script>',
+    }),
   )
 }
 
-describeOnTargets("getProductView robots", (getDb) => {
-  it("returns the live products.robots value for a noindex product", async () => {
+describeOnTargets("getProductView", (getDb) => {
+  it("returns the live robots value and sanitises a description written past the services", async () => {
     const db = getDb()
     const p = sqlitePlatform(db)
     await createDefaultChannel(p, { publicId: "chn_main", code: "main", domain: "shop.test" }, NOW)
@@ -39,6 +42,7 @@ describeOnTargets("getProductView robots", (getDb) => {
     expect(await getProductView(ctx, "p-noindex")).toMatchObject({
       name: "Hidden product",
       robots: "noindex",
+      description: "<p>Soft</p>",
     })
   })
 })

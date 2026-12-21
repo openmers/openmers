@@ -170,7 +170,7 @@ describeOnTargets("agents", (getDb) => {
     await expect(createAgent(h.ctxB, customInput)).resolves.toMatchObject({ name: "My agent" })
   })
 
-  it("hands ownership to a non-owner who changes what or when the agent runs", async () => {
+  it("shows and lets manage an agent only to its owner or a superadmin", async () => {
     const h = await harness(getDb())
     h.db
       .prepare(
@@ -178,31 +178,24 @@ describeOnTargets("agents", (getDb) => {
          VALUES (2, 'adm_b', 'B', 'b@example.com', 'active', ?, ?)`,
       )
       .run(NOW, NOW)
-    const owner = (publicId: string) =>
-      h.db.prepare("SELECT created_by FROM agents WHERE public_id = ?").pluck().get(publicId)
-    const audits = () =>
-      h.db
-        .prepare("SELECT count(*) FROM audit_log WHERE action = 'agents:owner_change'")
-        .pluck()
-        .get()
-    const { publicId } = await createAgent(h.ctx, { ...customInput, enabled: false })
-    const editor = {
-      ...h.ctx,
-      actor: { type: "admin" as const, id: 2, permissions: new Set(["agent:use"]) },
-    }
+    const { publicId } = await createAgent(h.ctx, customInput)
+    const actor = { type: "admin" as const, id: 2, permissions: new Set(["agent:use"]) }
+    const other = { ...h.ctx, actor }
+    const notFound = { code: "NOT_FOUND" }
 
-    await updateAgent(editor, { publicId, name: "Renamed", instructions: customInput.instructions })
-    expect(owner(publicId)).toBe(1)
-    await updateAgent(editor, { publicId, enabled: true })
-    expect(owner(publicId)).toBe(2)
-    expect(audits()).toBe(1)
+    expect(await listAgents(other)).toEqual([])
+    await expect(getAgent(other, publicId)).rejects.toMatchObject(notFound)
+    await expect(updateAgent(other, { publicId, enabled: false })).rejects.toMatchObject(notFound)
+    await expect(deleteAgent(other, publicId)).rejects.toMatchObject(notFound)
 
-    await updateAgent(h.ctx, { publicId, instructions: "Owner one again." })
-    expect(owner(publicId)).toBe(1)
-    const superadmin = { ...editor, actor: { ...editor.actor, permissions: allPermissions() } }
-    await updateAgent(superadmin, { publicId, allowedTools: ["products_list"] })
-    expect(owner(publicId)).toBe(1)
-    expect(audits()).toBe(2)
+    const superadmin = { ...h.ctx, actor: { ...actor, permissions: allPermissions() } }
+    expect(await listAgents(superadmin)).toHaveLength(1)
+    await updateAgent(superadmin, { publicId, instructions: "Changed by the superadmin." })
+    expect(
+      h.db.prepare("SELECT created_by FROM agents WHERE public_id = ?").pluck().get(publicId),
+    ).toBe(1)
+    await deleteAgent(superadmin, publicId)
+    expect(await listAgents(h.ctx)).toEqual([])
   })
 
   it("writes audit rows for create, update and delete without dumping instructions", async () => {

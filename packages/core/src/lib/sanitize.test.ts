@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { sanitizeHtml } from "./sanitize"
+import { safeBody, sanitizeHtml } from "./sanitize"
 
 describe("sanitizeHtml", () => {
   it("keeps allow-listed tags and plain text", () => {
@@ -30,6 +30,13 @@ describe("sanitizeHtml", () => {
     expect(
       sanitizeHtml('<span style="color: red; text-align: center; position: fixed">x</span>'),
     ).toBe('<span style="color: red; text-align: center">x</span>')
+  })
+
+  it("is idempotent and leaves a legacy Markdown body alone", () => {
+    const once = sanitizeHtml('<p>a &amp; b < c</p><a href="/x?a=1&b=2">x</a>')
+    expect(sanitizeHtml(once)).toBe(once)
+    expect(safeBody("> quote <b>x</b>")).toBe("> quote <b>x</b>")
+    expect(safeBody("\n<p>x</p><script>1</script>")).toBe("\n<p>x</p>")
   })
 
   it("strips unknown tags but keeps their text", () => {

@@ -20,7 +20,10 @@ type Delta = {
   reasoning_content?: string | null
   tool_calls?: { index: number; id?: string; function?: { name?: string; arguments?: string } }[]
 }
-type Chunk = { choices?: { delta?: Delta }[]; usage?: unknown }
+type Chunk = {
+  choices?: { delta?: Delta; finish_reason?: string | null }[]
+  usage?: unknown
+}
 
 /** Server-sent events → parsed `data:` payloads, ending at `[DONE]` or end of stream. */
 async function* sseData(body: ReadableStream<Uint8Array>): AsyncGenerator<Chunk> {
@@ -87,10 +90,13 @@ export function openAiCompatibleProvider(opts: OpenAiCompatibleOptions): LlmProv
       let content = ""
       let reasoning = ""
       let usage: unknown
+      let truncated = false
       const calls: ToolCall[] = []
       for await (const chunk of sseData(res.body)) {
         if (chunk.usage) usage = chunk.usage
-        const delta = chunk.choices?.[0]?.delta
+        const choice = chunk.choices?.[0]
+        if (choice?.finish_reason === "length") truncated = true
+        const delta = choice?.delta
         if (!delta) continue
         if (delta.reasoning_content) {
           reasoning += delta.reasoning_content
@@ -112,7 +118,7 @@ export function openAiCompatibleProvider(opts: OpenAiCompatibleOptions): LlmProv
           if (part.function?.arguments) call.function.arguments += part.function.arguments
         }
       }
-      const toolCalls = calls.filter(Boolean)
+      const toolCalls = truncated ? [] : calls.filter(Boolean)
       yield {
         type: "done",
         message: {
@@ -122,6 +128,7 @@ export function openAiCompatibleProvider(opts: OpenAiCompatibleOptions): LlmProv
           ...(toolCalls.length ? { tool_calls: toolCalls } : {}),
         },
         usage,
+        ...(truncated ? { truncated } : {}),
       }
     },
   }

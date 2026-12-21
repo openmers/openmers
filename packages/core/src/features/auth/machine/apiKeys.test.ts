@@ -24,7 +24,7 @@ describeOnTargets("api keys", (getDb) => {
     expect(JSON.parse(row.permissions as string)).toEqual(["orders:read", "products:read"])
     expect(JSON.parse(row.channel_ids as string)).toEqual([s.main])
 
-    const [item] = await listApiKeys(s.p)
+    const [item] = await listApiKeys(s.p, s.owner.actor.assignments)
     expect(item).toMatchObject({ name: "ERP", channelIds: ["chn_main"], revokedAt: null })
     expect(JSON.stringify(item)).not.toContain(created.key)
     expect(JSON.stringify(item)).not.toContain(row.key_hash)
@@ -36,7 +36,10 @@ describeOnTargets("api keys", (getDb) => {
       prefix: "test",
     })
     expect(test.key).toMatch(/^omk_test_/)
-    expect((await listApiKeys(s.p))[0]).toMatchObject({ publicId: test.publicId, channelIds: null })
+    expect((await listApiKeys(s.p, s.owner.actor.assignments))[0]).toMatchObject({
+      publicId: test.publicId,
+      channelIds: null,
+    })
   })
 
   it("refuses permissions the caller does not hold and channels outside the caller's scope", async () => {
@@ -81,7 +84,7 @@ describeOnTargets("api keys", (getDb) => {
     const { publicId } = await createApiKey(s.owner, { name: "x", permissions: ["orders:read"] })
     await revokeApiKey(s.owner, { publicId })
     await revokeApiKey({ ...s.owner, now: s.owner.now + 1000 }, { publicId })
-    expect((await listApiKeys(s.p))[0]?.revokedAt).toBe(s.owner.now)
+    expect((await listApiKeys(s.p, s.owner.actor.assignments))[0]?.revokedAt).toBe(s.owner.now)
     expect(s.count("audit_log", "action = 'apiKeys:write'")).toBe(2)
     await expect(revokeApiKey(s.owner, { publicId: "apk_missing" })).rejects.toMatchObject({
       code: "NOT_FOUND",

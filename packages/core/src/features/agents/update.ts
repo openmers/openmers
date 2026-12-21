@@ -1,7 +1,6 @@
 import { agents } from "@openmers/db"
 import { and, eq } from "drizzle-orm"
 import { auditStatement } from "../audit"
-import { allPermissions } from "../auth"
 import { agentAuditView } from "./auditView"
 import { findAgentRow, toAgent } from "./read"
 import type { Agent, AgentCategory, AgentCtx, AgentTriggerKind } from "./types"
@@ -62,19 +61,6 @@ export async function updateAgent(ctx: AgentCtx, input: UpdateAgentInput): Promi
       : normalizeAllowedTools(input.allowedTools)
   const enabled = input.enabled === undefined ? existing.enabled : normalizeEnabled(input.enabled)
 
-  // Background runs act with the owner's permissions, so whoever changes what runs or when becomes
-  // the owner; only the owner or a superadmin (who holds every permission) keeps the owner as is.
-  const adminId = ctx.actor.id
-  const behaviorChanged =
-    instructions !== existing.instructions ||
-    JSON.stringify(allowedTools) !== JSON.stringify(existing.allowedTools) ||
-    trigger.triggerKind !== existing.triggerKind ||
-    trigger.cron !== existing.cron ||
-    trigger.event !== existing.event ||
-    (enabled && !existing.enabled)
-  const superadmin = [...allPermissions()].every((p) => ctx.actor.permissions.has(p))
-  const takeOver = behaviorChanged && existing.createdBy !== adminId && !superadmin
-
   await ctx.platform.atomic([
     ctx.platform.db
       .update(agents)
@@ -85,7 +71,6 @@ export async function updateAgent(ctx: AgentCtx, input: UpdateAgentInput): Promi
         instructions,
         allowedTools,
         enabled,
-        ...(takeOver ? { createdBy: adminId } : {}),
         updatedAt: ctx.now,
       })
       .where(and(eq(agents.channelId, ctx.channel.id), eq(agents.publicId, input.publicId)))
@@ -93,7 +78,7 @@ export async function updateAgent(ctx: AgentCtx, input: UpdateAgentInput): Promi
     auditStatement(
       ctx.platform.db,
       {
-        actor: { type: "admin", id: adminId },
+        actor: { type: "admin", id: ctx.actor.id },
         action: "agents:update",
         entityType: "agent",
         entityPublicId: input.publicId,
@@ -104,24 +89,6 @@ export async function updateAgent(ctx: AgentCtx, input: UpdateAgentInput): Promi
       },
       ctx.now,
     ),
-    ...(takeOver
-      ? [
-          auditStatement(
-            ctx.platform.db,
-            {
-              actor: { type: "admin", id: adminId },
-              action: "agents:owner_change",
-              entityType: "agent",
-              entityPublicId: input.publicId,
-              channelId: ctx.channel.id,
-              before: { createdBy: existing.createdBy },
-              after: { createdBy: adminId },
-              requestId: ctx.requestId,
-            },
-            ctx.now,
-          ),
-        ]
-      : []),
   ])
   const updated = await findAgentRow(ctx, input.publicId)
   if (!updated) throw new AgentError("NOT_FOUND", "agent not found")

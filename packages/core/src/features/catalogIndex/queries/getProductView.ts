@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm"
 import { parseJsonOr } from "../../../lib/json"
+import { safeDescription } from "../../../lib/sanitize"
 import { type AtomicStatement, type Storage, sqlStatement } from "../../../platform"
 import { imageView, type StoredImage } from "../../media"
 import type { CatalogIndexCtx } from "./shared"
@@ -16,6 +17,7 @@ export function getProductViewQuery(input: {
 }
 
 type View = Record<string, unknown> & {
+  description?: string | null
   images?: StoredImage[]
   variants?: { images?: StoredImage[] }[]
 }
@@ -43,5 +45,9 @@ export async function getProductView(
   // a corrupt row reads as missing (404) rather than a 500
   const view = typeof data === "string" ? parseJsonOr<View | null>(data, null) : null
   if (!view || typeof view !== "object") return null
-  return { ...withImageUrls(ctx.platform.storage, view), robots: row?.robots ?? null }
+  return {
+    ...withImageUrls(ctx.platform.storage, view),
+    description: safeDescription(view.description ?? null),
+    robots: row?.robots ?? null,
+  }
 }

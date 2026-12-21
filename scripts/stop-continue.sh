@@ -32,6 +32,6 @@ n=$(cat "$counter" 2>/dev/null || echo 0)
 echo $((n + 1)) > "$counter"
 next=$(grep -m1 '^[0-9]*\. `-`' docs/SIRA.md)
 OPEN="$open" NEXT="$next" node -e '
-  const reason = `docs/SIRA.md has ${process.env.OPEN} open items. Next: ${process.env.NEXT}. Continue without asking the user: take the sensible default and note it in docs/ATLANANLAR.md.`
+  const reason = `docs/SIRA.md has ${process.env.OPEN} open items. Next: ${process.env.NEXT}. Continue without asking the user: for a product decision follow how the reference platforms solve it and note it in docs/KARARLAR.md.`
   console.log(JSON.stringify({ decision: "block", reason }))
 '

@@ -28,7 +28,13 @@ export type LlmEvent =
   | { type: "reasoning"; delta: string }
   | { type: "text"; delta: string }
   /** The assembled assistant message, ready to store as is. */
-  | { type: "done"; message: Extract<ChatMessage, { role: "assistant" }>; usage?: unknown }
+  | {
+      type: "done"
+      message: Extract<ChatMessage, { role: "assistant" }>
+      usage?: unknown
+      /** The model hit its output limit: the text is incomplete and half-written tool calls are dropped. */
+      truncated?: boolean
+    }
 
 export type LlmRequest = {
   system: string

@@ -86,6 +86,29 @@ describe("openai-compatible provider", () => {
     expect(body.messages).toEqual([{ role: "system", content: "sys" }, ...history])
   })
 
+  it("marks a reply cut at the output limit and drops its half-written tool call", async () => {
+    const half = { index: 0, id: "c1", function: { name: "products_list", arguments: '{"li' } }
+    const provider = openAiCompatibleProvider({
+      baseUrl: "http://llm.test/v1",
+      model: "m",
+      fetch: (async () =>
+        sse([
+          delta({ content: "Part" }),
+          delta({ tool_calls: [half] }),
+          { choices: [{ delta: {}, finish_reason: "length" }] },
+        ])) as unknown as typeof fetch,
+    })
+    const events = await collect(
+      provider.stream({ system: "s", messages: [], tools: [], effort: "high" }),
+    )
+    expect(events.at(-1)).toEqual({
+      type: "done",
+      message: { role: "assistant", content: "Part" },
+      usage: undefined,
+      truncated: true,
+    })
+  })
+
   it("skips malformed SSE data chunks", async () => {
     const body = new ReadableStream<Uint8Array>({
       start(controller) {
