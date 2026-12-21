@@ -74,6 +74,8 @@ export type CartData = {
   promoData: Record<string, unknown>
   /** Channel minimum order amounts (currency -> minor units); `null`/absent means no minimum. */
   minOrderAmounts?: Record<string, number> | null
+  /** Channel default currency (promotion fixed amounts are in it); absent skips the currency check. */
+  defaultCurrency?: string
   /** Channel default shipping zone id; used by shipping only while the cart has no address. */
   defaultShippingZoneId?: number | null
 }

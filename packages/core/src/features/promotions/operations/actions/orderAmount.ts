@@ -8,6 +8,7 @@ import type { ActionDef } from "../../types"
  */
 export const orderAmount: ActionDef<{ amount: number }> = {
   code: "orderAmount",
+  fixedAmount: true,
   args: z.object({ amount: z.number().int().min(1) }),
   run: (args, state) => {
     const shares = allocateOrderDiscount(

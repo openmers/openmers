@@ -9,6 +9,7 @@ import {
 /** A per-unit `amount` discount on lines matching the filter; clipped to the line's remainder. */
 export const lineAmount: ActionDef<ProductFilter & { amount: number }> = {
   code: "lineAmount",
+  fixedAmount: true,
   args: productFilterArgs.extend({ amount: z.number().int().min(1) }),
   run: (args, state) =>
     state.lines

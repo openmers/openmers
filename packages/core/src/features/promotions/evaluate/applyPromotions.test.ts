@@ -219,4 +219,17 @@ describe("applyPromotions", () => {
     expect(invalid.map((x) => x.id)).toEqual([1, 2])
     expect(byChannel.size).toBe(0)
   })
+
+  it("fixed-amount promotions only apply in the channel default currency; percent ones everywhere", () => {
+    const rows = [
+      row(1, { actions: [{ code: "orderAmount", args: { amount: 500 } }] }),
+      row(2, { actions: [{ code: "lineAmount", args: { amount: 100 } }] }),
+      row(3, { conditions: [{ code: "minAmount", args: { amount: 100 } }], actions: pct(1000) }),
+      row(4, { actions: pct(1000) }),
+    ]
+    const ids = (c: PromoCart) => run(rows, c).results.map((x) => x.promotionId)
+    expect(ids(cart({ currency: "EUR", defaultCurrency: "TRY" }))).toEqual([4])
+    expect(ids(cart({ currency: "TRY", defaultCurrency: "TRY" }))).toEqual([1, 2, 3, 4])
+    expect(ids(cart())).toEqual([1, 2, 3, 4])
+  })
 })

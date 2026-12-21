@@ -234,4 +234,13 @@ describe("calculate", () => {
       expect(error).toMatchObject({ code: "INVALID_INPUT", status: 400 })
     }
   })
+
+  it("a fixed-amount promotion is skipped when the cart is not in the channel default currency", () => {
+    const fixed: CompiledPromotion = { ...tenPercent(), id: 2, fixedAmount: true }
+    const eur = { ...data([line(1)], "EUR"), defaultCurrency: "USD" }
+    expect(calculate(eur, config([fixed])).discount).toBe(0)
+    expect(calculate(eur, config([tenPercent()])).discount).toBe(450)
+    const usd = { ...data([line(1)]), defaultCurrency: "USD" }
+    expect(calculate(usd, config([fixed])).discount).toBe(500)
+  })
 })

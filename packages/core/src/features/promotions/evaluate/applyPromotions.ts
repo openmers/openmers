@@ -21,6 +21,14 @@ function isLive(p: CompiledPromotion, cart: PromoCart, now: number, coupons: Set
   if (!p.channelIds.has(cart.channelId)) return false
   if (p.startsAt !== null && now < p.startsAt) return false
   if (p.endsAt !== null && now >= p.endsAt) return false
+  // Amounts are stored without a currency and mean the channel default; never reuse them in another one.
+  if (
+    p.fixedAmount &&
+    cart.currency &&
+    cart.defaultCurrency &&
+    cart.currency !== cart.defaultCurrency
+  )
+    return false
   if (p.couponCode !== null && !coupons.has(p.couponCode.toUpperCase())) return false
   // for display; correctness comes from the conditional increment at reservation
   if (p.usageLimit !== null && p.used >= p.usageLimit) return false

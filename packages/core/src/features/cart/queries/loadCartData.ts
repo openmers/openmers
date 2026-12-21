@@ -96,7 +96,7 @@ export async function loadCartData(
       JOIN "products" p ON p."id" = v."product_id"
       WHERE l."cart_id" = (SELECT "id" FROM "carts" WHERE "public_id" = ${input.cartPublicId})
       ORDER BY l."id"`),
-    sqlStatement(sql`SELECT "min_order_amounts", "default_shipping_zone_id" FROM "channels"
+    sqlStatement(sql`SELECT "min_order_amounts", "default_shipping_zone_id", "default_currency" FROM "channels"
       WHERE "id" = (SELECT "channel_id" FROM "carts" WHERE "public_id" = ${input.cartPublicId})`),
   ])
   const first = cartRows[0]
@@ -105,6 +105,7 @@ export async function loadCartData(
   const lines = lineRows.map(mapLine)
   const minOrderAmounts = json<Record<string, number>>(channelRows[0]?.min_order_amounts, null)
   const defaultShippingZoneId = num(channelRows[0]?.default_shipping_zone_id)
+  const defaultCurrency = channelRows[0] ? String(channelRows[0].default_currency) : undefined
   const requirements = collectRequirements(p, input.promotions ?? [], {
     customerId: cart.customerId,
   })
@@ -117,6 +118,7 @@ export async function loadCartData(
       promoData: {},
       minOrderAmounts,
       defaultShippingZoneId,
+      defaultCurrency,
     }
   }
 
@@ -183,5 +185,6 @@ export async function loadCartData(
     promoData: requirements.read(reqRows as BatchRows[]),
     minOrderAmounts,
     defaultShippingZoneId,
+    defaultCurrency,
   }
 }

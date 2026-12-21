@@ -16,6 +16,9 @@ export type PromoLine = {
 
 export type PromoCart = {
   channelId: number
+  /** Cart currency and the channel default currency; fixed amounts only apply when they match. */
+  currency?: string
+  defaultCurrency?: string
   lines: readonly PromoLine[]
   /** Shipping fee (the shipping discount is computed off this). */
   shipping: number
@@ -35,6 +38,8 @@ export type ConditionDef<A = unknown> = {
   code: string
   args: z.ZodType<A>
   requires?: readonly string[]
+  /** Args carry a minor-unit amount (no currency); see `CompiledPromotion.fixedAmount`. */
+  fixedAmount?: boolean
   check(args: A, view: CartView): boolean
 }
 
@@ -53,6 +58,8 @@ export type Discount =
 export type ActionDef<A = unknown> = {
   code: string
   args: z.ZodType<A>
+  /** Args carry a minor-unit amount (no currency); see `CompiledPromotion.fixedAmount`. */
+  fixedAmount?: boolean
   run(args: A, state: ActionState): Discount[]
 }
 
@@ -76,6 +83,11 @@ export type CompiledPromotion = {
   conditions: readonly ((view: CartView) => boolean)[]
   actions: readonly ((state: ActionState) => Discount[])[]
   requires: readonly string[]
+  /**
+   * Some condition/action carries a minor-unit amount, implicitly in the channel default currency.
+   * Such a promotion is skipped for carts in another currency; per-currency amounts need a schema field later.
+   */
+  fixedAmount?: boolean
 }
 
 /** Percentage (basis point) discount, half-up; `bigint` intermediate product. */

@@ -18,6 +18,8 @@ export function promoteLines(
     now: config.now,
     cart: {
       channelId: data.cart.channelId,
+      currency: data.cart.currency,
+      defaultCurrency: data.defaultCurrency,
       lines: lines.map((l) => ({
         key: l.key,
         variantId: l.variantId,

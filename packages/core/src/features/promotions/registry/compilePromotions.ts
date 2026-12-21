@@ -79,6 +79,7 @@ export function compilePromotions(
             (state) =>
               def.run(args, state),
         ),
+        fixedAmount: [...conds, ...acts].some(({ def }) => def.fixedAmount === true),
         requires: [...new Set(conds.flatMap(({ def }) => def.requires ?? []))],
       }
     } catch (error) {
