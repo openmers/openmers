@@ -14,6 +14,7 @@ import { buildUsageStatements } from "../../promotions"
 import { lowStockConfig, reserveStatements, type StockRef, stockOpGuard } from "../../stock"
 import { CheckoutError } from "../types"
 import { allocateStock, buildSnapshot, type SnapshotInput } from "./buildSnapshot"
+import { availableCredit, creditHoldGuard } from "./creditHold"
 import { orderCompanyAllowed, orderCompanyGuardSql, readOrderCompany } from "./orderCompany"
 
 export type ReservationSource = "web" | "agent" | "admin" | "api"
@@ -32,7 +33,13 @@ export type CreateReservationInput = {
   companyId?: number | null
 } & Pick<
   SnapshotInput,
-  "consents" | "legalPolicyVersion" | "legalPages" | "attribution" | "customerNote" | "storeCredit"
+  | "consents"
+  | "legalPolicyVersion"
+  | "legalPages"
+  | "attribution"
+  | "customerNote"
+  | "storeCredit"
+  | "lang"
 >
 
 function assertReservable(data: CartData, totals: CartTotals): void {
@@ -117,7 +124,8 @@ export async function createReservation(
       createdAt: now,
       updatedAt: now,
     },
-    sql`${cartHolds} AND ${stockHolds} AND ${companyHolds}`,
+    sql`${cartHolds} AND ${stockHolds} AND ${companyHolds}
+      AND ${creditHoldGuard(input.storeCredit, totals.currency)}`,
   )
   const usage = buildUsageStatements({
     results: totals.promotions,
@@ -151,7 +159,7 @@ export async function createReservation(
 
   const stmts = [insert, ...usage.statements, ...undo, ...stock]
   const result = await ctx.platform.atomic(stmts)
-  if (!affected(result, 0)) throw await whyNot(ctx.platform, cartData, companyId)
+  if (!affected(result, 0)) throw await whyNot(ctx.platform, cartData, companyId, input)
   if (undo.length > 0 && affected(result, 1 + usage.statements.length)) {
     throw new CheckoutError(
       "COUPON_EXHAUSTED",
@@ -162,13 +170,14 @@ export async function createReservation(
 }
 
 /**
- * Extra read round: the company no longer allows the order, cart version changed -> cart;
- * otherwise the stock condition failed.
+ * Extra read round: the company no longer allows the order, cart version changed -> cart,
+ * credit now held elsewhere -> conflict; otherwise the stock condition failed.
  */
 async function whyNot(
   p: Pick<Platform, "batch">,
   data: CartData,
   companyId: number | null,
+  input: Pick<CreateReservationInput, "storeCredit" | "totals">,
 ): Promise<CheckoutError> {
   const customerId = data.cart.customerId
   if (companyId !== null && customerId !== null) {
@@ -183,6 +192,14 @@ async function whyNot(
   const row = rows[0]
   if (!row || Number(row.version) !== data.cart.version || row.status !== "active") {
     return new CheckoutError("CART_CHANGED", "cart changed")
+  }
+  const credit = input.storeCredit
+  if (
+    credit &&
+    credit.amount > 0 &&
+    (await availableCredit(p, credit.customerId, input.totals.currency)) < credit.amount
+  ) {
+    return new CheckoutError("CONFLICT", "insufficient store credit balance")
   }
   return new CheckoutError("INSUFFICIENT_STOCK", "insufficient stock")
 }

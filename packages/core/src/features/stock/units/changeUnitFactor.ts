@@ -13,15 +13,26 @@ export type ChangeUnitFactorInput = {
 
 /**
  * Guard for "no open reservation and no order for this variant". The allocation is the JSON
- * array written by checkout (`[{ variantId, locationId, quantity }]`); only `active` and
- * `payment_pending` reservations still own stock. A cancelled order no longer reserves, so it
- * does not count. This mirrors the open-reservation/order rule used by `auditReserved`.
+ * array written by checkout (`[{ variantId, locationId, quantity }]`), keyed by base variant;
+ * snapshot lines keep the ordered variant id (`$.lines[].variantId`), so a pack/bundle variant
+ * is matched there too. Only `active` and `payment_pending` reservations still own stock. A
+ * cancelled order no longer reserves, so it does not count. This mirrors the
+ * open-reservation/order rule used by `auditReserved`.
  */
 function noOpenReferenceGuard(variantId: number): SQL {
   return sql`NOT EXISTS (
-      SELECT 1 FROM "checkout_reservations" r, json_each(r."snapshot", '$.allocation') a
+      SELECT 1 FROM "checkout_reservations" r
       WHERE r."status" IN ('active', 'payment_pending')
-        AND json_extract(a."value", '$.variantId') = ${variantId}
+        AND (
+          EXISTS (
+            SELECT 1 FROM json_each(r."snapshot", '$.allocation') a
+            WHERE json_extract(a."value", '$.variantId') = ${variantId}
+          )
+          OR EXISTS (
+            SELECT 1 FROM json_each(r."snapshot", '$.lines') l
+            WHERE json_extract(l."value", '$.variantId') = ${variantId}
+          )
+        )
     )
     AND NOT EXISTS (
       SELECT 1 FROM "order_lines" ol

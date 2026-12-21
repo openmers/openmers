@@ -1,11 +1,17 @@
 import { describeOnTargets } from "@openmers/test-utils"
 import type Database from "better-sqlite3"
-import { afterEach, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import { sqlitePlatform } from "../../__testing__/sqlitePlatform"
 import { NOW, seed } from "../../fulfillment/__testing__/seed"
 import type { Normalized } from "../../payments/port/paymentHandler"
 import type { PaymentMethod } from "../../payments/registry/paymentMethods"
+import { applyNormalized } from "../../payments/webhook/applyNormalized"
 import { reconcileJob, SESSION_GRACE_MS } from "./reconcileJob"
+
+vi.mock("../../payments/webhook/applyNormalized", async (importOriginal) => {
+  const real = await importOriginal<typeof import("../../payments/webhook/applyNormalized")>()
+  return { ...real, applyNormalized: vi.fn(real.applyNormalized) }
+})
 
 type Lookup = (reference: string) => Normalized
 
@@ -90,5 +96,58 @@ describeOnTargets("reconcileJob provider session", (getDb) => {
     // ambiguous lookup and unknown provider expiry keep holding
     expect(t.status("rsv_err")).toBe("active")
     expect(t.status("rsv_unknown")).toBe("payment_pending")
+  })
+
+  describe("without a provider session", () => {
+    // the seeded hold expired at NOW - 500_000
+    const pastGrace = NOW - 500_000 + SESSION_GRACE_MS
+
+    it("releases a lapsed hold the provider has no record of or reports pending", async () => {
+      const t = setup(getDb(), (reference) => {
+        if (reference === "rsv_gone") throw new Error("unknown token")
+        return pending(reference)
+      })
+      vi.spyOn(console, "warn").mockImplementation(() => {})
+      t.reservation("rsv_gone", null)
+      t.reservation("rsv_wait", null)
+      const result = await reconcileJob({ ...t.ctx, now: pastGrace }, { payments: t.payments })
+      expect(result.changed).toBe(2)
+      expect(t.status("rsv_gone")).toBe("expired")
+      expect(t.status("rsv_wait")).toBe("expired")
+    })
+
+    it("keeps the hold before the grace has passed", async () => {
+      const t = setup(getDb(), () => {
+        throw new Error("unknown token")
+      })
+      vi.spyOn(console, "warn").mockImplementation(() => {})
+      t.reservation("rsv_a", null)
+      await reconcileJob({ ...t.ctx, now: pastGrace - 1 }, { payments: t.payments })
+      expect(t.status("rsv_a")).toBe("active")
+    })
+
+    it("still settles a lapsed hold the provider reports paid", async () => {
+      const paid: Normalized = {
+        kind: "paid",
+        eventId: "e",
+        reservationPublicId: "rsv_paid",
+        reference: "ext_9",
+        amount: 4000,
+        currency: "USD",
+        captured: true,
+      }
+      const t = setup(getDb(), () => paid)
+      vi.mocked(applyNormalized).mockResolvedValueOnce({
+        kind: "paid",
+        orderPublicId: "ord_1",
+        created: true,
+        stockException: false,
+      })
+      t.reservation("rsv_paid", null)
+      const result = await reconcileJob({ ...t.ctx, now: pastGrace }, { payments: t.payments })
+      expect(result.changed).toBe(1)
+      expect(vi.mocked(applyNormalized).mock.calls[0]?.[2]).toMatchObject({ kind: "paid" })
+      expect(t.status("rsv_paid")).toBe("active")
+    })
   })
 })

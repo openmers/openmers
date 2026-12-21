@@ -33,6 +33,8 @@ export type SettleSnapshot = {
   customerNote: string | null
   /** Store credit applied to this reservation; absent on older snapshots. */
   storeCredit: StoreCreditSnapshot | null
+  /** Shopper's language at reservation; absent on older snapshots (channel default applies). */
+  lang: string | null
 }
 
 function parseStoreCredit(raw: unknown): StoreCreditSnapshot | null {
@@ -87,6 +89,7 @@ export function parseSnapshot(raw: unknown): SettleSnapshot {
     customerNote:
       typeof s.customerNote === "string" && s.customerNote.length > 0 ? s.customerNote : null,
     storeCredit: parseStoreCredit(s.storeCredit),
+    lang: typeof s.lang === "string" && s.lang.length > 0 ? s.lang : null,
   }
 }
 

@@ -23,6 +23,7 @@ export {
   createReservation,
   type ReservationSource,
 } from "./reserve/createReservation"
+export { availableCredit } from "./reserve/creditHold"
 export { resolveOrderCompany } from "./reserve/orderCompany"
 export { startCheckout } from "./reserve/startCheckout"
 export {

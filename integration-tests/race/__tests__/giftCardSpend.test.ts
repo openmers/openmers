@@ -69,12 +69,25 @@ describe("[sqlite] gift card balance race", () => {
 
       const reservations = []
       for (const input of inputs) {
+        const previous = reservations[0]
+        if (previous) {
+          // Open reservations now hold credit; expire the first so the second can also reserve the same balance.
+          conn
+            .prepare("UPDATE checkout_reservations SET status = 'expired' WHERE public_id = ?")
+            .run(previous.publicId)
+        }
         reservations.push(
           await createReservation(
             { platform: s.p, now: NOW },
             { ...input, storeCredit: { customerId: s.customerId, amount: credit } },
           ),
         )
+      }
+      const first = reservations[0]
+      if (first) {
+        conn
+          .prepare("UPDATE checkout_reservations SET status = 'active' WHERE public_id = ?")
+          .run(first.publicId)
       }
       const [x, y] = [sqlitePlatform(file.connect()), sqlitePlatform(file.connect())]
       const results = await Promise.allSettled(

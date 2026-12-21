@@ -52,6 +52,7 @@ function snapshot(rateBp?: number): SettleSnapshot {
     legalPages: {},
     customerNote: null,
     storeCredit: null,
+    lang: null,
   }
 }
 

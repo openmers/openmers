@@ -56,6 +56,8 @@ export type SnapshotInput = {
   customerNote?: string | null
   /** Store credit applied at reservation time; spent when the order is placed. */
   storeCredit?: StoreCreditSnapshot | null
+  /** Shopper's language; the order and its e-mails use it. Absent keeps the channel default. */
+  lang?: string
 }
 
 /** Trimmed 0..5000 character customer note; blank becomes `null`, over the limit is rejected. */
@@ -102,6 +104,7 @@ export function buildSnapshot(input: SnapshotInput): Record<string, unknown> {
     promotions: totals.promotions.filter((p) => p.effective),
     adjustments: totals.adjustments,
     storeCredit: input.storeCredit ?? null,
+    lang: input.lang ?? null,
     totals: {
       subtotal: totals.subtotal,
       discount: totals.discount,

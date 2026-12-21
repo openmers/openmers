@@ -8,10 +8,11 @@ import { changeUnitFactor } from "./changeUnitFactor"
 
 const NOW = 1_700_000_000_000
 type Allocation = { variantId: number; locationId: number; quantity: number }
+type SnapshotLine = { variantId: number; baseVariantId?: number | null }
 
 type Seed = {
   variant: (opts?: { publicId?: string; unitFactor?: number }) => number
-  reservation: (status: string, allocation: Allocation[]) => number
+  reservation: (status: string, allocation: Allocation[], lines?: SnapshotLine[]) => number
   order: (opts?: { state?: string }) => number
   orderLine: (orderId: number, variantId: number) => number
 }
@@ -36,6 +37,7 @@ async function setup(getDb: () => Database.Database) {
   }
 
   let n = 0
+  let variantSeq = 0
   const run = (text: string, ...args: unknown[]) =>
     Number(conn.prepare(text).run(...args).lastInsertRowid)
 
@@ -63,20 +65,20 @@ async function setup(getDb: () => Database.Database) {
            created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
         opts.publicId ?? `var_${++n}`,
         product,
-        `SKU-${n}`,
+        `SKU-${++variantSeq}`,
         tax,
         opts.unitFactor ?? 1,
         NOW,
         NOW,
       ),
-    reservation: (status, allocation) =>
+    reservation: (status, allocation, lines) =>
       run(
         `INSERT INTO checkout_reservations (public_id, cart_id, channel_id, snapshot,
            payment_method_id, status, expires_at, created_at, updated_at)
          VALUES (?, 0, ?, ?, ?, ?, ?, ?, ?)`,
         `rsv_${++n}`,
         channel.id,
-        JSON.stringify({ allocation }),
+        JSON.stringify(lines ? { allocation, lines } : { allocation }),
         payment,
         status,
         NOW,
@@ -153,46 +155,52 @@ describeOnTargets("changeUnitFactor", (getDb) => {
     expect(reindexRows()).toEqual([])
   })
 
-  it("rejects with CONFLICT while an open reservation includes the variant", async () => {
-    const { ctx, seed, factorOf } = await setup(getDb)
+  it("rejects while an open reservation includes the variant and ignores a released one", async () => {
+    const { conn, ctx, seed, factorOf } = await setup(getDb)
     const variant = seed.variant({ unitFactor: 1 })
-    seed.reservation("active", [{ variantId: variant, locationId: 1, quantity: 2 }])
+    const rsv = seed.reservation("active", [{ variantId: variant, locationId: 1, quantity: 2 }])
 
     const call = changeUnitFactor(ctx, { variantPublicId: "var_1", unitFactor: 12 })
-
     await expect(call).rejects.toMatchObject({ code: "CONFLICT" })
     await expect(call).rejects.toBeInstanceOf(StockError)
     expect(factorOf(variant).unit_factor).toBe(1)
-  })
 
-  it("ignores a released reservation", async () => {
-    const { ctx, seed, factorOf } = await setup(getDb)
-    const variant = seed.variant({ unitFactor: 1 })
-    seed.reservation("released", [{ variantId: variant, locationId: 1, quantity: 2 }])
-
+    conn.prepare("UPDATE checkout_reservations SET status = 'released' WHERE id = ?").run(rsv)
     await changeUnitFactor(ctx, { variantPublicId: "var_1", unitFactor: 12 })
-
     expect(factorOf(variant).unit_factor).toBe(12)
   })
 
-  it("rejects with CONFLICT while a non-cancelled order line references the variant", async () => {
+  it("guards a pack variant through its snapshot line", async () => {
     const { ctx, seed, factorOf } = await setup(getDb)
-    const variant = seed.variant({ unitFactor: 1 })
-    seed.orderLine(seed.order(), variant)
+    const base = seed.variant({ unitFactor: 1 })
+    const pack = seed.variant({ publicId: "var_pack", unitFactor: 12 })
 
+    await changeUnitFactor(ctx, { variantPublicId: "var_pack", unitFactor: 24 })
+    expect(factorOf(pack).unit_factor).toBe(24)
+
+    seed.reservation(
+      "active",
+      [{ variantId: base, locationId: 1, quantity: 2 }],
+      [{ variantId: pack, baseVariantId: base }],
+    )
     await expect(
-      changeUnitFactor(ctx, { variantPublicId: "var_1", unitFactor: 12 }),
+      changeUnitFactor(ctx, { variantPublicId: "var_pack", unitFactor: 12 }),
     ).rejects.toMatchObject({ code: "CONFLICT" })
-    expect(factorOf(variant).unit_factor).toBe(1)
+    expect(factorOf(pack).unit_factor).toBe(24)
   })
 
-  it("ignores a cancelled order", async () => {
+  it("guards order lines and ignores a cancelled order", async () => {
     const { ctx, seed, factorOf } = await setup(getDb)
     const variant = seed.variant({ unitFactor: 1 })
     seed.orderLine(seed.order({ state: "cancelled" }), variant)
 
     await changeUnitFactor(ctx, { variantPublicId: "var_1", unitFactor: 12 })
+    expect(factorOf(variant).unit_factor).toBe(12)
 
+    seed.orderLine(seed.order(), variant)
+    await expect(
+      changeUnitFactor(ctx, { variantPublicId: "var_1", unitFactor: 18 }),
+    ).rejects.toMatchObject({ code: "CONFLICT" })
     expect(factorOf(variant).unit_factor).toBe(12)
   })
 

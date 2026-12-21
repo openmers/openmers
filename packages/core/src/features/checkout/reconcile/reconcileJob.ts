@@ -31,6 +31,8 @@ export const SESSION_GRACE_MS = 3_600_000
  * up by the provider session reference `createCheckout` returned (else their public id).
  * A hold is only let go when the provider reports a failure, or still reports it unpaid
  * `SESSION_GRACE_MS` after the session's reported expiry. A provider error keeps the hold.
+ * Without a session expiry the reservation's own `expires_at` is used instead, and past it a
+ * missing record or failed lookup also lets go (a later payment still settles a released hold).
  * Every checked row moves to the back of the queue (`updated_at`), so rows that never resolve
  * cannot fill the batch and starve the rest.
  */
@@ -53,7 +55,8 @@ export async function reconcileJob(
   const [rows = []] = await ctx.platform.batch([
     sqlStatement(sql`SELECT "public_id", "payment_method_id",
         json_extract("snapshot", '$.providerSession.reference') AS "session_reference",
-        json_extract("snapshot", '$.providerSession.expiresAt') AS "session_expires_at"
+        json_extract("snapshot", '$.providerSession.expiresAt') AS "session_expires_at",
+        "expires_at"
       FROM "checkout_reservations"
       WHERE "status" IN (${statuses}) AND "payment_method_id" IN (${ids})
         AND "created_at" <= ${ctx.now - (input.olderThanMs ?? 900_000)}
@@ -65,15 +68,21 @@ export async function reconcileJob(
     if (!method?.handler.fetchStatus) continue
     result.checked++
     const reference = r.session_reference == null ? publicId : String(r.session_reference)
-    const sessionExpiresAt = r.session_expires_at == null ? null : Number(r.session_expires_at)
+    // no session (none written, or no provider expiry): fall back to the hold's own expiry
+    const noSession = r.session_expires_at == null
+    const holdUntil = Number(noSession ? r.expires_at : r.session_expires_at) + SESSION_GRACE_MS
+    const lapsed = ctx.now >= holdUntil
     try {
-      const truth = await method.handler.fetchStatus({ now: ctx.now }, reference, method.args)
-      if (truth.kind === "refundSync" || truth.reservationPublicId !== publicId) continue
-      if (
-        truth.kind === "pending" &&
-        sessionExpiresAt !== null &&
-        ctx.now >= sessionExpiresAt + SESSION_GRACE_MS
-      ) {
+      const truth = await method.handler
+        .fetchStatus({ now: ctx.now }, reference, method.args)
+        .catch((error: unknown) => {
+          // looked up by our own id, the provider may never have seen it: no record
+          if (noSession && lapsed) return null
+          throw error
+        })
+      if (truth?.kind === "refundSync") continue
+      const unknown = truth === null || truth.reservationPublicId !== publicId
+      if (unknown ? noSession && lapsed : truth.kind === "pending" && lapsed) {
         const released = await releaseReservation(ctx, {
           reservationPublicId: publicId,
           status: "expired",
@@ -81,6 +90,7 @@ export async function reconcileJob(
         if (released) result.changed++
         continue
       }
+      if (unknown) continue
       const out = await applyNormalized(ctx, method, { ...truth, eventId: `reconcile:${publicId}` })
       if ((out.kind === "paid" && out.created) || ("changed" in out && out.changed)) {
         result.changed++

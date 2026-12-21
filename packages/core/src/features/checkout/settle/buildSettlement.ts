@@ -125,7 +125,9 @@ export async function buildSettlement(
         THEN ${JSON.stringify({ late, promotionLimitExceeded: true })} ELSE ${JSON.stringify({ late })} END`
     : { late }
   const lang =
-    input.lang ?? sql`(SELECT "default_lang" FROM "channels" WHERE "id" = ${res.channelId})`
+    input.lang ??
+    snap.lang ??
+    sql`(SELECT "default_lang" FROM "channels" WHERE "id" = ${res.channelId})`
   const pay = input.payment
   const insert = guardedInsertStatement(
     orders,

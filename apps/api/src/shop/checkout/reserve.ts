@@ -1,7 +1,7 @@
 import { RpcError, TERMS_CONSENT } from "@openmers/contract"
 import {
+  availableCredit,
   createReservation,
-  getBalance,
   getShopLegalPages,
   issueGuestToken,
   legalPolicyVersionFrom,
@@ -126,8 +126,9 @@ async function place(context: Context, input: Input) {
   }
   let storeCredit: { customerId: number; amount: number } | null = null
   if (input.useStoreCredit && context.customer) {
-    const balance = await getBalance(context.platform, context.customer.id, totals.currency)
-    const amount = Math.min(balance, totals.gross)
+    // credit another open checkout already holds is not available again
+    const free = await availableCredit(context.platform, context.customer.id, totals.currency)
+    const amount = Math.min(free, totals.gross)
     if (amount > 0) storeCredit = { customerId: context.customer.id, amount }
   }
   const now = context.now
@@ -155,6 +156,7 @@ async function place(context: Context, input: Input) {
     consents: Object.fromEntries((input.consents ?? []).map((c) => [c, now])),
     customerNote: input.note ?? null,
     storeCredit,
+    lang: context.ctx.lang,
   })
   // the marketing box only grants; leaving it unticked never withdraws an earlier consent
   if (consentCustomerId && input.consents?.includes(MARKETING_EMAIL_CONSENT)) {
