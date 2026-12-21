@@ -31,6 +31,6 @@ export const consentRoutes = new Hono<RpcEnv>()
   .post("/unsubscribe", shopInput(consent.unsubscribe), async (c) => {
     const context = c.var.rpc
     const { token } = c.req.valid("json")
-    await unsubscribe(context.ctx, context.unsubscribeSigner, token, context.ctx.channel.id)
+    await unsubscribe(context.ctx, context.unsubscribeSigner, token)
     return c.json({ ok: true as const }, 200)
   })

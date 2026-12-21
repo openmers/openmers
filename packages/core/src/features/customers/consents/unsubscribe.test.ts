@@ -64,10 +64,10 @@ describe("unsubscribe", () => {
     await recordConsent(ctxOf(s), { customerId: c.id, granted: true, source: "checkout" })
     const token = await signer.sign(`${c.publicId}@example.com`)
 
-    await unsubscribe(ctxOf(s), signer, token, s.channelId)
-    await unsubscribe(ctxOf(s), signer, token, s.channelId)
-    await unsubscribe(ctxOf(s), signer, "garbage", s.channelId)
-    await unsubscribe(ctxOf(s), signer, await signer.sign("nobody@example.com"), s.channelId)
+    await unsubscribe(ctxOf(s), signer, token)
+    await unsubscribe(ctxOf(s), signer, token)
+    await unsubscribe(ctxOf(s), signer, "garbage")
+    await unsubscribe(ctxOf(s), signer, await signer.sign("nobody@example.com"))
 
     expect(rows(s, c.id)).toEqual([
       { status: "granted", source: "checkout" },
@@ -76,7 +76,7 @@ describe("unsubscribe", () => {
     expect(s.conn.prepare("SELECT count(*) FROM consents").pluck().get()).toBe(2)
   })
 
-  it("deletes the address's back-in-stock subscriptions in the channel without a customer", async () => {
+  it("deletes the address's back-in-stock subscriptions on every channel without a customer", async () => {
     const s = await setup()
     const signer = createUnsubscribeSigner(SECRET)
     seedProducts(s.conn, { channelId: s.channelId, count: 2 })
@@ -103,17 +103,14 @@ describe("unsubscribe", () => {
     const before = subs()
 
     // Unknown address and bad token: nothing changes and nothing throws.
-    await unsubscribe(ctxOf(s), signer, await signer.sign("nobody@example.com"), s.channelId)
-    await unsubscribe(ctxOf(s), signer, "garbage", s.channelId)
+    await unsubscribe(ctxOf(s), signer, await signer.sign("nobody@example.com"))
+    await unsubscribe(ctxOf(s), signer, "garbage")
     expect(subs()).toEqual(before)
 
     const token = await signer.sign("Guest@Example.com")
-    await unsubscribe(ctxOf(s), signer, token, s.channelId)
-    await unsubscribe(ctxOf(s), signer, token, s.channelId)
-    expect(subs()).toEqual([
-      { channel: s.channelId, email: "keep@example.com", n: 2 },
-      { channel: other, email: "guest@example.com", n: 2 },
-    ])
+    await unsubscribe(ctxOf(s), signer, token)
+    await unsubscribe(ctxOf(s), signer, token)
+    expect(subs()).toEqual([{ channel: s.channelId, email: "keep@example.com", n: 2 }])
     expect(s.conn.prepare("SELECT count(*) FROM consents").pluck().get()).toBe(0)
   })
 })

@@ -7,6 +7,7 @@ import { and, eq, isNotNull } from "drizzle-orm"
 import type { JobHandler } from "../../../jobs/types"
 import { errorReason } from "../../../lib/errorReason"
 import type { Platform } from "../../../platform"
+import { canSendMarketing } from "../../customers"
 import type { EmailProvider } from "../ports/email"
 import {
   EXPORT_LINK_TTL_SECONDS,
@@ -51,7 +52,7 @@ async function withExportLink(
 
 /** A hard-bounced customer address (`applyBounce`) gets no further mail; other recipients pass. */
 async function isBounced(p: Pick<Platform, "db">, recipient: string): Promise<boolean> {
-  // same normalization as customers.email_normalized; notify does not import the customers feature
+  // same normalization as customers.email_normalized
   const normalized = recipient.normalize("NFC").trim().toLowerCase()
   const [row] = await p.db
     .select({ id: customers.id })
@@ -94,6 +95,15 @@ export function createDeliveryHandler(options: DeliveryOptions = {}): JobHandler
       .limit(1)
     if (setting && !setting.enabled) return
     if (await isBounced(p, message.recipient)) return
+    // Consent can be withdrawn after enqueue. Back-in-stock answers the shopper's own request and
+    // is not consent-gated.
+    if (
+      definition.marketing &&
+      message.type !== "back_in_stock" &&
+      !(await canSendMarketing(p, message.recipient))
+    ) {
+      return
+    }
 
     const log = {
       type: message.type,

@@ -38,15 +38,12 @@ export function backInStockErasureStatement(
     .toSQL()
 }
 
-/** Marketing unsubscribe: every subscription of the address in the channel goes, guest or not. */
+/** Marketing unsubscribe: every subscription of the address on every channel goes, guest or not. */
 export async function deleteBackInStockByEmail(
   platform: Pick<Platform, "db">,
-  channelId: number,
   email: string,
 ): Promise<void> {
-  await platform.db
-    .delete(subs)
-    .where(and(eq(subs.channelId, channelId), eq(subs.email, normalizeBackInStockEmail(email))))
+  await platform.db.delete(subs).where(eq(subs.email, normalizeBackInStockEmail(email)))
 }
 
 /** The customer's linked subscriptions in one channel for the personal data export, newest first. */
