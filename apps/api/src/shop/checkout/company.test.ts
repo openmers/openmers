@@ -192,13 +192,18 @@ describe("checkout company choice with multiple memberships", () => {
 })
 
 describe("company price list", () => {
-  it("prices a member's cart with the company price list", async () => {
+  // The cart price must be the charged price: only a role that can order gets the contract list,
+  // since reserve binds the order (and prices it) only for such a member.
+  it.each([
+    ["buyer", true],
+    ["admin", true],
+    ["viewer", false],
+    ["approver", false],
+  ])("%s member: contract price %s, cart total equals the order total", async (role, contract) => {
     const h = await commerceHarness(closers)
-    const c = await signedIn(h, "priced@example.com")
-    const customerId = h.one<number>(
-      "SELECT id FROM customers WHERE email = ?",
-      "priced@example.com",
-    )
+    const email = `priced-${role}@example.com`
+    const c = await signedIn(h, email)
+    const customerId = h.one<number>("SELECT id FROM customers WHERE email = ?", email)
     const priceListId = h.run(
       `INSERT INTO price_lists (public_id, name, channel_id, currency, type, priority,
          includes_tax, created_at, updated_at)
@@ -219,26 +224,22 @@ describe("company price list", () => {
       h.clock.now,
       h.clock.now,
     )
-    const companyId = h.run(
-      `INSERT INTO companies (public_id, name, status, price_list_id, version,
-         created_at, updated_at) VALUES ('com_priced', 'Priced Co', 'approved', ?, 0, ?, ?)`,
-      priceListId,
-      h.clock.now,
-      h.clock.now,
-    )
-    h.run(
-      `INSERT INTO company_members (public_id, company_id, customer_id, role, created_at, updated_at)
-       VALUES ('cmb_priced', ?, ?, 'buyer', ?, ?)`,
-      companyId,
-      customerId,
-      h.clock.now,
-      h.clock.now,
-    )
+    const { companyId } = addMembership(h, customerId, "approved", role)
+    h.run("UPDATE companies SET price_list_id = ? WHERE id = ?", priceListId, companyId)
     expect((await c.call("shop/cart/addLine", { variant: h.variant, quantity: 1 })).status).toBe(
       200,
     )
     const got = await c.call("shop/cart/get")
     expect(got.status).toBe(200)
-    expect(got.json.cart.lines[0]).toMatchObject({ unitPrice: 800, amount: 800 })
+    if (contract) expect(got.json.cart.lines[0]).toMatchObject({ unitPrice: 800, amount: 800 })
+    else expect(got.json.cart.lines[0].unitPrice).not.toBe(800)
+    const r = await c.call(
+      "shop/checkout/reserve",
+      { paymentMethod: "cod" },
+      { "idempotency-key": `company-price-${role}` },
+    )
+    expect(r.status).toBe(200)
+    expect(h.one<number | null>("SELECT company_id FROM orders")).toBe(contract ? companyId : null)
+    expect(h.one<number>("SELECT total_gross FROM orders")).toBe(got.json.cart.totals.gross)
   })
 })

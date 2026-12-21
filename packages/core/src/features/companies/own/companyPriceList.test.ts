@@ -54,13 +54,18 @@ function company(
   )
 }
 
-function member(conn: Database.Database, companyId: number, customerId: number): void {
+function member(
+  conn: Database.Database,
+  companyId: number,
+  customerId: number,
+  role = "buyer",
+): void {
   conn
     .prepare(
       `INSERT INTO company_members (public_id, company_id, customer_id, role, created_at, updated_at)
-       VALUES (?, ?, ?, 'buyer', ?, ?)`,
+       VALUES (?, ?, ?, ?, ?, ?)`,
     )
-    .run(`cmb_cpl_${++seq}`, companyId, customerId, NOW, NOW)
+    .run(`cmb_cpl_${++seq}`, companyId, customerId, role, NOW, NOW)
 }
 
 describe("resolveCompanyPriceListId", () => {
@@ -108,5 +113,21 @@ describe("resolveCompanyPriceListId", () => {
 
     expect(await resolveCompanyPriceListId(s.p, { customerId: stranger })).toBeNull()
     expect(await resolveCompanyPriceListId(s.p, { customerId: stranger, companyId })).toBeNull()
+  })
+
+  it("without an explicit id, only a member who can order gets the list (buyer, admin)", async () => {
+    const s = await setup()
+    for (const [role, expected] of [
+      ["buyer", true],
+      ["admin", true],
+      ["viewer", false],
+      ["approver", false],
+    ] as const) {
+      const customerId = customer(s.conn)
+      member(s.conn, company(s.conn, "approved", s.priceListId), customerId, role)
+      expect(await resolveCompanyPriceListId(s.p, { customerId })).toBe(
+        expected ? s.priceListId : null,
+      )
+    }
   })
 })
