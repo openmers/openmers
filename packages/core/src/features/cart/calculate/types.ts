@@ -63,8 +63,8 @@ export type ShippingTotals = {
 export type CartTotals = {
   currency: string
   lines: TotalsLine[]
-  /** Lines without a price (excluded from totals; checkout rejects). */
-  unavailable: { lineId: number; reason: "NO_PRICE" }[]
+  /** Lines without a price or no longer sellable (excluded from totals; checkout rejects). */
+  unavailable: { lineId: number; reason: "NO_PRICE" | "NOT_SELLABLE" }[]
   promotions: PromotionResult[]
   adjustments: Adjustment[]
   shipping: ShippingTotals

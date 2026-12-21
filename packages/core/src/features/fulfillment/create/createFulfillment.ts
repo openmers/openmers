@@ -13,6 +13,7 @@ import { auditActorOf } from "../../customers/account/auditActor"
 import { newPublicId } from "../../ids"
 import { refreshFulfillmentState } from "../../orders"
 import { enqueueStatement } from "../../outbox"
+import { cashOnDelivery } from "../../payments/handlers/cashOnDelivery"
 import { lowStockConfig, StockError, type StockLine } from "../../stock"
 import { getFulfillmentHandler } from "../handlers/registry"
 import { type FulfillmentCtx, FulfillmentError } from "../types"
@@ -48,7 +49,12 @@ type LineRow = {
   fulfilled: number
 }
 
-const FULFILLABLE_PAYMENT = sql`('paid', 'partially_refunded')`
+// Paid orders ship; a cash-on-delivery order ships while `awaiting`, the money comes at delivery.
+// Reads the row aliased `"orders"`, so it fits the read query and the write guard alike.
+const fulfillablePaymentSql = sql`("orders"."payment_status" IN ('paid', 'partially_refunded')
+  OR ("orders"."payment_status" = 'awaiting' AND EXISTS (SELECT 1 FROM "checkout_reservations" r
+    JOIN "payment_methods" m ON m."id" = r."payment_method_id"
+    WHERE r."id" = "orders"."reservation_id" AND m."handler_code" = ${cashOnDelivery.code})))`
 
 /**
  * Shipment creation (10-kargo §2), one `atomic()`: fulfillment + lines, committed stock
@@ -65,7 +71,7 @@ export async function createFulfillment(
     where: sql`"orders"."public_id" = ${input.orderPublicId} AND "orders"."channel_id" = ${ctx.channelId}`,
   }).where
   const [orderRows = [], lineRows = []] = await ctx.platform.batch([
-    sqlStatement(sql`SELECT "orders"."id", "orders"."state", "orders"."payment_status",
+    sqlStatement(sql`SELECT "orders"."id", "orders"."state", ${fulfillablePaymentSql} AS "payable",
         "orders"."reservation_id" FROM "orders" WHERE ${where ?? sql`1 = 1`}`),
     // `variant_id` is the stock row's variant: a bundle line moves its base variant's stock
     sqlStatement(sql`SELECT l."id", l."public_id", l."location_id", l."quantity",
@@ -80,10 +86,7 @@ export async function createFulfillment(
   ])
   const order = orderRows[0]
   if (!order) throw new FulfillmentError("NOT_FOUND", "order not found")
-  if (
-    order.state === "cancelled" ||
-    !["paid", "partially_refunded"].includes(String(order.payment_status))
-  ) {
+  if (order.state === "cancelled" || !Number(order.payable)) {
     throw new FulfillmentError("NOT_FULFILLABLE", "order is not paid or is cancelled")
   }
   const byId = new Map<number, LineRow>()
@@ -96,7 +99,7 @@ export async function createFulfillment(
   const first = requested[0]
   const locationId = input.locationId ?? (first ? (byId.get(first.id)?.location_id ?? null) : null)
   const orderGuard = sql`EXISTS (SELECT 1 FROM "orders" WHERE "id" = ${orderId}
-    AND "state" <> 'cancelled' AND "payment_status" IN ${FULFILLABLE_PAYMENT})`
+    AND "state" <> 'cancelled' AND ${fulfillablePaymentSql})`
   // The shipment row only exists when its stock commit holds and every line still fits, so a
   // shortage or a concurrent shipment of the same lines writes nothing; later writes hang on `won`.
   const holds = commitStockHolds(allocation)

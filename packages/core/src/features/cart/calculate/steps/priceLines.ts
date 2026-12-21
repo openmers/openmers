@@ -17,6 +17,10 @@ export function priceLines(
   const lines: PricedLine[] = []
   const unavailable: CartTotals["unavailable"] = []
   for (const line of data.lines) {
+    if (line.sellable === false) {
+      unavailable.push({ lineId: line.id, reason: "NOT_SELLABLE" })
+      continue
+    }
     const candidates = data.prices.filter((p) => p.variantId === line.variantId)
     const resolved = resolvePrice({
       candidates,

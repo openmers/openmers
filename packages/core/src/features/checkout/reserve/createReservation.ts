@@ -39,7 +39,7 @@ function assertReservable(data: CartData, totals: CartTotals): void {
   if (data.cart.status !== "active") throw new CheckoutError("CART_CHANGED", "cart is not active")
   if (data.lines.length === 0) throw new CheckoutError("INVALID_INPUT", "cart is empty")
   if (totals.unavailable.length > 0)
-    throw new CheckoutError("INVALID_INPUT", "cart has unpriced lines")
+    throw new CheckoutError("INVALID_INPUT", "cart has unavailable lines")
   if (totals.shipping.needsShipping && totals.shipping.methodId === null) {
     throw new CheckoutError("INVALID_INPUT", "shipping method not selected")
   }

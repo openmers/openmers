@@ -59,6 +59,7 @@ function mapLine(r: Record<string, unknown>): CartLineData {
     length: num(r.length),
     width: num(r.width),
     height: num(r.height),
+    sellable: Number(r.sellable) === 1,
   }
 }
 
@@ -91,10 +92,16 @@ export async function loadCartData(
         v."sku",
         coalesce((SELECT json_group_array(cv."collection_id") FROM "collection_variants" cv
           JOIN "collections" c ON c."id" = cv."collection_id"
-          WHERE cv."variant_id" = v."id" AND c."deleted_at" IS NULL), '[]') AS collection_ids
+          WHERE cv."variant_id" = v."id" AND c."deleted_at" IS NULL), '[]') AS collection_ids,
+        (v."deleted_at" IS NULL AND p."deleted_at" IS NULL AND p."status" = 'active'
+          AND EXISTS (SELECT 1 FROM "product_channels" pc
+            WHERE pc."product_id" = p."id" AND pc."channel_id" = k."channel_id")
+          AND EXISTS (SELECT 1 FROM "variant_channels" vc
+            WHERE vc."variant_id" = v."id" AND vc."channel_id" = k."channel_id")) AS sellable
       FROM "cart_lines" l JOIN "product_variants" v ON v."id" = l."variant_id"
       JOIN "products" p ON p."id" = v."product_id"
-      WHERE l."cart_id" = (SELECT "id" FROM "carts" WHERE "public_id" = ${input.cartPublicId})
+      JOIN "carts" k ON k."id" = l."cart_id"
+      WHERE k."public_id" = ${input.cartPublicId}
       ORDER BY l."id"`),
     sqlStatement(sql`SELECT "min_order_amounts", "default_shipping_zone_id", "default_currency" FROM "channels"
       WHERE "id" = (SELECT "channel_id" FROM "carts" WHERE "public_id" = ${input.cartPublicId})`),

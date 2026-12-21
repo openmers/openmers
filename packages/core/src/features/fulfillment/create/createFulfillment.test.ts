@@ -138,6 +138,21 @@ describeOnTargets("createFulfillment", (getDb) => {
     expect(one<number>("SELECT count(*) FROM outbox WHERE event = 'order.fulfilled'")).toBe(1)
   })
 
+  it("ships an awaiting cash-on-delivery order but not an awaiting order of another method", async () => {
+    const { s, ctx, one } = setup()
+    getDb().prepare("UPDATE orders SET payment_status = 'awaiting' WHERE id = ?").run(s.order)
+    const orderPublicId = one<string>("SELECT public_id FROM orders WHERE id = ?", s.order)
+    const ship = () =>
+      createFulfillment(ctx, { orderPublicId, lines: [{ id: s.line, quantity: 1 }] })
+    await expect(ship()).rejects.toMatchObject({ code: "NOT_FULFILLABLE" })
+
+    getDb().prepare("UPDATE payment_methods SET handler_code = 'cashOnDelivery'").run()
+    const { publicId } = await ship()
+    expect(one<string>("SELECT state FROM fulfillments WHERE public_id = ?", publicId)).toBe(
+      "pending",
+    )
+  })
+
   it("rejects a cancelled order", async () => {
     const { s, ctx, one } = setup()
     getDb().prepare("UPDATE orders SET state = 'cancelled' WHERE id = ?").run(s.order)

@@ -49,6 +49,11 @@ export type CartLineData = {
   length: number | null
   width: number | null
   height: number | null
+  /**
+   * `false`: the product is not active, deleted, or not in the cart's channel (`NOT_SELLABLE`).
+   * Absent counts as sellable.
+   */
+  sellable?: boolean
 }
 
 /** Price candidate + the list's tax-inclusive flag (for the tax step). */

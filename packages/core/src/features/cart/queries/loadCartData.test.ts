@@ -43,6 +43,18 @@ function seed(db: Database.Database) {
     NOW,
     NOW,
   )
+  run(
+    "INSERT INTO product_channels (product_id, channel_id, created_at) VALUES (?, ?, ?)",
+    product,
+    channel,
+    NOW,
+  )
+  run(
+    "INSERT INTO variant_channels (variant_id, channel_id, created_at) VALUES (?, ?, ?)",
+    variant,
+    channel,
+    NOW,
+  )
   const collection = run(
     "INSERT INTO collections (public_id, position, created_at, updated_at) VALUES ('col_1', 0, ?, ?)",
     NOW,
