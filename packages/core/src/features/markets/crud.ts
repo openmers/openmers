@@ -1,5 +1,9 @@
 import { markets } from "@openmers/db"
 import { and, asc, eq, ne } from "drizzle-orm"
+import { ANONYMOUS_ACTOR } from "../../ctx"
+import type { AtomicStatement } from "../../platform"
+import { auditStatement } from "../audit"
+import { auditActorOf } from "../customers/account/auditActor"
 import { insertWithPublicId } from "../ids"
 import { pricedVariantCounts } from "./pricedVariants"
 import {
@@ -40,6 +44,36 @@ async function viewOne(ctx: MarketsCtx, row: typeof markets.$inferSelect): Promi
   return view(row, counts.get(row.currency) ?? 0)
 }
 
+function marketAudit(
+  ctx: MarketsCtx,
+  action: string,
+  publicId: string,
+  before?: unknown,
+  after?: unknown,
+): AtomicStatement {
+  return auditStatement(
+    ctx.platform.db,
+    {
+      actor: auditActorOf(ctx.actor ?? ANONYMOUS_ACTOR),
+      action,
+      entityType: "market",
+      entityPublicId: publicId,
+      channelId: ctx.channel.id,
+      before,
+      after,
+      requestId: ctx.requestId,
+    },
+    ctx.now,
+  )
+}
+
+function summary(
+  row: Pick<typeof markets.$inferSelect, "name" | "currency" | "lang" | "enabled" | "position">,
+) {
+  const { name, currency, lang, enabled, position } = row
+  return { name, currency, lang, enabled, position }
+}
+
 function isUnique(error: unknown): boolean {
   return error instanceof Error && /UNIQUE constraint failed/i.test(error.message)
 }
@@ -68,6 +102,13 @@ export async function createMarket(ctx: MarketsCtx, input: MarketInput): Promise
     publicId = await insertWithPublicId(
       ctx.platform,
       (generated) => [
+        marketAudit(ctx, "markets:create", generated, undefined, {
+          name,
+          currency: input.currency,
+          lang: input.lang,
+          enabled: input.enabled ?? true,
+          position: input.position ?? 0,
+        }),
         ctx.platform.db
           .insert(markets)
           .values({
@@ -132,17 +173,21 @@ export async function updateMarket(
     if (clash) throw new MarketError("MARKET_CONFLICT", "a market with this name exists")
   }
   try {
-    await ctx.platform.db
-      .update(markets)
-      .set({
-        name,
-        currency: patch.currency ?? current.currency,
-        lang: patch.lang ?? current.lang,
-        enabled: patch.enabled ?? current.enabled,
-        position: patch.position ?? current.position,
-        updatedAt: ctx.now,
-      })
-      .where(eq(markets.id, current.id))
+    const next = {
+      name,
+      currency: patch.currency ?? current.currency,
+      lang: patch.lang ?? current.lang,
+      enabled: patch.enabled ?? current.enabled,
+      position: patch.position ?? current.position,
+    }
+    await ctx.platform.atomic([
+      marketAudit(ctx, "markets:update", id, summary(current), next),
+      ctx.platform.db
+        .update(markets)
+        .set({ ...next, updatedAt: ctx.now })
+        .where(eq(markets.id, current.id))
+        .toSQL(),
+    ])
   } catch (error) {
     if (isUnique(error)) throw new MarketError("MARKET_CONFLICT", "a market with this name exists")
     throw error
@@ -152,5 +197,8 @@ export async function updateMarket(
 
 export async function deleteMarket(ctx: MarketsCtx, id: string): Promise<void> {
   const current = await find(ctx, id)
-  await ctx.platform.db.delete(markets).where(eq(markets.id, current.id))
+  await ctx.platform.atomic([
+    marketAudit(ctx, "markets:delete", id, summary(current)),
+    ctx.platform.db.delete(markets).where(eq(markets.id, current.id)).toSQL(),
+  ])
 }

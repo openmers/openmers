@@ -52,7 +52,9 @@ export const campaignsRoutes = new Hono<RpcEnv>()
   })
   .post("/delete", remove.guard, remove.input, async (c) => {
     assertGlobalAccess(c.var.rpc, shape.delete)
-    await deleteCampaign(c.var.rpc.platform, c.req.valid("json").publicId)
+    const { ctx, now } = c.var.rpc
+    const audit = { actor: ctx.actor, requestId: ctx.requestId }
+    await deleteCampaign(c.var.rpc.platform, c.req.valid("json").publicId, { ...audit, now })
     return c.json({ ok: true as const }, 200)
   })
   .post("/duplicate", duplicate.guard, duplicate.input, async (c) => {
@@ -64,8 +66,10 @@ export const campaignsRoutes = new Hono<RpcEnv>()
   })
   .post("/queue", queue.guard, queue.input, async (c) => {
     assertGlobalAccess(c.var.rpc, shape.queue)
+    const { ctx, now } = c.var.rpc
+    const audit = { actor: ctx.actor, requestId: ctx.requestId }
     return c.json(
-      await queueCampaign(c.var.rpc.platform, c.req.valid("json").publicId, c.var.rpc.now),
+      await queueCampaign(c.var.rpc.platform, c.req.valid("json").publicId, now, audit),
       200,
     )
   })

@@ -1,6 +1,8 @@
 import { emailCampaigns } from "@openmers/db"
-import { and, eq } from "drizzle-orm"
+import { and, eq, sql } from "drizzle-orm"
+import { sqlStatement } from "../../platform"
 import { newPublicId, PUBLIC_ID_PREFIXES } from "../ids"
+import { type CampaignAuditInfo, campaignAuditStatement } from "./audit"
 import { toCampaignView } from "./read"
 import {
   CAMPAIGN_LIMITS,
@@ -101,8 +103,9 @@ export async function duplicateCampaign(
 }
 
 export async function deleteCampaign(
-  p: Pick<EmailCampaignPlatform, "db">,
+  p: Pick<EmailCampaignPlatform, "atomic" | "db">,
   publicId: string,
+  audit?: CampaignAuditInfo & { now?: number },
 ): Promise<void> {
   const [existing] = await p.db
     .select()
@@ -112,7 +115,23 @@ export async function deleteCampaign(
   if (!existing) throw new EmailCampaignError("NOT_FOUND", "campaign not found")
   if (existing.status !== "draft")
     throw new EmailCampaignError("INVALID_STATE", "only draft campaigns can be deleted")
-  await p.db
-    .delete(emailCampaigns)
-    .where(and(eq(emailCampaigns.id, existing.id), eq(emailCampaigns.status, "draft")))
+  const draft = sql`EXISTS (SELECT 1 FROM ${emailCampaigns}
+    WHERE ${emailCampaigns.id} = ${existing.id} AND ${emailCampaigns.status} = 'draft')`
+  await p.atomic([
+    campaignAuditStatement(
+      p.db,
+      audit,
+      {
+        action: "emailCampaigns:delete",
+        publicId,
+        before: { name: existing.name, status: existing.status },
+      },
+      audit?.now ?? Date.now(),
+      draft,
+    ),
+    sqlStatement(
+      sql`DELETE FROM ${emailCampaigns} WHERE ${emailCampaigns.id} = ${existing.id}
+        AND ${emailCampaigns.status} = 'draft'`,
+    ),
+  ])
 }

@@ -2,6 +2,7 @@ import { emailCampaigns } from "@openmers/db"
 import { eq, sql } from "drizzle-orm"
 import { type Platform, sqlStatement } from "../../platform"
 import { enqueueStatement } from "../outbox"
+import { type CampaignAuditInfo, campaignAuditStatement } from "./audit"
 import { deliveryCountsByCampaign, toCampaignView } from "./read"
 import { listCampaignRecipientEmails } from "./recipients"
 import { EmailCampaignError, type EmailCampaignView } from "./types"
@@ -18,6 +19,7 @@ export async function queueCampaign(
   p: Pick<Platform, "atomic" | "db">,
   publicId: string,
   now: number,
+  audit?: CampaignAuditInfo,
 ): Promise<QueueCampaignResult> {
   const [campaign] = await p.db
     .select()
@@ -49,6 +51,18 @@ export async function queueCampaign(
     await p.atomic(statements.slice(i, i + 200))
   }
   await p.atomic([
+    campaignAuditStatement(
+      p.db,
+      audit,
+      {
+        action: "emailCampaigns:queue",
+        publicId: campaign.publicId,
+        before: { status: "draft" },
+        after: { status: "queued", recipientCount: recipients.length },
+      },
+      now,
+      sql`EXISTS (SELECT 1 FROM ${emailCampaigns} WHERE ${emailCampaigns.id} = ${campaign.id} AND ${emailCampaigns.status} = 'draft')`,
+    ),
     sqlStatement(
       sql`UPDATE ${emailCampaigns} SET status = 'queued', recipient_count = ${recipients.length},
           updated_at = ${now}

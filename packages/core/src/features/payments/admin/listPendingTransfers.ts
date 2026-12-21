@@ -47,7 +47,8 @@ export async function listPendingTransfers(
         "order"."number", "checkout_reservations"."expires_at",
         "checkout_reservations"."created_at",
         json_extract("checkout_reservations"."snapshot", '$.email') AS "email",
-        json_extract("checkout_reservations"."snapshot", '$.totals.gross') AS "amount",
+        json_extract("checkout_reservations"."snapshot", '$.totals.gross') AS "gross",
+        json_extract("checkout_reservations"."snapshot", '$.storeCredit.amount') AS "credit",
         json_extract("checkout_reservations"."snapshot", '$.currency') AS "currency"
       FROM "checkout_reservations"
       LEFT JOIN "orders" AS "order" ON "order"."reservation_id" = "checkout_reservations"."id"
@@ -64,7 +65,8 @@ export async function listPendingTransfers(
     orderId: row.order_public_id == null ? null : String(row.order_public_id),
     number: row.number == null ? null : String(row.number),
     email: row.email == null ? null : String(row.email),
-    amount: Number(row.amount),
+    // what the customer still transfers, matching the amount confirm settles
+    amount: Math.max(0, Number(row.gross) - Math.max(0, Number(row.credit ?? 0))),
     currency: String(row.currency),
     created: Number(row.created_at),
     expires: Number(row.expires_at),

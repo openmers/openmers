@@ -51,7 +51,7 @@ export const adminGiftCardsVoid = adminProcedure("customers:write")
   .meta(
     agentTool({
       name: "gift_cards_void",
-      risk: "write",
+      risk: "destructive",
       summary: "Void an active gift card so it can no longer be redeemed.",
     }),
   )

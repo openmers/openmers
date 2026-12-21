@@ -4,6 +4,7 @@ import { auditStatement } from "../../audit"
 // direct file imports: checkout's index pulls in reconciliation, which imports payments
 import { type SettleResult, settle } from "../../checkout/settle/settle"
 import { parseSnapshot } from "../../checkout/settle/snapshot"
+import { dueAfterCredit } from "../../checkout/settle/storeCredit"
 import { auditActorOf } from "../../customers/account/auditActor"
 import type { PaymentMethod } from "../registry/paymentMethods"
 import { PaymentError } from "../types"
@@ -13,8 +14,8 @@ type MethodOf = (methodId: number) => Pick<PaymentMethod, "handler"> | undefined
 
 /**
  * Admin marks a bank transfer as received (06 §9): settles the pending reservation with a
- * `settled` payment of the reserved total through the shared `settle()`. Idempotent: a second
- * call (or a concurrent one) gets the same order and writes nothing; only the call that created
+ * `settled` payment of the reserved total less applied store credit through the shared `settle()`.
+ * Idempotent: a second call (or a concurrent one) gets the same order and writes nothing; only the call that created
  * the order is audited. An already expired reservation takes the late path (stock exception).
  */
 export async function confirmBankTransfer(
@@ -33,14 +34,14 @@ export async function confirmBankTransfer(
     throw new PaymentError("NOT_SUPPORTED", "not a manual transfer method")
   }
   const snap = parseSnapshot(row.snapshot)
+  const amount = dueAfterCredit(snap)
+  // nothing due after store credit: place without a payment row, like checkout does
   const result = await settle(ctx, {
     reservationPublicId: input.reservationPublicId,
-    payment: {
-      amount: snap.totals.gross,
-      currency: snap.currency,
-      reference: null,
-      state: "settled",
-    },
+    payment:
+      amount > 0
+        ? { amount, currency: snap.currency, reference: null, state: "settled" }
+        : undefined,
   })
   if (result.created) {
     await ctx.platform.atomic([
@@ -52,7 +53,7 @@ export async function confirmBankTransfer(
           entityType: "order",
           entityPublicId: result.orderPublicId,
           channelId: ctx.channelId,
-          after: { reservation: input.reservationPublicId, amount: snap.totals.gross },
+          after: { reservation: input.reservationPublicId, amount },
           requestId: ctx.requestId,
         },
         ctx.now,

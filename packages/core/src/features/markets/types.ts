@@ -1,3 +1,4 @@
+import type { CtxActor } from "../../ctx"
 import type { Ctx } from "../../ctx/types"
 import { DomainError, registerDomainStatus } from "../../errors"
 
@@ -34,4 +35,7 @@ export type MarketView = {
   pricedVariantCount: number
 }
 
-export type MarketsCtx = Pick<Ctx, "platform" | "channel" | "now" | "requestId">
+export type MarketsCtx = Pick<Ctx, "platform" | "channel" | "now" | "requestId"> & {
+  /** Absent for internal callers; audited as the system then. */
+  actor?: CtxActor
+}

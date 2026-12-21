@@ -84,7 +84,7 @@ export const adminAgentsCreate = adminProcedure("agent:use")
   .meta(
     agentTool({
       name: "agents_create",
-      risk: "write",
+      risk: "destructive",
       summary: "Create a custom agent or an agent from a template key in the current channel.",
     }),
   )
@@ -107,7 +107,7 @@ export const adminAgentsUpdate = adminProcedure("agent:use")
   .meta(
     agentTool({
       name: "agents_update",
-      risk: "write",
+      risk: "destructive",
       summary:
         "Change an agent's name, instructions, trigger fields, allowed tools or enabled state.",
     }),
