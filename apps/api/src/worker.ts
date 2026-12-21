@@ -6,6 +6,7 @@ import {
   createNotifyHandlers,
   createReportHandlers,
   createReturnRefundHandler,
+  createUnsubscribeSigner,
   defineHandlers,
   getSettingsVersion,
   type JobHandlers,
@@ -27,6 +28,7 @@ import {
 } from "./platform/cloudflare"
 import { createEdgeCache, type EdgeCacheStorage } from "./platform/cloudflare/edgeCache"
 import { r2Storage } from "./platform/cloudflare/r2"
+import { resendConfigFromEnv } from "./platform/resendEmail"
 import type { ServedStorage } from "./platform/storageLinks"
 import { readBookmark, withBookmark } from "./worker/bookmark"
 import { createDohResolver } from "./worker/doh"
@@ -59,15 +61,22 @@ export type RequestContext = { waitUntil(promise: Promise<unknown>): void }
 /** The Workers global Cache API shape this entry point reads (`caches.default`). */
 type CachesLike = { default?: EdgeCacheStorage }
 
+const emailConfig = (config: WorkerConfig) =>
+  resendConfigFromEnv(config, (message) => new WorkerConfigError(message))
+
 function jobHandlers(
   runtime: ReturnType<typeof agentRuntimeFromEnv>,
   commerce: ReturnType<typeof createCommerceConfig>,
+  config: WorkerConfig,
 ): JobHandlers {
+  const notify = emailConfig(config)
   return composeJobHandlers(
     agentEventHandlers(runtime, commerce),
     catalogIndexHandlers,
-    // SMTP is Node-only for now; the Worker keeps skipping e-mail (no provider).
-    createNotifyHandlers(),
+    createNotifyHandlers({
+      ...notify,
+      unsubscribe: createUnsubscribeSigner(config.OPENMERS_AUTH_SECRET),
+    }),
     createReportHandlers(),
     unconsumedEventHandlers,
     defineHandlers({
@@ -156,6 +165,7 @@ async function handleRequest(
       authSecret: config.OPENMERS_AUTH_SECRET,
       publicUrl: config.OPENMERS_PUBLIC_URL,
       externalTax: httpExternalTaxPort(config),
+      notify: emailConfig(config),
       edge: cache
         ? {
             cache: createEdgeCache(cache),
@@ -185,7 +195,7 @@ async function tick(kind: "scheduled" | "queue", env: WorkerEnv, now: number): P
     } catch (error) {
       logError(`${kind} agent tick failed`, error)
     }
-    const counters = await runOutboxOnce(platform, jobHandlers(runtime, commerce), {
+    const counters = await runOutboxOnce(platform, jobHandlers(runtime, commerce, config), {
       now,
       limit: 20,
     })

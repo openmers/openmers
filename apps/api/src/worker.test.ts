@@ -1,5 +1,5 @@
 import { openTestDb } from "@openmers/test-utils"
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import { createFakeD1, type FakeD1 } from "./platform/cloudflare/fakeD1"
 import * as entry from "./worker"
 import worker, { type WorkerEnv } from "./worker"
@@ -121,6 +121,36 @@ describe("worker entry point", () => {
       .prepare("SELECT status FROM outbox WHERE public_id = ?")
       .get("evt_0000000001") as { status: string }
     expect(row.status).toBe("sent")
+  })
+
+  it("sends queued e-mail through Resend when its key and sender are set", async () => {
+    const d1 = migratedD1()
+    d1.sqlite
+      .prepare(
+        `INSERT INTO outbox (public_id, kind, event, payload, status, priority, next_attempt_at,
+           created_at, updated_at) VALUES (?, 'notify', 'customer.password_reset', ?, 'pending', 0, 0, ?, ?)`,
+      )
+      .run(
+        "evt_0000000002",
+        JSON.stringify({ email: "ada@example.com", token: "t0", url: "https://shop.test/reset" }),
+        NOW,
+        NOW,
+      )
+    const send = vi.fn(async (_url: string, _init: RequestInit) => Response.json({ id: "mail_1" }))
+    vi.stubGlobal("fetch", send)
+    const mail = { OPENMERS_RESEND_API_KEY: "re_test", OPENMERS_EMAIL_FROM: "shop@example.com" }
+    await worker.queue({ messages: [{}] }, env(mail))
+    vi.unstubAllGlobals()
+
+    expect(send).toHaveBeenCalledOnce()
+    expect(send.mock.calls[0]?.[0]).toBe("https://api.resend.com/emails")
+    expect(JSON.parse(String(send.mock.calls[0]?.[1].body))).toMatchObject({
+      from: "shop@example.com",
+      to: ["ada@example.com"],
+    })
+    expect(d1.sqlite.prepare("SELECT status, provider_id FROM notification_log").all()).toEqual([
+      { status: "sent", provider_id: "mail_1" },
+    ])
   })
 
   it("runs one maintenance tick from the scheduled handler", async () => {

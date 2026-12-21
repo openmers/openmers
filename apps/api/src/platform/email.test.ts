@@ -17,6 +17,16 @@ describe("emailConfigFromEnv", () => {
     ).toThrow(/OPENMERS_EMAIL_FROM/)
   })
 
+  it("uses Resend when its key is set and refuses two providers", () => {
+    const from = "no-reply@example.com"
+    const key = { OPENMERS_RESEND_API_KEY: "re_test" }
+    expect(emailConfigFromEnv({ ...key, OPENMERS_EMAIL_FROM: from })?.from).toBe(from)
+    expect(() => emailConfigFromEnv(key)).toThrow(/OPENMERS_EMAIL_FROM/)
+    expect(() =>
+      emailConfigFromEnv({ ...key, OPENMERS_EMAIL_FROM: from, OPENMERS_SMTP_URL: "smtp://h" }),
+    ).toThrow(/only one/)
+  })
+
   it("rejects a bad url without echoing the value", () => {
     const url = "https://user:secret-pass@mail.example.com"
     let error: unknown

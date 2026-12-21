@@ -162,6 +162,9 @@ importers:
       '@hono/zod-validator':
         specifier: 0.9.1
         version: 0.9.1(hono@5.0.0)(zod@4.6.7)
+      '@openmers/builtin-email-resend':
+        specifier: workspace:*
+        version: link:../../packages/modules/email-resend
       '@openmers/builtin-email-smtp':
         specifier: workspace:*
         version: link:../../packages/modules/email-smtp
@@ -341,7 +344,11 @@ importers:
         specifier: 0.31.11
         version: 0.31.11
 
-  packages/modules/email-resend: {}
+  packages/modules/email-resend:
+    dependencies:
+      '@openmers/core':
+        specifier: workspace:*
+        version: link:../../core
 
   packages/modules/email-smtp:
     dependencies:
