@@ -73,18 +73,19 @@ describeOnTargets("admin users", (getDb) => {
 
     await grant(viewer.publicId, "chn_second")
     for (const denied of [
-      grant(viewer.publicId, "chn_main"),
-      grant(viewer.publicId, null),
-      grant(writer.publicId, "chn_second"),
-      grant(
-        s.db
-          .prepare("SELECT public_id FROM roles WHERE code = 'SuperAdmin'")
-          .pluck()
-          .get() as string,
-        "chn_second",
-      ),
+      () => grant(viewer.publicId, "chn_main"),
+      () => grant(viewer.publicId, null),
+      () => grant(writer.publicId, "chn_second"),
+      () =>
+        grant(
+          s.db
+            .prepare("SELECT public_id FROM roles WHERE code = 'SuperAdmin'")
+            .pluck()
+            .get() as string,
+          "chn_second",
+        ),
     ]) {
-      await expect(denied).rejects.toMatchObject({ code: "FORBIDDEN" })
+      await expect(denied()).rejects.toMatchObject({ code: "FORBIDDEN" })
     }
     // Nor can they take away the owner's SuperAdmin or suspend the owner.
     const owner = (await listAdmins(s.p))[0]

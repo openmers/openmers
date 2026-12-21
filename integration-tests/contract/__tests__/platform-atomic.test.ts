@@ -1,14 +1,22 @@
 import type { AtomicStatement } from "@openmers/core"
 import { settings } from "@openmers/db"
-import { expectExactlyOneWinner, openTestDb, type TestDbFile } from "@openmers/test-utils"
+import {
+  d1BindingOf,
+  describeOnTargets,
+  describeRaceOnTargets,
+  expectExactlyOneWinner,
+  openTestDb,
+} from "@openmers/test-utils"
 import type Database from "better-sqlite3"
 import { and, eq } from "drizzle-orm"
 import { drizzle } from "drizzle-orm/better-sqlite3"
-import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { describe, expect, it } from "vitest"
+import { d1Atomic } from "../../../apps/api/src/platform/cloudflare/atomic"
+import type { D1Binding } from "../../../apps/api/src/platform/cloudflare/bindings"
 import { nodeAtomic } from "../../../apps/api/src/platform/node/atomic"
 import { openNodeSqlite } from "../../../apps/api/src/platform/node/sqlite"
 
-// Platform `atomic()` contract (01-platform-arayuzu §1). Target: SQLite; D1 (Miniflare) later.
+// Platform `atomic()` contract (01-platform-arayuzu §1). Targets: SQLite and D1.
 // Statements are built with Drizzle `toSQL()`: the agreed AtomicStatement shape.
 
 const qb = (conn: Database.Database) => drizzle(conn)
@@ -30,15 +38,16 @@ const swapSetting = (conn: Database.Database, key: string, from: unknown, to: un
 const settingValue = (conn: Database.Database, key: string) =>
   qb(conn).select().from(settings).where(eq(settings.key, key)).get()?.value
 
-describe("[sqlite] platform atomic()", () => {
-  let conn: Database.Database
-  beforeEach(() => {
-    conn = openTestDb()
-  })
-  afterEach(() => conn.close())
+/** The production adapter of the target the handle belongs to. */
+const atomicOf = (conn: Database.Database) => {
+  const binding = d1BindingOf(conn)
+  return binding ? d1Atomic(binding as D1Binding) : nodeAtomic(conn)
+}
 
+describeOnTargets("platform atomic()", (getDb) => {
   it("when the second statement fails, the row written by the first does not remain", async () => {
-    const atomic = nodeAtomic(conn)
+    const conn = getDb()
+    const atomic = atomicOf(conn)
     // an empty key violates settings_key_ck
     await expect(
       atomic([insertSetting(conn, "a", 1), insertSetting(conn, "", 2)]),
@@ -47,7 +56,8 @@ describe("[sqlite] platform atomic()", () => {
   })
 
   it("a statement whose condition does not hold returns 0; result length equals statement count", async () => {
-    const atomic = nodeAtomic(conn)
+    const conn = getDb()
+    const atomic = atomicOf(conn)
     const result = await atomic([
       insertSetting(conn, "k", "a"),
       swapSetting(conn, "k", "a", "b"),
@@ -58,23 +68,18 @@ describe("[sqlite] platform atomic()", () => {
   })
 
   it("an empty statement array returns an empty result", async () => {
-    expect(await nodeAtomic(conn)([])).toEqual([])
+    expect(await atomicOf(getDb())([])).toEqual([])
   })
 })
 
-describe("[sqlite] platform atomic() race between two connections", () => {
-  let file: TestDbFile
-  beforeEach(() => {
-    file = openTestDb({ file: true })
-  })
-  afterEach(() => file.close())
-
+describeRaceOnTargets("platform atomic() race between two clients", (open) => {
   it("exactly one winner on the same conditional UPDATE", async () => {
+    const file = await open()
     const [c1, c2] = [file.connect(), file.connect()]
-    await nodeAtomic(c1)([insertSetting(c1, "token", "t0")])
+    await atomicOf(c1)([insertSetting(c1, "token", "t0")])
 
     const claim = async (conn: Database.Database, to: string) => {
-      const [n] = await nodeAtomic(conn)([swapSetting(conn, "token", "t0", to)])
+      const [n] = await atomicOf(conn)([swapSetting(conn, "token", "t0", to)])
       if (n !== 1) throw Object.assign(new Error("kaybetti"), { code: "CONFLICT" })
       return to
     }
@@ -83,6 +88,7 @@ describe("[sqlite] platform atomic() race between two connections", () => {
       "CONFLICT",
     )
     expect(settingValue(c2, "token")).toBe(winner)
+    file.close()
   })
 })
 

@@ -1,16 +1,16 @@
 import { addLine } from "@openmers/core"
-import { expectExactlyOneWinner, openTestDb } from "@openmers/test-utils"
-import { describe, expect, it } from "vitest"
+import { describeRaceOnTargets, expectExactlyOneWinner } from "@openmers/test-utils"
+import { expect, it } from "vitest"
 import { sqlitePlatform } from "../../../../packages/core/src/features/__testing__/sqlitePlatform"
 import { NOW } from "../catalog/helpers"
 import { level } from "../stock/helpers"
 import { reserveCart, seedCheckout } from "./helpers"
 
-// 05-sepet §8: file database, two independent connections (two requests). Correctness lives in
+// 05-sepet §8: two clients of one database (two requests). Correctness lives in
 // the conditional write.
-describe("[sqlite] checkout race", () => {
+describeRaceOnTargets("checkout race", (open) => {
   const race = async (stock: number, coupons: string[], couponLimit: number | null) => {
-    const file = openTestDb({ file: true })
+    const file = await open()
     const s = await seedCheckout(file.connect(), { a: stock, b: 0 })
     if (couponLimit !== null) s.coupon("LAST", couponLimit)
     const carts = [s.cart(coupons), s.cart(coupons)]

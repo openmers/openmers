@@ -51,11 +51,11 @@ describeOnTargets("admin roles", (getDb) => {
     const s = await accessHarness(getDb())
     const publicId = superAdminId(s)
     for (const call of [
-      updateRole(s.owner, { publicId, patch: { name: "Root" } }),
-      deleteRole(s.owner, { publicId }),
-      setRolePermissions(s.owner, { publicId, permissions: ["orders:read"] }),
+      () => updateRole(s.owner, { publicId, patch: { name: "Root" } }),
+      () => deleteRole(s.owner, { publicId }),
+      () => setRolePermissions(s.owner, { publicId, permissions: ["orders:read"] }),
     ]) {
-      await expect(call).rejects.toMatchObject({ code: "SYSTEM_ROLE" })
+      await expect(call()).rejects.toMatchObject({ code: "SYSTEM_ROLE" })
     }
   })
 

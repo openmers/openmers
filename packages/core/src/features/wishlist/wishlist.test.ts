@@ -42,11 +42,11 @@ describeOnTargets("wishlist core", (getDb) => {
     expect(await getWishlistSettings(s.platform.db)).toEqual({ enabled: false })
     const productId = s.products[0]?.publicId as string
     for (const call of [
-      listWishlist(s.platform, s.owner),
-      addToWishlist(s.platform, s.owner, { productId }, NOW),
-      removeFromWishlist(s.platform, s.owner, { productId }),
+      () => listWishlist(s.platform, s.owner),
+      () => addToWishlist(s.platform, s.owner, { productId }, NOW),
+      () => removeFromWishlist(s.platform, s.owner, { productId }),
     ]) {
-      await expect(call).rejects.toMatchObject({ code: "APP_DISABLED", status: 404 })
+      await expect(call()).rejects.toMatchObject({ code: "APP_DISABLED", status: 404 })
     }
     expect(await setWishlistEnabled(s.platform, true, NOW, admin)).toEqual({ enabled: true })
     expect(await getWishlistSettings(s.platform.db)).toEqual({ enabled: true })

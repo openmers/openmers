@@ -1,6 +1,6 @@
 import { CheckoutError, numberPeriod, orderNumber, type SettleResult } from "@openmers/core"
-import { expectExactlyOneWinner, openTestDb } from "@openmers/test-utils"
-import { describe, expect, it } from "vitest"
+import { describeRaceOnTargets, expectExactlyOneWinner } from "@openmers/test-utils"
+import { expect, it } from "vitest"
 import { sqlitePlatform } from "../../../../packages/core/src/features/__testing__/sqlitePlatform"
 import { NOW } from "../catalog/helpers"
 import { count } from "../stock/helpers"
@@ -14,9 +14,9 @@ const winnerOnly = (r: SettleResult) => {
   return r
 }
 
-describe("[sqlite] settlement race", () => {
+describeRaceOnTargets("settlement race", (open) => {
   it("two parallel settlements of one reservation: one winner, one order, one number", async () => {
-    const file = openTestDb({ file: true })
+    const file = await open()
     try {
       const s = await seedSettle(file.connect(), { a: 5, b: 0 })
       const r = await s.reserve()
@@ -38,7 +38,7 @@ describe("[sqlite] settlement race", () => {
   })
 
   it("parallel settlements of different reservations get distinct gapless numbers", async () => {
-    const file = openTestDb({ file: true })
+    const file = await open()
     try {
       const s = await seedSettle(file.connect(), { a: 10, b: 0 })
       const rs = [await s.reserve(), await s.reserve(), await s.reserve()]

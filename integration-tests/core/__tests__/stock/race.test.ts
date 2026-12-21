@@ -1,13 +1,13 @@
 import { adjustStock, reserveStock } from "@openmers/core"
-import { expectExactlyOneWinner, openTestDb } from "@openmers/test-utils"
-import { describe, expect, it } from "vitest"
+import { describeRaceOnTargets, expectExactlyOneWinner } from "@openmers/test-utils"
+import { expect, it } from "vitest"
 import { sqlitePlatform } from "../../../../packages/core/src/features/__testing__/sqlitePlatform"
 import { level, seedStock } from "./helpers"
 
-// Race: file database, two independent connections (two requests). Correctness lies in the conditional write.
-describe("[sqlite] stock race", () => {
+// Race: two clients of one database (two requests). Correctness lies in the conditional write.
+describeRaceOnTargets("stock race", (open) => {
   it("two connections reserve the last unit at once: exactly one winner, reserved 1", async () => {
-    const file = openTestDb({ file: true })
+    const file = await open()
     try {
       const s = await seedStock(file.connect())
       await adjustStock(s.ctx, {

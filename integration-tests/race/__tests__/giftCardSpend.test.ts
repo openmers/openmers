@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { expect, it } from "vitest"
 import {
   addLine,
   CheckoutError,
@@ -11,8 +11,8 @@ import {
 import { sqlitePlatform } from "../../../packages/core/src/features/__testing__/sqlitePlatform"
 import {
   createAdminUser,
+  describeRaceOnTargets,
   expectExactlyOneWinner,
-  openTestDb,
 } from "../../../packages/test-utils/src"
 import { NOW } from "../../core/__tests__/catalog/helpers"
 import { prepareCheckout } from "../../core/__tests__/checkout/helpers"
@@ -26,9 +26,9 @@ const winnerOnly = (r: SettleResult) => {
   return r
 }
 
-describe("[sqlite] gift card balance race", () => {
+describeRaceOnTargets("gift card balance race", (open) => {
   it("two settlements spending one gift card's credit: one order, balance never negative", async () => {
-    const file = openTestDb({ file: true })
+    const file = await open()
     try {
       const conn = file.connect()
       const s = await seedSettle(conn, { a: 5, b: 0 })

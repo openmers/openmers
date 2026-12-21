@@ -15,7 +15,7 @@ export type TestDbFile = {
 // Migrations are applied once per test file; tests open a copy of this buffer.
 let template: Buffer | undefined
 
-function migratedTemplate(): Buffer {
+export function migratedTemplate(): Buffer {
   if (!template) {
     const db = openMigratedDb()
     try {

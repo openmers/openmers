@@ -5,6 +5,7 @@
   "packageManager": "pnpm@10.34.9",
   "scripts": {
     "build": "pnpm -r --if-present build",
+    "build:cloudflare": "sh scripts/build-cloudflare.sh",
     "bundle-size": "sh scripts/bundle-size.sh",
     "check:bundle": "sh scripts/bundle-size.sh",
     "test": "vitest run --passWithNoTests",
@@ -15,7 +16,9 @@
     "check:deps": "node scripts/check-feature-deps.selftest.mjs && node scripts/check-feature-deps.mjs",
     "check:admin-ui": "node scripts/check-admin-ui.selftest.mjs && node scripts/check-admin-ui.mjs",
     "typecheck": "sh scripts/typecheck.sh",
-    "verify": "pnpm lint && pnpm check:size && pnpm check:migrations && pnpm check:deps && pnpm check:admin-ui && pnpm typecheck && pnpm test && pnpm build && pnpm --filter @openmers/ui size-check",
+    "verify": "pnpm verify:static && pnpm test",
+    "verify:static": "pnpm lint && pnpm check:size && pnpm check:migrations && pnpm check:deps && pnpm check:admin-ui && pnpm typecheck && pnpm build && pnpm --filter @openmers/ui size-check",
+    "dev:cloudflare": "sh scripts/dev-cloudflare.sh",
     "test:e2e": "e2e run",
     "backup:verify": "sh scripts/backup-verify.sh"
   },
@@ -51,6 +54,7 @@
     "tailwindcss": "^4.3.5",
     "typescript": "7.0.2",
     "vite": "^8.3.8",
-    "vitest": "5.1.0"
+    "vitest": "5.1.0",
+    "wrangler": "4.176.2"
   }
 }
