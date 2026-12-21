@@ -101,6 +101,43 @@ describeOnTargets("createFulfillment", (getDb) => {
     expect(one<number>("SELECT on_hand FROM stock_levels WHERE variant_id = ?", s.variant)).toBe(1)
   })
 
+  it("lets only one of two racing creates ship the same remaining quantity", async () => {
+    const { s, ctx, one } = setup()
+    // Other orders' reservations keep the channel-wide stock guard passing for both.
+    getDb().prepare("UPDATE stock_levels SET reserved = 10 WHERE variant_id = ?").run(s.variant)
+    const orderPublicId = one<string>("SELECT public_id FROM orders WHERE id = ?", s.order)
+    // Neither write runs until both creates have read, as two concurrent requests would.
+    let writers = 0
+    let release = () => {}
+    const bothRead = new Promise<void>((r) => {
+      release = r
+    })
+    const platform = {
+      ...ctx.platform,
+      atomic: async (...args: Parameters<typeof ctx.platform.atomic>) => {
+        if (++writers === 2) release()
+        await bothRead
+        return ctx.platform.atomic(...args)
+      },
+    }
+    const create = () =>
+      createFulfillment(
+        { ...ctx, platform },
+        { orderPublicId, lines: [{ id: s.line, quantity: 3 }] },
+      )
+    const results = await Promise.allSettled([create(), create()])
+
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1)
+    expect(results.find((r) => r.status === "rejected")).toMatchObject({
+      reason: { code: "CONFLICT" },
+    })
+    expect(one<number>("SELECT count(*) FROM fulfillments")).toBe(1)
+    expect(one<number>("SELECT sum(quantity) FROM fulfillment_lines")).toBe(3)
+    expect(one<number>("SELECT on_hand FROM stock_levels WHERE variant_id = ?", s.variant)).toBe(7)
+    expect(one<number>("SELECT reserved FROM stock_levels WHERE variant_id = ?", s.variant)).toBe(7)
+    expect(one<number>("SELECT count(*) FROM outbox WHERE event = 'order.fulfilled'")).toBe(1)
+  })
+
   it("rejects a cancelled order", async () => {
     const { s, ctx, one } = setup()
     getDb().prepare("UPDATE orders SET state = 'cancelled' WHERE id = ?").run(s.order)

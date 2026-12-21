@@ -97,8 +97,13 @@ export async function createFulfillment(
   const locationId = input.locationId ?? (first ? (byId.get(first.id)?.location_id ?? null) : null)
   const orderGuard = sql`EXISTS (SELECT 1 FROM "orders" WHERE "id" = ${orderId}
     AND "state" <> 'cancelled' AND "payment_status" IN ${FULFILLABLE_PAYMENT})`
-  // The shipment row only exists when its stock commit holds, so a shortage writes nothing.
+  // The shipment row only exists when its stock commit holds and every line still fits, so a
+  // shortage or a concurrent shipment of the same lines writes nothing; later writes hang on `won`.
   const holds = commitStockHolds(allocation)
+  const fits = sql.join(
+    requested.map((line) => remainingFits(line.id, line.quantity)),
+    sql` AND `,
+  )
   const won = sql`EXISTS (SELECT 1 FROM "fulfillments" WHERE "public_id" = ${publicId})`
   const payload = { order: input.orderPublicId, fulfillment: publicId }
   const stmts: AtomicStatement[] = [
@@ -116,7 +121,7 @@ export async function createFulfillment(
         createdAt: ctx.now,
         updatedAt: ctx.now,
       },
-      holds ? sql`${orderGuard} AND ${holds}` : orderGuard,
+      sql`${orderGuard} AND ${fits}${holds ? sql` AND ${holds}` : sql``}`,
     ),
     ...requested.map((line) =>
       guardedInsertStatement(
@@ -126,7 +131,7 @@ export async function createFulfillment(
           orderLineId: line.id,
           quantity: line.quantity,
         },
-        lineGuard(won, line.id, line.quantity),
+        sql`${won} AND ${remainingFits(line.id, line.quantity)}`,
       ),
     ),
     ...commitStockStatements(allocation, publicId, ctx.now, won, {
@@ -163,7 +168,9 @@ export async function createFulfillment(
   const result = await ctx.platform.atomic(stmts)
   if (!affected(result, 0)) {
     const [short = []] = holds
-      ? await ctx.platform.batch([sqlStatement(sql`SELECT 1 AS "short" WHERE NOT (${holds})`)])
+      ? await ctx.platform.batch([
+          sqlStatement(sql`SELECT 1 AS "short" WHERE NOT (${holds}) AND ${fits}`),
+        ])
       : []
     if (short[0]) throw new StockError("INSUFFICIENT_STOCK", "insufficient stock")
     throw new FulfillmentError("CONFLICT", "order state changed")
@@ -213,9 +220,9 @@ function stockLines(
   return out
 }
 
-/** The line insert is bound to the new fulfillment and to the remaining ordered quantity. */
-function lineGuard(won: SQL, orderLineId: number, quantity: number): SQL {
-  return sql`${won} AND ${quantity} <= (SELECT l."quantity" - coalesce((SELECT sum(fl."quantity")
+/** Whether `quantity` still fits in the line's remaining (not yet shipped) ordered quantity. */
+function remainingFits(orderLineId: number, quantity: number): SQL {
+  return sql`${quantity} <= (SELECT l."quantity" - coalesce((SELECT sum(fl."quantity")
     FROM "fulfillment_lines" fl JOIN "fulfillments" f ON f."id" = fl."fulfillment_id"
     WHERE fl."order_line_id" = l."id" AND f."state" <> 'cancelled'), 0)
     FROM "order_lines" l WHERE l."id" = ${orderLineId})`
