@@ -35,13 +35,14 @@ function totals(order: OrderView, l: Labels, price: (minor: number) => string): 
 export function orderSummaryHtml(
   order: OrderView,
   channelName: string,
+  timeZone: string,
   store?: DocumentStore,
 ): string {
   const lang = documentLang(order.lang)
   const l = labelsFor(lang)
   const price = money(lang, order.currency)
   const body =
-    header(l.orderSummary, order, channelName, l, store) +
+    header(l.orderSummary, order, channelName, l, timeZone, store) +
     shipToBlock(order, l) +
     `<table><thead><tr>` +
     `<th>${escapeHtml(l.item)}</th><th>${escapeHtml(l.sku)}</th>` +

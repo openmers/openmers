@@ -36,6 +36,7 @@ export const documentsRoutes = new Hono<RpcEnv>()
         kind: input.kind,
         order,
         channelName,
+        timezone: context.ctx.channel.timezone,
         store: await loadStoreBrand(context.platform, context.ctx.channel.id),
       }),
       200,
@@ -55,7 +56,15 @@ export const documentsRoutes = new Hono<RpcEnv>()
     }
     const channelName = context.ctx.channel.statementName ?? context.ctx.channel.code
     const store = await loadStoreBrand(context.platform, context.ctx.channel.id)
-    return c.json(await generatePackingSlips(context.ctx, { orders, channelName, store }), 200)
+    return c.json(
+      await generatePackingSlips(context.ctx, {
+        orders,
+        channelName,
+        timezone: context.ctx.channel.timezone,
+        store,
+      }),
+      200,
+    )
   })
   .post("/returnLabel", returnLabel.guard, returnLabel.input, async (c) => {
     const context = c.var.rpc
@@ -72,5 +81,8 @@ export const documentsRoutes = new Hono<RpcEnv>()
     if (!order) throw new RpcError("NOT_FOUND")
     const channelName = context.ctx.channel.statementName ?? context.ctx.channel.code
     const store = await loadStoreBrand(context.platform, channelId)
-    return c.json(buildReturnLabel(item, order, channelName, store), 200)
+    return c.json(
+      buildReturnLabel(item, order, channelName, store, context.ctx.channel.timezone),
+      200,
+    )
   })

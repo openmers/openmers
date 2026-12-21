@@ -7,6 +7,7 @@ import { escapeHtml, header, personalizationLines, shell, shipToBlock } from "./
 export function deliveryNoteHtml(
   order: OrderView,
   channelName: string,
+  timeZone: string,
   store?: DocumentStore,
 ): string {
   const lang = documentLang(order.lang)
@@ -23,7 +24,7 @@ export function deliveryNoteHtml(
     `<div class="sign"><div>${escapeHtml(l.deliveryDate)}</div>` +
     `<div>${escapeHtml(l.signature)}</div></div>`
   const body =
-    header(l.deliveryNote, order, channelName, l, store) +
+    header(l.deliveryNote, order, channelName, l, timeZone, store) +
     shipToBlock(order, l) +
     `<table><thead><tr>` +
     `<th>${escapeHtml(l.item)}</th><th>${escapeHtml(l.sku)}</th>` +

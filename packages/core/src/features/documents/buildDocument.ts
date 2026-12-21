@@ -6,9 +6,12 @@ import { type ReturnLabelInput, returnLabelHtml } from "./render/returnLabel"
 import type { DocumentInput, DocumentKind, DocumentResult, DocumentStore } from "./types"
 
 const RENDERERS: Record<DocumentKind, (input: DocumentInput) => string> = {
-  order_summary: ({ order, channelName, store }) => orderSummaryHtml(order, channelName, store),
-  packing_slip: ({ order, channelName, store }) => packingSlipHtml(order, channelName, store),
-  delivery_note: ({ order, channelName, store }) => deliveryNoteHtml(order, channelName, store),
+  order_summary: ({ order, channelName, timezone, store }) =>
+    orderSummaryHtml(order, channelName, timezone ?? "", store),
+  packing_slip: ({ order, channelName, timezone, store }) =>
+    packingSlipHtml(order, channelName, timezone ?? "", store),
+  delivery_note: ({ order, channelName, timezone, store }) =>
+    deliveryNoteHtml(order, channelName, timezone ?? "", store),
 }
 
 /** Windows/macOS-safe file name; the order number is generated, the sanitizer is defense in depth. */
@@ -31,9 +34,10 @@ export function buildReturnLabel(
   order: OrderView,
   channelName: string,
   store?: DocumentStore,
+  timezone = "",
 ): DocumentResult {
   return {
-    html: returnLabelHtml(ret, order, channelName, store),
+    html: returnLabelHtml(ret, order, channelName, store, timezone),
     filename: fileName("return_label", ret.returnCode ?? ret.publicId),
   }
 }

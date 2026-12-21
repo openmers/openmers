@@ -1,6 +1,7 @@
 import { escapeHtml } from "../../../lib/html"
 import { formatPrice } from "../../../lib/money"
 import type { OrderView } from "../../orders"
+import { channelDay } from "../../reports/time/channelDay"
 import type { DocumentLang, Labels } from "../labels"
 import type { DocumentStore } from "../types"
 
@@ -37,9 +38,9 @@ export function money(lang: DocumentLang, currency: string): (minor: number) => 
   return (minor) => formatPrice(minor, currency, LOCALE[lang])
 }
 
-/** Deterministic calendar date (UTC), so a reprint on another machine shows the same day. */
-export function isoDate(epochMs: number): string {
-  return new Date(epochMs).toISOString().slice(0, 10)
+/** Calendar date in the channel's IANA time zone, so a reprint on another machine shows the same day. */
+export function isoDate(epochMs: number, timeZone: string): string {
+  return channelDay(epochMs, timeZone)
 }
 
 const ADDRESS_FIELDS = [
@@ -102,13 +103,14 @@ export function header(
   order: OrderView,
   channelName: string,
   l: Labels,
+  timeZone: string,
   store?: DocumentStore,
 ): string {
   const number = escapeHtml(order.number)
   return (
     `<header><div>${storeLogo(store, channelName)}<div class="brand">${escapeHtml(channelName)}</div>` +
     `<h1>${escapeHtml(title)}</h1>` +
-    `<div class="meta">${escapeHtml(l.order)} #${number} · ${escapeHtml(l.date)} ${isoDate(order.placedAt)}</div>` +
+    `<div class="meta">${escapeHtml(l.order)} #${number} · ${escapeHtml(l.date)} ${isoDate(order.placedAt, timeZone)}</div>` +
     `</div>${storeAddressColumn(store)}</header>`
   )
 }

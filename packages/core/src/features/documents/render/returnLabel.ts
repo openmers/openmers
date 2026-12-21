@@ -21,6 +21,7 @@ export function returnLabelHtml(
   order: OrderView,
   channelName: string,
   store?: DocumentStore,
+  timeZone = "",
 ) {
   const lang = documentLang(order.lang)
   const l = labelsFor(lang)
@@ -43,7 +44,7 @@ export function returnLabelHtml(
     `<h1>${escapeHtml(l.returnLabel)}</h1>` +
     `<div class="meta">${escapeHtml(l.returnNumber)} ${escapeHtml(code)} · ` +
     `${escapeHtml(l.order)} #${escapeHtml(order.number)} · ` +
-    `${escapeHtml(l.date)} ${isoDate(ret.createdAt)}</div>` +
+    `${escapeHtml(l.date)} ${isoDate(ret.createdAt, timeZone)}</div>` +
     `<div class="meta">${escapeHtml(l.status)}: ${escapeHtml(ret.state)}</div>` +
     `</div></header>` +
     (returnTo

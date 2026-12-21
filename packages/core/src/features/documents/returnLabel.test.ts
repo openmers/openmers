@@ -63,6 +63,13 @@ describe("buildReturnLabel", () => {
     expect(filename).toBe("return-label-ret_1.html")
   })
 
+  it("prints the return date in the channel time zone", () => {
+    const at = ret({ createdAt: Date.UTC(2026, 0, 1, 21, 30) })
+    const { html } = buildReturnLabel(at, order(), "Shop", undefined, "Europe/Istanbul")
+    expect(html).toContain("2026-01-02")
+    expect(html).not.toContain("2026-01-01")
+  })
+
   it("escapes every value and sanitizes the file name", () => {
     const { html, filename } = buildReturnLabel(
       ret({ returnCode: "../<b>x", reason: "<script>alert(1)</script>", state: "<i>" }),

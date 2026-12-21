@@ -95,6 +95,7 @@ export const ordersRoutes = new Hono<RpcEnv>()
       kind: "order_summary",
       order,
       channelName,
+      timezone: context.ctx.channel.timezone,
       store,
     })
     return c.json(documentOut(doc), 200)

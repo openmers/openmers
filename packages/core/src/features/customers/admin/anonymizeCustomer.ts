@@ -102,8 +102,11 @@ export async function anonymizeCustomer(
     userEmail = user?.email ?? null
   }
 
-  const guard = sql`${customers.state} <> 'anonymized' AND ${customers.legalHold} = 0
-    AND ${reservations.guard}`
+  // The pre-state guard proves the routine ran exactly once: a post-state guard would also match
+  // when a concurrent anonymization already set `state = 'anonymized'`, duplicating the audit row.
+  // Written as an EXISTS so auditStatement's insert can read it without `customers` in scope.
+  const guard = sql`EXISTS (SELECT 1 FROM customers WHERE id = ${row.id}
+    AND state <> 'anonymized' AND legal_hold = 0 AND ${reservations.guard})`
   // Every later statement runs only when the guarded update below ran; the customer row is never
   // deleted, so this stays readable through the whole batch.
   const erased = sql`EXISTS (SELECT 1 FROM ${customers} WHERE ${customers.id} = ${row.id}
@@ -111,6 +114,22 @@ export async function anonymizeCustomer(
   const gate = (where: SQL) => and(where, erased)
 
   const stmts = [
+    // The audit row goes first, guarded on the pre-state (`guard`): a post-state guard would also
+    // match when a concurrent identical anonymization already set the state, writing a phantom row.
+    auditStatement(
+      db,
+      {
+        actor: auditActorOf(input.actor ?? ANONYMOUS_ACTOR),
+        action: "customers:write",
+        entityType: "customer",
+        entityPublicId: input.customerPublicId,
+        channelId: input.channelId,
+        after: { op: "anonymize" },
+        requestId: input.requestId,
+      },
+      now,
+      guard,
+    ),
     // Detach the profile first: the default-address FKs and `user_id` must be cleared before those
     // rows are deleted.
     db
@@ -204,24 +223,10 @@ export async function anonymizeCustomer(
             .where(gate(eq(users.id, userId)))
             .toSQL(),
         ]),
-    auditStatement(
-      db,
-      {
-        actor: auditActorOf(input.actor ?? ANONYMOUS_ACTOR),
-        action: "customers:write",
-        entityType: "customer",
-        entityPublicId: input.customerPublicId,
-        channelId: input.channelId,
-        after: { op: "anonymize" },
-        requestId: input.requestId,
-      },
-      now,
-      erased,
-    ),
   ]
 
   const result = await platform.atomic(stmts)
-  const changed = (result[0] ?? 0) > 0
+  const changed = (result[1] ?? 0) > 0
   if (!changed) {
     // The guarded update lost: either another request anonymized it or a legal hold was added.
     const [current] = await db

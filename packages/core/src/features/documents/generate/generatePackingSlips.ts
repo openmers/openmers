@@ -33,7 +33,7 @@ const PAGE_CSS =
  */
 export async function generatePackingSlips(
   ctx: Pick<Ctx, "platform" | "now">,
-  input: { orders: OrderView[]; channelName: string; store?: DocumentStore },
+  input: { orders: OrderView[]; channelName: string; timezone?: string; store?: DocumentStore },
 ): Promise<{ html: string }> {
   const ordered = orderForBatch(input.orders)
   const pages: string[] = []
@@ -42,6 +42,7 @@ export async function generatePackingSlips(
       kind: "packing_slip",
       order,
       channelName: input.channelName,
+      timezone: input.timezone,
       store: input.store,
     })
     const mark = order.hasPersonalization

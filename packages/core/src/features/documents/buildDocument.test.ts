@@ -125,6 +125,23 @@ describe("buildDocument", () => {
     }
   })
 
+  it("prints the order date in the channel time zone", () => {
+    const placed = order({ placedAt: Date.UTC(2026, 0, 1, 21, 30) })
+    for (const kind of ["order_summary", "packing_slip", "delivery_note"] as const) {
+      const { html } = buildDocument({
+        kind,
+        order: placed,
+        channelName: "Shop",
+        timezone: "Europe/Istanbul",
+      })
+      expect(html).toContain("2026-01-02")
+      expect(html).not.toContain("2026-01-01")
+    }
+    expect(
+      buildDocument({ kind: "packing_slip", order: placed, channelName: "Shop" }).html,
+    ).toContain("2026-01-01")
+  })
+
   it("names the file from the kind and order number", () => {
     expect(
       buildDocument({ kind: "delivery_note", order: order(), channelName: "S" }).filename,

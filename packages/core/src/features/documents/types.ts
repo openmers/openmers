@@ -13,6 +13,8 @@ export type DocumentInput = {
   order: OrderView
   /** Customer-facing channel name printed in the header. */
   channelName: string
+  /** Channel IANA time zone for printed dates; empty or invalid falls back to UTC. */
+  timezone?: string
   /** Store address and logo from the settings; absent or empty prints nothing. */
   store?: DocumentStore
 }

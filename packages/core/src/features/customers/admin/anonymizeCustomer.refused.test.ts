@@ -93,6 +93,21 @@ describe("anonymizeCustomer refused batch", () => {
     expect(snapshot(s, c)).toEqual(before)
   })
 
+  it("writes no audit row when a concurrent anonymization already won the guard", async () => {
+    const s = await setup()
+    const c = seed(s)
+    const atomic = s.platform.atomic.bind(s.platform)
+    s.platform.atomic = async (stmts) => {
+      s.conn
+        .prepare("UPDATE customers SET state = 'anonymized', user_id = NULL WHERE id = ?")
+        .run(c.id)
+      return atomic(stmts)
+    }
+
+    expect((await erase(s, c.publicId)).changed).toBe(false)
+    expect(count(s, "audit_log WHERE action = 'customers:write'")).toBe(0)
+  })
+
   it("erases everything when the guard holds", async () => {
     const s = await setup()
     const c = seed(s)
