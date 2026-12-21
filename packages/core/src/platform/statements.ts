@@ -17,6 +17,8 @@ export function guardedInsertStatement(
   table: Table,
   values: Record<string, unknown>,
   guard: SQL,
+  /** Optional source rows (`FROM ...`): one row is written per source row passing `guard`. */
+  from?: SQL,
 ): AtomicStatement {
   const columns = Object.entries(getTableColumns(table))
   const names: string[] = []
@@ -36,10 +38,11 @@ export function guardedInsertStatement(
     select.push("?")
     params.push(column.mapToDriverValue(value) ?? null)
   }
+  const source = from ? dialect.sqlToQuery(from) : { sql: "", params: [] }
   const where = dialect.sqlToQuery(guard)
   return {
-    sql: `insert into "${getTableName(table)}" (${names.join(", ")}) select ${select.join(", ")} where ${where.sql}`,
-    params: [...params, ...where.params],
+    sql: `insert into "${getTableName(table)}" (${names.join(", ")}) select ${select.join(", ")}${from ? ` from ${source.sql}` : ""} where ${where.sql}`,
+    params: [...params, ...source.params, ...where.params],
   }
 }
 

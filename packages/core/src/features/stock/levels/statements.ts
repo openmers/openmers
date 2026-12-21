@@ -46,7 +46,7 @@ export function levelGuard(variantId: SQL, locationId: SQL, cond: SQL): SQL {
     WHERE s."variant_id" = ${variantId} AND s."location_id" = ${locationId} AND ${cond})`
 }
 
-function bucketSql(available: SQL, low: number | SQL): SQL {
+export function bucketSql(available: SQL, low: number | SQL): SQL {
   return sql`(CASE WHEN ${available} <= 0 THEN 'out'
     WHEN ${available} <= ${low} THEN 'low' ELSE 'in_stock' END)`
 }

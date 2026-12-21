@@ -58,6 +58,7 @@ export {
   type StockLowStock,
   variantDeltas,
 } from "./notify/lowStock"
+export { opReindexStatements } from "./reserve/opReindex"
 export {
   commitStatements,
   releaseStatements,

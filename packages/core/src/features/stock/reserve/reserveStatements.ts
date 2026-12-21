@@ -2,6 +2,7 @@ import { type SQL, sql } from "drizzle-orm"
 import { type AtomicStatement, sqlStatement } from "../../../platform"
 import { reserveLowStockStatements, type StockLowStock } from "../notify/lowStock"
 import { StockError, type StockLine, type StockRef } from "../types"
+import { opReindexStatements } from "./opReindex"
 
 /**
  * Stock operation statements (04-stok §2). Added to another `atomic()` (checkout reservation,
@@ -19,6 +20,7 @@ import { StockError, type StockLine, type StockRef } from "../types"
  * `G` only reads `stock_movements` (the reference has a reservation, no release/commit: double release
  * is impossible) → `UPDATE` first, then movement. In these, if `reserved`/`on_hand` goes negative (inconsistent
  * data) `stock_levels_counts_ck` fails and the whole batch is rolled back.
+ * Low-stock and catalog `reindex` rows go before the `UPDATE` (they read the level rows before it).
  * The caller checks the count of the last statement; it binds its own rows with `stockOpGuard`, **before**
  * these statements, to the same condition.
  *
@@ -130,7 +132,12 @@ export function stockOpStatements(
   // and reserved together, so its sellable delta is zero; the helper emits nothing for it.
   const lowStockRows =
     lowStock && op === "reserve" ? reserveLowStockStatements(lowStock, items, guard) : []
-  return spec.ref ? [...lowStockRows, update, movement] : [movement, ...lowStockRows, update]
+  // Reserve and release move sellable, so the catalog bucket may flip; commit leaves it unchanged.
+  const reindex =
+    op === "commit" ? [] : opReindexStatements(items, spec.sign === 1 ? -1 : 1, guard, now)
+  return spec.ref
+    ? [...lowStockRows, ...reindex, update, movement]
+    : [movement, ...lowStockRows, ...reindex, update]
 }
 
 type OpArgs = [

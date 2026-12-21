@@ -1,6 +1,11 @@
 import { type SQL, sql } from "drizzle-orm"
 import { type AtomicStatement, sqlStatement } from "../../../platform"
-import { reserveStatements, type StockLowStock, stockOpGuard } from "../../stock"
+import {
+  opReindexStatements,
+  reserveStatements,
+  type StockLowStock,
+  stockOpGuard,
+} from "../../stock"
 import type { AmendmentFacts } from "./amendmentFacts"
 import type { AmendmentPlan } from "./amendmentPlan"
 
@@ -45,6 +50,8 @@ export function stockStatements(
           lowStock,
         )
       : []
+  // reads the level rows before the release updates below
+  if (plan.release.length > 0) out.push(...opReindexStatements(plan.release, 1, applied, now))
   for (const line of plan.release) {
     out.push(
       sqlStatement(sql`UPDATE "stock_levels" SET "reserved" = "reserved" - ${line.quantity},

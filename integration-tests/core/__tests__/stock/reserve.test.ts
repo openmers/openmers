@@ -33,7 +33,8 @@ describeOnTargets("stock reservation", (getDb) => {
   it("multi-line: if one line is short, no row changes and no movement", async () => {
     const s = await prepare(5, 1)
     const stmts = reserveStatements([s.line(s.ids.a, 2), s.line(s.ids.b, 2)], REF, 1)
-    expect(await s.p.atomic(stmts)).toEqual([0, 0])
+    // Movement, one catalog reindex per variant, and the update: nothing changed on the short line.
+    expect(await s.p.atomic(stmts)).toEqual([0, 0, 0, 0])
     await expect(
       reserveStock(s.p, [s.line(s.ids.a, 2), s.line(s.ids.b, 2)], REF, 1),
     ).rejects.toMatchObject({ code: "INSUFFICIENT_STOCK" })
