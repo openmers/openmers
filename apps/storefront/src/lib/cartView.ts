@@ -24,7 +24,10 @@ export type CartTotalsModel = {
   subtotalText: string
   discountText: string
   shippingText: string
-  taxText: string
+  /** Tax charged on top of the rows above; `null` where prices include it. */
+  taxAddedText: string | null
+  /** Tax already inside the total; `null` when there is none. */
+  taxIncludedText: string | null
   totalText: string
   /** Raw minor units for client-side checkout previews. */
   discountMinor: number
@@ -49,7 +52,7 @@ export function toCartModel(data: CartData | null, lang: string): CartModel | nu
       quantity: line.quantity,
       personalization: personalizationLines(line.personalization, line.images),
       unitPriceText: line.available && line.unitPrice !== null ? money(line.unitPrice) : "—",
-      lineTotalText: line.available && line.gross !== null ? money(line.gross) : "—",
+      lineTotalText: line.available && line.amount !== null ? money(line.amount) : "—",
       available: line.available,
     })),
     coupons: data.couponCodes.map((code) => ({ code })),
@@ -57,7 +60,11 @@ export function toCartModel(data: CartData | null, lang: string): CartModel | nu
       subtotalText: money(data.totals.subtotal),
       discountText: money(data.totals.discount),
       shippingText: money(data.totals.shipping),
-      taxText: money(data.totals.tax),
+      taxAddedText: data.totals.taxAdded > 0 ? money(data.totals.taxAdded) : null,
+      taxIncludedText:
+        data.totals.tax > data.totals.taxAdded
+          ? money(data.totals.tax - data.totals.taxAdded)
+          : null,
       totalText: money(data.totals.gross),
       discountMinor: data.totals.discount,
       totalMinor: data.totals.gross,

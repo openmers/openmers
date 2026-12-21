@@ -54,8 +54,9 @@ export async function cartView(
       totals: {
         subtotal: totals.subtotal,
         discount: totals.discount,
-        shipping: totals.shipping.gross,
+        shipping: totals.shipping.amount,
         tax: totals.tax,
+        taxAdded: totals.gross - (totals.subtotal - totals.discount + totals.shipping.amount),
         net: totals.net,
         gross: totals.gross,
       },

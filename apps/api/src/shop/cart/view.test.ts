@@ -1,4 +1,11 @@
+import { calculate } from "@openmers/core"
 import { describe, expect, it, vi } from "vitest"
+import {
+  config,
+  data,
+  line,
+  tenPercent,
+} from "../../../../../packages/core/src/features/cart/calculate/calculate.fixtures"
 import type { LoadedCart } from "./current"
 import { cartView } from "./view"
 
@@ -74,5 +81,33 @@ describe("cartView", () => {
   it("has no shipping method when methodId is null", async () => {
     const view = await cartView(ctx, loaded(null), 1)
     expect(view.cart?.shippingMethod).toBeNull()
+  })
+
+  it.each([
+    ["added on top", false],
+    ["already in the prices", true],
+  ])("rows add up to the total when tax is %s", async (_name, includesTax) => {
+    // 10% off the lines and 1.00 off the shipping fee
+    const base = config([tenPercent(100)])
+    const calc = { ...base, channel: { ...base.channel, pricesIncludeTax: includesTax } }
+    const cart = data([line(1), line(2, { quantity: 3 })])
+    cart.prices = cart.prices.map((price) => ({ ...price, includesTax }))
+    const totals = calculate(cart, calc)
+    const view = await cartView(
+      ctx,
+      {
+        config: { shippingMethods: [], payments: { forChannel: () => [] } },
+        data: cart,
+        totals,
+      } as unknown as LoadedCart,
+      1,
+    )
+    const t = view.cart?.totals
+    if (!t) throw new Error("no totals")
+    expect(t.discount).toBeGreaterThan(100)
+    expect(t.shipping).toBe(500)
+    expect(t.tax).toBeGreaterThan(0)
+    expect(t.taxAdded).toBe(includesTax ? 0 : t.tax)
+    expect(t.subtotal - t.discount + t.shipping + t.taxAdded).toBe(t.gross)
   })
 })

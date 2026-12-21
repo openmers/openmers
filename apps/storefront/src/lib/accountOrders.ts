@@ -97,6 +97,7 @@ export type OrderLineModel = {
   unitText: string
   totalText: string
 }
+/** `subtotal + shipping = total`; discount and tax are already inside those amounts. */
 export type OrderTotalsModel = {
   subtotalText: string
   discountText: string
@@ -183,7 +184,7 @@ export function toOrderDetailModel(
       totalText: money(line.unitPriceGross * line.quantity),
     })),
     totals: {
-      subtotalText: money(order.subtotalNet),
+      subtotalText: money(order.totalGross - order.shippingTotal),
       discountText: money(order.discountTotal),
       shippingText: money(order.shippingTotal),
       taxText: money(order.taxTotal),

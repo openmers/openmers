@@ -65,7 +65,8 @@ export function buildOrderPlacedData(
     number: source.number,
     customerName: source.customerName,
     currency: source.currency,
-    subtotal: money(lineGross.reduce((sum, total) => sum + total, 0)),
+    // not the sum of the lines: unit prices are rounded, and the rows must add up to the total
+    subtotal: money(source.totalGross - source.shippingTotal),
     shipping: money(source.shippingTotal),
     total: money(source.totalGross),
     ...(source.taxTotal ? { tax: money(source.taxTotal) } : {}),
@@ -96,10 +97,10 @@ const en = {
     "{{#each personalization}}<br><small>{{ label }}: {{ value }}</small>{{/each}}</li>" +
     "{{/each}}</ul>" +
     "<p>Subtotal: {{ subtotal }}<br>" +
-    "{{#if tax}}Tax: {{ tax }}<br>{{/if}}" +
-    "{{#if discount}}Discount / credit: {{ discount }}<br>{{/if}}" +
     "Shipping: {{ shipping }}<br>" +
-    "<strong>Total: {{ total }}</strong></p>" +
+    "<strong>Total: {{ total }}</strong>" +
+    "{{#if tax}}<br>Includes tax: {{ tax }}{{/if}}" +
+    "{{#if discount}}<br>Discount already applied: {{ discount }}{{/if}}</p>" +
     "{{#if paymentTerms}}<p>Payment terms: {{ paymentTerms }}</p>{{/if}}" +
     '{{#if url}}<p><a href="{{ url }}">View your order</a></p>{{/if}}',
   text:
@@ -108,9 +109,9 @@ const en = {
     "{{#each lines}}- {{ name }} x {{ quantity }} - {{ total }}" +
     "{{#each personalization}}\n  {{ label }}: {{ value }}{{/each}}\n{{/each}}" +
     "\nSubtotal: {{ subtotal }}\n" +
-    "{{#if tax}}Tax: {{ tax }}\n{{/if}}" +
-    "{{#if discount}}Discount / credit: {{ discount }}\n{{/if}}" +
     "Shipping: {{ shipping }}\nTotal: {{ total }}\n" +
+    "{{#if tax}}Includes tax: {{ tax }}\n{{/if}}" +
+    "{{#if discount}}Discount already applied: {{ discount }}\n{{/if}}" +
     "{{#if paymentTerms}}Payment terms: {{ paymentTerms }}\n{{/if}}" +
     "{{#if url}}\nView your order: {{ url }}\n{{/if}}",
 }
@@ -124,10 +125,10 @@ const tr = {
     "{{#each personalization}}<br><small>{{ label }}: {{ value }}</small>{{/each}}</li>" +
     "{{/each}}</ul>" +
     "<p>Ara toplam: {{ subtotal }}<br>" +
-    "{{#if tax}}Vergi: {{ tax }}<br>{{/if}}" +
-    "{{#if discount}}İndirim / kredi: {{ discount }}<br>{{/if}}" +
     "Kargo: {{ shipping }}<br>" +
-    "<strong>Toplam: {{ total }}</strong></p>" +
+    "<strong>Toplam: {{ total }}</strong>" +
+    "{{#if tax}}<br>Dahil olan vergi: {{ tax }}{{/if}}" +
+    "{{#if discount}}<br>Uygulanan indirim: {{ discount }}{{/if}}</p>" +
     "{{#if paymentTerms}}<p>Ödeme koşulları: {{ paymentTerms }}</p>{{/if}}" +
     '{{#if url}}<p><a href="{{ url }}">Siparişinizi görüntüleyin</a></p>{{/if}}',
   text:
@@ -136,9 +137,9 @@ const tr = {
     "{{#each lines}}- {{ name }} x {{ quantity }} - {{ total }}" +
     "{{#each personalization}}\n  {{ label }}: {{ value }}{{/each}}\n{{/each}}" +
     "\nAra toplam: {{ subtotal }}\n" +
-    "{{#if tax}}Vergi: {{ tax }}\n{{/if}}" +
-    "{{#if discount}}İndirim / kredi: {{ discount }}\n{{/if}}" +
     "Kargo: {{ shipping }}\nToplam: {{ total }}\n" +
+    "{{#if tax}}Dahil olan vergi: {{ tax }}\n{{/if}}" +
+    "{{#if discount}}Uygulanan indirim: {{ discount }}\n{{/if}}" +
     "{{#if paymentTerms}}Ödeme koşulları: {{ paymentTerms }}\n{{/if}}" +
     "{{#if url}}\nSiparişinizi görüntüleyin: {{ url }}\n{{/if}}",
 }

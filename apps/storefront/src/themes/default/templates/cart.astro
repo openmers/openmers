@@ -186,14 +186,22 @@ const empty = !cart || cart.lines.length === 0
               <dt class="text-muted-foreground">Shipping</dt>
               <dd>{cart.totals.shippingText}</dd>
             </div>
-            <div class="flex justify-between">
-              <dt class="text-muted-foreground">Tax</dt>
-              <dd>{cart.totals.taxText}</dd>
-            </div>
+            {cart.totals.taxAddedText && (
+              <div class="flex justify-between">
+                <dt class="text-muted-foreground">Tax</dt>
+                <dd>{cart.totals.taxAddedText}</dd>
+              </div>
+            )}
             <div class="mt-2 flex justify-between border-t border-border pt-2 font-medium">
               <dt>Total</dt>
               <dd>{cart.totals.totalText}</dd>
             </div>
+            {cart.totals.taxIncludedText && (
+              <div class="flex justify-between text-muted-foreground">
+                <dt>Includes tax</dt>
+                <dd>{cart.totals.taxIncludedText}</dd>
+              </div>
+            )}
           </dl>
           <a
             href={checkoutPath(lang, defaultLang)}

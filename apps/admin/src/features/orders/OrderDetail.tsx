@@ -42,12 +42,13 @@ export function OrderDetail({ id }: { id: string }) {
 
   const { order, paymentWarnings = [] } = query.data
   const money = (minor: number) => formatMoney(minor, order.currency)
+  // the first rows add up; tax and discount are already inside those amounts
   const totals: [string, number][] = [
-    ["Subtotal", order.subtotalNet],
-    ["Discount", -order.discountTotal],
+    ["Subtotal", order.totalGross - order.shippingTotal],
     ["Shipping", order.shippingTotal],
-    ["Tax", order.taxTotal],
     ["Total", order.totalGross],
+    ["Includes tax", order.taxTotal],
+    ["Discount already applied", order.discountTotal],
   ]
 
   return (

@@ -58,7 +58,15 @@ describe("cartView helpers", () => {
       ],
       shippingOptions: [],
       paymentMethods: [],
-      totals: { subtotal: 500, discount: 0, shipping: 0, tax: 100, net: 500, gross: 600 },
+      totals: {
+        subtotal: 500,
+        discount: 0,
+        shipping: 0,
+        tax: 100,
+        taxAdded: 100,
+        net: 500,
+        gross: 600,
+      },
     } as CartData
     const model = toCartModel(cart, "en")
     expect(model?.lines[0]?.unitPriceText).not.toBe("—")
@@ -66,6 +74,27 @@ describe("cartView helpers", () => {
       available: false,
       unitPriceText: "—",
       lineTotalText: "—",
+    })
+  })
+
+  it("shows tax as its own row only where it is added on top of the prices", () => {
+    const totals = (t: { tax: number; taxAdded: number; gross: number }) =>
+      toCartModel(
+        {
+          currency: "USD",
+          couponCodes: [],
+          lines: [],
+          totals: { subtotal: 600, discount: 0, shipping: 0, net: 500, ...t },
+        } as unknown as CartData,
+        "en",
+      )?.totals
+    expect(totals({ tax: 100, taxAdded: 0, gross: 600 })).toMatchObject({
+      taxAddedText: null,
+      taxIncludedText: "$1.00",
+    })
+    expect(totals({ tax: 120, taxAdded: 120, gross: 720 })).toMatchObject({
+      taxAddedText: "$1.20",
+      taxIncludedText: null,
     })
   })
 

@@ -51,10 +51,15 @@ export const shopCartView = z.object({
       shippingOptions: z.array(z.object({ id: z.string(), name: z.string(), amount: money })),
       paymentMethods: z.array(z.object({ code: z.string(), name: z.string() })),
       totals: z.object({
+        /** `subtotal - discount + shipping + taxAdded = gross`: these rows always add up. */
         subtotal: money,
         discount: money,
+        /** Fee before any shipping discount, which is part of `discount`. */
         shipping: money,
+        /** All tax in `gross`, whether the prices already include it or not. */
         tax: money,
+        /** Tax charged on top of the prices; 0 where prices include it. */
+        taxAdded: money,
         net: money,
         gross: money,
       }),

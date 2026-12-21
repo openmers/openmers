@@ -43,8 +43,9 @@ describe("OrderDetail", () => {
 
     expect(await screen.findByRole("heading", { name: "Order 1001" })).toBeInTheDocument()
     expect(screen.getByRole("cell", { name: "Sneaker" })).toBeInTheDocument()
-    expect(screen.getByText("$100.00")).toBeInTheDocument()
-    expect(screen.getByText("-$5.00")).toBeInTheDocument()
+    // subtotal + shipping = total; tax and discount are listed as already inside it
+    expect(screen.getByText("$115.50")).toBeInTheDocument()
+    expect(screen.getByText("$5.00")).toBeInTheDocument()
     expect(screen.getByText("$10.00")).toBeInTheDocument()
     expect(screen.getByText("$20.50")).toBeInTheDocument()
     expect(screen.getByText("$125.50")).toBeInTheDocument()

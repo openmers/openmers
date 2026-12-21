@@ -68,7 +68,15 @@ describe("checkout store credit", () => {
       ],
       shippingOptions: [],
       paymentMethods: [],
-      totals: { subtotal: 1000, discount: 0, shipping: 0, tax: 0, net: 1000, gross: 1000 },
+      totals: {
+        subtotal: 1000,
+        discount: 0,
+        shipping: 0,
+        tax: 0,
+        taxAdded: 0,
+        net: 1000,
+        gross: 1000,
+      },
     }
     const withCredit = toCheckoutModel(cart, "en", [], { balance: 400, currency: "USD" })
     expect(withCredit?.storeCredit).toEqual({

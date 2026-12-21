@@ -175,10 +175,12 @@ const termsLink = legalLinks.find((link) => link.role === "terms")
               <dt class="text-muted-foreground">Shipping</dt>
               <dd>{checkout.summary.totals.shippingText}</dd>
             </div>
-            <div class="flex justify-between">
-              <dt class="text-muted-foreground">Tax</dt>
-              <dd>{checkout.summary.totals.taxText}</dd>
-            </div>
+            {checkout.summary.totals.taxAddedText && (
+              <div class="flex justify-between">
+                <dt class="text-muted-foreground">Tax</dt>
+                <dd>{checkout.summary.totals.taxAddedText}</dd>
+              </div>
+            )}
             <div class="hidden justify-between" data-checkout-credit-row>
               <dt class="text-muted-foreground">Store credit</dt>
               <dd data-checkout-credit></dd>
@@ -187,6 +189,12 @@ const termsLink = legalLinks.find((link) => link.role === "terms")
               <dt>Total</dt>
               <dd data-checkout-total data-total-minor={checkout.summary.totals.totalMinor}>{checkout.summary.totals.totalText}</dd>
             </div>
+            {checkout.summary.totals.taxIncludedText && (
+              <div class="flex justify-between text-muted-foreground">
+                <dt>Includes tax</dt>
+                <dd>{checkout.summary.totals.taxIncludedText}</dd>
+              </div>
+            )}
           </dl>
           <a href={cartPath} class="mt-4 inline-block text-sm text-fg-interactive hover:text-fg-interactive-hover">
             Back to cart

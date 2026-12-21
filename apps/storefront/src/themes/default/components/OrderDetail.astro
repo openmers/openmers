@@ -63,10 +63,10 @@ const {
     <h2 class="txt-compact-large-plus mb-3">Totals</h2>
     <dl class="flex flex-col gap-2 text-sm">
       <div class="flex justify-between"><dt class="text-muted-foreground">Subtotal</dt><dd>{totals.subtotalText}</dd></div>
-      <div class="flex justify-between"><dt class="text-muted-foreground">Discount</dt><dd>{totals.discountText}</dd></div>
       <div class="flex justify-between"><dt class="text-muted-foreground">Shipping</dt><dd>{totals.shippingText}</dd></div>
-      <div class="flex justify-between"><dt class="text-muted-foreground">Tax</dt><dd>{totals.taxText}</dd></div>
       <div class="flex justify-between border-t border-border pt-2 font-medium"><dt>Total</dt><dd>{totals.totalText}</dd></div>
+      <div class="flex justify-between text-muted-foreground"><dt>Includes tax</dt><dd>{totals.taxText}</dd></div>
+      <div class="flex justify-between text-muted-foreground"><dt>Discount already applied</dt><dd>{totals.discountText}</dd></div>
     </dl>
   </section>
   <section>
