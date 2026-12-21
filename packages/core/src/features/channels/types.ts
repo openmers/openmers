@@ -5,12 +5,13 @@ export type ChannelRow = typeof channels.$inferSelect
 export type ChannelDomain = typeof channelDomains.$inferSelect
 export type Channel = ChannelRow & { domains: ChannelDomain[] }
 
-export type ChannelErrorCode = "UNKNOWN_DOMAIN" | "DEFAULT_CHANNEL" | "INVALID_CHANNEL"
+export type ChannelErrorCode = "UNKNOWN_DOMAIN" | "DEFAULT_CHANNEL" | "INVALID_CHANNEL" | "IN_USE"
 
 const CHANNEL_STATUS = {
   UNKNOWN_DOMAIN: 404,
   DEFAULT_CHANNEL: 409,
   INVALID_CHANNEL: 400,
+  IN_USE: 409,
 } as const satisfies Record<ChannelErrorCode, number>
 registerDomainStatus(CHANNEL_STATUS)
 

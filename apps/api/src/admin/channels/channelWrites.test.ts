@@ -107,6 +107,30 @@ describe("admin.channels writes", () => {
     expect((await channels.get.$post({ json: { id: "chn_none" } })).status).toBe(404)
   })
 
+  it("a default currency change on a channel with carts is CONFLICT and writes nothing", async () => {
+    const h = await harness()
+    h.sqlite.write
+      .prepare(
+        `INSERT INTO carts (public_id, channel_id, currency, expires_at, created_at, updated_at)
+         VALUES ('cart_1', (SELECT id FROM channels WHERE public_id = 'chn_main'), 'USD', ?, ?, ?)`,
+      )
+      .run(NOW, NOW, NOW)
+    const channels = h.client()
+    const body = await (await channels.get.$post({ json: { id: "chn_main" } })).json()
+    if (!("version" in body)) throw new Error("unexpected get response")
+    const res = await channels.update.$post({ json: { ...settings, version: body.version } })
+    expect(res.status).toBe(409)
+    expect(await res.json()).toMatchObject({
+      code: "CONFLICT",
+      message: expect.stringContaining("default currency"),
+    })
+    const audits = h.sqlite.write
+      .prepare("SELECT count(*) FROM audit_log WHERE action = 'channels:update'")
+      .pluck()
+      .get()
+    expect(audits).toBe(0)
+  })
+
   it("update toggles price sync through get and audits the changed field", async () => {
     const h = await harness()
     const channels = h.client()

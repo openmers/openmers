@@ -1,5 +1,5 @@
 import { adminRoleAssignments, adminUsers, channels, rolePermissions, roles } from "@openmers/db"
-import { eq } from "drizzle-orm"
+import { eq, type SQL, sql } from "drizzle-orm"
 import type { Db } from "../../../platform"
 import type { AuditActor } from "../../audit"
 import { isPermission } from "../permissions/registry"
@@ -92,6 +92,20 @@ export async function assignmentsOf(db: Db, adminId: number): Promise<RoleAssign
   return out
 }
 
+/**
+ * Holds while an active admin keeps a SuperAdmin assignment not matched by `removed` (a condition on
+ * alias `sa`). Pending and suspended holders do not count; writes that could end the last active
+ * SuperAdmin carry this in their own WHERE, so concurrent writes cannot both pass.
+ */
+export function activeSuperAdminRemains(removed: SQL): SQL {
+  return sql`EXISTS (SELECT 1 FROM admin_role_assignments sa
+    JOIN roles sr ON sr.id = sa.role_id AND sr.code = 'SuperAdmin'
+    JOIN admin_users su ON su.id = sa.admin_user_id AND su.status = 'active'
+    WHERE NOT (${removed}))`
+}
+
+export const LAST_SUPERADMIN_MESSAGE = "the last active SuperAdmin cannot be removed"
+
 export function auditActor(ctx: AdminAccessCtx): AuditActor {
   return { type: "admin", id: ctx.actor.id }
 }
@@ -103,10 +117,7 @@ export function mapAccessWriteError(error: unknown): never {
     throw new AdminAccessError("SUPERADMIN_PROTECTED", "the SuperAdmin role is protected")
   }
   if (message.includes("LAST_SUPERADMIN")) {
-    throw new AdminAccessError(
-      "LAST_SUPERADMIN",
-      "the last SuperAdmin assignment cannot be removed",
-    )
+    throw new AdminAccessError("LAST_SUPERADMIN", LAST_SUPERADMIN_MESSAGE)
   }
   if (/UNIQUE/i.test(message) && /roles\.code/i.test(message)) {
     throw new AdminAccessError("CONFLICT", "role code is already used")

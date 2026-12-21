@@ -5,8 +5,10 @@ import { auditStatement } from "../../audit"
 import { bumpAdminSessionVersion } from "../session/bumpSessionVersion"
 import { assertCanGrant, roleGrants } from "./escalation"
 import {
+  activeSuperAdminRemains,
   assertNotSelf,
   auditActor,
+  LAST_SUPERADMIN_MESSAGE,
   loadAdmin,
   loadRole,
   mapAccessWriteError,
@@ -120,19 +122,31 @@ export async function assignRole(ctx: AdminAccessCtx, input: AssignmentInput): P
 
 /**
  * Removes one assignment. Same escalation rule as assigning, so a weaker admin cannot strip a
- * stronger one; the last SuperAdmin assignment is refused by the database (`LAST_SUPERADMIN`).
+ * stronger one. Removing a SuperAdmin assignment needs another active SuperAdmin to remain
+ * (`LAST_SUPERADMIN`), checked in the same statements; the database trigger backs the last row.
  */
 export async function unassignRole(ctx: AdminAccessCtx, input: AssignmentInput): Promise<void> {
   const p = ctx.platform
-  const { admin, match, exists, audit } = await prepare(ctx, input)
+  const { admin, grant, match, exists, audit } = await prepare(ctx, input)
+  const removed = sql`sa.admin_user_id = ${admin.id} AND sa.role_id = ${grant.roleId}
+    AND coalesce(sa.channel_id, 0) = ${grant.channelId ?? 0}`
+  const keeps = sql`(${grant.roleId} <> (SELECT id FROM roles WHERE code = 'SuperAdmin')
+    OR ${activeSuperAdminRemains(removed)})`
+  const allowed = sql`${exists} AND ${keeps}`
   const stmts: AtomicStatement[] = [
-    audit("unassign", exists),
-    bumpAdminSessionVersion(p.db, { adminId: admin.id }, ctx.now, exists),
-    p.db.delete(adminRoleAssignments).where(match).toSQL(),
+    audit("unassign", allowed),
+    bumpAdminSessionVersion(p.db, { adminId: admin.id }, ctx.now, allowed),
+    p.db.delete(adminRoleAssignments).where(and(match, keeps)).toSQL(),
   ]
   try {
     const result = await p.atomic(stmts)
     if (!affected(result, stmts.length - 1)) {
+      const [row] = await p.db
+        .select({ id: adminRoleAssignments.id })
+        .from(adminRoleAssignments)
+        .where(match)
+        .limit(1)
+      if (row) throw new AdminAccessError("LAST_SUPERADMIN", LAST_SUPERADMIN_MESSAGE)
       throw new AdminAccessError("NOT_FOUND", "assignment not found")
     }
   } catch (error) {

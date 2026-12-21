@@ -1,4 +1,5 @@
-import { giftCards } from "@openmers/db"
+import { channels, giftCards } from "@openmers/db"
+import { eq } from "drizzle-orm"
 import { ANONYMOUS_ACTOR, type CtxActor } from "../../ctx"
 import { affected, type Platform } from "../../platform"
 import { auditStatement } from "../audit"
@@ -13,6 +14,8 @@ import {
 import { GiftCardError, type GiftCardView } from "./types"
 
 export const GIFT_CARD_NOTE_MAX = 200
+/** Upper bound in minor units: a typo (extra zeros) must not mint an unbounded store credit balance. */
+export const GIFT_CARD_AMOUNT_MAX = 100_000_000
 
 export type CreateGiftCardInput = {
   amount: number
@@ -75,7 +78,23 @@ export async function createGiftCard(
   if (createdBy === null) {
     throw new GiftCardError("FORBIDDEN", "only a signed-in admin can create gift cards")
   }
+  if (input.amount > GIFT_CARD_AMOUNT_MAX) {
+    throw new GiftCardError("INVALID_INPUT", `amount must be at most ${GIFT_CARD_AMOUNT_MAX}`)
+  }
   const currency = normalizeCurrency(input.currency)
+  // Redeemed credit is held in the card currency; one the channel never prices would lock the money.
+  const [channelRows = []] = await platform.batch([
+    platform.db
+      .select({ currencies: channels.currencies })
+      .from(channels)
+      .where(eq(channels.id, input.channelId))
+      .toSQL(),
+  ])
+  const raw = channelRows[0]?.currencies
+  const supported: unknown = typeof raw === "string" ? JSON.parse(raw) : raw
+  if (!Array.isArray(supported) || !supported.includes(currency)) {
+    throw new GiftCardError("INVALID_INPUT", "currency is not supported by this channel")
+  }
   const note = normalizeNote(input.note)
   const now = input.now ?? Date.now()
   const expiresAt = normalizeExpiresAt(input.expiresAt, now)

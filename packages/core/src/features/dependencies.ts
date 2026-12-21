@@ -50,7 +50,7 @@ export const featureDependencies: Record<string, readonly string[]> = {
     "settings",
     "stock",
   ],
-  giftCards: ["audit", "customers", "ids", "storeCredit"],
+  giftCards: ["audit", "channels", "customers", "ids", "storeCredit"],
   idempotency: [],
   ids: [],
   markets: ["ids"],

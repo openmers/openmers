@@ -5,9 +5,11 @@ import { auditStatement } from "../../audit"
 import { bumpAdminSessionVersion } from "../session/bumpSessionVersion"
 import { assertCanGrant, roleGrants } from "./escalation"
 import {
+  activeSuperAdminRemains,
   assertNotSelf,
   assignmentsOf,
   auditActor,
+  LAST_SUPERADMIN_MESSAGE,
   loadAdmin,
   mapAccessWriteError,
 } from "./statements"
@@ -45,6 +47,13 @@ export async function setAdminStatus(
 
   const unchanged = sql`EXISTS (SELECT 1 FROM ${adminUsers}
     WHERE ${adminUsers.id} = ${admin.id} AND ${adminUsers.status} = ${admin.status})`
+  // Leaving `active` as a SuperAdmin needs another active SuperAdmin, checked by every statement.
+  const leavesSuper = sql`EXISTS (SELECT 1 FROM admin_role_assignments h
+    JOIN roles hr ON hr.id = h.role_id AND hr.code = 'SuperAdmin' WHERE h.admin_user_id = ${admin.id})`
+  const guarded =
+    input.status === "active"
+      ? unchanged
+      : sql`${unchanged} AND (NOT ${leavesSuper} OR ${activeSuperAdminRemains(sql`sa.admin_user_id = ${admin.id}`)})`
   const stmts: AtomicStatement[] = [
     auditStatement(
       p.db,
@@ -58,16 +67,18 @@ export async function setAdminStatus(
         requestId: ctx.requestId,
       },
       ctx.now,
-      unchanged,
+      guarded,
     ),
-    bumpAdminSessionVersion(p.db, { adminId: admin.id }, ctx.now, unchanged),
+    bumpAdminSessionVersion(p.db, { adminId: admin.id }, ctx.now, guarded),
   ]
   if (input.status === "suspended") {
     stmts.push(
       p.db
         .update(adminInvites)
         .set({ acceptedAt: ctx.now })
-        .where(and(eq(adminInvites.adminUserId, admin.id), isNull(adminInvites.acceptedAt)))
+        .where(
+          and(eq(adminInvites.adminUserId, admin.id), isNull(adminInvites.acceptedAt), guarded),
+        )
         .toSQL(),
     )
   }
@@ -75,12 +86,15 @@ export async function setAdminStatus(
     p.db
       .update(adminUsers)
       .set({ status: input.status, updatedAt: new Date(ctx.now) })
-      .where(and(eq(adminUsers.id, admin.id), eq(adminUsers.status, admin.status)))
+      .where(and(eq(adminUsers.id, admin.id), guarded))
       .toSQL(),
   )
   try {
     const result = await p.atomic(stmts)
     if (!affected(result, stmts.length - 1)) {
+      if ((await loadAdmin(p.db, input.adminId)).status === admin.status) {
+        throw new AdminAccessError("LAST_SUPERADMIN", LAST_SUPERADMIN_MESSAGE)
+      }
       throw new AdminAccessError("CONFLICT", "admin status changed concurrently")
     }
   } catch (error) {

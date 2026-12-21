@@ -1,6 +1,7 @@
 import { channels } from "@openmers/db"
 import { and, eq, sql } from "drizzle-orm"
 import type { AtomicStatement, Platform } from "../../../platform"
+import { assertCurrencyPatchAllowed, currencyGuardCondition } from "./currencyGuard"
 import { assertChannelLists } from "./insertChannel"
 
 /** Changeable fields; id, default flag and counter are excluded. */
@@ -14,6 +15,7 @@ export type ChannelPatch = Partial<
 /**
  * Updates fields; `settings_version + 1` and `updated_at` in the same statement. Affected rows (0 = none,
  * or `expectedVersion` given and no longer current). Lists are validated when the patch carries all four.
+ * Currency changes that would strand existing data throw `IN_USE`; the same guard sits in the WHERE.
  */
 export async function updateChannel(
   p: Pick<Platform, "db" | "atomic">,
@@ -27,6 +29,8 @@ export async function updateChannel(
   if (defaultCurrency && currencies && defaultLang && langs) {
     assertChannelLists({ defaultCurrency, currencies, defaultLang, langs })
   }
+  // shortcut: a row landing between this read and the write makes the WHERE guard return 0 (a conflict), but extra statements still run; fold the guard into them if that matters.
+  await assertCurrencyPatchAllowed(p.db, id, patch)
   const stmt = p.db
     .update(channels)
     .set({ ...patch, settingsVersion: sql`${channels.settingsVersion} + 1`, updatedAt: now })
@@ -34,6 +38,7 @@ export async function updateChannel(
       and(
         eq(channels.id, id),
         expectedVersion === undefined ? undefined : eq(channels.settingsVersion, expectedVersion),
+        currencyGuardCondition(id, patch),
       ),
     )
     .toSQL()
