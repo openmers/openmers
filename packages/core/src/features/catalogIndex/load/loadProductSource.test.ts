@@ -133,3 +133,39 @@ it("leaves inactive warehouses out of the stock bucket", async () => {
     db.close()
   }
 })
+
+it("indexes the default list's price only while the list is live", async () => {
+  const db = openTestDb()
+  try {
+    seed(db)
+    db.prepare(
+      `INSERT INTO price_lists (public_id, name, channel_id, currency, type, priority, includes_tax,
+         created_at, updated_at) VALUES ('pl_base', 'Base', 1, 'USD', 'base', 0, 1, ?, ?)`,
+    ).run(NOW, NOW)
+    db.prepare(
+      `INSERT INTO prices (price_list_id, variant_id, amount, currency, created_at, updated_at)
+       VALUES (1, 1, 1000, 'USD', ?, ?)`,
+    ).run(NOW, NOW)
+    db.prepare("UPDATE channels SET default_price_list_id = 1 WHERE id = 1").run()
+    const window = (startsAt: number | null, endsAt: number | null, status = "active") =>
+      db
+        .prepare("UPDATE price_lists SET starts_at = ?, ends_at = ?, status = ? WHERE id = 1")
+        .run(startsAt, endsAt, status)
+    const amounts = async () =>
+      (await loadProductSource(sqlitePlatform(db).db, "prod_1", NOW))?.source?.prices.map(
+        (p) => p.amount,
+      )
+
+    expect(await amounts()).toEqual([1000])
+    window(NOW, NOW + 1)
+    expect(await amounts()).toEqual([1000])
+    window(NOW + 1, null)
+    expect(await amounts()).toEqual([])
+    window(null, NOW)
+    expect(await amounts()).toEqual([])
+    window(null, null, "expired")
+    expect(await amounts()).toEqual([])
+  } finally {
+    db.close()
+  }
+})

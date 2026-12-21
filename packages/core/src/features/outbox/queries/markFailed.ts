@@ -18,7 +18,9 @@ export type MarkFailedInput = {
 }
 
 // `attempts` is read with its old value within the same UPDATE; that is why the delay is chosen in a single statement.
-function delayCase(limits: OutboxLimits) {
+export function delayCase(
+  limits: Pick<OutboxLimits, "baseBackoffMs" | "maxBackoffMs" | "maxAttempts">,
+) {
   const parts = []
   for (let attempts = 1; attempts < limits.maxAttempts; attempts += 1) {
     parts.push(sql`WHEN ${attempts} THEN ${nextAttemptDelay(attempts, limits)}`)

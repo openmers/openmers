@@ -14,7 +14,7 @@ import {
   variantFacetValues,
   variantOptionValues,
 } from "@openmers/db"
-import { and, eq, inArray, isNull, sql } from "drizzle-orm"
+import { and, eq, gt, inArray, isNull, lte, or, sql } from "drizzle-orm"
 import { chunked, type Db, inChunks } from "../../../platform"
 import type { ProductSource, SourceChannel, SourcePrice } from "../build/types"
 import { loadAssets, loadCollections, loadFacetValues, loadOptions } from "./loadExtras"
@@ -44,11 +44,16 @@ async function loadChannels(db: Db, productId: number): Promise<SourceChannel[]>
   }))
 }
 
-/** Tiers of each channel's default price list for the given variants. */
+/**
+ * Tiers of each channel's default price list for the given variants, only while the list is live
+ * (active, `starts_at <= now < ends_at`): the same rule the cart applies, so the index never shows a
+ * price the cart answers `NO_PRICE` for.
+ */
 async function loadPrices(
   db: Db,
   channelIds: number[],
   variantIds: number[],
+  now: number,
 ): Promise<SourcePrice[]> {
   if (channelIds.length === 0 || variantIds.length === 0) return []
   const out: SourcePrice[] = []
@@ -64,7 +69,16 @@ async function loadPrices(
             amount: prices.amount,
           })
           .from(channels)
-          .innerJoin(prices, eq(prices.priceListId, channels.defaultPriceListId))
+          .innerJoin(
+            priceLists,
+            and(
+              eq(priceLists.id, channels.defaultPriceListId),
+              eq(priceLists.status, "active"),
+              or(isNull(priceLists.startsAt), lte(priceLists.startsAt, now)),
+              or(isNull(priceLists.endsAt), gt(priceLists.endsAt, now)),
+            ),
+          )
+          .innerJoin(prices, eq(prices.priceListId, priceLists.id))
           .where(and(inArray(channels.id, channelChunk), inArray(prices.variantId, variantChunk)))),
       )
     }
@@ -121,6 +135,7 @@ async function loadAvailable(
 export async function loadProductSource(
   db: Db,
   productPublicId: string,
+  now: number = Date.now(),
 ): Promise<{ id: number; source: ProductSource | null } | null> {
   const product = (
     await db.select().from(products).where(eq(products.publicId, productPublicId)).limit(1)
@@ -161,6 +176,7 @@ export async function loadProductSource(
       db,
       channelRows.map((c) => c.id),
       ids,
+      now,
     ),
     loadAvailable(
       db,

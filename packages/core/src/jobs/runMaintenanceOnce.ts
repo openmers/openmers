@@ -18,9 +18,9 @@ import { DEAD_MAN_SWITCH_TASK, runDeadManSwitch } from "../features/observabilit
 import { purgeSent, requeueStuck } from "../features/outbox"
 import { OUTBOX_LIMITS, type OutboxLimits } from "../features/outbox/types"
 import type { PaymentRegistry } from "../features/payments"
-import { expirePriceLists } from "../features/pricing"
+import { maintainPriceLists } from "../features/pricing"
 import { verifyRecentDays } from "../features/reports"
-import { claimRun } from "../features/scheduled"
+import { claimRun, lastDoneRunAt } from "../features/scheduled"
 import { finishRun } from "../features/scheduled/queries/finishRun"
 import { getSettings, resolveSetting } from "../features/settings"
 import type { Platform } from "../platform"
@@ -219,8 +219,8 @@ export async function runMaintenanceOnce(
       notifyBackInStock(platform, { now: input.now }),
     ),
     expirePriceLists: await run(MAINTENANCE_TASKS.expirePriceLists, async () => {
-      const result = await expirePriceLists({ platform, now: input.now })
-      return result.expired
+      const since = await lastDoneRunAt(platform, MAINTENANCE_TASKS.expirePriceLists)
+      return maintainPriceLists({ platform, now: input.now }, since)
     }),
     deadManSwitch: await run(MAINTENANCE_TASKS.deadManSwitch, async () => {
       const result = await runDeadManSwitch(platform, { now: input.now })

@@ -8,6 +8,7 @@ export {
   type ExpirePriceListsResult,
   expirePriceLists,
 } from "./jobs/expirePriceLists"
+export { maintainPriceLists, reindexStartedPriceLists } from "./jobs/reindexStartedPriceLists"
 export { type CreatePriceListInput, createPriceList } from "./priceLists/createPriceList"
 export { deletePriceList } from "./priceLists/deletePriceList"
 export { duplicatePriceList } from "./priceLists/duplicatePriceList"

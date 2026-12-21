@@ -86,9 +86,13 @@ export function writeStatements(db: Db, built: BuiltIndex): AtomicStatement[] {
  * 15.7: rewrites every `(channel, language)` row of the product in one `atomic()` (idempotent; a deleted
  * or unassigned product ends with no rows). Purges the product's cache tag and the catalog listings tag afterwards.
  */
-export async function reindexProduct(platform: Platform, productPublicId: string): Promise<void> {
+export async function reindexProduct(
+  platform: Platform,
+  productPublicId: string,
+  now: number = Date.now(),
+): Promise<void> {
   await syncRuleMemberships(platform, productPublicId)
-  const loaded = await loadProductSource(platform.db, productPublicId)
+  const loaded = await loadProductSource(platform.db, productPublicId, now)
   if (!loaded) return
   const thresholds = loaded.source
     ? await loadLowStockThresholds(
@@ -111,10 +115,10 @@ export async function reindexProduct(platform: Platform, productPublicId: string
 }
 
 /** Outbox handler of the `reindex` job (`product.changed`); duplicates are merged by the outbox `dedupe_key`. */
-export const reindexProductHandler: JobHandler = async (job, { platform }) => {
+export const reindexProductHandler: JobHandler = async (job, { platform, now }) => {
   const product = job.payload.product
   if (typeof product !== "string" || product === "") {
     throw new Error("INVALID_PAYLOAD: reindex needs payload.product")
   }
-  await reindexProduct(platform, product)
+  await reindexProduct(platform, product, now)
 }

@@ -3,17 +3,17 @@ import { and, eq, lte, sql } from "drizzle-orm"
 import type { AtomicStatement, Db, Platform } from "../../../platform"
 import { scrubSensitivePayloadSql } from "../sensitivePayload"
 import { OUTBOX_LIMITS, type OutboxLimits } from "../types"
-import { deadNotificationStatement } from "./markFailed"
+import { deadNotificationStatement, delayCase } from "./markFailed"
 
 export type RequeueStuckInput = {
   now: number
-  limits?: Pick<OutboxLimits, "claimTimeoutMs" | "maxAttempts">
+  limits?: Partial<OutboxLimits>
 }
 
 const STUCK_ERROR = "claim timed out"
 
 function stuck(input: RequeueStuckInput) {
-  const timeout = (input.limits ?? OUTBOX_LIMITS).claimTimeoutMs
+  const timeout = { ...OUTBOX_LIMITS, ...input.limits }.claimTimeoutMs
   return and(eq(outbox.status, "sending"), lte(outbox.claimedAt, input.now - timeout))
 }
 
@@ -23,7 +23,8 @@ function stuck(input: RequeueStuckInput) {
  * the limit the row becomes `dead` with its secrets scrubbed, like `markFailed`.
  */
 export function requeueStuckStatement(db: Db, input: RequeueStuckInput): AtomicStatement {
-  const maxAttempts = (input.limits ?? OUTBOX_LIMITS).maxAttempts
+  const limits = { ...OUTBOX_LIMITS, ...input.limits }
+  const maxAttempts = limits.maxAttempts
   const nextAttempts = sql`${outbox.attempts} + 1`
   const dead = sql`${nextAttempts} >= ${maxAttempts}`
   return db
@@ -36,6 +37,10 @@ export function requeueStuckStatement(db: Db, input: RequeueStuckInput): AtomicS
         outbox.payload,
       )} ELSE ${outbox.payload} END`,
       lastError: STUCK_ERROR,
+      // Same backoff as markFailed so a row that keeps crashing the worker is not reclaimed on the next tick.
+      nextAttemptAt: sql`CASE WHEN ${dead} THEN ${outbox.nextAttemptAt} ELSE ${
+        input.now
+      } + ${delayCase(limits)} END`,
       claimedAt: null,
       updatedAt: input.now,
     })

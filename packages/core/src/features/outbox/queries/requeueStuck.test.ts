@@ -3,8 +3,10 @@ import { describeOnTargets } from "@openmers/test-utils"
 import { eq } from "drizzle-orm"
 import { expect, it } from "vitest"
 import { sqlitePlatform } from "../../__testing__/sqlitePlatform"
+import { nextAttemptDelay } from "../backoff"
 import { enqueueStatement } from "../enqueueStatement"
 import { OUTBOX_LIMITS } from "../types"
+import { claimBatch } from "./claimBatch"
 import { requeueStuck } from "./requeueStuck"
 
 const NOW = 1_700_000_000_000
@@ -67,5 +69,44 @@ describeOnTargets("outbox requeueStuck attempts", (getDb) => {
 
     // A second sweep finds nothing: the dead row is never requeued again.
     expect(await requeueStuck(p, { now: NOW + 1 })).toBe(0)
+  })
+
+  it("backs off a requeued row exponentially so it is not claimable before then", async () => {
+    const p = platform()
+    const ids = ["evt_a", "evt_b"]
+    await p.atomic(
+      ids.map((publicId) =>
+        enqueueStatement(
+          p.db,
+          { publicId, kind: "notify", event: "notify.send", payload: { recipient: "a@x.com" } },
+          NOW,
+        ),
+      ),
+    )
+    await p.atomic([
+      p.db
+        .update(outbox)
+        .set({ status: "sending", claimedAt: STALE, attempts: 0 })
+        .where(eq(outbox.publicId, "evt_a"))
+        .toSQL(),
+      p.db
+        .update(outbox)
+        .set({ status: "sending", claimedAt: STALE, attempts: 3 })
+        .where(eq(outbox.publicId, "evt_b"))
+        .toSQL(),
+    ])
+
+    expect(await requeueStuck(p, { now: NOW })).toBe(2)
+
+    const rows = await p.db.select().from(outbox)
+    const a = rows.find((r) => r.publicId === "evt_a")
+    const b = rows.find((r) => r.publicId === "evt_b")
+    expect(a?.nextAttemptAt).toBe(NOW + nextAttemptDelay(1))
+    expect(b?.nextAttemptAt).toBe(NOW + nextAttemptDelay(4))
+    expect(b?.nextAttemptAt).toBeGreaterThan(a?.nextAttemptAt ?? 0)
+
+    expect(await claimBatch(p, { now: NOW + 1, limit: 10 })).toEqual([])
+    const due = await claimBatch(p, { now: (a?.nextAttemptAt ?? 0) + 1, limit: 10 })
+    expect(due).toEqual([a?.id])
   })
 })
