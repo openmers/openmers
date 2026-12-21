@@ -189,7 +189,7 @@ describe("PaymentMethodEdit", () => {
     const { api, user } = openEdit(WRITE, {
       "admin.paymentMethods.get": () => ({
         ...method(),
-        handlerCode: "stripe",
+        handlerCode: "customGateway",
         handlerArgs: { apiKey: "sk_live_secret" },
       }),
       "admin.paymentMethods.update": () => ({ ok: true, code: "bankTransfer" }),

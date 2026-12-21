@@ -9,6 +9,7 @@ const collections = client.admin.collections
 const facets = client.admin.facets
 const shippingMethods = client.admin.shippingMethods
 const paymentMethods = client.admin.paymentMethods
+const paymentCredentials = client.admin.paymentCredentials
 const promotions = client.admin.promotions
 
 export const catalogRpc = {
@@ -122,6 +123,10 @@ export const catalogRpc = {
     update: procedure(["admin", "paymentMethods", "update"], paymentMethods.update),
     delete: procedure(["admin", "paymentMethods", "delete"], paymentMethods.delete),
     setChannels: procedure(["admin", "paymentMethods", "setChannels"], paymentMethods.setChannels),
+  },
+  paymentCredentials: {
+    get: procedure(["admin", "paymentCredentials", "get"], paymentCredentials.get),
+    set: procedure(["admin", "paymentCredentials", "set"], paymentCredentials.set),
   },
   promotions: {
     key: () => [["admin", "promotions"]],

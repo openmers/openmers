@@ -7,6 +7,7 @@ import { usePermissions } from "../../lib/permissions"
 import { sameChannels } from "../channels/channelIds"
 import { PageContainer } from "../shell/PageContainer"
 import { usePageTitle } from "../shell/usePageTitle"
+import { PaymentCredentials } from "./PaymentCredentials"
 import { PaymentMethodDelete } from "./PaymentMethodDelete"
 import { PaymentMethodForm } from "./PaymentMethodForm"
 import {
@@ -85,6 +86,7 @@ function EditForm({ method }: { method: PaymentMethodDetail }) {
         onSubmit={submit}
         channels={channelOptions}
       />
+      <PaymentCredentials handlerCode={values.handlerCode} methodCode={method.code} />
     </PageContainer>
   )
 }

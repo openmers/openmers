@@ -31,6 +31,7 @@ import { onboardingRoutes } from "../admin/onboarding"
 import { ordersRoutes } from "../admin/orders"
 import { outboxRoutes } from "../admin/outbox"
 import { pagesRoutes } from "../admin/pages"
+import { paymentCredentialsRoutes } from "../admin/payment-credentials"
 import { paymentMethodsRoutes } from "../admin/payment-methods"
 import { paymentsRoutes } from "../admin/payments"
 import { postTagsRoutes } from "../admin/post-tags"
@@ -113,6 +114,7 @@ export const rpcApp = new Hono<RpcEnv>()
   .route("/admin/facets", facetsRoutes)
   .route("/admin/shippingMethods", shippingMethodsRoutes)
   .route("/admin/paymentMethods", paymentMethodsRoutes)
+  .route("/admin/paymentCredentials", paymentCredentialsRoutes)
   .route("/admin/promotions", promotionsRoutes)
   .route("/admin/tax", taxRoutes)
   .route("/admin/returns", returnsRoutes)

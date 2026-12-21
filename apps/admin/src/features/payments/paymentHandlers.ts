@@ -8,7 +8,8 @@ export type HandlerForm = Record<string, string>
 export type HandlerFieldDef = {
   name: string
   label: string
-  kind: "string" | "optionalString" | "int" | "optionalInt"
+  kind: "string" | "optionalString" | "int" | "optionalInt" | "select"
+  options?: { value: string; label: string }[]
   min?: number
   max?: number
   maxLength?: number
@@ -25,6 +26,10 @@ export type HandlerDef = {
   label: string
   description: string
   fields: HandlerFieldDef[]
+  /** Vault credentials, by the names `admin.paymentCredentials` uses; never part of the arguments. */
+  credentials?: { name: string; label: string; hint?: string }[]
+  /** The provider has to be told where to send its payment events. */
+  webhookEvents?: string[]
 }
 
 const bankTransfer: HandlerDef = {
@@ -69,7 +74,73 @@ const cashOnDelivery: HandlerDef = {
   ],
 }
 
-export const HANDLER_DEFS: HandlerDef[] = [bankTransfer, cashOnDelivery]
+const mode: HandlerFieldDef = {
+  name: "mode",
+  label: "Mode",
+  kind: "select",
+  defaultValue: "sandbox",
+  options: [
+    { value: "sandbox", label: "Test" },
+    { value: "live", label: "Live" },
+  ],
+  hint: "Test takes no real money. The keys must belong to the same mode.",
+}
+
+const stripe: HandlerDef = {
+  code: "stripe",
+  label: "Stripe",
+  description: "Card and wallet payments on Stripe's own payment page.",
+  fields: [
+    mode,
+    {
+      name: "capture",
+      label: "Charge the card",
+      kind: "select",
+      defaultValue: "automatic",
+      options: [
+        { value: "automatic", label: "When the order is placed" },
+        { value: "manual", label: "Later, from the order page" },
+      ],
+    },
+  ],
+  credentials: [
+    { name: "secretKey", label: "Secret key", hint: "Starts with sk_test_ or sk_live_." },
+    { name: "webhookSecret", label: "Webhook signing secret", hint: "Starts with whsec_." },
+  ],
+  webhookEvents: [
+    "checkout.session.completed",
+    "checkout.session.async_payment_succeeded",
+    "checkout.session.async_payment_failed",
+    "checkout.session.expired",
+    "charge.refunded",
+  ],
+}
+
+const iyzico: HandlerDef = {
+  code: "iyzico",
+  label: "iyzico",
+  description: "Card payments on iyzico's own payment page.",
+  fields: [
+    mode,
+    {
+      name: "locale",
+      label: "Payment page language",
+      kind: "select",
+      defaultValue: "tr",
+      options: [
+        { value: "tr", label: "Turkish" },
+        { value: "en", label: "English" },
+      ],
+    },
+  ],
+  credentials: [
+    { name: "apiKey", label: "API key" },
+    { name: "secretKey", label: "Secret key" },
+  ],
+  webhookEvents: [],
+}
+
+export const HANDLER_DEFS: HandlerDef[] = [bankTransfer, cashOnDelivery, stripe, iyzico]
 
 export function findHandler(code: string): HandlerDef | undefined {
   return HANDLER_DEFS.find((def) => def.code === code)

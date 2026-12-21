@@ -137,7 +137,10 @@ export function paymentWebhook(opts: WebhookRouteOptions) {
   return async (c: Context<AppEnv>): Promise<Response> => {
     const now = opts.now?.() ?? Date.now()
     const config = await opts.commerce.get(now)
-    const method = config.payments.byCode(c.req.param("method") ?? "")
+    const code = c.req.param("method") ?? ""
+    // a provider's callback URL names its handler, while the shop may have named the method freely
+    const method =
+      config.payments.byCode(code) ?? config.payments.all().find((m) => m.handler.code === code)
     if (!method) return apiError(c, 404, "NOT_FOUND")
     const body = await c.req.text()
     const headers = c.req.raw.headers

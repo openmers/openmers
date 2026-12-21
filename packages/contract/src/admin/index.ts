@@ -25,6 +25,7 @@ import { adminOnboarding } from "./onboarding"
 import { adminOrders } from "./orders"
 import { adminOutbox } from "./outbox"
 import { adminPages } from "./pages"
+import { adminPaymentCredentials } from "./paymentCredentials"
 import { adminPaymentMethods } from "./paymentMethods"
 import { adminPayments } from "./payments"
 import { adminPostsWithComments } from "./posts"
@@ -79,6 +80,7 @@ export const admin = {
   orders: adminOrders,
   payments: adminPayments,
   paymentMethods: adminPaymentMethods,
+  paymentCredentials: adminPaymentCredentials,
   outbox: adminOutbox,
   markets: adminMarkets,
   media: adminMedia,
@@ -173,18 +175,8 @@ export * from "./onboarding"
 export * from "./orders"
 export { adminOutbox, adminOutboxListDead, adminOutboxRequeue } from "./outbox"
 export * from "./pages"
-export {
-  adminPaymentMethods,
-  adminPaymentMethodsCreate,
-  adminPaymentMethodsDelete,
-  adminPaymentMethodsGet,
-  adminPaymentMethodsList,
-  adminPaymentMethodsSetChannels,
-  adminPaymentMethodsUpdate,
-  paymentMethodCreateInputSchema,
-  paymentMethodSetChannelsInputSchema,
-  paymentMethodUpdateInputSchema,
-} from "./paymentMethods"
+export * from "./paymentCredentials"
+export * from "./paymentMethods"
 export * from "./posts"
 export * from "./postTags"
 export {

@@ -39,14 +39,33 @@ function FieldInput({
   return (
     <div className="flex flex-col gap-1">
       <Label htmlFor={id}>{field.label}</Label>
-      <Input
-        id={id}
-        inputMode={numeric ? "numeric" : "text"}
-        maxLength={field.maxLength ?? 500}
-        value={value}
-        disabled={disabled}
-        onChange={(event) => onChange(setField(form, field.name, event.target.value))}
-      />
+      {field.options ? (
+        <Select
+          value={value}
+          disabled={disabled}
+          onValueChange={(next) => onChange(setField(form, field.name, next))}
+        >
+          <SelectTrigger id={id} aria-label={field.label}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {field.options.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      ) : (
+        <Input
+          id={id}
+          inputMode={numeric ? "numeric" : "text"}
+          maxLength={field.maxLength ?? 500}
+          value={value}
+          disabled={disabled}
+          onChange={(event) => onChange(setField(form, field.name, event.target.value))}
+        />
+      )}
       {field.hint ? <Hint>{field.hint}</Hint> : null}
     </div>
   )

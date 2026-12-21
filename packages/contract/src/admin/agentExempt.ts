@@ -26,6 +26,9 @@ export const AGENT_EXEMPT: Record<string, string> = {
   "agent.approve": "The human approval decision itself; a tool cannot approve tools.",
   "agent.drafts.publish":
     "Publishing drafts is a human click gated by agent:publish; the agent cannot publish.",
+  // A secret typed into the chat would stay in its transcript and reach the model provider.
+  "paymentCredentials.get": "Which provider credentials are stored; part of the human-only form.",
+  "paymentCredentials.set": "Stores a provider secret; it must never pass through the chat.",
   // Granting admin access is deliberate privilege escalation, kept human-only.
   "invites.create": "Grants admin access and sends an invite mail; kept human-only.",
   "roles.create": "Defines a permission set that can later be granted; kept human-only.",

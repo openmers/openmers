@@ -133,10 +133,20 @@ export function buildUpdate(
   const errors: FieldErrors = {}
   validate(values, false, errors)
   const handler = handlerArgs(values, errors)
+  const def = findHandler(values.handlerCode)
+  // settings this form does not show survive an edit; the shown ones may have been cleared
+  const hidden =
+    def && values.handlerCode === base.handlerCode
+      ? Object.fromEntries(
+          Object.entries(base.handlerArgs).filter(
+            ([name]) => !def.fields.some((field) => field.name === name),
+          ),
+        )
+      : {}
   const patch = {
     ...basePatch(values),
-    ...(findHandler(values.handlerCode)
-      ? { handlerCode: values.handlerCode, handlerArgs: handler.args }
+    ...(def
+      ? { handlerCode: values.handlerCode, handlerArgs: { ...hidden, ...handler.args } }
       : {}),
   }
   return { input: { code: base.code, patch }, errors }

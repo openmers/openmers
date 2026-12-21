@@ -187,7 +187,7 @@ function bareRoute(verify: () => Promise<unknown>) {
   const method = { id: 1, code: "fake", args: {}, handler: { verifyWebhook: verify } }
   const commerce = {
     get: async () => ({
-      payments: { byCode: (code: string) => (code === "fake" ? method : null) },
+      payments: { byCode: (code: string) => (code === "fake" ? method : null), all: () => [] },
     }),
   } as unknown as CommerceConfigSource
   const app = new Hono<AppEnv>()
