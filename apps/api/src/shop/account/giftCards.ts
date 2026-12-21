@@ -1,7 +1,6 @@
 import { contract, RpcError } from "@openmers/contract"
 import { redeemGiftCard } from "@openmers/core"
 import { Hono } from "hono"
-import { clientOf } from "../../middleware/rateLimit"
 import { type RpcEnv, shopContext } from "../../rpc/context"
 import { shopInput } from "../../rpc/shopRoute"
 import { requireCustomer } from "./requireCustomer"
@@ -14,7 +13,7 @@ export const giftCardsRoutes = new Hono<RpcEnv>()
   .post("/redeem", shopInput(shape.redeem), async (c) => {
     const context = c.var.rpc
     const customer = requireCustomer(context)
-    const ip = clientOf((name) => context.reqHeaders.get(name) ?? undefined, undefined)
+    const ip = c.get("client")
     const keys = [`giftCardRedeem:customer:${customer.id}`, `giftCardRedeem:ip:${ip}`]
     // Counted on entry by the atomic limiter so parallel guesses cannot all pass one check;
     // successful redeems count too.

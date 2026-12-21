@@ -32,4 +32,18 @@ describe("node rate limit budgets", () => {
     platform.close()
     file.close()
   })
+
+  it("locks a shop sign-in address out only for the admin login window", async () => {
+    const file = openTestDb({ file: true })
+    let clock = 1
+    const platform = createNodePlatform({ sqlite: openNodeSqlite(file.path), now: () => clock })
+    const key = "customerLogin:email:ada@example.com"
+    expect(await allowed(() => platform.rateLimit(key))).toBe(300)
+    expect(await platform.rateLimit(key)).toMatchObject({ ok: false })
+    clock += 60_000
+    expect((await platform.rateLimit(key)).ok).toBe(true)
+    expect(await allowed(() => platform.rateLimit("coupon:cart:crt_1"))).toBe(20)
+    platform.close()
+    file.close()
+  })
 })

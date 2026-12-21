@@ -1,7 +1,6 @@
 import { contract, RpcError } from "@openmers/contract"
 import { listApprovedComments, submitComment } from "@openmers/core"
 import { Hono } from "hono"
-import { clientOf } from "../../middleware/rateLimit"
 import { type RpcEnv, shopContext } from "../../rpc/context"
 import { shopInput, shopOutput } from "../../rpc/shopRoute"
 
@@ -23,7 +22,7 @@ export const blogCommentsRoutes = new Hono<RpcEnv>()
   })
   .post("/create", shopInput(shape.create), async (c) => {
     const context = c.var.rpc
-    const ip = clientOf((name) => context.reqHeaders.get(name) ?? undefined, undefined)
+    const ip = c.get("client")
     const key = `blogComment:ip:${ip}`
     // atomic, counted on entry; the per-key budget lives with the platform limiter
     if (!(await context.platform.rateLimit(key)).ok) {

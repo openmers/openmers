@@ -18,10 +18,15 @@ import { shopInput } from "../../rpc/shopRoute"
 import { requireCustomer } from "./requireCustomer"
 
 // Thin Better Auth wrappers; rate limiting is the Hono `login` bucket (`/auth/` path). The reset paths
-// carry `/auth/` too, so they share that bucket; no extra per-account counter exists yet.
+// carry `/auth/` too, so they share that bucket; sign-in also has a per-address bucket.
 
 const auth = contract.shop.account.auth
 const ok = { ok: true as const }
+
+/** Bucket key of the per-address sign-in limit: trimmed and lowercased so one address is one bucket. */
+export function customerLoginEmailKey(email: string): string {
+  return `customerLogin:email:${email.trim().toLowerCase()}`
+}
 
 /** Storefront reset page; only the configured origin is used, never a request header. */
 function resetUrl(publicUrl: string): string {
@@ -83,6 +88,10 @@ export const authRoutes = new Hono<RpcEnv>()
   .post("/signIn", shopInput(auth.signIn), async (c) => {
     const input = c.req.valid("json")
     const context = c.var.rpc
+    // Second limit on top of the per-client one: the same address from many IPs. Counted for every
+    // address alike, so a refusal says nothing about whether the account exists.
+    const limit = await context.platform.rateLimit(customerLoginEmailKey(input.email))
+    if (!limit.ok) throw new RpcError("RATE_LIMITED")
     let headers: Headers
     try {
       ;({ headers } = await context.customerAuth.api.signInEmail({

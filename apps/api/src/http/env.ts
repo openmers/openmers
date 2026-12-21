@@ -6,6 +6,8 @@ export type AppEnv = {
     requestId: string
     /** Code of the resolved channel; used for the rate limit bucket. */
     channel: string
+    /** Client address the rate limit middleware resolved (socket-aware); for per-address buckets in routes. */
+    client: string
     apiContext: ApiInitialContext
   }
 }

@@ -97,18 +97,22 @@ export function createNodePlatform(opts: NodePlatformOptions): NodePlatform {
   // per address, blog comments per address.
   const giftCardRedeem = createFixedWindow({ limit: 5, windowMs: 15 * 60_000 })
   const blogComment = createFixedWindow({ limit: 10, windowMs: 24 * 60 * 60_000 })
+  // Coupon tries per cart and per address: every try counts, or a full bucket would still confirm a hit.
+  const coupon = createFixedWindow({ limit: 20, windowMs: 15 * 60_000 })
   const rateLimit: RateLimit = async (key) => {
     const bucket = key.startsWith("giftCardRedeem:")
       ? giftCardRedeem
       : key.startsWith("blogComment:")
         ? blogComment
-        : key.startsWith("adminLogin:email:")
-          ? adminLogin
-          : key.startsWith("apiKey:")
-            ? apiKey
-            : key.includes(":api:")
-              ? general
-              : strict
+        : key.startsWith("coupon:")
+          ? coupon
+          : key.startsWith("adminLogin:email:") || key.startsWith("customerLogin:email:")
+            ? adminLogin
+            : key.startsWith("apiKey:")
+              ? apiKey
+              : key.includes(":api:")
+                ? general
+                : strict
     return bucket.hit(key, now())
   }
 

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest"
-import { admin, commerceHarness, type Harness, NOW } from "../checkout/testHarness"
+import { admin, commerceHarness, type Harness, HOST, NOW } from "../checkout/testHarness"
 
 const closers: (() => void)[] = []
 afterEach(() => {
@@ -48,5 +48,28 @@ describe("shop blog comments rate limit", () => {
       "x-forwarded-for": OTHER_IP,
     })
     expect(other.status).toBe(200)
+  })
+
+  it("keys a Node client on its public socket address, not on spoofed forwarding headers", async () => {
+    const h = await commerceHarness(closers)
+    const postId = await setup(h)
+    // A public peer is not a proxy, so whatever it puts in these headers must not pick the bucket.
+    const env = { incoming: { socket: { remoteAddress: "192.0.2.50" } } }
+    const post = (i: number) =>
+      h.app.request(
+        `http://${HOST}/rpc/shop/blogComments/create`,
+        {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "x-forwarded-for": `198.51.100.${i}`,
+            "cf-connecting-ip": `203.0.113.${i}`,
+          },
+          body: JSON.stringify(comment(postId)),
+        },
+        env,
+      )
+    for (let i = 0; i < 10; i++) expect((await post(i)).status).toBe(200)
+    expect((await post(10)).status).toBe(429)
   })
 })

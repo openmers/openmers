@@ -84,6 +84,7 @@ export function rateLimit(opts: RateLimitOptions): MiddlewareHandler<AppEnv> {
       opts.behindCloudflare,
       opts.isProxy,
     )
+    c.set("client", client)
     // The key id is unauthenticated (anyone can send a made-up `omk_` header), so the client bucket
     // always applies; the key bucket is an extra cap that stops one key from draining a shared IP's budget.
     const keyId = machineKeyId((n) => c.req.header(n))

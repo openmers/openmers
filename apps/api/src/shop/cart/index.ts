@@ -119,10 +119,23 @@ export const cartRoutes = new Hono<RpcEnv>()
     const context = c.var.rpc
     const input = c.req.valid("json")
     const view = await mutate(context, async (cart) => {
-      const code = input.code.toUpperCase()
+      // Counted on entry (atomic, parallel guesses cannot all pass); see the `coupon:` platform bucket.
+      const keys = [`coupon:cart:${cart.data.cart.publicId}`, `coupon:ip:${c.get("client")}`]
+      const limits = await Promise.all(keys.map((key) => context.platform.rateLimit(key)))
+      if (limits.some((limit) => !limit.ok)) {
+        throw new RpcError("RATE_LIMITED", { message: "too many coupon attempts" })
+      }
+      const code = input.code.trim().toUpperCase()
+      const now = context.ctx.now
+      // A coupon that has not started (or has ended) answers like an unknown one.
       const known = cart.config.promotions
         .get(context.ctx.channel.id)
-        ?.some((p) => p.couponCode?.toUpperCase() === code)
+        ?.some(
+          (p) =>
+            p.couponCode?.trim().toUpperCase() === code &&
+            (p.startsAt === null || now >= p.startsAt) &&
+            (p.endsAt === null || now < p.endsAt),
+        )
       if (!known) throw new RpcError("INVALID_INPUT", { message: "unknown coupon" })
       const codes = cart.data.cart.couponCodes.filter((x) => x.toUpperCase() !== code)
       return updateCart(context.ctx, {
