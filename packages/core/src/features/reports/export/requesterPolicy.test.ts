@@ -112,4 +112,64 @@ describeOnTargets("report export requester policy", (getDb) => {
       n: 0,
     })
   })
+
+  it("writes nothing when the requester lost export permission before the job runs", async () => {
+    const db = getDb()
+    const platform = sqlitePlatform(db)
+    const { channelId, own } = seed(db)
+    const role = run(
+      db,
+      `INSERT INTO roles (public_id, code, name, is_system, created_at, updated_at)
+       VALUES ('rol_exporter', 'exporter', 'Exporter', 0, ?, ?)`,
+      NOW,
+      NOW,
+    )
+    run(
+      db,
+      "INSERT INTO admin_role_assignments (admin_user_id, role_id, channel_id, created_at) VALUES (?, ?, ?, ?)",
+      own,
+      role,
+      channelId,
+      NOW,
+    )
+    for (const permission of ["reports:read", "customers:read"]) {
+      run(
+        db,
+        "INSERT INTO role_permissions (role_id, permission, created_at) VALUES (?, ?, ?)",
+        role,
+        permission,
+        NOW,
+      )
+    }
+    const job = (publicId: string) => ({
+      id: 1,
+      publicId,
+      kind: "event" as const,
+      topic: REPORT_EXPORT_EVENT,
+      payload: {
+        kind: "customers",
+        channelId,
+        adminUserId: own,
+      },
+      appInstallationId: null,
+      attempts: 0,
+    })
+
+    await runReportExport(job("evt_export_ok"), { platform, now: NOW })
+    expect(platform.storage.keys()).toHaveLength(1)
+    expect(db.prepare("SELECT count(*) AS n FROM outbox WHERE kind = 'notify'").get()).toEqual({
+      n: 1,
+    })
+
+    run(
+      db,
+      "DELETE FROM role_permissions WHERE role_id = ? AND permission = 'customers:read'",
+      role,
+    )
+    await runReportExport(job("evt_export_revoked"), { platform, now: NOW })
+    expect(platform.storage.keys()).toHaveLength(1)
+    expect(db.prepare("SELECT count(*) AS n FROM outbox WHERE kind = 'notify'").get()).toEqual({
+      n: 1,
+    })
+  })
 })

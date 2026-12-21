@@ -5,6 +5,7 @@ import { sqlitePlatform } from "../../__testing__/sqlitePlatform"
 import { runReportExportCleanup } from "./cleanup"
 import { REPORT_EXPORT_CLEANUP_EVENT, REPORT_EXPORT_EVENT } from "./events"
 import { runReportExport } from "./runExport"
+import { grantPermissions } from "./testPermissions"
 
 const NOW = Date.UTC(2026, 0, 1, 12)
 const DAY = "2026-01-01"
@@ -138,6 +139,7 @@ describeOnTargets("report export", (getDb) => {
     order(db, "A-1", alpha, buyer)
     order(db, "B-1", beta, other)
     const owner = admin(db, "owner@example.com")
+    grantPermissions(db, owner, alpha, ["reports:read", "orders:read"])
 
     await runReportExport(
       exportJob("evt_export1", {
@@ -173,6 +175,7 @@ describeOnTargets("report export", (getDb) => {
     const chn = channel(db, "chn_main", "main")
     customer(db, "cus_x", "x@example.com", chn, "=1+1")
     const owner = admin(db, "owner@example.com")
+    grantPermissions(db, owner, chn, ["reports:read", "customers:read"])
 
     await runReportExport(
       exportJob("evt_export2", { kind: "customers", channelId: chn, adminUserId: owner }),
@@ -188,6 +191,7 @@ describeOnTargets("report export", (getDb) => {
     const platform = sqlitePlatform(db)
     const chn = channel(db, "chn_main", "main")
     const owner = admin(db, "off@example.com", "suspended")
+    grantPermissions(db, owner, chn, ["reports:read", "customers:read"])
 
     await runReportExport(
       exportJob("evt_export3", { kind: "customers", channelId: chn, adminUserId: owner }),

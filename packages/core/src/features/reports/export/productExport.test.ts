@@ -9,6 +9,7 @@ import type { CatalogCtx } from "../../catalog/products/types"
 import { createDefaultChannel, loadChannels } from "../../channels"
 import { REPORT_EXPORT_EVENT } from "./events"
 import { runReportExport } from "./runExport"
+import { grantPermissions } from "./testPermissions"
 
 const NOW = Date.UTC(2026, 0, 1, 12)
 
@@ -72,6 +73,7 @@ describeOnTargets("product export", (getDb) => {
       NOW,
       NOW,
     )
+    grantPermissions(db, adminId, channel.id, ["reports:read", "products:read"])
     const ctx: CatalogCtx = {
       platform,
       channel,

@@ -36,7 +36,7 @@ export async function checkoutReturn(
     try {
       truth = await method.handler.fetchStatus(
         { now: context.now },
-        input.reference ?? rsv.publicId,
+        input.reference ?? rsv.providerSessionReference ?? rsv.publicId,
         method.args,
       )
     } catch {

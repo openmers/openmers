@@ -1,7 +1,8 @@
-import { adminUsers, channels } from "@openmers/db"
+import { adminRoleAssignments, adminUsers, channels, rolePermissions, roles } from "@openmers/db"
 import { eq } from "drizzle-orm"
 import type { JobHandler } from "../../../jobs/types"
 import type { Platform } from "../../../platform"
+import { type RoleAssignment, resolvePermissions } from "../../auth/permissions/resolvePermissions"
 import { buildNotifyStatements, EXPORT_LINK_TTL_SECONDS } from "../../notify"
 import { enqueueStatement } from "../../outbox"
 import { dayBounds } from "../time/dayBounds"
@@ -9,7 +10,14 @@ import { REPORT_EXPORT_CLEANUP_EVENT } from "./events"
 import { loaderFor } from "./loaders"
 import { collectCsv } from "./readers"
 import { requesterHasPolicy } from "./requesterPolicy"
-import { type ExportKind, isExportKind, RANGE_KINDS, type ReportExportPayload } from "./types"
+import {
+  EXPORT_EXTRA_PERMISSION,
+  EXPORT_PERMISSION,
+  type ExportKind,
+  isExportKind,
+  RANGE_KINDS,
+  type ReportExportPayload,
+} from "./types"
 
 /** Hard row cap for one export file; the e-mail reports a truncated file instead of cutting silently. */
 export const REPORT_EXPORT_MAX_ROWS = 100_000
@@ -50,6 +58,40 @@ async function loadActiveAdmin(
   return { email }
 }
 
+async function requesterHasExportPermissions(
+  p: Pick<Platform, "db">,
+  adminUserId: number,
+  channelId: number,
+  kind: ExportKind,
+): Promise<boolean> {
+  const rows = await p.db
+    .select({
+      id: adminRoleAssignments.id,
+      roleCode: roles.code,
+      channelId: adminRoleAssignments.channelId,
+      permission: rolePermissions.permission,
+    })
+    .from(adminRoleAssignments)
+    .innerJoin(roles, eq(roles.id, adminRoleAssignments.roleId))
+    .leftJoin(rolePermissions, eq(rolePermissions.roleId, roles.id))
+    .where(eq(adminRoleAssignments.adminUserId, adminUserId))
+  const byAssignment = new Map<number, RoleAssignment & { permissions: string[] }>()
+  for (const r of rows) {
+    const a = byAssignment.get(r.id) ?? {
+      roleCode: r.roleCode,
+      channelId: r.channelId,
+      permissions: [],
+    }
+    if (r.permission) a.permissions.push(r.permission)
+    byAssignment.set(r.id, a)
+  }
+  const permissions = resolvePermissions([...byAssignment.values()], channelId)
+  const extra = EXPORT_EXTRA_PERMISSION[kind]
+  if (!permissions.has("reports:read")) return false
+  if (!permissions.has(EXPORT_PERMISSION[kind])) return false
+  return extra ? permissions.has(extra) : true
+}
+
 async function loadChannel(
   p: Pick<Platform, "db">,
   channelId: number,
@@ -85,6 +127,10 @@ export const runReportExport: JobHandler = async (job, ctx) => {
   const p = ctx.platform
   const admin = await loadActiveAdmin(p, payload.adminUserId)
   if (!admin) return
+  if (
+    !(await requesterHasExportPermissions(p, payload.adminUserId, payload.channelId, payload.kind))
+  )
+    return
   // A policy added after the request: the loaders read unscoped, so nothing is exported.
   if (await requesterHasPolicy(p, payload.adminUserId, payload.kind)) return
   const channel = await loadChannel(p, payload.channelId)
