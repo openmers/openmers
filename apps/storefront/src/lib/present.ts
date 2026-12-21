@@ -35,6 +35,7 @@ export type ProductModel = {
   priceText: string
   description: string | null
   seo: ProductSeo
+  robots?: string | null
   hreflang: { lang: string; slug: string }[]
   /** Public ids of the channel-visible collections, first = primary for related products. */
   collections: string[]
@@ -109,6 +110,7 @@ const productViewSchema = z.object({
       description: z.string().nullable().catch(null),
     })
     .catch({ title: null, description: null }),
+  robots: z.string().nullable().catch(null),
   hreflang: z.array(z.object({ lang: z.string(), slug: z.string() })).catch([]),
   collections: z.array(z.string()).catch([]),
   images: z.array(imageSchema).catch([]),
@@ -158,6 +160,7 @@ export function toProduct(data: Record<string, unknown>, lang = "en"): ProductMo
     priceText: priceText(view.price.min, view.price.max, currency, lang),
     description: view.description,
     seo: view.seo,
+    robots: view.robots,
     hreflang: view.hreflang,
     collections: view.collections,
     images: view.images.map((img) => ({ src: img.url, srcset: img.srcset, alt: view.name })),

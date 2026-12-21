@@ -76,7 +76,7 @@ async function productItems(
       id: catalogIndex.variantId,
       productId: catalogIndex.productId,
       slug: catalogIndex.slug,
-      lastmod: catalogIndex.createdAt,
+      lastmod: products.updatedAt,
     })
     .from(catalogIndex)
     .innerJoin(products, eq(products.id, catalogIndex.productId))

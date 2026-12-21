@@ -151,3 +151,22 @@ describeOnTargets("sitemap robots filtering", (getDb) => {
     }
   })
 })
+
+describeOnTargets("sitemap product lastmod", (getDb) => {
+  it("uses products.updatedAt rather than catalogIndex.createdAt", async () => {
+    const db = getDb()
+    const p = sqlitePlatform(db)
+    await createDefaultChannel(p, { publicId: "chn_main", code: "main", domain: "shop.test" }, NOW)
+    const channel = (await loadChannels(p))[0]
+    if (!channel) throw new Error("no channel")
+    seed(db, channel.id)
+    const updatedAt = NOW + 5_000
+    db.prepare("UPDATE products SET updated_at = ? WHERE public_id = 'prd_all'").run(updatedAt)
+    const page = await sitemap(
+      { platform: p, channel, lang: "en" },
+      { type: "products", lang: "en" },
+      NOW,
+    )
+    expect(page.items.find((item) => item.slug === "p-all")?.lastmod).toBe(updatedAt)
+  })
+})

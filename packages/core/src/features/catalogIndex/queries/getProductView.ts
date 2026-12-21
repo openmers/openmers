@@ -10,8 +10,9 @@ export function getProductViewQuery(input: {
   lang: string
   slug: string
 }): AtomicStatement {
-  return sqlStatement(sql`SELECT data FROM product_view
-    WHERE channel_id = ${input.channelId} AND lang = ${input.lang} AND slug = ${input.slug}`)
+  return sqlStatement(sql`SELECT pv.data AS data, p.robots AS robots FROM product_view pv
+    JOIN products p ON p.id = pv.product_id
+    WHERE pv.channel_id = ${input.channelId} AND pv.lang = ${input.lang} AND pv.slug = ${input.slug}`)
 }
 
 type View = Record<string, unknown> & {
@@ -37,8 +38,10 @@ export async function getProductView(
   const [rows = []] = await ctx.platform.batch([
     getProductViewQuery({ channelId: ctx.channel.id, lang: ctx.lang, slug }),
   ])
-  const data = rows[0]?.data
+  const row = rows[0]
+  const data = row?.data
   // a corrupt row reads as missing (404) rather than a 500
   const view = typeof data === "string" ? parseJsonOr<View | null>(data, null) : null
-  return view && typeof view === "object" ? withImageUrls(ctx.platform.storage, view) : null
+  if (!view || typeof view !== "object") return null
+  return { ...withImageUrls(ctx.platform.storage, view), robots: row?.robots ?? null }
 }
