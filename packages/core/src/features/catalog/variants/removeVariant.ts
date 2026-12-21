@@ -10,6 +10,11 @@ import { auditActorOf, type CatalogCtx, CatalogError } from "../products/types"
 const NOT_LAST_VARIANT = sql`(SELECT count(*) FROM "product_variants" pv
   WHERE pv."product_id" = "product_variants"."product_id" AND pv."deleted_at" IS NULL) > 1`
 
+/** The same rule for the audit/enqueue guards, keyed by the product's public id (other tables in scope). */
+const productKeepsAnotherVariant = (productPublicId: string) =>
+  sql`(SELECT count(*) FROM ${productVariants} pv JOIN ${products} p ON p."id" = pv."product_id"
+    WHERE p."public_id" = ${productPublicId} AND pv."deleted_at" IS NULL) > 1`
+
 /**
  * Soft deletes the variant (`deleted_at`; the SKU can be reused). A single conditional `atomic()`:
  * the version must match, the variant must be under the product and **must not be the last one**. If it cannot
@@ -22,7 +27,8 @@ export async function removeVariant(
   const p = ctx.platform
   const next = input.version + 1
   const productId = sql`(SELECT ${products.id} FROM ${products} WHERE ${products.publicId} = ${input.productPublicId})`
-  const guard = variantOfProductGuard(input.productPublicId, input.publicId, input.version)
+  const guard = sql`${variantOfProductGuard(input.productPublicId, input.publicId, input.version)}
+    AND ${productKeepsAnotherVariant(input.productPublicId)}`
 
   // Conditional rows are bound to the old version; the version-bumping `UPDATE` is the last statement (see `updateProduct`).
   const stmts: AtomicStatement[] = [

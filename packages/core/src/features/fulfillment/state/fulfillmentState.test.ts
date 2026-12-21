@@ -58,6 +58,21 @@ describeOnTargets("fulfillment state", (getDb) => {
     expect(results.filter((r) => r.status === "rejected")).toHaveLength(1)
   })
 
+  it("stores NULL for blank tracking and keeps a real value", async () => {
+    const { ctx, one, fulfill } = setup()
+    const a = await fulfill(1)
+    await markShipped(ctx, { fulfillmentPublicId: a.publicId, carrier: "", trackingNumber: "" })
+    expect(
+      one("SELECT tracking_number FROM fulfillments WHERE public_id = ?", a.publicId),
+    ).toBeNull()
+    expect(one("SELECT carrier FROM fulfillments WHERE public_id = ?", a.publicId)).toBeNull()
+    const b = await fulfill(1)
+    await markShipped(ctx, { fulfillmentPublicId: b.publicId, trackingNumber: "TR1" })
+    expect(one("SELECT tracking_number FROM fulfillments WHERE public_id = ?", b.publicId)).toBe(
+      "TR1",
+    )
+  })
+
   it("cancelling a pending shipment restores stock", async () => {
     const { s, ctx, one, fulfill } = setup()
     const { publicId } = await fulfill(2)

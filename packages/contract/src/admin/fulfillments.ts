@@ -6,6 +6,13 @@ import { agentTool } from "../shared/agentTool"
 
 const id = z.string().min(1).max(64)
 const ok = z.literal(true)
+// A blank value means "not given".
+const optionalText = z
+  .string()
+  .trim()
+  .max(120)
+  .transform((v) => v || undefined)
+  .optional()
 
 const fulfillmentView = z.object({
   id: z.string(),
@@ -33,8 +40,8 @@ export const adminFulfillmentsCreate = adminProcedure("orders:write")
         .array(z.object({ orderLineId: id, quantity: z.number().int().min(1) }))
         .min(1)
         .max(100),
-      carrier: z.string().trim().max(120).optional(),
-      trackingNumber: z.string().trim().max(120).optional(),
+      carrier: optionalText,
+      trackingNumber: optionalText,
     }),
   )
   .output(z.object({ id }))
@@ -44,8 +51,8 @@ export const adminFulfillmentsMarkShipped = adminProcedure("orders:write")
   .input(
     z.object({
       id,
-      carrier: z.string().trim().max(120).optional(),
-      trackingNumber: z.string().trim().max(120).optional(),
+      carrier: optionalText,
+      trackingNumber: optionalText,
     }),
   )
   .output(z.object({ ok }))

@@ -11,9 +11,11 @@ export async function markShipped(
   input: { fulfillmentPublicId: string; carrier?: string; trackingNumber?: string },
 ): Promise<void> {
   const fulfillment = await loadFulfillment(ctx, input.fulfillmentPublicId)
-  const carrier = input.carrier === undefined ? sql`` : sql`, "carrier" = ${input.carrier}`
+  const carrier = input.carrier === undefined ? sql`` : sql`, "carrier" = ${input.carrier || null}`
   const tracking =
-    input.trackingNumber === undefined ? sql`` : sql`, "tracking_number" = ${input.trackingNumber}`
+    input.trackingNumber === undefined
+      ? sql``
+      : sql`, "tracking_number" = ${input.trackingNumber || null}`
   await applyFulfillmentState(ctx, {
     fulfillment,
     to: "shipped",

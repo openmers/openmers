@@ -107,6 +107,42 @@ describeOnTargets("adjustStock", (getDb) => {
     expect(level()).toEqual({ on_hand: 0, version: 2 })
   })
 
+  const reserve = (db: ReturnType<typeof getDb>, n: number) =>
+    db.prepare("UPDATE stock_levels SET reserved = reserved + ?").run(n)
+
+  it("refuses a decrease below reserved, allows one down to reserved", async () => {
+    const { db, ctx, level, count } = setup()
+    await adjustStock(ctx, input(10))
+    reserve(db, 8)
+    const movements = count("stock_movements")
+    await expect(adjustStock(ctx, input(-5))).rejects.toMatchObject({
+      code: "CONFLICT",
+      message: "on hand cannot go below reserved",
+    })
+    expect(level()).toEqual({ on_hand: 10, version: 1 })
+    expect(count("stock_movements")).toBe(movements)
+    await adjustStock(ctx, input(-2))
+    expect(level()).toEqual({ on_hand: 8, version: 2 })
+  })
+
+  it("refuses when a reserve lands between the reads and the write", async () => {
+    const { db, ctx, level } = setup()
+    await adjustStock(ctx, input(10))
+    const atomic = ctx.platform.atomic.bind(ctx.platform)
+    const racing = {
+      ...ctx,
+      platform: {
+        ...ctx.platform,
+        atomic: (stmts: Parameters<typeof atomic>[0]) => {
+          reserve(db, 8)
+          return atomic(stmts)
+        },
+      },
+    }
+    await expect(adjustStock(racing, input(-5))).rejects.toMatchObject({ code: "CONFLICT" })
+    expect(level()).toEqual({ on_hand: 10, version: 1 })
+  })
+
   it("reports an unknown variant or warehouse as NOT_FOUND", async () => {
     const { ctx } = setup()
     await expect(

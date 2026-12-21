@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { adminBackInStockDemand } from "./backInStock"
 import { collectionCreateInputSchema, collectionUpdateInputSchema } from "./collections"
 import { adminCampaigns } from "./emailCampaigns"
-import { adminFulfillmentsCreate } from "./fulfillments"
+import { adminFulfillmentsCreate, adminFulfillmentsMarkShipped } from "./fulfillments"
 import { adminRedirectsCreate } from "./redirects"
 import { adminReturnsReceive } from "./returns"
 import { adminStockLevelsAdjust } from "./stock"
@@ -14,6 +14,16 @@ describe("admin contract bounds", () => {
     const schema = adminFulfillmentsCreate.inputSchema
     expect(schema.safeParse({ orderId: "ord_1", lines: Array(100).fill(line) }).success).toBe(true)
     expect(schema.safeParse({ orderId: "ord_1", lines: Array(101).fill(line) }).success).toBe(false)
+  })
+
+  it("blank carrier and tracking number mean not given", () => {
+    const parsed = adminFulfillmentsMarkShipped.inputSchema.parse({
+      id: "ful_1",
+      carrier: "  ",
+      trackingNumber: " TR1 ",
+    })
+    expect(parsed.carrier).toBeUndefined()
+    expect(parsed.trackingNumber).toBe("TR1")
   })
 
   it("collection filters accept only an empty array", () => {

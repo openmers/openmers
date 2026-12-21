@@ -43,7 +43,10 @@ export async function setStock(
   const variantId = variantIdByPublicId(input.variantPublicId)
   const locationId = locationIdByPublicId(input.locationPublicId)
   const versionOk = input.version === undefined ? sql`1 = 1` : sql`s."version" = ${input.version}`
-  const fits = levelGuard(variantId, locationId, versionOk)
+  // The new on_hand may not drop below what is reserved (shipping would then fail); raising is fine.
+  const keepsReserved = (row: string) =>
+    sql`(${input.onHand} >= ${sql.raw(row)}"reserved" OR ${input.onHand} >= ${sql.raw(row)}"on_hand")`
+  const fits = levelGuard(variantId, locationId, sql`${versionOk} AND ${keepsReserved("s.")}`)
   const current = sql`(SELECT "on_hand" FROM "stock_levels"
     WHERE "variant_id" = ${variantId} AND "location_id" = ${locationId})`
   const currentSafety = sql`(SELECT "safety" FROM "stock_levels"
@@ -123,6 +126,7 @@ export async function setStock(
       })
       .where(
         sql`${stockLevels.variantId} = ${variantId} AND ${stockLevels.locationId} = ${locationId}
+          AND ${keepsReserved("")}
           ${input.version === undefined ? sql`` : sql`AND ${stockLevels.version} = ${input.version}`}`,
       )
       .toSQL(),
@@ -131,6 +135,16 @@ export async function setStock(
   const result = await p.atomic(stmts)
   if (!affected(result, stmts.length - 1)) {
     await classifyLevelMiss(p.db, input.variantPublicId, input.locationPublicId)
+    const [row] = await p.db
+      .select({ version: stockLevels.version })
+      .from(stockLevels)
+      .where(
+        sql`${stockLevels.variantId} = ${variantId} AND ${stockLevels.locationId} = ${locationId}`,
+      )
+      .limit(1)
+    if (input.version === undefined || row?.version === input.version) {
+      throw new StockError("CONFLICT", "on hand cannot go below reserved")
+    }
     throw new StockError("CONFLICT", "version conflict: stock changed by another write")
   }
   return { version: input.version === undefined ? null : input.version + 1 }
