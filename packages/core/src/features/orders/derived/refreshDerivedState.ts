@@ -16,13 +16,14 @@ export function refreshDerivedState(orderId: number | SQL, now: number): AtomicS
 
 /**
  * Cached `orders.fulfillment_status` (10-kargo §2) from non-cancelled fulfillments: no rows →
- * `unfulfilled`; every order line covered → `fulfilled` (or `delivered` when all are delivered);
- * otherwise `partially_fulfilled`. `returned` belongs to the returns flow.
+ * `unfulfilled`; every physical order line covered → `fulfilled` (or `delivered` when all are
+ * delivered); otherwise `partially_fulfilled`. Digital lines are never shipped, so they never
+ * count (same coverage as `leftToShipSql`). `returned` belongs to the returns flow.
  */
 export function fulfillmentStatusSql(orderId: number | SQL): SQL {
   const open = sql`SELECT 1 FROM "fulfillments" f WHERE f."order_id" = ${orderId} AND f."state" <> 'cancelled'`
   const covered = sql`SELECT 1 FROM "order_lines" l WHERE l."order_id" = ${orderId}
-    AND l."quantity" > coalesce((SELECT sum(fl."quantity") FROM "fulfillment_lines" fl
+    AND l."fulfillment_type" = 'physical' AND l."quantity" > coalesce((SELECT sum(fl."quantity") FROM "fulfillment_lines" fl
       JOIN "fulfillments" f ON f."id" = fl."fulfillment_id"
       WHERE fl."order_line_id" = l."id" AND f."state" <> 'cancelled'), 0)`
   const undelivered = sql`SELECT 1 FROM "fulfillments" f WHERE f."order_id" = ${orderId}
