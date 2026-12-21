@@ -112,6 +112,33 @@ describeOnTargets("tax summary", (getDb) => {
     expect(refunded).toBe(3660)
   })
 
+  it("leaves a cancelled order's refund out of the refund columns", async () => {
+    const db = getDb()
+    const s = seed(db)
+    const order = insertOrder(db, s, {
+      publicId: "ord_k",
+      number: "K-1",
+      currency: "USD",
+      subtotalNet: 100,
+      taxTotal: 18,
+      totalGross: 118,
+      shippingTotal: 0,
+      state: "cancelled",
+    })
+    const line = insertLine(db, order, s.variant, "itm_k", 100, 118)
+    insertTaxLine(db, order, line, 1800, 18)
+    insertRefund(db, s, order, "USD", 118, [
+      { orderLineId: line, rateBp: 1800, amount: 118, refundTax: 18 },
+    ])
+
+    const view = await reportTaxSummary(sqlitePlatform(db), s.channel, {
+      from: "2026-01-02",
+      to: "2026-01-02",
+    })
+
+    expect(view.currencies).toEqual([])
+  })
+
   it("keeps the exact order net when rounded unit prices do not add up", async () => {
     const db = getDb()
     const s = seed(db)

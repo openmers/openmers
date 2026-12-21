@@ -1,35 +1,23 @@
 import type { JobHandler } from "../../../jobs/types"
 import { applyReportEvent } from "../apply/applyReportEvent"
-import { refundProducts, refundSales } from "../delta/deltas"
-import { loadOrderReport, loadRefundReport } from "../queries/loadReportRows"
+import { type ProductDelta, refundProducts, refundSales, type SalesDelta } from "../delta/deltas"
+import {
+  loadOrderReport,
+  loadRefundReport,
+  type ReportOrder,
+  type ReportRefund,
+} from "../queries/loadReportRows"
 import { channelDay } from "../time/channelDay"
 
-/**
- * `refund.settled`: add the refund on the refund's `created_at` day (channel time zone) to the
- * refund columns only. A non-settled, zero or reversal refund is consumed with no deltas.
- */
-export const applyRefundSettled: JobHandler = async (job, ctx) => {
-  const orderPublicId = job.payload.order
-  const refundPublicId = job.payload.refund
-  if (typeof orderPublicId !== "string" || orderPublicId.length === 0) return
-  if (typeof refundPublicId !== "string" || refundPublicId.length === 0) return
-
-  const order = await loadOrderReport(ctx.platform, orderPublicId)
-  if (!order) return
-  const refund = await loadRefundReport(ctx.platform, refundPublicId)
-  if (!refund || refund.orderId !== order.id) return
-
-  if (refund.state !== "settled" || refund.amount <= 0 || refund.reversesRefundId !== null) {
-    await applyReportEvent(ctx, job.publicId, [], [])
-    return
-  }
-
+/** The refund columns one counted refund adds, on its `created_at` day (channel time zone). */
+export function refundDeltas(
+  order: ReportOrder,
+  refund: ReportRefund,
+): { sales: SalesDelta; products: ProductDelta[] } {
   const day = channelDay(refund.createdAt, order.timezone)
-  await applyReportEvent(
-    ctx,
-    job.publicId,
-    [refundSales(day, order.channelId, refund.currency, refund.amount)],
-    refundProducts(
+  return {
+    sales: refundSales(day, order.channelId, refund.currency, refund.amount),
+    products: refundProducts(
       day,
       order.channelId,
       refund.currency,
@@ -38,5 +26,31 @@ export const applyRefundSettled: JobHandler = async (job, ctx) => {
         return line ? [{ variantId: line.variantId, quantity: item.quantity }] : []
       }),
     ),
-  )
+  }
+}
+
+/**
+ * `refund.settled`: add the refund to the refund columns only. A non-settled, zero or reversal
+ * refund is consumed with no deltas. A cancelled order's refunds are left out of every refund
+ * column (its whole sale is already reversed), and the event stays unapplied so
+ * `order.cancelled` knows it was never counted.
+ */
+export const applyRefundSettled: JobHandler = async (job, ctx) => {
+  const orderPublicId = job.payload.order
+  const refundPublicId = job.payload.refund
+  if (typeof orderPublicId !== "string" || orderPublicId.length === 0) return
+  if (typeof refundPublicId !== "string" || refundPublicId.length === 0) return
+
+  const order = await loadOrderReport(ctx.platform, orderPublicId)
+  if (!order || order.state === "cancelled") return
+  const refund = await loadRefundReport(ctx.platform, refundPublicId)
+  if (!refund || refund.orderId !== order.id) return
+
+  if (refund.state !== "settled" || refund.amount <= 0 || refund.reversesRefundId !== null) {
+    await applyReportEvent(ctx, job.publicId, [], [])
+    return
+  }
+
+  const { sales, products } = refundDeltas(order, refund)
+  await applyReportEvent(ctx, job.publicId, [sales], products)
 }

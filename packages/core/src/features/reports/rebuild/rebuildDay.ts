@@ -8,7 +8,8 @@ import { dayBounds } from "../time/dayBounds"
  * the same rules as the incremental consumers are expressed in SQL:
  * - sales: non-cancelled orders booked on their `placed_at` day (order.placed + order.cancelled
  *   net to zero, so only the surviving orders are aggregated);
- * - refunds: settled, positive, non-reversal refunds booked on `refunds.created_at`, by currency;
+ * - refunds: settled, positive, non-reversal refunds of non-cancelled orders booked on
+ *   `refunds.created_at`, by currency (a cancelled order's refunds stay out, as in the live apply);
  * - returned units: from `returns.lines`, only for the smallest-id settled refund of a return.
  *
  * Pending outbox events whose data this rebuild already reflects are marked applied in the same
@@ -62,8 +63,8 @@ const upsertRefundSales = (
       coalesce(sum(r."amount"), 0), count(*)
     from "refunds" r
     join "orders" o on o."id" = r."order_id"
-    where o."channel_id" = ${channelId} and r."state" = 'settled' and r."amount" > 0
-      and r."reverses_refund_id" is null
+    where o."channel_id" = ${channelId} and o."state" <> 'cancelled'
+      and r."state" = 'settled' and r."amount" > 0 and r."reverses_refund_id" is null
       and r."created_at" >= ${start} and r."created_at" < ${end}
     group by r."currency"
     on conflict ("day", "channel_id", "currency") do update set
@@ -106,8 +107,8 @@ const upsertRefundedProducts = (
     join json_each(ret."lines") j
     join "order_lines" ol
       on ol."id" = json_extract(j.value, '$.order_line_id') and ol."order_id" = o."id"
-    where o."channel_id" = ${channelId} and r."state" = 'settled' and r."amount" > 0
-      and r."reverses_refund_id" is null
+    where o."channel_id" = ${channelId} and o."state" <> 'cancelled'
+      and r."state" = 'settled' and r."amount" > 0 and r."reverses_refund_id" is null
       and r."created_at" >= ${start} and r."created_at" < ${end}
       and r."id" = (
         select min(r2."id") from "refunds" r2
@@ -141,6 +142,7 @@ const markRefundEvents = (channelId: number, start: number, end: number): Atomic
       and o."channel_id" = ${channelId}
       and r."created_at" >= ${start} and r."created_at" < ${end}
       and r."state" = 'settled' and r."amount" > 0 and r."reverses_refund_id" is null
+      and o."state" <> 'cancelled'
     on conflict do nothing
   `)
 

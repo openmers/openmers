@@ -41,7 +41,7 @@ describeOnTargets("reports", (getDb) => {
     })
   })
 
-  it("cancel plus refund reverses the sale once and books the refund", async () => {
+  it("cancel plus refund reverses the sale once and leaves the refund out", async () => {
     const s = seed(getDb())
     const { platform, orderPublicId } = await placeOrder(s, "USD", 2, 1000, 1200)
     const result = await cancelOrder(
@@ -67,8 +67,8 @@ describeOnTargets("reports", (getDb) => {
       gross: 0,
       net: 0,
       tax: 0,
-      refunded_amount: 2400,
-      refund_count: 1,
+      refunded_amount: 0,
+      refund_count: 0,
     })
     expect(productRow(s, "USD")).toMatchObject({
       quantity: 0,
@@ -96,6 +96,8 @@ describeOnTargets("reports", (getDb) => {
           'restockable', json('true'))), 'other', ${NOW}, ${NOW}
         from "orders" o join "order_lines" l on l."order_id" = o."id"`),
       sqlStatement(sql`update "refunds" set "return_id" = (select "id" from "returns")`),
+      // a cancelled order's refunds are not counted; this test is about a live order's return
+      sqlStatement(sql`update "orders" set "state" = 'completed'`),
     ])
 
     await deliver(s, { platform, now: NOW }, "refund.settled", 2)

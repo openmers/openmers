@@ -1,13 +1,15 @@
 import type { JobHandler } from "../../../jobs/types"
 import { applyReportEvent } from "../apply/applyReportEvent"
 import { cancelledProducts, cancelledSales } from "../delta/deltas"
-import { loadOrderReport } from "../queries/loadReportRows"
+import { loadCountedRefunds, loadOrderReport, loadRefundReport } from "../queries/loadReportRows"
 import { channelDay } from "../time/channelDay"
+import { refundDeltas } from "./applyRefundSettled"
 
 /**
  * `order.cancelled`: reverse the whole sale on the order's **placed** day, so the sale and its
- * reversal stay in one day row. The reversal is booked exactly once here; refunds only touch the
- * refund columns, so a cancel that also refunds is not subtracted twice.
+ * reversal stay in one day row. A cancelled order's refunds stay out of the refund columns, so any
+ * refund already counted (settled before this event was applied) is taken back out on its own day;
+ * later `refund.settled` deliveries for the order add nothing.
  */
 export const applyOrderCancelled: JobHandler = async (job, ctx) => {
   const orderPublicId = job.payload.order
@@ -15,10 +17,18 @@ export const applyOrderCancelled: JobHandler = async (job, ctx) => {
   const order = await loadOrderReport(ctx.platform, orderPublicId)
   if (order?.state !== "cancelled") return
   const day = channelDay(order.placedAt, order.timezone)
-  await applyReportEvent(
-    ctx,
-    job.publicId,
-    [cancelledSales(day, order.channelId, order.currency, order.totals)],
-    cancelledProducts(day, order.channelId, order.currency, order.lines),
-  )
+  const sales = [cancelledSales(day, order.channelId, order.currency, order.totals)]
+  const products = cancelledProducts(day, order.channelId, order.currency, order.lines)
+  for (const refundPublicId of await loadCountedRefunds(ctx.platform, order.id)) {
+    const refund = await loadRefundReport(ctx.platform, refundPublicId)
+    if (!refund) continue
+    const counted = refundDeltas(order, refund)
+    sales.push({
+      ...counted.sales,
+      refundedAmount: -counted.sales.refundedAmount,
+      refundCount: -counted.sales.refundCount,
+    })
+    for (const p of counted.products) products.push({ ...p, refundedQuantity: -p.refundedQuantity })
+  }
+  await applyReportEvent(ctx, job.publicId, sales, products)
 }

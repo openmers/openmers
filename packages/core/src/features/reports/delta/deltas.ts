@@ -10,8 +10,9 @@
  *   rebuild reads straight from `refunds.created_at`.
  *
  * A cancelled order is reversed **once**, by `order.cancelled`, in the sale columns. A refund only
- * adds to the refund columns (`refunded_amount`, `refund_count`, product `refunded_quantity`), so a
- * cancel that also refunds is not subtracted twice from the sale totals.
+ * adds to the refund columns (`refunded_amount`, `refund_count`, product `refunded_quantity`), and
+ * a cancelled order's refunds stay out of those columns, so a cancel that also refunds is not
+ * subtracted twice.
  */
 
 export type SalesDelta = {

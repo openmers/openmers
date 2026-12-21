@@ -1,5 +1,13 @@
-import { channels, orderLines, orders, refunds, returns } from "@openmers/db"
-import { and, eq, lt } from "drizzle-orm"
+import {
+  channels,
+  orderLines,
+  orders,
+  outbox,
+  refunds,
+  returns,
+  statsAppliedEvents,
+} from "@openmers/db"
+import { and, eq, gt, isNull, lt, sql } from "drizzle-orm"
 import type { Platform } from "../../../platform"
 import type { OrderTotals, ReportLine } from "../delta/deltas"
 
@@ -108,4 +116,34 @@ export async function loadRefundReport(
     .where(and(eq(refunds.returnId, returnId), eq(refunds.state, "settled"), lt(refunds.id, id)))
     .limit(1)
   return { ...rest, returned: earlier ? [] : (returned ?? []) }
+}
+
+/**
+ * Public ids of the order's refunds already added to the daily stats: a settled, positive,
+ * non-reversal refund whose `refund.settled` event is applied (by a live delivery or a rebuild).
+ */
+export async function loadCountedRefunds(
+  p: Pick<Platform, "db">,
+  orderId: number,
+): Promise<string[]> {
+  const rows = await p.db
+    .selectDistinct({ publicId: refunds.publicId })
+    .from(refunds)
+    .innerJoin(
+      outbox,
+      and(
+        eq(outbox.event, "refund.settled"),
+        eq(sql`json_extract(${outbox.payload}, '$.refund')`, refunds.publicId),
+      ),
+    )
+    .innerJoin(statsAppliedEvents, eq(statsAppliedEvents.eventPublicId, outbox.publicId))
+    .where(
+      and(
+        eq(refunds.orderId, orderId),
+        eq(refunds.state, "settled"),
+        gt(refunds.amount, 0),
+        isNull(refunds.reversesRefundId),
+      ),
+    )
+  return rows.map((r) => r.publicId)
 }

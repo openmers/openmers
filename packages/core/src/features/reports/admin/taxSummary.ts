@@ -116,6 +116,8 @@ async function addRefunds(
       .where(
         and(
           eq(orders.channelId, channelId),
+          // a cancelled order's sale is already left out, so its refunds are too
+          ne(orders.state, "cancelled"),
           eq(refunds.state, "settled"),
           gt(refunds.amount, 0),
           isNull(refunds.reversesRefundId),
@@ -137,7 +139,7 @@ async function addRefunds(
 /**
  * Accounting period report by tax rate (05-ticaret/16-raporlama.md §5): per currency, ascending
  * `rateBp`, the taxable base and tax for non-cancelled orders placed in the range and for settled
- * non-reversal refunds created in the range. Reads transaction tables; money stays integer minor
+ * non-reversal refunds of non-cancelled orders created in the range. Reads transaction tables; money stays integer minor
  * units and is never summed across currencies. Untaxed amounts land on `rateBp: 0`.
  */
 export async function reportTaxSummary(

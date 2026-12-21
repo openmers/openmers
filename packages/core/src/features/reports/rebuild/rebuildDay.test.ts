@@ -19,6 +19,14 @@ function fakeRefund() {
   } as never
 }
 
+const KEYS = new Set(["day", "channel_id", "currency", "variant_id"])
+
+/** A live apply can leave an all-zero row that a rebuild never writes; both mean "nothing". */
+const nonZero = (rows: unknown[]) =>
+  (rows as Record<string, unknown>[]).filter((row) =>
+    Object.entries(row).some(([key, value]) => !KEYS.has(key) && value !== 0),
+  )
+
 function summary(s: Seed): { sales: unknown[]; products: unknown[] } {
   const sales = s.db
     .prepare(`SELECT * FROM stats_daily_sales WHERE day = ? AND channel_id = ? ORDER BY currency`)
@@ -29,8 +37,11 @@ function summary(s: Seed): { sales: unknown[]; products: unknown[] } {
        ORDER BY currency, variant_id`,
     )
     .all(DAY, s.channel)
-  return { sales, products }
+  return { sales: nonZero(sales), products: nonZero(products) }
 }
+
+const setOrderState = (platform: Platform, state: string) =>
+  platform.atomic([sqlStatement(sql`update "orders" set "state" = ${state}`)])
 
 async function cancelAndReturn(s: Seed, platform: Platform, orderPublicId: string) {
   await cancelOrder(
@@ -76,6 +87,34 @@ describeOnTargets("reports.rebuild", (getDb) => {
     await deliver(s, ctx, "order.cancelled", 2)
     await deliver(s, ctx, "refund.settled", 2)
     const incremental = summary(s)
+
+    await rebuildDay(platform, { channelId: s.channel, day: DAY, timezone: TIMEZONE, now: NOW })
+    expect(summary(s)).toEqual(incremental)
+  })
+
+  it("takes back a refund counted before the cancel and matches the rebuild", async () => {
+    const s = seed(getDb())
+    const { platform, orderPublicId } = await placeOrder(s, "USD", 2, 1000, 1200)
+    await cancelAndReturn(s, platform, orderPublicId)
+
+    // The refund settles while the order is still live, the cancel is applied afterwards.
+    const ctx = { platform, now: NOW }
+    await setOrderState(platform, "completed")
+    await deliver(s, ctx, "order.placed")
+    await deliver(s, ctx, "refund.settled")
+    expect(salesRow(s, "USD")).toMatchObject({ refunded_amount: 2400, refund_count: 1 })
+    await setOrderState(platform, "cancelled")
+    await deliver(s, ctx, "order.cancelled", 2)
+    await deliver(s, ctx, "refund.settled")
+
+    expect(salesRow(s, "USD")).toMatchObject({
+      order_count: 0,
+      gross: 0,
+      refunded_amount: 0,
+      refund_count: 0,
+    })
+    const incremental = summary(s)
+    expect(incremental).toEqual({ sales: [], products: [] })
 
     await rebuildDay(platform, { channelId: s.channel, day: DAY, timezone: TIMEZONE, now: NOW })
     expect(summary(s)).toEqual(incremental)
