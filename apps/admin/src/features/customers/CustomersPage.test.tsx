@@ -69,4 +69,26 @@ describe("CustomersPage filters", () => {
     expect(await screen.findByText("Could not load tags for the filter.")).toBeInTheDocument()
     expect(screen.getByRole("cell", { name: "Disabled" })).toBeInTheDocument()
   })
+
+  it("clears row selection when search or the page changes", async () => {
+    mockApi({
+      "admin.me": me(["customers:read", "customers:write"]),
+      "admin.customers.list": () => ({ items: [customer], nextCursor: "c2" }),
+      "admin.customers.tags.list": () => ({ items: [] }),
+    })
+    const user = userEvent.setup()
+    renderApp("/customers?embedded=1")
+    await screen.findByRole("cell", { name: "Disabled" })
+
+    await user.click(screen.getAllByRole("checkbox")[1] as HTMLElement)
+    expect(await screen.findByText("1 selected")).toBeInTheDocument()
+
+    await user.click(screen.getByRole("button", { name: "Next" }))
+    await waitFor(() => expect(screen.queryByText("1 selected")).not.toBeInTheDocument())
+
+    await user.click(screen.getAllByRole("checkbox")[1] as HTMLElement)
+    expect(await screen.findByText("1 selected")).toBeInTheDocument()
+    await user.type(screen.getByLabelText("Search customers"), "ali")
+    await waitFor(() => expect(screen.queryByText("1 selected")).not.toBeInTheDocument())
+  })
 })

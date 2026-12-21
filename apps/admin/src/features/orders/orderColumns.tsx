@@ -1,0 +1,48 @@
+import { Badge, createDataTableColumnHelper } from "@openmers/ui"
+import { formatDate, formatMoney } from "../../lib/format"
+import { statusLabel } from "../../lib/statusLabel"
+
+export type OrderRow = {
+  id: string
+  number: string
+  state: string
+  paymentStatus: string
+  currency: string
+  totalGross: number
+  stockException: boolean
+  placedAt: number
+}
+
+const column = createDataTableColumnHelper<OrderRow>()
+
+export const orderColumns = [
+  column.select(),
+  column.accessor("number", { header: "Order" }),
+  column.accessor("placedAt", {
+    header: "Placed",
+    cell: ({ row }) => formatDate(row.original.placedAt),
+  }),
+  column.accessor("state", {
+    header: "Status",
+    cell: ({ row }) => statusLabel(row.original.state),
+  }),
+  column.accessor("stockException", {
+    header: "Stock",
+    cell: ({ row }) =>
+      row.original.stockException ? (
+        <Badge size="2xsmall" color="red">
+          Not reserved
+        </Badge>
+      ) : null,
+  }),
+  column.accessor("paymentStatus", {
+    header: "Payment",
+    cell: ({ row }) => statusLabel(row.original.paymentStatus),
+  }),
+  column.accessor("totalGross", {
+    header: "Total",
+    align: "right",
+    headerAlign: "right",
+    cell: ({ row }) => formatMoney(row.original.totalGross, row.original.currency),
+  }),
+]

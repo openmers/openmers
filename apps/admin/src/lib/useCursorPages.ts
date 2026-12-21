@@ -12,12 +12,13 @@ export function useCursorPages(pageSize: number) {
     cursor: cursors[pageIndex],
     /** Back to the first page, e.g. after a filter change invalidates the cursors. */
     reset: () => setCursors([undefined]),
-    pagination: (nextCursor: string | null | undefined) => ({
+    pagination: (nextCursor: string | null | undefined, onPageChange?: () => void) => ({
       state: { pageIndex, pageSize },
       onPaginationChange: (next: { pageIndex: number }) => {
+        if (next.pageIndex === pageIndex) return
+        onPageChange?.()
         if (next.pageIndex < pageIndex) setCursors((stack) => stack.slice(0, next.pageIndex + 1))
-        else if (next.pageIndex > pageIndex && nextCursor)
-          setCursors((stack) => [...stack, nextCursor])
+        else if (nextCursor) setCursors((stack) => [...stack, nextCursor])
       },
     }),
   }

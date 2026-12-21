@@ -31,12 +31,26 @@ function rateInput(rateBp: number | undefined): string {
   return rateBp === undefined ? "" : String(rateBp / 100)
 }
 
-/** Parses "19", "5.5" or "2,1" into basis points; an out-of-range value is null. */
-function toBasisPoints(value: string): number | null {
+export type ParsedRate = { rateBp: number } | { error: string }
+
+/**
+ * Parses "19", "5.5" or "2,1" into basis points by joining digits as text, so float math cannot
+ * mis-round (1.005 * 100 = 100.49…). More than two decimals is rejected instead of rounded.
+ */
+export function parseRateBp(value: string): ParsedRate {
   const normalized = value.trim().replaceAll(",", ".")
-  if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(normalized)) return null
-  const rateBp = Math.round(Number(normalized) * 100)
-  return rateBp >= 0 && rateBp <= 10000 ? rateBp : null
+  if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(normalized)) {
+    return { error: "Enter a rate like 19 or 5.5." }
+  }
+  const [whole = "", fraction = ""] = normalized.split(".")
+  if (fraction.replace(/0+$/, "").length > 2) {
+    return { error: "Use at most 2 decimal places." }
+  }
+  const rateBp = Number(whole + fraction.padEnd(2, "0").slice(0, 2))
+  if (!Number.isSafeInteger(rateBp) || rateBp > 10000) {
+    return { error: "Enter a rate between 0 and 100." }
+  }
+  return { rateBp }
 }
 
 const changeMessages = {
@@ -68,13 +82,13 @@ export function TaxRateDialog({ target, onClose }: { target: TaxRateTarget; onCl
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const rateBp = toBasisPoints(value)
-    if (rateBp === null) {
-      setError("Enter a rate between 0 and 100.")
+    const parsed = parseRateBp(value)
+    if ("error" in parsed) {
+      setError(parsed.error)
       return
     }
     setError(null)
-    save.mutate(rateBp)
+    save.mutate(parsed.rateBp)
   }
 
   return (

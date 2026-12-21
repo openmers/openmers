@@ -107,4 +107,46 @@ describe("OrdersPage search", () => {
     renderApp("/orders?embedded=1")
     expect(await screen.findByPlaceholderText("Search order number")).toBeInTheDocument()
   })
+
+  it("clears row selection when the status filter or page changes", async () => {
+    mockApi({
+      "admin.me": me(["orders:read"]),
+      "admin.orders.list": () => ({
+        items: [
+          {
+            id: "ord_1",
+            number: "1001",
+            state: "placed",
+            paymentStatus: "paid",
+            currency: "EUR",
+            totalGross: 1000,
+            stockException: false,
+            placedAt: 0,
+          },
+        ],
+        nextCursor: "c2",
+      }),
+      "admin.payments.pendingTransfers": () => ({ items: [] }),
+      "admin.payments.methodMismatches": () => ({ items: [] }),
+    })
+    const user = userEvent.setup()
+    renderApp("/orders?embedded=1")
+    await screen.findByRole("cell", { name: "1001" })
+
+    await user.click(screen.getAllByRole("checkbox")[1] as HTMLElement)
+    expect(await screen.findByRole("button", { name: "Print packing slips (1)" })).toBeEnabled()
+
+    await user.click(screen.getByRole("button", { name: "Next" }))
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Print packing slips" })).toBeDisabled(),
+    )
+
+    await user.click(screen.getAllByRole("checkbox")[1] as HTMLElement)
+    expect(await screen.findByRole("button", { name: "Print packing slips (1)" })).toBeEnabled()
+    await user.click(screen.getByRole("combobox", { name: "Status filter" }))
+    await user.click(await screen.findByRole("option", { name: "Completed" }))
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Print packing slips" })).toBeDisabled(),
+    )
+  })
 })

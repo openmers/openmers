@@ -1,8 +1,6 @@
 import {
   Alert,
-  Badge,
   Button,
-  createDataTableColumnHelper,
   DataTable,
   DataTablePagination,
   type DataTableRowSelectionState,
@@ -24,7 +22,6 @@ import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
-import { formatDate, formatMoney } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
 import { printHtml } from "../../lib/printHtml"
 import { meQuery } from "../../lib/session"
@@ -34,6 +31,7 @@ import { MethodMismatchesCard } from "./MethodMismatches"
 import { type OrderBulkTagAction, OrderBulkTagDialog } from "./OrderBulkTagDialog"
 import { OrderCreateDialog } from "./OrderCreateDialog"
 import { type DayRange, OrderDateRange, rangeInput } from "./OrderDateRange"
+import { orderColumns } from "./orderColumns"
 import { PendingTransfersCard } from "./PendingTransfersCard"
 
 const PAGE_SIZE = 20
@@ -43,55 +41,17 @@ const ALL = "all"
 const STATES = ["placed", "completed", "cancelled"] as const
 type OrderState = (typeof STATES)[number]
 
-type Row = {
-  id: string
-  number: string
-  state: string
-  paymentStatus: string
-  currency: string
-  totalGross: number
-  stockException: boolean
-  placedAt: number
-}
-
-const column = createDataTableColumnHelper<Row>()
-const columns = [
-  column.select(),
-  column.accessor("number", { header: "Order" }),
-  column.accessor("placedAt", {
-    header: "Placed",
-    cell: ({ row }) => formatDate(row.original.placedAt),
-  }),
-  column.accessor("state", {
-    header: "Status",
-    cell: ({ row }) => statusLabel(row.original.state),
-  }),
-  column.accessor("stockException", {
-    header: "Stock",
-    cell: ({ row }) =>
-      row.original.stockException ? (
-        <Badge size="2xsmall" color="red">
-          Not reserved
-        </Badge>
-      ) : null,
-  }),
-  column.accessor("paymentStatus", {
-    header: "Payment",
-    cell: ({ row }) => statusLabel(row.original.paymentStatus),
-  }),
-  column.accessor("totalGross", {
-    header: "Total",
-    align: "right",
-    headerAlign: "right",
-    cell: ({ row }) => formatMoney(row.original.totalGross, row.original.currency),
-  }),
-]
+const columns = orderColumns
 
 export function OrdersPage() {
   const navigate = useNavigate()
   const pages = useCursorPages(PAGE_SIZE)
   const [selection, setSelection] = useState<DataTableRowSelectionState>({})
   const selectedIds = Object.keys(selection)
+  const refilter = () => {
+    setSelection({})
+    pages.reset()
+  }
   const [q, setQ] = useState("")
   const [tag, setTag] = useState("")
   const [bulkAction, setBulkAction] = useState<OrderBulkTagAction | null>(null)
@@ -123,13 +83,13 @@ export function OrdersPage() {
     columns,
     getRowId: (row) => row.id,
     isLoading: query.isPending,
-    pagination: pages.pagination(query.data?.nextCursor),
+    pagination: pages.pagination(query.data?.nextCursor, () => setSelection({})),
     hasNextPage: Boolean(query.data?.nextCursor),
     search: {
       state: q,
       onSearchChange: (next) => {
         setQ(next)
-        pages.reset()
+        refilter()
       },
     },
     rowSelection: {
@@ -155,7 +115,7 @@ export function OrdersPage() {
             value={state ?? ALL}
             onValueChange={(value) => {
               setState(value === ALL ? undefined : (value as OrderState))
-              pages.reset()
+              refilter()
             }}
           >
             <SelectTrigger aria-label="Status filter" className="ml-auto w-36">
@@ -178,14 +138,14 @@ export function OrdersPage() {
             value={tag}
             onChange={(event) => {
               setTag(event.target.value)
-              pages.reset()
+              refilter()
             }}
           />
           <OrderDateRange
             value={range}
             onChange={(next) => {
               setRange(next)
-              pages.reset()
+              refilter()
             }}
           />
           <DataTableSearch

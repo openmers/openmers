@@ -70,6 +70,10 @@ export function CustomersPage() {
   const [state, setState] = useState<CustomerState | undefined>()
   const [tag, setTag] = useState<string | undefined>()
   const [selection, setSelection] = useState<DataTableRowSelectionState>({})
+  const refilter = () => {
+    setSelection({})
+    pages.reset()
+  }
   const [bulkAction, setBulkAction] = useState<BulkTagAction | null>(null)
   const canWrite = usePermissions().can("customers:write")
   const query = useQuery({
@@ -83,7 +87,7 @@ export function CustomersPage() {
     columns,
     getRowId: (row) => row.id,
     isLoading: query.isPending,
-    pagination: pages.pagination(query.data?.nextCursor),
+    pagination: pages.pagination(query.data?.nextCursor, () => setSelection({})),
     hasNextPage: Boolean(query.data?.nextCursor),
     rowSelection: canWrite
       ? { state: selection, onRowSelectionChange: setSelection, enableRowSelection: true }
@@ -115,11 +119,11 @@ export function CustomersPage() {
           tag={tag}
           onStateChange={(next) => {
             setState(next)
-            pages.reset()
+            refilter()
           }}
           onTagChange={(next) => {
             setTag(next)
-            pages.reset()
+            refilter()
           }}
         />
         <Input
@@ -131,7 +135,7 @@ export function CustomersPage() {
           className="ml-auto w-64"
           onChange={(event) => {
             setQ(event.currentTarget.value)
-            pages.reset()
+            refilter()
           }}
         />
       </DataTableToolbar>
