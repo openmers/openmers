@@ -4,6 +4,7 @@ import { agentTool } from "../shared/agentTool"
 
 // Channel-level store memory the chat agent always sees in its system prompt: facts, rules and notes
 // managed by admins and available to the agent through the same procedures (parity).
+// Rules bind the agent, so its own create/update calls wait for a human ("destructive" risk).
 
 const memoryKindSchema = z.enum(["fact", "rule", "note"])
 const memoryContentSchema = z.string().trim().min(1).max(500)
@@ -31,8 +32,9 @@ export const adminAgentMemoryCreate = adminProcedure("agent:use")
   .meta(
     agentTool({
       name: "agent_memory_create",
-      risk: "write",
-      summary: "Add a store memory entry (fact, rule or note) to the current channel.",
+      risk: "destructive",
+      summary:
+        "Add a store memory entry to the current channel. A rule binds the agent in every chat; facts and notes are background.",
     }),
   )
   .input(z.object({ kind: memoryKindSchema, content: memoryContentSchema }))
@@ -42,7 +44,7 @@ export const adminAgentMemoryUpdate = adminProcedure("agent:use")
   .meta(
     agentTool({
       name: "agent_memory_update",
-      risk: "write",
+      risk: "destructive",
       summary: "Change the kind or text of one store memory entry.",
     }),
   )

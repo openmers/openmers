@@ -3,7 +3,7 @@ import { redactSecrets } from "@openmers/core"
 import type { ToolDef } from "../providers/types"
 import { enforceDraft } from "./draft"
 import type { Invoke } from "./invoke"
-import { toolParameters, truncate } from "./schema"
+import { CUT_MARK, toolParameters, truncate } from "./schema"
 import { captureUndo, readBefore, type UndoRecord } from "./undo"
 
 export type { Invoke } from "./invoke"
@@ -88,6 +88,14 @@ function withIssues(error: RpcError): string {
   return `${error.message}: ${lines.join("; ")}`
 }
 
+/**
+ * One record is shown whole: updates replace the full set of translations, menu items or template text, so
+ * a shortened read would be saved back as data loss.
+ * shortcut: no size cap on a single record, page through long texts when one outgrows the context window.
+ */
+const resultData = (tool: AgentTool, data: unknown) =>
+  tool.path.at(-1) === "get" ? data : truncate(data)
+
 const isRisky = (risk: AgentTool["risk"]) => risk !== "read" && risk !== "write"
 
 /** Parses and executes one tool call; the caller has already decided whether the risk allows it. */
@@ -102,6 +110,12 @@ async function executeTool(
     input = args.trim() ? JSON.parse(args) : {}
   } catch {
     return fail("INVALID_INPUT", "arguments are not valid JSON")
+  }
+  if (tool.risk !== "read" && JSON.stringify(input).includes(CUT_MARK)) {
+    return fail(
+      "INVALID_INPUT",
+      "the text is shortened; read the full record with its get tool first",
+    )
   }
   if (tool.risk === "write") {
     const guarded = enforceDraft(tool.name, input, canPublish)
@@ -118,7 +132,7 @@ async function executeTool(
     if (tool.risk !== "write") {
       return {
         ok: true,
-        content: redactSecrets(JSON.stringify({ data: truncate(data) })),
+        content: redactSecrets(JSON.stringify({ data: resultData(tool, data) })),
         summary: summarize(data),
       }
     }
@@ -126,7 +140,7 @@ async function executeTool(
     const summary = undo ? summarize(data) : `${summarize(data)} (not undoable)`
     return {
       ok: true,
-      content: redactSecrets(JSON.stringify({ data: truncate(data) })),
+      content: redactSecrets(JSON.stringify({ data: resultData(tool, data) })),
       summary,
       undo,
     }

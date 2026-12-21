@@ -136,7 +136,13 @@ export const adminPostsCreate = adminProcedure("pages:write")
 
 /** `admin.posts.update`: versioned patch of fields or the translation set. */
 export const adminPostsUpdate = adminProcedure("pages:write")
-  .meta(agentTool({ risk: "write", summary: "Update a blog post's fields or translations." }))
+  .meta(
+    agentTool({
+      risk: "write",
+      summary:
+        "Update a blog post's fields or translations. Changes to a published post are live at once. translations replaces the whole set: send every language with all its fields.",
+    }),
+  )
   .input(postUpdateInputSchema)
   .output(writeResultSchema)
 

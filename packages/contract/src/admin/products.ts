@@ -140,7 +140,13 @@ export const adminProductsCreate = adminProcedure("products:write")
 
 /** `admin.products.update`: conditional on `version`; 409 `CONFLICT` on conflict. */
 export const adminProductsUpdate = adminProcedure("products:write")
-  .meta(agentTool({ risk: "write", summary: "Update fields or translations of a draft product." }))
+  .meta(
+    agentTool({
+      risk: "write",
+      summary:
+        "Update a product's fields or translations. Changes to an active product are live at once. translations replaces the whole set: send every language with all its fields.",
+    }),
+  )
   .input(productUpdateInputSchema)
   .output(writeResultSchema)
 

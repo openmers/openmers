@@ -23,6 +23,7 @@ async function executeStarted(
   now: number,
   started: Awaited<ReturnType<typeof startCronAgentRuns>>,
   commerce: CommerceConfigSource,
+  trigger?: { event: string; payload: Record<string, unknown> },
 ): Promise<number> {
   if (!runtime) return 0
   let count = 0
@@ -44,7 +45,7 @@ async function executeStarted(
         commerce,
       })
       if (!context) throw new Error("no admin context")
-      await executeAgentRun(context, agent, run, runtime)
+      await executeAgentRun(context, agent, run, runtime, trigger)
       count += 1
     } catch (error) {
       runtime.log?.(`agent run ${run.publicId} failed`, error)
@@ -86,7 +87,10 @@ export async function handleAgentEvent(
     now: input.now,
     channelId: channel,
   })
-  return executeStarted(platform, runtime, input.now, started, commerce)
+  return executeStarted(platform, runtime, input.now, started, commerce, {
+    event: input.event,
+    payload: input.payload,
+  })
 }
 
 /** Outbox handlers for the existing domain events event-triggered agents can subscribe to. */

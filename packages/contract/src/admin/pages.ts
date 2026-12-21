@@ -133,7 +133,8 @@ export const adminPagesUpdate = adminProcedure("pages:write")
   .meta(
     agentTool({
       risk: "write",
-      summary: "Update a page's fields or translations; a future publish date schedules it.",
+      summary:
+        "Update a page's fields or translations; a future publish date schedules it. Changes to a published page are live at once. translations replaces the whole set: send every language with its full body, an omitted body is saved empty.",
     }),
   )
   .input(pageUpdateInputSchema)

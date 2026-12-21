@@ -2,8 +2,8 @@ import { web } from "@e2e-dev/web"
 import type { E2EConfig } from "e2e"
 import { opencodeConsole } from "e2e/oauth/opencode-console"
 
-// Web hedefi. Mobil hedef: e2e.mobile.config.ts (`pnpm test:e2e:mobile`).
-// Model: `pnpm exec e2e login opencode-console` ile giriş; CI'da OPENCODE_API_KEY.
+// Web target.
+// Model: sign in with `pnpm exec e2e login opencode-console`; CI uses OPENCODE_API_KEY.
 export default {
   tests: "e2e/**/*.e2e.ts",
   targets: [

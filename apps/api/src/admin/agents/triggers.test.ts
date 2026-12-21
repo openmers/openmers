@@ -72,12 +72,16 @@ describe("agent triggers", () => {
       {
         event: "order.placed",
         jobPublicId: "job_1",
-        payload: { channel: 1 },
+        payload: { channel: 1, order: "ord_1" },
         now: 1_000,
       },
       commerce,
     )
     expect(count).toBe(1)
+    expect(mocks.executeAgentRun.mock.calls[0]?.[4]).toEqual({
+      event: "order.placed",
+      payload: { channel: 1, order: "ord_1" },
+    })
     expect(mocks.executeAgentRun).toHaveBeenCalledTimes(2)
     expect(mocks.updateAgentRun).toHaveBeenCalledTimes(1)
   })

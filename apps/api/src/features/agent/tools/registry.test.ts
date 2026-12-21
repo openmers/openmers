@@ -1,6 +1,6 @@
 import { admin, RpcError } from "@openmers/contract"
 import { AGENT_TEMPLATES, AGENT_TOOL_NAMES } from "@openmers/core"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import { agentTools, runTool } from "./registry"
 import { EXPECTED_TOOL_NAMES } from "./registry.names"
 
@@ -8,11 +8,13 @@ const tools = agentTools(admin)
 describe("agent tool registry", () => {
   it("exposes read, write and risky tools generated from the contract", () => {
     expect(tools.map((t) => t.name)).toEqual(EXPECTED_TOOL_NAMES)
-    expect(tools.filter((t) => t.risk === "write")).toHaveLength(123)
+    expect(tools.filter((t) => t.risk === "write")).toHaveLength(121)
     const risky = (risk: string) => tools.filter((t) => t.risk === risk).map((t) => t.name)
     expect({ destructive: risky("destructive"), money: risky("money") }).toEqual({
       destructive: [
+        "agent_memory_create",
         "agent_memory_delete",
+        "agent_memory_update",
         "agents_create",
         "agents_delete",
         "agents_update",
@@ -132,5 +134,22 @@ describe("agent tool registry", () => {
     const result = await runTool(tools, invoke, "products_list", "{}")
     expect(result.content).not.toContain("sk-abcdefghijklmnop1234")
     expect(result.content).toContain("[redacted]")
+  })
+
+  it("shows one record whole but shortens lists", async () => {
+    const body = "x".repeat(5000)
+    const invoke = async () => ({ items: [{ bodyMd: body }] })
+    expect((await runTool(tools, invoke, "pages_get", '{"publicId":"p"}')).content).toContain(body)
+    const list = await runTool(tools, invoke, "pages_list", "{}")
+    expect(list.content).toContain("… [cut]")
+    expect(list.content).not.toContain(body)
+  })
+
+  it("refuses to save a shortened text", async () => {
+    const invoke = vi.fn(async () => ({}))
+    const args = JSON.stringify({ publicId: "p", translations: [{ bodyMd: "Intro… [cut]" }] })
+    const result = await runTool(tools, invoke, "pages_update", args)
+    expect(result.summary).toBe("error: INVALID_INPUT")
+    expect(invoke).not.toHaveBeenCalled()
   })
 })

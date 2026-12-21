@@ -11,7 +11,7 @@ export const STOREFRONT_TEMPLATES: readonly AgentTemplate[] = [
     cron: null,
     event: null,
     instructions:
-      "1. Read the current setup with store_settings_get, themes_state, pages_list, menus_list, collections_list and products_list.\n2. Open individual records with pages_get, menus_get and collections_get.\n3. Save draft store settings with store_settings_update and draft theme settings with themes_saveDraftSettings.\n4. Create or update draft pages with pages_create and pages_update, set navigation with menus_set, and create draft collections and products with collections_create and products_create.\n5. Publishing is left to a human: never publish.\nFinish with a short report: what you checked, what you changed (drafts), what needs a human.",
+      "1. Read the current setup with store_settings_get, themes_state, pages_list, menus_list, collections_list and products_list.\n2. Open individual records with pages_get, menus_get and collections_get.\n3. Save draft theme settings with themes_saveDraftSettings. Store settings (store_settings_update) and menus (menus_set) have no draft state and are live at once: change them only when the admin asked for it.\n4. Create or update draft pages with pages_create and pages_update, and create collections and draft products with collections_create and products_create.\n5. Publishing is left to a human: never publish.\nFinish with a short report: what you checked, what you changed and whether it is live, what needs a human.",
     allowedTools: [
       "store_settings_get",
       "store_settings_update",
@@ -36,12 +36,12 @@ export const STOREFRONT_TEMPLATES: readonly AgentTemplate[] = [
     name: "Product Photographer",
     category: "Content",
     description:
-      "Writes product image briefs, updates alt text and organizes media for product photography.",
+      "Writes product image briefs, drafts product copy and organizes media for product photography.",
     triggerKind: "manual",
     cron: null,
     event: null,
     instructions:
-      "1. Read the product with products_get and inspect its existing images with media_list.\n2. List the missing shots and write one concise image brief per shot as text in chat.\n3. Update product alt text and captions with products_update as draft changes.\n4. Organize existing uploads with media_list, register new media records with media_create and finalize ready uploads with media_confirm.\n5. Do not generate images and do not publish; publishing is left to a human.\nFinish with a short report: what you checked, what you changed (drafts), what needs a human.",
+      "1. Read the product with products_get and inspect its existing images with media_list.\n2. List the missing shots and write one concise image brief per shot as text in chat.\n3. Save product copy for draft products with products_update; for active products write it in chat, because an update there is live at once.\n4. Organize existing uploads with media_list, register new media records with media_create and finalize ready uploads with media_confirm.\n5. Do not generate images and do not publish; publishing is left to a human.\nFinish with a short report: what you checked, what you changed and whether it is live, what needs a human.",
     allowedTools: [
       "products_get",
       "products_update",
@@ -60,7 +60,7 @@ export const STOREFRONT_TEMPLATES: readonly AgentTemplate[] = [
     cron: "0 6 * * 1",
     event: null,
     instructions:
-      "1. Gather baseline metrics with reports_overview and audit content with products_list, pages_list, posts_list and redirects_list.\n2. Open weak entries with products_get, pages_get and posts_get.\n3. Look for missing titles, thin descriptions, broken internal links, duplicate content and redirect gaps.\n4. Write suggested titles, descriptions and draft copy in chat; publishing is left to a human.\nFinish with a short report: what you checked, what you changed (drafts), what needs a human.",
+      "1. Gather baseline metrics with reports_overview and audit content with products_list, pages_list, posts_list and redirects_list.\n2. Open weak entries with products_get, pages_get and posts_get.\n3. Look for missing titles, thin descriptions, broken internal links, duplicate content and redirect gaps.\n4. Write suggested titles, descriptions and draft copy in chat; publishing is left to a human.\nFinish with a short report: what you checked, what you changed and whether it is live, what needs a human.",
     allowedTools: [
       "products_list",
       "products_get",
@@ -89,7 +89,7 @@ export const STOREFRONT_TEMPLATES: readonly AgentTemplate[] = [
     cron: null,
     event: null,
     instructions:
-      "1. Use only competitor notes the admin pastes in chat; there is no browsing tool.\n2. Read store content with pages_list, posts_list and products_list.\n3. Open selected items with pages_get and posts_get.\n4. Compare positioning, offers and content gaps, then summarize opportunities.\n5. Saving any changes or publishing is left to a human.\nFinish with a short report: what you checked, what you changed (drafts), what needs a human.",
+      "1. Use only competitor notes the admin pastes in chat; there is no browsing tool.\n2. Read store content with pages_list, posts_list and products_list.\n3. Open selected items with pages_get and posts_get.\n4. Compare positioning, offers and content gaps, then summarize opportunities.\n5. Saving any changes or publishing is left to a human.\nFinish with a short report: what you checked, what you changed and whether it is live, what needs a human.",
     allowedTools: ["pages_list", "pages_get", "posts_list", "posts_get", "products_list"],
   },
 ]

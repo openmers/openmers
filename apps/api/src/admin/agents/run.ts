@@ -59,12 +59,22 @@ function lastAssistantText(messages: readonly { content: unknown }[]): string | 
   return null
 }
 
+/** Ids of the event that started a run, as one data line; numeric (internal) ids are left out. */
+export function eventLine(trigger?: { event: string; payload: Record<string, unknown> }): string {
+  if (!trigger) return ""
+  const ids = Object.fromEntries(
+    Object.entries(trigger.payload).filter(([, value]) => typeof value === "string"),
+  )
+  return `\n\n[Trigger event: ${trigger.event} ${JSON.stringify(ids)}]`
+}
+
 /** Creates the run's session, sends the agent instructions and runs the loop with allowed tools only. */
 export async function executeAgentRun(
   context: ApiContext,
   agent: AgentRow,
   run: AgentRun,
   runtime: AgentRuntime,
+  trigger?: { event: string; payload: Record<string, unknown> },
 ): Promise<AgentRun> {
   const now = Date.now()
   const allowed = new Set(Array.isArray(agent.allowedTools) ? agent.allowedTools : [])
@@ -99,7 +109,10 @@ export async function executeAgentRun(
   await appendAgentMessage(
     context.platform,
     held,
-    { role: "user", content: { role: "user", content: agent.instructions } },
+    {
+      role: "user",
+      content: { role: "user", content: `${agent.instructions}${eventLine(trigger)}` },
+    },
     now,
   )
   let reportedSummary: string | null | undefined

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest"
 import { fakeProvider } from "../../features/agent/__testing__/fakeProvider"
 import { addAdmin, closeAll, harness } from "../agent/__testing__/harness"
+import { eventLine } from "./run"
 
 afterEach(closeAll)
 
@@ -162,5 +163,12 @@ describe("agent manual runs", () => {
     const res = await h.call("agents/run", { publicId: created.body.publicId })
     expect(res.status).toBe(429)
     expect(requests).toHaveLength(0)
+  })
+
+  it("names the triggering record by its public id only", () => {
+    expect(eventLine()).toBe("")
+    expect(eventLine({ event: "order.placed", payload: { order: "ord_1", channel: 1 } })).toBe(
+      '\n\n[Trigger event: order.placed {"order":"ord_1"}]',
+    )
   })
 })

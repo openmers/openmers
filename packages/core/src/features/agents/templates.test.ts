@@ -55,7 +55,7 @@ describe("agent templates", () => {
         template.instructions
           .trim()
           .endsWith(
-            "Finish with a short report: what you checked, what you changed (drafts), what needs a human.",
+            "Finish with a short report: what you checked, what you changed and whether it is live, what needs a human.",
           ),
       ).toBe(true)
     }
