@@ -13,15 +13,21 @@ import type { CalcConfig, CartTotals } from "./types"
  * Shipping discounts depend on the shipping fee while free-over-amount shipping depends on the
  * discounted subtotal, so promotions run twice (both in memory): first without shipping (for the
  * discounted subtotal), then with the selected method's fee; the second pass is the result.
+ * When the second pass moves the line total across the free-over threshold (a non-stackable
+ * shipping promotion is ineffective at fee 0 but cuts later line promotions at the real fee),
+ * no outcome satisfies both, so the first pass stands: its lines are what the threshold saw and
+ * it gives no shipping discount, so the fee is charged in full.
  */
 export function calculate(data: CartData, config: CalcConfig): CartTotals {
   const { lines, unavailable } = priceLines(data, config)
+  const total = lines.reduce((n, l) => n + l.amount, 0)
+  const discounted = (p: { lineDiscounts: Record<string, number> }) =>
+    total - Object.values(p.lineDiscounts).reduce((n, d) => n + d, 0)
   const first = promoteLines(data, lines, config, 0)
-  const discounted =
-    lines.reduce((n, l) => n + l.amount, 0) -
-    Object.values(first.lineDiscounts).reduce((n, d) => n + d, 0)
-  const quoted = shipCart(data, config, discounted)
-  const promo = promoteLines(data, lines, config, quoted.amount)
+  const quoted = shipCart(data, config, discounted(first))
+  const second = promoteLines(data, lines, config, quoted.amount)
+  const consistent = shipCart(data, config, discounted(second)).amount === quoted.amount
+  const promo = consistent ? second : first
   const taxCategory =
     quoted.options.find((o) => o.methodId === quoted.methodId)?.taxCategoryId ?? null
   // no selected method: fee 0 and shipping discount 0, an untaxed zero line

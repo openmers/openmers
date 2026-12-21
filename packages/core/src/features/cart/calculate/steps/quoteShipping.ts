@@ -1,4 +1,4 @@
-import { quoteShipping } from "../../../shipping"
+import { BUILT_IN_CALCULATORS, quoteShipping } from "../../../shipping"
 import type { Address } from "../../../tax"
 import type { CartAddress, CartData } from "../../queries/cartData"
 import type { CalcConfig, ShippingTotals } from "../types"
@@ -22,7 +22,7 @@ export function toAddress(address: CartAddress | null): Address | null {
 export function shipCart(data: CartData, config: CalcConfig, subtotal: number): ShippingTotals {
   const sellable = new Map(data.stock.map((s) => [`${s.locationId}:${s.variantId}`, s.sellable]))
   const quote = quoteShipping({
-    methods: config.shippingMethods,
+    methods: payableIn(data, config),
     channelId: data.cart.channelId,
     lines: data.lines.map((l) => ({
       variantId: l.variantId,
@@ -54,4 +54,20 @@ export function shipCart(data: CartData, config: CalcConfig, subtotal: number): 
     tax: 0,
     gross: amount,
   }
+}
+
+/**
+ * Built-in fees and free-over thresholds are stored without a currency and mean the channel
+ * default's minor units, so a cart in another currency is not offered them (per-currency fees need
+ * a schema field). A free flat method costs nothing in any currency and stays.
+ */
+function payableIn(data: CartData, config: CalcConfig): CalcConfig["shippingMethods"] {
+  if (!data.defaultCurrency || data.cart.currency === data.defaultCurrency) {
+    return config.shippingMethods
+  }
+  return config.shippingMethods.filter(
+    (m) =>
+      !BUILT_IN_CALCULATORS.has(m.calculatorCode) ||
+      (m.calculatorCode === "flat" && m.calculatorArgs.amount === 0),
+  )
 }
