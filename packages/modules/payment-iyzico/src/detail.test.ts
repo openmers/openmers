@@ -60,12 +60,13 @@ describe("normalizeDetail", () => {
     expect(result).toMatchObject({ kind: "paid", amount: 1200 })
   })
 
-  it("maps FAILURE to release and anything else to pending", () => {
+  it("maps FAILURE to a retryable release and anything else to pending", () => {
     expect(normalizeDetail({ paymentStatus: "FAILURE" }, "fb")).toEqual({
       kind: "release",
       eventId: "iyzico:fb:FAILURE",
       reservationPublicId: "",
       reference: "fb",
+      retryable: true,
     })
     expect(normalizeDetail({}, "fb")).toEqual({
       kind: "pending",

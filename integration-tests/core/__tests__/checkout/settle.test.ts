@@ -1,8 +1,15 @@
-import { numberPeriod, orderNumber, releaseReservation } from "@openmers/core"
+import {
+  addLine,
+  createReservation,
+  numberPeriod,
+  orderNumber,
+  releaseReservation,
+} from "@openmers/core"
 import { describeOnTargets, expectRoundTrips } from "@openmers/test-utils"
 import { expect, it } from "vitest"
 import { NOW } from "../catalog/helpers"
 import { level } from "../stock/helpers"
+import { prepareCheckout } from "./helpers"
 import { seedSettle } from "./settleHelpers"
 
 describeOnTargets("checkout settlement", (getDb) => {
@@ -110,6 +117,61 @@ describeOnTargets("checkout settlement", (getDb) => {
     expect(level(getDb(), s.ids.a)).toMatchObject({ reserved: 2 })
     expect(s.rows("stock_movements WHERE ref_type = 'order' AND kind = 'reservation'")).toBe(1)
     expect(one("SELECT status FROM checkout_reservations")).toEqual({ status: "settled" })
+  })
+
+  it("late payment after release records the coupon again, once", async () => {
+    const s = await seedSettle(getDb(), { a: 5, b: 0 })
+    s.coupon("ONCE", 1)
+    const r = await s.reserve({ coupons: ["ONCE"] })
+    await releaseReservation({ platform: s.p, now: NOW }, { reservationPublicId: r.publicId })
+    expect(s.rows("promotion_usage")).toBe(0)
+    // Priced while the coupon looked free again; written only after the late settlement.
+    const cart = s.cart(["ONCE"])
+    const ctx = { platform: s.p, now: NOW }
+    await addLine(ctx, { cartPublicId: cart, variantPublicId: s.variants.a, quantity: 1 })
+    const stale = await prepareCheckout(s.p, s.ctx.channel, cart, s.paymentMethodId)
+    expect(stale.totals.discount).toBe(100)
+
+    const first = await s.settle(s.paid(r.publicId, r.gross))
+    const second = await s.settle(s.paid(r.publicId, r.gross))
+    expect(second).toEqual({ ...first, created: false })
+    const { id } = one<{ id: number }>(
+      "SELECT id FROM orders WHERE public_id = ?",
+      first.orderPublicId,
+    )
+    expect(one("SELECT order_id, customer_id FROM promotion_usage")).toEqual({
+      order_id: id,
+      customer_id: s.customerId,
+    })
+    expect(s.rows("promotion_usage")).toBe(1)
+    expect(one("SELECT used FROM promotions")).toEqual({ used: 1 })
+    expect(JSON.parse(one<{ data: string }>("SELECT data FROM order_events").data)).toEqual({
+      late: true,
+    })
+
+    // The single-use coupon is spent again: the stale reservation is refused, a fresh one is undiscounted.
+    await expect(createReservation(ctx, stale)).rejects.toMatchObject({ code: "COUPON_EXHAUSTED" })
+    const next = await s.reserve({ coupons: ["ONCE"] })
+    expect(next.gross).toBe(r.gross + 100)
+    expect(s.rows("promotion_usage")).toBe(1)
+    expect(one("SELECT used FROM promotions")).toEqual({ used: 1 })
+  })
+
+  it("late payment past the coupon limit still places the order, flagged", async () => {
+    const s = await seedSettle(getDb(), { a: 5, b: 0 })
+    s.coupon("ONCE", 1)
+    const r = await s.reserve({ coupons: ["ONCE"] })
+    await releaseReservation({ platform: s.p, now: NOW }, { reservationPublicId: r.publicId })
+    await s.reserve({ coupons: ["ONCE"] })
+
+    const res = await s.settle(s.paid(r.publicId, r.gross))
+    expect(res).toMatchObject({ created: true })
+    expect(one("SELECT used FROM promotions")).toEqual({ used: 2 })
+    expect(s.rows("promotion_usage")).toBe(2)
+    expect(JSON.parse(one<{ data: string }>("SELECT data FROM order_events").data)).toEqual({
+      late: true,
+      promotionLimitExceeded: true,
+    })
   })
 
   it("late payment without stock is recorded with a stock exception", async () => {

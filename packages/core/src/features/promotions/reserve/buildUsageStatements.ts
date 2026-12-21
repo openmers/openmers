@@ -86,6 +86,59 @@ export function buildUsageStatements(input: UsageInput): UsageStatements {
   return { statements: [insert, update], expected: ids.length, guard }
 }
 
+export type LateUsageInput = {
+  results: UsageInput["results"]
+  reservationId: number
+  orderId: SQL
+  customerId: number
+  /** Rows are written only when this holds (the settlement that won its race). */
+  when: SQL
+  now: number
+}
+
+export type LateUsage = {
+  /** `[UPDATE promotions, INSERT promotion_usage]`; must run after `exceeded` was read. */
+  statements: AtomicStatement[]
+  /** True when re-recording pushes a promotion past its usage or per-customer limit. */
+  exceeded: SQL
+}
+
+/**
+ * Payment after release: the release returned the usage, yet the order keeps the snapshot
+ * discount, so the usage is recorded again under the order. Only promotions without a row for the
+ * reservation are touched, so a repeat run is a no-op. Limits do not block it (the payment is
+ * already captured); `exceeded` lets the caller flag the order for review instead.
+ */
+export function buildLateUsageStatements(input: LateUsageInput): LateUsage {
+  const ids = [...new Set(input.results.filter((r) => r.effective).map((r) => r.promotionId))]
+  ids.forEach((id) => {
+    assertId(id, "promotion id")
+  })
+  assertId(input.reservationId, "reservation id")
+  assertId(input.customerId, "customer id")
+  if (ids.length === 0) return { statements: [], exceeded: sql`0 = 1` }
+
+  const idSet = sql`(SELECT CAST("value" AS INTEGER) FROM json_each(${JSON.stringify(ids)}))`
+  const res = input.reservationId
+  const customer = input.customerId
+  const email = sql`(SELECT "email_normalized" FROM "customers" WHERE "id" = ${customer})`
+  const missing = (alias: string) => sql`NOT EXISTS (SELECT 1 FROM "promotion_usage" u
+    WHERE u."promotion_id" = ${sql.raw(alias)}."id" AND u."reservation_id" = ${res})`
+  const exceeded = sql`EXISTS (SELECT 1 FROM "promotions" g WHERE g."id" IN ${idSet}
+    AND ${missing("g")} AND ((g."usage_limit" IS NOT NULL AND g."used" >= g."usage_limit")
+      OR (g."per_customer_limit" IS NOT NULL AND (SELECT count(*) FROM "promotion_usage" u
+        WHERE u."promotion_id" = g."id" AND (u."customer_id" = ${customer} OR u."email" = ${email}))
+        >= g."per_customer_limit")))`
+  // The counter goes first: both statements read the same "no row yet" state.
+  const update = sqlStatement(sql`UPDATE "promotions" SET "used" = "used" + 1
+    WHERE "id" IN ${idSet} AND ${missing('"promotions"')} AND ${input.when}`)
+  const insert = sqlStatement(sql`INSERT INTO "promotion_usage"
+      ("promotion_id", "customer_id", "email", "reservation_id", "order_id", "created_at")
+      SELECT src."id", ${customer}, ${email}, ${res}, ${input.orderId}, ${input.now}
+      FROM "promotions" src WHERE src."id" IN ${idSet} AND ${missing("src")} AND ${input.when}`)
+  return { statements: [update, insert], exceeded }
+}
+
 /**
  * Inverse statements on release: `used − 1` only on promotions with a usage row for this reservation (not
  * turned into an order), then the rows are deleted. A second release has no effect (no rows left).

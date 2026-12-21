@@ -74,7 +74,8 @@ export function normalizeDetail(detail: PaymentDetail, fallbackReference: string
       captured: true,
     }
   }
+  // the shopper may retry on the same checkout form until its token expires
   if (paymentStatus === "FAILURE")
-    return { kind: "release", eventId, reservationPublicId, reference }
+    return { kind: "release", eventId, reservationPublicId, reference, retryable: true }
   return { kind: "pending", eventId, reservationPublicId, reference }
 }

@@ -11,6 +11,7 @@ import { newPublicId } from "../../ids"
 import { buildCounterStatement, DEFAULT_ORDER_NUMBER, numberPeriod } from "../../orders"
 import { enqueueStatement } from "../../outbox"
 import { derivePaymentState } from "../../payments/state/derivePaymentState"
+import { buildLateUsageStatements } from "../../promotions"
 import { linkedLowStockConfig } from "../../stock"
 import { CheckoutError, OPEN_RESERVATION_STATUSES } from "../types"
 import { refuseCreditShortfall } from "./checkPayment"
@@ -108,6 +109,21 @@ export async function buildSettlement(
   const stock = late
     ? lateStock(snap.allocation, orderId, won, now, lowStock)
     : { stockException: false as const, statements: [] }
+  const usage = late
+    ? buildLateUsageStatements({
+        results: snap.promotions,
+        reservationId: R,
+        orderId,
+        customerId,
+        when: won,
+        now,
+      })
+    : null
+  // Captured payment is never refused: an over-limit re-recorded coupon is flagged for review.
+  const placedData = usage
+    ? sql`CASE WHEN ${usage.exceeded}
+        THEN ${JSON.stringify({ late, promotionLimitExceeded: true })} ELSE ${JSON.stringify({ late })} END`
+    : { late }
   const lang =
     input.lang ?? sql`(SELECT "default_lang" FROM "channels" WHERE "id" = ${res.channelId})`
   const pay = input.payment
@@ -177,9 +193,11 @@ export async function buildSettlement(
       "updated_at" = ${now} WHERE "id" = ${res.cartId} AND ${won}`),
     guardedInsertStatement(
       orderEvents,
-      { orderId, kind: "placed", toState: "placed", data: { late }, createdAt: now },
+      { orderId, kind: "placed", toState: "placed", data: placedData, createdAt: now },
       won,
     ),
+    // After the event so `exceeded` reads the counters before they move.
+    ...(usage?.statements ?? []),
     enqueueStatement(
       ctx.platform.db,
       {

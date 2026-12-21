@@ -1,3 +1,5 @@
+import { sql } from "drizzle-orm"
+import { sqlStatement } from "../../../platform"
 // direct file imports: checkout's index re-exports the reconcile job, which imports this file
 import { markPaymentPending } from "../../checkout/pending/markPaymentPending"
 import { releaseReservation } from "../../checkout/release/releaseReservation"
@@ -9,6 +11,16 @@ import { syncRefund } from "../refunds/syncRefund"
 import type { PaymentMethod } from "../registry/paymentMethods"
 import { PaymentError } from "../types"
 import { checkEventMethod } from "./checkMethod"
+
+/** True while the reservation's stored provider session still accepts a payment. */
+async function sessionOpen(ctx: RefundCtx, reservationPublicId: string): Promise<boolean> {
+  const [rows = []] = await ctx.platform.batch([
+    sqlStatement(sql`SELECT json_extract("snapshot", '$.providerSession.expiresAt') AS "expires_at"
+      FROM "checkout_reservations" WHERE "public_id" = ${reservationPublicId}`),
+  ])
+  const expiresAt = rows[0]?.expires_at
+  return expiresAt != null && Number(expiresAt) > ctx.now
+}
 
 export type WebhookOutcome =
   | { kind: "paid"; orderPublicId: string; created: boolean; stockException: boolean }
@@ -52,6 +64,12 @@ export async function applyNormalized(
       }
     case "release":
       await checkEventMethod(ctx, method.id, truth)
+      if (truth.retryable && (await sessionOpen(ctx, truth.reservationPublicId))) {
+        const changed = await markPaymentPending(ctx, {
+          reservationPublicId: truth.reservationPublicId,
+        })
+        return { kind: "pending", changed }
+      }
       return {
         kind: "release",
         changed: await releaseReservation(ctx, {

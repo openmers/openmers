@@ -20,6 +20,7 @@ export {
   type RequirementCtx,
 } from "./requires/collectRequirements"
 export {
+  buildLateUsageStatements,
   buildReleaseUsageStatements,
   buildUsageStatements,
   type UsageInput,

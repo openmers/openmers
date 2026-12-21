@@ -8,6 +8,7 @@ export type ReservationView = {
   expiresAt: number
   cartPublicId: string | null
   customerId: number | null
+  providerSessionReference: string | null
   gross: number
   currency: string
   order: { publicId: string; number: string } | null
@@ -22,6 +23,7 @@ export async function getReservation(
     sqlStatement(sql`SELECT r."public_id", r."status", r."payment_method_id", r."expires_at",
         json_extract(r."snapshot", '$.cart.publicId') AS "cart_public_id",
         json_extract(r."snapshot", '$.customerId') AS "customer_id",
+        json_extract(r."snapshot", '$.providerSession.reference') AS "provider_session_reference",
         json_extract(r."snapshot", '$.totals.gross') AS "gross",
         json_extract(r."snapshot", '$.currency') AS "currency",
         o."public_id" AS "order_public_id", o."number"
@@ -37,6 +39,8 @@ export async function getReservation(
     expiresAt: Number(r.expires_at),
     cartPublicId: r.cart_public_id == null ? null : String(r.cart_public_id),
     customerId: r.customer_id == null ? null : Number(r.customer_id),
+    providerSessionReference:
+      r.provider_session_reference == null ? null : String(r.provider_session_reference),
     gross: Number(r.gross),
     currency: String(r.currency),
     order: r.order_public_id

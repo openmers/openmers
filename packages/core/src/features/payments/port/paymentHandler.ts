@@ -30,7 +30,16 @@ export type Normalized =
       /** `false`: authorization only (capture later). */
       captured: boolean
     })
-  | (EventBase & { kind: "release"; reservationPublicId: string; reference?: string })
+  | (EventBase & {
+      kind: "release"
+      reservationPublicId: string
+      reference?: string
+      /**
+       * A failed attempt the shopper may retry on the same hosted session (e.g. a declined card):
+       * the hold is kept as pending until the stored `ProviderSession.expiresAt` passes.
+       */
+      retryable?: boolean
+    })
   | (EventBase & { kind: "pending"; reservationPublicId: string; reference?: string })
   | (EventBase & {
       kind: "refundSync"

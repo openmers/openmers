@@ -20,8 +20,8 @@ export type LateStock = {
  * Payment after release (05-sepet §5): the order is still recorded, never swallowed. The released
  * stock is reserved again, conditionally and under the order (`ref_type = 'order'`: the
  * reservation's own movements already contain its release). If it does not fit, the order gets
- * `stock_exception = 1` and nothing is reserved. Coupon usage returned on release is not taken
- * back.
+ * `stock_exception = 1` and nothing is reserved. Coupon usage returned on release is recorded
+ * again (`buildLateUsageStatements`).
  */
 export function lateStock(
   allocation: readonly StockLine[],

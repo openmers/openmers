@@ -82,7 +82,10 @@ export async function verifyIyzicoWebhook(
       captured: true,
     }
   }
-  if (status === "FAILURE") return { kind: "release", ...base, reference: paymentId }
+  // a failed attempt on a still-open checkout form can be retried; core decides by session expiry
+  if (status === "FAILURE") {
+    return { kind: "release", ...base, reference: paymentId, retryable: true }
+  }
   // INIT_THREEDS, CALLBACK_THREEDS, BKM_POS_SELECTED, ...: payment is still in flight.
   return { kind: "pending", ...base, reference: paymentId }
 }

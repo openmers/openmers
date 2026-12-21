@@ -74,7 +74,7 @@ describe("iyzico webhook", () => {
     expect(normalized).toMatchObject({ kind: "paid", amount: 100000 })
   })
 
-  it("verifies the direct formula and maps FAILURE to release", async () => {
+  it("verifies the direct formula and maps FAILURE to a retryable release", async () => {
     const payload = {
       paymentConversationId: "res_1",
       paymentId: "22484059",
@@ -94,6 +94,7 @@ describe("iyzico webhook", () => {
       reservationPublicId: "res_1",
       reference: "22484059",
       eventId: "evt_2",
+      retryable: true,
     })
   })
 
