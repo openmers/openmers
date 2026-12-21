@@ -6,10 +6,10 @@ import {
   consumeAdminPasswordReset,
   requestAdminPasswordReset,
 } from "@openmers/core"
-import { adminUsers } from "@openmers/db"
+import { adminInvites, adminUsers } from "@openmers/db"
 import { isAPIError } from "better-auth/api"
 import { hashPassword } from "better-auth/crypto"
-import { eq } from "drizzle-orm"
+import { and, eq, isNull } from "drizzle-orm"
 import { type Context, Hono } from "hono"
 import { forwardSetCookies } from "../../auth/cookies"
 import { setCredentialPassword } from "../../auth/password"
@@ -151,6 +151,20 @@ export const authRoutes = new Hono<RpcEnv>()
         },
         now,
       ),
+      ...(c.var.rpc.admin
+        ? [
+            platform.db
+              .update(adminInvites)
+              .set({ acceptedAt: now })
+              .where(
+                and(
+                  eq(adminInvites.adminUserId, c.var.rpc.admin.id),
+                  isNull(adminInvites.acceptedAt),
+                ),
+              )
+              .toSQL(),
+          ]
+        : []),
     ])
     return c.json({ ok: true as const }, 200)
   })

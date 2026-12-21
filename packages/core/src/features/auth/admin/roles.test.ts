@@ -94,6 +94,30 @@ describeOnTargets("admin roles", (getDb) => {
     expect(s.sessionVersion(a.id)).toBe(1)
   })
 
+  it("a caller lacking a permission cannot add it to an unassigned role", async () => {
+    const s = await accessHarness(getDb())
+    const manager = await s.seedAdmin("m@example.com", {
+      code: "manager",
+      permissions: ["roles:write", "orders:read"],
+      channelId: null,
+    })
+    const { publicId } = await createRole(s.owner, {
+      code: "empty",
+      name: "Empty",
+      permissions: [],
+    })
+
+    const lacking = setRolePermissions(manager.ctx, {
+      publicId,
+      permissions: ["orders:delete"],
+    })
+    await expect(lacking).rejects.toMatchObject({ code: "FORBIDDEN" })
+    expect((await getRole(s.p, publicId))?.permissions).toEqual([])
+
+    await setRolePermissions(manager.ctx, { publicId, permissions: ["orders:read"] })
+    expect((await getRole(s.p, publicId))?.permissions).toEqual(["orders:read"])
+  })
+
   it("a channel-bound role manager cannot add a permission they lack or change a role used elsewhere", async () => {
     const s = await accessHarness(getDb())
     const manager = await s.seedAdmin("m@example.com", {

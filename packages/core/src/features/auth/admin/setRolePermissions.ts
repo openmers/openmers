@@ -38,6 +38,9 @@ export async function setRolePermissions(
     .selectDistinct({ channelId: adminRoleAssignments.channelId })
     .from(adminRoleAssignments)
     .where(eq(adminRoleAssignments.roleId, role.id))
+  if (scopes.length === 0) {
+    assertCanGrant(ctx.actor.assignments, changed, null, "roles:write")
+  }
   for (const scope of scopes) {
     assertCanGrant(ctx.actor.assignments, changed, scope.channelId, "roles:write")
   }
