@@ -31,7 +31,7 @@ export type ProductUpsertStatus = "created" | "updated" | "unchanged"
 
 export type ProductUpsertResult =
   | { index: number; ok: true; status: ProductUpsertStatus; publicId: string; version: number }
-  | { index: number; ok: false; code: CatalogErrorCode; message: string }
+  | { index: number; ok: false; code: CatalogErrorCode | "INTERNAL"; message: string }
 
 async function upsertOne(
   ctx: CatalogCtx,
@@ -96,8 +96,14 @@ export async function upsertMany(
     try {
       results.push({ index, ok: true, ...(await upsertOne(ctx, entry, mayUpdate, scope)) })
     } catch (error) {
-      if (!(error instanceof CatalogError)) throw error
-      results.push({ index, ok: false, code: error.code, message: error.message })
+      // An unknown (driver) error must not drop the entries already written; report it per row.
+      const known = error instanceof CatalogError
+      results.push({
+        index,
+        ok: false,
+        code: known ? error.code : "INTERNAL",
+        message: known ? error.message : "internal error while writing this entry",
+      })
     }
   }
   return results

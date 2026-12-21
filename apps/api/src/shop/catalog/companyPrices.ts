@@ -4,6 +4,7 @@ import {
   type PriceCandidate,
   type PricingCtx,
   resolveCompanyPriceListId,
+  resolveOrderCompany,
   resolvePrice,
   selectPriceLists,
 } from "@openmers/core"
@@ -18,14 +19,23 @@ type Row = PriceCandidate & { variant: string }
 
 /**
  * Price lists the session may read and whether a company list applies. Guests get the channel's
- * non-contract lists so a market currency can still be priced without a login.
+ * non-contract lists so a market currency can still be priced without a login. `company` is the
+ * chosen company public id (same resolution as the cart/checkout), needed when a customer belongs
+ * to several companies.
  */
 export async function catalogPriceLists(
   ctx: Ctx,
+  company?: string,
 ): Promise<{ lists: string[]; companyList: boolean }> {
   const customer = ctx.customer
+  // Without a chosen company the single-company fallback applies (a multi-company customer would
+  // make `resolveOrderCompany` demand one, which a plain catalog read must not).
+  const companyId =
+    customer && company !== undefined
+      ? await resolveOrderCompany(ctx.ctx.platform, customer.id, company)
+      : null
   const companyPriceListId = customer
-    ? await resolveCompanyPriceListId(ctx.ctx.platform, { customerId: customer.id })
+    ? await resolveCompanyPriceListId(ctx.ctx.platform, { customerId: customer.id, companyId })
     : null
   const config = await ctx.commerce.get(ctx.now)
   const own = selectPriceLists({

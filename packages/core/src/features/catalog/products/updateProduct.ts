@@ -194,6 +194,12 @@ export async function updateProduct(
       stmts.push(historyUpsert(input.publicId, translation.lang, oldSlug, ctx.now, guard))
       stmts.push(historyDelete(input.publicId, translation.lang, newSlug, guard))
     }
+    // A language dropped from the set loses its general row; its stored slug stays a redirect source.
+    const keptLangs = new Set(resolvedTranslations.map((translation) => translation.lang))
+    for (const [lang, oldSlug] of storedSlugs ?? []) {
+      if (!keptLangs.has(lang))
+        stmts.push(historyUpsert(input.publicId, lang, oldSlug, ctx.now, guard))
+    }
   }
 
   if (facetValueIds !== null) {

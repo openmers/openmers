@@ -109,6 +109,37 @@ describeOnTargets("capturePayment claim", (getDb) => {
     await expect(h.capture(ok)).resolves.toEqual({ state: "settled" })
   })
 
+  it("forwards a deterministic idempotency key to the provider", async () => {
+    const h = await captureHarness(getDb)
+    const ok = vi.fn(async () => ({ ok: true as const }))
+    await expect(h.capture(ok)).resolves.toEqual({ state: "settled" })
+    expect(ok).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ publicId: "pay_1" }),
+      2000,
+      {},
+      { idempotencyKey: "capture:pay_1:2000" },
+    )
+  })
+
+  it("refuses the final flip when the claim was taken over during the provider call", async () => {
+    const h = await captureHarness(getDb)
+    const slow = vi.fn(async () => {
+      // our lease expired and another admin re-claimed the payment
+      h.s.run(
+        "UPDATE payments SET capture_claimed_at = ? WHERE public_id = 'pay_1'",
+        NOW + CAPTURE_CLAIM_MS + 1,
+      )
+      return { ok: true as const }
+    })
+    await expect(h.capture(slow)).rejects.toMatchObject({ code: "INVALID_INPUT" })
+    expect(h.one("SELECT state FROM payments WHERE public_id = 'pay_1'")).toBe("authorized")
+    expect(h.one("SELECT capture_claimed_at FROM payments WHERE public_id = 'pay_1'")).toBe(
+      NOW + CAPTURE_CLAIM_MS + 1,
+    )
+    expect(h.one("SELECT COUNT(*) FROM audit_log WHERE action = 'payments:capture'")).toBe(0)
+  })
+
   it("reclaims a dead process's stale claim", async () => {
     const h = await captureHarness(getDb)
     h.s.run(

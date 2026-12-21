@@ -15,7 +15,10 @@ export const listRoute = new Hono<RpcEnv>().get("/list", shopQuery(shape), async
   const ctx = { ...context.ctx, platform: readOnlyPlatform(context.platform) }
   const page = await listFiltered(ctx, c.req.valid("query"))
   for (const item of page.items) context.cacheParams.products.push(item.product)
-  const { lists, companyList } = await catalogPriceLists({ ...context, ctx })
+  const { lists, companyList } = await catalogPriceLists(
+    { ...context, ctx },
+    c.req.query("company"),
+  )
   const marketCurrency = ctx.currency !== ctx.channel.defaultCurrency ? ctx.currency : undefined
   const result =
     marketCurrency !== undefined || companyList

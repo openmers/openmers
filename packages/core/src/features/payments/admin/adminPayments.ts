@@ -133,7 +133,11 @@ export async function capturePayment(
   const ref = { publicId: pay.publicId, reference: pay.reference, amount, currency: pay.currency }
   let result: Awaited<ReturnType<NonNullable<typeof method.handler.capture>>>
   try {
-    result = await method.handler.capture({ now: ctx.now }, ref, amount, method.args)
+    // deterministic: a re-claim after an expired lease sends the same key, so the provider dedupes
+    const idempotencyKey = `capture:${pay.publicId}:${amount}`
+    result = await method.handler.capture({ now: ctx.now }, ref, amount, method.args, {
+      idempotencyKey,
+    })
   } catch (error) {
     await release()
     throw error
@@ -142,13 +146,19 @@ export async function capturePayment(
     await release()
     throw new PaymentError("NOT_SUPPORTED", "provider declined the capture")
   }
-  const claimed = sql`EXISTS (SELECT 1 FROM "payments" WHERE "id" = ${pay.id} AND "state" = 'authorized')`
+  // our lease must still hold: a holder whose claim expired and was re-claimed cannot flip the row
+  const ours = sql`"id" = ${pay.id} AND "state" = 'authorized' AND "capture_claimed_at" = ${ctx.now}`
   // audit only when this call moved the state; the flipping update goes after it
   const stmts = [
-    audit(ctx, pay, "payments:capture", { amount }, claimed),
+    audit(
+      ctx,
+      pay,
+      "payments:capture",
+      { amount },
+      sql`EXISTS (SELECT 1 FROM "payments" WHERE ${ours})`,
+    ),
     sqlStatement(sql`UPDATE "payments" SET "state" = 'settled', "amount" = ${amount},
-      "capture_claimed_at" = NULL, "updated_at" = ${ctx.now}
-      WHERE "id" = ${pay.id} AND "state" = 'authorized'`),
+      "capture_claimed_at" = NULL, "updated_at" = ${ctx.now} WHERE ${ours}`),
     refreshDerivedState(pay.orderId, ctx.now),
   ]
   if (!affected(await ctx.platform.atomic(stmts), 1)) {

@@ -106,11 +106,13 @@ export interface PaymentHandler {
   browserReturn?(request: WebhookRequest): string | null
   /** Re-reads the truth from the provider (webhooks are untrusted nudges). */
   fetchStatus?(ctx: HandlerCtx, reference: string, args: HandlerArgs): Promise<Normalized>
+  /** `idempotencyKey` is deterministic per payment and amount: forward it where the provider supports one. */
   capture?(
     ctx: HandlerCtx,
     payment: PaymentRef,
     amount: number,
     args: HandlerArgs,
+    opts: { idempotencyKey: string },
   ): Promise<HandlerResult>
   /** May throw on timeout: the refund then stays `unknown` and is never retried blindly. */
   refund?(

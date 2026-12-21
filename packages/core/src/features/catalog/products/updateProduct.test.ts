@@ -124,4 +124,24 @@ describe("updateProduct translations", () => {
     expect(detail?.translations).toHaveLength(1)
     expect(detail?.translations[0]?.name).toBe("Shirt")
   })
+
+  it("records slug history for a language dropped from the translation set", async () => {
+    const h = await prepare()
+    const created = await createProduct(h.ctx, {
+      status: "active",
+      translations: [
+        { lang: "en", name: "Shirt", slug: "shirt" },
+        { lang: "de", name: "Hemd", slug: "hemd" },
+      ],
+      variants: [{ sku: "SH-1", taxCategoryCode: "standard" }],
+    })
+    await updateProduct(h.ctx, {
+      publicId: created.publicId,
+      version: created.version,
+      patch: {},
+      translations: [{ lang: "en", name: "Shirt", slug: "shirt" }],
+    })
+    const rows = h.conn.prepare("SELECT lang, slug FROM slug_history").all()
+    expect(rows).toEqual([{ lang: "de", slug: "hemd" }])
+  })
 })

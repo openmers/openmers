@@ -80,8 +80,8 @@ export function createIyzicoHandler(platform: Platform, publicUrl?: string): Pay
       : {}),
     ...(capture
       ? {
-          async capture(ctx, payment, amount, args) {
-            return capture(ctx, payment, amount, await resolve(args))
+          async capture(ctx, payment, amount, args, opts) {
+            return capture(ctx, payment, amount, await resolve(args), opts)
           },
         }
       : {}),
