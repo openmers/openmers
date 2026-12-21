@@ -21,7 +21,7 @@ const messages: Record<ApiErrorCode, string> = {
   INSUFFICIENT_STOCK: "Not enough stock.",
   IDEMPOTENCY_MISMATCH: "This request was already sent with different data.",
   CART_CHANGED: "The cart changed.",
-  COUPON_EXHAUSTED: "The coupon limit is reached.",
+  COUPON_EXHAUSTED: "The coupon is no longer available (limit reached, disabled or expired).",
   INVALID_TRANSITION: "This status change is not allowed.",
   REFUND_EXCEEDS: "The refund exceeds the captured amount.",
   COMPANY_ORDER_NOT_ALLOWED: COMPANY_ORDER_NOT_ALLOWED_MESSAGE,
