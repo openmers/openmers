@@ -27,14 +27,14 @@ import { hostOf, redirectUrl, resolveOrNull } from "./http/appHelpers"
 import type { AppEnv } from "./http/env"
 import { apiError } from "./http/errors"
 import { isHttps, type SecureOptions, secureResponse } from "./http/secure"
-import { mountLocalStorage } from "./http/storageRoute"
+import { mountStorage } from "./http/storageRoute"
 import { requestBodyLimit } from "./middleware/bodyLimit"
 import { cacheHeaders } from "./middleware/cacheHeaders"
 import { csrfOrigin } from "./middleware/csrfOrigin"
 import { type EdgeCacheOptions, edgeCache } from "./middleware/edgeCache"
 import { firstChannel } from "./middleware/firstChannel"
 import { rateLimit } from "./middleware/rateLimit"
-import type { LocalStorage } from "./platform/node/localStorage"
+import type { ServedStorage } from "./platform/storageLinks"
 import { restApp, restOpenApi, rpcApp } from "./rpc"
 import type { ApiInitialContext } from "./rpc/base"
 
@@ -57,7 +57,7 @@ export type AppOptions = SecureOptions & {
   /** External tax port for the built commerce configuration; ignored when `commerce` is passed. */
   externalTax?: ExternalTaxPort
   /** Local disk driver: its signed `/storage/*` links are served here (S3/R2 serve their own). */
-  localStorage?: LocalStorage
+  servedStorage?: ServedStorage
   /** Admin agent LLM runtime (`agentRuntimeFromEnv`); omitted = agent off. */
   agent?: AgentRuntime
   /** Notification e-mail provider; omitted = test sends report `skipped_no_provider`. */
@@ -124,9 +124,9 @@ export function createApp(opts: AppOptions): Hono<AppEnv> {
   // 2) CSRF: form-typed, state-changing requests must have a matching `Origin`.
   app.use("*", csrfOrigin())
 
-  // Local disk objects are channel-independent; signed links guard private reads and uploads.
-  if (opts.localStorage) {
-    mountLocalStorage(app, opts.localStorage, () => opts.now?.() ?? Date.now())
+  // Stored objects are channel-independent; signed links guard private reads and uploads.
+  if (opts.servedStorage) {
+    mountStorage(app, opts.servedStorage, () => opts.now?.() ?? Date.now())
   }
 
   // Public key set for app iframes: channel-independent, so it is registered before channel resolution.

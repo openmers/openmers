@@ -137,4 +137,24 @@ describe("r2Storage", () => {
       storage.signedUrl("private/a.png", { method: "GET", expiresIn: 60, now: 0 }),
     ).rejects.toThrow(/OPENMERS_S3_ACCESS_KEY_ID/)
   })
+
+  it("serves and signs through the API origin when only the bucket is bound", async () => {
+    const { bucket } = fakeBucket()
+    const links = { baseUrl: "https://api.test/", secret: "s".repeat(32) }
+    const storage = r2Storage(bucket, { links })
+    expect(storage.url("public/a.png")).toBe("https://api.test/storage/public/a.png")
+    const signed = new URL(
+      await storage.signedUrl("private/a.pdf", { method: "GET", expiresIn: 60, now: 1000 }),
+    )
+    const query = (name: string) => signed.searchParams.get(name) ?? undefined
+    const check = (method: string, key: string, now: number) =>
+      storage.verify(method, key, query("expires"), query("sig"), now)
+    expect(check("GET", "private/a.pdf", 2000)).toBe(true)
+    expect(check("PUT", "private/a.pdf", 2000)).toBe(false)
+    expect(check("GET", "private/b.pdf", 2000)).toBe(false)
+    expect(check("GET", "private/a.pdf", 62_000)).toBe(false)
+    expect(
+      r2Storage(bucket, { links, publicBaseUrl: "https://cdn.test" }).url("public/a.png"),
+    ).toBe("https://cdn.test/public/a.png")
+  })
 })

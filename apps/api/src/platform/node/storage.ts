@@ -1,13 +1,14 @@
 import { type Storage, s3Storage } from "@openmers/core"
 import { type Env, EnvError } from "../env"
-import { type LocalStorage, localStorage } from "./localStorage"
+import type { ServedStorage } from "../storageLinks"
+import { localStorage } from "./localStorage"
 
 /**
  * Picks the storage driver at startup (12-medya): `local` disk by default, `s3` for AWS S3 and
  * S3-compatible services (R2 over its S3 API, MinIO, Spaces, Backblaze). The local driver is
  * returned separately so the app can serve its signed links.
  */
-export function storageFromEnv(env: Env): { storage: Storage; local?: LocalStorage } {
+export function storageFromEnv(env: Env): { storage: Storage; local?: ServedStorage } {
   if (env.OPENMERS_STORAGE === "local") {
     const local = localStorage({
       dir: env.OPENMERS_STORAGE_DIR,

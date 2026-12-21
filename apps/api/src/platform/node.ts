@@ -12,6 +12,7 @@ import {
 } from "@openmers/core"
 import { nodeAtomic, nodeBatch } from "./node/atomic"
 import type { NodeSqlite } from "./node/sqlite"
+import { rateLimitBucket } from "./rateLimitBucket"
 
 export type NodePlatformOptions = {
   /** Write + read-only connection pair (`openNodeSqlite`); whoever opens it closes it (`close`). */
@@ -82,8 +83,6 @@ export function createNodePlatform(opts: NodePlatformOptions): NodePlatform {
   // shortcut: outbox item 9 — even if the nudge is lost, the poller processes the job (04-olaylar-isler-outbox).
   const enqueue: Enqueue = async (_job) => undefined
 
-  // One storefront page makes several reads of the general `api` group, so it gets a larger budget;
-  // login, checkout, search and upload stay strict. Keys are `channel:group:client`.
   // Identity buckets (per admin e-mail, per API key) are checked on top of the per-client one, so
   // they get a generous budget: a third party must not be able to cheaply exhaust a real admin's or
   // integration's allowance.
@@ -99,22 +98,8 @@ export function createNodePlatform(opts: NodePlatformOptions): NodePlatform {
   const blogComment = createFixedWindow({ limit: 10, windowMs: 24 * 60 * 60_000 })
   // Coupon tries per cart and per address: every try counts, or a full bucket would still confirm a hit.
   const coupon = createFixedWindow({ limit: 20, windowMs: 15 * 60_000 })
-  const rateLimit: RateLimit = async (key) => {
-    const bucket = key.startsWith("giftCardRedeem:")
-      ? giftCardRedeem
-      : key.startsWith("blogComment:")
-        ? blogComment
-        : key.startsWith("coupon:")
-          ? coupon
-          : key.startsWith("adminLogin:email:") || key.startsWith("customerLogin:email:")
-            ? adminLogin
-            : key.startsWith("apiKey:")
-              ? apiKey
-              : key.includes(":api:")
-                ? general
-                : strict
-    return bucket.hit(key, now())
-  }
+  const buckets = { general, strict, adminLogin, apiKey, giftCardRedeem, blogComment, coupon }
+  const rateLimit: RateLimit = async (key) => buckets[rateLimitBucket(key)].hit(key, now())
 
   return {
     db: sqlite.db,

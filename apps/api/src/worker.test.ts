@@ -54,6 +54,36 @@ describe("worker entry point", () => {
     expect(await response.json()).toEqual({ ok: true, channel: "main" })
   })
 
+  it("serves public objects of the bucket and keeps private ones behind a signed link", async () => {
+    const objects: Record<string, string> = {
+      "public/a.png": "png",
+      "public/a.html": "<script>1</script>",
+      "private/b.pdf": "secret",
+    }
+    const MEDIA = {
+      get: async (key: string) =>
+        key in objects
+          ? {
+              key,
+              size: objects[key]?.length ?? 0,
+              httpMetadata: { contentType: "text/html" },
+              body: new Response(objects[key]).body,
+            }
+          : null,
+    } as unknown as WorkerEnv["MEDIA"]
+    const get = (path: string) => worker.fetch(request(path), env({ MEDIA }))
+    const image = await get("/storage/public/a.png")
+    expect(image.status).toBe(200)
+    expect(image.headers.get("content-type")).toBe("image/png")
+    expect(image.headers.get("cache-control")).toContain("immutable")
+    expect(await image.text()).toBe("png")
+    // an uploaded page never runs on the API's origin
+    expect((await get("/storage/public/a.html")).headers.get("content-type")).toBeNull()
+    expect((await get("/storage/private/b.pdf")).status).toBe(403)
+    expect((await get("/storage/private/b.pdf?expires=9999999999999&sig=00")).status).toBe(403)
+    expect((await get("/storage/public/missing.png")).status).toBe(404)
+  })
+
   it("reads the bookmark from a header or cookie and writes the observed one back", async () => {
     const first = await worker.fetch(request("/api/health", { [BOOKMARK_HEADER]: "bm-in" }), env())
     expect(first.headers.get(BOOKMARK_HEADER)).toBe("bm-1")

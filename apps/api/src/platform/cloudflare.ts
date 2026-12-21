@@ -26,8 +26,11 @@ export type CloudflareEnv = {
   MEDIA?: R2Bucket
   /** Queues producer behind `enqueue`; without it `waitUntil` nudges the consumer. */
   JOBS?: QueueBinding
-  /** Rate Limiting binding behind `rateLimit`; without it every request passes. */
+  /** Rate Limiting bindings behind `rateLimit`; the other two fall back to the first, and without it
+   * every request passes. */
   RATE_LIMITER?: RateLimitBinding
+  RATE_LIMITER_STRICT?: RateLimitBinding
+  RATE_LIMITER_TIGHT?: RateLimitBinding
   /** Cache purge REST API credentials; without both, tag purge is a no-op. */
   CF_ZONE_ID?: string
   CF_API_TOKEN?: string
@@ -112,10 +115,14 @@ export function createCloudflarePlatform(
       run: opts.run,
       log,
     }),
-    rateLimit: createRateLimit(env.RATE_LIMITER, {
-      windowSeconds: opts.rateLimitWindowSeconds,
-      log,
-    }),
+    rateLimit: createRateLimit(
+      {
+        general: env.RATE_LIMITER,
+        strict: env.RATE_LIMITER_STRICT,
+        tight: env.RATE_LIMITER_TIGHT,
+      },
+      { windowSeconds: opts.rateLimitWindowSeconds, log },
+    ),
     entitlements: opts.entitlements ?? selfHostEntitlements,
     secrets: { kek: opts.kek },
     collectBookmark: d1.collectBookmark,

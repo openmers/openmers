@@ -4,7 +4,7 @@ import { join } from "node:path"
 import { Hono } from "hono"
 import { afterEach, describe, expect, it } from "vitest"
 import type { AppEnv } from "../../http/env"
-import { mountLocalStorage } from "../../http/storageRoute"
+import { mountStorage } from "../../http/storageRoute"
 import { localStorage } from "../../platform/node/localStorage"
 import {
   admin,
@@ -135,7 +135,7 @@ describe("admin digital files", () => {
     closers.push(() => void rm(dir, { recursive: true, force: true }))
     const storage = localStorage({ dir, baseUrl: "http://api.test", secret: "test-secret" })
     const app = new Hono<AppEnv>()
-    mountLocalStorage(app, storage, () => NOW)
+    mountStorage(app, storage, () => NOW)
     const key = "private/media/abc123.pdf"
     await storage.put(key, PDF)
 
@@ -158,7 +158,7 @@ describe("admin digital files", () => {
     closers.push(() => void rm(dir, { recursive: true, force: true }))
     const storage = localStorage({ dir, baseUrl: "http://api.test", secret: "test-secret" })
     const app = new Hono<AppEnv>()
-    mountLocalStorage(app, storage, () => NOW)
+    mountStorage(app, storage, () => NOW)
     expect((await app.request("/storage/public/%E0%A4%A")).status).toBe(400)
     expect((await app.request("/storage/public/%E0%A4%A", { method: "PUT" })).status).toBe(400)
   })

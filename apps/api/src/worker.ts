@@ -27,6 +27,7 @@ import {
 } from "./platform/cloudflare"
 import { createEdgeCache, type EdgeCacheStorage } from "./platform/cloudflare/edgeCache"
 import { r2Storage } from "./platform/cloudflare/r2"
+import type { ServedStorage } from "./platform/storageLinks"
 import { readBookmark, withBookmark } from "./worker/bookmark"
 import { createDohResolver } from "./worker/doh"
 import { r2S3Credentials, readWorkerEnv, type WorkerConfig, WorkerConfigError } from "./worker/env"
@@ -92,6 +93,22 @@ function configErrorResponse(error: WorkerConfigError): Response {
   return Response.json({ error: "CONFIGURATION", message: error.message }, { status: 500 })
 }
 
+/** `origin` is the request's own address, for a deploy that sets no public URL. */
+function storageFor(
+  env: WorkerEnv,
+  config: WorkerConfig,
+  origin?: string,
+): ServedStorage | undefined {
+  const baseUrl = config.OPENMERS_PUBLIC_URL ?? origin
+  return env.MEDIA
+    ? r2Storage(env.MEDIA, {
+        publicBaseUrl: config.OPENMERS_MEDIA_URL,
+        s3: r2S3Credentials(config),
+        links: baseUrl ? { baseUrl, secret: config.OPENMERS_AUTH_SECRET } : undefined,
+      })
+    : undefined
+}
+
 /**
  * Builds the request-scoped platform. A missing/invalid binding becomes a configuration error so the
  * fetch path can answer with a clear 500 JSON instead of an opaque runtime crash.
@@ -99,6 +116,7 @@ function configErrorResponse(error: WorkerConfigError): Response {
 function platformFor(
   env: WorkerEnv,
   config: WorkerConfig,
+  storage: ServedStorage | undefined,
   bookmark?: string,
   edge?: EdgeCacheStorage,
 ): CloudflarePlatform {
@@ -107,12 +125,7 @@ function platformFor(
       bookmark,
       edge,
       kek: config.OPENMERS_KEK,
-      storage: env.MEDIA
-        ? r2Storage(env.MEDIA, {
-            publicBaseUrl: config.OPENMERS_MEDIA_URL,
-            s3: r2S3Credentials(config),
-          })
-        : undefined,
+      storage,
     })
   } catch (error) {
     throw new WorkerConfigError(errorMessage(error))
@@ -128,9 +141,11 @@ async function handleRequest(
     const config = readWorkerEnv(env)
     // The same handle serves the HTTP cache and URL-shaped purge tags; absent outside Workers.
     const cache = (globalThis as unknown as { caches?: CachesLike }).caches?.default
-    const platform = platformFor(env, config, readBookmark(request), cache)
+    const storage = storageFor(env, config, new URL(request.url).origin)
+    const platform = platformFor(env, config, storage, readBookmark(request), cache)
     const app = createApp({
       platform,
+      servedStorage: storage,
       // Request-scoped: a module-level snapshot would go stale and be shared across isolates.
       channels: createChannelRegistry({
         load: () => loadChannels(platform),
@@ -161,7 +176,7 @@ async function handleRequest(
 async function tick(kind: "scheduled" | "queue", env: WorkerEnv, now: number): Promise<void> {
   try {
     const config = readWorkerEnv(env)
-    const platform = platformFor(env, config)
+    const platform = platformFor(env, config, storageFor(env, config))
     const runtime = agentRuntimeFromEnv(config)
     const commerce = createCommerceConfig({ platform, publicUrl: config.OPENMERS_PUBLIC_URL })
     // A failing agent tick must not starve the outbox batch and maintenance.

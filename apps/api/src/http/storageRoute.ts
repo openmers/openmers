@@ -1,16 +1,16 @@
 import { ADMIN_UPLOADS, PRIVATE_ADMIN_UPLOADS, PUBLIC_CACHE_CONTROL } from "@openmers/core"
 import type { Hono } from "hono"
-import type { LocalStorage } from "../platform/node/localStorage"
-import { STORAGE_ROUTE } from "../platform/node/localStorage"
+import { type ServedStorage, STORAGE_ROUTE, typeOfKey } from "../platform/storageLinks"
 import type { AppEnv } from "./env"
 import { apiError } from "./errors"
 
 /**
- * Serves the local disk driver (S3/R2 never come here): `GET` of `public/` keys is open and
+ * Serves the drivers without their own public address: the local disk and an R2 binding (S3 never
+ * comes here): `GET` of `public/` keys is open and
  * cached for a year; private reads and every `PUT` need a valid signed link. Uploads are capped
  * at the largest upload policy; the type is checked on confirm, not here.
  */
-export function mountLocalStorage(app: Hono<AppEnv>, storage: LocalStorage, now: () => number) {
+export function mountStorage(app: Hono<AppEnv>, storage: ServedStorage, now: () => number) {
   const keyOf = (path: string): string | null => {
     try {
       return decodeURIComponent(path.slice(STORAGE_ROUTE.length))
@@ -36,7 +36,8 @@ export function mountLocalStorage(app: Hono<AppEnv>, storage: LocalStorage, now:
       "cache-control": isPublic ? PUBLIC_CACHE_CONTROL : "private, no-store",
       "x-content-type-options": "nosniff",
     }
-    if (obj.contentType) headers["content-type"] = obj.contentType
+    const type = typeOfKey(key)
+    if (type) headers["content-type"] = type
     return new Response(obj.body, { headers })
   })
 
@@ -47,6 +48,7 @@ export function mountLocalStorage(app: Hono<AppEnv>, storage: LocalStorage, now:
     const max = key.startsWith("private/") ? PRIVATE_ADMIN_UPLOADS.maxBytes : ADMIN_UPLOADS.maxBytes
     const length = Number(c.req.header("content-length"))
     if (!Number.isSafeInteger(length) || length > max) return apiError(c, 413, "INVALID_INPUT")
+    // shortcut: buffered in memory (a Worker has 128 MB); large files on Workers want the S3 keys
     const body = new Uint8Array(await c.req.arrayBuffer())
     if (body.byteLength > max) return apiError(c, 413, "INVALID_INPUT")
     await storage.put(key, body)

@@ -119,7 +119,7 @@ const app = createApp({
   commerce,
   authSecret: env.OPENMERS_AUTH_SECRET,
   publicUrl: env.OPENMERS_PUBLIC_URL,
-  localStorage: local,
+  servedStorage: local,
   agent: agentRuntime,
   notify: notifyEmail,
   webhookAllowPrivate: env.OPENMERS_WEBHOOK_ALLOW_PRIVATE,
