@@ -1,8 +1,8 @@
-import { pages } from "@openmers/db"
-import { and, eq, isNull } from "drizzle-orm"
-import { type AtomicStatement, affected } from "../../platform"
+import { pages, pageTranslations } from "@openmers/db"
+import { and, eq, isNull, sql } from "drizzle-orm"
+import { type AtomicStatement, affected, sqlStatement } from "../../platform"
 import { auditStatement } from "../audit"
-import { mapPageWriteError, pageVersionGuard, purgePages } from "./statements"
+import { mapPageWriteError, pageIdByPublicId, pageVersionGuard, purgePages } from "./statements"
 import { auditActorOf, type PageAdminCtx, PageError } from "./types"
 
 /** Soft delete (sets `deleted_at`), versioned like other writes; the page is gone from the storefront. */
@@ -28,6 +28,9 @@ export async function deletePage(
       ctx.now,
       guard,
     ),
+    sqlStatement(sql`UPDATE ${pageTranslations}
+      SET slug = ${pageTranslations.slug} || ${"--deleted-"} || ${pageTranslations.pageId}
+      WHERE ${pageTranslations.pageId} = ${pageIdByPublicId(input.publicId)} AND ${guard}`),
     p.db
       .update(pages)
       .set({ deletedAt: ctx.now, version: next, updatedAt: ctx.now })

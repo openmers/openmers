@@ -9,6 +9,7 @@ import {
 } from "../catalogIndex"
 import { blogHarness, count, NOW } from "./__testing__/harness"
 import { createPost } from "./createPost"
+import { deletePost } from "./deletePost"
 import { getPost } from "./getPost"
 import { setPostChannels } from "./setPostChannels"
 import { setPostTags } from "./setPostTags"
@@ -60,6 +61,18 @@ describeOnTargets("blog admin", (getDb) => {
     expect(
       await resolvePostTagSlug({ platform: s.p, channel: s.channelA, lang: "en" }, "news"),
     ).toEqual({ slug: "updates" })
+  })
+
+  it("frees the slug after delete so the same slug can be created again", async () => {
+    const s = await blogHarness(getDb())
+    const first = await createPost(s.ctx, {
+      translations: [{ lang: "en", title: "Reusable", slug: "reusable" }],
+    })
+    await deletePost(s.ctx, { publicId: first.publicId, version: 0 })
+    const second = await createPost(s.ctx, {
+      translations: [{ lang: "en", title: "Reusable", slug: "reusable" }],
+    })
+    expect((await getPost(s.ctx, second.publicId))?.translations[0]?.slug).toBe("reusable")
   })
 
   it("stores a channel cover and rejects a foreign or non-image media", async () => {

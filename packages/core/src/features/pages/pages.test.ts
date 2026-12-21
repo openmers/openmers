@@ -3,6 +3,7 @@ import { expect, it } from "vitest"
 import { getShopPage, resolvePageSlug } from "../catalogIndex"
 import { count, pageHarness } from "./__testing__/harness"
 import { createPage } from "./createPage"
+import { deletePage } from "./deletePage"
 import { getPage } from "./getPage"
 import { listPages } from "./listPages"
 import { setPageChannels } from "./setPageChannels"
@@ -92,6 +93,18 @@ describeOnTargets("page admin", (getDb) => {
     )
     expect(owner).toBe(bId)
     expect(a.publicId).not.toBe(b.publicId)
+  })
+
+  it("frees the slug after delete so the same slug can be created again", async () => {
+    const s = await pageHarness(getDb())
+    const first = await createPage(s.ctx, {
+      translations: [{ lang: "en", title: "Reusable", slug: "reusable" }],
+    })
+    await deletePage(s.ctx, { publicId: first.publicId, version: 0 })
+    const second = await createPage(s.ctx, {
+      translations: [{ lang: "en", title: "Reusable", slug: "reusable" }],
+    })
+    expect((await getPage(s.ctx, second.publicId))?.translations[0]?.slug).toBe("reusable")
   })
 
   it("serves only published pages linked to the current channel", async () => {

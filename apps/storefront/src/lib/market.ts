@@ -36,6 +36,11 @@ export async function resolveMarket(request: Request): Promise<{
   return { info, market: activeMarket(info, marketCookie(request)) }
 }
 
+/** Collapse leading slashes of a site-relative path into one; empty becomes `/`. */
+export function localPath(path: string): string {
+  return `/${path.replace(/^\/+/, "")}`
+}
+
 /** Language-prefixed path of the same page for a market, or null when the path is unknown. */
 export function pathInMarket(url: URL, info: ChannelInfo, market: MarketInfo): string | null {
   const parsed = parsePath(url.pathname, { defaultLang: info.defaultLang, langs: info.langs })

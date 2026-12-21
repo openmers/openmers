@@ -4,7 +4,7 @@ import { adminOrigin } from "./lib/adminOrigin"
 import { needsNoStore } from "./lib/cacheHeader"
 import { isCrossSiteRequest } from "./lib/csrfGuard"
 import { primaryLocation } from "./lib/domainRedirect"
-import { marketCookieHeader, pathInMarket, resolveMarket } from "./lib/market"
+import { localPath, marketCookieHeader, pathInMarket, resolveMarket } from "./lib/market"
 import { requestClient, requestHost, requestMarket } from "./lib/requestHost"
 import { applyBaseSecurityHeaders } from "./lib/securityHeader"
 import { visitorFrom } from "./lib/visitor"
@@ -50,7 +50,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
         const pickedId = url.searchParams.get("om_market")
         const picked = (info?.markets ?? []).find((item) => item.id === pickedId) ?? null
         if (info && picked) {
-          const location = pathInMarket(url, info, picked) ?? url.pathname
+          const location = localPath(pathInMarket(url, info, picked) ?? url.pathname)
           return new Response(null, {
             status: 303,
             headers: { location, "set-cookie": marketCookieHeader(picked.id) },

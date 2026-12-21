@@ -1,8 +1,8 @@
-import { posts } from "@openmers/db"
-import { and, eq, isNull } from "drizzle-orm"
-import { type AtomicStatement, affected } from "../../platform"
+import { posts, postTranslations } from "@openmers/db"
+import { and, eq, isNull, sql } from "drizzle-orm"
+import { type AtomicStatement, affected, sqlStatement } from "../../platform"
 import { auditStatement } from "../audit"
-import { mapPostWriteError, postVersionGuard, purgeBlog } from "./statements"
+import { mapPostWriteError, postIdByPublicId, postVersionGuard, purgeBlog } from "./statements"
 import { auditActorOf, type PostAdminCtx, PostError } from "./types"
 
 /** Soft delete (sets `deleted_at`), versioned like other writes; the post is gone from the storefront. */
@@ -28,6 +28,9 @@ export async function deletePost(
       ctx.now,
       guard,
     ),
+    sqlStatement(sql`UPDATE ${postTranslations}
+      SET slug = ${postTranslations.slug} || ${"--deleted-"} || ${postTranslations.postId}
+      WHERE ${postTranslations.postId} = ${postIdByPublicId(input.publicId)} AND ${guard}`),
     p.db
       .update(posts)
       .set({ deletedAt: ctx.now, version: next, updatedAt: ctx.now })

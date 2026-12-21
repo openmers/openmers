@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { marketCookie, marketSwitchHref } from "./market"
+import { localPath, marketCookie, marketSwitchHref } from "./market"
 
 function request(cookie: string): Request {
   return new Request("https://shop.test/", { headers: { cookie } })
@@ -36,5 +36,15 @@ describe("marketSwitchHref", () => {
     expect(marketSwitchHref("/products/pen", alternates, { id: "fr", lang: "fr" })).toBe(
       "/products/pen?om_market=fr",
     )
+  })
+})
+
+describe("localPath", () => {
+  it("keeps redirects single-slash and local", () => {
+    expect(localPath("//evil.com")).toBe("/evil.com")
+    expect(localPath("///evil.com")).toBe("/evil.com")
+    expect(localPath("/products/pen")).toBe("/products/pen")
+    expect(localPath("")).toBe("/")
+    expect(localPath("///")).toBe("/")
   })
 })
