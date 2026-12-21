@@ -47,7 +47,7 @@ async function planOne(
 
   const row = await findBySku(ctx, sku)
   if (!row) {
-    // Only a create writes variants; an update leaves the stored variants untouched.
+    // A create writes every variant; an update only checks the primary variant's code (`planUpdate`).
     assertExtensionFields(entry)
     await assertTaxCategories(ctx, entry)
     if (mayCreate && !(await mayCreate())) {

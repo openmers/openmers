@@ -7,6 +7,7 @@ import {
   type CreateProductInput,
 } from "../products/types"
 import { updateProduct } from "../products/updateProduct"
+import { updateVariant } from "../variants/updateVariant"
 import { findBySku, planUpdate } from "./planUpdate"
 
 // Import path: the same CSV/agent payload can run repeatedly; an identical second run writes nothing.
@@ -23,8 +24,8 @@ export const UPSERT_MAX_ENTRIES = 500
  * index over non-deleted rows). The first variant's SKU is therefore the one value that already
  * identifies exactly one product and is always present in the payload.
  *
- * Variants are not part of the upsert write: the single-product update path has no variant
- * replacement, so a found product only gets its translations and patch fields compared and updated.
+ * Variants are not replaced by the upsert write: a found product gets its translations and patch fields
+ * compared and updated, plus the primary variant's tax category (through `updateVariant`).
  */
 export type ProductUpsertStatus = "created" | "updated" | "unchanged"
 
@@ -50,14 +51,26 @@ async function upsertOne(
 
   const plan = await planUpdate(ctx, row, entry)
   if (plan.unchanged) return { status: "unchanged", publicId: row.publicId, version: row.version }
-  const written = await updateProduct(ctx, {
-    publicId: row.publicId,
-    version: row.version,
-    translations: plan.translations,
-    facetValues: entry.facetValues,
-    patch: plan.patch,
-  })
-  return { status: "updated", ...written }
+  let version = row.version
+  if (!plan.productUnchanged) {
+    const written = await updateProduct(ctx, {
+      publicId: row.publicId,
+      version: row.version,
+      translations: plan.translations,
+      facetValues: entry.facetValues,
+      patch: plan.patch,
+    })
+    version = written.version
+  }
+  if (plan.taxCategoryCode !== undefined) {
+    await updateVariant(ctx, {
+      publicId: row.variantPublicId,
+      productPublicId: row.publicId,
+      version: row.variantVersion,
+      patch: { taxCategoryCode: plan.taxCategoryCode },
+    })
+  }
+  return { status: "updated", publicId: row.publicId, version }
 }
 
 /**

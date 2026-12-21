@@ -9,6 +9,9 @@ export const methodMismatchSchema = z.object({
   reference: z.string().nullable(),
   amount: z.number().int().nullable(),
   currency: z.string().nullable(),
+  reason: z.enum(["method", "amount", "store_credit"]),
+  expectedAmount: z.number().int().nullable(),
+  expectedCurrency: z.string().nullable(),
   at: z.number().int(),
 })
 

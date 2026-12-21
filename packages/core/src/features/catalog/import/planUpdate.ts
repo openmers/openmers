@@ -1,15 +1,16 @@
-import { products, productTranslations, productVariants } from "@openmers/db"
+import { products, productTranslations, productVariants, taxCategories } from "@openmers/db"
 import { and, eq, isNull } from "drizzle-orm"
 import { assertExtensionFields } from "../products/assertExtensionFields"
 import { loadProductFacetValueRefs } from "../products/facetValues"
 import { resolveUpdateTranslations } from "../products/resolveSlug"
-import type {
-  CatalogCtx,
-  CreateProductInput,
-  FacetValueInput,
-  ProductPatch,
-  ProductStatus,
-  ProductTranslationInput,
+import {
+  type CatalogCtx,
+  CatalogError,
+  type CreateProductInput,
+  type FacetValueInput,
+  type ProductPatch,
+  type ProductStatus,
+  type ProductTranslationInput,
 } from "../products/types"
 import { PRODUCT_PATCH_FIELDS } from "../products/updateProduct"
 
@@ -26,6 +27,9 @@ type LoadedProduct = {
   customFields: Record<string, unknown> | null
   metadata: Record<string, unknown> | null
   privateMetadata: Record<string, unknown> | null
+  variantPublicId: string
+  variantVersion: number
+  taxCategoryCode: string | null
 }
 
 type LoadedTranslation = ProductTranslationInput & {
@@ -45,6 +49,9 @@ const LOADED_FIELDS = {
   customFields: products.customFields,
   metadata: products.metadata,
   privateMetadata: products.privateMetadata,
+  variantPublicId: productVariants.publicId,
+  variantVersion: productVariants.version,
+  taxCategoryCode: taxCategories.code,
 }
 
 /** Defined patch fields only; an absent field is left untouched (patch semantics, same as `updateProduct`). */
@@ -63,6 +70,7 @@ export async function findBySku(ctx: CatalogCtx, sku: string): Promise<LoadedPro
     .select(LOADED_FIELDS)
     .from(productVariants)
     .innerJoin(products, eq(products.id, productVariants.productId))
+    .leftJoin(taxCategories, eq(taxCategories.id, productVariants.taxCategoryId))
     .where(
       and(
         eq(productVariants.sku, sku),
@@ -180,6 +188,26 @@ function mergeTranslations(
   return [...merged, ...stored.filter((translation) => !sent.has(translation.lang))]
 }
 
+/**
+ * The primary (SKU-matched) variant's new tax category code, or `undefined` when it stays. A blank code
+ * keeps the stored one (a CSV without the column); an unknown code is refused before any write.
+ */
+async function changedTaxCategory(
+  ctx: CatalogCtx,
+  row: LoadedProduct,
+  entry: CreateProductInput,
+): Promise<string | undefined> {
+  const code = entry.variants[0]?.taxCategoryCode?.trim()
+  if (!code || code === row.taxCategoryCode) return undefined
+  const found = await ctx.platform.db
+    .select({ id: taxCategories.id })
+    .from(taxCategories)
+    .where(eq(taxCategories.code, code))
+    .limit(1)
+  if (!found[0]) throw new CatalogError("INVALID_INPUT", `tax category not found: ${code}`)
+  return code
+}
+
 export async function planUpdate(ctx: CatalogCtx, row: LoadedProduct, entry: CreateProductInput) {
   const patch = patchOf(entry)
   // Same refusal as the write, so the preview reports it too.
@@ -193,6 +221,15 @@ export async function planUpdate(ctx: CatalogCtx, row: LoadedProduct, entry: Cre
   )) as LoadedTranslation[]
   const currentFacetValues =
     entry.facetValues === undefined ? [] : await loadProductFacetValueRefs(ctx.platform.db, row.id)
-  const unchanged = await isUnchanged(entry, patch, row, stored, translations, currentFacetValues)
-  return { patch, translations, unchanged }
+  const productUnchanged = await isUnchanged(
+    entry,
+    patch,
+    row,
+    stored,
+    translations,
+    currentFacetValues,
+  )
+  const taxCategoryCode = await changedTaxCategory(ctx, row, entry)
+  const unchanged = productUnchanged && taxCategoryCode === undefined
+  return { patch, translations, productUnchanged, taxCategoryCode, unchanged }
 }

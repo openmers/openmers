@@ -12,7 +12,18 @@ type MethodMismatch = {
   reference: string | null
   amount: number | null
   currency: string | null
+  reason: "method" | "amount" | "store_credit"
+  expectedAmount: number | null
+  expectedCurrency: string | null
   at: number
+}
+
+function cause(item: MethodMismatch): string {
+  if (item.reason === "store_credit") return "store credit no longer covers the checkout"
+  if (item.reason === "amount" && item.expectedAmount !== null && item.expectedCurrency) {
+    return `wrong amount, checkout expected ${formatMoney(item.expectedAmount, item.expectedCurrency)}`
+  }
+  return `checkout used ${item.reservationMethod}`
 }
 
 /**
@@ -24,7 +35,7 @@ export function MethodMismatchAlert({ items }: { items: readonly MethodMismatch[
   return (
     <Alert variant="warning">
       <Text size="small" weight="plus">
-        Payment events from another payment method were refused
+        Payment events that did not match their checkout were refused
       </Text>
       <Text size="small">
         Nothing was settled or released by them. A refused capture may still be money taken by that
@@ -34,7 +45,7 @@ export function MethodMismatchAlert({ items }: { items: readonly MethodMismatch[
         {items.map((item) => (
           <li key={`${item.reservation}:${item.method}:${item.event}:${item.reference ?? ""}`}>
             <Text size="small">
-              {item.event} from {item.method} (checkout used {item.reservationMethod})
+              {item.event} from {item.method} ({cause(item)})
               {item.amount !== null && item.currency
                 ? ` · ${formatMoney(item.amount, item.currency)}`
                 : ""}

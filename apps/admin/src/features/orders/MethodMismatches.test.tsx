@@ -36,7 +36,7 @@ const mismatch = {
   at: 1_700_000_000_000,
 }
 
-const heading = "Payment events from another payment method were refused"
+const heading = "Payment events that did not match their checkout were refused"
 
 describe("MethodMismatches", () => {
   it("warns on the order page about a refused event", async () => {
@@ -76,6 +76,24 @@ describe("MethodMismatches", () => {
     expect(await screen.findByText(heading)).toBeInTheDocument()
     expect(screen.getByText(/rsv_1/)).toBeInTheDocument()
     expect(api.callsTo("admin.payments.methodMismatches")).toHaveLength(1)
+  })
+
+  it("explains a refused amount mismatch", async () => {
+    const amountMismatch = {
+      ...mismatch,
+      reason: "amount",
+      expectedAmount: 2_500,
+      expectedCurrency: "USD",
+    }
+    mockApi({
+      "admin.me": me(["orders:read"]),
+      "admin.orders.list": () => ({ items: [], nextCursor: null }),
+      "admin.payments.pendingTransfers": () => ({ items: [] }),
+      "admin.payments.methodMismatches": () => ({ items: [amountMismatch] }),
+    })
+    renderApp("/orders?embedded=1")
+
+    expect(await screen.findByText(/wrong amount, checkout expected \$25\.00/)).toBeInTheDocument()
   })
 
   it("warns when refused events cannot be loaded instead of showing nothing", async () => {

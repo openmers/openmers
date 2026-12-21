@@ -8,8 +8,8 @@ export type UnknownTaxCategory = { index: number; code: string }
 
 /**
  * Preview helper: reports one unknown tax category code per entry (first variant with one) without
- * throwing. Entries with a found product do not write variants, so a preview still surfaces the code
- * as a warning while the import path stays unchanged.
+ * throwing. A found product only writes its primary variant's code, so a preview still surfaces codes
+ * of the other variants as a warning.
  */
 export async function findUnknownTaxCategories(
   ctx: CatalogCtx,

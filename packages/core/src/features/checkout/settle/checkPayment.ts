@@ -15,7 +15,8 @@ const ACTION = METHOD_MISMATCH_ACTION
  * reported by another method than the reservation's is refused for every caller (webhook, return
  * page, reconcile, admin): a signed event of one provider must not settle another method's
  * checkout. That capture may still be real money, so it is audited once per (reservation,
- * method, reference) for a human to refund or reconcile; the webhook answers a final 409.
+ * method, reference) for a human to refund or reconcile; the webhook answers a final 409. A capture
+ * of another amount or currency is audited the same way with reason "amount".
  */
 export async function checkPayment(
   ctx: SettleCtx,
@@ -38,7 +39,20 @@ export async function checkPayment(
     throw new CheckoutError("PAYMENT_MISMATCH", "payment method does not match the reservation")
   }
   const snap = res.snapshot
-  if (pay.amount !== dueAfterCredit(snap) || pay.currency !== snap.currency) {
+  const due = dueAfterCredit(snap)
+  if (pay.amount !== due || pay.currency !== snap.currency) {
+    // a capture of the wrong amount may still be real money: audit it for a human like a mismatch
+    await auditMethodMismatch(ctx, input.reservationPublicId, res.channelId, {
+      method: res.methodId,
+      reservationMethod: res.methodId,
+      reference: pay.reference,
+      amount: pay.amount,
+      currency: pay.currency,
+      expectedAmount: due,
+      expectedCurrency: snap.currency,
+      state: pay.state,
+      reason: "amount",
+    })
     throw new CheckoutError("PAYMENT_MISMATCH", "payment does not match the reservation")
   }
 }

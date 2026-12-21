@@ -16,6 +16,11 @@ export type MethodMismatch = {
   /** Reported amount and currency; only captures carry them. */
   amount: number | null
   currency: string | null
+  /** Why it was refused: another method, a wrong amount/currency, or store credit that ran out. */
+  reason: "method" | "amount" | "store_credit"
+  /** What the reservation expected; only amount refusals carry them. */
+  expectedAmount: number | null
+  expectedCurrency: string | null
   at: number
 }
 
@@ -47,6 +52,9 @@ export async function listMethodMismatches(
         json_extract(a."after", '$.reference') AS "reference",
         json_extract(a."after", '$.amount') AS "amount",
         json_extract(a."after", '$.currency') AS "currency",
+        json_extract(a."after", '$.reason') AS "reason",
+        json_extract(a."after", '$.expectedAmount') AS "expected_amount",
+        json_extract(a."after", '$.expectedCurrency') AS "expected_currency",
         COALESCE(pm."code", json_extract(a."after", '$.method')) AS "method",
         COALESCE(rm."code", r."payment_method_id") AS "reservation_method"
       FROM "audit_log" a
@@ -68,6 +76,9 @@ export async function listMethodMismatches(
     reference: row.reference == null ? null : String(row.reference),
     amount: row.amount == null ? null : Number(row.amount),
     currency: row.currency == null ? null : String(row.currency),
+    reason: row.reason == null ? "method" : (String(row.reason) as "amount" | "store_credit"),
+    expectedAmount: row.expected_amount == null ? null : Number(row.expected_amount),
+    expectedCurrency: row.expected_currency == null ? null : String(row.expected_currency),
     at: Number(row.created_at),
   }))
 }
