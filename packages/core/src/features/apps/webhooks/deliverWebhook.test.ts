@@ -5,6 +5,7 @@ import type { Platform } from "../../../platform"
 import { sqlitePlatform } from "../../__testing__/sqlitePlatform"
 import { installPrivateApp } from "../install/installPrivateApp"
 import { createDeliverWebhook, type WebhookFetch } from "./deliverWebhook"
+import { parseSignatureHeader, SIGNATURE_HEADER } from "./signPayload"
 
 const NOW = 1_700_000_000_000
 const ADMIN_ID = 1
@@ -112,5 +113,23 @@ describe("webhook delivery", () => {
     await createDeliverWebhook({ fetch: fetchImpl })(job(app.id), { platform: p, now: NOW })
 
     expect(resolution).toEqual({ addresses: [] })
+  })
+
+  it("signs with the send-time clock, not the tick start", async () => {
+    const p = platform(conn)
+    const app = await installed(p, conn)
+    const sendAt = NOW + 250_000
+    let header = ""
+    const fetchImpl: WebhookFetch = async (_url, init) => {
+      header = (init.headers as Record<string, string>)[SIGNATURE_HEADER] ?? ""
+      return new Response(null, { status: 204 })
+    }
+
+    await createDeliverWebhook({ fetch: fetchImpl, clock: () => sendAt })(job(app.id), {
+      platform: p,
+      now: NOW,
+    })
+
+    expect(parseSignatureHeader(header)?.timestamp).toBe(Math.floor(sendAt / 1000))
   })
 })

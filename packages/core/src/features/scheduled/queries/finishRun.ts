@@ -5,6 +5,8 @@ import type { AtomicStatement, Db, Platform } from "../../../platform"
 export type FinishRunInput = {
   task: string
   period: number
+  /** Token returned by `claimRun`; only the claim that wrote this `started_at` may close the run. */
+  startedAt: number
   now: number
   status: "done" | "failed"
   error?: string
@@ -20,7 +22,13 @@ export function finishRunStatement(db: Db, input: FinishRunInput): AtomicStateme
       error: input.error ?? null,
       updatedAt: input.now,
     })
-    .where(and(eq(scheduledRuns.task, input.task), eq(scheduledRuns.period, input.period)))
+    .where(
+      and(
+        eq(scheduledRuns.task, input.task),
+        eq(scheduledRuns.period, input.period),
+        eq(scheduledRuns.startedAt, input.startedAt),
+      ),
+    )
     .toSQL()
 }
 

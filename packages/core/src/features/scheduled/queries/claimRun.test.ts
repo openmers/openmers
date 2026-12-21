@@ -14,10 +14,10 @@ describeOnTargets("scheduled_runs claiming", (getDb) => {
 
   it("the same period cannot be claimed twice; a different period can", async () => {
     const p = platform()
-    expect(await claimRun(p, { task: "outbox.sweep", period: PERIOD, now: NOW })).toBe(true)
-    expect(await claimRun(p, { task: "outbox.sweep", period: PERIOD, now: NOW })).toBe(false)
+    expect(await claimRun(p, { task: "outbox.sweep", period: PERIOD, now: NOW })).toBe(NOW)
+    expect(await claimRun(p, { task: "outbox.sweep", period: PERIOD, now: NOW })).toBeNull()
     expect(await claimRun(p, { task: "outbox.sweep", period: PERIOD + 300_000, now: NOW })).toBe(
-      true,
+      NOW,
     )
     expect(await p.db.select().from(scheduledRuns)).toHaveLength(2)
     expect((await p.db.select().from(scheduledRuns))[0]).toMatchObject({
@@ -30,20 +30,20 @@ describeOnTargets("scheduled_runs claiming", (getDb) => {
     const p = platform()
     const claim = (task: string, now: number) => claimRun(p, { task, period: PERIOD, now })
     const finish = (task: string, status: "done" | "failed") =>
-      finishRun(p, { task, period: PERIOD, now: NOW, status })
+      finishRun(p, { task, period: PERIOD, startedAt: NOW, now: NOW, status })
     await claim("done", NOW)
     await finish("done", "done")
-    expect(await claim("done", NOW + 1)).toBe(false)
+    expect(await claim("done", NOW + 1)).toBeNull()
 
     await claim("failed", NOW)
     await finish("failed", "failed")
-    expect(await claim("failed", NOW + 1)).toBe(true)
-    expect(await claim("failed", NOW + 2)).toBe(false)
+    expect(await claim("failed", NOW + 1)).toBe(NOW + 1)
+    expect(await claim("failed", NOW + 2)).toBeNull()
 
     await claim("stuck", NOW)
-    expect(await claim("stuck", NOW + STALE_RUN_MS)).toBe(false)
-    expect(await claim("stuck", NOW + STALE_RUN_MS + 1)).toBe(true)
-    expect(await claim("stuck", NOW + STALE_RUN_MS + 2)).toBe(false)
+    expect(await claim("stuck", NOW + STALE_RUN_MS)).toBeNull()
+    expect(await claim("stuck", NOW + STALE_RUN_MS + 1)).toBe(NOW + STALE_RUN_MS + 1)
+    expect(await claim("stuck", NOW + STALE_RUN_MS + 2)).toBeNull()
     const rows = await p.db.select().from(scheduledRuns)
     expect(rows.find((row) => row.task === "failed")).toMatchObject({
       status: "running",
@@ -67,7 +67,8 @@ describe("[sqlite] scheduled_runs two-connection file mode", () => {
           period: PERIOD,
           now: NOW + conns.indexOf(conn),
         })
-        if (!won) throw Object.assign(new Error("dönem zaten çalışıyor"), { code: "RUN_TAKEN" })
+        if (won === null)
+          throw Object.assign(new Error("dönem zaten çalışıyor"), { code: "RUN_TAKEN" })
         return NOW
       }
       expectExactlyOneWinner(

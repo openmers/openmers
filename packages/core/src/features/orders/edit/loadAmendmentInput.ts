@@ -194,6 +194,9 @@ async function addedVariants(
             AND (t."channel_id" IS NULL OR t."channel_id" = ${input.channelId})
           ORDER BY t."lang" = ${input.lang} DESC, t."id" LIMIT 1), v."sku") AS "name"
       FROM "product_variants" v
+      JOIN "products" p ON p."id" = v."product_id" AND p."status" = 'active' AND p."deleted_at" IS NULL
+      JOIN "product_channels" pc ON pc."product_id" = p."id" AND pc."channel_id" = ${input.channelId}
+      JOIN "variant_channels" vc ON vc."variant_id" = v."id" AND vc."channel_id" = ${input.channelId}
       WHERE v."public_id" IN (${ids}) AND v."deleted_at" IS NULL`),
   ])
   const priceRows = await getPricesQuery(platform.db, input.channelId, {
@@ -229,11 +232,7 @@ async function addedVariants(
       taxCategoryId: Number(row.tax_category_id),
       customerGroupIds: input.customerGroupIds,
     }).reduce((sum, rate) => sum + rate.rateBp, 0)
-    const split = splitGrossNet({
-      amount: price.price.amount,
-      rateBp,
-      includesTax,
-    })
+    const split = splitGrossNet({ amount: price.price.amount, rateBp, includesTax })
     out.push({
       variantId,
       name: String(row.name),

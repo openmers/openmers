@@ -3,7 +3,7 @@ import { and, eq, inArray } from "drizzle-orm"
 import { logError } from "../features/observability/log/logError"
 import { claimBatch, isDead, markFailed, markSent } from "../features/outbox"
 import { OUTBOX_LIMITS, type OutboxLimits } from "../features/outbox/types"
-import { type Db, inChunks, type Platform } from "../platform"
+import { chunked, type Db, inChunks, type Platform } from "../platform"
 import { handlerFor, topicOf } from "./registry"
 import type { JobHandlers, OutboxJob, OutboxRunCounters } from "./types"
 
@@ -76,17 +76,26 @@ export async function runOutboxOnce(
 
   const jobs = await loadClaimed(platform.db, ids)
   const started = Date.now()
-  for (const job of jobs) {
-    // Refresh the claim per row so a slow batch is not requeued under us; skip rows we no longer own.
-    const [owned = 0] = await platform.atomic([
+  // Every row this tick still owns carries `stamp`; a row requeued (or reclaimed) by another worker no longer matches.
+  let stamp = input.now
+  for (const [index, job] of jobs.entries()) {
+    // Refresh the claim of this row and of every row still waiting, so a slow batch is not requeued under us.
+    const next = input.now + (Date.now() - started)
+    const refresh = (rowIds: number[]) =>
       platform.db
         .update(outbox)
-        .set({ claimedAt: input.now + (Date.now() - started) })
+        .set({ claimedAt: next })
         .where(
-          and(eq(outbox.id, job.id), eq(outbox.status, "sending"), eq(outbox.claimedAt, input.now)),
+          and(
+            inArray(outbox.id, rowIds),
+            eq(outbox.status, "sending"),
+            eq(outbox.claimedAt, stamp),
+          ),
         )
-        .toSQL(),
-    ])
+        .toSQL()
+    const waiting = jobs.slice(index + 1).map((rest) => rest.id)
+    const [owned = 0] = await platform.atomic([refresh([job.id]), ...chunked(waiting).map(refresh)])
+    stamp = next
     if (owned === 0) continue
 
     // Webhook rows carry the domain event in `event` (for the signature) but dispatch by kind.

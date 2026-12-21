@@ -30,6 +30,7 @@ import { adminCtx } from "../commerceCtx"
 import { customerCondition, customerScope } from "../customers/access"
 import { assertOrderAccess } from "../orderAccess"
 import { orderCreateRoutes } from "./create"
+import { assertAddedVariants } from "./createAccess"
 import { orderTagsRoutes } from "./tags"
 import { orderVariantSearchRoutes } from "./variantSearch"
 
@@ -91,6 +92,7 @@ export const ordersRoutes = new Hono<RpcEnv>()
     const context = c.var.rpc
     const input = c.req.valid("json")
     await assertOrderAccess(context, input.id)
+    await assertAddedVariants(context, input.edits)
     const loaded = await loadAmendmentInput(context.platform, {
       orderPublicId: input.id,
       channelId: context.ctx.channel.id,
@@ -116,6 +118,7 @@ export const ordersRoutes = new Hono<RpcEnv>()
     const context = c.var.rpc
     const input = c.req.valid("json")
     await assertOrderAccess(context, input.id)
+    await assertAddedVariants(context, input.edits)
     const { ctx } = await adminCtx(context)
     const result = await applyAmendment(ctx, {
       orderPublicId: input.id,

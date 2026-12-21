@@ -2,7 +2,7 @@ import { scheduledRuns } from "@openmers/db"
 import { describeOnTargets } from "@openmers/test-utils"
 import { expect, it } from "vitest"
 import { sqlitePlatform } from "../../__testing__/sqlitePlatform"
-import { claimRun } from "./claimRun"
+import { claimRun, STALE_RUN_MS } from "./claimRun"
 import { finishRun } from "./finishRun"
 
 const NOW = 1_700_000_000_000
@@ -20,6 +20,7 @@ describeOnTargets("scheduled_runs finishing", (getDb) => {
       await finishRun(p, {
         task: "outbox.sweep",
         period: PERIOD,
+        startedAt: NOW,
         now: FINISHED_AT,
         status: "done",
       }),
@@ -42,6 +43,7 @@ describeOnTargets("scheduled_runs finishing", (getDb) => {
       await finishRun(p, {
         task: "outbox.sweep",
         period: PERIOD,
+        startedAt: NOW,
         now: FINISHED_AT,
         status: "failed",
         error: "provider timeout",
@@ -64,11 +66,36 @@ describeOnTargets("scheduled_runs finishing", (getDb) => {
       await finishRun(p, {
         task: "outbox.sweep",
         period: PERIOD + 300_000,
+        startedAt: NOW,
         now: FINISHED_AT,
         status: "done",
       }),
     ).toBe(false)
     const row = (await p.db.select().from(scheduledRuns))[0]
     expect(row).toMatchObject({ status: "running", finishedAt: null })
+  })
+
+  it("a stale worker cannot close a run another worker reclaimed", async () => {
+    const p = platform()
+    const stale = await claimRun(p, { task: "outbox.sweep", period: PERIOD, now: NOW })
+    const reclaimedAt = NOW + STALE_RUN_MS + 1
+    const fresh = await claimRun(p, { task: "outbox.sweep", period: PERIOD, now: reclaimedAt })
+    expect([stale, fresh]).toEqual([NOW, reclaimedAt])
+
+    const finish = (startedAt: number) =>
+      finishRun(p, {
+        task: "outbox.sweep",
+        period: PERIOD,
+        startedAt,
+        now: FINISHED_AT,
+        status: "done",
+      })
+    expect(await finish(NOW)).toBe(false)
+    expect((await p.db.select().from(scheduledRuns))[0]).toMatchObject({
+      status: "running",
+      startedAt: reclaimedAt,
+      finishedAt: null,
+    })
+    expect(await finish(reclaimedAt)).toBe(true)
   })
 })

@@ -20,8 +20,7 @@ import { OUTBOX_LIMITS, type OutboxLimits } from "../features/outbox/types"
 import type { PaymentRegistry } from "../features/payments"
 import { maintainPriceLists } from "../features/pricing"
 import { verifyRecentDays } from "../features/reports"
-import { claimRun, lastDoneRunAt } from "../features/scheduled"
-import { finishRun } from "../features/scheduled/queries/finishRun"
+import { claimRun, finishRun, lastDoneRunAt } from "../features/scheduled"
 import { getSettings, resolveSetting } from "../features/settings"
 import type { Platform } from "../platform"
 import { purgeExpiredAuth } from "./purgeExpiredAuth"
@@ -110,13 +109,13 @@ export async function runMaintenanceOnce(
     taskPeriod = period,
   ): Promise<MaintenanceTaskResult> => {
     // A failing claim or finish write must not reject the whole tick and skip the later jobs.
-    let claimed: boolean
+    let claimed: number | null
     try {
       claimed = await claimRun(platform, { task, period: taskPeriod, now: input.now })
     } catch (error) {
       return { ran: false, affected: 0, error: describeError(error) }
     }
-    if (!claimed) return { ran: false, affected: 0 }
+    if (claimed === null) return { ran: false, affected: 0 }
     let result: MaintenanceTaskResult
     try {
       result = { ran: true, affected: await work() }
@@ -127,6 +126,7 @@ export async function runMaintenanceOnce(
       await finishRun(platform, {
         task,
         period: taskPeriod,
+        startedAt: claimed,
         now: input.now,
         status: result.error === undefined ? "done" : "failed",
         error: result.error,

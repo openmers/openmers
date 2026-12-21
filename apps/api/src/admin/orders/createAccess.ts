@@ -1,5 +1,5 @@
 import { RpcError } from "@openmers/contract"
-import { sqlStatement, withScope } from "@openmers/core"
+import { type AmendmentEdit, sqlStatement, withScope } from "@openmers/core"
 import {
   customerChannels,
   customers,
@@ -86,6 +86,15 @@ export async function assertOrderVariants(context: Context, publicIds: string[])
   if (rows.length !== unique.length) {
     throw new RpcError("NOT_FOUND", { message: "variant not found" })
   }
+}
+
+/** Variants an amendment adds pass the same channel and products-policy check as order create. */
+export async function assertAddedVariants(
+  context: Context,
+  edits: readonly AmendmentEdit[],
+): Promise<void> {
+  const ids = edits.flatMap((edit) => (edit.kind === "add" ? [edit.variantId] : []))
+  if (ids.length > 0) await assertOrderVariants(context, ids)
 }
 
 /**

@@ -48,11 +48,14 @@ export function claimRunStatement(db: Db, input: ClaimRunInput): AtomicStatement
     .toSQL()
 }
 
-/** `true` = this call claimed the run. */
+/**
+ * The claim token (the `started_at` this call wrote) when this call claimed the run, else `null`.
+ * Pass it to `finishRun` so a stale worker cannot close a run another worker reclaimed.
+ */
 export async function claimRun(
   p: Pick<Platform, "db" | "atomic">,
   input: ClaimRunInput,
-): Promise<boolean> {
+): Promise<number | null> {
   const [n = 0] = await p.atomic([claimRunStatement(p.db, input)])
-  return n > 0
+  return n > 0 ? input.now : null
 }

@@ -106,14 +106,20 @@ async function place(context: ApiContext, input: Input) {
     companyId,
     customerNote: input.note ?? null,
   })
-  const start = await startCheckout(ctx, method, {
-    publicId,
-    amount: cart.totals.gross,
-    currency: cart.totals.currency,
-  })
-  const placed = method.handler.settleOnConfirm
-    ? await settle(ctx, { reservationPublicId: publicId })
-    : null
+  // As at the storefront: nothing due means no payment step, the order is placed at once.
+  const payable = cart.totals.gross
+  const start =
+    payable > 0
+      ? await startCheckout(ctx, method, {
+          publicId,
+          amount: payable,
+          currency: cart.totals.currency,
+        })
+      : null
+  const placed =
+    payable <= 0 || method.handler.settleOnConfirm
+      ? await settle(ctx, { reservationPublicId: publicId })
+      : null
   await context.platform.atomic([
     auditStatement(
       context.platform.db,
@@ -138,7 +144,7 @@ async function place(context: ApiContext, input: Input) {
     reservation: publicId,
     expiresAt,
     order: placed ? { id: placed.orderPublicId, number: placed.number } : null,
-    instructions: placed || !("instructions" in start) ? null : { ...start.instructions },
+    instructions: placed || !start || !("instructions" in start) ? null : { ...start.instructions },
     totals: { currency: cart.totals.currency, gross: cart.totals.gross },
   }
 }

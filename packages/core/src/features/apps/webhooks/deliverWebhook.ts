@@ -1,6 +1,6 @@
 import { appInstallations, outbox } from "@openmers/db"
 import { and, eq, sql } from "drizzle-orm"
-import type { JobContext, JobHandler, OutboxJob } from "../../../jobs/types"
+import type { JobHandler, OutboxJob } from "../../../jobs/types"
 import type { AtomicStatement, Db, Platform } from "../../../platform"
 import { auditStatement } from "../../audit"
 import { OUTBOX_LIMITS } from "../../outbox/types"
@@ -32,6 +32,8 @@ export type WebhookDeliveryOptions = {
   timeoutMs?: number
   /** Consecutive failures that suspend the installation's subscriptions (brief: 20). */
   suspendAfter?: number
+  /** Epoch-ms clock read when the request is signed; defaults to Date.now. */
+  clock?: () => number
 }
 
 const DEFAULT_TIMEOUT_MS = 10_000
@@ -121,7 +123,6 @@ async function postWebhook(
   p: Platform,
   job: OutboxJob,
   app: ActiveApp,
-  ctx: JobContext,
   options: WebhookDeliveryOptions,
 ): Promise<void> {
   const url = webhookUrlsForTopic(app.manifest, job.topic)[0]
@@ -132,7 +133,8 @@ async function postWebhook(
   })
   const body = JSON.stringify(job.payload)
   const secret = await useSecret(p, webhookSecretRef(app.id), (value) => value)
-  const signed = await signPayload(secret, body, ctx.now)
+  // Sign at send time, not tick start: late rows in a slow tick must stay inside the receiver's tolerance.
+  const signed = await signPayload(secret, body, (options.clock ?? Date.now)())
   const fetcher: WebhookFetch = options.fetch ?? ((input, init) => fetch(input, init))
 
   const signal =
@@ -180,7 +182,7 @@ export function createDeliverWebhook(options: WebhookDeliveryOptions = {}): JobH
       return
     }
     try {
-      await postWebhook(p, job, app, ctx, options)
+      await postWebhook(p, job, app, options)
     } catch (error) {
       await p.atomic(failureStatements(p.db, app, ctx.now, threshold))
       throw error

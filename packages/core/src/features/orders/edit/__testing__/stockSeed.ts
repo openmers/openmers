@@ -28,12 +28,18 @@ export async function stockSeed(getDb: () => Database.Database) {
     NOW,
   )
   const product = run(
-    "INSERT INTO products (public_id, created_at, updated_at) VALUES ('prod_st', ?, ?)",
+    "INSERT INTO products (public_id, status, created_at, updated_at) VALUES ('prod_st', 'active', ?, ?)",
     NOW,
     NOW,
   )
-  const variant = (publicId: string) =>
-    run(
+  run(
+    "INSERT INTO product_channels (product_id, channel_id, created_at) VALUES (?, ?, ?)",
+    product,
+    channel.id,
+    NOW,
+  )
+  const variant = (publicId: string) => {
+    const id = run(
       `INSERT INTO product_variants (public_id, product_id, sku, tax_category_id, unit_factor,
          created_at, updated_at) VALUES (?, ?, ?, ?, 1, ?, ?)`,
       publicId,
@@ -43,6 +49,14 @@ export async function stockSeed(getDb: () => Database.Database) {
       NOW,
       NOW,
     )
+    run(
+      "INSERT INTO variant_channels (variant_id, channel_id, created_at) VALUES (?, ?, ?)",
+      id,
+      channel.id,
+      NOW,
+    )
+    return id
+  }
   const pen = variant("var_pen")
   const ink = variant("var_ink")
   const list = run(

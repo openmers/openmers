@@ -60,6 +60,7 @@ export function handler(fetchImpl: WebhookFetch) {
       fetch: fetchImpl,
       resolve: PUBLIC_RESOLVE,
       allowPrivate: false,
+      clock: () => NOW,
       timeoutMs: 1_000,
     }),
   })
