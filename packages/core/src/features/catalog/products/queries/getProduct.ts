@@ -103,7 +103,7 @@ export async function getProduct(
   const translations = await db
     .select()
     .from(productTranslations)
-    .where(eq(productTranslations.productId, row.id))
+    .where(and(eq(productTranslations.productId, row.id), isNull(productTranslations.channelId)))
     .orderBy(productTranslations.lang)
   const options = await db
     .select()

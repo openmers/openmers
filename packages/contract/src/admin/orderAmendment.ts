@@ -94,7 +94,7 @@ export const adminOrdersAmendPreview = adminProcedure("orders:write")
 export const adminOrdersAmend = adminProcedure("orders:write")
   .meta(
     agentTool({
-      risk: "write",
+      risk: "money",
       summary:
         "Apply an order amendment: update lines, reserved stock and totals, guarded by version.",
     }),

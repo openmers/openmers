@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { prepare } from "./__testing__/facetValuesHarness"
 import { createProduct } from "./createProduct"
+import { getProduct } from "./queries/getProduct"
 import { updateProduct } from "./updateProduct"
 
 describe("updateProduct translations", () => {
@@ -101,5 +102,26 @@ describe("updateProduct translations", () => {
       }),
     ).rejects.toThrow("privateMetadata:")
     expect(h.conn.prepare("SELECT private_metadata FROM products").pluck().get()).toBeNull()
+  })
+
+  it("returns only global translations when a channel override row exists", async () => {
+    const h = await prepare()
+    const created = await createProduct(h.ctx, {
+      status: "active",
+      translations: [{ lang: "en", name: "Shirt", slug: "shirt" }],
+      variants: [{ sku: "SH-1", taxCategoryCode: "standard" }],
+    })
+    h.conn
+      .prepare(
+        `INSERT INTO product_translations
+          (product_id, lang, channel_id, name, slug, created_at, updated_at)
+         SELECT product_id, 'en', (SELECT id FROM channels WHERE public_id = 'chn_main'),
+          'Channel Shirt', 'channel-shirt', 1, 1 FROM product_translations`,
+      )
+      .run()
+
+    const detail = await getProduct(h.ctx, created.publicId)
+    expect(detail?.translations).toHaveLength(1)
+    expect(detail?.translations[0]?.name).toBe("Shirt")
   })
 })
