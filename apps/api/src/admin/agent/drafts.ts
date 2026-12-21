@@ -84,8 +84,16 @@ export async function publishDrafts(
 ): Promise<{ items: PublishResult[] }> {
   const items = Array.isArray(input) ? input : input.items
   const invoke = rpcInvoker(context)
+  // Only items still listed as agent drafts may be activated here; anything else is refused.
+  const drafts = new Set((await listDrafts(context)).items.map((d) => `${d.kind}:${d.publicId}`))
   const results: PublishResult[] = []
-  for (const item of items) results.push(await publishOne(context, invoke, item))
+  for (const item of items) {
+    if (!drafts.has(`${item.kind}:${item.publicId}`)) {
+      results.push({ ...item, ok: false, error: "not an agent draft" })
+      continue
+    }
+    results.push(await publishOne(context, invoke, item))
+  }
   return { items: results }
 }
 

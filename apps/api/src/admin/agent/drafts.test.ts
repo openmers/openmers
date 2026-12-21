@@ -102,6 +102,17 @@ describe("admin agent drafts", () => {
     expect((await h.call("agent/drafts/list")).body.items).toHaveLength(3)
   })
 
+  it("refuses to publish an item that is not an agent draft", async () => {
+    const { provider } = createDrafts()
+    const h = await harness({ provider, effort: "high" })
+    await runAgent(h.call, "make drafts")
+    const published = await h.call("agent/drafts/publish", {
+      items: [{ kind: "product", publicId: "prd_not_a_draft" }],
+    })
+    expect(published.status).toBe(200)
+    expect(published.body.items[0]).toMatchObject({ ok: false, error: "not an agent draft" })
+  })
+
   it("reports a per-item error when the caller lacks the normal write permission", async () => {
     const { provider } = createDrafts()
     const h = await harness({ provider, effort: "high" })

@@ -5,29 +5,38 @@ import { sql } from "drizzle-orm"
 import { Hono } from "hono"
 import { fromContract, guardOf } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
+import { channelPermission } from "../accessScope"
 import { auditActorOf } from "../auditActor"
 import { domainsRoutes } from "./domains"
-import { channelOr404, rethrowChannel, targetChannelOr404 } from "./lookup"
+import { rethrowChannel, targetChannelOr404 } from "./lookup"
 
 const get = fromContract(contract.admin.channels.get)
 const update = fromContract(contract.admin.channels.update)
 
 /** Admin channels (`/rpc/admin/channels/*`): snapshot reads and conditional settings writes. */
 export const channelsRoutes = new Hono<RpcEnv>()
-  .post("/list", guardOf(contract.admin.channels.list), (c) =>
-    c.json(
-      c.var.rpc.snapshot.channels.map((channel) => ({
-        id: channel.publicId,
-        code: channel.code,
-        defaultCurrency: channel.defaultCurrency,
-        defaultLang: channel.defaultLang,
-        isDefault: channel.isDefault,
-      })),
+  .post("/list", guardOf(contract.admin.channels.list), (c) => {
+    // Only channels where the admin holds channels:read, so a channel-bound admin sees their own.
+    const holds = channelPermission(c.var.rpc, contract.admin.channels.list)?.holds
+    return c.json(
+      c.var.rpc.snapshot.channels
+        .filter((channel) => holds?.(channel.id))
+        .map((channel) => ({
+          id: channel.publicId,
+          code: channel.code,
+          defaultCurrency: channel.defaultCurrency,
+          defaultLang: channel.defaultLang,
+          isDefault: channel.isDefault,
+        })),
       200,
-    ),
-  )
+    )
+  })
   .post("/get", get.guard, get.input, (c) => {
-    const channel = channelOr404(c.var.rpc, c.req.valid("json").id)
+    const channel = targetChannelOr404(
+      c.var.rpc,
+      contract.admin.channels.get,
+      c.req.valid("json").id,
+    )
     return c.json(
       {
         id: channel.publicId,

@@ -175,6 +175,13 @@ export const groupsRoutes = new Hono<RpcEnv>()
       contract.admin.customers.groups.members.add,
       input.customerId,
     )
+    // Groups are global and may drive price lists or promotions, so a scoped admin cannot widen them.
+    const groups = await listManualGroups(c.var.rpc.platform, {
+      channelId: c.var.rpc.ctx.channel.id,
+    })
+    if (groups.find((g) => g.publicId === input.id)?.affectsCommerce) {
+      await assertGlobalGroupWrite(c.var.rpc, contract.admin.customers.groups.members.add)
+    }
     const { changed } = await addGroupMember(c.var.rpc.ctx, {
       groupPublicId: input.id,
       customerPublicId: input.customerId,
@@ -188,6 +195,13 @@ export const groupsRoutes = new Hono<RpcEnv>()
       contract.admin.customers.groups.members.remove,
       input.customerId,
     )
+    // Removing a member changes pricing the same way adding one does.
+    const groups = await listManualGroups(c.var.rpc.platform, {
+      channelId: c.var.rpc.ctx.channel.id,
+    })
+    if (groups.find((g) => g.publicId === input.id)?.affectsCommerce) {
+      await assertGlobalGroupWrite(c.var.rpc, contract.admin.customers.groups.members.remove)
+    }
     const { changed } = await removeGroupMember(c.var.rpc.ctx, {
       groupPublicId: input.id,
       customerPublicId: input.customerId,

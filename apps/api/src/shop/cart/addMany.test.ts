@@ -96,4 +96,14 @@ describe("shop cart addMany", () => {
     const res = await h.client().call("shop/cart/addMany", { csv: "x".repeat(100_001) })
     expect(res.status).toBe(400)
   })
+
+  it("limits quick orders per address even when every request starts a fresh cart", async () => {
+    const h = await commerceHarness(closers)
+    let blocked = 0
+    for (let i = 0; i < 70; i++) {
+      const res = await h.client().call("shop/cart/addMany", { csv: "PEN-1,1" })
+      if (res.status === 429) blocked++
+    }
+    expect(blocked).toBeGreaterThan(0)
+  })
 })

@@ -65,6 +65,9 @@ export const cartRoutes = new Hono<RpcEnv>()
   .post("/addMany", shopInput(shape.addMany), async (c) => {
     const context = c.var.rpc
     const input = c.req.valid("json")
+    // Cookie-less requests get a fresh cart every time, so the per-cart key alone never trips.
+    const ip = await context.platform.rateLimit(`quickOrder:ip:${c.get("client")}`)
+    if (!ip.ok) throw new RpcError("RATE_LIMITED", { message: "too many quick orders" })
     const parsed = parseQuickOrderCsv(input.csv)
     let results: { sku: string; quantity: number; status: string; code?: string }[] = []
     const view = await mutate(
