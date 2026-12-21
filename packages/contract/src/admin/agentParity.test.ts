@@ -47,4 +47,21 @@ describe("agent parity", () => {
     expect(getAgentTool(admin.prices.set as never)).toMatchObject({ risk: "destructive" })
     expect(getAgentTool(admin.payments.confirmTransfer as never)).toMatchObject({ risk: "money" })
   })
+
+  it("tools that mint or add redeemable value need money approval", () => {
+    const value = /gift_?cards?|credit|balance|wallet|loyalty|points/i
+    const adds = /create|adjust|add|grant|issue|restore|top_?up|duplicate|import|set|bulk|many/i
+    const minting = all.filter(([path, proc]) => {
+      const meta = getAgentTool(proc as never)
+      const id = `${path} ${meta?.name ?? ""}`
+      return meta && value.test(id) && adds.test(id)
+    })
+    expect(minting.map(([path]) => path)).toEqual(
+      expect.arrayContaining(["giftCards.create", "customers.credit.adjust"]),
+    )
+    const unguarded = minting
+      .filter(([, proc]) => getAgentTool(proc as never)?.risk !== "money")
+      .map(([path]) => path)
+    expect(unguarded).toEqual([])
+  })
 })

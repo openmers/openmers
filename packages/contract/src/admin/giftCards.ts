@@ -21,7 +21,7 @@ export const adminGiftCardsCreate = adminProcedure("customers:write")
   .meta(
     agentTool({
       name: "gift_cards_create",
-      risk: "write",
+      risk: "money",
       summary: "Create a fixed-amount gift card and return its plain code once.",
     }),
   )

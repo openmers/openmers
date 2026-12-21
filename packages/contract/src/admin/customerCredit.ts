@@ -29,7 +29,7 @@ export const adminCustomersCreditGet = adminProcedure("customers:read")
 export const adminCustomersCreditAdjust = adminProcedure("customers:write")
   .meta(
     agentTool({
-      risk: "write",
+      risk: "money",
       summary:
         "Adjust a customer's store credit by a signed amount in minor units; reasons are required and the balance cannot go negative.",
     }),
