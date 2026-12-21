@@ -204,4 +204,20 @@ describeOnTargets("agents", (getDb) => {
     expect(owner(publicId)).toBe(1)
     expect(audits()).toBe(2)
   })
+
+  it("writes audit rows for create, update and delete without dumping instructions", async () => {
+    const h = await harness(getDb())
+    const { publicId } = await createAgent(h.ctx, customInput)
+    await updateAgent(h.ctx, { publicId, enabled: false })
+    await deleteAgent(h.ctx, publicId)
+    const rows = h.db
+      .prepare(
+        "SELECT action, before, after FROM audit_log WHERE entity_public_id = ? ORDER BY rowid",
+      )
+      .all(publicId) as { action: string; before: string | null; after: string | null }[]
+    expect(rows.map((r) => r.action)).toEqual(["agents:create", "agents:update", "agents:delete"])
+    expect(JSON.parse(rows[1]?.before ?? "{}").enabled).toBe(true)
+    expect(JSON.parse(rows[1]?.after ?? "{}").enabled).toBe(false)
+    expect(rows.some((r) => `${r.before}${r.after}`.includes(customInput.instructions))).toBe(false)
+  })
 })

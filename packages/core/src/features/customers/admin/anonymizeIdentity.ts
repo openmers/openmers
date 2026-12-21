@@ -31,9 +31,11 @@ export function identityErasureStatements(
   erased: SQL,
 ): AtomicStatement[] {
   const { customerId, userId, userEmail } = who
-  // Whole JSON text values only, lower() on both sides; not substrings (`joan@` vs `an@`).
+  // Whole JSON text values, or the address in angle brackets (`Name <mail>`); never a bare
+  // substring (`joan@` vs `an@`).
   const payloadHas = (value: string) =>
-    sql`EXISTS (SELECT 1 FROM json_tree(${outbox.payload}) WHERE type = 'text' AND lower(value) = lower(${value}))`
+    sql`EXISTS (SELECT 1 FROM json_tree(${outbox.payload}) WHERE type = 'text' AND (lower(value) = lower(${value})
+      OR lower(value) LIKE lower(${`%<${escapeLike(value)}>%`}) ESCAPE '\\'))`
   const verificationMatch = userEmail
     ? sql`(${authVerifications.identifier} = ${userEmail}
         OR ${authVerifications.identifier} LIKE ${`%:${escapeLike(userEmail)}`} ESCAPE '\\'
@@ -58,7 +60,9 @@ export function identityErasureStatements(
         db
           .update(outbox)
           .set({ payload: {} })
-          .where(and(inArray(outbox.status, ["sent", "dead"]), payloadHas(value), erased))
+          .where(
+            and(inArray(outbox.status, ["sending", "sent", "dead"]), payloadHas(value), erased),
+          )
           .toSQL(),
       ]),
     db

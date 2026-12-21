@@ -6,9 +6,10 @@ import type { RowLoader } from "./rows"
 /**
  * One row per non-deleted product translation, using the primary (lowest-id) live variant's SKU and
  * tax category. The import keys on that SKU and only writes channel-neutral translations, so channel
- * overrides are left out and variant-level data the CSV cannot carry is never rewritten.
+ * overrides are left out and variant-level data the CSV cannot carry is never rewritten. Only
+ * products linked to the export's channel are included, so a channel-scoped admin sees no others.
  */
-export function productLoader(p: Pick<Platform, "db">): RowLoader {
+export function productLoader(p: Pick<Platform, "db">, channelId: number): RowLoader {
   return async (after, limit) => {
     const rows = await p.db
       .select({
@@ -49,6 +50,8 @@ export function productLoader(p: Pick<Platform, "db">): RowLoader {
         and(
           isNull(products.deletedAt),
           isNull(productTranslations.channelId),
+          sql`EXISTS (SELECT 1 FROM product_channels pc
+            WHERE pc.product_id = ${products.id} AND pc.channel_id = ${channelId})`,
           gt(productTranslations.id, after),
         ),
       )

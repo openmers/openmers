@@ -216,7 +216,7 @@ export function loaderFor(
   if (kind === "orders") return orderLoader(p, channelId, range)
   if (kind === "order_lines") return orderLineLoader(p, channelId, range)
   if (kind === "customers") return customerLoader(p, channelId)
-  if (kind === "products") return productLoader(p)
+  if (kind === "products") return productLoader(p, channelId)
   if (kind === "low_stock") return lowStockLoader(p, channelId)
   if (kind === "top_customers") return topCustomerLoader(p, channelId, range)
   return stockLoader(p, channelId)

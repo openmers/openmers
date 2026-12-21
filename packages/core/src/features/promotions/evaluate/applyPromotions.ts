@@ -1,4 +1,5 @@
 import { byPriority } from "../registry/compilePromotions"
+import { CUSTOMER_PROMOTION_USES } from "../requires/collectRequirements"
 import type { Adjustment, CompiledPromotion, Discount, PromoCart, PromoLine } from "../types"
 
 export type PromotionResult = {
@@ -32,6 +33,9 @@ function isLive(p: CompiledPromotion, cart: PromoCart, now: number, coupons: Set
   if (p.couponCode !== null && !coupons.has(p.couponCode.toUpperCase())) return false
   // for display; correctness comes from the conditional increment at reservation
   if (p.usageLimit !== null && p.used >= p.usageLimit) return false
+  // Unknown buyer: no counts, the reserve guard decides.
+  const uses = cart.data[CUSTOMER_PROMOTION_USES] as Record<number, number> | undefined
+  if (p.perCustomerLimit !== null && uses && (uses[p.id] ?? 0) >= p.perCustomerLimit) return false
   return true
 }
 

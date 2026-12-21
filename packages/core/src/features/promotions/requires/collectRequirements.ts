@@ -1,10 +1,22 @@
 import { orders } from "@openmers/db"
 import { and, eq, ne, sql } from "drizzle-orm"
-import type { AtomicStatement, BatchRows, Platform } from "../../../platform"
+import {
+  type AtomicStatement,
+  type BatchRows,
+  type Platform,
+  sqlStatement,
+} from "../../../platform"
 import { CUSTOMER_ORDER_COUNT } from "../operations/conditions/firstOrder"
 import type { CompiledPromotion } from "../types"
 
-export type RequirementCtx = { customerId: number | null }
+export type RequirementCtx = {
+  customerId: number | null
+  /** Buyer e-mail (guest checkout); counted together with `customerId` like the reserve guard. */
+  email?: string | null
+}
+
+/** Usage rows per promotion id for this buyer; read by `applyPromotions` for `perCustomerLimit`. */
+export const CUSTOMER_PROMOTION_USES = "customerPromotionUses"
 
 type Requirement = {
   /** `null`: no query needed, no value (e.g. guest). */
@@ -26,6 +38,21 @@ const REQUIREMENTS: Record<string, Requirement> = {
             .toSQL(),
     read: (rows) => Number(rows[0]?.n ?? 0),
   },
+  // Same identity and rows as the per-customer guard in `buildUsageStatements`, so the cart drops a
+  // used-up promotion instead of every reservation failing on it.
+  [CUSTOMER_PROMOTION_USES]: {
+    query: (_p, ctx) => {
+      const given = ctx.email?.normalize("NFC").trim().toLowerCase() || null
+      if (ctx.customerId === null && given === null) return null
+      const email =
+        ctx.customerId === null
+          ? sql`${given}`
+          : sql`COALESCE(${given}, (SELECT "email_normalized" FROM "customers" WHERE "id" = ${ctx.customerId}))`
+      return sqlStatement(sql`SELECT "promotion_id", count(*) AS n FROM "promotion_usage"
+        WHERE "customer_id" = ${ctx.customerId} OR "email" = ${email} GROUP BY "promotion_id"`)
+    },
+    read: (rows) => Object.fromEntries(rows.map((r) => [Number(r.promotion_id), Number(r.n)])),
+  },
 }
 
 export type CollectedRequirements = {
@@ -44,7 +71,13 @@ export function collectRequirements(
   promotions: readonly CompiledPromotion[],
   ctx: RequirementCtx,
 ): CollectedRequirements {
-  const keys = [...new Set(promotions.flatMap((pr) => pr.requires))].sort()
+  const keys = [
+    ...new Set(
+      promotions.flatMap((pr) =>
+        pr.perCustomerLimit != null ? [...pr.requires, CUSTOMER_PROMOTION_USES] : pr.requires,
+      ),
+    ),
+  ].sort()
   const planned: { key: string; req: Requirement }[] = []
   const queries: AtomicStatement[] = []
   for (const key of keys) {

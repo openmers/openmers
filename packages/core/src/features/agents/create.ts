@@ -1,7 +1,9 @@
 import { agents } from "@openmers/db"
 import { count, eq, sql } from "drizzle-orm"
 import { guardedInsertStatement } from "../../platform"
+import { auditStatement } from "../audit"
 import { insertWithPublicId, PUBLIC_ID_PREFIXES } from "../ids"
+import { agentAuditView } from "./auditView"
 import { findAgentTemplate } from "./templates"
 import type { Agent, AgentCategory, AgentCtx, AgentTriggerKind } from "./types"
 import { AGENTS_MAX_PER_CHANNEL, AgentError } from "./types"
@@ -72,6 +74,27 @@ export async function createAgent(ctx: AgentCtx, input: CreateAgentInput): Promi
   const publicId = await insertWithPublicId(
     ctx.platform,
     (id) => [
+      auditStatement(
+        ctx.platform.db,
+        {
+          actor: { type: "admin", id: adminId },
+          action: "agents:create",
+          entityType: "agent",
+          entityPublicId: id,
+          channelId: ctx.channel.id,
+          after: agentAuditView({
+            name,
+            category,
+            ...trigger,
+            instructions,
+            allowedTools,
+            enabled,
+          }),
+          requestId: ctx.requestId,
+        },
+        ctx.now,
+        guard,
+      ),
       guardedInsertStatement(
         agents,
         {

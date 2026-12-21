@@ -12,7 +12,13 @@ const NOW = Date.UTC(2026, 0, 1, 12)
 const ADMIN: CtxActor = {
   type: "admin",
   id: 7,
-  permissions: new Set(["reports:read", "orders:read", "customers:read", "stock:read"]),
+  permissions: new Set([
+    "reports:read",
+    "orders:read",
+    "customers:read",
+    "customers:read_pii",
+    "stock:read",
+  ]),
 }
 
 function ctxOf(
@@ -99,6 +105,15 @@ describeOnTargets("start report export", (getDb) => {
     await expect(startReportExport(ctxOf(platform), { kind: "order_lines" })).rejects.toMatchObject(
       { code: "EXPORT_BAD_REQUEST" },
     )
+  })
+
+  it("needs customers:read_pii for the customer export", async () => {
+    const platform = sqlitePlatform(getDb())
+    const permissions = new Set(["reports:read", "customers:read"])
+    await expect(
+      startReportExport(ctxOf(platform, { permissions }), { kind: "customers" }),
+    ).rejects.toMatchObject({ code: "EXPORT_FORBIDDEN", status: 403 })
+    await startReportExport(ctxOf(platform), { kind: "customers" })
   })
 
   it("needs customers:read_pii for top customers", async () => {

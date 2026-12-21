@@ -2,6 +2,7 @@ import { agents } from "@openmers/db"
 import { and, eq } from "drizzle-orm"
 import { auditStatement } from "../audit"
 import { allPermissions } from "../auth"
+import { agentAuditView } from "./auditView"
 import { findAgentRow, toAgent } from "./read"
 import type { Agent, AgentCategory, AgentCtx, AgentTriggerKind } from "./types"
 import { AgentError } from "./types"
@@ -89,6 +90,20 @@ export async function updateAgent(ctx: AgentCtx, input: UpdateAgentInput): Promi
       })
       .where(and(eq(agents.channelId, ctx.channel.id), eq(agents.publicId, input.publicId)))
       .toSQL(),
+    auditStatement(
+      ctx.platform.db,
+      {
+        actor: { type: "admin", id: adminId },
+        action: "agents:update",
+        entityType: "agent",
+        entityPublicId: input.publicId,
+        channelId: ctx.channel.id,
+        before: agentAuditView(existing),
+        after: agentAuditView({ name, category, ...trigger, instructions, allowedTools, enabled }),
+        requestId: ctx.requestId,
+      },
+      ctx.now,
+    ),
     ...(takeOver
       ? [
           auditStatement(

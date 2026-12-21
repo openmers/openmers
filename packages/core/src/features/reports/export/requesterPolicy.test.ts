@@ -132,7 +132,7 @@ describeOnTargets("report export requester policy", (getDb) => {
       channelId,
       NOW,
     )
-    for (const permission of ["reports:read", "customers:read"]) {
+    for (const permission of ["reports:read", "customers:read", "customers:read_pii"]) {
       run(
         db,
         "INSERT INTO role_permissions (role_id, permission, created_at) VALUES (?, ?, ?)",

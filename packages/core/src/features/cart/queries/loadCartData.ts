@@ -117,6 +117,7 @@ export async function loadCartData(
   const defaultCurrency = channelRows[0] ? String(channelRows[0].default_currency) : undefined
   const requirements = collectRequirements(p, input.promotions ?? [], {
     customerId: cart.customerId,
+    email: cart.email,
   })
   if (lines.length === 0 && requirements.queries.length === 0) {
     return {

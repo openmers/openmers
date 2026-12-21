@@ -17,7 +17,13 @@ describe("admin report exports under a products record policy", () => {
       password: "scoped-pass-123",
       role: {
         code: "scoped_reader",
-        permissions: ["reports:read", "products:read", "stock:read", "customers:read"],
+        permissions: [
+          "reports:read",
+          "products:read",
+          "stock:read",
+          "customers:read",
+          "customers:read_pii",
+        ],
         channelId: main,
       },
       now: NOW,

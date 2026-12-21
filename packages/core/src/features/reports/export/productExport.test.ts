@@ -99,6 +99,45 @@ describeOnTargets("product export", (getDb) => {
       facetValues: [{ facetCode: "color", code: "red" }],
     })
 
+    // A product linked only to another channel must not leak into this channel's export.
+    const otherChannel = run(
+      db,
+      `INSERT INTO channels (public_id, code, default_currency, currencies, default_lang, langs,
+         timezone, created_at, updated_at)
+       VALUES ('chn_other', 'other', 'USD', '["USD"]', 'en', '["en"]', 'UTC', ?, ?)`,
+      NOW,
+      NOW,
+    )
+    const otherProduct = run(
+      db,
+      "INSERT INTO products (public_id, status, created_at, updated_at) VALUES ('prd_other', 'draft', ?, ?)",
+      NOW,
+      NOW,
+    )
+    run(
+      db,
+      `INSERT INTO product_translations (product_id, lang, name, slug, created_at, updated_at)
+       VALUES (?, 'en', 'Secret', 'secret', ?, ?)`,
+      otherProduct,
+      NOW,
+      NOW,
+    )
+    run(
+      db,
+      `INSERT INTO product_variants (public_id, product_id, sku, tax_category_id, created_at,
+         updated_at) VALUES ('var_other', ?, 'SECRET-1', (SELECT id FROM tax_categories), ?, ?)`,
+      otherProduct,
+      NOW,
+      NOW,
+    )
+    run(
+      db,
+      "INSERT INTO product_channels (product_id, channel_id, created_at) VALUES (?, ?, ?)",
+      otherProduct,
+      otherChannel,
+      NOW,
+    )
+
     await runReportExport(
       exportJob({ kind: "products", channelId: channel.id, adminUserId: adminId }),
       { platform, now: NOW },

@@ -23,8 +23,9 @@ export const EXPORT_PERMISSION: Record<ExportKind, string> = {
   top_customers: "customers:read",
 }
 
-/** Extra permission a kind needs; top customers carries customer names, like the PII export. */
+/** Extra permission a kind needs; both customer exports carry names and emails. */
 export const EXPORT_EXTRA_PERMISSION: Partial<Record<ExportKind, string>> = {
+  customers: "customers:read_pii",
   top_customers: "customers:read_pii",
 }
 

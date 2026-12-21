@@ -47,6 +47,12 @@ function addProduct(db: import("better-sqlite3").Database, taxId: number, n: num
     NOW,
     NOW,
   )
+  run(
+    db,
+    "INSERT INTO product_channels (product_id, channel_id, created_at) VALUES (?, 1, ?)",
+    productId,
+    NOW,
+  )
 }
 
 function ctxOf(platform: ReturnType<typeof sqlitePlatform>): ReportCsvDownloadCtx {

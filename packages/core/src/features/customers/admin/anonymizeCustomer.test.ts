@@ -45,6 +45,27 @@ describe("anonymizeCustomer outbox erasure", () => {
     ])
   })
 
+  it("erases sending rows and 'Name <mail>' forms but not other addresses", async () => {
+    const s = await setup()
+    const c = insertCustomer(s.conn, { channelIds: [s.channelId] })
+    s.conn.prepare("UPDATE customers SET email = 'an@x.com' WHERE id = ?").run(c.id)
+    job(s, "sending", { recipient: "an@x.com" })
+    job(s, "sent", { to: "An Doe <an@x.com>" })
+    job(s, "sent", { to: "Joan <joan@x.com>" })
+
+    await anonymizeCustomer(s.platform, {
+      customerPublicId: c.publicId,
+      channelId: s.channelId,
+      now: NOW,
+    })
+
+    expect(payloads(s)).toEqual([
+      { status: "sending", payload: {} },
+      { status: "sent", payload: {} },
+      { status: "sent", payload: { to: "Joan <joan@x.com>" } },
+    ])
+  })
+
   it("matches mixed-case addresses in outbox payloads and notification logs", async () => {
     const s = await setup()
     const c = insertCustomer(s.conn, { channelIds: [s.channelId] })
