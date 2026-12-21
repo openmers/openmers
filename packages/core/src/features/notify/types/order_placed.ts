@@ -13,6 +13,10 @@ export const orderPlacedDataSchema = z.object({
   subtotal: z.string(),
   shipping: z.string(),
   total: z.string(),
+  /** Formatted order tax total; omitted in snapshots taken before the field was added. */
+  tax: z.string().optional(),
+  /** Formatted order discount total (including store credit when present). */
+  discount: z.string().optional(),
   /** Formatted company payment terms, e.g. "Net 30 days"; omitted when the order has none. */
   paymentTerms: z.string().optional(),
   lines: z.array(
@@ -33,9 +37,10 @@ export type OrderPlacedData = z.infer<typeof orderPlacedDataSchema>
 export type OrderPlacedSource = {
   number: string
   currency: string
-  subtotalNet: number
   shippingTotal: number
   totalGross: number
+  taxTotal?: number | null
+  discountTotal?: number | null
   paymentTermsDays?: number | null
   customerName: string
   lines: readonly {
@@ -55,22 +60,25 @@ export function buildOrderPlacedData(
 ): OrderPlacedData {
   const locale = LOCALES[lang]
   const money = (minor: number) => formatPrice(minor, source.currency, locale)
+  const lineGross = source.lines.map((line) => line.unitPriceGross * line.quantity)
   return {
     number: source.number,
     customerName: source.customerName,
     currency: source.currency,
-    subtotal: money(source.subtotalNet),
+    subtotal: money(lineGross.reduce((sum, total) => sum + total, 0)),
     shipping: money(source.shippingTotal),
     total: money(source.totalGross),
+    ...(source.taxTotal ? { tax: money(source.taxTotal) } : {}),
+    ...(source.discountTotal ? { discount: money(source.discountTotal) } : {}),
     ...(source.paymentTermsDays != null
       ? {
           paymentTerms: `Net ${source.paymentTermsDays} ${lang === "tr" ? "gün" : "days"}`,
         }
       : {}),
-    lines: source.lines.map((line) => ({
+    lines: source.lines.map((line, index) => ({
       name: line.name,
       quantity: line.quantity,
-      total: money(line.unitPriceGross * line.quantity),
+      total: money(lineGross[index] ?? 0),
       personalization: personalizationRows(line.personalization),
     })),
   }
@@ -84,7 +92,10 @@ const en = {
     "<ul>{{#each lines}}<li>{{ name }} &times; {{ quantity }} — {{ total }}" +
     "{{#each personalization}}<br><small>{{ label }}: {{ value }}</small>{{/each}}</li>" +
     "{{/each}}</ul>" +
-    "<p>Subtotal: {{ subtotal }}<br>Shipping: {{ shipping }}<br>" +
+    "<p>Subtotal: {{ subtotal }}<br>" +
+    "{{#if tax}}Tax: {{ tax }}<br>{{/if}}" +
+    "{{#if discount}}Discount / credit: {{ discount }}<br>{{/if}}" +
+    "Shipping: {{ shipping }}<br>" +
     "<strong>Total: {{ total }}</strong></p>" +
     "{{#if paymentTerms}}<p>Payment terms: {{ paymentTerms }}</p>{{/if}}" +
     '{{#if url}}<p><a href="{{ url }}">View your order</a></p>{{/if}}',
@@ -93,7 +104,10 @@ const en = {
     "Thanks for your order {{ number }}.\n" +
     "{{#each lines}}- {{ name }} x {{ quantity }} - {{ total }}" +
     "{{#each personalization}}\n  {{ label }}: {{ value }}{{/each}}\n{{/each}}" +
-    "\nSubtotal: {{ subtotal }}\nShipping: {{ shipping }}\nTotal: {{ total }}\n" +
+    "\nSubtotal: {{ subtotal }}\n" +
+    "{{#if tax}}Tax: {{ tax }}\n{{/if}}" +
+    "{{#if discount}}Discount / credit: {{ discount }}\n{{/if}}" +
+    "Shipping: {{ shipping }}\nTotal: {{ total }}\n" +
     "{{#if paymentTerms}}Payment terms: {{ paymentTerms }}\n{{/if}}" +
     "{{#if url}}\nView your order: {{ url }}\n{{/if}}",
 }
@@ -106,7 +120,10 @@ const tr = {
     "<ul>{{#each lines}}<li>{{ name }} &times; {{ quantity }} — {{ total }}" +
     "{{#each personalization}}<br><small>{{ label }}: {{ value }}</small>{{/each}}</li>" +
     "{{/each}}</ul>" +
-    "<p>Ara toplam: {{ subtotal }}<br>Kargo: {{ shipping }}<br>" +
+    "<p>Ara toplam: {{ subtotal }}<br>" +
+    "{{#if tax}}Vergi: {{ tax }}<br>{{/if}}" +
+    "{{#if discount}}İndirim / kredi: {{ discount }}<br>{{/if}}" +
+    "Kargo: {{ shipping }}<br>" +
     "<strong>Toplam: {{ total }}</strong></p>" +
     "{{#if paymentTerms}}<p>Ödeme koşulları: {{ paymentTerms }}</p>{{/if}}" +
     '{{#if url}}<p><a href="{{ url }}">Siparişinizi görüntüleyin</a></p>{{/if}}',
@@ -115,7 +132,10 @@ const tr = {
     "{{ number }} numaralı siparişiniz için teşekkürler.\n" +
     "{{#each lines}}- {{ name }} x {{ quantity }} - {{ total }}" +
     "{{#each personalization}}\n  {{ label }}: {{ value }}{{/each}}\n{{/each}}" +
-    "\nAra toplam: {{ subtotal }}\nKargo: {{ shipping }}\nToplam: {{ total }}\n" +
+    "\nAra toplam: {{ subtotal }}\n" +
+    "{{#if tax}}Vergi: {{ tax }}\n{{/if}}" +
+    "{{#if discount}}İndirim / kredi: {{ discount }}\n{{/if}}" +
+    "Kargo: {{ shipping }}\nToplam: {{ total }}\n" +
     "{{#if paymentTerms}}Ödeme koşulları: {{ paymentTerms }}\n{{/if}}" +
     "{{#if url}}\nSiparişinizi görüntüleyin: {{ url }}\n{{/if}}",
 }

@@ -34,6 +34,8 @@ export type NotificationOrder = {
   customerId: number
   currency: string
   subtotalNet: number
+  taxTotal: number
+  discountTotal: number
   shippingTotal: number
   totalGross: number
   paymentStatus: string
@@ -68,6 +70,8 @@ export async function loadOrderRecipient(
       customerId: orders.customerId,
       currency: orders.currency,
       subtotalNet: orders.subtotalNet,
+      taxTotal: orders.taxTotal,
+      discountTotal: orders.discountTotal,
       shippingTotal: orders.shippingTotal,
       totalGross: orders.totalGross,
       paymentStatus: orders.paymentStatus,

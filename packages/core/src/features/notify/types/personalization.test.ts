@@ -19,7 +19,6 @@ const DATA = {
       number: "ORD-1",
       customerName: "Ada",
       currency: "USD",
-      subtotalNet: 1000,
       shippingTotal: 0,
       totalGross: 1000,
       lines: [{ ...line, unitPriceGross: 1000 }],
