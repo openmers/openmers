@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   started: [] as { agent: Record<string, unknown>; run: { publicId: string } }[],
   updateAgentRun: vi.fn(async () => null),
   executeAgentRun: vi.fn(),
+  limitReached: false,
   context: vi.fn(async (): Promise<unknown> => ({})),
 }))
 
@@ -17,7 +18,11 @@ vi.mock("@openmers/core", async (importOriginal) => ({
   updateAgentRun: mocks.updateAgentRun,
 }))
 vi.mock("../../rpc/background", () => ({ backgroundAdminContext: mocks.context }))
-vi.mock("./run", () => ({ executeAgentRun: mocks.executeAgentRun }))
+vi.mock("./run", () => ({
+  executeAgentRun: mocks.executeAgentRun,
+  dailyLimitReached: async () => mocks.limitReached,
+  DAILY_LIMIT_MESSAGE: "Daily AI limit reached",
+}))
 
 const { handleAgentEvent, runAgentCronTick } = await import("./triggers")
 
@@ -41,6 +46,7 @@ function setup() {
 describe("agent triggers", () => {
   beforeEach(() => {
     mocks.updateAgentRun.mockClear()
+    mocks.limitReached = false
     mocks.executeAgentRun.mockReset()
     mocks.context.mockReset()
     mocks.context.mockResolvedValue({})
@@ -86,6 +92,18 @@ describe("agent triggers", () => {
       platform,
       "run_a",
       expect.objectContaining({ status: "failed", summary: "no admin context" }),
+    )
+  })
+
+  it("skips cron runs and marks them failed when the daily limit is used up", async () => {
+    const { runtime } = setup()
+    mocks.limitReached = true
+    expect(await runAgentCronTick(platform, runtime, 1_000, commerce)).toBe(0)
+    expect(mocks.executeAgentRun).not.toHaveBeenCalled()
+    expect(mocks.updateAgentRun).toHaveBeenCalledWith(
+      platform,
+      "run_a",
+      expect.objectContaining({ status: "failed", summary: "Skipped: Daily AI limit reached" }),
     )
   })
 })

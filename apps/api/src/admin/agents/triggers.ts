@@ -12,7 +12,7 @@ import {
 import type { CommerceConfigSource } from "../../commerce/config"
 import type { AgentRuntime } from "../../features/agent/runtime"
 import { backgroundAdminContext } from "../../rpc/background"
-import { executeAgentRun } from "./run"
+import { DAILY_LIMIT_MESSAGE, dailyLimitReached, executeAgentRun } from "./run"
 
 // Existing outbox events wired to event-triggered agents.
 export { AGENT_EVENT_TOPICS }
@@ -29,6 +29,14 @@ async function executeStarted(
   for (const { agent, run } of started) {
     // One failing run must not leave the remaining started runs stuck in "running".
     try {
+      if (await dailyLimitReached(platform, agent.channelId)) {
+        await updateAgentRun(platform, run.publicId, {
+          status: "failed",
+          summary: `Skipped: ${DAILY_LIMIT_MESSAGE}`,
+          finishedAt: Date.now(),
+        })
+        continue
+      }
       const context = await backgroundAdminContext(platform, {
         adminUserId: agent.createdBy,
         channelId: agent.channelId,

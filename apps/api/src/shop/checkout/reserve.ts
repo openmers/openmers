@@ -12,6 +12,7 @@ import {
   resolveOrderCompany,
   settle,
   startCheckout,
+  updateCart,
   upsertCheckoutCustomer,
 } from "@openmers/core"
 import { CART_COOKIE, readCookie } from "../../auth/cartToken"
@@ -64,7 +65,7 @@ async function scopeOf(context: Context): Promise<IdempotencyScope> {
 }
 
 async function place(context: Context, input: Input) {
-  const cart = await currentCart(context)
+  let cart = await currentCart(context)
   if (!cart) throw new RpcError("NOT_FOUND", { message: "no cart" })
   if (input.version !== undefined && input.version !== cart.data.cart.version) {
     throw new RpcError("CART_CHANGED")
@@ -83,6 +84,13 @@ async function place(context: Context, input: Input) {
     if (!channel.guestCheckout) throw new RpcError("UNAUTHENTICATED")
     const email = input.email ?? data.cart.email
     if (!email) throw new RpcError("INVALID_INPUT", { message: "email required" })
+    // per-customer promotion limits are priced from the cart e-mail, so save it and price again
+    if (email !== data.cart.email) {
+      const { publicId, version } = data.cart
+      await updateCart(context.ctx, { cartPublicId: publicId, version, patch: { email } })
+      cart = (await loadCart(context, publicId)) ?? cart
+      data = cart.data
+    }
     // finds or creates the guest record; an existing profile is never changed
     const guest = await upsertCheckoutCustomer(context.ctx, {
       email,

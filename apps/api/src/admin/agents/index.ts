@@ -13,7 +13,7 @@ import {
 import { Hono } from "hono"
 import { fromContract, guardOf } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
-import { executeAgentRun, runView } from "./run"
+import { DAILY_LIMIT_MESSAGE, dailyLimitReached, executeAgentRun, runView } from "./run"
 
 const shape = contract.admin.agents
 const templates = guardOf(shape.templates)
@@ -51,6 +51,9 @@ export const agentsRoutes = new Hono<RpcEnv>()
     // A run acts with the owner's permissions and session, so only the owner may start one.
     if (row.createdBy !== rpc.admin?.id) {
       throw new RpcError("FORBIDDEN", { message: "only the agent owner can run it" })
+    }
+    if (await dailyLimitReached(rpc.platform, row.channelId)) {
+      throw new RpcError("TOO_MANY", { message: DAILY_LIMIT_MESSAGE })
     }
     const started = await startAgentRun(rpc.platform, row.id, "manual", null, Date.now())
     if (!started) throw new RpcError("CONFLICT", { message: "agent is disabled" })

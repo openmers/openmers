@@ -5,8 +5,10 @@ import {
   appendAgentNote,
   createAgentSession,
   findAgentSession,
+  getAgentUsageSummary,
   listAgentMessages,
   lockAgentSession,
+  type Platform,
   updateAgentRun,
 } from "@openmers/core"
 import { runLoop } from "../../features/agent/loop"
@@ -14,6 +16,14 @@ import type { ChatMessage } from "../../features/agent/providers/types"
 import { type AgentRuntime, runtimeDefaultModel } from "../../features/agent/runtime"
 import type { ApiContext } from "../../rpc/base"
 import { agentToolList, invokerFor } from "../agent/support"
+
+export const DAILY_LIMIT_MESSAGE = "Daily AI limit reached"
+
+/** True when the channel's daily AI token limit is used up (same check as agent/send). */
+export async function dailyLimitReached(platform: Platform, channelId: number): Promise<boolean> {
+  const usage = await getAgentUsageSummary(platform, channelId, Date.now())
+  return usage.limit > 0 && usage.used >= usage.limit
+}
 
 export type AgentRunView = {
   publicId: string

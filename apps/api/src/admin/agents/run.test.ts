@@ -137,4 +137,30 @@ describe("agent manual runs", () => {
     expect((await call("agents/get", { publicId: created.body.publicId })).status).toBe(200)
     expect((await call("agents/run", { publicId: created.body.publicId })).status).toBe(403)
   })
+
+  it("refuses a manual run when the daily limit is used up", async () => {
+    const { provider, requests } = fakeProvider([{ text: "never" }])
+    const h = await harness({ provider, effort: "high" })
+    const created = await h.call("agents/create", {
+      name: "Limited",
+      category: "Operations",
+      triggerKind: "manual",
+      instructions: "Check.",
+      allowedTools: ["products_list"],
+    })
+    await h.call("agent/usage/setLimit", { limit: 10 })
+    const { body: session } = await h.call("agent/sessions/create", {})
+    const row = h.sqlite.write
+      .prepare("SELECT id FROM agent_sessions WHERE public_id = ?")
+      .get(session.id) as { id: number }
+    h.sqlite.write
+      .prepare(
+        `INSERT INTO agent_messages (session_id, seq, role, content, usage, created_at)
+         VALUES (?, 1, 'assistant', '{}', ?, ?)`,
+      )
+      .run(row.id, JSON.stringify({ prompt_tokens: 10, completion_tokens: 5 }), Date.now())
+    const res = await h.call("agents/run", { publicId: created.body.publicId })
+    expect(res.status).toBe(429)
+    expect(requests).toHaveLength(0)
+  })
 })
