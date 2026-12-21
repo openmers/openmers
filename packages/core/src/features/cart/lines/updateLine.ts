@@ -31,8 +31,12 @@ export async function updateLine(
   input: UpdateLineInput,
 ): Promise<{ version: number; lineKey: string }> {
   assertQuantity(input.quantity)
-  const { cart, variant, line } = await loadForWrite(ctx, input)
+  const { cart, variant, line, sellable } = await loadForWrite(ctx, input)
   if (!line) throw new CartError("NOT_FOUND", "cart line not found")
+  // A line whose product left the catalog may only shrink, so the customer can still clean up.
+  if (!sellable && (input.personalization !== undefined || input.quantity > line.quantity)) {
+    throw new CartError("NOT_FOUND", "variant not found")
+  }
   const where = sql`"id" = ${line.id} AND ${cartGuard(cart)}`
 
   if (input.personalization === undefined) {

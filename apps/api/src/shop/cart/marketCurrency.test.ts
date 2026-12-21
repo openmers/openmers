@@ -96,7 +96,15 @@ describe("cart market currency", () => {
     )
     expect(added.status).toBe(200)
     expect(added.json.cart.currency).toBe("EUR")
-    expect(added.json.cart.lines[0].unitPrice).toBe(0)
+    expect(added.json.cart.lines[0]).toMatchObject({
+      available: false,
+      reason: "NO_PRICE",
+      unitPrice: null,
+      amount: null,
+      discount: null,
+      tax: null,
+      gross: null,
+    })
 
     const r = await c.call(
       "shop/checkout/reserve",

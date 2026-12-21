@@ -33,6 +33,8 @@ export type CartLineData = {
   quantity: number
   /** Variant minimum order quantity (`min_order_qty`); `null`/absent means no minimum. */
   minOrderQty?: number | null
+  /** Variant order multiple (`order_multiple`); `null`/absent means any quantity. */
+  orderMultiple?: number | null
   lineKey: string
   personalization: PersonalizationValue | null
   customFields: Record<string, unknown> | null

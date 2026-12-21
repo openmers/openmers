@@ -1,9 +1,72 @@
 import { describe, expect, it } from "vitest"
-import { cartErrorMessage, marketCartNotice, reorderNotice, toCartModel } from "./cartView"
+import {
+  type CartData,
+  cartErrorMessage,
+  marketCartNotice,
+  reorderNotice,
+  toCartModel,
+} from "./cartView"
 
 describe("cartView helpers", () => {
   it("maps an absent cart to the empty state", () => {
     expect(toCartModel(null, "en")).toBeNull()
+  })
+
+  it("shows a dash instead of a price for unavailable lines", () => {
+    const cart = {
+      id: "crt_1",
+      version: 1,
+      currency: "USD",
+      email: null,
+      couponCodes: [],
+      shippingAddress: null,
+      billingAddress: null,
+      shippingMethod: null,
+      lines: [
+        {
+          variant: "var_a",
+          lineKey: "a",
+          name: "A",
+          sku: "A",
+          quantity: 1,
+          personalization: null,
+          images: {},
+          available: true,
+          reason: null,
+          unitPrice: 500,
+          amount: 500,
+          discount: 0,
+          tax: 100,
+          gross: 600,
+        },
+        {
+          variant: "var_b",
+          lineKey: "b",
+          name: "B",
+          sku: "B",
+          quantity: 2,
+          personalization: null,
+          images: {},
+          available: false,
+          reason: "NO_PRICE",
+          unitPrice: null,
+          amount: null,
+          discount: null,
+          tax: null,
+          gross: null,
+        },
+      ],
+      shippingOptions: [],
+      paymentMethods: [],
+      totals: { subtotal: 500, discount: 0, shipping: 0, tax: 100, net: 500, gross: 600 },
+    } as CartData
+    const model = toCartModel(cart, "en")
+    expect(model?.lines[0]?.unitPriceText).not.toBe("—")
+    expect(model?.lines[1]).toMatchObject({
+      available: false,
+      unitPriceText: "—",
+      lineTotalText: "—",
+    })
   })
 
   it("maps known error codes and falls back for unknown or prototype keys", () => {

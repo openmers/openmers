@@ -43,9 +43,12 @@ function assertReservable(data: CartData, totals: CartTotals): void {
   if (totals.shipping.needsShipping && totals.shipping.methodId === null) {
     throw new CheckoutError("INVALID_INPUT", "shipping method not selected")
   }
-  // Variant minimum quantity (pure rule already in cart/rules).
+  // Variant minimum quantity and order multiple (pure rule already in cart/rules).
   for (const line of data.lines) {
-    const qty = qtyRules(line.quantity, { min: line.minOrderQty ?? undefined })
+    const qty = qtyRules(line.quantity, {
+      min: line.minOrderQty ?? undefined,
+      step: line.orderMultiple ?? undefined,
+    })
     if (!qty.ok) throw new CheckoutError("INVALID_INPUT", `quantity rule: ${qty.code}`)
   }
   // Channel minimum order amount, compared on the gross total before shipping.

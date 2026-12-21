@@ -11,6 +11,8 @@ export type AlertMetrics = {
   overdueInvoiceOrders?: number
   backupLagMinutes?: number
   catalogP95OverTargetRatio10m?: number
+  /** Stock levels whose counters disagree with reservations or the movement ledger. */
+  stockCounterDrifts?: number
 }
 
 export type AlertRule = {
@@ -47,4 +49,5 @@ export const DEFAULT_ALERT_RULES: readonly AlertRule[] = [
     above: 2,
     severity: "warning",
   },
+  { code: "stock_counter_drift", metric: "stockCounterDrifts", above: 0, severity: "warning" },
 ]

@@ -45,6 +45,7 @@ function mapLine(r: Record<string, unknown>): CartLineData {
     collectionIds: json<number[]>(r.collection_ids) ?? [],
     quantity: Number(r.quantity),
     minOrderQty: num(r.min_order_qty),
+    orderMultiple: num(r.order_multiple),
     lineKey: String(r.line_key),
     personalization: json<PersonalizationValue>(r.personalization),
     customFields: json(r.custom_fields),
@@ -84,7 +85,8 @@ export async function loadCartData(
     sqlStatement(sql`SELECT l.*, v."public_id" AS variant_public_id, v."product_id",
         v."tax_category_id", v."fulfillment_type", v."track_inventory", v."base_variant_id",
         v."unit_factor", v."weight", v."length",
-        v."width", v."height", v."min_order_qty", v."personalization" AS vp,
+        v."width", v."height", v."min_order_qty", v."order_multiple",
+        v."personalization" AS vp,
         p."personalization" AS pp,
         coalesce((SELECT t."name" FROM "product_translations" t
           WHERE t."product_id" = v."product_id" AND t."channel_id" IS NULL

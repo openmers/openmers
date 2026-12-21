@@ -39,11 +39,13 @@ export const shopCartView = z.object({
           images: z.record(z.string(), z.string()),
           /** `false`: no price in this currency; checkout rejects the cart. */
           available: z.boolean(),
-          unitPrice: money,
-          amount: money,
-          discount: money,
-          tax: money,
-          gross: money,
+          /** Why an unavailable line could not be priced. */
+          reason: z.enum(["NO_PRICE", "NOT_SELLABLE"]).nullable().optional(),
+          unitPrice: money.nullable(),
+          amount: money.nullable(),
+          discount: money.nullable(),
+          tax: money.nullable(),
+          gross: money.nullable(),
         }),
       ),
       shippingOptions: z.array(z.object({ id: z.string(), name: z.string(), amount: money })),

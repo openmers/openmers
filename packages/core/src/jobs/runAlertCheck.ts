@@ -57,9 +57,10 @@ async function buildMetrics(p: Pick<Platform, "db">, now: number): Promise<Alert
  */
 export async function runAlertCheck(
   platform: Pick<Platform, "db" | "atomic">,
-  input: { now: number },
+  /** `metrics` replaces the database snapshot, e.g. for a job that measured its own finding. */
+  input: { now: number; metrics?: AlertMetrics },
 ): Promise<AlertCheckResult> {
-  const metrics = await buildMetrics(platform, input.now)
+  const metrics = input.metrics ?? (await buildMetrics(platform, input.now))
   const rules = DEFAULT_ALERT_RULES.filter((rule) => metrics[rule.metric] !== undefined)
   const fired = evaluateAlerts(metrics, rules)
   if (fired.length === 0) return { fired: 0, queued: 0 }

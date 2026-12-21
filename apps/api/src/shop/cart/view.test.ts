@@ -20,10 +20,15 @@ function loaded(methodId: number | null): LoadedCart {
       lines: [
         { id: 10, variantPublicId: "var_a", lineKey: "a", name: "A", sku: "A", quantity: 1 },
         { id: 11, variantPublicId: "var_b", lineKey: "b", name: "B", sku: "B", quantity: 2 },
+        { id: 12, variantPublicId: "var_c", lineKey: "c", name: "C", sku: "C", quantity: 1 },
       ],
     },
     totals: {
       lines: [{ lineId: 10, unitPrice: 500, amount: 500, discount: 0, tax: 100, gross: 600 }],
+      unavailable: [
+        { lineId: 11, reason: "NO_PRICE" },
+        { lineId: 12, reason: "NOT_SELLABLE" },
+      ],
       shipping: { methodId, options: [], gross: 0 },
     },
   } as unknown as LoadedCart
@@ -34,18 +39,34 @@ describe("cartView", () => {
     expect(await cartView(ctx, null, 1)).toEqual({ cart: null })
   })
 
-  it("marks a line without a priced entry unavailable with zero amounts", async () => {
+  it("marks unpriced lines unavailable with null amounts and a reason", async () => {
     const view = await cartView(ctx, loaded(5), 1)
-    const [priced, unpriced] = view.cart?.lines ?? []
-    expect(priced).toMatchObject({ available: true, unitPrice: 500, gross: 600 })
-    expect(unpriced).toMatchObject({
+    const [priced, noPrice, notSellable] = view.cart?.lines ?? []
+    expect(priced).toMatchObject({
+      available: true,
+      reason: null,
+      unitPrice: 500,
+      amount: 500,
+      discount: 0,
+      tax: 100,
+      gross: 600,
+    })
+    expect(noPrice).toMatchObject({
       variant: "var_b",
       available: false,
-      unitPrice: 0,
-      amount: 0,
-      discount: 0,
-      tax: 0,
-      gross: 0,
+      reason: "NO_PRICE",
+      unitPrice: null,
+      amount: null,
+      discount: null,
+      tax: null,
+      gross: null,
+    })
+    expect(notSellable).toMatchObject({
+      variant: "var_c",
+      available: false,
+      reason: "NOT_SELLABLE",
+      unitPrice: null,
+      gross: null,
     })
     expect(view.cart?.shippingMethod).toBe("shp_5")
   })

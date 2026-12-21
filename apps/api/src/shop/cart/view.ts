@@ -11,6 +11,7 @@ export async function cartView(
   const { config, data, totals } = loaded
   const links = await cartImageLinks(ctx, { id: data.cart.id, lines: data.lines })
   const priced = new Map(totals.lines.map((l) => [l.lineId, l]))
+  const unavailable = new Map(totals.unavailable.map((u) => [u.lineId, u.reason]))
   const methodPublicId = (id: number | null) =>
     id === null ? null : (config.shippingMethods.find((m) => m.id === id)?.publicId ?? null)
   return {
@@ -34,11 +35,12 @@ export async function cartView(
           personalization: l.personalization,
           images: links.get(l.lineKey) ?? {},
           available: p !== undefined,
-          unitPrice: p?.unitPrice ?? 0,
-          amount: p?.amount ?? 0,
-          discount: p?.discount ?? 0,
-          tax: p?.tax ?? 0,
-          gross: p?.gross ?? 0,
+          reason: p === undefined ? (unavailable.get(l.id) ?? "NO_PRICE") : null,
+          unitPrice: p?.unitPrice ?? null,
+          amount: p?.amount ?? null,
+          discount: p?.discount ?? null,
+          tax: p?.tax ?? null,
+          gross: p?.gross ?? null,
         }
       }),
       shippingOptions: totals.shipping.options.map((o) => ({

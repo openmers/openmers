@@ -55,12 +55,13 @@ describeOnTargets("runMaintenanceOnce", (getDb) => {
       retentionSweep: { ran: false, affected: 0 },
       autoCompleteDelivered: { ran: false, affected: 0 },
       refreshCatalogSales: { ran: false, affected: 0 },
+      auditStock: { ran: false, affected: 0 },
       deadManSwitch: { ran: false, affected: 0 },
       alerts: { ran: false, affected: 0 },
     })
 
     const runs = await p.db.select().from(scheduledRuns)
-    expect(runs).toHaveLength(19)
+    expect(runs).toHaveLength(20)
     expect(runs.map((row) => row.task).sort()).toEqual(Object.values(MAINTENANCE_TASKS).sort())
     expect(runs.every((row) => row.status === "done" && row.finishedAt !== null)).toBe(true)
   })
@@ -71,7 +72,7 @@ describeOnTargets("runMaintenanceOnce", (getDb) => {
     const next = await runMaintenanceOnce(p, { now: NOW + MAINTENANCE_PERIOD_MS })
     expect(next.period).toBe(NOW + MAINTENANCE_PERIOD_MS)
     expect(next.tasks.purgeSent.ran).toBe(true)
-    expect(await p.db.select().from(scheduledRuns)).toHaveLength(35)
+    expect(await p.db.select().from(scheduledRuns)).toHaveLength(36)
   })
 
   it("seals the audit chain and writes the daily anchor in the same tick", async () => {

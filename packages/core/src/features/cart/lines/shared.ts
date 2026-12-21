@@ -31,32 +31,38 @@ const json = (raw: unknown): unknown => {
 }
 
 /**
- * One read round before writing: cart (`active`), variant (not deleted, product `active`) and optionally the line.
- * `inChannel`: product and variant are listed in the cart's channel (adding requires it; removing
- * a line whose product left the channel must still work).
+ * One read round before writing: cart (`active`), variant and the variant's lines in the cart.
+ * `sellable`: variant not deleted and product `active`; adding requires it, removing (or
+ * decreasing) a line whose product was archived or deleted must still work.
+ * `inChannel`: product and variant are listed in the cart's channel (same split as `sellable`).
  * A given `version` must equal the one read (the cart the caller saw); otherwise the read one is
  * used.
  */
 export async function loadForWrite(
   ctx: CartCtx,
   input: { cartPublicId: string; variantPublicId: string; lineKey?: string; version?: number },
-): Promise<{ cart: CartState; variant: VariantState; line: LineState | null; inChannel: boolean }> {
+): Promise<{
+  cart: CartState
+  variant: VariantState
+  line: LineState | null
+  sellable: boolean
+  inChannel: boolean
+}> {
   const p = ctx.platform
   const [cartRows = [], variantRows = [], lineRows = []] = await p.batch([
     sqlStatement(sql`SELECT "id", "version", "status" FROM "carts"
       WHERE "public_id" = ${input.cartPublicId}`),
     sqlStatement(sql`SELECT v."id", v."personalization" AS vp, p."personalization" AS pp,
+        (v."deleted_at" IS NULL AND p."deleted_at" IS NULL AND p."status" = 'active') AS sellable,
         (EXISTS (SELECT 1 FROM "product_channels" pc JOIN "carts" k ON k."channel_id" = pc."channel_id"
             WHERE pc."product_id" = p."id" AND k."public_id" = ${input.cartPublicId})
           AND EXISTS (SELECT 1 FROM "variant_channels" vc JOIN "carts" k ON k."channel_id" = vc."channel_id"
             WHERE vc."variant_id" = v."id" AND k."public_id" = ${input.cartPublicId})) AS in_channel
       FROM "product_variants" v JOIN "products" p ON p."id" = v."product_id"
-      WHERE v."public_id" = ${input.variantPublicId} AND v."deleted_at" IS NULL
-        AND p."deleted_at" IS NULL AND p."status" = 'active'`),
-    sqlStatement(sql`SELECT l."id", l."quantity" FROM "cart_lines" l
+      WHERE v."public_id" = ${input.variantPublicId}`),
+    sqlStatement(sql`SELECT l."id", l."quantity", l."line_key" FROM "cart_lines" l
       JOIN "carts" c ON c."id" = l."cart_id" JOIN "product_variants" v ON v."id" = l."variant_id"
-      WHERE c."public_id" = ${input.cartPublicId} AND v."public_id" = ${input.variantPublicId}
-        AND l."line_key" = ${input.lineKey ?? ""}`),
+      WHERE c."public_id" = ${input.cartPublicId} AND v."public_id" = ${input.variantPublicId}`),
   ])
   const c = cartRows[0]
   if (!c) throw new CartError("NOT_FOUND", "cart not found")
@@ -66,11 +72,12 @@ export async function loadForWrite(
   }
   const v = variantRows[0]
   if (!v) throw new CartError("NOT_FOUND", "variant not found")
-  const l = lineRows[0]
+  const l = lineRows.find((r) => String(r.line_key) === (input.lineKey ?? ""))
   return {
     cart,
     variant: { id: Number(v.id), product: json(v.pp), variant: json(v.vp) },
     line: l ? { id: Number(l.id), quantity: Number(l.quantity) } : null,
+    sellable: Number(v.sellable) === 1,
     inChannel: Number(v.in_channel) === 1,
   }
 }

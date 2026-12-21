@@ -26,6 +26,7 @@ import { getSettings, resolveSetting } from "../features/settings"
 import type { Platform } from "../platform"
 import { purgeExpiredAuth } from "./purgeExpiredAuth"
 import { ALERT_CHECK_TASK, runAlertCheck } from "./runAlertCheck"
+import { runStockAudit, STOCK_AUDIT_TASK } from "./runStockAudit"
 
 /** 04-olaylar-isler-outbox "5 min sweep": the period key is also 5 minutes. */
 export const MAINTENANCE_PERIOD_MS = 300_000
@@ -51,6 +52,7 @@ export const MAINTENANCE_TASKS = {
   retentionSweep: "customers.retention_sweep",
   autoCompleteDelivered: "orders.auto_complete_delivered",
   refreshCatalogSales: "catalog.refresh_sales",
+  auditStock: STOCK_AUDIT_TASK,
   deadManSwitch: DEAD_MAN_SWITCH_TASK,
   alerts: ALERT_CHECK_TASK,
 } as const
@@ -87,13 +89,12 @@ function describeError(error: unknown): string {
 }
 
 /**
- * Sweep jobs: requeue stuck `sending` rows, delete old `sent` rows, delete expired
- * idempotency keys, stale uploads, abandoned cart images and unbought expired carts; seal the
- * audit chain, write the
- * daily anchor, archive sealed rows older than `audit.retention_days` and prune only what the
- * archives proved; with a payment registry also the manual-method checkout sweep and
- * reconciliation. Each job runs **once per period** via `claimRun`; even if two
- * consumers trigger at the same time only one takes the row. One job's failure does not stop the others.
+ * Sweep jobs: requeue stuck `sending` rows, delete old `sent` rows, expired idempotency keys,
+ * stale uploads, abandoned cart images and unbought expired carts; seal the audit chain, write the
+ * daily anchor, archive sealed rows past `audit.retention_days` and prune only what the archives
+ * proved; with a payment registry also the manual-method checkout sweep and reconciliation. Each
+ * job runs **once per period** via `claimRun`, so concurrent triggers run it once; one job's
+ * failure does not stop the others.
  */
 export async function runMaintenanceOnce(
   platform: Platform,
@@ -173,8 +174,7 @@ export async function runMaintenanceOnce(
   })
 
   const media = { platform, now: input.now }
-  // Reports verify once per UTC day: "did the stored summary match a rebuild?"; the result is the
-  // number of (channel, day) pairs that differed and were repaired.
+  // Reports verify once per UTC day; the result counts (channel, day) summaries rebuilt on mismatch.
   const reports = await daily(MAINTENANCE_TASKS.verifyReports, () =>
     verifyRecentDays(platform, { now: input.now }),
   )
@@ -206,6 +206,7 @@ export async function runMaintenanceOnce(
     refreshCatalogSales: await daily(MAINTENANCE_TASKS.refreshCatalogSales, () =>
       refreshSalesRanks(platform).then(() => 0),
     ),
+    auditStock: await daily(MAINTENANCE_TASKS.auditStock, () => runStockAudit(platform, input)),
     sweepPendingMedia: await run(MAINTENANCE_TASKS.sweepPendingMedia, () => sweepPending(media)),
     sweepCartUploads: await run(MAINTENANCE_TASKS.sweepCartUploads, () => sweepCartUploads(media)),
     purgeExpiredCarts: await run(MAINTENANCE_TASKS.purgeExpiredCarts, () =>

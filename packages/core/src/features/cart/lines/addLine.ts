@@ -23,9 +23,9 @@ export async function addLine(
   input: AddLineInput,
 ): Promise<{ version: number; lineKey: string }> {
   assertQuantity(input.quantity)
-  const { cart, variant, inChannel } = await loadForWrite(ctx, input)
+  const { cart, variant, sellable, inChannel } = await loadForWrite(ctx, input)
   // Same answer as an unknown variant: another channel's catalog is not revealed.
-  if (!inChannel) throw new CartError("NOT_FOUND", "variant not found")
+  if (!sellable || !inChannel) throw new CartError("NOT_FOUND", "variant not found")
   const personalization = await validateFor(ctx, cart, variant, input.personalization)
   const key = await lineKey(personalization)
   const stmt = upsertLine(cart, {
