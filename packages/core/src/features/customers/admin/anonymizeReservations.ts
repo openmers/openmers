@@ -35,7 +35,7 @@ function ownedBy(customerId: number, email: string): SQL {
  * hold is still running (hosted page open, bank transfer awaited) or a manual payment is pending.
  * Without a releaser every open reservation counts, since none can be released.
  */
-function moneyMayArrive(now: number, canRelease: boolean): SQL {
+export function moneyMayArrive(now: number, canRelease: boolean): SQL {
   if (!canRelease) return sql`r."status" IN ('active', 'payment_pending')`
   return sql`(r."status" = 'payment_pending' OR (r."status" = 'active' AND (r."expires_at" > ${now}
     OR EXISTS (SELECT 1 FROM "pending_payments" pp

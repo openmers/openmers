@@ -14,6 +14,7 @@ import { type AtomicStatement, type Platform, sqlStatement } from "../../../plat
 import { ADDRESS_LIMIT } from "../addresses/statements"
 import { customerChannelScope } from "../admin/scope"
 import { CustomerError } from "../types"
+import { openReservationsWhere } from "./mergeStatements"
 import type {
   MergeConflicts,
   MergeCustomerProfile,
@@ -46,9 +47,12 @@ type MergeFacts = {
   mergeAddressCount: number
   moved: Pick<MergeRowCounts, "orders" | "carts" | "notes" | "consents" | "channelLinks">
   hiddenChannelOrders: number
+  openReservations: number
 }
 
 export const ADDRESS_LIMIT_BLOCKER = "ADDRESS_LIMIT_EXCEEDED"
+/** A checkout of either customer may still settle; merging now would strand its payment. */
+export const OPEN_RESERVATION_BLOCKER = "OPEN_RESERVATION"
 
 /** Pure assembly over pre-counted facts: decides dedupe conflicts and blockers, writes nothing. */
 export function assembleMergePreview(facts: MergeFacts): MergePreview {
@@ -60,7 +64,10 @@ export function assembleMergePreview(facts: MergeFacts): MergePreview {
   ).size
   const addressesAfterMerge = facts.keepAddressCount + facts.mergeAddressCount
   const addressLimitExceeded = addressesAfterMerge > ADDRESS_LIMIT
-  const blockers = addressLimitExceeded ? [ADDRESS_LIMIT_BLOCKER] : []
+  const blockers = [
+    ...(addressLimitExceeded ? [ADDRESS_LIMIT_BLOCKER] : []),
+    ...(facts.openReservations > 0 ? [OPEN_RESERVATION_BLOCKER] : []),
+  ]
   return {
     keep: facts.keep,
     merge: facts.merge,
@@ -138,6 +145,7 @@ export async function previewMerge(
 export async function inspectMerge(
   platform: Pick<Platform, "batch">,
   input: MergePreviewInput,
+  now: number = input.now ?? Date.now(),
 ): Promise<{ preview: MergePreview; keepId: number; mergeId: number; mergeVersion: number }> {
   if (input.keepPublicId === input.mergePublicId) {
     throw new CustomerError("SAME_CUSTOMER", "a customer cannot be merged into itself")
@@ -170,6 +178,7 @@ export async function inspectMerge(
     consentCountRows = [],
     channelCountRows = [],
     hiddenOrderRows = [],
+    openReservationRows = [],
   ] = await platform.batch([
     sqlStatement(sql`SELECT ${customerTags.tag} AS "tag" FROM ${customerTags}
       WHERE ${customerTags.customerId} = ${keepId} ORDER BY ${customerTags.tag}`),
@@ -196,6 +205,8 @@ export async function inspectMerge(
     sqlStatement(sql`SELECT count(*) AS "n" FROM ${orders}
       WHERE ${orders.customerId} IN (${keepId}, ${mergeId})
         AND ${orders.channelId} <> ${input.channelId}`),
+    sqlStatement(sql`SELECT count(*) AS "n" FROM "checkout_reservations" r
+      WHERE ${openReservationsWhere({ keepId, mergeId }, now)}`),
   ])
 
   const preview = assembleMergePreview({
@@ -215,6 +226,7 @@ export async function inspectMerge(
       channelLinks: countOf(channelCountRows),
     },
     hiddenChannelOrders: countOf(hiddenOrderRows),
+    openReservations: countOf(openReservationRows),
   })
   return { preview, keepId, mergeId, mergeVersion: Number(mergeRows[0]?.version ?? 0) }
 }

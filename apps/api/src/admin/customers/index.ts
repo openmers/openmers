@@ -89,6 +89,7 @@ export const customersRoutes = new Hono<RpcEnv>()
         keepPublicId: input.keepId,
         mergePublicId: input.mergeId,
         channelId: c.var.rpc.ctx.channel.id,
+        now: c.var.rpc.ctx.now,
       }),
       200,
     )

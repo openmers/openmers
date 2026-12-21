@@ -13,6 +13,7 @@ export type CustomerErrorCode =
   | "CUSTOMER_ANONYMIZED"
   | "CUSTOMER_MERGED"
   | "ANONYMIZE_BLOCKED"
+  | "MERGE_BLOCKED"
 
 const CUSTOMER_STATUS = {
   INVALID_INPUT: 400,
@@ -25,6 +26,7 @@ const CUSTOMER_STATUS = {
   CUSTOMER_ANONYMIZED: 409,
   CUSTOMER_MERGED: 409,
   ANONYMIZE_BLOCKED: 409,
+  MERGE_BLOCKED: 409,
 } as const satisfies Record<CustomerErrorCode, number>
 registerDomainStatus(CUSTOMER_STATUS)
 

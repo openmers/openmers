@@ -23,16 +23,30 @@ import { backInStockMergeStatements } from "../../backInStock"
 import { reviewMergeStatements } from "../../reviews"
 import { wishlistMergeStatements } from "../../wishlist"
 import { ADDRESS_LIMIT } from "../addresses/statements"
+import { moneyMayArrive } from "../admin/anonymizeReservations"
 
 export type MergeIds = { keepId: number; mergeId: number; mergeVersion: number }
 
 /**
- * Write-time guard repeated on every statement: both rows still unmerged and not anonymized, the source row
- * unchanged since the preview (version lock) and the combined address count within the limit. The batch runs
- * in one transaction, so it either holds for every statement or for none.
+ * Open checkout reservations of either customer where money may still arrive (same rule as erasure).
+ * They hold the customer id only in their snapshot, so a merge would strand the settlement on the
+ * disabled source and its store credit hold on rows that moved to the keeper.
  */
-export function mergeGuard(ids: MergeIds): SQL {
-  return sql`(SELECT count(*) FROM ${customers}
+export function openReservationsWhere(ids: Pick<MergeIds, "keepId" | "mergeId">, now: number): SQL {
+  const both = sql`(${ids.keepId}, ${ids.mergeId})`
+  return sql`(json_extract(r."snapshot", '$.customerId') IN ${both}
+      OR json_extract(r."snapshot", '$.storeCredit.customerId') IN ${both})
+    AND ${moneyMayArrive(now, true)}`
+}
+
+/**
+ * Write-time guard repeated on every statement: both rows still unmerged and not anonymized, the source row
+ * unchanged since the preview (version lock), the combined address count within the limit and no open
+ * reservation of either customer. The batch runs in one transaction, so it holds for every statement or none.
+ */
+export function mergeGuard(ids: MergeIds, now: number): SQL {
+  return sql`NOT EXISTS (SELECT 1 FROM "checkout_reservations" r WHERE ${openReservationsWhere(ids, now)})
+    AND (SELECT count(*) FROM ${customers}
       WHERE ${customers.id} IN (${ids.keepId}, ${ids.mergeId})
         AND ${customers.mergedInto} IS NULL AND ${customers.state} <> 'anonymized') = 2
     AND (SELECT ${customers.version} FROM ${customers} WHERE ${customers.id} = ${ids.mergeId}) = ${ids.mergeVersion}

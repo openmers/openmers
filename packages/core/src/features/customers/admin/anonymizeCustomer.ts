@@ -9,11 +9,10 @@ import {
   customerPaymentMethods,
   customers,
   customerTags,
-  promotionUsage,
   users,
   wishlistItems,
 } from "@openmers/db"
-import { and, eq, or, type SQL, sql } from "drizzle-orm"
+import { and, eq, type SQL, sql } from "drizzle-orm"
 import { ANONYMOUS_ACTOR, type CtxActor } from "../../../ctx"
 import type { Platform } from "../../../platform"
 import { auditStatement } from "../../audit"
@@ -23,6 +22,11 @@ import { auditActorOf } from "../account/auditActor"
 import { CustomerError } from "../types"
 import { cartErasureStatements } from "./anonymizeCarts"
 import { identityErasureStatements } from "./anonymizeIdentity"
+import {
+  loadMergedSources,
+  mergedSourceErasureStatements,
+  promotionUsageErasureStatement,
+} from "./anonymizeMerged"
 import { assertAnonymizable, type ReservationReleaser } from "./anonymizeReservations"
 
 export type AnonymizeCustomerInput = {
@@ -51,6 +55,8 @@ export type AnonymizeCustomerInput = {
  *   (`anonymizeReservations.ts` lists what stays and why);
  * - reviews stay published but lose the customer link and show an anonymous name; blog comments
  *   under the same address keep their text but lose the e-mail and name;
+ * - rows merged into this customer (also through chains) lose their identity the same way
+ *   (`anonymizeMerged.ts`);
  * - `consents` (append-only marketing evidence) is untouched; coupon usage rows only lose the e-mail;
  * - orders, payments, refunds, returns and documents are **untouched** for legal retention.
  *
@@ -101,6 +107,7 @@ export async function anonymizeCustomer(
       .limit(1)
     userEmail = user?.email ?? null
   }
+  const mergedSources = await loadMergedSources(db, row.id)
 
   // The pre-state guard proves the routine ran exactly once: a post-state guard would also match
   // when a concurrent anonymization already set `state = 'anonymized'`, duplicating the audit row.
@@ -202,19 +209,7 @@ export async function anonymizeCustomer(
       .where(gate(sql`lower(${blogComments.authorEmail}) = lower(${row.email})`))
       .toSQL(),
     backInStockErasureStatement(db, row.id, row.email, erased),
-    db
-      .update(promotionUsage)
-      .set({ email: null })
-      .where(
-        and(
-          or(
-            eq(promotionUsage.customerId, row.id),
-            eq(promotionUsage.email, row.email.normalize("NFC").trim().toLowerCase()),
-          ),
-          erased,
-        ),
-      )
-      .toSQL(),
+    promotionUsageErasureStatement(db, row.id, row.email, erased),
     ...(userId === null
       ? []
       : [
@@ -223,6 +218,7 @@ export async function anonymizeCustomer(
             .where(gate(eq(users.id, userId)))
             .toSQL(),
         ]),
+    ...mergedSourceErasureStatements(db, mergedSources, erased, now),
   ]
 
   const result = await platform.atomic(stmts)

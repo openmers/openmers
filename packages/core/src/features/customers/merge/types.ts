@@ -44,4 +44,6 @@ export type MergePreviewInput = {
   keepPublicId: string
   mergePublicId: string
   channelId: number
+  /** Request clock for reservation expiry; defaults to `Date.now()`. */
+  now?: number
 }

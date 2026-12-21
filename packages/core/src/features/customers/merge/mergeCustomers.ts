@@ -9,8 +9,8 @@ import {
   profileStatements,
   repointStatements,
 } from "./mergeStatements"
-import { inspectMerge } from "./previewMerge"
-import type { MergePreviewInput, MergeRowCounts } from "./types"
+import { inspectMerge, OPEN_RESERVATION_BLOCKER } from "./previewMerge"
+import type { MergePreview, MergePreviewInput, MergeRowCounts } from "./types"
 
 export type MergeCustomersInput = MergePreviewInput & {
   /** Request clock; defaults to `Date.now()` when called outside a request context. */
@@ -21,7 +21,7 @@ export type MergeCustomersInput = MergePreviewInput & {
 
 /**
  * Irreversible customer merge (`11-musteriler` §8, roadmap 24.12). The preview's validation runs first
- * (channel scope, anonymized/merged/same-customer errors); any blocker refuses with `LIMIT_EXCEEDED`. Then one
+ * (channel scope, anonymized/merged/same-customer errors); a blocker refuses (`refuseBlocked`). Then one
  * guarded `atomic()` batch moves everything to the keeper and marks the source `merged_into` + `disabled`.
  * The source row is never deleted (historic orders, legal retention); its stored payment methods stay on it,
  * since provider tokens are bound to the provider-side profile they were created for. No customer stats read
@@ -33,12 +33,10 @@ export async function mergeCustomers(
 ): Promise<{ counts: MergeRowCounts }> {
   const now = input.now ?? Date.now()
   const db = platform.db
-  const { preview, ...ids } = await inspectMerge(platform, input)
-  if (!preview.canMerge) {
-    throw new CustomerError("LIMIT_EXCEEDED", preview.blockers.join(", "))
-  }
+  const { preview, ...ids } = await inspectMerge(platform, input, now)
+  refuseBlocked(preview)
 
-  const ok = mergeGuard(ids)
+  const ok = mergeGuard(ids, now)
   const profile = profileStatements(db, ids, ok, now)
   const repoint = repointStatements(db, ids, ok)
   const dedupe = dedupeStatements(db, ids, ok)
@@ -68,11 +66,18 @@ export async function mergeCustomers(
 
   if ((result[markIndex] ?? 0) === 0) {
     // Lost a race: re-validate for the precise error, otherwise report a generic conflict.
-    const again = await inspectMerge(platform, input)
-    if (!again.preview.canMerge) {
-      throw new CustomerError("LIMIT_EXCEEDED", again.preview.blockers.join(", "))
-    }
+    refuseBlocked((await inspectMerge(platform, input, now)).preview)
     throw new CustomerError("CONFLICT", "customers changed during the merge; retry")
   }
   return { counts: preview.counts }
+}
+
+/** An open reservation refuses with `MERGE_BLOCKED`; any other blocker is a limit (`LIMIT_EXCEEDED`). */
+function refuseBlocked(preview: MergePreview): void {
+  if (preview.canMerge) return
+  const message = preview.blockers.join(", ")
+  if (preview.blockers.includes(OPEN_RESERVATION_BLOCKER)) {
+    throw new CustomerError("MERGE_BLOCKED", `customer has an open checkout payment: ${message}`)
+  }
+  throw new CustomerError("LIMIT_EXCEEDED", message)
 }
