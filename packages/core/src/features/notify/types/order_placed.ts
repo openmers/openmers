@@ -72,7 +72,10 @@ export function buildOrderPlacedData(
     ...(source.discountTotal ? { discount: money(source.discountTotal) } : {}),
     ...(source.paymentTermsDays != null
       ? {
-          paymentTerms: `Net ${source.paymentTermsDays} ${lang === "tr" ? "gün" : "days"}`,
+          paymentTerms:
+            lang === "tr"
+              ? `${source.paymentTermsDays} gün vade`
+              : `Net ${source.paymentTermsDays} days`,
         }
       : {}),
     lines: source.lines.map((line, index) => ({

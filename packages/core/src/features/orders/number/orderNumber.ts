@@ -6,7 +6,7 @@ export type OrderNumberFormat = {
   prefix: string
   /** Zero-padded width of the sequence. */
   width: number
-  /** `year`: counter restarts every UTC year; `none`: one counter (period 0). */
+  /** `year`: counter restarts every year in the channel time zone; `none`: one counter (period 0). */
   period: "year" | "none"
 }
 
@@ -22,9 +22,14 @@ function assertFormat(f: OrderNumberFormat): void {
   }
 }
 
-/** Counter period for `now` (pure). */
-export function numberPeriod(now: number, f: OrderNumberFormat = DEFAULT_ORDER_NUMBER): number {
-  return f.period === "year" ? new Date(now).getUTCFullYear() : 0
+/** Counter period for `now` (pure); the year follows `timeZone` (IANA, default UTC). */
+export function numberPeriod(
+  now: number,
+  f: OrderNumberFormat = DEFAULT_ORDER_NUMBER,
+  timeZone = "UTC",
+): number {
+  if (f.period !== "year") return 0
+  return Number(new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric" }).format(now))
 }
 
 /** Formats a sequence value (pure). Same output as `orderNumberSql`. */

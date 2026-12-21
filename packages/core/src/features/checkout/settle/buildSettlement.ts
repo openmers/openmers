@@ -27,12 +27,14 @@ type Reservation = {
   status: string
   snapshot: SettleSnapshot
   channelId: number
+  timeZone: string
   cartId: number
   methodId: number
 }
 export async function readState(p: Pick<Platform, "batch">, publicId: string) {
   const [res = [], ord = []] = await p.batch([
-    sqlStatement(sql`SELECT "id", "status", "snapshot", "channel_id", "cart_id", "payment_method_id"
+    sqlStatement(sql`SELECT "id", "status", "snapshot", "channel_id", "cart_id", "payment_method_id",
+      (SELECT "timezone" FROM "channels" WHERE "id" = "channel_id") AS "timezone"
       FROM "checkout_reservations" WHERE "public_id" = ${publicId}`),
     sqlStatement(sql`SELECT o."public_id", o."number", o."stock_exception" FROM "orders" o
       JOIN "checkout_reservations" r ON r."id" = o."reservation_id" WHERE r."public_id" = ${publicId}`),
@@ -44,6 +46,7 @@ export async function readState(p: Pick<Platform, "batch">, publicId: string) {
         status: String(r.status),
         snapshot: parseSnapshot(r.snapshot),
         channelId: Number(r.channel_id),
+        timeZone: String(r.timezone ?? "UTC"),
         cartId: Number(r.cart_id),
         methodId: Number(r.payment_method_id),
       }
@@ -93,7 +96,7 @@ export async function buildSettlement(
   const orderId = sql`(SELECT "id" FROM "orders" WHERE "public_id" = ${orderPublicId})`
   const counter = buildCounterStatement({
     channelId: res.channelId,
-    period: numberPeriod(now, input.numberFormat ?? DEFAULT_ORDER_NUMBER),
+    period: numberPeriod(now, input.numberFormat ?? DEFAULT_ORDER_NUMBER, res.timeZone),
     now,
     when: fresh,
     format: input.numberFormat,

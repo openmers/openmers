@@ -18,6 +18,12 @@ describe("orderNumber", () => {
     expect(numberPeriod(Date.UTC(2027, 0, 1), { ...DEFAULT_ORDER_NUMBER, period: "none" })).toBe(0)
   })
 
+  it("year follows the channel time zone", () => {
+    const at = Date.parse("2026-12-31T22:30:00Z")
+    expect(numberPeriod(at, DEFAULT_ORDER_NUMBER, "Europe/Istanbul")).toBe(2027)
+    expect(numberPeriod(at, DEFAULT_ORDER_NUMBER, "UTC")).toBe(2026)
+  })
+
   it("rejects prefixes the SQL twin could misread", () => {
     expect(() => orderNumber(2026, 1, { ...DEFAULT_ORDER_NUMBER, prefix: "%d" })).toThrow()
     expect(() => orderNumber(2026, 1, { ...DEFAULT_ORDER_NUMBER, width: 0 })).toThrow()
