@@ -11,10 +11,10 @@ OpenMers is an open-source, self-hostable B2C + B2B commerce platform that runs 
 
 ```bash
 pnpm install
-pnpm build
+pnpm start               # the whole shop on http://localhost:3000, production build
 ```
 
-Run the apps in separate terminals during development:
+For development with reload, run the apps in separate terminals:
 
 ```bash
 pnpm --filter @openmers/api-app seed:dev
@@ -27,19 +27,14 @@ Local configuration uses `.env` and `.env.local` (see `.env.example` for the var
 
 ## Run on Cloudflare
 
-Locally, both Workers run in the Workers runtime with one local D1 database. Put `OPENMERS_AUTH_SECRET` and `OPENMERS_KEK` in `apps/api/.dev.vars` first.
+Locally, both Workers run in the Workers runtime with one local D1 database:
 
 ```bash
 pnpm build:cloudflare
-pnpm dev:cloudflare      # storefront on http://localhost:8788
+pnpm dev:cloudflare      # admin on http://localhost:8787/admin/, storefront on http://localhost:8788
 ```
 
-To deploy, create a D1 database, a KV namespace, an R2 bucket and a queue with `wrangler`, then:
-
-1. Copy `apps/api/wrangler.jsonc` and `apps/storefront/wrangler.jsonc` to `wrangler.<name>.jsonc` (ignored by git) and fill in your ids, names and addresses.
-2. Apply migrations: `pnpm exec wrangler d1 migrations apply DB --remote -c apps/api/wrangler.<name>.jsonc`
-3. Build: `OPENMERS_WRANGLER_CONFIG=./wrangler.<name>.jsonc pnpm build:cloudflare`
-4. Deploy the API, then the storefront: `pnpm exec wrangler deploy -c apps/api/wrangler.<name>.jsonc` and `pnpm exec wrangler deploy -c apps/storefront/dist-cloudflare/server/wrangler.json`
+`pnpm deploy:cloudflare <name>` creates what is missing in your Cloudflare account and deploys. It writes its settings to `wrangler.<name>.jsonc` in both apps (ignored by git); edit those for your own domain, and run the command again.
 
 ## Repository layout
 
@@ -51,10 +46,9 @@ packages/core         domain logic (no Node.js APIs, no process.env)
 packages/contract     shared Zod schemas and RPC contract
 packages/db           Drizzle schema, migrations, queries
 packages/ui           shared admin component library (@openmers/ui)
-packages/modules      built-in apps
-packages/plugins      plug-and-run apps
+packages/modules      payment and e-mail providers
 packages/*            tokens, theme-kit, app-sdk, app-bridge, test-utils, generators
-integration-tests     api, core, race, contract suites
+integration-tests     api, core, race, contract, money path, load and chat agent suites
 scripts               repository gates and helpers
 deploy                Docker, reverse proxy, service files
 ```

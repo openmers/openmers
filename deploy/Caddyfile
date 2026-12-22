@@ -1,5 +1,5 @@
-# HTTPS ve ters vekil. alan adını değiştir.
-magaza.example.com {
+# HTTPS and reverse proxy. Put your own domain here.
+shop.example.com {
   encode zstd gzip
   reverse_proxy openmers:3000
 }

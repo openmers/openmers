@@ -1,0 +1,24 @@
+name: image
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [deploy/docker/**, .dockerignore, pnpm-lock.yaml, apps/*/package.json, .github/workflows/image.yml]
+# Builds the Docker image and checks that a new shop answers in it. Nothing is published.
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f deploy/docker/Dockerfile -t openmers .
+      - name: Start it
+        run: |
+          docker run -d --name shop -p 3000:3000 -e OPENMERS_BACKUP=off \
+            -e OPENMERS_AUTH_SECRET="$(openssl rand -base64 32)" -e OPENMERS_KEK="$(openssl rand -base64 32)" openmers
+          for i in $(seq 30); do curl -fs localhost:3000/readyz && break; sleep 1; done
+          curl -fsS localhost:3000/readyz
+          curl -fsSL localhost:3000/admin/ | grep -q '<html'
+          # rendered by the storefront: it names the admin when there is no shop yet
+          curl -s localhost:3000/ | grep -q '/admin/'
+      - if: failure()
+        run: docker logs shop

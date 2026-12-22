@@ -1,4 +1,4 @@
-# Docker'sız kurulum: Litestream gözetiminde Node süreci.
+# Without Docker: the Node process under Litestream.
 [Unit]
 Description=OpenMers
 After=network-online.target

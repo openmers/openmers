@@ -1,12 +1,12 @@
 #!/bin/sh
-# Yedek açıksa: veritabanı yoksa geri yükle, sonra uygulamayı Litestream gözetiminde başlat.
-# Uygulama çökerse yedekleme de durur; sessiz yedeksiz çalışma olmaz.
+# With backups on: restore the database if it is missing, then run the app under Litestream. If one
+# stops, both stop, so the shop never runs unnoticed without a backup.
 set -eu
 if [ "${OPENMERS_BACKUP:-on}" = "off" ]; then
   exec node dist/server.js
 fi
 if [ -z "${LITESTREAM_REPLICA_URL:-}" ]; then
-  echo "UYARI: LITESTREAM_REPLICA_URL tanımlı değil; yedekleme yapılandırılmadı (kapatmak için OPENMERS_BACKUP=off)" >&2
+  echo "WARNING: LITESTREAM_REPLICA_URL is not set, so there is no backup (OPENMERS_BACKUP=off hides this)" >&2
   exec node dist/server.js
 fi
 if [ ! -f "$OPENMERS_DB" ]; then

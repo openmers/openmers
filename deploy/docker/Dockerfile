@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Node + Litestream image. Docs: docs/08-isletme/01-self-host.md
+# Node + Litestream image: `docker build -f deploy/docker/Dockerfile -t openmers .`
 FROM node:22-slim AS build
 # Build tools for the better-sqlite3 install step; the runtime image does not need them.
 RUN apt-get update \
@@ -11,15 +11,18 @@ COPY . .
 RUN pnpm install --frozen-lockfile \
  && pnpm --filter @openmers/api-app --filter @openmers/storefront-app --filter @openmers/admin-app build
 
-# The API bundle keeps better-sqlite3 (native), undici (CommonJS, pinned webhook fetch) and @hono/node-server external; the
-# storefront server bundle keeps @orpc/client and zod external. The runtime image installs those packages. better-sqlite3
-# ships prebuilt binaries for linux; no compiler needed.
+# The server bundles leave these packages out; the runtime image installs them in the versions the apps
+# ask for. better-sqlite3 ships prebuilt binaries for linux; no compiler needed.
 FROM node:22-slim AS deps
 WORKDIR /deps
-RUN npm init -y >/dev/null \
- && npm install --omit=dev --ignore-scripts --no-audit --no-fund \
-      better-sqlite3@13.1.1 @hono/node-server@2.1.8 hono@4.13.18 undici@8.12.4 \
-      @orpc/client@2.0.0-beta.50 zod@4.6.7
+COPY apps/api/package.json api.json
+COPY apps/storefront/package.json storefront.json
+RUN node -e ' \
+      const all = { ...require("./storefront.json").dependencies, ...require("./api.json").dependencies }; \
+      const kept = ["better-sqlite3", "@hono/node-server", "hono", "undici", "zod", "markdown-it"]; \
+      const dependencies = Object.fromEntries(kept.map((name) => [name, all[name]])); \
+      require("fs").writeFileSync("package.json", JSON.stringify({ private: true, dependencies }))' \
+ && npm install --omit=dev --ignore-scripts --no-audit --no-fund
 
 FROM node:22-slim
 COPY --from=litestream/litestream:0.3 /usr/local/bin/litestream /usr/local/bin/litestream

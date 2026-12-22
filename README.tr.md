@@ -2,41 +2,66 @@
 
 # OpenMers
 
-Açık kaynak, kendi sunucunda çalıştırılabilen B2C + B2B ticaret altyapısı. Aynı kod tabanı iki hedefe yöneliktir: Cloudflare Workers (D1, R2) ve kendi sunucun (Node.js + SQLite).
+B2C ve B2B için açık kaynak, kendi sunucunda çalıştırabileceğin ticaret altyapısı. Aynı kod kendi sunucunda (Node.js + SQLite) ve Cloudflare Workers'ta (D1, R2) çalışır.
 
-> **Durum: erken geliştirme, canlı kullanıma hazır değil.** Katalog, sepet, ödeme adımı, sipariş, iade, admin ve vitrin hem Node.js + SQLite hem Cloudflare Workers + D1 üzerinde çalışıyor; çekirdek entegrasyon testleri iki veritabanında da koşuyor. Cloudflare'de e-posta henüz çalışmıyor (SMTP yalnız Node.js'te). Henüz sürüm yok.
+> **Durum: erken geliştirme, henüz sürüm yok.** Ürün, sepet, ödeme, sipariş, e-posta ve iade akışı iki hedefte de çalışıyor ve CI'da ikisinde de test ediliyor. iyzico kendi test ortamında denendi; Stripe ve Resend yalnız taklit sunucularla denendi. Henüz canlı mağaza açma.
 
-## Genel bakış
+## Dene
 
-- **Çekirdek model:** yaygın çok kanallı ticaret kavramlarını (kanal, katalog, stok, sipariş) izler.
-- **Üç genişletme katmanı:** çekirdek; built-in app'ler (süreç içi, derlemeye giren modüller); tak-çalıştır app'ler (dışarıda çalışan, admin'den kurulan).
-- **Teknoloji:** Hono (RPC + `hc`), Drizzle (SQLite), Zod, Better Auth; Astro vitrin; React admin.
-- **Çalışan sağlayıcılar:** iyzico ödeme (test ortamında denendi), havale, kapıda ödeme, SMTP e-posta (yalnız Node.js). Sırada Stripe ve Resend var.
-- **Lisans:** MIT.
+Node.js 22 veya üstü ile pnpm 10 gerekir.
+
+```bash
+git clone https://github.com/openmers/openmers.git
+cd openmers
+pnpm install
+pnpm start
+```
+
+http://localhost:3000/admin adresini aç ve sahip hesabını oluştur. Kurulum ülkeyi, para birimini ve dili sorar; ardından ilk satıştan önce kalanları gösterir: ürün, teslimat yöntemi, ödeme yöntemi. Mağaza http://localhost:3000 adresindedir.
+
+`pnpm start` ilk çalıştırmada yeni anahtarlarla `.env` dosyasını oluşturur; veritabanını ve yüklenen dosyaları `data/` altında tutar. İkisini de yedekle: `.env` içindeki `OPENMERS_KEK` olmadan kayıtlı ödeme anahtarları okunamaz.
+
+## Yayına al
+
+**Kendi sunucun.** `pnpm start` komutunu HTTPS sağlayan bir ters vekilin arkasında çalıştır ve `.env` içinde `OPENMERS_PUBLIC_URL` değerini gir. Caddy ve sürekli SQLite yedeği içeren Docker kurulumu için [deploy/docker](deploy/docker) klasörüne bak.
+
+**Cloudflare.**
+
+```bash
+pnpm exec wrangler login
+pnpm deploy:cloudflare magazam
+```
+
+Komut veritabanını, depolamayı ve kuyruğu oluşturur, mağazayı yayına alır ve adreslerini yazar. Admin adresini hemen aç: sahip hesabını ilk açan oluşturur. Güncellemek için aynı komutu yeniden çalıştır.
+
+## Neler çalışıyor
+
+| Alan | Durum |
+|---|---|
+| Katalog, arama, stok, fiyat, promosyon, sepet, ödeme adımı, sipariş, iade | İki hedefte de |
+| Ödeme | Stripe (kart), iyzico, havale, kapıda ödeme |
+| E-posta | Resend iki hedefte, SMTP yalnız Node.js'te |
+| Kanal, para birimi, dil | Tek kurulumda birden çok |
+| Admin'deki sohbet asistanı | Yalnız Node.js'te, kendi OpenAI uyumlu model adresinle |
+| Kargo, fatura, SMS ve pazaryeri entegrasyonları | Henüz yok |
+
+Ödeme ve e-posta sağlayıcıları `store.config.ts` içinde sıralanan modüllerdir; her biri `packages/modules` altında bir pakettir.
 
 ## Depo yapısı
 
 ```
 apps/                 api · storefront · admin
-packages/
-  core/ contract/ db/ ui/ tokens/ theme-kit/ app-sdk/ app-bridge/ test-utils/ ...
-  modules/            built-in app'ler (ödeme, kargo, fatura, İYS, ...)
-  plugins/            depoyla gelen tak-çalıştır app'ler (pixel, erp)
-  themes/             varsayılan tema
-integration-tests/    api · core · race · contract
+packages/             core · contract · db · ui · tokens · theme-kit · app-sdk · app-bridge · test-utils
+packages/modules/     ödeme ve e-posta sağlayıcıları
+integration-tests/    api · core · race · contract · para akışı · yük · sohbet ajanı
 deploy/               Docker + Litestream, Caddy, systemd
 ```
 
-## Yol haritası
+Hono, Drizzle, Zod, Better Auth, Astro ve React ile yazıldı.
 
-1. Tek akışı iki hedefte uçtan uca tamamlamak: ürün, sepet, gerçek ödeme, sipariş, e-posta, iade (Stripe ve iyzico, Resend).
-2. Ödeme ve e-posta modüllerini tek genişletme arayüzünden yüklemek.
-3. Para akışı için CI'da uçtan uca testler ve yük testi.
-4. v0.1 sürümü.
+## Katkı
 
-## Başlarken
-
-Kurulum, komutlar ve kod kuralları [CONTRIBUTING.md](CONTRIBUTING.md) içindedir.
+Geliştirme kurulumu, komutlar ve kod kuralları [CONTRIBUTING.md](CONTRIBUTING.md) içindedir.
 
 ## Lisans
 

@@ -1,10 +1,12 @@
+# In this folder: write `.env` (names below, described in /.env.example), put your domain in
+# ../Caddyfile, then `docker compose up -d --build`.
 services:
   openmers:
-    image: ghcr.io/openmers/openmers:latest
+    build: { context: ../.., dockerfile: deploy/docker/Dockerfile }
     restart: unless-stopped
     # Image defaults already serve all three from one process:
     # OPENMERS_ADMIN_DIR=/app/admin, OPENMERS_STOREFRONT_DIR=/app/storefront, OPENMERS_API_ORIGIN=http://127.0.0.1:3000
-    env_file: .env # OPENMERS_AUTH_SECRET, OPENMERS_KEK, OPENMERS_SMTP_URL, OPENMERS_EMAIL_FROM, LITESTREAM_REPLICA_URL, LITESTREAM_* keys
+    env_file: .env # OPENMERS_AUTH_SECRET, OPENMERS_KEK, OPENMERS_PUBLIC_URL, e-mail settings, LITESTREAM_REPLICA_URL, LITESTREAM_* keys
     volumes:
       - openmers-data:/data
     expose: ["3000"]
