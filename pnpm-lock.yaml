@@ -288,6 +288,8 @@ importers:
         specifier: 0.45.4
         version: 0.45.4(@cloudflare/workers-types@5.20261217.1)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.1.1)(kysely@0.29.9)
 
+  integration-tests/load: {}
+
   integration-tests/money: {}
 
   integration-tests/race: {}

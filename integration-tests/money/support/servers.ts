@@ -1,6 +1,6 @@
 import { type ChildProcess, execFileSync, spawn } from "node:child_process"
 import { randomBytes } from "node:crypto"
-import { mkdtempSync, rmSync } from "node:fs"
+import { mkdtempSync, readFileSync, rmSync } from "node:fs"
 import { createServer } from "node:http"
 import type { AddressInfo } from "node:net"
 import { tmpdir } from "node:os"
@@ -21,7 +21,8 @@ export type RunningShop = {
   stop(): Promise<void>
 }
 
-const settings = () => ({
+/** Everything secret or optional; the same values must be reused to reopen a shop's database. */
+export const newSettings = () => ({
   OPENMERS_AUTH_SECRET: randomBytes(24).toString("hex"),
   OPENMERS_KEK: randomBytes(24).toString("hex"),
   OPENMERS_RESEND_API_KEY: "re_test",
@@ -70,7 +71,11 @@ async function untilReady(url: string, child: ChildProcess, log: () => string) {
   throw new Error(`the server did not start:\n${log()}`)
 }
 
-export async function startNode(outside: Outside): Promise<RunningShop> {
+export async function startNode(
+  outside: Outside,
+  settings = newSettings(),
+  database?: string,
+): Promise<RunningShop> {
   bundle("build:node")
   const dir = mkdtempSync(join(tmpdir(), "openmers-money-"))
   const world = await outsideServer(outside)
@@ -84,9 +89,9 @@ export async function startNode(outside: Outside): Promise<RunningShop> {
       env: {
         PATH: process.env.PATH,
         NODE_ENV: "production",
-        ...settings(),
+        ...settings,
         PORT: String(port),
-        OPENMERS_DB: join(dir, "shop.sqlite"),
+        OPENMERS_DB: database ?? join(dir, "shop.sqlite"),
         OPENMERS_MIGRATIONS_DIR: "../../packages/db/migrations",
         OPENMERS_STORAGE_DIR: join(dir, "uploads"),
         OPENMERS_PUBLIC_URL: url,
@@ -116,11 +121,16 @@ export async function startNode(outside: Outside): Promise<RunningShop> {
   }
 }
 
-export async function startWorker(outside: Outside): Promise<RunningShop> {
+export async function startWorker(
+  outside: Outside,
+  settings = newSettings(),
+  database?: string,
+): Promise<RunningShop> {
   bundle("build:worker")
   const worker = await startWorkerScript({
     scriptPath: join(API, "dist/worker.js"),
-    bindings: { ...settings(), OPENMERS_PUBLIC_URL: "http://shop.test" },
+    bindings: { ...settings, OPENMERS_PUBLIC_URL: "http://shop.test" },
+    database: database ? readFileSync(database) : undefined,
     outbound: (request) => outside.answer(request),
   })
   return { url: worker.url, runJobs: worker.cron, stop: worker.dispose }

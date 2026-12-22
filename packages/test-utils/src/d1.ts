@@ -103,11 +103,11 @@ function objectId(name: string): string {
 }
 
 /** Writes a freshly migrated database where a Miniflare persisting to `dir` looks for D1 `name`. */
-function writeMigratedD1(dir: string, name: string): string {
+function writeMigratedD1(dir: string, name: string, database = migratedTemplate()): string {
   const files = join(dir, "d1", OBJECT_KEY)
   mkdirSync(files, { recursive: true })
   const file = join(files, `${objectId(name)}.sqlite`)
-  writeFileSync(file, migratedTemplate())
+  writeFileSync(file, database)
   return file
 }
 
@@ -176,11 +176,13 @@ export async function startD1(): Promise<D1TestRuntime> {
 export async function startWorkerScript(opts: {
   scriptPath: string
   bindings: Record<string, string>
+  /** Contents of an existing SQLite database to start from instead of an empty migrated one. */
+  database?: Buffer
   /** Answers every request the Worker sends out. */
   outbound: (request: Request) => Promise<Response>
 }) {
   const dir = mkdtempSync(join(tmpdir(), "openmers-worker-"))
-  writeMigratedD1(dir, "shop")
+  writeMigratedD1(dir, "shop", opts.database)
   const runtime = new Miniflare(
     convertV4MiniflareOptions({
       modules: true,

@@ -36,6 +36,7 @@ export const COMMERCE_TOOL_NAMES = [
   "payment_methods_create",
   "payment_methods_delete",
   "payment_methods_get",
+  "payment_methods_handlers",
   "payment_methods_list",
   "payment_methods_set_channels",
   "payment_methods_update",
