@@ -10,7 +10,10 @@ import { buildNewOrderAdminData, toNotificationLang } from "../types"
 import { buildNotifyStatements, customerName } from "./shared"
 
 /** Active super-admins of this channel: an unscoped assignment, or one for the order's channel. */
-async function superAdminEmails(p: Pick<Platform, "db">, channelId: number): Promise<string[]> {
+export async function superAdminEmails(
+  p: Pick<Platform, "db">,
+  channelId: number,
+): Promise<string[]> {
   const rows = await p.db
     .selectDistinct({ email: adminUsers.email })
     .from(adminUsers)

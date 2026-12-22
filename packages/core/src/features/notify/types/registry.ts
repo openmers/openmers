@@ -19,6 +19,7 @@ import { orderPlacedType } from "./order_placed"
 import { orderShippedType } from "./order_shipped"
 import { passwordResetType } from "./password_reset"
 import { paymentPendingType } from "./payment_pending"
+import { refundFailedAdminType } from "./refund_failed_admin"
 import { refundSettledType } from "./refund_settled"
 import { returnApprovedType } from "./return_approved"
 import { returnRejectedType } from "./return_rejected"
@@ -59,6 +60,7 @@ export const NOTIFICATION_TYPES = {
   password_reset: passwordResetType,
   verification_email: verificationEmailType,
   refund_settled: refundSettledType,
+  refund_failed_admin: refundFailedAdminType,
   export_ready: exportReadyType,
   admin_invite: adminInviteType,
   admin_password_reset: adminPasswordResetType,

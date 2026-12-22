@@ -19,6 +19,7 @@ import { orderCancelledHandler } from "./orderCancelled"
 import { orderDeliveredHandler } from "./orderDelivered"
 import { NOTIFY_SEND_TOPIC, orderPlacedHandler } from "./orderPlaced"
 import { orderShippedHandler } from "./orderShipped"
+import { refundFailedAdminHandler } from "./refundFailedAdmin"
 import { refundSettledHandler } from "./refundSettled"
 import { returnApprovedHandler } from "./returnApproved"
 import { returnRejectedHandler } from "./returnRejected"
@@ -32,7 +33,7 @@ const orderPlacedFanout: JobHandler = async (job, ctx) => {
 
 /**
  * `order.placed`, `order.cancelled`, `fulfillment.shipped`, `fulfillment.delivered`,
- * `return.approved`, `return.rejected`, `refund.settled`, `cart.reminder` and `back_in_stock.available` fan out to delivery rows; `notify.send`,
+ * `return.approved`, `return.rejected`, `refund.settled`, `refund.failed`, `cart.reminder` and `back_in_stock.available` fan out to delivery rows; `notify.send`,
  * `customer.password_reset`, `customer.verification_email` and `admin.invite`/`admin.password_reset` all go through the same
  * delivery handler. With no provider configured a notify row is logged `skipped_no_provider` and
  * succeeds (15-bildirimler §6).
@@ -47,6 +48,7 @@ export function createNotifyHandlers(options: DeliveryOptions = {}): JobHandlers
     "return.approved": returnApprovedHandler,
     "return.rejected": returnRejectedHandler,
     "refund.settled": refundSettledHandler,
+    "refund.failed": refundFailedAdminHandler,
     "review.pending": reviewPendingAdminHandler,
     "stock.low": lowStockAdminHandler,
     "blog.comment.pending": blogCommentAdminHandler,

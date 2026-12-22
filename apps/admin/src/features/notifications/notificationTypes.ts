@@ -11,6 +11,7 @@ export type NotificationType =
   | "password_reset"
   | "verification_email"
   | "refund_settled"
+  | "refund_failed_admin"
   | "export_ready"
   | "admin_invite"
   | "admin_password_reset"
@@ -36,6 +37,7 @@ export const NOTIFICATION_TYPE_ORDER: readonly NotificationType[] = [
   "password_reset",
   "verification_email",
   "refund_settled",
+  "refund_failed_admin",
   "export_ready",
   "admin_invite",
   "admin_password_reset",
@@ -62,6 +64,7 @@ export const NOTIFICATION_LABELS: Record<NotificationType, string> = {
   password_reset: "Password reset",
   verification_email: "E-mail verification",
   refund_settled: "Refund settled",
+  refund_failed_admin: "Refund failed (admin)",
   export_ready: "Export ready (admin)",
   admin_invite: "Admin invite",
   admin_password_reset: "Admin password reset",
