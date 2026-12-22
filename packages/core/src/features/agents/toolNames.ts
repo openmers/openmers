@@ -40,8 +40,8 @@ export const AGENT_TOOL_NAMES: readonly string[] = `
   onboarding_checklist orders_amend orders_amendPreview orders_cancel
   orders_create orders_createOptions orders_entitlements_list orders_get
   orders_list orders_notes_add orders_notes_delete orders_notes_edit
-  orders_notes_list orders_notes_pin orders_searchVariants orders_steps orders_tags_add
-  orders_tags_bulk orders_tags_remove orders_transition outbox_list
+  orders_notes_list orders_notes_pin orders_searchVariants orders_setShippingAddress
+  orders_steps orders_tags_add orders_tags_bulk orders_tags_remove orders_transition outbox_list
   outbox_listDead outbox_requeue pages_create pages_delete
   pages_duplicate pages_get pages_legalRoles_get pages_legalRoles_set
   pages_legalTemplates pages_list pages_set_channels pages_update

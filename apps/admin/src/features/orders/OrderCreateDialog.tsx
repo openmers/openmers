@@ -27,7 +27,7 @@ import { toApiError } from "../../lib/apiError"
 import { formatMoney } from "../../lib/format"
 import { AddLinePicker } from "./AddLinePicker"
 import type { AmendmentAddition } from "./amendment"
-import { ADDRESS_FIELDS, OrderAddressFields } from "./OrderAddressFields"
+import { OrderAddressFields, readOrderAddress } from "./OrderAddressFields"
 import { isCompanyBlocked, OrderCompanySelect } from "./OrderCompanySelect"
 import { OrderCustomerPicker, type PickedCustomer } from "./OrderCustomerPicker"
 
@@ -100,23 +100,12 @@ export function OrderCreateDialog() {
     if (!customer || lines.length === 0 || !paymentCode || !companyReady) return
     const data = new FormData(event.currentTarget)
     const value = (name: string) => String(data.get(name) ?? "").trim()
-    const readAddress = (prefix = "") => {
-      const field = (name: string) => value(`${prefix}${name}`)
-      return {
-        ...Object.fromEntries(
-          ADDRESS_FIELDS.map((entry) => [entry.name, field(entry.name) || undefined]),
-        ),
-        addressLine1: field("addressLine1"),
-        city: field("city"),
-        country: field("country").toUpperCase(),
-      }
-    }
     create.mutate({
       idempotencyKey: key,
       customer: customer.id,
       lines: lines.map((line) => ({ variant: line.variantId, quantity: line.quantity })),
-      shippingAddress: readAddress(),
-      billingAddress: billingDiffers ? readAddress("billing_") : undefined,
+      shippingAddress: readOrderAddress(data),
+      billingAddress: billingDiffers ? readOrderAddress(data, "billing_") : undefined,
       shippingMethod: shippingId === NONE ? undefined : shippingId,
       paymentMethod: paymentCode,
       company: needsCompany ? company : undefined,

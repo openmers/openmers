@@ -11,6 +11,7 @@ export type OrderRow = {
   totalGross: number
   stockException: boolean
   placedAt: number
+  buyer?: string | null
 }
 
 const column = createDataTableColumnHelper<OrderRow>()
@@ -21,6 +22,10 @@ export const orderColumns = [
   column.accessor("placedAt", {
     header: "Placed",
     cell: ({ row }) => formatDate(row.original.placedAt),
+  }),
+  column.accessor("buyer", {
+    header: "Customer",
+    cell: ({ row }) => row.original.buyer ?? "-",
   }),
   column.accessor("state", {
     header: "Status",

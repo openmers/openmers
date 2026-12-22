@@ -17,6 +17,8 @@ export type OrderSummary = {
   /** Stock could not be reserved at checkout; the order holds nothing. */
   stockException: boolean
   placedAt: number
+  /** Name on the parcel or on the customer record; admin lists only (`withBuyer`). */
+  buyer?: string | null
 }
 
 export type ListOrdersInput = {
@@ -38,6 +40,8 @@ export type ListOrdersInput = {
   updatedSince?: number
   /** Exact tag match through `order_tags_tag_idx`; trimmed + lowercased. */
   tag?: string
+  /** Adds the buyer name; the shop list goes without. */
+  withBuyer?: boolean
   cursor?: string
   limit?: number
   /** Admin record-level policy; absent means an unrestricted shop/owner query. */
@@ -66,6 +70,18 @@ function decode(value: string): Cursor {
   } catch {}
   throw new OrderError("INVALID_INPUT", "invalid cursor")
 }
+
+const trimmed = (first: SQL, last: SQL) =>
+  sql`nullif(trim(coalesce(${first}, '') || ' ' || coalesce(${last}, '')), '')`
+
+/** Guests often have no name on their record, so the parcel's name comes first. */
+const buyerSql = sql`, coalesce(
+  CASE WHEN json_valid("shipping_address") THEN ${trimmed(
+    sql`json_extract("shipping_address", '$.firstName')`,
+    sql`json_extract("shipping_address", '$.lastName')`,
+  )} END,
+  (SELECT ${trimmed(sql`c."first_name"`, sql`c."last_name"`)} FROM "customers" c
+    WHERE c."id" = "orders"."customer_id")) AS "buyer"`
 
 /**
  * Newest first, keyset on `(placed_at, id)`: the customer list walks `orders_customer_placed_idx`,
@@ -111,7 +127,7 @@ export function listOrdersQuery(input: ListOrdersInput): AtomicStatement {
   const scoped = withScope(input.scope ?? allowAllScope(), { table: orders, where: filters })
   return sqlStatement(sql`SELECT "id", "public_id", "number", "state", "payment_status",
       "fulfillment_status", "currency", "total_gross", "has_personalization", "stock_exception",
-      "placed_at"
+      "placed_at"${input.withBuyer ? buyerSql : sql``}
     FROM "orders" WHERE ${scoped.where ?? sql`1 = 1`}
     ORDER BY "placed_at" DESC, "id" DESC LIMIT ${limit + 1}`)
 }
@@ -153,6 +169,7 @@ export async function listOrders(
       hasPersonalization: Number(r.has_personalization) === 1,
       stockException: Number(r.stock_exception) === 1,
       placedAt: Number(r.placed_at),
+      ...(input.withBuyer ? { buyer: r.buyer == null ? null : String(r.buyer) } : {}),
       tags: tagsByOrder.get(Number(r.id)) ?? [],
     })),
     nextCursor:

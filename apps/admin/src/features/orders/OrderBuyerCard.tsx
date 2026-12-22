@@ -1,7 +1,9 @@
-import { Container, Copy, Heading, Text } from "@openmers/ui"
+import { Button, Container, Copy, Heading, Text } from "@openmers/ui"
 import { Link } from "@tanstack/react-router"
+import { useState } from "react"
 import { usePermissions } from "../../lib/permissions"
 import { addressLines } from "./addressLines"
+import { ShippingAddressDialog } from "./ShippingAddressDialog"
 
 type Address = Record<string, unknown> | null
 type Buyer = {
@@ -32,7 +34,17 @@ function AddressBlock({ title, address }: { title: string; address: Address }) {
 }
 
 /** Who bought it, where it goes and with which shipping method. */
-export function OrderBuyerCard({ buyer }: { buyer: Buyer }) {
+export function OrderBuyerCard({
+  orderId,
+  buyer,
+  open,
+}: {
+  orderId: string
+  buyer: Buyer
+  /** Something is still to be sent, so the address can be corrected. */
+  open: boolean
+}) {
+  const [editing, setEditing] = useState(false)
   const { can } = usePermissions()
   const shippingName = addressLines(buyer.shippingAddress)[0]
   const name = buyer.name ?? buyer.email ?? shippingName ?? "Customer"
@@ -60,6 +72,25 @@ export function OrderBuyerCard({ buyer }: { buyer: Buyer }) {
         ) : null}
       </div>
       <AddressBlock title="Shipping address" address={buyer.shippingAddress} />
+      {open && buyer.shippingAddress && can("orders:write") ? (
+        <>
+          <Button
+            type="button"
+            size="small"
+            variant="secondary"
+            className="self-start"
+            onClick={() => setEditing(true)}
+          >
+            Edit address
+          </Button>
+          <ShippingAddressDialog
+            orderId={orderId}
+            address={buyer.shippingAddress}
+            open={editing}
+            onOpenChange={setEditing}
+          />
+        </>
+      ) : null}
       {buyer.shippingMethod ? (
         <Text size="small" className="text-muted-foreground">
           Shipping method: {buyer.shippingMethod}

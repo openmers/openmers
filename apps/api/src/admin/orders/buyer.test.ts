@@ -67,3 +67,36 @@ describe("admin order buyer", () => {
     expect(json.order.buyer.shippingAddress).toMatchObject(address)
   })
 })
+
+describe("admin order shipping address", () => {
+  const set = (a: Awaited<ReturnType<typeof placed>>["a"], id: string, next: object) =>
+    a.call("admin/orders/setShippingAddress", { id, address: { ...address, ...next } })
+
+  it("corrects the address, keeps the amounts and audits only the field names", async () => {
+    const { h, a, order } = await placed()
+    const total = h.one<number>("SELECT total_gross FROM orders")
+    const next = { addressLine1: "2 Oak Ave", region: "WI", firstName: "Ada", lastName: "Stone" }
+    expect((await set(a, order, next)).status).toBe(200)
+
+    const { json } = await a.call("admin/orders/get", { id: order })
+    expect(json.order.buyer.shippingAddress).toMatchObject(next)
+    expect(h.one<string>("SELECT shipping_region FROM orders")).toBe("WI")
+    expect(h.one<number>("SELECT total_gross FROM orders")).toBe(total)
+    const audit = h.one<string>(
+      `SELECT "after" FROM audit_log WHERE "after" LIKE '%shippingAddressFields%'`,
+    )
+    expect(audit).toContain("addressLine1")
+    expect(audit).not.toContain("Oak")
+    const list = await a.call("admin/orders/list", {})
+    expect(list.json.items[0].buyer).toBe("Ada Stone")
+  })
+
+  it("refuses another country, a shipped order and an unknown order", async () => {
+    const { h, a, order } = await placed()
+    expect((await set(a, order, { country: "CA" })).status).toBe(400)
+    expect((await set(a, "ord_missing", {})).status).toBe(404)
+    h.run("UPDATE orders SET fulfillment_status = 'fulfilled'")
+    expect((await set(a, order, { city: "Chicago" })).status).toBe(409)
+    expect(h.one<string>("SELECT shipping_address FROM orders")).toContain("Springfield")
+  })
+})

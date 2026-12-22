@@ -12,6 +12,8 @@ const tagValue = z.string().trim().min(1).max(64)
 /** Admin order reads add the order's tags; the shop schemas leave them out. */
 export const adminOrderSummarySchema = orderSummarySchema.extend({
   tags: z.array(z.string()),
+  /** Name on the parcel, else on the customer record. */
+  buyer: z.string().nullable().optional(),
 })
 export const adminOrderViewSchema = orderViewSchema.extend({
   tags: z.array(z.string()),

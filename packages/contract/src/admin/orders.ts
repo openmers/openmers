@@ -3,6 +3,7 @@ import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
 import { pageSchema } from "../shared/pagination"
 import { orderCursorInput } from "../shop/orders"
+import { adminOrdersSetShippingAddress } from "./orderAddress"
 import { adminOrdersAmend, adminOrdersAmendPreview } from "./orderAmendment"
 import { adminOrdersCreate, adminOrdersCreateOptions } from "./orderCreate"
 import { adminOrdersEntitlementsList } from "./orderEntitlements"
@@ -10,6 +11,7 @@ import { methodMismatchSchema, orderStepSchema } from "./orderSchemas"
 import { adminOrderSummarySchema, adminOrdersTags, adminOrderViewSchema } from "./orderTags"
 import { adminOrdersSearchVariants } from "./orderVariantSearch"
 
+export * from "./orderAddress"
 export * from "./orderAmendment"
 export * from "./orderCreate"
 export * from "./orderEntitlements"
@@ -147,6 +149,7 @@ export const adminOrdersNotes = {
 }
 
 export const adminOrders = {
+  setShippingAddress: adminOrdersSetShippingAddress,
   list: adminOrdersList,
   get: adminOrdersGet,
   searchVariants: adminOrdersSearchVariants,

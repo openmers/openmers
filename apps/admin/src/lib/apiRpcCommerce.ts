@@ -57,6 +57,10 @@ export const commerceRpc = {
     searchVariants: procedure(["admin", "orders", "searchVariants"], orders.searchVariants),
     create: procedure(["admin", "orders", "create"], orders.create),
     createOptions: procedure(["admin", "orders", "createOptions"], orders.createOptions),
+    setShippingAddress: procedure(
+      ["admin", "orders", "setShippingAddress"],
+      orders.setShippingAddress,
+    ),
     transition: procedure(["admin", "orders", "transition"], orders.transition),
     cancel: procedure(["admin", "orders", "cancel"], orders.cancel),
     steps: procedure(["admin", "orders", "steps"], orders.steps),

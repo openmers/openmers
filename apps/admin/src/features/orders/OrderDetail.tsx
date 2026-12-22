@@ -159,7 +159,16 @@ export function OrderDetail({ id }: { id: string }) {
         }
         aside={
           <>
-            {order.buyer ? <OrderBuyerCard buyer={order.buyer} /> : null}
+            {order.buyer ? (
+              <OrderBuyerCard
+                orderId={order.id}
+                buyer={order.buyer}
+                open={
+                  order.state === "placed" &&
+                  ["unfulfilled", "partially_fulfilled"].includes(order.fulfillmentStatus)
+                }
+              />
+            ) : null}
             <OrderTags id={order.id} tags={order.tags} />
             <NotesSection orderId={order.id} />
           </>
