@@ -77,6 +77,7 @@ describe("admin.channels.list", () => {
       {
         id: "chn_main",
         code: "main",
+        statementName: null,
         defaultCurrency: "USD",
         currencies: ["USD"],
         defaultLang: "en",
@@ -85,6 +86,7 @@ describe("admin.channels.list", () => {
       {
         id: "chn_wholesale",
         code: "wholesale",
+        statementName: null,
         defaultCurrency: "EUR",
         currencies: ["EUR", "USD"],
         defaultLang: "de",

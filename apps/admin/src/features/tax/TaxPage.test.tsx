@@ -174,6 +174,16 @@ describe("Tax settings", () => {
     ).not.toBeInTheDocument()
     expect(screen.getAllByRole("cell", { name: "20%" }).length).toBeGreaterThan(0)
   })
+  it("hides the external service on a server that has none", async () => {
+    mockApi({
+      "admin.me": me(["settings:read"]),
+      "admin.tax.external.get": () => ({ enabled: false, configured: false }),
+    })
+    renderApp("/settings/tax?embedded=1")
+    await screen.findByRole("heading", { name: "Apply country preset" })
+    expect(screen.queryByText("External tax")).toBeNull()
+  })
+
   it("disables the external tax switch while saving", async () => {
     mockApi({
       "admin.me": me(["settings:read", "settings:write"]),

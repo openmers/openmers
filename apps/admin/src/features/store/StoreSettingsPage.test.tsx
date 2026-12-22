@@ -9,6 +9,30 @@ afterEach(() => vi.unstubAllGlobals())
 const settings = { address: "1 Main St", logoMediaId: null, logoUrl: null }
 
 describe("Store details", () => {
+  it("names the shop and leads to where that is changed", async () => {
+    mockApi({
+      "admin.me": me(["settings:read", "channels:read"]),
+      "admin.store.settings.get": () => settings,
+      "admin.channels.list": () => [
+        {
+          id: "chn_1",
+          code: "default",
+          statementName: "Acme Store",
+          defaultCurrency: "USD",
+          currencies: ["USD"],
+          defaultLang: "en",
+          isDefault: true,
+        },
+      ],
+    })
+    renderApp("/settings/store?embedded=1")
+    expect(await screen.findByText("Acme Store")).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: /Edit name/ })).toHaveAttribute(
+      "href",
+      expect.stringContaining("/settings/channels/chn_1"),
+    )
+  })
+
   it("saves the address without touching the unchanged logo", async () => {
     const api = mockApi({
       "admin.me": me(["settings:read", "settings:write"]),

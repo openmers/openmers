@@ -16,6 +16,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { coverMediaOptions } from "../blog/postsForm"
+import { StoreIdentity } from "./StoreIdentity"
 
 type StoreSettings = { address: string; logoMediaId: string | null; logoUrl: string | null }
 
@@ -29,6 +30,7 @@ export function StoreSettingsPage() {
   return (
     <Container className="flex flex-col gap-4">
       <Heading level="h2">Store details</Heading>
+      <StoreIdentity />
       {/* Keyed by the server copy: an update reload restarts the form from saved values. */}
       <StoreSettingsForm key={JSON.stringify(query.data)} settings={query.data} />
     </Container>

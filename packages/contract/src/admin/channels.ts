@@ -7,6 +7,8 @@ import { agentTool } from "../shared/agentTool"
 const channelItemSchema = z.object({
   id: z.string(),
   code: z.string(),
+  /** The shop's name as buyers see it. */
+  statementName: z.string().nullable(),
   defaultCurrency: z.string(),
   currencies: z.array(z.string()),
   defaultLang: z.string(),
@@ -28,7 +30,6 @@ const domainSchema = z
   .regex(/^[A-Za-z0-9.-]+(:\d+)?\.?$/)
 
 const channelDetailSchema = channelItemSchema.extend({
-  statementName: z.string().nullable(),
   syncPrices: z.boolean(),
   langs: z.array(z.string()),
   timezone: z.string(),
@@ -72,7 +73,7 @@ export const adminChannelsUpdate = adminProcedure("channels:write")
   .meta(
     agentTool({
       risk: "write",
-      summary: "Update a channel's display name, default currency, languages and timezone.",
+      summary: "Update a channel's store name, default currency, languages and timezone.",
     }),
   )
   .input(channelUpdateInputSchema)

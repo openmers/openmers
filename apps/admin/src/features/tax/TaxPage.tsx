@@ -86,7 +86,6 @@ export function TaxPage() {
           Requires access to all channels.
         </Text>
       )}
-      <ExternalTaxSection />
       {categories.error ? (
         <Alert variant="error" className="mx-6">
           {toApiError(categories.error).message}
@@ -197,6 +196,7 @@ export function TaxPage() {
           </>
         )}
       </div>
+      <ExternalTaxSection />
 
       {editing ? (
         <TaxRateDialog

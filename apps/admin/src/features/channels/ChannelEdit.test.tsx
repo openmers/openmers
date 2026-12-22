@@ -65,7 +65,7 @@ describe("Channels settings", () => {
     const user = userEvent.setup()
     renderApp("/settings/channels/chn_main?embedded=1")
 
-    await user.type(await screen.findByLabelText("Display name"), "Acme Store")
+    await user.type(await screen.findByLabelText("Store name"), "Acme Store")
     const currency = await screen.findByLabelText("Default currency")
     await user.clear(currency)
     await user.type(currency, "eur")

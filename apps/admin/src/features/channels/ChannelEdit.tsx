@@ -32,7 +32,7 @@ import {
 type TextField = Exclude<ChannelField, "syncPrices">
 
 const fields: { name: TextField; label: string; hint?: string }[] = [
-  { name: "statementName", label: "Display name", hint: "Shown on the storefront when set" },
+  { name: "statementName", label: "Store name", hint: "Shown on the storefront and in e-mails" },
   { name: "defaultCurrency", label: "Default currency" },
   { name: "currencies", label: "Currencies", hint: "Comma separated, e.g. USD, EUR" },
   { name: "defaultLang", label: "Default language" },
@@ -42,7 +42,7 @@ const fields: { name: TextField; label: string; hint?: string }[] = [
 
 export function ChannelEdit({ id }: { id: string }) {
   const query = useQuery(rpc.admin.channels.get.queryOptions({ input: { id } }))
-  usePageTitle(query.data?.code ?? null)
+  usePageTitle(query.data ? (query.data.statementName ?? query.data.code) : null)
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
   if (!query.data) return <Skeleton className="h-48 w-full" />
   return (
@@ -87,7 +87,7 @@ function SettingsForm({ channel }: { channel: ChannelDetail }) {
     <Container>
       <form className="flex flex-col gap-3" onSubmit={submit} noValidate>
         <div className="flex items-center gap-2">
-          <Heading level="h1">{channel.code}</Heading>
+          <Heading level="h1">{channel.statementName ?? channel.code}</Heading>
           {channel.isDefault ? <Badge size="2xsmall">Default</Badge> : null}
         </div>
         {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}

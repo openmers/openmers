@@ -39,6 +39,7 @@ export function ChannelsPage() {
         <Table>
           <TableHeader>
             <TableRow>
+              <TableHeaderCell>Name</TableHeaderCell>
               <TableHeaderCell>Code</TableHeaderCell>
               <TableHeaderCell>Currency</TableHeaderCell>
               <TableHeaderCell>Language</TableHeaderCell>
@@ -53,7 +54,7 @@ export function ChannelsPage() {
                     params={{ channelId: channel.id }}
                     className="txt-compact-small-plus hover:underline"
                   >
-                    {channel.code}
+                    {channel.statementName ?? channel.code}
                   </Link>
                   {channel.isDefault ? (
                     <Badge size="2xsmall" className="ml-2">
@@ -61,6 +62,7 @@ export function ChannelsPage() {
                     </Badge>
                   ) : null}
                 </TableCell>
+                <TableCell>{channel.code}</TableCell>
                 <TableCell>{channel.defaultCurrency}</TableCell>
                 <TableCell>{channel.defaultLang}</TableCell>
               </TableRow>

@@ -6,7 +6,14 @@ import { renderApp } from "../../test/renderApp"
 afterEach(() => vi.unstubAllGlobals())
 
 const channels = () => [
-  { id: "chn_main", code: "main", defaultCurrency: "USD", defaultLang: "en", isDefault: true },
+  {
+    id: "chn_main",
+    code: "main",
+    statementName: "Acme Store",
+    defaultCurrency: "USD",
+    defaultLang: "en",
+    isDefault: true,
+  },
   { id: "chn_de", code: "de", defaultCurrency: "EUR", defaultLang: "de", isDefault: false },
 ]
 
@@ -15,8 +22,9 @@ describe("ChannelsPage", () => {
     mockApi({ "admin.me": me(["channels:read"]), "admin.channels.list": channels })
     renderApp("/settings/channels?embedded=1")
 
-    const link = await screen.findByRole("link", { name: "main" })
+    const link = await screen.findByRole("link", { name: "Acme Store" })
     expect(link).toHaveAttribute("href", expect.stringContaining("/settings/channels/chn_main"))
+    expect(screen.getByRole("cell", { name: "main" })).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "de" })).toBeInTheDocument()
     expect(screen.getByText("Default")).toBeInTheDocument()
     expect(screen.getByRole("cell", { name: "EUR" })).toBeInTheDocument()

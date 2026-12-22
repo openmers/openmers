@@ -13,6 +13,8 @@ export function ExternalTaxSection() {
 
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
   if (!query.data) return <Skeleton className="mx-6 h-16" />
+  // Only a server with a tax service has something to switch on.
+  if (!query.data.configured && !query.data.enabled) return null
 
   return (
     <div className="flex flex-col gap-2 px-6">
