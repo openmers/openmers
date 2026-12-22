@@ -6,6 +6,7 @@ import { type FieldDef, ProductFieldRow } from "./ProductFieldRow"
 import { ProductOptionsFields } from "./ProductOptionsFields"
 import { ProductSeoFields, ProductTranslationFields } from "./ProductTranslationFields"
 import type { FieldErrors, ProductField, ProductFormValues } from "./productFormState"
+import { newVariantsHint } from "./productOptionsForm"
 
 export const productFields: FieldDef[] = [
   { name: "robots", label: "Robots" },
@@ -110,6 +111,7 @@ export function ProductForm({
                   <ProductOptionsFields
                     rows={values.options}
                     error={errors.options}
+                    hint={newVariantsHint(values.options)}
                     onChange={(options) => onChange({ ...values, options })}
                   />
                 ) : null}

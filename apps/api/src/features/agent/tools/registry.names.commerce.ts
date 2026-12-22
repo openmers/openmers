@@ -84,6 +84,7 @@ export const COMMERCE_TOOL_NAMES = [
   "products_media_set",
   "products_related_get",
   "products_related_set",
+  "products_setOptions",
   "products_update",
   "products_upsertMany",
   "products_variants_changeUnitFactor",

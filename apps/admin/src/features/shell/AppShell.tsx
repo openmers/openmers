@@ -24,7 +24,7 @@ export function AppShell() {
       <Sidebar className="max-md:hidden" onSearch={openSearch} />
       {inSettings ? <SettingsNav className="max-md:hidden" /> : null}
       <div className="flex min-w-0 flex-1 overflow-hidden bg-card md:my-1 md:mr-1 md:rounded-2xl">
-        <main key={channel} className="min-w-0 flex-1 overflow-y-auto">
+        <main key={channel} className="relative min-w-0 flex-1 overflow-y-auto">
           <PageHeader embedded={embedded} menu={<MobileNav onSearch={openSearch} />} />
           <div className="p-2 pb-20 md:p-6">
             {inSettings ? (

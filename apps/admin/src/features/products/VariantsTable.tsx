@@ -15,19 +15,17 @@ import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { ChangeUnitFactorDialog } from "./ChangeUnitFactorDialog"
 import { DeleteVariantDialog } from "./DeleteVariantDialog"
+import { EditOptionsDialog } from "./EditOptionsDialog"
 import { type ProductDetail, variantLabel } from "./productFormState"
 import { VariantDialog } from "./VariantDialog"
 
 /** Variant list with add, edit, delete and the unit factor change; writes need `products:write`. */
 export function VariantsTable({
-  productId,
-  variants,
-  options,
+  product,
 }: {
-  productId: string
-  variants: ProductDetail["variants"]
-  options: ProductDetail["options"]
+  product: Pick<ProductDetail, "publicId" | "version" | "variants" | "options">
 }) {
+  const { publicId: productId, variants, options } = product
   const { can } = usePermissions()
   const canWrite = can("products:write")
   const categories = useQuery({
@@ -41,12 +39,15 @@ export function VariantsTable({
       <div className="flex items-center justify-between gap-3 px-6">
         <Heading level="h3">Variants</Heading>
         {canWrite ? (
-          <VariantDialog
-            productId={productId}
-            options={options}
-            taxCategories={taxCategories}
-            disabled={categories.isPending}
-          />
+          <div className="flex gap-2">
+            <EditOptionsDialog product={product} />
+            <VariantDialog
+              productId={productId}
+              options={options}
+              taxCategories={taxCategories}
+              disabled={categories.isPending}
+            />
+          </div>
         ) : null}
       </div>
       {categories.error ? (

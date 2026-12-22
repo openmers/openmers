@@ -5,6 +5,7 @@ import {
   duplicateProduct,
   getProduct,
   listProducts,
+  setProductOptions,
   updateProduct,
 } from "@openmers/core"
 import { Hono } from "hono"
@@ -23,6 +24,7 @@ const list = fromContract(contract.admin.products.list)
 const get = fromContract(contract.admin.products.get)
 const create = fromContract(contract.admin.products.create)
 const update = fromContract(contract.admin.products.update)
+const setOptions = fromContract(contract.admin.products.setOptions)
 const duplicate = fromContract(contract.admin.products.duplicate)
 const remove = fromContract(contract.admin.products.delete)
 
@@ -55,6 +57,16 @@ export const productsRoutes = new Hono<RpcEnv>()
     const scope = await productCondition(c.var.rpc)
     const created = await createProduct(c.var.rpc.ctx, c.req.valid("json"), scope)
     return c.json({ ok: true as const, ...created }, 200)
+  })
+  .post("/setOptions", setOptions.guard, setOptions.input, async (c) => {
+    const input = c.req.valid("json")
+    await assertProductAccess(
+      c.var.rpc,
+      contract.admin.products.setOptions,
+      "products",
+      input.publicId,
+    )
+    return c.json({ ok: true as const, ...(await setProductOptions(c.var.rpc.ctx, input)) }, 200)
   })
   .post("/update", update.guard, update.input, async (c) => {
     const input = c.req.valid("json")

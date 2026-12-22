@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { emptyProduct, toCreateInput, validate } from "./productFormState"
-import { optionsProblem, toOptions } from "./productOptionsForm"
+import { newVariantsHint, optionsProblem, toOptionRows, toOptions } from "./productOptionsForm"
 
 const form = (sku: string, options: { name: string; values: string }[]) => {
   const values = emptyProduct(["en"])
@@ -31,6 +31,28 @@ describe("product options form", () => {
     })
     expect(input.variants.map((variant) => variant.sku)).toEqual(["SH-SMALL-RED", "SH-LARGE-RED"])
     expect(validate(input, "create")).toEqual({})
+  })
+
+  it("keeps the codes of stored options and values through a rename and an addition", () => {
+    const stored = [
+      { code: "opt1", name: "Size", position: 0, values: [{ code: "sm", name: "S", position: 0 }] },
+    ]
+    const rows = toOptionRows(stored).map((row) => ({ ...row, name: "Fit", values: "S, XL" }))
+    expect(toOptions(rows, stored)).toEqual([
+      {
+        code: "opt1",
+        name: "Fit",
+        values: [
+          { code: "sm", name: "S" },
+          { code: "xl", name: "XL" },
+        ],
+      },
+    ])
+  })
+
+  it("announces the variants only once the rows are complete", () => {
+    expect(newVariantsHint([{ name: "Size", values: "" }])).toBeUndefined()
+    expect(newVariantsHint([{ name: "Size", values: "S,M" }])).toMatch("2 variants")
   })
 
   it("leaves the SKU to the server when none is typed", () => {

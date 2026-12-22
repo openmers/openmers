@@ -26,7 +26,7 @@ const translationSchema = z.object({
   seoDescription: z.string().max(500).nullish(),
 })
 
-const optionSchema = z.object({
+export const optionSchema = z.object({
   code: codeSchema,
   name: nameSchema,
   position: z.number().int().min(0).optional(),

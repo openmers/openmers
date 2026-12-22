@@ -53,6 +53,7 @@ export {
   type SetRelatedProductsInput,
   setRelatedProducts,
 } from "./products/related"
+export { type SetProductOptionsInput, setProductOptions } from "./products/setProductOptions"
 export { reindexJob } from "./products/statements"
 export {
   type AddVariantInput,

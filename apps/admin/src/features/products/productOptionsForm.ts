@@ -1,7 +1,12 @@
-import type { CreateInput } from "./productFormState"
+import type { CreateInput, ProductDetail } from "./productFormState"
 
 /** One option as typed: its name and the comma-separated values. */
-export type OptionValues = { name: string; values: string }
+export type OptionValues = {
+  name: string
+  values: string
+  /** Set for an option the product already has, so a new name renames it. */
+  code?: string
+}
 
 /** Priced and counted right after the create, so it stays within one price request. */
 export const MAX_NEW_VARIANTS = 100
@@ -12,17 +17,35 @@ type Combination = NonNullable<CreateInput["variants"][number]["optionValues"]>
 /** Stable key of a typed name; it lives in SKUs and URLs, the name is what shoppers read. */
 const codeOf = (name: string) => name.trim().toLocaleLowerCase("en").replace(/\s+/g, "-")
 
-/** Typed rows → contract options; blank rows and repeated values are dropped. */
-export function toOptions(rows: readonly OptionValues[]): Option[] {
+/** Stored options as editable rows. */
+export function toOptionRows(options: ProductDetail["options"]): OptionValues[] {
+  return options.map((option) => ({
+    code: option.code,
+    name: option.name,
+    values: option.values.map((value) => value.name).join(", "),
+  }))
+}
+
+/**
+ * Typed rows → contract options; blank rows and repeated values are dropped. A value that `stored`
+ * already has under that name keeps its code.
+ */
+export function toOptions(
+  rows: readonly OptionValues[],
+  stored: ProductDetail["options"] = [],
+): Option[] {
   return rows.flatMap((row) => {
+    const known = stored.find((option) => option.code === row.code)?.values ?? []
     const values = new Map<string, string>()
     for (const value of row.values.split(",")) {
-      if (value.trim() && !values.has(codeOf(value))) values.set(codeOf(value), value.trim())
+      const name = value.trim()
+      const code = known.find((item) => item.name === name)?.code ?? codeOf(name)
+      if (name && !values.has(code)) values.set(code, name)
     }
     if (!row.name.trim() && values.size === 0) return []
     return [
       {
-        code: codeOf(row.name),
+        code: row.code ?? codeOf(row.name),
         name: row.name.trim(),
         values: [...values].map(([code, name]) => ({ code, name })),
       },
@@ -54,4 +77,12 @@ export function optionsProblem(options: readonly Option[]): string | null {
   return count > MAX_NEW_VARIANTS
     ? `These options make ${count} variants; ${MAX_NEW_VARIANTS} is the most at once.`
     : null
+}
+
+/** What creating the product with these rows will do; undefined while the rows are not complete. */
+export function newVariantsHint(rows: readonly OptionValues[]): string | undefined {
+  const options = toOptions(rows)
+  if (options.length === 0 || optionsProblem(options)) return undefined
+  const count = combinations(options).length
+  return `${count} ${count === 1 ? "variant" : "variants"} will be created with the price and stock below.`
 }

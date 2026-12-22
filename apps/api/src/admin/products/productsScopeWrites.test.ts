@@ -83,6 +83,7 @@ describe("admin product writes under a products record policy", () => {
         json: { publicId: hidden, version: 0, patch: { robots: "noindex" } },
       }),
       products.duplicate.$post({ json: { publicId: hidden } }),
+      products.setOptions.$post({ json: { publicId: hidden, version: 0, options: [] } }),
       products.delete.$post({ json: { publicId: hidden, version: 0 } }),
       products.variants.create.$post({
         json: { productPublicId: hidden, variant: { sku: "HID-2", taxCategoryCode: "standard" } },

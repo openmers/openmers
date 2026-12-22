@@ -1,4 +1,5 @@
-import { screen } from "@testing-library/react"
+import { screen, waitFor } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { ApiFail, me, mockApi } from "../../test/http"
 import { renderApp } from "../../test/renderApp"
@@ -81,5 +82,43 @@ describe("VariantsTable tax categories", () => {
 
     expect(await screen.findByRole("button", { name: "Add variant" })).toBeDisabled()
     expect(screen.getByRole("button", { name: "Edit TS-S" })).toBeDisabled()
+  })
+})
+
+describe("EditOptionsDialog", () => {
+  it("adds an option, then saves the product form against the new version", async () => {
+    let current: unknown = product
+    const api = mockApi({
+      "admin.me": me(WRITE),
+      "admin.products.get": () => current,
+      "admin.products.setOptions": () => {
+        current = { ...product, version: 2 }
+        return { ok: true, publicId: "prod_1", version: 2, created: 1 }
+      },
+      "admin.products.update": () => ({ ok: true, publicId: "prod_1", version: 3 }),
+      "admin.tax.categories.list": () => ({ items: [{ code: "standard", name: "Standard" }] }),
+    })
+    const user = userEvent.setup()
+    renderApp("/products/prod_1?embedded=1")
+
+    await user.click(await screen.findByRole("button", { name: "Edit options" }))
+    await user.click(screen.getByRole("button", { name: "Add option" }))
+    await user.type(screen.getByLabelText("Option name"), "Size")
+    await user.click(screen.getByRole("button", { name: "Save options" }))
+    expect(screen.getByRole("alert")).toHaveTextContent("at least one value")
+    await user.type(screen.getByLabelText("Values, separated by commas"), "S, M")
+    await user.click(screen.getByRole("button", { name: "Save options" }))
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
+    expect(api.callsTo("admin.products.setOptions")[0]?.input).toMatchObject({
+      version: 1,
+      createMissing: true,
+      options: [{ code: "size", name: "Size", values: [{ code: "s" }, { code: "m" }] }],
+    })
+
+    await waitFor(() => expect(api.callsTo("admin.products.get").length).toBeGreaterThan(1))
+    await user.click(await screen.findByRole("button", { name: "Save" }))
+    await waitFor(() =>
+      expect(api.callsTo("admin.products.update")[0]?.input).toMatchObject({ version: 2 }),
+    )
   })
 })

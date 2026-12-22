@@ -1,19 +1,19 @@
 import { Button, Hint, IconButton, Input, Label } from "@openmers/ui"
 import { X } from "@openmers/ui/icons"
-import { combinations, type OptionValues, optionsProblem, toOptions } from "./productOptionsForm"
+import type { OptionValues } from "./productOptionsForm"
 
-/** Options of a new product (size, color); every combination of their values becomes a variant. */
+/** Editable option rows (size, color) with their values. */
 export function ProductOptionsFields({
   rows,
   error,
+  hint,
   onChange,
 }: {
   rows: OptionValues[]
   error?: string
+  hint?: string
   onChange: (rows: OptionValues[]) => void
 }) {
-  const options = toOptions(rows)
-  const count = options.length > 0 && !optionsProblem(options) ? combinations(options).length : 0
   const patch = (index: number, change: Partial<OptionValues>) =>
     onChange(rows.map((row, i) => (i === index ? { ...row, ...change } : row)))
 
@@ -58,11 +58,7 @@ export function ProductOptionsFields({
           {error}
         </Hint>
       ) : (
-        <Hint>
-          {count > 0
-            ? `${count} ${count === 1 ? "variant" : "variants"} will be created with the price and stock below.`
-            : "For a product sold in several sizes or colors."}
-        </Hint>
+        <Hint>{hint ?? "For a product sold in several sizes or colors."}</Hint>
       )}
       <Button
         type="button"

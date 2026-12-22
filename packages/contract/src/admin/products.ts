@@ -14,6 +14,7 @@ import {
 import { adminProductsDigital } from "./productDigital"
 import { productListItemSchema } from "./productListItem"
 import { adminProductsMedia } from "./productMedia"
+import { adminProductsSetOptions } from "./productOptions"
 import { adminProductsRelated } from "./productRelated"
 import {
   productCreateInputSchema,
@@ -221,6 +222,7 @@ export const adminProducts = {
   upsertMany: adminProductsUpsertMany,
   importCsv: adminProductsImportCsv,
   update: adminProductsUpdate,
+  setOptions: adminProductsSetOptions,
   duplicate: adminProductsDuplicate,
   delete: adminProductsDelete,
   deleteMany: adminProductsDeleteMany,

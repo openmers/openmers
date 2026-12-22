@@ -1,6 +1,6 @@
 import { Alert, Container, Heading, Skeleton, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { type ReactNode, useState } from "react"
+import { type ReactNode, useEffect, useState } from "react"
 import { rpc } from "../../lib/api"
 import { apiErrorCode, toApiError } from "../../lib/apiError"
 import { useShopLanguages } from "../../lib/languages"
@@ -43,11 +43,7 @@ export function ProductEdit({ id }: { id: string }) {
       <ProductImages productId={query.data.publicId} />
       <PriceStockCard variants={query.data.variants} />
       {/* Variant writes invalidate this query; the keyed form keeps its own state so edits survive. */}
-      <VariantsTable
-        productId={query.data.publicId}
-        variants={query.data.variants}
-        options={query.data.options}
-      />
+      <VariantsTable product={query.data} />
       {query.data.variants
         .filter((v) => v.fulfillmentType === "digital")
         .map((v) => (
@@ -72,6 +68,13 @@ function EditForm({ product, children }: { product: ProductDetail; children?: Re
   )
   const [errors, setErrors] = useState<FieldErrors>({})
   const [conflict, setConflict] = useState<ProductDetail | null>(null)
+
+  // An options change on this page raises the version without touching this form's fields.
+  useEffect(() => {
+    const fields = (item: ProductDetail) =>
+      JSON.stringify([toValues(item), item.facetValues, item.personalization])
+    if (product.version > base.version && fields(product) === fields(base)) setBase(product)
+  }, [product, base])
 
   const save = useMutation({
     mutationFn: (input: UpdateInput) => rpc.admin.products.update(input),
