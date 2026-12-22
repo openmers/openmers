@@ -18,16 +18,19 @@ import {
   setStoreAppEnabled,
 } from "@openmers/core"
 import { Hono } from "hono"
+import { rpcAdminRoutes } from "../../rpc"
 import { fromContract } from "../../rpc/adminRoute"
 import type { ApiContext } from "../../rpc/base"
 import type { RpcEnv } from "../../rpc/context"
 import { assertGlobalAppsWrite } from "../apps/globalWrite"
 import { draftProblems, pageOf } from "./compile"
+import { appGuide } from "./guide"
 import { runFunction } from "./runFunction"
 import { resultView, reviewView } from "./views"
 
 const shape = contract.admin.storeApps
 const list = fromContract(shape.list)
+const guide = fromContract(shape.guide.get)
 const menu = fromContract(shape.menu)
 const versions = fromContract(shape.versions)
 const setEnabled = fromContract(shape.setEnabled)
@@ -82,6 +85,9 @@ export const storeAppsRoutes = new Hono<RpcEnv>()
     const items = await listStoreApps(platform)
     return c.json({ available: platform.codeRunner !== undefined, items }, 200)
   })
+  .post("/guide/get", guide.guard, guide.input, (c) =>
+    c.json({ text: appGuide(rpcAdminRoutes) }, 200),
+  )
   .post("/menu", menu.guard, menu.input, async (c) => {
     const { platform, admin } = c.var.rpc
     const apps = platform.codeRunner ? await listStoreApps(platform) : []

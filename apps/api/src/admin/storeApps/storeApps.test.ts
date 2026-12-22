@@ -143,3 +143,31 @@ describe("admin.storeApps", () => {
     expect((await call("storeApps/setEnabled", { key: "gone", enabled: true })).status).toBe(404)
   })
 })
+
+describe("the guide for writing apps", () => {
+  it("lists built-in switches, events and calls from the code, and its example works", async () => {
+    const h = await harness()
+    const { text } = (await h.call("storeApps/guide/get")).body as { text: string }
+    expect(text).toContain("- reviews_settings_update:")
+    expect(text).toContain("- wishlist_settings_update:")
+    expect(text).toMatch(/- orders:read: .*orders\.list/)
+    expect(text).toMatch(/orders\.cancel\*/)
+    expect(text).not.toMatch(/apiKeys|admins\.|roles\./)
+
+    const example = text.slice(text.indexOf("## Example"), text.indexOf("## Built in"))
+    const part = (name: string, next?: string) =>
+      example.slice(
+        example.indexOf(`${name} `) + name.length + 1,
+        next ? example.indexOf(`\n${next} `) : undefined,
+      )
+    const files = {
+      "app.json": part("app.json", "add.js"),
+      "add.js": part("add.js", "list.js"),
+      "list.js": part("list.js", "page.tsx"),
+      "page.tsx": part("page.tsx"),
+    }
+    const { id } = (await h.call("storeApps/drafts/create", { key: "example" })).body
+    const written = await h.call("storeApps/drafts/files/write", { id, files: asList(files) })
+    expect(written.body.problems).toEqual([])
+  })
+})

@@ -67,6 +67,18 @@ export const adminStoreApps = {
     .meta(agentTool({ risk: "read", summary: "List the shop's own small apps and open drafts." }))
     .input(z.object({}))
     .output(z.object({ available: z.boolean(), items: z.array(appSchema) })),
+  guide: {
+    get: adminProcedure("apps:read")
+      .meta(
+        agentTool({
+          risk: "read",
+          summary:
+            "Read this first when the admin wants something the shop does not do yet: what is built in, and how to write a small app.",
+        }),
+      )
+      .input(z.object({}))
+      .output(z.object({ text: z.string() })),
+  },
   /** Live apps with a page that the signed-in admin may open. */
   menu: adminProcedure("session")
     .input(z.object({}))

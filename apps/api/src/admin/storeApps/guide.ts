@@ -1,0 +1,95 @@
+import { APP_PERMISSIONS, STORE_APP_EVENTS } from "@openmers/core"
+import { z } from "zod"
+import type { AdminRouteMeta } from "../../rpc/adminRoute"
+
+const RULES = `# Small apps of this shop
+
+First decide what is needed, and tell the admin which way you chose:
+1. Built in? Switch it on and set it up. Never rebuild it.
+2. Built in but something small is missing? Write an app with only that part; read the shop's data, do not copy it.
+3. Not there at all? Write a new app. Split a big wish into parts, one draft each.
+Look at storeApps_list first: a live app or an open draft may already do it.
+
+## Steps
+storeApps_drafts_create → storeApps_drafts_files_write (all files at once) → fix the "problems" it answers →
+storeApps_drafts_try for every function, with input like the real one → after three failed repairs stop and tell
+the admin what fails. Then give the link /settings/apps/drafts/<id>: only the admin can apply it. Never say it is
+live. End with what it does, what is missing and what you could not try.
+
+## Files (at most 50, 512 KB)
+app.json: { "name", "description", "permissions": [], "records": [], "functions": { "add": { "file": "add.js" } },
+  "page": { "file": "page.tsx" }, "events": [{ "on": "order.placed", "run": "add" }],
+  "schedules": [{ "cron": "0 9 * * *", "run": "add" }] }
+Ask only for the permissions the calls need. Schedules use the shop's own time zone; five minutes is the finest step.
+
+Functions are plain .js modules: export default async (input, { store, log }) => output. At most 10 seconds, no network,
+no npm packages, no files or variables. await store(call, input) is the only way out; it throws what went wrong.
+- An event or schedule passes { id, event, data }; data holds public ids, e.g. { order: "ord_..." }. A run can come
+  twice: use data's id as the record key, so the second one changes nothing.
+- records.get { type, key }, records.list { type, prefix?, after?, limit? }, records.put { type, key, data, expiresAt? },
+  records.remove { type, key }. get answers null or { key, data, version, expiresAt }; list an array of those.
+- records.claim { type, key, data, expiresAt? } takes a free key for one caller only and fails with "taken" for the
+  others: use it for slots, seats and numbers. records.update { type, key, data, ifVersion } fails when the record
+  changed since you read it: use it for balances and counters, then read again and retry.
+- In a draft the shop can only be read; calls that change it work once the app is applied.
+
+The page is a .tsx file, its default export is a React 19 component. It may import react, @openmers/ui,
+@openmers/ui/icons, @openmers/app and its own files. const { shop } from "@openmers/app": await shop.run("add", input)
+runs a function. The page has no network, cookies or storage. Build it from @openmers/ui (Container, Heading, Text,
+Button, Input, Label, Textarea, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Switch, Checkbox, Table,
+TableHeader, TableRow, TableHeaderCell, TableBody, TableCell, StatusBadge color="green|orange|red|grey", Badge, Alert
+variant="error|success|warning|info", Tabs, toast.success) and Tailwind layout classes (flex, grid, gap-4, p-4 ...).
+Show loading, empty and error states, in the admin's language.
+
+## Example
+app.json { "name": "Depot notes", "description": "A packing note for every new order.", "permissions": ["orders:read"],
+  "records": ["note"], "functions": { "add": { "file": "add.js" }, "list": { "file": "list.js" } },
+  "page": { "file": "page.tsx" }, "events": [{ "on": "order.placed", "run": "add" }] }
+add.js export default async ({ data }, { store }) => {
+  const order = await store("orders.get", { id: data.order })
+  await store("records.put", { type: "note", key: data.order, data: { number: order.number } })
+}
+list.js export default (input, { store }) => store("records.list", { type: "note" })
+page.tsx import { shop } from "@openmers/app"
+import { Container, Heading, Text } from "@openmers/ui"
+import { useEffect, useState } from "react"
+type Note = { key: string; data: { number: string } }
+export default function Page() {
+  const [notes, setNotes] = useState<Note[] | null>(null)
+  useEffect(() => { shop.run("list").then((all) => setNotes(all as Note[])) }, [])
+  return (
+    <Container className="flex flex-col gap-3">
+      <Heading level="h1">Depot notes</Heading>
+      {notes?.length === 0 ? <Text>No orders yet.</Text> : null}
+      {notes?.map((note) => <Text key={note.key}>Pack order {note.data.number}</Text>)}
+    </Container>
+  )
+}`
+
+const hasSwitch = (input: unknown) =>
+  input instanceof z.ZodObject && Object.hasOwn(input.shape, "enabled")
+
+/** How to write an app for this shop. Calls, events and built-in features are read from the code. */
+export function appGuide(routes: ReadonlyMap<string, AdminRouteMeta>): string {
+  const calls = new Map<string, string[]>()
+  const builtIn: string[] = []
+  for (const [route, { access, agentTool, input }] of routes) {
+    if (!agentTool) continue
+    const path = route.replace("POST /admin/", "").split("/")
+    const name = path.join(".")
+    if (path[0] !== "storeApps" && path[0] !== "agents" && hasSwitch(input)) {
+      builtIn.push(`- ${agentTool.name ?? path.join("_")}: ${agentTool.summary}`)
+    }
+    if (!APP_PERMISSIONS.includes(access as (typeof APP_PERMISSIONS)[number])) continue
+    const list = calls.get(access) ?? []
+    calls.set(access, [...list, agentTool.risk === "read" ? name : `${name}*`])
+  }
+  return [
+    RULES,
+    `## Built in, with a switch\n${builtIn.join("\n")}`,
+    `## Events\n${STORE_APP_EVENTS.join(", ")}`,
+    "## Shop calls by permission (* changes the shop)",
+    "Input and output are those of the agent tool for the same call: load its area to see the fields.",
+    ...[...calls].map(([permission, names]) => `- ${permission}: ${names.join(", ")}`),
+  ].join("\n")
+}
