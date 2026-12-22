@@ -1,5 +1,6 @@
 import { accountAddressPath } from "./accountRoutes"
 import type { ShopClient } from "./api"
+import { countryOptions } from "./countries"
 import { ownValue } from "./ownValue"
 
 // Presentation model, form parsing and redirect messages for the JS-free address book. No I/O and no
@@ -121,16 +122,17 @@ export type AddressRowModel = {
   isDefaultBilling: boolean
 }
 
-function addressLines(item: AddressItem): string[] {
-  const cityLine = [item.postalCode, item.city, item.region, item.district]
+function addressLines(item: AddressItem, lang: string): string[] {
+  const cityLine = [item.postalCode, item.city, item.region]
     .filter((part): part is string => Boolean(part))
     .join(", ")
   return [
     item.company,
     item.addressLine1,
     item.addressLine2,
+    item.district,
     cityLine,
-    item.country,
+    countryOptions(lang, [item.country])[0]?.name ?? null,
     item.phone,
   ].filter((line): line is string => Boolean(line && line.trim().length > 0))
 }
@@ -146,7 +148,7 @@ export function toAddressRows(
       id: item.id,
       editPath: accountAddressPath(lang, defaultLang, item.id),
       title: item.label || name || item.addressLine1,
-      lines: addressLines(item),
+      lines: addressLines(item, lang),
       isDefaultShipping: item.isDefaultShipping,
       isDefaultBilling: item.isDefaultBilling,
     }

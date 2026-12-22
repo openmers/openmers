@@ -55,7 +55,8 @@ export function addressTextLines(
     a.company,
     a.addressLine1,
     a.addressLine2,
-    [a.postalCode, a.city, a.region, a.district].filter(Boolean).join(" "),
+    a.district,
+    [a.postalCode, a.city, a.region].filter(Boolean).join(" "),
     country,
     a.phone,
   ]

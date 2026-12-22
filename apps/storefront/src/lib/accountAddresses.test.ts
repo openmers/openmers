@@ -45,6 +45,10 @@ describe("address view model", () => {
     expect(rows[0]?.isDefaultBilling).toBe(false)
     expect(rows[0]?.lines).toContain("1 Main St")
     expect(rows[0]?.lines).toContain("W1, London, Greater London")
+    const turkish = { ...ITEM, country: "TR", district: "Kadıköy" }
+    const lines = toAddressRows([turkish], "tr", "tr")[0]?.lines ?? []
+    expect(lines).toContain("Türkiye")
+    expect(lines.indexOf("Kadıköy")).toBeLessThan(lines.indexOf("W1, London, Greater London"))
   })
 
   it("falls back to the name, then to the street line, for the title", () => {

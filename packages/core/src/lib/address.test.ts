@@ -33,6 +33,8 @@ describe("addressTextLines", () => {
   it("prints the known fields and names the country in the asked language", () => {
     const address = { firstName: "Ada", addressLine1: "Main 1", city: "Bonn", country: "DE", x: 1 }
     expect(addressTextLines(address)).toEqual(["Ada", "Main 1", "Bonn", "DE"])
+    const district = { district: "Kadıköy", postalCode: "34710", city: "İstanbul" }
+    expect(addressTextLines(district)).toEqual(["Kadıköy", "34710 İstanbul"])
     expect(addressTextLines(address, "tr").at(-1)).toBe("Almanya")
     expect(addressTextLines({ country: "Germany" }, "tr")).toEqual(["Germany"])
     expect(addressTextLines(null, "tr")).toEqual([])
