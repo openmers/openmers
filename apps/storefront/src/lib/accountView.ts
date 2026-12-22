@@ -32,6 +32,8 @@ export type AccountProps = {
   forgotPath: string
   resetPath: string
   verifyPath: string
+  /** The page depends on an e-mail the shop cannot send. */
+  needsEmail: boolean
   statusMessage: string | null
   errorMessage: string | null
   /** Only rendered on the reset and verify pages (a hidden form field). */

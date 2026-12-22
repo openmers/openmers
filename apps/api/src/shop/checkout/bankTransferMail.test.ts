@@ -30,7 +30,7 @@ it("mails the bank details once when a checkout waits for a transfer, not for ca
   expect(JSON.parse(mails())).toMatchObject([
     {
       recipient: "guest@example.com",
-      data: { reference: reservation, iban: "DE89370400440532013000", amount: "$10.00" },
+      data: { reference: reservation.slice(4), iban: "DE89370400440532013000", amount: "$10.00" },
     },
   ])
   // the reserved items must not be bought a second time from the same cart
@@ -69,7 +69,7 @@ it("tells the merchant that a transfer is expected, unless it is already confirm
   expect(mails()).toMatchObject([
     {
       recipient: "owner@example.com",
-      data: { amount: "$10.00", reference: json.reservation },
+      data: { amount: "$10.00", reference: json.reservation.slice(4) },
     },
   ])
 })

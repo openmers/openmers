@@ -30,6 +30,7 @@ import type { AmendmentAddition } from "./amendment"
 import { OrderAddressFields, readOrderAddress } from "./OrderAddressFields"
 import { isCompanyBlocked, OrderCompanySelect } from "./OrderCompanySelect"
 import { OrderCustomerPicker, type PickedCustomer } from "./OrderCustomerPicker"
+import { reference } from "./PendingTransfersCard"
 
 const NONE = "none"
 
@@ -79,7 +80,9 @@ export function OrderCreateDialog() {
         void navigate({ to: "/orders/$orderId", params: { orderId: result.order.id } })
       } else {
         const total = formatMoney(result.totals.gross, result.totals.currency)
-        toast.success(`Awaiting bank transfer of ${total}, reference ${result.reservation}`)
+        toast.success(
+          `Awaiting bank transfer of ${total}, reference ${reference(result.reservation)}`,
+        )
       }
     },
   })

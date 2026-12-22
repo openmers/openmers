@@ -4,11 +4,17 @@ import { type AccountPageContext, handleAccountPage } from "./accountPage"
 import type { AccountKind } from "./accountRoutes"
 
 const api = vi.hoisted(() => ({ account: { me: vi.fn(), exportData: vi.fn() } }))
+const info = vi.hoisted(() => ({
+  code: "main",
+  defaultLang: "en",
+  langs: ["en", "tr"],
+  sendsEmail: true,
+}))
 const run = vi.hoisted(() => ({ signIn: vi.fn(), reset: vi.fn(), signOut: vi.fn() }))
 
 vi.mock("./api", () => ({
   createShopApi: () => api,
-  getChannelInfo: async () => ({ code: "main", defaultLang: "en", langs: ["en", "tr"] }),
+  getChannelInfo: async () => info,
 }))
 vi.mock("./accountSignIn", () => ({ runSignIn: run.signIn }))
 vi.mock("./account", async (importOriginal) => ({
@@ -121,6 +127,21 @@ describe("handleAccountPage GET", () => {
     if (!("view" in signedOut.result) || signedOut.result.view !== "account") throw new Error("x")
     expect(signedOut.result.props.statusMessage).toBe("You have been signed out.")
     expect(signedOut.result.props.errorMessage).toBeNull()
+  })
+
+  it("closes sign-up and password reset, not sign-in, while the shop cannot send e-mail", async () => {
+    info.sendsEmail = false
+    const closed = async (kind: AccountKind) => {
+      const { result } = await page(kind)
+      return "props" in result && result.props.needsEmail
+    }
+    expect([await closed("signUp"), await closed("forgot"), await closed("signIn")]).toEqual([
+      true,
+      true,
+      false,
+    ])
+    info.sendsEmail = true
+    expect(await closed("signUp")).toBe(false)
   })
 
   it("redirects an unauthenticated overview visitor to sign-in", async () => {

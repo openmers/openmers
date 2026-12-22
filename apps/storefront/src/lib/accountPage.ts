@@ -200,6 +200,7 @@ export async function handleAccountPage(
     description: accountTitle(kind),
     kind,
     ...paths(lang, defaultLang),
+    needsEmail: info.sendsEmail === false && (kind === "signUp" || kind === "forgot"),
     statusMessage: accountStatusMessage(Astro.url.searchParams.get("status")),
     errorMessage:
       accountErrorMessage(Astro.url.searchParams.get("error")) ??

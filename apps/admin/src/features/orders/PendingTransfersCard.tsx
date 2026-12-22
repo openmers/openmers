@@ -32,6 +32,9 @@ type PendingTransfer = {
   expires: number
 }
 
+/** What the customer writes on the transfer: the reservation id without its prefix. */
+export const reference = (reservation: string) => reservation.replace(/^rsv_/, "")
+
 /** Bank-transfer reservations waiting for money; only a manual transfer can be confirmed here. */
 export function PendingTransfersCard() {
   const { can } = usePermissions()
@@ -81,7 +84,7 @@ export function PendingTransfersCard() {
                 </Link>
               ) : (
                 <Text size="small" weight="plus">
-                  {item.id}
+                  {reference(item.id)}
                 </Text>
               )}
               <Text size="small" className="text-muted-foreground">
@@ -116,7 +119,7 @@ export function PendingTransfersCard() {
             </FocusModalHeader>
             <FocusModalBody>
               <FocusModalDescription>
-                Mark {selected.id} as received and settle its reservation into an order.
+                Mark {reference(selected.id)} as received and settle its reservation into an order.
               </FocusModalDescription>
               {error ? (
                 <Alert variant="error" className="mt-3">

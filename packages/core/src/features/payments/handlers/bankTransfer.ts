@@ -33,8 +33,8 @@ export const bankTransfer: PaymentHandler = {
         accountName: a.accountName,
         iban: a.iban,
         bankName: a.bankName ?? null,
-        // the customer writes this on the transfer so the admin can match it
-        reference: target.publicId,
+        // The customer writes this on the transfer so the admin can match it; banks refuse "_".
+        reference: target.publicId.replace(/^[a-z]+_/, ""),
         amount: target.amount,
         currency: target.currency,
         expiresAt: ctx.now + a.expiresInHours * 3_600_000,

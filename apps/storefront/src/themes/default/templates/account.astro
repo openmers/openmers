@@ -28,6 +28,7 @@ const {
   forgotPath,
   resetPath,
   verifyPath,
+  needsEmail,
   statusMessage,
   errorMessage,
   token,
@@ -147,7 +148,15 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
   }
 
   {
-    kind === "signUp" && statusMessage && (
+    needsEmail && (
+      <p class="mb-6 max-w-sm text-sm text-muted-foreground">
+        {t("This shop cannot send e-mail yet, so accounts cannot be opened or recovered. You can order without an account.")}
+      </p>
+    )
+  }
+
+  {
+    kind === "signUp" && (statusMessage || needsEmail) && (
       <a href={signInPath} class={linkClass}>
         {t("Back to sign in")}
       </a>
@@ -155,13 +164,13 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
   }
 
   {
-    kind === "signUp" && !statusMessage && (
+    kind === "signUp" && !statusMessage && !needsEmail && (
       <AccountSignUp signUpPath={signUpPath} signInPath={signInPath} />
     )
   }
 
   {
-    kind === "forgot" && (
+    kind === "forgot" && !needsEmail && (
       <form method="post" action={forgotPath} class="flex max-w-sm flex-col gap-3">
         <label for="email" class="txt-compact-small text-muted-foreground">
           {t("Email")}

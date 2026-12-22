@@ -66,7 +66,7 @@ describe("admin manual orders", () => {
     expect(first.status).toBe(200)
     expect(first.json.order).toBeNull()
     expect(first.json.totals).toEqual({ currency: "USD", gross: 2000 })
-    expect(first.json.instructions.reference).toBe(first.json.reservation)
+    expect(first.json.instructions.reference).toBe(first.json.reservation.slice(4))
     const again = await a.call("admin/orders/create", body(h, id))
     expect(again.json).toEqual(first.json)
     expect(h.one<number>("SELECT count(*) FROM checkout_reservations")).toBe(1)

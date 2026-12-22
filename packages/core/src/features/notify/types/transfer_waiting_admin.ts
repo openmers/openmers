@@ -46,7 +46,7 @@ const tr = {
 export const transferWaitingAdminSample: TransferWaitingAdminData = {
   customerName: "Ada Lovelace",
   amount: "$45.00",
-  reference: "rsv_SAMPLE1001",
+  reference: "SAMPLE1001",
   payBy: "January 4, 2027 at 12:00 PM",
   link: "https://example.com/admin/orders",
 }

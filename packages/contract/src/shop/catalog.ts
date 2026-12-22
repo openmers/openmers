@@ -109,6 +109,8 @@ export const shopCatalog = {
       /** IANA time zone the shop shows dates in. */
       timezone: z.string(),
       themeVars: z.record(z.string(), z.string()).optional(),
+      /** Without an e-mail service a new account cannot be confirmed, nor a password reset. */
+      sendsEmail: z.boolean(),
     }),
   ),
   list: procedure.input(z.object({ ...filters, sort, cursor, limit })).output(shopCatalogPage),

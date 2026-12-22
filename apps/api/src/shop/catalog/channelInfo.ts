@@ -44,6 +44,7 @@ export const channelInfoRoute = new Hono<RpcEnv>().get(
         checkoutFields: await getCheckoutFields(platform.db, channel.id),
         timezone: channel.timezone,
         themeVars: themeSettingsToCssVars(theme.settings.published),
+        sendsEmail: Boolean(c.var.rpc.notify?.email),
       }),
       200,
     )

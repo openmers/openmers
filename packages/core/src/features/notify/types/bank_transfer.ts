@@ -99,7 +99,7 @@ export const bankTransferSample: BankTransferData = {
   amount: "$45.00",
   accountName: "Sample Store",
   iban: "DE89370400440532013000",
-  reference: "rsv_SAMPLE1001",
+  reference: "SAMPLE1001",
   payBy: "January 4, 2027 at 12:00 PM",
 }
 

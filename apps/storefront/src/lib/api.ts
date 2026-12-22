@@ -18,6 +18,7 @@ export type ChannelInfo = {
   checkoutFields?: CheckoutFields
   timezone?: string
   themeVars?: Record<string, string>
+  sendsEmail?: boolean
 }
 
 /**
