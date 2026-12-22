@@ -1,22 +1,13 @@
 import { defineMiddleware } from "astro:middleware"
-import { RpcError } from "@openmers/contract/client"
 import { adminOrigin } from "./lib/adminOrigin"
 import { needsNoStore } from "./lib/cacheHeader"
 import { isCrossSiteRequest } from "./lib/csrfGuard"
 import { primaryLocation } from "./lib/domainRedirect"
+import { errorAnswer } from "./lib/errorAnswer"
 import { localPath, marketCookieHeader, pathInMarket, resolveMarket } from "./lib/market"
 import { requestClient, requestHost, requestMarket } from "./lib/requestHost"
 import { applyBaseSecurityHeaders } from "./lib/securityHeader"
 import { visitorFrom } from "./lib/visitor"
-
-// Without this a rate limited render surfaces as "page not found".
-function tooManyRequests(error: unknown): Response {
-  if (!(error instanceof RpcError) || error.code !== "RATE_LIMITED") throw error
-  return new Response("Too many requests, please try again in a minute.", {
-    status: 429,
-    headers: { "content-type": "text/plain; charset=utf-8", "retry-after": "60" },
-  })
-}
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const { request } = context
@@ -42,10 +33,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const response = await requestClient
     .run(client, () =>
       requestHost.run(host, async () => {
-        const { info, market } = await resolveMarket(request).catch(() => ({
-          info: null,
-          market: null,
-        }))
+        const { info, market } = await resolveMarket(request)
         const url = new URL(request.url)
         const pickedId = url.searchParams.get("om_market")
         const picked = (info?.markets ?? []).find((item) => item.id === pickedId) ?? null
@@ -62,7 +50,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
         )
       }),
     )
-    .catch(tooManyRequests)
+    .catch(errorAnswer)
   for (const cookie of client.responseCookies ?? []) response.headers.append("set-cookie", cookie)
   if (needsNoStore(request, response)) response.headers.set("cache-control", "private, no-store")
   applyBaseSecurityHeaders(request, response)

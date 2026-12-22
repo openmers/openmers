@@ -44,17 +44,9 @@ export async function openShop(shop: RunningShop, outside: Outside) {
     store: { country: "DE", currency: "EUR", lang: "en", timezone: "Europe/Berlin" },
   })
   await admin.must("admin/auth/login", owner)
-  const location = await admin.must("admin/stock/locations/create", {
-    name: "Warehouse",
-    countryCode: "DE",
-    channelPriority: 0,
-  })
-  const list = await admin.must("admin/priceLists/create", {
-    name: "Base",
-    currency: "EUR",
-    type: "base",
-    includesTax: true,
-  })
+  // setup made the warehouse and the base price list
+  const [location] = (await admin.must("admin/stock/locations/list")) as unknown as Json[]
+  const [list] = (await admin.must("admin/priceLists/list")) as unknown as Json[]
   const shipping = await admin.must("admin/shippingMethods/create", {
     name: "Parcel",
     calculatorCode: "flat",
@@ -88,12 +80,12 @@ export async function openShop(shop: RunningShop, outside: Outside) {
       const { variants } = await admin.must("admin/products/get", { publicId })
       const variantPublicId = variants[0].publicId as string
       await admin.must("admin/prices/set", {
-        priceListPublicId: list.publicId,
+        priceListPublicId: list?.publicId,
         items: [{ variantPublicId, amount: 4000 }],
       })
       await admin.must("admin/stock/levels/adjust", {
         variantPublicId,
-        locationPublicId: location.publicId,
+        locationPublicId: location?.publicId,
         delta: stock,
       })
       return variantPublicId

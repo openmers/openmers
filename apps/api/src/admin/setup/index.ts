@@ -1,6 +1,8 @@
 import { contract, RpcError } from "@openmers/contract"
 import {
   createFirstAdmin,
+  createLocation,
+  createPriceList,
   pricesIncludeTaxDefault,
   seedTaxPreset,
   taxPresetCountries,
@@ -18,7 +20,7 @@ const taxCountries = guardOf(contract.admin.setup.taxCountries)
  * First-run setup (`/rpc/admin/setup/*`, public; the setup gate closes both after setup).
  * `create`: the call that loses the race gets `SETUP_DONE`. The password is hashed with Better Auth's
  * hasher (login uses the same verifier); core only ever sees the hash. With `store`, the default
- * channel then gets the chosen currency, language and timezone; the tax preset joins the same write.
+ * channel then gets the chosen currency, language and timezone; the tax preset joins the same write. A base price list and a warehouse follow.
  */
 export const setupRoutes = new Hono<RpcEnv>()
   .post("/create", create.guard, create.input, async (c) => {
@@ -40,6 +42,7 @@ export const setupRoutes = new Hono<RpcEnv>()
     const channel = context.snapshot.channels.find((ch) => ch.isDefault)
     if (input.store && channel) {
       const { currency, lang, timezone } = input.store
+      const pricesIncludeTax = input.store.pricesIncludeTax ?? pricesIncludeTaxDefault(country)
       await updateChannel(
         context.platform,
         channel.id,
@@ -49,12 +52,20 @@ export const setupRoutes = new Hono<RpcEnv>()
           defaultLang: lang,
           langs: [lang],
           timezone,
-          pricesIncludeTax: input.store.pricesIncludeTax ?? pricesIncludeTaxDefault(country),
+          pricesIncludeTax,
         },
         context.now,
         undefined,
         taxStatements,
       )
+      // A product needs a price list and a warehouse before it can be sold.
+      await createPriceList(context.ctx, {
+        name: "Base",
+        currency,
+        type: "base",
+        includesTax: pricesIncludeTax,
+      })
+      await createLocation(context.ctx, { name: "Warehouse", countryCode: country || null })
       context.invalidateChannels()
     } else if (taxStatements.length > 0) {
       // No store step: still seed the fallback category so product creation works.

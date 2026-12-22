@@ -19,3 +19,6 @@ graphify-out
 
 # Local storage driver output
 apps/api/data/
+
+# Database and uploads of `pnpm start`
+/data/

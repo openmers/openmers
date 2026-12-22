@@ -1,4 +1,5 @@
 import { type ChannelInfo, createShopApi, getChannelInfo } from "./api"
+import { isUnknownShop } from "./errorAnswer"
 import { type Alternate, buildPath, parsePath } from "./routes"
 
 export const MARKET_COOKIE = "om_market"
@@ -32,7 +33,10 @@ export async function resolveMarket(request: Request): Promise<{
   info: ChannelInfo | null
   market: MarketInfo | null
 }> {
-  const info = await getChannelInfo(createShopApi()).catch(() => null)
+  const info = await getChannelInfo(createShopApi()).catch((error) => {
+    if (isUnknownShop(error)) throw error
+    return null
+  })
   return { info, market: activeMarket(info, marketCookie(request)) }
 }
 

@@ -72,6 +72,15 @@ describe("admin.setup.create store step", () => {
     })
     const cached = (await h.channels.get(NOW)).channels.find((c) => c.isDefault)
     expect(cached?.defaultCurrency).toBe("TRY")
+
+    const cookie = cookieOf(await h.login())
+    const list = async (path: string) => (await h.callPath(path, {}, cookie)).json()
+    expect(await list("priceLists/list")).toMatchObject([
+      { name: "Base", currency: "TRY", type: "base", includesTax: true },
+    ])
+    expect(await list("stock/locations/list")).toMatchObject([
+      { name: "Warehouse", countryCode: "TR", channelPriority: 0 },
+    ])
   })
 
   it("writes the TR preset with its zone and rates", async () => {

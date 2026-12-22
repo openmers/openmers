@@ -9,6 +9,7 @@
     "build:cloudflare": "sh scripts/build-cloudflare.sh",
     "bundle-size": "sh scripts/bundle-size.sh",
     "check:bundle": "sh scripts/bundle-size.sh",
+    "start": "node scripts/start.mjs",
     "test": "vitest run --passWithNoTests",
     "lint": "biome check .",
     "format": "biome check --write .",
