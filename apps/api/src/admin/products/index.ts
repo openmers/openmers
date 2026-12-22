@@ -15,6 +15,7 @@ import { assertProductAccess, productCondition } from "./access"
 import { bulkRoutes } from "./bulk"
 import { digitalRoutes } from "./digital"
 import { importRoutes } from "./importCsv"
+import { productMediaRoutes } from "./media"
 import { relatedRoutes } from "./related"
 import { variantsRoutes } from "./variants"
 
@@ -76,6 +77,7 @@ export const productsRoutes = new Hono<RpcEnv>()
   })
   .route("/variants", variantsRoutes)
   .route("/related", relatedRoutes)
+  .route("/media", productMediaRoutes)
   .route("/digital", digitalRoutes)
   .route("/", importRoutes)
   .route("/", bulkRoutes)

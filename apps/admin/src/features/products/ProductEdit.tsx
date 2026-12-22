@@ -12,7 +12,9 @@ import { DuplicateProductButton } from "./DuplicateProductButton"
 import { FacetValuesField } from "./FacetValuesField"
 import { useFacetValueOptions } from "./facetValueOptions"
 import { PersonalizationFields } from "./PersonalizationFields"
+import { PriceStockCard } from "./PriceStockCard"
 import { ProductForm } from "./ProductForm"
+import { ProductImages } from "./ProductImages"
 import { ProductRelated } from "./ProductRelated"
 import {
   type PersonalizationValues,
@@ -37,6 +39,8 @@ export function ProductEdit({ id }: { id: string }) {
   return (
     /* Keyed so opening a copy (same route, new id) resets the form state. */
     <EditForm key={query.data.publicId} product={query.data}>
+      <ProductImages productId={query.data.publicId} />
+      <PriceStockCard variants={query.data.variants} />
       {/* Variant writes invalidate this query; the keyed form keeps its own state so edits survive. */}
       <VariantsTable
         productId={query.data.publicId}
@@ -144,6 +148,7 @@ function EditForm({ product, children }: { product: ProductDetail; children?: Re
       }
       mainExtra={
         <>
+          {children}
           <Container>
             <PersonalizationFields
               value={personalization}
@@ -161,7 +166,6 @@ function EditForm({ product, children }: { product: ProductDetail; children?: Re
             />
           </Container>
           <ProductRelated productId={product.publicId} canWrite={canSave} />
-          {children}
         </>
       }
     />

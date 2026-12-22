@@ -40,6 +40,9 @@ export type ProductFormValues = {
   /** Create only: the first variant (a product needs at least one). */
   sku: string
   taxCategoryCode: string
+  /** Create only: written after the product exists (`priceStock.ts`); blank = set later. */
+  price: string
+  quantity: string
 }
 export type ProductField = keyof ProductFormValues
 export type FieldErrors = Partial<Record<ProductField | "form" | "personalization", string>>
@@ -59,6 +62,8 @@ export function emptyProduct(languages: readonly string[]): ProductFormValues {
     status: "draft",
     sku: "",
     taxCategoryCode: "standard",
+    price: "",
+    quantity: "",
   }
 }
 
@@ -99,6 +104,8 @@ export function toValues(
     status: product.status,
     sku: "",
     taxCategoryCode: "standard",
+    price: "",
+    quantity: "",
   }
 }
 

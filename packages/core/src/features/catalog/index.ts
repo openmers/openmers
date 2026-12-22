@@ -26,6 +26,11 @@ export { createProduct } from "./products/createProduct"
 export { deleteProduct } from "./products/deleteProduct"
 export { duplicateProduct } from "./products/duplicateProduct"
 export {
+  getProductMedia,
+  type ProductMediaItem,
+  setProductMedia,
+} from "./products/productMedia"
+export {
   getProduct,
   type ProductDetail,
   type ProductFacetValueDetail,

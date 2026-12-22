@@ -79,6 +79,8 @@ export const COMMERCE_TOOL_NAMES = [
   "products_get",
   "products_importCsv",
   "products_list",
+  "products_media_get",
+  "products_media_set",
   "products_related_get",
   "products_related_set",
   "products_update",

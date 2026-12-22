@@ -10,6 +10,8 @@ export const productFields: FieldDef[] = [
   { name: "status", label: "Status", status: true },
   { name: "sku", label: "SKU", createOnly: true },
   { name: "taxCategoryCode", label: "Tax category", createOnly: true },
+  { name: "price", label: "Price", createOnly: true },
+  { name: "quantity", label: "In stock", createOnly: true },
 ]
 
 const SEO_FIELDS = new Set<ProductField>(["robots"])
@@ -28,6 +30,8 @@ export function ProductForm({
   header,
   mainExtra,
   asideExtra,
+  priceCurrency,
+  hasStock = false,
 }: {
   mode: "create" | "edit"
   values: ProductFormValues
@@ -45,6 +49,10 @@ export function ProductForm({
   mainExtra?: ReactNode
   /** Right-column cards below Status and SEO. */
   asideExtra?: ReactNode
+  /** Create: currency of the base price list; without one there is no price field. */
+  priceCurrency?: string
+  /** Create: whether there is a warehouse to put stock in. */
+  hasStock?: boolean
 }) {
   const [lang, setLang] = useState(values.translations[0]?.lang ?? "en")
 
@@ -53,7 +61,13 @@ export function ProductForm({
     onSubmit()
   }
 
-  const shown = productFields.filter((field) => mode === "create" || !field.createOnly)
+  const shown = productFields
+    .filter((field) => mode === "create" || !field.createOnly)
+    .filter((field) => field.name !== "price" || priceCurrency)
+    .filter((field) => field.name !== "quantity" || hasStock)
+    .map((field) =>
+      field.name === "price" ? { ...field, label: `Price (${priceCurrency})` } : field,
+    )
   const statusField = shown.find((field) => field.status)
   const seoFields = shown.filter((field) => SEO_FIELDS.has(field.name))
   const mainFields = shown.filter((field) => !field.status && !SEO_FIELDS.has(field.name))

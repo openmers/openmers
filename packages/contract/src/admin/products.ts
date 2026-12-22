@@ -12,6 +12,7 @@ import {
   productImportRowSchema,
 } from "./productBulk"
 import { adminProductsDigital } from "./productDigital"
+import { adminProductsMedia } from "./productMedia"
 import { adminProductsRelated } from "./productRelated"
 import {
   productCreateInputSchema,
@@ -244,4 +245,5 @@ export const adminProducts = {
   },
   digital: adminProductsDigital,
   related: adminProductsRelated,
+  media: adminProductsMedia,
 }
