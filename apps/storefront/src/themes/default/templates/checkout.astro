@@ -53,8 +53,11 @@ const [termsBefore, termsAfter] = t("I agree to the {terms}.").split("{terms}")
   {
     errorMessage && (
       <p
-        role="alert"
-        class="mb-6 rounded-lg border border-border-error bg-muted px-4 py-3 text-sm text-fg-error"
+        role={phoneCode?.sent ? "status" : "alert"}
+        class:list={[
+          "mb-6 rounded-lg border bg-muted px-4 py-3 text-sm",
+          phoneCode?.sent ? "border-border" : "border-border-error text-fg-error",
+        ]}
       >
         {t(errorMessage)}
       </p>

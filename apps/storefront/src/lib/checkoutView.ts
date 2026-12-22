@@ -90,7 +90,7 @@ export type CheckoutProps = {
   instructions: InstructionsModel | null
   emailed: boolean
   /** Set while the order waits for the code from the SMS: what the buyer had filled in. */
-  phoneCode: { paymentMethod: string; note: string; consents: string[] } | null
+  phoneCode: { sent: boolean; paymentMethod: string; note: string; consents: string[] } | null
 }
 
 export type CheckoutReturnStatus = "pending" | "failed" | "not_found"

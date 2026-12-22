@@ -192,6 +192,7 @@ async function handleCheckout(
       phoneCode:
         formError && PHONE_CODE_ERRORS.has(formError.code)
           ? {
+              sent: formError.code === "phone_code_sent",
               paymentMethod: formText(formError.formData, "paymentMethod"),
               note: formText(formError.formData, "note"),
               consents: formError.formData.getAll("consents").map(String),
