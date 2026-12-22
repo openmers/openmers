@@ -1,7 +1,7 @@
 // `order.placed` admin fan-out (15-bildirimler §2): every active super admin gets one row. It runs
 // next to `orderPlacedHandler`, so a retried event reuses the deterministic ids and sends nothing
 // twice. No admin or no order means nothing is written and the job still succeeds.
-import { customers, orders } from "@openmers/db"
+import { checkoutReservations, customers, orders, paymentMethods } from "@openmers/db"
 import { eq } from "drizzle-orm"
 import type { JobHandler } from "../../../jobs/types"
 import { buildNewOrderAdminData } from "../types"
@@ -24,8 +24,11 @@ export const createNewOrderAdminHandler =
         customerId: orders.customerId,
         currency: orders.currency,
         totalGross: orders.totalGross,
+        paymentMethod: paymentMethods.name,
       })
       .from(orders)
+      .leftJoin(checkoutReservations, eq(checkoutReservations.id, orders.reservationId))
+      .leftJoin(paymentMethods, eq(paymentMethods.id, checkoutReservations.paymentMethodId))
       .where(eq(orders.publicId, orderPublicId))
       .limit(1)
     if (!order) return
@@ -52,6 +55,7 @@ export const createNewOrderAdminHandler =
             customerName: customerName(customer),
             currency: order.currency,
             totalGross: order.totalGross,
+            paymentMethod: order.paymentMethod,
             link: await adminLink(p, urls, order.channelId, `/admin/orders/${orderPublicId}`),
           },
           lang,

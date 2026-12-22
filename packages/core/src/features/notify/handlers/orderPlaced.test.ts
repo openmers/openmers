@@ -90,6 +90,7 @@ describeOnTargets("order.placed notifications", (getDb) => {
       .pluck()
       .get()
     expect(String(queued)).toContain(`https://api.example.com/admin/orders/${orderPublicId}`)
+    expect(JSON.parse(String(queued)).data.paymentMethod).toBeTruthy()
     expect(notifyRecipients(db, "new_order_admin")).toEqual(["active@example.com"])
   })
 })
