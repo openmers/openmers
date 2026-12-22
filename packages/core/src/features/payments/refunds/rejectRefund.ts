@@ -26,6 +26,8 @@ export type RejectRefundInput = {
  * event finds that row and does nothing. Access to digital goods stays revoked: the customer is
  * still owed the money, and the merchant pays it back another way.
  *
+ * Returns the refund it found even when that one was already failed.
+ *
  * shortcut: several dashboard refunds synced as one row match no single amount; the warning is
  * all that is left of them, until providers report the single refunds.
  */
@@ -54,9 +56,9 @@ export async function rejectRefund(
     console.warn(`[payments.refund] rejected refund of ${pay.publicId} matches no stored refund`)
     return { applied: false }
   }
-  if (row.state !== "settled") return { applied: false }
-
   const publicId = String(row.public_id)
+  if (row.state !== "settled") return { applied: false, refundPublicId: publicId }
+
   const amount = Number(row.amount)
   const settled = refundExists(publicId, "settled")
   const payload = { refund: publicId, payment: pay.publicId, order: pay.orderPublicId }
@@ -89,7 +91,5 @@ export async function rejectRefund(
       WHERE "public_id" = ${publicId} AND "state" = 'settled'`),
     refreshDerivedState(pay.orderId, ctx.now),
   ])
-  return affected(result, result.length - 2)
-    ? { applied: true, refundPublicId: publicId }
-    : { applied: false }
+  return { applied: affected(result, result.length - 2), refundPublicId: publicId }
 }

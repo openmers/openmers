@@ -25,7 +25,16 @@ export async function handleWebhook(
   if (!nudge) throw new PaymentError("INVALID_SIGNATURE", "webhook signature rejected")
   if (nudge.kind === "ignored") return nudge
   if (nudge.kind === "refundFailed") {
-    const { applied } = await rejectRefund(ctx, { ...nudge, methodId: input.method.id })
+    const { applied, refundPublicId } = await rejectRefund(ctx, {
+      ...nudge,
+      methodId: input.method.id,
+    })
+    // While the stored total still held the rejected refund, a smaller one made at the provider
+    // looked already counted. Asked again on a repeated event too, in case this failed before.
+    if (refundPublicId && handler.fetchStatus) {
+      const truth = await handler.fetchStatus(hctx, nudge.reference, args)
+      if (truth.kind === "refundSync") await applyNormalized(ctx, input.method, truth)
+    }
     return { kind: "refundFailed", applied }
   }
   const ref = "reference" in nudge ? nudge.reference : undefined

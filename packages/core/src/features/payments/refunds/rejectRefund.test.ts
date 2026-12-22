@@ -47,7 +47,19 @@ function setup(db: Database.Database) {
       currency: "USD",
       providerEventId: `evt_${total}`,
     })
-  const fetchStatus = vi.fn()
+  // what the provider says is refunded in all; nothing unless a test sets it
+  let provider = 0
+  const fetchStatus = vi.fn(async () =>
+    provider === 0
+      ? { kind: "paid" }
+      : {
+          kind: "refundSync",
+          reference: "ext_1",
+          refundedAmount: provider,
+          currency: "USD",
+          eventId: `sync_${provider}`,
+        },
+  )
   const reject = (providerRefundId: string, amount: number, reference = "ext_1") => {
     const event: RefundRejected = {
       kind: "refundFailed",
@@ -64,7 +76,18 @@ function setup(db: Database.Database) {
   }
   const total = () => one("SELECT refunded_amount FROM payments")
   const status = () => one("SELECT payment_status FROM orders")
-  return { ctx, one, refund, sync, reject, total, status, fetchStatus }
+  return {
+    ctx,
+    one,
+    refund,
+    sync,
+    reject,
+    total,
+    status,
+    provider: (sum: number) => {
+      provider = sum
+    },
+  }
 }
 
 describeOnTargets("a refund the provider rejects later", (getDb) => {
@@ -80,8 +103,18 @@ describeOnTargets("a refund the provider rejects later", (getDb) => {
     expect(t.one("SELECT count(*) FROM audit_log WHERE action = 'payments:refund_failed'")).toBe(1)
     expect(await t.refund(4000, "k2")).toMatchObject({ state: "settled" })
     expect(t.total()).toBe(4000)
-    // the event is final as sent: nothing is read again
-    expect(t.fetchStatus).not.toHaveBeenCalled()
+  })
+
+  it("then counts a smaller refund made at the provider meanwhile", async () => {
+    const t = setup(getDb())
+    await t.refund(1000, "k1")
+    t.provider(700)
+    // hidden behind the rejected 1000 until that one is taken back
+    expect(await t.sync(700)).toEqual({ applied: false })
+    await t.reject("re_k1", 1000)
+    await t.reject("re_k1", 1000)
+    expect(t.total()).toBe(700)
+    expect(t.one("SELECT count(*) FROM refunds WHERE state = 'settled'")).toBe(1)
   })
 
   it("rejects only the refund named, not another of the same amount", async () => {
