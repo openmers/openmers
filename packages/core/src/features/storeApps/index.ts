@@ -1,6 +1,7 @@
 export { applyDraft, rebaseDraft } from "./applyDraft"
 export { createDraft, type DraftRow, discardDraft, editDraft, loadDraft } from "./drafts"
 export { readFiles } from "./files"
+export { loadDraftCode, loadLiveCode, type StoreAppCode } from "./loadCode"
 export {
   APP_PERMISSIONS,
   MANIFEST_FILE,

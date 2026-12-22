@@ -1,5 +1,6 @@
 import {
   type Cache,
+  type CodeRunner,
   createFixedWindow,
   createLru,
   type Enqueue,
@@ -34,6 +35,8 @@ export type NodePlatformOptions = {
   storage?: Storage
   /** Self-host default; a host with paid features passes its own port. */
   entitlements?: Entitlements
+  /** Runs the shop's own small apps (`nodeCodeRunner`); absent = off. */
+  codeRunner?: CodeRunner
 }
 
 export type NodePlatform = Platform & { close(): void }
@@ -123,6 +126,7 @@ export function createNodePlatform(opts: NodePlatformOptions): NodePlatform {
     rateLimit,
     entitlements: opts.entitlements ?? selfHostEntitlements,
     secrets: { kek: opts.kek },
+    codeRunner: opts.codeRunner,
     close: sqlite.close,
   }
 }

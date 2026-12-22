@@ -87,7 +87,7 @@ const fail = (code: string, message: string): ToolResult => ({
 
 /** Validation errors name the failing fields so the model can correct its next call. */
 type Issues = { issues?: { path?: unknown[]; message?: string }[] } | undefined
-function withIssues(error: { message: string; data?: unknown; cause?: unknown }): string {
+export function withIssues(error: { message: string; data?: unknown; cause?: unknown }): string {
   const issues = (error.data as Issues)?.issues ?? (error.cause as Issues)?.issues
   if (!Array.isArray(issues) || issues.length === 0) return error.message
   const lines = issues

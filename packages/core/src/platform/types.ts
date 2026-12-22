@@ -1,6 +1,15 @@
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core"
 import type { AtomicResult, AtomicStatement } from "./atomic"
-import type { Cache, Enqueue, Entitlements, Images, Purge, RateLimit, Storage } from "./ports"
+import type {
+  Cache,
+  CodeRunner,
+  Enqueue,
+  Entitlements,
+  Images,
+  Purge,
+  RateLimit,
+  Storage,
+} from "./ports"
 
 /**
  * Common type of the D1 (async) and better-sqlite3 (sync) Drizzle instances; core `await`s every call.
@@ -32,4 +41,6 @@ export type Platform = {
   secrets: { kek?: CryptoKey | string }
   /** Absent when there is no binding / `sharp`. */
   images?: Images
+  /** Runs the shop's own small apps; absent = those apps are off. */
+  codeRunner?: CodeRunner
 }

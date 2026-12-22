@@ -1,0 +1,112 @@
+import {
+  type CodeStore,
+  claimRecord,
+  getRecord,
+  listRecords,
+  putRecord,
+  type RecordScope,
+  removeRecord,
+  type StoreAppCode,
+  updateRecord,
+} from "@openmers/core"
+import { z } from "zod"
+import type { Invoke } from "../../features/agent/tools/invoke"
+import { withIssues } from "../../features/agent/tools/registry"
+import type { AdminRouteMeta } from "../../rpc/adminRoute"
+
+/** One run may ask the shop this many times; a loop gone wrong stops here. */
+const MAX_CALLS = 200
+
+const type = z.string()
+const key = z.string()
+const data = z.unknown()
+const expiresAt = z.number().int().nullable().optional()
+
+const recordInputs = {
+  get: z.strictObject({ type, key }),
+  list: z.strictObject({
+    type,
+    prefix: z.string().optional(),
+    after: z.string().optional(),
+    limit: z.number().int().optional(),
+  }),
+  put: z.strictObject({ type, key, data, expiresAt }),
+  claim: z.strictObject({ type, key, data, expiresAt }),
+  update: z.strictObject({ type, key, data, ifVersion: z.number().int(), expiresAt }),
+  remove: z.strictObject({ type, key }),
+}
+
+function parsed<T extends z.ZodType>(schema: T, input: unknown): z.output<T> {
+  const result = schema.safeParse(input)
+  if (result.success) return result.data
+  const issue = result.error.issues[0]
+  throw new Error(`invalid input: ${issue?.path.join(".") || "(root)"}: ${issue?.message}`)
+}
+
+async function records(scope: RecordScope, allowed: readonly string[], op: string, raw: unknown) {
+  /** The kinds in the manifest are what a person reviewed, so nothing is kept outside them. */
+  const input = <T extends z.ZodType<{ type: string }>>(schema: T) => {
+    const value = parsed(schema, raw)
+    if (!allowed.includes(value.type)) throw new Error(`app.json lists no records "${value.type}"`)
+    return value
+  }
+  switch (op) {
+    case "get": {
+      const { type, key } = input(recordInputs.get)
+      return getRecord(scope, type, key)
+    }
+    case "list": {
+      const { type, ...options } = input(recordInputs.list)
+      return listRecords(scope, type, options)
+    }
+    case "put":
+      return putRecord(scope, input(recordInputs.put))
+    case "claim":
+      return claimRecord(scope, input(recordInputs.claim))
+    case "update":
+      return updateRecord(scope, input(recordInputs.update))
+    case "remove": {
+      const { type, key } = input(recordInputs.remove)
+      return removeRecord(scope, type, key)
+    }
+    default:
+      throw new Error(`no such call: records.${op}`)
+  }
+}
+
+/**
+ * The only door from an app's code to the shop. `records.*` is the app's own data; every other name is an
+ * Admin procedure the agent could use too (`orders.list`), when the manifest holds its permission. While
+ * a draft is tried the shop itself can only be read.
+ */
+export function shopGate(input: {
+  scope: RecordScope
+  app: Pick<StoreAppCode, "manifest" | "draftId">
+  routes: ReadonlyMap<string, AdminRouteMeta>
+  invoke: Invoke
+}): CodeStore {
+  const { scope, app, routes, invoke } = input
+  let calls = 0
+  return async (path, value) => {
+    calls += 1
+    if (calls > MAX_CALLS) throw new Error(`more than ${MAX_CALLS} calls in one run`)
+    const segments = path.split(".")
+    if (segments[0] === "records" && segments.length === 2) {
+      return records(scope, app.manifest.records, segments[1] as string, value)
+    }
+    const route = routes.get(`POST /admin/${segments.join("/")}`)
+    if (!route?.agentTool) throw new Error(`no such call: ${path}`)
+    if (!app.manifest.permissions.includes(route.access)) {
+      throw new Error(`not allowed: ${path} needs "${route.access}" in app.json permissions`)
+    }
+    if (app.draftId !== 0 && route.agentTool.risk !== "read") {
+      throw new Error(`${path} changes the shop; it works once the app is applied`)
+    }
+    try {
+      return await invoke(["admin", ...segments], value ?? {})
+    } catch (error) {
+      // names the wrong fields, so whoever writes the app can repair the call
+      throw error instanceof Error ? new Error(withIssues(error)) : error
+    }
+  }
+}

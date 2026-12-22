@@ -76,6 +76,8 @@
   // with the secret OPENMERS_LLM_API_KEY.
   "durable_objects": { "bindings": [{ "name": "AGENT", "class_name": "AgentRoom" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["AgentRoom"] }],
+  // The shop's own small apps run in Workers of their own. Needs Workers Paid: take the slashes off there.
+  // "worker_loaders": [{ "binding": "LOADER" }],
   // Requests per minute, per client and Cloudflare location: general reads, then sign-in, checkout,
   // search and uploads, then gift card and coupon codes. `namespace_id` is unique in your account.
   "ratelimits": [

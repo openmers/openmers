@@ -48,6 +48,10 @@ export const envSchema = z.object({
   OPENMERS_LLM_MODEL: z.string().min(1).optional(),
   /** Comma-separated extra model ids selectable per session (default model is always included). */
   AGENT_MODELS: z.string().optional(),
+  /** Path of the `workerd` program that runs the shop's own small apps; unset = those apps are off. */
+  OPENMERS_WORKERD: z.string().min(1).optional(),
+  /** What walls `workerd` off: Linux `bwrap`, or `none` where a container of its own already does. */
+  OPENMERS_WORKERD_SANDBOX: z.enum(["bwrap", "none"]).default("bwrap"),
   OPENMERS_LLM_REASONING_EFFORT: z.enum(["low", "high", "max"]).default("high"),
   // Dev/test only: allow localhost/private webhook targets (SSRF guard off). Default off; never set in production.
   /** External tax HTTP endpoint; HTTPS required except localhost. Unset = adapter off. */

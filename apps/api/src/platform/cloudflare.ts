@@ -9,6 +9,7 @@ import type {
   RateLimitBinding,
   WaitUntil,
 } from "./cloudflare/bindings"
+import { type WorkerLoaderBinding, workerCodeRunner } from "./cloudflare/codeRunner"
 import { createD1 } from "./cloudflare/d1"
 import type { EdgeCacheStorage } from "./cloudflare/edgeCache"
 import { createKvCache } from "./cloudflare/kv-cache"
@@ -33,6 +34,8 @@ export type CloudflareEnv = {
   RATE_LIMITER?: RateLimitBinding
   RATE_LIMITER_STRICT?: RateLimitBinding
   RATE_LIMITER_TIGHT?: RateLimitBinding
+  /** Worker Loader (Workers Paid) behind `codeRunner`; without it the shop's own small apps are off. */
+  LOADER?: WorkerLoaderBinding
   /** Cache purge REST API credentials; without both, tag purge is a no-op. */
   CF_ZONE_ID?: string
   CF_API_TOKEN?: string
@@ -139,6 +142,7 @@ export function createCloudflarePlatform(
     ),
     entitlements: opts.entitlements ?? selfHostEntitlements,
     secrets: { kek: opts.kek },
+    codeRunner: env.LOADER && workerCodeRunner(env.LOADER),
     collectBookmark: d1.collectBookmark,
     queuedJobs,
   }
