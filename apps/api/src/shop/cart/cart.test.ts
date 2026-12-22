@@ -64,6 +64,41 @@ describe("shop cart sign-in adoption", () => {
     expect(got.json.cart.lines[0].quantity).toBe(2)
     expect(h.one<string>("SELECT status FROM carts WHERE public_id = 'cart_empty'")).toBe("closed")
   })
+
+  it("adds the customer's earlier cart to the guest cart and keeps the guest quantity", async () => {
+    const h = await commerceHarness(closers)
+    const customer = await signedIn(h, "buyer@example.com")
+    const om_s = customer.jar.get("om_s") as string
+    await customer.call("shop/cart/addLine", { variant: h.variant, quantity: 3 })
+    const earlier = h.one<number>("SELECT id FROM carts")
+    // a second line only the earlier cart has
+    h.run(
+      `INSERT INTO cart_lines (cart_id, variant_id, quantity, line_key, created_at, updated_at)
+       SELECT cart_id, variant_id, 4, '0123456789abcdef0123456789abcdef', 1, 1 FROM cart_lines`,
+    )
+    const guest = h.client()
+    await guest.call("shop/cart/addLine", { variant: h.variant, quantity: 1 })
+    const both = h.client({ om_s, om_c: guest.jar.get("om_c") as string })
+    const got = await both.call("shop/cart/get")
+    const quantities = got.json.cart.lines.map((line: { quantity: number }) => line.quantity)
+    expect(quantities.sort()).toEqual([1, 4])
+    expect(h.one("SELECT status FROM carts WHERE id = ?", earlier)).toBe("closed")
+    // the next request finds the same cart, nothing is added again
+    expect((await both.call("shop/cart/get")).json.cart.lines).toHaveLength(2)
+  })
+
+  it("keeps the customer's cart when the two are in different currencies", async () => {
+    const h = await commerceHarness(closers)
+    const customer = await signedIn(h, "buyer@example.com")
+    await customer.call("shop/cart/addLine", { variant: h.variant, quantity: 3 })
+    h.run("UPDATE carts SET currency = 'EUR'")
+    const guest = h.client()
+    await guest.call("shop/cart/addLine", { variant: h.variant, quantity: 1 })
+    const om_s = customer.jar.get("om_s") as string
+    const both = h.client({ om_s, om_c: guest.jar.get("om_c") as string })
+    expect((await both.call("shop/cart/get")).json.cart).toMatchObject({ currency: "EUR" })
+    expect(h.one("SELECT count(*) FROM carts WHERE status = 'active'")).toBe(2)
+  })
 })
 
 type Client = ReturnType<Harness["client"]>

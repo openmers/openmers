@@ -7,8 +7,8 @@ import {
   externalTaxEnabled,
   findCustomerCart,
   loadCartData,
+  mergeIntoGuestCart,
   resolveCompanyPriceListId,
-  retireEmptyCart,
   selectPriceLists,
   setEmptyCartCurrency,
 } from "@openmers/core"
@@ -122,9 +122,9 @@ async function syncEmptyCartCurrency(
 
 /**
  * The caller's cart. Fast path: the signed `om_c` cookie names a usable cart → two rounds. Signed
- * in without a usable cookie cart: the customer's own active cart wins; when they have none, or
- * theirs is empty and the guest cart has lines, the guest cart from the cookie is adopted (no line
- * merge). `create` makes an empty cart.
+ * in without a usable cookie cart: the customer's own active cart; when they have none, the guest cart
+ * from the cookie is adopted, and a guest cart with lines takes over the lines of theirs. `create`
+ * makes an empty cart.
  */
 export async function currentCart(
   context: Ctx,
@@ -144,14 +144,17 @@ export async function currentCart(
     publicId = await findCustomerCart(context.platform, { customerId: customer.id, channelId })
     const guest =
       cookieCart?.data.cart.customerId === null && cookieCart.data.cart.channelId === channelId
-    // an empty customer cart must not swallow a guest cart that has lines
     if (
       publicId &&
       guest &&
       cookieCart.data.lines.length > 0 &&
-      (await retireEmptyCart(context.ctx, { cartPublicId: publicId }))
+      (await mergeIntoGuestCart(context.ctx, {
+        guestPublicId: cookieCart.data.cart.publicId,
+        earlierPublicId: publicId,
+        customerId: customer.id,
+      }))
     ) {
-      publicId = null
+      publicId = cookieCart.data.cart.publicId
     }
     if (
       !publicId &&

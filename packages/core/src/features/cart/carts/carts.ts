@@ -46,18 +46,53 @@ export async function adoptCart(
   return affected(result, 0)
 }
 
-/** Closes an `active` cart only if it has no lines (a guest cart replaces it on sign-in). */
-export async function retireEmptyCart(
+/**
+ * Sign-in with something in the guest cart: that cart becomes the customer's, and what their earlier
+ * cart held is added to it. For a line in both, the guest quantity stays: it is the latest choice.
+ * `false` (nothing changed) when either cart has moved on or the two have different currencies.
+ */
+export async function mergeIntoGuestCart(
   ctx: CartCtx,
-  input: { cartPublicId: string },
+  input: { guestPublicId: string; earlierPublicId: string; customerId: number },
 ): Promise<boolean> {
+  const { guestPublicId, earlierPublicId, customerId } = input
+  const guest = sql`(SELECT "id" FROM "carts" WHERE "public_id" = ${guestPublicId})`
+  const earlier = sql`(SELECT "id" FROM "carts" WHERE "public_id" = ${earlierPublicId})`
+  const both = sql`EXISTS (SELECT 1 FROM "carts" g JOIN "carts" e ON e."public_id" = ${earlierPublicId}
+    WHERE g."public_id" = ${guestPublicId} AND g."customer_id" IS NULL AND g."status" = 'active'
+      AND e."customer_id" = ${customerId} AND e."status" = 'active'
+      AND (e."currency" = g."currency"
+        OR NOT EXISTS (SELECT 1 FROM "cart_lines" l WHERE l."cart_id" = e."id")))`
   const result = await ctx.platform.atomic([
+    sqlStatement(sql`INSERT INTO "cart_lines" ("cart_id", "variant_id", "quantity", "custom_fields",
+        "personalization", "line_key", "created_at", "updated_at")
+      SELECT ${guest}, "variant_id", "quantity", "custom_fields", "personalization", "line_key",
+        "created_at", ${ctx.now}
+      FROM "cart_lines" WHERE "cart_id" = ${earlier} AND ${both}
+      ON CONFLICT ("cart_id", "variant_id", "line_key") DO NOTHING`),
+    // uploaded personalization images follow their lines
+    sqlStatement(sql`UPDATE "media" SET "owner_id" = ${guest}
+      WHERE "owner_kind" = 'cart' AND "owner_id" = ${earlier} AND ${both}`),
+    sqlStatement(sql`UPDATE "carts" SET "customer_id" = ${customerId},
+        "version" = "version" + 1, "updated_at" = ${ctx.now}, "expires_at" = ${ctx.now + CART_TTL_MS}
+      WHERE "public_id" = ${guestPublicId} AND ${both}`),
+    // last: the guest cart is no longer a guest's, so this checks the write above instead
     sqlStatement(sql`UPDATE "carts" SET "status" = 'closed', "version" = "version" + 1,
         "updated_at" = ${ctx.now}
-      WHERE "public_id" = ${input.cartPublicId} AND "status" = 'active'
-        AND NOT EXISTS (SELECT 1 FROM "cart_lines" WHERE "cart_lines"."cart_id" = "carts"."id")`),
+      WHERE "public_id" = ${earlierPublicId} AND "status" = 'active'
+        AND EXISTS (SELECT 1 FROM "carts" g WHERE g."public_id" = ${guestPublicId}
+          AND g."customer_id" = ${customerId} AND g."updated_at" = ${ctx.now})`),
   ])
-  return affected(result, 0)
+  return affected(result, 2)
+}
+
+/** Closes an `active` cart whose checkout is as good as an order (it only waits for a transfer). */
+export async function closeCart(ctx: CartCtx, input: { cartPublicId: string }): Promise<void> {
+  await ctx.platform.atomic([
+    sqlStatement(sql`UPDATE "carts" SET "status" = 'closed', "version" = "version" + 1,
+        "updated_at" = ${ctx.now}
+      WHERE "public_id" = ${input.cartPublicId} AND "status" = 'active'`),
+  ])
 }
 
 /** Empty cart follows the visitor's market currency; carts with lines keep their currency. */

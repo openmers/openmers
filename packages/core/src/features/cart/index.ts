@@ -13,9 +13,10 @@ export {
   CART_TTL_MS,
   type CartPatch,
   type CreateCartInput,
+  closeCart,
   createCart,
   findCustomerCart,
-  retireEmptyCart,
+  mergeIntoGuestCart,
   setEmptyCartCurrency,
   updateCart,
 } from "./carts/carts"
