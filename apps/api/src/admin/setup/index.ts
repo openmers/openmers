@@ -5,6 +5,7 @@ import {
   createPriceList,
   pricesIncludeTaxDefault,
   seedTaxPreset,
+  setMenu,
   taxPresetCountries,
   updateChannel,
 } from "@openmers/core"
@@ -21,7 +22,7 @@ const taxCountries = guardOf(contract.admin.setup.taxCountries)
  * `create`: the call that loses the race gets `SETUP_DONE`. The password is hashed with Better Auth's
  * hasher (login uses the same verifier); core only ever sees the hash. With `store`, the default
  * channel then gets the chosen name, currency, language and timezone; the tax preset joins the same
- * write. A base price list and a warehouse follow.
+ * write. A base price list, a warehouse and the theme's two empty menus follow.
  */
 export const setupRoutes = new Hono<RpcEnv>()
   .post("/create", create.guard, create.input, async (c) => {
@@ -68,6 +69,9 @@ export const setupRoutes = new Hono<RpcEnv>()
         includesTax: pricesIncludeTax,
       })
       await createLocation(context.ctx, { name: "Warehouse", countryCode: country || null })
+      // The theme's header and footer read these two; the merchant only fills them.
+      await setMenu(context.ctx, { handle: "main", title: "Main menu", items: [] })
+      await setMenu(context.ctx, { handle: "footer", title: "Footer menu", items: [] })
       context.invalidateChannels()
     } else if (taxStatements.length > 0) {
       // No store step: still seed the fallback category so product creation works.

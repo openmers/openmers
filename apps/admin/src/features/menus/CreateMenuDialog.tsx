@@ -58,7 +58,8 @@ export function CreateMenuDialog({
         </FocusModalHeader>
         <FocusModalBody>
           <FocusModalDescription>
-            Menus belong to the active channel. The handle is permanent and used in links.
+            The theme shows the menu “main” in the header and “footer” at the bottom. A handle
+            cannot be changed later.
           </FocusModalDescription>
           <div className="mt-3 flex flex-col gap-3">
             {error ? (
@@ -71,7 +72,7 @@ export function CreateMenuDialog({
               <Input
                 id="menu-handle"
                 value={handle}
-                placeholder="main-navigation"
+                placeholder="main"
                 maxLength={40}
                 aria-invalid={error ? true : undefined}
                 aria-describedby={error ? "menu-create-error" : undefined}
@@ -84,7 +85,7 @@ export function CreateMenuDialog({
               <Input
                 id="menu-title"
                 value={title}
-                placeholder="Main navigation"
+                placeholder="Main menu"
                 maxLength={MENU_MAX_TITLE_LENGTH}
                 aria-invalid={error ? true : undefined}
                 aria-describedby={error ? "menu-create-error" : undefined}

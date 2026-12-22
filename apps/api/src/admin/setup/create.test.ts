@@ -83,6 +83,8 @@ describe("admin.setup.create store step", () => {
     expect(await list("stock/locations/list")).toMatchObject([
       { name: "Warehouse", countryCode: "TR", channelPriority: 0 },
     ])
+    const menus = (await list("menus/list")) as { items: { handle: string }[] }
+    expect(menus.items.map((menu) => menu.handle).sort()).toEqual(["footer", "main"])
   })
 
   it("writes the TR preset with its zone and rates", async () => {
