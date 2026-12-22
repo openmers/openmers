@@ -56,6 +56,30 @@ describeOnTargets("product images", (getDb) => {
     return { conn, ctx, image, publicId }
   }
 
+  it("keeps the images of an option value apart from the product's own", async () => {
+    const { ctx, image } = await prepare()
+    for (const id of ["med_a", "med_b"]) image(id)
+    const { publicId } = await createProduct(ctx, {
+      translations: [{ lang: "en", name: "Cup" }],
+      options: [{ code: "color", name: "Color", values: [{ code: "red", name: "Red" }] }],
+      variants: [
+        { taxCategoryCode: "standard", optionValues: [{ option: "color", value: "red" }] },
+      ],
+    })
+    const optionValue = { option: "color", value: "red" }
+    await setProductMedia(ctx, { publicId, mediaIds: ["med_a"] })
+    expect(
+      await setProductMedia(ctx, { publicId, optionValue, mediaIds: ["med_b"] }),
+    ).toMatchObject([{ id: "med_b" }])
+    expect((await getProductMedia(ctx, publicId)).map((m) => m.id)).toEqual(["med_a"])
+    await setProductMedia(ctx, { publicId, mediaIds: [] })
+    expect((await getProductMedia(ctx, publicId, optionValue)).map((m) => m.id)).toEqual(["med_b"])
+    const unknown = { ...optionValue, value: "blue" }
+    await expect(getProductMedia(ctx, publicId, unknown)).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    })
+  })
+
   it("replaces the images in order and queues the catalog update", async () => {
     const { conn, ctx, image, publicId } = await prepare()
     for (const id of ["med_a", "med_b", "med_c"]) image(id)

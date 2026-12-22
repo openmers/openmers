@@ -41,7 +41,7 @@ export function ProductEdit({ id }: { id: string }) {
   return (
     /* Keyed so opening a copy (same route, new id) resets the form state. */
     <EditForm key={query.data.publicId} product={query.data}>
-      <ProductImages productId={query.data.publicId} />
+      <ProductImages productId={query.data.publicId} options={query.data.options} />
       <PriceStockCard variants={query.data.variants} />
       {/* Variant writes invalidate this query; the keyed form keeps its own state so edits survive. */}
       <VariantsTable product={query.data} />

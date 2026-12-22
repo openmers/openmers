@@ -1,4 +1,11 @@
-import { media, mediaChannels, productAssets, products } from "@openmers/db"
+import {
+  media,
+  mediaChannels,
+  optionValues,
+  productAssets,
+  productOptions,
+  products,
+} from "@openmers/db"
 import { and, asc, eq, inArray, isNull, like } from "drizzle-orm"
 import type { AtomicStatement } from "../../../platform"
 import { auditStatement } from "../../audit"
@@ -25,8 +32,9 @@ const view = {
 }
 /** What the storefront can show; the same rule as the catalog index. */
 const shown = and(eq(media.status, "ready"), eq(media.bucket, "public"))
-/** Images of the product itself; those of a variant or an option value are left alone. */
-const ownLevel = and(isNull(productAssets.variantId), isNull(productAssets.optionValueId))
+
+/** An option value by its codes; missing means the product's own images. */
+export type MediaOptionValue = { option: string; value: string }
 
 async function productRowId(ctx: Pick<CatalogCtx, "platform">, publicId: string): Promise<number> {
   const [row] = await ctx.platform.db
@@ -38,25 +46,59 @@ async function productRowId(ctx: Pick<CatalogCtx, "platform">, publicId: string)
   return row.id
 }
 
-/** The product's images in display order. */
+async function optionValueRowId(
+  ctx: Pick<CatalogCtx, "platform">,
+  productId: number,
+  target: MediaOptionValue | undefined,
+): Promise<number | null> {
+  if (!target) return null
+  const [row] = await ctx.platform.db
+    .select({ id: optionValues.id })
+    .from(optionValues)
+    .innerJoin(productOptions, eq(productOptions.id, optionValues.optionId))
+    .where(
+      and(
+        eq(productOptions.productId, productId),
+        eq(productOptions.code, target.option),
+        eq(optionValues.code, target.value),
+      ),
+    )
+    .limit(1)
+  if (!row) throw new CatalogError("NOT_FOUND", "option value not found")
+  return row.id
+}
+
+/** Only the images of that level; a variant's own images are left alone. */
+const atLevel = (productId: number, optionValueId: number | null) =>
+  and(
+    eq(productAssets.productId, productId),
+    isNull(productAssets.variantId),
+    optionValueId === null
+      ? isNull(productAssets.optionValueId)
+      : eq(productAssets.optionValueId, optionValueId),
+  )
+
+/** The product's (or one option value's) images in display order. */
 export async function getProductMedia(
   ctx: Pick<CatalogCtx, "platform">,
   publicId: string,
+  optionValue?: MediaOptionValue,
 ): Promise<ProductMediaItem[]> {
   const productId = await productRowId(ctx, publicId)
+  const optionValueId = await optionValueRowId(ctx, productId, optionValue)
   const rows = await ctx.platform.db
     .select(view)
     .from(productAssets)
     .innerJoin(media, eq(media.id, productAssets.assetId))
-    .where(and(eq(productAssets.productId, productId), ownLevel, shown))
+    .where(and(atLevel(productId, optionValueId), shown))
     .orderBy(asc(productAssets.position), asc(productAssets.id))
   return rows.map((row) => ({ ...row, sizes: row.sizes ?? [] }))
 }
 
-/** Replaces the product's images; every id must be a public image of the channel's media library. */
+/** Replaces the images of the product or one option value; every id must be a public image of the channel's media library. */
 export async function setProductMedia(
   ctx: CatalogCtx,
-  input: { publicId: string; mediaIds: readonly string[] },
+  input: { publicId: string; mediaIds: readonly string[]; optionValue?: MediaOptionValue },
 ): Promise<ProductMediaItem[]> {
   const p = ctx.platform
   const { publicId, mediaIds } = input
@@ -64,6 +106,7 @@ export async function setProductMedia(
     throw new CatalogError("INVALID_INPUT", "the same image is listed twice")
   }
   const productId = await productRowId(ctx, publicId)
+  const optionValueId = await optionValueRowId(ctx, productId, input.optionValue)
   const rows =
     mediaIds.length === 0
       ? []
@@ -86,13 +129,10 @@ export async function setProductMedia(
     if (assetId === undefined) {
       throw new CatalogError("INVALID_INPUT", `${id} is not an image of the media library`)
     }
-    return { productId, assetId, position, createdAt: ctx.now }
+    return { productId, optionValueId, assetId, position, createdAt: ctx.now }
   })
   const stmts: AtomicStatement[] = [
-    p.db
-      .delete(productAssets)
-      .where(and(eq(productAssets.productId, productId), ownLevel))
-      .toSQL(),
+    p.db.delete(productAssets).where(atLevel(productId, optionValueId)).toSQL(),
     ...assets.map((asset) => p.db.insert(productAssets).values(asset).toSQL()),
     auditStatement(
       p.db,
@@ -102,7 +142,7 @@ export async function setProductMedia(
         entityType: "product",
         entityPublicId: publicId,
         channelId: ctx.channel.id,
-        after: { publicId, mediaIds: [...mediaIds] },
+        after: { publicId, mediaIds: [...mediaIds], optionValue: input.optionValue },
         requestId: ctx.requestId,
       },
       ctx.now,
@@ -110,5 +150,5 @@ export async function setProductMedia(
     enqueueStatement(p.db, reindexJob(publicId, ctx.requestId), ctx.now),
   ]
   await p.atomic(stmts)
-  return getProductMedia(ctx, publicId)
+  return getProductMedia(ctx, publicId, input.optionValue)
 }

@@ -22,9 +22,10 @@ const view = (rpc: ApiContext, publicId: string, items: ProductMediaItem[]) => (
 /** Product images (`/rpc/admin/products/media/*`), picked from the media library. */
 export const productMediaRoutes = new Hono<RpcEnv>()
   .post("/get", get.guard, get.input, async (c) => {
-    const { publicId } = c.req.valid("json")
+    const { publicId, optionValue } = c.req.valid("json")
     await assertProductAccess(c.var.rpc, procedures.get, "products", publicId)
-    return c.json(view(c.var.rpc, publicId, await getProductMedia(c.var.rpc.ctx, publicId)), 200)
+    const items = await getProductMedia(c.var.rpc.ctx, publicId, optionValue)
+    return c.json(view(c.var.rpc, publicId, items), 200)
   })
   .post("/set", set.guard, set.input, async (c) => {
     const input = c.req.valid("json")

@@ -27,7 +27,17 @@ it("reorders and removes images, saving the whole list each time", async () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(
     <QueryClientProvider client={client}>
-      <ProductImages productId="prod_1" />
+      <ProductImages
+        productId="prod_1"
+        options={[
+          {
+            code: "color",
+            name: "Color",
+            position: 0,
+            values: [{ code: "red", name: "Red", position: 0 }],
+          },
+        ]}
+      />
     </QueryClientProvider>,
   )
   const user = userEvent.setup()
@@ -41,4 +51,15 @@ it("reorders and removes images, saving the whole list each time", async () => {
     publicId: "prod_1",
     mediaIds: ["a"],
   })
+
+  await user.click(screen.getByRole("combobox", { name: "Images shown for" }))
+  await user.click(await screen.findByRole("option", { name: "Color: Red" }))
+  await user.click(await screen.findByRole("button", { name: "Remove a.jpg" }))
+  await waitFor(() =>
+    expect(api.callsTo("admin.products.media.set").at(-1)?.input).toEqual({
+      publicId: "prod_1",
+      optionValue: { option: "color", value: "red" },
+      mediaIds: [],
+    }),
+  )
 })

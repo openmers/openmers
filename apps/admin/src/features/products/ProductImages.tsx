@@ -1,4 +1,19 @@
-import { Alert, Button, Container, Heading, Hint, Input, Label, Text, toast } from "@openmers/ui"
+import {
+  Alert,
+  Button,
+  Container,
+  Heading,
+  Hint,
+  Input,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Text,
+  toast,
+} from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { MediaPicker } from "../../components/MediaPicker"
@@ -7,14 +22,33 @@ import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { IMAGE_ACCEPT } from "../../lib/richTextImageUpload"
 import { uploadMedia } from "../../lib/uploadMedia"
+import type { ProductDetail } from "./productFormState"
 
-/** Images of the product in display order: upload new ones or pick from the library. Saves at once. */
-export function ProductImages({ productId }: { productId: string }) {
+const ALL = "all"
+
+/** Images of the product, or of one option value, in display order: upload new ones or pick from the library. Saves at once. */
+export function ProductImages({
+  productId,
+  options: productOptions = [],
+}: {
+  productId: string
+  options?: ProductDetail["options"]
+}) {
   const queryClient = useQueryClient()
   const { can } = usePermissions()
   const canWrite = can("products:write")
   const canUpload = canWrite && can("media:write")
-  const input = { publicId: productId }
+  // An option value (a color) can have pictures of its own; "" is the product itself.
+  const [level, setLevel] = useState("")
+  const levels = productOptions.flatMap((option) =>
+    option.values.map((value) => ({
+      key: JSON.stringify([option.code, value.code]),
+      label: `${option.name}: ${value.name}`,
+      optionValue: { option: option.code, value: value.code },
+    })),
+  )
+  const optionValue = levels.find((item) => item.key === level)?.optionValue
+  const input = { publicId: productId, optionValue }
   const query = useQuery(rpc.admin.products.media.get.queryOptions({ input }))
   const library = useQuery({
     ...rpc.admin.media.list.queryOptions({ input: { limit: 100, mime: "image/" } }),
@@ -28,7 +62,7 @@ export function ProductImages({ productId }: { productId: string }) {
     mutationFn: async (change: { mediaIds: string[]; files?: File[] }) => {
       const mediaIds = [...change.mediaIds]
       for (const file of change.files ?? []) mediaIds.push(await uploadMedia(file, "public"))
-      return rpc.admin.products.media.set({ publicId: productId, mediaIds })
+      return rpc.admin.products.media.set({ ...input, mediaIds })
     },
     onSuccess: async () => {
       setError(null)
@@ -60,13 +94,40 @@ export function ProductImages({ productId }: { productId: string }) {
   )
   return (
     <Container className="flex flex-col gap-3">
-      <Heading level="h3">Images</Heading>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Heading level="h3">Images</Heading>
+        {levels.length > 0 ? (
+          <Select
+            size="small"
+            value={level || ALL}
+            disabled={save.isPending}
+            onValueChange={(next) => {
+              setError(null)
+              setLevel(next === ALL ? "" : next)
+            }}
+          >
+            <SelectTrigger aria-label="Images shown for" className="w-48">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>All variants</SelectItem>
+              {levels.map((item) => (
+                <SelectItem key={item.key} value={item.key}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        ) : null}
+      </div>
       {query.error || error ? (
         <Alert variant="error">{error ?? toApiError(query.error).message}</Alert>
       ) : null}
       {query.data && images.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
-          No images yet. The first image is shown in lists and search.
+          {optionValue
+            ? "No images of its own, so the images of all variants are shown."
+            : "No images yet. The first image is shown in lists and search."}
         </Text>
       ) : null}
       <ul className="flex flex-wrap gap-3">
