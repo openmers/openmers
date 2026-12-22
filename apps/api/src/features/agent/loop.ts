@@ -13,8 +13,10 @@ import { type AgentEvent, publish as busPublish } from "./bus"
 import { buildSystemPrompt } from "./prompt"
 import type { ChatMessage, Effort, LlmEvent, LlmProvider } from "./providers/types"
 import { type AgentTool, type Invoke, runTool, type ToolResult } from "./tools/registry"
+import { OPEN_TOOL, openTools, toolsToSend } from "./tools/select"
 
-export const MAX_STEPS = 8
+/** Two of them are for loading tools (`tools/select.ts`). */
+export const MAX_STEPS = 10
 export const MAX_TOOL_CALLS = 12
 
 /** Stored as the agent's own message, so the chat and a run's summary both show why it stopped. */
@@ -77,7 +79,7 @@ export async function runLoop(deps: LoopDeps, held: Held): Promise<LoopEnd> {
       for await (const event of deps.provider.stream({
         system,
         messages: history,
-        tools: deps.tools.map((t) => t.def),
+        tools: toolsToSend(deps.tools, history),
         effort: deps.effort,
         model: session?.model ?? deps.provider.model,
       })) {
@@ -141,7 +143,9 @@ export async function runLoop(deps: LoopDeps, held: Held): Promise<LoopEnd> {
         const result =
           calls > maxToolCalls
             ? limitReached
-            : await runTool(deps.tools, deps.invoke, name, args, deps.canPublish ?? false)
+            : name === OPEN_TOOL
+              ? openTools(deps.tools, args)
+              : await runTool(deps.tools, deps.invoke, name, args, deps.canPublish ?? false)
         await finishAgentToolCall(
           p,
           held,
