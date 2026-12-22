@@ -42,7 +42,12 @@ export const shopCheckout = {
         expiresAt: z.number().int(),
         next: z.discriminatedUnion("kind", [
           z.object({ kind: z.literal("redirect"), url: z.string() }),
-          z.object({ kind: z.literal("pending"), instructions: z.record(z.string(), z.unknown()) }),
+          z.object({
+            kind: z.literal("pending"),
+            instructions: z.record(z.string(), z.unknown()),
+            /** The buyer gets the instructions by e-mail too; `false` in a shop without a mail provider. */
+            emailed: z.boolean(),
+          }),
           /** Placed on confirmation (cash on delivery). */
           z.object({ kind: z.literal("placed") }),
         ]),

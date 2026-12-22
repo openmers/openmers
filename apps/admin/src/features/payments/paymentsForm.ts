@@ -70,11 +70,23 @@ function parsePosition(raw: string): { value?: number; error?: string } {
   return { value }
 }
 
+/** Code of a new method left without one: its name in plain letters, else the handler's. */
+function newCode(values: PaymentFormValues): string {
+  const fromName = values.name
+    .toLowerCase()
+    .replaceAll("ı", "i")
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 64)
+  return values.code.trim() || fromName || values.handlerCode
+}
+
 function validate(values: PaymentFormValues, isCreate: boolean, errors: FieldErrors) {
   if (isCreate) {
-    const code = values.code.trim()
-    if (code === "") errors.code = "Code is required."
-    else if (code.length > 64) errors.code = "Code must be at most 64 characters."
+    const code = newCode(values)
+    if (code.length > 64) errors.code = "Code must be at most 64 characters."
     else if (code === "new") errors.code = "The code `new` is reserved."
   }
   const name = values.name.trim()
@@ -121,7 +133,7 @@ export function buildCreate(
   const position = parsePosition(values.position).value
   return {
     input: {
-      code: values.code.trim(),
+      code: newCode(values),
       name: values.name.trim(),
       enabled: values.enabled,
       ...(position !== undefined ? { position } : {}),

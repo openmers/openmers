@@ -21,7 +21,7 @@ export type CheckoutErrorCode =
 
 export type CheckoutActionResult =
   | { kind: "redirect"; location: string }
-  | { kind: "pending"; instructions: Record<string, unknown> }
+  | { kind: "pending"; instructions: Record<string, unknown>; emailed: boolean }
   | ({ kind: "placed" } & PlacedOrder)
   | { kind: "error"; code: CheckoutErrorCode; location: string }
 
@@ -224,7 +224,7 @@ async function placeOrder(
       return location ? { kind: "redirect", location } : fail(context, "payment_failed")
     }
     if (result.next.kind === "pending") {
-      return { kind: "pending", instructions: result.next.instructions }
+      return result.next
     }
     return { kind: "placed", order: result.order, guestToken: result.guestToken }
   } catch (error) {

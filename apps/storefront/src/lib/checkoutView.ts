@@ -87,6 +87,7 @@ export type CheckoutProps = {
   checkout: CheckoutModel | null
   state: "form" | "pending"
   instructions: InstructionsModel | null
+  emailed: boolean
 }
 
 export type CheckoutReturnStatus = "pending" | "failed" | "not_found"

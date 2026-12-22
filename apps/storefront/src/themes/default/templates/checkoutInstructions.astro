@@ -1,8 +1,8 @@
 ---
 import type { InstructionsModel } from "../../../lib/checkoutInstructions"
 
-type Props = { instructions: InstructionsModel }
-const { instructions } = Astro.props
+type Props = { instructions: InstructionsModel; emailed: boolean }
+const { instructions, emailed } = Astro.props
 const { t } = Astro.locals
 ---
 
@@ -10,8 +10,7 @@ const { t } = Astro.locals
   <h2 class="txt-compact-large-plus">{t("Complete your bank transfer")}</h2>
   <p class="mt-2 text-sm text-muted-foreground">
     {t("Your order is reserved. Use the reference below so we can match the payment.")}
-    {" "}
-    {t("We have also e-mailed you these details.")}
+    {emailed ? ` ${t("We have also e-mailed you these details.")}` : null}
   </p>
   <dl class="mt-6 flex flex-col gap-2 text-sm">
     {instructions.bankName && (

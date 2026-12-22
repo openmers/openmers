@@ -63,7 +63,7 @@ export function emptyProduct(languages: readonly string[]): ProductFormValues {
       seoDescription: "",
     })),
     robots: "",
-    status: "draft",
+    status: "active",
     sku: "",
     taxCategoryCode: "standard",
     options: [],

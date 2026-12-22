@@ -126,6 +126,20 @@ describe("PaymentMethodCreate", () => {
     expect(screen.getByRole("button", { name: "Create" })).toBeDisabled()
   })
 
+  it("makes the code from the name when it is left empty", async () => {
+    const { api, user } = openCreate({ "admin.paymentMethods.create": () => ({ ok: true }) })
+    await user.type(await screen.findByLabelText("Name"), "Kapıda Ödeme (Nakit)")
+    await user.type(screen.getByLabelText("Account name"), "Ada")
+    await user.type(await screen.findByLabelText("IBAN"), "TR000000000000000000000000")
+    await waitFor(() => expect(screen.getByRole("checkbox", { name: "main" })).toBeChecked())
+    await user.click(screen.getByRole("button", { name: "Create" }))
+    await waitFor(() =>
+      expect(api.callsTo("admin.paymentMethods.create")[0]?.input).toMatchObject({
+        code: "kapida-odeme-nakit",
+      }),
+    )
+  })
+
   it("rejects the reserved code `new`", async () => {
     const { api, user } = openCreate({
       "admin.paymentMethods.create": () => ({ ok: true, code: "x" }),

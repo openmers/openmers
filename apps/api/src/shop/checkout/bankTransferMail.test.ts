@@ -25,7 +25,8 @@ it("mails the bank details once when a checkout waits for a transfer, not for ca
   expect(JSON.parse(mails())).toEqual([])
 
   const { reservation, next } = await buy("bank", "bank-key-0001")
-  expect(next.kind).toBe("pending")
+  // no mail provider in this harness, so the page must not promise an e-mail
+  expect(next).toMatchObject({ kind: "pending", emailed: false })
   expect(JSON.parse(mails())).toMatchObject([
     {
       recipient: "guest@example.com",

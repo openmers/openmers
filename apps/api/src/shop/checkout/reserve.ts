@@ -20,6 +20,7 @@ import {
   upsertCheckoutCustomer,
 } from "@openmers/core"
 import { CART_COOKIE, readCookie } from "../../auth/cartToken"
+import type { ApiContext } from "../../rpc/base"
 import {
   type IdempotencyScope,
   requireIdempotencyKey,
@@ -28,7 +29,7 @@ import {
 import { channelAddressChecker } from "../cart/checkoutAddress"
 import { currentCart, loadCart } from "../cart/current"
 
-type Context = Parameters<typeof currentCart>[0] & ShopOriginInput
+type Context = Parameters<typeof currentCart>[0] & ShopOriginInput & Pick<ApiContext, "notify">
 type Input = {
   paymentMethod: string
   email?: string
@@ -205,6 +206,7 @@ async function place(context: Context, input: Input, client: string) {
       : {
           kind: "pending" as const,
           instructions: { ...(start && "instructions" in start ? start.instructions : {}) },
+          emailed: Boolean(context.notify?.email) && data.cart.customerId !== null,
         }
   if (next.kind === "pending" && data.cart.customerId !== null) {
     await sendBankTransferDetails(context.ctx, {

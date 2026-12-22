@@ -153,7 +153,11 @@ describe("runCheckoutAction place", () => {
   it("renders bank transfer instructions directly for a pending result", async () => {
     const { client, checkout } = fakeClient()
     checkout.reserve.mockResolvedValue({
-      next: { kind: "pending", instructions: { iban: "TR00", reference: "rsv_1" } },
+      next: {
+        kind: "pending",
+        instructions: { iban: "TR00", reference: "rsv_1" },
+        emailed: true,
+      },
     })
     const result = await runCheckoutAction(
       form({ action: "place", paymentMethod: "bankTransfer", idempotencyKey: "key-12345678" }),
@@ -163,6 +167,7 @@ describe("runCheckoutAction place", () => {
     expect(result).toEqual({
       kind: "pending",
       instructions: { iban: "TR00", reference: "rsv_1" },
+      emailed: true,
     })
   })
 

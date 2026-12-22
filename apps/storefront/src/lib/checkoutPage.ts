@@ -116,6 +116,7 @@ async function handleCheckout(
           signInPath: null,
           state: result.kind,
           instructions: toInstructionsModel(result.instructions, route.lang),
+          emailed: result.emailed,
         },
       }
     }
@@ -181,6 +182,7 @@ async function handleCheckout(
         : null,
       state: "form",
       instructions: null,
+      emailed: false,
     },
   }
 }

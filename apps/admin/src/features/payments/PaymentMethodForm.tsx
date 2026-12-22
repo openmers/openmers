@@ -77,9 +77,11 @@ export function PaymentMethodForm({
               aria-describedby={errors.code ? "code-error" : undefined}
               onChange={(event) => onChange({ ...values, code: event.target.value })}
             />
-            {mode === "edit" ? (
-              <Hint>The code identifies the method and cannot be changed.</Hint>
-            ) : null}
+            <Hint>
+              {mode === "edit"
+                ? "The code identifies the method and cannot be changed."
+                : "Generated from the name when left empty."}
+            </Hint>
             {errors.code ? <FieldError name="code" errors={errors} /> : null}
           </div>
 

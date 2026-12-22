@@ -28,6 +28,7 @@ const {
   checkout,
   state,
   instructions,
+  emailed,
 } = Astro.props
 const { t } = Astro.locals
 const step = checkout && checkoutStep(checkout, Astro.props.fieldErrors, Astro.props.edit)
@@ -57,7 +58,7 @@ const [termsBefore, termsAfter] = t("I agree to the {terms}.").split("{terms}")
   }
   {
     state === "pending" && instructions ? (
-      <CheckoutInstructions instructions={instructions} />
+      <CheckoutInstructions instructions={instructions} emailed={emailed} />
     ) : checkout ? (
       <div class="grid gap-10 lg:grid-cols-[1fr_20rem]">
         <div class="flex flex-col gap-8">
