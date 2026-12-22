@@ -9,8 +9,14 @@ afterEach(() => vi.unstubAllGlobals())
 
 const langs = ["en", "tr"] as const
 
-const list = (emailConfigured: boolean) => ({
+const list = (emailConfigured: boolean, smsConfigured = true) => ({
   emailConfigured,
+  smsConfigured,
+  sms: (["order_placed", "order_shipped", "order_delivered"] as const).map((type) => ({
+    type,
+    enabled: true,
+    sample: { en: `${type} text`, tr: `${type} metni` },
+  })),
   items: NOTIFICATION_TYPE_ORDER.flatMap((type) =>
     langs.map((lang) => ({
       type,
@@ -114,6 +120,22 @@ describe("Notifications settings", () => {
     const frame = await screen.findByTitle("Template preview")
     expect(frame).toHaveAttribute("sandbox", "")
     expect(frame).toHaveAttribute("srcdoc", "<p>Preview body</p>")
+  })
+
+  it("turns one SMS off and says when SMS is not set up", async () => {
+    const api = mockApi({ ...base, "admin.notifications.list": () => list(true, false) })
+    const user = userEvent.setup()
+    renderApp("/settings/notifications?embedded=1")
+
+    await user.click(await screen.findByRole("switch", { name: "Send SMS: Order shipped" }))
+    await waitFor(() =>
+      expect(api.callsTo("admin.notifications.settings.update")[0]?.input).toEqual({
+        type: "order_shipped",
+        enabled: false,
+        channel: "sms",
+      }),
+    )
+    expect(screen.getByText(/SMS is not set up/)).toBeInTheDocument()
   })
 
   it("warns when no e-mail provider is configured", async () => {

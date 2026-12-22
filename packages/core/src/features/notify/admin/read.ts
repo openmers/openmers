@@ -3,6 +3,7 @@ import { notificationSettings, notificationTemplates } from "@openmers/db"
 import { eq } from "drizzle-orm"
 import type { CtxActor } from "../../../ctx"
 import type { Platform } from "../../../platform"
+import { SMS_TYPES, type SmsType, smsSample } from "../sms/texts"
 import { NOTIFICATION_TYPES, type NotificationLang, type NotificationTypeCode } from "../types"
 import { type EffectiveTemplate, effectiveTemplate, requireType } from "./template"
 import { variableNames } from "./variables"
@@ -23,7 +24,18 @@ export type NotificationListRow = {
   templateStored: boolean
 }
 
-export type NotificationList = { emailConfigured: boolean; items: NotificationListRow[] }
+/** One message to the buyer's phone; `sample` is its text in both languages, with example data. */
+export type SmsListRow = {
+  type: SmsType
+  enabled: boolean
+  sample: Record<NotificationLang, string>
+}
+
+export type NotificationList = {
+  emailConfigured: boolean
+  items: NotificationListRow[]
+  sms: SmsListRow[]
+}
 
 const LANGS: readonly NotificationLang[] = ["en", "tr"]
 
@@ -39,12 +51,16 @@ export async function listNotifications(
       .from(notificationTemplates)
       .where(eq(notificationTemplates.salesChannelId, channelId)),
     p.db
-      .select({ type: notificationSettings.type, enabled: notificationSettings.enabled })
+      .select({
+        type: notificationSettings.type,
+        channel: notificationSettings.channel,
+        enabled: notificationSettings.enabled,
+      })
       .from(notificationSettings)
       .where(eq(notificationSettings.salesChannelId, channelId)),
   ])
   const stored = new Set(templates.map((row) => `${row.type}:${row.lang}`))
-  const enabled = new Map(settings.map((row) => [row.type, row.enabled]))
+  const enabled = new Map(settings.map((row) => [`${row.channel}:${row.type}`, row.enabled]))
 
   const items: NotificationListRow[] = []
   for (const definition of Object.values(NOTIFICATION_TYPES)) {
@@ -54,13 +70,18 @@ export async function listNotifications(
           type: definition.code as NotificationTypeCode,
           lang,
           channel,
-          enabled: enabled.get(definition.code) ?? true,
+          enabled: enabled.get(`${channel}:${definition.code}`) ?? true,
           templateStored: stored.has(`${definition.code}:${lang}`),
         })
       }
     }
   }
-  return { emailConfigured, items }
+  const sms = SMS_TYPES.map((type) => ({
+    type,
+    enabled: enabled.get(`sms:${type}`) ?? true,
+    sample: { en: smsSample(type, "en"), tr: smsSample(type, "tr") },
+  }))
+  return { emailConfigured, items, sms }
 }
 
 export type TemplateView = {

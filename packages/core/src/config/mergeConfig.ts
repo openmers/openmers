@@ -10,6 +10,7 @@ export function mergeConfig(defaults: StoreConfig, config: StoreConfigInput = {}
     ...config,
     payments: config.payments ?? defaults.payments,
     email: config.email ?? defaults.email,
+    sms: config.sms ?? defaults.sms,
     customFields: { ...defaults.customFields, ...config.customFields },
     images: { ...defaults.images, ...config.images },
   }

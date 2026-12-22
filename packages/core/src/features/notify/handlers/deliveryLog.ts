@@ -11,7 +11,7 @@ export type LogStatus = "sent" | "failed" | "skipped_no_provider"
 
 export type LogInput = {
   type: string
-  channel: "email"
+  channel: "email" | "sms"
   salesChannelId: number
   recipient: string
   status: LogStatus

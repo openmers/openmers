@@ -1,5 +1,5 @@
 import { z } from "zod"
-import type { EmailModule } from "../features/notify"
+import type { EmailModule, SmsModule } from "../features/notify"
 import type { PaymentHandlerDefinition } from "../features/payments"
 import type { StoreConfig } from "./types"
 
@@ -16,7 +16,8 @@ const isPaymentModule = (value: unknown): boolean => {
   )
 }
 
-const isEmailModule = (value: unknown): boolean => {
+/** E-mail and SMS modules have the same shape. */
+const isSenderModule = (value: unknown): boolean => {
   const module = value as Partial<EmailModule> | null | undefined
   return typeof module?.env === "string" && typeof module.create === "function"
 }
@@ -30,7 +31,8 @@ const storeConfigSchema = z.strictObject({
       (modules) => new Set(modules.map((m) => m.handler.code)).size === modules.length,
       "two payment modules share a code",
     ),
-  email: z.array(z.custom<EmailModule>(isEmailModule, "not an e-mail module")),
+  email: z.array(z.custom<EmailModule>(isSenderModule, "not an e-mail module")),
+  sms: z.array(z.custom<SmsModule>(isSenderModule, "not an SMS module")),
   customFields: z.partialRecord(
     z.enum([
       "product",

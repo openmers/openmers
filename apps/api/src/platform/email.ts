@@ -1,4 +1,5 @@
 import type { EmailModule, EmailProvider } from "@openmers/core"
+import { moduleFromEnv } from "./moduleFromEnv"
 
 export type EmailConfig = {
   email: EmailProvider
@@ -7,49 +8,16 @@ export type EmailConfig = {
   problem?: string
 }
 
-const FROM = "OPENMERS_EMAIL_FROM"
-
-/**
- * Picks the store's e-mail module whose environment variable is set; `undefined` when none is, and
- * e-mail is then logged as skipped. Half a configuration, or two, must not take the shop down: every
- * mail fails with the reason (variable names only, never a value) and the outbox sends it again later.
- */
+/** The store's e-mail module whose variable is set (see `moduleFromEnv`). */
 // shortcut: one sender for all sales channels, per-channel sender with the admin settings screen.
 export function emailFromEnv(
   modules: readonly EmailModule[],
   env: Readonly<Record<string, unknown>>,
 ): EmailConfig | undefined {
-  const read = (name: string) => {
-    const value = env[name]
-    return typeof value === "string" && value !== "" ? value : undefined
-  }
-  const names = modules.map((module) => module.env)
-  const chosen = modules.filter((module) => read(module.env))
-  const from = read(FROM)
-  const [module] = chosen
-  const broken = (problem: string): EmailConfig => ({
-    email: {
-      send: async () => {
-        throw new Error(problem)
-      },
-    },
-    from: from ?? "",
-    problem,
-  })
-  if (chosen.length > 1) {
-    return broken(`set only one of ${chosen.map((m) => m.env).join(" and ")}`)
-  }
-  if (!module) {
-    if (!from) return undefined
-    return broken(`${names.join(" or ")} must be set when ${FROM} is set`)
-  }
-  if (!from) return broken(`${FROM} must be set when ${module.env} is set`)
-  try {
-    return { email: module.create(read(module.env) ?? ""), from }
-  } catch {
-    // the original error may quote the value
-    return broken(`${module.env} cannot be used; it needs ${module.expects}`)
-  }
+  const chosen = moduleFromEnv(modules, env, "OPENMERS_EMAIL_FROM", (send) => ({ send }))
+  if (!chosen) return undefined
+  const { provider, ...rest } = chosen
+  return { email: provider, ...rest }
 }
 
 /** What the admin counts as "e-mail is set up". */

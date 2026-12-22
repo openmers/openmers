@@ -73,8 +73,8 @@ export type ApiInitialContext = {
   agent?: AgentRuntime
   /** Workers only: keeps the process alive for a turn that outlives its request. */
   keepAlive?: (turn: Promise<unknown>) => void
-  /** Notification e-mail provider; absent = test sends report `skipped_no_provider`. */
-  notify?: { email?: EmailProvider; from?: string }
+  /** Notification e-mail provider; absent = test sends report `skipped_no_provider`. `sms`: SMS can leave. */
+  notify?: { email?: EmailProvider; from?: string; sms?: boolean }
   /** Cacheable handlers append the public ids they returned so `cacheHeaders` can tag the response. */
   cacheParams: CacheParams
   /** Headers (renewed session cookies, `cache-control`) the route copies onto its response. */

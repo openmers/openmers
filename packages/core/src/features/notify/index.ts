@@ -42,7 +42,7 @@ export { returnRejectedHandler } from "./handlers/returnRejected"
 export { buildNotifyStatements, type NotifyRowsInput } from "./handlers/shared"
 export { maskRecipient } from "./log/maskRecipient"
 export type { EmailMessage, EmailModule, EmailProvider, EmailSendResult } from "./ports/email"
-export type { SmsMessage, SmsProvider, SmsSendResult } from "./ports/sms"
+export type { SmsMessage, SmsModule, SmsProvider, SmsSendResult } from "./ports/sms"
 export type { TemplateErrorCode, TemplateMode } from "./template/engine"
 export { renderTemplate, TemplateError } from "./template/engine"
 export {

@@ -33,6 +33,8 @@ import { openNodeSqlite } from "./platform/node/sqlite"
 import { createStaticSites } from "./platform/node/staticSites"
 import { storageFromEnv } from "./platform/node/storage"
 import { trustedProxies } from "./platform/node/trustedProxies"
+import { smsFromEnv, smsWorks } from "./platform/sms"
+import { store } from "./store"
 import { createPoller } from "./worker/poller"
 
 // Node entry point (`01-platform-arayuzu` §11): env → Platform → app.
@@ -42,6 +44,8 @@ import { createPoller } from "./worker/poller"
 const env = readEnv()
 const notifyEmail = emailFromProcessEnv()
 if (notifyEmail?.problem) console.error(`E-mail is off: ${notifyEmail.problem}`)
+const notifySms = smsFromEnv(store.sms, process.env)
+if (notifySms?.problem) console.error(`SMS is off: ${notifySms.problem}`)
 if (notifyEmail && !env.OPENMERS_PUBLIC_URL) {
   console.warn("OPENMERS_PUBLIC_URL is unset: invite and password e-mails will carry no link")
 }
@@ -91,6 +95,8 @@ const poller = createPoller({
     createNotifyHandlers({
       email: notifyEmail?.email,
       from: notifyEmail?.from,
+      sms: notifySms?.sms,
+      smsFrom: notifySms?.smsFrom,
       unsubscribe: createUnsubscribeSigner(env.OPENMERS_AUTH_SECRET),
       urls: { publicUrl: env.OPENMERS_PUBLIC_URL, storefrontUrl: env.OPENMERS_STOREFRONT_URL },
     }),
@@ -132,7 +138,7 @@ const app = createApp({
   storefrontUrl: env.OPENMERS_STOREFRONT_URL,
   servedStorage: local,
   agent: agentRuntime,
-  notify: workingEmail(notifyEmail),
+  notify: { ...workingEmail(notifyEmail), sms: smsWorks(notifySms) },
   webhookAllowPrivate: env.OPENMERS_WEBHOOK_ALLOW_PRIVATE,
   behindCloudflare: env.OPENMERS_BEHIND_CLOUDFLARE,
   isProxy: env.OPENMERS_TRUSTED_PROXIES ? trustedProxies(env.OPENMERS_TRUSTED_PROXIES) : undefined,

@@ -3,7 +3,7 @@ import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
 
 // Admin notification screen (15-bildirimler): type registry lives in code, so the codes are fixed
-// here too. Only e-mail is delivered today.
+// here too. Templates are for e-mail; the SMS texts are fixed.
 
 const notificationTypeSchema = z.enum([
   "order_placed",
@@ -59,6 +59,7 @@ export const adminNotificationsList = adminProcedure("settings:read")
   .output(
     z.object({
       emailConfigured: z.boolean(),
+      smsConfigured: z.boolean(),
       items: z.array(
         z.object({
           type: notificationTypeSchema,
@@ -66,6 +67,14 @@ export const adminNotificationsList = adminProcedure("settings:read")
           channel: z.literal("email"),
           enabled: z.boolean(),
           templateStored: z.boolean(),
+        }),
+      ),
+      /** Messages to the buyer's phone. */
+      sms: z.array(
+        z.object({
+          type: z.enum(["order_placed", "order_shipped", "order_delivered"]),
+          enabled: z.boolean(),
+          sample: z.object({ en: z.string(), tr: z.string() }),
         }),
       ),
     }),
@@ -133,7 +142,16 @@ export const adminNotificationsTestSend = adminProcedure("settings:write")
 
 export const adminNotificationsSettingsUpdate = adminProcedure("settings:write")
   .meta(agentTool({ risk: "write", summary: "Enable or disable a notification type." }))
-  .input(z.object({ type: notificationTypeSchema, enabled: z.boolean() }))
+  .input(
+    z.object({
+      type: notificationTypeSchema,
+      enabled: z.boolean(),
+      channel: z
+        .enum(["email", "sms"])
+        .optional()
+        .describe("Default email. By SMS go only order_placed, order_shipped, order_delivered."),
+    }),
+  )
   .output(z.object({ enabled: z.boolean() }))
 
 export const adminNotifications = {

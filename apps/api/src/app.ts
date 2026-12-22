@@ -65,8 +65,8 @@ export type AppOptions = SecureOptions & {
   agent?: AgentRuntime
   /** Workers only: keeps the process alive for an agent turn that outlives its request. */
   keepAlive?: (turn: Promise<unknown>) => void
-  /** Notification e-mail provider; omitted = test sends report `skipped_no_provider`. */
-  notify?: { email?: EmailProvider; from?: string }
+  /** Notification e-mail provider; omitted = test sends report `skipped_no_provider`. `sms`: SMS can leave. */
+  notify?: { email?: EmailProvider; from?: string; sms?: boolean }
   /** Dev/test only: allow localhost/private webhook URLs (`OPENMERS_WEBHOOK_ALLOW_PRIVATE=1`). */
   webhookAllowPrivate?: boolean
   /** Node behind Cloudflare: rate limit by `cf-connecting-ip` (`OPENMERS_BEHIND_CLOUDFLARE=1`). */

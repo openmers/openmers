@@ -35,6 +35,7 @@
   },
   "dependencies": {
     "@openmers/builtin-email-resend": "workspace:*",
+    "@openmers/builtin-sms-netgsm": "workspace:*",
     "@openmers/builtin-email-smtp": "workspace:*",
     "@openmers/builtin-payment-iyzico": "workspace:*",
     "@openmers/builtin-payment-stripe": "workspace:*",

@@ -22,7 +22,7 @@ afterEach(() => {
 })
 
 export type HarnessOptions = {
-  notify?: { email?: EmailProvider; from?: string }
+  notify?: { email?: EmailProvider; from?: string; sms?: boolean }
   storage?: Storage
   reportExportMaxRows?: number
 }

@@ -22,6 +22,7 @@ import {
   NOTIFICATION_TYPE_ORDER,
   type NotificationType,
 } from "./notificationTypes"
+import { SmsMessages } from "./SmsMessages"
 
 /** Settings → Notifications: enable/disable types and edit per-language e-mail templates. */
 export function NotificationsSettingsPage() {
@@ -33,7 +34,10 @@ export function NotificationsSettingsPage() {
       {selected ? (
         <NotificationTemplateEditor type={selected} onBack={() => setSelected(null)} />
       ) : (
-        <NotificationTypeList onEdit={setSelected} />
+        <>
+          <NotificationTypeList onEdit={setSelected} />
+          <SmsMessages />
+        </>
       )}
     </Container>
   )

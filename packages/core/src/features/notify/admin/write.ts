@@ -6,6 +6,7 @@ import type { Platform } from "../../../platform"
 import { auditStatement } from "../../audit"
 import { safeError } from "../handlers/deliveryLog"
 import type { EmailProvider } from "../ports/email"
+import { isSmsType } from "../sms/texts"
 import { auditActorOf } from "./auditActor"
 import { NotificationAdminError } from "./errors"
 import type { NotificationAdminCtx } from "./read"
@@ -152,9 +153,13 @@ export async function sendTest(
  */
 export async function setTypeEnabled(
   ctx: Pick<NotificationAdminCtx, "platform" | "channelId" | "now" | "actor" | "requestId">,
-  input: { type: string; enabled: boolean },
+  input: { type: string; enabled: boolean; channel?: "email" | "sms" },
 ): Promise<void> {
   requireType(input.type)
+  const channel = input.channel ?? "email"
+  if (channel === "sms" && !isSmsType(input.type)) {
+    throw new NotificationAdminError("BAD_REQUEST", `${input.type} is not sent by SMS`)
+  }
   if (
     (input.type === "password_reset" ||
       input.type === "verification_email" ||
@@ -172,7 +177,7 @@ export async function setTypeEnabled(
     .values({
       salesChannelId: ctx.channelId,
       type: input.type,
-      channel: "email",
+      channel,
       enabled,
       createdAt: ctx.now,
       updatedAt: ctx.now,
@@ -192,10 +197,10 @@ export async function setTypeEnabled(
       actor: auditActorOf(ctx.actor),
       action: "settings:write",
       entityType: "notification_setting",
-      entityPublicId: `${ctx.channelId}:${input.type}:email`,
+      entityPublicId: `${ctx.channelId}:${input.type}:${channel}`,
       channelId: ctx.channelId,
       requestId: ctx.requestId,
-      after: { type: input.type, channel: "email", enabled },
+      after: { type: input.type, channel, enabled },
     },
     ctx.now,
   )

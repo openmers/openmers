@@ -35,11 +35,14 @@ function scope(context: ApiContext) {
 export const notificationsRoutes = new Hono<RpcEnv>()
   .post("/list", guardOf(contract.admin.notifications.list), async (c) =>
     c.json(
-      await listNotifications(
-        c.var.rpc.platform,
-        c.var.rpc.ctx.channel.id,
-        Boolean(c.var.rpc.notify?.email),
-      ),
+      {
+        ...(await listNotifications(
+          c.var.rpc.platform,
+          c.var.rpc.ctx.channel.id,
+          Boolean(c.var.rpc.notify?.email),
+        )),
+        smsConfigured: Boolean(c.var.rpc.notify?.sms),
+      },
       200,
     ),
   )

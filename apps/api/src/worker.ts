@@ -21,6 +21,7 @@ import { createEdgeCache, type EdgeCacheStorage } from "./platform/cloudflare/ed
 import { WAKE } from "./platform/cloudflare/queue"
 import { r2Storage } from "./platform/cloudflare/r2"
 import { emailFromEnv, workingEmail } from "./platform/email"
+import { smsFromEnv, smsWorks } from "./platform/sms"
 import type { ServedStorage } from "./platform/storageLinks"
 import { store } from "./store"
 import { agentRoom, type KeepAlive, type RoomNamespace, roomFor } from "./worker/agentRoom"
@@ -59,6 +60,7 @@ type CachesLike = { default?: EdgeCacheStorage }
 const BATCH = 20
 
 const emailConfig = (env: WorkerEnv) => emailFromEnv(store.email, env)
+const smsConfig = (env: WorkerEnv) => smsFromEnv(store.sms, env)
 
 function isConfigError(error: unknown): error is WorkerConfigError {
   return error instanceof WorkerConfigError
@@ -148,7 +150,7 @@ async function handleRequest(
       publicUrl: config.OPENMERS_PUBLIC_URL,
       storefrontUrl: config.OPENMERS_STOREFRONT_URL,
       externalTax: httpExternalTaxPort(config),
-      notify: workingEmail(emailConfig(env)),
+      notify: { ...workingEmail(emailConfig(env)), sms: smsWorks(smsConfig(env)) },
       // Without its Durable Object the chat could start a turn but never finish or show it.
       agent: env.AGENT ? agentRuntimeFromEnv(config) : undefined,
       keepAlive: (turn) => keepAlive?.(turn.then(wake, wake)),
@@ -194,7 +196,7 @@ async function tick(kind: "scheduled" | "queue", env: WorkerEnv, now: number): P
     platform.holdPurges()
     const counters = await runOutboxOnce(
       platform,
-      workerJobHandlers(runtime, commerce, config, emailConfig(env)),
+      workerJobHandlers(runtime, commerce, config, { ...emailConfig(env), ...smsConfig(env) }),
       {
         now,
         limit: BATCH,

@@ -86,4 +86,23 @@ describe("admin notification send and settings", () => {
       list.items.filter((row) => row.type === "order_placed").every((row) => row.enabled),
     ).toBe(true)
   })
+
+  it("turns an SMS off without touching the e-mail of the same type", async () => {
+    const h = await harness({ notify: { sms: true } })
+    const notifications = client(h, await setupAndLogin(h))
+    const update = (type: "order_placed" | "password_reset") =>
+      notifications.settings.update.$post({ json: { type, enabled: false, channel: "sms" } })
+    expect((await update("order_placed")).status).toBe(200)
+    expect((await update("password_reset")).status).toBe(400)
+    const list = await body<
+      ListBody & { smsConfigured: boolean; sms: { type: string; enabled: boolean }[] }
+    >(await notifications.list.$post({ json: {} }))
+    expect(list.smsConfigured).toBe(true)
+    expect(list.sms.map((row) => [row.type, row.enabled])).toEqual([
+      ["order_placed", false],
+      ["order_shipped", true],
+      ["order_delivered", true],
+    ])
+    expect(list.items.find((row) => row.type === "order_placed")?.enabled).toBe(true)
+  })
 })

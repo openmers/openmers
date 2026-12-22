@@ -38,3 +38,7 @@ Add a fake server for the provider to `apps/api/src/shop/checkout/__testing__/pr
 Export an `EmailModule` (see `email-resend/src/index.ts`): the environment variable that turns it on, and `create(value)` returning an `EmailProvider`. `send` throws on failure and the message is retried with the same `idempotencyKey`. Exactly one module's variable may be set, together with `OPENMERS_EMAIL_FROM`.
 
 A module that needs Node sockets gives Workers a stand-in through the `workerd` export condition, as `email-smtp` does.
+
+## SMS module
+
+Export an `SmsModule` (see `sms-netgsm/src/index.ts`): like an e-mail module, with `OPENMERS_SMS_FROM` as the sender. Return `{ rejected }` for a number the provider will never deliver to; throw for everything that may work later.

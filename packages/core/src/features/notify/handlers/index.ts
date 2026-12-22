@@ -8,6 +8,8 @@ import {
   PASSWORD_RESET_EMAIL_EVENT,
   VERIFICATION_EMAIL_EVENT,
 } from "../../auth"
+import { deliverSms, type SmsOptions } from "../sms/deliverSms"
+import { withOrderSms } from "../sms/orderSms"
 import { createBackInStockHandler } from "./backInStock"
 import { createBlogCommentAdminHandler } from "./blogCommentAdmin"
 import { createCartReminderHandler } from "./cartReminder"
@@ -44,14 +46,17 @@ const createOrderPlacedFanout = (urls: SiteUrls): JobHandler => {
  * delivery handler. With no provider configured a notify row is logged `skipped_no_provider` and
  * succeeds (15-bildirimler §6).
  */
-export function createNotifyHandlers(options: DeliveryOptions = {}): JobHandlers {
+export function createNotifyHandlers(options: DeliveryOptions & SmsOptions = {}): JobHandlers {
   const urls = options.urls ?? {}
   const deliver = createDeliveryHandler(options)
+  // Without a provider no SMS row is written at all: most shops never set one up.
+  const sms: typeof withOrderSms = (type, handler) =>
+    options.sms ? withOrderSms(type, handler) : handler
   return defineHandlers({
-    "order.placed": createOrderPlacedFanout(urls),
+    "order.placed": sms("order_placed", createOrderPlacedFanout(urls)),
     "order.cancelled": createOrderCancelledFanout(urls),
-    "fulfillment.shipped": orderShippedHandler,
-    "fulfillment.delivered": orderDeliveredHandler,
+    "fulfillment.shipped": sms("order_shipped", orderShippedHandler),
+    "fulfillment.delivered": sms("order_delivered", orderDeliveredHandler),
     [TRANSFER_WAITING_EVENT]: createTransferWaitingAdminHandler(urls),
     "return.requested": createReturnRequestedAdminHandler(urls),
     "return.approved": returnApprovedHandler,
@@ -66,7 +71,8 @@ export function createNotifyHandlers(options: DeliveryOptions = {}): JobHandlers
     "back_in_stock.available": createBackInStockHandler(urls),
     "company.approved": companyApprovedHandler,
     "company.rejected": companyRejectedHandler,
-    [NOTIFY_SEND_TOPIC]: deliver,
+    [NOTIFY_SEND_TOPIC]: (job, ctx) =>
+      job.payload.channel === "sms" ? deliverSms(options)(job, ctx) : deliver(job, ctx),
     [PASSWORD_RESET_EMAIL_EVENT]: deliver,
     [VERIFICATION_EMAIL_EVENT]: deliver,
     [ADMIN_INVITE_EMAIL_EVENT]: deliver,

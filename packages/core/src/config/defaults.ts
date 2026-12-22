@@ -17,6 +17,7 @@ export const DEFAULT_ORDER_NUMBER_FORMAT: OrderNumberFormat = Object.freeze({
 export const STORE_DEFAULTS: StoreConfig = Object.freeze({
   payments: Object.freeze([]),
   email: Object.freeze([]),
+  sms: Object.freeze([]),
   customFields: Object.freeze({}),
   images: Object.freeze({ widths: DEFAULT_IMAGE_WIDTHS }),
 })

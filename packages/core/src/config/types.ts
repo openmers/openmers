@@ -1,5 +1,5 @@
 import type { z } from "zod"
-import type { EmailModule } from "../features/notify"
+import type { EmailModule, SmsModule } from "../features/notify"
 import type { PaymentHandlerDefinition } from "../features/payments"
 
 /** Entities that may carry custom fields (`04-genisletme/04-ozel-alanlar-ve-metadata.md` §1). */
@@ -34,6 +34,8 @@ export type StoreConfig = {
   readonly payments: readonly PaymentHandlerDefinition[]
   /** E-mail modules this build can send with; the environment picks one. */
   readonly email: readonly EmailModule[]
+  /** SMS modules this build can send with; the environment picks one. */
+  readonly sms: readonly SmsModule[]
   readonly customFields: CustomFields
   readonly images: StoreImages
 }
@@ -42,6 +44,7 @@ export type StoreConfig = {
 export type StoreConfigInput = {
   readonly payments?: readonly PaymentHandlerDefinition[]
   readonly email?: readonly EmailModule[]
+  readonly sms?: readonly SmsModule[]
   readonly customFields?: CustomFields
   readonly images?: {
     readonly widths?: readonly number[]
