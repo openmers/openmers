@@ -10,6 +10,7 @@ export type NotificationType =
   | "bank_transfer"
   | "new_order_admin"
   | "return_requested_admin"
+  | "transfer_waiting_admin"
   | "password_reset"
   | "verification_email"
   | "refund_settled"
@@ -38,6 +39,7 @@ export const NOTIFICATION_TYPE_ORDER: readonly NotificationType[] = [
   "bank_transfer",
   "new_order_admin",
   "return_requested_admin",
+  "transfer_waiting_admin",
   "password_reset",
   "verification_email",
   "refund_settled",
@@ -67,6 +69,7 @@ export const NOTIFICATION_LABELS: Record<NotificationType, string> = {
   bank_transfer: "Bank transfer details",
   new_order_admin: "New order (admin)",
   return_requested_admin: "Return requested (admin)",
+  transfer_waiting_admin: "Bank transfer expected (admin)",
   password_reset: "Password reset",
   verification_email: "E-mail verification",
   refund_settled: "Refund settled",

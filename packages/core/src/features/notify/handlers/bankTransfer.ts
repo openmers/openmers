@@ -3,8 +3,10 @@
 import { channels, customers } from "@openmers/db"
 import { eq } from "drizzle-orm"
 import type { Platform } from "../../../platform"
+import { enqueueStatement } from "../../outbox"
 import { buildBankTransferData, toNotificationLang } from "../types"
 import { buildNotifyStatements, customerName } from "./shared"
+import { TRANSFER_WAITING_EVENT } from "./transferWaitingAdmin"
 
 export type BankTransferMailInput = {
   reservationPublicId: string
@@ -14,7 +16,7 @@ export type BankTransferMailInput = {
   instructions: unknown
 }
 
-/** One mail per reservation; does nothing for a payment method that is not a bank transfer. */
+/** One mail per reservation, and an event that tells the merchant; does nothing for a payment method that is not a bank transfer. */
 export async function sendBankTransferDetails(
   ctx: { platform: Pick<Platform, "db" | "atomic">; now: number },
   input: BankTransferMailInput,
@@ -45,8 +47,19 @@ export async function sendBankTransferDetails(
     lang,
   )
   if (!data) return
-  await p.atomic(
-    await buildNotifyStatements(p, {
+  const { reservationPublicId: reservation, channelId, customerId, instructions } = input
+  await p.atomic([
+    enqueueStatement(
+      p.db,
+      {
+        kind: "event",
+        event: TRANSFER_WAITING_EVENT,
+        payload: { reservation, channelId, customerId, instructions },
+        dedupeKey: `${TRANSFER_WAITING_EVENT}:${reservation}`,
+      },
+      ctx.now,
+    ),
+    ...(await buildNotifyStatements(p, {
       now: ctx.now,
       sourcePublicId: input.reservationPublicId,
       type: "bank_transfer",
@@ -54,6 +67,6 @@ export async function sendBankTransferDetails(
       lang,
       recipient: customer.email,
       data,
-    }),
-  )
+    })),
+  ])
 }

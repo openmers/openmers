@@ -26,6 +26,7 @@ import { returnApprovedHandler } from "./returnApproved"
 import { returnRejectedHandler } from "./returnRejected"
 import { createReturnRequestedAdminHandler } from "./returnRequestedAdmin"
 import { createReviewPendingAdminHandler } from "./reviewPendingAdmin"
+import { createTransferWaitingAdminHandler, TRANSFER_WAITING_EVENT } from "./transferWaitingAdmin"
 
 /** Customer e-mail first, then the admin fan-out; both are idempotent on their deterministic ids. */
 const createOrderPlacedFanout = (urls: SiteUrls): JobHandler => {
@@ -51,6 +52,7 @@ export function createNotifyHandlers(options: DeliveryOptions = {}): JobHandlers
     "order.cancelled": orderCancelledHandler,
     "fulfillment.shipped": orderShippedHandler,
     "fulfillment.delivered": orderDeliveredHandler,
+    [TRANSFER_WAITING_EVENT]: createTransferWaitingAdminHandler(urls),
     "return.requested": createReturnRequestedAdminHandler(urls),
     "return.approved": returnApprovedHandler,
     "return.shipment_updated": returnApprovedHandler,

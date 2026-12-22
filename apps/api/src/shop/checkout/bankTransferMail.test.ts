@@ -1,5 +1,6 @@
+import { createNotifyHandlers } from "@openmers/core"
 import { afterEach, expect, it } from "vitest"
-import { commerceHarness } from "./testHarness"
+import { admin, commerceHarness, NOW } from "./testHarness"
 
 const closers: (() => void)[] = []
 afterEach(() => {
@@ -33,4 +34,41 @@ it("mails the bank details once when a checkout waits for a transfer, not for ca
   ])
   // the reserved items must not be bought a second time from the same cart
   expect(h.one("SELECT count(*) FROM carts WHERE status = 'active'")).toBe(0)
+})
+
+it("tells the merchant that a transfer is expected, unless it is already confirmed", async () => {
+  const h = await commerceHarness(closers)
+  await admin(h)
+  const c = h.client()
+  await c.call("shop/cart/addLine", { variant: h.variant, quantity: 1 })
+  const { json } = await c.call(
+    "shop/checkout/reserve",
+    { paymentMethod: "bank", email: "guest@example.com" },
+    { "idempotency-key": "bank-key-0002" },
+  )
+  const event = JSON.parse(
+    h.one<string>(
+      "SELECT json_object('publicId', public_id, 'payload', json(payload)) FROM outbox WHERE event = 'checkout.transfer_waiting'",
+    ),
+  )
+  const run = () =>
+    createNotifyHandlers()["checkout.transfer_waiting"]?.(event, { platform: h.platform, now: NOW })
+  const mails = () =>
+    JSON.parse(
+      h.one<string>(
+        "SELECT json_group_array(json(payload)) FROM outbox WHERE json_extract(payload, '$.type') = 'transfer_waiting_admin'",
+      ),
+    )
+  h.run("UPDATE checkout_reservations SET status = 'settled'")
+  await run()
+  expect(mails()).toEqual([])
+  h.run("UPDATE checkout_reservations SET status = 'active'")
+  await run()
+  await run()
+  expect(mails()).toMatchObject([
+    {
+      recipient: "owner@example.com",
+      data: { amount: "$10.00", reference: json.reservation },
+    },
+  ])
 })
