@@ -21,7 +21,11 @@ for (const config of [api, storefront]) {
   const filled = withShopUrl(withUrl(config, "https://x-api.workers.dev"), "https://x.workers.dev")
   assert.ok(!code(filled).includes("REPLACE_"))
 }
-const [other] = shopConfigs("other", ids, ...templates)
+assert.equal(parsed.placement, undefined)
+const [other] = shopConfigs("other", { ...ids, colo: "IAD", region: "ENAM" }, ...templates)
+assert.ok(code(other).includes('"placement": { "region": "aws:us-east-1" }'))
+const [lisbon] = shopConfigs("lisbon", { ...ids, colo: "LIS", region: "WEUR" }, ...templates)
+assert.ok(lisbon.includes('"region": "aws:eu-south-2"'))
 assert.notEqual(other.match(/namespace_id": "(\d+)/)[1], api.match(/namespace_id": "(\d+)/)[1])
 
 // Each deploy carries its own files and those of the deploy before it, never older ones.

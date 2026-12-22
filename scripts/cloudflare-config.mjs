@@ -12,6 +12,29 @@ export const resourceNames = (name) => ({
   jobs: `${name}-jobs`,
 })
 
+// A cart or order asks the database many times, so the API runs near it instead of near the visitor.
+// By the database's data center, else by its region: one region spans up to 60 ms (Lisbon to Warsaw).
+const NEAR_DATABASE = {
+  LIS: "aws:eu-south-2",
+  MAD: "aws:eu-south-2",
+  LHR: "aws:eu-west-2",
+  DUB: "aws:eu-west-1",
+  AMS: "gcp:europe-west4",
+  FRA: "aws:eu-central-1",
+  MXP: "aws:eu-south-1",
+  ARN: "aws:eu-north-1",
+  WAW: "gcp:europe-central2",
+  SJC: "aws:us-west-1",
+  LAX: "aws:us-west-1",
+  NRT: "aws:ap-northeast-1",
+  WEUR: "aws:eu-west-3",
+  EEUR: "aws:eu-central-1",
+  ENAM: "aws:us-east-1",
+  WNAM: "aws:us-west-2",
+  APAC: "aws:ap-southeast-1",
+  OC: "aws:ap-southeast-2",
+}
+
 function replaceAll(text, pairs) {
   let out = text
   for (const [from, to] of pairs) {
@@ -31,6 +54,7 @@ function rateLimitBase(name) {
 export function shopConfigs(name, ids, apiTemplate, storefrontTemplate) {
   const names = resourceNames(name)
   const base = rateLimitBase(name)
+  const near = NEAR_DATABASE[ids.colo] ?? NEAR_DATABASE[ids.region]
   const api = replaceAll(apiTemplate, [
     ['"name": "openmers-api"', `"name": "${name}-api"`],
     ['"database_name": "openmers"', `"database_name": "${names.db}"`],
@@ -41,6 +65,14 @@ export function shopConfigs(name, ids, apiTemplate, storefrontTemplate) {
     ['"7001"', `"${base + 1}"`],
     ['"7002"', `"${base + 2}"`],
     ['"7003"', `"${base + 3}"`],
+    ...(near
+      ? [
+          [
+            '  "compatibility_date"',
+            `  "placement": { "region": "${near}" },\n  "compatibility_date"`,
+          ],
+        ]
+      : []),
     // only needed for cache purges on your own domain
     ['"CF_ZONE_ID": "REPLACE_ME_ZONE_ID"', '// "CF_ZONE_ID": ""'],
   ])

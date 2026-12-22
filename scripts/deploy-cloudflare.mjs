@@ -61,9 +61,15 @@ if (!configs.every((file) => existsSync(file))) {
     console.error("Cloudflare did not list the new database or cache; run the command again.")
     process.exit(1)
   }
+  // Only makes the shop faster, so a missing answer is no reason to stop.
+  const asked = wrangler(
+    ["d1", "execute", names.db, "--remote", "--json", "--command", "select 1"],
+    { mayFail: true, quiet: true },
+  ).out
+  const servedBy = (what) => asked.match(new RegExp(`"served_by_${what}":\\s*"(\\w+)"`))?.[1]
   const [api, storefront] = shopConfigs(
     name,
-    { database, cache },
+    { database, cache, colo: servedBy("colo"), region: servedBy("region") },
     readFileSync(join(root, "apps/api/wrangler.jsonc"), "utf8"),
     readFileSync(join(root, "apps/storefront/wrangler.jsonc"), "utf8"),
   )
