@@ -45,7 +45,7 @@ function openerDef(areas: ReadonlyMap<string, readonly AgentTool[]>): ToolDef {
       parameters: {
         type: "object",
         properties: {
-          areas: { type: "array", items: { type: "string", enum: [...areas.keys()] }, minItems: 1 },
+          areas: { type: "array", items: { type: "string", enum: [...areas.keys()] } },
         },
         required: ["areas"],
         additionalProperties: false,

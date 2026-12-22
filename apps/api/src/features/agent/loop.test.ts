@@ -109,6 +109,21 @@ describe("agent loop", () => {
     expect(session?.status).toBe("awaiting_approval")
   })
 
+  it("asks for approval only when the arguments are valid", async () => {
+    const { platform, held } = await started("delete it")
+    const { provider, requests } = fakeProvider([
+      { calls: [["products_delete", '{"publicId":5}']] },
+      { text: "ok" },
+    ])
+    const invoke = vi.fn(async () => ({}))
+    const deps = { platform, provider, tools, invoke, effort: "high" as const, now: () => NOW }
+    expect(await runLoop(deps, held)).toBe("idle")
+    expect(invoke).not.toHaveBeenCalled()
+    const [call] = await listAgentToolCalls(platform, held.sessionId)
+    expect(call?.status).toBe("failed")
+    expect(JSON.stringify(requests[1]?.messages.at(-1))).toContain("publicId")
+  })
+
   it("says so when it stops at the step limit or the reply is cut off, and not otherwise", async () => {
     const last = async (replies: Parameters<typeof fakeProvider>[0]) => {
       const { platform, held } = await started("work")

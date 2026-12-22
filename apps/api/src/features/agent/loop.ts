@@ -12,7 +12,13 @@ import {
 import { type AgentEvent, publish as busPublish } from "./bus"
 import { buildSystemPrompt } from "./prompt"
 import type { ChatMessage, Effort, LlmEvent, LlmProvider } from "./providers/types"
-import { type AgentTool, type Invoke, runTool, type ToolResult } from "./tools/registry"
+import {
+  type AgentTool,
+  type Invoke,
+  invalidCall,
+  runTool,
+  type ToolResult,
+} from "./tools/registry"
 import { OPEN_TOOL, openTools, toolsToSend } from "./tools/select"
 
 /** Two of them are for loading tools (`tools/select.ts`). */
@@ -118,8 +124,11 @@ export async function runLoop(deps: LoopDeps, held: Held): Promise<LoopEnd> {
       for (const call of message.tool_calls) {
         calls += 1
         const { name, arguments: args } = call.function
-        const risk = deps.tools.find((t) => t.name === name)?.risk ?? "read"
-        const needsApproval = risk === "destructive" || risk === "money" || risk === "external"
+        const tool = deps.tools.find((t) => t.name === name)
+        const risk = tool?.risk ?? "read"
+        const risky = risk === "destructive" || risk === "money" || risk === "external"
+        const invalid = tool && risky ? await invalidCall(tool, args) : null
+        const needsApproval = risky && !invalid
         await recordAgentToolCall(
           p,
           held,
@@ -141,11 +150,12 @@ export async function runLoop(deps: LoopDeps, held: Held): Promise<LoopEnd> {
         }
         // Every call gets a result, even over the cap: the next request needs one per tool call id.
         const result =
-          calls > maxToolCalls
+          invalid ??
+          (calls > maxToolCalls
             ? limitReached
             : name === OPEN_TOOL
               ? openTools(deps.tools, args)
-              : await runTool(deps.tools, deps.invoke, name, args, deps.canPublish ?? false)
+              : await runTool(deps.tools, deps.invoke, name, args, deps.canPublish ?? false))
         await finishAgentToolCall(
           p,
           held,

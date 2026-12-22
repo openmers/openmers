@@ -1,5 +1,6 @@
 import { type AgentToolMeta, getAgentTool, isProcedure, RpcError } from "@openmers/contract"
 import { redactSecrets } from "@openmers/core"
+import { z } from "zod"
 import type { ToolDef } from "../providers/types"
 import { enforceDraft } from "./draft"
 import type { Invoke } from "./invoke"
@@ -8,7 +9,14 @@ import { captureUndo, readBefore, type UndoRecord } from "./undo"
 
 export type { Invoke } from "./invoke"
 
-export type AgentTool = { name: string; path: string[]; risk: AgentToolMeta["risk"]; def: ToolDef }
+export type AgentTool = {
+  name: string
+  path: string[]
+  risk: AgentToolMeta["risk"]
+  def: ToolDef
+  /** Zod schema of the input, when the procedure takes one. */
+  input?: unknown
+}
 
 export type ToolResult = {
   ok: boolean
@@ -31,7 +39,7 @@ function toolOf(meta: AgentToolMeta, path: string[], input: unknown): AgentTool 
     type: "function",
     function: { name, description: meta.summary, parameters: toolParameters(input) },
   }
-  return { name, path: ["admin", ...path], risk: meta.risk, def }
+  return { name, path: ["admin", ...path], risk: meta.risk, def, input }
 }
 
 /**
@@ -78,8 +86,8 @@ const fail = (code: string, message: string): ToolResult => ({
 })
 
 /** Validation errors name the failing fields so the model can correct its next call. */
-function withIssues(error: RpcError): string {
-  type Issues = { issues?: { path?: unknown[]; message?: string }[] } | undefined
+type Issues = { issues?: { path?: unknown[]; message?: string }[] } | undefined
+function withIssues(error: { message: string; data?: unknown; cause?: unknown }): string {
   const issues = (error.data as Issues)?.issues ?? (error.cause as Issues)?.issues
   if (!Array.isArray(issues) || issues.length === 0) return error.message
   const lines = issues
@@ -97,6 +105,23 @@ const resultData = (tool: AgentTool, data: unknown) =>
   tool.path.at(-1) === "get" ? data : truncate(data)
 
 const isRisky = (risk: AgentTool["risk"]) => risk !== "read" && risk !== "write"
+
+/**
+ * Checks the arguments of a risky call before its approval card is shown: an admin must not be asked to
+ * approve something that then fails. `null` = fine; otherwise the result the model can correct from.
+ */
+export async function invalidCall(tool: AgentTool, args: string): Promise<ToolResult | null> {
+  let input: unknown
+  try {
+    input = args.trim() ? JSON.parse(args) : {}
+  } catch {
+    return fail("INVALID_INPUT", "arguments are not valid JSON")
+  }
+  if (!(tool.input instanceof z.ZodType)) return null
+  const parsed = await tool.input.safeParseAsync(input)
+  if (parsed.success) return null
+  return fail("INVALID_INPUT", withIssues({ message: "invalid input", data: parsed.error }))
+}
 
 /** Parses and executes one tool call; the caller has already decided whether the risk allows it. */
 async function executeTool(
