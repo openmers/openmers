@@ -21,6 +21,12 @@ describe("collectCsv", () => {
     expect(result.lines).toHaveLength(3)
   })
 
+  it("stops at the size cap and reports truncation", async () => {
+    const result = await collectCsv(loaderWith(5), "orders", 100, 12)
+    expect(result).toMatchObject({ rows: 2, truncated: true })
+    expect(result.lines).toHaveLength(3)
+  })
+
   it("does not mark an exact fit as truncated", async () => {
     const result = await collectCsv(loaderWith(2), "orders", 2)
     expect(result.rows).toBe(2)
