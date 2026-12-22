@@ -155,6 +155,7 @@ function validateValues(
   if (conditions.errors.length > 0) errors.conditions = conditions.errors[0]
   if (actions.errors.length > 0) errors.actions = actions.errors[0]
   if (values.conditions.length > 50) errors.conditions = "At most 50 conditions."
+  if (values.actions.length === 0) errors.actions = "Add at least one action: what the buyer saves."
   if (values.actions.length > 50) errors.actions = "At most 50 actions."
 }
 

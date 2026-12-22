@@ -5,6 +5,7 @@ import { rpc } from "../../lib/api"
 import { apiErrorCode, toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { PageContainer } from "../shell/PageContainer"
+import { usePageTitle } from "../shell/usePageTitle"
 import { DuplicatePromotionButton } from "./DuplicatePromotionButton"
 import { PromotionDelete } from "./PromotionDelete"
 import { PromotionForm } from "./PromotionForm"
@@ -33,6 +34,7 @@ function EditForm({ promotion }: { promotion: PromotionDetail }) {
   const { can } = usePermissions()
   const canSave = can("promotions:write")
   const [base, setBase] = useState(promotion)
+  usePageTitle(promotion.name)
   const [values, setValues] = useState<PromotionFormValues>(() => toValues(promotion))
   const [errors, setErrors] = useState<FieldErrors>({})
   const [conflict, setConflict] = useState(false)

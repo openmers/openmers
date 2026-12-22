@@ -22,6 +22,8 @@ const INT_INPUT_MAX_LENGTH = String(Number.MAX_SAFE_INTEGER).length
 type Props = {
   title: string
   addLabel: string
+  /** Shown while the list has no rule: what that means for the promotion. */
+  empty: string
   defs: RuleDef[]
   rules: RuleForm[]
   disabled: boolean
@@ -106,7 +108,16 @@ function RuleFields({
 }
 
 /** Edits a list of condition or action rules with structured fields from the operation registry. */
-export function RuleEditor({ title, addLabel, defs, rules, disabled, error, onChange }: Props) {
+export function RuleEditor({
+  title,
+  addLabel,
+  empty,
+  defs,
+  rules,
+  disabled,
+  error,
+  onChange,
+}: Props) {
   function add(code: string) {
     const def = findDef(defs, code)
     if (def) onChange([...rules, emptyRule(def)])
@@ -121,7 +132,7 @@ export function RuleEditor({ title, addLabel, defs, rules, disabled, error, onCh
       <legend className="txt-compact-small-plus text-foreground">{title}</legend>
       {rules.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
-          No rules yet.
+          {empty}
         </Text>
       ) : null}
       {rules.map((rule, index) => {

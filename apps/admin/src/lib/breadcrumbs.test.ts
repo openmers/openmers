@@ -18,6 +18,11 @@ describe("buildBreadcrumbs", () => {
       { label: "Settings", to: "/settings/store" },
       { label: "Stock" },
     ])
+    expect(buildBreadcrumbs("/settings/menus/main", "main")).toEqual([
+      { label: "Settings", to: "/settings/store" },
+      { label: "Menus", to: "/settings/menus" },
+      { label: "main" },
+    ])
   })
 
   it("falls back to the unknown route param when no title is set", () => {

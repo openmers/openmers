@@ -73,7 +73,7 @@ export const CONDITION_DEFS: RuleDef[] = [
   {
     code: "minAmount",
     label: "Minimum amount",
-    description: "The eligible subtotal is at least this amount.",
+    description: "The products in the cart cost at least this amount.",
     fields: [{ ...amountField, min: 0 }],
   },
   {
@@ -125,25 +125,25 @@ export const CONDITION_DEFS: RuleDef[] = [
 export const ACTION_DEFS: RuleDef[] = [
   {
     code: "linePercent",
-    label: "Line percentage",
+    label: "Percent off products",
     description: "Percent off the chosen products; every product when none is chosen.",
     fields: [...productFilters, percentField],
   },
   {
     code: "lineAmount",
-    label: "Line amount",
+    label: "Amount off products",
     description: "Amount off each unit of the chosen products; every product when none is chosen.",
     fields: [...productFilters, { ...amountField }],
   },
   {
     code: "orderAmount",
-    label: "Order amount",
+    label: "Amount off the order",
     description: "Amount off the order, spread across its lines.",
     fields: [{ ...amountField }],
   },
   {
     code: "shippingPercent",
-    label: "Shipping percentage",
+    label: "Percent off shipping",
     description: "Percent off the shipping fee.",
     fields: [{ ...percentField }],
   },

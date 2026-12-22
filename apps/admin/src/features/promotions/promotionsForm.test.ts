@@ -26,13 +26,14 @@ const detail: PromotionDetail = {
   createdAt: 0,
   updatedAt: 0,
   conditions: [{ code: "minAmount", args: { amount: 500 } }],
-  actions: [],
+  actions: [{ code: "shippingPercent", args: { bp: 1000 } }],
   channelIds: ["ch_1"],
 }
 
 const values = (patch: Partial<PromotionFormValues> = {}): PromotionFormValues => ({
   ...emptyPromotion,
   name: "Summer",
+  actions: [{ id: "a1", code: "shippingPercent", args: { bp: "1000" } }],
   ...patch,
 })
 
@@ -98,8 +99,12 @@ describe("buildCreate", () => {
       startsAt: null,
       endsAt: null,
       conditions: [{ code: "minAmount", args: { amount: 500 } }],
-      actions: [],
+      actions: [{ code: "shippingPercent", args: { bp: 1000 } }],
     })
+  })
+
+  it("needs an action, or the promotion would save the buyer nothing", () => {
+    expect(buildCreate(values({ actions: [] })).errors.actions).toContain("at least one action")
   })
 
   it("reports field errors", () => {

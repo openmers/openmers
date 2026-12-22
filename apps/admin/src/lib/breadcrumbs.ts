@@ -39,10 +39,12 @@ export function buildBreadcrumbs(pathname: string, title?: string): Crumb[] {
 
   if (best && isSettingsItem(best.item)) {
     const firstSettings = navItems.find(isSettingsItem)
-    return [
-      { label: SETTINGS_GROUP, to: firstSettings?.to ?? "/settings/store" },
-      { label: best.item.label },
-    ]
+    const root = { label: SETTINGS_GROUP, to: firstSettings?.to ?? "/settings/store" }
+    // A record page names its record and leads back to its list.
+    const record = clean === best.item.to ? "" : title?.trim()
+    return record
+      ? [root, { label: best.item.label, to: best.item.to }, { label: record }]
+      : [root, { label: best.item.label }]
   }
 
   if (!best) {

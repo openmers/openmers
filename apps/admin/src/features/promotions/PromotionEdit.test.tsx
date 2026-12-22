@@ -25,7 +25,7 @@ const promotion = (version = 3) => ({
   perCustomerLimit: null,
   used: 0,
   conditions: [],
-  actions: [],
+  actions: [{ code: "shippingPercent", args: { bp: 1000 } }],
   stackable: false,
   applyToContract: false,
   channelIds: ["chn_main"],
@@ -66,6 +66,12 @@ function openEdit(permissions: string[], handlers: Record<string, (input: unknow
   return { api, user: userEvent.setup() }
 }
 
+async function addSaving(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole("combobox", { name: "Add action" }))
+  await user.click(await screen.findByRole("option", { name: "Percent off shipping" }))
+  await user.type(await screen.findByLabelText("Percent"), "10")
+}
+
 describe("PromotionCreate", () => {
   it("submits the structured condition and assigns the selected channel", async () => {
     const { api, user } = openCreate({
@@ -84,6 +90,7 @@ describe("PromotionCreate", () => {
     const main = await screen.findByRole("checkbox", { name: "main" })
     await waitFor(() => expect(main).toBeChecked())
     await user.click(screen.getByRole("checkbox", { name: "other" }))
+    await addSaving(user)
     await user.click(screen.getByRole("button", { name: "Create" }))
 
     await waitFor(() => expect(api.callsTo("admin.promotions.create")).toHaveLength(1))
@@ -92,7 +99,7 @@ describe("PromotionCreate", () => {
       enabled: true,
       priority: 0,
       conditions: [{ code: "minAmount", args: { amount: 5000 } }],
-      actions: [],
+      actions: [{ code: "shippingPercent", args: { bp: 1000 } }],
     })
     await waitFor(() =>
       expect(api.callsTo("admin.promotions.setChannels")[0]?.input).toEqual({
@@ -117,6 +124,7 @@ describe("PromotionCreate", () => {
     const main = await screen.findByRole("checkbox", { name: "main" })
     await waitFor(() => expect(main).toBeChecked())
     await user.type(await screen.findByLabelText("Name"), "Default channel")
+    await addSaving(user)
     await user.click(screen.getByRole("button", { name: "Create" }))
 
     await waitFor(() => expect(api.callsTo("admin.promotions.get")).not.toHaveLength(0))
@@ -135,6 +143,7 @@ describe("PromotionCreate", () => {
     await waitFor(() => expect(main).toBeChecked())
     await user.click(main)
     await user.type(await screen.findByLabelText("Name"), "No channel")
+    await addSaving(user)
     await user.click(screen.getByRole("button", { name: "Create" }))
 
     await waitFor(() =>

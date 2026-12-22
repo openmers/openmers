@@ -23,7 +23,7 @@ const promotion = {
   perCustomerLimit: null,
   used: 0,
   conditions: [],
-  actions: [],
+  actions: [{ code: "shippingPercent", args: { bp: 1000 } }],
   stackable: false,
   applyToContract: false,
   channelIds: ["chn_main"],

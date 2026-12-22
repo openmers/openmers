@@ -22,11 +22,26 @@ type TextField = {
 
 const textFields: TextField[] = [
   { name: "name", label: "Name", maxLength: 200 },
-  { name: "couponCode", label: "Coupon code", maxLength: 100 },
+  {
+    name: "couponCode",
+    label: "Coupon code",
+    maxLength: 100,
+    hint: "Empty means the discount applies by itself, without a code.",
+  },
   { name: "startsAt", label: "Starts at", type: "datetime-local" },
   { name: "endsAt", label: "Ends at", type: "datetime-local" },
-  { name: "priority", label: "Priority", type: "number", hint: "Higher runs first." },
-  { name: "usageLimit", label: "Usage limit", type: "number", hint: "Empty means unlimited." },
+  {
+    name: "priority",
+    label: "Priority",
+    type: "number",
+    hint: "With several promotions, the higher number is applied first.",
+  },
+  {
+    name: "usageLimit",
+    label: "Usage limit",
+    type: "number",
+    hint: "How many orders can use it in total. Empty means unlimited.",
+  },
   {
     name: "perCustomerLimit",
     label: "Per-customer limit",
@@ -35,10 +50,22 @@ const textFields: TextField[] = [
   },
 ]
 
-const toggles: { name: "enabled" | "stackable" | "applyToContract"; label: string }[] = [
+const toggles: {
+  name: "enabled" | "stackable" | "applyToContract"
+  label: string
+  hint?: string
+}[] = [
   { name: "enabled", label: "Enabled" },
-  { name: "stackable", label: "Stackable" },
-  { name: "applyToContract", label: "Apply to contract prices" },
+  {
+    name: "stackable",
+    label: "Stackable",
+    hint: "Promotions with a lower priority can apply on top of this one.",
+  },
+  {
+    name: "applyToContract",
+    label: "Apply to contract prices",
+    hint: "Also discount prices agreed with a company.",
+  },
 ]
 
 function FieldError({ name, errors }: { name: PromotionField; errors: FieldErrors }) {
@@ -103,9 +130,9 @@ export function PromotionForm({
               </div>
             )
           })}
-          <div className="flex flex-wrap gap-6">
+          <div className="flex flex-col gap-3">
             {toggles.map((toggle) => (
-              <div key={toggle.name} className="flex items-center gap-2">
+              <div key={toggle.name} className="flex flex-wrap items-center gap-2">
                 <Switch
                   id={toggle.name}
                   checked={values[toggle.name]}
@@ -113,6 +140,7 @@ export function PromotionForm({
                   onCheckedChange={(checked) => onChange({ ...values, [toggle.name]: checked })}
                 />
                 <Label htmlFor={toggle.name}>{toggle.label}</Label>
+                {toggle.hint ? <Hint>{toggle.hint}</Hint> : null}
               </div>
             ))}
           </div>
@@ -121,6 +149,7 @@ export function PromotionForm({
         <RuleEditor
           title="Conditions"
           addLabel="Add condition"
+          empty="No conditions: every cart gets the discount."
           defs={CONDITION_DEFS}
           rules={values.conditions}
           disabled={!canSave}
@@ -130,6 +159,7 @@ export function PromotionForm({
         <RuleEditor
           title="Actions"
           addLabel="Add action"
+          empty="Add what the buyer saves."
           defs={ACTION_DEFS}
           rules={values.actions}
           disabled={!canSave}
