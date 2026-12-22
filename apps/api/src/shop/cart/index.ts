@@ -30,7 +30,7 @@ async function mutate(
   if (!cart) throw new RpcError("NOT_FOUND", { message: "no cart" })
   await write(cart)
   const reloaded = await loadCart(context, cart.data.cart.publicId)
-  return viewOut(await cartView(context, reloaded, context.ctx.channel.id))
+  return viewOut(await cartView(context, reloaded, context.ctx.channel.id, context.ctx.lang))
 }
 
 /**
@@ -42,7 +42,12 @@ export const cartRoutes = new Hono<RpcEnv>()
   .use(shopContext)
   .post("/get", async (c) => {
     const context = c.var.rpc
-    const view = await cartView(context, await currentCart(context), context.ctx.channel.id)
+    const view = await cartView(
+      context,
+      await currentCart(context),
+      context.ctx.channel.id,
+      context.ctx.lang,
+    )
     return c.json(viewOut(view), 200)
   })
   .post("/addLine", shopInput(shape.addLine), async (c) => {

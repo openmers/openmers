@@ -1,4 +1,4 @@
-import { cartImageLinks, type Platform } from "@openmers/core"
+import { cartImageLinks, imageView, type Platform, variantCards } from "@openmers/core"
 import type { LoadedCart } from "./current"
 
 /** Public cart shape (`shopCartView`): public ids only, amounts in minor units. */
@@ -6,10 +6,18 @@ export async function cartView(
   ctx: { platform: Pick<Platform, "batch" | "storage">; now: number },
   loaded: LoadedCart | null,
   channelId: number,
+  lang: string,
 ) {
   if (!loaded) return { cart: null }
   const { config, data, totals } = loaded
-  const links = await cartImageLinks(ctx, { id: data.cart.id, lines: data.lines })
+  const [links, cards] = await Promise.all([
+    cartImageLinks(ctx, { id: data.cart.id, lines: data.lines }),
+    variantCards(ctx.platform, {
+      channelId,
+      lang,
+      variantPublicIds: data.lines.map((l) => l.variantPublicId),
+    }),
+  ])
   const priced = new Map(totals.lines.map((l) => [l.lineId, l]))
   const unavailable = new Map(totals.unavailable.map((u) => [u.lineId, u.reason]))
   const methodPublicId = (id: number | null) =>
@@ -26,11 +34,14 @@ export async function cartView(
       shippingMethod: methodPublicId(totals.shipping.methodId),
       lines: data.lines.map((l) => {
         const p = priced.get(l.id)
+        const card = cards.get(l.variantPublicId)
         return {
           variant: l.variantPublicId,
           lineKey: l.lineKey,
           name: l.name,
           sku: l.sku,
+          slug: card?.slug ?? null,
+          thumb: card?.image ? imageView(ctx.platform.storage, card.image) : null,
           quantity: l.quantity,
           personalization: l.personalization,
           images: links.get(l.lineKey) ?? {},

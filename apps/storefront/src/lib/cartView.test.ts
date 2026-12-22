@@ -28,6 +28,8 @@ describe("cartView helpers", () => {
           lineKey: "a",
           name: "A",
           sku: "A",
+          slug: "linen-shirt",
+          thumb: { url: "/a.webp", width: 10, height: 10, srcset: null },
           quantity: 1,
           personalization: null,
           images: {},
@@ -44,6 +46,8 @@ describe("cartView helpers", () => {
           lineKey: "b",
           name: "B",
           sku: "B",
+          slug: null,
+          thumb: null,
           quantity: 2,
           personalization: null,
           images: {},
@@ -68,9 +72,15 @@ describe("cartView helpers", () => {
         gross: 600,
       },
     } as CartData
-    const model = toCartModel(cart, "en")
+    const model = toCartModel(cart, "en", "tr")
     expect(model?.lines[0]?.unitPriceText).not.toBe("—")
+    expect(model?.lines[0]).toMatchObject({
+      href: "/en/products/linen-shirt?variant=var_a",
+      image: { src: "/a.webp" },
+    })
     expect(model?.lines[1]).toMatchObject({
+      href: null,
+      image: null,
       available: false,
       unitPriceText: "—",
       lineTotalText: "—",

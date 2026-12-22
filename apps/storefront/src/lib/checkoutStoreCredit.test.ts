@@ -55,6 +55,8 @@ describe("checkout store credit", () => {
           lineKey: "k",
           name: "Pen",
           sku: "PEN",
+          slug: null,
+          thumb: null,
           quantity: 1,
           personalization: null,
           images: {},

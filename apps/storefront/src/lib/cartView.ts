@@ -2,8 +2,9 @@ import type { ShopClient } from "./api"
 import { t } from "./i18n"
 import { ownValue } from "./ownValue"
 import { type PersonalizationLine, personalizationLines } from "./personalizationValues"
-import { formatPrice } from "./present"
+import { formatPrice, type ImageModel } from "./present"
 import { requestMarket } from "./requestHost"
+import { buildPath } from "./routes"
 
 export type CartData = NonNullable<Awaited<ReturnType<ShopClient["cart"]["get"]>>["cart"]>
 
@@ -14,6 +15,9 @@ export type CartLineModel = {
   lineKey: string
   name: string
   sku: string
+  /** The product page with this variant chosen; `null` once it left the shop. */
+  href: string | null
+  image: ImageModel | null
   quantity: number
   personalization: PersonalizationLine[]
   unitPriceText: string
@@ -41,7 +45,11 @@ export type CartModel = {
 }
 
 /** `shop.cart.get` data → cart page model; `null` is the empty state. */
-export function toCartModel(data: CartData | null, lang: string): CartModel | null {
+export function toCartModel(
+  data: CartData | null,
+  lang: string,
+  defaultLang = lang,
+): CartModel | null {
   if (!data) return null
   const money = (minor: number) => formatPrice(minor, data.currency, lang)
   return {
@@ -50,6 +58,10 @@ export function toCartModel(data: CartData | null, lang: string): CartModel | nu
       lineKey: line.lineKey,
       name: line.name,
       sku: line.sku,
+      href: line.slug
+        ? `${buildPath({ lang, section: "products", slug: line.slug }, defaultLang)}?variant=${encodeURIComponent(line.variant)}`
+        : null,
+      image: line.thumb ? { src: line.thumb.url, srcset: line.thumb.srcset, alt: line.name } : null,
       quantity: line.quantity,
       personalization: personalizationLines(line.personalization, line.images),
       unitPriceText: line.available && line.unitPrice !== null ? money(line.unitPrice) : "—",

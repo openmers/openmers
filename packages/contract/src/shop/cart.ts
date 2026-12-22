@@ -1,6 +1,7 @@
 import { z } from "zod"
 import { procedure } from "../shared/procedure"
 import { customerEmailSchema, shopAddressInput } from "./account"
+import { shopImage } from "./catalog"
 
 // Shop cart (05-sepet §1-2): RPC only (POST), `no-store`. The cart comes from the signed `om_c`
 // cookie (guest) or the `om_s` session; amounts are never stored, every response is recalculated.
@@ -32,6 +33,9 @@ export const shopCartView = z.object({
           lineKey: z.string(),
           name: z.string(),
           sku: z.string(),
+          /** Product page of the line; `null` once the product left the shop. */
+          slug: z.string().nullable(),
+          thumb: shopImage.nullable(),
           quantity: z.number().int(),
           /** Submitted personalization values; `null` when the line has none. */
           personalization: z.record(z.string(), z.unknown()).nullable(),

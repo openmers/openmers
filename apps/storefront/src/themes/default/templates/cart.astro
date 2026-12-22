@@ -83,12 +83,29 @@ const empty = !cart || cart.lines.length === 0
           <ul class="divide-y divide-border rounded-lg border border-border">
             {cart.lines.map((line, index) => (
               <li class="flex flex-col gap-3 px-4 py-4 md:flex-row md:items-center md:justify-between">
-                <div class="flex flex-col gap-1">
-                  <span class="font-medium">{line.name}</span>
+                <div class="flex min-w-0 gap-4">
+                  {line.image && (
+                    <img
+                      src={line.image.src}
+                      srcset={line.image.srcset ?? undefined}
+                      sizes="4rem"
+                      alt=""
+                      class="size-16 shrink-0 rounded-md bg-muted object-cover"
+                    />
+                  )}
+                  <div class="flex min-w-0 flex-col gap-1">
+                  {line.href ? (
+                    <a href={line.href} class="font-medium hover:underline">
+                      {line.name}
+                    </a>
+                  ) : (
+                    <span class="font-medium">{line.name}</span>
+                  )}
                   <PersonalizationLines name={line.name} entries={line.personalization} />
                   <span class="txt-compact-small text-muted-foreground">{line.sku}</span>
                   <span class="txt-compact-small">{line.unitPriceText}</span>
                   {!line.available && <span class="text-sm text-fg-error">{t("Unavailable")}</span>}
+                  </div>
                 </div>
                 <div class="flex items-center gap-3">
                   <form method="post" action={cartPath} class="flex items-center gap-2">

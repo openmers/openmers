@@ -12,6 +12,7 @@ import { cartView } from "./view"
 vi.mock("@openmers/core", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@openmers/core")>()),
   cartImageLinks: async () => new Map(),
+  variantCards: async () => new Map([["var_a", { slug: "a-page", image: null }]]),
 }))
 
 const ctx = { platform: {} as never, now: 0 }
@@ -43,13 +44,16 @@ function loaded(methodId: number | null): LoadedCart {
 
 describe("cartView", () => {
   it("returns a null cart when nothing is loaded", async () => {
-    expect(await cartView(ctx, null, 1)).toEqual({ cart: null })
+    expect(await cartView(ctx, null, 1, "en")).toEqual({ cart: null })
   })
 
   it("marks unpriced lines unavailable with null amounts and a reason", async () => {
-    const view = await cartView(ctx, loaded(5), 1)
+    const view = await cartView(ctx, loaded(5), 1, "en")
     const [priced, noPrice, notSellable] = view.cart?.lines ?? []
+    expect(noPrice).toMatchObject({ slug: null, thumb: null })
     expect(priced).toMatchObject({
+      slug: "a-page",
+      thumb: null,
       available: true,
       reason: null,
       unitPrice: 500,
@@ -79,7 +83,7 @@ describe("cartView", () => {
   })
 
   it("has no shipping method when methodId is null", async () => {
-    const view = await cartView(ctx, loaded(null), 1)
+    const view = await cartView(ctx, loaded(null), 1, "en")
     expect(view.cart?.shippingMethod).toBeNull()
   })
 
@@ -101,6 +105,7 @@ describe("cartView", () => {
         totals,
       } as unknown as LoadedCart,
       1,
+      "en",
     )
     const t = view.cart?.totals
     if (!t) throw new Error("no totals")

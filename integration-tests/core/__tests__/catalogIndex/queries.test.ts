@@ -8,6 +8,7 @@ import {
   listFilteredQuery,
   search,
   searchQuery,
+  variantCards,
 } from "@openmers/core"
 import { assertNoFullScan, describeOnTargets } from "@openmers/test-utils"
 import { expect, it } from "vitest"
@@ -119,6 +120,27 @@ describeOnTargets("catalog read model: storefront queries", (getDb) => {
     const first = await search(s.read(), { q: "item", limit: 3 })
     const second = await search(s.read(), { q: "item", limit: 3, cursor: first.nextCursor ?? "" })
     expect(new Set([...first.items, ...second.items].map((i) => i.product)).size).toBe(5)
+  })
+
+  it("a cart line's card: the page in the buyer's language and the variant's own first image", async () => {
+    const { s, ids } = await prepare()
+    const conn = getDb()
+    const view = conn
+      .prepare("SELECT slug, data FROM product_view WHERE lang = 'tr' AND data LIKE ?")
+      .get(`%${ids[0]}%`) as { slug: string; data: string }
+    const data = JSON.parse(view.data)
+    const [first, second] = data.variants
+    const image = { key: "beige.webp", width: 10, height: 10, renditions: null }
+    second.images = [image, { ...image, key: "back.webp" }]
+    conn
+      .prepare("UPDATE product_view SET data = ? WHERE lang = 'tr' AND slug = ?")
+      .run(JSON.stringify(data), view.slug)
+    const input = { channelId: s.channel.id, variantPublicIds: [first.id, second.id, "var_gone"] }
+    const cards = await variantCards(s.p, { ...input, lang: "tr" })
+    expect([...cards.keys()].sort()).toEqual([first.id, second.id].sort())
+    expect(cards.get(first.id)).toEqual({ slug: view.slug, image: null })
+    expect(cards.get(second.id)).toEqual({ slug: view.slug, image })
+    expect((await variantCards(s.p, { ...input, lang: "de" })).size).toBe(0)
   })
 
   it("no storefront query does a full table scan", async () => {
