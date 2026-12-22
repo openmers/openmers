@@ -11,6 +11,7 @@ import {
   unconsumedEventHandlers,
 } from "@openmers/core"
 import { agentEventHandlers } from "../admin/agents/triggers"
+import { storeAppHandlers } from "../admin/storeApps/jobs"
 import { type CommerceConfigSource, createCommerceConfig } from "../commerce/config"
 import type { AgentRuntime } from "../features/agent/runtime"
 import { purgeJobHandlers } from "../platform/cloudflare/purgeLater"
@@ -28,6 +29,7 @@ export function workerJobHandlers(
 ): JobHandlers {
   return composeJobHandlers(
     agentEventHandlers(runtime, commerce),
+    storeAppHandlers(commerce),
     catalogIndexHandlers,
     createNotifyHandlers({
       ...notify,

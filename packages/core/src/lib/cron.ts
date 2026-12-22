@@ -46,6 +46,26 @@ export function isValidCronField(field: string, index: number): boolean {
   return spec !== undefined && parseField(field, spec.min, spec.max) !== null
 }
 
+/** Whether all five fields of a cron expression can match something. */
+export function isValidCron(expression: string): boolean {
+  const parts = expression.trim().split(/\s+/)
+  return parts.length === FIELDS.length && parts.every(isValidCronField)
+}
+
+/** The instant whose UTC fields read like the wall clock of `timeZone`; an unknown zone reads as UTC. */
+export function wallClock(when: number, timeZone: string): number {
+  try {
+    const parts = new Intl.DateTimeFormat("sv-SE", {
+      timeZone,
+      dateStyle: "short",
+      timeStyle: "medium",
+    }).format(when)
+    return Date.parse(`${parts.replace(" ", "T")}Z`)
+  } catch {
+    return when
+  }
+}
+
 /** Whether a 5-field cron expression matches the given instant (UTC). Invalid expressions never match. */
 export function matchesCron(expression: string, when: number | Date): boolean {
   const parts = expression.trim().split(/\s+/).filter(Boolean)

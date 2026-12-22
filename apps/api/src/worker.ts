@@ -7,6 +7,7 @@ import {
   runOutboxOnce,
 } from "@openmers/core"
 import { runAgentCronTick } from "./admin/agents/triggers"
+import { storeAppClock } from "./admin/storeApps/jobs"
 import { createApp } from "./app"
 import { createCommerceConfig } from "./commerce/config"
 import { httpExternalTaxPort } from "./commerce/httpExternalTax"
@@ -191,6 +192,11 @@ async function tick(kind: "scheduled" | "queue", env: WorkerEnv, now: number): P
         await runAgentCronTick(platform, runtime, now, commerce)
       } catch (error) {
         logError("scheduled agent tick failed", error)
+      }
+      try {
+        await storeAppClock(platform, now)
+      } catch (error) {
+        logError("scheduled app tick failed", error)
       }
     }
     platform.holdPurges()

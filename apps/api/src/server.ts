@@ -17,6 +17,7 @@ import {
   unconsumedEventHandlers,
 } from "@openmers/core"
 import { agentEventHandlers, runAgentCronTick } from "./admin/agents/triggers"
+import { storeAppClock, storeAppHandlers } from "./admin/storeApps/jobs"
 import { createApp } from "./app"
 import { runBootCompatibilityCheck } from "./boot/compat"
 import { createCommerceConfig } from "./commerce/config"
@@ -91,10 +92,12 @@ const poller = createPoller({
   platform,
   payments: async (now) => (await commerce.get(now)).payments,
   onTick: async (now) => {
+    await storeAppClock(platform, now)
     await runAgentCronTick(platform, agentRuntime, now, commerce)
   },
   handlers: composeJobHandlers(
     agentEventHandlers(agentRuntime, commerce),
+    storeAppHandlers(commerce),
     catalogIndexHandlers,
     createNotifyHandlers({
       email: notifyEmail?.email,

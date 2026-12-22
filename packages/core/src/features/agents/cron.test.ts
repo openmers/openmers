@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { matchesCron, utcMinuteKey } from "./cron"
+import { matchesCron, utcMinuteKey } from "../../lib/cron"
 import { AgentError } from "./types"
 import { normalizeAgentCron } from "./validation"
 

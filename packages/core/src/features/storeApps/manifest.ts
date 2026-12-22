@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { isValidCron } from "../../lib/cron"
 import { CORE_PERMISSIONS } from "../auth"
 import { StoreAppError } from "./types"
 
@@ -7,6 +8,24 @@ export const MANIFEST_FILE = "app.json"
 /** What decides who may do what stays with people, whatever an app asks for. */
 const NEVER = /^(admins|roles|apiKeys|secrets|apps|audit|agent|outbox|approvals):/
 export const APP_PERMISSIONS = CORE_PERMISSIONS.filter((permission) => !NEVER.test(permission))
+
+/** What an app can react to; the outbox brings each one to its functions. */
+export const STORE_APP_EVENTS = [
+  "order.placed",
+  "order.amended",
+  "order.fulfilled",
+  "order.completed",
+  "order.cancelled",
+  "fulfillment.shipped",
+  "fulfillment.delivered",
+  "return.requested",
+  "return.approved",
+  "return.rejected",
+  "refund.settled",
+  "refund.failed",
+  "review.pending",
+  "stock.low",
+] as const
 
 const slug = z.string().regex(/^[a-z][a-z0-9-]{0,39}$/, "use a-z, 0-9 and dashes")
 export const FILE_NAME = /^(?!.*\.\.)[a-z0-9_-][a-zA-Z0-9_./-]{0,99}$/
@@ -23,6 +42,21 @@ const manifestSchema = z.strictObject({
   records: z.array(slug).max(30).default([]),
   /** Function name → file whose default export runs. */
   functions: z.record(slug, z.strictObject({ file: z.string().regex(FILE_NAME) })).default({}),
+  /** Functions run after something happened in the shop. */
+  events: z
+    .array(z.strictObject({ on: z.enum(STORE_APP_EVENTS), run: slug }))
+    .max(30)
+    .default([]),
+  /** Functions run by the clock of the shop's own time zone, e.g. `0 9 * * 1`. */
+  schedules: z
+    .array(
+      z.strictObject({
+        cron: z.string().max(100).refine(isValidCron, "not a five-field cron expression"),
+        run: slug,
+      }),
+    )
+    .max(10)
+    .default([]),
 })
 
 export type StoreAppManifest = z.infer<typeof manifestSchema>
@@ -44,6 +78,11 @@ export function parseManifest(text: string, files: readonly string[]): StoreAppM
   for (const [name, { file }] of Object.entries(parsed.data.functions)) {
     if (!files.includes(file)) {
       throw new StoreAppError("INVALID_INPUT", `function ${name}: no file ${file}`)
+    }
+  }
+  for (const { run } of [...parsed.data.events, ...parsed.data.schedules]) {
+    if (!Object.hasOwn(parsed.data.functions, run)) {
+      throw new StoreAppError("INVALID_INPUT", `${MANIFEST_FILE}: no function ${run}`)
     }
   }
   return parsed.data

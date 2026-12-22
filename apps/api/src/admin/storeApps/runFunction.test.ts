@@ -1,4 +1,3 @@
-import { createRequire } from "node:module"
 import {
   applyDraft,
   createDraft,
@@ -8,18 +7,12 @@ import {
   type StoreAppCode,
 } from "@openmers/core"
 import { afterAll, afterEach, describe, expect, it } from "vitest"
-import { nodeCodeRunner } from "../../platform/node/codeRunner"
 import { backgroundAdminContext } from "../../rpc/background"
 import { addAdmin, closeAll, harness, NOW } from "../agent/__testing__/harness"
+import { testCodeRunner } from "./__testing__/codeRunner"
 import { runFunction } from "./runFunction"
 
-const inMiniflare = createRequire(
-  createRequire(createRequire(import.meta.url).resolve("@openmers/test-utils")).resolve(
-    "miniflare",
-  ),
-)
-const workerd = (inMiniflare("workerd") as { default: string }).default
-const codeRunner = nodeCodeRunner({ workerd, sandbox: "none" })
+const codeRunner = testCodeRunner()
 afterAll(() => codeRunner.close())
 afterEach(closeAll)
 
