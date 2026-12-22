@@ -23,7 +23,7 @@ import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
-import { formatDate } from "../../lib/format"
+import { formatDate, formatMoney } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
 import { useCursorPages } from "../../lib/useCursorPages"
 import { ProductBulkDelete } from "./ProductBulkDelete"
@@ -42,6 +42,23 @@ type Row = {
   updatedAt: number
   hasUnpricedVariant?: boolean
   thumbnailUrl?: string | null
+  price?: { min: number; max: number; currency: string } | null
+  variantCount?: number
+  available?: number | null
+}
+
+function priceText({ price }: Row): string {
+  if (!price) return ""
+  const low = formatMoney(price.min, price.currency)
+  return price.min === price.max ? low : `${low} – ${formatMoney(price.max, price.currency)}`
+}
+
+function stockText({ available, variantCount = 1 }: Row): string {
+  if (available === undefined) return ""
+  if (available === null) return "Not tracked"
+  return variantCount > 1
+    ? `${available} in stock for ${variantCount} variants`
+    : `${available} in stock`
 }
 
 const ALL = "all"
@@ -74,19 +91,32 @@ const columns = [
       </StatusBadge>
     ),
   }),
-  column.accessor("updatedAt", {
-    header: "Updated",
-    cell: ({ row }) => formatDate(row.original.updatedAt),
+  column.display({
+    id: "stock",
+    header: "Stock",
+    cell: ({ row }) => (
+      <span className={(row.original.available ?? 1) <= 0 ? "text-fg-error" : undefined}>
+        {stockText(row.original)}
+      </span>
+    ),
   }),
   column.display({
     id: "price",
     header: "Price",
-    cell: ({ row }) =>
-      row.original.hasUnpricedVariant ? (
-        <Badge color="orange" size="2xsmall">
-          No price
-        </Badge>
-      ) : null,
+    cell: ({ row }) => (
+      <span className="flex items-center gap-2 whitespace-nowrap">
+        {priceText(row.original)}
+        {row.original.hasUnpricedVariant ? (
+          <Badge color="orange" size="2xsmall">
+            No price
+          </Badge>
+        ) : null}
+      </span>
+    ),
+  }),
+  column.accessor("updatedAt", {
+    header: "Updated",
+    cell: ({ row }) => formatDate(row.original.updatedAt),
   }),
 ]
 const selectableColumns = [column.select(), ...columns]

@@ -177,6 +177,10 @@ describeOnTargets("manual refund due", (getDb) => {
       methodOf: () => noRefund,
     })
     expect(due).toEqual({ paymentPublicId: "pay_1", amount: 2400 })
+    // nothing is owed while the goods are still on their way
+    getDb().prepare("UPDATE returns SET state = 'approved'").run()
+    const early = { returnPublicId: publicId, methodOf: () => noRefund }
+    expect(await manualRefundDue(platform, early)).toBeNull()
   })
 
   it("is null once the manual refund was recorded with the return key", async () => {

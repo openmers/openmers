@@ -13,6 +13,7 @@ import { type Db, inChunks } from "../../../../platform"
 import { allowAllScope, type CompiledScope, withScope } from "../../../auth"
 import type { CatalogCtx, ProductStatus } from "../types"
 import { decodeProductCursor, encodeProductCursor } from "./cursor"
+import { listFigures, type ProductFigures } from "./listFigures"
 
 export type ListProductsInput = {
   cursor?: string
@@ -36,7 +37,7 @@ export type ProductListItem = {
   hasUnpricedVariant: boolean
   /** URL of the product's first ready, public asset in this channel; null when it has none. */
   thumbnailUrl: string | null
-}
+} & ProductFigures
 
 export const PRODUCT_PAGE_DEFAULT = 50
 export const PRODUCT_PAGE_MAX = 100
@@ -193,6 +194,7 @@ export async function listProducts(
   )
 
   const unpriced = await unpricedProductIds(db, ctx.channel.defaultPriceListId, ids)
+  const figures = await listFigures(ctx.platform, ctx.channel, ids)
   const thumbKeys = await firstAssetKeys(db, ctx.channel.id, ids)
 
   const items = page.map((row) => {
@@ -209,6 +211,7 @@ export async function listProducts(
       slug: chosen?.slug ?? "",
       hasUnpricedVariant: unpriced.has(row.id),
       thumbnailUrl: key === undefined ? null : ctx.platform.storage.url(key),
+      ...(figures.get(row.id) ?? { price: null, variantCount: 0, available: null }),
     }
   })
   const last = page.at(-1)

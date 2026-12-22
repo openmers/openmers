@@ -12,6 +12,7 @@ import {
   productImportRowSchema,
 } from "./productBulk"
 import { adminProductsDigital } from "./productDigital"
+import { productListItemSchema } from "./productListItem"
 import { adminProductsMedia } from "./productMedia"
 import { adminProductsRelated } from "./productRelated"
 import {
@@ -32,20 +33,6 @@ export {
 
 // Admin catalog surface (roadmap 15.3, 15.11): product + variant writes and normalized reads.
 // The read model (`catalog_index`, `product_view`) and shop endpoints are out of scope for this file.
-
-const productListItemSchema = z.object({
-  publicId: z.string(),
-  version: z.number().int(),
-  status: productStatusSchema,
-  createdAt: z.number().int(),
-  updatedAt: z.number().int(),
-  name: z.string(),
-  slug: z.string(),
-  /** True when an active variant has no price in the channel's default list; false without one. */
-  hasUnpricedVariant: z.boolean().optional(),
-  /** First product asset's ready URL in the current channel; null without one. */
-  thumbnailUrl: z.string().nullable().optional(),
-})
 
 const facetValueDetailSchema = z.object({ facetCode: z.string(), code: z.string() })
 

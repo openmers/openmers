@@ -108,6 +108,13 @@ describe("listProducts unpriced variant flag", () => {
     expect(flag(priced.publicId)).toBe(false)
     expect(flag(unpriced.publicId)).toBe(true)
     expect(flag(foreignList.publicId)).toBe(true)
+    const figures = (publicId: string) => page.items.find((item) => item.publicId === publicId)
+    expect(figures(priced.publicId)).toMatchObject({
+      price: { min: 1000, max: 1000, currency: "USD" },
+      variantCount: 1,
+      available: 0,
+    })
+    expect(figures(foreignList.publicId)?.price).toBeNull()
 
     assertNoFullScan(
       conn,

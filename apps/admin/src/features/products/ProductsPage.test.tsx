@@ -90,7 +90,15 @@ describe("ProductsPage", () => {
     mockApi({
       "admin.me": me(["products:read"]),
       "admin.products.list": () => ({
-        items: [product(1), { ...product(2), hasUnpricedVariant: true }],
+        items: [
+          {
+            ...product(1),
+            price: { min: 1000, max: 2500, currency: "USD" },
+            variantCount: 3,
+            available: 7,
+          },
+          { ...product(2), hasUnpricedVariant: true },
+        ],
         nextCursor: null,
       }),
     })
@@ -98,6 +106,8 @@ describe("ProductsPage", () => {
 
     expect(await screen.findByRole("cell", { name: "Product 1" })).toBeInTheDocument()
     expect(screen.getAllByText("No price")).toHaveLength(1)
+    expect(screen.getByRole("cell", { name: "$10.00 – $25.00" })).toBeInTheDocument()
+    expect(screen.getByRole("cell", { name: "7 in stock for 3 variants" })).toBeInTheDocument()
   })
 
   it("disables Next on a full last page when the API returns no cursor", async () => {
