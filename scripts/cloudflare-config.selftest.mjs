@@ -1,7 +1,10 @@
 // Self-test: the templates still have every value a shop's config replaces.
 import assert from "node:assert/strict"
-import { readFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import { shopConfigs, withShopUrl, withUrl } from "./cloudflare-config.mjs"
+import { withPreviousAssets } from "./previous-assets.mjs"
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8")
 const templates = [read("apps/api/wrangler.jsonc"), read("apps/storefront/wrangler.jsonc")]
@@ -20,4 +23,17 @@ for (const config of [api, storefront]) {
 }
 const [other] = shopConfigs("other", ids, ...templates)
 assert.notEqual(other.match(/namespace_id": "(\d+)/)[1], api.match(/namespace_id": "(\d+)/)[1])
+
+// Each deploy carries its own files and those of the deploy before it, never older ones.
+const dir = mkdtempSync(join(tmpdir(), "openmers-assets-"))
+const deployed = ["a", "b", "c"].map((build) => {
+  const assets = join(dir, "assets")
+  rmSync(assets, { recursive: true, force: true })
+  mkdirSync(assets)
+  writeFileSync(join(assets, `${build}.css`), build)
+  withPreviousAssets(assets, join(dir, "kept"))()
+  return readdirSync(assets).sort().join()
+})
+rmSync(dir, { recursive: true })
+assert.deepEqual(deployed, ["a.css", "a.css,b.css", "b.css,c.css"])
 console.log("cloudflare-config self-test ok")

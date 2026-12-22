@@ -5,6 +5,7 @@ import { randomBytes } from "node:crypto"
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { resourceNames, shopConfigs, withShopUrl, withUrl } from "./cloudflare-config.mjs"
+import { withPreviousAssets } from "./previous-assets.mjs"
 
 const root = join(import.meta.dirname, "..")
 const name = process.argv[2] ?? ""
@@ -82,6 +83,8 @@ wrangler(["d1", "migrations", "apply", "DB", "--remote", "-c", apiConfig], {
 })
 
 step("Deploying the API and admin")
+const kept = (part) => join(root, ".wrangler", name, `assets-${part}`)
+const adminDone = withPreviousAssets(join(root, "apps/api/dist/assets/admin/assets"), kept("admin"))
 const stored = wrangler(["secret", "list", "-c", apiConfig], { mayFail: true, quiet: true })
 const missing = ["OPENMERS_AUTH_SECRET", "OPENMERS_KEK"].filter(
   (secret) => !(stored.ok && stored.out.includes(`"${secret}"`)),
@@ -113,6 +116,7 @@ const changed = url
     })
   : [false, false]
 if (changed[0]) wrangler(["deploy", "-c", apiConfig], { quiet: true })
+adminDone()
 if (changed[1]) {
   run("pnpm", ["--filter", "@openmers/storefront-app", "build:cloudflare"], {
     env: buildEnv,
@@ -121,7 +125,12 @@ if (changed[1]) {
 }
 
 step("Deploying the storefront")
+const shopDone = withPreviousAssets(
+  join(root, "apps/storefront/dist-cloudflare/client/_astro"),
+  kept("shop"),
+)
 const shop = wrangler(["deploy", "-c", "apps/storefront/dist-cloudflare/server/wrangler.json"])
+shopDone()
 const shopUrl = shop.out.match(/https:\/\/\S+\.workers\.dev/)?.[0]
 
 // Known only now on a first deploy; the API sends buyers and e-mail links there.
