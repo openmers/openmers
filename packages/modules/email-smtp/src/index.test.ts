@@ -100,6 +100,18 @@ describe("createSmtpEmailProvider", () => {
     expect(mail[0]?.headers).toBeUndefined()
   })
 
+  it("sets the reply address when there is one", async () => {
+    const { mail, factory } = capture()
+    const provider = createSmtpEmailProvider({
+      url: "smtp://mail.example.com:587",
+      createTransport: factory,
+    })
+    await provider.send(MESSAGE)
+    await provider.send({ ...MESSAGE, replyTo: "help@shop.example" })
+    expect(mail[0]?.replyTo).toBeUndefined()
+    expect(mail[1]?.replyTo).toEqual({ name: "", address: "help@shop.example" })
+  })
+
   it("forwards custom headers such as List-Unsubscribe", async () => {
     const { mail, factory } = capture()
     const provider = createSmtpEmailProvider({

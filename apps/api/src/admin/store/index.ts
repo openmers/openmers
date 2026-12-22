@@ -8,7 +8,7 @@ import { auditActorOf } from "../auditActor"
 const settingsGet = guardOf(contract.admin.store.settings.get)
 const settingsUpdate = fromContract(contract.admin.store.settings.update)
 
-/** Store address and logo of the request channel (`/rpc/admin/store/*`). */
+/** Store address, contact e-mail and logo of the request channel (`/rpc/admin/store/*`). */
 export const storeRoutes = new Hono<RpcEnv>()
   .post("/settings/get", settingsGet, async (c) =>
     c.json(await loadStoreBrand(c.var.rpc.platform, c.var.rpc.ctx.channel.id), 200),

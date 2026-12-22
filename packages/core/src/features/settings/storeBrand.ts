@@ -13,21 +13,31 @@ export const STORE_ADDRESS_KEY = "store.address"
 /** Media library public id of the logo; "" = no logo. */
 export const STORE_LOGO_KEY = "store.logo_media_id"
 
+/** Where a customer's reply to a shop e-mail goes; "" = back to the sender address. */
+export const STORE_CONTACT_EMAIL_KEY = "store.contact_email"
+
 const addressSchema = z.string().trim().max(1000)
 const logoSchema = z.string().trim().max(64)
+const contactEmailSchema = z.union([z.literal(""), z.email().max(254)])
 const scopes = ["global", "channel"] as const
 
 registerSetting(STORE_ADDRESS_KEY, { schema: addressSchema, default: "", scopes })
+registerSetting(STORE_CONTACT_EMAIL_KEY, { schema: contactEmailSchema, default: "", scopes })
 registerSetting(STORE_LOGO_KEY, { schema: logoSchema, default: "", scopes })
 
 export type StoreBrand = {
   address: string
+  contactEmail: string
   logoMediaId: string | null
   /** Public URL of the logo; null when unset or no longer a usable library image. */
   logoUrl: string | null
 }
 
-export type StoreBrandPatch = { address?: string; logoMediaId?: string | null }
+export type StoreBrandPatch = {
+  address?: string
+  contactEmail?: string
+  logoMediaId?: string | null
+}
 
 /** Storage key of a ready public image in the channel's library, or null. */
 async function logoKey(
@@ -68,9 +78,10 @@ export async function loadStoreBrand(
     { scope: "channel", scopeId: channelId },
   ])
   const address = read(STORE_ADDRESS_KEY, addressSchema, rows, channelId)
+  const contactEmail = read(STORE_CONTACT_EMAIL_KEY, contactEmailSchema, rows, channelId)
   const logoMediaId = read(STORE_LOGO_KEY, logoSchema, rows, channelId) || null
   const key = logoMediaId ? await logoKey(p.db, channelId, logoMediaId) : null
-  return { address, logoMediaId, logoUrl: key ? p.storage.url(key) : null }
+  return { address, contactEmail, logoMediaId, logoUrl: key ? p.storage.url(key) : null }
 }
 
 /** Writes only the present keys to the channel scope (audited); the logo must be a library image. */
@@ -86,6 +97,9 @@ export async function updateStoreBrand(
   }
   const entries: [string, string][] = []
   if (patch.address !== undefined) entries.push([STORE_ADDRESS_KEY, patch.address])
+  if (patch.contactEmail !== undefined) {
+    entries.push([STORE_CONTACT_EMAIL_KEY, patch.contactEmail])
+  }
   if (patch.logoMediaId !== undefined) entries.push([STORE_LOGO_KEY, patch.logoMediaId ?? ""])
   for (const [key, value] of entries) {
     await setSetting(p, { scope: "channel", scopeId: channelId, key, value }, now, actor)

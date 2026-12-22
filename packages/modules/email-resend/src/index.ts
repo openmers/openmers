@@ -29,6 +29,7 @@ export function createResendEmailProvider(options: ResendEmailOptions): EmailPro
         body: JSON.stringify({
           from: message.from,
           to: [message.to],
+          ...(message.replyTo ? { reply_to: message.replyTo } : {}),
           subject: message.subject,
           html: message.html,
           text: message.text,

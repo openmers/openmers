@@ -29,7 +29,9 @@ describe("resend e-mail provider", () => {
   it("sends one message with the outbox id as idempotency key", async () => {
     const { provider, calls } = fake(200, { id: "mail_1" })
     const headers = { "List-Unsubscribe": "<https://shop.test/u>" }
-    expect(await provider.send({ ...message, headers })).toEqual({ providerId: "mail_1" })
+    expect(await provider.send({ ...message, headers, replyTo: "help@example.com" })).toEqual({
+      providerId: "mail_1",
+    })
     expect(calls).toHaveLength(1)
     expect(calls[0]?.url).toBe("https://api.resend.com/emails")
     expect(calls[0]?.init.headers).toEqual({
@@ -40,6 +42,7 @@ describe("resend e-mail provider", () => {
     expect(JSON.parse(String(calls[0]?.init.body))).toEqual({
       from: message.from,
       to: ["ada@example.com"],
+      reply_to: "help@example.com",
       subject: "Order 1001",
       html: "<p>Hi</p>",
       text: "Hi",

@@ -75,6 +75,7 @@ export function createSmtpEmailProvider({
         from: message.from,
         // Address object: a comma in the value can never turn into a second recipient.
         to: { name: "", address: message.to },
+        ...(message.replyTo ? { replyTo: { name: "", address: message.replyTo } } : {}),
         subject: message.subject,
         html: message.html,
         text: message.text,

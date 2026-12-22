@@ -4,6 +4,7 @@ import {
   Container,
   Heading,
   Hint,
+  Input,
   Label,
   Skeleton,
   Textarea,
@@ -18,9 +19,14 @@ import { usePermissions } from "../../lib/permissions"
 import { coverMediaOptions } from "../blog/postsForm"
 import { StoreIdentity } from "./StoreIdentity"
 
-type StoreSettings = { address: string; logoMediaId: string | null; logoUrl: string | null }
+type StoreSettings = {
+  address: string
+  contactEmail: string
+  logoMediaId: string | null
+  logoUrl: string | null
+}
 
-/** Settings → Store details: the address and logo printed on documents and in e-mails. */
+/** Settings → Store details: the contact e-mail, and the address and logo printed on documents and in e-mails. */
 export function StoreSettingsPage() {
   const query = useQuery(rpc.admin.store.settings.get.queryOptions())
 
@@ -43,8 +49,12 @@ function StoreSettingsForm({ settings }: { settings: StoreSettings }) {
   const canSave = can("settings:write")
   const canReadMedia = can("media:read")
   const [address, setAddress] = useState(settings.address)
+  const [contactEmail, setContactEmail] = useState(settings.contactEmail)
   const [logoMediaId, setLogoMediaId] = useState(settings.logoMediaId ?? "")
-  const dirty = address !== settings.address || logoMediaId !== (settings.logoMediaId ?? "")
+  const dirty =
+    address !== settings.address ||
+    contactEmail !== settings.contactEmail ||
+    logoMediaId !== (settings.logoMediaId ?? "")
   const media = useQuery({
     ...rpc.admin.media.list.queryOptions({ input: { limit: 50, mime: "image/" } }),
     enabled: canReadMedia,
@@ -59,6 +69,7 @@ function StoreSettingsForm({ settings }: { settings: StoreSettings }) {
     mutationFn: () =>
       rpc.admin.store.settings.update({
         address: address.trim(),
+        contactEmail: contactEmail.trim(),
         // Only a changed logo is sent, so an unchanged (maybe since deleted) one is not re-checked.
         ...(logoMediaId !== (settings.logoMediaId ?? "")
           ? { logoMediaId: logoMediaId || null }
@@ -79,6 +90,20 @@ function StoreSettingsForm({ settings }: { settings: StoreSettings }) {
   return (
     <form className="flex max-w-lg flex-col gap-3" onSubmit={submit} noValidate>
       <fieldset className="flex flex-col gap-3" disabled={!canSave || save.isPending}>
+        <div className="flex flex-col gap-1">
+          <Label htmlFor="store-contact-email">Contact email</Label>
+          <Input
+            id="store-contact-email"
+            type="email"
+            maxLength={254}
+            value={contactEmail}
+            onChange={(event) => setContactEmail(event.target.value)}
+          />
+          <Hint>
+            Customers who reply to an e-mail from your store reach this address. Without it, replies
+            go to the sender address, which may have no inbox.
+          </Hint>
+        </div>
         <div className="flex flex-col gap-1">
           <Label htmlFor="store-address">Store address</Label>
           <Textarea

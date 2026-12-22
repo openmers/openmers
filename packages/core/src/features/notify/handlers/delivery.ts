@@ -8,6 +8,7 @@ import type { JobHandler } from "../../../jobs/types"
 import { errorReason } from "../../../lib/errorReason"
 import type { Platform } from "../../../platform"
 import { canSendMarketing } from "../../customers"
+import { loadStoreBrand } from "../../settings"
 import type { EmailProvider } from "../ports/email"
 import {
   EXPORT_LINK_TTL_SECONDS,
@@ -148,11 +149,13 @@ export function createDeliveryHandler(options: DeliveryOptions = {}): JobHandler
       data: await withExportLink(p, message.type, data, ctx.now),
       ...(footer ? { footer } : {}),
     })
+    const { contactEmail } = await loadStoreBrand(p, channel.id)
     let result: Awaited<ReturnType<typeof email.send>>
     try {
       result = await email.send({
         to: message.recipient,
         from: namedSender(options.from ?? FALLBACK_FROM, channel.name),
+        ...(contactEmail ? { replyTo: contactEmail } : {}),
         subject: rendered.subject,
         html: rendered.html,
         text: rendered.text,

@@ -6,7 +6,7 @@ import { renderApp } from "../../test/renderApp"
 
 afterEach(() => vi.unstubAllGlobals())
 
-const settings = { address: "1 Main St", logoMediaId: null, logoUrl: null }
+const settings = { address: "1 Main St", contactEmail: "", logoMediaId: null, logoUrl: null }
 
 describe("Store details", () => {
   it("names the shop and leads to where that is changed", async () => {
@@ -33,7 +33,7 @@ describe("Store details", () => {
     )
   })
 
-  it("saves the address without touching the unchanged logo", async () => {
+  it("saves the address and contact e-mail without touching the unchanged logo", async () => {
     const api = mockApi({
       "admin.me": me(["settings:read", "settings:write"]),
       "admin.store.settings.get": () => settings,
@@ -49,11 +49,13 @@ describe("Store details", () => {
     const address = screen.getByLabelText("Store address")
     await user.clear(address)
     await user.type(address, "2 Side St")
+    await user.type(screen.getByLabelText("Contact email"), "help@shop.test")
     await user.click(screen.getByRole("button", { name: "Save" }))
 
     await waitFor(() =>
       expect(api.callsTo("admin.store.settings.update")[0]?.input).toEqual({
         address: "2 Side St",
+        contactEmail: "help@shop.test",
       }),
     )
   })

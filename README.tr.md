@@ -4,7 +4,7 @@
 
 B2C ve B2B için açık kaynak, kendi sunucunda çalıştırabileceğin ticaret altyapısı. Aynı kod kendi sunucunda (Node.js + SQLite) ve Cloudflare Workers'ta (D1, R2) çalışır.
 
-> **Durum: erken geliştirme, henüz sürüm yok.** Ürün, sepet, ödeme, sipariş, e-posta ve iade akışı iki hedefte de çalışıyor ve CI'da ikisinde de test ediliyor. iyzico kendi test ortamında denendi; Stripe ve Resend yalnız taklit sunucularla denendi. Henüz canlı mağaza açma.
+> **Durum: erken geliştirme, henüz sürüm yok.** Ürün, sepet, ödeme, sipariş, e-posta ve iade akışı iki hedefte de çalışıyor ve CI'da ikisinde de test ediliyor. iyzico ve Stripe kendi test ortamlarında, Resend gerçek bir hesapla denendi. Henüz canlı mağaza açma.
 
 ## Dene
 

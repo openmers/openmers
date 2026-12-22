@@ -3,6 +3,7 @@ import {
   type EmailProvider,
   type JobHandler,
   requestPasswordReset,
+  updateStoreBrand,
 } from "@openmers/core"
 import { describeOnTargets } from "@openmers/test-utils"
 import type Database from "better-sqlite3"
@@ -49,6 +50,21 @@ describeOnTargets("notify: delivery", (getDb) => {
       recipient: "a***@example.test",
       provider_id: null,
     })
+  })
+
+  it("sends replies to the store's contact e-mail once it is set", async () => {
+    const p = testPlatform(getDb())
+    const { notify, channelId } = await seedNotify(getDb(), p)
+    const sent: SentMessages = []
+    const deliver = need(
+      createNotifyHandlers({ email: fakeEmail(sent) })["notify.send"],
+      "notify.send handler",
+    )
+    await deliver(notify, { platform: p, now: NOW })
+    const actor = { type: "system" as const }
+    await updateStoreBrand(p, channelId, { contactEmail: "help@shop.test" }, NOW, actor)
+    await deliver({ ...notify, publicId: "evt_second" }, { platform: p, now: NOW })
+    expect(sent.map((message) => message.replyTo)).toEqual([undefined, "help@shop.test"])
   })
 
   it("a disabled setting sends nothing and writes no log", async () => {

@@ -38,12 +38,17 @@ describeOnTargets("store brand settings", (getDb) => {
     const b = channel(db, "b")
     seedMedia(db, "med_logo", "image/png", a)
 
-    expect(await loadStoreBrand(p, a)).toEqual({ address: "", logoMediaId: null, logoUrl: null })
+    expect(await loadStoreBrand(p, a)).toEqual({
+      address: "",
+      contactEmail: "",
+      logoMediaId: null,
+      logoUrl: null,
+    })
 
     const saved = await updateStoreBrand(
       p,
       a,
-      { address: "  1 Main St\nLondon  ", logoMediaId: "med_logo" },
+      { address: "  1 Main St\nLondon  ", contactEmail: "help@shop.test", logoMediaId: "med_logo" },
       NOW,
       ACTOR,
     )
@@ -53,7 +58,12 @@ describeOnTargets("store brand settings", (getDb) => {
     expect((await loadStoreBrand(p, b)).address).toBe("")
 
     const cleared = await updateStoreBrand(p, a, { logoMediaId: null }, NOW, ACTOR)
-    expect(cleared).toEqual({ address: "1 Main St\nLondon", logoMediaId: null, logoUrl: null })
+    expect(cleared).toEqual({
+      address: "1 Main St\nLondon",
+      contactEmail: "help@shop.test",
+      logoMediaId: null,
+      logoUrl: null,
+    })
   })
 
   it("rejects a logo that is not an image of this channel", async () => {

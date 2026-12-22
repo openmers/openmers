@@ -4,6 +4,8 @@
 export interface EmailMessage {
   to: string
   from: string
+  /** Where a reply goes; without it a reply goes to `from`. */
+  replyTo?: string
   subject: string
   html: string
   text: string
