@@ -41,21 +41,9 @@ describe("MenuItemsEditor field errors", () => {
 })
 
 describe("MenuItemsEditor length limits", () => {
-  it("caps label and target lengths by target type", () => {
-    const { rerender } = render(
-      <MenuItemsEditor items={[item()]} errors={{ items: {} }} canSave onChange={vi.fn()} />,
-    )
+  it("caps label and URL lengths", () => {
+    render(<MenuItemsEditor items={[item()]} errors={{ items: {} }} canSave onChange={vi.fn()} />)
     expect(screen.getByLabelText("Label")).toHaveAttribute("maxLength", "120")
     expect(screen.getByLabelText("Target")).toHaveAttribute("maxLength", "2048")
-
-    rerender(
-      <MenuItemsEditor
-        items={[item({ targetType: "product", target: "prd_1" })]}
-        errors={{ items: {} }}
-        canSave
-        onChange={vi.fn()}
-      />,
-    )
-    expect(screen.getByLabelText("Target")).toHaveAttribute("maxLength", "64")
   })
 })

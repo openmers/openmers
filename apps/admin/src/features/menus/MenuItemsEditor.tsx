@@ -10,6 +10,7 @@ import {
   SelectValue,
   StatusBadge,
 } from "@openmers/ui"
+import { MenuRecordPicker } from "./MenuRecordPicker"
 import {
   type DraftItem,
   insertChild,
@@ -23,7 +24,6 @@ import {
 import {
   MENU_MAX_DEPTH,
   MENU_MAX_LABEL_LENGTH,
-  MENU_MAX_TARGET_LENGTH,
   MENU_MAX_URL_LENGTH,
   MENU_TARGET_LABELS,
   MENU_TARGET_TYPES,
@@ -76,7 +76,12 @@ export function MenuItemsEditor({ items, errors, canSave, depth = 1, onChange }:
                   value={item.targetType}
                   disabled={!canSave}
                   onValueChange={(value) =>
-                    onChange(updateItem(items, item.id, { targetType: value as MenuTargetType }))
+                    onChange(
+                      updateItem(items, item.id, {
+                        targetType: value as MenuTargetType,
+                        target: "",
+                      }),
+                    )
                   }
                 >
                   <SelectTrigger id={`type-${item.id}`}>
@@ -93,21 +98,36 @@ export function MenuItemsEditor({ items, errors, canSave, depth = 1, onChange }:
               </div>
               <div className="flex flex-col gap-1">
                 <Label htmlFor={`target-${item.id}`}>Target</Label>
-                <Input
-                  id={`target-${item.id}`}
-                  maxLength={
-                    item.targetType === "url" ? MENU_MAX_URL_LENGTH : MENU_MAX_TARGET_LENGTH
-                  }
-                  value={item.target}
-                  disabled={!canSave}
-                  placeholder={
-                    item.targetType === "url" ? "https://example.com or /path" : "public id"
-                  }
-                  aria-invalid={fieldInvalid(errors.items[item.id], "target")}
-                  onChange={(event) =>
-                    onChange(updateItem(items, item.id, { target: event.target.value }))
-                  }
-                />
+                {item.targetType === "url" ? (
+                  <Input
+                    id={`target-${item.id}`}
+                    maxLength={MENU_MAX_URL_LENGTH}
+                    value={item.target}
+                    disabled={!canSave}
+                    placeholder="https://example.com or /path"
+                    aria-invalid={fieldInvalid(errors.items[item.id], "target")}
+                    onChange={(event) =>
+                      onChange(updateItem(items, item.id, { target: event.target.value }))
+                    }
+                  />
+                ) : (
+                  <MenuRecordPicker
+                    id={`target-${item.id}`}
+                    type={item.targetType}
+                    target={item.target}
+                    disabled={!canSave}
+                    invalid={fieldInvalid(errors.items[item.id], "target")}
+                    onPick={(record) =>
+                      onChange(
+                        updateItem(items, item.id, {
+                          target: record.id,
+                          broken: false,
+                          ...(item.label.trim() === "" ? { label: record.name } : {}),
+                        }),
+                      )
+                    }
+                  />
+                )}
               </div>
             </div>
 

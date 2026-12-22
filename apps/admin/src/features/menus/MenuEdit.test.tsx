@@ -81,6 +81,37 @@ describe("MenuEdit", () => {
     })
   })
 
+  it("points an item at a collection found by name, and labels it", async () => {
+    const api = mockApi({
+      "admin.me": me(["pages:read", "pages:write", "products:read"]),
+      "admin.menus.get": () => ({ ...detail(), items: [] }),
+      "admin.menus.set": () => ({ ok: true, publicId: "mn_1", handle: "header", version: 4 }),
+      "admin.collections.list": () => ({
+        items: [{ publicId: "col_1", name: "Summer", slug: "summer" }],
+        nextCursor: null,
+      }),
+      "admin.collections.get": () => ({
+        publicId: "col_1",
+        translations: [{ lang: "en", name: "Summer", slug: "summer" }],
+      }),
+    })
+    const user = userEvent.setup()
+    renderApp("/settings/menus/header?embedded=1")
+
+    await user.click(await screen.findByRole("button", { name: "Add item" }))
+    await user.click(screen.getByRole("combobox", { name: "Target type" }))
+    await user.click(await screen.findByRole("option", { name: "Collection" }))
+    await user.click(await screen.findByRole("button", { name: "Summer" }))
+    expect(screen.getByLabelText("Label")).toHaveValue("Summer")
+    expect(await screen.findByRole("button", { name: "Change" })).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Save" }))
+    await waitFor(() =>
+      expect(api.callsTo("admin.menus.set")[0]?.input).toMatchObject({
+        items: [{ label: "Summer", targetType: "collection", target: "col_1" }],
+      }),
+    )
+  })
+
   it("is read-only without pages:write", async () => {
     mockApi({
       "admin.me": me(["pages:read"]),
