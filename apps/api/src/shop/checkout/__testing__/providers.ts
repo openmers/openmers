@@ -161,7 +161,11 @@ export function fakeStripe(now: () => number, id = "1"): FakeProvider {
           ? { id: `ch_${id}`, payment_intent: `pi_${id}`, metadata: metadata() }
           : { id: `cs_${id}`, metadata: metadata() }
       const type = kind === "refund" ? "charge.refunded" : "checkout.session.completed"
-      const body = JSON.stringify({ id: `evt_${id}_${kind}_${state.refunded}`, type, data: { object } })
+      const body = JSON.stringify({
+        id: `evt_${id}_${kind}_${state.refunded}`,
+        type,
+        data: { object },
+      })
       const time = Math.floor(now() / 1000)
       return {
         body,

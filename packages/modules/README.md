@@ -16,12 +16,12 @@ Add the package to the root `package.json` too, then rebuild.
 
 Export a `PaymentHandlerDefinition` (see `payment-stripe/src/index.ts`):
 
-| Part | What it is |
-| --- | --- |
-| `handler` | The `PaymentHandler`: `createCheckout`, `verifyWebhook`, and where the provider can, `fetchStatus`, `capture`, `refund` |
-| `args` | Zod schema of the settings an admin may edit. No secrets |
-| `form` | How the admin shows it: label, fields, `credentials`, `webhookEvents` |
-| `hostArgs` | Settings only the server knows, built from the shop's public address |
+| Part       | What it is                                                                                                              |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `handler`  | The `PaymentHandler`: `createCheckout`, `verifyWebhook`, and where the provider can, `fetchStatus`, `capture`, `refund` |
+| `args`     | Zod schema of the settings an admin may edit. No secrets                                                                |
+| `form`     | How the admin shows it: label, fields, `credentials`, `webhookEvents`                                                   |
+| `hostArgs` | Settings only the server knows, built from the shop's public address                                                    |
 
 Rules the core relies on:
 
