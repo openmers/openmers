@@ -1,4 +1,5 @@
 ---
+import { checkoutStep } from "../../../lib/checkoutStep"
 import type { CheckoutProps } from "../../../lib/checkoutView"
 import { loadLegalPages } from "../../../lib/legalPages"
 import PersonalizationLines from "../components/PersonalizationLines.astro"
@@ -26,6 +27,7 @@ const {
   orderNumber,
 } = Astro.props
 const { t } = Astro.locals
+const step = checkout && checkoutStep(checkout, Astro.props.fieldErrors)
 const legalLinks = await loadLegalPages(Astro.request, lang, defaultLang)
 const termsLink = legalLinks.find((link) => link.role === "terms")
 // The link sits inside the sentence, at a different place in each language.
@@ -72,12 +74,14 @@ const [termsBefore, termsAfter] = t("I agree to the {terms}.").split("{terms}")
             billing={checkout.billing}
             hasBillingAddress={checkout.hasBillingAddress}
             fields={checkout.fields}
-            lang={lang} errors={Astro.props.fieldErrors}
+            lang={lang} errors={Astro.props.fieldErrors} saved={step !== "address"}
           />
-          <section class="rounded-lg border border-border p-4">
+          <section id="shipping" class="rounded-lg border border-border p-4">
             <h2 class="txt-compact-large-plus mb-4">{t("Shipping")}</h2>
             {
-              checkout.shippingOptions.length === 0 ? (
+              step === "address" ? (
+                <p class="text-sm text-muted-foreground">{t("Save your address first.")}</p>
+              ) : checkout.shippingOptions.length === 0 ? (
                 <p class="text-sm text-muted-foreground">{t("No shipping options are available.")}</p>
               ) : (
                 <form method="post" action={checkoutPath} class="flex flex-col gap-3">
@@ -95,17 +99,21 @@ const [termsBefore, termsAfter] = t("I agree to the {terms}.").split("{terms}")
                       <span class="text-muted-foreground">{option.amountText}</span>
                     </label>
                   ))}
-                  <button type="submit" class="mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90">
+                  <button type="submit" class:list={["mt-2 rounded-md px-4 py-2 text-sm", step === "shipping" ? "bg-primary text-primary-foreground hover:opacity-90" : "border border-border hover:border-foreground"]}>
                     {t("Save shipping")}
                   </button>
                 </form>
               )
             }
           </section>
-          <section class="rounded-lg border border-border p-4">
+          <section id="payment" class="rounded-lg border border-border p-4">
             <h2 class="txt-compact-large-plus mb-4">{t("Payment")}</h2>
             {
-              checkout.paymentMethods.length === 0 ? (
+              step !== "payment" ? (
+                <p class="text-sm text-muted-foreground">
+                  {t(step === "address" ? "Save your address first." : "Save your shipping choice first.")}
+                </p>
+              ) : checkout.paymentMethods.length === 0 ? (
                 <p class="text-sm text-muted-foreground">{t("No payment methods are available.")}</p>
               ) : (
                 <form method="post" action={checkoutPath} class="flex flex-col gap-3">

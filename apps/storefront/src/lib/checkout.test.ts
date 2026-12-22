@@ -42,7 +42,7 @@ describe("runCheckoutAction address", () => {
       client,
       context(),
     )
-    expect(result).toEqual({ kind: "redirect", location: "/checkout" })
+    expect(result).toEqual({ kind: "redirect", location: "/checkout#payment" })
     expect(cart.setAddress).toHaveBeenCalledWith({
       email: "a@example.com",
       shipping: { addressLine1: "Main 1", city: "Berlin", country: "DE" },
@@ -91,7 +91,7 @@ describe("runCheckoutAction shipping", () => {
       client,
       context(),
     )
-    expect(result).toEqual({ kind: "redirect", location: "/checkout" })
+    expect(result).toEqual({ kind: "redirect", location: "/checkout#payment" })
     expect(cart.setShippingMethod).toHaveBeenCalledWith({ method: "std" })
   })
 

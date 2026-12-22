@@ -157,7 +157,9 @@ async function setAddress(
     if (only && others.length === 0 && cart?.shippingMethod !== only.id) {
       await api.cart.setShippingMethod({ method: only.id }).catch(() => undefined)
     }
-    return { kind: "redirect", location: context.checkoutPath }
+    // land on the next step instead of the filled form at the top of the page
+    const next = others.length > 0 ? "shipping" : "payment"
+    return { kind: "redirect", location: `${context.checkoutPath}#${next}` }
   } catch (error) {
     const code = mapError(error, "address_invalid")
     const billingAtFault =
@@ -179,7 +181,7 @@ async function setShipping(
   if (!method) return fail(context, "shipping_failed")
   try {
     await api.cart.setShippingMethod({ method })
-    return { kind: "redirect", location: context.checkoutPath }
+    return { kind: "redirect", location: `${context.checkoutPath}#payment` }
   } catch (error) {
     return fail(context, mapError(error, "shipping_failed"))
   }

@@ -13,6 +13,8 @@ type Props = {
   fields: CheckoutFields
   lang: string
   errors?: Record<string, string>
+  /** The address is stored, so its button no longer leads the page. */
+  saved?: boolean
 }
 const {
   checkoutPath,
@@ -23,6 +25,7 @@ const {
   fields: checkoutFields,
   lang,
   errors = {},
+  saved = false,
 } = Astro.props
 const { t } = Astro.locals
 
@@ -183,7 +186,10 @@ const shippingFields = visibleFields
     </details>
     <button
       type="submit"
-      class="mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
+      class:list={[
+        "mt-2 rounded-md px-4 py-2 text-sm",
+        saved ? "border border-border hover:border-foreground" : "bg-primary text-primary-foreground hover:opacity-90",
+      ]}
     >
       {t("Save address")}
     </button>
