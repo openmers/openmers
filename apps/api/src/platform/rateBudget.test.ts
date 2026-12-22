@@ -13,7 +13,7 @@ describe("node rate limit budgets", () => {
   it("gives general reads more room than login", async () => {
     const file = openTestDb({ file: true })
     const platform = createNodePlatform({ sqlite: openNodeSqlite(file.path), now: () => 1 })
-    expect(await allowed(() => platform.rateLimit("shop:api:1.2.3.4"))).toBe(300)
+    expect(await allowed(() => platform.rateLimit("shop:api:1.2.3.4"))).toBe(600)
     expect(await allowed(() => platform.rateLimit("shop:login:1.2.3.4"))).toBe(60)
     platform.close()
     file.close()

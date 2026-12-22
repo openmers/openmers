@@ -76,7 +76,12 @@ export function Sidebar({ className, onSearch }: NavProps & { onSearch: () => vo
       >
         <Search />
         <span className={cn("flex-1 text-left", label)}>Search</span>
-        <Kbd className={cn("border-transparent bg-nav-hover text-nav-muted", label)}>Ctrl K</Kbd>
+        <Kbd
+          aria-hidden
+          className={cn("border-transparent bg-nav-hover text-nav-foreground", label)}
+        >
+          Ctrl K
+        </Kbd>
       </button>
       <div
         data-testid="main-nav-scroll"

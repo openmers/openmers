@@ -16,7 +16,8 @@ const GROUPS: readonly [RegExp, string][] = [
   [/\/search(\/|$)/i, "search"],
   [/\/uploads(\/|$)/i, "upload"],
   [/\/backInStock\/subscribe(\/|$)/i, "form"],
-  [/^\/api\/catalog\//, "catalog"],
+  // What a product or list page reads for everyone: a full bucket here takes the page down.
+  [/^\/api\/catalog\/|\/shop\/(reviews\/(list|summaries)|wishlist\/list)$/, "catalog"],
 ]
 
 export function routeGroup(path: string): string {

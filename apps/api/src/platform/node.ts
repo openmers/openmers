@@ -89,7 +89,7 @@ export function createNodePlatform(opts: NodePlatformOptions): NodePlatform {
   const windowOf = (limit: number) =>
     createFixedWindow({ limit, windowMs: opts.rateLimit?.windowMs ?? 60_000 })
   const strict = windowOf(opts.rateLimit?.limit ?? 60)
-  const general = windowOf(opts.rateLimit?.limit ?? 300)
+  const general = windowOf(opts.rateLimit?.limit ?? 600)
   const catalog = windowOf(opts.rateLimit?.limit ?? 3000)
   const adminLogin = windowOf(opts.rateLimit?.adminLoginLimit ?? (opts.rateLimit?.limit ?? 60) * 5)
   const apiKey = windowOf(opts.rateLimit?.apiKeyLimit ?? (opts.rateLimit?.limit ?? 60) * 10)
