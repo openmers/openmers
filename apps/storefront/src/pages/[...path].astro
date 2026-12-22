@@ -6,7 +6,7 @@ import type { BlogCommentsModel } from "../lib/blogComments"
 import { loadBlog } from "../lib/blogPage"
 import { type CartModel, cartErrorMessage, cartPageNotice, toCartModel } from "../lib/cartView"
 import { type CatalogFilters, emptyCatalogFilters, type FacetGroup } from "../lib/catalogFilters"
-import { loadCollectionPage } from "../lib/collectionPage"
+import { loadListing } from "../lib/collectionPage"
 import { handlePagePost } from "../lib/pagePost"
 import type { CardModel, ProductModel } from "../lib/present"
 import type { PostCardModel, PostModel } from "../lib/presentBlog"
@@ -30,7 +30,7 @@ const parsed = parsePath(Astro.url.pathname, {
   defaultLang: info.defaultLang,
   langs: info.langs,
 })
-if (parsed && "redirect" in parsed) return Astro.redirect(parsed.redirect, 301)
+if (parsed && "redirect" in parsed) return Astro.redirect(parsed.redirect + Astro.url.search, 301)
 
 let view: StoreViewName = "missing"
 let cards: CardModel[] = []
@@ -73,6 +73,7 @@ if (parsed && !("redirect" in parsed)) {
       lang: l,
       path: buildPath({ lang: l }, info.defaultLang),
     }))
+    if (page.nextCursor) nextPagePath = buildPath({ lang, section: "products" }, info.defaultLang)
     view = "home"
   } else if (parsed.section === "cart" && !parsed.slug) {
     Astro.response.headers.set("cache-control", "no-store")
@@ -103,24 +104,17 @@ if (parsed && !("redirect" in parsed)) {
       alternates = loaded.alternates
       view = "product"
     }
-  } else if (parsed.section === "collections" && parsed.slug) {
-    const data = await api.catalog.collection({ slug: parsed.slug }).then(
-      (res) => res,
-      (error: unknown) => {
-        if (error instanceof RpcError && error.code === "NOT_FOUND") return null
-        throw error
-      },
+  } else if (parsed.section === "products" || (parsed.section === "collections" && parsed.slug)) {
+    // The canonical URL stays the unfiltered list; filters live only in the paging link.
+    const loaded = await loadListing(
+      api,
+      parsed.section === "collections" ? parsed.slug : undefined,
+      lang,
+      info,
+      canonicalPath,
+      Astro.url,
     )
-    if (data) {
-      // The canonical URL stays the unfiltered collection; filters live only in the paging link.
-      const loaded = await loadCollectionPage(
-        api,
-        data,
-        lang,
-        info.defaultLang,
-        canonicalPath,
-        Astro.url,
-      )
+    if (loaded) {
       collection = loaded.collection
       collectionFilters = loaded.filters
       collectionFacets = loaded.facets
@@ -130,7 +124,7 @@ if (parsed && !("redirect" in parsed)) {
       description = loaded.description
       alternates = loaded.alternates
       view = "collection"
-    } else {
+    } else if (parsed.slug) {
       // A renamed collection keeps its old URL alive with a permanent redirect to the current slug.
       const resolved = await api.catalog
         .resolveSlug({ slug: parsed.slug, kind: "collection" })

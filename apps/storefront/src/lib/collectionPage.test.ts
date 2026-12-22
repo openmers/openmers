@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
 import type { ShopClient } from "./api"
-import { loadCollectionPage } from "./collectionPage"
+import { loadCollectionPage, loadListing } from "./collectionPage"
 
 const DATA = {
   publicId: "col_1",
@@ -37,5 +37,23 @@ describe("loadCollectionPage cursor", () => {
     expect(await cursorFor("?page=%20%20")).toBeUndefined()
     expect(await cursorFor(`?page=${"x".repeat(513)}`)).toBeUndefined()
     expect(await cursorFor("")).toBeUndefined()
+  })
+})
+
+describe("loadListing", () => {
+  const info = { defaultLang: "en", langs: ["en", "tr"] }
+
+  it("lists the whole catalog without a slug and pages within it", async () => {
+    const { client, catalog } = fakeClient()
+    catalog.list.mockResolvedValue({ items: [], nextCursor: "next" })
+    const url = new URL("https://shop.test/products?sort=name")
+    const page = await loadListing(client, undefined, "en", info, "/products", url)
+
+    expect(catalog.list.mock.calls[0]?.[0]).not.toHaveProperty("collection")
+    expect(page?.nextPagePath).toBe("/products?sort=name&page=next")
+    expect(page?.alternates).toEqual([
+      { lang: "en", path: "/products" },
+      { lang: "tr", path: "/tr/urunler" },
+    ])
   })
 })

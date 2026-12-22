@@ -1,5 +1,6 @@
+import { RpcError } from "@openmers/contract/client"
 import { validCursor } from "./accountOrders"
-import type { ShopClient } from "./api"
+import type { ChannelInfo, ShopClient } from "./api"
 import {
   type CatalogFilters,
   type FacetGroup,
@@ -8,6 +9,7 @@ import {
   withCatalogFilters,
 } from "./catalogFilters"
 import { htmlToText } from "./htmlText"
+import { t } from "./i18n"
 import type { CardModel } from "./present"
 import { type CollectionModel, toCollection } from "./presentContent"
 import { loadRatedCards } from "./ratings"
@@ -30,10 +32,48 @@ export type CollectionPageData = {
 const PAGE_SIZE = 24
 const sameLang = (a: string, b: string) => a.toLowerCase() === b.toLowerCase()
 
+/** One collection by slug, or every product when there is no slug; null for an unknown collection. */
+export async function loadListing(
+  api: ShopClient,
+  slug: string | undefined,
+  lang: string,
+  info: Pick<ChannelInfo, "defaultLang" | "langs">,
+  basePath: string,
+  url: URL,
+): Promise<CollectionPageData | null> {
+  if (slug === undefined) {
+    const all = await loadCollectionPage(api, null, lang, info.defaultLang, basePath, url)
+    const alternates = info.langs.map((l) => ({
+      lang: l,
+      path: buildPath({ lang: l, section: "products" }, info.defaultLang),
+    }))
+    return { ...all, alternates }
+  }
+  try {
+    const data = await api.catalog.collection({ slug })
+    return await loadCollectionPage(api, data, lang, info.defaultLang, basePath, url)
+  } catch (error) {
+    if (error instanceof RpcError && error.code === "NOT_FOUND") return null
+    throw error
+  }
+}
+
+/** The whole catalog shown with the collection page. */
+const allProducts = (): CollectionModel => ({
+  title: t("All products"),
+  description: null,
+  seoTitle: null,
+  seoDescription: null,
+  robots: null,
+  parent: null,
+  children: [],
+  hreflang: [],
+})
+
 /** Load one collection page and its metadata. `basePath` is the unfiltered collection URL. */
 export async function loadCollectionPage(
   api: ShopClient,
-  data: Parameters<typeof toCollection>[0],
+  data: Parameters<typeof toCollection>[0] | null,
   lang: string,
   defaultLang: string,
   basePath: string,
@@ -41,7 +81,7 @@ export async function loadCollectionPage(
 ): Promise<CollectionPageData> {
   const filters = parseCatalogFilters(url.searchParams)
   const facetInput = {
-    collection: data.publicId,
+    ...(data ? { collection: data.publicId } : {}),
     ...(filters.facets.length > 0 ? { facets: filters.facets } : {}),
   }
   const [list, counts] = await Promise.all([
@@ -55,7 +95,7 @@ export async function loadCollectionPage(
     api.catalog.facets(facetInput),
   ])
   const cards = await loadRatedCards(api, list.items, lang, defaultLang)
-  const collection = toCollection(data, lang, defaultLang)
+  const collection = data ? toCollection(data, lang, defaultLang) : allProducts()
   const alternates = collection.hreflang.map((h) => ({
     lang: h.lang,
     path: buildPath({ lang: h.lang, section: "collections", slug: h.slug }, defaultLang),

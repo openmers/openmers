@@ -16,6 +16,8 @@ type Props = {
   canonicalPath: string
   title: string
   description: string
+  /** Set when the store has more products than this page shows. */
+  allProductsPath?: string
 }
 const {
   cards,
@@ -27,6 +29,7 @@ const {
   canonicalPath,
   title,
   description,
+  allProductsPath,
 } = Astro.props
 const { t } = Astro.locals
 const canonicalUrl = `${origin}${canonicalPath}`
@@ -65,6 +68,15 @@ const homeJsonLd = jsonLdScript([
           <ProductCard card={card} />
         ))}
       </div>
+    )
+  }
+  {
+    allProductsPath && (
+      <p class="mt-10 flex justify-center">
+        <a href={allProductsPath} class="rounded-lg border border-border px-5 py-2.5 text-sm">
+          {t("All products")}
+        </a>
+      </p>
     )
   }
   <script type="application/ld+json" set:html={homeJsonLd} />
