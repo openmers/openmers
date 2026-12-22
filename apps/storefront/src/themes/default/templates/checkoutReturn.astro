@@ -11,7 +11,6 @@ const {
   title,
   description,
   status,
-  orderNumber,
   reservation,
   returnPath,
   checkoutPath,
@@ -33,22 +32,7 @@ const reloadPath = `${returnPath}?reservation=${encodeURIComponent(reservation)}
   <h1 class="text-3xl font-semibold mb-6">{t("Payment")}</h1>
 
   {
-    status === "placed" ? (
-      <div class="rounded-lg border border-border p-8 text-center">
-        <h2 class="txt-compact-large-plus">{t("Payment received")}</h2>
-        {orderNumber && (
-          <p class="mt-3 text-sm">
-            {t("Your order number is {number}.", { number: orderNumber ?? "" })}
-          </p>
-        )}
-        <a
-          href={buildPath({ lang }, defaultLang)}
-          class="mt-6 inline-block text-fg-interactive hover:text-fg-interactive-hover"
-        >
-          {t("Continue shopping")}
-        </a>
-      </div>
-    ) : status === "pending" ? (
+    status === "pending" ? (
       <div class="max-w-xl rounded-lg border border-border p-6">
         <h2 class="txt-compact-large-plus">{t("Your payment is being confirmed")}</h2>
         <p class="mt-2 text-sm text-muted-foreground">

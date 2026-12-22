@@ -1,6 +1,7 @@
 import { RpcError } from "@openmers/contract/client"
 import { blamesBillingAddress } from "./addressFormErrors"
 import type { ShopClient } from "./api"
+import type { PlacedOrder } from "./checkoutRoutes"
 
 // JS-free checkout mutations. `runCheckoutAction` is pure orchestration over the step forms and the
 // shop client, so every step and every reserve outcome is unit-tested without Astro.
@@ -21,7 +22,7 @@ export type CheckoutErrorCode =
 export type CheckoutActionResult =
   | { kind: "redirect"; location: string }
   | { kind: "pending"; instructions: Record<string, unknown> }
-  | { kind: "placed"; orderNumber: string }
+  | ({ kind: "placed" } & PlacedOrder)
   | { kind: "error"; code: CheckoutErrorCode; location: string }
 
 export type CheckoutActionContext = {
@@ -225,7 +226,7 @@ async function placeOrder(
     if (result.next.kind === "pending") {
       return { kind: "pending", instructions: result.next.instructions }
     }
-    return { kind: "placed", orderNumber: result.order?.number ?? "" }
+    return { kind: "placed", order: result.order, guestToken: result.guestToken }
   } catch (error) {
     const failed = fail(context, mapError(error, "checkout_failed"))
     // keep the chosen company so the page re-renders with its prices

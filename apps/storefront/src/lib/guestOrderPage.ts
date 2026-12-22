@@ -167,7 +167,9 @@ export async function handleGuestOrderPage(Astro: GuestOrderContext): Promise<Gu
     Astro.response.status = 404
     return { view: "missing" }
   }
-  let outcome: Outcome = { status: null, error: null }
+  // checkout sends a guest here once the order is placed
+  const placed = Astro.url.searchParams.get("status") === "order_placed"
+  let outcome: Outcome = { status: placed ? "order_placed" : null, error: null }
   if (Astro.request.method === "POST") {
     const formData = await Astro.request.formData()
     if (formData.get("action") === "reorder") {

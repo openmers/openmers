@@ -86,6 +86,7 @@ export function returnErrorMessage(code: string | null): string | null {
 }
 
 export function returnStatusMessage(code: string | null): string | null {
+  if (code === "order_placed") return "Thank you! We have received your order."
   if (code === "order_cancelled") return "Your order has been cancelled."
   return code === "return_requested" ? "Your return request has been received." : null
 }

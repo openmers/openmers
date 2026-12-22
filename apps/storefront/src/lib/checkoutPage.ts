@@ -7,7 +7,12 @@ import { type CheckoutActionContext, runCheckoutAction } from "./checkout"
 import { type AccountFill, fillFromAccount, rememberFirstAddress } from "./checkoutAccount"
 import { readSubmittedForm } from "./checkoutForm"
 import { toInstructionsModel } from "./checkoutInstructions"
-import { type CheckoutKind, type CheckoutRoute, resolveCheckoutRoute } from "./checkoutRoutes"
+import {
+  type CheckoutKind,
+  type CheckoutRoute,
+  placedOrderPath,
+  resolveCheckoutRoute,
+} from "./checkoutRoutes"
 import {
   type CheckoutProps,
   type CheckoutReturnProps,
@@ -17,7 +22,12 @@ import {
   toCheckoutModel,
 } from "./checkoutView"
 import { signInTo } from "./nextPath"
-import { copyResponseCookies, type VisitorContext, visitorFrom } from "./visitor"
+import {
+  copyResponseCookies,
+  redirectWithCookies,
+  type VisitorContext,
+  visitorFrom,
+} from "./visitor"
 
 // Shared request handling for the four checkout page files (root + language-prefixed). It returns a
 // Response for redirects/errors or the props a template renders; the pages stay thin.
@@ -48,16 +58,6 @@ function missing(
 ): CheckoutPageResult {
   Astro.response.status = MISSING_STATUS
   return { view: "missing", lang, defaultLang }
-}
-
-function redirectWithCookies(
-  visitor: ReturnType<typeof visitorFrom>,
-  location: string,
-  status: number,
-): Response {
-  const headers = new Headers({ location, "cache-control": "no-store" })
-  copyResponseCookies(visitor, headers)
-  return new Response(null, { status, headers })
 }
 
 async function handleCheckout(
@@ -91,6 +91,10 @@ async function handleCheckout(
       if (formData.get("action") === "address") await rememberFirstAddress(api, formData)
       return { response: redirectWithCookies(visitor, result.location, 303) }
     }
+    if (result.kind === "placed") {
+      const location = placedOrderPath(route.lang, info.defaultLang, result)
+      return { response: redirectWithCookies(visitor, location, 303) }
+    }
     if (result.kind === "error") {
       if (!ADDRESS_ERROR_CODES.has(result.code)) {
         return { response: redirectWithCookies(visitor, result.location, 303) }
@@ -110,9 +114,7 @@ async function handleCheckout(
           savedAddresses: [],
           signInPath: null,
           state: result.kind,
-          instructions:
-            result.kind === "pending" ? toInstructionsModel(result.instructions, route.lang) : null,
-          orderNumber: result.kind === "placed" ? result.orderNumber : null,
+          instructions: toInstructionsModel(result.instructions, route.lang),
         },
       }
     }
@@ -178,7 +180,6 @@ async function handleCheckout(
         : null,
       state: "form",
       instructions: null,
-      orderNumber: null,
     },
   }
 }
@@ -205,23 +206,27 @@ async function handleReturn(
     Astro.response.status = MISSING_STATUS
     return {
       view: "return",
-      props: { ...base, reservation: "", status: "not_found", orderNumber: null },
+      props: { ...base, reservation: "", status: "not_found" },
     }
   }
 
   const visitor = visitorFrom(Astro)
   const api = createShopApi(route.lang, visitor)
   try {
-    const result = await api.checkout.return({ reservation })
+    const { status, ...placed } = await api.checkout.return({ reservation })
+    if (status === "placed") {
+      const location = placedOrderPath(route.lang, info.defaultLang, placed)
+      return { response: redirectWithCookies(visitor, location, 303) }
+    }
     copyResponseCookies(visitor, Astro.response.headers)
     return {
       view: "return",
-      props: { ...base, status: result.status, orderNumber: result.order?.number ?? null },
+      props: { ...base, status },
     }
   } catch (error) {
     if (error instanceof RpcError && error.code === "NOT_FOUND") {
       Astro.response.status = MISSING_STATUS
-      return { view: "return", props: { ...base, status: "not_found", orderNumber: null } }
+      return { view: "return", props: { ...base, status: "not_found" } }
     }
     throw error
   }

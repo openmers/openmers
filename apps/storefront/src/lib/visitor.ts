@@ -24,3 +24,14 @@ export function visitorFrom(context: VisitorContext): ShopVisitor {
 export function copyResponseCookies(visitor: ShopVisitor, target: Headers): void {
   for (const cookie of visitor.responseCookies ?? []) target.append("set-cookie", cookie)
 }
+
+/** An uncached redirect that keeps the cookies the API set. */
+export function redirectWithCookies(
+  visitor: ShopVisitor,
+  location: string,
+  status: number,
+): Response {
+  const headers = new Headers({ location, "cache-control": "no-store" })
+  copyResponseCookies(visitor, headers)
+  return new Response(null, { status, headers })
+}

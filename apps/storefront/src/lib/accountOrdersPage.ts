@@ -20,7 +20,12 @@ import { signInTo } from "./nextPath"
 import * as downloads from "./orderDownloads"
 import { returnErrorMessage, returnStatusMessage } from "./returnForm"
 import { buildPath } from "./routes"
-import { copyResponseCookies, type VisitorContext, visitorFrom } from "./visitor"
+import {
+  copyResponseCookies,
+  redirectWithCookies,
+  type VisitorContext,
+  visitorFrom,
+} from "./visitor"
 
 // Request handling for the list/detail/document order pages (root + language-prefixed). Templates
 // only print a prebuilt model; every money and date string is resolved here.
@@ -47,16 +52,6 @@ function missing(
 ): AccountOrdersResult {
   Astro.response.status = MISSING_STATUS
   return { view: "missing", lang, defaultLang }
-}
-
-function redirectWithCookies(
-  visitor: ReturnType<typeof visitorFrom>,
-  location: string,
-  status: number,
-): Response {
-  const headers = new Headers({ location, "cache-control": "no-store" })
-  copyResponseCookies(visitor, headers)
-  return new Response(null, { status, headers })
 }
 
 type Resolved =

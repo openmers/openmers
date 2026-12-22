@@ -1,3 +1,4 @@
+import { accountOrderPath } from "./accountRoutes"
 import type { ChannelInfo } from "./api"
 import { buildPath } from "./routes"
 
@@ -27,6 +28,20 @@ export function checkoutPath(lang: string, defaultLang: string): string {
 /** The provider return URL mirrors the checkout path plus `/return`. */
 export function checkoutReturnPath(lang: string, defaultLang: string): string {
   return `${checkoutPath(lang, defaultLang)}/return`
+}
+
+export type PlacedOrder = { order: { id: string } | null; guestToken: string | null }
+
+/**
+ * The buyer's page of the order just placed: their account's, or the signed one of a guest, whose
+ * token this one redirect carries as the link in the order mail does.
+ */
+export function placedOrderPath(lang: string, defaultLang: string, placed: PlacedOrder): string {
+  if (placed.guestToken)
+    return `/order?token=${encodeURIComponent(placed.guestToken)}&status=order_placed`
+  return placed.order
+    ? `${accountOrderPath(lang, defaultLang, placed.order.id)}?status=order_placed`
+    : buildPath({ lang }, defaultLang)
 }
 
 /**

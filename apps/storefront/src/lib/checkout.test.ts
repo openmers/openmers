@@ -166,18 +166,16 @@ describe("runCheckoutAction place", () => {
     })
   })
 
-  it("returns the order number for a placed result", async () => {
+  it("returns the order of a placed result", async () => {
     const { client, checkout } = fakeClient()
-    checkout.reserve.mockResolvedValue({
-      next: { kind: "placed" },
-      order: { id: "ord_1", number: "1001" },
-    })
+    const placed = { order: { id: "ord_1", number: "1001" }, guestToken: null }
+    checkout.reserve.mockResolvedValue({ next: { kind: "placed" }, ...placed })
     const result = await runCheckoutAction(
       form({ action: "place", paymentMethod: "cod", idempotencyKey: "key-12345678" }),
       client,
       context(),
     )
-    expect(result).toEqual({ kind: "placed", orderNumber: "1001" })
+    expect(result).toEqual({ kind: "placed", ...placed })
   })
 
   it("maps reserve errors to known checkout codes", async () => {

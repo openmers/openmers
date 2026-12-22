@@ -26,8 +26,8 @@ function context(query: string, formData = new FormData()): CheckoutPageContext 
 beforeEach(() => {
   api.checkout.return.mockReset()
   api.checkout.return.mockResolvedValue({
-    status: "placed",
-    order: { number: "1001" },
+    status: "pending",
+    order: null,
     guestToken: null,
   })
 })
@@ -44,8 +44,20 @@ describe("checkout return page reservation", () => {
     if (!("view" in result) || result.view !== "return") throw new Error("expected return view")
     expect(Astro.response.status).toBe(status)
     expect(api.checkout.return).toHaveBeenCalledTimes(called ? 1 : 0)
-    expect(result.props.status).toBe(called ? "placed" : "not_found")
+    expect(result.props.status).toBe(called ? "pending" : "not_found")
     if (called) expect(api.checkout.return).toHaveBeenCalledWith({ reservation })
+  })
+
+  it.each([
+    ["the buyer's account", null, "/account/orders/ord_1?status=order_placed"],
+    ["the guest's signed page", "otk_a", "/order?token=otk_a&status=order_placed"],
+  ])("leads a placed order to %s", async (_name, guestToken, location) => {
+    const order = { id: "ord_1", number: "1001" }
+    api.checkout.return.mockResolvedValue({ status: "placed", order, guestToken })
+    const result = await handleCheckoutPage(context("?reservation=res_1"), "return")
+    if (!("response" in result)) throw new Error("expected a redirect")
+    expect(result.response.status).toBe(303)
+    expect(result.response.headers.get("location")).toBe(location)
   })
 
   it("maps an API NOT_FOUND to the 404 not_found view and rethrows other errors", async () => {

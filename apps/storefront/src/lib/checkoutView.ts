@@ -85,12 +85,11 @@ export type CheckoutProps = {
   /** Sign-in page leading back here; `null` for a signed-in shopper. */
   signInPath: string | null
   checkout: CheckoutModel | null
-  state: "form" | "pending" | "placed"
+  state: "form" | "pending"
   instructions: InstructionsModel | null
-  orderNumber: string | null
 }
 
-export type CheckoutReturnStatus = "placed" | "pending" | "failed" | "not_found"
+export type CheckoutReturnStatus = "pending" | "failed" | "not_found"
 
 export type CheckoutReturnProps = {
   lang: string
@@ -99,7 +98,6 @@ export type CheckoutReturnProps = {
   title: string
   description: string
   status: CheckoutReturnStatus
-  orderNumber: string | null
   reservation: string
   returnPath: string
   checkoutPath: string
