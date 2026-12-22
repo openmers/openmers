@@ -40,6 +40,10 @@ const fields: { name: TextField; label: string; hint?: string }[] = [
   { name: "timezone", label: "Timezone" },
 ]
 
+// The API answers a refused currency change as CONFLICT, like a stale form.
+const CURRENCY_IN_USE =
+  "The default currency cannot change once the store has orders, carts, gift cards, price lists or shipping methods, and a currency in use cannot be removed. You can add another currency."
+
 export function ChannelEdit({ id }: { id: string }) {
   const query = useQuery(rpc.admin.channels.get.queryOptions({ input: { id } }))
   usePageTitle(query.data ? (query.data.statementName ?? query.data.code) : null)
@@ -68,8 +72,12 @@ function SettingsForm({ channel }: { channel: ChannelDetail }) {
       toast.success("Channel saved")
       void refresh()
     },
-    onError: (error) => {
-      setErrors({ form: toApiError(error).message })
+    onError: (error, input) => {
+      const currencyChanged =
+        input.defaultCurrency !== channel.defaultCurrency ||
+        channel.currencies.some((currency) => !input.currencies?.includes(currency))
+      const refused = apiErrorCode(error) === "CONFLICT" && currencyChanged
+      setErrors({ form: refused ? CURRENCY_IN_USE : toApiError(error).message })
       // A newer copy exists: reload it so the next save carries the current version.
       if (apiErrorCode(error) === "CONFLICT") void refresh()
     },

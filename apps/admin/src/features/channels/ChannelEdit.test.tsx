@@ -91,6 +91,28 @@ describe("Channels settings", () => {
     })
   })
 
+  it("says why a currency change is refused, but not for a stale form", async () => {
+    mockApi({
+      "admin.me": me(WRITE),
+      "admin.channels.get": () => channel(),
+      "admin.channels.update": () => {
+        throw new ApiFail("CONFLICT", 409)
+      },
+    })
+    const user = userEvent.setup()
+    renderApp("/settings/channels/chn_main?embedded=1")
+
+    const save = await screen.findByRole("button", { name: "Save" })
+    await user.click(save)
+    expect(await screen.findByText(/changed by someone else/)).toBeInTheDocument()
+    const currency = screen.getByLabelText("Default currency")
+    await user.clear(currency)
+    await user.type(currency, "EUR")
+    await user.type(screen.getByLabelText("Currencies"), ", EUR")
+    await user.click(save)
+    expect(await screen.findByText(/default currency cannot change/)).toBeInTheDocument()
+  })
+
   it("adds, makes primary and shows the lock-out refusal on remove", async () => {
     const api = mockApi({
       "admin.me": me(WRITE),
