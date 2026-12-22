@@ -27,6 +27,8 @@ const order = {
       name: "Sneaker",
       sku: "SNK-1",
       quantity: 2,
+      returnableQuantity: 0,
+      shippableQuantity: 1,
       unitPriceNet: 5_000,
       unitPriceGross: 6_000,
       personalization: null,
@@ -71,17 +73,33 @@ describe("FulfillmentPanel", () => {
     await waitFor(() => expect(api.callsTo("admin.fulfillments.markShipped")).toHaveLength(1))
   })
 
-  it("creates a shipment from selected lines", async () => {
+  it("creates a shipment with what is left to ship", async () => {
     const api = mockApi(handlers())
     renderApp("/orders/ord_1?embedded=1")
 
     await userEvent.click(await screen.findByRole("button", { name: "Create shipment" }))
-    await userEvent.type(screen.getByLabelText("Qty"), "1")
+    expect(screen.getByLabelText("Qty")).toHaveValue(1)
     await userEvent.click(screen.getByRole("button", { name: "Create" }))
     await waitFor(() => expect(api.callsTo("admin.fulfillments.create")).toHaveLength(1))
     expect(api.callsTo("admin.fulfillments.create")[0]?.input).toMatchObject({
       orderId: "ord_1",
       lines: [{ orderLineId: "line_1", quantity: 1 }],
     })
+  })
+
+  it("offers no shipment once everything is on one, and no return before a delivery", async () => {
+    const [line] = order.lines
+    mockApi({
+      ...handlers(),
+      "admin.returns.list": () => ({ items: [], nextCursor: null }),
+      "admin.orders.get": () => ({
+        order: { ...order, lines: [{ ...line, shippableQuantity: 0 }] },
+      }),
+    })
+    renderApp("/orders/ord_1?embedded=1")
+    expect(await screen.findByText("DHL")).toBeInTheDocument()
+    expect(await screen.findByText(/Delivered items can be returned/)).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Create shipment" })).toBeNull()
+    expect(screen.queryByRole("button", { name: "Start return" })).toBeNull()
   })
 })

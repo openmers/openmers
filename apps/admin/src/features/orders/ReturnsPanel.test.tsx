@@ -27,6 +27,8 @@ const order = {
       name: "Sneaker",
       sku: "SNK-1",
       quantity: 2,
+      returnableQuantity: 2,
+      shippableQuantity: 0,
       unitPriceNet: 5_000,
       unitPriceGross: 6_000,
       personalization: null,

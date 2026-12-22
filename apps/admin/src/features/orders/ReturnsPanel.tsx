@@ -1,13 +1,13 @@
 import { Alert, Button, Container, Heading, Skeleton, Text } from "@openmers/ui"
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query"
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { ReturnItem } from "./ReturnItem"
 import { StartReturnDialog } from "./StartReturnDialog"
 
-type Line = { id: string; name: string; quantity: number }
+type Line = { id: string; name: string; quantity: number; returnableQuantity: number }
 
 /** Returns of one order: list plus the state actions; writes need `orders:write`. */
 export function ReturnsPanel({
@@ -21,6 +21,13 @@ export function ReturnsPanel({
 }) {
   const { can } = usePermissions()
   const canWrite = can("orders:write")
+  const returnable = useMemo(
+    () =>
+      lines
+        .filter((line) => line.returnableQuantity > 0)
+        .map((line) => ({ id: line.id, name: line.name, quantity: line.returnableQuantity })),
+    [lines],
+  )
   const [startOpen, setStartOpen] = useState(false)
   const queryClient = useQueryClient()
   const query = useInfiniteQuery(
@@ -41,13 +48,16 @@ export function ReturnsPanel({
     void queryClient.invalidateQueries({
       queryKey: rpc.admin.returns.list.key({ input: { orderId } }),
     })
+    void queryClient.invalidateQueries({
+      queryKey: rpc.admin.orders.get.key({ input: { id: orderId } }),
+    })
   }
 
   return (
     <Container className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
         <Heading level="h3">Returns</Heading>
-        {canWrite ? (
+        {canWrite && returnable.length > 0 ? (
           <Button type="button" size="small" onClick={() => setStartOpen(true)}>
             Start return
           </Button>
@@ -55,7 +65,9 @@ export function ReturnsPanel({
       </div>
       {returns.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
-          No returns yet.
+          {canWrite && returnable.length === 0
+            ? "No returns yet. Delivered items can be returned."
+            : "No returns yet."}
         </Text>
       ) : null}
       {returns.map((item) => (
@@ -84,7 +96,7 @@ export function ReturnsPanel({
         open={startOpen}
         onOpenChange={setStartOpen}
         orderId={orderId}
-        lines={lines}
+        lines={returnable}
         onCreated={invalidate}
       />
     </Container>

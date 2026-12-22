@@ -3,7 +3,7 @@ import { sql } from "drizzle-orm"
 import { type Platform, sqlStatement } from "../../../platform"
 import { allowAllScope, type CompiledScope, withScope } from "../../auth"
 import { jsonRecord } from "./jsonRecord"
-import { returnableQuantitySql } from "./returnableSql"
+import { returnableQuantitySql, shippableQuantitySql } from "./returnableSql"
 
 export type OrderLineView = {
   publicId: string
@@ -12,6 +12,8 @@ export type OrderLineView = {
   quantity: number
   /** Delivered minus quantities on non-rejected returns; the shop form's max. */
   returnableQuantity: number
+  /** Units the admin can still put on a shipment. */
+  shippableQuantity: number
   unitPriceNet: number
   unitPriceGross: number
   personalization: Record<string, unknown> | null
@@ -94,7 +96,8 @@ export async function getOrder(
       WHERE ${where ?? sql`1 = 1`}`),
     sqlStatement(sql`SELECT l."public_id", l."name", l."sku", l."quantity",
         l."unit_price_net", l."unit_price_gross", l."personalization",
-        ${returnableQuantitySql} AS "returnable"
+        ${returnableQuantitySql} AS "returnable",
+        ${shippableQuantitySql} AS "shippable"
       FROM "order_lines" l JOIN "orders" ON "orders"."id" = l."order_id"
       WHERE ${where ?? sql`1 = 1`} ORDER BY l."id"`),
     sqlStatement(sql`SELECT p."public_id", p."amount", p."currency", p."state",
@@ -138,6 +141,7 @@ export async function getOrder(
       sku: l.sku == null ? null : String(l.sku),
       quantity: Number(l.quantity),
       returnableQuantity: Number(l.returnable),
+      shippableQuantity: Number(l.shippable),
       unitPriceNet: Number(l.unit_price_net),
       unitPriceGross: Number(l.unit_price_gross),
       personalization: jsonRecord(l.personalization),

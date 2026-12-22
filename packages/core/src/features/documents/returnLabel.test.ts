@@ -9,6 +9,7 @@ const pen = {
   sku: "PEN-1",
   quantity: 2,
   returnableQuantity: 2,
+  shippableQuantity: 0,
   unitPriceNet: 500,
   unitPriceGross: 600,
   personalization: null,

@@ -26,6 +26,7 @@ import { useEffect, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 
+/** `quantity`: delivered units not on a return yet. */
 type Line = { id: string; name: string; quantity: number }
 type Kind = "withdrawal" | "other"
 
@@ -129,7 +130,7 @@ export function StartReturnDialog({
                     <Text size="small">{line.name}</Text>
                   </div>
                   <Text size="small" className="text-muted-foreground">
-                    Ordered {line.quantity}
+                    {line.quantity} delivered
                   </Text>
                 </div>
                 {picked[line.id] ? (

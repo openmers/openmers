@@ -16,6 +16,12 @@ export const adminOrderSummarySchema = orderSummarySchema.extend({
   buyer: z.string().nullable().optional(),
 })
 export const adminOrderViewSchema = orderViewSchema.extend({
+  lines: z.array(
+    orderViewSchema.shape.lines.element.extend({
+      /** Physical units not on a shipment yet. */
+      shippableQuantity: z.number().int(),
+    }),
+  ),
   tags: z.array(z.string()),
   /** Company the order belongs to; `null` for personal and ambiguous-membership orders. */
   company: z.object({ id: z.string(), name: z.string() }).nullable(),

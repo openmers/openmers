@@ -55,6 +55,23 @@ describeOnTargets("order line returnable quantity", (getDb) => {
     expect(await returnableOf()).toBe(3)
   })
 
+  it("offers for shipping what is on no shipment, and nothing once cancelled", async () => {
+    const { s, db, platform, orderPublicId } = setup(getDb)
+    const shippable = async () =>
+      (await getOrder(platform, { orderPublicId, channelId: s.channel }))?.lines[0]
+        ?.shippableQuantity
+    expect(await shippable()).toBe(0)
+    s.run("UPDATE order_lines SET quantity = 5 WHERE id = ?", s.line)
+    expect(await shippable()).toBe(2)
+    s.run("UPDATE fulfillments SET state = 'cancelled'")
+    expect(await shippable()).toBe(5)
+    db.prepare("UPDATE order_lines SET fulfillment_type = 'digital'").run()
+    expect(await shippable()).toBe(0)
+    db.prepare("UPDATE order_lines SET fulfillment_type = 'physical'").run()
+    db.prepare("UPDATE orders SET state = 'cancelled'").run()
+    expect(await shippable()).toBe(0)
+  })
+
   it("subtracts a requested (non-rejected) return", async () => {
     const { addReturn, returnableOf } = setup(getDb)
     addReturn("requested", 2)

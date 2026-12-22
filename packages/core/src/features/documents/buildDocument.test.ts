@@ -8,6 +8,7 @@ const line = (over: Partial<OrderLineView> = {}): OrderLineView => ({
   sku: "PEN-1",
   quantity: 2,
   returnableQuantity: 0,
+  shippableQuantity: 0,
   unitPriceNet: 500,
   unitPriceGross: 600,
   personalization: null,

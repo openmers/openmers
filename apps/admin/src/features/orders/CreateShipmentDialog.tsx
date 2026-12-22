@@ -18,6 +18,7 @@ import { useEffect, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 
+/** `quantity`: what is still to be shipped. */
 type Line = { id: string; name: string; quantity: number }
 
 /** Create-shipment form: pick lines and quantities, optional carrier and tracking number. */
@@ -41,7 +42,7 @@ export function CreateShipmentDialog({
 
   useEffect(() => {
     if (!open) return
-    setQty(Object.fromEntries(lines.map((line) => [line.id, 0])))
+    setQty(Object.fromEntries(lines.map((line) => [line.id, line.quantity])))
     setCarrier("")
     setTracking("")
     setTouched(false)
@@ -81,7 +82,7 @@ export function CreateShipmentDialog({
                 <div className="flex-1">
                   <Text size="small">{line.name}</Text>
                   <Text size="small" className="text-muted-foreground">
-                    Ordered {line.quantity}
+                    {line.quantity} to ship
                   </Text>
                 </div>
                 <div className="flex w-24 flex-col gap-1">

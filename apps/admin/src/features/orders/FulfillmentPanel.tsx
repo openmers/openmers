@@ -23,20 +23,27 @@ import {
   toast,
 } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { statusLabel } from "../../lib/statusLabel"
 import { CreateShipmentDialog } from "./CreateShipmentDialog"
 
-type Line = { id: string; name: string; quantity: number }
+type Line = { id: string; name: string; shippableQuantity: number }
 
 /** Shipments of one order: list, create, and the state buttons; writes need `orders:write`. */
 export function FulfillmentPanel({ orderId, lines }: { orderId: string; lines: Line[] }) {
   const queryClient = useQueryClient()
   const { can } = usePermissions()
   const canWrite = can("orders:write")
+  const toShip = useMemo(
+    () =>
+      lines
+        .filter((line) => line.shippableQuantity > 0)
+        .map((line) => ({ id: line.id, name: line.name, quantity: line.shippableQuantity })),
+    [lines],
+  )
   const query = useQuery(rpc.admin.fulfillments.list.queryOptions({ input: { orderId } }))
   const [open, setOpen] = useState(false)
   const [cancelId, setCancelId] = useState<string | null>(null)
@@ -71,7 +78,7 @@ export function FulfillmentPanel({ orderId, lines }: { orderId: string; lines: L
     <Container className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
         <Heading level="h3">Shipments</Heading>
-        {canWrite ? (
+        {canWrite && toShip.length > 0 ? (
           <Button type="button" size="small" onClick={() => setOpen(true)}>
             Create shipment
           </Button>
@@ -143,7 +150,7 @@ export function FulfillmentPanel({ orderId, lines }: { orderId: string; lines: L
         open={open}
         onOpenChange={setOpen}
         orderId={orderId}
-        lines={lines}
+        lines={toShip}
         onCreated={invalidate}
       />
 
