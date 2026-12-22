@@ -27,7 +27,7 @@ export const STORE_APP_EVENTS = [
   "stock.low",
 ] as const
 
-const slug = z.string().regex(/^[a-z][a-z0-9-]{0,39}$/, "use a-z, 0-9 and dashes")
+const slug = z.string().regex(/^[a-zA-Z][a-zA-Z0-9_-]{0,39}$/, "use letters, digits, - and _")
 export const FILE_NAME = /^(?!.*\.\.)[a-z0-9_-][a-zA-Z0-9_./-]{0,99}$/
 
 const manifestSchema = z.strictObject({

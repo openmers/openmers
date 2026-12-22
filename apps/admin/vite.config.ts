@@ -1,3 +1,4 @@
+import { join } from "node:path"
 import tailwindcss from "@tailwindcss/vite"
 import { tanstackRouter } from "@tanstack/router-plugin/vite"
 import react from "@vitejs/plugin-react"
@@ -11,7 +12,17 @@ export default defineConfig(({ mode }) => {
     // The self-host Node entry serves the SPA under `/admin`; assets and the router share this base.
     base: "/admin/",
     plugins: [tanstackRouter({ target: "react", autoCodeSplitting: true }), tailwindcss(), react()],
+    build: {
+      rolldownOptions: {
+        // `app-frame.html` and `app-view.html` show the pages of the shop's own small apps.
+        input: ["index.html", "app-frame.html", "app-view.html"].map((file) =>
+          join(import.meta.dirname, file),
+        ),
+      },
+    },
     server: {
+      // the app frame has no origin and loads its scripts as "null"
+      cors: { origin: [/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/, "null"] },
       proxy: {
         "/rpc": { target: env.OPENMERS_API_ORIGIN ?? "http://localhost:3000", changeOrigin: true },
       },

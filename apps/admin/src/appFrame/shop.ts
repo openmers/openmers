@@ -1,0 +1,30 @@
+import type { FromFrame, ToFrame } from "./protocol"
+
+/** app-view.html sits in app-frame.html, which sits in the admin. */
+export const admin = window.parent.parent
+
+export const send = (message: FromFrame) => admin.postMessage(message, "*")
+
+type Waiting = { resolve(output: unknown): void; reject(error: Error): void }
+const waiting = new Map<number, Waiting>()
+let last = 0
+
+export function settle(message: Extract<ToFrame, { type: "openmers:app:result" }>): void {
+  const call = waiting.get(message.id)
+  waiting.delete(message.id)
+  if (message.ok) call?.resolve(message.output)
+  else call?.reject(new Error(message.message))
+}
+
+/** `@openmers/app`: what a page can do beside drawing itself. */
+export const shop = {
+  /** Runs one of the app's functions; rejects with its error message. */
+  run(name: string, input?: unknown): Promise<unknown> {
+    last += 1
+    const id = last
+    return new Promise((resolve, reject) => {
+      waiting.set(id, { resolve, reject })
+      send({ type: "openmers:app:run", id, run: name, input: input ?? null })
+    })
+  },
+}

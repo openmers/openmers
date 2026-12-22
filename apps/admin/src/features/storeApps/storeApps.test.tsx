@@ -1,0 +1,140 @@
+import { screen, waitFor, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { me, mockApi } from "../../test/http"
+import { renderApp } from "../../test/renderApp"
+
+afterEach(() => vi.unstubAllGlobals())
+
+const app = {
+  key: "depot",
+  name: "Depot notes",
+  description: "Notes for the depot",
+  enabled: true,
+  currentVersion: 2,
+  permissions: ["orders:read"],
+  hasPage: true,
+  drafts: [{ id: "sad_1", updatedAt: 0 }],
+}
+const review = (more: object = {}) => ({
+  id: "sad_1",
+  app: { key: "depot", name: "Depot notes" },
+  status: "open",
+  revision: 4,
+  liveVersion: 2,
+  outdated: false,
+  problems: [],
+  files: [{ name: "run.js", bytes: 3 }],
+  changes: [{ name: "run.js", before: "a\nb", after: "a\nc" }],
+  permissions: { added: ["stock:read"], removed: [], kept: ["orders:read"] },
+  functions: ["run"],
+  events: [{ on: "order.placed", run: "run" }],
+  schedules: [],
+  hasPage: false,
+  ...more,
+})
+const WRITE = ["apps:read", "apps:write"]
+const draftPage = (more: object = {}, permissions = WRITE) => {
+  const api = mockApi({
+    "admin.me": me(permissions),
+    "admin.storeApps.drafts.review": () => review(more),
+    "admin.storeApps.drafts.apply": () => ({ version: 3 }),
+    "admin.storeApps.drafts.try": () => ({
+      ok: true,
+      output: { n: 1 },
+      error: null,
+      message: null,
+      logs: ["hello"],
+    }),
+    "admin.storeApps.list": () => ({ available: true, items: [app] }),
+    "admin.apps.list": () => ({ items: [] }),
+  })
+  renderApp("/settings/apps/drafts/sad_1?embedded=1")
+  return api
+}
+
+describe("the shop's own apps", () => {
+  it("lists apps with their state, rights and drafts", async () => {
+    const { callsTo } = mockApi({
+      "admin.me": me(WRITE),
+      "admin.storeApps.list": () => ({ available: false, items: [app] }),
+      "admin.storeApps.setEnabled": () => ({ ok: true }),
+      "admin.apps.list": () => ({ items: [] }),
+    })
+    renderApp("/settings/apps?embedded=1")
+    expect(await screen.findByText("Depot notes")).toBeInTheDocument()
+    expect(screen.getByText("May use: orders:read")).toBeInTheDocument()
+    expect(screen.getByText(/not set up to run apps/)).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: /Review draft/ })).toHaveAttribute(
+      "href",
+      expect.stringContaining("/settings/apps/drafts/sad_1"),
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Pause" }))
+    await waitFor(() =>
+      expect(callsTo("admin.storeApps.setEnabled")[0]?.input).toEqual({
+        key: "depot",
+        enabled: false,
+      }),
+    )
+  })
+
+  it("applies exactly the reviewed revision after naming the new rights", async () => {
+    const { callsTo } = draftPage()
+    expect(await screen.findByText("After order.placed: run")).toBeInTheDocument()
+    expect(screen.getByText("stock:read")).toBeInTheDocument()
+    expect(screen.getByText("- b")).toBeInTheDocument()
+    expect(screen.getByText("+ c")).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Apply" }))
+    const dialog = await screen.findByRole("alertdialog")
+    expect(dialog).toHaveTextContent("new rights in the shop: stock:read")
+    await userEvent.click(within(dialog).getByRole("button", { name: "Apply" }))
+    await waitFor(() =>
+      expect(callsTo("admin.storeApps.drafts.apply")[0]?.input).toEqual({
+        id: "sad_1",
+        revision: 4,
+      }),
+    )
+  })
+
+  it("does not offer to apply a draft with problems", async () => {
+    draftPage({ problems: ["run.js: broken"] })
+    expect(await screen.findByText("run.js: broken")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Apply" })).toBeDisabled()
+  })
+
+  it("offers to move an outdated draft first", async () => {
+    draftPage({ outdated: true })
+    expect(await screen.findByRole("button", { name: /Move onto/ })).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Apply" })).not.toBeInTheDocument()
+  })
+
+  it("shows a draft without actions to someone who may only read", async () => {
+    draftPage({}, ["apps:read"])
+    expect(await screen.findByText("After order.placed: run")).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /Apply|Discard|Run/ })).not.toBeInTheDocument()
+  })
+
+  it("runs a function by hand and shows what it answered", async () => {
+    const { callsTo } = draftPage()
+    await userEvent.type(await screen.findByLabelText("Input (JSON)"), "[[1]")
+    await userEvent.click(screen.getByRole("button", { name: "Run" }))
+    expect(await screen.findByText(/hello/)).toHaveTextContent('"n": 1')
+    expect(callsTo("admin.storeApps.drafts.try")[0]?.input).toEqual({
+      id: "sad_1",
+      run: "run",
+      input: [1],
+    })
+  })
+
+  it("puts apps the admin may open into the main menu", async () => {
+    mockApi({
+      "admin.me": me(["orders:read"]),
+      "admin.storeApps.menu": () => ({ items: [{ key: "depot", name: "Depot notes" }] }),
+    })
+    renderApp("/home?embedded=1")
+    expect(await screen.findByRole("link", { name: "Depot notes" })).toHaveAttribute(
+      "href",
+      expect.stringContaining("/apps/depot"),
+    )
+  })
+})

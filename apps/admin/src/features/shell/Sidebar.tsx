@@ -5,6 +5,7 @@ import { Fragment, useState } from "react"
 import { type NavItem, navItems, SETTINGS_GROUP } from "../../lib/nav"
 import { MORE_SETTINGS_SECTION, settingsSections } from "../../lib/navSettings"
 import { usePermissions } from "../../lib/permissions"
+import { AppsNav } from "./AppsNav"
 
 const isSettings = (item: NavItem) => item.group === SETTINGS_GROUP
 
@@ -127,6 +128,7 @@ export function Sidebar({ className, onSearch }: NavProps & { onSearch: () => vo
               : null}
           </Fragment>
         ))}
+        {collapsed ? null : <AppsNav linkClass={railLink} />}
         {firstSetting ? (
           <Tooltip
             content={SETTINGS_GROUP}

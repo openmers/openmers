@@ -23,6 +23,7 @@ import { Route as AppGiftCardsRouteImport } from './routes/_app/gift-cards'
 import { Route as AppHomeRouteImport } from './routes/_app/home'
 import { Route as AppReviewsRouteImport } from './routes/_app/reviews'
 import { Route as HostIndexRouteImport } from './routes/_host/index'
+import { Route as AppAppsAppKeyRouteImport } from './routes/_app/apps/$appKey'
 import { Route as AppBlogIndexRouteImport } from './routes/_app/blog/index'
 import { Route as AppBlogPostIdRouteImport } from './routes/_app/blog/$postId'
 import { Route as AppBlogCommentsRouteImport } from './routes/_app/blog/comments'
@@ -95,6 +96,7 @@ import { Route as AppSettingsShippingShippingMethodIdRouteImport } from './route
 import { Route as AppSettingsShippingNewRouteImport } from './routes/_app/settings/shipping/new'
 import { Route as AppSettingsStockIndexRouteImport } from './routes/_app/settings/stock/index'
 import { Route as AppSettingsStockVariantPublicIdRouteImport } from './routes/_app/settings/stock/$variantPublicId'
+import { Route as AppSettingsAppsDraftsDraftIdRouteImport } from './routes/_app/settings/apps/drafts/$draftId'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -163,6 +165,11 @@ const HostIndexRoute = HostIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => HostRoute,
+} as any)
+const AppAppsAppKeyRoute = AppAppsAppKeyRouteImport.update({
+  id: '/apps/$appKey',
+  path: '/apps/$appKey',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppBlogIndexRoute = AppBlogIndexRouteImport.update({
   id: '/blog/',
@@ -539,6 +546,12 @@ const AppSettingsStockVariantPublicIdRoute =
     path: '/settings/stock/$variantPublicId',
     getParentRoute: () => AppRoute,
   } as any)
+const AppSettingsAppsDraftsDraftIdRoute =
+  AppSettingsAppsDraftsDraftIdRouteImport.update({
+    id: '/settings/apps/drafts/$draftId',
+    path: '/settings/apps/drafts/$draftId',
+    getParentRoute: () => AppRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof HostIndexRoute
@@ -553,6 +566,7 @@ export interface FileRoutesByFullPath {
   '/gift-cards': typeof AppGiftCardsRoute
   '/home': typeof AppHomeRoute
   '/reviews': typeof AppReviewsRoute
+  '/apps/$appKey': typeof AppAppsAppKeyRoute
   '/blog/$postId': typeof AppBlogPostIdRoute
   '/blog/comments': typeof AppBlogCommentsRoute
   '/blog/new': typeof AppBlogNewRoute
@@ -625,6 +639,7 @@ export interface FileRoutesByFullPath {
   '/settings/roles/': typeof AppSettingsRolesIndexRoute
   '/settings/shipping/': typeof AppSettingsShippingIndexRoute
   '/settings/stock/': typeof AppSettingsStockIndexRoute
+  '/settings/apps/drafts/$draftId': typeof AppSettingsAppsDraftsDraftIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof HostIndexRoute
@@ -639,6 +654,7 @@ export interface FileRoutesByTo {
   '/gift-cards': typeof AppGiftCardsRoute
   '/home': typeof AppHomeRoute
   '/reviews': typeof AppReviewsRoute
+  '/apps/$appKey': typeof AppAppsAppKeyRoute
   '/blog/$postId': typeof AppBlogPostIdRoute
   '/blog/comments': typeof AppBlogCommentsRoute
   '/blog/new': typeof AppBlogNewRoute
@@ -711,6 +727,7 @@ export interface FileRoutesByTo {
   '/settings/roles': typeof AppSettingsRolesIndexRoute
   '/settings/shipping': typeof AppSettingsShippingIndexRoute
   '/settings/stock': typeof AppSettingsStockIndexRoute
+  '/settings/apps/drafts/$draftId': typeof AppSettingsAppsDraftsDraftIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -728,6 +745,7 @@ export interface FileRoutesById {
   '/_app/home': typeof AppHomeRoute
   '/_app/reviews': typeof AppReviewsRoute
   '/_host/': typeof HostIndexRoute
+  '/_app/apps/$appKey': typeof AppAppsAppKeyRoute
   '/_app/blog/$postId': typeof AppBlogPostIdRoute
   '/_app/blog/comments': typeof AppBlogCommentsRoute
   '/_app/blog/new': typeof AppBlogNewRoute
@@ -800,6 +818,7 @@ export interface FileRoutesById {
   '/_app/settings/roles/': typeof AppSettingsRolesIndexRoute
   '/_app/settings/shipping/': typeof AppSettingsShippingIndexRoute
   '/_app/settings/stock/': typeof AppSettingsStockIndexRoute
+  '/_app/settings/apps/drafts/$draftId': typeof AppSettingsAppsDraftsDraftIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -816,6 +835,7 @@ export interface FileRouteTypes {
     | '/gift-cards'
     | '/home'
     | '/reviews'
+    | '/apps/$appKey'
     | '/blog/$postId'
     | '/blog/comments'
     | '/blog/new'
@@ -888,6 +908,7 @@ export interface FileRouteTypes {
     | '/settings/roles/'
     | '/settings/shipping/'
     | '/settings/stock/'
+    | '/settings/apps/drafts/$draftId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -902,6 +923,7 @@ export interface FileRouteTypes {
     | '/gift-cards'
     | '/home'
     | '/reviews'
+    | '/apps/$appKey'
     | '/blog/$postId'
     | '/blog/comments'
     | '/blog/new'
@@ -974,6 +996,7 @@ export interface FileRouteTypes {
     | '/settings/roles'
     | '/settings/shipping'
     | '/settings/stock'
+    | '/settings/apps/drafts/$draftId'
   id:
     | '__root__'
     | '/_app'
@@ -990,6 +1013,7 @@ export interface FileRouteTypes {
     | '/_app/home'
     | '/_app/reviews'
     | '/_host/'
+    | '/_app/apps/$appKey'
     | '/_app/blog/$postId'
     | '/_app/blog/comments'
     | '/_app/blog/new'
@@ -1062,6 +1086,7 @@ export interface FileRouteTypes {
     | '/_app/settings/roles/'
     | '/_app/settings/shipping/'
     | '/_app/settings/stock/'
+    | '/_app/settings/apps/drafts/$draftId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1173,6 +1198,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof HostIndexRouteImport
       parentRoute: typeof HostRoute
+    }
+    '/_app/apps/$appKey': {
+      id: '/_app/apps/$appKey'
+      path: '/apps/$appKey'
+      fullPath: '/apps/$appKey'
+      preLoaderRoute: typeof AppAppsAppKeyRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/blog/': {
       id: '/_app/blog/'
@@ -1678,6 +1710,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsStockVariantPublicIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/apps/drafts/$draftId': {
+      id: '/_app/settings/apps/drafts/$draftId'
+      path: '/settings/apps/drafts/$draftId'
+      fullPath: '/settings/apps/drafts/$draftId'
+      preLoaderRoute: typeof AppSettingsAppsDraftsDraftIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -1688,6 +1727,7 @@ interface AppRouteChildren {
   AppGiftCardsRoute: typeof AppGiftCardsRoute
   AppHomeRoute: typeof AppHomeRoute
   AppReviewsRoute: typeof AppReviewsRoute
+  AppAppsAppKeyRoute: typeof AppAppsAppKeyRoute
   AppBlogPostIdRoute: typeof AppBlogPostIdRoute
   AppBlogCommentsRoute: typeof AppBlogCommentsRoute
   AppBlogNewRoute: typeof AppBlogNewRoute
@@ -1759,6 +1799,7 @@ interface AppRouteChildren {
   AppSettingsRolesIndexRoute: typeof AppSettingsRolesIndexRoute
   AppSettingsShippingIndexRoute: typeof AppSettingsShippingIndexRoute
   AppSettingsStockIndexRoute: typeof AppSettingsStockIndexRoute
+  AppSettingsAppsDraftsDraftIdRoute: typeof AppSettingsAppsDraftsDraftIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -1768,6 +1809,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppGiftCardsRoute: AppGiftCardsRoute,
   AppHomeRoute: AppHomeRoute,
   AppReviewsRoute: AppReviewsRoute,
+  AppAppsAppKeyRoute: AppAppsAppKeyRoute,
   AppBlogPostIdRoute: AppBlogPostIdRoute,
   AppBlogCommentsRoute: AppBlogCommentsRoute,
   AppBlogNewRoute: AppBlogNewRoute,
@@ -1841,6 +1883,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsRolesIndexRoute: AppSettingsRolesIndexRoute,
   AppSettingsShippingIndexRoute: AppSettingsShippingIndexRoute,
   AppSettingsStockIndexRoute: AppSettingsStockIndexRoute,
+  AppSettingsAppsDraftsDraftIdRoute: AppSettingsAppsDraftsDraftIdRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

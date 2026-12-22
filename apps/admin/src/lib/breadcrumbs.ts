@@ -54,7 +54,7 @@ export function buildBreadcrumbs(pathname: string, title?: string): Crumb[] {
 
   if (!best) {
     const last = clean.split("/").filter(Boolean).at(-1)
-    return [{ label: last ? decodeSegment(last) : SETTINGS_GROUP }]
+    return [{ label: title?.trim() || (last ? decodeSegment(last) : SETTINGS_GROUP) }]
   }
 
   const { item, parent } = best

@@ -28,6 +28,7 @@ import { resultView, reviewView } from "./views"
 
 const shape = contract.admin.storeApps
 const list = fromContract(shape.list)
+const menu = fromContract(shape.menu)
 const versions = fromContract(shape.versions)
 const setEnabled = fromContract(shape.setEnabled)
 const create = fromContract(shape.drafts.create)
@@ -80,6 +81,14 @@ export const storeAppsRoutes = new Hono<RpcEnv>()
     const { platform } = c.var.rpc
     const items = await listStoreApps(platform)
     return c.json({ available: platform.codeRunner !== undefined, items }, 200)
+  })
+  .post("/menu", menu.guard, menu.input, async (c) => {
+    const { platform, admin } = c.var.rpc
+    const apps = platform.codeRunner ? await listStoreApps(platform) : []
+    const items = apps
+      .filter((app) => app.currentVersion !== null && app.enabled && app.hasPage)
+      .filter((app) => app.permissions.every((p) => admin?.permissions.has(p)))
+    return c.json({ items: items.map(({ key, name }) => ({ key, name })) }, 200)
   })
   .post("/versions", versions.guard, versions.input, async (c) => {
     const rows = await listStoreAppVersions(c.var.rpc.platform, c.req.valid("json").key)

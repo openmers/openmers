@@ -112,9 +112,13 @@ describe("admin.storeApps", () => {
     const { id } = await draft(FILES)
     await login("packer", ["products:read"])
     expect((await call("storeApps/page", { key: "depot" })).status).toBe(403)
+    expect((await call("storeApps/menu")).body.items).toEqual([])
     const target = { key: "depot" }
     expect((await call("storeApps/run", { target, run: "add", input: 1 })).status).toBe(403)
     await login("clerk", ["orders:read"])
+    expect((await call("storeApps/menu")).body.items).toEqual([
+      { key: "depot", name: "Depot notes" },
+    ])
     expect((await call("storeApps/page", { key: "depot" })).status).toBe(200)
     expect((await call("storeApps/page", { draft: id })).status).toBe(403)
     expect((await call("storeApps/list")).status).toBe(403)

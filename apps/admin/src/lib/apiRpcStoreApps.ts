@@ -7,6 +7,7 @@ export const storeAppsRpc = {
   storeApps: {
     key: () => [["admin", "storeApps"]],
     list: procedure(["admin", "storeApps", "list"], storeApps.list),
+    menu: procedure(["admin", "storeApps", "menu"], storeApps.menu),
     versions: procedure(["admin", "storeApps", "versions"], storeApps.versions),
     setEnabled: procedure(["admin", "storeApps", "setEnabled"], storeApps.setEnabled),
     page: procedure(["admin", "storeApps", "page"], storeApps.page),

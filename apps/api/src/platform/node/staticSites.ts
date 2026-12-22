@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http"
 import { extname, join } from "node:path"
 import { pathToFileURL } from "node:url"
-import { applyAdminHeaders } from "./adminHeaders"
+import { applyAdminFileHeaders, applyAdminHeaders } from "./adminHeaders"
 import { notFound, resolveInside, sendFile, serverError } from "./staticFiles"
 
 /**
@@ -74,6 +74,7 @@ async function serveAdmin(
     notFound(res)
     return
   }
+  applyAdminFileHeaders(relative, res)
   if (await sendFile(file, relative, req, res)) return
   // A missing file with an extension is a real 404; a route-shaped path gets the SPA shell.
   if (extname(requested) !== "") {
