@@ -100,3 +100,11 @@ function maskDeep(value: unknown, depth: number, seen: WeakSet<object>): unknown
 export function maskAuditValue(value: unknown): unknown {
   return maskDeep(value, 0, new WeakSet())
 }
+
+/** Copy of an API answer with every e-mail and phone text masked; all other values stay. */
+export function maskContacts(value: unknown): unknown {
+  return JSON.parse(JSON.stringify(value ?? null), (key, item) => {
+    const kind = typeof item === "string" ? maskKindOf(key) : undefined
+    return kind === "email" || kind === "phone" ? partial(kind, item) : item
+  })
+}

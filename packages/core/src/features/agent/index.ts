@@ -11,7 +11,6 @@ export {
   UNRECOVERABLE_DRAFT_KINDS,
 } from "./recovery"
 export { type RecoverResult, recoverAgentDraft } from "./restore"
-export { type CustomerPii, maskCustomer } from "./secrets/maskCustomer"
 export { redactSecrets } from "./secrets/redactSecrets"
 export {
   AGENT_LOCK_STALE_MS,

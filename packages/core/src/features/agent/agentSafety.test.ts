@@ -1,5 +1,4 @@
 import { expect, it } from "vitest"
-import { maskCustomer } from "./secrets/maskCustomer"
 import { redactSecrets } from "./secrets/redactSecrets"
 import { stripForStrict } from "./tools/stripForStrict"
 
@@ -23,14 +22,4 @@ it("redacts secrets", () => {
   expect(redactSecrets("Authorization: Bearer abcdefghijklmnopqrstuv")).toContain("[redacted]")
   expect(redactSecrets("password=hunter2")).toBe("[redacted]")
   expect(redactSecrets("plain text")).toBe("plain text")
-})
-
-it("masks customer fields", () => {
-  expect(
-    maskCustomer({ email: "ada@x.com", phone: "+90 532 111 22 33", address: "Some St" }),
-  ).toEqual({
-    email: "a***@x.com",
-    phone: "***2233",
-    address: "[address hidden]",
-  })
 })

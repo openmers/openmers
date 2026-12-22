@@ -1,5 +1,5 @@
 import { type AgentToolMeta, getAgentTool, isProcedure, RpcError } from "@openmers/contract"
-import { redactSecrets } from "@openmers/core"
+import { maskContacts, redactSecrets } from "@openmers/core"
 import { z } from "zod"
 import type { ToolDef } from "../providers/types"
 import { enforceDraft } from "./draft"
@@ -96,13 +96,32 @@ function withIssues(error: { message: string; data?: unknown; cause?: unknown })
   return `${error.message}: ${lines.join("; ")}`
 }
 
+/** Areas whose answers carry customers' e-mails and phones; the model service gets them masked. */
+const CUSTOMER_AREAS = new Set([
+  "backInStock",
+  "blogComments",
+  "carts",
+  "companies",
+  "customers",
+  "documents",
+  "fulfillments",
+  "giftCards",
+  "orders",
+  "payments",
+  "reports",
+  "returns",
+  "reviews",
+])
+
 /**
  * One record is shown whole: updates replace the full set of translations, menu items or template text, so
  * a shortened read would be saved back as data loss.
  * shortcut: no size cap on a single record, page through long texts when one outgrows the context window.
  */
-const resultData = (tool: AgentTool, data: unknown) =>
-  tool.path.at(-1) === "get" ? data : truncate(data)
+const resultData = (tool: AgentTool, data: unknown) => {
+  const shown = CUSTOMER_AREAS.has(tool.path[1] ?? "") ? maskContacts(data) : data
+  return tool.path.at(-1) === "get" ? shown : truncate(shown)
+}
 
 const isRisky = (risk: AgentTool["risk"]) => risk !== "read" && risk !== "write"
 

@@ -31,7 +31,7 @@ export {
   canonicalAuditRow,
   canonicalJson,
 } from "./chain"
-export { maskAuditValue, maskEmail, maskPhone, REDACTED } from "./mask"
+export { maskAuditValue, maskContacts, maskEmail, maskPhone, REDACTED } from "./mask"
 export { newAuditPublicId } from "./publicId"
 export { type AuditListItem, type ListAuditInput, listAudit } from "./queries/listAudit"
 export {
