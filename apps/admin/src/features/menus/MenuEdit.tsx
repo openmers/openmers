@@ -13,7 +13,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
-import { apiErrorCode, toApiError } from "../../lib/apiError"
+import { isStaleWrite, toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { PageContainer } from "../shell/PageContainer"
 import { usePageTitle } from "../shell/usePageTitle"
@@ -68,7 +68,7 @@ function MenuEditor({ menu }: { menu: MenuDetail }) {
         setErrors(found)
         return
       }
-      if (apiErrorCode(error) === "CONFLICT") {
+      if (isStaleWrite(error)) {
         setConflict("This menu was changed by someone else. Reload the page and try again.")
         return
       }

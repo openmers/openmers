@@ -97,3 +97,9 @@ export function customerWriteMessage(error: unknown): string {
 export function apiErrorCode(error: unknown): ApiErrorCode {
   return toApiError(error).code
 }
+
+/** A lost write race (someone else saved first), unlike a `CONFLICT` such as a handle already in use. */
+export function isStaleWrite(error: unknown): boolean {
+  const { code, message } = toApiError(error)
+  return code === "CONFLICT" && message === messages.CONFLICT
+}

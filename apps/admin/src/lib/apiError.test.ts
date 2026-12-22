@@ -1,6 +1,6 @@
 import { RpcError } from "@openmers/contract/client"
 import { describe, expect, it } from "vitest"
-import { customerWriteMessage, toApiError } from "./apiError"
+import { customerWriteMessage, isStaleWrite, toApiError } from "./apiError"
 import { safeRedirect } from "./session"
 
 describe("toApiError", () => {
@@ -39,6 +39,15 @@ describe("toApiError", () => {
     const shell = new RpcError("CHANNEL_UNKNOWN", { status: 404 })
     expect(toApiError(shell).code).toBe("CHANNEL_UNKNOWN")
     expect(toApiError(new TypeError("Failed to fetch")).code).toBe("NETWORK")
+  })
+})
+
+describe("isStaleWrite", () => {
+  it("tells a lost race from a value already in use", () => {
+    const conflict = (message: string) => new RpcError("CONFLICT", { status: 409, message })
+    expect(isStaleWrite(conflict("version conflict: product changed by another write"))).toBe(true)
+    expect(isStaleWrite(conflict("slug already in use for this language"))).toBe(false)
+    expect(isStaleWrite(conflict("coupon code is already used"))).toBe(false)
   })
 })
 

@@ -2,7 +2,7 @@ import { Alert, Button, Container, Heading, Skeleton, toast } from "@openmers/ui
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
-import { apiErrorCode, toApiError } from "../../lib/apiError"
+import { isStaleWrite, toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { PageContainer } from "../shell/PageContainer"
 import { usePageTitle } from "../shell/usePageTitle"
@@ -67,7 +67,7 @@ function EditForm({ promotion }: { promotion: PromotionDetail }) {
       })
     },
     onError: (error) => {
-      if (apiErrorCode(error) === "CONFLICT") {
+      if (isStaleWrite(error)) {
         setConflict(true)
         return
       }

@@ -2,7 +2,7 @@ import { Alert, Container, Heading, Skeleton, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { type ReactNode, useEffect, useState } from "react"
 import { rpc } from "../../lib/api"
-import { apiErrorCode, toApiError } from "../../lib/apiError"
+import { isStaleWrite, toApiError } from "../../lib/apiError"
 import { mainTranslation, useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 import type { FacetValueRef } from "../facets/facetsForm"
@@ -95,7 +95,7 @@ function EditForm({ product, children }: { product: ProductDetail; children?: Re
       })
     },
     onError: async (error) => {
-      if (apiErrorCode(error) !== "CONFLICT") {
+      if (!isStaleWrite(error)) {
         setErrors({ form: toApiError(error).message })
         return
       }
