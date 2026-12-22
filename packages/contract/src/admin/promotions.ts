@@ -8,8 +8,13 @@ import { cursorInputSchema, pageSchema } from "../shared/pagination"
 
 const publicIdSchema = z.string().min(1).max(64)
 const timestamp = z.number().int().min(0).nullish()
+/** The codes and arguments of the registries in `core`, for callers that cannot see the admin form. */
+const RULES =
+  "Condition codes: minAmount {amount}, containsProducts {productIds?, variantIds?, collectionIds?, minQuantity?}, customerGroup {groupIds}, company {companyIds}, personalized {required}, firstOrder {}. " +
+  "Action codes: linePercent {bp, productIds?, variantIds?, collectionIds?} (percent off products, all when none is named), lineAmount {amount, productIds?, variantIds?, collectionIds?} (off each unit), orderAmount {amount}, shippingPercent {bp}. " +
+  "bp is basis points (10% = 1000); amount is in minor units."
 const ruleSchema = z.object({
-  code: z.string().trim().min(1).max(100),
+  code: z.string().trim().min(1).max(100).describe(RULES),
   args: z
     .record(z.string(), z.unknown())
     .optional()
