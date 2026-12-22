@@ -1,0 +1,129 @@
+// `pnpm deploy:cloudflare <name>`: puts a shop on your Cloudflare account, or updates it. Creates what is
+// missing (D1, KV, R2, queue, both secrets, two config files) and never changes a config file that exists.
+import { spawnSync } from "node:child_process"
+import { randomBytes } from "node:crypto"
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { join } from "node:path"
+import { resourceNames, shopConfigs, withUrl } from "./cloudflare-config.mjs"
+
+const root = join(import.meta.dirname, "..")
+const name = process.argv[2] ?? ""
+if (!/^[a-z][a-z0-9-]{1,40}$/.test(name)) {
+  console.error("Usage: pnpm deploy:cloudflare <name>   (lower-case letters, digits and dashes)")
+  process.exit(1)
+}
+const names = resourceNames(name)
+const apiConfig = join(root, `apps/api/wrangler.${name}.jsonc`)
+const storefrontConfig = join(root, `apps/storefront/wrangler.${name}.jsonc`)
+const configs = [apiConfig, storefrontConfig]
+const step = (text) => console.log(`\n▸ ${text}`)
+
+function run(command, args, { env, mayFail = false, quiet = false } = {}) {
+  const result = spawnSync(command, args, {
+    cwd: root,
+    env: { ...process.env, WRANGLER_HIDE_BANNER: "true", ...env },
+    encoding: "utf8",
+    stdio: ["inherit", "pipe", "pipe"],
+  })
+  if (result.status !== 0 && !mayFail) {
+    console.error(result.stdout, result.stderr)
+    process.exit(1)
+  }
+  if (!quiet) console.log(result.stdout.trim().split("\n").slice(-3).join("\n"))
+  return { ok: result.status === 0, out: result.stdout }
+}
+const wrangler = (args, options) => run("pnpm", ["exec", "wrangler", ...args], options)
+
+if (!configs.every((file) => existsSync(file))) {
+  step("Creating the database, cache, file storage and queue")
+  const quiet = { quiet: true }
+  const databaseId = () =>
+    JSON.parse(wrangler(["d1", "list", "--json"], quiet).out).find((db) => db.name === names.db)
+      ?.uuid
+  const cacheId = () =>
+    JSON.parse(wrangler(["kv", "namespace", "list"], quiet).out).find(
+      (space) => space.title === names.cache,
+    )?.id
+  if (!databaseId()) wrangler(["d1", "create", names.db], quiet)
+  if (!cacheId()) wrangler(["kv", "namespace", "create", names.cache], quiet)
+  const buckets = wrangler(["r2", "bucket", "list"], quiet).out
+  if (!buckets.split(/\s+/).includes(names.media)) {
+    wrangler(["r2", "bucket", "create", names.media], quiet)
+  }
+  const queues = wrangler(["queues", "list"], quiet).out
+  if (!queues.split(/[\s│|]+/).includes(names.jobs)) {
+    wrangler(["queues", "create", names.jobs], quiet)
+  }
+  const database = databaseId()
+  const cache = cacheId()
+  if (!database || !cache) {
+    console.error("Cloudflare did not list the new database or cache; run the command again.")
+    process.exit(1)
+  }
+  const [api, storefront] = shopConfigs(
+    name,
+    { database, cache },
+    readFileSync(join(root, "apps/api/wrangler.jsonc"), "utf8"),
+    readFileSync(join(root, "apps/storefront/wrangler.jsonc"), "utf8"),
+  )
+  if (!existsSync(apiConfig)) writeFileSync(apiConfig, api)
+  if (!existsSync(storefrontConfig)) writeFileSync(storefrontConfig, storefront)
+  console.log(`Wrote ${configs.join(" and ")}`)
+}
+
+step("Building")
+const buildEnv = { OPENMERS_WRANGLER_CONFIG: `./wrangler.${name}.jsonc` }
+run("pnpm", ["build:cloudflare"], { env: buildEnv, quiet: true })
+
+step("Applying database migrations")
+// Needs no confirmation: without a terminal wrangler answers its own question with yes.
+wrangler(["d1", "migrations", "apply", "DB", "--remote", "-c", apiConfig], {
+  env: { CI: "true" },
+})
+
+step("Deploying the API and admin")
+const stored = wrangler(["secret", "list", "-c", apiConfig], { mayFail: true, quiet: true })
+const missing = ["OPENMERS_AUTH_SECRET", "OPENMERS_KEK"].filter(
+  (secret) => !(stored.ok && stored.out.includes(`"${secret}"`)),
+)
+const deployArgs = ["deploy", "-c", apiConfig]
+if (missing.length > 0) {
+  const dir = join(root, ".wrangler", name)
+  const file = join(dir, "secrets.env")
+  mkdirSync(dir, { recursive: true })
+  // A run that failed after this point left its values here; they are used again.
+  if (!existsSync(file)) {
+    const lines = missing.map((secret) => `${secret}=${randomBytes(32).toString("base64url")}`)
+    writeFileSync(file, `${lines.join("\n")}\n`, { mode: 0o600 })
+  }
+  deployArgs.push("--secrets-file", file)
+  console.log(`New secrets are in ${file}. Keep a copy: Cloudflare never shows them again, and`)
+  console.log("without OPENMERS_KEK the stored payment keys cannot be read.")
+}
+const deployed = wrangler(deployArgs)
+const url = deployed.out.match(/https:\/\/\S+\.workers\.dev/)?.[0]
+
+// The address is only known after the first deploy; both Workers need it.
+const changed = url
+  ? configs.map((file) => {
+      const before = readFileSync(file, "utf8")
+      const after = withUrl(before, url)
+      if (after !== before) writeFileSync(file, after)
+      return after !== before
+    })
+  : [false, false]
+if (changed[0]) wrangler(["deploy", "-c", apiConfig], { quiet: true })
+if (changed[1]) {
+  run("pnpm", ["--filter", "@openmers/storefront-app", "build:cloudflare"], {
+    env: buildEnv,
+    quiet: true,
+  })
+}
+
+step("Deploying the storefront")
+const shop = wrangler(["deploy", "-c", "apps/storefront/dist-cloudflare/server/wrangler.json"])
+const shopUrl = shop.out.match(/https:\/\/\S+\.workers\.dev/)?.[0]
+
+console.log(`\nShop:  ${shopUrl ?? "see the routes in your storefront config"}`)
+console.log(`Admin: ${url ? `${url}/admin/` : "see the routes in your API config"}`)
+console.log("On a new shop, open the admin now: whoever opens it first creates the owner account.")
