@@ -208,3 +208,17 @@ export async function startWorkerScript(opts: {
     },
   }
 }
+
+/** Runs a bundled Worker whose only binding is a Worker Loader (`LOADER`). */
+export async function startLoaderWorker(script: string) {
+  const runtime = new Miniflare(
+    convertV4MiniflareOptions({
+      modules: true,
+      script,
+      compatibilityDate: "2026-12-01",
+      compatibilityFlags: ["nodejs_compat"],
+      workerLoaders: { LOADER: {} },
+    }),
+  )
+  return { url: (await runtime.ready).origin, dispose: () => runtime.dispose() }
+}

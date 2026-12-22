@@ -1,4 +1,5 @@
 export type { Cache } from "./cache"
+export type { CodeResult, CodeRun, CodeRunner, CodeStore } from "./codeRunner"
 export type {
   BooleanEntitlement,
   EntitlementKey,
