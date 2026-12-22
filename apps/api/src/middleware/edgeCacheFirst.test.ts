@@ -33,4 +33,13 @@ describe("edgeCacheFirst", () => {
     expect(session.headers.get("x-om-edge")).toBeNull()
     expect(h.tableReads()).toBe(3)
   })
+
+  it("gives the storefront's own cache a fresh answer with its tags", async () => {
+    const h = harness([shop()])
+    await h.app.request(url)
+    await h.flush()
+    const answer = await h.app.request(url, { headers: { "x-openmers-front-cache": "1" } })
+    expect(answer.headers.get("x-om-edge")).toBe("miss")
+    expect(answer.headers.get("cache-tag")).toBeTruthy()
+  })
 })

@@ -30,12 +30,20 @@ export function createRecentChannels(ttlMs = 5_000): RecentChannels {
   }
 }
 
+/**
+ * The storefront Worker keeps its own copies (`apps/storefront/src/lib/edgeReads.ts`) and asks with this
+ * header. A stored copy comes back without its `Cache-Tag`, so passing one on would make a copy there
+ * that no purge can reach.
+ */
+const FRONT_CACHE_HEADER = "x-openmers-front-cache"
+
 /** The stored answer, marked as a hit. */
 async function storedResponse(
   c: Context<AppEnv>,
   cache: EdgeCache,
   segment: string,
 ): Promise<Response | undefined> {
+  if (c.req.header(FRONT_CACHE_HEADER)) return undefined
   const hit = await cache.match(c.req.url, segment)
   if (!hit) return undefined
   // Cache API responses have immutable headers; rebuild so the marker can be added.
@@ -54,7 +62,7 @@ async function storedResponse(
  * an old table is never stored.
  */
 export function edgeCacheFirst(opts: EdgeCacheOptions, now: () => number) {
-  return async (c: Context<AppEnv>, next: Next): Promise<Response | void> => {
+  return async (c: Context<AppEnv>, next: Next) => {
     const snapshot = c.req.method === "GET" ? opts.recent?.get(now()) : undefined
     if (!snapshot) return next()
     const segment = anonymousSegment(c, {
