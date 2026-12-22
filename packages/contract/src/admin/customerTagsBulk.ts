@@ -12,7 +12,7 @@ export const adminCustomersTagsBulk = adminProcedure("customers:write")
     agentTool({
       risk: "write",
       summary:
-        "Add or remove one tag on up to 500 customers (idempotent); returns changed/unchanged/missing/skipped counts.",
+        "Add or remove one tag on up to 100 customers (idempotent); returns changed/unchanged/missing/skipped counts.",
     }),
   )
   .input(

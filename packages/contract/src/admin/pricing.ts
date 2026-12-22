@@ -124,6 +124,8 @@ export const adminPricesSet = adminProcedure("prices:write")
           amount: money,
           compareAtAmount: money.nullish(),
         }),
+        // All entries are one write, so more fit than in a loop over records.
+        500,
       ).shape,
     }),
   )

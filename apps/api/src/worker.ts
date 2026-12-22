@@ -18,6 +18,7 @@ import {
   createCloudflarePlatform,
 } from "./platform/cloudflare"
 import { createEdgeCache, type EdgeCacheStorage } from "./platform/cloudflare/edgeCache"
+import { WAKE } from "./platform/cloudflare/queue"
 import { r2Storage } from "./platform/cloudflare/r2"
 import { emailFromEnv, workingEmail } from "./platform/email"
 import type { ServedStorage } from "./platform/storageLinks"
@@ -56,7 +57,6 @@ type CachesLike = { default?: EdgeCacheStorage }
 
 /** Outbox rows per invocation, and the message that starts the next one. */
 const BATCH = 20
-const WAKE = { type: "outbox" }
 
 const emailConfig = (env: WorkerEnv) => emailFromEnv(store.email, env)
 
@@ -191,6 +191,7 @@ async function tick(kind: "scheduled" | "queue", env: WorkerEnv, now: number): P
         logError("scheduled agent tick failed", error)
       }
     }
+    platform.holdPurges()
     const counters = await runOutboxOnce(
       platform,
       workerJobHandlers(runtime, commerce, config, emailConfig(env)),
@@ -199,6 +200,7 @@ async function tick(kind: "scheduled" | "queue", env: WorkerEnv, now: number): P
         limit: BATCH,
       },
     )
+    await platform.releasePurges(counters.claimed === BATCH)
     // The rest, and jobs that these jobs queued, run in an invocation with limits of its own.
     const wake = counters.claimed === BATCH || platform.queuedJobs()
     if (wake) await platform.enqueue(WAKE)

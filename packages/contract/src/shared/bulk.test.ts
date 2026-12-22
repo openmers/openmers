@@ -5,14 +5,14 @@ import { BULK_MAX_RECORDS, bulkInput, bulkResult, bulkResults } from "./bulk"
 const item = z.object({ sku: z.string().min(1) })
 
 describe("bulkInput", () => {
-  it("500 entries accepted, 501 rejected (tests item)", () => {
+  it("100 entries accepted, 101 rejected (tests item)", () => {
     const schema = bulkInput(item)
-    expect(BULK_MAX_RECORDS).toBe(500)
+    expect(BULK_MAX_RECORDS).toBe(100)
     expect(
-      schema.safeParse({ items: Array.from({ length: 500 }, () => ({ sku: "a" })) }).success,
+      schema.safeParse({ items: Array.from({ length: 100 }, () => ({ sku: "a" })) }).success,
     ).toBe(true)
     expect(
-      schema.safeParse({ items: Array.from({ length: 501 }, () => ({ sku: "a" })) }).success,
+      schema.safeParse({ items: Array.from({ length: 101 }, () => ({ sku: "a" })) }).success,
     ).toBe(false)
   })
 

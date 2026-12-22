@@ -11,8 +11,8 @@ const header = "sku,name,taxCategoryCode"
 const row = (n: number) => `A${n},Product ${n},standard`
 
 describe("splitProductCsv", () => {
-  it("splits 501 data rows into 500 + 1 chunks, each with the header", () => {
-    const data = Array.from({ length: 501 }, (_, index) => row(index + 1))
+  it("splits 101 data rows into 100 + 1 chunks, each with the header", () => {
+    const data = Array.from({ length: 101 }, (_, index) => row(index + 1))
     const chunks = splitProductCsv([header, ...data].join("\n"))
 
     expect(chunks).toHaveLength(2)
@@ -21,7 +21,7 @@ describe("splitProductCsv", () => {
     expect(chunks[0]?.text.startsWith(`${header}\n`)).toBe(true)
     expect(chunks[1]?.text.startsWith(`${header}\n`)).toBe(true)
     expect(chunks[0]?.lines.get(2)).toBe(2)
-    expect(chunks[1]?.lines.get(2)).toBe(502)
+    expect(chunks[1]?.lines.get(2)).toBe(102)
   })
 
   it("keeps quoted multi-line fields intact and skips blank lines", () => {

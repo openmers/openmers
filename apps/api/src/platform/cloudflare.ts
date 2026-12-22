@@ -12,7 +12,8 @@ import type {
 import { createD1 } from "./cloudflare/d1"
 import type { EdgeCacheStorage } from "./cloudflare/edgeCache"
 import { createKvCache } from "./cloudflare/kv-cache"
-import { createPurge } from "./cloudflare/purge"
+import { purgeTags } from "./cloudflare/purge"
+import { createPurgeLater, type HeldPurges } from "./cloudflare/purgeLater"
 import { createEnqueue, watchOutbox } from "./cloudflare/queue"
 import { createRateLimit } from "./cloudflare/rate-limit"
 
@@ -59,12 +60,13 @@ export type CloudflarePlatformOptions = {
   entitlements?: Entitlements
 }
 
-export type CloudflarePlatform = Platform & {
-  /** Bookmark observed by the read session; pass it to the next request's `bookmark` option. */
-  collectBookmark(): string | undefined
-  /** A job row was written through this platform: call `enqueue` to have it run now. */
-  queuedJobs(): boolean
-}
+export type CloudflarePlatform = Platform &
+  HeldPurges & {
+    /** Bookmark observed by the read session; pass it to the next request's `bookmark` option. */
+    collectBookmark(): string | undefined
+    /** A job row was written through this platform: call `enqueue` to have it run now. */
+    queuedJobs(): boolean
+  }
 
 /** Every storage call fails loudly instead of silently dropping an upload. */
 function missingStorage(): Storage {
@@ -105,11 +107,18 @@ export function createCloudflarePlatform(
     batch: d1Batch(db),
     storage: opts.storage ?? missingStorage(),
     cache: createKvCache(env.KV, { ttlSeconds: opts.cacheTtlSeconds, log }),
-    purge: createPurge({
-      zoneId: env.CF_ZONE_ID,
-      apiToken: env.CF_API_TOKEN,
-      edge: opts.edge,
-      fetch: opts.fetch,
+    ...createPurgeLater({
+      send: (tags) =>
+        purgeTags(tags, {
+          zoneId: env.CF_ZONE_ID,
+          apiToken: env.CF_API_TOKEN,
+          edge: opts.edge,
+          fetch: opts.fetch,
+          log,
+        }),
+      db: d1.db,
+      atomic: d1Atomic(env.DB),
+      queue: env.JOBS,
       log,
     }),
     enqueue: createEnqueue({

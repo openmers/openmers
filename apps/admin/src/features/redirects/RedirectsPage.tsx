@@ -24,7 +24,7 @@ import { RedirectEdit } from "./RedirectEdit"
 import { RedirectImportForm } from "./RedirectImportForm"
 import {
   emptyRedirect,
-  parseImport,
+  importRedirectLines,
   type RedirectFormValues,
   type RedirectListItem,
   toCreateInput,
@@ -93,7 +93,7 @@ export function RedirectsPage() {
     onError: (failure) => setError(toApiError(failure).message),
   })
   const importRows = useMutation({
-    mutationFn: (text: string) => rpc.admin.redirects.import(parseImport(text)),
+    mutationFn: importRedirectLines,
     onSuccess: (result) => {
       toast.success(`Import: ${result.created} created, ${result.skipped} skipped`)
       setImportText("")

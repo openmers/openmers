@@ -1,4 +1,5 @@
 import type { ContractClient, contract } from "@openmers/contract"
+import { rpc } from "../../lib/api"
 
 type Client = ContractClient<typeof contract>
 export type RedirectListItem = Awaited<
@@ -44,4 +45,19 @@ export function parseImport(text: string): RedirectImportInput {
       return { fromPath, toPath }
     })
   return { items }
+}
+
+/** Matches REDIRECT_IMPORT_MAX in @openmers/core, which the admin cannot import. */
+const IMPORT_PART = 250
+
+/** Imports any number of lines in server-sized parts; a row that exists already is skipped. */
+export async function importRedirectLines(text: string) {
+  const { items } = parseImport(text)
+  const total = { created: 0, skipped: 0 }
+  for (let at = 0; at < items.length; at += IMPORT_PART) {
+    const part = await rpc.admin.redirects.import({ items: items.slice(at, at + IMPORT_PART) })
+    total.created += part.created
+    total.skipped += part.skipped
+  }
+  return total
 }

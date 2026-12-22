@@ -1,6 +1,9 @@
 import { type Enqueue, logError } from "@openmers/core"
 import type { D1Binding, QueueBinding, WaitUntil } from "./bindings"
 
+/** Message that only wakes the consumer; the jobs themselves are outbox rows. */
+export const WAKE = { type: "outbox" }
+
 export type EnqueueOptions = {
   /** Queues binding; its consumer runs the same `runBatch` as the self-host poller. */
   queue?: QueueBinding

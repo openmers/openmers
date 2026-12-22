@@ -10,7 +10,7 @@ import {
 } from "./types"
 
 /**
- * Up to 1000 manual import rows, one result per row: an existing source, an invalid path or a
+ * Up to 250 manual import rows, one result per row: an existing source, an invalid path or a
  * self-reference is skipped instead of failing the whole import. Rows are stored with `source: "import"`.
  */
 export async function importRedirects(

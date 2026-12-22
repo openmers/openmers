@@ -55,7 +55,7 @@ export type KvBinding = {
 }
 
 export type QueueBinding = {
-  send(message: unknown): Promise<void>
+  send(message: unknown, options?: { delaySeconds?: number }): Promise<void>
 }
 
 /** `ctx.waitUntil` in the Workers request context. */

@@ -1,8 +1,8 @@
 import { RISKY_PREFIX, unguardCsvCell } from "../../../lib/csvGuard"
 import { readCsvRecords } from "../../catalog/import/readRecords"
 
-/** Boundary limit for one stock import. */
-export const STOCK_IMPORT_MAX_ROWS = 5000
+/** Rows of one request: each takes up to 9 queries of the 1000 Cloudflare D1 allows per invocation. */
+export const STOCK_IMPORT_MAX_ROWS = 100
 
 /** A row (or the header) that could not be applied; `line` is the 1-based physical CSV line. */
 export type StockCsvRowError = { line: number; message: string }

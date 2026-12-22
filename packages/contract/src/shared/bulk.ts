@@ -1,8 +1,11 @@
 import { z } from "zod"
 import { errorCodeSchema } from "./errors"
 
-/** Fixed upper limit for bulk endpoints (entry count). */
-export const BULK_MAX_RECORDS = 500
+/**
+ * Fixed upper limit for bulk endpoints (entry count). One product update takes up to 9 queries, and
+ * Cloudflare D1 allows 1000 per invocation.
+ */
+export const BULK_MAX_RECORDS = 100
 
 /**
  * Bulk write input `{ items }`. The upper limit is fixed and the caller may choose a smaller one;

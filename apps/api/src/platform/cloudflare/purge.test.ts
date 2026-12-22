@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
 import type { EdgeCacheStorage } from "./edgeCache"
-import { createPurge, purgeTags } from "./purge"
+import { purgeTags } from "./purge"
 
 function fakeEdge() {
   const deleted: string[] = []
@@ -79,21 +79,5 @@ describe("purgeTags", () => {
     })
     expect(outcome.ok).toBe(false)
     expect(log).toHaveBeenCalledOnce()
-  })
-})
-
-describe("createPurge", () => {
-  it("never rejects, even when fetch throws", async () => {
-    const log = vi.fn()
-    const purge = createPurge({
-      zoneId: "z",
-      apiToken: "t",
-      fetch: async () => {
-        throw new Error("network down")
-      },
-      log,
-    })
-    await expect(purge(["tag:1"])).resolves.toBeUndefined()
-    expect(log).toHaveBeenCalled()
   })
 })

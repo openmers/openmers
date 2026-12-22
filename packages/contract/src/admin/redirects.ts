@@ -82,10 +82,10 @@ export const adminRedirectsDelete = adminProcedure("settings:write")
   .input(z.object({ fromPath: pathSchema }))
   .output(z.object({ ok: z.literal(true), fromPath: z.string() }))
 
-/** `admin.redirects.import`: up to 1000 rows, one created/skipped result per row. */
+/** `admin.redirects.import`: up to 250 rows, one created/skipped result per row. */
 export const adminRedirectsImport = adminProcedure("settings:write")
-  .meta(agentTool({ risk: "write", summary: "Import up to 1000 redirects; per-row results." }))
-  .input(z.object({ items: z.array(importRowSchema).min(1).max(1000) }))
+  .meta(agentTool({ risk: "write", summary: "Import up to 250 redirects; per-row results." }))
+  .input(z.object({ items: z.array(importRowSchema).min(1).max(250) }))
   .output(
     z.object({
       items: z.array(importResultSchema),

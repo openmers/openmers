@@ -13,7 +13,7 @@ import { findBySku, planUpdate } from "./planUpdate"
 // Import path: the same CSV/agent payload can run repeatedly; an identical second run writes nothing.
 
 /** Upper bound for one upsert call (same number as the contract's `BULK_MAX_RECORDS`). */
-export const UPSERT_MAX_ENTRIES = 500
+export const UPSERT_MAX_ENTRIES = 100
 
 /**
  * Natural key: **the SKU of the entry's first variant** (its primary variant).

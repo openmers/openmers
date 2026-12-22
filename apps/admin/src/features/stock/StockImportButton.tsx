@@ -26,8 +26,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
-
-type ImportResult = Awaited<ReturnType<typeof rpc.admin.stock.levels.importCsv>>
+import { importStock, type StockImportResult } from "./importStock"
 
 const EXAMPLE = "sku,location,on_hand\nMUG-1,Main warehouse,12"
 
@@ -38,11 +37,11 @@ export function StockImportButton() {
   const [open, setOpen] = useState(false)
   const [text, setText] = useState("")
   const [fileName, setFileName] = useState<string | null>(null)
-  const [result, setResult] = useState<ImportResult | null>(null)
+  const [result, setResult] = useState<StockImportResult | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const run = useMutation({
-    mutationFn: () => rpc.admin.stock.levels.importCsv({ csv: text }),
+    mutationFn: () => importStock(text),
     onSuccess: (next) => {
       setError(null)
       setResult(next)
@@ -109,7 +108,7 @@ export function StockImportButton() {
                 value={text}
                 onChange={(event) => changeText(event.target.value)}
               />
-              <Hint>Columns: sku, location, on_hand. At most 5000 rows.</Hint>
+              <Hint>Columns: sku, location, on_hand.</Hint>
             </div>
             {result ? (
               <div className="flex flex-col gap-2">

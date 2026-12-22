@@ -8,23 +8,23 @@ import { productCreateInputSchema, productRefSchema, writeResultSchema } from ".
 // Bulk catalog writes (07-istemciler/05-agentic-builder §4): one request, one result per entry, so the
 // agent does not make 500 single calls. Each entry runs the same single-product core function.
 
-/** `admin.products.createMany`: up to 500 drafts in one request, one result per entry. */
+/** `admin.products.createMany`: up to 100 drafts in one request, one result per entry. */
 export const adminProductsCreateMany = adminProcedure("products:write")
   .meta(
     agentTool({
       risk: "write",
-      summary: "Create up to 500 draft products in one call; per-entry results.",
+      summary: "Create up to 100 draft products in one call; per-entry results.",
     }),
   )
   .input(bulkInput(productCreateInputSchema))
   .output(bulkResults(writeResultSchema))
 
-/** `admin.products.deleteMany`: up to 500 soft deletes in one request, one result per entry. */
+/** `admin.products.deleteMany`: up to 100 soft deletes in one request, one result per entry. */
 export const adminProductsDeleteMany = adminProcedure("products:delete")
   .meta(
     agentTool({
       risk: "destructive",
-      summary: "Delete up to 500 products and their variants; per-entry results.",
+      summary: "Delete up to 100 products and their variants; per-entry results.",
     }),
   )
   .input(bulkInput(productRefSchema))
@@ -38,7 +38,7 @@ export const productUpsertResultSchema = z.object({
 })
 
 /**
- * `admin.products.upsertMany`: up to 500 idempotent upserts keyed by the first variant's SKU; an
+ * `admin.products.upsertMany`: up to 100 idempotent upserts keyed by the first variant's SKU; an
  * unchanged entry writes nothing, so the same import can run twice.
  */
 export const adminProductsUpsertMany = adminProcedure("products:write")
@@ -46,7 +46,7 @@ export const adminProductsUpsertMany = adminProcedure("products:write")
     agentTool({
       risk: "write",
       summary:
-        "Upsert up to 500 products by primary variant SKU; per-entry created/updated/unchanged results.",
+        "Upsert up to 100 products by primary variant SKU; per-entry created/updated/unchanged results.",
     }),
   )
   .input(bulkInput(productCreateInputSchema))

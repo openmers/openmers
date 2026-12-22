@@ -6,7 +6,8 @@ import { enqueueStatement } from "../../outbox"
 import { reindexProduct } from "./reindexProduct"
 
 export const FULL_REINDEX_EVENT = "catalog.full_reindex"
-export const FULL_REINDEX_CHUNK = 100
+/** One product takes about 11 queries, and Cloudflare D1 allows 1000 per invocation. */
+export const FULL_REINDEX_CHUNK = 40
 
 export type FullReindexInput = { cursor?: number; limit?: number }
 

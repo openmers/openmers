@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { usePermissions } from "../../lib/permissions"
 import { toMinorUnits } from "../prices/money"
+import { importStock } from "../stock/importStock"
 
 /** Base price lists (one per currency) and the channel's warehouses: the columns of the price card. */
 export function usePriceStockColumns() {
@@ -59,10 +60,7 @@ export async function saveFirstPriceAndStock(
   if (input.location && count) {
     const location = input.location.publicId
     const rows = variants.map((variant) => `${csvCell(variant.sku)},${location},${count}`)
-    // one request for all variants
-    const result = await rpc.admin.stock.levels.importCsv({
-      csv: ["sku,location,on_hand", ...rows].join("\n"),
-    })
+    const result = await importStock(["sku,location,on_hand", ...rows].join("\n"))
     if (result.errors[0]) throw new Error(result.errors[0].message)
   }
 }

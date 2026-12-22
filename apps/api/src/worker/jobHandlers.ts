@@ -13,6 +13,7 @@ import {
 import { agentEventHandlers } from "../admin/agents/triggers"
 import { type CommerceConfigSource, createCommerceConfig } from "../commerce/config"
 import type { AgentRuntime } from "../features/agent/runtime"
+import { purgeJobHandlers } from "../platform/cloudflare/purgeLater"
 import { createDohResolver } from "./doh"
 import type { WorkerConfig } from "./env"
 
@@ -38,6 +39,7 @@ export function workerJobHandlers(
     }),
     createReportHandlers(),
     unconsumedEventHandlers,
+    purgeJobHandlers,
     defineHandlers({
       "return.refund_requested": createReturnRefundHandler(
         async ({ platform, now }) => (await createCommerceConfig({ platform }).get(now)).payments,

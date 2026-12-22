@@ -9,8 +9,8 @@ export type ProductImportChunk = {
   lines: ReadonlyMap<number, number>
 }
 
-/** Matches PRODUCT_IMPORT_MAX_ROWS in @openmers/core; the admin package cannot import core. */
-export const MAX_ROWS_PER_CHUNK = 500
+/** Matches PRODUCT_IMPORT_MAX_ROWS and STOCK_IMPORT_MAX_ROWS in @openmers/core; the admin package cannot import core. */
+export const MAX_ROWS_PER_CHUNK = 100
 
 /** Matches PRODUCT_IMPORT_MAX_CSV_CHARS in @openmers/contract, which the package does not re-export. */
 export const MAX_CHARS_PER_CHUNK = 1_000_000

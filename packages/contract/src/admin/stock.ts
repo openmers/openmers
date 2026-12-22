@@ -123,7 +123,7 @@ export const adminStockLevelsAdjust = adminProcedure("stock:write")
   .output(z.object({ ok: z.literal(true) }))
 
 /**
- * Stock CSV import (`sku,location,on_hand`, at most 5000 rows): absolute on-hand per row; bad rows
+ * Stock CSV import (`sku,location,on_hand`, at most 100 rows): absolute on-hand per row; bad rows
  * come back with their line and reason while the valid rows are still written.
  */
 export const adminStockLevelsImportCsv = adminProcedure("stock:write")
@@ -131,7 +131,7 @@ export const adminStockLevelsImportCsv = adminProcedure("stock:write")
     agentTool({
       risk: "write",
       summary:
-        "Set absolute on-hand stock from CSV text with columns sku,location,on_hand; per-line errors.",
+        "Set absolute on-hand stock from CSV text with columns sku,location,on_hand (up to 100 rows); per-line errors.",
     }),
   )
   .input(z.object({ csv: z.string().min(1).max(1_000_000) }))

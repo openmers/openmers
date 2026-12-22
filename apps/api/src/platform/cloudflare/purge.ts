@@ -1,7 +1,12 @@
-import { logError, type Purge } from "@openmers/core"
+import { logError } from "@openmers/core"
 import { type EdgeCacheStorage, edgeCacheKey, SEGMENT_PARAM } from "./edgeCache"
 
-export type PurgeOutcome = { ok: boolean; error?: unknown }
+export type PurgeOutcome = {
+  ok: boolean
+  error?: unknown
+  /** Refused for now (rate limit, outage): the same request can succeed later. */
+  retry?: boolean
+}
 
 export type PurgeOptions = {
   /** Cache purge REST API credentials; without both, tag purge is a no-op like the self-host adapter. */
@@ -79,6 +84,7 @@ export async function purgeTags(
   const doFetch = opts.fetch ?? fetch
   const size = opts.maxTagsPerRequest ?? MAX_TAGS_PER_REQUEST
   for (const group of chunk(named, size)) {
+    let retry = true
     try {
       const response = await doFetch(`${PURGE_URL}/${opts.zoneId}/purge_cache`, {
         method: "POST",
@@ -90,23 +96,14 @@ export async function purgeTags(
         signal: AbortSignal.timeout(10_000),
       })
       if (!response.ok) {
+        retry = response.status === 429 || response.status >= 500
         const detail = await response.text().catch(() => "")
         throw new Error(`purge_cache ${response.status}: ${detail.slice(0, 200)}`)
       }
     } catch (error) {
       log("cache purge request failed", error)
-      return { ok: false, error }
+      return { ok: false, error, retry }
     }
   }
   return { ok: true }
-}
-
-/**
- * `Purge` port: `purgeTags` with every error swallowed and logged, so a request path only ever awaits a
- * resolved promise. The cache will self-heal on TTL even if a purge is lost.
- */
-export function createPurge(opts: PurgeOptions = {}): Purge {
-  return async (tags) => {
-    await purgeTags(tags, opts)
-  }
 }

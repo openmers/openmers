@@ -63,7 +63,7 @@ export type ImportRedirectsResult = {
   skipped: number
 }
 
-export const REDIRECT_IMPORT_MAX = 1000
+export const REDIRECT_IMPORT_MAX = 250
 
 /** `audit_log` actor types; anonymous/customer cannot write redirects, recorded as system. */
 export function auditActorOf(ctx: SeoAdminCtx): AuditActor {
