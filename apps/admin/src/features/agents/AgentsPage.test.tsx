@@ -114,9 +114,7 @@ describe("Agents page", () => {
   it("hides the screen without agent:use", async () => {
     mockApi({ "admin.me": me(["orders:read"]) })
     renderApp("/agents?embedded=1")
-    expect(
-      await screen.findByText("You do not have permission for this action."),
-    ).toBeInTheDocument()
+    expect(await screen.findByText(/Your role does not include Agents/)).toBeInTheDocument()
   })
 
   it("shows an inline error on the row when its latest run fails to load", async () => {

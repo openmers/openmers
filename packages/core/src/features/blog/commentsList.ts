@@ -53,6 +53,8 @@ export async function listBlogComments(
     status?: BlogCommentStatus
     postId?: string
     q?: string
+    /** `false` keeps `q` away from author e-mails (the caller may not read them). */
+    searchEmail?: boolean
     cursor?: string | null
     limit?: number
   },
@@ -88,7 +90,9 @@ export async function listBlogComments(
         pattern
           ? or(
               sql`${blogComments.authorName} LIKE ${pattern} ESCAPE '\\'`,
-              sql`${blogComments.authorEmail} LIKE ${pattern} ESCAPE '\\'`,
+              input.searchEmail === false
+                ? undefined
+                : sql`${blogComments.authorEmail} LIKE ${pattern} ESCAPE '\\'`,
               sql`${blogComments.body} LIKE ${pattern} ESCAPE '\\'`,
             )
           : undefined,

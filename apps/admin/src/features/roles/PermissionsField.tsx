@@ -1,7 +1,8 @@
 import { Checkbox, Text } from "@openmers/ui"
+import { groupLabel, permissionLabel } from "./permissionLabels"
 import { groupPermissions } from "./rolesForm"
 
-/** Permission checkboxes grouped by their prefix; the code is the accessible name. */
+/** Permission checkboxes grouped by their prefix; group and action are the accessible name. */
 export function PermissionsField({
   permissions,
   value,
@@ -34,7 +35,7 @@ export function PermissionsField({
       {groups.map((group) => (
         <div key={group.prefix} className="flex flex-col gap-2">
           <Text size="small" weight="plus">
-            {group.prefix}
+            {groupLabel(group.prefix)}
           </Text>
           <div className="flex flex-wrap gap-x-4 gap-y-2">
             {group.permissions.map((permission) => (
@@ -42,12 +43,12 @@ export function PermissionsField({
                 <Checkbox
                   checked={value.includes(permission)}
                   disabled={disabled}
-                  aria-label={permission}
+                  aria-label={`${groupLabel(group.prefix)}: ${permissionLabel(permission)}`}
                   aria-describedby={describedBy}
                   aria-invalid={describedBy ? true : undefined}
                   onCheckedChange={(checked) => toggle(permission, checked)}
                 />
-                <Text size="small">{permission}</Text>
+                <Text size="small">{permissionLabel(permission)}</Text>
               </div>
             ))}
           </div>

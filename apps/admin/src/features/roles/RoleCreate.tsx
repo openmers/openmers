@@ -1,4 +1,15 @@
-import { Container, Heading, toast } from "@openmers/ui"
+import {
+  Container,
+  Heading,
+  Hint,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  toast,
+} from "@openmers/ui"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -7,6 +18,7 @@ import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { PageContainer } from "../shell/PageContainer"
 import { RoleForm } from "./RoleForm"
+import { fromPreset, rolePresets } from "./rolePresets"
 import {
   buildCreate,
   emptyRole,
@@ -41,10 +53,35 @@ export function RoleCreate() {
     if (Object.keys(found).length === 0) create.mutate(input)
   }
 
+  function startFrom(code: string) {
+    const preset = fromPreset(code, permissions.data ?? [])
+    if (!preset) return
+    setValues(preset)
+    setErrors({})
+  }
+
   return (
     <PageContainer>
-      <Container>
+      <Container className="flex flex-col gap-4">
         <Heading level="h1">New role</Heading>
+        {can("roles:write") && permissions.data ? (
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="preset">Start from</Label>
+            <Select onValueChange={startFrom}>
+              <SelectTrigger id="preset">
+                <SelectValue placeholder="An empty role" />
+              </SelectTrigger>
+              <SelectContent>
+                {rolePresets.map((preset) => (
+                  <SelectItem key={preset.code} value={preset.code}>
+                    {preset.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Hint>Fills the form below. You can change every box before saving.</Hint>
+          </div>
+        ) : null}
       </Container>
       <RoleForm
         mode="create"

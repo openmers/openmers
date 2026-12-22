@@ -87,7 +87,7 @@ describe("ApiKeysPage", () => {
 
     await user.click(await screen.findByRole("button", { name: "Create API key" }))
     await user.type(await screen.findByLabelText("Name"), "Deploy bot")
-    await user.click(await screen.findByRole("checkbox", { name: "products:read" }))
+    await user.click(await screen.findByRole("checkbox", { name: "Products: View" }))
     await user.click(screen.getByRole("button", { name: "Create key" }))
 
     await waitFor(() => expect(api.callsTo("admin.apiKeys.create")).toHaveLength(1))
@@ -114,7 +114,7 @@ describe("ApiKeysPage", () => {
     await user.click(screen.getByRole("button", { name: "Create key" }))
 
     expect(await screen.findByRole("alert")).toHaveAttribute("id", "api-key-permissions-error")
-    expect(screen.getByRole("checkbox", { name: "products:read" })).toHaveAttribute(
+    expect(screen.getByRole("checkbox", { name: "Products: View" })).toHaveAttribute(
       "aria-describedby",
       "api-key-permissions-error",
     )
@@ -135,7 +135,7 @@ describe("ApiKeysPage", () => {
 
     await user.click(await screen.findByRole("button", { name: "Create API key" }))
     await user.type(await screen.findByLabelText("Name"), "Temp")
-    await user.click(await screen.findByRole("checkbox", { name: "products:read" }))
+    await user.click(await screen.findByRole("checkbox", { name: "Products: View" }))
     await user.type(screen.getByLabelText("Expires"), "2000-01-01")
     await user.click(screen.getByRole("button", { name: "Create key" }))
     expect(await screen.findByText("Pick a future date.")).toBeInTheDocument()

@@ -71,8 +71,8 @@ describe("RoleCreate", () => {
     await user.type(await screen.findByLabelText("Code"), "editor")
     await user.type(await screen.findByLabelText("Name"), "Editor")
     await user.type(await screen.findByLabelText("Description"), "Store editor")
-    await user.click(await screen.findByRole("checkbox", { name: "products:read" }))
-    await user.click(screen.getByRole("checkbox", { name: "products:write" }))
+    await user.click(await screen.findByRole("checkbox", { name: "Products: View" }))
+    await user.click(screen.getByRole("checkbox", { name: "Products: Edit" }))
     await user.click(screen.getByRole("button", { name: "Create" }))
 
     await waitFor(() => expect(api.callsTo("admin.roles.create")).toHaveLength(1))
@@ -118,7 +118,7 @@ describe("RoleEdit", () => {
     const name = await screen.findByLabelText("Name")
     await user.clear(name)
     await user.type(name, "Editor team")
-    await user.click(screen.getByRole("checkbox", { name: "roles:read" }))
+    await user.click(screen.getByRole("checkbox", { name: "Roles: View" }))
     await user.click(screen.getByRole("button", { name: "Save" }))
 
     await waitFor(() => expect(api.callsTo("admin.roles.update")).toHaveLength(1))
@@ -161,7 +161,7 @@ describe("RoleEdit", () => {
     renderApp("/settings/roles/rol_1?embedded=1")
 
     expect(await screen.findByText("SuperAdmin holds every permission.")).toBeInTheDocument()
-    expect(screen.queryByRole("checkbox", { name: "products:read" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("checkbox", { name: "Products: View" })).not.toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument()
     expect(api.callsTo("admin.roles.setPermissions")).toHaveLength(0)

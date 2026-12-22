@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
+import type { NavItem } from "./nav"
 import { meQuery } from "./session"
 
 /** UI-only check for hiding menu items and buttons; the API enforces the real permission. */
@@ -19,6 +20,11 @@ export function usePermissions() {
   const permissions = data?.permissions
   const globalPermissions = data?.globalPermissions
   return {
+    /** `false` until the session is known, e.g. right after a channel switch. */
+    ready: data !== undefined,
+    /** Nav entries and the screens behind them. */
+    canOpen: (item: Pick<NavItem, "permission" | "global">) =>
+      can(item.global ? globalPermissions : permissions, item.permission),
     permissions: permissions ?? [],
     globalPermissions: globalPermissions ?? [],
     can: (permission?: string) => can(permissions, permission),

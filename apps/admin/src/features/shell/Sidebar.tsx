@@ -45,11 +45,9 @@ type NavProps = { className?: string }
 
 /** Dark main sidebar; collapses to an icon rail while a Settings screen is open. */
 export function Sidebar({ className, onSearch }: NavProps & { onSearch: () => void }) {
-  const { can, canGlobal } = usePermissions()
+  const { canOpen: visible } = usePermissions()
   const collapsed = useInSettings()
   const matchRoute = useMatchRoute()
-  const visible = (item: NavItem) =>
-    item.global ? canGlobal(item.permission) : can(item.permission)
   const shown = navItems.filter(visible)
   const main = shown.filter((item) => !isSettings(item))
   const isActive = (to: string) => !!matchRoute({ to, fuzzy: true })
@@ -148,11 +146,9 @@ export function Sidebar({ className, onSearch }: NavProps & { onSearch: () => vo
 
 /** Second panel listing the Settings entries; rendered only while a Settings screen is open. */
 export function SettingsNav({ className }: NavProps) {
-  const { can, canGlobal } = usePermissions()
+  const { canOpen: visible } = usePermissions()
   const [filter, setFilter] = useState("")
   const needle = filter.trim().toLowerCase()
-  const visible = (item: NavItem) =>
-    item.global ? canGlobal(item.permission) : can(item.permission)
   const items = navItems.filter(
     (item) => isSettings(item) && visible(item) && item.label.toLowerCase().includes(needle),
   )

@@ -18,6 +18,7 @@ import { fromContract, guardOf } from "../../rpc/adminRoute"
 import type { ApiContext } from "../../rpc/base"
 import type { RpcEnv } from "../../rpc/context"
 import type { Procedure } from "../accessScope"
+import { withContacts } from "../contactPrivacy"
 import { hasGlobalAccess } from "../globalAccess"
 import { assertCustomerAccess, customerCondition, customerScope } from "./access"
 import { customerSummary } from "./view"
@@ -166,7 +167,8 @@ export const groupsRoutes = new Hono<RpcEnv>()
       limit: input.limit,
       scoped: customerCondition(await customerScope(c.var.rpc)),
     })
-    return c.json({ items: page.items.map(customerSummary), nextCursor: page.nextCursor }, 200)
+    const items = page.items.map((row) => customerSummary(withContacts(c.var.rpc, row)))
+    return c.json({ items, nextCursor: page.nextCursor }, 200)
   })
   .post("/members/add", membersAdd.guard, membersAdd.input, async (c) => {
     const input = c.req.valid("json")

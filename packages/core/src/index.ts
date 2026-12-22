@@ -13,6 +13,8 @@ export {
   auditStatement,
   type ListAuditInput,
   listAudit,
+  maskEmail,
+  maskPhone,
   type VerifyChainInput,
   type VerifyChainResult,
   verifyChain,

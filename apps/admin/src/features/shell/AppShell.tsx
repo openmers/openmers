@@ -5,6 +5,7 @@ import { $channel } from "../../lib/channel"
 import { AdminModeSwitch } from "./AdminModeSwitch"
 import { GlobalSearch } from "./GlobalSearch"
 import { MobileNav } from "./MobileNav"
+import { PageAccess } from "./PageAccess"
 import { PageContainer } from "./PageContainer"
 import { PageHeader } from "./PageHeader"
 import { SettingsNav, Sidebar, useInSettings } from "./Sidebar"
@@ -29,11 +30,15 @@ export function AppShell() {
           <div className="p-2 pb-20 md:p-6">
             {inSettings ? (
               <PageContainer>
-                <Outlet />
+                <PageAccess>
+                  <Outlet />
+                </PageAccess>
               </PageContainer>
             ) : (
               <div className="flex flex-col gap-4">
-                <Outlet />
+                <PageAccess>
+                  <Outlet />
+                </PageAccess>
               </div>
             )}
           </div>

@@ -15,6 +15,7 @@ import {
 import { Hono } from "hono"
 import { fromContract } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
+import { seesContacts, withContacts } from "../contactPrivacy"
 import { assertCustomerAccess, customerCondition, customerDenial, customerScope } from "./access"
 import { creditRoutes } from "./credit"
 import { groupsRoutes } from "./groups"
@@ -41,8 +42,10 @@ export const customersRoutes = new Hono<RpcEnv>()
       channelId: c.var.rpc.ctx.channel.id,
       scoped: customerCondition(await customerScope(c.var.rpc)),
       ...c.req.valid("json"),
+      exactContact: !seesContacts(c.var.rpc),
     })
-    return c.json({ items: page.items.map(customerSummary), nextCursor: page.nextCursor }, 200)
+    const items = page.items.map((row) => customerSummary(withContacts(c.var.rpc, row)))
+    return c.json({ items, nextCursor: page.nextCursor }, 200)
   })
   .post("/get", get.guard, get.input, async (c) => {
     await assertCustomerAccess(c.var.rpc, contract.admin.customers.get, c.req.valid("json").id)
@@ -58,7 +61,13 @@ export const customersRoutes = new Hono<RpcEnv>()
       contract.admin.customers.disable,
       customer.publicId,
     )
-    return c.json({ customer: customerProfile(customer), manageable: denial === null }, 200)
+    return c.json(
+      {
+        customer: customerProfile(withContacts(c.var.rpc, customer)),
+        manageable: denial === null,
+      },
+      200,
+    )
   })
   .post("/create", create.guard, create.input, async (c) => {
     const { email, firstName, lastName, phone } = c.req.valid("json")
@@ -84,13 +93,18 @@ export const customersRoutes = new Hono<RpcEnv>()
       input.keepId,
       input.mergeId,
     )
+    const preview = await previewMerge(c.var.rpc.platform, {
+      keepPublicId: input.keepId,
+      mergePublicId: input.mergeId,
+      channelId: c.var.rpc.ctx.channel.id,
+      now: c.var.rpc.ctx.now,
+    })
     return c.json(
-      await previewMerge(c.var.rpc.platform, {
-        keepPublicId: input.keepId,
-        mergePublicId: input.mergeId,
-        channelId: c.var.rpc.ctx.channel.id,
-        now: c.var.rpc.ctx.now,
-      }),
+      {
+        ...preview,
+        keep: withContacts(c.var.rpc, preview.keep),
+        merge: withContacts(c.var.rpc, preview.merge),
+      },
       200,
     )
   })

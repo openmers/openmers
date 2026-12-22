@@ -24,6 +24,8 @@ export type ListAdminCustomersInput = {
   channelId: number
   /** Free text over email, first/last name and phone; capped at 100 characters. */
   q?: string
+  /** The caller may not read contacts: e-mail and phone match only when typed in full. */
+  exactContact?: boolean
   state?: string
   /** Exact tag match through `customer_tags_tag_idx`; normalized to trim + lowercase. */
   tag?: string
@@ -85,10 +87,14 @@ export function listAdminCustomersQuery(input: ListAdminCustomersInput): AtomicS
   const term = input.q?.trim().slice(0, 100)
   if (term) {
     const pattern = `%${escapeLike(term)}%`
-    where.push(sql`(${customers.emailNormalized} LIKE ${pattern} ESCAPE '\\'
+    const contact = input.exactContact
+      ? sql`${customers.emailNormalized} = ${term.toLowerCase()}
+          OR ${customers.phone} = ${term.replace(/[\s()-]/g, "")}`
+      : sql`${customers.emailNormalized} LIKE ${pattern} ESCAPE '\\'
+          OR COALESCE(${customers.phone}, '') LIKE ${pattern} ESCAPE '\\'`
+    where.push(sql`(${contact}
       OR COALESCE(${customers.firstName}, '') LIKE ${pattern} ESCAPE '\\'
-      OR COALESCE(${customers.lastName}, '') LIKE ${pattern} ESCAPE '\\'
-      OR COALESCE(${customers.phone}, '') LIKE ${pattern} ESCAPE '\\')`)
+      OR COALESCE(${customers.lastName}, '') LIKE ${pattern} ESCAPE '\\')`)
   }
   if (input.cursor) {
     const [at, id] = decode(input.cursor)

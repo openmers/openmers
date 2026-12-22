@@ -9,6 +9,7 @@ import {
 import { Hono } from "hono"
 import { fromContract, guardOf } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
+import { seesContacts, withContacts } from "../contactPrivacy"
 
 const settingsGet = guardOf(contract.admin.blogComments.settings.get)
 const settingsUpdate = fromContract(contract.admin.blogComments.settings.update)
@@ -42,17 +43,20 @@ export const blogCommentsRoutes = new Hono<RpcEnv>()
   .post("/list", list.guard, list.input, async (c) => {
     const rpc = c.var.rpc
     const input = c.req.valid("json")
-    return c.json(
-      await listBlogComments(rpc.platform, {
-        channelId: rpc.ctx.channel.id,
-        status: input.status,
-        postId: input.postId,
-        q: input.q,
-        cursor: input.cursor,
-        limit: input.limit,
-      }),
-      200,
-    )
+    const page = await listBlogComments(rpc.platform, {
+      channelId: rpc.ctx.channel.id,
+      status: input.status,
+      postId: input.postId,
+      q: input.q,
+      searchEmail: seesContacts(rpc),
+      cursor: input.cursor,
+      limit: input.limit,
+    })
+    const items = page.items.map((row) => ({
+      ...row,
+      authorEmail: withContacts(rpc, { email: row.authorEmail }).email,
+    }))
+    return c.json({ ...page, items }, 200)
   })
   .post("/moderate", moderate.guard, moderate.input, async (c) => {
     const rpc = c.var.rpc

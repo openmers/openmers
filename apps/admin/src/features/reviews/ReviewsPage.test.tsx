@@ -95,14 +95,12 @@ describe("ReviewsPage", () => {
     )
   })
 
-  it("filters by status and hides moderation without reviews:moderate", async () => {
-    const api = mockApi(base(["settings:read"]))
+  it("filters by status", async () => {
+    const api = mockApi(base(["settings:read", "reviews:moderate"]))
     const user = userEvent.setup()
     renderApp("/reviews?embedded=1")
 
     await screen.findByRole("cell", { name: "Lovely" })
-    expect(screen.queryByRole("button", { name: "Approve" })).not.toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Reject" })).not.toBeInTheDocument()
 
     await user.click(screen.getByRole("combobox", { name: "Status filter" }))
     await user.click(await screen.findByRole("option", { name: "Approved" }))

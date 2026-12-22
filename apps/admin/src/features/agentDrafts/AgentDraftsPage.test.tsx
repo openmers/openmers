@@ -15,7 +15,7 @@ const draft = (overrides: Record<string, unknown> = {}) => ({
 })
 
 const baseHandlers = (drafts: () => unknown) => ({
-  "admin.me": me(["agent:publish"]),
+  "admin.me": me(["agent:use", "agent:publish"]),
   "admin.agent.drafts.list": drafts,
   "admin.agent.drafts.recoverable": () => ({ items: [], skippedKinds: [] }),
 })

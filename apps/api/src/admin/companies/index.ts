@@ -15,6 +15,7 @@ import {
 import { Hono } from "hono"
 import { fromContract } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
+import { withContacts } from "../contactPrivacy"
 import { assertGlobalAccess } from "../globalAccess"
 
 const list = fromContract(contract.admin.companies.list)
@@ -49,7 +50,7 @@ export const companiesRoutes = new Hono<RpcEnv>()
     const company = await getCompany(rpc.platform, c.req.valid("json").id)
     if (!company) throw new RpcError("NOT_FOUND")
     const members = company.members.map(({ customerPublicId, ...member }) => ({
-      ...withId(member),
+      ...withContacts(rpc, withId(member)),
       customerId: customerPublicId,
     }))
     const addresses = company.addresses.map(withId)

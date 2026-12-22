@@ -27,15 +27,20 @@ function decodeSegment(segment: string): string {
   }
 }
 
+/** The nav entry a path belongs to: the longest `to` that matches it. */
+export function navEntryOf(pathname: string): Entry | undefined {
+  let best: Entry | undefined
+  for (const entry of flatNav(navItems)) {
+    if (!matchesPath(entry.item.to, pathname)) continue
+    if (!best || entry.item.to.length > best.item.to.length) best = entry
+  }
+  return best
+}
+
 /** Breadcrumb trail for the current path, using the nav tree and an optional page title for detail records. */
 export function buildBreadcrumbs(pathname: string, title?: string): Crumb[] {
   const clean = (pathname.split(/[?#]/)[0] || "/").replace(/\/+$/, "") || "/"
-  const entries = flatNav(navItems)
-  let best: Entry | undefined
-  for (const entry of entries) {
-    if (!matchesPath(entry.item.to, clean)) continue
-    if (!best || entry.item.to.length > best.item.to.length) best = entry
-  }
+  const best = navEntryOf(clean)
 
   if (best && isSettingsItem(best.item)) {
     const firstSettings = navItems.find(isSettingsItem)

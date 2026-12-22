@@ -9,6 +9,7 @@ import { Hono } from "hono"
 import { fromContract, guardOf } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
 import { loadCart } from "../../shop/cart/current"
+import { withContacts } from "../contactPrivacy"
 import { customerCondition, customerScope } from "../customers/access"
 
 const abandonedList = fromContract(contract.admin.carts.abandonedList)
@@ -34,7 +35,7 @@ export const cartsRoutes = new Hono<RpcEnv>()
           ? { ...owner, groupIds: await commerceGroupIds(rpc.platform, owner.id), priceListIds: [] }
           : undefined
         const loaded = await loadCart({ ...rpc, customer }, row.cartId)
-        return { ...row, total: loaded?.totals.gross ?? 0 }
+        return { ...withContacts(rpc, row), total: loaded?.totals.gross ?? 0 }
       }),
     )
     return c.json({ items, nextCursor: page.nextCursor }, 200)
