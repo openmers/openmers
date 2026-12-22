@@ -26,6 +26,9 @@ function sharedKey(request: Request): Request | null {
   if (request.headers.has("authorization")) return null
   if (/(?:^|;\s*)om_[sa]=/.test(request.headers.get("cookie") ?? "")) return null
   const segment = SEGMENT_HEADERS.map((name) => request.headers.get(name) ?? "")
+  // Under the shop's own address, so a purge of its Cloudflare zone reaches the copy.
+  const host = request.headers.get("x-openmers-host")
+  if (host) url.host = host
   url.searchParams.set("om_front", JSON.stringify(segment))
   return new Request(url)
 }
@@ -48,7 +51,9 @@ export function edgeReads({ cache, fetchApi, waitUntil }: EdgeReads) {
       response.headers.get("cache-control")?.startsWith("public") &&
       !response.headers.has("set-cookie")
     ) {
-      waitUntil(cache.put(key, response.clone()).catch(() => undefined))
+      waitUntil(
+        cache.put(key, response.clone()).catch((error) => console.warn("front cache", error)),
+      )
     }
     return response
   }

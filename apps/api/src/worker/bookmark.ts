@@ -24,13 +24,16 @@ function bookmarkCookie(bookmark: string, request: Request): string {
   return `${BOOKMARK_COOKIE}=${encodeURIComponent(bookmark)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=300${secure}`
 }
 
-/** Hands the read-session bookmark to the next request as both a header and a cookie. */
+/**
+ * Hands the read-session bookmark to the next request as both a header and a cookie. A shared answer
+ * gets neither: it holds nothing of this client, and a cookie would keep it out of every cache.
+ */
 export function withBookmark(
   response: Response,
   bookmark: string | undefined,
   request: Request,
 ): Response {
-  if (!bookmark) return response
+  if (!bookmark || response.headers.get("cache-control")?.startsWith("public")) return response
   const headers = new Headers(response.headers)
   headers.set(BOOKMARK_HEADER, bookmark)
   headers.append("set-cookie", bookmarkCookie(bookmark, request))

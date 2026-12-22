@@ -90,12 +90,15 @@ describe("worker entry point", () => {
   })
 
   it("reads the bookmark from a header or cookie and writes the observed one back", async () => {
-    const first = await worker.fetch(request("/api/health", { [BOOKMARK_HEADER]: "bm-in" }), env())
+    const first = await worker.fetch(
+      request("/api/catalog/none", { [BOOKMARK_HEADER]: "bm-in" }),
+      env(),
+    )
     expect(first.headers.get(BOOKMARK_HEADER)).toBe("bm-1")
     expect(first.headers.get("set-cookie")).toContain(`${BOOKMARK_COOKIE}=bm-1`)
 
     const second = await worker.fetch(
-      request("/api/health", { cookie: `${BOOKMARK_COOKIE}=bm-1` }),
+      request("/api/catalog/none", { cookie: `${BOOKMARK_COOKIE}=bm-1` }),
       env(),
     )
     expect(second.headers.get(BOOKMARK_HEADER)).toBe("bm-2")

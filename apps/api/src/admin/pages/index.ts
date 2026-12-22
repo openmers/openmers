@@ -14,6 +14,7 @@ import {
 import { Hono } from "hono"
 import { fromContract, guardOf, requirePermission } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
+import { purgeShell } from "../../rpc/purgeShell"
 import { assertRecordAccess } from "../accessScope"
 
 const list = fromContract(contract.admin.pages.list)
@@ -34,7 +35,7 @@ export const pagesRoutes = new Hono<RpcEnv>()
   .post("/legalRoles/get", legalRolesGet, async (c) =>
     c.json(await getLegalRoleAssignment(c.var.rpc.ctx), 200),
   )
-  .post("/legalRoles/set", legalRolesSet.guard, legalRolesSet.input, async (c) =>
+  .post("/legalRoles/set", purgeShell, legalRolesSet.guard, legalRolesSet.input, async (c) =>
     c.json(await setLegalRoleAssignment(c.var.rpc.ctx, c.req.valid("json")), 200),
   )
   .post(
