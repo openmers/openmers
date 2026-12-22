@@ -1,5 +1,6 @@
+import { COUNTRY_CODES } from "@openmers/contract/countries"
 import { describe, expect, it } from "vitest"
-import { COUNTRY_CODES, countryOptions } from "./countries"
+import { countryOptions } from "./countries"
 
 describe("countryOptions", () => {
   it("covers the ISO 3166-1 alpha-2 list with unique two-letter codes", () => {

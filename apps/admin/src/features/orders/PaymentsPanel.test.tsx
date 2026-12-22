@@ -65,7 +65,9 @@ describe("PaymentsPanel", () => {
         "admin.payments.refundCredit": () => ({ returned: 300 }),
       },
     )
-    await user.click(await screen.findByRole("button", { name: "Refund $60.00" }))
+    await user.click(
+      await screen.findByRole("button", { name: "Refund the remaining $50.00 of $60.00" }),
+    )
     let dialog = within(await screen.findByRole("dialog"))
     const amount = dialog.getByLabelText("Amount (USD)")
     expect(amount).toHaveValue("50.00")
@@ -85,7 +87,11 @@ describe("PaymentsPanel", () => {
     })
     await user.click(dialog.getByRole("button", { name: "Cancel" }))
 
-    await user.click(await screen.findByRole("button", { name: "Refund $4.00 store credit" }))
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Refund the remaining $3.00 of $4.00 store credit",
+      }),
+    )
     dialog = within(await screen.findByRole("dialog"))
     await user.click(dialog.getByRole("button", { name: "Refund" }))
     await waitFor(() =>

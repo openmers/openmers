@@ -167,10 +167,12 @@ const termsLink = legalLinks.find((link) => link.role === "terms")
               <dt class="text-muted-foreground">Subtotal</dt>
               <dd>{checkout.summary.totals.subtotalText}</dd>
             </div>
-            <div class="flex justify-between">
-              <dt class="text-muted-foreground">Discount</dt>
-              <dd>{checkout.summary.totals.discountText}</dd>
-            </div>
+            {checkout.summary.totals.discountMinor > 0 && (
+              <div class="flex justify-between">
+                <dt class="text-muted-foreground">Discount</dt>
+                <dd>−{checkout.summary.totals.discountText}</dd>
+              </div>
+            )}
             <div class="flex justify-between">
               <dt class="text-muted-foreground">Shipping</dt>
               <dd>{checkout.summary.totals.shippingText}</dd>

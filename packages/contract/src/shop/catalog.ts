@@ -97,6 +97,8 @@ export const shopCatalog = {
     z.object({
       code: z.string(),
       name: z.string().nullable(),
+      /** Where the shop ships from; the checkout form starts with it. */
+      country: z.string().nullable(),
       type: z.enum(["b2c", "b2b", "hybrid"]),
       defaultLang: z.string(),
       langs: z.array(z.string()),

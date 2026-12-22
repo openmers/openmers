@@ -9,6 +9,8 @@ export type { ShopClient }
 export type ChannelInfo = {
   code: string
   name?: string | null
+  /** Where the shop ships from (ISO 3166-1 alpha-2). */
+  country?: string | null
   type: "b2c" | "b2b" | "hybrid"
   defaultLang: string
   langs: string[]

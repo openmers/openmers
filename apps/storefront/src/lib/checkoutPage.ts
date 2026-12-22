@@ -138,6 +138,7 @@ async function handleCheckout(
   const errorCode = formError?.code ?? Astro.url.searchParams.get("error")
   const fields: CheckoutFields = info.checkoutFields ?? DEFAULT_CHECKOUT_FIELDS
   const checkout = toCheckoutModel(data.cart, route.lang, companies, storeCredit, fields, company)
+  if (checkout && !checkout.address.country) checkout.address.country = info.country ?? ""
   // Only the address form carries the email/address fields; a failed place/shipping step re-renders
   // the values already saved on the cart instead of blanking them with an order form's fields.
   if (checkout && formError && formError.formData.get("action") === "address") {

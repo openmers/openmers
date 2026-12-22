@@ -70,28 +70,31 @@ describe("admin auth flow", () => {
         ],
       }),
       "admin.setup.create": () => ({ ok: true, adminId: "adm_1" }),
+      "admin.auth.login": () => ({ ok: true }),
     })
     const user = userEvent.setup({ delay: null })
     const { router } = renderApp("/")
 
-    await user.type(await screen.findByLabelText("Name"), "Ada")
+    await user.type(await screen.findByLabelText("Your name"), "Ada")
+    await user.type(screen.getByLabelText("Store name"), "Ada's Shirts")
     await user.type(screen.getByLabelText("Email"), "ada@example.com")
     await user.type(screen.getByLabelText("Password"), "correct-horse")
-    await user.click(screen.getByRole("combobox", { name: "Currency" }))
-    await user.click(await screen.findByRole("option", { name: "TRY" }))
     await user.click(screen.getByRole("combobox", { name: "Language" }))
     await user.click(await screen.findByRole("option", { name: "Türkçe" }))
     await user.click(screen.getByRole("combobox", { name: "Country" }))
     await user.click(await screen.findByRole("option", { name: "Türkiye" }))
+    // the country sets both; either can still be changed
     expect(screen.getByRole("switch", { name: "Prices include tax" })).toBeChecked()
-    await user.click(screen.getByRole("button", { name: "Create admin" }))
+    expect(screen.getByRole("combobox", { name: "Currency" })).toHaveTextContent("TRY")
+    await user.click(screen.getByRole("button", { name: "Create store" }))
 
-    await waitFor(() => expect(router.state.location.pathname).toBe("/login"))
+    await waitFor(() => expect(api.callsTo("admin.auth.login")).toHaveLength(1))
     expect(api.callsTo("admin.setup.create")[0]?.input).toEqual({
       name: "Ada",
       email: "ada@example.com",
       password: "correct-horse",
       store: {
+        name: "Ada's Shirts",
         currency: "TRY",
         lang: "tr",
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,

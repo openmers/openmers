@@ -102,7 +102,11 @@ export function PaymentsPanel({ order }: PaymentsPanelProps) {
                       type="button"
                       size="small"
                       variant="secondary"
-                      aria-label={`Refund ${row.label}`}
+                      aria-label={
+                        row.returned > 0
+                          ? `Refund the remaining ${money(row.target.remaining)} of ${row.label}`
+                          : `Refund ${row.label}`
+                      }
                       onClick={() => setRefund(row.target)}
                     >
                       Refund

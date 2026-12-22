@@ -18,6 +18,8 @@ function isTimeZone(tz: string): boolean {
 
 /** Setup step 2: default channel currency (ISO 4217), language (BCP 47 short) and timezone (IANA). */
 const setupStoreSchema = z.object({
+  /** Shown to shoppers: storefront header, page titles and e-mails. */
+  name: z.string().trim().min(1).max(100).optional(),
   currency: z.string().regex(/^[A-Z]{3}$/),
   lang: z.string().regex(/^[a-z]{2,3}(-[A-Z]{2})?$/),
   timezone: z.string().max(64).refine(isTimeZone, "unknown timezone"),
@@ -31,7 +33,7 @@ const setupStoreSchema = z.object({
 
 /**
  * `admin.setup.create`: first admin (`SuperAdmin`) + setup lock; only open before setup is done.
- * `store` sets the default channel's currency, language and timezone (defaults USD, en, UTC).
+ * `store` sets the default channel's name, currency, language and timezone (defaults USD, en, UTC).
  * The returned id is a `public_id` with the `adm_` prefix.
  */
 export const adminSetupCreate = adminProcedure("public")

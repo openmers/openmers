@@ -1,6 +1,6 @@
 import { contract } from "@openmers/contract"
 import { getCheckoutFields, themeSettingsToCssVars, themeState } from "@openmers/core"
-import { markets } from "@openmers/db"
+import { channelStockLocations, markets, stockLocations } from "@openmers/db"
 import { and, asc, eq } from "drizzle-orm"
 import { Hono } from "hono"
 import type { RpcEnv } from "../../rpc/context"
@@ -16,10 +16,18 @@ export const channelInfoRoute = new Hono<RpcEnv>().get(
   async (c) => {
     const { channel, platform } = c.var.rpc.ctx
     const theme = await themeState(platform, channel.id)
+    const [warehouse] = await platform.db
+      .select({ country: stockLocations.countryCode })
+      .from(channelStockLocations)
+      .innerJoin(stockLocations, eq(stockLocations.id, channelStockLocations.locationId))
+      .where(eq(channelStockLocations.channelId, channel.id))
+      .orderBy(asc(channelStockLocations.priority), asc(stockLocations.id))
+      .limit(1)
     return c.json(
       out({
         code: channel.code,
         name: channel.statementName,
+        country: warehouse?.country ?? null,
         type: channel.type,
         defaultLang: channel.defaultLang,
         langs: [...channel.langs],

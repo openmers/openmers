@@ -80,7 +80,7 @@ const others = languages
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {pickEnabled && <meta name="openmers-admin-origin" content={adminOrigin} />}
-    <title>{title}</title>
+    <title>{siteName && title !== siteName ? `${title} – ${siteName}` : title}</title>
     {description && <meta name="description" content={description} />}
     {robots && <meta name="robots" content={robots} />}
     <meta property="og:title" content={title} />
@@ -109,7 +109,7 @@ const others = languages
     </a>
     <header class="border-b border-border">
       <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-        <a href={buildPath({ lang }, defaultLang)} class="txt-compact-large-plus">Store</a>
+        <a href={buildPath({ lang }, defaultLang)} class="txt-compact-large-plus">{siteName ?? "Store"}</a>
         <div class="flex items-center gap-4">
           <form
             method="get"

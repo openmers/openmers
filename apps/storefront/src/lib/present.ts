@@ -176,7 +176,7 @@ export function toProduct(data: Record<string, unknown>, lang = "en"): ProductMo
         label:
           Object.entries(v.options)
             .map(([option, value]) => valueName(option, value))
-            .join(" / ") || v.sku,
+            .join(" / ") || (view.variants.length > 1 ? v.sku : view.name),
         priceText: amount === null ? NO_PRICE : formatPrice(amount, variantCurrency, lang),
         inStock: v.stock !== "out",
       }

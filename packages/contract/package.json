@@ -6,7 +6,8 @@
   "license": "MIT",
   "exports": {
     ".": "./src/index.ts",
-    "./client": "./src/client/index.ts"
+    "./client": "./src/client/index.ts",
+    "./countries": "./src/shared/countries.ts"
   },
   "dependencies": {
     "hono": "5.0.0",

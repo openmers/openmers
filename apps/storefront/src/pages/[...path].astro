@@ -50,8 +50,8 @@ let postComments: BlogCommentsModel | null = null
 let postCards: PostCardModel[] = []
 let tagHeading: string | null = null
 let nextPagePath: string | undefined
-let title = "Store"
-let description = "Store"
+let title = info.name?.trim() || "Store"
+let description = title
 let alternates: Alternate[] = []
 let canonicalPath: string | undefined
 let cart: CartModel | null = null

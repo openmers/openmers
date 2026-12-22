@@ -178,10 +178,12 @@ const empty = !cart || cart.lines.length === 0
               <dt class="text-muted-foreground">Subtotal</dt>
               <dd>{cart.totals.subtotalText}</dd>
             </div>
-            <div class="flex justify-between">
-              <dt class="text-muted-foreground">Discount</dt>
-              <dd>{cart.totals.discountText}</dd>
-            </div>
+            {cart.totals.discountMinor > 0 && (
+              <div class="flex justify-between">
+                <dt class="text-muted-foreground">Discount</dt>
+                <dd>−{cart.totals.discountText}</dd>
+              </div>
+            )}
             <div class="flex justify-between">
               <dt class="text-muted-foreground">Shipping</dt>
               <dd>{cart.totals.shippingText}</dd>

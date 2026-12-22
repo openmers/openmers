@@ -56,6 +56,7 @@ describe("admin.setup.create store step", () => {
   it("sets the default channel's currency, language, timezone and tax display", async () => {
     const h = harness()
     const store = {
+      name: "Ada's Shirts",
       currency: "TRY",
       lang: "tr",
       timezone: "Europe/Istanbul",
@@ -63,6 +64,7 @@ describe("admin.setup.create store step", () => {
     }
     expect((await h.call({ ...OWNER, store })).status).toBe(200)
     expect(await h.defaultChannel()).toMatchObject({
+      statementName: "Ada's Shirts",
       defaultCurrency: "TRY",
       currencies: ["TRY"],
       defaultLang: "tr",
