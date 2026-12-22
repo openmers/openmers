@@ -3,7 +3,7 @@ import { Hono } from "hono"
 import { hc } from "hono/client"
 import { afterEach, describe, expect, it } from "vitest"
 import type { CommerceConfigSource } from "../../commerce/config"
-import { IYZICO_API_KEY, IYZICO_SECRET_KEY } from "../../commerce/iyzico"
+import { providerSecret } from "../../commerce/providerHandler"
 import type { AppEnv } from "../../http/env"
 import type { RpcApp } from "../../rpc"
 import {
@@ -24,8 +24,7 @@ afterEach(() => {
 const orders = (h: Harness) => h.one<number>("SELECT count(*) FROM orders")
 
 /**
- * Fake iyzico: initialize returns a hosted page, every other call returns `state.detail`. The
- * route must never trust the callback body, so the detail response drives the test.
+ * Fake iyzico: the detail response drives the test, because the callback body is never trusted.
  */
 function installFetch() {
   const real = globalThis.fetch
@@ -50,8 +49,10 @@ function installFetch() {
 
 /** Creates the iyzico method with vault secrets; returns its row id. */
 async function iyzicoMethod(h: Harness): Promise<number> {
-  for (const ref of [IYZICO_API_KEY, IYZICO_SECRET_KEY]) {
-    await setSecret(h.platform, ref, "sandbox-value", h.clock.now, { type: "system" })
+  for (const name of ["apiKey", "secretKey"]) {
+    await setSecret(h.platform, providerSecret("iyzico", name), "sandbox-value", h.clock.now, {
+      type: "system",
+    })
   }
   const owner = await admin(h)
   const cookie = [...owner.jar].map(([key, value]) => `${key}=${value}`).join("; ")

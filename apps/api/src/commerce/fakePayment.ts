@@ -19,6 +19,14 @@ export function registerFakePaymentHandler(
 ): boolean {
   if (!isFakePaymentEnabled(nodeEnv)) return false
   if (PAYMENT_HANDLERS.has(fakePayment.code)) return false
-  registerPaymentHandler({ handler: fakePayment, args: fakePaymentArgs })
+  registerPaymentHandler({
+    handler: fakePayment,
+    args: fakePaymentArgs,
+    form: {
+      label: "Fake (development only)",
+      description: "A local payment page that takes no money.",
+      fields: [{ name: "baseUrl", label: "Shop address", kind: "string" }],
+    },
+  })
   return true
 }

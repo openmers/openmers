@@ -24,8 +24,7 @@ import { fakeExternalTaxPort } from "./commerce/fakeExternalTax"
 import { httpExternalTaxPort } from "./commerce/httpExternalTax"
 import { agentRuntimeFromEnv } from "./features/agent/runtime"
 import { withRequestLog } from "./middleware/requestLog"
-import { emailConfigFromEnv } from "./platform/email"
-import { readEnv } from "./platform/env"
+import { emailFromProcessEnv, readEnv } from "./platform/env"
 import { createNodePlatform } from "./platform/node"
 import { applyPendingMigrations, listMigrationFiles } from "./platform/node/migrate"
 import { createPinnedWebhookFetch } from "./platform/node/pinnedFetch"
@@ -40,7 +39,7 @@ import { createPoller } from "./worker/poller"
 // When OPENMERS_MIGRATIONS_DIR is set, pending migrations are applied before the platform is created
 // (§6.10); the Docker image runs `node dist/server.js` directly, without a separate migration step.
 const env = readEnv()
-const notifyEmail = emailConfigFromEnv(env)
+const notifyEmail = emailFromProcessEnv()
 if (notifyEmail && !env.OPENMERS_PUBLIC_URL) {
   console.warn("OPENMERS_PUBLIC_URL is unset: invite and password e-mails will carry no link")
 }

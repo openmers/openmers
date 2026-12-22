@@ -12,7 +12,6 @@ import {
 import {
   emptyHandlerArgs,
   findHandler,
-  HANDLER_DEFS,
   type HandlerDef,
   type HandlerFieldDef,
   type HandlerForm,
@@ -71,24 +70,26 @@ function FieldInput({
   )
 }
 
-/** Handler type plus its structured argument fields, mirrored from the core handler schemas. */
+/** Handler type plus the argument fields it asks for. */
 export function PaymentHandlerEditor({
+  defs,
   code,
   form,
   disabled,
   error,
   onChange,
 }: {
+  defs: readonly HandlerDef[]
   code: string
   form: HandlerForm
   disabled: boolean
   error?: string
   onChange: (code: string, form: HandlerForm) => void
 }) {
-  const def: HandlerDef | undefined = findHandler(code)
+  const def: HandlerDef | undefined = findHandler(defs, code)
 
   function changeCode(next: string) {
-    const nextDef = findHandler(next)
+    const nextDef = findHandler(defs, next)
     onChange(next, nextDef ? emptyHandlerArgs(nextDef) : form)
   }
 
@@ -107,7 +108,7 @@ export function PaymentHandlerEditor({
                 {code}
               </SelectItem>
             )}
-            {HANDLER_DEFS.map((option) => (
+            {defs.map((option) => (
               <SelectItem key={option.code} value={option.code}>
                 {option.label}
               </SelectItem>
@@ -121,7 +122,7 @@ export function PaymentHandlerEditor({
         </Text>
       ) : (
         <Text size="small" className="text-muted-foreground">
-          This stored handler is not built in; its existing arguments are left unchanged.
+          This stored handler is not installed; its existing arguments are left unchanged.
         </Text>
       )}
       {def ? (

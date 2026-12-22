@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest"
+import { handlers } from "./__testing__/handlers"
 import { findHandler, parseHandlerArgs } from "./paymentHandlers"
 
 describe("parseHandlerArgs", () => {
   it("never turns an empty optional numeric into 0", () => {
-    const def = findHandler("cashOnDelivery")
+    const def = findHandler(handlers, "cashOnDelivery")
     if (!def) throw new Error("cashOnDelivery missing")
     const result = parseHandlerArgs(def, { fee: " " })
     expect(result.error).toBeUndefined()
@@ -11,7 +12,7 @@ describe("parseHandlerArgs", () => {
   })
 
   it("rejects an empty required numeric", () => {
-    const def = findHandler("bankTransfer")
+    const def = findHandler(handlers, "bankTransfer")
     if (!def) throw new Error("bankTransfer missing")
     const result = parseHandlerArgs(def, {
       accountName: "Ada",
@@ -23,7 +24,7 @@ describe("parseHandlerArgs", () => {
   })
 
   it("validates the IBAN shape", () => {
-    const def = findHandler("bankTransfer")
+    const def = findHandler(handlers, "bankTransfer")
     if (!def) throw new Error("bankTransfer missing")
     const result = parseHandlerArgs(def, {
       accountName: "Ada",
@@ -36,7 +37,7 @@ describe("parseHandlerArgs", () => {
 })
 
 it("accepts an IBAN pasted with spaces and lower case", () => {
-  const def = findHandler("bankTransfer")
+  const def = findHandler(handlers, "bankTransfer")
   if (!def) throw new Error("missing handler")
   const { args } = parseHandlerArgs(def, {
     accountName: "Acme",

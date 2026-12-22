@@ -28,8 +28,9 @@ import {
 } from "./platform/cloudflare"
 import { createEdgeCache, type EdgeCacheStorage } from "./platform/cloudflare/edgeCache"
 import { r2Storage } from "./platform/cloudflare/r2"
-import { resendConfigFromEnv } from "./platform/resendEmail"
+import { emailFromEnv } from "./platform/email"
 import type { ServedStorage } from "./platform/storageLinks"
+import { store } from "./store"
 import { readBookmark, withBookmark } from "./worker/bookmark"
 import { createDohResolver } from "./worker/doh"
 import { r2S3Credentials, readWorkerEnv, type WorkerConfig, WorkerConfigError } from "./worker/env"
@@ -61,15 +62,15 @@ export type RequestContext = { waitUntil(promise: Promise<unknown>): void }
 /** The Workers global Cache API shape this entry point reads (`caches.default`). */
 type CachesLike = { default?: EdgeCacheStorage }
 
-const emailConfig = (config: WorkerConfig) =>
-  resendConfigFromEnv(config, (message) => new WorkerConfigError(message))
+const emailConfig = (env: WorkerEnv) =>
+  emailFromEnv(store.email, env, (message) => new WorkerConfigError(message))
 
 function jobHandlers(
   runtime: ReturnType<typeof agentRuntimeFromEnv>,
   commerce: ReturnType<typeof createCommerceConfig>,
   config: WorkerConfig,
+  notify: ReturnType<typeof emailConfig>,
 ): JobHandlers {
-  const notify = emailConfig(config)
   return composeJobHandlers(
     agentEventHandlers(runtime, commerce),
     catalogIndexHandlers,
@@ -165,7 +166,7 @@ async function handleRequest(
       authSecret: config.OPENMERS_AUTH_SECRET,
       publicUrl: config.OPENMERS_PUBLIC_URL,
       externalTax: httpExternalTaxPort(config),
-      notify: emailConfig(config),
+      notify: emailConfig(env),
       edge: cache
         ? {
             cache: createEdgeCache(cache),
@@ -195,10 +196,14 @@ async function tick(kind: "scheduled" | "queue", env: WorkerEnv, now: number): P
     } catch (error) {
       logError(`${kind} agent tick failed`, error)
     }
-    const counters = await runOutboxOnce(platform, jobHandlers(runtime, commerce, config), {
-      now,
-      limit: 20,
-    })
+    const counters = await runOutboxOnce(
+      platform,
+      jobHandlers(runtime, commerce, config, emailConfig(env)),
+      {
+        now,
+        limit: 20,
+      },
+    )
     if (kind === "queue") return
     await runMaintenanceOnce(platform, { now, payments: (await commerce.get(now)).payments })
     console.log("scheduled tick", counters)

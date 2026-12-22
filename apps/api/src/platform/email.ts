@@ -1,31 +1,40 @@
-// Notification e-mail on the Node server: Resend or SMTP, chosen by which variable is set. The Worker
-// reads `resendConfigFromEnv` directly, since SMTP needs Node sockets.
-import { createSmtpEmailProvider } from "@openmers/builtin-email-smtp"
-import { type Env, EnvError } from "./env"
-import { type EmailConfig, resendConfigFromEnv } from "./resendEmail"
+import type { EmailModule, EmailProvider } from "@openmers/core"
 
+export type EmailConfig = { email: EmailProvider; from: string }
+
+const FROM = "OPENMERS_EMAIL_FROM"
+
+/**
+ * Picks the store's e-mail module whose environment variable is set; `undefined` when none is, and
+ * e-mail is then logged as skipped. Half a configuration, or two, is a startup error: `fail` builds
+ * it, and it names variables only, never a value.
+ */
 // shortcut: one sender for all sales channels, per-channel sender with the admin settings screen.
-export function emailConfigFromEnv(
-  env: Pick<Env, "OPENMERS_SMTP_URL" | "OPENMERS_RESEND_API_KEY" | "OPENMERS_EMAIL_FROM">,
+export function emailFromEnv(
+  modules: readonly EmailModule[],
+  env: Readonly<Record<string, unknown>>,
+  fail: (message: string) => Error,
 ): EmailConfig | undefined {
-  const url = env.OPENMERS_SMTP_URL
-  const from = env.OPENMERS_EMAIL_FROM
-  if (url && env.OPENMERS_RESEND_API_KEY) {
-    throw new EnvError("set only one of OPENMERS_RESEND_API_KEY and OPENMERS_SMTP_URL")
+  const read = (name: string) => {
+    const value = env[name]
+    return typeof value === "string" && value !== "" ? value : undefined
   }
-  const resend = resendConfigFromEnv(env, (message) => new EnvError(message))
-  if (resend) return resend
-  if (!url && !from) return undefined
-  if (!url) {
-    throw new EnvError(
-      "OPENMERS_RESEND_API_KEY or OPENMERS_SMTP_URL must be set when OPENMERS_EMAIL_FROM is set",
-    )
+  const names = modules.map((module) => module.env)
+  const chosen = modules.filter((module) => read(module.env))
+  const from = read(FROM)
+  const [module] = chosen
+  if (chosen.length > 1) {
+    throw fail(`set only one of ${chosen.map((m) => m.env).join(" and ")}`)
   }
-  if (!from) throw new EnvError("OPENMERS_EMAIL_FROM must be set when OPENMERS_SMTP_URL is set")
+  if (!module) {
+    if (!from) return undefined
+    throw fail(`${names.join(" or ")} must be set when ${FROM} is set`)
+  }
+  if (!from) throw fail(`${FROM} must be set when ${module.env} is set`)
   try {
-    return { email: createSmtpEmailProvider({ url }), from }
+    return { email: module.create(read(module.env) ?? ""), from }
   } catch {
-    // The parse error may mention the value; startup names the variable only.
-    throw new EnvError("OPENMERS_SMTP_URL is invalid; use smtp:// or smtps:// with a host")
+    // the original error may quote the value
+    throw fail(`${module.env} cannot be used; it needs ${module.expects}`)
   }
 }

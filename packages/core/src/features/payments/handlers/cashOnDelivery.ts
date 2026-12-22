@@ -1,5 +1,6 @@
 import { z } from "zod"
 import type { PaymentHandler } from "../port/paymentHandler"
+import type { HandlerForm } from "../registry/handlerForm"
 import { parseArgs } from "./bankTransfer"
 
 export const cashOnDeliveryArgs = z.object({
@@ -23,4 +24,18 @@ export const cashOnDelivery: PaymentHandler = {
   async verifyWebhook() {
     return null
   },
+}
+
+export const cashOnDeliveryForm: HandlerForm = {
+  label: "Cash on delivery",
+  description: "Paid at the door; the order is confirmed without a payment row.",
+  fields: [
+    {
+      name: "fee",
+      label: "Service fee (minor units)",
+      kind: "optionalInt",
+      min: 0,
+      hint: "Empty means no service fee.",
+    },
+  ],
 }

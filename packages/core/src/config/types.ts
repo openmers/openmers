@@ -1,4 +1,6 @@
 import type { z } from "zod"
+import type { EmailModule } from "../features/notify"
+import type { PaymentHandlerDefinition } from "../features/payments"
 
 /** Entities that may carry custom fields (`04-genisletme/04-ozel-alanlar-ve-metadata.md` §1). */
 export type CustomFieldEntity =
@@ -28,18 +30,18 @@ export type StoreImages = {
  * Runtime settings (store name, payment methods, ...) live in the `settings` table instead.
  */
 export type StoreConfig = {
-  /** In-process modules compiled into the build (`04-genisletme/02-built-in-apps.md`). */
-  readonly builtInApps: readonly unknown[]
-  /** One implementation per strategy point; the strategy registry validates each entry at startup. */
-  readonly strategies: Readonly<Record<string, unknown>>
+  /** Payment modules an admin can choose from, besides bank transfer and cash on delivery. */
+  readonly payments: readonly PaymentHandlerDefinition[]
+  /** E-mail modules this build can send with; the environment picks one. */
+  readonly email: readonly EmailModule[]
   readonly customFields: CustomFields
   readonly images: StoreImages
 }
 
 /** What a store's `store.config.ts` may write: every key is optional and overrides the defaults. */
 export type StoreConfigInput = {
-  readonly builtInApps?: readonly unknown[]
-  readonly strategies?: Readonly<Record<string, unknown>>
+  readonly payments?: readonly PaymentHandlerDefinition[]
+  readonly email?: readonly EmailModule[]
   readonly customFields?: CustomFields
   readonly images?: {
     readonly widths?: readonly number[]

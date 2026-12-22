@@ -1,4 +1,6 @@
 import { z } from "zod"
+import { store } from "../store"
+import { type EmailConfig, emailFromEnv } from "./email"
 
 /**
  * Environment variables are read **only** here (`03-cekirdek/07-yapilandirma` §11): `core` and `db`
@@ -21,12 +23,6 @@ export const envSchema = z.object({
   OPENMERS_ADMIN_DIR: z.string().min(1).optional(),
   /** Storefront build directory (`@astrojs/node` `dist`); unset = the storefront is not served. */
   OPENMERS_STOREFRONT_DIR: z.string().min(1).optional(),
-  /** Resend API key; set together with OPENMERS_EMAIL_FROM, instead of OPENMERS_SMTP_URL. */
-  OPENMERS_RESEND_API_KEY: z.string().min(1).optional(),
-  /** SMTP relay URL (`smtp://` or `smtps://`); set together with OPENMERS_EMAIL_FROM to enable e-mail. */
-  OPENMERS_SMTP_URL: z.string().min(1).optional(),
-  /** Sender address for notification e-mail; set together with one of the two above. */
-  OPENMERS_EMAIL_FROM: z.string().min(1).optional(),
   OPENMERS_KEK: z
     .string()
     .min(32, "OPENMERS_KEK en az 32 karakter olmalı (ör. `openssl rand -base64 32`)")
@@ -76,6 +72,11 @@ export class EnvError extends Error {
     super(message)
     this.name = "EnvError"
   }
+}
+
+/** Notification e-mail; the variables belong to the modules in `store.config.ts`. */
+export function emailFromProcessEnv(): EmailConfig | undefined {
+  return emailFromEnv(store.email, process.env, (message) => new EnvError(message))
 }
 
 /** Validates and returns; if invalid, a single error with details (which variable, what is expected). */

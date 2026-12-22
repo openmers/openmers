@@ -4,6 +4,8 @@ import { STORE_DEFAULTS } from "./defaults"
 import { mergeConfig } from "./mergeConfig"
 import type { StoreConfig } from "./types"
 
+const email = { env: "MAIL_KEY", expects: "a key", create: () => ({ send: async () => ({ providerId: "1" }) }) }
+
 describe("mergeConfig", () => {
   it("an empty store config keeps every default", () => {
     expect(mergeConfig(STORE_DEFAULTS)).toEqual(STORE_DEFAULTS)
@@ -11,27 +13,20 @@ describe("mergeConfig", () => {
 
   it("arrays are replaced, never appended", () => {
     const merged = mergeConfig(STORE_DEFAULTS, {
-      builtInApps: ["loyalty"],
+      email: [email],
       images: { widths: [200, 400] },
     })
-    expect(merged.builtInApps).toEqual(["loyalty"])
+    expect(merged.email).toEqual([email])
     expect(merged.images.widths).toEqual([200, 400])
   })
 
   it("nested objects merge one level: a given key replaces the whole nested value", () => {
     const defaults: StoreConfig = {
       ...STORE_DEFAULTS,
-      strategies: { orderNumber: { width: 6 }, taxLine: { rate: 20 } },
       customFields: { product: { warrantyMonths: z.number() } },
     }
     const merged = mergeConfig(defaults, {
-      strategies: { orderNumber: { width: 4 }, stockLocation: { nearest: true } },
       customFields: { product: { dealerCode: z.string() } },
-    })
-    expect(merged.strategies).toEqual({
-      orderNumber: { width: 4 },
-      taxLine: { rate: 20 },
-      stockLocation: { nearest: true },
     })
     expect(Object.keys(merged.customFields.product ?? {})).toEqual(["dealerCode"])
   })

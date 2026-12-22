@@ -2,6 +2,7 @@ import { Alert, Button, Container, Hint, Input, Label, Switch } from "@openmers/
 import type { FormEvent, ReactNode } from "react"
 import { type ChannelOption, ChannelsField } from "../channels/ChannelsField"
 import { PaymentHandlerEditor } from "./PaymentHandlerEditor"
+import type { HandlerDef } from "./paymentHandlers"
 import type { FieldErrors, PaymentField, PaymentFormValues } from "./paymentsForm"
 
 function FieldError({ name, errors }: { name: PaymentField; errors: FieldErrors }) {
@@ -17,6 +18,7 @@ function FieldError({ name, errors }: { name: PaymentField; errors: FieldErrors 
 /** Controlled payment method fields; the caller validates against the mirrored schemas. */
 export function PaymentMethodForm({
   mode,
+  defs,
   values,
   errors,
   canSave,
@@ -28,6 +30,7 @@ export function PaymentMethodForm({
   children,
 }: {
   mode: "create" | "edit"
+  defs: readonly HandlerDef[]
   values: PaymentFormValues
   errors: FieldErrors
   canSave: boolean
@@ -96,6 +99,7 @@ export function PaymentMethodForm({
         </fieldset>
 
         <PaymentHandlerEditor
+          defs={defs}
           code={values.handlerCode}
           form={values.handler}
           disabled={!canSave}

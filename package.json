@@ -25,6 +25,13 @@
   "engines": {
     "node": ">=22"
   },
+  "dependencies": {
+    "@openmers/builtin-email-resend": "workspace:*",
+    "@openmers/builtin-email-smtp": "workspace:*",
+    "@openmers/builtin-payment-iyzico": "workspace:*",
+    "@openmers/builtin-payment-stripe": "workspace:*",
+    "@openmers/core": "workspace:*"
+  },
   "devDependencies": {
     "@ai-sdk/anthropic": "4.0.102",
     "@ai-sdk/google": "4.0.118",

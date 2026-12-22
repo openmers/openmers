@@ -1,7 +1,6 @@
 import { createHmac } from "node:crypto"
 import type { SecretRef } from "@openmers/core"
-import { IYZICO_API_KEY, IYZICO_SECRET_KEY } from "../../../commerce/iyzico"
-import { STRIPE_SECRETS } from "../../../commerce/stripe"
+import { providerSecret } from "../../../commerce/providerHandler"
 
 /** What a buyer, the provider's dashboard or an outage can do; amounts are minor units. */
 export type ProviderState = {
@@ -60,8 +59,8 @@ export function fakeIyzico(): FakeProvider {
   return {
     code: "iyzico",
     secrets: [
-      [IYZICO_API_KEY, "iyzico-test-key"],
-      [IYZICO_SECRET_KEY, secret],
+      [providerSecret("iyzico", "apiKey"), "iyzico-test-key"],
+      [providerSecret("iyzico", "secretKey"), secret],
     ],
     state,
     fetch(url, init) {
@@ -129,8 +128,8 @@ export function fakeStripe(now: () => number): FakeProvider {
   return {
     code: "stripe",
     secrets: [
-      [STRIPE_SECRETS.secretKey, "sk_test_fake"],
-      [STRIPE_SECRETS.webhookSecret, secret],
+      [providerSecret("stripe", "secretKey"), "sk_test_fake"],
+      [providerSecret("stripe", "webhookSecret"), secret],
     ],
     state,
     fetch(url, init) {

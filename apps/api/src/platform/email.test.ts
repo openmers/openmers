@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest"
-import { emailConfigFromEnv } from "./email"
-import { EnvError } from "./env"
+import { store } from "../store"
+import { emailFromEnv } from "./email"
+
+class EnvError extends Error {}
+
+/** The modules this repository ships in `store.config.ts`: Resend and SMTP. */
+const emailConfigFromEnv = (env: Record<string, string>) =>
+  emailFromEnv(store.email, env, (message) => new EnvError(message))
 
 describe("emailConfigFromEnv", () => {
   it("stays disabled when both variables are empty", () => {

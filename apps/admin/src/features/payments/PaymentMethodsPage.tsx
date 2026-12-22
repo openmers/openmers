@@ -17,10 +17,15 @@ import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { useCursorPages } from "../../lib/useCursorPages"
 import { PaymentMethodChannelsCell } from "./PaymentCells"
-import { handlerLabel } from "./paymentHandlers"
+import { findHandler, usePaymentHandlers } from "./paymentHandlers"
 import type { PaymentMethodListItem } from "./paymentsForm"
 
 export const PAYMENT_METHODS_PAGE_SIZE = 20
+
+function HandlerCell({ code }: { code: string }) {
+  const { data = [] } = usePaymentHandlers()
+  return findHandler(data, code)?.label ?? code
+}
 
 const column = createDataTableColumnHelper<PaymentMethodListItem>()
 const columns = [
@@ -28,7 +33,7 @@ const columns = [
   column.accessor("code", { header: "Code" }),
   column.accessor("handlerCode", {
     header: "Handler",
-    cell: ({ row }) => handlerLabel(row.original.handlerCode),
+    cell: ({ row }) => <HandlerCell code={row.original.handlerCode} />,
   }),
   column.accessor("enabled", {
     header: "Enabled",

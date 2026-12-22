@@ -1,6 +1,6 @@
 // SMTP e-mail provider (Node only): one message per outbox row, a stable Message-ID for retries.
 
-import type { EmailMessage, EmailProvider, EmailSendResult } from "@openmers/core"
+import type { EmailMessage, EmailModule, EmailProvider, EmailSendResult } from "@openmers/core"
 import { createTransport, type SendMailOptions, type SMTPTransportOptions } from "nodemailer"
 import { readSmtpUrl } from "./options"
 
@@ -91,4 +91,11 @@ export function createSmtpEmailProvider({
       return { providerId: messageId }
     },
   }
+}
+
+/** SMTP for `email` in `store.config.ts`; Node only, `workerd.ts` stands in for it on Workers. */
+export const smtp: EmailModule = {
+  env: "OPENMERS_SMTP_URL",
+  expects: "smtp:// or smtps:// with a host",
+  create: (url) => createSmtpEmailProvider({ url }),
 }

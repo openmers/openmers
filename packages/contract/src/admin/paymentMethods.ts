@@ -59,6 +59,46 @@ const paymentMethodDetailSchema = paymentMethodBaseSchema.extend({
 
 const writeResultSchema = z.object({ ok: z.literal(true), code: z.string() })
 
+const handlerFieldSchema = z.object({
+  name: z.string(),
+  label: z.string(),
+  kind: z.enum(["string", "optionalString", "int", "optionalInt", "select"]),
+  options: z.array(z.object({ value: z.string(), label: z.string() })).optional(),
+  min: z.number().optional(),
+  max: z.number().optional(),
+  maxLength: z.number().optional(),
+  pattern: z.string().optional(),
+  patternHint: z.string().optional(),
+  compact: z.boolean().optional(),
+  defaultValue: z.string().optional(),
+  hint: z.string().optional(),
+})
+
+const paymentHandlerSchema = z.object({
+  code: z.string(),
+  label: z.string(),
+  description: z.string(),
+  /** Editable `handlerArgs`. */
+  fields: z.array(handlerFieldSchema),
+  /** Vault credentials, by the names `admin.paymentCredentials` uses; never part of the arguments. */
+  credentials: z
+    .array(z.object({ name: z.string(), label: z.string(), hint: z.string().optional() }))
+    .optional(),
+  /** Set when the provider has to be told where to send its events. */
+  webhookEvents: z.array(z.string()).optional(),
+})
+
+/** `admin.paymentMethods.handlers`: the handlers this build has, with the form each one needs. */
+export const adminPaymentMethodsHandlers = adminProcedure("settings:read")
+  .meta(
+    agentTool({
+      risk: "read",
+      name: "payment_methods_handlers",
+      summary: "List the payment handlers a method can use and the arguments each one takes.",
+    }),
+  )
+  .output(z.array(paymentHandlerSchema))
+
 /** `admin.paymentMethods.list`: cursor-paginated methods linked to the request channel or to none. */
 export const adminPaymentMethodsList = adminProcedure("settings:read")
   .meta(
@@ -133,6 +173,7 @@ export const adminPaymentMethodsSetChannels = adminProcedure("settings:write")
   .output(z.object({ ok: z.literal(true), code: z.string(), channelIds: z.array(z.string()) }))
 
 export const adminPaymentMethods = {
+  handlers: adminPaymentMethodsHandlers,
   list: adminPaymentMethodsList,
   get: adminPaymentMethodsGet,
   create: adminPaymentMethodsCreate,

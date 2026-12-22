@@ -19,3 +19,15 @@ export interface EmailSendResult {
 export interface EmailProvider {
   send(message: EmailMessage): Promise<EmailSendResult>
 }
+
+/**
+ * An e-mail module as listed under `email` in `store.config.ts`. The one whose environment variable
+ * is set does the sending, so the choice is made per deployment and not in code.
+ */
+export type EmailModule = {
+  /** Variable holding the provider key or address, e.g. `OPENMERS_RESEND_API_KEY`. */
+  env: string
+  /** What a usable value looks like; shown when `create` refuses one. Never the value itself. */
+  expects: string
+  create(value: string): EmailProvider
+}

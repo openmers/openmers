@@ -15,8 +15,8 @@ export const DEFAULT_ORDER_NUMBER_FORMAT: OrderNumberFormat = Object.freeze({
 
 /** Market-neutral baseline; a store overrides only the keys it changes. */
 export const STORE_DEFAULTS: StoreConfig = Object.freeze({
-  builtInApps: Object.freeze([]),
-  strategies: Object.freeze({}),
+  payments: Object.freeze([]),
+  email: Object.freeze([]),
   customFields: Object.freeze({}),
   images: Object.freeze({ widths: DEFAULT_IMAGE_WIDTHS }),
 })

@@ -15,7 +15,7 @@ import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
-import { findHandler, type HandlerDef } from "./paymentHandlers"
+import type { HandlerDef } from "./paymentHandlers"
 
 type Credential = NonNullable<HandlerDef["credentials"]>[number]
 
@@ -87,13 +87,13 @@ function CredentialField({
 
 /** Provider keys and the address its payment events go to; nothing for manual methods. */
 export function PaymentCredentials({
-  handlerCode,
+  def,
   methodCode,
 }: {
-  handlerCode: string
+  def: HandlerDef | undefined
   methodCode: string
 }) {
-  const def = findHandler(handlerCode)
+  const handlerCode = def?.code ?? ""
   const { can } = usePermissions()
   const query = useQuery({
     ...rpc.admin.paymentCredentials.get.queryOptions({ input: { handlerCode } }),

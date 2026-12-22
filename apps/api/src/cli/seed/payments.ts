@@ -7,7 +7,8 @@ import {
   type Platform,
   setSecret,
 } from "@openmers/core"
-import { IYZICO_API_KEY, IYZICO_SECRET_KEY, registerIyzicoHandler } from "../../commerce/iyzico"
+import { registerStorePayments } from "../../commerce/config"
+import { providerSecret } from "../../commerce/providerHandler"
 import { SEED } from "./constants"
 
 export type IyzicoSecrets = { apiKey: string; secretKey: string }
@@ -34,7 +35,7 @@ export async function ensurePaymentMethods(
     log(`created payment method ${SEED.bankMethodCode}`)
   }
 
-  registerIyzicoHandler()
+  registerStorePayments()
   if (!(await getPaymentMethod(ctx, SEED.iyzicoMethodCode)) && PAYMENT_HANDLERS.has("iyzico")) {
     await createPaymentMethod(ctx, {
       code: SEED.iyzicoMethodCode,
@@ -60,6 +61,6 @@ async function writeSecrets(
 ): Promise<void> {
   if (!platform.secrets.kek) throw new Error("OPENMERS_KEK is required to store sandbox keys")
   const actor = { type: "system" as const }
-  await setSecret(platform, IYZICO_API_KEY, secrets.apiKey, now, actor)
-  await setSecret(platform, IYZICO_SECRET_KEY, secrets.secretKey, now, actor)
+  await setSecret(platform, providerSecret("iyzico", "apiKey"), secrets.apiKey, now, actor)
+  await setSecret(platform, providerSecret("iyzico", "secretKey"), secrets.secretKey, now, actor)
 }

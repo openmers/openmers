@@ -1,12 +1,20 @@
 import type { z } from "zod"
-import { bankTransfer, bankTransferArgs } from "../handlers/bankTransfer"
-import { cashOnDelivery, cashOnDeliveryArgs } from "../handlers/cashOnDelivery"
-import type { PaymentHandler } from "../port/paymentHandler"
+import { bankTransfer, bankTransferArgs, bankTransferForm } from "../handlers/bankTransfer"
+import { cashOnDelivery, cashOnDeliveryArgs, cashOnDeliveryForm } from "../handlers/cashOnDelivery"
+import type { HandlerArgs, PaymentHandler } from "../port/paymentHandler"
+import type { HandlerForm } from "./handlerForm"
 
-/** A built-in payment handler plus the Zod schema of its (secret-free) `handler_args`. */
+/**
+ * Everything a payment module gives the store: the handler, the Zod schema of its (secret-free)
+ * `handler_args` and how the admin shows it. A store lists modules under `payments` in
+ * `store.config.ts`.
+ */
 export type PaymentHandlerDefinition = {
   handler: PaymentHandler
   args: z.ZodType
+  form: HandlerForm
+  /** Arguments only the host knows, built from the shop's public origin (no trailing slash). */
+  hostArgs?: (publicUrl: string) => HandlerArgs
 }
 
 /** A built-in eligibility checker plus the Zod schema of its (secret-free) `checker_args`. */
@@ -16,8 +24,8 @@ export type PaymentCheckerDefinition = {
 
 const handlers = new Map<string, PaymentHandlerDefinition>(
   [
-    { handler: bankTransfer, args: bankTransferArgs },
-    { handler: cashOnDelivery, args: cashOnDeliveryArgs },
+    { handler: bankTransfer, args: bankTransferArgs, form: bankTransferForm },
+    { handler: cashOnDelivery, args: cashOnDeliveryArgs, form: cashOnDeliveryForm },
   ].map((def) => [def.handler.code, def] as const),
 )
 

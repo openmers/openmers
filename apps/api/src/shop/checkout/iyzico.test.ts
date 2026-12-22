@@ -1,7 +1,7 @@
 import { setSecret } from "@openmers/core"
 import { hc } from "hono/client"
 import { afterEach, describe, expect, it } from "vitest"
-import { IYZICO_API_KEY, IYZICO_SECRET_KEY } from "../../commerce/iyzico"
+import { providerSecret } from "../../commerce/providerHandler"
 import type { RpcApp } from "../../rpc"
 import { admin, commerceHarness, HOST } from "./testHarness"
 
@@ -22,8 +22,10 @@ afterEach(() => {
 /** Creates the iyzico method and a shopper with one line; `answer` stubs the provider. */
 async function iyzicoCheckout(answer: () => Response) {
   const h = await commerceHarness(closers)
-  for (const ref of [IYZICO_API_KEY, IYZICO_SECRET_KEY]) {
-    await setSecret(h.platform, ref, "sandbox-value", h.clock.now, { type: "system" })
+  for (const name of ["apiKey", "secretKey"]) {
+    await setSecret(h.platform, providerSecret("iyzico", name), "sandbox-value", h.clock.now, {
+      type: "system",
+    })
   }
   const owner = await admin(h)
   const created = await paymentMethods(h, owner.jar).create.$post({

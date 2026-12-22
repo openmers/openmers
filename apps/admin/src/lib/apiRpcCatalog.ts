@@ -117,6 +117,7 @@ export const catalogRpc = {
   },
   paymentMethods: {
     key: () => [["admin", "paymentMethods"]],
+    handlers: procedure(["admin", "paymentMethods", "handlers"], paymentMethods.handlers),
     list: procedure(["admin", "paymentMethods", "list"], paymentMethods.list),
     get: procedure(["admin", "paymentMethods", "get"], paymentMethods.get),
     create: procedure(["admin", "paymentMethods", "create"], paymentMethods.create),

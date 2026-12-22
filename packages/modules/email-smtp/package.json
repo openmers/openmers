@@ -5,7 +5,10 @@
   "type": "module",
   "license": "MIT",
   "exports": {
-    ".": "./src/index.ts"
+    ".": {
+      "workerd": "./src/workerd.ts",
+      "default": "./src/index.ts"
+    }
   },
   "dependencies": {
     "@openmers/core": "workspace:*",

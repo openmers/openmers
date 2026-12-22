@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it } from "vitest"
-import { STRIPE_SECRETS } from "../../commerce/stripe"
 import { admin, commerceHarness, HOST } from "../../shop/checkout/testHarness"
 
 const closers: (() => void)[] = []
@@ -34,8 +33,8 @@ describe("admin payment credentials", () => {
     expect(
       h.one<number>("SELECT count(*) FROM audit_log WHERE instr(coalesce(after, ''), ?)", VALUE),
     ).toBe(0)
-    expect(STRIPE_SECRETS.secretKey.key).toBe(
-      h.one<string>("SELECT key FROM secrets WHERE scope = 'global'"),
+    expect(h.one<string>("SELECT key FROM secrets WHERE scope = 'global'")).toBe(
+      "payment.stripe.secret_key",
     )
   })
 

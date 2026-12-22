@@ -10,6 +10,7 @@ import { usePageTitle } from "../shell/usePageTitle"
 import { PaymentCredentials } from "./PaymentCredentials"
 import { PaymentMethodDelete } from "./PaymentMethodDelete"
 import { PaymentMethodForm } from "./PaymentMethodForm"
+import { findHandler, type HandlerDef, usePaymentHandlers } from "./paymentHandlers"
 import {
   buildUpdate,
   type FieldErrors,
@@ -23,18 +24,20 @@ type Submit = { input: UpdateInput; channelIds?: string[] }
 
 export function PaymentMethodEdit({ code }: { code: string }) {
   const query = useQuery(rpc.admin.paymentMethods.get.queryOptions({ input: { code } }))
-  if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-48 w-full" />
-  return <EditForm key={query.data.code} method={query.data} />
+  const handlers = usePaymentHandlers()
+  const error = query.error ?? handlers.error
+  if (error) return <Alert variant="error">{toApiError(error).message}</Alert>
+  if (!query.data || !handlers.data) return <Skeleton className="h-48 w-full" />
+  return <EditForm key={query.data.code} method={query.data} defs={handlers.data} />
 }
 
 /** Edits against `base`; `setChannels` runs only when the channel set changed. */
-function EditForm({ method }: { method: PaymentMethodDetail }) {
+function EditForm({ method, defs }: { method: PaymentMethodDetail; defs: readonly HandlerDef[] }) {
   const queryClient = useQueryClient()
   const { can } = usePermissions()
   const canSave = can("settings:write")
   const [base, setBase] = useState(method)
-  const [values, setValues] = useState<PaymentFormValues>(() => toValues(method))
+  const [values, setValues] = useState<PaymentFormValues>(() => toValues(method, defs))
   const [errors, setErrors] = useState<FieldErrors>({})
   usePageTitle(base.name)
   const canReadChannels = can("channels:read")
@@ -63,7 +66,7 @@ function EditForm({ method }: { method: PaymentMethodDetail }) {
   })
 
   function submit() {
-    const { input, errors: found } = buildUpdate(base, values)
+    const { input, errors: found } = buildUpdate(base, values, defs)
     setErrors(found)
     if (Object.keys(found).length > 0) return
     const changed = channelOptions ? !sameChannels(values.channelIds, base.channelIds) : false
@@ -78,6 +81,7 @@ function EditForm({ method }: { method: PaymentMethodDetail }) {
       </Container>
       <PaymentMethodForm
         mode="edit"
+        defs={defs}
         values={values}
         errors={errors}
         canSave={canSave}
@@ -86,7 +90,7 @@ function EditForm({ method }: { method: PaymentMethodDetail }) {
         onSubmit={submit}
         channels={channelOptions}
       />
-      <PaymentCredentials handlerCode={values.handlerCode} methodCode={method.code} />
+      <PaymentCredentials def={findHandler(defs, values.handlerCode)} methodCode={method.code} />
     </PageContainer>
   )
 }

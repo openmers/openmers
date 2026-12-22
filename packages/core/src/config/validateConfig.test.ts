@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest"
 import { z } from "zod"
+import { bankTransfer, bankTransferArgs } from "../features/payments"
 import { STORE_DEFAULTS } from "./defaults"
 import { mergeConfig } from "./mergeConfig"
 import { StoreConfigError, validateConfig } from "./validateConfig"
 
+const payment = {
+  handler: { ...bankTransfer, code: "wire" },
+  args: bankTransferArgs,
+  form: { label: "Wire", description: "", fields: [] },
+}
 const valid = mergeConfig(STORE_DEFAULTS, {})
 const badPath = (config: unknown): string =>
   (() => {
@@ -19,8 +25,7 @@ describe("validateConfig", () => {
   it("accepts the merged defaults and a normal store config", () => {
     expect(validateConfig(valid)).toEqual(valid)
     const store = mergeConfig(STORE_DEFAULTS, {
-      builtInApps: [{ id: "loyalty" }],
-      strategies: { orderNumber: () => "2026-000001" },
+      payments: [payment],
       customFields: { product: { warrantyMonths: z.number().int() } },
       images: { widths: [320, 640] },
     })
@@ -38,8 +43,8 @@ describe("validateConfig", () => {
   })
 
   it("rejects an unknown top-level key (a typo must not pass silently)", () => {
-    const config = { ...valid, builtinApps: [] }
-    expect(badPath(config)).toBe("builtinApps")
+    const config = { ...valid, payment: [] }
+    expect(badPath(config)).toBe("payment")
   })
 
   it("rejects a custom field that is not a Zod schema", () => {
@@ -50,8 +55,9 @@ describe("validateConfig", () => {
     expect(() => validateConfig(config)).toThrow(/customFields\.product\.warrantyMonths/)
   })
 
-  it("rejects a non-object strategies map", () => {
-    const config = { ...valid, strategies: [] }
-    expect(badPath(config)).toBe("strategies")
+  it("rejects what is not a module, and two payment modules with one code", () => {
+    expect(badPath({ ...valid, payments: [undefined] })).toBe("payments.0")
+    expect(badPath({ ...valid, payments: [payment, payment] })).toBe("payments")
+    expect(badPath({ ...valid, email: [{ create: () => null }] })).toBe("email.0")
   })
 })

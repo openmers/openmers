@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { me, mockApi } from "../../test/http"
 import { renderApp } from "../../test/renderApp"
+import { handlers as handlerDefs } from "./__testing__/handlers"
 import { PAYMENT_METHODS_PAGE_SIZE } from "./PaymentMethodsPage"
 
 afterEach(() => vi.unstubAllGlobals())
@@ -36,6 +37,7 @@ function list(input: unknown) {
 function handlers(permissions: string[]) {
   return {
     "admin.me": me(permissions),
+    "admin.paymentMethods.handlers": () => handlerDefs,
     "admin.paymentMethods.list": list,
     "admin.paymentMethods.get": (input: unknown) => detail((input as { code: string }).code),
     "admin.channels.list": () => [

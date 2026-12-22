@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { $channel } from "../../lib/channel"
 import { ApiFail, me, mockApi } from "../../test/http"
 import { renderApp } from "../../test/renderApp"
+import { handlers as handlerDefs } from "./__testing__/handlers"
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -46,6 +47,7 @@ const WRITE = ["settings:read", "settings:write", "channels:read"]
 function openCreate(handlers: Record<string, (input: unknown) => unknown>) {
   const api = mockApi({
     "admin.me": me(WRITE),
+    "admin.paymentMethods.handlers": () => handlerDefs,
     "admin.channels.list": channels,
     ...handlers,
   })
@@ -56,6 +58,7 @@ function openCreate(handlers: Record<string, (input: unknown) => unknown>) {
 function openEdit(permissions: string[], handlers: Record<string, (input: unknown) => unknown>) {
   const api = mockApi({
     "admin.me": me(permissions),
+    "admin.paymentMethods.handlers": () => handlerDefs,
     "admin.channels.list": channels,
     ...handlers,
   })
@@ -110,6 +113,7 @@ describe("PaymentMethodCreate", () => {
   it("shows an error and disables Create when the channels query fails", async () => {
     mockApi({
       "admin.me": me(WRITE),
+      "admin.paymentMethods.handlers": () => handlerDefs,
       "admin.channels.list": () => {
         throw new ApiFail("FORBIDDEN", 403)
       },
@@ -195,7 +199,7 @@ describe("PaymentMethodEdit", () => {
       "admin.paymentMethods.update": () => ({ ok: true, code: "bankTransfer" }),
     })
 
-    expect(await screen.findByText(/not built in/)).toBeInTheDocument()
+    expect(await screen.findByText(/not installed/)).toBeInTheDocument()
     expect(screen.queryByLabelText("API key")).not.toBeInTheDocument()
     await user.click(await screen.findByRole("button", { name: "Save" }))
 

@@ -1,4 +1,6 @@
 import { z } from "zod"
+import type { EmailModule } from "../features/notify"
+import type { PaymentHandlerDefinition } from "../features/payments"
 import type { StoreConfig } from "./types"
 
 const isZodSchema = (value: unknown): boolean =>
@@ -7,11 +9,28 @@ const isZodSchema = (value: unknown): boolean =>
   "safeParse" in value &&
   typeof value.safeParse === "function"
 
+const isPaymentModule = (value: unknown): boolean => {
+  const module = value as Partial<PaymentHandlerDefinition> | null | undefined
+  return (
+    typeof module?.handler?.code === "string" && isZodSchema(module.args) && module.form != null
+  )
+}
+
+const isEmailModule = (value: unknown): boolean => {
+  const module = value as Partial<EmailModule> | null | undefined
+  return typeof module?.env === "string" && typeof module.create === "function"
+}
+
 const customFieldDefinitions = z.record(z.string(), z.custom<z.ZodType>(isZodSchema))
 
 const storeConfigSchema = z.strictObject({
-  builtInApps: z.array(z.unknown()),
-  strategies: z.record(z.string(), z.unknown()),
+  payments: z
+    .array(z.custom<PaymentHandlerDefinition>(isPaymentModule, "not a payment module"))
+    .refine(
+      (modules) => new Set(modules.map((m) => m.handler.code)).size === modules.length,
+      "two payment modules share a code",
+    ),
+  email: z.array(z.custom<EmailModule>(isEmailModule, "not an e-mail module")),
   customFields: z.partialRecord(
     z.enum([
       "product",

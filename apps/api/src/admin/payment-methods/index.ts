@@ -4,14 +4,16 @@ import {
   deletePaymentMethod,
   getPaymentMethod,
   listPaymentMethods,
+  PAYMENT_HANDLERS,
   setPaymentMethodChannels,
   updatePaymentMethod,
 } from "@openmers/core"
 import { Hono } from "hono"
-import { fromContract } from "../../rpc/adminRoute"
+import { fromContract, guardOf } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
 import { assertRecordAccess } from "../accessScope"
 
+const handlers = guardOf(contract.admin.paymentMethods.handlers)
 const list = fromContract(contract.admin.paymentMethods.list)
 const get = fromContract(contract.admin.paymentMethods.get)
 const create = fromContract(contract.admin.paymentMethods.create)
@@ -21,6 +23,12 @@ const setChannels = fromContract(contract.admin.paymentMethods.setChannels)
 
 /** Admin payment methods (`/rpc/admin/paymentMethods/*`): thin handlers over `core`. */
 export const paymentMethodsRoutes = new Hono<RpcEnv>()
+  .post("/handlers", handlers, (c) =>
+    c.json(
+      [...PAYMENT_HANDLERS.values()].map(({ handler, form }) => ({ code: handler.code, ...form })),
+      200,
+    ),
+  )
   .post("/list", list.guard, list.input, async (c) =>
     c.json(await listPaymentMethods(c.var.rpc.ctx, c.req.valid("json")), 200),
   )

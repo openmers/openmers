@@ -11,17 +11,19 @@ import {
   loadShippingMethods,
   loadTaxConfig,
   orderSessionPriceLists,
+  PAYMENT_HANDLERS,
   type PaymentHandler,
   type PaymentRegistry,
   type Platform,
+  registerPaymentHandler,
   type ShippingMethod,
   sqlStatement,
   type TaxConfig,
 } from "@openmers/core"
 import { sql } from "drizzle-orm"
+import { store } from "../store"
 import { isFakePaymentEnabled, registerFakePaymentHandler } from "./fakePayment"
-import { createIyzicoHandler, registerIyzicoHandler } from "./iyzico"
-import { createStripeHandler, registerStripeHandler } from "./stripe"
+import { bindProvider } from "./providerHandler"
 
 type PriceListRow = { id: number; publicId: string; channelId: number; type: string }
 
@@ -46,6 +48,13 @@ export type CommerceConfigSource = {
 export const BUILT_IN_PAYMENT_HANDLERS: Readonly<Record<string, PaymentHandler>> = {
   bankTransfer,
   cashOnDelivery,
+}
+
+/** Makes admin writes accept the store's payment modules; safe to call more than once. */
+export function registerStorePayments(): void {
+  for (const module of store.payments) {
+    if (!PAYMENT_HANDLERS.has(module.handler.code)) registerPaymentHandler(module)
+  }
 }
 
 async function load(
@@ -90,15 +99,17 @@ export function createCommerceConfig(opts: {
   /** External tax service; none by default. */
   externalTax?: ExternalTaxPort
 }): CommerceConfigSource {
-  // Provider modules are wired here: admin writes validate the code, the registry offers it.
-  registerIyzicoHandler()
-  registerStripeHandler()
+  registerStorePayments()
   // Development only: the unsigned fake handler is never offered (or registered) in production.
   registerFakePaymentHandler()
   const handlers = {
     ...BUILT_IN_PAYMENT_HANDLERS,
-    iyzico: createIyzicoHandler(opts.platform, opts.publicUrl),
-    stripe: createStripeHandler(opts.platform, opts.publicUrl),
+    ...Object.fromEntries(
+      store.payments.map((module) => [
+        module.handler.code,
+        bindProvider(opts.platform, module, opts.publicUrl),
+      ]),
+    ),
     ...(isFakePaymentEnabled() ? { fake: fakePayment } : {}),
     ...opts.handlers,
   }

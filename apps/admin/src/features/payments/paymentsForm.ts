@@ -2,6 +2,7 @@ import type { ContractClient, contract } from "@openmers/contract"
 import {
   emptyHandlerArgs,
   findHandler,
+  type HandlerDef,
   type HandlerForm,
   handlerToForm,
   parseHandlerArgs,
@@ -29,27 +30,33 @@ export type PaymentFormValues = {
 export type PaymentField = "code" | "name" | "position" | "handler" | "channelIds"
 export type FieldErrors = Partial<Record<PaymentField | "form", string>>
 
-const defaultHandler = findHandler("bankTransfer")
+const DEFAULT_HANDLER = "bankTransfer"
 
 /** A new method starts disabled; the user has to enable it explicitly. */
-export const emptyPayment: PaymentFormValues = {
-  code: "",
-  name: "",
-  position: "",
-  enabled: false,
-  handlerCode: "bankTransfer",
-  handler: defaultHandler ? emptyHandlerArgs(defaultHandler) : {},
-  channelIds: [],
+export function emptyPayment(defs: readonly HandlerDef[]): PaymentFormValues {
+  const def = findHandler(defs, DEFAULT_HANDLER)
+  return {
+    code: "",
+    name: "",
+    position: "",
+    enabled: false,
+    handlerCode: DEFAULT_HANDLER,
+    handler: def ? emptyHandlerArgs(def) : {},
+    channelIds: [],
+  }
 }
 
-export function toValues(method: PaymentMethodDetail): PaymentFormValues {
+export function toValues(
+  method: PaymentMethodDetail,
+  defs: readonly HandlerDef[],
+): PaymentFormValues {
   return {
     code: method.code,
     name: method.name,
     position: String(method.position),
     enabled: method.enabled,
     handlerCode: method.handlerCode,
-    handler: handlerToForm(method.handlerCode, method.handlerArgs),
+    handler: handlerToForm(findHandler(defs, method.handlerCode), method.handlerArgs),
     channelIds: [...method.channelIds],
   }
 }
@@ -81,9 +88,9 @@ function validate(values: PaymentFormValues, isCreate: boolean, errors: FieldErr
 /** Parses the selected handler; an unknown stored code is left out of the patch by the caller. */
 function handlerArgs(
   values: PaymentFormValues,
+  def: HandlerDef | undefined,
   errors: FieldErrors,
 ): { known: boolean; args: Record<string, unknown> } {
-  const def = findHandler(values.handlerCode)
   if (!def) return { known: false, args: {} }
   const parsed = parseHandlerArgs(def, values.handler)
   if (parsed.error) errors.handler = parsed.error
@@ -100,13 +107,16 @@ function basePatch(values: PaymentFormValues) {
 }
 
 /** Builds and validates a create payload; checker fields are intentionally never sent. */
-export function buildCreate(values: PaymentFormValues): {
+export function buildCreate(
+  values: PaymentFormValues,
+  defs: readonly HandlerDef[],
+): {
   input: CreateInput
   errors: FieldErrors
 } {
   const errors: FieldErrors = {}
   validate(values, true, errors)
-  const handler = handlerArgs(values, errors)
+  const handler = handlerArgs(values, findHandler(defs, values.handlerCode), errors)
   if (!handler.known) errors.handler = "Choose a handler."
   const position = parsePosition(values.position).value
   return {
@@ -123,17 +133,18 @@ export function buildCreate(values: PaymentFormValues): {
 }
 
 /**
- * Builds and validates an update patch. A stored handler code that is not a built-in keeps its
+ * Builds and validates an update patch. A stored handler code that is not installed keeps its
  * handler and arguments untouched (neither is sent), and checker fields are never sent.
  */
 export function buildUpdate(
   base: PaymentMethodDetail,
   values: PaymentFormValues,
+  defs: readonly HandlerDef[],
 ): { input: UpdateInput; errors: FieldErrors } {
   const errors: FieldErrors = {}
   validate(values, false, errors)
-  const handler = handlerArgs(values, errors)
-  const def = findHandler(values.handlerCode)
+  const def = findHandler(defs, values.handlerCode)
+  const handler = handlerArgs(values, def, errors)
   // settings this form does not show survive an edit; the shown ones may have been cleared
   const hidden =
     def && values.handlerCode === base.handlerCode

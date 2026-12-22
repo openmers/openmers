@@ -86,6 +86,12 @@ export {
 } from "./refunds/returnRefund"
 export { type SyncRefundInput, syncRefund } from "./refunds/syncRefund"
 export {
+  type HandlerCredential,
+  type HandlerField,
+  type HandlerForm,
+  modeField,
+} from "./registry/handlerForm"
+export {
   PAYMENT_CHECKERS,
   PAYMENT_HANDLERS,
   type PaymentCheckerDefinition,

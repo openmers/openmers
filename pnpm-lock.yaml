@@ -7,6 +7,22 @@ settings:
 importers:
 
   .:
+    dependencies:
+      '@openmers/builtin-email-resend':
+        specifier: workspace:*
+        version: link:packages/modules/email-resend
+      '@openmers/builtin-email-smtp':
+        specifier: workspace:*
+        version: link:packages/modules/email-smtp
+      '@openmers/builtin-payment-iyzico':
+        specifier: workspace:*
+        version: link:packages/modules/payment-iyzico
+      '@openmers/builtin-payment-stripe':
+        specifier: workspace:*
+        version: link:packages/modules/payment-stripe
+      '@openmers/core':
+        specifier: workspace:*
+        version: link:packages/core
     devDependencies:
       '@ai-sdk/anthropic':
         specifier: 4.0.102
@@ -162,18 +178,6 @@ importers:
       '@hono/zod-validator':
         specifier: 0.9.1
         version: 0.9.1(hono@5.0.0)(zod@4.6.7)
-      '@openmers/builtin-email-resend':
-        specifier: workspace:*
-        version: link:../../packages/modules/email-resend
-      '@openmers/builtin-email-smtp':
-        specifier: workspace:*
-        version: link:../../packages/modules/email-smtp
-      '@openmers/builtin-payment-iyzico':
-        specifier: workspace:*
-        version: link:../../packages/modules/payment-iyzico
-      '@openmers/builtin-payment-stripe':
-        specifier: workspace:*
-        version: link:../../packages/modules/payment-stripe
       '@openmers/contract':
         specifier: workspace:*
         version: link:../../packages/contract

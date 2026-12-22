@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { $channel } from "../../lib/channel"
 import { me, mockApi } from "../../test/http"
 import { renderApp } from "../../test/renderApp"
+import { handlers as handlerDefs } from "./__testing__/handlers"
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -29,6 +30,7 @@ const stripe = {
 function open(vaultReady = true) {
   const api = mockApi({
     "admin.me": me(["settings:read", "settings:write"]),
+    "admin.paymentMethods.handlers": () => handlerDefs,
     "admin.paymentMethods.get": () => stripe,
     "admin.paymentMethods.update": () => ({ ok: true, code: "card" }),
     "admin.paymentCredentials.get": () => ({

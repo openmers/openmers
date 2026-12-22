@@ -1,6 +1,6 @@
 // Resend e-mail provider: plain `fetch`, so it runs on Node and on Workers alike.
 
-import type { EmailMessage, EmailProvider, EmailSendResult } from "@openmers/core"
+import type { EmailMessage, EmailModule, EmailProvider, EmailSendResult } from "@openmers/core"
 
 const DEFAULT_BASE_URL = "https://api.resend.com"
 const TIMEOUT_MS = 10_000
@@ -49,4 +49,11 @@ export function createResendEmailProvider(options: ResendEmailOptions): EmailPro
       )
     },
   }
+}
+
+/** Resend for `email` in `store.config.ts`; works on both targets. */
+export const resend: EmailModule = {
+  env: "OPENMERS_RESEND_API_KEY",
+  expects: "a Resend API key",
+  create: (apiKey) => createResendEmailProvider({ apiKey }),
 }

@@ -1,165 +1,38 @@
-// Mirrors the built-in handler argument schemas in
-// `packages/core/src/features/payments/handlers/` for the admin form. The admin bundle must not
-// import core; the API still validates every argument against the real schema. Secret-bearing
-// fields are intentionally not mirrored, so the form never asks for or sends them.
+import type { ContractClient, contract } from "@openmers/contract"
+import { useQuery } from "@tanstack/react-query"
+import { rpc } from "../../lib/api"
 
+/** Handlers come from the server, since a store decides at build time which payment modules it has. */
+export type HandlerDef = Awaited<
+  ReturnType<ContractClient<typeof contract>["admin"]["paymentMethods"]["handlers"]>
+>[number]
+export type HandlerFieldDef = HandlerDef["fields"][number]
 export type HandlerForm = Record<string, string>
 
-export type HandlerFieldDef = {
-  name: string
-  label: string
-  kind: "string" | "optionalString" | "int" | "optionalInt" | "select"
-  options?: { value: string; label: string }[]
-  min?: number
-  max?: number
-  maxLength?: number
-  pattern?: RegExp
-  patternHint?: string
-  /** Strip spaces and upper-case before validating. */
-  compact?: boolean
-  defaultValue?: string
-  hint?: string
+/** `data` is `undefined` until loaded; the list only changes with a deploy. */
+export function usePaymentHandlers() {
+  return useQuery({
+    ...rpc.admin.paymentMethods.handlers.queryOptions(),
+    staleTime: Number.POSITIVE_INFINITY,
+  })
 }
 
-export type HandlerDef = {
-  code: string
-  label: string
-  description: string
-  fields: HandlerFieldDef[]
-  /** Vault credentials, by the names `admin.paymentCredentials` uses; never part of the arguments. */
-  credentials?: { name: string; label: string; hint?: string }[]
-  /** The provider has to be told where to send its payment events. */
-  webhookEvents?: string[]
+export function findHandler(defs: readonly HandlerDef[], code: string): HandlerDef | undefined {
+  return defs.find((def) => def.code === code)
 }
 
-const bankTransfer: HandlerDef = {
-  code: "bankTransfer",
-  label: "Bank transfer",
-  description: "Manual transfer; the admin matches incoming payments by reference.",
-  fields: [
-    { name: "accountName", label: "Account name", kind: "string", maxLength: 140 },
-    {
-      name: "iban",
-      label: "IBAN",
-      kind: "string",
-      compact: true,
-      maxLength: 34,
-      pattern: /^[A-Z]{2}[0-9]{2}[A-Z0-9]{10,30}$/,
-      patternHint: "Two country letters, two check digits and 10–30 alphanumeric characters.",
-    },
-    { name: "bankName", label: "Bank name", kind: "optionalString", maxLength: 140 },
-    {
-      name: "expiresInHours",
-      label: "Reservation expires in hours",
-      kind: "int",
-      min: 1,
-      max: 720,
-      defaultValue: "72",
-    },
-  ],
-}
-
-const cashOnDelivery: HandlerDef = {
-  code: "cashOnDelivery",
-  label: "Cash on delivery",
-  description: "Paid at the door; the order is confirmed without a payment row.",
-  fields: [
-    {
-      name: "fee",
-      label: "Service fee (minor units)",
-      kind: "optionalInt",
-      min: 0,
-      hint: "Empty means no service fee.",
-    },
-  ],
-}
-
-const mode: HandlerFieldDef = {
-  name: "mode",
-  label: "Mode",
-  kind: "select",
-  defaultValue: "sandbox",
-  options: [
-    { value: "sandbox", label: "Test" },
-    { value: "live", label: "Live" },
-  ],
-  hint: "Test takes no real money. The keys must belong to the same mode.",
-}
-
-const stripe: HandlerDef = {
-  code: "stripe",
-  label: "Stripe",
-  description: "Card and wallet payments on Stripe's own payment page.",
-  fields: [
-    mode,
-    {
-      name: "capture",
-      label: "Charge the card",
-      kind: "select",
-      defaultValue: "automatic",
-      options: [
-        { value: "automatic", label: "When the order is placed" },
-        { value: "manual", label: "Later, from the order page" },
-      ],
-    },
-  ],
-  credentials: [
-    { name: "secretKey", label: "Secret key", hint: "Starts with sk_test_ or sk_live_." },
-    { name: "webhookSecret", label: "Webhook signing secret", hint: "Starts with whsec_." },
-  ],
-  webhookEvents: [
-    "checkout.session.completed",
-    "checkout.session.async_payment_succeeded",
-    "checkout.session.async_payment_failed",
-    "checkout.session.expired",
-    "charge.refunded",
-  ],
-}
-
-const iyzico: HandlerDef = {
-  code: "iyzico",
-  label: "iyzico",
-  description: "Card payments on iyzico's own payment page.",
-  fields: [
-    mode,
-    {
-      name: "locale",
-      label: "Payment page language",
-      kind: "select",
-      defaultValue: "tr",
-      options: [
-        { value: "tr", label: "Turkish" },
-        { value: "en", label: "English" },
-      ],
-    },
-  ],
-  credentials: [
-    { name: "apiKey", label: "API key" },
-    { name: "secretKey", label: "Secret key" },
-  ],
-  webhookEvents: [],
-}
-
-export const HANDLER_DEFS: HandlerDef[] = [bankTransfer, cashOnDelivery, stripe, iyzico]
-
-export function findHandler(code: string): HandlerDef | undefined {
-  return HANDLER_DEFS.find((def) => def.code === code)
-}
-
-export function handlerLabel(code: string): string {
-  return findHandler(code)?.label ?? code
-}
-
-/** A fresh argument set with the schema defaults; secrets are never part of the mirror. */
+/** A fresh argument set with the schema defaults; credentials are never part of it. */
 export function emptyHandlerArgs(def: HandlerDef): HandlerForm {
   const form: HandlerForm = {}
   for (const field of def.fields) form[field.name] = field.defaultValue ?? ""
   return form
 }
 
-/** Stored `handlerArgs` → editable values; unknown keys are ignored (the mirror owns the shape). */
-export function handlerToForm(code: string, args: Record<string, unknown>): HandlerForm {
-  const def = findHandler(code)
+/** Stored `handlerArgs` → editable values; keys the form does not show are ignored. */
+export function handlerToForm(
+  def: HandlerDef | undefined,
+  args: Record<string, unknown>,
+): HandlerForm {
   if (!def) return {}
   const form: HandlerForm = {}
   for (const field of def.fields) {
@@ -182,7 +55,7 @@ function parseString(
   const text = input.trim()
   if (text === "") return field.kind === "optionalString" ? {} : { error: "required" }
   if (field.maxLength !== undefined && text.length > field.maxLength) return { error: "tooLong" }
-  if (field.pattern && !field.pattern.test(text)) return { error: "pattern" }
+  if (field.pattern && !new RegExp(field.pattern).test(text)) return { error: "pattern" }
   return { value: text }
 }
 

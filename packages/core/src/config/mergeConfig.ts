@@ -6,8 +6,8 @@ import type { StoreConfig, StoreConfigInput } from "./types"
  */
 export function mergeConfig(defaults: StoreConfig, config: StoreConfigInput = {}): StoreConfig {
   return {
-    builtInApps: config.builtInApps ?? defaults.builtInApps,
-    strategies: { ...defaults.strategies, ...config.strategies },
+    payments: config.payments ?? defaults.payments,
+    email: config.email ?? defaults.email,
     customFields: { ...defaults.customFields, ...config.customFields },
     images: { ...defaults.images, ...config.images },
   }
