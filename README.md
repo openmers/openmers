@@ -4,7 +4,7 @@
 
 Open-source, self-hostable commerce platform for B2C and B2B. The same code runs on your own server (Node.js + SQLite) and on Cloudflare Workers (D1, R2).
 
-> **Status: early development, no release yet.** The path from product to cart, payment, order, e-mail and refund works on both targets and is tested on both in CI. iyzico has been tried in its sandbox; Stripe and Resend only against stand-in servers. Do not run a live shop on it yet.
+> **Status: early development, no release yet.** The path from product to cart, payment, order, e-mail and refund works on both targets and is tested on both in CI. iyzico and Stripe have been tried in their sandboxes and Resend with a real account. Do not run a live shop on it yet.
 
 ## Try it
 
