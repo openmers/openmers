@@ -23,7 +23,7 @@ import type { AgentRuntime } from "./features/agent/runtime"
 import { healthRoute, readyRoute } from "./health"
 import { jwksRoute } from "./hooks/jwks"
 import { paymentWebhook } from "./hooks/payments/[method]"
-import { hostOf, redirectUrl, resolveOrNull } from "./http/appHelpers"
+import { redirectUrl, resolveOrNull, shopHostOf } from "./http/appHelpers"
 import type { AppEnv } from "./http/env"
 import { apiError } from "./http/errors"
 import { isHttps, type SecureOptions, secureResponse } from "./http/secure"
@@ -31,7 +31,7 @@ import { mountStorage } from "./http/storageRoute"
 import { requestBodyLimit } from "./middleware/bodyLimit"
 import { cacheHeaders } from "./middleware/cacheHeaders"
 import { csrfOrigin } from "./middleware/csrfOrigin"
-import { type EdgeCacheOptions, edgeCache } from "./middleware/edgeCache"
+import { type EdgeCacheOptions, edgeCache, edgeCacheFirst } from "./middleware/edgeCache"
 import { firstChannel } from "./middleware/firstChannel"
 import { rateLimit } from "./middleware/rateLimit"
 import type { ServedStorage } from "./platform/storageLinks"
@@ -144,15 +144,17 @@ export function createApp(opts: AppOptions): Hono<AppEnv> {
   // Body size cap: after the storage route (it has its own upload limit), before any DB work.
   app.use("*", requestBodyLimit())
 
+  if (opts.edge)
+    app.use(
+      "*",
+      edgeCacheFirst(opts.edge, () => opts.now?.() ?? Date.now()),
+    )
+
   // 3) Channel: `x-openmers-channel` takes precedence over Host; unknown domain/key 404.
   app.use("*", async (c, next) => {
     const now = opts.now?.() ?? Date.now()
     let snapshot: ChannelSnapshot = await opts.channels.get(now)
-    // The storefront calls the shop API server to server and names the visitor's domain here; it
-    // selects a channel only, which `x-openmers-channel` already lets any client do.
-    const shopPath = c.req.path.startsWith("/rpc/shop/") || c.req.path.startsWith("/api/catalog/")
-    const forwarded = shopPath ? c.req.header("x-openmers-host") : null
-    const host = forwarded || hostOf(c)
+    const host = shopHostOf(c)
     const channelHeader = c.req.header(CHANNEL_HEADER) ?? null
     const lang = c.req.header(LANG_HEADER) ?? null
     let resolved = resolveOrNull({ snapshot, host, channelHeader })

@@ -11,6 +11,7 @@ import { createApp } from "./app"
 import { createCommerceConfig } from "./commerce/config"
 import { httpExternalTaxPort } from "./commerce/httpExternalTax"
 import { agentRuntimeFromEnv } from "./features/agent/runtime"
+import { createRecentChannels } from "./middleware/edgeCache"
 import {
   type CloudflareEnv,
   type CloudflarePlatform,
@@ -115,6 +116,9 @@ function platformFor(
   }
 }
 
+/** Only chooses which cached answer to look up; requests that reach the app read the current table. */
+const recentChannels = createRecentChannels()
+
 async function handleRequest(
   request: Request,
   env: WorkerEnv,
@@ -151,6 +155,7 @@ async function handleRequest(
       edge: cache
         ? {
             cache: createEdgeCache(cache),
+            recent: recentChannels,
             // Without a context (Node tests) the store still runs, just not under `waitUntil`.
             waitUntil: (promise) => (ctx ? ctx.waitUntil(promise) : void promise),
           }

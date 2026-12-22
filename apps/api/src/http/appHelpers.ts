@@ -7,6 +7,17 @@ export function hostOf(c: {
   return c.req.header("host") ?? new URL(c.req.url).host
 }
 
+/**
+ * The storefront calls the shop API server to server and names the visitor's domain here; it selects
+ * a channel only, which `x-openmers-channel` already lets any client do.
+ */
+export function shopHostOf(c: {
+  req: { header(name: string): string | undefined; url: string; path: string }
+}): string {
+  const shopPath = c.req.path.startsWith("/rpc/shop/") || c.req.path.startsWith("/api/catalog/")
+  return (shopPath && c.req.header("x-openmers-host")) || hostOf(c)
+}
+
 export function redirectUrl(requestUrl: string, to: string, https: boolean): string {
   const url = new URL(requestUrl)
   url.host = to

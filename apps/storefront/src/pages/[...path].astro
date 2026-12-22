@@ -15,6 +15,7 @@ import { loadProductPage } from "../lib/productPage"
 import { loadRatedCards } from "../lib/ratings"
 import type { ReviewsModel } from "../lib/reviews"
 import { type Alternate, buildPath, parsePath } from "../lib/routes"
+import { loadShell } from "../lib/shell"
 import { siteOrigin } from "../lib/siteOrigin"
 import type { StoreViewName } from "../lib/view"
 import { copyResponseCookies, visitorFrom } from "../lib/visitor"
@@ -58,6 +59,7 @@ let collectionFacets: FacetGroup[] = []
 let cartPath = buildPath({ lang: info.defaultLang, section: "cart" }, info.defaultLang)
 if (parsed && !("redirect" in parsed)) {
   const lang = parsed.lang
+  void loadShell(Astro.request, lang, info.defaultLang)
   cartPath = buildPath({ lang, section: "cart" }, info.defaultLang)
   const api = createShopApi(lang)
   canonicalPath = buildPath(

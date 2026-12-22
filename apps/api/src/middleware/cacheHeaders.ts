@@ -11,6 +11,7 @@ import {
 } from "@openmers/core"
 import type { Context, Next } from "hono"
 import type { AppEnv } from "../http/env"
+import type { ApiInitialContext } from "../rpc/base"
 
 export type ResponseCacheInput = {
   method: string
@@ -47,22 +48,28 @@ function hasSession(c: Context<AppEnv>): boolean {
   return /(?:^|;\s*)(?:om_s|om_a)=/.test(c.req.header("cookie") ?? "")
 }
 
+type SegmentSource = Pick<
+  ApiInitialContext,
+  "snapshot" | "host" | "channelHeader" | "lang" | "currency"
+>
+
 /** The anonymous segment (channel + language + currency + no price lists) or `undefined`. */
-export function anonymousSegment(c: Context<AppEnv>): string | undefined {
-  if (hasSession(c)) return undefined
-  const context = c.get("apiContext")
-  if (!context) return undefined
+export function anonymousSegment(
+  c: Context<AppEnv>,
+  source: SegmentSource | undefined = c.get("apiContext"),
+): string | undefined {
+  if (!source || hasSession(c)) return undefined
   try {
     const resolved = resolveRequestChannel({
-      snapshot: context.snapshot,
-      host: context.host,
-      channelHeader: context.channelHeader,
+      snapshot: source.snapshot,
+      host: source.host,
+      channelHeader: source.channelHeader,
     })
     if (resolved.kind !== "serve") return undefined
     return segmentKey({
       channel: resolved.channel.publicId,
-      lang: pickLang(context.lang ?? undefined, resolved.lang, resolved.channel),
-      currency: pickCurrency(context.currency ?? undefined, resolved.channel),
+      lang: pickLang(source.lang ?? undefined, resolved.lang, resolved.channel),
+      currency: pickCurrency(source.currency ?? undefined, resolved.channel),
       priceListIds: [],
     })
   } catch {

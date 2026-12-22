@@ -3,11 +3,10 @@ import "./theme.css"
 import { accountPath } from "../../lib/accountRoutes"
 import { adminOrigin } from "../../lib/adminOrigin"
 import { getChannelInfo } from "../../lib/api"
-import { loadLegalPages } from "../../lib/legalPages"
 import { marketCookie, marketSwitchHref, pageMarket } from "../../lib/market"
-import { loadMenus } from "../../lib/menus"
 import { type Alternate, buildPath } from "../../lib/routes"
 import { searchPath } from "../../lib/searchPage"
+import { loadShell } from "../../lib/shell"
 import { siteOrigin } from "../../lib/siteOrigin"
 import { themeVarsStyle as buildThemeVarsStyle } from "../../lib/themeVarsStyle"
 import MenuNav from "./components/MenuNav.astro"
@@ -51,10 +50,7 @@ const {
 } = Astro.props
 const { t } = Astro.locals
 
-const [menus, legalLinks] = await Promise.all([
-  loadMenus(Astro.request, lang),
-  loadLegalPages(Astro.request, lang, defaultLang),
-])
+const [menus, legalLinks] = await loadShell(Astro.request, lang, defaultLang)
 const origin = siteOrigin(Astro.request)
 const info = await getChannelInfo().catch(() => null)
 const siteName = siteNameProp?.trim() || info?.name?.trim() || null

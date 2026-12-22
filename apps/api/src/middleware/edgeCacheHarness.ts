@@ -4,7 +4,7 @@ import type { AppEnv } from "../http/env"
 import { createEdgeCache, type EdgeCacheStorage } from "../platform/cloudflare/edgeCache"
 import type { ApiInitialContext } from "../rpc/base"
 import { cacheHeaders } from "./cacheHeaders"
-import { edgeCache } from "./edgeCache"
+import { createRecentChannels, edgeCache, edgeCacheFirst } from "./edgeCache"
 
 export const HOST = "shop.test"
 
@@ -68,27 +68,39 @@ export function fakeCache() {
   return { entries, storage }
 }
 
-export function harness(channels: readonly Channel[]) {
+export function harness(channels: readonly Channel[], clock = { now: 0 }) {
   const fake = fakeCache()
   const cache = createEdgeCache(fake.storage)
   const pending: Promise<unknown>[] = []
   const table = snapshot(channels)
   const app = new Hono<AppEnv>()
+  const opts = {
+    cache,
+    waitUntil: (p: Promise<unknown>) => pending.push(p),
+    recent: createRecentChannels(5_000),
+  }
+  let tableReads = 0
 
+  app.use(
+    "*",
+    edgeCacheFirst(opts, () => clock.now),
+  )
   app.use("*", async (c, next) => {
+    tableReads += 1
     c.set("apiContext", {
       snapshot: table,
       host: new URL(c.req.url).host,
       channelHeader: c.req.header("x-openmers-channel") ?? null,
       lang: c.req.header("x-openmers-lang") ?? null,
       currency: c.req.header("x-openmers-currency") ?? null,
+      now: clock.now,
       cacheParams: { products: [] },
     } as unknown as ApiInitialContext)
     c.set("requestId", "req_test")
     c.set("channel", "main")
     await next()
   })
-  app.use("*", edgeCache({ cache, waitUntil: (p) => pending.push(p) }))
+  app.use("*", edgeCache(opts))
   app.use("*", cacheHeaders())
 
   app.get("/api/health", (c) => c.text(c.req.header("x-test-body") ?? "ok"))
@@ -109,6 +121,7 @@ export function harness(channels: readonly Channel[]) {
     app,
     entries: fake.entries,
     storage: fake.storage,
+    tableReads: () => tableReads,
     flush: () => Promise.all(pending.splice(0)),
   }
 }
