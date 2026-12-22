@@ -90,6 +90,7 @@ export function createNodePlatform(opts: NodePlatformOptions): NodePlatform {
     createFixedWindow({ limit, windowMs: opts.rateLimit?.windowMs ?? 60_000 })
   const strict = windowOf(opts.rateLimit?.limit ?? 60)
   const general = windowOf(opts.rateLimit?.limit ?? 300)
+  const catalog = windowOf(opts.rateLimit?.limit ?? 3000)
   const adminLogin = windowOf(opts.rateLimit?.adminLoginLimit ?? (opts.rateLimit?.limit ?? 60) * 5)
   const apiKey = windowOf(opts.rateLimit?.apiKeyLimit ?? (opts.rateLimit?.limit ?? 60) * 10)
   // Brute-force and spam targets keep tight, long windows: failed gift card codes per customer and
@@ -98,7 +99,16 @@ export function createNodePlatform(opts: NodePlatformOptions): NodePlatform {
   const blogComment = createFixedWindow({ limit: 10, windowMs: 24 * 60 * 60_000 })
   // Coupon tries per cart and per address: every try counts, or a full bucket would still confirm a hit.
   const coupon = createFixedWindow({ limit: 20, windowMs: 15 * 60_000 })
-  const buckets = { general, strict, adminLogin, apiKey, giftCardRedeem, blogComment, coupon }
+  const buckets = {
+    general,
+    catalog,
+    strict,
+    adminLogin,
+    apiKey,
+    giftCardRedeem,
+    blogComment,
+    coupon,
+  }
   const rateLimit: RateLimit = async (key) => buckets[rateLimitBucket(key)].hit(key, now())
 
   return {

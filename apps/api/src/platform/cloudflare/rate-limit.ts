@@ -21,6 +21,8 @@ export type RateLimiters = {
 
 const LIMITERS: Record<RateLimitBucket, keyof RateLimiters> = {
   general: "general",
+  // Its own counter all the same: the key names the group.
+  catalog: "general",
   // Identity buckets come on top of the per-client one: a third party must not exhaust them cheaply.
   adminLogin: "general",
   apiKey: "general",

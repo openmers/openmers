@@ -4,7 +4,7 @@ import { cva } from "class-variance-authority"
 export const switchVariants = cva(
   [
     "bg-bg-switch-off hover:bg-bg-switch-off-hover focus-visible:shadow-details-switch-background-focus data-[state=checked]:bg-bg-interactive disabled:opacity-50",
-    "group relative inline-flex items-center rounded-full outline-hidden transition-all",
+    "group relative inline-flex shrink-0 items-center rounded-full outline-hidden transition-all",
     "before:shadow-details-switch-background before:absolute before:inset-0 before:rounded-full before:content-['']",
     "after:absolute after:inset-0 after:rounded-full after:content-['']",
     "disabled:cursor-not-allowed",

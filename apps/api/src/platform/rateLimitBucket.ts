@@ -1,5 +1,6 @@
 export type RateLimitBucket =
   | "general"
+  | "catalog"
   | "strict"
   | "adminLogin"
   | "apiKey"
@@ -18,11 +19,12 @@ const PREFIXES: readonly [string, RateLimitBucket][] = [
 
 /**
  * Which budget a rate limit key draws from; both targets share this rule. One storefront page makes
- * several reads of the general `api` group, so it gets a larger budget; login, checkout, search and
- * upload stay strict. Request keys are `channel:group:client`.
+ * several public catalog reads and many phones share one operator address, so `catalog` gets the largest
+ * budget; the general `api` group a larger one; login, checkout, search and upload stay strict. Request keys are `channel:group:client`.
  */
 export function rateLimitBucket(key: string): RateLimitBucket {
   const named = PREFIXES.find(([prefix]) => key.startsWith(prefix))
   if (named) return named[1]
+  if (key.includes(":catalog:")) return "catalog"
   return key.includes(":api:") ? "general" : "strict"
 }
