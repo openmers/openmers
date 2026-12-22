@@ -5,17 +5,17 @@ import {
   adminRoleAssignments,
   adminUsers,
   blogComments,
-  channelDomains,
   postTranslations,
   rolePermissions,
   roles,
 } from "@openmers/db"
-import { and, eq, isNull, or, sql } from "drizzle-orm"
+import { and, eq, isNull, or } from "drizzle-orm"
 import type { JobHandler } from "../../../jobs/types"
 import type { Platform } from "../../../platform"
 import { SUPER_ADMIN_ROLE } from "../../auth"
 import { buildBlogCommentAdminData } from "../types"
-import { buildNotifyStatements } from "./shared"
+import { adminLink, type SiteUrls } from "./links"
+import { buildNotifyStatements, channelLangFirst } from "./shared"
 
 const PAGES_WRITE = "pages:write"
 const EXCERPT_MAX = 200
@@ -50,68 +50,58 @@ async function moderatorEmails(p: Pick<Platform, "db">, channelId: number): Prom
   return rows.map((row) => row.email.trim()).filter((email) => email.length > 0)
 }
 
-/** Admin SPA is served under `/admin`; use the channel's primary domain when it has one. */
-async function commentsLink(p: Pick<Platform, "db">, channelId: number): Promise<string> {
-  const [primary] = await p.db
-    .select({ domain: channelDomains.domain })
-    .from(channelDomains)
-    .where(and(eq(channelDomains.channelId, channelId), eq(channelDomains.isPrimary, true)))
-    .limit(1)
-  return primary ? `https://${primary.domain}/admin/blog/comments` : "/admin/blog/comments"
-}
+export const createBlogCommentAdminHandler =
+  (urls: SiteUrls): JobHandler =>
+  async (job, ctx) => {
+    const commentPublicId = job.payload.comment
+    const channelId = job.payload.channel
+    if (typeof commentPublicId !== "string" || commentPublicId.length === 0) return
+    if (typeof channelId !== "number" || !Number.isInteger(channelId)) return
+    const p = ctx.platform
 
-export const blogCommentAdminHandler: JobHandler = async (job, ctx) => {
-  const commentPublicId = job.payload.comment
-  const channelId = job.payload.channel
-  if (typeof commentPublicId !== "string" || commentPublicId.length === 0) return
-  if (typeof channelId !== "number" || !Number.isInteger(channelId)) return
-  const p = ctx.platform
+    const [comment] = await p.db
+      .select({
+        postId: blogComments.postId,
+        authorName: blogComments.authorName,
+        body: blogComments.body,
+        status: blogComments.status,
+      })
+      .from(blogComments)
+      .where(eq(blogComments.publicId, commentPublicId))
+      .limit(1)
+    // Spam or already moderated before the job ran never e-mails admins.
+    if (comment?.status !== "pending") return
 
-  const [comment] = await p.db
-    .select({
-      postId: blogComments.postId,
-      authorName: blogComments.authorName,
-      body: blogComments.body,
-      status: blogComments.status,
+    const [translation] = await p.db
+      .select({ title: postTranslations.title })
+      .from(postTranslations)
+      .where(eq(postTranslations.postId, comment.postId))
+      .orderBy(channelLangFirst(postTranslations.lang, channelId))
+      .limit(1)
+
+    const emails = await moderatorEmails(p, channelId)
+    if (emails.length === 0) return
+
+    const data = buildBlogCommentAdminData({
+      postTitle: translation?.title ?? commentPublicId,
+      authorName: comment.authorName,
+      excerpt: excerpt(comment.body),
+      link: await adminLink(p, urls, channelId, "/admin/blog/comments"),
     })
-    .from(blogComments)
-    .where(eq(blogComments.publicId, commentPublicId))
-    .limit(1)
-  // Spam or already moderated before the job ran never e-mails admins.
-  if (comment?.status !== "pending") return
 
-  const [translation] = await p.db
-    .select({ title: postTranslations.title })
-    .from(postTranslations)
-    .where(eq(postTranslations.postId, comment.postId))
-    // English first.
-    .orderBy(sql`${postTranslations.lang} = 'en' DESC`)
-    .limit(1)
-
-  const emails = await moderatorEmails(p, channelId)
-  if (emails.length === 0) return
-
-  const data = buildBlogCommentAdminData({
-    postTitle: translation?.title ?? commentPublicId,
-    authorName: comment.authorName,
-    excerpt: excerpt(comment.body),
-    link: await commentsLink(p, channelId),
-  })
-
-  const statements = (
-    await Promise.all(
-      emails.map((recipient) =>
-        buildNotifyStatements(p, {
-          now: ctx.now,
-          sourcePublicId: job.publicId,
-          type: "blog_comment_admin",
-          salesChannelId: channelId,
-          lang: "en",
-          recipient,
-          data,
-        }),
-      ),
-    )
-  ).flat()
-  if (statements.length > 0) await p.atomic(statements)
-}
+    const statements = (
+      await Promise.all(
+        emails.map((recipient) =>
+          buildNotifyStatements(p, {
+            now: ctx.now,
+            sourcePublicId: job.publicId,
+            type: "blog_comment_admin",
+            salesChannelId: channelId,
+            recipient,
+            data,
+          }),
+        ),
+      )
+    ).flat()
+    if (statements.length > 0) await p.atomic(statements)
+  }

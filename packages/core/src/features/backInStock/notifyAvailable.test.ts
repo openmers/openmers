@@ -2,7 +2,7 @@ import { seedProducts } from "@openmers/test-utils"
 import { describe, expect, it } from "vitest"
 import type { OutboxJob } from "../../jobs/types"
 import { insertCustomer, NOW, setup } from "../customers/merge/__testing__/seed"
-import { backInStockHandler } from "../notify/handlers/backInStock"
+import { createBackInStockHandler } from "../notify/handlers/backInStock"
 import { BACK_IN_STOCK_EVENT, notifyBackInStock } from "./notifyAvailable"
 import { setBackInStockEnabled } from "./settings"
 import { subscribeBackInStock } from "./subscribe"
@@ -100,7 +100,7 @@ describe("notifyBackInStock", () => {
     await s.subscribe(v.publicId, "ada@example.com")
     // The first event now finds a re-armed row and sends nothing.
     const [first] = s.events()
-    await backInStockHandler(s.job(first as never), { platform: s.platform, now: NOW })
+    await createBackInStockHandler({})(s.job(first as never), { platform: s.platform, now: NOW })
     expect(s.one("SELECT count(*) FROM outbox WHERE kind = 'notify'")).toBe(0)
     s.stock(v.id, 3)
     expect(await notifyBackInStock(s.platform, { now: NOW + 2 })).toBe(1)
@@ -116,8 +116,8 @@ describe("notifyBackInStock", () => {
     s.stock(v.id, 3)
     await notifyBackInStock(s.platform, { now: NOW })
     const job = s.job(s.events()[0] as never)
-    await backInStockHandler(job, { platform: s.platform, now: NOW })
-    await backInStockHandler(job, { platform: s.platform, now: NOW })
+    await createBackInStockHandler({})(job, { platform: s.platform, now: NOW })
+    await createBackInStockHandler({})(job, { platform: s.platform, now: NOW })
     expect(s.one("SELECT count(*) FROM outbox WHERE kind = 'notify'")).toBe(1)
     const payload = JSON.parse(
       s.one("SELECT payload FROM outbox WHERE kind = 'notify'") as string,
@@ -139,7 +139,10 @@ describe("notifyBackInStock", () => {
     await s.subscribe(v.publicId, "ada@example.com")
     s.stock(v.id, 3)
     await notifyBackInStock(s.platform, { now: NOW })
-    await backInStockHandler(s.job(s.events()[0] as never), { platform: s.platform, now: NOW })
+    await createBackInStockHandler({})(s.job(s.events()[0] as never), {
+      platform: s.platform,
+      now: NOW,
+    })
     const payload = JSON.parse(
       s.one("SELECT payload FROM outbox WHERE kind = 'notify'") as string,
     ) as { data: { url?: string; productName: string } }

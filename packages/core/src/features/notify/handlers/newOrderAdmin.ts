@@ -6,7 +6,8 @@ import { and, eq, isNull, or } from "drizzle-orm"
 import type { JobHandler } from "../../../jobs/types"
 import type { Platform } from "../../../platform"
 import { SUPER_ADMIN_ROLE } from "../../auth"
-import { buildNewOrderAdminData, toNotificationLang } from "../types"
+import { buildNewOrderAdminData } from "../types"
+import { resolveChannel } from "./message"
 import { buildNotifyStatements, customerName } from "./shared"
 
 /** Active super-admins of this channel: an unscoped assignment, or one for the order's channel. */
@@ -42,7 +43,6 @@ export const newOrderAdminHandler: JobHandler = async (job, ctx) => {
       customerId: orders.customerId,
       currency: orders.currency,
       totalGross: orders.totalGross,
-      lang: orders.lang,
     })
     .from(orders)
     .where(eq(orders.publicId, orderPublicId))
@@ -63,7 +63,8 @@ export const newOrderAdminHandler: JobHandler = async (job, ctx) => {
   const emails = await superAdminEmails(p, order.channelId)
   if (emails.length === 0) return
 
-  const lang = toNotificationLang(order.lang)
+  // The merchant reads it: the shop's language, not the buyer's.
+  const lang = (await resolveChannel(p, order.channelId))?.lang ?? "en"
   const data = buildNewOrderAdminData(
     {
       number: order.number,

@@ -90,6 +90,7 @@ const poller = createPoller({
       email: notifyEmail?.email,
       from: notifyEmail?.from,
       unsubscribe: createUnsubscribeSigner(env.OPENMERS_AUTH_SECRET),
+      urls: { publicUrl: env.OPENMERS_PUBLIC_URL, storefrontUrl: env.OPENMERS_STOREFRONT_URL },
     }),
     createReportHandlers(),
     unconsumedEventHandlers,

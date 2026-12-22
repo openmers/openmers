@@ -6,21 +6,22 @@ import type { JobHandler } from "../../../jobs/types"
 import { sqlStatement } from "../../../platform"
 import { blockingReservationsSql } from "../../cart/reminder/abandoned"
 import { type CartReminderData, toNotificationLang } from "../types"
+import { type SiteUrls, shopLink } from "./links"
 import { buildNotifyStatements, customerName } from "./shared"
 
 /** Storefront cart page; it sends a signed-out visitor through sign-in, where carts merge. */
 export const CART_REMINDER_PATH = "/cart"
 
-export const cartReminderHandler: JobHandler = async (job, ctx) => {
-  const cartPublicId = job.payload.cart
-  if (typeof cartPublicId !== "string" || cartPublicId.length === 0) return
-  const p = ctx.platform
+export const createCartReminderHandler =
+  (urls: SiteUrls): JobHandler =>
+  async (job, ctx) => {
+    const cartPublicId = job.payload.cart
+    if (typeof cartPublicId !== "string" || cartPublicId.length === 0) return
+    const p = ctx.platform
 
-  const [cartRows = [], lineRows = []] = await p.batch([
-    sqlStatement(sql`SELECT c."channel_id", cu."email", cu."first_name", cu."last_name",
-        coalesce(cu."locale", ch."default_lang") AS lang,
-        (SELECT d."domain" FROM "channel_domains" d
-          WHERE d."channel_id" = c."channel_id" AND d."is_primary" = 1 LIMIT 1) AS domain
+    const [cartRows = [], lineRows = []] = await p.batch([
+      sqlStatement(sql`SELECT c."channel_id", cu."email", cu."first_name", cu."last_name",
+        coalesce(cu."locale", ch."default_lang") AS lang
       FROM "carts" c JOIN "customers" cu ON cu."id" = c."customer_id"
       JOIN "channels" ch ON ch."id" = c."channel_id"
       WHERE c."public_id" = ${cartPublicId} AND c."status" = 'active'
@@ -29,7 +30,7 @@ export const cartReminderHandler: JobHandler = async (job, ctx) => {
         AND cu."email_bounced_at" IS NULL AND cu."deletion_requested_at" IS NULL
         AND EXISTS (SELECT 1 FROM "customer_consent_state" s WHERE s."customer_id" = cu."id"
           AND s."channel" = 'email' AND s."purpose" = 'marketing' AND s."status" = 'granted')`),
-    sqlStatement(sql`SELECT l."quantity",
+      sqlStatement(sql`SELECT l."quantity",
         coalesce((SELECT t."name" FROM "product_translations" t
           WHERE t."product_id" = v."product_id" AND t."channel_id" IS NULL
           ORDER BY t."lang" = coalesce(cu."locale", ch."default_lang") DESC, t."id" LIMIT 1),
@@ -39,31 +40,30 @@ export const cartReminderHandler: JobHandler = async (job, ctx) => {
       JOIN "channels" ch ON ch."id" = c."channel_id"
       LEFT JOIN "customers" cu ON cu."id" = c."customer_id"
       WHERE c."public_id" = ${cartPublicId} ORDER BY l."id"`),
-  ])
-  const cart = cartRows[0]
-  if (!cart || lineRows.length === 0) return
+    ])
+    const cart = cartRows[0]
+    if (!cart || lineRows.length === 0) return
 
-  const email = String(cart.email).trim()
-  const data: CartReminderData = {
-    customerName: customerName({
-      email,
-      firstName: cart.first_name == null ? null : String(cart.first_name),
-      lastName: cart.last_name == null ? null : String(cart.last_name),
-    }),
-    lines: lineRows.map((r) => ({ name: String(r.name), quantity: Number(r.quantity) })),
-    ...(cart.domain
-      ? { url: new URL(CART_REMINDER_PATH, `https://${cart.domain}`).toString() }
-      : {}),
+    const email = String(cart.email).trim()
+    const url = await shopLink(p, urls, Number(cart.channel_id), CART_REMINDER_PATH)
+    const data: CartReminderData = {
+      customerName: customerName({
+        email,
+        firstName: cart.first_name == null ? null : String(cart.first_name),
+        lastName: cart.last_name == null ? null : String(cart.last_name),
+      }),
+      lines: lineRows.map((r) => ({ name: String(r.name), quantity: Number(r.quantity) })),
+      ...(url ? { url: url.toString() } : {}),
+    }
+
+    const statements = await buildNotifyStatements(p, {
+      now: ctx.now,
+      sourcePublicId: job.publicId,
+      type: "cart_reminder",
+      salesChannelId: Number(cart.channel_id),
+      lang: toNotificationLang(cart.lang),
+      recipient: email,
+      data,
+    })
+    if (statements.length > 0) await p.atomic(statements)
   }
-
-  const statements = await buildNotifyStatements(p, {
-    now: ctx.now,
-    sourcePublicId: job.publicId,
-    type: "cart_reminder",
-    salesChannelId: Number(cart.channel_id),
-    lang: toNotificationLang(cart.lang),
-    recipient: email,
-    data,
-  })
-  if (statements.length > 0) await p.atomic(statements)
-}

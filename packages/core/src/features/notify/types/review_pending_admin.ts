@@ -1,6 +1,6 @@
 // `review_pending_admin` notification (SIRA 227): moderators learn that a storefront review is
 // waiting for approval. The review body is plain text and is escaped by the template engine when the
-// HTML part renders; the e-mail is English-only for now.
+// HTML part renders.
 import { z } from "zod"
 import type { NotificationTypeDefinition } from "./registry"
 
@@ -48,6 +48,20 @@ const en = {
     "Open the review queue: {{ link }}\n",
 }
 
+const tr = {
+  subject: "Onay bekleyen yeni değerlendirme",
+  html:
+    "<p><strong>{{ productName }}</strong> için gelen yeni bir değerlendirme onay bekliyor.</p>" +
+    "<p>Puan: {{ rating }}<br>Yazan: {{ author }}</p>" +
+    "<p>{{ excerpt }}</p>" +
+    '<p><a href="{{ link }}">Değerlendirmeleri açın</a></p>',
+  text:
+    "{{ productName }} için gelen yeni bir değerlendirme onay bekliyor.\n\n" +
+    "Puan: {{ rating }}\nYazan: {{ author }}\n\n" +
+    "{{ excerpt }}\n\n" +
+    "Değerlendirmeleri açın: {{ link }}\n",
+}
+
 /** Data used by admin previews and test sends; satisfies `reviewPendingAdminDataSchema`. */
 export const reviewPendingAdminSample: ReviewPendingAdminData = {
   productName: "Linen shirt",
@@ -61,7 +75,6 @@ export const reviewPendingAdminType = {
   code: "review_pending_admin",
   channels: ["email"] as const,
   dataSchema: reviewPendingAdminDataSchema,
-  // SIRA 227: the admin e-mail is English, so both language slots use the English templates.
-  defaultTemplates: { en, tr: en },
+  defaultTemplates: { en, tr },
   sample: reviewPendingAdminSample,
 } satisfies NotificationTypeDefinition

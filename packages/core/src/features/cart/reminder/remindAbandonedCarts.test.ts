@@ -3,7 +3,7 @@ import type Database from "better-sqlite3"
 import { expect, it } from "vitest"
 import type { OutboxJob } from "../../../jobs/types"
 import { sqlitePlatform } from "../../__testing__/sqlitePlatform"
-import { cartReminderHandler } from "../../notify/handlers/cartReminder"
+import { createCartReminderHandler } from "../../notify/handlers/cartReminder"
 import { remindAbandonedCarts } from "./remindAbandonedCarts"
 
 const NOW = 1_700_000_000_000
@@ -216,8 +216,8 @@ describeOnTargets("remindAbandonedCarts", (getDb) => {
     f.cart(f.customer())
     await remindAbandonedCarts(p, { now: NOW })
     const job = lastEvent(db)
-    await cartReminderHandler(job, { platform: p, now: NOW })
-    await cartReminderHandler(job, { platform: p, now: NOW })
+    await createCartReminderHandler({})(job, { platform: p, now: NOW })
+    await createCartReminderHandler({})(job, { platform: p, now: NOW })
     const payload = JSON.parse(
       f.one("SELECT payload FROM outbox WHERE kind = 'notify'") as string,
     ) as { type: string; lang: string; data: { lines: unknown[]; url: string } }
@@ -236,7 +236,7 @@ describeOnTargets("remindAbandonedCarts", (getDb) => {
     f.cart(f.customer())
     await remindAbandonedCarts(p, { now: NOW })
     f.run("UPDATE customer_consent_state SET status = 'withdrawn'")
-    await cartReminderHandler(lastEvent(db), { platform: p, now: NOW })
+    await createCartReminderHandler({})(lastEvent(db), { platform: p, now: NOW })
     expect(f.one("SELECT count(*) FROM outbox WHERE kind = 'notify'")).toBe(0)
   })
 })

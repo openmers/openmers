@@ -12,8 +12,12 @@ import {
 } from "../__testing__/notifyHarness"
 import type { EmailMessage } from "../ports/email"
 import { createNotifyHandlers } from "./index"
+import type { SiteUrls } from "./links"
 
-async function deliverOrderMail(getDb: Parameters<typeof base>[0], options: { userId?: boolean }) {
+async function deliverOrderMail(
+  getDb: Parameters<typeof base>[0],
+  options: { userId?: boolean; urls?: SiteUrls },
+) {
   const ctx = base(getDb)
   const { db, platform, s, orderPublicId } = ctx
   run(
@@ -35,6 +39,7 @@ async function deliverOrderMail(getDb: Parameters<typeof base>[0], options: { us
   }
   const sent: EmailMessage[] = []
   const handlers = createNotifyHandlers({
+    urls: options.urls,
     email: {
       send: async (message) => {
         sent.push(message)
@@ -67,6 +72,12 @@ describeOnTargets("guest order link in the order mail", (getDb) => {
     ])
     expect(dump).not.toContain(token)
     expect(dump).toContain(orderPublicId)
+  })
+
+  it("points at the storefront when the API's own host is still the primary domain", async () => {
+    const urls = { publicUrl: "https://shop.example", storefrontUrl: "https://store.example" }
+    const { sent } = await deliverOrderMail(getDb, { urls })
+    expect(sent[0]?.text).toContain("https://store.example/order?token=otk_")
   })
 
   it("a customer with an account gets no token link", async () => {

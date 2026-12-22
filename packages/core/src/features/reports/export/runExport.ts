@@ -164,7 +164,6 @@ export const runReportExport: JobHandler = async (job, ctx) => {
     sourcePublicId: job.publicId,
     type: "export_ready",
     salesChannelId: payload.channelId,
-    lang: "en",
     recipient: admin.email,
     data,
   })

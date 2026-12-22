@@ -39,6 +39,16 @@ const en = {
     "Observed value: {{ value }}\nThreshold: {{ threshold }}\n",
 }
 
+const tr = {
+  subject: "Uyarı: {{ severity }} {{ code }}",
+  html:
+    "<p><strong>{{ code }}</strong> uyarı kuralı {{ severity }} düzeyinde tetiklendi.</p>" +
+    "<p>Ölçülen değer: {{ value }}<br>Eşik: {{ threshold }}</p>",
+  text:
+    "{{ code }} uyarı kuralı {{ severity }} düzeyinde tetiklendi.\n\n" +
+    "Ölçülen değer: {{ value }}\nEşik: {{ threshold }}\n",
+}
+
 /** Data used by admin previews and test sends; satisfies `alertAdminDataSchema`. */
 export const alertAdminSample: AlertAdminData = {
   code: "outbox_dead",
@@ -51,7 +61,6 @@ export const alertAdminType = {
   code: "alert_admin",
   channels: ["email"] as const,
   dataSchema: alertAdminDataSchema,
-  // The alert e-mail is English, so both language slots use the English templates.
-  defaultTemplates: { en, tr: en },
+  defaultTemplates: { en, tr },
   sample: alertAdminSample,
 } satisfies NotificationTypeDefinition

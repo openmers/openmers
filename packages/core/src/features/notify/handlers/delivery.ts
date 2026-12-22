@@ -16,6 +16,7 @@ import {
   toNotificationLang,
 } from "../types"
 import { safeError, writeLog } from "./deliveryLog"
+import type { SiteUrls } from "./links"
 import { readMessage, renderMessage, resolveChannel } from "./message"
 import { withOrderLink } from "./orderLink"
 import { marketingFooter, type UnsubscribeTokenSigner } from "./unsubscribe"
@@ -27,6 +28,8 @@ export type DeliveryOptions = {
   from?: string
   /** Signs unsubscribe tokens; marketing types are not sent without it. */
   unsubscribe?: UnsubscribeTokenSigner
+  /** Configured addresses the links in a mail are built on. */
+  urls?: SiteUrls
 }
 
 /**
@@ -120,11 +123,11 @@ export function createDeliveryHandler(options: DeliveryOptions = {}): JobHandler
     }
 
     const parsed = definition.dataSchema.parse(message.data)
-    const data = await withOrderLink(ctx, {
-      type: message.type,
-      salesChannelId: channel.id,
-      data: parsed,
-    })
+    const data = await withOrderLink(
+      ctx,
+      { type: message.type, salesChannelId: channel.id, data: parsed },
+      options.urls,
+    )
     // The order's language wins; the channel default covers rows without one.
     const lang = typeof message.lang === "string" ? toNotificationLang(message.lang) : channel.lang
     const footer = definition.marketing
@@ -133,6 +136,7 @@ export function createDeliveryHandler(options: DeliveryOptions = {}): JobHandler
           salesChannelId: channel.id,
           recipient: message.recipient,
           lang,
+          urls: options.urls,
         })
       : null
     // Marketing mail without a working unsubscribe link is never sent.

@@ -1,12 +1,11 @@
-// One-click unsubscribe for marketing types (RFC 8058): a signed link on the channel's primary
-// domain goes into the footer and the `List-Unsubscribe` headers. The token is signed here, at send
+// One-click unsubscribe for marketing types (RFC 8058): a signed link on the shop's own
+// address goes into the footer and the `List-Unsubscribe` headers. The token is signed here, at send
 // time, so it lands in neither the outbox payload nor `notification_log`. Without a signer, a
-// primary domain or a signable address there is no link, and the caller does not send the mail.
-import { channelDomains } from "@openmers/db"
-import { and, eq } from "drizzle-orm"
+// shop address or a signable address there is no link, and the caller does not send the mail.
 import { escapeHtml } from "../../../lib/html"
 import type { Platform } from "../../../platform"
 import type { NotificationLang } from "../types"
+import { type SiteUrls, shopLink } from "./links"
 
 /** Structural slice of the customers feature's unsubscribe signer; notify does not import it. */
 export type UnsubscribeTokenSigner = { sign(email: string): Promise<string> }
@@ -38,24 +37,18 @@ export async function marketingFooter(
     salesChannelId: number
     recipient: string
     lang: NotificationLang
+    urls?: SiteUrls
   },
 ): Promise<MarketingFooter | null> {
   if (!input.signer) return null
-  const [primary] = await p.db
-    .select({ domain: channelDomains.domain })
-    .from(channelDomains)
-    .where(
-      and(eq(channelDomains.channelId, input.salesChannelId), eq(channelDomains.isPrimary, true)),
-    )
-    .limit(1)
-  if (!primary) return null
+  const url = await shopLink(p, input.urls ?? {}, input.salesChannelId, UNSUBSCRIBE_PATH)
+  if (!url) return null
   let token: string
   try {
     token = await input.signer.sign(input.recipient)
   } catch {
     return null
   }
-  const url = new URL(UNSUBSCRIBE_PATH, `https://${primary.domain}`)
   url.searchParams.set("token", token)
   const href = url.toString()
   const label = LABEL[input.lang]

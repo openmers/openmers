@@ -1,6 +1,6 @@
 // `low_stock_admin` notification (SIRA 238): admins learn that a variant's sellable quantity
 // crossed from above the channel threshold to at-or-below it. The threshold crossing is detected
-// once at the stock write; the e-mail is English-only for now.
+// once at the stock write.
 import { z } from "zod"
 import type { NotificationTypeDefinition } from "./registry"
 
@@ -44,6 +44,18 @@ const en = {
     "Open stock: {{ link }}\n",
 }
 
+const tr = {
+  subject: "Stok azaldı: {{ productName }}",
+  html:
+    "<p><strong>{{ productName }}</strong> ürününün stoğu uyarı eşiğine indi.</p>" +
+    "<p>Varyant: {{ variantName }}<br>Satılabilir: {{ available }}<br>Eşik: {{ threshold }}</p>" +
+    '<p><a href="{{ link }}">Stoğu açın</a></p>',
+  text:
+    "{{ productName }} ürününün stoğu uyarı eşiğine indi.\n\n" +
+    "Varyant: {{ variantName }}\nSatılabilir: {{ available }}\nEşik: {{ threshold }}\n\n" +
+    "Stoğu açın: {{ link }}\n",
+}
+
 /** Data used by admin previews and test sends; satisfies `lowStockAdminDataSchema`. */
 export const lowStockAdminSample: LowStockAdminData = {
   productName: "Linen shirt",
@@ -57,7 +69,6 @@ export const lowStockAdminType = {
   code: "low_stock_admin",
   channels: ["email"] as const,
   dataSchema: lowStockAdminDataSchema,
-  // SIRA 238: the admin e-mail is English, so both language slots use the English templates.
-  defaultTemplates: { en, tr: en },
+  defaultTemplates: { en, tr },
   sample: lowStockAdminSample,
 } satisfies NotificationTypeDefinition

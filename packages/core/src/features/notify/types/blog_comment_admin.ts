@@ -1,6 +1,5 @@
 // `blog_comment_admin` notification: moderators learn that a blog comment awaits moderation.
-// The comment body is plain text and is escaped by the template engine when the HTML part renders;
-// the e-mail is English-only for now.
+// The comment body is plain text and is escaped by the template engine when the HTML part renders.
 import { z } from "zod"
 import type { NotificationTypeDefinition } from "./registry"
 
@@ -43,6 +42,20 @@ const en = {
     "Open the comment queue: {{ link }}\n",
 }
 
+const tr = {
+  subject: "Onay bekleyen yeni blog yorumu",
+  html:
+    "<p><strong>{{ postTitle }}</strong> yazısına gelen yeni bir yorum onay bekliyor.</p>" +
+    "<p>Yazan: {{ authorName }}</p>" +
+    "<p>{{ excerpt }}</p>" +
+    '<p><a href="{{ link }}">Yorumları açın</a></p>',
+  text:
+    "{{ postTitle }} yazısına gelen yeni bir yorum onay bekliyor.\n\n" +
+    "Yazan: {{ authorName }}\n\n" +
+    "{{ excerpt }}\n\n" +
+    "Yorumları açın: {{ link }}\n",
+}
+
 /** Data used by admin previews and test sends; satisfies `blogCommentAdminDataSchema`. */
 export const blogCommentAdminSample: BlogCommentAdminData = {
   postTitle: "Linen care guide",
@@ -55,6 +68,6 @@ export const blogCommentAdminType = {
   code: "blog_comment_admin",
   channels: ["email"] as const,
   dataSchema: blogCommentAdminDataSchema,
-  defaultTemplates: { en, tr: en },
+  defaultTemplates: { en, tr },
   sample: blogCommentAdminSample,
 } satisfies NotificationTypeDefinition

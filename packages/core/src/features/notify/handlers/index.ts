@@ -8,12 +8,12 @@ import {
   PASSWORD_RESET_EMAIL_EVENT,
   VERIFICATION_EMAIL_EVENT,
 } from "../../auth"
-import { backInStockHandler } from "./backInStock"
-import { blogCommentAdminHandler } from "./blogCommentAdmin"
-import { cartReminderHandler } from "./cartReminder"
+import { createBackInStockHandler } from "./backInStock"
+import { createBlogCommentAdminHandler } from "./blogCommentAdmin"
+import { createCartReminderHandler } from "./cartReminder"
 import { companyApprovedHandler, companyRejectedHandler } from "./companyDecision"
 import { createDeliveryHandler, type DeliveryOptions } from "./delivery"
-import { lowStockAdminHandler } from "./lowStockAdmin"
+import { createLowStockAdminHandler } from "./lowStockAdmin"
 import { newOrderAdminHandler } from "./newOrderAdmin"
 import { orderCancelledHandler } from "./orderCancelled"
 import { orderDeliveredHandler } from "./orderDelivered"
@@ -23,7 +23,7 @@ import { refundFailedAdminHandler } from "./refundFailedAdmin"
 import { refundSettledHandler } from "./refundSettled"
 import { returnApprovedHandler } from "./returnApproved"
 import { returnRejectedHandler } from "./returnRejected"
-import { reviewPendingAdminHandler } from "./reviewPendingAdmin"
+import { createReviewPendingAdminHandler } from "./reviewPendingAdmin"
 
 /** Customer e-mail first, then the admin fan-out; both are idempotent on their deterministic ids. */
 const orderPlacedFanout: JobHandler = async (job, ctx) => {
@@ -39,6 +39,7 @@ const orderPlacedFanout: JobHandler = async (job, ctx) => {
  * succeeds (15-bildirimler §6).
  */
 export function createNotifyHandlers(options: DeliveryOptions = {}): JobHandlers {
+  const urls = options.urls ?? {}
   const deliver = createDeliveryHandler(options)
   return defineHandlers({
     "order.placed": orderPlacedFanout,
@@ -49,11 +50,11 @@ export function createNotifyHandlers(options: DeliveryOptions = {}): JobHandlers
     "return.rejected": returnRejectedHandler,
     "refund.settled": refundSettledHandler,
     "refund.failed": refundFailedAdminHandler,
-    "review.pending": reviewPendingAdminHandler,
-    "stock.low": lowStockAdminHandler,
-    "blog.comment.pending": blogCommentAdminHandler,
-    "cart.reminder": cartReminderHandler,
-    "back_in_stock.available": backInStockHandler,
+    "review.pending": createReviewPendingAdminHandler(urls),
+    "stock.low": createLowStockAdminHandler(urls),
+    "blog.comment.pending": createBlogCommentAdminHandler(urls),
+    "cart.reminder": createCartReminderHandler(urls),
+    "back_in_stock.available": createBackInStockHandler(urls),
     "company.approved": companyApprovedHandler,
     "company.rejected": companyRejectedHandler,
     [NOTIFY_SEND_TOPIC]: deliver,

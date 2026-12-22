@@ -126,7 +126,7 @@ describeOnTargets("stock.low notifications", (getDb) => {
     assign(db, insertAdmin(db, "adm_off", "off@example.com", "suspended"), writer, null)
     assign(db, insertAdmin(db, "adm_other", "other@example.com"), other, null)
 
-    const handlers = createNotifyHandlers()
+    const handlers = createNotifyHandlers({ urls: { publicUrl: "https://api.test" } })
     const job = eventJob(db, "stock.low")
     await handlerFor(handlers, "stock.low")(job, { platform, now: NOW })
     await handlerFor(handlers, "stock.low")(job, { platform, now: NOW })
@@ -142,7 +142,9 @@ describeOnTargets("stock.low notifications", (getDb) => {
     expect(payload.data.productName).toBe("Linen shirt")
     expect(payload.data.available).toBe("3")
     expect(payload.data.threshold).toBe("5")
-    expect(payload.data.link).toBe("https://shop.test/admin/stock")
+    expect(payload.data.link).toBe("https://api.test/admin/stock")
+    // no language of its own: the delivery falls back to the channel's
+    expect(payload).not.toHaveProperty("lang")
   })
 
   it("counts only the channel's active linked warehouses", async () => {

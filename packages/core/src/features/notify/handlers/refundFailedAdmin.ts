@@ -3,7 +3,8 @@
 import { refunds } from "@openmers/db"
 import { and, eq } from "drizzle-orm"
 import type { JobHandler } from "../../../jobs/types"
-import { buildRefundSettledData, toNotificationLang } from "../types"
+import { buildRefundSettledData } from "../types"
+import { resolveChannel } from "./message"
 import { superAdminEmails } from "./newOrderAdmin"
 import { buildNotifyStatements, customerName, loadOrderRecipient } from "./shared"
 
@@ -21,7 +22,8 @@ export const refundFailedAdminHandler: JobHandler = async (job, ctx) => {
     .limit(1)
   if (!refund) return
 
-  const lang = toNotificationLang(order.lang)
+  // The merchant reads it: the shop's language, not the buyer's.
+  const lang = (await resolveChannel(p, order.channelId))?.lang ?? "en"
   const data = buildRefundSettledData(
     { number: order.number, customerName: customerName(customer), ...refund },
     lang,

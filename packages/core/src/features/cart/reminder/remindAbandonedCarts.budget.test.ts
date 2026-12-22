@@ -1,7 +1,7 @@
 import { describeOnTargets } from "@openmers/test-utils"
 import { expect, it } from "vitest"
 import { sqlitePlatform } from "../../__testing__/sqlitePlatform"
-import { cartReminderHandler } from "../../notify/handlers/cartReminder"
+import { createCartReminderHandler } from "../../notify/handlers/cartReminder"
 import { remindAbandonedCarts } from "./remindAbandonedCarts"
 import { fixtures, lastEvent, NOW } from "./remindAbandonedCarts.fixtures"
 
@@ -29,7 +29,7 @@ describeOnTargets("remindAbandonedCarts", (getDb) => {
       NOW,
     )
     expect(await remindAbandonedCarts(p, { now: NOW })).toBe(1)
-    await cartReminderHandler(lastEvent(db), { platform: p, now: NOW })
+    await createCartReminderHandler({})(lastEvent(db), { platform: p, now: NOW })
     expect(f.one("SELECT count(*) FROM outbox WHERE kind = 'notify'")).toBe(1)
   })
 

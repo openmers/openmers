@@ -2,7 +2,7 @@
 // recipient, then write one `notify` row per channel with an id derived from the source event.
 // A missing order, customer or e-mail means there is nobody to notify, so the caller succeeds.
 import { customers, orders } from "@openmers/db"
-import { eq } from "drizzle-orm"
+import { eq, type SQLWrapper, sql } from "drizzle-orm"
 import type { AtomicStatement, Platform } from "../../../platform"
 import { encodeCrockford } from "../../ids"
 import { enqueueStatement } from "../../outbox"
@@ -109,7 +109,8 @@ export type NotifyRowsInput = {
   sourcePublicId: string
   type: NotificationTypeCode
   salesChannelId: number | null
-  lang: NotificationLang
+  /** The buyer's language; without one the mail goes out in the channel's default language. */
+  lang?: NotificationLang
   recipient: string
   data: unknown
 }
@@ -151,3 +152,7 @@ export async function buildNotifyStatements(
   }
   return statements
 }
+
+/** Orders translated names so that the channel's own language comes first. */
+export const channelLangFirst = (lang: SQLWrapper, channelId: number) =>
+  sql`lower(${lang}) = (SELECT lower("default_lang") FROM "channels" WHERE "id" = ${channelId}) DESC`

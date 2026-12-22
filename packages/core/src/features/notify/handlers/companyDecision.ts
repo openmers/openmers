@@ -48,7 +48,6 @@ export function companyDecisionHandler(type: CompanyDecisionType): JobHandler {
             sourcePublicId: job.publicId,
             type,
             salesChannelId: null,
-            lang: "en",
             recipient,
             data: { companyName: loaded.companyName },
           }),

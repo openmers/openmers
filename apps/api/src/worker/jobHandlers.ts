@@ -31,6 +31,10 @@ export function workerJobHandlers(
     createNotifyHandlers({
       ...notify,
       unsubscribe: createUnsubscribeSigner(config.OPENMERS_AUTH_SECRET),
+      urls: {
+        publicUrl: config.OPENMERS_PUBLIC_URL,
+        storefrontUrl: config.OPENMERS_STOREFRONT_URL,
+      },
     }),
     createReportHandlers(),
     unconsumedEventHandlers,
