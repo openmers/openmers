@@ -24,6 +24,7 @@ import { fakeExternalTaxPort } from "./commerce/fakeExternalTax"
 import { httpExternalTaxPort } from "./commerce/httpExternalTax"
 import { agentRuntimeFromEnv } from "./features/agent/runtime"
 import { withRequestLog } from "./middleware/requestLog"
+import { workingEmail } from "./platform/email"
 import { emailFromProcessEnv, readEnv } from "./platform/env"
 import { createNodePlatform } from "./platform/node"
 import { applyPendingMigrations, listMigrationFiles } from "./platform/node/migrate"
@@ -40,6 +41,7 @@ import { createPoller } from "./worker/poller"
 // (§6.10); the Docker image runs `node dist/server.js` directly, without a separate migration step.
 const env = readEnv()
 const notifyEmail = emailFromProcessEnv()
+if (notifyEmail?.problem) console.error(`E-mail is off: ${notifyEmail.problem}`)
 if (notifyEmail && !env.OPENMERS_PUBLIC_URL) {
   console.warn("OPENMERS_PUBLIC_URL is unset: invite and password e-mails will carry no link")
 }
@@ -130,7 +132,7 @@ const app = createApp({
   storefrontUrl: env.OPENMERS_STOREFRONT_URL,
   servedStorage: local,
   agent: agentRuntime,
-  notify: notifyEmail,
+  notify: workingEmail(notifyEmail),
   webhookAllowPrivate: env.OPENMERS_WEBHOOK_ALLOW_PRIVATE,
   behindCloudflare: env.OPENMERS_BEHIND_CLOUDFLARE,
   isProxy: env.OPENMERS_TRUSTED_PROXIES ? trustedProxies(env.OPENMERS_TRUSTED_PROXIES) : undefined,

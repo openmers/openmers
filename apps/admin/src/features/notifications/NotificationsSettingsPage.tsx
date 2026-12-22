@@ -59,8 +59,8 @@ function NotificationTypeList({ onEdit }: { onEdit: (type: NotificationType) => 
     <div className="flex max-w-2xl flex-col gap-3">
       {query.data.emailConfigured ? null : (
         <Alert variant="warning">
-          No e-mail provider is configured, so notifications are not delivered. Templates can still
-          be edited.
+          E-mail is not set up, or its settings are incomplete, so notifications are not delivered.
+          Templates can still be edited.
         </Alert>
       )}
       {NOTIFICATION_TYPE_ORDER.map((type) => {

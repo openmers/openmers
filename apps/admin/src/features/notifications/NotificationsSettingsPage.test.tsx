@@ -120,7 +120,7 @@ describe("Notifications settings", () => {
     mockApi({ ...base, "admin.notifications.list": () => list(false) })
     renderApp("/settings/notifications?embedded=1")
 
-    expect(await screen.findByText(/No e-mail provider is configured/)).toBeInTheDocument()
+    expect(await screen.findByText(/E-mail is not set up/)).toBeInTheDocument()
   })
 
   it("does not offer editing without settings:write", async () => {

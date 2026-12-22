@@ -54,6 +54,11 @@ describe("worker entry point", () => {
     expect(await response.json()).toEqual({ ok: true, channel: "main" })
   })
 
+  it("keeps the shop up when the mail settings are incomplete", async () => {
+    const response = await worker.fetch(request(), env({ OPENMERS_RESEND_API_KEY: "re_test" }))
+    expect(response.status).toBe(200)
+  })
+
   it("serves public objects of the bucket and keeps private ones behind a signed link", async () => {
     const objects: Record<string, string> = {
       "public/a.png": "png",

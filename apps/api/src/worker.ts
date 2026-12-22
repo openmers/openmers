@@ -18,7 +18,7 @@ import {
 } from "./platform/cloudflare"
 import { createEdgeCache, type EdgeCacheStorage } from "./platform/cloudflare/edgeCache"
 import { r2Storage } from "./platform/cloudflare/r2"
-import { emailFromEnv } from "./platform/email"
+import { emailFromEnv, workingEmail } from "./platform/email"
 import type { ServedStorage } from "./platform/storageLinks"
 import { store } from "./store"
 import { agentRoom, type KeepAlive, type RoomNamespace, roomFor } from "./worker/agentRoom"
@@ -57,8 +57,7 @@ type CachesLike = { default?: EdgeCacheStorage }
 const BATCH = 20
 const WAKE = { type: "outbox" }
 
-const emailConfig = (env: WorkerEnv) =>
-  emailFromEnv(store.email, env, (message) => new WorkerConfigError(message))
+const emailConfig = (env: WorkerEnv) => emailFromEnv(store.email, env)
 
 function isConfigError(error: unknown): error is WorkerConfigError {
   return error instanceof WorkerConfigError
@@ -145,7 +144,7 @@ async function handleRequest(
       publicUrl: config.OPENMERS_PUBLIC_URL,
       storefrontUrl: config.OPENMERS_STOREFRONT_URL,
       externalTax: httpExternalTaxPort(config),
-      notify: emailConfig(env),
+      notify: workingEmail(emailConfig(env)),
       // Without its Durable Object the chat could start a turn but never finish or show it.
       agent: env.AGENT ? agentRuntimeFromEnv(config) : undefined,
       keepAlive: (turn) => keepAlive?.(turn.then(wake, wake)),

@@ -78,7 +78,7 @@ export class EnvError extends Error {
 
 /** Notification e-mail; the variables belong to the modules in `store.config.ts`. */
 export function emailFromProcessEnv(): EmailConfig | undefined {
-  return emailFromEnv(store.email, process.env, (message) => new EnvError(message))
+  return emailFromEnv(store.email, process.env)
 }
 
 /** Validates and returns; if invalid, a single error with details (which variable, what is expected). */
