@@ -89,7 +89,7 @@ describe("PromotionCreate", () => {
     await waitFor(() => expect(api.callsTo("admin.promotions.create")).toHaveLength(1))
     expect(api.callsTo("admin.promotions.create")[0]?.input).toMatchObject({
       name: "Welcome 10",
-      enabled: false,
+      enabled: true,
       priority: 0,
       conditions: [{ code: "minAmount", args: { amount: 5000 } }],
       actions: [],

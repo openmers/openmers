@@ -34,6 +34,8 @@ describe("admin order variant search", () => {
     ])
     const byName = await a.call("admin/orders/searchVariants", { q: "digital guide" })
     expect(byName.json.items.map((item: { sku: string }) => item.sku)).toEqual(["GUIDE-PDF"])
+    const byId = await a.call("admin/orders/searchVariants", { q: variant })
+    expect(byId.json.items.map((item: { sku: string }) => item.sku)).toEqual(["GUIDE-PDF"])
     expect(
       h.one<number>(
         "SELECT count(*) FROM stock_levels WHERE variant_id = (SELECT id FROM product_variants WHERE sku = 'GUIDE-PDF')",

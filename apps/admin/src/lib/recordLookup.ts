@@ -22,6 +22,13 @@ async function customerGroups(): Promise<NamedRecord[]> {
   return [...manual.items, ...smart.items].map((row) => ({ id: row.id, name: row.name }))
 }
 
+async function variants(q: string): Promise<NamedRecord[]> {
+  return (await rpc.admin.orders.searchVariants({ limit: LIMIT, q })).items.map((row) => ({
+    id: row.publicId,
+    name: [row.productName, row.variantName, row.sku].filter(Boolean).join(" · "),
+  }))
+}
+
 /** The first records whose name matches; the latest ones for an empty text. */
 export async function searchRecords(type: RecordType, text: string): Promise<NamedRecord[]> {
   const q = text.trim() || undefined
@@ -39,10 +46,7 @@ export async function searchRecords(type: RecordType, text: string): Promise<Nam
   }
   if (type === "variant") {
     if (!q) return []
-    return (await rpc.admin.orders.searchVariants({ limit: LIMIT, q })).items.map((row) => ({
-      id: row.publicId,
-      name: [row.productName, row.variantName, row.sku].filter(Boolean).join(" · "),
-    }))
+    return variants(q)
   }
   if (type === "collection" || type === "product") {
     const list = type === "collection" ? rpc.admin.collections.list : rpc.admin.products.list
@@ -62,8 +66,7 @@ export async function recordName(
     return (await customerGroups()).find((row) => row.id === publicId)?.name
   }
   if (type === "company") return (await rpc.admin.companies.get({ id: publicId })).company.name
-  // shortcut: a saved variant shows its id; add a variant read when merchants limit rules by variant
-  if (type === "variant") return undefined
+  if (type === "variant") return (await variants(publicId))[0]?.name
   if (type === "collection" || type === "product") {
     const get = type === "collection" ? rpc.admin.collections.get : rpc.admin.products.get
     return mainTranslation((await get({ publicId })).translations, languages)?.name

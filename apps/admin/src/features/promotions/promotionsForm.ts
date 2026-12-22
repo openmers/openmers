@@ -41,7 +41,7 @@ export const emptyPromotion: PromotionFormValues = {
   priority: "0",
   usageLimit: "",
   perCustomerLimit: "",
-  enabled: false,
+  enabled: true,
   stackable: false,
   applyToContract: false,
   conditions: [],

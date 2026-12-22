@@ -81,13 +81,13 @@ function variantName(rows: ComboRow[] | undefined, lang: string): string {
 }
 
 /**
- * Variants sold in the channel whose SKU or product translation name matches `q`. Channel membership
+ * Variants sold in the channel whose SKU or product translation name matches `q`, or whose public id it is. Channel membership
  * is the order-create rule (`product_channels` + `variant_channels`); stock is not required.
  */
 export function searchOrderVariantsQuery(db: Db, input: SearchOrderVariantsInput) {
   const term = input.q.trim().slice(0, 100)
   const pattern = `%${escapeLike(term)}%`
-  const search = sql`(${productVariants.sku} LIKE ${pattern} ESCAPE '\\'
+  const search = sql`(${productVariants.publicId} = ${term} OR ${productVariants.sku} LIKE ${pattern} ESCAPE '\\'
     OR EXISTS (SELECT 1 FROM ${productTranslations}
       WHERE ${productTranslations.productId} = ${productVariants.productId}
         AND ${productTranslations.name} LIKE ${pattern} ESCAPE '\\'))`
