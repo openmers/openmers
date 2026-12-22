@@ -150,6 +150,17 @@ export function OrderDetail({ id }: { id: string }) {
                   </div>
                 ))}
               </dl>
+              {order.discounts?.map((discount) => (
+                <Text
+                  key={`${discount.name}-${discount.couponCode}`}
+                  size="small"
+                  className="text-muted-foreground"
+                >
+                  {discount.name ?? "Discount by hand"}
+                  {discount.couponCode ? ` (code ${discount.couponCode})` : ""}:{" "}
+                  {money(discount.amount)}
+                </Text>
+              ))}
             </Container>
             <PaymentsPanel order={order} />
             <DocumentsSection orderId={order.id} />

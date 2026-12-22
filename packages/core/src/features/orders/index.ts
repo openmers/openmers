@@ -77,6 +77,7 @@ export {
   type OrderSummary,
 } from "./queries/listOrders"
 export { type OrderBuyer, orderBuyer } from "./queries/orderBuyer"
+export { type OrderDiscount, orderDiscounts } from "./queries/orderDiscounts"
 export {
   type OrderVariantSearchItem,
   type SearchOrderVariantsInput,

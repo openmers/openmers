@@ -39,6 +39,14 @@ export const adminOrderViewSchema = orderViewSchema.extend({
       shippingMethod: z.string().nullable(),
     })
     .nullable(),
+  /** Promotions and coupons behind `discountTotal`; `name` is `null` for a discount given by hand. */
+  discounts: z.array(
+    z.object({
+      name: z.string().nullable(),
+      couponCode: z.string().nullable(),
+      amount: z.number().int(),
+    }),
+  ),
   /** Whether `admin.orders.transition` to `completed` would pass its guards right now. */
   canComplete: z.boolean(),
   /** Readable refusal when `canComplete` is false; `null` otherwise. */

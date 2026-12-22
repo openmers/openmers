@@ -43,6 +43,21 @@ describe("admin order buyer", () => {
     expect(json.order.buyer.shippingMethod).toBe("Express")
   })
 
+  it("names the promotions behind the discount", async () => {
+    const { h, a, order } = await placed()
+    h.run(`INSERT INTO order_adjustments (order_id, source, amount, target, description)
+      SELECT id, 'promotion', 300, 'order', 'Summer' FROM orders`)
+    h.run(`INSERT INTO order_adjustments (order_id, source, amount, target, description)
+      SELECT id, 'promotion', 200, 'order', 'Summer' FROM orders`)
+    h.run(`INSERT INTO order_adjustments (order_id, source, amount, target)
+      SELECT id, 'manual', 100, 'order' FROM orders`)
+    const { json } = await a.call("admin/orders/get", { id: order })
+    expect(json.order.discounts).toEqual([
+      { name: "Summer", couponCode: null, amount: 500 },
+      { name: null, couponCode: null, amount: 100 },
+    ])
+  })
+
   it("keeps a different billing address", async () => {
     const { a, order } = await placed({ billingAddress: { ...address, city: "Chicago" } })
     const { json } = await a.call("admin/orders/get", { id: order })

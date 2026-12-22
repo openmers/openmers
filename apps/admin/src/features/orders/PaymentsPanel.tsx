@@ -23,6 +23,7 @@ type PaymentsPanelProps = {
   order: {
     id: string
     currency: string
+    paymentMethod?: string | null
     payments: { id: string; amount: number; state: string; refunded: number }[]
     payableByHand: number | null
     storeCredit: { used: number; returned: number } | null
@@ -76,6 +77,7 @@ export function PaymentsPanel({ order }: PaymentsPanelProps) {
           </Button>
         ) : null}
       </div>
+      {order.paymentMethod ? <Text size="small">Payment method: {order.paymentMethod}</Text> : null}
       {rows.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
           No payment recorded yet.
