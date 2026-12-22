@@ -30,6 +30,13 @@ function migrationCheckLabel(check: {
   return "Up to date"
 }
 
+/** The app only sees its settings: a copy made by hand or by the host does not show here. */
+const BACKUP_LABEL = {
+  configured: "Continuous copy is set up",
+  missing: "No automatic copy set up",
+  disabled: "Turned off",
+}
+
 /** Settings → System: version, migration bookkeeping and outbox queue counts (read-only). */
 export function SystemPage() {
   const query = useQuery(rpc.admin.system.status.queryOptions())
@@ -52,7 +59,7 @@ export function SystemPage() {
             <Card label="Migrations applied">{data.migrations.applied}</Card>
             <Card label="Latest migration">{data.migrations.latest ?? "none"}</Card>
             <Card label="Migration status">{migrationCheckLabel(data.migrations.check)}</Card>
-            <Card label="Backups">{data.backup}</Card>
+            <Card label="Backups">{BACKUP_LABEL[data.backup]}</Card>
             <Card label="Server time">{formatDate(data.time)}</Card>
           </div>
           <Container className="flex flex-col gap-3">

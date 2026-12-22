@@ -164,6 +164,7 @@ export function checkoutAddressFieldErrors(
 ): Record<string, string> {
   if (!code || !form) return {}
   if (code === "email_required") return { email: EMAIL_MESSAGE }
+  if (code === "email_invalid") return { email: "Enter a valid email address." }
   const prefix = code === "billing_invalid" ? "billing_" : code === "address_invalid" ? "" : null
   if (prefix === null) return {}
   const hidden = new Set(

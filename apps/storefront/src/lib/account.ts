@@ -2,6 +2,7 @@ import { RpcError } from "@openmers/contract/client"
 import { passwordLengthError } from "./accountPassword"
 import { type AccountKind, accountPath } from "./accountRoutes"
 import type { ShopClient } from "./api"
+import { rejectedField } from "./rejectedField"
 
 // JS-free account mutations. Every function is pure orchestration over FormData and the shop client,
 // so each action is unit-tested without Astro. All routes redirect with known `?status=`/`?error=`
@@ -62,6 +63,11 @@ export function withError(location: string, code: string): string {
   return `${location}?error=${code}`
 }
 
+/** Browsers accept `ali@gmail`, the API does not: say it is the address. */
+function emailErrorOf(error: unknown): string {
+  return rejectedField(error) === "email" ? ACCOUNT_ERROR.invalidEmail : ACCOUNT_ERROR.requestFailed
+}
+
 /**
  * Sign-up answers with the same `check_email` result for a new and an existing address (the API is
  * already generic); local validation errors are shown before any request.
@@ -79,9 +85,9 @@ export async function runSignUp(
   const name = field(formData, "name")
   try {
     await api.account.auth.signUp({ email: address, password, ...(name ? { name } : {}) })
-  } catch {
+  } catch (error) {
     // The API answers an existing address with `ok`, so an error here says nothing about the account.
-    return withError(page, ACCOUNT_ERROR.requestFailed)
+    return withError(page, emailErrorOf(error))
   }
   return withStatus(page, ACCOUNT_STATUS.checkEmail)
 }
@@ -107,8 +113,8 @@ export async function runForgot(
   if (!address) return withError(page, ACCOUNT_ERROR.invalidEmail)
   try {
     await api.account.auth.requestPasswordReset({ email: address })
-  } catch {
-    return withError(page, ACCOUNT_ERROR.requestFailed)
+  } catch (error) {
+    return withError(page, emailErrorOf(error))
   }
   return withStatus(page, ACCOUNT_STATUS.checkEmail)
 }
@@ -123,8 +129,8 @@ export async function runResendVerification(
   if (!address) return withError(path(context, "verify"), ACCOUNT_ERROR.invalidEmail)
   try {
     await api.account.auth.resendVerification({ email: address })
-  } catch {
-    return withError(path(context, "verify"), ACCOUNT_ERROR.requestFailed)
+  } catch (error) {
+    return withError(path(context, "verify"), emailErrorOf(error))
   }
   return withStatus(path(context, "signIn"), ACCOUNT_STATUS.checkEmail)
 }

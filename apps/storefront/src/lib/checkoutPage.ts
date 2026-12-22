@@ -5,6 +5,7 @@ import { checkoutAddressFieldErrors } from "./addressFormErrors"
 import { type ChannelInfo, createShopApi, getChannelInfo } from "./api"
 import { type CheckoutActionContext, runCheckoutAction } from "./checkout"
 import { type AccountFill, fillFromAccount, rememberFirstAddress } from "./checkoutAccount"
+import { ADDRESS_ERROR_CODES } from "./checkoutErrors"
 import { readSubmittedForm } from "./checkoutForm"
 import { toInstructionsModel } from "./checkoutInstructions"
 import {
@@ -50,7 +51,6 @@ export type CheckoutPageResult =
 const MISSING_STATUS = 404
 /** Same cap as `shop.checkout.return` input `reservation`. */
 const RESERVATION_MAX_LENGTH = 64
-const ADDRESS_ERROR_CODES = new Set(["email_required", "address_invalid", "billing_invalid"])
 
 function missing(
   Astro: CheckoutPageContext,

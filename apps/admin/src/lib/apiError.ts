@@ -50,10 +50,22 @@ function knownCode(code: unknown): ErrorCode | undefined {
 // Codes whose own text says less than the reason the server sends.
 const VAGUE = new Set<ApiErrorCode>(["INVALID_INPUT", "CONFLICT", "INTERNAL"])
 
+/** `Contact email: Invalid email address.` from the first field the input check refused. */
+function invalidField(data: unknown): string | undefined {
+  const { issues } = (data ?? {}) as { issues?: { path: unknown[]; message: string }[] }
+  const issue = issues?.[0]
+  if (!issue) return
+  const name = String(issue.path.findLast((part) => typeof part === "string") ?? "")
+  const words = name.replace(/([A-Z])/g, " $1").toLowerCase()
+  const label = words && `${words.charAt(0).toUpperCase()}${words.slice(1)}: `
+  return `${label}${issue.message}.`
+}
+
 /** The server's reason for a refusal (4xx), when it is one readable line; otherwise undefined. */
 function refusalReason(error: RpcError, code: ApiErrorCode): string | undefined {
   const { status = 0, message } = error
-  if (!VAGUE.has(code) || error.code === "BAD_REQUEST" || status < 400 || status > 499) return
+  if (error.code === "BAD_REQUEST") return invalidField(error.data)
+  if (!VAGUE.has(code) || status < 400 || status > 499) return
   if (message.length > 200 || /[\n{[]/.test(message)) return
   // An error sent without a text carries its code: "LEGAL_HOLD" or "Legal Hold".
   if (message.toUpperCase().replaceAll(" ", "_") === error.code) return

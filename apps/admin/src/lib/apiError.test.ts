@@ -29,6 +29,12 @@ describe("toApiError", () => {
     expect(text("INTERNAL", 500, "no such table: x")).toBe("Something went wrong on the server.")
   })
 
+  it("names the field the input check refused", () => {
+    const issues = [{ path: ["input", "contactEmail"], message: "Invalid email address" }]
+    const error = new RpcError("BAD_REQUEST", { status: 400, data: { issues } })
+    expect(toApiError(error).message).toBe("Contact email: Invalid email address.")
+  })
+
   it("reads the code of shell-level JSON errors and treats fetch failures as NETWORK", () => {
     const shell = new RpcError("CHANNEL_UNKNOWN", { status: 404 })
     expect(toApiError(shell).code).toBe("CHANNEL_UNKNOWN")

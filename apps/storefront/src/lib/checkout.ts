@@ -1,23 +1,13 @@
 import { RpcError } from "@openmers/contract/client"
 import { blamesBillingAddress } from "./addressFormErrors"
 import type { ShopClient } from "./api"
+import { type CheckoutErrorCode, mapError } from "./checkoutErrors"
 import type { PlacedOrder } from "./checkoutRoutes"
 
 // JS-free checkout mutations. `runCheckoutAction` is pure orchestration over the step forms and the
 // shop client, so every step and every reserve outcome is unit-tested without Astro.
 
-export type CheckoutErrorCode =
-  | "cart_empty"
-  | "cart_changed"
-  | "email_required"
-  | "address_invalid"
-  | "billing_invalid"
-  | "shipping_failed"
-  | "payment_failed"
-  | "terms_required"
-  | "company_required"
-  | "company_blocked"
-  | "checkout_failed"
+export type { CheckoutErrorCode }
 
 export type CheckoutActionResult =
   | { kind: "redirect"; location: string }
@@ -116,24 +106,6 @@ export function safeRedirectUrl(raw: string): string | null {
 
 function fail(context: CheckoutActionContext, code: CheckoutErrorCode): CheckoutActionResult {
   return { kind: "error", code, location: `${context.checkoutPath}?error=${code}` }
-}
-
-/** What the shop refused, told apart by the API's message (all of them `INVALID_INPUT`). */
-const REFUSED: readonly [RegExp, CheckoutErrorCode][] = [
-  [/company required/i, "company_required"],
-  [/required checkout field missing|shipping address required/i, "address_invalid"],
-  [/shipping method not selected/i, "shipping_failed"],
-  [/^email required/i, "email_required"],
-]
-
-function mapError(error: unknown, fallback: CheckoutErrorCode): CheckoutErrorCode {
-  if (!(error instanceof RpcError)) return fallback
-  if (error.code === "CART_CHANGED") return "cart_changed"
-  if (error.code === "NOT_FOUND") return "cart_empty"
-  if (error.code === "TERMS_REQUIRED") return "terms_required"
-  if (error.code === "COMPANY_ORDER_NOT_ALLOWED") return "company_blocked"
-  if (error.code !== "INVALID_INPUT") return fallback
-  return REFUSED.find(([message]) => message.test(error.message))?.[1] ?? fallback
 }
 
 async function setAddress(

@@ -1,3 +1,4 @@
+import { RpcError } from "@openmers/contract/client"
 import { describe, expect, it, vi } from "vitest"
 import {
   ACCOUNT_ERROR,
@@ -128,6 +129,11 @@ describe("runResendVerification", () => {
     )
     expect(auth.resendVerification).toHaveBeenCalledWith({ email: "a@example.com" })
     expect(await runResendVerification(form({}), client, EN)).toBe(
+      `/account/verify?error=${ACCOUNT_ERROR.invalidEmail}`,
+    )
+    const data = { issues: [{ path: ["email"], message: "Invalid email address" }] }
+    auth.resendVerification.mockRejectedValueOnce(new RpcError("BAD_REQUEST", { data }))
+    expect(await runResendVerification(form({ email: "ali@gmail" }), client, EN)).toBe(
       `/account/verify?error=${ACCOUNT_ERROR.invalidEmail}`,
     )
     auth.resendVerification.mockRejectedValue(new Error("boom"))

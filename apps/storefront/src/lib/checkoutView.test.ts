@@ -10,6 +10,7 @@ describe("checkoutErrorMessage", () => {
     cart_empty: "Your cart is empty. Add an item before checking out.",
     cart_changed: "Your cart changed. Please review it and try again.",
     email_required: "Enter your email address.",
+    email_invalid: "Enter a valid email address.",
     address_invalid: "Check the address fields and try again.",
     billing_invalid: "Check the billing address fields and try again.",
     shipping_failed: "Choose one of the available shipping methods.",

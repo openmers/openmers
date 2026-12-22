@@ -85,6 +85,12 @@ describe("checkoutAddressFieldErrors", () => {
     expect(checkoutAddressFieldErrors("address_invalid", null)).toEqual({})
   })
 
+  it("marks the email field when the address is not an email", () => {
+    expect(checkoutAddressFieldErrors("email_invalid", modelForm())).toEqual({
+      email: "Enter a valid email address.",
+    })
+  })
+
   it("marks the email field for email_required", () => {
     expect(checkoutAddressFieldErrors("email_required", modelForm())).toEqual({
       email: EMAIL_MESSAGE,
