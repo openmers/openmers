@@ -134,6 +134,9 @@ function mapError(error: unknown, fallback: CheckoutErrorCode): CheckoutErrorCod
   if (error.code === "INVALID_INPUT" && /shipping method not selected/i.test(error.message)) {
     return "shipping_failed"
   }
+  if (error.code === "INVALID_INPUT" && /^email required/i.test(error.message)) {
+    return "email_required"
+  }
   if (error.code === "COMPANY_ORDER_NOT_ALLOWED") return "company_blocked"
   return fallback
 }
@@ -150,7 +153,16 @@ async function setAddress(
   const billing = billingAddressInput(formData)
   if (billing === "invalid") return fail(context, "billing_invalid")
   try {
-    await api.cart.setAddress({ shipping, ...(billing ? { billing } : {}), email })
+    const { cart } = await api.cart.setAddress({
+      shipping,
+      ...(billing ? { billing } : {}),
+      email,
+    })
+    // One way to ship is no choice: take it, so the total is right at once.
+    const [only, ...others] = cart?.shippingOptions ?? []
+    if (only && others.length === 0 && cart?.shippingMethod !== only.id) {
+      await api.cart.setShippingMethod({ method: only.id }).catch(() => undefined)
+    }
     return { kind: "redirect", location: context.checkoutPath }
   } catch (error) {
     const code = mapError(error, "address_invalid")

@@ -49,6 +49,19 @@ describe("runCheckoutAction address", () => {
     })
   })
 
+  it("takes the only shipping method and leaves a real choice to the shopper", async () => {
+    const run = async (ids: string[]) => {
+      const { client, cart } = fakeClient()
+      const shippingOptions = ids.map((id) => ({ id }))
+      cart.setAddress.mockResolvedValue({ cart: { shippingOptions, shippingMethod: null } })
+      const data = { action: "address", email: "a@example.com", addressLine1: "Main 1" }
+      await runCheckoutAction(form({ ...data, city: "Berlin", country: "DE" }), client, context())
+      return cart.setShippingMethod.mock.calls
+    }
+    expect(await run(["shm_1"])).toEqual([[{ method: "shm_1" }]])
+    expect(await run(["shm_1", "shm_2"])).toEqual([])
+  })
+
   it("requires an email before calling the API", async () => {
     const { client, cart } = fakeClient()
     const result = await runCheckoutAction(

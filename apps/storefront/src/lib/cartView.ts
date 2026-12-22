@@ -59,7 +59,10 @@ export function toCartModel(data: CartData | null, lang: string): CartModel | nu
     totals: {
       subtotalText: money(data.totals.subtotal),
       discountText: money(data.totals.discount),
-      shippingText: money(data.totals.shipping),
+      shippingText:
+        data.shippingMethod === null && data.shippingOptions.length > 0
+          ? "Not chosen yet"
+          : money(data.totals.shipping),
       taxAddedText: data.totals.taxAdded > 0 ? money(data.totals.taxAdded) : null,
       taxIncludedText:
         data.totals.tax > data.totals.taxAdded

@@ -117,7 +117,7 @@ const termsLink = legalLinks.find((link) => link.role === "terms")
                   }
                   {checkout.paymentMethods.map((method) => (
                     <label class="flex items-center gap-2 text-sm">
-                      <input type="radio" name="paymentMethod" value={method.code} required />
+                      <input type="radio" name="paymentMethod" value={method.code} checked={checkout.paymentMethods.length === 1} required />
                       <span>{method.name}</span>
                     </label>
                   ))}
