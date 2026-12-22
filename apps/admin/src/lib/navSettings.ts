@@ -31,6 +31,7 @@ export const settingsSections: { title: string; labels: readonly string[] }[] = 
     title: "Store",
     labels: [
       "Store details",
+      "Theme",
       "Channels",
       "Markets",
       "Tax",

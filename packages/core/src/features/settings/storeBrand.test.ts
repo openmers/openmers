@@ -40,6 +40,7 @@ describeOnTargets("store brand settings", (getDb) => {
 
     expect(await loadStoreBrand(p, a)).toEqual({
       address: "",
+      description: {},
       contactEmail: "",
       logoMediaId: null,
       logoUrl: null,
@@ -48,7 +49,12 @@ describeOnTargets("store brand settings", (getDb) => {
     const saved = await updateStoreBrand(
       p,
       a,
-      { address: "  1 Main St\nLondon  ", contactEmail: "help@shop.test", logoMediaId: "med_logo" },
+      {
+        description: { en: " Fresh coffee ", tr: "  " },
+        address: "  1 Main St\nLondon  ",
+        contactEmail: "help@shop.test",
+        logoMediaId: "med_logo",
+      },
       NOW,
       ACTOR,
     )
@@ -60,6 +66,7 @@ describeOnTargets("store brand settings", (getDb) => {
     const cleared = await updateStoreBrand(p, a, { logoMediaId: null }, NOW, ACTOR)
     expect(cleared).toEqual({
       address: "1 Main St\nLondon",
+      description: { en: "Fresh coffee" },
       contactEmail: "help@shop.test",
       logoMediaId: null,
       logoUrl: null,

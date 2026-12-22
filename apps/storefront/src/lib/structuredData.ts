@@ -136,6 +136,18 @@ export function collectionItemListJsonLd(input: {
   }
 }
 
-export function organizationJsonLd(input: { name: string; url: string }): Record<string, unknown> {
-  return { "@context": SCHEMA, "@type": "Organization", name: input.name, url: input.url }
+export function organizationJsonLd(input: {
+  name: string
+  url: string
+  logo?: string | null
+  email?: string
+}): Record<string, unknown> {
+  return {
+    "@context": SCHEMA,
+    "@type": "Organization",
+    name: input.name,
+    url: input.url,
+    ...(input.logo ? { logo: input.logo } : {}),
+    ...(input.email ? { email: input.email } : {}),
+  }
 }

@@ -56,6 +56,7 @@ describe("admin return label", () => {
     const set = await a.call("admin/store/settings/update", { address: "Depot <1>\nLondon" })
     expect(set.status).toBe(200)
     expect(set.json).toEqual({
+      description: {},
       address: "Depot <1>\nLondon",
       contactEmail: "",
       logoMediaId: null,

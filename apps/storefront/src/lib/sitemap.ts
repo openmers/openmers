@@ -121,7 +121,7 @@ export function itemUrls(input: {
   }))
 }
 
-/** Home + blog of one language, for pages chunk 1. */
+/** Home, product list and blog of one language, for pages chunk 1. */
 export function pageExtras(input: {
   lang: string
   origin: string
@@ -131,10 +131,14 @@ export function pageExtras(input: {
   const home = (lang: string) => `${input.origin}${buildPath({ lang }, input.defaultLang)}`
   const blog = (lang: string) =>
     `${input.origin}${buildPath({ lang, section: "blog" }, input.defaultLang)}`
+  const products = (lang: string) =>
+    `${input.origin}${buildPath({ lang, section: "products" }, input.defaultLang)}`
   const homeAlternates = input.langs.map((lang) => ({ lang, href: home(lang) }))
+  const productAlternates = input.langs.map((lang) => ({ lang, href: products(lang) }))
   const blogAlternates = input.langs.map((lang) => ({ lang, href: blog(lang) }))
   return [
     { loc: home(input.lang), alternates: homeAlternates },
+    { loc: products(input.lang), alternates: productAlternates },
     { loc: blog(input.lang), alternates: blogAlternates },
   ]
 }

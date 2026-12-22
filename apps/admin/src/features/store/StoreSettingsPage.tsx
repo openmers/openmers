@@ -15,18 +15,20 @@ import { type FormEvent, useState } from "react"
 import { MediaPicker } from "../../components/MediaPicker"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { languageName, useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 import { coverMediaOptions } from "../blog/postsForm"
 import { StoreIdentity } from "./StoreIdentity"
 
 type StoreSettings = {
+  description: Record<string, string>
   address: string
   contactEmail: string
   logoMediaId: string | null
   logoUrl: string | null
 }
 
-/** Settings → Store details: the contact e-mail, and the address and logo printed on documents and in e-mails. */
+/** Settings → Store details: what the storefront, documents and e-mails say about the shop. */
 export function StoreSettingsPage() {
   const query = useQuery(rpc.admin.store.settings.get.queryOptions())
 
@@ -48,10 +50,16 @@ function StoreSettingsForm({ settings }: { settings: StoreSettings }) {
   const { can } = usePermissions()
   const canSave = can("settings:write")
   const canReadMedia = can("media:read")
+  const languages = useShopLanguages()
+  const [description, setDescription] = useState(settings.description)
   const [address, setAddress] = useState(settings.address)
   const [contactEmail, setContactEmail] = useState(settings.contactEmail)
   const [logoMediaId, setLogoMediaId] = useState(settings.logoMediaId ?? "")
+  const described = languages.some(
+    (lang) => (description[lang] ?? "") !== (settings.description[lang] ?? ""),
+  )
   const dirty =
+    described ||
     address !== settings.address ||
     contactEmail !== settings.contactEmail ||
     logoMediaId !== (settings.logoMediaId ?? "")
@@ -68,6 +76,7 @@ function StoreSettingsForm({ settings }: { settings: StoreSettings }) {
   const save = useMutation({
     mutationFn: () =>
       rpc.admin.store.settings.update({
+        ...(described ? { description } : {}),
         address: address.trim(),
         contactEmail: contactEmail.trim(),
         // Only a changed logo is sent, so an unchanged (maybe since deleted) one is not re-checked.
@@ -90,6 +99,24 @@ function StoreSettingsForm({ settings }: { settings: StoreSettings }) {
   return (
     <form className="flex max-w-lg flex-col gap-3" onSubmit={submit} noValidate>
       <fieldset className="flex flex-col gap-3" disabled={!canSave || save.isPending}>
+        {languages.map((lang) => (
+          <div key={lang} className="flex flex-col gap-1">
+            <Label htmlFor={`store-description-${lang}`}>
+              Description{languages.length > 1 ? ` (${languageName(lang)})` : ""}
+            </Label>
+            <Textarea
+              id={`store-description-${lang}`}
+              rows={2}
+              maxLength={300}
+              value={description[lang] ?? ""}
+              onChange={(event) => setDescription({ ...description, [lang]: event.target.value })}
+            />
+          </div>
+        ))}
+        <Hint>
+          What you sell, in a sentence or two. Search engines and shared links show it for your home
+          page.
+        </Hint>
         <div className="flex flex-col gap-1">
           <Label htmlFor="store-contact-email">Contact email</Label>
           <Input
@@ -100,8 +127,8 @@ function StoreSettingsForm({ settings }: { settings: StoreSettings }) {
             onChange={(event) => setContactEmail(event.target.value)}
           />
           <Hint>
-            Customers who reply to an e-mail from your store reach this address. Without it, replies
-            go to the sender address, which may have no inbox.
+            Shown at the bottom of your storefront. Replies to e-mails from your store reach it too;
+            without it they go to the sender address, which may have no inbox.
           </Hint>
         </div>
         <div className="flex flex-col gap-1">
@@ -113,7 +140,10 @@ function StoreSettingsForm({ settings }: { settings: StoreSettings }) {
             value={address}
             onChange={(event) => setAddress(event.target.value)}
           />
-          <Hint>Printed on order documents, return labels and e-mails. Leave empty to hide.</Hint>
+          <Hint>
+            Shown at the bottom of your storefront and printed on order documents, return labels and
+            e-mails. Leave empty to hide.
+          </Hint>
         </div>
         {canReadMedia ? (
           <MediaPicker
@@ -124,7 +154,8 @@ function StoreSettingsForm({ settings }: { settings: StoreSettings }) {
             noneLabel="No logo"
             previewAlt="Selected logo"
             previewClassName="object-contain"
-            hint="Pick a public image from the media library."
+            hint="Shown at the top of your storefront, in the browser tab, on documents and in e-mails. Upload an image or pick one from the media library."
+            canUpload={can("media:write")}
             onChange={setLogoMediaId}
           />
         ) : null}

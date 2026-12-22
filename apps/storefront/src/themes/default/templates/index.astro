@@ -1,8 +1,14 @@
 ---
+import { getChannelInfo } from "../../../lib/api"
 import type { CardModel } from "../../../lib/present"
 import type { Alternate } from "../../../lib/routes"
 import { searchPath } from "../../../lib/searchPage"
-import { jsonLdScript, organizationJsonLd, websiteJsonLd } from "../../../lib/structuredData"
+import {
+  absoluteUrl,
+  jsonLdScript,
+  organizationJsonLd,
+  websiteJsonLd,
+} from "../../../lib/structuredData"
 import ProductCard from "../components/ProductCard.astro"
 import Layout from "../Layout.astro"
 
@@ -32,6 +38,7 @@ const {
   allProductsPath,
 } = Astro.props
 const { t } = Astro.locals
+const brand = (await getChannelInfo().catch(() => null))?.brand
 const canonicalUrl = `${origin}${canonicalPath}`
 const homeJsonLd = jsonLdScript([
   websiteJsonLd({
@@ -39,7 +46,12 @@ const homeJsonLd = jsonLdScript([
     url: canonicalUrl,
     searchUrl: `${origin}${searchPath(lang, defaultLang)}`,
   }),
-  organizationJsonLd({ name: title, url: canonicalUrl }),
+  organizationJsonLd({
+    name: title,
+    url: canonicalUrl,
+    logo: brand?.logoUrl ? absoluteUrl(origin, brand.logoUrl) : null,
+    email: brand?.contactEmail,
+  }),
 ])
 ---
 

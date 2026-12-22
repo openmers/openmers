@@ -76,6 +76,7 @@ if (parsed && !("redirect" in parsed)) {
       path: buildPath({ lang: l }, info.defaultLang),
     }))
     if (page.nextCursor) nextPagePath = buildPath({ lang, section: "products" }, info.defaultLang)
+    description = info.brand?.description[lang] || description
     view = "home"
   } else if (parsed.section === "cart" && !parsed.slug) {
     Astro.response.headers.set("cache-control", "no-store")

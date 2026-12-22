@@ -111,6 +111,14 @@ export const shopCatalog = {
       themeVars: z.record(z.string(), z.string()).optional(),
       /** Without an e-mail service a new account cannot be confirmed, nor a password reset. */
       sendsEmail: z.boolean(),
+      /** Store details the merchant filled in; empty text and `null` show nothing. */
+      brand: z.object({
+        logoUrl: z.string().nullable(),
+        address: z.string(),
+        contactEmail: z.string(),
+        /** Language code → home page description. */
+        description: z.record(z.string(), z.string()),
+      }),
     }),
   ),
   list: procedure.input(z.object({ ...filters, sort, cursor, limit })).output(shopCatalogPage),

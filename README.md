@@ -21,6 +21,8 @@ Open http://localhost:3000/admin and create the owner account. The setup asks fo
 
 `pnpm start` creates `.env` with new secrets on the first run and keeps the database and uploads in `data/`. `pnpm backup` copies all of it into `backups/`, also while the shop runs; keep a copy on another computer. `pnpm restore backups/<folder>` puts one back. Without the `OPENMERS_KEK` in `.env`, stored payment keys cannot be read.
 
+To update: stop the shop, run `pnpm backup`, `git pull`, `pnpm install`, then `pnpm start`. The database brings itself up to date at start.
+
 ## Put it online
 
 **Your own server.** Run `pnpm start` behind a reverse proxy with HTTPS and set `OPENMERS_PUBLIC_URL` in `.env`, or use Docker with Caddy and continuous SQLite backups: see [deploy/docker](deploy/docker).

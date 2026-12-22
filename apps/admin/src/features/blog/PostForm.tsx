@@ -16,6 +16,7 @@ import {
 import { type FormEvent, type ReactNode, useState } from "react"
 import { MediaPicker } from "../../components/MediaPicker"
 import { firstLanguage, useShopLanguages } from "../../lib/languages"
+import { usePermissions } from "../../lib/permissions"
 import { type ChannelOption, ChannelsField } from "../channels/ChannelsField"
 import { PageColumns } from "../shell/PageColumns"
 import { PostSeoFields, PostTranslationFields } from "./PostTranslationFields"
@@ -67,6 +68,7 @@ export function PostForm({
   mainExtra?: ReactNode
   children?: ReactNode
 }) {
+  const { can } = usePermissions()
   const languages = useShopLanguages()
   const [lang, setLang] = useState(() => firstLanguage(values.translations, languages))
 
@@ -98,6 +100,7 @@ export function PostForm({
                     options={media}
                     noneLabel="No cover"
                     hint="The latest library images of this channel."
+                    canUpload={can("media:write")}
                     onChange={(coverMediaId) => onChange({ ...values, coverMediaId })}
                   />
                 ) : null}

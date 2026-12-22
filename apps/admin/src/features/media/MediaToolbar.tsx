@@ -1,5 +1,4 @@
 import {
-  Button,
   DataTableToolbar,
   Heading,
   Select,
@@ -7,14 +6,9 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  toast,
 } from "@openmers/ui"
-import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { useRef } from "react"
-import { rpc } from "../../lib/api"
-import { toApiError } from "../../lib/apiError"
+import { UploadButton } from "../../components/UploadButton"
 import { usePermissions } from "../../lib/permissions"
-import { uploadMedia } from "../../lib/uploadMedia"
 
 const ALL = "all"
 /** Values are list `mime` filters: a trailing "/" matches the whole type. */
@@ -23,7 +17,7 @@ const KINDS = [
   { value: "application/pdf", label: "PDF" },
   { value: "other", label: "Other" },
 ]
-/** Mirrors the server's admin upload policies; images go public, other files private. */
+/** Mirrors the server's admin upload policies. */
 const ACCEPT =
   "image/png,image/jpeg,image/webp,image/gif,application/pdf,application/zip,application/epub+zip"
 
@@ -35,18 +29,7 @@ export function MediaToolbar({
   mime: string | undefined
   onMimeChange: (mime: string | undefined) => void
 }) {
-  const queryClient = useQueryClient()
   const { can } = usePermissions()
-  const input = useRef<HTMLInputElement>(null)
-  const upload = useMutation({
-    mutationFn: (file: File) =>
-      uploadMedia(file, file.type.startsWith("image/") ? "public" : "private"),
-    onSuccess: () => {
-      toast.success("File uploaded")
-      void queryClient.invalidateQueries({ queryKey: rpc.admin.media.key() })
-    },
-    onError: (failure) => toast.error(toApiError(failure).message),
-  })
 
   return (
     <DataTableToolbar className="flex-wrap gap-2">
@@ -70,30 +53,7 @@ export function MediaToolbar({
           ))}
         </SelectContent>
       </Select>
-      {can("media:write") ? (
-        <>
-          <input
-            ref={input}
-            type="file"
-            accept={ACCEPT}
-            aria-label="Upload file"
-            className="hidden"
-            onChange={(event) => {
-              const file = event.target.files?.[0]
-              event.target.value = ""
-              if (file) upload.mutate(file)
-            }}
-          />
-          <Button
-            size="small"
-            variant="secondary"
-            isLoading={upload.isPending}
-            onClick={() => input.current?.click()}
-          >
-            Upload
-          </Button>
-        </>
-      ) : null}
+      {can("media:write") ? <UploadButton accept={ACCEPT} /> : null}
     </DataTableToolbar>
   )
 }

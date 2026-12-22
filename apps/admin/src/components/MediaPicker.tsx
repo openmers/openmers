@@ -8,6 +8,8 @@ import {
   SelectValue,
 } from "@openmers/ui"
 import type { ReactNode } from "react"
+import { IMAGE_ACCEPT } from "../lib/richTextImageUpload"
+import { UploadButton } from "./UploadButton"
 
 export type MediaOption = {
   publicId: string
@@ -38,6 +40,7 @@ export function MediaPicker({
   previewAlt = "",
   previewClassName = "object-cover",
   hint,
+  canUpload = false,
 }: {
   id: string
   label: string
@@ -49,6 +52,8 @@ export function MediaPicker({
   previewAlt?: string
   previewClassName?: string
   hint?: ReactNode
+  /** Adds an upload button that selects the new image. */
+  canUpload?: boolean
 }) {
   const all = mediaOptionsFor(value, options)
   const selected = all.find((item) => item.publicId === value)
@@ -90,6 +95,13 @@ export function MediaPicker({
             src={selected.url}
             alt={previewAlt}
             className={`h-16 w-16 rounded border border-border ${previewClassName}`}
+          />
+        ) : null}
+        {canUpload ? (
+          <UploadButton
+            accept={IMAGE_ACCEPT}
+            label={`Upload ${label.toLowerCase()}`}
+            onUploaded={onChange}
           />
         ) : null}
       </div>

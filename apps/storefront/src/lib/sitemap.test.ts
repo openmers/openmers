@@ -95,8 +95,12 @@ describe("sitemap XML", () => {
 
   it("adds the current language home and blog for the pages chunk", () => {
     const extras = pageExtras({ lang: "tr", origin, defaultLang, langs: ["tr", "en"] })
-    expect(extras.map((entry) => entry.loc)).toEqual([`${origin}/`, `${origin}/blog`])
-    expect(extras[1]?.alternates).toEqual([
+    expect(extras.map((entry) => entry.loc)).toEqual([
+      `${origin}/`,
+      `${origin}/urunler`,
+      `${origin}/blog`,
+    ])
+    expect(extras[2]?.alternates).toEqual([
       { lang: "tr", href: `${origin}/blog` },
       { lang: "en", href: `${origin}/en/blog` },
     ])

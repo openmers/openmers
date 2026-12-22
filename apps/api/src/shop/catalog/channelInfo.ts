@@ -1,5 +1,10 @@
 import { contract } from "@openmers/contract"
-import { getCheckoutFields, themeSettingsToCssVars, themeState } from "@openmers/core"
+import {
+  getCheckoutFields,
+  loadStoreBrand,
+  themeSettingsToCssVars,
+  themeState,
+} from "@openmers/core"
 import { channelStockLocations, markets, stockLocations } from "@openmers/db"
 import { and, asc, eq } from "drizzle-orm"
 import { Hono } from "hono"
@@ -15,7 +20,10 @@ export const channelInfoRoute = new Hono<RpcEnv>().get(
   shopQuery(shape),
   async (c) => {
     const { channel, platform } = c.var.rpc.ctx
-    const theme = await themeState(platform, channel.id)
+    const [theme, { logoMediaId: _, ...brand }] = await Promise.all([
+      themeState(platform, channel.id),
+      loadStoreBrand(platform, channel.id),
+    ])
     const [warehouse] = await platform.db
       .select({ country: stockLocations.countryCode })
       .from(channelStockLocations)
@@ -44,6 +52,7 @@ export const channelInfoRoute = new Hono<RpcEnv>().get(
         checkoutFields: await getCheckoutFields(platform.db, channel.id),
         timezone: channel.timezone,
         themeVars: themeSettingsToCssVars(theme.settings.published),
+        brand,
         sendsEmail: Boolean(c.var.rpc.notify?.email),
       }),
       200,

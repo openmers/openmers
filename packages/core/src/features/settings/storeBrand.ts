@@ -16,6 +16,10 @@ export const STORE_LOGO_KEY = "store.logo_media_id"
 /** Where a customer's reply to a shop e-mail goes; "" = back to the sender address. */
 export const STORE_CONTACT_EMAIL_KEY = "store.contact_email"
 
+/** What the shop sells, per language: search engines and shared links show it for the home page. */
+export const STORE_DESCRIPTION_KEY = "store.description"
+
+const descriptionSchema = z.record(z.string().max(35), z.string().trim().max(300))
 const addressSchema = z.string().trim().max(1000)
 const logoSchema = z.string().trim().max(64)
 const contactEmailSchema = z.union([z.literal(""), z.email().max(254)])
@@ -23,9 +27,12 @@ const scopes = ["global", "channel"] as const
 
 registerSetting(STORE_ADDRESS_KEY, { schema: addressSchema, default: "", scopes })
 registerSetting(STORE_CONTACT_EMAIL_KEY, { schema: contactEmailSchema, default: "", scopes })
+registerSetting(STORE_DESCRIPTION_KEY, { schema: descriptionSchema, default: {}, scopes })
 registerSetting(STORE_LOGO_KEY, { schema: logoSchema, default: "", scopes })
 
 export type StoreBrand = {
+  /** Language code → text; a language without one is left out. */
+  description: Record<string, string>
   address: string
   contactEmail: string
   logoMediaId: string | null
@@ -34,6 +41,7 @@ export type StoreBrand = {
 }
 
 export type StoreBrandPatch = {
+  description?: Record<string, string>
   address?: string
   contactEmail?: string
   logoMediaId?: string | null
@@ -58,14 +66,15 @@ async function logoKey(
   return row.key
 }
 
-function read(
+function read<T>(
   key: string,
-  schema: z.ZodType<string>,
+  schema: z.ZodType<T>,
   rows: readonly SettingRow[],
   channelId: number,
-): string {
+  empty: T,
+): T {
   const parsed = schema.safeParse(resolveSetting(key, rows, channelId))
-  return parsed.success ? parsed.data : ""
+  return parsed.success ? parsed.data : empty
 }
 
 /** Channel → global → empty; a deleted or non-image logo resolves to no logo. */
@@ -77,11 +86,18 @@ export async function loadStoreBrand(
     { scope: "global", scopeId: 0 },
     { scope: "channel", scopeId: channelId },
   ])
-  const address = read(STORE_ADDRESS_KEY, addressSchema, rows, channelId)
-  const contactEmail = read(STORE_CONTACT_EMAIL_KEY, contactEmailSchema, rows, channelId)
-  const logoMediaId = read(STORE_LOGO_KEY, logoSchema, rows, channelId) || null
+  const address = read(STORE_ADDRESS_KEY, addressSchema, rows, channelId, "")
+  const contactEmail = read(STORE_CONTACT_EMAIL_KEY, contactEmailSchema, rows, channelId, "")
+  const logoMediaId = read(STORE_LOGO_KEY, logoSchema, rows, channelId, "") || null
+  const description = read(STORE_DESCRIPTION_KEY, descriptionSchema, rows, channelId, {})
   const key = logoMediaId ? await logoKey(p.db, channelId, logoMediaId) : null
-  return { address, contactEmail, logoMediaId, logoUrl: key ? p.storage.url(key) : null }
+  return {
+    description,
+    address,
+    contactEmail,
+    logoMediaId,
+    logoUrl: key ? p.storage.url(key) : null,
+  }
 }
 
 /** Writes only the present keys to the channel scope (audited); the logo must be a library image. */
@@ -95,7 +111,11 @@ export async function updateStoreBrand(
   if (patch.logoMediaId && !(await logoKey(p.db, channelId, patch.logoMediaId))) {
     throw new SettingError("INVALID_SETTING", "logo must be a public image in this channel's media")
   }
-  const entries: [string, string][] = []
+  const entries: [string, unknown][] = []
+  if (patch.description !== undefined) {
+    const written = Object.entries(patch.description).filter(([, text]) => text.trim())
+    entries.push([STORE_DESCRIPTION_KEY, Object.fromEntries(written)])
+  }
   if (patch.address !== undefined) entries.push([STORE_ADDRESS_KEY, patch.address])
   if (patch.contactEmail !== undefined) {
     entries.push([STORE_CONTACT_EMAIL_KEY, patch.contactEmail])

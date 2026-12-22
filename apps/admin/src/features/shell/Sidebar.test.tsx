@@ -121,7 +121,7 @@ describe("Sidebar", () => {
     expect(within(panel).queryByRole("heading", { name: "More" })).not.toBeInTheDocument()
   })
 
-  it("groups all settings entries under section headings with Theme in More", async () => {
+  it("groups all settings entries under section headings", async () => {
     const all = [
       "settings:read",
       "channels:read",
@@ -142,7 +142,7 @@ describe("Sidebar", () => {
     renderApp("/settings/store?embedded=1")
 
     const panel = await screen.findByRole("navigation", { name: "Settings" })
-    for (const heading of ["Store", "Catalog", "Customers", "AI", "Access", "System", "More"]) {
+    for (const heading of ["Store", "Catalog", "Customers", "AI", "Access", "System"]) {
       expect(within(panel).getByRole("heading", { name: heading })).toBeInTheDocument()
     }
     const labels = [
@@ -178,9 +178,8 @@ describe("Sidebar", () => {
     for (const label of labels) {
       expect(within(panel).getByRole("link", { name: label })).toBeInTheDocument()
     }
-    const more = within(panel).getByRole("heading", { name: "More" }).closest("div")
-    expect(more).not.toBeNull()
-    expect(within(more as HTMLElement).getByRole("link", { name: "Theme" })).toBeInTheDocument()
+    const store = within(panel).getByRole("heading", { name: "Store" }).closest("div")
+    expect(within(store as HTMLElement).getByRole("link", { name: "Theme" })).toBeInTheDocument()
   })
 
   it("hides empty sections when permissions leave only one group", async () => {

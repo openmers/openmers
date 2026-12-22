@@ -21,6 +21,8 @@ http://localhost:3000/admin adresini aç ve sahip hesabını oluştur. Kurulum �
 
 `pnpm start` ilk çalıştırmada yeni anahtarlarla `.env` dosyasını oluşturur; veritabanını ve yüklenen dosyaları `data/` altında tutar. `pnpm backup` hepsini `backups/` altına kopyalar, mağaza çalışırken de; bir kopyayı başka bir bilgisayarda sakla. `pnpm restore backups/<klasör>` geri yükler. `.env` içindeki `OPENMERS_KEK` olmadan kayıtlı ödeme anahtarları okunamaz.
 
+Güncellemek için: mağazayı durdur, sırayla `pnpm backup`, `git pull`, `pnpm install` ve `pnpm start` çalıştır. Veritabanı açılışta kendini yeni sürüme taşır.
+
 ## Yayına al
 
 **Kendi sunucun.** `pnpm start` komutunu HTTPS sağlayan bir ters vekilin arkasında çalıştır ve `.env` içinde `OPENMERS_PUBLIC_URL` değerini gir. Caddy ve sürekli SQLite yedeği içeren Docker kurulumu için [deploy/docker](deploy/docker) klasörüne bak.

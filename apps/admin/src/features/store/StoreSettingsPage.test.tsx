@@ -6,7 +6,13 @@ import { renderApp } from "../../test/renderApp"
 
 afterEach(() => vi.unstubAllGlobals())
 
-const settings = { address: "1 Main St", contactEmail: "", logoMediaId: null, logoUrl: null }
+const settings = {
+  description: {},
+  address: "1 Main St",
+  contactEmail: "",
+  logoMediaId: null,
+  logoUrl: null,
+}
 
 describe("Store details", () => {
   it("names the shop and leads to where that is changed", async () => {
@@ -33,7 +39,7 @@ describe("Store details", () => {
     )
   })
 
-  it("saves the address and contact e-mail without touching the unchanged logo", async () => {
+  it("saves the description, address and contact e-mail without touching the unchanged logo", async () => {
     const api = mockApi({
       "admin.me": me(["settings:read", "settings:write"]),
       "admin.store.settings.get": () => settings,
@@ -49,13 +55,42 @@ describe("Store details", () => {
     const address = screen.getByLabelText("Store address")
     await user.clear(address)
     await user.type(address, "2 Side St")
+    await user.type(screen.getByLabelText(/^Description.*English/), "Fresh coffee")
     await user.type(screen.getByLabelText("Contact email"), "help@shop.test")
     await user.click(screen.getByRole("button", { name: "Save" }))
 
     await waitFor(() =>
       expect(api.callsTo("admin.store.settings.update")[0]?.input).toEqual({
+        description: { en: "Fresh coffee" },
         address: "2 Side St",
         contactEmail: "help@shop.test",
+      }),
+    )
+  })
+
+  it("uploads a logo in place and selects it", async () => {
+    const api = mockApi({
+      "admin.me": me(["settings:read", "settings:write", "media:read", "media:write"]),
+      "admin.store.settings.get": () => settings,
+      "admin.store.settings.update": () => settings,
+      "admin.media.list": () => ({ items: [], nextCursor: null }),
+      "admin.media.create": () => ({ id: "med_new", uploadUrl: "/upload/med_new", headers: {} }),
+      ".upload.med_new": () => ({}),
+      "admin.media.confirm": () => ({ status: "ready", reason: null }),
+    })
+    const user = userEvent.setup()
+    renderApp("/settings/store?embedded=1")
+
+    await user.upload(
+      await screen.findByLabelText("Upload logo"),
+      new File(["x"], "logo.png", { type: "image/png" }),
+    )
+    const save = screen.getByRole("button", { name: "Save" })
+    await waitFor(() => expect(save).toBeEnabled())
+    await user.click(save)
+    await waitFor(() =>
+      expect(api.callsTo("admin.store.settings.update")[0]?.input).toMatchObject({
+        logoMediaId: "med_new",
       }),
     )
   })

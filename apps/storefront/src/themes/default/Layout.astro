@@ -60,6 +60,9 @@ const activeMarketId = pageMarket(info, marketCookie(Astro.request), lang)?.id
 const canonical = canonicalPath ? `${origin}${canonicalPath}` : null
 const absolute = (value: string) =>
   /^https?:\/\//i.test(value) ? value : `${origin}${value.startsWith("/") ? "" : "/"}${value}`
+const logo = info?.brand?.logoUrl ? absolute(info.brand.logoUrl) : null
+const address = info?.brand?.address.trim() || null
+const contactEmail = info?.brand?.contactEmail || null
 const socialImage = image ? absolute(image) : null
 const xDefault =
   alternates.find((a) => a.lang.toLowerCase() === defaultLang.toLowerCase()) ?? alternates[0]
@@ -87,10 +90,10 @@ const others = languages
     {canonical && <meta property="og:url" content={canonical} />}
     <meta property="og:locale" content={lang} />
     {siteName && <meta property="og:site_name" content={siteName} />}
-    {socialImage && <meta property="og:image" content={socialImage} />}
+    {(socialImage ?? logo) && <meta property="og:image" content={socialImage ?? logo} />}
     <meta name="twitter:card" content={socialImage ? "summary_large_image" : "summary"} />
-    {/* no icon of its own yet: stops the browser from asking for /favicon.ico on every visit */}
-    <link rel="icon" href="data:," />
+    {/* without a logo, an empty icon stops the browser from asking for /favicon.ico on every visit */}
+    <link rel="icon" href={logo ?? "data:,"} />
     {canonical && <link rel="canonical" href={canonical} />}
     {
       alternates.map((alternate) => (
@@ -109,7 +112,13 @@ const others = languages
     </a>
     <header class="border-b border-border">
       <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-4">
-        <a href={buildPath({ lang }, defaultLang)} class="txt-compact-large-plus">{siteName ?? t("Store")}</a>
+        <a href={buildPath({ lang }, defaultLang)} class="txt-compact-large-plus">
+          {logo ? (
+            <img src={logo} alt={siteName ?? t("Store")} class="h-10 w-auto max-w-48 object-contain" />
+          ) : (
+            siteName ?? t("Store")
+          )}
+        </a>
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
           <form
             method="get"
@@ -181,12 +190,12 @@ const others = languages
     <main id="main" tabindex="-1" class="mx-auto max-w-6xl px-4 py-8 focus:outline-none">
       <slot />
     </main>
-    {(menus.footer.length > 0 || legalLinks.length > 0) && (
+    {(menus.footer.length > 0 || legalLinks.length > 0 || address || contactEmail) && (
       <footer class="border-t border-border">
-        <div class="mx-auto max-w-6xl px-4 py-8">
+        <div class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8">
           {menus.footer.length > 0 && <MenuNav items={menus.footer} label={t("Footer")} />}
           {legalLinks.length > 0 && (
-            <nav aria-label={t("Legal")} class="mt-6 flex flex-wrap gap-4">
+            <nav aria-label={t("Legal")} class="flex flex-wrap gap-4">
               {legalLinks.map((link) => (
                 <a
                   href={link.href}
@@ -196,6 +205,16 @@ const others = languages
                 </a>
               ))}
             </nav>
+          )}
+          {(address || contactEmail) && (
+            <address class="flex flex-col gap-1 text-sm whitespace-pre-line text-muted-foreground not-italic">
+              {address && <span>{address}</span>}
+              {contactEmail && (
+                <a href={`mailto:${contactEmail}`} class="self-start hover:text-foreground">
+                  {contactEmail}
+                </a>
+              )}
+            </address>
           )}
         </div>
       </footer>

@@ -27,6 +27,7 @@ describe("shop catalog language", () => {
       timezone: "UTC",
       themeVars: {},
       sendsEmail: false,
+      brand: { logoUrl: null, address: "", contactEmail: "", description: {} },
     })
 
     const tr = await h.get("product?slug=masa-lambasi", { "x-openmers-lang": "tr" })
