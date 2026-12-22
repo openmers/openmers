@@ -32,14 +32,14 @@ const en = {
 }
 
 const tr = {
-  subject: "Parolanızı sıfırlayın",
+  subject: "Şifrenizi sıfırlayın",
   html:
-    "<p>Parola sıfırlama isteğinizi aldık.</p>" +
-    '{{#if url}}<p><a href="{{ url }}">Yeni parola belirleyin</a></p>{{/if}}' +
+    "<p>Şifre sıfırlama isteğinizi aldık.</p>" +
+    '{{#if url}}<p><a href="{{ url }}">Yeni şifre belirleyin</a></p>{{/if}}' +
     "<p>Bu isteği siz yapmadıysanız bu e-postayı yok sayabilirsiniz.</p>",
   text:
-    "Parola sıfırlama isteğinizi aldık.\n" +
-    "{{#if url}}Yeni parola belirleyin: {{ url }}\n{{/if}}" +
+    "Şifre sıfırlama isteğinizi aldık.\n" +
+    "{{#if url}}Yeni şifre belirleyin: {{ url }}\n{{/if}}" +
     "Bu isteği siz yapmadıysanız bu e-postayı yok sayabilirsiniz.\n",
 }
 

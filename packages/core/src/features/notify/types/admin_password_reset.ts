@@ -18,14 +18,14 @@ const en = {
 }
 
 const tr = {
-  subject: "Mağaza yönetimi parolanızı sıfırlayın",
+  subject: "Mağaza yönetimi şifrenizi sıfırlayın",
   html:
-    "<p>Merhaba {{ name }},</p><p>Mağaza yönetimi parolanız için sıfırlama isteği aldık.</p>" +
-    '{{#if url}}<p><a href="{{ url }}">Yeni parola belirleyin</a></p>{{/if}}' +
+    "<p>Merhaba {{ name }},</p><p>Mağaza yönetimi şifreniz için sıfırlama isteği aldık.</p>" +
+    '{{#if url}}<p><a href="{{ url }}">Yeni şifre belirleyin</a></p>{{/if}}' +
     "<p>Bağlantı bir kez kullanılabilir ve bir saat sonra geçersiz olur. Bu isteği siz yapmadıysanız bu e-postayı yok sayabilirsiniz.</p>",
   text:
-    "Merhaba {{ name }},\nMağaza yönetimi parolanız için sıfırlama isteği aldık.\n" +
-    "{{#if url}}Yeni parola belirleyin: {{ url }}\n{{/if}}" +
+    "Merhaba {{ name }},\nMağaza yönetimi şifreniz için sıfırlama isteği aldık.\n" +
+    "{{#if url}}Yeni şifre belirleyin: {{ url }}\n{{/if}}" +
     "Bağlantı bir kez kullanılabilir ve bir saat sonra geçersiz olur. Bu isteği siz yapmadıysanız bu e-postayı yok sayabilirsiniz.\n",
 }
 

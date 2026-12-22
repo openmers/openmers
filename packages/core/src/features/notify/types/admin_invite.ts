@@ -37,11 +37,11 @@ const tr = {
   subject: "Mağaza yönetimine davet edildiniz",
   html:
     "<p>Merhaba {{ name }},</p><p>Mağazayı yönetmeniz için davet edildiniz.</p>" +
-    '{{#if url}}<p><a href="{{ url }}">Daveti kabul edip parolanızı belirleyin</a></p>{{/if}}' +
+    '{{#if url}}<p><a href="{{ url }}">Daveti kabul edip şifrenizi belirleyin</a></p>{{/if}}' +
     "<p>Bağlantı bir kez kullanılabilir ve yedi gün sonra geçersiz olur.</p>",
   text:
     "Merhaba {{ name }},\nMağazayı yönetmeniz için davet edildiniz.\n" +
-    "{{#if url}}Daveti kabul edip parolanızı belirleyin: {{ url }}\n{{/if}}" +
+    "{{#if url}}Daveti kabul edip şifrenizi belirleyin: {{ url }}\n{{/if}}" +
     "Bağlantı bir kez kullanılabilir ve yedi gün sonra geçersiz olur.\n",
 }
 

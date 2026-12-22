@@ -105,7 +105,7 @@ const tr = {
     "<ul>{{#each lines}}<li>{{ name }} &times; {{ quantity }}" +
     "{{#each personalization}}<br><small>{{ label }}: {{ value }}</small>{{/each}}</li>" +
     "{{/each}}</ul>" +
-    "{{#if carrier}}<p>Taşıyıcı: {{ carrier }}</p>{{/if}}" +
+    "{{#if carrier}}<p>Kargo firması: {{ carrier }}</p>{{/if}}" +
     "{{#if trackingNumber}}<p>Takip numarası: {{ trackingNumber }}</p>{{/if}}" +
     '{{#if trackingUrl}}<p><a href="{{ trackingUrl }}">Gönderinizi takip edin</a></p>{{/if}}' +
     '{{#if url}}<p><a href="{{ url }}">Siparişinizi görüntüleyin</a></p>{{/if}}',
@@ -114,7 +114,7 @@ const tr = {
     "{{ number }} numaralı siparişiniz yola çıktı.\n" +
     "{{#each lines}}- {{ name }} x {{ quantity }}" +
     "{{#each personalization}}\n  {{ label }}: {{ value }}{{/each}}\n{{/each}}" +
-    "{{#if carrier}}Taşıyıcı: {{ carrier }}\n{{/if}}" +
+    "{{#if carrier}}Kargo firması: {{ carrier }}\n{{/if}}" +
     "{{#if trackingNumber}}Takip numarası: {{ trackingNumber }}\n{{/if}}" +
     "{{#if trackingUrl}}Gönderinizi takip edin: {{ trackingUrl }}\n{{/if}}" +
     "{{#if url}}\nSiparişinizi görüntüleyin: {{ url }}\n{{/if}}",
