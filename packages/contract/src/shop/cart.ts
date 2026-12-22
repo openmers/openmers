@@ -78,6 +78,8 @@ export const shopCartView = z.object({
 export const shopCart = {
   /** `cart: null` when there is none yet (nothing is created by reading). */
   get: procedure.output(shopCartView),
+  /** After the shopper picks a market: the cart takes the request's currency if every line has a price. */
+  followMarket: procedure.output(z.object({ ok: z.literal(true) })),
   addLine: procedure
     .input(
       z.object({

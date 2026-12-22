@@ -5,7 +5,7 @@ import { isCrossSiteRequest } from "./lib/csrfGuard"
 import { primaryLocation } from "./lib/domainRedirect"
 import { errorAnswer } from "./lib/errorAnswer"
 import { pageLang, requestTranslator, translator } from "./lib/i18n"
-import { localPath, marketCookieHeader, pathInMarket, resolveMarket } from "./lib/market"
+import { localPath, marketCookieHeader, moveCart, pathInMarket, resolveMarket } from "./lib/market"
 import { requestClient, requestHost, requestMarket, requestTimezone } from "./lib/requestHost"
 import { applyBaseSecurityHeaders } from "./lib/securityHeader"
 import { visitorFrom } from "./lib/visitor"
@@ -39,6 +39,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
         const pickedId = url.searchParams.get("om_market")
         const picked = (info?.markets ?? []).find((item) => item.id === pickedId) ?? null
         if (info && picked) {
+          await requestMarket.run(picked, () => moveCart(request))
           const location = localPath(pathInMarket(url, info, picked) ?? url.pathname)
           return new Response(null, {
             status: 303,

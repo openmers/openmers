@@ -95,17 +95,21 @@ export async function closeCart(ctx: CartCtx, input: { cartPublicId: string }): 
   ])
 }
 
-/** Empty cart follows the visitor's market currency; carts with lines keep their currency. */
-export async function setEmptyCartCurrency(
+/**
+ * An empty cart follows the visitor's market on its own; one with lines changes currency only when
+ * the shopper picks a market (`withLines`), never as a side effect of opening a page.
+ */
+export async function setCartCurrency(
   ctx: CartCtx,
-  input: { cartPublicId: string; currency: string },
+  input: { cartPublicId: string; currency: string; withLines?: boolean },
 ): Promise<boolean> {
+  const empty = sql`NOT EXISTS (SELECT 1 FROM "cart_lines" WHERE "cart_lines"."cart_id" = "carts"."id")`
   const result = await ctx.platform.atomic([
     sqlStatement(sql`UPDATE "carts" SET "currency" = ${input.currency},
         "version" = "version" + 1, "updated_at" = ${ctx.now}, "expires_at" = ${ctx.now + CART_TTL_MS}
       WHERE "public_id" = ${input.cartPublicId} AND "status" = 'active'
         AND "currency" <> ${input.currency}
-        AND NOT EXISTS (SELECT 1 FROM "cart_lines" WHERE "cart_lines"."cart_id" = "carts"."id")`),
+        AND ${input.withLines ? sql`TRUE` : empty}`),
   ])
   return affected(result, 0)
 }

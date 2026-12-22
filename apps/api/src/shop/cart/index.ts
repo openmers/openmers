@@ -11,7 +11,7 @@ import { Hono } from "hono"
 import { type RpcEnv, shopContext } from "../../rpc/context"
 import { shopInput, shopOutput } from "../../rpc/shopRoute"
 import { channelAddressChecker } from "./checkoutAddress"
-import { currentCart, type LoadedCart, loadCart } from "./current"
+import { currentCart, followMarketCurrency, type LoadedCart, loadCart } from "./current"
 import { cartView } from "./view"
 
 type Context = Parameters<typeof currentCart>[0]
@@ -49,6 +49,10 @@ export const cartRoutes = new Hono<RpcEnv>()
       context.ctx.lang,
     )
     return c.json(viewOut(view), 200)
+  })
+  .post("/followMarket", async (c) => {
+    await followMarketCurrency(c.var.rpc)
+    return c.json({ ok: true as const }, 200)
   })
   .post("/addLine", shopInput(shape.addLine), async (c) => {
     const context = c.var.rpc

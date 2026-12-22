@@ -84,6 +84,37 @@ describe("cart market currency", () => {
     expect(switched.json.cart.currency).toBe("EUR")
   })
 
+  it("moves a cart with lines when the shopper picks a market, and only then", async () => {
+    const h = await commerceHarness(closers)
+    await seedEur(h, 1500)
+    const c = h.client()
+    const usd = { "x-openmers-currency": "USD" }
+    const eur = { "x-openmers-currency": "EUR" }
+    await c.call("shop/cart/addLine", { variant: h.variant, quantity: 2 }, usd)
+
+    expect((await c.call("shop/cart/get", {}, eur)).json.cart.currency).toBe("USD")
+    expect((await c.call("shop/cart/followMarket", {}, eur)).status).toBe(200)
+    const moved = await c.call("shop/cart/get", {}, usd)
+    expect(moved.json.cart).toMatchObject({ currency: "EUR", totals: { subtotal: 3000 } })
+  })
+
+  it("keeps the currency when a line has no price in the picked market", async () => {
+    const h = await commerceHarness(closers)
+    await seedEur(h, null)
+    const c = h.client()
+    await c.call("shop/cart/addLine", { variant: h.variant, quantity: 1 })
+    await c.call("shop/cart/followMarket", {}, { "x-openmers-currency": "EUR" })
+    const kept = await c.call("shop/cart/get")
+    expect(kept.json.cart).toMatchObject({ currency: "USD", lines: [{ available: true }] })
+  })
+
+  it("does nothing without a cart", async () => {
+    const h = await commerceHarness(closers)
+    const c = h.client()
+    expect((await c.call("shop/cart/followMarket")).status).toBe(200)
+    expect((await c.call("shop/cart/get")).json.cart).toBeNull()
+  })
+
   it("a variant without a price in the market currency stays unpriced and refuses checkout", async () => {
     const h = await commerceHarness(closers)
     await seedEur(h, null)

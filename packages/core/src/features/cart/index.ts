@@ -17,7 +17,7 @@ export {
   createCart,
   findCustomerCart,
   mergeIntoGuestCart,
-  setEmptyCartCurrency,
+  setCartCurrency,
   updateCart,
 } from "./carts/carts"
 export {

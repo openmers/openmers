@@ -390,7 +390,7 @@
   "Your cart changed. Please review it and try again.": "Sepetin değişti. Lütfen gözden geçirip yeniden dene.",
   "Your cart is empty": "Sepetin boş",
   "Your cart is empty. Add an item before checking out.": "Sepetin boş. Ödemeye geçmeden önce ürün ekle.",
-  "Your cart stays in {currency}. Start a new cart to switch.": "Sepetin {currency} olarak kalıyor. Değiştirmek için yeni bir sepet başlat.",
+  "Your cart is in {currency}. Pick a market at the top to change it; every item needs a price there.": "Sepetin {currency} ile hesaplanıyor. Değiştirmek için yukarıdan pazarını seç; her ürünün orada fiyatı olmalı.",
   "Your company account can't place orders right now. Ask your company admin to check its status and your role.": "Şirket hesabın şu an sipariş veremiyor. Şirket yöneticinden hesabın durumunu ve rolünü kontrol etmesini iste.",
   "Your company application was submitted for review.": "Şirket başvurun incelemeye gönderildi.",
   "Your current password is incorrect.": "Mevcut şifren hatalı.",

@@ -90,3 +90,11 @@ export function marketSwitchHref(
 export function marketCookieHeader(id: string): string {
   return `${MARKET_COOKIE}=${encodeURIComponent(id)}; Path=/; Max-Age=31536000; SameSite=Lax`
 }
+
+/** Prices the visitor's cart in the market they just picked; a failure leaves the cart as it was. */
+export async function moveCart(request: Request): Promise<void> {
+  if (!/(?:^|;\s*)om_c=/.test(request.headers.get("cookie") ?? "")) return
+  await createShopApi()
+    .cart.followMarket()
+    .catch(() => undefined)
+}

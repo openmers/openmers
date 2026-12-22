@@ -10,7 +10,7 @@ import {
   mergeIntoGuestCart,
   resolveCompanyPriceListId,
   selectPriceLists,
-  setEmptyCartCurrency,
+  setCartCurrency,
 } from "@openmers/core"
 import { CART_COOKIE, cartCookie, readCookie } from "../../auth/cartToken"
 import { type CommerceConfig, sessionPriceLists } from "../../commerce/config"
@@ -112,12 +112,31 @@ async function syncEmptyCartCurrency(
   if (loaded.data.lines.length > 0 || loaded.data.cart.currency === context.ctx.currency) {
     return loaded
   }
-  const changed = await setEmptyCartCurrency(context.ctx, {
+  const changed = await setCartCurrency(context.ctx, {
     cartPublicId: loaded.data.cart.publicId,
     currency: context.ctx.currency,
   })
   if (!changed) return loaded
   return (await loadCart(context, loaded.data.cart.publicId, opts)) ?? loaded
+}
+
+const unpriced = (cart: LoadedCart) =>
+  cart.totals.unavailable.filter((line) => line.reason === "NO_PRICE").length
+
+/**
+ * The shopper picked another market: their cart is priced in its currency from now on. A cart with a
+ * line that has no price there keeps its currency, so picking a market never breaks a checkout.
+ */
+export async function followMarketCurrency(context: Ctx): Promise<void> {
+  const cart = await currentCart(context)
+  const { currency } = context.ctx
+  if (!cart || cart.data.cart.currency === currency) return
+  const { publicId: cartPublicId, currency: before } = cart.data.cart
+  if (!(await setCartCurrency(context.ctx, { cartPublicId, currency, withLines: true }))) return
+  const switched = await loadCart(context, cartPublicId)
+  if (switched && unpriced(switched) > unpriced(cart)) {
+    await setCartCurrency(context.ctx, { cartPublicId, currency: before, withLines: true })
+  }
 }
 
 /**

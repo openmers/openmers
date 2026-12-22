@@ -77,17 +77,7 @@ export function ChangeEmailDialog({
                 {error}
               </Alert>
             ) : null}
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="new-email">New e-mail</Label>
-              <Input
-                id="new-email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                maxLength={254}
-                required
-              />
-            </div>
+            {/* password first: a browser fills the field before it with the saved, old address */}
             <div className="flex flex-col gap-1">
               <Label htmlFor="current-password">Current password</Label>
               <Input
@@ -96,6 +86,17 @@ export function ChangeEmailDialog({
                 type="password"
                 autoComplete="current-password"
                 maxLength={128}
+                required
+              />
+            </div>
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="new-email">New e-mail</Label>
+              <Input
+                id="new-email"
+                name="email"
+                type="email"
+                autoComplete="off"
+                maxLength={254}
                 required
               />
             </div>

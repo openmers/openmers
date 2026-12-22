@@ -127,7 +127,10 @@ export function marketCartNotice(
   marketCurrency: string | undefined,
 ): string | null {
   if (!cartCurrency || !marketCurrency || cartCurrency === marketCurrency) return null
-  return t("Your cart stays in {currency}. Start a new cart to switch.", { currency: cartCurrency })
+  return t(
+    "Your cart is in {currency}. Pick a market at the top to change it; every item needs a price there.",
+    { currency: cartCurrency },
+  )
 }
 
 /** Cart page notice: market currency mismatch, plus any reorder outcome from the URL. */

@@ -148,7 +148,7 @@ describe("cartView helpers", () => {
     expect(marketCartNotice("USD", "USD")).toBeNull()
     expect(marketCartNotice(null, "EUR")).toBeNull()
     expect(marketCartNotice("USD", "EUR")).toBe(
-      "Your cart stays in USD. Start a new cart to switch.",
+      "Your cart is in USD. Pick a market at the top to change it; every item needs a price there.",
     )
   })
 })
