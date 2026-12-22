@@ -42,7 +42,7 @@ Komut veritabanını, depolamayı ve kuyruğu oluşturur, mağazayı yayına al�
 | Ödeme                                                                     | Stripe (kart), iyzico, havale, kapıda ödeme            |
 | E-posta                                                                   | Resend iki hedefte, SMTP yalnız Node.js'te             |
 | Kanal, para birimi, dil                                                   | Tek kurulumda birden çok                               |
-| Admin'deki sohbet asistanı                                                | Yalnız Node.js'te, kendi OpenAI uyumlu model adresinle |
+| Admin'deki sohbet asistanı                                                | Kendi OpenAI uyumlu model adresinle çalışır            |
 | Kargo, fatura, SMS ve pazaryeri entegrasyonları                           | Henüz yok                                              |
 
 Ödeme ve e-posta sağlayıcıları `store.config.ts` içinde sıralanan modüllerdir; her biri `packages/modules` altında bir pakettir.
