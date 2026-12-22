@@ -63,6 +63,8 @@ export const orderViewSchema = orderSummarySchema.extend({
       state: z.string(),
       carrier: z.string().nullable(),
       trackingNumber: z.string().nullable(),
+      /** The carrier's page for this parcel. */
+      trackingUrl: z.string().nullable(),
       deliveredAt: z.number().int().nullable(),
     }),
   ),

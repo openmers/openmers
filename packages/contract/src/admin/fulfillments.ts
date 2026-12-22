@@ -14,6 +14,13 @@ const optionalText = z
   .transform((v) => v || undefined)
   .optional()
 
+// The page may hold the number of this parcel; the next parcels of the carrier reuse it.
+const trackingUrl = z
+  .union([z.literal(""), z.url({ protocol: /^https?$/ }).max(500)])
+  .transform((v) => v || undefined)
+  .optional()
+  .describe("The carrier's tracking page of this parcel; remembered for the carrier.")
+
 const fulfillmentView = z.object({
   id: z.string(),
   state: z.string(),
@@ -42,6 +49,7 @@ export const adminFulfillmentsCreate = adminProcedure("orders:write")
         .max(100),
       carrier: optionalText,
       trackingNumber: optionalText,
+      trackingUrl,
     }),
   )
   .output(z.object({ id }))
@@ -53,6 +61,7 @@ export const adminFulfillmentsMarkShipped = adminProcedure("orders:write")
       id,
       carrier: optionalText,
       trackingNumber: optionalText,
+      trackingUrl,
     }),
   )
   .output(z.object({ ok }))

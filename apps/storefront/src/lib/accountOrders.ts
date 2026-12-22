@@ -120,6 +120,7 @@ export type OrderFulfillmentModel = {
   state: string
   carrier: string | null
   trackingNumber: string | null
+  trackingUrl: string | null
   deliveredText: string | null
 }
 export type ReturnSummaryModel = {
@@ -215,6 +216,7 @@ export function toOrderDetailModel(
       state: fulfillment.state,
       carrier: fulfillment.carrier,
       trackingNumber: fulfillment.trackingNumber,
+      trackingUrl: fulfillment.trackingUrl,
       deliveredText:
         fulfillment.deliveredAt === null ? null : formatOrderDate(fulfillment.deliveredAt, lang),
     })),

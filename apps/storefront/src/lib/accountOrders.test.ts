@@ -54,6 +54,7 @@ function orderView() {
         state: "delivered",
         carrier: "DHL",
         trackingNumber: "TRK1",
+        trackingUrl: null,
         deliveredAt: PLACED_AT,
       },
     ],

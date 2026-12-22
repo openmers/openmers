@@ -17,6 +17,7 @@ import { cashOnDelivery } from "../../payments/handlers/cashOnDelivery"
 import { lowStockConfig, StockError, type StockLine } from "../../stock"
 import { getFulfillmentHandler } from "../handlers/registry"
 import { type FulfillmentCtx, FulfillmentError } from "../types"
+import { carrierPage } from "./carrierPage"
 import { commitStockHolds, commitStockStatements } from "./commitStock"
 
 export type FulfillmentLineInput = {
@@ -32,6 +33,8 @@ export type CreateFulfillmentInput = {
   locationId?: number
   carrier?: string
   trackingNumber?: string
+  /** The carrier's page for this parcel; see `carrierPage`. */
+  trackingUrl?: string
   /** Admin record-level policy; absent means unrestricted. */
   scope?: CompiledScope
 }
@@ -122,6 +125,7 @@ export async function createFulfillment(
         handlerCode: "manual",
         carrier: input.carrier,
         trackingNumber: input.trackingNumber,
+        trackingUrlTemplate: await carrierPage(ctx, input),
         createdAt: ctx.now,
         updatedAt: ctx.now,
       },

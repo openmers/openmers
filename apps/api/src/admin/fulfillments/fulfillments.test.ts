@@ -164,7 +164,39 @@ describe("admin fulfillments", () => {
     const view = await c.call("shop/orders/guest", { token })
     expect(view.status).toBe(200)
     expect(view.json.order.fulfillments).toEqual([
-      { state: "shipped", carrier: "UPS", trackingNumber: "TRACK-9", deliveredAt: null },
+      {
+        state: "shipped",
+        carrier: "UPS",
+        trackingNumber: "TRACK-9",
+        trackingUrl: null,
+        deliveredAt: null,
+      },
     ])
+  })
+
+  it("remembers the pasted tracking page for the carrier's next shipments", async () => {
+    const h = await commerceHarness(closers)
+    const a = await admin(h)
+    const ship = async (extra: Record<string, string>) => {
+      const { orderId, lineId } = paidOrder(h, 1)
+      const lines = [{ orderLineId: lineId, quantity: 1 }]
+      const created = await a.call("admin/fulfillments/create", { orderId, lines, ...extra })
+      expect(created.status).toBe(200)
+      const token = await issueGuestToken({ platform: h.platform, now: NOW }, orderId)
+      const view = await h.client().call("shop/orders/guest", { token })
+      return view.json.order.fulfillments[0].trackingUrl
+    }
+    const page = "https://carrier.example/track?no="
+    expect(await ship({ carrier: "Post", trackingNumber: "A1" })).toBeNull()
+    expect(await ship({ carrier: "Post", trackingNumber: "A2", trackingUrl: `${page}A2` })).toBe(
+      `${page}A2`,
+    )
+    expect(await ship({ carrier: "post", trackingNumber: "A3" })).toBe(`${page}A3`)
+    expect(await ship({ carrier: "Other", trackingNumber: "A4" })).toBeNull()
+    const { orderId, lineId } = paidOrder(h, 1)
+    const lines = [{ orderLineId: lineId, quantity: 1 }]
+    const trackingUrl = "javascript:alert(1)"
+    const bad = await a.call("admin/fulfillments/create", { orderId, lines, trackingUrl })
+    expect(bad.status).toBe(400)
   })
 })

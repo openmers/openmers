@@ -1,5 +1,6 @@
 import { orders } from "@openmers/db"
 import { sql } from "drizzle-orm"
+import { trackingUrl } from "../../../lib/tracking"
 import { type Platform, sqlStatement } from "../../../platform"
 import { allowAllScope, type CompiledScope, withScope } from "../../auth"
 import { jsonRecord } from "./jsonRecord"
@@ -32,6 +33,7 @@ export type OrderFulfillmentView = {
   state: string
   carrier: string | null
   trackingNumber: string | null
+  trackingUrl: string | null
   deliveredAt: number | null
 }
 
@@ -109,7 +111,8 @@ export async function getOrder(
         p."refunded_amount" + p."external_refunded_amount" AS "refunded"
       FROM "payments" p JOIN "orders" ON "orders"."id" = p."order_id"
       WHERE ${where ?? sql`1 = 1`} ORDER BY p."id"`),
-    sqlStatement(sql`SELECT f."state", f."carrier", f."tracking_number", f."delivered_at"
+    sqlStatement(sql`SELECT f."state", f."carrier", f."tracking_number", f."tracking_url_template",
+        f."delivered_at"
       FROM "fulfillments" f JOIN "orders" ON "orders"."id" = f."order_id"
       WHERE ${where ?? sql`1 = 1`} ORDER BY f."id"`),
     sqlStatement(sql`SELECT t."tag" FROM "order_tags" t JOIN "orders" ON "orders"."id" = t."order_id"
@@ -163,6 +166,10 @@ export async function getOrder(
       state: String(r.state),
       carrier: r.carrier == null ? null : String(r.carrier),
       trackingNumber: r.tracking_number == null ? null : String(r.tracking_number),
+      trackingUrl: trackingUrl(
+        r.tracking_url_template == null ? null : String(r.tracking_url_template),
+        r.tracking_number == null ? null : String(r.tracking_number),
+      ),
       deliveredAt: r.delivered_at == null ? null : Number(r.delivered_at),
     })),
   }

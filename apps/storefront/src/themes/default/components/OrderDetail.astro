@@ -115,6 +115,9 @@ const { t } = Astro.locals
             <span class="text-muted-foreground">
               {fulfillment.carrier ?? "—"} {fulfillment.trackingNumber ?? ""}
             </span>
+            {fulfillment.trackingUrl && (
+              <a href={fulfillment.trackingUrl} target="_blank" rel="noopener noreferrer" class="text-fg-interactive hover:text-fg-interactive-hover">{t("Track the parcel")}</a>
+            )}
             {fulfillment.deliveredText && <span>{t("Delivered {date}", { date: fulfillment.deliveredText })}</span>}
           </li>
         ))}

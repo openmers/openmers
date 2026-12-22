@@ -48,6 +48,7 @@ export const fulfillmentsRoutes = new Hono<RpcEnv>()
       lines: input.lines.map((l) => ({ orderLinePublicId: l.orderLineId, quantity: l.quantity })),
       carrier: input.carrier,
       trackingNumber: input.trackingNumber,
+      trackingUrl: input.trackingUrl,
       scope: await adminScope(context, "orders"),
     })
     return c.json({ id: result.publicId }, 200)
@@ -61,6 +62,7 @@ export const fulfillmentsRoutes = new Hono<RpcEnv>()
       fulfillmentPublicId: input.id,
       carrier: input.carrier,
       trackingNumber: input.trackingNumber,
+      trackingUrl: input.trackingUrl,
     })
     return c.json({ ok: true as const }, 200)
   })

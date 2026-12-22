@@ -4,23 +4,9 @@
 import { fulfillmentLines, fulfillments, orderLines } from "@openmers/db"
 import { and, eq } from "drizzle-orm"
 import type { JobHandler } from "../../../jobs/types"
+import { trackingUrl } from "../../../lib/tracking"
 import { buildOrderShippedData, toNotificationLang } from "../types"
 import { buildNotifyStatements, customerName, loadOrderRecipient, orderLinkData } from "./shared"
-
-const TRACKING_PLACEHOLDERS = ["{tracking_number}", "{trackingNumber}"]
-
-/** Replaces the optional template's tracking placeholder; a placeholder without a number is unusable. */
-function trackingUrl(template: string | null, trackingNumber: string | null): string | null {
-  if (!template) return null
-  const hasPlaceholder = TRACKING_PLACEHOLDERS.some((token) => template.includes(token))
-  if (!hasPlaceholder) return template
-  if (!trackingNumber) return null
-  let url = template
-  for (const token of TRACKING_PLACEHOLDERS) {
-    url = url.replaceAll(token, encodeURIComponent(trackingNumber))
-  }
-  return url
-}
 
 export const orderShippedHandler: JobHandler = async (job, ctx) => {
   const orderPublicId = job.payload.order

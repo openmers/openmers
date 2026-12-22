@@ -38,6 +38,7 @@ export function CreateShipmentDialog({
   const [qty, setQty] = useState<Record<string, number>>({})
   const [carrier, setCarrier] = useState("")
   const [tracking, setTracking] = useState("")
+  const [page, setPage] = useState("")
   const [touched, setTouched] = useState(false)
 
   useEffect(() => {
@@ -45,6 +46,7 @@ export function CreateShipmentDialog({
     setQty(Object.fromEntries(lines.map((line) => [line.id, line.quantity])))
     setCarrier("")
     setTracking("")
+    setPage("")
     setTouched(false)
   }, [open, lines])
 
@@ -58,6 +60,7 @@ export function CreateShipmentDialog({
         lines: selected,
         carrier: carrier.trim() || undefined,
         trackingNumber: tracking.trim() || undefined,
+        trackingUrl: page.trim() || undefined,
       })
     },
     onSuccess: () => {
@@ -118,6 +121,21 @@ export function CreateShipmentDialog({
                 value={tracking}
                 onChange={(e) => setTracking(e.target.value)}
               />
+            </div>
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="tracking-url">Tracking link</Label>
+              <Input
+                id="tracking-url"
+                type="url"
+                maxLength={500}
+                aria-describedby="tracking-url-hint"
+                value={page}
+                onChange={(e) => setPage(e.target.value)}
+              />
+              <Hint id="tracking-url-hint">
+                Optional. Paste the carrier's page for this parcel once; later parcels of the same
+                carrier get their own link.
+              </Hint>
             </div>
             {touched && selectedUnits === 0 ? (
               <Hint variant="error" role="alert">
