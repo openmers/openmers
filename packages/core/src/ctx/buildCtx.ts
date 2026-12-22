@@ -43,7 +43,7 @@ export function pickLang(
   return hit ?? resolved
 }
 
-function pickCurrency(requested: string | undefined, channel: Ctx["channel"]): string {
+export function pickCurrency(requested: string | undefined, channel: Ctx["channel"]): string {
   if (!requested) return channel.defaultCurrency
   const hit = channel.currencies.find(
     (currency) => currency.toUpperCase() === requested.trim().toUpperCase(),

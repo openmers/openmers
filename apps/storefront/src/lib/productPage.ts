@@ -77,24 +77,27 @@ export async function loadProductPage(
   if (!alternates.some((entry) => sameLang(entry.lang, input.lang))) {
     alternates.push({ lang: input.lang, path: canonicalPath })
   }
-  const wishlist = await loadWishlistToggle(api, product.id)
-  const related = await loadRelatedProducts(api, product.id, input.lang, input.defaultLang)
-  const reviewsBase = await loadProductReviews(
-    api,
-    product.id,
-    parseReviewCursor(context.url.searchParams.get("reviews")),
-    input.lang,
-  )
+  // Independent reads: one after another they would add a full round trip each.
+  const [wishlist, related, reviewsBase, backInStock] = await Promise.all([
+    loadWishlistToggle(api, product.id),
+    loadRelatedProducts(api, product.id, input.lang, input.defaultLang),
+    loadProductReviews(
+      api,
+      product.id,
+      parseReviewCursor(context.url.searchParams.get("reviews")),
+      input.lang,
+    ),
+    // Only an out-of-stock variant shows the form, so a fully stocked product skips the read.
+    product.variants.some((v) => !v.inStock)
+      ? loadBackInStock(api, context.url.searchParams)
+      : null,
+  ])
   const reviews = reviewsBase
     ? {
         ...reviewsBase,
         notice: reviewNotice(context.url.searchParams),
         noticeIsError: reviewNoticeIsError(context.url.searchParams),
       }
-    : null
-  // Only an out-of-stock variant shows the form, so a fully stocked product skips the read.
-  const backInStock = product.variants.some((v) => !v.inStock)
-    ? await loadBackInStock(api, context.url.searchParams)
     : null
   copyResponseCookies(visitor, context.response.headers)
   return {

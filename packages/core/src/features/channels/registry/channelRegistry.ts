@@ -27,9 +27,17 @@ export function createChannelRegistry(opts: {
   let pending: Promise<ChannelSnapshot> | undefined
 
   async function refresh(now: number): Promise<ChannelSnapshot> {
+    if (!snapshot) {
+      // First read (every request on Workers): side by side saves a round trip. The version is asked
+      // first, so a write in between makes it look old and causes a reload, never a stale table.
+      const [version, channels] = await Promise.all([opts.version(), opts.load()])
+      checkedAt = now
+      snapshot = { channels, byDomain: indexDomains(channels), version }
+      return snapshot
+    }
     const version = await opts.version()
     checkedAt = now
-    if (snapshot && snapshot.version === version) return snapshot
+    if (snapshot.version === version) return snapshot
     const channels = await opts.load()
     snapshot = { channels, byDomain: indexDomains(channels), version }
     return snapshot

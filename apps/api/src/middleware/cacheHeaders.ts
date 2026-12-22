@@ -3,6 +3,7 @@ import {
   type CacheTagParams,
   cachePolicy,
   PRIVATE_NO_STORE,
+  pickCurrency,
   pickLang,
   cacheHeaders as policyHeaders,
   resolveRequestChannel,
@@ -46,7 +47,7 @@ function hasSession(c: Context<AppEnv>): boolean {
   return /(?:^|;\s*)(?:om_s|om_a)=/.test(c.req.header("cookie") ?? "")
 }
 
-/** The anonymous segment (channel + language + default currency + no price lists) or `undefined`. */
+/** The anonymous segment (channel + language + currency + no price lists) or `undefined`. */
 export function anonymousSegment(c: Context<AppEnv>): string | undefined {
   if (hasSession(c)) return undefined
   const context = c.get("apiContext")
@@ -61,7 +62,7 @@ export function anonymousSegment(c: Context<AppEnv>): string | undefined {
     return segmentKey({
       channel: resolved.channel.publicId,
       lang: pickLang(context.lang ?? undefined, resolved.lang, resolved.channel),
-      currency: resolved.channel.defaultCurrency,
+      currency: pickCurrency(context.currency ?? undefined, resolved.channel),
       priceListIds: [],
     })
   } catch {

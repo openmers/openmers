@@ -14,6 +14,7 @@ export function channel(over: {
   domain?: string
   defaultLang?: string
   langs?: string[]
+  currencies?: string[]
 }): Channel {
   return {
     publicId: over.publicId,
@@ -21,7 +22,7 @@ export function channel(over: {
     defaultLang: over.defaultLang ?? "en",
     defaultCurrency: "USD",
     langs: over.langs ?? ["en"],
-    currencies: ["USD"],
+    currencies: over.currencies ?? ["USD"],
     domains: [
       {
         domain: over.domain ?? HOST,
@@ -80,6 +81,7 @@ export function harness(channels: readonly Channel[]) {
       host: new URL(c.req.url).host,
       channelHeader: c.req.header("x-openmers-channel") ?? null,
       lang: c.req.header("x-openmers-lang") ?? null,
+      currency: c.req.header("x-openmers-currency") ?? null,
       cacheParams: { products: [] },
     } as unknown as ApiInitialContext)
     c.set("requestId", "req_test")
@@ -91,6 +93,7 @@ export function harness(channels: readonly Channel[]) {
 
   app.get("/api/health", (c) => c.text(c.req.header("x-test-body") ?? "ok"))
   app.get("/api/catalog/product", (c) => c.json({ lang: c.req.header("x-openmers-lang") ?? "en" }))
+  app.get("/api/catalog/related", (c) => c.text(c.req.header("x-openmers-currency") ?? "USD"))
   app.get("/api/catalog/list", (c) => {
     c.get("apiContext").cacheParams.products.push("prd_test")
     return c.json({ items: [{ product: "prd_test" }], nextCursor: null })
