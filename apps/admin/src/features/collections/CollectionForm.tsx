@@ -88,6 +88,16 @@ export function CollectionForm({
             <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
               {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
               <fieldset className="flex flex-col gap-3" disabled={!canSave}>
+                <CollectionTranslationFields
+                  values={values}
+                  errors={errors}
+                  onChange={onChange}
+                  lang={lang}
+                  onLangChange={setLang}
+                />
+
+                {ruleEditor}
+
                 <div className="flex flex-col gap-1">
                   <Label htmlFor="parentId">Parent collection</Label>
                   <Select
@@ -108,51 +118,46 @@ export function CollectionForm({
                       ))}
                     </SelectContent>
                   </Select>
-                  {mode === "edit" ? (
-                    <Hint>
-                      Moving a collection under summarises it under the new parent and reorders it.
-                    </Hint>
-                  ) : null}
                 </div>
 
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-center gap-2">
-                    <Switch
-                      id="inheritFilters"
-                      checked={values.inheritFilters}
-                      onCheckedChange={(checked) =>
-                        onChange({ ...values, inheritFilters: checked })
-                      }
-                    />
-                    <Label htmlFor="inheritFilters">Inherit filters from parent</Label>
-                  </div>
-                  {values.parentId !== "" && values.inheritFilters ? (
-                    <div className="flex flex-col gap-2 rounded-lg border border-border bg-card p-3">
-                      {inherited.length === 0 ? (
-                        <Text size="small">No filters to inherit from this parent chain.</Text>
-                      ) : (
-                        inherited.map((group) => (
-                          <div key={group.parentId} className="flex flex-col gap-1">
-                            <Text size="small" weight="plus">
-                              Inherited from {group.parentName}
-                            </Text>
-                            <ul className="list-disc pl-5 text-sm">
-                              {group.labels.map((label) => (
-                                <li key={`${group.parentId}-${label}`}>{label}</li>
-                              ))}
-                            </ul>
-                          </div>
-                        ))
-                      )}
-                      <Hint>
-                        Products must match this collection's own filters and every inherited
-                        filter.
-                      </Hint>
+                {values.parentId !== "" ? (
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center gap-2">
+                      <Switch
+                        id="inheritFilters"
+                        checked={values.inheritFilters}
+                        onCheckedChange={(checked) =>
+                          onChange({ ...values, inheritFilters: checked })
+                        }
+                      />
+                      <Label htmlFor="inheritFilters">Inherit filters from parent</Label>
                     </div>
-                  ) : null}
-                </div>
-
-                {ruleEditor}
+                    {values.inheritFilters ? (
+                      <div className="flex flex-col gap-2 rounded-lg border border-border bg-card p-3">
+                        {inherited.length === 0 ? (
+                          <Text size="small">No filters to inherit from this parent chain.</Text>
+                        ) : (
+                          inherited.map((group) => (
+                            <div key={group.parentId} className="flex flex-col gap-1">
+                              <Text size="small" weight="plus">
+                                Inherited from {group.parentName}
+                              </Text>
+                              <ul className="list-disc pl-5 text-sm">
+                                {group.labels.map((label) => (
+                                  <li key={`${group.parentId}-${label}`}>{label}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          ))
+                        )}
+                        <Hint>
+                          Products must match this collection's own filters and every inherited
+                          filter.
+                        </Hint>
+                      </div>
+                    ) : null}
+                  </div>
+                ) : null}
 
                 <div className="flex flex-col gap-1">
                   <Label htmlFor="position">Position</Label>
@@ -163,16 +168,12 @@ export function CollectionForm({
                     aria-invalid={errors.position ? true : undefined}
                     onChange={(event) => onChange({ ...values, position: event.target.value })}
                   />
-                  {errors.position ? <Hint variant="error">{errors.position}</Hint> : null}
+                  {errors.position ? (
+                    <Hint variant="error">{errors.position}</Hint>
+                  ) : (
+                    <Hint>Lower numbers come first.</Hint>
+                  )}
                 </div>
-
-                <CollectionTranslationFields
-                  values={values}
-                  errors={errors}
-                  onChange={onChange}
-                  lang={lang}
-                  onLangChange={setLang}
-                />
               </fieldset>
 
               {channels ? (
