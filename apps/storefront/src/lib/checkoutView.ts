@@ -89,6 +89,8 @@ export type CheckoutProps = {
   state: "form" | "pending"
   instructions: InstructionsModel | null
   emailed: boolean
+  /** Set while the order waits for the code from the SMS: what the buyer had filled in. */
+  phoneCode: { paymentMethod: string; note: string; consents: string[] } | null
 }
 
 export type CheckoutReturnStatus = "pending" | "failed" | "not_found"
@@ -221,6 +223,9 @@ const CHECKOUT_ERROR_MESSAGES: Record<CheckoutErrorCode, string> = {
   company_required: "Choose the company to place this order for.",
   company_blocked:
     "Your company account can't place orders right now. Ask your company admin to check its status and your role.",
+  phone_code_sent: "We sent a code to your phone. Type it below to place your order.",
+  phone_code_wrong: "That code is not right. Check the message and try again.",
+  phone_code_limit: "Too many tries. Choose another payment method, or try again tomorrow.",
   checkout_failed: "Your order could not be placed. Please try again.",
 }
 

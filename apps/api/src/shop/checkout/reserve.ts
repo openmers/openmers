@@ -28,6 +28,7 @@ import {
 } from "../../rpc/idempotency"
 import { channelAddressChecker } from "../cart/checkoutAddress"
 import { currentCart, loadCart } from "../cart/current"
+import { requireConfirmedPhone } from "./phoneCode"
 
 type Context = Parameters<typeof currentCart>[0] & ShopOriginInput & Pick<ApiContext, "notify">
 type Input = {
@@ -41,6 +42,7 @@ type Input = {
   version?: number
   total?: number
   useStoreCredit?: boolean
+  phoneCode?: string
 }
 
 const HOSTED_HOLD_MS = 35 * 60_000
@@ -157,6 +159,7 @@ async function place(context: Context, input: Input, client: string) {
   ) {
     throw new RpcError("TERMS_REQUIRED", { message: "terms consent required" })
   }
+  await requireConfirmedPhone(context, method, data.cart, input.phoneCode)
   const { publicId } = await createReservation(context.ctx, {
     data,
     totals,

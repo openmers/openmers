@@ -417,5 +417,10 @@
   "{count} reviews": "{count} değerlendirme",
   "{rating} out of 5": "5 üzerinden {rating}",
   "Identity or tax number": "T.C. kimlik no ya da vergi no",
-  "Enter a valid tax number.": "Geçerli bir kimlik ya da vergi numarası yazın."
+  "Enter a valid tax number.": "Geçerli bir kimlik ya da vergi numarası yazın.",
+  "We sent a code to your phone. Type it below to place your order.": "Telefonunuza bir kod gönderdik. Siparişi vermek için aşağıya yazın.",
+  "That code is not right. Check the message and try again.": "Kod doğru değil. Mesajı kontrol edip yeniden deneyin.",
+  "Too many tries. Choose another payment method, or try again tomorrow.": "Çok fazla deneme yapıldı. Başka bir ödeme yöntemi seçin ya da yarın yeniden deneyin.",
+  "Code from the SMS": "SMS ile gelen kod",
+  "No message after a minute? Leave the code empty and place the order again to get a new one.": "Bir dakika içinde mesaj gelmedi mi? Kodu boş bırakıp siparişi yeniden verin, yeni kod gönderelim."
 }

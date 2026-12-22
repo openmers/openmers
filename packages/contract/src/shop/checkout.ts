@@ -32,6 +32,8 @@ export const shopCheckout = {
         version: z.number().int().min(0).optional(),
         /** Gross total (minor units) the customer was shown; a differently priced cart → CART_CHANGED. */
         total: z.number().int().min(0).optional(),
+        /** Code from the SMS; some cash on delivery methods ask for it. */
+        phoneCode: z.string().trim().max(20).optional(),
         /** Apply the signed-in customer's store credit to this order. */
         useStoreCredit: z.boolean().optional(),
       }),

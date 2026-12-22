@@ -13,6 +13,9 @@ export type CheckoutErrorCode =
   | "terms_required"
   | "company_required"
   | "company_blocked"
+  | "phone_code_sent"
+  | "phone_code_wrong"
+  | "phone_code_limit"
   | "checkout_failed"
 
 /** Refusals of the address step: the page shows the submitted form again with its fields marked. */
@@ -23,12 +26,18 @@ export const ADDRESS_ERROR_CODES = new Set([
   "billing_invalid",
 ])
 
+/** The order waits for the code from the SMS: the page keeps what was filled in and asks for it. */
+export const PHONE_CODE_ERRORS = new Set(["phone_code_sent", "phone_code_wrong"])
+
 /** What the shop refused, told apart by the API's message (all of them `INVALID_INPUT`). */
 const REFUSED: readonly [RegExp, CheckoutErrorCode][] = [
   [/company required/i, "company_required"],
   [/required checkout field missing|shipping address required/i, "address_invalid"],
   [/shipping method not selected/i, "shipping_failed"],
   [/^email required/i, "email_required"],
+  [/^phone code sent/i, "phone_code_sent"],
+  [/^phone code wrong/i, "phone_code_wrong"],
+  [/^phone code limit/i, "phone_code_limit"],
 ]
 
 /** Known API refusals of a checkout step; anything else is the step's own `fallback`. */

@@ -175,6 +175,7 @@ async function placeOrder(
   const note = field(formData, "note")
   const company = field(formData, "company")
   const useStoreCredit = field(formData, "useStoreCredit") === "1"
+  const phoneCode = field(formData, "phoneCode")
   // Consents arrive as repeated checkbox values; the server decides which ones are required.
   const consents = formData
     .getAll("consents")
@@ -190,6 +191,7 @@ async function placeOrder(
       ...(version === undefined ? {} : { version }),
       ...(total === undefined ? {} : { total }),
       ...(useStoreCredit ? { useStoreCredit: true } : {}),
+      ...(phoneCode ? { phoneCode } : {}),
     })
     if (result.next.kind === "redirect") {
       const location = safeRedirectUrl(result.next.url)

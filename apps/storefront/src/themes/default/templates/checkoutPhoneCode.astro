@@ -1,0 +1,26 @@
+---
+const { t } = Astro.locals
+---
+
+<div class="flex flex-col gap-1">
+  <label for="checkout-phone-code" class="txt-compact-small text-muted-foreground">
+    {t("Code from the SMS")}
+  </label>
+  <input
+    id="checkout-phone-code"
+    name="phoneCode"
+    inputmode="numeric"
+    autocomplete="one-time-code"
+    maxlength="20"
+    autofocus
+    aria-describedby="checkout-phone-code-hint"
+    class="w-40 rounded-md border border-input bg-background px-3 py-1.5 text-sm"
+  />
+  <p id="checkout-phone-code-hint" class="txt-compact-small text-muted-foreground">
+    {
+      t(
+        "No message after a minute? Leave the code empty and place the order again to get a new one.",
+      )
+    }
+  </p>
+</div>

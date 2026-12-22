@@ -5,15 +5,15 @@ import { checkoutAddressFieldErrors } from "./addressFormErrors"
 import { type ChannelInfo, createShopApi, getChannelInfo } from "./api"
 import { type CheckoutActionContext, runCheckoutAction } from "./checkout"
 import { type AccountFill, fillFromAccount, rememberFirstAddress } from "./checkoutAccount"
-import { ADDRESS_ERROR_CODES } from "./checkoutErrors"
+import { ADDRESS_ERROR_CODES, PHONE_CODE_ERRORS } from "./checkoutErrors"
 import { readSubmittedForm } from "./checkoutForm"
 import { toInstructionsModel } from "./checkoutInstructions"
+import { handleReturn } from "./checkoutReturnPage"
 import {
   type CheckoutKind,
   type CheckoutRoute,
   placedOrderPath,
   resolveCheckoutRoute,
-  returnLocation,
 } from "./checkoutRoutes"
 import {
   type CheckoutProps,
@@ -48,9 +48,12 @@ export type CheckoutPageResult =
   | { view: "checkout"; props: CheckoutProps }
   | { view: "return"; props: CheckoutReturnProps }
 
-const MISSING_STATUS = 404
-/** Same cap as `shop.checkout.return` input `reservation`. */
-const RESERVATION_MAX_LENGTH = 64
+export const MISSING_STATUS = 404
+
+function formText(form: FormData | undefined, name: string): string {
+  const value = form?.get(name)
+  return typeof value === "string" ? value : ""
+}
 
 function missing(
   Astro: CheckoutPageContext,
@@ -97,7 +100,7 @@ async function handleCheckout(
       return { response: redirectWithCookies(visitor, location, 303) }
     }
     if (result.kind === "error") {
-      if (!ADDRESS_ERROR_CODES.has(result.code)) {
+      if (!ADDRESS_ERROR_CODES.has(result.code) && !PHONE_CODE_ERRORS.has(result.code)) {
         return { response: redirectWithCookies(visitor, result.location, 303) }
       }
       formError = { code: result.code, formData }
@@ -117,6 +120,7 @@ async function handleCheckout(
           state: result.kind,
           instructions: toInstructionsModel(result.instructions, route.lang),
           emailed: result.emailed,
+          phoneCode: null,
         },
       }
     }
@@ -131,8 +135,10 @@ async function handleCheckout(
   }
   // Reserve prices the order with the chosen company's list, so the page shows that same price.
   const company =
-    companyOptions(companies, Astro.url.searchParams.get("company")).find((o) => o.selected)?.id ??
-    null
+    companyOptions(
+      companies,
+      formText(formError?.formData, "company") || Astro.url.searchParams.get("company"),
+    ).find((o) => o.selected)?.id ?? null
   const data = company ? await api.checkout.cart({ company }) : await api.cart.get()
   try {
     if (data.cart) {
@@ -183,53 +189,15 @@ async function handleCheckout(
       state: "form",
       instructions: null,
       emailed: false,
+      phoneCode:
+        formError && PHONE_CODE_ERRORS.has(formError.code)
+          ? {
+              paymentMethod: formText(formError.formData, "paymentMethod"),
+              note: formText(formError.formData, "note"),
+              consents: formError.formData.getAll("consents").map(String),
+            }
+          : null,
     },
-  }
-}
-
-async function handleReturn(
-  Astro: CheckoutPageContext,
-  route: CheckoutRoute,
-  info: ChannelInfo,
-): Promise<CheckoutPageResult> {
-  const reservation = Astro.url.searchParams.get("reservation")?.trim() ?? ""
-  const base = {
-    lang: route.lang,
-    defaultLang: info.defaultLang,
-    canonicalPath: route.returnPath,
-    title: "Payment return",
-    description: "Payment return",
-    reservation,
-    returnPath: route.returnPath,
-    checkoutPath: route.checkoutPath,
-    cartPath: route.cartPath,
-  }
-  // The contract rejects empty and overlong ids; no such reservation can exist, so answer 404 here.
-  if (!reservation || reservation.length > RESERVATION_MAX_LENGTH) {
-    Astro.response.status = MISSING_STATUS
-    return {
-      view: "return",
-      props: { ...base, reservation: "", status: "not_found" },
-    }
-  }
-
-  const visitor = visitorFrom(Astro)
-  const api = createShopApi(route.lang, visitor)
-  try {
-    const back = await api.checkout.return({ reservation })
-    const location = returnLocation(route, info, reservation, back)
-    if (location) return { response: redirectWithCookies(visitor, location, 303) }
-    copyResponseCookies(visitor, Astro.response.headers)
-    return {
-      view: "return",
-      props: { ...base, status: back.status as Exclude<typeof back.status, "placed"> },
-    }
-  } catch (error) {
-    if (error instanceof RpcError && error.code === "NOT_FOUND") {
-      Astro.response.status = MISSING_STATUS
-      return { view: "return", props: { ...base, status: "not_found" } }
-    }
-    throw error
   }
 }
 

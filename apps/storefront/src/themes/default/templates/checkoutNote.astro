@@ -1,5 +1,6 @@
 ---
-
+type Props = { value?: string }
+const { value = "" } = Astro.props
 const { t } = Astro.locals
 // Optional plain-text order note. No JS: it submits with the same "place" form post.
 const inputClass = "rounded-md border border-input bg-background px-3 py-1.5 text-sm"
@@ -15,6 +16,7 @@ const inputClass = "rounded-md border border-input bg-background px-3 py-1.5 tex
     rows="3"
     maxlength="5000"
     placeholder={t("Delivery instructions, gift message, or anything we should know")}
-    class={inputClass}></textarea>
+    class={inputClass}
+  >{value}</textarea>
   <p class="txt-compact-small text-muted-foreground">{t("Up to 5000 characters.")}</p>
 </div>

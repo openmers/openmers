@@ -7,6 +7,12 @@ export type OrderSmsData = {
   trackingUrl?: string
 }
 
+/** One-time code of the checkout; it is always on. */
+const CODE_TEXTS: Record<NotificationLang, (code: string) => string> = {
+  en: (code) => `Your confirmation code is ${code}. Do not share it.`,
+  tr: (code) => `Onay kodunuz ${code}. Kimseyle paylaşmayın.`,
+}
+
 type Text = (order: OrderSmsData) => string
 
 // Written short: a message over about 155 characters is billed as two.
@@ -42,9 +48,14 @@ export function smsText(
   shop: string | null,
   order: OrderSmsData,
 ): string {
-  const text = SMS_TEXTS[type][lang](order).trim()
-  return shop?.trim() ? `${shop.trim()}: ${text}` : text
+  return withShop(shop, SMS_TEXTS[type][lang](order))
 }
+
+export const codeText = (lang: NotificationLang, shop: string | null, code: string): string =>
+  withShop(shop, CODE_TEXTS[lang](code))
+
+const withShop = (shop: string | null, text: string) =>
+  shop?.trim() ? `${shop.trim()}: ${text.trim()}` : text.trim()
 
 const SAMPLE: OrderSmsData = {
   number: "1001",

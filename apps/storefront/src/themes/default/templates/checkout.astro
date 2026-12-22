@@ -10,6 +10,7 @@ import CheckoutAddress from "./checkoutAddress.astro"
 import CheckoutCompany from "./checkoutCompany.astro"
 import CheckoutInstructions from "./checkoutInstructions.astro"
 import CheckoutNote from "./checkoutNote.astro"
+import CheckoutPhoneCode from "./checkoutPhoneCode.astro"
 import CheckoutSaved from "./checkoutSaved.astro"
 import CheckoutShipping from "./checkoutShipping.astro"
 import CheckoutStoreCredit from "./checkoutStoreCredit.astro"
@@ -29,6 +30,7 @@ const {
   state,
   instructions,
   emailed,
+  phoneCode,
 } = Astro.props
 const { t } = Astro.locals
 const step = checkout && checkoutStep(checkout, Astro.props.fieldErrors, Astro.props.edit)
@@ -110,18 +112,18 @@ const [termsBefore, termsAfter] = t("I agree to the {terms}.").split("{terms}")
                   }
                   {checkout.paymentMethods.map((method) => (
                     <label class="flex items-center gap-2 text-sm">
-                      <input type="radio" name="paymentMethod" value={method.code} checked={checkout.paymentMethods.length === 1} required />
+                      <input type="radio" name="paymentMethod" value={method.code} checked={phoneCode ? phoneCode.paymentMethod === method.code : checkout.paymentMethods.length === 1} required />
                       <span>{method.name}</span>
                     </label>
                   ))}
-                  <CheckoutNote />
+                  <CheckoutNote value={phoneCode?.note} />
                   {checkout.storeCredit && (
                     <CheckoutStoreCredit available={checkout.storeCredit.available} availableText={checkout.storeCredit.availableText} currency={checkout.currency} lang={lang} />
                   )}
                   {
                     agreementLinks.length > 0 && (
                       <label class="flex items-start gap-2 text-sm">
-                        <input type="checkbox" name="consents" value="terms" required class="mt-1" />
+                        <input type="checkbox" name="consents" value="terms" checked={phoneCode?.consents.includes("terms")} required class="mt-1" />
                         <span>
                           {termsBefore}
                           {agreementLinks.map((link, index) => (
@@ -134,6 +136,7 @@ const [termsBefore, termsAfter] = t("I agree to the {terms}.").split("{terms}")
                       </label>
                     )
                   }
+                  {phoneCode && <CheckoutPhoneCode />}
                   <button type="submit" class="mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90">
                     {t("Place order")}
                   </button>

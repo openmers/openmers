@@ -6,6 +6,8 @@ import { parseArgs } from "./bankTransfer"
 export const cashOnDeliveryArgs = z.object({
   /** Optional service fee in minor units, shown to the customer. */
   fee: z.number().int().min(0).default(0),
+  /** `sms`: the buyer types a code sent to their phone before the order is placed. */
+  phoneCode: z.enum(["off", "sms"]).default("off"),
 })
 
 /**
@@ -37,6 +39,17 @@ export const cashOnDeliveryForm: HandlerForm = {
       money: true,
       min: 0,
       hint: "Empty means no service fee.",
+    },
+    {
+      name: "phoneCode",
+      label: "Confirm the phone by SMS",
+      kind: "select",
+      defaultValue: "off",
+      options: [
+        { value: "off", label: "No" },
+        { value: "sms", label: "Yes, with a code" },
+      ],
+      hint: "Keeps out orders with a made-up number. Skipped while SMS is not set up.",
     },
   ],
 }

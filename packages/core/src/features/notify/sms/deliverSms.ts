@@ -7,7 +7,7 @@ import { resolveChannel } from "../handlers/message"
 import type { SmsProvider, SmsSendResult } from "../ports/sms"
 import { toNotificationLang } from "../types"
 import { smsEnabled } from "./smsEnabled"
-import { isSmsType, type OrderSmsData, smsText } from "./texts"
+import { codeText, isSmsType, type OrderSmsData, smsText } from "./texts"
 
 export type SmsOptions = {
   sms?: SmsProvider
@@ -21,7 +21,13 @@ export const deliverSms =
   async (job, ctx) => {
     const p = ctx.platform
     const { type, recipient, data, salesChannelId, lang } = job.payload
-    if (!isSmsType(type) || typeof recipient !== "string" || typeof salesChannelId !== "number") {
+    const { code } = (data ?? {}) as { code?: unknown }
+    const isCode = type === "phone_code" && typeof code === "string"
+    if (
+      !(isCode || isSmsType(type)) ||
+      typeof recipient !== "string" ||
+      typeof salesChannelId !== "number"
+    ) {
       throw new Error("sms message unreadable")
     }
     const [existing] = await p.db
@@ -31,7 +37,8 @@ export const deliverSms =
       .limit(1)
     if (existing?.status === "sent") return
     const channel = await resolveChannel(p, salesChannelId)
-    if (!channel || !(await smsEnabled(p, channel.id, type))) return
+    if (!channel) return
+    if (isSmsType(type) && !(await smsEnabled(p, channel.id, type))) return
 
     const log = {
       type,
@@ -52,11 +59,17 @@ export const deliverSms =
       result = await sms.send({
         to: recipient,
         from: smsFrom,
-        text: smsText(type, toNotificationLang(lang), channel.name, data as OrderSmsData),
+        text: isSmsType(type)
+          ? smsText(type, toNotificationLang(lang), channel.name, data as OrderSmsData)
+          : codeText(toNotificationLang(lang), channel.name, String(code)),
         idempotencyKey: job.publicId,
       })
     } catch (error) {
-      await writeLog(p, { ...log, status: "failed", error: safeError(error, [recipient]) })
+      await writeLog(p, {
+        ...log,
+        status: "failed",
+        error: safeError(error, [recipient, ...(isCode ? [String(code)] : [])]),
+      })
       throw error
     }
     // The message is out (or refused for good): a failed log write must not send it again.

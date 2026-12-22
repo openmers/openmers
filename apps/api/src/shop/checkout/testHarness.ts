@@ -27,7 +27,10 @@ const AUTH_SECRET = "test-auth-secret-0123456789abcdef0123"
 // biome-ignore lint/suspicious/noExplicitAny: tests read nested response fields loosely
 export type Json = Record<string, any>
 
-export async function commerceHarness(closers: (() => void)[]) {
+export async function commerceHarness(
+  closers: (() => void)[],
+  options: { notify?: { sms?: boolean } } = {},
+) {
   const file = openTestDb({ file: true })
   const sqlite = openNodeSqlite(file.path)
   const storage = memoryStorage()
@@ -138,6 +141,7 @@ export async function commerceHarness(closers: (() => void)[]) {
     commerce,
     now: () => clock.now,
     authSecret: AUTH_SECRET,
+    notify: options.notify,
     log: () => {},
   })
 
