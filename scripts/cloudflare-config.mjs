@@ -87,3 +87,6 @@ export function shopConfigs(name, ids, apiTemplate, storefrontTemplate) {
 /** Fills in the address a first deploy got; a config that already has one is left alone. */
 export const withUrl = (config, url) => config.replaceAll(NO_URL, url)
 export const withShopUrl = (config, url) => config.replaceAll(NO_SHOP_URL, url)
+
+/** Whether an upload was refused only for a slow start, which another try can pass. */
+export const hitStartupLimit = (output) => /startup exceeded CPU time limit/i.test(output)

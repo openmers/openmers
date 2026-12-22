@@ -4,7 +4,13 @@ import { spawnSync } from "node:child_process"
 import { randomBytes } from "node:crypto"
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { resourceNames, shopConfigs, withShopUrl, withUrl } from "./cloudflare-config.mjs"
+import {
+  hitStartupLimit,
+  resourceNames,
+  shopConfigs,
+  withShopUrl,
+  withUrl,
+} from "./cloudflare-config.mjs"
 import { withPreviousAssets } from "./previous-assets.mjs"
 
 const root = join(import.meta.dirname, "..")
@@ -26,14 +32,29 @@ function run(command, args, { env, mayFail = false, quiet = false } = {}) {
     encoding: "utf8",
     stdio: ["inherit", "pipe", "pipe"],
   })
-  if (result.status !== 0 && !mayFail) {
-    console.error(result.stdout, result.stderr)
-    process.exit(1)
-  }
-  if (!quiet) console.log(result.stdout.trim().split("\n").slice(-3).join("\n"))
-  return { ok: result.status === 0, out: result.stdout }
+  const done = { ok: result.status === 0, out: result.stdout, err: result.stderr }
+  return mayFail ? done : finish(done, { quiet })
 }
 const wrangler = (args, options) => run("pnpm", ["exec", "wrangler", ...args], options)
+
+// Cloudflare times the start of the uploaded code once, on whatever machine it lands on: the same upload
+// can be refused and then accepted.
+function deploy(args, options) {
+  for (let left = 2; left > 0; left--) {
+    const result = wrangler(args, { ...options, mayFail: true, quiet: true })
+    if (result.ok || !hitStartupLimit(result.out + result.err)) return finish(result, options)
+    console.log("Cloudflare found the start too slow this time; trying again.")
+  }
+  return wrangler(args, options)
+}
+function finish(result, { quiet = false } = {}) {
+  if (!result.ok) {
+    console.error(result.out, result.err)
+    process.exit(1)
+  }
+  if (!quiet) console.log(result.out.trim().split("\n").slice(-3).join("\n"))
+  return result
+}
 
 if (!configs.every((file) => existsSync(file))) {
   step("Creating the database, cache, file storage and queue")
@@ -109,7 +130,7 @@ if (missing.length > 0) {
   console.log(`New secrets are in ${file}. Keep a copy: Cloudflare never shows them again, and`)
   console.log("without OPENMERS_KEK the stored payment keys cannot be read.")
 }
-const deployed = wrangler(deployArgs)
+const deployed = deploy(deployArgs)
 const url = deployed.out.match(/https:\/\/\S+\.workers\.dev/)?.[0]
 
 // The address is only known after the first deploy; both Workers need it.
@@ -121,7 +142,7 @@ const changed = url
       return after !== before
     })
   : [false, false]
-if (changed[0]) wrangler(["deploy", "-c", apiConfig], { quiet: true })
+if (changed[0]) deploy(["deploy", "-c", apiConfig], { quiet: true })
 adminDone()
 if (changed[1]) {
   run("pnpm", ["--filter", "@openmers/storefront-app", "build:cloudflare"], {
@@ -135,7 +156,7 @@ const shopDone = withPreviousAssets(
   join(root, "apps/storefront/dist-cloudflare/client/_astro"),
   kept("shop"),
 )
-const shop = wrangler(["deploy", "-c", "apps/storefront/dist-cloudflare/server/wrangler.json"])
+const shop = deploy(["deploy", "-c", "apps/storefront/dist-cloudflare/server/wrangler.json"])
 shopDone()
 const shopUrl = shop.out.match(/https:\/\/\S+\.workers\.dev/)?.[0]
 
@@ -145,7 +166,7 @@ if (shopUrl) {
   const after = withShopUrl(before, shopUrl)
   if (after !== before) {
     writeFileSync(apiConfig, after)
-    wrangler(["deploy", "-c", apiConfig], { quiet: true })
+    deploy(["deploy", "-c", apiConfig], { quiet: true })
   }
 }
 

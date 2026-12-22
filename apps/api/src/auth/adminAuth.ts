@@ -1,7 +1,7 @@
 import type { Platform } from "@openmers/core"
 import * as schema from "@openmers/db"
-import { type BetterAuthOptions, betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
+import { type BetterAuthOptions, betterAuth } from "better-auth/minimal"
 import { eq } from "drizzle-orm"
 import { withHashedSessionTokens } from "./hashedSessions"
 

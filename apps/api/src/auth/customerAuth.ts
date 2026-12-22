@@ -11,8 +11,8 @@ import {
   VERIFICATION_EMAIL_EVENT,
 } from "@openmers/core"
 import * as schema from "@openmers/db"
-import { type BetterAuthOptions, betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
+import { type BetterAuthOptions, betterAuth } from "better-auth/minimal"
 import { and, eq } from "drizzle-orm"
 import { handleExistingSignUp } from "./existingSignUp"
 import { withHashedSessionTokens } from "./hashedSessions"

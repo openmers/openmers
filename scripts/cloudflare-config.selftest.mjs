@@ -3,7 +3,7 @@ import assert from "node:assert/strict"
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { shopConfigs, withShopUrl, withUrl } from "./cloudflare-config.mjs"
+import { hitStartupLimit, shopConfigs, withShopUrl, withUrl } from "./cloudflare-config.mjs"
 import { withPreviousAssets } from "./previous-assets.mjs"
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8")
@@ -27,6 +27,9 @@ assert.ok(code(other).includes('"placement": { "region": "aws:us-east-1" }'))
 const [lisbon] = shopConfigs("lisbon", { ...ids, colo: "LIS", region: "WEUR" }, ...templates)
 assert.ok(lisbon.includes('"region": "aws:eu-south-2"'))
 assert.notEqual(other.match(/namespace_id": "(\d+)/)[1], api.match(/namespace_id": "(\d+)/)[1])
+
+assert.ok(hitStartupLimit("   - Error: Script startup exceeded CPU time limit.\n [code: 10021]"))
+assert.ok(!hitStartupLimit("Uncaught ReferenceError: x is not defined [code: 10021]"))
 
 // Each deploy carries its own files and those of the deploy before it, never older ones.
 const dir = mkdtempSync(join(tmpdir(), "openmers-assets-"))
