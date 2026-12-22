@@ -6,6 +6,8 @@ import type { StoreConfig, StoreConfigInput } from "./types"
  */
 export function mergeConfig(defaults: StoreConfig, config: StoreConfigInput = {}): StoreConfig {
   return {
+    // unknown keys stay, so `validateConfig` can refuse a typo instead of it being dropped here
+    ...config,
     payments: config.payments ?? defaults.payments,
     email: config.email ?? defaults.email,
     customFields: { ...defaults.customFields, ...config.customFields },

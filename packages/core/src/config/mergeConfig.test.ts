@@ -3,8 +3,13 @@ import { z } from "zod"
 import { STORE_DEFAULTS } from "./defaults"
 import { mergeConfig } from "./mergeConfig"
 import type { StoreConfig } from "./types"
+import { validateConfig } from "./validateConfig"
 
-const email = { env: "MAIL_KEY", expects: "a key", create: () => ({ send: async () => ({ providerId: "1" }) }) }
+const email = {
+  env: "MAIL_KEY",
+  expects: "a key",
+  create: () => ({ send: async () => ({ providerId: "1" }) }),
+}
 
 describe("mergeConfig", () => {
   it("an empty store config keeps every default", () => {
@@ -29,6 +34,11 @@ describe("mergeConfig", () => {
       customFields: { product: { dealerCode: z.string() } },
     })
     expect(Object.keys(merged.customFields.product ?? {})).toEqual(["dealerCode"])
+  })
+
+  it("keeps an unknown key for validation to refuse", () => {
+    const typo = { payment: [] } as object
+    expect(() => validateConfig(mergeConfig(STORE_DEFAULTS, typo))).toThrow(/"payment"/)
   })
 
   it("does not mutate the defaults", () => {

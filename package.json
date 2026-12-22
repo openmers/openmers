@@ -1,6 +1,7 @@
 {
   "name": "openmers",
   "private": true,
+  "type": "module",
   "license": "MIT",
   "packageManager": "pnpm@10.34.9",
   "scripts": {
