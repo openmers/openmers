@@ -12,6 +12,7 @@ import type {
 import { createD1 } from "./cloudflare/d1"
 import type { EdgeCacheStorage } from "./cloudflare/edgeCache"
 import { createKvCache } from "./cloudflare/kv-cache"
+import { withLongLists } from "./cloudflare/longLists"
 import { purgeTags } from "./cloudflare/purge"
 import { createPurgeLater, type HeldPurges } from "./cloudflare/purgeLater"
 import { createEnqueue, watchOutbox } from "./cloudflare/queue"
@@ -97,7 +98,8 @@ export function createCloudflarePlatform(
 ): CloudflarePlatform {
   if (!env.DB) throw new Error("Cloudflare platform requires the D1 binding `DB`")
   const log = opts.log ?? logError
-  const { db, queuedJobs } = watchOutbox(env.DB)
+  const database = withLongLists(env.DB)
+  const { db, queuedJobs } = watchOutbox(database)
   const d1 = createD1(db, { bookmark: opts.bookmark })
 
   return {
@@ -117,7 +119,7 @@ export function createCloudflarePlatform(
           log,
         }),
       db: d1.db,
-      atomic: d1Atomic(env.DB),
+      atomic: d1Atomic(database),
       queue: env.JOBS,
       log,
     }),
