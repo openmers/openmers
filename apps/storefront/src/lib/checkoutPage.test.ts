@@ -106,6 +106,7 @@ describe("checkout address error re-render", () => {
         shippingAddress: null,
         billingAddress: null,
         deliveryCountries: null,
+        needsShipping: false,
         shippingOptions: [],
         paymentMethods: [],
         version: 1,

@@ -151,7 +151,7 @@ const empty = !cart || cart.lines.length === 0
 
           <form method="post" action={cartPath} class="flex flex-wrap items-end gap-2">
             <input type="hidden" name="action" value="coupon-apply" />
-            <label for="coupon" class="txt-compact-small text-muted-foreground">
+            <label for="coupon" class="w-full txt-compact-small text-muted-foreground">
               {t("Coupon code")}
             </label>
             <input
@@ -160,7 +160,7 @@ const empty = !cart || cart.lines.length === 0
               type="text"
               autocomplete="off"
               maxlength="64"
-              class="rounded-md border border-border bg-background px-3 py-1.5 text-sm"
+              class="min-w-0 flex-1 rounded-md border border-border bg-background px-3 py-1.5 text-sm sm:flex-none"
             />
             <button
               type="submit"

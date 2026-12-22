@@ -73,7 +73,7 @@ export function toCartModel(
       subtotalText: money(data.totals.subtotal),
       discountText: money(data.totals.discount),
       shippingText:
-        data.shippingMethod === null && data.shippingOptions.length > 0
+        data.needsShipping && data.shippingMethod === null
           ? "Not chosen yet"
           : money(data.totals.shipping),
       taxAddedText: data.totals.taxAdded > 0 ? money(data.totals.taxAdded) : null,

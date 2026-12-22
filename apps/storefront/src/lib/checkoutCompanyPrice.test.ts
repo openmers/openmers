@@ -36,6 +36,7 @@ function cart(gross: number) {
       shippingAddress: null,
       billingAddress: null,
       deliveryCountries: null,
+      needsShipping: false,
       shippingOptions: [],
       paymentMethods: [{ code: "card", name: "Card" }],
       version: 1,

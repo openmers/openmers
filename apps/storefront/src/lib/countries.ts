@@ -1,6 +1,13 @@
 // Localized country labels for the address forms.
 import { COUNTRY_CODES } from "@openmers/contract/countries"
 
+/** Countries whose postal addresses name a state, province or prefecture. */
+export const COUNTRIES_WITH_REGIONS: ReadonlySet<string> = new Set(
+  "AE AR AU BR CA CL CN CO EG ES HK ID IE IN IT JP KR KW MX MY NG NZ PA PE PH PT RO RU TH UA US UY VE ZA".split(
+    " ",
+  ),
+)
+
 export type CountryOption = { code: string; name: string }
 
 /** Use `lang` only when the runtime supports it; malformed or unknown tags fall back to English. */

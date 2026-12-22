@@ -61,6 +61,7 @@ describe("cartView helpers", () => {
         },
       ],
       deliveryCountries: null,
+      needsShipping: false,
       shippingOptions: [],
       paymentMethods: [],
       totals: {
@@ -126,6 +127,21 @@ describe("cartView helpers", () => {
     expect(notice("reordered=1&skipped=5000")).toBe(
       "999 items from your order could not be added to your cart.",
     )
+  })
+
+  it("names no shipping price until a method is chosen", () => {
+    const cart = {
+      currency: "USD",
+      shippingMethod: null,
+      couponCodes: [],
+      lines: [{ slug: null, thumb: null, images: {}, quantity: 1, available: false }],
+      totals: { subtotal: 0, discount: 0, shipping: 500, tax: 0, taxAdded: 0, net: 0, gross: 500 },
+    }
+    const shipping = (patch: object) =>
+      toCartModel({ ...cart, ...patch } as never, "en")?.totals.shippingText
+    expect(shipping({ needsShipping: true })).toBe("Not chosen yet")
+    expect(shipping({ needsShipping: true, shippingMethod: "shm_1" })).toMatch(/\d/)
+    expect(shipping({ needsShipping: false })).toMatch(/\d/)
   })
 
   it("warns only when the market currency differs from the cart", () => {

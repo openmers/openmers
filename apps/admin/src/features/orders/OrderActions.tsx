@@ -24,6 +24,7 @@ type Payment = { id: string; amount: number; state: string }
 type OrderActionsProps = {
   order: {
     id: string
+    number: string
     state: string
     fulfillmentStatus: string
     currency: string
@@ -169,7 +170,7 @@ export function OrderActions({ order }: OrderActionsProps) {
                 {dialog.kind === "cancel"
                   ? "Cancelling releases the reserved stock and refunds any settled amounts. This cannot be undone."
                   : dialog.kind === "complete"
-                    ? `Mark order ${order.id} as completed? This closes the open state and cannot be undone.`
+                    ? `Mark order ${order.number} as completed? This closes the open state and cannot be undone.`
                     : `Capture ${formatMoney(dialog.payment.amount, order.currency)} from this authorized payment?`}
               </FocusModalDescription>
               {dialog.kind === "cancel" ? (
@@ -184,7 +185,9 @@ export function OrderActions({ order }: OrderActionsProps) {
               ) : null}
               {error ? <Alert variant="error">{error}</Alert> : null}
               <Text size="small" className="text-muted-foreground">
-                {dialog.kind === "capture" ? `Payment ${dialog.payment.id}` : `Order ${order.id}`}
+                {dialog.kind === "capture"
+                  ? `Payment ${dialog.payment.id}`
+                  : `Order ${order.number}`}
               </Text>
             </FocusModalBody>
             <FocusModalFooter>

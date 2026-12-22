@@ -69,6 +69,7 @@ describe("checkout store credit", () => {
         },
       ],
       deliveryCountries: null,
+      needsShipping: false,
       shippingOptions: [],
       paymentMethods: [],
       totals: {

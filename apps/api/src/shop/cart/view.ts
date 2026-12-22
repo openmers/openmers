@@ -65,6 +65,7 @@ export async function cartView(
         name: o.name,
         amount: o.amount,
       })),
+      needsShipping: totals.shipping.needsShipping,
       deliveryCountries: totals.shipping.needsShipping
         ? deliveryCountries(config.shippingMethods, channelId, config.tax.zones)
         : null,

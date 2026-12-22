@@ -46,7 +46,7 @@ const fields: {
       <input
         id={`${idPrefix}-${field.name}`}
         name={field.name}
-        type="text"
+        type={field.name === "phone" ? "tel" : "text"}
         autocomplete={field.autocomplete}
         required={field.required}
         maxlength={field.maxLength}

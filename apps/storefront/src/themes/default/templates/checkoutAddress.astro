@@ -3,6 +3,7 @@ import type { CheckoutFields } from "@openmers/contract"
 import { fieldErrorAria, fieldErrorId } from "../../../lib/addressFormErrors"
 import type { SavedAddressOption } from "../../../lib/checkoutAccount"
 import type { CheckoutAddressModel } from "../../../lib/checkoutView"
+import { COUNTRIES_WITH_REGIONS } from "../../../lib/countries"
 import CountrySelect from "./countrySelect.astro"
 
 type Props = {
@@ -70,9 +71,13 @@ const modeOf = (name: keyof CheckoutAddressModel) => {
 }
 const TAX_FIELDS: (keyof CheckoutAddressModel)[] = ["taxId", "taxIdType"]
 const visibleFields = allFields.filter((field) => modeOf(field.name) !== "hidden")
+// A shop that delivers to one country without states asks for none, unless the merchant requires it.
+const noRegion =
+  deliveryCountries?.length === 1 && !COUNTRIES_WITH_REGIONS.has(deliveryCountries[0] ?? "")
 const shippingFields = visibleFields
   .filter((field) => !TAX_FIELDS.includes(field.name))
   .map((field) => ({ ...field, required: field.required || modeOf(field.name) === "required" }))
+  .filter((field) => field.name !== "region" || field.required || address.region || !noRegion)
 ---
 
 <section class="rounded-lg border border-border p-4">
@@ -128,12 +133,12 @@ const shippingFields = visibleFields
       shippingFields.map((field) => (
         <div class="flex flex-col gap-1">
           <label for={`checkout-${field.name}`} class="txt-compact-small text-muted-foreground">
-            {t(field.label)}
+            {field.required ? t(field.label) : t("{label} (optional)", { label: t(field.label) })}
           </label>
           <input
             id={`checkout-${field.name}`}
             name={field.name}
-            type="text"
+            type={field.name === "phone" ? "tel" : "text"}
             autocomplete={field.autocomplete}
             required={field.required}
             maxlength={field.maxLength}
@@ -184,7 +189,7 @@ const shippingFields = visibleFields
               <input
                 id={`checkout-billing-${field.name}`}
                 name={`billing_${field.name}`}
-                type="text"
+                type={field.name === "phone" ? "tel" : "text"}
                 autocomplete={field.autocomplete}
                 maxlength={field.maxLength}
                 pattern={field.pattern}
