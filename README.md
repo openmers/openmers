@@ -36,14 +36,14 @@ This creates the database, storage and queue, deploys the shop and prints its ad
 
 ## What works
 
-| Area | State |
-|---|---|
-| Catalog, search, stock, prices, promotions, cart, checkout, orders, returns, refunds | Both targets |
-| Payments | Stripe (cards), iyzico, bank transfer, cash on delivery |
-| E-mail | Resend on both targets, SMTP on Node.js only |
-| Channels, currencies, languages | Several per installation |
-| Chat assistant in the admin | Node.js only, with your own OpenAI-compatible model endpoint |
-| Carrier, invoice, SMS and marketplace integrations | Not built yet |
+| Area                                                                                 | State                                                        |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
+| Catalog, search, stock, prices, promotions, cart, checkout, orders, returns, refunds | Both targets                                                 |
+| Payments                                                                             | Stripe (cards), iyzico, bank transfer, cash on delivery      |
+| E-mail                                                                               | Resend on both targets, SMTP on Node.js only                 |
+| Channels, currencies, languages                                                      | Several per installation                                     |
+| Chat assistant in the admin                                                          | Node.js only, with your own OpenAI-compatible model endpoint |
+| Carrier, invoice, SMS and marketplace integrations                                   | Not built yet                                                |
 
 Payment and e-mail providers are modules listed in `store.config.ts`; each one is a package under `packages/modules`.
 

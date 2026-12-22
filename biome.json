@@ -10,6 +10,7 @@
       "!**/dist",
       "!**/dist-cloudflare",
       "!**/.wrangler",
+      "!**/wrangler.*.jsonc",
       "!**/build",
       "!**/.wrangler",
       "!apps/api/data"

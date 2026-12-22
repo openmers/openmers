@@ -3,7 +3,14 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [deploy/docker/**, .dockerignore, pnpm-lock.yaml, apps/*/package.json, .github/workflows/image.yml]
+    paths:
+      [
+        deploy/docker/**,
+        .dockerignore,
+        pnpm-lock.yaml,
+        apps/*/package.json,
+        .github/workflows/image.yml,
+      ]
 # Builds the Docker image and checks that a new shop answers in it. Nothing is published.
 jobs:
   image:

@@ -36,14 +36,14 @@ Komut veritabanını, depolamayı ve kuyruğu oluşturur, mağazayı yayına al�
 
 ## Neler çalışıyor
 
-| Alan | Durum |
-|---|---|
-| Katalog, arama, stok, fiyat, promosyon, sepet, ödeme adımı, sipariş, iade | İki hedefte de |
-| Ödeme | Stripe (kart), iyzico, havale, kapıda ödeme |
-| E-posta | Resend iki hedefte, SMTP yalnız Node.js'te |
-| Kanal, para birimi, dil | Tek kurulumda birden çok |
-| Admin'deki sohbet asistanı | Yalnız Node.js'te, kendi OpenAI uyumlu model adresinle |
-| Kargo, fatura, SMS ve pazaryeri entegrasyonları | Henüz yok |
+| Alan                                                                      | Durum                                                  |
+| ------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Katalog, arama, stok, fiyat, promosyon, sepet, ödeme adımı, sipariş, iade | İki hedefte de                                         |
+| Ödeme                                                                     | Stripe (kart), iyzico, havale, kapıda ödeme            |
+| E-posta                                                                   | Resend iki hedefte, SMTP yalnız Node.js'te             |
+| Kanal, para birimi, dil                                                   | Tek kurulumda birden çok                               |
+| Admin'deki sohbet asistanı                                                | Yalnız Node.js'te, kendi OpenAI uyumlu model adresinle |
+| Kargo, fatura, SMS ve pazaryeri entegrasyonları                           | Henüz yok                                              |
 
 Ödeme ve e-posta sağlayıcıları `store.config.ts` içinde sıralanan modüllerdir; her biri `packages/modules` altında bir pakettir.
 

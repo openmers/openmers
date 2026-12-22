@@ -10,7 +10,8 @@ import {
   type PaymentRef,
   type WebhookRequest,
 } from "@openmers/core"
-import { configOf, type IyzicoArgs, readArgs } from "./args"
+import { configOf, readArgs } from "./args"
+import { checkoutPayload } from "./checkoutPayload"
 import {
   type InitializeResponse,
   normalizeDetail,
@@ -38,62 +39,6 @@ function browserReturn(request: WebhookRequest): string | null {
   if (type !== FORM_CONTENT_TYPE) return null
   const token = new URLSearchParams(request.body).get("token")
   return token !== null && token !== "" ? token : null
-}
-
-/** iyzico refuses empty fields; this stands in for what a checkout did not ask for (digital goods). */
-const MISSING = "Not provided"
-const countryName = new Intl.DisplayNames(["en"], { type: "region" })
-
-function iyzicoAddress(address: CheckoutTarget["shippingAddress"]) {
-  const lines = [address?.addressLine1, address?.addressLine2, address?.district, address?.region]
-  return {
-    address: lines.filter(Boolean).join(", ") || MISSING,
-    ...(address?.postalCode ? { zipCode: address.postalCode } : {}),
-    contactName:
-      [address?.firstName, address?.lastName].filter(Boolean).join(" ") ||
-      address?.company ||
-      MISSING,
-    city: address?.city ?? MISSING,
-    country: (address && countryName.of(address.country)) ?? MISSING,
-  }
-}
-
-function checkoutPayload(args: IyzicoArgs, target: CheckoutTarget): Record<string, unknown> {
-  const price = minorToDecimal(target.amount, target.currency)
-  const billing = target.billingAddress ?? target.shippingAddress
-  const billingAddress = iyzicoAddress(billing)
-  const taxId = billing?.taxId ?? ""
-  const buyer = {
-    id: target.publicId,
-    name: billing?.firstName || billing?.company || MISSING,
-    surname: billing?.lastName || billing?.company || MISSING,
-    email: target.email ?? "buyer@example.com",
-    // iyzico's documented stand-in when the buyer gave no national id
-    identityNumber: /^\d{11}$/.test(taxId) ? taxId : "11111111111",
-    ...(billing?.phone ? { gsmNumber: billing.phone } : {}),
-    registrationAddress: billingAddress.address,
-    city: billingAddress.city,
-    country: billingAddress.country,
-    ip: target.clientIp ?? args.ip,
-  }
-  return {
-    locale: args.locale,
-    conversationId: target.publicId,
-    price,
-    paidPrice: price,
-    // Single payment only: installment fees would make the charge differ from the reservation.
-    enabledInstallments: [1],
-    currency: target.currency,
-    basketId: target.publicId,
-    paymentGroup: "PRODUCT",
-    callbackUrl: callbackUrl(args),
-    buyer,
-    shippingAddress: iyzicoAddress(target.shippingAddress ?? billing),
-    billingAddress,
-    basketItems: [
-      { id: target.publicId, name: "Order", category1: "General", itemType: "PHYSICAL", price },
-    ],
-  }
 }
 
 /**
@@ -245,8 +190,3 @@ export function createIyzicoPaymentHandler(deps: { fetch?: FetchLike } = {}): Pa
 
 /** Default handler backed by the global `fetch`; register it by its `code`. */
 export const iyzicoPaymentHandler: PaymentHandler = createIyzicoPaymentHandler()
-
-function callbackUrl(args: IyzicoArgs): string {
-  if (!args.callbackUrl) throw new PaymentError("INVALID_INPUT", "iyzico callback URL is not set")
-  return args.callbackUrl
-}
