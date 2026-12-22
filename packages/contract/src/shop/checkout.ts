@@ -66,6 +66,8 @@ export const shopCheckout = {
         status: z.enum(["placed", "pending", "failed"]),
         order: orderRefSchema.nullable(),
         guestToken: z.string().nullable(),
+        /** Language the buyer checked out in; the provider returns to one fixed address. */
+        lang: z.string().nullable(),
       }),
     ),
   /**

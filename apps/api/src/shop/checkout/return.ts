@@ -58,6 +58,7 @@ export async function checkoutReturn(
         ? ("failed" as const)
         : ("pending" as const),
     order,
+    lang: rsv.lang,
     guestToken: order && !context.customer ? await issueGuestToken(context.ctx, order.id) : null,
   }
 }

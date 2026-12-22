@@ -12,18 +12,23 @@ export const GUEST_ORDER_PATH = "/order"
 
 export async function withOrderLink(
   ctx: { platform: Pick<Platform, "db" | "atomic">; now: number },
-  input: { salesChannelId: number; data: unknown },
+  input: {
+    salesChannelId: number
+    data: unknown /** `/tr`, or "" for the default language. */
+    langPath?: string
+  },
   urls: SiteUrls = {},
 ): Promise<unknown> {
   if (typeof input.data !== "object" || input.data === null) return input.data
   const data = input.data as Record<string, unknown>
+  const langPath = input.langPath ?? ""
   if (typeof data.accountOrder === "string" && data.accountOrder.length > 0) {
-    const path = `/account/orders/${encodeURIComponent(data.accountOrder)}`
+    const path = `${langPath}/account/orders/${encodeURIComponent(data.accountOrder)}`
     const url = await shopLink(ctx.platform, urls, input.salesChannelId, path)
     return url ? { ...data, url: url.toString() } : input.data
   }
   if (typeof data.order !== "string" || data.order.length === 0) return input.data
-  const url = await shopLink(ctx.platform, urls, input.salesChannelId, GUEST_ORDER_PATH)
+  const url = await shopLink(ctx.platform, urls, input.salesChannelId, langPath + GUEST_ORDER_PATH)
   if (!url) return input.data
   // shortcut: a retried send issues another token for the same order; tokens are revocable rows.
   url.searchParams.set("token", await issueGuestToken(ctx, data.order))

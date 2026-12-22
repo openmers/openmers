@@ -10,7 +10,12 @@ const api = vi.hoisted(() => ({
 
 vi.mock("./api", () => ({
   createShopApi: () => api,
-  getChannelInfo: async () => ({ code: "main", type: "b2c", defaultLang: "en", langs: ["en"] }),
+  getChannelInfo: async () => ({
+    code: "main",
+    type: "b2c",
+    defaultLang: "en",
+    langs: ["en", "tr"],
+  }),
 }))
 
 function context(query: string, formData = new FormData()): CheckoutPageContext {
@@ -29,6 +34,7 @@ beforeEach(() => {
     status: "pending",
     order: null,
     guestToken: null,
+    lang: null,
   })
 })
 
@@ -58,6 +64,22 @@ describe("checkout return page reservation", () => {
     if (!("response" in result)) throw new Error("expected a redirect")
     expect(result.response.status).toBe(303)
     expect(result.response.headers.get("location")).toBe(location)
+  })
+
+  it.each([
+    ["placed", "tr", "/tr/order?token=otk_a&status=order_placed"],
+    ["pending", "tr", "/tr/checkout/return?reservation=res_1"],
+    ["pending", "en", null],
+    ["pending", "removed", null],
+  ])("keeps the buyer's language: %s in %s", async (status, lang, location) => {
+    api.checkout.return.mockResolvedValue({
+      status,
+      lang,
+      order: { id: "ord_1" },
+      guestToken: "otk_a",
+    })
+    const result = await handleCheckoutPage(context("?reservation=res_1"), "return")
+    expect("response" in result ? result.response.headers.get("location") : null).toBe(location)
   })
 
   it("maps an API NOT_FOUND to the 404 not_found view and rethrows other errors", async () => {

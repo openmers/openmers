@@ -2,7 +2,7 @@
 // subject/html/text. A stored template overrides the built-in type; its HTML body is reduced to a
 // readable plain-text part so both parts agree, and the built-in text is only the fallback.
 import { channels, notificationTemplates } from "@openmers/db"
-import { and, eq } from "drizzle-orm"
+import { and, desc, eq } from "drizzle-orm"
 import type { Platform } from "../../../platform"
 import {
   ADMIN_INVITE_EMAIL_EVENT,
@@ -108,7 +108,37 @@ export function readMessage(
   }
 }
 
-export type ResolvedChannel = { id: number; lang: NotificationLang; name: string | null }
+export type ResolvedChannel = {
+  id: number
+  lang: NotificationLang
+  name: string | null
+  /** Path prefix of the shop's pages in `lang`; "" for the default or an unknown language. */
+  langPath: (lang: unknown) => string
+}
+
+const channelColumns = {
+  id: channels.id,
+  defaultLang: channels.defaultLang,
+  langs: channels.langs,
+  name: channels.statementName,
+}
+
+function toResolved(row: {
+  id: number
+  defaultLang: string
+  langs: string[]
+  name: string | null
+}): ResolvedChannel {
+  return {
+    id: row.id,
+    lang: toNotificationLang(row.defaultLang),
+    name: row.name,
+    langPath: (lang) => {
+      const match = row.langs.find((candidate) => candidate === lang)
+      return match && match !== row.defaultLang ? `/${match}` : ""
+    },
+  }
+}
 
 /** `"Shop name" <address>`, so the inbox shows the shop; an address that already has a name is kept. */
 export function namedSender(address: string, shopName: string | null): string {
@@ -117,38 +147,17 @@ export function namedSender(address: string, shopName: string | null): string {
   return name && !address.includes("<") ? `"${name}" <${address}>` : address
 }
 
-/** Explicit sales channel, else the default one; a channel carries the fallback language. */
+/** Explicit sales channel, else the default (or first) one; a channel carries the fallback language. */
 export async function resolveChannel(
   p: Pick<Platform, "db">,
   salesChannelId: number | null,
 ): Promise<ResolvedChannel | null> {
-  if (salesChannelId !== null) {
-    const [row] = await p.db
-      .select({ id: channels.id, defaultLang: channels.defaultLang, name: channels.statementName })
-      .from(channels)
-      .where(eq(channels.id, salesChannelId))
-      .limit(1)
-    return row ? { id: row.id, lang: toNotificationLang(row.defaultLang), name: row.name } : null
-  }
-  const [preferred] = await p.db
-    .select({ id: channels.id, defaultLang: channels.defaultLang, name: channels.statementName })
-    .from(channels)
-    .where(eq(channels.isDefault, true))
-    .limit(1)
-  const row =
-    preferred ??
-    (
-      await p.db
-        .select({
-          id: channels.id,
-          defaultLang: channels.defaultLang,
-          name: channels.statementName,
-        })
-        .from(channels)
-        .orderBy(channels.id)
-        .limit(1)
-    )[0]
-  return row ? { id: row.id, lang: toNotificationLang(row.defaultLang), name: row.name } : null
+  const query = p.db.select(channelColumns).from(channels)
+  const [row] =
+    salesChannelId !== null
+      ? await query.where(eq(channels.id, salesChannelId)).limit(1)
+      : await query.orderBy(desc(channels.isDefault), channels.id).limit(1)
+  return row ? toResolved(row) : null
 }
 
 function decodeEntities(text: string): string {

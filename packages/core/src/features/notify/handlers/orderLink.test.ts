@@ -16,7 +16,7 @@ import type { SiteUrls } from "./links"
 
 async function deliverOrderMail(
   getDb: Parameters<typeof base>[0],
-  options: { userId?: boolean; urls?: SiteUrls },
+  options: { userId?: boolean; urls?: SiteUrls; lang?: string },
 ) {
   const ctx = base(getDb)
   const { db, platform, s, orderPublicId } = ctx
@@ -36,6 +36,10 @@ async function deliverOrderMail(
       NOW,
     )
     db.prepare("UPDATE customers SET user_id = ?").run(user)
+  }
+  if (options.lang) {
+    run(db, "UPDATE channels SET default_lang = 'en', langs = '[\"en\",\"tr\"]'")
+    run(db, "UPDATE orders SET lang = ?", options.lang)
   }
   const sent: EmailMessage[] = []
   const handlers = createNotifyHandlers({
@@ -78,6 +82,15 @@ describeOnTargets("guest order link in the order mail", (getDb) => {
     const urls = { publicUrl: "https://shop.example", storefrontUrl: "https://store.example" }
     const { sent } = await deliverOrderMail(getDb, { urls })
     expect(sent[0]?.text).toContain("https://store.example/order?token=otk_")
+  })
+
+  it.each([
+    ["tr", "https://shop.example/tr/order?token=otk_"],
+    ["en", "https://shop.example/order?token=otk_"],
+    ["fr", "https://shop.example/order?token=otk_"],
+  ])("opens the order page in the buyer's language: %s", async (lang, link) => {
+    const { sent } = await deliverOrderMail(getDb, { lang })
+    expect(sent[0]?.text).toContain(link)
   })
 
   it("a customer with an account gets no token link", async () => {

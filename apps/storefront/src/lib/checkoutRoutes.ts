@@ -38,10 +38,26 @@ export type PlacedOrder = { order: { id: string } | null; guestToken: string | n
  */
 export function placedOrderPath(lang: string, defaultLang: string, placed: PlacedOrder): string {
   if (placed.guestToken)
-    return `/order?token=${encodeURIComponent(placed.guestToken)}&status=order_placed`
+    return `${prefix(lang, defaultLang)}/order?token=${encodeURIComponent(placed.guestToken)}&status=order_placed`
   return placed.order
     ? `${accountOrderPath(lang, defaultLang, placed.order.id)}?status=order_placed`
     : buildPath({ lang }, defaultLang)
+}
+
+/**
+ * Where the return page sends the buyer: to the order once it is placed, else to the same page in
+ * the language they checked out in, since the provider returns to one fixed address. `null` = stay.
+ */
+export function returnLocation(
+  route: CheckoutRoute,
+  info: ChannelInfo,
+  reservation: string,
+  result: PlacedOrder & { status: string; lang: string | null },
+): string | null {
+  const lang = info.langs.find((candidate) => candidate === result.lang) ?? route.lang
+  if (result.status === "placed") return placedOrderPath(lang, info.defaultLang, result)
+  if (lang === route.lang) return null
+  return `${checkoutReturnPath(lang, info.defaultLang)}?reservation=${encodeURIComponent(reservation)}`
 }
 
 /**

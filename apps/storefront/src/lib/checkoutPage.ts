@@ -12,6 +12,7 @@ import {
   type CheckoutRoute,
   placedOrderPath,
   resolveCheckoutRoute,
+  returnLocation,
 } from "./checkoutRoutes"
 import {
   type CheckoutProps,
@@ -213,15 +214,13 @@ async function handleReturn(
   const visitor = visitorFrom(Astro)
   const api = createShopApi(route.lang, visitor)
   try {
-    const { status, ...placed } = await api.checkout.return({ reservation })
-    if (status === "placed") {
-      const location = placedOrderPath(route.lang, info.defaultLang, placed)
-      return { response: redirectWithCookies(visitor, location, 303) }
-    }
+    const back = await api.checkout.return({ reservation })
+    const location = returnLocation(route, info, reservation, back)
+    if (location) return { response: redirectWithCookies(visitor, location, 303) }
     copyResponseCookies(visitor, Astro.response.headers)
     return {
       view: "return",
-      props: { ...base, status },
+      props: { ...base, status: back.status as Exclude<typeof back.status, "placed"> },
     }
   } catch (error) {
     if (error instanceof RpcError && error.code === "NOT_FOUND") {

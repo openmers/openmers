@@ -19,6 +19,8 @@ describe("order language", () => {
         { "idempotency-key": `order-lang-${email}`, ...headers },
       )
       expect(r.json.next).toEqual({ kind: "placed" })
+      const back = await c.call("shop/checkout/return", { reservation: r.json.reservation })
+      expect(back.json.lang).toBe(headers["x-openmers-lang"] ?? "tr")
       return h.one<string>("SELECT lang FROM orders WHERE public_id = ?", r.json.order.id)
     }
     expect(await place("en@example.com", { "x-openmers-lang": "en" })).toBe("en")

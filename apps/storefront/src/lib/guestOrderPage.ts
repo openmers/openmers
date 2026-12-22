@@ -8,7 +8,7 @@ import {
   toReturnSettingsModel,
 } from "./accountOrders"
 import { createShopApi, getChannelInfo, type ShopClient, type ShopVisitor } from "./api"
-import { t } from "./i18n"
+import { pageLang, t } from "./i18n"
 import {
   claimDownload,
   type DownloadModel,
@@ -74,6 +74,7 @@ export async function loadGuestOrder(
 
 export type GuestOrderContext = VisitorContext & {
   url: URL
+  params: Record<string, string | undefined>
   request: { method: string; formData: () => Promise<FormData> }
   response: { status: number; headers: Headers }
 }
@@ -157,10 +158,13 @@ export async function handleGuestOrderPage(Astro: GuestOrderContext): Promise<Gu
     Astro.response.headers.set(name, value)
   }
   const info = await getChannelInfo()
+  const { defaultLang } = info
+  // A language the shop dropped still opens the order: the link in an old mail must keep working.
+  const lang = pageLang(`/${Astro.params.lang ?? ""}`, info)
   // Visitor headers keep the API's per-visitor rate limit on token guesses.
   const extraHeaders: Record<string, string> = {}
   const visitor = visitorFrom(Astro)
-  const api = createShopApi(info.defaultLang, visitor, extraHeaders)
+  const api = createShopApi(lang, visitor, extraHeaders)
   const token = guestOrderToken(Astro.url)
   const order = await loadGuestOrder(api, token)
   if (!order || token === null) {
@@ -173,7 +177,7 @@ export async function handleGuestOrderPage(Astro: GuestOrderContext): Promise<Gu
   if (Astro.request.method === "POST") {
     const formData = await Astro.request.formData()
     if (formData.get("action") === "reorder") {
-      const cartPath = buildPath({ lang: info.defaultLang, section: "cart" }, info.defaultLang)
+      const cartPath = buildPath({ lang, section: "cart" }, defaultLang)
       const result = await submitGuestReorder(api, visitor, token, cartPath)
       if ("response" in result) return result
       outcome = { status: null, error: result.error }
@@ -200,14 +204,14 @@ export async function handleGuestOrderPage(Astro: GuestOrderContext): Promise<Gu
   return {
     view: "order",
     props: {
-      ...toOrderDetailModel(fresh, info.defaultLang, info.defaultLang),
-      lang: info.defaultLang,
-      defaultLang: info.defaultLang,
+      ...toOrderDetailModel(fresh, lang, defaultLang),
+      lang,
+      defaultLang,
       title: t("Order {number}", { number: order.number }),
-      canonicalPath: GUEST_ORDER_PATH,
+      canonicalPath: `${lang === defaultLang ? "" : `/${lang}`}${GUEST_ORDER_PATH}`,
       returnSettings: toReturnSettingsModel(settings),
-      returns: toReturnListModel(list.items, info.defaultLang),
-      downloads: toDownloadModels(downloads.items, info.defaultLang, Date.now()),
+      returns: toReturnListModel(list.items, lang),
+      downloads: toDownloadModels(downloads.items, lang, Date.now()),
       idempotencyKey: crypto.randomUUID(),
       statusMessage: returnStatusMessage(outcome.status),
       errorMessage: downloadErrorMessage(outcome.error) ?? returnErrorMessage(outcome.error),

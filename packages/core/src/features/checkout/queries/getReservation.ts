@@ -12,6 +12,8 @@ export type ReservationView = {
   providerSessionReference: string | null
   gross: number
   currency: string
+  /** Language the buyer checked out in; null on reservations made without one. */
+  lang: string | null
   order: { publicId: string; number: string } | null
 }
 
@@ -27,6 +29,7 @@ export async function getReservation(
         json_extract(r."snapshot", '$.providerSession.reference') AS "provider_session_reference",
         json_extract(r."snapshot", '$.totals.gross') AS "gross",
         json_extract(r."snapshot", '$.currency') AS "currency",
+        json_extract(r."snapshot", '$.lang') AS "lang",
         o."public_id" AS "order_public_id", o."number"
       FROM "checkout_reservations" r LEFT JOIN "orders" o ON o."reservation_id" = r."id"
       WHERE r."public_id" = ${publicId}`),
@@ -45,6 +48,7 @@ export async function getReservation(
       r.provider_session_reference == null ? null : String(r.provider_session_reference),
     gross: Number(r.gross),
     currency: String(r.currency),
+    lang: r.lang == null ? null : String(r.lang),
     order: r.order_public_id
       ? { publicId: String(r.order_public_id), number: String(r.number) }
       : null,
