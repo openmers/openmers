@@ -14,4 +14,9 @@ it("opens a step once the one before it is saved", () => {
   )
   // nothing to ship
   expect(checkoutStep({ ...saved, shippingOptions: [] }, {})).toBe("payment")
+  const done = { ...saved, shippingOptions: [{ ...parcel, selected: true }] }
+  // while a saved step is being changed the order cannot be placed with the old value
+  expect(checkoutStep(done, {}, "address")).toBe("address")
+  expect(checkoutStep(done, {}, "shipping")).toBe("shipping")
+  expect(checkoutStep(saved, {}, "payment")).toBe("shipping")
 })

@@ -20,7 +20,10 @@ describeOnTargets("checkout: what is not reserved", (getDb) => {
       { cartPublicId: cart, variantPublicId: s.variants.a, quantity: 1 },
     )
     const input = await prepareCheckout(s.p, s.ctx.channel, cart, s.paymentMethodId)
-    return { input, reserve: (i: CreateReservationInput) => createReservation({ platform: s.p, now: NOW }, i) }
+    return {
+      input,
+      reserve: (i: CreateReservationInput) => createReservation({ platform: s.p, now: NOW }, i),
+    }
   }
 
   it.each<[string, string, (i: CreateReservationInput) => CreateReservationInput]>([

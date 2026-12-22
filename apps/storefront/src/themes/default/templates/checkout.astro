@@ -2,12 +2,15 @@
 import { checkoutStep } from "../../../lib/checkoutStep"
 import type { CheckoutProps } from "../../../lib/checkoutView"
 import { loadLegalPages } from "../../../lib/legalPages"
+import { savedAddressLines } from "../../../lib/savedAddress"
 import PersonalizationLines from "../components/PersonalizationLines.astro"
 import Layout from "../Layout.astro"
 import CheckoutAddress from "./checkoutAddress.astro"
 import CheckoutCompany from "./checkoutCompany.astro"
 import CheckoutInstructions from "./checkoutInstructions.astro"
 import CheckoutNote from "./checkoutNote.astro"
+import CheckoutSaved from "./checkoutSaved.astro"
+import CheckoutShipping from "./checkoutShipping.astro"
 import CheckoutStoreCredit from "./checkoutStoreCredit.astro"
 
 type Props = CheckoutProps
@@ -27,7 +30,7 @@ const {
   orderNumber,
 } = Astro.props
 const { t } = Astro.locals
-const step = checkout && checkoutStep(checkout, Astro.props.fieldErrors)
+const step = checkout && checkoutStep(checkout, Astro.props.fieldErrors, Astro.props.edit)
 const legalLinks = await loadLegalPages(Astro.request, lang, defaultLang)
 const termsLink = legalLinks.find((link) => link.role === "terms")
 // The link sits inside the sentence, at a different place in each language.
@@ -67,6 +70,7 @@ const [termsBefore, termsAfter] = t("I agree to the {terms}.").split("{terms}")
     ) : checkout ? (
       <div class="grid gap-10 lg:grid-cols-[1fr_20rem]">
         <div class="flex flex-col gap-8">
+          {step === "address" ? (
           <CheckoutAddress
             checkoutPath={checkoutPath}
             email={checkout.email}
@@ -74,38 +78,22 @@ const [termsBefore, termsAfter] = t("I agree to the {terms}.").split("{terms}")
             billing={checkout.billing}
             hasBillingAddress={checkout.hasBillingAddress}
             fields={checkout.fields}
-            lang={lang} errors={Astro.props.fieldErrors} saved={step !== "address"}
+            lang={lang} errors={Astro.props.fieldErrors}
           />
-          <section id="shipping" class="rounded-lg border border-border p-4">
-            <h2 class="txt-compact-large-plus mb-4">{t("Shipping")}</h2>
-            {
-              step === "address" ? (
-                <p class="text-sm text-muted-foreground">{t("Save your address first.")}</p>
-              ) : checkout.shippingOptions.length === 0 ? (
-                <p class="text-sm text-muted-foreground">{t("No shipping options are available.")}</p>
-              ) : (
-                <form method="post" action={checkoutPath} class="flex flex-col gap-3">
-                  <input type="hidden" name="action" value="shipping" />
-                  {checkout.shippingOptions.map((option) => (
-                    <label class="flex items-center gap-2 text-sm">
-                      <input
-                        type="radio"
-                        name="method"
-                        value={option.id}
-                        checked={option.selected}
-                        required
-                      />
-                      <span>{option.name}</span>
-                      <span class="text-muted-foreground">{option.amountText}</span>
-                    </label>
-                  ))}
-                  <button type="submit" class:list={["mt-2 rounded-md px-4 py-2 text-sm", step === "shipping" ? "bg-primary text-primary-foreground hover:opacity-90" : "border border-border hover:border-foreground"]}>
-                    {t("Save shipping")}
-                  </button>
-                </form>
-              )
-            }
-          </section>
+          ) : (
+            <CheckoutSaved
+              title={t("Contact and shipping address")}
+              lines={[
+                checkout.email,
+                ...savedAddressLines(checkout.address, lang),
+                ...(checkout.hasBillingAddress
+                  ? [`${t("Billing address")}: ${savedAddressLines(checkout.billing, lang).join(", ")}`]
+                  : []),
+              ]}
+              editHref={`${checkoutPath}?edit=address`}
+            />
+          )}
+          <CheckoutShipping checkoutPath={checkoutPath} options={checkout.shippingOptions} step={step} />
           <section id="payment" class="rounded-lg border border-border p-4">
             <h2 class="txt-compact-large-plus mb-4">{t("Payment")}</h2>
             {

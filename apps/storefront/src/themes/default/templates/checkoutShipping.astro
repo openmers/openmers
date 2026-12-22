@@ -1,0 +1,49 @@
+---
+import type { CheckoutStep } from "../../../lib/checkoutStep"
+import type { CheckoutShippingModel } from "../../../lib/checkoutView"
+import CheckoutSaved from "./checkoutSaved.astro"
+
+type Props = { checkoutPath: string; options: CheckoutShippingModel[]; step: CheckoutStep | null }
+const { checkoutPath, options, step } = Astro.props
+const { t } = Astro.locals
+const chosen = options.find((option) => option.selected)
+---
+
+{step === "payment" && chosen ? (
+  <CheckoutSaved
+    title={t("Shipping")}
+    lines={[`${chosen.name} · ${chosen.amountText}`]}
+    editHref={options.length > 1 ? `${checkoutPath}?edit=shipping` : null}
+  />
+) : (
+<section id="shipping" class="rounded-lg border border-border p-4">
+  <h2 class="txt-compact-large-plus mb-4">{t("Shipping")}</h2>
+  {
+    step === "address" ? (
+      <p class="text-sm text-muted-foreground">{t("Save your address first.")}</p>
+    ) : options.length === 0 ? (
+      <p class="text-sm text-muted-foreground">{t("No shipping options are available.")}</p>
+    ) : (
+      <form method="post" action={checkoutPath} class="flex flex-col gap-3">
+        <input type="hidden" name="action" value="shipping" />
+        {options.map((option) => (
+          <label class="flex items-center gap-2 text-sm">
+            <input
+              type="radio"
+              name="method"
+              value={option.id}
+              checked={option.selected}
+              required
+            />
+            <span>{option.name}</span>
+            <span class="text-muted-foreground">{option.amountText}</span>
+          </label>
+        ))}
+        <button type="submit" class="mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90">
+          {t("Save shipping")}
+        </button>
+      </form>
+    )
+  }
+</section>
+)}

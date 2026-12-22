@@ -1,0 +1,28 @@
+---
+type Props = {
+  title: string
+  lines: string[]
+  /** Reopens the step; `null` when there is nothing to choose. */
+  editHref: string | null
+}
+const { title, lines, editHref } = Astro.props
+const { t } = Astro.locals
+---
+
+<section class="rounded-lg border border-border p-4">
+  <div class="mb-2 flex items-center justify-between gap-4">
+    <h2 class="txt-compact-large-plus">{title}</h2>
+    {
+      editHref && (
+        <a
+          href={editHref}
+          aria-label={`${t("Change")}: ${title}`}
+          class="text-sm text-fg-interactive hover:text-fg-interactive-hover"
+        >
+          {t("Change")}
+        </a>
+      )
+    }
+  </div>
+  {lines.map((line) => <p class="break-words text-sm text-muted-foreground">{line}</p>)}
+</section>

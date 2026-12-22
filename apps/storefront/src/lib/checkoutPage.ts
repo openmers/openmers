@@ -102,6 +102,7 @@ async function handleCheckout(
           errorMessage: null,
           fieldErrors: {},
           checkout: null,
+          edit: null,
           state: result.kind,
           instructions:
             result.kind === "pending" ? toInstructionsModel(result.instructions, route.lang) : null,
@@ -159,6 +160,7 @@ async function handleCheckout(
         checkout ? { address: checkout.address, billing: checkout.billing, fields } : null,
       ),
       checkout,
+      edit: Astro.url.searchParams.get("edit"),
       state: "form",
       instructions: null,
       orderNumber: null,

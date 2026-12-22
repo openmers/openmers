@@ -85,6 +85,7 @@ export type CheckoutProps = {
   idempotencyKey: string
   errorMessage: string | null
   fieldErrors: Record<string, string>
+  edit: string | null
   checkout: CheckoutModel | null
   state: "form" | "pending" | "placed"
   instructions: InstructionsModel | null
