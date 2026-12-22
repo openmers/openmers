@@ -27,6 +27,29 @@ async function cartWithAddress(h: Harness, extra: Record<string, unknown> = {}) 
 }
 
 describe("checkout reserve checkout fields", () => {
+  it("names a new guest after the address and leaves a known customer as is", async () => {
+    const h = await commerceHarness(closers)
+    const order = async (firstName: string) => {
+      const c = h.client()
+      await c.call("shop/cart/addLine", { variant: h.variant, quantity: 1 })
+      await c.call("shop/cart/setAddress", {
+        shipping: { ...address, firstName, lastName: "Lovelace" },
+        email: "guest-name@example.com",
+      })
+      const r = await c.call(
+        "shop/checkout/reserve",
+        { paymentMethod: "cod" },
+        { "idempotency-key": `guest-name-${++n}` },
+      )
+      expect(r.status).toBe(200)
+    }
+    const name = () => h.one<string>("SELECT first_name || ' ' || last_name FROM customers")
+    await order("Ada")
+    expect(name()).toBe("Ada Lovelace")
+    await order("Grace")
+    expect(name()).toBe("Ada Lovelace")
+  })
+
   it("refuses shipping when a required field is missing", async () => {
     const h = await commerceHarness(closers)
     const { c } = await cartWithAddress(h, { phone: "required" })

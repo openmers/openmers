@@ -94,11 +94,17 @@ async function place(context: Context, input: Input, client: string) {
       data = cart.data
     }
     // finds or creates the guest record; an existing profile is never changed
+    // the checkout page asks for a name in the address only; the buyer is who the bill goes to
+    const named = data.cart.billingAddress ?? data.cart.shippingAddress
+    const nameOf = (key: "firstName" | "lastName") => {
+      const value = input[key] ?? named?.[key]
+      return typeof value === "string" ? value.trim() || null : null
+    }
     const guest = await upsertCheckoutCustomer(context.ctx, {
       email,
       channelId: channel.id,
-      firstName: input.firstName ?? null,
-      lastName: input.lastName ?? null,
+      firstName: nameOf("firstName"),
+      lastName: nameOf("lastName"),
       locale: context.ctx.lang,
     })
     // snapshot-only binding: the guest cart itself stays without a customer
