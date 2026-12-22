@@ -66,6 +66,7 @@ export const PUBLIC_ID_PREFIXES = {
   quote_attachments: "qat_",
   themes: "thm_",
   theme_builds: "thb_",
+  store_app_drafts: "sad_",
   agent_sessions: "ags_",
   agent_memories: "agm_",
   agents: "agt_",

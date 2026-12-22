@@ -78,6 +78,7 @@ export {
 } from "./features/settings"
 export * from "./features/shipping"
 export * from "./features/stock"
+export * from "./features/storeApps"
 export * from "./features/storeCredit"
 export * from "./features/system"
 export * from "./features/tax"
