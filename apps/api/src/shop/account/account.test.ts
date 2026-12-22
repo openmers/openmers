@@ -66,8 +66,13 @@ async function harness(options: { publicUrl?: string } = {}) {
 type H = Awaited<ReturnType<typeof harness>>
 
 /** Sign-up → verification token from the outbox row → verify → sign-in; returns the `om_s` cookie pair. */
-async function register(h: H, email: string, password = "correct-password-1"): Promise<string> {
-  expect((await h.call("auth/signUp", { email, password })).status).toBe(200)
+async function register(
+  h: H,
+  email: string,
+  password = "correct-password-1",
+  name?: string,
+): Promise<string> {
+  expect((await h.call("auth/signUp", { email, password, name })).status).toBe(200)
   const payload = h.one<string>(
     "SELECT payload FROM outbox WHERE event = 'customer.verification_email' ORDER BY id DESC LIMIT 1",
   )
@@ -88,11 +93,15 @@ describe("shop account", () => {
       { platform: h.platform, now: NOW, requestId: "r" },
       { email: "Jane@Example.com", channelId: 1, firstName: "Jane" },
     )
-    const cookie = await register(h, "jane@example.com")
+    const cookie = await register(h, "jane@example.com", undefined, "Someone Else")
     expect(h.one<number>("SELECT count(*) FROM customers")).toBe(1)
     const me = await h.call("me", undefined, cookie)
     expect(me.status).toBe(200)
-    expect(me.json.customer).toMatchObject({ id: guest.publicId, firstName: "Jane" })
+    expect(me.json.customer).toMatchObject({
+      id: guest.publicId,
+      firstName: "Jane",
+      lastName: null,
+    })
     expect(me.res.headers.get("cache-control")).toBe("no-store")
     expect(JSON.stringify(me.json)).not.toMatch(/"id":\s*\d/)
     // Only the token hash is stored.
@@ -101,6 +110,15 @@ describe("shop account", () => {
     expect(
       h.one<number>("SELECT count(*) FROM sessions WHERE token = ?", await hashSessionToken(token)),
     ).toBe(1)
+  })
+
+  it("names a new customer after the sign-up form", async () => {
+    const h = await harness()
+    const cookie = await register(h, "ada@example.com", undefined, " Ada  Mary Lovelace ")
+    expect((await h.call("me", undefined, cookie)).json.customer).toMatchObject({
+      firstName: "Ada Mary",
+      lastName: "Lovelace",
+    })
   })
 
   it("builds the verification link on the shop's own domain, never on an unknown host", async () => {

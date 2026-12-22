@@ -1,0 +1,55 @@
+---
+import { MIN_PASSWORD, passwordHint } from "../../../lib/accountHints"
+
+type Props = { signUpPath: string; signInPath: string }
+const { signUpPath, signInPath } = Astro.props
+const { t } = Astro.locals
+const inputClass = "rounded-md border border-border bg-background px-3 py-1.5 text-sm"
+---
+
+<form method="post" action={signUpPath} class="flex max-w-sm flex-col gap-3">
+  <label for="name" class="txt-compact-small text-muted-foreground">
+    {t("Name")}
+  </label>
+  <input
+    id="name"
+    name="name"
+    type="text"
+    autocomplete="name"
+    maxlength="100"
+    class={inputClass}
+  />
+  <label for="email" class="txt-compact-small text-muted-foreground">
+    {t("Email")}
+  </label>
+  <input
+    id="email"
+    name="email"
+    type="email"
+    autocomplete="username"
+    maxlength="254"
+    required
+    class={inputClass}
+  />
+  <label for="password" class="txt-compact-small text-muted-foreground">
+    {t("Password")}
+  </label>
+  <input
+    id="password"
+    name="password"
+    type="password"
+    autocomplete="new-password"
+    minlength={MIN_PASSWORD}
+    maxlength="128"
+    aria-describedby="password-hint"
+    required
+    class={inputClass}
+  />
+  <p id="password-hint" class="txt-compact-small text-muted-foreground">{passwordHint()}</p>
+  <button type="submit" class="mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90">
+    {t("Create account")}
+  </button>
+  <a href={signInPath} class="mt-2 text-sm text-fg-interactive hover:text-fg-interactive-hover">
+    {t("Already have an account? Sign in")}
+  </a>
+</form>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { CheckoutErrorCode } from "./checkout"
-import { checkoutErrorMessage, toInstructionsModel } from "./checkoutView"
+import { toInstructionsModel } from "./checkoutInstructions"
+import { checkoutErrorMessage } from "./checkoutView"
 
 const FALLBACK = "Something went wrong. Please try again."
 

@@ -79,13 +79,12 @@ describe("admin auth flow", () => {
     await user.type(screen.getByLabelText("Store name"), "Ada's Shirts")
     await user.type(screen.getByLabelText("Email"), "ada@example.com")
     await user.type(screen.getByLabelText("Password"), "correct-horse")
-    await user.click(screen.getByRole("combobox", { name: "Language" }))
-    await user.click(await screen.findByRole("option", { name: "Türkçe" }))
     await user.click(screen.getByRole("combobox", { name: "Country" }))
     await user.click(await screen.findByRole("option", { name: "Türkiye" }))
-    // the country sets both; either can still be changed
+    // the country sets these; each can still be changed
     expect(screen.getByRole("switch", { name: "Prices include tax" })).toBeChecked()
     expect(screen.getByRole("combobox", { name: "Currency" })).toHaveTextContent("TRY")
+    expect(screen.getByRole("combobox", { name: "Language" })).toHaveTextContent("Türkçe")
     await user.click(screen.getByRole("button", { name: "Create store" }))
 
     await waitFor(() => expect(api.callsTo("admin.auth.login")).toHaveLength(1))

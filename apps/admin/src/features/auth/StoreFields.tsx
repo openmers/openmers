@@ -38,6 +38,12 @@ function browserCountry(): string {
   return region && COUNTRY_CODES.includes(region) ? region : "US"
 }
 
+/** The country's main language when the storefront speaks it, else English. */
+function languageOf(country: string): string {
+  const main = new Intl.Locale(`und-${country}`).maximize().language
+  return languages.some((language) => language.value === main) ? main : "en"
+}
+
 function timezones(browser: string): string[] {
   // `supportedValuesOf` omits aliases such as `UTC` in some engines, so both are added explicitly.
   return [...new Set([browser, "UTC", ...Intl.supportedValuesOf("timeZone")])]
@@ -82,6 +88,7 @@ export function StoreFields() {
   const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone
   const [country, setCountry] = useState(browserCountry)
   const [currency, setCurrency] = useState(() => currencyOf(country))
+  const [lang, setLang] = useState(() => languageOf(country))
   // null = not touched: follows the country's preset
   const [taxChoice, setTaxChoice] = useState<boolean | null>(null)
   const taxCountries = useQuery(rpc.admin.setup.taxCountries.queryOptions())
@@ -90,6 +97,7 @@ export function StoreFields() {
   function pickCountry(next: string) {
     setCountry(next)
     setCurrency(currencyOf(next))
+    setLang(languageOf(next))
     setTaxChoice(null)
   }
 
@@ -123,7 +131,13 @@ export function StoreFields() {
         onValueChange={setCurrency}
         options={currencies}
       />
-      <StoreSelect name="lang" label="Language" defaultValue="en" options={languages} />
+      <StoreSelect
+        name="lang"
+        label="Language"
+        value={lang}
+        onValueChange={setLang}
+        options={languages}
+      />
       <StoreSelect
         name="timezone"
         label="Timezone"

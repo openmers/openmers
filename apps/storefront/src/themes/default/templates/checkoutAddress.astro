@@ -1,6 +1,7 @@
 ---
 import type { CheckoutFields } from "@openmers/contract"
 import { fieldErrorAria, fieldErrorId } from "../../../lib/addressFormErrors"
+import type { SavedAddressOption } from "../../../lib/checkoutAccount"
 import type { CheckoutAddressModel } from "../../../lib/checkoutView"
 import CountrySelect from "./countrySelect.astro"
 
@@ -13,6 +14,7 @@ type Props = {
   fields: CheckoutFields
   lang: string
   errors?: Record<string, string>
+  saved: SavedAddressOption[]
 }
 const {
   checkoutPath,
@@ -23,6 +25,7 @@ const {
   fields: checkoutFields,
   lang,
   errors = {},
+  saved,
 } = Astro.props
 const { t } = Astro.locals
 
@@ -70,6 +73,20 @@ const shippingFields = visibleFields
 
 <section class="rounded-lg border border-border p-4">
   <h2 class="txt-compact-large-plus mb-4">{t("Contact and shipping address")}</h2>
+  {
+    saved.length > 1 && (
+      <nav aria-label={t("Your addresses")} class="mb-4 flex flex-wrap gap-2">
+        {saved.map((option) => (
+          <a
+            href={`${checkoutPath}?edit=address&address=${encodeURIComponent(option.id)}`}
+            class="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-muted"
+          >
+            {option.text}
+          </a>
+        ))}
+      </nav>
+    )
+  }
   <form method="post" action={checkoutPath} class="flex flex-col gap-3">
     <input type="hidden" name="action" value="address" />
     <div class="flex flex-col gap-1">

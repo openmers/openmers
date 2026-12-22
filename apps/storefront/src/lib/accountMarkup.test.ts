@@ -1,10 +1,9 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 
-const file = readFileSync(
-  new URL("../themes/default/templates/account.astro", import.meta.url),
-  "utf8",
-)
+const file = ["templates/account.astro", "components/AccountSignUp.astro"]
+  .map((path) => readFileSync(new URL(`../themes/default/${path}`, import.meta.url), "utf8"))
+  .join("\n")
 
 describe("account password inputs", () => {
   it("caps every password input at 128 characters", () => {

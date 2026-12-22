@@ -3,7 +3,9 @@ import { RpcError } from "@openmers/contract/client"
 import { checkoutAddressFieldErrors } from "./addressFormErrors"
 import { type ChannelInfo, createShopApi, getChannelInfo } from "./api"
 import { type CheckoutActionContext, runCheckoutAction } from "./checkout"
+import { fillFromAccount, rememberFirstAddress } from "./checkoutAccount"
 import { readSubmittedForm } from "./checkoutForm"
+import { toInstructionsModel } from "./checkoutInstructions"
 import { type CheckoutKind, type CheckoutRoute, resolveCheckoutRoute } from "./checkoutRoutes"
 import {
   type CheckoutProps,
@@ -12,7 +14,6 @@ import {
   companyOptions,
   DEFAULT_CHECKOUT_FIELDS,
   toCheckoutModel,
-  toInstructionsModel,
 } from "./checkoutView"
 import { copyResponseCookies, type VisitorContext, visitorFrom } from "./visitor"
 
@@ -85,6 +86,7 @@ async function handleCheckout(
     const formData = await Astro.request.formData()
     const result = await runCheckoutAction(formData, api, context)
     if (result.kind === "redirect") {
+      if (formData.get("action") === "address") await rememberFirstAddress(api, formData)
       return { response: redirectWithCookies(visitor, result.location, 303) }
     }
     if (result.kind === "error") {
@@ -103,6 +105,7 @@ async function handleCheckout(
           fieldErrors: {},
           checkout: null,
           edit: null,
+          savedAddresses: [],
           state: result.kind,
           instructions:
             result.kind === "pending" ? toInstructionsModel(result.instructions, route.lang) : null,
@@ -139,6 +142,10 @@ async function handleCheckout(
   const errorCode = formError?.code ?? Astro.url.searchParams.get("error")
   const fields: CheckoutFields = info.checkoutFields ?? DEFAULT_CHECKOUT_FIELDS
   const checkout = toCheckoutModel(data.cart, route.lang, companies, storeCredit, fields, company)
+  const account =
+    checkout && !formError
+      ? await fillFromAccount(api, checkout, Astro.url.searchParams.get("address"))
+      : { filled: false, options: [] }
   if (checkout && !checkout.address.country) checkout.address.country = info.country ?? ""
   // Only the address form carries the email/address fields; a failed place/shipping step re-renders
   // the values already saved on the cart instead of blanking them with an order form's fields.
@@ -160,7 +167,9 @@ async function handleCheckout(
         checkout ? { address: checkout.address, billing: checkout.billing, fields } : null,
       ),
       checkout,
-      edit: Astro.url.searchParams.get("edit"),
+      // a form filled from the account is not saved on the cart yet
+      edit: account.filled ? "address" : Astro.url.searchParams.get("edit"),
+      savedAddresses: account.options,
       state: "form",
       instructions: null,
       orderNumber: null,

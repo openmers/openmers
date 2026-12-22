@@ -15,6 +15,7 @@ export type LinkedCustomer = { customerId: number; publicId: string }
  * `source = register` row is created. Returns `null` when the user is not verified, the row is already
  * bound to another user, or the customer is anonymized. A row merged away keeps its email: the user is then
  * bound to the active row it was merged into (also through chains), or to nothing when there is none.
+ * A row without a name takes the one given at sign-up.
  */
 export async function linkUserOnVerified(
   ctx: CustomersCtx,
@@ -22,12 +23,13 @@ export async function linkUserOnVerified(
 ): Promise<LinkedCustomer | null> {
   const p = ctx.platform
   const [user] = await p.db
-    .select({ email: users.email, verified: users.emailVerified })
+    .select({ email: users.email, name: users.name, verified: users.emailVerified })
     .from(users)
     .where(eq(users.id, input.userId))
     .limit(1)
   if (!user?.verified) return null
   const emailNormalized = normalizeEmail(user.email)
+  const name = splitName(user.name)
   // The verified flag is checked again inside the write: a concurrent email change cannot slip through.
   const verified = sql`EXISTS (SELECT 1 FROM ${users} WHERE ${users.id} = ${input.userId}
     AND ${users.emailVerified} = 1)`
@@ -46,7 +48,7 @@ export async function linkUserOnVerified(
       isNull(customers.mergedInto),
       eq(customers.state, "active"),
     )
-    await p.atomic(bindStatements(ctx, input.userId, live, verified, channelId))
+    await p.atomic(bindStatements(ctx, input.userId, name, live, verified, channelId))
     return boundCustomer(ctx, input.userId)
   }
 
@@ -69,6 +71,7 @@ export async function linkUserOnVerified(
         ...bindStatements(
           ctx,
           input.userId,
+          name,
           and(eq(customers.emailNormalized, emailNormalized), isNull(customers.mergedInto)),
           verified,
           channelId,
@@ -81,6 +84,13 @@ export async function linkUserOnVerified(
   return boundCustomer(ctx, input.userId)
 }
 
+/** The sign-up form asks for one name; its last word is the family name. */
+function splitName(name: string): { first: string | null; last: string | null } {
+  const words = name.trim().split(/\s+/)
+  const last = words.length > 1 ? (words.pop() ?? null) : null
+  return { first: words.join(" ") || null, last }
+}
+
 /**
  * Binds the unbound, non-anonymized customer picked by `where` to the user, guarded in SQL so a concurrent
  * merge, email change or second bind cannot slip in; then links the bound customer to the channel.
@@ -88,16 +98,20 @@ export async function linkUserOnVerified(
 function bindStatements(
   ctx: CustomersCtx,
   userId: number,
+  name: { first: string | null; last: string | null },
   where: SQL | undefined,
   verified: SQL,
   channelId: number | null,
 ): AtomicStatement[] {
   const p = ctx.platform
+  const unnamed = sql`${customers.firstName} IS NULL AND ${customers.lastName} IS NULL`
   const statements: AtomicStatement[] = [
     p.db
       .update(customers)
       .set({
         userId,
+        firstName: sql`CASE WHEN ${unnamed} THEN ${name.first} ELSE ${customers.firstName} END`,
+        lastName: sql`CASE WHEN ${unnamed} THEN ${name.last} ELSE ${customers.lastName} END`,
         emailVerifiedAt: sql`coalesce(${customers.emailVerifiedAt}, ${ctx.now})`,
         version: sql`${customers.version} + 1`,
         updatedAt: ctx.now,
