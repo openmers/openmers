@@ -48,7 +48,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
         return requestMarket.run(
           market ? { currency: market.currency, lang: market.lang } : undefined,
           () => {
-            context.locals.t = translator(pageLang(url.pathname, info))
+            const lang = pageLang(url.pathname, info)
+            context.locals.lang = lang
+            context.locals.defaultLang = info?.defaultLang ?? lang
+            context.locals.t = translator(lang)
             return requestTranslator.run(context.locals.t, () => next())
           },
         )

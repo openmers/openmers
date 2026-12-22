@@ -11,15 +11,17 @@ import {
   postTranslations,
   products,
 } from "@openmers/db"
-import { and, asc, eq, gt, inArray, isNull, lte, type SQL, sql } from "drizzle-orm"
+import { and, asc, eq, gt, inArray, isNull, lte, type SQL } from "drizzle-orm"
 import { type CatalogIndexCtx, CatalogIndexError } from "./shared"
 import {
   alternatesOf,
   COLLECTION_COLS,
+  groupAlternates,
   indexable,
   PAGE_COLS,
   POST_COLS,
   type SitemapAlternate,
+  translated,
 } from "./sitemapAlternates"
 
 export type { SitemapAlternate }
@@ -63,11 +65,6 @@ function paginate<T extends Row>(rows: T[], limit: number, cursorOf: (row: T) =>
   const last = page.at(-1)
   return { page, nextCursor: rows.length > limit && last ? String(cursorOf(last)) : null }
 }
-
-/** A product shown in borrowed text (no translation in this language) is not offered to search engines. */
-const translated = sql`EXISTS (SELECT 1 FROM product_translations pt
-  WHERE pt.product_id = ${catalogIndex.productId} AND pt.lang = ${catalogIndex.lang}
-    AND (pt.channel_id IS NULL OR pt.channel_id = ${catalogIndex.channelId}))`
 
 async function productItems(
   ctx: CatalogIndexCtx,
@@ -121,12 +118,7 @@ async function productItems(
             ),
           )
           .orderBy(asc(catalogIndex.lang))
-  const alternates = new Map<number, SitemapAlternate[]>()
-  for (const row of altRows) {
-    const list = alternates.get(row.id) ?? []
-    list.push({ lang: row.lang, slug: row.slug })
-    alternates.set(row.id, list)
-  }
+  const alternates = groupAlternates(altRows)
   const items: SitemapItem[] = page.map((row) => ({
     slug: row.slug,
     lastmod: row.lastmod ?? 0,

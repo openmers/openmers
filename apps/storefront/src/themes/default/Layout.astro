@@ -36,8 +36,8 @@ const pickEnabled =
   Astro.request.headers.get("sec-fetch-dest") === "iframe"
 const {
   title,
-  lang = "en",
-  defaultLang = "en",
+  lang = Astro.locals.lang,
+  defaultLang = Astro.locals.defaultLang,
   description,
   canonicalPath,
   alternates = [],
