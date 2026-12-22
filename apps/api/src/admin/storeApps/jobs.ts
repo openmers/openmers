@@ -55,7 +55,7 @@ const runQueued =
     if (!context) {
       throw new Error(`${key}: who applied this app has no access any more; apply it again`)
     }
-    const result = await runFunction(context, app, { name: run, input })
+    const result = await runFunction(context, app, { name: run, input, unattended: true })
     if (!result.ok) throw new Error(`${key}/${run}: ${result.message}`)
   }
 

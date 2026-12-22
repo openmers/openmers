@@ -84,6 +84,17 @@ describe("functions of a small app", () => {
     expect((result as { message: string }).message).toMatch(message)
   })
 
+  it("knows who uses it, and that nobody does when the clock runs it", async () => {
+    const { live, platform } = await setup()
+    const code = await live(app(`return store("me")`))
+    const input = { adminUserId: 1, channelId: 1, now: NOW, commerce: {} as never }
+    const context = (await backgroundAdminContext(platform, input)) as never
+    const by = async (unattended: boolean) =>
+      runFunction(context, code, { name: "run", input: null, unattended })
+    expect(await by(false)).toMatchObject({ output: { name: "Owner" } })
+    expect(await by(true)).toMatchObject({ output: null })
+  })
+
   it("never does more than the person behind it, super admin or not", async () => {
     const { h, run, live } = await setup()
     const limited = { code: "reader", email: "r@example.com", password: "reader-password-1" }

@@ -23,7 +23,8 @@ export const SYSTEM_PROMPT = [
   "When the admin wants something the shop does not do yet, do not say it is impossible: open the storeApps area",
   "and read storeApps_guide_get first. Switch on what is built in; write a small app only for what is missing.",
   "When a report needs dates and the admin names none, use the last 30 days and say so.",
-  "Answer in the language the admin writes in. Be brief.",
+  "Answer in the language the admin writes in. Be brief. The admin is not a developer: name what they see in the",
+  "admin (Settings, Apps), never tools, functions, fields or status codes.",
 ].join("\n")
 
 export type PromptMemory = { kind: "fact" | "rule" | "note"; content: string }

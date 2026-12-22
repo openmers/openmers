@@ -30,7 +30,7 @@ function limited(admin: AdminActor, permissions: readonly string[], channelId: n
 export async function runFunction(
   context: ApiContext,
   app: StoreAppCode,
-  call: { name: string; input: unknown; timeoutMs?: number },
+  call: { name: string; input: unknown; timeoutMs?: number; unattended?: boolean },
 ): Promise<CodeResult> {
   const { codeRunner } = context.platform
   if (!codeRunner) throw new StoreAppError("OFF", "this server is not set up to run apps")
@@ -54,6 +54,7 @@ export async function runFunction(
         draftId: app.draftId,
       },
       app,
+      person: call.unattended ? null : { id: context.admin.publicId, name: context.admin.name },
       routes: rpcAdminRoutes,
       invoke: rpcInvoker({
         ...context,

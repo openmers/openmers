@@ -31,7 +31,9 @@ no npm packages, no files or variables. await store(call, input) is the only way
 - records.claim { type, key, data, expiresAt? } takes a free key for one caller only and fails with "taken" for the
   others: use it for slots, seats and numbers. records.update { type, key, data, ifVersion } fails when the record
   changed since you read it: use it for balances and counters, then read again and retry.
-- In a draft the shop can only be read; calls that change it work once the app is applied.
+- me answers { id, name } of the person using the page, null for an event or schedule.
+- In a draft the records work (kept apart, dropped when it closes), but the shop can only be read; calls that change
+  it work once the app is applied.
 
 The page is a .tsx file, its default export is a React 19 component. It may import react, @openmers/ui,
 @openmers/ui/icons, @openmers/app and its own files. const { shop } from "@openmers/app": await shop.run("add", input)
