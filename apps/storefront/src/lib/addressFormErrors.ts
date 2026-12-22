@@ -45,7 +45,12 @@ const RULES: Record<keyof CheckoutAddressModel | "label", Rule> = {
     patternMessage: "Enter a valid postal code.",
   },
   country: { max: 2, pattern: /^[A-Za-z]{2}$/, patternMessage: "Enter a two-letter country code." },
-  phone: { max: 16, pattern: /^\+[1-9]\d{6,14}$/, patternMessage: "Enter a valid phone number." },
+  // the API reads a local number with the country; 7 to 15 digits is all that is checked here
+  phone: {
+    max: 32,
+    pattern: /^\+?[\s().\-/]*(\d[\s().\-/]*){7,15}$/,
+    patternMessage: "Enter a valid phone number.",
+  },
   taxId: { max: 50 },
   taxIdType: { max: 30 },
 }

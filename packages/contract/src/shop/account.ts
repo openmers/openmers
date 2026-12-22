@@ -44,7 +44,8 @@ export const shopAddressInput = z.object({
   district: text(100),
   postalCode: text(12),
   country: z.string().length(2),
-  phone: text(16),
+  /** As typed; a local number is read with `country` and stored as E.164. */
+  phone: text(32),
   taxId: text(50),
   taxIdType: text(30),
 })
