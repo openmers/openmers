@@ -79,9 +79,26 @@ describe("toProduct", () => {
     expect(model.images).toEqual([])
     expect(model.seo).toEqual({ title: null, description: null })
     expect(model.hreflang).toEqual([])
+    expect(model.options[0]?.name).toBe("size")
     expect(model.variants).toEqual([
-      { id: "var_m", sku: "S-M", label: "Medium", priceText: "$12.00", inStock: false },
-      { id: "var_x", sku: "S-X", label: "S-X", priceText: "Price on request", inStock: true },
+      {
+        id: "var_m",
+        sku: "S-M",
+        label: "Medium",
+        priceText: "$12.00",
+        inStock: false,
+        options: { size: "m" },
+        images: [],
+      },
+      {
+        id: "var_x",
+        sku: "S-X",
+        label: "S-X",
+        priceText: "Price on request",
+        inStock: true,
+        options: {},
+        images: [],
+      },
     ])
   })
 

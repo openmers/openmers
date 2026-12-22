@@ -1,0 +1,38 @@
+---
+import type { PickerGroup } from "../../../lib/variantPicker"
+
+type Props = { groups: PickerGroup[] }
+const { groups } = Astro.props
+const { t } = Astro.locals
+---
+
+<div id="options" class="flex scroll-mt-4 flex-col gap-4">
+  {
+    groups.map((group) => (
+      <nav aria-label={group.name || t("Options")} class="flex flex-col gap-2">
+        {group.name && <p class="text-sm text-muted-foreground">{group.name}</p>}
+        <ul class="flex flex-wrap gap-2">
+          {group.values.map((value) => (
+            <li>
+              <a
+                href={value.href}
+                rel="nofollow"
+                aria-current={value.selected ? "true" : undefined}
+                class:list={[
+                  "inline-flex min-h-10 min-w-10 items-center justify-center rounded-md border px-3 text-sm",
+                  value.selected
+                    ? "border-foreground bg-primary text-primary-foreground"
+                    : "border-border hover:border-foreground",
+                  !value.inStock && "line-through",
+                ]}
+              >
+                {value.name}
+                {!value.inStock && <span class="sr-only">({t("Out of stock")})</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    ))
+  }
+</div>

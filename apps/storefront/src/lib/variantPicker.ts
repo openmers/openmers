@@ -1,0 +1,49 @@
+import type { ProductModel, VariantModel } from "./present"
+
+export type PickerValue = { name: string; href: string; selected: boolean; inStock: boolean }
+export type PickerGroup = { name: string; values: PickerValue[] }
+
+/**
+ * The variant on show and a link per option value. The choice lives in `?variant=`, so it works
+ * without a script, survives a reload and can be shared. Without a valid one the first variant in
+ * stock is shown.
+ */
+export function pickVariant(
+  product: Pick<ProductModel, "variants" | "options">,
+  wanted: string | null,
+): { current: VariantModel | undefined; groups: PickerGroup[] } {
+  const { variants, options } = product
+  const current =
+    variants.find((variant) => variant.id === wanted) ??
+    variants.find((variant) => variant.inStock) ??
+    variants[0]
+  if (!current || variants.length < 2) return { current, groups: [] }
+  const value = (name: string, target: VariantModel, selected: boolean): PickerValue => ({
+    name,
+    href: `?variant=${encodeURIComponent(target.id)}#options`,
+    selected,
+    inStock: target.inStock,
+  })
+  if (options.length === 0) {
+    const values = variants.map((variant) => value(variant.label, variant, variant === current))
+    return { current, groups: [{ name: "", values }] }
+  }
+  const groups = options.map((option) => ({
+    name: option.name,
+    values: option.values.flatMap((item) => {
+      const having = variants.filter((variant) => variant.options[option.code] === item.code)
+      // The same choice in the other options when it exists, else the nearest thing on sale.
+      const target =
+        having.find((variant) =>
+          options.every(
+            (other) =>
+              other === option || variant.options[other.code] === current.options[other.code],
+          ),
+        ) ??
+        having.find((variant) => variant.inStock) ??
+        having[0]
+      return target ? [value(item.name, target, current.options[option.code] === item.code)] : []
+    }),
+  }))
+  return { current, groups }
+}

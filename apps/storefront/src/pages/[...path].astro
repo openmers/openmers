@@ -8,14 +8,9 @@ import { type CartModel, cartErrorMessage, cartPageNotice, toCartModel } from ".
 import { type CatalogFilters, emptyCatalogFilters, type FacetGroup } from "../lib/catalogFilters"
 import { loadCollectionPage } from "../lib/collectionPage"
 import { handlePagePost } from "../lib/pagePost"
-import {
-  type CardModel,
-  type CollectionModel,
-  type PageModel,
-  type ProductModel,
-  toPage,
-} from "../lib/present"
+import type { CardModel, ProductModel } from "../lib/present"
 import type { PostCardModel, PostModel } from "../lib/presentBlog"
+import { type CollectionModel, type PageModel, toPage } from "../lib/presentContent"
 import { loadProductPage } from "../lib/productPage"
 import { loadRatedCards } from "../lib/ratings"
 import type { ReviewsModel } from "../lib/reviews"

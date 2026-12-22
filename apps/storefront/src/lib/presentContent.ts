@@ -1,0 +1,62 @@
+import type { ShopClient } from "./api"
+import { renderContent } from "./markdown"
+import { buildPath } from "./routes"
+
+type Collection = Awaited<ReturnType<ShopClient["catalog"]["collection"]>>
+
+export type CollectionLinkModel = { name: string; href: string }
+export type CollectionModel = {
+  title: string
+  description: string | null
+  seoTitle: string | null
+  seoDescription: string | null
+  robots: string | null
+  parent: CollectionLinkModel | null
+  children: CollectionLinkModel[]
+  hreflang: { lang: string; slug: string }[]
+}
+
+/** `shop.catalog.collection` → collection page model with language-aware collection links. */
+export function toCollection(
+  collection: Collection,
+  lang: string,
+  defaultLang: string,
+): CollectionModel {
+  const link = (entry: { name: string; slug: string }): CollectionLinkModel => ({
+    name: entry.name,
+    href: buildPath({ lang, section: "collections", slug: entry.slug }, defaultLang),
+  })
+  return {
+    title: collection.name,
+    description: collection.description,
+    seoTitle: collection.seoTitle,
+    seoDescription: collection.seoDescription,
+    robots: collection.robots,
+    parent: collection.parent ? link(collection.parent) : null,
+    children: collection.children.map(link),
+    hreflang: collection.alternates,
+  }
+}
+
+type Page = Awaited<ReturnType<ShopClient["catalog"]["page"]>>
+
+export type PageModel = {
+  title: string
+  html: string
+  seoTitle: string | null
+  seoDescription: string | null
+  robots: string | null
+  hreflang: { lang: string; slug: string }[]
+}
+
+/** `shop.catalog.page` → content page model; the Markdown body is rendered to sanitized HTML. */
+export function toPage(page: Page): PageModel {
+  return {
+    title: page.title,
+    html: renderContent(page.bodyMd),
+    seoTitle: page.seoTitle,
+    seoDescription: page.seoDescription,
+    robots: page.robots,
+    hreflang: page.alternates,
+  }
+}

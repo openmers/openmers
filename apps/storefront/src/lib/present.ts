@@ -1,7 +1,6 @@
 import { z } from "zod"
 import type { ShopClient } from "./api"
 import { t } from "./i18n"
-import { renderContent } from "./markdown"
 import { type PersonalizationModel, toPersonalization } from "./personalization"
 import type { CardRating } from "./ratings"
 import { buildPath } from "./routes"
@@ -26,6 +25,15 @@ export type VariantModel = {
   label: string
   priceText: string
   inStock: boolean
+  /** Option code → value code. */
+  options: Record<string, string>
+  /** Pictures of this variant; empty when it has none of its own to show. */
+  images: ImageModel[]
+}
+export type OptionModel = {
+  code: string
+  name: string
+  values: { code: string; name: string }[]
 }
 export type ProductSeo = { title: string | null; description: string | null }
 export type ProductStockBucket = "out" | "low" | "in_stock"
@@ -42,6 +50,8 @@ export type ProductModel = {
   collections: string[]
   images: ImageModel[]
   variants: VariantModel[]
+  /** Options in shop order with translated names. */
+  options: OptionModel[]
   /** Minor units; price for structured data (the rendered text stays `priceText`). */
   price: { min: number | null; max: number | null; currency: string }
   /** Best availability across variants, for structured data. */
@@ -119,6 +129,7 @@ const productViewSchema = z.object({
     .array(
       z.object({
         code: z.string(),
+        name: z.string().optional(),
         values: z.array(z.object({ code: z.string(), name: z.string() })),
       }),
     )
@@ -138,6 +149,7 @@ const productViewSchema = z.object({
           .array(z.object({ amount: z.number(), currency: z.string().optional() }))
           .catch([]),
         stock: z.string(),
+        images: z.array(imageSchema).catch([]),
       }),
     )
     .catch([]),
@@ -155,6 +167,8 @@ export function toProduct(data: Record<string, unknown>, lang = "en"): ProductMo
   // Variant options are codes; show the translated value names.
   const valueName = (option: string, value: string) =>
     view.options.find((o) => o.code === option)?.values.find((v) => v.code === value)?.name ?? value
+  const images = (list: typeof view.images): ImageModel[] =>
+    list.map((img) => ({ src: img.url, srcset: img.srcset, alt: view.name }))
   return {
     id: view.product ?? null,
     title: view.name,
@@ -164,10 +178,11 @@ export function toProduct(data: Record<string, unknown>, lang = "en"): ProductMo
     robots: view.robots,
     hreflang: view.hreflang,
     collections: view.collections,
-    images: view.images.map((img) => ({ src: img.url, srcset: img.srcset, alt: view.name })),
+    images: images(view.images),
     price: { min: view.price.min, max: view.price.max, currency },
     stockBucket,
     personalization: toPersonalization(data.personalization, lang),
+    options: view.options.map((option) => ({ ...option, name: option.name ?? option.code })),
     variants: view.variants.map((v) => {
       const amount = v.prices[0]?.amount ?? null
       const variantCurrency = v.prices[0]?.currency ?? currency
@@ -180,66 +195,9 @@ export function toProduct(data: Record<string, unknown>, lang = "en"): ProductMo
             .join(" / ") || (view.variants.length > 1 ? v.sku : view.name),
         priceText: amount === null ? t(NO_PRICE) : formatPrice(amount, variantCurrency, lang),
         inStock: v.stock !== "out",
+        options: v.options,
+        images: images(v.images),
       }
     }),
-  }
-}
-
-type Collection = Awaited<ReturnType<ShopClient["catalog"]["collection"]>>
-
-export type CollectionLinkModel = { name: string; href: string }
-export type CollectionModel = {
-  title: string
-  description: string | null
-  seoTitle: string | null
-  seoDescription: string | null
-  robots: string | null
-  parent: CollectionLinkModel | null
-  children: CollectionLinkModel[]
-  hreflang: { lang: string; slug: string }[]
-}
-
-/** `shop.catalog.collection` → collection page model with language-aware collection links. */
-export function toCollection(
-  collection: Collection,
-  lang: string,
-  defaultLang: string,
-): CollectionModel {
-  const link = (entry: { name: string; slug: string }): CollectionLinkModel => ({
-    name: entry.name,
-    href: buildPath({ lang, section: "collections", slug: entry.slug }, defaultLang),
-  })
-  return {
-    title: collection.name,
-    description: collection.description,
-    seoTitle: collection.seoTitle,
-    seoDescription: collection.seoDescription,
-    robots: collection.robots,
-    parent: collection.parent ? link(collection.parent) : null,
-    children: collection.children.map(link),
-    hreflang: collection.alternates,
-  }
-}
-
-type Page = Awaited<ReturnType<ShopClient["catalog"]["page"]>>
-
-export type PageModel = {
-  title: string
-  html: string
-  seoTitle: string | null
-  seoDescription: string | null
-  robots: string | null
-  hreflang: { lang: string; slug: string }[]
-}
-
-/** `shop.catalog.page` → content page model; the Markdown body is rendered to sanitized HTML. */
-export function toPage(page: Page): PageModel {
-  return {
-    title: page.title,
-    html: renderContent(page.bodyMd),
-    seoTitle: page.seoTitle,
-    seoDescription: page.seoDescription,
-    robots: page.robots,
-    hreflang: page.alternates,
   }
 }

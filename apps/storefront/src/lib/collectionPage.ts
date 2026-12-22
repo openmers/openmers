@@ -8,7 +8,8 @@ import {
   withCatalogFilters,
 } from "./catalogFilters"
 import { htmlToText } from "./htmlText"
-import { type CardModel, type CollectionModel, toCollection } from "./present"
+import type { CardModel } from "./present"
+import { type CollectionModel, toCollection } from "./presentContent"
 import { loadRatedCards } from "./ratings"
 import { type Alternate, buildPath } from "./routes"
 
