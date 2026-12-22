@@ -44,6 +44,20 @@ async function captureHarness(getDb: () => Database.Database) {
 }
 
 describeOnTargets("capturePayment claim", (getDb) => {
+  it("never asks the provider for more than was authorized", async () => {
+    const h = await captureHarness(getDb)
+    const provider = vi.fn(async () => ({ ok: true as const }))
+    await expect(
+      capturePayment(h.ctx, {
+        paymentPublicId: "pay_1",
+        amount: 2001,
+        methodOf: h.methodOf(provider),
+      }),
+    ).rejects.toMatchObject({ message: "capture exceeds authorization" })
+    expect(provider).not.toHaveBeenCalled()
+    expect(h.one("SELECT state FROM payments WHERE public_id = 'pay_1'")).toBe("authorized")
+  })
+
   it("calls the provider once for two concurrent captures", async () => {
     const h = await captureHarness(getDb)
     let release = () => {}
