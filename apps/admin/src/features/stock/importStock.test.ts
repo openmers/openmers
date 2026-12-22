@@ -2,6 +2,7 @@ import { beforeEach, expect, it, vi } from "vitest"
 import { importStock } from "./importStock"
 
 const importCsv = vi.hoisted(() => vi.fn())
+vi.mock("../../lib/repeatable", () => ({ repeatable: (send: () => unknown) => send() }))
 vi.mock("../../lib/api", () => ({
   RpcError: class {},
   rpc: { admin: { stock: { levels: { importCsv } } } },

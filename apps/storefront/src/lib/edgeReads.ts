@@ -45,7 +45,9 @@ export function edgeReads({ cache, fetchApi, waitUntil }: EdgeReads) {
     if (stored) return stored
     const fresh = new Request(request)
     fresh.headers.set(FRONT_CACHE_HEADER, "1")
-    const response = await fetchApi(fresh)
+    let response = await fetchApi(fresh.clone())
+    // A read can be asked twice; the platform answers 503 when it stops a Worker over its limits.
+    if (response.status >= 500) response = await fetchApi(fresh)
     if (
       response.status === 200 &&
       response.headers.get("cache-control")?.startsWith("public") &&

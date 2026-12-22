@@ -19,6 +19,7 @@ import { useRef, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { repeatable } from "../../lib/repeatable"
 import { Counts, RowErrors, RowWarnings } from "./ProductImportResult"
 import {
   type ImportResult,
@@ -83,7 +84,9 @@ export function ProductImportButton() {
         if (runId !== runIdRef.current) return { runId, result: null }
         setProgress({ part: index + 1, total: chunks.length })
         try {
-          const next = await rpc.admin.products.importCsv({ csv: chunk.text, dryRun })
+          const next = await repeatable(() =>
+            rpc.admin.products.importCsv({ csv: chunk.text, dryRun }),
+          )
           merged = mergeProductImportResults(merged, next, chunk)
         } catch (failure) {
           const part = `Part ${index + 1} of ${chunks.length} failed`

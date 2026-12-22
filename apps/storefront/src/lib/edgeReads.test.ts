@@ -49,3 +49,15 @@ it("never shares a signed-in, private, failed or cookie-setting answer", async (
     expect(entries.size).toBe(0)
   }
 })
+
+it("asks once more when the API could not answer", async () => {
+  const answers = [new Response("", { status: 503 }), new Response("ok", { headers: PUBLIC })]
+  const read = edgeReads({
+    cache: { match: async () => undefined, put: async () => {} },
+    fetchApi: async () => answers.shift() ?? new Response("", { status: 503 }),
+    waitUntil: () => {},
+  })
+  const get = () => read(new Request("https://api.test/api/catalog/menu"))
+  expect((await get()).status).toBe(200)
+  expect((await get()).status).toBe(503)
+})

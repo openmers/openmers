@@ -21,6 +21,14 @@ export function errorAnswer(error: unknown): Response {
       { "cache-control": "private, no-store" },
     )
   }
-  if (!(error instanceof RpcError) || error.code !== "RATE_LIMITED") throw error
-  return text("Too many requests, please try again in a minute.", 429, { "retry-after": "60" })
+  if (error instanceof RpcError && error.code === "RATE_LIMITED") {
+    return text("Too many requests, please try again in a minute.", 429, { "retry-after": "60" })
+  }
+  if (error instanceof RpcError && error.code === "NOT_FOUND") throw error
+  // Rethrown, it would be shown as "page not found" with a 404, and search engines drop such a page.
+  console.error("storefront page failed", error)
+  return text("The shop is not available right now. Please try again in a moment.", 503, {
+    "retry-after": "30",
+    "cache-control": "private, no-store",
+  })
 }
