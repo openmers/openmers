@@ -8,7 +8,7 @@ afterEach(() => {
 })
 
 /** Published, channel-linked terms page with one English translation. */
-function publishTerms(h: Awaited<ReturnType<typeof commerceHarness>>) {
+function publishTerms(h: Awaited<ReturnType<typeof commerceHarness>>, role = "terms") {
   const pageId = h.run(
     "INSERT INTO pages (public_id, status, published_at, version, created_at, updated_at) VALUES ('pg_0000000001', 'published', ?, 3, ?, ?)",
     NOW,
@@ -30,7 +30,7 @@ function publishTerms(h: Awaited<ReturnType<typeof commerceHarness>>) {
   )
   h.run(
     "INSERT INTO settings (scope, scope_id, key, value, created_at, updated_at) VALUES ('global', 0, 'legal.pages', ?, ?, ?)",
-    JSON.stringify({ terms: "pg_0000000001" }),
+    JSON.stringify({ [role]: "pg_0000000001" }),
     NOW,
     NOW,
   )
@@ -66,5 +66,20 @@ describe("checkout legal snapshot", () => {
     expect(r.status).toBe(400)
     expect(r.json.code).toBe("TERMS_REQUIRED")
     expect(h.one<number>("SELECT count(*) FROM checkout_reservations")).toBe(0)
+  })
+
+  it("asks for the same consent when only a distance sales agreement is published", async () => {
+    const h = await commerceHarness(closers)
+    publishTerms(h, "distance-sales")
+    const c = h.client()
+    await c.call("shop/cart/addLine", { variant: h.variant, quantity: 1 })
+    const reserve = (consents: string[], key: string) =>
+      c.call(
+        "shop/checkout/reserve",
+        { paymentMethod: "cod", email: "guest@example.com", consents },
+        { "idempotency-key": key },
+      )
+    expect((await reserve([], "legal-key-0003")).json.code).toBe("TERMS_REQUIRED")
+    expect((await reserve([TERMS_CONSENT], "legal-key-0004")).status).toBe(200)
   })
 })

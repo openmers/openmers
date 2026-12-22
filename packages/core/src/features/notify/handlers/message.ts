@@ -177,7 +177,7 @@ function decodeEntities(text: string): string {
  * Reduces a stored HTML body to readable text. Anchors keep both the label and the URL so a link in
  * the HTML part still points somewhere in the plain-text part.
  */
-function htmlToText(html: string): string {
+export function htmlToText(html: string): string {
   return decodeEntities(
     html
       .replace(
@@ -191,7 +191,8 @@ function htmlToText(html: string): string {
         },
       )
       .replace(/<br\s*\/?>/gi, "\n")
-      .replace(/<\/(p|div|li|h[1-6])>/gi, "\n")
+      .replace(/<\/t[dh]>/gi, " ")
+      .replace(/<\/(p|div|li|tr|dd|h[1-6])>/gi, "\n")
       .replace(/<[^>]*>/g, ""),
   )
     .replace(/[ \t]+/g, " ")

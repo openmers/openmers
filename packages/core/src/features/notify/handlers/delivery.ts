@@ -16,6 +16,7 @@ import {
   notificationType,
   toNotificationLang,
 } from "../types"
+import { agreementSection } from "./agreementSection"
 import { safeError, writeLog } from "./deliveryLog"
 import type { SiteUrls } from "./links"
 import { namedSender, readMessage, renderMessage, resolveChannel } from "./message"
@@ -142,12 +143,13 @@ export function createDeliveryHandler(options: DeliveryOptions = {}): JobHandler
       : null
     // Marketing mail without a working unsubscribe link is never sent.
     if (definition.marketing && !footer) return
+    const agreement = await agreementSection(ctx, message.type, parsed)
     const rendered = await renderMessage(p, {
       type: message.type,
       lang,
       salesChannelId: channel.id,
       data: await withExportLink(p, message.type, data, ctx.now),
-      ...(footer ? { footer } : {}),
+      ...((footer ?? agreement) ? { footer: footer ?? agreement ?? undefined } : {}),
     })
     const { contactEmail } = await loadStoreBrand(p, channel.id)
     let result: Awaited<ReturnType<typeof email.send>>

@@ -1,3 +1,4 @@
+export { channelDay } from "../../lib/channelDay"
 export * from "./admin"
 export type { ProductDelta, ReportLine, SalesDelta } from "./delta/deltas"
 export { runReportExportCleanup } from "./export/cleanup"
@@ -34,6 +35,5 @@ export {
   rebuildReportDays,
   startReportRebuild,
 } from "./rebuild/rebuildEvent"
-export { channelDay } from "./time/channelDay"
 export { addDays, dayBounds } from "./time/dayBounds"
 export { type VerifyRecentDaysInput, verifyRecentDays } from "./verify/verifyRecentDays"

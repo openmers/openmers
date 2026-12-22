@@ -1,7 +1,7 @@
 import type { JobHandler } from "../../../jobs/types"
+import { channelDay } from "../../../lib/channelDay"
 import { loadOrderReport } from "../queries/loadReportRows"
 import { rebuildDay } from "../rebuild/rebuildDay"
-import { channelDay } from "../time/channelDay"
 
 /**
  * `order.amended`: lines and totals changed after `order.placed` may already be booked, so the

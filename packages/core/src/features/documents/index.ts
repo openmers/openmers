@@ -1,3 +1,4 @@
+export { type Agreement, ensureAgreement } from "./agreement/ensureAgreement"
 export { buildDocument, buildReturnLabel } from "./buildDocument"
 export {
   type GeneratedDocument,

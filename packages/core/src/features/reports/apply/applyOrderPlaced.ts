@@ -1,8 +1,8 @@
 import type { JobHandler } from "../../../jobs/types"
+import { channelDay } from "../../../lib/channelDay"
 import { applyReportEvent } from "../apply/applyReportEvent"
 import { placedProducts, placedSales } from "../delta/deltas"
 import { loadOrderReport } from "../queries/loadReportRows"
-import { channelDay } from "../time/channelDay"
 
 /** `order.placed`: add the sale on the order's placed day (channel time zone). */
 export const applyOrderPlaced: JobHandler = async (job, ctx) => {

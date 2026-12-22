@@ -1,8 +1,8 @@
 import { channels, statsDailyProducts, statsDailySales } from "@openmers/db"
 import { and, asc, eq } from "drizzle-orm"
+import { channelDay } from "../../../lib/channelDay"
 import type { Platform } from "../../../platform"
 import { rebuildDay } from "../rebuild/rebuildDay"
-import { channelDay } from "../time/channelDay"
 import { dayBounds } from "../time/dayBounds"
 
 /**

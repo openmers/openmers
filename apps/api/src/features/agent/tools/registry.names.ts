@@ -104,6 +104,7 @@ export const EXPECTED_TOOL_NAMES = [
   "customers_tags_list",
   "customers_tags_remove",
   "customers_tags_rename",
+  "documents_agreement",
   "documents_batch",
   "documents_get",
   "documents_returnLabel",

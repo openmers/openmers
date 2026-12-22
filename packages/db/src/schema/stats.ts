@@ -10,7 +10,7 @@ import { channels } from "./channels"
 export const statsDailySales = sqliteTable(
   "stats_daily_sales",
   {
-    // `YYYY-MM-DD` in the channel's IANA time zone (features/reports/time/channelDay).
+    // `YYYY-MM-DD` in the channel's IANA time zone (core lib/channelDay).
     day: text("day").notNull(),
     channelId: integer("channel_id")
       .notNull()

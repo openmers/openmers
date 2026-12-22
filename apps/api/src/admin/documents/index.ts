@@ -1,6 +1,7 @@
 import { contract, RpcError } from "@openmers/contract"
 import {
   buildReturnLabel,
+  ensureAgreement,
   generateDocument,
   generatePackingSlips,
   getOrder,
@@ -14,6 +15,7 @@ import { adminScope } from "../accessScope"
 
 const get = fromContract(contract.admin.documents.get)
 const batch = fromContract(contract.admin.documents.batch)
+const agreement = fromContract(contract.admin.documents.agreement)
 const returnLabel = fromContract(contract.admin.documents.returnLabel)
 
 /**
@@ -41,6 +43,18 @@ export const documentsRoutes = new Hono<RpcEnv>()
       }),
       200,
     )
+  })
+  .post("/agreement", agreement.guard, agreement.input, async (c) => {
+    const context = c.var.rpc
+    const { orderId } = c.req.valid("json")
+    const order = await getOrder(context.platform, {
+      orderPublicId: orderId,
+      channelId: context.ctx.channel.id,
+      scope: await adminScope(context, "orders"),
+    })
+    const document = order && (await ensureAgreement(context.ctx, orderId))
+    if (!document) throw new RpcError("NOT_FOUND", { message: "this order has no sales agreement" })
+    return c.json(document, 200)
   })
   .post("/batch", batch.guard, batch.input, async (c) => {
     const context = c.var.rpc

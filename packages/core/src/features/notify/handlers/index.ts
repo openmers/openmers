@@ -8,6 +8,7 @@ import {
   PASSWORD_RESET_EMAIL_EVENT,
   VERIFICATION_EMAIL_EVENT,
 } from "../../auth"
+import { ensureAgreement } from "../../documents"
 import { deliverSms, type SmsOptions } from "../sms/deliverSms"
 import { withOrderSms } from "../sms/orderSms"
 import { createBackInStockHandler } from "./backInStock"
@@ -34,6 +35,8 @@ import { createTransferWaitingAdminHandler, TRANSFER_WAITING_EVENT } from "./tra
 const createOrderPlacedFanout = (urls: SiteUrls): JobHandler => {
   const notifyAdmins = createNewOrderAdminHandler(urls)
   return async (job, ctx) => {
+    // first, so the text is kept even when nobody can be written to
+    if (typeof job.payload.order === "string") await ensureAgreement(ctx, job.payload.order)
     await orderPlacedHandler(job, ctx)
     await notifyAdmins(job, ctx)
   }

@@ -1,5 +1,5 @@
 import type { OrderView } from "../../orders"
-import { documentLang, type Labels, labelsFor } from "../labels"
+import { type DocumentLang, documentLang, type Labels, labelsFor } from "../labels"
 import type { DocumentStore } from "../types"
 import { escapeHtml, header, money, personalizationLines, shell, shipToBlock } from "./helpers"
 
@@ -40,10 +40,17 @@ export function orderSummaryHtml(
 ): string {
   const lang = documentLang(order.lang)
   const l = labelsFor(lang)
-  const price = money(lang, order.currency)
   const body =
     header(l.orderSummary, order, channelName, l, timeZone, store) +
     shipToBlock(order, l) +
+    pricedLines(order, l, lang)
+  return shell(lang, `${l.orderSummary} ${order.number}`, body)
+}
+
+/** What was bought and what it cost: the lines, then the totals. */
+export function pricedLines(order: OrderView, l: Labels, lang: DocumentLang): string {
+  const price = money(lang, order.currency)
+  return (
     `<table><thead><tr>` +
     `<th>${escapeHtml(l.item)}</th><th>${escapeHtml(l.sku)}</th>` +
     `<th class="num">${escapeHtml(l.qty)}</th>` +
@@ -51,5 +58,5 @@ export function orderSummaryHtml(
     `<th class="num">${escapeHtml(l.lineTotal)}</th>` +
     `</tr></thead><tbody>${lineRows(order, price)}</tbody></table>` +
     totals(order, l, price)
-  return shell(lang, `${l.orderSummary} ${order.number}`, body)
+  )
 }

@@ -1,7 +1,7 @@
 import type { JobHandler } from "../../../jobs/types"
+import { channelDay } from "../../../lib/channelDay"
 import { loadOrderReport, loadRefundReport } from "../queries/loadReportRows"
 import { rebuildDay } from "../rebuild/rebuildDay"
-import { channelDay } from "../time/channelDay"
 
 /**
  * `refund.failed`: a refund that may already be booked did not go through. Its day is rebuilt, which

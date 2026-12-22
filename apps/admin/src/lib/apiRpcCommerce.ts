@@ -144,6 +144,7 @@ export const commerceRpc = {
     get: procedure(["admin", "documents", "get"], documents.get),
     batch: procedure(["admin", "documents", "batch"], documents.batch),
     returnLabel: procedure(["admin", "documents", "returnLabel"], documents.returnLabel),
+    agreement: procedure(["admin", "documents", "agreement"], documents.agreement),
   },
   payments: {
     key: () => [["admin", "payments"]],

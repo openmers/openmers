@@ -8,13 +8,16 @@ const DOCUMENTS = [
   { kind: "order_summary", label: "Order summary" },
   { kind: "packing_slip", label: "Packing slip" },
   { kind: "delivery_note", label: "Delivery note" },
+  { kind: "sales_agreement", label: "Sales agreement" },
 ] as const
 
-/** Prints the order's documents on demand; each render is versioned server-side. */
+/** Prints the order's documents on demand; each render is versioned server-side, the agreement is fixed. */
 export function DocumentsSection({ orderId }: { orderId: string }) {
   const print = useMutation({
-    mutationFn: (kind: (typeof DOCUMENTS)[number]["kind"]) =>
-      rpc.admin.documents.get({ orderId, kind }),
+    mutationFn: async (kind: (typeof DOCUMENTS)[number]["kind"]) =>
+      kind === "sales_agreement"
+        ? rpc.admin.documents.agreement({ orderId })
+        : rpc.admin.documents.get({ orderId, kind }),
     onSuccess: (document) => printHtml(document.html),
     onError: (error) => toast.error(toApiError(error).message),
   })

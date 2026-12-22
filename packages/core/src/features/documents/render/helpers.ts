@@ -1,8 +1,8 @@
 import { addressTextLines } from "../../../lib/address"
+import { channelDay } from "../../../lib/channelDay"
 import { escapeHtml } from "../../../lib/html"
 import { formatPrice } from "../../../lib/money"
 import type { OrderView } from "../../orders"
-import { channelDay } from "../../reports/time/channelDay"
 import type { DocumentLang, Labels } from "../labels"
 import type { DocumentStore } from "../types"
 
@@ -45,8 +45,8 @@ export function isoDate(epochMs: number, timeZone: string): string {
 }
 
 /** Address snapshot → escaped lines. */
-export function addressLines(address: Record<string, unknown> | null): string {
-  return addressTextLines(address)
+export function addressLines(address: Record<string, unknown> | null, lang?: DocumentLang): string {
+  return addressTextLines(address, lang)
     .map((line) => escapeHtml(line))
     .join("<br>")
 }

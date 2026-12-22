@@ -1,9 +1,9 @@
 import { channels, orders } from "@openmers/db"
 import { asc, eq } from "drizzle-orm"
 import type { JobHandler } from "../../../jobs/types"
+import { channelDay } from "../../../lib/channelDay"
 import type { Platform } from "../../../platform"
 import { enqueueStatement } from "../../outbox"
-import { channelDay } from "../time/channelDay"
 import { addDays } from "../time/dayBounds"
 import { rebuildDay } from "./rebuildDay"
 

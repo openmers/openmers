@@ -25,6 +25,11 @@ export type Labels = {
   reason: string
   status: string
   returnTo: string
+  salesAgreement: string
+  seller: string
+  buyer: string
+  billTo: string
+  payment: string
 }
 
 const EN: Labels = {
@@ -52,6 +57,11 @@ const EN: Labels = {
   reason: "Reason",
   status: "Status",
   returnTo: "Return to",
+  salesAgreement: "Sales agreement",
+  seller: "Seller",
+  buyer: "Buyer",
+  billTo: "Billing address",
+  payment: "Payment",
 }
 
 const TR: Labels = {
@@ -79,6 +89,11 @@ const TR: Labels = {
   reason: "Neden",
   status: "Durum",
   returnTo: "İade adresi",
+  salesAgreement: "Satış sözleşmesi",
+  seller: "Satıcı",
+  buyer: "Alıcı",
+  billTo: "Fatura adresi",
+  payment: "Ödeme",
 }
 
 const CATALOG: Record<DocumentLang, Labels> = { en: EN, tr: TR }

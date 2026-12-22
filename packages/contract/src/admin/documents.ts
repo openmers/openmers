@@ -5,6 +5,18 @@ import { agentTool } from "../shared/agentTool"
 /** Printable core documents; the official invoice is an e-invoice app concern. */
 export const documentKindSchema = z.enum(["order_summary", "packing_slip", "delivery_note"])
 
+/** The agreement as accepted at checkout; 404 for an order without one. */
+export const adminDocumentsAgreement = adminProcedure("orders:read")
+  .meta(
+    agentTool({
+      risk: "read",
+      summary:
+        "The sales agreement the buyer accepted with this order, as HTML; never re-rendered.",
+    }),
+  )
+  .input(z.object({ orderId: z.string().min(1).max(64) }))
+  .output(z.object({ html: z.string(), filename: z.string() }))
+
 export const adminDocumentsGet = adminProcedure("orders:read")
   .meta(
     agentTool({
@@ -42,4 +54,5 @@ export const adminDocuments = {
   get: adminDocumentsGet,
   batch: adminDocumentsBatch,
   returnLabel: adminDocumentsReturnLabel,
+  agreement: adminDocumentsAgreement,
 }

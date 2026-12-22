@@ -26,7 +26,7 @@ export const AGENT_TOOL_NAMES: readonly string[] = `
   customers_list customers_merge customers_mergePreview customers_notes_add
   customers_notes_delete customers_notes_list customers_notes_pin customers_notes_update
   customers_setLegalHold customers_tags_add customers_tags_bulk customers_tags_list
-  customers_tags_remove customers_tags_rename documents_batch documents_get
+  customers_tags_remove customers_tags_rename documents_agreement documents_batch documents_get
   documents_returnLabel facets_create facets_delete facets_get
   facets_list facets_set_channels facets_update facets_values_create
   facets_values_delete facets_values_set_channels facets_values_update fulfillments_cancel
