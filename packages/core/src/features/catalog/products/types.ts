@@ -48,7 +48,8 @@ export type ProductOptionInput = {
 
 /** The sold unit; price and stock are out of scope for these endpoints (the variant is born without price/stock). */
 export type ProductVariantInput = {
-  sku: string
+  /** Missing/empty means "generate one from the product's slug and the option values". */
+  sku?: string
   /** `tax_categories.code`; the internal id is never exposed, the code is resolved via a subquery. */
   taxCategoryCode: string
   barcode?: string | null

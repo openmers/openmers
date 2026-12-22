@@ -12,6 +12,7 @@ import {
   insertVariantFacetValues,
   resolveOptionalFacetValueIds,
 } from "./facetValues"
+import { resolveSkus } from "./resolveSku"
 import { resolveCreateTranslations } from "./resolveSlug"
 import { type ProductScope, scopeGuardStatement } from "./scopeGuard"
 import {
@@ -35,7 +36,7 @@ export async function createProduct(
   scope?: ProductScope,
 ): Promise<{ publicId: string; version: number }> {
   const p = ctx.platform
-  assertHasVariant(input.variants)
+  if (input.variants.length === 0) assertHasVariant([])
   assertUniqueLangs(input.translations)
   assertExtensionFields(input)
   const options = input.options ?? []
@@ -49,12 +50,20 @@ export async function createProduct(
   )
   // Manual slugs are normalized; missing ones are generated from the name with a suffix.
   const translations = await resolveCreateTranslations(p.db, input.translations)
+  const main = translations[0]
+  const variants = await resolveSkus(
+    p.db,
+    main?.slug ?? "product",
+    main?.lang ?? "en",
+    input.variants,
+  )
+  assertHasVariant(variants)
   const variantFacetValueIds = await Promise.all(
     input.variants.map((v) => resolveOptionalFacetValueIds(p.db, v.facetValues, ctx.channel.id)),
   )
 
   const build = (productPublicId: string): AtomicStatement[] => {
-    const variantIds = input.variants.map(() => newPublicId(PUBLIC_ID_PREFIXES.product_variants))
+    const variantIds = variants.map(() => newPublicId(PUBLIC_ID_PREFIXES.product_variants))
     const productId = productIdByPublicId(productPublicId)
     const stmts: AtomicStatement[] = [
       p.db
@@ -77,7 +86,7 @@ export async function createProduct(
     const rows = { db: p.db, now: ctx.now, productId, productPublicId }
     stmts.push(...translationRows(rows, translations), ...optionRows(rows, options, translations))
 
-    input.variants.forEach((variant, vi) => {
+    variants.forEach((variant, vi) => {
       const variantPublicId = variantIds[vi] as string
       stmts.push(...variantRows(rows, variant, variantPublicId))
       stmts.push(...variantChannelStatements(variantPublicId, ctx.channel.id, ctx.now))

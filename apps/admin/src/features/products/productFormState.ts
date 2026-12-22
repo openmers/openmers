@@ -11,6 +11,7 @@ import {
   personalizationChanged,
   toPersonalizationPatch,
 } from "./personalizationForm"
+import { combinations, type OptionValues, toOptions } from "./productOptionsForm"
 
 type Client = ContractClient<typeof contract>
 export type ProductDetail = Awaited<ReturnType<Client["admin"]["products"]["get"]>>
@@ -41,6 +42,8 @@ export type ProductFormValues = {
   /** Create only: the first variant (a product needs at least one). */
   sku: string
   taxCategoryCode: string
+  /** Create only: every combination of the values becomes a variant. */
+  options: OptionValues[]
   /** Create only: written after the product exists (`priceStock.ts`); blank = set later. */
   price: string
   quantity: string
@@ -63,6 +66,7 @@ export function emptyProduct(languages: readonly string[]): ProductFormValues {
     status: "draft",
     sku: "",
     taxCategoryCode: "standard",
+    options: [],
     price: "",
     quantity: "",
   }
@@ -89,9 +93,23 @@ export function toValues(
     status: product.status,
     sku: "",
     taxCategoryCode: "standard",
+    options: [],
     price: "",
     quantity: "",
   }
+}
+
+/** `Small / Red`: the option values of a variant as the merchant named them. */
+export function variantLabel(
+  variant: ProductDetail["variants"][number],
+  options: ProductDetail["options"],
+): string {
+  return options
+    .flatMap((option) => {
+      const code = variant.optionValues.find((entry) => entry.option === option.code)?.value
+      return code ? [option.values.find((value) => value.code === code)?.name ?? code] : []
+    })
+    .join(" / ")
 }
 
 const orNull = (value: string) => (value.trim() === "" ? null : value)
@@ -134,9 +152,19 @@ export function toUpdateInput(
 }
 
 export function toCreateInput(values: ProductFormValues): CreateInput {
+  const options = toOptions(values.options)
+  const sku = values.sku.trim()
   return {
     translations: translations(values),
-    variants: [{ sku: values.sku, taxCategoryCode: values.taxCategoryCode }],
+    options: options.length > 0 ? options : undefined,
+    variants: combinations(options).map((optionValues) => ({
+      // Without a typed SKU the server makes one from the title.
+      sku: sku
+        ? [sku, ...optionValues.map((entry) => entry.value.toUpperCase())].join("-")
+        : undefined,
+      taxCategoryCode: values.taxCategoryCode,
+      optionValues: optionValues.length > 0 ? optionValues : undefined,
+    })),
     robots: orNull(values.robots),
     status: values.status,
   }

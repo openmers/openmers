@@ -3,13 +3,19 @@ import { type FormEvent, type ReactNode, useState } from "react"
 import { firstLanguage, useShopLanguages } from "../../lib/languages"
 import { PageColumns } from "../shell/PageColumns"
 import { type FieldDef, ProductFieldRow } from "./ProductFieldRow"
+import { ProductOptionsFields } from "./ProductOptionsFields"
 import { ProductSeoFields, ProductTranslationFields } from "./ProductTranslationFields"
 import type { FieldErrors, ProductField, ProductFormValues } from "./productFormState"
 
 export const productFields: FieldDef[] = [
   { name: "robots", label: "Robots" },
   { name: "status", label: "Status", status: true },
-  { name: "sku", label: "SKU", createOnly: true },
+  {
+    name: "sku",
+    label: "SKU",
+    createOnly: true,
+    hint: "Generated from the title when left empty.",
+  },
   { name: "taxCategoryCode", label: "Tax category", createOnly: true },
   { name: "price", label: "Price", createOnly: true },
   { name: "quantity", label: "In stock", createOnly: true },
@@ -100,6 +106,13 @@ export function ProductForm({
                   lang={lang}
                   onLangChange={setLang}
                 />
+                {mode === "create" ? (
+                  <ProductOptionsFields
+                    rows={values.options}
+                    error={errors.options}
+                    onChange={(options) => onChange({ ...values, options })}
+                  />
+                ) : null}
                 {mainFields.map(row)}
               </fieldset>
               <div className="flex items-center justify-end gap-2">

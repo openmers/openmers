@@ -68,6 +68,7 @@ function api() {
       amount = (input as { items: { amount: number }[] }).items[0]?.amount ?? null
       return [{ index: 0, ok: true, variantPublicId: "var_1", minQty: 1 }]
     },
+    "admin.stock.levels.importCsv": () => ({ total: 1, applied: 1, errors: [] }),
     "admin.stock.levels.adjust": (input) => {
       onHand += (input as { delta: number }).delta
       return { ok: true }
@@ -122,14 +123,15 @@ describe("price and stock of a product", () => {
     renderApp("/products/new?embedded=1")
     const user = userEvent.setup()
     await user.type(await screen.findByLabelText("Title"), "Mug")
-    await user.type(screen.getByLabelText("SKU"), "MUG")
     await user.type(await screen.findByLabelText("Price (USD)"), "40")
     await user.type(await screen.findByLabelText("In stock"), "5")
     await user.click(screen.getByRole("button", { name: "Create" }))
-    await waitFor(() => expect(calls.callsTo("admin.stock.levels.adjust")).toHaveLength(1))
+    await waitFor(() => expect(calls.callsTo("admin.stock.levels.importCsv")).toHaveLength(1))
     expect(calls.callsTo("admin.prices.set")[0]?.input).toMatchObject({
       items: [{ variantPublicId: "var_1", amount: 4000 }],
     })
-    expect(calls.callsTo("admin.stock.levels.adjust")[0]?.input).toMatchObject({ delta: 5 })
+    expect(calls.callsTo("admin.stock.levels.importCsv")[0]?.input).toEqual({
+      csv: 'sku,location,on_hand\n"MUG",loc_1,5',
+    })
   })
 })

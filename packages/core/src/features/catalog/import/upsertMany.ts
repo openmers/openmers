@@ -39,7 +39,7 @@ async function upsertOne(
   mayUpdate?: (publicId: string) => Promise<boolean>,
   scope?: ProductScope,
 ): Promise<{ status: ProductUpsertStatus; publicId: string; version: number }> {
-  const sku = entry.variants[0]?.sku.trim()
+  const sku = entry.variants[0]?.sku?.trim()
   if (!sku) throw new CatalogError("INVALID_INPUT", "at least one variant and an SKU are required")
 
   const row = await findBySku(ctx, sku)

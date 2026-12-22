@@ -97,7 +97,7 @@ export const importRoutes = new Hono<RpcEnv>().post(
       const firstLines = new Map<string, number>()
       for (const result of results) {
         const line = lines[result.index] ?? 1
-        const sku = inputs[result.index]?.variants[0]?.sku.trim() ?? ""
+        const sku = inputs[result.index]?.variants[0]?.sku?.trim() ?? ""
         const first = firstLines.get(sku)
         if (first === undefined) firstLines.set(sku, line)
         rows.push(

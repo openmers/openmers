@@ -32,7 +32,9 @@ export function parseCount(value: string): number | null {
   return /^\d+$/.test(text) && Number.isSafeInteger(count) ? count : null
 }
 
-/** First price and stock of a product that was just created; blank fields write nothing. */
+const csvCell = (value: string) => `"${value.replace(/"/g, '""')}"`
+
+/** First price and stock of every variant of a new product; blank fields write nothing. */
 export async function saveFirstPriceAndStock(
   publicId: string,
   input: {
@@ -45,21 +47,22 @@ export async function saveFirstPriceAndStock(
   const amount = input.list ? toMinorUnits(input.price, input.list.currency) : null
   const count = parseCount(input.quantity)
   if (amount === null && !count) return
-  const variant = (await rpc.admin.products.get({ publicId })).variants[0]
-  if (!variant) return
-  const variantPublicId = variant.publicId
+  const { variants } = await rpc.admin.products.get({ publicId })
   if (input.list && amount !== null) {
-    const [result] = await rpc.admin.prices.set({
+    const results = await rpc.admin.prices.set({
       priceListPublicId: input.list.publicId,
-      items: [{ variantPublicId, amount }],
+      items: variants.map((variant) => ({ variantPublicId: variant.publicId, amount })),
     })
-    if (result && !result.ok) throw new Error(result.message ?? result.code)
+    const failed = results.find((result) => !result.ok)
+    if (failed && !failed.ok) throw new Error(failed.message ?? failed.code)
   }
   if (input.location && count) {
-    await rpc.admin.stock.levels.adjust({
-      variantPublicId,
-      locationPublicId: input.location.publicId,
-      delta: count,
+    const location = input.location.publicId
+    const rows = variants.map((variant) => `${csvCell(variant.sku)},${location},${count}`)
+    // one request for all variants
+    const result = await rpc.admin.stock.levels.importCsv({
+      csv: ["sku,location,on_hand", ...rows].join("\n"),
     })
+    if (result.errors[0]) throw new Error(result.errors[0].message)
   }
 }

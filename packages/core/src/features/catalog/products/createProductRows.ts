@@ -20,7 +20,7 @@ import type { CreateProductInput } from "./types"
 
 type Translations = Awaited<ReturnType<typeof resolveCreateTranslations>>
 type Options = NonNullable<CreateProductInput["options"]>
-type Variant = CreateProductInput["variants"][number]
+type Variant = CreateProductInput["variants"][number] & { sku: string }
 type Rows = { db: Db; now: number; productId: SQL; productPublicId: string }
 
 /** One `product_translations` row per resolved translation. */
@@ -131,7 +131,7 @@ export function variantRows(
       .values({
         publicId: variantPublicId,
         productId: productId,
-        sku: variant.sku.trim(),
+        sku: variant.sku,
         taxCategoryId: taxCategoryIdByCode(variant.taxCategoryCode),
         barcode: variant.barcode ?? null,
         weight: variant.weight ?? null,

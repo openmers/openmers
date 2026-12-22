@@ -43,7 +43,8 @@ const optionSchema = z.object({
 })
 
 export const variantInputSchema = z.object({
-  sku: z.string().trim().min(1).max(200),
+  /** Missing on create means "make one from the product's name and the option values". */
+  sku: z.string().trim().min(1).max(200).optional(),
   taxCategoryCode: codeSchema,
   barcode: z.string().trim().max(100).nullish(),
   weight: intOrNull,

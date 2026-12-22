@@ -16,8 +16,9 @@ import {
   toCreateInput,
   validate,
 } from "./productFormState"
+import { optionsProblem } from "./productOptionsForm"
 
-/** New product: one translation and one variant, with its first price and stock. */
+/** New product: its options, variants, first price and stock. */
 export function ProductCreate() {
   const navigate = useNavigate()
   const { can } = usePermissions()
@@ -53,6 +54,12 @@ export function ProductCreate() {
     }
     if (values.quantity.trim() !== "" && parseCount(values.quantity) === null) {
       found.quantity = "Enter a whole number, zero or more."
+    }
+    const optionProblem = optionsProblem(input.options ?? [])
+    if (optionProblem) {
+      // The combinations are not sent, so what the schema says about them is noise.
+      delete found.form
+      found.options = optionProblem
     }
     setErrors(found)
     if (Object.keys(found).length === 0) create.mutate(input)

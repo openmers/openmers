@@ -21,6 +21,7 @@ export type FieldDef = {
   label: string
   createOnly?: boolean
   status?: boolean
+  hint?: string
 }
 
 function StatusSelect({
@@ -117,6 +118,8 @@ export function ProductFieldRow({
         <Hint id={`${field.name}-error`} variant="error">
           {error}
         </Hint>
+      ) : field.hint ? (
+        <Hint>{field.hint}</Hint>
       ) : null}
     </div>
   )

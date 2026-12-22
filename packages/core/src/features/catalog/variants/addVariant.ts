@@ -1,11 +1,12 @@
-import { productVariants, variantOptionValues } from "@openmers/db"
-import { sql } from "drizzle-orm"
+import { productTranslations, productVariants, variantOptionValues } from "@openmers/db"
+import { eq, sql } from "drizzle-orm"
 import { type AtomicStatement, affected, guardedInsertStatement } from "../../../platform"
 import { auditStatement } from "../../audit"
 import { newPublicId, PUBLIC_ID_PREFIXES } from "../../ids"
 import { enqueueStatement } from "../../outbox"
 import { assertHasVariant } from "../products/assertHasVariant"
 import { insertVariantFacetValues, resolveFacetValueIds } from "../products/facetValues"
+import { resolveSkus } from "../products/resolveSku"
 import {
   assertUniqueOptionValues,
   mapWriteError,
@@ -38,7 +39,16 @@ export async function addVariant(
   input: AddVariantInput,
 ): Promise<{ publicId: string; version: number }> {
   const p = ctx.platform
-  const { variant } = input
+  const [row] = await p.db
+    .select({ slug: productTranslations.slug, lang: productTranslations.lang })
+    .from(productTranslations)
+    .where(eq(productTranslations.productId, productIdByPublicId(input.productPublicId)))
+    .orderBy(productTranslations.id)
+    .limit(1)
+  const [variant] = await resolveSkus(p.db, row?.slug ?? "product", row?.lang ?? "en", [
+    input.variant,
+  ])
+  if (!variant) throw new CatalogError("INVALID_INPUT", "variant is required")
   assertHasVariant([variant])
   assertUniqueOptionValues(variant.optionValues)
   const publicId = newPublicId(PUBLIC_ID_PREFIXES.product_variants)
@@ -63,7 +73,7 @@ export async function addVariant(
       {
         publicId,
         productId: productIdByPublicId(input.productPublicId),
-        sku: variant.sku.trim(),
+        sku: variant.sku,
         taxCategoryId: taxCategoryIdByCode(variant.taxCategoryCode),
         barcode: variant.barcode ?? null,
         weight: variant.weight ?? null,

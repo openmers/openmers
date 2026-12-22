@@ -36,4 +36,5 @@ export {
   type ProcedureCall,
   procedure,
 } from "./procedure"
+export { setReadableIssues } from "./readableIssues"
 export { RpcError, type RpcErrorOptions } from "./rpcError"

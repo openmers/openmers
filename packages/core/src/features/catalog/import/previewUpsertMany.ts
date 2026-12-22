@@ -42,7 +42,7 @@ async function planOne(
   mayUpdate?: (publicId: string) => Promise<boolean>,
   mayCreate?: () => Promise<boolean>,
 ): Promise<Omit<Extract<ProductUpsertPreviewResult, { ok: true }>, "index" | "ok">> {
-  const sku = entry.variants[0]?.sku.trim()
+  const sku = entry.variants[0]?.sku?.trim()
   if (!sku) throw new CatalogError("INVALID_INPUT", "at least one variant and an SKU are required")
 
   const row = await findBySku(ctx, sku)

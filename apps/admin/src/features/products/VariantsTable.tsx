@@ -15,7 +15,7 @@ import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { ChangeUnitFactorDialog } from "./ChangeUnitFactorDialog"
 import { DeleteVariantDialog } from "./DeleteVariantDialog"
-import type { ProductDetail } from "./productFormState"
+import { type ProductDetail, variantLabel } from "./productFormState"
 import { VariantDialog } from "./VariantDialog"
 
 /** Variant list with add, edit, delete and the unit factor change; writes need `products:write`. */
@@ -68,9 +68,7 @@ export function VariantsTable({
           {variants.map((variant) => (
             <TableRow key={variant.publicId}>
               <TableCell>{variant.sku}</TableCell>
-              <TableCell>
-                {variant.optionValues.map((o) => `${o.option}: ${o.value}`).join(", ") || "-"}
-              </TableCell>
+              <TableCell>{variantLabel(variant, options) || "-"}</TableCell>
               <TableCell>{variant.taxCategoryCode}</TableCell>
               <TableCell>{variant.fulfillmentType}</TableCell>
               {canWrite ? (
