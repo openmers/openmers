@@ -1,6 +1,6 @@
 import { Badge, createDataTableColumnHelper } from "@openmers/ui"
 import { formatDate, formatMoney } from "../../lib/format"
-import { statusLabel } from "../../lib/statusLabel"
+import { orderPaymentLabel, statusLabel } from "../../lib/statusLabel"
 
 export type OrderRow = {
   id: string
@@ -42,7 +42,7 @@ export const orderColumns = [
   }),
   column.accessor("paymentStatus", {
     header: "Payment",
-    cell: ({ row }) => statusLabel(row.original.paymentStatus),
+    cell: ({ row }) => orderPaymentLabel(row.original),
   }),
   column.accessor("totalGross", {
     header: "Total",

@@ -47,3 +47,10 @@ const RETURN_KINDS: Record<string, string> = {
 export function returnKindLabel(kind: string): string {
   return (Object.hasOwn(RETURN_KINDS, kind) && RETURN_KINDS[kind]) || kind
 }
+
+/** Payment badge of an order; nothing is awaited any more once an unpaid order is cancelled. */
+export function orderPaymentLabel(order: { state: string; paymentStatus: string }): string {
+  return order.state === "cancelled" && order.paymentStatus === "awaiting"
+    ? "Not paid"
+    : statusLabel(order.paymentStatus)
+}

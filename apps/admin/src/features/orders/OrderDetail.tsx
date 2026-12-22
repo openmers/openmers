@@ -17,7 +17,7 @@ import { Link } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate, formatMoney } from "../../lib/format"
-import { statusLabel } from "../../lib/statusLabel"
+import { orderPaymentLabel, statusLabel } from "../../lib/statusLabel"
 import { PageColumns } from "../shell/PageColumns"
 import { PageContainer } from "../shell/PageContainer"
 import { usePageTitle } from "../shell/usePageTitle"
@@ -59,7 +59,7 @@ export function OrderDetail({ id }: { id: string }) {
       <Container className="flex flex-wrap items-center gap-3">
         <Heading level="h1">Order {order.number}</Heading>
         <Badge size="2xsmall">{statusLabel(order.state)}</Badge>
-        <Badge size="2xsmall">{statusLabel(order.paymentStatus)}</Badge>
+        <Badge size="2xsmall">{orderPaymentLabel(order)}</Badge>
         <Badge size="2xsmall">{statusLabel(order.fulfillmentStatus)}</Badge>
         <Text size="small" className="text-muted-foreground">
           {formatDate(order.placedAt)}

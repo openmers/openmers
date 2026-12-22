@@ -5,9 +5,8 @@ import { eq } from "drizzle-orm"
 import type { JobHandler } from "../../../jobs/types"
 import { buildBankTransferData } from "../types"
 import { adminLink, type SiteUrls } from "./links"
-import { resolveChannel } from "./message"
-import { superAdminEmails } from "./newOrderAdmin"
-import { buildNotifyStatements, customerName } from "./shared"
+import { notifyOwners } from "./notifyOwners"
+import { customerName } from "./shared"
 
 /** Event written next to the buyer's own mail; `instructions` are those shown to the buyer. */
 export const TRANSFER_WAITING_EVENT = "checkout.transfer_waiting"
@@ -47,33 +46,23 @@ export const createTransferWaitingAdminHandler =
       .limit(1)
     if (!customer || !channel) return
 
-    // The merchant reads it: the shop's language, not the buyer's.
-    const lang = (await resolveChannel(p, channelId))?.lang ?? "en"
-    const transfer = buildBankTransferData(
-      { customerName: customerName(customer), timezone: channel.timezone, instructions },
-      lang,
-    )
-    if (!transfer) return
-    const data = {
-      customerName: transfer.customerName,
-      amount: transfer.amount,
-      reference: transfer.reference,
-      payBy: transfer.payBy,
-      link: await adminLink(p, urls, channelId, "/admin/orders"),
-    }
-    const emails = await superAdminEmails(p, channelId)
-    const statements = await Promise.all(
-      emails.map((recipient) =>
-        buildNotifyStatements(p, {
-          now: ctx.now,
-          sourcePublicId: job.publicId,
-          type: "transfer_waiting_admin",
-          salesChannelId: channelId,
+    await notifyOwners(ctx, {
+      sourcePublicId: job.publicId,
+      type: "transfer_waiting_admin",
+      channelId,
+      build: async (lang) => {
+        const transfer = buildBankTransferData(
+          { customerName: customerName(customer), timezone: channel.timezone, instructions },
           lang,
-          recipient,
-          data,
-        }),
-      ),
-    )
-    if (statements.length > 0) await p.atomic(statements.flat())
+        )
+        if (!transfer) return null
+        return {
+          customerName: transfer.customerName,
+          amount: transfer.amount,
+          reference: transfer.reference,
+          payBy: transfer.payBy,
+          link: await adminLink(p, urls, channelId, "/admin/orders"),
+        }
+      },
+    })
   }

@@ -12,6 +12,8 @@ describe("order labels", () => {
     expect(orderStateLabel("placed")).toBe("Placed")
     expect(orderStateLabel("cancelled")).toBe("Cancelled")
     expect(paymentStatusLabel("awaiting")).toBe("Awaiting payment")
+    expect(paymentStatusLabel("awaiting", "cancelled")).toBe("Not paid")
+    expect(paymentStatusLabel("paid", "cancelled")).toBe("Paid")
     expect(paymentStatusLabel("partially_refunded")).toBe("Partially refunded")
     expect(fulfillmentStatusLabel("unfulfilled")).toBe("Not shipped")
     expect(fulfillmentStatusLabel("partially_fulfilled")).toBe("Partially shipped")

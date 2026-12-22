@@ -2,10 +2,9 @@
 // asked for a return. One the merchant records themselves is no news to them.
 import type { JobHandler } from "../../../jobs/types"
 import { adminLink, type SiteUrls } from "./links"
-import { resolveChannel } from "./message"
-import { superAdminEmails } from "./newOrderAdmin"
+import { notifyOwners } from "./notifyOwners"
 import { loadReturnLines } from "./returnLines"
-import { buildNotifyStatements, customerName, loadOrderRecipient } from "./shared"
+import { customerName, loadOrderRecipient } from "./shared"
 
 export const createReturnRequestedAdminHandler =
   (urls: SiteUrls): JobHandler =>
@@ -19,28 +18,16 @@ export const createReturnRequestedAdminHandler =
     const ret = await loadReturnLines(p, order.id, returnPublicId)
     if (ret?.noticeChannel !== "form") return
 
-    // The merchant reads it: the shop's language, not the buyer's.
-    const lang = (await resolveChannel(p, order.channelId))?.lang ?? "en"
-    const data = {
-      number: order.number,
-      customerName: customerName(customer),
-      lines: ret.lines.map(({ name, quantity }) => ({ name, quantity })),
-      ...(ret.reason ? { reason: ret.reason } : {}),
-      link: await adminLink(p, urls, order.channelId, `/admin/orders/${orderPublicId}`),
-    }
-    const emails = await superAdminEmails(p, order.channelId)
-    const statements = await Promise.all(
-      emails.map((recipient) =>
-        buildNotifyStatements(p, {
-          now: ctx.now,
-          sourcePublicId: job.publicId,
-          type: "return_requested_admin",
-          salesChannelId: order.channelId,
-          lang,
-          recipient,
-          data,
-        }),
-      ),
-    )
-    if (statements.length > 0) await p.atomic(statements.flat())
+    await notifyOwners(ctx, {
+      sourcePublicId: job.publicId,
+      type: "return_requested_admin",
+      channelId: order.channelId,
+      build: async () => ({
+        number: order.number,
+        customerName: customerName(customer),
+        lines: ret.lines.map(({ name, quantity }) => ({ name, quantity })),
+        ...(ret.reason ? { reason: ret.reason } : {}),
+        link: await adminLink(p, urls, order.channelId, `/admin/orders/${orderPublicId}`),
+      }),
+    })
   }

@@ -15,6 +15,7 @@ import { exportReadyType } from "./export_ready"
 import { lowStockAdminType } from "./low_stock_admin"
 import { newOrderAdminType } from "./new_order_admin"
 import { orderCancelledType } from "./order_cancelled"
+import { orderCancelledAdminType } from "./order_cancelled_admin"
 import { orderDeliveredType } from "./order_delivered"
 import { orderPlacedType } from "./order_placed"
 import { orderShippedType } from "./order_shipped"
@@ -61,6 +62,7 @@ export const NOTIFICATION_TYPES = {
   payment_pending: paymentPendingType,
   bank_transfer: bankTransferType,
   new_order_admin: newOrderAdminType,
+  order_cancelled_admin: orderCancelledAdminType,
   return_requested_admin: returnRequestedAdminType,
   transfer_waiting_admin: transferWaitingAdminType,
   password_reset: passwordResetType,

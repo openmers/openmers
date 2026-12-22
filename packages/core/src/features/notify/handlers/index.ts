@@ -16,7 +16,7 @@ import { createDeliveryHandler, type DeliveryOptions } from "./delivery"
 import type { SiteUrls } from "./links"
 import { createLowStockAdminHandler } from "./lowStockAdmin"
 import { createNewOrderAdminHandler } from "./newOrderAdmin"
-import { orderCancelledHandler } from "./orderCancelled"
+import { createOrderCancelledFanout } from "./orderCancelledAdmin"
 import { orderDeliveredHandler } from "./orderDelivered"
 import { NOTIFY_SEND_TOPIC, orderPlacedHandler } from "./orderPlaced"
 import { orderShippedHandler } from "./orderShipped"
@@ -49,7 +49,7 @@ export function createNotifyHandlers(options: DeliveryOptions = {}): JobHandlers
   const deliver = createDeliveryHandler(options)
   return defineHandlers({
     "order.placed": createOrderPlacedFanout(urls),
-    "order.cancelled": orderCancelledHandler,
+    "order.cancelled": createOrderCancelledFanout(urls),
     "fulfillment.shipped": orderShippedHandler,
     "fulfillment.delivered": orderDeliveredHandler,
     [TRANSFER_WAITING_EVENT]: createTransferWaitingAdminHandler(urls),

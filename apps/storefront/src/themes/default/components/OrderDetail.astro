@@ -40,7 +40,7 @@ const { t } = Astro.locals
 
 <dl class="mb-8 grid grid-cols-2 gap-3 rounded-lg border border-border p-4 text-sm md:grid-cols-4">
   <div><dt class="text-muted-foreground">{t("State")}</dt><dd>{t(orderStateLabel(state))}</dd></div>
-  <div><dt class="text-muted-foreground">{t("Payment")}</dt><dd>{t(paymentStatusLabel(paymentStatus))}</dd></div>
+  <div><dt class="text-muted-foreground">{t("Payment")}</dt><dd>{t(paymentStatusLabel(paymentStatus, state))}</dd></div>
   <div><dt class="text-muted-foreground">{t("Fulfillment")}</dt><dd>{t(fulfillmentStatusLabel(fulfillmentStatus))}</dd></div>
   <div><dt class="text-muted-foreground">{t("Total")}</dt><dd>{totals.totalText}</dd></div>
 </dl>

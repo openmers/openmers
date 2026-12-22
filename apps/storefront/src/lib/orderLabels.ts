@@ -42,7 +42,11 @@ function label(map: Record<string, string>, value: string): string {
 }
 
 export const orderStateLabel = (state: string) => label(ORDER_STATE_LABELS, state)
-export const paymentStatusLabel = (status: string) => label(PAYMENT_STATUS_LABELS, status)
+/** Nothing is awaited any more once an unpaid order is cancelled. */
+export const paymentStatusLabel = (status: string, orderState?: string) =>
+  orderState === "cancelled" && status === "awaiting"
+    ? "Not paid"
+    : label(PAYMENT_STATUS_LABELS, status)
 export const fulfillmentStatusLabel = (status: string) => label(FULFILLMENT_STATUS_LABELS, status)
 export const paymentStateLabel = (state: string) => label(PAYMENT_STATE_LABELS, state)
 export const shipmentStateLabel = (state: string) => label(SHIPMENT_STATE_LABELS, state)

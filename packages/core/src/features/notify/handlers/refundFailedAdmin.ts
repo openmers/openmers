@@ -5,9 +5,8 @@ import { and, eq } from "drizzle-orm"
 import type { JobHandler } from "../../../jobs/types"
 import { buildRefundSettledData } from "../types"
 import { adminLink, type SiteUrls } from "./links"
-import { resolveChannel } from "./message"
-import { superAdminEmails } from "./newOrderAdmin"
-import { buildNotifyStatements, customerName, loadOrderRecipient } from "./shared"
+import { notifyOwners } from "./notifyOwners"
+import { customerName, loadOrderRecipient } from "./shared"
 
 export const createRefundFailedAdminHandler =
   (urls: SiteUrls): JobHandler =>
@@ -25,28 +24,16 @@ export const createRefundFailedAdminHandler =
       .limit(1)
     if (!refund) return
 
-    // The merchant reads it: the shop's language, not the buyer's.
-    const lang = (await resolveChannel(p, order.channelId))?.lang ?? "en"
-    const data = {
-      ...buildRefundSettledData(
-        { number: order.number, customerName: customerName(customer), ...refund },
-        lang,
-      ),
-      link: await adminLink(p, urls, order.channelId, `/admin/orders/${orderPublicId}`),
-    }
-    const emails = await superAdminEmails(p, order.channelId)
-    const statements = await Promise.all(
-      emails.map((recipient) =>
-        buildNotifyStatements(p, {
-          now: ctx.now,
-          sourcePublicId: job.publicId,
-          type: "refund_failed_admin",
-          salesChannelId: order.channelId,
+    await notifyOwners(ctx, {
+      sourcePublicId: job.publicId,
+      type: "refund_failed_admin",
+      channelId: order.channelId,
+      build: async (lang) => ({
+        ...buildRefundSettledData(
+          { number: order.number, customerName: customerName(customer), ...refund },
           lang,
-          recipient,
-          data,
-        }),
-      ),
-    )
-    if (statements.length > 0) await p.atomic(statements.flat())
+        ),
+        link: await adminLink(p, urls, order.channelId, `/admin/orders/${orderPublicId}`),
+      }),
+    })
   }

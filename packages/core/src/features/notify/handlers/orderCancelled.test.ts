@@ -9,6 +9,7 @@ import {
   NOW,
   notifyCount,
   notifyJob,
+  notifyRecipients,
   one,
 } from "../__testing__/notifyHarness"
 import { createDeliveryHandler } from "./delivery"
@@ -76,5 +77,25 @@ describeOnTargets("order_cancelled", (getDb) => {
       now: NOW,
     })
     expect(notifyCount(db, "order_cancelled")).toBe(0)
+  })
+
+  it("tells the owner about a buyer's cancellation, not about their own", async () => {
+    const { db, platform, ctx, orderPublicId } = base(getDb)
+    db.exec(`INSERT INTO admin_users (id, public_id, name, email, status, created_at, updated_at)
+        VALUES (90, 'adm_1', 'Owner', 'owner@example.com', 'active', 1, 1);
+      INSERT INTO roles (id, public_id, code, name, is_system, created_at, updated_at)
+        VALUES (90, 'role_super', 'SuperAdmin', 'SuperAdmin', 1, 1, 1);
+      INSERT INTO admin_role_assignments (admin_user_id, role_id, created_at) VALUES (90, 90, 1);`)
+    await cancel(ctx, orderPublicId)
+    const deliver = () =>
+      handlerFor(createNotifyHandlers(), "order.cancelled")(eventJob(db, "order.cancelled"), {
+        platform,
+        now: NOW,
+      })
+    await deliver()
+    expect(notifyRecipients(db, "order_cancelled_admin")).toEqual([])
+    db.exec(`UPDATE order_events SET actor = '{"type":"customer","id":1}'`)
+    await deliver()
+    expect(notifyRecipients(db, "order_cancelled_admin")).toEqual(["owner@example.com"])
   })
 })

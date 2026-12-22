@@ -60,8 +60,8 @@ describe("admin notifications", () => {
     const cookie = await setupAndLogin(h)
     const list = await body<ListBody>(await client(h, cookie).list.$post({ json: {} }))
     expect(list.emailConfigured).toBe(false)
-    expect(list.items).toHaveLength(52)
-    expect(list.items.filter((row) => row.channel === "email")).toHaveLength(52)
+    expect(list.items).toHaveLength(54)
+    expect(list.items.filter((row) => row.channel === "email")).toHaveLength(54)
     expect(list.items.find((row) => row.type === "order_cancelled" && row.lang === "en")).toEqual({
       type: "order_cancelled",
       lang: "en",
