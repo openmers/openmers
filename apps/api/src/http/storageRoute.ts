@@ -48,10 +48,9 @@ export function mountStorage(app: Hono<AppEnv>, storage: ServedStorage, now: () 
     const max = key.startsWith("private/") ? PRIVATE_ADMIN_UPLOADS.maxBytes : ADMIN_UPLOADS.maxBytes
     const length = Number(c.req.header("content-length"))
     if (!Number.isSafeInteger(length) || length > max) return apiError(c, 413, "INVALID_INPUT")
-    // shortcut: buffered in memory (a Worker has 128 MB); large files on Workers want the S3 keys
-    const body = new Uint8Array(await c.req.arrayBuffer())
-    if (body.byteLength > max) return apiError(c, 413, "INVALID_INPUT")
-    await storage.put(key, body)
+    // Streamed: a 100 MB file must not sit in a Worker's 128 MB. HTTP itself holds the body to its
+    // content-length, and R2 needs the untouched request body to know that length.
+    await storage.put(key, c.req.raw.body ?? new Uint8Array())
     return c.body(null, 200)
   })
 }

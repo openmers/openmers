@@ -2,6 +2,7 @@ import { createReadStream } from "node:fs"
 import { mkdir, rename, rm, stat, writeFile } from "node:fs/promises"
 import { dirname, join } from "node:path"
 import { Readable } from "node:stream"
+import type { ReadableStream as NodeReadableStream } from "node:stream/web"
 import type { StorageBody } from "@openmers/core"
 import { isSafeKey, type ServedStorage, storageLinks, typeOfKey } from "../storageLinks"
 
@@ -14,11 +15,9 @@ export type LocalStorageOptions = {
   secret: string
 }
 
-async function toBuffer(body: StorageBody): Promise<Uint8Array> {
-  if (typeof body === "string") return Buffer.from(body)
-  if (body instanceof ArrayBuffer) return new Uint8Array(body)
-  if (body instanceof Uint8Array) return body
-  return new Uint8Array(await new Response(body).arrayBuffer())
+function toWritable(body: StorageBody) {
+  if (body instanceof ReadableStream) return Readable.fromWeb(body as NodeReadableStream)
+  return body instanceof ArrayBuffer ? new Uint8Array(body) : body
 }
 
 /** Local disk driver (development and small VPS; 12-medya `local`). Node only. */
@@ -38,9 +37,14 @@ export function localStorage(opts: LocalStorageOptions): ServedStorage {
       const path = pathOf(key)
       await mkdir(dirname(path), { recursive: true })
       // temp + rename: a reader never sees a half-written file
-      const tmp = `${path}.${process.pid}.${Date.now()}.tmp`
-      await writeFile(tmp, await toBuffer(body))
-      await rename(tmp, path)
+      const tmp = `${path}.${crypto.randomUUID()}.tmp`
+      try {
+        await writeFile(tmp, toWritable(body))
+        await rename(tmp, path)
+      } catch (error) {
+        await rm(tmp, { force: true })
+        throw error
+      }
     },
     async get(key) {
       const m = await meta(key)
