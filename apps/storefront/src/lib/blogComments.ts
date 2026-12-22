@@ -1,7 +1,7 @@
 import { RpcError } from "@openmers/contract/client"
 import { createShopApi, getChannelInfo, type ShopClient } from "./api"
 import { buildPath, parsePath } from "./routes"
-import { formatUtcDate } from "./utcDate"
+import { formatShopDate } from "./shopDate"
 import { copyResponseCookies, type VisitorContext, visitorFrom } from "./visitor"
 
 const DISABLED = "APP_DISABLED"
@@ -22,7 +22,7 @@ const NOTICES: Record<string, string> = {
 }
 
 function formatDate(ms: number, lang: string): string {
-  return formatUtcDate(lang, { dateStyle: "medium" }, ms)
+  return formatShopDate(lang, { dateStyle: "medium" }, ms)
 }
 
 /** Approved comments when enabled; null when the channel has comments turned off. */

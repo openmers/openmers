@@ -6,6 +6,7 @@ import { adminInviteType } from "./admin_invite"
 import { adminPasswordResetType } from "./admin_password_reset"
 import { alertAdminType } from "./alert_admin"
 import { backInStockType } from "./back_in_stock"
+import { bankTransferType } from "./bank_transfer"
 import { blogCommentAdminType } from "./blog_comment_admin"
 import { cartReminderType } from "./cart_reminder"
 import { companyApprovedType } from "./company_approved"
@@ -23,6 +24,7 @@ import { refundFailedAdminType } from "./refund_failed_admin"
 import { refundSettledType } from "./refund_settled"
 import { returnApprovedType } from "./return_approved"
 import { returnRejectedType } from "./return_rejected"
+import { returnRequestedAdminType } from "./return_requested_admin"
 import { reviewPendingAdminType } from "./review_pending_admin"
 import { verificationEmailType } from "./verification_email"
 
@@ -56,7 +58,9 @@ export const NOTIFICATION_TYPES = {
   return_approved: returnApprovedType,
   return_rejected: returnRejectedType,
   payment_pending: paymentPendingType,
+  bank_transfer: bankTransferType,
   new_order_admin: newOrderAdminType,
+  return_requested_admin: returnRequestedAdminType,
   password_reset: passwordResetType,
   verification_email: verificationEmailType,
   refund_settled: refundSettledType,

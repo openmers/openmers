@@ -7,11 +7,11 @@ import {
   runRequestDeletion,
   runResendVerification,
   runReset,
-  runSignIn,
   runSignOut,
   runSignUp,
   runVerify,
 } from "./account"
+import { runSignIn } from "./accountSignIn"
 import type { ShopClient } from "./api"
 
 const EN = { lang: "en", defaultLang: "en" }
@@ -80,13 +80,24 @@ describe("runSignUp", () => {
 })
 
 describe("runSignIn", () => {
-  it("goes to the account overview on success without a next parameter", async () => {
+  it("goes to the account overview on success", async () => {
     const { client, auth } = fakeClient()
     expect(await runSignIn(form({ email: "a@example.com", password: "secret" }), client, EN)).toBe(
       "/account",
     )
     // Passwords are passed verbatim, not trimmed.
     expect(auth.signIn).toHaveBeenCalledWith({ email: "a@example.com", password: "secret" })
+  })
+
+  it("goes back to the page that asked for the sign-in, and keeps it after a wrong password", async () => {
+    const { client, auth } = fakeClient()
+    const login = { email: "a@example.com", password: "secret", next: "/checkout" }
+    expect(await runSignIn(form(login), client, EN)).toBe("/checkout")
+    expect(await runSignIn(form({ ...login, next: "//evil.example" }), client, EN)).toBe("/account")
+    auth.signIn.mockRejectedValue(new Error("401"))
+    expect(await runSignIn(form(login), client, EN)).toBe(
+      `/account/sign-in?error=${ACCOUNT_ERROR.signInFailed}&next=%2Fcheckout`,
+    )
   })
 
   it("returns one generic failure for a wrong login or empty fields", async () => {

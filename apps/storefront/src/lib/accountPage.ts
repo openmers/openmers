@@ -8,7 +8,6 @@ import {
   runRequestDeletion,
   runResendVerification,
   runReset,
-  runSignIn,
   runSignOut,
   runSignUp,
   runVerify,
@@ -24,6 +23,7 @@ import {
   accountPath,
   resolveAccountRoute,
 } from "./accountRoutes"
+import { runSignIn } from "./accountSignIn"
 import {
   type AccountProps,
   accountErrorMessage,
@@ -33,6 +33,7 @@ import {
   toCustomerModel,
 } from "./accountView"
 import { createShopApi, getChannelInfo } from "./api"
+import { safeNextPath } from "./nextPath"
 import { formatPrice } from "./present"
 import { copyResponseCookies, type VisitorContext, visitorFrom } from "./visitor"
 import { loadFavourites } from "./wishlist"
@@ -204,6 +205,7 @@ export async function handleAccountPage(
       accountErrorMessage(Astro.url.searchParams.get("error")) ??
       (TOKEN_PAGES.has(kind) && !token ? accountErrorMessage("missing_token") : null),
     token,
+    next: kind === "signIn" ? safeNextPath(Astro.url.searchParams.get("next")) : null,
     customer: null,
     favourites: null,
     deletionRequestedAt: null,

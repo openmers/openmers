@@ -148,6 +148,14 @@ describeOnTargets("cancelOrder write-time fulfillment guard", (getDb) => {
 })
 
 describeOnTargets("cancelOrder after a cancelled shipment", (getDb) => {
+  it("says so when part of the order is already on a shipment", async () => {
+    const s = await setup(getDb)
+    s.run("UPDATE orders SET fulfillment_status = 'partially_fulfilled' WHERE id = ?", s.order)
+    await expect(
+      cancelOrder(s.ctx, { orderPublicId: "ord_st", methodOf: () => undefined }),
+    ).rejects.toMatchObject({ code: "INVALID_TRANSITION" })
+  })
+
   it("releases the reservation once and leaves other reservations alone", async () => {
     const s = await setup(getDb)
     s.run("UPDATE orders SET payment_status = 'paid' WHERE id = ?", s.order)

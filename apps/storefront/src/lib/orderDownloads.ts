@@ -2,7 +2,7 @@ import { RpcError } from "@openmers/contract/client"
 import type { ShopClient } from "./api"
 import { t } from "./i18n"
 import { ownValue } from "./ownValue"
-import { formatUtcDate } from "./utcDate"
+import { formatShopDate } from "./shopDate"
 
 // Digital downloads block of the order pages. The page lists entitlements only; a download is a
 // form POST that the server answers with a 303 to the short-lived signed link, so no signed URL is
@@ -43,7 +43,7 @@ export function toDownloadModels(
         ? t("Download limit reached")
         : t("{count} downloads left · available until {date}", {
             count: item.remaining,
-            date: formatUtcDate(lang, options, item.expiresAt),
+            date: formatShopDate(lang, options, item.expiresAt),
           })
     return { id: item.id, label: item.label, note, available: !expired && item.remaining > 0 }
   })

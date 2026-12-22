@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { formatUtcDate } from "./utcDate"
+import { requestTimezone } from "./requestHost"
+import { formatShopDate } from "./shopDate"
 
 const timestamp = Date.UTC(2026, 0, 15, 23, 30)
 
@@ -13,9 +14,16 @@ const fullUtc = {
   timeZoneName: "short",
 } as const
 
-describe("formatUtcDate", () => {
+describe("formatShopDate", () => {
+  it("uses the shop's time zone inside a page request", () => {
+    const lateEvening = Date.UTC(2026, 11, 21, 22, 30)
+    const format = () => formatShopDate("en-US", { dateStyle: "medium" }, lateEvening)
+    expect(format()).toBe("Dec 21, 2026")
+    expect(requestTimezone.run("Europe/Istanbul", format)).toBe("Dec 22, 2026")
+  })
+
   it("formats the timestamp in UTC", () => {
-    const out = formatUtcDate("en-US", fullUtc, timestamp)
+    const out = formatShopDate("en-US", fullUtc, timestamp)
     expect(out).toContain("23:30")
     expect(out).toContain("UTC")
     expect(out).toBe(
@@ -24,7 +32,7 @@ describe("formatUtcDate", () => {
   })
 
   it("falls back to en-US for an invalid locale", () => {
-    const expected = formatUtcDate("en-US", fullUtc, timestamp)
-    expect(formatUtcDate("not a locale!!", fullUtc, timestamp)).toBe(expected)
+    const expected = formatShopDate("en-US", fullUtc, timestamp)
+    expect(formatShopDate("not a locale!!", fullUtc, timestamp)).toBe(expected)
   })
 })

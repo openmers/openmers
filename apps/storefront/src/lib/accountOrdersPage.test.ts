@@ -80,7 +80,9 @@ describe("handleAccountOrders", () => {
     const result = await handleAccountOrders(context({ lang: "tr" }))
     if (!("response" in result)) throw new Error("expected redirect")
     expect(result.response.status).toBe(302)
-    expect(result.response.headers.get("location")).toBe("/tr/account/sign-in")
+    expect(result.response.headers.get("location")).toBe(
+      "/tr/account/sign-in?next=%2Faccount%2Forders",
+    )
     expect(result.response.headers.get("cache-control")).toBe("no-store")
 
     api.orders.list.mockRejectedValueOnce(new RpcError("INTERNAL"))
@@ -106,8 +108,10 @@ describe("handleAccountOrder", () => {
 
   it("sends an unauthenticated visitor to sign-in", async () => {
     api.orders.get.mockRejectedValueOnce(new RpcError("UNAUTHENTICATED"))
-    const result = await handleAccountOrder(context({ id: "ord_1" }))
+    const result = await handleAccountOrder(context({ id: "ord_1", path: "/account/orders/ord_1" }))
     if (!("response" in result)) throw new Error("expected redirect")
-    expect(result.response.headers.get("location")).toBe("/account/sign-in")
+    expect(result.response.headers.get("location")).toBe(
+      "/account/sign-in?next=%2Faccount%2Forders%2Ford_1",
+    )
   })
 })

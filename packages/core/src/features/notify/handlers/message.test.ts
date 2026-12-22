@@ -1,7 +1,7 @@
 import { describeOnTargets } from "@openmers/test-utils"
 import { expect, it } from "vitest"
 import { base, NOW, run } from "../__testing__/notifyHarness"
-import { renderMessage } from "./message"
+import { namedSender, renderMessage } from "./message"
 
 describeOnTargets("renderMessage stored body", (getDb) => {
   it("derives the text part from a custom body, keeps links readable and appends the footer", async () => {
@@ -41,4 +41,13 @@ describeOnTargets("renderMessage stored body", (getDb) => {
     })
     expect(rendered.subject).toBe("Your order ORD-9 Bcc: evil@example.test has been delivered")
   })
+})
+
+it("sends in the shop's name without letting the name break the header", () => {
+  expect(namedSender("shop@example.com", "Ada's Shirts")).toBe(`"Ada's Shirts" <shop@example.com>`)
+  expect(namedSender("shop@example.com", 'A"\r\nBcc: x@y.z')).toBe(
+    '"A Bcc: x@y.z" <shop@example.com>',
+  )
+  expect(namedSender("Sales <shop@example.com>", "Ada")).toBe("Sales <shop@example.com>")
+  expect(namedSender("shop@example.com", null)).toBe("shop@example.com")
 })

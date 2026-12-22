@@ -16,6 +16,7 @@ export type ChannelInfo = {
   langs: string[]
   markets?: { id: string; name: string; currency: string; lang: string }[]
   checkoutFields?: CheckoutFields
+  timezone?: string
   themeVars?: Record<string, string>
 }
 

@@ -2,11 +2,11 @@
 // enqueue one `notify` row per recipient and channel. An order whose manual payment is still due
 // sends `payment_pending` instead of `order_placed`, so the customer reads one consistent e-mail.
 // No e-mail on the order means there is nobody to notify, so the job succeeds without writing.
-import { orderLines } from "@openmers/db"
+import { checkoutReservations, orderLines, orders, paymentMethods } from "@openmers/db"
 import { eq } from "drizzle-orm"
 import type { JobHandler } from "../../../jobs/types"
 import { buildOrderPlacedData, buildPaymentPendingData, toNotificationLang } from "../types"
-import { buildNotifyStatements, customerName, loadOrderRecipient } from "./shared"
+import { buildNotifyStatements, customerName, loadOrderRecipient, orderLinkData } from "./shared"
 
 export { NOTIFY_SEND_TOPIC, notificationPublicId } from "./shared"
 
@@ -19,29 +19,11 @@ export const orderPlacedHandler: JobHandler = async (job, ctx) => {
   const { order, customer, email } = loaded
 
   const lang = toNotificationLang(order.lang)
-  const name = customerName(customer)
   // An unpaid manual order (e.g. cash on delivery) is not a plain confirmation yet.
   const pendingPayment = order.paymentStatus === "awaiting"
   const type = pendingPayment ? "payment_pending" : "order_placed"
-  // A guest has no account page; delivery turns the order id into a tokenized link at send time.
-  const guestOrder = customer.userId === null ? { order: orderPublicId } : {}
-
-  let data: unknown
-  if (pendingPayment) {
-    data = {
-      ...buildPaymentPendingData(
-        {
-          number: order.number,
-          customerName: name,
-          currency: order.currency,
-          amountDue: order.totalGross,
-        },
-        lang,
-      ),
-      ...guestOrder,
-    }
-  } else {
-    const lines = await p.db
+  const [lines, [details]] = await Promise.all([
+    p.db
       .select({
         name: orderLines.name,
         quantity: orderLines.quantity,
@@ -49,24 +31,18 @@ export const orderPlacedHandler: JobHandler = async (job, ctx) => {
         personalization: orderLines.personalization,
       })
       .from(orderLines)
-      .where(eq(orderLines.orderId, order.id))
-    data = {
-      ...buildOrderPlacedData(
-        {
-          number: order.number,
-          currency: order.currency,
-          shippingTotal: order.shippingTotal,
-          totalGross: order.totalGross,
-          taxTotal: order.taxTotal,
-          discountTotal: order.discountTotal,
-          paymentTermsDays: order.paymentTermsDays,
-          customerName: name,
-          lines,
-        },
-        lang,
-      ),
-      ...guestOrder,
-    }
+      .where(eq(orderLines.orderId, order.id)),
+    p.db
+      .select({ shippingAddress: orders.shippingAddress, paymentMethod: paymentMethods.name })
+      .from(orders)
+      .leftJoin(checkoutReservations, eq(checkoutReservations.id, orders.reservationId))
+      .leftJoin(paymentMethods, eq(paymentMethods.id, checkoutReservations.paymentMethodId))
+      .where(eq(orders.id, order.id)),
+  ])
+  const build = pendingPayment ? buildPaymentPendingData : buildOrderPlacedData
+  const data = {
+    ...build({ ...order, ...details, customerName: customerName(customer), lines }, lang),
+    ...orderLinkData(customer, orderPublicId),
   }
 
   const statements = await buildNotifyStatements(p, {

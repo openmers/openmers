@@ -10,6 +10,8 @@ const { t } = Astro.locals
   <h2 class="txt-compact-large-plus">{t("Complete your bank transfer")}</h2>
   <p class="mt-2 text-sm text-muted-foreground">
     {t("Your order is reserved. Use the reference below so we can match the payment.")}
+    {" "}
+    {t("We have also e-mailed you these details.")}
   </p>
   <dl class="mt-6 flex flex-col gap-2 text-sm">
     {instructions.bankName && (

@@ -11,3 +11,6 @@ export const requestClient = new AsyncLocalStorage<ShopVisitor>()
 
 /** Selected market of the visitor (cookie-backed): currency applied to every API call. */
 export const requestMarket = new AsyncLocalStorage<{ currency: string; lang: string } | undefined>()
+
+/** The shop's IANA time zone; every date on a page is shown in it. */
+export const requestTimezone = new AsyncLocalStorage<string>()

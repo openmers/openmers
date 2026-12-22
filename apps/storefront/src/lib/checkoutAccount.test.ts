@@ -44,7 +44,11 @@ describe("fillFromAccount", () => {
     list.mockRejectedValue(new RpcError("UNAUTHENTICATED"))
     me.mockRejectedValue(new RpcError("UNAUTHENTICATED"))
     const checkout = model()
-    expect(await fillFromAccount(api, checkout, null)).toEqual({ filled: false, options: [] })
+    expect(await fillFromAccount(api, checkout, null)).toEqual({
+      filled: false,
+      options: [],
+      guest: true,
+    })
     expect(checkout.email).toBe("")
   })
 

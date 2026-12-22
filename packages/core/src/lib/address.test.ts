@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { addressFields } from "./address"
+import { addressFields, addressTextLines } from "./address"
 
 const base = { addressLine1: "Main St 1", city: "Istanbul", country: "TR" }
 const ok = (patch: Record<string, unknown>) =>
@@ -26,5 +26,15 @@ describe("addressFields", () => {
   it("rejects a 51-character label", () => {
     expect(ok({ label: "x".repeat(50) })).toBe(true)
     expect(ok({ label: "x".repeat(51) })).toBe(false)
+  })
+})
+
+describe("addressTextLines", () => {
+  it("prints the known fields and names the country in the asked language", () => {
+    const address = { firstName: "Ada", addressLine1: "Main 1", city: "Bonn", country: "DE", x: 1 }
+    expect(addressTextLines(address)).toEqual(["Ada", "Main 1", "Bonn", "DE"])
+    expect(addressTextLines(address, "tr").at(-1)).toBe("Almanya")
+    expect(addressTextLines({ country: "Germany" }, "tr")).toEqual(["Germany"])
+    expect(addressTextLines(null, "tr")).toEqual([])
   })
 })

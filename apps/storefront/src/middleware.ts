@@ -6,7 +6,7 @@ import { primaryLocation } from "./lib/domainRedirect"
 import { errorAnswer } from "./lib/errorAnswer"
 import { pageLang, requestTranslator, translator } from "./lib/i18n"
 import { localPath, marketCookieHeader, pathInMarket, resolveMarket } from "./lib/market"
-import { requestClient, requestHost, requestMarket } from "./lib/requestHost"
+import { requestClient, requestHost, requestMarket, requestTimezone } from "./lib/requestHost"
 import { applyBaseSecurityHeaders } from "./lib/securityHeader"
 import { visitorFrom } from "./lib/visitor"
 
@@ -52,7 +52,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
             context.locals.lang = lang
             context.locals.defaultLang = info?.defaultLang ?? lang
             context.locals.t = translator(lang)
-            return requestTranslator.run(context.locals.t, () => next())
+            return requestTimezone.run(info?.timezone ?? "UTC", () =>
+              requestTranslator.run(context.locals.t, () => next()),
+            )
           },
         )
       }),

@@ -1,7 +1,7 @@
 import type { AccountCreditEntry } from "./accountCredit"
 import type { AccountKind } from "./accountRoutes"
 import { ownValue } from "./ownValue"
-import { formatUtcDate } from "./utcDate"
+import { formatShopDate } from "./shopDate"
 import type { FavouriteModel } from "./wishlist"
 
 // Presentation model for the account pages. Templates only print strings; unknown query codes map to
@@ -36,6 +36,8 @@ export type AccountProps = {
   errorMessage: string | null
   /** Only rendered on the reset and verify pages (a hidden form field). */
   token: string
+  /** Page to go back to after signing in. */
+  next: string | null
   customer: AccountCustomerModel | null
   /** Saved favourites; `null` when the app is off, so the section is hidden. */
   favourites: FavouriteModel[] | null
@@ -99,9 +101,9 @@ export function accountErrorMessage(code: string | null): string | null {
   return ownValue(ERROR_MESSAGES, code) ?? null
 }
 
-/** Dates render in the page language, always in UTC (server-side rendering has no visitor zone). */
+/** Dates render in the page language, always in the shop's time zone (server-side rendering has no visitor zone). */
 export function formatDeletionDate(ms: number, lang: string): string {
-  return formatUtcDate(lang, { dateStyle: "medium" }, ms)
+  return formatShopDate(lang, { dateStyle: "medium" }, ms)
 }
 
 /** Profile from `shop.account.me` → the overview model; the name falls back to the e-mail. */

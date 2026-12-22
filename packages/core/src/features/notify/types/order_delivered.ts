@@ -15,6 +15,10 @@ export const orderDeliveredDataSchema = z.object({
       personalization: z.array(z.object({ label: z.string(), value: z.string() })).default([]),
     }),
   ),
+  /** Order id, turned into `url` at send time (see `orderLink.ts`). */
+  order: z.string().optional(),
+  accountOrder: z.string().optional(),
+  url: z.string().optional(),
 })
 
 export type OrderDeliveredData = z.infer<typeof orderDeliveredDataSchema>
@@ -49,12 +53,14 @@ const en = {
     "<ul>{{#each lines}}<li>{{ name }} &times; {{ quantity }}" +
     "{{#each personalization}}<br><small>{{ label }}: {{ value }}</small>{{/each}}</li>" +
     "{{/each}}</ul>" +
-    "<p>We hope you enjoy it.</p>",
+    "<p>We hope you enjoy it.</p>" +
+    '{{#if url}}<p><a href="{{ url }}">View your order or request a return</a></p>{{/if}}',
   text:
     "Hi {{ customerName }},\n\n" +
     "Your order {{ number }} has been delivered.\n" +
     "{{#each lines}}- {{ name }} x {{ quantity }}" +
-    "{{#each personalization}}\n  {{ label }}: {{ value }}{{/each}}\n{{/each}}",
+    "{{#each personalization}}\n  {{ label }}: {{ value }}{{/each}}\n{{/each}}" +
+    "{{#if url}}\nView your order or request a return: {{ url }}\n{{/if}}",
 }
 
 const tr = {
@@ -65,12 +71,14 @@ const tr = {
     "<ul>{{#each lines}}<li>{{ name }} &times; {{ quantity }}" +
     "{{#each personalization}}<br><small>{{ label }}: {{ value }}</small>{{/each}}</li>" +
     "{{/each}}</ul>" +
-    "<p>İyi günlerde kullanmanızı dileriz.</p>",
+    "<p>İyi günlerde kullanmanızı dileriz.</p>" +
+    '{{#if url}}<p><a href="{{ url }}">Siparişinizi görüntüleyin ya da iade isteyin</a></p>{{/if}}',
   text:
     "Merhaba {{ customerName }},\n\n" +
     "{{ number }} numaralı siparişiniz teslim edildi.\n" +
     "{{#each lines}}- {{ name }} x {{ quantity }}" +
-    "{{#each personalization}}\n  {{ label }}: {{ value }}{{/each}}\n{{/each}}",
+    "{{#each personalization}}\n  {{ label }}: {{ value }}{{/each}}\n{{/each}}" +
+    "{{#if url}}\nSiparişinizi görüntüleyin ya da iade isteyin: {{ url }}\n{{/if}}",
 }
 
 /** Data used by admin previews and test sends; satisfies `orderDeliveredDataSchema`. */

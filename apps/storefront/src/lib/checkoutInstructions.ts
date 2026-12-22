@@ -1,5 +1,5 @@
 import { formatPrice } from "./present"
-import { formatUtcDate } from "./utcDate"
+import { formatShopDate } from "./shopDate"
 
 export type InstructionsModel = {
   bankName: string | null
@@ -25,7 +25,7 @@ export function toInstructionsModel(raw: Record<string, unknown>, lang: string):
     amountText: amount !== null && currency ? formatPrice(amount, currency, lang) : null,
     expiresText:
       expiresAt !== null
-        ? formatUtcDate(lang, { dateStyle: "medium", timeStyle: "short" }, expiresAt)
+        ? formatShopDate(lang, { dateStyle: "medium", timeStyle: "short" }, expiresAt)
         : null,
   }
 }

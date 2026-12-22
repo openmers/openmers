@@ -18,6 +18,8 @@ function order(overrides: Record<string, unknown> = {}) {
     discountTotal: 100,
     shippingTotal: 600,
     paymentTermsDays: null,
+    shippingAddress: null,
+    paymentMethod: null,
     stockException: false,
     lines: [],
     payments: [] as {

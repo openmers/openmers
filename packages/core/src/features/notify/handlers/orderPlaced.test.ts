@@ -25,6 +25,18 @@ describeOnTargets("order.placed notifications", (getDb) => {
     await handlerFor(handlers, "order.placed")(job, { platform, now: NOW })
     await handlerFor(handlers, "order.placed")(job, { platform, now: NOW })
     expect(notifyCount(db, "payment_pending")).toBe(1)
+    // it lists the order like the confirmation does
+    const payload = JSON.parse(
+      String(
+        db
+          .prepare("SELECT payload FROM outbox WHERE payload LIKE '%payment_pending%'")
+          .pluck()
+          .get(),
+      ),
+    )
+    expect(payload.data.lines).toHaveLength(1)
+    expect(payload.data.amount).toBe(payload.data.total)
+    expect(payload.data.paymentMethod).toBeTruthy()
     expect(notifyCount(db, "order_placed")).toBe(0)
   })
 

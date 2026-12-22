@@ -106,6 +106,8 @@ export const shopCatalog = {
         z.object({ id: z.string(), name: z.string(), currency: z.string(), lang: z.string() }),
       ),
       checkoutFields: checkoutFieldsSchema,
+      /** IANA time zone the shop shows dates in. */
+      timezone: z.string(),
       themeVars: z.record(z.string(), z.string()).optional(),
     }),
   ),

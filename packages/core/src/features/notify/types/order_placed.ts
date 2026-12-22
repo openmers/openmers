@@ -2,7 +2,9 @@
 // late e-mail still shows the amount that was actually charged. Money is formatted once, at snapshot
 // time, because the template language has no formatting helpers.
 import { z } from "zod"
+import { addressTextLines } from "../../../lib/address"
 import { formatPrice } from "../../../lib/money"
+import { orderSummaryTemplates } from "./orderSummary"
 import { personalizationRows } from "./personalization"
 import type { NotificationLang, NotificationTypeDefinition } from "./registry"
 
@@ -27,8 +29,14 @@ export const orderPlacedDataSchema = z.object({
       personalization: z.array(z.object({ label: z.string(), value: z.string() })).default([]),
     }),
   ),
+  /** Name of the payment method the buyer chose. */
+  paymentMethod: z.string().optional(),
+  /** Delivery address as printed lines; omitted when nothing ships. */
+  address: z.array(z.object({ line: z.string() })).optional(),
   /** Guest order id; delivery signs it into `url`, never stored with the token. */
   order: z.string().optional(),
+  /** The same id for a buyer with an account: `url` is then their own order page. */
+  accountOrder: z.string().optional(),
   url: z.string().optional(),
 })
 
@@ -43,6 +51,8 @@ export type OrderPlacedSource = {
   discountTotal?: number | null
   paymentTermsDays?: number | null
   customerName: string
+  paymentMethod?: string | null
+  shippingAddress?: Record<string, unknown> | null
   lines: readonly {
     name: string
     quantity: number
@@ -60,6 +70,7 @@ export function buildOrderPlacedData(
 ): OrderPlacedData {
   const locale = LOCALES[lang]
   const money = (minor: number) => formatPrice(minor, source.currency, locale)
+  const address = addressTextLines(source.shippingAddress ?? null, lang)
   const lineGross = source.lines.map((line) => line.unitPriceGross * line.quantity)
   return {
     number: source.number,
@@ -79,6 +90,8 @@ export function buildOrderPlacedData(
               : `Net ${source.paymentTermsDays} days`,
         }
       : {}),
+    ...(source.paymentMethod ? { paymentMethod: source.paymentMethod } : {}),
+    ...(address.length > 0 ? { address: address.map((line) => ({ line })) } : {}),
     lines: source.lines.map((line, index) => ({
       name: line.name,
       quantity: line.quantity,
@@ -93,27 +106,11 @@ const en = {
   html:
     "<p>Hi {{ customerName }},</p>" +
     "<p>Thanks for your order <strong>{{ number }}</strong>.</p>" +
-    "<ul>{{#each lines}}<li>{{ name }} &times; {{ quantity }} — {{ total }}" +
-    "{{#each personalization}}<br><small>{{ label }}: {{ value }}</small>{{/each}}</li>" +
-    "{{/each}}</ul>" +
-    "<p>Subtotal: {{ subtotal }}<br>" +
-    "Shipping: {{ shipping }}<br>" +
-    "<strong>Total: {{ total }}</strong>" +
-    "{{#if tax}}<br>Includes tax: {{ tax }}{{/if}}" +
-    "{{#if discount}}<br>Discount already applied: {{ discount }}{{/if}}</p>" +
-    "{{#if paymentTerms}}<p>Payment terms: {{ paymentTerms }}</p>{{/if}}" +
-    '{{#if url}}<p><a href="{{ url }}">View your order</a></p>{{/if}}',
+    orderSummaryTemplates.en.html,
   text:
     "Hi {{ customerName }},\n\n" +
     "Thanks for your order {{ number }}.\n" +
-    "{{#each lines}}- {{ name }} x {{ quantity }} - {{ total }}" +
-    "{{#each personalization}}\n  {{ label }}: {{ value }}{{/each}}\n{{/each}}" +
-    "\nSubtotal: {{ subtotal }}\n" +
-    "Shipping: {{ shipping }}\nTotal: {{ total }}\n" +
-    "{{#if tax}}Includes tax: {{ tax }}\n{{/if}}" +
-    "{{#if discount}}Discount already applied: {{ discount }}\n{{/if}}" +
-    "{{#if paymentTerms}}Payment terms: {{ paymentTerms }}\n{{/if}}" +
-    "{{#if url}}\nView your order: {{ url }}\n{{/if}}",
+    orderSummaryTemplates.en.text,
 }
 
 const tr = {
@@ -121,27 +118,11 @@ const tr = {
   html:
     "<p>Merhaba {{ customerName }},</p>" +
     "<p><strong>{{ number }}</strong> numaralı siparişiniz için teşekkürler.</p>" +
-    "<ul>{{#each lines}}<li>{{ name }} &times; {{ quantity }} — {{ total }}" +
-    "{{#each personalization}}<br><small>{{ label }}: {{ value }}</small>{{/each}}</li>" +
-    "{{/each}}</ul>" +
-    "<p>Ara toplam: {{ subtotal }}<br>" +
-    "Kargo: {{ shipping }}<br>" +
-    "<strong>Toplam: {{ total }}</strong>" +
-    "{{#if tax}}<br>Dahil olan vergi: {{ tax }}{{/if}}" +
-    "{{#if discount}}<br>Uygulanan indirim: {{ discount }}{{/if}}</p>" +
-    "{{#if paymentTerms}}<p>Ödeme koşulları: {{ paymentTerms }}</p>{{/if}}" +
-    '{{#if url}}<p><a href="{{ url }}">Siparişinizi görüntüleyin</a></p>{{/if}}',
+    orderSummaryTemplates.tr.html,
   text:
     "Merhaba {{ customerName }},\n\n" +
     "{{ number }} numaralı siparişiniz için teşekkürler.\n" +
-    "{{#each lines}}- {{ name }} x {{ quantity }} - {{ total }}" +
-    "{{#each personalization}}\n  {{ label }}: {{ value }}{{/each}}\n{{/each}}" +
-    "\nAra toplam: {{ subtotal }}\n" +
-    "Kargo: {{ shipping }}\nToplam: {{ total }}\n" +
-    "{{#if tax}}Dahil olan vergi: {{ tax }}\n{{/if}}" +
-    "{{#if discount}}Uygulanan indirim: {{ discount }}\n{{/if}}" +
-    "{{#if paymentTerms}}Ödeme koşulları: {{ paymentTerms }}\n{{/if}}" +
-    "{{#if url}}\nSiparişinizi görüntüleyin: {{ url }}\n{{/if}}",
+    orderSummaryTemplates.tr.text,
 }
 
 /** Data used by admin previews and test sends; satisfies `orderPlacedDataSchema`. */
@@ -160,6 +141,8 @@ export const orderPlacedSample: OrderPlacedData = {
       personalization: [{ label: "engraving", value: "Ada" }],
     },
   ],
+  paymentMethod: "Credit card",
+  address: [{ line: "Ada Lovelace" }, { line: "1 Sample Street" }, { line: "10115 Berlin" }],
   url: "https://example.com/order?token=otk_sample",
 }
 

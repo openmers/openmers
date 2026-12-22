@@ -1,3 +1,4 @@
+import { addressTextLines } from "../../../lib/address"
 import { escapeHtml } from "../../../lib/html"
 import { formatPrice } from "../../../lib/money"
 import type { OrderView } from "../../orders"
@@ -43,23 +44,9 @@ export function isoDate(epochMs: number, timeZone: string): string {
   return channelDay(epochMs, timeZone)
 }
 
-const ADDRESS_FIELDS = [
-  (a: Record<string, unknown>) => [a.firstName, a.lastName].filter(Boolean).join(" "),
-  (a: Record<string, unknown>) => a.company,
-  (a: Record<string, unknown>) => a.addressLine1,
-  (a: Record<string, unknown>) => a.addressLine2,
-  (a: Record<string, unknown>) =>
-    [a.postalCode, a.city, a.region, a.district].filter(Boolean).join(" "),
-  (a: Record<string, unknown>) => a.country,
-  (a: Record<string, unknown>) => a.phone,
-]
-
-/** Address snapshot → escaped lines; unknown or missing fields simply do not print. */
+/** Address snapshot → escaped lines. */
 export function addressLines(address: Record<string, unknown> | null): string {
-  if (!address) return ""
-  return ADDRESS_FIELDS.map((pick) => pick(address))
-    .map((value) => (typeof value === "string" ? value.trim() : ""))
-    .filter((line) => line.length > 0)
+  return addressTextLines(address)
     .map((line) => escapeHtml(line))
     .join("<br>")
 }

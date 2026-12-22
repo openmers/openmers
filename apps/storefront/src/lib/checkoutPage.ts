@@ -1,9 +1,10 @@
 import type { CheckoutFields } from "@openmers/contract"
 import { RpcError } from "@openmers/contract/client"
+import { accountPath } from "./accountRoutes"
 import { checkoutAddressFieldErrors } from "./addressFormErrors"
 import { type ChannelInfo, createShopApi, getChannelInfo } from "./api"
 import { type CheckoutActionContext, runCheckoutAction } from "./checkout"
-import { fillFromAccount, rememberFirstAddress } from "./checkoutAccount"
+import { type AccountFill, fillFromAccount, rememberFirstAddress } from "./checkoutAccount"
 import { readSubmittedForm } from "./checkoutForm"
 import { toInstructionsModel } from "./checkoutInstructions"
 import { type CheckoutKind, type CheckoutRoute, resolveCheckoutRoute } from "./checkoutRoutes"
@@ -15,6 +16,7 @@ import {
   DEFAULT_CHECKOUT_FIELDS,
   toCheckoutModel,
 } from "./checkoutView"
+import { signInTo } from "./nextPath"
 import { copyResponseCookies, type VisitorContext, visitorFrom } from "./visitor"
 
 // Shared request handling for the four checkout page files (root + language-prefixed). It returns a
@@ -106,6 +108,7 @@ async function handleCheckout(
           checkout: null,
           edit: null,
           savedAddresses: [],
+          signInPath: null,
           state: result.kind,
           instructions:
             result.kind === "pending" ? toInstructionsModel(result.instructions, route.lang) : null,
@@ -142,7 +145,7 @@ async function handleCheckout(
   const errorCode = formError?.code ?? Astro.url.searchParams.get("error")
   const fields: CheckoutFields = info.checkoutFields ?? DEFAULT_CHECKOUT_FIELDS
   const checkout = toCheckoutModel(data.cart, route.lang, companies, storeCredit, fields, company)
-  const account =
+  const account: AccountFill =
     checkout && !formError
       ? await fillFromAccount(api, checkout, Astro.url.searchParams.get("address"))
       : { filled: false, options: [] }
@@ -170,6 +173,9 @@ async function handleCheckout(
       // a form filled from the account is not saved on the cart yet
       edit: account.filled ? "address" : Astro.url.searchParams.get("edit"),
       savedAddresses: account.options,
+      signInPath: account.guest
+        ? signInTo(accountPath(route.lang, info.defaultLang, "signIn"), route.checkoutPath)
+        : null,
       state: "form",
       instructions: null,
       orderNumber: null,

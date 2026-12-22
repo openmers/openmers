@@ -16,6 +16,7 @@ import {
 } from "./accountRoutes"
 import { createShopApi, getChannelInfo } from "./api"
 import { t } from "./i18n"
+import { signInTo } from "./nextPath"
 import * as downloads from "./orderDownloads"
 import { returnErrorMessage, returnStatusMessage } from "./returnForm"
 import { buildPath } from "./routes"
@@ -123,7 +124,13 @@ export async function handleAccountOrders(
     }
   } catch (error) {
     if (isCode(error, UNAUTHENTICATED)) {
-      return { response: redirectWithCookies(visitor, signInFor(lang, defaultLang), 302) }
+      return {
+        response: redirectWithCookies(
+          visitor,
+          signInTo(signInFor(lang, defaultLang), Astro.url.pathname),
+          302,
+        ),
+      }
     }
     throw error
   }
@@ -221,7 +228,13 @@ export async function handleAccountOrder(
     return { view: "order", props }
   } catch (error) {
     if (isCode(error, UNAUTHENTICATED)) {
-      return { response: redirectWithCookies(visitor, signInFor(lang, defaultLang), 302) }
+      return {
+        response: redirectWithCookies(
+          visitor,
+          signInTo(signInFor(lang, defaultLang), Astro.url.pathname),
+          302,
+        ),
+      }
     }
     if (isCode(error, NOT_FOUND)) return missing(Astro, lang, defaultLang)
     throw error

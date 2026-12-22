@@ -15,6 +15,7 @@ type Props = {
   lang: string
   errors?: Record<string, string>
   saved: SavedAddressOption[]
+  signInPath: string | null
 }
 const {
   checkoutPath,
@@ -26,6 +27,7 @@ const {
   lang,
   errors = {},
   saved,
+  signInPath,
 } = Astro.props
 const { t } = Astro.locals
 
@@ -73,6 +75,16 @@ const shippingFields = visibleFields
 
 <section class="rounded-lg border border-border p-4">
   <h2 class="txt-compact-large-plus mb-4">{t("Contact and shipping address")}</h2>
+  {
+    signInPath && (
+      <a
+        href={signInPath}
+        class="mb-4 inline-block text-sm text-fg-interactive hover:text-fg-interactive-hover"
+      >
+        {t("Already have an account? Sign in")}
+      </a>
+    )
+  }
   {
     saved.length > 1 && (
       <nav aria-label={t("Your addresses")} class="mb-4 flex flex-wrap gap-2">

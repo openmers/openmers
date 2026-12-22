@@ -10,9 +10,9 @@ vi.mock("./api", () => ({
   createShopApi: () => api,
   getChannelInfo: async () => ({ code: "main", defaultLang: "en", langs: ["en", "tr"] }),
 }))
+vi.mock("./accountSignIn", () => ({ runSignIn: run.signIn }))
 vi.mock("./account", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./account")>()),
-  runSignIn: run.signIn,
   runReset: run.reset,
   runSignOut: run.signOut,
 }))

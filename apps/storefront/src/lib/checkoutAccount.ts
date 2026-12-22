@@ -1,3 +1,4 @@
+import { RpcError } from "@openmers/contract/client"
 import { parseAddressForm } from "./accountAddresses"
 import type { ShopClient } from "./api"
 import type { CheckoutAddressModel, CheckoutModel } from "./checkoutView"
@@ -8,6 +9,7 @@ import type { CheckoutAddressModel, CheckoutModel } from "./checkoutView"
 type SavedAddress = Awaited<ReturnType<ShopClient["account"]["addresses"]["list"]>>["items"][number]
 
 export type SavedAddressOption = { id: string; text: string }
+export type AccountFill = { filled: boolean; options: SavedAddressOption[]; guest?: boolean }
 
 function toModel(saved: SavedAddress, empty: CheckoutAddressModel): CheckoutAddressModel {
   const keys = Object.keys(empty) as (keyof CheckoutAddressModel)[]
@@ -26,7 +28,7 @@ export async function fillFromAccount(
   api: ShopClient,
   checkout: CheckoutModel,
   wanted: string | null,
-): Promise<{ filled: boolean; options: SavedAddressOption[] }> {
+): Promise<AccountFill> {
   try {
     const [{ items }, { customer }] = await Promise.all([
       api.account.addresses.list(),
@@ -50,8 +52,9 @@ export async function fillFromAccount(
       checkout.hasBillingAddress = true
     }
     return { filled: true, options }
-  } catch {
-    return { filled: false, options: [] }
+  } catch (error) {
+    const guest = error instanceof RpcError && error.code === "UNAUTHENTICATED"
+    return { filled: false, options: [], guest }
   }
 }
 

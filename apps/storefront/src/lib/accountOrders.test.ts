@@ -40,6 +40,8 @@ function orderView() {
     discountTotal: 100,
     shippingTotal: 600,
     paymentTermsDays: null,
+    shippingAddress: null,
+    paymentMethod: null,
     stockException: false,
     lines: [
       {
@@ -145,9 +147,7 @@ describe("detail model", () => {
 
   it("offers only lines that still have returnable units", () => {
     const model = toOrderDetailModel(orderView(), "en", "en")
-    const line = model.lines[0]
-    expect(line).toBeDefined()
-    if (!line) return
+    const line = model.lines[0] as (typeof model.lines)[number]
     expect(returnableLines([line]).map((item) => item.id)).toEqual(["oln_1"])
     expect(returnableLines([{ ...line, returnableQuantity: 0 }])).toEqual([])
   })

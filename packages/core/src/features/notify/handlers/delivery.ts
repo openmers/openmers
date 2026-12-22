@@ -17,7 +17,7 @@ import {
 } from "../types"
 import { safeError, writeLog } from "./deliveryLog"
 import type { SiteUrls } from "./links"
-import { readMessage, renderMessage, resolveChannel } from "./message"
+import { namedSender, readMessage, renderMessage, resolveChannel } from "./message"
 import { withOrderLink } from "./orderLink"
 import { marketingFooter, type UnsubscribeTokenSigner } from "./unsubscribe"
 
@@ -152,7 +152,7 @@ export function createDeliveryHandler(options: DeliveryOptions = {}): JobHandler
     try {
       result = await email.send({
         to: message.recipient,
-        from: options.from ?? FALLBACK_FROM,
+        from: namedSender(options.from ?? FALLBACK_FROM, channel.name),
         subject: rendered.subject,
         html: rendered.html,
         text: rendered.text,

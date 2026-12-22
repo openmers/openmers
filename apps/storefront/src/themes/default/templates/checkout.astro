@@ -85,7 +85,7 @@ const [termsBefore, termsAfter] = t("I agree to the {terms}.").split("{terms}")
             billing={checkout.billing}
             hasBillingAddress={checkout.hasBillingAddress}
             fields={checkout.fields}
-            lang={lang} errors={Astro.props.fieldErrors} saved={Astro.props.savedAddresses}
+            lang={lang} errors={Astro.props.fieldErrors} saved={Astro.props.savedAddresses} signInPath={Astro.props.signInPath}
           />
           ) : (
             <CheckoutSaved

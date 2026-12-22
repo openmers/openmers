@@ -19,6 +19,7 @@ export {
   backInStockSample,
   backInStockType,
 } from "./back_in_stock"
+export { buildBankTransferData } from "./bank_transfer"
 export {
   type BlogCommentAdminData,
   type BlogCommentAdminSource,
@@ -111,7 +112,6 @@ export {
 export {
   buildPaymentPendingData,
   type PaymentPendingData,
-  type PaymentPendingSource,
   paymentPendingDataSchema,
   paymentPendingSample,
   paymentPendingType,

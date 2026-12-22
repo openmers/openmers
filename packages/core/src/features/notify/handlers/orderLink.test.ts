@@ -81,9 +81,10 @@ describeOnTargets("guest order link in the order mail", (getDb) => {
   })
 
   it("a customer with an account gets no token link", async () => {
-    const { db, sent } = await deliverOrderMail(getDb, { userId: true })
+    const { db, sent, orderPublicId } = await deliverOrderMail(getDb, { userId: true })
     expect(sent).toHaveLength(1)
     expect(sent[0]?.text).not.toContain("otk_")
+    expect(sent[0]?.text).toContain(`https://shop.example/account/orders/${orderPublicId}`)
     expect(db.prepare("SELECT count(*) AS n FROM order_guest_access").get()).toEqual({ n: 0 })
   })
 })

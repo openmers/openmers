@@ -80,6 +80,8 @@ export type CheckoutProps = {
   edit: string | null
   /** Address book of a signed-in shopper; empty for a guest. */
   savedAddresses: SavedAddressOption[]
+  /** Sign-in page leading back here; `null` for a signed-in shopper. */
+  signInPath: string | null
   checkout: CheckoutModel | null
   state: "form" | "pending" | "placed"
   instructions: InstructionsModel | null
@@ -123,6 +125,13 @@ function text(record: Record<string, unknown> | null, key: string): string {
   return typeof value === "string" ? value : ""
 }
 
+/** Stored address JSON → every field as text, blank when missing. */
+export function toAddressModel(record: Record<string, unknown> | null): CheckoutAddressModel {
+  return Object.fromEntries(
+    ADDRESS_KEYS.map((key) => [key, text(record, key)]),
+  ) as CheckoutAddressModel
+}
+
 const ORDER_ROLES = new Set(["admin", "buyer"])
 
 type CompanyMembership = { id: string; name: string; status: string; role: string }
@@ -163,12 +172,8 @@ export function toCheckoutModel(
   if (!data || data.lines.length === 0) return null
   const summary = toCartModel(data, lang)
   if (!summary) return null
-  const address = {} as CheckoutAddressModel
-  const billing = {} as CheckoutAddressModel
-  for (const key of ADDRESS_KEYS) {
-    address[key] = text(data.shippingAddress, key)
-    billing[key] = text(data.billingAddress, key)
-  }
+  const address = toAddressModel(data.shippingAddress)
+  const billing = toAddressModel(data.billingAddress)
   return {
     summary,
     currency: data.currency,

@@ -46,7 +46,7 @@ export function raw(formData: FormData, name: string): string {
   return typeof value === "string" ? value : ""
 }
 
-function email(formData: FormData): string {
+export function email(formData: FormData): string {
   return field(formData, "email").toLowerCase()
 }
 
@@ -84,23 +84,6 @@ export async function runSignUp(
     return withError(page, ACCOUNT_ERROR.requestFailed)
   }
   return withStatus(page, ACCOUNT_STATUS.checkEmail)
-}
-
-/** Success goes straight to the account overview; every failure is one generic message. */
-export async function runSignIn(
-  formData: FormData,
-  api: ShopClient,
-  context: AccountActionContext,
-): Promise<string> {
-  const address = email(formData)
-  const password = raw(formData, "password")
-  if (!address || !password) return withError(path(context, "signIn"), ACCOUNT_ERROR.signInFailed)
-  try {
-    await api.account.auth.signIn({ email: address, password })
-    return path(context, "overview")
-  } catch {
-    return withError(path(context, "signIn"), ACCOUNT_ERROR.signInFailed)
-  }
 }
 
 /** Signs out (the API clears the cookie) and returns to sign-in; a failed call still redirects. */

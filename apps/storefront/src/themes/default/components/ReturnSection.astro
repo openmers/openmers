@@ -46,7 +46,7 @@ const buttonClass =
   )}
 
   {returnSettings.canRequest && formLines.length === 0 && (
-    <p class="mt-4 text-sm text-muted-foreground">{t("Nothing left to return.")}</p>
+    <p class="mt-4 text-sm text-muted-foreground">{t(returns.length > 0 ? "Nothing left to return." : "You can request a return once the items are delivered.")}</p>
   )}
 
   {returnSettings.canRequest && formLines.length > 0 && (

@@ -1,6 +1,7 @@
 import { RpcError, TERMS_CONSENT } from "@openmers/contract"
 import {
   availableCredit,
+  closeCart,
   createReservation,
   getShopLegalPages,
   issueGuestToken,
@@ -11,6 +12,7 @@ import {
   recordConsent,
   resolveOrderCompany,
   type ShopOriginInput,
+  sendBankTransferDetails,
   settle,
   shopOrigin,
   startCheckout,
@@ -204,6 +206,17 @@ async function place(context: Context, input: Input, client: string) {
           kind: "pending" as const,
           instructions: { ...(start && "instructions" in start ? start.instructions : {}) },
         }
+  if (next.kind === "pending" && data.cart.customerId !== null) {
+    await sendBankTransferDetails(context.ctx, {
+      reservationPublicId: publicId,
+      channelId: channel.id,
+      customerId: data.cart.customerId,
+      lang: context.ctx.lang,
+      instructions: next.instructions,
+    })
+  }
+  // nothing is left to do in the shop: a cart kept open would be bought a second time
+  if (next.kind === "pending") await closeCart(context.ctx, { cartPublicId: data.cart.publicId })
   return {
     reservation: publicId,
     expiresAt,

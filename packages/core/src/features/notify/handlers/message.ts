@@ -108,7 +108,14 @@ export function readMessage(
   }
 }
 
-export type ResolvedChannel = { id: number; lang: NotificationLang }
+export type ResolvedChannel = { id: number; lang: NotificationLang; name: string | null }
+
+/** `"Shop name" <address>`, so the inbox shows the shop; an address that already has a name is kept. */
+export function namedSender(address: string, shopName: string | null): string {
+  // quotes, backslashes and line breaks would end the quoted name (header injection)
+  const name = (shopName ?? "").replace(/["\\\p{Cc}]+/gu, " ").trim()
+  return name && !address.includes("<") ? `"${name}" <${address}>` : address
+}
 
 /** Explicit sales channel, else the default one; a channel carries the fallback language. */
 export async function resolveChannel(
@@ -117,14 +124,14 @@ export async function resolveChannel(
 ): Promise<ResolvedChannel | null> {
   if (salesChannelId !== null) {
     const [row] = await p.db
-      .select({ id: channels.id, defaultLang: channels.defaultLang })
+      .select({ id: channels.id, defaultLang: channels.defaultLang, name: channels.statementName })
       .from(channels)
       .where(eq(channels.id, salesChannelId))
       .limit(1)
-    return row ? { id: row.id, lang: toNotificationLang(row.defaultLang) } : null
+    return row ? { id: row.id, lang: toNotificationLang(row.defaultLang), name: row.name } : null
   }
   const [preferred] = await p.db
-    .select({ id: channels.id, defaultLang: channels.defaultLang })
+    .select({ id: channels.id, defaultLang: channels.defaultLang, name: channels.statementName })
     .from(channels)
     .where(eq(channels.isDefault, true))
     .limit(1)
@@ -132,12 +139,16 @@ export async function resolveChannel(
     preferred ??
     (
       await p.db
-        .select({ id: channels.id, defaultLang: channels.defaultLang })
+        .select({
+          id: channels.id,
+          defaultLang: channels.defaultLang,
+          name: channels.statementName,
+        })
         .from(channels)
         .orderBy(channels.id)
         .limit(1)
     )[0]
-  return row ? { id: row.id, lang: toNotificationLang(row.defaultLang) } : null
+  return row ? { id: row.id, lang: toNotificationLang(row.defaultLang), name: row.name } : null
 }
 
 function decodeEntities(text: string): string {

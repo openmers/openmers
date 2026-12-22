@@ -16,6 +16,8 @@ type Props = Pick<
   | "paymentStatus"
   | "fulfillmentStatus"
   | "paymentTermsText"
+  | "paymentMethod"
+  | "deliveryLines"
   | "lines"
   | "totals"
   | "payments"
@@ -26,6 +28,8 @@ const {
   paymentStatus,
   fulfillmentStatus,
   paymentTermsText,
+  paymentMethod,
+  deliveryLines,
   lines,
   totals,
   payments,
@@ -67,25 +71,37 @@ const { t } = Astro.locals
       <div class="flex justify-between"><dt class="text-muted-foreground">{t("Shipping")}</dt><dd>{totals.shippingText}</dd></div>
       <div class="flex justify-between border-t border-border pt-2 font-medium"><dt>{t("Total")}</dt><dd>{totals.totalText}</dd></div>
       <div class="flex justify-between text-muted-foreground"><dt>{t("Includes tax")}</dt><dd>{totals.taxText}</dd></div>
-      <div class="flex justify-between text-muted-foreground"><dt>{t("Discount already applied")}</dt><dd>{totals.discountText}</dd></div>
+      {totals.discountText && (
+        <div class="flex justify-between text-muted-foreground"><dt>{t("Discount already applied")}</dt><dd>{totals.discountText}</dd></div>
+      )}
     </dl>
   </section>
   <section>
     <h2 class="txt-compact-large-plus mb-3">{t("Payments")}</h2>
+    {paymentMethod && <p class="mb-2 text-sm">{paymentMethod}</p>}
     {payments.length === 0
-      ? <p class="text-sm text-muted-foreground">{t("No payments recorded.")}</p>
+      ? !paymentMethod && <p class="text-sm text-muted-foreground">{t("No payments recorded.")}</p>
       : (
         <ul class="flex flex-col gap-2 text-sm">
           {payments.map((payment) => (
             <li class="flex justify-between gap-4">
               <span>{t(paymentStateLabel(payment.state))}</span>
-              <span>{payment.amountText} <span class="text-muted-foreground">({t("refunded {amount}", { amount: payment.refundedText })})</span></span>
+              <span>{payment.amountText} {payment.refundedText && <span class="text-muted-foreground">({t("refunded {amount}", { amount: payment.refundedText })})</span>}</span>
             </li>
           ))}
         </ul>
       )}
   </section>
 </div>
+
+{deliveryLines.length > 0 && (
+  <section class="mb-8">
+    <h2 class="txt-compact-large-plus mb-3">{t("Delivery address")}</h2>
+    <address class="text-sm not-italic">
+      {deliveryLines.map((line) => <span class="block">{line}</span>)}
+    </address>
+  </section>
+)}
 
 <section class="mb-8">
   <h2 class="txt-compact-large-plus mb-3">{t("Fulfillments")}</h2>

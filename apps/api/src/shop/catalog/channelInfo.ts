@@ -42,6 +42,7 @@ export const channelInfoRoute = new Hono<RpcEnv>().get(
           .where(and(eq(markets.channelId, channel.id), eq(markets.enabled, true)))
           .orderBy(asc(markets.position), asc(markets.id)),
         checkoutFields: await getCheckoutFields(platform.db, channel.id),
+        timezone: channel.timezone,
         themeVars: themeSettingsToCssVars(theme.settings.published),
       }),
       200,

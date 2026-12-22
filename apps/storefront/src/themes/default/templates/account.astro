@@ -31,6 +31,7 @@ const {
   statusMessage,
   errorMessage,
   token,
+  next,
   customer,
   favourites,
   deletionRequestedAt,
@@ -105,6 +106,7 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
   {
     kind === "signIn" && (
       <form method="post" action={signInPath} class="flex max-w-sm flex-col gap-3">
+        {next && <input type="hidden" name="next" value={next} />}
         <label for="email" class="txt-compact-small text-muted-foreground">
           {t("Email")}
         </label>

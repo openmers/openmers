@@ -1,9 +1,11 @@
 import { accountOrderDocumentPath, accountOrderPath, accountOrdersPath } from "./accountRoutes"
 import type { ShopClient } from "./api"
+import { toAddressModel } from "./checkoutView"
 import { t } from "./i18n"
 import { type PersonalizationLine, personalizationLines } from "./personalizationValues"
 import { formatPrice } from "./present"
-import { formatUtcDate } from "./utcDate"
+import { savedAddressLines } from "./savedAddress"
+import { formatShopDate } from "./shopDate"
 
 // Presentation model and pure parsing for the JS-free order pages. No I/O and no Astro, so the
 // cursor rules, the detail model and the return form are unit-tested without a request.
@@ -51,9 +53,9 @@ export function validCursor(raw: string | null, mode?: string): string | undefin
     : undefined
 }
 
-/** Dates render in the page language, always in UTC (server-side rendering has no visitor zone). */
+/** Dates render in the page language, always in the shop's time zone (server-side rendering has no visitor zone). */
 export function formatOrderDate(ms: number, lang: string): string {
-  return formatUtcDate(lang, { dateStyle: "medium" }, ms)
+  return formatShopDate(lang, { dateStyle: "medium" }, ms)
 }
 
 export type OrderListRowModel = {
@@ -101,7 +103,8 @@ export type OrderLineModel = {
 /** `subtotal + shipping = total`; discount and tax are already inside those amounts. */
 export type OrderTotalsModel = {
   subtotalText: string
-  discountText: string
+  /** `null` when the order has no discount. */
+  discountText: string | null
   shippingText: string
   taxText: string
   totalText: string
@@ -110,7 +113,8 @@ export type OrderPaymentModel = {
   id: string
   state: string
   amountText: string
-  refundedText: string
+  /** `null` while nothing is refunded. */
+  refundedText: string | null
 }
 export type OrderFulfillmentModel = {
   state: string
@@ -140,6 +144,8 @@ export type OrderDetailModel = {
   documentPath: string
   /** "Payment terms: Net N days" when the order has company terms; otherwise null. */
   paymentTermsText: string | null
+  paymentMethod: string | null
+  deliveryLines: string[]
   lines: OrderLineModel[]
   totals: OrderTotalsModel
   payments: OrderPaymentModel[]
@@ -169,6 +175,10 @@ export function toOrderDetailModel(
     fulfillmentStatus: order.fulfillmentStatus,
     documentPath: accountOrderDocumentPath(lang, defaultLang, order.id),
     paymentTermsText: terms == null ? null : t("Payment terms: {terms}", { terms }),
+    paymentMethod: order.paymentMethod,
+    deliveryLines: order.shippingAddress
+      ? savedAddressLines(toAddressModel(order.shippingAddress), lang)
+      : [],
     cancellable:
       order.state === "placed" &&
       order.paymentStatus === "awaiting" &&
@@ -186,7 +196,7 @@ export function toOrderDetailModel(
     })),
     totals: {
       subtotalText: money(order.totalGross - order.shippingTotal),
-      discountText: money(order.discountTotal),
+      discountText: order.discountTotal > 0 ? money(order.discountTotal) : null,
       shippingText: money(order.shippingTotal),
       taxText: money(order.taxTotal),
       totalText: money(order.totalGross),
@@ -195,7 +205,8 @@ export function toOrderDetailModel(
       id: payment.id,
       state: payment.state,
       amountText: formatPrice(payment.amount, payment.currency, lang),
-      refundedText: formatPrice(payment.refunded, payment.currency, lang),
+      refundedText:
+        payment.refunded > 0 ? formatPrice(payment.refunded, payment.currency, lang) : null,
     })),
     fulfillments: order.fulfillments.map((fulfillment) => ({
       state: fulfillment.state,

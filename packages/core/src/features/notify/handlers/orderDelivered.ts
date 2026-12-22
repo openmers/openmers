@@ -4,7 +4,7 @@ import { fulfillmentLines, fulfillments, orderLines } from "@openmers/db"
 import { and, eq } from "drizzle-orm"
 import type { JobHandler } from "../../../jobs/types"
 import { buildOrderDeliveredData, toNotificationLang } from "../types"
-import { buildNotifyStatements, customerName, loadOrderRecipient } from "./shared"
+import { buildNotifyStatements, customerName, loadOrderRecipient, orderLinkData } from "./shared"
 
 export const orderDeliveredHandler: JobHandler = async (job, ctx) => {
   const orderPublicId = job.payload.order
@@ -36,11 +36,14 @@ export const orderDeliveredHandler: JobHandler = async (job, ctx) => {
   if (lines.length === 0) return
 
   const lang = toNotificationLang(order.lang)
-  const data = buildOrderDeliveredData({
-    number: order.number,
-    customerName: customerName(customer),
-    lines,
-  })
+  const data = {
+    ...buildOrderDeliveredData({
+      number: order.number,
+      customerName: customerName(customer),
+      lines,
+    }),
+    ...orderLinkData(customer, orderPublicId),
+  }
 
   const statements = await buildNotifyStatements(p, {
     now: ctx.now,

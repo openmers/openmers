@@ -37,3 +37,28 @@ export const addressFields = z.object({
   taxIdType: optionalText(30),
   customFields: z.record(z.string(), z.unknown()).nullish(),
 })
+
+/** Address snapshot → plain lines to print; unknown or missing fields simply do not print. */
+export function addressTextLines(
+  address: Record<string, unknown> | null,
+  /** Prints the country's name in this language instead of its code. */
+  lang?: string,
+): string[] {
+  if (!address) return []
+  const a = address
+  const country =
+    lang && typeof a.country === "string" && /^[A-Z]{2}$/.test(a.country)
+      ? new Intl.DisplayNames([lang], { type: "region" }).of(a.country)
+      : a.country
+  return [
+    [a.firstName, a.lastName].filter(Boolean).join(" "),
+    a.company,
+    a.addressLine1,
+    a.addressLine2,
+    [a.postalCode, a.city, a.region, a.district].filter(Boolean).join(" "),
+    country,
+    a.phone,
+  ]
+    .map((value) => (typeof value === "string" ? value.trim() : ""))
+    .filter((line) => line.length > 0)
+}

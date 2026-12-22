@@ -60,6 +60,8 @@ export type OrderView = {
   lang: string
   /** Address snapshot copied at checkout; `null` when the order has no shipping address. */
   shippingAddress: Record<string, unknown> | null
+  /** Name of the payment method chosen at checkout; absent on callers that build a partial view. */
+  paymentMethod?: string | null
   lines: OrderLineView[]
   payments: OrderPaymentView[]
   fulfillments: OrderFulfillmentView[]
@@ -91,7 +93,10 @@ export async function getOrder(
     where: filters,
   }).where
   const [rows = [], lines = [], payments = [], fulfillments = [], tags = []] = await p.batch([
-    sqlStatement(sql`SELECT "orders".*, c."public_id" AS "company_public_id", c."name" AS "company_name"
+    sqlStatement(sql`SELECT "orders".*, c."public_id" AS "company_public_id", c."name" AS "company_name",
+        (SELECT m."name" FROM "checkout_reservations" r
+          JOIN "payment_methods" m ON m."id" = r."payment_method_id"
+          WHERE r."id" = "orders"."reservation_id") AS "payment_method"
       FROM "orders" LEFT JOIN "companies" c ON c."id" = "orders"."company_id"
       WHERE ${where ?? sql`1 = 1`}`),
     sqlStatement(sql`SELECT l."public_id", l."name", l."sku", l."quantity",
@@ -135,6 +140,7 @@ export async function getOrder(
     paymentTermsDays: o.payment_terms_days == null ? null : Number(o.payment_terms_days),
     lang: String(o.lang),
     shippingAddress: jsonRecord(o.shipping_address),
+    paymentMethod: o.payment_method == null ? null : String(o.payment_method),
     lines: lines.map((l) => ({
       publicId: String(l.public_id),
       name: String(l.name),

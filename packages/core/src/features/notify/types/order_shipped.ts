@@ -18,6 +18,10 @@ export const orderShippedDataSchema = z.object({
   carrier: z.string().optional(),
   trackingNumber: z.string().optional(),
   trackingUrl: z.string().optional(),
+  /** Order id, turned into `url` at send time (see `orderLink.ts`). */
+  order: z.string().optional(),
+  accountOrder: z.string().optional(),
+  url: z.string().optional(),
 })
 
 export type OrderShippedData = z.infer<typeof orderShippedDataSchema>
@@ -80,7 +84,8 @@ const en = {
     "{{/each}}</ul>" +
     "{{#if carrier}}<p>Carrier: {{ carrier }}</p>{{/if}}" +
     "{{#if trackingNumber}}<p>Tracking number: {{ trackingNumber }}</p>{{/if}}" +
-    '{{#if trackingUrl}}<p><a href="{{ trackingUrl }}">Track your shipment</a></p>{{/if}}',
+    '{{#if trackingUrl}}<p><a href="{{ trackingUrl }}">Track your shipment</a></p>{{/if}}' +
+    '{{#if url}}<p><a href="{{ url }}">View your order</a></p>{{/if}}',
   text:
     "Hi {{ customerName }},\n\n" +
     "Your order {{ number }} is on its way.\n" +
@@ -88,7 +93,8 @@ const en = {
     "{{#each personalization}}\n  {{ label }}: {{ value }}{{/each}}\n{{/each}}" +
     "{{#if carrier}}Carrier: {{ carrier }}\n{{/if}}" +
     "{{#if trackingNumber}}Tracking number: {{ trackingNumber }}\n{{/if}}" +
-    "{{#if trackingUrl}}Track your shipment: {{ trackingUrl }}\n{{/if}}",
+    "{{#if trackingUrl}}Track your shipment: {{ trackingUrl }}\n{{/if}}" +
+    "{{#if url}}\nView your order: {{ url }}\n{{/if}}",
 }
 
 const tr = {
@@ -101,7 +107,8 @@ const tr = {
     "{{/each}}</ul>" +
     "{{#if carrier}}<p>Taşıyıcı: {{ carrier }}</p>{{/if}}" +
     "{{#if trackingNumber}}<p>Takip numarası: {{ trackingNumber }}</p>{{/if}}" +
-    '{{#if trackingUrl}}<p><a href="{{ trackingUrl }}">Gönderinizi takip edin</a></p>{{/if}}',
+    '{{#if trackingUrl}}<p><a href="{{ trackingUrl }}">Gönderinizi takip edin</a></p>{{/if}}' +
+    '{{#if url}}<p><a href="{{ url }}">Siparişinizi görüntüleyin</a></p>{{/if}}',
   text:
     "Merhaba {{ customerName }},\n\n" +
     "{{ number }} numaralı siparişiniz yola çıktı.\n" +
@@ -109,7 +116,8 @@ const tr = {
     "{{#each personalization}}\n  {{ label }}: {{ value }}{{/each}}\n{{/each}}" +
     "{{#if carrier}}Taşıyıcı: {{ carrier }}\n{{/if}}" +
     "{{#if trackingNumber}}Takip numarası: {{ trackingNumber }}\n{{/if}}" +
-    "{{#if trackingUrl}}Gönderinizi takip edin: {{ trackingUrl }}\n{{/if}}",
+    "{{#if trackingUrl}}Gönderinizi takip edin: {{ trackingUrl }}\n{{/if}}" +
+    "{{#if url}}\nSiparişinizi görüntüleyin: {{ url }}\n{{/if}}",
 }
 
 /** Data used by admin previews and test sends; satisfies `orderShippedDataSchema`. */

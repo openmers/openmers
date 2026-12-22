@@ -104,6 +104,11 @@ export function customerName(customer: NotificationCustomer): string {
   return name.length > 0 ? name : customer.email
 }
 
+/** What delivery turns into the order link: a guest has no account page and gets a signed one. */
+export function orderLinkData(customer: NotificationCustomer, orderPublicId: string) {
+  return customer.userId == null ? { order: orderPublicId } : { accountOrder: orderPublicId }
+}
+
 export type NotifyRowsInput = {
   now: number
   sourcePublicId: string
