@@ -37,6 +37,7 @@ const {
   creditHistory,
   marketingEmail,
 } = Astro.props
+const { t } = Astro.locals
 const inputClass = "rounded-md border border-border bg-background px-3 py-1.5 text-sm"
 const buttonClass =
   "mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
@@ -44,14 +45,14 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
 ---
 
 <Layout
-  title={title}
+  title={t(title)}
   lang={lang}
   defaultLang={defaultLang}
   canonicalPath={canonicalPath}
   description={description}
   robots="noindex"
 >
-  <h1 class="h2-webs mb-6">{title}</h1>
+  <h1 class="h2-webs mb-6">{t(title)}</h1>
 
   {
     statusMessage && (
@@ -59,7 +60,7 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
         role="status"
         class="mb-6 rounded-lg border border-border bg-muted px-4 py-3 text-sm text-foreground"
       >
-        {statusMessage}
+        {t(statusMessage)}
       </p>
     )
   }
@@ -69,7 +70,7 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
         role="alert"
         class="mb-6 rounded-lg border border-border-error bg-muted px-4 py-3 text-sm text-fg-error"
       >
-        {errorMessage}
+        {t(errorMessage)}
       </p>
     )
   }
@@ -104,7 +105,7 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
     kind === "signIn" && (
       <form method="post" action={signInPath} class="flex max-w-sm flex-col gap-3">
         <label for="email" class="txt-compact-small text-muted-foreground">
-          Email
+          {t("Email")}
         </label>
         <input
           id="email"
@@ -116,7 +117,7 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
           class={inputClass}
         />
         <label for="password" class="txt-compact-small text-muted-foreground">
-          Password
+          {t("Password")}
         </label>
         <input
           id="password"
@@ -128,14 +129,14 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
           class={inputClass}
         />
         <button type="submit" class={buttonClass}>
-          Sign in
+          {t("Sign in")}
         </button>
         <div class="mt-2 flex flex-col gap-1">
           <a href={signUpPath} class={linkClass}>
-            Create an account
+            {t("Create an account")}
           </a>
           <a href={forgotPath} class={linkClass}>
-            Forgot your password?
+            {t("Forgot your password?")}
           </a>
         </div>
       </form>
@@ -146,7 +147,7 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
     kind === "signUp" && (
       <form method="post" action={signUpPath} class="flex max-w-sm flex-col gap-3">
         <label for="name" class="txt-compact-small text-muted-foreground">
-          Name
+          {t("Name")}
         </label>
         <input
           id="name"
@@ -157,7 +158,7 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
           class={inputClass}
         />
         <label for="email" class="txt-compact-small text-muted-foreground">
-          Email
+          {t("Email")}
         </label>
         <input
           id="email"
@@ -169,7 +170,7 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
           class={inputClass}
         />
         <label for="password" class="txt-compact-small text-muted-foreground">
-          Password
+          {t("Password")}
         </label>
         <input
           id="password"
@@ -184,10 +185,10 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
         />
         <p id="password-hint" class="txt-compact-small text-muted-foreground">{passwordHint()}</p>
         <button type="submit" class={buttonClass}>
-          Create account
+          {t("Create account")}
         </button>
         <a href={signInPath} class={`${linkClass} mt-2`}>
-          Already have an account? Sign in
+          {t("Already have an account? Sign in")}
         </a>
       </form>
     )
@@ -197,7 +198,7 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
     kind === "forgot" && (
       <form method="post" action={forgotPath} class="flex max-w-sm flex-col gap-3">
         <label for="email" class="txt-compact-small text-muted-foreground">
-          Email
+          {t("Email")}
         </label>
         <input
           id="email"
@@ -209,10 +210,10 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
           class={inputClass}
         />
         <button type="submit" class={buttonClass}>
-          Send reset link
+          {t("Send reset link")}
         </button>
         <a href={signInPath} class={`${linkClass} mt-2`}>
-          Back to sign in
+          {t("Back to sign in")}
         </a>
       </form>
     )
@@ -223,7 +224,7 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
       <form method="post" action={resetPath} class="flex max-w-sm flex-col gap-3">
         <input type="hidden" name="token" value={token} />
         <label for="password" class="txt-compact-small text-muted-foreground">
-          New password
+          {t("New password")}
         </label>
         <input
           id="password"
@@ -238,7 +239,7 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
         />
         <p id="password-hint" class="txt-compact-small text-muted-foreground">{passwordHint()}</p>
         <button type="submit" class={buttonClass}>
-          Save new password
+          {t("Save new password")}
         </button>
       </form>
     )

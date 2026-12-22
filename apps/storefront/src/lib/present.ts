@@ -1,5 +1,6 @@
 import { z } from "zod"
 import type { ShopClient } from "./api"
+import { t } from "./i18n"
 import { renderContent } from "./markdown"
 import { type PersonalizationModel, toPersonalization } from "./personalization"
 import type { CardRating } from "./ratings"
@@ -74,9 +75,9 @@ export function priceText(
   currency: string,
   lang: string,
 ): string {
-  if (min === null) return NO_PRICE
+  if (min === null) return t(NO_PRICE)
   const text = formatPrice(min, currency, lang)
-  return max !== null && max > min ? `From ${text}` : text
+  return max !== null && max > min ? t("From {price}", { price: text }) : text
 }
 
 function image(img: Card["thumb"], alt: string): ImageModel | null {
@@ -177,7 +178,7 @@ export function toProduct(data: Record<string, unknown>, lang = "en"): ProductMo
           Object.entries(v.options)
             .map(([option, value]) => valueName(option, value))
             .join(" / ") || (view.variants.length > 1 ? v.sku : view.name),
-        priceText: amount === null ? NO_PRICE : formatPrice(amount, variantCurrency, lang),
+        priceText: amount === null ? t(NO_PRICE) : formatPrice(amount, variantCurrency, lang),
         inStock: v.stock !== "out",
       }
     }),

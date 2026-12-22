@@ -2,6 +2,7 @@
 type Props = { actionPath: string; variantId: string; email: string }
 
 const { actionPath, variantId, email } = Astro.props
+const { t } = Astro.locals
 const id = `stock-email-${variantId}`
 ---
 
@@ -9,7 +10,7 @@ const id = `stock-email-${variantId}`
   <input type="hidden" name="action" value="back-in-stock" />
   <input type="hidden" name="variantId" value={variantId} />
   <label for={id} class="flex flex-1 flex-col gap-1 text-xs text-muted-foreground">
-    Notify me when back in stock
+    {t("Notify me when back in stock")}
     <input
       id={id}
       name="email"
@@ -25,6 +26,6 @@ const id = `stock-email-${variantId}`
     type="submit"
     class="rounded-md border border-border px-3 py-1.5 text-sm hover:border-foreground"
   >
-    Notify me
+    {t("Notify me")}
   </button>
 </form>

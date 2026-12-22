@@ -1,5 +1,6 @@
 import { RpcError } from "@openmers/contract/client"
 import type { ShopClient } from "./api"
+import { t } from "./i18n"
 import { ownValue } from "./ownValue"
 import { formatUtcDate } from "./utcDate"
 
@@ -37,10 +38,13 @@ export function toDownloadModels(
   return items.map((item) => {
     const expired = item.expiresAt <= now
     const note = expired
-      ? "Expired"
+      ? t("Expired")
       : item.remaining === 0
-        ? "Download limit reached"
-        : `${item.remaining} downloads left · available until ${formatUtcDate(lang, options, item.expiresAt)}`
+        ? t("Download limit reached")
+        : t("{count} downloads left · available until {date}", {
+            count: item.remaining,
+            date: formatUtcDate(lang, options, item.expiresAt),
+          })
     return { id: item.id, label: item.label, note, available: !expired && item.remaining > 0 }
   })
 }

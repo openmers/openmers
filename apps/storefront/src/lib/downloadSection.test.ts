@@ -8,6 +8,6 @@ const file = readFileSync(
 
 describe("DownloadSection", () => {
   it("labels each download button with its item label", () => {
-    expect(file).toContain("aria-label={`Download ${item.label}`}")
+    expect(file).toContain('aria-label={t("Download {file}", { file: item.label })}')
   })
 })

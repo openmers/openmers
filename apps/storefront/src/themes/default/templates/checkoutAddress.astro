@@ -24,6 +24,7 @@ const {
   lang,
   errors = {},
 } = Astro.props
+const { t } = Astro.locals
 
 const inputClass = "rounded-md border border-border bg-background px-3 py-1.5 text-sm"
 const allFields: {
@@ -68,11 +69,11 @@ const shippingFields = visibleFields
 ---
 
 <section class="rounded-lg border border-border p-4">
-  <h2 class="txt-compact-large-plus mb-4">Contact and shipping address</h2>
+  <h2 class="txt-compact-large-plus mb-4">{t("Contact and shipping address")}</h2>
   <form method="post" action={checkoutPath} class="flex flex-col gap-3">
     <input type="hidden" name="action" value="address" />
     <div class="flex flex-col gap-1">
-      <label for="checkout-email" class="txt-compact-small text-muted-foreground">Email</label>
+      <label for="checkout-email" class="txt-compact-small text-muted-foreground">{t("Email")}</label>
       <input
         id="checkout-email"
         name="email"
@@ -87,7 +88,7 @@ const shippingFields = visibleFields
       {
         errors.email && (
           <p id={fieldErrorId("email")} class="txt-compact-small text-fg-error">
-            {errors.email}
+            {t(errors.email)}
           </p>
         )
       }
@@ -96,7 +97,7 @@ const shippingFields = visibleFields
       shippingFields.map((field) => (
         <div class="flex flex-col gap-1">
           <label for={`checkout-${field.name}`} class="txt-compact-small text-muted-foreground">
-            {field.label}
+            {t(field.label)}
           </label>
           <input
             id={`checkout-${field.name}`}
@@ -113,7 +114,7 @@ const shippingFields = visibleFields
           {
             errors[field.name] && (
               <p id={fieldErrorId(field.name)} class="txt-compact-small text-fg-error">
-                {errors[field.name]}
+                {t(errors[field.name])}
               </p>
             )
           }
@@ -123,7 +124,7 @@ const shippingFields = visibleFields
     <CountrySelect
       id="checkout-country"
       name="country"
-      label="Country"
+      label={t("Country")}
       value={address.country}
       lang={lang}
       required
@@ -134,9 +135,9 @@ const shippingFields = visibleFields
       class="rounded-md border border-border p-3"
       open={hasBillingAddress}
     >
-      <summary class="cursor-pointer text-sm font-medium">Billing address is different</summary>
+      <summary class="cursor-pointer text-sm font-medium">{t("Billing address is different")}</summary>
       <p class="mt-2 text-sm text-muted-foreground">
-        Leave these fields empty to use the shipping address for billing.
+        {t("Leave these fields empty to use the shipping address for billing.")}
       </p>
       <div class="mt-3 flex flex-col gap-3">
         {
@@ -146,7 +147,7 @@ const shippingFields = visibleFields
                 for={`checkout-billing-${field.name}`}
                 class="txt-compact-small text-muted-foreground"
               >
-                {field.label}
+                {t(field.label)}
               </label>
               <input
                 id={`checkout-billing-${field.name}`}
@@ -162,7 +163,7 @@ const shippingFields = visibleFields
               {
                 errors[`billing_${field.name}`] && (
                   <p id={fieldErrorId(`billing_${field.name}`)} class="txt-compact-small text-fg-error">
-                    {errors[`billing_${field.name}`]}
+                    {t(errors[`billing_${field.name}`])}
                   </p>
                 )
               }
@@ -172,7 +173,7 @@ const shippingFields = visibleFields
         <CountrySelect
           id="checkout-billing-country"
           name="billing_country"
-          label="Country"
+          label={t("Country")}
           value={billing.country}
           lang={lang}
           selectClass={inputClass}
@@ -184,7 +185,7 @@ const shippingFields = visibleFields
       type="submit"
       class="mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
     >
-      Save address
+      {t("Save address")}
     </button>
   </form>
 </section>

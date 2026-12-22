@@ -19,12 +19,13 @@ const {
   errorMessage,
   fieldErrors,
 } = Astro.props
+const { t } = Astro.locals
 const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
 const actionPath = `${addressesPath}/${encodeURIComponent(id)}`
 ---
 
 <Layout
-  title={title}
+  title={t(title)}
   lang={lang}
   defaultLang={defaultLang}
   canonicalPath={canonicalPath}
@@ -32,21 +33,21 @@ const actionPath = `${addressesPath}/${encodeURIComponent(id)}`
   robots="noindex"
 >
   <div class="mb-4 flex items-center justify-between gap-4">
-    <h1 class="h2-webs">{title}</h1>
-    <a href={addressesPath} class={linkClass}>Your addresses</a>
+    <h1 class="h2-webs">{t(title)}</h1>
+    <a href={addressesPath} class={linkClass}>{t("Your addresses")}</a>
   </div>
 
   {
     statusMessage && (
       <p role="status" class="mb-6 rounded-lg border border-border bg-muted px-4 py-3 text-sm text-foreground">
-        {statusMessage}
+        {t(statusMessage)}
       </p>
     )
   }
   {
     errorMessage && (
       <p role="alert" class="mb-6 rounded-lg border border-border-error bg-muted px-4 py-3 text-sm text-fg-error">
-        {errorMessage}
+        {t(errorMessage)}
       </p>
     )
   }
@@ -58,10 +59,10 @@ const actionPath = `${addressesPath}/${encodeURIComponent(id)}`
       type="submit"
       class="mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
     >
-      Save address
+      {t("Save address")}
     </button>
   </form>
 
-  <a href={addressesPath} class={`${linkClass} mt-8 inline-block`}>Back to your addresses</a>
-  <a href={accountPath} class={`${linkClass} mt-2 inline-block`}>Back to your account</a>
+  <a href={addressesPath} class={`${linkClass} mt-8 inline-block`}>{t("Back to your addresses")}</a>
+  <a href={accountPath} class={`${linkClass} mt-2 inline-block`}>{t("Back to your account")}</a>
 </Layout>

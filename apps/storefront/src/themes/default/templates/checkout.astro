@@ -25,35 +25,38 @@ const {
   instructions,
   orderNumber,
 } = Astro.props
+const { t } = Astro.locals
 const legalLinks = await loadLegalPages(Astro.request, lang, defaultLang)
 const termsLink = legalLinks.find((link) => link.role === "terms")
+// The link sits inside the sentence, at a different place in each language.
+const [termsBefore, termsAfter] = t("I agree to the {terms}.").split("{terms}")
 ---
 <Layout
-  title={title}
+  title={t(title)}
   lang={lang}
   defaultLang={defaultLang}
   canonicalPath={canonicalPath}
   description={description}
   robots="noindex"
 >
-  <h1 class="h2-webs mb-6">Checkout</h1>
+  <h1 class="h2-webs mb-6">{t("Checkout")}</h1>
   {
     errorMessage && (
       <p
         role="alert"
         class="mb-6 rounded-lg border border-border-error bg-muted px-4 py-3 text-sm text-fg-error"
       >
-        {errorMessage}
+        {t(errorMessage)}
       </p>
     )
   }
   {
     state === "placed" ? (
       <div class="rounded-lg border border-border p-8 text-center">
-        <h2 class="txt-compact-large-plus">Thank you for your order</h2>
+        <h2 class="txt-compact-large-plus">{t("Thank you for your order")}</h2>
         {orderNumber && (
           <p class="mt-3 text-sm">
-            Your order number is <span class="font-medium">{orderNumber}</span>.
+            {t("Your order number is {number}.", { number: orderNumber ?? "" })}
           </p>
         )}
       </div>
@@ -72,10 +75,10 @@ const termsLink = legalLinks.find((link) => link.role === "terms")
             lang={lang} errors={Astro.props.fieldErrors}
           />
           <section class="rounded-lg border border-border p-4">
-            <h2 class="txt-compact-large-plus mb-4">Shipping</h2>
+            <h2 class="txt-compact-large-plus mb-4">{t("Shipping")}</h2>
             {
               checkout.shippingOptions.length === 0 ? (
-                <p class="text-sm text-muted-foreground">No shipping options are available.</p>
+                <p class="text-sm text-muted-foreground">{t("No shipping options are available.")}</p>
               ) : (
                 <form method="post" action={checkoutPath} class="flex flex-col gap-3">
                   <input type="hidden" name="action" value="shipping" />
@@ -93,17 +96,17 @@ const termsLink = legalLinks.find((link) => link.role === "terms")
                     </label>
                   ))}
                   <button type="submit" class="mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90">
-                    Save shipping
+                    {t("Save shipping")}
                   </button>
                 </form>
               )
             }
           </section>
           <section class="rounded-lg border border-border p-4">
-            <h2 class="txt-compact-large-plus mb-4">Payment</h2>
+            <h2 class="txt-compact-large-plus mb-4">{t("Payment")}</h2>
             {
               checkout.paymentMethods.length === 0 ? (
-                <p class="text-sm text-muted-foreground">No payment methods are available.</p>
+                <p class="text-sm text-muted-foreground">{t("No payment methods are available.")}</p>
               ) : (
                 <form method="post" action={checkoutPath} class="flex flex-col gap-3">
                   <input type="hidden" name="action" value="place" />
@@ -130,19 +133,19 @@ const termsLink = legalLinks.find((link) => link.role === "terms")
                       <label class="flex items-start gap-2 text-sm">
                         <input type="checkbox" name="consents" value="terms" required class="mt-1" />
                         <span>
-                          I agree to the{" "}
+                          {termsBefore}
                           <a
                             href={termsLink.href}
                             class="text-fg-interactive underline hover:text-fg-interactive-hover"
                           >
-                            {termsLink.label}
-                          </a>.
+                            {t(termsLink.label)}
+                          </a>{termsAfter}
                         </span>
                       </label>
                     )
                   }
                   <button type="submit" class="mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90">
-                    Place order
+                    {t("Place order")}
                   </button>
                 </form>
               )
@@ -150,7 +153,7 @@ const termsLink = legalLinks.find((link) => link.role === "terms")
           </section>
         </div>
         <aside class="h-fit rounded-lg border border-border p-4">
-          <h2 class="txt-compact-large-plus mb-3">Order summary</h2>
+          <h2 class="txt-compact-large-plus mb-3">{t("Order summary")}</h2>
           <ul class="flex flex-col gap-2 text-sm">
             {checkout.summary.lines.map((line) => (
               <li class="flex justify-between gap-4">
@@ -164,42 +167,42 @@ const termsLink = legalLinks.find((link) => link.role === "terms")
           </ul>
           <dl class="mt-4 flex flex-col gap-2 border-t border-border pt-3 text-sm">
             <div class="flex justify-between">
-              <dt class="text-muted-foreground">Subtotal</dt>
+              <dt class="text-muted-foreground">{t("Subtotal")}</dt>
               <dd>{checkout.summary.totals.subtotalText}</dd>
             </div>
             {checkout.summary.totals.discountMinor > 0 && (
               <div class="flex justify-between">
-                <dt class="text-muted-foreground">Discount</dt>
+                <dt class="text-muted-foreground">{t("Discount")}</dt>
                 <dd>−{checkout.summary.totals.discountText}</dd>
               </div>
             )}
             <div class="flex justify-between">
-              <dt class="text-muted-foreground">Shipping</dt>
-              <dd>{checkout.summary.totals.shippingText}</dd>
+              <dt class="text-muted-foreground">{t("Shipping")}</dt>
+              <dd>{t(checkout.summary.totals.shippingText)}</dd>
             </div>
             {checkout.summary.totals.taxAddedText && (
               <div class="flex justify-between">
-                <dt class="text-muted-foreground">Tax</dt>
+                <dt class="text-muted-foreground">{t("Tax")}</dt>
                 <dd>{checkout.summary.totals.taxAddedText}</dd>
               </div>
             )}
             <div class="hidden justify-between" data-checkout-credit-row>
-              <dt class="text-muted-foreground">Store credit</dt>
+              <dt class="text-muted-foreground">{t("Store credit")}</dt>
               <dd data-checkout-credit></dd>
             </div>
             <div class="mt-2 flex justify-between border-t border-border pt-2 font-medium">
-              <dt>Total</dt>
+              <dt>{t("Total")}</dt>
               <dd data-checkout-total data-total-minor={checkout.summary.totals.totalMinor}>{checkout.summary.totals.totalText}</dd>
             </div>
             {checkout.summary.totals.taxIncludedText && (
               <div class="flex justify-between text-muted-foreground">
-                <dt>Includes tax</dt>
+                <dt>{t("Includes tax")}</dt>
                 <dd>{checkout.summary.totals.taxIncludedText}</dd>
               </div>
             )}
           </dl>
           <a href={cartPath} class="mt-4 inline-block text-sm text-fg-interactive hover:text-fg-interactive-hover">
-            Back to cart
+            {t("Back to cart")}
           </a>
         </aside>
       </div>
@@ -207,10 +210,10 @@ const termsLink = legalLinks.find((link) => link.role === "terms")
   }
   {
     legalLinks.length > 0 && (
-      <nav aria-label="Legal" class="mt-8 flex flex-wrap gap-4 border-t border-border pt-4">
+      <nav aria-label={t("Legal")} class="mt-8 flex flex-wrap gap-4 border-t border-border pt-4">
         {legalLinks.map((link) => (
           <a href={link.href} class="text-sm text-muted-foreground hover:text-foreground">
-            {link.label}
+            {t(link.label)}
           </a>
         ))}
       </nav>

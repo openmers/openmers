@@ -28,6 +28,7 @@ const {
   title,
   description,
 } = Astro.props
+const { t } = Astro.locals
 const canonicalUrl = `${origin}${canonicalPath}`
 const homeJsonLd = jsonLdScript([
   websiteJsonLd({
@@ -49,13 +50,13 @@ const homeJsonLd = jsonLdScript([
   description={description}
   type="website"
 >
-  <h1 class="h2-webs mb-6">Products</h1>
+  <h1 class="h2-webs mb-6">{t("Products")}</h1>
   {
     cards.length === 0 ? (
       <div class="rounded-lg border border-dashed border-border p-12 text-center">
-        <p class="txt-compact-large-plus">No products yet</p>
+        <p class="txt-compact-large-plus">{t("No products yet")}</p>
         <p class="mt-2 text-sm text-muted-foreground">
-          Products appear here once they are published to this store.
+          {t("Products appear here once they are published to this store.")}
         </p>
       </div>
     ) : (

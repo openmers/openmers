@@ -13,6 +13,7 @@ type Props = {
   error?: string
 }
 const { id, name, label, value, lang, required = false, selectClass, error } = Astro.props
+const { t } = Astro.locals
 const options = countryOptions(lang)
 const selected = value.trim().toUpperCase()
 ---
@@ -27,7 +28,7 @@ const selected = value.trim().toUpperCase()
     class={`${selectClass} ${error ? "border-border-error" : ""}`}
     {...fieldErrorAria(name, error)}
   >
-    <option value="">Select a country</option>
+    <option value="">{t("Select a country")}</option>
     {
       options.map((option) => (
         <option value={option.code} selected={option.code === selected}>
@@ -39,7 +40,7 @@ const selected = value.trim().toUpperCase()
   {
     error && (
       <p id={fieldErrorId(name)} class="txt-compact-small text-fg-error">
-        {error}
+        {t(error)}
       </p>
     )
   }

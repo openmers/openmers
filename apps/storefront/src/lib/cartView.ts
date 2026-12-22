@@ -1,4 +1,5 @@
 import type { ShopClient } from "./api"
+import { t } from "./i18n"
 import { ownValue } from "./ownValue"
 import { type PersonalizationLine, personalizationLines } from "./personalizationValues"
 import { formatPrice } from "./present"
@@ -100,9 +101,12 @@ export function reorderNotice(searchParams: URLSearchParams): string | null {
   // Only a count travels in the URL: free text there would let a crafted link write the notice.
   const skipped = Number(searchParams.get("skipped"))
   if (!Number.isInteger(skipped) || skipped < 1)
-    return "Items from your order were added to your cart."
-  const items = skipped === 1 ? "1 item" : `${Math.min(skipped, 999)} items`
-  return `${items} from your order could not be added to your cart.`
+    return t("Items from your order were added to your cart.")
+  return skipped === 1
+    ? t("1 item from your order could not be added to your cart.")
+    : t("{count} items from your order could not be added to your cart.", {
+        count: Math.min(skipped, 999),
+      })
 }
 
 /** Shown when the selected market currency differs from a cart that keeps its own currency. */
@@ -111,7 +115,7 @@ export function marketCartNotice(
   marketCurrency: string | undefined,
 ): string | null {
   if (!cartCurrency || !marketCurrency || cartCurrency === marketCurrency) return null
-  return `Your cart stays in ${cartCurrency}. Start a new cart to switch.`
+  return t("Your cart stays in {currency}. Start a new cart to switch.", { currency: cartCurrency })
 }
 
 /** Cart page notice: market currency mismatch, plus any reorder outcome from the URL. */

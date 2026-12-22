@@ -3,23 +3,24 @@ import type { InstructionsModel } from "../../../lib/checkoutView"
 
 type Props = { instructions: InstructionsModel }
 const { instructions } = Astro.props
+const { t } = Astro.locals
 ---
 
 <div class="max-w-xl rounded-lg border border-border p-6">
-  <h2 class="txt-compact-large-plus">Complete your bank transfer</h2>
+  <h2 class="txt-compact-large-plus">{t("Complete your bank transfer")}</h2>
   <p class="mt-2 text-sm text-muted-foreground">
-    Your order is reserved. Use the reference below so we can match the payment.
+    {t("Your order is reserved. Use the reference below so we can match the payment.")}
   </p>
   <dl class="mt-6 flex flex-col gap-2 text-sm">
     {instructions.bankName && (
       <div class="flex justify-between gap-4">
-        <dt class="text-muted-foreground">Bank</dt>
+        <dt class="text-muted-foreground">{t("Bank")}</dt>
         <dd>{instructions.bankName}</dd>
       </div>
     )}
     {instructions.accountName && (
       <div class="flex justify-between gap-4">
-        <dt class="text-muted-foreground">Account name</dt>
+        <dt class="text-muted-foreground">{t("Account name")}</dt>
         <dd>{instructions.accountName}</dd>
       </div>
     )}
@@ -31,19 +32,19 @@ const { instructions } = Astro.props
     )}
     {instructions.reference && (
       <div class="flex justify-between gap-4">
-        <dt class="text-muted-foreground">Reference</dt>
+        <dt class="text-muted-foreground">{t("Reference")}</dt>
         <dd>{instructions.reference}</dd>
       </div>
     )}
     {instructions.amountText && (
       <div class="flex justify-between gap-4">
-        <dt class="text-muted-foreground">Amount</dt>
+        <dt class="text-muted-foreground">{t("Amount")}</dt>
         <dd>{instructions.amountText}</dd>
       </div>
     )}
     {instructions.expiresText && (
       <div class="flex justify-between gap-4">
-        <dt class="text-muted-foreground">Reserved until</dt>
+        <dt class="text-muted-foreground">{t("Reserved until")}</dt>
         <dd>{instructions.expiresText}</dd>
       </div>
     )}

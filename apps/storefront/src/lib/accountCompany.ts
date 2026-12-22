@@ -1,5 +1,6 @@
 import { paymentTermsText } from "./accountOrders"
 import type { ShopClient } from "./api"
+import { t } from "./i18n"
 import { ownValue } from "./ownValue"
 
 // Presentation model, form parsing and redirect messages for the JS-free company application page.
@@ -13,7 +14,7 @@ export const TAX_ID_TYPE_MIN_LENGTH = 2
 export const TAX_ID_TYPE_MAX_LENGTH = 16
 
 export function taxIdHint(): string {
-  return `At most ${TAX_ID_MAX_LENGTH} characters`
+  return t("At most {count} characters", { count: TAX_ID_MAX_LENGTH })
 }
 
 export function taxIdTypeHint(): string {

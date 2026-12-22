@@ -7,11 +7,12 @@ type Props = {
   commentsEnabled: boolean
 }
 const { postId, comments, commentsEnabled } = Astro.props
+const { t } = Astro.locals
 ---
 
 <section class="mt-12 border-t border-border pt-8">
-  <h2 class="mb-4 text-2xl font-semibold">Comments</h2>
-  {comments.notice && <p role={comments.noticeIsError ? "alert" : "status"} class="mb-4 text-sm text-muted-foreground">{comments.notice}</p>}
+  <h2 class="mb-4 text-2xl font-semibold">{t("Comments")}</h2>
+  {comments.notice && <p role={comments.noticeIsError ? "alert" : "status"} class="mb-4 text-sm text-muted-foreground">{t(comments.notice)}</p>}
   {comments.items.length > 0 ? (
     <ul class="mb-8 flex flex-col gap-4">
       {comments.items.map((comment) => (
@@ -23,7 +24,7 @@ const { postId, comments, commentsEnabled } = Astro.props
       ))}
     </ul>
   ) : (
-    <p class="mb-8 text-sm text-muted-foreground">No comments yet.</p>
+    <p class="mb-8 text-sm text-muted-foreground">{t("No comments yet.")}</p>
   )}
   {commentsEnabled ? (
   <form method="post" class="flex max-w-xl flex-col gap-3">
@@ -33,22 +34,22 @@ const { postId, comments, commentsEnabled } = Astro.props
       <label>Website <input name="website" tabindex="-1" autocomplete="off" /></label>
     </div>
     <label class="flex flex-col gap-1 text-sm">
-      Name
+      {t("Name")}
       <input name="authorName" required maxlength="100" class="rounded-lg border border-border bg-background px-3 py-2" />
     </label>
     <label class="flex flex-col gap-1 text-sm">
-      Email (optional)
+      {t("Email (optional)")}
       <input name="authorEmail" type="email" maxlength="254" class="rounded-lg border border-border bg-background px-3 py-2" />
     </label>
     <label class="flex flex-col gap-1 text-sm">
-      Comment
+      {t("Comment")}
       <textarea name="body" required maxlength="5000" rows="4" class="rounded-lg border border-border bg-background px-3 py-2"></textarea>
     </label>
     <button type="submit" class="self-start rounded-lg border border-border bg-foreground px-5 py-2.5 text-sm text-background">
-      Post comment
+      {t("Post comment")}
     </button>
   </form>
   ) : (
-    <p class="text-sm text-muted-foreground">Comments are closed for this post.</p>
+    <p class="text-sm text-muted-foreground">{t("Comments are closed for this post.")}</p>
   )}
 </section>

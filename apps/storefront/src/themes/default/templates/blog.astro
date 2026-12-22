@@ -27,6 +27,7 @@ const {
   description,
   nextPagePath,
 } = Astro.props
+const { t } = Astro.locals
 
 const date = (ms: number) => new Date(ms).toISOString().slice(0, 10)
 const feedPath =
@@ -34,7 +35,7 @@ const feedPath =
 ---
 
 <Layout
-  title={title}
+  title={t(title)}
   lang={lang}
   defaultLang={defaultLang}
   alternates={alternates}
@@ -47,7 +48,7 @@ const feedPath =
   {
     cards.length === 0 ? (
       <div class="rounded-lg border border-dashed border-border p-12 text-center">
-        <p class="txt-compact-large-plus">No posts yet</p>
+        <p class="txt-compact-large-plus">{t("No posts yet")}</p>
       </div>
     ) : (
       <div class="flex flex-col gap-8">
@@ -88,9 +89,9 @@ const feedPath =
   }
   {
     nextPagePath && (
-      <nav class="mt-10 flex justify-center" aria-label="Pagination">
+      <nav class="mt-10 flex justify-center" aria-label={t("Pagination")}>
         <a href={nextPagePath} class="rounded-lg border border-border px-5 py-2.5 text-sm">
-          Next
+          {t("Next")}
         </a>
       </nav>
     )

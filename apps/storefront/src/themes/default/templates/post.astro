@@ -35,12 +35,13 @@ const {
   title,
   description,
 } = Astro.props
+const { t } = Astro.locals
 
 const date = (ms: number) => new Date(ms).toISOString().slice(0, 10)
 const breadcrumbLd = jsonLdScript(
   breadcrumbJsonLd([
-    { name: "Home", url: `${origin}${buildPath({ lang }, defaultLang)}` },
-    { name: "Blog", url: `${origin}${buildPath({ lang, section: "blog" }, defaultLang)}` },
+    { name: t("Home"), url: `${origin}${buildPath({ lang }, defaultLang)}` },
+    { name: t("Blog"), url: `${origin}${buildPath({ lang, section: "blog" }, defaultLang)}` },
     { name: post.title, url: canonicalUrl },
   ]),
 )

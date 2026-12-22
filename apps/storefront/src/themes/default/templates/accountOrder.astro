@@ -34,6 +34,7 @@ const {
   statusMessage,
   errorMessage,
 } = Astro.props
+const { t } = Astro.locals
 const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
 ---
 
@@ -48,7 +49,7 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
   <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
     <div>
       <p class="txt-compact-small text-muted-foreground">{dateText}</p>
-      <h1 class="h2-webs">Order {number}</h1>
+      <h1 class="h2-webs">{t("Order {number}", { number })}</h1>
     </div>
     <div class="flex flex-wrap items-center gap-4">
       <form method="post" action={returnActionPath}>
@@ -57,7 +58,7 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
           type="submit"
           class="rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground hover:opacity-90"
         >
-          Buy again
+          {t("Buy again")}
         </button>
       </form>
       {
@@ -68,22 +69,22 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
               type="submit"
               class="rounded-md border border-border px-3 py-1.5 text-sm text-fg-error hover:bg-muted"
             >
-              Cancel order
+              {t("Cancel order")}
             </button>
           </form>
         )
       }
       <a href={documentPath} target="_blank" rel="noopener" class={linkClass}>
-        Print / download order summary
+        {t("Print / download order summary")}
       </a>
-      <a href={ordersPath} class={linkClass}>All orders</a>
+      <a href={ordersPath} class={linkClass}>{t("All orders")}</a>
     </div>
   </div>
 
   {
     statusMessage && (
       <p role="status" class="mb-6 rounded-lg border border-border bg-muted px-4 py-3 text-sm">
-        {statusMessage}
+        {t(statusMessage)}
       </p>
     )
   }
@@ -93,7 +94,7 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
         role="alert"
         class="mb-6 rounded-lg border border-border-error bg-muted px-4 py-3 text-sm text-fg-error"
       >
-        {errorMessage}
+        {t(errorMessage)}
       </p>
     )
   }
@@ -119,5 +120,5 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
     actionPath={returnActionPath}
   />
 
-  <a href={accountPath} class={`${linkClass} mt-8 inline-block`}>Back to your account</a>
+  <a href={accountPath} class={`${linkClass} mt-8 inline-block`}>{t("Back to your account")}</a>
 </Layout>

@@ -28,6 +28,7 @@ const {
   statusMessage,
   errorMessage,
 } = Astro.props
+const { t } = Astro.locals
 ---
 
 <Layout
@@ -41,7 +42,7 @@ const {
   <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
     <div>
       <p class="txt-compact-small text-muted-foreground">{dateText}</p>
-      <h1 class="h2-webs">Order {number}</h1>
+      <h1 class="h2-webs">{t("Order {number}", { number })}</h1>
     </div>
     {/* No action: the form posts back to this URL, token included. */}
     <form method="post">
@@ -50,7 +51,7 @@ const {
         type="submit"
         class="rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground hover:opacity-90"
       >
-        Buy again
+        {t("Buy again")}
       </button>
     </form>
   </div>
@@ -58,7 +59,7 @@ const {
   {
     statusMessage && (
       <p role="status" class="mb-6 rounded-lg border border-border bg-muted px-4 py-3 text-sm">
-        {statusMessage}
+        {t(statusMessage)}
       </p>
     )
   }
@@ -68,7 +69,7 @@ const {
         role="alert"
         class="mb-6 rounded-lg border border-border-error bg-muted px-4 py-3 text-sm text-fg-error"
       >
-        {errorMessage}
+        {t(errorMessage)}
       </p>
     )
   }

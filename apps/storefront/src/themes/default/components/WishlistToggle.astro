@@ -8,6 +8,7 @@ type Props = {
 }
 
 const { actionPath, signInPath, productId, favourited, signedIn } = Astro.props
+const { t } = Astro.locals
 const buttonClass = "rounded-md border border-border px-3 py-1.5 text-sm hover:border-foreground"
 ---
 
@@ -17,12 +18,12 @@ const buttonClass = "rounded-md border border-border px-3 py-1.5 text-sm hover:b
       <input type="hidden" name="action" value={favourited ? "remove" : "add"} />
       <input type="hidden" name="productId" value={productId} />
       <button type="submit" class={buttonClass}>
-        {favourited ? "Remove from favourites" : "Add to favourites"}
+        {favourited ? t("Remove from favourites") : t("Add to favourites")}
       </button>
     </form>
   ) : (
     <a href={signInPath} class={buttonClass}>
-      Sign in to save favourites
+      {t("Sign in to save favourites")}
     </a>
   )
 }

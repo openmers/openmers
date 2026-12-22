@@ -17,6 +17,7 @@ const {
   memberships,
   form,
 } = Astro.props
+const { t } = Astro.locals
 const inputClass = "rounded-md border border-border bg-background px-3 py-1.5 text-sm"
 const buttonClass =
   "mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
@@ -25,7 +26,7 @@ const labelClass = "txt-compact-small text-muted-foreground"
 ---
 
 <Layout
-  title={title}
+  title={t(title)}
   lang={lang}
   defaultLang={defaultLang}
   canonicalPath={canonicalPath}
@@ -33,21 +34,21 @@ const labelClass = "txt-compact-small text-muted-foreground"
   robots="noindex"
 >
   <div class="mb-4 flex items-center justify-between gap-4">
-    <h1 class="h2-webs">{title}</h1>
-    <a href={accountPath} class={linkClass}>Account</a>
+    <h1 class="h2-webs">{t(title)}</h1>
+    <a href={accountPath} class={linkClass}>{t("Account")}</a>
   </div>
 
   {
     statusMessage && (
       <p role="status" class="mb-6 rounded-lg border border-border bg-muted px-4 py-3 text-sm text-foreground">
-        {statusMessage}
+        {t(statusMessage)}
       </p>
     )
   }
   {
     errorMessage && (
       <p role="alert" class="mb-6 rounded-lg border border-border-error bg-muted px-4 py-3 text-sm text-fg-error">
-        {errorMessage}
+        {t(errorMessage)}
       </p>
     )
   }
@@ -60,17 +61,17 @@ const labelClass = "txt-compact-small text-muted-foreground"
             <p class="txt-compact-large-plus">{membership.name}</p>
             <dl class="mt-4 flex flex-col gap-2 text-sm">
               <div class="flex justify-between gap-4">
-                <dt class="text-muted-foreground">Status</dt>
-                <dd>{membership.statusLabel}</dd>
+                <dt class="text-muted-foreground">{t("Status")}</dt>
+                <dd>{t(membership.statusLabel)}</dd>
               </div>
               <div class="flex justify-between gap-4">
-                <dt class="text-muted-foreground">Role</dt>
-                <dd>{membership.roleLabel}</dd>
+                <dt class="text-muted-foreground">{t("Role")}</dt>
+                <dd>{t(membership.roleLabel)}</dd>
               </div>
               {
                 membership.paymentTermsText && (
                   <div class="flex justify-between gap-4">
-                    <dt class="text-muted-foreground">Payment terms</dt>
+                    <dt class="text-muted-foreground">{t("Payment terms")}</dt>
                     <dd>{membership.paymentTermsText}</dd>
                   </div>
                 )
@@ -78,7 +79,7 @@ const labelClass = "txt-compact-small text-muted-foreground"
               {
                 membership.priceListName && (
                   <div class="flex justify-between gap-4">
-                    <dt class="text-muted-foreground">Price list</dt>
+                    <dt class="text-muted-foreground">{t("Price list")}</dt>
                     <dd>{membership.priceListName}</dd>
                   </div>
                 )
@@ -89,10 +90,10 @@ const labelClass = "txt-compact-small text-muted-foreground"
       </div>
     ) : (
       <section class="max-w-md rounded-lg border border-border p-6">
-        <h2 class="txt-compact-large-plus mb-4">Apply for a company account</h2>
+        <h2 class="txt-compact-large-plus mb-4">{t("Apply for a company account")}</h2>
         <form method="post" action={companyPath} class="flex flex-col gap-3">
           <input type="hidden" name="action" value="apply" />
-          <label for="company-name" class={labelClass}>Company name</label>
+          <label for="company-name" class={labelClass}>{t("Company name")}</label>
           <input
             id="company-name"
             name="name"
@@ -102,7 +103,7 @@ const labelClass = "txt-compact-small text-muted-foreground"
             value={form.name}
             class={inputClass}
           />
-          <label for="company-tax-id" class={labelClass}>Tax id</label>
+          <label for="company-tax-id" class={labelClass}>{t("Tax id")}</label>
           <input
             id="company-tax-id"
             name="taxId"
@@ -114,7 +115,7 @@ const labelClass = "txt-compact-small text-muted-foreground"
             class={inputClass}
           />
           <p id="company-tax-id-hint" class="txt-compact-small text-muted-foreground">{taxIdHint()}</p>
-          <label for="company-tax-id-type" class={labelClass}>Tax id type</label>
+          <label for="company-tax-id-type" class={labelClass}>{t("Tax id type")}</label>
           <input
             id="company-tax-id-type"
             name="taxIdType"
@@ -123,16 +124,16 @@ const labelClass = "txt-compact-small text-muted-foreground"
             minlength={2}
             maxlength={16}
             aria-describedby="company-tax-id-type-hint"
-            placeholder="e.g. TR"
+            placeholder={t("e.g. TR")}
             value={form.taxIdType}
             class={inputClass}
           />
           <p id="company-tax-id-type-hint" class="txt-compact-small text-muted-foreground">{taxIdTypeHint()}</p>
-          <button type="submit" class={buttonClass}>Submit application</button>
+          <button type="submit" class={buttonClass}>{t("Submit application")}</button>
         </form>
       </section>
     )
   }
 
-  <a href={accountPath} class={`${linkClass} mt-8 inline-block`}>Back to your account</a>
+  <a href={accountPath} class={`${linkClass} mt-8 inline-block`}>{t("Back to your account")}</a>
 </Layout>

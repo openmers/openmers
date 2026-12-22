@@ -4,6 +4,7 @@ import { ratingLabel } from "../../../lib/ratings"
 
 type Props = { card: CardModel }
 const { card } = Astro.props
+const { t } = Astro.locals
 const rating = card.rating
 ---
 
@@ -20,7 +21,7 @@ const rating = card.rating
         />
       ) : (
         <div class="flex size-full items-center justify-center text-sm text-muted-foreground">
-          No image
+          {t("No image")}
         </div>
       )
     }

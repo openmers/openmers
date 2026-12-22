@@ -46,12 +46,13 @@ const {
   description,
   cartPath,
 } = Astro.props
+const { t } = Astro.locals
 const [cover, ...rest] = product.images
 const canonicalUrl = `${origin}${canonicalPath}`
 const productLd = jsonLdScript(productJsonLd({ product, canonicalUrl, origin, rating: reviews }))
 const breadcrumbLd = jsonLdScript(
   breadcrumbJsonLd([
-    { name: "Home", url: `${origin}${buildPath({ lang }, defaultLang)}` },
+    { name: t("Home"), url: `${origin}${buildPath({ lang }, defaultLang)}` },
     { name: product.title },
   ]),
 )
@@ -81,7 +82,7 @@ const breadcrumbLd = jsonLdScript(
           />
         ) : (
           <div class="flex aspect-square items-center justify-center rounded-lg bg-muted text-sm text-muted-foreground">
-            No image
+            {t("No image")}
           </div>
         )
       }
@@ -123,7 +124,7 @@ const breadcrumbLd = jsonLdScript(
       {
         backInStock?.notice && (
           <p role="status" class="rounded-md border border-border px-3 py-2 text-sm">
-            {backInStock.notice}
+            {t(backInStock.notice)}
           </p>
         )
       }
@@ -135,7 +136,7 @@ const breadcrumbLd = jsonLdScript(
                 <div class="flex items-center justify-between gap-4">
                   <span>{v.label}</span>
                   <span class="flex items-center gap-3">
-                    {!v.inStock && <span class="text-fg-error">Out of stock</span>}
+                    {!v.inStock && <span class="text-fg-error">{t("Out of stock")}</span>}
                     <span>{v.priceText}</span>
                   </span>
                 </div>
@@ -166,7 +167,7 @@ const breadcrumbLd = jsonLdScript(
                         for={`qty-${v.id}`}
                         class="flex flex-col gap-1 text-xs text-muted-foreground"
                       >
-                        Quantity
+                        {t("Quantity")}
                         <input
                           id={`qty-${v.id}`}
                           name="quantity"
@@ -181,7 +182,7 @@ const breadcrumbLd = jsonLdScript(
                         type="submit"
                         class="rounded-md border border-border px-3 py-1.5 text-sm hover:border-foreground"
                       >
-                        Add to cart
+                        {t("Add to cart")}
                       </button>
                     </div>
                   </form>
@@ -196,7 +197,7 @@ const breadcrumbLd = jsonLdScript(
   {
     related.length > 0 && (
       <section class="flex flex-col gap-6 border-t border-border pt-10">
-        <h2 class="h2-webs">You may also like</h2>
+        <h2 class="h2-webs">{t("You may also like")}</h2>
         <div class="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4">
           {related.map((card) => (
             <ProductCard card={card} />

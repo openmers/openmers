@@ -8,6 +8,7 @@ import {
   toReturnSettingsModel,
 } from "./accountOrders"
 import { createShopApi, getChannelInfo, type ShopClient, type ShopVisitor } from "./api"
+import { t } from "./i18n"
 import {
   claimDownload,
   type DownloadModel,
@@ -200,7 +201,7 @@ export async function handleGuestOrderPage(Astro: GuestOrderContext): Promise<Gu
       ...toOrderDetailModel(fresh, info.defaultLang, info.defaultLang),
       lang: info.defaultLang,
       defaultLang: info.defaultLang,
-      title: `Order ${order.number}`,
+      title: t("Order {number}", { number: order.number }),
       canonicalPath: GUEST_ORDER_PATH,
       returnSettings: toReturnSettingsModel(settings),
       returns: toReturnListModel(list.items, info.defaultLang),

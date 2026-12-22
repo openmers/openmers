@@ -27,9 +27,10 @@ const {
   title,
   description,
 } = Astro.props
+const { t } = Astro.locals
 const breadcrumbLd = jsonLdScript(
   breadcrumbJsonLd([
-    { name: "Home", url: `${origin}${buildPath({ lang }, defaultLang)}` },
+    { name: t("Home"), url: `${origin}${buildPath({ lang }, defaultLang)}` },
     { name: page.title, url: `${origin}${canonicalPath}` },
   ]),
 )

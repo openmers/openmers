@@ -17,6 +17,7 @@ type Props = {
   actionPath?: string
 }
 const { returnSettings, returns, lines, idempotencyKey, actionPath } = Astro.props
+const { t } = Astro.locals
 const formLines = returnableLines(lines)
 const inputClass = "rounded-md border border-border bg-background px-3 py-1.5 text-sm"
 const buttonClass =
@@ -24,19 +25,19 @@ const buttonClass =
 ---
 
 <section class="rounded-lg border border-border p-4">
-  <h2 class="txt-compact-large-plus mb-2">Returns</h2>
+  <h2 class="txt-compact-large-plus mb-2">{t("Returns")}</h2>
   <p class="text-sm text-muted-foreground">{returnSettings.description}</p>
-  <p class="mt-1 text-sm text-muted-foreground">Returns are accepted within {returnSettings.maxDays} days.</p>
+  <p class="mt-1 text-sm text-muted-foreground">{t("Returns are accepted within {days} days.", { days: returnSettings.maxDays })}</p>
 
   {returns.length > 0 && (
     <ul class="mt-4 flex flex-col gap-2 text-sm">
       {returns.map((item) => (
         <li class="flex flex-wrap justify-between gap-2">
-          <span>{returnKindLabel(item.kind)} · {returnStateLabel(item.state)}</span>
+          <span>{t(returnKindLabel(item.kind))} · {t(returnStateLabel(item.state))}</span>
           <span class="text-muted-foreground">{item.dateText}</span>
           {item.rejectionReason && (
             <p class="w-full whitespace-pre-line text-muted-foreground">
-              Reason: {item.rejectionReason}
+              {t("Reason:")} {item.rejectionReason}
             </p>
           )}
         </li>
@@ -45,17 +46,17 @@ const buttonClass =
   )}
 
   {returnSettings.canRequest && formLines.length === 0 && (
-    <p class="mt-4 text-sm text-muted-foreground">Nothing left to return.</p>
+    <p class="mt-4 text-sm text-muted-foreground">{t("Nothing left to return.")}</p>
   )}
 
   {returnSettings.canRequest && formLines.length > 0 && (
     <form method="post" action={actionPath} class="mt-6 flex flex-col gap-4">
       <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
       <fieldset class="flex flex-col gap-2">
-        <legend class="txt-compact-small text-muted-foreground">Items to return</legend>
+        <legend class="txt-compact-small text-muted-foreground">{t("Items to return")}</legend>
         {formLines.map((line) => (
           <label class="flex items-center justify-between gap-4 text-sm">
-            <span>{line.name} (returnable {line.returnableQuantity})</span>
+            <span>{line.name} ({t("returnable {count}", { count: line.returnableQuantity })})</span>
             <input
               type="number"
               name={`quantity-${line.id}`}
@@ -68,21 +69,21 @@ const buttonClass =
         ))}
       </fieldset>
       <fieldset class="flex flex-col gap-2">
-        <legend class="txt-compact-small text-muted-foreground">Type</legend>
+        <legend class="txt-compact-small text-muted-foreground">{t("Type")}</legend>
         <label class="flex items-center gap-2 text-sm">
           <input type="radio" name="kind" value="withdrawal" required />
-          <span>Withdrawal</span>
+          <span>{t("Withdrawal")}</span>
         </label>
         <label class="flex items-center gap-2 text-sm">
           <input type="radio" name="kind" value="other" />
-          <span>Other</span>
+          <span>{t("Other")}</span>
         </label>
       </fieldset>
       <label class="flex flex-col gap-2">
-        <span class="txt-compact-small text-muted-foreground">Reason (optional)</span>
+        <span class="txt-compact-small text-muted-foreground">{t("Reason (optional)")}</span>
         <textarea name="reason" maxlength="500" rows="3" class={inputClass}></textarea>
       </label>
-      <button type="submit" class={buttonClass}>Request return</button>
+      <button type="submit" class={buttonClass}>{t("Request return")}</button>
     </form>
   )}
 </section>

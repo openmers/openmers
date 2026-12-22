@@ -8,6 +8,7 @@ import {
   parseCatalogFilters,
   withCatalogFilters,
 } from "./catalogFilters"
+import { t } from "./i18n"
 import type { CardModel } from "./present"
 import { loadRatedCards } from "./ratings"
 
@@ -152,8 +153,8 @@ export async function handleSearchPage(Astro: SearchPageContext): Promise<Search
       defaultLang,
       // The canonical target is the query-only page: filters and sorting never change it.
       canonicalPath: searchResultsPath(lang, defaultLang, query),
-      title: query.length > 0 ? `Search: ${query}` : "Search",
-      description: "Search the store catalog.",
+      title: query.length > 0 ? t("Search: {query}", { query }) : t("Search"),
+      description: t("Search the store catalog."),
       actionPath,
       query,
       cards,

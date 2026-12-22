@@ -1,5 +1,6 @@
 import { accountOrderDocumentPath, accountOrderPath, accountOrdersPath } from "./accountRoutes"
 import type { ShopClient } from "./api"
+import { t } from "./i18n"
 import { type PersonalizationLine, personalizationLines } from "./personalizationValues"
 import { formatPrice } from "./present"
 import { formatUtcDate } from "./utcDate"
@@ -149,7 +150,7 @@ export type OrderDetailModel = {
 
 /** "Net N days" for a payment-terms value; null when the company has no terms. */
 export function paymentTermsText(days: number | null): string | null {
-  return days == null ? null : `Net ${days} days`
+  return days == null ? null : t("Net {days} days", { days })
 }
 
 export function toOrderDetailModel(
@@ -167,7 +168,7 @@ export function toOrderDetailModel(
     paymentStatus: order.paymentStatus,
     fulfillmentStatus: order.fulfillmentStatus,
     documentPath: accountOrderDocumentPath(lang, defaultLang, order.id),
-    paymentTermsText: terms == null ? null : `Payment terms: ${terms}`,
+    paymentTermsText: terms == null ? null : t("Payment terms: {terms}", { terms }),
     cancellable:
       order.state === "placed" &&
       order.paymentStatus === "awaiting" &&

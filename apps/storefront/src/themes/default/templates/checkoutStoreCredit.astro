@@ -1,6 +1,7 @@
 ---
 type Props = { available: number; availableText: string; currency: string; lang: string }
 const { available, availableText, currency, lang } = Astro.props
+const { t } = Astro.locals
 ---
 
 <label class="flex items-start gap-2 text-sm">
@@ -14,7 +15,7 @@ const { available, availableText, currency, lang } = Astro.props
     data-credit-currency={currency}
     data-credit-lang={lang}
   />
-  <span>Use store credit ({availableText} available)</span>
+  <span>{t("Use store credit ({amount} available)", { amount: availableText })}</span>
 </label>
 
 <script>

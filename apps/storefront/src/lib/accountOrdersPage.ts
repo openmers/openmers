@@ -15,6 +15,7 @@ import {
   resolveAccountRoute,
 } from "./accountRoutes"
 import { createShopApi, getChannelInfo } from "./api"
+import { t } from "./i18n"
 import * as downloads from "./orderDownloads"
 import { returnErrorMessage, returnStatusMessage } from "./returnForm"
 import { buildPath } from "./routes"
@@ -202,8 +203,8 @@ export async function handleAccountOrder(
       lang,
       defaultLang,
       canonicalPath: actionPath,
-      title: `Order ${order.number}`,
-      description: `Order ${order.number}`,
+      title: t("Order {number}", { number: order.number }),
+      description: t("Order {number}", { number: order.number }),
       ordersPath: accountOrdersPath(lang, defaultLang),
       accountPath: accountPath(lang, defaultLang),
       signInPath: signInFor(lang, defaultLang),

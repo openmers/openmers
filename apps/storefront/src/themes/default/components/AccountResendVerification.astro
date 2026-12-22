@@ -4,15 +4,16 @@ type Props = {
   path: string
 }
 const { path } = Astro.props
+const { t } = Astro.locals
 ---
 
 <details class="mt-8 max-w-sm rounded-lg border border-border p-4">
   <summary class="cursor-pointer text-sm text-fg-interactive hover:text-fg-interactive-hover">
-    Didn't get the verification email?
+    {t("Didn't get the verification email?")}
   </summary>
   <form method="post" action={path} class="mt-4 flex flex-col gap-3">
     <input type="hidden" name="action" value="resendVerification" />
-    <label for="resend-email" class="txt-compact-small text-muted-foreground"> Email </label>
+    <label for="resend-email" class="txt-compact-small text-muted-foreground"> {t("Email")} </label>
     <input
       id="resend-email"
       name="email"
@@ -26,7 +27,7 @@ const { path } = Astro.props
       type="submit"
       class="mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
     >
-      Send a new link
+      {t("Send a new link")}
     </button>
   </form>
 </details>

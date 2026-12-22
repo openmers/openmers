@@ -4,6 +4,7 @@ import { needsNoStore } from "./lib/cacheHeader"
 import { isCrossSiteRequest } from "./lib/csrfGuard"
 import { primaryLocation } from "./lib/domainRedirect"
 import { errorAnswer } from "./lib/errorAnswer"
+import { pageLang, requestTranslator, translator } from "./lib/i18n"
 import { localPath, marketCookieHeader, pathInMarket, resolveMarket } from "./lib/market"
 import { requestClient, requestHost, requestMarket } from "./lib/requestHost"
 import { applyBaseSecurityHeaders } from "./lib/securityHeader"
@@ -46,7 +47,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
         }
         return requestMarket.run(
           market ? { currency: market.currency, lang: market.lang } : undefined,
-          () => next(),
+          () => {
+            context.locals.t = translator(pageLang(url.pathname, info))
+            return requestTranslator.run(context.locals.t, () => next())
+          },
         )
       }),
     )
