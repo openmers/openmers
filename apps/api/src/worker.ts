@@ -1,22 +1,12 @@
 import {
-  catalogIndexHandlers,
-  composeJobHandlers,
   createChannelRegistry,
-  createDeliverWebhook,
-  createNotifyHandlers,
-  createReportHandlers,
-  createReturnRefundHandler,
-  createUnsubscribeSigner,
-  defineHandlers,
   getSettingsVersion,
-  type JobHandlers,
   loadChannels,
   logError,
   runMaintenanceOnce,
   runOutboxOnce,
-  unconsumedEventHandlers,
 } from "@openmers/core"
-import { agentEventHandlers, runAgentCronTick } from "./admin/agents/triggers"
+import { runAgentCronTick } from "./admin/agents/triggers"
 import { createApp } from "./app"
 import { createCommerceConfig } from "./commerce/config"
 import { httpExternalTaxPort } from "./commerce/httpExternalTax"
@@ -33,8 +23,8 @@ import type { ServedStorage } from "./platform/storageLinks"
 import { store } from "./store"
 import { agentRoom, type KeepAlive, type RoomNamespace, roomFor } from "./worker/agentRoom"
 import { readBookmark, withBookmark } from "./worker/bookmark"
-import { createDohResolver } from "./worker/doh"
 import { r2S3Credentials, readWorkerEnv, type WorkerConfig, WorkerConfigError } from "./worker/env"
+import { workerJobHandlers } from "./worker/jobHandlers"
 
 /**
  * Cloudflare Workers entry point (`01-platform-arayuzu` §11): the same `createApp` as the Node
@@ -69,31 +59,6 @@ const WAKE = { type: "outbox" }
 
 const emailConfig = (env: WorkerEnv) =>
   emailFromEnv(store.email, env, (message) => new WorkerConfigError(message))
-
-function jobHandlers(
-  runtime: ReturnType<typeof agentRuntimeFromEnv>,
-  commerce: ReturnType<typeof createCommerceConfig>,
-  config: WorkerConfig,
-  notify: ReturnType<typeof emailConfig>,
-): JobHandlers {
-  return composeJobHandlers(
-    agentEventHandlers(runtime, commerce),
-    catalogIndexHandlers,
-    createNotifyHandlers({
-      ...notify,
-      unsubscribe: createUnsubscribeSigner(config.OPENMERS_AUTH_SECRET),
-    }),
-    createReportHandlers(),
-    unconsumedEventHandlers,
-    defineHandlers({
-      "return.refund_requested": createReturnRefundHandler(
-        async ({ platform, now }) => (await createCommerceConfig({ platform }).get(now)).payments,
-      ),
-      // No `allowPrivate` on the Worker: the delivery guard always checks resolved addresses.
-      webhook: createDeliverWebhook({ resolve: createDohResolver() }),
-    }),
-  )
-}
 
 function isConfigError(error: unknown): error is WorkerConfigError {
   return error instanceof WorkerConfigError
@@ -205,7 +170,13 @@ async function tick(kind: "scheduled" | "queue", env: WorkerEnv, now: number): P
   try {
     const config = readWorkerEnv(env)
     const platform = platformFor(env, config, storageFor(env, config))
-    const runtime = agentRuntimeFromEnv(config)
+    const configured = agentRuntimeFromEnv(config)
+    // Agent runs take minutes: they start once the batch and maintenance are done.
+    const agentRuns: (() => Promise<unknown>)[] = []
+    const runtime = configured && {
+      ...configured,
+      defer: (work: () => Promise<unknown>) => agentRuns.push(work),
+    }
     const commerce = createCommerceConfig({ platform, publicUrl: config.OPENMERS_PUBLIC_URL })
     // A failing agent tick must not starve the outbox batch and maintenance.
     if (kind === "scheduled") {
@@ -217,17 +188,21 @@ async function tick(kind: "scheduled" | "queue", env: WorkerEnv, now: number): P
     }
     const counters = await runOutboxOnce(
       platform,
-      jobHandlers(runtime, commerce, config, emailConfig(env)),
+      workerJobHandlers(runtime, commerce, config, emailConfig(env)),
       {
         now,
         limit: BATCH,
       },
     )
     // The rest, and jobs that these jobs queued, run in an invocation with limits of its own.
-    if (counters.claimed === BATCH || platform.queuedJobs()) await platform.enqueue(WAKE)
-    if (kind === "queue") return
-    await runMaintenanceOnce(platform, { now, payments: (await commerce.get(now)).payments })
-    console.log("scheduled tick", counters)
+    const wake = counters.claimed === BATCH || platform.queuedJobs()
+    if (wake) await platform.enqueue(WAKE)
+    if (kind === "scheduled") {
+      await runMaintenanceOnce(platform, { now, payments: (await commerce.get(now)).payments })
+      console.log("scheduled tick", counters)
+    }
+    for (const run of agentRuns) await run()
+    if (agentRuns.length > 0) await platform.enqueue(WAKE)
   } catch (error) {
     // The outbox row stays pending and the cron sweep retries; a poison message must not loop.
     logError(`${kind} tick failed`, error)

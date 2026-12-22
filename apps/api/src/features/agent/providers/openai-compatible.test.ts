@@ -25,6 +25,34 @@ async function collect(stream: AsyncIterable<LlmEvent>): Promise<LlmEvent[]> {
 }
 
 describe("openai-compatible provider", () => {
+  it("gives up on a model that falls silent, before or during its answer", async () => {
+    const until = (signal?: AbortSignal | null) =>
+      new Promise<never>((_, reject) => {
+        signal?.addEventListener("abort", () => reject(signal.reason))
+      })
+    const ask = (fetch: typeof globalThis.fetch) =>
+      collect(
+        openAiCompatibleProvider({ baseUrl: "http://llm", model: "m", idleMs: 20, fetch }).stream({
+          system: "s",
+          messages: [],
+          tools: [],
+          effort: "low",
+        }),
+      )
+    await expect(ask((_url, init) => until(init?.signal))).rejects.toThrow("sent nothing")
+    await expect(
+      ask(async (_url, init) => {
+        const body = new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(new TextEncoder().encode(": hi\n\n"))
+            until(init?.signal).catch((error) => controller.error(error))
+          },
+        })
+        return new Response(body)
+      }),
+    ).rejects.toThrow("sent nothing")
+  })
+
   it("assembles a streamed tool call and keeps reasoning_content", async () => {
     const bodies: Record<string, unknown>[] = []
     const fakeFetch = (async (_url: string, init?: RequestInit) => {

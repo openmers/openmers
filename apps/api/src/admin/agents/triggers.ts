@@ -25,7 +25,14 @@ async function executeStarted(
   commerce: CommerceConfigSource,
   trigger?: { event: string; payload: Record<string, unknown> },
 ): Promise<number> {
-  if (!runtime) return 0
+  if (!runtime || started.length === 0) return 0
+  const { defer } = runtime
+  if (defer) {
+    defer(() =>
+      executeStarted(platform, { ...runtime, defer: undefined }, now, started, commerce, trigger),
+    )
+    return started.length
+  }
   let count = 0
   for (const { agent, run } of started) {
     // One failing run must not leave the remaining started runs stuck in "running".

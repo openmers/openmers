@@ -1,0 +1,45 @@
+import {
+  catalogIndexHandlers,
+  composeJobHandlers,
+  createDeliverWebhook,
+  createNotifyHandlers,
+  createReportHandlers,
+  createReturnRefundHandler,
+  createUnsubscribeSigner,
+  defineHandlers,
+  type JobHandlers,
+  unconsumedEventHandlers,
+} from "@openmers/core"
+import { agentEventHandlers } from "../admin/agents/triggers"
+import { type CommerceConfigSource, createCommerceConfig } from "../commerce/config"
+import type { AgentRuntime } from "../features/agent/runtime"
+import { createDohResolver } from "./doh"
+import type { WorkerConfig } from "./env"
+
+type DeliveryOptions = Parameters<typeof createNotifyHandlers>[0]
+
+/** Every job topic of the Worker, as `server.ts` composes them for Node. */
+export function workerJobHandlers(
+  runtime: AgentRuntime | undefined,
+  commerce: CommerceConfigSource,
+  config: WorkerConfig,
+  notify: DeliveryOptions,
+): JobHandlers {
+  return composeJobHandlers(
+    agentEventHandlers(runtime, commerce),
+    catalogIndexHandlers,
+    createNotifyHandlers({
+      ...notify,
+      unsubscribe: createUnsubscribeSigner(config.OPENMERS_AUTH_SECRET),
+    }),
+    createReportHandlers(),
+    unconsumedEventHandlers,
+    defineHandlers({
+      "return.refund_requested": createReturnRefundHandler(
+        async ({ platform, now }) => (await createCommerceConfig({ platform }).get(now)).payments,
+      ),
+      // No `allowPrivate` on the Worker: the delivery guard always checks resolved addresses.
+      webhook: createDeliverWebhook({ resolve: createDohResolver() }),
+    }),
+  )
+}

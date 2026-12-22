@@ -1,3 +1,4 @@
+import { releaseStuckAgents } from "../features/agents"
 import {
   type AuditArchive,
   archiveExpiredAudit,
@@ -14,7 +15,7 @@ import { retentionSweep } from "../features/customers/deletion/retentionSweep"
 import { autoCompleteDelivered } from "../features/fulfillment/jobs/autoCompleteDelivered"
 import { purgeExpired } from "../features/idempotency"
 import { sweepCartUploads, sweepPending } from "../features/media"
-import { DEAD_MAN_SWITCH_TASK, runDeadManSwitch } from "../features/observability"
+import { runDeadManSwitch } from "../features/observability"
 import { purgeSent, requeueStuck } from "../features/outbox"
 import { OUTBOX_LIMITS, type OutboxLimits } from "../features/outbox/types"
 import type { PaymentRegistry } from "../features/payments"
@@ -23,44 +24,16 @@ import { verifyRecentDays } from "../features/reports"
 import { claimRun, finishRun, lastDoneRunAt } from "../features/scheduled"
 import { getSettings, resolveSetting } from "../features/settings"
 import type { Platform } from "../platform"
+import { CHECKOUT_TASKS, MAINTENANCE_TASKS } from "./maintenanceTasks"
 import { purgeExpiredAuth } from "./purgeExpiredAuth"
-import { ALERT_CHECK_TASK, runAlertCheck } from "./runAlertCheck"
-import { runStockAudit, STOCK_AUDIT_TASK } from "./runStockAudit"
+import { runAlertCheck } from "./runAlertCheck"
+import { runStockAudit } from "./runStockAudit"
 
 /** 04-olaylar-isler-outbox "5 min sweep": the period key is also 5 minutes. */
 export const MAINTENANCE_PERIOD_MS = 300_000
 
 /** Daily report verification claims one run per UTC day, independent of the 5-min sweep period. */
 const DAY_MS = 86_400_000
-
-export const MAINTENANCE_TASKS = {
-  requeueStuck: "outbox.requeue_stuck",
-  purgeSent: "outbox.purge_sent",
-  purgeIdempotency: "idempotency.purge_expired",
-  purgeExpiredAuth: "auth.purge_expired",
-  sweepPendingMedia: "media.sweep_pending",
-  sweepCartUploads: "media.sweep_cart_uploads",
-  purgeExpiredCarts: "carts.purge_expired",
-  remindAbandonedCarts: "carts.remind_abandoned",
-  notifyBackInStock: "back_in_stock.notify",
-  expirePriceLists: "pricing.expire_lists",
-  sealAudit: "audit.seal",
-  archiveAudit: "audit.archive",
-  retainAudit: "audit.retain",
-  verifyReports: "reports.verify",
-  retentionSweep: "customers.retention_sweep",
-  autoCompleteDelivered: "orders.auto_complete_delivered",
-  refreshCatalogSales: "catalog.refresh_sales",
-  auditStock: STOCK_AUDIT_TASK,
-  deadManSwitch: DEAD_MAN_SWITCH_TASK,
-  alerts: ALERT_CHECK_TASK,
-} as const
-
-/** Checkout jobs (05-sepet §4, §6); they run only when a payment registry is given. */
-export const CHECKOUT_TASKS = {
-  sweepExpired: "checkout.sweep_expired",
-  reconcile: "checkout.reconcile",
-} as const
 
 export type MaintenanceTaskResult = {
   /** `false` = the period was already claimed by another trigger; the job did not run. */
@@ -192,6 +165,9 @@ export async function runMaintenanceOnce(
   )
   const tasks: MaintenanceResult["tasks"] = {
     requeueStuck: requeue,
+    releaseStuckAgents: await run(MAINTENANCE_TASKS.releaseStuckAgents, () =>
+      releaseStuckAgents(platform, input.now),
+    ),
     purgeSent: sent,
     purgeIdempotency: idempotency,
     purgeExpiredAuth: await run(MAINTENANCE_TASKS.purgeExpiredAuth, () =>

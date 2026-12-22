@@ -5,7 +5,8 @@ import { expect, it } from "vitest"
 import { sqlitePlatform } from "../features/__testing__/sqlitePlatform"
 import { anchorDay, auditStatement, verifyChain } from "../features/audit"
 import { enqueueStatement } from "../features/outbox"
-import { MAINTENANCE_PERIOD_MS, MAINTENANCE_TASKS, runMaintenanceOnce } from "./runMaintenanceOnce"
+import { MAINTENANCE_TASKS } from "./maintenanceTasks"
+import { MAINTENANCE_PERIOD_MS, runMaintenanceOnce } from "./runMaintenanceOnce"
 
 // Period boundary (an exact multiple of 5 min): keeps the period key computation stable in tests.
 const NOW = 1_700_000_100_000
@@ -39,6 +40,7 @@ describeOnTargets("runMaintenanceOnce", (getDb) => {
     const second = await runMaintenanceOnce(p, { now: NOW + 1_000 })
     expect(second.tasks).toEqual({
       requeueStuck: { ran: false, affected: 0 },
+      releaseStuckAgents: { ran: false, affected: 0 },
       purgeSent: { ran: false, affected: 0 },
       purgeIdempotency: { ran: false, affected: 0 },
       purgeExpiredAuth: { ran: false, affected: 0 },
@@ -61,7 +63,7 @@ describeOnTargets("runMaintenanceOnce", (getDb) => {
     })
 
     const runs = await p.db.select().from(scheduledRuns)
-    expect(runs).toHaveLength(20)
+    expect(runs).toHaveLength(21)
     expect(runs.map((row) => row.task).sort()).toEqual(Object.values(MAINTENANCE_TASKS).sort())
     expect(runs.every((row) => row.status === "done" && row.finishedAt !== null)).toBe(true)
   })
@@ -72,7 +74,7 @@ describeOnTargets("runMaintenanceOnce", (getDb) => {
     const next = await runMaintenanceOnce(p, { now: NOW + MAINTENANCE_PERIOD_MS })
     expect(next.period).toBe(NOW + MAINTENANCE_PERIOD_MS)
     expect(next.tasks.purgeSent.ran).toBe(true)
-    expect(await p.db.select().from(scheduledRuns)).toHaveLength(36)
+    expect(await p.db.select().from(scheduledRuns)).toHaveLength(38)
   })
 
   it("seals the audit chain and writes the daily anchor in the same tick", async () => {

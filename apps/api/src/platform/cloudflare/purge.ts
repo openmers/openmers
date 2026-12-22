@@ -87,6 +87,7 @@ export async function purgeTags(
           "content-type": "application/json",
         },
         body: JSON.stringify({ tags: group }),
+        signal: AbortSignal.timeout(10_000),
       })
       if (!response.ok) {
         const detail = await response.text().catch(() => "")

@@ -8,6 +8,7 @@ export {
   listAgents,
   toAgent,
 } from "./read"
+export { releaseStuckAgents } from "./releaseStuck"
 export {
   type AgentRun,
   type AgentRunStatus,

@@ -13,6 +13,11 @@ export type AgentRuntime = {
   models?: string[]
   defaultModel?: string
   log?: (message: string, error: unknown) => void
+  /**
+   * Takes agent runs off the job path: a run lasts minutes, and order e-mails must not wait for it.
+   * Omitted = the caller waits.
+   */
+  defer?: (work: () => Promise<unknown>) => void
 }
 
 /** Selectable models of a runtime; falls back to the provider's default model. */

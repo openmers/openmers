@@ -3,7 +3,8 @@ import { describeOnTargets } from "@openmers/test-utils"
 import type Database from "better-sqlite3"
 import { afterEach, expect, it, vi } from "vitest"
 import { sqlitePlatform } from "../features/__testing__/sqlitePlatform"
-import { MAINTENANCE_TASKS, runMaintenanceOnce } from "./runMaintenanceOnce"
+import { MAINTENANCE_TASKS } from "./maintenanceTasks"
+import { runMaintenanceOnce } from "./runMaintenanceOnce"
 import { runStockAudit, STOCK_AUDIT_TASK } from "./runStockAudit"
 
 const NOW = 1_700_000_100_000

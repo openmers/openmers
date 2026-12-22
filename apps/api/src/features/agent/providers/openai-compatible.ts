@@ -13,6 +13,8 @@ export type OpenAiCompatibleOptions = {
   apiKey?: string
   model: string
   fetch?: typeof fetch
+  /** Longest silence, before the answer or inside it (default 2 min). */
+  idleMs?: number
 }
 
 type Delta = {
@@ -26,10 +28,14 @@ type Chunk = {
 }
 
 /** Server-sent events → parsed `data:` payloads, ending at `[DONE]` or end of stream. */
-async function* sseData(body: ReadableStream<Uint8Array>): AsyncGenerator<Chunk> {
+async function* sseData(
+  body: ReadableStream<Uint8Array>,
+  heard: () => void,
+): AsyncGenerator<Chunk> {
   const decoder = new TextDecoder()
   let buffer = ""
   for await (const bytes of body) {
+    heard()
     buffer += decoder.decode(bytes, { stream: true })
     let newline = buffer.indexOf("\n")
     while (newline !== -1) {
@@ -67,68 +73,83 @@ export function openAiCompatibleProvider(opts: OpenAiCompatibleOptions): LlmProv
         { role: "system", content: req.system },
         ...req.messages,
       ]
-      const res = await doFetch(url, {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          ...(opts.apiKey ? { authorization: `Bearer ${opts.apiKey}` } : {}),
-        },
-        body: JSON.stringify({
-          model: req.model ?? opts.model,
-          messages,
-          ...(req.tools.length ? { tools: req.tools } : {}),
-          reasoning_effort: req.effort,
-          stream: true,
-          stream_options: { include_usage: true },
-        }),
-        signal: req.signal,
-      })
-      if (!res.ok || !res.body) {
-        const text = await res.text().catch(() => "")
-        throw new LlmError(res.status, `LLM request failed (${res.status}): ${text.slice(0, 300)}`)
+      const silence = new AbortController()
+      const idleMs = opts.idleMs ?? 120_000
+      const giveUp = () => silence.abort(new Error(`LLM sent nothing for ${idleMs / 1000} s`))
+      let timer = setTimeout(giveUp, idleMs)
+      const heard = () => {
+        clearTimeout(timer)
+        timer = setTimeout(giveUp, idleMs)
       }
-      let content = ""
-      let reasoning = ""
-      let usage: unknown
-      let truncated = false
-      const calls: ToolCall[] = []
-      for await (const chunk of sseData(res.body)) {
-        if (chunk.usage) usage = chunk.usage
-        const choice = chunk.choices?.[0]
-        if (choice?.finish_reason === "length") truncated = true
-        const delta = choice?.delta
-        if (!delta) continue
-        if (delta.reasoning_content) {
-          reasoning += delta.reasoning_content
-          yield { type: "reasoning", delta: delta.reasoning_content }
+      try {
+        const res = await doFetch(url, {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            ...(opts.apiKey ? { authorization: `Bearer ${opts.apiKey}` } : {}),
+          },
+          body: JSON.stringify({
+            model: req.model ?? opts.model,
+            messages,
+            ...(req.tools.length ? { tools: req.tools } : {}),
+            reasoning_effort: req.effort,
+            stream: true,
+            stream_options: { include_usage: true },
+          }),
+          signal: req.signal ? AbortSignal.any([req.signal, silence.signal]) : silence.signal,
+        })
+        if (!res.ok || !res.body) {
+          const text = await res.text().catch(() => "")
+          throw new LlmError(
+            res.status,
+            `LLM request failed (${res.status}): ${text.slice(0, 300)}`,
+          )
         }
-        if (delta.content) {
-          content += delta.content
-          yield { type: "text", delta: delta.content }
-        }
-        for (const part of delta.tool_calls ?? []) {
-          const call = calls[part.index] ?? {
-            id: "",
-            type: "function",
-            function: { name: "", arguments: "" },
+        let content = ""
+        let reasoning = ""
+        let usage: unknown
+        let truncated = false
+        const calls: ToolCall[] = []
+        for await (const chunk of sseData(res.body, heard)) {
+          if (chunk.usage) usage = chunk.usage
+          const choice = chunk.choices?.[0]
+          if (choice?.finish_reason === "length") truncated = true
+          const delta = choice?.delta
+          if (!delta) continue
+          if (delta.reasoning_content) {
+            reasoning += delta.reasoning_content
+            yield { type: "reasoning", delta: delta.reasoning_content }
           }
-          calls[part.index] = call
-          if (part.id) call.id = part.id
-          if (part.function?.name) call.function.name += part.function.name
-          if (part.function?.arguments) call.function.arguments += part.function.arguments
+          if (delta.content) {
+            content += delta.content
+            yield { type: "text", delta: delta.content }
+          }
+          for (const part of delta.tool_calls ?? []) {
+            const call = calls[part.index] ?? {
+              id: "",
+              type: "function",
+              function: { name: "", arguments: "" },
+            }
+            calls[part.index] = call
+            if (part.id) call.id = part.id
+            if (part.function?.name) call.function.name += part.function.name
+            if (part.function?.arguments) call.function.arguments += part.function.arguments
+          }
         }
-      }
-      const toolCalls = truncated ? [] : calls.filter(Boolean)
-      yield {
-        type: "done",
-        message: {
-          role: "assistant",
-          content: content || null,
-          ...(reasoning ? { reasoning_content: reasoning } : {}),
-          ...(toolCalls.length ? { tool_calls: toolCalls } : {}),
-        },
-        usage,
-        ...(truncated ? { truncated } : {}),
+        const toolCalls = truncated ? [] : calls.filter(Boolean)
+        yield {
+          type: "done",
+          message: {
+            role: "assistant",
+            content: content || null,
+            ...(reasoning ? { reasoning_content: reasoning } : {}),
+            ...(toolCalls.length ? { tool_calls: toolCalls } : {}),
+          },
+          usage,
+          ...(truncated ? { truncated } : {}),
+        }
+      } finally {
+        clearTimeout(timer)
       }
     },
   }

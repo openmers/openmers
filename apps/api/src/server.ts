@@ -67,7 +67,15 @@ const commerce = createCommerceConfig({
   externalTax: httpExternalTaxPort() ?? fakeExternalTaxPort(),
 })
 
-const agentRuntime = agentRuntimeFromEnv(env)
+const configuredAgent = agentRuntimeFromEnv(env)
+let agentRuns: Promise<unknown> = Promise.resolve()
+// Runs go one after another, beside the job poller; one cut off by a restart is closed by maintenance.
+const agentRuntime = configuredAgent && {
+  ...configuredAgent,
+  defer: (work: () => Promise<unknown>) => {
+    agentRuns = agentRuns.then(work).catch((error) => logError("agent run failed", error))
+  },
+}
 // Handlers arrive with their own features; unregistered topics become `failed`.
 const poller = createPoller({
   platform,

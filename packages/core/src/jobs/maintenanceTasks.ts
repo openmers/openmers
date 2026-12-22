@@ -1,0 +1,34 @@
+import { DEAD_MAN_SWITCH_TASK } from "../features/observability"
+import { ALERT_CHECK_TASK } from "./runAlertCheck"
+import { STOCK_AUDIT_TASK } from "./runStockAudit"
+
+/** Names the maintenance jobs are claimed under in `scheduled_runs`. */
+export const MAINTENANCE_TASKS = {
+  requeueStuck: "outbox.requeue_stuck",
+  releaseStuckAgents: "agents.release_stuck",
+  purgeSent: "outbox.purge_sent",
+  purgeIdempotency: "idempotency.purge_expired",
+  purgeExpiredAuth: "auth.purge_expired",
+  sweepPendingMedia: "media.sweep_pending",
+  sweepCartUploads: "media.sweep_cart_uploads",
+  purgeExpiredCarts: "carts.purge_expired",
+  remindAbandonedCarts: "carts.remind_abandoned",
+  notifyBackInStock: "back_in_stock.notify",
+  expirePriceLists: "pricing.expire_lists",
+  sealAudit: "audit.seal",
+  archiveAudit: "audit.archive",
+  retainAudit: "audit.retain",
+  verifyReports: "reports.verify",
+  retentionSweep: "customers.retention_sweep",
+  autoCompleteDelivered: "orders.auto_complete_delivered",
+  refreshCatalogSales: "catalog.refresh_sales",
+  auditStock: STOCK_AUDIT_TASK,
+  deadManSwitch: DEAD_MAN_SWITCH_TASK,
+  alerts: ALERT_CHECK_TASK,
+} as const
+
+/** Checkout jobs (05-sepet §4, §6); they run only when a payment registry is given. */
+export const CHECKOUT_TASKS = {
+  sweepExpired: "checkout.sweep_expired",
+  reconcile: "checkout.reconcile",
+} as const

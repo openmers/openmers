@@ -3,7 +3,7 @@
 export const featureDependencies: Record<string, readonly string[]> = {
   agent: ["audit", "cache", "catalog", "ids", "outbox", "settings"],
   agentMemory: ["ids"],
-  agents: ["audit", "auth", "ids"],
+  agents: ["agent", "audit", "auth", "ids"],
   apps: ["audit", "auth", "ids", "outbox", "secrets"],
   audit: ["ids"],
   auth: ["audit", "customers", "ids", "settings"],

@@ -64,6 +64,16 @@ describe("agent triggers", () => {
     expect(log).toHaveBeenCalledWith("agent run run_a failed", expect.any(Error))
   })
 
+  it("hands runs over when the job path must not wait for them", async () => {
+    const { runtime } = setup()
+    const later: (() => Promise<unknown>)[] = []
+    const deferred = { ...runtime, defer: (work: () => Promise<unknown>) => later.push(work) }
+    expect(await runAgentCronTick(platform, deferred, 1_000, commerce)).toBe(2)
+    expect(mocks.executeAgentRun).not.toHaveBeenCalled()
+    await later[0]?.()
+    expect(mocks.executeAgentRun).toHaveBeenCalledTimes(2)
+  })
+
   it("a failing event run does not stop the remaining event runs", async () => {
     const { runtime } = setup()
     const count = await handleAgentEvent(

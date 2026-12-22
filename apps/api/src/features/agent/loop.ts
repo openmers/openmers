@@ -10,6 +10,7 @@ import {
   setAgentToolUndo,
 } from "@openmers/core"
 import { type AgentEvent, publish as busPublish } from "./bus"
+import { answerOpenCalls } from "./history"
 import { buildSystemPrompt } from "./prompt"
 import type { ChatMessage, Effort, LlmEvent, LlmProvider } from "./providers/types"
 import {
@@ -78,8 +79,8 @@ export async function runLoop(deps: LoopDeps, held: Held): Promise<LoopEnd> {
     const memories = session ? await listAgentMemoriesByChannel(p, session.channelId) : []
     const system = buildSystemPrompt(memories)
     for (let step = 0; step < (deps.maxSteps ?? MAX_STEPS) && calls <= maxToolCalls; step += 1) {
-      const history = (await listAgentMessages(p, held.sessionId)).map(
-        (m) => m.content as ChatMessage,
+      const history = answerOpenCalls(
+        (await listAgentMessages(p, held.sessionId)).map((m) => m.content as ChatMessage),
       )
       let done: Extract<LlmEvent, { type: "done" }> | undefined
       for await (const event of deps.provider.stream({
