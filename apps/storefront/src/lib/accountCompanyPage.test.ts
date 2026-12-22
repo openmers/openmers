@@ -69,7 +69,9 @@ describe("handleAccountCompany", () => {
     const result = await handleAccountCompany(Astro)
     if (!("response" in result)) throw new Error("expected redirect")
     expect(result.response.status).toBe(302)
-    expect(result.response.headers.get("location")).toBe("/tr/account/sign-in")
+    expect(result.response.headers.get("location")).toBe(
+      "/tr/account/sign-in?next=%2Ftr%2Faccount%2Fcompany",
+    )
   })
 
   it("renders the company view with memberships on GET", async () => {

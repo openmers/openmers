@@ -2,6 +2,7 @@ import { RpcError } from "@openmers/contract/client"
 import { ORDER_DOCUMENT_HEADERS } from "./accountOrdersView"
 import { accountOrderDocumentPath, accountPath, resolveAccountRoute } from "./accountRoutes"
 import { createShopApi, getChannelInfo } from "./api"
+import { signInTo } from "./nextPath"
 import { copyResponseCookies, type VisitorContext, visitorFrom } from "./visitor"
 
 // The printable order summary is a raw HTML response, so it lives apart from the rendered pages.
@@ -48,7 +49,10 @@ export async function handleAccountOrderDocument(
   } catch (error) {
     if (isCode(error, "UNAUTHENTICATED")) {
       const headers = new Headers({
-        location: accountPath(route.lang, info.defaultLang, "signIn"),
+        location: signInTo(
+          accountPath(route.lang, info.defaultLang, "signIn"),
+          accountOrderDocumentPath(route.lang, info.defaultLang, id),
+        ),
         "cache-control": "no-store",
       })
       copyResponseCookies(visitor, headers)

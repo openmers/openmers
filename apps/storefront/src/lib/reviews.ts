@@ -7,6 +7,7 @@ import { buildPath, parsePath } from "./routes"
 export type { ReviewsModel } from "./reviewsModel"
 export { formatReviewDate } from "./reviewsModel"
 
+import { signInTo } from "./nextPath"
 import { ownValue } from "./ownValue"
 import { copyResponseCookies, type VisitorContext, visitorFrom } from "./visitor"
 
@@ -226,7 +227,7 @@ export async function handleReviewPost(
   )
   const location = await runReviewAction(data, api, {
     productPath,
-    signInPath: accountPath(parsed.lang, info.defaultLang, "signIn"),
+    signInPath: signInTo(accountPath(parsed.lang, info.defaultLang, "signIn"), productPath),
   })
   const headers = new Headers({ location, "cache-control": "no-store" })
   copyResponseCookies(visitor, headers)

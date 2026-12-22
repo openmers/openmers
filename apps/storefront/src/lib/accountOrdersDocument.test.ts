@@ -72,7 +72,9 @@ describe("handleAccountOrderDocument", () => {
     api.orders.document.mockRejectedValueOnce(new RpcError("UNAUTHENTICATED"))
     const response = await handleAccountOrderDocument(context("tr"))
     expect(response.status).toBe(302)
-    expect(response.headers.get("location")).toBe("/tr/account/sign-in")
+    expect(response.headers.get("location")).toMatch(
+      /^\/tr\/account\/sign-in\?next=%2Ftr%2Faccount%2Forders%2Ford_1/,
+    )
     expect(response.headers.get("set-cookie")).toBe("sid=; Max-Age=0")
   })
 

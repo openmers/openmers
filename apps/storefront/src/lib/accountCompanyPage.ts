@@ -9,6 +9,7 @@ import { runApplyCompany } from "./accountCompanyActions"
 import type { AccountCompanyResult } from "./accountCompanyView"
 import { accountCompanyPath, accountPath, resolveAccountRoute } from "./accountRoutes"
 import { createShopApi, getChannelInfo } from "./api"
+import { signInTo } from "./nextPath"
 import { copyResponseCookies, type VisitorContext, visitorFrom } from "./visitor"
 
 // Request handling for the company application page (root + language-prefixed). Templates only print
@@ -79,7 +80,7 @@ export async function handleAccountCompany(
   const visitor = visitorFrom(Astro)
   const api = createShopApi(lang, visitor)
   const companyPath = accountCompanyPath(lang, defaultLang)
-  const signInPath = accountPath(lang, defaultLang, "signIn")
+  const signInPath = signInTo(accountPath(lang, defaultLang, "signIn"), companyPath)
   const context = { companyPath, signInPath }
 
   try {

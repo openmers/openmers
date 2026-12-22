@@ -17,6 +17,7 @@ import {
 } from "./accountRoutes"
 import { accountAddressFieldErrors } from "./addressFormErrors"
 import { createShopApi, getChannelInfo } from "./api"
+import { signInTo } from "./nextPath"
 import { copyResponseCookies, type VisitorContext, visitorFrom } from "./visitor"
 
 // Request handling for the list and edit address pages (root + language-prefixed). Templates only
@@ -51,7 +52,7 @@ function redirectWithCookies(
 }
 
 function signInFor(lang: string, defaultLang: string): string {
-  return accountPath(lang, defaultLang, "signIn")
+  return signInTo(accountPath(lang, defaultLang, "signIn"), accountAddressesPath(lang, defaultLang))
 }
 
 type Resolved =

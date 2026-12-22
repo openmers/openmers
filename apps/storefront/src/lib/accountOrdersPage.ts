@@ -161,12 +161,12 @@ export async function handleAccountOrder(
             id,
             cartPath,
             actionPath,
-            signInFor(lang, defaultLang),
+            signInTo(signInFor(lang, defaultLang), actionPath),
           ),
         }
       }
       if (formData.get("action") === "cancel") {
-        const signIn = signInFor(lang, defaultLang)
+        const signIn = signInTo(signInFor(lang, defaultLang), actionPath)
         return { response: await submitCancel(api, visitor, id, actionPath, signIn) }
       }
       const downloadId = downloads.postedDownloadId(formData)
@@ -188,7 +188,7 @@ export async function handleAccountOrder(
           visitor,
           id,
           actionPath,
-          signInFor(lang, defaultLang),
+          signInTo(signInFor(lang, defaultLang), actionPath),
           lines,
           formData,
         ),

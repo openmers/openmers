@@ -1,6 +1,7 @@
 import { RpcError } from "@openmers/contract/client"
 import { accountPath } from "./accountRoutes"
 import { createShopApi, getChannelInfo, type ShopClient } from "./api"
+import { signInTo } from "./nextPath"
 import { buildPath, parsePath } from "./routes"
 import { copyResponseCookies, type VisitorContext, visitorFrom } from "./visitor"
 
@@ -122,7 +123,7 @@ export async function handleWishlistPost(
   const formData = sharedFormData ?? (await context.request.formData())
   const location = await runWishlistAction(formData, api, {
     productPath,
-    signInPath: accountPath(parsed.lang, info.defaultLang, "signIn"),
+    signInPath: signInTo(accountPath(parsed.lang, info.defaultLang, "signIn"), productPath),
   })
   const headers = new Headers({ location, "cache-control": "no-store" })
   copyResponseCookies(visitor, headers)
