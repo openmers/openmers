@@ -19,7 +19,7 @@ pnpm start
 
 Open http://localhost:3000/admin and create the owner account. The setup asks for country, currency and language, then shows what is left before the first sale: a product, a delivery method and a payment method. The shop is at http://localhost:3000.
 
-`pnpm start` creates `.env` with new secrets on the first run and keeps the database and uploads in `data/`. Back up both: stored payment keys cannot be read without the `OPENMERS_KEK` in `.env`.
+`pnpm start` creates `.env` with new secrets on the first run and keeps the database and uploads in `data/`. `pnpm backup` copies all of it into `backups/`, also while the shop runs; keep a copy on another computer. `pnpm restore backups/<folder>` puts one back. Without the `OPENMERS_KEK` in `.env`, stored payment keys cannot be read.
 
 ## Put it online
 
@@ -32,7 +32,7 @@ pnpm exec wrangler login
 pnpm deploy:cloudflare my-shop
 ```
 
-This creates the database, storage and queue, deploys the shop and prints its addresses. Open the admin address right away: whoever opens it first creates the owner account. Run the same command again to update.
+This creates the database, storage and queue, deploys the shop and prints its addresses. Open the admin address right away: whoever opens it first creates the owner account. Run the same command again to update. Use the Workers Paid plan for a real shop: the free one allows 10 ms of CPU per request, and busy moments end in errors. D1 keeps its own history: `pnpm exec wrangler d1 time-travel restore my-shop --timestamp=<time>` goes back up to 30 days.
 
 ## What works
 

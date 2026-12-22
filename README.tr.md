@@ -19,7 +19,7 @@ pnpm start
 
 http://localhost:3000/admin adresini aç ve sahip hesabını oluştur. Kurulum ülkeyi, para birimini ve dili sorar; ardından ilk satıştan önce kalanları gösterir: ürün, teslimat yöntemi, ödeme yöntemi. Mağaza http://localhost:3000 adresindedir.
 
-`pnpm start` ilk çalıştırmada yeni anahtarlarla `.env` dosyasını oluşturur; veritabanını ve yüklenen dosyaları `data/` altında tutar. İkisini de yedekle: `.env` içindeki `OPENMERS_KEK` olmadan kayıtlı ödeme anahtarları okunamaz.
+`pnpm start` ilk çalıştırmada yeni anahtarlarla `.env` dosyasını oluşturur; veritabanını ve yüklenen dosyaları `data/` altında tutar. `pnpm backup` hepsini `backups/` altına kopyalar, mağaza çalışırken de; bir kopyayı başka bir bilgisayarda sakla. `pnpm restore backups/<klasör>` geri yükler. `.env` içindeki `OPENMERS_KEK` olmadan kayıtlı ödeme anahtarları okunamaz.
 
 ## Yayına al
 
@@ -32,7 +32,7 @@ pnpm exec wrangler login
 pnpm deploy:cloudflare magazam
 ```
 
-Komut veritabanını, depolamayı ve kuyruğu oluşturur, mağazayı yayına alır ve adreslerini yazar. Admin adresini hemen aç: sahip hesabını ilk açan oluşturur. Güncellemek için aynı komutu yeniden çalıştır.
+Komut veritabanını, depolamayı ve kuyruğu oluşturur, mağazayı yayına alır ve adreslerini yazar. Admin adresini hemen aç: sahip hesabını ilk açan oluşturur. Güncellemek için aynı komutu yeniden çalıştır. Gerçek mağazada Workers Paid planını kullan: ücretsiz plan istek başına 10 ms işlemci süresi verir, yoğun anda hata çıkar. D1 geçmişini kendi tutar: `pnpm exec wrangler d1 time-travel restore magazam --timestamp=<zaman>` 30 güne kadar geri döner.
 
 ## Neler çalışıyor
 

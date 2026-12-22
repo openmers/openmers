@@ -22,3 +22,5 @@ apps/api/data/
 
 # Database and uploads of `pnpm start`
 /data/
+/data.restoring/
+/backups/
