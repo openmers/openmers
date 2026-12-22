@@ -5,8 +5,9 @@ export type AgentEvent = z.infer<typeof agentEventSchema>
 
 type Listener = (event: AgentEvent) => void
 
-// shortcut: in-process fan-out, so a browser must reach the process running the loop; move to a Durable
-// Object or pub/sub when the API runs as several processes or on Workers.
+// In-process fan-out: a browser must reach the process running the loop. On Workers one Durable Object per
+// session sees to that (`worker/agentRoom.ts`).
+// shortcut: with several Node processes a browser sees only the end of the turn; needs pub/sub then.
 const listeners = new Map<number, Set<Listener>>()
 
 export function publish(sessionId: number, event: AgentEvent): void {

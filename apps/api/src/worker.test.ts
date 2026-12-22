@@ -44,8 +44,8 @@ function request(path = "/api/health", headers: Record<string, string> = {}): Re
 }
 
 describe("worker entry point", () => {
-  it("exports only the handler object (the Workers runtime rejects other values)", () => {
-    expect(Object.keys(entry)).toEqual(["default"])
+  it("exports only the handler and the Durable Object (the runtime rejects other values)", () => {
+    expect(Object.keys(entry)).toEqual(["AgentRoom", "default"])
   })
 
   it("serves the health path through the app", async () => {

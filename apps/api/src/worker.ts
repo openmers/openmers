@@ -31,6 +31,7 @@ import { r2Storage } from "./platform/cloudflare/r2"
 import { emailFromEnv } from "./platform/email"
 import type { ServedStorage } from "./platform/storageLinks"
 import { store } from "./store"
+import { agentRoom, type KeepAlive, type RoomNamespace, roomFor } from "./worker/agentRoom"
 import { readBookmark, withBookmark } from "./worker/bookmark"
 import { createDohResolver } from "./worker/doh"
 import { r2S3Credentials, readWorkerEnv, type WorkerConfig, WorkerConfigError } from "./worker/env"
@@ -46,12 +47,12 @@ import { r2S3Credentials, readWorkerEnv, type WorkerConfig, WorkerConfigError } 
  * sending. Known residual risk (roadmap 64.1): the resolved address is not pinned for the
  * subsequent fetch, leaving a DNS rebinding window.
  *
- * Export only the handler object and types: the runtime refuses to start when an entry module exports
- * any other value.
+ * Export only the handler object, the Durable Object class and types: the runtime refuses to start when
+ * an entry module exports any other value.
  */
 
 /** Worker `env` is the binding set plus plain vars and secrets; only strings are configuration. */
-export type WorkerEnv = CloudflareEnv & Record<string, unknown>
+export type WorkerEnv = CloudflareEnv & { AGENT?: RoomNamespace } & Record<string, unknown>
 
 export type ScheduledController = { scheduledTime: number; cron?: string }
 export type QueueBatch = { messages: readonly unknown[]; queue?: string }
@@ -154,6 +155,7 @@ async function handleRequest(
   request: Request,
   env: WorkerEnv,
   ctx?: RequestContext,
+  keepAlive?: KeepAlive,
 ): Promise<Response> {
   try {
     const config = readWorkerEnv(env)
@@ -161,6 +163,9 @@ async function handleRequest(
     const cache = (globalThis as unknown as { caches?: CachesLike }).caches?.default
     const storage = storageFor(env, config, new URL(request.url).origin)
     const platform = platformFor(env, config, storage, readBookmark(request), cache, ctx)
+    const wake = async () => {
+      if (platform.queuedJobs()) await platform.enqueue(WAKE)
+    }
     const app = createApp({
       platform,
       servedStorage: storage,
@@ -175,6 +180,9 @@ async function handleRequest(
       publicUrl: config.OPENMERS_PUBLIC_URL,
       externalTax: httpExternalTaxPort(config),
       notify: emailConfig(env),
+      // Without its Durable Object the chat could start a turn but never finish or show it.
+      agent: env.AGENT ? agentRuntimeFromEnv(config) : undefined,
+      keepAlive: (turn) => keepAlive?.(turn.then(wake, wake)),
       edge: cache
         ? {
             cache: createEdgeCache(cache),
@@ -184,7 +192,7 @@ async function handleRequest(
         : undefined,
     })
     const response = await app.fetch(request)
-    if (platform.queuedJobs()) ctx?.waitUntil(platform.enqueue(WAKE))
+    ctx?.waitUntil(wake())
     return withBookmark(response, platform.collectBookmark(), request)
   } catch (error) {
     if (isConfigError(error)) return configErrorResponse(error)
@@ -226,8 +234,13 @@ async function tick(kind: "scheduled" | "queue", env: WorkerEnv, now: number): P
   }
 }
 
+export const AgentRoom = agentRoom<WorkerEnv>(handleRequest)
+
 export default {
-  fetch: handleRequest,
+  async fetch(request: Request, env: WorkerEnv, ctx?: RequestContext): Promise<Response> {
+    const room = await roomFor(request, env.AGENT)
+    return room ? room.fetch(request) : handleRequest(request, env, ctx)
+  },
   async scheduled(controller: ScheduledController, env: WorkerEnv): Promise<void> {
     await tick("scheduled", env, controller.scheduledTime || Date.now())
   },

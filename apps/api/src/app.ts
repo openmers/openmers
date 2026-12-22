@@ -61,6 +61,8 @@ export type AppOptions = SecureOptions & {
   servedStorage?: ServedStorage
   /** Admin agent LLM runtime (`agentRuntimeFromEnv`); omitted = agent off. */
   agent?: AgentRuntime
+  /** Workers only: keeps the process alive for an agent turn that outlives its request. */
+  keepAlive?: (turn: Promise<unknown>) => void
   /** Notification e-mail provider; omitted = test sends report `skipped_no_provider`. */
   notify?: { email?: EmailProvider; from?: string }
   /** Dev/test only: allow localhost/private webhook URLs (`OPENMERS_WEBHOOK_ALLOW_PRIVATE=1`). */
@@ -181,6 +183,7 @@ export function createApp(opts: AppOptions): Hono<AppEnv> {
       cartSigner,
       unsubscribeSigner,
       agent: opts.agent,
+      keepAlive: opts.keepAlive,
       notify: opts.notify,
       webhookAllowPrivate: opts.webhookAllowPrivate,
       reportExportMaxRows: opts.reportExportMaxRows,

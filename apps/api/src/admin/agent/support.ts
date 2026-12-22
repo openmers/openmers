@@ -59,7 +59,7 @@ export function startLoop(
   // The loop outlives this request: the browser follows it via `events` and reloads with `sessions.get`.
   // shortcut: runs in this process; a crash leaves the session locked until the stale timeout, resume from
   // the job queue comes with write tools.
-  void runLoop(
+  const turn = runLoop(
     {
       platform: context.platform,
       provider: agent.provider,
@@ -72,4 +72,5 @@ export function startLoop(
     },
     held,
   )
+  context.keepAlive?.(turn)
 }

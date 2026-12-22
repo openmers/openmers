@@ -55,8 +55,8 @@ describeOnTargets("catalog read model: reindex job", (getDb) => {
         s.p.atomic([...stmts, { sql: "INSERT INTO no_such_table VALUES (1)", params: [] }]),
     }
     await expect(reindexProduct(broken, lamp)).rejects.toThrow(/no such table/)
-    expect(s.count("catalog_index WHERE name = 'Lamp'")).toBe(1)
-    expect(s.count("catalog_fts")).toBe(1)
+    expect(s.count("catalog_index WHERE name = 'Lamp'")).toBe(2) // en, and tr borrowing it
+    expect(s.count("catalog_fts")).toBe(2)
   })
 
   it("reindex is deduplicated in the outbox and registered as its handler", async () => {
@@ -70,7 +70,7 @@ describeOnTargets("catalog read model: reindex job", (getDb) => {
     expect(s.count("outbox WHERE status = 'pending' AND dedupe_key = ?", `product:${lamp}`)).toBe(1)
     const counters = await runOutboxOnce(s.p, catalogIndexHandlers, { now: NOW + 1 })
     expect(counters).toMatchObject({ claimed: 1, sent: 1, failed: 0 })
-    expect(s.count("catalog_index WHERE product_public_id = ?", lamp)).toBe(1)
+    expect(s.count("catalog_index WHERE product_public_id = ?", lamp)).toBe(2)
   })
 
   it("deleted and other-channel products never appear", async () => {
@@ -87,7 +87,7 @@ describeOnTargets("catalog read model: reindex job", (getDb) => {
     expect(items).toEqual([desk])
     expect(await getProductView(s.read(), "lamp")).toBeNull()
     expect((await search(s.read(), { q: "lamp" })).items).toEqual([])
-    expect(s.count("catalog_fts")).toBe(1)
+    expect(s.count("catalog_fts")).toBe(2)
   })
 
   it("deleting a product and running the outbox removes its FTS, index and view rows", async () => {
@@ -120,7 +120,7 @@ describeOnTargets("catalog read model: reindex job", (getDb) => {
     ).toBe(0)
     expect(s.count("catalog_fts")).toBe(ftsBefore - 2)
     expect(s.count("catalog_fts WHERE rowid NOT IN (SELECT rowid FROM catalog_index)")).toBe(0)
-    expect(s.count("catalog_index WHERE product_public_id = ?", desk)).toBe(1)
+    expect(s.count("catalog_index WHERE product_public_id = ?", desk)).toBe(2)
   })
 
   it("rewriting one product's translations leaves other products' translations intact", async () => {

@@ -69,6 +69,11 @@
       }
     ]
   },
+  // The admin chat: one object per chat session keeps its turn running (`src/worker/agentRoom.ts`). It is
+  // on once the vars OPENMERS_LLM_BASE_URL and OPENMERS_LLM_MODEL are set (any OpenAI-compatible API),
+  // with the secret OPENMERS_LLM_API_KEY.
+  "durable_objects": { "bindings": [{ "name": "AGENT", "class_name": "AgentRoom" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["AgentRoom"] }],
   // Requests per minute, per client and Cloudflare location: general reads, then sign-in, checkout,
   // search and uploads, then gift card and coupon codes. `namespace_id` is unique in your account.
   "ratelimits": [

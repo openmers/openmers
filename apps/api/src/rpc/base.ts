@@ -69,6 +69,8 @@ export type ApiInitialContext = {
   webhookAllowPrivate?: boolean
   /** LLM runtime of the admin agent; absent = not configured. */
   agent?: AgentRuntime
+  /** Workers only: keeps the process alive for a turn that outlives its request. */
+  keepAlive?: (turn: Promise<unknown>) => void
   /** Notification e-mail provider; absent = test sends report `skipped_no_provider`. */
   notify?: { email?: EmailProvider; from?: string }
   /** Cacheable handlers append the public ids they returned so `cacheHeaders` can tag the response. */

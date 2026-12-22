@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import { fakeProvider } from "../../features/agent/__testing__/fakeProvider"
 import { closeAll, HOST, harness, settle } from "./__testing__/harness"
 
@@ -45,6 +45,25 @@ describe("admin agent events (SSE)", () => {
     expect(received.at(-1)).toEqual({ type: "done", status: "idle" })
     expect(received.some((event) => event.type === "step")).toBe(true)
     expect((await settle(h.call, body.id)).session.status).toBe("idle")
+  })
+
+  it("notices the end of a turn that runs in another process", async () => {
+    const h = await harness()
+    const { body } = await h.call("agent/sessions/create", {})
+    const setStatus = (status: string) =>
+      h.sqlite.write.prepare("UPDATE agent_sessions SET status = ?").run(status)
+    setStatus("running")
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] })
+    try {
+      const text = (await events(h, body.id)).text()
+      await vi.waitFor(() => expect(vi.getTimerCount()).toBe(1))
+      setStatus("awaiting_approval")
+      vi.advanceTimersByTime(5_000)
+      expect(dataOf(await text)).toEqual([{ type: "done", status: "awaiting_approval" }])
+      expect(vi.getTimerCount()).toBe(0)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it("answers JSON errors before streaming: 401 without a session, 404 for an unknown session", async () => {

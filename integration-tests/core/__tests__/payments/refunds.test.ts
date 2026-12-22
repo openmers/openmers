@@ -111,7 +111,8 @@ describeOnTargets("payment refunds", (getDb) => {
     })
     const stateOf = (publicId: string) =>
       getDb().prepare("SELECT state FROM refunds WHERE public_id = ?").pluck().get(publicId)
-    const reconcile = () => reconcileJob(s.rctx, { payments: s.registry, olderThanMs: 3_600_000 })
+    const reconcile = (now = s.rctx.now) =>
+      reconcileJob({ ...s.rctx, now }, { payments: s.registry, olderThanMs: 3_600_000 })
 
     s.fake.setRefundMode("timeout")
     const happened = await createRefund(s.rctx, { ...base, amount: 100, idempotencyKey: "u1" })
@@ -126,7 +127,8 @@ describeOnTargets("payment refunds", (getDb) => {
     expect(missed.state).toBe("unknown")
     // the provider total did not move: the refund never happened
     s.fake.setTruth(reference, providerSays(100))
-    expect((await reconcile()).refunds).toBe(1)
+    expect((await reconcile()).refunds).toBe(0)
+    expect((await reconcile(s.rctx.now + 20 * 60_000)).refunds).toBe(1)
     expect(stateOf(missed.refundPublicId)).toBe("failed")
     expect(s.pay().refunded_amount).toBe(100)
   })
