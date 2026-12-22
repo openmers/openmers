@@ -81,6 +81,8 @@ export type CheckoutTarget = {
   billingAddress?: Address | null
   /** Address the buyer's browser connected from; absent for an order an admin creates. */
   clientIp?: string
+  /** Address of the shop the buyer is on (no trailing slash); a hosted page sends them back there. */
+  shopUrl?: string
 }
 
 /** The provider's own checkout session; reconciliation looks it up by `reference`. */

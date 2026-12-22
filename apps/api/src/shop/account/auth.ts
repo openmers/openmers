@@ -6,6 +6,7 @@ import {
   requestPasswordReset,
   restorePasswordResetToken,
   retireOpenResetTokens,
+  shopOrigin,
 } from "@openmers/core"
 import { customers, sessions } from "@openmers/db"
 import { isAPIError } from "better-auth/api"
@@ -28,11 +29,6 @@ const ok = { ok: true as const }
 /** Bucket key of the per-address sign-in limit: trimmed and lowercased so one address is one bucket. */
 export function customerLoginEmailKey(email: string): string {
   return `customerLogin:email:${email.trim().toLowerCase()}`
-}
-
-/** Storefront reset page; only the configured origin is used, never a request header. */
-function resetUrl(publicUrl: string): string {
-  return `${publicUrl.replace(/\/+$/, "")}/account/reset`
 }
 
 /**
@@ -135,12 +131,13 @@ export const authRoutes = new Hono<RpcEnv>()
   })
   .post("/requestPasswordReset", shopInput(auth.requestPasswordReset), async (c) => {
     const context = c.var.rpc
+    const shop = shopOrigin(context.ctx.channel, context)
     await requestPasswordReset(
       context.ctx.platform,
       {
         email: c.req.valid("json").email,
         requestId: context.ctx.requestId,
-        ...(context.publicUrl ? { resetUrl: resetUrl(context.publicUrl) } : {}),
+        ...(shop ? { resetUrl: `${shop}/account/reset` } : {}),
       },
       context.ctx.now,
     )

@@ -117,5 +117,7 @@ export const adminMe = adminProcedure("session").output(
     timezone: z.string(),
     /** Content languages: the request channel's default first, then every other one in use. */
     languages: z.array(z.string()),
+    /** Address of the shop; `null` when neither a domain nor a public address is set. */
+    storefrontUrl: z.string().nullable(),
   }),
 )

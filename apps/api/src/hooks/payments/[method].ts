@@ -3,10 +3,12 @@ import {
   CheckoutError,
   getReservation,
   handleWebhook,
+  loadChannels,
   logError,
   PaymentError,
   type PaymentMethod,
   type Platform,
+  shopOrigin,
 } from "@openmers/core"
 import type { Context } from "hono"
 import type { ContentfulStatusCode } from "hono/utils/http-status"
@@ -18,6 +20,8 @@ import { clientOf } from "../../middleware/rateLimit"
 export type WebhookRouteOptions = {
   platform: Platform
   commerce: CommerceConfigSource
+  publicUrl?: string
+  storefrontUrl?: string
   now?: () => number
   log?: (message: string, error: unknown) => void
   /** Same client resolution as the rate limit middleware. */
@@ -51,12 +55,15 @@ function answer(error: unknown): Answer | null {
   return null
 }
 
-/** Relative on purpose: the callback may arrive on another host than the checkout page. */
-function toReturn(c: Context<AppEnv>, reservation?: string): Response {
-  const location = reservation
-    ? `${RETURN_PATH}?reservation=${encodeURIComponent(reservation)}`
-    : RETURN_PATH
-  return c.redirect(location, 303)
+/** The provider calls the API's address; the shopper belongs on the shop of the reservation. */
+async function toShop(
+  c: Context<AppEnv>,
+  opts: WebhookRouteOptions,
+  rsv: { publicId: string; channelId: number },
+): Promise<Response> {
+  const channel = (await loadChannels(opts.platform)).find((item) => item.id === rsv.channelId)
+  const origin = (channel && shopOrigin(channel, opts)) ?? ""
+  return c.redirect(`${origin}${RETURN_PATH}?reservation=${encodeURIComponent(rsv.publicId)}`, 303)
 }
 
 /**
@@ -74,24 +81,27 @@ async function browserReturn(
   now: number,
   log: Log,
 ): Promise<Response> {
-  if (!method.handler.fetchStatus) return toReturn(c)
+  // Without a known reservation: the one configured shop, else the same host.
+  const lost = () =>
+    c.redirect(`${opts.storefrontUrl?.replace(/\/+$/, "") ?? ""}${RETURN_PATH}`, 303)
+  if (!method.handler.fetchStatus) return lost()
   try {
     const truth = await method.handler.fetchStatus({ now }, reference, method.args)
-    if (truth.kind === "refundSync" || truth.reservationPublicId === "") return toReturn(c)
+    if (truth.kind === "refundSync" || truth.reservationPublicId === "") return lost()
     const rsv = await getReservation(opts.platform, truth.reservationPublicId)
     // A reservation created for another method is not ours to settle on this provider.
     if (!rsv || rsv.paymentMethodId !== method.id) {
       log(`payment browser return ${method.code} ignored`, new Error("unknown reservation"))
-      return toReturn(c)
+      return lost()
     }
     await applyNormalized({ platform: opts.platform, now }, method, {
       ...truth,
       eventId: `return:${truth.reservationPublicId}`,
     })
-    return toReturn(c, truth.reservationPublicId)
+    return await toShop(c, opts, rsv)
   } catch (error) {
     log(`payment browser return ${method.code} failed`, error)
-    return toReturn(c)
+    return lost()
   }
 }
 

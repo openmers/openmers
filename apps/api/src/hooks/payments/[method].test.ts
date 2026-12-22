@@ -113,7 +113,7 @@ describe("hosted payment browser return", () => {
     const res = await browserReturn(h, "iyzico", "token=tok_1")
 
     expect(res.status).toBe(303)
-    expect(res.headers.get("location")).toBe(`/checkout/return?reservation=${rsv}`)
+    expect(res.headers.get("location")).toContain(`//shop.test/checkout/return?reservation=${rsv}`)
     expect(orders(h)).toBe(1)
     expect(h.one<number>("SELECT payment_method_id FROM payments")).toBe(methodId)
   })
@@ -146,7 +146,7 @@ describe("hosted payment browser return", () => {
 
     expect(first.status).toBe(303)
     expect(second.status).toBe(303)
-    expect(second.headers.get("location")).toBe(`/checkout/return?reservation=${rsv}`)
+    expect(second.headers.get("location")).toContain(`/return?reservation=${rsv}`)
     expect(orders(h)).toBe(1)
     expect(h.one<number>("SELECT count(*) FROM payments")).toBe(1)
   })

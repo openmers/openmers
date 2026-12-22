@@ -1,9 +1,10 @@
-import { Button, Text } from "@openmers/ui"
+import { Text } from "@openmers/ui"
+import type { ReactNode } from "react"
 import { ChannelSelector } from "../shell/ChannelSelector"
 import { UserMenu } from "../shell/UserMenu"
 
 /** Host-wide bar; embedded admin screens hide their own because this one is always visible. */
-export function HostTopBar() {
+export function HostTopBar({ children }: { children?: ReactNode }) {
   return (
     <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b px-4">
       <div className="flex items-center gap-3">
@@ -14,12 +15,7 @@ export function HostTopBar() {
         <ChannelSelector />
       </div>
       <div className="flex items-center gap-2">
-        <Button type="button" size="small" variant="transparent" disabled>
-          GitHub
-        </Button>
-        <Button type="button" size="small" disabled>
-          Publish
-        </Button>
+        {children}
         <UserMenu />
       </div>
     </header>

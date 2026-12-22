@@ -3,18 +3,18 @@ import { ArrowLeft, ChevronRight } from "@openmers/ui/icons"
 import { Link, useLocation, useNavigate, useRouter } from "@tanstack/react-router"
 import type { ReactNode } from "react"
 import { buildBreadcrumbs } from "../../lib/breadcrumbs"
+import { ChannelSelector } from "./ChannelSelector"
+import { UserMenu } from "./UserMenu"
 import { useCurrentPageTitle } from "./usePageTitle"
 
 type Props = {
   embedded?: boolean
   /** Navigation button for narrow screens; stays available in the embedded frame. */
   menu?: ReactNode
-  /** Right-side slot for page actions. */
-  actions?: ReactNode
 }
 
-/** Sticky white top bar with a history back button, breadcrumbs and an optional actions slot. */
-export function PageHeader({ embedded = false, menu, actions }: Props) {
+/** Sticky white top bar with a history back button, breadcrumbs, the channel and the user menu. */
+export function PageHeader({ embedded = false, menu }: Props) {
   const pathname = useLocation({ select: (location) => location.pathname })
   const router = useRouter()
   const navigate = useNavigate()
@@ -73,7 +73,10 @@ export function PageHeader({ embedded = false, menu, actions }: Props) {
           ))}
         </ol>
       </nav>
-      <div className="ml-auto flex shrink-0 items-center gap-2">{actions}</div>
+      <div className="ml-auto flex shrink-0 items-center gap-3">
+        <ChannelSelector hideSingle />
+        <UserMenu />
+      </div>
     </header>
   )
 }

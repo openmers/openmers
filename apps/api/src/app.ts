@@ -49,6 +49,8 @@ export type AppOptions = SecureOptions & {
   authSecret: string
   /** Public origin for Better Auth `baseURL` (`OPENMERS_PUBLIC_URL`); optional. */
   publicUrl?: string
+  /** Address of the storefront when it is not the API's (`OPENMERS_STOREFRONT_URL`). */
+  storefrontUrl?: string
   /** Rate limiter and webhook error log; defaults to `console.error`. */
   log?: (message: string, error: unknown, fields?: LogFields) => void
   /** Payment handlers by `handler_code`, added to the built-in manual ones. */
@@ -98,6 +100,7 @@ export function createApp(opts: AppOptions): Hono<AppEnv> {
     secret: opts.authSecret,
     baseURL: opts.publicUrl,
     publicUrl: opts.publicUrl,
+    storefrontUrl: opts.storefrontUrl,
     now: opts.now,
   })
   const commerce =
@@ -110,7 +113,7 @@ export function createApp(opts: AppOptions): Hono<AppEnv> {
     })
   const cartSigner = createCartSigner(opts.authSecret)
   const unsubscribeSigner = createUnsubscribeSigner(opts.authSecret)
-  const ensureFirstChannel = firstChannel(opts.platform, opts.channels)
+  const ensureFirstChannel = firstChannel(opts.platform, opts.channels, opts.storefrontUrl)
 
   // 1) Outermost middleware: request id + security headers (including errors/404).
   app.use("*", async (c, next) => {
@@ -171,6 +174,7 @@ export function createApp(opts: AppOptions): Hono<AppEnv> {
       lang,
       currency: c.req.header(CURRENCY_HEADER) ?? null,
       publicUrl: opts.publicUrl,
+      storefrontUrl: opts.storefrontUrl,
       now,
       requestId: c.get("requestId"),
       migrationFiles: opts.migrationFiles,
@@ -216,6 +220,8 @@ export function createApp(opts: AppOptions): Hono<AppEnv> {
     paymentWebhook({
       platform: opts.platform,
       commerce,
+      publicUrl: opts.publicUrl,
+      storefrontUrl: opts.storefrontUrl,
       now: opts.now,
       log,
       behindCloudflare: opts.behindCloudflare,

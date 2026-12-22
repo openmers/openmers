@@ -14,7 +14,7 @@ afterEach(() => {
 })
 
 /** Fresh install: migrated DB without any channel, version never changes (like the settings version). */
-function harness() {
+function harness(urls: { publicUrl?: string; storefrontUrl?: string } = {}) {
   const file = openTestDb({ file: true })
   const sqlite = openNodeSqlite(file.path)
   const platform = createNodePlatform({ sqlite, now: () => NOW, kek: "test-kek" })
@@ -29,6 +29,7 @@ function harness() {
   const app = createApp({
     platform,
     channels,
+    ...urls,
     now: () => NOW,
     https: false,
     authSecret: "test-auth-secret-0123456789abcdef0123",
@@ -67,6 +68,17 @@ describe("fresh install without a channel", () => {
       password: OWNER.password,
     })
     expect(login.status).toBe(200)
+  })
+
+  it("a shop with its own address gets that as its domain; the admin's host still works", async () => {
+    const h = harness({ publicUrl: "https://api.test", storefrontUrl: "https://shop.test" })
+    await h.call("http://api.test/rpc/admin/me")
+    const [channel] = await loadChannels(h.platform)
+    expect(channel?.domains.map((d) => [d.domain, d.isPrimary])).toEqual([
+      ["shop.test", true],
+      ["api.test", false],
+    ])
+    expect((await h.call("http://api.test/rpc/admin/setup/create", OWNER)).status).toBe(200)
   })
 
   it("concurrent first admin calls create exactly one channel", async () => {

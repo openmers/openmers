@@ -1,7 +1,7 @@
 // Self-test: the templates still have every value a shop's config replaces.
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
-import { shopConfigs, withUrl } from "./cloudflare-config.mjs"
+import { shopConfigs, withShopUrl, withUrl } from "./cloudflare-config.mjs"
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8")
 const templates = [read("apps/api/wrangler.jsonc"), read("apps/storefront/wrangler.jsonc")]
@@ -15,7 +15,8 @@ assert.equal(parsed.kv_namespaces[0].id, "kv-id")
 assert.equal(parsed.queues.producers[0].queue, parsed.queues.consumers[0].queue)
 assert.equal(JSON.parse(code(storefront)).services[0].service, "my-shop-api")
 for (const config of [api, storefront]) {
-  assert.ok(!code(withUrl(config, "https://x.workers.dev")).includes("REPLACE_ME"))
+  const filled = withShopUrl(withUrl(config, "https://x-api.workers.dev"), "https://x.workers.dev")
+  assert.ok(!code(filled).includes("REPLACE_"))
 }
 const [other] = shopConfigs("other", ids, ...templates)
 assert.notEqual(other.match(/namespace_id": "(\d+)/)[1], api.match(/namespace_id": "(\d+)/)[1])

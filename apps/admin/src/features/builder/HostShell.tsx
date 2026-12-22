@@ -1,4 +1,12 @@
-import { ResizableSplit, Tabs, TabsContent, TabsList, TabsTrigger, Text } from "@openmers/ui"
+import {
+  Button,
+  ResizableSplit,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  Text,
+} from "@openmers/ui"
 import { Code, LayoutDashboard, type LucideIcon, Store } from "@openmers/ui/icons"
 import { useNavigate, useSearch } from "@tanstack/react-router"
 import { useState } from "react"
@@ -25,6 +33,7 @@ export function HostShell({ sessionId }: { sessionId?: string }) {
   const search = useSearch({ from: "/_host" })
   const navigate = useNavigate()
   const tab = search.tab ?? "store"
+  const [narrowPane, setNarrowPane] = useState<"start" | "end">("start")
   const [adminPage, setAdminPage] = useState<AdminPage>()
   const [storeElement, setStoreElement] = useState<StoreElement>()
 
@@ -69,11 +78,22 @@ export function HostShell({ sessionId }: { sessionId?: string }) {
 
   return (
     <div className="isolate flex h-dvh flex-col bg-background">
-      <HostTopBar />
+      <HostTopBar>
+        <Button
+          type="button"
+          size="small"
+          variant="secondary"
+          className="md:hidden"
+          onClick={() => setNarrowPane(narrowPane === "start" ? "end" : "start")}
+        >
+          {narrowPane === "start" ? "Show store" : "Show chat"}
+        </Button>
+      </HostTopBar>
       <ResizableSplit
         className="flex-1"
         defaultSize={35}
         handleLabel="Resize chat and workspace"
+        narrowPane={narrowPane}
         start={
           <ChatPanel
             sessionId={sessionId}

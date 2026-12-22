@@ -3,6 +3,7 @@ import { type Platform, sqlStatement } from "../../../platform"
 
 export type ReservationView = {
   publicId: string
+  channelId: number
   status: string
   paymentMethodId: number
   expiresAt: number
@@ -20,7 +21,7 @@ export async function getReservation(
   publicId: string,
 ): Promise<ReservationView | null> {
   const [rows = []] = await p.batch([
-    sqlStatement(sql`SELECT r."public_id", r."status", r."payment_method_id", r."expires_at",
+    sqlStatement(sql`SELECT r."public_id", r."channel_id", r."status", r."payment_method_id", r."expires_at",
         json_extract(r."snapshot", '$.cart.publicId') AS "cart_public_id",
         json_extract(r."snapshot", '$.customerId') AS "customer_id",
         json_extract(r."snapshot", '$.providerSession.reference') AS "provider_session_reference",
@@ -34,6 +35,7 @@ export async function getReservation(
   if (!r) return null
   return {
     publicId: String(r.public_id),
+    channelId: Number(r.channel_id),
     status: String(r.status),
     paymentMethodId: Number(r.payment_method_id),
     expiresAt: Number(r.expires_at),

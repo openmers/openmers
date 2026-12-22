@@ -85,7 +85,7 @@ describe("customer verification email delivery", () => {
     expect(sent[0]).toMatchObject({ to: EMAIL, from: "no-reply@shop.test" })
     expect(sent[0]?.text).toContain(queued.url)
     expect(sent[0]?.html).toContain(queued.url)
-    expect(queued.url).toBe(`${PUBLIC_URL}/account/verify?token=${queued.token}`)
+    expect(queued.url).toBe(`https://${HOST}/account/verify?token=${queued.token}`)
 
     const log = h.sqlite.write
       .prepare("SELECT type, status, recipient, error FROM notification_log")

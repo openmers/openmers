@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process"
 import { randomBytes } from "node:crypto"
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { resourceNames, shopConfigs, withUrl } from "./cloudflare-config.mjs"
+import { resourceNames, shopConfigs, withShopUrl, withUrl } from "./cloudflare-config.mjs"
 
 const root = join(import.meta.dirname, "..")
 const name = process.argv[2] ?? ""
@@ -123,6 +123,16 @@ if (changed[1]) {
 step("Deploying the storefront")
 const shop = wrangler(["deploy", "-c", "apps/storefront/dist-cloudflare/server/wrangler.json"])
 const shopUrl = shop.out.match(/https:\/\/\S+\.workers\.dev/)?.[0]
+
+// Known only now on a first deploy; the API sends buyers and e-mail links there.
+if (shopUrl) {
+  const before = readFileSync(apiConfig, "utf8")
+  const after = withShopUrl(before, shopUrl)
+  if (after !== before) {
+    writeFileSync(apiConfig, after)
+    wrangler(["deploy", "-c", apiConfig], { quiet: true })
+  }
+}
 
 console.log(`\nShop:  ${shopUrl ?? "see the routes in your storefront config"}`)
 console.log(`Admin: ${url ? `${url}/admin/` : "see the routes in your API config"}`)

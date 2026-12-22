@@ -51,6 +51,14 @@ const session = (over: object = {}) => ({
 describe("Stripe checkout", () => {
   const target = { publicId: "rsv_1", amount: 1050, currency: "TRY", email: "a@example.com" }
 
+  it("sends the buyer back to the shop they came from", async () => {
+    const { handler, calls } = stripe({ id: "cs_1", url: "https://pay.test/cs_1" })
+    await handler.createCheckout({ now: NOW }, { ...target, shopUrl: "https://brand.test" }, ARGS)
+    const body = decodeURIComponent(calls[0]?.body ?? "")
+    expect(body).toContain("success_url=https://brand.test/checkout/return?reservation=rsv_1")
+    expect(body).toContain("cancel_url=https://brand.test/checkout")
+  })
+
   it("opens a hosted page for exactly the reserved amount", async () => {
     const { handler, calls } = stripe({ id: "cs_1", url: "https://pay.test/cs_1" })
     expect(await handler.createCheckout({ now: NOW }, target, ARGS)).toEqual({

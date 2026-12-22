@@ -33,6 +33,8 @@
   },
   "vars": {
     "OPENMERS_PUBLIC_URL": "https://REPLACE_ME.example.com",
+    // The storefront Worker's address: payment returns, account e-mails and the first domain use it.
+    "OPENMERS_STOREFRONT_URL": "https://REPLACE_SHOP.example.com",
     "CF_ZONE_ID": "REPLACE_ME_ZONE_ID"
   },
   "d1_databases": [

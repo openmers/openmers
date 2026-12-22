@@ -24,8 +24,9 @@ import { verifyStripeWebhook } from "./webhook"
 const SESSION_MS = 35 * 60_000
 
 function sessionParams(ctx: HandlerCtx, target: CheckoutTarget, args: StripeArgs) {
-  if (!args.publicUrl) throw new PaymentError("INVALID_INPUT", "Stripe return URL is not set")
-  const origin = args.publicUrl.replace(/\/+$/, "")
+  const shop = target.shopUrl ?? args.publicUrl
+  if (!shop) throw new PaymentError("INVALID_INPUT", "Stripe return URL is not set")
+  const origin = shop.replace(/\/+$/, "")
   const metadata = { [RESERVATION_KEY]: target.publicId }
   return {
     mode: "payment",

@@ -10,7 +10,9 @@ import {
   type PaymentMethod,
   recordConsent,
   resolveOrderCompany,
+  type ShopOriginInput,
   settle,
+  shopOrigin,
   startCheckout,
   updateCart,
   upsertCheckoutCustomer,
@@ -24,7 +26,7 @@ import {
 import { channelAddressChecker } from "../cart/checkoutAddress"
 import { currentCart, loadCart } from "../cart/current"
 
-type Context = Parameters<typeof currentCart>[0]
+type Context = Parameters<typeof currentCart>[0] & ShopOriginInput
 type Input = {
   paymentMethod: string
   email?: string
@@ -170,6 +172,7 @@ async function place(context: Context, input: Input, client: string) {
     })
   }
   const payable = totals.gross - (storeCredit?.amount ?? 0)
+  const shopUrl = shopOrigin(context.ctx.channel, context)
   const start =
     payable > 0
       ? await startCheckout(context.ctx, method, {
@@ -180,6 +183,7 @@ async function place(context: Context, input: Input, client: string) {
           shippingAddress,
           billingAddress,
           ...(client === "unknown" ? {} : { clientIp: client }),
+          ...(shopUrl ? { shopUrl } : {}),
         })
       : null
   const placed =

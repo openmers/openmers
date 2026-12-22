@@ -7,7 +7,7 @@ import { $channel } from "../../lib/channel"
 import { usePermissions } from "../../lib/permissions"
 
 /** Picks the channel sent as `x-openmers-channel`; every cached query is refetched for the new channel. */
-export function ChannelSelector() {
+export function ChannelSelector({ hideSingle = false }: { hideSingle?: boolean }) {
   const channel = useStore($channel)
   const queryClient = useQueryClient()
   const { can } = usePermissions()
@@ -22,6 +22,7 @@ export function ChannelSelector() {
     void queryClient.invalidateQueries()
   }
 
+  if (hideSingle && !query.error && channels.length < 2) return null
   const error = query.error ? toApiError(query.error).message : null
 
   return (
@@ -32,7 +33,7 @@ export function ChannelSelector() {
         size="small"
         disabled={channels.length === 0}
       >
-        <SelectTrigger aria-label="Channel" className="w-48">
+        <SelectTrigger aria-label="Channel" className="w-32 md:w-48">
           <SelectValue placeholder="Default channel" />
         </SelectTrigger>
         <SelectContent>

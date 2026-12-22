@@ -16,6 +16,8 @@ export const workerEnvSchema = z.object({
     ),
   /** Public origin of the API (Better Auth `baseURL`); unset = inferred per request. */
   OPENMERS_PUBLIC_URL: z.string().url().optional(),
+  /** Public origin of the storefront when it is not the API's; payment returns and account links go there. */
+  OPENMERS_STOREFRONT_URL: z.string().url().optional(),
   /** Vault key; without it the vault is dormant (item 11). */
   OPENMERS_KEK: z
     .string()

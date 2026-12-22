@@ -14,6 +14,8 @@ export type DefaultChannelInput = {
   timezone?: string
   /** If given, becomes the primary domain. */
   domain?: string
+  /** Second address the channel answers on, e.g. the admin's own. */
+  secondDomain?: string
 }
 
 /** Setup wizard step 2 (§3.3): default channel + primary domain in one `atomic()`. EN, USD. */
@@ -42,11 +44,12 @@ export async function createDefaultChannel(
         now,
       ),
     ]
-    if (input.domain) {
+    for (const domain of [input.domain, input.secondDomain]) {
+      if (!domain) continue
       stmts.push(
         insertChannelDomainStatement(
           p.db,
-          { channelId: channelIdByPublicId(publicId), domain: input.domain, isPrimary: true },
+          { channelId: channelIdByPublicId(publicId), domain, isPrimary: domain === input.domain },
           now,
         ),
       )

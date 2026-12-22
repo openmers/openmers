@@ -143,6 +143,7 @@ async function handleRequest(
       }),
       authSecret: config.OPENMERS_AUTH_SECRET,
       publicUrl: config.OPENMERS_PUBLIC_URL,
+      storefrontUrl: config.OPENMERS_STOREFRONT_URL,
       externalTax: httpExternalTaxPort(config),
       notify: emailConfig(env),
       // Without its Durable Object the chat could start a turn but never finish or show it.

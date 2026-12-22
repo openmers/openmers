@@ -18,6 +18,8 @@ type Props = Omit<ComponentProps<"div">, "children"> & {
   maxSize?: number
   /** Accessible name of the drag handle. */
   handleLabel?: string
+  /** The one pane shown on screens too narrow for both. */
+  narrowPane?: "start" | "end"
 }
 
 const KEY_STEP = 2
@@ -30,6 +32,7 @@ export function ResizableSplit({
   minSize = 20,
   maxSize = 80,
   handleLabel = "Resize panels",
+  narrowPane = "start",
   className,
   ...rest
 }: Props) {
@@ -58,7 +61,14 @@ export function ResizableSplit({
       style={{ "--split-start": `${size}%` } as CSSProperties}
       {...rest}
     >
-      <div className="flex min-w-0 w-(--split-start) shrink-0 flex-col">{start}</div>
+      <div
+        className={cn(
+          "flex min-w-0 w-(--split-start) shrink-0 flex-col max-md:w-full",
+          narrowPane === "end" && "max-md:hidden",
+        )}
+      >
+        {start}
+      </div>
       {/* biome-ignore lint/a11y/useSemanticElements: a focusable, valued splitter has no native element */}
       <div
         role="separator"
@@ -72,9 +82,13 @@ export function ResizableSplit({
         onPointerDown={(event) => event.currentTarget.setPointerCapture(event.pointerId)}
         onPointerMove={drag}
         onPointerUp={(event) => event.currentTarget.releasePointerCapture(event.pointerId)}
-        className="w-1 shrink-0 cursor-col-resize bg-border outline-none hover:bg-ring focus-visible:bg-ring"
+        className="w-1 max-md:hidden shrink-0 cursor-col-resize bg-border outline-none hover:bg-ring focus-visible:bg-ring"
       />
-      <div className="flex min-w-0 flex-1 flex-col">{end}</div>
+      <div
+        className={cn("flex min-w-0 flex-1 flex-col", narrowPane === "start" && "max-md:hidden")}
+      >
+        {end}
+      </div>
     </div>
   )
 }

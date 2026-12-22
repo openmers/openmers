@@ -103,7 +103,7 @@ describe("shop account", () => {
     ).toBe(1)
   })
 
-  it("builds the verification link from the configured publicUrl, never from a request header", async () => {
+  it("builds the verification link on the shop's own domain, never on an unknown host", async () => {
     const h = await harness({ publicUrl: "https://shop.example.com" })
     expect(
       (await h.call("auth/signUp", { email: "v@example.com", password: "correct-password-1" }))
@@ -114,19 +114,7 @@ describe("shop account", () => {
         "SELECT payload FROM outbox WHERE event = 'customer.verification_email' ORDER BY id DESC LIMIT 1",
       ),
     ) as { token: string; url: string }
-    expect(payload.url).toBe(`https://shop.example.com/account/verify?token=${payload.token}`)
-    expect(payload.url).not.toContain(HOST)
-  })
-
-  it("keeps the Better Auth verification link when publicUrl is not configured", async () => {
-    const h = await harness()
-    await h.call("auth/signUp", { email: "w@example.com", password: "correct-password-1" })
-    const payload = JSON.parse(
-      h.one<string>(
-        "SELECT payload FROM outbox WHERE event = 'customer.verification_email' ORDER BY id DESC LIMIT 1",
-      ),
-    ) as { url: string }
-    expect(payload.url).not.toContain("/account/verify")
+    expect(payload.url).toBe(`https://${HOST}/account/verify?token=${payload.token}`)
   })
 
   it("updateProfile keeps an omitted name and clears empty or null ones", async () => {

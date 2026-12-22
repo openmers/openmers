@@ -1,4 +1,5 @@
 import { Button, cn } from "@openmers/ui"
+import { useQuery } from "@tanstack/react-query"
 import { useEffect, useRef, useState } from "react"
 import {
   listenStoreBridge,
@@ -6,19 +7,21 @@ import {
   type StoreMessage,
   sendStoreBridge,
 } from "../../lib/hostBridge"
+import { meQuery } from "../../lib/session"
 import { FrameToolbar } from "./FrameToolbar"
 
-/** Storefront preview origin; the dev storefront's default port when unset. */
-export const STOREFRONT_URL = import.meta.env.VITE_STOREFRONT_URL || "http://localhost:4321"
+/** Development only: the storefront's own dev server. A real shop's address comes from the API. */
+const DEV_STOREFRONT = import.meta.env.DEV
+  ? import.meta.env.VITE_STOREFRONT_URL || "http://localhost:4321"
+  : undefined
 
-const STOREFRONT_ORIGIN = new URL(STOREFRONT_URL).origin
 const PICK_TYPES = ["openmers:pick"] as const
 
 type Device = "desktop" | "mobile"
 
 /** URL of `path` in the preview iframe, carrying the flag that loads the picker script. */
-function previewUrl(path: string): string {
-  const url = new URL(path, STOREFRONT_URL)
+function previewUrl(path: string, shop: string): string {
+  const url = new URL(path, shop)
   url.searchParams.set("om_pick", "1")
   return url.href
 }
@@ -32,14 +35,17 @@ export function StoreTab({ onElement }: { onElement?: (element: StoreElement) =>
   const [load, setLoad] = useState({ path: "/", key: 0 })
   const [device, setDevice] = useState<Device>("desktop")
   const [pickMode, setPickMode] = useState(false)
-  const url = new URL(load.path, STOREFRONT_URL).href
+  const { data: me } = useQuery(meQuery())
+  const shop = DEV_STOREFRONT ?? me?.storefrontUrl ?? window.location.origin
+  const origin = new URL(shop).origin
+  const url = new URL(load.path, shop).href
 
   useEffect(
     () =>
       listenStoreBridge(
         window,
         () => frame.current?.contentWindow,
-        STOREFRONT_ORIGIN,
+        origin,
         PICK_TYPES,
         (message) => {
           if (message.type !== "openmers:pick") return
@@ -51,11 +57,11 @@ export function StoreTab({ onElement }: { onElement?: (element: StoreElement) =>
           })
         },
       ),
-    [onElement],
+    [onElement, origin],
   )
 
   function tellFrame(message: StoreMessage) {
-    sendStoreBridge(frame.current?.contentWindow, STOREFRONT_ORIGIN, message)
+    sendStoreBridge(frame.current?.contentWindow, origin, message)
   }
 
   function togglePick() {
@@ -104,7 +110,7 @@ export function StoreTab({ onElement }: { onElement?: (element: StoreElement) =>
           key={load.key}
           ref={frame}
           title="Store preview"
-          src={previewUrl(load.path)}
+          src={previewUrl(load.path, shop)}
           onLoad={() => {
             if (pickMode) tellFrame({ type: "openmers:pick:start" })
           }}

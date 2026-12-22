@@ -18,5 +18,6 @@ export {
   type ResolvedChannel,
   resolveChannel,
 } from "./resolveChannel"
+export { type ShopOriginInput, shopOrigin } from "./shopOrigin"
 export type { Channel, ChannelDomain, ChannelErrorCode, ChannelRow } from "./types"
 export { ChannelError } from "./types"

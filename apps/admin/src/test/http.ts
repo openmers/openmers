@@ -77,5 +77,6 @@ export function me(
     globalPermissions,
     timezone,
     languages: ["en", "tr"],
+    storefrontUrl: "http://shop.test",
   })
 }

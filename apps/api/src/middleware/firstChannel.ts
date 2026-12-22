@@ -11,16 +11,21 @@ import {
  * Fresh install: with no channel at all every request would 404 before the setup wizard can run.
  * The first admin call creates the default channel bound to its Host (setup step 2), so the setup
  * gate can answer. Whoever reaches setup first owns the store anyway; the domain can be changed later.
+ * A shop served from another address gets that one as its domain; this Host stays for the admin.
  * Currency, language and timezone start as USD, en, UTC; `admin.setup.create` sets the chosen ones.
  */
 export function firstChannel(
   platform: Platform,
   channels: Pick<ChannelRegistry, "get"> & Partial<Pick<ChannelRegistry, "invalidate">>,
+  storefrontUrl?: string,
 ): (host: string, now: number) => Promise<ChannelSnapshot> {
   let pending: Promise<void> | undefined
   return async (host, now) => {
     // Concurrent first calls share one insert; a lost race (unique index) is fine if a channel now exists.
-    pending ??= createDefaultChannel(platform, { domain: normalizeHost(host) }, now)
+    const admin = normalizeHost(host)
+    const shop = storefrontUrl ? new URL(storefrontUrl).hostname : admin
+    const domains = { domain: shop, ...(shop === admin ? {} : { secondDomain: admin }) }
+    pending ??= createDefaultChannel(platform, domains, now)
       .then(
         () => undefined,
         async (error) => {

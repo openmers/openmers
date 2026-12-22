@@ -3,6 +3,8 @@
 /** Stands in the config until the first deploy tells the real address. */
 const NO_URL = "https://REPLACE_ME.example.com"
 
+const NO_SHOP_URL = "https://REPLACE_SHOP.example.com"
+
 export const resourceNames = (name) => ({
   db: name,
   cache: `${name}-cache`,
@@ -52,3 +54,4 @@ export function shopConfigs(name, ids, apiTemplate, storefrontTemplate) {
 
 /** Fills in the address a first deploy got; a config that already has one is left alone. */
 export const withUrl = (config, url) => config.replaceAll(NO_URL, url)
+export const withShopUrl = (config, url) => config.replaceAll(NO_SHOP_URL, url)

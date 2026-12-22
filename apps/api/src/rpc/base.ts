@@ -46,6 +46,8 @@ export type ApiInitialContext = {
   currency?: string | null
   /** Configured public origin (`OPENMERS_PUBLIC_URL`); app session `iss` is bound to it. */
   publicUrl?: string
+  /** Configured storefront origin when it differs from the API's (`OPENMERS_STOREFRONT_URL`). */
+  storefrontUrl?: string
   now: number
   requestId: string
   /** Migration file names shipped with the build; absent when the runtime cannot list them. */

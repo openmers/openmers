@@ -109,7 +109,7 @@ describe("shop.account password reset", () => {
     ).toBe(0)
   })
 
-  it("links the reset mail to the configured publicUrl only", async () => {
+  it("links the reset mail to the domain the shopper is on", async () => {
     const h = await harness({ publicUrl: "https://shop.example.com/" })
     await h.post("shop/account/auth/requestPasswordReset", { email: h.email })
     const payload = JSON.parse(
@@ -120,22 +120,7 @@ describe("shop.account password reset", () => {
         .pluck()
         .get() as string,
     ) as { token: string; url?: string }
-    expect(payload.url).toBe(`https://shop.example.com/account/reset?token=${payload.token}`)
-    expect(payload.url).not.toContain(HOST)
-  })
-
-  it("leaves the reset link unset when publicUrl is not configured", async () => {
-    const h = await harness()
-    await h.post("shop/account/auth/requestPasswordReset", { email: h.email })
-    const payload = JSON.parse(
-      h.sqlite.write
-        .prepare(
-          "SELECT payload FROM outbox WHERE event = 'customer.password_reset' ORDER BY id DESC",
-        )
-        .pluck()
-        .get() as string,
-    ) as { url?: string }
-    expect(payload.url).toBeUndefined()
+    expect(payload.url).toBe(`https://${HOST}/account/reset?token=${payload.token}`)
   })
 
   it("sets the new password, allows sign-in and rejects a reused token like an unknown one", async () => {

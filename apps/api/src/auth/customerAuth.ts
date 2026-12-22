@@ -7,6 +7,7 @@ import {
   loadChannels,
   type Platform,
   resolveRequestChannel,
+  shopOrigin,
   VERIFICATION_EMAIL_EVENT,
 } from "@openmers/core"
 import * as schema from "@openmers/db"
@@ -33,20 +34,13 @@ export type CustomerAuthOptions = {
    * storefront's own `/account/verify` page. Never inferred from a request header (link poisoning).
    */
   publicUrl?: string
+  /** Storefront address when it is not the API's (`OPENMERS_STOREFRONT_URL`). */
+  storefrontUrl?: string
   now?: () => number
 }
 
-/** `<publicUrl>/account/verify?token=…`; only the configured origin is ever used. */
-function verificationLink(publicUrl: string, token: string): string {
-  const base = publicUrl.replace(/\/+$/, "")
-  return `${base}/account/verify?token=${encodeURIComponent(token)}`
-}
-
-/** Request channel of the email-verification request; `null` when no channel resolves. */
-async function requestChannelId(
-  platform: Platform,
-  request: Request | undefined,
-): Promise<number | null> {
+/** Channel of an account request and the host it named; `null` when no channel resolves. */
+async function requestChannel(platform: Platform, request: Request | undefined) {
   if (!request) return null
   try {
     const channels = await loadChannels(platform)
@@ -62,7 +56,7 @@ async function requestChannelId(
       host,
       channelHeader: request.headers.get(CHANNEL_HEADER),
     })
-    return resolved.channel.id
+    return { channel: resolved.channel, host }
   } catch {
     return null
   }
@@ -111,9 +105,11 @@ export function createCustomerAuth(opts: CustomerAuthOptions) {
     emailVerification: {
       sendOnSignUp: true,
       autoSignInAfterVerification: false,
-      async sendVerificationEmail({ user, url, token }) {
-        // Only the configured public origin builds the link; the request host is never trusted.
-        const link = opts.publicUrl ? verificationLink(opts.publicUrl, token) : url
+      async sendVerificationEmail({ user, url, token }, request) {
+        // The channel's own domains or the configured address build the link, never a bare header.
+        const from = await requestChannel(platform, request)
+        const shop = shopOrigin(from?.channel ?? { domains: [] }, { ...opts, host: from?.host })
+        const link = shop ? `${shop}/account/verify?token=${encodeURIComponent(token)}` : url
         await platform.atomic([
           enqueueStatement(
             db,
@@ -129,7 +125,10 @@ export function createCustomerAuth(opts: CustomerAuthOptions) {
       async afterEmailVerification(user, request) {
         await linkUserOnVerified(
           { platform, now: now(), requestId: "auth" },
-          { userId: Number(user.id), channelId: await requestChannelId(platform, request) },
+          {
+            userId: Number(user.id),
+            channelId: (await requestChannel(platform, request))?.channel.id ?? null,
+          },
         )
       },
     },

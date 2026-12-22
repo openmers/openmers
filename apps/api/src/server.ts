@@ -126,6 +126,7 @@ const app = createApp({
   commerce,
   authSecret: env.OPENMERS_AUTH_SECRET,
   publicUrl: env.OPENMERS_PUBLIC_URL,
+  storefrontUrl: env.OPENMERS_STOREFRONT_URL,
   servedStorage: local,
   agent: agentRuntime,
   notify: notifyEmail,
