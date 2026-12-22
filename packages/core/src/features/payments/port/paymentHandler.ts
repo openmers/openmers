@@ -1,3 +1,8 @@
+import type { z } from "zod"
+import type { addressFields } from "../../../lib/address"
+
+type Address = z.output<typeof addressFields>
+
 /**
  * Payment handler port (06-odeme §2). The webhook route never knows the provider: it hands the raw
  * request to `verifyWebhook` and acts on the `Normalized` result. Provider keys come from the
@@ -57,8 +62,13 @@ export type CheckoutTarget = {
   publicId: string
   amount: number
   currency: string
-  /** The buyer's address, so a hosted page can prefill it. */
+  /** The buyer's e-mail address, so a hosted page can prefill it. */
   email?: string
+  /** What the buyer typed at checkout; providers use it for their own fraud checks. */
+  shippingAddress?: Address | null
+  billingAddress?: Address | null
+  /** Address the buyer's browser connected from; absent for an order an admin creates. */
+  clientIp?: string
 }
 
 /** The provider's own checkout session; reconciliation looks it up by `reference`. */

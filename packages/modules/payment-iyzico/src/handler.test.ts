@@ -104,6 +104,51 @@ describe("iyzico handler", () => {
     expect(signed.signature).toBe(expected)
   })
 
+  it("sends the buyer's own name, addresses and connection address", async () => {
+    const { fetch, calls } = recorder([{ status: "success", paymentPageUrl: "https://pay.test" }])
+    const ada = {
+      firstName: "Ada",
+      lastName: "Lovelace",
+      addressLine1: "Bagdat Cad. 1",
+      district: "Kadikoy",
+      city: "Istanbul",
+      postalCode: "34710",
+      country: "TR",
+      phone: "+905551112233",
+    }
+    const billing = { ...ada, firstName: "Grace", addressLine1: "Main St 2", city: "New York" }
+    await createIyzicoPaymentHandler({ fetch }).createCheckout(
+      { now: 0 },
+      {
+        publicId: "res_1",
+        amount: 1050,
+        currency: "TRY",
+        email: "ada@example.com",
+        shippingAddress: ada,
+        billingAddress: { ...billing, country: "US" },
+        clientIp: "203.0.113.7",
+      },
+      ARGS,
+    )
+    const body = JSON.parse(String(calls[0]?.init.body))
+    expect(body.shippingAddress).toEqual({
+      address: "Bagdat Cad. 1, Kadikoy",
+      zipCode: "34710",
+      contactName: "Ada Lovelace",
+      city: "Istanbul",
+      country: expect.stringMatching(/^T(ü|u)rk/),
+    })
+    expect(body.billingAddress).toMatchObject({ contactName: "Grace Lovelace", city: "New York" })
+    expect(body.buyer).toMatchObject({
+      name: "Grace",
+      surname: "Lovelace",
+      email: "ada@example.com",
+      gsmNumber: "+905551112233",
+      country: "United States",
+      ip: "203.0.113.7",
+    })
+  })
+
   it("maps an iyzico failure response to the port error", async () => {
     const { fetch } = recorder([
       { status: "failure", errorCode: "1000", errorMessage: "invalid signature" },

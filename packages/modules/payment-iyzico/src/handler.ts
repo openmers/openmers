@@ -40,27 +40,41 @@ function browserReturn(request: WebhookRequest): string | null {
   return token !== null && token !== "" ? token : null
 }
 
-/** The port target only carries the amount, so buyer/address/basket come from args or defaults. */
+/** iyzico refuses empty fields; this stands in for what a checkout did not ask for (digital goods). */
+const MISSING = "Not provided"
+const countryName = new Intl.DisplayNames(["en"], { type: "region" })
+
+function iyzicoAddress(address: CheckoutTarget["shippingAddress"]) {
+  const lines = [address?.addressLine1, address?.addressLine2, address?.district, address?.region]
+  return {
+    address: lines.filter(Boolean).join(", ") || MISSING,
+    ...(address?.postalCode ? { zipCode: address.postalCode } : {}),
+    contactName:
+      [address?.firstName, address?.lastName].filter(Boolean).join(" ") ||
+      address?.company ||
+      MISSING,
+    city: address?.city ?? MISSING,
+    country: (address && countryName.of(address.country)) ?? MISSING,
+  }
+}
+
 function checkoutPayload(args: IyzicoArgs, target: CheckoutTarget): Record<string, unknown> {
   const price = minorToDecimal(target.amount, target.currency)
-  const address = {
-    address: "Not provided",
-    zipCode: "00000",
-    contactName: "OpenMers Buyer",
-    city: "Istanbul",
-    country: "Turkey",
-  }
+  const billing = target.billingAddress ?? target.shippingAddress
+  const billingAddress = iyzicoAddress(billing)
+  const taxId = billing?.taxId ?? ""
   const buyer = {
     id: target.publicId,
-    name: "OpenMers",
-    surname: "Buyer",
+    name: billing?.firstName || billing?.company || MISSING,
+    surname: billing?.lastName || billing?.company || MISSING,
     email: target.email ?? "buyer@example.com",
-    identityNumber: "11111111111",
-    registrationAddress: address.address,
-    city: address.city,
-    country: address.country,
-    ip: args.ip,
-    ...(args.buyer ?? {}),
+    // iyzico's documented stand-in when the buyer gave no national id
+    identityNumber: /^\d{11}$/.test(taxId) ? taxId : "11111111111",
+    ...(billing?.phone ? { gsmNumber: billing.phone } : {}),
+    registrationAddress: billingAddress.address,
+    city: billingAddress.city,
+    country: billingAddress.country,
+    ip: target.clientIp ?? args.ip,
   }
   return {
     locale: args.locale,
@@ -74,9 +88,9 @@ function checkoutPayload(args: IyzicoArgs, target: CheckoutTarget): Record<strin
     paymentGroup: "PRODUCT",
     callbackUrl: callbackUrl(args),
     buyer,
-    shippingAddress: args.shippingAddress ?? address,
-    billingAddress: args.billingAddress ?? address,
-    basketItems: args.basketItems ?? [
+    shippingAddress: iyzicoAddress(target.shippingAddress ?? billing),
+    billingAddress,
+    basketItems: [
       { id: target.publicId, name: "Order", category1: "General", itemType: "PHYSICAL", price },
     ],
   }

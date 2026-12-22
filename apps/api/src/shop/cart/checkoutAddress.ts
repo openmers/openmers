@@ -1,6 +1,6 @@
 import { RpcError } from "@openmers/contract"
 import {
-  type Address,
+  type CustomerAddress,
   type Db,
   getCheckoutFields,
   missingRequiredCheckoutFields,
@@ -11,7 +11,7 @@ import {
 /** Channel checkout field rules: hidden keys are stripped, required keys must be present. */
 export async function channelAddressChecker(db: Db, channelId: number) {
   const fields = await getCheckoutFields(db, channelId)
-  return (raw: Record<string, unknown>): Address => {
+  return (raw: Record<string, unknown>): CustomerAddress => {
     const parsed = parseAddress(stripHiddenCheckoutFields(raw, fields))
     const missing = missingRequiredCheckoutFields(parsed, fields)
     if (missing.length > 0) {

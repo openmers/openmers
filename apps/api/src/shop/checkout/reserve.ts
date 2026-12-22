@@ -64,7 +64,7 @@ async function scopeOf(context: Context): Promise<IdempotencyScope> {
   return { actorType: "anonymous", actorId: 0, key: `${cart ?? "-"}:${key}` }
 }
 
-async function place(context: Context, input: Input) {
+async function place(context: Context, input: Input, client: string) {
   let cart = await currentCart(context)
   if (!cart) throw new RpcError("NOT_FOUND", { message: "no cart" })
   if (input.version !== undefined && input.version !== cart.data.cart.version) {
@@ -104,16 +104,10 @@ async function place(context: Context, input: Input) {
     if (guest.created) consentCustomerId = guest.customerId
   }
   const checkAddress = await channelAddressChecker(context.ctx.platform.db, channel.id)
-  const shippingAddress = data.cart.shippingAddress
-  const billingAddress = data.cart.billingAddress
-  data = {
-    ...data,
-    cart: {
-      ...data.cart,
-      shippingAddress: shippingAddress ? checkAddress(shippingAddress) : null,
-      billingAddress: billingAddress ? checkAddress(billingAddress) : null,
-    },
-  }
+  const raw = data.cart
+  const shippingAddress = raw.shippingAddress ? checkAddress(raw.shippingAddress) : null
+  const billingAddress = raw.billingAddress ? checkAddress(raw.billingAddress) : null
+  data = { ...data, cart: { ...raw, shippingAddress, billingAddress } }
   // Only a signed-in customer's own membership can bind the order to a company; a guest stays
   // without one even when the e-mail matches an existing company member.
   const companyId = await resolveOrderCompany(
@@ -183,6 +177,9 @@ async function place(context: Context, input: Input) {
           amount: payable,
           currency: totals.currency,
           ...(data.cart.email ? { email: data.cart.email } : {}),
+          shippingAddress,
+          billingAddress,
+          ...(client === "unknown" ? {} : { clientIp: client }),
         })
       : null
   const placed =
@@ -208,6 +205,8 @@ async function place(context: Context, input: Input) {
 }
 
 /** `shop.checkout.reserve`: `Idempotency-Key` required; same key + body → same reservation. */
-export async function reserve(context: Context, input: Input) {
-  return withIdempotency(context, await scopeOf(context), input, () => place(context, input))
+export async function reserve(context: Context, input: Input, client: string) {
+  return withIdempotency(context, await scopeOf(context), input, () =>
+    place(context, input, client),
+  )
 }

@@ -15,7 +15,7 @@ const shape = contract.shop.checkout
 export const checkoutRoutes = new Hono<RpcEnv>()
   .use(shopContext)
   .post("/reserve", shopInput(shape.reserve), async (c) =>
-    c.json(await reserve(c.var.rpc, c.req.valid("json")), 200),
+    c.json(await reserve(c.var.rpc, c.req.valid("json"), c.get("client")), 200),
   )
   .post("/cart", shopInput(shape.cart), async (c) => {
     const context = c.var.rpc
