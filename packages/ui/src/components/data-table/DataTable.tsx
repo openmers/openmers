@@ -85,6 +85,7 @@ export function DataTableSearch({
       className={cn({ "pr-[calc(15px+2px+8px)]": instance.isLoading }, className)}
       autoFocus={autoFocus}
       placeholder={placeholder}
+      aria-label={placeholder ?? "Search"}
     />
   )
 }

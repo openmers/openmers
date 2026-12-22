@@ -34,6 +34,7 @@ export function DataTableSortingIcon({
 export function DataTableSelectCell({ row }: { row: DataTableRowType }) {
   return (
     <Checkbox
+      aria-label="Select row"
       checked={row.getIsSelected()}
       disabled={!row.getCanSelect()}
       onCheckedChange={(checked) => row.toggleSelected(checked)}
@@ -44,6 +45,7 @@ export function DataTableSelectCell({ row }: { row: DataTableRowType }) {
 export function DataTableSelectHeader({ ctx }: { ctx: DataTableHeaderContext<DataTableRowData> }) {
   return (
     <Checkbox
+      aria-label="Select all rows"
       checked={ctx.table.getIsAllPageRowsSelected()}
       indeterminate={ctx.table.getIsSomePageRowsSelected()}
       disabled={!ctx.table.getRowModel().rows.some((row) => row.getCanSelect())}

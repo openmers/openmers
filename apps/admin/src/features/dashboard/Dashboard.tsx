@@ -55,6 +55,13 @@ export function Dashboard() {
     enabled: canRead,
   })
 
+  const recentOrders = canOrders ? (
+    <Container className="flex flex-col gap-3">
+      <Heading level="h2">Recent orders</Heading>
+      <RecentOrders />
+    </Container>
+  ) : null
+
   return (
     <div className="flex flex-col gap-4">
       <PromptHost />
@@ -77,12 +84,6 @@ export function Dashboard() {
 
       {canRead ? (
         <>
-          {canRebuild ? (
-            <Container>
-              <RebuildButton />
-            </Container>
-          ) : null}
-
           {overview.error ? (
             <Alert variant="error" role="alert">
               {toApiError(overview.error).message}
@@ -100,6 +101,8 @@ export function Dashboard() {
               </Container>
             ))
           )}
+
+          {recentOrders}
 
           <Container className="flex flex-col gap-3">
             <Heading level="h2">Top products</Heading>
@@ -142,15 +145,16 @@ export function Dashboard() {
           )}
 
           <ExportSection today={today} />
-        </>
-      ) : null}
 
-      {canOrders ? (
-        <Container className="flex flex-col gap-3">
-          <Heading level="h2">Recent orders</Heading>
-          <RecentOrders />
-        </Container>
-      ) : null}
+          {canRebuild ? (
+            <Container>
+              <RebuildButton />
+            </Container>
+          ) : null}
+        </>
+      ) : (
+        recentOrders
+      )}
     </div>
   )
 }
