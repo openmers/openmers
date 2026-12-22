@@ -2,6 +2,7 @@
 // One map is enough: a code shared by several sets (e.g. "cancelled") reads the same everywhere.
 const LABELS: Record<string, string> = {
   placed: "Placed",
+  to_ship: "To ship",
   completed: "Completed",
   cancelled: "Cancelled",
   awaiting: "Awaiting",

@@ -23,6 +23,7 @@ import { SalesChart } from "./SalesChart"
 import { SetupChecklistCard } from "./SetupChecklistCard"
 import { StatCards } from "./StatCards"
 import { TaxSummarySection } from "./TaxSummarySection"
+import { ToDoCard } from "./ToDoCard"
 import { TopCustomersSection } from "./TopCustomersSection"
 import { TopProductsTable } from "./TopProductsTable"
 
@@ -81,6 +82,8 @@ export function Dashboard() {
           />
         ) : null}
       </Container>
+
+      {canOrders ? <ToDoCard /> : null}
 
       {canRead ? (
         <>

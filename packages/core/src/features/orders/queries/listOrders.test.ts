@@ -54,3 +54,24 @@ describeOnTargets("listOrders updatedSince", (getDb) => {
     expect(second.nextCursor).toBeNull()
   })
 })
+
+describeOnTargets("listOrders toShip", (getDb) => {
+  it("keeps open orders that still have something to ship", async () => {
+    const s = seed(getDb())
+    const db = getDb()
+    const platform = sqlitePlatform(db)
+    const toShip = async (state: string, fulfillment: string) => {
+      db.prepare("UPDATE orders SET state = ?, fulfillment_status = ? WHERE number = '2026-1'").run(
+        state,
+        fulfillment,
+      )
+      const page = await listOrders(platform, { channelId: s.channel, toShip: true })
+      return page.items.some((o) => o.number === "2026-1")
+    }
+
+    expect(await toShip("placed", "unfulfilled")).toBe(true)
+    expect(await toShip("placed", "partially_fulfilled")).toBe(true)
+    expect(await toShip("placed", "fulfilled")).toBe(false)
+    expect(await toShip("cancelled", "unfulfilled")).toBe(false)
+  })
+})

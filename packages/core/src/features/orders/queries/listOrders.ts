@@ -27,6 +27,8 @@ export type ListOrdersInput = {
   customerId?: number
   state?: OrderState
   personalized?: boolean
+  /** Only open orders with something left to ship. */
+  toShip?: boolean
   /** Order number prefix; also a customer e-mail substring when `searchEmail` is set. */
   q?: string
   /** Admin holds `customers:read_pii`; without it `q` never touches customer e-mails. */
@@ -98,6 +100,11 @@ export function listOrdersQuery(input: ListOrdersInput): AtomicStatement {
   if (input.state) where.push(sql`"state" = ${input.state}`)
   if (input.personalized !== undefined) {
     where.push(sql`"has_personalization" = ${input.personalized ? 1 : 0}`)
+  }
+  if (input.toShip) {
+    where.push(
+      sql`"state" = 'placed' AND "fulfillment_status" IN ('unfulfilled', 'partially_fulfilled')`,
+    )
   }
   if (input.from !== undefined) where.push(sql`"placed_at" >= ${input.from}`)
   if (input.to !== undefined) where.push(sql`"placed_at" < ${input.to}`)

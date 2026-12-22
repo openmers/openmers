@@ -7,6 +7,7 @@ export type OrderRow = {
   number: string
   state: string
   paymentStatus: string
+  fulfillmentStatus: string
   currency: string
   totalGross: number
   stockException: boolean
@@ -43,6 +44,11 @@ export const orderColumns = [
   column.accessor("paymentStatus", {
     header: "Payment",
     cell: ({ row }) => orderPaymentLabel(row.original),
+  }),
+  column.accessor("fulfillmentStatus", {
+    header: "Shipping",
+    cell: ({ row }) =>
+      row.original.state === "cancelled" ? "-" : statusLabel(row.original.fulfillmentStatus),
   }),
   column.accessor("totalGross", {
     header: "Total",

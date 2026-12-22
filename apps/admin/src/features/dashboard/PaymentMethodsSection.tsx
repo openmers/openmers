@@ -22,7 +22,12 @@ export function PaymentMethodsSection({ range }: { range: { from: string; to: st
 
   return (
     <Container className="flex flex-col gap-3">
-      <Heading level="h2">Sales by payment method</Heading>
+      <div className="flex flex-col gap-1">
+        <Heading level="h2">Sales by payment method</Heading>
+        <Text size="small" className="text-muted-foreground">
+          Paid orders only.
+        </Text>
+      </div>
       {query.error ? (
         <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : !query.data ? (

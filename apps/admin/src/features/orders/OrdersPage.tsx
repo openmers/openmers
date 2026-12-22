@@ -18,7 +18,7 @@ import {
   useDataTable,
 } from "@openmers/ui"
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query"
-import { useNavigate } from "@tanstack/react-router"
+import { useNavigate, useSearch } from "@tanstack/react-router"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
@@ -38,8 +38,8 @@ const PAGE_SIZE = 20
 const MAX_BATCH = 50
 const MAX_TAG_BATCH = 100
 const ALL = "all"
-const STATES = ["placed", "completed", "cancelled"] as const
-type OrderState = (typeof STATES)[number]
+type OrderFilter = (typeof STATES)[number]
+const STATES = ["to_ship", "placed", "completed", "cancelled"] as const
 
 const columns = orderColumns
 
@@ -55,7 +55,9 @@ export function OrdersPage() {
   const [q, setQ] = useState("")
   const [tag, setTag] = useState("")
   const [bulkAction, setBulkAction] = useState<OrderBulkTagAction | null>(null)
-  const [state, setState] = useState<OrderState | undefined>()
+  const [state, setState] = useState<OrderFilter | undefined>(
+    useSearch({ from: "/_app/orders/" }).status,
+  )
   const [range, setRange] = useState<DayRange>({})
   const { can } = usePermissions()
   const { data: me } = useQuery(meQuery())
@@ -66,7 +68,7 @@ export function OrdersPage() {
         cursor: pages.cursor,
         limit: PAGE_SIZE,
         q: q.trim() || undefined,
-        state,
+        ...(state === "to_ship" ? { toShip: true } : { state }),
         tag: tag.trim() || undefined,
         ...rangeInput(range, timezone),
       },
@@ -114,7 +116,7 @@ export function OrdersPage() {
             size="small"
             value={state ?? ALL}
             onValueChange={(value) => {
-              setState(value === ALL ? undefined : (value as OrderState))
+              setState(value === ALL ? undefined : (value as OrderFilter))
               refilter()
             }}
           >

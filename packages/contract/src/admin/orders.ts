@@ -28,7 +28,7 @@ export const adminOrdersList = adminProcedure("orders:read")
     agentTool({
       risk: "read",
       summary:
-        "List orders, newest first; filter by state and placed-at range (from/to epoch ms), by updatedSince (orders changed since an epoch ms), or search by order number or customer e-mail.",
+        "List orders, newest first; filter by state and placed-at range (from/to epoch ms), by updatedSince (orders changed since an epoch ms), by toShip (open orders with lines still to be shipped), or search by order number or customer e-mail.",
     }),
   )
   .input(
@@ -36,6 +36,8 @@ export const adminOrdersList = adminProcedure("orders:read")
       .extend({
         state: z.enum(["placed", "completed", "cancelled"]).optional(),
         personalized: z.boolean().optional(),
+        /** Only open orders with something left to ship. */
+        toShip: z.boolean().optional(),
         /** Order number prefix, or customer e-mail substring when the admin may read PII. */
         q: z.string().trim().max(100).optional(),
         /** Placed-at range in epoch ms: `from` inclusive, `to` exclusive. */

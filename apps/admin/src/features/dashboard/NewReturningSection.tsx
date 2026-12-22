@@ -22,7 +22,12 @@ export function NewReturningSection({ range }: { range: { from: string; to: stri
 
   return (
     <Container className="flex flex-col gap-3">
-      <Heading level="h2">New vs returning customers</Heading>
+      <div className="flex flex-col gap-1">
+        <Heading level="h2">New vs returning customers</Heading>
+        <Text size="small" className="text-muted-foreground">
+          Paid orders only.
+        </Text>
+      </div>
       {query.error ? (
         <Alert variant="error" role="alert">
           {toApiError(query.error).message}

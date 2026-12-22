@@ -14,7 +14,7 @@ import {
   useDataTable,
 } from "@openmers/ui"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import { Link, useNavigate } from "@tanstack/react-router"
+import { Link, useNavigate, useSearch } from "@tanstack/react-router"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
@@ -69,7 +69,9 @@ const columns = [
 export function ReturnsPage() {
   const navigate = useNavigate()
   const pages = useCursorPages(PAGE_SIZE)
-  const [state, setState] = useState<ReturnState | undefined>()
+  const [state, setState] = useState<ReturnState | undefined>(
+    useSearch({ from: "/_app/returns/" }).status,
+  )
   const query = useQuery({
     ...rpc.admin.returns.list.queryOptions({
       input: { cursor: pages.cursor, limit: PAGE_SIZE, state },
