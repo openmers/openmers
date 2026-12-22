@@ -123,6 +123,57 @@ describe("worker entry point", () => {
     expect(row.status).toBe("sent")
   })
 
+  it("wakes the job consumer after a request that queued a job, and only then", async () => {
+    const send = vi.fn(async (_message: unknown) => undefined)
+    const waiting: Promise<unknown>[] = []
+    const ctx = { waitUntil: (promise: Promise<unknown>) => void waiting.push(promise) }
+    const jar: string[] = []
+    const call = async (path: string, input: unknown) => {
+      const headers = { "content-type": "application/json", cookie: jar.join("; ") }
+      const init = { method: "POST", headers, body: JSON.stringify(input) }
+      const res = await worker.fetch(
+        new Request(`https://${HOST}/rpc/${path}`, init),
+        env({ JOBS: { send } }),
+        ctx,
+      )
+      for (const cookie of res.headers.getSetCookie()) jar.push(cookie.split(";")[0] ?? "")
+      expect(res.status, path).toBe(200)
+    }
+    const owner = { email: "owner@example.com", password: crypto.randomUUID() }
+    await call("admin/setup/create", { ...owner, name: "Owner" })
+    await call("admin/auth/login", owner)
+    await Promise.all(waiting)
+    send.mockClear()
+    await call("admin/products/list", {})
+    await Promise.all(waiting)
+    expect(send).not.toHaveBeenCalled()
+
+    await call("admin/products/create", {
+      status: "active",
+      translations: [{ lang: "en", name: "Shirt", slug: "shirt" }],
+      variants: [{ sku: "S-1", taxCategoryCode: "standard" }],
+    })
+    await Promise.all(waiting)
+    expect(send).toHaveBeenCalledOnce()
+  })
+
+  it("asks for another run when a batch was full", async () => {
+    const d1 = migratedD1()
+    const insert = d1.sqlite.prepare(
+      `INSERT INTO outbox (public_id, kind, event, payload, status, priority, next_attempt_at,
+         created_at, updated_at) VALUES (?, 'reindex', 'product.changed', ?, 'pending', 0, 0, ?, ?)`,
+    )
+    for (let i = 0; i < 25; i++) insert.run(`evt_${i}`, JSON.stringify({ product: "p" }), NOW, NOW)
+    const send = vi.fn(async (_message: unknown) => undefined)
+    const JOBS = { send }
+    await worker.queue({ messages: [{}] }, env({ JOBS }))
+    expect(send).toHaveBeenCalledOnce()
+    await worker.queue({ messages: [{}] }, env({ JOBS }))
+    expect(send).toHaveBeenCalledOnce()
+    const left = d1.sqlite.prepare("SELECT COUNT(*) AS n FROM outbox WHERE status <> 'sent'").get()
+    expect(left).toEqual({ n: 0 })
+  })
+
   it("sends queued e-mail through Resend when its key and sender are set", async () => {
     const d1 = migratedD1()
     d1.sqlite

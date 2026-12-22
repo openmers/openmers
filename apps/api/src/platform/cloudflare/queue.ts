@@ -1,5 +1,5 @@
 import { type Enqueue, logError } from "@openmers/core"
-import type { QueueBinding, WaitUntil } from "./bindings"
+import type { D1Binding, QueueBinding, WaitUntil } from "./bindings"
 
 export type EnqueueOptions = {
   /** Queues binding; its consumer runs the same `runBatch` as the self-host poller. */
@@ -40,4 +40,21 @@ export function createEnqueue(opts: EnqueueOptions = {}): Enqueue {
     }
     // No queue and no consumer: nothing to wake. The job row waits for the next scheduled sweep.
   }
+}
+
+/**
+ * The same database, remembering whether a job row was written through it. Nothing polls the outbox on
+ * Workers between cron runs, so a request that queued a job has to wake the consumer itself.
+ */
+export function watchOutbox(db: D1Binding): { db: D1Binding; queuedJobs: () => boolean } {
+  let queued = false
+  const watched: D1Binding = {
+    prepare: (sql) => {
+      queued ||= /insert into "?outbox\b/i.test(sql)
+      return db.prepare(sql)
+    },
+    batch: (statements) => db.batch(statements),
+  }
+  if (db.withSession) watched.withSession = (from) => db.withSession?.(from) as never
+  return { db: watched, queuedJobs: () => queued }
 }

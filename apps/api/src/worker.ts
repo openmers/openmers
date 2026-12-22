@@ -37,8 +37,8 @@ import { r2S3Credentials, readWorkerEnv, type WorkerConfig, WorkerConfigError } 
 
 /**
  * Cloudflare Workers entry point (`01-platform-arayuzu` §11): the same `createApp` as the Node
- * server, built per request over D1/R2/KV/Queues. `fetch` serves HTTP, `queue` nudges the outbox
- * consumer and `scheduled` runs one outbox tick plus one maintenance tick.
+ * server, built per request over D1/R2/KV/Queues. `fetch` serves HTTP, `queue` runs one outbox batch
+ * as soon as a request has written a job, `scheduled` runs one outbox tick plus one maintenance tick.
  *
  * Webhook delivery needs the SSRF guard's DNS check, and Workers exposes no DNS lookup API, so
  * `webhook` jobs resolve through DNS over HTTPS (`./worker/doh`) before delivery. Workers' own
@@ -61,6 +61,10 @@ export type RequestContext = { waitUntil(promise: Promise<unknown>): void }
 
 /** The Workers global Cache API shape this entry point reads (`caches.default`). */
 type CachesLike = { default?: EdgeCacheStorage }
+
+/** Outbox rows per invocation, and the message that starts the next one. */
+const BATCH = 20
+const WAKE = { type: "outbox" }
 
 const emailConfig = (env: WorkerEnv) =>
   emailFromEnv(store.email, env, (message) => new WorkerConfigError(message))
@@ -129,6 +133,7 @@ function platformFor(
   storage: ServedStorage | undefined,
   bookmark?: string,
   edge?: EdgeCacheStorage,
+  ctx?: RequestContext,
 ): CloudflarePlatform {
   try {
     return createCloudflarePlatform(env, {
@@ -136,6 +141,9 @@ function platformFor(
       edge,
       kek: config.OPENMERS_KEK,
       storage,
+      // Without a queue the job batch runs in this invocation, after the response.
+      waitUntil: ctx && ((promise) => ctx.waitUntil(promise)),
+      run: () => tick("queue", env, Date.now()),
     })
   } catch (error) {
     throw new WorkerConfigError(errorMessage(error))
@@ -152,7 +160,7 @@ async function handleRequest(
     // The same handle serves the HTTP cache and URL-shaped purge tags; absent outside Workers.
     const cache = (globalThis as unknown as { caches?: CachesLike }).caches?.default
     const storage = storageFor(env, config, new URL(request.url).origin)
-    const platform = platformFor(env, config, storage, readBookmark(request), cache)
+    const platform = platformFor(env, config, storage, readBookmark(request), cache, ctx)
     const app = createApp({
       platform,
       servedStorage: storage,
@@ -176,6 +184,7 @@ async function handleRequest(
         : undefined,
     })
     const response = await app.fetch(request)
+    if (platform.queuedJobs()) ctx?.waitUntil(platform.enqueue(WAKE))
     return withBookmark(response, platform.collectBookmark(), request)
   } catch (error) {
     if (isConfigError(error)) return configErrorResponse(error)
@@ -191,19 +200,23 @@ async function tick(kind: "scheduled" | "queue", env: WorkerEnv, now: number): P
     const runtime = agentRuntimeFromEnv(config)
     const commerce = createCommerceConfig({ platform, publicUrl: config.OPENMERS_PUBLIC_URL })
     // A failing agent tick must not starve the outbox batch and maintenance.
-    try {
-      await runAgentCronTick(platform, runtime, now, commerce)
-    } catch (error) {
-      logError(`${kind} agent tick failed`, error)
+    if (kind === "scheduled") {
+      try {
+        await runAgentCronTick(platform, runtime, now, commerce)
+      } catch (error) {
+        logError("scheduled agent tick failed", error)
+      }
     }
     const counters = await runOutboxOnce(
       platform,
       jobHandlers(runtime, commerce, config, emailConfig(env)),
       {
         now,
-        limit: 20,
+        limit: BATCH,
       },
     )
+    // The rest, and jobs that these jobs queued, run in an invocation with limits of its own.
+    if (counters.claimed === BATCH || platform.queuedJobs()) await platform.enqueue(WAKE)
     if (kind === "queue") return
     await runMaintenanceOnce(platform, { now, payments: (await commerce.get(now)).payments })
     console.log("scheduled tick", counters)

@@ -12,5 +12,12 @@ if [ ! -f "$vars" ]; then
   done > "$vars")
 fi
 pnpm exec wrangler d1 migrations apply DB --local -c apps/api/wrangler.jsonc --persist-to "$state"
-exec pnpm exec wrangler dev -c apps/storefront/dist-cloudflare/server/wrangler.json \
-  -c apps/api/wrangler.jsonc --persist-to "$state" --port 8788
+api=http://localhost:8787
+trap 'trap - TERM; kill 0' EXIT INT TERM # stops both
+# Two processes, because one `wrangler dev` with two configs opens a port only for the first Worker.
+# They find each other through the local dev registry.
+pnpm exec wrangler dev -c apps/api/wrangler.jsonc --persist-to "$state" --port 8787 \
+  --var "OPENMERS_PUBLIC_URL:$api" &
+pnpm exec wrangler dev -c apps/storefront/dist-cloudflare/server/wrangler.json --persist-to "$state" \
+  --port 8788 --inspector-port 9230 --var "OPENMERS_API_ORIGIN:$api" --var "OPENMERS_ADMIN_ORIGIN:$api" &
+wait

@@ -13,7 +13,7 @@ import { createD1 } from "./cloudflare/d1"
 import type { EdgeCacheStorage } from "./cloudflare/edgeCache"
 import { createKvCache } from "./cloudflare/kv-cache"
 import { createPurge } from "./cloudflare/purge"
-import { createEnqueue } from "./cloudflare/queue"
+import { createEnqueue, watchOutbox } from "./cloudflare/queue"
 import { createRateLimit } from "./cloudflare/rate-limit"
 
 /** The subset of the Worker environment this adapter reads; unbound optional services degrade. */
@@ -62,6 +62,8 @@ export type CloudflarePlatformOptions = {
 export type CloudflarePlatform = Platform & {
   /** Bookmark observed by the read session; pass it to the next request's `bookmark` option. */
   collectBookmark(): string | undefined
+  /** A job row was written through this platform: call `enqueue` to have it run now. */
+  queuedJobs(): boolean
 }
 
 /** Every storage call fails loudly instead of silently dropping an upload. */
@@ -93,13 +95,14 @@ export function createCloudflarePlatform(
 ): CloudflarePlatform {
   if (!env.DB) throw new Error("Cloudflare platform requires the D1 binding `DB`")
   const log = opts.log ?? logError
-  const d1 = createD1(env.DB, { bookmark: opts.bookmark })
+  const { db, queuedJobs } = watchOutbox(env.DB)
+  const d1 = createD1(db, { bookmark: opts.bookmark })
 
   return {
     db: d1.db,
     readDb: d1.readDb,
-    atomic: d1Atomic(env.DB),
-    batch: d1Batch(env.DB),
+    atomic: d1Atomic(db),
+    batch: d1Batch(db),
     storage: opts.storage ?? missingStorage(),
     cache: createKvCache(env.KV, { ttlSeconds: opts.cacheTtlSeconds, log }),
     purge: createPurge({
@@ -126,5 +129,6 @@ export function createCloudflarePlatform(
     entitlements: opts.entitlements ?? selfHostEntitlements,
     secrets: { kek: opts.kek },
     collectBookmark: d1.collectBookmark,
+    queuedJobs,
   }
 }

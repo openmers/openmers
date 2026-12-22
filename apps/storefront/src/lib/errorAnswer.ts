@@ -13,8 +13,10 @@ const text = (body: string, status: number, headers?: Record<string, string>) =>
 /** Plain answers for errors that would otherwise surface as "page not found" or a bare 500. */
 export function errorAnswer(error: unknown): Response {
   if (isUnknownShop(error)) {
+    // On Workers the admin has an address of its own; one Node process serves it beside the shop.
+    const admin = `${process.env.OPENMERS_ADMIN_ORIGIN ?? ""}/admin/`
     return text(
-      "There is no shop at this address yet. If this is your shop, open /admin on your server to set it up.",
+      `There is no shop at this address yet. If this is your shop, open ${admin} to set it up.`,
       404,
       { "cache-control": "private, no-store" },
     )
