@@ -7,6 +7,7 @@ import {
 } from "@openmers/db"
 import { type SQL, sql } from "drizzle-orm"
 import { roundLine } from "../../../lib/money"
+import { optionSuffixSql } from "../../../lib/optionSuffixSql"
 import { type AtomicStatement, guardedInsertStatement } from "../../../platform"
 import { newPublicId } from "../../ids"
 import type { SettleSnapshot } from "./snapshot"
@@ -52,7 +53,8 @@ export function orderChildStatements(
     lineIds.set(l.key, lineId)
     const name = sql`coalesce((SELECT t."name" FROM "product_translations" t
       WHERE t."product_id" = ${variant(l.variantId, "product_id")} AND t."channel_id" IS NULL
-      ORDER BY t."lang" = ${lang} DESC, t."id" LIMIT 1), ${variant(l.variantId, "sku")})`
+      ORDER BY t."lang" = ${lang} DESC, t."id" LIMIT 1) || ${optionSuffixSql(lang, l.variantId)},
+      ${variant(l.variantId, "sku")})`
     // the allocation is keyed by stock row: a bundle's is its base variant's
     const at = snap.allocation.find((a) => a.variantId === (l.baseVariantId ?? l.variantId))
     out.push(

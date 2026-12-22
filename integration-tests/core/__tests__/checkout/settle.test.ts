@@ -1,6 +1,7 @@
 import {
   addLine,
   createReservation,
+  loadCartData,
   numberPeriod,
   orderNumber,
   releaseReservation,
@@ -58,6 +59,57 @@ describeOnTargets("checkout settlement", (getDb) => {
     })
     // stock stays reserved, now owned by the order (shipped later)
     expect(level(getDb(), s.ids.a)).toMatchObject({ on_hand: 5, reserved: 2 })
+  })
+
+  it("the cart and the order line say which variant it is, in the buyer's language", async () => {
+    const s = await seedSettle(getDb(), { a: 5, b: 0 })
+    const row = "SELECT v.product_id AS product FROM product_variants v WHERE v.sku = 'K-1'"
+    const { product } = one<{ product: number }>(row)
+    const add = (sql: string, ...args: unknown[]) =>
+      Number(
+        getDb()
+          .prepare(sql)
+          .run(...args, NOW, NOW).lastInsertRowid,
+      )
+    // stored out of order: the option's position decides
+    for (const [option, position, code, names] of [
+      ["color", 1, "red", {}],
+      ["size", 0, "l", { tr: "Büyük", en: "Large" }],
+    ] as const) {
+      const optionId = add(
+        `INSERT INTO product_options (product_id, code, position, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?)`,
+        product,
+        option,
+        position,
+      )
+      const valueId = add(
+        `INSERT INTO option_values (option_id, code, position, created_at, updated_at)
+         VALUES (?, ?, 0, ?, ?)`,
+        optionId,
+        code,
+      )
+      for (const [lang, name] of Object.entries(names)) {
+        add(
+          `INSERT INTO option_value_translations (option_value_id, lang, name, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?)`,
+          valueId,
+          lang,
+          name,
+        )
+      }
+      getDb()
+        .prepare(
+          `INSERT INTO variant_option_values (variant_id, option_id, option_value_id, created_at)
+           SELECT id, ?, ?, ? FROM product_variants WHERE sku = 'K-1'`,
+        )
+        .run(optionId, valueId, NOW)
+    }
+    const r = await s.reserve({ qty: 1 })
+    const cart = await loadCartData(s.p, { cartPublicId: r.cart, lang: "tr" })
+    expect(cart?.lines[0]?.name).toMatch(/ - Büyük \/ red$/)
+    await s.settle(s.paid(r.publicId, r.gross))
+    expect(one<{ name: string }>("SELECT name FROM order_lines").name).toMatch(/ - Large \/ red$/)
   })
 
   it("order numbers are gapless per channel; a rejected settlement uses no number", async () => {

@@ -1,6 +1,7 @@
 import { orders } from "@openmers/db"
 import { sql } from "drizzle-orm"
 import { parseJsonOr } from "../../../lib/json"
+import { optionSuffixSql } from "../../../lib/optionSuffixSql"
 import { type Platform, sqlStatement } from "../../../platform"
 import { allowAllScope, type CompiledScope, withScope } from "../../auth"
 import { resolveCompanyPriceListId } from "../../companies"
@@ -192,7 +193,8 @@ async function addedVariants(
         coalesce((SELECT t."name" FROM "product_translations" t
           WHERE t."product_id" = v."product_id"
             AND (t."channel_id" IS NULL OR t."channel_id" = ${input.channelId})
-          ORDER BY t."lang" = ${input.lang} DESC, t."id" LIMIT 1), v."sku") AS "name"
+          ORDER BY t."lang" = ${input.lang} DESC, t."id" LIMIT 1) || ${optionSuffixSql(input.lang)},
+          v."sku") AS "name"
       FROM "product_variants" v
       JOIN "products" p ON p."id" = v."product_id" AND p."status" = 'active' AND p."deleted_at" IS NULL
       JOIN "product_channels" pc ON pc."product_id" = p."id" AND pc."channel_id" = ${input.channelId}

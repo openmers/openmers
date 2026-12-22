@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm"
+import { optionSuffixSql } from "../../../lib/optionSuffixSql"
 import { type BatchRows, chunked, type Platform, sqlStatement } from "../../../platform"
 import { type CompiledPromotion, collectRequirements } from "../../promotions"
 import type { PersonalizationValue } from "../personalization/schema"
@@ -90,7 +91,8 @@ export async function loadCartData(
         p."personalization" AS pp,
         coalesce((SELECT t."name" FROM "product_translations" t
           WHERE t."product_id" = v."product_id" AND t."channel_id" IS NULL
-          ORDER BY t."lang" = ${lang} DESC, t."id" LIMIT 1), v."sku") AS name,
+          ORDER BY t."lang" = ${lang} DESC, t."id" LIMIT 1) || ${optionSuffixSql(lang)},
+          v."sku") AS name,
         v."sku",
         coalesce((SELECT json_group_array(cv."collection_id") FROM "collection_variants" cv
           JOIN "collections" c ON c."id" = cv."collection_id"

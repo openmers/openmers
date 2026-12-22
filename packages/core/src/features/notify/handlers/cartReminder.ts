@@ -3,6 +3,7 @@
 // or whose owner withdrew marketing consent or lost a deliverable e-mail succeeds silently.
 import { sql } from "drizzle-orm"
 import type { JobHandler } from "../../../jobs/types"
+import { optionSuffixSql } from "../../../lib/optionSuffixSql"
 import { sqlStatement } from "../../../platform"
 import { blockingReservationsSql } from "../../cart/reminder/abandoned"
 import { type CartReminderData, toNotificationLang } from "../types"
@@ -33,7 +34,8 @@ export const createCartReminderHandler =
       sqlStatement(sql`SELECT l."quantity",
         coalesce((SELECT t."name" FROM "product_translations" t
           WHERE t."product_id" = v."product_id" AND t."channel_id" IS NULL
-          ORDER BY t."lang" = coalesce(cu."locale", ch."default_lang") DESC, t."id" LIMIT 1),
+          ORDER BY t."lang" = coalesce(cu."locale", ch."default_lang") DESC, t."id" LIMIT 1)
+            || ${optionSuffixSql(sql`coalesce(cu."locale", ch."default_lang")`)},
           v."sku") AS name
       FROM "cart_lines" l JOIN "carts" c ON c."id" = l."cart_id"
       JOIN "product_variants" v ON v."id" = l."variant_id"
