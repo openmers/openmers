@@ -85,6 +85,8 @@ describe("admin.setup.create store step", () => {
     ])
     const menus = (await list("menus/list")) as { items: { handle: string }[] }
     expect(menus.items.map((menu) => menu.handle).sort()).toEqual(["footer", "main"])
+    const main = await (await h.callPath("menus/get", { handle: "main" }, cookie)).json()
+    expect(main.items).toMatchObject([{ label: "Ürünler", target: "/urunler" }])
   })
 
   it("writes the TR preset with its zone and rates", async () => {

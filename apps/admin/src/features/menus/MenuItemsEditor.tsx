@@ -48,7 +48,7 @@ function fieldInvalid(message: string | undefined, field: "label" | "target"): t
 /** Nested, ordered menu items with add/remove/move controls (no drag and drop). */
 export function MenuItemsEditor({ items, errors, canSave, depth = 1, onChange }: Props) {
   if (items.length === 0) {
-    return <Hint>No items yet. Add the first item below.</Hint>
+    return <Hint>No items yet.</Hint>
   }
 
   return (
