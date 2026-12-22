@@ -1,6 +1,7 @@
 import { RpcError } from "@openmers/contract/client"
 import { accountPath } from "./accountRoutes"
 import { createShopApi, getChannelInfo, type ShopClient } from "./api"
+import { requestClient } from "./requestHost"
 import { type ReviewsModel, toItem } from "./reviewsModel"
 import { buildPath, parsePath } from "./routes"
 
@@ -41,6 +42,10 @@ export function parseReviewCursor(raw: string | null | undefined): string | unde
 }
 
 async function isSignedIn(api: ShopClient): Promise<boolean> {
+  // A guest is known by the missing session cookie: no request, and nothing spent from the visitor's
+  // rate limit. The API still decides for everyone who has one.
+  const visitor = requestClient.getStore()
+  if (visitor && !visitor.cookie?.includes("om_s=")) return false
   try {
     await api.account.me()
     return true
