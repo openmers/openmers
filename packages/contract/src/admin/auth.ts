@@ -81,6 +81,14 @@ export const adminAuthChangePassword = adminProcedure("session")
   .output(okOutput)
 
 /**
+ * `admin.auth.changeEmail`: session only; the admin's own sign-in address. A wrong current password is
+ * `INVALID_INPUT`, an address another admin uses is `CONFLICT`. The old address gets a notice.
+ */
+export const adminAuthChangeEmail = adminProcedure("session")
+  .input(z.object({ currentPassword: z.string().min(1).max(128), email: adminEmailSchema }))
+  .output(okOutput)
+
+/**
  * `admin.auth.requestPasswordReset`: public; mails a one-hour reset link to an active admin. The
  * response is the same for unknown, invited and suspended accounts (no account enumeration).
  */
@@ -102,6 +110,7 @@ export const adminAuth = {
   logout: adminAuthLogout,
   acceptInvite: adminAuthAcceptInvite,
   changePassword: adminAuthChangePassword,
+  changeEmail: adminAuthChangeEmail,
   requestPasswordReset: adminAuthRequestPasswordReset,
   resetPassword: adminAuthResetPassword,
 }

@@ -12,6 +12,7 @@ export const AGENT_EXEMPT: Record<string, string> = {
   "auth.logout": "Ends the admin session that carries the agent's own context.",
   "auth.acceptInvite": "Sets a first password from an invite token; human-only.",
   "auth.changePassword": "Changes the signed-in admin's own password; human-only.",
+  "auth.changeEmail": "Changes the signed-in admin's own sign-in address; human-only.",
   "auth.requestPasswordReset": "Mails a password reset link before login; human-only.",
   "auth.resetPassword": "Sets a new password from a mailed reset token; human-only.",
   me: "Describes the caller's own session and permissions.",

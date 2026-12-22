@@ -59,6 +59,7 @@ export const agentRpc = {
     logout: procedure(["admin", "auth", "logout"], auth.logout),
     acceptInvite: procedure(["admin", "auth", "acceptInvite"], auth.acceptInvite),
     changePassword: procedure(["admin", "auth", "changePassword"], auth.changePassword),
+    changeEmail: procedure(["admin", "auth", "changeEmail"], auth.changeEmail),
     requestPasswordReset: procedure(
       ["admin", "auth", "requestPasswordReset"],
       auth.requestPasswordReset,

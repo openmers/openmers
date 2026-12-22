@@ -14,6 +14,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { meQuery } from "../../lib/session"
+import { ChangeEmailDialog } from "../auth/ChangeEmailDialog"
 import { ChangePasswordDialog } from "../auth/ChangePasswordDialog"
 
 export function UserMenu() {
@@ -21,6 +22,7 @@ export function UserMenu() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const [changingPassword, setChangingPassword] = useState(false)
+  const [changingEmail, setChangingEmail] = useState(false)
 
   async function logout() {
     try {
@@ -43,12 +45,14 @@ export function UserMenu() {
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>{data?.admin.email}</DropdownMenuLabel>
           <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={() => setChangingEmail(true)}>Change e-mail</DropdownMenuItem>
           <DropdownMenuItem onSelect={() => setChangingPassword(true)}>
             Change password
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={logout}>Log out</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      <ChangeEmailDialog open={changingEmail} onOpenChange={setChangingEmail} />
       <ChangePasswordDialog open={changingPassword} onOpenChange={setChangingPassword} />
     </>
   )

@@ -22,6 +22,7 @@ export {
   type TestSendResult,
   variableNames,
 } from "./admin"
+export { type ChangeAdminEmailResult, changeAdminEmail } from "./changeAdminEmail"
 export { createNotifyHandlers } from "./handlers"
 export { BACK_IN_STOCK_PRODUCT_PATH } from "./handlers/backInStock"
 export { sendBankTransferDetails } from "./handlers/bankTransfer"

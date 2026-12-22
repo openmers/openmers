@@ -7,6 +7,7 @@ const LOCKED = [
   "export_ready",
   "admin_invite",
   "admin_password_reset",
+  "admin_email_changed",
 ] as const
 
 describe("isTypeLocked", () => {

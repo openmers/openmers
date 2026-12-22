@@ -19,6 +19,7 @@ export type NotificationType =
   | "export_ready"
   | "admin_invite"
   | "admin_password_reset"
+  | "admin_email_changed"
   | "review_pending_admin"
   | "low_stock_admin"
   | "cart_reminder"
@@ -49,6 +50,7 @@ export const NOTIFICATION_TYPE_ORDER: readonly NotificationType[] = [
   "export_ready",
   "admin_invite",
   "admin_password_reset",
+  "admin_email_changed",
   "review_pending_admin",
   "low_stock_admin",
   "cart_reminder",
@@ -80,6 +82,7 @@ export const NOTIFICATION_LABELS: Record<NotificationType, string> = {
   export_ready: "Export ready (admin)",
   admin_invite: "Admin invite",
   admin_password_reset: "Admin password reset",
+  admin_email_changed: "Admin e-mail changed",
   review_pending_admin: "Review pending (admin)",
   low_stock_admin: "Low stock (admin)",
   cart_reminder: "Abandoned cart reminder",
@@ -96,7 +99,8 @@ export function isTypeLocked(type: NotificationType): boolean {
     type === "verification_email" ||
     type === "export_ready" ||
     type === "admin_invite" ||
-    type === "admin_password_reset"
+    type === "admin_password_reset" ||
+    type === "admin_email_changed"
   )
 }
 

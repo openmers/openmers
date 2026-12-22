@@ -16,6 +16,7 @@ import { forwardSetCookies } from "../../auth/cookies"
 import { setCredentialPassword } from "../../auth/password"
 import { fromContract, guardOf } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
+import { changeEmailRoutes } from "./changeEmail"
 
 const login = fromContract(contract.admin.auth.login)
 const logout = guardOf(contract.admin.auth.logout)
@@ -55,6 +56,7 @@ function setCookies(c: Context<RpcEnv>, from: Headers): void {
  *   session version bump ends every open session, with an audit row in the same batch.
  */
 export const authRoutes = new Hono<RpcEnv>()
+  .route("/", changeEmailRoutes)
   .post("/login", login.guard, login.input, async (c) => {
     const input = c.req.valid("json")
     // Second limit on top of the per-client one of the middleware: the same address from many IPs.

@@ -95,4 +95,35 @@ describe("admin password pages", () => {
       newPassword: "brand-new-horse",
     })
   }, 15_000)
+
+  it("changes the own e-mail from the user menu and says why it was refused", async () => {
+    const answers = ["INVALID_INPUT", "CONFLICT"] as const
+    let attempts = 0
+    const api = mockApi({
+      "admin.me": me([]),
+      "admin.auth.changeEmail": () => {
+        const refused = answers[attempts++]
+        if (refused) throw new ApiFail(refused, 400)
+        return { ok: true }
+      },
+    })
+    const user = userEvent.setup()
+    renderApp("/")
+
+    await user.click(await screen.findByRole("button", { name: "User menu" }))
+    await user.click(await screen.findByRole("menuitem", { name: "Change e-mail" }))
+    await user.type(await screen.findByLabelText("New e-mail"), "new@example.com")
+    await user.type(screen.getByLabelText("Current password"), "correct-horse")
+    const submit = screen.getByRole("button", { name: "Change e-mail" })
+    await user.click(submit)
+    expect(await screen.findByText("The current password is incorrect.")).toBeVisible()
+    await user.click(submit)
+    expect(await screen.findByText(/Another admin already uses/)).toBeVisible()
+    await user.click(submit)
+    await waitFor(() => expect(screen.queryByLabelText("New e-mail")).toBeNull())
+    expect(api.callsTo("admin.auth.changeEmail")[2]?.input).toEqual({
+      currentPassword: "correct-horse",
+      email: "new@example.com",
+    })
+  }, 15_000)
 })
