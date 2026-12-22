@@ -1,10 +1,12 @@
 // `return.approved` consumer (15-bildirimler §6, 10-kargo §3): the merchant accepted a return. Manual
-// and auto approval both reach this through `approveReturn`. A missing recipient or record succeeds
-// silently, and return shipping details appear only when the record already carries them.
+// and auto approval both reach this through `approveReturn`; `return.shipment_updated` sends it again
+// when the merchant fills in the return code or carrier later. A missing recipient or record succeeds
+// silently.
 import type { JobHandler } from "../../../jobs/types"
+import { loadStoreBrand } from "../../settings/storeBrand"
 import { buildReturnApprovedData, toNotificationLang } from "../types"
 import { loadReturnLines } from "./returnLines"
-import { buildNotifyStatements, customerName, loadOrderRecipient } from "./shared"
+import { buildNotifyStatements, customerName, loadOrderRecipient, orderLinkData } from "./shared"
 
 export const returnApprovedHandler: JobHandler = async (job, ctx) => {
   const orderPublicId = job.payload.order
@@ -21,13 +23,17 @@ export const returnApprovedHandler: JobHandler = async (job, ctx) => {
   if (!ret) return
 
   const lang = toNotificationLang(order.lang)
-  const data = buildReturnApprovedData({
-    number: order.number,
-    customerName: customerName(customer),
-    lines: ret.lines,
-    returnCode: ret.returnCode,
-    carrier: ret.carrier,
-  })
+  const data = {
+    ...buildReturnApprovedData({
+      number: order.number,
+      customerName: customerName(customer),
+      lines: ret.lines,
+      returnCode: ret.returnCode,
+      carrier: ret.carrier,
+      storeAddress: (await loadStoreBrand(p, order.channelId)).address,
+    }),
+    ...orderLinkData(customer, orderPublicId),
+  }
 
   const statements = await buildNotifyStatements(p, {
     now: ctx.now,

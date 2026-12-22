@@ -90,6 +90,29 @@ describeOnTargets("return shipment", (getDb) => {
     expect(one<number>("SELECT count(*) FROM audit_log WHERE entity_type = 'return'")).toBe(5)
   })
 
+  it("tells the buyer about a new code once, and only while the parcel is awaited", async () => {
+    const { ctx, one, orderPublicId, linePublicId } = setup(getDb)
+    const { publicId } = await requestReturn(ctx, {
+      orderPublicId,
+      lines: [{ orderLinePublicId: linePublicId, quantity: 1 }],
+      kind: "other",
+    })
+    await approveReturn(ctx, { returnPublicId: publicId })
+    const events = () =>
+      one<number>("SELECT count(*) FROM outbox WHERE event = 'return.shipment_updated'")
+    const set = (input: { returnCode?: string; carrier?: string }, status = "awaiting" as const) =>
+      setReturnShipment(ctx, { returnPublicId: publicId, status, ...input })
+    await set({})
+    expect(events()).toBe(0)
+    await set({ returnCode: "RMA-1", carrier: "Post" })
+    await set({ returnCode: "RMA-1", carrier: "Post" })
+    expect(events()).toBe(1)
+    await set({ returnCode: "RMA-2" })
+    expect(events()).toBe(2)
+    await setReturnShipment(ctx, { returnPublicId: publicId, status: "shipped", carrier: "Other" })
+    expect(events()).toBe(2)
+  })
+
   it("refuses a shipment on a return that is not approved", async () => {
     const { ctx, orderPublicId, linePublicId } = setup(getDb)
     const { publicId } = await requestReturn(ctx, {

@@ -43,6 +43,7 @@ const TOPIC_LABELS: Record<string, string> = {
   "refund.failed": "Refund failed",
   "return.requested": "Return requested",
   "return.approved": "Return approved",
+  "return.shipment_updated": "Return details sent",
   "return.rejected": "Return rejected",
   "return.refund_requested": "Return refund requested",
 }

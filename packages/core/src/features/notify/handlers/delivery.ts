@@ -125,7 +125,7 @@ export function createDeliveryHandler(options: DeliveryOptions = {}): JobHandler
     const parsed = definition.dataSchema.parse(message.data)
     const data = await withOrderLink(
       ctx,
-      { type: message.type, salesChannelId: channel.id, data: parsed },
+      { salesChannelId: channel.id, data: parsed },
       options.urls,
     )
     // The order's language wins; the channel default covers rows without one.

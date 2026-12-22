@@ -13,6 +13,9 @@ export type ReturnSummary = {
   createdAt: number
   noticeAt: number | null
   rejectionReason: string | null
+  /** Barcode / return code and carrier the buyer sends the goods back with. */
+  returnCode: string | null
+  shipmentCarrier: string | null
 }
 
 export type ListReturnsInput = {
@@ -67,7 +70,7 @@ export function listReturnsQuery(
     where.push(sql`(r."created_at" < ${at} OR (r."created_at" = ${at} AND r."id" < ${id}))`)
   }
   return sqlStatement(sql`SELECT r."id", r."public_id", r."state", r."kind", r."created_at",
-      r."notice_at", r."rejection_reason", o."public_id" AS "order_public_id",
+      r."notice_at", r."rejection_reason", r."return_code", r."shipment_carrier", o."public_id" AS "order_public_id",
       o."number" AS "order_number"
     FROM "returns" r JOIN "orders" o ON o."id" = r."order_id"
     WHERE ${sql.join(where, sql` AND `)}
@@ -92,6 +95,8 @@ export async function listReturns(
       createdAt: Number(row.created_at),
       noticeAt: row.notice_at == null ? null : Number(row.notice_at),
       rejectionReason: row.rejection_reason == null ? null : String(row.rejection_reason),
+      returnCode: row.return_code == null ? null : String(row.return_code),
+      shipmentCarrier: row.shipment_carrier == null ? null : String(row.shipment_carrier),
     })),
     nextCursor:
       rows.length > limit && last ? encode([Number(last.created_at), Number(last.id)]) : null,

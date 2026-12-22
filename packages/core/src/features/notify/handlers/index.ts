@@ -53,6 +53,7 @@ export function createNotifyHandlers(options: DeliveryOptions = {}): JobHandlers
     "fulfillment.delivered": orderDeliveredHandler,
     "return.requested": createReturnRequestedAdminHandler(urls),
     "return.approved": returnApprovedHandler,
+    "return.shipment_updated": returnApprovedHandler,
     "return.rejected": returnRejectedHandler,
     "refund.settled": refundSettledHandler,
     "refund.failed": createRefundFailedAdminHandler(urls),

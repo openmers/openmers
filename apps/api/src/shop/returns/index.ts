@@ -3,6 +3,7 @@ import {
   getGuestOrder,
   getOrder,
   listReturns,
+  loadStoreBrand,
   type ReturnCtx,
   type ReturnSummary,
   requestReturn,
@@ -108,9 +109,10 @@ export const returnsRoutes = new Hono<RpcEnv>()
     return c.json(listOut({ items: page.items.map(summary) }), 200)
   })
   .post("/settings", async (c) => {
-    const { maxDays, description, customerCanRequest } = await resolveReturnSettings(
-      c.var.rpc.platform.db,
-      c.var.rpc.ctx.channel.id,
-    )
-    return c.json({ maxDays, description, customerCanRequest }, 200)
+    const { platform, ctx } = c.var.rpc
+    const [{ maxDays, description, customerCanRequest }, { address }] = await Promise.all([
+      resolveReturnSettings(platform.db, ctx.channel.id),
+      loadStoreBrand(platform, ctx.channel.id),
+    ])
+    return c.json({ maxDays, description, customerCanRequest, returnAddress: address }, 200)
   })

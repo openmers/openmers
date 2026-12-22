@@ -23,14 +23,14 @@ export const returnSummarySchema = z.object({
   noticeAt: z.number().int().nullable(),
   /** The merchant's note on a rejected return; shown to the customer too. */
   rejectionReason: z.string().nullable(),
+  returnCode: z.string().nullable(),
+  shipmentCarrier: z.string().nullable(),
 })
 
 export const returnViewSchema = returnSummarySchema.extend({
   reason: z.string().nullable(),
   noticeChannel: z.string().nullable(),
-  returnCode: z.string().nullable(),
   shipmentStatus: returnShipmentStatusSchema.nullable(),
-  shipmentCarrier: z.string().nullable(),
   trackingNumber: z.string().nullable(),
   lines: z.array(returnLineSchema),
 })
@@ -49,6 +49,8 @@ export const shopReturnSettingsSchema = z.object({
   maxDays: z.number().int(),
   description: z.string(),
   customerCanRequest: z.boolean(),
+  /** Store address the goods go back to; empty when the store has none. */
+  returnAddress: z.string(),
 })
 
 export const shopReturns = {

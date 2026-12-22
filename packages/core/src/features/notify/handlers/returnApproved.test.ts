@@ -26,6 +26,15 @@ describeOnTargets("return_approved", (getDb) => {
       NOW,
       NOW,
     )
+    run(
+      db,
+      `INSERT INTO settings (scope, scope_id, key, value, created_at, updated_at)
+       VALUES ('channel', ?, 'store.address', ?, ?, ?)`,
+      s.channel,
+      JSON.stringify("1 Street\n\n Town "),
+      NOW,
+      NOW,
+    )
     await approveReturn(ctx, { returnPublicId: "ret_1" })
 
     const handlers = createNotifyHandlers()
@@ -33,6 +42,10 @@ describeOnTargets("return_approved", (getDb) => {
     await handlerFor(handlers, "return.approved")(job, { platform, now: NOW })
     await handlerFor(handlers, "return.approved")(job, { platform, now: NOW })
     expect(notifyCount(db, "return_approved")).toBe(1)
+    const payload = one<string>(db, "SELECT payload FROM outbox WHERE kind = 'notify'")
+    expect(JSON.parse(payload).data.returnTo).toEqual([{ line: "1 Street" }, { line: "Town" }])
+    // Guest order: delivery turns the id into a signed link.
+    expect(JSON.parse(payload).data.order).toMatch(/^ord_/)
   })
 
   it("auto-approve emits the event through the real request path", async () => {

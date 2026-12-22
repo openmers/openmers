@@ -128,11 +128,14 @@ export type ReturnSummaryModel = {
   kind: string
   dateText: string
   rejectionReason: string | null
+  returnCode: string | null
+  carrier: string | null
 }
 export type ReturnSettingsModel = {
   canRequest: boolean
   description: string
   maxDays: number
+  returnAddress: string
 }
 export type OrderDetailModel = {
   id: string
@@ -223,6 +226,7 @@ export function toReturnSettingsModel(settings: ReturnSettingsData): ReturnSetti
     canRequest: settings.customerCanRequest,
     description: settings.description,
     maxDays: settings.maxDays,
+    returnAddress: settings.returnAddress,
   }
 }
 
@@ -233,5 +237,7 @@ export function toReturnListModel(items: ReturnItemData[], lang: string): Return
     kind: item.kind,
     dateText: formatOrderDate(item.createdAt, lang),
     rejectionReason: item.state === "rejected" ? item.rejectionReason : null,
+    returnCode: item.returnCode,
+    carrier: item.shipmentCarrier,
   }))
 }

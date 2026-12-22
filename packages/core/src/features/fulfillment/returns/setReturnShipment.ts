@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm"
 import { affected, sqlStatement } from "../../../platform"
 import { auditStatement } from "../../audit"
 import { auditActorOf } from "../../customers/account/auditActor"
+import { enqueueStatement } from "../../outbox"
 import { loadReturn } from "./loadReturn"
 import { type ReturnCtx, ReturnError, type ReturnShipmentStatus } from "./types"
 
@@ -20,6 +21,7 @@ export type SetReturnShipmentInput = {
  * Records the return shipment an admin fills in by hand. Only an approved return carries one, and
  * its status moves forward (awaiting → shipped → delivered); a null status is set to awaiting first.
  * Re-sending the current status only refreshes the carrier data. The seller bears the cost.
+ * A new code or carrier on a parcel still awaited is mailed to the buyer, who needs it to send it.
  */
 export async function setReturnShipment(
   ctx: ReturnCtx,
@@ -38,7 +40,25 @@ export async function setReturnShipment(
   }
   const won = sql`EXISTS (SELECT 1 FROM "returns" WHERE "public_id" = ${ret.publicId}
     AND "state" = 'approved' AND "shipment_status" IS ${ret.shipmentStatus})`
+  const code = input.returnCode || null
+  const carrier = input.carrier || null
   const stmts = [
+    ...(input.status === "awaiting" && (code || carrier)
+      ? [
+          enqueueStatement(
+            ctx.platform.db,
+            {
+              kind: "event",
+              event: "return.shipment_updated",
+              payload: { order: ret.orderPublicId, return: ret.publicId },
+            },
+            ctx.now,
+            sql`${won} AND EXISTS (SELECT 1 FROM "returns" WHERE "public_id" = ${ret.publicId}
+              AND ("return_code" IS NOT coalesce(${code}, "return_code")
+                OR "shipment_carrier" IS NOT coalesce(${carrier}, "shipment_carrier")))`,
+          ),
+        ]
+      : []),
     auditStatement(
       ctx.platform.db,
       {

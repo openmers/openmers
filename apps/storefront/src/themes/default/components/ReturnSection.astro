@@ -40,6 +40,15 @@ const buttonClass =
               {t("Reason:")} {item.rejectionReason}
             </p>
           )}
+          {item.state === "approved" && (
+            <div class="w-full text-muted-foreground">
+              {item.returnCode && <p>{t("Return code:")} {item.returnCode}</p>}
+              {item.carrier && <p>{t("Carrier:")} {item.carrier}</p>}
+              {returnSettings.returnAddress && (
+                <p class="whitespace-pre-line">{t("Send the items to:")}{"\n"}{returnSettings.returnAddress}</p>
+              )}
+            </div>
+          )}
         </li>
       ))}
     </ul>

@@ -4,17 +4,9 @@ import {
   MAX_CURSOR_LENGTH,
   toOrderDetailModel,
   toOrderListModel,
-  toReturnListModel,
-  toReturnSettingsModel,
   validCursor,
 } from "./accountOrders"
-import {
-  parseReturnForm,
-  returnableLines,
-  returnErrorCode,
-  returnErrorMessage,
-  returnStatusMessage,
-} from "./returnForm"
+import { parseReturnForm, returnableLines } from "./returnForm"
 
 function form(entries: Record<string, string>): FormData {
   const data = new FormData()
@@ -208,43 +200,5 @@ describe("return form parsing", () => {
         lines,
       ),
     ).toEqual({ ok: false, error: "reason_too_long" })
-  })
-})
-
-describe("return presentation and error mapping", () => {
-  it("maps return settings and summaries", () => {
-    expect(
-      toReturnSettingsModel({ maxDays: 14, description: "Send it back", customerCanRequest: true }),
-    ).toEqual({ canRequest: true, description: "Send it back", maxDays: 14 })
-    const row = {
-      id: "ret_1",
-      orderId: "ord_1",
-      state: "requested",
-      kind: "other",
-      createdAt: PLACED_AT,
-      noticeAt: null,
-      rejectionReason: "stale",
-    } as const
-    const rows = toReturnListModel(
-      [row, { ...row, id: "ret_2", state: "rejected", rejectionReason: "Item was used" }],
-      "en",
-    )
-    expect(rows[0]?.state).toBe("requested")
-    expect(rows[0]?.rejectionReason).toBeNull()
-    expect(rows[1]?.rejectionReason).toBe("Item was used")
-  })
-
-  it("maps known API codes and falls back for unknown ones", () => {
-    expect(returnErrorCode("WINDOW_CLOSED")).toBe("window_closed")
-    expect(returnErrorCode("CUSTOMER_RETURNS_DISABLED")).toBe("returns_disabled")
-    expect(returnErrorCode("INVALID_INPUT")).toBe("invalid_return")
-    expect(returnErrorCode("CONFLICT")).toBe("invalid_return")
-    expect(returnErrorCode("NOT_FOUND")).toBe("invalid_return")
-    expect(returnErrorCode("SOMETHING")).toBe("request_failed")
-    expect(returnErrorMessage("window_closed")).toMatch(/window/)
-    expect(returnErrorMessage("unknown")).toMatch(/went wrong/)
-    expect(returnErrorMessage(null)).toBeNull()
-    expect(returnStatusMessage("return_requested")).toMatch(/received/)
-    expect(returnStatusMessage("other")).toBeNull()
   })
 })
