@@ -99,7 +99,7 @@ export const channelsRoutes = new Hono<RpcEnv>()
         ]
       : []
     // Catalog index rows carry each channel's languages and currency; rebuild them when those change.
-    if (keys.some((key) => key === "langs" || key === "defaultCurrency")) {
+    if (keys.some((key) => ["langs", "defaultLang", "defaultCurrency"].includes(key))) {
       extra.push(fullReindexJob(rpc.platform, 0, rpc.now, versionMatches))
     }
     let n = 0

@@ -11,12 +11,13 @@ const NOW = 1_700_000_000_000
 function seed(db: Database.Database, channelId: number) {
   const run = (sql: string, ...args: unknown[]) =>
     Number(db.prepare(sql).run(...args).lastInsertRowid)
-  // products + catalog_index rows for product sitemap
+  // products + catalog_index rows for product sitemap; "borrowed" is listed without a translation
   for (const [name, robots] of [
     ["all", null],
     ["hidden", "noindex"],
     ["none", "none"],
     ["ok", "index,follow"],
+    ["borrowed", null],
   ] as const) {
     const productId = run(
       "INSERT INTO products (public_id, robots, created_at, updated_at) VALUES (?, ?, ?, ?)",
@@ -25,6 +26,17 @@ function seed(db: Database.Database, channelId: number) {
       NOW,
       NOW,
     )
+    if (name !== "borrowed") {
+      run(
+        `INSERT INTO product_translations (product_id, lang, name, slug, created_at, updated_at)
+         VALUES (?, 'en', ?, ?, ?, ?)`,
+        productId,
+        name,
+        `p-${name}`,
+        NOW,
+        NOW,
+      )
+    }
     run(
       `INSERT INTO catalog_index (channel_id, lang, variant_id, product_id, product_public_id,
          slug, name, sku, price_min, price_max, currency, stock_bucket, sort_name, created_at, group_first)

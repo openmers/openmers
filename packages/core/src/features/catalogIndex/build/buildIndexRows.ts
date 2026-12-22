@@ -17,7 +17,20 @@ export function channelVariants(source: ProductSource, channelId: number): Sourc
   return source.variants.filter((v) => v.channelIds.includes(channelId)).sort((a, b) => a.id - b.id)
 }
 
-/** The channel override wins over the all-channel translation; no translation = not shown in that language. */
+/** Text to show in `lang`: its own translation, else the channel's default language, else any. */
+export function shownTranslation(
+  source: ProductSource,
+  channel: SourceChannel,
+  lang: string,
+): SourceTranslation | undefined {
+  return (
+    translationFor(source, channel.id, lang) ??
+    translationFor(source, channel.id, channel.defaultLang) ??
+    source.translations.find((t) => t.channelId === null || t.channelId === channel.id)
+  )
+}
+
+/** The channel override wins over the all-channel translation. */
 export function translationFor(
   source: ProductSource,
   channelId: number,
@@ -117,13 +130,13 @@ export function buildIndexRows(
   const facetNames = (lang: string) =>
     source.facetValues
       .filter((f) => productFacets.includes(f.id))
-      .map((f) => f.names[lang] ?? f.code)
+      .map((f) => f.names[lang] ?? f.names[channel.defaultLang] ?? f.code)
       .join(" ")
 
   const salesRank = source.salesRanks?.[channel.id] ?? null
   const rows: IndexRow[] = []
   for (const lang of channel.langs) {
-    const t = translationFor(source, channel.id, lang)
+    const t = shownTranslation(source, channel, lang)
     if (!t) continue
     for (const v of variants) {
       const groupFirst = v === first

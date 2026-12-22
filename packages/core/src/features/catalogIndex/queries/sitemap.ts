@@ -11,7 +11,7 @@ import {
   postTranslations,
   products,
 } from "@openmers/db"
-import { and, asc, eq, gt, inArray, isNull, lte, type SQL } from "drizzle-orm"
+import { and, asc, eq, gt, inArray, isNull, lte, type SQL, sql } from "drizzle-orm"
 import { type CatalogIndexCtx, CatalogIndexError } from "./shared"
 import {
   alternatesOf,
@@ -64,6 +64,11 @@ function paginate<T extends Row>(rows: T[], limit: number, cursorOf: (row: T) =>
   return { page, nextCursor: rows.length > limit && last ? String(cursorOf(last)) : null }
 }
 
+/** A product shown in borrowed text (no translation in this language) is not offered to search engines. */
+const translated = sql`EXISTS (SELECT 1 FROM product_translations pt
+  WHERE pt.product_id = ${catalogIndex.productId} AND pt.lang = ${catalogIndex.lang}
+    AND (pt.channel_id IS NULL OR pt.channel_id = ${catalogIndex.channelId}))`
+
 async function productItems(
   ctx: CatalogIndexCtx,
   lang: string,
@@ -86,6 +91,7 @@ async function productItems(
         eq(catalogIndex.lang, lang),
         eq(catalogIndex.groupFirst, true),
         indexable(products.robots),
+        translated,
         cursor === undefined ? undefined : gt(catalogIndex.variantId, cursor),
       ),
     )
@@ -111,6 +117,7 @@ async function productItems(
               inArray(catalogIndex.productId, ids),
               inArray(catalogIndex.lang, channelLangs(ctx)),
               indexable(products.robots),
+              translated,
             ),
           )
           .orderBy(asc(catalogIndex.lang))

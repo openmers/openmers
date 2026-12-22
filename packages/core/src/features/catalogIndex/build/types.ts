@@ -65,6 +65,8 @@ export type SourceAsset = {
 export type SourceChannel = {
   id: number
   langs: string[]
+  /** Texts missing in another language are shown in this one. */
+  defaultLang: string
   /** Currency of the channel's default price list (channel default currency without one). */
   currency: string
 }
@@ -132,6 +134,8 @@ export type ViewRow = {
   slug: string
   productId: number
   data: Record<string, unknown>
+  /** Shown in another language because this one has no translation. */
+  fallback: boolean
 }
 
 export type BuiltIndex = {

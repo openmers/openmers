@@ -1,3 +1,4 @@
+import { createProduct, reindexProduct } from "@openmers/core"
 import { describe, expect, it } from "vitest"
 import { harness } from "./catalogHarness"
 
@@ -34,5 +35,34 @@ describe("shop catalog language", () => {
     const en = await h.get("product?slug=desk-lamp", { "x-openmers-lang": "en" })
     expect(en.status).toBe(200)
     expect(((await en.json()) as { product: { name: string } }).product.name).toBe("Desk Lamp")
+  })
+
+  it("sells a product without a translation in the default language, out of search engines", async () => {
+    const h = await harness()
+    const permissions = new Set(["products:write"])
+    const actor = { type: "admin" as const, id: 1, permissions }
+    const ctx = { ...h, lang: "en", actor, now: Date.now(), requestId: "r" }
+    const add = async (sku: string, lang: string, slug: string) => {
+      const { publicId } = await createProduct(ctx, {
+        status: "active",
+        translations: [{ lang, name: sku, slug }],
+        variants: [{ sku, taxCategoryCode: "std" }],
+      })
+      await reindexProduct(h.platform, publicId)
+      return publicId
+    }
+    await add("MUG", "en", "mug")
+    const page = async (slug: string, lang: string) =>
+      // biome-ignore lint/suspicious/noExplicitAny: test reads nested response fields loosely
+      ((await (await h.get(`product?slug=${slug}`, { "x-openmers-lang": lang })).json()) as any)
+        .product
+    expect(await page("mug", "tr")).toMatchObject({ name: "MUG", robots: "noindex" })
+    expect(await page("mug", "en")).toMatchObject({ name: "MUG", robots: null })
+
+    // a product really named so in Turkish owns the address, whichever is indexed last
+    const kupa = await add("KUPA", "tr", "mug")
+    expect(await page("mug", "tr")).toMatchObject({ product: kupa, robots: null })
+    await reindexProduct(h.platform, (await page("mug", "en")).product)
+    expect(await page("mug", "tr")).toMatchObject({ product: kupa })
   })
 })

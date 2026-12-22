@@ -66,17 +66,19 @@ export function writeStatements(db: Db, built: BuiltIndex): AtomicStatement[] {
     const values = { channelId: m.channelId, collectionId: m.id, variantId: m.variantId, position }
     out.push(db.insert(catalogIndexCollections).values(values).onConflictDoNothing().toSQL())
   }
-  for (const view of built.views) {
-    // a stale row of another product may still hold the slug; that product's own reindex rewrites it
+  for (const { fallback, ...view } of built.views) {
+    const insert = db.insert(productView).values(view)
+    const target = [productView.channelId, productView.lang, productView.slug]
     out.push(
-      db
-        .insert(productView)
-        .values(view)
-        .onConflictDoUpdate({
-          target: [productView.channelId, productView.lang, productView.slug],
-          set: { productId: view.productId, data: view.data },
-        })
-        .toSQL(),
+      // Borrowed text never takes the address of a product really named so in this language. A stale row
+      // of another product may still hold a slug; that product's own reindex rewrites it.
+      (fallback
+        ? insert.onConflictDoNothing({ target })
+        : insert.onConflictDoUpdate({
+            target,
+            set: { productId: view.productId, data: view.data },
+          })
+      ).toSQL(),
     )
   }
   return out

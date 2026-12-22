@@ -20,6 +20,7 @@ type View = Record<string, unknown> & {
   description?: string | null
   images?: StoredImage[]
   variants?: { images?: StoredImage[] }[]
+  hreflang?: { lang: string }[]
 }
 
 /** Stored image refs → ready URLs + `srcset`; keys stay inside (the CDN base may change without a reindex). */
@@ -45,9 +46,11 @@ export async function getProductView(
   // a corrupt row reads as missing (404) rather than a 500
   const view = typeof data === "string" ? parseJsonOr<View | null>(data, null) : null
   if (!view || typeof view !== "object") return null
+  // A page in borrowed text repeats the original's: shoppers may open it, search engines should not.
+  const translated = view.hreflang?.some((l) => l.lang === ctx.lang) ?? true
   return {
     ...withImageUrls(ctx.platform.storage, view),
     description: safeDescription(view.description ?? null),
-    robots: row?.robots ?? null,
+    robots: row?.robots ?? (translated ? null : "noindex"),
   }
 }

@@ -30,6 +30,7 @@ async function loadChannels(db: Db, productId: number): Promise<SourceChannel[]>
     .select({
       id: channels.id,
       langs: channels.langs,
+      defaultLang: channels.defaultLang,
       defaultCurrency: channels.defaultCurrency,
       listCurrency: priceLists.currency,
     })
@@ -40,6 +41,7 @@ async function loadChannels(db: Db, productId: number): Promise<SourceChannel[]>
   return rows.map((r) => ({
     id: r.id,
     langs: r.langs,
+    defaultLang: r.defaultLang,
     currency: r.listCurrency ?? r.defaultCurrency,
   }))
 }

@@ -44,7 +44,7 @@ function source(over: Partial<ProductSource> = {}): ProductSource {
     ],
     options: [],
     assets: [],
-    channels: [{ id: 1, langs: ["tr", "en", "de"], currency: "TRY" }],
+    channels: [{ id: 1, langs: ["tr", "en", "de"], defaultLang: "tr", currency: "TRY" }],
     prices: [
       { channelId: 1, variantId: 10, minQty: 1, amount: 500 },
       { channelId: 1, variantId: 10, minQty: 10, amount: 400 },
@@ -59,14 +59,17 @@ function source(over: Partial<ProductSource> = {}): ProductSource {
 }
 
 describe("buildIndexRows", () => {
-  it("one row per channel variant and translated language; group_first on the lowest id", () => {
-    const { rows } = buildIndexRows(source(), { id: 1, langs: ["tr", "en", "de"], currency: "TRY" })
+  it("one row per channel variant and language, borrowed texts included; group_first on the lowest id", () => {
+    const { rows } = buildIndexRows(source(), { id: 1, langs: ["tr", "en", "de"], defaultLang: "tr", currency: "TRY" })
     expect(rows.map((r) => [r.lang, r.variantId, r.groupFirst])).toEqual([
       ["tr", 10, true],
       ["tr", 11, false],
       ["en", 10, true],
       ["en", 11, false],
+      ["de", 10, true],
+      ["de", 11, false],
     ])
+    expect(rows.at(-1)?.slug).toBe("isik")
   })
 
   it("group_first carries the product range, others their own tier range", () => {
@@ -80,21 +83,21 @@ describe("buildIndexRows", () => {
       variants: [variant(10), variant(11, { trackInventory: false }), variant(13, { baseVariantId: 20, unitFactor: 12 })],
       available: { 1: { 10: 0, 20: 25 } },
     })
-    const rows = buildIndexRows(s, { id: 1, langs: ["en"], currency: "TRY" }).rows
+    const rows = buildIndexRows(s, { id: 1, langs: ["en"], defaultLang: "en", currency: "TRY" }).rows
     expect(rows.map((r) => r.stockBucket)).toEqual(["out", "in_stock", "low"])
   })
 
   it("uses the channel low-stock threshold for the bucket", () => {
     const rows = buildIndexRows(
       source(),
-      { id: 1, langs: ["en"], currency: "TRY" },
+      { id: 1, langs: ["en"], defaultLang: "en", currency: "TRY" },
       { low: 2 },
     ).rows
     expect(rows.map((r) => r.stockBucket)).toEqual(["out", "in_stock"])
   })
 
   it("private facets excluded; match rows point at the group_first variant", () => {
-    const built = buildIndexRows(source(), { id: 1, langs: ["en"], currency: "TRY" })
+    const built = buildIndexRows(source(), { id: 1, langs: ["en"], defaultLang: "en", currency: "TRY" })
     expect(built.rows[0]?.facetValueIds).toEqual([1, 2, 3])
     expect(built.rows[1]?.facetValueIds).toEqual([1, 3])
     expect(built.facets).toEqual([1, 2, 3].map((id) => ({ channelId: 1, id, variantId: 10 })))
@@ -105,19 +108,20 @@ describe("buildIndexRows", () => {
   it("writes the product sales rank on the card row only; unsold means null", () => {
     const ranked = buildIndexRows(
       source({ salesRanks: { 1: 3, 2: 7 } }),
-      { id: 1, langs: ["en"], currency: "TRY" },
+      { id: 1, langs: ["en"], defaultLang: "en", currency: "TRY" },
     ).rows
     expect(ranked.map((r) => r.salesRank)).toEqual([3, null])
     const other = buildIndexRows(source(), {
       id: 1,
       langs: ["en"],
+      defaultLang: "en",
       currency: "TRY",
     }).rows
     expect(other[0]?.salesRank).toBeNull()
   })
 
   it("only the group_first row has folded FTS text with every SKU", () => {
-    const rows = buildIndexRows(source(), { id: 1, langs: ["tr"], currency: "TRY" }).rows
+    const rows = buildIndexRows(source(), { id: 1, langs: ["tr"], defaultLang: "tr", currency: "TRY" }).rows
     expect(rows[0]?.fts).toEqual({
       name: "isik",
       sku: "sku-10 sku-11",
@@ -165,9 +169,14 @@ describe("buildProductView", () => {
     expect(json).toContain('"prices":[{"minQty":1,"amount":500},{"minQty":10,"amount":400}]')
   })
 
-  it("buildIndex skips languages without a translation", () => {
+  it("shows the default language where a translation is missing, outside hreflang", () => {
     const built = buildIndex(source())
-    expect(built.views.map((v) => v.lang)).toEqual(["tr", "en"])
-    expect(buildProductView(source(), { id: 3, langs: ["en"], currency: "USD" }, "en")).toBeNull()
+    expect(built.views.map((v) => [v.lang, v.slug, v.fallback])).toEqual([
+      ["tr", "isik", false],
+      ["en", "lamp", false],
+      ["de", "isik", true],
+    ])
+    expect(built.views[2]?.data.hreflang).toEqual(built.views[0]?.data.hreflang)
+    expect(buildProductView(source(), { id: 3, langs: ["en"], defaultLang: "en", currency: "USD" }, "en")).toBeNull()
   })
 })

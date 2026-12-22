@@ -4,6 +4,7 @@ import {
   channelVariants,
   priceRange,
   publicFacetValueIds,
+  shownTranslation,
   translationFor,
   variantBucket,
 } from "./buildIndexRows"
@@ -17,7 +18,7 @@ const byPosition = (a: { position: number }, b: { position: number }) => a.posit
 /**
  * `product_view.data` for one (channel, language): everything the product page needs in one row. Prices
  * are the default price list tiers; segment prices are overlaid at request time (03-fiyat). No internal id.
- * `null` when the product is not shown there (no channel variant or no translation).
+ * `null` when the product is not shown there (no channel variant or no translation at all).
  */
 export function buildProductView(
   source: ProductSource,
@@ -25,10 +26,11 @@ export function buildProductView(
   lang: string,
   thresholds: BucketThresholds = DEFAULT_BUCKET_THRESHOLDS,
 ): ViewRow | null {
-  const t = translationFor(source, channel.id, lang)
+  const t = shownTranslation(source, channel, lang)
   const variants = channelVariants(source, channel.id)
   if (!t || variants.length === 0) return null
-  const name = (names: Readonly<Record<string, string>>, code: string) => names[lang] ?? code
+  const name = (names: Readonly<Record<string, string>>, code: string) =>
+    names[lang] ?? names[channel.defaultLang] ?? code
 
   const valueCodes = new Map<number, { option: string; value: string }>()
   for (const o of source.options) {
@@ -92,7 +94,8 @@ export function buildProductView(
       images: resolveVariantImages(source.assets, v),
     })),
   }
-  return { channelId: channel.id, lang, slug: t.slug, productId: source.id, data }
+  const fallback = translationFor(source, channel.id, lang) === undefined
+  return { channelId: channel.id, lang, slug: t.slug, productId: source.id, data, fallback }
 }
 
 /** Every read-model row of the product across its channels and languages. */
