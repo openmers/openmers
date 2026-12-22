@@ -4,7 +4,7 @@ import { accountPath } from "../../lib/accountRoutes"
 import { adminOrigin } from "../../lib/adminOrigin"
 import { getChannelInfo } from "../../lib/api"
 import { loadLegalPages } from "../../lib/legalPages"
-import { marketCookie, marketSwitchHref } from "../../lib/market"
+import { marketCookie, marketSwitchHref, pageMarket } from "../../lib/market"
 import { loadMenus } from "../../lib/menus"
 import { type Alternate, buildPath } from "../../lib/routes"
 import { searchPath } from "../../lib/searchPage"
@@ -60,7 +60,7 @@ const info = await getChannelInfo().catch(() => null)
 const siteName = siteNameProp?.trim() || info?.name?.trim() || null
 const markets = info?.markets ?? []
 const themeVarsStyle = buildThemeVarsStyle(info?.themeVars)
-const activeMarketId = marketCookie(Astro.request)
+const activeMarketId = pageMarket(info, marketCookie(Astro.request), lang)?.id
 const canonical = canonicalPath ? `${origin}${canonicalPath}` : null
 const absolute = (value: string) =>
   /^https?:\/\//i.test(value) ? value : `${origin}${value.startsWith("/") ? "" : "/"}${value}`

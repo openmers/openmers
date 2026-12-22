@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { localPath, marketCookie, marketSwitchHref } from "./market"
+import type { ChannelInfo } from "./api"
+import { localPath, marketCookie, marketSwitchHref, pageMarket } from "./market"
 
 function request(cookie: string): Request {
   return new Request("https://shop.test/", { headers: { cookie } })
@@ -17,6 +18,33 @@ describe("marketCookie", () => {
 
   it("returns null when the cookie is absent", () => {
     expect(marketCookie(request("other=1"))).toBeNull()
+  })
+})
+
+describe("pageMarket", () => {
+  const info = {
+    defaultLang: "en",
+    langs: ["en", "tr", "de"],
+    markets: [
+      { id: "eu", name: "Europe", currency: "EUR", lang: "en" },
+      { id: "tr", name: "Türkiye", currency: "TRY", lang: "tr" },
+      { id: "tr2", name: "Kıbrıs", currency: "USD", lang: "tr" },
+    ],
+  } as unknown as ChannelInfo
+
+  it("shows a first-time visitor the first market of the page's language", () => {
+    expect(pageMarket(info, null, "tr")?.id).toBe("tr")
+    expect(pageMarket(info, "gone", "TR")?.id).toBe("tr")
+  })
+
+  it("keeps the visitor's own pick", () => {
+    expect(pageMarket(info, "eu", "tr")?.id).toBe("eu")
+  })
+
+  it("keeps the shop's currency in its default language and without a matching market", () => {
+    expect(pageMarket(info, null, "en")).toBeNull()
+    expect(pageMarket(info, null, "de")).toBeNull()
+    expect(pageMarket(null, null, "tr")).toBeNull()
   })
 })
 

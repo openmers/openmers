@@ -1,5 +1,6 @@
 import { type ChannelInfo, createShopApi, getChannelInfo } from "./api"
 import { isUnknownShop } from "./errorAnswer"
+import { pageLang } from "./i18n"
 import { type Alternate, buildPath, parsePath } from "./routes"
 
 export const MARKET_COOKIE = "om_market"
@@ -28,6 +29,22 @@ export function activeMarket(info: ChannelInfo | null, id: string | null): Marke
   return (info.markets ?? []).find((market) => market.id === id) ?? null
 }
 
+/**
+ * The market a page is shown in: the picked one, else the first market of a page language the shop
+ * does not default to. A page in the default language keeps the shop's own currency.
+ */
+export function pageMarket(
+  info: ChannelInfo | null,
+  pickedId: string | null,
+  lang: string,
+): MarketInfo | null {
+  const picked = activeMarket(info, pickedId)
+  if (picked || !info || lang.toLowerCase() === info.defaultLang.toLowerCase()) return picked
+  return (
+    (info.markets ?? []).find((market) => market.lang.toLowerCase() === lang.toLowerCase()) ?? null
+  )
+}
+
 /** Resolve the visitor's channel and market (best effort: a failed lookup leaves defaults). */
 export async function resolveMarket(request: Request): Promise<{
   info: ChannelInfo | null
@@ -37,7 +54,8 @@ export async function resolveMarket(request: Request): Promise<{
     if (isUnknownShop(error)) throw error
     return null
   })
-  return { info, market: activeMarket(info, marketCookie(request)) }
+  const lang = pageLang(new URL(request.url).pathname, info)
+  return { info, market: pageMarket(info, marketCookie(request), lang) }
 }
 
 /** Collapse leading slashes of a site-relative path into one; empty becomes `/`. */
