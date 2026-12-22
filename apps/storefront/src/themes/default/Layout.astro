@@ -153,6 +153,7 @@ const others = languages
                 <a
                   href={marketSwitchHref(Astro.url.pathname, alternates, market)}
                   aria-current={market.id === activeMarketId ? "true" : undefined}
+                  lang={market.lang}
                   class="txt-compact-small uppercase text-muted-foreground hover:text-foreground"
                 >
                   {market.name} ({market.currency})
