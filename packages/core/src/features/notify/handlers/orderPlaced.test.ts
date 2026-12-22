@@ -67,12 +67,17 @@ describeOnTargets("order.placed notifications", (getDb) => {
     )
     await enqueueOrderPlaced(platform, "evt_admin", orderPublicId)
 
-    const handlers = createNotifyHandlers()
+    const handlers = createNotifyHandlers({ urls: { publicUrl: "https://api.example.com" } })
     const job = eventJob(db, "order.placed")
     await handlerFor(handlers, "order.placed")(job, { platform, now: NOW })
     await handlerFor(handlers, "order.placed")(job, { platform, now: NOW })
     expect(notifyCount(db, "new_order_admin")).toBe(1)
     expect(notifyCount(db, "order_placed")).toBe(1)
+    const queued = db
+      .prepare("SELECT payload FROM outbox WHERE payload LIKE '%new_order_admin%'")
+      .pluck()
+      .get()
+    expect(String(queued)).toContain(`https://api.example.com/admin/orders/${orderPublicId}`)
     expect(notifyRecipients(db, "new_order_admin")).toEqual(["active@example.com"])
   })
 })

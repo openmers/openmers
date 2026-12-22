@@ -50,11 +50,19 @@ describeOnTargets("refund.failed notification", (getDb) => {
     await platform.atomic([
       enqueueStatement(platform.db, { kind: "event", event: "refund.failed", payload }, NOW),
     ])
-    const deliver = handlerFor(createNotifyHandlers(), "refund.failed")
+    const deliver = handlerFor(
+      createNotifyHandlers({ urls: { publicUrl: "https://api.example.com" } }),
+      "refund.failed",
+    )
     const job = eventJob(db, "refund.failed")
     await deliver(job, { platform, now: NOW })
     await deliver(job, { platform, now: NOW })
     expect(notifyRecipients(db, "refund_failed_admin")).toEqual(["owner@example.com"])
+    const queued = db
+      .prepare("SELECT payload FROM outbox WHERE payload LIKE '%refund_failed_admin%'")
+      .pluck()
+      .get()
+    expect(String(queued)).toContain(`https://api.example.com/admin/orders/${orderPublicId}`)
     expect(notifyCount(db, "refund_settled")).toBe(0)
   })
 })

@@ -13,22 +13,26 @@ import { createBlogCommentAdminHandler } from "./blogCommentAdmin"
 import { createCartReminderHandler } from "./cartReminder"
 import { companyApprovedHandler, companyRejectedHandler } from "./companyDecision"
 import { createDeliveryHandler, type DeliveryOptions } from "./delivery"
+import type { SiteUrls } from "./links"
 import { createLowStockAdminHandler } from "./lowStockAdmin"
-import { newOrderAdminHandler } from "./newOrderAdmin"
+import { createNewOrderAdminHandler } from "./newOrderAdmin"
 import { orderCancelledHandler } from "./orderCancelled"
 import { orderDeliveredHandler } from "./orderDelivered"
 import { NOTIFY_SEND_TOPIC, orderPlacedHandler } from "./orderPlaced"
 import { orderShippedHandler } from "./orderShipped"
-import { refundFailedAdminHandler } from "./refundFailedAdmin"
+import { createRefundFailedAdminHandler } from "./refundFailedAdmin"
 import { refundSettledHandler } from "./refundSettled"
 import { returnApprovedHandler } from "./returnApproved"
 import { returnRejectedHandler } from "./returnRejected"
 import { createReviewPendingAdminHandler } from "./reviewPendingAdmin"
 
 /** Customer e-mail first, then the admin fan-out; both are idempotent on their deterministic ids. */
-const orderPlacedFanout: JobHandler = async (job, ctx) => {
-  await orderPlacedHandler(job, ctx)
-  await newOrderAdminHandler(job, ctx)
+const createOrderPlacedFanout = (urls: SiteUrls): JobHandler => {
+  const notifyAdmins = createNewOrderAdminHandler(urls)
+  return async (job, ctx) => {
+    await orderPlacedHandler(job, ctx)
+    await notifyAdmins(job, ctx)
+  }
 }
 
 /**
@@ -42,14 +46,14 @@ export function createNotifyHandlers(options: DeliveryOptions = {}): JobHandlers
   const urls = options.urls ?? {}
   const deliver = createDeliveryHandler(options)
   return defineHandlers({
-    "order.placed": orderPlacedFanout,
+    "order.placed": createOrderPlacedFanout(urls),
     "order.cancelled": orderCancelledHandler,
     "fulfillment.shipped": orderShippedHandler,
     "fulfillment.delivered": orderDeliveredHandler,
     "return.approved": returnApprovedHandler,
     "return.rejected": returnRejectedHandler,
     "refund.settled": refundSettledHandler,
-    "refund.failed": refundFailedAdminHandler,
+    "refund.failed": createRefundFailedAdminHandler(urls),
     "review.pending": createReviewPendingAdminHandler(urls),
     "stock.low": createLowStockAdminHandler(urls),
     "blog.comment.pending": createBlogCommentAdminHandler(urls),

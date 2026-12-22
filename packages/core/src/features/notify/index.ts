@@ -26,7 +26,6 @@ export { createNotifyHandlers } from "./handlers"
 export { BACK_IN_STOCK_PRODUCT_PATH } from "./handlers/backInStock"
 export { CART_REMINDER_PATH } from "./handlers/cartReminder"
 export { createDeliveryHandler, type DeliveryOptions } from "./handlers/delivery"
-export { newOrderAdminHandler } from "./handlers/newOrderAdmin"
 export { orderCancelledHandler } from "./handlers/orderCancelled"
 export { orderDeliveredHandler } from "./handlers/orderDelivered"
 export {
