@@ -19,6 +19,8 @@ const {
   facets = [],
 } = Astro.props
 const { t } = Astro.locals
+// The number of cards is the number of results only when they all fit on one page.
+const paged = Boolean(nextPagePath) || Astro.url.searchParams.has("page")
 const inputClass = "w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
 ---
 
@@ -116,7 +118,7 @@ const inputClass = "w-full rounded-md border border-border bg-background px-3 py
     ) : (
       <>
         <p class="mb-4 text-sm text-muted-foreground">
-          {cards.length === 1 ? t("1 result for “{query}”", { query }) : t("{count} results for “{query}”", { count: cards.length, query })}
+          {paged ? t("Results for “{query}”", { query }) : cards.length === 1 ? t("1 result for “{query}”", { query }) : t("{count} results for “{query}”", { count: cards.length, query })}
         </p>
         <div class="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4">
           {cards.map((card) => (

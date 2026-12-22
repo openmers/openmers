@@ -70,7 +70,7 @@ export function PendingTransfersCard() {
             key={item.id}
             className="flex flex-wrap items-center gap-3 border-t border-border pt-3"
           >
-            <div className="min-w-0 flex-1">
+            <div className="min-w-60 flex-1">
               {item.orderId && item.number ? (
                 <Link
                   to="/orders/$orderId"
