@@ -1,0 +1,15 @@
+---
+import { placeList, TURKISH_DISTRICTS } from "../../../lib/turkishDistricts"
+// Suggestions only: the buyer can still type anything. The province is shown next to each district.
+---
+
+<datalist id={placeList("city")}>
+  {[...TURKISH_DISTRICTS.keys()].map((province) => <option value={province} />)}
+</datalist>
+<datalist id={placeList("district")}>
+  {
+    [...TURKISH_DISTRICTS].map(([province, districts]) =>
+      districts.map((district) => <option value={district}>{province}</option>),
+    )
+  }
+</datalist>

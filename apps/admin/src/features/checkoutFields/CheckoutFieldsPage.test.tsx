@@ -13,6 +13,7 @@ const defaults = {
   district: "optional",
   state: "optional",
   postalCode: "optional",
+  taxId: "optional",
 }
 
 describe("Checkout fields settings", () => {

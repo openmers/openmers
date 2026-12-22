@@ -4,7 +4,9 @@ import { fieldErrorAria, fieldErrorId } from "../../../lib/addressFormErrors"
 import type { SavedAddressOption } from "../../../lib/checkoutAccount"
 import type { CheckoutAddressModel } from "../../../lib/checkoutView"
 import { COUNTRIES_WITH_REGIONS } from "../../../lib/countries"
+import { placeList } from "../../../lib/turkishDistricts"
 import CountrySelect from "./countrySelect.astro"
+import TurkishPlaces from "./turkishPlaces.astro"
 
 type Props = {
   checkoutPath: string
@@ -34,6 +36,10 @@ const {
 } = Astro.props
 const { t } = Astro.locals
 
+// Invoices there carry the buyer's identity or tax number, so it is asked with the address.
+const turkeyOnly = deliveryCountries?.length === 1 && deliveryCountries[0] === "TR"
+const turkey = turkeyOnly || address.country === "TR"
+const turkishPlaces = turkey || billing.country === "TR"
 const inputClass = "rounded-md border border-input bg-background px-3 py-1.5 text-sm"
 const allFields: {
   name: keyof CheckoutAddressModel
@@ -53,7 +59,12 @@ const allFields: {
   { name: "district", label: "District", autocomplete: "address-level3" },
   { name: "postalCode", label: "Postal code", autocomplete: "postal-code", maxLength: 12 },
   { name: "phone", label: "Phone", autocomplete: "tel", maxLength: 32 },
-  { name: "taxId", label: "Tax number", autocomplete: "off", maxLength: 50 },
+  {
+    name: "taxId",
+    label: turkey ? "Identity or tax number" : "Tax number",
+    autocomplete: "off",
+    maxLength: 50,
+  },
   { name: "taxIdType", label: "Tax number type", autocomplete: "off", maxLength: 30 },
 ]
 
@@ -64,18 +75,22 @@ const CONFIGURABLE: Partial<Record<keyof CheckoutAddressModel, keyof CheckoutFie
   district: "district",
   postalCode: "postalCode",
   phone: "phone",
+  taxId: "taxId",
+  taxIdType: "taxId",
 }
 const modeOf = (name: keyof CheckoutAddressModel) => {
   const key = CONFIGURABLE[name]
   return key ? checkoutFields[key] : "optional"
 }
-const TAX_FIELDS: (keyof CheckoutAddressModel)[] = ["taxId", "taxIdType"]
-const visibleFields = allFields.filter((field) => modeOf(field.name) !== "hidden")
+const visibleFields = allFields.filter(
+  (field) => modeOf(field.name) !== "hidden" && !(turkeyOnly && field.name === "taxIdType"),
+)
+const askTaxId = turkey || checkoutFields.taxId === "required"
 // A shop that delivers to one country without states asks for none, unless the merchant requires it.
 const noRegion =
   deliveryCountries?.length === 1 && !COUNTRIES_WITH_REGIONS.has(deliveryCountries[0] ?? "")
 const shippingFields = visibleFields
-  .filter((field) => !TAX_FIELDS.includes(field.name))
+  .filter((field) => field.name !== "taxIdType" && (field.name !== "taxId" || askTaxId))
   .map((field) => ({ ...field, required: field.required || modeOf(field.name) === "required" }))
   .filter((field) => field.name !== "region" || field.required || address.region || !noRegion)
 ---
@@ -106,6 +121,7 @@ const shippingFields = visibleFields
       </nav>
     )
   }
+  {turkishPlaces && <TurkishPlaces />}
   <form method="post" action={checkoutPath} class="flex flex-col gap-3">
     <input type="hidden" name="action" value="address" />
     <div class="flex flex-col gap-1">
@@ -140,6 +156,7 @@ const shippingFields = visibleFields
             name={field.name}
             type={field.name === "phone" ? "tel" : "text"}
             autocomplete={field.autocomplete}
+            list={turkishPlaces ? placeList(field.name) : undefined}
             required={field.required}
             maxlength={field.maxLength}
             pattern={field.pattern}
@@ -191,6 +208,7 @@ const shippingFields = visibleFields
                 name={`billing_${field.name}`}
                 type={field.name === "phone" ? "tel" : "text"}
                 autocomplete={field.autocomplete}
+                list={turkishPlaces ? placeList(field.name) : undefined}
                 maxlength={field.maxLength}
                 pattern={field.pattern}
                 value={billing[field.name]}

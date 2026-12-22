@@ -15,6 +15,7 @@ export const CHECKOUT_FIELD_NAMES = [
   "district",
   "state",
   "postalCode",
+  "taxId",
 ] as const
 export type CheckoutFieldName = (typeof CHECKOUT_FIELD_NAMES)[number]
 
@@ -31,6 +32,7 @@ export const DEFAULT_CHECKOUT_FIELDS: CheckoutFields = {
   district: "optional",
   state: "optional",
   postalCode: "optional",
+  taxId: "optional",
 }
 
 const mode = z.enum(checkoutFieldModes)
@@ -41,6 +43,8 @@ const checkoutFieldsSchema = z.object({
   district: mode,
   state: mode,
   postalCode: mode,
+  // saved settings from before this field do not have it
+  taxId: mode.default("optional"),
 })
 const scopes = ["global", "channel"] as const
 
@@ -58,6 +62,7 @@ const ADDRESS_KEY: Record<CheckoutFieldName, string> = {
   district: "district",
   state: "region",
   postalCode: "postalCode",
+  taxId: "taxId",
 }
 
 function readCheckoutFields(value: unknown): CheckoutFields {
@@ -106,6 +111,7 @@ export function stripHiddenCheckoutFields<T extends Record<string, unknown>>(
   for (const name of CHECKOUT_FIELD_NAMES) {
     if (fields[name] === "hidden") delete out[ADDRESS_KEY[name]]
   }
+  if (fields.taxId === "hidden") delete out.taxIdType
   return out as T
 }
 

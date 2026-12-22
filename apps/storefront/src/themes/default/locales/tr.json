@@ -415,5 +415,7 @@
   "{count} items from your order could not be added to your cart.": "Siparişindeki {count} ürün sepetine eklenemedi.",
   "{count} results for “{query}”": "“{query}” için {count} sonuç",
   "{count} reviews": "{count} değerlendirme",
-  "{rating} out of 5": "5 üzerinden {rating}"
+  "{rating} out of 5": "5 üzerinden {rating}",
+  "Identity or tax number": "T.C. kimlik no ya da vergi no",
+  "Enter a valid tax number.": "Geçerli bir kimlik ya da vergi numarası yazın."
 }

@@ -20,7 +20,7 @@ import { usePermissions } from "../../lib/permissions"
 
 type Mode = "required" | "optional" | "hidden"
 type CheckoutFields = Record<
-  "company" | "addressLine2" | "phone" | "district" | "state" | "postalCode",
+  "company" | "addressLine2" | "phone" | "district" | "state" | "postalCode" | "taxId",
   Mode
 >
 
@@ -31,6 +31,7 @@ const FIELDS: { key: keyof CheckoutFields; label: string }[] = [
   { key: "district", label: "District" },
   { key: "state", label: "State or region" },
   { key: "postalCode", label: "Postal code" },
+  { key: "taxId", label: "Tax number" },
 ]
 
 const MODES: { value: Mode; label: string }[] = [

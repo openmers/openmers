@@ -46,6 +46,7 @@ export const DEFAULT_CHECKOUT_FIELDS: CheckoutFields = {
   district: "optional",
   state: "optional",
   postalCode: "optional",
+  taxId: "optional",
 }
 
 export type CheckoutModel = {

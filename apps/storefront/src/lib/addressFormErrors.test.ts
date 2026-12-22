@@ -3,12 +3,14 @@ import { describe, expect, it } from "vitest"
 import { emptyAddressForm } from "./accountAddresses"
 import {
   accountAddressFieldErrors,
+  blamesBillingAddress,
   checkoutAddressFieldErrors,
   checkoutRequiredFields,
   EMAIL_MESSAGE,
   fieldErrorAria,
   fieldErrorId,
   REQUIRED_MESSAGE,
+  TAX_ID_MESSAGE,
 } from "./addressFormErrors"
 import { DEFAULT_CHECKOUT_FIELDS } from "./checkoutView"
 
@@ -136,5 +138,19 @@ describe("checkoutAddressFieldErrors", () => {
       modelForm({ ...FIELDS, company: "hidden" }),
     )
     expect(hidden.billing_company).toBeUndefined()
+  })
+
+  it("marks the tax number when nothing else explains the refusal", () => {
+    const withTax = { ...modelForm(), address: { ...address, taxId: "123" } }
+    expect(checkoutAddressFieldErrors("address_invalid", withTax)).toEqual({
+      taxId: TAX_ID_MESSAGE,
+    })
+    const noCity = { ...withTax, address: { ...withTax.address, city: "" } }
+    expect(checkoutAddressFieldErrors("address_invalid", noCity)).toEqual({
+      city: REQUIRED_MESSAGE,
+    })
+    const refused = "invalid tax id"
+    expect(blamesBillingAddress({ taxId: "" }, { taxId: "123" }, refused)).toBe(true)
+    expect(blamesBillingAddress({ taxId: "123" }, { taxId: "" }, refused)).toBe(false)
   })
 })

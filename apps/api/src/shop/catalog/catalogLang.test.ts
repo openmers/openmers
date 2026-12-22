@@ -23,6 +23,7 @@ describe("shop catalog language", () => {
         district: "optional",
         state: "optional",
         postalCode: "optional",
+        taxId: "optional",
       },
       timezone: "UTC",
       themeVars: {},

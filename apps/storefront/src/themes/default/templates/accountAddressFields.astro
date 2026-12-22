@@ -1,7 +1,9 @@
 ---
 import type { AddressFormField, AddressFormModel } from "../../../lib/accountAddresses"
 import { fieldErrorAria, fieldErrorId } from "../../../lib/addressFormErrors"
+import { placeList } from "../../../lib/turkishDistricts"
 import CountrySelect from "./countrySelect.astro"
+import TurkishPlaces from "./turkishPlaces.astro"
 
 type Props = {
   form: AddressFormModel
@@ -37,6 +39,7 @@ const fields: {
 ]
 ---
 
+{form.country === "TR" && <TurkishPlaces />}
 {
   fields.map((field) => (
     <div class="flex flex-col gap-1">
@@ -48,6 +51,7 @@ const fields: {
         name={field.name}
         type={field.name === "phone" ? "tel" : "text"}
         autocomplete={field.autocomplete}
+        list={form.country === "TR" ? placeList(field.name) : undefined}
         required={field.required}
         maxlength={field.maxLength}
         pattern={field.pattern}

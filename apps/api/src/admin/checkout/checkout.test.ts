@@ -11,6 +11,7 @@ const OPTIONAL = {
   district: "optional",
   state: "optional",
   postalCode: "optional",
+  taxId: "optional",
 }
 
 type AuditRow = {

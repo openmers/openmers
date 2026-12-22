@@ -1,4 +1,4 @@
-import { updateCheckoutFields } from "@openmers/core"
+import { getCheckoutFields, updateCheckoutFields } from "@openmers/core"
 import { afterEach, describe, expect, it } from "vitest"
 import { commerceHarness, type Harness, NOW } from "../checkout/testHarness"
 
@@ -99,5 +99,36 @@ describe("shop cart address checkout fields", () => {
     expect(res.json.cart.shippingAddress).not.toHaveProperty("phone")
     expect(res.json.cart.billingAddress).not.toHaveProperty("company")
     expect(res.json.cart.billingAddress).not.toHaveProperty("phone")
+  })
+
+  it("asks for one valid tax number and uses it on both addresses", async () => {
+    const h = await commerceHarness(closers)
+    const c = await guestWithLine(h)
+    await updateCheckoutFields(h.platform, await channelId(h), { taxId: "required" }, NOW, ACTOR)
+    const shipping = { addressLine1: "Cadde 1", city: "İstanbul", country: "TR" }
+    const set = (body: object) =>
+      c.call("shop/cart/setAddress", { email: "a@example.com", ...body })
+
+    const missing = await set({ shipping })
+    expect(missing.json.message).toContain("taxId")
+    const wrong = await set({ shipping: { ...shipping, taxId: "12345678901" } })
+    expect(wrong.json.message).toContain("invalid tax id")
+
+    const billing = { ...shipping, company: "Acme", taxId: "1234567890" }
+    const ok = await set({ shipping, billing })
+    expect(ok.status).toBe(200)
+    expect(ok.json.cart.shippingAddress.taxId).toBe("1234567890")
+    expect(ok.json.cart.billingAddress.taxId).toBe("1234567890")
+  })
+
+  it("reads a setting saved before the tax number was a field", async () => {
+    const h = await commerceHarness(closers)
+    const id = await channelId(h)
+    await updateCheckoutFields(h.platform, id, { phone: "required" }, NOW, ACTOR)
+    h.run("UPDATE settings SET value = json_remove(value, '$.taxId') WHERE key = 'checkout.fields'")
+    expect(await getCheckoutFields(h.platform.db, id)).toMatchObject({
+      phone: "required",
+      taxId: "optional",
+    })
   })
 })

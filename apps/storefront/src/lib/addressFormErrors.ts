@@ -11,6 +11,7 @@ import { t } from "./i18n"
 // field name so an input and its error text stay in sync without per-field markup knowledge.
 
 export const REQUIRED_MESSAGE = "This field is required."
+export const TAX_ID_MESSAGE = "Enter a valid tax number."
 export const EMAIL_MESSAGE = "Enter your email address."
 
 /** Id of the element that carries a field's error text. */
@@ -68,6 +69,12 @@ function fieldMessage(name: string, raw: string | undefined, required: boolean):
   return value.length > rule.max ? t("Use at most {count} characters.", { count: rule.max }) : null
 }
 
+/** The API checks the number itself; when nothing else is wrong, that is what it refused. */
+function orTaxId(errors: Record<string, string>, prefix: string, taxId: string | undefined) {
+  if (Object.keys(errors).length === 0 && taxId?.trim()) errors[`${prefix}taxId`] = TAX_ID_MESSAGE
+  return errors
+}
+
 const ACCOUNT_REQUIRED: readonly AddressFormField[] = ["addressLine1", "city", "country"]
 
 /** Address book: `?error=invalid` marks every required field that is missing or malformed. */
@@ -81,7 +88,7 @@ export function accountAddressFieldErrors(
     const message = fieldMessage(name, form[name], ACCOUNT_REQUIRED.includes(name))
     if (message) errors[name] = message
   }
-  return errors
+  return orTaxId(errors, "", form.taxId)
 }
 
 const CONFIGURABLE: Partial<Record<keyof CheckoutFields, keyof CheckoutAddressModel>> = {
@@ -91,6 +98,7 @@ const CONFIGURABLE: Partial<Record<keyof CheckoutFields, keyof CheckoutAddressMo
   district: "district",
   state: "region",
   postalCode: "postalCode",
+  taxId: "taxId",
 }
 
 const REQUIRED_SHIPPING: readonly (keyof CheckoutAddressModel)[] = [
@@ -145,6 +153,7 @@ export function blamesBillingAddress(
   billing: Record<string, string | undefined>,
   message: string,
 ): boolean {
+  if (message.includes("invalid tax id")) return !shipping.taxId
   const missing = /required checkout field missing: (.+)/.exec(message)?.[1]?.split(", ") ?? []
   const required = [
     ...REQUIRED_SHIPPING,
@@ -172,10 +181,7 @@ export function checkoutAddressFieldErrors(
       .filter((entry) => entry.mode === "hidden")
       .map((entry) => entry.name),
   )
-  return validateSection(
-    prefix ? form.billing : form.address,
-    checkoutRequiredFields(form.fields),
-    hidden,
-    prefix,
-  )
+  const values = prefix ? form.billing : form.address
+  const errors = validateSection(values, checkoutRequiredFields(form.fields), hidden, prefix)
+  return orTaxId(errors, prefix, hidden.has("taxId") ? "" : values.taxId)
 }

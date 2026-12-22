@@ -10,7 +10,7 @@ import {
 import { Hono } from "hono"
 import { type RpcEnv, shopContext } from "../../rpc/context"
 import { shopInput, shopOutput } from "../../rpc/shopRoute"
-import { channelAddressChecker } from "./checkoutAddress"
+import { channelAddressChecker, shareTaxId } from "./checkoutAddress"
 import { currentCart, followMarketCurrency, type LoadedCart, loadCart } from "./current"
 import { cartView } from "./view"
 
@@ -198,8 +198,12 @@ export const cartRoutes = new Hono<RpcEnv>()
     const input = c.req.valid("json")
     const view = await mutate(context, async (cart) => {
       const check = await channelAddressChecker(context.ctx.platform.db, context.ctx.channel.id)
-      const shipping = check(input.shipping as Record<string, unknown>)
-      const billing = input.billing ? check(input.billing as Record<string, unknown>) : null
+      const given = input as {
+        shipping: Record<string, unknown>
+        billing?: Record<string, unknown>
+      }
+      const shipping = check(shareTaxId(given.shipping, given.billing))
+      const billing = given.billing ? check(shareTaxId(given.billing, given.shipping)) : null
       return updateCart(context.ctx, {
         cartPublicId: cart.data.cart.publicId,
         version: input.version ?? cart.data.cart.version,

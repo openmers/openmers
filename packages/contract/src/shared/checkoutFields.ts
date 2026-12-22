@@ -8,6 +8,7 @@ export const CHECKOUT_FIELD_NAMES = [
   "district",
   "state",
   "postalCode",
+  "taxId",
 ] as const
 export type CheckoutFieldName = (typeof CHECKOUT_FIELD_NAMES)[number]
 
@@ -23,6 +24,7 @@ export const checkoutFieldsSchema = z.object({
   district: mode,
   state: mode,
   postalCode: mode,
+  taxId: mode,
 })
 export type CheckoutFields = z.infer<typeof checkoutFieldsSchema>
 
@@ -35,4 +37,5 @@ export const defaultCheckoutFields: CheckoutFields = {
   district: "optional",
   state: "optional",
   postalCode: "optional",
+  taxId: "optional",
 }
