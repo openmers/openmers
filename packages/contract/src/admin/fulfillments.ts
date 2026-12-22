@@ -19,7 +19,9 @@ const trackingUrl = z
   .union([z.literal(""), z.url({ protocol: /^https?$/ }).max(500)])
   .transform((v) => v || undefined)
   .optional()
-  .describe("The carrier's tracking page of this parcel; remembered for the carrier.")
+  .describe(
+    "The carrier's tracking page of this parcel; remembered for the carrier. Not needed for Yurtiçi, Aras, MNG (DHL eCommerce), PTT, Sürat, UPS, FedEx, DHL and USPS.",
+  )
 
 const fulfillmentView = z.object({
   id: z.string(),

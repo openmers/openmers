@@ -1,11 +1,12 @@
 import { sql } from "drizzle-orm"
+import { knownCarrierPage } from "../../../lib/carriers"
 import { TRACKING_PLACEHOLDER, trackingTemplate } from "../../../lib/tracking"
 import { sqlStatement } from "../../../platform"
 import type { FulfillmentCtx } from "../types"
 
 /**
  * Tracking page to store on a shipment: the pasted one, else the one last pasted for the same carrier
- * in this channel. `null` when neither exists.
+ * in this channel, else the page of a carrier we know. `null` when none exists.
  */
 export async function carrierPage(
   ctx: Pick<FulfillmentCtx, "platform" | "channelId">,
@@ -20,5 +21,5 @@ export async function carrierPage(
         AND instr(f."tracking_url_template", ${TRACKING_PLACEHOLDER}) > 0
       ORDER BY f."id" DESC LIMIT 1`),
   ])
-  return rows[0] ? String(rows[0].template) : null
+  return rows[0] ? String(rows[0].template) : knownCarrierPage(input.carrier)
 }

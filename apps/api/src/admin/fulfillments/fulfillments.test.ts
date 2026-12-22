@@ -168,7 +168,8 @@ describe("admin fulfillments", () => {
         state: "shipped",
         carrier: "UPS",
         trackingNumber: "TRACK-9",
-        trackingUrl: null,
+        // UPS is a carrier we know, so nobody had to paste its page
+        trackingUrl: "https://www.ups.com/track?tracknum=TRACK-9",
         deliveredAt: null,
       },
     ])

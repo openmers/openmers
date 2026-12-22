@@ -17,6 +17,7 @@ import { useMutation } from "@tanstack/react-query"
 import { useEffect, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { CarrierNames } from "./CarrierNames"
 
 /** `quantity`: what is still to be shipped. */
 type Line = { id: string; name: string; quantity: number }
@@ -109,9 +110,11 @@ export function CreateShipmentDialog({
               <Input
                 id="carrier"
                 maxLength={120}
+                list="carrier-names"
                 value={carrier}
                 onChange={(e) => setCarrier(e.target.value)}
               />
+              <CarrierNames id="carrier-names" />
             </div>
             <div className="flex flex-col gap-1">
               <Label htmlFor="tracking">Tracking number</Label>
@@ -133,8 +136,8 @@ export function CreateShipmentDialog({
                 onChange={(e) => setPage(e.target.value)}
               />
               <Hint id="tracking-url-hint">
-                Optional. Paste the carrier's page for this parcel once; later parcels of the same
-                carrier get their own link.
+                Optional. The carriers in the list have their link ready. For any other, paste the
+                page of this parcel once; its later parcels get their own link.
               </Hint>
             </div>
             {touched && selectedUnits === 0 ? (

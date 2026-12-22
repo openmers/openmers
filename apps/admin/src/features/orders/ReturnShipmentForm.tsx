@@ -13,6 +13,7 @@ import { useMutation } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { CarrierNames } from "./CarrierNames"
 
 type Status = "awaiting" | "shipped" | "delivered"
 
@@ -81,10 +82,12 @@ export function ReturnShipmentForm({ data, onSaved }: { data: Shipment; onSaved:
           <Label htmlFor={field("carrier")}>Carrier</Label>
           <Input
             id={field("carrier")}
+            list={field("carrier-names")}
             maxLength={120}
             value={carrier}
             onChange={(event) => setCarrier(event.target.value)}
           />
+          <CarrierNames id={field("carrier-names")} />
         </div>
         <div className="flex flex-col gap-1">
           <Label htmlFor={field("tracking")}>Tracking number</Label>
