@@ -94,7 +94,7 @@ describe("smart group rule mapping", () => {
     if (group.conditions[0]?.kind === "total_paid") group.conditions[0].currency = "US"
     if (group.conditions[2]?.kind === "source") group.conditions[2].value = []
     const errors = buildRule(group).errors.join("\n")
-    expect(errors).toMatch(/minor units/)
+    expect(errors).toMatch(/valid amount/)
     expect(errors).toMatch(/currency code/)
     expect(errors).toMatch(/country code/)
     expect(errors).toMatch(/at least one source/)

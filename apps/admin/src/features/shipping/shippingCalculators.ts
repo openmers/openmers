@@ -12,6 +12,8 @@ export type CalcFieldDef = {
   kind: "int" | "optionalInt" | "tiers"
   min?: number
   hint?: string
+  /** Stored in minor units, edited in the currency of the argument set. */
+  money?: true
 }
 
 export type CalcDef = {
@@ -23,16 +25,18 @@ export type CalcDef = {
 
 const money: CalcFieldDef = {
   name: "amount",
-  label: "Amount (minor units)",
+  label: "Amount",
   kind: "int",
   min: 0,
+  money: true,
 }
 
 const fallback: CalcFieldDef = {
   name: "fallbackAmount",
-  label: "Fallback amount (minor units)",
+  label: "Fallback amount",
   kind: "optionalInt",
   min: 0,
+  money: true,
   hint: "Used when weight or size is unknown. Empty means not eligible.",
 }
 
@@ -49,7 +53,7 @@ export const CALCULATOR_DEFS: CalcDef[] = [
     code: "freeOver",
     label: "Free over threshold",
     description: "Free when the cart subtotal reaches the threshold, otherwise the fee applies.",
-    fields: [{ name: "threshold", label: "Threshold (minor units)", kind: "int", min: 0 }, money],
+    fields: [{ ...money, name: "threshold", label: "Threshold" }, money],
   },
   {
     code: "weightTier",
@@ -144,7 +148,7 @@ function parseTiers(raw: CalcValue | undefined): { tiers?: unknown[]; error?: st
     const amount = Number(row.amount.trim())
     // `Number("")` is 0, which would silently make the tier free.
     if (row.amount.trim() === "" || !Number.isInteger(amount) || amount < 0) {
-      return { error: `Tier ${index + 1}: amount must be a whole number of 0 or more.` }
+      return { error: `Tier ${index + 1}: amount must be a valid amount of 0 or more.` }
     }
     const upToText = row.upTo.trim()
     const upTo = upToText === "" ? null : Number(upToText)
@@ -184,6 +188,7 @@ export function parseCalculatorArgs(
     const result = parseIntField(form[field.name], field)
     if (result.error === "required") return { error: `${field.label} is required.` }
     if (result.error === "invalid") {
+      if (field.money) return { error: `${field.label} must be a valid amount.` }
       return { error: `${field.label} must be a whole number of ${field.min ?? 0} or more.` }
     }
     if (result.value !== undefined) args[field.name] = result.value

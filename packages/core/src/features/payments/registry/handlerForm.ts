@@ -13,6 +13,8 @@ export type HandlerField = {
   /** Strip spaces and upper-case before validating. */
   compact?: boolean
   defaultValue?: string
+  /** An integer in minor units, edited as an amount in the channel's currency. */
+  money?: boolean
   hint?: string
 }
 

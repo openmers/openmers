@@ -13,6 +13,8 @@ export type RuleFieldDef = {
   hint?: string
   /** Checked value for an optional boolean argument. */
   defaultValue?: boolean
+  /** How the stored integer is edited: minor units as an amount, basis points as a percentage. */
+  scale?: "money" | "percent"
 }
 
 export type RuleDef = {
@@ -48,18 +50,19 @@ const productFilters: RuleFieldDef[] = [
 
 const percentField: RuleFieldDef = {
   name: "bp",
-  label: "Percent (basis points)",
+  label: "Percent",
   kind: "int",
   min: 1,
   max: 10_000,
-  hint: "10000 = 100%",
+  scale: "percent",
 }
 
 const amountField: RuleFieldDef = {
   name: "amount",
-  label: "Amount (minor units)",
+  label: "Amount",
   kind: "int",
   min: 1,
+  scale: "money",
 }
 
 export const CONDITION_DEFS: RuleDef[] = [

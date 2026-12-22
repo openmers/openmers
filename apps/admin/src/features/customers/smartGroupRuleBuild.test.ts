@@ -83,7 +83,7 @@ describe("buildRule", () => {
     )
     expect(errors).toEqual([
       "rule.all[0]: enter a whole number.",
-      "rule.all[1]: enter an amount in minor units.",
+      "rule.all[1]: enter a valid amount.",
       "rule.all[1]: enter a three-letter currency code.",
       "rule.all[2]: add at least one country code.",
       "rule.all[3]: country codes must be two letters.",

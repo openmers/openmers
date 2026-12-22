@@ -66,9 +66,7 @@ function conditionErrors(condition: SmartRuleCondition, path: string, depth: num
     case "count":
       return /^\d+$/.test(condition.value.trim()) ? [] : [`${path}: enter a whole number.`]
     case "total_paid": {
-      const errors = /^\d+$/.test(condition.value.trim())
-        ? []
-        : [`${path}: enter an amount in minor units.`]
+      const errors = /^\d+$/.test(condition.value.trim()) ? [] : [`${path}: enter a valid amount.`]
       if (!/^[A-Za-z]{3}$/.test(condition.currency.trim()))
         errors.push(`${path}: enter a three-letter currency code.`)
       return errors

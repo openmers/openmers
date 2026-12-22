@@ -33,23 +33,23 @@ describe("parseRule int ranges", () => {
       args: { bp: 10000 },
     })
     expect(parseRule(form("linePercent", { bp: "0" }), linePercent).error).toBe(
-      "Line percentage: Percent (basis points) must be between 1 and 10000.",
+      "Line percentage: Percent must be more than 0 and at most 100, with up to two decimals.",
     )
     expect(parseRule(form("linePercent", { bp: "10001" }), linePercent).error).toBe(
-      "Line percentage: Percent (basis points) must be between 1 and 10000.",
+      "Line percentage: Percent must be more than 0 and at most 100, with up to two decimals.",
     )
     expect(parseRule(form("linePercent", { bp: "1.5" }), linePercent).error).toContain(
-      "must be between 1 and 10000.",
+      "must be more than 0 and at most 100",
     )
     expect(parseRule(form("linePercent", { bp: "abc" }), linePercent).error).toContain(
-      "must be between 1 and 10000.",
+      "must be more than 0 and at most 100",
     )
     expect(parseRule(form("minAmount", { amount: "0" }), minAmount).rule).toEqual({
       code: "minAmount",
       args: { amount: 0 },
     })
     expect(parseRule(form("minAmount", { amount: "-1" }), minAmount).error).toBe(
-      "Minimum amount: Amount (minor units) must be at least 0.",
+      "Minimum amount: Amount must be a valid amount.",
     )
   })
 })
@@ -114,10 +114,10 @@ describe("parseRule optional fields", () => {
 
   it("requires a non-optional field", () => {
     expect(parseRule(form("linePercent", { bp: "" }), linePercent).error).toBe(
-      "Line percentage: Percent (basis points) is required.",
+      "Line percentage: Percent is required.",
     )
     expect(parseRule(form("minAmount", { amount: "" }), minAmount).error).toBe(
-      "Minimum amount: Amount (minor units) is required.",
+      "Minimum amount: Amount is required.",
     )
   })
 

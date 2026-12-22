@@ -11,6 +11,8 @@ import {
   Switch,
   Text,
 } from "@openmers/ui"
+import { MoneyField, ScaledInput } from "../../components/ScaledInput"
+import { useChannelCurrency } from "../../lib/useChannelCurrency"
 import { emptyRule, findDef, type RuleDef, type RuleForm } from "./promotionsRules"
 
 // Integer args have no string cap in the contract; past the safe-integer digit count they lose precision.
@@ -37,6 +39,7 @@ function RuleFields({
   disabled: boolean
   onChange: (rule: RuleForm) => void
 }) {
+  const currency = useChannelCurrency()
   function setArg(name: string, value: string | boolean) {
     onChange({ ...rule, args: { ...rule.args, [name]: value } })
   }
@@ -46,6 +49,20 @@ function RuleFields({
       {def.fields.map((field) => {
         const id = `rule-${rule.id}-${field.name}`
         const value = rule.args[field.name]
+        const shared = {
+          id,
+          maxLength: field.kind === "int" ? INT_INPUT_MAX_LENGTH : undefined,
+          value: typeof value === "string" ? value : "",
+          disabled,
+        }
+        const set = (next: string) => setArg(field.name, next)
+        if (field.scale === "money") {
+          return (
+            <div key={field.name} className="flex flex-col gap-1">
+              <MoneyField {...shared} label={field.label} currency={currency} onChange={set} />
+            </div>
+          )
+        }
         return (
           <div key={field.name} className="flex flex-col gap-1">
             <Label htmlFor={id}>{field.label}</Label>
@@ -57,14 +74,13 @@ function RuleFields({
                 aria-label={field.label}
                 onCheckedChange={(checked) => setArg(field.name, checked)}
               />
+            ) : field.scale === "percent" ? (
+              <ScaledInput {...shared} digits={2} onChange={set} />
             ) : (
               <Input
-                id={id}
+                {...shared}
                 inputMode={field.kind === "intList" ? "text" : "numeric"}
-                maxLength={field.kind === "int" ? INT_INPUT_MAX_LENGTH : undefined}
-                value={typeof value === "string" ? value : ""}
-                disabled={disabled}
-                onChange={(event) => setArg(field.name, event.target.value)}
+                onChange={(event) => set(event.target.value)}
               />
             )}
             {field.hint ? <Hint>{field.hint}</Hint> : null}

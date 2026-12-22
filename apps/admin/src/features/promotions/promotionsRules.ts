@@ -46,6 +46,8 @@ export function ruleToForm(code: string, args: Record<string, unknown>, defs: Ru
 }
 
 function rangeOf(field: RuleDef["fields"][number]): string {
+  if (field.scale === "percent") return "more than 0 and at most 100, with up to two decimals"
+  if (field.scale === "money") return "a valid amount"
   if (field.max !== undefined) return `between ${field.min ?? 0} and ${field.max}`
   if (field.min !== undefined) return `at least ${field.min}`
   return "a valid integer"

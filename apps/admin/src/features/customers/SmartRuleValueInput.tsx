@@ -9,6 +9,8 @@ import {
   Switch,
   Text,
 } from "@openmers/ui"
+import { ScaledInput } from "../../components/ScaledInput"
+import { currencyFractionDigits } from "../prices/money"
 import {
   CONSENT_CHANNELS,
   CONSENT_PURPOSES,
@@ -60,12 +62,12 @@ function TotalPaidValue({
         placeholder="USD"
         onChange={(event) => onChange({ ...draft, currency: event.target.value })}
       />
-      <Input
-        inputMode="numeric"
+      <ScaledInput
+        digits={currencyFractionDigits(draft.currency.trim())}
         value={draft.value}
-        aria-label="Amount in minor units"
-        placeholder="Amount in minor units"
-        onChange={(event) => onChange({ ...draft, value: event.target.value })}
+        aria-label="Amount"
+        placeholder="Amount"
+        onChange={(value) => onChange({ ...draft, value })}
       />
     </div>
   )

@@ -79,6 +79,7 @@ function describe(field: HandlerFieldDef, error: string): string {
   if (error === "required") return `${field.label} is required.`
   if (error === "tooLong") return `${field.label} must be at most ${field.maxLength} characters.`
   if (error === "pattern") return `${field.label}: ${field.patternHint ?? "invalid format."}`
+  if (field.money) return `${field.label} must be a valid amount.`
   if (field.max !== undefined) {
     return `${field.label} must be a whole number between ${field.min ?? 0} and ${field.max}.`
   }

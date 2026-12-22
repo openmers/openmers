@@ -8,6 +8,7 @@ import {
   SelectValue,
   Text,
 } from "@openmers/ui"
+import { useChannelCurrency } from "../../lib/useChannelCurrency"
 import { CalculatorFields } from "./CalculatorFields"
 import { CurrencyFees } from "./CurrencyFees"
 import {
@@ -40,6 +41,7 @@ export function ShippingCalculatorEditor({
   onChange: (code: string, form: CalcForm) => void
   onCurrencyFormsChange: (forms: Record<string, CalcForm>) => void
 }) {
+  const currency = useChannelCurrency()
   const def: CalcDef | undefined = findCalculator(code)
 
   function changeCode(next: string) {
@@ -72,6 +74,7 @@ export function ShippingCalculatorEditor({
       ) : null}
       {def ? (
         <CalculatorFields
+          currency={currency}
           def={def}
           form={form}
           disabled={disabled}

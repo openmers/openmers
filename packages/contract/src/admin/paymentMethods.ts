@@ -71,6 +71,7 @@ const handlerFieldSchema = z.object({
   patternHint: z.string().optional(),
   compact: z.boolean().optional(),
   defaultValue: z.string().optional(),
+  money: z.boolean().optional(),
   hint: z.string().optional(),
 })
 

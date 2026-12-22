@@ -63,6 +63,7 @@ export function CurrencyFees({
             )}
           </div>
           <CalculatorFields
+            currency={currency}
             idPrefix={`${currency}-`}
             def={def}
             form={forms[currency] ?? {}}

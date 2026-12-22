@@ -86,8 +86,8 @@ describe("ShippingMethodCreate", () => {
     })
 
     await user.type(await screen.findByLabelText("Name"), "Welcome")
-    await user.type(await screen.findByLabelText("Amount (minor units)"), "700")
-    expect(screen.getByLabelText("Amount (minor units)")).toHaveAttribute("maxLength", "16")
+    await user.type(await screen.findByLabelText("Amount (USD)"), "7")
+    expect(screen.getByLabelText("Amount (USD)")).toHaveAttribute("maxLength", "16")
     const main = await screen.findByRole("checkbox", { name: "main" })
     await waitFor(() => expect(main).toBeChecked())
     await user.click(screen.getByRole("checkbox", { name: "other" }))
@@ -127,7 +127,7 @@ describe("ShippingMethodCreate", () => {
     const main = await screen.findByRole("checkbox", { name: "main" })
     await waitFor(() => expect(main).toBeChecked())
     await user.type(await screen.findByLabelText("Name"), "Default")
-    await user.type(await screen.findByLabelText("Amount (minor units)"), "300")
+    await user.type(await screen.findByLabelText("Amount (USD)"), "3")
     await user.click(screen.getByRole("button", { name: "Create" }))
 
     await waitFor(() => expect(api.callsTo("admin.shippingMethods.get")).not.toHaveLength(0))
@@ -140,11 +140,11 @@ describe("ShippingMethodCreate", () => {
       "admin.shippingMethods.get": () => ({ ...method(), publicId: "shm_new" }),
     })
     await user.type(await screen.findByLabelText("Name"), "Post")
-    await user.type(await screen.findByLabelText("Amount (minor units)"), "500")
+    await user.type(await screen.findByLabelText("Amount (USD)"), "5,00")
     await user.click(await screen.findByRole("combobox", { name: "Add fees in another currency" }))
     await user.click(await screen.findByRole("option", { name: "EUR" }))
     const eur = within(await screen.findByRole("group", { name: "EUR fees" }))
-    await user.type(eur.getByLabelText("Amount (minor units)"), "450")
+    await user.type(eur.getByLabelText("Amount (EUR)"), "4.50")
     await user.click(screen.getByRole("button", { name: "Create" }))
     await waitFor(() =>
       expect(api.callsTo("admin.shippingMethods.create")[0]?.input).toMatchObject({
@@ -178,9 +178,9 @@ describe("ShippingMethodEdit", () => {
       }),
     })
 
-    const amount = await screen.findByLabelText("Amount (minor units)")
+    const amount = await screen.findByLabelText("Amount (USD)")
     await user.clear(amount)
-    await user.type(amount, "900")
+    await user.type(amount, "9.00")
     await user.click(await screen.findByRole("checkbox", { name: "other" }))
     await user.click(screen.getByRole("button", { name: "Save" }))
 

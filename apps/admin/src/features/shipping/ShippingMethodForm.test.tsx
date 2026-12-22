@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { render, screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 import { ShippingMethodForm } from "./ShippingMethodForm"
@@ -16,18 +17,20 @@ function renderForm(props: {
   pickupLocations?: { publicId: string; name: string }[]
 }) {
   return render(
-    <ShippingMethodForm
-      mode="create"
-      values={emptyShipping}
-      errors={props.errors}
-      canSave
-      pending={false}
-      onChange={() => undefined}
-      onSubmit={() => undefined}
-      zones={props.zones}
-      taxCategories={props.taxCategories}
-      pickupLocations={props.pickupLocations}
-    />,
+    <QueryClientProvider client={new QueryClient()}>
+      <ShippingMethodForm
+        mode="create"
+        values={emptyShipping}
+        errors={props.errors}
+        canSave
+        pending={false}
+        onChange={() => undefined}
+        onSubmit={() => undefined}
+        zones={props.zones}
+        taxCategories={props.taxCategories}
+        pickupLocations={props.pickupLocations}
+      />
+    </QueryClientProvider>,
   )
 }
 

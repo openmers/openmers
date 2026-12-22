@@ -1,4 +1,5 @@
 import { Button, Hint, Input, Label, Text } from "@openmers/ui"
+import { MoneyField } from "../../components/ScaledInput"
 import {
   type CalcDef,
   type CalcFieldDef,
@@ -15,11 +16,13 @@ function setField(form: CalcForm, name: string, value: CalcForm[string]): CalcFo
 }
 
 function TierRows({
+  currency,
   idPrefix,
   rows,
   disabled,
   onChange,
 }: {
+  currency: string | null | undefined
   idPrefix: string
   rows: TierForm[]
   disabled: boolean
@@ -48,14 +51,14 @@ function TierRows({
             />
           </div>
           <div className="flex w-40 flex-col gap-1">
-            <Label htmlFor={`${idPrefix}tier-${index}-amount`}>Amount (minor units)</Label>
-            <Input
+            <MoneyField
               id={`${idPrefix}tier-${index}-amount`}
-              inputMode="numeric"
+              label="Amount"
+              currency={currency}
               maxLength={INT_INPUT_MAX_LENGTH}
               value={row.amount}
               disabled={disabled}
-              onChange={(event) => replace(index, { ...row, amount: event.target.value })}
+              onChange={(amount) => replace(index, { ...row, amount })}
             />
           </div>
           {disabled ? null : (
@@ -87,12 +90,14 @@ function TierRows({
 }
 
 function FieldInput({
+  currency,
   idPrefix,
   field,
   form,
   disabled,
   onChange,
 }: {
+  currency: string | null | undefined
   idPrefix: string
   field: CalcFieldDef
   form: CalcForm
@@ -106,6 +111,7 @@ function FieldInput({
       <div className="flex flex-col gap-1 sm:col-span-2">
         <Label htmlFor={id}>{field.label}</Label>
         <TierRows
+          currency={currency}
           idPrefix={idPrefix}
           rows={Array.isArray(value) ? value : []}
           disabled={disabled}
@@ -114,17 +120,23 @@ function FieldInput({
       </div>
     )
   }
+  const shared = {
+    id,
+    maxLength: INT_INPUT_MAX_LENGTH,
+    value: typeof value === "string" ? value : "",
+    disabled,
+  }
+  const set = (next: string) => onChange(setField(form, field.name, next))
   return (
     <div className="flex flex-col gap-1">
-      <Label htmlFor={id}>{field.label}</Label>
-      <Input
-        id={id}
-        inputMode="numeric"
-        maxLength={INT_INPUT_MAX_LENGTH}
-        value={typeof value === "string" ? value : ""}
-        disabled={disabled}
-        onChange={(event) => onChange(setField(form, field.name, event.target.value))}
-      />
+      {field.money ? (
+        <MoneyField {...shared} label={field.label} currency={currency} onChange={set} />
+      ) : (
+        <>
+          <Label htmlFor={id}>{field.label}</Label>
+          <Input {...shared} inputMode="numeric" onChange={(event) => set(event.target.value)} />
+        </>
+      )}
       {field.hint ? <Hint>{field.hint}</Hint> : null}
     </div>
   )
@@ -132,12 +144,15 @@ function FieldInput({
 
 /** One argument set of a calculator; `idPrefix` keeps ids unique when the form shows several sets. */
 export function CalculatorFields({
+  currency,
   idPrefix = "",
   def,
   form,
   disabled,
   onChange,
 }: {
+  /** Currency of the amounts; unknown = they are shown in minor units. */
+  currency: string | null | undefined
   idPrefix?: string
   def: CalcDef
   form: CalcForm
@@ -149,6 +164,7 @@ export function CalculatorFields({
       {def.fields.map((field) => (
         <FieldInput
           key={field.name}
+          currency={currency}
           idPrefix={idPrefix}
           field={field}
           form={form}

@@ -45,8 +45,9 @@ export const handlers: HandlerDef[] = [
     fields: [
       {
         name: "fee",
-        label: "Service fee (minor units)",
+        label: "Service fee",
         kind: "optionalInt",
+        money: true,
         min: 0,
         hint: "Empty means no service fee.",
       },

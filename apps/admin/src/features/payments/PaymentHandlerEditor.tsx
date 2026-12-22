@@ -9,6 +9,8 @@ import {
   SelectValue,
   Text,
 } from "@openmers/ui"
+import { MoneyField } from "../../components/ScaledInput"
+import { useChannelCurrency } from "../../lib/useChannelCurrency"
 import {
   emptyHandlerArgs,
   findHandler,
@@ -34,11 +36,21 @@ function FieldInput({
 }) {
   const id = `handler-${field.name}`
   const value = form[field.name] ?? ""
+  const currency = useChannelCurrency()
   const numeric = field.kind === "int" || field.kind === "optionalInt"
   return (
     <div className="flex flex-col gap-1">
-      <Label htmlFor={id}>{field.label}</Label>
-      {field.options ? (
+      {field.money ? null : <Label htmlFor={id}>{field.label}</Label>}
+      {field.money ? (
+        <MoneyField
+          id={id}
+          label={field.label}
+          currency={currency}
+          value={value}
+          disabled={disabled}
+          onChange={(next) => onChange(setField(form, field.name, next))}
+        />
+      ) : field.options ? (
         <Select
           value={value}
           disabled={disabled}

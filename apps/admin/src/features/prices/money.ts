@@ -29,15 +29,26 @@ export function toMajorUnits(minor: number, currency: string): string {
 /**
  * Major-unit text → integer minor units. Returns null for an empty, negative or malformed amount,
  * or one with more decimals than the currency has, so the caller can keep the save button disabled.
- * Digits are joined as text: float math mis-rounds (1.005 * 100 = 100.49…).
  */
 export function toMinorUnits(value: string, currency: string): number | null {
+  return toScaledInteger(value, currencyFractionDigits(currency))
+}
+
+/**
+ * Decimal text → integer with `digits` implied decimals ("12.5", 2 → 1250), null when it does not fit.
+ * Digits are joined as text: float math mis-rounds (1.005 * 100 = 100.49…).
+ */
+export function toScaledInteger(value: string, digits: number): number | null {
   const text = value.trim().replace(",", ".")
   if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(text)) return null
-  const digits = currencyFractionDigits(currency)
   const [whole = "", fraction = ""] = text.split(".")
-  // Trailing zeros past the minor unit lose nothing ("1.500" USD); any other extra digit is rejected.
+  // Trailing zeros past the last digit lose nothing ("1.500" USD); any other extra digit is rejected.
   if (fraction.replace(/0+$/, "").length > digits) return null
-  const minor = Number(whole + fraction.padEnd(digits, "0").slice(0, digits))
-  return Number.isSafeInteger(minor) ? minor : null
+  const scaled = Number(whole + fraction.padEnd(digits, "0").slice(0, digits))
+  return Number.isSafeInteger(scaled) ? scaled : null
+}
+
+/** The reverse of `toScaledInteger` for a stored integer kept as text; anything else is empty. */
+export function fromScaledInteger(value: string, digits: number): string {
+  return /^\d+$/.test(value) ? (Number(value) / 10 ** digits).toFixed(digits) : ""
 }
