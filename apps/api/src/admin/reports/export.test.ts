@@ -90,7 +90,7 @@ describe("admin reports export", () => {
     const cookie = await setupAndLogin(h)
     const reports = rpcTestClient(h.app, HOST, cookie).admin.reports
     const res = await reports.export.$post({ json: { kind: "stock" } })
-    expect(res.status).toBe(500)
+    expect(res.status).toBe(409)
     const body = (await res.json()) as { code: string }
     expect(body.code).toBe("EXPORT_UNAVAILABLE")
   })

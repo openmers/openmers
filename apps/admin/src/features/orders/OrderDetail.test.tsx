@@ -71,7 +71,7 @@ describe("OrderDetail", () => {
 
     const alerts = await screen.findAllByRole("alert")
     const tagError = alerts.find((alert) => alert.id === "order-tag-error")
-    expect(tagError).toHaveTextContent("Some fields are invalid.")
+    expect(tagError).toHaveTextContent("Tag is not allowed.")
     expect(input).toHaveAttribute("aria-invalid", "true")
     expect(input).toHaveAttribute("aria-describedby", "order-tag-error")
   })

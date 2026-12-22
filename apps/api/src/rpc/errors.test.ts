@@ -6,9 +6,10 @@ import {
   EntitlementError,
   TaxError,
 } from "@openmers/core"
+import { Hono } from "hono"
 import { describe, expect, it } from "vitest"
 import { errorStatusMap } from "./base"
-import { toRpcError } from "./errors"
+import { rpcOnError, toRpcError } from "./errors"
 
 describe("toRpcError", () => {
   it("keeps the message, status and data of a domain error", () => {
@@ -51,5 +52,29 @@ describe("toRpcError", () => {
     expect(mapped.status).toBe(402)
     expect(errorStatusMap.ENTITLEMENT_EXCEEDED).toBe(402)
     expect(errorStatusMap.ENTITLEMENT_DISABLED).toBe(402)
+  })
+})
+
+describe("rpcOnError", () => {
+  it("answers a reused public id with 409 and leaves other database errors to the shell", async () => {
+    const app = new Hono()
+      .get("/taken", () => {
+        const cause = new Error("UNIQUE constraint failed: pages.public_id")
+        throw new Error("Failed query", { cause })
+      })
+      .get("/other", () => {
+        throw new Error("UNIQUE constraint failed: pages.id")
+      })
+      .onError((error, c) => {
+        try {
+          return rpcOnError(error, c)
+        } catch {
+          return c.text("shell", 500)
+        }
+      })
+    const taken = await app.request("/taken")
+    expect(taken.status).toBe(409)
+    expect(await taken.json()).toEqual({ code: "CONFLICT", message: "public id is already used" })
+    expect((await app.request("/other")).status).toBe(500)
   })
 })

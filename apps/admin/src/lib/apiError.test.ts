@@ -17,6 +17,18 @@ describe("toApiError", () => {
     expect(toApiError(new Error("boom")).code).toBe("INTERNAL")
   })
 
+  it("shows why the server refused, but never the text of a crash", () => {
+    const text = (code: string, status: number, message?: string) =>
+      toApiError(new RpcError(code, { status, message })).message
+    expect(text("CONFLICT", 409, "SKU already in use: A1")).toBe("SKU already in use: A1.")
+    expect(text("LAST_SUPERADMIN", 409, "keep one owner")).toBe("Keep one owner.")
+    expect(text("INVALID_INPUT", 400, "slug is invalid")).toBe("Slug is invalid.")
+    expect(text("CONFLICT", 409, "page was changed by another request")).toContain("Reload")
+    expect(text("LEGAL_HOLD", 409)).toBe("Something went wrong on the server.")
+    expect(text("INVALID_INPUT", 400, '[{"path":"x"}]')).toBe("Some fields are invalid.")
+    expect(text("INTERNAL", 500, "no such table: x")).toBe("Something went wrong on the server.")
+  })
+
   it("reads the code of shell-level JSON errors and treats fetch failures as NETWORK", () => {
     const shell = new RpcError("CHANNEL_UNKNOWN", { status: 404 })
     expect(toApiError(shell).code).toBe("CHANNEL_UNKNOWN")

@@ -47,6 +47,14 @@ function body(code: string, message: string, data?: unknown): RpcErrorBody {
   return data === undefined ? { code, message } : { code, message, data }
 }
 
+/** A create that reuses a caller-chosen public id; both drivers put the column in the message. */
+function isPublicIdTaken(error: unknown): boolean {
+  for (let e = error; e instanceof Error; e = e.cause) {
+    if (/UNIQUE constraint failed: \w+\.public_id\b/.test(e.message)) return true
+  }
+  return false
+}
+
 /**
  * `onError` of the RPC app: domain and typed errors keep their code, message, data and the status from
  * `errorStatusMap`; a malformed request (validator `HTTPException`) is a 400. Anything else is rethrown
@@ -56,6 +64,7 @@ export function rpcOnError(error: Error, c: Context): Response {
   if (error instanceof HTTPException && error.status === 400) {
     return c.json(body("BAD_REQUEST", error.message), 400)
   }
+  if (isPublicIdTaken(error)) return c.json(body("CONFLICT", "public id is already used"), 409)
   const mapped = error instanceof DomainError ? toRpcError(error) : error
   if (!(mapped instanceof RpcError)) throw error
   // The shared map decides, an unlisted code is a 400.

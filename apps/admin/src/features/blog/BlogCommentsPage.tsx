@@ -17,7 +17,7 @@ import {
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { useState } from "react"
-import { rpc } from "../../lib/api"
+import { RpcError, rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
@@ -131,7 +131,7 @@ function Moderation() {
       />
       {query.error ? (
         <Alert variant="error">
-          {toApiError(query.error).message === "blog comments are not enabled"
+          {query.error instanceof RpcError && query.error.code === "APP_DISABLED"
             ? "Blog comments are turned off. Turn them on above to moderate."
             : toApiError(query.error).message}
         </Alert>

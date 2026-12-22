@@ -47,11 +47,30 @@ function knownCode(code: unknown): ErrorCode | undefined {
   return aliases[code]
 }
 
-/** Any thrown value → a contract error code plus a user-facing message (no server text is shown). */
+// Codes whose own text says less than the reason the server sends.
+const VAGUE = new Set<ApiErrorCode>(["INVALID_INPUT", "CONFLICT", "INTERNAL"])
+
+/** The server's reason for a refusal (4xx), when it is one readable line; otherwise undefined. */
+function refusalReason(error: RpcError, code: ApiErrorCode): string | undefined {
+  const { status = 0, message } = error
+  if (!VAGUE.has(code) || error.code === "BAD_REQUEST" || status < 400 || status > 499) return
+  if (message.length > 200 || /[\n{[]/.test(message)) return
+  // An error sent without a text carries its code: "LEGAL_HOLD" or "Legal Hold".
+  if (message.toUpperCase().replaceAll(" ", "_") === error.code) return
+  // A lost write race: "Reload and try again" is the useful part.
+  if (code === "CONFLICT" && /\bchanged\b/.test(message)) return
+  const text = message.charAt(0).toUpperCase() + message.slice(1)
+  return /[.!?]$/.test(text) ? text : `${text}.`
+}
+
+/** Any thrown value → a contract error code plus a user-facing message; a crash shows no server text. */
 export function toApiError(error: unknown): ApiError {
   let code: ApiErrorCode = "INTERNAL"
-  if (error instanceof RpcError) code = knownCode(error.code) ?? "INTERNAL"
-  else if (error instanceof TypeError) code = "NETWORK"
+  if (error instanceof RpcError) {
+    code = knownCode(error.code) ?? "INTERNAL"
+    return { code, message: refusalReason(error, code) ?? messages[code] }
+  }
+  if (error instanceof TypeError) code = "NETWORK"
   return { code, message: messages[code] }
 }
 

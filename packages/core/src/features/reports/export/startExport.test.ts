@@ -46,7 +46,7 @@ describeOnTargets("start report export", (getDb) => {
         from: "2026-01-01",
         to: "2026-01-02",
       }),
-    ).rejects.toMatchObject({ code: "EXPORT_UNAVAILABLE", status: 500 })
+    ).rejects.toMatchObject({ code: "EXPORT_UNAVAILABLE", status: 409 })
   })
 
   it("fails clearly when storage cannot sign a link", async () => {
