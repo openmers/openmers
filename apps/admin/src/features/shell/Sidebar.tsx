@@ -5,7 +5,6 @@ import { Fragment, useState } from "react"
 import { type NavItem, navItems, SETTINGS_GROUP } from "../../lib/nav"
 import { MORE_SETTINGS_SECTION, settingsSections } from "../../lib/navSettings"
 import { usePermissions } from "../../lib/permissions"
-import { GlobalSearch } from "./GlobalSearch"
 
 const isSettings = (item: NavItem) => item.group === SETTINGS_GROUP
 
@@ -42,10 +41,11 @@ const railDim = "text-nav-muted hover:text-fg-on-color"
 const railTip =
   "txt-compact-small-plus rounded-xl border border-nav-active bg-nav px-3 py-2 text-fg-on-color"
 
+type NavProps = { className?: string }
+
 /** Dark main sidebar; collapses to an icon rail while a Settings screen is open. */
-export function Sidebar() {
+export function Sidebar({ className, onSearch }: NavProps & { onSearch: () => void }) {
   const { can, canGlobal } = usePermissions()
-  const [searchOpen, setSearchOpen] = useState(false)
   const collapsed = useInSettings()
   const matchRoute = useMatchRoute()
   const visible = (item: NavItem) =>
@@ -63,6 +63,7 @@ export function Sidebar() {
       className={cn(
         "flex shrink-0 flex-col gap-1 bg-nav p-2 text-nav-foreground",
         collapsed ? "w-15 border-r border-nav-hover" : "w-55",
+        className,
       )}
     >
       <Text size="small" weight="plus" className={cn("px-2 py-2 text-fg-on-color", label)}>
@@ -72,7 +73,7 @@ export function Sidebar() {
         type="button"
         aria-label="Search"
         aria-haspopup="dialog"
-        onClick={() => setSearchOpen(true)}
+        onClick={onSearch}
         className="txt-compact-small mb-2 flex items-center gap-2 rounded-lg bg-nav-hover px-2 py-1.5 text-nav-muted hover:bg-nav-active"
       >
         <Search />
@@ -141,13 +142,12 @@ export function Sidebar() {
           </Tooltip>
         ) : null}
       </div>
-      <GlobalSearch open={searchOpen} onOpenChange={setSearchOpen} />
     </nav>
   )
 }
 
 /** Second panel listing the Settings entries; rendered only while a Settings screen is open. */
-export function SettingsNav() {
+export function SettingsNav({ className }: NavProps) {
   const { can, canGlobal } = usePermissions()
   const [filter, setFilter] = useState("")
   const needle = filter.trim().toLowerCase()
@@ -159,7 +159,7 @@ export function SettingsNav() {
   return (
     <nav
       aria-label={SETTINGS_GROUP}
-      className="flex w-60 shrink-0 flex-col gap-1 bg-nav p-2 text-nav-foreground"
+      className={cn("flex w-60 shrink-0 flex-col gap-1 bg-nav p-2 text-nav-foreground", className)}
     >
       <Link
         to="/home"

@@ -19,6 +19,18 @@ export const adminOrderViewSchema = orderViewSchema.extend({
   company: z.object({ id: z.string(), name: z.string() }).nullable(),
   /** Snapshotted company payment terms in days; `null` when not set or no company. */
   paymentTermsDays: z.number().int().nullable(),
+  /** Who the order goes to; `email` is `null` without `customers:read_pii`. */
+  buyer: z
+    .object({
+      customerId: z.string(),
+      name: z.string().nullable(),
+      email: z.string().nullable(),
+      shippingAddress: z.record(z.string(), z.unknown()).nullable(),
+      /** `null` when the order has none or it equals the shipping address. */
+      billingAddress: z.record(z.string(), z.unknown()).nullable(),
+      shippingMethod: z.string().nullable(),
+    })
+    .nullable(),
   /** Whether `admin.orders.transition` to `completed` would pass its guards right now. */
   canComplete: z.boolean(),
   /** Readable refusal when `canComplete` is false; `null` otherwise. */

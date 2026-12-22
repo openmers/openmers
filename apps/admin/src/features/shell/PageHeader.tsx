@@ -7,17 +7,19 @@ import { useCurrentPageTitle } from "./usePageTitle"
 
 type Props = {
   embedded?: boolean
+  /** Navigation button for narrow screens; stays available in the embedded frame. */
+  menu?: ReactNode
   /** Right-side slot for page actions. */
   actions?: ReactNode
 }
 
 /** Sticky white top bar with a history back button, breadcrumbs and an optional actions slot. */
-export function PageHeader({ embedded = false, actions }: Props) {
+export function PageHeader({ embedded = false, menu, actions }: Props) {
   const pathname = useLocation({ select: (location) => location.pathname })
   const router = useRouter()
   const navigate = useNavigate()
   const title = useCurrentPageTitle()
-  if (embedded) return null
+  if (embedded) return menu ? <div className="px-4 pt-3 md:hidden">{menu}</div> : null
 
   const crumbs = buildBreadcrumbs(pathname, title ?? undefined)
   const fallback = crumbs.find((crumb) => crumb.to)?.to ?? "/home"
@@ -27,7 +29,8 @@ export function PageHeader({ embedded = false, actions }: Props) {
   }
 
   return (
-    <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-border bg-white px-6 py-3">
+    <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-border bg-white px-4 py-3 md:px-6">
+      {menu}
       <IconButton
         type="button"
         variant="transparent"

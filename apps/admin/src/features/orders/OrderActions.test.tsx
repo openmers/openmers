@@ -71,13 +71,13 @@ describe("OrderActions", () => {
     mockApi(
       handlers({
         canComplete: false,
-        completeBlockedReason: "order cannot be completed: it is not fully paid",
+        completeBlockedReason: "The order is not fully paid yet.",
       }),
     )
     renderApp("/orders/ord_1?embedded=1")
 
     expect(await screen.findByRole("button", { name: "Complete order" })).toBeDisabled()
-    expect(screen.getByText("order cannot be completed: it is not fully paid")).toBeInTheDocument()
+    expect(screen.getByText("The order is not fully paid yet.")).toBeInTheDocument()
   })
 
   it("completes a placed order after confirming", async () => {
@@ -104,7 +104,7 @@ describe("OrderActions", () => {
     mockApi({
       ...handlers(),
       "admin.orders.transition": () => {
-        throw new ApiFail("CONFLICT", 409, "order cannot be completed: it is not fully paid")
+        throw new ApiFail("CONFLICT", 409, "The order is not fully paid yet.")
       },
     })
     const user = userEvent.setup()
@@ -114,9 +114,7 @@ describe("OrderActions", () => {
     const dialog = within(await screen.findByRole("dialog"))
     await user.click(dialog.getByRole("button", { name: "Complete order" }))
 
-    expect(
-      await dialog.findByText("order cannot be completed: it is not fully paid"),
-    ).toBeInTheDocument()
+    expect(await dialog.findByText("The order is not fully paid yet.")).toBeInTheDocument()
   })
 
   it("cancels with an optional reason", async () => {

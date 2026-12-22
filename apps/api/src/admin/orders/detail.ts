@@ -1,5 +1,11 @@
 import { RpcError } from "@openmers/contract"
-import { assessOrderCompletion, getOrder, listMethodMismatches, orderMoney } from "@openmers/core"
+import {
+  assessOrderCompletion,
+  getOrder,
+  listMethodMismatches,
+  orderBuyer,
+  orderMoney,
+} from "@openmers/core"
 import type { ApiContext } from "../../rpc/base"
 import { orderView } from "../../shop/orders/view"
 import { adminScope } from "../accessScope"
@@ -20,5 +26,9 @@ export async function orderDetail(context: ApiContext, orderPublicId: string) {
   const completion = await assessOrderCompletion(platform, orderPublicId)
   const { methodOf } = await adminCtx(context)
   const money = await orderMoney(platform, { orderPublicId, methodOf })
-  return { order: { ...view, ...completion, ...money }, paymentWarnings }
+  const buyer = await orderBuyer(platform, {
+    orderPublicId,
+    withEmail: context.ctx.actor.permissions.has("customers:read_pii"),
+  })
+  return { order: { ...view, ...completion, ...money, buyer }, paymentWarnings }
 }

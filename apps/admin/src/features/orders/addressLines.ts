@@ -1,0 +1,29 @@
+const regionNames = new Intl.DisplayNames(["en"], { type: "region" })
+
+function country(code: string): string {
+  try {
+    return regionNames.of(code.toUpperCase()) ?? code
+  } catch {
+    return code
+  }
+}
+
+/** Address snapshot → printable lines; the snapshot is free-form JSON, so only text is used. */
+export function addressLines(address: Record<string, unknown> | null): string[] {
+  if (!address) return []
+  const get = (key: string) => {
+    const value = address[key]
+    return typeof value === "string" ? value.trim() : ""
+  }
+  const join = (...keys: string[]) => keys.map(get).filter(Boolean).join(" ")
+  return [
+    join("firstName", "lastName"),
+    get("company"),
+    get("addressLine1"),
+    get("addressLine2"),
+    join("postalCode", "city", "region", "district"),
+    get("country") && country(get("country")),
+    get("phone"),
+    get("taxId") && `Tax ID: ${get("taxId")}`,
+  ].filter(Boolean)
+}

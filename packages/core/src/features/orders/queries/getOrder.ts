@@ -2,6 +2,7 @@ import { orders } from "@openmers/db"
 import { sql } from "drizzle-orm"
 import { type Platform, sqlStatement } from "../../../platform"
 import { allowAllScope, type CompiledScope, withScope } from "../../auth"
+import { jsonRecord } from "./jsonRecord"
 import { returnableQuantitySql } from "./returnableSql"
 
 export type OrderLineView = {
@@ -71,18 +72,6 @@ export type GetOrderInput = {
   scope?: CompiledScope
 }
 
-const json = (v: unknown): Record<string, unknown> | null => {
-  if (typeof v !== "string") return null
-  try {
-    const parsed: unknown = JSON.parse(v)
-    return parsed && typeof parsed === "object" && !Array.isArray(parsed)
-      ? (parsed as Record<string, unknown>)
-      : null
-  } catch {
-    return null
-  }
-}
-
 /**
  * Order detail in one `batch` (order, lines, payments). Every query carries the same channel (and
  * customer) filter, so an order outside it is `null`, never a partial read.
@@ -142,7 +131,7 @@ export async function getOrder(
         : { publicId: String(o.company_public_id), name: String(o.company_name) },
     paymentTermsDays: o.payment_terms_days == null ? null : Number(o.payment_terms_days),
     lang: String(o.lang),
-    shippingAddress: json(o.shipping_address),
+    shippingAddress: jsonRecord(o.shipping_address),
     lines: lines.map((l) => ({
       publicId: String(l.public_id),
       name: String(l.name),
@@ -151,7 +140,7 @@ export async function getOrder(
       returnableQuantity: Number(l.returnable),
       unitPriceNet: Number(l.unit_price_net),
       unitPriceGross: Number(l.unit_price_gross),
-      personalization: json(l.personalization),
+      personalization: jsonRecord(l.personalization),
     })),
     payments: payments.map((r) => ({
       publicId: String(r.public_id),

@@ -1,9 +1,15 @@
 import type { ComponentProps } from "react"
 import { cn } from "../../utils/cn"
 
+/** Scrolls sideways in its own box (the data table has one already and uses a plain `<table>`). */
 export function Table({ className, ...rest }: ComponentProps<"table">) {
   return (
-    <table className={cn("txt-compact-small w-full text-muted-foreground", className)} {...rest} />
+    <div className="w-full overflow-x-auto">
+      <table
+        className={cn("txt-compact-small w-full text-muted-foreground", className)}
+        {...rest}
+      />
+    </div>
   )
 }
 

@@ -75,6 +75,7 @@ export {
   ORDER_PAGE_MAX,
   type OrderSummary,
 } from "./queries/listOrders"
+export { type OrderBuyer, orderBuyer } from "./queries/orderBuyer"
 export {
   type OrderVariantSearchItem,
   type SearchOrderVariantsInput,

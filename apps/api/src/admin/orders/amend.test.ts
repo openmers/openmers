@@ -106,10 +106,7 @@ describe("admin order amendment apply", () => {
     const a = await admin(h)
     h.clock.now = NOW + 1_000
     const unpaid = await a.call("admin/orders/transition", { id: completed.id, to: "completed" })
-    expect([unpaid.status, unpaid.json.message]).toEqual([
-      409,
-      "order cannot be completed: it is not fully paid",
-    ])
+    expect([unpaid.status, unpaid.json.message]).toEqual([409, "The order is not fully paid yet."])
     h.run(
       "UPDATE payments SET state = 'settled' WHERE order_id = (SELECT id FROM orders WHERE public_id = ?)",
       completed.id,

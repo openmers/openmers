@@ -1,7 +1,10 @@
 import { useStore } from "@nanostores/react"
 import { Outlet, useSearch } from "@tanstack/react-router"
+import { useState } from "react"
 import { $channel } from "../../lib/channel"
 import { AdminModeSwitch } from "./AdminModeSwitch"
+import { GlobalSearch } from "./GlobalSearch"
+import { MobileNav } from "./MobileNav"
 import { PageContainer } from "./PageContainer"
 import { PageHeader } from "./PageHeader"
 import { SettingsNav, Sidebar, useInSettings } from "./Sidebar"
@@ -14,14 +17,16 @@ export function AppShell() {
   const embedded = useSearch({ from: "/_app" }).embedded === 1
   useHostBridge(embedded)
   const inSettings = useInSettings()
+  const [searchOpen, setSearchOpen] = useState(false)
+  const openSearch = () => setSearchOpen(true)
   return (
-    <div className="flex h-screen overflow-hidden bg-nav">
-      <Sidebar />
-      {inSettings ? <SettingsNav /> : null}
-      <div className="my-1 mr-1 flex min-w-0 flex-1 overflow-hidden rounded-2xl bg-card">
+    <div className="isolate flex h-dvh overflow-hidden bg-nav">
+      <Sidebar className="max-md:hidden" onSearch={openSearch} />
+      {inSettings ? <SettingsNav className="max-md:hidden" /> : null}
+      <div className="flex min-w-0 flex-1 overflow-hidden bg-card md:my-1 md:mr-1 md:rounded-2xl">
         <main key={channel} className="min-w-0 flex-1 overflow-y-auto">
-          <PageHeader embedded={embedded} />
-          <div className="p-6">
+          <PageHeader embedded={embedded} menu={<MobileNav onSearch={openSearch} />} />
+          <div className="p-2 pb-20 md:p-6">
             {inSettings ? (
               <PageContainer>
                 <Outlet />
@@ -34,6 +39,7 @@ export function AppShell() {
           </div>
         </main>
       </div>
+      <GlobalSearch open={searchOpen} onOpenChange={setSearchOpen} />
       <AdminModeSwitch mode="plain" embedded={embedded} />
     </div>
   )

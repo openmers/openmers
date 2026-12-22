@@ -68,7 +68,7 @@ export function HostShell({ sessionId }: { sessionId?: string }) {
   )
 
   return (
-    <div className="flex h-screen flex-col bg-background">
+    <div className="isolate flex h-dvh flex-col bg-background">
       <HostTopBar />
       <ResizableSplit
         className="flex-1"

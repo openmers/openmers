@@ -37,11 +37,11 @@ export function orderCompletion(input: {
 }): OrderCompletion {
   const completeBlockedReason =
     input.state !== "placed"
-      ? "order cannot be completed: it is not open"
+      ? "The order is not open."
       : !input.fullyPaid
-        ? "order cannot be completed: it is not fully paid"
+        ? "The order is not fully paid yet."
         : input.leftToShip
-          ? "order cannot be completed: some items have not been shipped yet"
+          ? "Some items have not been shipped yet."
           : null
   return { canComplete: completeBlockedReason === null, completeBlockedReason }
 }

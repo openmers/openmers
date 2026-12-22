@@ -53,7 +53,9 @@ export function DataTableToolbar({
 }) {
   return (
     <div className="flex flex-col [&>*+*]:border-t">
-      <div className={cn("flex items-center px-6 py-4", className)}>{children}</div>
+      <div className={cn("flex flex-wrap items-center gap-y-2 px-6 py-4", className)}>
+        {children}
+      </div>
       <DataTableFilterBar
         clearAllFiltersLabel={translations?.clearAll}
         alwaysShow={alwaysShowFilterBar}

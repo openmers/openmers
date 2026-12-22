@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { cn } from "../../utils/cn"
 import { Skeleton } from "../skeleton/Skeleton"
-import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "../table/Table"
+import { TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "../table/Table"
 import { useDataTableContext } from "./context"
 import { DataTableEmptyStateDisplay } from "./DataTable"
 import { DataTableActionCell } from "./DataTableActionCell"
@@ -61,7 +61,7 @@ export function DataTableTable({ emptyState }: { emptyState?: DataTableEmptyStat
           onScroll={(event) => setShowStickyBorder(event.currentTarget.scrollLeft > 0)}
           className="min-h-0 w-full flex-1 overflow-auto overscroll-auto border-y"
         >
-          <Table className="relative isolate w-full">
+          <table className="txt-compact-small relative isolate w-full text-muted-foreground">
             <TableHeader className="sticky inset-x-0 top-0 z-[1] w-full border-b-0 border-t-0 shadow-[0_1px_1px_0] shadow-border transform-gpu">
               {instance.getHeaderGroups().map((headerGroup) => (
                 <TableRow
@@ -93,7 +93,7 @@ export function DataTableTable({ emptyState }: { emptyState?: DataTableEmptyStat
                 />
               ))}
             </TableBody>
-          </Table>
+          </table>
         </div>
       ) : null}
       <DataTableEmptyStateDisplay state={instance.emptyState} props={emptyState} />

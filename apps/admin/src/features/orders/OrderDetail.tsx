@@ -28,6 +28,7 @@ import { FulfillmentPanel } from "./FulfillmentPanel"
 import { MethodMismatchAlert } from "./MethodMismatches"
 import { NotesSection } from "./NotesSection"
 import { OrderActions } from "./OrderActions"
+import { OrderBuyerCard } from "./OrderBuyerCard"
 import { OrderSteps } from "./OrderSteps"
 import { OrderTags } from "./OrderTags"
 import { PaymentsPanel } from "./PaymentsPanel"
@@ -158,6 +159,7 @@ export function OrderDetail({ id }: { id: string }) {
         }
         aside={
           <>
+            {order.buyer ? <OrderBuyerCard buyer={order.buyer} /> : null}
             <OrderTags id={order.id} tags={order.tags} />
             <NotesSection orderId={order.id} />
           </>

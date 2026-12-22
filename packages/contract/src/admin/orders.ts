@@ -55,7 +55,8 @@ export const adminOrdersGet = adminProcedure("orders:read")
   .meta(
     agentTool({
       risk: "read",
-      summary: "Read one order with its lines, payments and payment method mismatch warnings.",
+      summary:
+        "Read one order with its customer, addresses, lines, payments and payment method mismatch warnings.",
     }),
   )
   .input(z.object({ id }))
