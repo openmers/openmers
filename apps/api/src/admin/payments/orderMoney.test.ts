@@ -85,6 +85,24 @@ describe("admin payments: money outside a provider", () => {
     expect((await card.a.call("admin/payments/markPaid", { order: card.order() })).status).toBe(409)
   })
 
+  it("answers not found for an order of another channel and writes nothing", async () => {
+    const s = await placed("cod", { credit: true })
+    s.h.run(
+      `INSERT INTO channels (public_id, code, default_currency, currencies, default_lang, langs,
+         created_at, updated_at) VALUES ('chn_b', 'b', 'USD', '["USD"]', 'en', '["en"]', 1, 1)`,
+    )
+    s.h.run("UPDATE orders SET channel_id = (SELECT id FROM channels WHERE code = 'b')")
+    const paid = await s.a.call("admin/payments/markPaid", { order: s.order() })
+    const credit = await s.a.call("admin/payments/refundCredit", {
+      order: s.order(),
+      amount: 100,
+      idempotencyKey: "other-channel-1",
+    })
+    expect([paid.status, credit.status]).toEqual([404, 404])
+    expect(s.h.one<number>("SELECT count(*) FROM payments")).toBe(0)
+    expect(s.h.one<number>("SELECT sum(amount) FROM store_credit_entries")).toBe(0)
+  })
+
   it("returns spent store credit in parts, never more than was spent, once per key", async () => {
     const s = await placed("cod", { credit: true })
     expect(await s.view()).toMatchObject({

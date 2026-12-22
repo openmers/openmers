@@ -78,6 +78,31 @@ describeOnTargets("reconcileJob provider errors", (getDb) => {
     )
   })
 
+  it("ignores an answer about another reservation and a method that cannot be asked", async () => {
+    const { ctx, payments, reservation, one } = setup(getDb())
+    reservation("rsv_a")
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    const asking = (handler: unknown) => ({
+      all: () => payments.all().map((method) => ({ ...method, handler }) as PaymentMethod),
+    })
+    const other = asking({
+      fetchStatus: async () => ({
+        kind: "paid",
+        reservationPublicId: "rsv_b",
+        amount: 1000,
+        currency: "USD",
+        providerReference: "ext_2",
+      }),
+    })
+    expect(await reconcileJob(ctx, { payments: other })).toMatchObject({ checked: 1, changed: 0 })
+    expect(await reconcileJob(ctx, { payments: asking({}) })).toMatchObject({ checked: 0 })
+    expect(warn).not.toHaveBeenCalled()
+    expect(one("SELECT count(*) FROM payments")).toBe(1)
+    expect(one("SELECT status FROM checkout_reservations WHERE public_id = 'rsv_a'")).toBe(
+      "payment_pending",
+    )
+  })
+
   it("reports a failed refund lookup and leaves the refund unknown", async () => {
     const { ctx, payments, timeoutRefund, one } = setup(getDb())
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
