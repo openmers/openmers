@@ -52,6 +52,11 @@ describeOnTargets("checkout: what is not reserved", (getDb) => {
         },
       }),
     ],
+    [
+      "a company order without a signed-in customer",
+      "order has no customer for the company",
+      (i) => ({ ...i, companyId: 1 }),
+    ],
   ])("refuses %s", async (_name, message, change) => {
     const { input, reserve } = await prepared()
     await expect(reserve(change(input))).rejects.toMatchObject({ message })

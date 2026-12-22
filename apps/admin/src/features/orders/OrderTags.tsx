@@ -78,6 +78,7 @@ export function OrderTags({ id, tags = [] }: { id: string; tags?: string[] }) {
             <Button
               type="button"
               size="small"
+              className="shrink-0"
               disabled={add.isPending || draft.trim().length === 0}
               onClick={() => add.mutate()}
             >

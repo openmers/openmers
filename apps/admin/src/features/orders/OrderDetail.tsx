@@ -48,8 +48,10 @@ export function OrderDetail({ id }: { id: string }) {
     ["Subtotal", order.totalGross - order.shippingTotal],
     ["Shipping", order.shippingTotal],
     ["Total", order.totalGross],
-    ["Includes tax", order.taxTotal],
-    ["Discount already applied", order.discountTotal],
+    ...(order.taxTotal ? [["Includes tax", order.taxTotal] satisfies [string, number]] : []),
+    ...(order.discountTotal
+      ? [["Discount already applied", order.discountTotal] satisfies [string, number]]
+      : []),
   ]
 
   return (
@@ -91,7 +93,7 @@ export function OrderDetail({ id }: { id: string }) {
       <PageColumns
         main={
           <>
-            <Container>
+            <Container className="flex flex-col items-start gap-4">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -130,6 +132,7 @@ export function OrderDetail({ id }: { id: string }) {
                   ))}
                 </TableBody>
               </Table>
+              <EditItemsPanel order={order} />
             </Container>
             <Container className="flex flex-col gap-1">
               <Heading level="h3">Summary</Heading>
@@ -149,7 +152,6 @@ export function OrderDetail({ id }: { id: string }) {
               </dl>
             </Container>
             <PaymentsPanel order={order} />
-            <EditItemsPanel order={order} />
             <DocumentsSection orderId={order.id} />
             <DownloadsSection orderId={order.id} />
             <FulfillmentPanel orderId={order.id} lines={order.lines} />

@@ -2,6 +2,7 @@
 import { checkoutStep } from "../../../lib/checkoutStep"
 import type { CheckoutProps } from "../../../lib/checkoutView"
 import { loadLegalPages } from "../../../lib/legalPages"
+import { buildPath } from "../../../lib/routes"
 import { savedAddressLines } from "../../../lib/savedAddress"
 import PersonalizationLines from "../components/PersonalizationLines.astro"
 import Layout from "../Layout.astro"
@@ -64,6 +65,12 @@ const [termsBefore, termsAfter] = t("I agree to the {terms}.").split("{terms}")
             {t("Your order number is {number}.", { number: orderNumber ?? "" })}
           </p>
         )}
+        <a
+          href={buildPath({ lang }, defaultLang)}
+          class="mt-6 inline-block text-fg-interactive hover:text-fg-interactive-hover"
+        >
+          {t("Continue shopping")}
+        </a>
       </div>
     ) : state === "pending" && instructions ? (
       <CheckoutInstructions instructions={instructions} />

@@ -1,5 +1,6 @@
 ---
 import type { CheckoutReturnProps } from "../../../lib/checkoutView"
+import { buildPath } from "../../../lib/routes"
 import Layout from "../Layout.astro"
 
 type Props = CheckoutReturnProps
@@ -41,7 +42,7 @@ const reloadPath = `${returnPath}?reservation=${encodeURIComponent(reservation)}
           </p>
         )}
         <a
-          href={cartPath}
+          href={buildPath({ lang }, defaultLang)}
           class="mt-6 inline-block text-fg-interactive hover:text-fg-interactive-hover"
         >
           {t("Continue shopping")}
