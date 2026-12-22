@@ -27,7 +27,7 @@ export function FrameToolbar({ label, path, onGo, onReload, onBack, openHref, ch
   }
 
   return (
-    <div className="flex items-center gap-2 border-b px-3 py-2">
+    <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2">
       {onBack && (
         <Button type="button" size="small" variant="transparent" onClick={onBack}>
           <ArrowLeft aria-hidden className="size-4" />
@@ -38,7 +38,7 @@ export function FrameToolbar({ label, path, onGo, onReload, onBack, openHref, ch
         <RotateCw aria-hidden className="size-4" />
         Reload
       </Button>
-      <form onSubmit={submit} className="min-w-0 flex-1">
+      <form onSubmit={submit} className="min-w-0 flex-1 max-md:order-last max-md:basis-full">
         <Input
           aria-label={label}
           size="small"

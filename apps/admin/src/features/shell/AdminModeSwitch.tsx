@@ -1,4 +1,4 @@
-import { Button } from "@openmers/ui"
+import { Button, cn } from "@openmers/ui"
 import { useNavigate } from "@tanstack/react-router"
 import { type AdminMode, setAdminMode } from "../../lib/adminMode"
 
@@ -24,7 +24,11 @@ export function AdminModeSwitch({
       type="button"
       size="small"
       variant="secondary"
-      className="fixed right-4 bottom-4 z-50 rounded-full shadow-elevation-card-rest"
+      className={cn(
+        "fixed right-4 bottom-4 z-50 rounded-full shadow-elevation-card-rest",
+        // on a phone the chat's Send button sits in that corner
+        mode === "agent" && "max-md:bottom-32",
+      )}
       onClick={toggle}
     >
       {mode === "plain" ? "Agent" : "Admin"}

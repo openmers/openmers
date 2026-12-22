@@ -6,8 +6,8 @@ import { toApiError } from "../../lib/apiError"
 import { $channel } from "../../lib/channel"
 import { usePermissions } from "../../lib/permissions"
 
-/** Picks the channel sent as `x-openmers-channel`; every cached query is refetched for the new channel. */
-export function ChannelSelector({ hideSingle = false }: { hideSingle?: boolean }) {
+/** Picks the channel sent as `x-openmers-channel`; every cached query is refetched for the new channel. A shop with one channel has nothing to pick. */
+export function ChannelSelector() {
   const channel = useStore($channel)
   const queryClient = useQueryClient()
   const { can } = usePermissions()
@@ -22,7 +22,7 @@ export function ChannelSelector({ hideSingle = false }: { hideSingle?: boolean }
     void queryClient.invalidateQueries()
   }
 
-  if (hideSingle && !query.error && channels.length < 2) return null
+  if (!query.error && channels.length < 2) return null
   const error = query.error ? toApiError(query.error).message : null
 
   return (

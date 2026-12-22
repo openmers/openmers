@@ -90,6 +90,7 @@ export function StoreTab({ onElement }: { onElement?: (element: StoreElement) =>
             size="small"
             variant={device === item ? "secondary" : "transparent"}
             aria-pressed={device === item}
+            className="max-md:hidden"
             onClick={() => setDevice(item)}
           >
             {item === "desktop" ? "Desktop" : "Mobile"}

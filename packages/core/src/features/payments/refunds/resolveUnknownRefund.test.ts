@@ -47,15 +47,20 @@ function setup(db: Database.Database) {
       args: {},
     })
   // provider reporting `total`; `during` runs between the payment read and the write
-  const resolve = async (total: number, during?: () => Promise<unknown>, at = LATER) => {
+  const resolve = async (
+    total: number,
+    during?: () => Promise<unknown>,
+    at = LATER,
+    currency = "USD",
+  ) => {
     const [refund] = await listUnknownRefunds(ctx.platform)
     if (!refund) throw new Error("no unknown refund")
     const handler = {
       fetchStatus: async () => {
         await during?.()
         return total === 0
-          ? { kind: "paid", reference: "ext_1", amount: 4000, currency: "USD", captured: true }
-          : { kind: "refundSync", reference: "ext_1", refundedAmount: total, currency: "USD" }
+          ? { kind: "paid", reference: "ext_1", amount: 4000, currency, captured: true }
+          : { kind: "refundSync", reference: "ext_1", refundedAmount: total, currency }
       },
     } as unknown as PaymentHandler
     return resolveUnknownRefund({ ...ctx, now: at }, { refund, handler, args: {} })
@@ -78,6 +83,14 @@ describeOnTargets("resolveUnknownRefund", (getDb) => {
     // the timed-out call may still be running at the provider
     expect(await resolve(0, undefined, NOW + 60_000)).toBe("unresolved")
     expect(await resolve(0)).toBe("failed")
+    expect(total()).toBe(0)
+  })
+
+  it("decides nothing on an answer in another currency", async () => {
+    const { timeout, resolve, total } = setup(getDb())
+    await timeout(1000, "k1")
+    expect(await resolve(1000, undefined, LATER, "EUR")).toBe("unresolved")
+    expect(await resolve(0, undefined, LATER, "EUR")).toBe("unresolved")
     expect(total()).toBe(0)
   })
 

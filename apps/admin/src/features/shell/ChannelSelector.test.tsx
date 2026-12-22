@@ -44,11 +44,12 @@ describe("ChannelSelector", () => {
     expect(api.callsTo("admin.channels.list").length).toBeGreaterThan(1)
   })
 
-  it("stays disabled without channels:read and does not call the list", async () => {
+  it("is absent without channels:read and does not call the list", async () => {
     const api = mockApi({ "admin.me": me(["products:read"]) })
     renderApp("/")
 
-    expect(await screen.findByRole("combobox", { name: "Channel" })).toBeDisabled()
+    await screen.findByRole("button", { name: "User menu" })
+    expect(screen.queryByRole("combobox", { name: "Channel" })).not.toBeInTheDocument()
     expect(api.callsTo("admin.channels.list")).toHaveLength(0)
   })
 
