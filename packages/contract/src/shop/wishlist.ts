@@ -13,6 +13,9 @@ export const shopWishlistItem = z.object({
   productId: z.string(),
   variantId: z.string().nullable(),
   createdAt: z.number().int(),
+  name: z.string(),
+  /** Product page; `null` once the product left the shop. */
+  slug: z.string().nullable(),
 })
 
 export const shopWishlist = {

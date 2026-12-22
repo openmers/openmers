@@ -218,7 +218,7 @@ export async function handleAccountPage(
 
   try {
     const data = await api.account.me()
-    const favourites = await loadFavourites(api)
+    const favourites = await loadFavourites(api, { lang, defaultLang })
     const { credit, creditHistory } = await loadAccountCredit(api, lang)
     const marketingEmail = await loadMarketingConsent(api)
     copyResponseCookies(visitor, Astro.response.headers)

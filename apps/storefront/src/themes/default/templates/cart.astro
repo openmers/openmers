@@ -78,7 +78,7 @@ const empty = !cart || cart.lines.length === 0
         </a>
       </div>
     ) : (
-      <div class="grid gap-10 lg:grid-cols-[1fr_20rem]">
+      <div class="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_20rem]">
         <div class="flex flex-col gap-6">
           <ul class="divide-y divide-border rounded-lg border border-border">
             {cart.lines.map((line, index) => (
@@ -137,8 +137,8 @@ const empty = !cart || cart.lines.length === 0
                     <input type="hidden" name="lineKey" value={line.lineKey} />
                     <button
                       type="submit"
-                      aria-label={`Remove ${line.name || line.variant}`}
-                      class="text-sm text-fg-error hover:underline"
+                      aria-label={`${t("Remove")}: ${line.name || line.variant}`}
+                      class="py-1 text-sm text-fg-error hover:underline"
                     >
                       {t("Remove")}
                     </button>

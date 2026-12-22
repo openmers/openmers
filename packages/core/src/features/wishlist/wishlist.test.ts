@@ -42,7 +42,7 @@ describeOnTargets("wishlist core", (getDb) => {
     expect(await getWishlistSettings(s.platform.db)).toEqual({ enabled: false })
     const productId = s.products[0]?.publicId as string
     for (const call of [
-      () => listWishlist(s.platform, s.owner),
+      () => listWishlist(s.platform, { ...s.owner, lang: "en" }),
       () => addToWishlist(s.platform, s.owner, { productId }, NOW),
       () => removeFromWishlist(s.platform, s.owner, { productId }),
     ]) {
@@ -76,13 +76,26 @@ describeOnTargets("wishlist core", (getDb) => {
       { productId: a.publicId, variantId: v.publicId },
       NOW + 3,
     )
-    expect(await listWishlist(s.platform, s.owner)).toEqual([
+    s.conn
+      .prepare(
+        "INSERT INTO product_view (channel_id, lang, slug, product_id, data) VALUES (?, 'en', 'my-lamp', ?, '{}')",
+      )
+      .run(s.owner.channelId, b.id)
+    const [, onSale] = await listWishlist(s.platform, { ...s.owner, lang: "en" })
+    expect(onSale).toMatchObject({ slug: "my-lamp", name: expect.any(String) })
+    expect(await listWishlist(s.platform, { ...s.owner, lang: "en" })).toMatchObject([
       { productId: a.publicId, variantId: v.publicId, createdAt: NOW + 3 },
       { productId: b.publicId, variantId: null, createdAt: NOW + 2 },
       { productId: a.publicId, variantId: null, createdAt: NOW },
     ])
     expect(
-      (await listWishlist(s.platform, { ...s.owner, customerId: s.owner.customerId + 999 })).length,
+      (
+        await listWishlist(s.platform, {
+          ...s.owner,
+          lang: "en",
+          customerId: s.owner.customerId + 999,
+        })
+      ).length,
     ).toBe(0)
     await expect(
       addToWishlist(s.platform, s.owner, { productId: "prod_missing" }, NOW),
@@ -105,7 +118,7 @@ describeOnTargets("wishlist core", (getDb) => {
     expect(await removeFromWishlist(s.platform, s.owner, { productId: a.publicId })).toEqual({
       removed: false,
     })
-    expect(await listWishlist(s.platform, s.owner)).toHaveLength(2)
+    expect(await listWishlist(s.platform, { ...s.owner, lang: "en" })).toHaveLength(2)
   })
 
   it("caps the list at 200; re-adding an existing row is still a no-op", async () => {

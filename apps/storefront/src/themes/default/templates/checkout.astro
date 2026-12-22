@@ -60,7 +60,7 @@ const [termsBefore, termsAfter] = t("I agree to the {terms}.").split("{terms}")
     state === "pending" && instructions ? (
       <CheckoutInstructions instructions={instructions} emailed={emailed} />
     ) : checkout ? (
-      <div class="grid gap-10 lg:grid-cols-[1fr_20rem]">
+      <div class="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_20rem]">
         <div class="flex flex-col gap-8">
           {step === "address" ? (
           <CheckoutAddress

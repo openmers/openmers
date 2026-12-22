@@ -5,6 +5,7 @@ import type { ShopClient } from "./api"
 import { loadFavourites, loadWishlistToggle, runWishlistAction } from "./wishlist"
 
 const PRODUCT = "/en/products/lamp"
+const SHOP = { lang: "tr", defaultLang: "en" }
 const CONTEXT = { productPath: PRODUCT, signInPath: "/account/sign-in" }
 
 function form(entries: Record<string, string>): FormData {
@@ -133,16 +134,27 @@ describe("loadFavourites", () => {
   it("hides the list when the app is off or the visitor is signed out", async () => {
     const { client, wishlist } = fakeClient()
     wishlist.list.mockRejectedValueOnce(new RpcError("APP_DISABLED"))
-    expect(await loadFavourites(client)).toBeNull()
+    expect(await loadFavourites(client, SHOP)).toBeNull()
     wishlist.list.mockRejectedValueOnce(new RpcError("UNAUTHENTICATED"))
-    expect(await loadFavourites(client)).toBeNull()
+    expect(await loadFavourites(client, SHOP)).toBeNull()
   })
 
   it("maps the shop rows to the account model", async () => {
     const { client, wishlist } = fakeClient()
     wishlist.list.mockResolvedValueOnce({
-      items: [{ productId: "prd_1", variantId: null, createdAt: 3 }],
+      items: [
+        { productId: "prd_1", variantId: "var_1", createdAt: 3, name: "Lamba", slug: "lamba" },
+        { productId: "prd_2", variantId: null, createdAt: 2, name: "Eski", slug: null },
+      ],
     })
-    expect(await loadFavourites(client)).toEqual([{ productId: "prd_1", variantId: null }])
+    expect(await loadFavourites(client, SHOP)).toEqual([
+      {
+        productId: "prd_1",
+        variantId: "var_1",
+        name: "Lamba",
+        href: "/tr/urunler/lamba?variant=var_1",
+      },
+      { productId: "prd_2", variantId: null, name: "Eski", href: null },
+    ])
   })
 })

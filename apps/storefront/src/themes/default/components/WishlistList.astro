@@ -16,17 +16,18 @@ const { t } = Astro.locals
       <ul class="mt-3 flex flex-col divide-y divide-border">
         {favourites.map((item) => (
           <li class="flex items-center justify-between gap-4 py-2 text-sm">
-            <span>
-              {item.productId}
-              {item.variantId ? ` · ${item.variantId}` : ""}
-            </span>
+            {item.href ? (
+              <a href={item.href} class="hover:underline">{item.name}</a>
+            ) : (
+              <span class="text-muted-foreground">{item.name}</span>
+            )}
             <form method="post" action={actionPath}>
               <input type="hidden" name="action" value="removeFavourite" />
               <input type="hidden" name="productId" value={item.productId} />
               {item.variantId && <input type="hidden" name="variantId" value={item.variantId} />}
               <button
                 type="submit"
-                aria-label={`Remove ${item.productId}`}
+                aria-label={`${t("Remove")}: ${item.name}`}
                 class="text-fg-interactive hover:text-fg-interactive-hover"
               >
                 {t("Remove")}

@@ -2,6 +2,7 @@ import {
   productChannels,
   products,
   productVariants,
+  productView,
   variantChannels,
   wishlistItems,
 } from "@openmers/db"
@@ -34,7 +35,14 @@ export class WishlistError extends DomainError<WishlistErrorCode> {
 /** The signed-in customer's list in one channel; the caller resolves both ids from the session. */
 export type WishlistOwner = { customerId: number; channelId: number }
 export type WishlistItemRef = { productId: string; variantId?: string | null }
-export type WishlistItem = { productId: string; variantId: string | null; createdAt: number }
+export type WishlistItem = {
+  productId: string
+  variantId: string | null
+  createdAt: number
+  name: string
+  /** Product page in the shop's `lang`; `null` once the product left the shop. */
+  slug: string | null
+}
 
 /** A disabled app reads as missing, like any other unknown endpoint. */
 export async function assertWishlistEnabled(db: Db): Promise<void> {
@@ -86,7 +94,7 @@ async function resolveRef(db: Db, channelId: number, ref: WishlistItemRef) {
 
 export async function listWishlist(
   platform: Pick<Platform, "db">,
-  owner: WishlistOwner,
+  owner: WishlistOwner & { lang: string },
 ): Promise<WishlistItem[]> {
   await assertWishlistEnabled(platform.db)
   return platform.db
@@ -94,9 +102,21 @@ export async function listWishlist(
       productId: products.publicId,
       variantId: productVariants.publicId,
       createdAt: wishlistItems.createdAt,
+      name: sql<string>`coalesce((SELECT t."name" FROM "product_translations" t
+        WHERE t."product_id" = ${products.id} AND t."channel_id" IS NULL
+        ORDER BY t."lang" = ${owner.lang} DESC, t."id" LIMIT 1), ${products.publicId})`,
+      slug: productView.slug,
     })
     .from(wishlistItems)
     .innerJoin(products, eq(products.id, wishlistItems.productId))
+    .leftJoin(
+      productView,
+      and(
+        eq(productView.productId, products.id),
+        eq(productView.channelId, owner.channelId),
+        eq(productView.lang, owner.lang),
+      ),
+    )
     .leftJoin(productVariants, eq(productVariants.id, wishlistItems.variantId))
     .where(
       and(

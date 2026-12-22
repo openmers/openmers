@@ -65,7 +65,14 @@ describe("shop wishlist", () => {
 
     expect((await a.call("shop/wishlist/remove", { productId })).json).toEqual({ removed: true })
     expect((await a.call("shop/wishlist/list", {})).json.items).toEqual([
-      { productId, variantId: h.variant, createdAt: expect.any(Number) },
+      {
+        productId,
+        variantId: h.variant,
+        createdAt: expect.any(Number),
+        name: expect.any(String),
+        // the harness builds no catalog index, so nothing is on sale as a page
+        slug: null,
+      },
     ])
     expect((await h.client().call("shop/wishlist/list", {})).status).toBe(401)
     expect((await a.call("shop/wishlist/add", { productId: "prod_missing" })).status).toBe(404)

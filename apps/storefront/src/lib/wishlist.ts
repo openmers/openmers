@@ -9,7 +9,12 @@ import { copyResponseCookies, type VisitorContext, visitorFrom } from "./visitor
 // product-level favourite, the account overview removes any saved row. Both actions are plain
 // form POSTs; the middleware enforces the same origin check as the cart.
 
-export type FavouriteModel = { productId: string; variantId: string | null }
+export type FavouriteModel = {
+  productId: string
+  variantId: string | null
+  name: string
+  href: string | null
+}
 export type WishlistToggleModel = { favourited: boolean; signedIn: boolean }
 
 const DISABLED = "APP_DISABLED"
@@ -21,10 +26,20 @@ function isCode(error: unknown, code: string): boolean {
 }
 
 /** `null` when the app is off (or the visitor is signed out); the page then renders no list. */
-export async function loadFavourites(api: ShopClient): Promise<FavouriteModel[] | null> {
+export async function loadFavourites(
+  api: ShopClient,
+  { lang, defaultLang }: { lang: string; defaultLang: string },
+): Promise<FavouriteModel[] | null> {
   try {
     const { items } = await api.wishlist.list()
-    return items.map(({ productId, variantId }) => ({ productId, variantId }))
+    return items.map(({ productId, variantId, name, slug }) => ({
+      productId,
+      variantId,
+      name,
+      href: slug
+        ? `${buildPath({ lang, section: "products", slug }, defaultLang)}${variantId ? `?variant=${encodeURIComponent(variantId)}` : ""}`
+        : null,
+    }))
   } catch (error) {
     if (isCode(error, DISABLED) || isCode(error, UNAUTHENTICATED)) return null
     throw error

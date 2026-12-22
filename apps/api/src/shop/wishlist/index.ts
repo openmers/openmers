@@ -28,7 +28,8 @@ export const wishlistRoutes = new Hono<RpcEnv>()
   })
   .post("/list", async (c) => {
     const context = c.var.rpc
-    return c.json({ items: await listWishlist(context.platform, ownerOf(context)) }, 200)
+    const owner = { ...ownerOf(context), lang: context.ctx.lang }
+    return c.json({ items: await listWishlist(context.platform, owner) }, 200)
   })
   .post("/add", shopInput(shape.add), async (c) => {
     const context = c.var.rpc
