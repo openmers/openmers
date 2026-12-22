@@ -100,13 +100,18 @@ describe("cartView", () => {
     const view = await cartView(
       ctx,
       {
-        config: { shippingMethods: [], payments: { forChannel: () => [] } },
+        config: {
+          shippingMethods: [{ id: 5, publicId: "shp_5", zoneId: 1, channelIds: [1] }],
+          payments: { forChannel: () => [] },
+          tax: { zones: [{ id: 1, members: [{ country: "TR", region: null }] }] },
+        },
         data: cart,
         totals,
       } as unknown as LoadedCart,
       1,
       "en",
     )
+    expect(view.cart?.deliveryCountries).toEqual(["TR"])
     const t = view.cart?.totals
     if (!t) throw new Error("no totals")
     expect(t.discount).toBeGreaterThan(100)

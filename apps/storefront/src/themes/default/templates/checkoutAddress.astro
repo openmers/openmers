@@ -16,6 +16,7 @@ type Props = {
   errors?: Record<string, string>
   saved: SavedAddressOption[]
   signInPath: string | null
+  deliveryCountries: string[] | null
 }
 const {
   checkoutPath,
@@ -28,6 +29,7 @@ const {
   errors = {},
   saved,
   signInPath,
+  deliveryCountries,
 } = Astro.props
 const { t } = Astro.locals
 
@@ -40,8 +42,8 @@ const allFields: {
   maxLength?: number
   pattern?: string
 }[] = [
-  { name: "firstName", label: "First name", autocomplete: "given-name" },
-  { name: "lastName", label: "Last name", autocomplete: "family-name" },
+  { name: "firstName", label: "First name", autocomplete: "given-name", required: true },
+  { name: "lastName", label: "Last name", autocomplete: "family-name", required: true },
   { name: "company", label: "Company", autocomplete: "organization" },
   { name: "addressLine1", label: "Address", autocomplete: "address-line1", required: true },
   { name: "addressLine2", label: "Address line 2", autocomplete: "address-line2" },
@@ -157,6 +159,7 @@ const shippingFields = visibleFields
       value={address.country}
       lang={lang}
       required
+      only={deliveryCountries}
       selectClass={inputClass}
       error={errors.country}
     />

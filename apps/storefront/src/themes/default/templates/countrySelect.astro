@@ -9,12 +9,23 @@ type Props = {
   value: string
   lang: string
   required?: boolean
+  only?: readonly string[] | null
   selectClass: string
   error?: string
 }
-const { id, name, label, value, lang, required = false, selectClass, error } = Astro.props
+const {
+  id,
+  name,
+  label,
+  value,
+  lang,
+  required = false,
+  only = null,
+  selectClass,
+  error,
+} = Astro.props
 const { t } = Astro.locals
-const options = countryOptions(lang)
+const options = countryOptions(lang, only)
 const selected = value.trim().toUpperCase()
 ---
 

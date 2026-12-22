@@ -12,12 +12,15 @@ function safeLocale(lang: string): string {
   }
 }
 
-/** Country codes with names in the page language, sorted by localized name. */
-export function countryOptions(lang: string): CountryOption[] {
+/** Country codes (all, or only the given ones) named in the page language, sorted by that name. */
+export function countryOptions(
+  lang: string,
+  only: readonly string[] | null = null,
+): CountryOption[] {
   const locale = safeLocale(lang)
   const display = new Intl.DisplayNames([locale], { type: "region" })
   const collator = new Intl.Collator(locale)
-  return COUNTRY_CODES.map((code) => ({ code, name: display.of(code) ?? code })).sort((a, b) =>
-    collator.compare(a.name, b.name),
-  )
+  return (only ?? COUNTRY_CODES)
+    .map((code) => ({ code, name: display.of(code) ?? code }))
+    .sort((a, b) => collator.compare(a.name, b.name))
 }

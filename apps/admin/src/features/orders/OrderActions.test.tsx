@@ -67,6 +67,14 @@ describe("OrderActions", () => {
     expect(screen.queryByRole("button", { name: "Complete order" })).toBeNull()
   })
 
+  it("hides cancel once the order has a shipment", async () => {
+    mockApi(handlers({ fulfillmentStatus: "delivered" }))
+    renderApp("/orders/ord_1?embedded=1")
+
+    expect(await screen.findByRole("button", { name: "Complete order" })).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Cancel order" })).toBeNull()
+  })
+
   it("disables complete and shows the reason when the order cannot be completed", async () => {
     mockApi(
       handlers({

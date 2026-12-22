@@ -17,6 +17,10 @@ describe("countryOptions", () => {
     expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, "en")))
   })
 
+  it("offers only the given countries", () => {
+    expect(countryOptions("tr", ["TR", "DE"]).map((o) => o.name)).toEqual(["Almanya", "Türkiye"])
+  })
+
   it("falls back to English for an unsupported language tag", () => {
     const options = countryOptions("xx-not-a-region")
     expect(options.find((option) => option.code === "DE")?.name).toBe("Germany")

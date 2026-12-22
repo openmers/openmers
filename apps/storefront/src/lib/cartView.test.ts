@@ -60,6 +60,7 @@ describe("cartView helpers", () => {
           gross: null,
         },
       ],
+      deliveryCountries: null,
       shippingOptions: [],
       paymentMethods: [],
       totals: {

@@ -59,6 +59,8 @@ export type CheckoutModel = {
   billing: CheckoutAddressModel
   hasBillingAddress: boolean
   shippingOptions: CheckoutShippingModel[]
+  /** Countries the address form offers; `null` offers all. */
+  deliveryCountries: string[] | null
   paymentMethods: CheckoutPaymentModel[]
   /** Shown only when the signed-in customer has two or more company memberships. */
   companyOptions: CheckoutCompanyModel[]
@@ -194,6 +196,7 @@ export function toCheckoutModel(
       amountText: formatPrice(option.amount, data.currency, lang),
       selected: option.id === data.shippingMethod,
     })),
+    deliveryCountries: data.deliveryCountries,
     paymentMethods: data.paymentMethods.map((method) => ({
       code: method.code,
       name: method.name,

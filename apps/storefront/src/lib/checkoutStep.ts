@@ -7,15 +7,16 @@ export type CheckoutStep = "address" | "shipping" | "payment"
  * earlier is saved: sending it would drop what is typed in the others. `edit` reopens a saved step.
  */
 export function checkoutStep(
-  checkout: Pick<CheckoutModel, "email" | "address" | "shippingOptions">,
+  checkout: Pick<CheckoutModel, "email" | "address" | "shippingOptions" | "deliveryCountries">,
   addressErrors: Record<string, string>,
   edit: string | null = null,
 ): CheckoutStep {
-  const { email, address, shippingOptions } = checkout
+  const { email, address, shippingOptions, deliveryCountries } = checkout
   if (
     edit === "address" ||
     !email ||
     !address.addressLine1 ||
+    deliveryCountries?.includes(address.country.toUpperCase()) === false ||
     Object.keys(addressErrors).length > 0
   )
     return "address"

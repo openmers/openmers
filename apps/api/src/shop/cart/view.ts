@@ -1,4 +1,10 @@
-import { cartImageLinks, imageView, type Platform, variantCards } from "@openmers/core"
+import {
+  cartImageLinks,
+  deliveryCountries,
+  imageView,
+  type Platform,
+  variantCards,
+} from "@openmers/core"
 import type { LoadedCart } from "./current"
 
 /** Public cart shape (`shopCartView`): public ids only, amounts in minor units. */
@@ -59,6 +65,9 @@ export async function cartView(
         name: o.name,
         amount: o.amount,
       })),
+      deliveryCountries: totals.shipping.needsShipping
+        ? deliveryCountries(config.shippingMethods, channelId, config.tax.zones)
+        : null,
       paymentMethods: config.payments
         .forChannel(channelId)
         .map((m) => ({ code: m.code, name: m.name })),

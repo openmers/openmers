@@ -1,6 +1,7 @@
 export * from "./admin"
 export { BUILT_IN_CALCULATORS } from "./calculators"
 export type { Tier } from "./calculators/tiers"
+export { deliveryCountries } from "./eligibility/countries"
 export { pickupEligible, type StockAt } from "./eligibility/pickup"
 export { zoneEligible } from "./eligibility/zone"
 export { loadShippingMethods } from "./queries/loadShippingMethods"

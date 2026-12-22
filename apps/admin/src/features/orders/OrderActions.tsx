@@ -25,6 +25,7 @@ type OrderActionsProps = {
   order: {
     id: string
     state: string
+    fulfillmentStatus: string
     currency: string
     payments: Payment[]
     canComplete: boolean
@@ -97,7 +98,8 @@ export function OrderActions({ order }: OrderActionsProps) {
 
   if (!can("orders:write")) return null
   const isOpen = order.state === "placed"
-  const canCancel = isOpen
+  // The API refuses once a shipment exists; that shipment is cancelled first.
+  const canCancel = isOpen && order.fulfillmentStatus === "unfulfilled"
   const authorized = order.payments.filter((payment) => payment.state === "authorized")
   // Stays visible after the refetch hides the actions of the now cancelled order.
   const warning =

@@ -70,7 +70,7 @@ export function ShippingMethodForm({
               id="zoneId"
               label="Zone"
               value={values.zoneId}
-              placeholder="Select a zone"
+              placeholder="Everywhere"
               disabled={!canSave}
               optionalLabel="Everywhere"
               options={zones.map((zone) => ({ value: zone.id, label: zone.name }))}

@@ -53,6 +53,8 @@ export const shopCartView = z.object({
         }),
       ),
       shippingOptions: z.array(z.object({ id: z.string(), name: z.string(), amount: money })),
+      /** Countries the cart can be sent to; `null` when there is no limit or nothing to ship. */
+      deliveryCountries: z.array(z.string()).nullable(),
       paymentMethods: z.array(z.object({ code: z.string(), name: z.string() })),
       totals: z.object({
         /** `subtotal - discount + shipping + taxAdded = gross`: these rows always add up. */

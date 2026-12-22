@@ -93,6 +93,7 @@ describe("checkout address error re-render", () => {
         totals: { subtotal: 100, discount: 0, shipping: 0, tax: 0, gross: 100 },
         shippingAddress: null,
         billingAddress: null,
+        deliveryCountries: null,
         shippingOptions: [],
         paymentMethods: [],
         version: 1,

@@ -35,6 +35,7 @@ function cart(gross: number) {
       totals: { subtotal: gross, discount: 0, shipping: 0, tax: 0, gross },
       shippingAddress: null,
       billingAddress: null,
+      deliveryCountries: null,
       shippingOptions: [],
       paymentMethods: [{ code: "card", name: "Card" }],
       version: 1,

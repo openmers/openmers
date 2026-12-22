@@ -23,7 +23,8 @@ type Submit = { input: CreateInput; channelIds?: string[] }
 export function ShippingMethodCreate() {
   const navigate = useNavigate()
   const { can } = usePermissions()
-  const [values, setValues] = useState<ShippingFormValues>(emptyShipping)
+  const [entered, setValues] = useState<ShippingFormValues>(emptyShipping)
+  const [zoneChosen, setZoneChosen] = useState(false)
   const [errors, setErrors] = useState<FieldErrors>({})
   const canReadChannels = can("channels:read")
   const channels = useQuery({
@@ -32,6 +33,9 @@ export function ShippingMethodCreate() {
   })
   const channelOptions = canReadChannels ? channels.data : undefined
   const { loadFailed, ...options } = useShippingOptions()
+  // A new shop has one zone, its own country; shipping worldwide at a home fee must be a choice.
+  const onlyZone = options.zones?.length === 1 ? options.zones[0]?.id : undefined
+  const values = zoneChosen || !onlyZone ? entered : { ...entered, zoneId: onlyZone }
   const selection = useDefaultChannel({
     channels: channelOptions,
     value: values.channelIds,
@@ -58,6 +62,7 @@ export function ShippingMethodCreate() {
 
   function changeValues(next: ShippingFormValues) {
     if (next.channelIds !== values.channelIds) selection.markTouched()
+    if (next.zoneId !== values.zoneId) setZoneChosen(true)
     setValues(next)
   }
 
