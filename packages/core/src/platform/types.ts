@@ -1,10 +1,12 @@
-import type * as schema from "@openmers/db"
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core"
 import type { AtomicResult, AtomicStatement } from "./atomic"
 import type { Cache, Enqueue, Entitlements, Images, Purge, RateLimit, Storage } from "./ports"
 
-/** Common type of the D1 (async) and better-sqlite3 (sync) Drizzle instances; core `await`s every call. */
-export type Db = BaseSQLiteDatabase<"sync" | "async", unknown, typeof schema>
+/**
+ * Common type of the D1 (async) and better-sqlite3 (sync) Drizzle instances; core `await`s every call.
+ * No relational `db.query`: preparing it walks the whole schema, on Workers once per request.
+ */
+export type Db = BaseSQLiteDatabase<"sync" | "async", unknown>
 
 /** An array of rows; column names as in the database (snake_case). */
 export type BatchRows = Record<string, unknown>[]

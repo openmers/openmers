@@ -37,13 +37,13 @@ export async function catalogPriceLists(
   const companyPriceListId = customer
     ? await resolveCompanyPriceListId(ctx.ctx.platform, { customerId: customer.id, companyId })
     : null
-  const config = await ctx.commerce.get(ctx.now)
+  const lists = await ctx.commerce.priceLists(ctx.now)
   const own = selectPriceLists({
     companyPriceListId,
     groupPriceListIds: customer?.priceListIds ?? [],
   })
   return {
-    lists: sessionPriceLists(config, ctx.ctx.channel.id, own),
+    lists: sessionPriceLists(lists, ctx.ctx.channel.id, own),
     companyList: companyPriceListId !== null,
   }
 }

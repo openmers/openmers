@@ -35,8 +35,9 @@ import { type EdgeCacheOptions, edgeCache } from "./middleware/edgeCache"
 import { firstChannel } from "./middleware/firstChannel"
 import { rateLimit } from "./middleware/rateLimit"
 import type { ServedStorage } from "./platform/storageLinks"
-import { restApp, restOpenApi, rpcApp } from "./rpc"
+import { restOpenApi } from "./rpc"
 import type { ApiInitialContext } from "./rpc/base"
+import { serveMounted } from "./rpc/mounted"
 
 export type AppOptions = SecureOptions & {
   platform: Platform
@@ -221,8 +222,8 @@ export function createApp(opts: AppOptions): Hono<AppEnv> {
 
   app.all("/api/openapi.json", (c) => c.json(restOpenApi()))
 
-  app.route("/api", restApp)
-  app.route("/rpc", rpcApp)
+  app.all("/api/*", serveMounted)
+  app.all("/rpc/*", serveMounted)
 
   // Error and 404 responses also carry security headers; internal messages are not leaked.
   app.notFound((c) => secure(c, apiError(c, 404, "NOT_FOUND")))

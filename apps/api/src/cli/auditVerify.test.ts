@@ -1,5 +1,4 @@
 import { auditRowHash, auditStatement } from "@openmers/core"
-import * as schema from "@openmers/db"
 import { auditAnchors, auditLog } from "@openmers/db"
 import { openTestDb } from "@openmers/test-utils"
 import type Database from "better-sqlite3"
@@ -13,11 +12,11 @@ const DAY = Math.floor(NOW / 86_400_000) * 86_400_000
 const KEK = "test-kek-0123456789abcdef0123456789abcdef"
 
 let conn: Database.Database
-let db: BetterSQLite3Database<typeof schema>
+let db: BetterSQLite3Database
 
 beforeEach(() => {
   conn = openTestDb()
-  db = drizzle(conn, { schema })
+  db = drizzle(conn)
 })
 
 afterEach(() => {

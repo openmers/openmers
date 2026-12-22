@@ -40,6 +40,8 @@ export type CommerceConfig = {
 
 export type CommerceConfigSource = {
   get(now: number): Promise<CommerceConfig>
+  /** Only the price lists: catalogue reads need nothing else, and a Worker request starts empty. */
+  priceLists(now: number): Promise<PriceListRow[]>
   /** Drops the cached configuration so the next `get` reloads (after an admin promotion write). */
   invalidate?: () => void
 }
@@ -57,30 +59,56 @@ export function registerStorePayments(): void {
   }
 }
 
+async function loadPriceLists(platform: Platform): Promise<PriceListRow[]> {
+  const [lists = []] = await platform.batch([
+    sqlStatement(sql`SELECT "id", "public_id", "channel_id", "type" FROM "price_lists"`),
+  ])
+  return lists.map((r) => ({
+    id: Number(r.id),
+    publicId: String(r.public_id),
+    channelId: Number(r.channel_id),
+    type: String(r.type),
+  }))
+}
+
 async function load(
   platform: Platform,
   handlers: Readonly<Record<string, PaymentHandler>>,
+  lists: Promise<PriceListRow[]>,
 ): Promise<CommerceConfig> {
-  const [{ rows, links }, shippingMethods, tax, methods, [lists = []]] = await Promise.all([
+  const [{ rows, links }, shippingMethods, tax, methods, priceLists] = await Promise.all([
     loadPromotions(platform),
     loadShippingMethods(platform),
     loadTaxConfig(platform),
     loadPaymentMethods(platform),
-    platform.batch([
-      sqlStatement(sql`SELECT "id", "public_id", "channel_id", "type" FROM "price_lists"`),
-    ]),
+    lists,
   ])
   return {
     promotions: compilePromotions(rows, links).byChannel,
     shippingMethods,
     tax,
     payments: createPaymentRegistry(methods, handlers),
-    priceLists: lists.map((r) => ({
-      id: Number(r.id),
-      publicId: String(r.public_id),
-      channelId: Number(r.channel_id),
-      type: String(r.type),
-    })),
+    priceLists,
+  }
+}
+
+/** Keeps one load for `ttlMs`; concurrent callers share it and a failed load is not kept. */
+function kept<T>(ttlMs: number, loadValue: (now: number) => Promise<T>) {
+  let cached: { at: number; value: Promise<T> } | undefined
+  return {
+    get(now: number): Promise<T> {
+      if (!cached || now - cached.at >= ttlMs) {
+        const value = loadValue(now)
+        cached = { at: now, value }
+        value.catch(() => {
+          if (cached?.value === value) cached = undefined
+        })
+      }
+      return cached.value
+    },
+    drop() {
+      cached = undefined
+    },
   }
 }
 
@@ -114,23 +142,17 @@ export function createCommerceConfig(opts: {
     ...opts.handlers,
   }
   const ttlMs = opts.ttlMs ?? 30_000
-  let cached: { at: number; value: Promise<CommerceConfig> } | undefined
+  const lists = kept(ttlMs, () => loadPriceLists(opts.platform))
+  const config = kept(ttlMs, async (now) => ({
+    ...(await load(opts.platform, handlers, lists.get(now))),
+    externalTax: opts.externalTax,
+  }))
   return {
-    get(now) {
-      if (!cached || now - cached.at >= ttlMs) {
-        const value = load(opts.platform, handlers).then((c) => ({
-          ...c,
-          externalTax: opts.externalTax,
-        }))
-        cached = { at: now, value }
-        value.catch(() => {
-          if (cached?.value === value) cached = undefined
-        })
-      }
-      return cached.value
-    },
+    get: config.get,
+    priceLists: lists.get,
     invalidate() {
-      cached = undefined
+      config.drop()
+      lists.drop()
     },
   }
 }
@@ -141,9 +163,9 @@ export function createCommerceConfig(opts: {
  * leak to guests.
  */
 export function sessionPriceLists(
-  config: CommerceConfig,
+  lists: readonly PriceListRow[],
   channelId: number,
   customerListIds: readonly number[],
 ): string[] {
-  return orderSessionPriceLists(config.priceLists, channelId, customerListIds)
+  return orderSessionPriceLists(lists, channelId, customerListIds)
 }

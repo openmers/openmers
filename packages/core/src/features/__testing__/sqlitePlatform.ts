@@ -3,7 +3,6 @@
 // The app adapter is `apps/api/src/platform/node/`; the goal here is that tests do not mock the driver.
 // Ports (storage/cache/…) are not fakes but minimal in-memory equivalents; job consumer tests
 // require the real `Platform` type.
-import * as schema from "@openmers/db"
 import { d1BindingOf } from "@openmers/test-utils"
 import type Database from "better-sqlite3"
 import { drizzle } from "drizzle-orm/better-sqlite3"
@@ -24,7 +23,7 @@ export function sqlitePlatform(
   let batchCalls = 0
   const binding = d1BindingOf(conn) as D1Binding | undefined
   const d1 = binding && { ...createD1(binding), atomic: d1Atomic(binding), batch: d1Batch(binding) }
-  const db = d1?.db ?? drizzle(conn, { schema })
+  const db = d1?.db ?? drizzle(conn)
   const entries = new Map<string, unknown>()
   return {
     db,

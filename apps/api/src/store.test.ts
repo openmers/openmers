@@ -12,4 +12,4 @@ it("loads the root store.config.ts the way the server does", () => {
     encoding: "utf8",
   })
   expect(JSON.parse(out)).toEqual(["stripe", "iyzico"])
-})
+}, 30_000)

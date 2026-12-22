@@ -96,7 +96,7 @@ export async function loadCart(
       shippingMethods: config.shippingMethods,
       tax: config.tax,
       customerGroupIds: context.customer?.groupIds,
-      priceLists: sessionPriceLists(config, channel.id, ownPriceLists),
+      priceLists: sessionPriceLists(config.priceLists, channel.id, ownPriceLists),
       now: context.now,
     },
     port,

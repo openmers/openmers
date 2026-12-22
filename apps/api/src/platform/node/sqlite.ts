@@ -1,4 +1,3 @@
-import * as schema from "@openmers/db"
 import Database from "better-sqlite3"
 import { type BetterSQLite3Database, drizzle } from "drizzle-orm/better-sqlite3"
 
@@ -7,8 +6,8 @@ export type NodeSqlite = {
   write: Database.Database
   /** Second, read-only connection (storefront reads). */
   read: Database.Database
-  db: BetterSQLite3Database<typeof schema>
-  readDb: BetterSQLite3Database<typeof schema>
+  db: BetterSQLite3Database
+  readDb: BetterSQLite3Database
   close(): void
 }
 
@@ -33,8 +32,8 @@ export function openNodeSqlite(path: string, opts: { busyTimeoutMs?: number } = 
   return {
     write,
     read,
-    db: drizzle(write, { schema }),
-    readDb: drizzle(read, { schema }),
+    db: drizzle(write),
+    readDb: drizzle(read),
     close() {
       read.close()
       write.close()

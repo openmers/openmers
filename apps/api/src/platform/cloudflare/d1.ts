@@ -1,5 +1,4 @@
 import type { Db } from "@openmers/core"
-import * as schema from "@openmers/db"
 import { drizzle } from "drizzle-orm/d1"
 import type { D1Binding, D1Session } from "./bindings"
 
@@ -24,7 +23,7 @@ const BOOKMARK_SHAPE = /^[0-9a-f]{8}(?:-[0-9a-f]+){2,}$/i
 
 function drizzleFor(client: D1Binding | D1Session): Db {
   // Drizzle's D1 driver is typed against the Workers globals; the structural binding is equivalent.
-  return drizzle(client as never, { schema }) as unknown as Db
+  return drizzle(client as never) as unknown as Db
 }
 
 /**

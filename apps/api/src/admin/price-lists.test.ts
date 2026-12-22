@@ -31,7 +31,7 @@ async function harness() {
     version: async () => 1,
   })
   const invalidate = vi.fn()
-  const commerce = { get: async () => ({}) as never, invalidate }
+  const commerce = { get: async () => ({}) as never, priceLists: async () => [], invalidate }
   const app = createApp({ platform, channels, now: () => NOW, authSecret: SECRET, commerce })
   const call = (path: string, input: unknown, cookie?: string) =>
     app.request(`http://${HOST}/rpc/admin/${path}`, {

@@ -1,5 +1,4 @@
 import { defineHandlers, enqueueStatement, type Platform } from "@openmers/core"
-import * as schema from "@openmers/db"
 import { outbox } from "@openmers/db"
 import { describeOnTargets } from "@openmers/test-utils"
 import type Database from "better-sqlite3"
@@ -36,7 +35,7 @@ function fakeScheduler() {
 
 /** Builds the Node `Platform` (item 5.9) with an in-memory connection; the driver is not mocked. */
 function nodePlatform(conn: Database.Database): Platform {
-  const db = drizzle(conn, { schema })
+  const db = drizzle(conn)
   return createNodePlatform({
     sqlite: { write: conn, read: conn, db, readDb: db, close: () => undefined },
     now: () => NOW,
