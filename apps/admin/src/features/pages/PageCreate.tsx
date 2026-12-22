@@ -16,6 +16,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
+import { useDefaultChannel } from "../channels/useDefaultChannel"
 import { PageForm } from "./PageForm"
 import { buildPageCreate, emptyPage, type PageErrors, type PageFormValues } from "./pagesForm"
 
@@ -32,12 +33,19 @@ export function PageCreate() {
     enabled: canReadChannels,
   })
 
+  const selection = useDefaultChannel({
+    channels: canReadChannels ? channels.data : undefined,
+    value: channelIds,
+    onChange: setChannelIds,
+  })
+
   const create = useMutation({
     mutationFn: async () => {
       const { input, errors: found } = buildPageCreate(values)
       if (Object.keys(found).length > 0) throw Object.assign(new Error("invalid"), { found })
       const result = await rpc.admin.pages.create(input)
-      if (channelIds.length > 0) {
+      // Untouched: the API already linked the request channel.
+      if (canReadChannels && selection.isTouched()) {
         await rpc.admin.pages.setChannels({ publicId: result.publicId, channelIds })
       }
       return result
@@ -76,7 +84,10 @@ export function PageCreate() {
       pending={create.isPending}
       channels={canReadChannels ? channels.data : undefined}
       channelIds={channelIds}
-      onChannelChange={setChannelIds}
+      onChannelChange={(next) => {
+        selection.markTouched()
+        setChannelIds(next)
+      }}
       onChange={setValues}
       onSubmit={() => create.mutate()}
       header={

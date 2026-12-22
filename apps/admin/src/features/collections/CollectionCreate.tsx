@@ -23,11 +23,6 @@ export function CollectionCreate() {
   const [values, setValues] = useState<CollectionFormValues>(() => emptyCollection(languages))
   const [rule, setRule] = useState(() => ruleSelection(null))
   const [errors, setErrors] = useState<CollectionErrors>({})
-  const canReadChannels = can("channels:read")
-  const channels = useQuery({
-    ...rpc.admin.channels.list.queryOptions(),
-    enabled: canReadChannels,
-  })
   const list = useQuery({
     ...rpc.admin.collections.list.queryOptions({ input: { limit: 100 } }),
     enabled: can("products:read"),
@@ -61,7 +56,6 @@ export function CollectionCreate() {
       canSave={can("products:write")}
       pending={create.isPending}
       parents={parents}
-      channels={canReadChannels ? channels.data : undefined}
       channelIds={[]}
       onChannelChange={() => undefined}
       onChange={setValues}

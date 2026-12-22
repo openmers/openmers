@@ -6,6 +6,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
+import { useDefaultChannel } from "../channels/useDefaultChannel"
 import { PostForm } from "./PostForm"
 import {
   buildPostCreate,
@@ -46,12 +47,19 @@ export function PostCreate() {
   ].find((error) => error !== null)
   const queryError = failed ? toApiError(failed).message : undefined
 
+  const selection = useDefaultChannel({
+    channels: canReadChannels ? channels.data : undefined,
+    value: channelIds,
+    onChange: setChannelIds,
+  })
+
   const create = useMutation({
     mutationFn: async () => {
       const { input, errors: found } = buildPostCreate(values)
       if (Object.keys(found).length > 0) throw Object.assign(new Error("invalid"), { found })
       const result = await rpc.admin.posts.create(input)
-      if (channelIds.length > 0) {
+      // Untouched: the API already linked the request channel.
+      if (canReadChannels && selection.isTouched()) {
         await rpc.admin.posts.setChannels({ publicId: result.publicId, channelIds })
       }
       if (tagIds.length > 0) {
@@ -82,7 +90,10 @@ export function PostCreate() {
       tagIds={tagIds}
       media={canReadMedia ? coverMediaOptions(media.data?.items ?? []) : undefined}
       queryError={queryError}
-      onChannelChange={setChannelIds}
+      onChannelChange={(next) => {
+        selection.markTouched()
+        setChannelIds(next)
+      }}
       onTagChange={setTagIds}
       onChange={setValues}
       onSubmit={() => create.mutate()}

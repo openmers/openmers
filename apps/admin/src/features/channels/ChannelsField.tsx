@@ -23,6 +23,10 @@ export function ChannelsField({
     onChange(checked ? [...value, id] : value.filter((current) => current !== id))
   }
 
+  // A shop with one channel has nothing to choose, unless this record is not on it.
+  const [only, second] = channels
+  if (only && !second && value.includes(only.id)) return null
+
   return (
     <fieldset className="flex flex-col gap-2" disabled={disabled}>
       <legend className="txt-compact-small-plus text-foreground">Channels</legend>
