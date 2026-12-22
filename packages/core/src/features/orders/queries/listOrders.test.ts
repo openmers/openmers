@@ -73,5 +73,7 @@ describeOnTargets("listOrders toShip", (getDb) => {
     expect(await toShip("placed", "partially_fulfilled")).toBe(true)
     expect(await toShip("placed", "fulfilled")).toBe(false)
     expect(await toShip("cancelled", "unfulfilled")).toBe(false)
+    db.prepare("UPDATE orders SET payment_status = 'refunded' WHERE number = '2026-1'").run()
+    expect(await toShip("placed", "unfulfilled")).toBe(false)
   })
 })

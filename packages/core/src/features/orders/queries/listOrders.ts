@@ -103,7 +103,8 @@ export function listOrdersQuery(input: ListOrdersInput): AtomicStatement {
   }
   if (input.toShip) {
     where.push(
-      sql`"state" = 'placed' AND "fulfillment_status" IN ('unfulfilled', 'partially_fulfilled')`,
+      sql`"state" = 'placed' AND "payment_status" <> 'refunded'
+        AND "fulfillment_status" IN ('unfulfilled', 'partially_fulfilled')`,
     )
   }
   if (input.from !== undefined) where.push(sql`"placed_at" >= ${input.from}`)
