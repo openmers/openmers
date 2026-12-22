@@ -97,7 +97,7 @@ export async function handleAccountAddresses(
   if ("response" in resolved) return resolved
   if ("view" in resolved) return resolved
 
-  const { lang, defaultLang } = resolved
+  const { lang, defaultLang, info } = resolved
   const visitor = visitorFrom(Astro)
   const api = createShopApi(lang, visitor)
   const addressesPath = accountAddressesPath(lang, defaultLang)
@@ -124,7 +124,7 @@ export async function handleAccountAddresses(
 
     const list = await api.account.addresses.list()
     copyResponseCookies(visitor, Astro.response.headers)
-    const form = submitted ?? emptyAddressForm()
+    const form = submitted ?? { ...emptyAddressForm(), country: info.country ?? "" }
     const errorCode = submitted ? "invalid" : Astro.url.searchParams.get("error")
     return {
       view: "list",

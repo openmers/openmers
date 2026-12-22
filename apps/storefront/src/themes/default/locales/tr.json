@@ -35,6 +35,7 @@
   "At least {count} characters": "En az {count} karakter",
   "At most 500 rows.": "En çok 500 satır eklenebilir.",
   "At most {count} characters": "En çok {count} karakter",
+  "{min} to {max} characters": "{min} ile {max} arası karakter",
   "Authorized": "Provizyon alındı",
   "Awaiting payment": "Ödeme bekleniyor",
   "Back to cart": "Sepete dön",

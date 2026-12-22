@@ -18,7 +18,10 @@ export function taxIdHint(): string {
 }
 
 export function taxIdTypeHint(): string {
-  return `${TAX_ID_TYPE_MIN_LENGTH}-${TAX_ID_TYPE_MAX_LENGTH} characters`
+  return t("{min} to {max} characters", {
+    min: TAX_ID_TYPE_MIN_LENGTH,
+    max: TAX_ID_TYPE_MAX_LENGTH,
+  })
 }
 
 export type CompanyApplyInput = { name: string; taxId: string; taxIdType: string }

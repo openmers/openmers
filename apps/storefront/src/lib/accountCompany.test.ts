@@ -14,7 +14,7 @@ const COMPANY = {
 describe("company field hints", () => {
   it("matches the form limits", () => {
     expect(taxIdHint()).toBe("At most 32 characters")
-    expect(taxIdTypeHint()).toBe("2-16 characters")
+    expect(taxIdTypeHint()).toBe("2 to 16 characters")
   })
 })
 
