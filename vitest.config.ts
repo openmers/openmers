@@ -34,6 +34,15 @@ export default defineConfig({
           include: ["integration-tests/race/__tests__/**/*.test.ts"],
         },
       },
+      // The money path end to end, on the built Node server and the built Worker (own processes).
+      {
+        test: {
+          name: "money",
+          include: ["integration-tests/money/__tests__/**/*.test.ts"],
+          testTimeout: 60_000,
+          hookTimeout: 120_000,
+        },
+      },
       {
         plugins: [react()],
         test: {

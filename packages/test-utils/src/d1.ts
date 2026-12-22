@@ -102,10 +102,17 @@ function objectId(name: string): string {
   return Buffer.concat([nameHmac, hmac(nameHmac)]).toString("hex")
 }
 
-export async function startD1(): Promise<D1TestRuntime> {
-  const dir = mkdtempSync(join(tmpdir(), "openmers-d1-"))
+/** Writes a freshly migrated database where a Miniflare persisting to `dir` looks for D1 `name`. */
+function writeMigratedD1(dir: string, name: string): string {
   const files = join(dir, "d1", OBJECT_KEY)
   mkdirSync(files, { recursive: true })
+  const file = join(files, `${objectId(name)}.sqlite`)
+  writeFileSync(file, migratedTemplate())
+  return file
+}
+
+export async function startD1(): Promise<D1TestRuntime> {
+  const dir = mkdtempSync(join(tmpdir(), "openmers-d1-"))
   const names = Array.from({ length: MAX_DATABASES }, (_, i) => `db${i}`)
   const runtime = new Miniflare(
     convertV4MiniflareOptions({
@@ -137,8 +144,7 @@ export async function startD1(): Promise<D1TestRuntime> {
   const openShared = async (): Promise<SharedTestDb> => {
     const name = names[used++]
     if (!name) throw new Error(`a D1 test block may open at most ${MAX_DATABASES} databases`)
-    const file = join(files, `${objectId(name)}.sqlite`)
-    writeFileSync(file, migratedTemplate())
+    const file = writeMigratedD1(dir, name)
     const binding = clientFor(name)
     // Guards the file name derivation: an unmigrated (empty) database here means it changed.
     await binding.prepare("SELECT 1 FROM settings LIMIT 1").all()
@@ -159,6 +165,41 @@ export async function startD1(): Promise<D1TestRuntime> {
   return {
     openShared,
     open: async () => (await openShared()).connect(),
+    async dispose() {
+      await runtime.dispose()
+      rmSync(dir, { recursive: true, force: true })
+    },
+  }
+}
+
+/** Runs a bundled Worker in the Workers runtime on a fresh migrated D1 (`DB`) and a KV (`KV`). */
+export async function startWorkerScript(opts: {
+  scriptPath: string
+  bindings: Record<string, string>
+  /** Answers every request the Worker sends out. */
+  outbound: (request: Request) => Promise<Response>
+}) {
+  const dir = mkdtempSync(join(tmpdir(), "openmers-worker-"))
+  writeMigratedD1(dir, "shop")
+  const runtime = new Miniflare(
+    convertV4MiniflareOptions({
+      modules: true,
+      scriptPath: opts.scriptPath,
+      compatibilityDate: "2026-12-01",
+      compatibilityFlags: ["nodejs_compat"],
+      bindings: opts.bindings,
+      d1Databases: { DB: "shop" },
+      kvNamespaces: ["KV"],
+      resourcePersistencePath: dir,
+      outboundService: opts.outbound as never,
+    }),
+  )
+  return {
+    url: (await runtime.ready).origin,
+    /** Fires the cron trigger and waits for the handler. */
+    async cron() {
+      await (await runtime.getWorker()).scheduled({ cron: "*/5 * * * *" })
+    },
     async dispose() {
       await runtime.dispose()
       rmSync(dir, { recursive: true, force: true })

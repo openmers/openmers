@@ -113,12 +113,13 @@ export function fakeIyzico(): FakeProvider {
   }
 }
 
-export function fakeStripe(now: () => number): FakeProvider {
+/** `id` keeps the sessions of several buyers apart. */
+export function fakeStripe(now: () => number, id = "1"): FakeProvider {
   const state = newState()
   const secret = "stripe-test-signing-secret"
   const metadata = () => ({ openmers_reservation: state.reservation })
   const intent = () => ({
-    id: "pi_1",
+    id: `pi_${id}`,
     status: state.status === "paid" ? "succeeded" : "requires_payment_method",
     amount: state.amount,
     currency: state.currency,
@@ -139,16 +140,16 @@ export function fakeStripe(now: () => number): FakeProvider {
         state.reservation = form.get("client_reference_id") ?? ""
         state.amount = Number(form.get("line_items[0][price_data][unit_amount]"))
         state.currency = form.get("line_items[0][price_data][currency]") ?? ""
-        return json({ id: "cs_1", url: "https://pay.test/stripe" })
+        return json({ id: `cs_${id}`, url: "https://pay.test/stripe" })
       }
       if (init.method === "POST" && url.endsWith("/v1/refunds")) {
         return takeRefund(state, Number(form.get("amount"))) === "ok"
-          ? json({ id: `re_${state.refundCalls}`, status: "succeeded" })
+          ? json({ id: `re_${id}_${state.refundCalls}`, status: "succeeded" })
           : json({ error: { message: "refund refused" } }, 400)
       }
       if (url.includes("/v1/payment_intents/")) return json(intent())
       return json({
-        id: "cs_1",
+        id: `cs_${id}`,
         status: state.status === "paid" ? "complete" : "open",
         metadata: metadata(),
         payment_intent: state.status === "open" ? null : intent(),
@@ -157,10 +158,10 @@ export function fakeStripe(now: () => number): FakeProvider {
     event(kind) {
       const object =
         kind === "refund"
-          ? { id: "ch_1", payment_intent: "pi_1", metadata: metadata() }
-          : { id: "cs_1", metadata: metadata() }
+          ? { id: `ch_${id}`, payment_intent: `pi_${id}`, metadata: metadata() }
+          : { id: `cs_${id}`, metadata: metadata() }
       const type = kind === "refund" ? "charge.refunded" : "checkout.session.completed"
-      const body = JSON.stringify({ id: `evt_${kind}_${state.refunded}`, type, data: { object } })
+      const body = JSON.stringify({ id: `evt_${id}_${kind}_${state.refunded}`, type, data: { object } })
       const time = Math.floor(now() / 1000)
       return {
         body,
