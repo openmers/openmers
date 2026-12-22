@@ -42,7 +42,7 @@ const { t } = Astro.locals
   <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
     <div>
       <p class="txt-compact-small text-muted-foreground">{dateText}</p>
-      <h1 class="h2-webs">{t("Order {number}", { number })}</h1>
+      <h1 class="text-3xl font-semibold">{t("Order {number}", { number })}</h1>
     </div>
     {/* No action: the form posts back to this URL, token included. */}
     <form method="post">

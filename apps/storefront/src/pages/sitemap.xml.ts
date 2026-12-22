@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro"
 import { createShopApi, getChannelInfo } from "../lib/api"
 import { buildSitemapIndex, SITEMAP_TYPES, type SitemapIndexEntry } from "../lib/sitemap"
+import { siteOrigin } from "../lib/siteOrigin"
 
 const CHUNK = 1000
 
@@ -13,9 +14,9 @@ const xml = (body: string) =>
   })
 
 /** Sitemap index: one entry per existing chunk of each type/language. */
-export const GET: APIRoute = async ({ url }) => {
+export const GET: APIRoute = async ({ request }) => {
   const info = await getChannelInfo()
-  const origin = url.origin
+  const origin = siteOrigin(request)
   const entries: SitemapIndexEntry[] = []
   for (const lang of info.langs) {
     const api = createShopApi(lang)

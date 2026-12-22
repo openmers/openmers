@@ -1,11 +1,12 @@
 import type { APIRoute } from "astro"
 import { createShopApi, getChannelInfo } from "../../lib/api"
 import { buildBlogFeed } from "../../lib/blogFeed"
+import { siteOrigin } from "../../lib/siteOrigin"
 
 const MAX_POSTS = 30
 
 /** `/blog/feed.xml[?lang=]`: RSS 2.0 over the latest published posts; 404 when there are none. */
-export const GET: APIRoute = async ({ url }) => {
+export const GET: APIRoute = async ({ url, request }) => {
   const info = await getChannelInfo()
   const lang = url.searchParams.get("lang") ?? info.defaultLang
   if (!info.langs.includes(lang)) return new Response(null, { status: 404 })
@@ -20,7 +21,13 @@ export const GET: APIRoute = async ({ url }) => {
       excerpt: item.excerpt,
       publishedAt: item.publishedAt,
     })),
-    { origin: url.origin, lang, defaultLang: info.defaultLang, title: "Blog", description: "Blog" },
+    {
+      origin: siteOrigin(request),
+      lang,
+      defaultLang: info.defaultLang,
+      title: "Blog",
+      description: "Blog",
+    },
   )
   return new Response(body, {
     headers: {

@@ -103,7 +103,7 @@ const breadcrumbLd = jsonLdScript(
       }
     </div>
     <div class="flex flex-col gap-4">
-      <h1 class="h2-webs">{product.title}</h1>
+      <h1 class="text-3xl font-semibold">{product.title}</h1>
       <p class="txt-compact-xlarge">{product.priceText}</p>
       {
         wishlist && product.id && (
@@ -180,7 +180,7 @@ const breadcrumbLd = jsonLdScript(
                       </label>
                       <button
                         type="submit"
-                        class="rounded-md border border-border px-3 py-1.5 text-sm hover:border-foreground"
+                        class="rounded-md bg-primary px-4 py-1.5 text-sm text-primary-foreground hover:opacity-90"
                       >
                         {t("Add to cart")}
                       </button>
@@ -197,7 +197,7 @@ const breadcrumbLd = jsonLdScript(
   {
     related.length > 0 && (
       <section class="flex flex-col gap-6 border-t border-border pt-10">
-        <h2 class="h2-webs">{t("You may also like")}</h2>
+        <h2 class="text-3xl font-semibold">{t("You may also like")}</h2>
         <div class="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4">
           {related.map((card) => (
             <ProductCard card={card} />

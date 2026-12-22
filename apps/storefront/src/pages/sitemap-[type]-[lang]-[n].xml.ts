@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro"
 import { createShopApi, getChannelInfo } from "../lib/api"
 import { buildUrlset, itemUrls, pageExtras, SITEMAP_TYPES, type SitemapType } from "../lib/sitemap"
+import { siteOrigin } from "../lib/siteOrigin"
 
 const CHUNK = 1000
 
@@ -16,7 +17,7 @@ const xml = (body: string) =>
   })
 
 /** `/sitemap-{type}-{lang}-{n}.xml`: one chunk of URLs with hreflang alternates. */
-export const GET: APIRoute = async ({ params, url }) => {
+export const GET: APIRoute = async ({ params, request }) => {
   const info = await getChannelInfo()
   const type = params.type
   const lang = params.lang
@@ -43,7 +44,7 @@ export const GET: APIRoute = async ({ params, url }) => {
   const urls = itemUrls({
     type,
     lang,
-    origin: url.origin,
+    origin: siteOrigin(request),
     defaultLang: info.defaultLang,
     items: page.items,
   })
@@ -51,7 +52,7 @@ export const GET: APIRoute = async ({ params, url }) => {
     urls.push(
       ...pageExtras({
         lang,
-        origin: url.origin,
+        origin: siteOrigin(request),
         defaultLang: info.defaultLang,
         langs: info.langs,
       }),

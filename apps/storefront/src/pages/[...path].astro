@@ -20,6 +20,7 @@ import { loadProductPage } from "../lib/productPage"
 import { loadRatedCards } from "../lib/ratings"
 import type { ReviewsModel } from "../lib/reviews"
 import { type Alternate, buildPath, parsePath } from "../lib/routes"
+import { siteOrigin } from "../lib/siteOrigin"
 import type { StoreViewName } from "../lib/view"
 import { copyResponseCookies, visitorFrom } from "../lib/visitor"
 import type { WishlistToggleModel } from "../lib/wishlist"
@@ -241,7 +242,7 @@ if (view === "missing") {
   nextPagePath={nextPagePath}
   collectionFilters={collectionFilters}
   collectionFacets={collectionFacets}
-  origin={Astro.url.origin}
+  origin={siteOrigin(Astro.request)}
   cartPath={cartPath}
   cart={cart}
   errorMessage={errorMessage}

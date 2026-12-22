@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro"
 import { createShopApi, getChannelInfo } from "../lib/api"
 import { buildProductFeed, type ProductFeedItem } from "../lib/productFeed"
+import { siteOrigin } from "../lib/siteOrigin"
 
 const PAGE = 100
 const MAX_PRODUCTS = 5000
@@ -14,7 +15,7 @@ const xml = (body: string) =>
   })
 
 /** `/feed.xml[?lang=]`: Google Merchant style RSS 2.0 over the public catalog listing. */
-export const GET: APIRoute = async ({ url }) => {
+export const GET: APIRoute = async ({ url, request }) => {
   const info = await getChannelInfo()
   const lang = url.searchParams.get("lang") ?? info.defaultLang
   if (!info.langs.includes(lang)) return new Response(null, { status: 404 })
@@ -46,7 +47,7 @@ export const GET: APIRoute = async ({ url }) => {
 
   return xml(
     buildProductFeed(items, {
-      origin: url.origin,
+      origin: siteOrigin(request),
       lang,
       defaultLang: info.defaultLang,
       title: `${info.name?.trim() || "Product feed"} (${lang})`,
