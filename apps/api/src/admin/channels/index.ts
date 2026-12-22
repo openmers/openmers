@@ -5,6 +5,7 @@ import { sql } from "drizzle-orm"
 import { Hono } from "hono"
 import { fromContract, guardOf } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
+import { purgeShell } from "../../rpc/purgeShell"
 import { channelPermission } from "../accessScope"
 import { auditActorOf } from "../auditActor"
 import { domainsRoutes } from "./domains"
@@ -62,7 +63,7 @@ export const channelsRoutes = new Hono<RpcEnv>()
       200,
     )
   })
-  .post("/update", update.guard, update.input, async (c) => {
+  .post("/update", purgeShell, update.guard, update.input, async (c) => {
     const input = c.req.valid("json")
     const channel = targetChannelOr404(c.var.rpc, contract.admin.channels.update, input.id)
     const { id, version, ...rawPatch } = input

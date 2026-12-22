@@ -3,6 +3,7 @@ import { publishBuild, publishSettings, rollback, saveDraft, themeState } from "
 import { Hono } from "hono"
 import { fromContract } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
+import { purgeShell } from "../../rpc/purgeShell"
 import { themeActor, themeChannelId } from "./channel"
 
 const state = fromContract(contract.admin.themes.state)
@@ -43,49 +44,61 @@ export const themesRoutes = new Hono<RpcEnv>()
       200,
     )
   })
-  .post("/publishSettings", publishSettingsRoute.guard, publishSettingsRoute.input, async (c) => {
-    const input = c.req.valid("json")
-    return c.json(
-      await publishSettings(
-        c.var.rpc.ctx.platform,
-        {
-          channelId: await themeChannelId(
-            c.var.rpc,
-            contract.admin.themes.publishSettings,
-            input.channelId,
-          ),
-          themePublicId: input.themeId,
-          expectedVersion: input.expectedVersion,
-          actor: themeActor(c.var.rpc),
-          requestId: c.var.rpc.ctx.requestId,
-        },
-        c.var.rpc.ctx.now,
-      ),
-      200,
-    )
-  })
-  .post("/publishBuild", publishBuildRoute.guard, publishBuildRoute.input, async (c) => {
-    const input = c.req.valid("json")
-    return c.json(
-      await publishBuild(
-        c.var.rpc.ctx.platform,
-        {
-          channelId: await themeChannelId(
-            c.var.rpc,
-            contract.admin.themes.publishBuild,
-            input.channelId,
-          ),
-          buildPublicId: input.buildId,
-          expectedVersion: input.expectedVersion,
-          actor: themeActor(c.var.rpc),
-          requestId: c.var.rpc.ctx.requestId,
-        },
-        c.var.rpc.ctx.now,
-      ),
-      200,
-    )
-  })
-  .post("/rollback", rollbackRoute.guard, rollbackRoute.input, async (c) => {
+  .post(
+    "/publishSettings",
+    purgeShell,
+    publishSettingsRoute.guard,
+    publishSettingsRoute.input,
+    async (c) => {
+      const input = c.req.valid("json")
+      return c.json(
+        await publishSettings(
+          c.var.rpc.ctx.platform,
+          {
+            channelId: await themeChannelId(
+              c.var.rpc,
+              contract.admin.themes.publishSettings,
+              input.channelId,
+            ),
+            themePublicId: input.themeId,
+            expectedVersion: input.expectedVersion,
+            actor: themeActor(c.var.rpc),
+            requestId: c.var.rpc.ctx.requestId,
+          },
+          c.var.rpc.ctx.now,
+        ),
+        200,
+      )
+    },
+  )
+  .post(
+    "/publishBuild",
+    purgeShell,
+    publishBuildRoute.guard,
+    publishBuildRoute.input,
+    async (c) => {
+      const input = c.req.valid("json")
+      return c.json(
+        await publishBuild(
+          c.var.rpc.ctx.platform,
+          {
+            channelId: await themeChannelId(
+              c.var.rpc,
+              contract.admin.themes.publishBuild,
+              input.channelId,
+            ),
+            buildPublicId: input.buildId,
+            expectedVersion: input.expectedVersion,
+            actor: themeActor(c.var.rpc),
+            requestId: c.var.rpc.ctx.requestId,
+          },
+          c.var.rpc.ctx.now,
+        ),
+        200,
+      )
+    },
+  )
+  .post("/rollback", purgeShell, rollbackRoute.guard, rollbackRoute.input, async (c) => {
     const input = c.req.valid("json")
     return c.json(
       await rollback(

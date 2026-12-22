@@ -33,6 +33,22 @@ describe("admin markets endpoints and agent tools", () => {
     expect((await markets.delete.$post({ json: { id: body.item.id } })).status).toBe(404)
   })
 
+  it("drops the cached shop info on every saved write, not on reads or refusals", async () => {
+    const h = await harness()
+    const purged: string[][] = []
+    h.platform.purge = async (tags: readonly string[]) => {
+      purged.push([...tags])
+    }
+    const client = rpcTestClient(h.app, HOST, await setupAndLogin(h)).admin
+    await client.markets.create.$post({ json: { name: "EU", currency: "USD", lang: "en" } })
+    expect(purged).toEqual([["shell"]])
+    await client.markets.list.$post({ json: {} })
+    await client.markets.create.$post({ json: { name: "EU", currency: "USD", lang: "en" } })
+    expect(purged).toHaveLength(1)
+    await client.checkout.fields.update.$post({ json: { company: "hidden" } })
+    expect(purged).toHaveLength(2)
+  })
+
   it("exposes markets_list/create/update/delete agent tools", () => {
     const names = agentTools(admin).map((tool) => tool.name)
     expect(names).toContain("markets_list")

@@ -3,6 +3,7 @@ import { getCheckoutFields, updateCheckoutFields } from "@openmers/core"
 import { Hono } from "hono"
 import { fromContract, guardOf } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
+import { purgeShell } from "../../rpc/purgeShell"
 import { auditActorOf } from "../auditActor"
 
 const shape = contract.admin.checkout
@@ -14,7 +15,7 @@ export const checkoutRoutes = new Hono<RpcEnv>()
   .post("/fields/get", fieldsGet, async (c) =>
     c.json(await getCheckoutFields(c.var.rpc.platform.db, c.var.rpc.ctx.channel.id), 200),
   )
-  .post("/fields/update", fieldsUpdate.guard, fieldsUpdate.input, async (c) => {
+  .post("/fields/update", purgeShell, fieldsUpdate.guard, fieldsUpdate.input, async (c) => {
     const rpc = c.var.rpc
     const fields = await updateCheckoutFields(
       rpc.platform,
