@@ -2,6 +2,7 @@ import { useStore } from "@nanostores/react"
 import { useQueries, useQuery } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { $channel } from "../../lib/channel"
+import { mainTranslation, useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 
 export type FacetValueOption = {
@@ -23,6 +24,7 @@ const FACET_LIMIT = 100
 export function useFacetValueOptions() {
   const { can } = usePermissions()
   const enabled = can("products:read")
+  const languages = useShopLanguages()
   const list = useQuery({
     ...rpc.admin.facets.list.queryOptions({ input: { limit: FACET_LIMIT } }),
     enabled,
@@ -58,13 +60,13 @@ export function useFacetValueOptions() {
       .map((value) => ({
         facetCode: facet.code,
         code: value.code,
-        name: value.translations[0]?.name ?? value.code,
+        name: mainTranslation(value.translations, languages)?.name ?? value.code,
         offered: true,
       }))
     if (offered.length === 0) continue
     groups.push({
       facetCode: facet.code,
-      name: facet.translations[0]?.name ?? facet.code,
+      name: mainTranslation(facet.translations, languages)?.name ?? facet.code,
       values: offered,
     })
   }

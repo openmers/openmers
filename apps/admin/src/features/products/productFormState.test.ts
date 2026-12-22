@@ -47,10 +47,10 @@ const detail: ProductDetail = {
 describe("product form state", () => {
   it("merges offered languages and keeps every stored translation", () => {
     const values = toValues(detail, ["en", "de"])
-    expect(values.translations.map((item) => item.lang)).toEqual(["en", "tr", "de"])
+    expect(values.translations.map((item) => item.lang)).toEqual(["en", "de", "tr"])
     expect(values.translations[0]).toMatchObject({ name: "Shirt", slug: "shirt" })
-    expect(values.translations[1]).toMatchObject({ name: "Gömlek", slug: "gomlek" })
-    expect(values.translations[2]).toMatchObject({ name: "", slug: "" })
+    expect(values.translations[1]).toMatchObject({ name: "", slug: "" })
+    expect(values.translations[2]).toMatchObject({ name: "Gömlek", slug: "gomlek" })
   })
 
   it("sends every translation on update without dropping untouched locales", () => {

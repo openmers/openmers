@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
-import { useShopLanguages } from "../../lib/languages"
+import { mainTranslation, useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 import { PageContainer } from "../shell/PageContainer"
 import { TagDelete } from "./TagDelete"
@@ -55,7 +55,9 @@ function EditForm({ tag }: { tag: PostTagDetail }) {
   return (
     <PageContainer>
       <Container className="flex flex-wrap items-center justify-between gap-3">
-        <Heading level="h1">{values.translations[0]?.name || base.publicId}</Heading>
+        <Heading level="h1">
+          {mainTranslation(values.translations, languages)?.name || base.publicId}
+        </Heading>
         {canSave ? <TagDelete publicId={base.publicId} version={base.version} /> : null}
       </Container>
       <TagForm

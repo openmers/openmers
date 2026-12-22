@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
-import { filledTranslations, useShopLanguages } from "../../lib/languages"
+import { filledTranslations, mainTranslation, useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 import { sameChannels } from "../channels/channelIds"
 import { usePageTitle } from "../shell/usePageTitle"
@@ -25,7 +25,10 @@ import { DuplicateCollectionButton } from "./DuplicateCollectionButton"
 export function CollectionEdit({ publicId }: { publicId: string }) {
   const query = useQuery(rpc.admin.collections.get.queryOptions({ input: { publicId } }))
   const record = query.data
-  usePageTitle(record ? record.translations[0]?.name || record.publicId : null)
+  const languages = useShopLanguages()
+  usePageTitle(
+    record ? mainTranslation(record.translations, languages)?.name || record.publicId : null,
+  )
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
   if (!query.data) return <Skeleton className="h-48 w-full" />
   return <EditForm key={query.data.publicId} collection={query.data} />
@@ -142,7 +145,9 @@ function EditForm({ collection }: { collection: CollectionDetail }) {
       onSubmit={() => submit()}
       header={
         <Container className="flex flex-wrap items-center justify-between gap-3">
-          <Heading level="h1">{values.translations[0]?.name || base.publicId}</Heading>
+          <Heading level="h1">
+            {mainTranslation(values.translations, languages)?.name || base.publicId}
+          </Heading>
           <div className="flex items-center gap-2">
             {canSave ? <DuplicateCollectionButton publicId={base.publicId} /> : null}
             {can("products:delete") ? (

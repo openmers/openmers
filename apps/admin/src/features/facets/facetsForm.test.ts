@@ -17,8 +17,8 @@ describe("toFacetValues", () => {
       code: "color",
       private: true,
       translations: [
-        { lang: "de", name: "Farbe" },
         { lang: "en", name: "" },
+        { lang: "de", name: "Farbe" },
       ],
     })
   })

@@ -16,12 +16,14 @@ import { Link } from "@tanstack/react-router"
 import { useEffect, useMemo, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { mainTranslation, useShopLanguages } from "../../lib/languages"
 
 export const RELATED_LIMIT = 12
 const SEARCH_LIMIT = 10
 const SEARCH_DEBOUNCE_MS = 300
 
 function RelatedLabel({ publicId }: { publicId: string }) {
+  const languages = useShopLanguages()
   const query = useQuery(rpc.admin.products.get.queryOptions({ input: { publicId } }))
   if (query.isPending) return <Skeleton className="h-5 w-32" />
   if (query.error) {
@@ -31,7 +33,7 @@ function RelatedLabel({ publicId }: { publicId: string }) {
       </Text>
     )
   }
-  const name = query.data?.translations[0]?.name
+  const name = mainTranslation(query.data?.translations ?? [], languages)?.name
   return (
     <Link
       to="/products/$productId"

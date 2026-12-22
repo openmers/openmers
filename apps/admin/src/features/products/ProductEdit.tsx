@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { type ReactNode, useEffect, useState } from "react"
 import { rpc } from "../../lib/api"
 import { apiErrorCode, toApiError } from "../../lib/apiError"
-import { useShopLanguages } from "../../lib/languages"
+import { mainTranslation, useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 import type { FacetValueRef } from "../facets/facetsForm"
 import { usePageTitle } from "../shell/usePageTitle"
@@ -34,7 +34,8 @@ import { VariantsTable } from "./VariantsTable"
 
 export function ProductEdit({ id }: { id: string }) {
   const query = useQuery(rpc.admin.products.get.queryOptions({ input: { publicId: id } }))
-  usePageTitle(query.data?.translations[0]?.name ?? null)
+  const languages = useShopLanguages()
+  usePageTitle(mainTranslation(query.data?.translations ?? [], languages)?.name ?? null)
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
   if (!query.data) return <Skeleton className="h-48 w-full" />
   return (
@@ -121,7 +122,9 @@ function EditForm({ product, children }: { product: ProductDetail; children?: Re
       header={
         <>
           <Container className="flex items-center justify-between gap-4">
-            <Heading level="h1">{product.translations[0]?.name ?? product.publicId}</Heading>
+            <Heading level="h1">
+              {mainTranslation(product.translations, languages)?.name ?? product.publicId}
+            </Heading>
             {canSave ? <DuplicateProductButton publicId={product.publicId} /> : null}
           </Container>
           {conflict ? (

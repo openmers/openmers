@@ -18,12 +18,12 @@ export function useShopLanguages(): string[] {
   return data?.languages ?? ["en"]
 }
 
-/** A stored set plus every offered language, existing languages first and never dropped. */
+/** Every offered language in the shop's order, then stored ones it no longer offers; none is dropped. */
 export function mergeLangs(
   existing: readonly { lang: string }[],
   languages: readonly string[],
 ): string[] {
-  const all = [...existing.map((item) => item.lang), ...languages].map((lang) => lang.trim())
+  const all = [...languages, ...existing.map((item) => item.lang)].map((lang) => lang.trim())
   return [...new Set(all)].filter((lang) => lang !== "")
 }
 
@@ -51,4 +51,13 @@ export function firstLanguage(
 ): string {
   const written = items.filter((item) => !isBlank(item)).map((item) => item.lang)
   return languages.find((lang) => written.includes(lang)) ?? written[0] ?? items[0]?.lang ?? "en"
+}
+
+/** The entry a record is called by: in the shop's main language when it is written there. */
+export function mainTranslation<T extends { lang: string }>(
+  items: readonly T[],
+  languages: readonly string[],
+): T | undefined {
+  const lang = firstLanguage(items, languages)
+  return items.find((item) => item.lang === lang)
 }

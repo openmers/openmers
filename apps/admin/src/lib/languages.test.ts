@@ -1,5 +1,11 @@
 import { expect, it } from "vitest"
-import { filledTranslations, firstLanguage, languageName, mergeLangs } from "./languages"
+import {
+  filledTranslations,
+  firstLanguage,
+  languageName,
+  mainTranslation,
+  mergeLangs,
+} from "./languages"
 
 const text = (lang: string, name: string) => ({ lang, name })
 
@@ -8,12 +14,12 @@ it("names a language and keeps an unknown code", () => {
   expect(languageName("not a code")).toBe("not a code")
 })
 
-it("keeps stored languages first, trims and drops doubles", () => {
+it("puts the shop's languages first, trims and drops doubles", () => {
   expect(mergeLangs([{ lang: "tr" }, { lang: "de" }], ["en", " tr ", "", "fr"])).toEqual([
-    "tr",
-    "de",
     "en",
+    "tr",
     "fr",
+    "de",
   ])
 })
 
@@ -29,4 +35,11 @@ it("opens the shop's main language unless only another one has text", () => {
   expect(firstLanguage(items, ["de", "en"])).toBe("en")
   expect(firstLanguage([text("en", "a"), text("de", "b")], ["de"])).toBe("de")
   expect(firstLanguage([text("de", "")], ["de"])).toBe("de")
+})
+
+it("calls a record by its name in the shop's main language, or what there is", () => {
+  const items = [text("en", "Shirt"), text("tr", "Gömlek")]
+  expect(mainTranslation(items, ["tr", "en"])?.name).toBe("Gömlek")
+  expect(mainTranslation([text("en", "Shirt"), text("tr", "")], ["tr", "en"])?.name).toBe("Shirt")
+  expect(mainTranslation([] as { lang: string }[], ["tr"])).toBeUndefined()
 })

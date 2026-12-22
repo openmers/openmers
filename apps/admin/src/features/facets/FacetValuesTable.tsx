@@ -9,6 +9,7 @@ import {
   Text,
 } from "@openmers/ui"
 import { useState } from "react"
+import { mainTranslation } from "../../lib/languages"
 import { ChannelsCell } from "../channels/ChannelsCell"
 import type { ChannelOption } from "../channels/ChannelsField"
 import { FacetValueDelete } from "./FacetValueDelete"
@@ -64,7 +65,7 @@ export function FacetValuesTable({
             facet.values.map((value) => (
               <TableRow key={value.code}>
                 <TableCell>{value.code}</TableCell>
-                <TableCell>{value.translations[0]?.name ?? "—"}</TableCell>
+                <TableCell>{mainTranslation(value.translations, languages)?.name ?? "—"}</TableCell>
                 <TableCell>
                   <ChannelsCell channelIds={value.channelIds} isPending={false} isError={false} />
                 </TableCell>

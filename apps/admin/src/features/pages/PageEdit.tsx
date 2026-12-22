@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
-import { filledTranslations, useShopLanguages } from "../../lib/languages"
+import { filledTranslations, mainTranslation, useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 import { sameChannels } from "../channels/channelIds"
 import { usePageTitle } from "../shell/usePageTitle"
@@ -41,7 +41,7 @@ function EditForm({ page }: { page: PageDetail }) {
   const [values, setValues] = useState<PageFormValues>(() => toPageValues(page, languages))
   const [channelIds, setChannelIds] = useState<string[]>(() => [...page.channelIds])
   const [errors, setErrors] = useState<PageErrors>({})
-  usePageTitle(values.translations[0]?.title || base.publicId)
+  usePageTitle(mainTranslation(values.translations, languages)?.title || base.publicId)
 
   const save = useMutation({
     mutationFn: async () => {
@@ -96,7 +96,9 @@ function EditForm({ page }: { page: PageDetail }) {
       onSubmit={() => save.mutate()}
       header={
         <Container className="flex flex-wrap items-center justify-between gap-3">
-          <Heading level="h1">{values.translations[0]?.title || base.publicId}</Heading>
+          <Heading level="h1">
+            {mainTranslation(values.translations, languages)?.title || base.publicId}
+          </Heading>
           {canSave ? (
             <div className="flex items-center gap-2">
               <DuplicatePageButton publicId={base.publicId} />
