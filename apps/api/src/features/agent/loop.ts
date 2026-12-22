@@ -13,6 +13,7 @@ import { type AgentEvent, publish as busPublish } from "./bus"
 import { answerOpenCalls } from "./history"
 import { buildSystemPrompt } from "./prompt"
 import type { ChatMessage, Effort, LlmEvent, LlmProvider } from "./providers/types"
+import { importsPrices } from "./tools/draft"
 import {
   type AgentTool,
   type Invoke,
@@ -126,7 +127,7 @@ export async function runLoop(deps: LoopDeps, held: Held): Promise<LoopEnd> {
         calls += 1
         const { name, arguments: args } = call.function
         const tool = deps.tools.find((t) => t.name === name)
-        const risk = tool?.risk ?? "read"
+        const risk = importsPrices(name, args) ? "destructive" : (tool?.risk ?? "read")
         const risky = risk === "destructive" || risk === "money" || risk === "external"
         const invalid = tool && risky ? await invalidCall(tool, args) : null
         const needsApproval = risky && !invalid

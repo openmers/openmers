@@ -6,15 +6,23 @@ import type {
   ProductTranslationInput,
 } from "../products/types"
 import { type CsvRecord, type ProductCsvRowError, readCsvRecords } from "./readRecords"
-import { UPSERT_MAX_ENTRIES } from "./upsertMany"
 
 export type { ProductCsvRowError } from "./readRecords"
 
-/** Boundary limit for one import; matches the upsert batch ceiling. */
-export const PRODUCT_IMPORT_MAX_ROWS = UPSERT_MAX_ENTRIES
+/**
+ * Boundary limit for one import. A row that updates the product and sets its price and stock takes up
+ * to 16 queries of the 1000 Cloudflare D1 allows per invocation.
+ */
+export const PRODUCT_IMPORT_MAX_ROWS = 50
 
 /** One data row read from the CSV, with the physical line its record started on. */
-export type ProductCsvEntry = { line: number; input: CreateProductInput }
+export type ProductCsvEntry = {
+  line: number
+  input: CreateProductInput
+  /** As written; the caller knows the currency and location they belong to. */
+  price?: string
+  stock?: string
+}
 
 export type ProductCsvParseResult = {
   entries: ProductCsvEntry[]
@@ -34,6 +42,8 @@ const COLUMNS = new Set([
   "taxcategorycode",
   "status",
   "facetvalues",
+  "price",
+  "stock",
 ])
 
 const REQUIRED = ["sku", "name", "taxcategorycode"]
@@ -115,6 +125,11 @@ function toEntry(
       ],
     },
   }
+
+  const price = cells.get("price")
+  if (price) entry.price = price
+  const stock = cells.get("stock")
+  if (stock) entry.stock = stock
 
   const rawStatus = cells.get("status") ?? ""
   if (rawStatus !== "") {

@@ -39,7 +39,7 @@ describe("admin reports CSV download", () => {
     expect(res.headers.get("cache-control")).toBe("no-store")
     const text = await res.text()
     expect(text.split("\n")[0]).toBe(
-      "sku,name,taxCategoryCode,slug,lang,description,seoTitle,seoDescription,status,facetValues",
+      "sku,name,taxCategoryCode,slug,lang,description,seoTitle,seoDescription,status,facetValues,price",
     )
     expect(text).toContain("SKU-1")
     const audit = h.sqlite.write

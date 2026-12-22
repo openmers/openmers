@@ -57,6 +57,24 @@ async function loadClaimed(db: Db, ids: readonly number[]): Promise<OutboxJob[]>
   })
 }
 
+/** Reindex jobs that run side by side; each waits for the database about ten times in a row. */
+const PARALLEL_REINDEX = 5
+
+const isReindex = (job: OutboxJob | undefined) =>
+  job?.kind === "reindex" && job.topic === "product.changed"
+
+/** Neighbouring reindex jobs together (each writes another product), every other job on its own. */
+function parallelGroups(jobs: readonly OutboxJob[]): OutboxJob[][] {
+  const groups: OutboxJob[][] = []
+  for (const job of jobs) {
+    const last = groups.at(-1)
+    if (last && isReindex(job) && isReindex(last[0]) && last.length < PARALLEL_REINDEX)
+      last.push(job)
+    else groups.push([job])
+  }
+  return groups
+}
+
 /**
  * One tick: `claimBatch` → handler for each job → `markSent` / `markFailed`.
  * One job's failure does not stop the others (each row is independent with its own attempts); an unregistered topic
@@ -78,26 +96,7 @@ export async function runOutboxOnce(
   const started = Date.now()
   // Every row this tick still owns carries `stamp`; a row requeued (or reclaimed) by another worker no longer matches.
   let stamp = input.now
-  for (const [index, job] of jobs.entries()) {
-    // Refresh the claim of this row and of every row still waiting, so a slow batch is not requeued under us.
-    const next = input.now + (Date.now() - started)
-    const refresh = (rowIds: number[]) =>
-      platform.db
-        .update(outbox)
-        .set({ claimedAt: next })
-        .where(
-          and(
-            inArray(outbox.id, rowIds),
-            eq(outbox.status, "sending"),
-            eq(outbox.claimedAt, stamp),
-          ),
-        )
-        .toSQL()
-    const waiting = jobs.slice(index + 1).map((rest) => rest.id)
-    const [owned = 0] = await platform.atomic([refresh([job.id]), ...chunked(waiting).map(refresh)])
-    stamp = next
-    if (owned === 0) continue
-
+  async function run(job: OutboxJob): Promise<void> {
     // Webhook rows carry the domain event in `event` (for the signature) but dispatch by kind.
     const handler = handlerFor(handlers, job.kind === "webhook" ? "webhook" : job.topic)
     let error: string | undefined
@@ -115,7 +114,7 @@ export async function runOutboxOnce(
     try {
       if (error === undefined) {
         if (await markSent(platform, job.id, input.now)) counters.sent += 1
-        continue
+        return
       }
 
       await markFailed(platform, { id: job.id, error, now: input.now, topic: job.topic, limits })
@@ -124,6 +123,32 @@ export async function runOutboxOnce(
     } catch (caught) {
       logError("outbox mark failed", caught, { outboxId: job.id, topic: job.topic })
     }
+  }
+
+  let done = 0
+  for (const group of parallelGroups(jobs)) {
+    done += group.length
+    // Refresh the claim of these rows and of every row still waiting, so a slow batch is not requeued under us.
+    const next = input.now + (Date.now() - started)
+    const refresh = (rowIds: number[]) =>
+      platform.db
+        .update(outbox)
+        .set({ claimedAt: next })
+        .where(
+          and(
+            inArray(outbox.id, rowIds),
+            eq(outbox.status, "sending"),
+            eq(outbox.claimedAt, stamp),
+          ),
+        )
+        .toSQL()
+    const waiting = jobs.slice(done).map((rest) => rest.id)
+    const owned = await platform.atomic([
+      ...group.map((job) => refresh([job.id])),
+      ...chunked(waiting).map(refresh),
+    ])
+    stamp = next
+    await Promise.all(group.map((job, index) => (owned[index] ? run(job) : undefined)))
   }
 
   return counters

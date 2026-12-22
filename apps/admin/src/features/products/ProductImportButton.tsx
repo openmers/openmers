@@ -31,7 +31,8 @@ import {
 // The server caps each request, not the whole paste; text is split into chunks before sending.
 const MAX_PASTE_CHARS = MAX_CHARS_PER_CHUNK * 10
 
-const EXAMPLE = "sku,name,taxCategoryCode,slug,lang\nMUG-1,Blue mug,standard,blue-mug,en"
+const EXAMPLE =
+  "sku,name,taxCategoryCode,price,stock,status\nMUG-1,Blue mug,standard,19.90,25,active"
 
 type Progress = { part: number; total: number }
 
@@ -197,8 +198,9 @@ export function ProductImportButton() {
                 onChange={(event) => changeText(event.target.value)}
               />
               <Hint>
-                Columns: sku, name, taxCategoryCode, slug, lang, description, seoTitle,
-                seoDescription, status (draft|active|archived), facetValues (facetCode:code|...).
+                Columns: sku, name, taxCategoryCode, price (in the shop's currency), stock (at the
+                first warehouse), slug, lang, description, seoTitle, seoDescription, status
+                (draft|active|archived), facetValues (facetCode:code|...).
               </Hint>
             </div>
             {shown ? (

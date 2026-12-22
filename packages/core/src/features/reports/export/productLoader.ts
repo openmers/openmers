@@ -1,5 +1,6 @@
-import { products, productTranslations, productVariants, taxCategories } from "@openmers/db"
+import { prices, products, productTranslations, productVariants, taxCategories } from "@openmers/db"
 import { and, asc, eq, gt, isNull, sql } from "drizzle-orm"
+import { toMajorUnits } from "../../../lib/money"
 import type { Platform } from "../../../platform"
 import type { RowLoader } from "./rows"
 
@@ -33,6 +34,8 @@ export function productLoader(p: Pick<Platform, "db">, channelId: number): RowLo
             ORDER BY fc.code, fv.code
           ) t
         )`,
+        price: prices.amount,
+        currency: prices.currency,
       })
       .from(productTranslations)
       .innerJoin(products, eq(products.id, productTranslations.productId))
@@ -46,6 +49,15 @@ export function productLoader(p: Pick<Platform, "db">, channelId: number): RowLo
         ),
       )
       .innerJoin(taxCategories, eq(taxCategories.id, productVariants.taxCategoryId))
+      .leftJoin(
+        prices,
+        and(
+          eq(prices.variantId, productVariants.id),
+          eq(prices.minQty, 1),
+          sql`${prices.priceListId} = (SELECT c.default_price_list_id FROM channels c
+            WHERE c.id = ${channelId})`,
+        ),
+      )
       .where(
         and(
           isNull(products.deletedAt),
@@ -70,6 +82,7 @@ export function productLoader(p: Pick<Platform, "db">, channelId: number): RowLo
         r.seoDescription ?? "",
         r.status,
         r.facetValues ?? "",
+        r.price === null || r.currency === null ? "" : toMajorUnits(r.price, r.currency),
       ],
     }))
   }

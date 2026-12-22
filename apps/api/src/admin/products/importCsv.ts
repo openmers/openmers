@@ -11,6 +11,13 @@ import { Hono } from "hono"
 import { fromContract } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
 import { productCondition, productUpdateGate } from "./access"
+import {
+  figureTargets,
+  hasFigures,
+  importFigures,
+  type RowFigures,
+  rowFigures,
+} from "./importFigures"
 
 const importCsv = fromContract(contract.admin.products.importCsv)
 
@@ -65,21 +72,26 @@ export const importRoutes = new Hono<RpcEnv>().post(
       message: error.message,
     }))
     const inputs: CreateProductInput[] = []
+    const figures: RowFigures[] = []
     const lines: number[] = []
     for (const entry of parsed.entries) {
       const check = productCreateInputSchema.safeParse(entry.input)
-      if (check.success) {
+      const row = rowFigures(entry, c.var.rpc.ctx.channel.defaultCurrency)
+      if (check.success && typeof row !== "string") {
         inputs.push(check.data)
         lines.push(entry.line)
+        figures.push(row)
       } else {
         rows.push({
           line: entry.line,
           ok: false,
           code: "INVALID_INPUT",
-          message: validationMessage(check.error.issues),
+          message: check.success ? String(row) : validationMessage(check.error.issues),
         })
       }
     }
+
+    const targets = await figureTargets(c.var.rpc, figures)
 
     const unknownTaxCategories: { line: number; code: string }[] = []
     if (inputs.length > 0) {
@@ -88,6 +100,10 @@ export const importRoutes = new Hono<RpcEnv>().post(
       const results = dryRun
         ? await previewUpsertMany(c.var.rpc.ctx, inputs, mayUpdate, scope)
         : await upsertMany(c.var.rpc.ctx, inputs, mayUpdate, scope)
+      const written = figures.filter((_, index) => results[index]?.ok)
+      const failed = dryRun
+        ? new Map<number, string>()
+        : await importFigures(c.var.rpc, written, targets)
       if (dryRun) {
         const unknown = await findUnknownTaxCategories(c.var.rpc.ctx, inputs)
         for (const item of unknown) {
@@ -100,12 +116,21 @@ export const importRoutes = new Hono<RpcEnv>().post(
         const sku = inputs[result.index]?.variants[0]?.sku?.trim() ?? ""
         const first = firstLines.get(sku)
         if (first === undefined) firstLines.set(sku, line)
+        const figureError = failed.get(line)
+        if (figureError !== undefined) {
+          rows.push({ line, ok: false, code: "INVALID_INPUT", message: figureError })
+          continue
+        }
         rows.push(
           result.ok
             ? {
                 line,
                 ok: true,
-                status: result.status,
+                // A price or stock cell is written every time, also when the product itself is the same.
+                status:
+                  result.status === "unchanged" && hasFigures(figures[result.index])
+                    ? "updated"
+                    : result.status,
                 publicId: result.publicId,
                 version: result.version,
                 sku,

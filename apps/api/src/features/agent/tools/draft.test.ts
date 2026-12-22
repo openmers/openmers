@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { enforceDraft, publishes } from "./draft"
+import { enforceDraft, importsPrices, publishes } from "./draft"
 
 describe("enforceDraft publishing guard", () => {
   it("refuses publish/activate calls without agent:publish", () => {
@@ -123,5 +123,16 @@ describe("publishes product CSV", () => {
         csv: "sku,name,taxCategoryCode,status\nA,Alpha,standard,draft",
       }),
     ).toBe(false)
+  })
+})
+
+describe("importsPrices", () => {
+  it("is true only for a real import whose file carries a price", () => {
+    const input = (csv: string, extra = {}) => JSON.stringify({ csv, ...extra })
+    const priced = "sku,name,taxCategoryCode,price\nA,Mug,standard,5"
+    expect(importsPrices("products_importCsv", input(priced))).toBe(true)
+    expect(importsPrices("products_importCsv", input(priced, { dryRun: true }))).toBe(false)
+    expect(importsPrices("products_importCsv", input(priced.replace("5", "")))).toBe(false)
+    expect(importsPrices("products_importCsv", "not json")).toBe(false)
   })
 })

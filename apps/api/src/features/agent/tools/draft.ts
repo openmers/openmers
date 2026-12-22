@@ -20,6 +20,19 @@ function csvPublishes(args: Json): boolean {
   return parsed.entries.some((entry) => entry.input.status === "active")
 }
 
+/** A price file changes what shoppers pay, like `prices_set`: it waits for the same approval. */
+export function importsPrices(name: string, json: string): boolean {
+  if (name !== "products_importCsv") return false
+  let args: Json
+  try {
+    args = JSON.parse(json) as Json
+  } catch {
+    return false
+  }
+  if (args?.dryRun === true || typeof args?.csv !== "string") return false
+  return parseProductCsv(args.csv, "en").entries.some((entry) => entry.price !== undefined)
+}
+
 /** A future publish date is a scheduled publish. */
 function schedules(args: Json, now: number): boolean {
   return typeof args.publishedAt === "number" && args.publishedAt > now

@@ -52,7 +52,8 @@ export const HEADERS: Record<ExportKind, string[]> = {
     "Created at",
   ],
   stock: ["Variant", "SKU", "Location", "On hand", "Reserved", "Safety", "Sellable"],
-  // Same names the product CSV import accepts, so an exported file re-imports unchanged.
+  // Same names the product CSV import accepts, so an exported file re-imports unchanged. No stock: a file
+  // imported hours later would undo the sales in between.
   products: [
     "sku",
     "name",
@@ -64,6 +65,7 @@ export const HEADERS: Record<ExportKind, string[]> = {
     "seoDescription",
     "status",
     "facetValues",
+    "price",
   ],
   low_stock: ["Variant", "Product", "SKU", "Available"],
   top_customers: ["Customer", "Name", "Order count", "Total", "Currency"],

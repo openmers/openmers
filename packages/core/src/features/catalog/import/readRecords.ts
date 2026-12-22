@@ -3,6 +3,12 @@ export type ProductCsvRowError = { line: number; message: string }
 
 export type CsvRecord = { line: number; cells: string[] }
 
+/** Spreadsheets in many languages (Turkish, German) save CSV with `;`; the header tells which it is. */
+function delimiterOf(text: string): string {
+  const header = /[^\r\n]+/.exec(text)?.[0] ?? ""
+  return header.includes(";") && !header.includes(",") ? ";" : ","
+}
+
 /**
  * Reads RFC-4180-style records: quoted fields, escaped quotes (`""`), commas and newlines inside
  * quotes, CRLF, a leading BOM and blank lines. Blank lines are not data rows and are skipped.
@@ -11,6 +17,7 @@ export function readCsvRecords(text: string): {
   records: CsvRecord[]
   errors: ProductCsvRowError[]
 } {
+  const delimiter = delimiterOf(text)
   const records: CsvRecord[] = []
   const errors: ProductCsvRowError[] = []
   let cells: string[] = []
@@ -52,7 +59,7 @@ export function readCsvRecords(text: string): {
       inQuotes = true
       continue
     }
-    if (character === ",") {
+    if (character === delimiter) {
       endField()
       continue
     }
