@@ -36,7 +36,7 @@ export function ruleToForm(code: string, args: Record<string, unknown>, defs: Ru
     const value = args[field.name]
     if (field.kind === "bool") {
       values[field.name] = typeof value === "boolean" ? value : (field.defaultValue ?? false)
-    } else if (field.kind === "intList") {
+    } else if (field.kind === "records") {
       values[field.name] = Array.isArray(value) ? value.join(", ") : ""
     } else {
       values[field.name] = typeof value === "number" ? String(value) : ""
@@ -79,18 +79,12 @@ export function parseRule(rule: RuleForm, def: RuleDef): { rule?: RuleInput; err
       args[field.name] = value
       continue
     }
-    const values: number[] = []
-    for (const part of text.split(",")) {
-      const trimmed = part.trim()
-      if (trimmed === "") continue
-      const value = Number(trimmed)
-      if (!Number.isInteger(value) || value < 1) {
-        return {
-          error: `${def.label}: ${field.label} must be comma-separated positive integers.`,
-        }
-      }
-      values.push(value)
-    }
+    // a number is the row id of a deleted record; it goes back as it came
+    const values = text
+      .split(",")
+      .map((part) => part.trim())
+      .filter(Boolean)
+      .map((part) => (/^\d+$/.test(part) ? Number(part) : part))
     if (values.length === 0) {
       return { error: `${def.label}: ${field.label} is required.` }
     }

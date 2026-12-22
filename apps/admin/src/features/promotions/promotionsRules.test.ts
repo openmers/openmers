@@ -54,25 +54,22 @@ describe("parseRule int ranges", () => {
   })
 })
 
-describe("parseRule intList", () => {
-  it("parses comma-separated positive integers and skips blank parts", () => {
-    expect(parseRule(form("customerGroup", { groupIds: "1, 2,, 3 " }), customerGroup).rule).toEqual(
-      {
-        code: "customerGroup",
-        args: { groupIds: [1, 2, 3] },
-      },
-    )
+describe("parseRule records", () => {
+  it("keeps public ids and the number of a deleted record, and skips blank parts", () => {
+    expect(
+      parseRule(form("customerGroup", { groupIds: "grp_a, 2,, grp_c " }), customerGroup).rule,
+    ).toEqual({
+      code: "customerGroup",
+      args: { groupIds: ["grp_a", 2, "grp_c"] },
+    })
   })
 
-  it("rejects an empty intList (only commas/spaces)", () => {
+  it("rejects an empty list (only commas/spaces)", () => {
     expect(parseRule(form("customerGroup", { groupIds: " , , " }), customerGroup).error).toBe(
-      "Customer group: Group IDs is required.",
+      "Customer group: Customer groups is required.",
     )
     expect(parseRule(form("customerGroup", { groupIds: "" }), customerGroup).error).toBe(
-      "Customer group: Group IDs is required.",
-    )
-    expect(parseRule(form("customerGroup", { groupIds: "1, 0" }), customerGroup).error).toBe(
-      "Customer group: Group IDs must be comma-separated positive integers.",
+      "Customer group: Customer groups is required.",
     )
   })
 })
@@ -88,16 +85,16 @@ describe("parseRule optional fields", () => {
     expect(
       parseRule(
         form("containsProducts", {
-          productIds: "4, 5",
+          productIds: "prod_4, prod_5",
           variantIds: "",
-          collectionIds: "7",
+          collectionIds: "col_7",
           minQuantity: "2",
         }),
         containsProducts,
       ).rule,
     ).toEqual({
       code: "containsProducts",
-      args: { productIds: [4, 5], collectionIds: [7], minQuantity: 2 },
+      args: { productIds: ["prod_4", "prod_5"], collectionIds: ["col_7"], minQuantity: 2 },
     })
     expect(
       parseRule(

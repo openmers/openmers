@@ -14,6 +14,7 @@ import {
 import { MoneyField, ScaledInput } from "../../components/ScaledInput"
 import { useChannelCurrency } from "../../lib/useChannelCurrency"
 import { emptyRule, findDef, type RuleDef, type RuleForm } from "./promotionsRules"
+import { RecordListField } from "./RecordListField"
 
 // Integer args have no string cap in the contract; past the safe-integer digit count they lose precision.
 const INT_INPUT_MAX_LENGTH = String(Number.MAX_SAFE_INTEGER).length
@@ -56,6 +57,19 @@ function RuleFields({
           disabled,
         }
         const set = (next: string) => setArg(field.name, next)
+        if (field.record) {
+          return (
+            <RecordListField
+              key={field.name}
+              id={id}
+              label={field.label}
+              type={field.record}
+              value={shared.value}
+              disabled={disabled}
+              onChange={set}
+            />
+          )
+        }
         if (field.scale === "money") {
           return (
             <div key={field.name} className="flex flex-col gap-1">
@@ -79,7 +93,7 @@ function RuleFields({
             ) : (
               <Input
                 {...shared}
-                inputMode={field.kind === "intList" ? "text" : "numeric"}
+                inputMode="numeric"
                 onChange={(event) => set(event.target.value)}
               />
             )}

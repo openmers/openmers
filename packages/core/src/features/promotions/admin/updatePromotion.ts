@@ -3,6 +3,7 @@ import { and, eq, type SQL, sql } from "drizzle-orm"
 import { type AtomicStatement, affected } from "../../../platform"
 import { auditStatement } from "../../audit"
 import { enqueueStatement } from "../../outbox"
+import { storedRefs } from "./recordRefs"
 import {
   actionDefs,
   assertLimit,
@@ -63,7 +64,12 @@ export async function updatePromotion(
   assertLimit(input.patch.usageLimit, "usage limit")
   assertLimit(input.patch.perCustomerLimit, "per-customer limit")
   assertPriority(input.patch.priority)
-  const patch = promotionPatch(input.patch)
+  const { conditions, actions } = input.patch
+  const patch = promotionPatch({
+    ...input.patch,
+    conditions: conditions && (await storedRefs(p, conditions)),
+    actions: actions && (await storedRefs(p, actions)),
+  })
   const next = input.version + 1
   // With one date given, the window is checked against the stored other date in SQL (no read-decide-write).
   const { startsAt, endsAt } = input.patch

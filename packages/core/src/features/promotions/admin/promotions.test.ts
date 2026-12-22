@@ -43,6 +43,33 @@ describeOnTargets("promotion admin", (getDb) => {
     expect(count(getDb(), "promotions")).toBe(0)
   })
 
+  it("names products by public id outside and stores the row id the cart compares", async () => {
+    const s = await promoHarness(getDb())
+    const db = getDb()
+    db.prepare(
+      `INSERT INTO collections (public_id, position, created_at, updated_at) VALUES ('col_1', 0, 0, 0)`,
+    ).run()
+    const id = db.prepare("SELECT id FROM collections").pluck().get()
+    const action = (collectionIds: unknown[]) => ({
+      code: "linePercent",
+      args: { collectionIds, bp: 1000 },
+    })
+    const { publicId } = await createPromotion(s.ctx, { name: "x", actions: [action(["col_1"])] })
+    const stored = () =>
+      JSON.parse(String(db.prepare("SELECT actions FROM promotions").pluck().get()))
+    expect(stored()).toEqual([action([id])])
+    expect((await getPromotion(s.ctx, publicId))?.actions).toEqual([action(["col_1"])])
+    await expect(
+      updatePromotion(s.ctx, { publicId, version: 0, patch: { actions: [action(["col_no"])] } }),
+    ).rejects.toMatchObject({ code: "INVALID_INPUT" })
+    // a deleted record stays in the list, so the rule does not widen to every product
+    db.prepare("DELETE FROM collections").run()
+    const detail = await getPromotion(s.ctx, publicId)
+    expect(detail?.actions).toEqual([action([id])])
+    await updatePromotion(s.ctx, { publicId, version: 0, patch: { actions: detail?.actions } })
+    expect(stored()).toEqual([action([id])])
+  })
+
   it("update is version-conditional; a stale version is CONFLICT", async () => {
     const s = await promoHarness(getDb())
     const created = await createPromotion(s.ctx, { name: "First", actions: [ACTION] })

@@ -10,7 +10,12 @@ const publicIdSchema = z.string().min(1).max(64)
 const timestamp = z.number().int().min(0).nullish()
 const ruleSchema = z.object({
   code: z.string().trim().min(1).max(100),
-  args: z.record(z.string(), z.unknown()).optional(),
+  args: z
+    .record(z.string(), z.unknown())
+    .optional()
+    .describe(
+      "Rule arguments. productIds, variantIds, collectionIds, groupIds and companyIds are lists of public ids.",
+    ),
 })
 
 const promotionPatchSchema = z.object({

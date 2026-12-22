@@ -1,5 +1,6 @@
 import { channels, promotionChannels, promotions } from "@openmers/db"
 import { eq } from "drizzle-orm"
+import { publicRefs } from "./recordRefs"
 import type { PromotionAdminCtx, PromotionDetail, PromotionRule } from "./types"
 
 /** Normalized read for admin: the promotion row plus its channel `public_id`s. */
@@ -30,8 +31,8 @@ export async function getPromotion(
     usageLimit: row.usageLimit,
     perCustomerLimit: row.perCustomerLimit,
     used: row.used,
-    conditions: row.conditions as PromotionRule[],
-    actions: row.actions as PromotionRule[],
+    conditions: await publicRefs(ctx.platform, row.conditions as PromotionRule[]),
+    actions: await publicRefs(ctx.platform, row.actions as PromotionRule[]),
     stackable: row.stackable,
     applyToContract: row.applyToContract,
     channelIds: channelRows.map((channel) => channel.publicId),

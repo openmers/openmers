@@ -1,7 +1,9 @@
 // Describes the built-in promotion condition and action registries in `core` for the form editors.
 // The contract only validates `{ code, args }` shapes; the API validates `args` against these.
 
-export type RuleFieldKind = "int" | "intList" | "bool"
+import type { RecordType } from "../../lib/recordLookup"
+
+export type RuleFieldKind = "int" | "records" | "bool"
 
 export type RuleFieldDef = {
   name: string
@@ -13,6 +15,8 @@ export type RuleFieldDef = {
   hint?: string
   /** Checked value for an optional boolean argument. */
   defaultValue?: boolean
+  /** What a `records` field lists. */
+  record?: RecordType
   /** How the stored integer is edited: minor units as an amount, basis points as a percentage. */
   scale?: "money" | "percent"
 }
@@ -27,24 +31,24 @@ export type RuleDef = {
 const productFilters: RuleFieldDef[] = [
   {
     name: "productIds",
-    label: "Product IDs",
-    kind: "intList",
+    label: "Products",
+    record: "product",
+    kind: "records",
     optional: true,
-    hint: "Comma separated",
   },
   {
     name: "variantIds",
-    label: "Variant IDs",
-    kind: "intList",
+    label: "Variants",
+    record: "variant",
+    kind: "records",
     optional: true,
-    hint: "Comma separated",
   },
   {
     name: "collectionIds",
-    label: "Collection IDs",
-    kind: "intList",
+    label: "Collections",
+    record: "collection",
+    kind: "records",
     optional: true,
-    hint: "Comma separated",
   },
 ]
 
@@ -75,7 +79,7 @@ export const CONDITION_DEFS: RuleDef[] = [
   {
     code: "containsProducts",
     label: "Contains products",
-    description: "The cart contains matching products, variants or collections.",
+    description: "The cart contains any of these products, variants or collections.",
     fields: [
       ...productFilters,
       { name: "minQuantity", label: "Minimum quantity", kind: "int", optional: true, min: 1 },
@@ -86,7 +90,7 @@ export const CONDITION_DEFS: RuleDef[] = [
     label: "Customer group",
     description: "The customer is in at least one of the groups.",
     fields: [
-      { name: "groupIds", label: "Group IDs", kind: "intList", min: 1, hint: "Comma separated" },
+      { name: "groupIds", label: "Customer groups", kind: "records", record: "customer group" },
     ],
   },
   {
@@ -96,10 +100,9 @@ export const CONDITION_DEFS: RuleDef[] = [
     fields: [
       {
         name: "companyIds",
-        label: "Company IDs",
-        kind: "intList",
-        min: 1,
-        hint: "Comma separated",
+        label: "Companies",
+        record: "company",
+        kind: "records",
       },
     ],
   },
@@ -123,13 +126,13 @@ export const ACTION_DEFS: RuleDef[] = [
   {
     code: "linePercent",
     label: "Line percentage",
-    description: "Percent off the amount of matching lines.",
+    description: "Percent off the chosen products; every product when none is chosen.",
     fields: [...productFilters, percentField],
   },
   {
     code: "lineAmount",
     label: "Line amount",
-    description: "Amount off each matching unit.",
+    description: "Amount off each unit of the chosen products; every product when none is chosen.",
     fields: [...productFilters, { ...amountField }],
   },
   {

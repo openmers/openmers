@@ -1,34 +1,10 @@
 import { Button, Hint, Input, Text } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
-import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
-import { mainTranslation, useShopLanguages } from "../../lib/languages"
+import { useShopLanguages } from "../../lib/languages"
+import { type NamedRecord, recordName, searchRecords } from "../../lib/recordLookup"
 import type { MenuTargetType } from "./menuTypes"
-
-export type MenuRecordType = Exclude<MenuTargetType, "url">
-type Named = { id: string; name: string }
-
-const LIMIT = 6
-
-async function search(type: MenuRecordType, q: string | undefined): Promise<Named[]> {
-  const input = { limit: LIMIT, q }
-  if (type === "collection" || type === "product") {
-    const list = type === "collection" ? rpc.admin.collections.list : rpc.admin.products.list
-    return (await list(input)).items.map((row) => ({ id: row.publicId, name: row.name }))
-  }
-  const list = type === "page" ? rpc.admin.pages.list : rpc.admin.posts.list
-  return (await list(input)).items.map((row) => ({ id: row.publicId, name: row.title }))
-}
-
-async function nameOf(type: MenuRecordType, publicId: string, languages: readonly string[]) {
-  if (type === "collection" || type === "product") {
-    const get = type === "collection" ? rpc.admin.collections.get : rpc.admin.products.get
-    return mainTranslation((await get({ publicId })).translations, languages)?.name
-  }
-  const get = type === "page" ? rpc.admin.pages.get : rpc.admin.posts.get
-  return mainTranslation((await get({ publicId })).translations, languages)?.title
-}
 
 /** The record a menu item opens, found by name. */
 export function MenuRecordPicker({
@@ -40,24 +16,24 @@ export function MenuRecordPicker({
   onPick,
 }: {
   id: string
-  type: MenuRecordType
+  type: Exclude<MenuTargetType, "url">
   target: string
   invalid: true | undefined
   disabled: boolean
   /** An empty id clears the choice. */
-  onPick: (record: Named) => void
+  onPick: (record: NamedRecord) => void
 }) {
   const [q, setQ] = useState("")
   const languages = useShopLanguages()
   const chosen = useQuery({
-    queryKey: ["menu-target", type, target, languages],
-    queryFn: async () => (await nameOf(type, target, languages)) ?? target,
+    queryKey: ["record-name", type, target, languages],
+    queryFn: async () => (await recordName(type, target, languages)) ?? target,
     enabled: target !== "",
     retry: false,
   })
   const found = useQuery({
-    queryKey: ["menu-target-search", type, q.trim()],
-    queryFn: () => search(type, q.trim() || undefined),
+    queryKey: ["record-search", type, q.trim()],
+    queryFn: () => searchRecords(type, q),
     enabled: target === "" && !disabled,
   })
 

@@ -4,6 +4,7 @@ import { guardedInsertStatement } from "../../../platform"
 import { auditStatement } from "../../audit"
 import { insertWithPublicId, PUBLIC_ID_PREFIXES } from "../../ids"
 import { enqueueStatement } from "../../outbox"
+import { storedRefs } from "./recordRefs"
 import {
   actionDefs,
   assertLimit,
@@ -41,8 +42,12 @@ export async function createPromotion(
   assertLimit(input.usageLimit, "usage limit")
   assertLimit(input.perCustomerLimit, "per-customer limit")
   assertPriority(input.priority)
-  const conditions = validateRules(input.conditions ?? [], conditionDefs(), "condition")
-  const actions = validateRules(input.actions ?? [], actionDefs(), "action")
+  const conditions = validateRules(
+    await storedRefs(p, input.conditions ?? []),
+    conditionDefs(),
+    "condition",
+  )
+  const actions = validateRules(await storedRefs(p, input.actions ?? []), actionDefs(), "action")
 
   const build = (publicId: string) => [
     p.db
