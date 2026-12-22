@@ -42,12 +42,12 @@ const product = {
   channels: [],
 }
 
-function api() {
+function api(shown: object = product) {
   let amount: number | null = null
   let onHand = 3
   return mockApi({
     "admin.me": me(PERMISSIONS),
-    "admin.products.get": () => product,
+    "admin.products.get": () => shown,
     "admin.products.create": () => ({ ok: true, publicId: "prod_1", version: 0 }),
     "admin.products.media.get": () => ({ publicId: "prod_1", images: [] }),
     "admin.tax.categories.list": () => ({ items: [{ code: "standard", name: "Standard" }] }),
@@ -77,6 +77,24 @@ function api() {
 }
 
 describe("price and stock of a product", () => {
+  it("names a variant by its options, with the SKU below", async () => {
+    api({
+      ...product,
+      options: [
+        {
+          code: "size",
+          name: "Size",
+          translations: [{ lang: "en", name: "Size" }],
+          values: [{ code: "l", name: "Large", translations: [{ lang: "en", name: "Large" }] }],
+        },
+      ],
+      variants: [{ ...variant, optionValues: [{ option: "size", value: "l" }] }],
+    })
+    renderApp("/products/prod_1?embedded=1")
+    const price = await screen.findByLabelText("Price of MUG in USD")
+    expect(price.closest("tr")).toHaveTextContent(/^LargeMUG/)
+  })
+
   it("saves the changed cells: a price in minor units, stock as a difference", async () => {
     const calls = api()
     renderApp("/products/prod_1?embedded=1")

@@ -20,7 +20,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { currencySymbol, toMajorUnits, toMinorUnits } from "../prices/money"
 import { parseCount, usePriceStockColumns } from "./priceStock"
-import type { ProductDetail } from "./productFormState"
+import { type ProductDetail, variantLabel } from "./productFormState"
 
 /** Variants shown at a time: each one reads its own stock. */
 const STEP = 20
@@ -28,7 +28,7 @@ const STEP = 20
 const MAX_SHOWN = 100
 
 /** Base price and on-hand stock of every variant, edited in place and saved together. */
-export function PriceStockCard({ variants }: { variants: ProductDetail["variants"] }) {
+export function PriceStockCard({ variants, options }: Pick<ProductDetail, "variants" | "options">) {
   const queryClient = useQueryClient()
   const { lists, locations, canPrice, canStock, error } = usePriceStockColumns()
   const [limit, setLimit] = useState(STEP)
@@ -133,7 +133,7 @@ export function PriceStockCard({ variants }: { variants: ProductDetail["variants
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHeaderCell>SKU</TableHeaderCell>
+            <TableHeaderCell>Variant</TableHeaderCell>
             {lists.map((list) => (
               <TableHeaderCell key={list.publicId}>Price ({list.currency})</TableHeaderCell>
             ))}
@@ -147,7 +147,14 @@ export function PriceStockCard({ variants }: { variants: ProductDetail["variants
         <TableBody>
           {shown.map((variant, index) => (
             <TableRow key={variant.publicId}>
-              <TableCell>{variant.sku}</TableCell>
+              <TableCell>
+                {variantLabel(variant, options) || variant.sku}
+                {variant.optionValues.length > 0 ? (
+                  <Text size="xsmall" className="text-muted-foreground">
+                    {variant.sku}
+                  </Text>
+                ) : null}
+              </TableCell>
               {lists.map((list) => {
                 const key = cell(variant.publicId, list.publicId)
                 return (
