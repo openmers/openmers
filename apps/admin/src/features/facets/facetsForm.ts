@@ -1,4 +1,5 @@
 import type { ContractClient, contract } from "@openmers/contract"
+import { filledTranslations, mergeLangs } from "../../lib/languages"
 
 type Client = ContractClient<typeof contract>
 export type FacetListItem = Awaited<ReturnType<Client["admin"]["facets"]["list"]>>["items"][number]
@@ -24,22 +25,6 @@ export type FacetValueFormValues = {
 
 export type FacetField = "code" | "translations"
 export type FacetErrors = Partial<Record<FacetField | "form", string>>
-
-/** A stored translation set plus every offered language, existing languages first and never dropped. */
-export function mergeLangs(
-  existing: readonly { lang: string }[],
-  languages: readonly string[],
-): string[] {
-  const seen = new Set<string>()
-  const merged: string[] = []
-  for (const lang of [...existing.map((item) => item.lang), ...languages]) {
-    const value = lang.trim()
-    if (value === "" || seen.has(value)) continue
-    seen.add(value)
-    merged.push(value)
-  }
-  return merged
-}
 
 export function emptyFacet(languages: readonly string[]): FacetFormValues {
   return {
@@ -78,9 +63,15 @@ export function toFacetValueValues(
   }
 }
 
-/** Trimmed translations; empty names are left in so validation can point at the language. */
-function translations(values: { translations: FacetTranslation[] }): FacetTranslation[] {
-  return values.translations.map((item) => ({ lang: item.lang.trim(), name: item.name.trim() }))
+/** Trimmed translations; an emptied stored name stays so validation can point at the language. */
+function translations(
+  values: { translations: FacetTranslation[] },
+  stored?: readonly FacetTranslation[],
+): FacetTranslation[] {
+  return filledTranslations(values.translations, stored).map((item) => ({
+    lang: item.lang.trim(),
+    name: item.name.trim(),
+  }))
 }
 
 /** Code and translation rules mirrored from the contract; an empty input is never a value. */
@@ -123,7 +114,7 @@ export function buildFacetUpdate(
   values: FacetFormValues,
 ): { input: FacetUpdateInput; errors: FacetErrors } {
   const errors: FacetErrors = {}
-  const items = validate(values.code, translations(values), errors)
+  const items = validate(values.code, translations(values, base.translations), errors)
   return {
     input: {
       code: base.code,
@@ -152,7 +143,7 @@ export function buildFacetValueUpdate(
   values: FacetValueFormValues,
 ): { input: FacetValueUpdateInput; errors: FacetErrors } {
   const errors: FacetErrors = {}
-  const items = validate(values.code, translations(values), errors)
+  const items = validate(values.code, translations(values, base.translations), errors)
   return {
     input: {
       facetCode,
@@ -173,17 +164,4 @@ export function sameFacetValues(left: FacetValueRef[], right: FacetValueRef[]): 
     items.map((item) => `${item.facetCode}\u0000${item.code}`).sort()
   const sortedRight = keys(right)
   return keys(left).every((key, index) => key === sortedRight[index])
-}
-
-/** Unique channel languages exposed by `admin.channels.list` (each channel's default language). */
-export function channelLanguages(
-  channels: readonly { defaultLang: string }[] | undefined,
-): string[] {
-  if (!channels) return []
-  const seen = new Set<string>()
-  for (const channel of channels) {
-    const lang = channel.defaultLang.trim()
-    if (lang !== "") seen.add(lang)
-  }
-  return [...seen]
 }

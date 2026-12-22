@@ -4,6 +4,7 @@ import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { filledTranslations, useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 import { sameChannels } from "../channels/channelIds"
 import { PageContainer } from "../shell/PageContainer"
@@ -41,7 +42,8 @@ function EditForm({ facet }: { facet: FacetDetail }) {
   })
   const channelOptions = canReadChannels ? channels.data : undefined
   const [base, setBase] = useState(facet)
-  const [values, setValues] = useState(() => toFacetValues(facet, []))
+  const languages = useShopLanguages()
+  const [values, setValues] = useState(() => toFacetValues(facet, languages))
   const [channelIds, setChannelIds] = useState<string[]>(() => [...facet.channelIds])
   const [errors, setErrors] = useState<FacetErrors>({})
   usePageTitle(base.code)
@@ -67,7 +69,7 @@ function EditForm({ facet }: { facet: FacetDetail }) {
         ...current,
         code: result.code,
         private: values.private,
-        translations: values.translations.map((item) => ({
+        translations: filledTranslations(values.translations, current.translations).map((item) => ({
           lang: item.lang,
           name: item.name.trim(),
         })),
@@ -87,8 +89,6 @@ function EditForm({ facet }: { facet: FacetDetail }) {
     const changed = channelOptions ? !sameChannels(channelIds, base.channelIds) : false
     save.mutate({ input: built.input, channelIds: changed ? channelIds : undefined })
   }
-
-  const languages = values.translations.map((item) => item.lang)
 
   return (
     <PageContainer>

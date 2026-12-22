@@ -1,9 +1,10 @@
 import { Container, Heading, toast } from "@openmers/ui"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 import { CollectionForm, type ParentOption } from "./CollectionForm"
 import { CollectionRuleEditor } from "./CollectionRuleEditor"
@@ -11,7 +12,6 @@ import {
   buildCollectionCreate,
   type CollectionErrors,
   type CollectionFormValues,
-  channelLanguages,
   emptyCollection,
   ruleSelection,
 } from "./collectionsForm"
@@ -19,7 +19,8 @@ import {
 export function CollectionCreate() {
   const navigate = useNavigate()
   const { can } = usePermissions()
-  const [values, setValues] = useState<CollectionFormValues>(() => emptyCollection(["en"]))
+  const languages = useShopLanguages()
+  const [values, setValues] = useState<CollectionFormValues>(() => emptyCollection(languages))
   const [rule, setRule] = useState(() => ruleSelection(null))
   const [errors, setErrors] = useState<CollectionErrors>({})
   const canReadChannels = can("channels:read")
@@ -35,31 +36,6 @@ export function CollectionCreate() {
     publicId: item.publicId,
     label: item.name || item.slug || item.publicId,
   }))
-
-  useEffect(() => {
-    if (!channels.data) return
-    const languages = channelLanguages(channels.data)
-    setValues((current) => {
-      const missing = languages.filter(
-        (lang) => !current.translations.some((item) => item.lang === lang),
-      )
-      if (missing.length === 0) return current
-      return {
-        ...current,
-        translations: [
-          ...current.translations,
-          ...missing.map((lang) => ({
-            lang,
-            name: "",
-            slug: "",
-            description: "",
-            seoTitle: "",
-            seoDescription: "",
-          })),
-        ],
-      }
-    })
-  }, [channels.data])
 
   const create = useMutation({
     mutationFn: (input: Parameters<typeof rpc.admin.collections.create>[0]) =>

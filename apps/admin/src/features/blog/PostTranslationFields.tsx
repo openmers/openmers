@@ -11,6 +11,7 @@ import {
 } from "@openmers/ui"
 import { useState } from "react"
 import { RichTextEditor } from "../../components/RichTextEditor"
+import { languageName } from "../../lib/languages"
 import { renderContent } from "./markdown"
 import type { PostErrors, PostFormValues, PostTranslationValues } from "./postsForm"
 
@@ -51,14 +52,14 @@ export function PostTranslationFields({
         <TabsList>
           {values.translations.map((item) => (
             <TabsTrigger key={item.lang} value={item.lang}>
-              {item.lang}
+              {languageName(item.lang)}
             </TabsTrigger>
           ))}
         </TabsList>
         {values.translations.map((item, index) => (
           <TabsContent key={item.lang} value={item.lang} className="flex flex-col gap-2">
             <div className="flex flex-col gap-1">
-              <Label htmlFor={`title-${item.lang}`}>Title ({item.lang})</Label>
+              <Label htmlFor={`title-${item.lang}`}>Title</Label>
               <Input
                 id={`title-${item.lang}`}
                 value={item.title}
@@ -69,7 +70,7 @@ export function PostTranslationFields({
               />
             </div>
             <div className="flex flex-col gap-1">
-              <Label htmlFor={`slug-${item.lang}`}>Slug ({item.lang})</Label>
+              <Label htmlFor={`slug-${item.lang}`}>Slug</Label>
               <Input
                 id={`slug-${item.lang}`}
                 value={item.slug}
@@ -80,7 +81,7 @@ export function PostTranslationFields({
               <Hint>Leave empty to generate from the title; an unchanged stored slug is kept.</Hint>
             </div>
             <div className="flex flex-col gap-1">
-              <Label htmlFor={`excerpt-${item.lang}`}>Excerpt ({item.lang})</Label>
+              <Label htmlFor={`excerpt-${item.lang}`}>Excerpt</Label>
               <Textarea
                 id={`excerpt-${item.lang}`}
                 value={item.excerpt}
@@ -91,7 +92,7 @@ export function PostTranslationFields({
             </div>
             <div className="flex flex-col gap-1">
               <div className="flex items-center justify-between">
-                <Label htmlFor={`body-${item.lang}`}>Body ({item.lang})</Label>
+                <Label htmlFor={`body-${item.lang}`}>Body</Label>
                 <Button
                   type="button"
                   size="small"
@@ -139,7 +140,7 @@ export function PostSeoFields({
   return (
     <>
       <div className="flex flex-col gap-1">
-        <Label htmlFor={`seoTitle-${item.lang}`}>SEO title ({item.lang})</Label>
+        <Label htmlFor={`seoTitle-${item.lang}`}>SEO title</Label>
         <Input
           id={`seoTitle-${item.lang}`}
           value={item.seoTitle}
@@ -149,7 +150,7 @@ export function PostSeoFields({
         />
       </div>
       <div className="flex flex-col gap-1">
-        <Label htmlFor={`seoDescription-${item.lang}`}>SEO description ({item.lang})</Label>
+        <Label htmlFor={`seoDescription-${item.lang}`}>SEO description</Label>
         <Input
           id={`seoDescription-${item.lang}`}
           value={item.seoDescription}

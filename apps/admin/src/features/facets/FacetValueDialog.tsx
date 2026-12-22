@@ -17,6 +17,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { languageName } from "../../lib/languages"
 import { type ChannelOption, ChannelsField } from "../channels/ChannelsField"
 import { sameChannels } from "../channels/channelIds"
 import {
@@ -125,7 +126,7 @@ export function FacetValueDialog({
             </div>
             {values.translations.map((item) => (
               <div key={item.lang} className="flex flex-col gap-1">
-                <Label htmlFor={`value-name-${item.lang}`}>Name ({item.lang})</Label>
+                <Label htmlFor={`value-name-${item.lang}`}>Name ({languageName(item.lang)})</Label>
                 <Input
                   id={`value-name-${item.lang}`}
                   maxLength={200}

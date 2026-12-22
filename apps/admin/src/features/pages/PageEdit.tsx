@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { filledTranslations, useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 import { sameChannels } from "../channels/channelIds"
 import { usePageTitle } from "../shell/usePageTitle"
@@ -36,7 +37,8 @@ function EditForm({ page }: { page: PageDetail }) {
   })
 
   const [base, setBase] = useState(page)
-  const [values, setValues] = useState<PageFormValues>(() => toPageValues(page, []))
+  const languages = useShopLanguages()
+  const [values, setValues] = useState<PageFormValues>(() => toPageValues(page, languages))
   const [channelIds, setChannelIds] = useState<string[]>(() => [...page.channelIds])
   const [errors, setErrors] = useState<PageErrors>({})
   usePageTitle(values.translations[0]?.title || base.publicId)
@@ -61,7 +63,7 @@ function EditForm({ page }: { page: PageDetail }) {
         status: values.status,
         robots: values.robots || null,
         channelIds,
-        translations: values.translations.map((item) => ({
+        translations: filledTranslations(values.translations, current.translations).map((item) => ({
           lang: item.lang,
           title: item.title.trim(),
           slug: item.slug.trim(),

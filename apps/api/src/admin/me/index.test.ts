@@ -25,6 +25,7 @@ describe("admin me route", () => {
         email: OWNER.email,
       },
       timezone: "UTC",
+      languages: ["en"],
     })
     const ownerBody = owner.body as {
       admin: { id: string }

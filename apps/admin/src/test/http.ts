@@ -76,5 +76,6 @@ export function me(
     permissions,
     globalPermissions,
     timezone,
+    languages: ["en", "tr"],
   })
 }

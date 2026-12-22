@@ -1,16 +1,16 @@
 import { Container, Heading, toast } from "@openmers/ui"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 import { toMinorUnits } from "../prices/money"
 import { ProductForm } from "./ProductForm"
 import { parseCount, saveFirstPriceAndStock, usePriceStockColumns } from "./priceStock"
 import {
   type CreateInput,
-  channelLanguages,
   emptyProduct,
   type FieldErrors,
   toCreateInput,
@@ -21,40 +21,11 @@ import {
 export function ProductCreate() {
   const navigate = useNavigate()
   const { can } = usePermissions()
-  const [values, setValues] = useState(() => emptyProduct(["en"]))
+  const languages = useShopLanguages()
+  const [values, setValues] = useState(() => emptyProduct(languages))
   const [errors, setErrors] = useState<FieldErrors>({})
   const categories = useQuery(rpc.admin.tax.categories.list.queryOptions({ input: {} }))
   const { lists, locations, canPrice, canStock } = usePriceStockColumns()
-  const canReadChannels = can("channels:read")
-  const channels = useQuery({
-    ...rpc.admin.channels.list.queryOptions(),
-    enabled: canReadChannels,
-  })
-
-  useEffect(() => {
-    if (!channels.data) return
-    const languages = channelLanguages(channels.data)
-    setValues((current) => {
-      const missing = languages.filter(
-        (lang) => !current.translations.some((item) => item.lang === lang),
-      )
-      if (missing.length === 0) return current
-      return {
-        ...current,
-        translations: [
-          ...current.translations,
-          ...missing.map((lang) => ({
-            lang,
-            name: "",
-            slug: "",
-            description: "",
-            seoTitle: "",
-            seoDescription: "",
-          })),
-        ],
-      }
-    })
-  }, [channels.data])
 
   const list = canPrice ? lists[0] : undefined
   const location = canStock ? locations[0] : undefined

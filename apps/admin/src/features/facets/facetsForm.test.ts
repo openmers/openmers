@@ -3,24 +3,12 @@ import {
   buildFacetCreate,
   buildFacetUpdate,
   buildFacetValueUpdate,
-  channelLanguages,
+  emptyFacet,
   type FacetDetail,
   type FacetValueDetail,
-  mergeLangs,
   sameFacetValues,
   toFacetValues,
 } from "./facetsForm"
-
-describe("mergeLangs", () => {
-  it("keeps stored languages first, then trimmed new ones, without blanks or duplicates", () => {
-    expect(mergeLangs([{ lang: "tr" }, { lang: "de" }], ["en", " tr ", "", "fr"])).toEqual([
-      "tr",
-      "de",
-      "en",
-      "fr",
-    ])
-  })
-})
 
 describe("toFacetValues", () => {
   it("keeps stored names and adds empty names for missing languages", () => {
@@ -37,7 +25,7 @@ describe("toFacetValues", () => {
 })
 
 describe("validation", () => {
-  it("requires a code and names every language missing a name", () => {
+  it("requires a code and one name, not every language", () => {
     const { errors } = buildFacetCreate({
       code: "  ",
       private: false,
@@ -47,9 +35,10 @@ describe("validation", () => {
         { lang: "de", name: "" },
       ],
     })
-    expect(errors).toEqual({
-      code: "Code is required.",
-      translations: "Name is required for: en, de.",
+    expect(errors).toEqual({ code: "Code is required." })
+    const empty = emptyFacet(["de", "en"])
+    expect(buildFacetCreate({ ...empty, code: "c" }).errors).toEqual({
+      translations: "Name is required for: de.",
     })
   })
 
@@ -107,19 +96,5 @@ describe("sameFacetValues", () => {
     expect(sameFacetValues([a, a], [a, b])).toBe(false)
     expect(sameFacetValues([a, b], [a, a])).toBe(false)
     expect(sameFacetValues([a, a, b], [b, a, a])).toBe(true)
-  })
-})
-
-describe("channelLanguages", () => {
-  it("returns unique trimmed default languages", () => {
-    expect(channelLanguages(undefined)).toEqual([])
-    expect(
-      channelLanguages([
-        { defaultLang: "en" },
-        { defaultLang: " en " },
-        { defaultLang: "" },
-        { defaultLang: "tr" },
-      ]),
-    ).toEqual(["en", "tr"])
   })
 })

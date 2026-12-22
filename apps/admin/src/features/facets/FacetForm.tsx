@@ -1,5 +1,6 @@
 import { Alert, Button, Container, Hint, Input, Label, Switch } from "@openmers/ui"
 import type { FormEvent, ReactNode } from "react"
+import { languageName } from "../../lib/languages"
 import { type ChannelOption, ChannelsField } from "../channels/ChannelsField"
 import type { FacetErrors, FacetFormValues } from "./facetsForm"
 
@@ -88,7 +89,7 @@ export function FacetForm({
             <Label>Names</Label>
             {values.translations.map((item) => (
               <div key={item.lang} className="flex flex-col gap-1">
-                <Label htmlFor={`name-${item.lang}`}>Name ({item.lang})</Label>
+                <Label htmlFor={`name-${item.lang}`}>Name ({languageName(item.lang)})</Label>
                 <Input
                   id={`name-${item.lang}`}
                   maxLength={200}

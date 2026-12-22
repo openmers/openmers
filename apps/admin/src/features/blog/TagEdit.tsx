@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 import { PageContainer } from "../shell/PageContainer"
 import { TagDelete } from "./TagDelete"
@@ -28,7 +29,8 @@ function EditForm({ tag }: { tag: PostTagDetail }) {
   const { can } = usePermissions()
   const canSave = can("pages:write")
   const [base, setBase] = useState(tag)
-  const [values, setValues] = useState<TagFormValues>(() => toTagValues(tag, []))
+  const languages = useShopLanguages()
+  const [values, setValues] = useState<TagFormValues>(() => toTagValues(tag, languages))
   const [errors, setErrors] = useState<TagErrors>({})
 
   const save = useMutation({

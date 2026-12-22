@@ -4,6 +4,7 @@ import {
   productCreateInputSchema,
   productUpdateInputSchema,
 } from "@openmers/contract"
+import { filledTranslations, mergeLangs } from "../../lib/languages"
 import { type FacetValueRef, sameFacetValues } from "../facets/facetsForm"
 import {
   type PersonalizationValues,
@@ -67,22 +68,6 @@ export function emptyProduct(languages: readonly string[]): ProductFormValues {
   }
 }
 
-/** A stored set plus every offered language, existing languages first and never dropped. */
-export function mergeLangs(
-  existing: readonly { lang: string }[],
-  languages: readonly string[],
-): string[] {
-  const seen = new Set<string>()
-  const merged: string[] = []
-  for (const lang of [...existing.map((item) => item.lang), ...languages]) {
-    const value = lang.trim()
-    if (value === "" || seen.has(value)) continue
-    seen.add(value)
-    merged.push(value)
-  }
-  return merged
-}
-
 export function toValues(
   product: ProductDetail,
   languages: readonly string[] = [],
@@ -111,8 +96,8 @@ export function toValues(
 
 const orNull = (value: string) => (value.trim() === "" ? null : value)
 
-function translations(values: ProductFormValues) {
-  return values.translations.map((item) => ({
+function translations(values: ProductFormValues, stored?: readonly { lang: string }[]) {
+  return filledTranslations(values.translations, stored).map((item) => ({
     lang: item.lang.trim(),
     name: item.name.trim(),
     slug: item.slug.trim() === "" ? undefined : item.slug.trim(),
@@ -132,7 +117,7 @@ export function toUpdateInput(
   const input: UpdateInput = {
     publicId: base.publicId,
     version: base.version,
-    translations: translations(values),
+    translations: translations(values, base.translations),
     patch: { robots: orNull(values.robots), status: values.status },
   }
   if (facetValues && !sameFacetValues(facetValues, base.facetValues)) {
@@ -229,17 +214,4 @@ export function diffFields(mine: ProductFormValues, server: ProductFormValues): 
     }
   }
   return rows
-}
-
-/** Unique channel languages exposed by `admin.channels.list` (each channel's default language). */
-export function channelLanguages(
-  channels: readonly { defaultLang: string }[] | undefined,
-): string[] {
-  if (!channels) return []
-  const seen = new Set<string>()
-  for (const channel of channels) {
-    const lang = channel.defaultLang.trim()
-    if (lang !== "") seen.add(lang)
-  }
-  return [...seen]
 }

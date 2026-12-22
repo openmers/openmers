@@ -7,7 +7,6 @@ import {
   emptyCollection,
   filterLabel,
   inheritedFilterGroups,
-  mergeLangs,
   ruleFromSelection,
   ruleSelection,
   toCollectionValues,
@@ -53,14 +52,6 @@ const detail: CollectionDetail = {
 }
 
 describe("collections form", () => {
-  it("merges offered languages without dropping stored ones", () => {
-    expect(mergeLangs([{ lang: "tr" }, { lang: "en" }], ["en", "de", "de"])).toEqual([
-      "tr",
-      "en",
-      "de",
-    ])
-  })
-
   it("maps a detail to values and validates create/update input", () => {
     const values = toCollectionValues(detail, ["en", "tr"])
     expect(values.translations.map((item) => item.lang)).toEqual(["en", "tr"])

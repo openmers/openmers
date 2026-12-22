@@ -4,6 +4,7 @@ import {
   postTagCreateInputSchema,
   postTagUpdateInputSchema,
 } from "@openmers/contract"
+import { filledTranslations, mergeLangs } from "../../lib/languages"
 
 type Client = ContractClient<typeof contract>
 export type PostTagListItem = Awaited<
@@ -16,21 +17,6 @@ export type PostTagUpdateInput = Parameters<Client["admin"]["postTags"]["update"
 export type TagTranslationValues = { lang: string; name: string; slug: string }
 export type TagFormValues = { translations: TagTranslationValues[] }
 export type TagErrors = Partial<Record<"translations" | "form", string>>
-
-export function mergeLangs(
-  existing: readonly { lang: string }[],
-  languages: readonly string[],
-): string[] {
-  const seen = new Set<string>()
-  const merged: string[] = []
-  for (const lang of [...existing.map((item) => item.lang), ...languages]) {
-    const value = lang.trim()
-    if (value === "" || seen.has(value)) continue
-    seen.add(value)
-    merged.push(value)
-  }
-  return merged
-}
 
 export function emptyTag(languages: readonly string[]): TagFormValues {
   const langs = languages.length > 0 ? languages : ["en"]
@@ -47,8 +33,8 @@ export function toTagValues(detail: PostTagDetail, languages: readonly string[])
   }
 }
 
-function translations(values: TagFormValues) {
-  return values.translations.map((item) => ({
+function translations(values: TagFormValues, stored?: readonly { lang: string }[]) {
+  return filledTranslations(values.translations, stored).map((item) => ({
     lang: item.lang.trim(),
     name: item.name.trim(),
     slug: item.slug.trim() === "" ? undefined : item.slug.trim(),
@@ -77,7 +63,7 @@ export function buildTagUpdate(
   const input = {
     publicId: base.publicId,
     version: base.version,
-    translations: translations(values),
+    translations: translations(values, base.translations),
   }
   const result = postTagUpdateInputSchema.safeParse(input)
   return { input, errors: result.success ? {} : collect(result.error.issues) }

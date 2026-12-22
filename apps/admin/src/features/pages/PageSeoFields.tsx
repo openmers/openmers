@@ -37,7 +37,7 @@ export function PageSeoFields({
       {active && index >= 0 ? (
         <>
           <div className="flex flex-col gap-1">
-            <Label htmlFor={`seoTitle-${active.lang}`}>SEO title ({active.lang})</Label>
+            <Label htmlFor={`seoTitle-${active.lang}`}>SEO title</Label>
             <Input
               id={`seoTitle-${active.lang}`}
               value={active.seoTitle}
@@ -45,7 +45,7 @@ export function PageSeoFields({
             />
           </div>
           <div className="flex flex-col gap-1">
-            <Label htmlFor={`seoDescription-${active.lang}`}>SEO description ({active.lang})</Label>
+            <Label htmlFor={`seoDescription-${active.lang}`}>SEO description</Label>
             <Input
               id={`seoDescription-${active.lang}`}
               value={active.seoDescription}

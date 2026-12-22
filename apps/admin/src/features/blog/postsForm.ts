@@ -4,6 +4,7 @@ import {
   postCreateInputSchema,
   postUpdateInputSchema,
 } from "@openmers/contract"
+import { filledTranslations, mergeLangs } from "../../lib/languages"
 
 type Client = ContractClient<typeof contract>
 export type PostListItem = Awaited<ReturnType<Client["admin"]["posts"]["list"]>>["items"][number]
@@ -43,22 +44,6 @@ export type PostField =
   | "coverMediaId"
   | "commentsEnabled"
 export type PostErrors = Partial<Record<PostField | "form", string>>
-
-/** A stored set plus every offered language, existing languages first and never dropped. */
-export function mergeLangs(
-  existing: readonly { lang: string }[],
-  languages: readonly string[],
-): string[] {
-  const seen = new Set<string>()
-  const merged: string[] = []
-  for (const lang of [...existing.map((item) => item.lang), ...languages]) {
-    const value = lang.trim()
-    if (value === "" || seen.has(value)) continue
-    seen.add(value)
-    merged.push(value)
-  }
-  return merged
-}
 
 /** Public images of the library plus the stored cover, so a cover older than the page is kept. */
 export function coverMediaOptions(
@@ -147,22 +132,16 @@ const orNull = (value: string) => (value.trim() === "" ? null : value)
 /** Empty selection means no cover; a chosen media `public_id` is sent as-is. */
 const coverOrNull = (value: string) => (value.trim() === "" ? null : value.trim())
 
-/** An untouched, never stored language is left out so it cannot fail the required-title rule. */
 function translations(values: PostFormValues, stored: readonly { lang: string }[] = []) {
-  const kept = new Set(stored.map((item) => item.lang))
-  const blank = ({ lang: _, ...fields }: PostFormValues["translations"][number]) =>
-    Object.values(fields).every((value) => value.trim() === "")
-  return values.translations
-    .filter((item) => kept.has(item.lang) || !blank(item))
-    .map((item) => ({
-      lang: item.lang.trim(),
-      title: item.title.trim(),
-      slug: item.slug.trim() === "" ? undefined : item.slug.trim(),
-      excerpt: orNull(item.excerpt),
-      bodyMd: item.bodyMd,
-      seoTitle: orNull(item.seoTitle),
-      seoDescription: orNull(item.seoDescription),
-    }))
+  return filledTranslations(values.translations, stored).map((item) => ({
+    lang: item.lang.trim(),
+    title: item.title.trim(),
+    slug: item.slug.trim() === "" ? undefined : item.slug.trim(),
+    excerpt: orNull(item.excerpt),
+    bodyMd: item.bodyMd,
+    seoTitle: orNull(item.seoTitle),
+    seoDescription: orNull(item.seoDescription),
+  }))
 }
 
 function collect(issues: { message: string }[]): PostErrors {
@@ -208,17 +187,4 @@ export function buildPostUpdate(
   }
   const result = postUpdateInputSchema.safeParse(input)
   return { input, errors: result.success ? {} : collect(result.error.issues) }
-}
-
-/** Unique channel languages exposed by `admin.channels.list` (each channel's default language). */
-export function channelLanguages(
-  channels: readonly { defaultLang: string }[] | undefined,
-): string[] {
-  if (!channels) return []
-  const seen = new Set<string>()
-  for (const channel of channels) {
-    const lang = channel.defaultLang.trim()
-    if (lang !== "") seen.add(lang)
-  }
-  return [...seen]
 }

@@ -52,7 +52,7 @@ describe("CollectionCreate", () => {
     const user = userEvent.setup()
     renderApp("/collections/new?embedded=1")
 
-    await user.type(await screen.findByLabelText("Name (en)"), "Red products")
+    await user.type(await screen.findByLabelText("Name"), "Red products")
     await user.click(screen.getByRole("combobox", { name: "Membership" }))
     await user.click(
       await screen.findByRole("option", {
@@ -78,7 +78,7 @@ describe("CollectionCreate", () => {
     const user = userEvent.setup()
     renderApp("/collections/new?embedded=1")
 
-    await user.type(await screen.findByLabelText("Name (en)"), "Manual products")
+    await user.type(await screen.findByLabelText("Name"), "Manual products")
     await user.click(screen.getByRole("button", { name: "Create" }))
 
     await waitFor(() =>

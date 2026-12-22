@@ -15,6 +15,7 @@ import {
 } from "@openmers/ui"
 import { type FormEvent, type ReactNode, useState } from "react"
 import { MediaPicker } from "../../components/MediaPicker"
+import { firstLanguage, useShopLanguages } from "../../lib/languages"
 import { type ChannelOption, ChannelsField } from "../channels/ChannelsField"
 import { PageColumns } from "../shell/PageColumns"
 import { PostSeoFields, PostTranslationFields } from "./PostTranslationFields"
@@ -66,7 +67,8 @@ export function PostForm({
   mainExtra?: ReactNode
   children?: ReactNode
 }) {
-  const [lang, setLang] = useState(values.translations[0]?.lang ?? "en")
+  const languages = useShopLanguages()
+  const [lang, setLang] = useState(() => firstLanguage(values.translations, languages))
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()

@@ -1,5 +1,6 @@
 import { Hint, Input, Label, Tabs, TabsContent, TabsList, TabsTrigger } from "@openmers/ui"
 import { RichTextEditor } from "../../components/RichTextEditor"
+import { languageName } from "../../lib/languages"
 import type {
   CollectionErrors,
   CollectionFormValues,
@@ -41,14 +42,14 @@ export function CollectionTranslationFields({
         <TabsList>
           {values.translations.map((item) => (
             <TabsTrigger key={item.lang} value={item.lang}>
-              {item.lang}
+              {languageName(item.lang)}
             </TabsTrigger>
           ))}
         </TabsList>
         {values.translations.map((item, index) => (
           <TabsContent key={item.lang} value={item.lang} className="flex flex-col gap-2">
             <div className="flex flex-col gap-1">
-              <Label htmlFor={`name-${item.lang}`}>Name ({item.lang})</Label>
+              <Label htmlFor={`name-${item.lang}`}>Name</Label>
               <Input
                 id={`name-${item.lang}`}
                 value={item.name}
@@ -59,7 +60,7 @@ export function CollectionTranslationFields({
               />
             </div>
             <div className="flex flex-col gap-1">
-              <Label htmlFor={`slug-${item.lang}`}>Slug ({item.lang})</Label>
+              <Label htmlFor={`slug-${item.lang}`}>Slug</Label>
               <Input
                 id={`slug-${item.lang}`}
                 value={item.slug}
@@ -70,7 +71,7 @@ export function CollectionTranslationFields({
               <Hint>Leave empty to generate from the name; an unchanged stored slug is kept.</Hint>
             </div>
             <div className="flex flex-col gap-1">
-              <Label htmlFor={`description-${item.lang}`}>Description ({item.lang})</Label>
+              <Label htmlFor={`description-${item.lang}`}>Description</Label>
               <RichTextEditor
                 value={item.description}
                 placeholder="Write a description"
@@ -102,7 +103,7 @@ export function CollectionSeoFields({
   const index = values.translations.indexOf(item)
   return (
     <div className="flex flex-col gap-1">
-      <Label htmlFor={`seoTitle-${item.lang}`}>SEO title ({item.lang})</Label>
+      <Label htmlFor={`seoTitle-${item.lang}`}>SEO title</Label>
       <Input
         id={`seoTitle-${item.lang}`}
         value={item.seoTitle}

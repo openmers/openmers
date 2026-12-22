@@ -1,5 +1,6 @@
 import { Alert, Button, Container, Heading } from "@openmers/ui"
 import { type FormEvent, type ReactNode, useState } from "react"
+import { firstLanguage, useShopLanguages } from "../../lib/languages"
 import { PageColumns } from "../shell/PageColumns"
 import { type FieldDef, ProductFieldRow } from "./ProductFieldRow"
 import { ProductSeoFields, ProductTranslationFields } from "./ProductTranslationFields"
@@ -54,7 +55,8 @@ export function ProductForm({
   /** Create: whether there is a warehouse to put stock in. */
   hasStock?: boolean
 }) {
-  const [lang, setLang] = useState(values.translations[0]?.lang ?? "en")
+  const languages = useShopLanguages()
+  const [lang, setLang] = useState(() => firstLanguage(values.translations, languages))
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()

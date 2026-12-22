@@ -4,6 +4,7 @@ import {
   pageCreateInputSchema,
   pageUpdateInputSchema,
 } from "@openmers/contract"
+import { filledTranslations, mergeLangs } from "../../lib/languages"
 import { dateInput, dateMs } from "../blog/postsForm"
 
 type Client = ContractClient<typeof contract>
@@ -32,22 +33,6 @@ export type PageFormValues = {
 
 export type PageField = "translations" | "status" | "publishedAt" | "robots"
 export type PageErrors = Partial<Record<PageField | "form", string>>
-
-/** A stored set plus every offered language, existing languages first and never dropped. */
-export function mergeLangs(
-  existing: readonly { lang: string }[],
-  languages: readonly string[],
-): string[] {
-  const seen = new Set<string>()
-  const merged: string[] = []
-  for (const lang of [...existing.map((item) => item.lang), ...languages]) {
-    const value = lang.trim()
-    if (value === "" || seen.has(value)) continue
-    seen.add(value)
-    merged.push(value)
-  }
-  return merged
-}
 
 export function emptyPage(languages: readonly string[]): PageFormValues {
   const langs = languages.length > 0 ? languages : ["en"]
@@ -88,21 +73,15 @@ export function toPageValues(detail: PageDetail, languages: readonly string[]): 
 
 const orNull = (value: string) => (value.trim() === "" ? null : value)
 
-/** An untouched, never stored language is left out so it cannot fail the required-title rule. */
 function translations(values: PageFormValues, stored: readonly { lang: string }[] = []) {
-  const kept = new Set(stored.map((item) => item.lang))
-  const blank = ({ lang: _, ...fields }: PageFormValues["translations"][number]) =>
-    Object.values(fields).every((value) => value.trim() === "")
-  return values.translations
-    .filter((item) => kept.has(item.lang) || !blank(item))
-    .map((item) => ({
-      lang: item.lang.trim(),
-      title: item.title.trim(),
-      slug: item.slug.trim() === "" ? undefined : item.slug.trim(),
-      bodyMd: item.bodyMd,
-      seoTitle: orNull(item.seoTitle),
-      seoDescription: orNull(item.seoDescription),
-    }))
+  return filledTranslations(values.translations, stored).map((item) => ({
+    lang: item.lang.trim(),
+    title: item.title.trim(),
+    slug: item.slug.trim() === "" ? undefined : item.slug.trim(),
+    bodyMd: item.bodyMd,
+    seoTitle: orNull(item.seoTitle),
+    seoDescription: orNull(item.seoDescription),
+  }))
 }
 
 function collect(issues: { path: PropertyKey[]; message: string }[]): PageErrors {
@@ -142,17 +121,4 @@ export function buildPageUpdate(
   }
   const result = pageUpdateInputSchema.safeParse(input)
   return { input, errors: result.success ? {} : collect(result.error.issues) }
-}
-
-/** Unique channel languages exposed by `admin.channels.list` (each channel's default language). */
-export function channelLanguages(
-  channels: readonly { defaultLang: string }[] | undefined,
-): string[] {
-  if (!channels) return []
-  const seen = new Set<string>()
-  for (const channel of channels) {
-    const lang = channel.defaultLang.trim()
-    if (lang !== "") seen.add(lang)
-  }
-  return [...seen]
 }

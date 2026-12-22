@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest"
 import {
   diffFields,
   emptyProduct,
-  mergeLangs,
   type ProductDetail,
   toCreateInput,
   toUpdateInput,
@@ -47,11 +46,6 @@ const detail: ProductDetail = {
 
 describe("product form state", () => {
   it("merges offered languages and keeps every stored translation", () => {
-    expect(mergeLangs([{ lang: "tr" }, { lang: "en" }], ["en", "de", "de"])).toEqual([
-      "tr",
-      "en",
-      "de",
-    ])
     const values = toValues(detail, ["en", "de"])
     expect(values.translations.map((item) => item.lang)).toEqual(["en", "tr", "de"])
     expect(values.translations[0]).toMatchObject({ name: "Shirt", slug: "shirt" })

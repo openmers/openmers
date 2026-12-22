@@ -1,6 +1,7 @@
-import { render, screen } from "@testing-library/react"
+import { screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
+import { renderWithQuery } from "../../test/renderWithQuery"
 import { CollectionForm } from "./CollectionForm"
 import { emptyCollection } from "./collectionsForm"
 
@@ -24,7 +25,7 @@ function renderForm(overrides: {
     inheritFilters: overrides.inheritFilters ?? true,
   }
   const onChange = overrides.onChange ?? vi.fn()
-  render(
+  renderWithQuery(
     <CollectionForm
       mode="edit"
       values={values}
@@ -76,15 +77,15 @@ describe("CollectionForm two-column layout", () => {
   it("keeps names and descriptions in main and SEO in the aside card", () => {
     renderForm({})
 
-    const name = screen.getByLabelText("Name (en)")
+    const name = screen.getByLabelText("Name")
     const mainColumn = name.closest(".lg\\:col-span-2")
     expect(mainColumn).not.toBeNull()
-    expect(mainColumn?.contains(screen.getByText("Description (en)"))).toBe(true)
+    expect(mainColumn?.contains(screen.getByText("Description"))).toBe(true)
 
     const seoHeading = screen.getByRole("heading", { name: "SEO" })
     const asideColumn = seoHeading.closest(".lg\\:sticky")
     expect(asideColumn).not.toBeNull()
-    expect(asideColumn?.contains(screen.getByLabelText("SEO title (en)"))).toBe(true)
+    expect(asideColumn?.contains(screen.getByLabelText("SEO title"))).toBe(true)
     expect(asideColumn?.contains(name)).toBe(false)
   })
 })

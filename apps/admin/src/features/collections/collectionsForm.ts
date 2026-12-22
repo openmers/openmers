@@ -4,6 +4,7 @@ import {
   collectionUpdateInputSchema,
   type contract,
 } from "@openmers/contract"
+import { filledTranslations, mergeLangs } from "../../lib/languages"
 import type { FacetValueRef } from "../facets/facetsForm"
 
 type Client = ContractClient<typeof contract>
@@ -50,22 +51,6 @@ export function ruleFromSelection(selection: CollectionRuleSelection): Collectio
   return selection.mode === "manual" ? null : { match: selection.mode, values: selection.values }
 }
 
-/** A stored set plus every offered language, existing languages first and never dropped. */
-export function mergeLangs(
-  existing: readonly { lang: string }[],
-  languages: readonly string[],
-): string[] {
-  const seen = new Set<string>()
-  const merged: string[] = []
-  for (const lang of [...existing.map((item) => item.lang), ...languages]) {
-    const value = lang.trim()
-    if (value === "" || seen.has(value)) continue
-    seen.add(value)
-    merged.push(value)
-  }
-  return merged
-}
-
 export function emptyCollection(languages: readonly string[]): CollectionFormValues {
   const langs = languages.length > 0 ? languages : ["en"]
   return {
@@ -108,21 +93,15 @@ export function toCollectionValues(
 
 const orNull = (value: string) => (value.trim() === "" ? null : value)
 
-/** An untouched, never stored language is left out so it cannot fail the required-title rule. */
 function translations(values: CollectionFormValues, stored: readonly { lang: string }[] = []) {
-  const kept = new Set(stored.map((item) => item.lang))
-  const blank = ({ lang: _, ...fields }: CollectionFormValues["translations"][number]) =>
-    Object.values(fields).every((value) => value.trim() === "")
-  return values.translations
-    .filter((item) => kept.has(item.lang) || !blank(item))
-    .map((item) => ({
-      lang: item.lang.trim(),
-      name: item.name.trim(),
-      slug: item.slug.trim() === "" ? undefined : item.slug.trim(),
-      description: orNull(item.description),
-      seoTitle: orNull(item.seoTitle),
-      seoDescription: orNull(item.seoDescription),
-    }))
+  return filledTranslations(values.translations, stored).map((item) => ({
+    lang: item.lang.trim(),
+    name: item.name.trim(),
+    slug: item.slug.trim() === "" ? undefined : item.slug.trim(),
+    description: orNull(item.description),
+    seoTitle: orNull(item.seoTitle),
+    seoDescription: orNull(item.seoDescription),
+  }))
 }
 
 function parsePosition(raw: string): { value?: number; error?: string } {
@@ -181,19 +160,6 @@ export function buildCollectionUpdate(
   const errors = result.success ? {} : collect(result.error.issues)
   if (position.error) errors.position = position.error
   return { input, errors }
-}
-
-/** Unique channel languages exposed by `admin.channels.list` (each channel's default language). */
-export function channelLanguages(
-  channels: readonly { defaultLang: string }[] | undefined,
-): string[] {
-  if (!channels) return []
-  const seen = new Set<string>()
-  for (const channel of channels) {
-    const lang = channel.defaultLang.trim()
-    if (lang !== "") seen.add(lang)
-  }
-  return [...seen]
 }
 
 function formatFilterArg(value: unknown): string {

@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { type ReactNode, useState } from "react"
 import { rpc } from "../../lib/api"
 import { apiErrorCode, toApiError } from "../../lib/apiError"
+import { useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 import type { FacetValueRef } from "../facets/facetsForm"
 import { usePageTitle } from "../shell/usePageTitle"
@@ -63,7 +64,8 @@ function EditForm({ product, children }: { product: ProductDetail; children?: Re
   const canSave = can("products:write")
   const options = useFacetValueOptions()
   const [base, setBase] = useState(product)
-  const [values, setValues] = useState(() => toValues(product))
+  const languages = useShopLanguages()
+  const [values, setValues] = useState(() => toValues(product, languages))
   const [facetValues, setFacetValues] = useState<FacetValueRef[]>(() => [...product.facetValues])
   const [personalization, setPersonalization] = useState<PersonalizationValues>(() =>
     toPersonalizationValues(product.personalization, product.translations[0]?.lang ?? "en"),
@@ -77,7 +79,7 @@ function EditForm({ product, children }: { product: ProductDetail; children?: Re
       // Reload so the form shows the stored slug (server may normalize or generate it).
       const fresh = await rpc.admin.products.get({ publicId: product.publicId })
       setBase(fresh)
-      setValues(toValues(fresh))
+      setValues(toValues(fresh, languages))
       setFacetValues([...fresh.facetValues])
       setPersonalization(
         toPersonalizationValues(fresh.personalization, fresh.translations[0]?.lang ?? "en"),
@@ -123,11 +125,11 @@ function EditForm({ product, children }: { product: ProductDetail; children?: Re
             <Container>
               <ConflictPanel
                 mine={values}
-                server={toValues(conflict)}
+                server={toValues(conflict, languages)}
                 pending={save.isPending}
                 onReload={() => {
                   setBase(conflict)
-                  setValues(toValues(conflict))
+                  setValues(toValues(conflict, languages))
                   setFacetValues([...conflict.facetValues])
                   setPersonalization(
                     toPersonalizationValues(

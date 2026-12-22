@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { filledTranslations, useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 import { sameChannels } from "../channels/channelIds"
 import { usePageTitle } from "../shell/usePageTitle"
@@ -49,7 +50,8 @@ function EditForm({ collection }: { collection: CollectionDetail }) {
     .map((item) => ({ publicId: item.publicId, label: item.name || item.slug || item.publicId }))
 
   const [base, setBase] = useState(collection)
-  const [values, setValues] = useState(() => toCollectionValues(collection, []))
+  const languages = useShopLanguages()
+  const [values, setValues] = useState(() => toCollectionValues(collection, languages))
   const [channelIds, setChannelIds] = useState<string[]>(() => [...collection.channelIds])
   const [errors, setErrors] = useState<CollectionErrors>({})
   const [rule, setRule] = useState(() => ruleSelection(collection.rule))
@@ -81,7 +83,7 @@ function EditForm({ collection }: { collection: CollectionDetail }) {
         parentId: values.parentId === "" ? null : values.parentId,
         position: values.position.trim() === "" ? current.position : Number(values.position),
         channelIds,
-        translations: values.translations.map((item) => ({
+        translations: filledTranslations(values.translations, current.translations).map((item) => ({
           lang: item.lang,
           name: item.name.trim(),
           slug: item.slug.trim(),

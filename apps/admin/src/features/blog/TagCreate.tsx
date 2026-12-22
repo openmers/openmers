@@ -4,6 +4,7 @@ import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 import { PageContainer } from "../shell/PageContainer"
 import { TagForm } from "./TagForm"
@@ -12,7 +13,8 @@ import { buildTagCreate, emptyTag, type TagErrors, type TagFormValues } from "./
 export function TagCreate() {
   const navigate = useNavigate()
   const { can } = usePermissions()
-  const [values, setValues] = useState<TagFormValues>(() => emptyTag(["en"]))
+  const languages = useShopLanguages()
+  const [values, setValues] = useState<TagFormValues>(() => emptyTag(languages))
   const [errors, setErrors] = useState<TagErrors>({})
 
   const create = useMutation({

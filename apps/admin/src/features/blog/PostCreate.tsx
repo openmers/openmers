@@ -1,14 +1,14 @@
 import { Container, Heading, toast } from "@openmers/ui"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 import { PostForm } from "./PostForm"
 import {
   buildPostCreate,
-  channelLanguages,
   coverMediaOptions,
   emptyPost,
   type PostErrors,
@@ -18,7 +18,8 @@ import {
 export function PostCreate() {
   const navigate = useNavigate()
   const { can } = usePermissions()
-  const [values, setValues] = useState<PostFormValues>(() => emptyPost(["en"]))
+  const languages = useShopLanguages()
+  const [values, setValues] = useState<PostFormValues>(() => emptyPost(languages))
   const [channelIds, setChannelIds] = useState<string[]>([])
   const [tagIds, setTagIds] = useState<string[]>([])
   const [errors, setErrors] = useState<PostErrors>({})
@@ -37,32 +38,6 @@ export function PostCreate() {
     ...rpc.admin.postTags.list.queryOptions({ input: { limit: 100 } }),
     enabled: canReadTags,
   })
-
-  useEffect(() => {
-    if (!channels.data) return
-    const languages = channelLanguages(channels.data)
-    setValues((current) => {
-      const missing = languages.filter(
-        (lang) => !current.translations.some((item) => item.lang === lang),
-      )
-      if (missing.length === 0) return current
-      return {
-        ...current,
-        translations: [
-          ...current.translations,
-          ...missing.map((lang) => ({
-            lang,
-            title: "",
-            slug: "",
-            excerpt: "",
-            bodyMd: "",
-            seoTitle: "",
-            seoDescription: "",
-          })),
-        ],
-      }
-    })
-  }, [channels.data])
 
   const failed = [
     canReadMedia ? media.error : null,

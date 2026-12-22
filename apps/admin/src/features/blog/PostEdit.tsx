@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 import { sameChannels } from "../channels/channelIds"
 import { usePageTitle } from "../shell/usePageTitle"
@@ -47,7 +48,8 @@ function EditForm({ post }: { post: PostDetail }) {
   })
 
   const [base, setBase] = useState(post)
-  const [values, setValues] = useState<PostFormValues>(() => toPostValues(post, []))
+  const languages = useShopLanguages()
+  const [values, setValues] = useState<PostFormValues>(() => toPostValues(post, languages))
   const [channelIds, setChannelIds] = useState<string[]>(() => [...post.channelIds])
   const [tagIds, setTagIds] = useState<string[]>(() => [...post.tagIds])
   const [errors, setErrors] = useState<PostErrors>({})

@@ -115,5 +115,7 @@ export const adminMe = adminProcedure("session").output(
     globalPermissions: z.array(z.string()),
     /** IANA zone of the request channel; the dashboard cuts "today" on it. */
     timezone: z.string(),
+    /** Content languages: the request channel's default first, then every other one in use. */
+    languages: z.array(z.string()),
   }),
 )

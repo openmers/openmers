@@ -11,6 +11,7 @@ import {
   TabsTrigger,
 } from "@openmers/ui"
 import type { FormEvent, ReactNode } from "react"
+import { firstLanguage, languageName, useShopLanguages } from "../../lib/languages"
 import type { TagErrors, TagFormValues, TagTranslationValues } from "./tagsForm"
 
 /** Controlled tag fields; the caller validates against the mirrored contract rules. */
@@ -33,6 +34,8 @@ export function TagForm({
   onSubmit: () => void
   children?: ReactNode
 }) {
+  const languages = useShopLanguages()
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     onSubmit()
@@ -52,18 +55,18 @@ export function TagForm({
       <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
         {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
         <fieldset className="flex flex-col gap-3" disabled={!canSave}>
-          <Tabs defaultValue={values.translations[0]?.lang ?? "en"}>
+          <Tabs defaultValue={firstLanguage(values.translations, languages)}>
             <TabsList>
               {values.translations.map((item) => (
                 <TabsTrigger key={item.lang} value={item.lang}>
-                  {item.lang}
+                  {languageName(item.lang)}
                 </TabsTrigger>
               ))}
             </TabsList>
             {values.translations.map((item, index) => (
               <TabsContent key={item.lang} value={item.lang} className="flex flex-col gap-2">
                 <div className="flex flex-col gap-1">
-                  <Label htmlFor={`name-${item.lang}`}>Name ({item.lang})</Label>
+                  <Label htmlFor={`name-${item.lang}`}>Name</Label>
                   <Input
                     id={`name-${item.lang}`}
                     value={item.name}
@@ -73,7 +76,7 @@ export function TagForm({
                   />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <Label htmlFor={`slug-${item.lang}`}>Slug ({item.lang})</Label>
+                  <Label htmlFor={`slug-${item.lang}`}>Slug</Label>
                   <Input
                     id={`slug-${item.lang}`}
                     value={item.slug}

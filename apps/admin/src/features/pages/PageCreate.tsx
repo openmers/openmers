@@ -11,23 +11,19 @@ import {
 } from "@openmers/ui"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 import { PageForm } from "./PageForm"
-import {
-  buildPageCreate,
-  channelLanguages,
-  emptyPage,
-  type PageErrors,
-  type PageFormValues,
-} from "./pagesForm"
+import { buildPageCreate, emptyPage, type PageErrors, type PageFormValues } from "./pagesForm"
 
 export function PageCreate() {
   const navigate = useNavigate()
   const { can } = usePermissions()
-  const [values, setValues] = useState<PageFormValues>(() => emptyPage(["en"]))
+  const languages = useShopLanguages()
+  const [values, setValues] = useState<PageFormValues>(() => emptyPage(languages))
   const [channelIds, setChannelIds] = useState<string[]>([])
   const [errors, setErrors] = useState<PageErrors>({})
   const canReadChannels = can("channels:read")
@@ -35,31 +31,6 @@ export function PageCreate() {
     ...rpc.admin.channels.list.queryOptions(),
     enabled: canReadChannels,
   })
-
-  useEffect(() => {
-    if (!channels.data) return
-    const languages = channelLanguages(channels.data)
-    setValues((current) => {
-      const missing = languages.filter(
-        (lang) => !current.translations.some((item) => item.lang === lang),
-      )
-      if (missing.length === 0) return current
-      return {
-        ...current,
-        translations: [
-          ...current.translations,
-          ...missing.map((lang) => ({
-            lang,
-            title: "",
-            slug: "",
-            bodyMd: "",
-            seoTitle: "",
-            seoDescription: "",
-          })),
-        ],
-      }
-    })
-  }, [channels.data])
 
   const create = useMutation({
     mutationFn: async () => {

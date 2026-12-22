@@ -1,47 +1,22 @@
 import { Container, Heading, toast } from "@openmers/ui"
-import { useMutation, useQuery } from "@tanstack/react-query"
+import { useMutation } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 import { PageContainer } from "../shell/PageContainer"
 import { FacetForm } from "./FacetForm"
-import {
-  buildFacetCreate,
-  channelLanguages,
-  emptyFacet,
-  type FacetErrors,
-  type FacetFormValues,
-} from "./facetsForm"
+import { buildFacetCreate, emptyFacet, type FacetErrors, type FacetFormValues } from "./facetsForm"
 
 /** New facet; names are collected for every language the channels use. */
 export function FacetCreate() {
   const navigate = useNavigate()
   const { can } = usePermissions()
-  const [values, setValues] = useState<FacetFormValues>(() => emptyFacet(["en"]))
+  const languages = useShopLanguages()
+  const [values, setValues] = useState<FacetFormValues>(() => emptyFacet(languages))
   const [errors, setErrors] = useState<FacetErrors>({})
-  const canReadChannels = can("channels:read")
-  const channels = useQuery({
-    ...rpc.admin.channels.list.queryOptions(),
-    enabled: canReadChannels,
-  })
-
-  // Add a name field for each channel language as soon as the list resolves; never remove one.
-  useEffect(() => {
-    if (!channels.data) return
-    const languages = channelLanguages(channels.data)
-    setValues((current) => {
-      const missing = languages.filter(
-        (lang) => !current.translations.some((item) => item.lang === lang),
-      )
-      if (missing.length === 0) return current
-      return {
-        ...current,
-        translations: [...current.translations, ...missing.map((lang) => ({ lang, name: "" }))],
-      }
-    })
-  }, [channels.data])
 
   const create = useMutation({
     mutationFn: (input: Parameters<typeof rpc.admin.facets.create>[0]) =>

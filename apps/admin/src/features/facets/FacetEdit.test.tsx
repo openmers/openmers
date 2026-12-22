@@ -32,7 +32,7 @@ const detail = (overrides: Record<string, unknown> = {}) => ({
 const WRITE = ["products:read", "products:write", "channels:read"]
 
 describe("FacetCreate", () => {
-  it("creates a facet with a name for every channel language", async () => {
+  it("creates a facet with the names that were written", async () => {
     const api = mockApi({
       "admin.me": me(WRITE),
       "admin.channels.list": channels,
@@ -43,8 +43,8 @@ describe("FacetCreate", () => {
     renderApp("/settings/facets/new?embedded=1")
 
     await user.type(await screen.findByLabelText("Code"), "color")
-    await user.type(await screen.findByLabelText("Name (en)"), "Color")
-    await user.type(await screen.findByLabelText("Name (de)"), "Farbe")
+    await user.type(await screen.findByLabelText("Name (English)"), "Color")
+    await user.type(await screen.findByLabelText("Name (Turkish)"), "Renk")
     await user.click(screen.getByLabelText("Private"))
     await user.click(screen.getByRole("button", { name: "Create" }))
 
@@ -54,7 +54,7 @@ describe("FacetCreate", () => {
       private: true,
       translations: [
         { lang: "en", name: "Color" },
-        { lang: "de", name: "Farbe" },
+        { lang: "tr", name: "Renk" },
       ],
     })
   })
@@ -70,14 +70,17 @@ describe("FacetEdit", () => {
     const user = userEvent.setup()
     renderApp("/settings/facets/color?embedded=1")
 
-    const name = await screen.findByLabelText("Name (en)")
+    const name = await screen.findByLabelText("Name (English)")
     await user.clear(name)
     await user.click(screen.getByRole("button", { name: "Save" }))
 
     const alert = await screen.findByRole("alert")
     expect(alert).toHaveAttribute("id", "names-error")
     expect(name).toHaveAttribute("aria-describedby", "names-error")
-    expect(screen.getByLabelText("Name (fr)")).toHaveAttribute("aria-describedby", "names-error")
+    expect(screen.getByLabelText("Name (French)")).toHaveAttribute(
+      "aria-describedby",
+      "names-error",
+    )
   })
 
   it("sends every stored language back on save", async () => {
@@ -90,7 +93,7 @@ describe("FacetEdit", () => {
     const user = userEvent.setup()
     renderApp("/settings/facets/color?embedded=1")
 
-    const name = await screen.findByLabelText("Name (en)")
+    const name = await screen.findByLabelText("Name (English)")
     await user.clear(name)
     await user.type(name, "Colour")
     await user.click(screen.getByRole("button", { name: "Save" }))
@@ -125,7 +128,7 @@ describe("FacetEdit", () => {
     const user = userEvent.setup()
     renderApp("/settings/facets/color?embedded=1")
 
-    await screen.findByLabelText("Name (en)")
+    await screen.findByLabelText("Name (English)")
     await user.click(await screen.findByRole("checkbox", { name: "other" }))
     await user.click(screen.getByRole("button", { name: "Save" }))
 
@@ -160,7 +163,7 @@ describe("facet length limits", () => {
     renderApp("/settings/facets/color?embedded=1")
 
     expect(await screen.findByLabelText("Code")).toHaveAttribute("maxLength", "64")
-    expect(screen.getByLabelText("Name (en)")).toHaveAttribute("maxLength", "200")
+    expect(screen.getByLabelText("Name (English)")).toHaveAttribute("maxLength", "200")
   })
 
   it("links facet value errors to inputs and announces them", async () => {
