@@ -39,6 +39,7 @@ import { adminReturns } from "./returns"
 import { adminShippingMethods } from "./shippingMethods"
 import { adminStock } from "./stock"
 import { adminStore } from "./store"
+import { adminStoreApps } from "./storeApps"
 import { adminSystem } from "./system"
 import { adminTax } from "./tax"
 import { adminThemes } from "./themes"
@@ -91,6 +92,7 @@ export const admin = {
   agentMemory: adminAgentMemory,
   agents: adminAgents,
   apps: adminApps,
+  storeApps: adminStoreApps,
   ...adminMisc,
 }
 export * from "./access"

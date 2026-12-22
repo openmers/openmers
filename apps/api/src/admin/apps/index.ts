@@ -2,9 +2,7 @@ import { contract, RpcError } from "@openmers/contract"
 import {
   appByPublicId,
   appSessionIssuer,
-  canGrant,
   installPrivateApp,
-  isPermission,
   listApps,
   resumeWebhooks,
   signAppSessionJwt,
@@ -12,8 +10,8 @@ import {
 } from "@openmers/core"
 import { Hono } from "hono"
 import { fromContract } from "../../rpc/adminRoute"
-import type { ApiContext } from "../../rpc/base"
 import type { RpcEnv } from "../../rpc/context"
+import { assertGlobalAppsWrite } from "./globalWrite"
 import { appView } from "./view"
 
 const list = fromContract(contract.admin.apps.list)
@@ -21,16 +19,6 @@ const install = fromContract(contract.admin.apps.installPrivate)
 const remove = fromContract(contract.admin.apps.uninstall)
 const token = fromContract(contract.admin.apps.sessionToken)
 const resume = fromContract(contract.admin.apps.resumeWebhooks)
-
-/**
- * An installed app is global and its webhooks see every channel, so managing apps needs `apps:write`
- * on all channels (a `null`-channel assignment) plus every permission handed to the app, as for API keys.
- */
-function assertGlobalAppsWrite(rpc: ApiContext, permissions: readonly string[] = []): void {
-  const assignments = rpc.admin?.assignments ?? []
-  const granted = permissions.filter((p) => isPermission(p))
-  if (!canGrant(assignments, granted, null, "apps:write")) throw new RpcError("FORBIDDEN")
-}
 
 /** Admin apps (`/rpc/admin/apps/*`): installations, one-time tokens and webhook suspension. */
 export const appsRoutes = new Hono<RpcEnv>()

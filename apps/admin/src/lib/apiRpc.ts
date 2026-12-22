@@ -7,6 +7,7 @@ import { giftCardsRpc } from "./apiRpcGiftCards"
 import { marketsRpc } from "./apiRpcMarkets"
 import { newRpc } from "./apiRpcNew"
 import { productsRpc } from "./apiRpcProducts"
+import { storeAppsRpc } from "./apiRpcStoreApps"
 
 export { RpcError } from "./apiRpcShared"
 
@@ -18,6 +19,7 @@ export const rpc = {
     ...giftCardsRpc,
     ...blogCommentsRpc,
     ...newRpc,
+    ...storeAppsRpc,
     ...commerceRpc,
     ...productsRpc,
     ...agentRpc,

@@ -119,7 +119,8 @@ const CUSTOMER_AREAS = new Set([
  * shortcut: no size cap on a single record, page through long texts when one outgrows the context window.
  */
 const resultData = (tool: AgentTool, data: unknown) => {
-  const shown = CUSTOMER_AREAS.has(tool.path[1] ?? "") ? maskContacts(data) : data
+  const contacts = CUSTOMER_AREAS.has(tool.path[1] ?? "") || tool.name === "storeApps_drafts_try"
+  const shown = contacts ? maskContacts(data) : data
   return tool.path.at(-1) === "get" ? shown : truncate(shown)
 }
 

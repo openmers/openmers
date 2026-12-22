@@ -42,6 +42,8 @@ const manifestSchema = z.strictObject({
   records: z.array(slug).max(30).default([]),
   /** Function name → file whose default export runs. */
   functions: z.record(slug, z.strictObject({ file: z.string().regex(FILE_NAME) })).default({}),
+  /** Admin page of the app: a component file, its default export is shown. */
+  page: z.strictObject({ file: z.string().regex(/\.[jt]sx$/, "a .tsx or .jsx file") }).optional(),
   /** Functions run after something happened in the shop. */
   events: z
     .array(z.strictObject({ on: z.enum(STORE_APP_EVENTS), run: slug }))
@@ -79,6 +81,10 @@ export function parseManifest(text: string, files: readonly string[]): StoreAppM
     if (!files.includes(file)) {
       throw new StoreAppError("INVALID_INPUT", `function ${name}: no file ${file}`)
     }
+  }
+  const page = parsed.data.page?.file
+  if (page && !files.includes(page)) {
+    throw new StoreAppError("INVALID_INPUT", `page: no file ${page}`)
   }
   for (const { run } of [...parsed.data.events, ...parsed.data.schedules]) {
     if (!Object.hasOwn(parsed.data.functions, run)) {

@@ -1,0 +1,145 @@
+import { contract, RpcError } from "@openmers/contract"
+import {
+  applyDraft,
+  createDraft,
+  discardDraft,
+  editDraft,
+  listStoreApps,
+  listStoreAppVersions,
+  loadDraft,
+  loadDraftCode,
+  loadLiveCode,
+  readFiles,
+  rebaseDraft,
+  reviewDraft,
+  type StoreAppCode,
+  type StoreAppCtx,
+  StoreAppError,
+  setStoreAppEnabled,
+} from "@openmers/core"
+import { Hono } from "hono"
+import { fromContract } from "../../rpc/adminRoute"
+import type { ApiContext } from "../../rpc/base"
+import type { RpcEnv } from "../../rpc/context"
+import { assertGlobalAppsWrite } from "../apps/globalWrite"
+import { draftProblems, pageOf } from "./compile"
+import { runFunction } from "./runFunction"
+import { resultView, reviewView } from "./views"
+
+const shape = contract.admin.storeApps
+const list = fromContract(shape.list)
+const versions = fromContract(shape.versions)
+const setEnabled = fromContract(shape.setEnabled)
+const create = fromContract(shape.drafts.create)
+const review = fromContract(shape.drafts.review)
+const getFile = fromContract(shape.drafts.files.get)
+const write = fromContract(shape.drafts.files.write)
+const tryOut = fromContract(shape.drafts.try)
+const rebase = fromContract(shape.drafts.rebase)
+const apply = fromContract(shape.drafts.apply)
+const discard = fromContract(shape.drafts.discard)
+const page = fromContract(shape.page)
+const run = fromContract(shape.run)
+
+/** Apps work in every channel, so changing them needs `apps:write` in all of them. */
+function writeCtx(rpc: ApiContext): StoreAppCtx {
+  assertGlobalAppsWrite(rpc)
+  return ctxOf(rpc)
+}
+
+const ctxOf = ({ ctx }: ApiContext): StoreAppCtx => ({
+  platform: ctx.platform,
+  now: ctx.now,
+  actor: { type: "admin", id: ctx.actor.id },
+  requestId: ctx.requestId,
+})
+
+/**
+ * Code for the person who opens an app. It then works with that person's own permissions, so they need
+ * every one the app asks for; drafts are for those who may change apps.
+ */
+async function openApp(
+  rpc: ApiContext,
+  target: { key: string } | { draft: string },
+): Promise<StoreAppCode> {
+  if ("draft" in target) {
+    assertGlobalAppsWrite(rpc)
+    return loadDraftCode(rpc.platform, target.draft)
+  }
+  const app = await loadLiveCode(rpc.platform, target.key)
+  const missing = app.manifest.permissions.filter((p) => !rpc.admin?.permissions.has(p))
+  if (missing.length > 0) {
+    throw new RpcError("FORBIDDEN", { message: `this app needs ${missing.join(", ")}` })
+  }
+  return app
+}
+
+/** The shop's own small apps (`/rpc/admin/storeApps/*`): drafts, review, versions and the app page. */
+export const storeAppsRoutes = new Hono<RpcEnv>()
+  .post("/list", list.guard, list.input, async (c) => {
+    const { platform } = c.var.rpc
+    const items = await listStoreApps(platform)
+    return c.json({ available: platform.codeRunner !== undefined, items }, 200)
+  })
+  .post("/versions", versions.guard, versions.input, async (c) => {
+    const rows = await listStoreAppVersions(c.var.rpc.platform, c.req.valid("json").key)
+    return c.json({ items: rows.map(({ number, createdAt }) => ({ number, createdAt })) }, 200)
+  })
+  .post("/setEnabled", setEnabled.guard, setEnabled.input, async (c) => {
+    await setStoreAppEnabled(writeCtx(c.var.rpc), c.req.valid("json"))
+    return c.json({ ok: true as const }, 200)
+  })
+  .post("/drafts/create", create.guard, create.input, async (c) => {
+    const { publicId } = await createDraft(writeCtx(c.var.rpc), c.req.valid("json"))
+    return c.json({ id: publicId }, 200)
+  })
+  .post("/drafts/review", review.guard, review.input, async (c) =>
+    c.json(reviewView(await reviewDraft(ctxOf(c.var.rpc), c.req.valid("json").id)), 200),
+  )
+  .post("/drafts/files/get", getFile.guard, getFile.input, async (c) => {
+    const { id, name } = c.req.valid("json")
+    const { files } = await loadDraft(ctxOf(c.var.rpc), id)
+    const hash = Object.hasOwn(files, name) ? files[name] : undefined
+    if (!hash) throw new StoreAppError("NOT_FOUND", `no file ${name}`)
+    const texts = await readFiles(c.var.rpc.platform, { [name]: hash })
+    return c.json({ name, text: texts[name] ?? "" }, 200)
+  })
+  .post("/drafts/files/write", write.guard, write.input, async (c) => {
+    const { id, files } = c.req.valid("json")
+    const ctx = writeCtx(c.var.rpc)
+    const changes = Object.fromEntries(files.map(({ name, text }) => [name, text]))
+    const { revision } = await editDraft(ctx, { publicId: id, files: changes })
+    return c.json({ revision, problems: draftProblems(await reviewDraft(ctx, id)) }, 200)
+  })
+  .post("/drafts/try", tryOut.guard, tryOut.input, async (c) => {
+    const { id, run: name, input } = c.req.valid("json")
+    const app = await openApp(c.var.rpc, { draft: id })
+    return c.json(resultView(await runFunction(c.var.rpc, app, { name, input })), 200)
+  })
+  .post("/drafts/rebase", rebase.guard, rebase.input, async (c) =>
+    c.json(await rebaseDraft(writeCtx(c.var.rpc), c.req.valid("json").id), 200),
+  )
+  .post("/drafts/apply", apply.guard, apply.input, async (c) => {
+    const { id, revision } = c.req.valid("json")
+    const ctx = writeCtx(c.var.rpc)
+    const reviewed = await reviewDraft(ctx, id)
+    const [problem] = draftProblems(reviewed)
+    if (problem) throw new StoreAppError("INVALID_INPUT", problem)
+    // nobody hands an app a right they do not have themselves
+    assertGlobalAppsWrite(c.var.rpc, reviewed.manifest?.permissions)
+    return c.json(await applyDraft(ctx, { publicId: id, revision }), 200)
+  })
+  .post("/drafts/discard", discard.guard, discard.input, async (c) => {
+    await discardDraft(writeCtx(c.var.rpc), c.req.valid("json").id)
+    return c.json({ ok: true as const }, 200)
+  })
+  .post("/page", page.guard, page.input, async (c) => {
+    const opened = pageOf(await openApp(c.var.rpc, c.req.valid("json")))
+    if (!opened) throw new StoreAppError("NOT_FOUND", "this app has no page")
+    return c.json(opened, 200)
+  })
+  .post("/run", run.guard, run.input, async (c) => {
+    const { target, run: name, input } = c.req.valid("json")
+    const app = await openApp(c.var.rpc, target)
+    return c.json(resultView(await runFunction(c.var.rpc, app, { name, input })), 200)
+  })

@@ -30,6 +30,11 @@ export const AGENT_EXEMPT: Record<string, string> = {
   // A secret typed into the chat would stay in its transcript and reach the model provider.
   "paymentCredentials.get": "Which provider credentials are stored; part of the human-only form.",
   "paymentCredentials.set": "Stores a provider secret; it must never pass through the chat.",
+  // An app gets rights in the shop; what it may do is reviewed and decided by a person.
+  "storeApps.drafts.apply": "Puts an app's code and permissions live; a human reviews and applies.",
+  "storeApps.drafts.discard": "Throws away a draft and its trial data; a human decides.",
+  "storeApps.page": "The code of an app's page, loaded by the admin to show it.",
+  "storeApps.run": "Calls made by an app's own page while a person uses it.",
   // Granting admin access is deliberate privilege escalation, kept human-only.
   "invites.create": "Grants admin access and sends an invite mail; kept human-only.",
   "roles.create": "Defines a permission set that can later be granted; kept human-only.",

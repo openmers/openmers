@@ -1,0 +1,23 @@
+import { client, procedure } from "./apiRpcShared"
+
+const storeApps = client.admin.storeApps
+const { drafts } = storeApps
+
+export const storeAppsRpc = {
+  storeApps: {
+    key: () => [["admin", "storeApps"]],
+    list: procedure(["admin", "storeApps", "list"], storeApps.list),
+    versions: procedure(["admin", "storeApps", "versions"], storeApps.versions),
+    setEnabled: procedure(["admin", "storeApps", "setEnabled"], storeApps.setEnabled),
+    page: procedure(["admin", "storeApps", "page"], storeApps.page),
+    run: procedure(["admin", "storeApps", "run"], storeApps.run),
+    drafts: {
+      create: procedure(["admin", "storeApps", "drafts", "create"], drafts.create),
+      review: procedure(["admin", "storeApps", "drafts", "review"], drafts.review),
+      try: procedure(["admin", "storeApps", "drafts", "try"], drafts.try),
+      rebase: procedure(["admin", "storeApps", "drafts", "rebase"], drafts.rebase),
+      apply: procedure(["admin", "storeApps", "drafts", "apply"], drafts.apply),
+      discard: procedure(["admin", "storeApps", "drafts", "discard"], drafts.discard),
+    },
+  },
+}

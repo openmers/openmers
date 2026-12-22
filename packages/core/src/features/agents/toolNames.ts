@@ -74,7 +74,10 @@ export const AGENT_TOOL_NAMES: readonly string[] = `
   shipping_methods_list shipping_methods_set_channels shipping_methods_update stock_levels_adjust
   stock_levels_get stock_levels_importCsv stock_levels_list stock_locations_create
   stock_locations_list stock_locations_rename stock_settings_get stock_settings_update
-  store_settings_get store_settings_update system_status tax_categories_list
+  store_settings_get store_settings_update storeApps_drafts_create
+  storeApps_drafts_files_get storeApps_drafts_files_write storeApps_drafts_rebase
+  storeApps_drafts_review storeApps_drafts_try storeApps_list storeApps_setEnabled
+  storeApps_versions system_status tax_categories_list
   tax_external_get tax_external_update tax_presets_list tax_presets_use
   tax_rates_set themes_publishBuild themes_publishSettings themes_rollback
   themes_saveDraftSettings themes_state wishlist_settings_get wishlist_settings_update
