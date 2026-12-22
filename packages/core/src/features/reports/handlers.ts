@@ -3,6 +3,7 @@ import type { JobHandlers } from "../../jobs/types"
 import { applyOrderAmended } from "./apply/applyOrderAmended"
 import { applyOrderCancelled } from "./apply/applyOrderCancelled"
 import { applyOrderPlaced } from "./apply/applyOrderPlaced"
+import { applyRefundFailed } from "./apply/applyRefundFailed"
 import { applyRefundSettled } from "./apply/applyRefundSettled"
 import { runReportExportCleanup } from "./export/cleanup"
 import { REPORT_EXPORT_CLEANUP_EVENT, REPORT_EXPORT_EVENT } from "./export/events"
@@ -21,6 +22,7 @@ export function createReportHandlers(): JobHandlers {
     "order.cancelled": applyOrderCancelled,
     "order.amended": applyOrderAmended,
     "refund.settled": applyRefundSettled,
+    "refund.failed": applyRefundFailed,
     [REPORT_REBUILD_EVENT]: rebuildReportDays,
     [REPORT_EXPORT_EVENT]: runReportExport,
     [REPORT_EXPORT_CLEANUP_EVENT]: runReportExportCleanup,

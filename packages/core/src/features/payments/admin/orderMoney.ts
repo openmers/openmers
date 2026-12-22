@@ -19,6 +19,8 @@ export type OrderMoney = {
   payableByHand: number | null
   /** Store credit the order spent and how much of it went back; `null` when it spent none. */
   storeCredit: { used: number; returned: number } | null
+  /** Refunds that did not reach the customer (`failed`) or whose call got no answer (`unknown`). */
+  failedRefunds: { id: string; amount: number; state: "failed" | "unknown"; createdAt: number }[]
 }
 
 const [cancelled, refunded] = ORDER_CREDIT_RESTORE_REASONS
@@ -62,9 +64,19 @@ export async function orderMoney(
   input: { orderPublicId: string; methodOf: MethodOf },
 ): Promise<OrderMoney> {
   const o = await load(platform, input.orderPublicId, input.methodOf)
+  const [refunds = []] = await platform.batch([
+    sqlStatement(sql`SELECT "public_id", "amount", "state", "created_at" FROM "refunds"
+      WHERE "order_id" = ${o.id} AND "state" IN ('failed', 'unknown') ORDER BY "id"`),
+  ])
   return {
     payableByHand: o.manual && o.open && o.due > 0 ? o.due : null,
     storeCredit: o.used > 0 ? { used: o.used, returned: o.returned } : null,
+    failedRefunds: refunds.map((r) => ({
+      id: String(r.public_id),
+      amount: Number(r.amount),
+      state: r.state === "failed" ? "failed" : "unknown",
+      createdAt: Number(r.created_at),
+    })),
   }
 }
 

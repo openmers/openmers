@@ -36,6 +36,8 @@ export const stripe: PaymentHandlerDefinition = {
       "checkout.session.async_payment_failed",
       "checkout.session.expired",
       "charge.refunded",
+      "refund.failed",
+      "refund.updated",
     ],
   },
 }

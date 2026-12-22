@@ -114,6 +114,24 @@ describe("Stripe status", () => {
       session({ payment_intent: intent({ latest_charge: { amount_refunded: 300 } }) }),
       { kind: "refundSync", reference: "pi_1", refundedAmount: 300, currency: "TRY" },
     ],
+    [
+      "refunded, one refund rejected later",
+      session({
+        payment_intent: intent({
+          latest_charge: {
+            amount_refunded: 500,
+            refunds: {
+              has_more: false,
+              data: [
+                { amount: 300, status: "succeeded" },
+                { amount: 200, status: "failed" },
+              ],
+            },
+          },
+        }),
+      }),
+      { kind: "refundSync", refundedAmount: 300 },
+    ],
   ])("reads a session: %s", async (_name, answer, expected) => {
     const { fetchStatus } = stripe(answer)
     expect(await fetchStatus({ now: NOW }, "cs_1", ARGS)).toMatchObject(expected)
@@ -126,7 +144,7 @@ describe("Stripe status", () => {
       reservationPublicId: "rsv_1",
     })
     expect(calls[0]?.url).toBe(
-      "https://api.stripe.com/v1/payment_intents/pi_1?expand%5B0%5D=latest_charge",
+      "https://api.stripe.com/v1/payment_intents/pi_1?expand%5B0%5D=latest_charge.refunds",
     )
   })
 })

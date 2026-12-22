@@ -3,7 +3,15 @@ import { affected, sqlStatement } from "../../../platform"
 import { newPublicId } from "../../ids"
 import { PaymentError } from "../types"
 import { cumulativeDelta } from "./cumulativeDelta"
-import { insertRefund, loadPayment, type RefundCtx, refundExists, refundTail } from "./ledger"
+import {
+  adminRefundInFlight,
+  insertRefund,
+  loadPayment,
+  type RefundCtx,
+  refundExists,
+  refundTail,
+} from "./ledger"
+import { settleUnknown } from "./settleUnknown"
 
 export type SyncRefundInput = {
   methodId: number
@@ -26,6 +34,9 @@ export type SyncRefundInput = {
  * the event is refused as retryable: its cumulative total may already include that refund, and
  * step 3 adds the amount on top, so applying now would count it twice. The redelivery after step 3
  * is a no-op (own refund) or applies only the rest (a refund made elsewhere).
+ *
+ * A growth of exactly the amount of an `unknown` admin refund (its call timed out) is that refund:
+ * it is settled instead of recorded a second time as a provider refund.
  */
 export async function syncRefund(
   ctx: RefundCtx,
@@ -47,6 +58,13 @@ export async function syncRefund(
     const d = cumulativeDelta(pay, input.refundedAmount)
     if (d.kind === "noop") return { applied: false }
     if (d.kind === "exceeds") throw new PaymentError("REFUND_EXCEEDS", "refunds exceed payment")
+    const unknown = await unknownRefundOf(ctx, pay.id, d.delta)
+    if (unknown) {
+      if (await settleUnknown(ctx, pay, { publicId: unknown, amount: d.delta })) {
+        return { applied: true, refundPublicId: unknown }
+      }
+      continue
+    }
 
     const publicId = newPublicId("ref_")
     const pre = sql`EXISTS (SELECT 1 FROM "payments" WHERE "id" = ${pay.id}
@@ -81,14 +99,10 @@ export async function syncRefund(
   return { applied: false }
 }
 
-// shortcut: a `pending` row older than this (crash before step 3) stops blocking syncs; a step 3
-// finishing after it would double count again, so raise it if provider calls can run that long.
-const IN_FLIGHT_MS = 15 * 60_000
-
-async function adminRefundInFlight(ctx: RefundCtx, paymentId: number): Promise<boolean> {
+async function unknownRefundOf(ctx: RefundCtx, paymentId: number, amount: number) {
   const [rows = []] = await ctx.platform.batch([
-    sqlStatement(sql`SELECT 1 FROM "refunds" WHERE "payment_id" = ${paymentId}
-      AND "source" = 'admin' AND "state" = 'pending' AND "created_at" > ${ctx.now - IN_FLIGHT_MS}`),
+    sqlStatement(sql`SELECT "public_id" FROM "refunds" WHERE "payment_id" = ${paymentId}
+      AND "state" = 'unknown' AND "amount" = ${amount} ORDER BY "id" LIMIT 1`),
   ])
-  return rows.length > 0
+  return rows[0] ? String(rows[0].public_id) : null
 }

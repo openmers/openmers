@@ -55,6 +55,18 @@ export type Normalized =
       providerRefundId?: string
     })
 
+/**
+ * A refund the provider had accepted did not reach the customer. Only a webhook says so, and it is
+ * final, so it is applied as sent and not re-read.
+ */
+export type RefundRejected = {
+  kind: "refundFailed"
+  reference: string
+  providerRefundId: string
+  amount: number
+  currency: string
+}
+
 /** An authentic event that is not about a payment of this shop: answered 200, nothing is written. */
 export type WebhookIgnored = { kind: "ignored" }
 
@@ -117,7 +129,7 @@ export interface PaymentHandler {
     ctx: HandlerCtx,
     request: WebhookRequest,
     args: HandlerArgs,
-  ): Promise<Normalized | WebhookIgnored | null>
+  ): Promise<Normalized | RefundRejected | WebhookIgnored | null>
   /**
    * Pure: returns the provider reference when the request is the shopper's browser coming back
    * from a hosted page, else `null`. The webhook route then re-reads the truth with `fetchStatus`.

@@ -25,6 +25,7 @@ const order = {
   payments: [] as object[],
   payableByHand: 6000 as number | null,
   storeCredit: null as object | null,
+  failedRefunds: [] as object[],
 }
 
 function open(patch: Partial<typeof order>, handlers = {}, permissions = ["orders:write"]) {
@@ -38,6 +39,18 @@ function open(patch: Partial<typeof order>, handlers = {}, permissions = ["order
 }
 
 describe("PaymentsPanel", () => {
+  it("says which refunds the customer did not get", async () => {
+    const at = { amount: 1000, createdAt: 1_700_000_000_000 }
+    open({
+      failedRefunds: [
+        { id: "ref_1", state: "failed", ...at },
+        { id: "ref_2", state: "unknown", ...at },
+      ],
+    })
+    expect(await screen.findByText(/Refund of \$10\.00 .*the customer did not get/)).toBeVisible()
+    expect(screen.getByText(/did not answer\. It is checked again/)).toBeVisible()
+  })
+
   it("records cash collected at delivery", async () => {
     const { api, user } = open(
       {},

@@ -40,6 +40,7 @@ const TOPIC_LABELS: Record<string, string> = {
   "fulfillment.delivered": "Fulfillment delivered",
   "payment.duplicate": "Duplicate payment",
   "refund.settled": "Refund settled",
+  "refund.failed": "Refund failed",
   "return.requested": "Return requested",
   "return.approved": "Return approved",
   "return.rejected": "Return rejected",

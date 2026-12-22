@@ -1,6 +1,7 @@
-import type { Normalized, WebhookIgnored, WebhookRequest } from "@openmers/core"
+import type { Normalized, RefundRejected, WebhookIgnored, WebhookRequest } from "@openmers/core"
 import type { StripeArgs } from "./args"
-import { RESERVATION_KEY } from "./normalize"
+import { fromStripeAmount } from "./money"
+import { isRejected, RESERVATION_KEY } from "./normalize"
 
 /** Same window as Stripe's own libraries: an older signed body is a replay. */
 const TOLERANCE_SECONDS = 300
@@ -48,20 +49,39 @@ const SESSION_EVENTS = new Set([
   "checkout.session.expired",
 ])
 
+const REFUND_EVENTS = new Set(["refund.failed", "refund.updated", "charge.refund.updated"])
+
+/** A refund carries no metadata of ours; core finds it by its payment intent or drops it. */
+function rejectedRefund(refund: Record<string, unknown>): RefundRejected | WebhookIgnored {
+  const { id, payment_intent: reference, amount, status } = refund
+  if (!isRejected(status) || typeof id !== "string" || typeof reference !== "string") {
+    return { kind: "ignored" }
+  }
+  const currency = String(refund.currency).toUpperCase()
+  return {
+    kind: "refundFailed",
+    reference,
+    providerRefundId: id,
+    amount: fromStripeAmount(Number(amount), currency),
+    currency,
+  }
+}
+
 /**
  * An authentic event is only a nudge: its `reference` makes core re-read the truth with
  * `fetchStatus`. Events of other integrations on the same account, and types that change nothing
- * here, are `ignored` so Stripe does not keep retrying them.
+ * here, are `ignored` so Stripe does not keep retrying them. A rejected refund is final and passed on.
  */
 export async function verifyStripeWebhook(
   args: Pick<StripeArgs, "webhookSecret">,
   request: WebhookRequest,
   now: number,
-): Promise<Normalized | WebhookIgnored | null> {
+): Promise<Normalized | RefundRejected | WebhookIgnored | null> {
   const header = request.headers.get("stripe-signature")
   if (!(await verifySignature(args.webhookSecret, header, request.body, now))) return null
   const event = JSON.parse(request.body) as StripeEvent
   const object = event.data.object
+  if (REFUND_EVENTS.has(event.type)) return rejectedRefund(object)
   const reservation = (object.metadata as Record<string, string> | null)?.[RESERVATION_KEY]
   if (!reservation) return { kind: "ignored" }
   // a charge carries a copy of its payment intent's metadata

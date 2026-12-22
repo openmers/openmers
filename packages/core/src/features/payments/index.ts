@@ -56,6 +56,7 @@ export type {
   PaymentHandler,
   PaymentRef,
   ProviderSession,
+  RefundRejected,
   WebhookIgnored,
   WebhookRequest,
 } from "./port/paymentHandler"

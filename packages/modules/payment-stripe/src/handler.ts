@@ -88,7 +88,7 @@ export function createStripePaymentHandler(deps: { fetch?: FetchLike } = {}): Pa
         await stripeRequest<PaymentIntent>(config, {
           method: "GET",
           path: `/v1/payment_intents/${id}`,
-          params: { expand: { 0: "latest_charge" } },
+          params: { expand: { 0: "latest_charge.refunds" } },
         }),
       )
     }
@@ -96,7 +96,7 @@ export function createStripePaymentHandler(deps: { fetch?: FetchLike } = {}): Pa
       await stripeRequest<CheckoutSession>(config, {
         method: "GET",
         path: `/v1/checkout/sessions/${id}`,
-        params: { expand: { 0: "payment_intent.latest_charge" } },
+        params: { expand: { 0: "payment_intent.latest_charge.refunds" } },
       }),
     )
   }

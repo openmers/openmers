@@ -187,3 +187,15 @@ export async function refundByKey(
   }
   return { publicId: String(r.public_id), state: String(r.state) }
 }
+
+// shortcut: a `pending` row older than this (crash before step 3) stops blocking syncs; a step 3
+// finishing after it would double count again, so raise it if provider calls can run that long.
+export const IN_FLIGHT_MS = 15 * 60_000
+
+export async function adminRefundInFlight(ctx: RefundCtx, paymentId: number): Promise<boolean> {
+  const [rows = []] = await ctx.platform.batch([
+    sqlStatement(sql`SELECT 1 FROM "refunds" WHERE "payment_id" = ${paymentId}
+      AND "source" = 'admin' AND "state" = 'pending' AND "created_at" > ${ctx.now - IN_FLIGHT_MS}`),
+  ])
+  return rows.length > 0
+}

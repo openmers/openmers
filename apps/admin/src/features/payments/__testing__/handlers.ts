@@ -110,6 +110,8 @@ export const handlers: HandlerDef[] = [
       "checkout.session.async_payment_failed",
       "checkout.session.expired",
       "charge.refunded",
+      "refund.failed",
+      "refund.updated",
     ],
   },
 ]

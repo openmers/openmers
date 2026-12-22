@@ -44,6 +44,24 @@ describe("Stripe webhook", () => {
     })
   })
 
+  it("passes on a refund the bank rejected and ignores one that is fine", async () => {
+    const refund = { id: "re_1", payment_intent: "pi_1", amount: 300, currency: "usd" }
+    const send = async (type: string, status: string) => {
+      const body = event(type, { ...refund, status })
+      return verify(body, `t=${NOW / 1000},v1=${await sign(body)}`)
+    }
+    const rejected = {
+      kind: "refundFailed",
+      reference: "pi_1",
+      providerRefundId: "re_1",
+      amount: 300,
+      currency: "USD",
+    }
+    expect(await send("refund.failed", "failed")).toEqual(rejected)
+    expect(await send("refund.updated", "canceled")).toEqual(rejected)
+    expect(await send("refund.updated", "succeeded")).toEqual({ kind: "ignored" })
+  })
+
   it("accepts any matching v1 while the secret is being rolled", async () => {
     const old = await sign(completed, "previous-secret")
     const header = `t=${NOW / 1000},v1=${old},v1=${await sign(completed)}`

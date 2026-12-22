@@ -27,6 +27,15 @@ export const adminOrderViewSchema = orderViewSchema.extend({
   payableByHand: z.number().int().nullable(),
   /** Store credit the order spent and how much of it went back; `null` when it spent none. */
   storeCredit: z.object({ used: z.number().int(), returned: z.number().int() }).nullable(),
+  /** Refunds the customer did not get: refused by the provider, or not yet confirmed (`unknown`). */
+  failedRefunds: z.array(
+    z.object({
+      id: z.string(),
+      amount: z.number().int(),
+      state: z.enum(["failed", "unknown"]),
+      createdAt: z.number().int(),
+    }),
+  ),
 })
 
 export const adminOrdersTagsAdd = adminProcedure("orders:write")

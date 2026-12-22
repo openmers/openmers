@@ -8,6 +8,8 @@ import { createRefund } from "./createRefund"
 import { listUnknownRefunds, resolveUnknownRefund } from "./resolveUnknownRefund"
 import { syncRefund } from "./syncRefund"
 
+const LATER = NOW + 20 * 60_000
+
 function setup(db: Database.Database) {
   const s = seed(db)
   const methodId = db.prepare("SELECT id FROM payment_methods").pluck().get() as number
@@ -45,16 +47,18 @@ function setup(db: Database.Database) {
       args: {},
     })
   // provider reporting `total`; `during` runs between the payment read and the write
-  const resolve = async (total: number, during?: () => Promise<unknown>) => {
+  const resolve = async (total: number, during?: () => Promise<unknown>, at = LATER) => {
     const [refund] = await listUnknownRefunds(ctx.platform)
     if (!refund) throw new Error("no unknown refund")
     const handler = {
       fetchStatus: async () => {
         await during?.()
-        return { kind: "refundSync", reference: "ext_1", refundedAmount: total, currency: "USD" }
+        return total === 0
+          ? { kind: "paid", reference: "ext_1", amount: 4000, currency: "USD", captured: true }
+          : { kind: "refundSync", reference: "ext_1", refundedAmount: total, currency: "USD" }
       },
     } as unknown as PaymentHandler
-    return resolveUnknownRefund(ctx, { refund, handler, args: {} })
+    return resolveUnknownRefund({ ...ctx, now: at }, { refund, handler, args: {} })
   }
   const total = () => one("SELECT refunded_amount FROM payments WHERE public_id = 'pay_1'")
   return { one, sync, timeout, resolve, total }
@@ -71,6 +75,8 @@ describeOnTargets("resolveUnknownRefund", (getDb) => {
   it("fails when the provider total did not move", async () => {
     const { timeout, resolve, total } = setup(getDb())
     await timeout(1000, "k1")
+    // the timed-out call may still be running at the provider
+    expect(await resolve(0, undefined, NOW + 60_000)).toBe("unresolved")
     expect(await resolve(0)).toBe("failed")
     expect(total()).toBe(0)
   })
@@ -82,13 +88,22 @@ describeOnTargets("resolveUnknownRefund", (getDb) => {
     expect(total()).toBe(1000)
   })
 
-  it("does not mark a refund failed after its webhook already recorded it", async () => {
+  it("settles a timed-out refund when its webhook arrives", async () => {
+    const { timeout, sync, total, one } = setup(getDb())
+    const { refundPublicId } = await timeout(1000, "k1")
+    expect(await sync(1000, "evt_1")).toEqual({ applied: true, refundPublicId })
+    expect(await sync(1000, "evt_1")).toEqual({ applied: false })
+    expect(one("SELECT group_concat(source || state) FROM refunds")).toBe("adminsettled")
+    expect(total()).toBe(1000)
+  })
+
+  it("does not mark a refund failed when a provider row may include it", async () => {
     const { timeout, resolve, sync, total, one } = setup(getDb())
     await timeout(1000, "k1")
-    expect(await sync(1000, "evt_1")).toMatchObject({ applied: true })
-    expect(await resolve(1000)).toBe("unresolved")
+    expect(await sync(1500, "evt_1")).toMatchObject({ applied: true })
+    expect(await resolve(1500)).toBe("unresolved")
     expect(one("SELECT state FROM refunds WHERE source = 'admin'")).toBe("unknown")
-    expect(total()).toBe(1000)
+    expect(total()).toBe(1500)
   })
 
   it("does not settle on a total that another open admin refund explains", async () => {

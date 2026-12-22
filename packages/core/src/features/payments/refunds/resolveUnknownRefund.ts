@@ -1,7 +1,8 @@
-import { type SQL, sql } from "drizzle-orm"
+import { sql } from "drizzle-orm"
 import { affected, type Platform, sqlStatement } from "../../../platform"
 import type { HandlerArgs, PaymentHandler } from "../port/paymentHandler"
-import { loadPayment, openAdminRefunds, type RefundCtx, refundExists, refundTail } from "./ledger"
+import { IN_FLIGHT_MS, loadPayment, openAdminRefunds, type RefundCtx } from "./ledger"
+import { settleUnknown } from "./settleUnknown"
 
 export type UnknownRefund = {
   publicId: string
@@ -46,36 +47,27 @@ export async function resolveUnknownRefund(
   const pay = await loadPayment(ctx.platform, sql`p."public_id" = ${refund.paymentPublicId}`)
   if (!pay?.reference || !handler.fetchStatus) return "unresolved"
   const truth = await handler.fetchStatus({ now: ctx.now }, pay.reference, input.args)
-  if (truth.kind !== "refundSync" || truth.currency !== pay.currency) return "unresolved"
-  const setState = (state: string, guard: SQL) =>
-    sqlStatement(sql`UPDATE "refunds" SET "state" = ${state}, "updated_at" = ${ctx.now}
-      WHERE "public_id" = ${refund.publicId} AND "state" = 'unknown' AND ${guard}`)
-  const totalIs = (amount: number, extra = sql`TRUE`) =>
-    sql`EXISTS (SELECT 1 FROM "payments" WHERE "id" = ${pay.id} AND "refunded_amount" = ${amount}
-      AND ${extra})`
-  if (truth.refundedAmount === pay.providerRefunded) {
-    // a provider row recorded after this refund may be this refund itself: leave it to an admin
-    const noLaterSync = sql`NOT EXISTS (SELECT 1 FROM "refunds" r WHERE r."payment_id" = ${pay.id}
-      AND r."source" = 'provider' AND r."id" > (SELECT "id" FROM "refunds"
-        WHERE "public_id" = ${refund.publicId}))`
-    const failed = setState("failed", sql`${totalIs(pay.providerRefunded)} AND ${noLaterSync}`)
+  // a payment nothing was refunded from reads as plainly `paid`
+  const reported =
+    truth.kind === "refundSync" ? truth.refundedAmount : truth.kind === "paid" ? 0 : null
+  if (reported === null || !("currency" in truth) || truth.currency !== pay.currency) {
+    return "unresolved"
+  }
+  if (reported === pay.providerRefunded) {
+    // A timed-out call may still be running at the provider, and a provider row recorded after this
+    // refund may be this refund itself: both stay open.
+    const failed =
+      sqlStatement(sql`UPDATE "refunds" SET "state" = 'failed', "updated_at" = ${ctx.now}
+      WHERE "public_id" = ${refund.publicId} AND "state" = 'unknown'
+      AND "created_at" <= ${ctx.now - IN_FLIGHT_MS}
+      AND EXISTS (SELECT 1 FROM "payments" WHERE "id" = ${pay.id}
+        AND "refunded_amount" = ${pay.providerRefunded})
+      AND NOT EXISTS (SELECT 1 FROM "refunds" r WHERE r."payment_id" = ${pay.id}
+        AND r."source" = 'provider' AND r."id" > "refunds"."id")`)
     return affected(await ctx.platform.atomic([failed]), 0) ? "failed" : "unresolved"
   }
-  if (truth.refundedAmount < pay.providerRefunded + refund.amount) return "unresolved"
-  // Bound to the total read above (a webhook in between already counted it) and to the provider
-  // total covering every open admin refund (one in flight could explain the growth instead).
-  const covered = sql`"refunded_amount" + ${openAdminRefunds(sql`${pay.id}`)} <= ${truth.refundedAmount}`
-  const open = sql`${refundExists(refund.publicId, "unknown")} AND ${totalIs(pay.providerRefunded, covered)}`
-  // state flips first (same guard); the payment update then needs "this refund is now settled"
-  const settled = sql`${refundExists(refund.publicId, "settled")}
-    AND "refunded_amount" = ${pay.providerRefunded}`
-  const result = await ctx.platform.atomic(
-    await refundTail(ctx, pay, refund.publicId, open, [
-      setState("settled", totalIs(pay.providerRefunded, covered)),
-      sqlStatement(sql`UPDATE "payments" SET "refunded_amount" = "refunded_amount" + ${refund.amount},
-        "updated_at" = ${ctx.now} WHERE "id" = ${pay.id} AND ${settled}`),
-    ]),
-  )
-  if (!affected(result, result.length - 2)) return "unresolved"
-  return "settled"
+  if (reported < pay.providerRefunded + refund.amount) return "unresolved"
+  // The provider total must cover every open admin refund: one in flight could explain the growth.
+  const covered = sql`"refunded_amount" + ${openAdminRefunds(sql`${pay.id}`)} <= ${reported}`
+  return (await settleUnknown(ctx, pay, refund, covered)) ? "settled" : "unresolved"
 }

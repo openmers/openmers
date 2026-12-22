@@ -1,4 +1,5 @@
 import {
+  Alert,
   Badge,
   Button,
   Container,
@@ -12,7 +13,7 @@ import {
   Text,
 } from "@openmers/ui"
 import { useState } from "react"
-import { formatMoney } from "../../lib/format"
+import { formatDate, formatMoney } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
 import { statusLabel } from "../../lib/statusLabel"
 import { MarkPaidDialog } from "./MarkPaidDialog"
@@ -25,6 +26,7 @@ type PaymentsPanelProps = {
     payments: { id: string; amount: number; state: string; refunded: number }[]
     payableByHand: number | null
     storeCredit: { used: number; returned: number } | null
+    failedRefunds: { id: string; amount: number; state: "failed" | "unknown"; createdAt: number }[]
   }
 }
 
@@ -118,6 +120,14 @@ export function PaymentsPanel({ order }: PaymentsPanelProps) {
           </TableBody>
         </Table>
       )}
+      {order.failedRefunds.map((failed) => (
+        <Alert key={failed.id} variant={failed.state === "failed" ? "error" : "warning"}>
+          Refund of {money(failed.amount)} on {formatDate(failed.createdAt)}:{" "}
+          {failed.state === "failed"
+            ? "the payment provider refused it and the customer did not get this money."
+            : "the payment provider did not answer. It is checked again automatically."}
+        </Alert>
+      ))}
       {refund ? (
         <RefundDialog target={refund} currency={order.currency} onClose={() => setRefund(null)} />
       ) : null}

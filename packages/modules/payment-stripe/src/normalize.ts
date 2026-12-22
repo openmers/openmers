@@ -12,7 +12,25 @@ export type PaymentIntent = {
   amount: number
   currency: string
   metadata?: Metadata
-  latest_charge?: { amount_refunded: number } | string | null
+  latest_charge?: Charge | string | null
+}
+
+type Charge = {
+  amount_refunded: number
+  refunds?: { data: { amount: number; status: string | null }[]; has_more: boolean } | null
+}
+
+export const isRejected = (status: unknown) => status === "failed" || status === "canceled"
+
+/**
+ * Stripe does not say whether `amount_refunded` falls again when the bank rejects a refund, so the
+ * refunds themselves are added up.
+ * shortcut: past the ten refunds of the first page the charge's own total is used.
+ */
+function refundedOf(charge: Charge): number {
+  const { refunds } = charge
+  if (!refunds || refunds.has_more) return charge.amount_refunded
+  return refunds.data.reduce((sum, r) => (isRejected(r.status) ? sum : sum + r.amount), 0)
 }
 
 export type CheckoutSession = {
@@ -23,7 +41,7 @@ export type CheckoutSession = {
   payment_intent?: PaymentIntent | string | null
 }
 
-/** Reads a payment intent fetched with `latest_charge` expanded. */
+/** Reads a payment intent fetched with `latest_charge.refunds` expanded. */
 export function normalizeIntent(intent: PaymentIntent): Normalized {
   const base = {
     eventId: `stripe:${intent.id}:${intent.status}`,
@@ -32,14 +50,13 @@ export function normalizeIntent(intent: PaymentIntent): Normalized {
   }
   const currency = intent.currency.toUpperCase()
   const charge = typeof intent.latest_charge === "object" ? intent.latest_charge : null
-  // shortcut: a refund the bank rejects days later lowers this total again, which the ledger
-  // ignores; handle `refund.failed` when merchants need to see it here and not only at Stripe
-  if (charge && charge.amount_refunded > 0) {
+  const refunded = charge ? refundedOf(charge) : 0
+  if (refunded > 0) {
     return {
       kind: "refundSync",
-      eventId: `${base.eventId}:refunded:${charge.amount_refunded}`,
+      eventId: `${base.eventId}:refunded:${refunded}`,
       reference: intent.id,
-      refundedAmount: fromStripeAmount(charge.amount_refunded, currency),
+      refundedAmount: fromStripeAmount(refunded, currency),
       currency,
     }
   }
@@ -56,7 +73,7 @@ export function normalizeIntent(intent: PaymentIntent): Normalized {
   return { kind: "pending", ...base }
 }
 
-/** Reads a checkout session fetched with `payment_intent.latest_charge` expanded. */
+/** Reads a checkout session fetched with `payment_intent.latest_charge.refunds` expanded. */
 export function normalizeSession(session: CheckoutSession): Normalized {
   const reservationPublicId = session.metadata?.[RESERVATION_KEY] ?? ""
   const base = { eventId: `stripe:${session.id}:${session.status}`, reservationPublicId }

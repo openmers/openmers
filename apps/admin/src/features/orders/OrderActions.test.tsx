@@ -31,6 +31,7 @@ const order = {
   stockException: false,
   lines: [],
   payments: [authorized],
+  failedRefunds: [],
   fulfillments: [],
   canComplete: true,
   completeBlockedReason: null,
