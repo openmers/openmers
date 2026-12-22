@@ -58,7 +58,10 @@ export function ProductOptionsFields({
           {error}
         </Hint>
       ) : (
-        <Hint>{hint ?? "For a product sold in several sizes or colors."}</Hint>
+        <Hint>
+          {hint ??
+            'For a product sold in several sizes or colors. Put a value with a comma in quotes: "1,5 L".'}
+        </Hint>
       )}
       <Button
         type="button"

@@ -35,15 +35,15 @@ const { t } = Astro.locals
     </div>
     <label class="flex flex-col gap-1 text-sm">
       {t("Name")}
-      <input name="authorName" required maxlength="100" class="rounded-lg border border-border bg-background px-3 py-2" />
+      <input name="authorName" required maxlength="100" class="rounded-lg border border-input bg-background px-3 py-2" />
     </label>
     <label class="flex flex-col gap-1 text-sm">
       {t("Email (optional)")}
-      <input name="authorEmail" type="email" maxlength="254" class="rounded-lg border border-border bg-background px-3 py-2" />
+      <input name="authorEmail" type="email" maxlength="254" class="rounded-lg border border-input bg-background px-3 py-2" />
     </label>
     <label class="flex flex-col gap-1 text-sm">
       {t("Comment")}
-      <textarea name="body" required maxlength="5000" rows="4" class="rounded-lg border border-border bg-background px-3 py-2"></textarea>
+      <textarea name="body" required maxlength="5000" rows="4" class="rounded-lg border border-input bg-background px-3 py-2"></textarea>
     </label>
     <button type="submit" class="self-start rounded-lg border border-border bg-foreground px-5 py-2.5 text-sm text-background">
       {t("Post comment")}

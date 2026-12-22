@@ -88,12 +88,15 @@ describe("EditItemsPanel", () => {
     expect(screen.queryByRole("button", { name: "Edit items" })).toBeNull()
   })
 
-  it("hides the panel when the order is no longer placed", async () => {
-    mockApi(handlers({ state: "cancelled" }))
-    renderApp("/orders/ord_1?embedded=1")
-    expect(await screen.findByRole("heading", { name: "Order 1001" })).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Edit items" })).toBeNull()
-  })
+  it.each([{ state: "cancelled" }, { fulfillmentStatus: "delivered" }])(
+    "hides the panel once the order is closed: %o",
+    async (closed) => {
+      mockApi(handlers(closed))
+      renderApp("/orders/ord_1?embedded=1")
+      expect(await screen.findByRole("heading", { name: "Order 1001" })).toBeInTheDocument()
+      expect(screen.queryByRole("button", { name: "Edit items" })).toBeNull()
+    },
+  )
 
   it("previews line diffs and totals, and blocks apply on blockers", async () => {
     const api = mockApi({

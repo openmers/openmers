@@ -50,6 +50,20 @@ describe("product options form", () => {
     ])
   })
 
+  it("keeps a comma inside a quoted value, both ways", () => {
+    const values = ["1,5 L", '15"', "2 L"].map((name, position) => ({
+      code: `v${position}`,
+      name,
+      position,
+    }))
+    const stored = [{ code: "size", name: "Size", position: 0, values }]
+    const rows = toOptionRows(stored)
+    expect(rows[0]?.values).toBe('"1,5 L", 15", 2 L')
+    expect(toOptions(rows, stored)[0]?.values).toEqual(
+      values.map(({ code, name }) => ({ code, name })),
+    )
+  })
+
   it("announces the variants only once the rows are complete", () => {
     expect(newVariantsHint([{ name: "Size", values: "" }])).toBeUndefined()
     expect(newVariantsHint([{ name: "Size", values: "S,M" }])).toMatch("2 variants")

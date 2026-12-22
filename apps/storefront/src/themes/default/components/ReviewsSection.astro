@@ -9,7 +9,7 @@ const { count, average, items, nextCursor, signedIn, notice, noticeIsError } = r
 const loadMorePath = nextCursor ? `${actionPath}?reviews=${encodeURIComponent(nextCursor)}` : null
 const averageText = average === null ? null : average.toFixed(1)
 const countText = count === 1 ? t("1 review") : t("{count} reviews", { count })
-const inputClass = "w-full rounded-md border border-border bg-background px-2 py-1.5 text-sm"
+const inputClass = "w-full rounded-md border border-input bg-background px-2 py-1.5 text-sm"
 const buttonClass = "rounded-md border border-border px-3 py-1.5 text-sm hover:border-foreground"
 ---
 

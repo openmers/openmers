@@ -21,7 +21,7 @@ const {
 const { t } = Astro.locals
 // The number of cards is the number of results only when they all fit on one page.
 const paged = Boolean(nextPagePath) || Astro.url.searchParams.has("page")
-const inputClass = "w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+const inputClass = "w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
 ---
 
 <Layout
@@ -75,7 +75,7 @@ const inputClass = "w-full rounded-md border border-border bg-background px-3 py
           <select
             id="catalog-sort"
             name="sort"
-            class="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+            class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
           >
             {
               SORT_OPTIONS.map((option) => (

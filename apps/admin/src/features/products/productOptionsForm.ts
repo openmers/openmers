@@ -1,6 +1,6 @@
 import type { CreateInput, ProductDetail } from "./productFormState"
 
-/** One option as typed: its name and the comma-separated values. */
+/** One option as typed: its name and the comma-separated values; `"1,5 L"` keeps its comma. */
 export type OptionValues = {
   name: string
   values: string
@@ -17,12 +17,18 @@ type Combination = NonNullable<CreateInput["variants"][number]["optionValues"]>
 /** Stable key of a typed name; it lives in SKUs and URLs, the name is what shoppers read. */
 const codeOf = (name: string) => name.trim().toLocaleLowerCase("en").replace(/\s+/g, "-")
 
+const quoted = (name: string) => (name.includes(",") ? `"${name}"` : name)
+
+/** The typed values; a quoted one may hold commas. */
+const splitValues = (text: string) =>
+  [...text.matchAll(/\s*"([^"]*)"\s*(?:,|$)|([^,]+)/g)].map((m) => (m[1] ?? m[2] ?? "").trim())
+
 /** Stored options as editable rows. */
 export function toOptionRows(options: ProductDetail["options"]): OptionValues[] {
   return options.map((option) => ({
     code: option.code,
     name: option.name,
-    values: option.values.map((value) => value.name).join(", "),
+    values: option.values.map((value) => quoted(value.name)).join(", "),
   }))
 }
 
@@ -37,8 +43,7 @@ export function toOptions(
   return rows.flatMap((row) => {
     const known = stored.find((option) => option.code === row.code)?.values ?? []
     const values = new Map<string, string>()
-    for (const value of row.values.split(",")) {
-      const name = value.trim()
+    for (const name of splitValues(row.values)) {
       const code = known.find((item) => item.name === name)?.code ?? codeOf(name)
       if (name && !values.has(code)) values.set(code, name)
     }

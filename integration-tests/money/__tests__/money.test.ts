@@ -30,6 +30,9 @@ describe.each([
 
     page.state.status = "paid"
     expect(await shop.notify(json.reservation)).toBe(200)
+    // placed by the event alone, so a buyer who closed the page after paying still gets the order
+    const placed = await shop.admin.must("admin/orders/list", {})
+    expect(placed.items).toHaveLength(1)
     const back = await buyer.back(json.reservation)
     expect(back.status).toBe("placed")
     expect(await shop.order(back.order.id)).toMatchObject({

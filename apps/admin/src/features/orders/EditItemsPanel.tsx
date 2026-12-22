@@ -42,6 +42,7 @@ type EditableLine = {
 type EditableOrder = {
   id: string
   state: string
+  fulfillmentStatus: string
   currency: string
   lines: EditableLine[]
 }
@@ -110,7 +111,9 @@ export function EditItemsPanel({ order }: { order: EditableOrder }) {
     onError: (error) => setApplyError(serverMessage(error)),
   })
 
-  if (!can("orders:write") || order.state !== "placed") return null
+  // a delivered order is corrected with a return or a refund
+  const editable = order.state === "placed" && order.fulfillmentStatus !== "delivered"
+  if (!can("orders:write") || !editable) return null
 
   const money = (minor: number) => formatMoney(minor, order.currency)
   const changeQuantity = (line: EditableLine, value: number) => {

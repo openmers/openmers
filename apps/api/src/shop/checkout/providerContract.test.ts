@@ -80,6 +80,8 @@ describe.each([
     const s = await checkout(create)
     expect(s.provider.state).toMatchObject({ opened: 1, amount: 1000 })
     await s.pay()
+    // the buyer closed the page after paying: the event alone places the order
+    expect(s.orders()).toBe(1)
     expect(await s.deliver(s.provider.event("payment"))).toBe(200)
     const back = await s.buyer.call("shop/checkout/return", { reservation: s.reservation })
     expect(back.json.status).toBe("placed")
