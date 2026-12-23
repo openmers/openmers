@@ -36,6 +36,35 @@ describe("VariantStockPage", () => {
     )
   })
 
+  it("moves unreserved units to another warehouse", async () => {
+    const place = (publicId: string, name: string) => ({ publicId, name })
+    const api = mockApi({
+      "admin.me": me(["stock:read", "stock:write"]),
+      "admin.stock.levels.get": () => levels,
+      "admin.stock.locations.list": () => [place("loc_1", "Depot"), place("loc_2", "Shop")],
+      "admin.stock.levels.transfer": () => ({ ok: true }),
+    })
+    const user = userEvent.setup()
+    renderApp("/settings/stock/var_1?embedded=1")
+
+    expect(await screen.findByRole("cell", { name: "Depot" })).toBeInTheDocument()
+    const move = screen.getByRole("button", { name: "Move stock" })
+    await user.type(screen.getByLabelText("Quantity"), "5")
+    // one of the five is reserved
+    expect(move).toBeDisabled()
+    await user.clear(screen.getByLabelText("Quantity"))
+    await user.type(screen.getByLabelText("Quantity"), "4")
+    await user.click(move)
+    await waitFor(() =>
+      expect(api.callsTo("admin.stock.levels.transfer")[0]?.input).toEqual({
+        variantPublicId: "var_1",
+        fromLocationPublicId: "loc_1",
+        toLocationPublicId: "loc_2",
+        quantity: 4,
+      }),
+    )
+  })
+
   it("marks an invalid delta and links the error hint", async () => {
     mockApi({
       "admin.me": me(["stock:read", "stock:write"]),

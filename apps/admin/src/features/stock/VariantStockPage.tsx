@@ -17,11 +17,16 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { AdjustStockForm } from "./AdjustStockForm"
+import { TransferStockForm } from "./TransferStockForm"
 
 /** Variant stock: levels per location plus a signed adjust form behind `stock:write`. */
 export function VariantStockPage({ variantPublicId }: { variantPublicId: string }) {
   const { can } = usePermissions()
   const query = useQuery(rpc.admin.stock.levels.get.queryOptions({ input: { variantPublicId } }))
+
+  const locations = useQuery(rpc.admin.stock.locations.list.queryOptions({ input: {} })).data ?? []
+  const nameOf = (id: string) => locations.find((item) => item.publicId === id)?.name ?? id
+  const movable = query.data?.some((level) => level.onHand > level.reserved)
 
   return (
     <Container className="flex flex-col gap-3">
@@ -51,7 +56,7 @@ export function VariantStockPage({ variantPublicId }: { variantPublicId: string 
           <TableBody>
             {query.data.map((level) => (
               <TableRow key={level.location}>
-                <TableCell>{level.location}</TableCell>
+                <TableCell>{nameOf(level.location)}</TableCell>
                 <TableCell className="tabular-nums">{level.onHand}</TableCell>
                 <TableCell className="tabular-nums">{level.reserved}</TableCell>
                 <TableCell className="tabular-nums">{level.safety}</TableCell>
@@ -64,7 +69,17 @@ export function VariantStockPage({ variantPublicId }: { variantPublicId: string 
       {can("stock:write") && query.data && query.data.length > 0 ? (
         <div className="flex flex-col gap-3">
           <Heading level="h3">Adjust stock</Heading>
-          <AdjustStockForm variantPublicId={variantPublicId} levels={query.data} />
+          <AdjustStockForm variantPublicId={variantPublicId} levels={query.data} nameOf={nameOf} />
+        </div>
+      ) : null}
+      {can("stock:write") && query.data && movable && locations.length > 1 ? (
+        <div className="flex flex-col gap-3">
+          <Heading level="h3">Move stock</Heading>
+          <TransferStockForm
+            variantPublicId={variantPublicId}
+            levels={query.data}
+            locations={locations}
+          />
         </div>
       ) : null}
     </Container>

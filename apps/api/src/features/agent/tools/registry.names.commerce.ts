@@ -145,6 +145,7 @@ export const COMMERCE_TOOL_NAMES = [
   "stock_levels_get",
   "stock_levels_importCsv",
   "stock_levels_list",
+  "stock_levels_transfer",
   "stock_locations_create",
   "stock_locations_list",
   "stock_locations_rename",

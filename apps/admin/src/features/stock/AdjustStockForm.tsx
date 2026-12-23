@@ -21,9 +21,11 @@ import type { StockLevel } from "./stockForm"
 export function AdjustStockForm({
   variantPublicId,
   levels,
+  nameOf,
 }: {
   variantPublicId: string
   levels: StockLevel[]
+  nameOf: (location: string) => string
 }) {
   const queryClient = useQueryClient()
   const [location, setLocation] = useState("")
@@ -71,7 +73,7 @@ export function AdjustStockForm({
           <SelectContent>
             {levels.map((level) => (
               <SelectItem key={level.location} value={level.location}>
-                {level.location}
+                {nameOf(level.location)}
               </SelectItem>
             ))}
           </SelectContent>

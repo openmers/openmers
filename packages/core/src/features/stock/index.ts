@@ -42,6 +42,7 @@ export {
   stockReindexStatements,
   toStockBundles,
 } from "./levels/statements"
+export { type TransferStockInput, transferStock } from "./levels/transferStock"
 export {
   type CreateLocationInput,
   createLocation,

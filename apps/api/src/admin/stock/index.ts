@@ -8,6 +8,7 @@ import {
   listStockLevels,
   renameLocation,
   resolveStockSettings,
+  transferStock,
   updateStockSettings,
 } from "@openmers/core"
 import { Hono } from "hono"
@@ -29,6 +30,7 @@ const locationsRename = fromContract(contract.admin.stock.locations.rename)
 const levelsList = fromContract(contract.admin.stock.levels.list)
 const levelsGet = fromContract(contract.admin.stock.levels.get)
 const levelsAdjust = fromContract(contract.admin.stock.levels.adjust)
+const levelsTransfer = fromContract(contract.admin.stock.levels.transfer)
 const levelsImportCsv = fromContract(contract.admin.stock.levels.importCsv)
 
 /** Admin stock (`/rpc/admin/stock/*`): warehouse list/create and variant stock reads/writes. */
@@ -78,6 +80,16 @@ export const stockRoutes = new Hono<RpcEnv>()
     await assertProductAccess(context, procedure, "variants", input.variantPublicId)
     await assertRecordAccess(context, procedure, "locations", input.locationPublicId)
     await adjustStock(context.ctx, input)
+    return c.json({ ok: true as const }, 200)
+  })
+  .post("/levels/transfer", levelsTransfer.guard, levelsTransfer.input, async (c) => {
+    const input = c.req.valid("json")
+    const context = c.var.rpc
+    const procedure = contract.admin.stock.levels.transfer
+    await assertProductAccess(context, procedure, "variants", input.variantPublicId)
+    await assertRecordAccess(context, procedure, "locations", input.fromLocationPublicId)
+    await assertRecordAccess(context, procedure, "locations", input.toLocationPublicId)
+    await transferStock(context.ctx, input)
     return c.json({ ok: true as const }, 200)
   })
   .post("/levels/importCsv", levelsImportCsv.guard, levelsImportCsv.input, async (c) => {

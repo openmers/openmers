@@ -122,6 +122,24 @@ export const adminStockLevelsAdjust = adminProcedure("stock:write")
   )
   .output(z.object({ ok: z.literal(true) }))
 
+/** Moves units between two warehouses; 409 when the source has too few unreserved units. */
+export const adminStockLevelsTransfer = adminProcedure("stock:write")
+  .meta(
+    agentTool({
+      risk: "write",
+      summary: "Move units of a variant from one stock location to another.",
+    }),
+  )
+  .input(
+    z.object({
+      variantPublicId: publicIdSchema,
+      fromLocationPublicId: publicIdSchema,
+      toLocationPublicId: publicIdSchema,
+      quantity: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
+    }),
+  )
+  .output(z.object({ ok: z.literal(true) }))
+
 /**
  * Stock CSV import (`sku,location,on_hand`, at most 100 rows): absolute on-hand per row; bad rows
  * come back with their line and reason while the valid rows are still written.
@@ -169,6 +187,7 @@ export const adminStock = {
     list: adminStockLevelsList,
     get: adminStockLevelsGet,
     adjust: adminStockLevelsAdjust,
+    transfer: adminStockLevelsTransfer,
     importCsv: adminStockLevelsImportCsv,
   },
 }
