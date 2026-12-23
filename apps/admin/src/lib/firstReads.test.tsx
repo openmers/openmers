@@ -1,4 +1,5 @@
 import { waitFor } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { afterEach, expect, it, vi } from "vitest"
 import { me, mockApi } from "../test/http"
 import { renderApp } from "../test/renderApp"
@@ -43,4 +44,24 @@ it("starts an order's parts together with the order", async () => {
       expect.arrayContaining(["admin.orders.get", "admin.fulfillments.list", "admin.orders.steps"]),
     )
   })
+})
+
+it("loads a record once the pointer rests on its row", async () => {
+  const { calls } = mockApi({
+    "admin.me": me(permissions),
+    "admin.products.list": () => ({
+      items: [{ publicId: "prod_1", name: "Mug", slug: "mug", status: "active", updatedAt: 0 }],
+      nextCursor: null,
+    }),
+  })
+  const { findByText } = renderApp("/products")
+  const name = await findByText("Mug")
+
+  expect(calls.map((call) => call.path)).not.toContain("admin.products.get")
+  await userEvent.hover(name)
+  await waitFor(() =>
+    expect(calls.find((call) => call.path === "admin.products.get")?.input).toEqual({
+      publicId: "prod_1",
+    }),
+  )
 })

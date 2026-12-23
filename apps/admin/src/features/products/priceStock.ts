@@ -22,6 +22,7 @@ export function usePriceStockColumns() {
     locations: (locations.data ?? [])
       .filter((location) => location.active && location.channelPriority !== null)
       .sort((a, b) => (a.channelPriority ?? 0) - (b.channelPriority ?? 0)),
+    isLoading: lists.isLoading || locations.isLoading,
     error: lists.error ?? locations.error,
   }
 }

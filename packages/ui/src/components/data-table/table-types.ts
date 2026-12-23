@@ -52,6 +52,8 @@ export interface DataTableOptions<TData extends DataTableRowData> {
     onPaginationChange: (state: DataTablePaginationState) => void
   }
   onRowClick?: (event: MouseEvent, row: TData) => void
+  /** The row the pointer is on, `null` once it leaves; e.g. to load the record ahead of a click. */
+  onRowPoint?: (row: TData | null) => void
   /** Not provided in cursor-based pagination; then only previous/next are shown. */
   rowCount?: number
   /** Cursor pagination: whether the API returned a next cursor (overrides the full-page guess). */
@@ -111,6 +113,8 @@ export interface DataTableInstance<TData extends DataTableRowData = DataTableRow
   getCommands: () => DataTableCommand[]
   getRowSelection: () => DataTableRowSelectionState
   onRowClick?: (event: MouseEvent, row: TData) => void
+  /** The row the pointer is on, `null` once it leaves; e.g. to load the record ahead of a click. */
+  onRowPoint?: (row: TData | null) => void
   // Empty state
   emptyState: DataTableEmptyState
   isLoading: boolean

@@ -18,7 +18,7 @@ import {
   useDataTable,
 } from "@openmers/ui"
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query"
-import { useNavigate, useSearch } from "@tanstack/react-router"
+import { useSearch } from "@tanstack/react-router"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
@@ -27,6 +27,7 @@ import { printHtml } from "../../lib/printHtml"
 import { meQuery } from "../../lib/session"
 import { statusLabel } from "../../lib/statusLabel"
 import { useCursorPages } from "../../lib/useCursorPages"
+import { useRowLink } from "../../lib/useRowLink"
 import { MethodMismatchesCard } from "./MethodMismatches"
 import { type OrderBulkTagAction, OrderBulkTagDialog } from "./OrderBulkTagDialog"
 import { OrderCreateDialog } from "./OrderCreateDialog"
@@ -44,7 +45,10 @@ const STATES = ["to_ship", "placed", "completed", "cancelled"] as const
 const columns = orderColumns
 
 export function OrdersPage() {
-  const navigate = useNavigate()
+  const rowLink = useRowLink<{ id: string }>((row) => ({
+    to: "/orders/$orderId",
+    params: { orderId: row.id },
+  }))
   const pages = useCursorPages(PAGE_SIZE)
   const [selection, setSelection] = useState<DataTableRowSelectionState>({})
   const selectedIds = Object.keys(selection)
@@ -99,7 +103,7 @@ export function OrdersPage() {
       onRowSelectionChange: setSelection,
       enableRowSelection: true,
     },
-    onRowClick: (_event, row) => navigate({ to: "/orders/$orderId", params: { orderId: row.id } }),
+    ...rowLink,
   })
   const canPrint = selectedIds.length > 0 && selectedIds.length <= MAX_BATCH
   const canWrite = can("orders:write")

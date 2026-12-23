@@ -44,12 +44,13 @@ export const productsRoutes = new Hono<RpcEnv>()
   )
   .post("/get", get.guard, get.input, async (c) => {
     const { publicId } = c.req.valid("json")
-    await assertProductAccess(c.var.rpc, contract.admin.products.get, "products", publicId)
-    const product = await getProduct(
-      c.var.rpc.ctx,
-      publicId,
-      await adminScope(c.var.rpc, "products"),
-    )
+    const read = async () =>
+      getProduct(c.var.rpc.ctx, publicId, await adminScope(c.var.rpc, "products"))
+    // Read next to the check, which throws before anything is answered.
+    const [product] = await Promise.all([
+      read(),
+      assertProductAccess(c.var.rpc, contract.admin.products.get, "products", publicId),
+    ])
     if (!product) throw new RpcError("NOT_FOUND", { message: "product not found" })
     return c.json(product, 200)
   })

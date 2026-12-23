@@ -5,6 +5,7 @@ import {
   CurrencyInput,
   Heading,
   Input,
+  Skeleton,
   Table,
   TableBody,
   TableCell,
@@ -30,7 +31,7 @@ const MAX_SHOWN = 100
 /** Base price and on-hand stock of every variant, edited in place and saved together. */
 export function PriceStockCard({ variants, options }: Pick<ProductDetail, "variants" | "options">) {
   const queryClient = useQueryClient()
-  const { lists, locations, canPrice, canStock, error } = usePriceStockColumns()
+  const { lists, locations, canPrice, canStock, isLoading, error } = usePriceStockColumns()
   const [limit, setLimit] = useState(STEP)
   // Only typed cells live here, keyed by variant and column, so a refetch never discards them.
   const [typed, setTyped] = useState<Record<string, string>>({})
@@ -117,6 +118,8 @@ export function PriceStockCard({ variants, options }: Pick<ProductDetail, "varia
     },
   })
 
+  // Holds the card's place, so what is below it does not jump.
+  if (isLoading) return <Skeleton className="h-56 w-full" />
   if (lists.length === 0 && locations.length === 0 && !error) return null
   const loaded = !levels.some((level) => level.isLoading) && !prices.isLoading
   const dirty = Object.keys(typed).length > 0

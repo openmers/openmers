@@ -24,6 +24,7 @@ import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
 import { useCursorPages } from "../../lib/useCursorPages"
+import { useRowLink } from "../../lib/useRowLink"
 import { PromotionChannelsCell } from "./PromotionChannelsCell"
 import type { PromotionListItem } from "./promotionsForm"
 
@@ -68,6 +69,10 @@ const columns = [
 export function PromotionsPage() {
   const pages = useCursorPages(PROMOTIONS_PAGE_SIZE)
   const navigate = useNavigate()
+  const rowLink = useRowLink<PromotionListItem>((row) => ({
+    to: "/promotions/$promotionId",
+    params: { promotionId: row.publicId },
+  }))
   const { can } = usePermissions()
   const [enabled, setEnabled] = useState<boolean | undefined>()
   const [q, setQ] = useState("")
@@ -96,8 +101,7 @@ export function PromotionsPage() {
         pages.reset()
       },
     },
-    onRowClick: (_event, row) =>
-      void navigate({ to: "/promotions/$promotionId", params: { promotionId: row.publicId } }),
+    ...rowLink,
   })
 
   return (

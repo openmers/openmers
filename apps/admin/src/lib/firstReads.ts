@@ -69,11 +69,21 @@ export const screenReads: Record<string, () => Read[]> = {
 }
 
 /** Records opened from a list; the parts of an order need only its id, so they do not wait for it. */
-const recordReads: Record<string, (id: string) => Read[]> = {
-  "/products": (publicId) => [
+const recordReads: Record<string, (id: string, may: (permission: string) => boolean) => Read[]> = {
+  "/products": (publicId, may) => [
     read(admin.products.get.queryOptions({ input: { publicId } })),
     read(admin.products.media.get.queryOptions({ input: { publicId } })),
     read(admin.products.related.get.queryOptions({ input: { publicId } })),
+    // The choices of its cards, the same for every product.
+    read(admin.products.list.queryOptions({ input: { limit: 10 } })),
+    read(admin.facets.list.queryOptions({ input: { limit: 100 } })),
+    ...(may("prices:read") ? [read(admin.priceLists.list.queryOptions({ input: {} }))] : []),
+    ...(may("stock:read") ? [read(admin.stock.locations.list.queryOptions({ input: {} }))] : []),
+    ...(may("channels:read") ? [read(admin.channels.list.queryOptions())] : []),
+    ...(may("products:write") ? [read(admin.tax.categories.list.queryOptions({ input: {} }))] : []),
+    ...(may("products:write") && may("media:read")
+      ? [read(admin.media.list.queryOptions({ input: { limit: 100, mime: "image/" } }))]
+      : []),
   ],
   "/orders": (id) => [
     read(admin.orders.get.queryOptions({ input: { id } })),
@@ -108,7 +118,8 @@ export function startFirstReads(
   // An address that filters its screen (`/orders?status=to_ship`) opens with another list.
   const filtered = Object.keys(search).some((key) => key !== "embedded")
   const [, list = "", id = ""] = /^(\/[^/]+)\/([a-z]+_[^/]+)$/.exec(path) ?? []
-  const reads = recordReads[list]?.(id) ?? (filtered ? undefined : screenReads[path]?.()) ?? []
+  const may = (permission: string) => can(session.permissions, permission)
+  const reads = recordReads[list]?.(id, may) ?? (filtered ? undefined : screenReads[path]?.()) ?? []
   for (const start of reads) void start(queryClient)
 }
 

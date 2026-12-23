@@ -26,6 +26,7 @@ import { toApiError } from "../../lib/apiError"
 import { formatDate, formatMoney } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
 import { useCursorPages } from "../../lib/useCursorPages"
+import { useRowLink } from "../../lib/useRowLink"
 import { ProductBulkDelete } from "./ProductBulkDelete"
 import { ProductExportButton } from "./ProductExportButton"
 import { ProductImportButton } from "./ProductImportButton"
@@ -124,6 +125,10 @@ const selectableColumns = [column.select(), ...columns]
 export function ProductsPage() {
   const pages = useCursorPages(PRODUCTS_PAGE_SIZE)
   const navigate = useNavigate()
+  const rowLink = useRowLink<Row>((row) => ({
+    to: "/products/$productId",
+    params: { productId: row.publicId },
+  }))
   const { can } = usePermissions()
   const [status, setStatus] = useState<ProductStatus | undefined>()
   const [q, setQ] = useState("")
@@ -157,8 +162,7 @@ export function ProductsPage() {
     rowSelection: canDelete
       ? { state: selection, onRowSelectionChange: setSelection, enableRowSelection: true }
       : undefined,
-    onRowClick: (_event, row) =>
-      void navigate({ to: "/products/$productId", params: { productId: row.publicId } }),
+    ...rowLink,
   })
 
   return (

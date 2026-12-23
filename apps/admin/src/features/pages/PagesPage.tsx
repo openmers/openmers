@@ -25,6 +25,7 @@ import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { statusLabel } from "../../lib/statusLabel"
 import { useCursorPages } from "../../lib/useCursorPages"
+import { useRowLink } from "../../lib/useRowLink"
 import { dateInput } from "../blog/postsForm"
 import { LegalPagesCard } from "./LegalPagesCard"
 import type { PageListItem } from "./pagesForm"
@@ -68,6 +69,10 @@ const columns = [
 export function PagesPage() {
   const pages = useCursorPages(PAGES_PAGE_SIZE)
   const navigate = useNavigate()
+  const rowLink = useRowLink<PageListItem>((row) => ({
+    to: "/pages/$pageId",
+    params: { pageId: row.publicId },
+  }))
   const { can } = usePermissions()
   const [q, setQ] = useState("")
   const [status, setStatus] = useState<PageStatus | undefined>(undefined)
@@ -97,8 +102,7 @@ export function PagesPage() {
         pages.reset()
       },
     },
-    onRowClick: (_event, row) =>
-      void navigate({ to: "/pages/$pageId", params: { pageId: row.publicId } }),
+    ...rowLink,
   })
 
   return (

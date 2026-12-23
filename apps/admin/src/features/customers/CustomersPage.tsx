@@ -14,7 +14,7 @@ import {
   useDataTable,
 } from "@openmers/ui"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import { Link, useNavigate } from "@tanstack/react-router"
+import { Link } from "@tanstack/react-router"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
@@ -22,6 +22,7 @@ import { formatDate } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
 import { statusLabel } from "../../lib/statusLabel"
 import { useCursorPages } from "../../lib/useCursorPages"
+import { useRowLink } from "../../lib/useRowLink"
 import { type BulkTagAction, CustomerBulkTagDialog } from "./CustomerBulkTagDialog"
 import { CustomerCreateDialog } from "./CustomerCreateDialog"
 import { CustomerFilters, type CustomerState } from "./CustomerFilters"
@@ -64,7 +65,10 @@ const columns = [
 ]
 
 export function CustomersPage() {
-  const navigate = useNavigate()
+  const rowLink = useRowLink<Row>((row) => ({
+    to: "/customers/$customerId",
+    params: { customerId: row.id },
+  }))
   const pages = useCursorPages(PAGE_SIZE)
   const [q, setQ] = useState("")
   const [state, setState] = useState<CustomerState | undefined>()
@@ -98,8 +102,7 @@ export function CustomersPage() {
           command({ label: "Remove tag", shortcut: "u", action: () => setBulkAction("remove") }),
         ]
       : undefined,
-    onRowClick: (_event, row) =>
-      void navigate({ to: "/customers/$customerId", params: { customerId: row.id } }),
+    ...rowLink,
   })
 
   return (

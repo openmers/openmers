@@ -195,9 +195,9 @@ export function DataTableBodyRow({
   return (
     <TableRow
       onClick={(event) => instance.onRowClick?.(event.nativeEvent, row.original)}
-      className={cn("group/row last-of-type:border-b-0", {
-        "cursor-pointer": !!instance.onRowClick,
-      })}
+      onPointerEnter={() => instance.onRowPoint?.(row.original)}
+      onPointerLeave={() => instance.onRowPoint?.(null)}
+      className={cn("group/row last-of-type:border-b-0", instance.onRowClick && "cursor-pointer")}
     >
       {row.getVisibleCells().map((cell, index) => {
         const id = cell.column.id

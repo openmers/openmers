@@ -187,6 +187,9 @@ export function useDataTable<TData extends DataTableRowData>(
     get onRowClick() {
       return options.onRowClick
     },
+    get onRowPoint() {
+      return options.onRowPoint
+    },
 
     get emptyState() {
       const hasRows = table.getRowModel().rows.length > 0

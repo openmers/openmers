@@ -44,8 +44,10 @@ async function assertRelatedTargets(
 export const relatedRoutes = new Hono<RpcEnv>()
   .post("/get", get.guard, get.input, async (c) => {
     const { publicId } = c.req.valid("json")
-    await assertProductAccess(c.var.rpc, procedures.get, "products", publicId)
-    const ids = await getRelatedProducts(c.var.rpc.ctx, publicId)
+    const [ids] = await Promise.all([
+      getRelatedProducts(c.var.rpc.ctx, publicId),
+      assertProductAccess(c.var.rpc, procedures.get, "products", publicId),
+    ])
     if (ids === null) throw new RpcError("NOT_FOUND", { message: "product not found" })
     return c.json({ publicId, relatedProductIds: ids }, 200)
   })

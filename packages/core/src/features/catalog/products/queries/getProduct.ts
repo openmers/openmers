@@ -15,75 +15,19 @@ import {
 import { and, eq, inArray, isNull } from "drizzle-orm"
 import { inChunks } from "../../../../platform"
 import { allowAllScope, type CompiledScope, withScope } from "../../../auth"
-import { loadVariantComponents, type VariantComponent } from "../../variants/components"
-import type { CatalogCtx, ProductStatus } from "../types"
-import {
-  loadProductFacetValues,
-  loadVariantFacetValues,
-  type ProductFacetValueDetail,
-} from "./facetValues"
+import { loadVariantComponents } from "../../variants/components"
+import type { CatalogCtx } from "../types"
+import { loadProductFacetValues, loadVariantFacetValues } from "./facetValues"
 import { pickName } from "./pickName"
+import type { ProductDetail } from "./productDetail"
 
-export type ProductTranslationDetail = {
-  lang: string
-  name: string
-  slug: string
-  description: string | null
-  seoTitle: string | null
-  seoDescription: string | null
-}
-
-export type ProductOptionDetail = {
-  code: string
-  position: number
-  name: string
-  values: Array<{ code: string; position: number; name: string }>
-}
-export type { ProductFacetValueDetail }
-
-export type ProductVariantDetail = {
-  publicId: string
-  sku: string
-  barcode: string | null
-  taxCategoryCode: string
-  weight: number | null
-  length: number | null
-  width: number | null
-  height: number | null
-  trackInventory: boolean
-  allowBackorder: boolean
-  backorderFloor: number | null
-  minOrderQty: number | null
-  orderMultiple: number | null
-  fulfillmentType: "physical" | "digital"
-  giftCard: boolean
-  leadTimeDays: number | null
-  version: number
-  optionValues: Array<{ option: string; value: string }>
-  facetValues: ProductFacetValueDetail[]
-  channels: string[]
-  /** What the variant contains when it is a set. */
-  components: VariantComponent[]
-}
-
-export type ProductDetail = {
-  publicId: string
-  version: number
-  status: ProductStatus
-  robots: string | null
-  personalization: Record<string, unknown> | null
-  withdrawalExemptKind: string | null
-  customFields: Record<string, unknown> | null
-  metadata: Record<string, unknown> | null
-  privateMetadata: Record<string, unknown> | null
-  createdAt: number
-  updatedAt: number
-  translations: ProductTranslationDetail[]
-  options: ProductOptionDetail[]
-  variants: ProductVariantDetail[]
-  facetValues: ProductFacetValueDetail[]
-  channels: string[]
-}
+export type { ProductFacetValueDetail } from "./facetValues"
+export type {
+  ProductDetail,
+  ProductOptionDetail,
+  ProductTranslationDetail,
+  ProductVariantDetail,
+} from "./productDetail"
 
 /** Normalized read for admin: product + translations + options + variants from the write tables. */
 export async function getProduct(
@@ -99,81 +43,88 @@ export async function getProduct(
   const row = (await db.select().from(products).where(where).limit(1))[0]
   if (!row) return null
 
-  const translations = await db
-    .select()
-    .from(productTranslations)
-    .where(and(eq(productTranslations.productId, row.id), isNull(productTranslations.channelId)))
-    .orderBy(productTranslations.lang)
-  const options = await db
-    .select()
-    .from(productOptions)
-    .where(eq(productOptions.productId, row.id))
-    .orderBy(productOptions.position)
+  // Three waves, each asking all it can at once: on Cloudflare a read is a round trip.
+  const [translations, options, variants, productChannelRows, productFacetRows, components] =
+    await Promise.all([
+      db
+        .select()
+        .from(productTranslations)
+        .where(
+          and(eq(productTranslations.productId, row.id), isNull(productTranslations.channelId)),
+        )
+        .orderBy(productTranslations.lang),
+      db
+        .select()
+        .from(productOptions)
+        .where(eq(productOptions.productId, row.id))
+        .orderBy(productOptions.position),
+      db
+        .select()
+        .from(productVariants)
+        .where(and(eq(productVariants.productId, row.id), isNull(productVariants.deletedAt)))
+        .orderBy(productVariants.id),
+      db
+        .select({ publicId: channels.publicId })
+        .from(productChannels)
+        .innerJoin(channels, eq(channels.id, productChannels.channelId))
+        .where(eq(productChannels.productId, row.id))
+        .orderBy(channels.id),
+      loadProductFacetValues(db, row.id),
+      loadVariantComponents(ctx.platform, row.id, ctx.lang),
+    ])
   const optionIds = options.map((option) => option.id)
-  const values = await inChunks(optionIds, (chunk) =>
-    db
-      .select()
-      .from(optionValues)
-      .where(inArray(optionValues.optionId, chunk))
-      .orderBy(optionValues.position),
-  )
+  const variantIds = variants.map((variant) => variant.id)
+  const taxIds = [...new Set(variants.map((variant) => variant.taxCategoryId))]
+
+  const [values, optionNames, combos, variantFacetRows, variantChannelRows, taxRows] =
+    await Promise.all([
+      inChunks(optionIds, (chunk) =>
+        db
+          .select()
+          .from(optionValues)
+          .where(inArray(optionValues.optionId, chunk))
+          .orderBy(optionValues.position),
+      ),
+      inChunks(optionIds, (chunk) =>
+        db
+          .select()
+          .from(productOptionTranslations)
+          .where(inArray(productOptionTranslations.optionId, chunk)),
+      ),
+      inChunks(variantIds, (chunk) =>
+        db
+          .select({
+            variantId: variantOptionValues.variantId,
+            option: productOptions.code,
+            value: optionValues.code,
+          })
+          .from(variantOptionValues)
+          .innerJoin(productOptions, eq(productOptions.id, variantOptionValues.optionId))
+          .innerJoin(optionValues, eq(optionValues.id, variantOptionValues.optionValueId))
+          .where(inArray(variantOptionValues.variantId, chunk)),
+      ),
+      loadVariantFacetValues(db, variantIds),
+      inChunks(variantIds, (chunk) =>
+        db
+          .select({ variantId: variantChannels.variantId, publicId: channels.publicId })
+          .from(variantChannels)
+          .innerJoin(channels, eq(channels.id, variantChannels.channelId))
+          .where(inArray(variantChannels.variantId, chunk))
+          .orderBy(channels.id),
+      ),
+      inChunks(taxIds, (chunk) =>
+        db
+          .select({ id: taxCategories.id, code: taxCategories.code })
+          .from(taxCategories)
+          .where(inArray(taxCategories.id, chunk)),
+      ),
+    ])
   const valueIds = values.map((value) => value.id)
-  const optionNames = await inChunks(optionIds, (chunk) =>
-    db
-      .select()
-      .from(productOptionTranslations)
-      .where(inArray(productOptionTranslations.optionId, chunk)),
-  )
   const valueNames = await inChunks(valueIds, (chunk) =>
     db
       .select()
       .from(optionValueTranslations)
       .where(inArray(optionValueTranslations.optionValueId, chunk)),
-  )
-  const variants = await db
-    .select()
-    .from(productVariants)
-    .where(and(eq(productVariants.productId, row.id), isNull(productVariants.deletedAt)))
-    .orderBy(productVariants.id)
-  const variantIds = variants.map((variant) => variant.id)
-
-  const combos = await inChunks(variantIds, (chunk) =>
-    db
-      .select({
-        variantId: variantOptionValues.variantId,
-        option: productOptions.code,
-        value: optionValues.code,
-      })
-      .from(variantOptionValues)
-      .innerJoin(productOptions, eq(productOptions.id, variantOptionValues.optionId))
-      .innerJoin(optionValues, eq(optionValues.id, variantOptionValues.optionValueId))
-      .where(inArray(variantOptionValues.variantId, chunk)),
-  )
-  const productChannelRows = await db
-    .select({ publicId: channels.publicId })
-    .from(productChannels)
-    .innerJoin(channels, eq(channels.id, productChannels.channelId))
-    .where(eq(productChannels.productId, row.id))
-    .orderBy(channels.id)
-  const [productFacetRows, variantFacetRows, components] = await Promise.all([
-    loadProductFacetValues(db, row.id),
-    loadVariantFacetValues(db, variantIds),
-    loadVariantComponents(ctx.platform, row.id, ctx.lang),
-  ])
-  const variantChannelRows = await inChunks(variantIds, (chunk) =>
-    db
-      .select({ variantId: variantChannels.variantId, publicId: channels.publicId })
-      .from(variantChannels)
-      .innerJoin(channels, eq(channels.id, variantChannels.channelId))
-      .where(inArray(variantChannels.variantId, chunk))
-      .orderBy(channels.id),
-  )
-  const taxIds = [...new Set(variants.map((variant) => variant.taxCategoryId))]
-  const taxRows = await inChunks(taxIds, (chunk) =>
-    db
-      .select({ id: taxCategories.id, code: taxCategories.code })
-      .from(taxCategories)
-      .where(inArray(taxCategories.id, chunk)),
   )
   const taxCode = new Map(taxRows.map((tax) => [tax.id, tax.code]))
 
