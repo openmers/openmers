@@ -1,25 +1,19 @@
-import {
-  adminInvites,
-  adminRoleAssignments,
-  adminUsers,
-  outbox,
-  PUBLIC_ID_PREFIXES,
-} from "@openmers/db"
+import { adminInvites, adminRoleAssignments, adminUsers, PUBLIC_ID_PREFIXES } from "@openmers/db"
 import { and, eq, gt, isNull, sql } from "drizzle-orm"
 import type { AtomicStatement, Db, Platform } from "../../platform"
 import { generateToken, hashToken, newPublicId } from "../ids"
 import { assertCanReplaceGrants } from "./admin/assignments"
-import { mapAccessWriteError } from "./admin/statements"
+import { grantRoleId, mapAccessWriteError } from "./admin/statements"
 import type { AdminAccessCtx, ResolvedGrant } from "./admin/types"
+import { inviteEmailStatement } from "./inviteEmail"
 
 /** One-time secret family; the plain token is shown once and only its digest is stored. */
 export const ADMIN_INVITE_TOKEN_PREFIX = "otk_"
 
-/** Outbox event the mailer consumes; no mail is sent inside the request. */
-export const ADMIN_INVITE_EMAIL_EVENT = "admin.invite"
-
 /** Company invites reuse the helpers below with their own seven day TTL (item 38). */
 export const ADMIN_INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000
+
+export { ADMIN_INVITE_EMAIL_EVENT } from "./inviteEmail"
 
 export type InviteToken = { token: string; tokenHash: string; expiresAt: number }
 
@@ -57,47 +51,6 @@ export type CreateAdminInviteResult =
 export type AcceptAdminInviteResult =
   | { ok: true; adminUserId: number; adminPublicId: string; email: string; name: string }
   | { ok: false; code: "INVALID_OR_EXPIRED" }
-
-type InviteEmail = {
-  adminPublicId: string
-  email: string
-  name: string
-  token: string
-  inviteUrl?: string
-  requestId?: string
-}
-
-function emailStatement(db: Db, mail: InviteEmail, now: number): AtomicStatement {
-  const payload: Record<string, unknown> = {
-    adminPublicId: mail.adminPublicId,
-    email: mail.email,
-    name: mail.name,
-    token: mail.token,
-  }
-  if (mail.inviteUrl) {
-    const url = new URL(mail.inviteUrl)
-    // Fragment, not query: browsers never send it, so no access or proxy log records the token.
-    url.hash = new URLSearchParams({ token: mail.token }).toString()
-    payload.url = url.toString()
-  }
-  return db
-    .insert(outbox)
-    .values({
-      publicId: newPublicId(PUBLIC_ID_PREFIXES.outbox),
-      kind: "notify",
-      event: ADMIN_INVITE_EMAIL_EVENT,
-      payload,
-      status: "pending",
-      attempts: 0,
-      // same priority as other `notify` rows (`features/outbox/types.ts`)
-      priority: 0,
-      nextAttemptAt: now,
-      requestId: mail.requestId,
-      createdAt: now,
-      updatedAt: now,
-    })
-    .toSQL()
-}
 
 /**
  * Creates a single-use admin invite (`08-kimlik-dogrulama` §4): the admin row is created with
@@ -170,7 +123,12 @@ export async function createAdminInvite(
     statements.push(
       p.db
         .insert(adminRoleAssignments)
-        .values({ adminUserId: adminIdSql, ...grant, createdAt: now })
+        .values({
+          adminUserId: adminIdSql,
+          roleId: grantRoleId(grant),
+          channelId: grant.channelId,
+          createdAt: now,
+        })
         .onConflictDoNothing()
         .toSQL(),
     )
@@ -180,7 +138,7 @@ export async function createAdminInvite(
       .insert(adminInvites)
       .values({ adminUserId: adminIdSql, tokenHash, expiresAt, createdAt: now })
       .toSQL(),
-    emailStatement(
+    inviteEmailStatement(
       p.db,
       {
         adminPublicId,

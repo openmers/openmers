@@ -68,4 +68,9 @@ export type AdminItem = {
 }
 
 /** An assignment resolved to internal ids, ready to insert. */
-export type ResolvedGrant = { roleId: number; channelId: number | null }
+export type ResolvedGrant = {
+  roleId: number
+  channelId: number | null
+  /** The role's permissions the escalation check saw; the write refuses a role that grew since. */
+  permissions?: readonly string[]
+}

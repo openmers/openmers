@@ -8,6 +8,7 @@ import {
   activeSuperAdminRemains,
   assertNotSelf,
   auditActor,
+  grantRoleId,
   LAST_SUPERADMIN_MESSAGE,
   loadAdmin,
   loadRole,
@@ -34,7 +35,7 @@ export async function resolveGrants(
     const role = await loadRole(ctx.platform.db, ref.roleId)
     const channelId = await resolveChannel(ctx.platform.db, ref.channelId)
     assertCanGrant(ctx.actor.assignments, roleGrants(role), channelId, "admins:write")
-    out.push({ roleId: role.id, channelId })
+    out.push({ roleId: role.id, channelId, permissions: role.permissions })
   }
   return out
 }
@@ -109,7 +110,12 @@ export async function assignRole(ctx: AdminAccessCtx, input: AssignmentInput): P
     bumpAdminSessionVersion(p.db, { adminId: admin.id }, ctx.now, fresh),
     p.db
       .insert(adminRoleAssignments)
-      .values({ adminUserId: admin.id, ...grant, createdAt: ctx.now })
+      .values({
+        adminUserId: admin.id,
+        roleId: grantRoleId(grant),
+        channelId: grant.channelId,
+        createdAt: ctx.now,
+      })
       .onConflictDoNothing()
       .toSQL(),
   ]

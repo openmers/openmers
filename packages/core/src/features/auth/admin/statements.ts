@@ -4,7 +4,7 @@ import type { Db } from "../../../platform"
 import type { AuditActor } from "../../audit"
 import { isPermission } from "../permissions/registry"
 import type { RoleAssignment } from "../permissions/resolvePermissions"
-import { type AdminAccessCtx, AdminAccessError } from "./types"
+import { type AdminAccessCtx, AdminAccessError, type ResolvedGrant } from "./types"
 
 export type LoadedRole = { id: number; code: string; isSystem: boolean; permissions: string[] }
 
@@ -104,6 +104,18 @@ export function activeSuperAdminRemains(removed: SQL): SQL {
     WHERE NOT (${removed}))`
 }
 
+/** Holds while the role has no permission beyond `checked` (the set an escalation check saw). */
+export function roleStillWithin(roleId: number, checked: readonly string[]): SQL {
+  return sql`NOT EXISTS (SELECT 1 FROM role_permissions rp WHERE rp.role_id = ${roleId}
+    AND rp.permission NOT IN (SELECT "value" FROM json_each(${JSON.stringify(checked)})))`
+}
+
+/** A checked grant's role id for the insert: NULL, which aborts the batch, once the role grew. */
+export function grantRoleId(grant: ResolvedGrant): SQL {
+  if (!grant.permissions) return sql`${grant.roleId}`
+  return sql`(SELECT ${grant.roleId} WHERE ${roleStillWithin(grant.roleId, grant.permissions)})`
+}
+
 export const LAST_SUPERADMIN_MESSAGE = "the last active SuperAdmin cannot be removed"
 
 export function auditActor(ctx: AdminAccessCtx): AuditActor {
@@ -118,6 +130,9 @@ export function mapAccessWriteError(error: unknown): never {
   }
   if (message.includes("LAST_SUPERADMIN")) {
     throw new AdminAccessError("LAST_SUPERADMIN", LAST_SUPERADMIN_MESSAGE)
+  }
+  if (/NOT NULL/i.test(message) && /role_assignments\.role_id/i.test(message)) {
+    throw new AdminAccessError("CONFLICT", "the role changed meanwhile, try again")
   }
   if (/UNIQUE/i.test(message) && /roles\.code/i.test(message)) {
     throw new AdminAccessError("CONFLICT", "role code is already used")

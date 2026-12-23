@@ -1,6 +1,7 @@
 import { describeOnTargets } from "@openmers/test-utils"
 import { expect, it } from "vitest"
 import { accessHarness } from "./__testing__/harness"
+import { assignRole } from "./assignments"
 import { getRole, listRoles } from "./roleQueries"
 import { createRole, deleteRole, updateRole } from "./roleWrites"
 import { setRolePermissions } from "./setRolePermissions"
@@ -140,5 +141,52 @@ describeOnTargets("admin roles", (getDb) => {
     })
     await expect(everywhere).rejects.toMatchObject({ code: "FORBIDDEN" })
     expect((await getRole(s.p, "rol_clerk"))?.permissions).toEqual(["orders:read"])
+  })
+  it("refuses the write when the role is assigned elsewhere or changed after the check", async () => {
+    const s = await accessHarness(getDb())
+    const manager = await s.seedAdmin("m@example.com", {
+      code: "manager",
+      permissions: ["roles:write", "admins:write", "orders:read"],
+      channelId: s.second,
+    })
+    await s.seedAdmin("a@example.com", { code: "clerk", permissions: [], channelId: s.second })
+    const other = await s.seedAdmin("b@example.com")
+    const roleId = s.db.prepare("SELECT id FROM roles WHERE code = 'clerk'").pluck().get()
+    /** The manager's platform with a write of someone else landing right before its own. */
+    const racing = (other: () => void) => ({
+      ...manager.ctx,
+      platform: {
+        ...s.p,
+        atomic: (stmts: Parameters<typeof s.p.atomic>[0]) => {
+          other()
+          return s.p.atomic(stmts)
+        },
+      },
+    })
+    const assignElsewhere = () =>
+      s.db
+        .prepare(
+          `INSERT INTO admin_role_assignments (admin_user_id, role_id, channel_id, created_at)
+           VALUES (?, ?, ?, 1)`,
+        )
+        .run(other.id, roleId, s.main)
+    const write = { publicId: "rol_clerk", permissions: ["orders:read"] }
+    await expect(setRolePermissions(racing(assignElsewhere), write)).rejects.toMatchObject({
+      code: "CONFLICT",
+    })
+    expect((await getRole(s.p, "rol_clerk"))?.permissions).toEqual([])
+    expect(s.count("audit_log", "entity_public_id = 'rol_clerk'")).toBe(0)
+    expect(s.sessionVersion(other.id)).toBe(0)
+
+    // the other way round: the role gains a permission the assigning admin does not hold
+    const grow = () =>
+      s.db
+        .prepare(
+          "INSERT INTO role_permissions (role_id, permission, created_at) VALUES (?, 'orders:delete', 1)",
+        )
+        .run(roleId)
+    const assign = { adminId: other.publicId, roleId: "rol_clerk", channelId: "chn_second" }
+    await expect(assignRole(racing(grow), assign)).rejects.toMatchObject({ code: "CONFLICT" })
+    expect(s.count("admin_role_assignments", `admin_user_id = ${other.id}`)).toBe(1)
   })
 })
