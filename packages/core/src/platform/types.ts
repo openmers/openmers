@@ -6,6 +6,7 @@ import type {
   Enqueue,
   Entitlements,
   Images,
+  Outside,
   Purge,
   RateLimit,
   Storage,
@@ -43,4 +44,6 @@ export type Platform = {
   images?: Images
   /** Runs the shop's own small apps; absent = those apps are off. */
   codeRunner?: CodeRunner
+  /** Reaches services outside the shop; absent = the agent and the small apps cannot. */
+  outside?: Outside
 }

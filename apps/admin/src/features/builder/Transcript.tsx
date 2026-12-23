@@ -3,6 +3,7 @@ import { Undo2 } from "@openmers/ui/icons"
 import type { rpc } from "../../lib/api"
 import { ApprovalCard } from "./ApprovalCard"
 import { ChatMessage, ReasoningCard, ToolCallCard } from "./ChatParts"
+import { KeyRequestCard } from "./KeyRequestCard"
 import { TaskList } from "./TaskList"
 import type { LiveTurn } from "./useAgent"
 
@@ -41,7 +42,15 @@ export function Transcript({
           {view.toolCalls
             .filter((call) => call.messageSeq === m.seq)
             .map((call) =>
-              call.status === "pending_approval" ? (
+              call.status === "pending_approval" && call.name === "serviceKeys_request" ? (
+                <KeyRequestCard
+                  key={call.callId}
+                  call={call}
+                  busy={approvalPending}
+                  onSaved={(callId) => onApprove?.(callId)}
+                  onRefuse={(callId) => onReject?.(callId)}
+                />
+              ) : call.status === "pending_approval" ? (
                 <ApprovalCard
                   key={call.callId}
                   call={call}

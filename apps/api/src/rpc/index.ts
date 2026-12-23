@@ -45,6 +45,7 @@ import { reportsRoutes } from "../admin/reports"
 import { returnsRoutes } from "../admin/returns"
 import { reviewsRoutes as adminReviewsRoutes } from "../admin/reviews"
 import { rolesRoutes } from "../admin/roles"
+import { serviceKeysRoutes, webRoutes } from "../admin/serviceKeys"
 import { setupRoutes } from "../admin/setup"
 import { shippingMethodsRoutes } from "../admin/shipping-methods"
 import { stockRoutes } from "../admin/stock"
@@ -132,7 +133,9 @@ export const rpcApp = new Hono<RpcEnv>()
   .route("/admin/products", productsRoutes)
   .route("/admin/themes", themesRoutes)
   .route("/admin/apps", appsRoutes)
+  .route("/admin/serviceKeys", serviceKeysRoutes)
   .route("/admin/storeApps", storeAppsRoutes)
+  .route("/admin/web", webRoutes)
   .route("/admin/reviews", adminReviewsRoutes)
   .route("/admin/wishlist", adminWishlistRoutes)
   .route("/admin/store", storeRoutes)

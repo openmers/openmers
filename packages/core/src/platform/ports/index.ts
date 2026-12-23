@@ -7,6 +7,7 @@ export type {
   LimitEntitlement,
 } from "./entitlements"
 export type { ImageFormat, Images } from "./images"
+export type { Outside, OutsideResponse } from "./outside"
 export type { Purge } from "./purge"
 export type { Enqueue, Job } from "./queue"
 export type { RateLimit, RateLimitResult } from "./rateLimit"

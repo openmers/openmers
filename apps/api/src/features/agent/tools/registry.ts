@@ -124,7 +124,8 @@ const APP_OUTPUT = new Set(["storeApps_drafts_try", "storeApps_drafts_look"])
 const resultData = (tool: AgentTool, data: unknown) => {
   const contacts = CUSTOMER_AREAS.has(tool.path[1] ?? "") || APP_OUTPUT.has(tool.name)
   const shown = contacts ? maskContacts(data) : data
-  return tool.path.at(-1) === "get" ? shown : truncate(shown)
+  const whole = tool.path.at(-1) === "get" || tool.path[1] === "web"
+  return whole ? shown : truncate(shown)
 }
 
 const isRisky = (risk: AgentTool["risk"]) => risk !== "read" && risk !== "write"

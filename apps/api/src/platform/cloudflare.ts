@@ -1,5 +1,6 @@
 import type { Entitlements, Platform, Storage } from "@openmers/core"
-import { logError, selfHostEntitlements } from "@openmers/core"
+import { logError, readOutside, selfHostEntitlements } from "@openmers/core"
+import { createDohResolver } from "../worker/doh"
 import { d1Atomic, d1Batch } from "./cloudflare/atomic"
 import type {
   D1Binding,
@@ -142,6 +143,10 @@ export function createCloudflarePlatform(
     ),
     entitlements: opts.entitlements ?? selfHostEntitlements,
     secrets: { kek: opts.kek },
+    outside: {
+      resolve: createDohResolver(),
+      fetch: async (url, init) => readOutside(await fetch(url, init)),
+    },
     codeRunner: env.LOADER && workerCodeRunner(env.LOADER),
     collectBookmark: d1.collectBookmark,
     queuedJobs,

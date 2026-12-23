@@ -59,6 +59,7 @@ export * from "./features/reports"
 export * from "./features/reviews"
 export * from "./features/secrets"
 export * from "./features/seo"
+export * from "./features/serviceKeys"
 export {
   CHECKOUT_FIELD_NAMES,
   CHECKOUT_FIELDS_KEY,

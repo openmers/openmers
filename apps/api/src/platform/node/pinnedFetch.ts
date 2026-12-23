@@ -69,6 +69,31 @@ export function createPinnedLookup(addresses: readonly string[]): PinnedLookup {
   }
 }
 
+/** Sends to one of `addresses` and reads the answer with `read` before the connection is closed. */
+export async function withPinnedAgent<T>(
+  url: string,
+  init: RequestInit,
+  addresses: readonly string[],
+  read: (response: Response) => Promise<T>,
+): Promise<T> {
+  const agent = new Agent({
+    // `net`'s type demands an address on the error branch too; the runtime (and this lookup)
+    // omits it there, so the cast only bridges that mismatch.
+    connect: { lookup: createPinnedLookup(addresses) as unknown as LookupFunction },
+  })
+  try {
+    // DOM and undici `RequestInit` differ only in type identity (`Headers`, `BodyInit`).
+    const request = {
+      ...init,
+      body: init.body as UndiciRequestInit["body"],
+      dispatcher: agent,
+    } as unknown as UndiciRequestInit
+    return await read((await undiciFetch(url, request)) as unknown as Response)
+  } finally {
+    await agent.close().catch(() => undefined)
+  }
+}
+
 /**
  * Webhook fetch that pins the connection. Without validated addresses (dev mode with no resolver
  * configured) it falls back to the global fetch. The TLS SNI and the `Host` header stay the
@@ -79,24 +104,10 @@ export function createPinnedWebhookFetch(): WebhookFetch {
     const addresses = resolution?.addresses ?? []
     if (addresses.length === 0) return globalThis.fetch(url, init)
 
-    const agent = new Agent({
-      // `net`'s type demands an address on the error branch too; the runtime (and this lookup)
-      // omits it there, so the cast only bridges that mismatch.
-      connect: { lookup: createPinnedLookup(addresses) as unknown as LookupFunction },
-    })
-    try {
-      // DOM and undici `RequestInit` differ only in type identity (`Headers`, `BodyInit`).
-      const request = {
-        ...init,
-        body: init.body as UndiciRequestInit["body"],
-        dispatcher: agent,
-      } as unknown as UndiciRequestInit
-      const response = await undiciFetch(url, request)
+    return withPinnedAgent(url, init, addresses, async (response) => {
       // Delivery only reads the status; dropping the body releases the socket before the agent closes.
       await response.body?.cancel().catch(() => undefined)
-      return response as unknown as Response
-    } finally {
-      await agent.close().catch(() => undefined)
-    }
+      return response
+    })
   }
 }

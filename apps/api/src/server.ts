@@ -30,6 +30,7 @@ import { emailFromProcessEnv, readEnv } from "./platform/env"
 import { createNodePlatform } from "./platform/node"
 import { nodeCodeRunner } from "./platform/node/codeRunner"
 import { applyPendingMigrations, listMigrationFiles } from "./platform/node/migrate"
+import { nodeOutside } from "./platform/node/outside"
 import { createPinnedWebhookFetch } from "./platform/node/pinnedFetch"
 import { openNodeSqlite } from "./platform/node/sqlite"
 import { createStaticSites } from "./platform/node/staticSites"
@@ -69,7 +70,13 @@ const { storage, local } = storageFromEnv(env)
 const codeRunner = env.OPENMERS_WORKERD
   ? nodeCodeRunner({ workerd: env.OPENMERS_WORKERD, sandbox: env.OPENMERS_WORKERD_SANDBOX })
   : undefined
-const platform = createNodePlatform({ sqlite, kek: env.OPENMERS_KEK, storage, codeRunner })
+const platform = createNodePlatform({
+  sqlite,
+  kek: env.OPENMERS_KEK,
+  storage,
+  codeRunner,
+  outside: nodeOutside(),
+})
 
 // One commerce configuration for API and worker (payment registry for sweep and reconcile).
 const commerce = createCommerceConfig({

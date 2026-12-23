@@ -130,6 +130,9 @@ export const COMMERCE_TOOL_NAMES = [
   "roles_get",
   "roles_list",
   "roles_permissions",
+  "serviceKeys_list",
+  "serviceKeys_remove",
+  "serviceKeys_request",
   "shipping_methods_create",
   "shipping_methods_delete",
   "shipping_methods_duplicate",
@@ -171,6 +174,8 @@ export const COMMERCE_TOOL_NAMES = [
   "themes_rollback",
   "themes_saveDraftSettings",
   "themes_state",
+  "web_get",
+  "web_send",
   "wishlist_settings_get",
   "wishlist_settings_update",
 ]

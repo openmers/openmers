@@ -5,6 +5,7 @@ import {
   createLru,
   type Enqueue,
   type Entitlements,
+  type Outside,
   type Platform,
   type Purge,
   type RateLimit,
@@ -37,6 +38,8 @@ export type NodePlatformOptions = {
   entitlements?: Entitlements
   /** Runs the shop's own small apps (`nodeCodeRunner`); absent = off. */
   codeRunner?: CodeRunner
+  /** Reaches other services (`nodeOutside`); absent = off. */
+  outside?: Outside
 }
 
 export type NodePlatform = Platform & { close(): void }
@@ -127,6 +130,7 @@ export function createNodePlatform(opts: NodePlatformOptions): NodePlatform {
     entitlements: opts.entitlements ?? selfHostEntitlements,
     secrets: { kek: opts.kek },
     codeRunner: opts.codeRunner,
+    outside: opts.outside,
     close: sqlite.close,
   }
 }

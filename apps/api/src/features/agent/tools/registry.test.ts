@@ -59,6 +59,7 @@ describe("agent tool registry", () => {
         "promotions_delete",
         "promotions_set_channels",
         "redirects_delete",
+        "serviceKeys_remove",
         "shipping_methods_delete",
         "shipping_methods_set_channels",
         "storeApps_setEnabled",

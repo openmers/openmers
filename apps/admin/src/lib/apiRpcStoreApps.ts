@@ -1,9 +1,16 @@
 import { client, procedure } from "./apiRpcShared"
 
+const { serviceKeys } = client.admin
+
 const storeApps = client.admin.storeApps
 const { drafts } = storeApps
 
 export const storeAppsRpc = {
+  serviceKeys: {
+    list: procedure(["admin", "serviceKeys", "list"], serviceKeys.list),
+    save: procedure(["admin", "serviceKeys", "save"], serviceKeys.save),
+    remove: procedure(["admin", "serviceKeys", "remove"], serviceKeys.remove),
+  },
   storeApps: {
     key: () => [["admin", "storeApps"]],
     list: procedure(["admin", "storeApps", "list"], storeApps.list),

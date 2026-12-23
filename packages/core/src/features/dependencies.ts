@@ -108,6 +108,7 @@ export const featureDependencies: Record<string, readonly string[]> = {
   scheduled: [],
   secrets: ["audit"],
   seo: ["audit", "cache"],
+  serviceKeys: ["apps", "audit", "secrets"],
   settings: ["audit"],
   shipping: ["audit", "channels", "ids", "outbox", "tax"],
   stock: ["audit", "catalog", "ids", "outbox", "settings"],

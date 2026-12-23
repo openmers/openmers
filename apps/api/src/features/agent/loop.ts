@@ -14,6 +14,7 @@ import { answerOpenCalls } from "./history"
 import { buildSystemPrompt } from "./prompt"
 import type { ChatMessage, Effort, LlmEvent, LlmProvider } from "./providers/types"
 import { importsPrices } from "./tools/draft"
+import { readsNewHost } from "./tools/outside"
 import {
   type AgentTool,
   type Invoke,
@@ -38,7 +39,7 @@ export const TRUNCATED_NOTICE =
   "My reply was cut off because it got too long, so it is incomplete. Ask me to continue, or split the task into smaller parts."
 
 export type LoopDeps = {
-  platform: Pick<Platform, "atomic" | "batch">
+  platform: Pick<Platform, "atomic" | "batch" | "db">
   provider: LlmProvider
   tools: readonly AgentTool[]
   invoke: Invoke
@@ -159,7 +160,11 @@ export async function runLoop(deps: LoopDeps, held: Held): Promise<LoopEnd> {
         previous = `${name} ${args}`
         if (same > MAX_SAME) stuck += 1
         const tool = deps.tools.find((t) => t.name === name)
-        const risk = importsPrices(name, args) ? "destructive" : (tool?.risk ?? "read")
+        const risk = importsPrices(name, args)
+          ? "destructive"
+          : tool && (await readsNewHost(p, name, args, history))
+            ? "external"
+            : (tool?.risk ?? "read")
         const risky = risk === "destructive" || risk === "money" || risk === "external"
         const invalid = tool && risky ? await invalidCall(tool, args) : null
         const needsApproval = risky && !invalid
