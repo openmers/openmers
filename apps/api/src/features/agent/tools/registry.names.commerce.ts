@@ -151,6 +151,7 @@ export const COMMERCE_TOOL_NAMES = [
   "storeApps_drafts_create",
   "storeApps_drafts_files_get",
   "storeApps_drafts_files_write",
+  "storeApps_drafts_look",
   "storeApps_drafts_rebase",
   "storeApps_drafts_review",
   "storeApps_drafts_try",

@@ -15,6 +15,7 @@ import { toApiError } from "../../lib/apiError"
 import type { StoreElement } from "../../lib/hostBridge"
 import { CsvAttachmentBar, CsvFileInput, useCsvAttachment } from "./ChatAttachment"
 import { ElementChip } from "./ChatParts"
+import { DraftLook } from "./DraftLook"
 import { Transcript } from "./Transcript"
 import { useAgent } from "./useAgent"
 
@@ -154,6 +155,9 @@ export function ChatPanel({
             approvalPending={agent.approve.isPending}
           />
         )}
+        {running && agent.transcript.data ? (
+          <DraftLook calls={agent.transcript.data.toolCalls} />
+        ) : null}
         {awaiting && (
           <Text size="small" className="text-muted-foreground">
             Review the pending action below to continue.

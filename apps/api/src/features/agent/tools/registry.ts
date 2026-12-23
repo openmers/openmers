@@ -113,13 +113,16 @@ const CUSTOMER_AREAS = new Set([
   "reviews",
 ])
 
+/** What an app answered or showed may hold customers' contacts as well. */
+const APP_OUTPUT = new Set(["storeApps_drafts_try", "storeApps_drafts_look"])
+
 /**
  * One record is shown whole: updates replace the full set of translations, menu items or template text, so
  * a shortened read would be saved back as data loss.
  * shortcut: no size cap on a single record, page through long texts when one outgrows the context window.
  */
 const resultData = (tool: AgentTool, data: unknown) => {
-  const contacts = CUSTOMER_AREAS.has(tool.path[1] ?? "") || tool.name === "storeApps_drafts_try"
+  const contacts = CUSTOMER_AREAS.has(tool.path[1] ?? "") || APP_OUTPUT.has(tool.name)
   const shown = contacts ? maskContacts(data) : data
   return tool.path.at(-1) === "get" ? shown : truncate(shown)
 }

@@ -33,6 +33,7 @@ export const AGENT_EXEMPT: Record<string, string> = {
   // An app gets rights in the shop; what it may do is reviewed and decided by a person.
   "storeApps.drafts.apply": "Puts an app's code and permissions live; a human reviews and applies.",
   "storeApps.drafts.discard": "Throws away a draft and its trial data; a human decides.",
+  "storeApps.drafts.seen": "The browser reports what a page showed; the agent reads it with look.",
   "storeApps.menu": "Menu entries of the admin UI; the agent has storeApps.list.",
   "storeApps.page": "The code of an app's page, loaded by the admin to show it.",
   "storeApps.run": "Calls made by an app's own page while a person uses it.",

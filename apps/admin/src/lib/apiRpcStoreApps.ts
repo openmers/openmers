@@ -16,6 +16,7 @@ export const storeAppsRpc = {
       create: procedure(["admin", "storeApps", "drafts", "create"], drafts.create),
       review: procedure(["admin", "storeApps", "drafts", "review"], drafts.review),
       try: procedure(["admin", "storeApps", "drafts", "try"], drafts.try),
+      seen: procedure(["admin", "storeApps", "drafts", "seen"], drafts.seen),
       rebase: procedure(["admin", "storeApps", "drafts", "rebase"], drafts.rebase),
       apply: procedure(["admin", "storeApps", "drafts", "apply"], drafts.apply),
       discard: procedure(["admin", "storeApps", "drafts", "discard"], drafts.discard),

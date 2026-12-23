@@ -14,6 +14,8 @@ export type StoreAppCode = {
   draftId: number
   manifest: StoreAppManifest
   files: Record<string, string>
+  /** Of the draft; NULL for the live version. */
+  revision: number | null
   /** Who applied the live version; the app never does more in the shop than this person may. */
   appliedByAdminId: number | null
 }
@@ -21,12 +23,11 @@ export type StoreAppCode = {
 async function assemble(
   p: Pick<Platform, "db">,
   app: { id: number; key: string },
-  source: { files: FileMap; draftId: number; appliedByAdminId: number | null },
+  source: Pick<StoreAppCode, "draftId" | "revision" | "appliedByAdminId"> & { files: FileMap },
 ): Promise<StoreAppCode> {
   const files = await readFiles(p, source.files)
   const manifest = parseManifest(files[MANIFEST_FILE] ?? "", Object.keys(files))
-  const { draftId, appliedByAdminId } = source
-  return { appId: app.id, key: app.key, draftId, manifest, files, appliedByAdminId }
+  return { ...source, appId: app.id, key: app.key, manifest, files }
 }
 
 export async function loadLiveCode(p: Pick<Platform, "db">, key: string): Promise<StoreAppCode> {
@@ -46,6 +47,7 @@ export async function loadLiveCode(p: Pick<Platform, "db">, key: string): Promis
   return assemble(p, row.app, {
     files: row.version.files,
     draftId: 0,
+    revision: null,
     appliedByAdminId: row.version.appliedByAdminId,
   })
 }
@@ -56,5 +58,10 @@ export async function loadDraftCode(
 ): Promise<StoreAppCode> {
   const draft = await loadDraft({ platform: p }, publicId)
   if (draft.status !== "open") throw new StoreAppError("CONFLICT", "the draft is closed")
-  return assemble(p, draft.app, { files: draft.files, draftId: draft.id, appliedByAdminId: null })
+  return assemble(p, draft.app, {
+    files: draft.files,
+    draftId: draft.id,
+    revision: draft.revision,
+    appliedByAdminId: null,
+  })
 }

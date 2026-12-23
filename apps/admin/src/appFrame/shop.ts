@@ -16,6 +16,9 @@ export function settle(message: Extract<ToFrame, { type: "openmers:app:result" }
   else call?.reject(new Error(message.message))
 }
 
+/** Calls the page still waits for. */
+export const openCalls = () => waiting.size
+
 /** `@openmers/app`: what a page can do beside drawing itself. */
 export const shop = {
   /** Runs one of the app's functions; rejects with its error message. */

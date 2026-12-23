@@ -11,6 +11,7 @@ import {
   loadLiveCode,
   readFiles,
   rebaseDraft,
+  reportSeen,
   reviewDraft,
   type StoreAppCode,
   type StoreAppCtx,
@@ -25,6 +26,7 @@ import type { RpcEnv } from "../../rpc/context"
 import { assertGlobalAppsWrite } from "../apps/globalWrite"
 import { draftProblems, pageOf } from "./compile"
 import { appGuide } from "./guide"
+import { lookAt } from "./look"
 import { runFunction } from "./runFunction"
 import { resultView, reviewView } from "./views"
 
@@ -39,6 +41,8 @@ const review = fromContract(shape.drafts.review)
 const getFile = fromContract(shape.drafts.files.get)
 const write = fromContract(shape.drafts.files.write)
 const tryOut = fromContract(shape.drafts.try)
+const look = fromContract(shape.drafts.look)
+const seen = fromContract(shape.drafts.seen)
 const rebase = fromContract(shape.drafts.rebase)
 const apply = fromContract(shape.drafts.apply)
 const discard = fromContract(shape.drafts.discard)
@@ -130,6 +134,15 @@ export const storeAppsRoutes = new Hono<RpcEnv>()
     const { id, run: name, input } = c.req.valid("json")
     const app = await openApp(c.var.rpc, { draft: id })
     return c.json(resultView(await runFunction(c.var.rpc, app, { name, input })), 200)
+  })
+  .post("/drafts/look", look.guard, look.input, async (c) => {
+    assertGlobalAppsWrite(c.var.rpc)
+    return c.json(await lookAt(c.var.rpc.platform, c.req.valid("json").id), 200)
+  })
+  .post("/drafts/seen", seen.guard, seen.input, async (c) => {
+    const { id, ...report } = c.req.valid("json")
+    await reportSeen(writeCtx(c.var.rpc), id, report)
+    return c.json({ ok: true as const }, 200)
   })
   .post("/drafts/rebase", rebase.guard, rebase.input, async (c) =>
     c.json(await rebaseDraft(writeCtx(c.var.rpc), c.req.valid("json").id), 200),

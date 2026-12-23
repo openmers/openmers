@@ -1,6 +1,7 @@
 import { afterAll, afterEach, describe, expect, it } from "vitest"
 import { addAdmin, closeAll, harness } from "../agent/__testing__/harness"
 import { testCodeRunner } from "./__testing__/codeRunner"
+import { lookAt } from "./look"
 
 const codeRunner = testCodeRunner()
 afterAll(() => codeRunner.close())
@@ -131,6 +132,22 @@ describe("admin.storeApps", () => {
     sqlite.write.prepare("UPDATE admin_role_assignments SET channel_id = NULL").run()
     expect((await call("storeApps/drafts/review", { id })).status).toBe(200)
     expect((await call("storeApps/drafts/apply", { id, revision })).status).toBe(403)
+  })
+
+  it("hands the agent what a browser saw, only for the files the draft has now", async () => {
+    const { call, draft, platform } = await setup()
+    const { id, revision } = await draft(FILES)
+    const page = (await call("storeApps/page", { draft: id })).body
+    expect(page.revision).toBe(revision)
+    const waiting = call("storeApps/drafts/look", { id })
+    const report = { id, revision, text: "Depot notes", errors: ["oops"] }
+    await call("storeApps/drafts/seen", report)
+    expect((await waiting).body).toEqual({ shown: true, text: "Depot notes", errors: ["oops"] })
+    // the clock of this test stands still, so the same report is not taken twice
+    expect(await lookAt(platform, id, 50)).toMatchObject({ shown: false, text: "" })
+    const { id: other } = await draft(FILES)
+    await call("storeApps/drafts/seen", { ...report, id: other, revision: 0 })
+    expect(await lookAt(platform, other, 50)).toMatchObject({ shown: false })
   })
 
   it("pauses an app and lets it run again", async () => {

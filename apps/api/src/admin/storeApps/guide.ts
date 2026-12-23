@@ -12,7 +12,8 @@ Look at storeApps_list first: a live app or an open draft may already do it.
 
 ## Steps
 storeApps_drafts_create → storeApps_drafts_files_write (all files at once) → fix the "problems" it answers →
-storeApps_drafts_try for every function, with input like the real one → after three failed repairs stop and tell
+storeApps_drafts_try for every function, with input like the real one → storeApps_drafts_look: read whether the page
+shows what it should, and press its buttons → after three failed repairs stop and tell
 the admin what fails. Then give the link /settings/apps/drafts/<id>: only the admin can apply it. Never say it is
 live. End with what it does, what is missing and what you could not try.
 

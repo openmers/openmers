@@ -11,11 +11,16 @@ export function AppFrame({
   target,
   title,
   onError,
+  look,
+  onSeen,
 }: {
   page: AppPage
   target: AppTarget
   title: string
   onError: (message: string) => void
+  /** Asks the page for its text, after pressing these buttons. */
+  look?: string[]
+  onSeen?: (text: string) => void
 }) {
   const frame = useRef<HTMLIFrameElement>(null)
   useEffect(() => {
@@ -26,8 +31,9 @@ export function AppFrame({
       if (!event.source || event.source !== view()) return
       const message = fromFrame(event.data)
       if (message?.type === "openmers:app:ready") {
-        send({ type: "openmers:app:load", entry: page.entry, modules: page.modules })
+        send({ type: "openmers:app:load", entry: page.entry, modules: page.modules, look })
       }
+      if (message?.type === "openmers:app:seen") onSeen?.(message.text)
       if (message?.type === "openmers:app:error") onError(message.message)
       if (message?.type !== "openmers:app:run") return
       const { id, run, input } = message
@@ -42,7 +48,7 @@ export function AppFrame({
     }
     window.addEventListener("message", listen)
     return () => window.removeEventListener("message", listen)
-  }, [page, target, onError])
+  }, [page, target, onError, look, onSeen])
 
   return (
     <iframe

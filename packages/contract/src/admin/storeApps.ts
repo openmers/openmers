@@ -160,6 +160,26 @@ export const adminStoreApps = {
       )
       .input(z.object({ id: draftId, run: z.string().min(1).max(40), input: z.unknown() }))
       .output(runResultSchema),
+    look: adminProcedure("apps:write")
+      .meta(
+        agentTool({
+          risk: "read",
+          summary:
+            "See the draft's page as text with its errors, shown in the admin's open chat; press clicks buttons by their text first.",
+        }),
+      )
+      .input(z.object({ id: draftId, press: z.array(z.string().min(1).max(60)).max(5).optional() }))
+      .output(z.object({ shown: z.boolean(), text: z.string(), errors: z.array(z.string()) })),
+    seen: adminProcedure("apps:write")
+      .input(
+        z.object({
+          id: draftId,
+          revision: z.number().int().min(0),
+          text: z.string().max(20_000),
+          errors: z.array(z.string().max(1000)).max(10),
+        }),
+      )
+      .output(okSchema),
     rebase: adminProcedure("apps:write")
       .meta(
         agentTool({
@@ -185,6 +205,8 @@ export const adminStoreApps = {
         name: z.string(),
         entry: z.string(),
         modules: z.record(z.string(), z.string()),
+        /** Of the draft; NULL for the live app. */
+        revision: z.number().int().nullable(),
       }),
     ),
   run: adminProcedure("session")

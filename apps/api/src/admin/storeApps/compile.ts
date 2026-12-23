@@ -1,4 +1,4 @@
-import type { DraftReview, StoreAppManifest } from "@openmers/core"
+import type { DraftReview, StoreAppCode } from "@openmers/core"
 import { transform } from "sucrase"
 
 const PAGE_FILE = /\.(tsx|jsx|ts)$/
@@ -65,7 +65,9 @@ export function draftProblems(review: Pick<DraftReview, "problem" | "files">): s
   return problems
 }
 
-export function pageOf(app: { manifest: StoreAppManifest; files: Record<string, string> }) {
+export function pageOf(app: StoreAppCode) {
   const entry = app.manifest.page?.file
-  return entry ? { name: app.manifest.name, entry, modules: compilePage(app.files) } : null
+  return entry
+    ? { name: app.manifest.name, entry, modules: compilePage(app.files), revision: app.revision }
+    : null
 }

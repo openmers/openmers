@@ -8,6 +8,8 @@ import { createdAt, publicId, updatedAt } from "./columns"
 /** File name → SHA-256 of its text in `store_app_files`. */
 type FileMap = Record<string, string>
 
+export type StoreAppSeen = { revision: number; at: number; text: string; errors: string[] }
+
 export const storeApps = sqliteTable(
   "store_apps",
   {
@@ -64,6 +66,8 @@ export const storeAppDrafts = sqliteTable(
     /** Grows with every edit, so what is applied is what was reviewed. */
     revision: integer("revision").notNull().default(0),
     status: text("status", { enum: storeAppDraftStatuses }).notNull(),
+    /** What the draft's page last showed in an admin's browser; the agent reads it. */
+    seen: text("seen", { mode: "json" }).$type<StoreAppSeen>(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

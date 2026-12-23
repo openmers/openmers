@@ -26,6 +26,7 @@ export {
   updateRecord,
 } from "./records"
 export { type DraftReview, type FileChange, reviewDraft } from "./review"
+export { readSeen, reportSeen } from "./seen"
 export {
   queueEventRuns,
   queueScheduledRuns,
