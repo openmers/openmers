@@ -9,6 +9,7 @@ import Layout from "../Layout.astro"
 import CheckoutAddress from "./checkoutAddress.astro"
 import CheckoutAppFields from "./checkoutAppFields.astro"
 import CheckoutCompany from "./checkoutCompany.astro"
+import CheckoutConsents from "./checkoutConsents.astro"
 import CheckoutInstructions from "./checkoutInstructions.astro"
 import CheckoutNote from "./checkoutNote.astro"
 import CheckoutPhoneCode from "./checkoutPhoneCode.astro"
@@ -35,6 +36,7 @@ const {
   kept,
   phoneCode,
   refusedField,
+  marketingEmail,
 } = Astro.props
 const { t } = Astro.locals
 const step = checkout && checkoutStep(checkout, Astro.props.fieldErrors, Astro.props.edit)
@@ -42,8 +44,6 @@ const legalLinks = await loadLegalPages(Astro.request, lang, defaultLang)
 const agreementLinks = legalLinks.filter(
   ({ role }) => role === "terms" || role === "distance-sales",
 )
-// The link sits inside the sentence, at a different place in each language.
-const [termsBefore, termsAfter] = t("I agree to the {terms}.").split("{terms}")
 ---
 <Layout
   title={t(title)}
@@ -131,22 +131,7 @@ const [termsBefore, termsAfter] = t("I agree to the {terms}.").split("{terms}")
                   {checkout.storeCredit && (
                     <CheckoutStoreCredit available={checkout.storeCredit.available} availableText={checkout.storeCredit.availableText} currency={checkout.currency} lang={lang} />
                   )}
-                  {
-                    agreementLinks.length > 0 && (
-                      <label class="flex items-start gap-2 text-sm">
-                        <input type="checkbox" name="consents" value="terms" checked={kept?.consents.includes("terms")} required class="mt-1" />
-                        <span>
-                          {termsBefore}
-                          {agreementLinks.map((link, index) => (
-                            <>{index > 0 && ", "}<a
-                              href={link.href}
-                              class="text-fg-interactive underline hover:text-fg-interactive-hover"
-                            >{t(link.label)}</a></>
-                          ))}{termsAfter}
-                        </span>
-                      </label>
-                    )
-                  }
+                  <CheckoutConsents agreementLinks={agreementLinks} ticked={kept?.consents ?? []} marketingEmail={marketingEmail} />
                   {phoneCode && <CheckoutPhoneCode />}
                   <button type="submit" class="mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90">
                     {t("Place order")}

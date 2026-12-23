@@ -5,7 +5,7 @@ import { type CheckoutPageContext, handleCheckoutPage } from "./checkoutPage"
 const api = vi.hoisted(() => ({
   checkout: { return: vi.fn(), reserve: vi.fn(), fields: vi.fn(async () => ({ items: [] })) },
   cart: { get: vi.fn(), setAddress: vi.fn(), setShippingMethod: vi.fn() },
-  account: { company: { get: vi.fn() }, credit: { get: vi.fn() } },
+  account: { company: { get: vi.fn() }, credit: { get: vi.fn() }, consent: { get: vi.fn() } },
 }))
 
 vi.mock("./api", () => ({
@@ -141,6 +141,7 @@ describe("checkout address error re-render", () => {
     Astro.url = new URL("https://shop.test/checkout")
     const result = await handleCheckoutPage(Astro, "checkout")
     if (!("view" in result) || result.view !== "checkout") throw new Error("expected checkout view")
+    expect(result.props.marketingEmail).toBeNull()
     expect(result.props.checkout?.address.addressLine1).toBe("Main 1")
     expect(result.props.checkout?.address.postalCode).toBe("!")
     expect(result.props.fieldErrors).toEqual({
@@ -183,6 +184,7 @@ describe("checkout address error re-render", () => {
     )
     api.account.company.get.mockResolvedValue({ companies: [] })
     api.account.credit.get.mockResolvedValue({ balance: 0 })
+    api.account.consent.get.mockResolvedValue({ marketingEmail: true })
     const form = new FormData()
     form.set("action", "place")
     form.set("paymentMethod", "card")
@@ -192,6 +194,7 @@ describe("checkout address error re-render", () => {
     const result = await handleCheckoutPage(Astro, "checkout")
     if (!("view" in result) || result.view !== "checkout") throw new Error("expected checkout view")
     expect(result.props.errorMessage).toBe("Check the address fields and try again.")
+    expect(result.props.marketingEmail).toBe(true)
     expect(result.props.checkout?.email).toBe("saved@example.com")
     expect(result.props.checkout?.address.addressLine1).toBe("Saved 1")
     expect(result.props.checkout?.address.city).toBe("Hamburg")

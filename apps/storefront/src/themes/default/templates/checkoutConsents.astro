@@ -1,0 +1,44 @@
+---
+type Props = {
+  agreementLinks: { href: string; label: string }[]
+  /** What the shopper ticked before the order needed one more answer. */
+  ticked: string[]
+  /** Already granted: nothing to ask. `null` for a guest, who agrees with a link in a mail. */
+  marketingEmail: boolean | null
+}
+const { agreementLinks, ticked, marketingEmail } = Astro.props
+const { t } = Astro.locals
+// The link sits inside the sentence, at a different place in each language.
+const [termsBefore, termsAfter] = t("I agree to the {terms}.").split("{terms}")
+---
+{
+  agreementLinks.length > 0 && (
+    <label class="flex items-start gap-2 text-sm">
+      <input type="checkbox" name="consents" value="terms" checked={ticked.includes("terms")} required class="mt-1" />
+      <span>
+        {termsBefore}
+        {agreementLinks.map((link, index) => (
+          <>{index > 0 && ", "}<a
+            href={link.href}
+            class="text-fg-interactive underline hover:text-fg-interactive-hover"
+          >{t(link.label)}</a></>
+        ))}{termsAfter}
+      </span>
+    </label>
+  )
+}
+{
+  marketingEmail !== true && (
+    <label class="flex items-start gap-2 text-sm">
+      <input type="checkbox" name="consents" value="marketing_email" checked={ticked.includes("marketing_email")} class="mt-1" />
+      <span class="flex flex-col">
+        {t("Send me marketing e-mails")}
+        {marketingEmail === null && (
+          <span class="text-muted-foreground">
+            {t("We will send you a link to confirm your address.")}
+          </span>
+        )}
+      </span>
+    </label>
+  )
+}

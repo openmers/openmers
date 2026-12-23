@@ -1,5 +1,6 @@
 import type { CheckoutFields } from "@openmers/contract"
 import { RpcError } from "@openmers/contract/client"
+import { loadMarketingConsent } from "./accountConsent"
 import { accountPath } from "./accountRoutes"
 import { checkoutAddressFieldErrors } from "./addressFormErrors"
 import { type ChannelInfo, createShopApi, getChannelInfo } from "./api"
@@ -129,6 +130,7 @@ async function handleCheckout(
           kept: null,
           phoneCode: null,
           refusedField: null,
+          marketingEmail: null,
         },
       }
     }
@@ -156,7 +158,10 @@ async function handleCheckout(
   } catch (error) {
     if (!(error instanceof RpcError && error.code === "UNAUTHENTICATED")) throw error
   }
-  const { items: appFields } = await api.checkout.fields()
+  const [{ items: appFields }, marketingEmail] = await Promise.all([
+    api.checkout.fields(),
+    loadMarketingConsent(api),
+  ])
   copyResponseCookies(visitor, Astro.response.headers)
   if (!data.cart || data.cart.lines.length === 0) {
     return { response: redirectWithCookies(visitor, route.cartPath, 302) }
@@ -209,6 +214,7 @@ async function handleCheckout(
           ? { sent: formError.code === "phone_code_sent" }
           : null,
       refusedField: formError?.refusal?.field ?? null,
+      marketingEmail,
     },
   }
 }

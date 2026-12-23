@@ -12,6 +12,7 @@ import {
 } from "../../auth"
 import { renderSubject, renderTemplate } from "../template/engine"
 import { layoutForChannel } from "../template/layout"
+import { withPaymentFeeRow } from "../template/paymentFeeRow"
 import {
   buildAdminInviteData,
   buildPasswordResetData,
@@ -228,17 +229,17 @@ export async function renderMessage(
       ),
     )
     .limit(1)
+  const own = stored?.body && withPaymentFeeRow(stored.body, input.lang)
   return {
     subject: renderSubject(stored?.subject || fallback.subject, input.data),
     html: await layoutForChannel(
       p,
       input.salesChannelId,
-      renderTemplate(stored?.body || fallback.html, input.data, "html") +
-        (input.footer?.html ?? ""),
+      renderTemplate(own || fallback.html, input.data, "html") + (input.footer?.html ?? ""),
     ),
     text:
-      (stored?.body
-        ? htmlToText(renderTemplate(stored.body, input.data, "html"))
+      (own
+        ? htmlToText(renderTemplate(own, input.data, "html"))
         : renderTemplate(fallback.text, input.data, "text")) + (input.footer?.text ?? ""),
   }
 }

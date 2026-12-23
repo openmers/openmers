@@ -99,6 +99,8 @@ export type CheckoutProps = {
   phoneCode: { sent: boolean } | null
   /** Id of the app field that stopped the order. */
   refusedField: string | null
+  /** The signed-in shopper's consent; `null` for a guest. */
+  marketingEmail: boolean | null
 }
 
 export type CheckoutReturnStatus = "pending" | "failed" | "not_found"

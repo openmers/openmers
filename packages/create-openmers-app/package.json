@@ -1,10 +1,22 @@
 {
-  "name": "@openmers/create-openmers-app",
+  "name": "create-openmers-app",
   "version": "0.1.2",
-  "private": true,
+  "description": "Set up an OpenMers shop: npm create openmers-app my-shop",
   "type": "module",
   "license": "MIT",
-  "exports": {
-    ".": "./src/index.ts"
+  "homepage": "https://github.com/openmers/openmers",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/openmers/openmers.git",
+    "directory": "packages/create-openmers-app"
+  },
+  "bin": {
+    "create-openmers-app": "index.js"
+  },
+  "files": [
+    "index.js"
+  ],
+  "engines": {
+    "node": ">=22"
   }
 }
