@@ -2,6 +2,7 @@ import { customers, orders } from "@openmers/db"
 import { and, asc, eq, gte, inArray, lt, ne, sql } from "drizzle-orm"
 import { toMajorUnits } from "../../../lib/money"
 import type { Platform } from "../../../platform"
+import { orderValueSql } from "../queries/orderCredit"
 import type { RowLoader } from "./rows"
 
 /** Top customers per currency for the range; the cursor is an offset, not a row id. */
@@ -14,7 +15,7 @@ export function topCustomerLoader(
     if (!range) return []
     const displayName = sql<string>`coalesce(nullif(trim(coalesce(${customers.firstName}, '') ||
       ' ' || coalesce(${customers.lastName}, '')), ''), ${customers.email})`
-    const total = sql<number>`coalesce(sum(${orders.totalGross}), 0)`
+    const total = sql<number>`coalesce(sum(${orderValueSql}), 0)`
     const rows = await p.db
       .select({
         customer: customers.publicId,

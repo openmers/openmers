@@ -4,6 +4,7 @@ import { ANONYMOUS_ACTOR, type CtxActor } from "../../ctx"
 import { affected, guardedInsertStatement, type Platform, sqlStatement } from "../../platform"
 import { auditActorOf } from "../customers/account/auditActor"
 import { newPublicId, PUBLIC_ID_PREFIXES, parsePublicId } from "../ids"
+import { enqueueStatement } from "../outbox"
 import { balanceAuditStatement } from "./balanceAudit"
 
 export const ORDER_CREDIT_RESTORE_REASONS = ["Order cancelled", "Order refunded"] as const
@@ -42,7 +43,7 @@ export async function restoreOrderCredit(
     ? sql`e."public_id" = ${publicId}`
     : sql`e."order_id" = ${input.orderId} AND e."reason" = ${input.reason}`
   const [rows = []] = await platform.batch([
-    sqlStatement(sql`SELECT o."channel_id", c."public_id" AS "customer_public_id",
+    sqlStatement(sql`SELECT o."channel_id", o."public_id" AS "order_public_id", c."public_id" AS "customer_public_id",
         s."customer_id", s."currency", s."spent",
         (SELECT coalesce(sum(e."amount"), 0) FROM "store_credit_entries" e
           WHERE e."order_id" = o."id"
@@ -109,6 +110,21 @@ export async function restoreOrderCredit(
       auditGuard,
       { customerId: Number(row.customer_id), currency: String(row.currency) },
     ),
+    // a cancelled order leaves the reports as a whole; only a refund is booked on its own day
+    ...(input.reason === "Order refunded"
+      ? [
+          enqueueStatement(
+            platform.db,
+            {
+              kind: "event",
+              event: "order.credit_refunded",
+              payload: { order: String(row.order_public_id) },
+            },
+            now,
+            auditGuard,
+          ),
+        ]
+      : []),
   ])
   if (affected(result, 0)) return { restored: amount, entryPublicId: publicId }
   // A concurrent restore moved the total; re-read so this one still gets what is left.

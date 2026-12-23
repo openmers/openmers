@@ -1,6 +1,7 @@
 import { channels, customers, orders } from "@openmers/db"
 import { and, eq, gte, inArray, lt, ne, type SQL, sql } from "drizzle-orm"
 import type { Platform } from "../../../platform"
+import { orderValueSql } from "../queries/orderCredit"
 import { dayBounds } from "../time/dayBounds"
 import { validateRange } from "./range"
 import {
@@ -49,7 +50,7 @@ async function loadRows(
       customerPublicId: customers.publicId,
       displayName,
       orderCount: sql<number>`count(*)`,
-      total: sql<number>`coalesce(sum(${orders.totalGross}), 0)`,
+      total: sql<number>`coalesce(sum(${orderValueSql}), 0)`,
     })
     .from(orders)
     .innerJoin(customers, eq(customers.id, orders.customerId))

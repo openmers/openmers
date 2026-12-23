@@ -10,6 +10,7 @@ import {
 import { and, asc, eq, gt, gte, lt, ne, sql } from "drizzle-orm"
 import { toMajorUnits } from "../../../lib/money"
 import type { Platform } from "../../../platform"
+import { creditSpentSql, orderValueSql } from "../queries/orderCredit"
 import { lowStockLoader } from "./lowStockLoader"
 import { productLoader } from "./productLoader"
 import type { ExportRow, RowLoader } from "./rows"
@@ -37,7 +38,8 @@ function orderLoader(
         taxTotal: orders.taxTotal,
         discountTotal: orders.discountTotal,
         shippingTotal: orders.shippingTotal,
-        totalGross: orders.totalGross,
+        value: orderValueSql,
+        credit: creditSpentSql(sql`"orders"."id"`),
         placedAt: orders.placedAt,
         customer: customers.publicId,
       })
@@ -63,11 +65,12 @@ function orderLoader(
         r.currency,
         toMajorUnits(r.subtotalNet, r.currency),
         toMajorUnits(r.taxTotal, r.currency),
-        toMajorUnits(r.discountTotal, r.currency),
+        toMajorUnits(r.discountTotal - Number(r.credit), r.currency),
         toMajorUnits(r.shippingTotal, r.currency),
-        toMajorUnits(r.totalGross, r.currency),
+        toMajorUnits(Number(r.value), r.currency),
         r.customer,
         iso(r.placedAt),
+        toMajorUnits(Number(r.credit), r.currency),
       ],
     }))
   }

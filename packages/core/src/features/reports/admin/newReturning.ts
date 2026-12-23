@@ -1,6 +1,7 @@
 import { channels, orders } from "@openmers/db"
 import { and, eq, gte, inArray, lt, ne, type SQL, sql } from "drizzle-orm"
 import type { Platform } from "../../../platform"
+import { orderValueSql } from "../queries/orderCredit"
 import { dayBounds } from "../time/dayBounds"
 import { validateRange } from "./range"
 import type { NewReturning, NewReturningCurrency, ReportRangeInput } from "./types"
@@ -68,7 +69,7 @@ export async function reportNewReturning(
       isNew,
       customers: sql<number>`count(distinct ${orders.customerId})`,
       orderCount: sql<number>`count(*)`,
-      total: sql<number>`coalesce(sum(${orders.totalGross}), 0)`,
+      total: sql<number>`coalesce(sum(${orderValueSql}), 0)`,
     })
     .from(orders)
     .innerJoin(first, eq(first.customerId, orders.customerId))

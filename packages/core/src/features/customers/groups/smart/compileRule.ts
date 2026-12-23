@@ -8,6 +8,7 @@ import {
   orders,
 } from "@openmers/db"
 import { type SQL, sql } from "drizzle-orm"
+import { orderValueSql } from "../../../../lib/orderValue"
 import type { Cond, LeafCondition, Rule, RuleGroup } from "./ruleSchema"
 
 // Smart-group compiler: one bound-parameter SQL condition over the `customers` table.
@@ -78,7 +79,7 @@ function orderCount(options: CompileRuleOptions, paidOnly: boolean): SQL {
 }
 
 function paidTotal(options: CompileRuleOptions, currency: string): SQL {
-  return sql`(SELECT coalesce(sum(${orders.totalGross}), 0) FROM ${orders}
+  return sql`(SELECT coalesce(sum(${orderValueSql}), 0) FROM ${orders}
     WHERE ${orderScope(options)} AND ${paidScope()} AND ${orders.currency} = ${currency})`
 }
 

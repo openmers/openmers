@@ -10,6 +10,7 @@ import {
 import { and, eq, gt, isNull, lt, sql } from "drizzle-orm"
 import type { Platform } from "../../../platform"
 import type { OrderTotals, ReportLine } from "../delta/deltas"
+import { creditSpentSql, orderValueSql } from "./orderCredit"
 
 /** The order fields a report delta needs, plus the channel's IANA zone and the snapshot lines. */
 export type ReportOrder = {
@@ -35,8 +36,8 @@ export async function loadOrderReport(
       state: orders.state,
       placedAt: orders.placedAt,
       timezone: channels.timezone,
-      gross: orders.totalGross,
-      discount: orders.discountTotal,
+      gross: orderValueSql,
+      discount: sql<number>`${orders.discountTotal} - ${creditSpentSql(sql`"orders"."id"`)}`,
       net: orders.subtotalNet,
       tax: orders.taxTotal,
       shipping: orders.shippingTotal,
@@ -65,8 +66,8 @@ export async function loadOrderReport(
     placedAt: order.placedAt,
     timezone: order.timezone,
     totals: {
-      gross: order.gross,
-      discount: order.discount,
+      gross: Number(order.gross),
+      discount: Number(order.discount),
       net: order.net,
       tax: order.tax,
       shipping: order.shipping,

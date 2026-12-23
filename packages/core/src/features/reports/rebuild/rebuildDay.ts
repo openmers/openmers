@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm"
 import { type AtomicStatement, type Platform, sqlStatement } from "../../../platform"
+import { creditRefundWhere, creditSpentSql } from "../queries/orderCredit"
 import { dayBounds } from "../time/dayBounds"
 
 /**
@@ -10,6 +11,7 @@ import { dayBounds } from "../time/dayBounds"
  *   net to zero, so only the surviving orders are aggregated);
  * - refunds: settled, positive, non-reversal refunds of non-cancelled orders booked on
  *   `refunds.created_at`, by currency (a cancelled order's refunds stay out, as in the live apply);
+ * - store credit: spent credit counts as paid money, credit given back as a refund on its day;
  * - returned units: from `returns.lines`, only for the smallest-id settled refund of a return.
  *
  * Pending outbox events whose data this rebuild already reflects are marked applied in the same
@@ -34,13 +36,15 @@ const deleteProducts = (day: string, channelId: number): AtomicStatement =>
     sql`delete from "stats_daily_products" where "day" = ${day} and "channel_id" = ${channelId}`,
   )
 
+const credit = creditSpentSql(sql`o."id"`)
+
 const insertSales = (day: string, channelId: number, start: number, end: number): AtomicStatement =>
   sqlStatement(sql`
     insert into "stats_daily_sales"
       ("day", "channel_id", "currency", "order_count", "gross", "discount", "net", "tax",
        "shipping", "refunded_amount", "refund_count")
     select ${day}, o."channel_id", o."currency", count(*),
-      coalesce(sum(o."total_gross"), 0), coalesce(sum(o."discount_total"), 0),
+      coalesce(sum(o."total_gross" + ${credit}), 0), coalesce(sum(o."discount_total" - ${credit}), 0),
       coalesce(sum(o."subtotal_net"), 0), coalesce(sum(o."tax_total"), 0),
       coalesce(sum(o."shipping_total"), 0), 0, 0
     from "orders" o
@@ -61,10 +65,15 @@ const upsertRefundSales = (
        "shipping", "refunded_amount", "refund_count")
     select ${day}, o."channel_id", r."currency", 0, 0, 0, 0, 0, 0,
       coalesce(sum(r."amount"), 0), count(*)
-    from "refunds" r
+    from (
+      select "order_id", "currency", "amount", "created_at" from "refunds"
+      where "state" = 'settled' and "amount" > 0 and "reverses_refund_id" is null
+      union all
+      select sc."order_id", sc."currency", sc."amount", sc."created_at"
+      from "store_credit_entries" sc where ${creditRefundWhere}
+    ) r
     join "orders" o on o."id" = r."order_id"
     where o."channel_id" = ${channelId} and o."state" <> 'cancelled'
-      and r."state" = 'settled' and r."amount" > 0 and r."reverses_refund_id" is null
       and r."created_at" >= ${start} and r."created_at" < ${end}
     group by r."currency"
     on conflict ("day", "channel_id", "currency") do update set

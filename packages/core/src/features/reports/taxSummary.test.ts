@@ -1,9 +1,13 @@
 import { describeOnTargets } from "@openmers/test-utils"
 import { expect, it } from "vitest"
+import type { JobContext } from "../../jobs/types"
 import { sqlitePlatform } from "../__testing__/sqlitePlatform"
-import { seed } from "./__testing__/fixtures"
+import { restoreOrderCredit } from "../storeCredit"
+import { DAY, deliver, NOW, salesRow, seed } from "./__testing__/fixtures"
 import { insertLine, insertOrder, insertRefund, insertTaxLine } from "./__testing__/orderRows"
 import { reportTaxSummary } from "./admin/taxSummary"
+import { reportTopCustomers } from "./admin/topCustomers"
+import { rebuildDay } from "./rebuild/rebuildDay"
 
 describeOnTargets("tax summary", (getDb) => {
   it("groups sales and refunds by rate and keeps the order-level cent invariants", async () => {
@@ -160,6 +164,60 @@ describeOnTargets("tax summary", (getDb) => {
       to: "2026-01-02",
     })
 
+    expect(view.currencies[0]?.rates).toEqual([
+      { rateBp: 2000, salesBase: 1000, salesTax: 200, refundBase: 500, refundTax: 100 },
+    ])
+  })
+  it("counts spent store credit as paid and a refund to credit with the order's tax share", async () => {
+    const db = getDb()
+    const s = seed(db)
+    const platform = sqlitePlatform(db)
+    // worth 1200, 700 of it paid with store credit
+    const order = insertOrder(db, s, {
+      publicId: "ord_c",
+      number: "C-1",
+      currency: "USD",
+      subtotalNet: 1000,
+      taxTotal: 200,
+      totalGross: 500,
+      shippingTotal: 0,
+    })
+    db.prepare("UPDATE orders SET discount_total = 700").run()
+    const line = insertLine(db, order, s.variant, "itm_c", 1000, 1200)
+    insertTaxLine(db, order, line, 2000, 200)
+    const entry = (id: string, amount: number, reason: string) =>
+      db
+        .prepare(
+          `INSERT INTO store_credit_entries (public_id, channel_id, customer_id, amount, currency,
+             reason, order_id, created_at) VALUES (?, ?, ?, ?, 'USD', ?, ?, ?)`,
+        )
+        .run(id, s.channel, s.customer, amount, reason, order, NOW)
+    entry("scr_spend", -700, "Order C-1")
+
+    const range = { from: DAY, to: DAY }
+    const rebuild = () =>
+      rebuildDay(platform, {
+        channelId: s.channel,
+        day: DAY,
+        timezone: "Europe/Istanbul",
+        now: NOW,
+      })
+    await rebuild()
+    expect(salesRow(s, "USD")).toMatchObject({ gross: 1200, discount: 0, refunded_amount: 0 })
+    const top = await reportTopCustomers(platform, s.channel, { ...range, limit: 5 })
+    expect(top.currencies[0]?.items[0]?.total).toBe(1200)
+
+    const { restored } = await restoreOrderCredit(platform, {
+      orderId: order,
+      reason: "Order refunded",
+      cap: 600,
+      refundPublicId: `ref_${"0".repeat(26)}`,
+      now: NOW,
+    })
+    expect(restored).toBe(600)
+    await deliver(s, { platform, now: NOW } as JobContext, "order.credit_refunded", 2)
+    expect(salesRow(s, "USD")).toMatchObject({ gross: 1200, refunded_amount: 600, refund_count: 1 })
+    const view = await reportTaxSummary(platform, s.channel, range)
     expect(view.currencies[0]?.rates).toEqual([
       { rateBp: 2000, salesBase: 1000, salesTax: 200, refundBase: 500, refundTax: 100 },
     ])

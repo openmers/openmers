@@ -1,6 +1,7 @@
-import { channels, orders, refunds } from "@openmers/db"
+import { channels, orders, refunds, storeCreditEntries } from "@openmers/db"
 import { and, asc, eq, gt, gte, isNull, lt, ne, type SQL } from "drizzle-orm"
 import type { Platform } from "../../../platform"
+import { ORDER_CREDIT_RESTORE_REASONS } from "../../storeCredit"
 import { dayBounds } from "../time/dayBounds"
 import { loadOrderRates, type OrderRates, split } from "./orderRates"
 import { validateRange } from "./range"
@@ -136,6 +137,48 @@ async function addRefunds(
   }
 }
 
+/** Refunds paid back as store credit: they carry no tax split, so the order's own shares apply. */
+async function addCreditRefunds(
+  p: Pick<Platform, "db">,
+  buckets: Map<string, Bucket>,
+  channelId: number,
+  start: number,
+  end: number,
+  scoped: SQL | undefined,
+): Promise<void> {
+  const rows = await p.db
+    .select({
+      orderId: orders.id,
+      currency: storeCreditEntries.currency,
+      amount: storeCreditEntries.amount,
+    })
+    .from(storeCreditEntries)
+    .innerJoin(orders, eq(orders.id, storeCreditEntries.orderId))
+    .where(
+      and(
+        eq(orders.channelId, channelId),
+        ne(orders.state, "cancelled"),
+        eq(storeCreditEntries.reason, ORDER_CREDIT_RESTORE_REASONS[1]),
+        gte(storeCreditEntries.createdAt, start),
+        lt(storeCreditEntries.createdAt, end),
+        scoped,
+      ),
+    )
+  const all = await loadOrderRates(p, [...new Set(rows.map((r) => r.orderId))])
+  for (const refund of rows) {
+    const rates = [...(all.get(refund.orderId) ?? new Map())]
+    const shares = split(
+      refund.amount,
+      rates.flatMap(([, row]) => [row.base, row.tax]),
+    )
+    rates.forEach(([rateBp], i) => {
+      const bucket = ensure(buckets, refund.currency, rateBp)
+      bucket.refundBase += shares[2 * i] ?? 0
+      bucket.refundTax += shares[2 * i + 1] ?? 0
+    })
+  }
+}
+
 /**
  * Accounting period report by tax rate (05-ticaret/16-raporlama.md §5): per currency, ascending
  * `rateBp`, the taxable base and tax for non-cancelled orders placed in the range and for settled
@@ -156,6 +199,7 @@ export async function reportTaxSummary(
   const buckets = new Map<string, Bucket>()
   await addSales(p, buckets, channelId, start, end, scoped)
   await addRefunds(p, buckets, channelId, start, end, scoped)
+  await addCreditRefunds(p, buckets, channelId, start, end, scoped)
 
   const byCurrency = new Map<string, TaxSummaryRate[]>()
   for (const [key, bucket] of buckets) {

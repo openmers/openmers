@@ -31,7 +31,8 @@ function byOrder<T extends { orderId: number }>(rows: readonly T[]): Map<number,
 }
 
 /**
- * Base and tax per rate for each order, so that Σ(base + tax) equals `total_gross`.
+ * Base and tax per rate for each order, so that Σ(base + tax) equals `total_gross` plus the
+ * store credit spent.
  * shortcut: order lines keep only a rounded unit net, so the exact `subtotal_net` is re-split over
  * them (cents off between rates when quantity > 1); store the line net if that ever matters.
  */

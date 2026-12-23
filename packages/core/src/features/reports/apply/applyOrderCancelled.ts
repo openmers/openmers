@@ -3,6 +3,7 @@ import { channelDay } from "../../../lib/channelDay"
 import { applyReportEvent } from "../apply/applyReportEvent"
 import { cancelledProducts, cancelledSales } from "../delta/deltas"
 import { loadCountedRefunds, loadOrderReport, loadRefundReport } from "../queries/loadReportRows"
+import { rebuildCreditRefundDays } from "./applyCreditRefunded"
 import { refundDeltas } from "./applyRefundSettled"
 
 /**
@@ -31,4 +32,5 @@ export const applyOrderCancelled: JobHandler = async (job, ctx) => {
     for (const p of counted.products) products.push({ ...p, refundedQuantity: -p.refundedQuantity })
   }
   await applyReportEvent(ctx, job.publicId, sales, products)
+  await rebuildCreditRefundDays(ctx, order)
 }

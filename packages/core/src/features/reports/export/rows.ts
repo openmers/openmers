@@ -27,6 +27,7 @@ export const HEADERS: Record<ExportKind, string[]> = {
     "Total gross",
     "Customer",
     "Placed at",
+    "Paid with store credit",
   ],
   order_lines: [
     "Line",
