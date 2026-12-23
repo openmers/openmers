@@ -16,8 +16,8 @@ let root: string | undefined
 let sites: StaticSites | undefined
 
 /** Real HTTP server, so the raw URL (including `..`) reaches the handler unnormalized. */
-async function start(admin?: string, storefront?: string): Promise<number> {
-  sites = createStaticSites({ adminDir: admin, storefrontDir: storefront })
+async function start(admin?: string, storefront?: string, mediaUrl?: string): Promise<number> {
+  sites = createStaticSites({ adminDir: admin, storefrontDir: storefront, mediaUrl })
   if (!sites) throw new Error("expected static sites")
   const current = sites
   // Mirrors `server.ts`: a reserved path falls through to the Hono listener.
@@ -124,6 +124,16 @@ describe("admin site", () => {
     const view = await policy("app-view.html")
     expect(view).toContain("sandbox allow-scripts allow-forms; default-src 'none'")
     expect(view).not.toMatch(/allow-same-origin|connect-src|https?:/)
+  })
+
+  it("lets an app's page show the shop's images from another address", async () => {
+    const dir = await adminDir()
+    await writeFile(join(dir, "app-view.html"), "x")
+    const port = await start(dir, undefined, "https://cdn.example.test/shop")
+    const { headers } = await get(port, "/admin/app-view.html")
+    expect(headers["content-security-policy"]).toContain(
+      "img-src 'self' data: blob: https://cdn.example.test;",
+    )
   })
 
   it("does not fall back to the shell for a missing file with an extension", async () => {

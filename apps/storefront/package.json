@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "astro dev --port 4321",
     "build": "astro build && pnpm build:cloudflare",
-    "build:cloudflare": "astro build --config astro.config.cloudflare.mjs",
+    "build:cloudflare": "astro build --config astro.config.cloudflare.mjs && node ../../scripts/app-frame.mjs shop",
     "preview": "astro preview --port 4321",
     "typecheck": "tsc -p tsconfig.json"
   },

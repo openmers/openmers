@@ -23,18 +23,24 @@ export function adminHeaders(req: IncomingMessage): Record<string, string> {
 }
 
 /** Own words of the two documents that show an app's page; the rest follow `adminHeaders`. */
-const FRAME_POLICY: Record<string, string> = {
+const framePolicy = (media: string): Record<string, string> => ({
   // only this site may load inside, so an app cannot carry data out by moving its frame elsewhere
   "app-frame.html":
     "default-src 'none'; style-src 'self'; frame-src 'self'; frame-ancestors 'self'",
   // no origin, no network; the page is evaluated from the text the admin sends
-  "app-view.html":
-    "sandbox allow-scripts allow-forms; default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; form-action 'none'; base-uri 'none'; frame-ancestors 'self'",
-}
+  "app-view.html": `sandbox allow-scripts allow-forms; default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:${media}; font-src 'self' data:; form-action 'none'; base-uri 'none'; frame-ancestors 'self'`,
+})
 
-/** Headers of one file under `/admin/`: the app frame's policy, and its scripts readable without an origin. */
-export function applyAdminFileHeaders(relative: string, res: ServerResponse): void {
-  const policy = FRAME_POLICY[relative]
+/**
+ * Headers of one file under `/admin/`: the app frame's policy, and its scripts readable without an origin.
+ * `mediaUrl`: where the shop's images are, when not here.
+ */
+export function applyAdminFileHeaders(
+  relative: string,
+  res: ServerResponse,
+  mediaUrl?: string,
+): void {
+  const policy = framePolicy(mediaUrl ? ` ${new URL(mediaUrl).origin}` : "")[relative]
   if (policy) res.setHeader("Content-Security-Policy", policy)
   if (relative.startsWith("assets/")) res.setHeader("Access-Control-Allow-Origin", "*")
 }

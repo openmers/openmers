@@ -26,6 +26,8 @@ export type StaticSiteOptions = {
   adminDir?: string
   /** Storefront build (`OPENMERS_STOREFRONT_DIR`); unset = disabled. */
   storefrontDir?: string
+  /** Where images are served from, when not from here (`OPENMERS_MEDIA_URL`). */
+  mediaUrl?: string
 }
 
 export type StaticSites = {
@@ -58,6 +60,7 @@ async function serveAdmin(
   req: IncomingMessage,
   res: ServerResponse,
   pathname: string,
+  mediaUrl?: string,
 ): Promise<void> {
   applyAdminHeaders(req, res)
   if (req.method !== "GET" && req.method !== "HEAD") {
@@ -74,7 +77,7 @@ async function serveAdmin(
     notFound(res)
     return
   }
-  applyAdminFileHeaders(relative, res)
+  applyAdminFileHeaders(relative, res, mediaUrl)
   if (await sendFile(file, relative, req, res)) return
   // A missing file with an extension is a real 404; a route-shaped path gets the SPA shell.
   if (extname(requested) !== "") {
@@ -138,7 +141,7 @@ async function renderStorefront(
  * the process stays API-only (tests, `--worker`, or a deploy that serves sites elsewhere).
  */
 export function createStaticSites(options: StaticSiteOptions): StaticSites | undefined {
-  const { adminDir, storefrontDir } = options
+  const { adminDir, storefrontDir, mediaUrl } = options
   if (!adminDir && !storefrontDir) return undefined
 
   return {
@@ -154,7 +157,7 @@ export function createStaticSites(options: StaticSiteOptions): StaticSites | und
       }
       if (isApiPath(pathname)) return false
       if (adminDir && (pathname === "/admin" || pathname.startsWith("/admin/"))) {
-        await serveAdmin(adminDir, req, res, pathname)
+        await serveAdmin(adminDir, req, res, pathname, mediaUrl)
         return true
       }
       if (!storefrontDir) {

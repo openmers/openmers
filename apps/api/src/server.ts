@@ -161,6 +161,7 @@ const app = createApp({
 const sites = createStaticSites({
   adminDir: env.OPENMERS_ADMIN_DIR,
   storefrontDir: env.OPENMERS_STOREFRONT_DIR,
+  mediaUrl: env.OPENMERS_MEDIA_URL,
 })
 const apiListener = getRequestListener(withRequestLog(app.fetch, (line) => console.log(line)))
 const server = workerOnly
