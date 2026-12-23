@@ -47,6 +47,7 @@ export function OrderActions({ order }: OrderActionsProps) {
   const [reason, setReason] = useState("")
   const [error, setError] = useState<string | null>(null)
   const [failedRefunds, setFailedRefunds] = useState(0)
+  const [failedReleases, setFailedReleases] = useState(0)
 
   const invalidate = () => {
     void queryClient.invalidateQueries({ queryKey: rpc.admin.orders.key() })
@@ -62,11 +63,13 @@ export function OrderActions({ order }: OrderActionsProps) {
     setDialog(next)
   }
 
+  const isOpen = order.state === "placed"
   const cancel = useMutation({
     mutationFn: () => rpc.admin.orders.cancel({ id: order.id, reason: reason.trim() || undefined }),
     onSuccess: (result) => {
-      toast.success("Order cancelled")
+      toast.success(isOpen ? "Order cancelled" : "Card hold checked")
       setFailedRefunds(result.failedRefunds.length)
+      setFailedReleases(result.failedReleases.length)
       close()
       invalidate()
     },
@@ -98,7 +101,6 @@ export function OrderActions({ order }: OrderActionsProps) {
   })
 
   if (!can("orders:write")) return null
-  const isOpen = order.state === "placed"
   // The API refuses once a shipment exists; that shipment is cancelled first.
   const canCancel = isOpen && order.fulfillmentStatus === "unfulfilled"
   const authorized = order.payments.filter((payment) => payment.state === "authorized")
@@ -115,6 +117,12 @@ export function OrderActions({ order }: OrderActionsProps) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       {warning}
+      {failedReleases > 0 ? (
+        <Alert variant="warning" dismissible className="w-full">
+          The amount held on the card could not be released. Try again, or release it in the payment
+          provider's panel; otherwise the bank lets it go when the hold expires.
+        </Alert>
+      ) : null}
       {isOpen ? (
         <div className="flex flex-col items-start gap-1">
           <Button
@@ -143,16 +151,28 @@ export function OrderActions({ order }: OrderActionsProps) {
           Cancel order
         </Button>
       ) : null}
-      {authorized.map((payment) => (
+      {order.state === "cancelled" ? (
+        // cancelling again resumes what is left: here the uncaptured amount still held on the card
         <Button
-          key={payment.id}
           type="button"
           size="small"
-          onClick={() => open({ kind: "capture", payment })}
+          isLoading={cancel.isPending}
+          onClick={() => cancel.mutate()}
         >
-          Capture {formatMoney(payment.amount, order.currency)}
+          Release card hold
         </Button>
-      ))}
+      ) : (
+        authorized.map((payment) => (
+          <Button
+            key={payment.id}
+            type="button"
+            size="small"
+            onClick={() => open({ kind: "capture", payment })}
+          >
+            Capture {formatMoney(payment.amount, order.currency)}
+          </Button>
+        ))
+      )}
       {dialog ? (
         <FocusModal open onOpenChange={(next) => (next ? undefined : close())}>
           <FocusModalContent>
@@ -168,7 +188,7 @@ export function OrderActions({ order }: OrderActionsProps) {
             <FocusModalBody className="flex flex-col gap-3">
               <FocusModalDescription>
                 {dialog.kind === "cancel"
-                  ? "Cancelling releases the reserved stock and refunds any settled amounts. This cannot be undone."
+                  ? "Cancelling releases the reserved stock and refunds any settled amounts; an amount only held on the card is given back. This cannot be undone."
                   : dialog.kind === "complete"
                     ? `Mark order ${order.number} as completed? This closes the open state and cannot be undone.`
                     : `Capture ${formatMoney(dialog.payment.amount, order.currency)} from this authorized payment?`}

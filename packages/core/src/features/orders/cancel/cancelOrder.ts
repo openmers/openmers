@@ -2,6 +2,10 @@ import { type SQL, sql } from "drizzle-orm"
 import { sqlStatement } from "../../../platform"
 // direct file imports: the payments index re-exports the webhook, which imports checkout → orders
 import { CAPTURE_CLAIM_MS } from "../../payments/admin/adminPayments"
+import {
+  type ReleaseFailure,
+  releaseAuthorizations,
+} from "../../payments/admin/releaseAuthorizations"
 import type { HandlerArgs, PaymentHandler } from "../../payments/port/paymentHandler"
 import { createRefund, type RefundOutcome } from "../../payments/refunds/createRefund"
 import { openAdminRefunds } from "../../payments/refunds/ledger"
@@ -28,12 +32,15 @@ export type CancelOrderResult = {
   cancelled: boolean
   refunds: RefundOutcome[]
   failedRefunds: CancelRefundFailure[]
+  /** Uncaptured card amounts the provider did not give back. */
+  failedReleases: ReleaseFailure[]
 }
 
 /**
  * Cancellation (07-siparis §5): `placed → cancelled` in one `atomic()` that also releases the
  * order's reserved stock, then a refund is started for every settled payment with a remaining
  * balance (an `unknown` provider outcome stays for reconciliation; the order stays cancelled).
+ * An amount only authorized on the card is given back uncaptured (`releaseAuthorizations`).
  * A refund that throws is recorded in `failedRefunds` and the remaining payments are still tried.
  * Only unfulfilled orders: shipment-aware partial release comes with fulfillment.
  * Cancelling an already cancelled order skips the transition and retries credit and refunds.
@@ -114,7 +121,7 @@ export async function cancelOrder(
     throw new OrderError("INVALID_TRANSITION", "order has a payment held or in progress")
   if (!resumed) {
     const cancelled = await transitionToCancelled(ctx, input, o, self)
-    if (!cancelled) return { cancelled, refunds: [], failedRefunds: [] }
+    if (!cancelled) return { cancelled, refunds: [], failedRefunds: [], failedReleases: [] }
   }
 
   // credit and refunds are idempotent (order + reason, `cancel:<payment>` key), so a retry is safe
@@ -158,13 +165,20 @@ export async function cancelOrder(
       })
     }
   }
+  const holds = await releaseAuthorizations(
+    ctx,
+    { id: Number(o.id), publicId: input.orderPublicId },
+    input.methodOf,
+  )
   // surfaced only after the refunds ran; a retry restores the credit
   if (creditError !== undefined) throw creditError
   // a resume with nothing left to do is a repeated cancel, refused as before
-  if (resumed && restored === 0 && refunds.length === 0 && failedRefunds.length === 0) {
+  const touched =
+    restored + refunds.length + failedRefunds.length + holds.released.length + holds.failed.length
+  if (resumed && touched === 0) {
     throw new OrderError("INVALID_TRANSITION", "order is not open")
   }
-  return { cancelled: true, refunds, failedRefunds }
+  return { cancelled: true, refunds, failedRefunds, failedReleases: holds.failed }
 }
 
 /** `placed → cancelled` with the stock and promotion usage release and audit row in one `atomic()`. */

@@ -186,4 +186,21 @@ describe("Stripe refund and capture", () => {
     expect(calls[0]?.url).toContain("/v1/payment_intents/pi_1/capture")
     expect(calls[0]?.body).toBe("amount_to_capture=1050")
   })
+
+  it("releases an authorized payment, also when it was released before", async () => {
+    const { handler, calls } = stripe(intent({ status: "canceled" }))
+    expect(await handler.release?.({ now: NOW }, PAYMENT, ARGS, KEY)).toEqual({ ok: true })
+    expect(calls[0]).toMatchObject({ method: "POST" })
+    expect(calls[0]?.url).toContain("/v1/payment_intents/pi_1/cancel")
+
+    const answers = (status: string) =>
+      createStripePaymentHandler({
+        fetch: async (_url, init = {}) =>
+          init.method === "POST"
+            ? new Response(JSON.stringify({ error: { message: "no" } }), { status: 400 })
+            : new Response(JSON.stringify(intent({ status })), { status: 200 }),
+      }).release?.({ now: NOW }, PAYMENT, ARGS, KEY)
+    expect(await answers("canceled")).toEqual({ ok: true })
+    expect(await answers("succeeded")).toMatchObject({ ok: false })
+  })
 })

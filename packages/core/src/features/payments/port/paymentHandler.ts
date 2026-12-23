@@ -149,6 +149,13 @@ export interface PaymentHandler {
     args: HandlerArgs,
     opts: { idempotencyKey: string },
   ): Promise<HandlerResult>
+  /** Gives an authorized amount back to the card without capturing it; an already released one is ok. */
+  release?(
+    ctx: HandlerCtx,
+    payment: PaymentRef,
+    args: HandlerArgs,
+    opts: { idempotencyKey: string },
+  ): Promise<HandlerResult>
   /** May throw on timeout: the refund then stays `unknown` and is never retried blindly. */
   refund?(
     ctx: HandlerCtx,

@@ -155,6 +155,10 @@ export const ordersRoutes = new Hono<RpcEnv>()
           paymentId: f.paymentPublicId,
           error: f.error,
         })),
+        failedReleases: r.failedReleases.map((f) => ({
+          paymentId: f.paymentPublicId,
+          error: f.error,
+        })),
       },
       200,
     )

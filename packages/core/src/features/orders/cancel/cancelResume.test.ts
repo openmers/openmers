@@ -69,7 +69,7 @@ describeOnTargets("cancelOrder resume", (getDb) => {
     expect(counts()).toEqual({ credit: 0, refunds: 1, refunded: 1000, events: 1, outbox: 1 })
 
     const retry = await cancel(NOW + 6)
-    expect(retry).toEqual({ cancelled: true, refunds: [], failedRefunds: [] })
+    expect(retry).toEqual({ cancelled: true, refunds: [], failedRefunds: [], failedReleases: [] })
     expect(counts()).toEqual({ credit: 1, refunds: 1, refunded: 1000, events: 1, outbox: 1 })
     await expect(cancel(NOW + 7)).rejects.toThrow("order is not open")
     expect(refund).toHaveBeenCalledTimes(1)

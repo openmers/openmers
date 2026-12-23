@@ -137,6 +137,26 @@ export function createStripePaymentHandler(deps: { fetch?: FetchLike } = {}): Pa
       : { ok: false, reason: `capture is ${result.status}` }
   }
 
+  async function release(
+    _ctx: HandlerCtx,
+    payment: PaymentRef,
+    handlerArgs: HandlerArgs,
+    opts: { idempotencyKey: string },
+  ): Promise<HandlerResult> {
+    const path = `/v1/payment_intents/${encodeURIComponent(referenceOf(payment))}`
+    const result = await write<PaymentIntent>(
+      handlerArgs,
+      `${path}/cancel`,
+      {},
+      opts.idempotencyKey,
+    )
+    if (!("refused" in result)) return { ok: true }
+    // released before, by us or by hand at the provider
+    const config = configOf(readArgs(handlerArgs))
+    const intent = await stripeRequest<PaymentIntent>(config, { method: "GET", path })
+    return intent.status === "canceled" ? { ok: true } : { ok: false, reason: result.refused }
+  }
+
   async function refund(
     _ctx: HandlerCtx,
     payment: PaymentRef,
@@ -164,6 +184,7 @@ export function createStripePaymentHandler(deps: { fetch?: FetchLike } = {}): Pa
     verifyWebhook: (ctx, request, args) => verifyStripeWebhook(readArgs(args), request, ctx.now),
     fetchStatus,
     capture,
+    release,
     refund,
   }
 }

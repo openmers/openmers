@@ -35,7 +35,7 @@ export function bindProvider(
     )
     return { ...args, ...extra, ...Object.fromEntries(values) }
   }
-  const { fetchStatus, capture, refund } = base
+  const { fetchStatus, capture, release, refund } = base
   return {
     ...base,
     createCheckout: async (ctx, target, args) =>
@@ -48,6 +48,9 @@ export function bindProvider(
     ...(capture && {
       capture: async (ctx, payment, amount, args, opts) =>
         capture(ctx, payment, amount, await resolve(args), opts),
+    }),
+    ...(release && {
+      release: async (ctx, payment, args, opts) => release(ctx, payment, await resolve(args), opts),
     }),
     ...(refund && {
       refund: async (ctx, payment, amount, args, opts) =>

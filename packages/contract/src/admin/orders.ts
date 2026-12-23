@@ -73,7 +73,12 @@ export const adminOrdersTransition = adminProcedure("orders:write")
   .output(z.object({ ok }))
 
 export const adminOrdersCancel = adminProcedure("orders:write")
-  .meta(agentTool({ risk: "money", summary: "Cancel an order, release stock and refund." }))
+  .meta(
+    agentTool({
+      risk: "money",
+      summary: "Cancel an order, release stock, refund and give uncaptured card amounts back.",
+    }),
+  )
   .input(z.object({ id, reason: z.string().trim().max(500).optional() }))
   .output(
     z.object({
@@ -81,6 +86,8 @@ export const adminOrdersCancel = adminProcedure("orders:write")
       refunds: z.array(z.object({ id: z.string(), state: z.string() })),
       /** Payments whose refund could not be started: refund them manually. */
       failedRefunds: z.array(z.object({ paymentId: z.string(), error: z.string() })),
+      /** Uncaptured amounts still held on the card: cancel again to retry, or release at the provider. */
+      failedReleases: z.array(z.object({ paymentId: z.string(), error: z.string() })),
     }),
   )
 

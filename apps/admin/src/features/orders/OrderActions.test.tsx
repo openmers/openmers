@@ -128,7 +128,12 @@ describe("OrderActions", () => {
   it("cancels with an optional reason", async () => {
     const api = mockApi({
       ...handlers(),
-      "admin.orders.cancel": () => ({ ok: true, refunds: [], failedRefunds: [] }),
+      "admin.orders.cancel": () => ({
+        ok: true,
+        refunds: [],
+        failedRefunds: [],
+        failedReleases: [],
+      }),
     })
     const user = userEvent.setup()
     renderApp("/orders/ord_1?embedded=1")
@@ -158,6 +163,7 @@ describe("OrderActions", () => {
         return {
           ok: true,
           refunds: [],
+          failedReleases: [],
           failedRefunds: [
             { paymentId: "pay_1", error: "locked" },
             { paymentId: "pay_2", error: "locked" },
@@ -179,6 +185,25 @@ describe("OrderActions", () => {
     expect(
       screen.getByText("Order cancelled, but 2 refunds failed: refund manually."),
     ).toBeInTheDocument()
+  })
+
+  it("offers to release the card hold of a cancelled order instead of capturing it", async () => {
+    const api = mockApi({
+      ...handlers({ state: "cancelled" }),
+      "admin.orders.cancel": () => ({
+        ok: true,
+        refunds: [],
+        failedRefunds: [],
+        failedReleases: [{ paymentId: "pay_1", error: "no" }],
+      }),
+    })
+    const user = userEvent.setup()
+    renderApp("/orders/ord_1?embedded=1")
+
+    await user.click(await screen.findByRole("button", { name: "Release card hold" }))
+    expect(await screen.findByText(/could not be released/)).toBeInTheDocument()
+    expect(api.callsTo("admin.orders.cancel")).toHaveLength(1)
+    expect(screen.queryByRole("button", { name: /^Capture/ })).toBeNull()
   })
 
   it("captures an authorized payment", async () => {
