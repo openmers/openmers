@@ -8,7 +8,13 @@ B2C ve B2B için açık kaynak, kendi sunucunda çalıştırabileceğin ticaret 
 
 ## Dene
 
-Node.js 22 veya üstü ile pnpm 10 gerekir.
+Node.js 22 veya üstü ile git gerekir.
+
+```bash
+npm create openmers-app magazam
+```
+
+Kaynağı indirir, kurar ve mağazayı nasıl başlatacağını yazar. Aynısı elle, pnpm 10 ile:
 
 ```bash
 git clone https://github.com/openmers/openmers.git

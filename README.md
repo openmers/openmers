@@ -8,7 +8,13 @@ Open-source, self-hostable commerce platform for B2C and B2B. The same code runs
 
 ## Try it
 
-You need Node.js 22 or newer and pnpm 10.
+You need Node.js 22 or newer and git.
+
+```bash
+npm create openmers-app my-shop
+```
+
+It fetches the source, installs it and says how to start the shop. The same by hand, with pnpm 10:
 
 ```bash
 git clone https://github.com/openmers/openmers.git
