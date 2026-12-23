@@ -171,5 +171,6 @@ if (shopUrl) {
 }
 
 console.log(`\nShop:  ${shopUrl ?? "see the routes in your storefront config"}`)
-console.log(`Admin: ${url ? `${url}/admin/` : "see the routes in your API config"}`)
+const adminUrl = shopUrl ?? url
+console.log(`Admin: ${adminUrl ? `${adminUrl}/admin/` : "/admin/ on your shop's address"}`)
 console.log("On a new shop, open the admin now: whoever opens it first creates the owner account.")

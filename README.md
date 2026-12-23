@@ -34,7 +34,7 @@ pnpm exec wrangler login
 pnpm deploy:cloudflare my-shop
 ```
 
-This creates the database, storage and queue, deploys the shop and prints its addresses. Open the admin address right away: whoever opens it first creates the owner account. Run the same command again to update. Use the Workers Paid plan for a real shop: the free one allows 10 ms of CPU per request, and busy moments end in errors. D1 keeps its own history: `pnpm exec wrangler d1 time-travel restore my-shop --timestamp=<time>` goes back up to 30 days.
+This creates the database, storage and queue, deploys the shop and prints its addresses. The admin is at `/admin` on the shop's address, as on your own server. Open it right away: whoever opens it first creates the owner account. Run the same command again to update. For a domain of your own, add `"routes": [{ "pattern": "shop.example.com", "custom_domain": true }]` and `"workers_dev": true` to the shop's wrangler file in `apps/storefront`, write `https://shop.example.com` as `OPENMERS_PUBLIC_URL` and `OPENMERS_STOREFRONT_URL` in the one in `apps/api`, and deploy again. Use the Workers Paid plan for a real shop: the free one allows 10 ms of CPU per request, and busy moments end in errors. D1 keeps its own history: `pnpm exec wrangler d1 time-travel restore my-shop --timestamp=<time>` goes back up to 30 days.
 
 ## What works
 

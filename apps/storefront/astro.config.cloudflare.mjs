@@ -18,7 +18,7 @@ export default defineConfig({
     resolve: {
       alias: [
         {
-          find: /^\.\/apiFetch$/,
+          find: /^\.\/(?:lib\/)?apiFetch$/,
           replacement: fileURLToPath(new URL("./src/lib/apiFetch.cloudflare.ts", import.meta.url)),
         },
       ],

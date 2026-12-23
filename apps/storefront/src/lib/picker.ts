@@ -37,6 +37,12 @@ export function pickText(element: Element): string {
 }
 
 function adminOriginFor(win: Window): string | null {
+  try {
+    // Readable only when the admin is open on the shop's own address.
+    return win.parent.location.origin
+  } catch {
+    // The admin has an address of its own.
+  }
   const meta = win.document.querySelector('meta[name="openmers-admin-origin"]')
   const content = meta?.getAttribute("content")
   if (content) {

@@ -34,7 +34,7 @@ pnpm exec wrangler login
 pnpm deploy:cloudflare magazam
 ```
 
-Komut veritabanını, depolamayı ve kuyruğu oluşturur, mağazayı yayına alır ve adreslerini yazar. Admin adresini hemen aç: sahip hesabını ilk açan oluşturur. Güncellemek için aynı komutu yeniden çalıştır. Gerçek mağazada Workers Paid planını kullan: ücretsiz plan istek başına 10 ms işlemci süresi verir, yoğun anda hata çıkar. D1 geçmişini kendi tutar: `pnpm exec wrangler d1 time-travel restore magazam --timestamp=<zaman>` 30 güne kadar geri döner.
+Komut veritabanını, depolamayı ve kuyruğu oluşturur, mağazayı yayına alır ve adreslerini yazar. Admin, kendi sunucundaki gibi mağaza adresinin sonuna `/admin` yazınca açılır. Hemen aç: sahip hesabını ilk açan oluşturur. Güncellemek için aynı komutu yeniden çalıştır. Kendi alan adın için `apps/storefront` içindeki mağaza wrangler dosyasına `"routes": [{ "pattern": "shop.example.com", "custom_domain": true }]` ve `"workers_dev": true` ekle, `apps/api` içindekinde `OPENMERS_PUBLIC_URL` ve `OPENMERS_STOREFRONT_URL` değerlerine `https://shop.example.com` yaz ve yeniden yayına al. Gerçek mağazada Workers Paid planını kullan: ücretsiz plan istek başına 10 ms işlemci süresi verir, yoğun anda hata çıkar. D1 geçmişini kendi tutar: `pnpm exec wrangler d1 time-travel restore magazam --timestamp=<zaman>` 30 güne kadar geri döner.
 
 ## Neler çalışıyor
 

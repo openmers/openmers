@@ -1,5 +1,6 @@
 import { formatDeletionDate } from "./accountView"
 import type { createShopApi } from "./api"
+import { t } from "./i18n"
 import { formatPrice } from "./present"
 
 export type AccountCreditEntry = { date: string; amount: string; reason: string }
@@ -11,6 +12,15 @@ export type AccountCreditLedgerRow = {
   createdAt: number
 }
 
+/** The ledger's own reasons in the shopper's language; what the shop or an app wrote stays as written. */
+function creditReason(reason: string): string {
+  const card = /^Gift card (••••\w+)$/.exec(reason)?.[1]
+  if (card) return t("Gift card {code}", { code: card })
+  const number = /^Order (\S*\d)$/.exec(reason)?.[1]
+  if (number) return t("Order {number}", { number })
+  return reason === "Order cancelled" || reason === "Order refunded" ? t(reason) : reason
+}
+
 /** Present ledger rows as locale-formatted strings; amounts keep their sign. */
 export function toCreditHistoryModel(
   entries: AccountCreditLedgerRow[],
@@ -19,7 +29,7 @@ export function toCreditHistoryModel(
   return entries.map((entry) => ({
     date: formatDeletionDate(entry.createdAt, lang),
     amount: formatPrice(entry.amount, entry.currency, lang),
-    reason: entry.reason,
+    reason: creditReason(entry.reason),
   }))
 }
 
