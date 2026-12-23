@@ -109,7 +109,7 @@ export function ChatPanel({
               type="button"
               size="small"
               variant={s.id === sessionId ? "secondary" : "transparent"}
-              className="justify-start"
+              className="shrink-0 justify-start"
               onClick={() =>
                 void navigate({
                   to: "/s/$sessionId",

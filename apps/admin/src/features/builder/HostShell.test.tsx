@@ -45,7 +45,17 @@ describe("chat host", () => {
       )
     })
     act(() => noteAgentChange())
-    expect(post).toHaveBeenCalledWith({ type: "dataChanged", keys: [[]] }, window.location.origin)
+    await waitFor(() =>
+      expect(post).toHaveBeenCalledWith(
+        { type: "dataChanged", keys: [[]] },
+        window.location.origin,
+      ),
+    )
+    // the steps that follow at once share one later refetch
+    act(() => noteAgentChange())
+    act(() => noteAgentChange())
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(post).toHaveBeenCalledTimes(1)
   })
 
   it("forwards Ctrl+K outside the iframe, switching to the Admin tab first", async () => {

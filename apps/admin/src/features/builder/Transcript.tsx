@@ -2,6 +2,7 @@ import { Button } from "@openmers/ui"
 import { Undo2 } from "@openmers/ui/icons"
 import type { rpc } from "../../lib/api"
 import { ApprovalCard } from "./ApprovalCard"
+import { ChatMarkdown } from "./ChatMarkdown"
 import { ChatMessage, ReasoningCard, ToolCallCard } from "./ChatParts"
 import { KeyRequestCard } from "./KeyRequestCard"
 import { TaskList } from "./TaskList"
@@ -70,7 +71,9 @@ export function Transcript({
               ),
             )}
           {m.text && (
-            <ChatMessage role={m.role === "user" ? "user" : "agent"}>{m.text}</ChatMessage>
+            <ChatMessage role={m.role === "user" ? "user" : "agent"}>
+              {m.role === "user" ? m.text : <ChatMarkdown>{m.text}</ChatMarkdown>}
+            </ChatMessage>
           )}
           {m.role === "user" && m.undoable && onUndo && (
             <Button
@@ -89,7 +92,11 @@ export function Transcript({
       ))}
       <TaskList calls={view.toolCalls} />
       {live.reasoning && <ReasoningCard>{live.reasoning}</ReasoningCard>}
-      {live.text && <ChatMessage role={AGENT}>{live.text}</ChatMessage>}
+      {live.text && (
+        <ChatMessage role={AGENT}>
+          <ChatMarkdown>{live.text}</ChatMarkdown>
+        </ChatMessage>
+      )}
     </>
   )
 }

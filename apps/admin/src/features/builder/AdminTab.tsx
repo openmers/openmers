@@ -8,6 +8,8 @@ import { FrameToolbar } from "./FrameToolbar"
 
 const ADMIN_TYPES = ["ready", "routeChanged", "openmers:page"] as const
 
+const REFETCH_EVERY_MS = 5_000
+
 /** The page open in the embedded admin, reported by the iframe for the chat's page context. */
 export type AdminPage = { path: string; title?: string }
 
@@ -34,6 +36,8 @@ export function AdminTab({
   const loadedChannel = useRef(channel)
   const agentChanges = useStore($agentChanges)
   const seenChanges = useRef(agentChanges)
+  const refetch = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const refetchedAt = useRef(0)
 
   const track = useCallback((next: string) => {
     current.current = next
@@ -92,12 +96,23 @@ export function AdminTab({
     reload()
   }, [channel, reload])
 
-  // Agent writes land outside this frame; refetch its data in place so unsaved form input survives.
+  // Agent writes land outside this frame; refetch its data in place so unsaved form input survives. A working
+  // agent reports a step every second or two and a screen may load a dozen lists, so the steps in between wait
+  // for one refetch, and a hidden screen for the moment it is opened.
   useEffect(() => {
-    if (seenChanges.current === agentChanges) return
-    seenChanges.current = agentChanges
-    if (ready.current) sendBridge(frame.current?.contentWindow, { type: "dataChanged", keys: [[]] })
-  }, [agentChanges])
+    if (!active || refetch.current !== undefined || seenChanges.current === agentChanges) return
+    refetch.current = setTimeout(
+      () => {
+        refetch.current = undefined
+        refetchedAt.current = Date.now()
+        seenChanges.current = $agentChanges.get()
+        if (ready.current)
+          sendBridge(frame.current?.contentWindow, { type: "dataChanged", keys: [[]] })
+      },
+      Math.max(0, refetchedAt.current + REFETCH_EVERY_MS - Date.now()),
+    )
+  }, [agentChanges, active])
+  useEffect(() => () => clearTimeout(refetch.current), [])
 
   function go(next: string) {
     track(next)

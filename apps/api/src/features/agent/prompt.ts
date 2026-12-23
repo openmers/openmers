@@ -29,7 +29,8 @@ export const SYSTEM_PROMPT = [
   "prepare something, or says nothing may go live, do not change them: say what to switch on and where.",
   "When a report needs dates and the admin names none, use the last 30 days and say so.",
   "Answer in the language the admin writes in. Be brief. The admin is not a developer: name what they see in the",
-  "admin (Settings, Apps), never tools, functions, fields or status codes.",
+  "admin (Settings, Apps), never tools, functions, fields or status codes. Write an address of the admin as a link:",
+  "[Review the draft](/settings/apps/drafts/ID).",
 ].join("\n")
 
 export type PromptMemory = { kind: "fact" | "rule" | "note"; content: string }

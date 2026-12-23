@@ -48,14 +48,14 @@ export function AppHealth({ app }: { app: StoreApp }) {
     ) : null
   }
   return (
-    <Alert variant="error" className="flex flex-col gap-2">
+    <Alert variant="error">
       <Text size="small" className="break-words">
         {state === "stopped"
           ? `It failed ten times in a row, so orders and the clock no longer start it. ${error ?? ""}`
           : error}
       </Text>
       {canGlobal("apps:write") ? (
-        <div className="flex flex-wrap gap-2">
+        <div className="mt-2 flex flex-wrap gap-2">
           {can("agent:use") ? (
             <Button
               type="button"
