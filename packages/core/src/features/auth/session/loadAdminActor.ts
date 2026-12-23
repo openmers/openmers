@@ -17,12 +17,12 @@ export type AdminActor = {
  * Loads the session's admin and their permissions in channel `channelId`. `null` (session rejected) if the
  * admin is missing, not `active`, or the session's `session_version` copy is stale.
  */
-// shortcut: two queries per request; drops to a single read once the session cache (item 10.7 / 12.5) arrives.
+// shortcut: two queries per request (side by side); drops to a single read once the session cache (item 10.7 / 12.5) arrives.
 export async function loadAdminActor(
   p: Pick<Platform, "db">,
   input: { adminUserId: number; sessionVersion: number; channelId: number },
 ): Promise<AdminActor | null> {
-  const [admin] = await p.db
+  const adminRead = p.db
     .select({
       publicId: adminUsers.publicId,
       name: adminUsers.name,
@@ -33,11 +33,7 @@ export async function loadAdminActor(
     .from(adminUsers)
     .where(eq(adminUsers.id, input.adminUserId))
     .limit(1)
-  if (admin?.status !== "active" || admin.sessionVersion !== input.sessionVersion) {
-    return null
-  }
-
-  const rows = await p.db
+  const rolesRead = p.db
     .select({
       id: adminRoleAssignments.id,
       roleCode: roles.code,
@@ -48,6 +44,10 @@ export async function loadAdminActor(
     .innerJoin(roles, eq(roles.id, adminRoleAssignments.roleId))
     .leftJoin(rolePermissions, eq(rolePermissions.roleId, roles.id))
     .where(eq(adminRoleAssignments.adminUserId, input.adminUserId))
+  const [[admin], rows] = await Promise.all([adminRead, rolesRead])
+  if (admin?.status !== "active" || admin.sessionVersion !== input.sessionVersion) {
+    return null
+  }
 
   const byAssignment = new Map<number, RoleAssignment & { permissions: string[] }>()
   for (const r of rows) {

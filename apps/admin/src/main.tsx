@@ -3,6 +3,7 @@ import { setReadableIssues } from "@openmers/contract"
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { App } from "./App"
+import { preloadScreens } from "./lib/preloadScreens"
 import { createAppRouter, createQueryClient } from "./router"
 
 setReadableIssues()
@@ -16,3 +17,10 @@ createRoot(root).render(
     <App queryClient={queryClient} router={router} />
   </StrictMode>,
 )
+
+// After the first screen, so its own files and data come first.
+const stop = router.subscribe("onResolved", ({ toLocation }) => {
+  if (toLocation.pathname === "/login" || toLocation.pathname === "/setup") return
+  stop()
+  void preloadScreens(router)
+})

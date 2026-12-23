@@ -1,5 +1,6 @@
 import { createFileRoute, retainSearchParams } from "@tanstack/react-router"
 import { AppShell } from "../features/shell/AppShell"
+import { startFirstReads } from "../lib/firstReads"
 import { requireSession } from "../lib/session"
 
 // Admin screens render standalone by default, or embedded in the host's Admin tab with `?embedded=1`.
@@ -10,6 +11,7 @@ export const Route = createFileRoute("/_app")({
   search: { middlewares: [retainSearchParams(["embedded"])] },
   beforeLoad: async ({ context, location }) => {
     const session = await requireSession(context.queryClient, location.href)
+    startFirstReads(context.queryClient, session, location)
     return { session }
   },
   component: AppShell,

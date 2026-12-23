@@ -98,26 +98,29 @@ type GuardInput = {
  */
 export async function requirePermission(input: GuardInput): Promise<AdminGuardResult> {
   const { context, ctx } = input
+  const access = getAdminAccess(input.procedure)
+  const authorization = context.reqHeaders.get("authorization")
+  // Only a Bearer credential takes the key path; other schemes (e.g. Basic from a proxy) fall through to the session.
+  const bearer = authorization !== null && /^Bearer\b/i.test(authorization)
+  // Side by side: on Cloudflare every read is a round trip to the database.
+  const [setupCompletedAt, result] = await Promise.all([
+    getSetupCompletedAt(context.platform),
+    access && access !== "public" && !bearer
+      ? context.adminAuth.api.getSession({ headers: context.reqHeaders, returnHeaders: true })
+      : null,
+  ])
   const gate = setupGate({
     surface: "admin",
     procedure: input.path.slice(1).join("."),
-    setupCompletedAt: await getSetupCompletedAt(context.platform),
+    setupCompletedAt,
   })
   if (!gate.allow) throw new RpcError(gate.reason)
 
-  const access = getAdminAccess(input.procedure)
   if (!access) throw new RpcError("FORBIDDEN")
   if (access === "public") return { actor: { ...ANONYMOUS_ACTOR, permissions: new Set() } }
+  if (bearer) return apiKeyGuard(context, ctx, access, authorization)
+  if (!result) throw new RpcError("UNAUTHENTICATED")
 
-  const authorization = context.reqHeaders.get("authorization")
-  // Only a Bearer credential takes the key path; other schemes (e.g. Basic from a proxy) fall through to the session.
-  if (authorization !== null && /^Bearer\b/i.test(authorization))
-    return apiKeyGuard(context, ctx, access, authorization)
-
-  const result = await context.adminAuth.api.getSession({
-    headers: context.reqHeaders,
-    returnHeaders: true,
-  })
   // Sliding session: if the expiry was extended, the renewed cookie is carried onto the response.
   forwardSetCookies(result.headers, context.resHeaders, context.https)
   const session = result.response
