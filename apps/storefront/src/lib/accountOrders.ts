@@ -150,6 +150,7 @@ export type OrderDetailModel = {
   paymentTermsText: string | null
   paymentMethod: string | null
   deliveryLines: string[]
+  info: { label: string; value: string }[]
   lines: OrderLineModel[]
   totals: OrderTotalsModel
   payments: OrderPaymentModel[]
@@ -183,6 +184,7 @@ export function toOrderDetailModel(
     deliveryLines: order.shippingAddress
       ? savedAddressLines(toAddressModel(order.shippingAddress), lang)
       : [],
+    info: order.info,
     cancellable:
       order.state === "placed" &&
       order.paymentStatus === "awaiting" &&

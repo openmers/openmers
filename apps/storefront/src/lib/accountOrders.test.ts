@@ -32,6 +32,7 @@ function orderView() {
     discountTotal: 100,
     shippingTotal: 600,
     paymentTermsDays: null,
+    info: [],
     shippingAddress: null,
     paymentMethod: null,
     stockException: false,

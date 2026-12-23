@@ -191,7 +191,9 @@ const breadcrumbLd = jsonLdScript(
   </div>
   {
     productApps.map(({ key }) => (
+      <div class="mt-8">
       <AppView app={key} view="product" title={title} data={{ lang, product: { id: product.id, title: product.title } }} />
+      </div>
     ))
   }
   {

@@ -44,6 +44,7 @@ app.json: { "name", "description", "permissions": [], "records": [], "functions"
     "rule": "check" },
   "storefront": { "pages": [{ "path": "", "title": { "en": "Check a licence", "tr": "Lisans sorgula" }, "file": "shop.tsx" }],
     "product": { "file": "tester.tsx" }, "functions": ["verify"] },
+  "buyers": { "orderInfo": true, "mail": true },
   "services": [{ "host": "api.example.com", "key": "EXAMPLE_KEY" }] }
 Ask only for the permissions the calls need. Schedules use the shop's own time zone; five minutes is the finest step.
 
@@ -68,6 +69,12 @@ packages, no files or variables, no network but fetch below. await store(call, i
   most. Anyone can call them with any input: check it, answer only what is public, never list records or other people's
   data. customer answers { id } of the signed-in customer or null; take who asks from there, never from the input. To try
   that in a draft give storeApps_drafts_try a customer. Look with view "page:" or "product". Offer a menu link to the page.
+- orderInfo.put { order, info: [{ label, value }] } (needs buyers.orderInfo) keeps lines on an order that its buyer sees
+  in the account and in the e-mails sent about it later: a licence number, a pickup code. It replaces the app's own
+  lines. mail.send { key, order | customer, subject, text } (needs buyers.mail) writes to the buyer of an order or to a
+  customer by id, never to an address; subject and text may be { en, tr }; one key is sent once, so name it after what
+  it is about, e.g. "reminder:" + id. Greeting and order link are added. Only about their order or booking, never
+  advertising. A draft sends nothing and answers what the buyer would read.
 - me answers { id, name } of the person using the page, null for an event or schedule.
 - checkout.fields are asked on the order form: type "text" (default), "checkbox" (value "yes") or "choice" with
   options [{ value, label }]. The order keeps them: orders.get → order.buyer.checkoutFields, with customers:read_pii.

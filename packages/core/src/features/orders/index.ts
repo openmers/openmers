@@ -34,6 +34,7 @@ export {
 } from "./edit/buildAmendment"
 export { type LoadAmendmentInput, loadAmendmentInput } from "./edit/loadAmendmentInput"
 export { setShippingAddress } from "./edit/setShippingAddress"
+export { type OrderInfoLine, orderInfoOf, setOrderInfo } from "./info/orderInfo"
 export {
   type AddOrderNoteInput,
   addOrderNote,

@@ -63,6 +63,7 @@ export async function runFunction(
       },
       app,
       platform: context.platform,
+      shop: { platform: context.platform, now: context.now, channel: context.ctx.channel },
       readOnly: call.readOnly === true || app.draftId !== 0,
       person: call.unattended ? null : { id: context.admin.publicId, name: context.admin.name },
       customer: call.customer ?? null,

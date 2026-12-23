@@ -18,6 +18,7 @@ const base = {
   shippingTotal: 600,
   shippingAddress: null,
   paymentMethod: null,
+  info: [],
   lines: [],
   payments: [],
   fulfillments: [],

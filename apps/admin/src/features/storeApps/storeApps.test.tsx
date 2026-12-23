@@ -34,6 +34,8 @@ const review = (more: object = {}) => ({
   hasPage: false,
   services: [{ host: "api.ptt.test", key: "PTT_KEY", ready: true }],
   checkout: null,
+  storefront: null,
+  buyers: { orderInfo: false, mail: false },
   ...more,
 })
 const WRITE = ["apps:read", "apps:write"]
@@ -140,6 +142,22 @@ describe("the shop's own apps", () => {
         passOnFailure: true,
       }),
     )
+  })
+
+  it("says what visitors see and may run, and what reaches buyers", async () => {
+    // problems keep the trial frames away, which need a real browser
+    draftPage({
+      problems: ["broken"],
+      buyers: { orderInfo: true, mail: true },
+      storefront: {
+        pages: [{ path: "help", title: "Help" }],
+        product: false,
+        functions: ["verify"],
+      },
+    })
+    expect(await screen.findByText(/visits the shop can run: verify/)).toBeInTheDocument()
+    expect(screen.getByText(/Help — \/apps\/.*\/help/)).toBeInTheDocument()
+    expect(screen.getByText(/may send e-mail to buyers/)).toBeInTheDocument()
   })
 
   it("does not offer to apply a draft with problems", async () => {

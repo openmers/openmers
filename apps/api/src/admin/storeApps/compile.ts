@@ -6,6 +6,7 @@ import {
 } from "@openmers/core"
 import { transform } from "sucrase"
 import type { AdminRouteMeta } from "../../rpc/adminRoute"
+import { BUYER_CALLS } from "./toBuyer"
 
 const PAGE_FILE = /\.(tsx|jsx|ts)$/
 const RUN_FILE = /\.js$/
@@ -68,7 +69,7 @@ function callProblems(
   for (const [name, text] of Object.entries(files)) {
     if (!RUN_FILE.test(name)) continue
     for (const [, , path = ""] of text.matchAll(CALL)) {
-      if (path.startsWith("records.")) continue
+      if (path.startsWith("records.") || BUYER_CALLS.has(path)) continue
       const route = routes.get(`POST /admin/${path.replaceAll(".", "/")}`)
       if (!route?.agentTool) problems.add(`${name}: the shop has no call ${path}`)
       else if (!manifest.permissions.includes(route.access)) {

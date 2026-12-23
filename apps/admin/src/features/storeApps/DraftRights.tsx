@@ -4,7 +4,8 @@ import type { DraftReview } from "./types"
 /** What the app may do and when it runs, read from its manifest rather than from anyone's summary. */
 export function DraftRights({ review }: { review: DraftReview }) {
   const { added, removed, kept } = review.permissions
-  const none = added.length + removed.length + kept.length === 0
+  const { orderInfo, mail } = review.buyers
+  const none = added.length + removed.length + kept.length === 0 && !orderInfo && !mail
   return (
     <Container className="flex flex-col gap-3">
       <Heading level="h2">What it may do</Heading>
@@ -12,6 +13,10 @@ export function DraftRights({ review }: { review: DraftReview }) {
       <Rights label="New" color="orange" permissions={added} />
       <Rights label="As before" color="grey" permissions={kept} />
       <Rights label="Given up" color="green" permissions={removed} />
+      {orderInfo ? (
+        <Text size="small">It may write lines on orders that their buyers see.</Text>
+      ) : null}
+      {mail ? <Text size="small">It may send e-mail to buyers in the shop's name.</Text> : null}
       {review.services.length > 0 ? (
         <>
           <Heading level="h2">Which services it talks to</Heading>

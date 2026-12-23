@@ -176,6 +176,7 @@ export function OrderDetail({ id }: { id: string }) {
               <OrderBuyerCard
                 orderId={order.id}
                 buyer={order.buyer}
+                info={order.info}
                 open={
                   order.state === "placed" &&
                   ["unfulfilled", "partially_fulfilled"].includes(order.fulfillmentStatus)

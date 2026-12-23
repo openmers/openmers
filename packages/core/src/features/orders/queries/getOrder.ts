@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm"
 import { trackingUrl } from "../../../lib/tracking"
 import { type Platform, sqlStatement } from "../../../platform"
 import { allowAllScope, type CompiledScope, withScope } from "../../auth"
+import { type OrderInfoLine, orderInfoOf } from "../info/orderInfo"
 import { jsonRecord } from "./jsonRecord"
 import { returnableQuantitySql, shippableQuantitySql } from "./returnableSql"
 
@@ -67,6 +68,8 @@ export type OrderView = {
   lines: OrderLineView[]
   payments: OrderPaymentView[]
   fulfillments: OrderFulfillmentView[]
+  /** Lines of the shop's own apps for the buyer; absent on callers that build a partial view. */
+  info?: OrderInfoLine[]
 }
 
 export type GetOrderInput = {
@@ -144,6 +147,7 @@ export async function getOrder(
     lang: String(o.lang),
     shippingAddress: jsonRecord(o.shipping_address),
     paymentMethod: o.payment_method == null ? null : String(o.payment_method),
+    info: orderInfoOf(o.custom_fields),
     lines: lines.map((l) => ({
       publicId: String(l.public_id),
       name: String(l.name),

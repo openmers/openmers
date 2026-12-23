@@ -36,6 +36,7 @@ const notificationTypeSchema = z.enum([
   "alert_admin",
   "company_approved",
   "company_rejected",
+  "app_message",
 ])
 const langSchema = z.enum(["en", "tr"])
 

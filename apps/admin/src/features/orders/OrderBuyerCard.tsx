@@ -38,10 +38,13 @@ function AddressBlock({ title, address }: { title: string; address: Address }) {
 export function OrderBuyerCard({
   orderId,
   buyer,
+  info = [],
   open,
 }: {
   orderId: string
   buyer: Buyer
+  /** Lines the shop's own apps keep on the order for its buyer. */
+  info?: { label: string; value: string }[]
   /** Something is still to be sent, so the address can be corrected. */
   open: boolean
 }) {
@@ -98,6 +101,16 @@ export function OrderBuyerCard({
         </Text>
       ) : null}
       <AddressBlock title="Billing address" address={buyer.billingAddress} />
+      {info.length > 0 ? (
+        <dl className="txt-small flex flex-col gap-1">
+          {info.map(({ label, value }) => (
+            <div key={label} className="flex flex-wrap gap-x-2">
+              <dt className="text-muted-foreground">{label} (shown to the buyer):</dt>
+              <dd className="whitespace-pre-line break-words">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
       {buyer.checkoutFields.length > 0 ? (
         <dl className="txt-small flex flex-col gap-1">
           {buyer.checkoutFields.map(({ app, key, label, value }) => (

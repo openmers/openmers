@@ -64,6 +64,10 @@ const manifestSchema = z.strictObject({
     .default([]),
   checkout: checkoutSchema.optional(),
   storefront: storefrontSchema.optional(),
+  /** What it may say to buyers: lines on their order, and e-mails about an order or a booking. */
+  buyers: z
+    .strictObject({ orderInfo: z.boolean().default(false), mail: z.boolean().default(false) })
+    .default({ orderInfo: false, mail: false }),
   /** Function of the daily check: it reads, and throws when something it needs has changed. */
   health: slug.optional(),
   /** Outside services its functions talk to, and the saved key each one needs. */

@@ -15,6 +15,7 @@ import type { Invoke } from "../../features/agent/tools/invoke"
 import { withIssues } from "../../features/agent/tools/registry"
 import type { AdminRouteMeta } from "../../rpc/adminRoute"
 import { appFetch } from "./services"
+import { BUYER_CALLS, toBuyer } from "./toBuyer"
 
 /** One run may ask the shop this many times; a loop gone wrong stops here. */
 const MAX_CALLS = 200
@@ -83,8 +84,10 @@ async function records(scope: RecordScope, allowed: readonly string[], op: strin
  */
 export function shopGate(input: {
   scope: RecordScope
-  app: Pick<StoreAppCode, "manifest" | "draftId">
+  app: Pick<StoreAppCode, "key" | "manifest" | "draftId">
   platform: Pick<Platform, "db" | "secrets" | "outside">
+  /** For what reaches a buyer: the channel this runs in, and its clock. */
+  shop: Parameters<typeof toBuyer>[1]
   /** A draft being tried, or a checkout rule: the shop can be read, not changed. */
   readOnly: boolean
   routes: ReadonlyMap<string, AdminRouteMeta>
@@ -94,7 +97,7 @@ export function shopGate(input: {
   /** The signed-in customer, when a visitor of the shop runs the app. */
   customer: { id: string } | null
 }): CodeStore {
-  const { scope, app, platform, readOnly, routes, invoke, person, customer } = input
+  const { scope, app, platform, readOnly, routes, invoke, person, customer, shop } = input
   let calls = 0
   return async (path, value) => {
     calls += 1
@@ -102,6 +105,10 @@ export function shopGate(input: {
     if (path === "me") return person
     if (path === "customer") return customer
     if (path === "fetch") return appFetch(platform, app, value)
+    if (BUYER_CALLS.has(path)) {
+      if (readOnly && app.draftId === 0) throw new Error(`${path}: a checkout rule only reads`)
+      return toBuyer(app, shop, path, value)
+    }
     const segments = path.split(".")
     if (segments[0] === "records" && segments.length === 2) {
       return records(scope, app.manifest.records, segments[1] as string, value)

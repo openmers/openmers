@@ -34,6 +34,8 @@ export const orderViewSchema = orderSummarySchema.extend({
   shippingAddress: z.record(z.string(), z.unknown()).nullable(),
   /** Name of the payment method chosen at checkout. */
   paymentMethod: z.string().nullable(),
+  /** What the shop's own apps tell the buyer, e.g. a licence number. */
+  info: z.array(z.object({ label: z.string(), value: z.string() })),
   lines: z.array(
     z.object({
       id: z.string(),

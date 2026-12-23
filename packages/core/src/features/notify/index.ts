@@ -24,6 +24,7 @@ export {
 } from "./admin"
 export { type ChangeAdminEmailResult, changeAdminEmail } from "./changeAdminEmail"
 export { createNotifyHandlers } from "./handlers"
+export { type AppMessage, queueAppMessage } from "./handlers/appMessage"
 export { BACK_IN_STOCK_PRODUCT_PATH } from "./handlers/backInStock"
 export { sendBankTransferDetails } from "./handlers/bankTransfer"
 export { CART_REMINDER_PATH } from "./handlers/cartReminder"

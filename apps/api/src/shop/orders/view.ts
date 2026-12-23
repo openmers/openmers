@@ -17,6 +17,7 @@ export async function orderView(
     ...rest,
     paymentTermsDays,
     paymentMethod: order.paymentMethod ?? null,
+    info: order.info ?? [],
     company: company ? { id: company.publicId, name: company.name } : null,
     lines: lines.map(({ publicId: id, ...l }) => ({ id, ...l, images: links.get(id) ?? {} })),
     payments: payments.map(({ publicId: id, ...p }) => ({ id, ...p })),

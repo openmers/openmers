@@ -25,6 +25,7 @@ export function reviewView(
     events: manifest?.events ?? [],
     schedules: manifest?.schedules ?? [],
     hasPage: manifest?.page !== undefined,
+    buyers: manifest?.buyers ?? { orderInfo: false, mail: false },
     services,
     storefront: manifest?.storefront
       ? {

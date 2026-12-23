@@ -6,6 +6,7 @@ import { adminEmailChangedType } from "./admin_email_changed"
 import { adminInviteType } from "./admin_invite"
 import { adminPasswordResetType } from "./admin_password_reset"
 import { alertAdminType } from "./alert_admin"
+import { appMessageType } from "./app_message"
 import { backInStockType } from "./back_in_stock"
 import { bankTransferType } from "./bank_transfer"
 import { blogCommentAdminType } from "./blog_comment_admin"
@@ -84,6 +85,7 @@ export const NOTIFICATION_TYPES = {
   alert_admin: alertAdminType,
   company_approved: companyApprovedType,
   company_rejected: companyRejectedType,
+  app_message: appMessageType,
 } as const satisfies Record<string, NotificationTypeDefinition>
 
 export type NotificationTypeCode = keyof typeof NOTIFICATION_TYPES

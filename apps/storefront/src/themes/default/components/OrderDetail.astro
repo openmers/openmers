@@ -18,6 +18,7 @@ type Props = Pick<
   | "paymentTermsText"
   | "paymentMethod"
   | "deliveryLines"
+  | "info"
   | "lines"
   | "totals"
   | "payments"
@@ -30,6 +31,7 @@ const {
   paymentTermsText,
   paymentMethod,
   deliveryLines,
+  info,
   lines,
   totals,
   payments,
@@ -46,6 +48,17 @@ const { t } = Astro.locals
 </dl>
 
 {paymentTermsText && <p class="mb-8 text-sm text-muted-foreground">{paymentTermsText}</p>}
+
+{info.length > 0 && (
+  <dl class="mb-8 flex flex-col gap-2 rounded-lg border border-border p-4 text-sm">
+    {info.map(({ label, value }) => (
+      <div>
+        <dt class="text-muted-foreground">{label}</dt>
+        <dd class="break-words whitespace-pre-line">{value}</dd>
+      </div>
+    ))}
+  </dl>
+)}
 
 <section class="mb-8">
   <h2 class="txt-compact-large-plus mb-3">{t("Items")}</h2>

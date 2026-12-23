@@ -28,6 +28,7 @@ export type NotificationType =
   | "alert_admin"
   | "company_approved"
   | "company_rejected"
+  | "app_message"
 
 export type NotificationLang = "en" | "tr"
 
@@ -60,6 +61,7 @@ export const NOTIFICATION_TYPE_ORDER: readonly NotificationType[] = [
   "alert_admin",
   "company_approved",
   "company_rejected",
+  "app_message",
 ]
 
 export const NOTIFICATION_LANGS: readonly NotificationLang[] = ["en", "tr"]
@@ -93,6 +95,7 @@ export const NOTIFICATION_LABELS: Record<NotificationType, string> = {
   alert_admin: "System alert (admin)",
   company_approved: "Company approved",
   company_rejected: "Company rejected",
+  app_message: "Messages of your own apps",
 }
 
 /** Password resets, admin invites and export links have no other delivery route. */
