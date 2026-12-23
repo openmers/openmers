@@ -4,6 +4,9 @@
  * directions and requires a non-empty reason here.
  */
 export const AGENT_EXEMPT: Record<string, string> = {
+  "savedViews.list": "How one person arranges an admin list; the agent filters lists itself.",
+  "savedViews.create": "How one person arranges an admin list; the agent filters lists itself.",
+  "savedViews.delete": "How one person arranges an admin list; the agent filters lists itself.",
   // Setup runs before any session exists and creates the first admin.
   "setup.create": "Runs before login and creates the first admin account.",
   "setup.taxCountries": "Setup form data served before login.",

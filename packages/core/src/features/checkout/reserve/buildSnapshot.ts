@@ -97,6 +97,7 @@ export function buildSnapshot(input: SnapshotInput): Record<string, unknown> {
         lineKey: src?.lineKey ?? "",
         personalization: src?.personalization ?? null,
         customFields: src?.customFields ?? null,
+        ...(src?.customName ? { customName: src.customName } : {}),
       }
     }),
     shipping,

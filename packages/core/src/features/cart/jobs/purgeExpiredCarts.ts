@@ -18,7 +18,7 @@ export type PurgeExpiredCartsInput = {
  */
 function eligibleCartsSql(now: number, limit: number) {
   return sql`SELECT "id" FROM "carts" c
-    WHERE c."status" = 'active' AND c."expires_at" < ${now}
+    WHERE c."status" = 'active' AND c."expires_at" < ${now} AND c."draft" IS NULL
       AND NOT EXISTS (SELECT 1 FROM "checkout_reservations" r WHERE r."cart_id" = c."id")
       AND NOT EXISTS (SELECT 1 FROM "orders" o
         JOIN "checkout_reservations" r ON o."reservation_id" = r."id" WHERE r."cart_id" = c."id")

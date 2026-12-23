@@ -19,6 +19,7 @@ import { companiesRoutes } from "../admin/companies"
 import { contentEntriesRoutes, contentTypesRoutes } from "../admin/content"
 import { customersRoutes } from "../admin/customers"
 import { documentsRoutes } from "../admin/documents"
+import { draftOrdersRoutes } from "../admin/draft-orders"
 import { facetsRoutes } from "../admin/facets"
 import { fieldDefinitionsRoutes } from "../admin/fieldDefinitions"
 import { fulfillmentsRoutes } from "../admin/fulfillments"
@@ -48,6 +49,7 @@ import { reportsRoutes } from "../admin/reports"
 import { returnsRoutes } from "../admin/returns"
 import { reviewsRoutes as adminReviewsRoutes } from "../admin/reviews"
 import { rolesRoutes } from "../admin/roles"
+import { savedViewsRoutes } from "../admin/saved-views"
 import { serviceKeysRoutes, webRoutes } from "../admin/serviceKeys"
 import { setupRoutes } from "../admin/setup"
 import { shippingMethodsRoutes } from "../admin/shipping-methods"
@@ -133,6 +135,8 @@ export const rpcApp = new Hono<RpcEnv>()
   .route("/admin/orders", ordersRoutes)
   .route("/admin/reports", reportsRoutes)
   .route("/admin/stock", stockRoutes)
+  .route("/admin/draftOrders", draftOrdersRoutes)
+  .route("/admin/savedViews", savedViewsRoutes)
   .route("/admin/stockOrders", stockOrdersRoutes)
   .route("/admin/suppliers", suppliersRoutes)
   .route("/admin/carts", cartsRoutes)

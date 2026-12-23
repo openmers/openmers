@@ -19,6 +19,16 @@ export type CartRow = {
   couponCodes: string[]
   email: string | null
   version: number
+  /** Set on the cart of a draft order. */
+  draft?: CartDraft | null
+}
+
+/** What the shop agreed for an order it prepared; the cart's lines carry their agreed prices. */
+export type CartDraft = {
+  /** `value` in basis points (percent) or minor units (amount). */
+  discount?: { kind: "percent" | "amount"; value: number; name: string | null } | null
+  /** Agreed fee of the chosen shipping method. */
+  shippingAmount?: number | null
 }
 
 export type CartLineData = {
@@ -50,6 +60,9 @@ export type CartLineData = {
   unitFactor?: number
   /** Components when the variant is a set; they are reserved instead of the variant. */
   parts?: SetPart[] | null
+  /** Agreed unit price and name of a draft order's line. */
+  customPrice?: number | null
+  customName?: string | null
   weight: number | null
   length: number | null
   width: number | null

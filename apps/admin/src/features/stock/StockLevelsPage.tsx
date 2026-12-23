@@ -20,10 +20,12 @@ import {
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
+import { ListViews } from "../../components/ListViews"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { useCursorPages } from "../../lib/useCursorPages"
+import { useListColumns } from "../../lib/useListColumns"
 import type { StockListRow } from "./stockForm"
 
 const PAGE_SIZE = 20
@@ -44,6 +46,7 @@ export function StockLevelsPage() {
   const navigate = useNavigate()
   const { can } = usePermissions()
   const pages = useCursorPages(PAGE_SIZE)
+  const listColumns = useListColumns("stock")
   const [q, setQ] = useState("")
   const [lowOnly, setLowOnly] = useState(false)
   const [location, setLocation] = useState(ALL)
@@ -67,6 +70,7 @@ export function StockLevelsPage() {
     isLoading: query.isPending,
     pagination: pages.pagination(query.data?.nextCursor),
     hasNextPage: Boolean(query.data?.nextCursor),
+    columnVisibility: listColumns.columnVisibility,
     onRowClick: (_event, row) =>
       navigate({
         to: "/settings/stock/$variantPublicId",
@@ -110,6 +114,22 @@ export function StockLevelsPage() {
           />
           <Label htmlFor="lowOnly">Low stock only</Label>
         </div>
+        <ListViews
+          screen="stock"
+          instance={instance}
+          columns={listColumns}
+          filters={{
+            q: q.trim(),
+            low: lowOnly ? "yes" : undefined,
+            location: location === ALL ? undefined : location,
+          }}
+          onApply={(view) => {
+            setQ(view.q ?? "")
+            setLowOnly(view.low === "yes")
+            setLocation(view.location ?? ALL)
+            pages.reset()
+          }}
+        />
         {can("stock:write") ? (
           <Button size="small" variant="secondary" onClick={() => navigate({ to: "/stock/count" })}>
             Count stock

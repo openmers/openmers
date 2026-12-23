@@ -8,6 +8,16 @@ import { shopAddressInput } from "../shop/account"
 
 const id = z.string().min(1).max(64)
 
+export const orderCreatedSchema = z.object({
+  reservation: z.string(),
+  expiresAt: z.number().int(),
+  /** Set when the method places the order at once (cash on delivery). */
+  order: z.object({ id: z.string(), number: z.string() }).nullable(),
+  /** Bank details and reference to send to the customer; `null` once an order exists. */
+  instructions: z.record(z.string(), z.unknown()).nullable(),
+  totals: z.object({ currency: z.string(), gross: z.number().int() }),
+})
+
 /** Manual payment methods and shipping methods of the request channel the create form offers. */
 export const adminOrdersCreateOptions = adminProcedure("orders:write")
   .meta(
@@ -62,14 +72,4 @@ export const adminOrdersCreate = adminProcedure("orders:write")
       note: z.string().trim().max(5000).optional(),
     }),
   )
-  .output(
-    z.object({
-      reservation: z.string(),
-      expiresAt: z.number().int(),
-      /** Set when the method places the order at once (cash on delivery). */
-      order: z.object({ id: z.string(), number: z.string() }).nullable(),
-      /** Bank details and reference to send to the customer; `null` once an order exists. */
-      instructions: z.record(z.string(), z.unknown()).nullable(),
-      totals: z.object({ currency: z.string(), gross: z.number().int() }),
-    }),
-  )
+  .output(orderCreatedSchema)

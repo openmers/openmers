@@ -20,6 +20,7 @@ import {
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query"
 import { useSearch } from "@tanstack/react-router"
 import { useState } from "react"
+import { ListViews } from "../../components/ListViews"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
@@ -27,11 +28,12 @@ import { printHtml } from "../../lib/printHtml"
 import { meQuery } from "../../lib/session"
 import { statusLabel } from "../../lib/statusLabel"
 import { useCursorPages } from "../../lib/useCursorPages"
+import { useListColumns } from "../../lib/useListColumns"
 import { useRowLink } from "../../lib/useRowLink"
 import { MethodMismatchesCard } from "./MethodMismatches"
 import { type OrderBulkTagAction, OrderBulkTagDialog } from "./OrderBulkTagDialog"
 import { OrderCreateDialog } from "./OrderCreateDialog"
-import { type DayRange, OrderDateRange, rangeInput } from "./OrderDateRange"
+import { type DayRange, OrderDateRange, rangeInput, storedDay } from "./OrderDateRange"
 import { orderColumns } from "./orderColumns"
 import { PendingTransfersCard } from "./PendingTransfersCard"
 
@@ -50,6 +52,7 @@ export function OrdersPage() {
     params: { orderId: row.id },
   }))
   const pages = useCursorPages(PAGE_SIZE)
+  const listColumns = useListColumns("orders")
   const [selection, setSelection] = useState<DataTableRowSelectionState>({})
   const selectedIds = Object.keys(selection)
   const refilter = () => {
@@ -103,6 +106,7 @@ export function OrdersPage() {
       onRowSelectionChange: setSelection,
       enableRowSelection: true,
     },
+    columnVisibility: listColumns.columnVisibility,
     ...rowLink,
   })
   const canPrint = selectedIds.length > 0 && selectedIds.length <= MAX_BATCH
@@ -114,7 +118,7 @@ export function OrdersPage() {
       <MethodMismatchesCard />
       <PendingTransfersCard />
       <DataTable instance={instance} className="rounded-lg bg-card shadow-elevation-card-rest">
-        <DataTableToolbar className="gap-2">
+        <DataTableToolbar className="flex-wrap gap-2">
           <Heading level="h2">Orders</Heading>
           <Select
             size="small"
@@ -159,6 +163,25 @@ export function OrdersPage() {
             placeholder={
               can("customers:read_pii") ? "Search order number or email" : "Search order number"
             }
+          />
+          <ListViews
+            screen="orders"
+            instance={instance}
+            columns={listColumns}
+            filters={{
+              q: q.trim(),
+              state,
+              tag: tag.trim(),
+              from: range.from?.toString(),
+              to: range.to?.toString(),
+            }}
+            onApply={(view) => {
+              setQ(view.q ?? "")
+              setState(view.state as OrderFilter | undefined)
+              setTag(view.tag ?? "")
+              setRange({ from: storedDay(view.from), to: storedDay(view.to) })
+              refilter()
+            }}
           />
           <Button
             type="button"

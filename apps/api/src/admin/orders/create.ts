@@ -1,16 +1,5 @@
 import { contract, RpcError } from "@openmers/contract"
-import {
-  addLine,
-  auditStatement,
-  commerceSession,
-  createCart,
-  createReservation,
-  paymentFee,
-  resolveOrderCompany,
-  settle,
-  startCheckout,
-  updateCart,
-} from "@openmers/core"
+import { addLine, createCart, paymentFee, resolveOrderCompany, updateCart } from "@openmers/core"
 import { Hono } from "hono"
 import type { z } from "zod"
 import { fromContract, guardOf } from "../../rpc/adminRoute"
@@ -18,23 +7,13 @@ import type { ApiContext } from "../../rpc/base"
 import type { RpcEnv } from "../../rpc/context"
 import { withIdempotency } from "../../rpc/idempotency"
 import { channelAddressChecker } from "../../shop/cart/checkoutAddress"
-import { loadCart } from "../../shop/cart/current"
-import { holdMs } from "../../shop/checkout/holdMs"
-import { auditActorOf } from "../auditActor"
 import { assertOrderInScope, assertOrderVariants, orderCustomer } from "./createAccess"
+import { manualMethods, placeCart } from "./placeCart"
 
 const create = fromContract(contract.admin.orders.create)
 const createOptions = guardOf(contract.admin.orders.createOptions)
 
 type Input = z.infer<typeof contract.admin.orders.create.inputSchema>
-
-/** Only manual methods: a manual order never starts a card or hosted payment. */
-async function manualMethods(context: ApiContext) {
-  const config = await context.commerce.get(context.now)
-  return config.payments
-    .forChannel(context.ctx.channel.id)
-    .filter((method) => method.handler.kind === "manual")
-}
 
 /**
  * The storefront checkout path with the admin's choices: a cart bound to no session (the shopper's
@@ -83,75 +62,13 @@ async function place(context: ApiContext, input: Input) {
     cartPublicId,
     patch: { shippingAddress, billingAddress, shippingMethodId: shipping?.id ?? null },
   })
-  const groups = await commerceSession(context.platform, customer.id)
-  const buyer = {
-    ...context,
-    customer: { id: customer.id, publicId: customer.publicId, ...groups },
-  }
-  const priced = await loadCart(buyer, cartPublicId, { companyId })
-  const fee = paymentFee(method)
-  // nothing due means nothing is collected at the door, so there is no fee either
-  const cart =
-    fee > 0 && priced && priced.totals.gross > 0
-      ? await loadCart(buyer, cartPublicId, { companyId, paymentFee: fee })
-      : priced
-  if (!cart) throw new RpcError("NOT_FOUND", { message: "cart not found" })
-  const data = {
-    ...cart.data,
-    cart: { ...cart.data.cart, customerId: customer.id, email: customer.email },
-  }
-  const expiresAt = context.now + holdMs(method)
-  const { publicId } = await createReservation(ctx, {
-    data,
-    totals: cart.totals,
-    paymentMethodId: method.id,
-    expiresAt,
-    source: "admin",
+  return placeCart(context, {
+    cartPublicId,
+    customer,
+    method,
     companyId,
-    customerNote: input.note ?? null,
+    note: input.note ?? null,
   })
-  // As at the storefront: nothing due means no payment step, the order is placed at once.
-  const payable = cart.totals.gross
-  const start =
-    payable > 0
-      ? await startCheckout(ctx, method, {
-          publicId,
-          amount: payable,
-          currency: cart.totals.currency,
-          ...(customer.email ? { email: customer.email } : {}),
-        })
-      : null
-  const placed =
-    payable <= 0 || method.handler.settleOnConfirm
-      ? await settle(ctx, { reservationPublicId: publicId })
-      : null
-  await context.platform.atomic([
-    auditStatement(
-      context.platform.db,
-      {
-        actor: auditActorOf(ctx.actor),
-        action: "orders:create",
-        entityType: placed ? "order" : "checkout_reservation",
-        entityPublicId: placed ? placed.orderPublicId : publicId,
-        channelId: channel.id,
-        after: {
-          reservation: publicId,
-          customer: customer.publicId,
-          method: method.code,
-          gross: cart.totals.gross,
-        },
-        requestId: context.requestId,
-      },
-      context.now,
-    ),
-  ])
-  return {
-    reservation: publicId,
-    expiresAt,
-    order: placed ? { id: placed.orderPublicId, number: placed.number } : null,
-    instructions: placed || !start || !("instructions" in start) ? null : { ...start.instructions },
-    totals: { currency: cart.totals.currency, gross: cart.totals.gross },
-  }
 }
 
 /** Admin manual orders (`/rpc/admin/orders/create*`). */

@@ -43,11 +43,19 @@ export function shipCart(data: CartData, config: CalcConfig, subtotal: number): 
     subtotal,
     stockAt: (location, variant) => sellable.get(`${location}:${variant}`) ?? 0,
   })
-  const chosen = quote.options.find((o) => o.methodId === data.cart.shippingMethodId)
+  // an agreed fee is for one method, so the others are not offered next to it
+  const agreed = data.cart.draft?.shippingAmount
+  const options =
+    agreed == null
+      ? quote.options
+      : quote.options.flatMap((o) =>
+          o.methodId === data.cart.shippingMethodId ? [{ ...o, amount: agreed }] : [],
+        )
+  const chosen = options.find((o) => o.methodId === data.cart.shippingMethodId)
   const amount = chosen?.amount ?? 0
   return {
     needsShipping: quote.needsShipping,
-    options: quote.options,
+    options,
     methodId: chosen?.methodId ?? null,
     amount,
     discount: 0,

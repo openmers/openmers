@@ -65,7 +65,8 @@ export type ActionDef<A = unknown> = {
   run(args: A, state: ActionState): Discount[]
 }
 
-export type Adjustment = Discount & { promotionId: number }
+/** `promotionId` is `null` for a discount the shop gave by hand on a draft order; `name` is its reason. */
+export type Adjustment = Discount & { promotionId: number | null; name?: string | null }
 
 /** Kinds of discounts a promotion can be told to go together with. */
 export const DISCOUNT_CLASSES = ["product", "order", "shipping"] as const

@@ -26,7 +26,7 @@ export function blockingReservationsSql(): SQL {
 }
 
 export function abandonedCartSql(channelId: number, now: number, delayMs: number): SQL {
-  return sql`c."channel_id" = ${channelId} AND c."status" = 'active'
+  return sql`c."channel_id" = ${channelId} AND c."status" = 'active' AND c."draft" IS NULL
       AND c."expires_at" > ${now} AND c."updated_at" <= ${now - delayMs}
       AND EXISTS (SELECT 1 FROM "cart_lines" l WHERE l."cart_id" = c."id")
       AND NOT ${blockingReservationsSql()}`

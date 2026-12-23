@@ -19,6 +19,7 @@ describe("cartView helpers", () => {
       currency: "USD",
       email: null,
       couponCodes: [],
+      prepared: false,
       shippingAddress: null,
       billingAddress: null,
       shippingMethod: null,

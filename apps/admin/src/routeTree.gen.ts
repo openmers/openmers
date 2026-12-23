@@ -77,6 +77,9 @@ import { Route as HostSSessionIdRouteImport } from './routes/_host/s/$sessionId'
 import { Route as AppBlogTagsIndexRouteImport } from './routes/_app/blog/tags/index'
 import { Route as AppBlogTagsTagIdRouteImport } from './routes/_app/blog/tags/$tagId'
 import { Route as AppBlogTagsNewRouteImport } from './routes/_app/blog/tags/new'
+import { Route as AppOrdersDraftsIndexRouteImport } from './routes/_app/orders/drafts/index'
+import { Route as AppOrdersDraftsDraftIdRouteImport } from './routes/_app/orders/drafts/$draftId'
+import { Route as AppOrdersDraftsNewRouteImport } from './routes/_app/orders/drafts/new'
 import { Route as AppSettingsAdminsIndexRouteImport } from './routes/_app/settings/admins/index'
 import { Route as AppSettingsAdminsAdminIdRouteImport } from './routes/_app/settings/admins/$adminId'
 import { Route as AppSettingsApiKeysIndexRouteImport } from './routes/_app/settings/api-keys/index'
@@ -450,6 +453,21 @@ const AppBlogTagsNewRoute = AppBlogTagsNewRouteImport.update({
   path: '/blog/tags/new',
   getParentRoute: () => AppRoute,
 } as any)
+const AppOrdersDraftsIndexRoute = AppOrdersDraftsIndexRouteImport.update({
+  id: '/orders/drafts/',
+  path: '/orders/drafts/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOrdersDraftsDraftIdRoute = AppOrdersDraftsDraftIdRouteImport.update({
+  id: '/orders/drafts/$draftId',
+  path: '/orders/drafts/$draftId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOrdersDraftsNewRoute = AppOrdersDraftsNewRouteImport.update({
+  id: '/orders/drafts/new',
+  path: '/orders/drafts/new',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsAdminsIndexRoute = AppSettingsAdminsIndexRouteImport.update({
   id: '/settings/admins/',
   path: '/settings/admins/',
@@ -681,6 +699,8 @@ export interface FileRoutesByFullPath {
   '/stock/': typeof AppStockIndexRoute
   '/blog/tags/$tagId': typeof AppBlogTagsTagIdRoute
   '/blog/tags/new': typeof AppBlogTagsNewRoute
+  '/orders/drafts/$draftId': typeof AppOrdersDraftsDraftIdRoute
+  '/orders/drafts/new': typeof AppOrdersDraftsNewRoute
   '/settings/admins/$adminId': typeof AppSettingsAdminsAdminIdRoute
   '/settings/channels/$channelId': typeof AppSettingsChannelsChannelIdRoute
   '/settings/facets/$facetCode': typeof AppSettingsFacetsFacetCodeRoute
@@ -697,6 +717,7 @@ export interface FileRoutesByFullPath {
   '/stock/orders/$stockOrderId': typeof AppStockOrdersStockOrderIdRoute
   '/stock/orders/new': typeof AppStockOrdersNewRoute
   '/blog/tags/': typeof AppBlogTagsIndexRoute
+  '/orders/drafts/': typeof AppOrdersDraftsIndexRoute
   '/settings/admins/': typeof AppSettingsAdminsIndexRoute
   '/settings/api-keys/': typeof AppSettingsApiKeysIndexRoute
   '/settings/apps/': typeof AppSettingsAppsIndexRoute
@@ -779,6 +800,8 @@ export interface FileRoutesByTo {
   '/stock': typeof AppStockIndexRoute
   '/blog/tags/$tagId': typeof AppBlogTagsTagIdRoute
   '/blog/tags/new': typeof AppBlogTagsNewRoute
+  '/orders/drafts/$draftId': typeof AppOrdersDraftsDraftIdRoute
+  '/orders/drafts/new': typeof AppOrdersDraftsNewRoute
   '/settings/admins/$adminId': typeof AppSettingsAdminsAdminIdRoute
   '/settings/channels/$channelId': typeof AppSettingsChannelsChannelIdRoute
   '/settings/facets/$facetCode': typeof AppSettingsFacetsFacetCodeRoute
@@ -795,6 +818,7 @@ export interface FileRoutesByTo {
   '/stock/orders/$stockOrderId': typeof AppStockOrdersStockOrderIdRoute
   '/stock/orders/new': typeof AppStockOrdersNewRoute
   '/blog/tags': typeof AppBlogTagsIndexRoute
+  '/orders/drafts': typeof AppOrdersDraftsIndexRoute
   '/settings/admins': typeof AppSettingsAdminsIndexRoute
   '/settings/api-keys': typeof AppSettingsApiKeysIndexRoute
   '/settings/apps': typeof AppSettingsAppsIndexRoute
@@ -880,6 +904,8 @@ export interface FileRoutesById {
   '/_app/stock/': typeof AppStockIndexRoute
   '/_app/blog/tags/$tagId': typeof AppBlogTagsTagIdRoute
   '/_app/blog/tags/new': typeof AppBlogTagsNewRoute
+  '/_app/orders/drafts/$draftId': typeof AppOrdersDraftsDraftIdRoute
+  '/_app/orders/drafts/new': typeof AppOrdersDraftsNewRoute
   '/_app/settings/admins/$adminId': typeof AppSettingsAdminsAdminIdRoute
   '/_app/settings/channels/$channelId': typeof AppSettingsChannelsChannelIdRoute
   '/_app/settings/facets/$facetCode': typeof AppSettingsFacetsFacetCodeRoute
@@ -896,6 +922,7 @@ export interface FileRoutesById {
   '/_app/stock/orders/$stockOrderId': typeof AppStockOrdersStockOrderIdRoute
   '/_app/stock/orders/new': typeof AppStockOrdersNewRoute
   '/_app/blog/tags/': typeof AppBlogTagsIndexRoute
+  '/_app/orders/drafts/': typeof AppOrdersDraftsIndexRoute
   '/_app/settings/admins/': typeof AppSettingsAdminsIndexRoute
   '/_app/settings/api-keys/': typeof AppSettingsApiKeysIndexRoute
   '/_app/settings/apps/': typeof AppSettingsAppsIndexRoute
@@ -980,6 +1007,8 @@ export interface FileRouteTypes {
     | '/stock/'
     | '/blog/tags/$tagId'
     | '/blog/tags/new'
+    | '/orders/drafts/$draftId'
+    | '/orders/drafts/new'
     | '/settings/admins/$adminId'
     | '/settings/channels/$channelId'
     | '/settings/facets/$facetCode'
@@ -996,6 +1025,7 @@ export interface FileRouteTypes {
     | '/stock/orders/$stockOrderId'
     | '/stock/orders/new'
     | '/blog/tags/'
+    | '/orders/drafts/'
     | '/settings/admins/'
     | '/settings/api-keys/'
     | '/settings/apps/'
@@ -1078,6 +1108,8 @@ export interface FileRouteTypes {
     | '/stock'
     | '/blog/tags/$tagId'
     | '/blog/tags/new'
+    | '/orders/drafts/$draftId'
+    | '/orders/drafts/new'
     | '/settings/admins/$adminId'
     | '/settings/channels/$channelId'
     | '/settings/facets/$facetCode'
@@ -1094,6 +1126,7 @@ export interface FileRouteTypes {
     | '/stock/orders/$stockOrderId'
     | '/stock/orders/new'
     | '/blog/tags'
+    | '/orders/drafts'
     | '/settings/admins'
     | '/settings/api-keys'
     | '/settings/apps'
@@ -1178,6 +1211,8 @@ export interface FileRouteTypes {
     | '/_app/stock/'
     | '/_app/blog/tags/$tagId'
     | '/_app/blog/tags/new'
+    | '/_app/orders/drafts/$draftId'
+    | '/_app/orders/drafts/new'
     | '/_app/settings/admins/$adminId'
     | '/_app/settings/channels/$channelId'
     | '/_app/settings/facets/$facetCode'
@@ -1194,6 +1229,7 @@ export interface FileRouteTypes {
     | '/_app/stock/orders/$stockOrderId'
     | '/_app/stock/orders/new'
     | '/_app/blog/tags/'
+    | '/_app/orders/drafts/'
     | '/_app/settings/admins/'
     | '/_app/settings/api-keys/'
     | '/_app/settings/apps/'
@@ -1699,6 +1735,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBlogTagsNewRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/orders/drafts/': {
+      id: '/_app/orders/drafts/'
+      path: '/orders/drafts'
+      fullPath: '/orders/drafts/'
+      preLoaderRoute: typeof AppOrdersDraftsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/orders/drafts/$draftId': {
+      id: '/_app/orders/drafts/$draftId'
+      path: '/orders/drafts/$draftId'
+      fullPath: '/orders/drafts/$draftId'
+      preLoaderRoute: typeof AppOrdersDraftsDraftIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/orders/drafts/new': {
+      id: '/_app/orders/drafts/new'
+      path: '/orders/drafts/new'
+      fullPath: '/orders/drafts/new'
+      preLoaderRoute: typeof AppOrdersDraftsNewRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/admins/': {
       id: '/_app/settings/admins/'
       path: '/settings/admins'
@@ -1971,6 +2028,8 @@ interface AppRouteChildren {
   AppStockIndexRoute: typeof AppStockIndexRoute
   AppBlogTagsTagIdRoute: typeof AppBlogTagsTagIdRoute
   AppBlogTagsNewRoute: typeof AppBlogTagsNewRoute
+  AppOrdersDraftsDraftIdRoute: typeof AppOrdersDraftsDraftIdRoute
+  AppOrdersDraftsNewRoute: typeof AppOrdersDraftsNewRoute
   AppSettingsAdminsAdminIdRoute: typeof AppSettingsAdminsAdminIdRoute
   AppSettingsChannelsChannelIdRoute: typeof AppSettingsChannelsChannelIdRoute
   AppSettingsFacetsFacetCodeRoute: typeof AppSettingsFacetsFacetCodeRoute
@@ -1987,6 +2046,7 @@ interface AppRouteChildren {
   AppStockOrdersStockOrderIdRoute: typeof AppStockOrdersStockOrderIdRoute
   AppStockOrdersNewRoute: typeof AppStockOrdersNewRoute
   AppBlogTagsIndexRoute: typeof AppBlogTagsIndexRoute
+  AppOrdersDraftsIndexRoute: typeof AppOrdersDraftsIndexRoute
   AppSettingsAdminsIndexRoute: typeof AppSettingsAdminsIndexRoute
   AppSettingsApiKeysIndexRoute: typeof AppSettingsApiKeysIndexRoute
   AppSettingsAppsIndexRoute: typeof AppSettingsAppsIndexRoute
@@ -2063,6 +2123,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppStockIndexRoute: AppStockIndexRoute,
   AppBlogTagsTagIdRoute: AppBlogTagsTagIdRoute,
   AppBlogTagsNewRoute: AppBlogTagsNewRoute,
+  AppOrdersDraftsDraftIdRoute: AppOrdersDraftsDraftIdRoute,
+  AppOrdersDraftsNewRoute: AppOrdersDraftsNewRoute,
   AppSettingsAdminsAdminIdRoute: AppSettingsAdminsAdminIdRoute,
   AppSettingsChannelsChannelIdRoute: AppSettingsChannelsChannelIdRoute,
   AppSettingsFacetsFacetCodeRoute: AppSettingsFacetsFacetCodeRoute,
@@ -2081,6 +2143,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppStockOrdersStockOrderIdRoute: AppStockOrdersStockOrderIdRoute,
   AppStockOrdersNewRoute: AppStockOrdersNewRoute,
   AppBlogTagsIndexRoute: AppBlogTagsIndexRoute,
+  AppOrdersDraftsIndexRoute: AppOrdersDraftsIndexRoute,
   AppSettingsAdminsIndexRoute: AppSettingsAdminsIndexRoute,
   AppSettingsApiKeysIndexRoute: AppSettingsApiKeysIndexRoute,
   AppSettingsAppsIndexRoute: AppSettingsAppsIndexRoute,

@@ -13,6 +13,7 @@ import { blogCommentAdminType } from "./blog_comment_admin"
 import { cartReminderType } from "./cart_reminder"
 import { companyApprovedType } from "./company_approved"
 import { companyRejectedType } from "./company_rejected"
+import { draftOrderType } from "./draft_order"
 import { emailConfirmType } from "./email_confirm"
 import { exportReadyType } from "./export_ready"
 import { lowStockAdminType } from "./low_stock_admin"
@@ -83,6 +84,7 @@ export const NOTIFICATION_TYPES = {
   low_stock_admin: lowStockAdminType,
   blog_comment_admin: blogCommentAdminType,
   cart_reminder: cartReminderType,
+  draft_order: draftOrderType,
   back_in_stock: backInStockType,
   alert_admin: alertAdminType,
   company_approved: companyApprovedType,

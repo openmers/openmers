@@ -47,6 +47,12 @@ export {
   companyRejectedType,
 } from "./company_rejected"
 export {
+  type DraftOrderMailData,
+  draftOrderDataSchema,
+  draftOrderSample,
+  draftOrderType,
+} from "./draft_order"
+export {
   EXPORT_LINK_TTL_SECONDS,
   type ExportReadyData,
   exportObjectKeyOf,

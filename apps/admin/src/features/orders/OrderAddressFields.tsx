@@ -33,12 +33,15 @@ export function OrderAddressFields({
   namePrefix = "",
   disabled,
   defaults,
+  anyCountry = false,
 }: {
   idPrefix: string
   namePrefix?: string
   disabled?: boolean
   /** Stored address to correct; its country is fixed. */
   defaults?: Record<string, unknown>
+  /** The country can be changed too. */
+  anyCountry?: boolean
 }) {
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -54,7 +57,7 @@ export function OrderAddressFields({
             defaultValue={
               typeof defaults?.[field.name] === "string" ? String(defaults[field.name]) : ""
             }
-            readOnly={defaults !== undefined && field.name === "country"}
+            readOnly={!anyCountry && defaults !== undefined && field.name === "country"}
           />
         </div>
       ))}

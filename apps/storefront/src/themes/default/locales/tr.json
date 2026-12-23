@@ -442,5 +442,6 @@
   "Used": "Kullanıldı",
   "No longer valid": "Artık geçerli değil",
   "Yes": "Evet",
-  "No": "Hayır"
+  "No": "Hayır",
+  "The shop prepared this order for you. Its items and prices are fixed.": "Bu siparişi mağaza sizin için hazırladı. Ürünleri ve fiyatları değiştirilemez."
 }

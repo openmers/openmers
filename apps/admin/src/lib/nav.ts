@@ -76,6 +76,7 @@ const coreNavItems: NavItem[] = [
     permission: "orders:read",
     icon: Inbox,
     children: [
+      { to: "/orders/drafts", label: "Draft orders", permission: "orders:read" },
       { to: "/returns", label: "Returns", permission: "orders:read" },
       { to: "/carts/abandoned", label: "Abandoned carts", permission: "customers:read" },
     ],

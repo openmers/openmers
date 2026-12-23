@@ -3,6 +3,7 @@ import { Hono } from "hono"
 import type { AppEnv } from "../http/env"
 import { apiError } from "../http/errors"
 import { mcpRoute } from "../mcp"
+import { payLinkRoute } from "../shop/checkout/payLink"
 import { restApp, rpcApp } from "./index"
 
 type MountedEnv = { Variables: AppEnv["Variables"]; Bindings: AppEnv["Variables"] }
@@ -17,6 +18,7 @@ const mounted = new Hono<MountedEnv>()
     await next()
   })
   .all("/api/mcp", mcpRoute)
+  .route("/api/pay", payLinkRoute as unknown as Hono<MountedEnv>)
   .route("/api", restApp)
   .route("/rpc", rpcApp)
 

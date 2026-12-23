@@ -1,5 +1,6 @@
 import { type ApplyPromotionsResult, applyPromotions } from "../../../promotions"
-import type { CartData } from "../../queries/cartData"
+import { allocateOrderDiscount } from "../../../tax"
+import type { CartData, CartDraft } from "../../queries/cartData"
 import type { CalcConfig, PricedLine } from "../types"
 import { toAddress } from "./quoteShipping"
 
@@ -14,6 +15,7 @@ export function promoteLines(
   config: CalcConfig,
   shipping: number,
 ): ApplyPromotionsResult {
+  if (data.cart.draft) return agreedDiscount(data.cart.draft, lines)
   return applyPromotions({
     promotions: config.promotions,
     now: config.now,
@@ -40,4 +42,30 @@ export function promoteLines(
       data: data.promoData,
     },
   })
+}
+
+/** A draft order takes the discount the shop typed in and no promotion or coupon. */
+function agreedDiscount(draft: CartDraft, lines: readonly PricedLine[]): ApplyPromotionsResult {
+  const subtotal = lines.reduce((n, l) => n + l.amount, 0)
+  const { discount } = draft
+  const wanted = !discount
+    ? 0
+    : discount.kind === "percent"
+      ? Math.round((subtotal * discount.value) / 10_000)
+      : discount.value
+  const amount = Math.min(wanted, subtotal)
+  const shares = allocateOrderDiscount(
+    amount,
+    lines.map((l) => l.amount),
+  )
+  const allocation = lines.map((l, i) => ({ lineKey: l.key, amount: shares[i] ?? 0 }))
+  return {
+    results: [],
+    adjustments:
+      amount > 0
+        ? [{ target: "order", amount, allocation, promotionId: null, name: discount?.name ?? null }]
+        : [],
+    lineDiscounts: Object.fromEntries(allocation.map((a) => [a.lineKey, a.amount])),
+    shippingDiscount: 0,
+  }
 }

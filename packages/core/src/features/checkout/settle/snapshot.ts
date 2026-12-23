@@ -18,6 +18,8 @@ export type SettleSnapshot = {
     /** Components of a set at reservation time. */
     parts?: SetPart[] | null
     personalization: Record<string, unknown> | null
+    /** Name of a draft order's item that is not in the catalog. */
+    customName?: string
   })[]
   shipping: Omit<ShippingTotals, "options">
   promotions: PromotionResult[]

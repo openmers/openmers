@@ -2,6 +2,7 @@ import { contract, RpcError } from "@openmers/contract"
 import {
   addLine,
   addMany,
+  type CartDraft,
   parseQuickOrderCsv,
   promotionOfCode,
   removeLine,
@@ -26,9 +27,14 @@ async function mutate(
   context: Context,
   write: (cart: LoadedCart) => Promise<unknown>,
   create = false,
+  // an order the shop prepared takes an address and, without an agreed fee, a shipping method
+  allowed: (draft: CartDraft) => boolean = () => false,
 ) {
   const cart = await currentCart(context, { create })
   if (!cart) throw new RpcError("NOT_FOUND", { message: "no cart" })
+  if (cart.data.cart.draft && !allowed(cart.data.cart.draft)) {
+    throw new RpcError("INVALID_INPUT", { message: "this order was prepared by the shop" })
+  }
   await write(cart)
   const reloaded = await loadCart(context, cart.data.cart.publicId)
   return viewOut(await cartView(context, reloaded, context.ctx.channel.id, context.ctx.lang))
@@ -180,42 +186,52 @@ export const cartRoutes = new Hono<RpcEnv>()
   .post("/setShippingMethod", shopInput(shape.setShippingMethod), async (c) => {
     const context = c.var.rpc
     const input = c.req.valid("json")
-    const view = await mutate(context, async (cart) => {
-      const method =
-        input.method === null
-          ? null
-          : cart.config.shippingMethods.find(
-              (m) => m.publicId === input.method && m.channelIds.includes(context.ctx.channel.id),
-            )
-      if (method === undefined) throw new RpcError("INVALID_INPUT", { message: "unknown method" })
-      return updateCart(context.ctx, {
-        cartPublicId: cart.data.cart.publicId,
-        version: input.version ?? cart.data.cart.version,
-        patch: { shippingMethodId: method?.id ?? null },
-      })
-    })
+    const view = await mutate(
+      context,
+      async (cart) => {
+        const method =
+          input.method === null
+            ? null
+            : cart.config.shippingMethods.find(
+                (m) => m.publicId === input.method && m.channelIds.includes(context.ctx.channel.id),
+              )
+        if (method === undefined) throw new RpcError("INVALID_INPUT", { message: "unknown method" })
+        return updateCart(context.ctx, {
+          cartPublicId: cart.data.cart.publicId,
+          version: input.version ?? cart.data.cart.version,
+          patch: { shippingMethodId: method?.id ?? null },
+        })
+      },
+      false,
+      (draft) => draft.shippingAmount == null,
+    )
     return c.json(view, 200)
   })
   .post("/setAddress", shopInput(shape.setAddress), async (c) => {
     const context = c.var.rpc
     const input = c.req.valid("json")
-    const view = await mutate(context, async (cart) => {
-      const check = await channelAddressChecker(context.ctx.platform.db, context.ctx.channel.id)
-      const given = input as {
-        shipping: Record<string, unknown>
-        billing?: Record<string, unknown>
-      }
-      const shipping = check(shareTaxId(given.shipping, given.billing))
-      const billing = given.billing ? check(shareTaxId(given.billing, given.shipping)) : null
-      return updateCart(context.ctx, {
-        cartPublicId: cart.data.cart.publicId,
-        version: input.version ?? cart.data.cart.version,
-        patch: {
-          shippingAddress: shipping,
-          billingAddress: billing,
-          ...(input.email ? { email: input.email } : {}),
-        },
-      })
-    })
+    const view = await mutate(
+      context,
+      async (cart) => {
+        const check = await channelAddressChecker(context.ctx.platform.db, context.ctx.channel.id)
+        const given = input as {
+          shipping: Record<string, unknown>
+          billing?: Record<string, unknown>
+        }
+        const shipping = check(shareTaxId(given.shipping, given.billing))
+        const billing = given.billing ? check(shareTaxId(given.billing, given.shipping)) : null
+        return updateCart(context.ctx, {
+          cartPublicId: cart.data.cart.publicId,
+          version: input.version ?? cart.data.cart.version,
+          patch: {
+            shippingAddress: shipping,
+            billingAddress: billing,
+            ...(input.email ? { email: input.email } : {}),
+          },
+        })
+      },
+      false,
+      () => true,
+    )
     return c.json(view, 200)
   })

@@ -98,6 +98,7 @@ export {
   companyRejectedDataSchema,
   companyRejectedSample,
   companyRejectedType,
+  type DraftOrderMailData,
   defaultTemplates,
   EXPORT_LINK_TTL_SECONDS,
   type ExportReadyData,

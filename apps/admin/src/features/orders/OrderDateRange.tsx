@@ -1,8 +1,17 @@
-import { DatePicker } from "@openmers/ui"
+import { DatePicker, parseDate } from "@openmers/ui"
 import type { ComponentProps } from "react"
 
 export type Day = NonNullable<ComponentProps<typeof DatePicker>["value"]>
 export type DayRange = { from?: Day; to?: Day }
+
+/** A day kept as "YYYY-MM-DD" in a saved view; anything unreadable is no day. */
+export function storedDay(value: string | undefined): Day | undefined {
+  try {
+    return value ? parseDate(value) : undefined
+  } catch {
+    return undefined
+  }
+}
 
 const CIVIL_PARTS = {
   year: "numeric",

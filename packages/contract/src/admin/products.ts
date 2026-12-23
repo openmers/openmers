@@ -81,13 +81,17 @@ export const adminProductsList = adminProcedure("products:read")
   .meta(
     agentTool({
       risk: "read",
-      summary: "List products, most recently updated first; optional name/SKU search.",
+      summary:
+        "List products, most recently updated first; filter by name/SKU, vendor, product type or tag.",
     }),
   )
   .input(
     cursorInputSchema.extend({
       status: productStatusSchema.optional(),
       q: z.string().trim().max(100).optional(),
+      vendor: z.string().max(200).optional(),
+      productType: z.string().max(200).optional(),
+      tag: z.string().max(200).optional(),
     }),
   )
   .output(pageSchema(productListItemSchema))

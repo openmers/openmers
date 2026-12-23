@@ -48,6 +48,9 @@ export const carts = sqliteTable(
     email: text("email"),
     version: integer("version").notNull().default(0),
     expiresAt: integer("expires_at").notNull(),
+    // an order the shop prepared: agreed prices, its own discount and delivery fee; the shopper
+    // can pay it but not change it
+    draft: text("draft", { mode: "json" }).$type<Json>(),
     // set once when the abandoned-cart reminder was enqueued; never reset (one reminder per cart)
     remindedAt: integer("reminded_at"),
     createdAt: createdAt(),
@@ -80,6 +83,9 @@ export const cartLines = sqliteTable(
     personalization: text("personalization", { mode: "json" }).$type<Json>(),
     // first 16 bytes of the canonical personalization JSON's SHA-256 (32 lowercase hex); '' if none
     lineKey: text("line_key").notNull(),
+    // draft orders only: agreed unit price and, on an item not in the catalog, its name
+    customPrice: integer("custom_price"),
+    customName: text("custom_name"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

@@ -21,6 +21,9 @@ export type ListProductsInput = {
   status?: ProductStatus
   /** Case-insensitive substring match on any translated name (any language or channel) or active variant SKU. */
   q?: string
+  vendor?: string
+  productType?: string
+  tag?: string
   /** Admin record-level policy; absent means a worker/system query without a policy. */
   scope?: CompiledScope
 }
@@ -53,6 +56,13 @@ export function productPageSize(limit: number | undefined): number {
 export function listProductsQuery(db: Db, input: ListProductsInput = {}) {
   const filters: SQL[] = [isNull(products.deletedAt)]
   if (input.status) filters.push(eq(products.status, input.status))
+  if (input.vendor) filters.push(eq(products.vendor, input.vendor))
+  if (input.productType) filters.push(eq(products.productType, input.productType))
+  if (input.tag) {
+    filters.push(
+      sql`EXISTS (SELECT 1 FROM json_each(${products.tags}) t WHERE t."value" = ${input.tag})`,
+    )
+  }
   const term = input.q?.trim().slice(0, 100)
   if (term) {
     const pattern = `%${escapeLike(term)}%`

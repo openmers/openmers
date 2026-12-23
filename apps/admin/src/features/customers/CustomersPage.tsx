@@ -16,12 +16,14 @@ import {
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { useState } from "react"
+import { ListViews } from "../../components/ListViews"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
 import { statusLabel } from "../../lib/statusLabel"
 import { useCursorPages } from "../../lib/useCursorPages"
+import { useListColumns } from "../../lib/useListColumns"
 import { useRowLink } from "../../lib/useRowLink"
 import { type BulkTagAction, CustomerBulkTagDialog } from "./CustomerBulkTagDialog"
 import { CustomerCreateDialog } from "./CustomerCreateDialog"
@@ -70,6 +72,7 @@ export function CustomersPage() {
     params: { customerId: row.id },
   }))
   const pages = useCursorPages(PAGE_SIZE)
+  const listColumns = useListColumns("customers")
   const [q, setQ] = useState("")
   const [state, setState] = useState<CustomerState | undefined>()
   const [tag, setTag] = useState<string | undefined>()
@@ -102,6 +105,7 @@ export function CustomersPage() {
           command({ label: "Remove tag", shortcut: "u", action: () => setBulkAction("remove") }),
         ]
       : undefined,
+    columnVisibility: listColumns.columnVisibility,
     ...rowLink,
   })
 
@@ -126,6 +130,18 @@ export function CustomersPage() {
           }}
           onTagChange={(next) => {
             setTag(next)
+            refilter()
+          }}
+        />
+        <ListViews
+          screen="customers"
+          instance={instance}
+          columns={listColumns}
+          filters={{ q: q.trim(), state, tag }}
+          onApply={(view) => {
+            setQ(view.q ?? "")
+            setState(view.state as CustomerState | undefined)
+            setTag(view.tag)
             refilter()
           }}
         />

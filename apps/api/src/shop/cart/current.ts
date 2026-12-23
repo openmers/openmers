@@ -31,16 +31,28 @@ type Ctx = Pick<
   | "now"
 >
 
-/** A cart this caller may use: active, this channel, and its own (guest cart ↔ no session). */
+/**
+ * A cart this caller may use: active, this channel, and its own (guest cart ↔ no session). An order
+ * the shop prepared is for whoever holds its link.
+ */
 function usable(context: Ctx, data: CartData): boolean {
   return (
     data.cart.status === "active" &&
     data.cart.channelId === context.ctx.channel.id &&
-    data.cart.customerId === (context.customer?.id ?? null)
+    (Boolean(data.cart.draft) || data.cart.customerId === (context.customer?.id ?? null))
   )
 }
 
-async function setCookie(context: Ctx, publicId: string): Promise<void> {
+/** The order goes to the one who pays it: the signed-in customer, or the e-mail given as a guest. */
+const forPayer = (context: Ctx, loaded: LoadedCart): LoadedCart => ({
+  ...loaded,
+  data: {
+    ...loaded.data,
+    cart: { ...loaded.data.cart, customerId: context.customer?.id ?? null },
+  },
+})
+
+export async function setCartCookie(context: Ctx, publicId: string): Promise<void> {
   const value = await context.cartSigner.sign(publicId)
   context.resHeaders?.append("set-cookie", cartCookie(value, context.https))
 }
@@ -145,7 +157,7 @@ const unpriced = (cart: LoadedCart) =>
 export async function followMarketCurrency(context: Ctx): Promise<void> {
   const cart = await currentCart(context)
   const { currency } = context.ctx
-  if (!cart || cart.data.cart.currency === currency) return
+  if (!cart || cart.data.cart.draft || cart.data.cart.currency === currency) return
   const { publicId: cartPublicId, currency: before } = cart.data.cart
   if (!(await setCartCurrency(context.ctx, { cartPublicId, currency, withLines: true }))) return
   const switched = await loadCart(context, cartPublicId)
@@ -168,9 +180,24 @@ export async function currentCart(
   const fromCookie = raw ? await context.cartSigner.verify(raw) : null
   const cookieCart = fromCookie ? await loadCart(context, fromCookie, opts) : null
   if (cookieCart && usable(context, cookieCart.data)) {
+    // shopping on starts a cart of one's own; the prepared order stays reachable by its link
+    if (cookieCart.data.cart.draft) {
+      if (!opts.create) return forPayer(context, cookieCart)
+      return ownCart(context, null, null, opts)
+    }
     return syncEmptyCartCurrency(context, cookieCart, opts)
   }
 
+  return ownCart(context, cookieCart, fromCookie, opts)
+}
+
+/** The signed-in customer's cart, the guest cart taken over, or a new one. */
+async function ownCart(
+  context: Ctx,
+  cookieCart: LoadedCart | null,
+  fromCookie: string | null,
+  opts: { create?: boolean } & LoadCartOptions,
+): Promise<LoadedCart | null> {
   const { customer } = context
   const channelId = context.ctx.channel.id
   let publicId: string | null = null
@@ -210,7 +237,7 @@ export async function currentCart(
     })
   }
   if (!publicId) return null
-  if (publicId !== fromCookie) await setCookie(context, publicId)
+  if (publicId !== fromCookie) await setCartCookie(context, publicId)
   const loaded = await loadCart(context, publicId, opts)
   return loaded ? syncEmptyCartCurrency(context, loaded, opts) : null
 }

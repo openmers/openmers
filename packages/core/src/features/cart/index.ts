@@ -47,6 +47,7 @@ export {
 export type {
   CartAddress,
   CartData,
+  CartDraft,
   CartLineData,
   CartPrice,
   CartRow,

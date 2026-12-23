@@ -1,7 +1,7 @@
 import { resolvePrice } from "../../../pricing"
 import { effectiveDefinition } from "../../personalization/schema"
 import { surchargePerUnit } from "../../personalization/surcharge"
-import type { CartData } from "../../queries/cartData"
+import type { CartData, CartLineData } from "../../queries/cartData"
 import { CartError } from "../../types"
 import type { CalcConfig, CartTotals, PricedLine } from "../types"
 
@@ -19,6 +19,10 @@ export function priceLines(
   for (const line of data.lines) {
     if (line.sellable === false) {
       unavailable.push({ lineId: line.id, reason: "NOT_SELLABLE" })
+      continue
+    }
+    if (line.customPrice != null) {
+      lines.push(agreedLine(line, line.customPrice, config))
       continue
     }
     const candidates = data.prices.filter((p) => p.variantId === line.variantId)
@@ -63,4 +67,28 @@ export function priceLines(
     })
   }
   return { lines, unavailable }
+}
+
+/** A draft order's line at the price the shop agreed; it takes no price list and no surcharge. */
+function agreedLine(line: CartLineData, unitPrice: number, config: CalcConfig): PricedLine {
+  const amount = unitPrice * line.quantity
+  if (!Number.isSafeInteger(amount))
+    throw new CartError("INVALID_INPUT", "line amount is too large")
+  return {
+    key: String(line.id),
+    lineId: line.id,
+    variantId: line.variantId,
+    productId: line.productId,
+    collectionIds: line.collectionIds,
+    quantity: line.quantity,
+    priceList: "",
+    priceType: "base",
+    includesTax: config.channel.pricesIncludeTax,
+    baseUnitPrice: unitPrice,
+    surcharge: 0,
+    unitPrice,
+    amount,
+    taxCategoryId: line.taxCategoryId,
+    personalized: false,
+  }
 }

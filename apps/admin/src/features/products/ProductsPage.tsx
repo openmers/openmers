@@ -1,8 +1,6 @@
 import {
   Alert,
-  Badge,
   Button,
-  createDataTableColumnHelper,
   DataTable,
   DataTablePagination,
   type DataTableRowSelectionState,
@@ -15,129 +13,55 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  StatusBadge,
   useDataTable,
 } from "@openmers/ui"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
+import { ListViews } from "../../components/ListViews"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
-import { formatDate, formatMoney } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
 import { useCursorPages } from "../../lib/useCursorPages"
+import { useListColumns } from "../../lib/useListColumns"
 import { useRowLink } from "../../lib/useRowLink"
 import { ProductBulkDelete } from "./ProductBulkDelete"
 import { ProductExportButton } from "./ProductExportButton"
 import { ProductImportButton } from "./ProductImportButton"
-import { type ProductStatus, statusColor, statusLabel } from "./productFormState"
+import { ProductLabelFilters, type ProductLabels } from "./ProductLabelFilters"
+import { type ProductRow, productColumns, productSelect } from "./productColumns"
+import { type ProductStatus, statusLabel } from "./productFormState"
 
 export const PRODUCTS_PAGE_SIZE = 20
 
-type Row = {
-  publicId: string
-  version: number
-  name: string
-  slug: string
-  status: ProductStatus
-  updatedAt: number
-  hasUnpricedVariant?: boolean
-  thumbnailUrl?: string | null
-  price?: { min: number; max: number; currency: string } | null
-  variantCount?: number
-  available?: number | null
-}
-
-function priceText({ price }: Row): string {
-  if (!price) return ""
-  const low = formatMoney(price.min, price.currency)
-  return price.min === price.max ? low : `${low} – ${formatMoney(price.max, price.currency)}`
-}
-
-function stockText({ available, variantCount = 1 }: Row): string {
-  if (available === undefined) return ""
-  if (available === null) return "Not tracked"
-  return variantCount > 1
-    ? `${available} in stock for ${variantCount} variants`
-    : `${available} in stock`
-}
-
 const ALL = "all"
 
-const column = createDataTableColumnHelper<Row>()
-const columns = [
-  column.display({
-    id: "thumbnail",
-    header: "Image",
-    cell: ({ row }) => (
-      <div className="size-10 overflow-hidden rounded-md border border-border bg-muted">
-        {row.original.thumbnailUrl ? (
-          <img
-            src={row.original.thumbnailUrl}
-            alt=""
-            loading="lazy"
-            className="size-full object-cover"
-          />
-        ) : null}
-      </div>
-    ),
-  }),
-  column.accessor("name", { header: "Name" }),
-  column.accessor("slug", { header: "Slug" }),
-  column.accessor("status", {
-    header: "Status",
-    cell: ({ row }) => (
-      <StatusBadge color={statusColor[row.original.status]}>
-        {statusLabel[row.original.status]}
-      </StatusBadge>
-    ),
-  }),
-  column.display({
-    id: "stock",
-    header: "Stock",
-    cell: ({ row }) => (
-      <span className={(row.original.available ?? 1) <= 0 ? "text-fg-error" : undefined}>
-        {stockText(row.original)}
-      </span>
-    ),
-  }),
-  column.display({
-    id: "price",
-    header: "Price",
-    cell: ({ row }) => (
-      <span className="flex items-center gap-2 whitespace-nowrap">
-        {priceText(row.original)}
-        {row.original.hasUnpricedVariant ? (
-          <Badge color="orange" size="2xsmall">
-            No price
-          </Badge>
-        ) : null}
-      </span>
-    ),
-  }),
-  column.accessor("updatedAt", {
-    header: "Updated",
-    cell: ({ row }) => formatDate(row.original.updatedAt),
-  }),
-]
-const selectableColumns = [column.select(), ...columns]
+const selectableColumns = [productSelect, ...productColumns]
 
 export function ProductsPage() {
   const pages = useCursorPages(PRODUCTS_PAGE_SIZE)
   const navigate = useNavigate()
-  const rowLink = useRowLink<Row>((row) => ({
+  const rowLink = useRowLink<ProductRow>((row) => ({
     to: "/products/$productId",
     params: { productId: row.publicId },
   }))
   const { can } = usePermissions()
   const [status, setStatus] = useState<ProductStatus | undefined>()
+  const [labels, setLabels] = useState<ProductLabels>({})
   const [q, setQ] = useState("")
+  const listColumns = useListColumns("products")
   const [selection, setSelection] = useState<DataTableRowSelectionState>({})
   const [bulkError, setBulkError] = useState<string | null>(null)
   const canDelete = can("products:delete")
   const query = useQuery({
     ...rpc.admin.products.list.queryOptions({
-      input: { cursor: pages.cursor, limit: PRODUCTS_PAGE_SIZE, status, q: q.trim() || undefined },
+      input: {
+        cursor: pages.cursor,
+        limit: PRODUCTS_PAGE_SIZE,
+        status,
+        q: q.trim() || undefined,
+        ...labels,
+      },
     }),
     placeholderData: keepPreviousData,
   })
@@ -147,7 +71,7 @@ export function ProductsPage() {
     .map(({ publicId, version }) => ({ publicId, version }))
   const instance = useDataTable({
     data: rows,
-    columns: canDelete ? selectableColumns : columns,
+    columns: canDelete ? selectableColumns : productColumns,
     getRowId: (row) => row.publicId,
     isLoading: query.isPending,
     pagination: pages.pagination(query.data?.nextCursor),
@@ -162,6 +86,7 @@ export function ProductsPage() {
     rowSelection: canDelete
       ? { state: selection, onRowSelectionChange: setSelection, enableRowSelection: true }
       : undefined,
+    columnVisibility: listColumns.columnVisibility,
     ...rowLink,
   })
 
@@ -192,6 +117,25 @@ export function ProductsPage() {
             ))}
           </SelectContent>
         </Select>
+        <ProductLabelFilters
+          value={labels}
+          onChange={(next) => {
+            setLabels(next)
+            pages.reset()
+          }}
+        />
+        <ListViews
+          screen="products"
+          instance={instance}
+          columns={listColumns}
+          filters={{ q: q.trim(), status, ...labels }}
+          onApply={({ q: text, status: wanted, vendor, productType, tag }) => {
+            setQ(text ?? "")
+            setStatus(wanted as ProductStatus | undefined)
+            setLabels({ vendor, productType, tag })
+            pages.reset()
+          }}
+        />
         <ProductExportButton />
         {canDelete ? (
           <ProductBulkDelete

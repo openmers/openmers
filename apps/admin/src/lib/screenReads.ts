@@ -14,12 +14,16 @@ const { admin } = rpc
  * answer is not shared (`firstReads.test.tsx` checks each one).
  */
 export const screenReads: Record<string, (may: May) => Read[]> = {
-  "/products": () => [read(admin.products.list.queryOptions({ input: { limit: 20 } }))],
+  "/products": () => [
+    read(admin.products.list.queryOptions({ input: { limit: 20 } })),
+    read(admin.products.labels.queryOptions()),
+  ],
   "/collections": () => [read(admin.collections.list.queryOptions({ input: { limit: 100 } }))],
   "/stock": () => [
     read(admin.stock.levels.list.queryOptions({ input: { limit: 20 } })),
     read(admin.stock.locations.list.queryOptions({ input: {} })),
   ],
+  "/orders/drafts": () => [read(admin.draftOrders.list.queryOptions({ input: { limit: 20 } }))],
   "/stock/transfers": () => [
     read(admin.stockOrders.list.queryOptions({ input: { kind: "transfer", limit: 20 } })),
   ],

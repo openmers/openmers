@@ -28,7 +28,7 @@ export async function findCustomerCart(
 ): Promise<string | null> {
   const [rows = []] = await p.batch([
     sqlStatement(sql`SELECT "public_id" FROM "carts" WHERE "customer_id" = ${input.customerId}
-      AND "status" = 'active' AND "channel_id" = ${input.channelId} ORDER BY "id" DESC LIMIT 1`),
+      AND "status" = 'active' AND "draft" IS NULL AND "channel_id" = ${input.channelId} ORDER BY "id" DESC LIMIT 1`),
   ])
   return rows[0] ? String(rows[0].public_id) : null
 }

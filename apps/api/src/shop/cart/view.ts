@@ -37,6 +37,7 @@ export async function cartView(
       currency: data.cart.currency,
       email: data.cart.email,
       couponCodes: data.cart.couponCodes,
+      prepared: Boolean(data.cart.draft),
       shippingAddress: data.cart.shippingAddress,
       billingAddress: data.cart.billingAddress,
       shippingMethod: methodPublicId(totals.shipping.methodId),

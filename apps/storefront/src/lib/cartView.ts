@@ -42,6 +42,8 @@ export type CartModel = {
   lines: CartLineModel[]
   coupons: CartCouponModel[]
   totals: CartTotalsModel
+  /** An order the shop prepared; its items and prices are fixed. */
+  prepared: boolean
 }
 
 /** `shop.cart.get` data → cart page model; `null` is the empty state. */
@@ -68,6 +70,7 @@ export function toCartModel(
       lineTotalText: line.available && line.amount !== null ? money(line.amount) : "—",
       available: line.available,
     })),
+    prepared: data.prepared,
     coupons: data.couponCodes.map((code) => ({ code })),
     totals: {
       subtotalText: money(data.totals.subtotal),

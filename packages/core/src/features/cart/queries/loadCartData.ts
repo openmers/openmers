@@ -9,7 +9,7 @@ import {
 import { type BatchRows, chunked, type Platform, sqlStatement } from "../../../platform"
 import { type CompiledPromotion, collectRequirements } from "../../promotions"
 import type { PersonalizationValue } from "../personalization/schema"
-import { type CartData, type CartLineData, type CartRow, UNTAXED } from "./cartData"
+import { type CartData, type CartDraft, type CartLineData, type CartRow, UNTAXED } from "./cartData"
 
 type P = Pick<Platform, "db" | "batch">
 
@@ -38,6 +38,7 @@ function mapCart(r: Record<string, unknown>): CartRow {
     couponCodes: json<string[]>(r.coupon_codes) ?? [],
     email: r.email === null ? null : String(r.email),
     version: Number(r.version),
+    draft: json<CartDraft>(r.draft),
   }
 }
 
@@ -46,7 +47,7 @@ function mapLine(r: Record<string, unknown>): CartLineData {
     id: Number(r.id),
     variantId: Number(r.variant_id),
     variantPublicId: String(r.variant_public_id),
-    name: String(r.name),
+    name: String(r.custom_name ?? r.name),
     sku: String(r.sku),
     productId: Number(r.product_id),
     collectionIds: json<number[]>(r.collection_ids) ?? [],
@@ -68,7 +69,10 @@ function mapLine(r: Record<string, unknown>): CartLineData {
     length: num(r.length),
     width: num(r.width),
     height: num(r.height),
-    sellable: Number(r.sellable) === 1,
+    // an item that is not in the catalog hangs on a hidden variant
+    sellable: Number(r.sellable) === 1 || r.custom_name != null,
+    customPrice: num(r.custom_price),
+    customName: r.custom_name == null ? null : String(r.custom_name),
   }
 }
 

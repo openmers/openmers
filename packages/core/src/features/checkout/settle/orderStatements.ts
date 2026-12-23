@@ -55,7 +55,9 @@ export function orderChildStatements(
     const publicId = newPublicId("itm_")
     const lineId = sql`(SELECT "id" FROM "order_lines" WHERE "public_id" = ${publicId})`
     lineIds.set(l.key, lineId)
-    const name = sql`coalesce((SELECT t."name" FROM "product_translations" t
+    const name = l.customName
+      ? sql`${l.customName}`
+      : sql`coalesce((SELECT t."name" FROM "product_translations" t
       WHERE t."product_id" = ${variant(l.variantId, "product_id")} AND t."channel_id" IS NULL
       ORDER BY t."lang" = ${lang} DESC, t."id" LIMIT 1) || ${optionSuffixSql(lang, l.variantId)},
       ${variant(l.variantId, "sku")})`
@@ -133,11 +135,14 @@ export function orderChildStatements(
         {
           orderId,
           orderLineId: a.target === "line" ? (lineIds.get(a.lineKey) ?? null) : null,
-          source: sql`CASE WHEN ${promo("coupon_code")} IS NULL AND NOT ${promo("unique_codes")} THEN 'promotion' ELSE 'coupon' END`,
+          source:
+            a.promotionId === null
+              ? "manual"
+              : sql`CASE WHEN ${promo("coupon_code")} IS NULL AND NOT ${promo("unique_codes")} THEN 'promotion' ELSE 'coupon' END`,
           promotionId: a.promotionId,
           amount: a.amount,
           target: a.target,
-          description: promo("name"),
+          description: a.promotionId === null ? (a.name ?? null) : promo("name"),
         },
         won,
       ),

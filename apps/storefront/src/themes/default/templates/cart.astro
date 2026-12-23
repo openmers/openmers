@@ -108,6 +108,10 @@ const empty = !cart || cart.lines.length === 0
                   </div>
                 </div>
                 <div class="flex items-center gap-3">
+                  {cart.prepared ? (
+                    <span class="text-sm">&times; {line.quantity}</span>
+                  ) : (
+                  <>
                   <form method="post" action={cartPath} class="flex items-center gap-2">
                     <input type="hidden" name="action" value="update" />
                     <input type="hidden" name="variant" value={line.variant} />
@@ -143,12 +147,19 @@ const empty = !cart || cart.lines.length === 0
                       {t("Remove")}
                     </button>
                   </form>
+                  </>
+                  )}
                   <span class="w-24 text-right text-sm">{line.lineTotalText}</span>
                 </div>
               </li>
             ))}
           </ul>
 
+          {cart.prepared ? (
+            <p class="txt-compact-small text-muted-foreground">
+              {t("The shop prepared this order for you. Its items and prices are fixed.")}
+            </p>
+          ) : (
           <form method="post" action={cartPath} class="flex flex-wrap items-end gap-2">
             <input type="hidden" name="action" value="coupon-apply" />
             <label for="coupon" class="w-full txt-compact-small text-muted-foreground">
@@ -169,6 +180,7 @@ const empty = !cart || cart.lines.length === 0
               {t("Apply")}
             </button>
           </form>
+          )}
 
           {
             cart.coupons.length > 0 && (

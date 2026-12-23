@@ -23,6 +23,8 @@ export const shopCartView = z.object({
       currency: z.string(),
       email: z.string().nullable(),
       couponCodes: z.array(z.string()),
+      /** An order the shop prepared: it can be paid, but its items and prices cannot be changed. */
+      prepared: z.boolean(),
       shippingAddress: z.record(z.string(), z.unknown()).nullable(),
       /** `null` means the billing address is the same as the shipping address. */
       billingAddress: z.record(z.string(), z.unknown()).nullable(),

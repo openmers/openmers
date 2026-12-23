@@ -3,6 +3,7 @@ import { blogCommentsRpc } from "./apiRpcBlogComments"
 import { campaignsRpc } from "./apiRpcCampaigns"
 import { catalogRpc } from "./apiRpcCatalog"
 import { commerceRpc } from "./apiRpcCommerce"
+import { draftOrdersRpc } from "./apiRpcDrafts"
 import { fieldDefinitionsRpc } from "./apiRpcFields"
 import { giftCardsRpc } from "./apiRpcGiftCards"
 import { marketsRpc } from "./apiRpcMarkets"
@@ -19,6 +20,7 @@ export const rpc = {
   admin: {
     ...catalogRpc,
     ...marketsRpc,
+    ...draftOrdersRpc,
     ...fieldDefinitionsRpc,
     ...stockOrdersRpc,
     ...giftCardsRpc,
