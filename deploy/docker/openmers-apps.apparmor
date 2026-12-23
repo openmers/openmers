@@ -1,0 +1,10 @@
+# Ubuntu 23.10 and later let only named programs build a wall of their own. This names the shop's container:
+#   sudo cp deploy/docker/openmers-apps.apparmor /etc/apparmor.d/openmers-apps
+#   sudo apparmor_parser -r /etc/apparmor.d/openmers-apps
+# then put OPENMERS_APPARMOR=openmers-apps in .env.
+abi <abi/4.0>,
+include <tunables/global>
+
+profile openmers-apps flags=(unconfined) {
+  userns,
+}

@@ -30,7 +30,10 @@ jobs:
       - name: The image with the runner of small apps has a program that starts behind its wall
         run: |
           docker build -f deploy/docker/Dockerfile --build-arg APPS=1 -t openmers-apps .
-          docker run --rm --security-opt seccomp=unconfined --security-opt systempaths=unconfined --entrypoint bwrap \
+          sudo cp deploy/docker/openmers-apps.apparmor /etc/apparmor.d/openmers-apps
+          sudo apparmor_parser -r /etc/apparmor.d/openmers-apps
+          docker run --rm --security-opt seccomp=unconfined --security-opt systempaths=unconfined \
+            --security-opt apparmor=openmers-apps --entrypoint bwrap \
             openmers-apps --ro-bind /usr /usr --ro-bind /lib /lib --ro-bind-try /lib64 /lib64 --ro-bind /opt /opt \
             --proc /proc --dev /dev --unshare-all --clearenv /opt/workerd/workerd --version
       - if: failure()
