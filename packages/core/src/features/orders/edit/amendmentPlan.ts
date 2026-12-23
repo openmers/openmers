@@ -1,3 +1,10 @@
+import {
+  chooseSources,
+  mergeSources,
+  remainingPool,
+  type StockSource,
+  takeUnits,
+} from "../../../lib/stockSources"
 import type { StockLine } from "../../stock"
 import { OrderError } from "../types"
 import type { AmendmentFacts } from "./amendmentFacts"
@@ -7,8 +14,10 @@ import type { AmendmentBlocker, AmendmentPreview } from "./types"
 export { stockGuard, stockStatements } from "./amendmentStock"
 
 export type AmendmentPlan = {
-  /** Location of each `added` preview line, in preview order; `null` when stock is not tracked. */
-  addedLocations: (number | null)[]
+  /** Where each `added` preview line leaves from, in preview order; empty when stock is not tracked. */
+  added: StockSource[][]
+  /** The same for each changed line, by line public id; lines without tracked stock are left out. */
+  changed: Map<string, StockSource[]>
   reserve: StockLine[]
   release: StockLine[]
   /** Reservation allocation after the amendment, so cancellation releases the amended stock. */
@@ -80,7 +89,16 @@ export function evaluateAmendment(
     const prev = deltas.get(key)?.quantity ?? 0
     deltas.set(key, { variantId, locationId, quantity: prev + quantity })
   }
-  const addedLocations: (number | null)[] = []
+  const added: StockSource[][] = []
+  const changed = new Map<string, StockSource[]>()
+  /** Warehouses with what is still free after the lines already planned. */
+  const free = () =>
+    facts.locations.map((level) => ({
+      ...level,
+      sellable:
+        level.sellable -
+        Math.max(0, deltas.get(keyOf(level.variantId, level.locationId))?.quantity ?? 0),
+    }))
 
   for (const line of preview.lines) {
     if (line.change === "unchanged") continue
@@ -91,7 +109,7 @@ export function evaluateAmendment(
         continue
       }
       if (!variant.trackInventory) {
-        addedLocations.push(null)
+        added.push([])
         continue
       }
       if (variant.unitFactor !== 1 || variant.baseVariantId !== null || variant.isSet) {
@@ -99,19 +117,13 @@ export function evaluateAmendment(
         continue
       }
       const quantity = line.after?.quantity ?? 0
-      const at = facts.locations.find(
-        (level) =>
-          level.variantId === variant.id &&
-          level.sellable -
-            Math.max(0, deltas.get(keyOf(variant.id, level.locationId))?.quantity ?? 0) >=
-            quantity,
-      )
-      if (!at) {
+      const sources = chooseSources(free(), variant.id, quantity)
+      if (!sources) {
         blockers.push({ code: "INSUFFICIENT_STOCK", variantId: line.variantId })
         continue
       }
-      addedLocations.push(at.locationId)
-      bump(variant.id, at.locationId, quantity)
+      added.push(sources)
+      for (const s of sources) bump(variant.id, s.locationId, s.units)
       continue
     }
     const lineId = line.lineId ?? ""
@@ -138,18 +150,32 @@ export function evaluateAmendment(
       blockers.push({ code: "LINE_MULTI_UNIT", lineId })
       continue
     }
-    const delta = (line.after?.quantity ?? 0) - (line.before?.quantity ?? 0)
+    const { variantId, locationId } = stored
+    const units = line.before?.quantity ?? 0
+    const delta = (line.after?.quantity ?? 0) - units
+    const held = stored.sources ?? [{ variantId, locationId, units }]
     if (delta > 0) {
-      const level = facts.locations.find(
-        (item) => item.variantId === stored.variantId && item.locationId === stored.locationId,
-      )
-      const taken = deltas.get(keyOf(stored.variantId, stored.locationId))?.quantity ?? 0
-      if (level && level.sellable - Math.max(0, taken) < delta) {
+      const levels = free().filter((level) => level.variantId === variantId)
+      // the line's own warehouse first; without a level row there the write itself refuses
+      const own = levels.find((level) => level.locationId === locationId)
+      const more = own
+        ? chooseSources([own, ...levels.filter((level) => level !== own)], variantId, delta)
+        : [{ variantId, locationId, units: delta }]
+      if (!more) {
         blockers.push({ code: "INSUFFICIENT_STOCK", variantId: line.variantId })
         continue
       }
+      for (const s of more) bump(variantId, s.locationId, s.units)
+      changed.set(lineId, mergeSources([...held, ...more]))
+      continue
     }
-    bump(stored.variantId, stored.locationId, delta)
+    // given back from the last warehouse on, so the line keeps as few of them as it can
+    const back = takeUnits(held.map((s) => ({ ...s })).reverse(), variantId, -delta)
+    for (const s of back) bump(variantId, s.locationId, -s.units)
+    changed.set(
+      lineId,
+      remainingPool(held, back).filter((s) => s.units > 0),
+    )
   }
 
   const moves = [...deltas.values()].filter((delta) => delta.quantity !== 0)
@@ -170,7 +196,8 @@ export function evaluateAmendment(
   return {
     blockers,
     plan: {
-      addedLocations,
+      added,
+      changed,
       reserve: moves.filter((move) => move.quantity > 0),
       release: moves
         .filter((move) => move.quantity < 0)

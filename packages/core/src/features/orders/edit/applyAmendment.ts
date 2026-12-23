@@ -1,5 +1,6 @@
 import { orderEvents, orderLines, orderTaxLines } from "@openmers/db"
 import { sql } from "drizzle-orm"
+import { splitOrNull } from "../../../lib/stockSources"
 import {
   type AtomicStatement,
   affected,
@@ -120,7 +121,7 @@ export async function applyAmendment(
     ...stockStatements(plan, facts, ctx.now, applied, lowStock),
   ]
   const unitFactors = new Map(loaded.lines.map((line) => [line.lineId, line.unitFactor]))
-  const addedLocations = [...plan.addedLocations]
+  const added = [...plan.added]
 
   for (const line of preview.lines) {
     if (line.change === "unchanged" || !line.after) {
@@ -138,6 +139,7 @@ export async function applyAmendment(
       const variant = loaded.variants.find((item) => item.variantId === line.variantId)
       if (!variant) continue
       const publicId = newPublicId("itm_")
+      const sources = added.shift() ?? []
       statements.push(
         guardedInsertStatement(
           orderLines,
@@ -155,7 +157,8 @@ export async function applyAmendment(
             quantity: line.after.quantity,
             stockUnits: sql`${line.after.quantity} * (SELECT "unit_factor"
               FROM "product_variants" WHERE "public_id" = ${line.variantId})`,
-            locationId: addedLocations.shift() ?? null,
+            locationId: sources[0]?.locationId ?? null,
+            stockSources: splitOrNull(sources) ?? undefined,
             fulfillmentType: sql`(SELECT "fulfillment_type" FROM "product_variants"
               WHERE "public_id" = ${line.variantId})`,
           },
@@ -183,10 +186,14 @@ export async function applyAmendment(
     }
     if (!line.lineId) continue
     const unitFactor = unitFactors.get(line.lineId) ?? 1
+    const sources = plan.changed.get(line.lineId)
+    const split = sources ? splitOrNull(sources) : null
     statements.push(
       sqlStatement(sql`UPDATE "order_lines"
         SET "quantity" = ${line.after.quantity},
-          "stock_units" = ${line.after.quantity * unitFactor}
+          "stock_units" = ${line.after.quantity * unitFactor},
+          "location_id" = coalesce(${sources?.[0]?.locationId ?? null}, "location_id"),
+          "stock_sources" = ${split ? JSON.stringify(split) : null}
         WHERE "public_id" = ${line.lineId} AND ${applied}`),
     )
     const taxDelta = (line.afterAmount?.tax ?? 0) - (line.beforeAmount?.tax ?? 0)
@@ -198,9 +205,7 @@ export async function applyAmendment(
     }
   }
 
-  const deltaNet = preview.totals.after.net - preview.totals.before.net
-  const deltaTax = preview.totals.after.tax - preview.totals.before.tax
-  const deltaGross = preview.totals.after.gross - preview.totals.before.gross
+  const { before, after } = preview.totals
   statements.push(
     guardedInsertStatement(
       orderEvents,
@@ -221,9 +226,9 @@ export async function applyAmendment(
       applied,
     ),
     sqlStatement(sql`UPDATE "orders"
-      SET "subtotal_net" = "subtotal_net" + ${deltaNet},
-        "tax_total" = "tax_total" + ${deltaTax},
-        "total_gross" = "total_gross" + ${deltaGross},
+      SET "subtotal_net" = "subtotal_net" + ${after.net - before.net},
+        "tax_total" = "tax_total" + ${after.tax - before.tax},
+        "total_gross" = "total_gross" + ${after.gross - before.gross},
         "updated_at" = ${ctx.now}
       WHERE "id" = ${orderId} AND ${applied}`),
     // cached statuses follow the new total and line set

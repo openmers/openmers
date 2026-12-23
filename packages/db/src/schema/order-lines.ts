@@ -28,6 +28,9 @@ export type OrderSetPart = {
   locationId: number | null
 }
 
+/** Units of a stock row that leave from one warehouse. */
+export type StockSource = { variantId: number; locationId: number; units: number }
+
 export const orderLines = sqliteTable(
   "order_lines",
   {
@@ -52,6 +55,8 @@ export const orderLines = sqliteTable(
     locationId: integer("location_id").references(() => stockLocations.id),
     // what a set was made of when it was sold, with the warehouse of each part; empty for the rest
     setParts: text("set_parts", { mode: "json" }).$type<OrderSetPart[]>(),
+    // every warehouse of a line that no single one could cover, for the whole quantity; else empty
+    stockSources: text("stock_sources", { mode: "json" }).$type<StockSource[]>(),
     personalization: text("personalization", { mode: "json" }).$type<Record<string, unknown>>(),
     fulfillmentType: text("fulfillment_type", { enum: ["physical", "digital"] })
       .notNull()

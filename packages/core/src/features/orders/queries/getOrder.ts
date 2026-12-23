@@ -1,5 +1,6 @@
 import { orders } from "@openmers/db"
 import { sql } from "drizzle-orm"
+import { parseJsonOr } from "../../../lib/json"
 import { trackingUrl } from "../../../lib/tracking"
 import { type Platform, sqlStatement } from "../../../platform"
 import { allowAllScope, type CompiledScope, withScope } from "../../auth"
@@ -8,6 +9,9 @@ import { contentsOf, type OrderLineContent } from "./contents"
 import { jsonRecord } from "./jsonRecord"
 import { returnableQuantitySql, shippableQuantitySql } from "./returnableSql"
 
+/** Units of a line one warehouse sends; only listed when no single warehouse covered the line. */
+export type OrderLineWarehouse = { name: string; sku: string; units: number }
+
 export type OrderLineView = {
   publicId: string
   name: string
@@ -15,6 +19,7 @@ export type OrderLineView = {
   quantity: number
   /** Delivered minus quantities on non-rejected returns; the shop form's max. */
   returnableQuantity: number
+  warehouses: OrderLineWarehouse[]
   /** Units the admin can still put on a shipment. */
   shippableQuantity: number
   unitPriceNet: number
@@ -109,6 +114,12 @@ export async function getOrder(
       WHERE ${where ?? sql`1 = 1`}`),
     sqlStatement(sql`SELECT l."public_id", l."name", l."sku", l."quantity",
         l."unit_price_net", l."unit_price_gross", l."personalization", l."set_parts",
+        (SELECT json_group_array(json_object('name', w."name", 'sku', v."sku",
+            'units', json_extract(s."value", '$.units')))
+          FROM json_each(l."stock_sources") s
+          JOIN "stock_locations" w ON w."id" = json_extract(s."value", '$.locationId')
+          JOIN "product_variants" v ON v."id" = json_extract(s."value", '$.variantId')
+        ) AS "warehouses",
         ${returnableQuantitySql} AS "returnable",
         ${shippableQuantitySql} AS "shippable"
       FROM "order_lines" l JOIN "orders" ON "orders"."id" = l."order_id"
@@ -162,6 +173,7 @@ export async function getOrder(
       unitPriceGross: Number(l.unit_price_gross),
       personalization: jsonRecord(l.personalization),
       contents: contentsOf(l.set_parts),
+      warehouses: parseJsonOr<OrderLineWarehouse[]>(String(l.warehouses), []),
     })),
     payments: payments.map((r) => ({
       publicId: String(r.public_id),

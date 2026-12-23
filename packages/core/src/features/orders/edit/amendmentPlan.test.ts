@@ -9,7 +9,8 @@ describe("evaluateAmendment plan", () => {
     const { blockers, plan } = evaluateAmendment(facts(), preview([changed(2, 4)]))
     expect(blockers).toEqual([])
     expect(plan).toEqual({
-      addedLocations: [],
+      added: [],
+      changed: new Map([["itm_a", [{ variantId: 10, locationId: 1, units: 4 }]]]),
       reserve: [{ variantId: 10, locationId: 1, quantity: 2 }],
       release: [],
       allocation: [{ variantId: 10, locationId: 1, quantity: 4 }],
@@ -32,7 +33,8 @@ describe("evaluateAmendment plan", () => {
   it("ignores unchanged lines", () => {
     const { plan } = evaluateAmendment(facts(), preview([changed(2, 2)]))
     expect(plan).toEqual({
-      addedLocations: [],
+      added: [],
+      changed: new Map(),
       reserve: [],
       release: [],
       allocation: [{ variantId: 10, locationId: 1, quantity: 2 }],
@@ -41,11 +43,52 @@ describe("evaluateAmendment plan", () => {
 
   it("places an added line at the first location with enough sellable stock", () => {
     const { plan } = evaluateAmendment(facts(), preview([added(3)]))
-    expect(plan?.addedLocations).toEqual([2])
+    expect(plan?.added).toEqual([[{ variantId: 20, locationId: 2, units: 3 }]])
     expect(plan?.reserve).toEqual([{ variantId: 20, locationId: 2, quantity: 3 }])
     expect(plan?.allocation).toEqual([
       { variantId: 10, locationId: 1, quantity: 2 },
       { variantId: 20, locationId: 2, quantity: 3 },
+    ])
+  })
+
+  it("takes an increase and an added line from several warehouses, gives back from the last", () => {
+    const split = facts({
+      locations: [
+        { variantId: 10, locationId: 2, sellable: 4 },
+        { variantId: 10, locationId: 1, sellable: 1 },
+        { variantId: 20, locationId: 1, sellable: 1 },
+        { variantId: 20, locationId: 2, sellable: 10 },
+      ],
+    })
+    const { plan } = evaluateAmendment(split, preview([changed(2, 5), added(11)]))
+    expect(plan?.changed.get("itm_a")).toEqual([
+      { variantId: 10, locationId: 1, units: 2 },
+      { variantId: 10, locationId: 2, units: 3 },
+    ])
+    expect(plan?.added).toEqual([
+      [
+        { variantId: 20, locationId: 1, units: 1 },
+        { variantId: 20, locationId: 2, units: 10 },
+      ],
+    ])
+    expect(evaluateAmendment(split, preview([added(12)])).blockers).toEqual([
+      { code: "INSUFFICIENT_STOCK", variantId: "var_new" },
+    ])
+
+    const stored = facts(
+      {
+        allocation: [
+          { variantId: 10, locationId: 1, quantity: 2 },
+          { variantId: 10, locationId: 2, quantity: 3 },
+        ],
+      },
+      { sources: plan?.changed.get("itm_a") ?? null },
+    )
+    const less = evaluateAmendment(stored, preview([changed(5, 1)])).plan
+    expect(less?.changed.get("itm_a")).toEqual([{ variantId: 10, locationId: 1, units: 1 }])
+    expect(less?.release).toEqual([
+      { variantId: 10, locationId: 2, quantity: 3 },
+      { variantId: 10, locationId: 1, quantity: 1 },
     ])
   })
 
@@ -57,7 +100,10 @@ describe("evaluateAmendment plan", () => {
       ],
     })
     const { plan } = evaluateAmendment(f, preview([added(2), added(2)]))
-    expect(plan?.addedLocations).toEqual([1, 2])
+    expect(plan?.added).toEqual([
+      [{ variantId: 20, locationId: 1, units: 2 }],
+      [{ variantId: 20, locationId: 2, units: 2 }],
+    ])
     expect(plan?.reserve).toEqual([
       { variantId: 20, locationId: 1, quantity: 2 },
       { variantId: 20, locationId: 2, quantity: 2 },
@@ -69,7 +115,7 @@ describe("evaluateAmendment plan", () => {
       facts({ stockException: true }, {}, { trackInventory: false }),
       preview([added(99)]),
     )
-    expect(plan?.addedLocations).toEqual([null])
+    expect(plan?.added).toEqual([[]])
     expect(plan?.reserve).toEqual([])
     expect(plan?.release).toEqual([])
   })
@@ -79,7 +125,13 @@ describe("evaluateAmendment plan", () => {
       facts({ allocation: [], heldByOrder: true }, { locationId: null }),
       preview([changed(2, 0)]),
     )
-    expect(plan).toEqual({ addedLocations: [], reserve: [], release: [], allocation: [] })
+    expect(plan).toEqual({
+      added: [],
+      changed: new Map(),
+      reserve: [],
+      release: [],
+      allocation: [],
+    })
   })
 })
 

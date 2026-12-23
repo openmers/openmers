@@ -8,6 +8,7 @@ import {
 import { type SQL, sql } from "drizzle-orm"
 import { roundLine } from "../../../lib/money"
 import { optionSuffixSql } from "../../../lib/optionSuffixSql"
+import { splitOrNull, takeUnits } from "../../../lib/stockSources"
 import { type AtomicStatement, guardedInsertStatement } from "../../../platform"
 import { newPublicId } from "../../ids"
 import type { SettleSnapshot } from "./snapshot"
@@ -47,6 +48,9 @@ export function orderChildStatements(
     )
   }
   const lineIds = new Map<string, SQL>()
+  // the allocation is keyed by stock row: a pack's is its base variant's, a set has one per part;
+  // lines sharing a stock row take their units from it one after the other
+  const pool = snap.allocation.map(({ quantity, ...at }) => ({ ...at, units: quantity }))
   for (const l of snap.lines) {
     const publicId = newPublicId("itm_")
     const lineId = sql`(SELECT "id" FROM "order_lines" WHERE "public_id" = ${publicId})`
@@ -55,9 +59,12 @@ export function orderChildStatements(
       WHERE t."product_id" = ${variant(l.variantId, "product_id")} AND t."channel_id" IS NULL
       ORDER BY t."lang" = ${lang} DESC, t."id" LIMIT 1) || ${optionSuffixSql(lang, l.variantId)},
       ${variant(l.variantId, "sku")})`
-    // the allocation is keyed by stock row: a pack's is its base variant's, a set has one per part
+    const needs = l.parts
+      ? l.parts.map((p) => ({ id: p.variantId, units: p.tracked ? l.quantity * p.units : 0 }))
+      : [{ id: l.baseVariantId ?? l.variantId, units: l.quantity * (l.unitFactor ?? 1) }]
+    const sources = needs.flatMap(({ id, units }) => takeUnits(pool, id, units))
     const locationOf = (id: number) =>
-      snap.allocation.find((a) => a.variantId === id)?.locationId ?? null
+      [...sources, ...snap.allocation].find((a) => a.variantId === id)?.locationId ?? null
     const parts = l.parts?.map(({ tracked, ...part }) => ({
       ...part,
       locationId: tracked ? locationOf(part.variantId) : null,
@@ -85,6 +92,7 @@ export function orderChildStatements(
             ? (parts.find((part) => part.locationId !== null)?.locationId ?? null)
             : locationOf(l.baseVariantId ?? l.variantId),
           setParts: parts,
+          stockSources: splitOrNull(sources) ?? undefined,
           personalization: l.personalization ?? undefined,
           fulfillmentType: variant(l.variantId, "fulfillment_type"),
         },

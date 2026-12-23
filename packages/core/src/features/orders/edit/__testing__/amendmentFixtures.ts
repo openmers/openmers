@@ -8,6 +8,7 @@ import type { AmendmentLineDiff, AmendmentPreview } from "../types"
 const LINE: LineFacts = {
   variantId: 10,
   locationId: 1,
+  sources: null,
   unitFactor: 1,
   baseVariantId: null,
   isSet: false,

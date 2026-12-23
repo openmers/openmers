@@ -113,6 +113,16 @@ export function OrderDetail({ id }: { id: string }) {
                             {part.quantity * line.quantity} × {part.name} ({part.sku})
                           </Text>
                         ))}
+                        {/* no single warehouse had enough, so the packer needs both places */}
+                        {line.warehouses?.map((from) => (
+                          <Text
+                            key={`${from.name} ${from.sku}`}
+                            size="small"
+                            className="text-muted-foreground"
+                          >
+                            {from.units} × {from.sku} from {from.name}
+                          </Text>
+                        ))}
                         {/* The seller needs these values to produce the item. */}
                         {Object.entries(line.personalization ?? {}).map(([key, value]) =>
                           line.images[key] ? (

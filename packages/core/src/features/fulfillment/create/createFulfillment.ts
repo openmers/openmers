@@ -20,6 +20,7 @@ import { getFulfillmentHandler } from "../handlers/registry"
 import { type FulfillmentCtx, FulfillmentError } from "../types"
 import { carrierPage } from "./carrierPage"
 import { commitStockHolds, commitStockStatements } from "./commitStock"
+import { shippedLines, splitColumns } from "./shippedStock"
 
 export type FulfillmentLineInput = {
   orderLinePublicId?: string
@@ -51,6 +52,8 @@ type LineRow = {
   stock_units: number
   fulfillment_type: string
   fulfilled: number
+  split: unknown
+  shipped: unknown
 }
 
 // Paid orders ship; a cash-on-delivery order ships while `awaiting`, the money comes at delivery.
@@ -80,7 +83,7 @@ export async function createFulfillment(
     // one row per stock row behind a line: a set has one per component
     sqlStatement(sql`SELECT l."id", l."public_id", ${lineStock.locationId} AS "location_id",
         l."quantity", ${lineStock.variantId} AS "variant_id", ${lineStock.units} AS "stock_units",
-        l."fulfillment_type",
+        l."fulfillment_type", ${splitColumns},
         coalesce((SELECT sum(fl."quantity") FROM "fulfillment_lines" fl
           JOIN "fulfillments" f ON f."id" = fl."fulfillment_id"
           WHERE fl."order_line_id" = l."id" AND f."state" <> 'cancelled'), 0) AS "fulfilled"
@@ -95,20 +98,27 @@ export async function createFulfillment(
   const byId = new Map<number, LineRow>()
   for (const row of lineRows as LineRow[]) byId.set(Number(row.id), { ...row, id: Number(row.id) })
   const requested = aggregate(input.lines, byId)
-  const allocation = stockLines(requested, lineRows as LineRow[])
+  const shipment = shippedLines(requested, lineRows as LineRow[])
+  const allocation = shipment.stock.map(
+    ({ units, ...at }): StockLine => ({ ...at, quantity: units }),
+  )
 
   const publicId = newPublicId("ful_")
   const orderId = Number(order.id)
   const exception = Number(order.stock_exception) === 1
-  const first = requested[0]
-  const locationId = input.locationId ?? (first ? (byId.get(first.id)?.location_id ?? null) : null)
+  const locationId = input.locationId ?? allocation[0]?.locationId ?? null
   const orderGuard = sql`EXISTS (SELECT 1 FROM "orders" WHERE "id" = ${orderId}
     AND "state" <> 'cancelled' AND "stock_exception" = ${exception ? 1 : 0} AND ${fulfillablePaymentSql})`
   // The shipment row only exists when its stock commit holds and every line still fits, so a
   // shortage or a concurrent shipment of the same lines writes nothing; later writes hang on `won`.
   const holds = commitStockHolds(allocation, exception)
   const fits = sql.join(
-    requested.map((line) => remainingFits(line.id, line.quantity)),
+    shipment.lines.map((line) =>
+      // a split line's units were chosen from what was left, so nothing may ship in between
+      line.sources
+        ? sql`${shippedSql(line.id)} = ${Number(byId.get(line.id)?.fulfilled)}`
+        : remainingFits(line.id, line.quantity),
+    ),
     sql` AND `,
   )
   const won = sql`EXISTS (SELECT 1 FROM "fulfillments" WHERE "public_id" = ${publicId})`
@@ -131,13 +141,14 @@ export async function createFulfillment(
       },
       sql`${orderGuard} AND ${fits}${holds ? sql` AND ${holds}` : sql``}`,
     ),
-    ...requested.map((line) =>
+    ...shipment.lines.map((line) =>
       guardedInsertStatement(
         fulfillmentLines,
         {
           fulfillmentId: sql`(SELECT "id" FROM "fulfillments" WHERE "public_id" = ${publicId})`,
           orderLineId: line.id,
           quantity: line.quantity,
+          stockSources: line.sources ?? undefined,
         },
         sql`${won} AND ${remainingFits(line.id, line.quantity)}`,
       ),
@@ -218,32 +229,15 @@ function aggregate(input: FulfillmentLineInput[], byId: Map<number, LineRow>) {
   return [...sums].map(([id, quantity]) => ({ id, quantity }))
 }
 
-/** Stock units per line (`quantity × unit_factor`, exact because `stock_units = ordered × factor`). */
-function stockLines(
-  requested: { id: number; quantity: number }[],
-  rows: readonly LineRow[],
-): StockLine[] {
-  const out: StockLine[] = []
-  for (const line of requested) {
-    for (const row of rows) {
-      if (Number(row.id) !== line.id || row.location_id == null) continue
-      const units = Math.round((line.quantity * row.stock_units) / row.quantity)
-      if (units > 0) {
-        out.push({
-          variantId: row.variant_id,
-          locationId: Number(row.location_id),
-          quantity: units,
-        })
-      }
-    }
-  }
-  return out
-}
-
 /** Whether `quantity` still fits in the line's remaining (not yet shipped) ordered quantity. */
 function remainingFits(orderLineId: number, quantity: number): SQL {
-  return sql`${quantity} <= (SELECT l."quantity" - coalesce((SELECT sum(fl."quantity")
-    FROM "fulfillment_lines" fl JOIN "fulfillments" f ON f."id" = fl."fulfillment_id"
-    WHERE fl."order_line_id" = l."id" AND f."state" <> 'cancelled'), 0)
-    FROM "order_lines" l WHERE l."id" = ${orderLineId})`
+  return sql`${quantity} <= (SELECT l."quantity" FROM "order_lines" l WHERE l."id" = ${orderLineId})
+    - ${shippedSql(orderLineId)}`
+}
+
+/** Pieces of the line on shipments that were not cancelled. */
+function shippedSql(orderLineId: number): SQL {
+  return sql`coalesce((SELECT sum(fl."quantity") FROM "fulfillment_lines" fl
+    JOIN "fulfillments" f ON f."id" = fl."fulfillment_id"
+    WHERE fl."order_line_id" = ${orderLineId} AND f."state" <> 'cancelled'), 0)`
 }

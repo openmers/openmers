@@ -29,11 +29,16 @@ export async function cancelFulfillment(
     throw new FulfillmentError("CONFLICT", "order is completed")
   }
   const [lines = []] = await ctx.platform.batch([
-    // one row per stock row behind a line: a set has one per component
+    // one row per stock row behind a line: a set has one per component; a line split over
+    // warehouses wrote down what this shipment took
     sqlStatement(sql`SELECT fl."quantity", ${lineStock.locationId} AS "location_id",
         l."quantity" AS "ordered", ${lineStock.units} AS "stock_units",
         ${lineStock.variantId} AS "variant_id" FROM "fulfillment_lines" fl
       JOIN "order_lines" l ON l."id" = fl."order_line_id" ${lineStock.join}
+      WHERE fl."fulfillment_id" = ${fulfillment.id} AND fl."stock_sources" IS NULL
+      UNION ALL SELECT 1, json_extract(s."value", '$.locationId'), 1,
+        json_extract(s."value", '$.units'), json_extract(s."value", '$.variantId')
+      FROM "fulfillment_lines" fl, json_each(fl."stock_sources") s
       WHERE fl."fulfillment_id" = ${fulfillment.id}`),
   ])
   await applyFulfillmentState(ctx, {

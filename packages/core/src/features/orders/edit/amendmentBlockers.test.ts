@@ -16,8 +16,8 @@ describe("evaluateAmendment added-line blockers", () => {
     ])
   })
 
-  it("refuses more than any single location can sell", () => {
-    expect(evaluateAmendment(facts(), preview([added(11)])).blockers).toEqual([
+  it("refuses more than all locations can sell", () => {
+    expect(evaluateAmendment(facts(), preview([added(12)])).blockers).toEqual([
       { code: "INSUFFICIENT_STOCK", variantId: "var_new" },
     ])
   })

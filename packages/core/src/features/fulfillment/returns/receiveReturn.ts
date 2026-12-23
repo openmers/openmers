@@ -42,10 +42,13 @@ export async function receiveReturn(ctx: ReturnCtx, input: ReceiveReturnInput): 
   const ret = await loadReturn(ctx, input.returnPublicId)
   const ofOrder = sql`l."order_id" = ${ret.orderId}`
   const [rows = [], bundleRows = []] = await ctx.platform.batch([
-    // one row per stock row behind a line: a set has one per component
+    // one row per stock row behind a line: a set has one per component; a line that left from
+    // several warehouses comes back to the first one (`min(sp.key)` picks that row's location)
     sqlStatement(sql`SELECT l."id", l."public_id", ${lineStock.locationId} AS "location_id",
-        l."quantity", ${lineStock.units} AS "stock_units", ${lineStock.variantId} AS "variant_id"
-      FROM "order_lines" l ${lineStock.join} WHERE ${ofOrder}`),
+        l."quantity", sum(${lineStock.units}) AS "stock_units", ${lineStock.variantId} AS "variant_id",
+        min(sp."key") AS "first"
+      FROM "order_lines" l ${lineStock.join} WHERE ${ofOrder}
+      GROUP BY l."id", ${lineStock.variantId}, CASE WHEN l."stock_sources" IS NULL THEN sp."key" END`),
     // packs and sets sold from those variants: their bucket follows the restocked one
     stockBundlesStatement(
       (id) => sql`${id} IN (SELECT ${lineStock.variantId}

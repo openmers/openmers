@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm"
 import { parseJsonOr } from "../../../lib/json"
+import type { StockSource } from "../../../lib/stockSources"
 import { type Platform, sqlStatement } from "../../../platform"
 import type { StockLine } from "../../stock"
 
@@ -7,6 +8,8 @@ import type { StockLine } from "../../stock"
 export type LineFacts = {
   variantId: number
   locationId: number | null
+  /** Warehouses of a line no single one could cover; `null` when `locationId` holds all of it. */
+  sources: StockSource[] | null
   unitFactor: number
   baseVariantId: number | null
   isSet: boolean
@@ -73,7 +76,7 @@ export async function loadAmendmentFacts(
             AND "action" = 'orders:amend' AND "entity_public_id" = o."public_id") AS "replayed"
         FROM "orders" o LEFT JOIN "checkout_reservations" r ON r."id" = o."reservation_id"
         WHERE o."id" = ${orderId}`),
-      sqlStatement(sql`SELECT l."public_id", l."variant_id", l."location_id",
+      sqlStatement(sql`SELECT l."public_id", l."variant_id", l."location_id", l."stock_sources",
           v."unit_factor", v."base_variant_id", l."set_parts" IS NOT NULL AS "is_set",
           (SELECT count(*) FROM "order_tax_lines" t WHERE t."order_line_id" = l."id") AS "tax_rows",
           (SELECT count(*) FROM "fulfillment_lines" fl WHERE fl."order_line_id" = l."id")
@@ -122,6 +125,7 @@ export async function loadAmendmentFacts(
         {
           variantId: Number(row.variant_id),
           locationId: nullableNumber(row.location_id),
+          sources: row.stock_sources == null ? null : parseJsonOr(String(row.stock_sources), null),
           unitFactor: Number(row.unit_factor) || 1,
           baseVariantId: nullableNumber(row.base_variant_id),
           isSet: Number(row.is_set) === 1,

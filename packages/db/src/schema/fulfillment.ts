@@ -11,7 +11,7 @@ import {
 import { createdAt, publicId, updatedAt } from "./columns"
 import { customers } from "./customers"
 import { media } from "./media"
-import { orderLines } from "./order-lines"
+import { orderLines, type StockSource } from "./order-lines"
 import { orders } from "./orders"
 import { stockLocations } from "./stock"
 
@@ -71,6 +71,8 @@ export const fulfillmentLines = sqliteTable(
       .notNull()
       .references(() => orderLines.id),
     quantity: integer("quantity").notNull(),
+    // which units this shipment took, for a line split over warehouses; else empty
+    stockSources: text("stock_sources", { mode: "json" }).$type<StockSource[]>(),
   },
   (t) => [
     primaryKey({ name: "fulfillment_lines_pk", columns: [t.fulfillmentId, t.orderLineId] }),

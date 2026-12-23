@@ -98,13 +98,14 @@ export function soldFromSql(match: (stockId: SQL) => SQL): SQL {
 
 /**
  * Stock rows behind an order line aliased `l`: a set has one per component, frozen at the sale, any
- * other line has one. Add `join` after the line's table; `units` is for the whole ordered quantity.
+ * other line has one; a line no single warehouse could cover has one per warehouse. Add `join` after the line's table; `units` is for the whole ordered quantity.
  */
 export const lineStock = {
-  join: sql`LEFT JOIN json_each(l."set_parts") sp`,
+  join: sql`LEFT JOIN json_each(coalesce(l."stock_sources", l."set_parts")) sp`,
   variantId: sql`coalesce(json_extract(sp."value", '$.variantId'),
     (SELECT "base_variant_id" FROM "product_variants" WHERE "id" = l."variant_id"), l."variant_id")`,
   locationId: sql`(CASE WHEN sp."value" IS NULL THEN l."location_id"
     ELSE json_extract(sp."value", '$.locationId') END)`,
-  units: sql`coalesce(json_extract(sp."value", '$.units') * l."quantity", l."stock_units")`,
+  units: sql`coalesce(json_extract(sp."value", '$.units')
+    * CASE WHEN l."stock_sources" IS NULL THEN l."quantity" ELSE 1 END, l."stock_units")`,
 }

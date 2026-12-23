@@ -20,6 +20,10 @@ export const adminOrderViewSchema = orderViewSchema.extend({
     orderViewSchema.shape.lines.element.extend({
       /** Physical units not on a shipment yet. */
       shippableQuantity: z.number().int(),
+      /** Units per warehouse, when no single one covered the line; else empty. */
+      warehouses: z
+        .array(z.object({ name: z.string(), sku: z.string(), units: z.number().int() }))
+        .optional(),
     }),
   ),
   tags: z.array(z.string()),

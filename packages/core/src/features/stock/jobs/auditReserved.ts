@@ -48,18 +48,23 @@ function openReservedSql() {
 }
 
 /**
- * Order lines that still hold a reservation: ordered stock units minus units on shipped or
- * delivered fulfillments. A cancelled order or an order created with `stock_exception` holds no
+ * Order lines that still hold a reservation: ordered stock units minus units on shipments, which take
+ * their stock when they are created (a cancelled one gives it back). A cancelled order or an order created with `stock_exception` holds no
  * reservation. `lineStock` maps packs to their base variant and sets to their components, in base
  * units, so the result matches the `reserved` counter.
  */
 function unshippedSql() {
   return sql<number>`(
     SELECT coalesce(sum(max(${lineStock.units} - coalesce((
-      SELECT sum(fl."quantity" * ${lineStock.units} / l."quantity")
+      SELECT sum(CASE WHEN l."stock_sources" IS NULL
+        THEN fl."quantity" * ${lineStock.units} / l."quantity"
+        ELSE (SELECT coalesce(sum(json_extract(x."value", '$.units')), 0)
+          FROM json_each(fl."stock_sources") x
+          WHERE json_extract(x."value", '$.variantId') = ${stockLevels.variantId}
+            AND json_extract(x."value", '$.locationId') = ${stockLevels.locationId}) END)
       FROM "fulfillment_lines" fl
       JOIN "fulfillments" f ON f."id" = fl."fulfillment_id"
-      WHERE fl."order_line_id" = l."id" AND f."state" IN ('shipped', 'delivered')
+      WHERE fl."order_line_id" = l."id" AND f."state" <> 'cancelled'
     ), 0), 0)), 0)
     FROM "order_lines" l ${lineStock.join}
     JOIN "orders" o ON o."id" = l."order_id"

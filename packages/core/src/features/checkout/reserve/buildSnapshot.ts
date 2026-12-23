@@ -1,4 +1,5 @@
 import { stockNeeds } from "../../../lib/setParts"
+import { chooseSources } from "../../../lib/stockSources"
 import type { CartData, CartTotals } from "../../cart"
 import type { LegalPageVersions } from "../../pages"
 import type { StockLine } from "../../stock"
@@ -6,8 +7,8 @@ import { CheckoutError, type OrderAppField, type StoreCreditSnapshot } from "../
 
 /**
  * Location allocation (pure): the total quantity of each stock-tracked variant goes to the first
- * channel location, by priority, that covers it alone. No splitting (no partial reservation);
- * `INSUFFICIENT_STOCK` if none does. The final decision is the reservation's conditional write;
+ * channel location, by priority, that covers it alone, else to the first ones that cover it together;
+ * `INSUFFICIENT_STOCK` if all of them do not. The final decision is the reservation's conditional write;
  * this is only the choice. Allocation is in stock rows (`stockNeeds`).
  */
 export function allocateStock(data: CartData): StockLine[] {
@@ -15,9 +16,9 @@ export function allocateStock(data: CartData): StockLine[] {
   const out: StockLine[] = []
   for (const [variantId, quantity] of need) {
     // `data.stock` is in priority order (loadCartData)
-    const at = data.stock.find((s) => s.variantId === variantId && s.sellable >= quantity)
-    if (!at) throw new CheckoutError("INSUFFICIENT_STOCK", "insufficient stock")
-    out.push({ variantId, locationId: at.locationId, quantity })
+    const sources = chooseSources(data.stock, variantId, quantity)
+    if (!sources) throw new CheckoutError("INSUFFICIENT_STOCK", "insufficient stock")
+    for (const s of sources) out.push({ variantId, locationId: s.locationId, quantity: s.units })
   }
   return out
 }

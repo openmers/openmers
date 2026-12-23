@@ -512,6 +512,13 @@
       "when": 1797991503722,
       "tag": "0072_store-credit-app",
       "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "6",
+      "when": 1798026170849,
+      "tag": "0073_split-stock-lines",
+      "breakpoints": true
     }
   ]
 }
