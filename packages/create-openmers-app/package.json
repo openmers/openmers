@@ -1,7 +1,7 @@
 {
   "name": "create-openmers-app",
   "version": "0.1.2",
-  "description": "Set up an OpenMers shop: npm create openmers-app my-shop",
+  "description": "Set up an Openmers shop: npm create openmers-app my-shop",
   "type": "module",
   "license": "MIT",
   "homepage": "https://github.com/openmers/openmers",

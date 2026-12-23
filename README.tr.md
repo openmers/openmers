@@ -1,6 +1,6 @@
 [English](README.md) | **Türkçe**
 
-# OpenMers
+# Openmers
 
 B2C ve B2B için açık kaynak, kendi sunucunda çalıştırabileceğin ticaret altyapısı. Aynı kod kendi sunucunda (Node.js + SQLite) ve Cloudflare Workers'ta (D1, R2) çalışır.
 

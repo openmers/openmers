@@ -1,6 +1,6 @@
 import { cva, type VariantProps } from "class-variance-authority"
 
-// Adapted for the OpenMers design system.
+// Adapted for the Openmers design system.
 export const currencyInputVariants = cva(
   "flex items-center gap-x-1 bg-bg-field hover:bg-bg-field-hover shadow-borders-base placeholder-fg-muted text-foreground transition-fg relative w-full rounded-lg focus-within:shadow-borders-interactive-with-active",
   {

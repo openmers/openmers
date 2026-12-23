@@ -1,6 +1,6 @@
 import { cva } from "class-variance-authority"
 
-// Adapted for the OpenMers design system. `bg-ui-bg-field` → `bg-bg-field`, `shadow-borders-base` is unchanged.
+// Adapted for the Openmers design system. `bg-ui-bg-field` → `bg-bg-field`, `shadow-borders-base` is unchanged.
 export const datePickerGroupVariants = cva(
   [
     "bg-bg-field shadow-borders-base txt-compact-small text-foreground transition-fg grid items-center gap-2 overflow-hidden rounded-md h-fit",

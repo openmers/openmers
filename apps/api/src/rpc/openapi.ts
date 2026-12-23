@@ -82,7 +82,7 @@ export function openApiDocument(app: Parameters<typeof shopGetDocs>[0]) {
   }
   return {
     openapi: "3.1.0",
-    info: { title: "OpenMers API", version: apiPackage.version },
+    info: { title: "Openmers API", version: apiPackage.version },
     servers: [{ url: "/api" }],
     paths,
     components: { schemas: { ...schemas, Error: errorSchema } },

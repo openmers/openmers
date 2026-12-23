@@ -72,7 +72,7 @@ const INSTRUCTIONS = [
 ].join(" ")
 
 const about = { capabilities: { tools: {} }, instructions: INSTRUCTIONS }
-const serverInfo = { name: "openmers", title: "OpenMers shop", version: "1.0.0" }
+const serverInfo = { name: "openmers", title: "Openmers shop", version: "1.0.0" }
 
 export const discovered = () => ({
   ...about,

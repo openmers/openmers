@@ -69,11 +69,11 @@ describeOnTargets("app.uninstalled delivery", (getDb) => {
     if (!call || !webhookSecret) throw new Error("no delivery")
     const headers = call.init.headers as Record<string, string>
     expect(call.url).toBe(HOOK)
-    expect(headers["X-OpenMers-Event"]).toBe("app.uninstalled")
+    expect(headers["X-Openmers-Event"]).toBe("app.uninstalled")
     expect(JSON.parse(String(call.init.body))).toEqual({ app: app.publicId, uninstalledAt: NOW })
     expect(
       await verifySignature(
-        headers["X-OpenMers-Signature"] ?? "",
+        headers["X-Openmers-Signature"] ?? "",
         String(call.init.body),
         webhookSecret,
         NOW,

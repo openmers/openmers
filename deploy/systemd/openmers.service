@@ -1,6 +1,6 @@
 # Without Docker: the Node process under Litestream.
 [Unit]
-Description=OpenMers
+Description=Openmers
 After=network-online.target
 
 [Service]

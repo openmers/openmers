@@ -1,6 +1,6 @@
 **English** | [Türkçe](README.tr.md)
 
-# OpenMers
+# Openmers
 
 Open-source, self-hostable commerce platform for B2C and B2B. The same code runs on your own server (Node.js + SQLite) and on Cloudflare Workers (D1, R2).
 

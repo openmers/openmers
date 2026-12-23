@@ -49,10 +49,10 @@ describeOnTargets("webhook delivery", (getDb) => {
     const headers = call.init.headers as Record<string, string>
     const body = String(call.init.body)
     expect(call.url).toBe(HOOK)
-    expect(headers["X-OpenMers-Event"]).toBe("order.placed")
-    expect(headers["X-OpenMers-Event-Id"]).toMatch(/^evt_/)
+    expect(headers["X-Openmers-Event"]).toBe("order.placed")
+    expect(headers["X-Openmers-Event-Id"]).toMatch(/^evt_/)
     expect(
-      await verifySignature(headers["X-OpenMers-Signature"] ?? "", body, webhookSecret, NOW),
+      await verifySignature(headers["X-Openmers-Signature"] ?? "", body, webhookSecret, NOW),
     ).toBe(true)
 
     const [row] = await p.db.select().from(outbox)
@@ -96,7 +96,7 @@ describeOnTargets("webhook delivery", (getDb) => {
       })
       await deliver(job(app.id), { platform: p, now })
       const init = calls[0]?.init
-      const header = new Headers(init?.headers).get("X-OpenMers-Signature") ?? ""
+      const header = new Headers(init?.headers).get("X-Openmers-Signature") ?? ""
       const check = (key: string) => verifySignature(header, String(init?.body), key, now)
       return [await check(old ?? ""), await check(secret)]
     }

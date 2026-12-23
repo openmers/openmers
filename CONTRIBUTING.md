@@ -1,6 +1,6 @@
-# Contributing to OpenMers
+# Contributing to Openmers
 
-OpenMers is an open-source, self-hostable B2C + B2B commerce platform that runs on Node.js with SQLite or on Cloudflare Workers with D1 and R2 from one codebase.
+Openmers is an open-source, self-hostable B2C + B2B commerce platform that runs on Node.js with SQLite or on Cloudflare Workers with D1 and R2 from one codebase.
 
 ## Prerequisites
 
@@ -97,4 +97,4 @@ Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md). Do 
 
 ## License
 
-OpenMers is released under the MIT License. See `LICENSE` for the full license text, `package.json` for the license field, and `NOTICE` for the copyright line.
+Openmers is released under the MIT License. See `LICENSE` for the full license text, `package.json` for the license field, and `NOTICE` for the copyright line.

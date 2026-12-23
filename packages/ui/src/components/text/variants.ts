@@ -1,6 +1,6 @@
 import { cva, type VariantProps } from "class-variance-authority"
 
-// Adapted for the OpenMers design system. The size + leading mapping was ported as-is with compoundVariants.
+// Adapted for the Openmers design system. The size + leading mapping was ported as-is with compoundVariants.
 export const textVariants = cva("", {
   variants: {
     size: {

@@ -2,7 +2,7 @@ import { cva } from "class-variance-authority"
 
 export type ProgressStatus = "not-started" | "in-progress" | "completed"
 
-// Adapted for the OpenMers design system. `bg-ui-bg-subtle` → `bg-background`, `bg-ui-bg-base` → `bg-card`.
+// Adapted for the Openmers design system. `bg-ui-bg-subtle` → `bg-background`, `bg-ui-bg-base` → `bg-card`.
 export const progressTabsListVariants = cva("flex items-center")
 
 export const progressTabsTriggerVariants = cva([

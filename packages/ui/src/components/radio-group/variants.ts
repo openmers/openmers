@@ -1,6 +1,6 @@
 import { cva } from "class-variance-authority"
 
-// Adapted for the OpenMers design system. `bg-ui-bg-base` → `bg-card`, `bg-ui-bg-base-hover` → `bg-accent`.
+// Adapted for the Openmers design system. `bg-ui-bg-base` → `bg-card`, `bg-ui-bg-base-hover` → `bg-accent`.
 export const radioGroupVariants = cva("grid gap-2")
 
 export const radioGroupItemVariants = cva(

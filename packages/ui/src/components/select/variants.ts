@@ -1,7 +1,7 @@
 import { cva } from "class-variance-authority"
 import type { SelectSize } from "./context"
 
-// Adapted for the OpenMers design system. `bg-ui-bg-field` → `bg-bg-field`, `bg-ui-bg-disabled` → `bg-muted`.
+// Adapted for the Openmers design system. `bg-ui-bg-field` → `bg-bg-field`, `bg-ui-bg-disabled` → `bg-muted`.
 export const selectTriggerVariants = cva(
   [
     "bg-bg-field shadow-borders-base transition-fg flex w-full select-none items-center justify-between rounded-lg outline-hidden",

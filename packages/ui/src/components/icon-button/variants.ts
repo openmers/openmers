@@ -1,6 +1,6 @@
 import { cva, type VariantProps } from "class-variance-authority"
 
-// Adapted for the OpenMers design system. No class missing from theme.css was added.
+// Adapted for the Openmers design system. No class missing from theme.css was added.
 export const iconButtonVariants = cva(
   [
     "transition-fg inline-flex w-fit items-center justify-center overflow-hidden rounded-lg outline-hidden",

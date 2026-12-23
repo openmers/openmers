@@ -10,7 +10,7 @@ export function HostTopBar({ children }: { children?: ReactNode }) {
       <div className="flex items-center gap-3">
         {/* shortcut: no store name in the API yet; show it once store settings exist. */}
         <Text size="small" weight="plus">
-          OpenMers
+          Openmers
         </Text>
         <ChannelSelector />
       </div>

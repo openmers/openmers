@@ -3,9 +3,9 @@ import { constantTimeEqual } from "../../secrets/crypto"
 // Webhook signing (04-genisletme/03 §4, 05 §13): HMAC-SHA256(secret, `t.body`), Web Crypto only.
 // The event id doubles as the idempotency key for the app.
 
-export const SIGNATURE_HEADER = "X-OpenMers-Signature"
-export const EVENT_HEADER = "X-OpenMers-Event"
-export const EVENT_ID_HEADER = "X-OpenMers-Event-Id"
+export const SIGNATURE_HEADER = "X-Openmers-Signature"
+export const EVENT_HEADER = "X-Openmers-Event"
+export const EVENT_ID_HEADER = "X-Openmers-Event-Id"
 
 const encoder = new TextEncoder()
 

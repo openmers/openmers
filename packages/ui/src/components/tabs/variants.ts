@@ -1,6 +1,6 @@
 import { cva } from "class-variance-authority"
 
-// Adapted for the OpenMers design system. `bg-ui-bg-base` → `bg-card`, `text-ui-fg-subtle` → `text-muted-foreground`.
+// Adapted for the Openmers design system. `bg-ui-bg-base` → `bg-card`, `text-ui-fg-subtle` → `text-muted-foreground`.
 export const tabsListVariants = cva("flex items-center gap-2")
 
 export const tabsTriggerVariants = cva([

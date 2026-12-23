@@ -66,7 +66,7 @@ export function Sidebar({ className, onSearch }: NavProps & { onSearch: () => vo
       )}
     >
       <Text size="small" weight="plus" className={cn("px-2 py-2 text-fg-on-color", label)}>
-        OpenMers
+        Openmers
       </Text>
       <button
         type="button"

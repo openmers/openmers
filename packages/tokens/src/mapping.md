@@ -1,4 +1,4 @@
-# OpenMers design tokens
+# Openmers design tokens
 
 Reference for every token in `packages/tokens/src/tokens.json`. Tailwind utilities use
 `bg-<name>`, `text-<name>`, `border-<name>` (for example `bg-background`, `bg-tag-blue-bg`).

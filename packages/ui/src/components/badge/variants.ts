@@ -1,6 +1,6 @@
 import { cva, type VariantProps } from "class-variance-authority"
 
-// Adapted for the OpenMers design system. Color classes come from the "Tailwind name" column of mapping.md.
+// Adapted for the Openmers design system. Color classes come from the "Tailwind name" column of mapping.md.
 export const badgeColorVariants = cva("", {
   variants: {
     color: {

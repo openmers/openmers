@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// `npm create openmers-app my-shop`: fetches OpenMers into a new folder and installs it. A git clone, so
+// `npm create openmers-app my-shop`: fetches Openmers into a new folder and installs it. A git clone, so
 // `git pull` updates the shop later, as the README says.
 import { spawnSync } from "node:child_process"
 import { existsSync, readdirSync } from "node:fs"
@@ -26,10 +26,10 @@ if (!/^[A-Za-z0-9_][\w.-]*$/.test(folder)) {
   stop("Usage: npm create openmers-app <folder>   (letters, digits, dots and dashes)")
 }
 if (Number(process.versions.node.split(".")[0]) < 22) {
-  stop(`OpenMers needs Node.js 22 or newer; this is ${process.versions.node}.`)
+  stop(`Openmers needs Node.js 22 or newer; this is ${process.versions.node}.`)
 }
 if (existsSync(folder) && readdirSync(folder).length > 0) stop(`The folder ${folder} is not empty.`)
-if (!works("git")) stop("OpenMers is fetched with git, which was not found: https://git-scm.com")
+if (!works("git")) stop("Openmers is fetched with git, which was not found: https://git-scm.com")
 
 run("git", ["clone", "--depth", "1", REPOSITORY, folder])
 const pnpm = works("pnpm") ? ["pnpm"] : ["npx", "--yes", PNPM]

@@ -39,7 +39,7 @@ const keyframes = Object.entries(tokens.keyframes)
   .join("\n\n")
 
 const css = `/* GENERATED, do not edit by hand. Source: packages/tokens/src/tokens.json, command: pnpm --filter @openmers/tokens build:theme */
-/* Original OpenMers design tokens. */
+/* Original Openmers design tokens. */
 
 @custom-variant dark (&:where(.dark, .dark *, [data-mode="dark"], [data-mode="dark"] *));
 

@@ -1,6 +1,6 @@
 import { cva, type VariantProps } from "class-variance-authority"
 
-// Adapted for the OpenMers design system.
+// Adapted for the Openmers design system.
 export const inlineTipBarVariants = cva("bg-tag-neutral-icon h-full w-1 rounded-full", {
   variants: {
     variant: {

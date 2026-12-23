@@ -1,6 +1,6 @@
 import { cva } from "class-variance-authority"
 
-// Adapted for the OpenMers design system. `border-ui-border-base` → `border-border`.
+// Adapted for the Openmers design system. `border-ui-border-base` → `border-border`.
 export const progressAccordionItemVariants = cva("border-border border-b last-of-type:border-b-0")
 
 export const progressAccordionHeaderVariants = cva(

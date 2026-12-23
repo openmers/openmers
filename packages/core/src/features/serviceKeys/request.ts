@@ -105,7 +105,7 @@ export async function requestOutside(
       : isText
         ? fill(request.body as string, isForm ? encodeURIComponent : plain)
         : fill(JSON.stringify(request.body), inJson)
-  const headers: Record<string, string> = { "user-agent": "OpenMers", accept: "*/*" }
+  const headers: Record<string, string> = { "user-agent": "Openmers", accept: "*/*" }
   if (body !== undefined && !isText) headers["content-type"] = "application/json"
   for (const [name, value] of Object.entries(request.headers ?? {})) {
     headers[name.toLowerCase()] = fill(value, plain)

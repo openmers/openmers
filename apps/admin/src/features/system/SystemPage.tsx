@@ -46,7 +46,7 @@ export function SystemPage() {
     <PageContainer>
       <div className="flex flex-col gap-1">
         <Heading level="h1">System</Heading>
-        <Text className="text-muted-foreground">Read-only status of this OpenMers instance.</Text>
+        <Text className="text-muted-foreground">Read-only status of this Openmers instance.</Text>
       </div>
       {query.error ? (
         <Alert variant="error">{toApiError(query.error).message}</Alert>

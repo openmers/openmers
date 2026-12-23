@@ -1,6 +1,6 @@
 import { cva, type VariantProps } from "class-variance-authority"
 
-// Adapted for the OpenMers design system.
+// Adapted for the Openmers design system.
 export const iconBadgeVariants = cva(
   "flex items-center justify-center overflow-hidden rounded-md border",
   {
