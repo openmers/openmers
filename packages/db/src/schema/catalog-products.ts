@@ -107,6 +107,30 @@ export const productVariants = sqliteTable(
   ],
 )
 
+// A set: one variant sold as several others. A variant with rows here has no stock of its own; it
+// sells as many as its scarcest component allows. A component is never a set itself (code).
+export const variantComponents = sqliteTable(
+  "variant_components",
+  {
+    variantId: integer("variant_id")
+      .notNull()
+      .references(() => productVariants.id),
+    componentId: integer("component_id")
+      .notNull()
+      .references(() => productVariants.id),
+    // pieces of the component in one set
+    quantity: integer("quantity").notNull(),
+    position: integer("position").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ name: "variant_components_pk", columns: [t.variantId, t.componentId] }),
+    index("variant_components_component_idx").on(t.componentId),
+    check("variant_components_quantity_ck", sql`${t.quantity} >= 1`),
+    check("variant_components_self_ck", sql`${t.componentId} <> ${t.variantId}`),
+  ],
+)
+
 export const productTranslations = sqliteTable(
   "product_translations",
   {

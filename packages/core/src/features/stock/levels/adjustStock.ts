@@ -98,7 +98,7 @@ export async function adjustStock(
     ),
     ...(variant === undefined
       ? []
-      : stockReindexStatements(variant.id, delta, await loadStockBundles(p.db, variant.id), {
+      : stockReindexStatements(variant.id, delta, await loadStockBundles(p, variant.id), {
           thresholds,
           channelId: ctx.channel.id,
           locationId,

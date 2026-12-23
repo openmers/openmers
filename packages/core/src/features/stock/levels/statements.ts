@@ -1,6 +1,13 @@
 import { productVariants, stockLevels, stockLocations } from "@openmers/db"
-import { and, eq, isNull, type SQL, sql } from "drizzle-orm"
-import { type AtomicStatement, type Db, guardedInsertStatement } from "../../../platform"
+import { eq, type SQL, sql } from "drizzle-orm"
+import { soldFromSql } from "../../../lib/setParts"
+import {
+  type AtomicStatement,
+  type Db,
+  guardedInsertStatement,
+  type Platform,
+  sqlStatement,
+} from "../../../platform"
 import { reindexForVariantStatement } from "../../catalog/products/reindexForVariant"
 import { variantIdByPublicId } from "../../catalog/products/statements"
 import type { BucketThresholds } from "../bucket/stockBucket"
@@ -12,12 +19,16 @@ export function locationIdByPublicId(publicId: string): SQL {
   return sql`(SELECT ${stockLocations.id} FROM ${stockLocations} WHERE ${stockLocations.publicId} = ${publicId})`
 }
 
-/** A variant that can carry a stock row: not deleted and not a bundle (04-stok §8: bundles have no row). */
+const notASet = sql`NOT EXISTS (SELECT 1 FROM "variant_components" x
+  WHERE x."variant_id" = ${productVariants.id})`
+
+/** A variant that can carry a stock row: not deleted, not a pack and not a set (04-stok §8: those have no row). */
 function stockVariantGuard(variantPublicId: string): SQL {
   return sql`EXISTS (SELECT 1 FROM ${productVariants}
     WHERE ${productVariants.publicId} = ${variantPublicId}
       AND ${productVariants.deletedAt} IS NULL
-      AND ${productVariants.baseVariantId} IS NULL)`
+      AND ${productVariants.baseVariantId} IS NULL
+      AND ${notASet})`
 }
 
 /** Opens the level row at zero if missing (when the variant and warehouse are valid); leaves it alone otherwise. */
@@ -83,21 +94,31 @@ export type StockScope = { channelId: number; locationId: number | SQL }
 
 export type StockBundle = { id: number; baseVariantId: number; unitFactor: number }
 
-/** Live bundles built on one stock variant, for `stockReindexStatements`. */
-export function loadStockBundles(db: Db, variantId: number): Promise<StockBundle[]> {
-  return db
-    .select({
-      id: productVariants.id,
-      baseVariantId: sql<number>`${variantId}`,
-      unitFactor: productVariants.unitFactor,
-    })
-    .from(productVariants)
-    .where(and(eq(productVariants.baseVariantId, variantId), isNull(productVariants.deletedAt)))
+/** Live packs and sets sold from the stock variants `match` picks, for `stockReindexStatements`. */
+export function stockBundlesStatement(match: (id: SQL) => SQL): AtomicStatement {
+  return sqlStatement(sql`SELECT "id", "stock_id", "units" FROM ${soldFromSql(match)}
+    WHERE "id" <> "stock_id"`)
+}
+
+export function toStockBundles(rows: readonly Record<string, unknown>[]): StockBundle[] {
+  return rows.map((row) => ({
+    id: Number(row.id),
+    baseVariantId: Number(row.stock_id),
+    unitFactor: Number(row.units),
+  }))
+}
+
+export async function loadStockBundles(
+  p: Pick<Platform, "batch">,
+  variantId: number,
+): Promise<StockBundle[]> {
+  const [rows = []] = await p.batch([stockBundlesStatement((id) => sql`${id} = ${variantId}`)])
+  return toStockBundles(rows)
 }
 
 /**
- * `reindex` jobs for `delta` units on stock variant `variantId`: its own product and every bundle
- * built on it, each only when its bucket changes and `guard` holds. Put them before the level update.
+ * `reindex` jobs for `delta` units on stock variant `variantId`: its own product and every pack
+ * or set sold from it, each only when its bucket changes and `guard` holds. Put them before the level update.
  */
 export function stockReindexStatements(
   variantId: number,
@@ -127,7 +148,11 @@ export async function classifyLevelMiss(
 ): Promise<void> {
   const variant = (
     await db
-      .select({ deletedAt: productVariants.deletedAt, base: productVariants.baseVariantId })
+      .select({
+        deletedAt: productVariants.deletedAt,
+        base: productVariants.baseVariantId,
+        plain: sql<number>`${notASet}`,
+      })
       .from(productVariants)
       .where(eq(productVariants.publicId, variantPublicId))
       .limit(1)
@@ -138,6 +163,9 @@ export async function classifyLevelMiss(
       "INVALID_INPUT",
       "stock cannot be written to a bundle variant (write to the base variant)",
     )
+  }
+  if (!variant.plain) {
+    throw new StockError("INVALID_INPUT", "a set has no stock of its own; change its components")
   }
   const location = await db
     .select({ id: stockLocations.id })

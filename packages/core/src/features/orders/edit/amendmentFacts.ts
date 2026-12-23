@@ -9,6 +9,7 @@ export type LineFacts = {
   locationId: number | null
   unitFactor: number
   baseVariantId: number | null
+  isSet: boolean
   taxRows: number
   /** `fulfillment_lines` rows in any state; a referenced line cannot be deleted. */
   fulfillmentRows: number
@@ -21,6 +22,7 @@ export type VariantFacts = {
   trackInventory: boolean
   unitFactor: number
   baseVariantId: number | null
+  isSet: boolean
 }
 
 export type AmendmentFacts = {
@@ -72,7 +74,7 @@ export async function loadAmendmentFacts(
         FROM "orders" o LEFT JOIN "checkout_reservations" r ON r."id" = o."reservation_id"
         WHERE o."id" = ${orderId}`),
       sqlStatement(sql`SELECT l."public_id", l."variant_id", l."location_id",
-          v."unit_factor", v."base_variant_id",
+          v."unit_factor", v."base_variant_id", l."set_parts" IS NOT NULL AS "is_set",
           (SELECT count(*) FROM "order_tax_lines" t WHERE t."order_line_id" = l."id") AS "tax_rows",
           (SELECT count(*) FROM "fulfillment_lines" fl WHERE fl."order_line_id" = l."id")
             AS "fulfillment_rows",
@@ -84,7 +86,8 @@ export async function loadAmendmentFacts(
           AS "remaining"
         FROM "payments" WHERE "order_id" = ${orderId} AND "state" IN ('settled', 'authorized')`),
       sqlStatement(sql`SELECT "id", "public_id", "track_inventory",
-          "unit_factor", "base_variant_id"
+          "unit_factor", "base_variant_id", EXISTS (SELECT 1 FROM "variant_components" x
+            WHERE x."variant_id" = "product_variants"."id") AS "is_set"
         FROM "product_variants" WHERE "public_id" IN (${ids})`),
       sqlStatement(sql`SELECT s."variant_id", s."location_id",
           CASE WHEN w."active" = 1 THEN s."on_hand" - s."reserved" - s."safety" ELSE 0 END
@@ -121,6 +124,7 @@ export async function loadAmendmentFacts(
           locationId: nullableNumber(row.location_id),
           unitFactor: Number(row.unit_factor) || 1,
           baseVariantId: nullableNumber(row.base_variant_id),
+          isSet: Number(row.is_set) === 1,
           taxRows: Number(row.tax_rows),
           fulfillmentRows: Number(row.fulfillment_rows),
           entitlementRows: Number(row.entitlement_rows),
@@ -135,6 +139,7 @@ export async function loadAmendmentFacts(
           trackInventory: Number(row.track_inventory) === 1,
           unitFactor: Number(row.unit_factor) || 1,
           baseVariantId: nullableNumber(row.base_variant_id),
+          isSet: Number(row.is_set) === 1,
         },
       ]),
     ),

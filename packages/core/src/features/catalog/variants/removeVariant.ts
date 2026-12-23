@@ -6,6 +6,8 @@ import { enqueueStatement } from "../../outbox"
 import { mapWriteError, reindexJob, variantOfProductGuard } from "../products/statements"
 import { auditActorOf, type CatalogCtx, CatalogError } from "../products/types"
 
+import { reindexSetsStatement } from "./components"
+
 /** The last variant cannot be deleted: a product keeps at least one variant (02-katalog §1). */
 const NOT_LAST_VARIANT = sql`(SELECT count(*) FROM "product_variants" pv
   WHERE pv."product_id" = "product_variants"."product_id" AND pv."deleted_at" IS NULL) > 1`
@@ -47,6 +49,12 @@ export async function removeVariant(
       guard,
     ),
     enqueueStatement(p.db, reindexJob(input.productPublicId, ctx.requestId), ctx.now, guard),
+    reindexSetsStatement(
+      (v) => sql`${v}."public_id" = ${input.publicId}`,
+      ctx.now,
+      guard,
+      ctx.requestId,
+    ),
     p.db
       .update(productVariants)
       .set({ deletedAt: ctx.now, version: sql`${productVariants.version} + 1`, updatedAt: ctx.now })

@@ -59,7 +59,8 @@ export const AGENT_TOOL_NAMES: readonly string[] = `
   products_digital_attach products_digital_list products_digital_remove products_duplicate
   products_get products_importCsv products_list products_media_get products_media_set
   products_related_get products_related_set products_setOptions products_update
-  products_upsertMany products_variants_changeUnitFactor products_variants_create products_variants_remove
+  products_upsertMany products_variants_changeUnitFactor products_variants_create
+  products_variants_remove products_variants_setComponents
   products_variants_update promotions_create promotions_delete promotions_duplicate
   promotions_get promotions_list promotions_set_channels promotions_update
   redirects_create redirects_delete redirects_import redirects_list

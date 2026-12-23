@@ -15,12 +15,14 @@ import {
 import { and, eq, inArray, isNull } from "drizzle-orm"
 import { inChunks } from "../../../../platform"
 import { allowAllScope, type CompiledScope, withScope } from "../../../auth"
+import { loadVariantComponents, type VariantComponent } from "../../variants/components"
 import type { CatalogCtx, ProductStatus } from "../types"
 import {
   loadProductFacetValues,
   loadVariantFacetValues,
   type ProductFacetValueDetail,
 } from "./facetValues"
+import { pickName } from "./pickName"
 
 export type ProductTranslationDetail = {
   lang: string
@@ -60,6 +62,8 @@ export type ProductVariantDetail = {
   optionValues: Array<{ option: string; value: string }>
   facetValues: ProductFacetValueDetail[]
   channels: string[]
+  /** What the variant contains when it is a set. */
+  components: VariantComponent[]
 }
 
 export type ProductDetail = {
@@ -79,11 +83,6 @@ export type ProductDetail = {
   variants: ProductVariantDetail[]
   facetValues: ProductFacetValueDetail[]
   channels: string[]
-}
-
-/** Name in the requested language; otherwise the first translation, otherwise the code (admin normalized read). */
-function pickName(rows: ReadonlyArray<{ lang: string; name: string }>, lang: string, code: string) {
-  return rows.find((row) => row.lang === lang)?.name ?? rows[0]?.name ?? code
 }
 
 /** Normalized read for admin: product + translations + options + variants from the write tables. */
@@ -156,9 +155,10 @@ export async function getProduct(
     .innerJoin(channels, eq(channels.id, productChannels.channelId))
     .where(eq(productChannels.productId, row.id))
     .orderBy(channels.id)
-  const [productFacetRows, variantFacetRows] = await Promise.all([
+  const [productFacetRows, variantFacetRows, components] = await Promise.all([
     loadProductFacetValues(db, row.id),
     loadVariantFacetValues(db, variantIds),
+    loadVariantComponents(ctx.platform, row.id, ctx.lang),
   ])
   const variantChannelRows = await inChunks(variantIds, (chunk) =>
     db
@@ -241,6 +241,7 @@ export async function getProduct(
       channels: variantChannelRows
         .filter((channel) => channel.variantId === variant.id)
         .map((channel) => channel.publicId),
+      components: components.get(variant.publicId) ?? [],
     })),
     facetValues: productFacetRows,
     channels: productChannelRows.map((channel) => channel.publicId),

@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm"
+import { channelAvailableSql, setSellableSql } from "../../../../lib/setParts"
 import { type Platform, sqlStatement } from "../../../../platform"
 
 export type ProductFigures = {
@@ -24,12 +25,8 @@ export async function listFigures(
         min(p."amount") AS low, max(p."amount") AS high, min(p."currency") AS currency,
         sum(v."track_inventory") AS tracked,
         sum(CASE WHEN v."track_inventory" THEN
-          (SELECT coalesce(sum(s."on_hand" - s."reserved" - s."safety"), 0)
-            FROM "stock_levels" s
-            JOIN "channel_stock_locations" c ON c."location_id" = s."location_id"
-              AND c."channel_id" = ${channel.id}
-            JOIN "stock_locations" l ON l."id" = s."location_id" AND l."active" = 1
-            WHERE s."variant_id" = v."id") END) AS available
+          coalesce(${setSellableSql(sql`v."id"`, channel.id)},
+            ${channelAvailableSql(sql`v."id"`, channel.id)}) END) AS available
       FROM "product_variants" v
       LEFT JOIN "prices" p ON p."price_list_id" = ${channel.defaultPriceListId}
         AND p."variant_id" = v."id" AND p."min_qty" = 1

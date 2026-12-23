@@ -4,6 +4,7 @@ import { trackingUrl } from "../../../lib/tracking"
 import { type Platform, sqlStatement } from "../../../platform"
 import { allowAllScope, type CompiledScope, withScope } from "../../auth"
 import { type OrderInfoLine, orderInfoOf } from "../info/orderInfo"
+import { contentsOf, type OrderLineContent } from "./contents"
 import { jsonRecord } from "./jsonRecord"
 import { returnableQuantitySql, shippableQuantitySql } from "./returnableSql"
 
@@ -19,6 +20,8 @@ export type OrderLineView = {
   unitPriceNet: number
   unitPriceGross: number
   personalization: Record<string, unknown> | null
+  /** What a set was made of when it was sold; empty for an ordinary line. */
+  contents: OrderLineContent[]
 }
 
 export type OrderPaymentView = {
@@ -105,7 +108,7 @@ export async function getOrder(
       FROM "orders" LEFT JOIN "companies" c ON c."id" = "orders"."company_id"
       WHERE ${where ?? sql`1 = 1`}`),
     sqlStatement(sql`SELECT l."public_id", l."name", l."sku", l."quantity",
-        l."unit_price_net", l."unit_price_gross", l."personalization",
+        l."unit_price_net", l."unit_price_gross", l."personalization", l."set_parts",
         ${returnableQuantitySql} AS "returnable",
         ${shippableQuantitySql} AS "shippable"
       FROM "order_lines" l JOIN "orders" ON "orders"."id" = l."order_id"
@@ -158,6 +161,7 @@ export async function getOrder(
       unitPriceNet: Number(l.unit_price_net),
       unitPriceGross: Number(l.unit_price_gross),
       personalization: jsonRecord(l.personalization),
+      contents: contentsOf(l.set_parts),
     })),
     payments: payments.map((r) => ({
       publicId: String(r.public_id),

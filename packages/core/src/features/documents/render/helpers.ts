@@ -63,6 +63,19 @@ export function personalizationLines(value: Record<string, unknown> | null): str
     .join("")
 }
 
+/** What to pick for a set: the pieces of the whole line, so nobody multiplies by hand. */
+export function contentLines(
+  line: Pick<OrderView["lines"][number], "contents" | "quantity">,
+): string {
+  return line.contents
+    .map(
+      (part) =>
+        `<div class="personalization">${part.quantity * line.quantity} × ` +
+        `${escapeHtml(part.name)} (${escapeHtml(part.sku)})</div>`,
+    )
+    .join("")
+}
+
 /** Logo above the store name; a `height` attribute, so the print CSS stays as it is. */
 export function storeLogo(store: DocumentStore | undefined, alt: string): string {
   if (!store?.logoUrl) return ""

@@ -29,6 +29,8 @@ export type VariantModel = {
   options: Record<string, string>
   /** Pictures of this variant; empty when it has none of its own to show. */
   images: ImageModel[]
+  /** What is inside when the variant is a set. */
+  contents: { name: string; quantity: number }[]
 }
 export type OptionModel = {
   code: string
@@ -150,6 +152,7 @@ const productViewSchema = z.object({
           .catch([]),
         stock: z.string(),
         images: z.array(imageSchema).catch([]),
+        contents: z.array(z.object({ name: z.string(), quantity: z.number() })).catch([]),
       }),
     )
     .catch([]),
@@ -197,6 +200,7 @@ export function toProduct(data: Record<string, unknown>, lang = "en"): ProductMo
         inStock: v.stock !== "out",
         options: v.options,
         images: images(v.images),
+        contents: v.contents,
       }
     }),
   }

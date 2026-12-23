@@ -46,6 +46,7 @@ function orderView() {
         unitPriceNet: 2000,
         unitPriceGross: 2500,
         personalization: null,
+        contents: [],
         images: {},
       },
     ],

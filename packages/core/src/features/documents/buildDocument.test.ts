@@ -12,6 +12,7 @@ const line = (over: Partial<OrderLineView> = {}): OrderLineView => ({
   unitPriceNet: 500,
   unitPriceGross: 600,
   personalization: null,
+  contents: [],
   ...over,
 })
 

@@ -1,4 +1,5 @@
 import type { z } from "zod"
+import type { SetPart } from "../../lib/setParts"
 
 /** `calculatorArgs.currencies`: ISO 4217 code → the calculator's full argument set in that currency. */
 export type CurrencyArgs = Record<string, Record<string, unknown>>
@@ -28,6 +29,7 @@ export type ShipLine = {
   /** Stock source of a bundle/pack and units per item; absent means the variant itself, 1. */
   baseVariantId?: number | null
   unitFactor?: number
+  parts?: readonly SetPart[] | null
   /** `false`: untracked, always available; absent means tracked. */
   trackInventory?: boolean
   weight: number | null

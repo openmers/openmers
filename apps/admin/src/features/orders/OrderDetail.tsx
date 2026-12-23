@@ -108,6 +108,11 @@ export function OrderDetail({ id }: { id: string }) {
                     <TableRow key={line.id}>
                       <TableCell>
                         {line.name}
+                        {line.contents?.map((part) => (
+                          <Text key={part.sku} size="small" className="text-muted-foreground">
+                            {part.quantity * line.quantity} × {part.name} ({part.sku})
+                          </Text>
+                        ))}
                         {/* The seller needs these values to produce the item. */}
                         {Object.entries(line.personalization ?? {}).map(([key, value]) =>
                           line.images[key] ? (

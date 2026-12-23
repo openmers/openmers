@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm"
 import { optionSuffixSql } from "../../../lib/optionSuffixSql"
+import { brokenSetSql, type SetPart, setPartsJsonSql } from "../../../lib/setParts"
 import { type BatchRows, chunked, type Platform, sqlStatement } from "../../../platform"
 import { type CompiledPromotion, collectRequirements } from "../../promotions"
 import type { PersonalizationValue } from "../personalization/schema"
@@ -57,6 +58,7 @@ function mapLine(r: Record<string, unknown>): CartLineData {
     trackInventory: Number(r.track_inventory) === 1,
     baseVariantId: num(r.base_variant_id),
     unitFactor: Number(r.unit_factor) || 1,
+    parts: r.set_parts === "[]" ? null : json<SetPart[]>(r.set_parts),
     weight: num(r.weight),
     length: num(r.length),
     width: num(r.width),
@@ -93,7 +95,7 @@ export async function loadCartData(
           WHERE t."product_id" = v."product_id" AND t."channel_id" IS NULL
           ORDER BY t."lang" = ${lang} DESC, t."id" LIMIT 1) || ${optionSuffixSql(lang)},
           v."sku") AS name,
-        v."sku",
+        v."sku", ${setPartsJsonSql(sql`v."id"`, lang)} AS set_parts,
         coalesce((SELECT json_group_array(cv."collection_id") FROM "collection_variants" cv
           JOIN "collections" c ON c."id" = cv."collection_id"
           WHERE cv."variant_id" = v."id" AND c."deleted_at" IS NULL), '[]') AS collection_ids,
@@ -101,7 +103,8 @@ export async function loadCartData(
           AND EXISTS (SELECT 1 FROM "product_channels" pc
             WHERE pc."product_id" = p."id" AND pc."channel_id" = k."channel_id")
           AND EXISTS (SELECT 1 FROM "variant_channels" vc
-            WHERE vc."variant_id" = v."id" AND vc."channel_id" = k."channel_id")) AS sellable
+            WHERE vc."variant_id" = v."id" AND vc."channel_id" = k."channel_id")
+          AND NOT ${brokenSetSql(sql`v."id"`)}) AS sellable
       FROM "cart_lines" l JOIN "product_variants" v ON v."id" = l."variant_id"
       JOIN "products" p ON p."id" = v."product_id"
       JOIN "carts" k ON k."id" = l."cart_id"
@@ -134,9 +137,15 @@ export async function loadCartData(
     }
   }
 
-  // Base variants too: bundle/pack stock lives on the base (pickup eligibility reads it).
+  // Base variants and set components too: that is where the stock is (pickup eligibility reads it).
   const variantIds = [
-    ...new Set(lines.flatMap((l) => [l.variantId, l.baseVariantId ?? l.variantId])),
+    ...new Set(
+      lines.flatMap((l) => [
+        l.variantId,
+        l.baseVariantId ?? l.variantId,
+        ...(l.parts ?? []).map((part) => part.variantId),
+      ]),
+    ),
   ]
   const chunks = chunked(variantIds)
   const idList = (chunk: number[]) =>

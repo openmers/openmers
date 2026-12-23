@@ -10,6 +10,7 @@ const variant = (id: string, options: Record<string, string>, inStock = true): V
   inStock,
   options,
   images: [],
+  contents: [],
 })
 const values = (...codes: string[]) => codes.map((code) => ({ code, name: code.toUpperCase() }))
 const options = [

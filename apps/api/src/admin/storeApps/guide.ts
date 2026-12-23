@@ -28,6 +28,7 @@ Try with data of your own; do not change the products, stock or orders of the sh
 - Published legal pages (terms, distance sales): consent at checkout, the accepted text kept with the order and mailed.
 - Cash on delivery can ask for a code sent to the buyer's phone (payment method setting phoneCode "sms").
 - E-mails and SMS about the order; tracking links for PTT, Aras, MNG, Yurtiçi and other well-known carriers.
+- Sets of different products sold at one price, stock taken from each: products_variants_setComponents.
 - Return requests in the customer account, coupons, price lists, companies, wishlist, reviews, back in stock notices.
 Not possible for a small app yet: pages in the customer account, payments, prices.
 

@@ -17,6 +17,17 @@ const orderId = () =>
     .references(() => orders.id)
 const orderLineId = () => integer("order_line_id").references(() => orderLines.id)
 
+export type OrderSetPart = {
+  sku: string
+  name: string
+  /** Pieces in one set. */
+  quantity: number
+  /** Stock row it leaves from and the units of it in one set; no location when stock is not tracked. */
+  variantId: number
+  units: number
+  locationId: number | null
+}
+
 export const orderLines = sqliteTable(
   "order_lines",
   {
@@ -39,6 +50,8 @@ export const orderLines = sqliteTable(
     // quantity × unit_factor
     stockUnits: integer("stock_units").notNull(),
     locationId: integer("location_id").references(() => stockLocations.id),
+    // what a set was made of when it was sold, with the warehouse of each part; empty for the rest
+    setParts: text("set_parts", { mode: "json" }).$type<OrderSetPart[]>(),
     personalization: text("personalization", { mode: "json" }).$type<Record<string, unknown>>(),
     fulfillmentType: text("fulfillment_type", { enum: ["physical", "digital"] })
       .notNull()

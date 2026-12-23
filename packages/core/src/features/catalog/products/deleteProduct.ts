@@ -3,6 +3,7 @@ import { and, eq, isNull, sql } from "drizzle-orm"
 import { type AtomicStatement, affected } from "../../../platform"
 import { auditStatement } from "../../audit"
 import { enqueueStatement } from "../../outbox"
+import { reindexSetsStatement } from "../variants/components"
 import { classifyProductMiss, mapWriteError, productVersionGuard, reindexJob } from "./statements"
 import { auditActorOf, type CatalogCtx } from "./types"
 
@@ -53,6 +54,12 @@ export async function deleteProduct(
       guard,
     ),
     enqueueStatement(p.db, reindexJob(input.publicId, ctx.requestId), ctx.now, guard),
+    reindexSetsStatement(
+      (v) => sql`${v}."product_id" IN (${productIds})`,
+      ctx.now,
+      guard,
+      ctx.requestId,
+    ),
     p.db
       .update(products)
       .set({ deletedAt: ctx.now, version: sql`${products.version} + 1`, updatedAt: ctx.now })

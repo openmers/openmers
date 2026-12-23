@@ -74,5 +74,11 @@ export {
 export { updateProduct } from "./products/updateProduct"
 export { toSlug } from "./slug"
 export { addVariant } from "./variants/addVariant"
+export type { VariantComponent } from "./variants/components"
 export { removeVariant } from "./variants/removeVariant"
+export {
+  MAX_SET_COMPONENTS,
+  type SetComponentsInput,
+  setVariantComponents,
+} from "./variants/setComponents"
 export { updateVariant } from "./variants/updateVariant"

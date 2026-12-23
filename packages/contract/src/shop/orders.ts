@@ -44,6 +44,10 @@ export const orderViewSchema = orderSummarySchema.extend({
       quantity: z.number().int(),
       /** Delivered minus earlier non-rejected returns; the return form's max. */
       returnableQuantity: z.number().int(),
+      /** What a set was made of when it was sold, per piece; empty for an ordinary line. */
+      contents: z.array(
+        z.object({ sku: z.string(), name: z.string(), quantity: z.number().int() }),
+      ),
       unitPriceNet: money,
       unitPriceGross: money,
       personalization: z.record(z.string(), z.unknown()).nullable(),

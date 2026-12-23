@@ -1,4 +1,5 @@
 import { type SQL, sql } from "drizzle-orm"
+import { lineStock } from "../../../lib/setParts"
 import { type AtomicStatement, sqlStatement } from "../../../platform"
 import { type FulfillmentCtx, FulfillmentError } from "../types"
 import { applyFulfillmentState } from "./applyState"
@@ -28,11 +29,11 @@ export async function cancelFulfillment(
     throw new FulfillmentError("CONFLICT", "order is completed")
   }
   const [lines = []] = await ctx.platform.batch([
-    // `variant_id` is the stock row's variant: a bundle line restores its base variant's stock
-    sqlStatement(sql`SELECT fl."quantity", l."location_id", l."quantity" AS "ordered",
-        l."stock_units", coalesce((SELECT "base_variant_id" FROM "product_variants" WHERE "id" = l."variant_id"),
-          l."variant_id") AS "variant_id" FROM "fulfillment_lines" fl
-      JOIN "order_lines" l ON l."id" = fl."order_line_id"
+    // one row per stock row behind a line: a set has one per component
+    sqlStatement(sql`SELECT fl."quantity", ${lineStock.locationId} AS "location_id",
+        l."quantity" AS "ordered", ${lineStock.units} AS "stock_units",
+        ${lineStock.variantId} AS "variant_id" FROM "fulfillment_lines" fl
+      JOIN "order_lines" l ON l."id" = fl."order_line_id" ${lineStock.join}
       WHERE fl."fulfillment_id" = ${fulfillment.id}`),
   ])
   await applyFulfillmentState(ctx, {

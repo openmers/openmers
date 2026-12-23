@@ -10,6 +10,7 @@ const LINE: LineFacts = {
   locationId: 1,
   unitFactor: 1,
   baseVariantId: null,
+  isSet: false,
   taxRows: 1,
   fulfillmentRows: 0,
   entitlementRows: 0,
@@ -20,6 +21,7 @@ const NEW_VARIANT: VariantFacts = {
   trackInventory: true,
   unitFactor: 1,
   baseVariantId: null,
+  isSet: false,
 }
 
 export function facts(

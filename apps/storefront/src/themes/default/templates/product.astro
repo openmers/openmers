@@ -137,6 +137,20 @@ const breadcrumbLd = jsonLdScript(
         )
       }
       {picker.groups.length > 0 && <VariantPicker groups={picker.groups} />}
+      {
+        current && current.contents.length > 0 && (
+          <div class="flex flex-col gap-1 text-sm">
+            <h2 class="font-medium">{t("In this set")}</h2>
+            <ul class="flex flex-col gap-1 text-muted-foreground">
+              {current.contents.map((item) => (
+                <li>
+                  {item.quantity} × {item.name}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
       {current && !current.inStock && <p class="text-sm text-fg-error">{t("Out of stock")}</p>}
       {
         current && !current.inStock && backInStock && (

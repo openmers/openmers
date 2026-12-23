@@ -90,6 +90,7 @@ export const COMMERCE_TOOL_NAMES = [
   "products_variants_changeUnitFactor",
   "products_variants_create",
   "products_variants_remove",
+  "products_variants_setComponents",
   "products_variants_update",
   "promotions_create",
   "promotions_delete",

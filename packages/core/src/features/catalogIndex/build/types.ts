@@ -26,6 +26,8 @@ export type SourceVariant = {
   trackInventory: boolean
   baseVariantId: number | null
   unitFactor: number
+  /** What a set contains, in every language of its components; empty for the rest. */
+  contents: { quantity: number; code: string; names: Names }[]
   /** Channels from `variant_channels`. */
   channelIds: number[]
   optionValueIds: number[]

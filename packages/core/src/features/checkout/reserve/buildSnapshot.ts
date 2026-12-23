@@ -1,3 +1,4 @@
+import { stockNeeds } from "../../../lib/setParts"
 import type { CartData, CartTotals } from "../../cart"
 import type { LegalPageVersions } from "../../pages"
 import type { StockLine } from "../../stock"
@@ -7,16 +8,10 @@ import { CheckoutError, type OrderAppField, type StoreCreditSnapshot } from "../
  * Location allocation (pure): the total quantity of each stock-tracked variant goes to the first
  * channel location, by priority, that covers it alone. No splitting (no partial reservation);
  * `INSUFFICIENT_STOCK` if none does. The final decision is the reservation's conditional write;
- * this is only the choice. Allocation is in stock rows: a bundle/pack needs `quantity × unitFactor`
- * of its base variant, summed with every line on the same base (`stock_units` uses the same rule).
+ * this is only the choice. Allocation is in stock rows (`stockNeeds`).
  */
 export function allocateStock(data: CartData): StockLine[] {
-  const need = new Map<number, number>()
-  for (const l of data.lines) {
-    if (!l.trackInventory) continue
-    const id = l.baseVariantId ?? l.variantId
-    need.set(id, (need.get(id) ?? 0) + l.quantity * (l.unitFactor ?? 1))
-  }
+  const need = stockNeeds(data.lines)
   const out: StockLine[] = []
   for (const [variantId, quantity] of need) {
     // `data.stock` is in priority order (loadCartData)
@@ -97,6 +92,7 @@ export function buildSnapshot(input: SnapshotInput): Record<string, unknown> {
         // stock source at reservation time: settlement maps the line to its allocation with it
         baseVariantId: src?.baseVariantId ?? null,
         unitFactor: src?.unitFactor ?? 1,
+        parts: src?.parts ?? null,
         lineKey: src?.lineKey ?? "",
         personalization: src?.personalization ?? null,
         customFields: src?.customFields ?? null,

@@ -94,7 +94,7 @@ export function evaluateAmendment(
         addedLocations.push(null)
         continue
       }
-      if (variant.unitFactor !== 1 || variant.baseVariantId !== null) {
+      if (variant.unitFactor !== 1 || variant.baseVariantId !== null || variant.isSet) {
         blockers.push({ code: "ADD_MULTI_UNIT", variantId: line.variantId })
         continue
       }
@@ -134,7 +134,7 @@ export function evaluateAmendment(
       continue
     }
     if (stored.locationId === null) continue
-    if (stored.unitFactor !== 1 || stored.baseVariantId !== null) {
+    if (stored.unitFactor !== 1 || stored.baseVariantId !== null || stored.isSet) {
       blockers.push({ code: "LINE_MULTI_UNIT", lineId })
       continue
     }

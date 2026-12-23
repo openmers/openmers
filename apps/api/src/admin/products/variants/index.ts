@@ -1,5 +1,11 @@
 import { contract } from "@openmers/contract"
-import { addVariant, changeUnitFactor, removeVariant, updateVariant } from "@openmers/core"
+import {
+  addVariant,
+  changeUnitFactor,
+  removeVariant,
+  setVariantComponents,
+  updateVariant,
+} from "@openmers/core"
 import { Hono } from "hono"
 import { fromContract } from "../../../rpc/adminRoute"
 import type { RpcEnv } from "../../../rpc/context"
@@ -8,11 +14,12 @@ import { assertProductAccess } from "../access"
 const create = fromContract(contract.admin.products.variants.create)
 const update = fromContract(contract.admin.products.variants.update)
 const remove = fromContract(contract.admin.products.variants.remove)
+const setComponents = fromContract(contract.admin.products.variants.setComponents)
 const changeFactor = fromContract(contract.admin.products.variants.changeUnitFactor)
 
 /**
- * Admin product variants (`/rpc/admin/products/variants/*`): add, patch, delete or change the unit
- * factor of one variant.
+ * Admin product variants (`/rpc/admin/products/variants/*`): add, patch, delete, change the unit
+ * factor of one variant or make it a set of others.
  */
 export const variantsRoutes = new Hono<RpcEnv>()
   .post("/create", create.guard, create.input, async (c) => {
@@ -47,6 +54,19 @@ export const variantsRoutes = new Hono<RpcEnv>()
     )
     const removed = await removeVariant(c.var.rpc.ctx, input)
     return c.json({ ok: true as const, ...removed }, 200)
+  })
+  .post("/setComponents", setComponents.guard, setComponents.input, async (c) => {
+    const input = c.req.valid("json")
+    for (const id of [input.variantId, ...input.components.map((item) => item.variantId)]) {
+      await assertProductAccess(
+        c.var.rpc,
+        contract.admin.products.variants.setComponents,
+        "variants",
+        id,
+      )
+    }
+    const updated = await setVariantComponents(c.var.rpc.ctx, input)
+    return c.json({ ok: true as const, ...updated }, 200)
   })
   .post("/changeUnitFactor", changeFactor.guard, changeFactor.input, async (c) => {
     const input = c.req.valid("json")

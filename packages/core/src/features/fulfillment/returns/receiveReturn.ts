@@ -1,11 +1,14 @@
 import { type SQL, sql } from "drizzle-orm"
+import { lineStock } from "../../../lib/setParts"
 import { type AtomicStatement, sqlStatement } from "../../../platform"
 import { enqueueStatement } from "../../outbox"
 import {
   type BucketThresholds,
   loadLowStockThreshold,
   type StockBundle,
+  stockBundlesStatement,
   stockReindexStatements,
+  toStockBundles,
 } from "../../stock"
 import { applyReturnState } from "./applyState"
 import { loadReturn, type ReturnRow } from "./loadReturn"
@@ -37,23 +40,20 @@ type LineStock = {
  */
 export async function receiveReturn(ctx: ReturnCtx, input: ReceiveReturnInput): Promise<void> {
   const ret = await loadReturn(ctx, input.returnPublicId)
-  // `variant_id` is the stock row's variant: a bundle line restocks its base variant
-  const stockVariant = sql`coalesce((SELECT "base_variant_id" FROM "product_variants"
-    WHERE "id" = l."variant_id"), l."variant_id")`
+  const ofOrder = sql`l."order_id" = ${ret.orderId}`
   const [rows = [], bundleRows = []] = await ctx.platform.batch([
-    sqlStatement(sql`SELECT l."id", l."public_id", l."location_id", l."quantity", l."stock_units",
-        ${stockVariant} AS "variant_id" FROM "order_lines" l WHERE l."order_id" = ${ret.orderId}`),
-    // bundles built on those variants: their bucket follows the restocked base
-    sqlStatement(sql`SELECT "id", "base_variant_id", "unit_factor" FROM "product_variants"
-      WHERE "deleted_at" IS NULL AND "base_variant_id" IN (SELECT ${stockVariant}
-        FROM "order_lines" l WHERE l."order_id" = ${ret.orderId})`),
+    // one row per stock row behind a line: a set has one per component
+    sqlStatement(sql`SELECT l."id", l."public_id", ${lineStock.locationId} AS "location_id",
+        l."quantity", ${lineStock.units} AS "stock_units", ${lineStock.variantId} AS "variant_id"
+      FROM "order_lines" l ${lineStock.join} WHERE ${ofOrder}`),
+    // packs and sets sold from those variants: their bucket follows the restocked one
+    stockBundlesStatement(
+      (id) => sql`${id} IN (SELECT ${lineStock.variantId}
+        FROM "order_lines" l ${lineStock.join} WHERE ${ofOrder})`,
+    ),
   ])
   const restock: RestockContext = {
-    bundles: bundleRows.map((row) => ({
-      id: Number(row.id),
-      baseVariantId: Number(row.base_variant_id),
-      unitFactor: Number(row.unit_factor),
-    })),
+    bundles: toStockBundles(bundleRows),
     channelId: ctx.channelId,
     thresholds: { low: await loadLowStockThreshold(ctx.platform.db, ctx.channelId) },
     now: ctx.now,
@@ -85,10 +85,8 @@ export async function receiveReturn(ctx: ReturnCtx, input: ReceiveReturnInput): 
       ctx.now,
       when,
     )
-  const byId = new Map<number, LineStock>()
   const byPublic = new Map<string, number>()
   for (const row of rows as LineStock[]) {
-    byId.set(Number(row.id), row)
     byPublic.set(String(row.public_id), Number(row.id))
   }
   const overrides = new Map<number, boolean>()
@@ -103,7 +101,7 @@ export async function receiveReturn(ctx: ReturnCtx, input: ReceiveReturnInput): 
     ret,
     to: "received",
     extra: (won) => [
-      ...restockStatements(ret, byId, overrides, restock, won),
+      ...restockStatements(ret, rows as LineStock[], overrides, restock, won),
       refundEvent(true, sql`${won} AND ${completes}`),
       refundEvent(false, sql`${won} AND NOT ${completes}`),
     ],
@@ -127,11 +125,11 @@ type RestockContext = {
 
 /**
  * `on_hand + units` and one `return` movement per restocked line; `units` mirrors the order line
- * ratio. A bucket change (the variant's or a bundle's on it) queues a reindex, as a stock adjust does.
+ * ratio. A bucket change (the variant's, a pack's or a set's) queues a reindex, as a stock adjust does.
  */
 function restockStatements(
   ret: ReturnRow,
-  byId: Map<number, LineStock>,
+  rows: readonly LineStock[],
   overrides: Map<number, boolean>,
   { now, ...restock }: RestockContext,
   when: SQL,
@@ -139,30 +137,31 @@ function restockStatements(
   const out: AtomicStatement[] = []
   for (const line of ret.lines) {
     if (!(overrides.get(line.orderLineId) ?? line.restockable)) continue
-    const row = byId.get(line.orderLineId)
-    if (!row || row.location_id == null) continue
-    const units = restockUnits(line.quantity, Number(row.quantity), Number(row.stock_units))
-    if (units === null) continue
-    // no stock_levels row (deleted / never created): neither movement nor update is written
-    const guard = sql`${when} AND EXISTS (SELECT 1 FROM "stock_levels"
+    for (const row of rows) {
+      if (Number(row.id) !== line.orderLineId || row.location_id == null) continue
+      const units = restockUnits(line.quantity, Number(row.quantity), Number(row.stock_units))
+      if (units === null) continue
+      // no stock_levels row (deleted / never created): neither movement nor update is written
+      const guard = sql`${when} AND EXISTS (SELECT 1 FROM "stock_levels"
       WHERE "variant_id" = ${row.variant_id} AND "location_id" = ${row.location_id})`
-    out.push(
-      sqlStatement(sql`INSERT INTO "stock_movements"
+      out.push(
+        sqlStatement(sql`INSERT INTO "stock_movements"
         ("variant_id", "location_id", "kind", "quantity", "units", "ref_type", "ref_id", "created_at")
         SELECT ${row.variant_id}, ${row.location_id}, 'return', ${units}, ${units},
           'return', ${ret.id}, ${now} WHERE ${guard}`),
-      // before the update: the guard reads the sellable before the write
-      ...stockReindexStatements(Number(row.variant_id), units, restock.bundles, {
-        ...restock,
-        locationId: Number(row.location_id),
-        now,
-        guard,
-      }),
-      sqlStatement(sql`UPDATE "stock_levels" SET "on_hand" = "on_hand" + ${units},
+        // before the update: the guard reads the sellable before the write
+        ...stockReindexStatements(Number(row.variant_id), units, restock.bundles, {
+          ...restock,
+          locationId: Number(row.location_id),
+          now,
+          guard,
+        }),
+        sqlStatement(sql`UPDATE "stock_levels" SET "on_hand" = "on_hand" + ${units},
           "version" = "version" + 1, "updated_at" = ${now}
         WHERE "variant_id" = ${row.variant_id} AND "location_id" = ${row.location_id}
           AND ${when}`),
-    )
+      )
+    }
   }
   return out
 }

@@ -91,6 +91,7 @@ export function buildProductView(
         .map((p) => ({ minQty: p.minQty, amount: p.amount })),
       stock: variantBucket(source, channel.id, v, thresholds),
       leadTimeDays: v.leadTimeDays,
+      contents: v.contents.map((c) => ({ name: name(c.names, c.code), quantity: c.quantity })),
       images: resolveVariantImages(source.assets, v),
     })),
   }

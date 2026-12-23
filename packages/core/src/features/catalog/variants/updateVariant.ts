@@ -21,6 +21,7 @@ import {
   type UpdateVariantInput,
   type VariantPatch,
 } from "../products/types"
+import { reindexSetsStatement } from "./components"
 import {
   assertVariantCombination,
   combinationFreeGuard,
@@ -102,6 +103,12 @@ export async function updateVariant(
       guard,
     ),
     enqueueStatement(p.db, reindexJob(input.productPublicId, ctx.requestId), ctx.now, guard),
+    reindexSetsStatement(
+      (v) => sql`${v}."public_id" = ${input.publicId}`,
+      ctx.now,
+      guard,
+      ctx.requestId,
+    ),
     ...(facetValueIds !== null
       ? replaceVariantFacetValues(p.db, input.publicId, facetValueIds, ctx.now, guard)
       : []),

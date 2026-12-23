@@ -89,6 +89,7 @@ describe("toProduct", () => {
         inStock: false,
         options: { size: "m" },
         images: [],
+        contents: [],
       },
       {
         id: "var_x",
@@ -98,6 +99,7 @@ describe("toProduct", () => {
         inStock: true,
         options: {},
         images: [],
+        contents: [],
       },
     ])
   })

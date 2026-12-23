@@ -18,6 +18,7 @@ import { and, eq, gt, inArray, isNull, lte, or, sql } from "drizzle-orm"
 import { chunked, type Db, inChunks } from "../../../platform"
 import type { ProductSource, SourceChannel, SourcePrice } from "../build/types"
 import { loadAssets, loadCollections, loadFacetValues, loadOptions } from "./loadExtras"
+import { loadSets, withSets } from "./loadSets"
 
 const group = <T, K extends string | number>(rows: T[], key: (r: T) => K) => {
   const out = new Map<K, T[]>()
@@ -169,23 +170,30 @@ export async function loadProductSource(
   ])
   const bases = variants.flatMap((v) => (v.baseVariantId === null ? [] : [v.baseVariantId]))
   const facetIds = [...new Set([...pFacets, ...vFacets].map((f) => f.facetValueId))]
-  const [options, facetValues, assets, collections, priceRows, available] = await Promise.all([
-    loadOptions(db, product.id),
-    loadFacetValues(db, facetIds),
-    loadAssets(db, product.id),
-    loadCollections(db, ids),
-    loadPrices(
-      db,
-      channelRows.map((c) => c.id),
-      ids,
-      now,
-    ),
-    loadAvailable(
-      db,
-      channelRows.map((c) => c.id),
-      [...new Set([...ids, ...bases])],
-    ),
-  ])
+  const [options, facetValues, assets, collections, priceRows, available, sets] = await Promise.all(
+    [
+      loadOptions(db, product.id),
+      loadFacetValues(db, facetIds),
+      loadAssets(db, product.id),
+      loadCollections(db, ids),
+      loadPrices(
+        db,
+        channelRows.map((c) => c.id),
+        ids,
+        now,
+      ),
+      loadAvailable(
+        db,
+        channelRows.map((c) => c.id),
+        [...new Set([...ids, ...bases])],
+      ),
+      loadSets(
+        db,
+        channelRows.map((c) => c.id),
+        product.id,
+      ),
+    ],
+  )
 
   const byVariant = {
     channels: group(vChannels, (r) => r.variantId),
@@ -215,6 +223,7 @@ export async function loadProductSource(
       trackInventory: v.trackInventory,
       baseVariantId: v.baseVariantId,
       unitFactor: v.unitFactor,
+      contents: sets.contents.get(v.id) ?? [],
       channelIds: (byVariant.channels.get(v.id) ?? []).map((r) => r.channelId),
       optionValueIds: (byVariant.options.get(v.id) ?? []).map((r) => r.optionValueId),
       facetValueIds: (byVariant.facets.get(v.id) ?? []).map((r) => r.facetValueId),
@@ -226,7 +235,7 @@ export async function loadProductSource(
     assets,
     channels: channelRows,
     prices: priceRows,
-    available,
+    available: withSets(available, sets.sellable),
     collectionChannels: collections.channels,
     collectionPublicIds: collections.publicIds,
   }

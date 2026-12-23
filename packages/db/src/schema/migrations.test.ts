@@ -86,6 +86,7 @@ describe("migrations", () => {
       "0068_store-app-checkout.sql",
       "0069_service-keys.sql",
       "0070_store-app-health.sql",
+      "0071_variant-components.sql",
     ])
   })
 
@@ -150,6 +151,7 @@ describe("migrations", () => {
         "0068_store-app-checkout.sql",
         "0069_service-keys.sql",
         "0070_store-app-health.sql",
+        "0071_variant-components.sql",
       ])
       const pairs = (table: string) =>
         old.prepare(`SELECT channel_id FROM ${table} ORDER BY channel_id`).pluck().all()

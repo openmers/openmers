@@ -1,3 +1,4 @@
+import type { SetPart } from "../../../lib/setParts"
 import type { ShippingTotals, TotalsLine } from "../../cart"
 import type { LegalPageVersions } from "../../pages"
 import type { Adjustment, PromotionResult } from "../../promotions"
@@ -14,6 +15,8 @@ export type SettleSnapshot = {
     /** Absent on snapshots written before bundles reached checkout: the variant itself, factor read live. */
     baseVariantId?: number | null
     unitFactor?: number
+    /** Components of a set at reservation time. */
+    parts?: SetPart[] | null
     personalization: Record<string, unknown> | null
   })[]
   shipping: Omit<ShippingTotals, "options">

@@ -13,6 +13,7 @@ const pen = {
   unitPriceNet: 500,
   unitPriceGross: 600,
   personalization: null,
+  contents: [],
 }
 
 const order = (over: Partial<OrderView> = {}): OrderView => ({

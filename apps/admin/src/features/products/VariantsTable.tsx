@@ -8,6 +8,7 @@ import {
   TableHeader,
   TableHeaderCell,
   TableRow,
+  Text,
 } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
@@ -17,9 +18,10 @@ import { ChangeUnitFactorDialog } from "./ChangeUnitFactorDialog"
 import { DeleteVariantDialog } from "./DeleteVariantDialog"
 import { EditOptionsDialog } from "./EditOptionsDialog"
 import { type ProductDetail, variantLabel } from "./productFormState"
+import { SetContentsDialog } from "./SetContentsDialog"
 import { VariantDialog } from "./VariantDialog"
 
-/** Variant list with add, edit, delete and the unit factor change; writes need `products:write`. */
+/** Variant list with add, edit, delete, set contents and the unit factor change; writes need `products:write`. */
 export function VariantsTable({
   product,
 }: {
@@ -68,7 +70,14 @@ export function VariantsTable({
         <TableBody>
           {variants.map((variant) => (
             <TableRow key={variant.publicId}>
-              <TableCell>{variant.sku}</TableCell>
+              <TableCell>
+                {variant.sku}
+                {variant.components?.length ? (
+                  <Text size="small" className="text-muted-foreground">
+                    Set: {variant.components.map((c) => `${c.quantity} × ${c.sku}`).join(", ")}
+                  </Text>
+                ) : null}
+              </TableCell>
               <TableCell>{variantLabel(variant, options) || "-"}</TableCell>
               <TableCell>{variant.taxCategoryCode}</TableCell>
               <TableCell>{variant.fulfillmentType}</TableCell>
@@ -82,6 +91,7 @@ export function VariantsTable({
                       variant={variant}
                       disabled={categories.isPending}
                     />
+                    <SetContentsDialog variant={variant} />
                     <ChangeUnitFactorDialog variantId={variant.publicId} sku={variant.sku} />
                     <DeleteVariantDialog productId={productId} variant={variant} />
                   </div>

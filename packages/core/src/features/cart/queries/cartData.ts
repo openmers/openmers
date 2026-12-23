@@ -1,3 +1,4 @@
+import type { SetPart } from "../../../lib/setParts"
 import type { PriceCandidate } from "../../pricing"
 import type { PersonalizationValue } from "../personalization/schema"
 
@@ -47,6 +48,8 @@ export type CartLineData = {
   /** A bundle/pack sells from this variant's stock, `unitFactor` units per item. */
   baseVariantId?: number | null
   unitFactor?: number
+  /** Components when the variant is a set; they are reserved instead of the variant. */
+  parts?: SetPart[] | null
   weight: number | null
   length: number | null
   width: number | null

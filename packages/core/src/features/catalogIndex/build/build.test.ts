@@ -13,6 +13,7 @@ const variant = (id: number, over: Partial<SourceVariant> = {}): SourceVariant =
   trackInventory: true,
   baseVariantId: null,
   unitFactor: 1,
+  contents: [],
   channelIds: [1],
   optionValueIds: [],
   facetValueIds: [],

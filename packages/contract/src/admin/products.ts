@@ -25,6 +25,7 @@ import {
   variantPatchSchema,
   writeResultSchema,
 } from "./productSchemas"
+import { adminVariantsSetComponents } from "./variantComponents"
 
 export {
   productCreateInputSchema,
@@ -57,6 +58,14 @@ const variantDetailSchema = z.object({
   optionValues: z.array(z.object({ option: z.string(), value: z.string() })),
   facetValues: z.array(facetValueDetailSchema),
   channels: z.array(z.string()),
+  components: z.array(
+    z.object({
+      variantId: z.string(),
+      sku: z.string(),
+      name: z.string(),
+      quantity: z.number().int(),
+    }),
+  ),
 })
 
 const productDetailSchema = z.object({
@@ -231,6 +240,7 @@ export const adminProducts = {
     update: adminVariantsUpdate,
     remove: adminVariantsRemove,
     changeUnitFactor: adminVariantsChangeUnitFactor,
+    setComponents: adminVariantsSetComponents,
   },
   digital: adminProductsDigital,
   related: adminProductsRelated,

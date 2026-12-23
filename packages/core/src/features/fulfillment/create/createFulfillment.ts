@@ -1,5 +1,6 @@
 import { fulfillmentLines, fulfillments, orders } from "@openmers/db"
 import { type SQL, sql } from "drizzle-orm"
+import { lineStock } from "../../../lib/setParts"
 import {
   type AtomicStatement,
   affected,
@@ -76,15 +77,14 @@ export async function createFulfillment(
   const [orderRows = [], lineRows = []] = await ctx.platform.batch([
     sqlStatement(sql`SELECT "orders"."id", "orders"."state", ${fulfillablePaymentSql} AS "payable",
         "orders"."reservation_id", "orders"."stock_exception" FROM "orders" WHERE ${where ?? sql`1 = 1`}`),
-    // `variant_id` is the stock row's variant: a bundle line moves its base variant's stock
-    sqlStatement(sql`SELECT l."id", l."public_id", l."location_id", l."quantity",
-        coalesce((SELECT "base_variant_id" FROM "product_variants" WHERE "id" = l."variant_id"),
-          l."variant_id") AS "variant_id",
-        l."stock_units", l."fulfillment_type",
+    // one row per stock row behind a line: a set has one per component
+    sqlStatement(sql`SELECT l."id", l."public_id", ${lineStock.locationId} AS "location_id",
+        l."quantity", ${lineStock.variantId} AS "variant_id", ${lineStock.units} AS "stock_units",
+        l."fulfillment_type",
         coalesce((SELECT sum(fl."quantity") FROM "fulfillment_lines" fl
           JOIN "fulfillments" f ON f."id" = fl."fulfillment_id"
           WHERE fl."order_line_id" = l."id" AND f."state" <> 'cancelled'), 0) AS "fulfilled"
-      FROM "order_lines" l JOIN "orders" ON "orders"."id" = l."order_id"
+      FROM "order_lines" l ${lineStock.join} JOIN "orders" ON "orders"."id" = l."order_id"
       WHERE ${where ?? sql`1 = 1`} ORDER BY l."id"`),
   ])
   const order = orderRows[0]
@@ -95,7 +95,7 @@ export async function createFulfillment(
   const byId = new Map<number, LineRow>()
   for (const row of lineRows as LineRow[]) byId.set(Number(row.id), { ...row, id: Number(row.id) })
   const requested = aggregate(input.lines, byId)
-  const allocation = stockLines(requested, byId)
+  const allocation = stockLines(requested, lineRows as LineRow[])
 
   const publicId = newPublicId("ful_")
   const orderId = Number(order.id)
@@ -221,15 +221,20 @@ function aggregate(input: FulfillmentLineInput[], byId: Map<number, LineRow>) {
 /** Stock units per line (`quantity × unit_factor`, exact because `stock_units = ordered × factor`). */
 function stockLines(
   requested: { id: number; quantity: number }[],
-  byId: Map<number, LineRow>,
+  rows: readonly LineRow[],
 ): StockLine[] {
   const out: StockLine[] = []
   for (const line of requested) {
-    const row = byId.get(line.id)
-    if (!row || row.location_id == null) continue
-    const units = Math.round((line.quantity * row.stock_units) / row.quantity)
-    if (units > 0) {
-      out.push({ variantId: row.variant_id, locationId: Number(row.location_id), quantity: units })
+    for (const row of rows) {
+      if (Number(row.id) !== line.id || row.location_id == null) continue
+      const units = Math.round((line.quantity * row.stock_units) / row.quantity)
+      if (units > 0) {
+        out.push({
+          variantId: row.variant_id,
+          locationId: Number(row.location_id),
+          quantity: units,
+        })
+      }
     }
   }
   return out

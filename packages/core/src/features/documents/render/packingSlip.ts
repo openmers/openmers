@@ -1,7 +1,14 @@
 import type { OrderView } from "../../orders"
 import { documentLang, labelsFor } from "../labels"
 import type { DocumentStore } from "../types"
-import { escapeHtml, header, personalizationLines, shell, shipToBlock } from "./helpers"
+import {
+  contentLines,
+  escapeHtml,
+  header,
+  personalizationLines,
+  shell,
+  shipToBlock,
+} from "./helpers"
 
 /** Packing slip: quantities only, never a price column (it is not a waybill either). */
 export function packingSlipHtml(
@@ -15,7 +22,7 @@ export function packingSlipHtml(
   const rows = order.lines
     .map(
       (line) =>
-        `<tr><td>${escapeHtml(line.name)}${personalizationLines(line.personalization)}</td>` +
+        `<tr><td>${escapeHtml(line.name)}${personalizationLines(line.personalization)}${contentLines(line)}</td>` +
         `<td>${line.sku ? escapeHtml(line.sku) : ""}</td>` +
         `<td class="num">${line.quantity}</td></tr>`,
     )

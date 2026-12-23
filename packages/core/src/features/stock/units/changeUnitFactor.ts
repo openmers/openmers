@@ -55,7 +55,12 @@ export async function changeUnitFactor(ctx: StockCtx, input: ChangeUnitFactorInp
   const p = ctx.platform
   const variant = (
     await p.db
-      .select({ id: productVariants.id, unitFactor: productVariants.unitFactor })
+      .select({
+        id: productVariants.id,
+        unitFactor: productVariants.unitFactor,
+        isSet: sql<number>`EXISTS (SELECT 1 FROM "variant_components" x
+          WHERE x."variant_id" = ${productVariants.id})`,
+      })
       .from(productVariants)
       .where(
         sql`${productVariants.publicId} = ${input.variantPublicId}
@@ -65,6 +70,7 @@ export async function changeUnitFactor(ctx: StockCtx, input: ChangeUnitFactorInp
   )[0]
   if (!variant) throw new StockError("NOT_FOUND", "variant not found")
   if (variant.unitFactor === unitFactor) return
+  if (variant.isSet) throw new StockError("INVALID_INPUT", "a set has no unit factor")
 
   // The audit row is inserted before the update in the same transaction, guarded on the update's own
   // pre-state, so a no-write conflict (incl. a concurrent identical change) adds no row; column

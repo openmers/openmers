@@ -55,8 +55,13 @@ export function orderChildStatements(
       WHERE t."product_id" = ${variant(l.variantId, "product_id")} AND t."channel_id" IS NULL
       ORDER BY t."lang" = ${lang} DESC, t."id" LIMIT 1) || ${optionSuffixSql(lang, l.variantId)},
       ${variant(l.variantId, "sku")})`
-    // the allocation is keyed by stock row: a bundle's is its base variant's
-    const at = snap.allocation.find((a) => a.variantId === (l.baseVariantId ?? l.variantId))
+    // the allocation is keyed by stock row: a pack's is its base variant's, a set has one per part
+    const locationOf = (id: number) =>
+      snap.allocation.find((a) => a.variantId === id)?.locationId ?? null
+    const parts = l.parts?.map(({ tracked, ...part }) => ({
+      ...part,
+      locationId: tracked ? locationOf(part.variantId) : null,
+    }))
     out.push(
       guardedInsertStatement(
         orderLines,
@@ -76,7 +81,10 @@ export function orderChildStatements(
             l.unitFactor === undefined
               ? sql`${l.quantity} * ${variant(l.variantId, "unit_factor")}`
               : l.quantity * l.unitFactor,
-          locationId: at?.locationId ?? null,
+          locationId: parts
+            ? (parts.find((part) => part.locationId !== null)?.locationId ?? null)
+            : locationOf(l.baseVariantId ?? l.variantId),
+          setParts: parts,
           personalization: l.personalization ?? undefined,
           fulfillmentType: variant(l.variantId, "fulfillment_type"),
         },

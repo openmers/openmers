@@ -30,6 +30,7 @@ export function shipCart(data: CartData, config: CalcConfig, subtotal: number): 
       physical: l.physical,
       baseVariantId: l.baseVariantId,
       unitFactor: l.unitFactor,
+      parts: l.parts,
       trackInventory: l.trackInventory,
       weight: l.weight,
       length: l.length,

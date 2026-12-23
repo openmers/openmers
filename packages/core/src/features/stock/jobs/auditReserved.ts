@@ -1,5 +1,6 @@
 import { stockLevels } from "@openmers/db"
 import { sql } from "drizzle-orm"
+import { lineStock } from "../../../lib/setParts"
 import type { Platform } from "../../../platform"
 
 /** Position of the last level checked; feed it back as `cursor` on the next tick. */
@@ -49,26 +50,24 @@ function openReservedSql() {
 /**
  * Order lines that still hold a reservation: ordered stock units minus units on shipped or
  * delivered fulfillments. A cancelled order or an order created with `stock_exception` holds no
- * reservation. Bundle variants are mapped to their base variant, and `stock_units` is already in
- * base units, so the result matches the `reserved` counter.
+ * reservation. `lineStock` maps packs to their base variant and sets to their components, in base
+ * units, so the result matches the `reserved` counter.
  */
 function unshippedSql() {
   return sql<number>`(
-    SELECT coalesce(sum(max(ol."stock_units" - coalesce((
-      SELECT sum(fl."quantity" * pv."unit_factor")
+    SELECT coalesce(sum(max(${lineStock.units} - coalesce((
+      SELECT sum(fl."quantity" * ${lineStock.units} / l."quantity")
       FROM "fulfillment_lines" fl
       JOIN "fulfillments" f ON f."id" = fl."fulfillment_id"
-      JOIN "product_variants" pv ON pv."id" = ol."variant_id"
-      WHERE fl."order_line_id" = ol."id" AND f."state" IN ('shipped', 'delivered')
+      WHERE fl."order_line_id" = l."id" AND f."state" IN ('shipped', 'delivered')
     ), 0), 0)), 0)
-    FROM "order_lines" ol
-    JOIN "orders" o ON o."id" = ol."order_id"
+    FROM "order_lines" l ${lineStock.join}
+    JOIN "orders" o ON o."id" = l."order_id"
     WHERE o."state" <> 'cancelled'
       AND o."stock_exception" = 0
-      AND ol."fulfillment_type" = 'physical'
-      AND ol."location_id" = ${stockLevels.locationId}
-      AND coalesce((SELECT b."base_variant_id" FROM "product_variants" b
-        WHERE b."id" = ol."variant_id"), ol."variant_id") = ${stockLevels.variantId}
+      AND l."fulfillment_type" = 'physical'
+      AND ${lineStock.locationId} = ${stockLevels.locationId}
+      AND ${lineStock.variantId} = ${stockLevels.variantId}
   )`
 }
 
@@ -113,7 +112,9 @@ export async function auditReserved(
       onHand: stockLevels.onHand,
       reserved: stockLevels.reserved,
       expectedReserved: sql<number>`${openReservedSql()} + ${unshippedSql()}`,
-      movementUnits: movementUnitsSql(),
+      // nested: in a one-table select drizzle drops the table name of a column used directly, and
+      // `m."variant_id" = "variant_id"` would add up every variant
+      movementUnits: sql<number>`${movementUnitsSql()}`,
     })
     .from(stockLevels)
     .where(after)
