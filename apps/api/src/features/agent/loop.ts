@@ -66,6 +66,20 @@ const limitReached: ToolResult = {
   summary: "error: LIMIT_EXCEEDED",
 }
 
+/** A model that is stuck sends one call over and over; from the third on it is told so instead. */
+const MAX_SAME = 2
+const repeated: ToolResult = {
+  ok: false,
+  content: JSON.stringify({
+    error: {
+      code: "REPEATED",
+      message:
+        "you just made this same call; it changes nothing. Go on with the next part, or finish",
+    },
+  }),
+  summary: "error: REPEATED",
+}
+
 /**
  * One turn of the agent (§8.1), run after the caller won the session lock and stored the user message.
  * Every model reply and tool result is persisted before the next step; the LLM call is never inside
@@ -79,6 +93,8 @@ export async function runLoop(deps: LoopDeps, held: Held): Promise<LoopEnd> {
   let maxToolCalls = deps.maxToolCalls ?? MAX_TOOL_CALLS
   let status: LoopEnd = "idle"
   let calls = 0
+  let previous = ""
+  let same = 0
   let notice: string | null = STEP_LIMIT_NOTICE
   try {
     const session = await findAgentSessionById(p, held.sessionId)
@@ -135,6 +151,8 @@ export async function runLoop(deps: LoopDeps, held: Held): Promise<LoopEnd> {
       for (const call of message.tool_calls) {
         calls += 1
         const { name, arguments: args } = call.function
+        same = previous === `${name} ${args}` ? same + 1 : 1
+        previous = `${name} ${args}`
         const tool = deps.tools.find((t) => t.name === name)
         const risk = importsPrices(name, args) ? "destructive" : (tool?.risk ?? "read")
         const risky = risk === "destructive" || risk === "money" || risk === "external"
@@ -164,11 +182,13 @@ export async function runLoop(deps: LoopDeps, held: Held): Promise<LoopEnd> {
           invalid ??
           (calls > maxToolCalls
             ? limitReached
-            : name === OPEN_TOOL
-              ? openTools(deps.tools, args)
-              : name === TASKS_TOOL
-                ? setTasks(args)
-                : await runTool(deps.tools, deps.invoke, name, args, deps.canPublish ?? false))
+            : same > MAX_SAME
+              ? repeated
+              : name === OPEN_TOOL
+                ? openTools(deps.tools, args)
+                : name === TASKS_TOOL
+                  ? setTasks(args)
+                  : await runTool(deps.tools, deps.invoke, name, args, deps.canPublish ?? false))
         await finishAgentToolCall(
           p,
           held,

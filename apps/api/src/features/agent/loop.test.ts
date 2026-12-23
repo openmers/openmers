@@ -170,4 +170,14 @@ describe("agent loop", () => {
     )
     expect(status).toBe("error")
   })
+  it("stops running a call that is repeated over and over", async () => {
+    const { platform, held } = await started("go")
+    const call: { calls: [string, string][] } = { calls: [["channels_list", ""]] }
+    const { provider } = fakeProvider([call, call, call, { text: "ok" }])
+    const invoke = vi.fn(async () => [])
+    await runLoop({ platform, provider, tools, invoke, effort: "high", now: () => NOW }, held)
+    expect(invoke).toHaveBeenCalledTimes(2)
+    const all = await listAgentToolCalls(platform, held.sessionId)
+    expect(all.map(({ status }) => status)).toEqual(["done", "done", "failed"])
+  })
 })
