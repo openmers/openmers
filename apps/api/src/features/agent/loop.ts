@@ -22,10 +22,14 @@ import {
   type ToolResult,
 } from "./tools/registry"
 import { OPEN_TOOL, openTools, toolsToSend } from "./tools/select"
+import { buildsApps, setTasks, TASKS_TOOL } from "./tools/tasks"
 
 /** Two of them are for loading tools (`tools/select.ts`). */
 export const MAX_STEPS = 10
 export const MAX_TOOL_CALLS = 12
+/** Once the chat writes a small app. */
+const BUILD_STEPS = 60
+const BUILD_TOOL_CALLS = 80
 
 /** Stored as the agent's own message, so the chat and a run's summary both show why it stopped. */
 export const STEP_LIMIT_NOTICE =
@@ -71,7 +75,8 @@ const limitReached: ToolResult = {
 export async function runLoop(deps: LoopDeps, held: Held): Promise<LoopEnd> {
   const p = deps.platform
   const emit = (event: AgentEvent) => (deps.publish ?? busPublish)(held.sessionId, event)
-  const maxToolCalls = deps.maxToolCalls ?? MAX_TOOL_CALLS
+  let maxSteps = deps.maxSteps ?? MAX_STEPS
+  let maxToolCalls = deps.maxToolCalls ?? MAX_TOOL_CALLS
   let status: LoopEnd = "idle"
   let calls = 0
   let notice: string | null = STEP_LIMIT_NOTICE
@@ -79,10 +84,14 @@ export async function runLoop(deps: LoopDeps, held: Held): Promise<LoopEnd> {
     const session = await findAgentSessionById(p, held.sessionId)
     const memories = session ? await listAgentMemoriesByChannel(p, session.channelId) : []
     const system = buildSystemPrompt(memories)
-    for (let step = 0; step < (deps.maxSteps ?? MAX_STEPS) && calls <= maxToolCalls; step += 1) {
+    for (let step = 0; step < maxSteps && calls <= maxToolCalls; step += 1) {
       const history = answerOpenCalls(
         (await listAgentMessages(p, held.sessionId)).map((m) => m.content as ChatMessage),
       )
+      if (buildsApps(history)) {
+        maxSteps = deps.maxSteps ?? BUILD_STEPS
+        maxToolCalls = deps.maxToolCalls ?? BUILD_TOOL_CALLS
+      }
       let done: Extract<LlmEvent, { type: "done" }> | undefined
       for await (const event of deps.provider.stream({
         system,
@@ -157,7 +166,9 @@ export async function runLoop(deps: LoopDeps, held: Held): Promise<LoopEnd> {
             ? limitReached
             : name === OPEN_TOOL
               ? openTools(deps.tools, args)
-              : await runTool(deps.tools, deps.invoke, name, args, deps.canPublish ?? false))
+              : name === TASKS_TOOL
+                ? setTasks(args)
+                : await runTool(deps.tools, deps.invoke, name, args, deps.canPublish ?? false))
         await finishAgentToolCall(
           p,
           held,

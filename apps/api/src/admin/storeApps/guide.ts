@@ -7,7 +7,11 @@ const RULES = `# Small apps of this shop
 First decide what is needed, and tell the admin which way you chose:
 1. Built in? Switch it on and set it up. Never rebuild it.
 2. Built in but something small is missing? Write an app with only that part; read the shop's data, do not copy it.
-3. Not there at all? Write a new app. Split a big wish into parts, one draft each.
+3. Not there at all? Write a new app.
+A wish with several parts: put every part in tasks_set first, each with its way (built in, small addition, new app),
+and the choices all parts share in decisions. Then finish one part after the other, one draft each, and keep the list
+up to date. Two parts must not do the same thing; one app owns each kind of data. Skip what cannot be done and say why.
+Do not ask in between unless a choice changes what the shop does; take the usual one and name it.
 Look at storeApps_list first: a live app or an open draft may already do it.
 
 ## Steps
@@ -15,7 +19,8 @@ storeApps_drafts_create → storeApps_drafts_files_write (all files at once) →
 storeApps_drafts_try for every function, with input like the real one → storeApps_drafts_look: read whether the page
 shows what it should, and press its buttons → after three failed repairs stop and tell
 the admin what fails. Then give the link /settings/apps/drafts/<id>: only the admin can apply it. Never say it is
-live. End with what it does, what is missing and what you could not try.
+live. End with what it does, what is missing and what you could not try, for every part.
+Try with data of your own; do not change the products, stock or orders of the shop to try something.
 
 ## Files (at most 50, 512 KB)
 app.json: { "name", "description", "permissions": [], "records": [], "functions": { "add": { "file": "add.js" } },

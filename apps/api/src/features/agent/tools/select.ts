@@ -1,6 +1,7 @@
 import { lastPageMarker } from "../pageContext"
 import type { ChatMessage, ToolDef } from "../providers/types"
 import type { AgentTool, ToolResult } from "./registry"
+import { tasksDef } from "./tasks"
 
 /** The one tool that is not a store operation: it loads the definitions of other tools. */
 export const OPEN_TOOL = "tools_open"
@@ -108,13 +109,14 @@ export function toolsToSend(
       else if (!BASE.has(call.name)) open(areaByTool.get(call.name))
     }
   }
-  const base = tools.filter((tool) => BASE.has(tool.name))
-  const extra = [...opened].map((area) =>
-    (areas.get(area) ?? []).filter((tool) => !BASE.has(tool.name)),
-  )
+  const base = tools.filter((tool) => BASE.has(tool.name)).map((tool) => tool.def)
+  const extra = [...opened].map((area) => [
+    ...(areas.get(area) ?? []).filter((tool) => !BASE.has(tool.name)).map((tool) => tool.def),
+    ...(area === "storeApps" ? [tasksDef] : []),
+  ])
   // The areas opened first are dropped when a long chat has opened too many.
   while (extra.length > 1 && base.length + extra.flat().length >= MAX_SENT) extra.shift()
-  return [openerDef(areas), ...[...base, ...extra.flat()].map((tool) => tool.def)]
+  return [openerDef(areas), ...base, ...extra.flat()]
 }
 
 /** Answer to `tools_open`; the definitions themselves arrive with the next request. */

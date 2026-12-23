@@ -3,6 +3,7 @@ import { Undo2 } from "@openmers/ui/icons"
 import type { rpc } from "../../lib/api"
 import { ApprovalCard } from "./ApprovalCard"
 import { ChatMessage, ReasoningCard, ToolCallCard } from "./ChatParts"
+import { TaskList } from "./TaskList"
 import type { LiveTurn } from "./useAgent"
 
 type View = Awaited<ReturnType<typeof rpc.admin.agent.sessions.get>>
@@ -77,6 +78,7 @@ export function Transcript({
           )}
         </div>
       ))}
+      <TaskList calls={view.toolCalls} />
       {live.reasoning && <ReasoningCard>{live.reasoning}</ReasoningCard>}
       {live.text && <ChatMessage role={AGENT}>{live.text}</ChatMessage>}
     </>
