@@ -22,6 +22,7 @@ describe("checkoutErrorMessage", () => {
     phone_code_sent: "We sent a code to your phone. Type it below to place your order.",
     phone_code_wrong: "That code is not right. Check the message and try again.",
     phone_code_limit: "Too many tries. Choose another payment method, or try again tomorrow.",
+    app_refused: "Something is missing in your order. Check the marked fields and try again.",
     checkout_failed: "Your order could not be placed. Please try again.",
   }
 

@@ -29,12 +29,14 @@ Try with data of your own; do not change the products, stock or orders of the sh
 - Cash on delivery can ask for a code sent to the buyer's phone (payment method setting phoneCode "sms").
 - E-mails and SMS about the order; tracking links for PTT, Aras, MNG, Yurtiçi and other well-known carriers.
 - Return requests in the customer account, coupons, price lists, companies, wishlist, reviews, back in stock notices.
-Not possible for a small app yet: pages or fields in the storefront and customer account, outside services, payments.
+Not possible for a small app yet: pages in the storefront and customer account, outside services, payments, prices.
 
 ## Files (at most 50, 512 KB)
 app.json: { "name", "description", "permissions": [], "records": [], "functions": { "add": { "file": "add.js" } },
   "page": { "file": "page.tsx" }, "events": [{ "on": "order.placed", "run": "add" }],
-  "schedules": [{ "cron": "0 9 * * *", "run": "add" }] }
+  "schedules": [{ "cron": "0 9 * * *", "run": "add" }],
+  "checkout": { "fields": [{ "key": "idNo", "label": { "en": "ID number", "tr": "TC kimlik no" }, "required": true }],
+    "rule": "check" } }
 Ask only for the permissions the calls need. Schedules use the shop's own time zone; five minutes is the finest step.
 
 Functions are plain .js modules: export default async (input, { store, log }) => output. At most 10 seconds, no network,
@@ -47,6 +49,13 @@ no npm packages, no files or variables. await store(call, input) is the only way
   others: use it for slots, seats and numbers. records.update { type, key, data, ifVersion } fails when the record
   changed since you read it: use it for balances and counters, then read again and retry.
 - me answers { id, name } of the person using the page, null for an event or schedule.
+- checkout.fields are asked on the order form: type "text" (default), "checkbox" (value "yes") or "choice" with
+  options [{ value, label }]. The order keeps them: orders.get → order.buyer.checkoutFields, with customers:read_pii.
+- checkout.rule names a function asked right before a buyer's order is placed; nothing goes around it. It gets { cart,
+  lang, currency, total, paymentMethod, holdUntil, email, shippingAddress, billingAddress, lines: [{ variant, sku, name,
+  quantity }], fields: { idNo } } and returns null to accept, or { message, field? } to refuse; write message in the
+  buyer's lang. One second at most, the shop read-only. It can be asked twice for one order. To keep a slot while the
+  buyer pays, update its record's expiresAt to holdUntil.
 - In a draft the records work (kept apart, dropped when it closes), but the shop can only be read; calls that change
   it work once the app is applied.
 

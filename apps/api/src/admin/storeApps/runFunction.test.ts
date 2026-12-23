@@ -112,7 +112,10 @@ describe("functions of a small app", () => {
     const write = await trial(
       app(`return store("postTags.create", { name: "a", slug: "a" })`, extra),
     )
-    expect(await run(write)).toMatchObject({ ok: false, message: expect.stringMatching(/applied/) })
+    expect(await run(write)).toMatchObject({
+      ok: false,
+      message: expect.stringMatching(/can only read/),
+    })
     const read = await trial(app(`return store("postTags.list", {})`, extra))
     expect(await run(read)).toMatchObject({ ok: true })
 

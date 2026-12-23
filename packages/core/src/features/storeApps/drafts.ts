@@ -14,7 +14,10 @@ export type DraftRow = {
   baseVersion: number | null
   files: FileMap
   revision: number
-  app: { id: number; key: string; name: string; currentVersion: number | null; enabled: boolean }
+  app: Pick<
+    typeof storeApps.$inferSelect,
+    "id" | "key" | "name" | "currentVersion" | "enabled" | "passOnFailure"
+  >
 }
 
 export async function loadDraft(

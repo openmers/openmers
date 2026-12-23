@@ -119,6 +119,7 @@ export async function exportCustomerData(
         totalGross: orders.totalGross,
         shippingAddress: orders.shippingAddress,
         billingAddress: orders.billingAddress,
+        customFields: orders.customFields,
         lang: orders.lang,
       })
       .from(orders)

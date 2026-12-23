@@ -1,4 +1,12 @@
 export { applyDraft, rebaseDraft } from "./applyDraft"
+export {
+  type CheckoutAnswer,
+  type CheckoutApp,
+  checkoutFormFields,
+  listCheckoutApps,
+  readCheckoutAnswers,
+} from "./checkout"
+export { textIn } from "./checkoutManifest"
 export { createDraft, type DraftRow, discardDraft, editDraft, loadDraft } from "./drafts"
 export { readFiles } from "./files"
 export { loadDraftCode, loadLiveCode, type StoreAppCode } from "./loadCode"

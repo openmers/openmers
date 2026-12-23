@@ -84,7 +84,7 @@ export async function assertAnonymizable(
 /**
  * Erasure statements for reservations, each gated by `erased`: releasable ones are released
  * through checkout's release write (stock and coupon usage given back), then every closed
- * reservation of the person loses the e-mail, addresses and checkout note from its snapshot.
+ * reservation of the person loses the e-mail, addresses, checkout note and app fields from its snapshot.
  * `customerId` stays (late settlement needs a customer to record a payment that still arrives,
  * the return page and admin scoping check ownership by it; it points at the anonymized row) and
  * so do lines, allocation (order cancellation releases it) and legal approvals.
@@ -100,7 +100,7 @@ function reservationErasureStatements(
   return [
     ...(release ? releasable.flatMap((r) => release(r, now, { when: erased })) : []),
     sqlStatement(sql`UPDATE "checkout_reservations" AS r SET "snapshot" = json_set(r."snapshot",
-        '$.email', NULL, '$.customerNote', NULL,
+        '$.email', NULL, '$.customerNote', NULL, '$.appFields', json('[]'),
         '$.addresses', json_object('shipping', NULL, 'billing', NULL))
       WHERE r."status" IN ('settled', 'released', 'expired', 'failed')
         AND ${ownedBy(customerId, email)} AND ${erased}`),

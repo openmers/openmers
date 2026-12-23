@@ -10,6 +10,9 @@ import { orderRefSchema } from "./orders"
 /** Consent code for the channel's terms page; required when that page is published. */
 export const TERMS_CONSENT = "terms"
 
+/** `data` of the error when an app's field or rule stops the order; `message` is the app's own text. */
+export type CheckoutRefusal = { refused: { field: string | null; message: string | null } }
+
 const name = z.string().trim().max(100).optional()
 
 const okOutput = z.object({ ok: z.literal(true) })
@@ -34,6 +37,11 @@ export const shopCheckout = {
         total: z.number().int().min(0).optional(),
         /** Code from the SMS; some cash on delivery methods ask for it. */
         phoneCode: z.string().trim().max(20).optional(),
+        /** Answers to `fields` by id; a refusal names the field in `data.refused`. */
+        appFields: z
+          .record(z.string().max(100), z.string().max(1000))
+          .refine((fields) => Object.keys(fields).length <= 100, "too many fields")
+          .optional(),
         /** Apply the signed-in customer's store credit to this order. */
         useStoreCredit: z.boolean().optional(),
       }),
@@ -58,6 +66,20 @@ export const shopCheckout = {
         guestToken: z.string().nullable(),
       }),
     ),
+  /** Fields the shop's own apps add to the order form; send them back in `reserve` as `appFields`. */
+  fields: procedure.output(
+    z.object({
+      items: z.array(
+        z.object({
+          id: z.string(),
+          label: z.string(),
+          type: z.enum(["text", "checkbox", "choice"]),
+          required: z.boolean(),
+          options: z.array(z.object({ value: z.string(), label: z.string() })),
+        }),
+      ),
+    }),
+  ),
   /** The caller's cart priced for one of the customer's companies (that company's price list). */
   cart: procedure.input(z.object({ company: z.string().min(1).max(64) })).output(shopCartView),
   return: procedure

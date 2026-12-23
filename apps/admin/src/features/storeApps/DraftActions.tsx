@@ -6,7 +6,14 @@ import { serverErrorMessage } from "../apps/appsForm"
 import type { DraftReview } from "./types"
 
 /** Only a person applies or discards a draft; what goes live is the revision on the screen. */
-export function DraftActions({ review }: { review: DraftReview }) {
+export function DraftActions({
+  review,
+  passOnFailure,
+}: {
+  review: DraftReview
+  /** For its checkout rule: let orders through when the rule gives no answer. */
+  passOnFailure: boolean
+}) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const { drafts, key } = rpc.admin.storeApps
@@ -21,7 +28,7 @@ export function DraftActions({ review }: { review: DraftReview }) {
     void navigate({ to: "/settings/apps" })
   }
   const apply = useMutation({
-    mutationFn: () => drafts.apply({ id: review.id, revision: review.revision }),
+    mutationFn: () => drafts.apply({ id: review.id, revision: review.revision, passOnFailure }),
     onSuccess: ({ version }) => close(`Version ${version} is live`),
     onError,
   })

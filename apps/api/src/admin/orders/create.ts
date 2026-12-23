@@ -18,7 +18,7 @@ import type { RpcEnv } from "../../rpc/context"
 import { withIdempotency } from "../../rpc/idempotency"
 import { channelAddressChecker } from "../../shop/cart/checkoutAddress"
 import { loadCart } from "../../shop/cart/current"
-import { holdMs } from "../../shop/checkout/reserve"
+import { holdMs } from "../../shop/checkout/holdMs"
 import { auditActorOf } from "../auditActor"
 import { assertOrderInScope, assertOrderVariants, orderCustomer } from "./createAccess"
 

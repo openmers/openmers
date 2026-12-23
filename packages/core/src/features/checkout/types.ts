@@ -1,5 +1,8 @@
 import { DomainError, registerDomainStatus } from "../../errors"
 
+/** A checkout field an app added, as the order keeps it (`orders.custom_fields.checkout`). */
+export type OrderAppField = { app: string; key: string; label: string; value: string }
+
 export type StoreCreditSnapshot = { customerId: number; amount: number }
 
 export type CheckoutErrorCode =

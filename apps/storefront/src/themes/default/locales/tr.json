@@ -422,5 +422,6 @@
   "That code is not right. Check the message and try again.": "Kod doğru değil. Mesajı kontrol edip yeniden deneyin.",
   "Too many tries. Choose another payment method, or try again tomorrow.": "Çok fazla deneme yapıldı. Başka bir ödeme yöntemi seçin ya da yarın yeniden deneyin.",
   "Code from the SMS": "SMS ile gelen kod",
-  "No message after a minute? Leave the code empty and place the order again to get a new one.": "Bir dakika içinde mesaj gelmedi mi? Kodu boş bırakıp siparişi yeniden verin, yeni kod gönderelim."
+  "No message after a minute? Leave the code empty and place the order again to get a new one.": "Bir dakika içinde mesaj gelmedi mi? Kodu boş bırakıp siparişi yeniden verin, yeni kod gönderelim.",
+  "Something is missing in your order. Check the marked fields and try again.": "Siparişinde eksik bir bilgi var. İşaretli alanlara bakıp yeniden dene."
 }

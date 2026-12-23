@@ -31,6 +31,7 @@ const review = (more: object = {}) => ({
   events: [{ on: "order.placed", run: "run" }],
   schedules: [],
   hasPage: false,
+  checkout: null,
   ...more,
 })
 const WRITE = ["apps:read", "apps:write"]
@@ -92,6 +93,27 @@ describe("the shop's own apps", () => {
       expect(callsTo("admin.storeApps.drafts.apply")[0]?.input).toEqual({
         id: "sad_1",
         revision: 4,
+        passOnFailure: false,
+      }),
+    )
+  })
+
+  it("asks what happens to orders when a checkout rule gives no answer", async () => {
+    const checkout = {
+      fields: [{ label: "ID number", required: true }],
+      rule: "check",
+      passOnFailure: false,
+    }
+    const { callsTo } = draftPage({ checkout })
+    expect(await screen.findByText(/ID number \(required\)/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("combobox", { name: /does not answer/ }))
+    await userEvent.click(await screen.findByRole("option", { name: "Let the order through" }))
+    await userEvent.click(screen.getByRole("button", { name: "Apply" }))
+    const dialog = await screen.findByRole("alertdialog")
+    await userEvent.click(within(dialog).getByRole("button", { name: "Apply" }))
+    await waitFor(() =>
+      expect(callsTo("admin.storeApps.drafts.apply")[0]?.input).toMatchObject({
+        passOnFailure: true,
       }),
     )
   })

@@ -81,13 +81,15 @@ async function records(scope: RecordScope, allowed: readonly string[], op: strin
  */
 export function shopGate(input: {
   scope: RecordScope
-  app: Pick<StoreAppCode, "manifest" | "draftId">
+  app: Pick<StoreAppCode, "manifest">
+  /** A draft being tried, or a checkout rule: the shop can be read, not changed. */
+  readOnly: boolean
   routes: ReadonlyMap<string, AdminRouteMeta>
   invoke: Invoke
   /** Who presses the button; `null` when an event or the clock runs the app. */
   person: { id: string; name: string } | null
 }): CodeStore {
-  const { scope, app, routes, invoke, person } = input
+  const { scope, app, readOnly, routes, invoke, person } = input
   let calls = 0
   return async (path, value) => {
     calls += 1
@@ -102,8 +104,8 @@ export function shopGate(input: {
     if (!app.manifest.permissions.includes(route.access)) {
       throw new Error(`not allowed: ${path} needs "${route.access}" in app.json permissions`)
     }
-    if (app.draftId !== 0 && route.agentTool.risk !== "read") {
-      throw new Error(`${path} changes the shop; it works once the app is applied`)
+    if (readOnly && route.agentTool.risk !== "read") {
+      throw new Error(`${path} changes the shop; a draft and a checkout rule can only read it`)
     }
     try {
       return await invoke(["admin", ...segments], value ?? {})

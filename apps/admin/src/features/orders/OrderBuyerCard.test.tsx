@@ -36,6 +36,7 @@ const order = {
     },
     billingAddress: null,
     shippingMethod: "Parcel",
+    checkoutFields: [{ app: "invoice", key: "idNo", label: "ID number", value: "11111111110" }],
   },
 }
 
@@ -51,6 +52,7 @@ it("shows the buyer and saves a corrected address without losing hidden fields",
 
   expect(await screen.findByRole("link", { name: "Ada Stone" })).toBeInTheDocument()
   expect(screen.getByText("Shipping method: Parcel")).toBeInTheDocument()
+  expect(screen.getByText("11111111110")).toBeInTheDocument()
   await user.click(screen.getByRole("button", { name: "Edit address" }))
   const dialog = await screen.findByRole("dialog")
   const line = within(dialog).getByLabelText("Address")

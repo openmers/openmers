@@ -1,5 +1,6 @@
 import { Alert, Container, Heading, PromptHost, Skeleton, Text } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
+import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { usePermissions } from "../../lib/permissions"
 import { serverErrorMessage } from "../apps/appsForm"
@@ -7,12 +8,14 @@ import { usePageTitle } from "../shell/usePageTitle"
 import { AppPageView } from "./AppPageView"
 import { DraftActions } from "./DraftActions"
 import { DraftChanges } from "./DraftChanges"
+import { DraftCheckout } from "./DraftCheckout"
 import { DraftRights } from "./DraftRights"
 import { TryDraft } from "./TryDraft"
 
 /** Everything a person needs to decide about a draft: its problems, rights, files and a trial. */
 export function DraftReviewPage({ id }: { id: string }) {
   const { canGlobal } = usePermissions()
+  const [passOnFailure, setPassOnFailure] = useState(false)
   const query = useQuery(rpc.admin.storeApps.drafts.review.queryOptions({ input: { id } }))
   usePageTitle(query.data?.app.name ?? null)
   if (query.error) return <Alert variant="error">{serverErrorMessage(query.error)}</Alert>
@@ -40,9 +43,16 @@ export function DraftReviewPage({ id }: { id: string }) {
             {problem}
           </Alert>
         ))}
-        {open && canGlobal("apps:write") ? <DraftActions review={review} /> : null}
+        {open && canGlobal("apps:write") ? (
+          <DraftActions review={review} passOnFailure={passOnFailure} />
+        ) : null}
       </Container>
       <DraftRights review={review} />
+      <DraftCheckout
+        checkout={review.checkout}
+        passOnFailure={passOnFailure}
+        onChange={open ? setPassOnFailure : undefined}
+      />
       {works && review.hasPage ? (
         <Container className="flex h-144 flex-col gap-3">
           <Heading level="h2">Its page</Heading>

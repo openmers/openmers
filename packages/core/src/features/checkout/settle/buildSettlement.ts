@@ -159,6 +159,7 @@ export async function buildSettlement(
       ),
       lang,
       legalSnapshot: orderLegalRecord(snap),
+      customFields: snap.appFields.length > 0 ? { checkout: snap.appFields } : undefined,
       stockException: stock.stockException,
       hasPersonalization: snap.lines.some((l) => l.personalized),
       placedAt: now,

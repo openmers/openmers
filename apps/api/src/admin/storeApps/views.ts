@@ -1,4 +1,4 @@
-import type { CodeResult, DraftReview } from "@openmers/core"
+import { type CodeResult, type DraftReview, textIn } from "@openmers/core"
 import { draftProblems } from "./compile"
 
 export function reviewView(review: DraftReview) {
@@ -21,6 +21,16 @@ export function reviewView(review: DraftReview) {
     events: manifest?.events ?? [],
     schedules: manifest?.schedules ?? [],
     hasPage: manifest?.page !== undefined,
+    checkout: manifest?.checkout
+      ? {
+          fields: manifest.checkout.fields.map(({ label, required }) => ({
+            label: textIn(label, ["en"]),
+            required,
+          })),
+          rule: manifest.checkout.rule ?? null,
+          passOnFailure: draft.app.passOnFailure,
+        }
+      : null,
   }
 }
 

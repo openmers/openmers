@@ -5,7 +5,8 @@ import { checkoutAddressFieldErrors } from "./addressFormErrors"
 import { type ChannelInfo, createShopApi, getChannelInfo } from "./api"
 import { type CheckoutActionContext, runCheckoutAction } from "./checkout"
 import { type AccountFill, fillFromAccount, rememberFirstAddress } from "./checkoutAccount"
-import { ADDRESS_ERROR_CODES, PHONE_CODE_ERRORS } from "./checkoutErrors"
+import { keepOrderForm } from "./checkoutAppFields"
+import { ADDRESS_ERROR_CODES, ORDER_FORM_ERRORS, PHONE_CODE_ERRORS } from "./checkoutErrors"
 import { readSubmittedForm } from "./checkoutForm"
 import { toInstructionsModel } from "./checkoutInstructions"
 import { handleReturn } from "./checkoutReturnPage"
@@ -82,7 +83,11 @@ async function handleCheckout(
     cartPath: route.cartPath,
   }
 
-  let formError: { code: string; formData: FormData } | null = null
+  let formError: {
+    code: string
+    formData: FormData
+    refusal?: { field: string | null; message: string | null } | null
+  } | null = null
   if (Astro.request.method === "POST") {
     const context: CheckoutActionContext = {
       checkoutPath: route.checkoutPath,
@@ -100,10 +105,10 @@ async function handleCheckout(
       return { response: redirectWithCookies(visitor, location, 303) }
     }
     if (result.kind === "error") {
-      if (!ADDRESS_ERROR_CODES.has(result.code) && !PHONE_CODE_ERRORS.has(result.code)) {
+      if (!ADDRESS_ERROR_CODES.has(result.code) && !ORDER_FORM_ERRORS.has(result.code)) {
         return { response: redirectWithCookies(visitor, result.location, 303) }
       }
-      formError = { code: result.code, formData }
+      formError = { code: result.code, formData, refusal: result.refusal }
     } else {
       copyResponseCookies(visitor, Astro.response.headers)
       return {
@@ -120,7 +125,10 @@ async function handleCheckout(
           state: result.kind,
           instructions: toInstructionsModel(result.instructions, route.lang),
           emailed: result.emailed,
+          appFields: [],
+          kept: null,
           phoneCode: null,
+          refusedField: null,
         },
       }
     }
@@ -148,6 +156,7 @@ async function handleCheckout(
   } catch (error) {
     if (!(error instanceof RpcError && error.code === "UNAUTHENTICATED")) throw error
   }
+  const { items: appFields } = await api.checkout.fields()
   copyResponseCookies(visitor, Astro.response.headers)
   if (!data.cart || data.cart.lines.length === 0) {
     return { response: redirectWithCookies(visitor, route.cartPath, 302) }
@@ -174,7 +183,8 @@ async function handleCheckout(
     props: {
       ...base,
       idempotencyKey: crypto.randomUUID(),
-      errorMessage: checkoutErrorMessage(errorCode),
+      // an app's own words, or the page's; both are shown as plain text
+      errorMessage: formError?.refusal?.message ?? checkoutErrorMessage(errorCode),
       fieldErrors: checkoutAddressFieldErrors(
         errorCode,
         checkout ? { address: checkout.address, billing: checkout.billing, fields } : null,
@@ -189,15 +199,16 @@ async function handleCheckout(
       state: "form",
       instructions: null,
       emailed: false,
+      appFields,
+      kept:
+        formError && ORDER_FORM_ERRORS.has(formError.code)
+          ? keepOrderForm(formError.formData)
+          : null,
       phoneCode:
         formError && PHONE_CODE_ERRORS.has(formError.code)
-          ? {
-              sent: formError.code === "phone_code_sent",
-              paymentMethod: formText(formError.formData, "paymentMethod"),
-              note: formText(formError.formData, "note"),
-              consents: formError.formData.getAll("consents").map(String),
-            }
+          ? { sent: formError.code === "phone_code_sent" }
           : null,
+      refusedField: formError?.refusal?.field ?? null,
     },
   }
 }

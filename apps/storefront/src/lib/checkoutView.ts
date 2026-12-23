@@ -2,6 +2,7 @@ import type { CheckoutFields } from "@openmers/contract"
 import { type CartData, type CartModel, toCartModel } from "./cartView"
 import type { CheckoutErrorCode } from "./checkout"
 import type { SavedAddressOption } from "./checkoutAccount"
+import type { CheckoutAppField, KeptOrderForm } from "./checkoutAppFields"
 import type { InstructionsModel } from "./checkoutInstructions"
 import { formatPrice } from "./present"
 
@@ -89,8 +90,14 @@ export type CheckoutProps = {
   state: "form" | "pending"
   instructions: InstructionsModel | null
   emailed: boolean
-  /** Set while the order waits for the code from the SMS: what the buyer had filled in. */
-  phoneCode: { sent: boolean; paymentMethod: string; note: string; consents: string[] } | null
+  /** Fields the shop's own apps add to the order form. */
+  appFields: CheckoutAppField[]
+  /** Set when the order needs one more answer: what the buyer had filled in. */
+  kept: KeptOrderForm | null
+  /** Set while the order waits for the code from the SMS. */
+  phoneCode: { sent: boolean } | null
+  /** Id of the app field that stopped the order. */
+  refusedField: string | null
 }
 
 export type CheckoutReturnStatus = "pending" | "failed" | "not_found"
@@ -226,6 +233,7 @@ const CHECKOUT_ERROR_MESSAGES: Record<CheckoutErrorCode, string> = {
   phone_code_sent: "We sent a code to your phone. Type it below to place your order.",
   phone_code_wrong: "That code is not right. Check the message and try again.",
   phone_code_limit: "Too many tries. Choose another payment method, or try again tomorrow.",
+  app_refused: "Something is missing in your order. Check the marked fields and try again.",
   checkout_failed: "Your order could not be placed. Please try again.",
 }
 

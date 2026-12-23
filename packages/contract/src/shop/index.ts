@@ -61,7 +61,7 @@ export {
   shopMenu,
   shopPage,
 } from "./catalog"
-export { shopCheckout, TERMS_CONSENT } from "./checkout"
+export { type CheckoutRefusal, shopCheckout, TERMS_CONSENT } from "./checkout"
 export { downloadSchema, shopDownloads } from "./downloads"
 export { shopHealth, shopHealthOutput } from "./health"
 export {

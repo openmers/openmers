@@ -1,6 +1,7 @@
 import { z } from "zod"
 import { isValidCron } from "../../lib/cron"
 import { CORE_PERMISSIONS } from "../auth"
+import { checkoutSchema } from "./checkoutManifest"
 import { StoreAppError } from "./types"
 
 export const MANIFEST_FILE = "app.json"
@@ -59,6 +60,7 @@ const manifestSchema = z.strictObject({
     )
     .max(10)
     .default([]),
+  checkout: checkoutSchema.optional(),
 })
 
 export type StoreAppManifest = z.infer<typeof manifestSchema>
@@ -86,7 +88,9 @@ export function parseManifest(text: string, files: readonly string[]): StoreAppM
   if (page && !files.includes(page)) {
     throw new StoreAppError("INVALID_INPUT", `page: no file ${page}`)
   }
-  for (const { run } of [...parsed.data.events, ...parsed.data.schedules]) {
+  const { events, schedules, checkout } = parsed.data
+  const runs = [...events, ...schedules].map(({ run }) => run)
+  for (const run of checkout?.rule ? [...runs, checkout.rule] : runs) {
     if (!Object.hasOwn(parsed.data.functions, run)) {
       throw new StoreAppError("INVALID_INPUT", `${MANIFEST_FILE}: no function ${run}`)
     }

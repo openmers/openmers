@@ -25,7 +25,10 @@ export function DraftRights({ review }: { review: DraftReview }) {
             On the schedule {cron}, in the shop's time zone: {run}
           </li>
         ))}
-        {!review.hasPage && review.events.length + review.schedules.length === 0 ? (
+        {review.checkout?.rule ? <li>Before every order: {review.checkout.rule}</li> : null}
+        {!review.hasPage &&
+        !review.checkout?.rule &&
+        review.events.length + review.schedules.length === 0 ? (
           <li>Never yet: it has no page, event or schedule</li>
         ) : null}
       </ul>

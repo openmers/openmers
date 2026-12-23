@@ -8,7 +8,7 @@ import {
 import { describe, expect, it, vi } from "vitest"
 import { fakeProvider } from "./__testing__/fakeProvider"
 import { NOW, started, tools } from "./__testing__/loopHarness"
-import { runLoop, STEP_LIMIT_NOTICE, TRUNCATED_NOTICE } from "./loop"
+import { runLoop, STEP_LIMIT_NOTICE, STUCK_NOTICE, TRUNCATED_NOTICE } from "./loop"
 import { SYSTEM_PROMPT } from "./prompt"
 
 describe("agent loop", () => {
@@ -173,11 +173,13 @@ describe("agent loop", () => {
   it("stops running a call that is repeated over and over", async () => {
     const { platform, held } = await started("go")
     const call: { calls: [string, string][] } = { calls: [["channels_list", ""]] }
-    const { provider } = fakeProvider([call, call, call, { text: "ok" }])
+    const { provider } = fakeProvider([call, call, call, call, { text: "ok" }])
     const invoke = vi.fn(async () => [])
     await runLoop({ platform, provider, tools, invoke, effort: "high", now: () => NOW }, held)
     expect(invoke).toHaveBeenCalledTimes(2)
     const all = await listAgentToolCalls(platform, held.sessionId)
-    expect(all.map(({ status }) => status)).toEqual(["done", "done", "failed"])
+    expect(all.map(({ status }) => status)).toEqual(["done", "done", "failed", "failed"])
+    const last = (await listAgentMessages(platform, held.sessionId)).at(-1)?.content
+    expect(last).toMatchObject({ content: STUCK_NOTICE })
   })
 })

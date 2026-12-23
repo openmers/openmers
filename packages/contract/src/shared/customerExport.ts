@@ -55,6 +55,8 @@ export const customerDataExportSchema = z.object({
       totalGross: at,
       shippingAddress: json,
       billingAddress: json,
+      /** Among them what the buyer filled in for the shop's own apps at checkout. */
+      customFields: json,
       lang: z.string(),
       lines: z.array(
         z.object({

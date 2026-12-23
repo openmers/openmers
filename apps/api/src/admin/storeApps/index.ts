@@ -148,14 +148,14 @@ export const storeAppsRoutes = new Hono<RpcEnv>()
     c.json(await rebaseDraft(writeCtx(c.var.rpc), c.req.valid("json").id), 200),
   )
   .post("/drafts/apply", apply.guard, apply.input, async (c) => {
-    const { id, revision } = c.req.valid("json")
+    const { id, revision, passOnFailure } = c.req.valid("json")
     const ctx = writeCtx(c.var.rpc)
     const reviewed = await reviewDraft(ctx, id)
     const [problem] = draftProblems(reviewed)
     if (problem) throw new StoreAppError("INVALID_INPUT", problem)
     // nobody hands an app a right they do not have themselves
     assertGlobalAppsWrite(c.var.rpc, reviewed.manifest?.permissions)
-    return c.json(await applyDraft(ctx, { publicId: id, revision }), 200)
+    return c.json(await applyDraft(ctx, { publicId: id, revision, passOnFailure }), 200)
   })
   .post("/drafts/discard", discard.guard, discard.input, async (c) => {
     await discardDraft(writeCtx(c.var.rpc), c.req.valid("json").id)

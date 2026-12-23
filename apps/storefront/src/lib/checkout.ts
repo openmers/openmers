@@ -1,7 +1,8 @@
 import { RpcError } from "@openmers/contract/client"
 import { blamesBillingAddress } from "./addressFormErrors"
 import type { ShopClient } from "./api"
-import { type CheckoutErrorCode, mapError } from "./checkoutErrors"
+import { readAppFields } from "./checkoutAppFields"
+import { appRefusal, type CheckoutErrorCode, mapError } from "./checkoutErrors"
 import type { PlacedOrder } from "./checkoutRoutes"
 
 // JS-free checkout mutations. `runCheckoutAction` is pure orchestration over the step forms and the
@@ -13,7 +14,12 @@ export type CheckoutActionResult =
   | { kind: "redirect"; location: string }
   | { kind: "pending"; instructions: Record<string, unknown>; emailed: boolean }
   | ({ kind: "placed" } & PlacedOrder)
-  | { kind: "error"; code: CheckoutErrorCode; location: string }
+  | {
+      kind: "error"
+      code: CheckoutErrorCode
+      location: string
+      refusal?: ReturnType<typeof appRefusal>
+    }
 
 export type CheckoutActionContext = {
   checkoutPath: string
@@ -176,6 +182,7 @@ async function placeOrder(
   const company = field(formData, "company")
   const useStoreCredit = field(formData, "useStoreCredit") === "1"
   const phoneCode = field(formData, "phoneCode")
+  const appFields = readAppFields(formData)
   // Consents arrive as repeated checkbox values; the server decides which ones are required.
   const consents = formData
     .getAll("consents")
@@ -192,6 +199,7 @@ async function placeOrder(
       ...(total === undefined ? {} : { total }),
       ...(useStoreCredit ? { useStoreCredit: true } : {}),
       ...(phoneCode ? { phoneCode } : {}),
+      ...(Object.keys(appFields).length > 0 ? { appFields } : {}),
     })
     if (result.next.kind === "redirect") {
       const location = safeRedirectUrl(result.next.url)
@@ -202,6 +210,8 @@ async function placeOrder(
     }
     return { kind: "placed", order: result.order, guestToken: result.guestToken }
   } catch (error) {
+    const refusal = appRefusal(error)
+    if (refusal) return { ...fail(context, "app_refused"), refusal } as CheckoutActionResult
     const failed = fail(context, mapError(error, "checkout_failed"))
     // keep the chosen company so the page re-renders with its prices
     return company && failed.kind === "error"

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { type CheckoutPageContext, handleCheckoutPage } from "./checkoutPage"
 
 const api = vi.hoisted(() => ({
-  checkout: { return: vi.fn(), reserve: vi.fn() },
+  checkout: { return: vi.fn(), reserve: vi.fn(), fields: vi.fn(async () => ({ items: [] })) },
   cart: { get: vi.fn(), setAddress: vi.fn(), setShippingMethod: vi.fn() },
   account: { company: { get: vi.fn() }, credit: { get: vi.fn() } },
 }))

@@ -1,0 +1,73 @@
+---
+import { appFieldName, type CheckoutAppField } from "../../../lib/checkoutAppFields"
+
+type Props = {
+  fields: CheckoutAppField[]
+  values: Record<string, string>
+  /** Id of the field that stopped the order. */
+  refused: string | null
+}
+const { fields, values, refused } = Astro.props
+const { t } = Astro.locals
+const inputClass =
+  "rounded-md border border-input bg-background px-3 py-1.5 text-sm aria-invalid:border-border-error"
+const invalid = (id: string) => (id === refused ? "true" : undefined)
+---
+
+{
+  fields.map(({ id, label, type, required, options }) => {
+    const name = appFieldName(id)
+    if (type === "checkbox") {
+      return (
+        <label class="flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            name={name}
+            value="yes"
+            checked={values[id] === "yes"}
+            required={required}
+            autofocus={id === refused}
+            aria-invalid={invalid(id)}
+            class="mt-1"
+          />
+          <span>{label}</span>
+        </label>
+      )
+    }
+    return (
+      <div class="flex flex-col gap-1">
+        <label for={name} class="txt-compact-small text-muted-foreground">
+          {required ? label : t("{label} (optional)").replace("{label}", () => label)}
+        </label>
+        {type === "choice" ? (
+          <select
+            id={name}
+            name={name}
+            required={required}
+            autofocus={id === refused}
+            aria-invalid={invalid(id)}
+            class={inputClass}
+          >
+            <option value="">{t("Choose…")}</option>
+            {options.map((option) => (
+              <option value={option.value} selected={values[id] === option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <input
+            id={name}
+            name={name}
+            value={values[id] ?? ""}
+            required={required}
+            maxlength="200"
+            autofocus={id === refused}
+            aria-invalid={invalid(id)}
+            class={inputClass}
+          />
+        )}
+      </div>
+    )
+  })
+}

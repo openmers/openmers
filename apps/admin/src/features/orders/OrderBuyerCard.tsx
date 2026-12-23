@@ -13,6 +13,7 @@ type Buyer = {
   shippingAddress: Address
   billingAddress: Address
   shippingMethod: string | null
+  checkoutFields: { app: string; key: string; label: string; value: string }[]
 }
 
 function AddressBlock({ title, address }: { title: string; address: Address }) {
@@ -97,6 +98,16 @@ export function OrderBuyerCard({
         </Text>
       ) : null}
       <AddressBlock title="Billing address" address={buyer.billingAddress} />
+      {buyer.checkoutFields.length > 0 ? (
+        <dl className="txt-small flex flex-col gap-1">
+          {buyer.checkoutFields.map(({ app, key, label, value }) => (
+            <div key={`${app}.${key}`} className="flex flex-wrap gap-x-2">
+              <dt className="text-muted-foreground">{label}:</dt>
+              <dd className="break-words">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
     </Container>
   )
 }

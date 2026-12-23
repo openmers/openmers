@@ -48,6 +48,14 @@ const reviewSchema = z.object({
   events: z.array(z.object({ on: z.string(), run: z.string() })),
   schedules: z.array(z.object({ cron: z.string(), run: z.string() })),
   hasPage: z.boolean(),
+  /** What it adds to the checkout; NULL for nothing. `passOnFailure` is the choice made for the live version. */
+  checkout: z
+    .object({
+      fields: z.array(z.object({ label: z.string(), required: z.boolean() })),
+      rule: z.string().nullable(),
+      passOnFailure: z.boolean(),
+    })
+    .nullable(),
 })
 
 const runResultSchema = z.object({
@@ -191,7 +199,14 @@ export const adminStoreApps = {
       .input(z.object({ id: draftId }))
       .output(z.object({ conflicts: z.array(z.string()) })),
     apply: adminProcedure("apps:write")
-      .input(z.object({ id: draftId, revision: z.number().int().min(0) }))
+      .input(
+        z.object({
+          id: draftId,
+          revision: z.number().int().min(0),
+          /** Let orders through when the checkout rule gives no answer; otherwise they stop. */
+          passOnFailure: z.boolean().optional(),
+        }),
+      )
       .output(z.object({ version: z.number().int() })),
     discard: adminProcedure("apps:write")
       .input(z.object({ id: draftId }))

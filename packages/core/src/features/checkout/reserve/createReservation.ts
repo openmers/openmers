@@ -39,6 +39,7 @@ export type CreateReservationInput = {
   | "legalPages"
   | "attribution"
   | "customerNote"
+  | "appFields"
   | "storeCredit"
   | "lang"
 >

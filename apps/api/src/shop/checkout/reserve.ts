@@ -8,7 +8,6 @@ import {
   legalPolicyVersionFrom,
   legalSnapshot,
   MARKETING_EMAIL_CONSENT,
-  type PaymentMethod,
   recordConsent,
   resolveOrderCompany,
   type ShopOriginInput,
@@ -28,9 +27,13 @@ import {
 } from "../../rpc/idempotency"
 import { channelAddressChecker } from "../cart/checkoutAddress"
 import { currentCart, loadCart } from "../cart/current"
+import { passAppRules } from "./appRules"
+import { holdMs } from "./holdMs"
 import { requireConfirmedPhone } from "./phoneCode"
 
-type Context = Parameters<typeof currentCart>[0] & ShopOriginInput & Pick<ApiContext, "notify">
+type Context = Parameters<typeof currentCart>[0] &
+  ShopOriginInput &
+  Pick<ApiContext, "notify" | "commerce">
 type Input = {
   paymentMethod: string
   email?: string
@@ -43,20 +46,7 @@ type Input = {
   total?: number
   useStoreCredit?: boolean
   phoneCode?: string
-}
-
-const HOSTED_HOLD_MS = 35 * 60_000
-const MANUAL_HOLD_MS = 72 * 3_600_000
-
-/**
- * Local hold: hosted pages get the provider session + tolerance (a webhook or reconciliation
- * releases them); manual methods use their `expiresInHours` argument when set (the sweep
- * releases them).
- */
-export function holdMs(method: PaymentMethod): number {
-  if (method.handler.kind !== "manual") return HOSTED_HOLD_MS
-  const hours = method.args.expiresInHours
-  return typeof hours === "number" && hours > 0 ? hours * 3_600_000 : MANUAL_HOLD_MS
+  appFields?: Record<string, string>
 }
 
 /**
@@ -159,6 +149,13 @@ async function place(context: Context, input: Input, client: string) {
   ) {
     throw new RpcError("TERMS_REQUIRED", { message: "terms consent required" })
   }
+  const appFields = await passAppRules(context, {
+    cart: data,
+    totals,
+    paymentMethod: method.code,
+    sent: input.appFields ?? {},
+    holdUntil: expiresAt,
+  })
   await requireConfirmedPhone(context, method, data.cart, input.phoneCode)
   const { publicId } = await createReservation(context.ctx, {
     data,
@@ -171,6 +168,7 @@ async function place(context: Context, input: Input, client: string) {
     legalPolicyVersion,
     consents: Object.fromEntries((input.consents ?? []).map((c) => [c, now])),
     customerNote: input.note ?? null,
+    appFields,
     storeCredit,
     lang: context.ctx.lang,
   })

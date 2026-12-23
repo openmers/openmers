@@ -37,6 +37,10 @@ export const adminOrderViewSchema = orderViewSchema.extend({
       /** `null` when the order has none or it equals the shipping address. */
       billingAddress: z.record(z.string(), z.unknown()).nullable(),
       shippingMethod: z.string().nullable(),
+      /** Checkout fields of the shop's own apps; empty without `customers:read_pii`. */
+      checkoutFields: z.array(
+        z.object({ app: z.string(), key: z.string(), label: z.string(), value: z.string() }),
+      ),
     })
     .nullable(),
   /** Promotions and coupons behind `discountTotal`; `name` is `null` for a discount given by hand. */

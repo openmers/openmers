@@ -1,6 +1,6 @@
 import type { PaymentMethod } from "@openmers/core"
 import { describe, expect, it } from "vitest"
-import { holdMs } from "./reserve"
+import { holdMs } from "./holdMs"
 
 const method = (kind: string, args: Record<string, unknown> = {}) =>
   ({ handler: { kind }, args }) as unknown as PaymentMethod

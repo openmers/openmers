@@ -20,6 +20,8 @@ export const storeApps = sqliteTable(
     /** Live version number; NULL while the app only exists as a draft. */
     currentVersion: integer("current_version"),
     enabled: integer("enabled", { mode: "boolean" }).notNull().default(true),
+    /** When the checkout rule gives no answer: let the order through, or stop it. */
+    passOnFailure: integer("pass_on_failure", { mode: "boolean" }).notNull().default(false),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

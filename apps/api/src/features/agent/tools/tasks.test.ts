@@ -37,7 +37,10 @@ it("keeps the list of parts, offered once the small apps are open", async () => 
 it("gives a chat that turns to small apps more steps, and no other chat", async () => {
   const steps = (first: string): Calls[] => [
     { calls: [[first, "{}"]] },
-    ...Array.from({ length: MAX_STEPS + 2 }, (): Calls => ({ calls: [["channels_list", ""]] })),
+    ...Array.from(
+      { length: MAX_STEPS + 2 },
+      (_, i): Calls => ({ calls: [["channels_list", i % 2 ? "" : "{}"]] }),
+    ),
   ]
   const done = { text: "Finished." }
   const build = await run([...steps("storeApps_list"), done])

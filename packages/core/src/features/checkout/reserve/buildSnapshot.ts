@@ -1,7 +1,7 @@
 import type { CartData, CartTotals } from "../../cart"
 import type { LegalPageVersions } from "../../pages"
 import type { StockLine } from "../../stock"
-import { CheckoutError, type StoreCreditSnapshot } from "../types"
+import { CheckoutError, type OrderAppField, type StoreCreditSnapshot } from "../types"
 
 /**
  * Location allocation (pure): the total quantity of each stock-tracked variant goes to the first
@@ -54,6 +54,8 @@ export type SnapshotInput = {
   attribution?: Readonly<Record<string, unknown>>
   /** Optional plain-text order note typed by the customer at checkout. */
   customerNote?: string | null
+  /** What the buyer filled in for the fields of the shop's own apps. */
+  appFields?: readonly OrderAppField[]
   /** Store credit applied at reservation time; spent when the order is placed. */
   storeCredit?: StoreCreditSnapshot | null
   /** Shopper's language; the order and its e-mails use it. Absent keeps the channel default. */
@@ -119,5 +121,6 @@ export function buildSnapshot(input: SnapshotInput): Record<string, unknown> {
     legalPages: input.legalPages ?? {},
     attribution: input.attribution ?? {},
     customerNote: normalizeCustomerNote(input.customerNote),
+    appFields: input.appFields ?? [],
   }
 }

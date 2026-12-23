@@ -13,7 +13,7 @@ const tasksSchema = z.object({
         title: z.string().min(1).max(120),
         state: z.enum(["todo", "doing", "done", "skipped"]),
         /** What is missing or was not tried. */
-        note: z.string().max(300).optional(),
+        note: z.string().max(600).optional(),
       }),
     )
     .min(1)

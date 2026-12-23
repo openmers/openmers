@@ -35,6 +35,7 @@ export function reservationView(snapshot: unknown) {
     shippingAddress: addresses.shipping ?? null,
     billingAddress: addresses.billing ?? null,
     customerNote: typeof s.customerNote === "string" ? s.customerNote : null,
+    appFields: Array.isArray(s.appFields) ? s.appFields : [],
     lines: lines.map((l) => ({
       variantId: l.variantPublicId ?? null,
       quantity: l.quantity ?? null,

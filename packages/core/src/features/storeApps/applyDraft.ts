@@ -13,7 +13,7 @@ import { type FileMap, type StoreAppCtx, StoreAppError } from "./types"
  */
 export async function applyDraft(
   ctx: StoreAppCtx,
-  input: { publicId: string; revision: number },
+  input: { publicId: string; revision: number; passOnFailure?: boolean },
 ): Promise<{ version: number }> {
   const draft = await loadDraft(ctx, input.publicId)
   const { app } = draft
@@ -22,6 +22,7 @@ export async function applyDraft(
   }
   const texts = await readFiles(ctx.platform, draft.files)
   const manifest = parseManifest(texts[MANIFEST_FILE] ?? "", Object.keys(texts))
+  const passOnFailure = manifest.checkout?.rule !== undefined && input.passOnFailure === true
   const version = (app.currentVersion ?? 0) + 1
   const reviewed = sql`EXISTS (SELECT 1 FROM "store_app_drafts" WHERE "id" = ${draft.id}
     AND "status" = 'open' AND "revision" = ${input.revision})
@@ -39,7 +40,7 @@ export async function applyDraft(
         entityPublicId: app.key,
         requestId: ctx.requestId,
         before: { version: app.currentVersion },
-        after: { version, permissions: manifest.permissions },
+        after: { version, permissions: manifest.permissions, passOnFailure },
       },
       ctx.now,
       reviewed,
@@ -57,7 +58,7 @@ export async function applyDraft(
       reviewed,
     ),
     sqlStatement(sql`UPDATE "store_apps" SET "current_version" = ${version},
-      "name" = ${manifest.name}, "updated_at" = ${ctx.now} WHERE "id" = ${app.id} AND ${reviewed}`),
+      "name" = ${manifest.name}, "pass_on_failure" = ${passOnFailure ? 1 : 0}, "updated_at" = ${ctx.now} WHERE "id" = ${app.id} AND ${reviewed}`),
     db
       .update(storeAppDrafts)
       .set({ status: "applied", updatedAt: ctx.now })

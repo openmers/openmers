@@ -1,0 +1,1 @@
+ALTER TABLE `store_apps` ADD `pass_on_failure` integer DEFAULT false NOT NULL;

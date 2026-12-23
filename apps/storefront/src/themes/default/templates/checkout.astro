@@ -7,6 +7,7 @@ import { savedAddressLines } from "../../../lib/savedAddress"
 import PersonalizationLines from "../components/PersonalizationLines.astro"
 import Layout from "../Layout.astro"
 import CheckoutAddress from "./checkoutAddress.astro"
+import CheckoutAppFields from "./checkoutAppFields.astro"
 import CheckoutCompany from "./checkoutCompany.astro"
 import CheckoutInstructions from "./checkoutInstructions.astro"
 import CheckoutNote from "./checkoutNote.astro"
@@ -30,7 +31,10 @@ const {
   state,
   instructions,
   emailed,
+  appFields,
+  kept,
   phoneCode,
+  refusedField,
 } = Astro.props
 const { t } = Astro.locals
 const step = checkout && checkoutStep(checkout, Astro.props.fieldErrors, Astro.props.edit)
@@ -115,18 +119,19 @@ const [termsBefore, termsAfter] = t("I agree to the {terms}.").split("{terms}")
                   }
                   {checkout.paymentMethods.map((method) => (
                     <label class="flex items-center gap-2 text-sm">
-                      <input type="radio" name="paymentMethod" value={method.code} checked={phoneCode ? phoneCode.paymentMethod === method.code : checkout.paymentMethods.length === 1} required />
+                      <input type="radio" name="paymentMethod" value={method.code} checked={kept ? kept.paymentMethod === method.code : checkout.paymentMethods.length === 1} required />
                       <span>{method.name}</span>
                     </label>
                   ))}
-                  <CheckoutNote value={phoneCode?.note} />
+                  <CheckoutAppFields fields={appFields} values={kept?.appFields ?? {}} refused={refusedField} />
+                  <CheckoutNote value={kept?.note} />
                   {checkout.storeCredit && (
                     <CheckoutStoreCredit available={checkout.storeCredit.available} availableText={checkout.storeCredit.availableText} currency={checkout.currency} lang={lang} />
                   )}
                   {
                     agreementLinks.length > 0 && (
                       <label class="flex items-start gap-2 text-sm">
-                        <input type="checkbox" name="consents" value="terms" checked={phoneCode?.consents.includes("terms")} required class="mt-1" />
+                        <input type="checkbox" name="consents" value="terms" checked={kept?.consents.includes("terms")} required class="mt-1" />
                         <span>
                           {termsBefore}
                           {agreementLinks.map((link, index) => (

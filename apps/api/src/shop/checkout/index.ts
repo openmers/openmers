@@ -1,5 +1,5 @@
 import { contract } from "@openmers/contract"
-import { resolveOrderCompany } from "@openmers/core"
+import { checkoutFormFields, listCheckoutApps, resolveOrderCompany } from "@openmers/core"
 import { Hono } from "hono"
 import { type RpcEnv, shopContext } from "../../rpc/context"
 import { shopInput, shopOutput } from "../../rpc/shopRoute"
@@ -17,6 +17,11 @@ export const checkoutRoutes = new Hono<RpcEnv>()
   .post("/reserve", shopInput(shape.reserve), async (c) =>
     c.json(await reserve(c.var.rpc, c.req.valid("json"), c.get("client")), 200),
   )
+  .post("/fields", async (c) => {
+    const { platform, ctx } = c.var.rpc
+    const langs = [ctx.lang, ctx.channel.defaultLang]
+    return c.json({ items: checkoutFormFields(await listCheckoutApps(platform), langs) }, 200)
+  })
   .post("/cart", shopInput(shape.cart), async (c) => {
     const context = c.var.rpc
     const { company } = c.req.valid("json")

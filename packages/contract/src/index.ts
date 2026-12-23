@@ -37,5 +37,5 @@ export {
   appManifestSchema,
 } from "./apps/manifest"
 export * from "./shared"
-export { TERMS_CONSENT } from "./shop"
+export { type CheckoutRefusal, TERMS_CONSENT } from "./shop"
 export { admin, shop }

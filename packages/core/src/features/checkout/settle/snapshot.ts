@@ -2,7 +2,7 @@ import type { ShippingTotals, TotalsLine } from "../../cart"
 import type { LegalPageVersions } from "../../pages"
 import type { Adjustment, PromotionResult } from "../../promotions"
 import type { StockLine } from "../../stock"
-import { CheckoutError, type StoreCreditSnapshot } from "../types"
+import { CheckoutError, type OrderAppField, type StoreCreditSnapshot } from "../types"
 
 /** The parts of the reservation snapshot (`buildSnapshot`) settlement reads. */
 export type SettleSnapshot = {
@@ -31,6 +31,8 @@ export type SettleSnapshot = {
   legalPages: LegalPageVersions
   /** Customer's optional checkout note; absent in older reservations. */
   customerNote: string | null
+  /** Fields of the shop's own apps; absent on older snapshots. */
+  appFields: OrderAppField[]
   /** Store credit applied to this reservation; absent on older snapshots. */
   storeCredit: StoreCreditSnapshot | null
   /** Shopper's language at reservation; absent on older snapshots (channel default applies). */
@@ -88,6 +90,7 @@ export function parseSnapshot(raw: unknown): SettleSnapshot {
     legalPages: s.legalPages ?? {},
     customerNote:
       typeof s.customerNote === "string" && s.customerNote.length > 0 ? s.customerNote : null,
+    appFields: s.appFields ?? [],
     storeCredit: parseStoreCredit(s.storeCredit),
     lang: typeof s.lang === "string" && s.lang.length > 0 ? s.lang : null,
   }

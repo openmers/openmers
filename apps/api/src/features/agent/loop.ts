@@ -66,6 +66,9 @@ const limitReached: ToolResult = {
   summary: "error: LIMIT_EXCEEDED",
 }
 
+export const STUCK_NOTICE =
+  "I stopped because I kept repeating the same step. Start a new chat, or tell me the next part in other words."
+
 /** A model that is stuck sends one call over and over; from the third on it is told so instead. */
 const MAX_SAME = 2
 const repeated: ToolResult = {
@@ -95,6 +98,7 @@ export async function runLoop(deps: LoopDeps, held: Held): Promise<LoopEnd> {
   let calls = 0
   let previous = ""
   let same = 0
+  let stuck = 0
   let notice: string | null = STEP_LIMIT_NOTICE
   try {
     const session = await findAgentSessionById(p, held.sessionId)
@@ -153,6 +157,7 @@ export async function runLoop(deps: LoopDeps, held: Held): Promise<LoopEnd> {
         const { name, arguments: args } = call.function
         same = previous === `${name} ${args}` ? same + 1 : 1
         previous = `${name} ${args}`
+        if (same > MAX_SAME) stuck += 1
         const tool = deps.tools.find((t) => t.name === name)
         const risk = importsPrices(name, args) ? "destructive" : (tool?.risk ?? "read")
         const risky = risk === "destructive" || risk === "money" || risk === "external"
@@ -201,6 +206,10 @@ export async function runLoop(deps: LoopDeps, held: Held): Promise<LoopEnd> {
         const content = { role: "tool", tool_call_id: call.id, content: result.content }
         await appendAgentMessage(p, held, { role: "tool", content }, deps.now())
         emit({ type: "step" })
+      }
+      if (stuck > 1 && !pending) {
+        notice = STUCK_NOTICE
+        break
       }
       if (pending) {
         status = "awaiting_approval"
