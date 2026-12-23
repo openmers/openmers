@@ -50,7 +50,7 @@ This creates the database, storage and queue, deploys the shop and prints its ad
 | Small apps written for your shop by the chat assistant                               | New; needs `workerd` or Workers Paid, see below         |
 | Carrier shipments, e-invoice and marketplace integrations                            | Not built yet                                           |
 
-**Small apps.** Ask the assistant for something the shop does not do ("a page of orders to pack, with a button and who packed them"). It writes a small app in a draft; you review what the app may do, try it and apply it. The code runs apart from the shop, without network or files. On your own server run `npm i workerd`, install `bubblewrap` and set `OPENMERS_WORKERD` in `.env`; on Cloudflare take the slashes off the `worker_loaders` line in the API's wrangler file. Without them this part stays off.
+**Small apps.** Ask the assistant for something the shop does not do ("a page of orders to pack, with a button and who packed them"). It writes a small app in a draft; you review what the app may do, try it and apply it. The code runs apart from the shop, without network or files. On your own server install `bubblewrap`, run `npm i --prefix ~/workerd workerd` and set `OPENMERS_WORKERD` in `.env` to the full path of `~/workerd/node_modules/@cloudflare/workerd-linux-64/bin/workerd` (`-linux-arm64` on ARM); on Cloudflare take the slashes off the `worker_loaders` line in the API's wrangler file. Without them this part stays off.
 
 Payment, e-mail and SMS providers are modules listed in `store.config.ts`; each one is a package under `packages/modules`.
 
