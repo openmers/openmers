@@ -23,6 +23,8 @@ export const storeCreditEntries = sqliteTable(
     currency: text("currency").notNull(),
     reason: text("reason").notNull(),
     orderId: integer("order_id").references(() => orders.id),
+    // the shop's own app that gave it; empty for people and orders
+    app: text("app"),
     createdBy: integer("created_by").references(() => adminUsers.id),
     createdAt: createdAt(),
   },

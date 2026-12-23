@@ -1,0 +1,23 @@
+{
+  "name": "Loyalty points",
+  "description": "Customers earn points on completed orders and turn them into store credit.",
+  "permissions": ["orders:read"],
+  "records": ["settings", "card"],
+  "functions": {
+    "settings": { "file": "settings.js" },
+    "save": { "file": "save.js" },
+    "cards": { "file": "cards.js" },
+    "earn": { "file": "earn.js" },
+    "mine": { "file": "mine.js" },
+    "redeem": { "file": "redeem.js" }
+  },
+  "page": { "file": "page.tsx" },
+  "events": [{ "on": "order.completed", "run": "earn" }, { "on": "refund.settled", "run": "earn" }],
+  "storefront": {
+    "pages": [
+      { "path": "", "title": { "en": "My points", "tr": "Puanlarım" }, "file": "mine.tsx" }
+    ],
+    "functions": ["mine", "redeem"]
+  },
+  "buyers": { "credit": { "dailyMax": 50000 } }
+}

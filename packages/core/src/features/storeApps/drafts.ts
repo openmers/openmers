@@ -54,7 +54,13 @@ export async function versionFiles(
  */
 export async function createDraft(
   ctx: StoreAppCtx,
-  input: { key: string; name?: string; version?: number },
+  input: {
+    key: string
+    name?: string
+    version?: number
+    /** First files of a new app. */
+    files?: Readonly<Record<string, string>>
+  },
 ): Promise<{ publicId: string }> {
   const { db } = ctx.platform
   if (!KEY.test(input.key)) {
@@ -74,8 +80,13 @@ export async function createDraft(
   ])
   const [app] = await db.select().from(storeApps).where(eq(storeApps.key, input.key)).limit(1)
   if (!app) throw new StoreAppError("NOT_FOUND", `no app ${input.key}`)
+  if (input.files && app.currentVersion !== null) {
+    throw new StoreAppError("INVALID_INPUT", `there is an app ${input.key} already; use a new key`)
+  }
   const from = input.version ?? app.currentVersion
-  const files = from === null ? {} : await versionFiles(ctx, app.id, from)
+  const start = input.files
+    ? await changeFiles(ctx.platform, {}, input.files, ctx.now)
+    : { files: from === null ? {} : await versionFiles(ctx, app.id, from), store: [] }
   const publicId = newPublicId("sad_")
   await ctx.platform.atomic([
     db
@@ -84,12 +95,13 @@ export async function createDraft(
         publicId,
         appId: app.id,
         baseVersion: app.currentVersion,
-        files,
+        files: start.files,
         status: "open",
         createdAt: ctx.now,
         updatedAt: ctx.now,
       })
       .toSQL(),
+    ...start.store,
   ])
   return { publicId }
 }

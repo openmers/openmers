@@ -32,6 +32,13 @@ Try with data of your own; do not change the products, stock or orders of the sh
 - Return requests in the customer account, coupons, price lists, companies, wishlist, reviews, back in stock notices.
 Not possible for a small app yet: pages in the customer account, payments, prices.
 
+## Ready examples
+Start from one when it fits: storeApps_drafts_create with "example", then read its files and change what the shop needs.
+- appointments: a product sold with a time. The buyer picks a free one on the product page, it is held while they check
+  out, confirmed by the order, given back when cancelled, and a reminder goes out the day before.
+- loyalty-points: points for completed orders, taken back on refunds, which customers turn into store credit at /apps/<key>.
+They also show how to write a race-free booking (records.claim) and a balance (records.update).
+
 ## Repairing an app that fails
 storeApps_list shows its error, storeApps_check checks it now. Open a draft of it, read its files and, for a service,
 its current documentation; change only what broke, try it, and give the draft's link with what broke and what you
@@ -45,7 +52,7 @@ app.json: { "name", "description", "permissions": [], "records": [], "functions"
     "rule": "check" },
   "storefront": { "pages": [{ "path": "", "title": { "en": "Check a licence", "tr": "Lisans sorgula" }, "file": "shop.tsx" }],
     "product": { "file": "tester.tsx" }, "functions": ["verify"] },
-  "buyers": { "orderInfo": true, "mail": true },
+  "buyers": { "orderInfo": true, "mail": true, "credit": { "dailyMax": 10000 } },
   "services": [{ "host": "api.example.com", "key": "EXAMPLE_KEY" }] }
 Ask only for the permissions the calls need. Schedules use the shop's own time zone; five minutes is the finest step.
 
@@ -76,9 +83,13 @@ packages, no files or variables, no network but fetch below. await store(call, i
   customer by id, never to an address; subject and text may be { en, tr }; one key is sent once, so name it after what
   it is about, e.g. "reminder:" + id. Greeting and order link are added. Only about their order or booking, never
   advertising. A draft sends nothing and answers what the buyer would read.
+- credit.give { key, customer, amount, reason } (needs buyers.credit) gives a customer store credit they can spend at
+  checkout; amount is in minor units of the shop's currency, one key gives once, and dailyMax caps what one customer gets
+  in a day. Take the points or whatever it is for away first, keep the key with it, and give again if unsure.
+- shop answers { currency, lang, timeZone }. Code runs in UTC: use timeZone for anything about days and hours.
 - me answers { id, name } of the person using the page, null for an event or schedule.
-- checkout.fields are asked on the order form: type "text" (default), "checkbox" (value "yes") or "choice" with
-  options [{ value, label }]. The order keeps them: orders.get → order.buyer.checkoutFields, with customers:read_pii.
+- checkout.fields are asked on the order form: type "text" (default), "checkbox" (value "yes"), "choice" with
+  options [{ value, label }], or "hidden", which your view in the shop fills with shop.answer("idNo", value). The order keeps them: orders.get → order.buyer.checkoutFields, with customers:read_pii.
 - checkout.rule names a function asked right before a buyer's order is placed; nothing goes around it. It gets { cart,
   lang, currency, total, paymentMethod, holdUntil, email, shippingAddress, billingAddress, lines: [{ variant, sku, name,
   quantity }], fields: { idNo } } and returns null to accept, or { message, field? } to refuse; write message in the

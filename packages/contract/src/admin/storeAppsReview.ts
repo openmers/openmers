@@ -28,8 +28,12 @@ export const reviewSchema = z.object({
   events: z.array(z.object({ on: z.string(), run: z.string() })),
   schedules: z.array(z.object({ cron: z.string(), run: z.string() })),
   hasPage: z.boolean(),
-  /** Whether it may write lines on orders for their buyers, and send buyers e-mail. */
-  buyers: z.object({ orderInfo: z.boolean(), mail: z.boolean() }),
+  /** Whether it may write lines on orders for their buyers, send buyers e-mail, and give store credit. */
+  buyers: z.object({
+    orderInfo: z.boolean(),
+    mail: z.boolean(),
+    credit: z.object({ dailyMax: z.number().int(), currency: z.string() }).nullable(),
+  }),
   /** Outside services its functions talk to; `ready`: the key it needs is saved for that host. */
   services: z.array(z.object({ host: z.string(), key: z.string().nullable(), ready: z.boolean() })),
   /** What it shows to visitors of the shop, and what anyone may run; NULL for nothing. */

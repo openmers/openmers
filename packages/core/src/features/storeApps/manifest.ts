@@ -64,9 +64,14 @@ const manifestSchema = z.strictObject({
     .default([]),
   checkout: checkoutSchema.optional(),
   storefront: storefrontSchema.optional(),
-  /** What it may say to buyers: lines on their order, and e-mails about an order or a booking. */
+  /** What it may do for buyers: lines on their order, e-mails about an order or a booking, store credit. */
   buyers: z
-    .strictObject({ orderInfo: z.boolean().default(false), mail: z.boolean().default(false) })
+    .strictObject({
+      orderInfo: z.boolean().default(false),
+      mail: z.boolean().default(false),
+      /** Store credit it may give; `dailyMax` is the most one customer gets from it in a day, in minor units. */
+      credit: z.strictObject({ dailyMax: z.number().int().min(1).max(100_000_000) }).optional(),
+    })
     .default({ orderInfo: false, mail: false }),
   /** Function of the daily check: it reads, and throws when something it needs has changed. */
   health: slug.optional(),

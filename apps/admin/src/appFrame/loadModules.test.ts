@@ -30,12 +30,15 @@ it("takes only known messages from the frame", () => {
     run: "a",
     input: 2,
   })
+  const answer = { type: "openmers:app:answer", key: "slot", value: "x".repeat(300) }
+  expect(fromFrame(answer)).toEqual({ ...answer, value: "x".repeat(200) })
   for (const bad of [
     null,
     "x",
     {},
     { type: "openmers:app:run", id: "1", run: "a" },
     { type: "navigate" },
+    { ...answer, key: "another.app" },
   ]) {
     expect(fromFrame(bad)).toBeNull()
   }

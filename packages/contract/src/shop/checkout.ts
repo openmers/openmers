@@ -73,7 +73,7 @@ export const shopCheckout = {
         z.object({
           id: z.string(),
           label: z.string(),
-          type: z.enum(["text", "checkbox", "choice"]),
+          type: z.enum(["text", "checkbox", "choice", "hidden"]),
           required: z.boolean(),
           options: z.array(z.object({ value: z.string(), label: z.string() })),
         }),

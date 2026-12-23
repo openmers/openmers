@@ -1,11 +1,11 @@
-import { Badge, Container, Heading, Text } from "@openmers/ui"
+import { Badge, Container, formatMoney, Heading, Text } from "@openmers/ui"
 import type { DraftReview } from "./types"
 
 /** What the app may do and when it runs, read from its manifest rather than from anyone's summary. */
 export function DraftRights({ review }: { review: DraftReview }) {
   const { added, removed, kept } = review.permissions
-  const { orderInfo, mail } = review.buyers
-  const none = added.length + removed.length + kept.length === 0 && !orderInfo && !mail
+  const { orderInfo, mail, credit } = review.buyers
+  const none = added.length + removed.length + kept.length === 0 && !orderInfo && !mail && !credit
   return (
     <Container className="flex flex-col gap-3">
       <Heading level="h2">What it may do</Heading>
@@ -17,6 +17,12 @@ export function DraftRights({ review }: { review: DraftReview }) {
         <Text size="small">It may write lines on orders that their buyers see.</Text>
       ) : null}
       {mail ? <Text size="small">It may send e-mail to buyers in the shop's name.</Text> : null}
+      {credit ? (
+        <Text size="small">
+          It may give customers store credit, one customer at most{" "}
+          {formatMoney(credit.dailyMax, credit.currency)} a day.
+        </Text>
+      ) : null}
       {review.services.length > 0 ? (
         <>
           <Heading level="h2">Which services it talks to</Heading>

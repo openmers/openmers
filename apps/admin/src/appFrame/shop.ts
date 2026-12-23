@@ -30,6 +30,8 @@ export const shop = {
       send({ type: "openmers:app:run", id, run: name, input: input ?? null })
     })
   },
+  /** Fills one of the app's hidden checkout fields for this visitor. */
+  answer: (key: string, value: string): void => send({ type: "openmers:app:answer", key, value }),
   /** Leads the visitor to a page of the shop, e.g. `/cart`. */
   open: (path: string): void => send({ type: "openmers:app:open", path }),
 }

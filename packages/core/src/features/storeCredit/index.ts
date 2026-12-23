@@ -4,6 +4,7 @@ export {
   adjustStoreCredit,
   STORE_CREDIT_REASON_MAX,
 } from "./adjust"
+export { type GiveStoreCreditInput, giveStoreCredit } from "./give"
 export {
   type CreditCustomer,
   getBalance,

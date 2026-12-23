@@ -35,7 +35,7 @@ const review = (more: object = {}) => ({
   services: [{ host: "api.ptt.test", key: "PTT_KEY", ready: true }],
   checkout: null,
   storefront: null,
-  buyers: { orderInfo: false, mail: false },
+  buyers: { orderInfo: false, mail: false, credit: null },
   ...more,
 })
 const WRITE = ["apps:read", "apps:write"]
@@ -148,7 +148,7 @@ describe("the shop's own apps", () => {
     // problems keep the trial frames away, which need a real browser
     draftPage({
       problems: ["broken"],
-      buyers: { orderInfo: true, mail: true },
+      buyers: { orderInfo: true, mail: true, credit: { dailyMax: 5000, currency: "USD" } },
       storefront: {
         pages: [{ path: "help", title: "Help" }],
         product: false,
@@ -158,6 +158,7 @@ describe("the shop's own apps", () => {
     expect(await screen.findByText(/visits the shop can run: verify/)).toBeInTheDocument()
     expect(screen.getByText(/Help — \/apps\/.*\/help/)).toBeInTheDocument()
     expect(screen.getByText(/may send e-mail to buyers/)).toBeInTheDocument()
+    expect(screen.getByText(/store credit.* \$50\.00 a day/)).toBeInTheDocument()
   })
 
   it("does not offer to apply a draft with problems", async () => {

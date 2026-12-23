@@ -30,6 +30,7 @@ import { purgeShell } from "../../rpc/purgeShell"
 import { assertGlobalAppsWrite } from "../apps/globalWrite"
 import { checkApp } from "./check"
 import { draftProblems, pageOf } from "./compile"
+import examples from "./examples.json" with { type: "json" }
 import { appGuide } from "./guide"
 import { lookAt } from "./look"
 import { runFunction } from "./runFunction"
@@ -127,14 +128,17 @@ export const storeAppsRoutes = new Hono<RpcEnv>()
     return c.json({ ok: true as const }, 200)
   })
   .post("/drafts/create", create.guard, create.input, async (c) => {
-    const { publicId } = await createDraft(writeCtx(c.var.rpc), c.req.valid("json"))
+    const { example, ...input } = c.req.valid("json")
+    const files = example && examples[example]
+    const { publicId } = await createDraft(writeCtx(c.var.rpc), { ...input, files })
     return c.json({ id: publicId }, 200)
   })
   .post("/drafts/review", review.guard, review.input, async (c) => {
-    const { platform } = c.var.rpc
+    const { platform, ctx } = c.var.rpc
+    const currency = ctx.channel.defaultCurrency
     const draft = await reviewDraft(ctxOf(c.var.rpc), c.req.valid("json").id)
     const services = await serviceStates(platform, draft.manifest?.services ?? [])
-    return c.json(reviewView(draft, await problemsOf(platform, draft), services), 200)
+    return c.json(reviewView(draft, await problemsOf(platform, draft), services, currency), 200)
   })
   .post("/drafts/files/get", getFile.guard, getFile.input, async (c) => {
     const { id, name } = c.req.valid("json")

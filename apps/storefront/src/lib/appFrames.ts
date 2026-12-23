@@ -1,4 +1,5 @@
 import { hostAppFrame } from "@openmers/contract/appFrame"
+import { appFieldName } from "./checkoutAppFields"
 
 type Shown = {
   app: string
@@ -19,6 +20,8 @@ async function start(iframe: HTMLIFrameElement, shown: Shown): Promise<void> {
     onSize: (height) => {
       iframe.style.height = `${height}px`
     },
+    // kept for this tab; the checkout form reads it (checkoutAppFields.astro)
+    onAnswer: (key, value) => sessionStorage.setItem(appFieldName(`${app}.${key}`), value),
     onOpen: (path) => location.assign(path),
     run: async (run, input) => {
       const response = await fetch("/app-run", {

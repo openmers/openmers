@@ -1,0 +1,32 @@
+{
+  "name": "Appointments",
+  "description": "Sell a service with a time: the customer picks a free one on the product page and the order confirms it.",
+  "permissions": ["products:read", "orders:read", "customers:read_pii"],
+  "records": ["service", "slot"],
+  "functions": {
+    "products": { "file": "products.js" },
+    "services": { "file": "services.js" },
+    "save": { "file": "save.js" },
+    "bookings": { "file": "bookings.js" },
+    "free": { "file": "free.js" },
+    "hold": { "file": "hold.js" },
+    "check": { "file": "check.js" },
+    "confirm": { "file": "confirm.js" },
+    "cancel": { "file": "cancel.js" },
+    "remind": { "file": "remind.js" }
+  },
+  "page": { "file": "page.tsx" },
+  "events": [
+    { "on": "order.placed", "run": "confirm" },
+    { "on": "order.cancelled", "run": "cancel" }
+  ],
+  "schedules": [{ "cron": "0 10 * * *", "run": "remind" }],
+  "checkout": {
+    "fields": [
+      { "key": "slot", "label": { "en": "Appointment", "tr": "Randevu" }, "type": "hidden" }
+    ],
+    "rule": "check"
+  },
+  "storefront": { "product": { "file": "pick.tsx" }, "functions": ["free", "hold"] },
+  "buyers": { "orderInfo": true, "mail": true }
+}

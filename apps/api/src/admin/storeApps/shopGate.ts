@@ -104,6 +104,10 @@ export function shopGate(input: {
     if (calls > MAX_CALLS) throw new Error(`more than ${MAX_CALLS} calls in one run`)
     if (path === "me") return person
     if (path === "customer") return customer
+    if (path === "shop") {
+      const { defaultCurrency, defaultLang, timezone } = shop.channel
+      return { currency: defaultCurrency, lang: defaultLang, timeZone: timezone }
+    }
     if (path === "fetch") return appFetch(platform, app, value)
     if (BUYER_CALLS.has(path)) {
       if (readOnly && app.draftId === 0) throw new Error(`${path}: a checkout rule only reads`)

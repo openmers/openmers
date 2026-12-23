@@ -15,6 +15,7 @@
     "test": "vitest run --passWithNoTests",
     "lint": "biome check .",
     "format": "biome check --write .",
+    "examples": "node scripts/pack-examples.mjs",
     "check:size": "sh scripts/check-file-size.sh",
     "check:migrations": "sh scripts/check-migrations.sh",
     "check:deploy": "node scripts/cloudflare-config.selftest.mjs && node scripts/backup.selftest.mjs",

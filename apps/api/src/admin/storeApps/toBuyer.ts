@@ -1,4 +1,6 @@
 import {
+  type Channel,
+  giveStoreCredit,
   type Platform,
   queueAppMessage,
   type StoreAppCode,
@@ -31,19 +33,27 @@ const mailSchema = z
     message: "name either an order or a customer",
   })
 
-export const BUYER_CALLS = new Set(["orderInfo.put", "mail.send"])
+const creditSchema = z.strictObject({
+  key: z.string().min(1).max(200),
+  customer: z.string().min(1).max(64),
+  /** Minor units of the shop's currency. */
+  amount: z.number().int().min(1),
+  reason: text(150),
+})
+
+export const BUYER_CALLS = new Set(["orderInfo.put", "mail.send", "credit.give"])
 
 /**
- * What an app says to buyers: lines on their order, and e-mails. Only to the buyer of an order or a customer of
+ * What an app does for buyers: lines on their order, e-mails, store credit. Only to the buyer of an order or a customer of
  * the shop, never to an address, and only when the manifest a person reviewed says so. A draft shows what
  * it would send.
  */
 export async function toBuyer(
   app: Pick<StoreAppCode, "key" | "draftId" | "manifest">,
   shop: {
-    platform: Pick<Platform, "db" | "atomic">
+    platform: Pick<Platform, "db" | "atomic" | "batch">
     now: number
-    channel: { id: number; defaultLang: string }
+    channel: Pick<Channel, "id" | "defaultLang" | "defaultCurrency" | "timezone">
   },
   call: string,
   raw: unknown,
@@ -69,6 +79,25 @@ export async function toBuyer(
       throw new Error(`no order ${orderPublicId}`)
     }
     return { saved: true }
+  }
+  if (call === "credit.give") {
+    const allowed = app.manifest.buyers.credit
+    if (!allowed) throw new Error('app.json needs "buyers": { "credit": { "dailyMax": 10000 } }')
+    const { key, customer, amount, reason } = input(creditSchema)
+    if (amount > allowed.dailyMax) throw new Error(`more than the daily limit, ${allowed.dailyMax}`)
+    if (draft) return { given: false, draft: true, amount }
+    await giveStoreCredit(platform, {
+      app: app.key,
+      key,
+      customerId: customer,
+      channelId: channel.id,
+      currency: channel.defaultCurrency,
+      amount,
+      dailyMax: allowed.dailyMax,
+      reason: textIn(reason, [channel.defaultLang]),
+      now,
+    })
+    return { given: true, amount }
   }
   if (!app.manifest.buyers.mail) throw new Error('app.json needs "buyers": { "mail": true }')
   const mail = input(mailSchema)

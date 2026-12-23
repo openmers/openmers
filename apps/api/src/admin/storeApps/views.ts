@@ -5,6 +5,7 @@ export function reviewView(
   review: DraftReview,
   problems: string[],
   services: Awaited<ReturnType<typeof serviceStates>>,
+  currency: string,
 ) {
   const { draft, manifest } = review
   return {
@@ -25,7 +26,11 @@ export function reviewView(
     events: manifest?.events ?? [],
     schedules: manifest?.schedules ?? [],
     hasPage: manifest?.page !== undefined,
-    buyers: manifest?.buyers ?? { orderInfo: false, mail: false },
+    buyers: {
+      orderInfo: manifest?.buyers.orderInfo ?? false,
+      mail: manifest?.buyers.mail ?? false,
+      credit: manifest?.buyers.credit ? { ...manifest.buyers.credit, currency } : null,
+    },
     services,
     storefront: manifest?.storefront
       ? {

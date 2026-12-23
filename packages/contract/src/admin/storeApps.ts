@@ -5,6 +5,8 @@ import { reviewSchema } from "./storeAppsReview"
 
 // Small apps that live inside the shop: files written in a draft, tried there, and applied by a person.
 
+export const STORE_APP_EXAMPLES = ["appointments", "loyalty-points"] as const
+
 const appKey = z.string().min(1).max(40)
 const draftId = z.string().min(1).max(64)
 const fileName = z.string().min(1).max(100)
@@ -97,7 +99,7 @@ export const adminStoreApps = {
         agentTool({
           risk: "write",
           summary:
-            "Open a draft of a new app (new key), of the live version, or with the files of an older version.",
+            "Open a draft of a new app (new key, empty or from a ready example), of the live version, or with the files of an older version.",
         }),
       )
       .input(
@@ -105,6 +107,8 @@ export const adminStoreApps = {
           key: appKey,
           name: z.string().trim().min(1).max(60).optional(),
           version: z.number().int().min(1).optional(),
+          /** Starts a new app with the files of a ready example. */
+          example: z.enum(STORE_APP_EXAMPLES).optional(),
         }),
       )
       .output(z.object({ id: z.string() })),

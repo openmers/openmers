@@ -505,6 +505,13 @@
       "when": 1797989967461,
       "tag": "0071_variant-components",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "6",
+      "when": 1797991503722,
+      "tag": "0072_store-credit-app",
+      "breakpoints": true
     }
   ]
 }

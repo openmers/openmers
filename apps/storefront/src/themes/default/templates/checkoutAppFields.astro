@@ -17,6 +17,9 @@ const invalid = (id: string) => (id === refused ? "true" : undefined)
 {
   fields.map(({ id, label, type, required, options }) => {
     const name = appFieldName(id)
+    if (type === "hidden") {
+      return <input type="hidden" name={name} value={values[id] ?? ""} data-app-answer />
+    }
     if (type === "checkbox") {
       return (
         <label class="flex items-start gap-2 text-sm">
@@ -71,3 +74,9 @@ const invalid = (id: string) => (id === refused ? "true" : undefined)
     )
   })
 }
+<script>
+  // what an app's view kept for its own fields while the visitor was shopping
+  for (const input of document.querySelectorAll<HTMLInputElement>("input[data-app-answer]")) {
+    input.value = sessionStorage.getItem(input.name) ?? input.value
+  }
+</script>

@@ -18,7 +18,8 @@ export const checkoutSchema = z.strictObject({
         .strictObject({
           key: z.string().regex(/^[a-zA-Z][a-zA-Z0-9_-]{0,39}$/, "use letters, digits, - and _"),
           label: localText,
-          type: z.enum(["text", "checkbox", "choice"]).default("text"),
+          /** `hidden` is filled by the app's own view in the shop (`shop.answer`). */
+          type: z.enum(["text", "checkbox", "choice", "hidden"]).default("text"),
           required: z.boolean().default(false),
           options: z
             .array(z.strictObject({ value: z.string().min(1).max(60), label: localText }))
@@ -27,6 +28,9 @@ export const checkoutSchema = z.strictObject({
         })
         .refine((field) => (field.type === "choice") === field.options.length > 0, {
           message: "a choice needs options, and only a choice has them",
+        })
+        .refine((field) => field.type !== "hidden" || !field.required, {
+          message: "nobody can fill in a hidden field; let the rule ask for it",
         }),
     )
     .max(10)

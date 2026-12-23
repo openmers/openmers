@@ -12,11 +12,12 @@ export function balanceAuditStatement(
   entry: AuditEntry,
   now: number,
   when: SQL,
-  ledger: { customerId: number; currency: string },
+  /** `coming`: the audit row is written before the entry of this amount. */
+  ledger: { customerId: number; currency: string; coming?: number },
 ): AtomicStatement {
   const values = auditValues(entry, now)
   const balance = sql`(SELECT coalesce(sum("amount"), 0) FROM "store_credit_entries"
-    WHERE "customer_id" = ${ledger.customerId} AND "currency" = ${ledger.currency})`
+    WHERE "customer_id" = ${ledger.customerId} AND "currency" = ${ledger.currency}) + ${ledger.coming ?? 0}`
   return guardedInsertStatement(
     auditLog,
     { ...values, after: sql`json_set(${JSON.stringify(values.after)}, '$.balance', ${balance})` },

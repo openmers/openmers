@@ -28,7 +28,12 @@ async function setup() {
   const shop = {
     platform: h.platform,
     now: NOW,
-    channel: { id: h.one<number>("SELECT channel_id FROM orders"), defaultLang: "en" },
+    channel: {
+      id: h.one<number>("SELECT channel_id FROM orders"),
+      defaultLang: "en",
+      defaultCurrency: "USD",
+      timezone: "UTC",
+    },
   }
   const say = (call: string, input: unknown, app: Partial<StoreAppCode> = {}) =>
     toBuyer({ key: "licences", draftId: 0, manifest: BOTH, ...app }, shop, call, input)
@@ -104,4 +109,28 @@ it("needs the manifest's word, and a draft only shows what it would say", async 
   })
   expect(h.one("SELECT count(*) FROM outbox")).toBe(before)
   expect(h.one("SELECT custom_fields FROM orders")).toBeNull()
+})
+
+it("gives store credit once for a key, within the reviewed daily limit", async () => {
+  const { h, say } = await setup()
+  const rights = { manifest: manifest({ credit: { dailyMax: 1000 } }) }
+  const customer = h.one<string>("SELECT public_id FROM customers")
+  const gift = { key: "g:1", customer, amount: 600, reason: { en: "Points" } }
+  await expect(say("credit.give", gift)).rejects.toThrow(/app\.json needs/)
+  const draft = await say("credit.give", gift, { ...rights, draftId: 3 })
+  expect(draft).toMatchObject({ given: false, draft: true })
+  expect(h.one("SELECT count(*) FROM store_credit_entries")).toBe(0)
+
+  await Promise.all([say("credit.give", gift, rights), say("credit.give", gift, rights)])
+  expect(h.one("SELECT sum(amount) FROM store_credit_entries")).toBe(600)
+  const audit = "SELECT after FROM audit_log WHERE action = 'customers:credit.adjust'"
+  expect(JSON.parse(h.one(audit))).toMatchObject({ amount: 600, balance: 600, app: "licences" })
+
+  const again = { ...gift, amount: 500 }
+  await expect(say("credit.give", again, rights)).rejects.toThrow("another gift")
+  const more = { ...again, key: "g:2" }
+  await expect(say("credit.give", more, rights)).rejects.toThrow("daily limit")
+  // the limit is per app
+  await say("credit.give", more, { ...rights, key: "birthday" })
+  expect(h.one("SELECT sum(amount) FROM store_credit_entries")).toBe(1100)
 })

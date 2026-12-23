@@ -23,6 +23,7 @@ export type FromFrame =
   | { type: "openmers:app:seen"; text: string }
   | { type: "openmers:app:size"; height: number }
   | { type: "openmers:app:open"; path: string }
+  | { type: "openmers:app:answer"; key: string; value: string }
 
 /** What came from the frame, or `null`: the app's own code can post anything. */
 export function fromFrame(data: unknown): FromFrame | null {
@@ -43,6 +44,11 @@ export function fromFrame(data: unknown): FromFrame | null {
   if (message.type === "openmers:app:open" && /^\/(?![/\\])/.test(String(message.path))) {
     return { type: "openmers:app:open", path: String(message.path).slice(0, 2000) }
   }
+  const { key, value } = message
+  if (message.type === "openmers:app:answer" && typeof key === "string") {
+    if (!/^[a-zA-Z][a-zA-Z0-9_-]{0,39}$/.test(key) || typeof value !== "string") return null
+    return { type: "openmers:app:answer", key, value: value.slice(0, 200) }
+  }
   const { id, run, input } = message
   if (message.type === "openmers:app:run" && typeof id === "number" && typeof run === "string") {
     return { type: "openmers:app:run", id, run, input }
@@ -58,6 +64,8 @@ export type AppFrameHost = {
   onSeen?(text: string): void
   onSize?(height: number): void
   onOpen?(path: string): void
+  /** The visitor picked something for one of the app's own checkout fields. */
+  onAnswer?(key: string, value: string): void
 }
 
 /** The outer side of the frame `iframe` (app-frame.html) holds. Answers how to stop listening. */
@@ -79,6 +87,8 @@ export function hostAppFrame(iframe: HTMLIFrameElement, host: AppFrameHost): () 
         return host.onSize?.(message.height)
       case "openmers:app:open":
         return host.onOpen?.(message.path)
+      case "openmers:app:answer":
+        return host.onAnswer?.(message.key, message.value)
       case "openmers:app:run": {
         const reply = { type: "openmers:app:result", id: message.id } as const
         try {
