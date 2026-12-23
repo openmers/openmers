@@ -8,6 +8,12 @@ export {
   PROMOTION_PAGE_DEFAULT,
   PROMOTION_PAGE_MAX,
 } from "./listPromotions"
+export {
+  createPromotionCodes,
+  listPromotionCodes,
+  PROMOTION_CODES_MAX,
+  type PromotionCodesPage,
+} from "./promotionCodes"
 export { setPromotionChannels } from "./setPromotionChannels"
 export {
   type CreatePromotionInput,

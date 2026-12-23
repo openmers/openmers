@@ -20,6 +20,7 @@ const promotion = (n: number) => ({
   perCustomerLimit: null,
   used: n === 2 ? 3 : 0,
   stackable: false,
+  combinesWith: null,
   applyToContract: false,
   createdAt: 0,
   updatedAt: 1_700_000_000_000,

@@ -1,9 +1,11 @@
 import { contract, RpcError } from "@openmers/contract"
 import {
   createPromotion,
+  createPromotionCodes,
   deletePromotion,
   duplicatePromotion,
   getPromotion,
+  listPromotionCodes,
   listPromotions,
   setPromotionChannels,
   updatePromotion,
@@ -19,6 +21,8 @@ const create = fromContract(contract.admin.promotions.create)
 const update = fromContract(contract.admin.promotions.update)
 const duplicate = fromContract(contract.admin.promotions.duplicate)
 const remove = fromContract(contract.admin.promotions.delete)
+const codes = fromContract(contract.admin.promotions.codes)
+const createCodes = fromContract(contract.admin.promotions.createCodes)
 const setChannels = fromContract(contract.admin.promotions.setChannels)
 
 /** Admin promotions (`/rpc/admin/promotions/*`): thin handlers over `core`, scoped to the current channel. */
@@ -68,6 +72,28 @@ export const promotionsRoutes = new Hono<RpcEnv>()
     const deleted = await deletePromotion(c.var.rpc.ctx, input)
     c.var.rpc.invalidateCommerce?.()
     return c.json({ ok: true as const, ...deleted }, 200)
+  })
+  .post("/codes", codes.guard, codes.input, async (c) => {
+    const input = c.req.valid("json")
+    await assertRecordAccess(
+      c.var.rpc,
+      contract.admin.promotions.codes,
+      "promotions",
+      input.publicId,
+    )
+    return c.json(await listPromotionCodes(c.var.rpc.ctx, input), 200)
+  })
+  .post("/createCodes", createCodes.guard, createCodes.input, async (c) => {
+    const input = c.req.valid("json")
+    await assertRecordAccess(
+      c.var.rpc,
+      contract.admin.promotions.createCodes,
+      "promotions",
+      input.publicId,
+    )
+    const created = await createPromotionCodes(c.var.rpc.ctx, input)
+    c.var.rpc.invalidateCommerce?.()
+    return c.json({ ok: true as const, ...created }, 200)
   })
   .post("/setChannels", setChannels.guard, setChannels.input, async (c) => {
     const input = c.req.valid("json")

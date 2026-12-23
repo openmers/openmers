@@ -30,6 +30,12 @@ export const promotions = sqliteTable(
     conditions: text("conditions", { mode: "json" }).$type<Rules>().notNull(),
     actions: text("actions", { mode: "json" }).$type<Rules>().notNull(),
     stackable: integer("stackable", { mode: "boolean" }).notNull(),
+    // kinds of discounts it goes together with ("product", "order", "shipping"); NULL = `stackable`
+    combinesWith: text("combines_with", { mode: "json" }).$type<
+      ("product" | "order" | "shipping")[]
+    >(),
+    // needs one of its `promotion_codes` (or `coupon_code`); stays set, so it never turns automatic
+    uniqueCodes: integer("unique_codes", { mode: "boolean" }).notNull().default(false),
     applyToContract: integer("apply_to_contract", { mode: "boolean" }).notNull().default(false),
     version: integer("version").notNull().default(0),
     createdAt: createdAt(),
@@ -51,6 +57,24 @@ export const promotions = sqliteTable(
   ],
 )
 
+// one-time codes of a promotion; a code is spent while a `promotion_usage` row names it
+export const promotionCodes = sqliteTable(
+  "promotion_codes",
+  {
+    id: integer("id").primaryKey(),
+    promotionId: integer("promotion_id")
+      .notNull()
+      .references(() => promotions.id),
+    // upper-case, as carts compare it
+    code: text("code").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("promotion_codes_code_uq").on(t.code),
+    index("promotion_codes_promotion_idx").on(t.promotionId, t.id),
+  ],
+)
+
 // written on reservation, deleted on release; no row for a 0 discount
 export const promotionUsage = sqliteTable(
   "promotion_usage",
@@ -66,6 +90,7 @@ export const promotionUsage = sqliteTable(
     reservationId: integer("reservation_id")
       .notNull()
       .references(() => checkoutReservations.id),
+    codeId: integer("code_id").references(() => promotionCodes.id),
     // filled at settlement
     orderId: integer("order_id").references(() => orders.id),
     createdAt: createdAt(),
@@ -73,6 +98,7 @@ export const promotionUsage = sqliteTable(
   (t) => [
     index("promotion_usage_customer_idx").on(t.promotionId, t.customerId),
     index("promotion_usage_email_idx").on(t.promotionId, t.email),
+    uniqueIndex("promotion_usage_code_uq").on(t.codeId).where(sql`${t.codeId} IS NOT NULL`),
     uniqueIndex("promotion_usage_reservation_uq").on(t.promotionId, t.reservationId),
   ],
 )

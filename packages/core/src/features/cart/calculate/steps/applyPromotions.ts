@@ -1,6 +1,7 @@
 import { type ApplyPromotionsResult, applyPromotions } from "../../../promotions"
 import type { CartData } from "../../queries/cartData"
 import type { CalcConfig, PricedLine } from "../types"
+import { toAddress } from "./quoteShipping"
 
 /**
  * Step 2 (05-sepet §2): condition -> action, discounts allocated to lines (`applyPromotions`).
@@ -34,6 +35,7 @@ export function promoteLines(
       customerId: data.cart.customerId,
       customerGroupIds: config.customerGroupIds ?? [],
       companyId: data.cart.companyId,
+      country: toAddress(data.cart.shippingAddress)?.country ?? null,
       couponCodes: data.cart.couponCodes,
       data: data.promoData,
     },

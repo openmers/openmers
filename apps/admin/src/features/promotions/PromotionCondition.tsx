@@ -1,0 +1,84 @@
+import { Container, Heading, Hint } from "@openmers/ui"
+import { ChoiceField } from "./ChoiceField"
+import { AUDIENCE, chooseRule, MINIMUM } from "./promotionKinds"
+import type { PromotionFormValues } from "./promotionsForm"
+import { CONDITION_DEFS, findDef } from "./promotionsRules"
+import { RuleFields } from "./RuleFields"
+
+const NONE = "none"
+
+export const audienceChoice = {
+  title: "Who can use it",
+  codes: AUDIENCE,
+  options: [
+    { value: NONE, label: "Everyone" },
+    { value: "customerGroup", label: "Customer groups" },
+    { value: "customers", label: "Specific customers" },
+    { value: "company", label: "Companies" },
+    { value: "firstOrder", label: "First order only" },
+  ],
+}
+export const minimumChoice = {
+  title: "Minimum purchase",
+  codes: MINIMUM,
+  options: [
+    { value: NONE, label: "No minimum" },
+    { value: "minAmount", label: "Minimum amount" },
+    { value: "containsProducts", label: "Minimum number of items" },
+  ],
+}
+
+/** One optional condition, chosen from a few; its own fields follow the choice. */
+export function PromotionCondition({
+  choice: { title, codes, options },
+  values,
+  disabled,
+  error,
+  onChange,
+}: {
+  choice: typeof audienceChoice
+  values: PromotionFormValues
+  disabled: boolean
+  error?: string
+  onChange: (values: PromotionFormValues) => void
+}) {
+  const rule = values.conditions.find(({ code }) => codes.includes(code))
+  const def = rule && findDef(CONDITION_DEFS, rule.code)
+  return (
+    <Container className="flex flex-col gap-3">
+      <Heading level="h2">{title}</Heading>
+      <ChoiceField
+        id={codes.join("-")}
+        label={title}
+        value={rule?.code ?? NONE}
+        options={options}
+        disabled={disabled}
+        onChange={(code) =>
+          onChange({
+            ...values,
+            conditions: chooseRule(values.conditions, codes, code === NONE ? null : code),
+          })
+        }
+      />
+      {rule && def ? (
+        <RuleFields
+          def={def}
+          rule={rule}
+          only={rule.code === "containsProducts" ? ["minQuantity"] : undefined}
+          disabled={disabled}
+          onChange={(next) =>
+            onChange({
+              ...values,
+              conditions: values.conditions.map((item) => (item.id === next.id ? next : item)),
+            })
+          }
+        />
+      ) : null}
+      {error ? (
+        <Hint variant="error" aria-live="polite">
+          {error}
+        </Hint>
+      ) : null}
+    </Container>
+  )
+}

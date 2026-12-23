@@ -69,6 +69,14 @@ const amountField: RuleFieldDef = {
   scale: "money",
 }
 
+/** The product filter under other argument names, e.g. `buyProductIds`. */
+const prefixed = (prefix: "buy" | "get", suffix: string): RuleFieldDef[] =>
+  productFilters.map((field) => ({
+    ...field,
+    name: `${prefix}${field.name.charAt(0).toUpperCase()}${field.name.slice(1)}`,
+    label: `${field.label} ${suffix}`,
+  }))
+
 export const CONDITION_DEFS: RuleDef[] = [
   {
     code: "minAmount",
@@ -105,6 +113,18 @@ export const CONDITION_DEFS: RuleDef[] = [
         kind: "records",
       },
     ],
+  },
+  {
+    code: "customers",
+    label: "Specific customers",
+    description: "The buyer is one of these customers.",
+    fields: [{ name: "customerIds", label: "Customers", kind: "records", record: "customer" }],
+  },
+  {
+    code: "shipsTo",
+    label: "Delivery country",
+    description: "The order is delivered to one of these countries.",
+    fields: [{ name: "countries", label: "Countries", kind: "records", record: "country" }],
   },
   {
     code: "personalized",
@@ -145,6 +165,30 @@ export const ACTION_DEFS: RuleDef[] = [
     code: "shippingPercent",
     label: "Percent off shipping",
     description: "Percent off the shipping fee.",
-    fields: [{ ...percentField }],
+    fields: [
+      { ...percentField },
+      {
+        ...amountField,
+        name: "maxFee",
+        label: "Only for shipping fees up to",
+        optional: true,
+      },
+    ],
+  },
+  {
+    code: "buyXGetY",
+    label: "Buy X get Y",
+    description:
+      "For every set of products bought, others get the discount. Fill in a quantity or an amount to buy, and a percentage or an amount off.",
+    fields: [
+      { name: "buyQuantity", label: "Quantity to buy", kind: "int", optional: true, min: 1 },
+      { ...amountField, name: "buyAmount", label: "Amount to spend", optional: true },
+      ...prefixed("buy", "to buy"),
+      { name: "getQuantity", label: "Quantity they get", kind: "int", min: 1 },
+      ...prefixed("get", "they get"),
+      { ...percentField, optional: true },
+      { ...amountField, label: "Amount off each", optional: true },
+      { name: "maxUses", label: "Most uses per order", kind: "int", optional: true, min: 1 },
+    ],
   },
 ]

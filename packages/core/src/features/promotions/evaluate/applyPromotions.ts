@@ -1,5 +1,5 @@
 import { byPriority } from "../registry/compilePromotions"
-import { CUSTOMER_PROMOTION_USES } from "../requires/collectRequirements"
+import { CUSTOMER_PROMOTION_USES, PROMOTION_CODES } from "../requires/collectRequirements"
 import type { Adjustment, CompiledPromotion, Discount, PromoCart, PromoLine } from "../types"
 
 export type PromotionResult = {
@@ -7,6 +7,8 @@ export type PromotionResult = {
   /** Conditions held but there is no discount > 0 anywhere: does not consume the counter (08 §3 "no effect"). */
   effective: boolean
   discount: number
+  /** The one-time code (`promotion_codes.id`) it was unlocked with; spent with the usage. */
+  codeId?: number
 }
 
 export type ApplyPromotionsResult = {
@@ -30,7 +32,8 @@ function isLive(p: CompiledPromotion, cart: PromoCart, now: number, coupons: Set
     cart.currency !== cart.defaultCurrency
   )
     return false
-  if (p.couponCode !== null && !coupons.has(p.couponCode.toUpperCase())) return false
+  const shared = p.couponCode !== null && coupons.has(p.couponCode.toUpperCase())
+  if ((p.couponCode !== null || p.uniqueCodes) && !shared && !codeOf(p, cart)) return false
   // for display; correctness comes from the conditional increment at reservation
   if (p.usageLimit !== null && p.used >= p.usageLimit) return false
   // Unknown buyer: no counts, the reserve guard decides.
@@ -39,12 +42,17 @@ function isLive(p: CompiledPromotion, cart: PromoCart, now: number, coupons: Set
   return true
 }
 
+/** The unspent one-time code of this promotion in the cart. */
+const codeOf = (p: CompiledPromotion, cart: PromoCart): number | undefined =>
+  (cart.data[PROMOTION_CODES] as Record<number, number> | undefined)?.[p.id]
+
 /**
  * Applies promotions to the cart (08-promosyon §2, pure). Date/channel/coupon filter, priority order
  * (higher first), actions if all conditions are true. Actions work on the amount **remaining** from
  * earlier promotions (overlapping discounts never push a line negative). A `contract`-priced line
- * is invisible to a promotion without `applyToContract`. If a non-`stackable` promotion is effective
- * the rest are skipped; an ineffective (0 discount) promotion neither cuts off nor consumes the counter.
+ * is invisible to a promotion without `applyToContract`. A promotion that does not go together with an
+ * effective earlier one is skipped; an ineffective (0 discount) one neither blocks others nor consumes
+ * the counter.
  */
 export function applyPromotions(input: {
   promotions: readonly CompiledPromotion[]
@@ -63,7 +71,9 @@ export function applyPromotions(input: {
   }
   const live = input.promotions.filter((p) => isLive(p, cart, now, coupons)).sort(byPriority)
 
+  const applied: CompiledPromotion[] = []
   for (const promo of live) {
+    if (!applied.every((earlier) => goTogether(earlier, promo))) continue
     const lines = cart.lines.filter((l) => l.priceType !== "contract" || promo.applyToContract)
     // Original line amounts, not what earlier promotions left: a stacked minAmount still sees the full cart.
     const subtotal = lines.reduce((n, l) => n + l.amount, 0)
@@ -85,20 +95,33 @@ export function applyPromotions(input: {
         shipping,
       }
       for (const d of action(state)) {
-        const applied = applyDiscount(d, take, () => {
+        const given = applyDiscount(d, take, () => {
           const amount = Math.max(0, Math.min(shipping, d.amount))
           shipping -= amount
           out.shippingDiscount += amount
           return amount
         })
-        if (applied.amount > 0) out.adjustments.push({ ...applied, promotionId: promo.id })
-        discount += applied.amount
+        if (given.amount > 0) out.adjustments.push({ ...given, promotionId: promo.id })
+        discount += given.amount
       }
     }
-    out.results.push({ promotionId: promo.id, effective: discount > 0, discount })
-    if (discount > 0 && !promo.stackable) break
+    // the shared code is not spent, so it goes first
+    const shared = promo.couponCode !== null && coupons.has(promo.couponCode.toUpperCase())
+    const codeId = shared ? undefined : codeOf(promo, cart)
+    const result = { promotionId: promo.id, effective: discount > 0, discount }
+    out.results.push(codeId ? { ...result, codeId } : result)
+    if (discount > 0) applied.push(promo)
   }
   return out
+}
+
+/** With `combinesWith` both have to name the other's kind; without it the earlier one's `stackable` decides. */
+function goTogether(earlier: CompiledPromotion, later: CompiledPromotion): boolean {
+  const names = (one: CompiledPromotion, other: CompiledPromotion, otherwise: boolean) =>
+    one.combinesWith === null
+      ? otherwise
+      : other.classes.every((kind) => one.combinesWith?.includes(kind))
+  return names(earlier, later, earlier.stackable) && names(later, earlier, true)
 }
 
 function applyDiscount(

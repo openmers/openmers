@@ -99,6 +99,8 @@ describe("migrations", () => {
       "0081_field-definitions.sql",
       "0082_record-fields.sql",
       "0083_content-types.sql",
+      "0084_promotion-combinations.sql",
+      "0085_promotion-codes.sql",
     ])
   })
 
@@ -176,6 +178,8 @@ describe("migrations", () => {
         "0081_field-definitions.sql",
         "0082_record-fields.sql",
         "0083_content-types.sql",
+        "0084_promotion-combinations.sql",
+        "0085_promotion-codes.sql",
       ])
       const pairs = (table: string) =>
         old.prepare(`SELECT channel_id FROM ${table} ORDER BY channel_id`).pluck().all()

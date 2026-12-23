@@ -43,6 +43,47 @@ describeOnTargets("promotion admin", (getDb) => {
     expect(count(getDb(), "promotions")).toBe(0)
   })
 
+  it("names customers and the bought and got products by public id too", async () => {
+    const s = await promoHarness(getDb())
+    const db = getDb()
+    db.exec(`INSERT INTO products (id, public_id, created_at, updated_at) VALUES (41, 'prd_a', 0, 0), (42, 'prd_b', 0, 0);
+      INSERT INTO customers (id, public_id, email, email_normalized, source, created_at, updated_at)
+      VALUES (43, 'cus_a', 'a@example.com', 'a@example.com', 'checkout', 0, 0);`)
+    const rules = {
+      conditions: [{ code: "customers", args: { customerIds: ["cus_a"] } }],
+      actions: [
+        {
+          code: "buyXGetY",
+          args: {
+            buyProductIds: ["prd_a"],
+            buyQuantity: 2,
+            getProductIds: ["prd_b"],
+            getQuantity: 1,
+            bp: 10_000,
+          },
+        },
+      ],
+    }
+    const { publicId } = await createPromotion(s.ctx, {
+      name: "x",
+      ...rules,
+      combinesWith: ["shipping"],
+    })
+    const row = db.prepare("SELECT conditions, actions FROM promotions").get() as {
+      conditions: string
+      actions: string
+    }
+    expect(JSON.parse(row.conditions)[0].args).toEqual({ customerIds: [43] })
+    expect(JSON.parse(row.actions)[0].args).toMatchObject({
+      buyProductIds: [41],
+      getProductIds: [42],
+    })
+    expect(await getPromotion(s.ctx, publicId)).toMatchObject({
+      ...rules,
+      combinesWith: ["shipping"],
+    })
+  })
+
   it("names products by public id outside and stores the row id the cart compares", async () => {
     const s = await promoHarness(getDb())
     const db = getDb()

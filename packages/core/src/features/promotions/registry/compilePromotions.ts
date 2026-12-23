@@ -1,7 +1,7 @@
 import type { promotions } from "@openmers/db"
 import { BUILT_IN_ACTIONS } from "../operations/actions"
 import { BUILT_IN_CONDITIONS } from "../operations/conditions"
-import type { ActionDef, CompiledPromotion, ConditionDef } from "../types"
+import type { ActionDef, CompiledPromotion, ConditionDef, DiscountClass } from "../types"
 
 export type PromotionRow = typeof promotions.$inferSelect
 export type PromotionChannelLink = { promotionId: number; channelId: number }
@@ -63,10 +63,13 @@ export function compilePromotions(
         startsAt: row.startsAt,
         endsAt: row.endsAt,
         couponCode: row.couponCode,
+        uniqueCodes: row.uniqueCodes,
         usageLimit: row.usageLimit,
         perCustomerLimit: row.perCustomerLimit,
         used: row.used,
         stackable: row.stackable,
+        classes: discountClasses(row.actions),
+        combinesWith: row.combinesWith,
         applyToContract: row.applyToContract,
         channelIds: channelsOf.get(row.id) ?? new Set(),
         conditions: conds.map(
@@ -79,7 +82,13 @@ export function compilePromotions(
             (state) =>
               def.run(args, state),
         ),
-        fixedAmount: [...conds, ...acts].some(({ def }) => def.fixedAmount === true),
+        fixedAmount:
+          conds.some(({ def }) => def.fixedAmount === true) ||
+          acts.some(({ def, args }) =>
+            typeof def.fixedAmount === "function"
+              ? def.fixedAmount(args)
+              : def.fixedAmount === true,
+          ),
         requires: [...new Set(conds.flatMap(({ def }) => def.requires ?? []))],
       }
     } catch (error) {
@@ -94,6 +103,19 @@ export function compilePromotions(
   }
   for (const list of byChannel.values()) list.sort(byPriority)
   return { byChannel, invalid }
+}
+
+const LINE_FILTERS = ["productIds", "variantIds", "collectionIds"]
+
+/** Products, order or shipping; a percentage off every product is a discount on the order. */
+export function discountClasses(actions: readonly Rule[]): DiscountClass[] {
+  const classOf = ({ code, args }: Rule): DiscountClass => {
+    if (code === "shippingPercent") return "shipping"
+    if (code === "orderAmount") return "order"
+    const whole = code === "linePercent" && !LINE_FILTERS.some((name) => args?.[name])
+    return whole ? "order" : "product"
+  }
+  return [...new Set(actions.map(classOf))]
 }
 
 export function byPriority(a: CompiledPromotion, b: CompiledPromotion): number {

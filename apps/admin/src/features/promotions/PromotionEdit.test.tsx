@@ -21,12 +21,14 @@ const promotion = (version = 3) => ({
   enabled: true,
   priority: 5,
   couponCode: "SUMMER",
+  uniqueCodes: false,
   usageLimit: null,
   perCustomerLimit: null,
   used: 0,
   conditions: [],
   actions: [{ code: "shippingPercent", args: { bp: 1000 } }],
   stackable: false,
+  combinesWith: null,
   applyToContract: false,
   channelIds: ["chn_main"],
   createdAt: 0,
@@ -48,16 +50,18 @@ const WRITE = ["promotions:read", "promotions:write", "channels:read"]
 
 function openCreate(handlers: Record<string, (input: unknown) => unknown>) {
   const api = mockApi({
+    "admin.promotions.codes": () => ({ items: [], total: 0, used: 0, nextCursor: null }),
     "admin.me": me(WRITE),
     "admin.channels.list": channels,
     ...handlers,
   })
-  renderApp("/promotions/new?embedded=1")
+  renderApp("/promotions/new?embedded=1&kind=custom")
   return { api, user: userEvent.setup() }
 }
 
 function openEdit(permissions: string[], handlers: Record<string, (input: unknown) => unknown>) {
   const api = mockApi({
+    "admin.promotions.codes": () => ({ items: [], total: 0, used: 0, nextCursor: null }),
     "admin.me": me(permissions),
     "admin.channels.list": channels,
     ...handlers,
@@ -215,6 +219,7 @@ describe("promotionsForm priority", () => {
       perCustomerLimit: "",
       enabled: false,
       stackable: false,
+      combinesWith: null,
       applyToContract: false,
       conditions: [],
       actions: [],

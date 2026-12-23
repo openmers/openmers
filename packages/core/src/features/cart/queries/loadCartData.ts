@@ -128,6 +128,8 @@ export async function loadCartData(
   const requirements = collectRequirements(p, input.promotions ?? [], {
     customerId: cart.customerId,
     email: cart.email,
+    cartId: cart.id,
+    couponCodes: cart.couponCodes,
   })
   if (lines.length === 0 && requirements.queries.length === 0) {
     return {

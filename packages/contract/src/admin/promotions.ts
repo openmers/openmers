@@ -2,6 +2,7 @@ import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
 import { cursorInputSchema, pageSchema } from "../shared/pagination"
+import { adminPromotionsCodes, adminPromotionsCreateCodes } from "./promotionCodes"
 
 // Admin promotions surface (roadmap stage 2, 14.11): full write + list/get CRUD and per-channel
 // assignment. Condition/action codes are validated against the operation registries in `core`.
@@ -10,8 +11,8 @@ const publicIdSchema = z.string().min(1).max(64)
 const timestamp = z.number().int().min(0).nullish()
 /** The codes and arguments of the registries in `core`, for callers that cannot see the admin form. */
 const RULES =
-  "Condition codes: minAmount {amount}, containsProducts {productIds?, variantIds?, collectionIds?, minQuantity?}, customerGroup {groupIds}, company {companyIds}, personalized {required}, firstOrder {}. " +
-  "Action codes: linePercent {bp, productIds?, variantIds?, collectionIds?} (percent off products, all when none is named), lineAmount {amount, productIds?, variantIds?, collectionIds?} (off each unit), orderAmount {amount}, shippingPercent {bp}. " +
+  "Condition codes: minAmount {amount}, containsProducts {productIds?, variantIds?, collectionIds?, minQuantity?}, customerGroup {groupIds}, company {companyIds}, personalized {required}, firstOrder {}, customers {customerIds}, shipsTo {countries: two-letter codes}. " +
+  "Action codes: linePercent {bp, productIds?, variantIds?, collectionIds?} (percent off products, all when none is named), lineAmount {amount, productIds?, variantIds?, collectionIds?} (off each unit), orderAmount {amount}, shippingPercent {bp, maxFee?} (bp 10000 = free shipping; not when it costs more than maxFee), buyXGetY {buyQuantity | buyAmount, buyProductIds?, buyVariantIds?, buyCollectionIds?, getQuantity, getProductIds?, getVariantIds?, getCollectionIds?, bp | amount, maxUses?} (bp 10000 = free; amount off each unit got; maxUses per order). " +
   "bp is basis points (10% = 1000); amount is in minor units."
 const ruleSchema = z.object({
   code: z.string().trim().min(1).max(100).describe(RULES),
@@ -19,7 +20,7 @@ const ruleSchema = z.object({
     .record(z.string(), z.unknown())
     .optional()
     .describe(
-      "Rule arguments. productIds, variantIds, collectionIds, groupIds and companyIds are lists of public ids.",
+      "Rule arguments. productIds, variantIds, collectionIds, groupIds, companyIds, customerIds and the buy…/get… ones are lists of public ids.",
     ),
 })
 
@@ -35,6 +36,13 @@ const promotionPatchSchema = z.object({
   conditions: z.array(ruleSchema).max(50).optional(),
   actions: z.array(ruleSchema).max(50).optional(),
   stackable: z.boolean().optional(),
+  combinesWith: z
+    .array(z.enum(["product", "order", "shipping"]))
+    .max(3)
+    .nullish()
+    .describe(
+      "Kinds of discounts it goes together with; both promotions have to allow it. Null: `stackable` decides.",
+    ),
   applyToContract: z.boolean().optional(),
 })
 
@@ -65,10 +73,13 @@ const promotionBaseSchema = z.object({
   enabled: z.boolean(),
   priority: z.number().int(),
   couponCode: z.string().nullable(),
+  /** Has one-time codes; without a code it does not apply. */
+  uniqueCodes: z.boolean(),
   usageLimit: z.number().int().nullable(),
   perCustomerLimit: z.number().int().nullable(),
   used: z.number().int(),
   stackable: z.boolean(),
+  combinesWith: z.array(z.enum(["product", "order", "shipping"])).nullable(),
   applyToContract: z.boolean(),
   createdAt: z.number().int(),
   updatedAt: z.number().int(),
@@ -168,4 +179,6 @@ export const adminPromotions = {
   duplicate: adminPromotionsDuplicate,
   delete: adminPromotionsDelete,
   setChannels: adminPromotionsSetChannels,
+  codes: adminPromotionsCodes,
+  createCodes: adminPromotionsCreateCodes,
 }

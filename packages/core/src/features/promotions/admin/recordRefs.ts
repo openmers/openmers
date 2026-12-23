@@ -10,6 +10,13 @@ const TABLES = {
   collectionIds: "collections",
   groupIds: "customer_groups",
   companyIds: "companies",
+  customerIds: "customers",
+  buyProductIds: "products",
+  buyVariantIds: "product_variants",
+  buyCollectionIds: "collections",
+  getProductIds: "products",
+  getVariantIds: "product_variants",
+  getCollectionIds: "collections",
 } as const
 type RefArg = keyof typeof TABLES
 const REF_ARGS = Object.keys(TABLES) as RefArg[]

@@ -3,7 +3,7 @@ import { type AtomicStatement, sqlStatement } from "../../../platform"
 
 export type UsageInput = {
   /** `applyPromotions` results; only `effective` ones consume the counter. */
-  results: readonly { promotionId: number; effective: boolean }[]
+  results: readonly { promotionId: number; effective: boolean; codeId?: number }[]
   /** The reservation written in the same `atomic()`: its id or a subquery yielding the id. */
   reservationId: number | SQL
   /** Counted together with `email`; with neither, a per-customer-limited promotion fails the guard. */
@@ -27,6 +27,22 @@ function assertId(value: number, what: string): void {
     throw new Error(`${what} must be a positive integer`)
 }
 
+/** One-time codes of the effective promotions, as `[promotion id, code id]` pairs. */
+function spentCodes(results: UsageInput["results"]) {
+  const pairs = results.flatMap((r) => (r.effective && r.codeId ? [[r.promotionId, r.codeId]] : []))
+  if (pairs.length === 0) return { idFor: () => sql`NULL`, taken: sql`0 = 1` }
+  const list = sql`json_each(${JSON.stringify(pairs)})`
+  const codeId = sql`json_extract("value", '$[1]')`
+  return {
+    /** The code of the promotion in row `alias`; none when another order already holds it. */
+    idFor: (alias: string) => sql`(SELECT ${codeId} FROM ${list}
+      WHERE json_extract("value", '$[0]') = ${sql.raw(alias)}."id"
+        AND NOT EXISTS (SELECT 1 FROM "promotion_usage" h WHERE h."code_id" = ${codeId}))`,
+    taken: sql`EXISTS (SELECT 1 FROM "promotion_usage" h
+      WHERE h."code_id" IN (SELECT ${codeId} FROM ${list}))`,
+  }
+}
+
 /**
  * Usage statements for the reservation `atomic()` (08-promosyon §3, 02-ticaret `promotion_usage`).
  * **All or nothing, without throwing** (same pattern as stock reservation): `G` combines the condition of all
@@ -41,6 +57,8 @@ function assertId(value: number, what: string): void {
  * Per-customer limit: `count(promotion_usage WHERE customer_id OR email) < per_customer_limit`, inside the same
  * `G` (02-ticaret decision). Counted rows are open reservations + those turned into orders;
  * a released reservation's row is deleted, so it is not counted.
+ *
+ * One-time code: spent while a usage row names it, so a release or a cancel frees it by itself.
  */
 export function buildUsageStatements(input: UsageInput): UsageStatements {
   const ids = [...new Set(input.results.filter((r) => r.effective).map((r) => r.promotionId))]
@@ -67,6 +85,7 @@ export function buildUsageStatements(input: UsageInput): UsageStatements {
       : sql`(g."per_customer_limit" IS NULL OR (SELECT count(*) FROM "promotion_usage" u
           WHERE u."promotion_id" = g."id" AND (u."customer_id" = ${customer} OR u."email" = ${email}))
           < g."per_customer_limit")`
+  const codes = spentCodes(input.results)
   // The id list travels as one JSON parameter and is expanded with `json_each`, so the guard and both
   // statements stay far below D1's 100-bound-parameter limit even with many effective promotions.
   const guard = sql`EXISTS (SELECT 1 FROM "checkout_reservations" r
@@ -74,11 +93,12 @@ export function buildUsageStatements(input: UsageInput): UsageStatements {
     AND (SELECT count(*) FROM "promotions" g WHERE g."id" IN ${idSet} AND g."enabled" = 1
       AND (g."starts_at" IS NULL OR g."starts_at" <= ${input.now})
       AND (g."ends_at" IS NULL OR g."ends_at" > ${input.now})
-      AND (g."usage_limit" IS NULL OR g."used" < g."usage_limit") AND ${perCustomer}) = ${ids.length}`
+      AND (g."usage_limit" IS NULL OR g."used" < g."usage_limit") AND ${perCustomer}) = ${ids.length}
+    AND NOT ${codes.taken}`
 
   const insert = sqlStatement(sql`INSERT INTO "promotion_usage"
-      ("promotion_id", "customer_id", "email", "reservation_id", "created_at")
-      SELECT src."id", ${customer}, ${email}, ${res}, ${input.now} FROM "promotions" src
+      ("promotion_id", "customer_id", "email", "reservation_id", "code_id", "created_at")
+      SELECT src."id", ${customer}, ${email}, ${res}, ${codes.idFor("src")}, ${input.now} FROM "promotions" src
       WHERE src."id" IN ${idSet} AND ${guard}`)
   const update = sqlStatement(sql`UPDATE "promotions" SET "used" = "used" + 1
       WHERE "id" IN ${idSet} AND EXISTS (SELECT 1 FROM "promotion_usage" u
@@ -122,19 +142,20 @@ export function buildLateUsageStatements(input: LateUsageInput): LateUsage {
   const res = input.reservationId
   const customer = input.customerId
   const email = sql`(SELECT "email_normalized" FROM "customers" WHERE "id" = ${customer})`
+  const codes = spentCodes(input.results)
   const missing = (alias: string) => sql`NOT EXISTS (SELECT 1 FROM "promotion_usage" u
     WHERE u."promotion_id" = ${sql.raw(alias)}."id" AND u."reservation_id" = ${res})`
   const exceeded = sql`EXISTS (SELECT 1 FROM "promotions" g WHERE g."id" IN ${idSet}
     AND ${missing("g")} AND ((g."usage_limit" IS NOT NULL AND g."used" >= g."usage_limit")
       OR (g."per_customer_limit" IS NOT NULL AND (SELECT count(*) FROM "promotion_usage" u
         WHERE u."promotion_id" = g."id" AND (u."customer_id" = ${customer} OR u."email" = ${email}))
-        >= g."per_customer_limit")))`
+        >= g."per_customer_limit") OR ${codes.taken}))`
   // The counter goes first: both statements read the same "no row yet" state.
   const update = sqlStatement(sql`UPDATE "promotions" SET "used" = "used" + 1
     WHERE "id" IN ${idSet} AND ${missing('"promotions"')} AND ${input.when}`)
   const insert = sqlStatement(sql`INSERT INTO "promotion_usage"
-      ("promotion_id", "customer_id", "email", "reservation_id", "order_id", "created_at")
-      SELECT src."id", ${customer}, ${email}, ${res}, ${input.orderId}, ${input.now}
+      ("promotion_id", "customer_id", "email", "reservation_id", "order_id", "code_id", "created_at")
+      SELECT src."id", ${customer}, ${email}, ${res}, ${input.orderId}, ${codes.idFor("src")}, ${input.now}
       FROM "promotions" src WHERE src."id" IN ${idSet} AND ${missing("src")} AND ${input.when}`)
   return { statements: [update, insert], exceeded }
 }

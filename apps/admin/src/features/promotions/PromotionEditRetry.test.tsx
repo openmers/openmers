@@ -19,12 +19,14 @@ const promotion = {
   enabled: true,
   priority: 5,
   couponCode: null,
+  uniqueCodes: false,
   usageLimit: null,
   perCustomerLimit: null,
   used: 0,
   conditions: [],
   actions: [{ code: "shippingPercent", args: { bp: 1000 } }],
   stackable: false,
+  combinesWith: null,
   applyToContract: false,
   channelIds: ["chn_main"],
   createdAt: 0,
@@ -42,6 +44,7 @@ const channel = (id: string, code: string) => ({
 it("retries with the version the committed update returned after setChannels failed", async () => {
   let channelCalls = 0
   const api = mockApi({
+    "admin.promotions.codes": () => ({ items: [], total: 0, used: 0, nextCursor: null }),
     "admin.me": me(["promotions:read", "promotions:write", "channels:read"]),
     "admin.channels.list": () => [channel("chn_main", "main"), channel("chn_other", "other")],
     "admin.promotions.get": () => promotion,

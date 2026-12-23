@@ -1,4 +1,10 @@
-import { orderAdjustments, promotionChannels, promotions, promotionUsage } from "@openmers/db"
+import {
+  orderAdjustments,
+  promotionChannels,
+  promotionCodes,
+  promotions,
+  promotionUsage,
+} from "@openmers/db"
 import { and, eq, sql } from "drizzle-orm"
 import { type AtomicStatement, affected, type Db } from "../../../platform"
 import { auditStatement } from "../../audit"
@@ -72,6 +78,10 @@ export async function deletePromotion(
     p.db
       .delete(promotionChannels)
       .where(sql`${promotionChannels.promotionId} = ${promotionId} AND ${guard}`)
+      .toSQL(),
+    p.db
+      .delete(promotionCodes)
+      .where(sql`${promotionCodes.promotionId} = ${promotionId} AND ${guard}`)
       .toSQL(),
     p.db
       .delete(promotions)

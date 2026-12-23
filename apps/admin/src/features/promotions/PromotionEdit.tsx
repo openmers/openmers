@@ -7,8 +7,10 @@ import { usePermissions } from "../../lib/permissions"
 import { PageContainer } from "../shell/PageContainer"
 import { usePageTitle } from "../shell/usePageTitle"
 import { DuplicatePromotionButton } from "./DuplicatePromotionButton"
+import { PromotionCodes } from "./PromotionCodes"
 import { PromotionDelete } from "./PromotionDelete"
 import { PromotionForm } from "./PromotionForm"
+import { kindErrors, kindOf } from "./promotionKinds"
 import {
   buildUpdate,
   type FieldErrors,
@@ -36,7 +38,11 @@ function EditForm({ promotion }: { promotion: PromotionDetail }) {
   const [base, setBase] = useState(promotion)
   usePageTitle(promotion.name)
   const [values, setValues] = useState<PromotionFormValues>(() => toValues(promotion))
+  // fixed while editing: an emptied field must not switch the form
+  const [kind, setKind] = useState(() => kindOf(values))
   const [errors, setErrors] = useState<FieldErrors>({})
+  /** Counts reloads, so the form starts again from the fresh values. */
+  const [loads, setLoads] = useState(0)
   const [conflict, setConflict] = useState(false)
   const canReadChannels = can("channels:read")
   const channels = useQuery({
@@ -79,12 +85,15 @@ function EditForm({ promotion }: { promotion: PromotionDetail }) {
     const fresh = await rpc.admin.promotions.get({ publicId: promotion.publicId })
     setBase(fresh)
     setValues(toValues(fresh))
+    setKind(kindOf(toValues(fresh)))
+    setLoads((count) => count + 1)
     setErrors({})
     setConflict(false)
   }
 
   function submit() {
     const { input, errors: found } = buildUpdate(base, values)
+    Object.assign(found, kindErrors(kind, values))
     setErrors(found)
     if (Object.keys(found).length > 0) return
     const channelOptions = canReadChannels ? channels.data : undefined
@@ -100,6 +109,11 @@ function EditForm({ promotion }: { promotion: PromotionDetail }) {
         <Heading level="h1">{promotion.name}</Heading>
         {canSave ? (
           <div className="flex items-center gap-2">
+            {kind === "custom" ? null : (
+              <Button size="small" variant="secondary" onClick={() => setKind("custom")}>
+                Edit as rules
+              </Button>
+            )}
             <DuplicatePromotionButton publicId={promotion.publicId} />
             <PromotionDelete publicId={promotion.publicId} />
           </div>
@@ -117,7 +131,11 @@ function EditForm({ promotion }: { promotion: PromotionDetail }) {
         </Container>
       ) : null}
       <PromotionForm
+        key={`${kind}-${loads}`}
         mode="edit"
+        kind={kind}
+        used={promotion.used}
+        uniqueCodes={promotion.uniqueCodes}
         values={values}
         errors={errors}
         canSave={canSave}
@@ -126,6 +144,7 @@ function EditForm({ promotion }: { promotion: PromotionDetail }) {
         onSubmit={submit}
         channels={channelOptions}
       />
+      <PromotionCodes publicId={promotion.publicId} canSave={canSave} />
     </PageContainer>
   )
 }

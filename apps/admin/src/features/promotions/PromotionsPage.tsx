@@ -25,6 +25,7 @@ import { formatDate } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
 import { useCursorPages } from "../../lib/useCursorPages"
 import { useRowLink } from "../../lib/useRowLink"
+import { useCsvExport } from "../reports/useCsvExport"
 import { PromotionChannelsCell } from "./PromotionChannelsCell"
 import type { PromotionListItem } from "./promotionsForm"
 
@@ -37,7 +38,8 @@ const columns = [
   column.accessor("name", { header: "Name" }),
   column.accessor("couponCode", {
     header: "Coupon code",
-    cell: ({ row }) => row.original.couponCode ?? "—",
+    cell: ({ row }) =>
+      row.original.couponCode ?? (row.original.uniqueCodes ? "One-time codes" : "—"),
   }),
   column.accessor("enabled", {
     header: "Enabled",
@@ -74,6 +76,7 @@ export function PromotionsPage() {
     params: { promotionId: row.publicId },
   }))
   const { can } = usePermissions()
+  const exportCsv = useCsvExport()
   const [enabled, setEnabled] = useState<boolean | undefined>()
   const [q, setQ] = useState("")
   const query = useQuery({
@@ -128,6 +131,16 @@ export function PromotionsPage() {
             <SelectItem value="false">Disabled</SelectItem>
           </SelectContent>
         </Select>
+        {can("reports:read") ? (
+          <Button
+            size="small"
+            variant="secondary"
+            isLoading={exportCsv.isPending}
+            onClick={() => exportCsv.mutate({ kind: "promotions" })}
+          >
+            Export CSV
+          </Button>
+        ) : null}
         {can("promotions:write") ? (
           <Button
             size="small"

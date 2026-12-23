@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query"
 import { RpcError, rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { channelHeaders } from "../../lib/channel"
+import { saveBlob } from "../../lib/downloadCsv"
 
 export type CsvExportKind =
   | "orders"
@@ -12,6 +13,7 @@ export type CsvExportKind =
   | "products"
   | "low_stock"
   | "top_customers"
+  | "promotions"
 
 export type CsvExportInput = { kind: CsvExportKind; from?: string; to?: string }
 
@@ -20,17 +22,6 @@ const baseUrl = import.meta.env.VITE_API_BASE ?? "/rpc"
 function filenameOf(header: string | null, fallback: string): string {
   const match = header ? /filename="?([^";]+)"?/i.exec(header) : null
   return match?.[1] ?? fallback
-}
-
-function saveBlob(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob)
-  const anchor = document.createElement("a")
-  anchor.href = url
-  anchor.download = filename
-  document.body.append(anchor)
-  anchor.click()
-  anchor.remove()
-  URL.revokeObjectURL(url)
 }
 
 async function failureOf(res: Response): Promise<RpcError> {

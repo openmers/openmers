@@ -1,6 +1,7 @@
 import type { Ctx } from "../../../ctx"
 import { DomainError, registerDomainStatus } from "../../../errors"
 import type { AuditActor } from "../../audit"
+import type { DiscountClass } from "../types"
 
 /** Expected promotion admin errors are typed, not values. */
 export type PromotionAdminErrorCode = "INVALID_INPUT" | "NOT_FOUND" | "CONFLICT"
@@ -39,6 +40,7 @@ export type PromotionPatch = {
   conditions?: readonly PromotionRuleInput[]
   actions?: readonly PromotionRuleInput[]
   stackable?: boolean
+  combinesWith?: DiscountClass[] | null
   applyToContract?: boolean
 }
 
@@ -73,12 +75,15 @@ export type PromotionDetail = {
   enabled: boolean
   priority: number
   couponCode: string | null
+  /** Has one-time codes (`listPromotionCodes`); without a code it does not apply. */
+  uniqueCodes: boolean
   usageLimit: number | null
   perCustomerLimit: number | null
   used: number
   conditions: PromotionRule[]
   actions: PromotionRule[]
   stackable: boolean
+  combinesWith: DiscountClass[] | null
   applyToContract: boolean
   channelIds: string[]
   createdAt: number

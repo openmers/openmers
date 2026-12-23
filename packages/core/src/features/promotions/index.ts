@@ -8,6 +8,7 @@ export { BUILT_IN_ACTIONS } from "./operations/actions"
 export { BUILT_IN_CONDITIONS } from "./operations/conditions"
 export { CUSTOMER_ORDER_COUNT } from "./operations/conditions/firstOrder"
 export { loadPromotions } from "./queries/loadPromotions"
+export { promotionOfCode } from "./queries/promotionCodes"
 export {
   type CompiledPromotions,
   compilePromotions,

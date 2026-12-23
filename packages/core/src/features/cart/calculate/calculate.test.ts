@@ -85,6 +85,17 @@ describe("calculate", () => {
     expect(noFallback.shipping).toMatchObject({ methodId: null, amount: 0 })
   })
 
+  it("tells promotions which country the cart ships to", () => {
+    const toGermany: CompiledPromotion = {
+      ...tenPercent(),
+      conditions: [(view) => view.cart.country === "DE"],
+    }
+    const d = data([line(1)])
+    expect(calculate(d, config([toGermany])).discount).toBeGreaterThan(0)
+    d.cart.shippingAddress = null
+    expect(calculate(d, config([toGermany])).discount).toBe(0)
+  })
+
   it("throws INVALID_INPUT when a line amount leaves the safe integer range", () => {
     const huge = data([line(1, { quantity: Number.MAX_SAFE_INTEGER })])
     try {

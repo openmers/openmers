@@ -4,6 +4,7 @@ import { count, promoHarness, promotionId, seedUsage } from "./__testing__/harne
 import { createPromotion } from "./createPromotion"
 import { deletePromotion } from "./deletePromotion"
 import { getPromotion } from "./getPromotion"
+import { createPromotionCodes } from "./promotionCodes"
 
 describeOnTargets("promotion delete", (getDb) => {
   it("refuses a promotion with usage rows (disable it instead) and keeps it", async () => {
@@ -21,9 +22,11 @@ describeOnTargets("promotion delete", (getDb) => {
   it("deletes an unused promotion and its channel links", async () => {
     const s = await promoHarness(getDb())
     const created = await createPromotion(s.ctx, { name: "Unused" })
+    await createPromotionCodes(s.ctx, { publicId: created.publicId, count: 2 })
     await deletePromotion(s.ctx, { publicId: created.publicId })
     expect(await getPromotion(s.ctx, created.publicId)).toBeNull()
     expect(count(getDb(), "promotion_channels")).toBe(0)
+    expect(count(getDb(), "promotion_codes")).toBe(0)
   })
 
   it("returns NOT_FOUND for an unknown promotion", async () => {

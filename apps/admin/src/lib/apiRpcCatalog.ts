@@ -138,5 +138,7 @@ export const catalogRpc = {
     duplicate: procedure(["admin", "promotions", "duplicate"], promotions.duplicate),
     delete: procedure(["admin", "promotions", "delete"], promotions.delete),
     setChannels: procedure(["admin", "promotions", "setChannels"], promotions.setChannels),
+    codes: procedure(["admin", "promotions", "codes"], promotions.codes),
+    createCodes: procedure(["admin", "promotions", "createCodes"], promotions.createCodes),
   },
 }

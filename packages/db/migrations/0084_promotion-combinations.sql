@@ -1,0 +1,1 @@
+ALTER TABLE `promotions` ADD `combines_with` text;

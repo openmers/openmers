@@ -2,6 +2,8 @@
 // source and are written as decimal major units using the currency's fraction digits. Every cell is
 // guarded against spreadsheet formula injection (a leading `=`, `+`, `-`, `@`, tab or CR).
 
+import { csvCell } from "../../lib/downloadCsv"
+
 export type TaxSummaryRateRow = {
   rateBp: number
   salesBase: number
@@ -11,8 +13,6 @@ export type TaxSummaryRateRow = {
 }
 
 export type TaxSummaryCurrencyRow = { currency: string; rates: TaxSummaryRateRow[] }
-
-const RISKY_PREFIX = /^[=+\-@\t\r]/
 
 function currencyDigits(currency: string): number {
   try {
@@ -30,11 +30,6 @@ function currencyDigits(currency: string): number {
 export function formatMinorUnits(minor: number, digits: number): string {
   if (!Number.isFinite(minor)) return ""
   return (minor / 10 ** digits).toFixed(digits)
-}
-
-function csvCell(value: string): string {
-  const guarded = RISKY_PREFIX.test(value) ? `'${value}` : value
-  return /[",\n\r]/.test(guarded) ? `"${guarded.replaceAll('"', '""')}"` : guarded
 }
 
 /**

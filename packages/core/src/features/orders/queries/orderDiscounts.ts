@@ -14,7 +14,9 @@ export async function orderDiscounts(
   orderPublicId: string,
 ): Promise<OrderDiscount[]> {
   const [rows = []] = await platform.batch([
-    sqlStatement(sql`SELECT max(a."description") AS "name", max(p."coupon_code") AS "code",
+    sqlStatement(sql`SELECT max(a."description") AS "name", coalesce(
+          max((SELECT c."code" FROM "promotion_usage" u JOIN "promotion_codes" c ON c."id" = u."code_id"
+            WHERE u."order_id" = o."id" AND u."promotion_id" = p."id")), max(p."coupon_code")) AS "code",
         sum(a."amount") AS "amount"
       FROM "order_adjustments" a
       JOIN "orders" o ON o."id" = a."order_id"

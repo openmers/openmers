@@ -1,41 +1,26 @@
-import { Alert, Button, Container, Hint, Input, Label, Switch } from "@openmers/ui"
-import type { FormEvent, ReactNode } from "react"
+import { Alert, Button, Container, Heading, Hint, Label, Switch } from "@openmers/ui"
+import type { FormEvent } from "react"
 import { type ChannelOption, ChannelsField } from "../channels/ChannelsField"
-import type { FieldErrors, PromotionField, PromotionFormValues } from "./promotionsForm"
+import { PageColumns } from "../shell/PageColumns"
+import { PromotionCombinations } from "./PromotionCombinations"
+import { audienceChoice, minimumChoice, PromotionCondition } from "./PromotionCondition"
+import { PromotionSummary } from "./PromotionSummary"
+import { PromotionTextField, type TextField } from "./PromotionTextField"
+import { PromotionValue } from "./PromotionValue"
+import { randomCode } from "./promotionCode"
+import type { PromotionKind } from "./promotionKinds"
+import type { FieldErrors, PromotionFormValues } from "./promotionsForm"
 import { ACTION_DEFS, CONDITION_DEFS } from "./promotionsRules"
 import { RuleEditor } from "./RuleEditor"
 
-type TextField = {
-  name:
-    | "name"
-    | "couponCode"
-    | "startsAt"
-    | "endsAt"
-    | "priority"
-    | "usageLimit"
-    | "perCustomerLimit"
-  label: string
-  type?: string
-  hint?: string
-  maxLength?: number
+const nameField: TextField = { name: "name", label: "Name", maxLength: 200 }
+const codeField: TextField = {
+  name: "couponCode",
+  label: "Coupon code",
+  maxLength: 100,
+  hint: "Empty means the discount applies by itself, without a code.",
 }
-
-const textFields: TextField[] = [
-  { name: "name", label: "Name", maxLength: 200 },
-  {
-    name: "couponCode",
-    label: "Coupon code",
-    maxLength: 100,
-    hint: "Empty means the discount applies by itself, without a code.",
-  },
-  { name: "startsAt", label: "Starts at", type: "datetime-local" },
-  { name: "endsAt", label: "Ends at", type: "datetime-local" },
-  {
-    name: "priority",
-    label: "Priority",
-    type: "number",
-    hint: "With several promotions, the higher number is applied first.",
-  },
+const useFields: TextField[] = [
   {
     name: "usageLimit",
     label: "Usage limit",
@@ -48,19 +33,18 @@ const textFields: TextField[] = [
     type: "number",
     hint: "Empty means unlimited.",
   },
+  { name: "startsAt", label: "Starts at", type: "datetime-local" },
+  { name: "endsAt", label: "Ends at", type: "datetime-local" },
 ]
+const priorityField: TextField = {
+  name: "priority",
+  label: "Priority",
+  type: "number",
+  hint: "With several promotions, the higher number is applied first.",
+}
 
-const toggles: {
-  name: "enabled" | "stackable" | "applyToContract"
-  label: string
-  hint?: string
-}[] = [
+const toggles: { name: "enabled" | "applyToContract"; label: string; hint?: string }[] = [
   { name: "enabled", label: "Enabled" },
-  {
-    name: "stackable",
-    label: "Stackable",
-    hint: "Promotions with a lower priority can apply on top of this one.",
-  },
   {
     name: "applyToContract",
     label: "Apply to contract prices",
@@ -68,19 +52,12 @@ const toggles: {
   },
 ]
 
-function FieldError({ name, errors }: { name: PromotionField; errors: FieldErrors }) {
-  const error = errors[name]
-  if (!error) return null
-  return (
-    <Hint id={`${name}-error`} variant="error">
-      {error}
-    </Hint>
-  )
-}
-
 /** Controlled promotion fields; the caller validates with the contract schemas. */
 export function PromotionForm({
   mode,
+  kind,
+  used,
+  uniqueCodes = false,
   values,
   errors,
   canSave,
@@ -88,9 +65,13 @@ export function PromotionForm({
   onChange,
   onSubmit,
   channels,
-  children,
 }: {
   mode: "create" | "edit"
+  /** Which form asks for the rules; `custom` edits them as they are. */
+  kind: PromotionKind
+  used?: number
+  /** Has one-time codes, so it never applies by itself. */
+  uniqueCodes?: boolean
   values: PromotionFormValues
   errors: FieldErrors
   canSave: boolean
@@ -99,93 +80,123 @@ export function PromotionForm({
   onSubmit: () => void
   /** Omitted when the admin cannot list channels; the section is then hidden. */
   channels?: ChannelOption[]
-  children?: ReactNode
 }) {
+  const disabled = !canSave
+  const fields = { values, errors, onChange }
+  const rules = { values, disabled, onChange }
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     onSubmit()
   }
 
-  return (
-    <Container>
-      <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
-        {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
-        <fieldset className="flex flex-col gap-3" disabled={!canSave}>
-          {textFields.map((field) => {
-            const error = errors[field.name]
-            return (
-              <div key={field.name} className="flex flex-col gap-1">
-                <Label htmlFor={field.name}>{field.label}</Label>
-                <Input
-                  id={field.name}
-                  type={field.type}
-                  maxLength={field.maxLength}
-                  value={values[field.name]}
-                  aria-invalid={error ? true : undefined}
-                  aria-describedby={error ? `${field.name}-error` : undefined}
-                  onChange={(event) => onChange({ ...values, [field.name]: event.target.value })}
-                />
-                {error ? <FieldError name={field.name} errors={errors} /> : null}
-                {!error && field.hint ? <Hint>{field.hint}</Hint> : null}
-              </div>
-            )
-          })}
-          <div className="flex flex-col gap-3">
-            {toggles.map((toggle) => (
-              <div key={toggle.name} className="flex flex-wrap items-center gap-2">
-                <Switch
-                  id={toggle.name}
-                  checked={values[toggle.name]}
-                  aria-label={toggle.label}
-                  onCheckedChange={(checked) => onChange({ ...values, [toggle.name]: checked })}
-                />
-                <Label htmlFor={toggle.name}>{toggle.label}</Label>
-                {toggle.hint ? <Hint>{toggle.hint}</Hint> : null}
-              </div>
+  const main = (
+    <>
+      {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
+      <Container>
+        <fieldset className="flex flex-col gap-3" disabled={disabled}>
+          <PromotionTextField {...fields} field={nameField} />
+          <PromotionTextField {...fields} field={codeField} />
+          {canSave ? (
+            <Button
+              type="button"
+              size="small"
+              variant="secondary"
+              className="self-start"
+              onClick={() => onChange({ ...values, couponCode: randomCode() })}
+            >
+              Generate a random code
+            </Button>
+          ) : null}
+        </fieldset>
+      </Container>
+      {kind === "custom" ? (
+        <Container className="flex flex-col gap-4">
+          <RuleEditor
+            title="Conditions"
+            addLabel="Add condition"
+            empty="No conditions: every cart gets the discount."
+            defs={CONDITION_DEFS}
+            rules={values.conditions}
+            disabled={disabled}
+            error={errors.conditions}
+            onChange={(conditions) => onChange({ ...values, conditions })}
+          />
+          <RuleEditor
+            title="Actions"
+            addLabel="Add action"
+            empty="Add what the buyer saves."
+            defs={ACTION_DEFS}
+            rules={values.actions}
+            disabled={disabled}
+            error={errors.actions}
+            onChange={(actions) => onChange({ ...values, actions })}
+          />
+        </Container>
+      ) : (
+        <>
+          <PromotionValue {...rules} kind={kind} error={errors.actions} />
+          {kind === "buyXGetY" ? null : <PromotionCondition {...rules} choice={minimumChoice} />}
+          <PromotionCondition {...rules} choice={audienceChoice} error={errors.conditions} />
+        </>
+      )}
+      <Container>
+        <fieldset className="flex flex-col gap-3" disabled={disabled}>
+          <Heading level="h2">Limits and dates</Heading>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {useFields.map((field) => (
+              <PromotionTextField key={field.name} {...fields} field={field} />
             ))}
           </div>
         </fieldset>
-
-        <RuleEditor
-          title="Conditions"
-          addLabel="Add condition"
-          empty="No conditions: every cart gets the discount."
-          defs={CONDITION_DEFS}
-          rules={values.conditions}
-          disabled={!canSave}
-          error={errors.conditions}
-          onChange={(conditions) => onChange({ ...values, conditions })}
-        />
-        <RuleEditor
-          title="Actions"
-          addLabel="Add action"
-          empty="Add what the buyer saves."
-          defs={ACTION_DEFS}
-          rules={values.actions}
-          disabled={!canSave}
-          error={errors.actions}
-          onChange={(actions) => onChange({ ...values, actions })}
-        />
-        {channels ? (
-          <ChannelsField
-            channels={channels}
-            value={values.channelIds}
-            noun="promotion"
-            disabled={!canSave}
-            error={errors.channelIds}
-            onChange={(channelIds) => onChange({ ...values, channelIds })}
-          />
-        ) : null}
-
-        <div className="flex items-center justify-end gap-2">
-          {children}
-          {canSave ? (
-            <Button type="submit" isLoading={pending}>
-              {mode === "create" ? "Create" : "Save"}
-            </Button>
+      </Container>
+      <PromotionCombinations {...rules} />
+      <Container>
+        <fieldset className="flex flex-col gap-3" disabled={disabled}>
+          <Heading level="h2">More settings</Heading>
+          {toggles.map((toggle) => (
+            <div key={toggle.name} className="flex flex-wrap items-center gap-2">
+              <Switch
+                id={toggle.name}
+                checked={values[toggle.name]}
+                aria-label={toggle.label}
+                onCheckedChange={(checked) => onChange({ ...values, [toggle.name]: checked })}
+              />
+              <Label htmlFor={toggle.name}>{toggle.label}</Label>
+              {toggle.hint ? <Hint>{toggle.hint}</Hint> : null}
+            </div>
+          ))}
+          <PromotionTextField {...fields} field={priorityField} />
+          {channels ? (
+            <ChannelsField
+              channels={channels}
+              value={values.channelIds}
+              noun="promotion"
+              disabled={disabled}
+              error={errors.channelIds}
+              onChange={(channelIds) => onChange({ ...values, channelIds })}
+            />
           ) : null}
+        </fieldset>
+      </Container>
+      {canSave ? (
+        <div className="flex justify-end">
+          <Button type="submit" isLoading={pending}>
+            {mode === "create" ? "Create" : "Save"}
+          </Button>
         </div>
-      </form>
-    </Container>
+      ) : null}
+    </>
+  )
+
+  return (
+    <form onSubmit={submit} noValidate>
+      <PageColumns
+        main={main}
+        aside={
+          <PromotionSummary kind={kind} values={values} used={used} uniqueCodes={uniqueCodes} />
+        }
+      />
+    </form>
   )
 }

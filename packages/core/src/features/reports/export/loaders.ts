@@ -13,6 +13,7 @@ import type { Platform } from "../../../platform"
 import { creditSpentSql, orderValueSql } from "../queries/orderCredit"
 import { lowStockLoader } from "./lowStockLoader"
 import { productLoader } from "./productLoader"
+import { promotionLoader } from "./promotionLoader"
 import type { ExportRow, RowLoader } from "./rows"
 import { topCustomerLoader } from "./topCustomerLoader"
 import type { ExportKind } from "./types"
@@ -225,6 +226,7 @@ export function loaderFor(
   if (kind === "products") return productLoader(p, channelId)
   if (kind === "low_stock") return lowStockLoader(p, channelId)
   if (kind === "top_customers") return topCustomerLoader(p, channelId, range)
+  if (kind === "promotions") return promotionLoader(p, channelId)
   return stockLoader(p, channelId)
 }
 

@@ -589,6 +589,20 @@
       "when": 1798061814507,
       "tag": "0083_content-types",
       "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "6",
+      "when": 1798062450408,
+      "tag": "0084_promotion-combinations",
+      "breakpoints": true
+    },
+    {
+      "idx": 85,
+      "version": "6",
+      "when": 1798063109714,
+      "tag": "0085_promotion-codes",
+      "breakpoints": true
     }
   ]
 }

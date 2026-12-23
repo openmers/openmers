@@ -13,6 +13,7 @@ const exportInput = z.object({
     "products",
     "low_stock",
     "top_customers",
+    "promotions",
   ]),
   from: daySchema.optional(),
   to: daySchema.optional(),
@@ -24,7 +25,7 @@ export const adminReportsExport = adminProcedure("reports:read")
     agentTool({
       risk: "write",
       summary:
-        "Queue a CSV export (orders, order lines, customers, stock, products, low stock or top customers) for this channel; the download link arrives by e-mail.",
+        "Queue a CSV export (orders, order lines, customers, stock, products, low stock, top customers or promotions) for this channel; the download link arrives by e-mail.",
     }),
   )
   .input(exportInput)

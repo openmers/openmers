@@ -1,4 +1,4 @@
-import { promotionChannels, promotions } from "@openmers/db"
+import { promotionChannels, promotionCodes, promotions } from "@openmers/db"
 import { and, desc, eq, lt, or, type SQL, sql } from "drizzle-orm"
 import { escapeLike } from "../../../lib/like"
 import { decodePromotionCursor, encodePromotionCursor } from "./cursor"
@@ -43,7 +43,9 @@ export async function listPromotions(
   if (term) {
     const pattern = `%${escapeLike(term)}%`
     filters.push(sql`(${promotions.name} LIKE ${pattern} ESCAPE '\\'
-      OR ${promotions.couponCode} LIKE ${pattern} ESCAPE '\\')`)
+      OR ${promotions.couponCode} LIKE ${pattern} ESCAPE '\\'
+      OR ${promotions.id} = (SELECT ${promotionCodes.promotionId} FROM ${promotionCodes}
+        WHERE ${promotionCodes.code} = ${term.toUpperCase()}))`)
   }
   if (input.cursor) {
     const cursor = decodePromotionCursor(input.cursor)
@@ -68,7 +70,9 @@ export async function listPromotions(
       usageLimit: promotions.usageLimit,
       perCustomerLimit: promotions.perCustomerLimit,
       used: promotions.used,
+      uniqueCodes: promotions.uniqueCodes,
       stackable: promotions.stackable,
+      combinesWith: promotions.combinesWith,
       applyToContract: promotions.applyToContract,
       createdAt: promotions.createdAt,
       updatedAt: promotions.updatedAt,
@@ -93,7 +97,9 @@ export async function listPromotions(
       usageLimit: row.usageLimit,
       perCustomerLimit: row.perCustomerLimit,
       used: row.used,
+      uniqueCodes: row.uniqueCodes,
       stackable: row.stackable,
+      combinesWith: row.combinesWith,
       applyToContract: row.applyToContract,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,

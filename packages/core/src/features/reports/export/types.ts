@@ -9,6 +9,7 @@ export const EXPORT_KINDS = [
   "products",
   "low_stock",
   "top_customers",
+  "promotions",
 ] as const
 export type ExportKind = (typeof EXPORT_KINDS)[number]
 
@@ -21,6 +22,7 @@ export const EXPORT_PERMISSION: Record<ExportKind, string> = {
   products: "products:read",
   low_stock: "stock:read",
   top_customers: "customers:read",
+  promotions: "promotions:read",
 }
 
 /** Extra permission a kind needs; both customer exports carry names and emails. */

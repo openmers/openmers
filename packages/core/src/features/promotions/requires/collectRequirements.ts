@@ -7,16 +7,22 @@ import {
   sqlStatement,
 } from "../../../platform"
 import { CUSTOMER_ORDER_COUNT } from "../operations/conditions/firstOrder"
+import { oneTimeCode } from "../queries/promotionCodes"
 import type { CompiledPromotion } from "../types"
 
 export type RequirementCtx = {
   customerId: number | null
   /** Buyer e-mail (guest checkout); counted together with `customerId` like the reserve guard. */
   email?: string | null
+  cartId?: number
+  couponCodes?: readonly string[]
 }
 
 /** Usage rows per promotion id for this buyer; read by `applyPromotions` for `perCustomerLimit`. */
 export const CUSTOMER_PROMOTION_USES = "customerPromotionUses"
+
+/** Unspent one-time codes in the cart: promotion id → `promotion_codes.id`. */
+export const PROMOTION_CODES = "promotionCodes"
 
 type Requirement = {
   /** `null`: no query needed, no value (e.g. guest). */
@@ -53,6 +59,21 @@ const REQUIREMENTS: Record<string, Requirement> = {
     },
     read: (rows) => Object.fromEntries(rows.map((r) => [Number(r.promotion_id), Number(r.n)])),
   },
+  // A code held by the cart's own open checkout still counts, or the discount would leave the page.
+  [PROMOTION_CODES]: {
+    query: (_p, ctx) => {
+      const codes = ctx.couponCodes?.map(oneTimeCode) ?? []
+      if (codes.length === 0) return null
+      return sqlStatement(sql`SELECT c."promotion_id", min(c."id") AS "id" FROM "promotion_codes" c
+        WHERE c."code" IN (SELECT "value" FROM json_each(${JSON.stringify(codes)}))
+          AND NOT EXISTS (SELECT 1 FROM "promotion_usage" u
+            JOIN "checkout_reservations" r ON r."id" = u."reservation_id"
+            WHERE u."code_id" = c."id"
+              AND (u."order_id" IS NOT NULL OR r."cart_id" IS NOT ${ctx.cartId ?? null}))
+        GROUP BY c."promotion_id"`)
+    },
+    read: (rows) => Object.fromEntries(rows.map((r) => [Number(r.promotion_id), Number(r.id)])),
+  },
 }
 
 export type CollectedRequirements = {
@@ -73,9 +94,11 @@ export function collectRequirements(
 ): CollectedRequirements {
   const keys = [
     ...new Set(
-      promotions.flatMap((pr) =>
-        pr.perCustomerLimit != null ? [...pr.requires, CUSTOMER_PROMOTION_USES] : pr.requires,
-      ),
+      promotions.flatMap((pr) => [
+        ...pr.requires,
+        ...(pr.perCustomerLimit != null ? [CUSTOMER_PROMOTION_USES] : []),
+        ...(pr.uniqueCodes ? [PROMOTION_CODES] : []),
+      ]),
     ),
   ].sort()
   const planned: { key: string; req: Requirement }[] = []

@@ -15,6 +15,8 @@ export type PromotionListItem = Awaited<
 export type CreateInput = Parameters<Client["admin"]["promotions"]["create"]>[0]
 export type UpdateInput = Parameters<Client["admin"]["promotions"]["update"]>[0]
 
+export type DiscountKind = NonNullable<PromotionDetail["combinesWith"]>[number]
+
 export type PromotionFormValues = {
   name: string
   couponCode: string
@@ -24,6 +26,8 @@ export type PromotionFormValues = {
   usageLimit: string
   perCustomerLimit: string
   enabled: boolean
+  /** Kinds of discounts it goes together with; null = stored before the choice, `stackable` decides. */
+  combinesWith: DiscountKind[] | null
   stackable: boolean
   applyToContract: boolean
   conditions: RuleForm[]
@@ -42,6 +46,7 @@ export const emptyPromotion: PromotionFormValues = {
   usageLimit: "",
   perCustomerLimit: "",
   enabled: true,
+  combinesWith: [],
   stackable: false,
   applyToContract: false,
   conditions: [],
@@ -90,6 +95,7 @@ export function toValues(promotion: PromotionDetail): PromotionFormValues {
     usageLimit: promotion.usageLimit === null ? "" : String(promotion.usageLimit),
     perCustomerLimit: promotion.perCustomerLimit === null ? "" : String(promotion.perCustomerLimit),
     enabled: promotion.enabled,
+    combinesWith: promotion.combinesWith,
     stackable: promotion.stackable,
     applyToContract: promotion.applyToContract,
     conditions: promotion.conditions.map((rule) =>
@@ -111,6 +117,7 @@ type Patch = {
   perCustomerLimit: number | null
   conditions: { code: string; args: Record<string, unknown> }[]
   actions: { code: string; args: Record<string, unknown> }[]
+  combinesWith: DiscountKind[] | null
   stackable: boolean
   applyToContract: boolean
 }
@@ -176,6 +183,7 @@ function toPatch(
     perCustomerLimit: nullableInt(values.perCustomerLimit),
     conditions,
     actions,
+    combinesWith: values.combinesWith,
     stackable: values.stackable,
     applyToContract: values.applyToContract,
   }

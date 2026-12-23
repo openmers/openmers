@@ -8,6 +8,7 @@ import { usePermissions } from "../../lib/permissions"
 import { useDefaultChannel } from "../channels/useDefaultChannel"
 import { PageContainer } from "../shell/PageContainer"
 import { PromotionForm } from "./PromotionForm"
+import { kindErrors, PROMOTION_KINDS, type PromotionKind, startActions } from "./promotionKinds"
 import {
   buildCreate,
   type CreateInput,
@@ -19,10 +20,13 @@ import {
 type Submit = { input: CreateInput; channelIds?: string[] }
 
 /** New promotion; the API links the caller's channel, then `setChannels` applies the selection. */
-export function PromotionCreate() {
+export function PromotionCreate({ kind }: { kind: PromotionKind }) {
   const navigate = useNavigate()
   const { can } = usePermissions()
-  const [values, setValues] = useState<PromotionFormValues>(emptyPromotion)
+  const [values, setValues] = useState<PromotionFormValues>(() => ({
+    ...emptyPromotion,
+    actions: startActions(kind),
+  }))
   const [errors, setErrors] = useState<FieldErrors>({})
   const canReadChannels = can("channels:read")
   const channels = useQuery({
@@ -58,6 +62,7 @@ export function PromotionCreate() {
 
   function submit() {
     const { input, errors: found } = buildCreate(values)
+    Object.assign(found, kindErrors(kind, values))
     setErrors(found)
     if (Object.keys(found).length > 0) return
     // Untouched: the API already linked the request channel, so do not replace that link.
@@ -68,10 +73,11 @@ export function PromotionCreate() {
   return (
     <PageContainer>
       <Container>
-        <Heading level="h1">New promotion</Heading>
+        <Heading level="h1">{PROMOTION_KINDS.find((item) => item.kind === kind)?.title}</Heading>
       </Container>
       <PromotionForm
         mode="create"
+        kind={kind}
         values={values}
         errors={errors}
         canSave={can("promotions:write")}

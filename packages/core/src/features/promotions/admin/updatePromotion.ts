@@ -47,6 +47,7 @@ function promotionPatch(
     patch.actions = validateRules(input.actions, actionDefs(), "action")
   }
   if (input.stackable !== undefined) patch.stackable = input.stackable
+  if (input.combinesWith !== undefined) patch.combinesWith = input.combinesWith
   if (input.applyToContract !== undefined) patch.applyToContract = input.applyToContract
   return patch
 }

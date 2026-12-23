@@ -133,7 +133,7 @@ export function orderChildStatements(
         {
           orderId,
           orderLineId: a.target === "line" ? (lineIds.get(a.lineKey) ?? null) : null,
-          source: sql`CASE WHEN ${promo("coupon_code")} IS NULL THEN 'promotion' ELSE 'coupon' END`,
+          source: sql`CASE WHEN ${promo("coupon_code")} IS NULL AND NOT ${promo("unique_codes")} THEN 'promotion' ELSE 'coupon' END`,
           promotionId: a.promotionId,
           amount: a.amount,
           target: a.target,

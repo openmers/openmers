@@ -3,6 +3,7 @@ import {
   addLine,
   addMany,
   parseQuickOrderCsv,
+  promotionOfCode,
   removeLine,
   updateCart,
   updateLine,
@@ -140,14 +141,16 @@ export const cartRoutes = new Hono<RpcEnv>()
       const code = input.code.trim().toUpperCase()
       const now = context.ctx.now
       // A coupon that has not started (or has ended) answers like an unknown one.
-      const known = cart.config.promotions
-        .get(context.ctx.channel.id)
-        ?.some(
-          (p) =>
-            p.couponCode?.trim().toUpperCase() === code &&
-            (p.startsAt === null || now >= p.startsAt) &&
-            (p.endsAt === null || now < p.endsAt),
-        )
+      const live = cart.config.promotions.get(context.ctx.channel.id) ?? []
+      const oneTime = live.some((p) => p.uniqueCodes)
+        ? await promotionOfCode(context.platform, code)
+        : null
+      const known = live.some(
+        (p) =>
+          (p.couponCode?.trim().toUpperCase() === code || p.id === oneTime) &&
+          (p.startsAt === null || now >= p.startsAt) &&
+          (p.endsAt === null || now < p.endsAt),
+      )
       if (!known) throw new RpcError("INVALID_INPUT", { message: "unknown coupon" })
       const codes = cart.data.cart.couponCodes.filter((x) => x.toUpperCase() !== code)
       return updateCart(context.ctx, {

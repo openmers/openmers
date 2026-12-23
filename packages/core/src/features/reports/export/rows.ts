@@ -70,4 +70,18 @@ export const HEADERS: Record<ExportKind, string[]> = {
   ],
   low_stock: ["Variant", "Product", "SKU", "Available"],
   top_customers: ["Customer", "Name", "Order count", "Total", "Currency"],
+  promotions: [
+    "Promotion",
+    "Name",
+    "Code",
+    "One-time codes",
+    "Enabled",
+    "Starts at",
+    "Ends at",
+    "Used",
+    "Usage limit",
+    "Per customer limit",
+    "Discount given",
+    "Currency",
+  ],
 }

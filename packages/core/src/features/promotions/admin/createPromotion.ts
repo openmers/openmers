@@ -65,6 +65,7 @@ export async function createPromotion(
         conditions,
         actions,
         stackable: input.stackable ?? false,
+        combinesWith: input.combinesWith ?? null,
         applyToContract: input.applyToContract ?? false,
         version: 0,
         createdAt: ctx.now,

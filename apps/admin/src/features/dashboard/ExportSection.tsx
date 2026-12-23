@@ -23,6 +23,7 @@ const KINDS = [
   { value: "stock", label: "Stock" },
   { value: "low_stock", label: "Low stock" },
   { value: "top_customers", label: "Top customers" },
+  { value: "promotions", label: "Promotions" },
 ] as const
 
 type Kind = (typeof KINDS)[number]["value"]

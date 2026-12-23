@@ -1,3 +1,4 @@
+import { COUNTRY_CODES } from "@openmers/contract/countries"
 import { rpc } from "./api"
 import { mainTranslation } from "./languages"
 
@@ -8,13 +9,16 @@ export type RecordType =
   | "variant"
   | "page"
   | "post"
+  | "customer"
   | "customer group"
+  | "country"
   | "company"
   // an entry of this content type
   | `cty_${string}`
 export type NamedRecord = { id: string; name: string }
 
 const LIMIT = 6
+const countryNames = new Intl.DisplayNames(["en"], { type: "region" })
 const isContentType = (type: RecordType): type is `cty_${string}` => type.startsWith("cty_")
 
 async function customerGroups(): Promise<NamedRecord[]> {
@@ -32,17 +36,31 @@ async function variants(q: string): Promise<NamedRecord[]> {
   }))
 }
 
+const countries = (): NamedRecord[] =>
+  COUNTRY_CODES.map((code) => ({ id: code, name: countryNames.of(code) ?? code }))
+
+function customerName(row: { firstName: string | null; lastName: string | null; email: string }) {
+  const name = [row.firstName, row.lastName].filter(Boolean).join(" ")
+  return name ? `${name} · ${row.email}` : row.email
+}
+
 /** The first records whose name matches; the latest ones for an empty text. */
 export async function searchRecords(type: RecordType, text: string): Promise<NamedRecord[]> {
   const q = text.trim() || undefined
   const input = { limit: LIMIT, q }
-  if (type === "customer group") {
+  if (type === "customer group" || type === "country") {
     const wanted = (q ?? "").toLocaleLowerCase()
-    const all = await customerGroups()
+    const all = type === "country" ? countries() : await customerGroups()
     return all.filter((row) => row.name.toLocaleLowerCase().includes(wanted)).slice(0, LIMIT)
   }
   if (isContentType(type)) {
     return (await rpc.admin.contentEntries.list({ typeId: type, ...input })).items
+  }
+  if (type === "customer") {
+    return (await rpc.admin.customers.list(input)).items.map((row) => ({
+      id: row.id,
+      name: customerName(row),
+    }))
   }
   if (type === "company") {
     return (await rpc.admin.companies.list(input)).items.map((row) => ({
@@ -70,6 +88,10 @@ export async function recordName(
 ): Promise<string | undefined> {
   if (type === "customer group") {
     return (await customerGroups()).find((row) => row.id === publicId)?.name
+  }
+  if (type === "country") return countryNames.of(publicId)
+  if (type === "customer") {
+    return customerName((await rpc.admin.customers.get({ id: publicId })).customer)
   }
   if (isContentType(type)) {
     return (await rpc.admin.contentEntries.get({ id: publicId })).item.name
