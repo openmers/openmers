@@ -54,10 +54,10 @@ export function setTasks(args: string): ToolResult {
   return { ok: true, content: JSON.stringify({ data: { left } }), summary: `${left} left` }
 }
 
-/** Writing an app takes many more steps than running the shop: write, try, look, repair. */
-export const buildsApps = (history: readonly ChatMessage[]) =>
+/** Building takes many more steps than running the shop: write, try, look, repair. */
+export const worksLong = (history: readonly ChatMessage[]) =>
   history.some(
     (message) =>
       message.role === "assistant" &&
-      message.tool_calls?.some(({ function: call }) => call.name.startsWith("storeApps_drafts_")),
+      message.tool_calls?.some(({ function: call }) => call.name.startsWith("storeApps_")),
   )

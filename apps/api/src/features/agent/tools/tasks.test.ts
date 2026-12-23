@@ -34,13 +34,13 @@ it("keeps the list of parts, offered once the small apps are open", async () => 
   expect(calls.map((call) => call.status)).toEqual(["done", "done", "failed"])
 })
 
-it("gives a chat that writes an app more steps, and no other chat", async () => {
+it("gives a chat that turns to small apps more steps, and no other chat", async () => {
   const steps = (first: string): Calls[] => [
     { calls: [[first, "{}"]] },
     ...Array.from({ length: MAX_STEPS + 2 }, (): Calls => ({ calls: [["channels_list", ""]] })),
   ]
   const done = { text: "Finished." }
-  const build = await run([...steps("storeApps_drafts_create"), done])
+  const build = await run([...steps("storeApps_list"), done])
   expect(build.last).toMatchObject({ content: "Finished." })
   const other = await run([...steps("channels_list"), done])
   expect(other.last).toMatchObject({ content: STEP_LIMIT_NOTICE })

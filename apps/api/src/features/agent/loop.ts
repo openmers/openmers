@@ -22,12 +22,12 @@ import {
   type ToolResult,
 } from "./tools/registry"
 import { OPEN_TOOL, openTools, toolsToSend } from "./tools/select"
-import { buildsApps, setTasks, TASKS_TOOL } from "./tools/tasks"
+import { setTasks, TASKS_TOOL, worksLong } from "./tools/tasks"
 
 /** Two of them are for loading tools (`tools/select.ts`). */
 export const MAX_STEPS = 10
 export const MAX_TOOL_CALLS = 12
-/** Once the chat writes a small app. */
+/** Once the chat turned to the small apps. */
 const BUILD_STEPS = 60
 const BUILD_TOOL_CALLS = 80
 
@@ -88,7 +88,7 @@ export async function runLoop(deps: LoopDeps, held: Held): Promise<LoopEnd> {
       const history = answerOpenCalls(
         (await listAgentMessages(p, held.sessionId)).map((m) => m.content as ChatMessage),
       )
-      if (buildsApps(history)) {
+      if (worksLong(history)) {
         maxSteps = deps.maxSteps ?? BUILD_STEPS
         maxToolCalls = deps.maxToolCalls ?? BUILD_TOOL_CALLS
       }

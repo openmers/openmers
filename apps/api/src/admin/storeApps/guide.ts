@@ -22,6 +22,15 @@ the admin what fails. Then give the link /settings/apps/drafts/<id>: only the ad
 live. End with what it does, what is missing and what you could not try, for every part.
 Try with data of your own; do not change the products, stock or orders of the shop to try something.
 
+## Already in the shop
+- Checkout address fields, each required, optional or hidden, with company and tax number; Turkish tax and identity
+  numbers are checked, and Turkish provinces and districts suggested.
+- Published legal pages (terms, distance sales): consent at checkout, the accepted text kept with the order and mailed.
+- Cash on delivery can ask for a code sent to the buyer's phone (payment method setting phoneCode "sms").
+- E-mails and SMS about the order; tracking links for PTT, Aras, MNG, Yurtiçi and other well-known carriers.
+- Return requests in the customer account, coupons, price lists, companies, wishlist, reviews, back in stock notices.
+Not possible for a small app yet: pages or fields in the storefront and customer account, outside services, payments.
+
 ## Files (at most 50, 512 KB)
 app.json: { "name", "description", "permissions": [], "records": [], "functions": { "add": { "file": "add.js" } },
   "page": { "file": "page.tsx" }, "events": [{ "on": "order.placed", "run": "add" }],
