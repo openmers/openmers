@@ -11,6 +11,8 @@ export type OutboxJob = {
   payload: Record<string, unknown>
   /** Target installation for `webhook` rows; `null` for every other kind. */
   appInstallationId: number | null
+  /** Address of a `webhook` row; absent on rows written before an app could have several. */
+  webhookUrl?: string | null
   /** Count before this attempt (markFailed writes +1). */
   attempts: number
 }

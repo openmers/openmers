@@ -153,7 +153,12 @@ describe("admin.apps", () => {
     for (const input of oversize) {
       expect((await h.post("apps/installPrivate", input, cookie)).status).toBe(400)
     }
-    for (const path of ["apps/uninstall", "apps/sessionToken", "apps/resumeWebhooks"]) {
+    for (const path of [
+      "apps/uninstall",
+      "apps/sessionToken",
+      "apps/resumeWebhooks",
+      "apps/rotateWebhookSecret",
+    ]) {
       for (const id of ["", "x".repeat(65)]) {
         expect((await h.post(path, { id }, cookie)).status).toBe(400)
       }
@@ -197,6 +202,7 @@ describe("admin.apps", () => {
     expect((await scoped("apps/installPrivate", { name: "B", permissions: [] })).status).toBe(403)
     expect((await scoped("apps/uninstall", { id })).status).toBe(403)
     expect((await scoped("apps/resumeWebhooks", { id })).status).toBe(403)
+    expect((await scoped("apps/rotateWebhookSecret", { id })).status).toBe(403)
 
     const global = await asAdmin(2, null)
     const wide = { name: "C", permissions: ["orders:read"] }
@@ -208,7 +214,12 @@ describe("admin.apps", () => {
   it("answers 404 with an English message for an unknown app", async () => {
     const h = await harness()
     const cookie = await h.login()
-    for (const path of ["apps/sessionToken", "apps/uninstall", "apps/resumeWebhooks"]) {
+    for (const path of [
+      "apps/sessionToken",
+      "apps/uninstall",
+      "apps/rotateWebhookSecret",
+      "apps/resumeWebhooks",
+    ]) {
       const res = await h.post(path, { id: "app_missing" }, cookie)
       expect(res.status).toBe(404)
       const body = (await res.json()) as { message: string }

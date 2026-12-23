@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { me, mockApi } from "../../test/http"
+import { ApiFail, me, mockApi } from "../../test/http"
 import { renderApp } from "../../test/renderApp"
 
 afterEach(() => vi.unstubAllGlobals())
@@ -142,6 +142,29 @@ describe("StockLocationsPage", () => {
         name: "Ankara Depot",
       }),
     )
+  })
+
+  it("deletes a location after a confirmation and shows why it could not", async () => {
+    const api = mockApi({
+      "admin.me": me(["stock:read", "stock:write"]),
+      "admin.stock.locations.list": () => locations,
+      "admin.stock.locations.delete": () => {
+        throw new ApiFail("CONFLICT", 409, "this location still has stock")
+      },
+    })
+    const user = userEvent.setup()
+    renderApp("/settings/stock?embedded=1")
+
+    const [first] = await screen.findAllByRole("button", { name: "Delete" })
+    await user.click(first as HTMLElement)
+    const dialog = await screen.findByRole("alertdialog", { hidden: true })
+    expect(api.callsTo("admin.stock.locations.delete")).toHaveLength(0)
+    await user.click(within(dialog).getByRole("button", { name: "Delete" }))
+
+    await waitFor(() =>
+      expect(api.callsTo("admin.stock.locations.delete")[0]?.input).toEqual({ publicId: "loc_1" }),
+    )
+    expect(await screen.findByText("This location still has stock.")).toBeInTheDocument()
   })
 
   it("saves the channel low-stock threshold from settings", async () => {

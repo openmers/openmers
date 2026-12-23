@@ -20,6 +20,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { CreateLocationDialog } from "./CreateLocationDialog"
+import { DeleteLocation } from "./DeleteLocation"
 import { LowStockThresholdForm } from "./LowStockThresholdForm"
 import { RenameLocation } from "./RenameLocation"
 import { StockImportButton } from "./StockImportButton"
@@ -100,7 +101,12 @@ export function StockLocationsPage() {
                 <TableCell>{location.active ? "Yes" : "No"}</TableCell>
                 <TableCell>{location.channelPriority ?? "-"}</TableCell>
                 <TableCell>
-                  {can("stock:write") ? <RenameLocation location={location} /> : null}
+                  {can("stock:write") ? (
+                    <div className="flex justify-end gap-2">
+                      <RenameLocation location={location} />
+                      <DeleteLocation location={location} />
+                    </div>
+                  ) : null}
                 </TableCell>
               </TableRow>
             ))}

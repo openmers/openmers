@@ -3,13 +3,7 @@ import { RpcError } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 
 type Client = ContractClient<typeof contract>
-type BaseAppListItem = Awaited<ReturnType<Client["admin"]["apps"]["list"]>>["items"][number]
-
-/** The API may report webhook suspension under either field while the contract catches up. */
-export type AppListItem = BaseAppListItem & {
-  webhooksSuspended?: boolean | null
-  webhooksSuspendedAt?: number | null
-}
+export type AppListItem = Awaited<ReturnType<Client["admin"]["apps"]["list"]>>["items"][number]
 
 export type AppStatus = AppListItem["status"]
 
@@ -33,11 +27,6 @@ export function permissionsLabel(permissions: readonly string[]): string {
 
 export function appVersionLabel(app: AppListItem): string {
   return app.appVersion ?? "—"
-}
-
-/** Suspended when the API exposes either the boolean or the suspension timestamp. */
-export function isWebhooksSuspended(app: AppListItem): boolean {
-  return app.webhooksSuspended === true || (app.webhooksSuspendedAt ?? null) !== null
 }
 
 /** Prefers the API's own message (e.g. "no suspended webhook subscription") over the generic mapping. */

@@ -15,8 +15,11 @@ import { lowStockThresholdSql } from "../notify/lowStock"
 import { StockError } from "../types"
 import { channelAvailableSql } from "./channelAvailable"
 
-export function locationIdByPublicId(publicId: string): SQL {
-  return sql`(SELECT ${stockLocations.id} FROM ${stockLocations} WHERE ${stockLocations.publicId} = ${publicId})`
+/** A deleted warehouse has no id here, so nothing is written to it; `deletedToo` for taking stock out. */
+export function locationIdByPublicId(publicId: string, deletedToo = false): SQL {
+  const live = deletedToo ? sql`` : sql` AND ${stockLocations.deletedAt} IS NULL`
+  return sql`(SELECT ${stockLocations.id} FROM ${stockLocations}
+    WHERE ${stockLocations.publicId} = ${publicId}${live})`
 }
 
 const notASet = sql`NOT EXISTS (SELECT 1 FROM "variant_components" x
@@ -46,7 +49,8 @@ export function ensureLevelStatement(
       updatedAt: now,
     },
     sql`${stockVariantGuard(variantPublicId)} AND EXISTS (SELECT 1 FROM ${stockLocations}
-      WHERE ${stockLocations.publicId} = ${locationPublicId})`,
+      WHERE ${stockLocations.publicId} = ${locationPublicId}
+        AND ${stockLocations.deletedAt} IS NULL)`,
   )
   return { ...stmt, sql: `${stmt.sql} on conflict do nothing` }
 }
@@ -145,6 +149,7 @@ export async function classifyLevelMiss(
   db: Db,
   variantPublicId: string,
   locationPublicId: string,
+  deletedToo = false,
 ): Promise<void> {
   const variant = (
     await db
@@ -167,10 +172,11 @@ export async function classifyLevelMiss(
   if (!variant.plain) {
     throw new StockError("INVALID_INPUT", "a set has no stock of its own; change its components")
   }
-  const location = await db
-    .select({ id: stockLocations.id })
+  const [location] = await db
+    .select({ deletedAt: stockLocations.deletedAt })
     .from(stockLocations)
     .where(eq(stockLocations.publicId, locationPublicId))
     .limit(1)
-  if (location.length === 0) throw new StockError("NOT_FOUND", "location not found")
+  if (!location || (location.deletedAt !== null && !deletedToo))
+    throw new StockError("NOT_FOUND", "location not found")
 }

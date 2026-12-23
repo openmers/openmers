@@ -540,6 +540,27 @@
       "when": 1798032885967,
       "tag": "0076_gift-card-products",
       "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "6",
+      "when": 1798034132679,
+      "tag": "0077_webhook-address",
+      "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "6",
+      "when": 1798034235513,
+      "tag": "0078_stock-location-delete",
+      "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "6",
+      "when": 1798034406121,
+      "tag": "0079_payment-fee",
+      "breakpoints": true
     }
   ]
 }

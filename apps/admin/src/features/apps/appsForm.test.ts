@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest"
 import { toApiError } from "../../lib/apiError"
 import {
   type AppListItem,
-  isWebhooksSuspended,
   permissionsLabel,
   serverErrorMessage,
   statusColor,
@@ -27,17 +26,6 @@ describe("status", () => {
   it("labels an empty permission list", () => {
     expect(permissionsLabel([])).toBe("None")
     expect(permissionsLabel(["a", "b"])).toBe("a, b")
-  })
-})
-
-describe("isWebhooksSuspended", () => {
-  it("accepts either the flag or the timestamp", () => {
-    expect(isWebhooksSuspended(app({}))).toBe(false)
-    expect(isWebhooksSuspended(app({ webhooksSuspended: false, webhooksSuspendedAt: null }))).toBe(
-      false,
-    )
-    expect(isWebhooksSuspended(app({ webhooksSuspended: true }))).toBe(true)
-    expect(isWebhooksSuspended(app({ webhooksSuspendedAt: 0 }))).toBe(true)
   })
 })
 

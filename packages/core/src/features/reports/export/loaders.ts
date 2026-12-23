@@ -192,7 +192,10 @@ function stockLoader(p: Pick<Platform, "db">, channelId: number): RowLoader {
       )
       .innerJoin(productVariants, eq(productVariants.id, stockLevels.variantId))
       .innerJoin(stockLocations, eq(stockLocations.id, stockLevels.locationId))
-      .where(sql`stock_levels.rowid > ${after}`)
+      .where(
+        sql`stock_levels.rowid > ${after}
+          AND (${stockLocations.deletedAt} IS NULL OR ${stockLevels.onHand} > 0)`,
+      )
       .orderBy(sql`stock_levels.rowid`)
       .limit(limit)
     return rows.map((r) => ({

@@ -9,7 +9,7 @@ import {
   themeState,
 } from "@openmers/core"
 import { channelStockLocations, markets, stockLocations } from "@openmers/db"
-import { and, asc, eq } from "drizzle-orm"
+import { and, asc, eq, isNull } from "drizzle-orm"
 import { Hono } from "hono"
 import type { RpcEnv } from "../../rpc/context"
 import { shopOutput, shopQuery } from "../../rpc/shopRoute"
@@ -31,7 +31,7 @@ export const channelInfoRoute = new Hono<RpcEnv>().get(
       .select({ country: stockLocations.countryCode })
       .from(channelStockLocations)
       .innerJoin(stockLocations, eq(stockLocations.id, channelStockLocations.locationId))
-      .where(eq(channelStockLocations.channelId, channel.id))
+      .where(and(eq(channelStockLocations.channelId, channel.id), isNull(stockLocations.deletedAt)))
       .orderBy(asc(channelStockLocations.priority), asc(stockLocations.id))
       .limit(1)
     return c.json(

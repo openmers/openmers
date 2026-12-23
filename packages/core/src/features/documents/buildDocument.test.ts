@@ -29,6 +29,7 @@ const order = (over: Partial<OrderView> = {}): OrderView => ({
   totalGross: 1250,
   discountTotal: 0,
   shippingTotal: 50,
+  paymentFee: 0,
   stockException: false,
   hasPersonalization: false,
   tags: [],
@@ -80,6 +81,10 @@ describe("buildDocument", () => {
     const summary = buildDocument({ kind: "order_summary", order: order(), channelName: "Shop" })
     expect(summary.html).toContain("$12.50")
     expect(summary.html).toContain("Total")
+    expect(summary.html).not.toContain("Payment fee")
+    const withFee = order({ shippingTotal: 700, paymentFee: 200 })
+    const paid = buildDocument({ kind: "order_summary", order: withFee, channelName: "Shop" })
+    expect(paid.html).toContain("<dt>Shipping</dt><dd>$5.00</dd><dt>Payment fee</dt><dd>$2.00</dd>")
     const note = buildDocument({ kind: "delivery_note", order: order(), channelName: "Shop" })
     expect(note.html).toContain("Delivery note")
     expect(note.html).toContain("Signature")

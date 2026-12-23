@@ -42,10 +42,9 @@ export function applyTax(
   })
   if (shippingTaxCategoryId === null) return { lines: out, shipping }
   const { rateBp } = rateFor(config, zoneId, shippingTaxCategoryId)
-  const split = splitGrossNet({
-    amount: shipping.amount - shipping.discount,
-    rateBp,
-    includesTax: config.channel.pricesIncludeTax,
-  })
-  return { lines: out, shipping: { ...shipping, ...split, rateBp } }
+  const taxed = (amount: number) =>
+    splitGrossNet({ amount, rateBp, includesTax: config.channel.pricesIncludeTax })
+  const split = taxed(shipping.amount - shipping.discount)
+  const fee = shipping.paymentFee ? { paymentFee: taxed(shipping.paymentFee).gross } : {}
+  return { lines: out, shipping: { ...shipping, ...split, ...fee, rateBp } }
 }

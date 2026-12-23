@@ -59,18 +59,6 @@ export function brokenSetSql(variantId: SQL): SQL {
 }
 
 /**
- * The variant's sellable (`on_hand − reserved − safety`) over the warehouses the channel sells
- * from: linked through `channel_stock_locations` and active. Same rows as the storefront bucket.
- */
-export function channelAvailableSql(variantId: number | SQL, channelId: number | SQL): SQL {
-  return sql`(SELECT coalesce(sum(s."on_hand" - s."reserved" - s."safety"), 0)
-    FROM "stock_levels" s
-    JOIN "channel_stock_locations" c ON c."location_id" = s."location_id" AND c."channel_id" = ${channelId}
-    JOIN "stock_locations" l ON l."id" = s."location_id" AND l."active" = 1
-    WHERE s."variant_id" = ${variantId})`
-}
-
-/**
  * Units a stock row may be sold below zero: 0 unless its variant allows backorders, then down to
  * the variant's floor in each warehouse, or without end when it has none.
  */
@@ -79,9 +67,31 @@ export function backorderRoomSql(variantId: SQL): SQL {
     WHERE k."id" = ${variantId} AND k."allow_backorder" = 1), 0)`
 }
 
-/** Sets the scarcest component allows in the channel; `NULL` when the variant is not a set. */
-export function setSellableSql(variantId: SQL, channelId: number | SQL): SQL {
-  const available = channelAvailableSql(sql`coalesce(b."base_variant_id", b."id")`, channelId)
+/**
+ * The variant's sellable (`on_hand − reserved − safety`) over the warehouses the channel sells
+ * from: linked through `channel_stock_locations` and active. Same rows as the storefront bucket.
+ * With `backorder`, what may still be sold after that is included.
+ */
+export function channelAvailableSql(
+  variantId: number | SQL,
+  channelId: number | SQL,
+  backorder = false,
+): SQL {
+  const room = backorder ? sql` + ${backorderRoomSql(sql`${variantId}`)}` : sql``
+  return sql`(SELECT coalesce(sum(s."on_hand" - s."reserved" - s."safety")${room}, 0)
+    FROM "stock_levels" s
+    JOIN "channel_stock_locations" c ON c."location_id" = s."location_id" AND c."channel_id" = ${channelId}
+    JOIN "stock_locations" l ON l."id" = s."location_id" AND l."active" = 1
+    WHERE s."variant_id" = ${variantId})`
+}
+
+/**
+ * Sets the scarcest component allows in the channel; `NULL` when the variant is not a set. With
+ * `backorder`, a component sold on backorder does not hold the set back.
+ */
+export function setSellableSql(variantId: SQL, channelId: number | SQL, backorder = false): SQL {
+  const stockId = sql`coalesce(b."base_variant_id", b."id")`
+  const available = channelAvailableSql(stockId, channelId, backorder)
   return sql`(SELECT min(CASE WHEN b."deleted_at" IS NOT NULL THEN 0
       WHEN NOT b."track_inventory" THEN 999999
       ELSE CAST(${available} / (x."quantity" * b."unit_factor") AS INTEGER) END)

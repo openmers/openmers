@@ -89,7 +89,7 @@ export async function loadReorderLines(
   })
   const stockIds = [...new Set(lines.flatMap(({ need }) => [...need.keys()]))]
   const [stockRows = []] = await p.batch([
-    sqlStatement(sql`SELECT i."value" AS "id", ${channelAvailableSql(sql`i."value"`, channelId)} AS "left"
+    sqlStatement(sql`SELECT i."value" AS "id", ${channelAvailableSql(sql`i."value"`, channelId, true)} AS "left"
       FROM json_each(${JSON.stringify(stockIds)}) i`),
   ])
   const taken = stockNeeds(input.inCart)

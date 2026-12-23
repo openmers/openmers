@@ -3,6 +3,7 @@ import { type RpcEnv, shopContext } from "../../rpc/context"
 import { channelInfoRoute } from "./channelInfo"
 import { collectionRoute } from "./collection"
 import { facetsRoute } from "./facets"
+import { feedRoute } from "./feed"
 import { legalPagesRoute } from "./legalPages"
 import { listRoute } from "./list"
 import { menuRoute } from "./menu"
@@ -38,4 +39,5 @@ export const catalogRoutes = new Hono<RpcEnv>()
   .route("/", postTagRoute)
   .route("/", resolveSlugRoute)
   .route("/", redirectRoute)
+  .route("/", feedRoute)
   .route("/", sitemapRoute)

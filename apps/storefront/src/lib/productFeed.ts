@@ -6,15 +6,19 @@ import { xmlEscape } from "./sitemap"
 
 export type ProductStockBucket = "out" | "low" | "in_stock"
 
-/** One public catalog card, reduced to the fields the feed needs. */
+/** One sellable variant, as its product page shows it. */
 export type ProductFeedItem = {
   slug: string
   sku: string
   product: string
+  variant: string
+  /** The product has other variants: the item links to this one and names its options. */
+  grouped: boolean
+  options: string
   name: string
   imageUrl: string | null
   /** Integer minor units, or `null` for price on request. */
-  priceMin: number | null
+  price: number | null
   currency: string
   stockBucket: ProductStockBucket
 }
@@ -73,7 +77,7 @@ function availability(bucket: ProductStockBucket): string {
   return bucket === "out" ? "out_of_stock" : "in_stock"
 }
 
-/** RSS 2.0 with the Google Merchant namespace; one item per priced, linked product. */
+/** RSS 2.0 with the Google Merchant namespace; one item per priced, linked variant. */
 export function buildProductFeed(
   items: readonly ProductFeedItem[],
   options: ProductFeedOptions,
@@ -82,16 +86,21 @@ export function buildProductFeed(
   const lines: string[] = []
   for (const item of items) {
     // Price on request and missing slug cannot produce a valid feed item.
-    if (item.priceMin === null || item.slug.length === 0) continue
+    if (item.price === null || item.slug.length === 0) continue
     const path = buildPath(
       { lang: options.lang, section: "products", slug: item.slug },
       options.defaultLang,
     )
-    const link = `${options.origin}${path}`
-    const id = item.sku.length > 0 ? item.sku : item.product
+    const query = item.grouped ? `?variant=${encodeURIComponent(item.variant)}` : ""
+    const link = `${options.origin}${path}${query}`
+    const id = item.sku.length > 0 ? item.sku : item.variant
+    const title = item.options.length > 0 ? `${item.name} - ${item.options}` : item.name
     lines.push("    <item>")
     lines.push(`      <g:id>${text(id)}</g:id>`)
-    lines.push(`      <g:title>${text(item.name)}</g:title>`)
+    if (item.grouped) {
+      lines.push(`      <g:item_group_id>${text(item.product)}</g:item_group_id>`)
+    }
+    lines.push(`      <g:title>${text(title)}</g:title>`)
     lines.push(`      <g:description>${text(item.name, MAX_DESCRIPTION)}</g:description>`)
     lines.push(`      <g:link>${text(link)}</g:link>`)
     if (item.imageUrl) {
@@ -99,7 +108,7 @@ export function buildProductFeed(
         `      <g:image_link>${text(absoluteUrl(options.origin, item.imageUrl))}</g:image_link>`,
       )
     }
-    lines.push(`      <g:price>${text(formatPrice(item.priceMin, item.currency))}</g:price>`)
+    lines.push(`      <g:price>${text(formatPrice(item.price, item.currency))}</g:price>`)
     lines.push(`      <g:availability>${availability(item.stockBucket)}</g:availability>`)
     lines.push("      <g:condition>new</g:condition>")
     lines.push("    </item>")

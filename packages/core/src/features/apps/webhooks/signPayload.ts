@@ -22,20 +22,26 @@ async function hmacHex(secret: string, message: string): Promise<string> {
 }
 
 export type SignedWebhook = {
-  /** `t=<unix seconds>,v1=<hex>`; the only form of the signature that crosses the wire. */
+  /** `t=<unix seconds>,v1=<hex>`, one `v1` per valid secret; the only form of the signature that crosses the wire. */
   header: string
   timestamp: number
 }
 
-/** `now` is epoch ms (platform clock); the header carries whole seconds. */
+/**
+ * `now` is epoch ms (platform clock); the header carries whole seconds. Several secrets sign the
+ * same body while a renewed one is being taken over by the app.
+ */
 export async function signPayload(
-  secret: string,
+  secret: string | readonly string[],
   body: string,
   now: number,
 ): Promise<SignedWebhook> {
   const timestamp = Math.floor(now / 1000)
-  const hex = await hmacHex(secret, `${timestamp}.${body}`)
-  return { header: `t=${timestamp},v1=${hex}`, timestamp }
+  const secrets = typeof secret === "string" ? [secret] : secret
+  const signatures = await Promise.all(
+    secrets.map(async (key) => `v1=${await hmacHex(key, `${timestamp}.${body}`)}`),
+  )
+  return { header: [`t=${timestamp}`, ...signatures].join(","), timestamp }
 }
 
 export type ParsedSignature = { timestamp: number; signatures: string[] }

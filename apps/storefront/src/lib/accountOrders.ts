@@ -2,6 +2,7 @@ import { accountOrderDocumentPath, accountOrderPath, accountOrdersPath } from ".
 import type { ShopClient } from "./api"
 import { toAddressModel } from "./checkoutView"
 import { t } from "./i18n"
+import { type OrderTotalsModel, orderTotals } from "./orderTotals"
 import { type PersonalizationLine, personalizationLines } from "./personalizationValues"
 import { formatPrice } from "./present"
 import { savedAddressLines } from "./savedAddress"
@@ -102,15 +103,6 @@ export type OrderLineModel = {
   unitText: string
   totalText: string
 }
-/** `subtotal + shipping = total`; discount and tax are already inside those amounts. */
-export type OrderTotalsModel = {
-  subtotalText: string
-  /** `null` when the order has no discount. */
-  discountText: string | null
-  shippingText: string
-  taxText: string
-  totalText: string
-}
 export type OrderPaymentModel = {
   id: string
   state: string
@@ -203,13 +195,7 @@ export function toOrderDetailModel(
       unitText: money(line.unitPriceGross),
       totalText: money(line.unitPriceGross * line.quantity),
     })),
-    totals: {
-      subtotalText: money(order.totalGross - order.shippingTotal),
-      discountText: order.discountTotal > 0 ? money(order.discountTotal) : null,
-      shippingText: money(order.shippingTotal),
-      taxText: money(order.taxTotal),
-      totalText: money(order.totalGross),
-    },
+    totals: orderTotals(order, money),
     payments: order.payments.map((payment) => ({
       id: payment.id,
       state: payment.state,

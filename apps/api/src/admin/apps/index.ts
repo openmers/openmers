@@ -5,6 +5,7 @@ import {
   installPrivateApp,
   listApps,
   resumeWebhooks,
+  rotateWebhookSecret,
   signAppSessionJwt,
   uninstallApp,
 } from "@openmers/core"
@@ -19,6 +20,7 @@ const install = fromContract(contract.admin.apps.installPrivate)
 const remove = fromContract(contract.admin.apps.uninstall)
 const token = fromContract(contract.admin.apps.sessionToken)
 const resume = fromContract(contract.admin.apps.resumeWebhooks)
+const rotate = fromContract(contract.admin.apps.rotateWebhookSecret)
 
 /** Admin apps (`/rpc/admin/apps/*`): installations, one-time tokens and webhook suspension. */
 export const appsRoutes = new Hono<RpcEnv>()
@@ -86,4 +88,12 @@ export const appsRoutes = new Hono<RpcEnv>()
     )
     if (!ok) throw new RpcError("NOT_FOUND", { message: "no suspended webhook subscription" })
     return c.json({ ok: true as const }, 200)
+  })
+  .post("/rotateWebhookSecret", rotate.guard, rotate.input, async (c) => {
+    const adminUserId = c.var.rpc.admin?.id
+    if (adminUserId === undefined) throw new RpcError("FORBIDDEN")
+    assertGlobalAppsWrite(c.var.rpc)
+    const { platform, now } = c.var.rpc.ctx
+    const input = { publicId: c.req.valid("json").id, adminUserId }
+    return c.json(await rotateWebhookSecret(platform, input, now), 200)
   })

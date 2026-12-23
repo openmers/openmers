@@ -20,6 +20,7 @@ const order = {
   taxTotal: 2_050,
   discountTotal: 500,
   shippingTotal: 1_000,
+  paymentFee: 0,
   stockException: false,
   lines: [],
   payments: [],

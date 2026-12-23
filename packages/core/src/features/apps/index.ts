@@ -47,6 +47,12 @@ export {
   type ResumeWebhooksInput,
   resumeWebhooks,
 } from "./webhooks/resumeWebhooks"
+export {
+  type RotatedWebhookSecret,
+  rotateWebhookSecret,
+  signingSecrets,
+  WEBHOOK_SECRET_OVERLAP_MS,
+} from "./webhooks/rotateSecret"
 export { newWebhookSecret, WEBHOOK_SECRET_KEY, webhookSecretRef } from "./webhooks/secret"
 export {
   EVENT_HEADER,
@@ -61,5 +67,6 @@ export {
 export {
   subscriptionIndex,
   type WebhookSubscription,
+  webhookUrls,
   webhookUrlsForTopic,
 } from "./webhooks/subscriptionIndex"

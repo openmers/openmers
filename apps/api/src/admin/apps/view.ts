@@ -1,4 +1,4 @@
-import type { AppInstallationRow } from "@openmers/core"
+import { type AppInstallationRow, webhookUrls } from "@openmers/core"
 
 /** Row → wire shape shared by the admin app routes (never includes the token hash). */
 export function appView(row: AppInstallationRow) {
@@ -16,6 +16,8 @@ export function appView(row: AppInstallationRow) {
     trusted: row.trusted,
     agentToolsEnabled: row.agentToolsEnabled,
     disabledAgentTools: row.disabledAgentTools,
+    webhookUrls: webhookUrls(row.manifest),
+    webhooksSuspended: row.webhooksSuspendedAt !== null,
     version: row.version,
     createdAt: row.createdAt,
   }

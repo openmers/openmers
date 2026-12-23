@@ -65,6 +65,10 @@ export const productsRpc = {
     uninstall: procedure(["admin", "apps", "uninstall"], apps.uninstall),
     sessionToken: procedure(["admin", "apps", "sessionToken"], apps.sessionToken),
     resumeWebhooks: procedure(["admin", "apps", "resumeWebhooks"], apps.resumeWebhooks),
+    rotateWebhookSecret: procedure(
+      ["admin", "apps", "rotateWebhookSecret"],
+      apps.rotateWebhookSecret,
+    ),
   },
   onboarding: {
     key: () => [["admin", "onboarding"]],

@@ -16,7 +16,6 @@ import { usePermissions } from "../../lib/permissions"
 import {
   type AppListItem,
   appVersionLabel,
-  isWebhooksSuspended,
   kindLabel,
   permissionsLabel,
   serverErrorMessage,
@@ -24,6 +23,7 @@ import {
   statusLabel,
 } from "./appsForm"
 import { ResumeWebhooks } from "./ResumeWebhooks"
+import { RotateWebhookSecret } from "./RotateWebhookSecret"
 import { UninstallApp } from "./UninstallApp"
 
 const column = createDataTableColumnHelper<AppListItem>()
@@ -71,11 +71,11 @@ export function AppsPage() {
       id: "webhooks",
       header: "Webhooks",
       cell: ({ row }) =>
-        isWebhooksSuspended(row.original) ? (
+        row.original.webhooksSuspended ? (
           <StatusBadge color="red">Suspended</StatusBadge>
         ) : (
           <Text size="small" className="text-muted-foreground">
-            —
+            {row.original.webhookUrls.length > 0 ? row.original.webhookUrls.length : "—"}
           </Text>
         ),
     }),
@@ -85,11 +85,12 @@ export function AppsPage() {
       cell: ({ row }) => {
         if (!canWrite) return null
         const app = row.original
-        const suspended = isWebhooksSuspended(app)
+        const installed = app.status !== "uninstalled"
         return (
           <div className="flex items-center justify-end gap-2">
-            {suspended ? <ResumeWebhooks app={app} /> : null}
-            {app.status === "uninstalled" ? null : <UninstallApp app={app} />}
+            {app.webhooksSuspended ? <ResumeWebhooks app={app} /> : null}
+            {installed && app.webhookUrls.length > 0 ? <RotateWebhookSecret app={app} /> : null}
+            {installed ? <UninstallApp app={app} /> : null}
           </div>
         )
       },

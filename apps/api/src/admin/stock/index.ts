@@ -2,6 +2,7 @@ import { contract } from "@openmers/contract"
 import {
   adjustStock,
   createLocation,
+  deleteLocation,
   getStockLevels,
   importStockCsv,
   listLocations,
@@ -27,6 +28,7 @@ const settingsUpdate = fromContract(contract.admin.stock.settings.update)
 const locationsList = fromContract(contract.admin.stock.locations.list)
 const locationsCreate = fromContract(contract.admin.stock.locations.create)
 const locationsRename = fromContract(contract.admin.stock.locations.rename)
+const locationsDelete = fromContract(contract.admin.stock.locations.delete)
 const levelsList = fromContract(contract.admin.stock.levels.list)
 const levelsGet = fromContract(contract.admin.stock.levels.get)
 const levelsAdjust = fromContract(contract.admin.stock.levels.adjust)
@@ -62,6 +64,13 @@ export const stockRoutes = new Hono<RpcEnv>()
       name: input.name,
     })
     return c.json({ ok: true as const, changed }, 200)
+  })
+  .post("/locations/delete", locationsDelete.guard, locationsDelete.input, async (c) => {
+    const { publicId } = c.req.valid("json")
+    const procedure = contract.admin.stock.locations.delete
+    await assertRecordAccess(c.var.rpc, procedure, "locations", publicId)
+    await deleteLocation(c.var.rpc.ctx, publicId)
+    return c.json({ ok: true as const }, 200)
   })
   .post("/levels/list", levelsList.guard, levelsList.input, async (c) => {
     const scoped = await productCondition(c.var.rpc)

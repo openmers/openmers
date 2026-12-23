@@ -90,6 +90,7 @@ const PUBLIC_ROUTES: Readonly<Record<string, CachePolicy>> = {
   "/catalog/posts": { maxAge: 60, sMaxAge: 300, tags: () => [BLOG] },
   "/catalog/post-tag": { maxAge: 60, sMaxAge: 300, tags: () => [BLOG] },
   "/catalog/redirect": { maxAge: 60, sMaxAge: 300, tags: () => [REDIRECTS] },
+  "/catalog/feed": { maxAge: 60, sMaxAge: 300, tags: () => [CATALOG_LISTINGS] },
   "/catalog/sitemap": { maxAge: 60, sMaxAge: 300, tags: () => [CATALOG_LISTINGS, PAGES, BLOG] },
 }
 

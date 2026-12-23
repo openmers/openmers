@@ -24,8 +24,11 @@ export function VariantStockPage({ variantPublicId }: { variantPublicId: string 
   const { can } = usePermissions()
   const query = useQuery(rpc.admin.stock.levels.get.queryOptions({ input: { variantPublicId } }))
 
-  const locations = useQuery(rpc.admin.stock.locations.list.queryOptions({ input: {} })).data ?? []
-  const nameOf = (id: string) => locations.find((item) => item.publicId === id)?.name ?? id
+  const list = useQuery(rpc.admin.stock.locations.list.queryOptions({ input: {} })).data
+  const locations = list ?? []
+  // a level outside the list belongs to a location deleted before these units came back
+  const nameOf = (id: string) =>
+    locations.find((item) => item.publicId === id)?.name ?? (list ? "Deleted location" : id)
   const movable = query.data?.some((level) => level.onHand > level.reserved)
 
   return (

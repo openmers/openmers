@@ -48,6 +48,8 @@ export type OutboxJobInput = {
   payload: Record<string, unknown>
   event?: string
   appInstallationId?: number
+  /** Address of a `webhook` row. */
+  webhookUrl?: string
   priority?: number
   /** `reindex` merging; if set, a pending row with the same key does not produce a new row. */
   dedupeKey?: string

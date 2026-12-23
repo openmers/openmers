@@ -43,6 +43,7 @@ export {
   toStockBundles,
 } from "./levels/statements"
 export { type TransferStockInput, transferStock } from "./levels/transferStock"
+export { deleteLocation } from "./locations/deleteLocation"
 export {
   type CreateLocationInput,
   createLocation,

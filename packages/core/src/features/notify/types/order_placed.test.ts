@@ -68,6 +68,28 @@ describe("order_placed totals", () => {
     expect(text).toContain("Subtotal: $9.50")
     expect(text).toContain("Includes tax: $1.20")
     expect(text).toContain("Discount already applied: $0.50")
+    expect(html).not.toContain("Payment fee")
+  })
+
+  it("shows the fee of the payment method next to the shipping", () => {
+    const data = buildOrderPlacedData(
+      {
+        ...source,
+        shippingTotal: 700,
+        paymentFee: 200,
+        totalGross: 1700,
+        lines: [{ name: "Item", quantity: 1, unitPriceGross: 1000 }],
+      },
+      "tr",
+    )
+    const html = renderTemplate(orderPlacedType.defaultTemplates.tr.html, data, "html")
+    const text = renderTemplate(orderPlacedType.defaultTemplates.tr.text, data, "text")
+    expect(html).toContain(`Kargo: ${data.shipping}<br>Ödeme ücreti: ${data.paymentFee}<br>`)
+    expect(text).toContain(`Kargo: ${data.shipping}\nÖdeme ücreti: ${data.paymentFee}\nToplam`)
+    expect([data.shipping, data.paymentFee]).toEqual([
+      expect.stringContaining("5,00"),
+      expect.stringContaining("2,00"),
+    ])
   })
 
   it("omits zero tax and discount rows", () => {

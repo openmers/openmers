@@ -53,6 +53,17 @@ export const adminStockLocationsRename = adminProcedure("stock:write")
   .input(z.object({ publicId: publicIdSchema, name: z.string().trim().min(1).max(200) }))
   .output(z.object({ ok: z.literal(true), changed: z.boolean() }))
 
+/** Deletes an empty warehouse; 409 while it holds stock, serves pickup or is the only one. */
+export const adminStockLocationsDelete = adminProcedure("stock:write")
+  .meta(
+    agentTool({
+      risk: "destructive",
+      summary: "Delete a stock location (warehouse) that has no stock left.",
+    }),
+  )
+  .input(z.object({ publicId: publicIdSchema }))
+  .output(z.object({ ok: z.literal(true) }))
+
 export const adminStockLevelsGet = adminProcedure("stock:read")
   .meta(agentTool({ risk: "read", summary: "Read a variant's stock at each location." }))
   .input(z.object({ variantPublicId: publicIdSchema }))
@@ -182,6 +193,7 @@ export const adminStock = {
     list: adminStockLocationsList,
     create: adminStockLocationsCreate,
     rename: adminStockLocationsRename,
+    delete: adminStockLocationsDelete,
   },
   levels: {
     list: adminStockLevelsList,

@@ -29,6 +29,7 @@ const order = (over: Partial<OrderView> = {}): OrderView => ({
   totalGross: 1200,
   discountTotal: 0,
   shippingTotal: 0,
+  paymentFee: 0,
   stockException: false,
   hasPersonalization: false,
   tags: [],

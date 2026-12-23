@@ -56,6 +56,8 @@ export type ShippingTotals = {
   net: number
   tax: number
   gross: number
+  /** The part of `gross` charged for the payment method; absent without a fee. */
+  paymentFee?: number
   /** Rate the tax was computed with; absent when shipping is not taxed. */
   rateBp?: number
 }

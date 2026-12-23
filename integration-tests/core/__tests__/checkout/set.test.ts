@@ -1,6 +1,4 @@
 import {
-  addLine,
-  addVariant,
   approveReturn,
   auditReserved,
   buildIndex,
@@ -11,55 +9,20 @@ import {
   receiveReturn,
   removeVariant,
   requestReturn,
-  setPrices,
   setStock,
-  setVariantComponents,
 } from "@openmers/core"
 import {
   describeOnTargets,
   describeRaceOnTargets,
   expectExactlyOneWinner,
 } from "@openmers/test-utils"
-import type Database from "better-sqlite3"
 import { expect, it } from "vitest"
 import { sqlitePlatform } from "../../../../packages/core/src/features/__testing__/sqlitePlatform"
 import { loadProductSource } from "../../../../packages/core/src/features/catalogIndex/load/loadProductSource"
 import { NOW } from "../catalog/helpers"
 import { count, level } from "../stock/helpers"
 import { reserveCart } from "./helpers"
-import { seedSettle } from "./settleHelpers"
-
-/** Two stocked variants (a, b) and a third, `set`, that is sold as 2 × a + 1 × b. */
-async function seedSet(conn: Database.Database, stock: { a: number; b: number }) {
-  const s = await seedSettle(conn, stock)
-  const set = await addVariant(s.ctx, {
-    productPublicId: s.product,
-    variant: { sku: "SET-1", taxCategoryCode: "standard" },
-  })
-  const list = conn.prepare("SELECT public_id FROM price_lists").pluck().get() as string
-  await setPrices(s.ctx, {
-    priceListPublicId: list,
-    items: [{ variantPublicId: set.publicId, amount: 3000 }],
-  })
-  conn.prepare("UPDATE product_variants SET fulfillment_type = 'physical'").run()
-  const compose = (
-    components: { variantId: string; quantity: number }[],
-    variantId = set.publicId,
-  ) => setVariantComponents(s.ctx, { variantId, components })
-  await compose([
-    { variantId: s.variants.a, quantity: 2 },
-    { variantId: s.variants.b, quantity: 1 },
-  ])
-  // shipping methods are out of scope: digital lines need none
-  conn.prepare("UPDATE product_variants SET fulfillment_type = 'digital'").run()
-  const cartOf = async (variantPublicId: string, quantity: number) => {
-    const cart = s.cart()
-    conn.prepare("UPDATE carts SET customer_id = ? WHERE public_id = ?").run(s.customerId, cart)
-    await addLine({ platform: s.p, now: NOW }, { cartPublicId: cart, variantPublicId, quantity })
-    return cart
-  }
-  return { ...s, set: set.publicId, compose, cartOf }
-}
+import { seedSet } from "./setHelpers"
 
 describeOnTargets("a set of different products", (getDb) => {
   const db = () => getDb()
@@ -143,6 +106,24 @@ describeOnTargets("a set of different products", (getDb) => {
     await approveReturn(admin, { returnPublicId: ret.publicId })
     await receiveReturn(admin, { returnPublicId: ret.publicId })
     expect(stock(s)).toEqual({ a: [8, 0], b: [4, 0] })
+  })
+
+  it("sells while the short component is on backorder, down to its floor", async () => {
+    const s = await seedSet(db(), { a: 10, b: 1 })
+    const available = async () => {
+      const loaded = await loadProductSource(s.p.db, s.product, NOW)
+      const id = db().prepare("SELECT id FROM product_variants WHERE sku = 'SET-1'").pluck().get()
+      return loaded?.source?.available[s.ctx.channel.id]?.[id as number]
+    }
+    expect(await available()).toBe(1)
+    db()
+      .prepare("UPDATE product_variants SET allow_backorder = 1, backorder_floor = -1 WHERE id = ?")
+      .run(s.ids.b)
+    expect(await available()).toBe(2)
+    const cart = await s.cartOf(s.set, 2)
+    await reserveCart(s.p, s.ctx.channel, cart, s.paymentMethodId)
+    expect(level(db(), s.ids.b).reserved).toBe(2)
+    expect(await available()).toBe(0)
   })
 
   it("refuses the order when one component is short and holds nothing", async () => {

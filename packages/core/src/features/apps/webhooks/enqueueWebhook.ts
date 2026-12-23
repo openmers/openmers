@@ -14,7 +14,7 @@ export type EnqueueWebhookInput = {
 }
 
 /**
- * One `webhook` outbox row per subscribed installation, returned as statements for the caller's `atomic()`.
+ * One `webhook` outbox row per subscribed address, returned as statements for the caller's `atomic()`.
  * No subscriber = no row (04-genisletme/03 §7); the caller never delivers inside the request.
  */
 export async function enqueueWebhookStatements(
@@ -30,6 +30,7 @@ export async function enqueueWebhookStatements(
         event: input.topic,
         payload: input.payload,
         appInstallationId: subscription.installationId,
+        webhookUrl: subscription.url,
         requestId: input.requestId,
       },
       input.now,

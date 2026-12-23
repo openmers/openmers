@@ -25,7 +25,8 @@ export type TransferStockInput = {
 
 /**
  * Moves units between two warehouses in one `atomic()`: both levels, one `transfer` movement on each
- * side and one audit row, or nothing. What is reserved in the source stays there (`CONFLICT`). A
+ * side and one audit row, or nothing. A return may have come back to a warehouse deleted since, so
+ * the source may be deleted. What is reserved in the source stays there (`CONFLICT`). A
  * channel that sells from both warehouses gets no low-stock notice, since its total does not move.
  */
 export async function transferStock(ctx: StockCtx, input: TransferStockInput): Promise<void> {
@@ -37,10 +38,10 @@ export async function transferStock(ctx: StockCtx, input: TransferStockInput): P
     throw new StockError("INVALID_INPUT", "choose two different locations")
   }
   const p = ctx.platform
-  await classifyLevelMiss(p.db, variantPublicId, fromLocationPublicId)
+  await classifyLevelMiss(p.db, variantPublicId, fromLocationPublicId, true)
   await classifyLevelMiss(p.db, variantPublicId, toLocationPublicId)
   const variantId = variantIdByPublicId(variantPublicId)
-  const from = locationIdByPublicId(fromLocationPublicId)
+  const from = locationIdByPublicId(fromLocationPublicId, true)
   const to = locationIdByPublicId(toLocationPublicId)
   const levels = await p.db
     .select({ variantId: productVariants.id, locationId: stockLevels.locationId })

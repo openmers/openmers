@@ -150,6 +150,7 @@ export async function buildSettlement(
       totalGross: due,
       discountTotal: snap.totals.discount + storeCredit.creditAmount(snap),
       shippingTotal: snap.shipping.gross,
+      paymentFee: snap.shipping.paymentFee ?? 0,
       shippingAddress: snap.addresses.shipping ?? undefined,
       billingAddress: snap.addresses.billing ?? undefined,
       shippingRegion: (snap.addresses.shipping?.region as string | undefined) ?? null,

@@ -32,6 +32,8 @@ export const AGENT_EXEMPT: Record<string, string> = {
   "paymentCredentials.set": "Stores a provider secret; it must never pass through the chat.",
   "serviceKeys.save":
     "Stores the key of an outside service; the value must never pass through the chat.",
+  "apps.rotateWebhookSecret":
+    "Shows a new signing secret once; the value must never pass through the chat.",
   // An app gets rights in the shop; what it may do is reviewed and decided by a person.
   "storeApps.drafts.apply": "Puts an app's code and permissions live; a human reviews and applies.",
   "storeApps.drafts.discard": "Throws away a draft and its trial data; a human decides.",

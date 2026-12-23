@@ -4,11 +4,15 @@ import { eq } from "drizzle-orm"
 import { expect, it } from "vitest"
 import {
   createDeliverWebhook,
+  installPrivateApp,
   requeueDead,
+  rotateWebhookSecret,
   runOutboxOnce,
   verifySignature,
+  WEBHOOK_SECRET_OVERLAP_MS,
 } from "../../../packages/core/src"
 import {
+  ADMIN_ID,
   appRow,
   enqueue,
   fakeFetch,
@@ -54,6 +58,50 @@ describeOnTargets("webhook delivery", (getDb) => {
     const [row] = await p.db.select().from(outbox)
     expect(row?.status).toBe("sent")
     expect((await appRow(p, app.publicId)).consecutiveFailures).toBe(0)
+  })
+
+  it("sends the event to every address the app gave for it", async () => {
+    const p = await platform()
+    const urls = [HOOK, "https://other.example/hooks"]
+    await installPrivateApp(
+      p,
+      {
+        name: "Two",
+        permissions: [],
+        installedByAdminId: ADMIN_ID,
+        webhooks: urls.map((url) => ({ topic: "order.placed", url })),
+      },
+      NOW,
+    )
+    expect(await enqueue(p)).toBe(2)
+    const { calls, fetchImpl } = fakeFetch(200)
+    await runOutboxOnce(p, handler(fetchImpl), { now: NOW })
+    expect(calls.map((call) => call.url).sort()).toEqual([...urls].sort())
+  })
+
+  it("signs with the old and the new secret for a day after a renewal", async () => {
+    const p = await platform()
+    const { app, webhookSecret: old } = await install(p, true)
+    const input = { publicId: app.publicId, adminUserId: ADMIN_ID }
+    const { secret } = await rotateWebhookSecret(p, input, NOW)
+    expect(secret).not.toBe(old)
+
+    const accepted = async (now: number) => {
+      await enqueue(p)
+      const { calls, fetchImpl } = fakeFetch(200)
+      const deliver = createDeliverWebhook({
+        fetch: fetchImpl,
+        resolve: PUBLIC_RESOLVE,
+        clock: () => now,
+      })
+      await deliver(job(app.id), { platform: p, now })
+      const init = calls[0]?.init
+      const header = new Headers(init?.headers).get("X-OpenMers-Signature") ?? ""
+      const check = (key: string) => verifySignature(header, String(init?.body), key, now)
+      return [await check(old ?? ""), await check(secret)]
+    }
+    expect(await accepted(NOW)).toEqual([true, true])
+    expect(await accepted(NOW + WEBHOOK_SECRET_OVERLAP_MS)).toEqual([false, true])
   })
 
   it("fails with the outbox backoff and bumps the counter on 500", async () => {

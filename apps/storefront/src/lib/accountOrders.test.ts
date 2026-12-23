@@ -31,6 +31,7 @@ function orderView() {
     taxTotal: 500,
     discountTotal: 100,
     shippingTotal: 600,
+    paymentFee: 0,
     paymentTermsDays: null,
     info: [],
     shippingAddress: null,

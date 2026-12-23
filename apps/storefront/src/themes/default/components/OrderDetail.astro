@@ -85,6 +85,9 @@ const { t } = Astro.locals
     <dl class="flex flex-col gap-2 text-sm">
       <div class="flex justify-between"><dt class="text-muted-foreground">{t("Subtotal")}</dt><dd>{totals.subtotalText}</dd></div>
       <div class="flex justify-between"><dt class="text-muted-foreground">{t("Shipping")}</dt><dd>{totals.shippingText}</dd></div>
+      {totals.paymentFeeText && (
+        <div class="flex justify-between"><dt class="text-muted-foreground">{t("Payment fee")}</dt><dd>{totals.paymentFeeText}</dd></div>
+      )}
       <div class="flex justify-between border-t border-border pt-2 font-medium"><dt>{t("Total")}</dt><dd>{totals.totalText}</dd></div>
       <div class="flex justify-between text-muted-foreground"><dt>{t("Includes tax")}</dt><dd>{totals.taxText}</dd></div>
       {totals.discountText && (

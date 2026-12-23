@@ -4,10 +4,9 @@ import type { JobHandler, OutboxJob } from "../../../jobs/types"
 import type { AtomicStatement, Db, Platform } from "../../../platform"
 import { auditStatement } from "../../audit"
 import { OUTBOX_LIMITS } from "../../outbox/types"
-import { useSecret } from "../../secrets"
 import { APP_UNINSTALLED_TOPIC } from "../uninstallApp"
 import { assertPublicHttps, type HostResolver } from "./assertPublicHttps"
-import { webhookSecretRef } from "./secret"
+import { signingSecrets } from "./rotateSecret"
 import { EVENT_HEADER, EVENT_ID_HEADER, SIGNATURE_HEADER, signPayload } from "./signPayload"
 import { webhookUrlsForTopic } from "./subscriptionIndex"
 
@@ -125,16 +124,16 @@ async function postWebhook(
   app: ActiveApp,
   options: WebhookDeliveryOptions,
 ): Promise<void> {
-  const url = webhookUrlsForTopic(app.manifest, job.topic)[0]
+  const url = job.webhookUrl ?? webhookUrlsForTopic(app.manifest, job.topic)[0]
   if (!url) throw new Error("no webhook subscription for this event")
   const target = await assertPublicHttps(url, {
     allowPrivate: options.allowPrivate,
     resolve: options.resolve,
   })
   const body = JSON.stringify(job.payload)
-  const secret = await useSecret(p, webhookSecretRef(app.id), (value) => value)
   // Sign at send time, not tick start: late rows in a slow tick must stay inside the receiver's tolerance.
-  const signed = await signPayload(secret, body, (options.clock ?? Date.now)())
+  const signedAt = (options.clock ?? Date.now)()
+  const signed = await signPayload(await signingSecrets(p, app.id, signedAt), body, signedAt)
   const fetcher: WebhookFetch = options.fetch ?? ((input, init) => fetch(input, init))
 
   const signal =

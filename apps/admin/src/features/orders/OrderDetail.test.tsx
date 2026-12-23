@@ -20,6 +20,7 @@ const order = {
   taxTotal: 2_050,
   discountTotal: 500,
   shippingTotal: 1_000,
+  paymentFee: 300,
   stockException: false,
   lines: [
     {
@@ -43,10 +44,11 @@ describe("OrderDetail", () => {
 
     expect(await screen.findByRole("heading", { name: "Order 1001" })).toBeInTheDocument()
     expect(screen.getByRole("cell", { name: "Sneaker" })).toBeInTheDocument()
-    // subtotal + shipping = total; tax and discount are listed as already inside it
+    // subtotal + shipping + payment fee = total; tax and discount are listed as already inside it
     expect(screen.getByText("$115.50")).toBeInTheDocument()
     expect(screen.getByText("$5.00")).toBeInTheDocument()
-    expect(screen.getByText("$10.00")).toBeInTheDocument()
+    expect(screen.getByText("$7.00")).toBeInTheDocument()
+    expect(screen.getByText("$3.00")).toBeInTheDocument()
     expect(screen.getByText("$20.50")).toBeInTheDocument()
     expect(screen.getByText("$125.50")).toBeInTheDocument()
     expect(api.callsTo("admin.orders.get")[0]?.input).toEqual({ id: "ord_1" })

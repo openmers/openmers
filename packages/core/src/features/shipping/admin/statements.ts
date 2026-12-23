@@ -7,7 +7,7 @@ import {
   taxCategories,
   zones,
 } from "@openmers/db"
-import { and, eq, inArray, type SQL, sql } from "drizzle-orm"
+import { and, eq, inArray, isNull, type SQL, sql } from "drizzle-orm"
 import { type AtomicStatement, type Db, guardedInsertStatement } from "../../../platform"
 import { BUILT_IN_CALCULATORS } from "../calculators"
 import type { CurrencyArgs } from "../types"
@@ -90,7 +90,7 @@ export async function resolvePickupLocationId(
           eq(channelStockLocations.channelId, channelId),
         ),
       )
-      .where(eq(stockLocations.publicId, publicId))
+      .where(and(eq(stockLocations.publicId, publicId), isNull(stockLocations.deletedAt)))
       .limit(1)
   )[0]
   if (!row) {

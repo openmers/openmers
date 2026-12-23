@@ -19,9 +19,12 @@ function item(overrides: Partial<ProductFeedItem> = {}): ProductFeedItem {
     slug: "masa lambası",
     sku: "SKU-1",
     product: "prd_1",
+    variant: "var_1",
+    grouped: false,
+    options: "",
     name: "Masa Lambası",
     imageUrl: "https://cdn.test/lamp.jpg",
-    priceMin: 1234,
+    price: 1234,
     currency: "TRY",
     stockBucket: "in_stock",
     ...overrides,
@@ -77,7 +80,7 @@ describe("buildProductFeed", () => {
     const xml = buildProductFeed(
       [
         item({ sku: "KEEP" }),
-        item({ sku: "NO-PRICE", priceMin: null }),
+        item({ sku: "NO-PRICE", price: null }),
         item({ sku: "NO-SLUG", slug: "" }),
       ],
       options,
@@ -88,8 +91,16 @@ describe("buildProductFeed", () => {
     expect(xml).not.toContain("NO-SLUG")
   })
 
-  it("falls back to the public product id when the sku is empty", () => {
-    const xml = buildProductFeed([item({ sku: "", product: "prd_9" })], options)
-    expect(xml).toContain("<g:id>prd_9</g:id>")
+  it("falls back to the variant id when the sku is empty", () => {
+    const xml = buildProductFeed([item({ sku: "", variant: "var_9" })], options)
+    expect(xml).toContain("<g:id>var_9</g:id>")
+  })
+
+  it("links a variant of a product with several to that variant", () => {
+    const xml = buildProductFeed([item({ grouped: true, options: "Red / M" })], options)
+    expect(xml).toContain("<g:title>Masa Lambası - Red / M</g:title>")
+    expect(xml).toContain("<g:item_group_id>prd_1</g:item_group_id>")
+    expect(xml).toContain("?variant=var_1</g:link>")
+    expect(buildProductFeed([item()], options)).not.toContain("item_group_id")
   })
 })

@@ -15,6 +15,7 @@ export function outboxValues(job: OutboxJobInput, now: number): typeof outbox.$i
     event: job.event,
     payload: job.payload,
     appInstallationId: job.appInstallationId,
+    webhookUrl: job.webhookUrl,
     status: "pending",
     attempts: 0,
     priority: job.priority ?? priorityFor(job.kind),

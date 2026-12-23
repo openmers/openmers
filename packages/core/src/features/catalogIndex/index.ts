@@ -73,6 +73,7 @@ export {
   type ShopPostTagAlternate,
   type ShopPostTagDetail,
 } from "./queries/postTag"
+export { type FeedItem, productFeed } from "./queries/productFeed"
 export {
   listRelatedProducts,
   RELATED_PRODUCTS_MAX,

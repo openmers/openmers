@@ -29,6 +29,8 @@ export const outbox = sqliteTable(
     event: text("event"),
     payload: text("payload", { mode: "json" }).$type<Record<string, unknown>>().notNull(),
     appInstallationId: integer("app_installation_id"),
+    // address of a `webhook` row; empty on rows written before an app could have several
+    webhookUrl: text("webhook_url"),
     status: text("status", { enum: outboxStatuses }).notNull(),
     attempts: integer("attempts").notNull().default(0),
     // smallest first

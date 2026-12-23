@@ -46,7 +46,8 @@ export function OrderDetail({ id }: { id: string }) {
   // the first rows add up; tax and discount are already inside those amounts
   const totals: [string, number][] = [
     ["Subtotal", order.totalGross - order.shippingTotal],
-    ["Shipping", order.shippingTotal],
+    ["Shipping", order.shippingTotal - order.paymentFee],
+    ...(order.paymentFee ? [["Payment fee", order.paymentFee] satisfies [string, number]] : []),
     ["Total", order.totalGross],
     ...(order.taxTotal ? [["Includes tax", order.taxTotal] satisfies [string, number]] : []),
     ...(order.discountTotal

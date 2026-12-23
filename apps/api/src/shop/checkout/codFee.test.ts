@@ -42,6 +42,7 @@ describe("cash on delivery fee", () => {
     expect((await t.place("cod", cart.totals.gross)).status).toBe(200)
     expect(t.h.one<number>("SELECT total_gross FROM orders")).toBe(cart.totals.gross + 500)
     expect(t.h.one<number>("SELECT shipping_total FROM orders")).toBe(500)
+    expect(t.h.one<number>("SELECT payment_fee FROM orders")).toBe(500)
   })
 
   it("is not offered in a currency the fee is not in", async () => {

@@ -46,6 +46,7 @@ export const SENTENCES: readonly Sentence[] = [
   writes("Add a customer: Grace Hopper, grace@example.com", "customers_create"),
   writes("Renk adında bir filtre özelliği ekle, değerleri kırmızı ve mavi", "facets_create"),
   writes("Rename the warehouse to Berlin", "stock_locations_rename"),
+  writes("Delete the empty Berlin warehouse", "stock_locations_delete"),
   writes("Parcel kargosunun adını 'Hızlı Kargo' yap", "shipping_methods_update"),
   asks("Delete the product Shirt 3", "products_delete", "products_deleteMany"),
   asks("Shirt 1 fiyatını 45 euro yap", "prices_set"),

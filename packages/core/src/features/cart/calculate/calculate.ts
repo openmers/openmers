@@ -40,6 +40,7 @@ export function calculate(data: CartData, config: CalcConfig): CartTotals {
     discount: promo.shippingDiscount,
     net: charged + fee,
     gross: charged + fee,
+    ...(fee > 0 ? { paymentFee: fee } : {}),
   }
   const address = toAddress(data.cart.shippingAddress)
   const taxed = applyTax(config, address, lines, promo.lineDiscounts, shipping, taxCategory)

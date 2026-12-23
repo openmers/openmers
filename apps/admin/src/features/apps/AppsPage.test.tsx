@@ -23,6 +23,7 @@ const apps = () => [
     disabledAgentTools: [],
     version: 3,
     createdAt: 0,
+    webhookUrls: ["https://a.example/hook", "https://b.example/hook"],
     webhooksSuspended: false,
   },
   {
@@ -41,6 +42,7 @@ const apps = () => [
     disabledAgentTools: [],
     version: 1,
     createdAt: 0,
+    webhookUrls: [],
     webhooksSuspended: true,
   },
 ]
@@ -119,6 +121,25 @@ describe("AppsPage", () => {
 
     await waitFor(() => expect(api.callsTo("admin.apps.resumeWebhooks")).toHaveLength(1))
     expect(api.callsTo("admin.apps.resumeWebhooks")[0]?.input).toEqual({ id: "app_2" })
+  })
+
+  it("creates a new webhook secret and shows it until the window closes", async () => {
+    const api = mockApi({
+      ...handlers(["apps:read", "apps:write"]),
+      "admin.apps.rotateWebhookSecret": () => ({ secret: "whsec_new", previousValidUntil: 1 }),
+    })
+    const user = userEvent.setup()
+    renderApp("/settings/apps?embedded=1")
+
+    // only the app with webhook addresses has the button
+    await user.click(await screen.findByRole("button", { name: "New webhook secret" }))
+    expect(api.callsTo("admin.apps.rotateWebhookSecret")).toHaveLength(0)
+    await user.click(screen.getByRole("button", { name: "Create new secret" }))
+
+    expect(await screen.findByLabelText("Webhook secret")).toHaveValue("whsec_new")
+    expect(api.callsTo("admin.apps.rotateWebhookSecret")[0]?.input).toEqual({ id: "app_1" })
+    await user.click(screen.getByRole("button", { name: "Done" }))
+    await waitFor(() => expect(screen.queryByLabelText("Webhook secret")).not.toBeInTheDocument())
   })
 
   it("shows the list error message", async () => {

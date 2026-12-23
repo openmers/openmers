@@ -18,7 +18,7 @@ type Manifest = Record<string, unknown>
 export function webhookUrlsForTopic(manifest: Manifest, topic: string): string[] {
   const entries = manifest.webhooks
   if (!Array.isArray(entries)) return []
-  const urls: string[] = []
+  const urls = new Set<string>()
   for (const entry of entries) {
     if (!entry || typeof entry !== "object") continue
     const {
@@ -37,12 +37,19 @@ export function webhookUrlsForTopic(manifest: Manifest, topic: string): string[]
         : Array.isArray(events)
           ? events.filter((value): value is string => typeof value === "string")
           : []
-    if (topics.includes(topic)) urls.push(url)
+    if (topics.includes(topic)) urls.add(url)
   }
-  return urls
+  return [...urls]
 }
 
-/** Active, non-suspended installations subscribed to `topic`; one entry per installation (the first URL wins). */
+/** Every address in the manifest, once. */
+export function webhookUrls(manifest: Manifest): string[] {
+  const entries = Array.isArray(manifest.webhooks) ? manifest.webhooks : []
+  const urls = entries.map((entry) => (entry as { url?: unknown } | null)?.url)
+  return [...new Set(urls.filter((url) => typeof url === "string"))]
+}
+
+/** Active, non-suspended installations subscribed to `topic`; one entry per address. */
 export async function subscriptionIndex(
   p: Pick<Platform, "db">,
   topic: string,
@@ -55,8 +62,11 @@ export async function subscriptionIndex(
     })
     .from(appInstallations)
     .where(and(eq(appInstallations.status, "active"), isNull(appInstallations.webhooksSuspendedAt)))
-  return rows.flatMap((row) => {
-    const url = webhookUrlsForTopic(row.manifest, topic)[0]
-    return url ? [{ installationId: row.id, publicId: row.publicId, url }] : []
-  })
+  return rows.flatMap((row) =>
+    webhookUrlsForTopic(row.manifest, topic).map((url) => ({
+      installationId: row.id,
+      publicId: row.publicId,
+      url,
+    })),
+  )
 }

@@ -173,6 +173,10 @@ export const newRpc = {
     list: procedure(["admin", "apps", "list"], apps.list),
     uninstall: procedure(["admin", "apps", "uninstall"], apps.uninstall),
     resumeWebhooks: procedure(["admin", "apps", "resumeWebhooks"], apps.resumeWebhooks),
+    rotateWebhookSecret: procedure(
+      ["admin", "apps", "rotateWebhookSecret"],
+      apps.rotateWebhookSecret,
+    ),
   },
   wishlist: {
     key: () => [["admin", "wishlist"]],

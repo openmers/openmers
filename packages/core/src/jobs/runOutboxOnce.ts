@@ -33,6 +33,7 @@ async function loadClaimed(db: Db, ids: readonly number[]): Promise<OutboxJob[]>
         event: outbox.event,
         payload: outbox.payload,
         appInstallationId: outbox.appInstallationId,
+        webhookUrl: outbox.webhookUrl,
         attempts: outbox.attempts,
       })
       .from(outbox)
@@ -51,6 +52,7 @@ async function loadClaimed(db: Db, ids: readonly number[]): Promise<OutboxJob[]>
         topic: topicOf(row),
         payload: row.payload ?? {},
         appInstallationId: row.appInstallationId === null ? null : Number(row.appInstallationId),
+        webhookUrl: row.webhookUrl,
         attempts: row.attempts,
       },
     ]

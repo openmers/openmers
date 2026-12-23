@@ -58,6 +58,8 @@ export type OrderView = {
   totalGross: number
   discountTotal: number
   shippingTotal: number
+  /** The part of `shippingTotal` charged for the payment method. */
+  paymentFee: number
   stockException: boolean
   hasPersonalization: boolean
   placedAt: number
@@ -149,6 +151,7 @@ export async function getOrder(
     totalGross: Number(o.total_gross),
     discountTotal: Number(o.discount_total),
     shippingTotal: Number(o.shipping_total),
+    paymentFee: Number(o.payment_fee),
     stockException: Number(o.stock_exception) === 1,
     hasPersonalization: Number(o.has_personalization) === 1,
     placedAt: Number(o.placed_at),

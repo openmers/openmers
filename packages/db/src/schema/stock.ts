@@ -32,6 +32,8 @@ export const stockLocations = sqliteTable(
     countryCode: text("country_code"),
     active: integer("active", { mode: "boolean" }).notNull().default(true),
     pickupEnabled: integer("pickup_enabled", { mode: "boolean" }).notNull().default(false),
+    // the row stays for past orders and movements
+    deletedAt: integer("deleted_at"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

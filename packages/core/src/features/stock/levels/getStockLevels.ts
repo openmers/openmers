@@ -17,25 +17,31 @@ export type StockLevelItem = {
 export function getStockLevelsQuery(db: Db, channelId: number, variantPublicId: string) {
   const variantId = sql`(SELECT ${productVariants.id} FROM ${productVariants}
     WHERE ${productVariants.publicId} = ${variantPublicId} AND ${productVariants.deletedAt} IS NULL)`
-  return db
-    .select({
-      location: stockLocations.publicId,
-      onHand: stockLevels.onHand,
-      reserved: stockLevels.reserved,
-      safety: stockLevels.safety,
-      version: stockLevels.version,
-    })
-    .from(stockLevels)
-    .innerJoin(stockLocations, eq(stockLocations.id, stockLevels.locationId))
-    .innerJoin(
-      channelStockLocations,
-      and(
-        eq(channelStockLocations.locationId, stockLevels.locationId),
-        eq(channelStockLocations.channelId, channelId),
-      ),
-    )
-    .where(sql`${stockLevels.variantId} = ${variantId}`)
-    .orderBy(asc(stockLocations.publicId))
+  return (
+    db
+      .select({
+        location: stockLocations.publicId,
+        onHand: stockLevels.onHand,
+        reserved: stockLevels.reserved,
+        safety: stockLevels.safety,
+        version: stockLevels.version,
+      })
+      .from(stockLevels)
+      .innerJoin(stockLocations, eq(stockLocations.id, stockLevels.locationId))
+      .innerJoin(
+        channelStockLocations,
+        and(
+          eq(channelStockLocations.locationId, stockLevels.locationId),
+          eq(channelStockLocations.channelId, channelId),
+        ),
+      )
+      // a deleted warehouse shows only while something came back to it, so it can be moved out
+      .where(
+        sql`${stockLevels.variantId} = ${variantId}
+        AND (${stockLocations.deletedAt} IS NULL OR ${stockLevels.onHand} > 0)`,
+      )
+      .orderBy(asc(stockLocations.publicId))
+  )
 }
 
 export async function getStockLevels(

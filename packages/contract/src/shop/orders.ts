@@ -28,6 +28,8 @@ export const orderViewSchema = orderSummarySchema.extend({
   taxTotal: money,
   discountTotal: money,
   shippingTotal: money,
+  /** The part of `shippingTotal` charged for the payment method, e.g. cash on delivery. */
+  paymentFee: money,
   /** Snapshotted company payment terms in days; `null` when the order has no fixed terms. */
   paymentTermsDays: z.number().int().nullable(),
   /** Address copied at checkout; `null` when nothing ships. */

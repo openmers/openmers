@@ -16,6 +16,7 @@ const base = {
   taxTotal: 500,
   discountTotal: 100,
   shippingTotal: 600,
+  paymentFee: 0,
   shippingAddress: null,
   paymentMethod: null,
   info: [],

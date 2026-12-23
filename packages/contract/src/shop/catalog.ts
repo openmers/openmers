@@ -173,6 +173,26 @@ export const shopCatalog = {
   redirect: procedure
     .input(z.object({ path: z.string().min(1).max(500) }))
     .output(z.object({ to: z.string(), status: z.union([z.literal(301), z.literal(302)]) })),
+  /** Products for shopping sites: one item per variant, `limit` counts products. */
+  feed: procedure.input(z.object({ cursor: z.string().max(64).optional(), limit })).output(
+    z.object({
+      items: z.array(
+        z.object({
+          product: z.string(),
+          variant: z.string(),
+          slug: z.string(),
+          name: z.string(),
+          options: z.string(),
+          sku: z.string(),
+          price: z.number().int().nullable(),
+          currency: z.string(),
+          stockBucket: z.enum(["out", "low", "in_stock"]),
+          image: shopImage.nullable(),
+        }),
+      ),
+      nextCursor: z.string().nullable(),
+    }),
+  ),
   /** One page of storefront sitemap entries (channel-visible records only). */
   sitemap: procedure
     .input(

@@ -85,10 +85,8 @@ export async function uninstallApp(
       ]
     : []
   const notify =
-    app &&
-    app.webhooksSuspendedAt === null &&
-    webhookUrlsForTopic(app.manifest, APP_UNINSTALLED_TOPIC).length > 0
-      ? [
+    app && app.webhooksSuspendedAt === null
+      ? webhookUrlsForTopic(app.manifest, APP_UNINSTALLED_TOPIC).map((webhookUrl) =>
           enqueueStatement(
             p.db,
             {
@@ -96,11 +94,12 @@ export async function uninstallApp(
               event: APP_UNINSTALLED_TOPIC,
               payload: { app: input.publicId, uninstalledAt: now },
               appInstallationId: app.id,
+              webhookUrl,
             },
             now,
             guard,
           ),
-        ]
+        )
       : []
   const result = await p.atomic([...settle, ...notify, audit, update])
   return (result.at(-1) ?? 0) > 0

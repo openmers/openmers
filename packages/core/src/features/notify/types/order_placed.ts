@@ -14,6 +14,8 @@ export const orderPlacedDataSchema = z.object({
   currency: z.string(),
   subtotal: z.string(),
   shipping: z.string(),
+  /** Charged for the payment method, e.g. cash on delivery. */
+  paymentFee: z.string().optional(),
   total: z.string(),
   /** Formatted order tax total; omitted in snapshots taken before the field was added. */
   tax: z.string().optional(),
@@ -50,6 +52,8 @@ export type OrderPlacedSource = {
   number: string
   currency: string
   shippingTotal: number
+  /** The part of `shippingTotal` charged for the payment method. */
+  paymentFee?: number | null
   totalGross: number
   taxTotal?: number | null
   discountTotal?: number | null
@@ -84,7 +88,8 @@ export function buildOrderPlacedData(
     currency: source.currency,
     // not the sum of the lines: unit prices are rounded, and the rows must add up to the total
     subtotal: money(source.totalGross - source.shippingTotal),
-    shipping: money(source.shippingTotal),
+    shipping: money(source.shippingTotal - (source.paymentFee ?? 0)),
+    ...(source.paymentFee ? { paymentFee: money(source.paymentFee) } : {}),
     total: money(source.totalGross),
     ...(source.taxTotal ? { tax: money(source.taxTotal) } : {}),
     ...(source.discountTotal ? { discount: money(source.discountTotal) } : {}),

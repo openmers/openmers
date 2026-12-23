@@ -31,7 +31,7 @@ export async function loadSets(db: Db, channelIds: number[], productId: number) 
     if (row.lang != null) part.names[String(row.lang)] = String(row.name)
   }
   if (contents.size === 0) return { contents, sellable: [] }
-  const amount = setSellableSql(sql`${productVariants.id}`, sql`${channels.id}`)
+  const amount = setSellableSql(sql`${productVariants.id}`, sql`${channels.id}`, true)
   const sellable = await inChunks(channelIds, (chunk) =>
     db
       .select({

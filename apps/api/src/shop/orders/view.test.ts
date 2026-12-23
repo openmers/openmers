@@ -15,6 +15,7 @@ function coreOrder(overrides: Partial<OrderView> = {}): OrderView {
     totalGross: 5000,
     discountTotal: 100,
     shippingTotal: 600,
+    paymentFee: 0,
     stockException: false,
     hasPersonalization: false,
     placedAt: 0,

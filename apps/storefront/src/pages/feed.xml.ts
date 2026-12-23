@@ -4,7 +4,7 @@ import { buildProductFeed, type ProductFeedItem } from "../lib/productFeed"
 import { siteOrigin } from "../lib/siteOrigin"
 
 const PAGE = 100
-const MAX_PRODUCTS = 5000
+const MAX_ITEMS = 20_000
 
 const xml = (body: string) =>
   new Response(body, {
@@ -14,7 +14,7 @@ const xml = (body: string) =>
     },
   })
 
-/** `/feed.xml[?lang=]`: Google Merchant style RSS 2.0 over the public catalog listing. */
+/** `/feed.xml[?lang=]`: Google Merchant style RSS 2.0 with one item per variant. */
 export const GET: APIRoute = async ({ url, request }) => {
   const info = await getChannelInfo()
   const lang = url.searchParams.get("lang") ?? info.defaultLang
@@ -23,22 +23,27 @@ export const GET: APIRoute = async ({ url, request }) => {
   const api = createShopApi(lang)
   const items: ProductFeedItem[] = []
   let cursor: string | undefined
-  while (items.length < MAX_PRODUCTS) {
-    const page = await api.catalog.list({ cursor, limit: PAGE })
+  while (items.length < MAX_ITEMS) {
+    const page = await api.catalog.feed({ cursor, limit: PAGE })
+    const variants = new Map<string, number>()
+    for (const { product } of page.items) variants.set(product, (variants.get(product) ?? 0) + 1)
     for (const item of page.items) {
       items.push({
         slug: item.slug,
         sku: item.sku,
         product: item.product,
+        variant: item.variant,
+        grouped: (variants.get(item.product) ?? 0) > 1,
+        options: item.options,
         name: item.name,
-        imageUrl: item.thumb?.url ?? null,
-        priceMin: item.priceMin,
+        imageUrl: item.image?.url ?? null,
+        price: item.price,
         currency: item.currency,
         stockBucket: item.stockBucket,
       })
     }
-    if (items.length >= MAX_PRODUCTS) {
-      items.length = MAX_PRODUCTS
+    if (items.length >= MAX_ITEMS) {
+      items.length = MAX_ITEMS
       break
     }
     if (!page.nextCursor) break

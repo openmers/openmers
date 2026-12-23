@@ -20,6 +20,9 @@ const appSchema = z.object({
   trusted: z.boolean(),
   agentToolsEnabled: z.boolean(),
   disabledAgentTools: z.array(z.string()),
+  /** Addresses the app gets events on. */
+  webhookUrls: z.array(z.string()),
+  webhooksSuspended: z.boolean(),
   version: z.number().int(),
   createdAt: z.number().int(),
 })
@@ -86,10 +89,19 @@ export const adminAppsResumeWebhooks = adminProcedure("apps:write")
   .input(z.object({ id: appId }))
   .output(z.object({ ok: z.literal(true) }))
 
+/**
+ * `admin.apps.rotateWebhookSecret`: new signing secret, returned once; the old one also signs until
+ * `previousValidUntil` (`apps:write`).
+ */
+export const adminAppsRotateWebhookSecret = adminProcedure("apps:write")
+  .input(z.object({ id: appId }))
+  .output(z.object({ secret: z.string(), previousValidUntil: z.number().int() }))
+
 export const adminApps = {
   list: adminAppsList,
   installPrivate: adminAppsInstallPrivate,
   uninstall: adminAppsUninstall,
   sessionToken: adminAppsSessionToken,
   resumeWebhooks: adminAppsResumeWebhooks,
+  rotateWebhookSecret: adminAppsRotateWebhookSecret,
 }

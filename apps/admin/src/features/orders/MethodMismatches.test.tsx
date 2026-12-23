@@ -19,6 +19,7 @@ const order = {
   taxTotal: 0,
   discountTotal: 0,
   shippingTotal: 0,
+  paymentFee: 0,
   stockException: false,
   lines: [],
   payments: [],

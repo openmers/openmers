@@ -1,5 +1,5 @@
 import { channelStockLocations, stockLocations } from "@openmers/db"
-import { and, asc, eq, sql } from "drizzle-orm"
+import { and, asc, eq, isNull, sql } from "drizzle-orm"
 import { affected, guardedInsertStatement } from "../../../platform"
 import { auditStatement } from "../../audit"
 import { auditActorOf } from "../../catalog/products/types"
@@ -88,7 +88,9 @@ export async function renameLocation(
   const [location] = await p.db
     .select({ id: stockLocations.id, name: stockLocations.name })
     .from(stockLocations)
-    .where(eq(stockLocations.publicId, input.locationPublicId))
+    .where(
+      and(eq(stockLocations.publicId, input.locationPublicId), isNull(stockLocations.deletedAt)),
+    )
     .limit(1)
   if (!location) throw new StockError("NOT_FOUND", "location not found")
   if (location.name === name) return { changed: false }
@@ -132,7 +134,8 @@ export async function linkLocationToChannel(
       createdAt: ctx.now,
       updatedAt: ctx.now,
     },
-    sql`EXISTS (SELECT 1 FROM ${stockLocations} WHERE ${stockLocations.publicId} = ${input.locationPublicId})`,
+    sql`EXISTS (SELECT 1 FROM ${stockLocations} WHERE ${stockLocations.publicId} = ${input.locationPublicId}
+      AND ${stockLocations.deletedAt} IS NULL)`,
   )
   const result = await p.atomic([
     {
@@ -175,6 +178,7 @@ export async function listLocations(ctx: Pick<StockCtx, "platform" | "channel">)
         eq(channelStockLocations.channelId, ctx.channel.id),
       ),
     )
+    .where(isNull(stockLocations.deletedAt))
     .orderBy(asc(stockLocations.name), asc(stockLocations.publicId))
   return rows
 }
