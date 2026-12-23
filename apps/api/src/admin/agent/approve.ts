@@ -7,7 +7,9 @@ import {
   lockAgentSession,
   releaseAgentSession,
 } from "@openmers/core"
+import { publish } from "../../features/agent/bus"
 import { runApprovedTool } from "../../features/agent/tools/registry"
+import { isOutsideCall } from "../../mcp/approvals"
 import type { ApiContext } from "../../rpc/base"
 import { invokerFor, ownSession, sessionToolList, startLoop } from "./support"
 
@@ -87,6 +89,14 @@ export async function approve(
         { id: session.id, token: held.token, status: "awaiting_approval" },
         now,
       )
+    } else if (isOutsideCall(call.callId)) {
+      // The words in this chat came from another agent: they must not steer ours with this admin's rights.
+      await releaseAgentSession(
+        context.platform,
+        { id: session.id, token: held.token, status: "idle" },
+        now,
+      )
+      publish(session.id, { type: "done", status: "idle" })
     } else {
       resumed = true
       startLoop(context, held, agent, tools)

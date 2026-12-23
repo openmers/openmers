@@ -13,6 +13,7 @@ export const API_KEY_LAST_USED_INTERVAL_MS = 5 * 60_000
 export type ApiKeyPrincipal = {
   id: number
   publicId: string
+  name: string
   createdByAdminId: number
   /** The key's effective grants: its own permissions intersected with the issuer's current ones. */
   assignments: RoleAssignment[]
@@ -60,6 +61,7 @@ export async function authenticateApiKey(
     .select({
       id: apiKeys.id,
       publicId: apiKeys.publicId,
+      name: apiKeys.name,
       keyHash: apiKeys.keyHash,
       createdByAdminId: apiKeys.createdByAdminId,
       permissions: apiKeys.permissions,
@@ -84,6 +86,7 @@ export async function authenticateApiKey(
   return {
     id: row.id,
     publicId: row.publicId,
+    name: row.name,
     createdByAdminId: row.createdByAdminId,
     assignments: keyAssignments(
       row.permissions,

@@ -2,6 +2,7 @@ import type { Context } from "hono"
 import { Hono } from "hono"
 import type { AppEnv } from "../http/env"
 import { apiError } from "../http/errors"
+import { mcpRoute } from "../mcp"
 import { restApp, rpcApp } from "./index"
 
 type MountedEnv = { Variables: AppEnv["Variables"]; Bindings: AppEnv["Variables"] }
@@ -15,6 +16,7 @@ const mounted = new Hono<MountedEnv>()
     for (const [name, value] of Object.entries(c.env)) c.set(name as "requestId", value as string)
     await next()
   })
+  .all("/api/mcp", mcpRoute)
   .route("/api", restApp)
   .route("/rpc", rpcApp)
 

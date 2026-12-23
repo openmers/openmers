@@ -45,12 +45,15 @@ This creates the database, storage and queue, deploys the shop and prints its ad
 | E-mail                                                                               | Resend on both targets, SMTP on Node.js only            |
 | Channels, currencies, languages                                                      | Several per installation                                |
 | Chat assistant in the admin                                                          | Works with your own OpenAI-compatible model endpoint    |
+| Outside AI agents (MCP) at `/api/mcp`                                                | With an API key; risky steps wait for your approval     |
 | SMS (order messages, phone check for cash on delivery)                               | NetGSM, tried in its sandbox only                       |
 | Parcel tracking                                                                      | Links to the pages of well-known carriers               |
 | Small apps written for your shop by the chat assistant                               | New; needs `workerd` or Workers Paid, see below         |
 | Carrier shipments, e-invoice and marketplace integrations                            | Not built yet                                           |
 
 **Small apps.** Ask the assistant for something the shop does not do ("a page of orders to pack, with a button and who packed them"). It writes a small app in a draft; you review what the app may do, try it and apply it. The code runs apart from the shop, without network or files. On your own server install `bubblewrap`, run `npm i --prefix ~/workerd workerd` and set `OPENMERS_WORKERD` in `.env` to the full path of `~/workerd/node_modules/@cloudflare/workerd-linux-64/bin/workerd` (`-linux-arm64` on ARM); on Cloudflare take the slashes off the `worker_loaders` line in the API's wrangler file. Without them this part stays off.
+
+**Your own AI agent.** Any agent that speaks MCP can work in your shop: create an API key under Settings → API keys with the permissions you want to give, then for example `claude mcp add --transport http shop https://your-shop.com/api/mcp --header "Authorization: Bearer <key>"`. It sees only the tools the key allows, customers' e-mails and phones are masked, and deleting, moving money or sending things out waits for your approval in the admin chat (so the chat assistant has to be set up for those).
 
 Payment, e-mail and SMS providers are modules listed in `store.config.ts`; each one is a package under `packages/modules`.
 

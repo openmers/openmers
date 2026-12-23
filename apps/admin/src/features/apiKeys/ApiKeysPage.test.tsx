@@ -97,6 +97,7 @@ describe("ApiKeysPage", () => {
     })
     expect(await screen.findByDisplayValue("om_live_secret_value")).toBeInTheDocument()
     expect(screen.getByText("This key is shown only once. Copy it now.")).toBeInTheDocument()
+    expect(screen.getByDisplayValue(`${window.location.origin}/api/mcp`)).toBeInTheDocument()
 
     await user.click(screen.getByRole("button", { name: "Done" }))
     expect(screen.queryByDisplayValue("om_live_secret_value")).not.toBeInTheDocument()

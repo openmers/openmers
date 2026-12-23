@@ -32,6 +32,8 @@ import {
   emptyCreate,
 } from "./apiKeysForm"
 
+const MCP_ADDRESS = `${window.location.origin}/api/mcp`
+
 /** Opens the create dialog and shows the secret once, then forgets it on close. */
 export function CreateApiKey() {
   const queryClient = useQueryClient()
@@ -105,6 +107,17 @@ export function CreateApiKey() {
                     <Copy content={result.key} />
                   </div>
                   <Hint>Prefix {result.keyPrefix} identifies this key in the list.</Hint>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="api-key-mcp">Address for AI agents (MCP)</Label>
+                  <div className="flex items-center gap-2">
+                    <Input id="api-key-mcp" readOnly value={MCP_ADDRESS} />
+                    <Copy content={MCP_ADDRESS} />
+                  </div>
+                  <Hint>
+                    Add it to your agent with this key as the Bearer token. Deleting, refunding and
+                    sending wait for your approval in the agent chat.
+                  </Hint>
                 </div>
               </FocusModalBody>
               <FocusModalFooter>

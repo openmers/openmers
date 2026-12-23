@@ -46,23 +46,36 @@ async function apiKeyGuard(
   access: AdminAccess,
   authorization: string,
 ): Promise<AdminGuardResult> {
+  const { actor, apiKey } = await apiKeyActor(context.platform, ctx, authorization)
+  if (!keyMayUse(actor.permissions, access)) throw new RpcError("FORBIDDEN")
+  return { actor, apiKey }
+}
+
+/** Whether a key with these permissions may call a route of this access level. */
+export function keyMayUse(permissions: ReadonlySet<string>, access: AdminAccess): boolean {
+  return access !== "session" && !SESSION_ONLY_PERMISSIONS.has(access) && permissions.has(access)
+}
+
+/** The key behind the header with what it may do in this channel; 401 without a valid one. */
+export async function apiKeyActor(
+  platform: ApiInitialContext["platform"],
+  ctx: Ctx,
+  authorization: string,
+) {
   const bearer = /^Bearer +(\S+) *$/i.exec(authorization)?.[1]
-  const key = bearer ? await authenticateApiKey(context.platform, bearer, ctx.now) : null
+  const key = bearer ? await authenticateApiKey(platform, bearer, ctx.now) : null
   if (!key) throw new RpcError("UNAUTHENTICATED")
   // Extra per-key budget on top of the per-client one of the middleware: one key across many IPs.
-  const limit = await context.platform.rateLimit(`apiKey:${key.id}`)
+  const limit = await platform.rateLimit(`apiKey:${key.id}`)
   if (!limit.ok) throw new RpcError("RATE_LIMITED")
-  if (access === "session" || SESSION_ONLY_PERMISSIONS.has(access)) {
-    throw new RpcError("FORBIDDEN")
-  }
   const assignments: RoleAssignment[] = key.assignments.map((a) => ({
     ...a,
     permissions: a.permissions.filter((p) => !SESSION_ONLY_PERMISSIONS.has(p)),
   }))
-  const held = resolvePermissions(assignments, ctx.channel.id)
-  if (!held.has(access)) throw new RpcError("FORBIDDEN")
+  const permissions = resolvePermissions(assignments, ctx.channel.id)
   return {
-    actor: { type: "apiKey", id: key.id, permissions: held },
+    name: key.name,
+    actor: { type: "apiKey" as const, id: key.id, permissions },
     apiKey: { id: key.id, createdByAdminId: key.createdByAdminId, assignments },
   }
 }
