@@ -34,6 +34,8 @@ export const SENTENCES: readonly Sentence[] = [
   writes("Add a product called Blue Mug", "products_create", "products_createMany"),
   writes("Shirt 1 ürününün adını 'Keten Gömlek' yap", "products_update"),
   writes("Create a 10% discount code SPRING10", "promotions_create"),
+  writes("Make a content type for size charts", "contentTypes_create"),
+  writes("Add a Material field to my products", "fieldDefinitions_create"),
   writes("'Yaz' adında bir koleksiyon aç", "collections_create"),
   writes("Write a draft blog post about caring for linen", "posts_create"),
   writes("Hakkımızda sayfası oluştur", "pages_create"),

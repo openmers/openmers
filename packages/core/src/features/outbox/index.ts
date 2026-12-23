@@ -1,5 +1,6 @@
 export { isDead, nextAttemptDelay } from "./backoff"
 export { enqueueStatement } from "./enqueueStatement"
+export { FULL_REINDEX_EVENT, fullReindexJob } from "./fullReindexJob"
 export { claimBatch, claimStatement, dueCandidatesQuery } from "./queries/claimBatch"
 export {
   countByStatus,

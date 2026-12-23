@@ -1,14 +1,9 @@
 import { Button, Hint, Input, Label, Text } from "@openmers/ui"
 import { useQueries, useQuery } from "@tanstack/react-query"
 import { useState } from "react"
-import { toApiError } from "../../lib/apiError"
-import { useShopLanguages } from "../../lib/languages"
-import {
-  type NamedRecord,
-  type RecordType,
-  recordName,
-  searchRecords,
-} from "../../lib/recordLookup"
+import { toApiError } from "../lib/apiError"
+import { useShopLanguages } from "../lib/languages"
+import { type NamedRecord, type RecordType, recordName, searchRecords } from "../lib/recordLookup"
 
 /** Records a rule is limited to, found by name; `value` is their public ids, comma separated. */
 export function RecordListField({
@@ -17,13 +12,17 @@ export function RecordListField({
   type,
   value,
   disabled,
+  single = false,
   onChange,
 }: {
   id: string
-  label: string
+  /** Missing when the caller shows its own label for `id`. */
+  label?: string
   type: RecordType
   value: string
   disabled: boolean
+  /** Takes one record: a new choice replaces the old one. */
+  single?: boolean
   onChange: (value: string) => void
 }) {
   const [q, setQ] = useState("")
@@ -47,7 +46,7 @@ export function RecordListField({
 
   return (
     <div className="flex flex-col gap-1">
-      <Label htmlFor={id}>{label}</Label>
+      {label ? <Label htmlFor={id}>{label}</Label> : null}
       {ids.map((publicId, index) => {
         const name =
           picked.find((record) => record.id === publicId)?.name ?? names[index]?.data ?? publicId
@@ -88,7 +87,7 @@ export function RecordListField({
           className="justify-start"
           onClick={() => {
             setPicked([...picked, record])
-            onChange([...ids, record.id].join(", "))
+            onChange(single ? record.id : [...ids, record.id].join(", "))
             setQ("")
           }}
         >

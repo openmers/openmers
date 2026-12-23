@@ -48,6 +48,7 @@ export async function duplicatePage(
           status: "draft",
           publishedAt: null,
           robots: source.robots,
+          customFields: source.customFields,
           version: 0,
           createdAt: ctx.now,
           updatedAt: ctx.now,

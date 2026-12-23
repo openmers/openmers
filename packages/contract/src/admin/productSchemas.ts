@@ -64,6 +64,8 @@ export const variantInputSchema = z.object({
       "Sell it as a gift card: digital, untaxed, without stock. The buyer of a paid order gets one code per piece, worth what they paid.",
     ),
   leadTimeDays: intOrNull,
+  /** Given = replace the whole set of custom field values. */
+  customFields: jsonObject,
   optionValues: z
     .array(z.object({ option: codeSchema, value: codeSchema }))
     .max(20)

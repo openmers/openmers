@@ -80,6 +80,9 @@ export const PUBLIC_ID_PREFIXES = {
   dunning_attempts: "dun_",
   deliveries: "sdl_",
   retention_offers: "rto_",
+  field_definitions: "fld_",
+  content_types: "cty_",
+  content_entries: "cen_",
 } as const
 
 export type PublicIdPrefix = (typeof PUBLIC_ID_PREFIXES)[keyof typeof PUBLIC_ID_PREFIXES]

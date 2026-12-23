@@ -1,5 +1,6 @@
 import { z } from "zod"
 import type { ShopClient } from "./api"
+import { type ShownField, shownFieldsSchema } from "./customFields"
 import { t } from "./i18n"
 import { type PersonalizationModel, toPersonalization } from "./personalization"
 import type { CardRating } from "./ratings"
@@ -31,6 +32,8 @@ export type VariantModel = {
   images: ImageModel[]
   /** What is inside when the variant is a set. */
   contents: { name: string; quantity: number }[]
+  /** The shop's own fields of this variant. */
+  fields?: ShownField[]
 }
 export type OptionModel = {
   code: string
@@ -60,6 +63,8 @@ export type ProductModel = {
   stockBucket: ProductStockBucket
   /** Product-level input definition inherited by variants without their own; `null` when disabled. */
   personalization: PersonalizationModel | null
+  /** The shop's own fields of the product. */
+  fields?: ShownField[]
 }
 
 const FALLBACK_LOCALE = "en-US"
@@ -125,6 +130,7 @@ const productViewSchema = z.object({
     .catch({ title: null, description: null }),
   robots: z.string().nullable().catch(null),
   hreflang: z.array(z.object({ lang: z.string(), slug: z.string() })).catch([]),
+  fields: shownFieldsSchema,
   collections: z.array(z.string()).catch([]),
   images: z.array(imageSchema).catch([]),
   options: z
@@ -152,6 +158,7 @@ const productViewSchema = z.object({
           .catch([]),
         stock: z.string(),
         images: z.array(imageSchema).catch([]),
+        fields: shownFieldsSchema,
         contents: z.array(z.object({ name: z.string(), quantity: z.number() })).catch([]),
       }),
     )
@@ -185,6 +192,7 @@ export function toProduct(data: Record<string, unknown>, lang = "en"): ProductMo
     price: { min: view.price.min, max: view.price.max, currency },
     stockBucket,
     personalization: toPersonalization(data.personalization, lang),
+    fields: view.fields,
     options: view.options.map((option) => ({ ...option, name: option.name ?? option.code })),
     variants: view.variants.map((v) => {
       const amount = v.prices[0]?.amount ?? null
@@ -201,6 +209,7 @@ export function toProduct(data: Record<string, unknown>, lang = "en"): ProductMo
         options: v.options,
         images: images(v.images),
         contents: v.contents,
+        fields: v.fields,
       }
     }),
   }

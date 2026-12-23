@@ -146,6 +146,7 @@ export function variantRows(
         fulfillmentType: variant.giftCard ? "digital" : (variant.fulfillmentType ?? "physical"),
         giftCard: variant.giftCard ?? false,
         leadTimeDays: variant.leadTimeDays ?? null,
+        customFields: variant.customFields ?? null,
         createdAt: now,
         updatedAt: now,
       })

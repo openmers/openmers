@@ -35,6 +35,7 @@ export type ProductVariantDetail = {
   fulfillmentType: "physical" | "digital"
   giftCard: boolean
   leadTimeDays: number | null
+  customFields: Record<string, unknown> | null
   version: number
   optionValues: Array<{ option: string; value: string }>
   facetValues: ProductFacetValueDetail[]

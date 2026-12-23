@@ -1,6 +1,6 @@
 import { products, productTranslations, productVariants, taxCategories } from "@openmers/db"
 import { and, eq, isNull } from "drizzle-orm"
-import { assertExtensionFields } from "../products/assertExtensionFields"
+import { withCheckedFields } from "../products/assertExtensionFields"
 import { loadProductFacetValueRefs } from "../products/facetValues"
 import { resolveUpdateTranslations } from "../products/resolveSlug"
 import {
@@ -211,7 +211,7 @@ async function changedTaxCategory(
 export async function planUpdate(ctx: CatalogCtx, row: LoadedProduct, entry: CreateProductInput) {
   const patch = patchOf(entry)
   // Same refusal as the write, so the preview reports it too.
-  assertExtensionFields(patch)
+  Object.assign(patch, await withCheckedFields(ctx.platform.db, "product", patch))
   const stored = await loadTranslations(ctx, row.id)
   const translations = (await resolveUpdateTranslations(
     ctx.platform.db,

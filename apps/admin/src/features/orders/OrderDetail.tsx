@@ -17,7 +17,9 @@ import { Link } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate, formatMoney } from "../../lib/format"
+import { usePermissions } from "../../lib/permissions"
 import { orderPaymentLabel, statusLabel } from "../../lib/statusLabel"
+import { RecordFieldsCard } from "../customFields/RecordFieldsCard"
 import { PageColumns } from "../shell/PageColumns"
 import { PageContainer } from "../shell/PageContainer"
 import { usePageTitle } from "../shell/usePageTitle"
@@ -36,6 +38,7 @@ import { ReturnsPanel } from "./ReturnsPanel"
 
 /** Order view with its money actions (cancel, capture), notes, documents and fulfillment. */
 export function OrderDetail({ id }: { id: string }) {
+  const { can } = usePermissions()
   const query = useQuery(rpc.admin.orders.get.queryOptions({ input: { id } }))
   usePageTitle(query.data ? `#${query.data.order.number}` : null)
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
@@ -201,6 +204,7 @@ export function OrderDetail({ id }: { id: string }) {
             ) : null}
             <OrderTags id={order.id} tags={order.tags} />
             <NotesSection orderId={order.id} />
+            <RecordFieldsCard entity="order" id={order.id} canWrite={can("orders:write")} />
           </>
         }
       />

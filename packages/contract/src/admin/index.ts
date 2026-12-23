@@ -11,9 +11,11 @@ import { adminChannels } from "./channels"
 import { adminCheckout } from "./checkout"
 import { adminCollections } from "./collections"
 import { adminCompanies } from "./companies"
+import { adminContentEntries, adminContentTypes } from "./content"
 import { adminCustomersWithGroups } from "./customerGroups"
 import { adminDocuments } from "./documents"
 import { adminFacets } from "./facets"
+import { adminFieldDefinitions } from "./fieldDefinitions"
 import { adminFulfillments } from "./fulfillments"
 import { adminGiftCards } from "./giftCards"
 import { adminInvites } from "./invites"
@@ -33,6 +35,7 @@ import { adminPostTags } from "./postTags"
 import { adminPriceLists, adminPrices } from "./pricing"
 import { adminProducts } from "./products"
 import { adminPromotions } from "./promotions"
+import { adminRecordFields } from "./recordFields"
 import { adminRedirects } from "./redirects"
 import { adminReports } from "./reports"
 import { adminReturns } from "./returns"
@@ -58,6 +61,10 @@ export const admin = {
   admins: adminAdmins,
   products: adminProducts,
   facets: adminFacets,
+  contentTypes: adminContentTypes,
+  contentEntries: adminContentEntries,
+  fieldDefinitions: adminFieldDefinitions,
+  recordFields: adminRecordFields,
   fulfillments: adminFulfillments,
   giftCards: adminGiftCards,
   collections: adminCollections,
@@ -170,6 +177,7 @@ export {
   facetValueSetChannelsInputSchema,
   facetValueUpdateInputSchema,
 } from "./facets"
+export * from "./fieldDefinitions"
 export * from "./giftCards"
 export { adminInvites } from "./invites"
 export * from "./markets"
@@ -218,6 +226,7 @@ export {
   productUpdateInputSchema,
 } from "./products"
 export * from "./promotions"
+export * from "./recordFields"
 export * from "./redirects"
 export * from "./returns"
 export * from "./reviews"

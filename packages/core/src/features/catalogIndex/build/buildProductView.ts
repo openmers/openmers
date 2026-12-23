@@ -8,6 +8,8 @@ import {
   translationFor,
   variantBucket,
 } from "./buildIndexRows"
+import { shownFields } from "../../fieldDefinitions/shownFields"
+import type { FieldEntity } from "../../fieldDefinitions/types"
 import type { BucketThresholds } from "../../stock"
 import { DEFAULT_BUCKET_THRESHOLDS } from "../../stock"
 import { productGallery, resolveVariantImages } from "./resolveVariantImages"
@@ -47,6 +49,13 @@ export function buildProductView(
     variants.map((v) => v.id),
   )
 
+  /** `{ fields }` with the public custom fields that have a value; nothing when there are none. */
+  const fieldsOf = (entity: FieldEntity, values: Record<string, unknown> | null | undefined) => {
+    const definitions = source.fieldDefinitions?.filter((field) => field.entity === entity) ?? []
+    const fields = shownFields(definitions, values ?? null, lang, channel.defaultLang)
+    return fields.length > 0 ? { fields } : {}
+  }
+
   const data = {
     product: source.publicId,
     name: t.name,
@@ -54,6 +63,7 @@ export function buildProductView(
     description: t.description,
     seo: { title: t.seoTitle, description: t.seoDescription },
     personalization: source.personalization,
+    ...fieldsOf("product", source.customFields),
     hreflang: channel.langs.flatMap((l) => {
       const other = translationFor(source, channel.id, l)
       return other ? [{ lang: l, slug: other.slug }] : []
@@ -91,6 +101,7 @@ export function buildProductView(
         .map((p) => ({ minQty: p.minQty, amount: p.amount })),
       stock: variantBucket(source, channel.id, v, thresholds),
       leadTimeDays: v.leadTimeDays,
+      ...fieldsOf("variant", v.customFields),
       contents: v.contents.map((c) => ({ name: name(c.names, c.code), quantity: c.quantity })),
       images: resolveVariantImages(source.assets, v),
     })),

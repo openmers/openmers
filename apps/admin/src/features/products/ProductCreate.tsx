@@ -6,6 +6,8 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
+import { CustomFieldsCard } from "../customFields/CustomFieldsEditor"
+import type { FieldValues } from "../customFields/fieldTypes"
 import { toMinorUnits } from "../prices/money"
 import { ProductForm } from "./ProductForm"
 import { parseCount, saveFirstPriceAndStock, usePriceStockColumns } from "./priceStock"
@@ -24,6 +26,7 @@ export function ProductCreate() {
   const { can } = usePermissions()
   const languages = useShopLanguages()
   const [values, setValues] = useState(() => emptyProduct(languages))
+  const [customFields, setCustomFields] = useState<FieldValues>({})
   const [errors, setErrors] = useState<FieldErrors>({})
   const categories = useQuery(rpc.admin.tax.categories.list.queryOptions({ input: {} }))
   const { lists, locations, canPrice, canStock } = usePriceStockColumns()
@@ -47,7 +50,7 @@ export function ProductCreate() {
   })
 
   function submit() {
-    const input = toCreateInput(values)
+    const input = toCreateInput(values, customFields)
     const found = validate(input, "create")
     if (list && values.price.trim() !== "" && toMinorUnits(values.price, list.currency) === null) {
       found.price = "Enter a valid price."
@@ -81,6 +84,9 @@ export function ProductCreate() {
         <Container>
           <Heading level="h1">New product</Heading>
         </Container>
+      }
+      mainExtra={
+        <CustomFieldsCard entity="product" value={customFields} onChange={setCustomFields} />
       }
     />
   )

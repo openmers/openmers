@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { procedure } from "../shared/procedure"
+import { shownFieldSchema } from "../shared/shownField"
 
 // Storefront blog (02-katalog §4): published, dated posts and their tags, per channel + language.
 
@@ -27,6 +28,8 @@ export const shopPost = z.object({
   tags: z.array(shopPostTag),
   alternates: z.array(alternateSchema),
   cover: shopCover.nullable(),
+  /** Public custom fields that are filled in. */
+  fields: z.array(shownFieldSchema),
 })
 
 export const shopPostListItem = z.object({

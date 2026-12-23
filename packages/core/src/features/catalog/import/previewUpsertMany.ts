@@ -1,6 +1,6 @@
 import { taxCategories } from "@openmers/db"
 import { inArray } from "drizzle-orm"
-import { assertExtensionFields } from "../products/assertExtensionFields"
+import { withCheckedFields } from "../products/assertExtensionFields"
 import { newProductInScope, type ProductScope } from "../products/scopeGuard"
 import {
   type CatalogCtx,
@@ -48,7 +48,7 @@ async function planOne(
   const row = await findBySku(ctx, sku)
   if (!row) {
     // A create writes every variant; an update only checks the primary variant's code (`planUpdate`).
-    assertExtensionFields(entry)
+    await withCheckedFields(ctx.platform.db, "product", entry)
     await assertTaxCategories(ctx, entry)
     if (mayCreate && !(await mayCreate())) {
       throw new CatalogError("FORBIDDEN", "the product would be outside your access policy")

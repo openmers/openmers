@@ -43,7 +43,8 @@ export function MediaPicker({
   canUpload = false,
 }: {
   id: string
-  label: string
+  /** Missing when the caller shows its own label for `id`. */
+  label?: string
   /** Selected media `public_id`, or empty for none. */
   value: string
   options: readonly MediaOption[]
@@ -60,7 +61,7 @@ export function MediaPicker({
 
   return (
     <div className="flex flex-col gap-1">
-      <Label htmlFor={id}>{label}</Label>
+      {label ? <Label htmlFor={id}>{label}</Label> : null}
       <div className="flex items-center gap-3">
         <Select
           value={value || "none"}
@@ -100,7 +101,7 @@ export function MediaPicker({
         {canUpload ? (
           <UploadButton
             accept={IMAGE_ACCEPT}
-            label={`Upload ${label.toLowerCase()}`}
+            label={label ? `Upload ${label.toLowerCase()}` : "Upload image"}
             onUploaded={onChange}
           />
         ) : null}

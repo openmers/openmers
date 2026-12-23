@@ -6,6 +6,7 @@ import { toApiError } from "../../lib/apiError"
 import { mainTranslation, useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 import { sameChannels } from "../channels/channelIds"
+import { RecordFieldsCard } from "../customFields/RecordFieldsCard"
 import { usePageTitle } from "../shell/usePageTitle"
 import { DuplicatePostButton } from "./DuplicatePostButton"
 import { PostDelete } from "./PostDelete"
@@ -108,6 +109,7 @@ function EditForm({ post }: { post: PostDetail }) {
       onTagChange={setTagIds}
       onChange={setValues}
       onSubmit={() => save.mutate()}
+      mainExtra={<RecordFieldsCard entity="post" id={base.publicId} canWrite={canSave} />}
       header={
         <Container className="flex flex-wrap items-center justify-between gap-3">
           <Heading level="h1">

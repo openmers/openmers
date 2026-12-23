@@ -12,6 +12,7 @@ import {
 } from "@openmers/ui/icons"
 import { agentDraftsNavItem } from "./navAgentDrafts"
 import { checkoutFieldsNavItem } from "./navCheckoutFields"
+import { customFieldsNavItem } from "./navCustomFields"
 import { coreSettingsNavItems } from "./navSettings"
 /** Sidebar entry; `permission` hides it when missing (API enforces); `group` titles a run of entries. */
 export type NavItem = {
@@ -41,7 +42,13 @@ const coreNavItems: NavItem[] = [
       { to: "/reviews", label: "Reviews", permission: "reviews:moderate" },
     ],
   },
-  { to: "/pages", label: "Pages", permission: "pages:read", icon: FileText },
+  {
+    to: "/pages",
+    label: "Pages",
+    permission: "pages:read",
+    icon: FileText,
+    children: [{ to: "/content", label: "Content types", permission: "pages:read" }],
+  },
   {
     to: "/blog",
     label: "Blog",
@@ -85,4 +92,5 @@ export const navItems: NavItem[] = [
   ...coreSettingsNavItems,
   agentDraftsNavItem,
   checkoutFieldsNavItem,
+  customFieldsNavItem,
 ]

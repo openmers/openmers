@@ -440,5 +440,7 @@
   "Gift cards": "Hediye kartları",
   "Whoever has the code can add its value to their account in this shop.": "Kodu bilen kişi, tutarını bu mağazadaki hesabına ekleyebilir.",
   "Used": "Kullanıldı",
-  "No longer valid": "Artık geçerli değil"
+  "No longer valid": "Artık geçerli değil",
+  "Yes": "Evet",
+  "No": "Hayır"
 }

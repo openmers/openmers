@@ -20,6 +20,7 @@ import { toApiError } from "../../lib/apiError"
 import { formatDate, formatMoney } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
 import { statusLabel } from "../../lib/statusLabel"
+import { RecordFieldsCard } from "../customFields/RecordFieldsCard"
 import { PageColumns } from "../shell/PageColumns"
 import { PageContainer } from "../shell/PageContainer"
 import { usePageTitle } from "../shell/usePageTitle"
@@ -167,6 +168,7 @@ export function CustomerDetail({ id }: { id: string }) {
             </Container>
             <CustomerTags id={customer.id} tags={customer.tags} readOnly={!manageable} />
             <CustomerNotes customerId={customer.id} readOnly={!manageable} />
+            <RecordFieldsCard entity="customer" id={customer.id} canWrite={manageable} />
           </>
         }
       />

@@ -1,0 +1,78 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { useState } from "react"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { me, mockApi } from "../../test/http"
+import { CustomFieldsEditor } from "./CustomFieldsEditor"
+import type { FieldValues } from "./fieldTypes"
+
+afterEach(() => vi.unstubAllGlobals())
+
+const field = (key: string, type: string, extra: Record<string, unknown> = {}) => ({
+  id: `fld_${key}`,
+  entity: "product",
+  key,
+  name: key,
+  description: null,
+  type,
+  list: false,
+  translated: false,
+  rules: {},
+  public: true,
+  labels: {},
+  ...extra,
+})
+
+function Host({ start, seen }: { start: FieldValues; seen: (value: FieldValues) => void }) {
+  const [value, setValue] = useState(start)
+  seen(value)
+  return <CustomFieldsEditor entity="product" value={value} onChange={setValue} />
+}
+
+function setup(fields: unknown[], start: FieldValues = {}) {
+  mockApi({ "admin.me": me([]), "admin.fieldDefinitions.list": () => ({ items: fields }) })
+  let latest = start
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <Host
+        start={start}
+        seen={(value) => {
+          latest = value
+        }}
+      />
+    </QueryClientProvider>,
+  )
+  return () => latest
+}
+
+describe("CustomFieldsEditor", () => {
+  it("edits numbers, measures and lists, and keeps what it does not know", async () => {
+    const value = setup(
+      [field("years", "integer"), field("net", "weight"), field("tags", "text", { list: true })],
+      { erp: 7 },
+    )
+    const user = userEvent.setup()
+    await user.type(await screen.findByLabelText("years"), "12")
+    await user.type(screen.getByLabelText("net"), "1.5")
+    await user.type(screen.getByLabelText("tags"), "a")
+    await user.click(screen.getByRole("button", { name: "Add another tags" }))
+    await user.type(screen.getAllByRole("textbox")[1] as HTMLElement, "b")
+    expect(value()).toEqual({
+      erp: 7,
+      years: 12,
+      net: { value: 1.5, unit: "g" },
+      tags: ["a", "b"],
+    })
+    await user.clear(screen.getByLabelText("years"))
+    expect(value().years).toBeNull()
+  })
+
+  it("offers the allowed values", async () => {
+    const value = setup([field("fabric", "text", { rules: { choices: ["Linen", "Wool"] } })])
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole("combobox", { name: "fabric" }))
+    await user.click(await screen.findByRole("option", { name: "Wool" }))
+    expect(value()).toEqual({ fabric: "Wool" })
+  })
+})

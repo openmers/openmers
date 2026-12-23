@@ -2,6 +2,8 @@ import { collectionChannels, collections, collectionTranslations } from "@openme
 import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm"
 import { safeDescription } from "../../../lib/sanitize"
 import { type AtomicStatement, type Db, sqlStatement } from "../../../platform"
+import type { ShownField } from "../../fieldDefinitions/shownFields"
+import { shopRecordFields } from "./recordFields"
 import type { CatalogIndexCtx } from "./shared"
 
 export type ShopCollectionLink = { name: string; slug: string }
@@ -18,6 +20,8 @@ export type ShopCollection = {
   parent: ShopCollectionLink | null
   children: ShopCollectionLink[]
   alternates: ShopCollectionAlternate[]
+  /** Public custom fields that are filled in. */
+  fields: ShownField[]
 }
 
 type Translation = {
@@ -82,6 +86,7 @@ export async function getShopCollection(
         publicId: collections.publicId,
         parentId: collections.parentId,
         robots: collections.robots,
+        customFields: collections.customFields,
       })
       .from(collections)
       .innerJoin(collectionTranslations, eq(collectionTranslations.collectionId, collections.id))
@@ -163,6 +168,7 @@ export async function getShopCollection(
     parent: parentRow ? link(parentRow) : null,
     children: childRows.map(link),
     alternates,
+    fields: await shopRecordFields(ctx, "collection", row.customFields),
   }
 }
 

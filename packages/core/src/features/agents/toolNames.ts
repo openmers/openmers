@@ -20,7 +20,7 @@ export const AGENT_TOOL_NAMES: readonly string[] = `
   collections_set_products collections_update companies_addAddress companies_addMember
   companies_create companies_forCustomer companies_get companies_list
   companies_removeAddress companies_removeMember companies_update companies_updateAddress
-  companies_updateMember customers_anonymize customers_clearBounce customers_create
+  companies_updateMember contentEntries_create contentEntries_delete contentEntries_get contentEntries_list contentEntries_update contentTypes_create contentTypes_delete contentTypes_list contentTypes_update customers_anonymize customers_clearBounce customers_create
   customers_credit_adjust customers_credit_get customers_disable customers_enable customers_exportData customers_get
   customers_groups_create customers_groups_delete customers_groups_list customers_groups_members_add
   customers_groups_members_list customers_groups_members_remove customers_groups_previewRule customers_groups_rename
@@ -31,7 +31,7 @@ export const AGENT_TOOL_NAMES: readonly string[] = `
   customers_tags_remove customers_tags_rename documents_agreement documents_batch documents_get
   documents_returnLabel facets_create facets_delete facets_get
   facets_list facets_set_channels facets_update facets_values_create
-  facets_values_delete facets_values_set_channels facets_values_update fulfillments_cancel
+  facets_values_delete facets_values_set_channels facets_values_update fieldDefinitions_create fieldDefinitions_delete fieldDefinitions_list fieldDefinitions_order fieldDefinitions_update fulfillments_cancel
   fulfillments_create fulfillments_list fulfillments_markDelivered fulfillments_markShipped
   gift_cards_create gift_cards_list gift_cards_void
   markets_create markets_delete markets_list markets_missingTranslations markets_update
@@ -65,7 +65,7 @@ export const AGENT_TOOL_NAMES: readonly string[] = `
   products_variants_remove products_variants_setComponents
   products_variants_update promotions_create promotions_delete promotions_duplicate
   promotions_get promotions_list promotions_set_channels promotions_update
-  redirects_create redirects_delete redirects_import redirects_list
+  recordFields_get recordFields_set redirects_create redirects_delete redirects_import redirects_list
   redirects_update reports_export reports_lowStock reports_newReturning
   reports_overview reports_paymentMethods reports_rebuild reports_taxSummary
   reports_topCustomers reports_topProducts returns_approve returns_create

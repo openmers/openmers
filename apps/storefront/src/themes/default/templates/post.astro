@@ -6,6 +6,7 @@ import type { PostModel } from "../../../lib/presentBlog"
 import { type Alternate, buildPath } from "../../../lib/routes"
 import { breadcrumbJsonLd } from "../../../lib/structuredData"
 import BlogComments from "../components/BlogComments.astro"
+import CustomFields from "../components/CustomFields.astro"
 import RichText from "../components/RichText.astro"
 import Layout from "../Layout.astro"
 
@@ -94,6 +95,7 @@ const jsonLd = jsonLdScript(
       />
     )}
     <RichText html={post.html} class="space-y-4 text-base leading-relaxed" />
+    <CustomFields fields={post.fields} lang={lang} class="mt-8" />
   </article>
   {comments && (
     <BlogComments postId={post.id} comments={comments} commentsEnabled={post.commentsEnabled} />

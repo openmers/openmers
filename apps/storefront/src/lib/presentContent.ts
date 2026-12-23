@@ -1,4 +1,5 @@
 import type { ShopClient } from "./api"
+import type { ShownField } from "./customFields"
 import { renderContent } from "./markdown"
 import { buildPath } from "./routes"
 
@@ -14,6 +15,8 @@ export type CollectionModel = {
   parent: CollectionLinkModel | null
   children: CollectionLinkModel[]
   hreflang: { lang: string; slug: string }[]
+  /** The shop's own fields. */
+  fields?: ShownField[]
 }
 
 /** `shop.catalog.collection` → collection page model with language-aware collection links. */
@@ -35,6 +38,7 @@ export function toCollection(
     parent: collection.parent ? link(collection.parent) : null,
     children: collection.children.map(link),
     hreflang: collection.alternates,
+    fields: collection.fields,
   }
 }
 
@@ -47,6 +51,8 @@ export type PageModel = {
   seoDescription: string | null
   robots: string | null
   hreflang: { lang: string; slug: string }[]
+  /** The shop's own fields. */
+  fields?: ShownField[]
 }
 
 /** `shop.catalog.page` → content page model; the Markdown body is rendered to sanitized HTML. */
@@ -58,5 +64,6 @@ export function toPage(page: Page): PageModel {
     seoDescription: page.seoDescription,
     robots: page.robots,
     hreflang: page.alternates,
+    fields: page.fields,
   }
 }

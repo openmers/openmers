@@ -4,6 +4,7 @@ import { type AtomicStatement, affected, guardedInsertStatement } from "../../..
 import { auditStatement } from "../../audit"
 import { newPublicId, PUBLIC_ID_PREFIXES } from "../../ids"
 import { enqueueStatement } from "../../outbox"
+import { withCheckedFields } from "../products/assertExtensionFields"
 import { assertHasVariant } from "../products/assertHasVariant"
 import { insertVariantFacetValues, resolveFacetValueIds } from "../products/facetValues"
 import { resolveSkus } from "../products/resolveSku"
@@ -46,7 +47,7 @@ export async function addVariant(
     .orderBy(productTranslations.id)
     .limit(1)
   const [variant] = await resolveSkus(p.db, row?.slug ?? "product", row?.lang ?? "en", [
-    input.variant,
+    await withCheckedFields(p.db, "variant", input.variant),
   ])
   if (!variant) throw new CatalogError("INVALID_INPUT", "variant is required")
   assertHasVariant([variant])
@@ -89,6 +90,7 @@ export async function addVariant(
         fulfillmentType: variant.giftCard ? "digital" : (variant.fulfillmentType ?? "physical"),
         giftCard: variant.giftCard ?? false,
         leadTimeDays: variant.leadTimeDays ?? null,
+        customFields: variant.customFields ?? null,
         createdAt: ctx.now,
         updatedAt: ctx.now,
       },

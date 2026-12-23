@@ -43,7 +43,7 @@ export const settingsSections: { title: string; labels: readonly string[] }[] = 
   },
   {
     title: "Catalog",
-    labels: ["Stock", "Price lists", "Facets", "Menus", "Redirects"],
+    labels: ["Stock", "Price lists", "Facets", "Custom fields", "Menus", "Redirects"],
   },
   {
     title: "Customers",

@@ -5,6 +5,7 @@ import {
   productUpdateInputSchema,
 } from "@openmers/contract"
 import { filledTranslations, mergeLangs } from "../../lib/languages"
+import { type FieldValues, sameValues } from "../customFields/fieldTypes"
 import { type FacetValueRef, sameFacetValues } from "../facets/facetsForm"
 import {
   type PersonalizationValues,
@@ -131,12 +132,17 @@ export function toUpdateInput(
   values: ProductFormValues,
   facetValues?: FacetValueRef[],
   personalization?: PersonalizationValues,
+  customFields: FieldValues | null = base.customFields,
 ): UpdateInput {
   const input: UpdateInput = {
     publicId: base.publicId,
     version: base.version,
     translations: translations(values, base.translations),
-    patch: { robots: orNull(values.robots), status: values.status },
+    patch: {
+      robots: orNull(values.robots),
+      status: values.status,
+      ...(sameValues(customFields, base.customFields) ? {} : { customFields }),
+    },
   }
   if (facetValues && !sameFacetValues(facetValues, base.facetValues)) {
     input.facetValues = facetValues
@@ -151,7 +157,10 @@ export function toUpdateInput(
   return input
 }
 
-export function toCreateInput(values: ProductFormValues): CreateInput {
+export function toCreateInput(
+  values: ProductFormValues,
+  customFields: FieldValues = {},
+): CreateInput {
   const options = toOptions(values.options)
   const sku = values.sku.trim()
   return {
@@ -167,6 +176,7 @@ export function toCreateInput(values: ProductFormValues): CreateInput {
     })),
     robots: orNull(values.robots),
     status: values.status,
+    customFields: Object.keys(customFields).length > 0 ? customFields : undefined,
   }
 }
 
@@ -200,46 +210,4 @@ export function validate(
   const errors = result.success ? {} : collect(result.error.issues)
   if (personalizationMessage) errors.personalization = personalizationMessage
   return errors
-}
-
-export type ConflictRow = { key: string; label: string; mine: string; server: string }
-
-const PRODUCT_FIELD_LABELS: Partial<Record<ProductField, string>> = {
-  robots: "Robots",
-  status: "Status",
-  sku: "SKU",
-  taxCategoryCode: "Tax category",
-}
-
-const TRANSLATION_LABELS: Record<keyof ProductTranslationValues, string> = {
-  lang: "Language",
-  name: "Title",
-  slug: "Handle",
-  description: "Description",
-  seoTitle: "SEO title",
-  seoDescription: "SEO description",
-}
-
-/** Fields whose server value differs from the user's, for the version-conflict view. */
-export function diffFields(mine: ProductFormValues, server: ProductFormValues): ConflictRow[] {
-  const rows: ConflictRow[] = []
-  for (const [field, label] of Object.entries(PRODUCT_FIELD_LABELS) as [ProductField, string][]) {
-    if (mine[field] !== server[field]) {
-      rows.push({ key: field, label, mine: String(mine[field]), server: String(server[field]) })
-    }
-  }
-  for (const item of mine.translations) {
-    const other = server.translations.find((entry) => entry.lang === item.lang)
-    for (const field of Object.keys(TRANSLATION_LABELS) as (keyof ProductTranslationValues)[]) {
-      if (item[field] !== (other?.[field] ?? "")) {
-        rows.push({
-          key: `${field}-${item.lang}`,
-          label: `${TRANSLATION_LABELS[field]} (${item.lang})`,
-          mine: item[field],
-          server: other?.[field] ?? "",
-        })
-      }
-    }
-  }
-  return rows
 }

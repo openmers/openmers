@@ -1,3 +1,4 @@
+import type { FieldDefinition } from "../../fieldDefinitions/types"
 import type { StockBucket } from "../../stock"
 
 // Write-model snapshot of one product, as the reindex loader reads it; the builders are pure over it.
@@ -23,6 +24,7 @@ export type SourceVariant = {
   publicId: string
   sku: string
   leadTimeDays: number | null
+  customFields?: Record<string, unknown> | null
   trackInventory: boolean
   baseVariantId: number | null
   unitFactor: number
@@ -81,6 +83,9 @@ export type ProductSource = {
   publicId: string
   createdAt: number
   personalization: Record<string, unknown> | null
+  customFields?: Record<string, unknown> | null
+  /** The shop's own fields of products and variants, in its order. */
+  fieldDefinitions?: readonly FieldDefinition[]
   translations: SourceTranslation[]
   /** Not deleted variants only. */
   variants: SourceVariant[]

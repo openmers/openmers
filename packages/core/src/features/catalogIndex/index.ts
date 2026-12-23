@@ -1,6 +1,7 @@
 import { defineHandlers } from "../../jobs/registry"
 import { COLLECTION_RULES_EVENT, collectionRulesHandler } from "../collections"
-import { FULL_REINDEX_EVENT, fullReindexHandler } from "./jobs/fullReindex"
+import { FULL_REINDEX_EVENT } from "../outbox"
+import { fullReindexHandler } from "./jobs/fullReindex"
 import { reindexProductHandler } from "./jobs/reindexProduct"
 
 export { buildIndexRows } from "./build/buildIndexRows"
@@ -9,9 +10,7 @@ export { resolveVariantImages } from "./build/resolveVariantImages"
 export type { BuiltIndex, ImageRef, IndexRow, ProductSource } from "./build/types"
 export {
   FULL_REINDEX_CHUNK,
-  FULL_REINDEX_EVENT,
   fullReindexChunk,
-  fullReindexJob,
   startFullReindex,
 } from "./jobs/fullReindex"
 export { PRODUCT_VIEW_MAX_BYTES, reindexProduct } from "./jobs/reindexProduct"
@@ -74,6 +73,7 @@ export {
   type ShopPostTagDetail,
 } from "./queries/postTag"
 export { type FeedItem, productFeed } from "./queries/productFeed"
+export { type ShownReference, withReferences } from "./queries/references"
 export {
   listRelatedProducts,
   RELATED_PRODUCTS_MAX,

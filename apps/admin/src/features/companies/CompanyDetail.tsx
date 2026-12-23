@@ -4,6 +4,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { isStaleWrite, toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { RecordFieldsCard } from "../customFields/RecordFieldsCard"
 import { PageColumns } from "../shell/PageColumns"
 import { usePageTitle } from "../shell/usePageTitle"
 import { CompanyAddresses } from "./CompanyAddresses"
@@ -162,6 +163,7 @@ function EditCompany({ company }: { company: Detail }) {
             </Container>
           ) : null}
           <CompanyFields values={values} errors={errors} canSave={canSave} update={update} />
+          <RecordFieldsCard entity="company" id={base.id} canWrite={canSave} />
         </>
       }
       aside={

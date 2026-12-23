@@ -8,7 +8,8 @@ import {
   TableHeaderCell,
   TableRow,
 } from "@openmers/ui"
-import { diffFields, type ProductFormValues } from "./productFormState"
+import { diffFields } from "./productConflict"
+import type { ProductFormValues } from "./productFormState"
 
 /** Version conflict: the server's current values next to the user's, then reload or overwrite. */
 export function ConflictPanel({

@@ -1,0 +1,60 @@
+---
+import type { CustomFieldModel } from "../../../lib/customFields"
+import RichText from "./RichText.astro"
+
+type Props = { fields: CustomFieldModel[]; class?: string }
+const { fields, class: className } = Astro.props
+---
+
+<dl class:list={["flex flex-col divide-y divide-border border-y border-border text-sm", className]}>
+  {
+    fields.map((field) => (
+      <div class="grid grid-cols-3 gap-4 py-2">
+        <dt class="font-medium">{field.name}</dt>
+        <dd class="col-span-2 flex flex-col gap-1 text-muted-foreground">
+          {field.values.map((value) =>
+            field.kind === "html" ? (
+              <RichText html={value} />
+            ) : field.kind === "link" ? (
+              <a href={value} rel="noopener" class="break-all underline">
+                {value.replace(/^(https?:\/\/|mailto:|tel:)/, "")}
+              </a>
+            ) : field.kind === "color" ? (
+              <span class="flex items-center gap-2">
+                <svg
+                  viewBox="0 0 16 16"
+                  class="size-4 rounded-full border border-border"
+                  aria-hidden="true"
+                >
+                  <rect width="16" height="16" fill={value} />
+                </svg>
+                {value}
+              </span>
+            ) : (
+              <span class="whitespace-pre-line">{value}</span>
+            ),
+          )}
+          {field.records.map((record) =>
+            record.kind === "entry" ? (
+              <details>
+                <summary class="cursor-pointer text-foreground">{record.name}</summary>
+                {record.fields.length > 0 && <Astro.self fields={record.fields} class="mt-2" />}
+              </details>
+            ) : record.kind === "image" ? (
+              <img
+                src={record.url}
+                alt={field.name}
+                loading="lazy"
+                class="max-h-64 self-start rounded-md object-contain"
+              />
+            ) : (
+              <a href={record.kind === "link" ? record.href : record.url} class="underline">
+                {record.name}
+              </a>
+            ),
+          )}
+        </dd>
+      </div>
+    ))
+  }
+</dl>

@@ -10,7 +10,9 @@ import {
 import { and, asc, eq, inArray, isNull, lte, sql } from "drizzle-orm"
 import { safeBody } from "../../../lib/sanitize"
 import type { Db, Storage } from "../../../platform"
+import type { ShownField } from "../../fieldDefinitions/shownFields"
 import { imageView } from "../../media"
+import { shopRecordFields } from "./recordFields"
 import type { CatalogIndexCtx } from "./shared"
 
 export type ShopPostTag = { name: string; slug: string }
@@ -59,6 +61,8 @@ export type ShopPost = {
   tags: ShopPostTag[]
   alternates: ShopPostAlternate[]
   cover: ShopCover | null
+  /** Public custom fields that are filled in. */
+  fields: ShownField[]
 }
 
 type Translation = {
@@ -143,6 +147,7 @@ export async function getShopPost(
         id: posts.id,
         publicId: posts.publicId,
         robots: posts.robots,
+        customFields: posts.customFields,
         authorName: posts.authorName,
         commentsEnabled: posts.commentsEnabled,
         publishedAt: posts.publishedAt,
@@ -201,5 +206,6 @@ export async function getShopPost(
     tags: await tagsOfPost(db, row.id, ctx.lang, fallback),
     alternates,
     cover: shopCoverOf(ctx.platform.storage, row, display.title),
+    fields: await shopRecordFields(ctx, "post", row.customFields, now),
   }
 }

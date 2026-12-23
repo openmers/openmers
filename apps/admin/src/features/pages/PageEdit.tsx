@@ -6,6 +6,7 @@ import { toApiError } from "../../lib/apiError"
 import { filledTranslations, mainTranslation, useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 import { sameChannels } from "../channels/channelIds"
+import { RecordFieldsCard } from "../customFields/RecordFieldsCard"
 import { usePageTitle } from "../shell/usePageTitle"
 import { DuplicatePageButton } from "./DuplicatePageButton"
 import { PageDelete } from "./PageDelete"
@@ -94,6 +95,7 @@ function EditForm({ page }: { page: PageDetail }) {
       onChannelChange={setChannelIds}
       onChange={setValues}
       onSubmit={() => save.mutate()}
+      mainExtra={<RecordFieldsCard entity="page" id={base.publicId} canWrite={canSave} />}
       header={
         <Container className="flex flex-wrap items-center justify-between gap-3">
           <Heading level="h1">

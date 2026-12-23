@@ -54,6 +54,7 @@ export async function duplicatePost(
           authorName: source.authorName,
           coverMediaId: source.coverMediaId,
           robots: source.robots,
+          customFields: source.customFields,
           commentsEnabled: source.commentsEnabled,
           version: 0,
           createdAt: ctx.now,

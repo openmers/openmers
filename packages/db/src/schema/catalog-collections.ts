@@ -29,6 +29,8 @@ export const collections = sqliteTable(
     robots: text("robots"),
     version: integer("version").notNull().default(0),
     deletedAt: integer("deleted_at"),
+    // values of the shop's own fields, by key (`field_definitions`)
+    customFields: text("custom_fields", { mode: "json" }).$type<Record<string, unknown>>(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

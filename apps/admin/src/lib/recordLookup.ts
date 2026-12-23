@@ -10,9 +10,12 @@ export type RecordType =
   | "post"
   | "customer group"
   | "company"
+  // an entry of this content type
+  | `cty_${string}`
 export type NamedRecord = { id: string; name: string }
 
 const LIMIT = 6
+const isContentType = (type: RecordType): type is `cty_${string}` => type.startsWith("cty_")
 
 async function customerGroups(): Promise<NamedRecord[]> {
   const [manual, smart] = await Promise.all([
@@ -37,6 +40,9 @@ export async function searchRecords(type: RecordType, text: string): Promise<Nam
     const wanted = (q ?? "").toLocaleLowerCase()
     const all = await customerGroups()
     return all.filter((row) => row.name.toLocaleLowerCase().includes(wanted)).slice(0, LIMIT)
+  }
+  if (isContentType(type)) {
+    return (await rpc.admin.contentEntries.list({ typeId: type, ...input })).items
   }
   if (type === "company") {
     return (await rpc.admin.companies.list(input)).items.map((row) => ({
@@ -64,6 +70,9 @@ export async function recordName(
 ): Promise<string | undefined> {
   if (type === "customer group") {
     return (await customerGroups()).find((row) => row.id === publicId)?.name
+  }
+  if (isContentType(type)) {
+    return (await rpc.admin.contentEntries.get({ id: publicId })).item.name
   }
   if (type === "company") return (await rpc.admin.companies.get({ id: publicId })).company.name
   if (type === "variant") return (await variants(publicId))[0]?.name

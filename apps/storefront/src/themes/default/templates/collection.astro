@@ -15,6 +15,7 @@ import {
   collectionItemListJsonLd,
   jsonLdScript,
 } from "../../../lib/structuredData"
+import CustomFields from "../components/CustomFields.astro"
 import ProductCard from "../components/ProductCard.astro"
 import RichText from "../components/RichText.astro"
 import Layout from "../Layout.astro"
@@ -90,6 +91,7 @@ const breadcrumbLd = jsonLdScript([
       <RichText html={collection.description} class="rich-text mb-6 text-muted-foreground" />
     )
   }
+  <CustomFields fields={collection.fields} lang={lang} class="mb-6" />
   <form method="get" action={canonicalPath} class="mb-8 rounded-lg border border-border p-4">
     <div class="grid grid-cols-1 gap-4 md:grid-cols-[1fr_auto] md:items-end">
       <div class="flex flex-wrap gap-6">

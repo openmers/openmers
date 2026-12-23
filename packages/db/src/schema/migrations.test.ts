@@ -96,6 +96,9 @@ describe("migrations", () => {
       "0078_stock-location-delete.sql",
       "0079_payment-fee.sql",
       "0080_back-in-stock-confirm.sql",
+      "0081_field-definitions.sql",
+      "0082_record-fields.sql",
+      "0083_content-types.sql",
     ])
   })
 
@@ -170,6 +173,9 @@ describe("migrations", () => {
         "0078_stock-location-delete.sql",
         "0079_payment-fee.sql",
         "0080_back-in-stock-confirm.sql",
+        "0081_field-definitions.sql",
+        "0082_record-fields.sql",
+        "0083_content-types.sql",
       ])
       const pairs = (table: string) =>
         old.prepare(`SELECT channel_id FROM ${table} ORDER BY channel_id`).pluck().all()

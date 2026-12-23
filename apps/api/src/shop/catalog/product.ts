@@ -1,5 +1,5 @@
 import { contract, RpcError } from "@openmers/contract"
-import { getProductView } from "@openmers/core"
+import { getProductView, withReferences } from "@openmers/core"
 import { Hono } from "hono"
 import type { RpcEnv } from "../../rpc/context"
 import { shopOutput, shopQuery } from "../../rpc/shopRoute"
@@ -13,8 +13,9 @@ const out = shopOutput(shape)
 export const productRoute = new Hono<RpcEnv>().get("/product", shopQuery(shape), async (c) => {
   const context = c.var.rpc
   const ctx = { ...context.ctx, platform: readOnlyPlatform(context.platform) }
-  const product = await getProductView(ctx, c.req.valid("query").slug)
-  if (!product) throw new RpcError("NOT_FOUND", { message: "product not found" })
+  const stored = await getProductView(ctx, c.req.valid("query").slug)
+  if (!stored) throw new RpcError("NOT_FOUND", { message: "product not found" })
+  const product = await withReferences(ctx, stored, context.now)
   const publicId = product.product
   if (typeof publicId === "string") context.cacheParams.products.push(publicId)
   const { lists, ownLists } = await catalogPriceLists({ ...context, ctx }, c.req.query("company"))

@@ -5,6 +5,8 @@ import { rpc } from "../../lib/api"
 import { isStaleWrite, toApiError } from "../../lib/apiError"
 import { mainTranslation, useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
+import { CustomFieldsCard } from "../customFields/CustomFieldsEditor"
+import type { FieldValues } from "../customFields/fieldTypes"
 import type { FacetValueRef } from "../facets/facetsForm"
 import { usePageTitle } from "../shell/usePageTitle"
 import { ConflictPanel } from "./ConflictPanel"
@@ -67,13 +69,14 @@ function EditForm({ product, children }: { product: ProductDetail; children?: Re
   const [personalization, setPersonalization] = useState<PersonalizationValues>(() =>
     toPersonalizationValues(product.personalization, product.translations[0]?.lang ?? "en"),
   )
+  const [customFields, setCustomFields] = useState<FieldValues>(() => product.customFields ?? {})
   const [errors, setErrors] = useState<FieldErrors>({})
   const [conflict, setConflict] = useState<ProductDetail | null>(null)
 
   // An options change on this page raises the version without touching this form's fields.
   useEffect(() => {
     const fields = (item: ProductDetail) =>
-      JSON.stringify([toValues(item), item.facetValues, item.personalization])
+      JSON.stringify([toValues(item), item.facetValues, item.personalization, item.customFields])
     if (product.version > base.version && fields(product) === fields(base)) setBase(product)
   }, [product, base])
 
@@ -88,6 +91,7 @@ function EditForm({ product, children }: { product: ProductDetail; children?: Re
       setPersonalization(
         toPersonalizationValues(fresh.personalization, fresh.translations[0]?.lang ?? "en"),
       )
+      setCustomFields(fresh.customFields ?? {})
       setConflict(null)
       toast.success("Product saved")
       void queryClient.invalidateQueries({
@@ -104,7 +108,7 @@ function EditForm({ product, children }: { product: ProductDetail; children?: Re
   })
 
   function submit(against: ProductDetail) {
-    const input = toUpdateInput(against, values, facetValues, personalization)
+    const input = toUpdateInput(against, values, facetValues, personalization, customFields)
     const found = validate(input, "edit", personalizationError(personalization))
     setErrors(found)
     if (Object.keys(found).length === 0) save.mutate(input)
@@ -143,6 +147,7 @@ function EditForm({ product, children }: { product: ProductDetail; children?: Re
                       conflict.translations[0]?.lang ?? "en",
                     ),
                   )
+                  setCustomFields(conflict.customFields ?? {})
                   setConflict(null)
                 }}
                 onOverwrite={() => {
@@ -157,6 +162,12 @@ function EditForm({ product, children }: { product: ProductDetail; children?: Re
       mainExtra={
         <>
           {children}
+          <CustomFieldsCard
+            entity="product"
+            value={customFields}
+            disabled={!canSave}
+            onChange={setCustomFields}
+          />
           <Container>
             <PersonalizationFields
               value={personalization}

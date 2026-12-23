@@ -25,6 +25,9 @@ function json(body: unknown, status: number): Response {
   })
 }
 
+/** Asked by every record form; a test that needs fields answers it itself. */
+const DEFAULTS: Record<string, Handler> = { "admin.fieldDefinitions.list": () => ({ items: [] }) }
+
 /**
  * Replaces `fetch` at the HTTP boundary: `/rpc/admin/me` → `handlers["admin.me"]`, plain JSON in and
  * out like the Hono RPC routes. Unknown paths answer 404.
@@ -37,7 +40,7 @@ export function mockApi(handlers: Record<string, Handler>) {
       .replace(/\//g, ".")
     const input = typeof init?.body === "string" ? JSON.parse(init.body) : undefined
     calls.push({ path, url, input, credentials: init?.credentials })
-    const handler = handlers[path]
+    const handler = handlers[path] ?? DEFAULTS[path]
     if (!handler) return json({ ok: false, code: "NOT_FOUND" }, 404)
     try {
       const output = await handler(input)

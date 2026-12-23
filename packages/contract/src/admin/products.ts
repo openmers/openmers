@@ -55,6 +55,7 @@ const variantDetailSchema = z.object({
   fulfillmentType: z.enum(["physical", "digital"]),
   giftCard: z.boolean(),
   leadTimeDays: z.number().int().nullable(),
+  customFields: z.record(z.string(), z.unknown()).nullable(),
   version: z.number().int(),
   optionValues: z.array(z.object({ option: z.string(), value: z.string() })),
   facetValues: z.array(facetValueDetailSchema),

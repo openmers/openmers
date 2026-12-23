@@ -34,6 +34,8 @@ import { Route as AppCollectionsCollectionIdRouteImport } from './routes/_app/co
 import { Route as AppCollectionsNewRouteImport } from './routes/_app/collections/new'
 import { Route as AppCompaniesIndexRouteImport } from './routes/_app/companies/index'
 import { Route as AppCompaniesCompanyIdRouteImport } from './routes/_app/companies/$companyId'
+import { Route as AppContentIndexRouteImport } from './routes/_app/content/index'
+import { Route as AppContentTypeIdRouteImport } from './routes/_app/content/$typeId'
 import { Route as AppCustomersIndexRouteImport } from './routes/_app/customers/index'
 import { Route as AppCustomersCustomerIdRouteImport } from './routes/_app/customers/$customerId'
 import { Route as AppCustomersGroupsRouteImport } from './routes/_app/customers/groups'
@@ -57,6 +59,7 @@ import { Route as AppSettingsAuditRouteImport } from './routes/_app/settings/aud
 import { Route as AppSettingsBackInStockRouteImport } from './routes/_app/settings/back-in-stock'
 import { Route as AppSettingsCartReminderRouteImport } from './routes/_app/settings/cart-reminder'
 import { Route as AppSettingsCheckoutFieldsRouteImport } from './routes/_app/settings/checkout-fields'
+import { Route as AppSettingsCustomFieldsRouteImport } from './routes/_app/settings/custom-fields'
 import { Route as AppSettingsNotificationsRouteImport } from './routes/_app/settings/notifications'
 import { Route as AppSettingsOutboxRouteImport } from './routes/_app/settings/outbox'
 import { Route as AppSettingsReturnsRouteImport } from './routes/_app/settings/returns'
@@ -222,6 +225,16 @@ const AppCompaniesCompanyIdRoute = AppCompaniesCompanyIdRouteImport.update({
   path: '/companies/$companyId',
   getParentRoute: () => AppRoute,
 } as any)
+const AppContentIndexRoute = AppContentIndexRouteImport.update({
+  id: '/content/',
+  path: '/content/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppContentTypeIdRoute = AppContentTypeIdRouteImport.update({
+  id: '/content/$typeId',
+  path: '/content/$typeId',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppCustomersIndexRoute = AppCustomersIndexRouteImport.update({
   id: '/customers/',
   path: '/customers/',
@@ -339,6 +352,11 @@ const AppSettingsCheckoutFieldsRoute =
     path: '/settings/checkout-fields',
     getParentRoute: () => AppRoute,
   } as any)
+const AppSettingsCustomFieldsRoute = AppSettingsCustomFieldsRouteImport.update({
+  id: '/settings/custom-fields',
+  path: '/settings/custom-fields',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsNotificationsRoute =
   AppSettingsNotificationsRouteImport.update({
     id: '/settings/notifications',
@@ -574,6 +592,7 @@ export interface FileRoutesByFullPath {
   '/collections/$collectionId': typeof AppCollectionsCollectionIdRoute
   '/collections/new': typeof AppCollectionsNewRoute
   '/companies/$companyId': typeof AppCompaniesCompanyIdRoute
+  '/content/$typeId': typeof AppContentTypeIdRoute
   '/customers/$customerId': typeof AppCustomersCustomerIdRoute
   '/customers/groups': typeof AppCustomersGroupsRoute
   '/orders/$orderId': typeof AppOrdersOrderIdRoute
@@ -589,6 +608,7 @@ export interface FileRoutesByFullPath {
   '/settings/back-in-stock': typeof AppSettingsBackInStockRoute
   '/settings/cart-reminder': typeof AppSettingsCartReminderRoute
   '/settings/checkout-fields': typeof AppSettingsCheckoutFieldsRoute
+  '/settings/custom-fields': typeof AppSettingsCustomFieldsRoute
   '/settings/notifications': typeof AppSettingsNotificationsRoute
   '/settings/outbox': typeof AppSettingsOutboxRoute
   '/settings/returns': typeof AppSettingsReturnsRoute
@@ -601,6 +621,7 @@ export interface FileRoutesByFullPath {
   '/blog/': typeof AppBlogIndexRoute
   '/collections/': typeof AppCollectionsIndexRoute
   '/companies/': typeof AppCompaniesIndexRoute
+  '/content/': typeof AppContentIndexRoute
   '/customers/': typeof AppCustomersIndexRoute
   '/media/': typeof AppMediaIndexRoute
   '/orders/': typeof AppOrdersIndexRoute
@@ -662,6 +683,7 @@ export interface FileRoutesByTo {
   '/collections/$collectionId': typeof AppCollectionsCollectionIdRoute
   '/collections/new': typeof AppCollectionsNewRoute
   '/companies/$companyId': typeof AppCompaniesCompanyIdRoute
+  '/content/$typeId': typeof AppContentTypeIdRoute
   '/customers/$customerId': typeof AppCustomersCustomerIdRoute
   '/customers/groups': typeof AppCustomersGroupsRoute
   '/orders/$orderId': typeof AppOrdersOrderIdRoute
@@ -677,6 +699,7 @@ export interface FileRoutesByTo {
   '/settings/back-in-stock': typeof AppSettingsBackInStockRoute
   '/settings/cart-reminder': typeof AppSettingsCartReminderRoute
   '/settings/checkout-fields': typeof AppSettingsCheckoutFieldsRoute
+  '/settings/custom-fields': typeof AppSettingsCustomFieldsRoute
   '/settings/notifications': typeof AppSettingsNotificationsRoute
   '/settings/outbox': typeof AppSettingsOutboxRoute
   '/settings/returns': typeof AppSettingsReturnsRoute
@@ -689,6 +712,7 @@ export interface FileRoutesByTo {
   '/blog': typeof AppBlogIndexRoute
   '/collections': typeof AppCollectionsIndexRoute
   '/companies': typeof AppCompaniesIndexRoute
+  '/content': typeof AppContentIndexRoute
   '/customers': typeof AppCustomersIndexRoute
   '/media': typeof AppMediaIndexRoute
   '/orders': typeof AppOrdersIndexRoute
@@ -753,6 +777,7 @@ export interface FileRoutesById {
   '/_app/collections/$collectionId': typeof AppCollectionsCollectionIdRoute
   '/_app/collections/new': typeof AppCollectionsNewRoute
   '/_app/companies/$companyId': typeof AppCompaniesCompanyIdRoute
+  '/_app/content/$typeId': typeof AppContentTypeIdRoute
   '/_app/customers/$customerId': typeof AppCustomersCustomerIdRoute
   '/_app/customers/groups': typeof AppCustomersGroupsRoute
   '/_app/orders/$orderId': typeof AppOrdersOrderIdRoute
@@ -768,6 +793,7 @@ export interface FileRoutesById {
   '/_app/settings/back-in-stock': typeof AppSettingsBackInStockRoute
   '/_app/settings/cart-reminder': typeof AppSettingsCartReminderRoute
   '/_app/settings/checkout-fields': typeof AppSettingsCheckoutFieldsRoute
+  '/_app/settings/custom-fields': typeof AppSettingsCustomFieldsRoute
   '/_app/settings/notifications': typeof AppSettingsNotificationsRoute
   '/_app/settings/outbox': typeof AppSettingsOutboxRoute
   '/_app/settings/returns': typeof AppSettingsReturnsRoute
@@ -780,6 +806,7 @@ export interface FileRoutesById {
   '/_app/blog/': typeof AppBlogIndexRoute
   '/_app/collections/': typeof AppCollectionsIndexRoute
   '/_app/companies/': typeof AppCompaniesIndexRoute
+  '/_app/content/': typeof AppContentIndexRoute
   '/_app/customers/': typeof AppCustomersIndexRoute
   '/_app/media/': typeof AppMediaIndexRoute
   '/_app/orders/': typeof AppOrdersIndexRoute
@@ -843,6 +870,7 @@ export interface FileRouteTypes {
     | '/collections/$collectionId'
     | '/collections/new'
     | '/companies/$companyId'
+    | '/content/$typeId'
     | '/customers/$customerId'
     | '/customers/groups'
     | '/orders/$orderId'
@@ -858,6 +886,7 @@ export interface FileRouteTypes {
     | '/settings/back-in-stock'
     | '/settings/cart-reminder'
     | '/settings/checkout-fields'
+    | '/settings/custom-fields'
     | '/settings/notifications'
     | '/settings/outbox'
     | '/settings/returns'
@@ -870,6 +899,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/collections/'
     | '/companies/'
+    | '/content/'
     | '/customers/'
     | '/media/'
     | '/orders/'
@@ -931,6 +961,7 @@ export interface FileRouteTypes {
     | '/collections/$collectionId'
     | '/collections/new'
     | '/companies/$companyId'
+    | '/content/$typeId'
     | '/customers/$customerId'
     | '/customers/groups'
     | '/orders/$orderId'
@@ -946,6 +977,7 @@ export interface FileRouteTypes {
     | '/settings/back-in-stock'
     | '/settings/cart-reminder'
     | '/settings/checkout-fields'
+    | '/settings/custom-fields'
     | '/settings/notifications'
     | '/settings/outbox'
     | '/settings/returns'
@@ -958,6 +990,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/collections'
     | '/companies'
+    | '/content'
     | '/customers'
     | '/media'
     | '/orders'
@@ -1021,6 +1054,7 @@ export interface FileRouteTypes {
     | '/_app/collections/$collectionId'
     | '/_app/collections/new'
     | '/_app/companies/$companyId'
+    | '/_app/content/$typeId'
     | '/_app/customers/$customerId'
     | '/_app/customers/groups'
     | '/_app/orders/$orderId'
@@ -1036,6 +1070,7 @@ export interface FileRouteTypes {
     | '/_app/settings/back-in-stock'
     | '/_app/settings/cart-reminder'
     | '/_app/settings/checkout-fields'
+    | '/_app/settings/custom-fields'
     | '/_app/settings/notifications'
     | '/_app/settings/outbox'
     | '/_app/settings/returns'
@@ -1048,6 +1083,7 @@ export interface FileRouteTypes {
     | '/_app/blog/'
     | '/_app/collections/'
     | '/_app/companies/'
+    | '/_app/content/'
     | '/_app/customers/'
     | '/_app/media/'
     | '/_app/orders/'
@@ -1276,6 +1312,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCompaniesCompanyIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/content/': {
+      id: '/_app/content/'
+      path: '/content'
+      fullPath: '/content/'
+      preLoaderRoute: typeof AppContentIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/content/$typeId': {
+      id: '/_app/content/$typeId'
+      path: '/content/$typeId'
+      fullPath: '/content/$typeId'
+      preLoaderRoute: typeof AppContentTypeIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/customers/': {
       id: '/_app/customers/'
       path: '/customers'
@@ -1435,6 +1485,13 @@ declare module '@tanstack/react-router' {
       path: '/settings/checkout-fields'
       fullPath: '/settings/checkout-fields'
       preLoaderRoute: typeof AppSettingsCheckoutFieldsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings/custom-fields': {
+      id: '/_app/settings/custom-fields'
+      path: '/settings/custom-fields'
+      fullPath: '/settings/custom-fields'
+      preLoaderRoute: typeof AppSettingsCustomFieldsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/settings/notifications': {
@@ -1735,6 +1792,7 @@ interface AppRouteChildren {
   AppCollectionsCollectionIdRoute: typeof AppCollectionsCollectionIdRoute
   AppCollectionsNewRoute: typeof AppCollectionsNewRoute
   AppCompaniesCompanyIdRoute: typeof AppCompaniesCompanyIdRoute
+  AppContentTypeIdRoute: typeof AppContentTypeIdRoute
   AppCustomersCustomerIdRoute: typeof AppCustomersCustomerIdRoute
   AppCustomersGroupsRoute: typeof AppCustomersGroupsRoute
   AppOrdersOrderIdRoute: typeof AppOrdersOrderIdRoute
@@ -1750,6 +1808,7 @@ interface AppRouteChildren {
   AppSettingsBackInStockRoute: typeof AppSettingsBackInStockRoute
   AppSettingsCartReminderRoute: typeof AppSettingsCartReminderRoute
   AppSettingsCheckoutFieldsRoute: typeof AppSettingsCheckoutFieldsRoute
+  AppSettingsCustomFieldsRoute: typeof AppSettingsCustomFieldsRoute
   AppSettingsNotificationsRoute: typeof AppSettingsNotificationsRoute
   AppSettingsOutboxRoute: typeof AppSettingsOutboxRoute
   AppSettingsReturnsRoute: typeof AppSettingsReturnsRoute
@@ -1761,6 +1820,7 @@ interface AppRouteChildren {
   AppBlogIndexRoute: typeof AppBlogIndexRoute
   AppCollectionsIndexRoute: typeof AppCollectionsIndexRoute
   AppCompaniesIndexRoute: typeof AppCompaniesIndexRoute
+  AppContentIndexRoute: typeof AppContentIndexRoute
   AppCustomersIndexRoute: typeof AppCustomersIndexRoute
   AppMediaIndexRoute: typeof AppMediaIndexRoute
   AppOrdersIndexRoute: typeof AppOrdersIndexRoute
@@ -1817,6 +1877,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCollectionsCollectionIdRoute: AppCollectionsCollectionIdRoute,
   AppCollectionsNewRoute: AppCollectionsNewRoute,
   AppCompaniesCompanyIdRoute: AppCompaniesCompanyIdRoute,
+  AppContentTypeIdRoute: AppContentTypeIdRoute,
   AppCustomersCustomerIdRoute: AppCustomersCustomerIdRoute,
   AppCustomersGroupsRoute: AppCustomersGroupsRoute,
   AppOrdersOrderIdRoute: AppOrdersOrderIdRoute,
@@ -1832,6 +1893,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsBackInStockRoute: AppSettingsBackInStockRoute,
   AppSettingsCartReminderRoute: AppSettingsCartReminderRoute,
   AppSettingsCheckoutFieldsRoute: AppSettingsCheckoutFieldsRoute,
+  AppSettingsCustomFieldsRoute: AppSettingsCustomFieldsRoute,
   AppSettingsNotificationsRoute: AppSettingsNotificationsRoute,
   AppSettingsOutboxRoute: AppSettingsOutboxRoute,
   AppSettingsReturnsRoute: AppSettingsReturnsRoute,
@@ -1843,6 +1905,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppBlogIndexRoute: AppBlogIndexRoute,
   AppCollectionsIndexRoute: AppCollectionsIndexRoute,
   AppCompaniesIndexRoute: AppCompaniesIndexRoute,
+  AppContentIndexRoute: AppContentIndexRoute,
   AppCustomersIndexRoute: AppCustomersIndexRoute,
   AppMediaIndexRoute: AppMediaIndexRoute,
   AppOrdersIndexRoute: AppOrdersIndexRoute,

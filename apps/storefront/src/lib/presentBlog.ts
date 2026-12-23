@@ -1,4 +1,5 @@
 import type { ShopClient } from "./api"
+import type { ShownField } from "./customFields"
 import { renderContent } from "./markdown"
 import { buildPath } from "./routes"
 
@@ -34,6 +35,8 @@ export type PostModel = {
   updatedAt: number
   tags: PostTagLinkModel[]
   hreflang: { lang: string; slug: string }[]
+  /** The shop's own fields. */
+  fields?: ShownField[]
 }
 
 export type PostTagModel = {
@@ -69,6 +72,7 @@ export function toPost(post: Post, lang: string, defaultLang: string): PostModel
     updatedAt: post.updatedAt,
     tags: post.tags.map((tag) => tagLink(tag, lang, defaultLang)),
     hreflang: post.alternates,
+    fields: post.fields,
   }
 }
 

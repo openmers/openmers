@@ -1,11 +1,10 @@
 import { products } from "@openmers/db"
-import { asc, gt, type SQL } from "drizzle-orm"
+import { asc, gt } from "drizzle-orm"
 import type { JobHandler } from "../../../jobs/types"
 import type { Platform } from "../../../platform"
-import { enqueueStatement } from "../../outbox"
+import { fullReindexJob } from "../../outbox"
 import { reindexProduct } from "./reindexProduct"
 
-export const FULL_REINDEX_EVENT = "catalog.full_reindex"
 /** One product takes about 11 queries, and Cloudflare D1 allows 1000 per invocation. */
 export const FULL_REINDEX_CHUNK = 40
 
@@ -30,24 +29,6 @@ export async function fullReindexChunk(
   for (const row of rows) await reindexProduct(platform, row.publicId)
   const last = rows.at(-1)
   return { processed: rows.length, nextCursor: rows.length === limit && last ? last.id : null }
-}
-
-/**
- * Outbox job of the next chunk; the cursor is in the payload, the key merges a duplicate start. With
- * `when` the row is written only if the condition holds (see `enqueueStatement`).
- */
-export function fullReindexJob(platform: Platform, cursor: number, now: number, when?: SQL) {
-  return enqueueStatement(
-    platform.db,
-    {
-      kind: "reindex",
-      event: FULL_REINDEX_EVENT,
-      payload: { cursor },
-      dedupeKey: `catalog:full:${cursor}`,
-    },
-    now,
-    when,
-  )
 }
 
 /** Admin start: enqueue the first chunk. */

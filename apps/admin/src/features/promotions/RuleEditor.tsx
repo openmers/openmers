@@ -11,10 +11,10 @@ import {
   Switch,
   Text,
 } from "@openmers/ui"
+import { RecordListField } from "../../components/RecordListField"
 import { MoneyField, ScaledInput } from "../../components/ScaledInput"
 import { useChannelCurrency } from "../../lib/useChannelCurrency"
 import { emptyRule, findDef, type RuleDef, type RuleForm } from "./promotionsRules"
-import { RecordListField } from "./RecordListField"
 
 // Integer args have no string cap in the contract; past the safe-integer digit count they lose precision.
 const INT_INPUT_MAX_LENGTH = String(Number.MAX_SAFE_INTEGER).length

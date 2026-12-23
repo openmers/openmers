@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
+import { diffFields } from "./productConflict"
 import {
-  diffFields,
   emptyProduct,
   type ProductDetail,
   toCreateInput,

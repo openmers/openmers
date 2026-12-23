@@ -3,7 +3,7 @@ import type { AtomicStatement } from "../../../platform"
 import { auditStatement } from "../../audit"
 import { insertWithPublicId, newPublicId, PUBLIC_ID_PREFIXES } from "../../ids"
 import { enqueueStatement } from "../../outbox"
-import { assertExtensionFields } from "./assertExtensionFields"
+import { withCheckedFields } from "./assertExtensionFields"
 import { assertHasVariant } from "./assertHasVariant"
 import { assertOptionCombinations } from "./assertOptionCombinations"
 import { optionRows, translationRows, variantRows } from "./createProductRows"
@@ -38,7 +38,7 @@ export async function createProduct(
   const p = ctx.platform
   if (input.variants.length === 0) assertHasVariant([])
   assertUniqueLangs(input.translations)
-  assertExtensionFields(input)
+  const { customFields } = await withCheckedFields(p.db, "product", input)
   const options = input.options ?? []
   assertOptionCombinations(options, input.variants)
   for (const variant of input.variants) assertUniqueOptionValues(variant.optionValues)
@@ -55,7 +55,7 @@ export async function createProduct(
     p.db,
     main?.slug ?? "product",
     main?.lang ?? "en",
-    input.variants,
+    await Promise.all(input.variants.map((v) => withCheckedFields(p.db, "variant", v))),
   )
   assertHasVariant(variants)
   const variantFacetValueIds = await Promise.all(
@@ -74,7 +74,7 @@ export async function createProduct(
           robots: input.robots ?? null,
           personalization: input.personalization ?? null,
           withdrawalExemptKind: input.withdrawalExemptKind ?? null,
-          customFields: input.customFields ?? null,
+          customFields: customFields ?? null,
           metadata: input.metadata ?? null,
           privateMetadata: input.privateMetadata ?? null,
           version: 0,

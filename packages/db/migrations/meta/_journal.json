@@ -568,6 +568,27 @@
       "when": 1798035546114,
       "tag": "0080_back-in-stock-confirm",
       "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "6",
+      "when": 1798059925309,
+      "tag": "0081_field-definitions",
+      "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "6",
+      "when": 1798061296130,
+      "tag": "0082_record-fields",
+      "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "6",
+      "when": 1798061814507,
+      "tag": "0083_content-types",
+      "breakpoints": true
     }
   ]
 }

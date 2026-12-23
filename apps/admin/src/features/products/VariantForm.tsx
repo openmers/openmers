@@ -12,6 +12,8 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
+import { CustomFieldsEditor } from "../customFields/CustomFieldsEditor"
+import type { FieldValues } from "../customFields/fieldTypes"
 import type { FacetValueRef } from "../facets/facetsForm"
 import { FacetValuesField } from "./FacetValuesField"
 import { useFacetValueOptions } from "./facetValueOptions"
@@ -54,6 +56,7 @@ export function VariantForm({
     toVariantValues(variant, taxCategories[0]?.code ?? ""),
   )
   const [facetValues, setFacetValues] = useState<FacetValueRef[]>(() => variant?.facetValues ?? [])
+  const [customFields, setCustomFields] = useState<FieldValues>(() => variant?.customFields ?? {})
   const [errors, setErrors] = useState<VariantErrors>({})
 
   const save = useMutation({
@@ -87,13 +90,13 @@ export function VariantForm({
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (variant) {
-      const built = buildVariantUpdate(values, facetValues, options)
+      const built = buildVariantUpdate(values, facetValues, options, customFields)
       setErrors(built.errors)
       if (Object.keys(built.errors).length === 0)
         save.mutate({ kind: "update", patch: built.patch })
       return
     }
-    const built = buildVariantCreate(values, facetValues, options)
+    const built = buildVariantCreate(values, facetValues, options, customFields)
     setErrors(built.errors)
     if (Object.keys(built.errors).length === 0)
       save.mutate({ kind: "create", variant: built.variant })
@@ -122,6 +125,7 @@ export function VariantForm({
             disabled={false}
             onChange={setFacetValues}
           />
+          <CustomFieldsEditor entity="variant" value={customFields} onChange={setCustomFields} />
         </FocusModalBody>
         <FocusModalFooter>
           <FocusModalClose asChild>

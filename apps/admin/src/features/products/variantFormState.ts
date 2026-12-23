@@ -138,8 +138,14 @@ export function buildVariantCreate(
   values: VariantFormValues,
   facetValues: FacetValueRef[],
   options: VariantOption[],
+  customFields?: Record<string, unknown>,
 ): { variant: VariantCreatePayload; errors: VariantErrors } {
-  const variant = { ...editable(values), optionValues: optionValues(values, options), facetValues }
+  const variant = {
+    ...editable(values),
+    optionValues: optionValues(values, options),
+    facetValues,
+    customFields,
+  }
   const result = variantInputSchema.safeParse(variant)
   return { variant, errors: result.success ? {} : collect(result.error.issues) }
 }
@@ -148,10 +154,11 @@ export function buildVariantUpdate(
   values: VariantFormValues,
   facetValues: FacetValueRef[],
   options: VariantOption[],
+  customFields?: Record<string, unknown>,
 ): { patch: VariantPatch; errors: VariantErrors } {
   // A product without options keeps its (empty) combination untouched.
   const combination = options.length > 0 ? { optionValues: optionValues(values, options) } : {}
-  const patch = { ...editable(values), ...combination, facetValues }
+  const patch = { ...editable(values), ...combination, facetValues, customFields }
   const result = variantPatchSchema.safeParse(patch)
   return { patch, errors: result.success ? {} : collect(result.error.issues) }
 }

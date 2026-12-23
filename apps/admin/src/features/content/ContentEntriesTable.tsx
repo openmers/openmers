@@ -1,0 +1,105 @@
+import {
+  Alert,
+  Button,
+  createDataTableColumnHelper,
+  DataTable,
+  DataTablePagination,
+  DataTableSearch,
+  DataTableTable,
+  DataTableToolbar,
+  Heading,
+  StatusBadge,
+  useDataTable,
+} from "@openmers/ui"
+import { keepPreviousData, useQuery } from "@tanstack/react-query"
+import { useState } from "react"
+import { rpc } from "../../lib/api"
+import { toApiError } from "../../lib/apiError"
+import { formatDate } from "../../lib/format"
+import { useCursorPages } from "../../lib/useCursorPages"
+import { ContentEntryDialog } from "./ContentEntryDialog"
+import type { ContentEntry, ContentType } from "./types"
+
+const PAGE_SIZE = 20
+
+const column = createDataTableColumnHelper<ContentEntry>()
+const columns = [
+  column.accessor("name", { header: "Name" }),
+  column.accessor("handle", { header: "Handle" }),
+  column.accessor("status", {
+    header: "Status",
+    cell: ({ row }) => (
+      <StatusBadge color={row.original.status === "active" ? "green" : "grey"}>
+        {row.original.status === "active" ? "Active" : "Draft"}
+      </StatusBadge>
+    ),
+  }),
+  column.accessor("updatedAt", {
+    header: "Changed",
+    cell: ({ row }) => formatDate(row.original.updatedAt),
+  }),
+]
+
+/** Entries of one content type; a row opens its form. */
+export function ContentEntriesTable({ type, canWrite }: { type: ContentType; canWrite: boolean }) {
+  const pages = useCursorPages(PAGE_SIZE)
+  const [q, setQ] = useState("")
+  const [editing, setEditing] = useState<ContentEntry | "new" | null>(null)
+  const query = useQuery({
+    ...rpc.admin.contentEntries.list.queryOptions({
+      input: { typeId: type.id, q: q || undefined, cursor: pages.cursor, limit: PAGE_SIZE },
+    }),
+    placeholderData: keepPreviousData,
+  })
+  const instance = useDataTable({
+    data: query.data?.items ?? [],
+    columns,
+    getRowId: (row) => row.id,
+    isLoading: query.isPending,
+    pagination: pages.pagination(query.data?.nextCursor),
+    hasNextPage: Boolean(query.data?.nextCursor),
+    search: {
+      state: q,
+      onSearchChange: (next) => {
+        setQ(next)
+        pages.reset()
+      },
+    },
+    onRowClick: (_event, row) => setEditing(row),
+  })
+  return (
+    <DataTable instance={instance} className="rounded-lg bg-card shadow-elevation-card-rest">
+      <DataTableToolbar className="flex-wrap gap-2">
+        <Heading level="h2">Entries</Heading>
+        <div className="ml-auto flex items-center gap-2">
+          <DataTableSearch placeholder="Search entries" />
+          {canWrite ? (
+            <Button size="small" variant="secondary" onClick={() => setEditing("new")}>
+              New entry
+            </Button>
+          ) : null}
+        </div>
+      </DataTableToolbar>
+      {query.error ? (
+        <Alert variant="error" className="m-6">
+          {toApiError(query.error).message}
+        </Alert>
+      ) : (
+        <DataTableTable
+          emptyState={{
+            empty: { heading: "No entries", description: "Add the fields below, then an entry." },
+            filtered: { heading: "Nothing found", description: "Try another name." },
+          }}
+        />
+      )}
+      <DataTablePagination />
+      <ContentEntryDialog
+        typeId={type.id}
+        entry={editing === "new" ? undefined : (editing ?? undefined)}
+        open={editing !== null}
+        canWrite={canWrite}
+        onClose={() => setEditing(null)}
+      />
+    </DataTable>
+  )
+}

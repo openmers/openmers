@@ -16,9 +16,11 @@ import { channelsRoutes } from "../admin/channels"
 import { checkoutRoutes as adminCheckoutRoutes } from "../admin/checkout"
 import { collectionsRoutes } from "../admin/collections"
 import { companiesRoutes } from "../admin/companies"
+import { contentEntriesRoutes, contentTypesRoutes } from "../admin/content"
 import { customersRoutes } from "../admin/customers"
 import { documentsRoutes } from "../admin/documents"
 import { facetsRoutes } from "../admin/facets"
+import { fieldDefinitionsRoutes } from "../admin/fieldDefinitions"
 import { fulfillmentsRoutes } from "../admin/fulfillments"
 import { giftCardsRoutes as adminGiftCardsRoutes } from "../admin/gift-cards"
 import { invitesRoutes } from "../admin/invites"
@@ -40,6 +42,7 @@ import { priceListsRoutes } from "../admin/price-lists"
 import { pricesRoutes } from "../admin/prices"
 import { productsRoutes } from "../admin/products"
 import { promotionsRoutes } from "../admin/promotions"
+import { recordFieldsRoutes } from "../admin/recordFields"
 import { redirectsRoutes } from "../admin/redirects"
 import { reportsRoutes } from "../admin/reports"
 import { returnsRoutes } from "../admin/returns"
@@ -116,6 +119,10 @@ export const rpcApp = new Hono<RpcEnv>()
   .route("/admin/redirects", redirectsRoutes)
   .route("/admin/collections", collectionsRoutes)
   .route("/admin/facets", facetsRoutes)
+  .route("/admin/fieldDefinitions", fieldDefinitionsRoutes)
+  .route("/admin/contentTypes", contentTypesRoutes)
+  .route("/admin/contentEntries", contentEntriesRoutes)
+  .route("/admin/recordFields", recordFieldsRoutes)
   .route("/admin/shippingMethods", shippingMethodsRoutes)
   .route("/admin/paymentMethods", paymentMethodsRoutes)
   .route("/admin/paymentCredentials", paymentCredentialsRoutes)

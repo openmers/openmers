@@ -27,6 +27,8 @@ export const companies = sqliteTable(
     // Company price list; takes precedence over customer-group price lists in cart pricing.
     priceListId: integer("price_list_id").references(() => priceLists.id),
     version: integer("version").notNull().default(0),
+    // values of the shop's own fields, by key (`field_definitions`)
+    customFields: text("custom_fields", { mode: "json" }).$type<Record<string, unknown>>(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

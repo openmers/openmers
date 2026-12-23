@@ -11,8 +11,8 @@ export const featureDependencies: Record<string, readonly string[]> = {
   blog: ["audit", "cache", "catalog", "ids", "media", "outbox", "settings"],
   cache: [],
   cart: ["audit", "ids", "media", "outbox", "pricing", "promotions", "settings", "shipping", "tax"],
-  catalog: ["audit", "auth", "cache", "extend", "ids", "outbox"],
-  catalogIndex: ["cache", "collections", "media", "outbox", "stock"],
+  catalog: ["audit", "auth", "cache", "extend", "fieldDefinitions", "ids", "outbox"],
+  catalogIndex: ["cache", "collections", "fieldDefinitions", "media", "outbox", "stock"],
   channels: ["audit", "ids", "themes"],
   collections: ["audit", "cache", "catalog", "ids", "outbox"],
   checkout: [
@@ -31,6 +31,7 @@ export const featureDependencies: Record<string, readonly string[]> = {
   ],
   companies: ["audit", "ids", "outbox"],
   compat: [],
+  content: ["audit", "cache", "fieldDefinitions", "ids"],
   customers: ["audit", "backInStock", "companies", "emailConfirm", "ids", "reviews", "wishlist"],
   digital: ["ids", "media"],
   documents: ["ids", "orders", "settings"],
@@ -39,6 +40,7 @@ export const featureDependencies: Record<string, readonly string[]> = {
   entitlements: [],
   extend: ["compat"],
   facets: ["audit", "cache", "catalog", "collections", "outbox"],
+  fieldDefinitions: ["audit", "cache", "ids", "outbox"],
   fulfillment: [
     "apps",
     "audit",

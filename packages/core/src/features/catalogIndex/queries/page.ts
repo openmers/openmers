@@ -2,6 +2,8 @@ import { pageChannels, pages, pageTranslations } from "@openmers/db"
 import { and, asc, eq, inArray, isNull, lte, sql } from "drizzle-orm"
 import { safeBody } from "../../../lib/sanitize"
 import { type AtomicStatement, type Db, sqlStatement } from "../../../platform"
+import type { ShownField } from "../../fieldDefinitions/shownFields"
+import { shopRecordFields } from "./recordFields"
 import type { CatalogIndexCtx } from "./shared"
 
 export type ShopPageAlternate = { lang: string; slug: string }
@@ -15,6 +17,8 @@ export type ShopPage = {
   robots: string | null
   slug: string
   alternates: ShopPageAlternate[]
+  /** Public custom fields that are filled in. */
+  fields: ShownField[]
 }
 
 type Translation = {
@@ -67,7 +71,12 @@ export async function getShopPage(
   const langs = [...new Set([ctx.lang, fallback])]
   const row = (
     await db
-      .select({ id: pages.id, publicId: pages.publicId, robots: pages.robots })
+      .select({
+        id: pages.id,
+        publicId: pages.publicId,
+        robots: pages.robots,
+        customFields: pages.customFields,
+      })
       .from(pages)
       .innerJoin(pageTranslations, eq(pageTranslations.pageId, pages.id))
       .innerJoin(pageChannels, eq(pageChannels.pageId, pages.id))
@@ -105,6 +114,7 @@ export async function getShopPage(
     robots: row.robots,
     slug: display.slug,
     alternates,
+    fields: await shopRecordFields(ctx, "page", row.customFields, now),
   }
 }
 

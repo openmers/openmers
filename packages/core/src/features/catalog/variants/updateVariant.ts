@@ -3,6 +3,7 @@ import { and, eq, isNull, sql } from "drizzle-orm"
 import { type AtomicStatement, affected } from "../../../platform"
 import { auditStatement } from "../../audit"
 import { enqueueStatement } from "../../outbox"
+import { withCheckedFields } from "../products/assertExtensionFields"
 import {
   replaceVariantFacetValues,
   resolveFacetValueIds,
@@ -49,6 +50,7 @@ function variantPatch(input: VariantPatch): Record<string, unknown> {
     patch.trackInventory = false
   }
   if (input.leadTimeDays !== undefined) patch.leadTimeDays = input.leadTimeDays
+  if (input.customFields !== undefined) patch.customFields = input.customFields
   if (input.taxCategoryCode !== undefined) {
     patch.taxCategoryId = taxCategoryIdByCode(input.taxCategoryCode)
   }
@@ -66,7 +68,7 @@ export async function updateVariant(
 ): Promise<{ publicId: string; version: number }> {
   const p = ctx.platform
   const next = input.version + 1
-  const patch = variantPatch(input.patch)
+  const patch = variantPatch(await withCheckedFields(p.db, "variant", input.patch))
   // Validate before the batch so an unknown/other-channel value writes nothing.
   const facetValueIds =
     input.patch.facetValues === undefined

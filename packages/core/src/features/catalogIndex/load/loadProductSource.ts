@@ -17,6 +17,7 @@ import {
 import { and, eq, gt, inArray, isNull, lte, or, sql } from "drizzle-orm"
 import { backorderRoomSql } from "../../../lib/setParts"
 import { chunked, type Db, inChunks } from "../../../platform"
+import { listFieldDefinitions } from "../../fieldDefinitions/queries"
 import type { ProductSource, SourceChannel, SourcePrice } from "../build/types"
 import { loadAssets, loadCollections, loadFacetValues, loadOptions } from "./loadExtras"
 import { loadSets, withSets } from "./loadSets"
@@ -156,21 +157,24 @@ export async function loadProductSource(
     .where(and(eq(productVariants.productId, product.id), isNull(productVariants.deletedAt)))
   const ids = variants.map((v) => v.id)
 
-  const [translations, channelRows, vChannels, vOptions, vFacets, pFacets] = await Promise.all([
-    db.select().from(productTranslations).where(eq(productTranslations.productId, product.id)),
-    loadChannels(db, product.id),
-    inChunks(ids, (chunk) =>
-      db.select().from(variantChannels).where(inArray(variantChannels.variantId, chunk)),
-    ),
-    inChunks(ids, (chunk) =>
-      db.select().from(variantOptionValues).where(inArray(variantOptionValues.variantId, chunk)),
-    ),
-    inChunks(ids, (chunk) =>
-      db.select().from(variantFacetValues).where(inArray(variantFacetValues.variantId, chunk)),
-    ),
-    db.select().from(productFacetValues).where(eq(productFacetValues.productId, product.id)),
-  ])
+  const [translations, channelRows, vChannels, vOptions, vFacets, pFacets, fieldDefinitions] =
+    await Promise.all([
+      db.select().from(productTranslations).where(eq(productTranslations.productId, product.id)),
+      loadChannels(db, product.id),
+      inChunks(ids, (chunk) =>
+        db.select().from(variantChannels).where(inArray(variantChannels.variantId, chunk)),
+      ),
+      inChunks(ids, (chunk) =>
+        db.select().from(variantOptionValues).where(inArray(variantOptionValues.variantId, chunk)),
+      ),
+      inChunks(ids, (chunk) =>
+        db.select().from(variantFacetValues).where(inArray(variantFacetValues.variantId, chunk)),
+      ),
+      db.select().from(productFacetValues).where(eq(productFacetValues.productId, product.id)),
+      listFieldDefinitions(db, ["product", "variant"]),
+    ])
   const bases = variants.flatMap((v) => (v.baseVariantId === null ? [] : [v.baseVariantId]))
+  const channelIds = channelRows.map((c) => c.id)
   const facetIds = [...new Set([...pFacets, ...vFacets].map((f) => f.facetValueId))]
   const [options, facetValues, assets, collections, priceRows, available, sets] = await Promise.all(
     [
@@ -178,22 +182,9 @@ export async function loadProductSource(
       loadFacetValues(db, facetIds),
       loadAssets(db, product.id),
       loadCollections(db, ids),
-      loadPrices(
-        db,
-        channelRows.map((c) => c.id),
-        ids,
-        now,
-      ),
-      loadAvailable(
-        db,
-        channelRows.map((c) => c.id),
-        [...new Set([...ids, ...bases])],
-      ),
-      loadSets(
-        db,
-        channelRows.map((c) => c.id),
-        product.id,
-      ),
+      loadPrices(db, channelIds, ids, now),
+      loadAvailable(db, channelIds, [...new Set([...ids, ...bases])]),
+      loadSets(db, channelIds, product.id),
     ],
   )
 
@@ -208,6 +199,8 @@ export async function loadProductSource(
     publicId: product.publicId,
     createdAt: product.createdAt,
     personalization: product.personalization ?? null,
+    customFields: product.customFields,
+    fieldDefinitions,
     translations: translations.map((t) => ({
       lang: t.lang,
       channelId: t.channelId,
@@ -222,6 +215,7 @@ export async function loadProductSource(
       publicId: v.publicId,
       sku: v.sku,
       leadTimeDays: v.leadTimeDays,
+      customFields: v.customFields,
       trackInventory: v.trackInventory,
       baseVariantId: v.baseVariantId,
       unitFactor: v.unitFactor,

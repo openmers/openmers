@@ -1,0 +1,12 @@
+---
+import { getChannelInfo } from "../../../lib/api"
+import { type ShownField, toCustomFields } from "../../../lib/customFields"
+import CustomFieldList from "./CustomFieldList.astro"
+
+type Props = { fields?: ShownField[]; lang: string; class?: string }
+const { lang, class: className } = Astro.props
+const { defaultLang, timezone } = await getChannelInfo()
+const fields = toCustomFields(Astro.props.fields, { lang, defaultLang, timeZone: timezone })
+---
+
+{fields.length > 0 && <CustomFieldList fields={fields} class={className} />}

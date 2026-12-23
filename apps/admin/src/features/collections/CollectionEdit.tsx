@@ -6,6 +6,7 @@ import { toApiError } from "../../lib/apiError"
 import { filledTranslations, mainTranslation, useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 import { sameChannels } from "../channels/channelIds"
+import { RecordFieldsCard } from "../customFields/RecordFieldsCard"
 import { usePageTitle } from "../shell/usePageTitle"
 import { CollectionDelete } from "./CollectionDelete"
 import { CollectionForm, type ParentOption } from "./CollectionForm"
@@ -158,6 +159,7 @@ function EditForm({ collection }: { collection: CollectionDetail }) {
       }
       mainExtra={
         <>
+          <RecordFieldsCard entity="collection" id={base.publicId} canWrite={canSave} />
           <Container>
             <CollectionRuleEditor
               mode={rule.mode}

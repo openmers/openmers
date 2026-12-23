@@ -90,6 +90,7 @@ describe("toProduct", () => {
         options: { size: "m" },
         images: [],
         contents: [],
+        fields: [],
       },
       {
         id: "var_x",
@@ -100,6 +101,7 @@ describe("toProduct", () => {
         options: {},
         images: [],
         contents: [],
+        fields: [],
       },
     ])
   })

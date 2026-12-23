@@ -2,6 +2,7 @@ import { z } from "zod"
 import { checkoutFieldsSchema } from "../shared/checkoutFields"
 import { legalPageRoleSchema } from "../shared/legalPages"
 import { procedure } from "../shared/procedure"
+import { shownFieldSchema } from "../shared/shownField"
 import { storefrontAppSchema } from "./apps"
 import { shopBlog } from "./blog"
 
@@ -45,6 +46,8 @@ export const shopPage = z.object({
   robots: z.string().nullable(),
   slug: z.string(),
   alternates: z.array(z.object({ lang: z.string(), slug: z.string() })),
+  /** Public custom fields that are filled in. */
+  fields: z.array(shownFieldSchema),
 })
 
 export const shopCollection = z.object({
@@ -58,6 +61,8 @@ export const shopCollection = z.object({
   parent: shopCollectionLink.nullable(),
   children: z.array(shopCollectionLink),
   alternates: z.array(z.object({ lang: z.string(), slug: z.string() })),
+  /** Public custom fields that are filled in. */
+  fields: z.array(shownFieldSchema),
 })
 
 /** One renderable navigation entry with resolved storefront `href` and nested children. */

@@ -77,6 +77,7 @@ export async function duplicateCollection(
           inheritFilters: source.inheritFilters,
           indexableFilters: source.indexableFilters,
           robots: source.robots,
+          customFields: source.customFields,
           version: 0,
           createdAt: ctx.now,
           updatedAt: ctx.now,

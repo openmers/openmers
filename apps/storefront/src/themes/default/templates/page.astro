@@ -2,6 +2,7 @@
 import type { PageModel } from "../../../lib/presentContent"
 import { type Alternate, buildPath } from "../../../lib/routes"
 import { breadcrumbJsonLd, jsonLdScript } from "../../../lib/structuredData"
+import CustomFields from "../components/CustomFields.astro"
 import RichText from "../components/RichText.astro"
 import Layout from "../Layout.astro"
 
@@ -48,5 +49,6 @@ const breadcrumbLd = jsonLdScript(
 >
   <h1 class="mb-6 text-3xl font-semibold text-foreground">{page.title}</h1>
   <RichText html={page.html} class="space-y-4 text-base leading-relaxed" />
+  <CustomFields fields={page.fields} lang={lang} class="mt-8" />
   <script type="application/ld+json" set:html={breadcrumbLd} />
 </Layout>

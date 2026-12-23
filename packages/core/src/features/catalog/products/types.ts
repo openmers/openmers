@@ -66,6 +66,8 @@ export type ProductVariantInput = {
   /** Sold as a gift card: digital, without stock; one code per piece on the paid order. */
   giftCard?: boolean
   leadTimeDays?: number | null
+  /** Values of the shop's own fields, by key; given = replace the whole set. */
+  customFields?: Record<string, unknown> | null
   /** Option **codes**; the combination must be complete and not repeated (02-katalog §1). */
   optionValues?: Array<{ option: string; value: string }>
   /** Omitted = unchanged, given = replace the whole set, `[]` clears. */

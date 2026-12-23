@@ -185,6 +185,7 @@ export async function getProduct(
       fulfillmentType: variant.fulfillmentType,
       giftCard: variant.giftCard,
       leadTimeDays: variant.leadTimeDays,
+      customFields: variant.customFields,
       version: variant.version,
       optionValues: combos
         .filter((combo) => combo.variantId === variant.id)

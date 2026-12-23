@@ -99,6 +99,8 @@ export const COMMERCE_TOOL_NAMES = [
   "promotions_list",
   "promotions_set_channels",
   "promotions_update",
+  "recordFields_get",
+  "recordFields_set",
   "redirects_create",
   "redirects_delete",
   "redirects_import",
