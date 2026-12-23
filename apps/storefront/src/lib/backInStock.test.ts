@@ -14,7 +14,7 @@ function form(entries: Record<string, string>): FormData {
 function fakeClient(overrides: Partial<Record<"status" | "subscribe", unknown>> = {}) {
   const backInStock = {
     status: vi.fn().mockResolvedValue({ email: null }),
-    subscribe: vi.fn().mockResolvedValue({ ok: true }),
+    subscribe: vi.fn().mockResolvedValue({ ok: true, confirm: false }),
     ...overrides,
   }
   return { client: { backInStock } as unknown as ShopClient, backInStock }
@@ -32,6 +32,15 @@ describe("runBackInStockAction", () => {
       variantId: "var_1",
       email: "ada@example.com",
     })
+  })
+
+  it("asks a guest to look for the confirmation mail", async () => {
+    const { client } = fakeClient({
+      subscribe: vi.fn().mockResolvedValue({ ok: true, confirm: true }),
+    })
+    const target = await runBackInStockAction(form(signUp), client, PRODUCT)
+    expect(target).toBe(`${PRODUCT}?stock=confirm`)
+    expect(backInStockNotice(new URLSearchParams("stock=confirm"))).toContain("open the link")
   })
 
   it("leaves other product forms alone", async () => {

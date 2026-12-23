@@ -1,4 +1,8 @@
-import { createGiftCardCodes, createUnsubscribeSigner } from "@openmers/core"
+import {
+  createEmailConfirmSigner,
+  createGiftCardCodes,
+  createUnsubscribeSigner,
+} from "@openmers/core"
 import { createCartSigner } from "./cartToken"
 import { createMailEventsKey } from "./mailEventsKey"
 
@@ -6,6 +10,7 @@ import { createMailEventsKey } from "./mailEventsKey"
 export const createSigners = (secret: string) => ({
   cartSigner: createCartSigner(secret),
   unsubscribeSigner: createUnsubscribeSigner(secret),
+  confirmSigner: createEmailConfirmSigner(secret),
   giftCardCodes: createGiftCardCodes(secret),
   mailEventsKey: createMailEventsKey(secret),
 })

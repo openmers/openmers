@@ -8,9 +8,9 @@ describe("back-in-stock demand under a products record policy", () => {
     const enable = await h.call("backInStock/settings/update", { enabled: true }, ownerCookie)
     expect(enable.status).toBe(200)
     const insert = h.sqlite.write.prepare(
-      `INSERT INTO bia_back_in_stock_subscriptions (channel_id, variant_id, email, locale, created_at)
+      `INSERT INTO bia_back_in_stock_subscriptions (channel_id, variant_id, email, locale, created_at, confirmed_at)
        VALUES ((SELECT id FROM channels WHERE public_id = 'chn_main'),
-         (SELECT id FROM product_variants WHERE public_id = ?), 'a@example.com', 'en', ?)`,
+         (SELECT id FROM product_variants WHERE public_id = ?), 'a@example.com', 'en', ?, 1)`,
     )
     insert.run(visible.variant, NOW)
     insert.run(hidden.variant, NOW)

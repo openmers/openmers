@@ -22,6 +22,8 @@ export const backInStockSubscriptions = sqliteTable(
     customerId: integer("customer_id").references(() => customers.id),
     locale: text("locale").notNull(),
     createdAt: createdAt(),
+    // empty until the owner of the address follows the link in the confirmation mail
+    confirmedAt: integer("confirmed_at"),
     notifiedAt: integer("notified_at"),
   },
   (t) => [

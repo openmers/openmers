@@ -5,9 +5,10 @@ import {
   backInStockSubscriptions as subs,
   variantChannels,
 } from "@openmers/db"
-import { and, asc, eq, isNull, sql } from "drizzle-orm"
+import { and, asc, eq, isNotNull, isNull, sql } from "drizzle-orm"
 import { type AtomicStatement, type Platform, sqlStatement } from "../../platform"
 import { enqueueStatement } from "../outbox"
+import { dropUnconfirmed } from "./confirm"
 import { orderableSql } from "./sellable"
 import { getBackInStockSettings } from "./settings"
 
@@ -36,7 +37,7 @@ function notifyStatements(p: Pick<Platform, "db">, id: number, now: number): Ato
 }
 
 /**
- * Enqueues one `back_in_stock.available` event per waiting subscription whose variant is live in its
+ * Enqueues one `back_in_stock.available` event per waiting, confirmed subscription whose variant is live in its
  * channel and can be ordered again, marking `notified_at` in the same atomic batch so a subscription is
  * never notified twice (a later re-subscribe re-arms it). Marketing consent is not required: the
  * subscription itself is the shopper's explicit request for this one mail, which still carries the
@@ -47,6 +48,7 @@ export async function notifyBackInStock(
   input: { now: number; limit?: number },
 ): Promise<number> {
   if (!(await getBackInStockSettings(p.db)).enabled) return 0
+  await dropUnconfirmed(p.db, input.now)
   const rows = await p.db
     .select({ id: subs.id })
     .from(subs)
@@ -69,6 +71,7 @@ export async function notifyBackInStock(
     .where(
       and(
         isNull(subs.notifiedAt),
+        isNotNull(subs.confirmedAt),
         isNull(productVariants.deletedAt),
         eq(products.status, "active"),
         isNull(products.deletedAt),

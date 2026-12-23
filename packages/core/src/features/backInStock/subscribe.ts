@@ -9,6 +9,7 @@ import {
 import { and, eq, isNull, sql } from "drizzle-orm"
 import { DomainError, registerDomainStatus } from "../../errors"
 import { type Db, type Platform, sqlStatement } from "../../platform"
+import { emailConfirmStatement } from "../emailConfirm"
 import { sellableUnitsSql } from "./sellable"
 import { getBackInStockSettings } from "./settings"
 
@@ -98,7 +99,9 @@ async function loadVariant(db: Db, channelId: number, publicId: string) {
 
 /**
  * Idempotent subscribe: a repeat keeps one row and re-arms an already notified one. Only a variant that
- * cannot be ordered right now (tracked, no backorder, no sellable unit) accepts subscriptions. Both caps
+ * cannot be ordered right now (tracked, no backorder, no sellable unit) accepts subscriptions. It waits
+ * for the owner of the address: a customer's own address and one that confirmed before count at once,
+ * any other gets a mail with a link (`confirmBackInStock`). Both caps
  * are checked inside the insert so concurrent requests cannot pass them.
  */
 export async function subscribeBackInStock(
@@ -119,13 +122,32 @@ export async function subscribeBackInStock(
 
   const { channelId } = input
   const customerId = input.customerId ?? null
+  const mail = await emailConfirmStatement(
+    platform.db,
+    {
+      kind: "stock",
+      email,
+      channelId,
+      lang: input.locale,
+      textVersion: null,
+      variantId: variant.id,
+    },
+    now,
+    sql`EXISTS (SELECT 1 FROM ${subs} WHERE ${subs.email} = ${email} AND ${subs.channelId} = ${channelId}
+      AND ${subs.variantId} = ${variant.id} AND ${subs.confirmedAt} IS NULL)`,
+  )
   const [written] = await platform.atomic([
     sqlStatement(sql`INSERT INTO ${subs}
-      (channel_id, variant_id, email, customer_id, locale, created_at)
+      (channel_id, variant_id, email, customer_id, locale, created_at, confirmed_at)
       SELECT ${channelId}, ${variant.id}, ${email},
         (SELECT ${customers.id} FROM ${customers}
           WHERE ${customers.id} = ${customerId} AND ${customers.emailNormalized} = ${email}),
-        ${input.locale}, ${now}
+        ${input.locale}, ${now},
+        CASE WHEN EXISTS (SELECT 1 FROM ${customers}
+            WHERE ${customers.id} = ${customerId} AND ${customers.emailNormalized} = ${email})
+          OR EXISTS (SELECT 1 FROM ${subs} WHERE ${subs.email} = ${email}
+            AND ${subs.channelId} = ${channelId} AND ${subs.confirmedAt} IS NOT NULL)
+          THEN ${now} END
       WHERE (SELECT count(*) FROM ${subs} WHERE ${subs.email} = ${email}
           AND ${subs.channelId} = ${channelId} AND ${subs.notifiedAt} IS NULL)
           < ${BACK_IN_STOCK_LIMITS.perEmail}
@@ -133,7 +155,10 @@ export async function subscribeBackInStock(
           AND ${subs.channelId} = ${channelId} AND ${subs.notifiedAt} IS NULL)
           < ${BACK_IN_STOCK_LIMITS.perVariant}
       ON CONFLICT (channel_id, variant_id, email) DO UPDATE SET notified_at = NULL,
-        locale = excluded.locale, customer_id = coalesce(excluded.customer_id, customer_id)`),
+        locale = excluded.locale, customer_id = coalesce(excluded.customer_id, customer_id),
+        created_at = CASE WHEN confirmed_at IS NULL THEN excluded.created_at ELSE created_at END,
+        confirmed_at = coalesce(confirmed_at, excluded.confirmed_at)`),
+    mail,
   ])
   if (written) return
   // Nothing written: either the row is already active (idempotent) or a cap was reached.

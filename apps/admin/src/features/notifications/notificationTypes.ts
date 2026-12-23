@@ -14,6 +14,7 @@ export type NotificationType =
   | "transfer_waiting_admin"
   | "password_reset"
   | "verification_email"
+  | "email_confirm"
   | "refund_settled"
   | "refund_failed_admin"
   | "store_app_failing_admin"
@@ -47,6 +48,7 @@ export const NOTIFICATION_TYPE_ORDER: readonly NotificationType[] = [
   "transfer_waiting_admin",
   "password_reset",
   "verification_email",
+  "email_confirm",
   "refund_settled",
   "refund_failed_admin",
   "store_app_failing_admin",
@@ -81,6 +83,7 @@ export const NOTIFICATION_LABELS: Record<NotificationType, string> = {
   transfer_waiting_admin: "Bank transfer expected (admin)",
   password_reset: "Password reset",
   verification_email: "E-mail verification",
+  email_confirm: "Confirm stock notice or marketing e-mail",
   refund_settled: "Refund settled",
   refund_failed_admin: "Refund failed (admin)",
   store_app_failing_admin: "Own app keeps failing (admin)",
@@ -103,6 +106,7 @@ export function isTypeLocked(type: NotificationType): boolean {
   return (
     type === "password_reset" ||
     type === "verification_email" ||
+    type === "email_confirm" ||
     type === "export_ready" ||
     type === "admin_invite" ||
     type === "admin_password_reset" ||

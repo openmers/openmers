@@ -3,10 +3,10 @@
 // succeeds silently. Guests are mailed too: the unsubscribe signer only needs the address.
 import { sql } from "drizzle-orm"
 import type { JobHandler } from "../../../jobs/types"
-import { optionSuffixSql } from "../../../lib/optionSuffixSql"
 import { sqlStatement } from "../../../platform"
 import { type BackInStockData, toNotificationLang } from "../types"
 import { type SiteUrls, shopLink } from "./links"
+import { productNameSql } from "./productName"
 import { buildNotifyStatements } from "./shared"
 
 /** Storefront product path; a non-default-language channel redirects it to its localized path. */
@@ -21,12 +21,7 @@ export const createBackInStockHandler =
 
     const [rows = []] = await p.batch([
       sqlStatement(sql`SELECT b."channel_id", b."email", b."locale",
-        coalesce((SELECT t."name" FROM "product_translations" t
-          WHERE t."product_id" = v."product_id"
-            AND (t."channel_id" IS NULL OR t."channel_id" = b."channel_id")
-          ORDER BY lower(t."lang") = lower(b."locale") DESC,
-            t."channel_id" IS NOT NULL DESC, t."id" LIMIT 1)
-            || ${optionSuffixSql(sql`b."locale"`)}, v."sku") AS name,
+        ${productNameSql(sql`b."locale"`, sql`b."channel_id"`)} AS name,
         (SELECT t."slug" FROM "product_translations" t
           WHERE t."product_id" = v."product_id"
             AND (t."channel_id" IS NULL OR t."channel_id" = b."channel_id")

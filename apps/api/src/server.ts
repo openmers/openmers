@@ -7,6 +7,7 @@ import {
   createCampaignHandlers,
   createChannelRegistry,
   createDeliverWebhook,
+  createEmailConfirmSigner,
   createNotifyHandlers,
   createReportHandlers,
   createReturnRefundHandler,
@@ -101,6 +102,7 @@ const delivery = {
   email: notifyEmail?.email,
   from: notifyEmail?.from,
   unsubscribe: createUnsubscribeSigner(env.OPENMERS_AUTH_SECRET),
+  confirm: createEmailConfirmSigner(env.OPENMERS_AUTH_SECRET),
   urls: { publicUrl: env.OPENMERS_PUBLIC_URL, storefrontUrl: env.OPENMERS_STOREFRONT_URL },
 }
 // Handlers arrive with their own features; unregistered topics become `failed`.

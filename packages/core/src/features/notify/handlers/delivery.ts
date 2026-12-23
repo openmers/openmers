@@ -2,12 +2,14 @@
 // whether the type/channel is on, a stored template overrides the built-in default, and
 // `notification_log` keeps one upserted row per outbox id. `sent` never sends again; a provider
 // error is logged redacted and rethrown so the outbox retries.
+
 import { customers, notificationLog, notificationSettings } from "@openmers/db"
 import { and, eq, isNotNull } from "drizzle-orm"
 import type { JobHandler } from "../../../jobs/types"
 import { errorReason } from "../../../lib/errorReason"
 import type { Platform } from "../../../platform"
 import { canSendMarketing } from "../../customers"
+import type { EmailConfirmSigner } from "../../emailConfirm"
 import { loadStoreBrand } from "../../settings"
 import type { EmailProvider, EmailSendResult } from "../ports/email"
 import { currentSender } from "../service"
@@ -32,6 +34,8 @@ export type DeliveryOptions = {
   from?: string
   /** Signs unsubscribe tokens; marketing types are not sent without it. */
   unsubscribe?: UnsubscribeTokenSigner
+  /** Signs the link of a confirmation mail; none goes out without it. */
+  confirm?: EmailConfirmSigner
   /** Configured addresses the links in a mail are built on. */
   urls?: SiteUrls
 }

@@ -51,5 +51,9 @@ export const backInStockRoutes = new Hono<RpcEnv>()
       // A full list must look like success: the answer may not reveal what an address signed up for.
       if (!(error instanceof BackInStockError && error.code === "LIMIT_EXCEEDED")) throw error
     }
-    return c.json({ ok: true as const }, 200)
+    const own = context.customer
+      ? await getAccountProfile(context.platform, context.customer.id)
+      : null
+    const confirm = !own || normalizeBackInStockEmail(own.email) !== email
+    return c.json({ ok: true as const, confirm }, 200)
   })

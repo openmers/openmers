@@ -95,6 +95,7 @@ describe("migrations", () => {
       "0077_webhook-address.sql",
       "0078_stock-location-delete.sql",
       "0079_payment-fee.sql",
+      "0080_back-in-stock-confirm.sql",
     ])
   })
 
@@ -168,6 +169,7 @@ describe("migrations", () => {
         "0077_webhook-address.sql",
         "0078_stock-location-delete.sql",
         "0079_payment-fee.sql",
+        "0080_back-in-stock-confirm.sql",
       ])
       const pairs = (table: string) =>
         old.prepare(`SELECT channel_id FROM ${table} ORDER BY channel_id`).pluck().all()

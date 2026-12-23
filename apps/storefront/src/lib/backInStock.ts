@@ -14,6 +14,8 @@ const ACTION = "back-in-stock"
 
 const NOTICES: Record<string, string> = {
   subscribed: "Thanks, we will e-mail you when it is back in stock.",
+  confirm:
+    "Thanks. If this is your first request with this address, please open the link we just e-mailed you.",
   available: "Good news: this item is available now.",
   invalid: "Please enter a valid e-mail address.",
   rate: "Too many requests for now, please try again later.",
@@ -58,8 +60,8 @@ export async function runBackInStockAction(
   const email = field(formData, "email")
   if (!variantId || !email) return `${productPath}?stock=invalid`
   try {
-    await api.backInStock.subscribe({ variantId, email })
-    return `${productPath}?stock=subscribed`
+    const { confirm } = await api.backInStock.subscribe({ variantId, email })
+    return `${productPath}?stock=${confirm ? "confirm" : "subscribed"}`
   } catch (error) {
     if (isCode(error, "ALREADY_AVAILABLE") || isCode(error, "CONFLICT")) {
       return `${productPath}?stock=available`

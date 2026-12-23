@@ -13,6 +13,7 @@ import { blogCommentAdminType } from "./blog_comment_admin"
 import { cartReminderType } from "./cart_reminder"
 import { companyApprovedType } from "./company_approved"
 import { companyRejectedType } from "./company_rejected"
+import { emailConfirmType } from "./email_confirm"
 import { exportReadyType } from "./export_ready"
 import { lowStockAdminType } from "./low_stock_admin"
 import { newOrderAdminType } from "./new_order_admin"
@@ -70,6 +71,7 @@ export const NOTIFICATION_TYPES = {
   transfer_waiting_admin: transferWaitingAdminType,
   password_reset: passwordResetType,
   verification_email: verificationEmailType,
+  email_confirm: emailConfirmType,
   refund_settled: refundSettledType,
   refund_failed_admin: refundFailedAdminType,
   store_app_failing_admin: storeAppFailingAdminType,

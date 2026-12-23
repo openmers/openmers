@@ -5,7 +5,7 @@ import {
   productVariants,
   backInStockSubscriptions as subs,
 } from "@openmers/db"
-import { and, count, desc, eq, isNull, lt, or, type SQL, sql } from "drizzle-orm"
+import { and, count, desc, eq, isNotNull, isNull, lt, or, type SQL, sql } from "drizzle-orm"
 import type { Platform } from "../../platform"
 import { assertBackInStockEnabled, BackInStockError } from "./subscribe"
 
@@ -15,7 +15,7 @@ export type BackInStockDemand = {
   sku: string
   /** Name in the channel's default language; the SKU when the product has no translation. */
   name: string
-  /** Active (not yet notified) subscriptions. */
+  /** Active (confirmed, not yet notified) subscriptions. */
   waiting: number
 }
 
@@ -83,7 +83,14 @@ export async function listBackInStockDemand(
     .from(subs)
     .innerJoin(productVariants, eq(productVariants.id, subs.variantId))
     .innerJoin(products, eq(products.id, productVariants.productId))
-    .where(and(eq(subs.channelId, input.channelId), isNull(subs.notifiedAt), input.scoped))
+    .where(
+      and(
+        eq(subs.channelId, input.channelId),
+        isNull(subs.notifiedAt),
+        isNotNull(subs.confirmedAt),
+        input.scoped,
+      ),
+    )
     .groupBy(subs.variantId)
   const rows = await (cursor
     ? base.having(

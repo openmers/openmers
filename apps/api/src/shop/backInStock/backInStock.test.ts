@@ -1,6 +1,14 @@
+import { createEmailConfirmSigner, createNotifyHandlers, runOutboxOnce } from "@openmers/core"
 import { afterEach, describe, expect, it } from "vitest"
 import { routeGroup } from "../../middleware/rateLimit"
-import { admin, commerceHarness, type Harness, signedIn } from "../checkout/testHarness"
+import {
+  AUTH_SECRET,
+  admin,
+  commerceHarness,
+  type Harness,
+  NOW,
+  signedIn,
+} from "../checkout/testHarness"
 
 const closers: (() => void)[] = []
 afterEach(() => {
@@ -55,10 +63,29 @@ describe("shop back-in-stock", () => {
         .status,
     ).toBe(404)
 
-    const demand = await adm.call("admin/backInStock/subscriptions/demand", { limit: 10 })
-    expect(demand.json.items).toEqual([
-      expect.objectContaining({ variantId: h.variant, waiting: 1 }),
-    ])
+    const waiting = async () =>
+      (await adm.call("admin/backInStock/subscriptions/demand", { limit: 10 })).json.items
+    expect(first.json).toEqual({ ok: true, confirm: true })
+    expect(await waiting()).toEqual([])
+
+    // the mail goes out through the same handlers the server runs
+    const signer = createEmailConfirmSigner(AUTH_SECRET)
+    const handlers = createNotifyHandlers({
+      confirm: signer,
+      urls: { storefrontUrl: "https://shop.test" },
+    })
+    await runOutboxOnce(h.platform, handlers, { now: NOW, limit: 50 })
+    const mail = JSON.parse(
+      h.one<string>("SELECT payload FROM outbox WHERE payload LIKE '%email_confirm%'"),
+    )
+    expect(mail).toMatchObject({ recipient: "ada@example.com", data: { productName: "Pen" } })
+    const link = new URL(mail.data.url)
+    expect(link.pathname).toBe("/confirm-email")
+    const confirm = async (token: string | null) =>
+      (await h.client().call("shop/account/consent/confirm", { token })).json
+    expect(await confirm("abc.def")).toEqual({ ok: false })
+    expect(await confirm(link.searchParams.get("token"))).toEqual({ ok: true })
+    expect(await waiting()).toEqual([expect.objectContaining({ variantId: h.variant, waiting: 1 })])
   })
 
   it("links a signed-in customer only to their own address", async () => {
@@ -69,13 +96,15 @@ describe("shop back-in-stock", () => {
     const a = await signedIn(h, "a@example.com")
     expect((await a.call("shop/backInStock/status", {})).json).toEqual({ email: "a@example.com" })
     for (const email of ["A@example.com", "someone@example.com"]) {
-      expect(
-        (await a.call("shop/backInStock/subscribe", { variantId: h.variant, email })).status,
-      ).toBe(200)
+      const answer = await a.call("shop/backInStock/subscribe", { variantId: h.variant, email })
+      expect(answer.json).toEqual({ ok: true, confirm: email !== "A@example.com" })
     }
     const linked = h.one<string>(
       "SELECT group_concat(email) FROM bia_back_in_stock_subscriptions WHERE customer_id IS NOT NULL",
     )
     expect(linked).toBe("a@example.com")
+    const confirmed =
+      "SELECT group_concat(email) FROM bia_back_in_stock_subscriptions WHERE confirmed_at IS NOT NULL"
+    expect(h.one<string>(confirmed)).toBe("a@example.com")
   })
 })

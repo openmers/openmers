@@ -5,8 +5,9 @@ import { exportCustomerData } from "../customers/export/exportCustomerData"
 import { insertCustomer, NOW, setup } from "../customers/merge/__testing__/seed"
 import { mergeCustomers } from "../customers/merge/mergeCustomers"
 import { listBackInStockDemand } from "./admin"
+import { confirmBackInStock } from "./confirm"
 import { setBackInStockEnabled } from "./settings"
-import { BACK_IN_STOCK_LIMITS, subscribeBackInStock } from "./subscribe"
+import { BACK_IN_STOCK_LIMITS, normalizeBackInStockEmail, subscribeBackInStock } from "./subscribe"
 
 type V = { id: number; publicId: string }
 
@@ -19,12 +20,16 @@ async function bisSetup(opts: { enabled?: boolean; count?: number } = {}) {
   // Every seeded variant is sold out unless a test restocks it.
   s.conn.prepare("UPDATE stock_levels SET on_hand = 0, reserved = 0, safety = 0").run()
   if (opts.enabled !== false) await setBackInStockEnabled(s.platform, true, NOW, { type: "system" })
-  const subscribe = (variantId: string, email: string, customerId?: number) =>
-    subscribeBackInStock(
+  /** Signs up and follows the link of the confirmation mail. */
+  const subscribe = async (variantId: string, email: string, customerId?: number) => {
+    await subscribeBackInStock(
       s.platform,
       { channelId: s.channelId, variantId, email, locale: "en", customerId },
       NOW,
     )
+    const address = { channelId: s.channelId, email: normalizeBackInStockEmail(email) }
+    await confirmBackInStock(s.platform, address, NOW)
+  }
   const rows = () =>
     s.conn
       .prepare(

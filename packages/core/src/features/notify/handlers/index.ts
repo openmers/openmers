@@ -9,6 +9,7 @@ import {
   VERIFICATION_EMAIL_EVENT,
 } from "../../auth"
 import { ensureAgreement } from "../../documents"
+import { EMAIL_CONFIRM_EVENT } from "../../emailConfirm"
 import { deliverSms, type SmsOptions } from "../sms/deliverSms"
 import { withOrderSms } from "../sms/orderSms"
 import { createBackInStockHandler } from "./backInStock"
@@ -16,6 +17,7 @@ import { createBlogCommentAdminHandler } from "./blogCommentAdmin"
 import { createCartReminderHandler } from "./cartReminder"
 import { companyApprovedHandler, companyRejectedHandler } from "./companyDecision"
 import { createDeliveryHandler, type DeliveryOptions } from "./delivery"
+import { createEmailConfirmHandler } from "./emailConfirm"
 import type { SiteUrls } from "./links"
 import { createLowStockAdminHandler } from "./lowStockAdmin"
 import { createNewOrderAdminHandler } from "./newOrderAdmin"
@@ -74,6 +76,7 @@ export function createNotifyHandlers(options: DeliveryOptions & SmsOptions = {})
     "blog.comment.pending": createBlogCommentAdminHandler(urls),
     "cart.reminder": createCartReminderHandler(urls),
     "back_in_stock.available": createBackInStockHandler(urls),
+    [EMAIL_CONFIRM_EVENT]: createEmailConfirmHandler(urls, options.confirm),
     "company.approved": companyApprovedHandler,
     "company.rejected": companyRejectedHandler,
     [NOTIFY_SEND_TOPIC]: (job, ctx) =>

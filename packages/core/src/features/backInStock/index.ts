@@ -1,4 +1,5 @@
 export { type BackInStockDemand, listBackInStockDemand } from "./admin"
+export { confirmBackInStock } from "./confirm"
 export {
   backInStockErasureStatement,
   backInStockMergeStatements,

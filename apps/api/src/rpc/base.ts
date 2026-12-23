@@ -8,6 +8,7 @@ import {
   type Ctx,
   type CustomerActor,
   domainStatus,
+  type EmailConfirmSigner,
   type EmailProvider,
   type GiftCardCodes,
   type Platform,
@@ -69,6 +70,8 @@ export type ApiInitialContext = {
   cartSigner: CartSigner
   /** Signs/verifies one-click unsubscribe tokens of marketing mail. */
   unsubscribeSigner: UnsubscribeSigner
+  /** Signs/verifies the link of a confirmation mail. */
+  confirmSigner: EmailConfirmSigner
   /** Codes of gift cards bought in the shop. */
   giftCardCodes: GiftCardCodes
   /** Secret of the address a mail service reports bounces to; absent in a background run. */

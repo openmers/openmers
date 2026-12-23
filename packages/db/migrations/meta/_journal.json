@@ -561,6 +561,13 @@
       "when": 1798034406121,
       "tag": "0079_payment-fee",
       "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "6",
+      "when": 1798035546114,
+      "tag": "0080_back-in-stock-confirm",
+      "breakpoints": true
     }
   ]
 }

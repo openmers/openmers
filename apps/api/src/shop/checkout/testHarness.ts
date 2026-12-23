@@ -22,7 +22,7 @@ import { openNodeSqlite } from "../../platform/node/sqlite"
 export const NOW = 1_700_000_000_000
 export const HOST = "shop.test"
 export const WEBHOOK_SECRET = "whsec_test"
-const AUTH_SECRET = "test-auth-secret-0123456789abcdef0123"
+export const AUTH_SECRET = "test-auth-secret-0123456789abcdef0123"
 
 // biome-ignore lint/suspicious/noExplicitAny: tests read nested response fields loosely
 export type Json = Record<string, any>

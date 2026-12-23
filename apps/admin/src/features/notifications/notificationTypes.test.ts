@@ -4,6 +4,7 @@ import { isTypeLocked, NOTIFICATION_LABELS, NOTIFICATION_TYPE_ORDER } from "./no
 const LOCKED = [
   "password_reset",
   "verification_email",
+  "email_confirm",
   "export_ready",
   "admin_invite",
   "admin_password_reset",

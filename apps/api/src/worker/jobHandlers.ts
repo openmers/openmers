@@ -3,6 +3,7 @@ import {
   composeJobHandlers,
   createCampaignHandlers,
   createDeliverWebhook,
+  createEmailConfirmSigner,
   createNotifyHandlers,
   createReportHandlers,
   createReturnRefundHandler,
@@ -31,6 +32,7 @@ export function workerJobHandlers(
   const delivery = {
     ...notify,
     unsubscribe: createUnsubscribeSigner(config.OPENMERS_AUTH_SECRET),
+    confirm: createEmailConfirmSigner(config.OPENMERS_AUTH_SECRET),
     urls: {
       publicUrl: config.OPENMERS_PUBLIC_URL,
       storefrontUrl: config.OPENMERS_STOREFRONT_URL,

@@ -1,3 +1,4 @@
+import { createTokenSigner } from "../../../lib/signedToken"
 import { deleteBackInStockByEmail } from "../../backInStock"
 import type { CustomersCtx } from "../types"
 import {
@@ -7,12 +8,9 @@ import {
   tryNormalizeEmail,
 } from "./recordConsent"
 
-// Signed one-click unsubscribe (02-ticaret §24.8): the token carries purpose + normalized address and
-// an HMAC-SHA-256 under a key derived from the auth secret. It does not expire: an old mail's link
-// must keep working. Web Crypto only (Workers and Node).
+// Signed one-click unsubscribe (02-ticaret §24.8): the token carries purpose + normalized address. It
+// does not expire: an old mail's link must keep working.
 
-const encoder = new TextEncoder()
-const decoder = new TextDecoder()
 const PURPOSE = "marketing"
 
 export type UnsubscribeSigner = {
@@ -21,51 +19,16 @@ export type UnsubscribeSigner = {
   verify(token: string): Promise<string | null>
 }
 
-function b64url(bytes: Uint8Array): string {
-  let binary = ""
-  for (const byte of bytes) binary += String.fromCharCode(byte)
-  return btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "")
-}
-
-function fromB64url(value: string): Uint8Array<ArrayBuffer> | null {
-  if (!/^[A-Za-z0-9_-]+$/.test(value)) return null
-  try {
-    return Uint8Array.from(atob(value.replaceAll("-", "+").replaceAll("_", "/")), (c) =>
-      c.charCodeAt(0),
-    )
-  } catch {
-    return null
-  }
-}
-
 export function createUnsubscribeSigner(secret: string): UnsubscribeSigner {
-  if (secret.length === 0) throw new RangeError("secret cannot be empty")
-  const key = crypto.subtle.importKey(
-    "raw",
-    encoder.encode(`unsubscribe:${secret}`),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign", "verify"],
-  )
+  const signer = createTokenSigner("unsubscribe", secret)
   return {
     async sign(email) {
       const normalized = tryNormalizeEmail(email)
       if (!normalized) throw new RangeError("invalid email")
-      const payload = b64url(encoder.encode(`${PURPOSE}\n${normalized}`))
-      const sig = await crypto.subtle.sign("HMAC", await key, encoder.encode(payload))
-      return `${payload}.${b64url(new Uint8Array(sig))}`
+      return signer.sign(`${PURPOSE}\n${normalized}`)
     },
     async verify(token) {
-      const [payload, sigPart, extra] = token.split(".")
-      if (!payload || !sigPart || extra !== undefined) return null
-      const sig = fromB64url(sigPart)
-      const body = fromB64url(payload)
-      if (!sig || !body) return null
-      // constant-time comparison inside Web Crypto `verify`
-      if (!(await crypto.subtle.verify("HMAC", await key, sig, encoder.encode(payload)))) {
-        return null
-      }
-      const [purpose, email] = decoder.decode(body).split("\n")
+      const [purpose, email] = (await signer.verify(token))?.split("\n") ?? []
       return purpose === PURPOSE && email ? email : null
     },
   }

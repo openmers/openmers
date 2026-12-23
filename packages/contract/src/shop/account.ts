@@ -218,5 +218,9 @@ export const shopAccount = {
     set: procedure.input(z.object({ marketingEmail: z.boolean() })).output(consentOutput),
     /** Public: signed token from a marketing mail; always `ok` (bad tokens too, no account disclosure). */
     unsubscribe: procedure.input(z.object({ token: z.string().min(1).max(1024) })).output(okOutput),
+    /** Public: signed token from a confirmation mail; `ok` is false when the link no longer works. */
+    confirm: procedure
+      .input(z.object({ token: z.string().min(1).max(1024) }))
+      .output(z.object({ ok: z.boolean() })),
   },
 }

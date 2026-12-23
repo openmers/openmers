@@ -1,5 +1,5 @@
 import { contract } from "@openmers/contract"
-import { customerConsent, recordConsent, unsubscribe } from "@openmers/core"
+import { confirmEmail, customerConsent, recordConsent, unsubscribe } from "@openmers/core"
 import { Hono } from "hono"
 import type { RpcEnv } from "../../rpc/context"
 import { shopInput } from "../../rpc/shopRoute"
@@ -9,7 +9,7 @@ const consent = contract.shop.account.consent
 
 /**
  * Marketing e-mail consent (`/rpc/shop/account/consent/*`): `get`/`set` act on the session customer
- * only; `unsubscribe` is public and answers `ok` for every token so it never reveals an account.
+ * only; `confirm` is public and takes the token of a confirmation mail; `unsubscribe` is public and answers `ok` for every token so it never reveals an account.
  */
 export const consentRoutes = new Hono<RpcEnv>()
   .post("/get", async (c) => {
@@ -33,4 +33,8 @@ export const consentRoutes = new Hono<RpcEnv>()
     const { token } = c.req.valid("json")
     await unsubscribe(context.ctx, context.unsubscribeSigner, token)
     return c.json({ ok: true as const }, 200)
+  })
+  .post("/confirm", shopInput(consent.confirm), async (c) => {
+    const { ctx, confirmSigner } = c.var.rpc
+    return c.json({ ok: await confirmEmail(ctx, confirmSigner, c.req.valid("json").token) }, 200)
   })

@@ -1,0 +1,9 @@
+---
+import { handleConfirmEmailPage } from "../lib/confirmEmailPage"
+import ConfirmEmailView from "../themes/default/templates/confirmEmail.astro"
+
+const result = await handleConfirmEmailPage(Astro)
+if ("response" in result) return result.response
+---
+
+<ConfirmEmailView {...result.props} />

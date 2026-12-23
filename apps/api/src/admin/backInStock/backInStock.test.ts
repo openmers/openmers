@@ -117,8 +117,8 @@ describe("admin backInStock routes", () => {
       .run(productId, wholesaleId, NOW, NOW)
     const insert = t.h.sqlite.write.prepare(
       `INSERT INTO bia_back_in_stock_subscriptions
-         (channel_id, variant_id, email, locale, created_at)
-       VALUES (?, (SELECT id FROM product_variants WHERE public_id = ?), ?, 'en', ?)`,
+         (channel_id, variant_id, email, locale, created_at, confirmed_at)
+       VALUES (?, (SELECT id FROM product_variants WHERE public_id = ?), ?, 'en', ?, 1)`,
     )
     insert.run(mainId, variantId, "a@example.com", NOW)
     insert.run(mainId, variantId, "b@example.com", NOW)

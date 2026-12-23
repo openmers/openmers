@@ -14,5 +14,11 @@ export const shopBackInStock = {
    */
   subscribe: procedure
     .input(z.object({ variantId: z.string().min(1).max(64), email: customerEmailSchema }))
-    .output(z.object({ ok: z.literal(true) })),
+    .output(
+      z.object({
+        ok: z.literal(true),
+        /** The address is not known to be the visitor's: a mail may ask its owner to confirm. */
+        confirm: z.boolean(),
+      }),
+    ),
 }

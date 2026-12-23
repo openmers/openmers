@@ -148,7 +148,7 @@ export async function sendTest(
 }
 
 /**
- * Enables/disables a type for the request channel; `password_reset`, `verification_email`,
+ * Enables/disables a type for the request channel; `password_reset`, `verification_email`, `email_confirm`,
  * `export_ready`, `admin_invite`, `admin_password_reset` and `admin_email_changed` are always on.
  */
 export async function setTypeEnabled(
@@ -163,6 +163,7 @@ export async function setTypeEnabled(
   if (
     (input.type === "password_reset" ||
       input.type === "verification_email" ||
+      input.type === "email_confirm" ||
       input.type === "export_ready" ||
       input.type === "admin_invite" ||
       input.type === "admin_password_reset" ||

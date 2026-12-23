@@ -1,9 +1,12 @@
-import { createUnsubscribeSigner } from "@openmers/core"
+import {
+  createEmailConfirmSigner,
+  createUnsubscribeSigner,
+  EMAIL_CONFIRM_TTL_MS,
+} from "@openmers/core"
 import { afterEach, describe, expect, it } from "vitest"
-import { commerceHarness, NOW, signedIn } from "../checkout/testHarness"
+import { AUTH_SECRET, commerceHarness, NOW, signedIn } from "../checkout/testHarness"
 
-// same secret the commerce harness passes as `authSecret`
-const signer = createUnsubscribeSigner("test-auth-secret-0123456789abcdef0123")
+const signer = createUnsubscribeSigner(AUTH_SECRET)
 
 const closers: (() => void)[] = []
 afterEach(() => {
@@ -48,10 +51,9 @@ describe("shop account consent", () => {
     )
   })
 
-  it("checkout records the marketing consent box, nothing without it", async () => {
+  it("a guest's marketing box counts once the owner of the address confirms it", async () => {
     const h = await commerceHarness(closers)
-    const buy = async (email: string, consents: string[], key: string) => {
-      const c = h.client()
+    const buy = async (email: string, consents: string[], key: string, c = h.client()) => {
       await c.call("shop/cart/addLine", { variant: h.variant, quantity: 1 })
       const r = await c.call(
         "shop/checkout/reserve",
@@ -66,14 +68,47 @@ describe("shop account consent", () => {
     await signedIn(h, "member@example.com")
     await buy("member@example.com", ["marketing_email"], "consent-key-0003")
 
-    const rows = h.sqlite.write
-      .prepare(
-        `SELECT c.email_normalized AS email, k.status, k.source, k.created_at AS at
+    const rows = () =>
+      h.sqlite.write
+        .prepare(
+          `SELECT c.email_normalized AS email, k.status, k.source, k.created_at AS at
          FROM consents k JOIN customers c ON c.id = k.customer_id`,
-      )
+        )
+        .all()
+    expect(rows()).toEqual([])
+    const asked = h.sqlite.write
+      .prepare("SELECT payload ->> 'email' FROM outbox WHERE event = 'email.confirm_requested'")
+      .pluck()
       .all()
-    expect(rows).toEqual([
+    expect(asked).toEqual(["opt-in@example.com", "member@example.com"])
+
+    const confirmations = createEmailConfirmSigner(AUTH_SECRET)
+    const confirm = async (email: string, issuedAt: number) => {
+      const stands = {
+        kind: "marketing",
+        email,
+        channelId: 1,
+        issuedAt,
+        textVersion: "v1",
+      } as const
+      const token = await confirmations.sign(stands)
+      return (await h.client().call("shop/account/consent/confirm", { token })).json.ok
+    }
+    expect(await confirm("opt-in@example.com", NOW - EMAIL_CONFIRM_TTL_MS - 1)).toBe(false)
+    expect(await confirm("opt-in@example.com", NOW)).toBe(true)
+    expect(await confirm("opt-in@example.com", NOW)).toBe(true)
+    expect(rows()).toEqual([
       { email: "opt-in@example.com", status: "granted", source: "checkout", at: NOW },
     ])
+    // consent withdrawn after the mail went out stays withdrawn
+    const token = await signer.sign("opt-in@example.com")
+    await h.client().call("shop/account/consent/unsubscribe", { token })
+    expect(await confirm("opt-in@example.com", NOW - 1)).toBe(false)
+    // a signed-in customer has confirmed the address already
+    const member = await signedIn(h, "own@example.com")
+    await buy("own@example.com", ["marketing_email"], "consent-key-0004", member)
+    expect(rows()).toContainEqual(
+      expect.objectContaining({ email: "own@example.com", status: "granted" }),
+    )
   })
 })

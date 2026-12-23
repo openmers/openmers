@@ -21,6 +21,7 @@ const notificationTypeSchema = z.enum([
   "transfer_waiting_admin",
   "password_reset",
   "verification_email",
+  "email_confirm",
   "refund_settled",
   "refund_failed_admin",
   "store_app_failing_admin",

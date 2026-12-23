@@ -50,6 +50,7 @@ export {
 } from "./admin/setCustomerState"
 export { applyBounce } from "./consents/applyBounce"
 export { applyComplaint } from "./consents/applyComplaint"
+export { agreeToMarketing, confirmEmail } from "./consents/confirmEmail"
 export {
   type ConsentPurpose,
   type ConsentSource,

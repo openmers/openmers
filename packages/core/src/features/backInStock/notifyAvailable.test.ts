@@ -2,10 +2,12 @@ import { seedProducts } from "@openmers/test-utils"
 import { describe, expect, it } from "vitest"
 import type { OutboxJob } from "../../jobs/types"
 import { insertCustomer, NOW, setup } from "../customers/merge/__testing__/seed"
+import { EMAIL_CONFIRM_EVENT, EMAIL_CONFIRM_TTL_MS } from "../emailConfirm"
 import { createBackInStockHandler } from "../notify/handlers/backInStock"
+import { confirmBackInStock } from "./confirm"
 import { BACK_IN_STOCK_EVENT, notifyBackInStock } from "./notifyAvailable"
 import { setBackInStockEnabled } from "./settings"
-import { subscribeBackInStock } from "./subscribe"
+import { normalizeBackInStockEmail, subscribeBackInStock } from "./subscribe"
 
 async function notifySetup() {
   const s = await setup()
@@ -19,12 +21,21 @@ async function notifySetup() {
       .run(onHand, variantId)
   for (const v of variants) stock(v.id, 0)
   await setBackInStockEnabled(s.platform, true, NOW, { type: "system" })
-  const subscribe = (variantId: string, email: string, locale = "en", customerId?: number) =>
-    subscribeBackInStock(
+  /** Signs up and follows the link of the confirmation mail. */
+  const subscribe = async (
+    variantId: string,
+    email: string,
+    locale = "en",
+    customerId?: number,
+  ) => {
+    await subscribeBackInStock(
       s.platform,
       { channelId: s.channelId, variantId, email, locale, customerId },
       NOW,
     )
+    const address = { channelId: s.channelId, email: normalizeBackInStockEmail(email) }
+    await confirmBackInStock(s.platform, address, NOW)
+  }
   const one = (sql: string, ...args: unknown[]) =>
     s.conn
       .prepare(sql)
@@ -67,6 +78,44 @@ describe("notifyBackInStock", () => {
     expect(
       s.one("SELECT notified_at FROM bia_back_in_stock_subscriptions WHERE variant_id = ?", b.id),
     ).toBeNull()
+  })
+
+  it("waits until the owner of the address confirms, and drops the request after a week", async () => {
+    const s = await notifySetup()
+    const [a, b] = s.variants as [
+      { id: number; publicId: string },
+      { id: number; publicId: string },
+    ]
+    const ask = (variantId: string, now: number) =>
+      subscribeBackInStock(
+        s.platform,
+        { channelId: s.channelId, variantId, email: "ada@example.com", locale: "en" },
+        now,
+      )
+    const mails = () => s.one("SELECT count(*) FROM outbox WHERE event = ?", EMAIL_CONFIRM_EVENT)
+    const rows = () => s.one("SELECT count(*) FROM bia_back_in_stock_subscriptions")
+    await ask(a.publicId, NOW)
+    await ask(a.publicId, NOW)
+    await ask(b.publicId, NOW)
+    // one mail an hour, however often the form is sent
+    expect(mails()).toBe(1)
+    s.stock(a.id, 3)
+    expect(await notifyBackInStock(s.platform, { now: NOW })).toBe(0)
+
+    const address = { channelId: s.channelId, email: "ada@example.com" }
+    expect(await confirmBackInStock(s.platform, address, NOW)).toBe(true)
+    expect(await notifyBackInStock(s.platform, { now: NOW })).toBe(1)
+    // a known address is not asked again
+    s.stock(a.id, 0)
+    await ask(a.publicId, NOW + 2 * 3_600_000)
+    expect(mails()).toBe(1)
+
+    s.conn.prepare("UPDATE bia_back_in_stock_subscriptions SET confirmed_at = NULL").run()
+    await notifyBackInStock(s.platform, { now: NOW + EMAIL_CONFIRM_TTL_MS })
+    expect(rows()).toBe(2)
+    await notifyBackInStock(s.platform, { now: NOW + EMAIL_CONFIRM_TTL_MS + 1 })
+    expect(rows()).toBe(0)
+    expect(await confirmBackInStock(s.platform, address, NOW)).toBe(false)
   })
 
   it("does nothing while the app is disabled", async () => {
