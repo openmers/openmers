@@ -4,7 +4,7 @@
 
 B2C ve B2B için açık kaynak, kendi sunucunda çalıştırabileceğin ticaret altyapısı. Aynı kod kendi sunucunda (Node.js + SQLite) ve Cloudflare Workers'ta (D1, R2) çalışır.
 
-> **Durum: erken geliştirme, henüz sürüm yok.** Ürün, sepet, ödeme, sipariş, e-posta ve iade akışı iki hedefte de çalışıyor ve CI'da ikisinde de test ediliyor. iyzico ve Stripe kendi test ortamlarında, Resend gerçek bir hesapla denendi. Henüz canlı mağaza açma.
+> **Durum: erken geliştirme, v0.1.** Ürün, sepet, ödeme, sipariş, e-posta ve iade akışı iki hedefte de çalışıyor ve CI'da ikisinde de test ediliyor. iyzico ve Stripe kendi test ortamlarında, Resend gerçek bir hesapla denendi. Şimdiye kadar kimse gerçek mağaza çalıştırmadı: dene, ama henüz canlı mağaza açma.
 
 ## Dene
 
@@ -45,9 +45,14 @@ Komut veritabanını, depolamayı ve kuyruğu oluşturur, mağazayı yayına al�
 | E-posta                                                                   | Resend iki hedefte, SMTP yalnız Node.js'te  |
 | Kanal, para birimi, dil                                                   | Tek kurulumda birden çok                    |
 | Admin'deki sohbet asistanı                                                | Kendi OpenAI uyumlu model adresinle çalışır |
-| Kargo, fatura, SMS ve pazaryeri entegrasyonları                           | Henüz yok                                   |
+| SMS (sipariş mesajı, kapıda ödemede telefon doğrulama)                    | NetGSM, yalnız deneme ortamında denendi     |
+| Kargo takibi                                                              | Bilinen firmaların takip sayfasına bağlantı |
+| Sohbet asistanının mağazana özel yazdığı küçük uygulamalar                | Yeni; `workerd` ya da Workers Paid ister    |
+| Kargo gönderisi, e-fatura ve pazaryeri entegrasyonları                    | Henüz yok                                   |
 
-Ödeme ve e-posta sağlayıcıları `store.config.ts` içinde sıralanan modüllerdir; her biri `packages/modules` altında bir pakettir.
+**Küçük uygulamalar.** Asistandan mağazada olmayan bir şey iste ("paketlenecek siparişler sayfası, düğmesi olsun, kim paketledi görünsün"). Asistan taslakta küçük bir uygulama yazar; neye izni olduğunu inceler, dener ve uygularsın. Kod mağazadan ayrı, internet ve dosya erişimi olmadan çalışır. Kendi sunucunda `npm i workerd` çalıştır, `bubblewrap` kur ve `.env` içinde `OPENMERS_WORKERD` değerini gir; Cloudflare'de API'nin wrangler dosyasındaki `worker_loaders` satırının başındaki çizgileri kaldır. Bunlar yoksa bu bölüm kapalı kalır.
+
+Ödeme, e-posta ve SMS sağlayıcıları `store.config.ts` içinde sıralanan modüllerdir; her biri `packages/modules` altında bir pakettir.
 
 ## Depo yapısı
 

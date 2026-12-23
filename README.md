@@ -4,7 +4,7 @@
 
 Open-source, self-hostable commerce platform for B2C and B2B. The same code runs on your own server (Node.js + SQLite) and on Cloudflare Workers (D1, R2).
 
-> **Status: early development, no release yet.** The path from product to cart, payment, order, e-mail and refund works on both targets and is tested on both in CI. iyzico and Stripe have been tried in their sandboxes and Resend with a real account. Do not run a live shop on it yet.
+> **Status: early development, v0.1.** The path from product to cart, payment, order, e-mail and refund works on both targets and is tested on both in CI. iyzico and Stripe have been tried in their sandboxes and Resend with a real account. Nobody has run a real shop on it so far: try it, but do not run your live shop on it yet.
 
 ## Try it
 
@@ -45,9 +45,14 @@ This creates the database, storage and queue, deploys the shop and prints its ad
 | E-mail                                                                               | Resend on both targets, SMTP on Node.js only            |
 | Channels, currencies, languages                                                      | Several per installation                                |
 | Chat assistant in the admin                                                          | Works with your own OpenAI-compatible model endpoint    |
-| Carrier, invoice, SMS and marketplace integrations                                   | Not built yet                                           |
+| SMS (order messages, phone check for cash on delivery)                               | NetGSM, tried in its sandbox only                       |
+| Parcel tracking                                                                      | Links to the pages of well-known carriers               |
+| Small apps written for your shop by the chat assistant                               | New; needs `workerd` or Workers Paid, see below         |
+| Carrier shipments, e-invoice and marketplace integrations                            | Not built yet                                           |
 
-Payment and e-mail providers are modules listed in `store.config.ts`; each one is a package under `packages/modules`.
+**Small apps.** Ask the assistant for something the shop does not do ("a page of orders to pack, with a button and who packed them"). It writes a small app in a draft; you review what the app may do, try it and apply it. The code runs apart from the shop, without network or files. On your own server run `npm i workerd`, install `bubblewrap` and set `OPENMERS_WORKERD` in `.env`; on Cloudflare take the slashes off the `worker_loaders` line in the API's wrangler file. Without them this part stays off.
+
+Payment, e-mail and SMS providers are modules listed in `store.config.ts`; each one is a package under `packages/modules`.
 
 ## Repository layout
 

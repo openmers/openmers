@@ -1,4 +1,5 @@
 import { z } from "zod"
+import apiPackage from "../../package.json" with { type: "json" }
 import { shopGetDocs } from "./shopRoute"
 
 type JsonSchema = { properties?: Record<string, unknown>; required?: string[] }
@@ -81,7 +82,7 @@ export function openApiDocument(app: Parameters<typeof shopGetDocs>[0]) {
   }
   return {
     openapi: "3.1.0",
-    info: { title: "OpenMers API", version: "0.0.0" },
+    info: { title: "OpenMers API", version: apiPackage.version },
     servers: [{ url: "/api" }],
     paths,
     components: { schemas: { ...schemas, Error: errorSchema } },
