@@ -1,7 +1,10 @@
 import { contract, RpcError } from "@openmers/contract"
 import {
+  currentSender,
   getTemplate,
   listNotifications,
+  loadMailService,
+  mailServiceSummary,
   renderPreview,
   resetTemplate,
   saveTemplate,
@@ -12,6 +15,7 @@ import { Hono } from "hono"
 import { fromContract, guardOf } from "../../rpc/adminRoute"
 import type { ApiContext } from "../../rpc/base"
 import type { RpcEnv } from "../../rpc/context"
+import { mailServiceRoutes } from "./service"
 
 const get = fromContract(contract.admin.notifications.templates.get)
 const save = fromContract(contract.admin.notifications.templates.save)
@@ -31,17 +35,27 @@ function scope(context: ApiContext) {
   }
 }
 
+async function serviceView({ platform }: ApiContext) {
+  const { active, tried } = await loadMailService(platform.db)
+  return {
+    active: active && mailServiceSummary(active),
+    tried: tried && mailServiceSummary(tried),
+  }
+}
+
 /** Admin notifications (`/rpc/admin/notifications/*`): templates and per-type settings over `core`. */
 export const notificationsRoutes = new Hono<RpcEnv>()
+  .route("/service", mailServiceRoutes)
   .post("/list", guardOf(contract.admin.notifications.list), async (c) =>
     c.json(
       {
         ...(await listNotifications(
           c.var.rpc.platform,
           c.var.rpc.ctx.channel.id,
-          Boolean(c.var.rpc.notify?.email),
+          Boolean(await currentSender(c.var.rpc.platform, c.var.rpc.notify)),
         )),
         smsConfigured: Boolean(c.var.rpc.notify?.sms),
+        service: await serviceView(c.var.rpc),
       },
       200,
     ),
@@ -79,7 +93,7 @@ export const notificationsRoutes = new Hono<RpcEnv>()
       await sendTest(
         c.var.rpc.platform,
         { ...c.req.valid("json"), channelId: c.var.rpc.ctx.channel.id },
-        { email: c.var.rpc.notify?.email, from: c.var.rpc.notify?.from, recipient },
+        { ...(await currentSender(c.var.rpc.platform, c.var.rpc.notify)), recipient },
       ),
       200,
     )

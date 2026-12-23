@@ -12,7 +12,6 @@ const invites = client.admin.invites
 const roles = client.admin.roles
 const apiKeys = client.admin.apiKeys
 const apps = client.admin.apps
-const notifications = client.admin.notifications
 const wishlist = client.admin.wishlist
 const store = client.admin.store
 const reviews = client.admin.reviews
@@ -223,28 +222,5 @@ export const newRpc = {
     moderate: procedure(["admin", "reviews", "moderate"], reviews.moderate),
     moderateMany: procedure(["admin", "reviews", "moderateMany"], reviews.moderateMany),
     reply: procedure(["admin", "reviews", "reply"], reviews.reply),
-  },
-  notifications: {
-    key: () => [["admin", "notifications"]],
-    list: procedure(["admin", "notifications", "list"], notifications.list),
-    templates: {
-      get: procedure(["admin", "notifications", "templates", "get"], notifications.templates.get),
-      save: procedure(
-        ["admin", "notifications", "templates", "save"],
-        notifications.templates.save,
-      ),
-      reset: procedure(
-        ["admin", "notifications", "templates", "reset"],
-        notifications.templates.reset,
-      ),
-    },
-    preview: procedure(["admin", "notifications", "preview"], notifications.preview),
-    testSend: procedure(["admin", "notifications", "testSend"], notifications.testSend),
-    settings: {
-      update: procedure(
-        ["admin", "notifications", "settings", "update"],
-        notifications.settings.update,
-      ),
-    },
   },
 }

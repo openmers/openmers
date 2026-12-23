@@ -1,6 +1,7 @@
 import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
+import { adminMailService, mailServiceSummarySchema } from "./mailService"
 
 // Admin notification screen (15-bildirimler): type registry lives in code, so the codes are fixed
 // here too. Templates are for e-mail; the SMS texts are fixed.
@@ -61,6 +62,11 @@ export const adminNotificationsList = adminProcedure("settings:read")
     z.object({
       emailConfigured: z.boolean(),
       smsConfigured: z.boolean(),
+      /** Outside service set up in the shop: `active` sends all mail, `tried` took a test and can be used. */
+      service: z.object({
+        active: mailServiceSummarySchema.nullable(),
+        tried: mailServiceSummarySchema.nullable(),
+      }),
       items: z.array(
         z.object({
           type: notificationTypeSchema,
@@ -164,6 +170,7 @@ export const adminNotifications = {
   },
   preview: adminNotificationsPreview,
   testSend: adminNotificationsTestSend,
+  service: adminMailService,
   settings: { update: adminNotificationsSettingsUpdate },
 }
 

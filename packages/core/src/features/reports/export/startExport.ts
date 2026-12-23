@@ -22,7 +22,7 @@ export type ReportExportCtx = {
   now: number
   actor: CtxActor
   requestId: string
-  /** `Boolean(context.notify?.email)`; the delivery consumer owns the provider. */
+  /** Whether `currentSender` finds one; the delivery consumer owns the provider. */
   hasEmailProvider: boolean
   /** The request actor's permissions in the request channel. */
   permissions: ReadonlySet<string>

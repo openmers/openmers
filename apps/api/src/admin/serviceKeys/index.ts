@@ -16,6 +16,7 @@ import type { ApiContext } from "../../rpc/base"
 import type { RpcEnv } from "../../rpc/context"
 import { assertGlobalAppsWrite } from "../apps/globalWrite"
 import { auditActorOf } from "../auditActor"
+import { assertKeySendsNoMail } from "../notifications/service"
 
 const list = fromContract(contract.admin.serviceKeys.list)
 const request = fromContract(contract.admin.serviceKeys.request)
@@ -59,7 +60,10 @@ export const serviceKeysRoutes = new Hono<RpcEnv>()
     c.json(await saveServiceKey(writeCtx(c.var.rpc), c.req.valid("json")), 200),
   )
   .post("/remove", remove.guard, remove.input, async (c) => {
-    await removeServiceKey(writeCtx(c.var.rpc), c.req.valid("json").name)
+    const ctx = writeCtx(c.var.rpc)
+    const { name } = c.req.valid("json")
+    await assertKeySendsNoMail(ctx.platform, name)
+    await removeServiceKey(ctx, name)
     return c.json({ ok: true as const }, 200)
   })
 

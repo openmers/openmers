@@ -3,6 +3,7 @@ import {
   availableCredit,
   closeCart,
   createReservation,
+  currentSender,
   getShopLegalPages,
   issueGuestToken,
   legalPolicyVersionFrom,
@@ -207,7 +208,9 @@ async function place(context: Context, input: Input, client: string) {
       : {
           kind: "pending" as const,
           instructions: { ...(start && "instructions" in start ? start.instructions : {}) },
-          emailed: Boolean(context.notify?.email) && data.cart.customerId !== null,
+          emailed:
+            data.cart.customerId !== null &&
+            Boolean(await currentSender(context.platform, context.notify)),
         }
   if (next.kind === "pending" && data.cart.customerId !== null) {
     await sendBankTransferDetails(context.ctx, {

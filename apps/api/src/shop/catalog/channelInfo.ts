@@ -1,5 +1,6 @@
 import { contract } from "@openmers/contract"
 import {
+  currentSender,
   getCheckoutFields,
   loadStoreBrand,
   themeSettingsToCssVars,
@@ -53,7 +54,7 @@ export const channelInfoRoute = new Hono<RpcEnv>().get(
         timezone: channel.timezone,
         themeVars: themeSettingsToCssVars(theme.settings.published),
         brand,
-        sendsEmail: Boolean(c.var.rpc.notify?.email),
+        sendsEmail: Boolean(await currentSender(platform, c.var.rpc.notify)),
       }),
       200,
     )

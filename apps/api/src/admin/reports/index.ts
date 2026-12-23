@@ -1,5 +1,6 @@
 import { contract, RpcError } from "@openmers/contract"
 import {
+  currentSender,
   downloadReportCsv,
   type ExportKind,
   isExportKind,
@@ -172,7 +173,7 @@ export const reportsRoutes = new Hono<RpcEnv>()
         now: context.now,
         actor: context.ctx.actor,
         requestId: context.ctx.requestId,
-        hasEmailProvider: Boolean(context.notify?.email),
+        hasEmailProvider: Boolean(await currentSender(context.platform, context.notify)),
         permissions: context.ctx.actor.permissions,
       },
       input,

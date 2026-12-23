@@ -9,7 +9,8 @@ import { errorReason } from "../../../lib/errorReason"
 import type { Platform } from "../../../platform"
 import { canSendMarketing } from "../../customers"
 import { loadStoreBrand } from "../../settings"
-import type { EmailProvider } from "../ports/email"
+import type { EmailProvider, EmailSendResult } from "../ports/email"
+import { currentSender } from "../service"
 import {
   EXPORT_LINK_TTL_SECONDS,
   exportObjectKeyOf,
@@ -118,8 +119,8 @@ export function createDeliveryHandler(options: DeliveryOptions = {}): JobHandler
       outboxPublicId: job.publicId,
       now: ctx.now,
     }
-    const email = options.email
-    if (!email) {
+    const sender = await currentSender(p, options)
+    if (!sender) {
       await writeLog(p, { ...log, status: "skipped_no_provider", providerId: null, error: null })
       return
     }
@@ -152,11 +153,11 @@ export function createDeliveryHandler(options: DeliveryOptions = {}): JobHandler
       ...((footer ?? agreement) ? { footer: footer ?? agreement ?? undefined } : {}),
     })
     const { contactEmail } = await loadStoreBrand(p, channel.id)
-    let result: Awaited<ReturnType<typeof email.send>>
+    let result: EmailSendResult
     try {
-      result = await email.send({
+      result = await sender.email.send({
         to: message.recipient,
-        from: namedSender(options.from ?? FALLBACK_FROM, channel.name),
+        from: namedSender(sender.from ?? FALLBACK_FROM, channel.name),
         ...(contactEmail ? { replyTo: contactEmail } : {}),
         subject: rendered.subject,
         html: rendered.html,

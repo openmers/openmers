@@ -140,6 +140,8 @@ describe("admin.storeApps", () => {
     const page = (await call("storeApps/page", { draft: id })).body
     expect(page.revision).toBe(revision)
     const waiting = call("storeApps/drafts/look", { id })
+    // a browser answers only once the look has begun
+    await new Promise((resolve) => setTimeout(resolve, 300))
     const report = { id, revision, text: "Depot notes", errors: ["oops"] }
     await call("storeApps/drafts/seen", report)
     expect((await waiting).body).toEqual({ shown: true, text: "Depot notes", errors: ["oops"] })

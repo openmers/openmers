@@ -40,6 +40,8 @@ describe("agent tool registry", () => {
         "markets_delete",
         "media_delete",
         "menus_delete",
+        "notifications_service_stop",
+        "notifications_service_use",
         "outbox_requeue",
         "pages_delete",
         "pages_set_channels",

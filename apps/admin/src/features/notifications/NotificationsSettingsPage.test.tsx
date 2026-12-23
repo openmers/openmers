@@ -9,9 +9,13 @@ afterEach(() => vi.unstubAllGlobals())
 
 const langs = ["en", "tr"] as const
 
+type Summary = { name: string; from: string; host: string }
+type Service = { active: Summary | null; tried: Summary | null }
+
 const list = (emailConfigured: boolean, smsConfigured = true) => ({
   emailConfigured,
   smsConfigured,
+  service: { active: null, tried: null } as Service,
   sms: (["order_placed", "order_shipped", "order_delivered"] as const).map((type) => ({
     type,
     enabled: true,
@@ -69,6 +73,23 @@ describe("Notifications settings", () => {
       }),
     )
     expect(screen.getByRole("switch", { name: "Enable Password reset" })).toBeDisabled()
+  })
+
+  it("switches to the service that was tried, exactly as shown", async () => {
+    const tried = { name: "Relay", from: "shop@example.test", host: "api.relay.test" }
+    const api = mockApi({
+      ...base,
+      "admin.me": me(["settings:read", "settings:write", "apps:write"]),
+      "admin.notifications.list": () => ({ ...list(true), service: { active: null, tried } }),
+      "admin.notifications.service.use": () => ({ ok: true }),
+    })
+    renderApp("/settings/notifications?embedded=1")
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Send all e-mail through Relay" }),
+    )
+    await waitFor(() =>
+      expect(api.callsTo("admin.notifications.service.use")[0]?.input).toEqual(tried),
+    )
   })
 
   it("saves the edited template for the active language", async () => {

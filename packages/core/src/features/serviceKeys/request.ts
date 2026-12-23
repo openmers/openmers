@@ -6,6 +6,8 @@ import { listServiceKeys, serviceKeyRef } from "./keys"
 
 const TIMEOUT_MS = 10_000
 const KEY = /\{\{\s*(base64:)?([A-Z][A-Z0-9_]{0,63})\s*\}\}/g
+/** A key, or a value of the caller by its lowercase name. */
+const PLACE = /\{\{\s*(base64:)?([A-Za-z][A-Za-z0-9_]{0,63})\s*\}\}/g
 
 export type OutsideRequest = {
   method: string
@@ -76,26 +78,32 @@ function withoutValues(text: string, values: Iterable<string>): string {
 /**
  * One request to a service outside the shop: https only, to a public address, at most ten seconds, no
  * redirects. Keys are put in here, only for the hosts they were saved for, and never come back.
+ * `content` fills lowercase names in the same pass, so a text from outside that spells a key stays a text.
  */
 export async function requestOutside(
   p: Pick<Platform, "db" | "secrets" | "outside">,
   request: OutsideRequest,
+  content: Readonly<Record<string, string>> = {},
 ): Promise<OutsideAnswer> {
   const { outside } = p
   if (!outside) throw new ServiceError("OFF", "this server is not set up to reach other services")
   const target = outsideTarget(request)
   const values = await keyValues(p, target)
   const fill = (text: string, encode: Encode) =>
-    text.replaceAll(KEY, (_match, base64: string | undefined, name: string) => {
-      const value = values.get(name) ?? ""
+    text.replaceAll(PLACE, (match, base64: string | undefined, name: string) => {
+      const value = values.get(name) ?? (Object.hasOwn(content, name) ? content[name] : undefined)
+      if (value === undefined) return match
       return encode(base64 ? btoa(value) : value)
     })
   const isText = typeof request.body === "string"
+  const isForm = Object.entries(request.headers ?? {}).some(
+    ([name, value]) => name.toLowerCase() === "content-type" && value.includes("urlencoded"),
+  )
   const body =
     request.body === undefined || request.body === null
       ? undefined
       : isText
-        ? fill(request.body as string, plain)
+        ? fill(request.body as string, isForm ? encodeURIComponent : plain)
         : fill(JSON.stringify(request.body), inJson)
   const headers: Record<string, string> = { "user-agent": "OpenMers", accept: "*/*" }
   if (body !== undefined && !isText) headers["content-type"] = "application/json"

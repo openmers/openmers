@@ -15,6 +15,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { MailService } from "./MailService"
 import { NotificationTemplateEditor } from "./NotificationTemplateEditor"
 import {
   isTypeLocked,
@@ -35,6 +36,7 @@ export function NotificationsSettingsPage() {
         <NotificationTemplateEditor type={selected} onBack={() => setSelected(null)} />
       ) : (
         <>
+          <MailService />
           <NotificationTypeList onEdit={setSelected} />
           <SmsMessages />
         </>

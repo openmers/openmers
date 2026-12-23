@@ -66,6 +66,7 @@ export const featureDependencies: Record<string, readonly string[]> = {
     "ids",
     "orders",
     "outbox",
+    "serviceKeys",
     "settings",
     "stock",
   ],
