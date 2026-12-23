@@ -118,7 +118,9 @@ describeOnTargets("listStockLevels", (getDb) => {
         productName: "Blue shirt",
         onHand: 15,
         reserved: 2,
+        unavailable: 1,
         available: 12,
+        bin: null,
       },
     ])
     const second = await listStockLevels(ctx, { limit: 1, cursor: first.nextCursor ?? "" })

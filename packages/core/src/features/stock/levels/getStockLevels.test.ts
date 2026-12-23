@@ -78,7 +78,18 @@ describeOnTargets("getStockLevels", (getDb) => {
       channel: { id: s.channel },
     } as unknown as Parameters<typeof getStockLevels>[0]
     expect(await getStockLevels(ctx, "var_1")).toEqual([
-      { location: "loc_linked", onHand: 4, reserved: 0, safety: 0, available: 4, version: 0 },
+      {
+        location: "loc_linked",
+        onHand: 4,
+        reserved: 0,
+        safety: 0,
+        damaged: 0,
+        quality: 0,
+        bin: null,
+        incoming: 0,
+        available: 4,
+        version: 0,
+      },
     ])
   })
 })

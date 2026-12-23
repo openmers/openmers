@@ -17,6 +17,8 @@ export type ListStockLevelsInput = {
   limit?: number
   q?: string
   lowOnly?: boolean
+  /** Only this warehouse; the counts are then its own. */
+  locationPublicId?: string
   /** Admin `products` record policy; variants of products outside it are left out. */
   scoped?: SQL
 }
@@ -27,6 +29,10 @@ export type StockLevelRow = {
   productName: string
   onHand: number
   reserved: number
+  /** Damaged, under quality control or kept as a safety buffer. */
+  unavailable: number
+  /** Set when the list is of one warehouse. */
+  bin: string | null
   /** `on_hand − reserved − safety` summed over the channel's warehouses. */
   available: number
 }
@@ -57,6 +63,7 @@ export function listStockLevelsQuery(
     limit?: number
     q?: string
     lang: string
+    locationPublicId?: string
     threshold?: number
     scoped?: SQL
   },
@@ -74,10 +81,12 @@ export function listStockLevelsQuery(
     if (!CURSOR_SHAPE.test(input.cursor)) throw new StockError("INVALID_INPUT", "invalid cursor")
     filters.push(gt(stockLevels.variantId, Number(input.cursor)))
   }
+  if (input.locationPublicId) filters.push(eq(stockLocations.publicId, input.locationPublicId))
   const term = input.q?.trim().slice(0, 100)
   if (term) {
     const pattern = `%${escapeLike(term)}%`
     filters.push(sql`(${productVariants.sku} LIKE ${pattern} ESCAPE '\\'
+      OR ${productVariants.barcode} = ${term}
       OR EXISTS (SELECT 1 FROM ${productTranslations}
         WHERE ${productTranslations.productId} = ${productVariants.productId}
           AND ${productTranslations.name} LIKE ${pattern} ESCAPE '\\'))`)
@@ -99,6 +108,8 @@ export function listStockLevelsQuery(
       productName,
       onHand: sql<number>`sum(${stockLevels.onHand})`,
       reserved: sql<number>`sum(${stockLevels.reserved})`,
+      unavailable: sql<number>`sum(${stockLevels.safety})`,
+      bin: sql<string | null>`min(${stockLevels.bin})`,
       available,
     })
     .from(stockLevels)
@@ -143,6 +154,8 @@ export async function listStockLevels(
       productName: row.productName ?? "",
       onHand: Number(row.onHand),
       reserved: Number(row.reserved),
+      unavailable: Number(row.unavailable),
+      bin: input.locationPublicId ? row.bin : null,
       available: Number(row.available),
     })),
     nextCursor: rows.length > limit && last ? String(last.id) : null,

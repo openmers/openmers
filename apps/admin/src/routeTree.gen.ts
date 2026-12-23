@@ -69,6 +69,10 @@ import { Route as AppSettingsTaxRouteImport } from './routes/_app/settings/tax'
 import { Route as AppSettingsThemeRouteImport } from './routes/_app/settings/theme'
 import { Route as AppSettingsWishlistRouteImport } from './routes/_app/settings/wishlist'
 import { Route as AppStockIndexRouteImport } from './routes/_app/stock/index'
+import { Route as AppStockCountRouteImport } from './routes/_app/stock/count'
+import { Route as AppStockPurchasesRouteImport } from './routes/_app/stock/purchases'
+import { Route as AppStockSuppliersRouteImport } from './routes/_app/stock/suppliers'
+import { Route as AppStockTransfersRouteImport } from './routes/_app/stock/transfers'
 import { Route as HostSSessionIdRouteImport } from './routes/_host/s/$sessionId'
 import { Route as AppBlogTagsIndexRouteImport } from './routes/_app/blog/tags/index'
 import { Route as AppBlogTagsTagIdRouteImport } from './routes/_app/blog/tags/$tagId'
@@ -99,6 +103,8 @@ import { Route as AppSettingsShippingShippingMethodIdRouteImport } from './route
 import { Route as AppSettingsShippingNewRouteImport } from './routes/_app/settings/shipping/new'
 import { Route as AppSettingsStockIndexRouteImport } from './routes/_app/settings/stock/index'
 import { Route as AppSettingsStockVariantPublicIdRouteImport } from './routes/_app/settings/stock/$variantPublicId'
+import { Route as AppStockOrdersStockOrderIdRouteImport } from './routes/_app/stock/orders/$stockOrderId'
+import { Route as AppStockOrdersNewRouteImport } from './routes/_app/stock/orders/new'
 import { Route as AppProductsProductIdVariantsVariantIdRouteImport } from './routes/_app/products/$productId_/variants/$variantId'
 import { Route as AppSettingsAppsDraftsDraftIdRouteImport } from './routes/_app/settings/apps/drafts/$draftId'
 
@@ -404,6 +410,26 @@ const AppStockIndexRoute = AppStockIndexRouteImport.update({
   path: '/stock/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppStockCountRoute = AppStockCountRouteImport.update({
+  id: '/stock/count',
+  path: '/stock/count',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppStockPurchasesRoute = AppStockPurchasesRouteImport.update({
+  id: '/stock/purchases',
+  path: '/stock/purchases',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppStockSuppliersRoute = AppStockSuppliersRouteImport.update({
+  id: '/stock/suppliers',
+  path: '/stock/suppliers',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppStockTransfersRoute = AppStockTransfersRouteImport.update({
+  id: '/stock/transfers',
+  path: '/stock/transfers',
+  getParentRoute: () => AppRoute,
+} as any)
 const HostSSessionIdRoute = HostSSessionIdRouteImport.update({
   id: '/s/$sessionId',
   path: '/s/$sessionId',
@@ -565,6 +591,17 @@ const AppSettingsStockVariantPublicIdRoute =
     path: '/settings/stock/$variantPublicId',
     getParentRoute: () => AppRoute,
   } as any)
+const AppStockOrdersStockOrderIdRoute =
+  AppStockOrdersStockOrderIdRouteImport.update({
+    id: '/stock/orders/$stockOrderId',
+    path: '/stock/orders/$stockOrderId',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppStockOrdersNewRoute = AppStockOrdersNewRouteImport.update({
+  id: '/stock/orders/new',
+  path: '/stock/orders/new',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppProductsProductIdVariantsVariantIdRoute =
   AppProductsProductIdVariantsVariantIdRouteImport.update({
     id: '/products/$productId_/variants/$variantId',
@@ -624,6 +661,10 @@ export interface FileRoutesByFullPath {
   '/settings/tax': typeof AppSettingsTaxRoute
   '/settings/theme': typeof AppSettingsThemeRoute
   '/settings/wishlist': typeof AppSettingsWishlistRoute
+  '/stock/count': typeof AppStockCountRoute
+  '/stock/purchases': typeof AppStockPurchasesRoute
+  '/stock/suppliers': typeof AppStockSuppliersRoute
+  '/stock/transfers': typeof AppStockTransfersRoute
   '/s/$sessionId': typeof HostSSessionIdRoute
   '/blog/': typeof AppBlogIndexRoute
   '/collections/': typeof AppCollectionsIndexRoute
@@ -653,6 +694,8 @@ export interface FileRoutesByFullPath {
   '/settings/shipping/$shippingMethodId': typeof AppSettingsShippingShippingMethodIdRoute
   '/settings/shipping/new': typeof AppSettingsShippingNewRoute
   '/settings/stock/$variantPublicId': typeof AppSettingsStockVariantPublicIdRoute
+  '/stock/orders/$stockOrderId': typeof AppStockOrdersStockOrderIdRoute
+  '/stock/orders/new': typeof AppStockOrdersNewRoute
   '/blog/tags/': typeof AppBlogTagsIndexRoute
   '/settings/admins/': typeof AppSettingsAdminsIndexRoute
   '/settings/api-keys/': typeof AppSettingsApiKeysIndexRoute
@@ -716,6 +759,10 @@ export interface FileRoutesByTo {
   '/settings/tax': typeof AppSettingsTaxRoute
   '/settings/theme': typeof AppSettingsThemeRoute
   '/settings/wishlist': typeof AppSettingsWishlistRoute
+  '/stock/count': typeof AppStockCountRoute
+  '/stock/purchases': typeof AppStockPurchasesRoute
+  '/stock/suppliers': typeof AppStockSuppliersRoute
+  '/stock/transfers': typeof AppStockTransfersRoute
   '/s/$sessionId': typeof HostSSessionIdRoute
   '/blog': typeof AppBlogIndexRoute
   '/collections': typeof AppCollectionsIndexRoute
@@ -745,6 +792,8 @@ export interface FileRoutesByTo {
   '/settings/shipping/$shippingMethodId': typeof AppSettingsShippingShippingMethodIdRoute
   '/settings/shipping/new': typeof AppSettingsShippingNewRoute
   '/settings/stock/$variantPublicId': typeof AppSettingsStockVariantPublicIdRoute
+  '/stock/orders/$stockOrderId': typeof AppStockOrdersStockOrderIdRoute
+  '/stock/orders/new': typeof AppStockOrdersNewRoute
   '/blog/tags': typeof AppBlogTagsIndexRoute
   '/settings/admins': typeof AppSettingsAdminsIndexRoute
   '/settings/api-keys': typeof AppSettingsApiKeysIndexRoute
@@ -811,6 +860,10 @@ export interface FileRoutesById {
   '/_app/settings/tax': typeof AppSettingsTaxRoute
   '/_app/settings/theme': typeof AppSettingsThemeRoute
   '/_app/settings/wishlist': typeof AppSettingsWishlistRoute
+  '/_app/stock/count': typeof AppStockCountRoute
+  '/_app/stock/purchases': typeof AppStockPurchasesRoute
+  '/_app/stock/suppliers': typeof AppStockSuppliersRoute
+  '/_app/stock/transfers': typeof AppStockTransfersRoute
   '/_host/s/$sessionId': typeof HostSSessionIdRoute
   '/_app/blog/': typeof AppBlogIndexRoute
   '/_app/collections/': typeof AppCollectionsIndexRoute
@@ -840,6 +893,8 @@ export interface FileRoutesById {
   '/_app/settings/shipping/$shippingMethodId': typeof AppSettingsShippingShippingMethodIdRoute
   '/_app/settings/shipping/new': typeof AppSettingsShippingNewRoute
   '/_app/settings/stock/$variantPublicId': typeof AppSettingsStockVariantPublicIdRoute
+  '/_app/stock/orders/$stockOrderId': typeof AppStockOrdersStockOrderIdRoute
+  '/_app/stock/orders/new': typeof AppStockOrdersNewRoute
   '/_app/blog/tags/': typeof AppBlogTagsIndexRoute
   '/_app/settings/admins/': typeof AppSettingsAdminsIndexRoute
   '/_app/settings/api-keys/': typeof AppSettingsApiKeysIndexRoute
@@ -905,6 +960,10 @@ export interface FileRouteTypes {
     | '/settings/tax'
     | '/settings/theme'
     | '/settings/wishlist'
+    | '/stock/count'
+    | '/stock/purchases'
+    | '/stock/suppliers'
+    | '/stock/transfers'
     | '/s/$sessionId'
     | '/blog/'
     | '/collections/'
@@ -934,6 +993,8 @@ export interface FileRouteTypes {
     | '/settings/shipping/$shippingMethodId'
     | '/settings/shipping/new'
     | '/settings/stock/$variantPublicId'
+    | '/stock/orders/$stockOrderId'
+    | '/stock/orders/new'
     | '/blog/tags/'
     | '/settings/admins/'
     | '/settings/api-keys/'
@@ -997,6 +1058,10 @@ export interface FileRouteTypes {
     | '/settings/tax'
     | '/settings/theme'
     | '/settings/wishlist'
+    | '/stock/count'
+    | '/stock/purchases'
+    | '/stock/suppliers'
+    | '/stock/transfers'
     | '/s/$sessionId'
     | '/blog'
     | '/collections'
@@ -1026,6 +1091,8 @@ export interface FileRouteTypes {
     | '/settings/shipping/$shippingMethodId'
     | '/settings/shipping/new'
     | '/settings/stock/$variantPublicId'
+    | '/stock/orders/$stockOrderId'
+    | '/stock/orders/new'
     | '/blog/tags'
     | '/settings/admins'
     | '/settings/api-keys'
@@ -1091,6 +1158,10 @@ export interface FileRouteTypes {
     | '/_app/settings/tax'
     | '/_app/settings/theme'
     | '/_app/settings/wishlist'
+    | '/_app/stock/count'
+    | '/_app/stock/purchases'
+    | '/_app/stock/suppliers'
+    | '/_app/stock/transfers'
     | '/_host/s/$sessionId'
     | '/_app/blog/'
     | '/_app/collections/'
@@ -1120,6 +1191,8 @@ export interface FileRouteTypes {
     | '/_app/settings/shipping/$shippingMethodId'
     | '/_app/settings/shipping/new'
     | '/_app/settings/stock/$variantPublicId'
+    | '/_app/stock/orders/$stockOrderId'
+    | '/_app/stock/orders/new'
     | '/_app/blog/tags/'
     | '/_app/settings/admins/'
     | '/_app/settings/api-keys/'
@@ -1570,6 +1643,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppStockIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/stock/count': {
+      id: '/_app/stock/count'
+      path: '/stock/count'
+      fullPath: '/stock/count'
+      preLoaderRoute: typeof AppStockCountRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/stock/purchases': {
+      id: '/_app/stock/purchases'
+      path: '/stock/purchases'
+      fullPath: '/stock/purchases'
+      preLoaderRoute: typeof AppStockPurchasesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/stock/suppliers': {
+      id: '/_app/stock/suppliers'
+      path: '/stock/suppliers'
+      fullPath: '/stock/suppliers'
+      preLoaderRoute: typeof AppStockSuppliersRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/stock/transfers': {
+      id: '/_app/stock/transfers'
+      path: '/stock/transfers'
+      fullPath: '/stock/transfers'
+      preLoaderRoute: typeof AppStockTransfersRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_host/s/$sessionId': {
       id: '/_host/s/$sessionId'
       path: '/s/$sessionId'
@@ -1780,6 +1881,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsStockVariantPublicIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/stock/orders/$stockOrderId': {
+      id: '/_app/stock/orders/$stockOrderId'
+      path: '/stock/orders/$stockOrderId'
+      fullPath: '/stock/orders/$stockOrderId'
+      preLoaderRoute: typeof AppStockOrdersStockOrderIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/stock/orders/new': {
+      id: '/_app/stock/orders/new'
+      path: '/stock/orders/new'
+      fullPath: '/stock/orders/new'
+      preLoaderRoute: typeof AppStockOrdersNewRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/products/$productId_/variants/$variantId': {
       id: '/_app/products/$productId_/variants/$variantId'
       path: '/products/$productId/variants/$variantId'
@@ -1837,6 +1952,10 @@ interface AppRouteChildren {
   AppSettingsTaxRoute: typeof AppSettingsTaxRoute
   AppSettingsThemeRoute: typeof AppSettingsThemeRoute
   AppSettingsWishlistRoute: typeof AppSettingsWishlistRoute
+  AppStockCountRoute: typeof AppStockCountRoute
+  AppStockPurchasesRoute: typeof AppStockPurchasesRoute
+  AppStockSuppliersRoute: typeof AppStockSuppliersRoute
+  AppStockTransfersRoute: typeof AppStockTransfersRoute
   AppBlogIndexRoute: typeof AppBlogIndexRoute
   AppCollectionsIndexRoute: typeof AppCollectionsIndexRoute
   AppCompaniesIndexRoute: typeof AppCompaniesIndexRoute
@@ -1865,6 +1984,8 @@ interface AppRouteChildren {
   AppSettingsShippingShippingMethodIdRoute: typeof AppSettingsShippingShippingMethodIdRoute
   AppSettingsShippingNewRoute: typeof AppSettingsShippingNewRoute
   AppSettingsStockVariantPublicIdRoute: typeof AppSettingsStockVariantPublicIdRoute
+  AppStockOrdersStockOrderIdRoute: typeof AppStockOrdersStockOrderIdRoute
+  AppStockOrdersNewRoute: typeof AppStockOrdersNewRoute
   AppBlogTagsIndexRoute: typeof AppBlogTagsIndexRoute
   AppSettingsAdminsIndexRoute: typeof AppSettingsAdminsIndexRoute
   AppSettingsApiKeysIndexRoute: typeof AppSettingsApiKeysIndexRoute
@@ -1923,6 +2044,10 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsTaxRoute: AppSettingsTaxRoute,
   AppSettingsThemeRoute: AppSettingsThemeRoute,
   AppSettingsWishlistRoute: AppSettingsWishlistRoute,
+  AppStockCountRoute: AppStockCountRoute,
+  AppStockPurchasesRoute: AppStockPurchasesRoute,
+  AppStockSuppliersRoute: AppStockSuppliersRoute,
+  AppStockTransfersRoute: AppStockTransfersRoute,
   AppBlogIndexRoute: AppBlogIndexRoute,
   AppCollectionsIndexRoute: AppCollectionsIndexRoute,
   AppCompaniesIndexRoute: AppCompaniesIndexRoute,
@@ -1953,6 +2078,8 @@ const AppRouteChildren: AppRouteChildren = {
     AppSettingsShippingShippingMethodIdRoute,
   AppSettingsShippingNewRoute: AppSettingsShippingNewRoute,
   AppSettingsStockVariantPublicIdRoute: AppSettingsStockVariantPublicIdRoute,
+  AppStockOrdersStockOrderIdRoute: AppStockOrdersStockOrderIdRoute,
+  AppStockOrdersNewRoute: AppStockOrdersNewRoute,
   AppBlogTagsIndexRoute: AppBlogTagsIndexRoute,
   AppSettingsAdminsIndexRoute: AppSettingsAdminsIndexRoute,
   AppSettingsApiKeysIndexRoute: AppSettingsApiKeysIndexRoute,

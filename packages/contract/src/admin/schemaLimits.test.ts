@@ -5,7 +5,7 @@ import { adminCampaigns } from "./emailCampaigns"
 import { adminFulfillmentsCreate, adminFulfillmentsMarkShipped } from "./fulfillments"
 import { adminRedirectsCreate } from "./redirects"
 import { adminReturnsReceive } from "./returns"
-import { adminStockLevelsAdjust } from "./stock"
+import { adminStockLevelsAdjust } from "./stockLevels"
 
 const line = { orderLineId: "ol_1", quantity: 1 }
 

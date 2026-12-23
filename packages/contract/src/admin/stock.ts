@@ -1,7 +1,18 @@
 import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
-import { cursorInputSchema, pageSchema } from "../shared/pagination"
+import {
+  adminStockLevelsAdjust,
+  adminStockLevelsCount,
+  adminStockLevelsGet,
+  adminStockLevelsHistory,
+  adminStockLevelsImportCsv,
+  adminStockLevelsList,
+  adminStockLevelsSet,
+  adminStockLevelsTransfer,
+} from "./stockLevels"
+import { adminStockOrders } from "./stockOrders"
+import { adminSuppliers } from "./suppliers"
 
 // Admin stock surface (roadmap 17): warehouse list/create, reading/adjusting variant stock.
 // Reservation lives in checkout's `atomic()`; there is no endpoint here.
@@ -64,114 +75,6 @@ export const adminStockLocationsDelete = adminProcedure("stock:write")
   .input(z.object({ publicId: publicIdSchema }))
   .output(z.object({ ok: z.literal(true) }))
 
-export const adminStockLevelsGet = adminProcedure("stock:read")
-  .meta(agentTool({ risk: "read", summary: "Read a variant's stock at each location." }))
-  .input(z.object({ variantPublicId: publicIdSchema }))
-  .output(
-    z.array(
-      z.object({
-        location: z.string(),
-        onHand: z.number().int(),
-        reserved: z.number().int(),
-        safety: z.number().int(),
-        available: z.number().int(),
-        version: z.number().int(),
-      }),
-    ),
-  )
-
-/**
- * Channel stock per tracked variant, summed over the channel's warehouses. `q` matches SKU or
- * product name; `lowOnly` keeps variants at or below the channel's low-stock threshold.
- */
-export const adminStockLevelsList = adminProcedure("stock:read")
-  .meta(
-    agentTool({
-      risk: "read",
-      summary:
-        "List channel stock per variant (search by SKU or product name; lowOnly = at or below the low-stock threshold).",
-    }),
-  )
-  .input(
-    cursorInputSchema.extend({
-      q: z.string().trim().max(100).optional(),
-      lowOnly: z.boolean().optional(),
-    }),
-  )
-  .output(
-    pageSchema(
-      z.object({
-        variantId: z.string(),
-        sku: z.string(),
-        productName: z.string(),
-        onHand: z.number().int(),
-        reserved: z.number().int(),
-        available: z.number().int(),
-      }),
-    ),
-  )
-
-/** Manual adjustment: signed delta; 400 if the result is negative. */
-export const adminStockLevelsAdjust = adminProcedure("stock:write")
-  .meta(
-    agentTool({
-      risk: "write",
-      summary: "Adjust a variant's stock at one location by a signed delta.",
-    }),
-  )
-  .input(
-    z.object({
-      variantPublicId: publicIdSchema,
-      locationPublicId: publicIdSchema,
-      delta: z
-        .number()
-        .int()
-        .min(Number.MIN_SAFE_INTEGER)
-        .max(Number.MAX_SAFE_INTEGER)
-        .refine((n) => n !== 0, "difference cannot be zero"),
-    }),
-  )
-  .output(z.object({ ok: z.literal(true) }))
-
-/** Moves units between two warehouses; 409 when the source has too few unreserved units. */
-export const adminStockLevelsTransfer = adminProcedure("stock:write")
-  .meta(
-    agentTool({
-      risk: "write",
-      summary: "Move units of a variant from one stock location to another.",
-    }),
-  )
-  .input(
-    z.object({
-      variantPublicId: publicIdSchema,
-      fromLocationPublicId: publicIdSchema,
-      toLocationPublicId: publicIdSchema,
-      quantity: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
-    }),
-  )
-  .output(z.object({ ok: z.literal(true) }))
-
-/**
- * Stock CSV import (`sku,location,on_hand`, at most 100 rows): absolute on-hand per row; bad rows
- * come back with their line and reason while the valid rows are still written.
- */
-export const adminStockLevelsImportCsv = adminProcedure("stock:write")
-  .meta(
-    agentTool({
-      risk: "write",
-      summary:
-        "Set absolute on-hand stock from CSV text with columns sku,location,on_hand (up to 100 rows); per-line errors.",
-    }),
-  )
-  .input(z.object({ csv: z.string().min(1).max(1_000_000) }))
-  .output(
-    z.object({
-      total: z.number().int().nonnegative(),
-      applied: z.number().int().nonnegative(),
-      errors: z.array(z.object({ line: z.number().int().positive(), message: z.string() })),
-    }),
-  )
-
 /** Per-channel stock settings; the low-stock threshold drives the storefront bucket. */
 export const stockSettingsSchema = z.object({
   lowStockThreshold: z.number().int().min(0).max(10_000),
@@ -201,5 +104,15 @@ export const adminStock = {
     adjust: adminStockLevelsAdjust,
     transfer: adminStockLevelsTransfer,
     importCsv: adminStockLevelsImportCsv,
+    set: adminStockLevelsSet,
+    count: adminStockLevelsCount,
+    history: adminStockLevelsHistory,
   },
+}
+
+/** The stock parts of the admin contract: levels and locations, orders to move goods, suppliers. */
+export const stockContract = {
+  stock: adminStock,
+  stockOrders: adminStockOrders,
+  suppliers: adminSuppliers,
 }

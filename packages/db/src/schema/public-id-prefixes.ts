@@ -82,6 +82,8 @@ export const PUBLIC_ID_PREFIXES = {
   retention_offers: "rto_",
   field_definitions: "fld_",
   content_types: "cty_",
+  suppliers: "sup_",
+  stock_orders: "sto_",
   content_entries: "cen_",
 } as const
 

@@ -13,11 +13,13 @@ import {
 } from "@openmers/ui"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
+import { ChoiceField } from "../../components/ChoiceField"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import type { StockLevel } from "./stockForm"
+import { reasonOptions, type StockReason } from "./stockReasons"
 
-/** Signed manual adjustment at one location; the contract has no reason field. */
+/** Signed manual adjustment at one location, with the reason kept in the stock history. */
 export function AdjustStockForm({
   variantPublicId,
   levels,
@@ -30,6 +32,8 @@ export function AdjustStockForm({
   const queryClient = useQueryClient()
   const [location, setLocation] = useState("")
   const [delta, setDelta] = useState("")
+  const [reason, setReason] = useState<StockReason>("correction")
+  const [note, setNote] = useState("")
   const [error, setError] = useState<string | null>(null)
 
   const selected = location || levels[0]?.location || ""
@@ -39,13 +43,16 @@ export function AdjustStockForm({
         variantPublicId,
         locationPublicId: selected,
         delta: value,
+        reason,
+        note: note.trim() || undefined,
       }),
     onSuccess: () => {
       toast.success("Stock adjusted")
       setDelta("")
+      setNote("")
       setError(null)
       void queryClient.invalidateQueries({
-        queryKey: rpc.admin.stock.levels.get.key({ input: { variantPublicId } }),
+        queryKey: rpc.admin.stock.levels.key(),
       })
     },
     onError: (failure) => setError(toApiError(failure).message),
@@ -95,6 +102,23 @@ export function AdjustStockForm({
             Enter a whole number other than zero.
           </Hint>
         ) : null}
+      </div>
+      <ChoiceField
+        id="stock-reason"
+        label="Reason"
+        value={reason}
+        options={reasonOptions}
+        disabled={adjust.isPending}
+        onChange={(value) => setReason(value as StockReason)}
+      />
+      <div className="flex flex-col gap-1">
+        <Label htmlFor="stock-note">Note (optional)</Label>
+        <Input
+          id="stock-note"
+          value={note}
+          maxLength={300}
+          onChange={(event) => setNote(event.target.value)}
+        />
       </div>
       <div>
         <Button type="submit" isLoading={adjust.isPending} disabled={!valid || selected === ""}>

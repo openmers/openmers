@@ -7,8 +7,14 @@ export type StockLevelItem = {
   location: string
   onHand: number
   reserved: number
+  /** Held back as a buffer; `damaged` and `quality` are held back too. */
   safety: number
-  /** `on_hand − reserved − safety` (04-stok §1). */
+  damaged: number
+  quality: number
+  bin: string | null
+  /** On its way here with an open transfer or purchase order. */
+  incoming: number
+  /** `on_hand − reserved` without everything held back (04-stok §1). */
   available: number
   version: number
 }
@@ -23,7 +29,14 @@ export function getStockLevelsQuery(db: Db, channelId: number, variantPublicId: 
         location: stockLocations.publicId,
         onHand: stockLevels.onHand,
         reserved: stockLevels.reserved,
-        safety: stockLevels.safety,
+        held: stockLevels.safety,
+        damaged: stockLevels.damaged,
+        quality: stockLevels.quality,
+        bin: stockLevels.bin,
+        incoming: sql<number>`(SELECT coalesce(sum(i."quantity" - i."received" - i."rejected"), 0)
+          FROM "stock_order_items" i JOIN "stock_orders" o ON o."id" = i."stock_order_id"
+          WHERE i."variant_id" = ${stockLevels.variantId} AND o."status" = 'open'
+            AND o."location_id" = ${stockLevels.locationId})`,
         version: stockLevels.version,
       })
       .from(stockLevels)
@@ -49,5 +62,9 @@ export async function getStockLevels(
   variantPublicId: string,
 ): Promise<StockLevelItem[]> {
   const rows = await getStockLevelsQuery(ctx.platform.db, ctx.channel.id, variantPublicId)
-  return rows.map((r) => ({ ...r, available: r.onHand - r.reserved - r.safety }))
+  return rows.map(({ held, ...r }) => ({
+    ...r,
+    safety: held - r.damaged - r.quality,
+    available: r.onHand - r.reserved - held,
+  }))
 }

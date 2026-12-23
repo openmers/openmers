@@ -8,6 +8,7 @@ import type { BucketThresholds } from "../bucket/stockBucket"
 import { locationLowStockStatements } from "../notify/lowStock"
 import { loadLowStockThreshold } from "../settings"
 import { type StockCtx, StockError } from "../types"
+import { originColumns, type StockOrigin } from "./origin"
 import {
   classifyLevelMiss,
   ensureLevelStatement,
@@ -17,7 +18,7 @@ import {
   stockReindexStatements,
 } from "./statements"
 
-export type AdjustStockInput = {
+export type AdjustStockInput = StockOrigin & {
   variantPublicId: string
   locationPublicId: string
   /** Signed `on_hand` delta (count correction); cannot be 0. */
@@ -78,6 +79,7 @@ export async function adjustStock(
         quantity: delta,
         units: delta,
         refType: "manual",
+        ...originColumns(ctx, input),
         createdAt: ctx.now,
       },
       fits,
@@ -90,7 +92,12 @@ export async function adjustStock(
         entityType: "stock_level",
         entityPublicId: input.variantPublicId,
         channelId: ctx.channel.id,
-        after: { variant: input.variantPublicId, location: input.locationPublicId, delta },
+        after: {
+          variant: input.variantPublicId,
+          location: input.locationPublicId,
+          delta,
+          reason: input.reason,
+        },
         requestId: ctx.requestId,
       },
       ctx.now,

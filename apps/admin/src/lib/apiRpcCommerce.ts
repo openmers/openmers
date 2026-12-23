@@ -114,6 +114,9 @@ export const commerceRpc = {
       adjust: procedure(["admin", "stock", "levels", "adjust"], stock.levels.adjust),
       transfer: procedure(["admin", "stock", "levels", "transfer"], stock.levels.transfer),
       importCsv: procedure(["admin", "stock", "levels", "importCsv"], stock.levels.importCsv),
+      set: procedure(["admin", "stock", "levels", "set"], stock.levels.set),
+      count: procedure(["admin", "stock", "levels", "count"], stock.levels.count),
+      history: procedure(["admin", "stock", "levels", "history"], stock.levels.history),
     },
   },
   priceLists: {

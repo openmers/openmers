@@ -26,8 +26,9 @@ import {
   shippingMethodChannels,
   shippingMethods,
   stockLocations,
+  stockOrders,
 } from "@openmers/db"
-import { and, eq, inArray } from "drizzle-orm"
+import { and, eq, inArray, or } from "drizzle-orm"
 import type { ApiContext } from "../rpc/base"
 
 type Db = ApiContext["platform"]["db"]
@@ -70,6 +71,18 @@ export const RECORD_CHANNELS = {
       .from(channelStockLocations)
       .innerJoin(stockLocations, eq(stockLocations.id, channelStockLocations.locationId))
       .where(eq(stockLocations.publicId, key)),
+  stockOrders: (db: Db, key: string) =>
+    db
+      .selectDistinct({ channelId: channelStockLocations.channelId })
+      .from(channelStockLocations)
+      .innerJoin(
+        stockOrders,
+        or(
+          eq(stockOrders.locationId, channelStockLocations.locationId),
+          eq(stockOrders.sourceLocationId, channelStockLocations.locationId),
+        ),
+      )
+      .where(eq(stockOrders.publicId, key)),
   media: (db: Db, key: string) =>
     db
       .select({ channelId: mediaChannels.channelId })

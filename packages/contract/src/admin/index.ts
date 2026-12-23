@@ -41,7 +41,7 @@ import { adminReports } from "./reports"
 import { adminReturns } from "./returns"
 import { adminServiceKeys, adminWeb } from "./serviceKeys"
 import { adminShippingMethods } from "./shippingMethods"
-import { adminStock } from "./stock"
+import { stockContract } from "./stock"
 import { adminStore } from "./store"
 import { adminStoreApps } from "./storeApps"
 import { adminSystem } from "./system"
@@ -80,7 +80,7 @@ export const admin = {
   shippingMethods: adminShippingMethods,
   priceLists: adminPriceLists,
   prices: adminPrices,
-  stock: adminStock,
+  ...stockContract,
   store: adminStore,
   system: adminSystem,
   tax: adminTax,

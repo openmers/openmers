@@ -35,6 +35,7 @@ export {
   listStockLevelsQuery,
   type StockLevelRow,
 } from "./levels/listStockLevels"
+export { STOCK_NOTE_MAX, type StockReason, stockReasons } from "./levels/origin"
 export { type SetStockInput, setStock } from "./levels/setStock"
 export {
   type StockBundle,
@@ -42,6 +43,12 @@ export {
   stockReindexStatements,
   toStockBundles,
 } from "./levels/statements"
+export {
+  listStockHistory,
+  type StockHistoryInput,
+  type StockHistoryItem,
+  stockHistoryQuery,
+} from "./levels/stockHistory"
 export { type TransferStockInput, transferStock } from "./levels/transferStock"
 export { deleteLocation } from "./locations/deleteLocation"
 export {
@@ -65,6 +72,7 @@ export {
   type StockLowStock,
   variantDeltas,
 } from "./notify/lowStock"
+export * from "./orders"
 export { opReindexStatements } from "./reserve/opReindex"
 export {
   commitStatements,

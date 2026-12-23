@@ -52,6 +52,7 @@ import { serviceKeysRoutes, webRoutes } from "../admin/serviceKeys"
 import { setupRoutes } from "../admin/setup"
 import { shippingMethodsRoutes } from "../admin/shipping-methods"
 import { stockRoutes } from "../admin/stock"
+import { stockOrdersRoutes, suppliersRoutes } from "../admin/stock/orders"
 import { storeRoutes } from "../admin/store"
 import { storeAppsRoutes } from "../admin/storeApps"
 import { systemRoutes } from "../admin/system"
@@ -132,6 +133,8 @@ export const rpcApp = new Hono<RpcEnv>()
   .route("/admin/orders", ordersRoutes)
   .route("/admin/reports", reportsRoutes)
   .route("/admin/stock", stockRoutes)
+  .route("/admin/stockOrders", stockOrdersRoutes)
+  .route("/admin/suppliers", suppliersRoutes)
   .route("/admin/carts", cartsRoutes)
   .route("/admin/priceLists", priceListsRoutes)
   .route("/admin/prices", pricesRoutes)

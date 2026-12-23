@@ -159,7 +159,7 @@ describe("admin price and stock endpoints", () => {
     const levels = await json(
       await h.call("stock/levels/get", { variantPublicId: variant }, cookie),
     )
-    expect(levels).toEqual([
+    expect(levels).toMatchObject([
       { location: loc.publicId, onHand: 5, reserved: 0, safety: 0, available: 5, version: 1 },
     ])
     const missing = { ...adjust, variantPublicId: "var_yok" }

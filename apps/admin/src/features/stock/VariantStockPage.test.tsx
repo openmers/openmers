@@ -6,7 +6,20 @@ import { renderApp } from "../../test/renderApp"
 
 afterEach(() => vi.unstubAllGlobals())
 
-const levels = [{ location: "loc_1", onHand: 5, reserved: 1, safety: 0, available: 4, version: 1 }]
+const levels = [
+  {
+    location: "loc_1",
+    onHand: 5,
+    reserved: 1,
+    safety: 0,
+    damaged: 0,
+    quality: 0,
+    bin: null,
+    incoming: 0,
+    available: 4,
+    version: 1,
+  },
+]
 
 describe("VariantStockPage", () => {
   it("shows levels and sends the signed delta, then refreshes", async () => {
@@ -29,6 +42,7 @@ describe("VariantStockPage", () => {
         variantPublicId: "var_1",
         locationPublicId: "loc_1",
         delta: -3,
+        reason: "correction",
       }),
     )
     await waitFor(() =>
@@ -98,5 +112,70 @@ describe("VariantStockPage", () => {
     expect(await screen.findByRole("cell", { name: "loc_1" })).toBeInTheDocument()
     expect(screen.queryByLabelText("Delta")).not.toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Adjust stock" })).not.toBeInTheDocument()
+  })
+
+  it("holds units back, names the shelf and shows the history", async () => {
+    const api = mockApi({
+      "admin.me": me(["stock:read", "stock:write"]),
+      "admin.stock.levels.get": () => levels,
+      "admin.stock.levels.set": () => ({ ok: true }),
+      "admin.stock.levels.history": () => ({
+        items: [
+          {
+            id: "2",
+            at: 1_700_000_000_000,
+            kind: "sale",
+            location: "loc_1",
+            onHand: -2,
+            reserved: -2,
+            unavailable: 0,
+            reason: null,
+            note: null,
+            actorType: null,
+            actorName: null,
+            order: { publicId: "ord_1", number: "1007" },
+            stockOrder: null,
+          },
+          {
+            id: "1",
+            at: 1_700_000_000_000,
+            kind: "adjustment",
+            location: "loc_1",
+            onHand: 7,
+            reserved: 0,
+            unavailable: 0,
+            reason: "received",
+            note: "Second box",
+            actorType: "admin",
+            actorName: "Ada",
+            order: null,
+            stockOrder: null,
+          },
+        ],
+        nextCursor: null,
+      }),
+    })
+    const user = userEvent.setup()
+    renderApp("/settings/stock/var_1?embedded=1")
+
+    expect(await screen.findByRole("link", { name: "1007" })).toBeInTheDocument()
+    expect(screen.getByText("Second box")).toBeInTheDocument()
+    expect(screen.getByRole("cell", { name: "+7" })).toBeInTheDocument()
+
+    const damaged = screen.getByLabelText("Damaged")
+    await user.clear(damaged)
+    await user.type(damaged, "2")
+    await user.type(screen.getByLabelText("Shelf or bin"), "A-12")
+    await user.click(screen.getByRole("button", { name: "Save held stock" }))
+    await waitFor(() =>
+      expect(api.callsTo("admin.stock.levels.set")[0]?.input).toEqual({
+        variantPublicId: "var_1",
+        locationPublicId: "loc_1",
+        safety: 0,
+        damaged: 2,
+        quality: 0,
+        bin: "A-12",
+      }),
+    )
   })
 })

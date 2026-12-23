@@ -168,4 +168,42 @@ describeOnTargets("setStock", (getDb) => {
       setStock(ctx, { ...input(1), variantPublicId: "var_missing" }),
     ).rejects.toMatchObject({ code: "NOT_FOUND" })
   })
+
+  it("keeps damaged and quality control units out of sale next to the safety buffer", async () => {
+    const { db, ctx, level } = setup()
+    await setStock(ctx, input(10, { safety: 2 }))
+    const target = { variantPublicId: "var_1", locationPublicId: "loc_1" }
+    await setStock(ctx, { ...target, damaged: 3, quality: 1, reason: "damaged", note: " Wet box " })
+    expect(level()).toEqual({ on_hand: 10, safety: 6, version: 2 })
+    await setStock(ctx, { ...target, damaged: 1 })
+    await setStock(ctx, { ...target, bin: " A-12 " })
+    expect(level()).toEqual({ on_hand: 10, safety: 4, version: 4 })
+    expect(db.prepare("SELECT damaged, quality, bin FROM stock_levels").get()).toEqual({
+      damaged: 1,
+      quality: 1,
+      bin: "A-12",
+    })
+    // naming the shelf is not a movement
+    expect(
+      db
+        .prepare("SELECT units, held, reason, note, actor_id FROM stock_movements ORDER BY id")
+        .all(),
+    ).toEqual([
+      { units: 10, held: 2, reason: null, note: null, actor_id: 1 },
+      { units: 0, held: 4, reason: "damaged", note: "Wet box", actor_id: 1 },
+      { units: 0, held: -2, reason: null, note: null, actor_id: 1 },
+    ])
+  })
+
+  it("refuses a count when the stock moved since it was read", async () => {
+    const { ctx, level } = setup()
+    await setStock(ctx, input(5))
+    const counted = { variantPublicId: "var_1", locationPublicId: "loc_1", onHand: 4 }
+    await expect(setStock(ctx, { ...counted, expectedOnHand: 6 })).rejects.toMatchObject({
+      code: "CONFLICT",
+      message: "stock changed since it was counted",
+    })
+    await setStock(ctx, { ...counted, expectedOnHand: 5 })
+    expect(level()?.on_hand).toBe(4)
+  })
 })

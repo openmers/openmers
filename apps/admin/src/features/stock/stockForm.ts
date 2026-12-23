@@ -8,6 +8,13 @@ export type StockLocation = Awaited<
 export type CreateLocationInput = Parameters<Client["admin"]["stock"]["locations"]["create"]>[0]
 export type StockLevel = Awaited<ReturnType<Client["admin"]["stock"]["levels"]["get"]>>[number]
 
+export type StockHistoryRow = Awaited<
+  ReturnType<Client["admin"]["stock"]["levels"]["history"]>
+>["items"][number]
+export type StockListRow = Awaited<
+  ReturnType<Client["admin"]["stock"]["levels"]["list"]>
+>["items"][number]
+
 export type LocationValues = {
   name: string
   addressLine1: string

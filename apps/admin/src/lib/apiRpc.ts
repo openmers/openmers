@@ -9,6 +9,7 @@ import { marketsRpc } from "./apiRpcMarkets"
 import { newRpc } from "./apiRpcNew"
 import { notificationsRpc } from "./apiRpcNotifications"
 import { productsRpc } from "./apiRpcProducts"
+import { stockOrdersRpc } from "./apiRpcStock"
 import { storeAppsRpc } from "./apiRpcStoreApps"
 
 export { RpcError } from "./apiRpcShared"
@@ -19,6 +20,7 @@ export const rpc = {
     ...catalogRpc,
     ...marketsRpc,
     ...fieldDefinitionsRpc,
+    ...stockOrdersRpc,
     ...giftCardsRpc,
     ...blogCommentsRpc,
     ...newRpc,

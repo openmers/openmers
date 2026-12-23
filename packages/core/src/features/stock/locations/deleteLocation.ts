@@ -1,4 +1,4 @@
-import { shippingMethods, stockLevels, stockLocations } from "@openmers/db"
+import { shippingMethods, stockLevels, stockLocations, stockOrders } from "@openmers/db"
 import { eq, sql } from "drizzle-orm"
 import { affected } from "../../../platform"
 import { auditStatement } from "../../audit"
@@ -10,6 +10,8 @@ const inUse = sql`EXISTS (SELECT 1 FROM ${stockLevels} WHERE ${stockLevels.locat
   AND (${stockLevels.onHand} > 0 OR ${stockLevels.reserved} > 0))`
 const isPickup = sql`EXISTS (SELECT 1 FROM ${shippingMethods}
   WHERE ${shippingMethods.pickupLocationId} = ${stockLocations.id})`
+const expectsGoods = sql`EXISTS (SELECT 1 FROM ${stockOrders} WHERE ${stockOrders.status} IN ('draft', 'open')
+  AND ${stockLocations.id} IN (${stockOrders.locationId}, ${stockOrders.sourceLocationId}))`
 const isLast = sql`NOT EXISTS (SELECT 1 FROM "stock_locations" o
   WHERE o."id" <> ${stockLocations.id} AND o."deleted_at" IS NULL)`
 
@@ -27,6 +29,7 @@ export async function deleteLocation(ctx: StockCtx, publicId: string): Promise<v
       inUse: sql<number>`${inUse}`,
       isPickup: sql<number>`${isPickup}`,
       isLast: sql<number>`${isLast}`,
+      expectsGoods: sql<number>`${expectsGoods}`,
     })
     .from(stockLocations)
     .where(eq(stockLocations.publicId, publicId))
@@ -38,6 +41,12 @@ export async function deleteLocation(ctx: StockCtx, publicId: string): Promise<v
   if (location.isPickup) {
     throw new StockError("CONFLICT", "a pickup shipping method uses this location; change it first")
   }
+  if (location.expectsGoods) {
+    throw new StockError(
+      "CONFLICT",
+      "a transfer or purchase order uses this location; finish or cancel it first",
+    )
+  }
   const holdsStock = () =>
     new StockError(
       "CONFLICT",
@@ -46,7 +55,7 @@ export async function deleteLocation(ctx: StockCtx, publicId: string): Promise<v
   if (location.inUse) throw holdsStock()
 
   const free = sql`${stockLocations.publicId} = ${publicId} AND ${stockLocations.deletedAt} IS NULL
-    AND NOT ${inUse} AND NOT ${isPickup} AND NOT ${isLast}`
+    AND NOT ${inUse} AND NOT ${isPickup} AND NOT ${isLast} AND NOT ${expectsGoods}`
   const result = await p.atomic([
     auditStatement(
       p.db,

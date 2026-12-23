@@ -7,6 +7,7 @@ import { variantIdByPublicId } from "../../catalog/products/statements"
 import { auditActorOf } from "../../catalog/products/types"
 import { linkedLowStockConfig, reserveLowStockStatements } from "../notify/lowStock"
 import { type StockCtx, StockError } from "../types"
+import { originColumns, type StockOrigin } from "./origin"
 import {
   classifyLevelMiss,
   ensureLevelStatement,
@@ -15,7 +16,7 @@ import {
   locationIdByPublicId,
 } from "./statements"
 
-export type TransferStockInput = {
+export type TransferStockInput = StockOrigin & {
   variantPublicId: string
   fromLocationPublicId: string
   toLocationPublicId: string
@@ -69,6 +70,7 @@ export async function transferStock(ctx: StockCtx, input: TransferStockInput): P
         quantity: units,
         units,
         refType: "manual",
+        ...originColumns(ctx, input),
         createdAt: ctx.now,
       },
       fits,

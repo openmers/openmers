@@ -103,7 +103,13 @@ export async function importStockCsv(
         continue
       }
       try {
-        await setStock(ctx, { variantPublicId, locationPublicId, onHand: entry.onHand, thresholds })
+        await setStock(ctx, {
+          variantPublicId,
+          locationPublicId,
+          onHand: entry.onHand,
+          thresholds,
+          refType: "import",
+        })
         applied++
       } catch (error) {
         if (!(error instanceof StockError)) throw error

@@ -16,7 +16,17 @@ const { admin } = rpc
 export const screenReads: Record<string, (may: May) => Read[]> = {
   "/products": () => [read(admin.products.list.queryOptions({ input: { limit: 20 } }))],
   "/collections": () => [read(admin.collections.list.queryOptions({ input: { limit: 100 } }))],
-  "/stock": () => [read(admin.stock.levels.list.queryOptions({ input: { limit: 20 } }))],
+  "/stock": () => [
+    read(admin.stock.levels.list.queryOptions({ input: { limit: 20 } })),
+    read(admin.stock.locations.list.queryOptions({ input: {} })),
+  ],
+  "/stock/transfers": () => [
+    read(admin.stockOrders.list.queryOptions({ input: { kind: "transfer", limit: 20 } })),
+  ],
+  "/stock/purchases": () => [
+    read(admin.stockOrders.list.queryOptions({ input: { kind: "purchase", limit: 20 } })),
+  ],
+  "/stock/suppliers": () => [read(admin.suppliers.list.queryOptions({ input: { limit: 100 } }))],
   "/gift-cards": () => [read(admin.giftCards.list.queryOptions({ input: {} }))],
   "/pages": () => [read(admin.pages.list.queryOptions({ input: { limit: 100 } }))],
   "/content": () => [read(admin.contentTypes.list.queryOptions())],

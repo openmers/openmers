@@ -1,5 +1,6 @@
 import {
   Alert,
+  Button,
   Checkbox,
   createDataTableColumnHelper,
   DataTable,
@@ -9,6 +10,11 @@ import {
   Heading,
   Input,
   Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   useDataTable,
 } from "@openmers/ui"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
@@ -16,34 +22,32 @@ import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { usePermissions } from "../../lib/permissions"
 import { useCursorPages } from "../../lib/useCursorPages"
+import type { StockListRow } from "./stockForm"
 
 const PAGE_SIZE = 20
+const ALL = "all"
 
-type Row = {
-  variantId: string
-  sku: string
-  productName: string
-  onHand: number
-  reserved: number
-  available: number
-}
-
-const column = createDataTableColumnHelper<Row>()
+const column = createDataTableColumnHelper<StockListRow>()
 const columns = [
   column.accessor("productName", { header: "Product" }),
   column.accessor("sku", { header: "SKU" }),
   column.accessor("onHand", { header: "On hand" }),
   column.accessor("reserved", { header: "Reserved" }),
+  column.accessor("unavailable", { header: "Held back" }),
   column.accessor("available", { header: "Available" }),
 ]
 
 /** Channel stock per variant; a row opens the variant's per-warehouse stock. */
 export function StockLevelsPage() {
   const navigate = useNavigate()
+  const { can } = usePermissions()
   const pages = useCursorPages(PAGE_SIZE)
   const [q, setQ] = useState("")
   const [lowOnly, setLowOnly] = useState(false)
+  const [location, setLocation] = useState(ALL)
+  const places = useQuery(rpc.admin.stock.locations.list.queryOptions({ input: {} })).data ?? []
   const query = useQuery({
     ...rpc.admin.stock.levels.list.queryOptions({
       input: {
@@ -51,6 +55,7 @@ export function StockLevelsPage() {
         limit: PAGE_SIZE,
         q: q.trim() || undefined,
         lowOnly: lowOnly || undefined,
+        locationPublicId: location === ALL ? undefined : location,
       },
     }),
     placeholderData: keepPreviousData,
@@ -73,6 +78,27 @@ export function StockLevelsPage() {
     <DataTable instance={instance} className="rounded-lg bg-card shadow-elevation-card-rest">
       <DataTableToolbar className="flex-wrap gap-2">
         <Heading level="h2">Stock</Heading>
+        {places.length > 1 ? (
+          <Select
+            value={location}
+            onValueChange={(value) => {
+              setLocation(value)
+              pages.reset()
+            }}
+          >
+            <SelectTrigger aria-label="Location" className="w-48">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>All locations</SelectItem>
+              {places.map((place) => (
+                <SelectItem key={place.publicId} value={place.publicId}>
+                  {place.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        ) : null}
         <div className="ml-auto flex items-center gap-2">
           <Checkbox
             id="lowOnly"
@@ -84,12 +110,17 @@ export function StockLevelsPage() {
           />
           <Label htmlFor="lowOnly">Low stock only</Label>
         </div>
+        {can("stock:write") ? (
+          <Button size="small" variant="secondary" onClick={() => navigate({ to: "/stock/count" })}>
+            Count stock
+          </Button>
+        ) : null}
         <Input
           type="search"
           maxLength={100}
           size="small"
           value={q}
-          placeholder="Search SKU or product"
+          placeholder="Search SKU, barcode or product"
           aria-label="Search stock"
           className="w-64"
           onChange={(event) => {

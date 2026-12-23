@@ -38,6 +38,9 @@ const coreNavItems: NavItem[] = [
     children: [
       { to: "/collections", label: "Collections", permission: "products:read" },
       { to: "/stock", label: "Stock", permission: "stock:read" },
+      { to: "/stock/transfers", label: "Transfers", permission: "stock:read" },
+      { to: "/stock/purchases", label: "Purchase orders", permission: "stock:read" },
+      { to: "/stock/suppliers", label: "Suppliers", permission: "stock:read" },
       { to: "/gift-cards", label: "Gift cards", permission: "customers:read" },
       { to: "/reviews", label: "Reviews", permission: "reviews:moderate" },
     ],

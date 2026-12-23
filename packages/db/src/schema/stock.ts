@@ -72,7 +72,12 @@ export const stockLevels = sqliteTable(
       .references(() => stockLocations.id),
     onHand: integer("on_hand").notNull().default(0),
     reserved: integer("reserved").notNull().default(0),
+    // every unit held back from sale; `damaged` and `quality` below are parts of it
     safety: integer("safety").notNull().default(0),
+    damaged: integer("damaged").notNull().default(0),
+    quality: integer("quality").notNull().default(0),
+    // shelf or bin the variant sits on in this warehouse
+    bin: text("bin"),
     version: integer("version").notNull().default(0),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -126,6 +131,15 @@ export const stockMovements = sqliteTable(
     refType: text("ref_type", { enum: stockMovementRefTypes }),
     // internal id of the related table; no FK (polymorphic)
     refId: integer("ref_id"),
+    // the transfer or purchase order that moved the units; no FK, like `ref_id`
+    stockOrderId: integer("stock_order_id"),
+    // units moved into (+) or out of (-) the held back part
+    held: integer("held"),
+    // manual changes only: why, a free note and who did it
+    reason: text("reason"),
+    note: text("note"),
+    actorType: text("actor_type"),
+    actorId: integer("actor_id"),
     createdAt: createdAt(),
   },
   (t) => [
