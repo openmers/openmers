@@ -39,7 +39,7 @@ const review = (more: object = {}) => ({
   ...more,
 })
 const WRITE = ["apps:read", "apps:write"]
-const draftPage = (more: object = {}, permissions = WRITE) => {
+const draftPage = (more: object = {}, permissions = WRITE, routes: object = {}) => {
   const api = mockApi({
     "admin.me": me(permissions),
     "admin.storeApps.drafts.review": () => review(more),
@@ -53,6 +53,7 @@ const draftPage = (more: object = {}, permissions = WRITE) => {
     }),
     "admin.storeApps.list": () => ({ available: true, items: [app] }),
     "admin.apps.list": () => ({ items: [] }),
+    ...routes,
   })
   renderApp("/settings/apps/drafts/sad_1?embedded=1")
   return api
@@ -188,6 +189,24 @@ describe("the shop's own apps", () => {
       id: "sad_1",
       run: "run",
       input: [1],
+    })
+  })
+
+  it("runs a function on a copy and says what would change", async () => {
+    const step = { step: "run", ok: true, output: null, error: null, message: null, logs: [] }
+    const { callsTo } = draftPage({}, WRITE, {
+      "admin.storeApps.drafts.rehearse": () => ({
+        steps: [step],
+        changes: [{ action: "orders:write", entity: "ord_1", after: null }],
+        started: [{ what: "order.cancelled", times: 1 }],
+      }),
+    })
+    await userEvent.click(await screen.findByRole("button", { name: /on a copy/ }))
+    expect(await screen.findByText("orders:write ord_1")).toBeInTheDocument()
+    expect(screen.getByText(/order\.cancelled \(1\)/)).toBeInTheDocument()
+    expect(callsTo("admin.storeApps.drafts.rehearse")[0]?.input).toEqual({
+      id: "sad_1",
+      steps: [{ run: "run", input: null }],
     })
   })
 

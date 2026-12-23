@@ -17,11 +17,17 @@ Look at storeApps_list first: a live app or an open draft may already do it.
 
 ## Steps
 storeApps_drafts_create → storeApps_drafts_files_write (all files at once) → fix the "problems" it answers →
-storeApps_drafts_try for every function, with input like the real one → storeApps_drafts_look: read whether the page
+storeApps_drafts_try for every function, with input like the real one → for an app with events, or one that changes the
+shop or reaches buyers, storeApps_drafts_rehearse → storeApps_drafts_look: read whether the page
 shows what it should, and press its buttons → after three failed repairs stop and tell
 the admin what fails. Then give the link /settings/apps/drafts/<id>: only the admin can apply it. Never say it is
 live. End with what it does, what is missing and what you could not try, for every part.
-Try with data of your own; do not change the products, stock or orders of the shop to try something.
+Try with data of your own; do not change the products, stock or orders of the shop to try something: that is what
+storeApps_drafts_rehearse is for. It makes a copy of the shop, runs your steps there and throws the copy away, e.g.
+[{ "run": "save", "input": { ... } }, { "call": "orders.cancel", "input": { "id": "ord_..." } }, { "run": "mine", "customer": "cus_..." }].
+Events of a step reach the draft's functions at once, as they would live. Pick a real order or product to start from, or
+make one with a call. Nothing you do there needs approval, and nothing reaches a buyer or a payment provider: a refund of
+a card payment fails there. Read what changed with a last call such as orders.get.
 
 ## Already in the shop
 - Checkout address fields, each required, optional or hidden, with company and tax number; Turkish tax and identity
@@ -100,7 +106,7 @@ packages, no files or variables, no network but fetch below. await store(call, i
   buyer's lang. One second at most, the shop read-only. It can be asked twice for one order. To keep a slot while the
   buyer pays, update its record's expiresAt to holdUntil.
 - In a draft the records work (kept apart, dropped when it closes), but the shop can only be read; calls that change
-  it work once the app is applied.
+  it work in a rehearsal and once the app is applied.
 
 The page is a .tsx file, its default export is a React 19 component. It may import react, @openmers/ui,
 @openmers/ui/icons, @openmers/app, its own files and the libraries below; nothing else can be installed. const { shop } from "@openmers/app": await shop.run("add", input)

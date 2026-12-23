@@ -21,6 +21,7 @@ import {
 import { createEdgeCache, type EdgeCacheStorage } from "./platform/cloudflare/edgeCache"
 import { WAKE } from "./platform/cloudflare/queue"
 import { r2Storage } from "./platform/cloudflare/r2"
+import type { ObjectStorage } from "./platform/cloudflare/sqlStorage"
 import { emailFromEnv, workingEmail } from "./platform/email"
 import { smsFromEnv, smsWorks } from "./platform/sms"
 import type { ServedStorage } from "./platform/storageLinks"
@@ -52,7 +53,11 @@ export type ScheduledController = { scheduledTime: number; cron?: string }
 export type QueueBatch = { messages: readonly unknown[]; queue?: string }
 
 /** The fetch handler's third argument; only `waitUntil` is used here. */
-export type RequestContext = { waitUntil(promise: Promise<unknown>): void }
+export type RequestContext = {
+  waitUntil(promise: Promise<unknown>): void
+  /** Of the Durable Object that serves the request. */
+  storage?: Partial<ObjectStorage>
+}
 
 /** The Workers global Cache API shape this entry point reads (`caches.default`). */
 type CachesLike = { default?: EdgeCacheStorage }
@@ -110,6 +115,7 @@ function platformFor(
       edge,
       kek: config.OPENMERS_KEK,
       storage,
+      object: ctx?.storage?.sql && (ctx.storage as ObjectStorage),
       // Without a queue the job batch runs in this invocation, after the response.
       waitUntil: ctx && ((promise) => ctx.waitUntil(promise)),
       run: () => tick("queue", env, Date.now()),

@@ -174,26 +174,36 @@ export async function startD1(): Promise<D1TestRuntime> {
 
 /** Runs a bundled Worker in the Workers runtime on a fresh migrated D1 (`DB`) and a KV (`KV`). */
 export async function startWorkerScript(opts: {
-  scriptPath: string
-  bindings: Record<string, string>
+  /** The bundle: its path or its text. */
+  source: { scriptPath: string } | { script: string }
+  bindings?: Record<string, string>
+  /** Binding → class of a Durable Object with a database of its own. */
+  objects?: Record<string, string>
   /** Contents of an existing SQLite database to start from instead of an empty migrated one. */
   database?: Buffer
   /** Answers every request the Worker sends out. */
-  outbound: (request: Request) => Promise<Response>
+  outbound?: (request: Request) => Promise<Response>
 }) {
   const dir = mkdtempSync(join(tmpdir(), "openmers-worker-"))
   writeMigratedD1(dir, "shop", opts.database)
   const runtime = new Miniflare(
     convertV4MiniflareOptions({
       modules: true,
-      scriptPath: opts.scriptPath,
+      ...opts.source,
       compatibilityDate: "2026-12-01",
       compatibilityFlags: ["nodejs_compat"],
-      bindings: opts.bindings,
+      bindings: opts.bindings ?? {},
+      durableObjects: Object.fromEntries(
+        Object.entries(opts.objects ?? {}).map(([name, className]) => [
+          name,
+          { className, useSQLite: true },
+        ]),
+      ),
+      workerLoaders: { LOADER: {} },
       d1Databases: { DB: "shop" },
       kvNamespaces: ["KV"],
       resourcePersistencePath: dir,
-      outboundService: opts.outbound as never,
+      ...(opts.outbound && { outboundService: opts.outbound as never }),
     }),
   )
   return {

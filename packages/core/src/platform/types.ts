@@ -3,6 +3,7 @@ import type { AtomicResult, AtomicStatement } from "./atomic"
 import type {
   Cache,
   CodeRunner,
+  Copies,
   Enqueue,
   Entitlements,
   Images,
@@ -44,6 +45,8 @@ export type Platform = {
   images?: Images
   /** Runs the shop's own small apps; absent = those apps are off. */
   codeRunner?: CodeRunner
+  /** Throw-away copies of the database, for trying what changes the shop; absent = no such trials. */
+  copies?: Copies
   /** Reaches services outside the shop; absent = the agent and the small apps cannot. */
   outside?: Outside
 }

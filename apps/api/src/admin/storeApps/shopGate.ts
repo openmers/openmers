@@ -88,6 +88,8 @@ export function shopGate(input: {
   platform: Pick<Platform, "db" | "secrets" | "outside">
   /** For what reaches a buyer: the channel this runs in, and its clock. */
   shop: Parameters<typeof toBuyer>[1]
+  /** On a copy of the shop, where even a draft reaches the buyers of the copy. */
+  trial: boolean
   /** A draft being tried, or a checkout rule: the shop can be read, not changed. */
   readOnly: boolean
   routes: ReadonlyMap<string, AdminRouteMeta>
@@ -111,7 +113,7 @@ export function shopGate(input: {
     if (path === "fetch") return appFetch(platform, app, value)
     if (BUYER_CALLS.has(path)) {
       if (readOnly && app.draftId === 0) throw new Error(`${path}: a checkout rule only reads`)
-      return toBuyer(app, shop, path, value)
+      return toBuyer(input.trial ? { ...app, draftId: 0 } : app, shop, path, value)
     }
     const segments = path.split(".")
     if (segments[0] === "records" && segments.length === 2) {
@@ -123,7 +125,9 @@ export function shopGate(input: {
       throw new Error(`not allowed: ${path} needs "${route.access}" in app.json permissions`)
     }
     if (readOnly && route.agentTool.risk !== "read") {
-      throw new Error(`${path} changes the shop; a draft and a checkout rule can only read it`)
+      throw new Error(
+        `${path} changes the shop; a draft and a checkout rule can only read it; rehearse the draft instead`,
+      )
     }
     try {
       return await invoke(["admin", ...segments], value ?? {})

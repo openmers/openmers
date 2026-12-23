@@ -80,7 +80,7 @@ async function runStatement(
 }
 
 /** Numeric ids are internal and stay out of what an app sees. */
-const publicData = (payload: Record<string, unknown>) =>
+export const publicData = (payload: Record<string, unknown>) =>
   Object.fromEntries(
     Object.entries(payload).filter((entry): entry is [string, string] => {
       return typeof entry[1] === "string"

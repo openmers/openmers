@@ -1,6 +1,7 @@
 import {
   type Cache,
   type CodeRunner,
+  type Copies,
   createFixedWindow,
   createLru,
   type Enqueue,
@@ -38,6 +39,8 @@ export type NodePlatformOptions = {
   entitlements?: Entitlements
   /** Runs the shop's own small apps (`nodeCodeRunner`); absent = off. */
   codeRunner?: CodeRunner
+  /** Copies of the database for trials (`nodeCopies`); absent = off. */
+  copies?: Copies
   /** Reaches other services (`nodeOutside`); absent = off. */
   outside?: Outside
 }
@@ -130,6 +133,7 @@ export function createNodePlatform(opts: NodePlatformOptions): NodePlatform {
     entitlements: opts.entitlements ?? selfHostEntitlements,
     secrets: { kek: opts.kek },
     codeRunner: opts.codeRunner,
+    copies: opts.copies,
     outside: opts.outside,
     close: sqlite.close,
   }

@@ -33,6 +33,7 @@ import { draftProblems, pageOf } from "./compile"
 import examples from "./examples.json" with { type: "json" }
 import { appGuide } from "./guide"
 import { lookAt } from "./look"
+import { rehearse } from "./rehearse"
 import { runFunction } from "./runFunction"
 import { serviceProblems, serviceStates } from "./services"
 import { resultView, reviewView } from "./views"
@@ -49,6 +50,7 @@ const review = fromContract(shape.drafts.review)
 const getFile = fromContract(shape.drafts.files.get)
 const write = fromContract(shape.drafts.files.write)
 const tryOut = fromContract(shape.drafts.try)
+const rehearsal = fromContract(shape.drafts.rehearse)
 const look = fromContract(shape.drafts.look)
 const seen = fromContract(shape.drafts.seen)
 const rebase = fromContract(shape.drafts.rebase)
@@ -163,6 +165,11 @@ export const storeAppsRoutes = new Hono<RpcEnv>()
     const app = await openApp(c.var.rpc, { draft: id })
     const call = { name, input, customer: customer ? { id: customer } : null }
     return c.json(resultView(await runFunction(c.var.rpc, app, call)), 200)
+  })
+  .post("/drafts/rehearse", rehearsal.guard, rehearsal.input, async (c) => {
+    const { id, steps } = c.req.valid("json")
+    const app = await openApp(c.var.rpc, { draft: id })
+    return c.json(await rehearse(c.var.rpc, app, steps), 200)
   })
   .post("/drafts/look", look.guard, look.input, async (c) => {
     assertGlobalAppsWrite(c.var.rpc)

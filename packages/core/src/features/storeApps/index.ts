@@ -46,6 +46,7 @@ export { readSeen, reportSeen } from "./seen"
 export { listStorefrontApps } from "./storefront"
 export { type StorefrontApp, storefrontFile } from "./storefrontManifest"
 export {
+  publicData,
   queueEventRuns,
   queueScheduledRuns,
   STORE_APP_CHECK,

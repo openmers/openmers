@@ -114,7 +114,11 @@ const CUSTOMER_AREAS = new Set([
 ])
 
 /** What an app answered or showed may hold customers' contacts as well. */
-const APP_OUTPUT = new Set(["storeApps_drafts_try", "storeApps_drafts_look"])
+const APP_OUTPUT = new Set([
+  "storeApps_drafts_try",
+  "storeApps_drafts_rehearse",
+  "storeApps_drafts_look",
+])
 
 /**
  * One record is shown whole: updates replace the full set of translations, menu items or template text, so

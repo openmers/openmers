@@ -19,6 +19,11 @@ describe("agent room", () => {
       const answer = await (await roomFor(request, rooms))?.fetch(request)
       expect(await answer?.text()).toBe(`ags_1 ${body}`)
     }
+    // a trial fills its object's database, so it never meets a chat there
+    const trial = post("storeApps/drafts/rehearse", JSON.stringify({ id: "ags_1", steps: [] }))
+    expect(await (await (await roomFor(trial, rooms))?.fetch(trial))?.text()).toMatch(
+      /^trial:ags_1 /,
+    )
     expect(await roomFor(post("agent/sessions/get", body), rooms)).toBeNull()
     expect(await roomFor(post("agent/send", "not json"), rooms)).toBeNull()
     expect(await roomFor(post("agent/send", "", "GET"), rooms)).toBeNull()

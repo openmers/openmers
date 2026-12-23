@@ -128,7 +128,7 @@ export async function startWorker(
 ): Promise<RunningShop> {
   bundle("build:worker")
   const worker = await startWorkerScript({
-    scriptPath: join(API, "dist/worker.js"),
+    source: { scriptPath: join(API, "dist/worker.js") },
     bindings: { ...settings, OPENMERS_PUBLIC_URL: "http://shop.test" },
     database: database ? readFileSync(database) : undefined,
     outbound: (request) => outside.answer(request),

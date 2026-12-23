@@ -29,6 +29,7 @@ import { workingEmail } from "./platform/email"
 import { emailFromProcessEnv, readEnv } from "./platform/env"
 import { createNodePlatform } from "./platform/node"
 import { nodeCodeRunner } from "./platform/node/codeRunner"
+import { nodeCopies } from "./platform/node/copies"
 import { applyPendingMigrations, listMigrationFiles } from "./platform/node/migrate"
 import { nodeOutside } from "./platform/node/outside"
 import { createPinnedWebhookFetch } from "./platform/node/pinnedFetch"
@@ -75,6 +76,7 @@ const platform = createNodePlatform({
   kek: env.OPENMERS_KEK,
   storage,
   codeRunner,
+  copies: nodeCopies(sqlite.write),
   outside: nodeOutside(),
 })
 

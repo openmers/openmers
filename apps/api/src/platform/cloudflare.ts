@@ -11,6 +11,7 @@ import type {
   WaitUntil,
 } from "./cloudflare/bindings"
 import { type WorkerLoaderBinding, workerCodeRunner } from "./cloudflare/codeRunner"
+import { objectCopies } from "./cloudflare/copies"
 import { createD1 } from "./cloudflare/d1"
 import type { EdgeCacheStorage } from "./cloudflare/edgeCache"
 import { createKvCache } from "./cloudflare/kv-cache"
@@ -19,6 +20,7 @@ import { purgeTags } from "./cloudflare/purge"
 import { createPurgeLater, type HeldPurges } from "./cloudflare/purgeLater"
 import { createEnqueue, watchOutbox } from "./cloudflare/queue"
 import { createRateLimit } from "./cloudflare/rate-limit"
+import type { ObjectStorage } from "./cloudflare/sqlStorage"
 
 /** The subset of the Worker environment this adapter reads; unbound optional services degrade. */
 export type CloudflareEnv = {
@@ -51,6 +53,8 @@ export type CloudflarePlatformOptions = {
   run?: () => Promise<void>
   /** R2 (`r2Storage(env.MEDIA)`) or another driver; without one every storage call fails loudly. */
   storage?: Storage
+  /** Of the Durable Object that serves this request; copies of the shop for trials live there. */
+  object?: ObjectStorage
   /** Local Cache API handle for URL-shaped purge tags. */
   edge?: EdgeCacheStorage
   /** Without a KEK the vault is dormant (item 11). */
@@ -148,6 +152,7 @@ export function createCloudflarePlatform(
       fetch: async (url, init) => readOutside(await fetch(url, init)),
     },
     codeRunner: env.LOADER && workerCodeRunner(env.LOADER),
+    copies: opts.object && objectCopies(env.DB, opts.object),
     collectBookmark: d1.collectBookmark,
     queuedJobs,
   }

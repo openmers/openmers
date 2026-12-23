@@ -1,10 +1,13 @@
+import type { ObjectStorage } from "../platform/cloudflare/sqlStorage"
+
 /**
  * The admin chat on Workers. A turn takes minutes and streams to other requests of the browser, but a
  * Worker request ends seconds after its response and shares no memory with the next one. So every
  * request that starts or follows a turn goes to one Durable Object per chat session, which serves it
  * with the same app as the Worker: the loop and its in-process event bus then work as they do on Node.
  *
- * The object stores nothing (messages are in the database). Its alarm only holds the instance in
+ * The object keeps nothing (messages are in the database); during a trial of an app draft its own database
+ * holds a copy of the shop. Its alarm only holds the instance in
  * memory while a turn runs and nobody watches, up to the runtime's 15 minutes.
  */
 type RoomStub = { fetch(request: Request): Promise<Response> }
@@ -13,7 +16,7 @@ type RoomStub = { fetch(request: Request): Promise<Response> }
 export type RoomNamespace = { idFromName(name: string): unknown; get(id: unknown): RoomStub }
 
 export type RoomState = {
-  storage: { setAlarm(time: number): Promise<void> }
+  storage: { setAlarm(time: number): Promise<void> } & Partial<ObjectStorage>
   waitUntil(promise: Promise<unknown>): void
 }
 
@@ -28,18 +31,23 @@ type Serve<Env> = (
 ) => Promise<Response>
 
 const ROOM_PATH = /^\/rpc\/admin\/agent\/(?:send|approve|events)$/
+/** Needs a database of its own for the trial copy of the shop (`platform/cloudflare/copies.ts`). */
+const TRIAL_PATH = "/rpc/admin/storeApps/drafts/rehearse"
 
 /** The object that must answer this request, or `null` for one the Worker answers itself. */
 export async function roomFor(request: Request, rooms?: RoomNamespace): Promise<RoomStub | null> {
-  if (!rooms || request.method !== "POST" || !ROOM_PATH.test(new URL(request.url).pathname)) {
-    return null
-  }
+  if (!rooms || request.method !== "POST") return null
+  const { pathname } = new URL(request.url)
+  const trial = pathname === TRIAL_PATH
+  if (!trial && !ROOM_PATH.test(pathname)) return null
   const body = (await request
     .clone()
     .json()
-    .catch(() => null)) as { sessionId?: unknown } | null
+    .catch(() => null)) as { sessionId?: unknown; id?: unknown } | null
   // without an id the app answers with its own validation error
-  return typeof body?.sessionId === "string" ? rooms.get(rooms.idFromName(body.sessionId)) : null
+  const name = trial ? body?.id : body?.sessionId
+  if (typeof name !== "string") return null
+  return rooms.get(rooms.idFromName(trial ? `trial:${name}` : name))
 }
 
 export function agentRoom<Env>(serve: Serve<Env>) {

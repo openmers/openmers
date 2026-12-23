@@ -1,6 +1,7 @@
 import {
   type AdminActor,
   type CodeResult,
+  type Platform,
   resolvePermissions,
   type StoreAppCode,
   StoreAppError,
@@ -38,6 +39,8 @@ export async function runFunction(
     readOnly?: boolean
     /** The signed-in customer a visitor's run is for. */
     customer?: { id: string } | null
+    /** `context` is a copy of the shop that may be changed; `services` still knows the saved keys. */
+    trial?: { services: Platform }
   },
 ): Promise<CodeResult> {
   const { codeRunner } = context.platform
@@ -62,9 +65,10 @@ export async function runFunction(
         draftId: app.draftId,
       },
       app,
-      platform: context.platform,
+      platform: call.trial?.services ?? context.platform,
+      trial: call.trial !== undefined,
       shop: { platform: context.platform, now: context.now, channel: context.ctx.channel },
-      readOnly: call.readOnly === true || app.draftId !== 0,
+      readOnly: call.readOnly === true || (app.draftId !== 0 && !call.trial),
       person: call.unattended ? null : { id: context.admin.publicId, name: context.admin.name },
       customer: call.customer ?? null,
       routes: rpcAdminRoutes,
