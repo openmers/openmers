@@ -20,6 +20,33 @@ export const notUsed: SQL = sql`NOT EXISTS (SELECT 1 FROM "product_assets" WHERE
       AND s."scope" IN ('global', 'channel')
       AND json_extract(s."value", '$') = "media"."public_id")`
 
+/** Path of the file without its ending, so an address of a smaller size is found too. */
+const stem = sql`substr("media"."key", 1, instr("media"."key" || '.', '.') - 1)`
+
+/**
+ * No live text, e-mail template or record of a shop's own app shows the file; its address stands inside
+ * the text there. Only for library items: customer uploads never appear in such texts.
+ */
+const notInTexts: SQL = sql.join(
+  [
+    ...[
+      ["page", "body_md"],
+      ["post", "body_md"],
+      ["post", "excerpt"],
+      ["product", "description"],
+      ["collection", "description"],
+    ].map(([kind, column]) => {
+      const owner = sql.identifier(`${kind}_id`)
+      return sql`NOT EXISTS (SELECT 1 FROM ${sql.identifier(`${kind}_translations`)} t
+        JOIN ${sql.identifier(`${kind}s`)} o ON o."id" = t.${owner} AND o."deleted_at" IS NULL
+        WHERE instr(t.${sql.identifier(String(column))}, ${stem}) > 0)`
+    }),
+    sql`NOT EXISTS (SELECT 1 FROM "notification_templates" t WHERE instr(t."body", ${stem}) > 0)`,
+    sql`NOT EXISTS (SELECT 1 FROM "store_app_records" t WHERE instr(t."data", ${stem}) > 0)`,
+  ],
+  sql` AND `,
+)
+
 /** Channel links of the media rows matching `where`; runs right before the matching row delete. */
 export function unlinkChannels(where: SQL) {
   return sqlStatement(sql`DELETE FROM "media_channels"
@@ -69,7 +96,8 @@ export async function deleteMedia(
   const row = rows[0]
   if (!row) throw new MediaError("NOT_FOUND", "media not found")
   // the item leaves the library entirely (every channel), like a product delete
-  const where = sql`"public_id" = ${input.id} AND "owner_kind" IS NULL AND ${notUsed}`
+  const where = sql`"public_id" = ${input.id} AND "owner_kind" IS NULL AND ${notUsed}
+    AND ${notInTexts}`
   // The audit row runs first, under the delete's own condition, so it exists only if the delete does.
   const auditRows = audit
     ? [

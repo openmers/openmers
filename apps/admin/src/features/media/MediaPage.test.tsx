@@ -76,7 +76,7 @@ describe("MediaPage", () => {
     renderApp("/media?embedded=1")
     await user.click(await screen.findByRole("button", { name: "Delete med_img" }))
     await user.click(await screen.findByRole("button", { name: "Delete" }))
-    expect(await screen.findByText(/still used by a product/)).toBeInTheDocument()
+    expect(await screen.findByText(/This file is still used/)).toBeInTheDocument()
   })
 
   it("filters by type and uploads an image to the public bucket", async () => {

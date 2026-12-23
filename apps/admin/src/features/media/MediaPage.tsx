@@ -28,7 +28,7 @@ import { MediaToolbar } from "./MediaToolbar"
 const PAGE_SIZE = 20
 // The API answers IN_USE as CONFLICT; on delete that always means something still references it.
 const IN_USE =
-  "This file is still used by a product, digital file, fulfillment, poster or channel logo."
+  "This file is still used: by a product, a digital file, a fulfillment, a poster, the logo, an app, or in the text of a page, post, product, collection or e-mail."
 
 type Row = {
   id: string

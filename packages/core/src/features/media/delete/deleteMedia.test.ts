@@ -63,4 +63,27 @@ describeOnTargets("media delete usage", (getDb) => {
       db.prepare("SELECT count(*) FROM media WHERE public_id = 'med_logo'").pluck().get(),
     ).toBe(0)
   })
+
+  it("refuses while a live text shows the image, at any size, and allows it once the text is gone", async () => {
+    const db = getDb()
+    const a = channel(db, "texts")
+    seedMedia(db, "med_shown", a)
+    seedMedia(db, "med_other", a)
+    const ctx = { platform: sqlitePlatform(db), now: NOW, channel: { id: a } }
+    const page = db
+      .prepare(
+        "INSERT INTO pages (public_id, status, version, created_at, updated_at) VALUES ('pg_1', 'draft', 0, ?, ?)",
+      )
+      .run(NOW, NOW).lastInsertRowid
+    db.prepare(
+      `INSERT INTO page_translations (page_id, lang, title, slug, body_md, created_at, updated_at)
+       VALUES (?, 'en', 'P', 'p', '<img src="https://x.test/storage/public/media/med_shown_640.webp">', ?, ?)`,
+    ).run(page, NOW, NOW)
+
+    await expect(deleteMedia(ctx, { id: "med_shown" })).rejects.toMatchObject({ code: "IN_USE" })
+    await deleteMedia(ctx, { id: "med_other" })
+    db.prepare("UPDATE pages SET deleted_at = ?").run(NOW)
+    await deleteMedia(ctx, { id: "med_shown" })
+    expect(db.prepare("SELECT count(*) FROM media").pluck().get()).toBe(0)
+  })
 })
