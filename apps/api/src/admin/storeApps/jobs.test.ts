@@ -1,4 +1,11 @@
-import { applyDraft, createDraft, editDraft, enqueueStatement, runOutboxOnce } from "@openmers/core"
+import {
+  applyDraft,
+  createDraft,
+  editDraft,
+  enqueueStatement,
+  runOutboxOnce,
+  setStoreAppEnabled,
+} from "@openmers/core"
 import { afterAll, afterEach, describe, expect, it } from "vitest"
 import { closeAll, harness, NOW } from "../agent/__testing__/harness"
 import { testCodeRunner } from "./__testing__/codeRunner"
@@ -59,6 +66,57 @@ describe("runs of small apps from the outbox", () => {
     sqlite.write.prepare("UPDATE store_apps SET enabled = 0").run()
     await work(NOW + 3_600_000)
     expect(jobs()).toMatchObject([{ status: "sent" }])
+  })
+
+  const health = (sqlite: Awaited<ReturnType<typeof setup>>["sqlite"]) =>
+    sqlite.write.prepare("SELECT failures, last_error, alerted_at FROM store_apps").get()
+  const alerts = (sqlite: Awaited<ReturnType<typeof setup>>["sqlite"]) =>
+    sqlite.write
+      .prepare("SELECT count(*) FROM outbox WHERE event = 'storeApp.failing'")
+      .pluck()
+      .get()
+
+  it("tells the owners after two failures, stops after ten and starts over when resumed", async () => {
+    const { platform, sqlite, work, place, jobs } = await setup(`throw new Error("no paper")`, {
+      events,
+    })
+    await place()
+    await work()
+    expect(health(sqlite)).toEqual({ failures: 1, last_error: "run: no paper", alerted_at: null })
+    await work(NOW + 3_600_000)
+    expect(health(sqlite)).toMatchObject({ failures: 2, alerted_at: expect.any(Number) })
+    await work(NOW + 2 * 3_600_000)
+    expect(alerts(sqlite)).toBe(1)
+
+    sqlite.write.prepare("UPDATE store_apps SET failures = 10").run()
+    const before = jobs().length
+    await place()
+    await work()
+    expect(jobs()).toHaveLength(before)
+    const ctx = { platform, now: NOW, actor: { type: "system" as const } }
+    await setStoreAppEnabled(ctx, { key: "log", enabled: true })
+    await place()
+    await work()
+    expect(jobs()).toHaveLength(before + 1)
+  })
+
+  it("checks every live app once a day and forgets a failure that passed", async () => {
+    const body = `if (!(await store("records.get", { type: "seen", key: "up" }))) throw new Error("the service changed")`
+    const { platform, sqlite, work, jobs } = await setup(body, { health: "run" })
+    // 05:17 in the shop's time zone (UTC)
+    const early = Date.UTC(2023, 10, 15, 5, 17)
+    await storeAppClock(platform, early)
+    await storeAppClock(platform, early + 60_000)
+    await work(early)
+    expect(jobs()).toEqual([{ status: "failed", last_error: "log: run: the service changed" }])
+    sqlite.write
+      .prepare(
+        `INSERT INTO store_app_records (app_id, draft_id, type, key, data, created_at, updated_at)
+         VALUES (1, 0, 'seen', 'up', '1', 0, 0)`,
+      )
+      .run()
+    await work(early + 3_600_000)
+    expect(health(sqlite)).toEqual({ failures: 0, last_error: null, alerted_at: null })
   })
 
   it("stops when the person who applied it is gone", async () => {

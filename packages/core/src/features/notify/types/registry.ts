@@ -28,6 +28,7 @@ import { returnApprovedType } from "./return_approved"
 import { returnRejectedType } from "./return_rejected"
 import { returnRequestedAdminType } from "./return_requested_admin"
 import { reviewPendingAdminType } from "./review_pending_admin"
+import { storeAppFailingAdminType } from "./store_app_failing_admin"
 import { transferWaitingAdminType } from "./transfer_waiting_admin"
 import { verificationEmailType } from "./verification_email"
 
@@ -70,6 +71,7 @@ export const NOTIFICATION_TYPES = {
   verification_email: verificationEmailType,
   refund_settled: refundSettledType,
   refund_failed_admin: refundFailedAdminType,
+  store_app_failing_admin: storeAppFailingAdminType,
   export_ready: exportReadyType,
   admin_invite: adminInviteType,
   admin_password_reset: adminPasswordResetType,

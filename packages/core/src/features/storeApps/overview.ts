@@ -2,6 +2,7 @@ import { storeAppDrafts, storeApps, storeAppVersions } from "@openmers/db"
 import { and, asc, desc, eq, sql } from "drizzle-orm"
 import { affected, type Platform } from "../../platform"
 import { auditStatement } from "../audit"
+import { healthOf, type StoreAppHealth } from "./health"
 import type { StoreAppManifest } from "./manifest"
 import { type StoreAppCtx, StoreAppError } from "./types"
 
@@ -13,13 +14,21 @@ export type StoreAppSummary = {
   description: string
   permissions: string[]
   hasPage: boolean
+  health: StoreAppHealth
   drafts: { id: string; updatedAt: number }[]
 }
 
 /** Every app that is live or being drafted, oldest first. */
-export async function listStoreApps(p: Pick<Platform, "db">): Promise<StoreAppSummary[]> {
+export async function listStoreApps(
+  p: Pick<Platform, "db">,
+  now: number,
+): Promise<StoreAppSummary[]> {
   const rows = await p.db
-    .select({ app: storeApps, manifest: storeAppVersions.manifest })
+    .select({
+      app: storeApps,
+      manifest: storeAppVersions.manifest,
+      since: storeAppVersions.createdAt,
+    })
     .from(storeApps)
     .leftJoin(
       storeAppVersions,
@@ -40,7 +49,7 @@ export async function listStoreApps(p: Pick<Platform, "db">): Promise<StoreAppSu
     .orderBy(desc(storeAppDrafts.updatedAt))
   return (
     rows
-      .map(({ app, manifest }) => {
+      .map(({ app, manifest, since }) => {
         const live = manifest as StoreAppManifest | null
         return {
           key: app.key,
@@ -50,6 +59,7 @@ export async function listStoreApps(p: Pick<Platform, "db">): Promise<StoreAppSu
           description: live?.description ?? "",
           permissions: live?.permissions ?? [],
           hasPage: live?.page !== undefined,
+          health: healthOf(app, live && since !== null ? { manifest: live, since } : null, now),
           drafts: drafts
             .filter((draft) => draft.appId === app.id)
             .map(({ id, updatedAt }) => ({ id, updatedAt })),
@@ -82,7 +92,12 @@ export async function setStoreAppEnabled(
   const result = await ctx.platform.atomic([
     db
       .update(storeApps)
-      .set({ enabled: input.enabled, updatedAt: ctx.now })
+      .set({
+        enabled: input.enabled,
+        updatedAt: ctx.now,
+        // a person looked at it: what stopped it gets another chance
+        ...(input.enabled ? { failures: 0, lastError: null, alertedAt: null } : {}),
+      })
       .where(eq(storeApps.key, input.key))
       .toSQL(),
     auditStatement(

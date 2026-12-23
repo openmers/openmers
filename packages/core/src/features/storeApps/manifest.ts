@@ -62,6 +62,8 @@ const manifestSchema = z.strictObject({
     .max(10)
     .default([]),
   checkout: checkoutSchema.optional(),
+  /** Function of the daily check: it reads, and throws when something it needs has changed. */
+  health: slug.optional(),
   /** Outside services its functions talk to, and the saved key each one needs. */
   services: z
     .array(
@@ -96,9 +98,10 @@ export function parseManifest(text: string, files: readonly string[]): StoreAppM
   if (page && !files.includes(page)) {
     throw new StoreAppError("INVALID_INPUT", `page: no file ${page}`)
   }
-  const { events, schedules, checkout } = parsed.data
+  const { events, schedules, checkout, health } = parsed.data
   const runs = [...events, ...schedules].map(({ run }) => run)
-  for (const run of checkout?.rule ? [...runs, checkout.rule] : runs) {
+  for (const run of [...runs, checkout?.rule, health]) {
+    if (run === undefined) continue
     if (!Object.hasOwn(parsed.data.functions, run)) {
       throw new StoreAppError("INVALID_INPUT", `${MANIFEST_FILE}: no function ${run}`)
     }

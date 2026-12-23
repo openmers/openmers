@@ -29,6 +29,7 @@ import { returnApprovedHandler } from "./returnApproved"
 import { returnRejectedHandler } from "./returnRejected"
 import { createReturnRequestedAdminHandler } from "./returnRequestedAdmin"
 import { createReviewPendingAdminHandler } from "./reviewPendingAdmin"
+import { createStoreAppFailingAdminHandler } from "./storeAppFailingAdmin"
 import { createTransferWaitingAdminHandler, TRANSFER_WAITING_EVENT } from "./transferWaitingAdmin"
 
 /** Customer e-mail first, then the admin fan-out; both are idempotent on their deterministic ids. */
@@ -67,6 +68,7 @@ export function createNotifyHandlers(options: DeliveryOptions & SmsOptions = {})
     "return.rejected": returnRejectedHandler,
     "refund.settled": refundSettledHandler,
     "refund.failed": createRefundFailedAdminHandler(urls),
+    "storeApp.failing": createStoreAppFailingAdminHandler(urls),
     "review.pending": createReviewPendingAdminHandler(urls),
     "stock.low": createLowStockAdminHandler(urls),
     "blog.comment.pending": createBlogCommentAdminHandler(urls),

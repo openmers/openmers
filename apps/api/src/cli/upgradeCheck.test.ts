@@ -1,6 +1,9 @@
-import type { CompatibilityInput } from "@openmers/core"
-import { describe, expect, it, vi } from "vitest"
-import { main, parseUpgradeCheckArgs, runUpgradeCheck } from "./upgradeCheck"
+import { applyDraft, type CompatibilityInput, createDraft, editDraft } from "@openmers/core"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { closeAll, harness, NOW } from "../admin/agent/__testing__/harness"
+import { main, parseUpgradeCheckArgs, runStoreAppsCheck, runUpgradeCheck } from "./upgradeCheck"
+
+afterEach(closeAll)
 
 const compatible: CompatibilityInput = {
   coreVersion: "1.4.2",
@@ -44,6 +47,24 @@ describe("runUpgradeCheck", () => {
     expect(error).toHaveBeenCalledTimes(2)
     expect(error).toHaveBeenCalledWith(expect.stringContaining("node 18.0.0"))
     expect(error).toHaveBeenCalledWith(expect.stringContaining("app reviews"))
+  })
+})
+
+describe("the shop's own apps", () => {
+  it("names a call this version does not have, without needing the newest database", async () => {
+    const { platform, sqlite } = await harness()
+    const ctx = { platform, now: NOW, actor: { type: "admin" as const, id: 1 } }
+    const { publicId } = await createDraft(ctx, { key: "old" })
+    const manifest = { name: "Old", functions: { run: { file: "run.js" } } }
+    const files = {
+      "app.json": JSON.stringify(manifest),
+      "run.js": `export default (input, { store }) => store("orders.gone", {})`,
+    }
+    await applyDraft(ctx, { publicId, ...(await editDraft(ctx, { publicId, files })) })
+    sqlite.write.exec("ALTER TABLE store_apps DROP COLUMN failures")
+    const error = vi.fn()
+    expect(await runStoreAppsCheck(platform.db, vi.fn(), error)).toBe(1)
+    expect(error).toHaveBeenCalledWith("app old: run.js: the shop has no call orders.gone")
   })
 })
 

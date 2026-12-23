@@ -15,6 +15,7 @@ import { rpc } from "../../lib/api"
 import { formatDate } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
 import { permissionsLabel, serverErrorMessage } from "../apps/appsForm"
+import { AppHealth } from "./AppHealth"
 import { VersionHistory } from "./VersionHistory"
 
 type StoreApp = Awaited<ReturnType<typeof rpc.admin.storeApps.list>>["items"][number]
@@ -63,6 +64,7 @@ function AppRow({ app }: { app: StoreApp }) {
             May use: {permissionsLabel(app.permissions)}
           </Text>
         ) : null}
+        <AppHealth app={app} />
         {app.drafts.map((draft) => (
           <Link
             key={draft.id}
@@ -91,11 +93,10 @@ function AppRow({ app }: { app: StoreApp }) {
 
 function AppStatus({ app }: { app: StoreApp }) {
   if (app.currentVersion === null) return <StatusBadge color="grey">Draft</StatusBadge>
-  return app.enabled ? (
-    <StatusBadge color="green">Live</StatusBadge>
-  ) : (
-    <StatusBadge color="orange">Paused</StatusBadge>
-  )
+  if (!app.enabled) return <StatusBadge color="orange">Paused</StatusBadge>
+  if (app.health.state === "failing") return <StatusBadge color="red">Failing</StatusBadge>
+  if (app.health.state === "stopped") return <StatusBadge color="red">Stopped</StatusBadge>
+  return <StatusBadge color="green">Live</StatusBadge>
 }
 
 function PauseApp({ app }: { app: StoreApp }) {

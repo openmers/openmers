@@ -75,7 +75,7 @@ export const AGENT_TOOL_NAMES: readonly string[] = `
   serviceKeys_list serviceKeys_remove serviceKeys_request
   stock_levels_get stock_levels_importCsv stock_levels_list stock_locations_create
   stock_locations_list stock_locations_rename stock_settings_get stock_settings_update
-  store_settings_get store_settings_update storeApps_drafts_create
+  store_settings_get store_settings_update storeApps_check storeApps_drafts_create
   storeApps_drafts_files_get storeApps_drafts_files_write storeApps_drafts_look storeApps_drafts_rebase
   storeApps_drafts_review storeApps_drafts_try storeApps_guide_get storeApps_list storeApps_setEnabled
   storeApps_versions system_status tax_categories_list

@@ -4,9 +4,12 @@ import {
   type JobHandlers,
   loadChannels,
   loadLiveCode,
+  noteFailedRun,
+  noteGoodRun,
   type Platform,
   queueEventRuns,
   queueScheduledRuns,
+  STORE_APP_CHECK,
   STORE_APP_EVENTS,
   STORE_APP_RUN,
   StoreAppError,
@@ -14,6 +17,7 @@ import {
 } from "@openmers/core"
 import type { CommerceConfigSource } from "../../commerce/config"
 import { backgroundAdminContext } from "../../rpc/background"
+import { checkApp } from "./check"
 import { runFunction } from "./runFunction"
 
 const mainChannel = async (platform: Platform) => (await loadChannels(platform))[0]
@@ -42,7 +46,8 @@ const runQueued =
       if (error instanceof StoreAppError && error.code === "NOT_FOUND") return null
       throw error
     })
-    if (!app || !Object.hasOwn(app.manifest.functions, run)) return
+    if (!app) return
+    if (run !== STORE_APP_CHECK && !Object.hasOwn(app.manifest.functions, run)) return
     const context =
       app.appliedByAdminId === null
         ? null
@@ -55,8 +60,18 @@ const runQueued =
     if (!context) {
       throw new Error(`${key}: who applied this app has no access any more; apply it again`)
     }
+    if (run === STORE_APP_CHECK) {
+      const [problem] = await checkApp(context, app)
+      // once more in a minute, as a single failure may pass; then not before tomorrow
+      if (problem && job.attempts === 0) throw new Error(`${key}: ${problem}`)
+      return
+    }
     const result = await runFunction(context, app, { name: run, input, unattended: true })
-    if (!result.ok) throw new Error(`${key}/${run}: ${result.message}`)
+    if (!result.ok) {
+      await noteFailedRun(platform, { key, error: `${run}: ${result.message}`, channelId }, now)
+      throw new Error(`${key}/${run}: ${result.message}`)
+    }
+    await noteGoodRun(platform, { key, kind: "run" }, now)
   }
 
 /** Outbox side of the shop's own small apps: events queue runs, and runs are executed. */

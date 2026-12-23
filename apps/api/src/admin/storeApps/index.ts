@@ -10,6 +10,7 @@ import {
   loadDraft,
   loadDraftCode,
   loadLiveCode,
+  noteGoodRun,
   type Platform,
   readFiles,
   rebaseDraft,
@@ -26,6 +27,7 @@ import { fromContract } from "../../rpc/adminRoute"
 import type { ApiContext } from "../../rpc/base"
 import type { RpcEnv } from "../../rpc/context"
 import { assertGlobalAppsWrite } from "../apps/globalWrite"
+import { checkApp } from "./check"
 import { draftProblems, pageOf } from "./compile"
 import { appGuide } from "./guide"
 import { lookAt } from "./look"
@@ -38,6 +40,7 @@ const list = fromContract(shape.list)
 const guide = fromContract(shape.guide.get)
 const menu = fromContract(shape.menu)
 const versions = fromContract(shape.versions)
+const check = fromContract(shape.check)
 const setEnabled = fromContract(shape.setEnabled)
 const create = fromContract(shape.drafts.create)
 const review = fromContract(shape.drafts.review)
@@ -54,7 +57,7 @@ const run = fromContract(shape.run)
 
 /** Everything that keeps a draft from going live. */
 const problemsOf = async (platform: Pick<Platform, "db">, draft: DraftReview) => [
-  ...draftProblems(draft),
+  ...draftProblems(draft, rpcAdminRoutes),
   ...(await serviceProblems(platform, draft.manifest)),
 ]
 
@@ -95,7 +98,7 @@ async function openApp(
 export const storeAppsRoutes = new Hono<RpcEnv>()
   .post("/list", list.guard, list.input, async (c) => {
     const { platform } = c.var.rpc
-    const items = await listStoreApps(platform)
+    const items = await listStoreApps(platform, c.var.rpc.now)
     return c.json({ available: platform.codeRunner !== undefined, items }, 200)
   })
   .post("/guide/get", guide.guard, guide.input, (c) =>
@@ -103,7 +106,7 @@ export const storeAppsRoutes = new Hono<RpcEnv>()
   )
   .post("/menu", menu.guard, menu.input, async (c) => {
     const { platform, admin } = c.var.rpc
-    const apps = platform.codeRunner ? await listStoreApps(platform) : []
+    const apps = platform.codeRunner ? await listStoreApps(platform, c.var.rpc.now) : []
     const items = apps
       .filter((app) => app.currentVersion !== null && app.enabled && app.hasPage)
       .filter((app) => app.permissions.every((p) => admin?.permissions.has(p)))
@@ -112,6 +115,11 @@ export const storeAppsRoutes = new Hono<RpcEnv>()
   .post("/versions", versions.guard, versions.input, async (c) => {
     const rows = await listStoreAppVersions(c.var.rpc.platform, c.req.valid("json").key)
     return c.json({ items: rows.map(({ number, createdAt }) => ({ number, createdAt })) }, 200)
+  })
+  .post("/check", check.guard, check.input, async (c) => {
+    writeCtx(c.var.rpc)
+    const app = await loadLiveCode(c.var.rpc.platform, c.req.valid("json").key)
+    return c.json({ problems: await checkApp(c.var.rpc, app) }, 200)
   })
   .post("/setEnabled", setEnabled.guard, setEnabled.input, async (c) => {
     await setStoreAppEnabled(writeCtx(c.var.rpc), c.req.valid("json"))
@@ -184,5 +192,11 @@ export const storeAppsRoutes = new Hono<RpcEnv>()
   .post("/run", run.guard, run.input, async (c) => {
     const { target, run: name, input } = c.req.valid("json")
     const app = await openApp(c.var.rpc, target)
-    return c.json(resultView(await runFunction(c.var.rpc, app, { name, input })), 200)
+    const result = await runFunction(c.var.rpc, app, { name, input })
+    // the person at the page sees a failure; only the use is worth noting
+    if (result.ok && "key" in target) {
+      const { platform, now } = c.var.rpc
+      await noteGoodRun(platform, { key: target.key, kind: "run" }, now)
+    }
+    return c.json(resultView(result), 200)
   })

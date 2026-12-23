@@ -6,6 +6,8 @@ import {
   type CheckoutApp,
   listCheckoutApps,
   loadLiveCode,
+  noteFailedRun,
+  noteGoodRun,
   readCheckoutAnswers,
 } from "@openmers/core"
 import { z } from "zod"
@@ -98,16 +100,28 @@ export async function passAppRules(
   const checks = apps.map(async (app) => {
     if (app.rule === null) return
     const own = answers.filter((answer) => answer.app === app.key)
-    const answer = await ask(context, { ...app, rule: app.rule }, orderView(ctx.lang, order, own))
-    if (!answer) return
-    const field = app.fields.some(({ key }) => key === answer.field) ? answer.field : undefined
-    throw refuse(field ? `${app.key}.${field}` : null, answer.message)
+    const verdictOf = await ask(
+      context,
+      { ...app, rule: app.rule },
+      orderView(ctx.lang, order, own),
+    )
+    await noteGoodRun(context.platform, { key: app.key, kind: "run" }, ctx.now)
+    if (!verdictOf) return
+    const field = app.fields.some(({ key }) => key === verdictOf.field)
+      ? verdictOf.field
+      : undefined
+    throw refuse(field ? `${app.key}.${field}` : null, verdictOf.message)
   })
   const settled = await Promise.allSettled(checks)
   for (const [index, result] of settled.entries()) {
     if (result.status === "fulfilled") continue
     if (result.reason instanceof RpcError) throw result.reason
     const app = apps[index]
+    if (app) {
+      const error = `${app.rule}: ${result.reason instanceof Error ? result.reason.message : "failed"}`
+      const failed = { key: app.key, error, channelId: ctx.channel.id, critical: true }
+      await noteFailedRun(context.platform, failed, ctx.now)
+    }
     console.error(`[checkout.rule] ${app?.key} gave no answer: ${result.reason}`)
     if (!app?.passOnFailure) throw new RpcError("CONFLICT", { message: "a checkout rule failed" })
   }

@@ -22,6 +22,13 @@ export const storeApps = sqliteTable(
     enabled: integer("enabled", { mode: "boolean" }).notNull().default(true),
     /** When the checkout rule gives no answer: let the order through, or stop it. */
     passOnFailure: integer("pass_on_failure", { mode: "boolean" }).notNull().default(false),
+    /** Runs that failed one after another without a person watching; a good one starts over. */
+    failures: integer("failures").notNull().default(0),
+    lastError: text("last_error"),
+    /** The owners were told about the failures since the last good run. */
+    alertedAt: integer("alerted_at"),
+    /** Last time it did something, to the hour. */
+    lastUsedAt: integer("last_used_at"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

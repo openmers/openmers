@@ -31,6 +31,11 @@ Try with data of your own; do not change the products, stock or orders of the sh
 - Return requests in the customer account, coupons, price lists, companies, wishlist, reviews, back in stock notices.
 Not possible for a small app yet: pages in the storefront and customer account, payments, prices.
 
+## Repairing an app that fails
+storeApps_list shows its error, storeApps_check checks it now. Open a draft of it, read its files and, for a service,
+its current documentation; change only what broke, try it, and give the draft's link with what broke and what you
+changed. At most three tries, then say what you found.
+
 ## Files (at most 50, 512 KB)
 app.json: { "name", "description", "permissions": [], "records": [], "functions": { "add": { "file": "add.js" } },
   "page": { "file": "page.tsx" }, "events": [{ "on": "order.placed", "run": "add" }],
@@ -53,6 +58,9 @@ packages, no files or variables, no network but fetch below. await store(call, i
   location, text }. Write {{EXAMPLE_KEY}} (or {{base64:EXAMPLE_KEY}}) where the saved key belongs; code never sees its
   value. First read the service's documentation (web_get), ask for the key (serviceKeys_request) and try one harmless
   read. A draft can only read, and only where a saved key may go. Check status, and say in the page what failed.
+- "health": "check" in app.json names a function for the daily check of an app that depends on others: it reads
+  (a harmless fetch), compares the fields it needs and throws a plain sentence when they changed. The owners are told
+  after two failures in a row; after ten the app's events and schedules stop until someone resumes it.
 - me answers { id, name } of the person using the page, null for an event or schedule.
 - checkout.fields are asked on the order form: type "text" (default), "checkbox" (value "yes") or "choice" with
   options [{ value, label }]. The order keeps them: orders.get → order.buyer.checkoutFields, with customers:read_pii.

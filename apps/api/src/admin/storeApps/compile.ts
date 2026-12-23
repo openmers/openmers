@@ -1,5 +1,6 @@
-import type { DraftReview, StoreAppCode } from "@openmers/core"
+import type { DraftReview, StoreAppCode, StoreAppManifest } from "@openmers/core"
 import { transform } from "sucrase"
+import type { AdminRouteMeta } from "../../rpc/adminRoute"
 
 const PAGE_FILE = /\.(tsx|jsx|ts)$/
 const RUN_FILE = /\.js$/
@@ -47,9 +48,37 @@ function importProblems(name: string, code: string, names: readonly string[]): s
   })
 }
 
-/** Everything that keeps a draft from working, found without running it. */
-export function draftProblems(review: Pick<DraftReview, "problem" | "files">): string[] {
+type Routes = ReadonlyMap<string, AdminRouteMeta>
+const CALL = /\bstore\(\s*(["'`])([A-Za-z]+(?:\.[A-Za-z]+)+)\1/g
+
+/** Calls to the shop that this version does not have, or that the manifest does not ask a right for. */
+function callProblems(
+  files: Readonly<Record<string, string>>,
+  manifest: StoreAppManifest,
+  routes: Routes,
+) {
+  const problems = new Set<string>()
+  for (const [name, text] of Object.entries(files)) {
+    if (!RUN_FILE.test(name)) continue
+    for (const [, , path = ""] of text.matchAll(CALL)) {
+      if (path.startsWith("records.")) continue
+      const route = routes.get(`POST /admin/${path.replaceAll(".", "/")}`)
+      if (!route?.agentTool) problems.add(`${name}: the shop has no call ${path}`)
+      else if (!manifest.permissions.includes(route.access)) {
+        problems.add(`${name}: ${path} needs "${route.access}" in app.json permissions`)
+      }
+    }
+  }
+  return [...problems]
+}
+
+/** Everything that keeps an app from working, found without running it. */
+export function draftProblems(
+  review: Pick<DraftReview, "problem" | "files" | "manifest">,
+  routes: Routes,
+): string[] {
   const problems = review.problem === null ? [] : [review.problem]
+  if (review.manifest) problems.push(...callProblems(review.files, review.manifest, routes))
   const pageFiles = Object.keys(review.files).filter((name) => PAGE_FILE.test(name))
   for (const [name, text] of Object.entries(review.files)) {
     try {

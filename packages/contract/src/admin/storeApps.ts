@@ -1,6 +1,7 @@
 import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
+import { reviewSchema } from "./storeAppsReview"
 
 // Small apps that live inside the shop: files written in a draft, tried there, and applied by a person.
 
@@ -18,46 +19,13 @@ const appSchema = z.object({
   currentVersion: z.number().int().nullable(),
   permissions: z.array(z.string()),
   hasPage: z.boolean(),
-  drafts: z.array(z.object({ id: z.string(), updatedAt: z.number().int() })),
-})
-
-const reviewSchema = z.object({
-  id: z.string(),
-  app: z.object({ key: z.string(), name: z.string() }),
-  status: z.enum(["open", "applied", "discarded"]),
-  /** Send it back with `apply`: only what was reviewed goes live. */
-  revision: z.number().int(),
-  liveVersion: z.number().int().nullable(),
-  outdated: z.boolean(),
-  /** What has to be fixed before the draft can go live. */
-  problems: z.array(z.string()),
-  files: z.array(z.object({ name: z.string(), bytes: z.number().int() })),
-  changes: z.array(
-    z.object({
-      name: z.string(),
-      before: z.string().nullable(),
-      after: z.string().nullable(),
-    }),
-  ),
-  permissions: z.object({
-    added: z.array(z.string()),
-    removed: z.array(z.string()),
-    kept: z.array(z.string()),
+  /** `stopped`: it failed too often, events and schedules no longer start it until someone resumes it. */
+  health: z.object({
+    state: z.enum(["ok", "failing", "stopped"]),
+    error: z.string().nullable(),
+    unused: z.boolean(),
   }),
-  functions: z.array(z.string()),
-  events: z.array(z.object({ on: z.string(), run: z.string() })),
-  schedules: z.array(z.object({ cron: z.string(), run: z.string() })),
-  hasPage: z.boolean(),
-  /** Outside services its functions talk to; `ready`: the key it needs is saved for that host. */
-  services: z.array(z.object({ host: z.string(), key: z.string().nullable(), ready: z.boolean() })),
-  /** What it adds to the checkout; NULL for nothing. `passOnFailure` is the choice made for the live version. */
-  checkout: z
-    .object({
-      fields: z.array(z.object({ label: z.string(), required: z.boolean() })),
-      rule: z.string().nullable(),
-      passOnFailure: z.boolean(),
-    })
-    .nullable(),
+  drafts: z.array(z.object({ id: z.string(), updatedAt: z.number().int() })),
 })
 
 const runResultSchema = z.object({
@@ -101,6 +69,16 @@ export const adminStoreApps = {
         items: z.array(z.object({ number: z.number().int(), createdAt: z.number().int() })),
       }),
     ),
+  check: adminProcedure("apps:write")
+    .meta(
+      agentTool({
+        risk: "read",
+        summary:
+          "Check a live app of the shop now: its code against this version of the shop, and its own health function.",
+      }),
+    )
+    .input(z.object({ key: appKey }))
+    .output(z.object({ problems: z.array(z.string()) })),
   setEnabled: adminProcedure("apps:write")
     .meta(
       agentTool({

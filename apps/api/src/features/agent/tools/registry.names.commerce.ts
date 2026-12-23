@@ -151,6 +151,7 @@ export const COMMERCE_TOOL_NAMES = [
   "stock_settings_update",
   "store_settings_get",
   "store_settings_update",
+  "storeApps_check",
   "storeApps_drafts_create",
   "storeApps_drafts_files_get",
   "storeApps_drafts_files_write",

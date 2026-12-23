@@ -9,6 +9,14 @@ export {
 export { textIn } from "./checkoutManifest"
 export { createDraft, type DraftRow, discardDraft, editDraft, loadDraft } from "./drafts"
 export { readFiles } from "./files"
+export {
+  healthOf,
+  liveAppFiles,
+  noteFailedRun,
+  noteGoodRun,
+  STORE_APP_FAILING,
+  type StoreAppHealth,
+} from "./health"
 export { loadDraftCode, loadLiveCode, type StoreAppCode } from "./loadCode"
 export {
   APP_PERMISSIONS,
@@ -38,6 +46,7 @@ export { readSeen, reportSeen } from "./seen"
 export {
   queueEventRuns,
   queueScheduledRuns,
+  STORE_APP_CHECK,
   STORE_APP_RUN,
   type StoreAppRunPayload,
   type StoreAppTriggerInput,

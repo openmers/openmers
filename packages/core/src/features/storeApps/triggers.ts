@@ -4,10 +4,16 @@ import { matchesCron, utcMinuteKey, wallClock } from "../../lib/cron"
 import type { AtomicStatement, Platform } from "../../platform"
 import { newPublicId } from "../ids"
 import { enqueueStatement } from "../outbox"
+import { STOP_AFTER } from "./health"
 import type { StoreAppManifest } from "./manifest"
 
 /** Outbox topic of one function run; the row brings retries, a limit and a place in the admin. */
 export const STORE_APP_RUN = "storeApp.run"
+
+/** In place of a function name: the daily check. No function can have this name. */
+export const STORE_APP_CHECK = "#check"
+/** Early, before most shops open. */
+const CHECK_CRON = "17 5 * * *"
 
 export type StoreAppRunPayload = {
   app: string
@@ -26,7 +32,7 @@ export type StoreAppTriggerInput = {
 }
 
 type P = Pick<Platform, "db" | "atomic">
-type LiveApp = { key: string; manifest: StoreAppManifest; liveSince: number }
+type LiveApp = { key: string; manifest: StoreAppManifest; liveSince: number; stopped: boolean }
 
 async function liveApps(p: Pick<Platform, "db">): Promise<LiveApp[]> {
   const rows = await p.db
@@ -34,6 +40,7 @@ async function liveApps(p: Pick<Platform, "db">): Promise<LiveApp[]> {
       key: storeApps.key,
       manifest: storeAppVersions.manifest,
       liveSince: storeAppVersions.createdAt,
+      failures: storeApps.failures,
     })
     .from(storeApps)
     .innerJoin(
@@ -46,7 +53,11 @@ async function liveApps(p: Pick<Platform, "db">): Promise<LiveApp[]> {
     .where(eq(storeApps.enabled, true))
     .orderBy(asc(storeApps.id))
   // checked by `parseManifest` before it was stored
-  return rows.map((row) => ({ ...row, manifest: row.manifest as StoreAppManifest }))
+  return rows.map(({ failures, ...row }) => ({
+    ...row,
+    manifest: row.manifest as StoreAppManifest,
+    stopped: failures >= STOP_AFTER,
+  }))
 }
 
 /** The same cause always gets the same id, so a retried event or a second tick adds no second run. */
@@ -94,7 +105,8 @@ export async function queueEventRuns(
   shop: { channelId: number },
   now: number,
 ): Promise<number> {
-  const runs = (await liveApps(p)).flatMap(({ key, manifest }) =>
+  const working = (await liveApps(p)).filter(({ stopped }) => !stopped)
+  const runs = working.flatMap(({ key, manifest }) =>
     (manifest.events ?? [])
       .filter(({ on }) => on === event.topic)
       .map(({ run }) => ({ app: key, run })),
@@ -121,17 +133,18 @@ export async function queueScheduledRuns(
 ): Promise<number> {
   const statements: Promise<AtomicStatement>[] = []
   const minutes = Array.from({ length: CATCH_UP_MINUTES + 1 }, (_, back) => now - back * 60_000)
-  for (const { key, manifest, liveSince } of await liveApps(p)) {
-    for (const { cron, run } of manifest.schedules ?? []) {
+  for (const { key, manifest, liveSince, stopped } of await liveApps(p)) {
+    const planned = stopped ? [] : (manifest.schedules ?? [])
+    for (const { cron, run } of [...planned, { cron: CHECK_CRON, run: STORE_APP_CHECK }]) {
       const due = minutes.find(
         (minute) => minute >= liveSince && matchesCron(cron, wallClock(minute, shop.timeZone)),
       )
       if (due === undefined) continue
       // the shop's own clock, so the hour that repeats in autumn does not repeat the job
-      const planned = utcMinuteKey(wallClock(due, shop.timeZone))
-      const input = { event: "schedule", data: { planned } }
+      const minute = utcMinuteKey(wallClock(due, shop.timeZone))
+      const input = { event: "schedule", data: { planned: minute } }
       const job = { app: key, run, channelId: shop.channelId, input }
-      statements.push(runStatement(p, `${cron}:${planned}`, job, now))
+      statements.push(runStatement(p, `${cron}:${minute}`, job, now))
     }
   }
   if (statements.length > 0) await p.atomic(await Promise.all(statements))

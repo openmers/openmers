@@ -58,7 +58,8 @@ export async function applyDraft(
       reviewed,
     ),
     sqlStatement(sql`UPDATE "store_apps" SET "current_version" = ${version},
-      "name" = ${manifest.name}, "pass_on_failure" = ${passOnFailure ? 1 : 0}, "updated_at" = ${ctx.now} WHERE "id" = ${app.id} AND ${reviewed}`),
+      "name" = ${manifest.name}, "pass_on_failure" = ${passOnFailure ? 1 : 0},
+      "failures" = 0, "last_error" = NULL, "alerted_at" = NULL, "updated_at" = ${ctx.now} WHERE "id" = ${app.id} AND ${reviewed}`),
     db
       .update(storeAppDrafts)
       .set({ status: "applied", updatedAt: ctx.now })

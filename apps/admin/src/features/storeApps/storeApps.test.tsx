@@ -14,6 +14,7 @@ const app = {
   currentVersion: 2,
   permissions: ["orders:read"],
   hasPage: true,
+  health: { state: "ok", error: null, unused: false },
   drafts: [{ id: "sad_1", updatedAt: 0 }],
 }
 const review = (more: object = {}) => ({
@@ -78,6 +79,27 @@ describe("the shop's own apps", () => {
         enabled: false,
       }),
     )
+  })
+
+  it("names what fails and lets the agent repair it", async () => {
+    const health = { state: "stopped", error: "run: no paper", unused: false }
+    const { callsTo } = mockApi({
+      "admin.me": me([...WRITE, "agent:use"]),
+      "admin.storeApps.list": () => ({ available: true, items: [{ ...app, health }] }),
+      "admin.storeApps.setEnabled": () => ({ ok: true }),
+      "admin.storeApps.check": () => ({ problems: [] }),
+      "admin.agent.sessions.create": () => ({ id: "ags_1" }),
+      "admin.agent.send": () => ({ ok: true }),
+      "admin.apps.list": () => ({ items: [] }),
+    })
+    const { router } = renderApp("/settings/apps?embedded=1")
+    expect(await screen.findByText(/run: no paper/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Resume and check" }))
+    await waitFor(() => expect(callsTo("admin.storeApps.check")).toHaveLength(1))
+    expect(callsTo("admin.storeApps.setEnabled")).toHaveLength(1)
+    await userEvent.click(screen.getByRole("button", { name: "Ask the agent to repair it" }))
+    await waitFor(() => expect(router.state.location.pathname).toContain("ags_1"))
+    expect(callsTo("admin.agent.send")[0]?.input).toMatchObject({ sessionId: "ags_1" })
   })
 
   it("applies exactly the reviewed revision after naming the new rights", async () => {
