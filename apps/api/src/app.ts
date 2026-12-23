@@ -3,7 +3,6 @@ import {
   type ChannelRegistry,
   type ChannelSnapshot,
   CURRENCY_HEADER,
-  createUnsubscribeSigner,
   deprecationHeaders,
   type EmailProvider,
   type ExternalTaxPort,
@@ -16,9 +15,8 @@ import {
 import type { Context } from "hono"
 import { Hono } from "hono"
 import { createAdminAuth } from "./auth/adminAuth"
-import { createCartSigner } from "./auth/cartToken"
 import { createCustomerAuth } from "./auth/customerAuth"
-import { createMailEventsKey } from "./auth/mailEventsKey"
+import { createSigners } from "./auth/signers"
 import { type CommerceConfigSource, createCommerceConfig } from "./commerce/config"
 import type { AgentRuntime } from "./features/agent/runtime"
 import { healthRoute, readyRoute } from "./health"
@@ -113,8 +111,7 @@ export function createApp(opts: AppOptions): Hono<AppEnv> {
       publicUrl: opts.publicUrl,
       externalTax: opts.externalTax,
     })
-  const cartSigner = createCartSigner(opts.authSecret)
-  const unsubscribeSigner = createUnsubscribeSigner(opts.authSecret)
+  const signers = createSigners(opts.authSecret)
   const ensureFirstChannel = firstChannel(opts.platform, opts.channels, opts.storefrontUrl)
 
   // 1) Outermost middleware: request id + security headers (including errors/404).
@@ -188,9 +185,7 @@ export function createApp(opts: AppOptions): Hono<AppEnv> {
       https: isHttps(c, opts.https),
       commerce,
       invalidateCommerce: () => commerce.invalidate?.(),
-      cartSigner,
-      unsubscribeSigner,
-      mailEventsKey: createMailEventsKey(opts.authSecret),
+      ...signers,
       agent: opts.agent,
       keepAlive: opts.keepAlive,
       notify: opts.notify,

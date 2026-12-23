@@ -83,6 +83,7 @@ export async function loadAmendmentFacts(
           (SELECT count(*) FROM "fulfillment_lines" fl WHERE fl."order_line_id" = l."id")
             AS "fulfillment_rows",
           (SELECT count(*) FROM "digital_entitlements" e WHERE e."order_line_id" = l."id")
+            + (SELECT count(*) FROM "gift_cards" g WHERE g."order_line_id" = l."id")
             AS "entitlement_rows"
         FROM "order_lines" l JOIN "product_variants" v ON v."id" = l."variant_id"
         WHERE l."order_id" = ${orderId}`),

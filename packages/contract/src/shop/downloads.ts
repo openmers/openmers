@@ -16,8 +16,19 @@ export const downloadSchema = z.object({
   expiresAt: z.number().int(),
 })
 
+/** A gift card bought with the order; `code` is `null` when the server can no longer show it. */
+export const boughtGiftCardSchema = z.object({
+  code: z.string().nullable(),
+  last4: z.string(),
+  amount: z.number().int(),
+  currency: z.string(),
+  status: z.enum(["active", "redeemed", "void"]),
+})
+
 export const shopDownloads = {
-  list: procedure.input(orderRef).output(z.object({ items: z.array(downloadSchema) })),
+  list: procedure
+    .input(orderRef)
+    .output(z.object({ items: z.array(downloadSchema), giftCards: z.array(boughtGiftCardSchema) })),
   /** Counts one download and returns a short-lived signed link; a guest also sends its token. */
   claim: procedure
     .input(

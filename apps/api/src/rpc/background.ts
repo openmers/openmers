@@ -43,6 +43,7 @@ export async function backgroundAdminContext(
     commerce: input.commerce,
     cartSigner: {} as never,
     unsubscribeSigner: {} as never,
+    giftCardCodes: {} as never,
     cacheParams: { products: [] },
     internalAdmin: admin,
   }

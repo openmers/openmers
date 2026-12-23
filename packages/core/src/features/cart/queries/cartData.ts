@@ -62,6 +62,9 @@ export type CartLineData = {
 }
 
 /** Price candidate + the list's tax-inclusive flag (for the tax step). */
+/** Tax category of a line that is never taxed: a gift card is money, taxed when it is spent. */
+export const UNTAXED = 0
+
 export type CartPrice = PriceCandidate & { variantId: number; includesTax: boolean }
 
 /** Sellable stock in the channel's locations; lower `priority` first. */

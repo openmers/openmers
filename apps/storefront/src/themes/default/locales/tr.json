@@ -425,5 +425,9 @@
   "Code from the SMS": "SMS ile gelen kod",
   "No message after a minute? Leave the code empty and place the order again to get a new one.": "Bir dakika içinde mesaj gelmedi mi? Kodu boş bırakıp siparişi yeniden verin, yeni kod gönderelim.",
   "Something is missing in your order. Check the marked fields and try again.": "Siparişinde eksik bir bilgi var. İşaretli alanlara bakıp yeniden dene.",
-  "+{amount} service fee": "+{amount} hizmet bedeli"
+  "+{amount} service fee": "+{amount} hizmet bedeli",
+  "Gift cards": "Hediye kartları",
+  "Whoever has the code can add its value to their account in this shop.": "Kodu bilen kişi, tutarını bu mağazadaki hesabına ekleyebilir.",
+  "Used": "Kullanıldı",
+  "No longer valid": "Artık geçerli değil"
 }

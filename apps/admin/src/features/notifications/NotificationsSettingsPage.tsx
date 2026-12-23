@@ -4,7 +4,6 @@ import {
   Button,
   Container,
   Heading,
-  PromptHost,
   Skeleton,
   Switch,
   Text,
@@ -30,7 +29,6 @@ export function NotificationsSettingsPage() {
   const [selected, setSelected] = useState<NotificationType | null>(null)
   return (
     <Container className="flex flex-col gap-4">
-      <PromptHost />
       <Heading level="h2">Notifications</Heading>
       {selected ? (
         <NotificationTemplateEditor type={selected} onBack={() => setSelected(null)} />

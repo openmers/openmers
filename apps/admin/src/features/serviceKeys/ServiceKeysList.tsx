@@ -1,4 +1,4 @@
-import { Alert, Button, Container, Heading, PromptHost, prompt, Text, toast } from "@openmers/ui"
+import { Alert, Button, Container, Heading, prompt, Text, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -30,7 +30,6 @@ export function ServiceKeysList() {
           <KeyRow key={item.name} item={item} />
         ))}
       </ul>
-      <PromptHost />
     </Container>
   )
 }

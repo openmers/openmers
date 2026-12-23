@@ -46,7 +46,7 @@ export function ProductEdit({ id }: { id: string }) {
       {/* Variant writes invalidate this query; the keyed form keeps its own state so edits survive. */}
       <VariantsTable product={query.data} />
       {query.data.variants
-        .filter((v) => v.fulfillmentType === "digital")
+        .filter((v) => v.fulfillmentType === "digital" && !v.giftCard)
         .map((v) => (
           <DigitalFiles key={v.publicId} variantId={v.publicId} sku={v.sku} />
         ))}

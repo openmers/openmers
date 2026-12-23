@@ -1,5 +1,11 @@
 import { contract, RpcError } from "@openmers/contract"
-import { claimDownload, getGuestOrder, getOrder, listDownloads } from "@openmers/core"
+import {
+  boughtGiftCards,
+  claimDownload,
+  getGuestOrder,
+  getOrder,
+  listDownloads,
+} from "@openmers/core"
 import { Hono } from "hono"
 import type { ApiContext } from "../../rpc/base"
 import { type RpcEnv, shopContext } from "../../rpc/context"
@@ -20,7 +26,7 @@ async function guestOrderId(context: ApiContext, token: string): Promise<string>
 /**
  * Shop digital downloads (`/rpc/shop/downloads/*`). Ownership follows `shop.orders`: a customer reads
  * their own orders only (another customer's is 404), a guest needs the `otk_…` token. `list` grants
- * missing entitlements lazily; `claim` counts one download and returns a short-lived signed link.
+ * missing entitlements and gift cards lazily; `claim` counts one download and returns a short-lived signed link.
  */
 export const downloadsRoutes = new Hono<RpcEnv>()
   .use(shopContext)
@@ -40,9 +46,16 @@ export const downloadsRoutes = new Hono<RpcEnv>()
       if (!order) throw new RpcError("NOT_FOUND")
       orderPublicId = order.publicId
     }
-    const items = await listDownloads(context.ctx, { orderPublicId, channelId })
+    const order = { orderPublicId, channelId }
+    const [items, giftCards] = await Promise.all([
+      listDownloads(context.ctx, order),
+      boughtGiftCards(context.ctx, context.giftCardCodes, order),
+    ])
     return c.json(
-      listOut({ items: items.map(({ publicId, ...rest }) => ({ id: publicId, ...rest })) }),
+      listOut({
+        items: items.map(({ publicId, ...rest }) => ({ id: publicId, ...rest })),
+        giftCards,
+      }),
       200,
     )
   })

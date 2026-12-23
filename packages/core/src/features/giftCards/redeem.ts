@@ -4,7 +4,7 @@ import { affected, guardedInsertStatement, type Platform, sqlStatement } from ".
 import { newPublicId, PUBLIC_ID_PREFIXES } from "../ids"
 import { getBalance } from "../storeCredit"
 import { hashGiftCardCode, isGiftCardCode, normalizeGiftCardCode } from "./codes"
-import { findGiftCardByHash } from "./read"
+import { findGiftCardByHash, NOT_BACKED } from "./read"
 import { GiftCardError } from "./types"
 
 export type RedeemGiftCardInput = {
@@ -56,9 +56,9 @@ export async function redeemGiftCard(
   ])
   if (!customerRows[0]) throw invalidCode()
 
-  const guard = sql`EXISTS (SELECT 1 FROM "gift_cards"
-    WHERE "id" = ${card.id} AND "channel_id" = ${input.channelId} AND "status" = 'active'
-      AND ("expires_at" IS NULL OR "expires_at" > ${now}))`
+  const guard = sql`EXISTS (SELECT 1 FROM "gift_cards" g
+    WHERE g."id" = ${card.id} AND g."channel_id" = ${input.channelId} AND g."status" = 'active'
+      AND (g."expires_at" IS NULL OR g."expires_at" > ${now}) AND NOT (${NOT_BACKED}))`
   const result = await platform.atomic([
     guardedInsertStatement(
       storeCreditEntries,
@@ -78,8 +78,7 @@ export async function redeemGiftCard(
     sqlStatement(sql`UPDATE "gift_cards"
       SET "status" = 'redeemed', "redeemed_by_customer_id" = ${input.customerId},
         "redeemed_at" = ${now}
-      WHERE "id" = ${card.id} AND "channel_id" = ${input.channelId} AND "status" = 'active'
-        AND ("expires_at" IS NULL OR "expires_at" > ${now})`),
+      WHERE "id" = ${card.id} AND ${guard}`),
   ])
   if (!affected(result, 0) || !affected(result, 1)) throw invalidCode()
 

@@ -39,7 +39,6 @@ export type ProductOptionDetail = {
   name: string
   values: Array<{ code: string; position: number; name: string }>
 }
-
 export type { ProductFacetValueDetail }
 
 export type ProductVariantDetail = {
@@ -57,6 +56,7 @@ export type ProductVariantDetail = {
   minOrderQty: number | null
   orderMultiple: number | null
   fulfillmentType: "physical" | "digital"
+  giftCard: boolean
   leadTimeDays: number | null
   version: number
   optionValues: Array<{ option: string; value: string }>
@@ -232,6 +232,7 @@ export async function getProduct(
       minOrderQty: variant.minOrderQty,
       orderMultiple: variant.orderMultiple,
       fulfillmentType: variant.fulfillmentType,
+      giftCard: variant.giftCard,
       leadTimeDays: variant.leadTimeDays,
       version: variant.version,
       optionValues: combos

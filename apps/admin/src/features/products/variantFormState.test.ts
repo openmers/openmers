@@ -27,6 +27,21 @@ describe("variant numeric fields", () => {
     expect(JSON.stringify(patch)).not.toContain("NaN")
   })
 
+  it("saves a gift card as a digital variant without stock", () => {
+    const { variant, errors } = buildVariantCreate(
+      { ...base, fulfillmentType: "gift_card", trackInventory: true },
+      [],
+      [],
+    )
+    expect(variant).toMatchObject({
+      giftCard: true,
+      fulfillmentType: "digital",
+      trackInventory: false,
+    })
+    expect(errors).toEqual({})
+    expect(buildVariantUpdate(base, [], []).patch.giftCard).toBe(false)
+  })
+
   it("keeps decimals so the integer rule flags the field", () => {
     const { variant, errors } = buildVariantCreate({ ...base, weight: "1.5" }, [], [])
     expect(variant.weight).toBe(1.5)

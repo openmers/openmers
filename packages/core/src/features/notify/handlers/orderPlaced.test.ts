@@ -40,6 +40,19 @@ describeOnTargets("order.placed notifications", (getDb) => {
     expect(notifyCount(db, "order_placed")).toBe(0)
   })
 
+  it("says where the codes are when the order holds a gift card", async () => {
+    const { db, platform, orderPublicId } = base(getDb)
+    run(db, "UPDATE order_lines SET gift_card = 1")
+    await enqueueOrderPlaced(platform, "evt_placed", orderPublicId)
+    const job = eventJob(db, "order.placed")
+    await handlerFor(createNotifyHandlers(), "order.placed")(job, { platform, now: NOW })
+    const payload = db
+      .prepare("SELECT payload FROM outbox WHERE payload LIKE '%order_placed%'")
+      .pluck()
+      .get()
+    expect(JSON.parse(String(payload)).data.giftCards).toBe(true)
+  })
+
   it("new_order_admin: every active super admin gets one row, retry adds none", async () => {
     const { db, platform, orderPublicId } = base(getDb)
     const active = run(

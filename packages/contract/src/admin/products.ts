@@ -53,6 +53,7 @@ const variantDetailSchema = z.object({
   minOrderQty: z.number().int().nullable(),
   orderMultiple: z.number().int().nullable(),
   fulfillmentType: z.enum(["physical", "digital"]),
+  giftCard: z.boolean(),
   leadTimeDays: z.number().int().nullable(),
   version: z.number().int(),
   optionValues: z.array(z.object({ option: z.string(), value: z.string() })),

@@ -1,4 +1,4 @@
-import { Alert, Container, Heading, PromptHost, Skeleton, Text } from "@openmers/ui"
+import { Alert, Container, Heading, Skeleton, Text } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -65,7 +65,6 @@ export function Dashboard() {
 
   return (
     <div className="flex flex-col gap-4">
-      <PromptHost />
       <SetupChecklistCard />
       <Container className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">

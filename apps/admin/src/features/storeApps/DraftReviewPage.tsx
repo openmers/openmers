@@ -1,4 +1,4 @@
-import { Alert, Container, Heading, PromptHost, Skeleton, Text } from "@openmers/ui"
+import { Alert, Container, Heading, Skeleton, Text } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
@@ -63,7 +63,6 @@ export function DraftReviewPage({ id }: { id: string }) {
       ) : null}
       {works ? <TryDraft key={review.functions.join()} review={review} /> : null}
       <DraftChanges changes={review.changes} />
-      <PromptHost />
     </div>
   )
 }

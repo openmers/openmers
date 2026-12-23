@@ -61,6 +61,8 @@ export const orderLines = sqliteTable(
     fulfillmentType: text("fulfillment_type", { enum: ["physical", "digital"] })
       .notNull()
       .default("physical"),
+    // as it was when sold: a variant that becomes a gift card later mints nothing for old orders
+    giftCard: integer("gift_card", { mode: "boolean" }).notNull().default(false),
     customizesGoods: integer("customizes_goods", { mode: "boolean" }).notNull().default(false),
   },
   (t) => [

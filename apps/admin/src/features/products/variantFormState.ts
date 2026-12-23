@@ -30,7 +30,7 @@ export type VariantFormValues = {
   backorderFloor: string
   minOrderQty: string
   orderMultiple: string
-  fulfillmentType: "physical" | "digital"
+  fulfillmentType: "physical" | "digital" | "gift_card"
   leadTimeDays: string
   /** `option code -> value code`; the server checks the combination is complete and unique. */
   optionValues: Record<string, string>
@@ -83,7 +83,7 @@ export function toVariantValues(
     backorderFloor: text(variant.backorderFloor),
     minOrderQty: text(variant.minOrderQty),
     orderMultiple: text(variant.orderMultiple),
-    fulfillmentType: variant.fulfillmentType,
+    fulfillmentType: variant.giftCard ? "gift_card" : variant.fulfillmentType,
     leadTimeDays: text(variant.leadTimeDays),
     optionValues: Object.fromEntries(
       variant.optionValues.map((entry) => [entry.option, entry.value]),
@@ -93,6 +93,7 @@ export function toVariantValues(
 
 /** Fields shared by create and patch; `optionValues` is resolved against the product options. */
 function editable(values: VariantFormValues) {
+  const giftCard = values.fulfillmentType === "gift_card"
   return {
     sku: values.sku.trim(),
     taxCategoryCode: values.taxCategoryCode,
@@ -101,12 +102,14 @@ function editable(values: VariantFormValues) {
     length: intOrNull(values.length),
     width: intOrNull(values.width),
     height: intOrNull(values.height),
-    trackInventory: values.trackInventory,
+    trackInventory: giftCard ? false : values.trackInventory,
     allowBackorder: values.allowBackorder,
     backorderFloor: intOrNull(values.backorderFloor),
     minOrderQty: intOrNull(values.minOrderQty),
     orderMultiple: intOrNull(values.orderMultiple),
-    fulfillmentType: values.fulfillmentType,
+    fulfillmentType:
+      values.fulfillmentType === "physical" ? ("physical" as const) : ("digital" as const),
+    giftCard,
     leadTimeDays: intOrNull(values.leadTimeDays),
   }
 }

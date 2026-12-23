@@ -30,6 +30,7 @@ export const orderPlacedHandler: JobHandler = async (job, ctx) => {
         unitPriceGross: orderLines.unitPriceGross,
         personalization: orderLines.personalization,
         setParts: orderLines.setParts,
+        giftCard: orderLines.giftCard,
       })
       .from(orderLines)
       .where(eq(orderLines.orderId, order.id)),
@@ -44,6 +45,7 @@ export const orderPlacedHandler: JobHandler = async (job, ctx) => {
   const data = {
     ...build({ ...order, ...details, customerName: customerName(customer), lines }, lang),
     ...orderLinkData(customer, orderPublicId),
+    ...(!pendingPayment && lines.some((line) => line.giftCard) ? { giftCards: true } : {}),
   }
 
   const statements = await buildNotifyStatements(p, {

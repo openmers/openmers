@@ -43,6 +43,11 @@ function variantPatch(input: VariantPatch): Record<string, unknown> {
   if (input.minOrderQty !== undefined) patch.minOrderQty = input.minOrderQty
   if (input.orderMultiple !== undefined) patch.orderMultiple = input.orderMultiple
   if (input.fulfillmentType !== undefined) patch.fulfillmentType = input.fulfillmentType
+  if (input.giftCard !== undefined) patch.giftCard = input.giftCard
+  if (input.giftCard) {
+    patch.fulfillmentType = "digital"
+    patch.trackInventory = false
+  }
   if (input.leadTimeDays !== undefined) patch.leadTimeDays = input.leadTimeDays
   if (input.taxCategoryCode !== undefined) {
     patch.taxCategoryId = taxCategoryIdByCode(input.taxCategoryCode)

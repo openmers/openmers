@@ -95,6 +95,7 @@ export function orderChildStatements(
           stockSources: splitOrNull(sources) ?? undefined,
           personalization: l.personalization ?? undefined,
           fulfillmentType: variant(l.variantId, "fulfillment_type"),
+          giftCard: variant(l.variantId, "gift_card"),
         },
         won,
       ),

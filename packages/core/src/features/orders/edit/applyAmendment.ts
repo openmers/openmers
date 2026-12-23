@@ -140,14 +140,15 @@ export async function applyAmendment(
       if (!variant) continue
       const publicId = newPublicId("itm_")
       const sources = added.shift() ?? []
+      const ofVariant = (column: string) => sql`(SELECT ${sql.identifier(column)}
+        FROM "product_variants" WHERE "public_id" = ${line.variantId})`
       statements.push(
         guardedInsertStatement(
           orderLines,
           {
             publicId,
             orderId,
-            variantId: sql`(SELECT "id" FROM "product_variants"
-              WHERE "public_id" = ${line.variantId})`,
+            variantId: ofVariant("id"),
             name: line.name,
             sku: line.sku ?? "",
             unitPriceNet: line.after.unitPriceNet,
@@ -155,12 +156,11 @@ export async function applyAmendment(
             baseUnitPrice: line.after.unitPriceGross,
             surcharge: 0,
             quantity: line.after.quantity,
-            stockUnits: sql`${line.after.quantity} * (SELECT "unit_factor"
-              FROM "product_variants" WHERE "public_id" = ${line.variantId})`,
+            stockUnits: sql`${line.after.quantity} * ${ofVariant("unit_factor")}`,
             locationId: sources[0]?.locationId ?? null,
             stockSources: splitOrNull(sources) ?? undefined,
-            fulfillmentType: sql`(SELECT "fulfillment_type" FROM "product_variants"
-              WHERE "public_id" = ${line.variantId})`,
+            fulfillmentType: ofVariant("fulfillment_type"),
+            giftCard: ofVariant("gift_card"),
           },
           applied,
         ),

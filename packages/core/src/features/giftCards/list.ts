@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm"
 import { escapeLike } from "../../lib/like"
 import { type Platform, sqlStatement } from "../../platform"
-import { toGiftCardView } from "./read"
+import { toGiftCardView, VIEW_COLUMNS } from "./read"
 import type { GiftCardView } from "./types"
 
 export type ListGiftCardsInput = { channelId: number; limit?: number; q?: string }
@@ -17,10 +17,7 @@ export async function listGiftCards(
   const term = input.q?.trim().slice(0, 100)
   const pattern = term ? `%${escapeLike(term)}%` : null
   const [rows = []] = await platform.batch([
-    sqlStatement(sql`SELECT g."public_id", g."amount", g."currency", g."note", g."code_last4",
-        g."status", g."expires_at", g."redeemed_at", g."created_at",
-        (SELECT c."public_id" FROM "customers" c WHERE c."id" = g."redeemed_by_customer_id")
-          AS "redeemed_by_customer_id"
+    sqlStatement(sql`SELECT ${VIEW_COLUMNS}
       FROM "gift_cards" g
       WHERE g."channel_id" = ${input.channelId}
         AND (${pattern} IS NULL

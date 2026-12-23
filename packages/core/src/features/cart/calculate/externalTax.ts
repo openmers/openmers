@@ -4,7 +4,7 @@ import {
   type QuoteWithFallbackOptions,
   quoteWithFallback,
 } from "../../tax"
-import type { CartData } from "../queries/cartData"
+import { type CartData, UNTAXED } from "../queries/cartData"
 import { calculate } from "./calculate"
 import { toAddress } from "./steps/quoteShipping"
 import { sumTotals } from "./steps/sumTotals"
@@ -63,13 +63,14 @@ export async function calculateWithExternalTax(
   const internal = calculate(data, config)
   const address = toAddress(data.cart.shippingAddress)
   // no address: an external service cannot place the sale, the channel default zone applies
-  if (!port || !address || internal.lines.length === 0) {
+  const taxable = internal.lines.filter((l) => l.taxCategoryId !== UNTAXED)
+  if (!port || !address || taxable.length === 0) {
     return { ...internal, taxSource: "internal" }
   }
   const category = (id: number) =>
     config.tax.categories.find((c) => c.id === id)?.code ?? String(id)
   const input: ExternalTaxInput = {
-    lines: internal.lines.map((l) => ({
+    lines: taxable.map((l) => ({
       id: l.key,
       amount: l.amount - l.discount,
       category: category(l.taxCategoryId),
@@ -78,9 +79,9 @@ export async function calculateWithExternalTax(
     currency: internal.currency,
   }
   const quoted = await quoteWithFallback(
-    validated(port, new Set(internal.lines.filter((l) => l.includesTax).map((l) => l.key))),
+    validated(port, new Set(taxable.filter((l) => l.includesTax).map((l) => l.key))),
     input,
-    () => internal.lines.map((l) => ({ id: l.key, tax: l.tax })),
+    () => taxable.map((l) => ({ id: l.key, tax: l.tax })),
     options,
   )
   if (quoted.source === "fallback") return { ...internal, taxSource: "fallback" }

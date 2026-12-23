@@ -9,6 +9,7 @@ import {
   type CustomerActor,
   domainStatus,
   type EmailProvider,
+  type GiftCardCodes,
   type Platform,
   type UnsubscribeSigner,
 } from "@openmers/core"
@@ -68,6 +69,8 @@ export type ApiInitialContext = {
   cartSigner: CartSigner
   /** Signs/verifies one-click unsubscribe tokens of marketing mail. */
   unsubscribeSigner: UnsubscribeSigner
+  /** Codes of gift cards bought in the shop. */
+  giftCardCodes: GiftCardCodes
   /** Secret of the address a mail service reports bounces to; absent in a background run. */
   mailEventsKey?: MailEventsKey
   /** Dev/test only: private/localhost webhook URLs are allowed (`OPENMERS_WEBHOOK_ALLOW_PRIVATE`). */

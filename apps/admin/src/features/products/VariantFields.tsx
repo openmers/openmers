@@ -106,7 +106,7 @@ export function VariantFields({
           <Select
             value={values.fulfillmentType}
             onValueChange={(next) =>
-              change({ fulfillmentType: next === "digital" ? "digital" : "physical" })
+              change({ fulfillmentType: next as VariantFormValues["fulfillmentType"] })
             }
           >
             <SelectTrigger id="variant-fulfillment">
@@ -115,8 +115,15 @@ export function VariantFields({
             <SelectContent>
               <SelectItem value="physical">Physical</SelectItem>
               <SelectItem value="digital">Digital</SelectItem>
+              <SelectItem value="gift_card">Gift card</SelectItem>
             </SelectContent>
           </Select>
+          {values.fulfillmentType === "gift_card" ? (
+            <Hint>
+              The buyer finds one code per piece on the paid order, worth what they paid. Tax is due
+              when the card is spent, not on the card.
+            </Hint>
+          ) : null}
         </Field>
         <Field id="variant-barcode" label="Barcode" error={errors.barcode}>
           <Input
@@ -147,7 +154,8 @@ export function VariantFields({
         <div className="flex items-center gap-2">
           <Checkbox
             id="variant-track"
-            checked={values.trackInventory}
+            checked={values.trackInventory && values.fulfillmentType !== "gift_card"}
+            disabled={values.fulfillmentType === "gift_card"}
             onCheckedChange={(trackInventory) => change({ trackInventory })}
           />
           <Label htmlFor="variant-track">Track inventory</Label>

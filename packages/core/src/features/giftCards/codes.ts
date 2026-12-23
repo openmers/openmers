@@ -6,18 +6,46 @@ export const GIFT_CARD_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 
 const CODE_SHAPE = new RegExp(`^[${GIFT_CARD_ALPHABET}]{${GIFT_CARD_CODE_LENGTH}}$`)
 
+/** Symbols from random bytes without bias; bytes past the last whole alphabet are skipped. */
+function symbols(bytes: Uint8Array): string {
+  const limit = 256 - (256 % GIFT_CARD_ALPHABET.length)
+  let out = ""
+  for (const byte of bytes)
+    if (byte < limit) out += GIFT_CARD_ALPHABET[byte % GIFT_CARD_ALPHABET.length]
+  return out
+}
+
+const grouped = (body: string) =>
+  (body.slice(0, GIFT_CARD_CODE_LENGTH).match(/.{4}/g) ?? []).join("-")
+
 /** Plain code for one new gift card, grouped `XXXX-XXXX-XXXX-XXXX`. */
 export function generateGiftCardCode(): string {
-  const limit = 256 - (256 % GIFT_CARD_ALPHABET.length)
   let body = ""
-  while (body.length < GIFT_CARD_CODE_LENGTH) {
-    for (const byte of webCryptoRandomBytes(32)) {
-      if (byte >= limit) continue
-      body += GIFT_CARD_ALPHABET[byte % GIFT_CARD_ALPHABET.length]
-      if (body.length === GIFT_CARD_CODE_LENGTH) break
+  while (body.length < GIFT_CARD_CODE_LENGTH) body += symbols(webCryptoRandomBytes(32))
+  return grouped(body)
+}
+
+/** Code of one bought card. Derived, so the buyer can read it again though only its hash is stored. */
+export type GiftCardCodes = (orderLinePublicId: string, position: number) => Promise<string>
+
+export function createGiftCardCodes(secret: string): GiftCardCodes {
+  if (secret.length === 0) throw new RangeError("secret cannot be empty")
+  const encoder = new TextEncoder()
+  const key = crypto.subtle.importKey(
+    "raw",
+    encoder.encode(`gift-card:${secret}`),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  )
+  return async (orderLinePublicId, position) => {
+    let body = ""
+    for (let round = 0; body.length < GIFT_CARD_CODE_LENGTH; round++) {
+      const data = encoder.encode(`${orderLinePublicId}:${position}:${round}`)
+      body += symbols(new Uint8Array(await crypto.subtle.sign("HMAC", await key, data)))
     }
+    return grouped(body)
   }
-  return body.match(/.{1,4}/g)?.join("-") ?? body
 }
 
 /** Uppercase, whitespace and dashes removed: the canonical form that gets hashed. */

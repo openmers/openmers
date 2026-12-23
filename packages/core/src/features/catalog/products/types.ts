@@ -63,6 +63,8 @@ export type ProductVariantInput = {
   minOrderQty?: number | null
   orderMultiple?: number | null
   fulfillmentType?: "physical" | "digital"
+  /** Sold as a gift card: digital, without stock; one code per piece on the paid order. */
+  giftCard?: boolean
   leadTimeDays?: number | null
   /** Option **codes**; the combination must be complete and not repeated (02-katalog §1). */
   optionValues?: Array<{ option: string; value: string }>

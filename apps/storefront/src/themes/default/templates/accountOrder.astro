@@ -1,6 +1,7 @@
 ---
 import type { AccountOrderDetailProps } from "../../../lib/accountOrdersView"
 import DownloadSection from "../components/DownloadSection.astro"
+import GiftCardSection from "../components/GiftCardSection.astro"
 import OrderDetail from "../components/OrderDetail.astro"
 import ReturnSection from "../components/ReturnSection.astro"
 import Layout from "../Layout.astro"
@@ -33,6 +34,7 @@ const {
   returns,
   returnActionPath,
   downloads,
+  giftCards,
   idempotencyKey,
   statusMessage,
   errorMessage,
@@ -116,6 +118,7 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
     fulfillments={fulfillments}
   />
 
+  <GiftCardSection giftCards={giftCards} />
   <DownloadSection downloads={downloads} actionPath={returnActionPath} />
 
   <ReturnSection

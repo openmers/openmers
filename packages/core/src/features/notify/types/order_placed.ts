@@ -40,6 +40,8 @@ export const orderPlacedDataSchema = z.object({
   /** The same id for a buyer with an account: `url` is then their own order page. */
   accountOrder: z.string().optional(),
   url: z.string().optional(),
+  /** The order holds gift cards; their codes are only shown on the order page. */
+  giftCards: z.boolean().optional(),
 })
 
 export type OrderPlacedData = z.infer<typeof orderPlacedDataSchema>
@@ -114,10 +116,12 @@ const en = {
   html:
     "<p>Hi {{ customerName }},</p>" +
     "<p>Thanks for your order <strong>{{ number }}</strong>.</p>" +
+    "{{#if giftCards}}<p>Your gift card codes are on your order page.</p>{{/if}}" +
     orderSummaryTemplates.en.html,
   text:
     "Hi {{ customerName }},\n\n" +
     "Thanks for your order {{ number }}.\n" +
+    "{{#if giftCards}}\nYour gift card codes are on your order page.\n{{/if}}" +
     orderSummaryTemplates.en.text,
 }
 
@@ -126,10 +130,12 @@ const tr = {
   html:
     "<p>Merhaba {{ customerName }},</p>" +
     "<p><strong>{{ number }}</strong> numaralı siparişiniz için teşekkürler.</p>" +
+    "{{#if giftCards}}<p>Hediye kartı kodlarınız sipariş sayfanızda.</p>{{/if}}" +
     orderSummaryTemplates.tr.html,
   text:
     "Merhaba {{ customerName }},\n\n" +
     "{{ number }} numaralı siparişiniz için teşekkürler.\n" +
+    "{{#if giftCards}}\nHediye kartı kodlarınız sipariş sayfanızda.\n{{/if}}" +
     orderSummaryTemplates.tr.text,
 }
 

@@ -5,6 +5,7 @@ import type {
   ReturnSummaryModel,
 } from "./accountOrders"
 import type { DownloadModel } from "./orderDownloads"
+import type { GiftCardModel } from "./orderGiftCards"
 
 // Props and fixed response metadata for the order pages. Kept apart so the request handling stays
 // small and templates get one stable shape.
@@ -34,6 +35,7 @@ export type AccountOrderDetailProps = OrderDetailModel & {
   returns: ReturnSummaryModel[]
   returnActionPath: string
   downloads: DownloadModel[]
+  giftCards: GiftCardModel[]
   idempotencyKey: string
   statusMessage: string | null
   errorMessage: string | null

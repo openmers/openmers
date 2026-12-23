@@ -105,6 +105,7 @@ export async function setProductOptions(
         minOrderQty: first.minOrderQty,
         orderMultiple: first.orderMultiple,
         fulfillmentType: first.fulfillmentType,
+        giftCard: first.giftCard,
         leadTimeDays: first.leadTimeDays,
         optionValues,
       },

@@ -17,6 +17,7 @@ import {
   postedDownloadId,
   toDownloadModels,
 } from "./orderDownloads"
+import { type GiftCardModel, toGiftCardModels } from "./orderGiftCards"
 import {
   parseReturnForm,
   returnableFormLines,
@@ -87,6 +88,7 @@ export type GuestOrderProps = OrderDetailModel & {
   returnSettings: ReturnSettingsModel
   returns: ReturnSummaryModel[]
   downloads: DownloadModel[]
+  giftCards: GiftCardModel[]
   idempotencyKey: string
   statusMessage: string | null
   errorMessage: string | null
@@ -212,6 +214,7 @@ export async function handleGuestOrderPage(Astro: GuestOrderContext): Promise<Gu
       returnSettings: toReturnSettingsModel(settings),
       returns: toReturnListModel(list.items, lang),
       downloads: toDownloadModels(downloads.items, lang, Date.now()),
+      giftCards: toGiftCardModels(downloads.giftCards, lang),
       idempotencyKey: crypto.randomUUID(),
       statusMessage: returnStatusMessage(outcome.status),
       errorMessage: downloadErrorMessage(outcome.error) ?? returnErrorMessage(outcome.error),

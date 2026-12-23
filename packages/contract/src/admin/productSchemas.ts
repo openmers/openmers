@@ -57,6 +57,12 @@ export const variantInputSchema = z.object({
   minOrderQty: intOrNull,
   orderMultiple: intOrNull,
   fulfillmentType: z.enum(["physical", "digital"]).optional(),
+  giftCard: z
+    .boolean()
+    .optional()
+    .describe(
+      "Sell it as a gift card: digital, untaxed, without stock. The buyer of a paid order gets one code per piece, worth what they paid.",
+    ),
   leadTimeDays: intOrNull,
   optionValues: z
     .array(z.object({ option: codeSchema, value: codeSchema }))

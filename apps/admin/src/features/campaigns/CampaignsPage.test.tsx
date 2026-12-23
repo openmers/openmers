@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react"
+import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { me, mockApi } from "../../test/http"
@@ -27,6 +27,8 @@ function open() {
     "admin.campaigns.list": () => ({
       items: [row("cmp_draft", "News", "draft"), row("cmp_queued", "Queued", "queued")],
     }),
+    "admin.campaigns.stop": () => row("cmp_queued", "Queued", "queued"),
+    "admin.campaigns.delete": () => ({ ok: true }),
     "admin.campaigns.duplicate": () => row("cmp_copy", "Queued (copy)", "draft"),
   })
   renderApp("/campaigns?embedded=1")
@@ -60,6 +62,20 @@ describe("CampaignsPage", () => {
         publicId: "cmp_queued",
       }),
     )
+  })
+
+  it("asks before it stops a campaign or deletes a draft", async () => {
+    const { api, user } = open()
+    for (const [name, path] of [
+      ["Stop", "admin.campaigns.stop"],
+      ["Delete", "admin.campaigns.delete"],
+    ] as const) {
+      await user.click(await screen.findByRole("button", { name }))
+      const dialog = within(await screen.findByRole("alertdialog"))
+      expect(api.callsTo(path)).toHaveLength(0)
+      await user.click(dialog.getByRole("button", { name }))
+      await waitFor(() => expect(api.callsTo(path)).toHaveLength(1))
+    }
   })
 
   it("tries a campaign on oneself, then sends it to the shown customers", async () => {

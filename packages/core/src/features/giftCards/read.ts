@@ -1,9 +1,16 @@
 import { sql } from "drizzle-orm"
 import { type Platform, sqlStatement } from "../../platform"
+import { PAID, RETURNED } from "../digital/entitlements"
 import type { GiftCardStatus, GiftCardView } from "./types"
 
-const VIEW_COLUMNS = sql`
-  g."public_id", g."amount", g."currency", g."note", g."code_last4", g."status",
+/** A bought card (alias `g`) works while its order is paid and its piece is not returned. */
+export const NOT_BACKED = sql`g."order_line_id" IS NOT NULL AND NOT EXISTS (
+  SELECT 1 FROM "order_lines" l JOIN "orders" o ON o."id" = l."order_id"
+  WHERE l."id" = g."order_line_id" AND ${PAID} AND g."position" < l."quantity" - ${RETURNED})`
+
+export const VIEW_COLUMNS = sql`
+  g."public_id", g."amount", g."currency", g."note", g."code_last4",
+  CASE WHEN g."status" = 'active' AND ${NOT_BACKED} THEN 'void' ELSE g."status" END AS "status",
   g."expires_at", g."redeemed_at", g."created_at",
   (SELECT c."public_id" FROM "customers" c WHERE c."id" = g."redeemed_by_customer_id")
     AS "redeemed_by_customer_id"`

@@ -1,6 +1,7 @@
 ---
 import type { GuestOrderProps } from "../../../lib/guestOrderPage"
 import DownloadSection from "../components/DownloadSection.astro"
+import GiftCardSection from "../components/GiftCardSection.astro"
 import OrderDetail from "../components/OrderDetail.astro"
 import ReturnSection from "../components/ReturnSection.astro"
 import Layout from "../Layout.astro"
@@ -27,6 +28,7 @@ const {
   returnSettings,
   returns,
   downloads,
+  giftCards,
   idempotencyKey,
   statusMessage,
   errorMessage,
@@ -91,6 +93,7 @@ const { t } = Astro.locals
     fulfillments={fulfillments}
   />
 
+  <GiftCardSection giftCards={giftCards} />
   <DownloadSection downloads={downloads} />
 
   {/* No action: the form posts back to this URL, token included. */}

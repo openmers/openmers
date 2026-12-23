@@ -80,7 +80,7 @@ export function VariantsTable({
               </TableCell>
               <TableCell>{variantLabel(variant, options) || "-"}</TableCell>
               <TableCell>{variant.taxCategoryCode}</TableCell>
-              <TableCell>{variant.fulfillmentType}</TableCell>
+              <TableCell>{variant.giftCard ? "gift card" : variant.fulfillmentType}</TableCell>
               {canWrite ? (
                 <TableCell className="text-right">
                   <div className="flex flex-wrap justify-end gap-2">

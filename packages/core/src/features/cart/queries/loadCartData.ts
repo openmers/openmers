@@ -9,7 +9,7 @@ import {
 import { type BatchRows, chunked, type Platform, sqlStatement } from "../../../platform"
 import { type CompiledPromotion, collectRequirements } from "../../promotions"
 import type { PersonalizationValue } from "../personalization/schema"
-import type { CartData, CartLineData, CartRow } from "./cartData"
+import { type CartData, type CartLineData, type CartRow, UNTAXED } from "./cartData"
 
 type P = Pick<Platform, "db" | "batch">
 
@@ -58,7 +58,7 @@ function mapLine(r: Record<string, unknown>): CartLineData {
     customFields: json(r.custom_fields),
     productPersonalization: json(r.pp),
     variantPersonalization: json(r.vp),
-    taxCategoryId: Number(r.tax_category_id),
+    taxCategoryId: Number(r.gift_card) === 1 ? UNTAXED : Number(r.tax_category_id),
     physical: r.fulfillment_type === "physical",
     trackInventory: Number(r.track_inventory) === 1,
     baseVariantId: num(r.base_variant_id),
@@ -91,7 +91,7 @@ export async function loadCartData(
   const [cartRows = [], lineRows = [], channelRows = []] = await p.batch([
     sqlStatement(sql`SELECT * FROM "carts" WHERE "public_id" = ${input.cartPublicId}`),
     sqlStatement(sql`SELECT l.*, v."public_id" AS variant_public_id, v."product_id",
-        v."tax_category_id", v."fulfillment_type", v."track_inventory", v."base_variant_id",
+        v."tax_category_id", v."gift_card", v."fulfillment_type", v."track_inventory", v."base_variant_id",
         v."unit_factor", v."weight", v."length",
         v."width", v."height", v."min_order_qty", v."order_multiple",
         v."personalization" AS vp,

@@ -79,6 +79,12 @@ function selfCancelSql(customerId: number): SQL {
       WHERE pp."reservation_id" = "orders"."reservation_id" AND pp."state" = 'pending')`
 }
 
+/** A used gift card is spent money: the order it was bought with cannot be cancelled and refunded. */
+function usedGiftCardSql(): SQL {
+  return sql`EXISTS (SELECT 1 FROM "gift_cards" g JOIN "order_lines" gl ON gl."id" = g."order_line_id"
+    WHERE gl."order_id" = "orders"."id" AND g."status" = 'redeemed')`
+}
+
 function liveCaptureSql(now: number): SQL {
   return sql`EXISTS (SELECT 1 FROM "payments" p WHERE p."order_id" = "orders"."id"
     AND p."capture_claimed_at" IS NOT NULL AND p."capture_claimed_at" > ${now - CAPTURE_CLAIM_MS})`
@@ -91,21 +97,24 @@ export async function cancelOrder(
   const self = input.customerId === undefined ? undefined : selfCancelSql(input.customerId)
   const owner =
     input.customerId === undefined ? sql`` : sql` AND o."customer_id" = ${input.customerId}`
-  const [orders = [], payments = [], allowed = [], claims = []] = await ctx.platform.batch([
-    sqlStatement(sql`SELECT o."id", o."state", o."fulfillment_status", o."reservation_id",
+  const [orders = [], payments = [], allowed = [], claims = [], used = []] =
+    await ctx.platform.batch([
+      sqlStatement(sql`SELECT o."id", o."state", o."fulfillment_status", o."reservation_id",
         r."snapshot" FROM "orders" o JOIN "checkout_reservations" r ON r."id" = o."reservation_id"
       WHERE o."public_id" = ${input.orderPublicId} AND o."channel_id" = ${ctx.channelId}${owner}`),
-    // open admin refunds may still settle: refunding them again would exceed the payment
-    sqlStatement(sql`SELECT p."public_id", p."payment_method_id",
+      // open admin refunds may still settle: refunding them again would exceed the payment
+      sqlStatement(sql`SELECT p."public_id", p."payment_method_id",
         p."amount" - p."refunded_amount" - p."external_refunded_amount"
           - ${openAdminRefunds(sql`p."id"`)} AS "remaining"
       FROM "payments" p JOIN "orders" o ON o."id" = p."order_id"
       WHERE o."public_id" = ${input.orderPublicId} AND p."state" = 'settled' ORDER BY p."id"`),
-    sqlStatement(sql`SELECT 1 AS "ok" FROM "orders" WHERE "public_id" = ${input.orderPublicId}
+      sqlStatement(sql`SELECT 1 AS "ok" FROM "orders" WHERE "public_id" = ${input.orderPublicId}
       AND ${self ?? sql`1 = 1`}`),
-    sqlStatement(sql`SELECT 1 AS "ok" FROM "orders" WHERE "public_id" = ${input.orderPublicId}
+      sqlStatement(sql`SELECT 1 AS "ok" FROM "orders" WHERE "public_id" = ${input.orderPublicId}
       AND ${liveCaptureSql(ctx.now)}`),
-  ])
+      sqlStatement(sql`SELECT 1 AS "ok" FROM "orders" WHERE "public_id" = ${input.orderPublicId}
+      AND ${usedGiftCardSql()}`),
+    ])
   const o = orders[0]
   if (!o) throw new OrderError("NOT_FOUND", "order not found")
   // an admin cancel of a cancelled order resumes the credit and refund steps a crash left undone
@@ -115,6 +124,9 @@ export async function cancelOrder(
   }
   if (o.fulfillment_status !== "unfulfilled") {
     throw new OrderError("INVALID_TRANSITION", "order is already being fulfilled")
+  }
+  if (used[0]) {
+    throw new OrderError("INVALID_TRANSITION", "a gift card bought with this order has been used")
   }
   if (claims[0]) throw new OrderError("CONFLICT", "a payment capture is in progress")
   if (!allowed[0])
@@ -198,7 +210,7 @@ async function transitionToCancelled(
     to: "cancelled",
     actor: { type: ctx.actor.type, id: ctx.actor.id },
     data: input.reason ? { reason: input.reason } : undefined,
-    when: sql`${when} AND ${noLiveCapture}`,
+    when: sql`${when} AND ${noLiveCapture} AND NOT ${usedGiftCardSql()}`,
     extra: (won) => [
       ...(allocation.length > 0
         ? [

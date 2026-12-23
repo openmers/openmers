@@ -157,7 +157,8 @@ async function addedVariants(
     sql`, `,
   )
   const [variantRows = []] = await platform.batch([
-    sqlStatement(sql`SELECT v."public_id", v."sku", v."unit_factor", v."tax_category_id",
+    sqlStatement(sql`SELECT v."public_id", v."sku", v."unit_factor",
+        CASE WHEN v."gift_card" = 1 THEN 0 ELSE v."tax_category_id" END AS "tax_category_id",
         coalesce((SELECT t."name" FROM "product_translations" t
           WHERE t."product_id" = v."product_id"
             AND (t."channel_id" IS NULL OR t."channel_id" = ${input.channelId})

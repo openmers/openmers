@@ -76,6 +76,8 @@ export const productVariants = sqliteTable(
     fulfillmentType: text("fulfillment_type", { enum: ["physical", "digital"] })
       .notNull()
       .default("physical"),
+    // the buyer gets one gift card code per piece, worth what they paid for it
+    giftCard: integer("gift_card", { mode: "boolean" }).notNull().default(false),
     leadTimeDays: integer("lead_time_days"),
     // null = inherit from product, {enabled:false} = disabled
     personalization: text("personalization", { mode: "json" }).$type<Json>(),

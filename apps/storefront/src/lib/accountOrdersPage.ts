@@ -18,6 +18,7 @@ import { createShopApi, getChannelInfo } from "./api"
 import { t } from "./i18n"
 import { signInTo } from "./nextPath"
 import * as downloads from "./orderDownloads"
+import { toGiftCardModels } from "./orderGiftCards"
 import { returnErrorMessage, returnStatusMessage } from "./returnForm"
 import { buildPath } from "./routes"
 import {
@@ -214,6 +215,7 @@ export async function handleAccountOrder(
       returns: toReturnListModel(list.items, lang),
       returnActionPath: actionPath,
       downloads: downloads.toDownloadModels(owned.items, lang, Date.now()),
+      giftCards: toGiftCardModels(owned.giftCards, lang),
       idempotencyKey: crypto.randomUUID(),
       statusMessage: returnStatusMessage(Astro.url.searchParams.get("status")),
       errorMessage:

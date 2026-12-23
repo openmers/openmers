@@ -48,15 +48,20 @@ export type OrderEntitlementView = {
 }
 
 // Same "paid" set the fulfillment guard uses; a cancelled order never grants downloads.
-const PAID = sql`o."state" <> 'cancelled' AND o."payment_status" IN ('paid', 'partially_refunded')`
+// An order with nothing to pay (a coupon or store credit covered it) counts as paid.
+export const PAID = sql`o."state" <> 'cancelled'
+  AND (o."payment_status" IN ('paid', 'partially_refunded') OR o."total_gross" = 0)`
+
+/** Pieces of line `l` in open or settled returns; a rejected return does not count. */
+export const RETURNED = sql`coalesce((
+  SELECT sum(json_extract(j.value, '$.quantity')) FROM "returns" r, json_each(r."lines") j
+  WHERE r."order_id" = l."order_id" AND r."state" <> 'rejected'
+    AND json_extract(j.value, '$.order_line_id') = l."id"), 0)`
 
 // A line (alias `l`) whose open or settled returns cover its quantity is withdrawn: no grant, list
 // or download. Counted from the request on, so a pending withdrawal cannot be downloaded before
 // its refund; a rejected return gives access back.
-const NOT_RETURNED = sql`l."quantity" > coalesce((
-  SELECT sum(json_extract(j.value, '$.quantity')) FROM "returns" r, json_each(r."lines") j
-  WHERE r."order_id" = l."order_id" AND r."state" <> 'rejected'
-    AND json_extract(j.value, '$.order_line_id') = l."id"), 0)`
+const NOT_RETURNED = sql`l."quantity" > ${RETURNED}`
 
 /**
  * Lazily grants one download entitlement per paid digital order line, for the newest version of
