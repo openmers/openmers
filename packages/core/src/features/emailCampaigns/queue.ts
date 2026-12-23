@@ -1,96 +1,74 @@
 import { emailCampaigns } from "@openmers/db"
-import { eq, sql } from "drizzle-orm"
-import { type Platform, sqlStatement } from "../../platform"
+import { sql } from "drizzle-orm"
+import { sqlStatement } from "../../platform"
+import { type DeliveryOptions, marketingMailBlocker } from "../notify"
 import { enqueueStatement } from "../outbox"
 import { type CampaignAuditInfo, campaignAuditStatement } from "./audit"
-import { deliveryCountsByCampaign, toCampaignView } from "./read"
-import { listCampaignRecipientEmails } from "./recipients"
-import { EmailCampaignError, type EmailCampaignView } from "./types"
-
-export const EMAIL_CAMPAIGN_SEND_EVENT = "email_campaign.send"
+import { getCampaign, loadCampaign } from "./read"
+import { countCampaignRecipients } from "./recipients"
+import { CAMPAIGN_PRIORITY, EMAIL_CAMPAIGN_FANOUT_EVENT } from "./send"
+import {
+  type CampaignRef,
+  type CampaignSendPlatform,
+  EmailCampaignError,
+  type EmailCampaignView,
+} from "./types"
 
 export type QueueCampaignResult = { campaign: EmailCampaignView; queued: number }
 
-/**
- * Enqueues one outbox message per customer with granted marketing email consent, then marks the
- * campaign `queued`. Sending itself is not implemented in this slice.
- */
+/** Starts the send: the campaign is locked and a background job hands the recipients out in pages. */
 export async function queueCampaign(
-  p: Pick<Platform, "atomic" | "db">,
-  publicId: string,
+  p: CampaignSendPlatform,
+  ref: CampaignRef,
   now: number,
+  delivery: DeliveryOptions,
   audit?: CampaignAuditInfo,
 ): Promise<QueueCampaignResult> {
-  const [campaign] = await p.db
-    .select()
-    .from(emailCampaigns)
-    .where(eq(emailCampaigns.publicId, publicId))
-    .limit(1)
-  if (!campaign) throw new EmailCampaignError("NOT_FOUND", "campaign not found")
+  const campaign = await loadCampaign(p, ref)
   if (campaign.status !== "draft")
     throw new EmailCampaignError("INVALID_STATE", "only draft campaigns can be queued")
+  const blocker = await marketingMailBlocker(p, ref.channelId, delivery)
+  if (blocker) throw new EmailCampaignError("INVALID_STATE", blocker)
+  const recipientCount = await countCampaignRecipients(p, ref.channelId)
+  if (recipientCount === 0)
+    throw new EmailCampaignError(
+      "INVALID_STATE",
+      "no customer of this shop agreed to marketing mail",
+    )
 
-  const emails = await listCampaignRecipientEmails(p)
-  const recipients = emails.map((email) => ({ email }))
-
-  const statements = recipients.map((r) =>
+  const draft = sql`EXISTS (SELECT 1 FROM ${emailCampaigns}
+    WHERE ${emailCampaigns.id} = ${campaign.id} AND ${emailCampaigns.status} = 'draft')`
+  const changes = await p.atomic([
     enqueueStatement(
       p.db,
       {
         kind: "notify",
-        event: EMAIL_CAMPAIGN_SEND_EVENT,
-        payload: { campaign: campaign.publicId, recipient: r.email },
-        dedupeKey: `email_campaign:${campaign.publicId}:${r.email.toLowerCase()}`,
+        event: EMAIL_CAMPAIGN_FANOUT_EVENT,
+        payload: { campaign: campaign.publicId },
+        priority: CAMPAIGN_PRIORITY,
       },
       now,
-      sql`EXISTS (SELECT 1 FROM ${emailCampaigns} WHERE ${emailCampaigns.id} = ${campaign.id} AND ${emailCampaigns.status} = 'draft')`,
+      draft,
     ),
-  )
-  // Chunked enqueues keep each atomic batch under DB limits; a failure between chunks is safe to retry since the draft-status guard and dedupeKey skip already-enqueued rows.
-  for (let i = 0; i < statements.length; i += 200) {
-    await p.atomic(statements.slice(i, i + 200))
-  }
-  await p.atomic([
     campaignAuditStatement(
       p.db,
       audit,
       {
         action: "emailCampaigns:queue",
-        publicId: campaign.publicId,
+        ...ref,
         before: { status: "draft" },
-        after: { status: "queued", recipientCount: recipients.length },
+        after: { status: "queued", recipientCount },
       },
       now,
-      sql`EXISTS (SELECT 1 FROM ${emailCampaigns} WHERE ${emailCampaigns.id} = ${campaign.id} AND ${emailCampaigns.status} = 'draft')`,
+      draft,
     ),
     sqlStatement(
-      sql`UPDATE ${emailCampaigns} SET status = 'queued', recipient_count = ${recipients.length},
+      sql`UPDATE ${emailCampaigns} SET status = 'queued', recipient_count = ${recipientCount},
           updated_at = ${now}
         WHERE ${emailCampaigns.id} = ${campaign.id} AND ${emailCampaigns.status} = 'draft'`,
     ),
   ])
-  const [updated] = await p.db
-    .select()
-    .from(emailCampaigns)
-    .where(eq(emailCampaigns.id, campaign.id))
-    .limit(1)
-  const counts = updated
-    ? (await deliveryCountsByCampaign(p, [updated.publicId])).get(updated.publicId)
-    : undefined
-  const view = updated
-    ? toCampaignView(updated, counts)
-    : {
-        publicId: campaign.publicId,
-        name: campaign.name,
-        subject: campaign.subject,
-        body: campaign.body,
-        status: "queued" as const,
-        recipientCount: recipients.length,
-        pendingCount: 0,
-        sentCount: 0,
-        failedCount: 0,
-        createdAt: campaign.createdAt,
-        updatedAt: now,
-      }
-  return { campaign: view, queued: recipients.length }
+  if (changes.at(-1) !== 1)
+    throw new EmailCampaignError("INVALID_STATE", "campaign was queued concurrently")
+  return { campaign: await getCampaign(p, ref), queued: recipientCount }
 }

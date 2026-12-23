@@ -13,6 +13,10 @@ const row = (publicId: string, name: string, status: "draft" | "queued") => ({
   body: "Body",
   status,
   recipientCount: status === "queued" ? 3 : 0,
+  pendingCount: status === "queued" ? 1 : 0,
+  sentCount: status === "queued" ? 2 : 0,
+  skippedCount: 0,
+  failedCount: 0,
   createdAt: 0,
   updatedAt: 100,
 })
@@ -21,7 +25,7 @@ function open() {
   const api = mockApi({
     "admin.me": me(["customers:read", "customers:write"]),
     "admin.campaigns.list": () => ({
-      items: [row("cmp_draft", "Draft", "draft"), row("cmp_queued", "Queued", "queued")],
+      items: [row("cmp_draft", "News", "draft"), row("cmp_queued", "Queued", "queued")],
     }),
     "admin.campaigns.duplicate": () => row("cmp_copy", "Queued (copy)", "draft"),
   })
@@ -44,7 +48,7 @@ describe("CampaignsPage", () => {
 
   it("duplicates a row and hides Edit for non-drafts", async () => {
     const { api, user } = open()
-    expect(await screen.findByRole("cell", { name: "queued" })).toBeInTheDocument()
+    expect(await screen.findByRole("cell", { name: "2 sent · 1 waiting" })).toBeInTheDocument()
     expect(screen.getAllByRole("button", { name: "Edit" })).toHaveLength(1)
     expect(screen.getByRole("cell", { name: "3" })).toBeInTheDocument()
     const buttons = screen.getAllByRole("button", { name: "Duplicate" })
@@ -55,6 +59,25 @@ describe("CampaignsPage", () => {
         publicId: "cmp_queued",
       }),
     )
+  })
+
+  it("tries a campaign on oneself, then sends it to the shown customers", async () => {
+    const api = mockApi({
+      "admin.me": me(["customers:read", "customers:write"]),
+      "admin.campaigns.list": () => ({ items: [row("cmp_draft", "News", "draft")] }),
+      "admin.campaigns.testSend": () => ({ status: "sent" }),
+      "admin.campaigns.preview": () => ({ count: 2, sample: ["a@x.test"] }),
+      "admin.campaigns.queue": () => ({ campaign: row("cmp_draft", "News", "queued"), queued: 2 }),
+    })
+    const user = userEvent.setup()
+    renderApp("/campaigns?embedded=1")
+    await user.click(await screen.findByRole("button", { name: "Send me a test" }))
+    expect(await screen.findByText("Test sent to your own address")).toBeInTheDocument()
+
+    await user.click(screen.getByRole("button", { name: "Send" }))
+    expect(await screen.findByText("2 recipient(s) will receive this email.")).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Send" }))
+    await waitFor(() => expect(api.callsTo("admin.campaigns.queue")).toHaveLength(1))
   })
 
   it("caps campaign fields and explains missing values", async () => {
@@ -68,7 +91,6 @@ describe("CampaignsPage", () => {
     await user.click(await screen.findByRole("button", { name: "New campaign" }))
     expect(screen.getByLabelText("Name")).toHaveAttribute("maxLength", "200")
     expect(screen.getByLabelText("Subject")).toHaveAttribute("maxLength", "200")
-    expect(screen.getByLabelText("Body")).toHaveAttribute("maxLength", "100000")
     expect(screen.getByRole("button", { name: "Save" })).toBeDisabled()
     expect(screen.queryAllByRole("alert")).toHaveLength(0)
     expect(screen.getByLabelText("Name")).not.toHaveAttribute("aria-describedby")
@@ -90,12 +112,12 @@ describe("CampaignsPage", () => {
       "admin.me": me(["customers:read", "customers:write"]),
       "admin.campaigns.list": async (input: unknown) => {
         if ((input as { q?: string } | undefined)?.q) await pending
-        return { items: [row("cmp_draft", "Draft", "draft")] }
+        return { items: [row("cmp_draft", "News", "draft")] }
       },
     })
     renderApp("/campaigns?embedded=1")
     const user = userEvent.setup()
-    expect(await screen.findByRole("cell", { name: "draft" })).toBeInTheDocument()
+    expect(await screen.findByRole("cell", { name: "Draft" })).toBeInTheDocument()
 
     const input = screen.getByRole("searchbox", { name: "Search campaigns" })
     await user.click(input)
@@ -110,7 +132,7 @@ describe("CampaignsPage", () => {
 
     expect(input).toHaveValue("spring")
     expect(input).toHaveFocus()
-    expect(screen.getByRole("cell", { name: "draft" })).toBeInTheDocument()
+    expect(screen.getByRole("cell", { name: "Draft" })).toBeInTheDocument()
 
     release?.()
     await waitFor(() => expect(input).toHaveFocus())

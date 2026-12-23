@@ -2,7 +2,7 @@
 // provider message that echoes the address, the reset URL or the token is scrubbed before it lands
 // in `error` (15-bildirimler §8).
 import { notificationLog } from "@openmers/db"
-import type { Platform } from "../../../platform"
+import type { AtomicStatement, Platform } from "../../../platform"
 import { maskRecipient } from "../log/maskRecipient"
 
 const MAX_ERROR_LENGTH = 500
@@ -34,7 +34,7 @@ export function safeError(error: unknown, secrets: readonly string[]): string {
 }
 
 /** One row per outbox id; a retried delivery overwrites the earlier failure. */
-export async function writeLog(p: Pick<Platform, "db">, input: LogInput): Promise<void> {
+export function logStatement(p: Pick<Platform, "db">, input: LogInput): AtomicStatement {
   const row = {
     type: input.type,
     channel: input.channel,
@@ -46,7 +46,7 @@ export async function writeLog(p: Pick<Platform, "db">, input: LogInput): Promis
     outboxPublicId: input.outboxPublicId,
     createdAt: input.now,
   }
-  await p.db
+  return p.db
     .insert(notificationLog)
     .values(row)
     .onConflictDoUpdate({
@@ -61,4 +61,9 @@ export async function writeLog(p: Pick<Platform, "db">, input: LogInput): Promis
         error: row.error,
       },
     })
+    .toSQL()
+}
+
+export async function writeLog(p: Pick<Platform, "db" | "atomic">, input: LogInput): Promise<void> {
+  await p.atomic([logStatement(p, input)])
 }

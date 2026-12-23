@@ -29,6 +29,12 @@ export { BACK_IN_STOCK_PRODUCT_PATH } from "./handlers/backInStock"
 export { sendBankTransferDetails } from "./handlers/bankTransfer"
 export { CART_REMINDER_PATH } from "./handlers/cartReminder"
 export { createDeliveryHandler, type DeliveryOptions } from "./handlers/delivery"
+export { logStatement, safeError } from "./handlers/deliveryLog"
+export {
+  type MarketingMail,
+  marketingMailBlocker,
+  sendMarketingMail,
+} from "./handlers/marketingMail"
 export { orderCancelledHandler } from "./handlers/orderCancelled"
 export { orderDeliveredHandler } from "./handlers/orderDelivered"
 export {

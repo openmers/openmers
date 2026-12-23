@@ -53,12 +53,12 @@ const coreNavItems: NavItem[] = [
     ],
   },
   { to: "/media", label: "Media", permission: "media:read", icon: Columns3 },
-  // `/campaigns` has no entry: a queued campaign is never sent.
   {
     to: "/promotions",
     label: "Promotions",
     permission: "promotions:read",
     icon: Percent,
+    children: [{ to: "/campaigns", label: "E-mail campaigns", permission: "customers:read" }],
   },
   {
     to: "/orders",

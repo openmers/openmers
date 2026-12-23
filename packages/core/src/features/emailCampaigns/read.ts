@@ -1,83 +1,82 @@
 import { emailCampaigns, outbox } from "@openmers/db"
-import { and, desc, eq, inArray, type SQL, sql } from "drizzle-orm"
+import { and, desc, eq, type SQL, sql } from "drizzle-orm"
 import { escapeLike } from "../../lib/like"
-import { EmailCampaignError, type EmailCampaignPlatform, type EmailCampaignView } from "./types"
+import {
+  type CampaignRef,
+  EmailCampaignError,
+  type EmailCampaignPlatform,
+  type EmailCampaignView,
+} from "./types"
 
-export type ListCampaignsInput = { q?: string }
+export type CampaignRow = typeof emailCampaigns.$inferSelect
+type P = Pick<EmailCampaignPlatform, "db">
 
-export type CampaignDeliveryCounts = {
-  pendingCount: number
-  sentCount: number
-  failedCount: number
-}
+export const EMAIL_CAMPAIGN_SEND_EVENT = "email_campaign.send"
 
-const NO_COUNTS: CampaignDeliveryCounts = { pendingCount: 0, sentCount: 0, failedCount: 0 }
-
-export function toCampaignView(
-  row: typeof emailCampaigns.$inferSelect,
-  counts: CampaignDeliveryCounts = NO_COUNTS,
-): EmailCampaignView {
+/** `failed`: deliveries given up after every retry. */
+export function toCampaignView(row: CampaignRow, failed = 0): EmailCampaignView {
+  const pending =
+    row.status === "draft"
+      ? 0
+      : Math.max(0, row.recipientCount - row.sentCount - row.skippedCount - failed)
+  const done = row.status === "queued" && pending === 0 && row.queuedCount === row.recipientCount
   return {
     publicId: row.publicId,
     name: row.name,
     subject: row.subject,
     body: row.body,
-    status: row.status,
+    status: done ? "sent" : row.status,
     recipientCount: row.recipientCount,
-    ...counts,
+    pendingCount: pending,
+    sentCount: row.sentCount,
+    skippedCount: row.skippedCount,
+    failedCount: failed,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   }
 }
 
-export async function getCampaign(
-  p: Pick<EmailCampaignPlatform, "db">,
-  publicId: string,
-): Promise<EmailCampaignView> {
+export async function loadCampaign(p: P, ref: CampaignRef): Promise<CampaignRow> {
   const [row] = await p.db
     .select()
     .from(emailCampaigns)
-    .where(eq(emailCampaigns.publicId, publicId))
+    .where(
+      and(eq(emailCampaigns.publicId, ref.publicId), eq(emailCampaigns.channelId, ref.channelId)),
+    )
     .limit(1)
   if (!row) throw new EmailCampaignError("NOT_FOUND", "campaign not found")
-  const counts = await deliveryCountsByCampaign(p, [row.publicId])
-  return toCampaignView(row, counts.get(row.publicId))
+  return row
 }
 
-type CountRow = { campaign: string; pending: number; sent: number; failed: number }
+export async function getCampaign(p: P, ref: CampaignRef): Promise<EmailCampaignView> {
+  const row = await loadCampaign(p, ref)
+  const failed = await failedByCampaign(p, [row.publicId])
+  return toCampaignView(row, failed.get(row.publicId))
+}
 
-export async function deliveryCountsByCampaign(
-  p: Pick<EmailCampaignPlatform, "db">,
-  publicIds: string[],
-): Promise<Map<string, CampaignDeliveryCounts>> {
-  const out = new Map<string, CampaignDeliveryCounts>()
-  if (publicIds.length === 0) return out
+async function failedByCampaign(p: P, publicIds: string[]): Promise<Map<string, number>> {
+  if (publicIds.length === 0) return new Map()
   const campaign = sql<string>`json_extract(${outbox.payload}, '$.campaign')`
-  const rows = (await p.db
-    .select({
-      campaign,
-      pending: sql<number>`sum(case when ${outbox.status} in ('pending', 'sending') then 1 else 0 end)`,
-      sent: sql<number>`sum(case when ${outbox.status} = 'sent' then 1 else 0 end)`,
-      failed: sql<number>`sum(case when ${outbox.status} in ('failed', 'dead') then 1 else 0 end)`,
-    })
+  const rows = await p.db
+    .select({ campaign, failed: sql<number>`count(*)` })
     .from(outbox)
-    .where(sql`${outbox.event} = 'email_campaign.send' and ${inArray(campaign, publicIds)}`)
-    .groupBy(campaign)) as CountRow[]
-  for (const row of rows) {
-    out.set(row.campaign, {
-      pendingCount: Number(row.pending),
-      sentCount: Number(row.sent),
-      failedCount: Number(row.failed),
-    })
-  }
-  return out
+    .where(
+      and(
+        eq(outbox.status, "dead"),
+        eq(outbox.event, EMAIL_CAMPAIGN_SEND_EVENT),
+        sql`${campaign} IN (SELECT value FROM json_each(${JSON.stringify(publicIds)}))`,
+      ),
+    )
+    .groupBy(campaign)
+  return new Map(rows.map((row) => [row.campaign, Number(row.failed)]))
 }
 
+/** The newest campaigns of the shop. */
 export async function listCampaigns(
-  p: Pick<EmailCampaignPlatform, "db">,
-  input: ListCampaignsInput = {},
+  p: P,
+  input: { channelId: number; q?: string },
 ): Promise<EmailCampaignView[]> {
-  const filters: SQL[] = []
+  const filters: SQL[] = [eq(emailCampaigns.channelId, input.channelId)]
   const term = input.q?.trim().slice(0, 100)
   if (term) {
     const pattern = `%${escapeLike(term)}%`
@@ -91,9 +90,10 @@ export async function listCampaigns(
     .from(emailCampaigns)
     .where(and(...filters))
     .orderBy(desc(emailCampaigns.createdAt), desc(emailCampaigns.id))
-  const counts = await deliveryCountsByCampaign(
+    .limit(200)
+  const failed = await failedByCampaign(
     p,
-    rows.map((row) => row.publicId),
+    rows.filter((row) => row.status !== "draft").map((row) => row.publicId),
   )
-  return rows.map((row) => toCampaignView(row, counts.get(row.publicId)))
+  return rows.map((row) => toCampaignView(row, failed.get(row.publicId)))
 }

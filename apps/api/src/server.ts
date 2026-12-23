@@ -4,6 +4,7 @@ import { getRequestListener } from "@hono/node-server"
 import {
   catalogIndexHandlers,
   composeJobHandlers,
+  createCampaignHandlers,
   createChannelRegistry,
   createDeliverWebhook,
   createNotifyHandlers,
@@ -96,6 +97,12 @@ const agentRuntime = configuredAgent && {
     agentRuns = agentRuns.then(work).catch((error) => logError("agent run failed", error))
   },
 }
+const delivery = {
+  email: notifyEmail?.email,
+  from: notifyEmail?.from,
+  unsubscribe: createUnsubscribeSigner(env.OPENMERS_AUTH_SECRET),
+  urls: { publicUrl: env.OPENMERS_PUBLIC_URL, storefrontUrl: env.OPENMERS_STOREFRONT_URL },
+}
 // Handlers arrive with their own features; unregistered topics become `failed`.
 const poller = createPoller({
   platform,
@@ -108,14 +115,8 @@ const poller = createPoller({
     agentEventHandlers(agentRuntime, commerce),
     storeAppHandlers(commerce),
     catalogIndexHandlers,
-    createNotifyHandlers({
-      email: notifyEmail?.email,
-      from: notifyEmail?.from,
-      sms: notifySms?.sms,
-      smsFrom: notifySms?.smsFrom,
-      unsubscribe: createUnsubscribeSigner(env.OPENMERS_AUTH_SECRET),
-      urls: { publicUrl: env.OPENMERS_PUBLIC_URL, storefrontUrl: env.OPENMERS_STOREFRONT_URL },
-    }),
+    createNotifyHandlers({ ...delivery, sms: notifySms?.sms, smsFrom: notifySms?.smsFrom }),
+    createCampaignHandlers(delivery),
     createReportHandlers(),
     unconsumedEventHandlers,
     defineHandlers({

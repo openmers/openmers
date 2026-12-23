@@ -11,11 +11,11 @@ import {
   Hint,
   Input,
   Label,
-  Textarea,
   toast,
 } from "@openmers/ui"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
+import { RichTextEditor } from "../../components/RichTextEditor"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import type { Campaign } from "./CampaignsPage"
@@ -135,17 +135,9 @@ export function CampaignDialog({
               ) : null}
             </div>
             <div className="flex flex-col gap-1">
-              <Label htmlFor="campaign-body">Body</Label>
-              <Textarea
-                id="campaign-body"
-                rows={8}
-                maxLength={CAMPAIGN_BODY_MAX}
-                value={body}
-                aria-invalid={shown.body ? true : undefined}
-                aria-describedby={shown.body ? "campaign-body-error" : undefined}
-                onChange={(event) => setBody(event.target.value)}
-                onBlur={() => setTouched((prev) => ({ ...prev, body: true }))}
-              />
+              <Label>Body</Label>
+              <RichTextEditor value={body} placeholder="Write your e-mail" onChange={setBody} />
+              <Hint>Your logo, address and an unsubscribe link are added to every e-mail.</Hint>
               {shown.body ? (
                 <Hint id="campaign-body-error" variant="error" role="alert">
                   {shown.body}

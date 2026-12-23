@@ -1,6 +1,7 @@
 import {
   catalogIndexHandlers,
   composeJobHandlers,
+  createCampaignHandlers,
   createDeliverWebhook,
   createNotifyHandlers,
   createReportHandlers,
@@ -27,18 +28,20 @@ export function workerJobHandlers(
   config: WorkerConfig,
   notify: DeliveryOptions,
 ): JobHandlers {
+  const delivery = {
+    ...notify,
+    unsubscribe: createUnsubscribeSigner(config.OPENMERS_AUTH_SECRET),
+    urls: {
+      publicUrl: config.OPENMERS_PUBLIC_URL,
+      storefrontUrl: config.OPENMERS_STOREFRONT_URL,
+    },
+  }
   return composeJobHandlers(
     agentEventHandlers(runtime, commerce),
     storeAppHandlers(commerce),
     catalogIndexHandlers,
-    createNotifyHandlers({
-      ...notify,
-      unsubscribe: createUnsubscribeSigner(config.OPENMERS_AUTH_SECRET),
-      urls: {
-        publicUrl: config.OPENMERS_PUBLIC_URL,
-        storefrontUrl: config.OPENMERS_STOREFRONT_URL,
-      },
-    }),
+    createNotifyHandlers(delivery),
+    createCampaignHandlers(delivery),
     createReportHandlers(),
     unconsumedEventHandlers,
     purgeJobHandlers,

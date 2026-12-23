@@ -1,18 +1,22 @@
 import { getCampaign } from "./read"
-import { listCampaignRecipientEmails, RECIPIENT_SAMPLE_LIMIT } from "./recipients"
-import type { EmailCampaignPlatform } from "./types"
+import {
+  campaignRecipientsAfter,
+  countCampaignRecipients,
+  RECIPIENT_SAMPLE_LIMIT,
+} from "./recipients"
+import type { CampaignRef, EmailCampaignPlatform } from "./types"
 
 export type CampaignRecipientPreview = { count: number; sample: string[] }
 
-/**
- * Preview recipients for a campaign using the exact same rule as `queueCampaign`: total count and
- * up to `RECIPIENT_SAMPLE_LIMIT` raw email addresses (admin-only, unmasked).
- */
+/** Recipients by the same rule as the send: total count and the first few addresses, unmasked. */
 export async function previewCampaignRecipients(
   p: Pick<EmailCampaignPlatform, "db">,
-  publicId: string,
+  ref: CampaignRef,
 ): Promise<CampaignRecipientPreview> {
-  await getCampaign(p, publicId)
-  const emails = await listCampaignRecipientEmails(p)
-  return { count: emails.length, sample: emails.slice(0, RECIPIENT_SAMPLE_LIMIT) }
+  await getCampaign(p, ref)
+  const [count, sample] = await Promise.all([
+    countCampaignRecipients(p, ref.channelId),
+    campaignRecipientsAfter(p, ref.channelId, 0, RECIPIENT_SAMPLE_LIMIT),
+  ])
+  return { count, sample: sample.map((row) => row.email) }
 }

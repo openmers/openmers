@@ -5,14 +5,7 @@ import { cookieOf, NOW, pair } from "../products/__testing__/harness"
 
 const FIELDS = { name: "Spring sale", subject: "Spring", body: "Hello there" }
 
-async function setup() {
-  const t = await twoChannels()
-  const auditRows = () =>
-    t.h.sqlite.write
-      .prepare("SELECT action FROM audit_log WHERE action LIKE 'campaigns:%'")
-      .all() as { action: string }[]
-  return { ...t, auditRows }
-}
+const setup = twoChannels
 
 async function wholesaleStaff(t: Awaited<ReturnType<typeof setup>>) {
   const email = "wholesale-cmp@example.com"
@@ -64,6 +57,7 @@ describe("admin campaigns routes", () => {
       ["campaigns/duplicate", { publicId: "cmp_x" }],
       ["campaigns/queue", { publicId: "cmp_x" }],
       ["campaigns/preview", { publicId: "cmp_x" }],
+      ["campaigns/testSend", { publicId: "cmp_x" }],
     ] as const) {
       expect((await t.send(path, input)).status, path).toBe(401)
     }
@@ -112,36 +106,33 @@ describe("admin campaigns routes", () => {
       sample: [],
     })
 
-    const queued = await t.asOwner("campaigns/queue", { publicId })
-    expect(queued.status).toBe(200)
-    expect(queued.body).toMatchObject({ queued: 0, campaign: { status: "queued" } })
-    // A queued campaign can no longer be edited or deleted.
-    expect((await t.asOwner("campaigns/update", { publicId, subject: "Nope" })).status).toBe(409)
-    expect((await t.asOwner("campaigns/delete", { publicId })).status).toBe(409)
+    // No e-mail service in this harness: the send does not start, the draft stays.
+    expect((await t.asOwner("campaigns/queue", { publicId })).status).toBe(409)
+    expect((await t.asOwner("campaigns/testSend", { publicId })).status).toBe(409)
+    expect((await t.asOwner("campaigns/get", { publicId })).body).toMatchObject({ status: "draft" })
 
     expect((await t.asOwner("campaigns/delete", { publicId: copyId })).status).toBe(200)
     expect((await t.asOwner("campaigns/get", { publicId: copyId })).status).toBe(404)
   })
 
-  it("channel-bound admin answers 403 on every route, even on its own channel", async () => {
+  it("a channel-bound admin has its own shop's campaigns only", async () => {
     const t = await setup()
     const wholesale = await wholesaleStaff(t)
     const created = await t.asOwner("campaigns/create", FIELDS)
     const publicId = (created.body as { publicId: string }).publicId
-    const before = t.auditRows().length
-    // Recipients span every channel, so customers:read/write on wholesale alone is not enough.
+    expect((await wholesale("campaigns/list", {})).body).toEqual({ items: [] })
     for (const [path, input] of [
-      ["campaigns/list", {}],
       ["campaigns/get", { publicId }],
-      ["campaigns/create", FIELDS],
       ["campaigns/update", { publicId, subject: "New" }],
       ["campaigns/delete", { publicId }],
       ["campaigns/duplicate", { publicId }],
       ["campaigns/queue", { publicId }],
+      ["campaigns/testSend", { publicId }],
       ["campaigns/preview", { publicId }],
     ] as const) {
-      expect((await wholesale(path, input)).status, path).toBe(403)
+      expect((await wholesale(path, input)).status, path).toBe(404)
     }
-    expect(t.auditRows().length).toBe(before)
+    expect((await wholesale("campaigns/create", FIELDS)).status).toBe(200)
+    expect((await wholesale("campaigns/list", {})).body).toMatchObject({ items: [FIELDS] })
   })
 })

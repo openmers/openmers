@@ -17,29 +17,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import type { Campaign } from "./CampaignsPage"
 
-export function DuplicateButton({ campaign }: { campaign: Campaign }) {
-  const queryClient = useQueryClient()
-  const duplicate = useMutation({
-    mutationFn: () => rpc.admin.campaigns.duplicate({ publicId: campaign.publicId }),
-    onSuccess: () => {
-      toast.success("Draft copy created")
-      void queryClient.invalidateQueries({ queryKey: rpc.admin.campaigns.key() })
-    },
-    onError: (error) => toast.error(toApiError(error).message),
-  })
-  return (
-    <Button
-      type="button"
-      size="small"
-      variant="secondary"
-      isLoading={duplicate.isPending}
-      onClick={() => duplicate.mutate()}
-    >
-      Duplicate
-    </Button>
-  )
-}
-
+/** Shows who will get the campaign, then sends it to all of them. */
 export function QueueButton({ campaign }: { campaign: Campaign }) {
   const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)
@@ -51,7 +29,7 @@ export function QueueButton({ campaign }: { campaign: Campaign }) {
   const queue = useMutation({
     mutationFn: () => rpc.admin.campaigns.queue({ publicId: campaign.publicId }),
     onSuccess: (result) => {
-      toast.success(`Queued for ${result.queued} recipient(s)`)
+      toast.success(`Sending to ${result.queued} customer(s)`)
       void queryClient.invalidateQueries({ queryKey: rpc.admin.campaigns.key() })
       setOpen(false)
     },
@@ -69,18 +47,17 @@ export function QueueButton({ campaign }: { campaign: Campaign }) {
           setOpen(true)
         }}
       >
-        Queue send
+        Send
       </Button>
       <FocusModal open={open} onOpenChange={setOpen}>
         <FocusModalContent>
           <FocusModalHeader>
-            <FocusModalTitle>Queue campaign</FocusModalTitle>
+            <FocusModalTitle>Send campaign</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody>
             <FocusModalDescription>
-              This queues one outbox message per customer with marketing consent for “
-              {campaign.name}
-              ”. Sending is not performed yet.
+              “{campaign.name}” goes to every customer of this shop who agreed to marketing e-mail.
+              A large list takes a while. It cannot be stopped or taken back.
             </FocusModalDescription>
             {preview.isPending ? (
               <p className="mt-3 text-sm text-muted-foreground">Loading recipients…</p>
@@ -120,7 +97,7 @@ export function QueueButton({ campaign }: { campaign: Campaign }) {
               disabled={!preview.data || preview.data.count === 0}
               onClick={() => queue.mutate()}
             >
-              Queue send
+              Send
             </Button>
           </FocusModalFooter>
         </FocusModalContent>

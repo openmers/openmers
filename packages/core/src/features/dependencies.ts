@@ -34,7 +34,7 @@ export const featureDependencies: Record<string, readonly string[]> = {
   customers: ["audit", "backInStock", "companies", "ids", "reviews", "wishlist"],
   digital: ["ids", "media"],
   documents: ["ids", "orders", "settings"],
-  emailCampaigns: ["audit", "customers", "ids", "outbox"],
+  emailCampaigns: ["audit", "customers", "ids", "notify", "outbox"],
   entitlements: [],
   extend: ["compat"],
   facets: ["audit", "cache", "catalog", "collections", "outbox"],

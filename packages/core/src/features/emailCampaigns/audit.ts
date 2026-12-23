@@ -7,11 +7,11 @@ import { auditActorOf } from "../customers/account/auditActor"
 /** Who performed a campaign command; omitted by internal callers, which audit as the system. */
 export type CampaignAuditInfo = { actor?: CtxActor; requestId?: string }
 
-/** Audit row for a campaign command; campaigns span every channel, so no channel id. */
+/** Audit row for a campaign command; it belongs to the campaign's sales channel. */
 export function campaignAuditStatement(
   db: Platform["db"],
   info: CampaignAuditInfo | undefined,
-  entry: { action: string; publicId: string; before?: unknown; after?: unknown },
+  entry: { action: string; publicId: string; channelId: number; before?: unknown; after?: unknown },
   now: number,
   when?: SQL,
 ): AtomicStatement {
@@ -22,6 +22,7 @@ export function campaignAuditStatement(
       action: entry.action,
       entityType: "email_campaign",
       entityPublicId: entry.publicId,
+      channelId: entry.channelId,
       before: entry.before,
       after: entry.after,
       requestId: info?.requestId,

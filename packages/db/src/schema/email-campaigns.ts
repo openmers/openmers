@@ -1,10 +1,12 @@
 import { sql } from "drizzle-orm"
 import { check, index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core"
+import { channels } from "./channels"
 import { createdAt, publicId, updatedAt } from "./columns"
 
 export const emailCampaignStatuses = ["draft", "queued", "sent"] as const
 
-// Marketing e-mail campaigns: authored as drafts, then queued as one outbox message per recipient.
+// Marketing e-mail campaigns: authored as drafts, then sent in the background, one
+// outbox message per recipient of the campaign's sales channel.
 export const emailCampaigns = sqliteTable(
   "email_campaigns",
   {
@@ -14,13 +16,22 @@ export const emailCampaigns = sqliteTable(
     subject: text("subject").notNull(),
     body: text("body").notNull(),
     status: text("status", { enum: emailCampaignStatuses }).notNull().default("draft"),
+    /** The shop that sends it; only its customers get it. */
+    channelId: integer("channel_id").references(() => channels.id),
     recipientCount: integer("recipient_count").notNull().default(0),
+    /** Recipients handed to the outbox so far, and the last customer id among them. */
+    queuedCount: integer("queued_count").notNull().default(0),
+    queuedTo: integer("queued_to").notNull().default(0),
+    sentCount: integer("sent_count").notNull().default(0),
+    /** No longer reachable when their turn came: unsubscribed, bounced, erased. */
+    skippedCount: integer("skipped_count").notNull().default(0),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [
     uniqueIndex("email_campaigns_public_id_uq").on(t.publicId),
     index("email_campaigns_status_idx").on(t.status),
+    index("email_campaigns_channel_idx").on(t.channelId, t.createdAt),
     check("email_campaigns_status_ck", sql`${t.status} IN ('draft', 'queued', 'sent')`),
     check("email_campaigns_name_ck", sql`length(${t.name}) > 0`),
     check("email_campaigns_subject_ck", sql`length(${t.subject}) > 0`),

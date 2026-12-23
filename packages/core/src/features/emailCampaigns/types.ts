@@ -14,6 +14,8 @@ export type EmailCampaignView = {
   pendingCount: number
   sentCount: number
   failedCount: number
+  /** No longer reachable when their turn came: unsubscribed, bounced, erased. */
+  skippedCount: number
   createdAt: number
   updatedAt: number
 }
@@ -69,3 +71,10 @@ export function validateCampaignFields(input: { name?: string; subject?: string;
 }
 
 export type EmailCampaignPlatform = Pick<Platform, "atomic" | "db">
+export type CampaignSendPlatform = Pick<
+  Platform,
+  "atomic" | "db" | "storage" | "secrets" | "outside"
+>
+
+/** A campaign is only found in its own sales channel. */
+export type CampaignRef = { channelId: number; publicId: string }

@@ -50,13 +50,4 @@ export const AGENT_EXEMPT: Record<string, string> = {
   "admins.setStatus": "Suspends or restores an admin's access; kept human-only.",
   "blogComments.settings.get": "Channel setting read for the admin UI.",
   "blogComments.settings.update": "Channel setting write for the admin UI.",
-  // Hidden in the admin as well: a queued campaign is never sent.
-  "campaigns.list": "Campaigns are hidden until sending exists.",
-  "campaigns.get": "Campaigns are hidden until sending exists.",
-  "campaigns.create": "Campaigns are hidden until sending exists.",
-  "campaigns.update": "Campaigns are hidden until sending exists.",
-  "campaigns.delete": "Campaigns are hidden until sending exists.",
-  "campaigns.duplicate": "Campaigns are hidden until sending exists.",
-  "campaigns.queue": "Campaigns are hidden until sending exists.",
-  "campaigns.preview": "Campaigns are hidden until sending exists.",
 }
