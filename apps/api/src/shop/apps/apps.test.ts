@@ -1,0 +1,109 @@
+import { applyDraft, createDraft, editDraft } from "@openmers/core"
+import { afterAll, afterEach, expect, it, vi } from "vitest"
+import { testCodeRunner } from "../../admin/storeApps/__testing__/codeRunner"
+import { routeGroup } from "../../middleware/rateLimit"
+import { commerceHarness, NOW, signedIn } from "../checkout/testHarness"
+
+const codeRunner = testCodeRunner()
+afterAll(() => codeRunner.close())
+const closers: (() => void)[] = []
+afterEach(() => {
+  vi.restoreAllMocks()
+  for (const close of closers.splice(0)) close()
+})
+
+async function setup() {
+  const h = await commerceHarness(closers)
+  Object.assign(h.platform, { codeRunner })
+  const adminId = h.run(
+    `INSERT INTO admin_users (public_id, email, name, status, created_at, updated_at)
+     VALUES ('adm_app', 'app@example.com', 'App', 'active', ?, ?)`,
+    NOW,
+    NOW,
+  )
+  h.run(
+    `INSERT INTO admin_role_assignments (admin_user_id, role_id, channel_id, created_at)
+     SELECT ?, id, NULL, ? FROM roles WHERE code = 'super_admin'`,
+    adminId,
+    NOW,
+  )
+  const ctx = { platform: h.platform, now: NOW, actor: { type: "admin" as const, id: adminId } }
+  const manifest = {
+    name: "Licences",
+    records: ["licence"],
+    functions: { verify: { file: "verify.js" }, secret: { file: "verify.js" } },
+    page: { file: "admin.tsx" },
+    storefront: {
+      pages: [{ title: { en: "Check a licence", tr: "Lisans sorgula" }, file: "shop.tsx" }],
+      product: { file: "part.tsx" },
+      functions: ["verify"],
+    },
+  }
+  const { publicId } = await createDraft(ctx, { key: "licences" })
+  const { revision } = await editDraft(ctx, {
+    publicId,
+    files: {
+      "app.json": JSON.stringify(manifest),
+      "verify.js": `export default async (input, { store }) => {
+        if (input === "bad") throw new Error("No such licence")
+        return { input, me: await store("me"), customer: await store("customer") }
+      }`,
+      "admin.tsx": "export default () => <p>staff only</p>",
+      "shop.tsx": `import { label } from "./label"\nexport default () => <p>{label}</p>`,
+      "label.ts": `export const label = "Licence"`,
+      "part.tsx": "export default () => null",
+    },
+  })
+  await applyDraft(ctx, { publicId, revision })
+  return h
+}
+
+it("tells the storefront what there is, and gives visitors only the code of a view", async () => {
+  const h = await setup()
+  const res = await h.app.request("http://shop.test/api/catalog/channel-info")
+  const info = (await res.json()) as { apps: unknown[] }
+  expect(info.apps).toEqual([
+    {
+      key: "licences",
+      pages: [{ path: "", title: expect.objectContaining({ en: "Check a licence" }) }],
+      product: true,
+    },
+  ])
+  const code = await h.client().call("shop/apps/code", { app: "licences", view: "page:" })
+  const { entry, modules } = code.json as { entry: string; modules: Record<string, string> }
+  expect(entry).toBe("shop.tsx")
+  expect(Object.keys(modules).sort()).toEqual(["label.ts", "shop.tsx"])
+  for (const view of ["page:other", "page", "constructor"]) {
+    const none = await h.client().call("shop/apps/code", { app: "licences", view })
+    expect(none.status).toBe(404)
+  }
+})
+
+it("runs only what the app lists for visitors, and says which customer asks", async () => {
+  vi.spyOn(console, "warn").mockImplementation(() => undefined)
+  const h = await setup()
+  const run = (
+    client: { call: ReturnType<typeof h.client>["call"] },
+    input: unknown,
+    name = "verify",
+  ) => client.call("shop/apps/run", { app: "licences", run: name, input })
+  expect((await run(h.client(), "A1")).json).toEqual({
+    ok: true,
+    output: { input: "A1", me: null, customer: null },
+    message: null,
+  })
+  const customer = await signedIn(h, "ada@example.com")
+  const asked = (await run(customer, "A1")).json as { output: { customer: unknown } }
+  expect(asked.output.customer).toEqual({ id: expect.stringMatching(/^cus_/) })
+
+  expect((await run(h.client(), null, "secret")).status).toBe(404)
+  expect((await run(h.client(), "x".repeat(20_001))).status).toBe(400)
+  for (let n = 0; n < 12; n += 1) await run(h.client(), "bad")
+  expect((await run(h.client(), "bad")).json).toMatchObject({
+    ok: false,
+    message: "No such licence",
+  })
+  // visitors cannot stop an app by making it fail
+  expect(h.one("SELECT failures FROM store_apps")).toBe(0)
+  expect(routeGroup("/rpc/shop/apps/run")).toBe("appRun")
+})

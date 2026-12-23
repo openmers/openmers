@@ -3,6 +3,7 @@ import { isValidCron } from "../../lib/cron"
 import { CORE_PERMISSIONS } from "../auth"
 import { HOST, KEY_NAME } from "../serviceKeys"
 import { checkoutSchema } from "./checkoutManifest"
+import { storefrontSchema } from "./storefrontManifest"
 import { StoreAppError } from "./types"
 
 export const MANIFEST_FILE = "app.json"
@@ -62,6 +63,7 @@ const manifestSchema = z.strictObject({
     .max(10)
     .default([]),
   checkout: checkoutSchema.optional(),
+  storefront: storefrontSchema.optional(),
   /** Function of the daily check: it reads, and throws when something it needs has changed. */
   health: slug.optional(),
   /** Outside services its functions talk to, and the saved key each one needs. */
@@ -94,13 +96,14 @@ export function parseManifest(text: string, files: readonly string[]): StoreAppM
       throw new StoreAppError("INVALID_INPUT", `function ${name}: no file ${file}`)
     }
   }
-  const page = parsed.data.page?.file
-  if (page && !files.includes(page)) {
-    throw new StoreAppError("INVALID_INPUT", `page: no file ${page}`)
+  const { events, schedules, checkout, health, storefront } = parsed.data
+  for (const view of [parsed.data.page, storefront?.product, ...(storefront?.pages ?? [])]) {
+    if (view && !files.includes(view.file)) {
+      throw new StoreAppError("INVALID_INPUT", `page: no file ${view.file}`)
+    }
   }
-  const { events, schedules, checkout, health } = parsed.data
   const runs = [...events, ...schedules].map(({ run }) => run)
-  for (const run of [...runs, checkout?.rule, health]) {
+  for (const run of [...runs, ...(storefront?.functions ?? []), checkout?.rule, health]) {
     if (run === undefined) continue
     if (!Object.hasOwn(parsed.data.functions, run)) {
       throw new StoreAppError("INVALID_INPUT", `${MANIFEST_FILE}: no function ${run}`)

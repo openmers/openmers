@@ -36,6 +36,8 @@ export async function runFunction(
     timeoutMs?: number
     unattended?: boolean
     readOnly?: boolean
+    /** The signed-in customer a visitor's run is for. */
+    customer?: { id: string } | null
   },
 ): Promise<CodeResult> {
   const { codeRunner } = context.platform
@@ -63,6 +65,7 @@ export async function runFunction(
       platform: context.platform,
       readOnly: call.readOnly === true || app.draftId !== 0,
       person: call.unattended ? null : { id: context.admin.publicId, name: context.admin.name },
+      customer: call.customer ?? null,
       routes: rpcAdminRoutes,
       invoke: rpcInvoker({
         ...context,

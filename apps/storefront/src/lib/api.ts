@@ -19,6 +19,11 @@ export type ChannelInfo = {
   timezone?: string
   themeVars?: Record<string, string>
   sendsEmail?: boolean
+  apps?: {
+    key: string
+    pages: { path: string; title: Record<string, string> }[]
+    product: boolean
+  }[]
   brand?: {
     logoUrl: string | null
     address: string

@@ -28,6 +28,9 @@ export function DraftRights({ review }: { review: DraftReview }) {
       <Heading level="h2">When it runs</Heading>
       <ul className="txt-compact-small flex flex-col gap-1">
         {review.hasPage ? <li>When someone opens its page</li> : null}
+        {review.storefront?.functions.map((run) => (
+          <li key={run}>Whenever a visitor of the shop asks for it: {run}</li>
+        ))}
         {review.events.map(({ on, run }) => (
           <li key={`${on} ${run}`}>
             After {on}: {run}
@@ -40,6 +43,7 @@ export function DraftRights({ review }: { review: DraftReview }) {
         ))}
         {review.checkout?.rule ? <li>Before every order: {review.checkout.rule}</li> : null}
         {!review.hasPage &&
+        !review.storefront &&
         !review.checkout?.rule &&
         review.events.length + review.schedules.length === 0 ? (
           <li>Never yet: it has no page, event or schedule</li>

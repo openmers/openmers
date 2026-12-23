@@ -1,4 +1,5 @@
 import { shopAccount } from "./account"
+import { shopApps } from "./apps"
 import { shopBackInStock } from "./backInStock"
 import { shopBlogComments } from "./blog"
 import { shopCart } from "./cart"
@@ -16,6 +17,7 @@ import { shopWishlist } from "./wishlist"
 /** Shop API contract; one file per resource (`shop/<resource>.ts`). */
 export const shop = {
   health: shopHealth,
+  apps: shopApps,
   account: shopAccount,
   catalog: shopCatalog,
   cart: shopCart,
@@ -39,6 +41,7 @@ export {
   shopAddressOutput,
   shopCompanyApplicationSchema,
 } from "./account"
+export { shopApps } from "./apps"
 export { shopBackInStock } from "./backInStock"
 export {
   shopBlog,

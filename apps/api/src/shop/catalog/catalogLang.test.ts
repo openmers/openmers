@@ -26,6 +26,7 @@ describe("shop catalog language", () => {
         taxId: "optional",
       },
       timezone: "UTC",
+      apps: [],
       themeVars: {},
       sendsEmail: false,
       brand: { logoUrl: null, address: "", contactEmail: "", description: {} },

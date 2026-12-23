@@ -6,7 +6,7 @@ export {
   listCheckoutApps,
   readCheckoutAnswers,
 } from "./checkout"
-export { textIn } from "./checkoutManifest"
+export { type LocalText, textIn } from "./checkoutManifest"
 export { createDraft, type DraftRow, discardDraft, editDraft, loadDraft } from "./drafts"
 export { readFiles } from "./files"
 export {
@@ -43,6 +43,8 @@ export {
 } from "./records"
 export { type DraftReview, type FileChange, reviewDraft } from "./review"
 export { readSeen, reportSeen } from "./seen"
+export { listStorefrontApps } from "./storefront"
+export { type StorefrontApp, storefrontFile } from "./storefrontManifest"
 export {
   queueEventRuns,
   queueScheduledRuns,

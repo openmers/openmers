@@ -1,6 +1,6 @@
-import type { FromFrame, ToFrame } from "./protocol"
+import type { FromFrame, ToFrame } from "@openmers/contract/appFrame"
 
-/** app-view.html sits in app-frame.html, which sits in the admin. */
+/** app-view.html sits in app-frame.html, which sits in a page of the admin or the shop. */
 export const admin = window.parent.parent
 
 export const send = (message: FromFrame) => admin.postMessage(message, "*")
@@ -30,4 +30,6 @@ export const shop = {
       send({ type: "openmers:app:run", id, run: name, input: input ?? null })
     })
   },
+  /** Leads the visitor to a page of the shop, e.g. `/cart`. */
+  open: (path: string): void => send({ type: "openmers:app:open", path }),
 }

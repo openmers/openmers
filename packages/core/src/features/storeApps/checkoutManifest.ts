@@ -1,7 +1,7 @@
 import { z } from "zod"
 
 /** One text for every language, or one per language code. */
-const text = z.union([
+export const localText = z.union([
   z.string().trim().min(1).max(200),
   z
     .record(z.string().regex(/^[a-z]{2,3}(-[A-Za-z]{2,4})?$/), z.string().trim().min(1).max(200))
@@ -17,11 +17,11 @@ export const checkoutSchema = z.strictObject({
       z
         .strictObject({
           key: z.string().regex(/^[a-zA-Z][a-zA-Z0-9_-]{0,39}$/, "use letters, digits, - and _"),
-          label: text,
+          label: localText,
           type: z.enum(["text", "checkbox", "choice"]).default("text"),
           required: z.boolean().default(false),
           options: z
-            .array(z.strictObject({ value: z.string().min(1).max(60), label: text }))
+            .array(z.strictObject({ value: z.string().min(1).max(60), label: localText }))
             .max(30)
             .default([]),
         })
@@ -38,11 +38,11 @@ export const checkoutSchema = z.strictObject({
   rule: z.string().optional(),
 })
 
-export type CheckoutText = z.infer<typeof text>
+export type LocalText = z.infer<typeof localText>
 export type CheckoutField = z.infer<typeof checkoutSchema>["fields"][number]
 
 /** The text for a language, else for the shop's own, else any. */
-export function textIn(value: CheckoutText, langs: readonly string[]): string {
+export function textIn(value: LocalText, langs: readonly string[]): string {
   if (typeof value === "string") return value
   for (const lang of langs) {
     const found = value[lang] ?? value[lang.split("-")[0] ?? lang]

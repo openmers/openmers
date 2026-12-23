@@ -26,6 +26,16 @@ export function reviewView(
     schedules: manifest?.schedules ?? [],
     hasPage: manifest?.page !== undefined,
     services,
+    storefront: manifest?.storefront
+      ? {
+          pages: manifest.storefront.pages.map(({ path, title }) => ({
+            path,
+            title: textIn(title, ["en"]),
+          })),
+          product: manifest.storefront.product !== undefined,
+          functions: manifest.storefront.functions,
+        }
+      : null,
     checkout: manifest?.checkout
       ? {
           fields: manifest.checkout.fields.map(({ label, required }) => ({

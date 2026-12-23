@@ -1,10 +1,13 @@
+import type { AppPage } from "@openmers/contract/appFrame"
 import type { ComponentType } from "react"
-import type { AppPage } from "./protocol"
 
 type Exports = Record<string, unknown>
 
 /** Evaluates an app's compiled files, on first import each, and answers its page component. */
-export function loadModules(page: AppPage, provided: Record<string, unknown>): ComponentType {
+export function loadModules(
+  page: AppPage,
+  provided: Record<string, unknown>,
+): ComponentType<Record<string, unknown>> {
   const loaded = new Map<string, { exports: Exports }>()
 
   function nameOf(from: string, target: string): string {
@@ -34,5 +37,5 @@ export function loadModules(page: AppPage, provided: Record<string, unknown>): C
 
   const component = load(page.entry).default
   if (typeof component !== "function") throw new Error(`${page.entry} has no default export`)
-  return component as ComponentType
+  return component as ComponentType<Record<string, unknown>>
 }

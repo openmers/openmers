@@ -30,6 +30,14 @@ export const reviewSchema = z.object({
   hasPage: z.boolean(),
   /** Outside services its functions talk to; `ready`: the key it needs is saved for that host. */
   services: z.array(z.object({ host: z.string(), key: z.string().nullable(), ready: z.boolean() })),
+  /** What it shows to visitors of the shop, and what anyone may run; NULL for nothing. */
+  storefront: z
+    .object({
+      pages: z.array(z.object({ path: z.string(), title: z.string() })),
+      product: z.boolean(),
+      functions: z.array(z.string()),
+    })
+    .nullable(),
   /** What it adds to the checkout; NULL for nothing. `passOnFailure` is the choice made for the live version. */
   checkout: z
     .object({

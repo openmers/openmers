@@ -1,4 +1,5 @@
 import "./style.css"
+import type { ToFrame } from "@openmers/contract/appFrame"
 import * as ui from "@openmers/ui"
 import * as icons from "@openmers/ui/icons"
 import * as React from "react"
@@ -6,7 +7,6 @@ import * as jsxRuntime from "react/jsx-runtime"
 import { createRoot } from "react-dom/client"
 import { loadModules } from "./loadModules"
 import { look } from "./look"
-import type { ToFrame } from "./protocol"
 import { admin, send, settle, shop } from "./shop"
 
 const provided = {
@@ -30,9 +30,10 @@ if (!element) throw new Error("missing #app element")
 const root = createRoot(element, {
   onUncaughtError: (error) => show(<ui.Alert variant="error">{report(error)}</ui.Alert>),
 })
+let inShop = false
 const show = (content: React.ReactNode) =>
   root.render(
-    <div className="p-6">
+    <div className={inShop ? undefined : "p-6"}>
       {content}
       <ui.Toaster />
       <ui.PromptHost />
@@ -44,12 +45,19 @@ window.addEventListener("message", (event: MessageEvent<ToFrame>) => {
   if (event.data.type === "openmers:app:result") settle(event.data)
   if (event.data.type !== "openmers:app:load") return
   try {
+    const { look: press, props, shop: around } = event.data
+    inShop = around !== undefined
+    for (const [name, value] of Object.entries(around?.vars ?? {})) {
+      document.documentElement.style.setProperty(name, value)
+    }
     const Page = loadModules(event.data, provided)
-    show(<Page />)
-    if (event.data.look)
-      void look(event.data.look).then((text) => send({ type: "openmers:app:seen", text }))
+    show(<Page {...props} />)
+    if (press) void look(press).then((text) => send({ type: "openmers:app:seen", text }))
   } catch (error) {
     show(<ui.Alert variant="error">{report(error)}</ui.Alert>)
   }
 })
+new ResizeObserver(() => send({ type: "openmers:app:size", height: element.offsetHeight })).observe(
+  element,
+)
 send({ type: "openmers:app:ready" })

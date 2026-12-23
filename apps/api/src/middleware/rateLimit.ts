@@ -16,6 +16,7 @@ const GROUPS: readonly [RegExp, string][] = [
   [/\/search(\/|$)/i, "search"],
   [/\/uploads(\/|$)/i, "upload"],
   [/\/backInStock\/subscribe(\/|$)/i, "form"],
+  [/\/shop\/apps\/run$/, "appRun"],
   // What a product or list page reads for everyone: a full bucket here takes the page down.
   [/^\/api\/catalog\/|\/shop\/(reviews\/(list|summaries)|wishlist\/list)$/, "catalog"],
 ]

@@ -1,5 +1,5 @@
+import { type AppPage, hostAppFrame } from "@openmers/contract/appFrame"
 import { useEffect, useRef } from "react"
-import { type AppPage, fromFrame, type ToFrame } from "../../appFrame/protocol"
 import { rpc } from "../../lib/api"
 import { serverErrorMessage } from "../apps/appsForm"
 
@@ -10,6 +10,7 @@ export function AppFrame({
   page,
   target,
   title,
+  props,
   onError,
   look,
   onSeen,
@@ -17,6 +18,8 @@ export function AppFrame({
   page: AppPage
   target: AppTarget
   title: string
+  /** For a view of the shop: what the component gets there. */
+  props?: Record<string, unknown>
   onError: (message: string) => void
   /** Asks the page for its text, after pressing these buttons. */
   look?: string[]
@@ -24,31 +27,20 @@ export function AppFrame({
 }) {
   const frame = useRef<HTMLIFrameElement>(null)
   useEffect(() => {
-    // app-frame.html holds the closed frame the app itself runs in
-    const view = () => frame.current?.contentWindow?.[0]
-    const send = (message: ToFrame) => view()?.postMessage(message, "*")
-    const listen = async (event: MessageEvent) => {
-      if (!event.source || event.source !== view()) return
-      const message = fromFrame(event.data)
-      if (message?.type === "openmers:app:ready") {
-        send({ type: "openmers:app:load", entry: page.entry, modules: page.modules, look })
-      }
-      if (message?.type === "openmers:app:seen") onSeen?.(message.text)
-      if (message?.type === "openmers:app:error") onError(message.message)
-      if (message?.type !== "openmers:app:run") return
-      const { id, run, input } = message
-      const reply = { type: "openmers:app:result", id } as const
-      try {
-        const result = await rpc.admin.storeApps.run({ target, run, input })
-        if (result.ok) send({ ...reply, ok: true, output: result.output })
-        else send({ ...reply, ok: false, message: result.message ?? "The app stopped" })
-      } catch (error) {
-        send({ ...reply, ok: false, message: serverErrorMessage(error) })
-      }
-    }
-    window.addEventListener("message", listen)
-    return () => window.removeEventListener("message", listen)
-  }, [page, target, onError, look, onSeen])
+    if (!frame.current) return
+    return hostAppFrame(frame.current, {
+      page: { entry: page.entry, modules: page.modules, look, props },
+      onError,
+      onSeen,
+      run: async (run, input) => {
+        const result = await rpc.admin.storeApps.run({ target, run, input }).catch((error) => {
+          throw new Error(serverErrorMessage(error))
+        })
+        if (!result.ok) throw new Error(result.message ?? "The app stopped")
+        return result.output
+      },
+    })
+  }, [page, target, props, onError, look, onSeen])
 
   return (
     <iframe

@@ -1,0 +1,23 @@
+---
+import type { Alternate } from "../../../lib/routes"
+import AppView from "../components/AppView.astro"
+import Layout from "../Layout.astro"
+
+type Props = {
+  app: string
+  view: string
+  title: string
+  lang: string
+  defaultLang: string
+  languages: string[]
+  alternates: Alternate[]
+  canonicalPath: string
+  query: Record<string, string>
+}
+const { app, view, title, query, ...page } = Astro.props
+---
+
+<Layout title={title} {...page}>
+  <h1 class="mb-6 text-3xl font-semibold text-foreground">{title}</h1>
+  <AppView app={app} view={view} title={title} data={{ lang: page.lang, query }} />
+</Layout>

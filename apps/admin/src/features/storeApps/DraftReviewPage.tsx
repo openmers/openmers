@@ -10,6 +10,7 @@ import { DraftActions } from "./DraftActions"
 import { DraftChanges } from "./DraftChanges"
 import { DraftCheckout } from "./DraftCheckout"
 import { DraftRights } from "./DraftRights"
+import { DraftStorefront } from "./DraftStorefront"
 import { TryDraft } from "./TryDraft"
 
 /** Everything a person needs to decide about a draft: its problems, rights, files and a trial. */
@@ -48,6 +49,7 @@ export function DraftReviewPage({ id }: { id: string }) {
         ) : null}
       </Container>
       <DraftRights review={review} />
+      <DraftStorefront review={review} works={works} />
       <DraftCheckout
         checkout={review.checkout}
         passOnFailure={passOnFailure}

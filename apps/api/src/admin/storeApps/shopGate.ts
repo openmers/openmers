@@ -91,13 +91,16 @@ export function shopGate(input: {
   invoke: Invoke
   /** Who presses the button; `null` when an event or the clock runs the app. */
   person: { id: string; name: string } | null
+  /** The signed-in customer, when a visitor of the shop runs the app. */
+  customer: { id: string } | null
 }): CodeStore {
-  const { scope, app, platform, readOnly, routes, invoke, person } = input
+  const { scope, app, platform, readOnly, routes, invoke, person, customer } = input
   let calls = 0
   return async (path, value) => {
     calls += 1
     if (calls > MAX_CALLS) throw new Error(`more than ${MAX_CALLS} calls in one run`)
     if (path === "me") return person
+    if (path === "customer") return customer
     if (path === "fetch") return appFetch(platform, app, value)
     const segments = path.split(".")
     if (segments[0] === "records" && segments.length === 2) {

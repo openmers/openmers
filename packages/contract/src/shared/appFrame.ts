@@ -1,0 +1,95 @@
+// Messages between a page of the admin or the shop and the closed frame an app's page runs in. The frame has no origin of its
+// own, so both sides check who sent a message by its window.
+
+export type AppPage = { entry: string; modules: Record<string, string> }
+
+export type ToFrame =
+  /** With `look` the frame answers what the page shows, after pressing the named buttons. */
+  | ({
+      type: "openmers:app:load"
+      look?: string[]
+      /** Given to the component, e.g. the product a visitor looks at. */
+      props?: Record<string, unknown>
+      /** Shown inside a page of the shop: its colours, and no margin of its own. */
+      shop?: { vars: Record<string, string> }
+    } & AppPage)
+  | { type: "openmers:app:result"; id: number; ok: true; output: unknown }
+  | { type: "openmers:app:result"; id: number; ok: false; message: string }
+
+export type FromFrame =
+  | { type: "openmers:app:ready" }
+  | { type: "openmers:app:run"; id: number; run: string; input: unknown }
+  | { type: "openmers:app:error"; message: string }
+  | { type: "openmers:app:seen"; text: string }
+  | { type: "openmers:app:size"; height: number }
+  | { type: "openmers:app:open"; path: string }
+
+/** What came from the frame, or `null`: the app's own code can post anything. */
+export function fromFrame(data: unknown): FromFrame | null {
+  if (typeof data !== "object" || data === null) return null
+  const message = data as Record<string, unknown>
+  if (message.type === "openmers:app:ready") return { type: "openmers:app:ready" }
+  if (message.type === "openmers:app:error" && typeof message.message === "string") {
+    return { type: "openmers:app:error", message: message.message.slice(0, 1000) }
+  }
+  if (message.type === "openmers:app:seen" && typeof message.text === "string") {
+    return { type: "openmers:app:seen", text: message.text.slice(0, 20_000) }
+  }
+  if (message.type === "openmers:app:size" && Number.isFinite(message.height)) {
+    const height = Math.min(Math.max(Math.ceil(message.height as number), 0), 20_000)
+    return { type: "openmers:app:size", height }
+  }
+  // a path of this site only, so an app cannot lead a visitor away
+  if (message.type === "openmers:app:open" && /^\/(?![/\\])/.test(String(message.path))) {
+    return { type: "openmers:app:open", path: String(message.path).slice(0, 2000) }
+  }
+  const { id, run, input } = message
+  if (message.type === "openmers:app:run" && typeof id === "number" && typeof run === "string") {
+    return { type: "openmers:app:run", id, run, input }
+  }
+  return null
+}
+
+export type AppFrameHost = {
+  page: AppPage & Pick<Extract<ToFrame, { type: "openmers:app:load" }>, "look" | "props" | "shop">
+  /** Runs one of the app's functions; what it throws reaches the page as its message. */
+  run(name: string, input: unknown): Promise<unknown>
+  onError?(message: string): void
+  onSeen?(text: string): void
+  onSize?(height: number): void
+  onOpen?(path: string): void
+}
+
+/** The outer side of the frame `iframe` (app-frame.html) holds. Answers how to stop listening. */
+export function hostAppFrame(iframe: HTMLIFrameElement, host: AppFrameHost): () => void {
+  // app-frame.html holds the closed frame the app itself runs in
+  const view = () => iframe.contentWindow?.[0]
+  const send = (message: ToFrame) => view()?.postMessage(message, "*")
+  const listen = async (event: MessageEvent) => {
+    if (!event.source || event.source !== view()) return
+    const message = fromFrame(event.data)
+    switch (message?.type) {
+      case "openmers:app:ready":
+        return send({ type: "openmers:app:load", ...host.page })
+      case "openmers:app:seen":
+        return host.onSeen?.(message.text)
+      case "openmers:app:error":
+        return host.onError?.(message.message)
+      case "openmers:app:size":
+        return host.onSize?.(message.height)
+      case "openmers:app:open":
+        return host.onOpen?.(message.path)
+      case "openmers:app:run": {
+        const reply = { type: "openmers:app:result", id: message.id } as const
+        try {
+          send({ ...reply, ok: true, output: await host.run(message.run, message.input) })
+        } catch (error) {
+          const text = error instanceof Error ? error.message : "The app stopped"
+          send({ ...reply, ok: false, message: text })
+        }
+      }
+    }
+  }
+  window.addEventListener("message", listen)
+  return () => window.removeEventListener("message", listen)
+}

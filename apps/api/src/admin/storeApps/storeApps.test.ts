@@ -71,7 +71,7 @@ describe("admin.storeApps", () => {
       available: true,
       items: [{ key: "depot", name: "Depot notes", currentVersion: 1, hasPage: true, drafts: [] }],
     })
-    const page = (await call("storeApps/page", { key: "depot" })).body
+    const page = (await call("storeApps/page", { target: { key: "depot" } })).body
     expect(page.entry).toBe("page.tsx")
     expect(Object.keys(page.modules).sort()).toEqual(["page.tsx", "parts/row.tsx"])
     expect(page.modules["page.tsx"]).toContain("require('@openmers/app')")
@@ -112,7 +112,7 @@ describe("admin.storeApps", () => {
     await call("storeApps/drafts/apply", await draft(FILES))
     const { id } = await draft(FILES)
     await login("packer", ["products:read"])
-    expect((await call("storeApps/page", { key: "depot" })).status).toBe(403)
+    expect((await call("storeApps/page", { target: { key: "depot" } })).status).toBe(403)
     expect((await call("storeApps/menu")).body.items).toEqual([])
     const target = { key: "depot" }
     expect((await call("storeApps/run", { target, run: "add", input: 1 })).status).toBe(403)
@@ -120,8 +120,8 @@ describe("admin.storeApps", () => {
     expect((await call("storeApps/menu")).body.items).toEqual([
       { key: "depot", name: "Depot notes" },
     ])
-    expect((await call("storeApps/page", { key: "depot" })).status).toBe(200)
-    expect((await call("storeApps/page", { draft: id })).status).toBe(403)
+    expect((await call("storeApps/page", { target: { key: "depot" } })).status).toBe(200)
+    expect((await call("storeApps/page", { target: { draft: id } })).status).toBe(403)
     expect((await call("storeApps/list")).status).toBe(403)
   })
 
@@ -137,7 +137,7 @@ describe("admin.storeApps", () => {
   it("hands the agent what a browser saw, only for the files the draft has now", async () => {
     const { call, draft, platform } = await setup()
     const { id, revision } = await draft(FILES)
-    const page = (await call("storeApps/page", { draft: id })).body
+    const page = (await call("storeApps/page", { target: { draft: id } })).body
     expect(page.revision).toBe(revision)
     const waiting = call("storeApps/drafts/look", { id })
     // a browser answers only once the look has begun
@@ -156,9 +156,9 @@ describe("admin.storeApps", () => {
     const { call, draft } = await setup()
     await call("storeApps/drafts/apply", await draft(FILES))
     await call("storeApps/setEnabled", { key: "depot", enabled: false })
-    expect((await call("storeApps/page", { key: "depot" })).status).toBe(404)
+    expect((await call("storeApps/page", { target: { key: "depot" } })).status).toBe(404)
     await call("storeApps/setEnabled", { key: "depot", enabled: true })
-    expect((await call("storeApps/page", { key: "depot" })).status).toBe(200)
+    expect((await call("storeApps/page", { target: { key: "depot" } })).status).toBe(200)
     expect((await call("storeApps/setEnabled", { key: "gone", enabled: true })).status).toBe(404)
   })
 })

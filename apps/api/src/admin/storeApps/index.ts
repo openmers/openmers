@@ -26,6 +26,7 @@ import { rpcAdminRoutes } from "../../rpc"
 import { fromContract } from "../../rpc/adminRoute"
 import type { ApiContext } from "../../rpc/base"
 import type { RpcEnv } from "../../rpc/context"
+import { purgeShell } from "../../rpc/purgeShell"
 import { assertGlobalAppsWrite } from "../apps/globalWrite"
 import { checkApp } from "./check"
 import { draftProblems, pageOf } from "./compile"
@@ -121,7 +122,7 @@ export const storeAppsRoutes = new Hono<RpcEnv>()
     const app = await loadLiveCode(c.var.rpc.platform, c.req.valid("json").key)
     return c.json({ problems: await checkApp(c.var.rpc, app) }, 200)
   })
-  .post("/setEnabled", setEnabled.guard, setEnabled.input, async (c) => {
+  .post("/setEnabled", purgeShell, setEnabled.guard, setEnabled.input, async (c) => {
     await setStoreAppEnabled(writeCtx(c.var.rpc), c.req.valid("json"))
     return c.json({ ok: true as const }, 200)
   })
@@ -154,9 +155,10 @@ export const storeAppsRoutes = new Hono<RpcEnv>()
     )
   })
   .post("/drafts/try", tryOut.guard, tryOut.input, async (c) => {
-    const { id, run: name, input } = c.req.valid("json")
+    const { id, run: name, input, customer } = c.req.valid("json")
     const app = await openApp(c.var.rpc, { draft: id })
-    return c.json(resultView(await runFunction(c.var.rpc, app, { name, input })), 200)
+    const call = { name, input, customer: customer ? { id: customer } : null }
+    return c.json(resultView(await runFunction(c.var.rpc, app, call)), 200)
   })
   .post("/drafts/look", look.guard, look.input, async (c) => {
     assertGlobalAppsWrite(c.var.rpc)
@@ -170,7 +172,7 @@ export const storeAppsRoutes = new Hono<RpcEnv>()
   .post("/drafts/rebase", rebase.guard, rebase.input, async (c) =>
     c.json(await rebaseDraft(writeCtx(c.var.rpc), c.req.valid("json").id), 200),
   )
-  .post("/drafts/apply", apply.guard, apply.input, async (c) => {
+  .post("/drafts/apply", purgeShell, apply.guard, apply.input, async (c) => {
     const { id, revision, passOnFailure } = c.req.valid("json")
     const ctx = writeCtx(c.var.rpc)
     const reviewed = await reviewDraft(ctx, id)
@@ -185,7 +187,8 @@ export const storeAppsRoutes = new Hono<RpcEnv>()
     return c.json({ ok: true as const }, 200)
   })
   .post("/page", page.guard, page.input, async (c) => {
-    const opened = pageOf(await openApp(c.var.rpc, c.req.valid("json")))
+    const { target, view } = c.req.valid("json")
+    const opened = pageOf(await openApp(c.var.rpc, target), view)
     if (!opened) throw new StoreAppError("NOT_FOUND", "this app has no page")
     return c.json(opened, 200)
   })

@@ -1,6 +1,6 @@
+import { fromFrame } from "@openmers/contract/appFrame"
 import { expect, it } from "vitest"
 import { loadModules } from "./loadModules"
-import { fromFrame } from "./protocol"
 
 const provided = { react: { version: "19" } }
 

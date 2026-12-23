@@ -29,7 +29,7 @@ Try with data of your own; do not change the products, stock or orders of the sh
 - Cash on delivery can ask for a code sent to the buyer's phone (payment method setting phoneCode "sms").
 - E-mails and SMS about the order; tracking links for PTT, Aras, MNG, Yurtiçi and other well-known carriers.
 - Return requests in the customer account, coupons, price lists, companies, wishlist, reviews, back in stock notices.
-Not possible for a small app yet: pages in the storefront and customer account, payments, prices.
+Not possible for a small app yet: pages in the customer account, payments, prices.
 
 ## Repairing an app that fails
 storeApps_list shows its error, storeApps_check checks it now. Open a draft of it, read its files and, for a service,
@@ -42,6 +42,8 @@ app.json: { "name", "description", "permissions": [], "records": [], "functions"
   "schedules": [{ "cron": "0 9 * * *", "run": "add" }],
   "checkout": { "fields": [{ "key": "idNo", "label": { "en": "ID number", "tr": "TC kimlik no" }, "required": true }],
     "rule": "check" },
+  "storefront": { "pages": [{ "path": "", "title": { "en": "Check a licence", "tr": "Lisans sorgula" }, "file": "shop.tsx" }],
+    "product": { "file": "tester.tsx" }, "functions": ["verify"] },
   "services": [{ "host": "api.example.com", "key": "EXAMPLE_KEY" }] }
 Ask only for the permissions the calls need. Schedules use the shop's own time zone; five minutes is the finest step.
 
@@ -61,6 +63,11 @@ packages, no files or variables, no network but fetch below. await store(call, i
 - "health": "check" in app.json names a function for the daily check of an app that depends on others: it reads
   (a harmless fetch), compares the fields it needs and throws a plain sentence when they changed. The owners are told
   after two failures in a row; after ten the app's events and schedules stop until someone resumes it.
+- storefront shows views to everyone who visits the shop: pages at /apps/<key> (or /apps/<key>/<path>), and one part on
+  every product page. Only the functions listed there can be run by visitors, sixty times a minute each, five seconds at
+  most. Anyone can call them with any input: check it, answer only what is public, never list records or other people's
+  data. customer answers { id } of the signed-in customer or null; take who asks from there, never from the input. To try
+  that in a draft give storeApps_drafts_try a customer. Look with view "page:" or "product". Offer a menu link to the page.
 - me answers { id, name } of the person using the page, null for an event or schedule.
 - checkout.fields are asked on the order form: type "text" (default), "checkbox" (value "yes") or "choice" with
   options [{ value, label }]. The order keeps them: orders.get → order.buyer.checkoutFields, with customers:read_pii.
@@ -79,6 +86,9 @@ Button, Input, Label, Textarea, Select, SelectTrigger, SelectValue, SelectConten
 TableHeader, TableRow, TableHeaderCell, TableBody, TableCell, StatusBadge color="green|orange|red|grey", Badge, Alert
 variant="error|success|warning|info", Tabs, toast.success) and Tailwind layout classes (flex, grid, gap-4, p-4 ...).
 Show loading, empty and error states, in the admin's language.
+A view of the shop is such a component too. A page gets { lang, query }, the product part { lang, product: { id, title } };
+write its texts in lang. shop.open("/cart") leads to a page of the shop; plain links do not work. No heading: the page
+has one. Keep it light and let it work on a phone. The product part renders null when it has nothing for that product.
 
 ## Example
 app.json { "name": "Depot notes", "description": "A packing note for every new order.", "permissions": ["orders:read"],

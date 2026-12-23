@@ -30,3 +30,22 @@ cat > "$assets/_headers" <<'HEADERS'
 /admin/app-view*
   Content-Security-Policy: sandbox allow-scripts; default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; form-action 'none'; base-uri 'none'; frame-ancestors 'self'
 HEADERS
+# The storefront has an address of its own here, so it carries the frame for the shop's own small apps too.
+frame=apps/storefront/dist-cloudflare/client/admin
+rm -rf "$frame"
+mkdir -p "$frame/assets"
+cp apps/admin/dist/app-frame.html apps/admin/dist/app-view.html "$frame"
+cat "$frame"/*.html | grep -o '/admin/assets/[^"]*' | sort -u | while read -r file; do
+  cp "apps/admin/dist/${file#/admin/}" "$frame/assets/"
+done
+# As above, but the admin may show the storefront, so any page may be around it: the frame itself holds nothing.
+cat >> "$frame/../_headers" <<'HEADERS'
+/admin/assets/*
+  Access-Control-Allow-Origin: *
+
+/admin/app-frame*
+  Content-Security-Policy: default-src 'none'; style-src 'self'; frame-src 'self'
+
+/admin/app-view*
+  Content-Security-Policy: sandbox allow-scripts; default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; form-action 'none'; base-uri 'none'
+HEADERS

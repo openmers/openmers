@@ -3,15 +3,20 @@ import { useQuery } from "@tanstack/react-query"
 import { useCallback, useMemo, useRef } from "react"
 import { rpc } from "../../lib/api"
 import { AppFrame } from "../storeApps/AppFrame"
+import { useViewProps } from "../storeApps/useViewProps"
 
 type Call = { callId: string; name: string; status: string; input: string }
 const LOOK_TOOL = "storeApps_drafts_look"
 
-function asked(input: string): { id: string; press: string[] } | null {
+type Wish = { id: string; press: string[]; view?: string }
+
+function asked(input: string): Wish | null {
   try {
-    const { id, press } = JSON.parse(input) as { id?: unknown; press?: unknown }
+    const { id, press, view } = JSON.parse(input) as Partial<Record<keyof Wish, unknown>>
     const names = Array.isArray(press) ? press.filter((name) => typeof name === "string") : []
-    return typeof id === "string" ? { id, press: names } : null
+    return typeof id === "string"
+      ? { id, press: names, view: typeof view === "string" ? view : undefined }
+      : null
   } catch {
     return null
   }
@@ -26,12 +31,13 @@ export function DraftLook({ calls }: { calls: readonly Call[] }) {
 function Look({ input }: { input: string }) {
   const wish = useMemo(() => asked(input), [input])
   const target = useMemo(() => ({ draft: wish?.id ?? "" }), [wish])
+  const props = useViewProps(wish?.view)
   const errors = useRef<string[]>([])
   const addError = useCallback((message: string) => {
     if (errors.current.length < 10) errors.current.push(message)
   }, [])
   const page = useQuery({
-    ...rpc.admin.storeApps.page.queryOptions({ input: target }),
+    ...rpc.admin.storeApps.page.queryOptions({ input: { target, view: wish?.view } }),
     enabled: wish !== null,
     gcTime: 0,
   })
@@ -45,7 +51,7 @@ function Look({ input }: { input: string }) {
     },
     [wish, revision],
   )
-  if (!wish || !page.data) return null
+  if (!wish || !page.data || !props) return null
   return (
     <div className="flex h-96 shrink-0 flex-col gap-2">
       <Text size="small" className="text-muted-foreground">
@@ -55,6 +61,7 @@ function Look({ input }: { input: string }) {
         page={page.data}
         target={target}
         title={page.data.name}
+        props={props}
         onError={addError}
         look={wish.press}
         onSeen={report}

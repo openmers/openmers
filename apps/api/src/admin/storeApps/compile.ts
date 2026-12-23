@@ -1,4 +1,9 @@
-import type { DraftReview, StoreAppCode, StoreAppManifest } from "@openmers/core"
+import {
+  type DraftReview,
+  type StoreAppCode,
+  type StoreAppManifest,
+  storefrontFile,
+} from "@openmers/core"
 import { transform } from "sucrase"
 import type { AdminRouteMeta } from "../../rpc/adminRoute"
 
@@ -31,15 +36,17 @@ export function compilePage(files: Readonly<Record<string, string>>): Record<str
   )
 }
 
-/** The file an import points to, or `null`. The frame resolves names the same way. */
-function resolves(from: string, target: string, names: readonly string[]): boolean {
+const REQUIRE = /\brequire\((['"])(.+?)\1\)/g
+
+/** The file an import points to. The frame resolves names the same way. */
+function resolves(from: string, target: string, names: readonly string[]): string | undefined {
   const { pathname } = new URL(target, `http://app/${from}`)
   const path = pathname.slice(1)
-  return ["", ".tsx", ".ts", ".jsx"].some((end) => names.includes(path + end))
+  return ["", ".tsx", ".ts", ".jsx"].map((end) => path + end).find((name) => names.includes(name))
 }
 
 function importProblems(name: string, code: string, names: readonly string[]): string[] {
-  return [...code.matchAll(/\brequire\((['"])(.+?)\1\)/g)].flatMap(([, , target = ""]) => {
+  return [...code.matchAll(REQUIRE)].flatMap(([, , target = ""]) => {
     if (target.startsWith(".")) {
       return resolves(name, target, names) ? [] : [`${name}: no file for import "${target}"`]
     }
@@ -94,9 +101,25 @@ export function draftProblems(
   return problems
 }
 
-export function pageOf(app: StoreAppCode) {
-  const entry = app.manifest.page?.file
-  return entry
-    ? { name: app.manifest.name, entry, modules: compilePage(app.files), revision: app.revision }
-    : null
+/** A view's script with every file it imports, and no other: the rest of an app is not for visitors. */
+export function viewCode(files: Readonly<Record<string, string>>, entry: string) {
+  const all = compilePage(files)
+  const modules: Record<string, string> = {}
+  const add = (name: string) => {
+    if (Object.hasOwn(modules, name)) return
+    const code = all[name] ?? ""
+    modules[name] = code
+    for (const [, , target = ""] of code.matchAll(REQUIRE)) {
+      const file = target.startsWith(".") ? resolves(name, target, Object.keys(all)) : undefined
+      if (file) add(file)
+    }
+  }
+  add(entry)
+  return { entry, modules }
+}
+
+/** The admin page of an app, or one of its views in the shop. */
+export function pageOf({ manifest, files, revision }: StoreAppCode, view?: string) {
+  const entry = view ? storefrontFile(manifest, view) : manifest.page?.file
+  return entry ? { name: manifest.name, revision, ...viewCode(files, entry) } : null
 }

@@ -2,7 +2,9 @@ import { contract } from "@openmers/contract"
 import {
   currentSender,
   getCheckoutFields,
+  listStorefrontApps,
   loadStoreBrand,
+  textIn,
   themeSettingsToCssVars,
   themeState,
 } from "@openmers/core"
@@ -54,6 +56,15 @@ export const channelInfoRoute = new Hono<RpcEnv>().get(
         timezone: channel.timezone,
         themeVars: themeSettingsToCssVars(theme.settings.published),
         brand,
+        apps: (await listStorefrontApps(platform)).map(({ pages, ...app }) => ({
+          ...app,
+          pages: pages.map(({ path, title }) => ({
+            path,
+            title: Object.fromEntries(
+              channel.langs.map((lang) => [lang, textIn(title, [lang, channel.defaultLang])]),
+            ),
+          })),
+        })),
         sendsEmail: Boolean(await currentSender(platform, c.var.rpc.notify)),
       }),
       200,

@@ -39,6 +39,9 @@ const runResultSchema = z.object({
 /** The live app, or one of its drafts while it is being tried. */
 const targetSchema = z.union([z.strictObject({ key: appKey }), z.strictObject({ draft: draftId })])
 
+/** A view in the shop: `product`, or `page:` and its path. Without one the admin page is meant. */
+const viewName = z.string().min(1).max(80).optional()
+
 export const adminStoreApps = {
   /** `available`: whether this server can run them at all. */
   list: adminProcedure("apps:read")
@@ -147,7 +150,13 @@ export const adminStoreApps = {
         }),
       )
       .input(
-        z.object({ id: draftId, run: z.string().min(1).max(40), input: z.unknown().optional() }),
+        z.object({
+          id: draftId,
+          run: z.string().min(1).max(40),
+          input: z.unknown().optional(),
+          /** As this customer, like a visitor who is signed in. */
+          customer: z.string().min(1).max(64).optional(),
+        }),
       )
       .output(runResultSchema),
     look: adminProcedure("apps:write")
@@ -155,10 +164,16 @@ export const adminStoreApps = {
         agentTool({
           risk: "read",
           summary:
-            "See the draft's page as text with its errors, shown in the admin's open chat; press clicks buttons by their text first.",
+            "See the draft's page as text with its errors, shown in the admin's open chat; press clicks buttons by their text first; view: product or page:<path> for what visitors see.",
         }),
       )
-      .input(z.object({ id: draftId, press: z.array(z.string().min(1).max(60)).max(5).optional() }))
+      .input(
+        z.object({
+          id: draftId,
+          press: z.array(z.string().min(1).max(60)).max(5).optional(),
+          view: viewName,
+        }),
+      )
       .output(z.object({ shown: z.boolean(), text: z.string(), errors: z.array(z.string()) })),
     seen: adminProcedure("apps:write")
       .input(
@@ -196,7 +211,7 @@ export const adminStoreApps = {
   },
   /** The app's page as plain scripts, for the closed frame it is shown in. */
   page: adminProcedure("session")
-    .input(targetSchema)
+    .input(z.object({ target: targetSchema, view: viewName }))
     .output(
       z.object({
         name: z.string(),

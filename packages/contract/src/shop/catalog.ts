@@ -2,6 +2,7 @@ import { z } from "zod"
 import { checkoutFieldsSchema } from "../shared/checkoutFields"
 import { legalPageRoleSchema } from "../shared/legalPages"
 import { procedure } from "../shared/procedure"
+import { storefrontAppSchema } from "./apps"
 import { shopBlog } from "./blog"
 
 // Storefront catalog (02-katalog §4): reads only the read model (`catalog_index`, `product_view`).
@@ -111,6 +112,8 @@ export const shopCatalog = {
       themeVars: z.record(z.string(), z.string()).optional(),
       /** Without an e-mail service a new account cannot be confirmed, nor a password reset. */
       sendsEmail: z.boolean(),
+      /** What the shop's own small apps add to it. */
+      apps: z.array(storefrontAppSchema),
       /** Store details the merchant filled in; empty text and `null` show nothing. */
       brand: z.object({
         logoUrl: z.string().nullable(),
