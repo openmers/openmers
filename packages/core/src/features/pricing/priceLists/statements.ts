@@ -1,7 +1,7 @@
 import { priceLists } from "@openmers/db"
 import { and, eq, type SQL, sql } from "drizzle-orm"
 import type { Db } from "../../../platform"
-import { PricingError } from "../types"
+import { type PriceListType, PricingError } from "../types"
 
 // Lists are channel-scoped: an admin only writes/reads the lists of `ctx.channel`.
 
@@ -22,7 +22,7 @@ export async function findPriceList(
   db: Db,
   publicId: string,
   channelId: number,
-): Promise<{ type: string }> {
+): Promise<{ type: PriceListType }> {
   const row = (
     await db
       .select({ type: priceLists.type })

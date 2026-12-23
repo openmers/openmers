@@ -20,6 +20,7 @@ const baseList = {
   status: "active",
   createdAt: NOW,
   updatedAt: NOW,
+  customerGroups: [],
 }
 
 function handlers(permissions: string[]) {

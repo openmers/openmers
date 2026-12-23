@@ -4,16 +4,11 @@ import { parseJsonOr } from "../../../lib/json"
 import { optionSuffixSql } from "../../../lib/optionSuffixSql"
 import { type Platform, sqlStatement } from "../../../platform"
 import { allowAllScope, type CompiledScope, withScope } from "../../auth"
-import { resolveCompanyPriceListId } from "../../companies"
 import { commerceGroupIds } from "../../customers"
-import {
-  getPricesQuery,
-  orderSessionPriceLists,
-  resolvePrice,
-  selectPriceLists,
-} from "../../pricing"
+import { getPricesQuery, resolvePrice } from "../../pricing"
 import { type Address, loadTaxConfig, splitGrossNet, taxLine, taxZone } from "../../tax"
 import type { OrderState } from "../types"
+import { orderPriceLists } from "./orderPriceLists"
 import type { AmendmentEdit, AmendmentInput, AmendmentLine, AmendmentVariant } from "./types"
 
 export type LoadAmendmentInput = {
@@ -44,35 +39,6 @@ function addQuantities(edits: readonly AmendmentEdit[]): Map<string, number> {
     if (edit.kind === "add") out.set(edit.variantId, (out.get(edit.variantId) ?? 0) + edit.quantity)
   }
   return out
-}
-
-/**
- * The lists the order's customer may buy from, chosen like the cart does: the order's company list
- * first, then the channel's non-contract lists, so another company's contract list never prices it.
- */
-async function orderPriceLists(
-  platform: Pick<Platform, "batch">,
-  input: { channelId: number; customerId: number | null; companyId: number | null },
-): Promise<string[]> {
-  const companyPriceListId =
-    input.customerId === null
-      ? null
-      : await resolveCompanyPriceListId(platform, {
-          customerId: input.customerId,
-          companyId: input.companyId,
-        })
-  const [rows = []] = await platform.batch([
-    sqlStatement(sql`SELECT "id", "public_id", "channel_id", "type" FROM "price_lists"
-      WHERE "channel_id" = ${input.channelId}`),
-  ])
-  const lists = rows.map((row) => ({
-    id: Number(row.id),
-    publicId: String(row.public_id),
-    channelId: Number(row.channel_id),
-    type: String(row.type),
-  }))
-  // admin sessions carry no customer-group lists (as in admin order create)
-  return orderSessionPriceLists(lists, input.channelId, selectPriceLists({ companyPriceListId }))
 }
 
 /**
@@ -133,6 +99,10 @@ export async function loadAmendmentInput(
     unitFactor: Number(row.unit_factor) || 1,
   }))
 
+  const customerGroupIds =
+    quantities.size === 0 || order.customer_id == null
+      ? []
+      : await commerceGroupIds(platform, Number(order.customer_id))
   return {
     state: String(order.state) as OrderState,
     currency: String(order.currency),
@@ -148,10 +118,7 @@ export async function loadAmendmentInput(
       defaultTaxZoneId:
         order.default_tax_zone_id == null ? null : Number(order.default_tax_zone_id),
       quantities,
-      customerGroupIds:
-        quantities.size === 0 || order.customer_id == null
-          ? []
-          : await commerceGroupIds(platform, Number(order.customer_id)),
+      customerGroupIds,
       priceLists:
         quantities.size === 0
           ? []
@@ -159,6 +126,7 @@ export async function loadAmendmentInput(
               channelId: input.channelId,
               customerId: order.customer_id == null ? null : Number(order.customer_id),
               companyId: order.company_id == null ? null : Number(order.company_id),
+              customerGroupIds,
             }),
     }),
     edits: input.edits,

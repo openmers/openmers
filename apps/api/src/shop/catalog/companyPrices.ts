@@ -18,7 +18,7 @@ type ReadCtx = Pick<PricingCtx, "platform" | "channel">
 type Row = PriceCandidate & { variant: string }
 
 /**
- * Price lists the session may read and whether a company list applies. Guests get the channel's
+ * Price lists the session may read and whether any of them is the customer's own (company or group). Guests get the channel's
  * non-contract lists so a market currency can still be priced without a login. `company` is the
  * chosen company public id (same resolution as the cart/checkout), needed when a customer belongs
  * to several companies.
@@ -26,7 +26,7 @@ type Row = PriceCandidate & { variant: string }
 export async function catalogPriceLists(
   ctx: Ctx,
   company?: string,
-): Promise<{ lists: string[]; companyList: boolean }> {
+): Promise<{ lists: string[]; ownLists: boolean }> {
   const customer = ctx.customer
   // Without a chosen company the single-company fallback applies (a multi-company customer would
   // make `resolveOrderCompany` demand one, which a plain catalog read must not).
@@ -44,7 +44,7 @@ export async function catalogPriceLists(
   })
   return {
     lists: sessionPriceLists(lists, ctx.ctx.channel.id, own),
-    companyList: companyPriceListId !== null,
+    ownLists: own.length > 0,
   }
 }
 

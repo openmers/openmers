@@ -8,7 +8,7 @@ import {
   updateProduct,
 } from "@openmers/core"
 import { openTestDb } from "@openmers/test-utils"
-import { afterEach } from "vitest"
+import { afterEach, expect } from "vitest"
 import { createApp } from "../../app"
 import { createNodePlatform } from "../../platform/node"
 import { openNodeSqlite } from "../../platform/node/sqlite"
@@ -117,4 +117,30 @@ export async function harness() {
     sqlite,
     channel,
   }
+}
+
+/** Signs a new, verified customer up and in; the session cookie. */
+export async function signInCookie(
+  h: Awaited<ReturnType<typeof harness>>,
+  email: string,
+): Promise<string> {
+  const call = (path: string, input: unknown) =>
+    h.app.request(`http://${HOST}/rpc/shop/account/auth/${path}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(input),
+    })
+  expect((await call("signUp", { email, password: "correct-password-1" })).status).toBe(200)
+  const payload = h.sqlite.write
+    .prepare(
+      "SELECT payload FROM outbox WHERE event = 'customer.verification_email' ORDER BY id DESC LIMIT 1",
+    )
+    .pluck()
+    .get() as string
+  const { token } = JSON.parse(payload) as { token: string }
+  expect((await call("verifyEmail", { token })).status).toBe(200)
+  const res = await call("signIn", { email, password: "correct-password-1" })
+  expect(res.status).toBe(200)
+  const cookie = res.headers.getSetCookie().find((c) => c.startsWith("om_s=")) ?? ""
+  return cookie.split(";")[0] ?? ""
 }

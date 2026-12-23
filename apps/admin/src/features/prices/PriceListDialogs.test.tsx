@@ -20,6 +20,7 @@ const baseList = {
   status: "active",
   createdAt: NOW,
   updatedAt: NOW,
+  customerGroups: [],
 }
 
 const saleList = {
@@ -34,6 +35,7 @@ const saleList = {
   status: "active",
   createdAt: NOW,
   updatedAt: NOW,
+  customerGroups: [],
 }
 
 function handlers(permissions: string[]) {
@@ -122,6 +124,45 @@ describe("PriceListDialogs", () => {
     expect(within(dialog).getByText("Use a three-letter currency code, e.g. USD.")).toHaveAttribute(
       "role",
       "alert",
+    )
+  })
+  it("gives a contract list to the groups that affect prices", async () => {
+    const contract = { ...saleList, publicId: "pl_vip", name: "VIP", type: "contract" }
+    const group = (id: string, name: string, affectsCommerce: boolean) => ({
+      id,
+      name,
+      affectsCommerce,
+      memberCount: 0,
+      createdAt: NOW,
+    })
+    const api = mockApi({
+      ...handlers(["prices:read", "prices:write"]),
+      "admin.priceLists.list": () => [
+        { ...contract, customerGroups: [{ id: "grp_old", name: "Old friends" }] },
+      ],
+      "admin.customers.groups.list": () => ({
+        items: [
+          group("grp_old", "Old friends", true),
+          group("grp_new", "Wholesale", true),
+          group("grp_news", "Newsletter", false),
+        ],
+      }),
+      "admin.priceLists.update": () => ({ ok: true, publicId: "pl_vip" }),
+    })
+    const user = userEvent.setup()
+    renderApp("/settings/prices?embedded=1")
+
+    expect(await screen.findByText("Old friends")).toBeInTheDocument()
+    await user.click(await screen.findByRole("button", { name: "Edit VIP" }))
+    const dialog = await screen.findByRole("dialog", { hidden: true })
+    await user.click(await within(dialog).findByRole("checkbox", { name: "Wholesale" }))
+    await user.click(within(dialog).getByRole("checkbox", { name: "Old friends" }))
+    expect(within(dialog).queryByRole("checkbox", { name: "Newsletter" })).toBeNull()
+    await user.click(within(dialog).getByRole("button", { name: "Save" }))
+    await waitFor(() =>
+      expect(api.callsTo("admin.priceLists.update")[0]?.input).toMatchObject({
+        patch: { customerGroupIds: ["grp_new"] },
+      }),
     )
   })
 })

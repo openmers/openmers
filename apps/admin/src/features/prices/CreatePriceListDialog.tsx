@@ -23,6 +23,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { PriceListGroups } from "./PriceListGroups"
 import {
   buildCreate,
   emptyPriceList,
@@ -189,6 +190,12 @@ export function CreatePriceListDialog({
               />
               <Label htmlFor="price-list-includes-tax">Prices include tax</Label>
             </div>
+            {values.type === "contract" ? (
+              <PriceListGroups
+                value={values.customerGroupIds}
+                onChange={(ids) => set("customerGroupIds", ids)}
+              />
+            ) : null}
           </FocusModalBody>
           <FocusModalFooter>
             <FocusModalClose asChild>

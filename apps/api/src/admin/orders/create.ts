@@ -2,7 +2,7 @@ import { contract, RpcError } from "@openmers/contract"
 import {
   addLine,
   auditStatement,
-  commerceGroupIds,
+  commerceSession,
   createCart,
   createReservation,
   resolveOrderCompany,
@@ -82,11 +82,11 @@ async function place(context: ApiContext, input: Input) {
     cartPublicId,
     patch: { shippingAddress, billingAddress, shippingMethodId: shipping?.id ?? null },
   })
-  const groupIds = await commerceGroupIds(context.platform, customer.id)
+  const groups = await commerceSession(context.platform, customer.id)
   const cart = await loadCart(
     {
       ...context,
-      customer: { id: customer.id, publicId: customer.publicId, groupIds, priceListIds: [] },
+      customer: { id: customer.id, publicId: customer.publicId, ...groups },
     },
     cartPublicId,
     { companyId },

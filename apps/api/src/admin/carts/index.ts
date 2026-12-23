@@ -1,6 +1,6 @@
 import { contract } from "@openmers/contract"
 import {
-  commerceGroupIds,
+  commerceSession,
   listAbandonedCarts,
   resolveCartReminderSettings,
   updateCartReminderSettings,
@@ -29,10 +29,9 @@ export const cartsRoutes = new Hono<RpcEnv>()
     // shortcut: one load per row (page ≤ 100); store a cart total if this gets slow.
     const items = await Promise.all(
       page.items.map(async ({ customer: owner, ...row }) => {
-        // Price as the owner would see it: their commerce groups drive group tax and promotions;
-        // session price lists are always empty today, so none are passed here either.
+        // price as the owner would see it: their commerce groups drive prices, tax and promotions
         const customer = owner
-          ? { ...owner, groupIds: await commerceGroupIds(rpc.platform, owner.id), priceListIds: [] }
+          ? { ...owner, ...(await commerceSession(rpc.platform, owner.id)) }
           : undefined
         const loaded = await loadCart({ ...rpc, customer }, row.cartId)
         return { ...withContacts(rpc, row), total: loaded?.totals.gross ?? 0 }

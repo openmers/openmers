@@ -83,7 +83,14 @@ export function PriceListsPage() {
                     {list.name}
                   </Link>
                 </TableCell>
-                <TableCell className="capitalize">{list.type}</TableCell>
+                <TableCell>
+                  <span className="capitalize">{list.type}</span>
+                  {list.customerGroups.length > 0 ? (
+                    <Text size="small" className="text-muted-foreground">
+                      {list.customerGroups.map((group) => group.name).join(", ")}
+                    </Text>
+                  ) : null}
+                </TableCell>
                 <TableCell>{list.currency}</TableCell>
                 <TableCell className="tabular-nums">{list.priority}</TableCell>
                 <TableCell>{list.includesTax ? "Yes" : "No"}</TableCell>

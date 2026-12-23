@@ -17,13 +17,10 @@ export const productRoute = new Hono<RpcEnv>().get("/product", shopQuery(shape),
   if (!product) throw new RpcError("NOT_FOUND", { message: "product not found" })
   const publicId = product.product
   if (typeof publicId === "string") context.cacheParams.products.push(publicId)
-  const { lists, companyList } = await catalogPriceLists(
-    { ...context, ctx },
-    c.req.query("company"),
-  )
+  const { lists, ownLists } = await catalogPriceLists({ ...context, ctx }, c.req.query("company"))
   const marketCurrency = ctx.currency !== ctx.channel.defaultCurrency ? ctx.currency : undefined
   const view =
-    marketCurrency !== undefined || companyList
+    marketCurrency !== undefined || ownLists
       ? await withProductPrices(ctx, product, lists, context.now, marketCurrency)
       : product
   return c.json(out({ product: view }), 200)

@@ -180,6 +180,7 @@ export {
   type CustomerNoteView,
 } from "./notes/types"
 export { COMMERCE_GROUP_LIMIT, commerceGroupIds } from "./session/commerceGroupIds"
+export { commerceSession, groupPriceListIds } from "./session/groupPriceListIds"
 export {
   BULK_TAG_MAX_CUSTOMERS,
   type BulkTagCustomersInput,

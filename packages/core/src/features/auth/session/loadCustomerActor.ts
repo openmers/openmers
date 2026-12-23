@@ -1,7 +1,8 @@
 import { customers, sessions, users } from "@openmers/db"
-import { and, eq } from "drizzle-orm"
+import { and, eq, sql } from "drizzle-orm"
 import type { Platform } from "../../../platform"
 import { commerceGroupIds } from "../../customers/session/commerceGroupIds"
+import { groupPriceListIds, groupPriceListsSql } from "../../customers/session/groupPriceListIds"
 
 export type CustomerActor = {
   id: number
@@ -18,14 +19,14 @@ export type CustomerActor = {
  */
 // shortcut: one read per request; drops to the session cache with item 12.5.
 export async function loadCustomerActor(
-  p: Pick<Platform, "db">,
+  p: Pick<Platform, "db" | "batch">,
   input: { sessionId: number; userId: number },
 ): Promise<CustomerActor | null> {
   const [row] = await p.db
     .select({
       customerId: sessions.customerId,
       groupIds: sessions.groupIds,
-      priceListIds: sessions.priceListIds,
+      priceLists: groupPriceListsSql(sql`${sessions.groupIds}`),
       sessionVersion: sessions.sessionVersion,
       userVersion: users.sessionVersion,
       publicId: customers.publicId,
@@ -40,12 +41,15 @@ export async function loadCustomerActor(
   if (row?.state !== "active" || row.boundUser !== input.userId) return null
 
   let groupIds = row.groupIds
+  // read with the session, so a list given to a group counts from the next request on
+  let priceListIds = JSON.parse(row.priceLists) as number[]
   if (row.sessionVersion !== row.userVersion) {
     groupIds = await commerceGroupIds(p, row.customerId)
+    priceListIds = await groupPriceListIds(p, groupIds)
     await p.db
       .update(sessions)
       .set({ groupIds, sessionVersion: row.userVersion })
       .where(eq(sessions.id, input.sessionId))
   }
-  return { id: row.customerId, publicId: row.publicId, groupIds, priceListIds: row.priceListIds }
+  return { id: row.customerId, publicId: row.publicId, groupIds, priceListIds }
 }

@@ -167,7 +167,7 @@ export function createCustomerAuth(opts: CustomerAuthOptions) {
                 customerId: row.id,
                 sessionVersion: row.version,
                 groupIds,
-                // shortcut: price lists by group come with the group → price list resolver (pricing item).
+                // not read: `loadCustomerActor` takes the groups' lists live with every request
                 priceListIds: [],
               },
             }

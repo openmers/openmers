@@ -22,6 +22,7 @@ const list = (publicId: string, name: string, type: string) => ({
   status: "active",
   createdAt: 0,
   updatedAt: 0,
+  customerGroups: [],
 })
 
 function open(permissions: string[], path = "/settings/prices/pl_sale?embedded=1") {

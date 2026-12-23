@@ -1,6 +1,7 @@
 import { priceLists } from "@openmers/db"
 import { asc, desc, eq } from "drizzle-orm"
 import type { Db } from "../../../platform"
+import { listGroupTargets, type PriceListGroup } from "../priceLists/groupTargets"
 import type { PriceListType, PricingCtx } from "../types"
 
 export type PriceListItem = {
@@ -15,6 +16,8 @@ export type PriceListItem = {
   status: "active" | "expired"
   createdAt: number
   updatedAt: number
+  /** Groups a `contract` list is for. */
+  customerGroups: PriceListGroup[]
 }
 
 /** The channel's lists; walks the `(channel_id, type)` index. The number of lists per channel is small. */
@@ -39,6 +42,12 @@ export function listPriceListsQuery(db: Db, channelId: number) {
 }
 
 export async function listPriceLists(ctx: Pick<PricingCtx, "platform" | "channel">) {
-  const rows: PriceListItem[] = await listPriceListsQuery(ctx.platform.db, ctx.channel.id)
-  return rows
+  const { db } = ctx.platform
+  const [rows, groups] = await Promise.all([
+    listPriceListsQuery(db, ctx.channel.id),
+    listGroupTargets(db, ctx.channel.id),
+  ])
+  return rows.map(
+    (row): PriceListItem => ({ ...row, customerGroups: groups.get(row.publicId) ?? [] }),
+  )
 }

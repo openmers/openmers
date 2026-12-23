@@ -1,6 +1,6 @@
 import { createPriceList, reindexProduct, setPrices } from "@openmers/core"
 import { describe, expect, it } from "vitest"
-import { HOST, harness } from "./catalogHarness"
+import { HOST, harness, signInCookie } from "./catalogHarness"
 
 const NOW = 1_700_000_000_000
 
@@ -19,28 +19,6 @@ function adminCtx(h: Harness) {
     requestId: "req_prices",
     lang: "en",
   }
-}
-
-async function signInCookie(h: Harness, email: string): Promise<string> {
-  const call = (path: string, input: unknown) =>
-    h.app.request(`http://${HOST}/rpc/shop/account/auth/${path}`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(input),
-    })
-  expect((await call("signUp", { email, password: "correct-password-1" })).status).toBe(200)
-  const payload = h.sqlite.write
-    .prepare(
-      "SELECT payload FROM outbox WHERE event = 'customer.verification_email' ORDER BY id DESC LIMIT 1",
-    )
-    .pluck()
-    .get() as string
-  const { token } = JSON.parse(payload) as { token: string }
-  expect((await call("verifyEmail", { token })).status).toBe(200)
-  const res = await call("signIn", { email, password: "correct-password-1" })
-  expect(res.status).toBe(200)
-  const cookie = res.headers.getSetCookie().find((c) => c.startsWith("om_s=")) ?? ""
-  return cookie.split(";")[0] ?? ""
 }
 
 async function json(res: Response) {

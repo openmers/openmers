@@ -4,7 +4,8 @@ import { type AtomicStatement, affected } from "../../../platform"
 import { auditStatement } from "../../audit"
 import { auditActorOf } from "../../catalog/products/types"
 import { assertWindow, type PricingCtx, PricingError } from "../types"
-import { findPriceList, priceListGuard } from "./statements"
+import { groupTargetStatements, resolveListGroups } from "./groupTargets"
+import { findPriceList, priceListGuard, priceListIdByPublicId } from "./statements"
 
 /** Changeable fields; `currency` and `type` are fixed (open a new list instead). */
 export type PriceListPatch = {
@@ -13,6 +14,8 @@ export type PriceListPatch = {
   startsAt?: number | null
   endsAt?: number | null
   includesTax?: boolean
+  /** Replaces the groups a `contract` list is for (public ids); `[]` leaves none. */
+  customerGroupIds?: readonly string[]
 }
 
 function patchOf(input: PriceListPatch): Record<string, unknown> {
@@ -46,7 +49,12 @@ export async function updatePriceList(
   const p = ctx.platform
   const patch = patchOf(input.patch)
   assertWindow(input.patch.startsAt, input.patch.endsAt)
-  if (Object.keys(patch).length === 0) throw new PricingError("INVALID_INPUT", "no changes")
+  const groups = input.patch.customerGroupIds
+  if (Object.keys(patch).length === 0 && !groups) {
+    throw new PricingError("INVALID_INPUT", "no changes")
+  }
+  const { type } = await findPriceList(p.db, input.publicId, ctx.channel.id)
+  const groupIds = groups && (await resolveListGroups(p.db, type, groups))
 
   const starts: SQL =
     input.patch.startsAt !== undefined ? sql`${input.patch.startsAt}` : sql`${priceLists.startsAt}`
@@ -70,12 +78,20 @@ export async function updatePriceList(
         entityType: "price_list",
         entityPublicId: input.publicId,
         channelId: ctx.channel.id,
-        after: { publicId: input.publicId, fields: Object.keys(patch) },
+        after: { publicId: input.publicId, fields: Object.keys(patch), groupIds: groups },
         requestId: ctx.requestId,
       },
       ctx.now,
       guard,
     ),
+    ...(groupIds
+      ? groupTargetStatements(
+          priceListIdByPublicId(input.publicId, ctx.channel.id),
+          groupIds,
+          ctx.now,
+          guard,
+        )
+      : []),
     p.db
       .update(priceLists)
       .set({ ...patch, ...reactivate, updatedAt: ctx.now })

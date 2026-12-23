@@ -19,6 +19,8 @@ export type PriceListValues = {
   startsAt: string
   endsAt: string
   includesTax: boolean
+  /** Commerce groups a contract list is for. */
+  customerGroupIds: string[]
 }
 
 export type FieldErrors = Partial<Record<keyof PriceListValues | "form", string>>
@@ -31,6 +33,7 @@ export const emptyPriceList: PriceListValues = {
   startsAt: "",
   endsAt: "",
   includesTax: false,
+  customerGroupIds: [],
 }
 
 /** Epoch ms → the local `datetime-local` value; empty when unset. */
@@ -64,6 +67,7 @@ export function toValues(list: PriceList): PriceListValues {
     startsAt: toLocalInput(list.startsAt),
     endsAt: toLocalInput(list.endsAt),
     includesTax: list.includesTax,
+    customerGroupIds: list.customerGroups.map((group) => group.id),
   }
 }
 
@@ -105,6 +109,7 @@ export function buildCreate(values: PriceListValues): {
       startsAt: fromLocalInput(values.startsAt),
       endsAt: fromLocalInput(values.endsAt),
       includesTax: values.includesTax,
+      ...(values.type === "contract" ? { customerGroupIds: values.customerGroupIds } : {}),
     },
     errors,
   }
@@ -127,6 +132,7 @@ export function buildUpdate(
         startsAt: fromLocalInput(values.startsAt),
         endsAt: fromLocalInput(values.endsAt),
         includesTax: values.includesTax,
+        ...(list.type === "contract" ? { customerGroupIds: values.customerGroupIds } : {}),
       },
     },
     errors,

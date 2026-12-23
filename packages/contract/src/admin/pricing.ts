@@ -23,7 +23,11 @@ const priceListSchema = z.object({
   status: z.enum(["active", "expired"]),
   createdAt: z.number().int(),
   updatedAt: z.number().int(),
+  customerGroups: z.array(z.object({ id: z.string(), name: z.string() })),
 })
+
+/** Commerce groups a `contract` list is for; their members buy at its prices. */
+const customerGroupIds = z.array(publicIdSchema).max(50).optional()
 
 const patchSchema = z.object({
   name: z.string().trim().min(1).max(200).optional(),
@@ -31,6 +35,7 @@ const patchSchema = z.object({
   startsAt: timestamp,
   endsAt: timestamp,
   includesTax: z.boolean().optional(),
+  customerGroupIds,
 })
 
 const okResult = z.object({ ok: z.literal(true), publicId: z.string() })
@@ -42,7 +47,12 @@ export const adminPriceListsList = adminProcedure("prices:read")
   .output(z.array(priceListSchema))
 
 export const adminPriceListsCreate = adminProcedure("prices:write")
-  .meta(agentTool({ risk: "write", summary: "Create a price list." }))
+  .meta(
+    agentTool({
+      risk: "write",
+      summary: "Create a price list; `customerGroupIds` gives a contract list to commerce groups.",
+    }),
+  )
   .input(
     z.object({
       name: z.string().trim().min(1).max(200),
@@ -52,13 +62,19 @@ export const adminPriceListsCreate = adminProcedure("prices:write")
       startsAt: timestamp,
       endsAt: timestamp,
       includesTax: z.boolean(),
+      customerGroupIds,
     }),
   )
   .output(okResult)
 
 /** `currency` and `type` are immutable. */
 export const adminPriceListsUpdate = adminProcedure("prices:write")
-  .meta(agentTool({ risk: "write", summary: "Update a price list's name, priority or dates." }))
+  .meta(
+    agentTool({
+      risk: "write",
+      summary: "Update a price list's name, priority, dates or customer groups.",
+    }),
+  )
   .input(z.object({ publicId: publicIdSchema, patch: patchSchema }))
   .output(okResult)
 

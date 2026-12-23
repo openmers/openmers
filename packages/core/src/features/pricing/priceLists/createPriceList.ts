@@ -12,6 +12,8 @@ import {
   type PricingCtx,
   PricingError,
 } from "../types"
+import { groupTargetStatements, resolveListGroups } from "./groupTargets"
+import { priceListIdByPublicId } from "./statements"
 
 export type CreatePriceListInput = {
   name: string
@@ -22,6 +24,8 @@ export type CreatePriceListInput = {
   startsAt?: number | null
   endsAt?: number | null
   includesTax: boolean
+  /** Groups a `contract` list is for (public ids). */
+  customerGroupIds?: readonly string[]
 }
 
 /**
@@ -43,6 +47,7 @@ export async function createPriceList(
   assertWindow(input.startsAt, input.endsAt)
 
   const p = ctx.platform
+  const groupIds = await resolveListGroups(p.db, input.type, input.customerGroupIds ?? [])
   try {
     const publicId = await insertWithPublicId(
       p,
@@ -63,6 +68,12 @@ export async function createPriceList(
             updatedAt: ctx.now,
           })
           .toSQL(),
+        ...groupTargetStatements(
+          priceListIdByPublicId(publicId, ctx.channel.id),
+          groupIds,
+          ctx.now,
+          sql`1 = 1`,
+        ),
         auditStatement(
           p.db,
           {
@@ -71,7 +82,14 @@ export async function createPriceList(
             entityType: "price_list",
             entityPublicId: publicId,
             channelId: ctx.channel.id,
-            after: { publicId, name, currency: input.currency, type: input.type, priority },
+            after: {
+              publicId,
+              name,
+              currency: input.currency,
+              type: input.type,
+              priority,
+              groupIds: input.customerGroupIds,
+            },
             requestId: ctx.requestId,
           },
           ctx.now,
