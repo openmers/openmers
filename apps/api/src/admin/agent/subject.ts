@@ -6,11 +6,9 @@ import { agentToolList, invokerFor } from "./support"
 export type CallSubject = { subject: string | null; currency: string | null }
 
 const nameOf = (data: unknown): CallSubject => {
-  // `orders.get` wraps the order; translated records keep their names in rows
-  const record = ((data as { order?: unknown } | null)?.order ?? data ?? {}) as Record<
-    string,
-    unknown
-  >
+  // some answers wrap the record; translated ones keep their names in rows
+  const { order, customer } = (data ?? {}) as { order?: unknown; customer?: unknown }
+  const record = (order ?? customer ?? data ?? {}) as Record<string, unknown>
   const [translation] = (record.translations ?? []) as { name?: unknown; title?: unknown }[]
   const person = [record.firstName, record.lastName].filter(Boolean).join(" ")
   const found = [record.name, record.title, record.number, translation?.name, translation?.title]
@@ -31,7 +29,9 @@ export async function subjectOf(
   call: { name: string; input: string },
 ): Promise<CallSubject> {
   try {
-    const { id, publicId, orderId } = JSON.parse(call.input) as Record<string, unknown>
+    const { id, publicId, ...rest } = JSON.parse(call.input) as Record<string, unknown>
+    const orderId = rest.order ?? rest.orderId
+    const customerId = rest.customer ?? rest.customerId
     if (call.name.startsWith("payments_") && typeof id === "string") {
       const [row] = await context.platform.db
         .select({ subject: orders.number, currency: payments.currency })
@@ -42,11 +42,11 @@ export async function subjectOf(
       return row ?? { subject: null, currency: null }
     }
     const area = call.name.slice(0, call.name.lastIndexOf("_"))
-    const reader = agentToolList().find(
-      (tool) => tool.name === (orderId ? "orders_get" : `${area}_get`) && tool.risk === "read",
-    )
-    if (!reader || !(id ?? publicId ?? orderId)) return { subject: null, currency: null }
-    const input = orderId ? { id: orderId } : { id, publicId }
+    const named = orderId ? "orders" : customerId ? "customers" : area
+    const reader = agentToolList().find((tool) => tool.name === `${named}_get`)
+    const about = orderId ?? customerId ?? id
+    if (!reader || !(about ?? publicId)) return { subject: null, currency: null }
+    const input = about === undefined ? { publicId } : { id: about }
     return nameOf(await invokerFor(context)(reader.path, input))
   } catch {
     return { subject: null, currency: null }

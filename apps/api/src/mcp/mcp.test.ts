@@ -178,4 +178,14 @@ describe("risky calls from an outside agent", () => {
     expect([refused.isError, refused.error.code]).toEqual([true, "FORBIDDEN"])
     expect((await h.run("approval_status", { approvalId: "ags_x" })).error.code).toBe("NOT_FOUND")
   })
+
+  it("names the customer a card is about", async () => {
+    const h = await shop(["customers:read", "customers:write"])
+    const person = { email: "ada@example.com", firstName: "Ada", lastName: "Lovelace" }
+    const { data } = await h.run("customers_create", person)
+    const gift = { customerId: data.publicId ?? data.id, amount: 500, reason: "Sorry" }
+    const parked = (await h.run("customers_credit_adjust", gift)).data
+    const [call] = (await settle(h.call, parked.approvalId)).toolCalls
+    expect(call).toMatchObject({ subject: "Ada Lovelace", risk: "money" })
+  })
 })
