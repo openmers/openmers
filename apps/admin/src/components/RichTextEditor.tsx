@@ -59,6 +59,8 @@ export function RichTextEditor({ value, onChange, placeholder, disabled }: RichT
       statusbar: false,
       skin: "oxide",
       content_css: "default",
+      // else "/c/coffee" is rewritten against the admin page's address and is dead in the shop
+      convert_urls: false,
       plugins: "link image media table lists code",
       toolbar:
         "blocks | bold italic underline forecolor | alignleft aligncenter alignright | link image media table | bullist numlist outdent indent | removeformat | code",

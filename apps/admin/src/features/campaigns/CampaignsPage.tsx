@@ -20,7 +20,7 @@ import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
 import { DeleteButton, DuplicateButton, TestButton } from "./CampaignActions"
-import { CampaignDialog } from "./CampaignDialog"
+import { CampaignForm } from "./CampaignForm"
 import { QueueButton } from "./QueueButton"
 
 export type Campaign = {
@@ -63,6 +63,9 @@ export function CampaignsPage() {
   })
   const [editing, setEditing] = useState<Campaign | null | undefined>(undefined)
 
+  if (editing !== undefined) {
+    return <CampaignForm campaign={editing} onClose={() => setEditing(undefined)} />
+  }
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
   if (!query.data) return <Skeleton className="h-24 w-full" />
   const { items } = query.data
@@ -145,9 +148,6 @@ export function CampaignsPage() {
           </TableBody>
         </Table>
       )}
-      {editing !== undefined ? (
-        <CampaignDialog campaign={editing} onClose={() => setEditing(undefined)} />
-      ) : null}
     </div>
   )
 }

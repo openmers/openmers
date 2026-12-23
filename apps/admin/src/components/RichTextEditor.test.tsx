@@ -20,6 +20,7 @@ vi.mock("@tinymce/tinymce-react", () => ({
       value={value}
       placeholder={(init as { placeholder?: string }).placeholder}
       data-toolbar-mode={(init as { toolbar_mode?: string }).toolbar_mode}
+      data-convert-urls={String((init as { convert_urls?: boolean }).convert_urls)}
       data-toolbar={(init as { toolbar?: string }).toolbar}
       disabled={disabled}
       onChange={(event) => onEditorChange(event.target.value)}
@@ -28,6 +29,11 @@ vi.mock("@tinymce/tinymce-react", () => ({
 }))
 
 describe("RichTextEditor", () => {
+  it("keeps shop paths in links as they were typed", () => {
+    render(<RichTextEditor value="" onChange={() => {}} />)
+    expect(screen.getByLabelText("Rich text")).toHaveAttribute("data-convert-urls", "false")
+  })
+
   it("forwards the HTML value and emits edited HTML", async () => {
     const onChange = vi.fn()
     render(<RichTextEditor value="<p>Hi</p>" placeholder="Write" onChange={onChange} />)
