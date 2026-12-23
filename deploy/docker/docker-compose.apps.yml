@@ -1,0 +1,12 @@
+# Adds the program that runs small apps written by the chat assistant:
+#   docker compose -f docker-compose.yml -f docker-compose.apps.yml up -d --build
+# Their code runs behind a wall (bubblewrap) with no network and no view of the shop's files. Docker's own
+# rules forbid a program to build such a wall, so they are lifted for the shop's container; leave this file
+# out if you do not use small apps.
+services:
+  openmers:
+    build:
+      args: { APPS: "1" }
+    environment:
+      OPENMERS_WORKERD: /opt/workerd/workerd
+    security_opt: ["seccomp=unconfined", "systempaths=unconfined"]

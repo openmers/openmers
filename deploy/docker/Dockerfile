@@ -36,6 +36,18 @@ COPY --from=build /repo/apps/admin/dist ./admin
 COPY --from=build /repo/packages/db/migrations ./migrations
 COPY deploy/docker/litestream.yml /etc/litestream.yml
 COPY deploy/docker/entrypoint.sh /entrypoint.sh
+# Runs the small apps the assistant writes, behind a wall of its own; only in the image docker-compose.apps.yml builds.
+ARG APPS=
+ARG WORKERD_VERSION=1.20261217.1
+RUN if [ -n "$APPS" ]; then \
+      apt-get update \
+      && apt-get install -y --no-install-recommends bubblewrap \
+      && rm -rf /var/lib/apt/lists/* \
+      && npm install --prefix /tmp/workerd --no-audit --no-fund "workerd@$WORKERD_VERSION" \
+      && mkdir /opt/workerd \
+      && cp /tmp/workerd/node_modules/@cloudflare/workerd-linux-*/bin/workerd /opt/workerd/ \
+      && rm -rf /tmp/workerd /root/.npm; \
+    fi
 RUN chmod +x /entrypoint.sh && mkdir -p /data /data/uploads
 ENV NODE_ENV=production \
     OPENMERS_DB=/data/openmers.sqlite \

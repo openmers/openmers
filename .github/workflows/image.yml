@@ -27,5 +27,11 @@ jobs:
           curl -fsSL localhost:3000/admin/ | grep -q '<html'
           # rendered by the storefront: it names the admin when there is no shop yet
           curl -s localhost:3000/ | grep -q '/admin/'
+      - name: The image with the runner of small apps has a program that starts behind its wall
+        run: |
+          docker build -f deploy/docker/Dockerfile --build-arg APPS=1 -t openmers-apps .
+          docker run --rm --security-opt seccomp=unconfined --security-opt systempaths=unconfined --entrypoint bwrap \
+            openmers-apps --ro-bind /usr /usr --ro-bind /lib /lib --ro-bind-try /lib64 /lib64 --ro-bind /opt /opt \
+            --proc /proc --dev /dev --unshare-all --clearenv /opt/workerd/workerd --version
       - if: failure()
         run: docker logs shop
