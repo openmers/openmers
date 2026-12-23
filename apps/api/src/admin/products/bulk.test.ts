@@ -93,3 +93,53 @@ describe("admin product createMany slug generation", () => {
     expect(slugs).toEqual(["twin", "twin-2"])
   })
 })
+
+describe("admin variant updateMany", () => {
+  it("writes the good entries and reports the stale and unknown ones", async () => {
+    const h = await harness()
+    const products = rpcTestClient(h.app, HOST, await setupAndLogin(h)).admin.products
+    h.setup()
+    const created = await products.create.$post({
+      json: {
+        translations: [{ lang: "en", name: "Shirt" }],
+        variants: [
+          { sku: "S-1", taxCategoryCode: "standard" },
+          { sku: "S-2", taxCategoryCode: "standard" },
+        ],
+      },
+    })
+    const { publicId } = (await created.json()) as { publicId: string }
+    const read = async () =>
+      (await (await products.get.$post({ json: { publicId } })).json()) as {
+        variants: { publicId: string; version: number; sku: string; weight: number | null }[]
+      }
+    const [first, second] = (await read()).variants
+    const entry = (id: string, version: number) => ({
+      publicId: id,
+      productPublicId: publicId,
+      version,
+      patch: { weight: 250 },
+    })
+    const updated = await products.variants.updateMany.$post({
+      json: {
+        items: [
+          entry(first?.publicId ?? "", first?.version ?? 0),
+          entry(second?.publicId ?? "", (second?.version ?? 0) + 5),
+          entry("var_missing", 0),
+        ],
+      },
+    })
+    expect(updated.status).toBe(200)
+    const rows = (await updated.json()) as { index: number; ok: boolean; code?: string }[]
+    expect(rows.map((row) => [row.index, row.ok, row.code])).toEqual([
+      [0, true, undefined],
+      [1, false, "CONFLICT"],
+      [2, false, "NOT_FOUND"],
+    ])
+    const after = await read()
+    expect(after.variants.map((v) => [v.sku, v.weight])).toEqual([
+      ["S-1", 250],
+      ["S-2", null],
+    ])
+  })
+})

@@ -99,6 +99,7 @@ import { Route as AppSettingsShippingShippingMethodIdRouteImport } from './route
 import { Route as AppSettingsShippingNewRouteImport } from './routes/_app/settings/shipping/new'
 import { Route as AppSettingsStockIndexRouteImport } from './routes/_app/settings/stock/index'
 import { Route as AppSettingsStockVariantPublicIdRouteImport } from './routes/_app/settings/stock/$variantPublicId'
+import { Route as AppProductsProductIdVariantsVariantIdRouteImport } from './routes/_app/products/$productId_/variants/$variantId'
 import { Route as AppSettingsAppsDraftsDraftIdRouteImport } from './routes/_app/settings/apps/drafts/$draftId'
 
 const AppRoute = AppRouteImport.update({
@@ -564,6 +565,12 @@ const AppSettingsStockVariantPublicIdRoute =
     path: '/settings/stock/$variantPublicId',
     getParentRoute: () => AppRoute,
   } as any)
+const AppProductsProductIdVariantsVariantIdRoute =
+  AppProductsProductIdVariantsVariantIdRouteImport.update({
+    id: '/products/$productId_/variants/$variantId',
+    path: '/products/$productId/variants/$variantId',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppSettingsAppsDraftsDraftIdRoute =
   AppSettingsAppsDraftsDraftIdRouteImport.update({
     id: '/settings/apps/drafts/$draftId',
@@ -660,6 +667,7 @@ export interface FileRoutesByFullPath {
   '/settings/roles/': typeof AppSettingsRolesIndexRoute
   '/settings/shipping/': typeof AppSettingsShippingIndexRoute
   '/settings/stock/': typeof AppSettingsStockIndexRoute
+  '/products/$productId/variants/$variantId': typeof AppProductsProductIdVariantsVariantIdRoute
   '/settings/apps/drafts/$draftId': typeof AppSettingsAppsDraftsDraftIdRoute
 }
 export interface FileRoutesByTo {
@@ -751,6 +759,7 @@ export interface FileRoutesByTo {
   '/settings/roles': typeof AppSettingsRolesIndexRoute
   '/settings/shipping': typeof AppSettingsShippingIndexRoute
   '/settings/stock': typeof AppSettingsStockIndexRoute
+  '/products/$productId/variants/$variantId': typeof AppProductsProductIdVariantsVariantIdRoute
   '/settings/apps/drafts/$draftId': typeof AppSettingsAppsDraftsDraftIdRoute
 }
 export interface FileRoutesById {
@@ -845,6 +854,7 @@ export interface FileRoutesById {
   '/_app/settings/roles/': typeof AppSettingsRolesIndexRoute
   '/_app/settings/shipping/': typeof AppSettingsShippingIndexRoute
   '/_app/settings/stock/': typeof AppSettingsStockIndexRoute
+  '/_app/products/$productId_/variants/$variantId': typeof AppProductsProductIdVariantsVariantIdRoute
   '/_app/settings/apps/drafts/$draftId': typeof AppSettingsAppsDraftsDraftIdRoute
 }
 export interface FileRouteTypes {
@@ -938,6 +948,7 @@ export interface FileRouteTypes {
     | '/settings/roles/'
     | '/settings/shipping/'
     | '/settings/stock/'
+    | '/products/$productId/variants/$variantId'
     | '/settings/apps/drafts/$draftId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -1029,6 +1040,7 @@ export interface FileRouteTypes {
     | '/settings/roles'
     | '/settings/shipping'
     | '/settings/stock'
+    | '/products/$productId/variants/$variantId'
     | '/settings/apps/drafts/$draftId'
   id:
     | '__root__'
@@ -1122,6 +1134,7 @@ export interface FileRouteTypes {
     | '/_app/settings/roles/'
     | '/_app/settings/shipping/'
     | '/_app/settings/stock/'
+    | '/_app/products/$productId_/variants/$variantId'
     | '/_app/settings/apps/drafts/$draftId'
   fileRoutesById: FileRoutesById
 }
@@ -1767,6 +1780,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsStockVariantPublicIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/products/$productId_/variants/$variantId': {
+      id: '/_app/products/$productId_/variants/$variantId'
+      path: '/products/$productId/variants/$variantId'
+      fullPath: '/products/$productId/variants/$variantId'
+      preLoaderRoute: typeof AppProductsProductIdVariantsVariantIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/apps/drafts/$draftId': {
       id: '/_app/settings/apps/drafts/$draftId'
       path: '/settings/apps/drafts/$draftId'
@@ -1859,6 +1879,7 @@ interface AppRouteChildren {
   AppSettingsRolesIndexRoute: typeof AppSettingsRolesIndexRoute
   AppSettingsShippingIndexRoute: typeof AppSettingsShippingIndexRoute
   AppSettingsStockIndexRoute: typeof AppSettingsStockIndexRoute
+  AppProductsProductIdVariantsVariantIdRoute: typeof AppProductsProductIdVariantsVariantIdRoute
   AppSettingsAppsDraftsDraftIdRoute: typeof AppSettingsAppsDraftsDraftIdRoute
 }
 
@@ -1946,6 +1967,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsRolesIndexRoute: AppSettingsRolesIndexRoute,
   AppSettingsShippingIndexRoute: AppSettingsShippingIndexRoute,
   AppSettingsStockIndexRoute: AppSettingsStockIndexRoute,
+  AppProductsProductIdVariantsVariantIdRoute:
+    AppProductsProductIdVariantsVariantIdRoute,
   AppSettingsAppsDraftsDraftIdRoute: AppSettingsAppsDraftsDraftIdRoute,
 }
 

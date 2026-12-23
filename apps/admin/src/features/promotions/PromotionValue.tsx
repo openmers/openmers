@@ -1,7 +1,7 @@
 import { Container, Heading, Hint } from "@openmers/ui"
+import { ChoiceField } from "../../components/ChoiceField"
 import { RecordListField } from "../../components/RecordListField"
 import { BuyXGetYFields } from "./BuyXGetYFields"
-import { ChoiceField } from "./ChoiceField"
 import { chooseRule, FILTERS, type PromotionKind } from "./promotionKinds"
 import type { PromotionFormValues } from "./promotionsForm"
 import { ACTION_DEFS, findDef, type RuleForm } from "./promotionsRules"

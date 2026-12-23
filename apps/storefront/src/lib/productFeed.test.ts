@@ -24,6 +24,7 @@ function item(overrides: Partial<ProductFeedItem> = {}): ProductFeedItem {
     options: "",
     name: "Masa Lambası",
     imageUrl: "https://cdn.test/lamp.jpg",
+    brand: null,
     price: 1234,
     currency: "TRY",
     stockBucket: "in_stock",
@@ -60,6 +61,13 @@ describe("buildProductFeed", () => {
     const xml = buildProductFeed([item({ imageUrl: "/media/lamp.jpg" })], options)
     expect(xml).toContain("<g:link>https://shop.test/urunler/masa%20lambas%C4%B1</g:link>")
     expect(xml).toContain("<g:image_link>https://shop.test/media/lamp.jpg</g:image_link>")
+  })
+
+  it("names the brand only when there is one", () => {
+    expect(buildProductFeed([item({ brand: "Işık & Co" })], options)).toContain(
+      "<g:brand>Işık &amp; Co</g:brand>",
+    )
+    expect(buildProductFeed([item()], options)).not.toContain("g:brand")
   })
 
   it("omits the image when the card has none", () => {

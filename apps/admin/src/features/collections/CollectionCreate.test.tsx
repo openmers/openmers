@@ -56,7 +56,7 @@ describe("CollectionCreate", () => {
     await user.click(screen.getByRole("combobox", { name: "Membership" }))
     await user.click(
       await screen.findByRole("option", {
-        name: "Automatic (rule-based): products with all selected values",
+        name: "Automatic (rule-based): products that fit everything below",
       }),
     )
     await user.click(await screen.findByRole("checkbox", { name: "Red" }))

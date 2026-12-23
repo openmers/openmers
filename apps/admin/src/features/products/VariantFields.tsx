@@ -10,6 +10,7 @@ import {
   SelectValue,
 } from "@openmers/ui"
 import type { ReactNode } from "react"
+import { VariantGoodsFields } from "./VariantGoodsFields"
 import type {
   TaxCategory,
   VariantErrors,
@@ -169,6 +170,7 @@ export function VariantFields({
           <Label htmlFor="variant-backorder">Allow backorder</Label>
         </div>
       </div>
+      <VariantGoodsFields values={values} errors={errors} change={change} />
       {options.map((option) => (
         <Field key={option.code} id={`variant-option-${option.code}`} label={option.name}>
           <Select

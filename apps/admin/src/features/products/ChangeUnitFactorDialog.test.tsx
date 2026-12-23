@@ -22,6 +22,11 @@ const variant = {
   orderMultiple: null,
   fulfillmentType: "physical",
   leadTimeDays: null,
+  cost: null,
+  costCurrency: null,
+  originCountry: null,
+  hsCode: null,
+  unitMeasure: null,
   version: 0,
   optionValues: [],
   channels: [],
@@ -32,6 +37,9 @@ const product = {
   version: 1,
   status: "draft",
   robots: null,
+  vendor: null,
+  productType: null,
+  tags: [],
   personalization: null,
   withdrawalExemptKind: null,
   customFields: null,
@@ -66,7 +74,7 @@ describe("ChangeUnitFactorDialog", () => {
         return { ok: true }
       },
     })
-    renderApp("/products/prod_1?embedded=1")
+    renderApp("/products/prod_1/variants/var_1?embedded=1")
     const user = userEvent.setup()
 
     await user.click(await screen.findByRole("button", { name: "Change unit factor" }))
@@ -92,8 +100,8 @@ describe("ChangeUnitFactorDialog", () => {
       "admin.me": me(["products:read"]),
       "admin.products.get": () => product,
     })
-    renderApp("/products/prod_1?embedded=1")
-    expect(await screen.findByRole("cell", { name: "BOX-6" })).toBeInTheDocument()
+    renderApp("/products/prod_1/variants/var_1?embedded=1")
+    expect(await screen.findByRole("heading", { name: "BOX-6" })).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Change unit factor" })).not.toBeInTheDocument()
   })
 })

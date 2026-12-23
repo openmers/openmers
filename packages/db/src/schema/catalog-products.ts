@@ -18,6 +18,8 @@ import { taxCategories } from "./tax-shipping"
 // so the FK is a forward reference to keep the column NOT NULL; no variant is written before 0010.
 
 type Json = Record<string, unknown>
+/** 750 ml priced per 1 l: `{ quantity: 750, unit: "ml", perQuantity: 1, perUnit: "l" }`. */
+type UnitMeasure = { quantity: number; unit: string; perQuantity: number; perUnit: string }
 
 export const products = sqliteTable(
   "products",
@@ -33,6 +35,10 @@ export const products = sqliteTable(
     // empty = no exception; value comes from the selected legal_policy list
     withdrawalExemptKind: text("withdrawal_exempt_kind"),
     robots: text("robots"),
+    vendor: text("vendor"),
+    productType: text("product_type"),
+    // free labels for finding and grouping products; shoppers do not see them
+    tags: text("tags", { mode: "json" }).$type<string[]>(),
     // SHA-256 hex of the imported canonical content
     contentHash: text("content_hash"),
     customFields: text("custom_fields", { mode: "json" }).$type<Json>(),
@@ -79,6 +85,14 @@ export const productVariants = sqliteTable(
     // the buyer gets one gift card code per piece, worth what they paid for it
     giftCard: integer("gift_card", { mode: "boolean" }).notNull().default(false),
     leadTimeDays: integer("lead_time_days"),
+    // what one piece costs the shop, minor units of `cost_currency`
+    cost: integer("cost"),
+    costCurrency: text("cost_currency"),
+    // customs: ISO 3166-1 alpha-2 and Harmonized System code
+    originCountry: text("origin_country"),
+    hsCode: text("hs_code"),
+    // what one piece contains, for the price per litre, kilogram…
+    unitMeasure: text("unit_measure", { mode: "json" }).$type<UnitMeasure>(),
     // null = inherit from product, {enabled:false} = disabled
     personalization: text("personalization", { mode: "json" }).$type<Json>(),
     baseVariantId: integer("base_variant_id").references((): AnySQLiteColumn => productVariants.id),

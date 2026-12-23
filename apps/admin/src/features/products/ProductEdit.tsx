@@ -15,7 +15,6 @@ import { DuplicateProductButton } from "./DuplicateProductButton"
 import { FacetValuesField } from "./FacetValuesField"
 import { useFacetValueOptions } from "./facetValueOptions"
 import { PersonalizationFields } from "./PersonalizationFields"
-import { PriceStockCard } from "./PriceStockCard"
 import { ProductForm } from "./ProductForm"
 import { ProductImages } from "./ProductImages"
 import { ProductRelated } from "./ProductRelated"
@@ -44,7 +43,6 @@ export function ProductEdit({ id }: { id: string }) {
     /* Keyed so opening a copy (same route, new id) resets the form state. */
     <EditForm key={query.data.publicId} product={query.data}>
       <ProductImages productId={query.data.publicId} options={query.data.options} />
-      <PriceStockCard variants={query.data.variants} options={query.data.options} />
       {/* Variant writes invalidate this query; the keyed form keeps its own state so edits survive. */}
       <VariantsTable product={query.data} />
       {query.data.variants

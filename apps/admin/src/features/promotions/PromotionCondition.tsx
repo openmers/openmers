@@ -1,5 +1,5 @@
 import { Container, Heading, Hint } from "@openmers/ui"
-import { ChoiceField } from "./ChoiceField"
+import { ChoiceField } from "../../components/ChoiceField"
 import { AUDIENCE, chooseRule, MINIMUM } from "./promotionKinds"
 import type { PromotionFormValues } from "./promotionsForm"
 import { CONDITION_DEFS, findDef } from "./promotionsRules"

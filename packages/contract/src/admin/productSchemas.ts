@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { unitMeasureSchema } from "../shared/unitMeasure"
 
 // Product input schemas shared by `admin.products.*` and the bulk product endpoints.
 
@@ -64,6 +65,22 @@ export const variantInputSchema = z.object({
       "Sell it as a gift card: digital, untaxed, without stock. The buyer of a paid order gets one code per piece, worth what they paid.",
     ),
   leadTimeDays: intOrNull,
+  cost: intOrNull.describe("What one piece costs the shop, minor units of the channel's currency."),
+  originCountry: z
+    .string()
+    .trim()
+    .regex(/^[A-Z]{2}$/, "use a two-letter country code")
+    .nullish()
+    .describe("Country it was made in, for customs."),
+  hsCode: z
+    .string()
+    .trim()
+    .regex(/^\d{4,6}(\.?\d{2}){0,4}$/, "use 6 to 12 digits")
+    .nullish()
+    .describe("Harmonized System code, for customs."),
+  unitMeasure: unitMeasureSchema
+    .nullish()
+    .describe("What one piece contains; the shop then shows the price per litre, kilogram…"),
   /** Given = replace the whole set of custom field values. */
   customFields: jsonObject,
   optionValues: z
@@ -74,9 +91,18 @@ export const variantInputSchema = z.object({
   facetValues: facetValuesSchema,
 })
 
+const labelOrNull = z.string().trim().min(1).max(200).nullish()
+
 const productPatchSchema = z.object({
   status: productStatusSchema.optional(),
   robots: z.string().max(200).nullish(),
+  vendor: labelOrNull.describe("Brand or maker; shown to shoppers and sent to shopping sites."),
+  productType: labelOrNull.describe("What kind of product it is, e.g. T-shirt."),
+  tags: z
+    .array(z.string().trim().min(1).max(100))
+    .max(100)
+    .nullish()
+    .describe("Free labels for finding and grouping products; replaces the whole list."),
   personalization: jsonObject,
   withdrawalExemptKind: z.string().max(50).nullish(),
   customFields: jsonObject,

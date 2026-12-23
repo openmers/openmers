@@ -47,6 +47,7 @@ export {
   type ProductListItem,
   productPageSize,
 } from "./products/queries/listProducts"
+export { productLabels } from "./products/queries/productLabels"
 export {
   getRelatedProducts,
   MAX_RELATED_PRODUCTS,

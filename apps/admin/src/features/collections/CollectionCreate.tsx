@@ -64,6 +64,7 @@ export function CollectionCreate() {
         <CollectionRuleEditor
           mode={rule.mode}
           values={rule.values}
+          conditions={rule.conditions}
           canWrite={can("products:write")}
           onChange={setRule}
           manualHint="Pick products by hand after creating the collection."

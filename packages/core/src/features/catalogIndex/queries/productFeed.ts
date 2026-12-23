@@ -15,6 +15,7 @@ export type FeedItem = {
   /** Chosen option values, e.g. `Red / M`; empty when the product has one variant. */
   options: string
   sku: string
+  brand: string | null
   /** Single-unit price of the default list; `null` for price on request. */
   price: number | null
   currency: string
@@ -25,6 +26,8 @@ export type FeedItem = {
 type View = {
   product: string
   name: string
+  /** Missing in pages built before products had one. */
+  vendor?: string | null
   slug: string
   images: StoredImage[]
   options: { code: string; values: { code: string; name: string }[] }[]
@@ -99,6 +102,7 @@ function variantItems(ctx: CatalogIndexCtx, view: View): FeedItem[] {
               .join(" / ")
           : "",
       sku: v.sku,
+      brand: view.vendor ?? null,
       price: v.prices[0]?.amount ?? null,
       currency: view.price.currency,
       stockBucket: v.stock,

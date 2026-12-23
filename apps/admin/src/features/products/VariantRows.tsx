@@ -1,0 +1,153 @@
+import { Button, Checkbox, TableCell, TableRow, Text } from "@openmers/ui"
+import { Link } from "@tanstack/react-router"
+import { type ProductDetail, variantLabel } from "./productFormState"
+import type { useVariantCells } from "./useVariantCells"
+import { PriceInput, StockInput } from "./VariantCells"
+import type { VariantGroup } from "./variantGroups"
+
+type Cells = ReturnType<typeof useVariantCells>
+
+/** "10.00 – 12.50", or the one price they share. */
+function range(prices: string[]): string {
+  const known = prices.filter(Boolean).sort((a, b) => Number(a) - Number(b))
+  const [low, high] = [known[0], known.at(-1)]
+  return low === high ? (low ?? "") : `${low} – ${high}`
+}
+
+/** A group with its shared price, then its variants while it is open. */
+export function VariantRows({
+  productId,
+  group,
+  options,
+  cells,
+  open,
+  onToggle,
+  selected,
+  onSelect,
+}: {
+  productId: string
+  group: VariantGroup
+  options: ProductDetail["options"]
+  cells: Cells
+  open: boolean
+  onToggle: () => void
+  /** Missing when nothing can be done with a selection. */
+  selected?: ReadonlySet<string>
+  onSelect: (ids: string[], on: boolean) => void
+}) {
+  const ids = group.variants.map((variant) => variant.publicId)
+  const locked = !cells.canPrice || !cells.loaded
+  const header = group.label ? (
+    <TableRow>
+      {selected ? (
+        <TableCell>
+          <Checkbox
+            aria-label={`Select ${group.label}`}
+            checked={ids.every((id) => selected.has(id))}
+            onCheckedChange={(on) => onSelect(ids, on)}
+          />
+        </TableCell>
+      ) : null}
+      <TableCell>
+        <Button
+          type="button"
+          size="small"
+          variant="transparent"
+          aria-expanded={open}
+          onClick={onToggle}
+        >
+          {group.label}
+          <Text size="xsmall" className="text-muted-foreground">
+            {ids.length} variants
+          </Text>
+        </Button>
+      </TableCell>
+      {cells.lists.map((list) => {
+        const prices = ids.map((id) => cells.price(id, list))
+        const same = new Set(prices).size === 1
+        return (
+          <TableCell key={list.publicId}>
+            <PriceInput
+              label={`Price of all ${group.label} in ${list.currency}`}
+              list={list}
+              disabled={locked}
+              value={same ? (prices[0] ?? "") : ""}
+              placeholder={range(prices)}
+              onChange={(value) => cells.type(ids, list.publicId, value)}
+            />
+          </TableCell>
+        )
+      })}
+      {cells.locations.map((location) => (
+        <TableCell key={location.publicId}>
+          <Text size="small" className="text-muted-foreground">
+            {group.variants.reduce(
+              (sum, { publicId, trackInventory }) =>
+                trackInventory
+                  ? sum + (Number(cells.stock(publicId, location.publicId)) || 0)
+                  : sum,
+              0,
+            )}{" "}
+            in total
+          </Text>
+        </TableCell>
+      ))}
+    </TableRow>
+  ) : null
+
+  return (
+    <>
+      {header}
+      {open || !group.label
+        ? group.variants.map((variant) => (
+            <TableRow key={variant.publicId}>
+              {selected ? (
+                <TableCell>
+                  <Checkbox
+                    aria-label={`Select ${variant.sku}`}
+                    checked={selected.has(variant.publicId)}
+                    onCheckedChange={(on) => onSelect([variant.publicId], on)}
+                  />
+                </TableCell>
+              ) : null}
+              <TableCell>
+                <Link
+                  to="/products/$productId/variants/$variantId"
+                  params={{ productId, variantId: variant.publicId }}
+                  className="text-fg-interactive hover:underline"
+                >
+                  {variantLabel(variant, options) || variant.sku}
+                </Link>
+                {variant.optionValues.length > 0 ? (
+                  <Text size="xsmall" className="text-muted-foreground">
+                    {variant.sku}
+                  </Text>
+                ) : null}
+                {variant.components?.length ? (
+                  <Text size="small" className="text-muted-foreground">
+                    Set: {variant.components.map((c) => `${c.quantity} × ${c.sku}`).join(", ")}
+                  </Text>
+                ) : null}
+              </TableCell>
+              {cells.lists.map((list) => (
+                <TableCell key={list.publicId}>
+                  <PriceInput
+                    label={`Price of ${variant.sku} in ${list.currency}`}
+                    list={list}
+                    disabled={locked}
+                    value={cells.price(variant.publicId, list)}
+                    onChange={(value) => cells.type([variant.publicId], list.publicId, value)}
+                  />
+                </TableCell>
+              ))}
+              {cells.locations.map((location) => (
+                <TableCell key={location.publicId}>
+                  <StockInput cells={cells} variant={variant} location={location} />
+                </TableCell>
+              ))}
+            </TableRow>
+          ))
+        : null}
+    </>
+  )
+}

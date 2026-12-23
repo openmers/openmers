@@ -107,6 +107,11 @@ export async function setProductOptions(
         fulfillmentType: first.fulfillmentType,
         giftCard: first.giftCard,
         leadTimeDays: first.leadTimeDays,
+        // the new variant is stamped with this channel's currency
+        cost: first.costCurrency === ctx.channel.defaultCurrency ? first.cost : null,
+        originCountry: first.originCountry,
+        hsCode: first.hsCode,
+        unitMeasure: first.unitMeasure,
         optionValues,
       },
     })

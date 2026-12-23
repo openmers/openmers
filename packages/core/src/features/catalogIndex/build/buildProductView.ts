@@ -62,6 +62,7 @@ export function buildProductView(
     slug: t.slug,
     description: t.description,
     seo: { title: t.seoTitle, description: t.seoDescription },
+    vendor: source.vendor ?? null,
     personalization: source.personalization,
     ...fieldsOf("product", source.customFields),
     hreflang: channel.langs.flatMap((l) => {
@@ -101,6 +102,7 @@ export function buildProductView(
         .map((p) => ({ minQty: p.minQty, amount: p.amount })),
       stock: variantBucket(source, channel.id, v, thresholds),
       leadTimeDays: v.leadTimeDays,
+      ...(v.unitMeasure ? { unitMeasure: v.unitMeasure } : {}),
       ...fieldsOf("variant", v.customFields),
       contents: v.contents.map((c) => ({ name: name(c.names, c.code), quantity: c.quantity })),
       images: resolveVariantImages(source.assets, v),

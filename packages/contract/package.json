@@ -9,7 +9,8 @@
     "./appFrame": "./src/shared/appFrame.ts",
     "./appLibraries": "./src/shared/appLibraries.ts",
     "./client": "./src/client/index.ts",
-    "./countries": "./src/shared/countries.ts"
+    "./countries": "./src/shared/countries.ts",
+    "./unitMeasure": "./src/shared/unitMeasure.ts"
   },
   "dependencies": {
     "hono": "5.0.0",

@@ -34,6 +34,9 @@ export function productLoader(p: Pick<Platform, "db">, channelId: number): RowLo
             ORDER BY fc.code, fv.code
           ) t
         )`,
+        vendor: products.vendor,
+        productType: products.productType,
+        tags: products.tags,
         price: prices.amount,
         currency: prices.currency,
       })
@@ -82,6 +85,9 @@ export function productLoader(p: Pick<Platform, "db">, channelId: number): RowLo
         r.seoDescription ?? "",
         r.status,
         r.facetValues ?? "",
+        r.vendor ?? "",
+        r.productType ?? "",
+        r.tags?.join("|") ?? "",
         r.price === null || r.currency === null ? "" : toMajorUnits(r.price, r.currency),
       ],
     }))

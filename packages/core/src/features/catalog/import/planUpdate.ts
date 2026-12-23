@@ -22,6 +22,9 @@ type LoadedProduct = {
   version: number
   status: ProductStatus
   robots: string | null
+  vendor: string | null
+  productType: string | null
+  tags: string[] | null
   personalization: Record<string, unknown> | null
   withdrawalExemptKind: string | null
   customFields: Record<string, unknown> | null
@@ -44,6 +47,9 @@ const LOADED_FIELDS = {
   version: products.version,
   status: products.status,
   robots: products.robots,
+  vendor: products.vendor,
+  productType: products.productType,
+  tags: products.tags,
   personalization: products.personalization,
   withdrawalExemptKind: products.withdrawalExemptKind,
   customFields: products.customFields,

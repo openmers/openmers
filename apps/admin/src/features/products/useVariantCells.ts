@@ -1,0 +1,123 @@
+import { toast } from "@openmers/ui"
+import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useState } from "react"
+import { rpc } from "../../lib/api"
+import { toApiError } from "../../lib/apiError"
+import { toMajorUnits, toMinorUnits } from "../prices/money"
+import { parseCount, usePriceStockColumns } from "./priceStock"
+import type { ProductDetail } from "./productFormState"
+
+type PriceList = ReturnType<typeof usePriceStockColumns>["lists"][number]
+
+/** Column of the price before a discount in this list. */
+export const beforeColumn = (list: string) => `${list}#before`
+
+/** Base prices and on-hand stock of the shown variants, typed in place and saved together. */
+export function useVariantCells(shown: ProductDetail["variants"]) {
+  const queryClient = useQueryClient()
+  const columns = usePriceStockColumns()
+  const { lists, locations } = columns
+  // Only typed cells live here, keyed by variant and column, so a refetch never discards them.
+  const [typed, setTyped] = useState<Record<string, string>>({})
+  const [problem, setProblem] = useState<string | null>(null)
+  const ids = shown.map((variant) => variant.publicId)
+  const listIds = lists.map((list) => list.publicId)
+  const prices = useQuery({
+    ...rpc.admin.prices.get.queryOptions({
+      input: { variantPublicIds: ids, priceListPublicIds: listIds },
+    }),
+    enabled: listIds.length > 0 && ids.length > 0,
+  })
+  const levels = useQueries({
+    queries: shown.map((variant) => ({
+      ...rpc.admin.stock.levels.get.queryOptions({ input: { variantPublicId: variant.publicId } }),
+      enabled: locations.length > 0 && variant.trackInventory,
+    })),
+  })
+
+  const stored = (variant: string, list: PriceList) =>
+    prices.data?.find(
+      (item) => item.variant === variant && item.priceList === list.publicId && item.minQty === 1,
+    )
+  const major = (amount: number | null | undefined, list: PriceList) =>
+    amount == null ? "" : toMajorUnits(amount, list.currency)
+  const priceOf = (variant: string, list: PriceList) => major(stored(variant, list)?.amount, list)
+  const beforeOf = (variant: string, list: PriceList) =>
+    major(stored(variant, list)?.compareAtAmount, list)
+  const onHand = (index: number, location: string) =>
+    levels[index]?.data?.find((level) => level.location === location)?.onHand ?? 0
+  const cell = (variant: string, column: string) => `${variant}:${column}`
+
+  const save = useMutation({
+    mutationFn: async () => {
+      for (const list of lists) {
+        const items = ids.flatMap((variantPublicId) => {
+          const price = typed[cell(variantPublicId, list.publicId)]
+          const before = typed[cell(variantPublicId, beforeColumn(list.publicId))]
+          if (price === undefined && before === undefined) return []
+          const amount = toMinorUnits(price ?? priceOf(variantPublicId, list), list.currency)
+          const was = before ?? beforeOf(variantPublicId, list)
+          const compareAtAmount = was.trim() === "" ? null : toMinorUnits(was, list.currency)
+          if (amount === null || (compareAtAmount === null && was.trim() !== "")) {
+            throw new Error("Enter a valid price in every changed row.")
+          }
+          return [{ variantPublicId, amount, compareAtAmount }]
+        })
+        if (items.length === 0) continue
+        const results = await rpc.admin.prices.set({ priceListPublicId: list.publicId, items })
+        const failed = results.find((result) => !result.ok)
+        if (failed && !failed.ok) throw new Error(failed.message ?? failed.code)
+      }
+      for (const [index, variantPublicId] of ids.entries()) {
+        for (const { publicId: locationPublicId } of locations) {
+          const value = typed[cell(variantPublicId, locationPublicId)]
+          if (value === undefined) continue
+          const count = parseCount(value)
+          if (count === null) throw new Error("Stock must be a whole number, zero or more.")
+          // sent as a difference, so a sale made meanwhile is not overwritten
+          const delta = count - onHand(index, locationPublicId)
+          if (delta === 0) continue
+          await rpc.admin.stock.levels.adjust({ variantPublicId, locationPublicId, delta })
+        }
+      }
+    },
+    onSuccess: () => {
+      setProblem(null)
+      toast.success("Prices and stock saved")
+    },
+    onError: (failure) =>
+      setProblem(
+        failure instanceof Error && failure.constructor === Error
+          ? failure.message
+          : toApiError(failure).message,
+      ),
+    onSettled: async (_data, failure) => {
+      // Also after a failure: what was written before it must not be sent a second time.
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: rpc.admin.prices.key() }),
+        queryClient.invalidateQueries({ queryKey: rpc.admin.stock.key() }),
+      ])
+      if (!failure) setTyped({})
+    },
+  })
+
+  return {
+    ...columns,
+    problem,
+    save,
+    loaded: !levels.some((level) => level.isLoading) && !prices.isLoading,
+    dirty: Object.keys(typed).length > 0,
+    price: (variant: string, list: PriceList) =>
+      typed[cell(variant, list.publicId)] ?? priceOf(variant, list),
+    before: (variant: string, list: PriceList) =>
+      typed[cell(variant, beforeColumn(list.publicId))] ?? beforeOf(variant, list),
+    stock: (variant: string, location: string) =>
+      typed[cell(variant, location)] ?? String(onHand(ids.indexOf(variant), location)),
+    /** Types the same value into one column of these variants. */
+    type: (variantIds: string[], column: string, value: string) =>
+      setTyped((now) => ({
+        ...now,
+        ...Object.fromEntries(variantIds.map((id) => [cell(id, column), value])),
+      })),
+  }
+}

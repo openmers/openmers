@@ -1,3 +1,4 @@
+import type { UnitMeasure } from "../../catalog/products/types"
 import type { FieldDefinition } from "../../fieldDefinitions/types"
 import type { StockBucket } from "../../stock"
 
@@ -24,6 +25,7 @@ export type SourceVariant = {
   publicId: string
   sku: string
   leadTimeDays: number | null
+  unitMeasure?: UnitMeasure | null
   customFields?: Record<string, unknown> | null
   trackInventory: boolean
   baseVariantId: number | null
@@ -82,6 +84,7 @@ export type ProductSource = {
   id: number
   publicId: string
   createdAt: number
+  vendor?: string | null
   personalization: Record<string, unknown> | null
   customFields?: Record<string, unknown> | null
   /** The shop's own fields of products and variants, in its order. */

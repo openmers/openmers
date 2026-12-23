@@ -39,6 +39,9 @@ export type ProductTranslationValues = {
 export type ProductFormValues = {
   translations: ProductTranslationValues[]
   robots: string
+  vendor: string
+  productType: string
+  tags: string[]
   status: ProductStatus
   /** Create only: the first variant (a product needs at least one). */
   sku: string
@@ -64,6 +67,9 @@ export function emptyProduct(languages: readonly string[]): ProductFormValues {
       seoDescription: "",
     })),
     robots: "",
+    vendor: "",
+    productType: "",
+    tags: [],
     status: "active",
     sku: "",
     taxCategoryCode: "standard",
@@ -91,6 +97,9 @@ export function toValues(
       }
     }),
     robots: product.robots ?? "",
+    vendor: product.vendor ?? "",
+    productType: product.productType ?? "",
+    tags: product.tags,
     status: product.status,
     sku: "",
     taxCategoryCode: "standard",
@@ -114,6 +123,12 @@ export function variantLabel(
 }
 
 const orNull = (value: string) => (value.trim() === "" ? null : value)
+
+const labels = ({ vendor, productType, tags }: ProductFormValues) => ({
+  vendor: orNull(vendor),
+  productType: orNull(productType),
+  tags,
+})
 
 function translations(values: ProductFormValues, stored?: readonly { lang: string }[]) {
   return filledTranslations(values.translations, stored).map((item) => ({
@@ -140,6 +155,7 @@ export function toUpdateInput(
     translations: translations(values, base.translations),
     patch: {
       robots: orNull(values.robots),
+      ...labels(values),
       status: values.status,
       ...(sameValues(customFields, base.customFields) ? {} : { customFields }),
     },
@@ -175,6 +191,7 @@ export function toCreateInput(
       optionValues: optionValues.length > 0 ? optionValues : undefined,
     })),
     robots: orNull(values.robots),
+    ...labels(values),
     status: values.status,
     customFields: Object.keys(customFields).length > 0 ? customFields : undefined,
   }

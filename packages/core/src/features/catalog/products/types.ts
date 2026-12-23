@@ -46,6 +46,9 @@ export type ProductOptionInput = {
   values: Array<{ code: string; name: string; position?: number }>
 }
 
+/** What one piece contains and the amount its unit price is given for, e.g. 750 ml per 1 l. */
+export type UnitMeasure = { quantity: number; unit: string; perQuantity: number; perUnit: string }
+
 /** The sold unit; price and stock are out of scope for these endpoints (the variant is born without price/stock). */
 export type ProductVariantInput = {
   /** Missing/empty means "generate one from the product's slug and the option values". */
@@ -66,6 +69,11 @@ export type ProductVariantInput = {
   /** Sold as a gift card: digital, without stock; one code per piece on the paid order. */
   giftCard?: boolean
   leadTimeDays?: number | null
+  /** What one piece costs the shop, in minor units of the channel's default currency. */
+  cost?: number | null
+  originCountry?: string | null
+  hsCode?: string | null
+  unitMeasure?: UnitMeasure | null
   /** Values of the shop's own fields, by key; given = replace the whole set. */
   customFields?: Record<string, unknown> | null
   /** Option **codes**; the combination must be complete and not repeated (02-katalog §1). */
@@ -81,6 +89,9 @@ export type ProductPatch = {
   /** Only `active` products reach the read model (shop); create defaults to `draft`. */
   status?: ProductStatus
   robots?: string | null
+  vendor?: string | null
+  productType?: string | null
+  tags?: string[] | null
   personalization?: Record<string, unknown> | null
   withdrawalExemptKind?: string | null
   customFields?: Record<string, unknown> | null

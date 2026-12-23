@@ -27,6 +27,7 @@ import {
   type CatalogCtx,
   CatalogError,
 } from "../products/types"
+import { goodsFields } from "./goodsFields"
 import { assertVariantCombination, combinationFreeGuard } from "./variantCombination"
 
 /**
@@ -90,6 +91,7 @@ export async function addVariant(
         fulfillmentType: variant.giftCard ? "digital" : (variant.fulfillmentType ?? "physical"),
         giftCard: variant.giftCard ?? false,
         leadTimeDays: variant.leadTimeDays ?? null,
+        ...goodsFields(variant, ctx.channel),
         customFields: variant.customFields ?? null,
         createdAt: ctx.now,
         updatedAt: ctx.now,

@@ -3,6 +3,7 @@ import { type FormEvent, type ReactNode, useState } from "react"
 import { firstLanguage, useShopLanguages } from "../../lib/languages"
 import { PageColumns } from "../shell/PageColumns"
 import { type FieldDef, ProductFieldRow } from "./ProductFieldRow"
+import { ProductLabelsCard } from "./ProductLabelsCard"
 import { ProductOptionsFields } from "./ProductOptionsFields"
 import { ProductSeoFields, ProductTranslationFields } from "./ProductTranslationFields"
 import type { FieldErrors, ProductField, ProductFormValues } from "./productFormState"
@@ -139,6 +140,7 @@ export function ProductForm({
               </fieldset>
             </Container>
           ) : null}
+          <ProductLabelsCard values={values} disabled={!canSave} onChange={onChange} />
           <Container className="flex flex-col gap-3">
             <Heading level="h2">SEO</Heading>
             <fieldset className="flex flex-col gap-3" disabled={!canSave}>

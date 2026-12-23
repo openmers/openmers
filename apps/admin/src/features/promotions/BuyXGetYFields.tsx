@@ -1,6 +1,6 @@
 import { Heading } from "@openmers/ui"
 import { useState } from "react"
-import { ChoiceField } from "./ChoiceField"
+import { ChoiceField } from "../../components/ChoiceField"
 import type { RuleDef, RuleForm } from "./promotionsRules"
 import { RuleFields } from "./RuleFields"
 

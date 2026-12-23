@@ -12,18 +12,20 @@ import {
 import type { FacetValueRef } from "../facets/facetsForm"
 import { FacetValuesField } from "../products/FacetValuesField"
 import { useFacetValueOptions } from "../products/facetValueOptions"
-import type { CollectionRuleMode, CollectionRuleSelection } from "./collectionsForm"
+import type { CollectionRuleMode, CollectionRuleSelection, RuleCondition } from "./collectionsForm"
+import { RuleConditions } from "./RuleConditions"
 
 const MODES: { value: CollectionRuleMode; label: string }[] = [
   { value: "manual", label: "Manual: pick products by hand" },
-  { value: "all", label: "Automatic (rule-based): products with all selected values" },
-  { value: "any", label: "Automatic (rule-based): products with any selected value" },
+  { value: "all", label: "Automatic (rule-based): products that fit everything below" },
+  { value: "any", label: "Automatic (rule-based): products that fit anything below" },
 ]
 
 /** Controlled membership editor shared by the create form and the edit screen. */
 export function CollectionRuleEditor({
   mode,
   values,
+  conditions,
   canWrite,
   onChange,
   onSave,
@@ -33,6 +35,7 @@ export function CollectionRuleEditor({
 }: {
   mode: CollectionRuleMode
   values: FacetValueRef[]
+  conditions: RuleCondition[]
   canWrite: boolean
   onChange: (selection: CollectionRuleSelection) => void
   onSave?: () => void
@@ -41,7 +44,10 @@ export function CollectionRuleEditor({
   manualHint?: string
 }) {
   const options = useFacetValueOptions()
-  const invalid = mode !== "manual" && values.length === 0
+  const invalid =
+    mode !== "manual" &&
+    (values.length + conditions.length === 0 ||
+      conditions.some((condition) => condition.value.trim() === ""))
 
   return (
     <div className="flex flex-col gap-3">
@@ -49,7 +55,9 @@ export function CollectionRuleEditor({
       <Select
         value={mode}
         disabled={!canWrite}
-        onValueChange={(value) => onChange({ mode: value as CollectionRuleMode, values })}
+        onValueChange={(value) =>
+          onChange({ mode: value as CollectionRuleMode, values, conditions })
+        }
       >
         <SelectTrigger aria-label="Membership" className="w-full max-w-md">
           <SelectValue />
@@ -65,17 +73,24 @@ export function CollectionRuleEditor({
       {mode === "manual" ? (
         <Hint>{manualHint}</Hint>
       ) : (
-        <FacetValuesField
-          groups={options.groups}
-          value={values}
-          disabled={!canWrite}
-          hint="A variant matches with its own and its product's values."
-          onChange={(next) => onChange({ mode, values: next })}
-        />
+        <>
+          <RuleConditions
+            conditions={conditions}
+            disabled={!canWrite}
+            onChange={(next) => onChange({ mode, values, conditions: next })}
+          />
+          <FacetValuesField
+            groups={options.groups}
+            value={values}
+            disabled={!canWrite}
+            hint="A variant matches with its own and its product's values."
+            onChange={(next) => onChange({ mode, values: next, conditions })}
+          />
+        </>
       )}
       {invalid ? (
         <Text size="small" className="text-muted-foreground">
-          Select at least one facet value.
+          Add a condition with a value or select a facet value.
         </Text>
       ) : null}
       {canWrite && onSave ? (

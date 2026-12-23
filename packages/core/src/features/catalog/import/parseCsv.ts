@@ -42,6 +42,9 @@ const COLUMNS = new Set([
   "taxcategorycode",
   "status",
   "facetvalues",
+  "vendor",
+  "producttype",
+  "tags",
   "price",
   "stock",
 ])
@@ -137,6 +140,13 @@ function toEntry(
     if (typeof status !== "string") return { line: record.line, message: status.message }
     entry.input.status = status
   }
+
+  const vendor = cells.get("vendor")
+  if (vendor) entry.input.vendor = vendor
+  const productType = cells.get("producttype")
+  if (productType) entry.input.productType = productType
+  const tags = cells.get("tags")
+  if (tags) entry.input.tags = tags.split("|").flatMap((tag) => tag.trim() || [])
 
   const facets = cells.get("facetvalues")
   if (facets) {

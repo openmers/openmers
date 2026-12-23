@@ -9,6 +9,7 @@ import {
 } from "@openmers/db"
 import { type SQL, sql } from "drizzle-orm"
 import { type AtomicStatement, type Db, guardedInsertStatement } from "../../../platform"
+import { goodsFields } from "../variants/goodsFields"
 import type { resolveCreateTranslations } from "./resolveSlug"
 import {
   optionIdByCode,
@@ -16,12 +17,18 @@ import {
   taxCategoryIdByCode,
   variantIdByPublicId,
 } from "./statements"
-import type { CreateProductInput } from "./types"
+import type { CatalogCtx, CreateProductInput } from "./types"
 
 type Translations = Awaited<ReturnType<typeof resolveCreateTranslations>>
 type Options = NonNullable<CreateProductInput["options"]>
 type Variant = CreateProductInput["variants"][number] & { sku: string }
-type Rows = { db: Db; now: number; productId: SQL; productPublicId: string }
+type Rows = {
+  db: Db
+  now: number
+  productId: SQL
+  productPublicId: string
+  channel: CatalogCtx["channel"]
+}
 
 /** One `product_translations` row per resolved translation. */
 export function translationRows(
@@ -119,7 +126,7 @@ export function optionRows(
 
 /** The variant row and its option-value links. */
 export function variantRows(
-  { db, now, productId }: Rows,
+  { db, now, productId, channel }: Rows,
   variant: Variant,
   variantPublicId: string,
 ): AtomicStatement[] {
@@ -146,6 +153,7 @@ export function variantRows(
         fulfillmentType: variant.giftCard ? "digital" : (variant.fulfillmentType ?? "physical"),
         giftCard: variant.giftCard ?? false,
         leadTimeDays: variant.leadTimeDays ?? null,
+        ...goodsFields(variant, channel),
         customFields: variant.customFields ?? null,
         createdAt: now,
         updatedAt: now,

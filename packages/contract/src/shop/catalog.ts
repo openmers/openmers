@@ -189,6 +189,7 @@ export const shopCatalog = {
           name: z.string(),
           options: z.string(),
           sku: z.string(),
+          brand: z.string().nullable(),
           price: z.number().int().nullable(),
           currency: z.string(),
           stockBucket: z.enum(["out", "low", "in_stock"]),

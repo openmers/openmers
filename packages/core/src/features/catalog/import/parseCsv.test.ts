@@ -77,6 +77,15 @@ describe("parseProductCsv", () => {
     expect(result.errors[0]?.message).toContain("facetCode:code")
   })
 
+  it("reads brand, type and tags", () => {
+    const csv = `${HEADER},vendor,productType,tags\nA-1,Alpha,standard,Acme,Mug,new| gift |`
+    expect(parseProductCsv(csv, "en").entries[0]?.input).toMatchObject({
+      vendor: "Acme",
+      productType: "Mug",
+      tags: ["new", "gift"],
+    })
+  })
+
   it("parses the optional status column and rejects an unknown value on its line", () => {
     const csv = [
       `${HEADER},status`,

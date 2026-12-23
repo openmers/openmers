@@ -34,6 +34,9 @@ import {
 export const PRODUCT_PATCH_FIELDS = [
   "status",
   "robots",
+  "vendor",
+  "productType",
+  "tags",
   "personalization",
   "withdrawalExemptKind",
   "customFields",

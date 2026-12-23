@@ -34,6 +34,9 @@ const product = {
   version: 0,
   status: "draft",
   robots: null,
+  vendor: null,
+  productType: null,
+  tags: [],
   personalization: null,
   translations: [{ lang: "en", name: "Mug", slug: "mug", description: null }],
   options: [],
@@ -42,7 +45,7 @@ const product = {
   channels: [],
 }
 
-function api(shown: object = product) {
+function api(shown: object = product, more: Record<string, (input: unknown) => unknown> = {}) {
   let amount: number | null = null
   let onHand = 3
   return mockApi({
@@ -73,6 +76,7 @@ function api(shown: object = product) {
       onHand += (input as { delta: number }).delta
       return { ok: true }
     },
+    ...more,
   })
 }
 
@@ -134,6 +138,81 @@ describe("price and stock of a product", () => {
     await user.click(screen.getByRole("button", { name: "Save prices and stock" }))
     expect(await screen.findByText("Enter a valid price in every changed row.")).toBeVisible()
     expect(calls.callsTo("admin.prices.set")).toHaveLength(0)
+  })
+
+  it("sets the price before a discount on the variant's own page", async () => {
+    const calls = api()
+    renderApp("/products/prod_1/variants/var_1?embedded=1")
+    const user = userEvent.setup()
+    const price = await screen.findByLabelText("Price in USD")
+    await waitFor(() => expect(price).toBeEnabled())
+    await user.type(price, "10")
+    await user.type(screen.getByLabelText("Price before discount in USD"), "15")
+    await user.click(screen.getByRole("button", { name: "Save price and stock" }))
+    await waitFor(() => expect(calls.callsTo("admin.prices.set")).toHaveLength(1))
+    expect(calls.callsTo("admin.prices.set")[0]?.input).toMatchObject({
+      items: [{ variantPublicId: "var_1", amount: 1000, compareAtAmount: 1500 }],
+    })
+  })
+
+  it("prices a whole group at once and edits the selected variants together", async () => {
+    const value = (code: string) => ({ code, name: code.toUpperCase(), position: 0 })
+    const sized = (id: string, size: string, color: string) => ({
+      ...variant,
+      publicId: id,
+      sku: `${size}-${color}`,
+      optionValues: [
+        { option: "size", value: size },
+        { option: "color", value: color },
+      ],
+    })
+    const calls = api(
+      {
+        ...product,
+        options: [
+          { code: "size", name: "Size", position: 0, values: [value("s"), value("m")] },
+          { code: "color", name: "Color", position: 1, values: [value("red"), value("blue")] },
+        ],
+        variants: [
+          sized("var_1", "s", "red"),
+          sized("var_2", "s", "blue"),
+          sized("var_3", "m", "red"),
+        ],
+      },
+      {
+        "admin.products.variants.updateMany": () => [
+          { ok: true, index: 0, value: { ok: true, publicId: "var_1", version: 1 } },
+          { ok: true, index: 1, value: { ok: true, publicId: "var_2", version: 1 } },
+        ],
+      },
+    )
+    renderApp("/products/prod_1?embedded=1")
+    const user = userEvent.setup()
+    const all = await screen.findByLabelText("Price of all S in USD")
+    await waitFor(() => expect(all).toBeEnabled())
+    await user.type(all, "9")
+    await user.click(screen.getByRole("button", { name: "Save prices and stock" }))
+    await waitFor(() => expect(calls.callsTo("admin.prices.set")).toHaveLength(1))
+    expect(calls.callsTo("admin.prices.set")[0]?.input).toMatchObject({
+      items: [
+        { variantPublicId: "var_1", amount: 900 },
+        { variantPublicId: "var_2", amount: 900 },
+      ],
+    })
+
+    await user.click(screen.getByRole("checkbox", { name: "Select S" }))
+    await user.click(screen.getByRole("button", { name: "Edit 2 selected" }))
+    await user.type(await screen.findByLabelText("Weight (g)"), "250")
+    await user.click(screen.getByRole("button", { name: "Save" }))
+    await waitFor(() => expect(calls.callsTo("admin.products.variants.updateMany")).toHaveLength(1))
+    expect(calls.callsTo("admin.products.variants.updateMany")[0]?.input).toEqual({
+      items: ["var_1", "var_2"].map((publicId) => ({
+        publicId,
+        productPublicId: "prod_1",
+        version: 0,
+        patch: { weight: 250 },
+      })),
+    })
   })
 
   it("creates a product together with its price and stock", async () => {

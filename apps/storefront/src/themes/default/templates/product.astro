@@ -112,8 +112,16 @@ const breadcrumbLd = jsonLdScript(
       }
     </div>
     <div class="flex flex-col gap-4">
-      <h1 class="text-3xl font-semibold">{product.title}</h1>
-      <p class="txt-compact-xlarge">{current?.priceText ?? product.priceText}</p>
+      <div class="flex flex-col gap-1">
+        {product.vendor && <p class="txt-compact-small text-muted-foreground">{product.vendor}</p>}
+        <h1 class="text-3xl font-semibold">{product.title}</h1>
+      </div>
+      <div>
+        <p class="txt-compact-xlarge">{current?.priceText ?? product.priceText}</p>
+        {current?.unitPriceText && (
+          <p class="txt-compact-small text-muted-foreground">{current.unitPriceText}</p>
+        )}
+      </div>
       {
         wishlist && product.id && (
           <WishlistToggle

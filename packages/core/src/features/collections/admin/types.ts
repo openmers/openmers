@@ -102,7 +102,7 @@ export type CollectionDetail = {
   inheritFilters: boolean
   inheritedFilters: CollectionInheritedFilters[]
   /** `null` for a manual collection. */
-  rule: CollectionRule | null
+  rule: Required<CollectionRule> | null
   robots: string | null
   translations: CollectionTranslation[]
   channelIds: string[]

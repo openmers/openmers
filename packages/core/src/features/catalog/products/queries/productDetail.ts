@@ -1,5 +1,5 @@
 import type { VariantComponent } from "../../variants/components"
-import type { ProductStatus } from "../types"
+import type { ProductStatus, UnitMeasure } from "../types"
 import type { ProductFacetValueDetail } from "./facetValues"
 
 export type ProductTranslationDetail = {
@@ -35,6 +35,11 @@ export type ProductVariantDetail = {
   fulfillmentType: "physical" | "digital"
   giftCard: boolean
   leadTimeDays: number | null
+  cost: number | null
+  costCurrency: string | null
+  originCountry: string | null
+  hsCode: string | null
+  unitMeasure: UnitMeasure | null
   customFields: Record<string, unknown> | null
   version: number
   optionValues: Array<{ option: string; value: string }>
@@ -49,6 +54,9 @@ export type ProductDetail = {
   version: number
   status: ProductStatus
   robots: string | null
+  vendor: string | null
+  productType: string | null
+  tags: string[]
   personalization: Record<string, unknown> | null
   withdrawalExemptKind: string | null
   customFields: Record<string, unknown> | null

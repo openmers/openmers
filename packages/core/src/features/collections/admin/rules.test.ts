@@ -76,7 +76,11 @@ describeOnTargets("rule-based collections", (getDb) => {
     await syncAll()
     let detail = await getCollection(s.ctx, publicId)
     expect(detail?.productPublicIds).toEqual(["prod_a"])
-    expect(detail?.rule).toEqual({ match: "all", values: [{ facetCode: "color", code: "red" }] })
+    expect(detail?.rule).toEqual({
+      match: "all",
+      values: [{ facetCode: "color", code: "red" }],
+      conditions: [],
+    })
 
     await expect(
       addCollectionProducts(s.ctx, { publicId, productPublicIds: ["prod_c"] }),
@@ -126,5 +130,46 @@ describeOnTargets("rule-based collections", (getDb) => {
     expect(detail?.productPublicIds).toEqual(["prod_b"])
     await addCollectionProducts(s.ctx, { publicId, productPublicIds: ["prod_c"] })
     expect((await getCollection(s.ctx, publicId))?.productPublicIds).toEqual(["prod_b", "prod_c"])
+  })
+
+  it("follows brand, tag and price conditions of any product", async () => {
+    const s = await collectionHarness(getDb())
+    const a = seedProduct(s.db, "prod_a")
+    seedProduct(s.db, "prod_b")
+    s.db.exec(`UPDATE products SET vendor = 'Acme', tags = '["sale"]';
+      UPDATE channels SET is_default = (public_id = 'chn_main');`)
+    const list = Number(
+      s.db
+        .prepare(`INSERT INTO price_lists (public_id, name, channel_id, currency, type, priority, includes_tax,
+          created_at, updated_at) SELECT 'pl_1', 'base', id, 'USD', 'base', 0, 0, 0, 0 FROM channels
+          WHERE public_id = 'chn_main'`)
+        .run().lastInsertRowid,
+    )
+    s.db
+      .prepare("UPDATE channels SET default_price_list_id = ? WHERE public_id = 'chn_main'")
+      .run(list)
+    s.db
+      .prepare(`INSERT INTO prices (price_list_id, variant_id, amount, currency, created_at, updated_at)
+        VALUES (?, ?, 900, 'USD', 0, 0)`)
+      .run(list, a.variantIds[0])
+    const conditions = [
+      { field: "vendor" as const, op: "is" as const, value: "acme" },
+      { field: "price" as const, op: "less_than" as const, value: "1000" },
+    ]
+    const { publicId } = await createCollection(s.ctx, {
+      translations: [{ lang: "en", name: "Cheap" }],
+      rule: { match: "all", values: [], conditions },
+    })
+    await collectionRulesHandler(job({ collection: publicId, cursor: 0 }), {
+      platform: s.p,
+      now: NOW,
+    })
+    // nothing tells which products fit, so every one is looked at
+    expect(count(s.db, "outbox", "event = 'product.changed'")).toBe(2)
+    for (const id of ["prod_a", "prod_b"]) await syncRuleMemberships(s.p, id)
+    const detail = await getCollection(s.ctx, publicId)
+    expect(detail?.rule).toEqual({ match: "all", values: [], conditions })
+    expect(detail?.productPublicIds).toEqual(["prod_a"])
+    expect(count(s.db, "collection_variants")).toBe(1)
   })
 })

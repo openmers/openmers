@@ -10,6 +10,7 @@ export const productsRpc = {
   products: {
     key: () => [["admin", "products"]],
     list: procedure(["admin", "products", "list"], products.list),
+    labels: procedure(["admin", "products", "labels"], products.labels),
     get: procedure(["admin", "products", "get"], products.get),
     create: procedure(["admin", "products", "create"], products.create),
     createMany: procedure(["admin", "products", "createMany"], products.createMany),
@@ -23,6 +24,10 @@ export const productsRpc = {
     variants: {
       create: procedure(["admin", "products", "variants", "create"], products.variants.create),
       update: procedure(["admin", "products", "variants", "update"], products.variants.update),
+      updateMany: procedure(
+        ["admin", "products", "variants", "updateMany"],
+        products.variants.updateMany,
+      ),
       remove: procedure(["admin", "products", "variants", "remove"], products.variants.remove),
       setComponents: procedure(
         ["admin", "products", "variants", "setComponents"],

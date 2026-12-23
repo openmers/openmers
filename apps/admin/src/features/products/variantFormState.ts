@@ -1,5 +1,6 @@
 import { type ContractClient, type contract, productCreateInputSchema } from "@openmers/contract"
 import { RpcError } from "@openmers/contract/client"
+import type { MeasureUnit } from "@openmers/contract/unitMeasure"
 import { toApiError } from "../../lib/apiError"
 import type { FacetValueRef } from "../facets/facetsForm"
 import type { ProductDetail } from "./productFormState"
@@ -32,6 +33,14 @@ export type VariantFormValues = {
   orderMultiple: string
   fulfillmentType: "physical" | "digital" | "gift_card"
   leadTimeDays: string
+  /** Minor units of `costCurrency`; sent only when typed, or another channel's cost would change. */
+  cost: string
+  costCurrency: string
+  costTouched: boolean
+  originCountry: string
+  hsCode: string
+  /** What one piece contains, e.g. 750 ml priced per 1 l; empty quantity = no unit price. */
+  measure: { quantity: string; unit: MeasureUnit; perQuantity: string; perUnit: MeasureUnit }
   /** `option code -> value code`; the server checks the combination is complete and unique. */
   optionValues: Record<string, string>
 }
@@ -53,6 +62,12 @@ export const emptyVariant: VariantFormValues = {
   orderMultiple: "",
   fulfillmentType: "physical",
   leadTimeDays: "",
+  cost: "",
+  costCurrency: "",
+  costTouched: false,
+  originCountry: "",
+  hsCode: "",
+  measure: { quantity: "", unit: "ml", perQuantity: "1", perUnit: "l" },
   optionValues: {},
 }
 
@@ -85,6 +100,19 @@ export function toVariantValues(
     orderMultiple: text(variant.orderMultiple),
     fulfillmentType: variant.giftCard ? "gift_card" : variant.fulfillmentType,
     leadTimeDays: text(variant.leadTimeDays),
+    cost: text(variant.cost),
+    costCurrency: variant.costCurrency ?? "",
+    costTouched: false,
+    originCountry: variant.originCountry ?? "",
+    hsCode: variant.hsCode ?? "",
+    measure: variant.unitMeasure
+      ? {
+          quantity: String(variant.unitMeasure.quantity),
+          unit: variant.unitMeasure.unit as MeasureUnit,
+          perQuantity: String(variant.unitMeasure.perQuantity),
+          perUnit: variant.unitMeasure.perUnit as MeasureUnit,
+        }
+      : emptyVariant.measure,
     optionValues: Object.fromEntries(
       variant.optionValues.map((entry) => [entry.option, entry.value]),
     ),
@@ -111,6 +139,16 @@ function editable(values: VariantFormValues) {
       values.fulfillmentType === "physical" ? ("physical" as const) : ("digital" as const),
     giftCard,
     leadTimeDays: intOrNull(values.leadTimeDays),
+    ...(values.costTouched ? { cost: intOrNull(values.cost) } : {}),
+    originCountry: textOrNull(values.originCountry),
+    hsCode: textOrNull(values.hsCode),
+    unitMeasure: values.measure.quantity.trim()
+      ? {
+          ...values.measure,
+          quantity: Number(values.measure.quantity.replace(",", ".")),
+          perQuantity: Number(values.measure.perQuantity),
+        }
+      : null,
   }
 }
 
@@ -127,7 +165,7 @@ const fieldNames = new Set<string>(Object.keys(emptyVariant))
 function collect(issues: { path: PropertyKey[]; message: string }[]): VariantErrors {
   const errors: VariantErrors = {}
   for (const issue of issues) {
-    const last = issue.path.at(-1)
+    const last = issue.path[0] === "unitMeasure" ? "measure" : issue.path.at(-1)
     const key = typeof last === "string" && fieldNames.has(last) ? (last as VariantField) : "form"
     errors[key] ??= issue.message
   }

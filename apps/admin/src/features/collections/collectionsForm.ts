@@ -38,17 +38,27 @@ export type CollectionField = "translations" | "parentId" | "position"
 export type CollectionErrors = Partial<Record<CollectionField | "form", string>>
 
 export type CollectionRuleMode = "manual" | "all" | "any"
-export type CollectionRuleSelection = { mode: CollectionRuleMode; values: FacetValueRef[] }
+export type RuleCondition = NonNullable<CollectionDetail["rule"]>["conditions"][number]
+export type CollectionRuleSelection = {
+  mode: CollectionRuleMode
+  values: FacetValueRef[]
+  conditions: RuleCondition[]
+}
 export type CollectionRuleDetail = NonNullable<CollectionDetail["rule"]>
 
 /** Controlled membership state seeded from a stored rule. */
 export function ruleSelection(rule: CollectionDetail["rule"]): CollectionRuleSelection {
-  return { mode: rule?.match ?? "manual", values: [...(rule?.values ?? [])] }
+  return {
+    mode: rule?.match ?? "manual",
+    values: [...(rule?.values ?? [])],
+    conditions: rule?.conditions ?? [],
+  }
 }
 
 /** `null` when manual; otherwise a rule the create/update input accepts. */
 export function ruleFromSelection(selection: CollectionRuleSelection): CollectionRuleDetail | null {
-  return selection.mode === "manual" ? null : { match: selection.mode, values: selection.values }
+  const { mode, values, conditions } = selection
+  return mode === "manual" ? null : { match: mode, values, conditions }
 }
 
 export function emptyCollection(languages: readonly string[]): CollectionFormValues {
@@ -123,7 +133,7 @@ function collect(issues: { path: PropertyKey[]; message: string }[]): Collection
 /** Mirrors the contract rules; the client and server cannot drift. */
 export function buildCollectionCreate(
   values: CollectionFormValues,
-  rule: CollectionRuleSelection = { mode: "manual", values: [] },
+  rule: CollectionRuleSelection = { mode: "manual", values: [], conditions: [] },
 ): {
   input: CollectionCreateInput
   errors: CollectionErrors

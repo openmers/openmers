@@ -164,6 +164,7 @@ function EditForm({ collection }: { collection: CollectionDetail }) {
             <CollectionRuleEditor
               mode={rule.mode}
               values={rule.values}
+              conditions={rule.conditions}
               canWrite={canSave}
               onChange={setRule}
               onSave={() => saveRule.mutate()}

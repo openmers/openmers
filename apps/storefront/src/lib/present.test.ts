@@ -143,3 +143,26 @@ describe("toProduct", () => {
     expect(toProduct({ ...base, personalization: { enabled: false } }).personalization).toBeNull()
   })
 })
+
+it("shows the brand and the price per litre", () => {
+  const unitMeasure = { quantity: 750, unit: "ml", perQuantity: 1, perUnit: "l" }
+  const variant = {
+    id: "var_1",
+    sku: "OIL",
+    options: {},
+    prices: [{ amount: 1500 }],
+    stock: "in_stock",
+  }
+  const model = toProduct({
+    name: "Oil",
+    vendor: "Acme",
+    price: { min: 1500, max: 1500, currency: "USD" },
+    variants: [
+      { ...variant, unitMeasure },
+      { ...variant, unitMeasure: { broken: true } },
+    ],
+  })
+  expect(model.vendor).toBe("Acme")
+  expect(model.variants[0]?.unitPriceText).toBe("$20.00 / 1 l")
+  expect(model.variants[1]?.unitPriceText).toBeUndefined()
+})

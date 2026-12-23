@@ -67,3 +67,24 @@ describe("updateVariant ownership", () => {
     expect(reindexedProducts()).toEqual([first.publicId])
   })
 })
+
+it("keeps cost, customs and unit measure, and the currency the cost was given in", async () => {
+  const { h, first, variant } = await seeded()
+  const unitMeasure = { quantity: 750, unit: "ml", perQuantity: 1, perUnit: "l" }
+  const write = (version: number, patch: Parameters<typeof updateVariant>[1]["patch"]) =>
+    updateVariant(h.ctx, {
+      publicId: variant.publicId,
+      productPublicId: first.publicId,
+      version,
+      patch,
+    })
+  const stored = async () => (await getProduct(h.ctx, first.publicId))?.variants[0]
+  await write(0, { cost: 450, originCountry: "TR", hsCode: "610910", unitMeasure })
+  const currency = h.ctx.channel.defaultCurrency
+  const full = { cost: 450, costCurrency: currency, originCountry: "TR", hsCode: "610910" }
+  expect(await stored()).toMatchObject({ ...full, unitMeasure })
+  await write(1, { barcode: "123" })
+  expect(await stored()).toMatchObject({ ...full, barcode: "123" })
+  await write(2, { cost: null, unitMeasure: null })
+  expect(await stored()).toMatchObject({ cost: null, costCurrency: null, unitMeasure: null })
+})

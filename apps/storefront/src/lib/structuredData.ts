@@ -78,6 +78,7 @@ export function productJsonLd(input: ProductJsonLdInput): Record<string, unknown
     name: product.title,
     description: product.description ? htmlToText(product.description) : undefined,
     sku,
+    brand: product.vendor ? { "@type": "Brand", name: product.vendor } : undefined,
     image: images.length > 0 ? images : undefined,
     offers,
     aggregateRating:

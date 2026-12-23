@@ -1,3 +1,4 @@
+import { type UnitMeasure, unitMeasureSchema, unitPrice } from "@openmers/contract/unitMeasure"
 import { z } from "zod"
 import type { ShopClient } from "./api"
 import { type ShownField, shownFieldsSchema } from "./customFields"
@@ -25,6 +26,8 @@ export type VariantModel = {
   sku: string
   label: string
   priceText: string
+  /** Price per litre, kilogram…; only for a variant with a unit measure. */
+  unitPriceText?: string
   inStock: boolean
   /** Option code → value code. */
   options: Record<string, string>
@@ -47,6 +50,8 @@ export type ProductModel = {
   id?: string | null
   title: string
   priceText: string
+  /** Brand or maker. */
+  vendor?: string | null
   description: string | null
   seo: ProductSeo
   robots?: string | null
@@ -121,6 +126,7 @@ const imageSchema = z.object({ url: z.string(), srcset: z.string().nullable().ca
 const productViewSchema = z.object({
   product: z.string().optional(),
   name: z.string(),
+  vendor: z.string().nullable().catch(null),
   description: z.string().nullable().catch(null),
   seo: z
     .object({
@@ -158,12 +164,20 @@ const productViewSchema = z.object({
           .catch([]),
         stock: z.string(),
         images: z.array(imageSchema).catch([]),
+        unitMeasure: unitMeasureSchema.nullable().catch(null),
         fields: shownFieldsSchema,
         contents: z.array(z.object({ name: z.string(), quantity: z.number() })).catch([]),
       }),
     )
     .catch([]),
 })
+
+/** `€20.00 / 1 l` */
+function unitPriceText(amount: number, measure: UnitMeasure, currency: string, lang: string) {
+  const unit = measure.perUnit === "m2" ? "m²" : measure.perUnit === "item" ? "" : measure.perUnit
+  const per = [measure.perQuantity, unit].filter(Boolean).join(" ")
+  return `${formatPrice(unitPrice(amount, measure), currency, lang)} / ${per}`
+}
 
 /** `shop.catalog.product` data → product page model; throws if the read model lacks core fields. */
 export function toProduct(data: Record<string, unknown>, lang = "en"): ProductModel {
@@ -183,6 +197,7 @@ export function toProduct(data: Record<string, unknown>, lang = "en"): ProductMo
     id: view.product ?? null,
     title: view.name,
     priceText: priceText(view.price.min, view.price.max, currency, lang),
+    vendor: view.vendor,
     description: view.description,
     seo: view.seo,
     robots: view.robots,
@@ -205,6 +220,9 @@ export function toProduct(data: Record<string, unknown>, lang = "en"): ProductMo
             .map(([option, value]) => valueName(option, value))
             .join(" / ") || (view.variants.length > 1 ? v.sku : view.name),
         priceText: amount === null ? t(NO_PRICE) : formatPrice(amount, variantCurrency, lang),
+        ...(amount !== null && v.unitMeasure
+          ? { unitPriceText: unitPriceText(amount, v.unitMeasure, variantCurrency, lang) }
+          : {}),
         inStock: v.stock !== "out",
         options: v.options,
         images: images(v.images),

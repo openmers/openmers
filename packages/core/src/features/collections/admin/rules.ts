@@ -2,19 +2,28 @@ import { facets, facetValues } from "@openmers/db"
 import { eq, inArray } from "drizzle-orm"
 import type { Db } from "../../../platform"
 import type { CollectionFilterOp } from "./resolveFilters"
+import { conditionHolds, type RuleCondition, type RuleFacts } from "./ruleConditions"
 import { CollectionError } from "./types"
 
-/** The only rule operation today: membership by selected facet values. */
+/** The only rule operation: membership by facet values and conditions. */
 export const FACET_RULE_CODE = "facetValues"
 /** Keeps the value lookup (facet code + value code per value) under D1's bound-parameter limit. */
 export const MAX_RULE_VALUES = 40
 
 export type CollectionRuleMatch = "all" | "any"
 export type CollectionRuleValue = { facetCode: string; code: string }
-export type CollectionRule = { match: CollectionRuleMatch; values: CollectionRuleValue[] }
+export type CollectionRule = {
+  match: CollectionRuleMatch
+  values: CollectionRuleValue[]
+  conditions?: RuleCondition[]
+}
 
 /** Stored form; facet values are kept by internal id so a renamed code does not break the rule. */
-export type StoredRule = { match: CollectionRuleMatch; facetValueIds: number[] }
+export type StoredRule = {
+  match: CollectionRuleMatch
+  facetValueIds: number[]
+  conditions: RuleCondition[]
+}
 
 /** The facet rule of stored `filters`, or `null` for a manual collection. */
 export function ruleOf(
@@ -24,15 +33,26 @@ export function ruleOf(
   if (!op) return null
   const match = op.args.match === "any" ? "any" : "all"
   const ids = Array.isArray(op.args.facetValueIds) ? op.args.facetValueIds : []
-  return { match, facetValueIds: ids.filter((id): id is number => Number.isSafeInteger(id)) }
+  const conditions = Array.isArray(op.args.conditions) ? op.args.conditions : []
+  return {
+    match,
+    facetValueIds: ids.filter((id): id is number => Number.isSafeInteger(id)),
+    conditions,
+  }
 }
 
 /** Whether a variant carrying `valueIds` (its own plus its product's) satisfies the rule. */
-export function ruleMatches(rule: StoredRule, valueIds: ReadonlySet<number>): boolean {
-  if (rule.facetValueIds.length === 0) return false
-  return rule.match === "any"
-    ? rule.facetValueIds.some((id) => valueIds.has(id))
-    : rule.facetValueIds.every((id) => valueIds.has(id))
+export function ruleMatches(
+  rule: StoredRule,
+  valueIds: ReadonlySet<number>,
+  facts: RuleFacts,
+): boolean {
+  const checks = [
+    ...rule.facetValueIds.map((id) => valueIds.has(id)),
+    ...rule.conditions.map((condition) => conditionHolds(condition, facts)),
+  ]
+  if (checks.length === 0) return false
+  return rule.match === "any" ? checks.includes(true) : !checks.includes(false)
 }
 
 /**
@@ -51,8 +71,12 @@ export async function resolveRuleFilters(
     facetCode: value.facetCode.trim(),
     code: value.code.trim(),
   }))
-  if (values.length === 0 || values.length > MAX_RULE_VALUES) {
-    throw new CollectionError("INVALID_INPUT", `a rule needs 1 to ${MAX_RULE_VALUES} facet values`)
+  const conditions = rule.conditions ?? []
+  if (values.length + conditions.length === 0 || values.length > MAX_RULE_VALUES) {
+    throw new CollectionError(
+      "INVALID_INPUT",
+      `a rule needs a condition or 1 to ${MAX_RULE_VALUES} facet values`,
+    )
   }
   const keys = values.map((value) => `${value.facetCode}:${value.code}`)
   if (new Set(keys).size !== keys.length) {
@@ -69,17 +93,18 @@ export async function resolveRuleFilters(
     throw new CollectionError("INVALID_INPUT", `unknown facet value: ${missing.join(", ")}`)
   }
   const facetValueIds = keys.map((key) => byKey.get(key) as number)
-  return [{ code: FACET_RULE_CODE, args: { match: rule.match, facetValueIds } }]
+  return [{ code: FACET_RULE_CODE, args: { match: rule.match, facetValueIds, conditions } }]
 }
 
 /** The rule as the admin sees it (codes, not ids); values deleted since are dropped. */
 export async function describeRule(
   db: Db,
   filters: readonly CollectionFilterOp[] | null | undefined,
-): Promise<CollectionRule | null> {
+): Promise<Required<CollectionRule> | null> {
   const rule = ruleOf(filters)
   if (!rule) return null
-  if (rule.facetValueIds.length === 0) return { match: rule.match, values: [] }
+  const { match, conditions } = rule
+  if (rule.facetValueIds.length === 0) return { match, values: [], conditions }
   const rows = await db
     .select({ id: facetValues.id, facetCode: facets.code, code: facetValues.code })
     .from(facetValues)
@@ -87,8 +112,9 @@ export async function describeRule(
     .where(inArray(facetValues.id, rule.facetValueIds))
   const byId = new Map(rows.map((row) => [row.id, { facetCode: row.facetCode, code: row.code }]))
   return {
-    match: rule.match,
+    match,
     values: rule.facetValueIds.flatMap((id) => byId.get(id) ?? []),
+    conditions,
   }
 }
 

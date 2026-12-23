@@ -22,6 +22,11 @@ const variant = {
   orderMultiple: null,
   fulfillmentType: "physical",
   leadTimeDays: null,
+  cost: null,
+  costCurrency: null,
+  originCountry: null,
+  hsCode: null,
+  unitMeasure: null,
   version: 0,
   optionValues: [],
   facetValues: [],
@@ -33,6 +38,9 @@ const product = {
   version: 1,
   status: "draft",
   robots: null,
+  vendor: null,
+  productType: null,
+  tags: [],
   personalization: null,
   withdrawalExemptKind: null,
   customFields: null,
@@ -72,7 +80,7 @@ describe("VariantsTable tax categories", () => {
     expect(await screen.findByText("Something went wrong on the server.")).toBeInTheDocument()
   })
 
-  it("disables the variant controls while tax categories load", async () => {
+  it("does not add variants while tax categories load", async () => {
     mockApi({
       "admin.me": me(WRITE),
       "admin.products.get": () => product,
@@ -81,7 +89,6 @@ describe("VariantsTable tax categories", () => {
     renderApp("/products/prod_1?embedded=1")
 
     expect(await screen.findByRole("button", { name: "Add variant" })).toBeDisabled()
-    expect(screen.getByRole("button", { name: "Edit TS-S" })).toBeDisabled()
   })
 })
 

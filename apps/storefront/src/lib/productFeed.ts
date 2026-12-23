@@ -17,6 +17,7 @@ export type ProductFeedItem = {
   options: string
   name: string
   imageUrl: string | null
+  brand: string | null
   /** Integer minor units, or `null` for price on request. */
   price: number | null
   currency: string
@@ -108,6 +109,7 @@ export function buildProductFeed(
         `      <g:image_link>${text(absoluteUrl(options.origin, item.imageUrl))}</g:image_link>`,
       )
     }
+    if (item.brand) lines.push(`      <g:brand>${text(item.brand)}</g:brand>`)
     lines.push(`      <g:price>${text(formatPrice(item.price, item.currency))}</g:price>`)
     lines.push(`      <g:availability>${availability(item.stockBucket)}</g:availability>`)
     lines.push("      <g:condition>new</g:condition>")

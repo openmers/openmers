@@ -110,23 +110,26 @@ describe("collections form", () => {
         },
       ],
     }
-    const rule = { mode: "all" as const, values: [{ facetCode: "color", code: "red" }] }
+    const condition = { field: "tag" as const, op: "is" as const, value: "sale" }
+    const values = [{ facetCode: "color", code: "red" }]
+    const rule = { mode: "all" as const, values, conditions: [condition] }
     const created = buildCollectionCreate(valid, rule)
     expect(created.errors).toEqual({})
     expect(created.input.rule).toEqual({
       match: "all",
       values: [{ facetCode: "color", code: "red" }],
+      conditions: [condition],
     })
 
     const manual = buildCollectionCreate(valid)
     expect(manual.errors).toEqual({})
     expect(manual.input.rule).toBeNull()
 
-    const emptyRule = buildCollectionCreate(valid, { mode: "any", values: [] })
+    const emptyRule = buildCollectionCreate(valid, { mode: "any", values: [], conditions: [] })
     expect(emptyRule.errors.form).toBeTruthy()
 
-    expect(ruleSelection(null)).toEqual({ mode: "manual", values: [] })
-    expect(ruleFromSelection({ mode: "manual", values: [] })).toBeNull()
+    expect(ruleSelection(null)).toEqual({ mode: "manual", values: [], conditions: [] })
+    expect(ruleFromSelection({ mode: "manual", values: [], conditions: [] })).toBeNull()
   })
 
   it("labels inherited filters in human-readable form", () => {

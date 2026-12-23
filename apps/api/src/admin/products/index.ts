@@ -5,11 +5,12 @@ import {
   duplicateProduct,
   getProduct,
   listProducts,
+  productLabels,
   setProductOptions,
   updateProduct,
 } from "@openmers/core"
 import { Hono } from "hono"
-import { fromContract } from "../../rpc/adminRoute"
+import { fromContract, guardOf } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
 import { adminScope } from "../accessScope"
 import { assertProductAccess, productCondition } from "./access"
@@ -33,6 +34,9 @@ const remove = fromContract(contract.admin.products.delete)
  * draft writes; bulk and variant chains live in their own files.
  */
 export const productsRoutes = new Hono<RpcEnv>()
+  .post("/labels", guardOf(contract.admin.products.labels), async (c) =>
+    c.json(await productLabels(c.var.rpc.platform), 200),
+  )
   .post("/list", list.guard, list.input, async (c) =>
     c.json(
       await listProducts(c.var.rpc.ctx, {

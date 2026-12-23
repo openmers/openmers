@@ -72,6 +72,9 @@ export async function createProduct(
           publicId: productPublicId,
           status: input.status ?? "draft",
           robots: input.robots ?? null,
+          vendor: input.vendor ?? null,
+          productType: input.productType ?? null,
+          tags: input.tags ?? null,
           personalization: input.personalization ?? null,
           withdrawalExemptKind: input.withdrawalExemptKind ?? null,
           customFields: customFields ?? null,
@@ -83,7 +86,7 @@ export async function createProduct(
         })
         .toSQL(),
     ]
-    const rows = { db: p.db, now: ctx.now, productId, productPublicId }
+    const rows = { db: p.db, now: ctx.now, productId, productPublicId, channel: ctx.channel }
     stmts.push(...translationRows(rows, translations), ...optionRows(rows, options, translations))
 
     variants.forEach((variant, vi) => {

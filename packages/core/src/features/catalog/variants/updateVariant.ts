@@ -23,6 +23,7 @@ import {
   type VariantPatch,
 } from "../products/types"
 import { reindexSetsStatement } from "./components"
+import { goodsFields } from "./goodsFields"
 import {
   assertVariantCombination,
   combinationFreeGuard,
@@ -30,8 +31,11 @@ import {
 } from "./variantCombination"
 
 /** Defined column fields; `optionValues` and `facetValues` are child rows written separately. */
-function variantPatch(input: VariantPatch): Record<string, unknown> {
-  const patch: Record<string, unknown> = {}
+function variantPatch(
+  input: VariantPatch,
+  channel: CatalogCtx["channel"],
+): Record<string, unknown> {
+  const patch: Record<string, unknown> = goodsFields(input, channel)
   if (input.sku !== undefined) patch.sku = input.sku.trim()
   if (input.barcode !== undefined) patch.barcode = input.barcode
   if (input.weight !== undefined) patch.weight = input.weight
@@ -68,7 +72,7 @@ export async function updateVariant(
 ): Promise<{ publicId: string; version: number }> {
   const p = ctx.platform
   const next = input.version + 1
-  const patch = variantPatch(await withCheckedFields(p.db, "variant", input.patch))
+  const patch = variantPatch(await withCheckedFields(p.db, "variant", input.patch), ctx.channel)
   // Validate before the batch so an unknown/other-channel value writes nothing.
   const facetValueIds =
     input.patch.facetValues === undefined

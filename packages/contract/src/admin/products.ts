@@ -12,6 +12,7 @@ import {
   productImportRowSchema,
 } from "./productBulk"
 import { adminProductsDigital } from "./productDigital"
+import { adminProductsLabels } from "./productLabels"
 import { productListItemSchema } from "./productListItem"
 import { adminProductsMedia } from "./productMedia"
 import { adminProductsSetOptions } from "./productOptions"
@@ -22,10 +23,11 @@ import {
   productStatusSchema,
   productUpdateInputSchema,
   variantInputSchema,
-  variantPatchSchema,
   writeResultSchema,
 } from "./productSchemas"
+import { adminVariantsUpdateMany, variantUpdateSchema } from "./variantBulk"
 import { adminVariantsSetComponents } from "./variantComponents"
+import { facetValueDetailSchema, variantDetailSchema } from "./variantDetail"
 
 export {
   productCreateInputSchema,
@@ -36,45 +38,14 @@ export {
 // Admin catalog surface (roadmap 15.3, 15.11): product + variant writes and normalized reads.
 // The read model (`catalog_index`, `product_view`) and shop endpoints are out of scope for this file.
 
-const facetValueDetailSchema = z.object({ facetCode: z.string(), code: z.string() })
-
-const variantDetailSchema = z.object({
-  publicId: z.string(),
-  sku: z.string(),
-  barcode: z.string().nullable(),
-  taxCategoryCode: z.string(),
-  weight: z.number().int().nullable(),
-  length: z.number().int().nullable(),
-  width: z.number().int().nullable(),
-  height: z.number().int().nullable(),
-  trackInventory: z.boolean(),
-  allowBackorder: z.boolean(),
-  backorderFloor: z.number().int().nullable(),
-  minOrderQty: z.number().int().nullable(),
-  orderMultiple: z.number().int().nullable(),
-  fulfillmentType: z.enum(["physical", "digital"]),
-  giftCard: z.boolean(),
-  leadTimeDays: z.number().int().nullable(),
-  customFields: z.record(z.string(), z.unknown()).nullable(),
-  version: z.number().int(),
-  optionValues: z.array(z.object({ option: z.string(), value: z.string() })),
-  facetValues: z.array(facetValueDetailSchema),
-  channels: z.array(z.string()),
-  components: z.array(
-    z.object({
-      variantId: z.string(),
-      sku: z.string(),
-      name: z.string(),
-      quantity: z.number().int(),
-    }),
-  ),
-})
-
 const productDetailSchema = z.object({
   publicId: z.string(),
   version: z.number().int(),
   status: productStatusSchema,
   robots: z.string().nullable(),
+  vendor: z.string().nullable(),
+  productType: z.string().nullable(),
+  tags: z.array(z.string()),
   personalization: z.record(z.string(), z.unknown()).nullable(),
   withdrawalExemptKind: z.string().nullable(),
   customFields: z.record(z.string(), z.unknown()).nullable(),
@@ -189,14 +160,7 @@ export const adminVariantsUpdate = adminProcedure("products:write")
       summary: "Update a product variant, its option values or facet values.",
     }),
   )
-  .input(
-    z.object({
-      publicId: z.string().min(1).max(64),
-      productPublicId: z.string().min(1).max(64),
-      version: z.number().int().min(0),
-      patch: variantPatchSchema,
-    }),
-  )
+  .input(variantUpdateSchema)
   .output(writeResultSchema)
 
 export const adminVariantsRemove = adminProcedure("products:delete")
@@ -227,6 +191,7 @@ export const adminVariantsChangeUnitFactor = adminProcedure("products:write")
 
 export const adminProducts = {
   list: adminProductsList,
+  labels: adminProductsLabels,
   get: adminProductsGet,
   create: adminProductsCreate,
   createMany: adminProductsCreateMany,
@@ -240,6 +205,7 @@ export const adminProducts = {
   variants: {
     create: adminVariantsCreate,
     update: adminVariantsUpdate,
+    updateMany: adminVariantsUpdateMany,
     remove: adminVariantsRemove,
     changeUnitFactor: adminVariantsChangeUnitFactor,
     setComponents: adminVariantsSetComponents,

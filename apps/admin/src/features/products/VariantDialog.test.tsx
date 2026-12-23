@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { ApiFail, me, mockApi } from "../../test/http"
 import { renderApp } from "../../test/renderApp"
+import { product, variant } from "./productFixtures"
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -11,69 +12,23 @@ afterEach(() => {
   toast.dismiss()
 })
 
-const variant = (overrides: Record<string, unknown> = {}) => ({
-  publicId: "var_1",
-  sku: "TS-S",
-  barcode: null,
-  taxCategoryCode: "standard",
-  weight: null,
-  length: null,
-  width: null,
-  height: null,
-  trackInventory: true,
-  allowBackorder: false,
-  backorderFloor: null,
-  minOrderQty: null,
-  orderMultiple: null,
-  fulfillmentType: "physical",
-  leadTimeDays: null,
-  version: 0,
-  optionValues: [],
-  facetValues: [],
-  channels: [],
-  ...overrides,
-})
-
-const product = (version: number, variants = [variant()]) => ({
-  publicId: "prod_1",
-  version,
-  status: "draft",
-  robots: null,
-  personalization: null,
-  withdrawalExemptKind: null,
-  customFields: null,
-  metadata: null,
-  privateMetadata: null,
-  createdAt: 0,
-  updatedAt: 0,
-  translations: [
-    {
-      lang: "en",
-      name: "T-shirt",
-      slug: "tshirt",
-      description: null,
-      seoTitle: null,
-      seoDescription: null,
-    },
-  ],
-  options: [],
-  variants,
-  facetValues: [],
-  channels: [],
-})
-
+const VARIANT = "/products/prod_1/variants/var_1?embedded=1"
 const WRITE = ["products:read", "products:write"]
 const categories = () => ({ items: [{ code: "standard", name: "Standard", rates: [] }] })
 
-async function openEditor(permissions: string[], handlers: Record<string, () => unknown>) {
+async function openEditor(
+  permissions: string[],
+  handlers: Record<string, () => unknown>,
+  page = "/products/prod_1?embedded=1",
+) {
   const api = mockApi({
     "admin.me": me(permissions),
     "admin.products.get": () => product(1),
     "admin.tax.categories.list": categories,
     ...handlers,
   })
-  renderApp("/products/prod_1?embedded=1")
-  await screen.findByRole("cell", { name: "TS-S" })
+  renderApp(page)
+  if (page !== VARIANT) await screen.findByRole("link", { name: "TS-S" })
   return { api, user: userEvent.setup() }
 }
 
@@ -98,16 +53,18 @@ describe("VariantDialog", () => {
   })
 
   it("edits a variant and sends its own version in the patch", async () => {
-    const { api, user } = await openEditor(WRITE, {
-      "admin.products.variants.update": () => ({ ok: true, publicId: "var_1", version: 1 }),
-    })
+    const { api, user } = await openEditor(
+      WRITE,
+      {
+        "admin.products.variants.update": () => ({ ok: true, publicId: "var_1", version: 1 }),
+      },
+      VARIANT,
+    )
 
-    await user.click(screen.getByRole("button", { name: "Edit TS-S" }))
-    const dialog = within(await screen.findByRole("dialog"))
-    const sku = dialog.getByLabelText("SKU")
+    const sku = await screen.findByLabelText("SKU")
     await user.clear(sku)
     await user.type(sku, "TS-L")
-    await user.click(dialog.getByRole("button", { name: "Save" }))
+    await user.click(screen.getByRole("button", { name: "Save" }))
 
     expect(await screen.findByText("Variant saved")).toBeInTheDocument()
     expect(api.callsTo("admin.products.variants.update")[0]?.input).toMatchObject({
@@ -123,19 +80,21 @@ describe("VariantDialog", () => {
       { code: "s", position: 0, name: "Small" },
       { code: "m", position: 1, name: "Medium" },
     ]
-    const { api, user } = await openEditor(WRITE, {
-      "admin.products.get": () => ({
-        ...product(1, [variant({ optionValues: [{ option: "size", value: "s" }] })]),
-        options: [{ code: "size", position: 0, name: "Size", values }],
-      }),
-      "admin.products.variants.update": () => ({ ok: true, publicId: "var_1", version: 1 }),
-    })
+    const { api, user } = await openEditor(
+      WRITE,
+      {
+        "admin.products.get": () => ({
+          ...product(1, [variant({ optionValues: [{ option: "size", value: "s" }] })]),
+          options: [{ code: "size", position: 0, name: "Size", values }],
+        }),
+        "admin.products.variants.update": () => ({ ok: true, publicId: "var_1", version: 1 }),
+      },
+      VARIANT,
+    )
 
-    await user.click(screen.getByRole("button", { name: "Edit TS-S" }))
-    const dialog = within(await screen.findByRole("dialog"))
-    await user.click(dialog.getByRole("combobox", { name: "Size" }))
+    await user.click(await screen.findByRole("combobox", { name: "Size" }))
     await user.click(await screen.findByRole("option", { name: "Medium" }))
-    await user.click(dialog.getByRole("button", { name: "Save" }))
+    await user.click(screen.getByRole("button", { name: "Save" }))
 
     expect(await screen.findByText("Variant saved")).toBeInTheDocument()
     expect(api.callsTo("admin.products.variants.update")[0]?.input).toMatchObject({
@@ -159,15 +118,17 @@ describe("VariantDialog", () => {
   })
 
   it("shows the server's version conflict sentence", async () => {
-    const { user } = await openEditor(WRITE, {
-      "admin.products.variants.update": () => {
-        throw new ApiFail("CONFLICT", 409, "version conflict: variant changed by another write")
+    const { user } = await openEditor(
+      WRITE,
+      {
+        "admin.products.variants.update": () => {
+          throw new ApiFail("CONFLICT", 409, "version conflict: variant changed by another write")
+        },
       },
-    })
+      VARIANT,
+    )
 
-    await user.click(screen.getByRole("button", { name: "Edit TS-S" }))
-    const dialog = within(await screen.findByRole("dialog"))
-    await user.click(dialog.getByRole("button", { name: "Save" }))
+    await user.click(await screen.findByRole("button", { name: "Save" }))
 
     expect(
       await screen.findByText("version conflict: variant changed by another write"),
@@ -175,13 +136,17 @@ describe("VariantDialog", () => {
   })
 
   it("deletes a variant after confirmation", async () => {
-    const { api, user } = await openEditor(WRITE, {
-      "admin.products.get": () =>
-        product(1, [variant(), variant({ publicId: "var_2", sku: "TS-M" })]),
-      "admin.products.variants.remove": () => ({ ok: true, publicId: "var_1" }),
-    })
+    const { api, user } = await openEditor(
+      WRITE,
+      {
+        "admin.products.get": () =>
+          product(1, [variant(), variant({ publicId: "var_2", sku: "TS-M" })]),
+        "admin.products.variants.remove": () => ({ ok: true, publicId: "var_1" }),
+      },
+      VARIANT,
+    )
 
-    await user.click(screen.getByRole("button", { name: "Delete TS-S" }))
+    await user.click(await screen.findByRole("button", { name: "Delete TS-S" }))
     const dialog = within(await screen.findByRole("alertdialog"))
     await user.click(dialog.getByRole("button", { name: "Delete" }))
 
@@ -194,13 +159,17 @@ describe("VariantDialog", () => {
   })
 
   it("shows the server's refusal when deleting the last variant", async () => {
-    const { user } = await openEditor(WRITE, {
-      "admin.products.variants.remove": () => {
-        throw new ApiFail("INVALID_INPUT", 400, "the last variant cannot be deleted")
+    const { user } = await openEditor(
+      WRITE,
+      {
+        "admin.products.variants.remove": () => {
+          throw new ApiFail("INVALID_INPUT", 400, "the last variant cannot be deleted")
+        },
       },
-    })
+      VARIANT,
+    )
 
-    await user.click(screen.getByRole("button", { name: "Delete TS-S" }))
+    await user.click(await screen.findByRole("button", { name: "Delete TS-S" }))
     const dialog = within(await screen.findByRole("alertdialog"))
     await user.click(dialog.getByRole("button", { name: "Delete" }))
 
@@ -236,10 +205,12 @@ describe("VariantDialog", () => {
   })
 
   it("hides variant writes without products:write", async () => {
-    await openEditor(["products:read"], {})
+    await openEditor(["products:read"], {}, VARIANT)
+
+    expect(await screen.findByLabelText("SKU")).toBeDisabled()
+    expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument()
 
     expect(screen.queryByRole("button", { name: "Add variant" })).not.toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Edit TS-S" })).not.toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Delete TS-S" })).not.toBeInTheDocument()
   })
 })

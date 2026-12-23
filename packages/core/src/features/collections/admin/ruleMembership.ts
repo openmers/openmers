@@ -16,6 +16,7 @@ import {
   sqlStatement,
 } from "../../../platform"
 import { enqueueStatement } from "../../outbox"
+import { loadRuleFacts } from "./ruleFacts"
 import { FACET_RULE_CODE, ruleMatches, ruleOf, type StoredRule } from "./rules"
 import { reindexStatements } from "./statements"
 
@@ -69,6 +70,7 @@ export async function syncRuleMemberships(platform: Platform, productPublicId: s
         .from(variantFacetValues)
         .where(inArray(variantFacetValues.variantId, chunk)),
   )
+  const facts = await loadRuleFacts(db, product.id)
   const stmts: AtomicStatement[] = [
     sqlStatement(sql`DELETE FROM ${collectionVariants}
       WHERE ${collectionVariants.variantId} IN
@@ -79,8 +81,9 @@ export async function syncRuleMemberships(platform: Platform, productPublicId: s
   for (const variant of live) {
     const values = new Set(productValues.map((row) => row.id))
     for (const row of variantValues) if (row.variantId === variant.id) values.add(row.id)
+    const known = facts.get(variant.id)
     for (const { id, rule } of rules) {
-      if (!ruleMatches(rule, values)) continue
+      if (!known || !ruleMatches(rule, values, known)) continue
       stmts.push(
         db
           .insert(collectionVariants)
@@ -116,14 +119,18 @@ export function collectionRulesJob(
   )
 }
 
-/** Products that may enter or leave the rule: current members plus holders of any rule value. */
-async function candidatePage(db: Db, collectionId: number, valueIds: number[], cursor: number) {
-  const ids = JSON.stringify(valueIds)
+/**
+ * Products that may enter or leave the rule: current members plus holders of any rule value. A
+ * condition can fit any product, so with one every product is looked at.
+ */
+async function candidatePage(db: Db, collectionId: number, rule: StoredRule, cursor: number) {
+  const ids = JSON.stringify(rule.facetValueIds)
+  const every = rule.conditions.length > 0 ? 1 : 0
   return db
     .select({ id: products.id, publicId: products.publicId })
     .from(products)
     .where(
-      sql`${products.id} > ${cursor} AND (
+      sql`${products.id} > ${cursor} AND (${every} = 1 OR
         ${products.id} IN (SELECT pv.product_id FROM collection_variants cv
           JOIN product_variants pv ON pv.id = cv.variant_id WHERE cv.collection_id = ${collectionId})
         OR ${products.id} IN (SELECT product_id FROM product_facet_values
@@ -155,7 +162,7 @@ export const collectionRulesHandler: JobHandler = async (job, { platform, now })
   )[0]
   const rule = row ? ruleOf(row.filters) : null
   if (!row || !rule) return
-  const page = await candidatePage(platform.db, row.id, rule.facetValueIds, cursor)
+  const page = await candidatePage(platform.db, row.id, rule, cursor)
   const stmts = reindexStatements(
     platform.db,
     page.map((entry) => entry.publicId),
