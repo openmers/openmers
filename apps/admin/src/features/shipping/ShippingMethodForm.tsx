@@ -3,6 +3,7 @@ import type { FormEvent, ReactNode } from "react"
 import { type ChannelOption, ChannelsField } from "../channels/ChannelsField"
 import { ShippingCalculatorEditor } from "./ShippingCalculatorEditor"
 import { FieldError, SelectField } from "./ShippingFormFields"
+import { ShippingLimitsFields } from "./ShippingLimitsFields"
 import type { FieldErrors, ShippingFormValues } from "./shippingForm"
 
 export type ZoneOption = { id: string; name: string }
@@ -63,6 +64,17 @@ export function ShippingMethodForm({
               onChange={(event) => onChange({ ...values, name: event.target.value })}
             />
             {nameError ? <FieldError name="name" errors={errors} /> : null}
+          </div>
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="description">Note for shoppers</Label>
+            <Input
+              id="description"
+              maxLength={500}
+              placeholder="2–4 working days"
+              value={values.description}
+              onChange={(event) => onChange({ ...values, description: event.target.value })}
+            />
+            <Hint>Shown under the name at checkout, e.g. delivery time or pickup hours.</Hint>
           </div>
 
           {zones ? (
@@ -173,6 +185,13 @@ export function ShippingMethodForm({
           onCurrencyFormsChange={(currencyCalculators) =>
             onChange({ ...values, currencyCalculators })
           }
+        />
+
+        <ShippingLimitsFields
+          values={values}
+          error={errors.limits}
+          disabled={!canSave}
+          onChange={onChange}
         />
 
         {channels ? (

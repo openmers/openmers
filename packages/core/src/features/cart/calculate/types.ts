@@ -76,5 +76,7 @@ export type CartTotals = {
   discount: number
   net: number
   tax: number
+  /** For the staff, untaxed: in `gross`, in none of the rows above. */
+  tip: number
   gross: number
 }

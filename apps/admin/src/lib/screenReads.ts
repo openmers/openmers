@@ -60,6 +60,7 @@ export const screenReads: Record<string, (may: May) => Read[]> = {
   "/settings/prices": () => [read(admin.priceLists.list.queryOptions({ input: {} }))],
   "/settings/menus": () => [read(admin.menus.list.queryOptions({ input: { limit: 50 } }))],
   "/settings/shipping": () => [
+    read(admin.shippingMethods.optionsGet.queryOptions()),
     read(admin.shippingMethods.list.queryOptions({ input: { limit: 20 } })),
   ],
   "/settings/payments": () => [
@@ -109,7 +110,11 @@ export const screenReads: Record<string, (may: May) => Read[]> = {
     read(admin.serviceKeys.list.queryOptions({ input: {} })),
   ],
   "/settings/theme": () => [read(admin.themes.state.queryOptions())],
-  "/settings/checkout-fields": () => [read(admin.checkout.fields.get.queryOptions())],
+  "/settings/customer-events": () => [read(admin.customerEvents.get.queryOptions())],
+  "/settings/checkout-fields": () => [
+    read(admin.checkout.fields.get.queryOptions()),
+    read(admin.checkout.options.get.queryOptions()),
+  ],
   "/blog/comments": (may) => [
     read(admin.blogComments.list.queryOptions({ input: { status: "pending", limit: 50 } })),
     ...(may("settings:read") ? [read(admin.blogComments.settings.get.queryOptions())] : []),

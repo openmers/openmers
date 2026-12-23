@@ -443,5 +443,22 @@
   "No longer valid": "Artık geçerli değil",
   "Yes": "Evet",
   "No": "Hayır",
-  "The shop prepared this order for you. Its items and prices are fixed.": "Bu siparişi mağaza sizin için hazırladı. Ürünleri ve fiyatları değiştirilemez."
+  "The shop prepared this order for you. Its items and prices are fixed.": "Bu siparişi mağaza sizin için hazırladı. Ürünleri ve fiyatları değiştirilemez.",
+  "Tip": "Bahşiş",
+  "Add a tip": "Bahşiş ekleyin",
+  "Show your support for the team. It is up to you.": "Ekibe destek olmak isterseniz. Tamamen size kalmış.",
+  "No tip": "Bahşiş yok",
+  "Another amount": "Başka bir tutar",
+  "Amount ({currency})": "Tutar ({currency})",
+  "Update tip": "Bahşişi güncelle",
+  "Enter the tip as an amount, like 5 or 7.50.": "Bahşişi 5 ya da 7,50 gibi bir tutar olarak yazın.",
+  "This shop sells a limited number of this item per order.": "Bu mağaza bu üründen sipariş başına sınırlı sayıda satıyor.",
+  "Measuring how the shop is used": "Mağazanın nasıl kullanıldığını ölçmek",
+  "Advertising": "Reklam",
+  "Cookie choices": "Çerez tercihleri",
+  "We would like to use cookies of other companies for the purposes below. The shop works without them.": "Aşağıdaki amaçlarla başka şirketlerin çerezlerini kullanmak istiyoruz. Mağaza bunlar olmadan da çalışır.",
+  "Privacy policy": "Gizlilik politikası",
+  "Accept all": "Tümünü kabul et",
+  "Decline": "Reddet",
+  "Save my choice": "Seçimimi kaydet"
 }

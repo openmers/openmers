@@ -10,6 +10,7 @@ import {
 import { and, eq, inArray, isNull, type SQL, sql } from "drizzle-orm"
 import { type AtomicStatement, type Db, guardedInsertStatement } from "../../../platform"
 import { BUILT_IN_CALCULATORS } from "../calculators"
+import { LIMITS_CHECKER, limitsArgs } from "../eligibility/limits"
 import type { CurrencyArgs } from "../types"
 import { ShippingMethodAdminError } from "./types"
 
@@ -44,6 +45,14 @@ export function validateCalculator(code: string, args: unknown): Json {
     currencies[currency] = parse(value, `${code} ${currency}`)
   }
   return Object.keys(currencies).length > 0 ? { ...base, currencies } : base
+}
+
+/** The built-in limits are checked before they are stored; an app's checker keeps its own arguments. */
+export function validateChecker(code: string | null, args: unknown): Json | null {
+  if (code !== LIMITS_CHECKER) return (args as Json | null | undefined) ?? null
+  const parsed = limitsArgs.safeParse(args ?? {})
+  if (parsed.success) return parsed.data
+  throw new ShippingMethodAdminError("INVALID_INPUT", `${code}: ${parsed.error.message}`)
 }
 
 /** Zone `public_id` → internal id; `null`/omitted means "everywhere". Unknown zone is `INVALID_INPUT`. */

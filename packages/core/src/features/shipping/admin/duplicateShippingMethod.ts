@@ -34,6 +34,7 @@ export async function duplicateShippingMethod(
       .values({
         publicId,
         name,
+        description: source.description,
         zoneId: source.zoneId,
         checkerCode: source.checkerCode,
         checkerArgs: source.checkerArgs,

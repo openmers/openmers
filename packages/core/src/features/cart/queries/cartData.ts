@@ -19,9 +19,13 @@ export type CartRow = {
   couponCodes: string[]
   email: string | null
   version: number
+  tip?: CartTip | null
   /** Set on the cart of a draft order. */
   draft?: CartDraft | null
 }
+
+/** A share of the discounted items, or an amount that only counts in its own currency. */
+export type CartTip = { percent: number } | { amount: number; currency: string }
 
 /** What the shop agreed for an order it prepared; the cart's lines carry their agreed prices. */
 export type CartDraft = {
@@ -106,6 +110,8 @@ export type CartData = {
   defaultCurrency?: string
   /** Fee of the chosen payment method (cash on delivery); charged and taxed with the delivery. */
   paymentFee?: number
+  /** Grams of box and filling added to what is weighed. */
+  packageWeight?: number
   /** Channel default shipping zone id; used by shipping only while the cart has no address. */
   defaultShippingZoneId?: number | null
 }

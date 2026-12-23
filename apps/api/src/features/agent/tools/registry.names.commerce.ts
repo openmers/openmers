@@ -147,6 +147,8 @@ export const COMMERCE_TOOL_NAMES = [
   "shipping_methods_list",
   "shipping_methods_set_channels",
   "shipping_methods_update",
+  "shipping_options_get",
+  "shipping_options_update",
   "stock_levels_adjust",
   "stock_levels_count",
   "stock_levels_get",

@@ -7,6 +7,7 @@ import { type PersonalizationLine, personalizationLines } from "./personalizatio
 import { formatPrice } from "./present"
 import { savedAddressLines } from "./savedAddress"
 import { formatShopDate } from "./shopDate"
+import { orderEvent, type ShopEvent } from "./shopEvents"
 
 // Presentation model and pure parsing for the JS-free order pages. No I/O and no Astro, so the
 // cursor rules, the detail model and the return form are unit-tested without a request.
@@ -147,6 +148,8 @@ export type OrderDetailModel = {
   info: { label: string; value: string }[]
   lines: OrderLineModel[]
   totals: OrderTotalsModel
+  /** Told to the shop's pixels right after the order was placed. */
+  event: ShopEvent
   payments: OrderPaymentModel[]
   fulfillments: OrderFulfillmentModel[]
   /** Unpaid and unshipped; the API makes the final call when the form is sent. */
@@ -196,6 +199,7 @@ export function toOrderDetailModel(
       totalText: money(line.unitPriceGross * line.quantity),
     })),
     totals: orderTotals(order, money),
+    event: orderEvent(order),
     payments: order.payments.map((payment) => ({
       id: payment.id,
       state: payment.state,

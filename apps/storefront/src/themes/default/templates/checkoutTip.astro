@@ -1,0 +1,34 @@
+---
+import type { CheckoutTipModel } from "../../../lib/checkoutTip"
+
+type Props = { checkoutPath: string; tip: CheckoutTipModel }
+const { checkoutPath, tip } = Astro.props
+const { t } = Astro.locals
+---
+
+<section id="tip" class="rounded-lg border border-border p-4">
+  <h2 class="txt-compact-large-plus mb-1">{t("Add a tip")}</h2>
+  <p class="mb-4 text-sm text-muted-foreground">{t("Show your support for the team. It is up to you.")}</p>
+  <form method="post" action={checkoutPath} class="flex flex-col gap-3">
+    <input type="hidden" name="action" value="tip" />
+    <input type="hidden" name="digits" value={tip.digits} />
+    {tip.options.map((option) => (
+      <label class="flex items-center gap-2 text-sm">
+        <input type="radio" name="tip" value={option.value} checked={option.selected} />
+        <span>{t(option.label)}</span>
+      </label>
+    ))}
+    <label class="flex flex-col gap-1 text-sm">
+      <span class="text-muted-foreground">{t("Amount ({currency})", { currency: tip.currency })}</span>
+      <input
+        name="amount"
+        inputmode="decimal"
+        value={tip.amountText}
+        class="w-40 rounded-md border border-border bg-background px-3 py-2"
+      />
+    </label>
+    <button type="submit" class="mt-2 w-fit rounded-md border border-border px-4 py-2 text-sm hover:bg-muted">
+      {t("Update tip")}
+    </button>
+  </form>
+</section>

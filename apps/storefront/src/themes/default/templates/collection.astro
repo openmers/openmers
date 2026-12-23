@@ -66,6 +66,7 @@ const breadcrumbLd = jsonLdScript([
 ---
 
 <Layout
+  event={{ name: "collection_viewed", data: { title: collection.title } }}
   title={title}
   lang={lang}
   defaultLang={defaultLang}

@@ -55,6 +55,7 @@ export async function listShippingMethods(
     .select({
       publicId: shippingMethods.publicId,
       name: shippingMethods.name,
+      description: shippingMethods.description,
       zonePublicId: zones.publicId,
       checkerCode: shippingMethods.checkerCode,
       checkerArgs: shippingMethods.checkerArgs,

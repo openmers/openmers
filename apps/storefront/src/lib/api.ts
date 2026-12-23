@@ -1,4 +1,4 @@
-import type { CheckoutFields } from "@openmers/contract"
+import type { CheckoutFields, CustomerEvents } from "@openmers/contract"
 import { createShopClient, type ShopClient } from "@openmers/contract/client"
 import { apiFetch } from "./apiFetch"
 import { requestClient, requestHost, requestMarket } from "./requestHost"
@@ -16,6 +16,8 @@ export type ChannelInfo = {
   langs: string[]
   markets?: { id: string; name: string; currency: string; lang: string }[]
   checkoutFields?: CheckoutFields
+  customerEvents?: CustomerEvents
+  tipPercents?: number[] | null
   timezone?: string
   themeVars?: Record<string, string>
   sendsEmail?: boolean

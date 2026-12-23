@@ -25,6 +25,8 @@ export const shopCartView = z.object({
       couponCodes: z.array(z.string()),
       /** An order the shop prepared: it can be paid, but its items and prices cannot be changed. */
       prepared: z.boolean(),
+      /** Set when the tip follows the cart as a share of it. */
+      tipPercent: z.number().int().nullable(),
       shippingAddress: z.record(z.string(), z.unknown()).nullable(),
       /** `null` means the billing address is the same as the shipping address. */
       billingAddress: z.record(z.string(), z.unknown()).nullable(),
@@ -54,7 +56,15 @@ export const shopCartView = z.object({
           gross: money.nullable(),
         }),
       ),
-      shippingOptions: z.array(z.object({ id: z.string(), name: z.string(), amount: money })),
+      shippingOptions: z.array(
+        z.object({
+          id: z.string(),
+          name: z.string(),
+          /** Delivery time, pickup instructions and the like. */
+          description: z.string().nullable(),
+          amount: money,
+        }),
+      ),
       /** Something in the cart has to be sent. */
       needsShipping: z.boolean(),
       /** Countries the cart can be sent to; `null` when there is no limit or nothing to ship. */
@@ -68,7 +78,7 @@ export const shopCartView = z.object({
         }),
       ),
       totals: z.object({
-        /** `subtotal - discount + shipping + taxAdded = gross`: these rows always add up. */
+        /** `subtotal - discount + shipping + taxAdded + tip = gross`: these rows always add up. */
         subtotal: money,
         discount: money,
         /** Fee before any shipping discount, which is part of `discount`. */
@@ -77,6 +87,7 @@ export const shopCartView = z.object({
         tax: money,
         /** Tax charged on top of the prices; 0 where prices include it. */
         taxAdded: money,
+        tip: money,
         net: money,
         gross: money,
       }),
@@ -138,6 +149,20 @@ export const shopCart = {
   /** `null` clears the selection. */
   setShippingMethod: procedure
     .input(z.object({ method: publicId.nullable(), version }))
+    .output(shopCartView),
+  /** Something extra for the staff, where the shop offers it; `null` takes it back. */
+  setTip: procedure
+    .input(
+      z.object({
+        tip: z
+          .union([
+            z.object({ percent: z.number().int().min(1).max(100) }),
+            z.object({ amount: z.number().int().min(1).max(100_000_000) }),
+          ])
+          .nullable(),
+        version,
+      }),
+    )
     .output(shopCartView),
   setAddress: procedure
     .input(

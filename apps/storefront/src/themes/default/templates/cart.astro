@@ -43,7 +43,7 @@ const empty = !cart || cart.lines.length === 0
   languages={languages}
   canonicalPath={canonicalPath}
   description={description}
-  robots="noindex"
+  robots="noindex" event={cart?.event}
 >
   <h1 class="text-3xl font-semibold mb-6">{t("Cart")}</h1>
 

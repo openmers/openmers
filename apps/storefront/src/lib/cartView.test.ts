@@ -20,6 +20,7 @@ describe("cartView helpers", () => {
       email: null,
       couponCodes: [],
       prepared: false,
+      tipPercent: null,
       shippingAddress: null,
       billingAddress: null,
       shippingMethod: null,
@@ -71,6 +72,7 @@ describe("cartView helpers", () => {
         shipping: 0,
         tax: 100,
         taxAdded: 100,
+        tip: 0,
         net: 500,
         gross: 600,
       },
@@ -96,8 +98,9 @@ describe("cartView helpers", () => {
         {
           currency: "USD",
           couponCodes: [],
+          tipPercent: null,
           lines: [],
-          totals: { subtotal: 600, discount: 0, shipping: 0, net: 500, ...t },
+          totals: { subtotal: 600, discount: 0, shipping: 0, tip: 0, net: 500, ...t },
         } as unknown as CartData,
         "en",
       )?.totals
@@ -135,8 +138,18 @@ describe("cartView helpers", () => {
       currency: "USD",
       shippingMethod: null,
       couponCodes: [],
+      tipPercent: null,
       lines: [{ slug: null, thumb: null, images: {}, quantity: 1, available: false }],
-      totals: { subtotal: 0, discount: 0, shipping: 500, tax: 0, taxAdded: 0, net: 0, gross: 500 },
+      totals: {
+        subtotal: 0,
+        discount: 0,
+        shipping: 500,
+        tax: 0,
+        taxAdded: 0,
+        tip: 0,
+        net: 0,
+        gross: 500,
+      },
     }
     const shipping = (patch: object) =>
       toCartModel({ ...cart, ...patch } as never, "en")?.totals.shippingText

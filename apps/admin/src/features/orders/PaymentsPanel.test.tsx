@@ -21,6 +21,7 @@ const order = {
   discountTotal: 400,
   shippingTotal: 0,
   paymentFee: 0,
+  tip: 0,
   stockException: false,
   lines: [],
   payments: [] as object[],

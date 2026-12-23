@@ -104,6 +104,11 @@ export const catalogRpc = {
   },
   shippingMethods: {
     key: () => [["admin", "shippingMethods"]],
+    optionsGet: procedure(["admin", "shippingMethods", "optionsGet"], shippingMethods.optionsGet),
+    optionsUpdate: procedure(
+      ["admin", "shippingMethods", "optionsUpdate"],
+      shippingMethods.optionsUpdate,
+    ),
     list: procedure(["admin", "shippingMethods", "list"], shippingMethods.list),
     get: procedure(["admin", "shippingMethods", "get"], shippingMethods.get),
     create: procedure(["admin", "shippingMethods", "create"], shippingMethods.create),

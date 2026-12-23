@@ -25,6 +25,7 @@ const {
   totals,
   payments,
   fulfillments,
+  event,
   returnSettings,
   returns,
   downloads,
@@ -43,6 +44,7 @@ const { t } = Astro.locals
   canonicalPath={canonicalPath}
   description={title}
   robots="noindex"
+  event={Astro.url.searchParams.get("status") === "order_placed" ? event : null}
 >
   <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
     <div>

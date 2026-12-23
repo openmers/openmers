@@ -10,8 +10,9 @@ import type { CalcConfig, ShippingTotals } from "../types"
 export function toAddress(address: CartAddress | null): Address | null {
   const country = address?.country ?? address?.country_code
   if (typeof country !== "string" || country === "") return null
-  const region = address?.region
-  return { country, region: typeof region === "string" && region !== "" ? region : null }
+  const text = (value: unknown) => (typeof value === "string" && value !== "" ? value : null)
+  const postalCode = text(address?.postalCode)
+  return { country, region: text(address?.region), ...(postalCode ? { postalCode } : {}) }
 }
 
 /**
@@ -41,6 +42,7 @@ export function shipCart(data: CartData, config: CalcConfig, subtotal: number): 
     zones: config.tax.zones,
     fallbackZoneId: data.defaultShippingZoneId ?? null,
     subtotal,
+    packageWeight: data.packageWeight,
     stockAt: (location, variant) => sellable.get(`${location}:${variant}`) ?? 0,
   })
   // an agreed fee is for one method, so the others are not offered next to it
@@ -75,6 +77,8 @@ function payableIn(data: CartData, config: CalcConfig): CalcConfig["shippingMeth
   const { currency } = data.cart
   const isDefault = !data.defaultCurrency || currency === data.defaultCurrency
   return config.shippingMethods.flatMap((m) => {
+    // a least amount is in the default currency, like the fees
+    if (!isDefault && typeof m.checkerArgs?.minOrder === "number") return []
     if (!BUILT_IN_CALCULATORS.has(m.calculatorCode)) return [m]
     const own = (m.calculatorArgs.currencies as CurrencyArgs | undefined)?.[currency]
     if (own) return [{ ...m, calculatorArgs: own }]

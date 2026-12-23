@@ -6,6 +6,7 @@ import {
   findCalculator,
   parseCalculatorArgs,
 } from "./shippingCalculators"
+import { limitsToForm, parseLimits } from "./shippingLimits"
 
 type Client = ContractClient<typeof contract>
 export type ShippingMethodDetail = Awaited<ReturnType<Client["admin"]["shippingMethods"]["get"]>>
@@ -17,6 +18,11 @@ export type UpdateInput = Parameters<Client["admin"]["shippingMethods"]["update"
 
 export type ShippingFormValues = {
   name: string
+  description: string
+  /** Postal codes separated by commas or lines; empty means the whole zone. */
+  postalCodes: string
+  /** Least order amount in minor units, as `parseMinor` text. */
+  minOrder: string
   /** Zone `public_id`; empty means everywhere. */
   zoneId: string
   taxCategoryCode: string
@@ -35,6 +41,7 @@ export type ShippingField =
   | "taxCategoryCode"
   | "pickupLocationId"
   | "calculator"
+  | "limits"
   | "channelIds"
 export type FieldErrors = Partial<Record<ShippingField | "form", string>>
 
@@ -42,6 +49,9 @@ const defaultCalculator = findCalculator("flat")
 
 export const emptyShipping: ShippingFormValues = {
   name: "",
+  description: "",
+  postalCodes: "",
+  minOrder: "",
   zoneId: "",
   taxCategoryCode: "standard",
   pickupLocationId: "",
@@ -64,6 +74,8 @@ function currencyForms(method: ShippingMethodDetail): Record<string, CalcForm> {
 export function toValues(method: ShippingMethodDetail): ShippingFormValues {
   return {
     name: method.name,
+    description: method.description ?? "",
+    ...limitsToForm(method),
     zoneId: method.zoneId ?? "",
     taxCategoryCode: method.taxCategoryCode,
     pickupLocationId: method.pickupLocationId ?? "",
@@ -119,6 +131,7 @@ function calculatorArgs(values: ShippingFormValues, errors: FieldErrors): Record
 function toPatch(values: ShippingFormValues, args: Record<string, unknown>) {
   return {
     name: values.name.trim(),
+    description: orNull(values.description),
     zoneId: orNull(values.zoneId),
     calculatorCode: values.calculatorCode,
     calculatorArgs: args,
@@ -135,10 +148,10 @@ export function buildCreate(values: ShippingFormValues): {
   const errors: FieldErrors = {}
   validate(values, errors)
   const args = calculatorArgs(values, errors)
-  return { input: toPatch(values, args), errors }
+  return { input: { ...toPatch(values, args), ...parseLimits(values, errors, false) }, errors }
 }
 
-/** Builds and validates an update patch; checker fields are intentionally never sent. */
+/** Builds and validates an update patch; the checker of an app is left as it is. */
 export function buildUpdate(
   base: ShippingMethodDetail,
   values: ShippingFormValues,
@@ -146,8 +159,10 @@ export function buildUpdate(
   const errors: FieldErrors = {}
   validate(values, errors)
   const args = calculatorArgs(values, errors)
+  const own = base.checkerCode === null || base.checkerCode === "limits"
+  const limits = own ? parseLimits(values, errors, base.checkerCode !== null) : {}
   return {
-    input: { publicId: base.publicId, patch: toPatch(values, args) },
+    input: { publicId: base.publicId, patch: { ...toPatch(values, args), ...limits } },
     errors,
   }
 }

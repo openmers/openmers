@@ -74,12 +74,16 @@ export {
   checkoutFieldModes,
   DEFAULT_CHECKOUT_FIELDS,
   getCheckoutFields,
+  getCheckoutOptions,
+  getCustomerEvents,
   getSettingsVersion,
   loadStoreBrand,
   missingRequiredCheckoutFields,
   type StoreBrand,
   stripHiddenCheckoutFields,
   updateCheckoutFields,
+  updateCheckoutOptions,
+  updateCustomerEvents,
   updateStoreBrand,
 } from "./features/settings"
 export * from "./features/shipping"

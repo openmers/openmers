@@ -16,6 +16,8 @@ describe("shop catalog language", () => {
       defaultLang: "en",
       langs: ["en", "tr"],
       markets: [],
+      tipPercents: null,
+      customerEvents: { askConsent: true, pixels: [] },
       checkoutFields: {
         company: "optional",
         addressLine2: "optional",

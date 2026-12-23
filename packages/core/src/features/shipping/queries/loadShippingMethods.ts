@@ -22,6 +22,7 @@ export async function loadShippingMethods(
       id: m.id,
       publicId: m.publicId,
       name: m.name,
+      description: m.description,
       zoneId: m.zoneId,
       checkerCode: m.checkerCode,
       checkerArgs: m.checkerArgs,

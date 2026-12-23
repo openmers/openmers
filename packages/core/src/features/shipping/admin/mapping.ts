@@ -6,6 +6,7 @@ type Json = Record<string, unknown>
 export type ShippingMethodRow = {
   publicId: string
   name: string
+  description: string | null
   zonePublicId: string | null
   checkerCode: string | null
   checkerArgs: Json | null
@@ -21,6 +22,7 @@ export function toShippingMethodListItem(row: ShippingMethodRow): ShippingMethod
   return {
     publicId: row.publicId,
     name: row.name,
+    description: row.description,
     zoneId: row.zonePublicId,
     checkerCode: row.checkerCode,
     checkerArgs: row.checkerArgs,

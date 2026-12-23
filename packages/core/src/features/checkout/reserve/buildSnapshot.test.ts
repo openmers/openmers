@@ -48,6 +48,7 @@ function totals(): CartTotals {
     discount: 0,
     net: 0,
     tax: 0,
+    tip: 0,
     gross: 0,
   }
 }

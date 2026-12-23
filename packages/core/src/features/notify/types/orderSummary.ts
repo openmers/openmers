@@ -10,7 +10,7 @@ const en = {
     "{{/each}}</ul>" +
     "<p>Subtotal: {{ subtotal }}<br>" +
     "Shipping: {{ shipping }}<br>" +
-    "{{#if paymentFee}}Payment fee: {{ paymentFee }}<br>{{/if}}" +
+    "{{#if paymentFee}}Payment fee: {{ paymentFee }}<br>{{/if}}{{#if tip}}Tip: {{ tip }}<br>{{/if}}" +
     "<strong>Total: {{ total }}</strong>" +
     "{{#if tax}}<br>Includes tax: {{ tax }}{{/if}}" +
     "{{#if discount}}<br>Discount already applied: {{ discount }}{{/if}}</p>{{/if}}" +
@@ -23,7 +23,7 @@ const en = {
     "{{#each contents}}\n  {{ quantity }} x {{ name }}{{/each}}" +
     "{{#each personalization}}\n  {{ label }}: {{ value }}{{/each}}\n{{/each}}" +
     "\nSubtotal: {{ subtotal }}\n" +
-    "Shipping: {{ shipping }}\n{{#if paymentFee}}Payment fee: {{ paymentFee }}\n{{/if}}" +
+    "Shipping: {{ shipping }}\n{{#if paymentFee}}Payment fee: {{ paymentFee }}\n{{/if}}{{#if tip}}Tip: {{ tip }}\n{{/if}}" +
     "Total: {{ total }}\n" +
     "{{#if tax}}Includes tax: {{ tax }}\n{{/if}}" +
     "{{#if discount}}Discount already applied: {{ discount }}\n{{/if}}{{/if}}" +
@@ -41,7 +41,7 @@ const tr = {
     "{{/each}}</ul>" +
     "<p>Ara toplam: {{ subtotal }}<br>" +
     "Kargo: {{ shipping }}<br>" +
-    "{{#if paymentFee}}Ödeme ücreti: {{ paymentFee }}<br>{{/if}}" +
+    "{{#if paymentFee}}Ödeme ücreti: {{ paymentFee }}<br>{{/if}}{{#if tip}}Bahşiş: {{ tip }}<br>{{/if}}" +
     "<strong>Toplam: {{ total }}</strong>" +
     "{{#if tax}}<br>Dahil olan vergi: {{ tax }}{{/if}}" +
     "{{#if discount}}<br>Uygulanan indirim: {{ discount }}{{/if}}</p>{{/if}}" +
@@ -54,7 +54,7 @@ const tr = {
     "{{#each contents}}\n  {{ quantity }} x {{ name }}{{/each}}" +
     "{{#each personalization}}\n  {{ label }}: {{ value }}{{/each}}\n{{/each}}" +
     "\nAra toplam: {{ subtotal }}\n" +
-    "Kargo: {{ shipping }}\n{{#if paymentFee}}Ödeme ücreti: {{ paymentFee }}\n{{/if}}" +
+    "Kargo: {{ shipping }}\n{{#if paymentFee}}Ödeme ücreti: {{ paymentFee }}\n{{/if}}{{#if tip}}Bahşiş: {{ tip }}\n{{/if}}" +
     "Toplam: {{ total }}\n" +
     "{{#if tax}}Dahil olan vergi: {{ tax }}\n{{/if}}" +
     "{{#if discount}}Uygulanan indirim: {{ discount }}\n{{/if}}{{/if}}" +

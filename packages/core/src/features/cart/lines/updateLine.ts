@@ -3,6 +3,7 @@ import { sqlStatement } from "../../../platform"
 import { lineKey } from "../personalization/lineKey"
 import { type CartCtx, CartError } from "../types"
 import {
+  assertLimit,
   assertQuantity,
   cartGuard,
   loadForWrite,
@@ -19,6 +20,8 @@ export type UpdateLineInput = {
   /** Omitted: personalization unchanged; given: validated again. */
   personalization?: unknown
   version?: number
+  /** Most pieces of one variant the cart may hold. */
+  max?: number | null
 }
 
 /**
@@ -31,11 +34,14 @@ export async function updateLine(
   input: UpdateLineInput,
 ): Promise<{ version: number; lineKey: string }> {
   assertQuantity(input.quantity)
-  const { cart, variant, line, sellable } = await loadForWrite(ctx, input)
+  const { cart, variant, line, sellable, inCart } = await loadForWrite(ctx, input)
   if (!line) throw new CartError("NOT_FOUND", "cart line not found")
   // A line whose product left the catalog may only shrink, so the customer can still clean up.
   if (!sellable && (input.personalization !== undefined || input.quantity > line.quantity)) {
     throw new CartError("NOT_FOUND", "variant not found")
+  }
+  if (input.quantity > line.quantity) {
+    assertLimit(inCart - line.quantity + input.quantity, input.max)
   }
   const where = sql`"id" = ${line.id} AND ${cartGuard(cart)}`
 

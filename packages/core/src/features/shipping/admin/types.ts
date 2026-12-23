@@ -26,6 +26,7 @@ type Json = Record<string, unknown>
 /** Fields shared by create and update; references are `public_id`s, resolved to internal ids. */
 export type ShippingMethodInput = {
   name: string
+  description?: string | null
   /** Zone `public_id`; `null`/omitted means the method ships everywhere. */
   zoneId?: string | null
   checkerCode?: string | null
@@ -66,6 +67,7 @@ export type ShippingMethodAdminCtx = Pick<
 export type ShippingMethodDetail = {
   publicId: string
   name: string
+  description: string | null
   /** Zone `public_id`; `null` = everywhere. */
   zoneId: string | null
   checkerCode: string | null

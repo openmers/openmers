@@ -29,6 +29,7 @@ const order = {
   discountTotal: 0,
   shippingTotal: 0,
   paymentFee: 0,
+  tip: 0,
   stockException: false,
   lines: [],
   payments: [authorized],

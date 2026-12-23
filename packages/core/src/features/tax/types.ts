@@ -19,7 +19,7 @@ export class TaxError extends DomainError<TaxErrorCode> {
 }
 
 /** ISO 3166-1 alpha-2 country + optional ISO 3166-2 subdivision. */
-export type Address = { country: string; region?: string | null }
+export type Address = { country: string; region?: string | null; postalCode?: string | null }
 
 export type ZoneMember = { country: string; region: string | null }
 

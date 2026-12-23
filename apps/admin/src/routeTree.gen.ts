@@ -60,6 +60,7 @@ import { Route as AppSettingsBackInStockRouteImport } from './routes/_app/settin
 import { Route as AppSettingsCartReminderRouteImport } from './routes/_app/settings/cart-reminder'
 import { Route as AppSettingsCheckoutFieldsRouteImport } from './routes/_app/settings/checkout-fields'
 import { Route as AppSettingsCustomFieldsRouteImport } from './routes/_app/settings/custom-fields'
+import { Route as AppSettingsCustomerEventsRouteImport } from './routes/_app/settings/customer-events'
 import { Route as AppSettingsNotificationsRouteImport } from './routes/_app/settings/notifications'
 import { Route as AppSettingsOutboxRouteImport } from './routes/_app/settings/outbox'
 import { Route as AppSettingsReturnsRouteImport } from './routes/_app/settings/returns'
@@ -367,6 +368,12 @@ const AppSettingsCustomFieldsRoute = AppSettingsCustomFieldsRouteImport.update({
   path: '/settings/custom-fields',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsCustomerEventsRoute =
+  AppSettingsCustomerEventsRouteImport.update({
+    id: '/settings/customer-events',
+    path: '/settings/customer-events',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppSettingsNotificationsRoute =
   AppSettingsNotificationsRouteImport.update({
     id: '/settings/notifications',
@@ -671,6 +678,7 @@ export interface FileRoutesByFullPath {
   '/settings/cart-reminder': typeof AppSettingsCartReminderRoute
   '/settings/checkout-fields': typeof AppSettingsCheckoutFieldsRoute
   '/settings/custom-fields': typeof AppSettingsCustomFieldsRoute
+  '/settings/customer-events': typeof AppSettingsCustomerEventsRoute
   '/settings/notifications': typeof AppSettingsNotificationsRoute
   '/settings/outbox': typeof AppSettingsOutboxRoute
   '/settings/returns': typeof AppSettingsReturnsRoute
@@ -772,6 +780,7 @@ export interface FileRoutesByTo {
   '/settings/cart-reminder': typeof AppSettingsCartReminderRoute
   '/settings/checkout-fields': typeof AppSettingsCheckoutFieldsRoute
   '/settings/custom-fields': typeof AppSettingsCustomFieldsRoute
+  '/settings/customer-events': typeof AppSettingsCustomerEventsRoute
   '/settings/notifications': typeof AppSettingsNotificationsRoute
   '/settings/outbox': typeof AppSettingsOutboxRoute
   '/settings/returns': typeof AppSettingsReturnsRoute
@@ -876,6 +885,7 @@ export interface FileRoutesById {
   '/_app/settings/cart-reminder': typeof AppSettingsCartReminderRoute
   '/_app/settings/checkout-fields': typeof AppSettingsCheckoutFieldsRoute
   '/_app/settings/custom-fields': typeof AppSettingsCustomFieldsRoute
+  '/_app/settings/customer-events': typeof AppSettingsCustomerEventsRoute
   '/_app/settings/notifications': typeof AppSettingsNotificationsRoute
   '/_app/settings/outbox': typeof AppSettingsOutboxRoute
   '/_app/settings/returns': typeof AppSettingsReturnsRoute
@@ -979,6 +989,7 @@ export interface FileRouteTypes {
     | '/settings/cart-reminder'
     | '/settings/checkout-fields'
     | '/settings/custom-fields'
+    | '/settings/customer-events'
     | '/settings/notifications'
     | '/settings/outbox'
     | '/settings/returns'
@@ -1080,6 +1091,7 @@ export interface FileRouteTypes {
     | '/settings/cart-reminder'
     | '/settings/checkout-fields'
     | '/settings/custom-fields'
+    | '/settings/customer-events'
     | '/settings/notifications'
     | '/settings/outbox'
     | '/settings/returns'
@@ -1183,6 +1195,7 @@ export interface FileRouteTypes {
     | '/_app/settings/cart-reminder'
     | '/_app/settings/checkout-fields'
     | '/_app/settings/custom-fields'
+    | '/_app/settings/customer-events'
     | '/_app/settings/notifications'
     | '/_app/settings/outbox'
     | '/_app/settings/returns'
@@ -1616,6 +1629,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsCustomFieldsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/customer-events': {
+      id: '/_app/settings/customer-events'
+      path: '/settings/customer-events'
+      fullPath: '/settings/customer-events'
+      preLoaderRoute: typeof AppSettingsCustomerEventsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/notifications': {
       id: '/_app/settings/notifications'
       path: '/settings/notifications'
@@ -2001,6 +2021,7 @@ interface AppRouteChildren {
   AppSettingsCartReminderRoute: typeof AppSettingsCartReminderRoute
   AppSettingsCheckoutFieldsRoute: typeof AppSettingsCheckoutFieldsRoute
   AppSettingsCustomFieldsRoute: typeof AppSettingsCustomFieldsRoute
+  AppSettingsCustomerEventsRoute: typeof AppSettingsCustomerEventsRoute
   AppSettingsNotificationsRoute: typeof AppSettingsNotificationsRoute
   AppSettingsOutboxRoute: typeof AppSettingsOutboxRoute
   AppSettingsReturnsRoute: typeof AppSettingsReturnsRoute
@@ -2096,6 +2117,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsCartReminderRoute: AppSettingsCartReminderRoute,
   AppSettingsCheckoutFieldsRoute: AppSettingsCheckoutFieldsRoute,
   AppSettingsCustomFieldsRoute: AppSettingsCustomFieldsRoute,
+  AppSettingsCustomerEventsRoute: AppSettingsCustomerEventsRoute,
   AppSettingsNotificationsRoute: AppSettingsNotificationsRoute,
   AppSettingsOutboxRoute: AppSettingsOutboxRoute,
   AppSettingsReturnsRoute: AppSettingsReturnsRoute,

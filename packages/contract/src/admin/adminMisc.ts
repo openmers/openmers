@@ -1,4 +1,5 @@
 import { adminBackInStock } from "./backInStock"
+import { adminCustomerEvents } from "./customerEvents"
 import { adminDraftOrders } from "./draftOrders"
 import { adminCampaigns } from "./emailCampaigns"
 import { adminReviews } from "./reviews"
@@ -7,6 +8,7 @@ import { adminWishlist } from "./wishlist"
 
 export const adminMisc = {
   draftOrders: adminDraftOrders,
+  customerEvents: adminCustomerEvents,
   savedViews: adminSavedViews,
   reviews: adminReviews,
   wishlist: adminWishlist,

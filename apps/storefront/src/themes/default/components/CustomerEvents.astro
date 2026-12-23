@@ -1,0 +1,51 @@
+---
+import type { CustomerEvents } from "@openmers/contract"
+import { jsonLdScript } from "../../../lib/jsonld"
+import type { ShopEvent } from "../../../lib/shopEvents"
+
+// Pixels of the shop and the cookie notice in front of them; rendered only when one is on.
+type Props = { events: CustomerEvents; event: ShopEvent | null; privacyHref: string | null }
+const { events, event, privacyHref } = Astro.props
+const { t } = Astro.locals
+const purposes = [
+  { value: "analytics", label: "Measuring how the shop is used" },
+  { value: "marketing", label: "Advertising" },
+].filter(({ value }) => events.pixels.some((pixel) => pixel.purpose === value))
+const button = "rounded-md border border-border px-4 py-2 text-sm hover:bg-muted"
+---
+
+<script type="application/json" id="om-pixels" set:html={jsonLdScript({ events, event })} is:inline></script>
+{events.askConsent && (
+  <button type="button" data-consent-open class="mx-auto block px-4 pb-6 text-sm text-muted-foreground hover:text-foreground">
+    {t("Cookie choices")}
+  </button>
+  <section
+    data-consent
+    hidden
+    aria-label={t("Cookie choices")}
+    class="fixed inset-x-4 bottom-4 z-40 mx-auto max-w-2xl rounded-lg border border-border bg-background p-4 shadow-lg"
+  >
+    <p class="text-sm">
+      {t("We would like to use cookies of other companies for the purposes below. The shop works without them.")}
+      {privacyHref && <a href={privacyHref} class="ml-1 underline">{t("Privacy policy")}</a>}
+    </p>
+    <div class="my-3 flex flex-wrap gap-4">
+      {purposes.map(({ value, label }) => (
+        <label class="flex items-center gap-2 text-sm">
+          <input type="checkbox" value={value} />
+          <span>{t(label)}</span>
+        </label>
+      ))}
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button type="button" data-consent-all class={button}>{t("Accept all")}</button>
+      <button type="button" data-consent-none class={button}>{t("Decline")}</button>
+      <button type="button" data-consent-save class={button}>{t("Save my choice")}</button>
+    </div>
+  </section>
+)}
+<script>
+  import { installPixels } from "../../../lib/pixels"
+  const { events, event } = JSON.parse(document.getElementById("om-pixels")?.textContent ?? "{}")
+  if (events) installPixels(events, event)
+</script>

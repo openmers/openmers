@@ -70,6 +70,8 @@ export const orders = sqliteTable(
     shippingTotal: integer("shipping_total").notNull(),
     // the part of `shipping_total` charged for the payment method (cash on delivery), gross
     paymentFee: integer("payment_fee").notNull().default(0),
+    // given on top of the order, untaxed; part of `total_gross` only
+    tip: integer("tip").notNull().default(0),
     shippingAddress: text("shipping_address", { mode: "json" }).$type<Json>(),
     billingAddress: text("billing_address", { mode: "json" }).$type<Json>(),
     // copy of the region from the delivery address (policy scope)

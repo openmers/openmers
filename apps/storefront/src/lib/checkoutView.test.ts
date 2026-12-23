@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { CheckoutErrorCode } from "./checkout"
+import { checkoutErrorMessage } from "./checkoutErrors"
 import { toInstructionsModel } from "./checkoutInstructions"
-import { checkoutErrorMessage } from "./checkoutView"
 
 const FALLBACK = "Something went wrong. Please try again."
 
@@ -14,6 +14,7 @@ describe("checkoutErrorMessage", () => {
     address_invalid: "Check the address fields and try again.",
     billing_invalid: "Check the billing address fields and try again.",
     shipping_failed: "Choose one of the available shipping methods.",
+    tip_invalid: "Enter the tip as an amount, like 5 or 7.50.",
     payment_failed: "That payment method is not available right now.",
     terms_required: "Accept the terms to place your order.",
     company_required: "Choose the company to place this order for.",

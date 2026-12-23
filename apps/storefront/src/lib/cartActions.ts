@@ -20,14 +20,18 @@ export type CartErrorCode =
   | "coupon_failed"
   | "personalization_failed"
   | "invalid_quantity"
+  | "quantity_limit"
   | "unknown_action"
 
-// The API refuses a bad or disallowed personalization; surface it apart from a generic add failure.
-// The API reports a refused field as INVALID_INPUT with the field key in `data`.
-function isPersonalizationError(error: unknown): boolean {
-  if (!(error instanceof RpcError) || error.code !== "INVALID_INPUT") return false
-  return typeof (error.data as { key?: unknown } | undefined)?.key === "string"
+/** The field an INVALID_INPUT names in `data.field`. */
+function refusedKey(error: unknown): string | null {
+  if (!(error instanceof RpcError) || error.code !== "INVALID_INPUT") return null
+  const key = (error.data as { field?: { key?: unknown } } | undefined)?.field?.key
+  return typeof key === "string" ? key : null
 }
+
+// The API refuses a bad or disallowed personalization; surface it apart from a generic add failure.
+const isPersonalizationError = (error: unknown): boolean => refusedKey(error) !== null
 
 const FAILURES = {
   add: "add_failed",
@@ -80,6 +84,7 @@ export async function runCartAction(
       }
       return cartPath
     } catch (error) {
+      if (refusedKey(error) === "quantity") return fail("quantity_limit")
       if (action === "add" && (error instanceof UploadRefused || isPersonalizationError(error))) {
         return fail("personalization_failed")
       }

@@ -26,6 +26,7 @@ function totals(order: OrderView, l: Labels, price: (minor: number) => string): 
     row(l.discount, price(order.discountTotal)) +
     row(l.shipping, price(order.shippingTotal - order.paymentFee)) +
     (order.paymentFee > 0 ? row(l.paymentFee, price(order.paymentFee)) : "") +
+    (order.tip > 0 ? row(l.tip, price(order.tip)) : "") +
     row(l.tax, price(order.taxTotal)) +
     `<dt><strong>${escapeHtml(l.total)}</strong></dt><dd><strong>${price(order.totalGross)}</strong></dd>` +
     `</dl>`

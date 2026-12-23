@@ -1,10 +1,11 @@
 import type { CheckoutFields } from "@openmers/contract"
 import { type CartData, type CartModel, toCartModel } from "./cartView"
-import type { CheckoutErrorCode } from "./checkout"
 import type { SavedAddressOption } from "./checkoutAccount"
 import type { CheckoutAppField, KeptOrderForm } from "./checkoutAppFields"
 import type { InstructionsModel } from "./checkoutInstructions"
+import type { CheckoutTipModel } from "./checkoutTip"
 import { formatPrice } from "./present"
+import { cartEvent, type ShopEvent } from "./shopEvents"
 
 export type CheckoutAddressModel = {
   firstName: string
@@ -25,6 +26,7 @@ export type CheckoutAddressModel = {
 export type CheckoutShippingModel = {
   id: string
   name: string
+  description: string | null
   amountText: string
   selected: boolean
 }
@@ -69,6 +71,7 @@ export type CheckoutModel = {
   companyOptions: CheckoutCompanyModel[]
   version: number
   fields: CheckoutFields
+  event: ShopEvent
 }
 
 export type CheckoutProps = {
@@ -99,6 +102,8 @@ export type CheckoutProps = {
   phoneCode: { sent: boolean } | null
   /** Id of the app field that stopped the order. */
   refusedField: string | null
+  /** The tip form; `null` where the shop takes none. */
+  tip: CheckoutTipModel | null
   /** The signed-in shopper's consent; `null` for a guest. */
   marketingEmail: boolean | null
 }
@@ -205,6 +210,7 @@ export function toCheckoutModel(
     shippingOptions: data.shippingOptions.map((option) => ({
       id: option.id,
       name: option.name,
+      description: option.description,
       amountText: formatPrice(option.amount, data.currency, lang),
       selected: option.id === data.shippingMethod,
     })),
@@ -216,35 +222,7 @@ export function toCheckoutModel(
     })),
     companyOptions: companyOptions(companies, company),
     version: data.version,
+    event: cartEvent(data, "checkout_started"),
     fields,
   }
-}
-
-/** Known checkout failures; unknown codes fall back to a generic line (query text is never echoed). */
-const CHECKOUT_ERROR_MESSAGES: Record<CheckoutErrorCode, string> = {
-  cart_empty: "Your cart is empty. Add an item before checking out.",
-  cart_changed: "Your cart changed. Please review it and try again.",
-  email_required: "Enter your email address.",
-  email_invalid: "Enter a valid email address.",
-  address_invalid: "Check the address fields and try again.",
-  billing_invalid: "Check the billing address fields and try again.",
-  shipping_failed: "Choose one of the available shipping methods.",
-  payment_failed: "That payment method is not available right now.",
-  terms_required: "Accept the terms to place your order.",
-  company_required: "Choose the company to place this order for.",
-  company_blocked:
-    "Your company account can't place orders right now. Ask your company admin to check its status and your role.",
-  phone_code_sent: "We sent a code to your phone. Type it below to place your order.",
-  phone_code_wrong: "That code is not right. Check the message and try again.",
-  phone_code_limit: "Too many tries. Choose another payment method, or try again tomorrow.",
-  app_refused: "Something is missing in your order. Check the marked fields and try again.",
-  checkout_failed: "Your order could not be placed. Please try again.",
-}
-
-export function checkoutErrorMessage(code: string | null): string | null {
-  if (!code) return null
-  // Own keys only: the code comes from the query string.
-  if (Object.hasOwn(CHECKOUT_ERROR_MESSAGES, code))
-    return CHECKOUT_ERROR_MESSAGES[code as CheckoutErrorCode]
-  return "Something went wrong. Please try again."
 }

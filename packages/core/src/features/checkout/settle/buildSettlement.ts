@@ -12,6 +12,7 @@ import { buildCounterStatement, DEFAULT_ORDER_NUMBER, numberPeriod } from "../..
 import { enqueueStatement } from "../../outbox"
 import { derivePaymentState } from "../../payments/state/derivePaymentState"
 import { buildLateUsageStatements } from "../../promotions"
+import { CHECKOUT_OPTIONS_KEY, type CheckoutOptions, readCheckoutOptions } from "../../settings"
 import { linkedLowStockConfig } from "../../stock"
 import { CheckoutError, OPEN_RESERVATION_STATUSES } from "../types"
 import { refuseCreditShortfall } from "./checkPayment"
@@ -30,11 +31,14 @@ type Reservation = {
   timeZone: string
   cartId: number
   methodId: number
+  numbering: Pick<CheckoutOptions, "orderPrefix" | "orderSuffix" | "orderYearly">
 }
 export async function readState(p: Pick<Platform, "batch">, publicId: string) {
   const [res = [], ord = []] = await p.batch([
     sqlStatement(sql`SELECT "id", "status", "snapshot", "channel_id", "cart_id", "payment_method_id",
-      (SELECT "timezone" FROM "channels" WHERE "id" = "channel_id") AS "timezone"
+      (SELECT "timezone" FROM "channels" WHERE "id" = "channel_id") AS "timezone",
+      (SELECT "value" FROM "settings" WHERE "scope" = 'channel' AND "scope_id" = "channel_id"
+        AND "key" = ${CHECKOUT_OPTIONS_KEY}) AS "options"
       FROM "checkout_reservations" WHERE "public_id" = ${publicId}`),
     sqlStatement(sql`SELECT o."public_id", o."number", o."stock_exception" FROM "orders" o
       JOIN "checkout_reservations" r ON r."id" = o."reservation_id" WHERE r."public_id" = ${publicId}`),
@@ -49,6 +53,7 @@ export async function readState(p: Pick<Platform, "batch">, publicId: string) {
         timeZone: String(r.timezone ?? "UTC"),
         cartId: Number(r.cart_id),
         methodId: Number(r.payment_method_id),
+        numbering: readCheckoutOptions(r.options ? JSON.parse(String(r.options)) : undefined),
       }
     : null
   const order = o
@@ -94,12 +99,18 @@ export async function buildSettlement(
   const won = sql`EXISTS (SELECT 1 FROM "orders" WHERE "reservation_id" = ${R}
     AND "settlement_token" = ${token})`
   const orderId = sql`(SELECT "id" FROM "orders" WHERE "public_id" = ${orderPublicId})`
+  const format = input.numberFormat ?? {
+    ...DEFAULT_ORDER_NUMBER,
+    prefix: res.numbering.orderPrefix,
+    suffix: res.numbering.orderSuffix,
+    period: res.numbering.orderYearly ? ("year" as const) : ("none" as const),
+  }
   const counter = buildCounterStatement({
     channelId: res.channelId,
-    period: numberPeriod(now, input.numberFormat ?? DEFAULT_ORDER_NUMBER, res.timeZone),
+    period: numberPeriod(now, format, res.timeZone),
     now,
     when: fresh,
-    format: input.numberFormat,
+    format,
   })
   const lowStock = late
     ? await linkedLowStockConfig(
@@ -151,6 +162,7 @@ export async function buildSettlement(
       discountTotal: snap.totals.discount + storeCredit.creditAmount(snap),
       shippingTotal: snap.shipping.gross,
       paymentFee: snap.shipping.paymentFee ?? 0,
+      tip: snap.totals.tip ?? 0,
       shippingAddress: snap.addresses.shipping ?? undefined,
       billingAddress: snap.addresses.billing ?? undefined,
       shippingRegion: (snap.addresses.shipping?.region as string | undefined) ?? null,

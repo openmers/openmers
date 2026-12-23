@@ -8,8 +8,16 @@ import {
 } from "../../../lib/setParts"
 import { type BatchRows, chunked, type Platform, sqlStatement } from "../../../platform"
 import { type CompiledPromotion, collectRequirements } from "../../promotions"
+import { readShippingOptions, SHIPPING_OPTIONS_KEY } from "../../shipping/options"
 import type { PersonalizationValue } from "../personalization/schema"
-import { type CartData, type CartDraft, type CartLineData, type CartRow, UNTAXED } from "./cartData"
+import {
+  type CartData,
+  type CartDraft,
+  type CartLineData,
+  type CartRow,
+  type CartTip,
+  UNTAXED,
+} from "./cartData"
 
 type P = Pick<Platform, "db" | "batch">
 
@@ -39,6 +47,7 @@ function mapCart(r: Record<string, unknown>): CartRow {
     email: r.email === null ? null : String(r.email),
     version: Number(r.version),
     draft: json<CartDraft>(r.draft),
+    tip: json<CartTip>(r.tip),
   }
 }
 
@@ -119,7 +128,9 @@ export async function loadCartData(
       JOIN "carts" k ON k."id" = l."cart_id"
       WHERE k."public_id" = ${input.cartPublicId}
       ORDER BY l."id"`),
-    sqlStatement(sql`SELECT "min_order_amounts", "default_shipping_zone_id", "default_currency" FROM "channels"
+    sqlStatement(sql`SELECT "min_order_amounts", "default_shipping_zone_id", "default_currency",
+        (SELECT s."value" FROM "settings" s WHERE s."scope" = 'channel' AND s."scope_id" = "channels"."id"
+          AND s."key" = ${SHIPPING_OPTIONS_KEY}) AS shipping_options FROM "channels"
       WHERE "id" = (SELECT "channel_id" FROM "carts" WHERE "public_id" = ${input.cartPublicId})`),
   ])
   const first = cartRows[0]
@@ -129,6 +140,13 @@ export async function loadCartData(
   const minOrderAmounts = json<Record<string, number>>(channelRows[0]?.min_order_amounts, null)
   const defaultShippingZoneId = num(channelRows[0]?.default_shipping_zone_id)
   const defaultCurrency = channelRows[0] ? String(channelRows[0].default_currency) : undefined
+  const { packageWeight, sameCountryFirst } = readShippingOptions(
+    json(channelRows[0]?.shipping_options),
+  )
+  const country = String(cart.shippingAddress?.country ?? "")
+  const nearFirst = sameCountryFirst
+    ? sql`l."country_code" IS NOT ${country}, c."priority"`
+    : sql`c."priority"`
   const requirements = collectRequirements(p, input.promotions ?? [], {
     customerId: cart.customerId,
     email: cart.email,
@@ -144,6 +162,7 @@ export async function loadCartData(
       promoData: {},
       minOrderAmounts,
       defaultShippingZoneId,
+      packageWeight,
       defaultCurrency,
     }
   }
@@ -183,7 +202,7 @@ export async function loadCartData(
       FROM "stock_levels" s JOIN "channel_stock_locations" c
         ON c."location_id" = s."location_id" AND c."channel_id" = ${cart.channelId}
       JOIN "stock_locations" l ON l."id" = s."location_id" AND l."active" = 1
-      WHERE s."variant_id" IN (${idList(chunk)}) ORDER BY c."priority", s."location_id"`),
+      WHERE s."variant_id" IN (${idList(chunk)}) ORDER BY ${nearFirst}, s."location_id"`),
   )
   const batchRows = await p.batch([...priceQueries, ...stockQueries, ...requirements.queries])
   const priceRows = batchRows.slice(0, priceQueries.length).flat()
@@ -219,6 +238,7 @@ export async function loadCartData(
     promoData: requirements.read(reqRows as BatchRows[]),
     minOrderAmounts,
     defaultShippingZoneId,
+    packageWeight,
     defaultCurrency,
   }
 }

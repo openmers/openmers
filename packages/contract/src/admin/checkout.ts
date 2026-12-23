@@ -2,6 +2,7 @@ import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
 import { checkoutFieldsPatchSchema, checkoutFieldsSchema } from "../shared/checkoutFields"
+import { checkoutOptionsSchema } from "../shared/checkoutOptions"
 
 // Checkout address field settings of the request channel: per field required, optional or hidden.
 
@@ -27,6 +28,28 @@ export const adminCheckoutFieldsUpdate = adminProcedure("settings:write")
   .input(checkoutFieldsPatchSchema)
   .output(checkoutFieldsSchema)
 
+const adminCheckoutOptionsGet = adminProcedure("settings:read")
+  .meta(
+    agentTool({
+      risk: "read",
+      summary: "Read this channel's tipping, order number and quantity limit settings.",
+    }),
+  )
+  .input(z.object({}))
+  .output(checkoutOptionsSchema)
+
+const adminCheckoutOptionsUpdate = adminProcedure("settings:write")
+  .meta(
+    agentTool({
+      risk: "write",
+      summary:
+        "Set tips at checkout, the prefix, suffix and yearly restart of order numbers, and the most pieces of one item a cart may hold.",
+    }),
+  )
+  .input(checkoutOptionsSchema.partial())
+  .output(checkoutOptionsSchema)
+
 export const adminCheckout = {
+  options: { get: adminCheckoutOptionsGet, update: adminCheckoutOptionsUpdate },
   fields: { get: adminCheckoutFieldsGet, update: adminCheckoutFieldsUpdate },
 }

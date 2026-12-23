@@ -9,6 +9,8 @@ export type ShippingMethod = {
   id: number
   publicId: string
   name: string
+  /** Shown under the name at checkout. */
+  description?: string | null
   /** `null` = everywhere. */
   zoneId: number | null
   checkerCode: string | null

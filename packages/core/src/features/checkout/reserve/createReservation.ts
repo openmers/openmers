@@ -66,7 +66,7 @@ function assertReservable(data: CartData, totals: CartTotals): void {
     if (!qty.ok) throw new CheckoutError("INVALID_INPUT", `quantity rule: ${qty.code}`)
   }
   // Channel minimum order amount, compared on the gross total before shipping.
-  const orderGross = totals.gross - totals.shipping.gross
+  const orderGross = totals.gross - totals.shipping.gross - totals.tip
   const minAmount = data.minOrderAmounts?.[data.cart.currency] ?? null
   const total = minOrderTotal(orderGross, minAmount)
   if (!total.ok) {

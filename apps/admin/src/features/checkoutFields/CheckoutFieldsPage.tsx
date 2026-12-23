@@ -17,6 +17,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { CheckoutOptions } from "./CheckoutOptions"
 
 type Mode = "required" | "optional" | "hidden"
 type CheckoutFields = Record<
@@ -40,8 +41,17 @@ const MODES: { value: Mode; label: string }[] = [
   { value: "hidden", label: "Hidden" },
 ]
 
-/** Settings → Checkout fields: per-channel required, optional or hidden address fields. */
+/** Settings → Checkout: address fields, tips, order numbers and the quantity limit of a channel. */
 export function CheckoutFieldsPage() {
+  return (
+    <div className="flex flex-col gap-3">
+      <AddressFields />
+      <CheckoutOptions />
+    </div>
+  )
+}
+
+function AddressFields() {
   const query = useQuery(rpc.admin.checkout.fields.get.queryOptions())
 
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>

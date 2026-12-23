@@ -58,6 +58,7 @@ describeOnTargets("loadShippingMethods", (getDb) => {
         id: m1,
         publicId: "shm_1",
         name: "Std",
+        description: null,
         zoneId: null,
         checkerCode: null,
         checkerArgs: null,

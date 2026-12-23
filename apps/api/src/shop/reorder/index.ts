@@ -1,5 +1,11 @@
 import { contract, RpcError } from "@openmers/contract"
-import { addLine, CartError, getGuestOrder, loadReorderLines } from "@openmers/core"
+import {
+  addLine,
+  CartError,
+  getCheckoutOptions,
+  getGuestOrder,
+  loadReorderLines,
+} from "@openmers/core"
 import { Hono } from "hono"
 import { type RpcEnv, shopContext } from "../../rpc/context"
 import { shopInput, shopOutput } from "../../rpc/shopRoute"
@@ -51,6 +57,8 @@ export const reorderRoutes = new Hono<RpcEnv>()
     const cart = existing ?? (await currentCart(context, { create: true }))
     if (!cart) throw new RpcError("NOT_FOUND", { message: "no cart" })
 
+    const { platform, channel } = context.ctx
+    const max = (await getCheckoutOptions(platform.db, channel.id)).maxQuantity
     let added = 0
     const skipped: string[] = []
     for (const line of lines) {
@@ -63,6 +71,7 @@ export const reorderRoutes = new Hono<RpcEnv>()
           cartPublicId: cart.data.cart.publicId,
           variantPublicId: line.variantPublicId,
           quantity: line.quantity,
+          max,
           personalization: line.personalization ?? undefined,
         })
         added += 1

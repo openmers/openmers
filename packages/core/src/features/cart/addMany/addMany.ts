@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm"
 import { type AtomicStatement, sqlStatement } from "../../../platform"
-import { assertQuantity, upsertLine, validateFor, writeLines } from "../lines/shared"
+import { assertLimit, assertQuantity, upsertLine, validateFor, writeLines } from "../lines/shared"
 import { lineKey } from "../personalization/lineKey"
 import { resolveSkus } from "../queries/resolveSkus"
 import { type CartCtx, CartError, type CartErrorCode } from "../types"
@@ -13,6 +13,8 @@ export type AddManyInput = {
   rows: readonly QuickOrderRow[]
   /** Cart version the caller saw; defaults to the one read. */
   version?: number
+  /** Most pieces of one variant the cart may hold. */
+  max?: number | null
 }
 
 export type AddManyLine = {
@@ -32,10 +34,13 @@ export async function addMany(
   ctx: CartCtx,
   input: AddManyInput,
 ): Promise<{ version: number; lines: AddManyLine[] }> {
-  const [[cartRows = []], lookup] = await Promise.all([
+  const [[cartRows = [], heldRows = []], lookup] = await Promise.all([
     ctx.platform.batch([
       sqlStatement(sql`SELECT "id", "version", "status" FROM "carts"
         WHERE "public_id" = ${input.cartPublicId}`),
+      sqlStatement(sql`SELECT l."variant_id", sum(l."quantity") AS quantity FROM "cart_lines" l
+        JOIN "carts" c ON c."id" = l."cart_id"
+        WHERE c."public_id" = ${input.cartPublicId} GROUP BY l."variant_id"`),
     ]),
     resolveSkus(
       ctx.platform,
@@ -50,6 +55,7 @@ export async function addMany(
     throw new CartError("CART_CHANGED", "cart changed")
   }
   const byId = new Map([...lookup.values()].flat().map((found) => [found.variantId, found]))
+  const held = new Map(heldRows.map((r) => [Number(r.variant_id), Number(r.quantity)]))
   const stmts: AtomicStatement[] = []
   const lines: AddManyLine[] = []
   for (const { variantId, ...line } of buildAddManyResult(input.rows, lookup)) {
@@ -60,6 +66,8 @@ export async function addMany(
     }
     try {
       assertQuantity(line.quantity)
+      const inCart = (held.get(found.variantId) ?? 0) + line.quantity
+      assertLimit(inCart, input.max)
       // No personalization is sent: a variant that requires it is refused, as a bare add would be.
       const personalization = await validateFor(
         ctx,
@@ -76,6 +84,7 @@ export async function addMany(
           now: ctx.now,
         }),
       )
+      held.set(found.variantId, inCart)
       lines.push(line)
     } catch (error) {
       if (!(error instanceof CartError)) throw error

@@ -2,7 +2,7 @@ import { client, procedure } from "./apiRpcShared"
 
 const drafts = client.admin.draftOrders
 
-/** Orders prepared by the shop, and saved list views. */
+/** Orders prepared by the shop, saved list views and customer events. */
 export const draftOrdersRpc = {
   draftOrders: {
     key: () => [["admin", "draftOrders"]],
@@ -13,6 +13,10 @@ export const draftOrdersRpc = {
     delete: procedure(["admin", "draftOrders", "delete"], drafts.delete),
     send: procedure(["admin", "draftOrders", "send"], drafts.send),
     complete: procedure(["admin", "draftOrders", "complete"], drafts.complete),
+  },
+  customerEvents: {
+    get: procedure(["admin", "customerEvents", "get"], client.admin.customerEvents.get),
+    update: procedure(["admin", "customerEvents", "update"], client.admin.customerEvents.update),
   },
   savedViews: {
     key: () => [["admin", "savedViews"]],

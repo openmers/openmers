@@ -11,8 +11,11 @@ const jsonRecord = z.record(z.string(), z.unknown())
 
 const shippingMethodPatchSchema = z.object({
   name: z.string().trim().min(1).max(200).optional(),
+  /** Shown to the shopper under the name, e.g. delivery time or pickup instructions. */
+  description: z.string().trim().max(500).nullish(),
   /** Zone `public_id`; `null` means the method ships everywhere. */
   zoneId: publicIdSchema.nullish(),
+  /** `limits` offers the method only within `checkerArgs`: `postalCodes` ("341*" for a beginning) and `minOrder` (minor units, default currency). */
   checkerCode: z.string().trim().max(100).nullish(),
   checkerArgs: jsonRecord.nullish(),
   calculatorCode: z.string().trim().min(1).max(100).optional(),
@@ -47,6 +50,7 @@ export const shippingMethodSetChannelsInputSchema = z.object({
 const shippingMethodBaseSchema = z.object({
   publicId: z.string(),
   name: z.string(),
+  description: z.string().nullable(),
   zoneId: z.string().nullable(),
   checkerCode: z.string().nullable(),
   checkerArgs: jsonRecord.nullable(),
@@ -95,7 +99,7 @@ export const adminShippingMethodsCreate = adminProcedure("settings:write")
       risk: "write",
       name: "shipping_methods_create",
       summary:
-        "Create a shipping method; it is offered on the current channel. calculatorArgs are in the channel's default currency; add calculatorArgs.currencies, e.g. {EUR: {amount: 450}}, to offer it in others.",
+        'Create a shipping method; it is offered on the current channel. calculatorArgs are in the channel\'s default currency; add calculatorArgs.currencies, e.g. {EUR: {amount: 450}}, to offer it in others. For local delivery use checkerCode "limits" with checkerArgs {postalCodes: ["341*"], minOrder: 20000}.',
     }),
   )
   .input(shippingMethodCreateInputSchema)
@@ -152,7 +156,39 @@ export const adminShippingMethodsSetChannels = adminProcedure("settings:write")
   .input(shippingMethodSetChannelsInputSchema)
   .output(z.object({ ok: z.literal(true), publicId: z.string(), channelIds: z.array(z.string()) }))
 
+const shippingOptionsSchema = z.object({
+  /** Grams of box and filling added to every order's weight. */
+  packageWeight: z.number().int().min(0).max(100_000),
+  /** Send from a warehouse in the buyer's country before the warehouse order counts. */
+  sameCountryFirst: z.boolean(),
+})
+
+const adminShippingOptionsGet = adminProcedure("settings:read")
+  .meta(
+    agentTool({
+      risk: "read",
+      name: "shipping_options_get",
+      summary: "Read the package weight and the warehouse routing rule of this channel.",
+    }),
+  )
+  .input(z.object({}))
+  .output(shippingOptionsSchema)
+
+const adminShippingOptionsUpdate = adminProcedure("settings:write")
+  .meta(
+    agentTool({
+      risk: "write",
+      name: "shipping_options_update",
+      summary:
+        "Set the package weight added to every order, and whether a warehouse in the buyer's country is used first.",
+    }),
+  )
+  .input(shippingOptionsSchema.partial())
+  .output(shippingOptionsSchema)
+
 export const adminShippingMethods = {
+  optionsGet: adminShippingOptionsGet,
+  optionsUpdate: adminShippingOptionsUpdate,
   list: adminShippingMethodsList,
   get: adminShippingMethodsGet,
   create: adminShippingMethodsCreate,

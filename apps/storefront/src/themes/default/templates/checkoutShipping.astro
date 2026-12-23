@@ -12,7 +12,7 @@ const chosen = options.find((option) => option.selected)
 {step === "payment" && chosen ? (
   <CheckoutSaved
     title={t("Shipping")}
-    lines={[`${chosen.name} · ${chosen.amountText}`]}
+    lines={[`${chosen.name} · ${chosen.amountText}`, ...(chosen.description ? [chosen.description] : [])]}
     editHref={options.length > 1 ? `${checkoutPath}?edit=shipping` : null}
   />
 ) : (
@@ -35,7 +35,10 @@ const chosen = options.find((option) => option.selected)
               checked={option.selected}
               required
             />
-            <span>{option.name}</span>
+            <span class="flex flex-col">
+              <span>{option.name}</span>
+              {option.description && <span class="text-muted-foreground">{option.description}</span>}
+            </span>
             <span class="text-muted-foreground">{option.amountText}</span>
           </label>
         ))}

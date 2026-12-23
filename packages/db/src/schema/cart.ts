@@ -51,6 +51,8 @@ export const carts = sqliteTable(
     // an order the shop prepared: agreed prices, its own discount and delivery fee; the shopper
     // can pay it but not change it
     draft: text("draft", { mode: "json" }).$type<Json>(),
+    // what the shopper adds for the staff: { percent } or { amount, currency }
+    tip: text("tip", { mode: "json" }).$type<Json>(),
     // set once when the abandoned-cart reminder was enqueued; never reset (one reminder per cart)
     remindedAt: integer("reminded_at"),
     createdAt: createdAt(),

@@ -2,9 +2,8 @@ import { contract, RpcError } from "@openmers/contract"
 import {
   addLine,
   addMany,
-  type CartDraft,
+  getCheckoutOptions,
   parseQuickOrderCsv,
-  promotionOfCode,
   removeLine,
   updateCart,
   updateLine,
@@ -13,32 +12,16 @@ import { Hono } from "hono"
 import { type RpcEnv, shopContext } from "../../rpc/context"
 import { shopInput, shopOutput } from "../../rpc/shopRoute"
 import { channelAddressChecker, shareTaxId } from "./checkoutAddress"
-import { currentCart, followMarketCurrency, type LoadedCart, loadCart } from "./current"
+import { couponRoutes } from "./coupons"
+import { currentCart, followMarketCurrency } from "./current"
+import { type Context, mutate, viewOut } from "./mutate"
 import { cartView } from "./view"
 
-type Context = Parameters<typeof currentCart>[0]
-
 const shape = contract.shop.cart
-const viewOut = shopOutput(shape.get)
 const addManyOut = shopOutput(shape.addMany)
 
-/** Runs a write against the caller's cart, then returns the recalculated view. */
-async function mutate(
-  context: Context,
-  write: (cart: LoadedCart) => Promise<unknown>,
-  create = false,
-  // an order the shop prepared takes an address and, without an agreed fee, a shipping method
-  allowed: (draft: CartDraft) => boolean = () => false,
-) {
-  const cart = await currentCart(context, { create })
-  if (!cart) throw new RpcError("NOT_FOUND", { message: "no cart" })
-  if (cart.data.cart.draft && !allowed(cart.data.cart.draft)) {
-    throw new RpcError("INVALID_INPUT", { message: "this order was prepared by the shop" })
-  }
-  await write(cart)
-  const reloaded = await loadCart(context, cart.data.cart.publicId)
-  return viewOut(await cartView(context, reloaded, context.ctx.channel.id, context.ctx.lang))
-}
+const maxQuantity = async ({ ctx }: Context) =>
+  (await getCheckoutOptions(ctx.platform.db, ctx.channel.id)).maxQuantity
 
 /**
  * Shop cart (`/rpc/shop/cart/*`): every write returns the recalculated view. Coupons must belong to a
@@ -66,8 +49,9 @@ export const cartRoutes = new Hono<RpcEnv>()
     const input = c.req.valid("json")
     const view = await mutate(
       context,
-      (cart) =>
+      async (cart) =>
         addLine(context.ctx, {
+          max: await maxQuantity(context),
           cartPublicId: cart.data.cart.publicId,
           variantPublicId: input.variant,
           quantity: input.quantity,
@@ -93,6 +77,7 @@ export const cartRoutes = new Hono<RpcEnv>()
         const limit = await context.platform.rateLimit(`quickOrder:cart:${cart.data.cart.publicId}`)
         if (!limit.ok) throw new RpcError("RATE_LIMITED", { message: "too many quick orders" })
         const done = await addMany(context.ctx, {
+          max: await maxQuantity(context),
           cartPublicId: cart.data.cart.publicId,
           channelId: context.ctx.channel.id,
           rows: parsed.rows,
@@ -110,8 +95,9 @@ export const cartRoutes = new Hono<RpcEnv>()
   .post("/updateLine", shopInput(shape.updateLine), async (c) => {
     const context = c.var.rpc
     const input = c.req.valid("json")
-    const view = await mutate(context, (cart) =>
+    const view = await mutate(context, async (cart) =>
       updateLine(context.ctx, {
+        max: await maxQuantity(context),
         cartPublicId: cart.data.cart.publicId,
         variantPublicId: input.variant,
         lineKey: input.lineKey,
@@ -134,55 +120,7 @@ export const cartRoutes = new Hono<RpcEnv>()
     )
     return c.json(view, 200)
   })
-  .post("/applyCoupon", shopInput(shape.applyCoupon), async (c) => {
-    const context = c.var.rpc
-    const input = c.req.valid("json")
-    const view = await mutate(context, async (cart) => {
-      // Counted on entry (atomic, parallel guesses cannot all pass); see the `coupon:` platform bucket.
-      const keys = [`coupon:cart:${cart.data.cart.publicId}`, `coupon:ip:${c.get("client")}`]
-      const limits = await Promise.all(keys.map((key) => context.platform.rateLimit(key)))
-      if (limits.some((limit) => !limit.ok)) {
-        throw new RpcError("RATE_LIMITED", { message: "too many coupon attempts" })
-      }
-      const code = input.code.trim().toUpperCase()
-      const now = context.ctx.now
-      // A coupon that has not started (or has ended) answers like an unknown one.
-      const live = cart.config.promotions.get(context.ctx.channel.id) ?? []
-      const oneTime = live.some((p) => p.uniqueCodes)
-        ? await promotionOfCode(context.platform, code)
-        : null
-      const known = live.some(
-        (p) =>
-          (p.couponCode?.trim().toUpperCase() === code || p.id === oneTime) &&
-          (p.startsAt === null || now >= p.startsAt) &&
-          (p.endsAt === null || now < p.endsAt),
-      )
-      if (!known) throw new RpcError("INVALID_INPUT", { message: "unknown coupon" })
-      const codes = cart.data.cart.couponCodes.filter((x) => x.toUpperCase() !== code)
-      return updateCart(context.ctx, {
-        cartPublicId: cart.data.cart.publicId,
-        version: input.version ?? cart.data.cart.version,
-        patch: { couponCodes: [...codes, code] },
-      })
-    })
-    return c.json(view, 200)
-  })
-  .post("/removeCoupon", shopInput(shape.removeCoupon), async (c) => {
-    const context = c.var.rpc
-    const input = c.req.valid("json")
-    const view = await mutate(context, (cart) =>
-      updateCart(context.ctx, {
-        cartPublicId: cart.data.cart.publicId,
-        version: input.version ?? cart.data.cart.version,
-        patch: {
-          couponCodes: cart.data.cart.couponCodes.filter(
-            (x) => x.toUpperCase() !== input.code.toUpperCase(),
-          ),
-        },
-      }),
-    )
-    return c.json(view, 200)
-  })
+  .route("/", couponRoutes)
   .post("/setShippingMethod", shopInput(shape.setShippingMethod), async (c) => {
     const context = c.var.rpc
     const input = c.req.valid("json")
@@ -204,6 +142,26 @@ export const cartRoutes = new Hono<RpcEnv>()
       },
       false,
       (draft) => draft.shippingAmount == null,
+    )
+    return c.json(view, 200)
+  })
+  .post("/setTip", shopInput(shape.setTip), async (c) => {
+    const context = c.var.rpc
+    const { tip, version } = c.req.valid("json")
+    const { platform, channel } = context.ctx
+    if (tip && !(await getCheckoutOptions(platform.db, channel.id)).tipping) {
+      throw new RpcError("INVALID_INPUT", { message: "this shop takes no tips" })
+    }
+    const view = await mutate(
+      context,
+      ({ data: { cart } }) =>
+        updateCart(context.ctx, {
+          cartPublicId: cart.publicId,
+          version: version ?? cart.version,
+          patch: { tip: tip && "amount" in tip ? { ...tip, currency: cart.currency } : tip },
+        }),
+      false,
+      () => true,
     )
     return c.json(view, 200)
   })

@@ -11,6 +11,18 @@ export {
   stripHiddenCheckoutFields,
   updateCheckoutFields,
 } from "./checkoutFields"
+export {
+  CHECKOUT_OPTIONS_KEY,
+  type CheckoutOptions,
+  getCheckoutOptions,
+  readCheckoutOptions,
+  updateCheckoutOptions,
+} from "./checkoutOptions"
+export {
+  type CustomerEvents,
+  getCustomerEvents,
+  updateCustomerEvents,
+} from "./customerEvents"
 export { getSettings, type ScopeRef } from "./queries/getSettings"
 export { getSettingsVersion } from "./queries/getSettingsVersion"
 export { markSetupCompleted } from "./queries/markSetupCompleted"

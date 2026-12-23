@@ -110,6 +110,7 @@ export function buildSnapshot(input: SnapshotInput): Record<string, unknown> {
       discount: totals.discount,
       net: totals.net,
       tax: totals.tax,
+      ...(totals.tip > 0 ? { tip: totals.tip } : {}),
       gross: totals.gross,
     },
     addresses: { shipping: data.cart.shippingAddress, billing: data.cart.billingAddress },

@@ -15,6 +15,10 @@ const checkout = client.admin.checkout
 export const commerceRpc = {
   checkout: {
     key: () => [["admin", "checkout"]],
+    options: {
+      get: procedure(["admin", "checkout", "options", "get"], checkout.options.get),
+      update: procedure(["admin", "checkout", "options", "update"], checkout.options.update),
+    },
     fields: {
       get: procedure(["admin", "checkout", "fields", "get"], checkout.fields.get),
       update: procedure(["admin", "checkout", "fields", "update"], checkout.fields.update),

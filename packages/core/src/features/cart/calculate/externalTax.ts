@@ -7,7 +7,7 @@ import {
 import { type CartData, UNTAXED } from "../queries/cartData"
 import { calculate } from "./calculate"
 import { toAddress } from "./steps/quoteShipping"
-import { sumTotals } from "./steps/sumTotals"
+import { sumTotals, tipOf } from "./steps/sumTotals"
 import type { CalcConfig, CartTotals, TotalsLine } from "./types"
 
 export type CartTaxSource = "internal" | "external" | "fallback"
@@ -93,7 +93,7 @@ export async function calculateWithExternalTax(
   return {
     ...internal,
     lines,
-    ...sumTotals(lines, internal.shipping),
+    ...sumTotals(lines, internal.shipping, tipOf(data.cart.tip, lines, internal.currency)),
     taxSource: "external",
   }
 }

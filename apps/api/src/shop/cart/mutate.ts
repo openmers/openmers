@@ -1,0 +1,27 @@
+import { contract, RpcError } from "@openmers/contract"
+import type { CartDraft } from "@openmers/core"
+import { shopOutput } from "../../rpc/shopRoute"
+import { currentCart, type LoadedCart, loadCart } from "./current"
+import { cartView } from "./view"
+
+export const viewOut = shopOutput(contract.shop.cart.get)
+
+export type Context = Parameters<typeof currentCart>[0]
+
+/** Runs a write against the caller's cart, then returns the recalculated view. */
+export async function mutate(
+  context: Context,
+  write: (cart: LoadedCart) => Promise<unknown>,
+  create = false,
+  // an order the shop prepared takes an address and, without an agreed fee, a shipping method
+  allowed: (draft: CartDraft) => boolean = () => false,
+) {
+  const cart = await currentCart(context, { create })
+  if (!cart) throw new RpcError("NOT_FOUND", { message: "no cart" })
+  if (cart.data.cart.draft && !allowed(cart.data.cart.draft)) {
+    throw new RpcError("INVALID_INPUT", { message: "this order was prepared by the shop" })
+  }
+  await write(cart)
+  const reloaded = await loadCart(context, cart.data.cart.publicId)
+  return viewOut(await cartView(context, reloaded, context.ctx.channel.id, context.ctx.lang))
+}

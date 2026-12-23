@@ -2,6 +2,8 @@ import { contract } from "@openmers/contract"
 import {
   currentSender,
   getCheckoutFields,
+  getCheckoutOptions,
+  getCustomerEvents,
   listStorefrontApps,
   loadStoreBrand,
   textIn,
@@ -23,9 +25,11 @@ export const channelInfoRoute = new Hono<RpcEnv>().get(
   shopQuery(shape),
   async (c) => {
     const { channel, platform } = c.var.rpc.ctx
-    const [theme, { logoMediaId: _, ...brand }] = await Promise.all([
+    const [theme, { logoMediaId: _, ...brand }, options, events] = await Promise.all([
       themeState(platform, channel.id),
       loadStoreBrand(platform, channel.id),
+      getCheckoutOptions(platform.db, channel.id),
+      getCustomerEvents(platform.db, channel.id),
     ])
     const [warehouse] = await platform.db
       .select({ country: stockLocations.countryCode })
@@ -52,6 +56,8 @@ export const channelInfoRoute = new Hono<RpcEnv>().get(
           .from(markets)
           .where(and(eq(markets.channelId, channel.id), eq(markets.enabled, true)))
           .orderBy(asc(markets.position), asc(markets.id)),
+        customerEvents: { ...events, pixels: events.pixels.filter((pixel) => pixel.enabled) },
+        tipPercents: options.tipping ? options.tipPercents : null,
         checkoutFields: await getCheckoutFields(platform.db, channel.id),
         timezone: channel.timezone,
         themeVars: themeSettingsToCssVars(theme.settings.published),

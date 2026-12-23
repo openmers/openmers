@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { checkoutFieldsSchema } from "../shared/checkoutFields"
+import { customerEventsSchema } from "../shared/customerEvents"
 import { legalPageRoleSchema } from "../shared/legalPages"
 import { procedure } from "../shared/procedure"
 import { shownFieldSchema } from "../shared/shownField"
@@ -112,6 +113,10 @@ export const shopCatalog = {
         z.object({ id: z.string(), name: z.string(), currency: z.string(), lang: z.string() }),
       ),
       checkoutFields: checkoutFieldsSchema,
+      /** Enabled pixels only. */
+      customerEvents: customerEventsSchema,
+      /** Suggested tips in percent; `null` where the shop takes none. */
+      tipPercents: z.array(z.number().int()).nullable(),
       /** IANA time zone the shop shows dates in. */
       timezone: z.string(),
       themeVars: z.record(z.string(), z.string()).optional(),

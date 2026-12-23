@@ -86,6 +86,8 @@ export const shippingMethods = sqliteTable(
     id: integer("id").primaryKey(),
     publicId: publicId(),
     name: text("name").notNull(),
+    // shown to the shopper under the name: delivery time, pickup instructions
+    description: text("description"),
     zoneId: integer("zone_id").references(() => zones.id),
     checkerCode: text("checker_code"),
     checkerArgs: text("checker_args", { mode: "json" }).$type<Json>(),

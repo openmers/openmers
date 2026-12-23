@@ -27,6 +27,7 @@ const {
   totals,
   payments,
   fulfillments,
+  event,
   cancellable,
   ordersPath,
   accountPath,
@@ -50,6 +51,7 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
   canonicalPath={canonicalPath}
   description={description}
   robots="noindex"
+  event={Astro.url.searchParams.get("status") === "order_placed" ? event : null}
 >
   <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
     <div>

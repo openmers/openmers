@@ -4,15 +4,20 @@ import {
   deleteShippingMethod,
   duplicateShippingMethod,
   getShippingMethod,
+  getShippingOptions,
   listShippingMethods,
   setShippingMethodChannels,
   updateShippingMethod,
+  updateShippingOptions,
 } from "@openmers/core"
 import { Hono } from "hono"
-import { fromContract } from "../../rpc/adminRoute"
+import { fromContract, guardOf } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
 import { assertRecordAccess } from "../accessScope"
+import { auditActorOf } from "../auditActor"
 
+const optionsGet = guardOf(contract.admin.shippingMethods.optionsGet)
+const optionsUpdate = fromContract(contract.admin.shippingMethods.optionsUpdate)
 const list = fromContract(contract.admin.shippingMethods.list)
 const get = fromContract(contract.admin.shippingMethods.get)
 const create = fromContract(contract.admin.shippingMethods.create)
@@ -23,6 +28,15 @@ const setChannels = fromContract(contract.admin.shippingMethods.setChannels)
 
 /** Admin shipping methods (`/rpc/admin/shippingMethods/*`): thin handlers over `core`. */
 export const shippingMethodsRoutes = new Hono<RpcEnv>()
+  .post("/optionsGet", optionsGet, async (c) =>
+    c.json(await getShippingOptions(c.var.rpc.platform.db, c.var.rpc.ctx.channel.id), 200),
+  )
+  .post("/optionsUpdate", optionsUpdate.guard, optionsUpdate.input, async (c) => {
+    const { platform, ctx, now } = c.var.rpc
+    const actor = auditActorOf(ctx.actor)
+    const patch = c.req.valid("json")
+    return c.json(await updateShippingOptions(platform, ctx.channel.id, patch, now, actor), 200)
+  })
   .post("/list", list.guard, list.input, async (c) =>
     c.json(await listShippingMethods(c.var.rpc.ctx, c.req.valid("json")), 200),
   )

@@ -10,6 +10,7 @@ export type CheckoutErrorCode =
   | "address_invalid"
   | "billing_invalid"
   | "shipping_failed"
+  | "tip_invalid"
   | "payment_failed"
   | "terms_required"
   | "company_required"
@@ -62,4 +63,34 @@ export function mapError(error: unknown, fallback: CheckoutErrorCode): CheckoutE
   if (error.code === "COMPANY_ORDER_NOT_ALLOWED") return "company_blocked"
   if (error.code !== "INVALID_INPUT") return fallback
   return REFUSED.find(([message]) => message.test(error.message))?.[1] ?? fallback
+}
+
+/** Known checkout failures; unknown codes fall back to a generic line (query text is never echoed). */
+const CHECKOUT_ERROR_MESSAGES: Record<CheckoutErrorCode, string> = {
+  cart_empty: "Your cart is empty. Add an item before checking out.",
+  cart_changed: "Your cart changed. Please review it and try again.",
+  email_required: "Enter your email address.",
+  email_invalid: "Enter a valid email address.",
+  address_invalid: "Check the address fields and try again.",
+  billing_invalid: "Check the billing address fields and try again.",
+  shipping_failed: "Choose one of the available shipping methods.",
+  tip_invalid: "Enter the tip as an amount, like 5 or 7.50.",
+  payment_failed: "That payment method is not available right now.",
+  terms_required: "Accept the terms to place your order.",
+  company_required: "Choose the company to place this order for.",
+  company_blocked:
+    "Your company account can't place orders right now. Ask your company admin to check its status and your role.",
+  phone_code_sent: "We sent a code to your phone. Type it below to place your order.",
+  phone_code_wrong: "That code is not right. Check the message and try again.",
+  phone_code_limit: "Too many tries. Choose another payment method, or try again tomorrow.",
+  app_refused: "Something is missing in your order. Check the marked fields and try again.",
+  checkout_failed: "Your order could not be placed. Please try again.",
+}
+
+export function checkoutErrorMessage(code: string | null): string | null {
+  if (!code) return null
+  // Own keys only: the code comes from the query string.
+  if (Object.hasOwn(CHECKOUT_ERROR_MESSAGES, code))
+    return CHECKOUT_ERROR_MESSAGES[code as CheckoutErrorCode]
+  return "Something went wrong. Please try again."
 }

@@ -15,6 +15,7 @@ export type Labels = {
   discount: string
   shipping: string
   paymentFee: string
+  tip: string
   tax: string
   personalized: string
   total: string
@@ -48,6 +49,7 @@ const EN: Labels = {
   discount: "Discount (already applied)",
   shipping: "Shipping",
   paymentFee: "Payment fee",
+  tip: "Tip",
   tax: "Tax (included)",
   personalized: "Personalized",
   total: "Total",
@@ -81,6 +83,7 @@ const TR: Labels = {
   discount: "İndirim (uygulandı)",
   shipping: "Kargo",
   paymentFee: "Ödeme ücreti",
+  tip: "Bahşiş",
   tax: "Vergi (dahil)",
   personalized: "Kişiselleştirilmiş",
   total: "Toplam",

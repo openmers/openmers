@@ -10,7 +10,7 @@ const files = readdirSync(SRC, { recursive: true, encoding: "utf8" })
   .map((file) => ({ file, text: readFileSync(join(SRC, file), "utf8") }))
 
 /** Texts for machines or for the merchant, not for shoppers. */
-const NOT_THEME = /llmsTxt|robots|structuredData|jsonld|[fF]eed|errorAnswer|middleware/
+const NOT_THEME = /llmsTxt|robots|structuredData|jsonld|[fF]eed|errorAnswer|middleware|pixelEvents/
 
 /** `t("…")` calls, plus message tables: `code: "Sentence",` and `return "Sentence"`. */
 function shopperTexts(file: string, text: string): string[] {

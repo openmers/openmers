@@ -13,6 +13,7 @@ import {
   shippingMethodChangedJob,
   shippingMethodIdByPublicId,
   validateCalculator,
+  validateChecker,
 } from "./statements"
 import {
   auditActorOf,
@@ -44,6 +45,7 @@ export async function createShippingMethod(
     throw new ShippingMethodAdminError("INVALID_INPUT", "calculator code cannot be empty")
   }
   const calculatorArgs = validateCalculator(calculatorCode, input.calculatorArgs)
+  const checkerCode = normalizeCheckerCode(input.checkerCode)
   const zoneId = await resolveZoneId(p.db, input.zoneId)
   const taxCategoryId = await resolveTaxCategoryId(p.db, input.taxCategoryCode)
   const pickupLocationId = await resolvePickupLocationId(
@@ -58,9 +60,10 @@ export async function createShippingMethod(
       .values({
         publicId,
         name,
+        description: input.description?.trim() || null,
         zoneId,
-        checkerCode: normalizeCheckerCode(input.checkerCode),
-        checkerArgs: input.checkerArgs ?? null,
+        checkerCode,
+        checkerArgs: validateChecker(checkerCode, input.checkerArgs),
         calculatorCode,
         calculatorArgs,
         taxCategoryId,

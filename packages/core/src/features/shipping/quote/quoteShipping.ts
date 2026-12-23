@@ -1,5 +1,6 @@
 import type { Address, Zone } from "../../tax/types"
 import { BUILT_IN_CALCULATORS } from "../calculators"
+import { withinLimits } from "../eligibility/limits"
 import { pickupEligible, type StockAt } from "../eligibility/pickup"
 import { zoneEligible } from "../eligibility/zone"
 import type { CalculatorDef, Parcel, ShipLine, ShippingMethod } from "../types"
@@ -8,6 +9,7 @@ export type ShippingOption = {
   methodId: number
   publicId: string
   name: string
+  description?: string | null
   amount: number
   taxCategoryId: number
   pickupLocationId: number | null
@@ -22,6 +24,8 @@ export type QuoteInput = {
   /** Channel default shipping zone id; only used while there is no address (direct id match). */
   fallbackZoneId?: number | null
   subtotal: number
+  /** Grams of box and filling added to what is weighed. */
+  packageWeight?: number
   stockAt: StockAt
   calculators?: ReadonlyMap<string, CalculatorDef<never>>
 }
@@ -48,13 +52,14 @@ const volume = (l: ShipLine) =>
  * cart digital items do not count toward shipping); with no physical item no shipping is needed. Of the
  * channel-linked methods, those eligible by zone (warehouse stock for store pickup) and whose calculator returns
  * a result, sorted by fee. While the cart has no address, a zoned method is matched only against
- * `fallbackZoneId` (the channel's default shipping zone) by id. A method with `checker_code` set or a non-built-in calculator
+ * `fallbackZoneId` (the channel's default shipping zone) by id. Its own limits (`withinLimits`) come on top. A method with the checker of an app or a non-built-in calculator
  * (live rate app) is not offered here; the hook port is separate work.
  */
 export function quoteShipping(input: QuoteInput): Quote {
   const physical = input.lines.filter((l) => l.physical)
+  const weight = total(physical, (l) => l.weight)
   const parcel: Parcel = {
-    weightGrams: total(physical, (l) => l.weight),
+    weightGrams: weight === null ? null : weight + (input.packageWeight ?? 0),
     volumeMm3: total(physical, volume),
     subtotal: input.subtotal,
   }
@@ -63,7 +68,8 @@ export function quoteShipping(input: QuoteInput): Quote {
   const calculators = input.calculators ?? BUILT_IN_CALCULATORS
   const options: ShippingOption[] = []
   for (const m of input.methods) {
-    if (!m.channelIds.includes(input.channelId) || m.checkerCode !== null) continue
+    if (!m.channelIds.includes(input.channelId)) continue
+    if (!withinLimits(m, input.address, input.subtotal)) continue
     const located =
       m.pickupLocationId === null
         ? zoneEligible(m, input.address, input.zones, input.fallbackZoneId ?? null)
@@ -78,6 +84,7 @@ export function quoteShipping(input: QuoteInput): Quote {
       methodId: m.id,
       publicId: m.publicId,
       name: m.name,
+      description: m.description,
       amount: result.amount,
       taxCategoryId: m.taxCategoryId,
       pickupLocationId: m.pickupLocationId,

@@ -38,6 +38,7 @@ export type NotificationOrder = {
   discountTotal: number
   shippingTotal: number
   paymentFee: number
+  tip: number
   totalGross: number
   paymentStatus: string
   paymentTermsDays: number | null
@@ -75,6 +76,7 @@ export async function loadOrderRecipient(
       discountTotal: orders.discountTotal,
       shippingTotal: orders.shippingTotal,
       paymentFee: orders.paymentFee,
+      tip: orders.tip,
       totalGross: orders.totalGross,
       paymentStatus: orders.paymentStatus,
       paymentTermsDays: orders.paymentTermsDays,

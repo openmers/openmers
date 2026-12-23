@@ -38,7 +38,8 @@ export const settingsSections: { title: string; labels: readonly string[] }[] = 
       "Shipping",
       "Payments",
       "Returns",
-      "Checkout fields",
+      "Checkout",
+      "Customer events",
     ],
   },
   {
@@ -57,10 +58,7 @@ export const settingsSections: { title: string; labels: readonly string[] }[] = 
     title: "Access",
     labels: ["Roles", "Admins", "API keys", "Apps"],
   },
-  {
-    title: "System",
-    labels: ["Audit log", "Outbox", "System"],
-  },
+  { title: "System", labels: ["Audit log", "Outbox", "System"] },
 ]
 
 export const coreSettingsNavItems: NavItem[] = [

@@ -26,6 +26,8 @@ export type VariantModel = {
   sku: string
   label: string
   priceText: string
+  /** Minor units; `null` without a price. */
+  price?: number | null
   /** Price per litre, kilogram…; only for a variant with a unit measure. */
   unitPriceText?: string
   inStock: boolean
@@ -220,6 +222,7 @@ export function toProduct(data: Record<string, unknown>, lang = "en"): ProductMo
             .map(([option, value]) => valueName(option, value))
             .join(" / ") || (view.variants.length > 1 ? v.sku : view.name),
         priceText: amount === null ? t(NO_PRICE) : formatPrice(amount, variantCurrency, lang),
+        price: amount,
         ...(amount !== null && v.unitMeasure
           ? { unitPriceText: unitPriceText(amount, v.unitMeasure, variantCurrency, lang) }
           : {}),

@@ -48,9 +48,10 @@ export function OrderDetail({ id }: { id: string }) {
   const money = (minor: number) => formatMoney(minor, order.currency)
   // the first rows add up; tax and discount are already inside those amounts
   const totals: [string, number][] = [
-    ["Subtotal", order.totalGross - order.shippingTotal],
+    ["Subtotal", order.totalGross - order.shippingTotal - order.tip],
     ["Shipping", order.shippingTotal - order.paymentFee],
     ...(order.paymentFee ? [["Payment fee", order.paymentFee] satisfies [string, number]] : []),
+    ...(order.tip ? [["Tip", order.tip] satisfies [string, number]] : []),
     ["Total", order.totalGross],
     ...(order.taxTotal ? [["Includes tax", order.taxTotal] satisfies [string, number]] : []),
     ...(order.discountTotal

@@ -17,6 +17,14 @@ export function assertQuantity(quantity: number): void {
   }
 }
 
+/** A shop's own limit per item; `inCart` is what the cart would hold of the variant. */
+export function assertLimit(inCart: number, max: number | null | undefined): void {
+  if (max != null && inCart > max) {
+    const field = { key: "quantity", reason: "LIMIT" }
+    throw new CartError("INVALID_INPUT", `at most ${max} of one item`, field)
+  }
+}
+
 export type CartState = { id: number; version: number }
 type LineState = { id: number; quantity: number }
 type VariantState = { id: number; product: unknown; variant: unknown }
@@ -45,6 +53,8 @@ export async function loadForWrite(
   cart: CartState
   variant: VariantState
   line: LineState | null
+  /** Pieces of the variant in the cart, over all its lines. */
+  inCart: number
   sellable: boolean
   inChannel: boolean
 }> {
@@ -77,6 +87,7 @@ export async function loadForWrite(
     cart,
     variant: { id: Number(v.id), product: json(v.pp), variant: json(v.vp) },
     line: l ? { id: Number(l.id), quantity: Number(l.quantity) } : null,
+    inCart: lineRows.reduce((n, r) => n + Number(r.quantity), 0),
     sellable: Number(v.sellable) === 1,
     inChannel: Number(v.in_channel) === 1,
   }

@@ -5,6 +5,7 @@ import { type PersonalizationLine, personalizationLines } from "./personalizatio
 import { formatPrice, type ImageModel } from "./present"
 import { requestMarket } from "./requestHost"
 import { buildPath } from "./routes"
+import { cartEvent, type ShopEvent } from "./shopEvents"
 
 export type CartData = NonNullable<Awaited<ReturnType<ShopClient["cart"]["get"]>>["cart"]>
 
@@ -33,6 +34,8 @@ export type CartTotalsModel = {
   taxAddedText: string | null
   /** Tax already inside the total; `null` when there is none. */
   taxIncludedText: string | null
+  /** `null` without a tip. */
+  tipText: string | null
   totalText: string
   /** Raw minor units for client-side checkout previews. */
   discountMinor: number
@@ -44,6 +47,7 @@ export type CartModel = {
   totals: CartTotalsModel
   /** An order the shop prepared; its items and prices are fixed. */
   prepared: boolean
+  event: ShopEvent
 }
 
 /** `shop.cart.get` data → cart page model; `null` is the empty state. */
@@ -71,6 +75,7 @@ export function toCartModel(
       available: line.available,
     })),
     prepared: data.prepared,
+    event: cartEvent(data, "cart_viewed"),
     coupons: data.couponCodes.map((code) => ({ code })),
     totals: {
       subtotalText: money(data.totals.subtotal),
@@ -84,6 +89,7 @@ export function toCartModel(
         data.totals.tax > data.totals.taxAdded
           ? money(data.totals.tax - data.totals.taxAdded)
           : null,
+      tipText: data.totals.tip > 0 ? money(data.totals.tip) : null,
       totalText: money(data.totals.gross),
       discountMinor: data.totals.discount,
       totalMinor: data.totals.gross,
@@ -98,6 +104,7 @@ const CART_ERROR_MESSAGES: Record<string, string> = {
   remove_failed: "Could not remove the item.",
   coupon_failed: "That coupon code was not accepted.",
   personalization_failed: "Check the personalization fields and try again.",
+  quantity_limit: "This shop sells a limited number of this item per order.",
   invalid_quantity: "Enter a quantity between 1 and 9999.",
   unknown_action: "That cart action is not supported.",
 }

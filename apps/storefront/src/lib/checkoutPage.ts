@@ -7,7 +7,12 @@ import { type ChannelInfo, createShopApi, getChannelInfo } from "./api"
 import { type CheckoutActionContext, runCheckoutAction } from "./checkout"
 import { type AccountFill, fillFromAccount, rememberFirstAddress } from "./checkoutAccount"
 import { keepOrderForm } from "./checkoutAppFields"
-import { ADDRESS_ERROR_CODES, ORDER_FORM_ERRORS, PHONE_CODE_ERRORS } from "./checkoutErrors"
+import {
+  ADDRESS_ERROR_CODES,
+  checkoutErrorMessage,
+  ORDER_FORM_ERRORS,
+  PHONE_CODE_ERRORS,
+} from "./checkoutErrors"
 import { readSubmittedForm } from "./checkoutForm"
 import { toInstructionsModel } from "./checkoutInstructions"
 import { handleReturn } from "./checkoutReturnPage"
@@ -17,10 +22,10 @@ import {
   placedOrderPath,
   resolveCheckoutRoute,
 } from "./checkoutRoutes"
+import { toTipModel } from "./checkoutTip"
 import {
   type CheckoutProps,
   type CheckoutReturnProps,
-  checkoutErrorMessage,
   companyOptions,
   DEFAULT_CHECKOUT_FIELDS,
   toCheckoutModel,
@@ -131,6 +136,7 @@ async function handleCheckout(
           phoneCode: null,
           refusedField: null,
           marketingEmail: null,
+          tip: null,
         },
       }
     }
@@ -215,6 +221,7 @@ async function handleCheckout(
           : null,
       refusedField: formError?.refusal?.field ?? null,
       marketingEmail,
+      tip: toTipModel(data.cart, info.tipPercents),
     },
   }
 }

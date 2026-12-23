@@ -11,7 +11,7 @@ import {
   Users,
 } from "@openmers/ui/icons"
 import { agentDraftsNavItem } from "./navAgentDrafts"
-import { checkoutFieldsNavItem } from "./navCheckoutFields"
+import { checkoutFieldsNavItem, customerEventsNavItem } from "./navCheckoutFields"
 import { customFieldsNavItem } from "./navCustomFields"
 import { coreSettingsNavItems } from "./navSettings"
 /** Sidebar entry; `permission` hides it when missing (API enforces); `group` titles a run of entries. */
@@ -96,5 +96,6 @@ export const navItems: NavItem[] = [
   ...coreSettingsNavItems,
   agentDraftsNavItem,
   checkoutFieldsNavItem,
+  customerEventsNavItem,
   customFieldsNavItem,
 ]

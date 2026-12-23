@@ -37,6 +37,7 @@ export async function cartView(
       currency: data.cart.currency,
       email: data.cart.email,
       couponCodes: data.cart.couponCodes,
+      tipPercent: data.cart.tip && "percent" in data.cart.tip ? data.cart.tip.percent : null,
       prepared: Boolean(data.cart.draft),
       shippingAddress: data.cart.shippingAddress,
       billingAddress: data.cart.billingAddress,
@@ -66,6 +67,7 @@ export async function cartView(
       shippingOptions: totals.shipping.options.map((o) => ({
         id: o.publicId,
         name: o.name,
+        description: o.description ?? null,
         amount: o.amount,
       })),
       needsShipping: totals.shipping.needsShipping,
@@ -81,7 +83,9 @@ export async function cartView(
         discount: totals.discount,
         shipping: totals.shipping.amount,
         tax: totals.tax,
-        taxAdded: totals.gross - (totals.subtotal - totals.discount + totals.shipping.amount),
+        taxAdded:
+          totals.gross - (totals.subtotal - totals.discount + totals.shipping.amount + totals.tip),
+        tip: totals.tip,
         net: totals.net,
         gross: totals.gross,
       },

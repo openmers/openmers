@@ -4,6 +4,7 @@ import type { ShopClient } from "./api"
 import { readAppFields } from "./checkoutAppFields"
 import { appRefusal, type CheckoutErrorCode, mapError } from "./checkoutErrors"
 import type { PlacedOrder } from "./checkoutRoutes"
+import { readTip } from "./checkoutTip"
 
 // JS-free checkout mutations. `runCheckoutAction` is pure orchestration over the step forms and the
 // shop client, so every step and every reserve outcome is unit-tested without Astro.
@@ -229,6 +230,16 @@ export async function runCheckoutAction(
   const action = field(formData, "action")
   if (action === "address") return setAddress(formData, api, context)
   if (action === "shipping") return setShipping(formData, api, context)
+  if (action === "tip") {
+    const tip = readTip(formData)
+    if (tip === undefined) return fail(context, "tip_invalid")
+    try {
+      await api.cart.setTip({ tip })
+      return { kind: "redirect", location: `${context.checkoutPath}#tip` }
+    } catch (error) {
+      return fail(context, mapError(error, "tip_invalid"))
+    }
+  }
   if (action === "place") return placeOrder(formData, api, context)
   return fail(context, "checkout_failed")
 }

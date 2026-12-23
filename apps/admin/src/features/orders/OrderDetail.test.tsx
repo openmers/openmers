@@ -21,6 +21,7 @@ const order = {
   discountTotal: 500,
   shippingTotal: 1_000,
   paymentFee: 300,
+  tip: 0,
   stockException: false,
   lines: [
     {

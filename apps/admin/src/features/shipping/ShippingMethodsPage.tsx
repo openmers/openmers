@@ -16,6 +16,7 @@ import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { useCursorPages } from "../../lib/useCursorPages"
 import { ShippingMethodChannelsCell, ShippingZoneCell } from "./ShippingCells"
+import { ShippingOptionsCard } from "./ShippingOptionsCard"
 import { calculatorLabel } from "./shippingCalculators"
 import type { ShippingMethodListItem } from "./shippingForm"
 
@@ -65,35 +66,38 @@ export function ShippingMethodsPage() {
   })
 
   return (
-    <DataTable instance={instance} className="rounded-lg bg-card shadow-elevation-card-rest">
-      <DataTableToolbar className="flex-wrap gap-2">
-        <Heading level="h2">Shipping methods</Heading>
-        {can("settings:write") ? (
-          <Button
-            size="small"
-            variant="secondary"
-            className="ml-auto"
-            onClick={() => navigate({ to: "/settings/shipping/new" })}
-          >
-            New shipping method
-          </Button>
-        ) : null}
-      </DataTableToolbar>
-      {query.error ? (
-        <Alert variant="error" className="m-6">
-          {toApiError(query.error).message}
-        </Alert>
-      ) : (
-        <DataTableTable
-          emptyState={{
-            empty: {
-              heading: "No shipping methods",
-              description: "Methods for the active channel appear here.",
-            },
-          }}
-        />
-      )}
-      <DataTablePagination />
-    </DataTable>
+    <div className="flex flex-col gap-3">
+      <DataTable instance={instance} className="rounded-lg bg-card shadow-elevation-card-rest">
+        <DataTableToolbar className="flex-wrap gap-2">
+          <Heading level="h2">Shipping methods</Heading>
+          {can("settings:write") ? (
+            <Button
+              size="small"
+              variant="secondary"
+              className="ml-auto"
+              onClick={() => navigate({ to: "/settings/shipping/new" })}
+            >
+              New shipping method
+            </Button>
+          ) : null}
+        </DataTableToolbar>
+        {query.error ? (
+          <Alert variant="error" className="m-6">
+            {toApiError(query.error).message}
+          </Alert>
+        ) : (
+          <DataTableTable
+            emptyState={{
+              empty: {
+                heading: "No shipping methods",
+                description: "Methods for the active channel appear here.",
+              },
+            }}
+          />
+        )}
+        <DataTablePagination />
+      </DataTable>
+      <ShippingOptionsCard />
+    </div>
   )
 }

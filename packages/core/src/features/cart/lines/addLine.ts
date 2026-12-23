@@ -1,6 +1,13 @@
 import { lineKey } from "../personalization/lineKey"
 import { type CartCtx, CartError } from "../types"
-import { assertQuantity, loadForWrite, upsertLine, validateFor, writeLines } from "./shared"
+import {
+  assertLimit,
+  assertQuantity,
+  loadForWrite,
+  upsertLine,
+  validateFor,
+  writeLines,
+} from "./shared"
 
 export type AddLineInput = {
   cartPublicId: string
@@ -11,6 +18,8 @@ export type AddLineInput = {
   customFields?: Record<string, unknown>
   /** Cart version the caller saw; defaults to the one read. */
   version?: number
+  /** Most pieces of one variant the cart may hold. */
+  max?: number | null
 }
 
 /**
@@ -23,9 +32,10 @@ export async function addLine(
   input: AddLineInput,
 ): Promise<{ version: number; lineKey: string }> {
   assertQuantity(input.quantity)
-  const { cart, variant, sellable, inChannel } = await loadForWrite(ctx, input)
+  const { cart, variant, sellable, inChannel, inCart } = await loadForWrite(ctx, input)
   // Same answer as an unknown variant: another channel's catalog is not revealed.
   if (!sellable || !inChannel) throw new CartError("NOT_FOUND", "variant not found")
+  assertLimit(inCart + input.quantity, input.max)
   const personalization = await validateFor(ctx, cart, variant, input.personalization)
   const key = await lineKey(personalization)
   const stmt = upsertLine(cart, {

@@ -12,6 +12,7 @@ import {
   shippingMethodChangedJob,
   shippingMethodExistsGuard,
   validateCalculator,
+  validateChecker,
 } from "./statements"
 import {
   auditActorOf,
@@ -48,6 +49,7 @@ export async function updateShippingMethod(
     }
     update.name = name
   }
+  if (patch.description !== undefined) update.description = patch.description?.trim() || null
   if (patch.zoneId !== undefined) update.zoneId = await resolveZoneId(p.db, patch.zoneId)
   if (patch.taxCategoryCode !== undefined) {
     update.taxCategoryId = await resolveTaxCategoryId(p.db, patch.taxCategoryCode)
@@ -62,7 +64,11 @@ export async function updateShippingMethod(
   if (patch.checkerCode !== undefined) {
     update.checkerCode = normalizeCheckerCode(patch.checkerCode)
   }
-  if (patch.checkerArgs !== undefined) update.checkerArgs = patch.checkerArgs
+  if (patch.checkerCode !== undefined || patch.checkerArgs !== undefined) {
+    const code = update.checkerCode === undefined ? row.checkerCode : update.checkerCode
+    const args = patch.checkerArgs === undefined ? row.checkerArgs : patch.checkerArgs
+    update.checkerArgs = validateChecker(code, args)
+  }
   if (patch.calculatorCode !== undefined || patch.calculatorArgs !== undefined) {
     const code =
       patch.calculatorCode !== undefined ? patch.calculatorCode.trim() : row.calculatorCode

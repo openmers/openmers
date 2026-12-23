@@ -4,6 +4,7 @@ import { OrderError } from "../types"
 /** `orderNumber` strategy (07-siparis §6). Default: yearly sequence per channel, `2026-000001`. */
 export type OrderNumberFormat = {
   prefix: string
+  suffix?: string
   /** Zero-padded width of the sequence. */
   width: number
   /** `year`: counter restarts every year in the channel time zone; `none`: one counter (period 0). */
@@ -17,8 +18,11 @@ function assertFormat(f: OrderNumberFormat): void {
     throw new OrderError("INVALID_INPUT", "width must be 1..12")
   }
   // `%` would be read as a printf directive by the SQL twin
-  if (!/^[A-Za-z0-9_-]{0,16}$/.test(f.prefix)) {
-    throw new OrderError("INVALID_INPUT", "prefix must be up to 16 [A-Za-z0-9_-] characters")
+  if (![f.prefix, f.suffix ?? ""].every((part) => /^[A-Za-z0-9_-]{0,16}$/.test(part))) {
+    throw new OrderError(
+      "INVALID_INPUT",
+      "prefix and suffix must be up to 16 [A-Za-z0-9_-] characters",
+    )
   }
 }
 
@@ -40,7 +44,7 @@ export function orderNumber(
 ): string {
   assertFormat(f)
   const head = period > 0 ? `${period}-` : ""
-  return `${f.prefix}${head}${String(seq).padStart(f.width, "0")}`
+  return `${f.prefix}${head}${String(seq).padStart(f.width, "0")}${f.suffix ?? ""}`
 }
 
 /** SQL twin of `orderNumber`: the sequence is only known inside the settlement `atomic()`. */
@@ -51,5 +55,5 @@ export function orderNumberSql(
 ): SQL {
   assertFormat(f)
   const head = period > 0 ? `${period}-` : ""
-  return sql`${f.prefix + head} || printf(${`%0${f.width}d`}, ${seq})`
+  return sql`${f.prefix + head} || printf(${`%0${f.width}d`}, ${seq}) || ${f.suffix ?? ""}`
 }

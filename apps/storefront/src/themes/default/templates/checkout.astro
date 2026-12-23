@@ -16,6 +16,7 @@ import CheckoutPhoneCode from "./checkoutPhoneCode.astro"
 import CheckoutSaved from "./checkoutSaved.astro"
 import CheckoutShipping from "./checkoutShipping.astro"
 import CheckoutStoreCredit from "./checkoutStoreCredit.astro"
+import CheckoutTip from "./checkoutTip.astro"
 
 type Props = CheckoutProps
 const {
@@ -52,6 +53,7 @@ const agreementLinks = legalLinks.filter(
   canonicalPath={canonicalPath}
   description={description}
   robots="noindex"
+  event={checkout?.event}
 >
   <h1 class="text-3xl font-semibold mb-6">{t("Checkout")}</h1>
   {
@@ -97,6 +99,7 @@ const agreementLinks = legalLinks.filter(
             />
           )}
           <CheckoutShipping checkoutPath={checkoutPath} options={checkout.shippingOptions} step={step} />
+          {step === "payment" && Astro.props.tip && <CheckoutTip checkoutPath={checkoutPath} tip={Astro.props.tip} />}
           <section id="payment" class="rounded-lg border border-border p-4">
             <h2 class="txt-compact-large-plus mb-4">{t("Payment")}</h2>
             {
@@ -173,6 +176,12 @@ const agreementLinks = legalLinks.filter(
               <div class="flex justify-between">
                 <dt class="text-muted-foreground">{t("Tax")}</dt>
                 <dd>{checkout.summary.totals.taxAddedText}</dd>
+              </div>
+            )}
+            {checkout.summary.totals.tipText && (
+              <div class="flex justify-between">
+                <dt class="text-muted-foreground">{t("Tip")}</dt>
+                <dd>{checkout.summary.totals.tipText}</dd>
               </div>
             )}
             <div class="hidden justify-between" data-checkout-credit-row>

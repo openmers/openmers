@@ -3,7 +3,7 @@ import { promoteLines } from "./steps/applyPromotions"
 import { applyTax } from "./steps/applyTax"
 import { priceLines } from "./steps/priceLines"
 import { shipCart, toAddress } from "./steps/quoteShipping"
-import { sumTotals } from "./steps/sumTotals"
+import { sumTotals, tipOf } from "./steps/sumTotals"
 import type { CalcConfig, CartTotals } from "./types"
 
 /**
@@ -44,6 +44,7 @@ export function calculate(data: CartData, config: CalcConfig): CartTotals {
   }
   const address = toAddress(data.cart.shippingAddress)
   const taxed = applyTax(config, address, lines, promo.lineDiscounts, shipping, taxCategory)
+  const tip = tipOf(data.cart.tip, taxed.lines, data.cart.currency)
   return {
     currency: data.cart.currency,
     lines: taxed.lines,
@@ -51,6 +52,6 @@ export function calculate(data: CartData, config: CalcConfig): CartTotals {
     promotions: promo.results,
     adjustments: promo.adjustments,
     shipping: taxed.shipping,
-    ...sumTotals(taxed.lines, taxed.shipping),
+    ...sumTotals(taxed.lines, taxed.shipping, tip),
   }
 }

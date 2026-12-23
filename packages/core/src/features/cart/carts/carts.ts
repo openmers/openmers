@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm"
 import { affected, type Platform, sqlStatement } from "../../../platform"
 import { newPublicId } from "../../ids"
-import type { CartAddress } from "../queries/cartData"
+import type { CartAddress, CartTip } from "../queries/cartData"
 import { type CartCtx, CartError } from "../types"
 
 /** Abandoned carts expire after this (the cleanup job reads `carts_expires_idx`). */
@@ -120,6 +120,7 @@ export type CartPatch = {
   shippingAddress?: CartAddress | null
   billingAddress?: CartAddress | null
   email?: string | null
+  tip?: CartTip | null
 }
 
 const json = (v: unknown) => (v === null ? null : JSON.stringify(v))
@@ -146,6 +147,7 @@ export async function updateCart(
     patch.shippingMethodId !== undefined && sql`"shipping_method_id" = ${patch.shippingMethodId}`,
     patch.shippingAddress !== undefined && sql`"shipping_address" = ${json(patch.shippingAddress)}`,
     patch.billingAddress !== undefined && sql`"billing_address" = ${json(patch.billingAddress)}`,
+    patch.tip !== undefined && sql`"tip" = ${json(patch.tip)}`,
     patch.email !== undefined && sql`"email" = ${patch.email}`,
   ].filter((s) => s !== false)
   const result = await ctx.platform.atomic([

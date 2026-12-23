@@ -7,8 +7,10 @@ import { marketCookie, marketSwitchHref, pageMarket } from "../../lib/market"
 import { type Alternate, buildPath } from "../../lib/routes"
 import { searchPath } from "../../lib/searchPage"
 import { loadShell } from "../../lib/shell"
+import type { ShopEvent } from "../../lib/shopEvents"
 import { siteOrigin } from "../../lib/siteOrigin"
 import { themeVarsStyle as buildThemeVarsStyle } from "../../lib/themeVarsStyle"
+import CustomerEvents from "./components/CustomerEvents.astro"
 import MenuNav from "./components/MenuNav.astro"
 
 type Props = {
@@ -30,6 +32,8 @@ type Props = {
   siteName?: string | null
   /** Root-relative RSS feed path, advertised with `<link rel="alternate">`. */
   feedPath?: string
+  /** What this page tells the shop's pixels, besides being seen. */
+  event?: ShopEvent | null
 }
 const pickEnabled =
   Astro.url.searchParams.get("om_pick") === "1" &&
@@ -47,6 +51,7 @@ const {
   image,
   siteName: siteNameProp,
   feedPath,
+  event = null,
 } = Astro.props
 const { t } = Astro.locals
 
@@ -218,6 +223,9 @@ const others = languages
           )}
         </div>
       </footer>
+    )}
+    {(info?.customerEvents?.pixels.length ?? 0) > 0 && !pickEnabled && (
+      <CustomerEvents events={info.customerEvents} event={event} privacyHref={legalLinks.find(({ role }) => role === "privacy")?.href ?? null} />
     )}
     {
       pickEnabled && (

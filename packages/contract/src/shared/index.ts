@@ -11,6 +11,13 @@ export {
   checkoutFieldsSchema,
   defaultCheckoutFields,
 } from "./checkoutFields"
+export { type CheckoutOptions, checkoutOptionsSchema } from "./checkoutOptions"
+export {
+  type CustomerEvents,
+  customerEventsSchema,
+  type Pixel,
+  pixelSchema,
+} from "./customerEvents"
 export {
   type ErrorCode,
   type ErrorResult,

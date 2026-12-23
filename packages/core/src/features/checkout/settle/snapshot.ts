@@ -24,7 +24,15 @@ export type SettleSnapshot = {
   shipping: Omit<ShippingTotals, "options">
   promotions: PromotionResult[]
   adjustments: Adjustment[]
-  totals: { subtotal: number; discount: number; net: number; tax: number; gross: number }
+  totals: {
+    subtotal: number
+    discount: number
+    net: number
+    tax: number
+    /** Absent without one. */
+    tip?: number
+    gross: number
+  }
   addresses: {
     shipping: Record<string, unknown> | null
     billing: Record<string, unknown> | null
