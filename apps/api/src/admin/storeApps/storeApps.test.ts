@@ -1,3 +1,4 @@
+import { parseManifest, rightsFor } from "@openmers/core"
 import { afterAll, afterEach, describe, expect, it } from "vitest"
 import { addAdmin, closeAll, harness } from "../agent/__testing__/harness"
 import { testCodeRunner } from "./__testing__/codeRunner"
@@ -152,6 +153,15 @@ describe("admin.storeApps", () => {
     sqlite.write.prepare("UPDATE admin_role_assignments SET channel_id = NULL").run()
     expect((await call("storeApps/drafts/review", { id })).status).toBe(200)
     expect((await call("storeApps/drafts/apply", { id, revision })).status).toBe(403)
+  })
+
+  it("counts giving store credit as a right over customers", () => {
+    const rights = (buyers: object) =>
+      rightsFor(
+        parseManifest(JSON.stringify({ name: "A", permissions: ["orders:read"], buyers }), []),
+      )
+    expect(rights({ mail: true })).toEqual(["orders:read"])
+    expect(rights({ credit: { dailyMax: 100 } })).toEqual(["orders:read", "customers:write"])
   })
 
   it("hands the agent what a browser saw, only for the files the draft has now", async () => {

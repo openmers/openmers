@@ -16,6 +16,7 @@ import {
   rebaseDraft,
   reportSeen,
   reviewDraft,
+  rightsFor,
   type StoreAppCode,
   type StoreAppCtx,
   StoreAppError,
@@ -91,7 +92,7 @@ async function openApp(
     return loadDraftCode(rpc.platform, target.draft)
   }
   const app = await loadLiveCode(rpc.platform, target.key)
-  const missing = app.manifest.permissions.filter((p) => !rpc.admin?.permissions.has(p))
+  const missing = rightsFor(app.manifest).filter((p) => !rpc.admin?.permissions.has(p))
   if (missing.length > 0) {
     throw new RpcError("FORBIDDEN", { message: `this app needs ${missing.join(", ")}` })
   }
@@ -190,7 +191,7 @@ export const storeAppsRoutes = new Hono<RpcEnv>()
     const [problem] = await problemsOf(ctx.platform, reviewed)
     if (problem) throw new StoreAppError("INVALID_INPUT", problem)
     // nobody hands an app a right they do not have themselves
-    assertGlobalAppsWrite(c.var.rpc, reviewed.manifest?.permissions)
+    assertGlobalAppsWrite(c.var.rpc, reviewed.manifest ? rightsFor(reviewed.manifest) : [])
     return c.json(await applyDraft(ctx, { publicId: id, revision, passOnFailure }), 200)
   })
   .post("/drafts/discard", discard.guard, discard.input, async (c) => {

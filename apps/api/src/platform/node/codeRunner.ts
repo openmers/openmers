@@ -21,6 +21,8 @@ export type NodeCodeRunnerOptions = {
 type Host = { child: ChildProcess; ready: Promise<void>; gone: Promise<void> }
 
 const START_MS = 10_000
+/** A process that is not stuck in a loop answers well within this. */
+const ANSWER_MS = 500
 
 function command(opts: NodeCodeRunnerOptions, dir: string): [string, string[]] {
   const serve = ["serve", "config.capnp", "--experimental"]
@@ -66,12 +68,14 @@ function post(socketPath: string, method: string, body = ""): Promise<string> {
   })
 }
 
-/** Runs loaded code in one `workerd` process, started on first use. A run over its time ends the process. */
+/** Runs loaded code in one `workerd` process, started on first use. Code that keeps it busy past its time ends it. */
 export function nodeCodeRunner(opts: NodeCodeRunnerOptions): CodeRunner & { close(): void } {
   const runs = new Map<string, CodeRun>()
   const dir = mkdtempSync(join(tmpdir(), "openmers-code-"))
   let store: Server | undefined
   let host: Host | undefined
+  /** While it is unclear whether the process is stuck, new runs wait. */
+  let checking = Promise.resolve()
   writeFileSync(join(dir, "config.capnp"), CODE_HOST_CONFIG)
   writeFileSync(join(dir, "host.js"), CODE_HOST_SOURCE)
 
@@ -129,6 +133,16 @@ export function nodeCodeRunner(opts: NodeCodeRunnerOptions): CodeRunner & { clos
     target.child.kill("SIGKILL")
   }
 
+  /**
+   * All runs share the process, so ending it fails the others too, a checkout rule among them. Code that
+   * only waits is left behind: its run is over, so the shop answers it nothing more.
+   */
+  async function stopIfBusy(target: Host): Promise<void> {
+    const wait = new Promise<string>((resolve) => setTimeout(resolve, ANSWER_MS, ""))
+    const up = await Promise.race([post(join(dir, "in.sock"), "GET").catch(() => ""), wait])
+    if (up !== "ready") stop(target)
+  }
+
   return {
     async run(run) {
       const code = loadedCode(run)
@@ -137,13 +151,14 @@ export function nodeCodeRunner(opts: NodeCodeRunnerOptions): CodeRunner & { clos
       let timer: ReturnType<typeof setTimeout> | undefined
       try {
         await listen()
+        await checking
         host ??= start()
         const used = host
         await used.ready
         runs.set(id, run)
         const late = new Promise<CodeResult>((resolve) => {
           timer = setTimeout(() => {
-            stop(used)
+            checking = stopIfBusy(used)
             resolve(stopped("TIMEOUT", `stopped after ${timeoutMs} ms`))
           }, timeoutMs)
         })

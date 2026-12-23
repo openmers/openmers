@@ -59,23 +59,6 @@ const said = (value: unknown, isError = false) => ({
 const answer = (result: ToolResult) => said(result.content, !result.ok)
 const refuse = (code: string, message: string) => said({ error: { code, message } }, true)
 
-/** What people call the record a call is about, read with the key's own rights: an id alone says nothing on a card. */
-async function subjectOf(
-  context: ApiContext,
-  tools: AgentTool[],
-  name: string,
-  input: unknown,
-): Promise<string | null> {
-  const reader = `${name.slice(0, name.lastIndexOf("_"))}_get`
-  const { id, publicId } = (input ?? {}) as { id?: unknown; publicId?: unknown }
-  if (id === undefined && publicId === undefined) return null
-  const found = await runTool(tools, rpcInvoker(context), reader, JSON.stringify({ id, publicId }))
-  if (!found.ok) return null
-  const { data } = JSON.parse(found.content)
-  const label = data?.name ?? data?.title ?? data?.number ?? data?.translations?.[0]?.name
-  return typeof label === "string" ? label.slice(0, 120) : null
-}
-
 /** Runs one call under the key's own permissions; `null` = the key has no such tool. */
 export async function callTool(context: ApiContext, key: Key, name: string, input: unknown) {
   const who = { name: key.name, adminId: key.apiKey.createdByAdminId }
@@ -99,8 +82,7 @@ export async function callTool(context: ApiContext, key: Key, name: string, inpu
   if (!context.agent) {
     return refuse("FORBIDDEN", "a person has to do this in the admin; this shop has no agent chat")
   }
-  const subject = await subjectOf(context, tools, name, input)
-  const { approvalId, page } = await askApproval(context, who, { name, args, risk, subject })
+  const { approvalId, page } = await askApproval(context, who, { name, args, risk })
   const message = `Not done yet. The admin who made this API key has to approve it at ${page}.`
   return said({ data: { status: "pending_approval", approvalId, message } })
 }

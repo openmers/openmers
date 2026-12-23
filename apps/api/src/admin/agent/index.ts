@@ -34,6 +34,7 @@ import { auditActorOf } from "../auditActor"
 import { approve } from "./approve"
 import { listDrafts, listRecoverableDrafts, publishDrafts, recoverDraft } from "./drafts"
 import { streamEvents } from "./events"
+import { subjectOf } from "./subject"
 import { adminId, invokerFor, ownSession, sessionToolList, startLoop } from "./support"
 
 const agent = contract.admin.agent
@@ -102,7 +103,15 @@ export const agentRoutes = new Hono<RpcEnv>()
       listAgentMessages(context.platform, session.id),
       listAgentToolCalls(context.platform, session.id),
     ])
-    return c.json({ session: sessionView(session), ...transcriptView(messages, calls) }, 200)
+    const view = transcriptView(messages, calls)
+    const toolCalls = await Promise.all(
+      view.toolCalls.map(async (call) =>
+        call.status === "pending_approval"
+          ? { ...call, ...(await subjectOf(context, call)) }
+          : call,
+      ),
+    )
+    return c.json({ session: sessionView(session), ...view, toolCalls }, 200)
   })
   .post("/send", send.guard, send.input, async (c) => {
     const context = c.var.rpc

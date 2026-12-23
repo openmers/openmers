@@ -1,4 +1,4 @@
-import { Badge, Button, Text } from "@openmers/ui"
+import { Badge, Button, formatMoney, Text } from "@openmers/ui"
 import { Check, X } from "@openmers/ui/icons"
 
 type Risk = "read" | "write" | "destructive" | "money" | "external"
@@ -11,6 +11,9 @@ export type ApprovalCall = {
   status: string
   risk?: Risk
   parsedInput?: Record<string, unknown> | null
+  /** What people call the record: a product name, an order number. */
+  subject?: string | null
+  currency?: string | null
 }
 
 const riskColor = { destructive: "red", money: "orange", external: "purple" } as const
@@ -74,7 +77,7 @@ export function ApprovalCard({
   const risk = call.risk ?? "destructive"
   const note = Object.hasOwn(NOTES, call.name) ? NOTES[call.name] : undefined
   const amount = input.amount
-  const currency = typeof input.currency === "string" ? input.currency : null
+  const currency = typeof input.currency === "string" ? input.currency : call.currency
   const referenceKey = [...REFERENCE_KEYS].find((key) => input[key] !== undefined)
   const rest = Object.entries(input).filter(
     ([key]) => key !== "amount" && key !== "currency" && key !== referenceKey,
@@ -90,6 +93,7 @@ export function ApprovalCard({
           {risk}
         </Badge>
       </div>
+      {call.subject ? <Text weight="plus">{call.subject}</Text> : null}
       <div className="flex flex-col gap-1">
         {amount !== undefined && (
           <div className="flex items-baseline gap-2">
@@ -97,7 +101,9 @@ export function ApprovalCard({
               Amount
             </Text>
             <Text size="small" weight="plus">
-              {currency ? `${fieldValue(amount)} ${currency}` : fieldValue(amount)}
+              {currency && typeof amount === "number"
+                ? formatMoney(amount, currency)
+                : fieldValue(amount)}
             </Text>
           </div>
         )}

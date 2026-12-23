@@ -1,3 +1,4 @@
+import { appPagePath } from "./appPagePath"
 import { buildPath, type Section } from "./routes"
 
 // Sitemap XML builders. Pure functions; the Astro endpoints fetch pages and pass plain data.
@@ -121,12 +122,13 @@ export function itemUrls(input: {
   }))
 }
 
-/** Home, product list and blog of one language, for pages chunk 1. */
+/** Home, product list, blog and the pages of the shop's own apps in one language, for pages chunk 1. */
 export function pageExtras(input: {
   lang: string
   origin: string
   defaultLang: string
   langs: readonly string[]
+  apps: readonly { key: string; pages: readonly { path: string }[] }[]
 }): SitemapUrl[] {
   const home = (lang: string) => `${input.origin}${buildPath({ lang }, input.defaultLang)}`
   const blog = (lang: string) =>
@@ -140,5 +142,13 @@ export function pageExtras(input: {
     { loc: home(input.lang), alternates: homeAlternates },
     { loc: products(input.lang), alternates: productAlternates },
     { loc: blog(input.lang), alternates: blogAlternates },
+    ...input.apps.flatMap(({ key, pages }) =>
+      pages.map(({ path }) => {
+        const page = (lang: string) =>
+          `${input.origin}${appPagePath(lang, input.defaultLang, key, path)}`
+        const alternates = input.langs.map((lang) => ({ lang, href: page(lang) }))
+        return { loc: page(input.lang), alternates }
+      }),
+    ),
   ]
 }

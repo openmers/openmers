@@ -3,6 +3,8 @@ import { z } from "zod"
 import type { NotificationTypeDefinition } from "./registry"
 
 const dataSchema = z.object({
+  /** The app that wrote it, for its daily limit. */
+  app: z.string().optional(),
   customerName: z.string(),
   subject: z.string(),
   paragraphs: z.array(z.object({ text: z.string() })),

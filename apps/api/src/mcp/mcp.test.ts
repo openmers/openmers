@@ -147,7 +147,7 @@ describe("risky calls from an outside agent", () => {
     const decide = async (decision: "approve" | "reject") => {
       const view = await settle(h.call, parked.approvalId)
       expect(view.session.title).toBe("Laptop: products_delete")
-      expect(JSON.stringify(view)).toContain('products_delete on \\"Mug\\"')
+      expect(view.toolCalls[0].subject).toBe("Mug")
       const { callId } = view.toolCalls[0]
       return h.call("agent/approve", { sessionId: parked.approvalId, callId, decision })
     }

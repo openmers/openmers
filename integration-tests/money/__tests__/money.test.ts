@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 import { createOutside, type Outside } from "../support/outside"
 import { type RunningShop, startNode, startWorker } from "../support/servers"
-import { openShop } from "../support/shop"
+import { type Json, openShop } from "../support/shop"
 
 describe.each([
   ["Node + SQLite", startNode],
@@ -123,5 +123,30 @@ describe.each([
     const { order } = await buyer.back(json.reservation)
     expect((await shop.order(order.id)).payments).toHaveLength(1)
     expect(await shop.stockOf(variant)).toMatchObject({ reserved: 1, available: 1 })
+  })
+
+  it("6. an outside agent reads the shop with its key and cannot refund by itself", async () => {
+    const permissions = ["orders:read", "orders:write"]
+    const { key } = await shop.admin.must("admin/apiKeys/create", { name: "Agent", permissions })
+    const call = async (name: string, args: object = {}) => {
+      const res = await fetch(`${running.url}/api/mcp`, {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 1,
+          method: "tools/call",
+          params: { name, arguments: args },
+        }),
+      })
+      const { result } = (await res.json()) as Json
+      return { refused: result.isError, ...JSON.parse(result.content[0].text) }
+    }
+    const { data } = await call("orders_list")
+    expect(data.items.length).toBeGreaterThan(0)
+    const [payment] = (await shop.order(data.items[0].id)).payments
+    const refund = { id: payment.id, amount: 100, idempotencyKey: "agent-refund" }
+    expect(await call("payments_refund", refund)).toMatchObject({ refused: true })
+    expect((await shop.order(data.items[0].id)).payments[0].refunded).toBe(payment.refunded)
   })
 })

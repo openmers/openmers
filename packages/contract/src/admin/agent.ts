@@ -46,6 +46,9 @@ const toolCallSchema = z.object({
   risk: toolRiskSchema.optional(),
   /** Parsed form of `input`, set only for pending calls so the card can render the fields. */
   parsedInput: z.record(z.string(), z.unknown()).nullable().optional(),
+  /** Pending calls only: what people call the record it is about, and the currency of its amounts. */
+  subject: z.string().nullable().optional(),
+  currency: z.string().nullable().optional(),
 })
 
 export const agentEventSchema = z.discriminatedUnion("type", [

@@ -34,6 +34,21 @@ for (const sandbox of ["none", "bwrap"] as const) {
       expect(await runner.run(code("return 1"))).toMatchObject({ ok: true, output: 1 })
     })
 
+    it("keeps other runs going when one waits too long", async () => {
+      const slow = {
+        ...code("await new Promise((r) => setTimeout(r, 60_000))"),
+        app: "slow",
+        timeoutMs: 300,
+      }
+      const wait = "await new Promise((r) => setTimeout(r, 1500)); return 1"
+      const [late, other] = await Promise.all([
+        runner.run(slow),
+        runner.run({ ...code(wait), app: "other" }),
+      ])
+      expect(late).toMatchObject({ ok: false, error: "TIMEOUT" })
+      expect(other).toMatchObject({ ok: true, output: 1 })
+    })
+
     it("survives code that eats memory", async () => {
       const eats = "const all = []; while (true) all.push(new Array(1e5).fill(Math.random()))"
       expect((await runner.run(code(eats))).ok).toBe(false)

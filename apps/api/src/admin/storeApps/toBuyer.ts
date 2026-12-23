@@ -101,7 +101,6 @@ export async function toBuyer(
   }
   if (!app.manifest.buyers.mail) throw new Error('app.json needs "buyers": { "mail": true }')
   const mail = input(mailSchema)
-  // shortcut: no daily limit per app; add one when an app floods its buyers.
   const read = await queueAppMessage(
     platform,
     {

@@ -86,6 +86,11 @@ const manifestSchema = z.strictObject({
 
 export type StoreAppManifest = z.infer<typeof manifestSchema>
 
+/** What a person must hold to apply the app or use its page; giving store credit counts as changing customers. */
+export const rightsFor = ({ permissions, buyers }: StoreAppManifest): string[] => [
+  ...new Set([...permissions, ...(buyers.credit ? ["customers:write"] : [])]),
+]
+
 /** Reads `app.json`; the message names the place, so an agent can repair its own mistake. */
 export function parseManifest(text: string, files: readonly string[]): StoreAppManifest {
   let json: unknown

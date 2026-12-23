@@ -24,7 +24,7 @@ export type Asking = { name: string; adminId: number }
 export async function askApproval(
   context: ApiContext,
   who: Asking,
-  call: { name: string; args: string; risk: AgentRisk; subject: string | null },
+  call: { name: string; args: string; risk: AgentRisk },
 ): Promise<{ approvalId: string; page: string }> {
   const p = context.platform
   const now = Date.now()
@@ -44,7 +44,7 @@ export async function askApproval(
   const held = { sessionId: session.id, token: crypto.randomUUID() }
   await lockAgentSession(p, { id: session.id, token: held.token }, now)
   const callId = `${PREFIX}${crypto.randomUUID()}`
-  const text = `The outside agent using the API key "${who.name}" asks to run ${call.name}${call.subject ? ` on "${call.subject}"` : ""}.`
+  const text = `The outside agent using the API key "${who.name}" asks to run ${call.name}.`
   await appendAgentMessage(p, held, { role: "user", content: { role: "user", content: text } }, now)
   const asked = {
     role: "assistant",

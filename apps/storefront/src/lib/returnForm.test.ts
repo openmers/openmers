@@ -9,6 +9,7 @@ function line(overrides: Partial<OrderLineModel>): OrderLineModel {
     sku: null,
     quantity: 1,
     personalization: [],
+    contents: [],
     returnableQuantity: 0,
     unitText: "€10.00",
     totalText: "€10.00",

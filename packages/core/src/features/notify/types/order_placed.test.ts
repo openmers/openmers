@@ -11,6 +11,16 @@ const source = {
   lines: [],
 }
 
+it("lists what a set holds, for the whole line", () => {
+  const set = { name: "Gift set", quantity: 2, unitPriceGross: 500 }
+  const setParts = [{ name: "Coffee", quantity: 3 }]
+  const data = buildOrderPlacedData({ ...source, lines: [{ ...set, setParts }] }, "en")
+  const html = renderTemplate(orderPlacedType.defaultTemplates.en.html, data, "html")
+  const text = renderTemplate(orderPlacedType.defaultTemplates.tr.text, data, "text")
+  expect(html).toContain("<small>6 &times; Coffee</small>")
+  expect(text).toContain("\n  6 x Coffee\n")
+})
+
 describe("order_placed payment terms", () => {
   it("prints the company payment terms in html and text when set", () => {
     const data = buildOrderPlacedData({ ...source, paymentTermsDays: 30 }, "en")
@@ -81,7 +91,9 @@ describe("order_placed totals", () => {
       subtotal: "$40.00",
       shipping: "$5.00",
       total: "$45.00",
-      lines: [{ name: "Old item", quantity: 1, total: "$40.00", personalization: [] }],
+      lines: [
+        { name: "Old item", quantity: 1, total: "$40.00", personalization: [], contents: [] },
+      ],
     }
     const html = renderTemplate(orderPlacedType.defaultTemplates.en.html, oldSnapshot, "html")
     const text = renderTemplate(orderPlacedType.defaultTemplates.en.text, oldSnapshot, "text")

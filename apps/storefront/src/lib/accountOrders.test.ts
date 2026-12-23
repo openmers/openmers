@@ -46,7 +46,7 @@ function orderView() {
         unitPriceNet: 2000,
         unitPriceGross: 2500,
         personalization: null,
-        contents: [],
+        contents: [{ sku: "C-1", name: "Cup", quantity: 3 }],
         images: {},
       },
     ],
@@ -133,6 +133,7 @@ describe("detail model", () => {
     expect(formatOrderDate(PLACED_AT, "xx")).toMatch(/2024/)
     expect(model.lines[0]?.totalText).toContain("50")
     expect(model.lines[0]?.returnableQuantity).toBe(1)
+    expect(model.lines[0]?.contents).toEqual(["6 × Cup"])
     expect(model.totals.totalText).toContain("50")
     expect(model.payments[0]?.amountText).toContain("50")
     expect(model.fulfillments[0]?.carrier).toBe("DHL")

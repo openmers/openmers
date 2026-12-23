@@ -22,6 +22,7 @@ export {
   APP_PERMISSIONS,
   MANIFEST_FILE,
   parseManifest,
+  rightsFor,
   STORE_APP_EVENTS,
   type StoreAppManifest,
 } from "./manifest"

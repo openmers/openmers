@@ -20,6 +20,14 @@ const call = {
 }
 
 describe("approval card", () => {
+  it("names the record and shows the amount in its currency", () => {
+    const parsedInput = { id: "pay_1", amount: 5000 }
+    const named = { ...call, parsedInput, subject: "2026-000005", currency: "TRY" }
+    render(<ApprovalCard call={named} onApprove={vi.fn()} onReject={vi.fn()} />)
+    expect(screen.getByText("2026-000005")).toBeInTheDocument()
+    expect(screen.getByText(/50\.00/)).toBeInTheDocument()
+  })
+
   it("renders the input fields and reports approve or reject", async () => {
     const onApprove = vi.fn()
     const onReject = vi.fn()
@@ -28,7 +36,7 @@ describe("approval card", () => {
 
     expect(screen.getByText("payments_refund")).toBeInTheDocument()
     expect(screen.getByText("money")).toBeInTheDocument()
-    expect(screen.getByText("600 USD")).toBeInTheDocument()
+    expect(screen.getByText("$6.00")).toBeInTheDocument()
     expect(screen.getByText("pay_1")).toBeInTheDocument()
     expect(screen.getByText("refund-key-1")).toBeInTheDocument()
     expect(screen.getByText("This cannot be undone.")).toBeInTheDocument()

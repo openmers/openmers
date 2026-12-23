@@ -1,12 +1,7 @@
 import type { AstroGlobal } from "astro"
 import { getChannelInfo } from "./api"
+import { appPagePath } from "./appPagePath"
 import { siteOrigin } from "./siteOrigin"
-
-/** `/apps/<app>[/<path>]`, with a language prefix for all but the shop's own language. */
-export function appPagePath(lang: string, defaultLang: string, key: string, path: string): string {
-  const prefix = lang.toLowerCase() === defaultLang.toLowerCase() ? "" : `/${lang}`
-  return `${prefix}/apps/${key}${path ? `/${path}` : ""}`
-}
 
 /** A page one of the shop's own apps adds; `null` when no live app has it. */
 export async function loadAppPage(astro: Pick<AstroGlobal, "params" | "url" | "request">) {

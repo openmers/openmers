@@ -1,5 +1,5 @@
-import { customers } from "@openmers/db"
-import { eq } from "drizzle-orm"
+import { customers, outbox } from "@openmers/db"
+import { and, eq, gt, inArray, sql } from "drizzle-orm"
 import type { Platform } from "../../../platform"
 import { type NotificationLang, toNotificationLang } from "../types"
 import { resolveChannel } from "./message"
@@ -48,17 +48,41 @@ async function recipient(p: Pick<Platform, "db">, message: AppMessage) {
   }
 }
 
+/** What one app may send within 24 hours; a loop gone wrong stops here instead of at every buyer. */
+export const APP_MAILS_A_DAY = 1000
+const DAY_MS = 86_400_000
+
+async function sentToday(p: Pick<Platform, "db">, app: string, now: number): Promise<number> {
+  const [row] = await p.db
+    .select({ sent: sql<number>`count(*)` })
+    .from(outbox)
+    .where(
+      and(
+        // every state, so the index on state and time serves it
+        inArray(outbox.status, ["pending", "sending", "sent", "failed", "dead"]),
+        gt(outbox.createdAt, now - DAY_MS),
+        eq(outbox.kind, "notify"),
+        sql`json_extract(${outbox.payload}, '$.type') = 'app_message'`,
+        sql`json_extract(${outbox.payload}, '$.data.app') = ${app}`,
+      ),
+    )
+  return Number(row?.sent ?? 0)
+}
+
 /** Queues one e-mail to a buyer. `null` when there is nobody to write to; else what they will read. */
 export async function queueAppMessage(
   p: Pick<Platform, "db" | "atomic">,
   message: AppMessage,
-  options: { now: number; dryRun?: boolean },
+  options: { now: number; dryRun?: boolean; dailyMax?: number },
 ): Promise<{ subject: string; body: string } | null> {
   const to = await recipient(p, message)
   if (!to) return null
   const lang = toNotificationLang(to.lang)
   const { subject, body } = message.text(lang)
   if (options.dryRun) return { subject, body }
+  if ((await sentToday(p, message.app, options.now)) >= (options.dailyMax ?? APP_MAILS_A_DAY)) {
+    throw new Error(`${message.app} reached its limit of e-mails in 24 hours`)
+  }
   const statements = await buildNotifyStatements(p, {
     now: options.now,
     sourcePublicId: `app:${message.app}:${message.key}`,
@@ -67,6 +91,7 @@ export async function queueAppMessage(
     lang,
     recipient: to.customer.email,
     data: {
+      app: message.app,
       customerName: customerName(to.customer),
       subject,
       paragraphs: body

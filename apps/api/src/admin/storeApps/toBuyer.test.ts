@@ -2,6 +2,7 @@ import {
   createNotifyHandlers,
   type EmailMessage,
   parseManifest,
+  queueAppMessage,
   runOutboxOnce,
   type StoreAppCode,
 } from "@openmers/core"
@@ -133,4 +134,19 @@ it("gives store credit once for a key, within the reviewed daily limit", async (
   // the limit is per app
   await say("credit.give", more, { ...rights, key: "birthday" })
   expect(h.one("SELECT sum(amount) FROM store_credit_entries")).toBe(1100)
+})
+
+it("stops an app that has sent its e-mails for the day, but not the others", async () => {
+  const { h, order } = await setup()
+  const send = (app: string, key: string, at = NOW) =>
+    queueAppMessage(
+      h.platform,
+      { app, key, to: { order }, channelId: 1, text: () => ({ subject: "Hi", body: "There" }) },
+      { now: at, dailyMax: 1 },
+    )
+  await send("licences", "1")
+  await expect(send("licences", "2")).rejects.toThrow("limit of e-mails")
+  await send("pickup", "1")
+  await send("licences", "2", NOW + 86_400_001)
+  expect(h.one("SELECT count(*) FROM outbox WHERE payload LIKE '%app_message%'")).toBe(3)
 })

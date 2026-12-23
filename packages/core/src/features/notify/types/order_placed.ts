@@ -27,6 +27,8 @@ export const orderPlacedDataSchema = z.object({
       quantity: z.number().int().nonnegative(),
       total: z.string(),
       personalization: z.array(z.object({ label: z.string(), value: z.string() })).default([]),
+      /** Pieces of a set, for the whole line. */
+      contents: z.array(z.object({ name: z.string(), quantity: z.number() })).default([]),
     }),
   ),
   /** Name of the payment method the buyer chose. */
@@ -58,6 +60,8 @@ export type OrderPlacedSource = {
     quantity: number
     unitPriceGross: number
     personalization?: Record<string, unknown> | null
+    /** What one piece of a set holds. */
+    setParts?: readonly { name: string; quantity: number }[] | null
   }[]
 }
 
@@ -97,6 +101,10 @@ export function buildOrderPlacedData(
       quantity: line.quantity,
       total: money(lineGross[index] ?? 0),
       personalization: personalizationRows(line.personalization),
+      contents: (line.setParts ?? []).map(({ name, quantity }) => ({
+        name,
+        quantity: quantity * line.quantity,
+      })),
     })),
   }
 }
@@ -139,6 +147,7 @@ export const orderPlacedSample: OrderPlacedData = {
       quantity: 1,
       total: "$40.00",
       personalization: [{ label: "engraving", value: "Ada" }],
+      contents: [],
     },
   ],
   paymentMethod: "Credit card",

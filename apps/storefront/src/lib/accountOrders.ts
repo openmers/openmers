@@ -95,6 +95,8 @@ export type OrderLineModel = {
   sku: string | null
   quantity: number
   personalization: PersonalizationLine[]
+  /** What a set holds, for the whole line: `2 × Coffee`. */
+  contents: string[]
   /** Units the return form may offer; zero means the line cannot be returned. */
   returnableQuantity: number
   unitText: string
@@ -196,6 +198,7 @@ export function toOrderDetailModel(
       sku: line.sku,
       quantity: line.quantity,
       personalization: personalizationLines(line.personalization, line.images),
+      contents: line.contents.map((part) => `${part.quantity * line.quantity} × ${part.name}`),
       returnableQuantity: line.returnableQuantity,
       unitText: money(line.unitPriceGross),
       totalText: money(line.unitPriceGross * line.quantity),

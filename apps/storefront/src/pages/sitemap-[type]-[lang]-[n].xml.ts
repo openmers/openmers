@@ -55,6 +55,7 @@ export const GET: APIRoute = async ({ params, request }) => {
         origin: siteOrigin(request),
         defaultLang: info.defaultLang,
         langs: info.langs,
+        apps: info.apps ?? [],
       }),
     )
   }

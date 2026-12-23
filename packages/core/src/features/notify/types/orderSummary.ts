@@ -5,6 +5,7 @@
 const en = {
   html:
     "{{#if lines}}<ul>{{#each lines}}<li>{{ name }} &times; {{ quantity }} — {{ total }}" +
+    "{{#each contents}}<br><small>{{ quantity }} &times; {{ name }}</small>{{/each}}" +
     "{{#each personalization}}<br><small>{{ label }}: {{ value }}</small>{{/each}}</li>" +
     "{{/each}}</ul>" +
     "<p>Subtotal: {{ subtotal }}<br>" +
@@ -18,6 +19,7 @@ const en = {
     '{{#if url}}<p><a href="{{ url }}">View your order</a></p>{{/if}}',
   text:
     "{{#if lines}}{{#each lines}}- {{ name }} x {{ quantity }} - {{ total }}" +
+    "{{#each contents}}\n  {{ quantity }} x {{ name }}{{/each}}" +
     "{{#each personalization}}\n  {{ label }}: {{ value }}{{/each}}\n{{/each}}" +
     "\nSubtotal: {{ subtotal }}\n" +
     "Shipping: {{ shipping }}\nTotal: {{ total }}\n" +
@@ -32,6 +34,7 @@ const en = {
 const tr = {
   html:
     "{{#if lines}}<ul>{{#each lines}}<li>{{ name }} &times; {{ quantity }} — {{ total }}" +
+    "{{#each contents}}<br><small>{{ quantity }} &times; {{ name }}</small>{{/each}}" +
     "{{#each personalization}}<br><small>{{ label }}: {{ value }}</small>{{/each}}</li>" +
     "{{/each}}</ul>" +
     "<p>Ara toplam: {{ subtotal }}<br>" +
@@ -45,6 +48,7 @@ const tr = {
     '{{#if url}}<p><a href="{{ url }}">Siparişinizi görüntüleyin</a></p>{{/if}}',
   text:
     "{{#if lines}}{{#each lines}}- {{ name }} x {{ quantity }} - {{ total }}" +
+    "{{#each contents}}\n  {{ quantity }} x {{ name }}{{/each}}" +
     "{{#each personalization}}\n  {{ label }}: {{ value }}{{/each}}\n{{/each}}" +
     "\nAra toplam: {{ subtotal }}\n" +
     "Kargo: {{ shipping }}\nToplam: {{ total }}\n" +
