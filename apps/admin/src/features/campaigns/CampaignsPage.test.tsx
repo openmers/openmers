@@ -50,6 +50,7 @@ describe("CampaignsPage", () => {
     const { api, user } = open()
     expect(await screen.findByRole("cell", { name: "2 sent · 1 waiting" })).toBeInTheDocument()
     expect(screen.getAllByRole("button", { name: "Edit" })).toHaveLength(1)
+    expect(screen.getAllByRole("button", { name: "Stop" })).toHaveLength(1)
     expect(screen.getByRole("cell", { name: "3" })).toBeInTheDocument()
     const buttons = screen.getAllByRole("button", { name: "Duplicate" })
     expect(buttons).toHaveLength(2)

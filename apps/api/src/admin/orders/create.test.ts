@@ -53,8 +53,8 @@ describe("admin manual orders", () => {
     const r = await a.call("admin/orders/createOptions")
     expect(r.status).toBe(200)
     expect(r.json.paymentMethods).toEqual([
-      { code: "cod", name: "cod", settlesOnConfirm: true },
-      { code: "bank", name: "bank", settlesOnConfirm: false },
+      { code: "cod", name: "cod", settlesOnConfirm: true, fee: 0 },
+      { code: "bank", name: "bank", settlesOnConfirm: false, fee: 0 },
     ])
   })
 

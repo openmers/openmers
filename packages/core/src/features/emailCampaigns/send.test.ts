@@ -13,6 +13,7 @@ import {
   previewCampaignRecipients,
   queueCampaign,
   sendCampaignTest,
+  stopCampaign,
   updateCampaign,
 } from "./index"
 
@@ -151,6 +152,23 @@ describeOnTargets("sending an e-mail campaign", (getDb) => {
       skippedCount: 1,
       failedCount: 1,
     })
+  })
+
+  it("mails nobody else once it is stopped", async () => {
+    const t = await setup(getDb, CAMPAIGN_PAGE + 5)
+    const refused = { code: "INVALID_STATE" }
+    await expect(stopCampaign(t.platform, t.ref, NOW)).rejects.toMatchObject(refused)
+    await queueCampaign(t.platform, t.ref, NOW, t.delivery)
+    await t.tick(NOW)
+    expect(await stopCampaign(t.platform, t.ref, NOW)).toMatchObject({
+      status: "stopped",
+      sentCount: 100,
+      pendingCount: 0,
+    })
+    await t.tick(NOW + MINUTE)
+    expect(t.sent).toHaveLength(100)
+    await expect(stopCampaign(t.platform, t.ref, NOW)).rejects.toMatchObject(refused)
+    expect(one(t.db, "SELECT count(*) FROM audit_log WHERE action = 'emailCampaigns:stop'")).toBe(1)
   })
 
   it("does not start without a sender, an address or anyone to write to", async () => {

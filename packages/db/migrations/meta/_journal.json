@@ -526,6 +526,13 @@
       "when": 1798028271793,
       "tag": "0074_campaign-send",
       "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "6",
+      "when": 1798030587742,
+      "tag": "0075_campaign-stop",
+      "breakpoints": true
     }
   ]
 }

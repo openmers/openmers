@@ -29,7 +29,7 @@ async function queuedCampaign(p: CampaignSendPlatform, publicId: unknown) {
     .from(emailCampaigns)
     .where(eq(emailCampaigns.publicId, publicId))
     .limit(1)
-  if (row?.status === "queued" && row.channelId !== null)
+  if (row?.status === "queued" && row.stoppedAt === null && row.channelId !== null)
     return { ...row, channelId: row.channelId }
 }
 

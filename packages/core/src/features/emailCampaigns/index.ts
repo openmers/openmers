@@ -5,6 +5,7 @@ export {
 export { type QueueCampaignResult, queueCampaign } from "./queue"
 export { EMAIL_CAMPAIGN_SEND_EVENT, getCampaign, listCampaigns } from "./read"
 export { CAMPAIGN_PAGE, createCampaignHandlers, sendCampaignTest } from "./send"
+export { stopCampaign } from "./stop"
 export {
   CAMPAIGN_LIMITS,
   type CampaignRef,

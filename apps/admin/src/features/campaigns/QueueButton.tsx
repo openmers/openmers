@@ -57,7 +57,8 @@ export function QueueButton({ campaign }: { campaign: Campaign }) {
           <FocusModalBody>
             <FocusModalDescription>
               “{campaign.name}” goes to every customer of this shop who agreed to marketing e-mail.
-              A large list takes a while. It cannot be stopped or taken back.
+              A large list takes a while and can be stopped, but a mail that has gone out cannot be
+              taken back.
             </FocusModalDescription>
             {preview.isPending ? (
               <p className="mt-3 text-sm text-muted-foreground">Loading recipients…</p>

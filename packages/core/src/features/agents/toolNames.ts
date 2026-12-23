@@ -10,7 +10,7 @@ export const AGENT_TOOL_NAMES: readonly string[] = `
   apps_uninstall audit_list backInStock_settings_get backInStock_settings_update
   backInStock_subscriptions_demand blog_comments_list blog_comments_moderate
   campaigns_create campaigns_delete campaigns_duplicate campaigns_get campaigns_list
-  campaigns_preview campaigns_queue campaigns_testSend campaigns_update
+  campaigns_preview campaigns_queue campaigns_stop campaigns_testSend campaigns_update
   carts_abandonedList carts_reminder_get carts_reminder_update
   channels_domains_add channels_domains_remove channels_domains_setPrimary channels_get
   channels_list channels_update checkout_fields_get checkout_fields_update

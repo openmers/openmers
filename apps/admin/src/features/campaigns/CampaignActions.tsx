@@ -58,6 +58,37 @@ export function DeleteButton({ campaign }: Props) {
   )
 }
 
+export function StopButton({ campaign }: Props) {
+  const queryClient = useQueryClient()
+  const stop = useMutation({
+    mutationFn: () => rpc.admin.campaigns.stop({ publicId: campaign.publicId }),
+    onSuccess: () => {
+      toast.success("Campaign stopped")
+      void queryClient.invalidateQueries({ queryKey: rpc.admin.campaigns.key() })
+    },
+    onError: (error) => toast.error(toApiError(error).message),
+  })
+  return (
+    <Button
+      type="button"
+      size="small"
+      variant="secondary"
+      isLoading={stop.isPending}
+      onClick={async () => {
+        const ok = await prompt({
+          title: `Stop “${campaign.name}”?`,
+          description:
+            "Customers who have not been mailed yet get nothing. It cannot be started again.",
+          confirmText: "Stop",
+        })
+        if (ok) stop.mutate()
+      }}
+    >
+      Stop
+    </Button>
+  )
+}
+
 export function DuplicateButton({ campaign }: Props) {
   const queryClient = useQueryClient()
   const duplicate = useMutation({

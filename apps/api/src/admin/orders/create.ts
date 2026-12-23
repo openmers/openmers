@@ -5,6 +5,7 @@ import {
   commerceSession,
   createCart,
   createReservation,
+  paymentFee,
   resolveOrderCompany,
   settle,
   startCheckout,
@@ -83,14 +84,17 @@ async function place(context: ApiContext, input: Input) {
     patch: { shippingAddress, billingAddress, shippingMethodId: shipping?.id ?? null },
   })
   const groups = await commerceSession(context.platform, customer.id)
-  const cart = await loadCart(
-    {
-      ...context,
-      customer: { id: customer.id, publicId: customer.publicId, ...groups },
-    },
-    cartPublicId,
-    { companyId },
-  )
+  const buyer = {
+    ...context,
+    customer: { id: customer.id, publicId: customer.publicId, ...groups },
+  }
+  const priced = await loadCart(buyer, cartPublicId, { companyId })
+  const fee = paymentFee(method)
+  // nothing due means nothing is collected at the door, so there is no fee either
+  const cart =
+    fee > 0 && priced && priced.totals.gross > 0
+      ? await loadCart(buyer, cartPublicId, { companyId, paymentFee: fee })
+      : priced
   if (!cart) throw new RpcError("NOT_FOUND", { message: "cart not found" })
   const data = {
     ...cart.data,
@@ -158,10 +162,12 @@ export const orderCreateRoutes = new Hono<RpcEnv>()
     const channelId = context.ctx.channel.id
     return c.json(
       {
+        currency: context.ctx.channel.defaultCurrency,
         paymentMethods: (await manualMethods(context)).map((m) => ({
           code: m.code,
           name: m.name,
           settlesOnConfirm: m.handler.settleOnConfirm === true,
+          fee: paymentFee(m),
         })),
         shippingMethods: config.shippingMethods
           .filter((m) => m.channelIds.includes(channelId))

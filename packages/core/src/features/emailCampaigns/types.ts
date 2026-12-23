@@ -2,7 +2,7 @@ import { DomainError, registerDomainStatus } from "../../errors"
 import { sanitizeHtml } from "../../lib/sanitize"
 import type { Platform } from "../../platform"
 
-export type EmailCampaignStatus = "draft" | "queued" | "sent"
+export type EmailCampaignStatus = "draft" | "queued" | "sent" | "stopped"
 
 export type EmailCampaignView = {
   publicId: string

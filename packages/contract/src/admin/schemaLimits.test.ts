@@ -76,6 +76,7 @@ describe("admin contract bounds", () => {
       adminCampaigns.update,
       adminCampaigns.delete,
       adminCampaigns.queue,
+      adminCampaigns.stop,
       adminCampaigns.duplicate,
       adminCampaigns.preview,
     ]

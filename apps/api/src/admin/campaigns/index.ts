@@ -10,6 +10,7 @@ import {
   previewCampaignRecipients,
   queueCampaign,
   sendCampaignTest,
+  stopCampaign,
   updateCampaign,
 } from "@openmers/core"
 import { Hono } from "hono"
@@ -25,6 +26,7 @@ const create = fromContract(shape.create)
 const update = fromContract(shape.update)
 const remove = fromContract(shape.delete)
 const queue = fromContract(shape.queue)
+const stop = fromContract(shape.stop)
 const duplicate = fromContract(shape.duplicate)
 const preview = fromContract(shape.preview)
 const testSend = fromContract(shape.testSend)
@@ -78,6 +80,11 @@ export const campaignsRoutes = new Hono<RpcEnv>()
       await queueCampaign(rpc.platform, ref, rpc.now, deliveryOf(rpc), auditOf(rpc)),
       200,
     )
+  })
+  .post("/stop", stop.guard, stop.input, async (c) => {
+    const rpc = c.var.rpc
+    const ref = refOf(rpc, c.req.valid("json").publicId)
+    return c.json(await stopCampaign(rpc.platform, ref, rpc.now, auditOf(rpc)), 200)
   })
   .post("/testSend", testSend.guard, testSend.input, async (c) => {
     const rpc = c.var.rpc

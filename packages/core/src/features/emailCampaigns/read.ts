@@ -15,8 +15,9 @@ export const EMAIL_CAMPAIGN_SEND_EVENT = "email_campaign.send"
 
 /** `failed`: deliveries given up after every retry. */
 export function toCampaignView(row: CampaignRow, failed = 0): EmailCampaignView {
+  const stopped = row.stoppedAt !== null
   const pending =
-    row.status === "draft"
+    row.status === "draft" || stopped
       ? 0
       : Math.max(0, row.recipientCount - row.sentCount - row.skippedCount - failed)
   const done = row.status === "queued" && pending === 0 && row.queuedCount === row.recipientCount
@@ -25,7 +26,7 @@ export function toCampaignView(row: CampaignRow, failed = 0): EmailCampaignView 
     name: row.name,
     subject: row.subject,
     body: row.body,
-    status: done ? "sent" : row.status,
+    status: stopped ? "stopped" : done ? "sent" : row.status,
     recipientCount: row.recipientCount,
     pendingCount: pending,
     sentCount: row.sentCount,

@@ -210,6 +210,9 @@ export function OrderCreateDialog() {
                       {(options.data?.paymentMethods ?? []).map((method) => (
                         <SelectItem key={method.code} value={method.code}>
                           {method.name}
+                          {method.fee > 0
+                            ? ` (+${formatMoney(method.fee, options.data?.currency ?? "")})`
+                            : ""}
                         </SelectItem>
                       ))}
                     </SelectContent>

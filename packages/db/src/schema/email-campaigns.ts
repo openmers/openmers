@@ -25,6 +25,8 @@ export const emailCampaigns = sqliteTable(
     sentCount: integer("sent_count").notNull().default(0),
     /** No longer reachable when their turn came: unsubscribed, bounced, erased. */
     skippedCount: integer("skipped_count").notNull().default(0),
+    /** An admin stopped it: whoever was not mailed by then gets nothing. */
+    stoppedAt: integer("stopped_at"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

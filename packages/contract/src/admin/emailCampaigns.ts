@@ -5,7 +5,7 @@ import { agentTool } from "../shared/agentTool"
 // Admin marketing e-mail campaigns: written as a draft, then sent in the background to every customer
 // of the current sales channel who agreed to marketing mail.
 
-const campaignStatusSchema = z.enum(["draft", "queued", "sent"])
+const campaignStatusSchema = z.enum(["draft", "queued", "sent", "stopped"])
 
 export const campaignSchema = z.object({
   publicId: z.string(),
@@ -97,9 +97,18 @@ export const adminCampaigns = {
       agentTool({
         risk: "destructive",
         summary:
-          "Send the campaign to every customer of this shop who agreed to marketing e-mail. It cannot be stopped or taken back.",
+          "Send the campaign to every customer of this shop who agreed to marketing e-mail. Mails already sent cannot be taken back.",
       }),
     )
     .input(refSchema)
     .output(z.object({ campaign: campaignSchema, queued: z.number().int() })),
+  stop: adminProcedure("customers:write")
+    .meta(
+      agentTool({
+        risk: "write",
+        summary: "Stop a campaign on its way; whoever has not been mailed yet gets nothing.",
+      }),
+    )
+    .input(refSchema)
+    .output(campaignSchema),
 }

@@ -113,7 +113,8 @@ export async function withPaymentFee(
   paymentFee: number,
   companyId: number | null,
 ): Promise<LoadedCart> {
-  if (paymentFee === 0) return cart
+  // nothing due means nothing is collected at the door, so there is no fee either
+  if (paymentFee === 0 || cart.totals.gross === 0) return cart
   const opts = { companyId: companyId ?? undefined, paymentFee }
   return (await loadCart(context, cart.data.cart.publicId, opts)) ?? cart
 }

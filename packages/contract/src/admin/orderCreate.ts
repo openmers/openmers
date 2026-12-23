@@ -19,8 +19,15 @@ export const adminOrdersCreateOptions = adminProcedure("orders:write")
   )
   .output(
     z.object({
+      currency: z.string(),
       paymentMethods: z.array(
-        z.object({ code: z.string(), name: z.string(), settlesOnConfirm: z.boolean() }),
+        z.object({
+          code: z.string(),
+          name: z.string(),
+          settlesOnConfirm: z.boolean(),
+          /** Added to the order when it is paid this way, in minor units of `currency`. */
+          fee: z.number().int(),
+        }),
       ),
       shippingMethods: z.array(z.object({ id: z.string(), name: z.string() })),
     }),

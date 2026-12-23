@@ -19,7 +19,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
-import { DeleteButton, DuplicateButton, TestButton } from "./CampaignActions"
+import { DeleteButton, DuplicateButton, StopButton, TestButton } from "./CampaignActions"
 import { CampaignForm } from "./CampaignForm"
 import { QueueButton } from "./QueueButton"
 
@@ -28,7 +28,7 @@ export type Campaign = {
   name: string
   subject: string
   body: string
-  status: "draft" | "queued" | "sent"
+  status: "draft" | "queued" | "sent" | "stopped"
   recipientCount: number
   pendingCount: number
   sentCount: number
@@ -38,7 +38,7 @@ export type Campaign = {
   updatedAt: number
 }
 
-const STATUS = { draft: "Draft", queued: "Sending", sent: "Sent" } as const
+const STATUS = { draft: "Draft", queued: "Sending", sent: "Sent", stopped: "Stopped" } as const
 
 function delivery(item: Campaign): string {
   if (item.status === "draft") return "—"
@@ -140,6 +140,7 @@ export function CampaignsPage() {
                         <DeleteButton campaign={item} />
                       </>
                     ) : null}
+                    {item.status === "queued" ? <StopButton campaign={item} /> : null}
                     <DuplicateButton campaign={item} />
                   </TableCell>
                 ) : null}

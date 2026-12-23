@@ -18,7 +18,8 @@ describe("New order", () => {
       ...base,
       "admin.me": me(["orders:read", "orders:write", "customers:read"]),
       "admin.orders.createOptions": () => ({
-        paymentMethods: [{ code: "bank", name: "Bank transfer", settlesOnConfirm: false }],
+        currency: "TRY",
+        paymentMethods: [{ code: "bank", name: "Bank transfer", settlesOnConfirm: false, fee: 0 }],
         shippingMethods: [],
       }),
       "admin.companies.forCustomer": () => ({ items: [] }),
@@ -139,7 +140,8 @@ describe("New order", () => {
       ...base,
       "admin.me": me(["orders:read", "orders:write", "customers:read"]),
       "admin.orders.createOptions": () => ({
-        paymentMethods: [{ code: "bank", name: "Bank transfer", settlesOnConfirm: false }],
+        currency: "TRY",
+        paymentMethods: [{ code: "bank", name: "Bank transfer", settlesOnConfirm: false, fee: 0 }],
         shippingMethods: [],
       }),
       "admin.companies.forCustomer": () => ({
