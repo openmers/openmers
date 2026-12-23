@@ -1,4 +1,5 @@
 import { type SQL, sql } from "drizzle-orm"
+import { backorderRoomSql } from "../../../lib/setParts"
 import { type AtomicStatement, sqlStatement } from "../../../platform"
 import { reserveLowStockStatements, type StockLowStock } from "../notify/lowStock"
 import { StockError, type StockLine, type StockRef } from "../types"
@@ -33,7 +34,7 @@ export type StockOp = "reserve" | "release" | "commit"
 type OpSpec = { kind: string; sign: 1 | -1; set: string; ref: boolean }
 
 const OPS: Record<StockOp, OpSpec> = {
-  // Reserve if sellable (`on_hand − reserved − safety`) suffices.
+  // Reserve if sellable (`on_hand − reserved − safety`, plus what may go on backorder) suffices.
   reserve: { kind: "reservation", sign: 1, set: `"reserved" = "reserved" + {n}`, ref: false },
   release: { kind: "release", sign: -1, set: `"reserved" = "reserved" - {n}`, ref: true },
   // Subtract the reserved amount from on-hand (shipment).
@@ -80,7 +81,7 @@ function refMovement(ref: StockRef, kinds: string): SQL {
 function allHold(op: StockOp, lines: readonly StockLine[], ref: StockRef): SQL {
   const holds = OPS[op].ref
     ? sql`${refMovement(ref, "'reservation'")} AND NOT ${refMovement(ref, "'release', 'sale'")}`
-    : sql`s."on_hand" - s."reserved" - s."safety" >= req.n`
+    : sql`s."on_hand" - s."reserved" - s."safety" + ${backorderRoomSql(sql`req.variant_id`)} >= req.n`
   return sql`NOT EXISTS (SELECT 1 FROM ${sql.raw(requestTable(lines))} AS req
     LEFT JOIN "stock_levels" s ON s."variant_id" = req.variant_id AND s."location_id" = req.location_id
     WHERE s."variant_id" IS NULL OR NOT (${holds}))`

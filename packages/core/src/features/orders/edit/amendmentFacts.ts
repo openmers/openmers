@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm"
 import { parseJsonOr } from "../../../lib/json"
-import type { StockSource } from "../../../lib/stockSources"
+import { backorderRoomSql } from "../../../lib/setParts"
+import type { StockAt, StockSource } from "../../../lib/stockSources"
 import { type Platform, sqlStatement } from "../../../platform"
 import type { StockLine } from "../../stock"
 
@@ -49,7 +50,7 @@ export type AmendmentFacts = {
    * Sellable stock of the added and already ordered variants in the channel's locations, priority
    * order. An inactive warehouse stays listed with 0, so an increase on a line stored there fails.
    */
-  locations: { variantId: number; locationId: number; sellable: number }[]
+  locations: StockAt[]
 }
 
 const nullableNumber = (value: unknown) => (value == null ? null : Number(value))
@@ -94,7 +95,9 @@ export async function loadAmendmentFacts(
         FROM "product_variants" WHERE "public_id" IN (${ids})`),
       sqlStatement(sql`SELECT s."variant_id", s."location_id",
           CASE WHEN w."active" = 1 THEN s."on_hand" - s."reserved" - s."safety" ELSE 0 END
-            AS "sellable"
+            AS "sellable",
+          CASE WHEN w."active" = 1 THEN ${backorderRoomSql(sql`s."variant_id"`)} ELSE 0 END
+            AS "backorder"
         FROM "stock_levels" s
         JOIN "channel_stock_locations" c
           ON c."location_id" = s."location_id" AND c."channel_id" = ${input.channelId}
@@ -150,7 +153,8 @@ export async function loadAmendmentFacts(
     locations: stockRows.map((row) => ({
       variantId: Number(row.variant_id),
       locationId: Number(row.location_id),
-      sellable: Number(row.sellable),
+      sellable: Number(row.sellable) + Number(row.backorder),
+      backorder: Number(row.backorder),
     })),
   }
 }

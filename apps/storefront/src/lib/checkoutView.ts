@@ -28,7 +28,8 @@ export type CheckoutShippingModel = {
   amountText: string
   selected: boolean
 }
-export type CheckoutPaymentModel = { code: string; name: string }
+/** `feeText`: what choosing it adds to the total; `null` for nothing. */
+export type CheckoutPaymentModel = { code: string; name: string; feeText: string | null }
 
 export type CheckoutCompanyModel = {
   id: string
@@ -209,6 +210,7 @@ export function toCheckoutModel(
     paymentMethods: data.paymentMethods.map((method) => ({
       code: method.code,
       name: method.name,
+      feeText: method.fee > 0 ? formatPrice(method.fee, data.currency, lang) : null,
     })),
     companyOptions: companyOptions(companies, company),
     version: data.version,

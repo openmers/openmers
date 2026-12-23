@@ -48,6 +48,8 @@ async function setCookie(context: Ctx, publicId: string): Promise<void> {
 export type LoadCartOptions = {
   /** Chosen order company (`resolveOrderCompany`); its price list overrides the cart default. */
   companyId?: number | null
+  /** Fee of the payment method being used (`paymentFee`). */
+  paymentFee?: number
 }
 
 /** Cart data (two rounds, `loadCartData`) + totals from in-memory configuration. */
@@ -85,7 +87,7 @@ export async function loadCart(
     groupPriceListIds: context.customer?.priceListIds ?? [],
   })
   const totals = await calculateWithExternalTax(
-    data,
+    opts.paymentFee ? { ...data, paymentFee: opts.paymentFee } : data,
     {
       channel: {
         id: channel.id,
@@ -102,6 +104,18 @@ export async function loadCart(
     port,
   )
   return { config, data, totals }
+}
+
+/** The cart priced again with the fee of the chosen payment method, when it has one. */
+export async function withPaymentFee(
+  context: Ctx,
+  cart: LoadedCart,
+  paymentFee: number,
+  companyId: number | null,
+): Promise<LoadedCart> {
+  if (paymentFee === 0) return cart
+  const opts = { companyId: companyId ?? undefined, paymentFee }
+  return (await loadCart(context, cart.data.cart.publicId, opts)) ?? cart
 }
 
 async function syncEmptyCartCurrency(

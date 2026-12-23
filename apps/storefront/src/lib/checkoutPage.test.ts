@@ -174,7 +174,7 @@ describe("checkout address error re-render", () => {
         couponCodes: [],
         totals: { subtotal: 100, discount: 0, shipping: 0, tax: 0, gross: 100 },
         shippingOptions: [],
-        paymentMethods: [{ code: "card", name: "Card" }],
+        paymentMethods: [{ code: "card", name: "Card", fee: 0 }],
         version: 1,
       },
     })

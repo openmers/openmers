@@ -32,7 +32,15 @@ export function calculate(data: CartData, config: CalcConfig): CartTotals {
     quoted.options.find((o) => o.methodId === quoted.methodId)?.taxCategoryId ?? null
   // no selected method: fee 0 and shipping discount 0, an untaxed zero line
   const charged = quoted.amount - promo.shippingDiscount
-  const shipping = { ...quoted, discount: promo.shippingDiscount, net: charged, gross: charged }
+  // the fee comes after the promotions: free delivery does not make paying at the door free
+  const fee = data.paymentFee ?? 0
+  const shipping = {
+    ...quoted,
+    amount: quoted.amount + fee,
+    discount: promo.shippingDiscount,
+    net: charged + fee,
+    gross: charged + fee,
+  }
   const address = toAddress(data.cart.shippingAddress)
   const taxed = applyTax(config, address, lines, promo.lineDiscounts, shipping, taxCategory)
   return {

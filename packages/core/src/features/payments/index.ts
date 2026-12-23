@@ -99,6 +99,7 @@ export {
   type PaymentHandlerDefinition,
   registerPaymentHandler,
 } from "./registry/handlers"
+export { offeredIn, paymentFee } from "./registry/paymentFee"
 export {
   createPaymentRegistry,
   type PaymentMethod,

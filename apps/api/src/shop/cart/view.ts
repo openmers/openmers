@@ -2,7 +2,9 @@ import {
   cartImageLinks,
   deliveryCountries,
   imageView,
+  offeredIn,
   type Platform,
+  paymentFee,
   variantCards,
 } from "@openmers/core"
 import type { LoadedCart } from "./current"
@@ -69,9 +71,10 @@ export async function cartView(
       deliveryCountries: totals.shipping.needsShipping
         ? deliveryCountries(config.shippingMethods, channelId, config.tax.zones)
         : null,
-      paymentMethods: config.payments
-        .forChannel(channelId)
-        .map((m) => ({ code: m.code, name: m.name })),
+      paymentMethods: offeredIn(config.payments.forChannel(channelId), {
+        currency: data.cart.currency,
+        defaultCurrency: data.defaultCurrency,
+      }).map((m) => ({ code: m.code, name: m.name, fee: paymentFee(m) })),
       totals: {
         subtotal: totals.subtotal,
         discount: totals.discount,

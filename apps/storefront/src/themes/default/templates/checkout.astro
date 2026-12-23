@@ -121,6 +121,9 @@ const [termsBefore, termsAfter] = t("I agree to the {terms}.").split("{terms}")
                     <label class="flex items-center gap-2 text-sm">
                       <input type="radio" name="paymentMethod" value={method.code} checked={kept ? kept.paymentMethod === method.code : checkout.paymentMethods.length === 1} required />
                       <span>{method.name}</span>
+                      {method.feeText && (
+                        <span class="text-muted-foreground">{t("+{amount} service fee", { amount: method.feeText })}</span>
+                      )}
                     </label>
                   ))}
                   <CheckoutAppFields fields={appFields} values={kept?.appFields ?? {}} refused={refusedField} />

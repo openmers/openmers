@@ -70,6 +70,15 @@ export function channelAvailableSql(variantId: number | SQL, channelId: number |
     WHERE s."variant_id" = ${variantId})`
 }
 
+/**
+ * Units a stock row may be sold below zero: 0 unless its variant allows backorders, then down to
+ * the variant's floor in each warehouse, or without end when it has none.
+ */
+export function backorderRoomSql(variantId: SQL): SQL {
+  return sql`coalesce((SELECT -coalesce(k."backorder_floor", -1000000000) FROM "product_variants" k
+    WHERE k."id" = ${variantId} AND k."allow_backorder" = 1), 0)`
+}
+
 /** Sets the scarcest component allows in the channel; `NULL` when the variant is not a set. */
 export function setSellableSql(variantId: SQL, channelId: number | SQL): SQL {
   const available = channelAvailableSql(sql`coalesce(b."base_variant_id", b."id")`, channelId)

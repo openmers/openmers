@@ -68,7 +68,9 @@ export type CartPrice = PriceCandidate & { variantId: number; includesTax: boole
 export type CartStock = {
   variantId: number
   locationId: number
+  /** May go below what is there when the variant is sold on backorder; `backorder` is that part. */
   sellable: number
+  backorder?: number
   priority: number
   /** Every channel linked to this warehouse (low-stock alerts on reserve). */
   channels?: number[]
@@ -86,6 +88,8 @@ export type CartData = {
   minOrderAmounts?: Record<string, number> | null
   /** Channel default currency (promotion fixed amounts are in it); absent skips the currency check. */
   defaultCurrency?: string
+  /** Fee of the chosen payment method (cash on delivery); charged and taxed with the delivery. */
+  paymentFee?: number
   /** Channel default shipping zone id; used by shipping only while the cart has no address. */
   defaultShippingZoneId?: number | null
 }

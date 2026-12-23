@@ -1,6 +1,6 @@
 import { outbox } from "@openmers/db"
 import { type SQL, sql } from "drizzle-orm"
-import { soldFromSql } from "../../../lib/setParts"
+import { backorderRoomSql, soldFromSql } from "../../../lib/setParts"
 import { type AtomicStatement, guardedInsertStatement } from "../../../platform"
 import { reindexJob } from "../../catalog/products/statements"
 import { rowEventId } from "../../ids/rowPublicId"
@@ -23,7 +23,7 @@ function literal(value: number): SQL {
  */
 function bucketMoves(variantId: number, lines: readonly StockLine[], sign: 1 | -1): SQL {
   const channel = sql`w."channel_id"`
-  const before = channelAvailableSql(literal(variantId), channel)
+  const before = sql`(${channelAvailableSql(literal(variantId), channel)} + ${backorderRoomSql(literal(variantId))})`
   const delta = sql.join(
     lines.map((l) => channelDeltaSql(literal(sign * l.quantity), channel, literal(l.locationId))),
     sql` + `,

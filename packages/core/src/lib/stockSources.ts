@@ -51,22 +51,33 @@ export function remainingPool(
   return pool
 }
 
+export type StockAt = {
+  variantId: number
+  locationId: number
+  sellable: number
+  backorder?: number
+}
+
 /**
  * Units of one stock row from the warehouses in `levels` (priority order): the first one that covers
- * them alone, else the first ones that cover them together; `null` when all of them do not.
+ * them alone, else the first ones that cover them together; `null` when all of them do not. What is really there goes first: units on `backorder`
+ * (counted in `sellable`) are taken only when it does not suffice, all from one warehouse.
  */
 export function chooseSources(
-  levels: readonly { variantId: number; locationId: number; sellable: number }[],
+  levels: readonly StockAt[],
   variantId: number,
   units: number,
 ): StockSource[] | null {
   const own = levels.filter((level) => level.variantId === variantId)
-  const alone = own.find((level) => level.sellable >= units)
+  const there = (level: StockAt) => level.sellable - (level.backorder ?? 0)
+  const alone = own.find((level) => there(level) >= units)
   if (alone) return [{ variantId, locationId: alone.locationId, units }]
   const taken = takeUnits(
-    own.map((level) => ({ variantId, locationId: level.locationId, units: level.sellable })),
+    own.map((level) => ({ variantId, locationId: level.locationId, units: there(level) })),
     variantId,
     units,
   )
-  return taken.reduce((sum, s) => sum + s.units, 0) === units ? taken : null
+  if (taken.reduce((sum, s) => sum + s.units, 0) === units) return taken
+  const later = own.find((level) => level.sellable >= units)
+  return later ? [{ variantId, locationId: later.locationId, units }] : null
 }

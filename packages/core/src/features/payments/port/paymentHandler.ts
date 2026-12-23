@@ -124,6 +124,8 @@ export interface PaymentHandler {
   readonly merchantOfRecord?: boolean
   /** Manual method whose order is placed on confirmation without money (cash on delivery). */
   readonly settleOnConfirm?: boolean
+  /** Added to the order when the buyer pays this way; minor units, channel default currency. */
+  fee?(args: HandlerArgs): number
   readonly subscriptions?: BillingCapabilities
   createCheckout(ctx: HandlerCtx, target: CheckoutTarget, args: HandlerArgs): Promise<CheckoutStart>
   /** Verifies the signature (constant time) and normalizes; `null` = not authentic. */

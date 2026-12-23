@@ -4,7 +4,7 @@ import type { HandlerForm } from "../registry/handlerForm"
 import { parseArgs } from "./bankTransfer"
 
 export const cashOnDeliveryArgs = z.object({
-  /** Optional service fee in minor units, shown to the customer. */
+  /** Optional service fee in minor units, added to the order with the delivery cost. */
   fee: z.number().int().min(0).default(0),
   /** `sms`: the buyer types a code sent to their phone before the order is placed. */
   phoneCode: z.enum(["off", "sms"]).default("off"),
@@ -19,9 +19,10 @@ export const cashOnDelivery: PaymentHandler = {
   kind: "manual",
   settleOnConfirm: true,
   async createCheckout(_ctx, target, args) {
-    const a = parseArgs(cashOnDeliveryArgs, args)
-    return { pending: true, instructions: { fee: a.fee, currency: target.currency } }
+    parseArgs(cashOnDeliveryArgs, args)
+    return { pending: true, instructions: { currency: target.currency } }
   },
+  fee: (args) => parseArgs(cashOnDeliveryArgs, args).fee,
   // nothing signs a cash payment: every webhook is rejected
   async verifyWebhook() {
     return null
@@ -38,7 +39,7 @@ export const cashOnDeliveryForm: HandlerForm = {
       kind: "optionalInt",
       money: true,
       min: 0,
-      hint: "Empty means no service fee.",
+      hint: "Added to the delivery cost of the order. Empty means no service fee.",
     },
     {
       name: "phoneCode",

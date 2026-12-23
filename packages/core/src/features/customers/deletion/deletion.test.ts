@@ -68,7 +68,7 @@ describe("customer deletion requests", () => {
     ).rejects.toMatchObject({ code: "CUSTOMER_ANONYMIZED" })
   })
 
-  it("sweep anonymizes only due requests without a hold and skips failures", async () => {
+  it("sweep anonymizes only due requests without a hold, shop link or not", async () => {
     const s = await setup()
     const due = insertCustomer(s.conn, { channelIds: [s.channelId] })
     const fresh = insertCustomer(s.conn, { channelIds: [s.channelId] })
@@ -86,15 +86,11 @@ describe("customer deletion requests", () => {
       channelId: s.channelId,
       on: true,
     })
-    const log = vi.spyOn(console, "warn").mockImplementation(() => {})
-
-    expect(await retentionSweep(s.platform, { now: sweepAt, pageSize: 2 })).toBe(2)
-    expect(log).toHaveBeenCalledTimes(1)
-    log.mockRestore()
-
+    expect(await retentionSweep(s.platform, { now: sweepAt, pageSize: 2 })).toBe(3)
     expect(row(s, due.id).state).toBe("anonymized")
     expect(row(s, due2.id).state).toBe("anonymized")
-    for (const c of [fresh, held, orphan, untouched]) expect(row(s, c.id).state).toBe("active")
+    expect(row(s, orphan.id).state).toBe("anonymized")
+    for (const c of [fresh, held, untouched]) expect(row(s, c.id).state).toBe("active")
     expect(await retentionSweep(s.platform, { now: sweepAt + 1 })).toBe(1)
     expect(row(s, fresh.id).state).toBe("anonymized")
   })

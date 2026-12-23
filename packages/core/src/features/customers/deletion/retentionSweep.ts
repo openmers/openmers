@@ -1,5 +1,5 @@
-import { customerChannels, customers } from "@openmers/db"
-import { and, asc, gt, isNull, lte, sql } from "drizzle-orm"
+import { channels, customerChannels, customers } from "@openmers/db"
+import { and, asc, desc, gt, isNull, lte, sql } from "drizzle-orm"
 import type { Platform } from "../../../platform"
 import { anonymizeCustomer } from "../admin/anonymizeCustomer"
 import type { ReservationReleaser } from "../admin/anonymizeReservations"
@@ -12,6 +12,21 @@ export type RetentionSweepInput = {
   pageSize?: number
   /** Checkout's release write, so reservations whose hold ran out are released. */
   releaseReservation?: ReservationReleaser
+}
+
+/** Accounts from before sign-ups were linked to a shop have no link, and erasure looks one up. */
+async function linkToDefaultChannel(p: Platform, customerId: number, now: number) {
+  const [channel] = await p.db
+    .select({ id: channels.id })
+    .from(channels)
+    .orderBy(desc(channels.isDefault), asc(channels.id))
+    .limit(1)
+  if (!channel) throw new Error("no channel")
+  await p.db
+    .insert(customerChannels)
+    .values({ customerId, channelId: channel.id, createdAt: now })
+    .onConflictDoNothing()
+  return channel.id
 }
 
 /**
@@ -51,10 +66,10 @@ export async function retentionSweep(
       .limit(pageSize)
     for (const row of page) {
       try {
-        if (row.channelId === null) throw new Error("customer has no channel link")
+        const channelId = row.channelId ?? (await linkToDefaultChannel(platform, row.id, input.now))
         const { changed } = await anonymizeCustomer(platform, {
           customerPublicId: row.publicId,
-          channelId: row.channelId,
+          channelId,
           now: input.now,
           releaseReservation: input.releaseReservation,
         })

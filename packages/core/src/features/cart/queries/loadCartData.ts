@@ -1,6 +1,11 @@
 import { sql } from "drizzle-orm"
 import { optionSuffixSql } from "../../../lib/optionSuffixSql"
-import { brokenSetSql, type SetPart, setPartsJsonSql } from "../../../lib/setParts"
+import {
+  backorderRoomSql,
+  brokenSetSql,
+  type SetPart,
+  setPartsJsonSql,
+} from "../../../lib/setParts"
 import { type BatchRows, chunked, type Platform, sqlStatement } from "../../../platform"
 import { type CompiledPromotion, collectRequirements } from "../../promotions"
 import type { PersonalizationValue } from "../personalization/schema"
@@ -166,6 +171,7 @@ export async function loadCartData(
   const stockQueries = chunks.map((chunk) =>
     sqlStatement(sql`SELECT s."variant_id", s."location_id",
         s."on_hand" - s."reserved" - s."safety" AS sellable, c."priority",
+        ${backorderRoomSql(sql`s."variant_id"`)} AS backorder,
         (SELECT json_group_array(o."channel_id") FROM "channel_stock_locations" o
           WHERE o."location_id" = s."location_id") AS channels
       FROM "stock_levels" s JOIN "channel_stock_locations" c
@@ -199,7 +205,8 @@ export async function loadCartData(
     stock: stockRows.map((r) => ({
       variantId: Number(r.variant_id),
       locationId: Number(r.location_id),
-      sellable: Number(r.sellable),
+      sellable: Number(r.sellable) + Number(r.backorder),
+      backorder: Number(r.backorder),
       priority: Number(r.priority),
       channels: json<number[]>(r.channels, []) ?? [],
     })),

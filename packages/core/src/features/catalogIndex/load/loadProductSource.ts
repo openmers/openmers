@@ -15,6 +15,7 @@ import {
   variantOptionValues,
 } from "@openmers/db"
 import { and, eq, gt, inArray, isNull, lte, or, sql } from "drizzle-orm"
+import { backorderRoomSql } from "../../../lib/setParts"
 import { chunked, type Db, inChunks } from "../../../platform"
 import type { ProductSource, SourceChannel, SourcePrice } from "../build/types"
 import { loadAssets, loadCollections, loadFacetValues, loadOptions } from "./loadExtras"
@@ -103,7 +104,8 @@ async function loadAvailable(
         .select({
           channelId: channelStockLocations.channelId,
           variantId: stockLevels.variantId,
-          available: sql<number>`sum(${stockLevels.onHand} - ${stockLevels.reserved} - ${stockLevels.safety})`,
+          available: sql<number>`sum(${stockLevels.onHand} - ${stockLevels.reserved} - ${stockLevels.safety})
+            + ${backorderRoomSql(sql`${stockLevels.variantId}`)}`,
         })
         .from(stockLevels)
         .innerJoin(

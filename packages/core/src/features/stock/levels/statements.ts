@@ -1,6 +1,6 @@
 import { productVariants, stockLevels, stockLocations } from "@openmers/db"
 import { eq, type SQL, sql } from "drizzle-orm"
-import { soldFromSql } from "../../../lib/setParts"
+import { backorderRoomSql, soldFromSql } from "../../../lib/setParts"
 import {
   type AtomicStatement,
   type Db,
@@ -77,7 +77,7 @@ export function bucketChangeGuard(
   unitFactor = 1,
 ): SQL {
   const channel = sql`w."channel_id"`
-  const before = channelAvailableSql(variantId, channel)
+  const before = sql`(${channelAvailableSql(variantId, channel)} + ${backorderRoomSql(variantId)})`
   const after = sql`(${before} + (${delta}))`
   const low = sql`(CASE WHEN ${channel} = ${scope.channelId} THEN ${t.low}
     ELSE ${lowStockThresholdSql(channel)} END)`

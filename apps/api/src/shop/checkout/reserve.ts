@@ -9,6 +9,8 @@ import {
   legalPolicyVersionFrom,
   legalSnapshot,
   MARKETING_EMAIL_CONSENT,
+  offeredIn,
+  paymentFee,
   recordConsent,
   resolveOrderCompany,
   type ShopOriginInput,
@@ -27,7 +29,7 @@ import {
   withIdempotency,
 } from "../../rpc/idempotency"
 import { channelAddressChecker } from "../cart/checkoutAddress"
-import { currentCart, loadCart } from "../cart/current"
+import { currentCart, loadCart, withPaymentFee } from "../cart/current"
 import { passAppRules } from "./appRules"
 import { holdMs } from "./holdMs"
 import { requireConfirmedPhone } from "./phoneCode"
@@ -69,9 +71,10 @@ async function place(context: Context, input: Input, client: string) {
     throw new RpcError("CART_CHANGED")
   }
   const { channel } = context.ctx
-  const method = cart.config.payments
-    .forChannel(channel.id)
-    .find((m) => m.code === input.paymentMethod)
+  const method = offeredIn(cart.config.payments.forChannel(channel.id), {
+    currency: cart.data.cart.currency,
+    defaultCurrency: cart.data.defaultCurrency,
+  }).find((m) => m.code === input.paymentMethod)
   if (!method) throw new RpcError("INVALID_INPUT", { message: "unknown payment method" })
 
   let data = cart.data
@@ -124,9 +127,12 @@ async function place(context: Context, input: Input, client: string) {
     companyId === null
       ? cart
       : ((await loadCart(context, cart.data.cart.publicId, { companyId })) ?? cart)
-  const totals = priced.totals
   // the order company's price list may differ from the one the page was rendered with
-  if (input.total !== undefined && input.total !== totals.gross) throw new RpcError("CART_CHANGED")
+  if (input.total !== undefined && input.total !== priced.totals.gross) {
+    throw new RpcError("CART_CHANGED")
+  }
+  // the page shows the total and, next to the method, what paying that way adds
+  const { totals } = await withPaymentFee(context, priced, paymentFee(method), companyId)
   if (input.useStoreCredit && !context.customer) {
     throw new RpcError("INVALID_INPUT", { message: "store credit requires a signed-in customer" })
   }
