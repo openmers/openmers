@@ -152,6 +152,12 @@ export {
   type ValidateRuleResult,
   validateRule,
 } from "./groups/smart"
+export { type CustomerImportResult, importCustomers } from "./import/importCustomers"
+export {
+  CUSTOMER_IMPORT_MAX_ROWS,
+  type CustomerCsvEntry,
+  parseCustomerCsv,
+} from "./import/parseCustomerCsv"
 export { type MergeCustomersInput, mergeCustomers } from "./merge/mergeCustomers"
 export {
   ADDRESS_LIMIT_BLOCKER,

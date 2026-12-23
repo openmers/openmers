@@ -32,6 +32,10 @@ export const notificationsRpc = {
         ["admin", "notifications", "settings", "update"],
         notifications.settings.update,
       ),
+      staff: procedure(
+        ["admin", "notifications", "settings", "staff"],
+        notifications.settings.staff,
+      ),
     },
   },
 }

@@ -23,6 +23,7 @@ import {
   type NotificationType,
 } from "./notificationTypes"
 import { SmsMessages } from "./SmsMessages"
+import { StaffEmails } from "./StaffEmails"
 
 /** Settings → Notifications: enable/disable types and edit per-language e-mail templates. */
 export function NotificationsSettingsPage() {
@@ -35,6 +36,7 @@ export function NotificationsSettingsPage() {
       ) : (
         <>
           <MailService />
+          <StaffEmails />
           <NotificationTypeList onEdit={setSelected} />
           <SmsMessages />
         </>

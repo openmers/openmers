@@ -19,6 +19,7 @@ import { seesContacts, withContacts } from "../contactPrivacy"
 import { assertCustomerAccess, customerCondition, customerDenial, customerScope } from "./access"
 import { creditRoutes } from "./credit"
 import { groupsRoutes } from "./groups"
+import { importRoutes } from "./importCsv"
 import { notesRoutes } from "./notes"
 import { tagsRoutes } from "./tags"
 import { customerProfile, customerSummary } from "./view"
@@ -37,6 +38,7 @@ const exportData = fromContract(contract.admin.customers.exportData)
 
 /** Admin customers (`/rpc/admin/customers/*`): thin handlers over `core`, scoped to the current channel. */
 export const customersRoutes = new Hono<RpcEnv>()
+  .route("/", importRoutes)
   .post("/list", list.guard, list.input, async (c) => {
     const page = await listAdminCustomers(c.var.rpc.platform, {
       channelId: c.var.rpc.ctx.channel.id,

@@ -1,5 +1,5 @@
 import { RISKY_PREFIX, unguardCsvCell } from "../../../lib/csvGuard"
-import { readCsvRecords } from "../../catalog/import/readRecords"
+import { readCsvRecords } from "../../../lib/csvRecords"
 
 /** Rows of one request: each takes up to 9 queries of the 1000 Cloudflare D1 allows per invocation. */
 export const STOCK_IMPORT_MAX_ROWS = 100

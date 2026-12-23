@@ -24,6 +24,7 @@ export const newRpc = {
     list: procedure(["admin", "customers", "list"], customers.list),
     get: procedure(["admin", "customers", "get"], customers.get),
     create: procedure(["admin", "customers", "create"], customers.create),
+    importCsv: procedure(["admin", "customers", "importCsv"], customers.importCsv),
     mergePreview: procedure(["admin", "customers", "mergePreview"], customers.mergePreview),
     merge: procedure(["admin", "customers", "merge"], customers.merge),
     anonymize: procedure(["admin", "customers", "anonymize"], customers.anonymize),

@@ -11,10 +11,11 @@ import {
   one,
   run,
 } from "../__testing__/notifyHarness"
+import { setStaffEmails } from "../admin/staffEmails"
 import { createNotifyHandlers } from "./index"
 
 describeOnTargets("refund.failed notification", (getDb) => {
-  it("tells the super admins once and not the customer", async () => {
+  it("tells the super admins and staff once, not the customer", async () => {
     const { db, platform, orderPublicId } = base(getDb)
     const add = (query: string, ...args: (string | number)[]) => run(db, query, ...args, NOW, NOW)
     const order = one<number>(db, "SELECT id FROM orders WHERE public_id = ?", orderPublicId)
@@ -54,10 +55,16 @@ describeOnTargets("refund.failed notification", (getDb) => {
       createNotifyHandlers({ urls: { publicUrl: "https://api.example.com" } }),
       "refund.failed",
     )
+    const channel = one<number>(db, "SELECT channel_id FROM orders WHERE id = ?", order)
+    const staff = ["Owner@example.com", "desk@example.com"]
+    await setStaffEmails(platform, channel, staff, NOW, { type: "system" })
     const job = eventJob(db, "refund.failed")
     await deliver(job, { platform, now: NOW })
     await deliver(job, { platform, now: NOW })
-    expect(notifyRecipients(db, "refund_failed_admin")).toEqual(["owner@example.com"])
+    expect(notifyRecipients(db, "refund_failed_admin").sort()).toEqual([
+      "desk@example.com",
+      "owner@example.com",
+    ])
     const queued = db
       .prepare("SELECT payload FROM outbox WHERE payload LIKE '%refund_failed_admin%'")
       .pluck()

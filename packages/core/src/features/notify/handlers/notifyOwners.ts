@@ -1,8 +1,10 @@
-// Mails to the merchant: one row for every active super admin of a channel.
+// Mails to the merchant: one row for every active super admin of a channel and every address the shop
+// added for its staff.
 import { adminRoleAssignments, adminUsers, roles } from "@openmers/db"
 import { and, eq, isNull, or } from "drizzle-orm"
 import type { Platform } from "../../../platform"
 import { SUPER_ADMIN_ROLE } from "../../auth"
+import { getStaffEmails } from "../admin/staffEmails"
 import type { NotificationLang, NotificationTypeCode } from "../types"
 import { resolveChannel } from "./message"
 import { buildNotifyStatements } from "./shared"
@@ -25,8 +27,8 @@ async function superAdminEmails(p: Pick<Platform, "db">, channelId: number): Pro
 }
 
 /**
- * `build` makes the snapshot in the shop's language, not the buyer's; `null` sends nothing. No admin
- * means nothing is written. A retried event reuses the deterministic ids and sends nothing twice.
+ * `build` makes the snapshot in the shop's language, not the buyer's; `null` sends nothing. Nobody to
+ * write to means nothing is written. A retried event reuses the deterministic ids and sends nothing twice.
  */
 export async function notifyOwners(
   ctx: { platform: Platform; now: number },
@@ -38,7 +40,12 @@ export async function notifyOwners(
   },
 ): Promise<void> {
   const p = ctx.platform
-  const emails = await superAdminEmails(p, input.channelId)
+  const [owners, staff] = await Promise.all([
+    superAdminEmails(p, input.channelId),
+    getStaffEmails(p.db, input.channelId),
+  ])
+  const known = new Set(owners.map((email) => email.toLowerCase()))
+  const emails = [...owners, ...staff.filter((email) => !known.has(email))]
   if (emails.length === 0) return
   const lang = (await resolveChannel(p, input.channelId))?.lang ?? "en"
   const data = await input.build(lang)

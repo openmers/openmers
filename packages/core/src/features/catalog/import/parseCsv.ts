@@ -1,13 +1,13 @@
 import { unguardCsvCell } from "../../../lib/csvGuard"
+import { type CsvRecord, type ProductCsvRowError, readCsvRecords } from "../../../lib/csvRecords"
 import type {
   CreateProductInput,
   FacetValueInput,
   ProductStatus,
   ProductTranslationInput,
 } from "../products/types"
-import { type CsvRecord, type ProductCsvRowError, readCsvRecords } from "./readRecords"
 
-export type { ProductCsvRowError } from "./readRecords"
+export type { ProductCsvRowError } from "../../../lib/csvRecords"
 
 /**
  * Boundary limit for one import. A row that updates the product and sets its price and stock takes up

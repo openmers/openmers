@@ -1,6 +1,7 @@
 import { contract, RpcError } from "@openmers/contract"
 import {
   currentSender,
+  getStaffEmails,
   getTemplate,
   listNotifications,
   loadMailService,
@@ -9,12 +10,14 @@ import {
   resetTemplate,
   saveTemplate,
   sendTest,
+  setStaffEmails,
   setTypeEnabled,
 } from "@openmers/core"
 import { Hono } from "hono"
 import { fromContract, guardOf } from "../../rpc/adminRoute"
 import type { ApiContext } from "../../rpc/base"
 import type { RpcEnv } from "../../rpc/context"
+import { auditActorOf } from "../auditActor"
 import { mailServiceRoutes } from "./service"
 
 const get = fromContract(contract.admin.notifications.templates.get)
@@ -23,6 +26,7 @@ const reset = fromContract(contract.admin.notifications.templates.reset)
 const preview = fromContract(contract.admin.notifications.preview)
 const testSend = fromContract(contract.admin.notifications.testSend)
 const update = fromContract(contract.admin.notifications.settings.update)
+const staff = fromContract(contract.admin.notifications.settings.staff)
 
 /** The request channel and admin actor; every handler only adds its input. */
 function scope(context: ApiContext) {
@@ -54,6 +58,7 @@ export const notificationsRoutes = new Hono<RpcEnv>()
           c.var.rpc.ctx.channel.id,
           Boolean(await currentSender(c.var.rpc.platform, c.var.rpc.notify)),
         )),
+        staffEmails: await getStaffEmails(c.var.rpc.platform.db, c.var.rpc.ctx.channel.id),
         smsConfigured: Boolean(c.var.rpc.notify?.sms),
         service: await serviceView(c.var.rpc),
       },
@@ -95,6 +100,15 @@ export const notificationsRoutes = new Hono<RpcEnv>()
         { ...c.req.valid("json"), channelId: c.var.rpc.ctx.channel.id },
         { ...(await currentSender(c.var.rpc.platform, c.var.rpc.notify)), recipient },
       ),
+      200,
+    )
+  })
+  .post("/settings/staff", staff.guard, staff.input, async (c) => {
+    const { platform, ctx, now } = c.var.rpc
+    const { emails } = c.req.valid("json")
+    const actor = auditActorOf(ctx.actor)
+    return c.json(
+      { emails: await setStaffEmails(platform, ctx.channel.id, emails, now, actor) },
       200,
     )
   })

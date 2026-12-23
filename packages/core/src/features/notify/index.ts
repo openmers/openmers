@@ -22,6 +22,7 @@ export {
   type TestSendResult,
   variableNames,
 } from "./admin"
+export { getStaffEmails, setStaffEmails } from "./admin/staffEmails"
 export { type ChangeAdminEmailResult, changeAdminEmail } from "./changeAdminEmail"
 export { createNotifyHandlers } from "./handlers"
 export { type AppMessage, queueAppMessage } from "./handlers/appMessage"

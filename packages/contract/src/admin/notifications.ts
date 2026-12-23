@@ -64,6 +64,8 @@ export const adminNotificationsList = adminProcedure("settings:read")
   .output(
     z.object({
       emailConfigured: z.boolean(),
+      /** Get the shop's own mails besides the owners. */
+      staffEmails: z.array(z.string()),
       smsConfigured: z.boolean(),
       /** Outside service set up in the shop: `active` sends all mail, `tried` took a test and can be used. */
       service: z.object({
@@ -164,6 +166,17 @@ export const adminNotificationsSettingsUpdate = adminProcedure("settings:write")
   )
   .output(z.object({ enabled: z.boolean() }))
 
+export const adminNotificationsStaffUpdate = adminProcedure("settings:write")
+  .meta(
+    agentTool({
+      risk: "destructive",
+      summary:
+        "Replace the extra addresses that get the shop's own mails (new order, cancelled order, return request…); owners always get them.",
+    }),
+  )
+  .input(z.object({ emails: z.array(z.email().max(254)).max(10) }))
+  .output(z.object({ emails: z.array(z.string()) }))
+
 export const adminNotifications = {
   list: adminNotificationsList,
   templates: {
@@ -174,7 +187,10 @@ export const adminNotifications = {
   preview: adminNotificationsPreview,
   testSend: adminNotificationsTestSend,
   service: adminMailService,
-  settings: { update: adminNotificationsSettingsUpdate },
+  settings: {
+    update: adminNotificationsSettingsUpdate,
+    staff: adminNotificationsStaffUpdate,
+  },
 }
 
 export type AdminNotificationsType = z.infer<typeof notificationTypeSchema>

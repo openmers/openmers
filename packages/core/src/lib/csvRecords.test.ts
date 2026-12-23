@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { readCsvRecords } from "./readRecords"
+import { readCsvRecords } from "./csvRecords"
 
 describe("readCsvRecords", () => {
   it("keeps a newline inside quotes and numbers the next record by its real line", () => {

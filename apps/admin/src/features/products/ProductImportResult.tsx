@@ -11,7 +11,11 @@ import {
 } from "@openmers/ui"
 import type { ImportResult } from "./productImportChunks"
 
-export function Counts({ result }: { result: ImportResult }) {
+type Shown = Pick<ImportResult, "counts"> & {
+  rows: { line: number; ok: boolean; code?: string | undefined; message?: string | undefined }[]
+}
+
+export function Counts({ result }: { result: Pick<Shown, "counts"> }) {
   const { created, updated, unchanged, failed } = result.counts
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -43,7 +47,7 @@ export function RowWarnings({ result }: { result: ImportResult }) {
   )
 }
 
-export function RowErrors({ result }: { result: ImportResult }) {
+export function RowErrors({ result }: { result: Shown }) {
   const failed = result.rows.filter((row) => !row.ok)
   if (failed.length === 0) return null
   return (

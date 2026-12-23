@@ -28,6 +28,7 @@ import { useRowLink } from "../../lib/useRowLink"
 import { type BulkTagAction, CustomerBulkTagDialog } from "./CustomerBulkTagDialog"
 import { CustomerCreateDialog } from "./CustomerCreateDialog"
 import { CustomerFilters, type CustomerState } from "./CustomerFilters"
+import { CustomerImportButton } from "./CustomerImportButton"
 import { CustomerTagManager } from "./CustomerTagManager"
 
 const PAGE_SIZE = 20
@@ -119,6 +120,7 @@ export function CustomersPage() {
         >
           Groups
         </Link>
+        {canWrite ? <CustomerImportButton /> : null}
         {canWrite ? <CustomerCreateDialog /> : null}
         <CustomerTagManager />
         <CustomerFilters
