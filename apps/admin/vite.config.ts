@@ -25,6 +25,7 @@ export default defineConfig(({ mode }) => {
       cors: { origin: [/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/, "null"] },
       proxy: {
         "/rpc": { target: env.OPENMERS_API_ORIGIN ?? "http://localhost:3000", changeOrigin: true },
+        "/storage": env.OPENMERS_API_ORIGIN ?? "http://localhost:3000",
       },
     },
   }
