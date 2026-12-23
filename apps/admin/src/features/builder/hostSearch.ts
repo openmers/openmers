@@ -7,7 +7,7 @@ export type HostSearch = { tab?: WorkspaceTab; path?: string }
 export const DEFAULT_ADMIN_PATH = "/home"
 
 // The host's own routes are never loaded into the Admin tab (no host inside the host).
-const isAdminPath = (value: unknown): value is string =>
+export const isAdminPath = (value: unknown): value is string =>
   typeof value === "string" &&
   value.startsWith("/") &&
   !value.startsWith("//") &&

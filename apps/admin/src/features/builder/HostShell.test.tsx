@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { ADMIN_MODE_STORAGE_KEY } from "../../lib/adminMode"
 import { me, mockApi } from "../../test/http"
 import { renderApp } from "../../test/renderApp"
+import { showAdminScreen } from "./adminScreen"
 import { noteAgentChange } from "./agentChanges"
 
 beforeEach(() => localStorage.setItem(ADMIN_MODE_STORAGE_KEY, "agent"))
@@ -101,6 +102,15 @@ describe("chat host", () => {
       "href",
       "/orders",
     )
+  })
+
+  it("shows the admin screen the chat asks for", async () => {
+    mockApi({ "admin.me": me([]) })
+    renderApp("/")
+    await screen.findByRole("tab", { name: "Store", selected: true })
+    act(() => showAdminScreen("/settings/apps/drafts/sad_1"))
+    await screen.findByRole("tab", { name: "Admin", selected: true })
+    expect(adminFrame().getAttribute("src")).toBe("/settings/apps/drafts/sad_1?embedded=1")
   })
 
   it("keeps the page reported by the embedded admin and sends it with chat messages", async () => {

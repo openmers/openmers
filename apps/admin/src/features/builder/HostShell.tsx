@@ -62,7 +62,10 @@ export function HostShell({ sessionId }: { sessionId?: string }) {
         <AdminTab
           initialPath={search.path ?? DEFAULT_ADMIN_PATH}
           active={tab === "admin"}
-          onActivate={() => selectTab("admin")}
+          onActivate={() => {
+            selectTab("admin")
+            setNarrowPane("end")
+          }}
           onPage={setAdminPage}
         />
       </TabsContent>

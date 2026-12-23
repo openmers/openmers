@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { adminHref } from "../../lib/basePath"
 import { $channel } from "../../lib/channel"
 import { type AdminMessage, listenBridge, sendBridge, withEmbedded } from "../../lib/hostBridge"
+import { $adminScreen } from "./adminScreen"
 import { $agentChanges } from "./agentChanges"
 import { FrameToolbar } from "./FrameToolbar"
 
@@ -114,11 +115,24 @@ export function AdminTab({
   }, [agentChanges, active])
   useEffect(() => () => clearTimeout(refetch.current), [])
 
-  function go(next: string) {
-    track(next)
-    if (ready.current) sendBridge(frame.current?.contentWindow, { type: "navigate", path: next })
-    else reload()
-  }
+  const go = useCallback(
+    (next: string) => {
+      track(next)
+      if (ready.current) sendBridge(frame.current?.contentWindow, { type: "navigate", path: next })
+      else reload()
+    },
+    [track, reload],
+  )
+
+  useEffect(
+    () =>
+      $adminScreen.listen((screen) => {
+        if (!screen) return
+        onActivate()
+        go(screen.path)
+      }),
+    [go, onActivate],
+  )
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">

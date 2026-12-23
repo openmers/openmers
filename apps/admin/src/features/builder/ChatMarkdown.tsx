@@ -1,6 +1,9 @@
 import { cn } from "@openmers/ui"
 import MarkdownIt from "markdown-it"
-import { adminHref } from "../../lib/basePath"
+import type { MouseEvent } from "react"
+import { adminHref, stripAdminBase } from "../../lib/basePath"
+import { showAdminScreen } from "./adminScreen"
+import { isAdminPath } from "./hostSearch"
 
 // Raw HTML is shown as text and unsafe links are refused by the parser. No images: the browser would load one
 // by itself, and an address the model was talked into could carry shop data out.
@@ -17,10 +20,23 @@ md.renderer.rules.link_open = (tokens, index, options, _env, self) => {
   return self.renderToken(tokens, index, options)
 }
 
+/** A link to an admin screen opens beside the chat; with a modifier key it stays a normal link. */
+function openBeside(event: MouseEvent<HTMLElement>) {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  const link = (event.target as Element).closest("a")
+  if (!link || link.origin !== window.location.origin) return
+  const path = stripAdminBase(link.pathname + link.search + link.hash)
+  if (!isAdminPath(path)) return
+  event.preventDefault()
+  showAdminScreen(path)
+}
+
 /** What the agent wrote, with its lists, tables and links. */
 export function ChatMarkdown({ children }: { children: string }) {
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: Enter on a link is a click too
     <div
+      onClick={openBeside}
       className={cn(
         "flex flex-col gap-2 overflow-x-auto break-words",
         "[&_a]:text-tag-blue-text [&_a]:underline [&_strong]:font-medium",

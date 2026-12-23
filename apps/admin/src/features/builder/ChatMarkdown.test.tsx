@@ -1,6 +1,7 @@
-import { render, screen } from "@testing-library/react"
+import { fireEvent, render, screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 import { adminHref } from "../../lib/basePath"
+import { $adminScreen } from "./adminScreen"
 import { ChatMarkdown } from "./ChatMarkdown"
 
 describe("ChatMarkdown", () => {
@@ -15,6 +16,19 @@ describe("ChatMarkdown", () => {
       "href",
       adminHref("/settings/apps/drafts/sad_1"),
     )
+  })
+
+  it("opens admin links beside the chat, other links and ctrl-clicks as usual", () => {
+    $adminScreen.set(null)
+    render(
+      <ChatMarkdown>{"[Product](/products/prod_1) [Docs](https://example.com/x)"}</ChatMarkdown>,
+    )
+    const product = screen.getByRole("link", { name: "Product" })
+    expect(fireEvent.click(screen.getByRole("link", { name: "Docs" }))).toBe(true)
+    expect(fireEvent.click(product, { ctrlKey: true })).toBe(true)
+    expect($adminScreen.get()).toBeNull()
+    expect(fireEvent.click(product)).toBe(false)
+    expect($adminScreen.get()).toEqual({ path: "/products/prod_1" })
   })
 
   it("loads nothing by itself and runs no markup", () => {
