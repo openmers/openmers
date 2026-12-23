@@ -49,6 +49,7 @@ export {
   setCustomerState,
 } from "./admin/setCustomerState"
 export { applyBounce } from "./consents/applyBounce"
+export { applyComplaint } from "./consents/applyComplaint"
 export {
   type ConsentPurpose,
   type ConsentSource,

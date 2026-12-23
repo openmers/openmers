@@ -9,6 +9,7 @@ import {
   useMailService,
 } from "@openmers/core"
 import { Hono } from "hono"
+import { MAIL_EVENTS_PATH } from "../../hooks/email"
 import { fromContract } from "../../rpc/adminRoute"
 import type { ApiContext } from "../../rpc/base"
 import type { RpcEnv } from "../../rpc/context"
@@ -17,6 +18,7 @@ import { auditActorOf } from "../auditActor"
 
 const tryOut = fromContract(contract.admin.notifications.service.try)
 const use = fromContract(contract.admin.notifications.service.use)
+const events = fromContract(contract.admin.notifications.service.events)
 const stop = fromContract(contract.admin.notifications.service.stop)
 
 /** One service sends the mail of every channel. */
@@ -53,6 +55,16 @@ export const mailServiceRoutes = new Hono<RpcEnv>()
   .post("/use", use.guard, use.input, async (c) => {
     await useMailService(writeCtx(c.var.rpc), c.req.valid("json"))
     return c.json({ ok: true as const }, 200)
+  })
+  .post("/events", events.guard, events.input, async (c) => {
+    const rpc = c.var.rpc
+    assertGlobalAppsWrite(rpc)
+    if (!rpc.mailEventsKey) throw new RpcError("NOT_FOUND", { message: "not in a background run" })
+    const origin = rpc.publicUrl ?? new URL(c.req.url).origin
+    return c.json(
+      { url: new URL(`${MAIL_EVENTS_PATH}${await rpc.mailEventsKey.value()}`, origin).href },
+      200,
+    )
   })
   .post("/stop", stop.guard, stop.input, async (c) => {
     await stopMailService(writeCtx(c.var.rpc))

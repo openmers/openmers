@@ -51,6 +51,7 @@ export {
   type MailServiceSummary,
   mailServiceKeys,
   mailServiceSummary,
+  readMailEvents,
   serviceEmailProvider,
   stopMailService,
   tryMailService,

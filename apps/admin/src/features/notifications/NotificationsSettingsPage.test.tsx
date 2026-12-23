@@ -54,10 +54,17 @@ const base = {
   }),
   "admin.notifications.templates.save": () => ({ ok: true }),
   "admin.notifications.templates.reset": () => ({ ok: true }),
+  "admin.notifications.service.events": () => ({ url: "https://shop.test/hooks/email/k1" }),
   "admin.notifications.testSend": () => ({ status: "sent" as const }),
 }
 
 describe("Notifications settings", () => {
+  it("shows the address a mail service reports dead addresses to", async () => {
+    mockApi({ ...base, "admin.me": me(["settings:read", "apps:write"]) })
+    renderApp("/settings/notifications?embedded=1")
+    expect(await screen.findByText("https://shop.test/hooks/email/k1")).toBeInTheDocument()
+  })
+
   it("toggles a notification type through the API", async () => {
     const api = mockApi(base)
     const user = userEvent.setup()

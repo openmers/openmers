@@ -15,6 +15,7 @@ import {
 import type { AdminAuth } from "../auth/adminAuth"
 import type { CartSigner } from "../auth/cartToken"
 import type { CustomerAuth } from "../auth/customerAuth"
+import type { MailEventsKey } from "../auth/mailEventsKey"
 import type { CommerceConfigSource } from "../commerce/config"
 import type { AgentRuntime } from "../features/agent/runtime"
 import type { AdminGuardResult } from "./adminGuard"
@@ -67,6 +68,8 @@ export type ApiInitialContext = {
   cartSigner: CartSigner
   /** Signs/verifies one-click unsubscribe tokens of marketing mail. */
   unsubscribeSigner: UnsubscribeSigner
+  /** Secret of the address a mail service reports bounces to; absent in a background run. */
+  mailEventsKey?: MailEventsKey
   /** Dev/test only: private/localhost webhook URLs are allowed (`OPENMERS_WEBHOOK_ALLOW_PRIVATE`). */
   webhookAllowPrivate?: boolean
   /** LLM runtime of the admin agent; absent = not configured. */

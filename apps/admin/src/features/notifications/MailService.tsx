@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { usePermissions } from "../../lib/permissions"
 import { serverErrorMessage } from "../apps/appsForm"
+import { MailEvents } from "./MailEvents"
 
 type Summary = { name: string; from: string; host: string }
 
@@ -78,6 +79,7 @@ export function MailService() {
           </Button>
         ) : null}
       </div>
+      {query.data.emailConfigured ? <MailEvents service={active?.name ?? null} /> : null}
     </div>
   )
 }

@@ -18,9 +18,11 @@ import { Hono } from "hono"
 import { createAdminAuth } from "./auth/adminAuth"
 import { createCartSigner } from "./auth/cartToken"
 import { createCustomerAuth } from "./auth/customerAuth"
+import { createMailEventsKey } from "./auth/mailEventsKey"
 import { type CommerceConfigSource, createCommerceConfig } from "./commerce/config"
 import type { AgentRuntime } from "./features/agent/runtime"
 import { healthRoute, readyRoute } from "./health"
+import { MAIL_EVENTS_PATH, mailEventsHook } from "./hooks/email"
 import { jwksRoute } from "./hooks/jwks"
 import { paymentWebhook } from "./hooks/payments/[method]"
 import { redirectUrl, resolveOrNull, shopHostOf } from "./http/appHelpers"
@@ -188,6 +190,7 @@ export function createApp(opts: AppOptions): Hono<AppEnv> {
       invalidateCommerce: () => commerce.invalidate?.(),
       cartSigner,
       unsubscribeSigner,
+      mailEventsKey: createMailEventsKey(opts.authSecret),
       agent: opts.agent,
       keepAlive: opts.keepAlive,
       notify: opts.notify,
@@ -230,9 +233,9 @@ export function createApp(opts: AppOptions): Hono<AppEnv> {
       isProxy: opts.isProxy,
     }),
   )
+  app.post(`${MAIL_EVENTS_PATH}:key`, mailEventsHook)
 
   app.all("/api/openapi.json", (c) => c.json(restOpenApi()))
-
   app.all("/api/*", serveMounted)
   app.all("/rpc/*", serveMounted)
 

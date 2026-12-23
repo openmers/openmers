@@ -43,6 +43,16 @@ export const adminMailService = {
     )
     .input(mailServiceSummarySchema)
     .output(okSchema),
+  events: adminProcedure("apps:write")
+    .meta(
+      agentTool({
+        risk: "read",
+        summary:
+          "The shop's own secret address for the mail service's webhook: bounced addresses get no more e-mail, spam complaints no more marketing. The service must send its bounce and complaint events there as JSON.",
+      }),
+    )
+    .input(z.object({}))
+    .output(z.object({ url: z.string() })),
   stop: adminProcedure("apps:write")
     .meta(
       agentTool({

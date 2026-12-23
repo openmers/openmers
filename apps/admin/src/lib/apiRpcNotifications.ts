@@ -20,6 +20,10 @@ export const notificationsRpc = {
     preview: procedure(["admin", "notifications", "preview"], notifications.preview),
     testSend: procedure(["admin", "notifications", "testSend"], notifications.testSend),
     service: {
+      events: procedure(
+        ["admin", "notifications", "service", "events"],
+        notifications.service.events,
+      ),
       use: procedure(["admin", "notifications", "service", "use"], notifications.service.use),
       stop: procedure(["admin", "notifications", "service", "stop"], notifications.service.stop),
     },

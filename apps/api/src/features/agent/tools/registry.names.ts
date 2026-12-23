@@ -142,6 +142,7 @@ export const EXPECTED_TOOL_NAMES = [
   "menus_set",
   "notifications_list",
   "notifications_preview",
+  "notifications_service_events",
   "notifications_service_stop",
   "notifications_service_try",
   "notifications_service_use",
