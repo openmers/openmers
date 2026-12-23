@@ -51,5 +51,8 @@ export async function readsNewHost(
   const host = hostOf(args)
   // a bad address is refused by the tool itself
   if (host === null || hostAllowed(host, agreedHosts(history))) return false
-  return !(await listServiceKeys(p)).some((key) => hostAllowed(host, key.hosts))
+  // the documentation of `api.example.com` usually sits on `example.com`
+  return !(await listServiceKeys(p)).some((key) =>
+    key.hosts.some((saved) => hostAllowed(host, [saved]) || saved.endsWith(`.${host}`)),
+  )
 }

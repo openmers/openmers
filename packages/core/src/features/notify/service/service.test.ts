@@ -127,5 +127,8 @@ describeOnTargets("outside mail service", (getDb) => {
     await expect(
       tryMailService(ctx, { ...input, service: { ...service, url: "http://api.relay.test" } }),
     ).rejects.toThrow(/url/)
+    await expect(
+      tryMailService(ctx, { ...input, service: { ...service, headers: {} } }),
+    ).rejects.toThrow(/no saved key/)
   })
 })

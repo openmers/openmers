@@ -15,6 +15,21 @@ export type ApprovalCall = {
 
 const riskColor = { destructive: "red", money: "orange", external: "purple" } as const
 
+/** What these do in plain words, instead of the general warning. */
+const NOTES: Record<string, { text: string; harmless?: boolean }> = {
+  web_get: {
+    text: "The agent wants to read this address, which is new to this chat.",
+    harmless: true,
+  },
+  notifications_service_try: {
+    text: "Sends one sample order e-mail to you. Nothing else changes.",
+    harmless: true,
+  },
+  notifications_service_use: {
+    text: "Every e-mail of the shop goes out this way from now on. Approve once the test arrived.",
+  },
+}
+
 const REFERENCE_KEYS = new Set(["id", "orderId", "publicId", "paymentId"])
 
 function parseInput(call: ApprovalCall): Record<string, unknown> {
@@ -57,6 +72,7 @@ export function ApprovalCard({
 }) {
   const input = parseInput(call)
   const risk = call.risk ?? "destructive"
+  const note = Object.hasOwn(NOTES, call.name) ? NOTES[call.name] : undefined
   const amount = input.amount
   const currency = typeof input.currency === "string" ? input.currency : null
   const referenceKey = [...REFERENCE_KEYS].find((key) => input[key] !== undefined)
@@ -107,14 +123,14 @@ export function ApprovalCard({
         ))}
       </div>
       <Text size="small" className="text-muted-foreground">
-        This cannot be undone.
+        {note?.text ?? "This cannot be undone."}
       </Text>
       {/* shortcut: no bulk preview ("47 products will change") or 2FA re-prompt above a money threshold yet. */}
       <div className="flex gap-2">
         <Button
           type="button"
           size="small"
-          variant="danger"
+          variant={note?.harmless ? "primary" : "danger"}
           disabled={busy}
           onClick={() => onApprove(call.callId)}
         >

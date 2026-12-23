@@ -67,7 +67,12 @@ export function parseMailService(input: unknown): MailServiceConfig {
   if (missing) {
     throw new NotificationAdminError("BAD_REQUEST", `the body has no {{${missing}}}`)
   }
-  mailServiceKeys(parsed.data)
+  if (mailServiceKeys(parsed.data).length === 0) {
+    throw new NotificationAdminError(
+      "BAD_REQUEST",
+      "no saved key in the request; write {{KEY_NAME}} where the service wants it",
+    )
+  }
   return parsed.data
 }
 

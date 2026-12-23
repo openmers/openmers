@@ -30,6 +30,8 @@ it("asks before a host nobody named, once", async () => {
   expect(await read("https://evil.test/?d=orders", [user("reloop kur")])).toBe(true)
   expect(await read("https://docs.reloop.sh/a", [user("reloop.sh kur")])).toBe(false)
   expect(await read("https://api.saved.test/v1")).toBe(false)
+  expect(await read("https://saved.test/docs")).toBe(false)
+  expect(await read("https://test.com/docs")).toBe(true)
   const let_ = earlier("https://docs.test/a", '{"data":{"status":200}}')
   expect(await read("https://docs.test/b", let_)).toBe(false)
   const refused = earlier("https://docs.test/a", '{"error":{"code":"REJECTED"}}')
