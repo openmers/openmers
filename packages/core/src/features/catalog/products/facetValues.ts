@@ -7,7 +7,7 @@ import {
   productVariants,
   variantFacetValues,
 } from "@openmers/db"
-import { and, eq, inArray, type SQL, sql } from "drizzle-orm"
+import { and, eq, inArray, type SQL, sql, type Table } from "drizzle-orm"
 import {
   type AtomicStatement,
   chunked,
@@ -153,6 +153,24 @@ export async function loadProductFacetValueRefs(
   return rows.map((row) => ({ facetCode: row.facetCode, code: row.code }))
 }
 
+/** One statement for the whole set, so a product with many variants fits one D1 batch. */
+function linkFacetValues(
+  table: Table,
+  values: Record<string, unknown>,
+  facetValueIds: readonly number[],
+  guard: SQL,
+): AtomicStatement[] {
+  if (facetValueIds.length === 0) return []
+  return [
+    guardedInsertStatement(
+      table,
+      { ...values, facetValueId: sql`j."value"` },
+      guard,
+      sql`json_each(${JSON.stringify(facetValueIds)}) j`,
+    ),
+  ]
+}
+
 export function insertProductFacetValues(
   productPublicId: string,
   facetValueIds: readonly number[],
@@ -160,9 +178,7 @@ export function insertProductFacetValues(
   guard: SQL = sql`1 = 1`,
 ): AtomicStatement[] {
   const productId = productIdByPublicId(productPublicId)
-  return facetValueIds.map((facetValueId) =>
-    guardedInsertStatement(productFacetValues, { productId, facetValueId, createdAt: now }, guard),
-  )
+  return linkFacetValues(productFacetValues, { productId, createdAt: now }, facetValueIds, guard)
 }
 
 export function insertVariantFacetValues(
@@ -172,9 +188,7 @@ export function insertVariantFacetValues(
   guard: SQL = sql`1 = 1`,
 ): AtomicStatement[] {
   const variantId = variantIdByPublicId(variantPublicId)
-  return facetValueIds.map((facetValueId) =>
-    guardedInsertStatement(variantFacetValues, { variantId, facetValueId, createdAt: now }, guard),
-  )
+  return linkFacetValues(variantFacetValues, { variantId, createdAt: now }, facetValueIds, guard)
 }
 
 /** Replaces the whole product-level set under the write guard; the old rows are deleted first. */

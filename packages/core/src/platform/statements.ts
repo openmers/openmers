@@ -1,6 +1,7 @@
 import { getTableColumns, getTableName, SQL, type Table } from "drizzle-orm"
 import { SQLiteSyncDialect } from "drizzle-orm/sqlite-core"
 import type { AtomicStatement } from "./atomic"
+import { chunked } from "./chunk"
 
 // The SQL engine is SQLite on both targets; text/parameter generation is the same (D1 and better-sqlite3).
 const dialect = new SQLiteSyncDialect()
@@ -44,6 +45,35 @@ export function guardedInsertStatement(
     sql: `insert into "${getTableName(table)}" (${names.join(", ")}) select ${select.join(", ")}${from ? ` from ${source.sql}` : ""} where ${where.sql}`,
     params: [...params, ...source.params, ...where.params],
   }
+}
+
+/**
+ * One `INSERT` for many rows of the same shape, read from a single JSON parameter: a list too long for
+ * one statement per row (D1 batch cap) or for bound values (D1 parameter cap) still fits.
+ * shortcut: no BLOB columns, JSON cannot carry them.
+ */
+export function jsonInsertStatements(
+  table: Table,
+  rows: readonly Record<string, unknown>[],
+  rowsPerStatement = 100,
+): AtomicStatement[] {
+  const [first] = rows
+  if (!first) return []
+  const columns = Object.entries(getTableColumns(table)).filter(
+    ([prop]) => first[prop] !== undefined,
+  )
+  const names = columns.map(([, column]) => `"${column.name}"`).join(", ")
+  const select = columns.map((_, i) => `json_extract("value", '$[${i}]')`).join(", ")
+  return chunked(rows, rowsPerStatement).map((chunk) => ({
+    sql: `insert into "${getTableName(table)}" (${names}) select ${select} from json_each(?)`,
+    params: [
+      JSON.stringify(
+        chunk.map((row) =>
+          columns.map(([prop, c]) => c.mapToDriverValue(row[prop] ?? null) ?? null),
+        ),
+      ),
+    ],
+  }))
 }
 
 /** Converts a hand-built `sql` fragment into an `atomic()` statement (shapes the builder lacks, like CTE/`VALUES`). */

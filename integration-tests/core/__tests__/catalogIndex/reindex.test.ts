@@ -1,5 +1,6 @@
 import {
   catalogIndexHandlers,
+  createProduct,
   deleteProduct,
   getProduct,
   getProductView,
@@ -153,4 +154,42 @@ describeOnTargets("catalog read model: reindex job", (getDb) => {
     expect(JSON.stringify(await getProductView(s.read(), "lamp"))).not.toContain("secret")
     expect((await listFiltered(s.read(), { facets: ["supplier:secret-co"] })).items).toEqual([])
   })
+  it("saves and indexes the largest product in many languages within one D1 batch", async () => {
+    const conn = getDb()
+    const s = await seedCatalog(conn)
+    const langs = ["en", "tr", "de", "fr", "es", "it", "pt", "nl", "pl", "sv", "da", "fi"]
+    conn.prepare("UPDATE channels SET langs = ?").run(JSON.stringify(langs))
+    const facetIds = Array.from({ length: 8 }, (_, i) => s.facetValue("tag", `t${i}`))
+    const codes = (name: string, count: number) =>
+      Array.from({ length: count }, (_, i) => ({ code: `${name}${i}`, name: `${name} ${i}` }))
+    const options = [
+      { code: "size", name: "Size", values: codes("s", 10) },
+      { code: "color", name: "Color", values: codes("c", 10) },
+      { code: "fabric", name: "Fabric", values: codes("f", 5) },
+    ]
+    const variants = Array.from({ length: 500 }, (_, i) => ({
+      sku: `BIG-${i}`,
+      taxCategoryCode: "standard",
+      optionValues: [
+        { option: "size", value: `s${i % 10}` },
+        { option: "color", value: `c${Math.floor(i / 10) % 10}` },
+        { option: "fabric", value: `f${Math.floor(i / 100)}` },
+      ],
+      facetValues: facetIds.map((_, f) => ({ facetCode: "tag", code: `t${f}` })),
+    }))
+    const { publicId } = await createProduct(catalogCtx(s.p, s.channel), {
+      status: "active",
+      translations: langs.map((lang) => ({ lang, name: `Shirt ${lang}`, slug: `shirt-${lang}` })),
+      options,
+      variants,
+    })
+    expect(s.count("variant_option_values")).toBe(1500)
+    expect(s.count("variant_facet_values")).toBe(4000)
+    expect(s.count("option_value_translations")).toBe(25 * langs.length)
+    await s.reindex(publicId)
+    expect(s.count("catalog_index WHERE channel_id = ?", s.channel.id)).toBe(500 * langs.length)
+    expect(s.count("catalog_index WHERE json_array_length(facet_value_ids) = 8")).toBe(
+      s.count("catalog_index"),
+    )
+  }, 60_000)
 })

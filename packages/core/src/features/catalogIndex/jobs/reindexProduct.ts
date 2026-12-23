@@ -6,7 +6,13 @@ import {
 } from "@openmers/db"
 import { sql } from "drizzle-orm"
 import type { JobHandler } from "../../../jobs/types"
-import { type AtomicStatement, type Db, type Platform, sqlStatement } from "../../../platform"
+import {
+  type AtomicStatement,
+  type Db,
+  jsonInsertStatements,
+  type Platform,
+  sqlStatement,
+} from "../../../platform"
 import { CATALOG_LISTINGS, productTag } from "../../cache"
 import { syncRuleMemberships } from "../../collections"
 import { loadLowStockThresholds } from "../../stock"
@@ -40,11 +46,13 @@ export function clearStatements(productId: number): AtomicStatement[] {
   ]
 }
 
-/** Inserts in write order; one statement per row keeps every statement under D1's bound-parameter limit. */
+/** Inserts in write order; variant rows go in bulk, so variants × channels × languages fits one D1 batch. */
 export function writeStatements(db: Db, built: BuiltIndex): AtomicStatement[] {
-  const out: AtomicStatement[] = []
+  const out: AtomicStatement[] = jsonInsertStatements(
+    catalogIndex,
+    built.rows.map(({ fts: _fts, ...row }) => row),
+  )
   for (const { fts, ...row } of built.rows) {
-    out.push(db.insert(catalogIndex).values(row).toSQL())
     if (!fts) continue
     out.push(
       sqlStatement(sql`INSERT INTO catalog_fts (rowid, name, sku, facet_text, description_excerpt)

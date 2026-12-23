@@ -7,8 +7,8 @@ import {
   productVariants,
   variantOptionValues,
 } from "@openmers/db"
-import type { SQL } from "drizzle-orm"
-import type { AtomicStatement, Db } from "../../../platform"
+import { type SQL, sql } from "drizzle-orm"
+import { type AtomicStatement, type Db, guardedInsertStatement } from "../../../platform"
 import type { resolveCreateTranslations } from "./resolveSlug"
 import {
   optionIdByCode,
@@ -98,21 +98,20 @@ export function optionRows(
           })
           .toSQL(),
       )
-      const valueId = optionValueIdByCode(productPublicId, option.code, value.code)
-      for (const translation of translations) {
-        stmts.push(
-          db
-            .insert(optionValueTranslations)
-            .values({
-              optionValueId: valueId,
-              lang: translation.lang,
-              name: value.name,
-              createdAt: now,
-              updatedAt: now,
-            })
-            .toSQL(),
-        )
-      }
+      stmts.push(
+        guardedInsertStatement(
+          optionValueTranslations,
+          {
+            optionValueId: optionValueIdByCode(productPublicId, option.code, value.code),
+            lang: sql`j."value"`,
+            name: value.name,
+            createdAt: now,
+            updatedAt: now,
+          },
+          sql`1 = 1`,
+          sql`json_each(${JSON.stringify(translations.map((t) => t.lang))}) j`,
+        ),
+      )
     })
   })
   return stmts
@@ -120,7 +119,7 @@ export function optionRows(
 
 /** The variant row and its option-value links. */
 export function variantRows(
-  { db, now, productId, productPublicId }: Rows,
+  { db, now, productId }: Rows,
   variant: Variant,
   variantPublicId: string,
 ): AtomicStatement[] {
@@ -151,17 +150,19 @@ export function variantRows(
       .toSQL(),
   )
   const variantId = variantIdByPublicId(variantPublicId)
-  for (const entry of variant.optionValues ?? []) {
+  if (variant.optionValues?.length) {
+    // an unknown code stays NULL and is refused by the NOT NULL column, as a missing id was
     stmts.push(
-      db
-        .insert(variantOptionValues)
-        .values({
-          variantId: variantId,
-          optionId: optionIdByCode(productPublicId, entry.option),
-          optionValueId: optionValueIdByCode(productPublicId, entry.option, entry.value),
-          createdAt: now,
-        })
-        .toSQL(),
+      guardedInsertStatement(
+        variantOptionValues,
+        { variantId, optionId: sql`o."id"`, optionValueId: sql`v."id"`, createdAt: now },
+        sql`1 = 1`,
+        sql`json_each(${JSON.stringify(variant.optionValues)}) j
+          LEFT JOIN "product_options" o ON o."product_id" = ${productId}
+            AND o."code" = json_extract(j."value", '$.option')
+          LEFT JOIN "option_values" v ON v."option_id" = o."id"
+            AND v."code" = json_extract(j."value", '$.value')`,
+      ),
     )
   }
   return stmts
