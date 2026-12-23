@@ -83,6 +83,44 @@ describe("shop reorder", () => {
     expect(result.json).toEqual({ added: 1, skipped: ["Item 2"] })
   })
 
+  it("takes a set from its components, a pack from its base and lets a backorder through", async () => {
+    const h = await commerceHarness(closers)
+    const a = await signedIn(h, "a@example.com")
+    const { orderId } = deliveredOrder(h, await customerId(h, "a@example.com"), 2)
+    const set = h.one<number>("SELECT id FROM product_variants WHERE public_id = ?", h.variant)
+    const part = h.run(
+      `INSERT INTO product_variants (public_id, product_id, sku, tax_category_id, created_at, updated_at)
+       SELECT 'var_part', product_id, 'PART', tax_category_id, 0, 0 FROM product_variants WHERE id = ?`,
+      set,
+    )
+    h.run("UPDATE stock_levels SET variant_id = ?, on_hand = 5, reserved = 0, safety = 0", part)
+    const apply = async () => {
+      h.run("DELETE FROM cart_lines")
+      return (await a.call("shop/reorder/apply", { orderId })).json.added
+    }
+    h.run(
+      `INSERT INTO variant_components (variant_id, component_id, quantity, position, created_at)
+       VALUES (?, ?, 2, 0, 0)`,
+      set,
+      part,
+    )
+    expect(await apply()).toBe(1)
+    h.run("UPDATE variant_components SET quantity = 3")
+    expect(await apply()).toBe(0)
+
+    h.run("DELETE FROM variant_components")
+    h.run(
+      "UPDATE product_variants SET base_variant_id = ?, unit_factor = 2 WHERE id = ?",
+      part,
+      set,
+    )
+    expect(await apply()).toBe(1)
+    h.run("UPDATE product_variants SET unit_factor = 3 WHERE id = ?", set)
+    expect(await apply()).toBe(0)
+    h.run("UPDATE product_variants SET allow_backorder = 1 WHERE id = ?", set)
+    expect(await apply()).toBe(1)
+  })
+
   it("lets a guest token re-add its own order, never another one", async () => {
     const h = await commerceHarness(closers)
     await signedIn(h, "a@example.com")

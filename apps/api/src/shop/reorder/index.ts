@@ -1,6 +1,5 @@
 import { contract, RpcError } from "@openmers/contract"
-import { addLine, CartError, getGuestOrder, sqlStatement } from "@openmers/core"
-import { sql } from "drizzle-orm"
+import { addLine, CartError, getGuestOrder, loadReorderLines } from "@openmers/core"
 import { Hono } from "hono"
 import { type RpcEnv, shopContext } from "../../rpc/context"
 import { shopInput, shopOutput } from "../../rpc/shopRoute"
@@ -9,112 +8,6 @@ import { currentCart } from "../cart/current"
 
 const shape = contract.shop.reorder
 const applyOut = shopOutput(shape.apply)
-
-type Context = Parameters<typeof currentCart>[0]
-
-type ReorderLine = {
-  name: string
-  quantity: number
-  variantPublicId: string
-  personalization: unknown
-  /** Variant and product still exist, the product is `active`, and the variant is sellable. */
-  available: boolean
-}
-
-// A corrupt personalization column must not fail the whole reorder; that line just loses it.
-function json(raw: unknown): unknown {
-  if (typeof raw !== "string") return null
-  try {
-    return JSON.parse(raw)
-  } catch {
-    return null
-  }
-}
-const num = (raw: unknown): number => Number(raw)
-
-/** An image personalization stores a `med_…` upload id that belongs to the cart it was placed from. */
-function needsImage(personalization: unknown): boolean {
-  return (
-    personalization !== null &&
-    typeof personalization === "object" &&
-    Object.values(personalization).some(
-      (value) => typeof value === "string" && value.startsWith("med_"),
-    )
-  )
-}
-
-/**
- * Reads the order lines with what re-adding needs: the current variant public id, whether the
- * variant/product is still sellable, and sellable stock in the channel's locations. The channel
- * filter is always part of both queries; a customer filter makes another customer's order `null`
- * (404), while a guest token is resolved to its own order before this runs.
- */
-async function loadReorderLines(
-  context: Context,
-  orderPublicId: string,
-  customerId: number | undefined,
-  inCart: ReadonlyMap<number, number>,
-): Promise<ReorderLine[] | null> {
-  const customer =
-    customerId === undefined ? sql`` : sql` AND "orders"."customer_id" = ${customerId}`
-  const owner = sql`"orders"."public_id" = ${orderPublicId}
-    AND "orders"."channel_id" = ${context.ctx.channel.id}${customer}`
-  const [orderRows = [], lineRows = [], stockRows = []] = await context.platform.batch([
-    sqlStatement(sql`SELECT "id" FROM "orders" WHERE ${owner}`),
-    sqlStatement(sql`SELECT l."name", l."quantity", l."personalization",
-        v."id" AS "variant_id", v."public_id" AS "variant_public_id",
-        v."deleted_at" AS "variant_deleted_at",
-        v."track_inventory", p."deleted_at" AS "product_deleted_at", p."status"
-      FROM "order_lines" l
-      JOIN "orders" ON "orders"."id" = l."order_id"
-      JOIN "product_variants" v ON v."id" = l."variant_id"
-      JOIN "products" p ON p."id" = v."product_id"
-      WHERE ${owner} ORDER BY l."id"`),
-    sqlStatement(sql`SELECT s."variant_id",
-        s."on_hand" - s."reserved" - s."safety" AS "sellable"
-      FROM "stock_levels" s
-      JOIN "channel_stock_locations" c
-        ON c."location_id" = s."location_id" AND c."channel_id" = ${context.ctx.channel.id}
-      WHERE s."variant_id" IN
-        (SELECT l."variant_id" FROM "order_lines" l JOIN "orders"
-          ON "orders"."id" = l."order_id" WHERE ${owner})`),
-  ])
-  if (!orderRows[0]) return null
-  const sellable = new Map<number, number>()
-  for (const row of stockRows) {
-    const variantId = num(row.variant_id)
-    sellable.set(variantId, Math.max(sellable.get(variantId) ?? 0, num(row.sellable)))
-  }
-  // Units already in the cart are committed to this shopper, so the re-add check must count them.
-  for (const [variantId, quantity] of inCart) {
-    const stock = sellable.get(variantId)
-    if (stock !== undefined) sellable.set(variantId, stock - quantity)
-  }
-  return lineRows.map((row) => {
-    const quantity = num(row.quantity)
-    const gone =
-      row.variant_deleted_at !== null ||
-      row.product_deleted_at !== null ||
-      String(row.status) !== "active"
-    const tracked = num(row.track_inventory) === 1
-    const variantId = num(row.variant_id)
-    const remaining = sellable.get(variantId) ?? 0
-    const inStock = !tracked || remaining >= quantity
-    const personalization = json(row.personalization)
-    // An image field needs a fresh upload owned by the current cart, so that line is skipped.
-    const available =
-      !gone && inStock && !needsImage(personalization) && quantity >= 1 && quantity <= 9999
-    // Lines of the same variant share its stock, so a later line only gets what is left.
-    if (available && tracked) sellable.set(variantId, remaining - quantity)
-    return {
-      name: String(row.name),
-      quantity,
-      variantPublicId: String(row.variant_public_id),
-      personalization,
-      available,
-    }
-  })
-}
 
 const SKIPPED_CART_CODES = new Set([
   "NOT_FOUND",
@@ -148,11 +41,12 @@ export const reorderRoutes = new Hono<RpcEnv>()
       orderId = input.orderId
     }
     const existing = await currentCart(context)
-    const inCart = new Map<number, number>()
-    for (const line of existing?.data.lines ?? []) {
-      inCart.set(line.variantId, (inCart.get(line.variantId) ?? 0) + line.quantity)
-    }
-    const lines = await loadReorderLines(context, orderId, customerId, inCart)
+    const lines = await loadReorderLines(context.platform, {
+      orderPublicId: orderId,
+      channelId: context.ctx.channel.id,
+      customerId,
+      inCart: existing?.data.lines ?? [],
+    })
     if (!lines) throw new RpcError("NOT_FOUND")
     const cart = existing ?? (await currentCart(context, { create: true }))
     if (!cart) throw new RpcError("NOT_FOUND", { message: "no cart" })

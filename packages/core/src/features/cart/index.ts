@@ -73,4 +73,5 @@ export {
   resolveCartReminderSettings,
   updateCartReminderSettings,
 } from "./reminder/settings"
+export { loadReorderLines } from "./reorder/loadReorderLines"
 export { CartError, type CartErrorCode } from "./types"

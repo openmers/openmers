@@ -1,4 +1,4 @@
-import { cartLines, carts } from "@openmers/db"
+import { cartLines, carts, orderGuestAccess, orders } from "@openmers/db"
 import { and, eq, isNull, ne, or, type SQL, sql } from "drizzle-orm"
 import type { AtomicStatement, Db } from "../../../platform"
 
@@ -32,4 +32,15 @@ export function cartErasureStatements(
       .where(and(owned, ne(carts.status, "active"), erased))
       .toSQL(),
   ]
+}
+
+/** Whoever still has an order e-mail could read the name and address on the order through its link. */
+export function orderLinkErasureStatement(
+  db: Db,
+  customerId: number,
+  erased: SQL,
+): AtomicStatement {
+  const theirs = sql`${orderGuestAccess.orderId} IN
+    (SELECT ${orders.id} FROM ${orders} WHERE ${orders.customerId} = ${customerId})`
+  return db.delete(orderGuestAccess).where(and(theirs, erased)).toSQL()
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { insertCustomer, NOW, setup } from "../merge/__testing__/seed"
+import { getGuestOrder, issueGuestToken } from "../../orders"
+import { insertCustomer, insertOrder, NOW, setup } from "../merge/__testing__/seed"
 import { anonymizeCustomer } from "./anonymizeCustomer"
 
 describe("anonymizeCustomer coupon usage", () => {
@@ -54,4 +55,25 @@ describe("anonymizeCustomer coupon usage", () => {
       `${other.publicId}@example.com`,
     ])
   })
+})
+
+it("ends the order links that were e-mailed to the customer, and nobody else's", async () => {
+  const s = await setup()
+  const c = insertCustomer(s.conn, { channelIds: [s.channelId] })
+  const other = insertCustomer(s.conn, { channelIds: [s.channelId] })
+  insertOrder(s, s.channelId, c.id, 1)
+  insertOrder(s, s.channelId, other.id, 2)
+  s.conn.prepare("UPDATE orders SET state = 'completed'").run()
+  const ctx = { platform: s.platform, now: NOW }
+  const mine = await issueGuestToken(ctx, "ord_merge1")
+  const theirs = await issueGuestToken(ctx, "ord_merge2")
+  const open = async (token: string) =>
+    (await getGuestOrder(s.platform, { token, channelId: s.channelId })) !== null
+  expect([await open(mine), await open(theirs)]).toEqual([true, true])
+  await anonymizeCustomer(s.platform, {
+    customerPublicId: c.publicId,
+    channelId: s.channelId,
+    now: NOW,
+  })
+  expect([await open(mine), await open(theirs)]).toEqual([false, true])
 })

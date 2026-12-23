@@ -125,12 +125,12 @@ export async function requestReturn(
     return { order_line_id: orderLineId, quantity, restockable }
   })
   // The quantity cap is re-checked at write time so concurrent requests cannot both take the units.
-  const caps = [...requested].map(
-    ([orderLineId, quantity]) => sql` AND EXISTS (SELECT 1 FROM "order_lines" l
-      WHERE l."id" = ${orderLineId} AND ${returnableQuantitySql} >= ${quantity})`,
-  )
+  // One parameter for all lines: D1 takes at most 100 in a statement.
+  const tooMany = sql`EXISTS (SELECT 1 FROM json_each(${JSON.stringify(lines)}) q
+    JOIN "order_lines" l ON l."id" = json_extract(q.value, '$.order_line_id')
+    WHERE ${returnableQuantitySql} < json_extract(q.value, '$.quantity'))`
   const guard = sql`EXISTS (SELECT 1 FROM "orders" WHERE "id" = ${orderId}
-    AND "channel_id" = ${ctx.channelId} AND "state" <> 'cancelled')${sql.join(caps)}`
+    AND "channel_id" = ${ctx.channelId} AND "state" <> 'cancelled') AND NOT ${tooMany}`
   const won = sql`EXISTS (SELECT 1 FROM "returns" WHERE "public_id" = ${publicId})`
   const payload = { return: publicId, order: input.orderPublicId }
   const stmts = [

@@ -20,7 +20,7 @@ import { backInStockErasureStatement } from "../../backInStock"
 import { ANONYMOUS_REVIEWER, reviewAnonymizeStatement } from "../../reviews"
 import { auditActorOf } from "../account/auditActor"
 import { CustomerError } from "../types"
-import { cartErasureStatements } from "./anonymizeCarts"
+import { cartErasureStatements, orderLinkErasureStatement } from "./anonymizeCarts"
 import { identityErasureStatements } from "./anonymizeIdentity"
 import {
   loadMergedSources,
@@ -58,6 +58,7 @@ export type AnonymizeCustomerInput = {
  * - rows merged into this customer (also through chains) lose their identity the same way
  *   (`anonymizeMerged.ts`);
  * - `consents` (append-only marketing evidence) is untouched; coupon usage rows only lose the e-mail;
+ * - links to the orders that were e-mailed without a sign-in stop working;
  * - orders, payments, refunds, returns and documents are **untouched** for legal retention.
  *
  * A channel-scoped miss reads as `NOT_FOUND`; `legal_hold` refuses with `LEGAL_HOLD`; open orders,
@@ -188,6 +189,7 @@ export async function anonymizeCustomer(
       .where(gate(eq(companyMembers.customerId, row.id)))
       .toSQL(),
     ...cartErasureStatements(db, row.id, row.email, erased),
+    orderLinkErasureStatement(db, row.id, erased),
     ...reservations.statements(erased),
     db
       .delete(customerConsentState)
