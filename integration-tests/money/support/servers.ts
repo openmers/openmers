@@ -1,4 +1,4 @@
-import { type ChildProcess, execFileSync, spawn } from "node:child_process"
+import { type ChildProcess, spawn } from "node:child_process"
 import { randomBytes } from "node:crypto"
 import { mkdtempSync, readFileSync, rmSync } from "node:fs"
 import { createServer } from "node:http"
@@ -28,10 +28,6 @@ export const newSettings = () => ({
   OPENMERS_RESEND_API_KEY: "re_test",
   OPENMERS_EMAIL_FROM: "shop@example.com",
 })
-
-function bundle(script: "build:node" | "build:worker") {
-  execFileSync("pnpm", ["run", script], { cwd: API, stdio: "pipe" })
-}
 
 async function freePort(): Promise<number> {
   const server = createServer()
@@ -76,7 +72,6 @@ export async function startNode(
   settings = newSettings(),
   database?: string,
 ): Promise<RunningShop> {
-  bundle("build:node")
   const dir = mkdtempSync(join(tmpdir(), "openmers-money-"))
   const world = await outsideServer(outside)
   const port = await freePort()
@@ -126,7 +121,6 @@ export async function startWorker(
   settings = newSettings(),
   database?: string,
 ): Promise<RunningShop> {
-  bundle("build:worker")
   const worker = await startWorkerScript({
     source: { scriptPath: join(API, "dist/worker.js") },
     bindings: { ...settings, OPENMERS_PUBLIC_URL: "http://shop.test" },

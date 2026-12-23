@@ -39,6 +39,7 @@ export default defineConfig({
         test: {
           name: "money",
           include: ["integration-tests/money/__tests__/**/*.test.ts"],
+          globalSetup: ["integration-tests/money/support/build.ts"],
           testTimeout: 60_000,
           hookTimeout: 120_000,
         },

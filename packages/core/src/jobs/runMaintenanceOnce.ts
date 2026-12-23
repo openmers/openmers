@@ -12,6 +12,7 @@ import { purgeExpiredCarts, remindAbandonedCarts } from "../features/cart"
 import { refreshSalesRanks } from "../features/catalogIndex"
 import { reconcileJob, releaseReservationStatements, sweepExpired } from "../features/checkout"
 import { retentionSweep } from "../features/customers/deletion/retentionSweep"
+import { withTimeout } from "../features/extend"
 import { autoCompleteDelivered } from "../features/fulfillment/jobs/autoCompleteDelivered"
 import { purgeExpired } from "../features/idempotency"
 import { sweepCartUploads, sweepPending } from "../features/media"
@@ -31,6 +32,9 @@ import { runStockAudit } from "./runStockAudit"
 
 /** 04-olaylar-isler-outbox "5 min sweep": the period key is also 5 minutes. */
 export const MAINTENANCE_PERIOD_MS = 300_000
+
+/** A job that hangs (a provider that never answers) must not hold up the jobs after it. The work itself goes on. */
+const TASK_TIMEOUT_MS = 120_000
 
 /** Daily report verification claims one run per UTC day, independent of the 5-min sweep period. */
 const DAY_MS = 86_400_000
@@ -52,6 +56,7 @@ export type RunMaintenanceOnceInput = {
   now: number
   periodMs?: number
   limits?: OutboxLimits
+  taskTimeoutMs?: number
   /** Installed payment methods; enables the manual-method sweep and reconciliation. */
   payments?: Pick<PaymentRegistry, "all">
 }
@@ -75,6 +80,7 @@ export async function runMaintenanceOnce(
   const periodMs = input.periodMs ?? MAINTENANCE_PERIOD_MS
   const period = Math.floor(input.now / periodMs) * periodMs
   const limits = input.limits ?? OUTBOX_LIMITS
+  const timeoutMs = input.taskTimeoutMs ?? TASK_TIMEOUT_MS
 
   const run = async (
     task: string,
@@ -91,7 +97,7 @@ export async function runMaintenanceOnce(
     if (claimed === null) return { ran: false, affected: 0 }
     let result: MaintenanceTaskResult
     try {
-      result = { ran: true, affected: await work() }
+      result = { ran: true, affected: await withTimeout(work, { ms: timeoutMs }) }
     } catch (error) {
       result = { ran: true, affected: 0, error: describeError(error) }
     }

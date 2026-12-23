@@ -184,6 +184,12 @@ describeOnTargets("orders.auto_complete_delivered", (getDb) => {
     expect(state()).toBe("placed")
   })
 
+  it("leaves the rest for the next sweep once its limit is reached", async () => {
+    const { platform, state } = setup(getDb)
+    expect(await autoCompleteDelivered(platform, { now: NOW, maxCompleted: 0 })).toBe(0)
+    expect(state()).toBe("placed")
+  })
+
   it("is idempotent", async () => {
     const { platform, state } = setup(getDb)
     expect(await autoCompleteDelivered(platform, { now: NOW })).toBe(1)

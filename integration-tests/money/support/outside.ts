@@ -43,6 +43,14 @@ export function createOutside() {
             { status: 404 },
           )
     },
+    /** A payment made before this world began: the provider still knows it. */
+    remember(reservation: string, amount: number): FakeProvider {
+      const id = String(++opened)
+      const paid = fakeStripe(Date.now, id)
+      Object.assign(paid.state, { reservation, amount, currency: "eur", status: "paid" })
+      payments.set(id, paid)
+      return paid
+    },
     /** The payment page opened for a reservation. */
     payment(reservation: string): FakeProvider {
       const found = [...payments.values()].find((p) => p.state.reservation === reservation)

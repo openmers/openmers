@@ -7,10 +7,12 @@ import { createNodePlatform } from "../../apps/api/src/platform/node"
 import { openNodeSqlite } from "../../apps/api/src/platform/node/sqlite"
 import { fullReindexChunk } from "../../packages/core/src"
 import { seedProducts } from "../../packages/test-utils/src"
+import build from "../money/support/build"
 import { createOutside } from "../money/support/outside"
 import { newSettings, type RunningShop, startNode, startWorker } from "../money/support/servers"
 import { openShop } from "../money/support/shop"
 
+build()
 const PRODUCTS = Number(process.argv[2] ?? 10_000)
 const RUN_MS = 1_500
 const CLIENTS = [1, 20]

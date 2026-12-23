@@ -191,6 +191,15 @@ describeOnTargets("runMaintenanceOnce", (getDb) => {
     expect(result.tasks.autoCompleteDelivered).toEqual({ ran: true, affected: 0 })
   })
 
+  it("goes on after a job that never answers", async () => {
+    const p = platform()
+    p.cache.set = () => new Promise(() => {})
+    const result = await runMaintenanceOnce(p, { now: NOW, taskTimeoutMs: 200 })
+    expect(result.tasks.deadManSwitch.error).toContain("timed out")
+    expect(result.tasks.alerts).toMatchObject({ ran: true })
+    expect(result.tasks.alerts.error).toBeUndefined()
+  })
+
   it("requeues a stuck sending row", async () => {
     const p = platform()
     await p.atomic([

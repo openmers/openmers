@@ -198,6 +198,14 @@ describeOnTargets("outbox queries", (getDb) => {
     expect((await p.db.select().from(outbox)).map((r) => r.publicId)).toEqual(["evt_new"])
   })
 
+  it("purgeSent deletes a large backlog in small steps", async () => {
+    const p = platform()
+    const job = { kind: "notify" as const, payload: {} }
+    await p.atomic([1, 2, 3, 4, 5].map(() => enqueueStatement(p.db, job, NOW - 604_800_000)))
+    await p.atomic([p.db.update(outbox).set({ status: "sent" }).toSQL()])
+    expect(await purgeSent(p, { now: NOW, batch: 2 })).toBe(5)
+  })
+
   it("claim and sweep queries do not do a full scan", async () => {
     const p = platform()
     assertNoFullScan(getDb(), dueCandidatesQuery(p.db, { now: NOW, limit: 10 }))

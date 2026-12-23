@@ -3,6 +3,7 @@
 // `--only=<regex>` asks just the matching sentences; `--check` runs without a model. A sentence passes
 // when an expected tool was called and worked, or, for risky work, waits for the admin's approval.
 // Costs model tokens; not in CI.
+import build from "../money/support/build"
 import { createOutside } from "../money/support/outside"
 import { newSettings, startNode } from "../money/support/servers"
 import { type Json, openShop } from "../money/support/shop"
@@ -24,6 +25,7 @@ const settings = {
   OPENMERS_LLM_MODEL: fake ? "fake" : (OPENMERS_LLM_MODEL ?? ""),
   ...(OPENMERS_LLM_API_KEY && !fake ? { OPENMERS_LLM_API_KEY } : {}),
 }
+build()
 const outside = createOutside()
 const server = await startNode(outside, settings)
 

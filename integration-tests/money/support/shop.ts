@@ -44,10 +44,7 @@ export async function openShop(shop: RunningShop, outside: Outside) {
     store: { country: "DE", currency: "EUR", lang: "en", timezone: "Europe/Berlin" },
   })
   await admin.must("admin/auth/login", owner)
-  // setup made the warehouse and the base price list
-  const [location] = (await admin.must("admin/stock/locations/list")) as unknown as Json[]
-  const [list] = (await admin.must("admin/priceLists/list")) as unknown as Json[]
-  const shipping = await admin.must("admin/shippingMethods/create", {
+  await admin.must("admin/shippingMethods/create", {
     name: "Parcel",
     calculatorCode: "flat",
     calculatorArgs: { amount: 500 },
@@ -66,7 +63,25 @@ export async function openShop(shop: RunningShop, outside: Outside) {
     await admin.must("admin/paymentCredentials/set", { handlerCode: "stripe", name, value })
   }
 
-  let products = 0
+  return shopOf(shop, outside, admin)
+}
+
+/** A shop an earlier version left behind (`fixtures/`), opened with the owner it was made with. */
+export async function reopenShop(shop: RunningShop, outside: Outside) {
+  const admin = browser(shop)
+  const owner = { email: "owner@example.com", password: "upgrade-test-owner" }
+  await admin.must("admin/auth/login", owner)
+  return shopOf(shop, outside, admin)
+}
+
+async function shopOf(shop: RunningShop, outside: Outside, admin: ReturnType<typeof browser>) {
+  // setup made the warehouse and the base price list
+  const [location] = (await admin.must("admin/stock/locations/list")) as unknown as Json[]
+  const [list] = (await admin.must("admin/priceLists/list")) as unknown as Json[]
+  const methods = await admin.must("admin/shippingMethods/list")
+  const shipping = (methods.items ?? methods)[0] as Json
+  const before = await admin.must("admin/products/list", {})
+  let products = before.items.length
   return {
     admin,
     /** A physical product at 40.00 EUR with `stock` pieces; returns its variant. */
