@@ -55,7 +55,9 @@ export const shopAppsRoutes = new Hono<RpcEnv>()
     })
     if (!result.ok) {
       console.warn(`[storeApp.visitor] ${key}/${name}: ${result.message}`)
-      return c.json({ ok: false, output: null, message: result.message }, 200)
+      // the app's own words are for the visitor; why the server could not run it is not
+      const message = result.error === "FAILED" ? result.message : "the app did not answer"
+      return c.json({ ok: false, output: null, message }, 200)
     }
     await noteGoodRun(platform, { key, kind: "run" }, ctx.now)
     return c.json({ ok: true, output: result.output, message: null }, 200)

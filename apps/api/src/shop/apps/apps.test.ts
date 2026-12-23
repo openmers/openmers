@@ -103,6 +103,10 @@ it("runs only what the app lists for visitors, and says which customer asks", as
     ok: false,
     message: "No such licence",
   })
+  // what is wrong with the server is not for them
+  const broken = { ok: false, error: "UNAVAILABLE", message: "/srv/workerd ENOENT", logs: [] }
+  Object.assign(h.platform, { codeRunner: { run: async () => broken } })
+  expect((await run(h.client(), "A1")).json).toMatchObject({ message: "the app did not answer" })
   // visitors cannot stop an app by making it fail
   expect(h.one("SELECT failures FROM store_apps")).toBe(0)
   expect(routeGroup("/rpc/shop/apps/run")).toBe("appRun")
