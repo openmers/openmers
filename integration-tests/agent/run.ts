@@ -67,11 +67,11 @@ try {
     if (ok) passed++
     const trace = calls.map((call) => `${call.name}(${call.status})`).join(" → ")
     console.log(`${ok ? "ok  " : "FAIL"} ${sentence.says}\n       ${trace || "no tool"}`)
-    if (ok) continue
+    // a failed call is worth reading even when the agent got there another way
     for (const call of calls) {
       if (call.status === "failed") console.log(`       ! ${JSON.stringify(call).slice(0, 700)}`)
     }
-    console.log(`       > ${messages.at(-1)?.text ?? "no answer"}`)
+    if (!ok) console.log(`       > ${messages.at(-1)?.text ?? "no answer"}`)
   }
   const usage = await shop.admin.must("admin/agent/usage/get", {})
   console.log(`\n${passed}/${asked.length} passed; usage: ${JSON.stringify(usage)}`)
