@@ -122,7 +122,7 @@ describe("admin site", () => {
       String((await get(port, `/admin/${name}`)).headers["content-security-policy"])
     expect(await policy("app-frame.html")).toContain("frame-src 'self'")
     const view = await policy("app-view.html")
-    expect(view).toContain("sandbox allow-scripts; default-src 'none'")
+    expect(view).toContain("sandbox allow-scripts allow-forms; default-src 'none'")
     expect(view).not.toMatch(/allow-same-origin|connect-src|https?:/)
   })
 

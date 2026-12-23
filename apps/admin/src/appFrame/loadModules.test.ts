@@ -1,5 +1,6 @@
 import { fromFrame } from "@openmers/contract/appFrame"
 import { expect, it } from "vitest"
+import { loadLibraries } from "./libraries"
 import { loadModules } from "./loadModules"
 
 const provided = { react: { version: "19" } }
@@ -42,4 +43,16 @@ it("takes only known messages from the frame", () => {
   ]) {
     expect(fromFrame(bad)).toBeNull()
   }
+})
+
+it("gives a page the approved libraries it imports, with their default export", async () => {
+  const modules = {
+    "page.tsx": `const e = require("@editorjs/header"); const q = require('qrcode.react');
+      require("left-pad"); exports.default = () => [typeof e.default, e.__esModule, typeof q.QRCodeSVG]`,
+  }
+  const page = { entry: "page.tsx", modules }
+  expect(Object.keys(await loadLibraries(page))).toEqual(["@editorjs/header", "qrcode.react"])
+  const provided = { ...(await loadLibraries(page)), "left-pad": {} }
+  const Page = loadModules(page, provided) as unknown as () => unknown
+  expect(Page()).toEqual(["function", true, expect.stringMatching(/function|object/)])
 })

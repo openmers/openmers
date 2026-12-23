@@ -107,6 +107,26 @@ describe("admin.storeApps", () => {
     expect((await call("storeApps/drafts/apply", { id, revision })).status).toBe(400)
   })
 
+  it("lets a page use approved libraries, and upload only when that was reviewed", async () => {
+    const { call, draft } = await setup()
+    const page = `import Editor from "@editorjs/editorjs"; import { shop } from "@openmers/app"
+      export default () => <input onChange={(e) => shop.upload(e.target.files[0])} title={typeof Editor} />`
+    const without = await draft({ ...FILES, "page.tsx": page })
+    expect(without.problems).toEqual([expect.stringMatching(/shop\.upload needs "media:write"/)])
+    const permissions = [...manifest.permissions, "media:write"]
+    const files = {
+      ...FILES,
+      "app.json": JSON.stringify({ ...manifest, permissions }),
+      "page.tsx": page,
+    }
+    const { id, revision, problems } = await draft(files)
+    expect(problems).toEqual([])
+    const opened = async (target: object) => (await call("storeApps/page", { target })).body.uploads
+    expect(await opened({ draft: id })).toBe(false)
+    await call("storeApps/drafts/apply", { id, revision })
+    expect(await opened({ key: "depot" })).toBe(true)
+  })
+
   it("lets only people with the app's own permissions open it", async () => {
     const { call, draft, login } = await setup()
     await call("storeApps/drafts/apply", await draft(FILES))

@@ -201,15 +201,18 @@ const breadcrumbLd = jsonLdScript(
           </form>
         )
       }
+      {
+        productApps.map(({ key }) => (
+          <AppView
+            app={key}
+            view="product"
+            title={title}
+            data={{ lang, product: { id: product.id, title: product.title } }}
+          />
+        ))
+      }
     </div>
   </div>
-  {
-    productApps.map(({ key }) => (
-      <div class="mt-8">
-      <AppView app={key} view="product" title={title} data={{ lang, product: { id: product.id, title: product.title } }} />
-      </div>
-    ))
-  }
   {
     related.length > 0 && (
       <section class="flex flex-col gap-6 border-t border-border pt-10">

@@ -28,7 +28,7 @@ cat > "$assets/_headers" <<'HEADERS'
   Content-Security-Policy: default-src 'none'; style-src 'self'; frame-src 'self'; frame-ancestors 'self'
 
 /admin/app-view*
-  Content-Security-Policy: sandbox allow-scripts; default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; form-action 'none'; base-uri 'none'; frame-ancestors 'self'
+  Content-Security-Policy: sandbox allow-scripts allow-forms; default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; form-action 'none'; base-uri 'none'; frame-ancestors 'self'
 HEADERS
 # The storefront has an address of its own here, so it carries the frame for the shop's own small apps too.
 frame=apps/storefront/dist-cloudflare/client/admin
@@ -47,5 +47,5 @@ cat >> "$frame/../_headers" <<'HEADERS'
   Content-Security-Policy: default-src 'none'; style-src 'self'; frame-src 'self'
 
 /admin/app-view*
-  Content-Security-Policy: sandbox allow-scripts; default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; form-action 'none'; base-uri 'none'
+  Content-Security-Policy: sandbox allow-scripts allow-forms; default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; form-action 'none'; base-uri 'none'
 HEADERS

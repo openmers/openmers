@@ -29,7 +29,7 @@ const FRAME_POLICY: Record<string, string> = {
     "default-src 'none'; style-src 'self'; frame-src 'self'; frame-ancestors 'self'",
   // no origin, no network; the page is evaluated from the text the admin sends
   "app-view.html":
-    "sandbox allow-scripts; default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; form-action 'none'; base-uri 'none'; frame-ancestors 'self'",
+    "sandbox allow-scripts allow-forms; default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; form-action 'none'; base-uri 'none'; frame-ancestors 'self'",
 }
 
 /** Headers of one file under `/admin/`: the app frame's policy, and its scripts readable without an origin. */

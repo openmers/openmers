@@ -14,3 +14,11 @@ export async function uploadMedia(file: File, bucket: "public" | "private"): Pro
   if (confirmed.status !== "ready") throw new Error(`File rejected (${confirmed.reason ?? "type"})`)
   return ticket.id
 }
+
+/** Newest media first; the just-confirmed image is on the first page. */
+export async function resolveImageUrl(mediaId: string): Promise<string> {
+  const page = await rpc.admin.media.list({ limit: 50, mime: "image/" })
+  const item = page.items.find((entry) => entry.id === mediaId)
+  if (!item?.image?.url) throw new Error("Uploaded image is not available.")
+  return item.image.url
+}

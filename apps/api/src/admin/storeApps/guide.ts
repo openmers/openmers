@@ -1,3 +1,4 @@
+import { APP_LIBRARIES } from "@openmers/contract/appLibraries"
 import { APP_PERMISSIONS, STORE_APP_EVENTS } from "@openmers/core"
 import { z } from "zod"
 import type { AdminRouteMeta } from "../../rpc/adminRoute"
@@ -33,9 +34,11 @@ Try with data of your own; do not change the products, stock or orders of the sh
 Not possible for a small app yet: pages in the customer account, payments, prices.
 
 ## Ready examples
-Start from one when it fits: storeApps_drafts_create with "example", then read its files and change what the shop needs.
+Start from one when it fits: storeApps_drafts_create with "example", then read its files and change what the shop needs;
+name the app and word its admin page in the admin's language.
 - appointments: a product sold with a time. The buyer picks a free one on the product page, it is held while they check
-  out, confirmed by the order, given back when cancelled, and a reminder goes out the day before.
+  out, confirmed by the order, given back when cancelled, and a reminder goes out the day before. Create the
+  product with fulfillmentType "digital" when nobody ships it: no delivery is then asked or charged.
 - loyalty-points: points for completed orders, taken back on refunds, which customers turn into store credit at /apps/<key>.
 They also show how to write a race-free booking (records.claim) and a balance (records.update).
 
@@ -86,6 +89,7 @@ packages, no files or variables, no network but fetch below. await store(call, i
 - credit.give { key, customer, amount, reason } (needs buyers.credit) gives a customer store credit they can spend at
   checkout; amount is in minor units of the shop's currency, one key gives once, and dailyMax caps what one customer gets
   in a day. Take the points or whatever it is for away first, keep the key with it, and give again if unsure.
+  Rewards are money: unless the admin names a rate, give back 1 to 5 percent of an order, and say the rate.
 - shop answers { currency, lang, timeZone }. Code runs in UTC: use timeZone for anything about days and hours.
 - me answers { id, name } of the person using the page, null for an event or schedule.
 - checkout.fields are asked on the order form: type "text" (default), "checkbox" (value "yes"), "choice" with
@@ -99,12 +103,18 @@ packages, no files or variables, no network but fetch below. await store(call, i
   it work once the app is applied.
 
 The page is a .tsx file, its default export is a React 19 component. It may import react, @openmers/ui,
-@openmers/ui/icons, @openmers/app and its own files. const { shop } from "@openmers/app": await shop.run("add", input)
+@openmers/ui/icons, @openmers/app, its own files and the libraries below; nothing else can be installed. const { shop } from "@openmers/app": await shop.run("add", input)
 runs a function. The page has no network, cookies or storage. Build it from @openmers/ui (Container, Heading, Text,
 Button, Input, Label, Textarea, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Switch, Checkbox, Table,
 TableHeader, TableRow, TableHeaderCell, TableBody, TableCell, StatusBadge color="green|orange|red|grey", Badge, Alert
 variant="error|success|warning|info", Tabs, toast.success) and Tailwind layout classes (flex, grid, gap-4, p-4 ...).
 Show loading, empty and error states, in the admin's language.
+await shop.upload(file) puts an image from a file field into the media library and answers { id, url }: keep the url in a
+record, never the image itself. It needs "media:write", works in the admin page only, and once the app is applied.
+Libraries (only those a page imports are loaded; use one instead of writing its like):
+${Object.entries(APP_LIBRARIES)
+  .map(([name, use]) => `- ${name}: ${use}`)
+  .join("\n")}
 A view of the shop is such a component too. A page gets { lang, query }, the product part { lang, product: { id, title } };
 write its texts in lang. shop.open("/cart") leads to a page of the shop; plain links do not work. No heading: the page
 has one. Keep it light and let it work on a phone. The product part renders null when it has nothing for that product.

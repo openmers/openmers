@@ -221,6 +221,8 @@ export const adminStoreApps = {
         name: z.string(),
         entry: z.string(),
         modules: z.record(z.string(), z.string()),
+        /** Whether it may put images into the media library; a draft never does. */
+        uploads: z.boolean(),
         /** Of the draft; NULL for the live app. */
         revision: z.number().int().nullable(),
       }),

@@ -4,8 +4,8 @@ import { rpc } from "./api"
 import { $channel } from "./channel"
 import { usePermissions } from "./permissions"
 
-/** Default currency of the active channel; `null` while loading, `undefined` without `channels:read`. */
-export function useChannelCurrency(): string | null | undefined {
+/** The active channel; `null` while loading, `undefined` without `channels:read`. */
+export function useActiveChannel() {
   const code = useStore($channel)
   const { can } = usePermissions()
   const { data, isLoading } = useQuery({
@@ -14,5 +14,10 @@ export function useChannelCurrency(): string | null | undefined {
   })
   if (isLoading) return null
   return data?.find((channel) => (code ? channel.code === code : channel.isDefault))
-    ?.defaultCurrency
+}
+
+/** Default currency of the active channel; `null` while loading, `undefined` without `channels:read`. */
+export function useChannelCurrency(): string | null | undefined {
+  const channel = useActiveChannel()
+  return channel === null ? null : channel?.defaultCurrency
 }

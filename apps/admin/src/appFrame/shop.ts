@@ -19,17 +19,27 @@ export function settle(message: Extract<ToFrame, { type: "openmers:app:result" }
 /** Calls the page still waits for. */
 export const openCalls = () => waiting.size
 
+type Question =
+  | Omit<Extract<FromFrame, { type: "openmers:app:run" }>, "id">
+  | Omit<Extract<FromFrame, { type: "openmers:app:upload" }>, "id">
+
+function ask(question: Question): Promise<unknown> {
+  last += 1
+  const id = last
+  return new Promise((resolve, reject) => {
+    waiting.set(id, { resolve, reject })
+    send({ ...question, id })
+  })
+}
+
 /** `@openmers/app`: what a page can do beside drawing itself. */
 export const shop = {
   /** Runs one of the app's functions; rejects with its error message. */
-  run(name: string, input?: unknown): Promise<unknown> {
-    last += 1
-    const id = last
-    return new Promise((resolve, reject) => {
-      waiting.set(id, { resolve, reject })
-      send({ type: "openmers:app:run", id, run: name, input: input ?? null })
-    })
-  },
+  run: (name: string, input?: unknown): Promise<unknown> =>
+    ask({ type: "openmers:app:run", run: name, input: input ?? null }),
+  /** Puts an image into the shop's media library; its address goes into the app's records. */
+  upload: (file: File) =>
+    ask({ type: "openmers:app:upload", file }) as Promise<{ id: string; url: string }>,
   /** Fills one of the app's hidden checkout fields for this visitor. */
   answer: (key: string, value: string): void => send({ type: "openmers:app:answer", key, value }),
   /** Leads the visitor to a page of the shop, e.g. `/cart`. */

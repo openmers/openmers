@@ -1,13 +1,12 @@
 import { toast } from "@openmers/ui"
 import { Editor } from "@tinymce/tinymce-react"
 import { useMemo } from "react"
-import { rpc } from "../lib/api"
 import {
   createFilePickerCallback,
   createImagesUploadHandler,
   IMAGE_ACCEPT,
 } from "../lib/richTextImageUpload"
-import { uploadMedia } from "../lib/uploadMedia"
+import { resolveImageUrl, uploadMedia } from "../lib/uploadMedia"
 import "tinymce"
 import "tinymce/icons/default/icons.js"
 import "tinymce/models/dom/model.js"
@@ -27,14 +26,6 @@ export type RichTextEditorProps = {
   onChange: (html: string) => void
   placeholder?: string
   disabled?: boolean
-}
-
-/** Newest media first; the just-confirmed image is on the first page. */
-async function resolveImageUrl(mediaId: string): Promise<string> {
-  const page = await rpc.admin.media.list({ limit: 50, mime: "image/" })
-  const item = page.items.find((entry) => entry.id === mediaId)
-  if (!item?.image?.url) throw new Error("Uploaded image is not available.")
-  return item.image.url
 }
 
 function pickImageFile(): Promise<File | null> {

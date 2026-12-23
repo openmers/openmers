@@ -1,3 +1,4 @@
+import { APP_LIBRARIES, isAppLibrary } from "@openmers/contract/appLibraries"
 import {
   type DraftReview,
   type StoreAppCode,
@@ -51,8 +52,12 @@ function importProblems(name: string, code: string, names: readonly string[]): s
     if (target.startsWith(".")) {
       return resolves(name, target, names) ? [] : [`${name}: no file for import "${target}"`]
     }
-    const known = [...PAGE_IMPORTS].filter((entry) => entry !== "react/jsx-runtime").join(", ")
-    return PAGE_IMPORTS.has(target) ? [] : [`${name}: "${target}" is not available; use ${known}`]
+    const known = [...PAGE_IMPORTS, ...Object.keys(APP_LIBRARIES)]
+      .filter((entry) => entry !== "react/jsx-runtime")
+      .join(", ")
+    return PAGE_IMPORTS.has(target) || isAppLibrary(target)
+      ? []
+      : [`${name}: "${target}" is not available; use ${known}`]
   })
 }
 
@@ -80,13 +85,27 @@ function callProblems(
   return [...problems]
 }
 
+/** A page puts files into the media library only when the manifest a person reviewed says so. */
+function uploadProblems(
+  files: Readonly<Record<string, string>>,
+  { permissions }: StoreAppManifest,
+) {
+  if (permissions.includes("media:write")) return []
+  return Object.entries(files)
+    .filter(([name, text]) => PAGE_FILE.test(name) && /\bshop\s*\.\s*upload\b/.test(text))
+    .map(([name]) => `${name}: shop.upload needs "media:write" in app.json permissions`)
+}
+
 /** Everything that keeps an app from working, found without running it. */
 export function draftProblems(
   review: Pick<DraftReview, "problem" | "files" | "manifest">,
   routes: Routes,
 ): string[] {
   const problems = review.problem === null ? [] : [review.problem]
-  if (review.manifest) problems.push(...callProblems(review.files, review.manifest, routes))
+  if (review.manifest) {
+    problems.push(...callProblems(review.files, review.manifest, routes))
+    problems.push(...uploadProblems(review.files, review.manifest))
+  }
   const pageFiles = Object.keys(review.files).filter((name) => PAGE_FILE.test(name))
   for (const [name, text] of Object.entries(review.files)) {
     try {
@@ -120,7 +139,9 @@ export function viewCode(files: Readonly<Record<string, string>>, entry: string)
 }
 
 /** The admin page of an app, or one of its views in the shop. */
-export function pageOf({ manifest, files, revision }: StoreAppCode, view?: string) {
+export function pageOf({ manifest, files, revision, draftId }: StoreAppCode, view?: string) {
   const entry = view ? storefrontFile(manifest, view) : manifest.page?.file
-  return entry ? { name: manifest.name, revision, ...viewCode(files, entry) } : null
+  if (!entry) return null
+  const uploads = draftId === 0 && !view && manifest.permissions.includes("media:write")
+  return { name: manifest.name, revision, uploads, ...viewCode(files, entry) }
 }

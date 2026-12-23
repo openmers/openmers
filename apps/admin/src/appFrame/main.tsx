@@ -5,6 +5,7 @@ import * as icons from "@openmers/ui/icons"
 import * as React from "react"
 import * as jsxRuntime from "react/jsx-runtime"
 import { createRoot } from "react-dom/client"
+import { loadLibraries } from "./libraries"
 import { loadModules } from "./loadModules"
 import { look } from "./look"
 import { admin, send, settle, shop } from "./shop"
@@ -40,7 +41,7 @@ const show = (content: React.ReactNode) =>
     </div>,
   )
 
-window.addEventListener("message", (event: MessageEvent<ToFrame>) => {
+window.addEventListener("message", async (event: MessageEvent<ToFrame>) => {
   if (event.source !== admin) return
   if (event.data.type === "openmers:app:result") settle(event.data)
   if (event.data.type !== "openmers:app:load") return
@@ -50,7 +51,10 @@ window.addEventListener("message", (event: MessageEvent<ToFrame>) => {
     for (const [name, value] of Object.entries(around?.vars ?? {})) {
       document.documentElement.style.setProperty(name, value)
     }
-    const Page = loadModules(event.data, provided)
+    const Page = loadModules(event.data, {
+      ...provided,
+      ...(await loadLibraries(event.data)),
+    })
     show(<Page {...props} />)
     if (press) void look(press).then((text) => send({ type: "openmers:app:seen", text }))
   } catch (error) {

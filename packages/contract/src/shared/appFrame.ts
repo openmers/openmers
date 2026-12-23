@@ -24,6 +24,7 @@ export type FromFrame =
   | { type: "openmers:app:size"; height: number }
   | { type: "openmers:app:open"; path: string }
   | { type: "openmers:app:answer"; key: string; value: string }
+  | { type: "openmers:app:upload"; id: number; file: File }
 
 /** What came from the frame, or `null`: the app's own code can post anything. */
 export function fromFrame(data: unknown): FromFrame | null {
@@ -49,7 +50,10 @@ export function fromFrame(data: unknown): FromFrame | null {
     if (!/^[a-zA-Z][a-zA-Z0-9_-]{0,39}$/.test(key) || typeof value !== "string") return null
     return { type: "openmers:app:answer", key, value: value.slice(0, 200) }
   }
-  const { id, run, input } = message
+  const { id, run, input, file } = message
+  if (message.type === "openmers:app:upload" && typeof id === "number" && file instanceof File) {
+    return { type: "openmers:app:upload", id, file }
+  }
   if (message.type === "openmers:app:run" && typeof id === "number" && typeof run === "string") {
     return { type: "openmers:app:run", id, run, input }
   }
@@ -60,6 +64,8 @@ export type AppFrameHost = {
   page: AppPage & Pick<Extract<ToFrame, { type: "openmers:app:load" }>, "look" | "props" | "shop">
   /** Runs one of the app's functions; what it throws reaches the page as its message. */
   run(name: string, input: unknown): Promise<unknown>
+  /** Puts an image the person picked into the media library; a page of the shop has none. */
+  upload?(file: File): Promise<{ id: string; url: string }>
   onError?(message: string): void
   onSeen?(text: string): void
   onSize?(height: number): void
@@ -73,6 +79,10 @@ export function hostAppFrame(iframe: HTMLIFrameElement, host: AppFrameHost): () 
   // app-frame.html holds the closed frame the app itself runs in
   const view = () => iframe.contentWindow?.[0]
   const send = (message: ToFrame) => view()?.postMessage(message, "*")
+  const upload = (file: File) => {
+    if (!host.upload) throw new Error("Files can only be uploaded in the admin")
+    return host.upload(file)
+  }
   const listen = async (event: MessageEvent) => {
     if (!event.source || event.source !== view()) return
     const message = fromFrame(event.data)
@@ -89,10 +99,15 @@ export function hostAppFrame(iframe: HTMLIFrameElement, host: AppFrameHost): () 
         return host.onOpen?.(message.path)
       case "openmers:app:answer":
         return host.onAnswer?.(message.key, message.value)
+      case "openmers:app:upload":
       case "openmers:app:run": {
         const reply = { type: "openmers:app:result", id: message.id } as const
         try {
-          send({ ...reply, ok: true, output: await host.run(message.run, message.input) })
+          const output =
+            message.type === "openmers:app:run"
+              ? await host.run(message.run, message.input)
+              : await upload(message.file)
+          send({ ...reply, ok: true, output })
         } catch (error) {
           const text = error instanceof Error ? error.message : "The app stopped"
           send({ ...reply, ok: false, message: text })

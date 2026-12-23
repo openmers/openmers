@@ -18,6 +18,8 @@ import { type FormEvent, useEffect, useState } from "react"
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 const WEEK = [1, 2, 3, 4, 5, 6, 0]
+/** Offered for a product that has no hours yet: working days. */
+const USUAL = Object.fromEntries([1, 2, 3, 4, 5].map((day) => [day, ["09:00", "17:00"]]))
 
 export type Service = {
   key: string
@@ -113,7 +115,7 @@ export function Services({
                   name={`${edge}${day}`}
                   type="time"
                   aria-label={`${DAYS[day]} ${edge}`}
-                  defaultValue={current?.hours[day]?.[i] ?? ""}
+                  defaultValue={(current?.hours ?? USUAL)[day]?.[i] ?? ""}
                 />
               ))}
             </div>
