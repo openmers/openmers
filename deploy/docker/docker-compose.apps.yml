@@ -9,4 +9,5 @@ services:
       args: { APPS: "1" }
     environment:
       OPENMERS_WORKERD: /opt/workerd/workerd
-    security_opt: ["seccomp=unconfined", "systempaths=unconfined", "apparmor=${OPENMERS_APPARMOR:-unconfined}"]
+    security_opt:
+      ["seccomp=unconfined", "systempaths=unconfined", "apparmor=${OPENMERS_APPARMOR:-unconfined}"]

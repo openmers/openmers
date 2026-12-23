@@ -2,6 +2,7 @@ import { type ChildProcess, spawn } from "node:child_process"
 import { randomUUID } from "node:crypto"
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { createServer, request, type Server } from "node:http"
+import type { Socket } from "node:net"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import type { CodeResult, CodeRun, CodeRunner } from "@openmers/core"
@@ -102,12 +103,24 @@ export function nodeCodeRunner(opts: NodeCodeRunnerOptions): CodeRunner & { clos
   function start(): Host {
     rmSync(join(dir, "in.sock"), { force: true })
     const [program, args] = command(opts, dir)
-    const child = spawn(program, args, { cwd: dir, env: {}, stdio: "ignore" })
+    const child = spawn(program, args, { cwd: dir, env: {}, stdio: ["ignore", "ignore", "pipe"] })
     child.unref()
+    // why it did not start: a missing program, or a server that forbids the wall
+    let reason = ""
+    const heard = child.stderr as Socket
+    heard.on("data", (part) => {
+      if (reason.length < 300) reason += part
+    })
+    heard.unref()
     const started: Host = {
       child,
       gone: new Promise((resolve) => {
-        child.once("exit", () => resolve()).once("error", () => resolve())
+        child
+          .once("exit", () => resolve())
+          .once("error", (error) => {
+            reason ||= error.message
+            resolve()
+          })
       }),
       ready: Promise.resolve(),
     }
@@ -123,7 +136,11 @@ export function nodeCodeRunner(opts: NodeCodeRunnerOptions): CodeRunner & { clos
         await new Promise((resolve) => setTimeout(resolve, 20))
       }
       stop(started)
-      throw new Error("the code runner did not start")
+      // its last words can come after its end
+      await new Promise((resolve) => setTimeout(resolve, 50))
+      throw new Error(
+        `the code runner did not start: ${reason.trim().slice(0, 300) || "no answer"}`,
+      )
     })()
     return started
   }

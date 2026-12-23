@@ -57,14 +57,20 @@ for (const sandbox of ["none", "bwrap"] as const) {
   })
 }
 
-it("says so when the program is missing", async () => {
-  const runner = nodeCodeRunner({ workerd: "/nowhere/workerd", sandbox: "none" })
+it.each([
+  ["is missing", "/nowhere/workerd", "ENOENT"],
+  ["ends at once", process.execPath, "serve"],
+])("says why when the program %s", async (_, workerd, reason) => {
+  const runner = nodeCodeRunner({ workerd, sandbox: "none" })
   const run = {
     app: "a",
     entry: "a.js",
     modules: { "a.js": "export default () => 1" },
     input: null,
   }
-  expect(await runner.run({ ...run, store: readsOrders })).toMatchObject({ error: "UNAVAILABLE" })
+  expect(await runner.run({ ...run, store: readsOrders })).toMatchObject({
+    error: "UNAVAILABLE",
+    message: expect.stringContaining(reason),
+  })
   runner.close()
 })
