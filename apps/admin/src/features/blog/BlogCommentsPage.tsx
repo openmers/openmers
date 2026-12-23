@@ -9,6 +9,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Skeleton,
   StatusBadge,
   Switch,
   Text,
@@ -54,7 +55,7 @@ function Settings() {
   })
   if (!canRead) return null
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return null
+  if (!query.data) return <Skeleton className="h-32 w-full" />
   return (
     <Container className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
@@ -94,6 +95,14 @@ function Moderation() {
     }),
     placeholderData: keepPreviousData,
   })
+  const settings = useQuery({
+    ...rpc.admin.blogComments.settings.get.queryOptions(),
+    enabled: can("settings:read"),
+  })
+  // Without the right to read the setting, the refused list tells.
+  const off =
+    settings.data?.enabled === false ||
+    (query.error instanceof RpcError && query.error.code === "APP_DISABLED")
   const moderate = useMutation({
     mutationFn: (input: { id: string; status: Status }) => rpc.admin.blogComments.moderate(input),
     onSuccess: () => {
@@ -129,12 +138,12 @@ function Moderation() {
         aria-label="Search blog comments"
         className="max-w-sm"
       />
-      {query.error ? (
-        <Alert variant="error">
-          {query.error instanceof RpcError && query.error.code === "APP_DISABLED"
-            ? "Blog comments are turned off. Turn them on above to moderate."
-            : toApiError(query.error).message}
-        </Alert>
+      {off ? (
+        <Alert variant="info">Blog comments are turned off. Turn them on above to moderate.</Alert>
+      ) : query.error ? (
+        <Alert variant="error">{toApiError(query.error).message}</Alert>
+      ) : query.isPending ? (
+        <Skeleton className="h-24 w-full" />
       ) : (
         <div className="flex flex-col gap-2">
           {(query.data?.items ?? []).map((comment) => (

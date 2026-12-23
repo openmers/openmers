@@ -3,16 +3,21 @@ import userEvent from "@testing-library/user-event"
 import { afterEach, expect, it, vi } from "vitest"
 import { me, mockApi } from "../test/http"
 import { renderApp } from "../test/renderApp"
-import { screenReads } from "./firstReads"
 import { navItems } from "./nav"
+import { screenReads } from "./screenReads"
 
 afterEach(() => vi.unstubAllGlobals())
 
 const all = navItems.flatMap((item) => [item, ...(item.children ?? [])])
-const permissions = [...new Set(all.flatMap((item) => item.permission ?? []))]
+const permissions = [...new Set(all.flatMap((item) => item.permission ?? [])), "settings:read"]
 
 it.each(Object.keys(screenReads))("%s shows the data asked for ahead of it", async (path) => {
-  const { calls } = mockApi({ "admin.me": me(permissions) })
+  const { calls } = mockApi({
+    "admin.me": me(permissions),
+    // Their second read belongs to a part that shows once the first one is there.
+    "admin.agent.drafts.list": () => ({ items: [] }),
+    "admin.backInStock.settings.get": () => ({ enabled: true }),
+  })
   const { router } = renderApp(path)
   const cache = router.options.context.queryClient.getQueryCache()
 
@@ -21,6 +26,12 @@ it.each(Object.keys(screenReads))("%s shows the data asked for ahead of it", asy
     const unread = cache.getAll().filter((query) => query.getObserversCount() === 0)
     expect(unread.map((query) => query.queryKey)).toEqual([])
   })
+})
+
+it("knows what every screen of the menu asks for", () => {
+  // Home reads by today's date; the others are all listed.
+  const missing = all.map(({ to }) => to).filter((to) => to !== "/home" && !screenReads[to])
+  expect(missing).toEqual([])
 })
 
 it("asks nothing for a screen the role does not open", async () => {
