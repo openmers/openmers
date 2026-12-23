@@ -31,6 +31,7 @@ const review = (more: object = {}) => ({
   events: [{ on: "order.placed", run: "run" }],
   schedules: [],
   hasPage: false,
+  services: [{ host: "api.ptt.test", key: "PTT_KEY", ready: true }],
   checkout: null,
   ...more,
 })
@@ -83,6 +84,7 @@ describe("the shop's own apps", () => {
     const { callsTo } = draftPage()
     expect(await screen.findByText("After order.placed: run")).toBeInTheDocument()
     expect(screen.getByText("stock:read")).toBeInTheDocument()
+    expect(screen.getByText("api.ptt.test, with your saved key PTT_KEY")).toBeInTheDocument()
     expect(screen.getByText("- b")).toBeInTheDocument()
     expect(screen.getByText("+ c")).toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "Apply" }))

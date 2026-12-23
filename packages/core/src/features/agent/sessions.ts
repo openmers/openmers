@@ -130,3 +130,19 @@ export async function setAgentSessionModel(
       WHERE "id" = ${input.id}`),
   ])
 }
+
+export const NEW_SESSION_TITLE = "New session"
+
+/** Names a chat nobody named after its first message. */
+export async function titleAgentSession(
+  p: Pick<Platform, "atomic">,
+  session: { id: number; title: string },
+  text: string,
+): Promise<void> {
+  if (session.title !== NEW_SESSION_TITLE) return
+  const line = text.replace(/\s+/g, " ").trim()
+  const title = line.length > 60 ? `${line.slice(0, 59)}…` : line
+  await p.atomic([
+    sqlStatement(sql`UPDATE "agent_sessions" SET "title" = ${title} WHERE "id" = ${session.id}`),
+  ])
+}

@@ -3,6 +3,7 @@ import {
   claimRecord,
   getRecord,
   listRecords,
+  type Platform,
   putRecord,
   type RecordScope,
   removeRecord,
@@ -13,6 +14,7 @@ import { z } from "zod"
 import type { Invoke } from "../../features/agent/tools/invoke"
 import { withIssues } from "../../features/agent/tools/registry"
 import type { AdminRouteMeta } from "../../rpc/adminRoute"
+import { appFetch } from "./services"
 
 /** One run may ask the shop this many times; a loop gone wrong stops here. */
 const MAX_CALLS = 200
@@ -81,7 +83,8 @@ async function records(scope: RecordScope, allowed: readonly string[], op: strin
  */
 export function shopGate(input: {
   scope: RecordScope
-  app: Pick<StoreAppCode, "manifest">
+  app: Pick<StoreAppCode, "manifest" | "draftId">
+  platform: Pick<Platform, "db" | "secrets" | "outside">
   /** A draft being tried, or a checkout rule: the shop can be read, not changed. */
   readOnly: boolean
   routes: ReadonlyMap<string, AdminRouteMeta>
@@ -89,12 +92,13 @@ export function shopGate(input: {
   /** Who presses the button; `null` when an event or the clock runs the app. */
   person: { id: string; name: string } | null
 }): CodeStore {
-  const { scope, app, readOnly, routes, invoke, person } = input
+  const { scope, app, platform, readOnly, routes, invoke, person } = input
   let calls = 0
   return async (path, value) => {
     calls += 1
     if (calls > MAX_CALLS) throw new Error(`more than ${MAX_CALLS} calls in one run`)
     if (path === "me") return person
+    if (path === "fetch") return appFetch(platform, app, value)
     const segments = path.split(".")
     if (segments[0] === "records" && segments.length === 2) {
       return records(scope, app.manifest.records, segments[1] as string, value)

@@ -29,18 +29,19 @@ Try with data of your own; do not change the products, stock or orders of the sh
 - Cash on delivery can ask for a code sent to the buyer's phone (payment method setting phoneCode "sms").
 - E-mails and SMS about the order; tracking links for PTT, Aras, MNG, Yurtiçi and other well-known carriers.
 - Return requests in the customer account, coupons, price lists, companies, wishlist, reviews, back in stock notices.
-Not possible for a small app yet: pages in the storefront and customer account, outside services, payments, prices.
+Not possible for a small app yet: pages in the storefront and customer account, payments, prices.
 
 ## Files (at most 50, 512 KB)
 app.json: { "name", "description", "permissions": [], "records": [], "functions": { "add": { "file": "add.js" } },
   "page": { "file": "page.tsx" }, "events": [{ "on": "order.placed", "run": "add" }],
   "schedules": [{ "cron": "0 9 * * *", "run": "add" }],
   "checkout": { "fields": [{ "key": "idNo", "label": { "en": "ID number", "tr": "TC kimlik no" }, "required": true }],
-    "rule": "check" } }
+    "rule": "check" },
+  "services": [{ "host": "api.example.com", "key": "EXAMPLE_KEY" }] }
 Ask only for the permissions the calls need. Schedules use the shop's own time zone; five minutes is the finest step.
 
-Functions are plain .js modules: export default async (input, { store, log }) => output. At most 10 seconds, no network,
-no npm packages, no files or variables. await store(call, input) is the only way out; it throws what went wrong.
+Functions are plain .js modules: export default async (input, { store, log }) => output. At most 10 seconds, no npm
+packages, no files or variables, no network but fetch below. await store(call, input) is the only way out; it throws what went wrong.
 - An event or schedule passes { id, event, data }; data holds public ids, e.g. { order: "ord_..." }. A run can come
   twice: use data's id as the record key, so the second one changes nothing.
 - records.get { type, key }, records.list { type, prefix?, after?, limit? }, records.put { type, key, data, expiresAt? },
@@ -48,6 +49,10 @@ no npm packages, no files or variables. await store(call, input) is the only way
 - records.claim { type, key, data, expiresAt? } takes a free key for one caller only and fails with "taken" for the
   others: use it for slots, seats and numbers. records.update { type, key, data, ifVersion } fails when the record
   changed since you read it: use it for balances and counters, then read again and retry.
+- fetch { method?, url, headers?, body? } asks an outside service listed in services and answers { status, contentType,
+  location, text }. Write {{EXAMPLE_KEY}} (or {{base64:EXAMPLE_KEY}}) where the saved key belongs; code never sees its
+  value. First read the service's documentation (web_get), ask for the key (serviceKeys_request) and try one harmless
+  read. A draft can only read, and only where a saved key may go. Check status, and say in the page what failed.
 - me answers { id, name } of the person using the page, null for an event or schedule.
 - checkout.fields are asked on the order form: type "text" (default), "checkbox" (value "yes") or "choice" with
   options [{ value, label }]. The order keeps them: orders.get → order.buyer.checkoutFields, with customers:read_pii.

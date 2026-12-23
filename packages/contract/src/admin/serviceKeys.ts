@@ -87,7 +87,7 @@ export const adminWeb = {
         url,
         headers,
         /** An object is sent as JSON, a text as it is. */
-        body: z.unknown(),
+        body: z.unknown().optional(),
       }),
     )
     .output(answerSchema),

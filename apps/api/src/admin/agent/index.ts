@@ -8,8 +8,10 @@ import {
   listAgentSessions,
   listAgentToolCalls,
   lockAgentSession,
+  NEW_SESSION_TITLE,
   setAgentDailyTokenLimit,
   setAgentSessionModel,
+  titleAgentSession,
 } from "@openmers/core"
 import { Hono } from "hono"
 import { appendAttachmentBlock } from "../../features/agent/attachment"
@@ -86,7 +88,7 @@ export const agentRoutes = new Hono<RpcEnv>()
       {
         adminUserId: adminId(context),
         channelId: context.ctx.channel.id,
-        title: input.title ?? "New session",
+        title: input.title ?? NEW_SESSION_TITLE,
         model: runtime ? (input.model ?? runtimeDefaultModel(runtime)) : null,
       },
       Date.now(),
@@ -133,6 +135,7 @@ export const agentRoutes = new Hono<RpcEnv>()
         Date.now(),
       )
     }
+    await titleAgentSession(context.platform, session, input.text)
     let text = input.text
     if (input.attachment) text = appendAttachmentBlock(text, input.attachment)
     if (input.element) text = appendElementMarker(text, input.element)

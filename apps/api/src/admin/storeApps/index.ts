@@ -2,6 +2,7 @@ import { contract, RpcError } from "@openmers/contract"
 import {
   applyDraft,
   createDraft,
+  type DraftReview,
   discardDraft,
   editDraft,
   listStoreApps,
@@ -9,6 +10,7 @@ import {
   loadDraft,
   loadDraftCode,
   loadLiveCode,
+  type Platform,
   readFiles,
   rebaseDraft,
   reportSeen,
@@ -28,6 +30,7 @@ import { draftProblems, pageOf } from "./compile"
 import { appGuide } from "./guide"
 import { lookAt } from "./look"
 import { runFunction } from "./runFunction"
+import { serviceProblems, serviceStates } from "./services"
 import { resultView, reviewView } from "./views"
 
 const shape = contract.admin.storeApps
@@ -48,6 +51,12 @@ const apply = fromContract(shape.drafts.apply)
 const discard = fromContract(shape.drafts.discard)
 const page = fromContract(shape.page)
 const run = fromContract(shape.run)
+
+/** Everything that keeps a draft from going live. */
+const problemsOf = async (platform: Pick<Platform, "db">, draft: DraftReview) => [
+  ...draftProblems(draft),
+  ...(await serviceProblems(platform, draft.manifest)),
+]
 
 /** Apps work in every channel, so changing them needs `apps:write` in all of them. */
 function writeCtx(rpc: ApiContext): StoreAppCtx {
@@ -112,9 +121,12 @@ export const storeAppsRoutes = new Hono<RpcEnv>()
     const { publicId } = await createDraft(writeCtx(c.var.rpc), c.req.valid("json"))
     return c.json({ id: publicId }, 200)
   })
-  .post("/drafts/review", review.guard, review.input, async (c) =>
-    c.json(reviewView(await reviewDraft(ctxOf(c.var.rpc), c.req.valid("json").id)), 200),
-  )
+  .post("/drafts/review", review.guard, review.input, async (c) => {
+    const { platform } = c.var.rpc
+    const draft = await reviewDraft(ctxOf(c.var.rpc), c.req.valid("json").id)
+    const services = await serviceStates(platform, draft.manifest?.services ?? [])
+    return c.json(reviewView(draft, await problemsOf(platform, draft), services), 200)
+  })
   .post("/drafts/files/get", getFile.guard, getFile.input, async (c) => {
     const { id, name } = c.req.valid("json")
     const { files } = await loadDraft(ctxOf(c.var.rpc), id)
@@ -128,7 +140,10 @@ export const storeAppsRoutes = new Hono<RpcEnv>()
     const ctx = writeCtx(c.var.rpc)
     const changes = Object.fromEntries(files.map(({ name, text }) => [name, text]))
     const { revision } = await editDraft(ctx, { publicId: id, files: changes })
-    return c.json({ revision, problems: draftProblems(await reviewDraft(ctx, id)) }, 200)
+    return c.json(
+      { revision, problems: await problemsOf(ctx.platform, await reviewDraft(ctx, id)) },
+      200,
+    )
   })
   .post("/drafts/try", tryOut.guard, tryOut.input, async (c) => {
     const { id, run: name, input } = c.req.valid("json")
@@ -151,7 +166,7 @@ export const storeAppsRoutes = new Hono<RpcEnv>()
     const { id, revision, passOnFailure } = c.req.valid("json")
     const ctx = writeCtx(c.var.rpc)
     const reviewed = await reviewDraft(ctx, id)
-    const [problem] = draftProblems(reviewed)
+    const [problem] = await problemsOf(ctx.platform, reviewed)
     if (problem) throw new StoreAppError("INVALID_INPUT", problem)
     // nobody hands an app a right they do not have themselves
     assertGlobalAppsWrite(c.var.rpc, reviewed.manifest?.permissions)

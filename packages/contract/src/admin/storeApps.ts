@@ -48,6 +48,8 @@ const reviewSchema = z.object({
   events: z.array(z.object({ on: z.string(), run: z.string() })),
   schedules: z.array(z.object({ cron: z.string(), run: z.string() })),
   hasPage: z.boolean(),
+  /** Outside services its functions talk to; `ready`: the key it needs is saved for that host. */
+  services: z.array(z.object({ host: z.string(), key: z.string().nullable(), ready: z.boolean() })),
   /** What it adds to the checkout; NULL for nothing. `passOnFailure` is the choice made for the live version. */
   checkout: z
     .object({
@@ -166,7 +168,9 @@ export const adminStoreApps = {
             "Run one function of a draft and read its output and logs. The shop can only be read; records stay in the draft.",
         }),
       )
-      .input(z.object({ id: draftId, run: z.string().min(1).max(40), input: z.unknown() }))
+      .input(
+        z.object({ id: draftId, run: z.string().min(1).max(40), input: z.unknown().optional() }),
+      )
       .output(runResultSchema),
     look: adminProcedure("apps:write")
       .meta(
@@ -225,6 +229,12 @@ export const adminStoreApps = {
       }),
     ),
   run: adminProcedure("session")
-    .input(z.object({ target: targetSchema, run: z.string().min(1).max(40), input: z.unknown() }))
+    .input(
+      z.object({
+        target: targetSchema,
+        run: z.string().min(1).max(40),
+        input: z.unknown().optional(),
+      }),
+    )
     .output(runResultSchema),
 }

@@ -1,7 +1,11 @@
 import { type CodeResult, type DraftReview, textIn } from "@openmers/core"
-import { draftProblems } from "./compile"
+import type { serviceStates } from "./services"
 
-export function reviewView(review: DraftReview) {
+export function reviewView(
+  review: DraftReview,
+  problems: string[],
+  services: Awaited<ReturnType<typeof serviceStates>>,
+) {
   const { draft, manifest } = review
   return {
     id: draft.publicId,
@@ -10,7 +14,7 @@ export function reviewView(review: DraftReview) {
     revision: draft.revision,
     liveVersion: draft.app.currentVersion,
     outdated: review.outdated,
-    problems: draftProblems(review),
+    problems,
     files: Object.entries(review.files).map(([name, text]) => ({
       name,
       bytes: new TextEncoder().encode(text).length,
@@ -21,6 +25,7 @@ export function reviewView(review: DraftReview) {
     events: manifest?.events ?? [],
     schedules: manifest?.schedules ?? [],
     hasPage: manifest?.page !== undefined,
+    services,
     checkout: manifest?.checkout
       ? {
           fields: manifest.checkout.fields.map(({ label, required }) => ({

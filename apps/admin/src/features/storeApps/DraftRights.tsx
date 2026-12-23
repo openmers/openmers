@@ -12,6 +12,19 @@ export function DraftRights({ review }: { review: DraftReview }) {
       <Rights label="New" color="orange" permissions={added} />
       <Rights label="As before" color="grey" permissions={kept} />
       <Rights label="Given up" color="green" permissions={removed} />
+      {review.services.length > 0 ? (
+        <>
+          <Heading level="h2">Which services it talks to</Heading>
+          <ul className="txt-compact-small flex flex-col gap-1">
+            {review.services.map(({ host, key }) => (
+              <li key={`${host} ${key}`}>
+                {host}
+                {key ? `, with your saved key ${key}` : null}
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
       <Heading level="h2">When it runs</Heading>
       <ul className="txt-compact-small flex flex-col gap-1">
         {review.hasPage ? <li>When someone opens its page</li> : null}

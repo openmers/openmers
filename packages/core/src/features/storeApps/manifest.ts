@@ -1,6 +1,7 @@
 import { z } from "zod"
 import { isValidCron } from "../../lib/cron"
 import { CORE_PERMISSIONS } from "../auth"
+import { HOST, KEY_NAME } from "../serviceKeys"
 import { checkoutSchema } from "./checkoutManifest"
 import { StoreAppError } from "./types"
 
@@ -61,6 +62,13 @@ const manifestSchema = z.strictObject({
     .max(10)
     .default([]),
   checkout: checkoutSchema.optional(),
+  /** Outside services its functions talk to, and the saved key each one needs. */
+  services: z
+    .array(
+      z.strictObject({ host: z.string().regex(HOST), key: z.string().regex(KEY_NAME).optional() }),
+    )
+    .max(10)
+    .default([]),
 })
 
 export type StoreAppManifest = z.infer<typeof manifestSchema>

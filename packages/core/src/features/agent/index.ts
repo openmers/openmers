@@ -21,8 +21,10 @@ export {
   findAgentSessionById,
   listAgentSessions,
   lockAgentSession,
+  NEW_SESSION_TITLE,
   releaseAgentSession,
   setAgentSessionModel,
+  titleAgentSession,
 } from "./sessions"
 export { stripForStrict } from "./tools/stripForStrict"
 export {

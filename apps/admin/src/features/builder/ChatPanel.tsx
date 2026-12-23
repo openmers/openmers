@@ -18,6 +18,7 @@ import { ElementChip } from "./ChatParts"
 import { DraftLook } from "./DraftLook"
 import { Transcript } from "./Transcript"
 import { useAgent } from "./useAgent"
+import { useStickToBottom } from "./useStickToBottom"
 
 /** Left column: sessions, transcript, composer. Store and Admin tabs keep working without an agent. */
 export function ChatPanel({
@@ -37,6 +38,7 @@ export function ChatPanel({
   const navigate = useNavigate()
   const agent = useAgent(sessionId)
   const { configured, running } = agent
+  const list = useStickToBottom(agent.transcript.data, agent.live)
   const models = agent.status.data?.models ?? []
   const sessionModel =
     agent.transcript.data?.session.model ?? agent.status.data?.defaultModel ?? models[0] ?? ""
@@ -122,6 +124,7 @@ export function ChatPanel({
         </nav>
       )}
       <div
+        {...list}
         role="log"
         aria-label="Messages"
         aria-busy={running}

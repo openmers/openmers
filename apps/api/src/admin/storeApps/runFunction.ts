@@ -60,6 +60,7 @@ export async function runFunction(
         draftId: app.draftId,
       },
       app,
+      platform: context.platform,
       readOnly: call.readOnly === true || app.draftId !== 0,
       person: call.unattended ? null : { id: context.admin.publicId, name: context.admin.name },
       routes: rpcAdminRoutes,
