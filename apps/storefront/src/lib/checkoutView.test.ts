@@ -13,6 +13,7 @@ describe("checkoutErrorMessage", () => {
     email_invalid: "Enter a valid email address.",
     address_invalid: "Check the address fields and try again.",
     billing_invalid: "Check the billing address fields and try again.",
+    pickup_failed: "Choose a place and fill in your name, email and phone.",
     shipping_failed: "Choose one of the available shipping methods.",
     tip_invalid: "Enter the tip as an amount, like 5 or 7.50.",
     payment_failed: "That payment method is not available right now.",

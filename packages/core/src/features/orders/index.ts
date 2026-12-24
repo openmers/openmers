@@ -82,6 +82,7 @@ export {
 export { type OrderBuyer, orderBuyer } from "./queries/orderBuyer"
 export { type OrderDiscount, orderDiscounts } from "./queries/orderDiscounts"
 export { type OrderForCopy, orderForCopy } from "./queries/orderForCopy"
+export { locationAddress } from "./queries/orderPickup"
 export {
   type OrderVariantSearchItem,
   type SearchOrderVariantsInput,

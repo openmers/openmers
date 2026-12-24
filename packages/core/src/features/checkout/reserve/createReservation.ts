@@ -105,7 +105,13 @@ export async function createReservation(
       throw new CheckoutError("COMPANY_ORDER_NOT_ALLOWED", "company cannot place orders")
     }
   }
-  const allocation = allocateStock(data)
+  // an order the buyer collects leaves from that place, not from the first one with stock
+  const place = totals.shipping.options.find(
+    (option) => option.methodId === totals.shipping.methodId,
+  )?.pickupLocationId
+  const allocation = allocateStock(
+    place == null ? data : { ...data, stock: data.stock.filter((s) => s.locationId === place) },
+  )
   const publicId = newPublicId("rsv_")
   const resId = sql`(SELECT "id" FROM "checkout_reservations" WHERE "public_id" = ${publicId})`
   const ref: StockRef = { type: "reservation", id: resId }

@@ -5,6 +5,17 @@ import type { Platform } from "../../../platform"
 /** Where the customer collects the order; `null` for an order that is sent to them. */
 export type OrderPickup = { name: string; address: string; note: string | null }
 
+type Street = Pick<
+  typeof stockLocations.$inferSelect,
+  "addressLine1" | "addressLine2" | "postalCode" | "district" | "city" | "region"
+>
+
+/** Address of a location on one line. */
+export function locationAddress(at: Street): string {
+  const town = [at.postalCode, at.district, at.city, at.region].filter(Boolean).join(" ")
+  return [at.addressLine1, at.addressLine2, town].filter(Boolean).join(", ")
+}
+
 export async function orderPickup(
   p: Pick<Platform, "db">,
   orderId: number,
@@ -17,13 +28,9 @@ export async function orderPickup(
     .where(eq(orderShippingLines.orderId, orderId))
     .limit(1)
   if (!row) return null
-  const { location } = row
-  const town = [location.postalCode, location.district, location.city, location.region]
   return {
-    name: location.name,
-    address: [location.addressLine1, location.addressLine2, town.filter(Boolean).join(" ")]
-      .filter(Boolean)
-      .join(", "),
+    name: row.location.name,
+    address: locationAddress(row.location),
     note: row.note?.trim() || null,
   }
 }

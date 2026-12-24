@@ -15,6 +15,7 @@ import { channelAddressChecker, shareTaxId } from "./checkoutAddress"
 import { couponRoutes } from "./coupons"
 import { currentCart, followMarketCurrency } from "./current"
 import { type Context, mutate, viewOut } from "./mutate"
+import { choosePickup, pickupPlaces } from "./pickup"
 import { cartView } from "./view"
 
 const shape = contract.shop.cart
@@ -165,6 +166,17 @@ export const cartRoutes = new Hono<RpcEnv>()
     )
     return c.json(view, 200)
   })
+  .post("/setPickup", shopInput(shape.setPickup), async (c) => {
+    const context = c.var.rpc
+    const input = c.req.valid("json")
+    const view = await mutate(
+      context,
+      (cart) => choosePickup(context, cart, input),
+      false,
+      (draft) => draft.shippingAmount == null,
+    )
+    return c.json(view, 200)
+  })
   .post("/setAddress", shopInput(shape.setAddress), async (c) => {
     const context = c.var.rpc
     const input = c.req.valid("json")
@@ -177,6 +189,9 @@ export const cartRoutes = new Hono<RpcEnv>()
           billing?: Record<string, unknown>
         }
         const shipping = check(shareTaxId(given.shipping, given.billing))
+        // an address after a pickup place means the order is sent, so the method is chosen again
+        const places = await pickupPlaces(context, cart, context.ctx.channel.id)
+        const collected = places.some(({ place }) => place.chosen)
         const billing = given.billing ? check(shareTaxId(given.billing, given.shipping)) : null
         return updateCart(context.ctx, {
           cartPublicId: cart.data.cart.publicId,
@@ -185,6 +200,7 @@ export const cartRoutes = new Hono<RpcEnv>()
             shippingAddress: shipping,
             billingAddress: billing,
             ...(input.email ? { email: input.email } : {}),
+            ...(collected ? { shippingMethodId: null } : {}),
           },
         })
       },

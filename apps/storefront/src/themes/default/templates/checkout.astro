@@ -13,6 +13,7 @@ import CheckoutConsents from "./checkoutConsents.astro"
 import CheckoutInstructions from "./checkoutInstructions.astro"
 import CheckoutNote from "./checkoutNote.astro"
 import CheckoutPhoneCode from "./checkoutPhoneCode.astro"
+import CheckoutPickup from "./checkoutPickup.astro"
 import CheckoutSaved from "./checkoutSaved.astro"
 import CheckoutShipping from "./checkoutShipping.astro"
 import CheckoutStoreCredit from "./checkoutStoreCredit.astro"
@@ -41,6 +42,16 @@ const {
 } = Astro.props
 const { t } = Astro.locals
 const step = checkout && checkoutStep(checkout, Astro.props.fieldErrors, Astro.props.edit)
+const collected = checkout?.pickup.some((place) => place.chosen) ?? false
+// the street on the cart is the place's, not the shopper's
+const NO_STREET = {
+  addressLine1: "",
+  addressLine2: "",
+  city: "",
+  region: "",
+  district: "",
+  postalCode: "",
+}
 const legalLinks = await loadLegalPages(Astro.request, lang, defaultLang)
 const agreementLinks = legalLinks.filter(
   ({ role }) => role === "terms" || role === "distance-sales",
@@ -75,11 +86,20 @@ const agreementLinks = legalLinks.filter(
     ) : checkout ? (
       <div class="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_20rem]">
         <div class="flex flex-col gap-8">
+          {step === "address" && checkout.pickup.length > 0 && (
+            <CheckoutPickup
+              checkoutPath={checkoutPath}
+              places={checkout.pickup}
+              email={checkout.email}
+              address={checkout.address}
+              phone={checkout.fields.phone}
+            />
+          )}
           {step === "address" ? (
           <CheckoutAddress
             checkoutPath={checkoutPath}
             email={checkout.email}
-            address={checkout.address}
+            address={collected ? { ...checkout.address, ...NO_STREET } : checkout.address}
             billing={checkout.billing}
             hasBillingAddress={checkout.hasBillingAddress}
             fields={checkout.fields} deliveryCountries={checkout.deliveryCountries}
@@ -87,7 +107,7 @@ const agreementLinks = legalLinks.filter(
           />
           ) : (
             <CheckoutSaved
-              title={t("Contact and shipping address")}
+              title={t(collected ? "Collected by" : "Contact and shipping address")}
               lines={[
                 checkout.email,
                 ...savedAddressLines(checkout.address, lang),

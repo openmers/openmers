@@ -1,0 +1,87 @@
+---
+import type { CheckoutAddressModel, CheckoutPickupModel } from "../../../lib/checkoutView"
+
+// Collecting the order asks for a name only; the address form below is for what is sent.
+type Props = {
+  checkoutPath: string
+  places: CheckoutPickupModel[]
+  email: string
+  address: CheckoutAddressModel
+  phone: "required" | "optional" | "hidden"
+}
+const { checkoutPath, places, email, address, phone } = Astro.props
+const { t } = Astro.locals
+const chosen = places.find((place) => place.chosen) ?? (places.length === 1 ? places[0] : undefined)
+const inputs = [
+  { name: "email", label: "Email", type: "email", autocomplete: "email", value: email, max: 254 },
+  {
+    name: "firstName",
+    label: "First name",
+    type: "text",
+    autocomplete: "given-name",
+    value: address.firstName,
+    max: 100,
+  },
+  {
+    name: "lastName",
+    label: "Last name",
+    type: "text",
+    autocomplete: "family-name",
+    value: address.lastName,
+    max: 100,
+  },
+  ...(phone === "hidden"
+    ? []
+    : [
+        {
+          name: "phone",
+          label: "Phone",
+          type: "tel",
+          autocomplete: "tel",
+          value: address.phone,
+          max: 32,
+        },
+      ]),
+]
+---
+
+<details class="rounded-lg border border-border p-4" open={places.some((place) => place.chosen)}>
+  <summary class="txt-compact-large-plus cursor-pointer">{t("Collect it yourself")}</summary>
+  <form method="post" action={checkoutPath} class="mt-4 flex flex-col gap-3">
+    <input type="hidden" name="action" value="pickup" />
+    {places.map((place) => (
+      <label class="flex items-center gap-2 text-sm">
+        <input type="radio" name="method" value={place.method} checked={place === chosen} required />
+        <span class="flex flex-col">
+          <span>{place.name}</span>
+          <span class="text-muted-foreground">{place.address}</span>
+          {place.note && <span class="text-muted-foreground">{place.note}</span>}
+        </span>
+        <span class="text-muted-foreground">{place.amountText}</span>
+      </label>
+    ))}
+    {inputs.map((input) => {
+      const required = input.name !== "phone" || phone === "required"
+      return (
+        <div class="flex flex-col gap-1">
+          <label for={`pickup-${input.name}`} class="txt-compact-small text-muted-foreground">
+            {required ? t(input.label) : t("{label} (optional)", { label: t(input.label) })}
+          </label>
+          <input
+            id={`pickup-${input.name}`}
+            name={input.name}
+            type={input.type}
+            autocomplete={input.autocomplete}
+            maxlength={input.max}
+            required={required}
+            value={input.value}
+            class="rounded-md border border-input bg-background px-3 py-1.5 text-sm"
+          />
+        </div>
+      )
+    })}
+    <button type="submit" class="mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90">
+      {t("Collect it here")}
+    </button>
+  </form>
+</details>

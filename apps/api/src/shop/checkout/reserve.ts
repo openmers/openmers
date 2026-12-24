@@ -30,6 +30,7 @@ import {
 } from "../../rpc/idempotency"
 import { channelAddressChecker } from "../cart/checkoutAddress"
 import { currentCart, loadCart, withPaymentFee } from "../cart/current"
+import { pickupPlaces } from "../cart/pickup"
 import { passAppRules } from "./appRules"
 import { holdMs } from "./holdMs"
 import { requireConfirmedPhone } from "./phoneCode"
@@ -108,7 +109,9 @@ async function place(context: Context, input: Input, client: string) {
   }
   const checkAddress = await channelAddressChecker(context.ctx.platform.db, channel.id)
   const raw = data.cart
-  const shippingAddress = raw.shippingAddress ? checkAddress(raw.shippingAddress) : null
+  const places = await pickupPlaces(context.ctx, cart, channel.id)
+  const collected = places.some(({ place }) => place.chosen)
+  const shippingAddress = raw.shippingAddress ? checkAddress(raw.shippingAddress, collected) : null
   const billingAddress = raw.billingAddress ? checkAddress(raw.billingAddress) : null
   data = { ...data, cart: { ...raw, shippingAddress, billingAddress } }
   // Only a signed-in customer's own membership can bind the order to a company; a guest stays

@@ -3,6 +3,7 @@ import { blamesBillingAddress } from "./addressFormErrors"
 import type { ShopClient } from "./api"
 import { readAppFields } from "./checkoutAppFields"
 import { appRefusal, type CheckoutErrorCode, mapError } from "./checkoutErrors"
+import { setPickup } from "./checkoutPickup"
 import type { PlacedOrder } from "./checkoutRoutes"
 import { readTip } from "./checkoutTip"
 
@@ -229,6 +230,7 @@ export async function runCheckoutAction(
 ): Promise<CheckoutActionResult> {
   const action = field(formData, "action")
   if (action === "address") return setAddress(formData, api, context)
+  if (action === "pickup") return setPickup(formData, api, context)
   if (action === "shipping") return setShipping(formData, api, context)
   if (action === "tip") {
     const tip = readTip(formData)

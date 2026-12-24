@@ -30,6 +30,14 @@ export type CheckoutShippingModel = {
   amountText: string
   selected: boolean
 }
+export type CheckoutPickupModel = {
+  method: string
+  name: string
+  address: string
+  note: string | null
+  amountText: string
+  chosen: boolean
+}
 /** `feeText`: what choosing it adds to the total; `null` for nothing. */
 export type CheckoutPaymentModel = { code: string; name: string; feeText: string | null }
 
@@ -64,6 +72,8 @@ export type CheckoutModel = {
   billing: CheckoutAddressModel
   hasBillingAddress: boolean
   shippingOptions: CheckoutShippingModel[]
+  /** Places where the order can be collected with only a name. */
+  pickup: CheckoutPickupModel[]
   /** Countries the address form offers; `null` offers all. */
   deliveryCountries: string[] | null
   paymentMethods: CheckoutPaymentModel[]
@@ -193,6 +203,11 @@ export function toCheckoutModel(
   if (!summary) return null
   const address = toAddressModel(data.shippingAddress)
   const billing = toAddressModel(data.billingAddress)
+  const pickup = (data.pickup ?? []).map(({ amount, ...place }) => ({
+    ...place,
+    amountText: formatPrice(amount, data.currency, lang),
+  }))
+  const collected = pickup.some((place) => place.chosen)
   return {
     summary,
     currency: data.currency,
@@ -207,7 +222,12 @@ export function toCheckoutModel(
     address,
     billing,
     hasBillingAddress: data.billingAddress !== null,
-    shippingOptions: data.shippingOptions.map((option) => ({
+    pickup,
+    // the address on the cart is the place's, so nothing can be sent there
+    shippingOptions: (collected
+      ? data.shippingOptions.filter((option) => option.id === data.shippingMethod)
+      : data.shippingOptions
+    ).map((option) => ({
       id: option.id,
       name: option.name,
       description: option.description,

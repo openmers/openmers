@@ -8,23 +8,25 @@ import {
   variantCards,
 } from "@openmers/core"
 import type { LoadedCart } from "./current"
+import { pickupPlaces } from "./pickup"
 
 /** Public cart shape (`shopCartView`): public ids only, amounts in minor units. */
 export async function cartView(
-  ctx: { platform: Pick<Platform, "batch" | "storage">; now: number },
+  ctx: { platform: Pick<Platform, "batch" | "db" | "storage">; now: number },
   loaded: LoadedCart | null,
   channelId: number,
   lang: string,
 ) {
   if (!loaded) return { cart: null }
   const { config, data, totals } = loaded
-  const [links, cards] = await Promise.all([
+  const [links, cards, places] = await Promise.all([
     cartImageLinks(ctx, { id: data.cart.id, lines: data.lines }),
     variantCards(ctx.platform, {
       channelId,
       lang,
       variantPublicIds: data.lines.map((l) => l.variantPublicId),
     }),
+    pickupPlaces(ctx, loaded, channelId),
   ])
   const priced = new Map(totals.lines.map((l) => [l.lineId, l]))
   const unavailable = new Map(totals.unavailable.map((u) => [u.lineId, u.reason]))
@@ -70,6 +72,7 @@ export async function cartView(
         description: o.description ?? null,
         amount: o.amount,
       })),
+      pickup: places.map(({ place }) => place),
       needsShipping: totals.shipping.needsShipping,
       deliveryCountries: totals.shipping.needsShipping
         ? deliveryCountries(config.shippingMethods, channelId, config.tax.zones)

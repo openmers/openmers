@@ -65,6 +65,19 @@ export const shopCartView = z.object({
           amount: money,
         }),
       ),
+      /** Places where the cart can be collected with only a name (`setPickup`). */
+      pickup: z
+        .array(
+          z.object({
+            method: z.string(),
+            name: z.string(),
+            address: z.string(),
+            note: z.string().nullable(),
+            amount: money,
+            chosen: z.boolean(),
+          }),
+        )
+        .optional(),
       /** Something in the cart has to be sent. */
       needsShipping: z.boolean(),
       /** Countries the cart can be sent to; `null` when there is no limit or nothing to ship. */
@@ -160,6 +173,19 @@ export const shopCart = {
             z.object({ amount: z.number().int().min(1).max(100_000_000) }),
           ])
           .nullable(),
+        version,
+      }),
+    )
+    .output(shopCartView),
+  /** The shopper collects the cart at one of `pickup`: no address of theirs is asked. */
+  setPickup: procedure
+    .input(
+      z.object({
+        method: publicId,
+        email: customerEmailSchema,
+        firstName: z.string().trim().min(1).max(100),
+        lastName: z.string().trim().min(1).max(100),
+        phone: z.string().trim().max(32).optional(),
         version,
       }),
     )
