@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react"
+import { act, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { ADMIN_MODE_STORAGE_KEY } from "../../lib/adminMode"
@@ -42,6 +42,19 @@ describe("ChannelSelector", () => {
     await waitFor(() => expect(listHeaders().at(-1)).toBe("eu"))
     expect(listHeaders()[0]).toBeNull()
     expect(api.callsTo("admin.channels.list").length).toBeGreaterThan(1)
+  })
+
+  it("reads the data again when the channel is changed from elsewhere", async () => {
+    const api = mockApi({
+      "admin.me": me(["products:read", "channels:read"]),
+      "admin.channels.list": channels,
+    })
+    renderApp("/")
+    await screen.findByRole("combobox", { name: "Channel" })
+    const before = api.callsTo("admin.channels.list").length
+    act(() => $channel.set("eu"))
+    await waitFor(() => expect(api.callsTo("admin.channels.list").length).toBeGreaterThan(before))
+    expect(screen.getByRole("combobox", { name: "Channel" })).toHaveTextContent("eu (EUR)")
   })
 
   it("is absent without channels:read and does not call the list", async () => {

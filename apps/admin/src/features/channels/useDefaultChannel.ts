@@ -1,5 +1,6 @@
+import { useStore } from "@nanostores/react"
 import { useState } from "react"
-import { $channel } from "../../lib/channel"
+import { $channel, channelOf } from "../../lib/channel"
 import type { ChannelOption } from "./ChannelsField"
 
 /**
@@ -8,8 +9,6 @@ import type { ChannelOption } from "./ChannelsField"
  */
 export function useDefaultChannel(channels: ChannelOption[] | undefined) {
   const [chosen, choose] = useState<string[] | null>(null)
-  const code = $channel.get()
-  // No stored choice: the API resolves the channel from Host, shown here as the default one.
-  const active = channels?.find((channel) => (code ? channel.code === code : channel.isDefault))
+  const active = channelOf(channels, useStore($channel))
   return { channelIds: chosen ?? (active ? [active.id] : []), chosen, choose }
 }

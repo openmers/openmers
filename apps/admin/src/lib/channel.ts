@@ -15,3 +15,9 @@ export function channelHeaders(): Record<string, string> {
   const channel = $channel.get()
   return channel ? { "x-openmers-channel": channel } : {}
 }
+
+/** The channel a code stands for. Without a stored choice the API resolves it from Host: the default one here. */
+export const channelOf = <C extends { code: string; isDefault?: boolean }>(
+  channels: readonly C[] | undefined,
+  code: string,
+): C | undefined => channels?.find((item) => (code ? item.code === code : item.isDefault))

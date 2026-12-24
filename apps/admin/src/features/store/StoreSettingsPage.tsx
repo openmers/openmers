@@ -1,4 +1,3 @@
-import { useStore } from "@nanostores/react"
 import { Alert, Skeleton, StatusBadge } from "@openmers/ui"
 import { Building2, FileText, Image, Lock, MapPin, Settings, Store } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
@@ -7,9 +6,9 @@ import { LinkRow, LinkRows } from "../../components/LinkRows"
 import { SettingsPage, SettingsSection } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
-import { $channel } from "../../lib/channel"
 import { languageName, useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
+import { useActiveChannel } from "../../lib/useChannelCurrency"
 import { m } from "../../paraglide/messages.js"
 import { NotFound } from "../shell/NotFound"
 import { StoreDetailsForm } from "./StoreDetailsForm"
@@ -24,16 +23,11 @@ const linkTo = (section: StoreSection) => ({
 /** Settings → Store details: what the shop says about itself, and whether visitors get in. */
 export function StoreSettingsPage({ section }: { section?: string }) {
   const { can } = usePermissions()
-  const code = useStore($channel)
   const [main = "en"] = useShopLanguages()
   const query = useQuery(rpc.admin.store.settings.get.queryOptions())
   const lock = useQuery(rpc.admin.store.lock.get.queryOptions())
-  const channels = useQuery({
-    ...rpc.admin.channels.list.queryOptions(),
-    enabled: can("channels:read"),
-  })
   // The name, the currency and the language live on the channel.
-  const channel = channels.data?.find((item) => (code ? item.code === code : item.isDefault))
+  const channel = useActiveChannel()
 
   if (section !== undefined && !isStoreSection(section)) return <NotFound />
   const error = query.error ?? lock.error

@@ -1,10 +1,11 @@
 # React rules of the admin
 
-Read this before adding or changing a screen. It holds the rules of three guides, sorted by what they mean for this code:
+Read this before adding or changing a screen. It holds the rules of four guides, sorted by what they mean for this code:
 
 1. [You might not need an Effect](https://react.dev/learn/you-might-not-need-an-effect) (React)
 2. [Composition patterns](https://github.com/vercel-labs/agent-skills) (Vercel)
 3. [React best practices](https://github.com/vercel-labs/agent-skills) (Vercel), whose rule names are given in `code`
+4. [Nano Stores](https://github.com/nanostores/nanostores)
 
 One fact is behind many of them: **the admin reads its data again all the time**, after every save and whenever the window gets the focus back. A prop with loaded data can be a new object at any moment, also while somebody is typing.
 
@@ -86,6 +87,22 @@ An effect that stays cleans up everything it started, also the state it filled: 
 - `new RegExp` outside the component.
 
 **Does not apply here:** the `server-*` and `rendering-hydration-*` rules, because the admin is not rendered on a server. Where the guide says SWR, we use TanStack Query; for `next/dynamic`, the router and `import()`.
+
+## 4. Nano Stores
+
+A store holds what screens that are far apart share and the server does not know: the picked channel (`lib/channel.ts`), the page title (`features/shell/usePageTitle.ts`), what the chat asks the workspace to show (`features/builder/adminScreen.ts`). Answers of the API stay in TanStack Query, and what one form or page needs stays in its own state.
+
+- **Name it `$name`**, in a small `.ts` file of its own, with the functions that change it next to it: `noteAgentChange()` in `features/builder/agentChanges.ts`.
+- **While rendering, read with `useStore($name)`**, never `$name.get()`: `get()` does not notice a change, so the screen stays on the old value. `get()` is for handlers, timers and plain functions such as `channelHeaders()`.
+- **Changing and reacting are separate.** The one who changes only calls `set`; what has to follow listens. The channel picker sets `$channel`; `App.tsx` listens and reads all data again, `lib/channel.ts` listens and stores the choice. So it also works when something else changes it.
+- **Listening without drawing** goes through `$name.listen` in an effect that returns the unsubscribe function, as in `features/builder/AdminTab.tsx`; no `useStore` plus an effect on the value. `subscribe` also calls at once, `listen` only on the next change.
+- **Never change the value in place.** `set` compares with `Object.is`: a changed array or object that is the same one tells nobody.
+- A value worked out from stores is a `computed`, not a second store kept in step. One that builds a new array or object each time gets an `eq`.
+- Objects of which single keys change are a `map` with `setKey`; several stores changed together go into `batch`.
+- Work that runs only while somebody looks (a clock, a connection) starts in `onMount` and ends in the function it returns.
+- **Tests** put the store back in `afterEach` (`$channel.set("")`), because it outlives a test; `cleanStores` for stores with `onMount`.
+
+The small packages around it (`persistent`, `query`, `router`, `i18n`) are not used: `lib/storage.ts`, TanStack Query, TanStack Router and Paraglide do that here. `packages/ui` does not depend on Nano Stores; its components get values as props.
 
 ## Links (TanStack Router)
 

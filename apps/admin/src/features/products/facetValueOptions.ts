@@ -1,9 +1,8 @@
-import { useStore } from "@nanostores/react"
 import { useQueries, useQuery } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
-import { $channel } from "../../lib/channel"
 import { mainTranslation, useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
+import { useActiveChannel } from "../../lib/useChannelCurrency"
 
 export type FacetValueOption = {
   facetCode: string
@@ -36,15 +35,8 @@ export function useFacetValueOptions() {
       enabled,
     })),
   })
-  const channelCode = useStore($channel)
   const canReadChannels = can("channels:read")
-  const channels = useQuery({
-    ...rpc.admin.channels.list.queryOptions(),
-    enabled: canReadChannels,
-  })
-  const activeChannel = channels.data?.find((channel) =>
-    channelCode ? channel.code === channelCode : channel.isDefault,
-  )
+  const activeChannel = useActiveChannel()
 
   const groups: FacetGroup[] = []
   for (const detail of details) {
@@ -54,8 +46,7 @@ export function useFacetValueOptions() {
     const offered = facet.values
       .filter(
         (value) =>
-          !canReadChannels ||
-          (activeChannel !== undefined && value.channelIds.includes(activeChannel.id)),
+          !canReadChannels || (activeChannel && value.channelIds.includes(activeChannel.id)),
       )
       .map((value) => ({
         facetCode: facet.code,
@@ -74,8 +65,6 @@ export function useFacetValueOptions() {
   return {
     groups,
     isLoading:
-      list.isPending ||
-      details.some((detail) => detail.isPending) ||
-      (canReadChannels && channels.isPending),
+      list.isPending || details.some((detail) => detail.isPending) || activeChannel === null,
   }
 }

@@ -34,4 +34,10 @@ describe("useDefaultChannel", () => {
     rerender({ list: channels.map((channel) => ({ ...channel })) })
     expect(result.current).toMatchObject({ channelIds: choice, chosen: choice })
   })
+
+  it("follows a channel switch until something is chosen", () => {
+    const { result } = render(channels)
+    act(() => $channel.set("b"))
+    expect(result.current.channelIds).toEqual(["chn_b"])
+  })
 })

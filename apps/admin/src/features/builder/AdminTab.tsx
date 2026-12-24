@@ -1,4 +1,3 @@
-import { useStore } from "@nanostores/react"
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react"
 import { adminHref } from "../../lib/basePath"
 import { $channel } from "../../lib/channel"
@@ -34,8 +33,7 @@ export function AdminTab({
   const [path, setPath] = useState(initialPath)
   // `src` only changes on an explicit (re)load; in-frame navigation never touches it.
   const [load, setLoad] = useState({ src: initialPath, key: 0 })
-  const agentChanges = useStore($agentChanges)
-  const seenChanges = useRef(agentChanges)
+  const seenChanges = useRef<number>(undefined)
   const refetch = useRef<ReturnType<typeof setTimeout>>(undefined)
   const refetchedAt = useRef(0)
 
@@ -98,19 +96,23 @@ export function AdminTab({
   // agent reports a step every second or two and a screen may load a dozen lists, so the steps in between wait
   // for one refetch, and a hidden screen for the moment it is opened.
   useEffect(() => {
-    // oxlint-disable-next-line react-you-might-not-need-an-effect/no-event-handler -- follows writes made by the agent, not a click
-    if (!active || refetch.current !== undefined || seenChanges.current === agentChanges) return
-    refetch.current = setTimeout(
-      () => {
-        refetch.current = undefined
-        refetchedAt.current = Date.now()
-        seenChanges.current = $agentChanges.get()
-        if (ready.current)
-          sendBridge(frame.current?.contentWindow, { type: "dataChanged", keys: [[]] })
-      },
-      Math.max(0, refetchedAt.current + REFETCH_EVERY_MS - Date.now()),
-    )
-  }, [agentChanges, active])
+    seenChanges.current ??= $agentChanges.get()
+    if (!active) return
+    const follow = () => {
+      if (refetch.current !== undefined || seenChanges.current === $agentChanges.get()) return
+      refetch.current = setTimeout(
+        () => {
+          refetch.current = undefined
+          refetchedAt.current = Date.now()
+          seenChanges.current = $agentChanges.get()
+          if (ready.current)
+            sendBridge(frame.current?.contentWindow, { type: "dataChanged", keys: [[]] })
+        },
+        Math.max(0, refetchedAt.current + REFETCH_EVERY_MS - Date.now()),
+      )
+    }
+    return $agentChanges.subscribe(follow)
+  }, [active])
   useEffect(() => () => clearTimeout(refetch.current), [])
 
   const go = useCallback(

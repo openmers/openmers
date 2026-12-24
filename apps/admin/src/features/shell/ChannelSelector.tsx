@@ -1,27 +1,21 @@
 import { useStore } from "@nanostores/react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Text } from "@openmers/ui"
-import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { $channel } from "../../lib/channel"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
 
-/** Picks the channel sent as `x-openmers-channel`; every cached query is refetched for the new channel. A shop with one channel has nothing to pick. */
+/** Picks the channel sent as `x-openmers-channel`; `App` reads the data again for the new one. A shop with one channel has nothing to pick. */
 export function ChannelSelector() {
   const channel = useStore($channel)
-  const queryClient = useQueryClient()
   const { can } = usePermissions()
   const query = useQuery({
     ...rpc.admin.channels.list.queryOptions(),
     enabled: can("channels:read"),
   })
   const channels = query.data ?? []
-
-  function change(code: string) {
-    $channel.set(code)
-    void queryClient.invalidateQueries()
-  }
 
   if (!query.error && channels.length < 2) return null
   const error = query.error ? toApiError(query.error).message : null
@@ -30,7 +24,7 @@ export function ChannelSelector() {
     <div className="flex items-center gap-2">
       <Select
         value={channel || undefined}
-        onValueChange={change}
+        onValueChange={(code) => $channel.set(code)}
         size="small"
         disabled={channels.length === 0}
       >
