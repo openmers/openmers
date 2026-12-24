@@ -16,6 +16,7 @@ export const MAINTENANCE_TASKS = {
   emailAutomations: "email.automations",
   remindDuePayments: "orders.remind_due_payments",
   notifyBackInStock: "back_in_stock.notify",
+  syncPolicies: "pages.sync_policies",
   publishScheduled: "catalog.publish_scheduled",
   expirePriceLists: "pricing.expire_lists",
   sealAudit: "audit.seal",

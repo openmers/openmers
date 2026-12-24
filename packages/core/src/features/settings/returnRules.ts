@@ -1,5 +1,6 @@
 import { z } from "zod"
-import { registerSetting, resolveSetting, type SettingRow } from "../../settings"
+import { registerSetting } from "./registry"
+import { resolveSetting, type SettingRow } from "./resolveSetting"
 
 export const RETURN_RULES_KEY = "returns.rules"
 

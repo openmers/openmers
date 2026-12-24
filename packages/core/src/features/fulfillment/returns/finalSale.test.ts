@@ -1,8 +1,8 @@
 import { describeOnTargets } from "@openmers/test-utils"
 import { expect, it } from "vitest"
 import { base, NOW, run } from "../../notify/__testing__/notifyHarness"
+import { RETURN_RULES_KEY } from "../../settings/returnRules"
 import { isFinalSale } from "./finalSale"
-import { RETURN_RULES_KEY } from "./rules"
 
 describeOnTargets("final sale products", (getDb) => {
   it("follows the label the channel chose", async () => {

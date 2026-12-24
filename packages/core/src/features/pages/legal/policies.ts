@@ -2,6 +2,7 @@ import { createPage } from "../createPage"
 import { getPage } from "../getPage"
 import { type PageAdminCtx, type PageDetail, PageError } from "../types"
 import { updatePage } from "../updatePage"
+import { automatedRoles, setAutomated } from "./automatedPolicies"
 import { storeAssignment } from "./legalRoleAssignment"
 import { LEGAL_PAGE_ROLES, type LegalPageRole, resolveLegalPages } from "./legalRoles"
 
@@ -16,6 +17,8 @@ const REQUIRED_TR: readonly LegalPageRole[] = [
 export type PolicyView = {
   role: LegalPageRole
   required: boolean
+  /** The page is kept equal to our text. */
+  automated: boolean
   /** Null while the shop has no text for it. */
   page: { publicId: string; version: number; title: string; live: boolean } | null
 }
@@ -35,6 +38,7 @@ export async function listPolicies(
 ): Promise<PolicyView[]> {
   const { channel, now } = ctx
   const mapping = await resolveLegalPages(ctx.platform.db, channel.id)
+  const automated = await automatedRoles(ctx)
   const turkish = channel.defaultLang.toLowerCase().startsWith("tr")
   return Promise.all(
     LEGAL_PAGE_ROLES.map(async (role) => {
@@ -43,6 +47,7 @@ export async function listPolicies(
       const own = page?.translations.find(({ lang }) => lang === channel.defaultLang)
       return {
         role,
+        automated: automated.includes(role),
         required: turkish && REQUIRED_TR.includes(role),
         page: page && {
           publicId: page.publicId,
@@ -67,7 +72,7 @@ export type SavePolicyInput = {
   version?: number
 }
 
-/** Writes one language of a policy and publishes it: the page is made on the first save. */
+/** Writes one language of a policy by hand, which ends its automation, and publishes it: the page is made on the first save. */
 export async function savePolicy(
   ctx: PageAdminCtx,
   { role, lang, title, bodyMd, version }: SavePolicyInput,
@@ -81,10 +86,11 @@ export async function savePolicy(
     })
     const mapping = await resolveLegalPages(ctx.platform.db, ctx.channel.id)
     await storeAssignment(ctx, { ...mapping, [role]: created.publicId })
+    await setAutomated(ctx, role, undefined)
     return created
   }
   const stored = current.translations.find((item) => item.lang === lang)
-  return updatePage(ctx, {
+  const saved = await updatePage(ctx, {
     publicId: current.publicId,
     version: version ?? current.version,
     translations: [
@@ -96,10 +102,13 @@ export async function savePolicy(
       ...(current.publishedAt && current.publishedAt > ctx.now ? { publishedAt: ctx.now } : {}),
     },
   })
+  await setAutomated(ctx, role, undefined)
+  return saved
 }
 
 /** Takes the policy off the footer and the checkout; its page stays with the other pages. */
 export async function removePolicy(ctx: PageAdminCtx, role: LegalPageRole): Promise<void> {
   const mapping = await resolveLegalPages(ctx.platform.db, ctx.channel.id)
   await storeAssignment(ctx, { ...mapping, [role]: null })
+  await setAutomated(ctx, role, undefined)
 }

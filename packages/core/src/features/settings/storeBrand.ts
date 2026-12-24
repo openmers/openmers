@@ -16,11 +16,17 @@ export const STORE_LOGO_KEY = "store.logo_media_id"
 /** Where a customer's reply to a shop e-mail goes; "" = back to the sender address. */
 export const STORE_CONTACT_EMAIL_KEY = "store.contact_email"
 
+/** Company behind the shop, its phone and its tax and register numbers, for the legal texts. */
+const STORE_LEGAL_NAME_KEY = "store.legal_name"
+const STORE_PHONE_KEY = "store.phone"
+const STORE_TAX_ID_KEY = "store.tax_id"
+
 /** What the shop sells, per language: search engines and shared links show it for the home page. */
 export const STORE_DESCRIPTION_KEY = "store.description"
 
 const descriptionSchema = z.record(z.string().max(35), z.string().trim().max(300))
 const addressSchema = z.string().trim().max(1000)
+const lineSchema = z.string().trim().max(200)
 const logoSchema = z.string().trim().max(64)
 const contactEmailSchema = z.union([z.literal(""), z.email().max(254)])
 const scopes = ["global", "channel"] as const
@@ -28,6 +34,9 @@ const scopes = ["global", "channel"] as const
 registerSetting(STORE_ADDRESS_KEY, { schema: addressSchema, default: "", scopes })
 registerSetting(STORE_CONTACT_EMAIL_KEY, { schema: contactEmailSchema, default: "", scopes })
 registerSetting(STORE_DESCRIPTION_KEY, { schema: descriptionSchema, default: {}, scopes })
+for (const key of [STORE_LEGAL_NAME_KEY, STORE_PHONE_KEY, STORE_TAX_ID_KEY]) {
+  registerSetting(key, { schema: lineSchema, default: "", scopes })
+}
 registerSetting(STORE_LOGO_KEY, { schema: logoSchema, default: "", scopes })
 
 export type StoreBrand = {
@@ -35,6 +44,10 @@ export type StoreBrand = {
   description: Record<string, string>
   address: string
   contactEmail: string
+  /** "" = the shop goes by its store name. */
+  legalName: string
+  phone: string
+  taxId: string
   logoMediaId: string | null
   /** Public URL of the logo; null when unset or no longer a usable library image. */
   logoUrl: string | null
@@ -44,6 +57,9 @@ export type StoreBrandPatch = {
   description?: Record<string, string>
   address?: string
   contactEmail?: string
+  legalName?: string
+  phone?: string
+  taxId?: string
   logoMediaId?: string | null
 }
 
@@ -90,11 +106,15 @@ export async function loadStoreBrand(
   const contactEmail = read(STORE_CONTACT_EMAIL_KEY, contactEmailSchema, rows, channelId, "")
   const logoMediaId = read(STORE_LOGO_KEY, logoSchema, rows, channelId, "") || null
   const description = read(STORE_DESCRIPTION_KEY, descriptionSchema, rows, channelId, {})
+  const line = (key: string) => read(key, lineSchema, rows, channelId, "")
   const key = logoMediaId ? await logoKey(p.db, channelId, logoMediaId) : null
   return {
     description,
     address,
     contactEmail,
+    legalName: line(STORE_LEGAL_NAME_KEY),
+    phone: line(STORE_PHONE_KEY),
+    taxId: line(STORE_TAX_ID_KEY),
     logoMediaId,
     logoUrl: key ? p.storage.url(key) : null,
   }
@@ -120,6 +140,9 @@ export async function updateStoreBrand(
   if (patch.contactEmail !== undefined) {
     entries.push([STORE_CONTACT_EMAIL_KEY, patch.contactEmail])
   }
+  if (patch.legalName !== undefined) entries.push([STORE_LEGAL_NAME_KEY, patch.legalName])
+  if (patch.phone !== undefined) entries.push([STORE_PHONE_KEY, patch.phone])
+  if (patch.taxId !== undefined) entries.push([STORE_TAX_ID_KEY, patch.taxId])
   if (patch.logoMediaId !== undefined) entries.push([STORE_LOGO_KEY, patch.logoMediaId ?? ""])
   for (const [key, value] of entries) {
     await setSetting(p, { scope: "channel", scopeId: channelId, key, value }, now, actor)

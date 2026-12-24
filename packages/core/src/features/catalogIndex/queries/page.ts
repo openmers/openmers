@@ -3,6 +3,8 @@ import { and, asc, eq, inArray, isNull, lte, sql } from "drizzle-orm"
 import { safeBody } from "../../../lib/sanitize"
 import { type AtomicStatement, type Db, sqlStatement } from "../../../platform"
 import type { ShownField } from "../../fieldDefinitions/shownFields"
+import { fillVariables } from "../../pages/legal/variables/fill"
+import { loadShopValues } from "../../pages/legal/variables/shopValues"
 import { shopRecordFields } from "./recordFields"
 import type { CatalogIndexCtx } from "./shared"
 
@@ -105,10 +107,17 @@ export async function getShopPage(
     .filter((entry): entry is Translation => entry !== undefined)
     .map((entry) => ({ lang: entry.lang, slug: entry.slug }))
 
+  const body = display.bodyMd.includes("{{")
+    ? fillVariables(display.bodyMd, {
+        lang: display.lang,
+        shop: await loadShopValues(ctx.platform, channelId, display.lang, now),
+      })
+    : display.bodyMd
+
   return {
     publicId: row.publicId,
     title: display.title,
-    bodyMd: safeBody(display.bodyMd),
+    bodyMd: safeBody(body),
     seoTitle: display.seoTitle,
     seoDescription: display.seoDescription,
     robots: row.robots,

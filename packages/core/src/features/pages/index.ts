@@ -3,6 +3,11 @@ export { deletePage } from "./deletePage"
 export { duplicatePage } from "./duplicatePage"
 export { getPage } from "./getPage"
 export {
+  assertNotAutomated,
+  automatePolicy,
+  syncAutomatedPolicies,
+} from "./legal/automatedPolicies"
+export {
   getLegalRoleAssignment,
   type LegalRoleAssignment,
   setLegalRoleAssignment,
@@ -29,6 +34,7 @@ export {
 } from "./legal/policies"
 export { getShopLegalPages, type ShopLegalPageLink } from "./legal/shopLegalPages"
 export { type LegalTemplate, legalTemplates } from "./legal/templates"
+export { listPolicyVariables, type PolicyVariable } from "./legal/variables/list"
 export { listPages, PAGE_PAGE_DEFAULT, PAGE_PAGE_MAX } from "./listPages"
 export { setPageChannels } from "./setPageChannels"
 export type {

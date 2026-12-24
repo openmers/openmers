@@ -10,6 +10,9 @@ const settings = {
   description: {},
   address: "1 Main St",
   contactEmail: "",
+  legalName: "",
+  phone: "",
+  taxId: "",
   logoMediaId: null,
   logoUrl: null,
 }
@@ -64,6 +67,9 @@ describe("Store details", () => {
         description: { en: "Fresh coffee" },
         address: "2 Side St",
         contactEmail: "help@shop.test",
+        legalName: "",
+        phone: "",
+        taxId: "",
       }),
     )
   })

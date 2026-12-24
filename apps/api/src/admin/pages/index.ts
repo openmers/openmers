@@ -1,5 +1,7 @@
 import { contract, getAgentTool, RpcError } from "@openmers/contract"
 import {
+  assertNotAutomated,
+  automatePolicy,
   createPage,
   deletePage,
   duplicatePage,
@@ -8,6 +10,7 @@ import {
   legalTemplates,
   listPages,
   listPolicies,
+  listPolicyVariables,
   policyPage,
   removePolicy,
   savePolicy,
@@ -31,6 +34,8 @@ const setChannels = fromContract(contract.admin.pages.setChannels)
 const legalRolesGet = guardOf(contract.admin.pages.legalRoles.get)
 const { policies } = contract.admin.pages
 const policiesList = guardOf(policies.list)
+const policyAutomate = fromContract(policies.automate)
+const policyVariables = fromContract(policies.variables)
 const policySave = fromContract(policies.save)
 const policyRemove = fromContract(policies.remove)
 const legalRolesSet = fromContract(contract.admin.pages.legalRoles.set)
@@ -56,6 +61,16 @@ export const pagesRoutes = new Hono<RpcEnv>()
   .post("/policies/list", policiesList, async (c) =>
     c.json({ items: await listPolicies(c.var.rpc.ctx) }, 200),
   )
+  .post("/policies/variables", policyVariables.guard, policyVariables.input, async (c) =>
+    c.json({ items: await listPolicyVariables(c.var.rpc.ctx, c.req.valid("json").lang) }, 200),
+  )
+  .post("/policies/automate", purgeShell, policyAutomate.guard, policyAutomate.input, async (c) => {
+    const { ctx } = c.var.rpc
+    const { role } = c.req.valid("json")
+    const page = await policyPage(ctx, role)
+    if (page) await assertRecordAccess(c.var.rpc, policies.automate, "pages", page.publicId)
+    return c.json(await automatePolicy(ctx, role), 200)
+  })
   .post("/policies/save", purgeShell, policySave.guard, policySave.input, async (c) => {
     const { ctx } = c.var.rpc
     const input = c.req.valid("json")
@@ -81,6 +96,7 @@ export const pagesRoutes = new Hono<RpcEnv>()
   .post("/update", update.guard, update.input, async (c) => {
     const input = c.req.valid("json")
     await assertRecordAccess(c.var.rpc, contract.admin.pages.update, "pages", input.publicId)
+    await assertNotAutomated(c.var.rpc.ctx, input.publicId)
     const updated = await updatePage(c.var.rpc.ctx, input)
     return c.json({ ok: true as const, ...updated }, 200)
   })

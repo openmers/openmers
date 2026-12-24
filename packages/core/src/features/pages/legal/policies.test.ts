@@ -1,8 +1,12 @@
 import { describeOnTargets } from "@openmers/test-utils"
 import { expect, it } from "vitest"
+import { getShopPage } from "../../catalogIndex"
+import { updateReturnSettings } from "../../fulfillment/returns/settings"
+import { updateStoreBrand } from "../../settings"
 import { count, pageHarness } from "../__testing__/harness"
 import { createPage } from "../createPage"
 import { getPage } from "../getPage"
+import { assertNotAutomated, automatePolicy, syncAutomatedPolicies } from "./automatedPolicies"
 import { listPolicies, removePolicy, savePolicy } from "./policies"
 import { getShopLegalPages } from "./shopLegalPages"
 import { legalTemplates } from "./templates"
@@ -46,6 +50,7 @@ describeOnTargets("written policies", (getDb) => {
       {
         role: "returns",
         required: false,
+        automated: false,
         page: { publicId: returns.publicId, version: 0, title: "returns", live: true },
       },
     ])
@@ -78,16 +83,71 @@ describeOnTargets("written policies", (getDb) => {
     expect(privacy?.page).toMatchObject({ title: "Draft", live: false })
   })
 
-  it("fills the starting texts with the shop's settings and brackets the rest", async () => {
+  it("shows the starting texts with the shop's settings and leaves the variables in the text", async () => {
     const s = await pageHarness(getDb())
     const find = async (key: string) =>
-      (await legalTemplates(s.ctx)).find((item) => item.key === key)?.bodyMd ?? ""
+      need((await legalTemplates(s.ctx)).find((item) => item.key === key))
     expect(await legalTemplates(s.ctx)).toHaveLength(16)
-    expect(await find("distance-sales-tr")).toContain("[şirket unvanı]")
-    getDb().exec("UPDATE channels SET statement_name = 'Pamuk Ltd. Şti.' WHERE code = 'main'")
+    expect((await find("distance-sales-tr")).previewHtml).toContain("[adres]")
+    getDb().exec("UPDATE channels SET statement_name = 'Pamuk <Ltd>' WHERE code = 'main'")
     const agreement = await find("distance-sales-tr")
-    expect(agreement).toContain("**Satıcı:** Pamuk Ltd. Şti.  \n**Adres:** [adres]")
-    expect(agreement).toContain("itibaren 14 gün")
-    for (const { bodyMd } of await legalTemplates(s.ctx)) expect(bodyMd).not.toContain("{{")
+    expect(agreement.bodyMd).toContain("**Satıcı:** {{seller}}  \n**Adres:** {{address}}")
+    expect(agreement.previewHtml).toContain('tabindex="0">Pamuk &lt;Ltd&gt;</span>')
+    expect(agreement.previewHtml).toContain('tabindex="0">14</span> gün')
+    expect(agreement.previewHtml).toContain("(siparişinizde yazar)")
+    // Nothing is set for these, so their lines are left out.
+    expect(agreement.previewHtml).not.toContain("MERSİS")
+    for (const item of await legalTemplates(s.ctx)) expect(item.previewHtml).not.toContain("{{")
+  })
+
+  it("keeps an automated policy equal to our text until somebody writes it by hand", async () => {
+    const s = await pageHarness(getDb())
+    const role = "returns" as const
+    const auto = async () => (await listPolicies(s.ctx)).find((item) => item.role === role)
+    await savePolicy(s.ctx, { role, lang: "en", title: "Mine", bodyMd: "Mine" })
+    const { publicId } = await automatePolicy(s.ctx, role)
+    expect(await auto()).toMatchObject({ automated: true, page: { publicId, live: true } })
+    await expect(assertNotAutomated(s.ctx, publicId)).rejects.toMatchObject({ code: "CONFLICT" })
+
+    const body = async () => (await getPage(s.ctx, publicId))?.translations[0]?.bodyMd
+    const ours = await body()
+    expect(await syncAutomatedPolicies(s.p, s.ctx.now)).toBe(0)
+    getDb().exec("UPDATE page_translations SET body_md = 'our older text'")
+    expect(await syncAutomatedPolicies(s.p, s.ctx.now)).toBe(1)
+    expect(await body()).toBe(ours)
+
+    await savePolicy(s.ctx, { role, lang: "en", title: "Mine", bodyMd: "Mine again" })
+    expect(await auto()).toMatchObject({ automated: false })
+    await assertNotAutomated(s.ctx, publicId)
+    expect(await syncAutomatedPolicies(s.p, s.ctx.now)).toBe(0)
+    expect(await body()).toBe("Mine again")
+    await expect(automatePolicy(s.ctx, "legal-notice")).rejects.toMatchObject({
+      code: "INVALID_INPUT",
+    })
+  })
+
+  it("prints today's settings on the page a customer reads", async () => {
+    const s = await pageHarness(getDb())
+    const { publicId } = await automatePolicy(s.ctx, "returns")
+    const slug = (await getPage(s.ctx, publicId))?.translations[0]?.slug ?? ""
+    const read = async () => (await getShopPage(s.ctx, slug, s.ctx.now))?.bodyMd ?? ""
+    expect(await read()).toContain("within 14 days")
+    const set = { ...s.ctx, channelId: s.ctx.channel.id }
+    await updateReturnSettings(set, {
+      maxDays: 30,
+      customerCanRequest: false,
+      rules: { restockingPercent: 10, shippingFee: 0, finalSaleTag: "" },
+    })
+    const actor = { type: "admin" as const, id: 1 }
+    await updateStoreBrand(s.p, s.ctx.channel.id, { contactEmail: "a@b.co" }, s.ctx.now, actor)
+    const text = await read()
+    expect(text).toContain("within 30 days")
+    expect(text).toContain("Tell us first: write to a@b.co.")
+    expect(text).toContain("we keep 10% of the price of the goods.")
   })
 })
+
+function need<T>(value: T | undefined): T {
+  if (value === undefined) throw new Error("missing")
+  return value
+}

@@ -12,7 +12,7 @@ export const featureDependencies: Record<string, readonly string[]> = {
   cache: [],
   cart: ["audit", "ids", "media", "outbox", "pricing", "promotions", "settings", "shipping", "tax"],
   catalog: ["audit", "auth", "cache", "extend", "fieldDefinitions", "ids", "outbox"],
-  catalogIndex: ["cache", "collections", "fieldDefinitions", "media", "outbox", "stock"],
+  catalogIndex: ["cache", "collections", "fieldDefinitions", "media", "outbox", "pages", "stock"],
   channels: ["audit", "ids", "themes"],
   collections: ["audit", "cache", "catalog", "ids", "media", "outbox"],
   checkout: [
@@ -35,7 +35,7 @@ export const featureDependencies: Record<string, readonly string[]> = {
   content: ["audit", "cache", "fieldDefinitions", "ids"],
   customers: ["audit", "backInStock", "companies", "emailConfirm", "ids", "reviews", "wishlist"],
   digital: ["ids", "media"],
-  documents: ["ids", "orders", "settings"],
+  documents: ["ids", "orders", "pages", "settings"],
   draftOrders: ["audit", "cart", "catalog", "ids", "notify"],
   emailConfirm: ["ids", "outbox"],
   emailAutomations: ["audit", "customers", "emailCampaigns", "ids", "notify", "outbox"],
@@ -96,7 +96,7 @@ export const featureDependencies: Record<string, readonly string[]> = {
     "tax",
   ],
   outbox: ["ids"],
-  pages: ["audit", "cache", "catalog", "ids", "settings"],
+  pages: ["audit", "cache", "catalog", "channels", "ids", "settings", "shipping", "tax"],
   payments: [
     "apps",
     "audit",

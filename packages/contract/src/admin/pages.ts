@@ -104,7 +104,7 @@ export const adminPagesLegalTemplates = adminProcedure("pages:read")
     agentTool({
       risk: "read",
       summary:
-        "Read starting texts for every written policy, in Turkish and English, filled with what the shop settings say. What is missing stands in [brackets]; they need a legal review.",
+        "Read starting texts for every written policy, in Turkish and English. `{{variables}}` in them are filled from the shop settings whenever a customer reads the page; `previewHtml` shows how it reads now, with [brackets] for what is missing. They need a legal review.",
     }),
   )
   .output(
@@ -115,6 +115,7 @@ export const adminPagesLegalTemplates = adminProcedure("pages:read")
         lang: z.enum(["en", "tr"]),
         title: z.string(),
         bodyMd: z.string(),
+        previewHtml: z.string(),
       }),
     ),
   )

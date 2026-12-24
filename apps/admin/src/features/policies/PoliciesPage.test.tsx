@@ -16,8 +16,8 @@ const api = () =>
     "admin.me": me(["pages:read", "pages:write", "settings:read"]),
     "admin.pages.policies.list": () => ({
       items: [
-        { role: "privacy", required: true, page },
-        { role: "distance-sales", required: true, page: null },
+        { role: "privacy", required: true, automated: true, page },
+        { role: "distance-sales", required: true, automated: false, page: null },
       ],
     }),
     "admin.pages.legalTemplates": () => [
@@ -26,10 +26,18 @@ const api = () =>
         role: "distance-sales",
         lang: "en",
         title: "Distance sales agreement",
-        bodyMd: "**Phone:** [phone number]",
+        bodyMd: "**Phone:** [phone number] {{address}}",
+        previewHtml: '<p>Send to <span data-variable="days" tabindex="0">14</span></p>',
       },
     ],
     "admin.pages.list": () => ({ items: [], nextCursor: null }),
+    "admin.pages.policies.variables": () => ({
+      items: [
+        { name: "address", label: "Store address", group: "shop", source: "store", value: null },
+        { name: "days", label: "Return window", group: "shop", source: "returns", value: "14" },
+      ],
+    }),
+    "admin.pages.policies.automate": () => ({ publicId: "pg_2", version: 0 }),
     "admin.pages.policies.save": () => ({ publicId: "pg_2", version: 0 }),
     "admin.returns.settings.get": () => ({ maxDays: 14, customerCanRequest: true }),
   })
@@ -39,6 +47,7 @@ it("shows which policies are published and which are still required", async () =
   renderApp("/settings/policies?embedded=1")
   const privacy = within(await screen.findByRole("link", { name: /^Privacy policy/ }))
   expect(privacy.getByText("Published")).toBeInTheDocument()
+  expect(privacy.getByText("Automated")).toBeInTheDocument()
   expect(privacy.queryByText("Required")).not.toBeInTheDocument()
   const sales = within(screen.getByRole("link", { name: /^Distance sales agreement/ }))
   expect(sales.getByText("Required")).toBeInTheDocument()
@@ -52,10 +61,11 @@ it("starts from the template and warns about blanks before it publishes", async 
   renderApp("/settings/policies/distance-sales?embedded=1")
   await user.click(await screen.findByRole("button", { name: "Insert template" }))
   expect(screen.getByLabelText("Title")).toHaveValue("Distance sales agreement")
-  expect(screen.getByText("Still to fill in: [phone number]")).toBeInTheDocument()
+  expect(screen.getByText(/Not set in your store yet: Store address/)).toBeInTheDocument()
 
-  await user.click(screen.getByRole("button", { name: "Publish" }))
+  await user.click(screen.getByRole("button", { name: "Save" }))
   const dialog = within(await screen.findByRole("alertdialog"))
+  expect(dialog.getByText(/Store address, \[phone number\]/)).toBeInTheDocument()
   expect(callsTo("admin.pages.policies.save")).toHaveLength(0)
   await user.click(dialog.getByRole("button", { name: "Publish anyway" }))
   await waitFor(() =>
@@ -64,6 +74,24 @@ it("starts from the template and warns about blanks before it publishes", async 
       lang: "en",
       title: "Distance sales agreement",
     }),
+  )
+})
+
+it("publishes the automated text and leads from a value to its setting", async () => {
+  const { callsTo } = api()
+  const user = userEvent.setup()
+  renderApp("/settings/policies/distance-sales?embedded=1")
+  await user.click(await screen.findByRole("switch", { name: "Use automated policy" }))
+  await user.click(screen.getByText("14"))
+  expect(screen.getByRole("link", { name: "Edit return rules" })).toHaveAttribute(
+    "href",
+    expect.stringContaining("/settings/returns"),
+  )
+  await user.click(screen.getByRole("button", { name: "Save" }))
+  const dialog = within(await screen.findByRole("alertdialog"))
+  await user.click(dialog.getByRole("button", { name: "Publish anyway" }))
+  await waitFor(() =>
+    expect(callsTo("admin.pages.policies.automate")[0]?.input).toEqual({ role: "distance-sales" }),
   )
 })
 

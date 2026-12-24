@@ -21,6 +21,7 @@ import { runDeadManSwitch } from "../features/observability"
 import { remindDuePayments } from "../features/orders/due/remindDuePayments"
 import { purgeSent, requeueStuck } from "../features/outbox"
 import { OUTBOX_LIMITS, type OutboxLimits } from "../features/outbox/types"
+import { syncAutomatedPolicies } from "../features/pages"
 import type { PaymentRegistry } from "../features/payments"
 import { maintainPriceLists } from "../features/pricing"
 import { purgeVisits, verifyRecentDays } from "../features/reports"
@@ -218,6 +219,9 @@ export async function runMaintenanceOnce(
       const since = await lastDoneRunAt(platform, MAINTENANCE_TASKS.publishScheduled)
       return runScheduledPublishing(platform, input.now, since)
     }),
+    syncPolicies: await daily(MAINTENANCE_TASKS.syncPolicies, () =>
+      syncAutomatedPolicies(platform, input.now),
+    ),
     deadManSwitch: await run(MAINTENANCE_TASKS.deadManSwitch, async () => {
       const result = await runDeadManSwitch(platform, { now: input.now })
       return result.pinged ? 1 : 0

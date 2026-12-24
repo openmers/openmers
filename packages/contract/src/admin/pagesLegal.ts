@@ -40,7 +40,7 @@ export const adminPagesPolicies = {
       agentTool({
         risk: "read",
         summary:
-          "List the shop's written policies: which have a text customers can read and which the law of the shop's country asks for.",
+          "List the shop's written policies: which have a text customers can read, which follow our text by themselves (`automated`) and which the law of the shop's country asks for.",
       }),
     )
     .output(
@@ -49,6 +49,7 @@ export const adminPagesPolicies = {
           z.object({
             role,
             required: z.boolean(),
+            automated: z.boolean(),
             page: z
               .object({
                 publicId: z.string(),
@@ -61,12 +62,44 @@ export const adminPagesPolicies = {
         ),
       }),
     ),
+  automate: adminProcedure("pages:write")
+    .meta(
+      agentTool({
+        risk: "destructive",
+        summary:
+          "Publish our text for a policy and keep it in step with the shop settings and later versions of our text. It replaces what is written there now, also its Turkish and English translations. Not for `legal-notice`. Company name, phone, address, e-mail and tax numbers come from store_settings_update. Tell the user to have it reviewed.",
+      }),
+    )
+    .input(z.object({ role }))
+    .output(z.object({ publicId: z.string(), version: z.number().int() })),
+  variables: adminProcedure("pages:read")
+    .meta(
+      agentTool({
+        risk: "read",
+        summary:
+          "List the {{variables}} a policy text may hold, what each stands for and its value now. Those of the group `order` are filled in the copy sent with the order e-mail and only fit the distance sales agreement and the pre-contract information.",
+      }),
+    )
+    .input(z.object({ lang: z.string().trim().min(2).max(10) }))
+    .output(
+      z.object({
+        items: z.array(
+          z.object({
+            name: z.string(),
+            label: z.string(),
+            group: z.enum(["shop", "order"]),
+            source: z.enum(["store", "channel", "returns", "shipping"]).nullable(),
+            value: z.string().nullable(),
+          }),
+        ),
+      }),
+    ),
   save: adminProcedure("pages:write")
     .meta(
       agentTool({
         risk: "destructive",
         summary:
-          "Write one language of a policy and publish it at once in the footer and at the checkout. Start from pages_legalTemplates, fill every [bracket] with facts the user gave, never invented ones, and tell the user to have it reviewed.",
+          "Write one language of a policy by hand and publish it at once in the footer and at the checkout; it ends the automation of that policy. Prefer pages_policies_automate unless the user wants own wording. Start from pages_legalTemplates and keep its {{variables}} (pages_policies_variables lists them); fill every [bracket] with facts the user gave, never invented ones, and tell the user to have it reviewed.",
       }),
     )
     .input(

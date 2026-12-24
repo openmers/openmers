@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm"
 import { type Platform, sqlStatement } from "../../../platform"
-import { RETURN_RULES_KEY } from "./rules"
+import { RETURN_RULES_KEY } from "../../settings/returnRules"
 
 /** Whether the shop says it does not take this product back (its final-sale label). */
 export async function isFinalSale(

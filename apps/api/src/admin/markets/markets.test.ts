@@ -41,7 +41,7 @@ describe("admin markets endpoints and agent tools", () => {
     }
     const client = rpcTestClient(h.app, HOST, await setupAndLogin(h)).admin
     await client.markets.create.$post({ json: { name: "EU", currency: "USD", lang: "en" } })
-    expect(purged).toEqual([["shell"]])
+    expect(purged).toEqual([["shell", "pages"]])
     await client.markets.list.$post({ json: {} })
     await client.markets.create.$post({ json: { name: "EU", currency: "USD", lang: "en" } })
     expect(purged).toHaveLength(1)

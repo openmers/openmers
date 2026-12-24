@@ -13,6 +13,7 @@ import {
 import { Hono } from "hono"
 import { fromContract, guardOf } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
+import { purgeShell } from "../../rpc/purgeShell"
 import { assertRecordAccess } from "../accessScope"
 import { auditActorOf } from "../auditActor"
 
@@ -52,7 +53,7 @@ export const shippingMethodsRoutes = new Hono<RpcEnv>()
     if (!method) throw new RpcError("NOT_FOUND", { message: "shipping method not found" })
     return c.json(method, 200)
   })
-  .post("/create", create.guard, create.input, async (c) => {
+  .post("/create", purgeShell, create.guard, create.input, async (c) => {
     const input = c.req.valid("json")
     const created = await createShippingMethod(c.var.rpc.ctx, {
       ...input,
@@ -61,7 +62,7 @@ export const shippingMethodsRoutes = new Hono<RpcEnv>()
     c.var.rpc.invalidateCommerce?.()
     return c.json({ ok: true as const, ...created }, 200)
   })
-  .post("/update", update.guard, update.input, async (c) => {
+  .post("/update", purgeShell, update.guard, update.input, async (c) => {
     const input = c.req.valid("json")
     await assertRecordAccess(
       c.var.rpc,
@@ -85,7 +86,7 @@ export const shippingMethodsRoutes = new Hono<RpcEnv>()
     c.var.rpc.invalidateCommerce?.()
     return c.json({ ok: true as const, ...created }, 200)
   })
-  .post("/delete", remove.guard, remove.input, async (c) => {
+  .post("/delete", purgeShell, remove.guard, remove.input, async (c) => {
     const input = c.req.valid("json")
     await assertRecordAccess(
       c.var.rpc,
@@ -97,7 +98,7 @@ export const shippingMethodsRoutes = new Hono<RpcEnv>()
     c.var.rpc.invalidateCommerce?.()
     return c.json({ ok: true as const, ...deleted }, 200)
   })
-  .post("/setChannels", setChannels.guard, setChannels.input, async (c) => {
+  .post("/setChannels", purgeShell, setChannels.guard, setChannels.input, async (c) => {
     const input = c.req.valid("json")
     await assertRecordAccess(
       c.var.rpc,

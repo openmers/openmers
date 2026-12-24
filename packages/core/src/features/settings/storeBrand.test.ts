@@ -42,6 +42,9 @@ describeOnTargets("store brand settings", (getDb) => {
       address: "",
       description: {},
       contactEmail: "",
+      legalName: "",
+      phone: "",
+      taxId: "",
       logoMediaId: null,
       logoUrl: null,
     })
@@ -53,6 +56,7 @@ describeOnTargets("store brand settings", (getDb) => {
         description: { en: " Fresh coffee ", tr: "  " },
         address: "  1 Main St\nLondon  ",
         contactEmail: "help@shop.test",
+        phone: " +90 212 000 00 00 ",
         logoMediaId: "med_logo",
       },
       NOW,
@@ -68,6 +72,9 @@ describeOnTargets("store brand settings", (getDb) => {
       address: "1 Main St\nLondon",
       description: { en: "Fresh coffee" },
       contactEmail: "help@shop.test",
+      legalName: "",
+      phone: "+90 212 000 00 00",
+      taxId: "",
       logoMediaId: null,
       logoUrl: null,
     })

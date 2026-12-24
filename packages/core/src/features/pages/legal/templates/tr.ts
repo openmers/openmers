@@ -4,35 +4,46 @@ import type { TemplateTexts } from "./types"
 export const TR: TemplateTexts = {
   "distance-sales": {
     title: "Mesafeli satış sözleşmesi",
-    bodyMd: `Alıcının bilgileri, ürünler, fiyatlar ve teslimat adresi her siparişte bu metnin üstüne kendiliğinden eklenir.
-
-## 1. Taraflar
+    bodyMd: `## 1. Taraflar
 **Satıcı:** {{seller}}
 **Adres:** {{address}}
-**Telefon:** [telefon numarası]
+**Telefon:** {{phone}}
 **E-posta:** {{email}}
-**MERSİS / vergi no:** [numara]
+**MERSİS / vergi no:** {{tax_id}}
 
-**Alıcı:** Siparişi veren ve bilgileri siparişte yazılı olan kişi.
+**Alıcı:** {{buyer_name}}
+**Adres:** {{billing_address}}
+**Telefon:** {{buyer_phone}}
+**E-posta:** {{buyer_email}}
 
 ## 2. Konu ve dayanak
 Bu sözleşme, Alıcının Satıcıya ait internet sitesinden elektronik ortamda sipariş ettiği ürünlerin satışını ve teslimini düzenler. Taraflar hakkında 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği uygulanır.
 
 ## 3. Ürün, fiyat ve ödeme
-Ürünlerin adı, adedi, vergiler dahil satış fiyatı, kargo ücreti, toplam tutar ve seçilen ödeme yöntemi siparişte yazılıdır. Alıcı, siparişi onayladığında bu tutarı ödemeyi kabul eder.
+**Sipariş:** {{order_number}}, {{order_date}}
+**Ürünler:** {{order_items}}
+**Kargo ücreti:** {{shipping_fee}}
+**Vergiler dahil toplam:** {{order_total}}
+**Ödeme şekli:** {{payment_method}}
+
+Alıcı, siparişi onayladığında bu tutarı ödemeyi kabul eder.
 
 ## 4. Teslimat
-Ürün, siparişte yazılı adrese [kargo firması] ile [kaç gün] içinde gönderilir. Teslim süresi hiçbir durumda siparişten itibaren 30 günü aşamaz; aşarsa Alıcı sözleşmeden dönebilir. Ürün Alıcıya ulaşana kadar doğan kayıp ve hasardan Satıcı sorumludur.
+**Teslimat adresi:** {{shipping_address}}
+
+Ürün bu adrese kargo ile gönderilir. Teslim süresi hiçbir durumda siparişten itibaren 30 günü aşamaz; aşarsa Alıcı sözleşmeden dönebilir. Ürün Alıcıya ulaşana kadar doğan kayıp ve hasardan Satıcı sorumludur.
 
 Ürünün teslimi imkânsız hale gelirse Satıcı bunu öğrendiği günden itibaren 3 gün içinde Alıcıya bildirir ve aldığı tüm ödemeyi bildirimden itibaren en geç 14 gün içinde geri öder.
 
 ## 5. Cayma hakkı
-Alıcı, ürünü teslim aldığı günden itibaren {{days}} gün içinde gerekçe göstermeden ve ceza ödemeden sözleşmeden cayabilir. Bunun için süre dolmadan {{email}} adresine yazması veya sitedeki iade adımlarını kullanması yeterlidir.
+Alıcı, ürünü teslim aldığı günden itibaren {{days}} gün içinde gerekçe göstermeden ve ceza ödemeden sözleşmeden cayabilir. Bunun için süre dolmadan {{return_steps}} yeterlidir.
 
-Alıcı, cayma bildiriminden sonra 10 gün içinde ürünü geri gönderir. Satıcı, cayma bildirimini aldıktan sonra 14 gün içinde teslimat masrafları dahil tahsil ettiği tutarı, Alıcının ödeme yaptığı yöntemle ve tek seferde iade eder. İade kargosu: [anlaşmalı kargo firması ve ücreti kimin ödediği].
+Alıcı, cayma bildiriminden sonra 10 gün içinde ürünü geri gönderir. Satıcı, cayma bildirimini aldıktan sonra 14 gün içinde teslimat masrafları dahil tahsil ettiği tutarı, Alıcının ödeme yaptığı yöntemle ve tek seferde iade eder. Satıcı iade için bir kargo firması belirlemediyse Alıcıdan iade kargo ücreti istenmez.
+
+{{return_fees}}
 
 ## 6. Cayma hakkının kullanılamayacağı ürünler
-Yönetmeliğin 15. maddesinde sayılan ürünlerde cayma hakkı yoktur. Örneğin: Alıcının isteğine göre hazırlanan kişiye özel ürünler, çabuk bozulan ürünler, teslimden sonra ambalajı açılan ve sağlık ya da hijyen açısından iadesi uygun olmayan ürünler, anında teslim edilen dijital içerik. [Mağazanızda bu kapsama giren ürünleri yazın ya da bu cümleyi silin]
+Yönetmeliğin 15. maddesinde sayılan ürünlerde cayma hakkı yoktur. Örneğin: Alıcının isteğine göre hazırlanan kişiye özel ürünler, çabuk bozulan ürünler, teslimden sonra ambalajı açılan ve sağlık ya da hijyen açısından iadesi uygun olmayan ürünler, anında teslim edilen dijital içerik.
 
 ## 7. Ayıplı ürün
 Ürün ayıplı çıkarsa Alıcı, kanundan doğan haklarını (ücretsiz onarım, ayıpsız benzeriyle değişim, bedelde indirim, sözleşmeden dönme) kullanabilir.
@@ -51,21 +62,23 @@ Alıcı siparişi onayladığında bu sözleşme kurulmuş olur. Sözleşmenin b
 ## Satıcı
 **Unvan:** {{seller}}
 **Adres:** {{address}}
-**Telefon:** [telefon numarası]
+**Telefon:** {{phone}}
 **E-posta:** {{email}}
-**MERSİS / vergi no:** [numara]
+**MERSİS / vergi no:** {{tax_id}}
 
 ## Ürün ve fiyat
 Ürünün temel özellikleri ürün sayfasında yazar. Ödeme sayfasındaki toplam, tüm vergiler ve kargo dahil ödeyeceğiniz tutardır. Bunun dışında bir masraf doğarsa siparişten önce ayrıca gösterilir.
 
 ## Ödeme ve teslimat
-Kullanabileceğiniz ödeme yöntemleri ödeme sayfasında listelenir. Ürün, yazdığınız adrese [kargo firması] ile [kaç gün] içinde, en geç 30 gün içinde teslim edilir.
+Kullanabileceğiniz ödeme yöntemleri ödeme sayfasında listelenir. Ürün, yazdığınız adrese kargo ile en geç 30 gün içinde teslim edilir.
 
 ## Cayma hakkı
-Ürünü teslim aldığınız günden itibaren {{days}} gün içinde hiçbir gerekçe göstermeden cayabilirsiniz. {{email}} adresine yazmanız veya sitedeki iade adımlarını izlemeniz yeterlidir. Ödediğiniz tutar, bildiriminizden sonra 14 gün içinde aynı ödeme yöntemiyle geri verilir. İade kargosu: [anlaşmalı kargo firması ve ücreti kimin ödediği].
+Ürünü teslim aldığınız günden itibaren {{days}} gün içinde hiçbir gerekçe göstermeden cayabilirsiniz. Bunun için {{return_steps}} yeterlidir. Ödediğiniz tutar, bildiriminizden sonra 14 gün içinde aynı ödeme yöntemiyle geri verilir. Satıcı iade için bir kargo firması belirlemediyse sizden iade kargo ücreti istenmez.
+
+{{return_fees}}
 
 ## Cayma hakkı olmayan ürünler
-Kişiye özel hazırlanan, çabuk bozulan, ambalajı açıldığında hijyen nedeniyle iadesi uygun olmayan ürünlerde ve anında teslim edilen dijital içerikte cayma hakkı yoktur. [Mağazanızda bu kapsama giren ürünleri yazın ya da bu cümleyi silin]
+Kişiye özel hazırlanan, çabuk bozulan, ambalajı açıldığında hijyen nedeniyle iadesi uygun olmayan ürünlerde ve anında teslim edilen dijital içerikte cayma hakkı yoktur.
 
 ## Şikâyet ve başvuru
 Şikâyetlerinizi {{email}} adresine iletebilirsiniz. Çözülmeyen uyuşmazlıklarda tüketici hakem heyetine veya tüketici mahkemesine başvurabilirsiniz.
@@ -90,10 +103,10 @@ Kişiye özel hazırlanan, çabuk bozulan, ambalajı açıldığında hijyen ned
 - Kampanya e-postası göndermek: açık rızanız. Her e-postadaki bağlantıyla vazgeçebilirsiniz.
 
 ## Kimlerle paylaşıyoruz
-Yalnız işin gerektirdiği kadarını: ödeme kuruluşu, kargo firması, e-posta ve barındırma hizmeti sağlayıcıları, muhasebeci ve yetkili kamu kurumları. [Yurt dışındaki hizmet sağlayıcılarınızı ve aktarımın dayanağını yazın]
+Yalnız işin gerektirdiği kadarını: ödeme kuruluşu, kargo firması, e-posta ve barındırma hizmeti sağlayıcıları, muhasebeci ve yetkili kamu kurumları. Hizmet sağlayıcı yurt dışındaysa aktarımı KVKK'nın 9. maddesine uygun yaparız.
 
 ## Ne kadar saklıyoruz
-Sipariş ve fatura kayıtlarını kanunun istediği süre boyunca, diğer verileri işleme amacı sürdükçe saklarız. [Belirlediğiniz süreleri yazın]
+Sipariş ve fatura kayıtlarını kanunun istediği süre boyunca, diğer verileri işleme amacı sürdükçe saklarız. Süre dolunca verileri siler ya da anonim hale getiririz.
 
 ## Haklarınız
 KVKK'nın 11. maddesine göre verilerinizin işlenip işlenmediğini öğrenebilir, bilgi isteyebilir, düzeltilmesini veya silinmesini talep edebilir, işlemeye itiraz edebilir ve zararınızın giderilmesini isteyebilirsiniz. Başvurunuzu {{email}} adresine gönderin; en geç 30 gün içinde yanıtlarız.
@@ -105,17 +118,17 @@ KVKK'nın 11. maddesine göre verilerinizin işlenip işlenmediğini öğrenebil
 Ürünü teslim aldığınız günden itibaren {{days}} gün içinde gerekçe göstermeden iade edebilirsiniz.
 
 ## Nasıl iade edilir
-1. Hesabınızdan ya da sipariş sayfanızdan iade isteği açın veya {{email}} adresine yazın.
+1. İade isteğinizi bildirin: {{return_steps}} yeterlidir.
 2. Ürünü, zarar görmeyecek şekilde paketleyin; faturayı da ekleyin.
-3. [Anlaşmalı kargo firması] ile şu adrese gönderin: {{address}}
+3. İsteğiniz onaylanınca şu adrese gönderin: {{address}}
 
-İade kargosu: [ücreti kimin ödediği].
+{{return_fees}}
 
 ## Ürünün durumu
 Ürünü denemeniz iade hakkınızı etkilemez. Olağan incelemenin ötesinde kullanılmış veya zarar görmüş ürünlerde değer kaybı istenebilir.
 
 ## İade edilemeyen ürünler
-Kişiye özel hazırlanan, çabuk bozulan ve ambalajı açıldığında hijyen nedeniyle iadesi uygun olmayan ürünler iade alınmaz. [Mağazanıza göre düzenleyin]
+Kişiye özel hazırlanan, çabuk bozulan ve ambalajı açıldığında hijyen nedeniyle iadesi uygun olmayan ürünler iade alınmaz.
 
 ## Geri ödeme
 Tutarı, iade bildiriminizden sonra 14 gün içinde ödeme yaptığınız yöntemle geri öderiz. Bankanızın hesabınıza yansıtması birkaç gün sürebilir.
@@ -156,10 +169,12 @@ Siteyi kesintisiz sunmak için çalışırız, ancak bizden kaynaklanmayan kesin
   shipping: {
     title: "Kargo ve teslimat",
     bodyMd: `## Hazırlık ve teslim süresi
-Siparişler [kaç iş günü] içinde kargoya verilir ve genellikle [kaç gün] içinde ulaşır. Teslim süresi en fazla 30 gündür.
+Siparişinizi hazırlayıp kargoya veririz. Teslim süresi en fazla 30 gündür.
+
+**Gönderdiğimiz ülkeler:** {{shipping_countries}}
 
 ## Kargo ücreti
-Ücret ödeme sayfasında gösterilir. [Ücretsiz kargo sınırınız varsa yazın]
+Ücret ödeme sayfasında gösterilir.
 
 ## Takip
 Sipariş kargoya verildiğinde takip numarası e-postayla gönderilir.
@@ -174,8 +189,8 @@ Paket hasarlıysa teslim almadan kargo görevlisine tutanak tutturun ve {{email}
 
 **Adres:** {{address}}
 **E-posta:** {{email}}
-**Telefon:** [telefon numarası]
-**Çalışma saatleri:** [günler ve saatler]
+**Telefon:** {{phone}}
+**Vergi / MERSİS no:** {{tax_id}}
 `,
   },
   "legal-notice": {
@@ -183,9 +198,8 @@ Paket hasarlıysa teslim almadan kargo görevlisine tutanak tutturun ve {{email}
     bodyMd: `**Unvan:** {{seller}}
 **Adres:** {{address}}
 **E-posta:** {{email}}
-**Telefon:** [telefon numarası]
-**Vergi dairesi ve numarası:** [bilgi]
-**MERSİS no:** [numara]
+**Telefon:** {{phone}}
+**Vergi / MERSİS no:** {{tax_id}}
 **KEP adresi:** [adres]
 **Üye olunan meslek odası:** [oda adı]
 `,

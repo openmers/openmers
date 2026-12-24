@@ -8,6 +8,7 @@ import { agentTool } from "../shared/agentTool"
 
 const storeAddress = z.string().trim().max(1000)
 const contactEmail = z.union([z.literal(""), z.email().max(254)])
+const line = z.string().trim().max(200)
 const logoMediaId = z.string().trim().min(1).max(64).nullable()
 
 /** Language code → what the shop sells, in a sentence or two. */
@@ -18,6 +19,11 @@ export const storeSettingsSchema = z.object({
   address: storeAddress,
   /** Replies to shop e-mails go here; "" = back to the sender address. */
   contactEmail,
+  /** Company behind the shop; "" = the store name stands in the legal texts. */
+  legalName: line,
+  phone: line,
+  /** Tax and register numbers as the legal texts print them. */
+  taxId: line,
   logoMediaId,
   /** Public URL of the logo; null when unset or no longer a usable library image. */
   logoUrl: z.string().nullable(),
@@ -27,7 +33,8 @@ export const adminStoreSettingsGet = adminProcedure("settings:read")
   .meta(
     agentTool({
       risk: "read",
-      summary: "Read the store description, address, contact e-mail and logo.",
+      summary:
+        "Read the store description, address, contact e-mail, company name, phone, tax and register numbers and logo.",
     }),
   )
   .output(storeSettingsSchema)
@@ -37,7 +44,7 @@ export const adminStoreSettingsUpdate = adminProcedure("settings:write")
     agentTool({
       risk: "write",
       summary:
-        "Set the store description per language (search engines show it; the whole set is replaced), the store address, the contact e-mail that customer replies go to (empty clears it) and/or the logo (a public image id from the media library, null clears it).",
+        "Set the store description per language (search engines show it; the whole set is replaced), the store address, the contact e-mail that customer replies go to, the company name, the phone, the tax and register numbers (empty clears them; the policies print them) and/or the logo (a public image id from the media library, null clears it).",
     }),
   )
   .input(
@@ -45,6 +52,9 @@ export const adminStoreSettingsUpdate = adminProcedure("settings:write")
       description: description.optional(),
       address: storeAddress.optional(),
       contactEmail: contactEmail.optional(),
+      legalName: line.optional(),
+      phone: line.optional(),
+      taxId: line.optional(),
       logoMediaId: logoMediaId.optional(),
     }),
   )

@@ -18,6 +18,7 @@ import { toApiError } from "../../lib/apiError"
 import { languageName, useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 import { coverMediaOptions } from "../blog/postsForm"
+import { StoreCompanyFields } from "./StoreCompanyFields"
 import { StoreIdentity } from "./StoreIdentity"
 import { StoreLock } from "./StoreLock"
 
@@ -25,6 +26,9 @@ type StoreSettings = {
   description: Record<string, string>
   address: string
   contactEmail: string
+  legalName: string
+  phone: string
+  taxId: string
   logoMediaId: string | null
   logoUrl: string | null
 }
@@ -65,6 +69,11 @@ function StoreSettingsForm({ settings }: { settings: StoreSettings }) {
   const [description, setDescription] = useState(settings.description)
   const [address, setAddress] = useState(settings.address)
   const [contactEmail, setContactEmail] = useState(settings.contactEmail)
+  const [company, setCompany] = useState({
+    legalName: settings.legalName,
+    phone: settings.phone,
+    taxId: settings.taxId,
+  })
   const [logoMediaId, setLogoMediaId] = useState(settings.logoMediaId ?? "")
   const described = languages.some(
     (lang) => (description[lang] ?? "") !== (settings.description[lang] ?? ""),
@@ -73,6 +82,9 @@ function StoreSettingsForm({ settings }: { settings: StoreSettings }) {
     described ||
     address !== settings.address ||
     contactEmail !== settings.contactEmail ||
+    company.legalName !== settings.legalName ||
+    company.phone !== settings.phone ||
+    company.taxId !== settings.taxId ||
     logoMediaId !== (settings.logoMediaId ?? "")
   const media = useQuery({
     ...rpc.admin.media.list.queryOptions({ input: { limit: 50, mime: "image/" } }),
@@ -90,6 +102,9 @@ function StoreSettingsForm({ settings }: { settings: StoreSettings }) {
         ...(described ? { description } : {}),
         address: address.trim(),
         contactEmail: contactEmail.trim(),
+        legalName: company.legalName.trim(),
+        phone: company.phone.trim(),
+        taxId: company.taxId.trim(),
         // Only a changed logo is sent, so an unchanged (maybe since deleted) one is not re-checked.
         ...(logoMediaId !== (settings.logoMediaId ?? "")
           ? { logoMediaId: logoMediaId || null }
@@ -156,6 +171,7 @@ function StoreSettingsForm({ settings }: { settings: StoreSettings }) {
             e-mails. Leave empty to hide.
           </Hint>
         </div>
+        <StoreCompanyFields value={company} onChange={setCompany} />
         {canReadMedia ? (
           <MediaPicker
             id="store-logo"

@@ -59,6 +59,9 @@ describe("admin return label", () => {
       description: {},
       address: "Depot <1>\nLondon",
       contactEmail: "",
+      legalName: "",
+      phone: "",
+      taxId: "",
       logoMediaId: null,
       logoUrl: null,
     })

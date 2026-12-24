@@ -75,6 +75,23 @@ describeOnTargets("sales agreement of an order", (getDb) => {
     expect(html.indexOf("What you should know")).toBeLessThan(html.indexOf("Withdrawal"))
   })
 
+  it("fills the variables with this order and never reads a buyer's name as markup", async () => {
+    const t = await seed()
+    const db = getDb()
+    db.prepare("UPDATE page_translations SET body_md = ?").run(
+      "**Buyer:** {{buyer_name}}  \n**No:** {{order_number}}  \n**Phone:** {{phone}}\n\n{{order_items}} {{seller}}",
+    )
+    db.prepare("UPDATE orders SET billing_address = ?").run(
+      JSON.stringify({ firstName: "[Eve](https://x.test)", lastName: "<b>" }),
+    )
+    const html = (await t.agreement())?.html ?? ""
+    const number = db.prepare("SELECT number FROM orders").pluck().get()
+    expect(html).toContain("<strong>Buyer:</strong> [Eve](https://x.test) &lt;b&gt;<br>")
+    expect(html).toContain(`<strong>No:</strong> ${number}`)
+    expect(html).not.toContain("Phone:")
+    expect(html).not.toContain("{{")
+  })
+
   it("does not pass a later text off as the accepted one", async () => {
     const t = await seed()
     editPage()

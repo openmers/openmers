@@ -32,6 +32,8 @@ export const catalogRpc = {
     },
     policies: {
       list: procedure(["admin", "pages", "policies", "list"], pages.policies.list),
+      automate: procedure(["admin", "pages", "policies", "automate"], pages.policies.automate),
+      variables: procedure(["admin", "pages", "policies", "variables"], pages.policies.variables),
       save: procedure(["admin", "pages", "policies", "save"], pages.policies.save),
       remove: procedure(["admin", "pages", "policies", "remove"], pages.policies.remove),
     },

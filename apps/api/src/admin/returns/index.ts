@@ -18,6 +18,7 @@ import { Hono } from "hono"
 import { fromContract, guardOf } from "../../rpc/adminRoute"
 import type { ApiContext } from "../../rpc/base"
 import type { RpcEnv } from "../../rpc/context"
+import { purgeShell } from "../../rpc/purgeShell"
 import { adminScope } from "../accessScope"
 import { adminCtx } from "../commerceCtx"
 import { copyOrder } from "../draft-orders/copyOrder"
@@ -67,7 +68,7 @@ export const returnsRoutes = new Hono<RpcEnv>()
   .post("/settings/get", settingsGet, async (c) =>
     c.json(await resolveReturnSettings(c.var.rpc.platform.db, c.var.rpc.ctx.channel.id), 200),
   )
-  .post("/settings/update", settingsUpdate.guard, settingsUpdate.input, async (c) =>
+  .post("/settings/update", purgeShell, settingsUpdate.guard, settingsUpdate.input, async (c) =>
     c.json(
       await updateReturnSettings(
         {

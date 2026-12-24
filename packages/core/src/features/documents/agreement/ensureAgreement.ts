@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm"
 import type { Platform } from "../../../platform"
 import { hashToken } from "../../ids"
 import { getOrder } from "../../orders"
+import { loadShopValues } from "../../pages/legal/variables/shopValues"
 import { loadStoreBrand } from "../../settings"
 import { acceptedText } from "./acceptedText"
 import { salesAgreementHtml } from "./salesAgreementHtml"
@@ -66,6 +67,7 @@ export async function ensureAgreement(
     channelName: row.channel.name ?? row.channel.code,
     timezone: row.channel.timezone,
     store: await loadStoreBrand(p, row.channelId),
+    shop: await loadShopValues(p, row.channelId, order.lang, ctx.now),
     buyer: {
       email: row.email,
       billingAddress: row.billingAddress as Record<string, unknown> | null,

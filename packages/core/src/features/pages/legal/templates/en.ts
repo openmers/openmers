@@ -4,27 +4,40 @@ import type { TemplateTexts } from "./types"
 export const EN: TemplateTexts = {
   "distance-sales": {
     title: "Distance sales agreement",
-    bodyMd: `The buyer, the goods, the prices and the delivery address are added above this text for every order.
+    bodyMd: `## Parties
+**Seller:** {{seller}}
+**Address:** {{address}}
+**E-mail:** {{email}}
+**Phone:** {{phone}}
+**Tax and register numbers:** {{tax_id}}
 
-## Parties
-**Seller:** {{seller}}, {{address}}, {{email}}, [phone number], [company or tax number]
-
-**Buyer:** the person who placed the order, as written in it.
+**Buyer:** {{buyer_name}}
+**Address:** {{billing_address}}
+**Phone:** {{buyer_phone}}
+**E-mail:** {{buyer_email}}
 
 ## Goods and price
-The order lists the goods, their prices with tax, the delivery cost and the way of payment.
+**Order:** {{order_number}}, {{order_date}}
+**Goods:** {{order_items}}
+**Delivery cost:** {{shipping_fee}}
+**Total with tax:** {{order_total}}
+**Way of payment:** {{payment_method}}
 
 ## Delivery
-We deliver to the address in the order within [number of days] days, and in any case within 30 days. We carry the risk of loss or damage until the goods reach you.
+**Delivery address:** {{shipping_address}}
+
+We deliver to this address within 30 days at the latest. We carry the risk of loss or damage until the goods reach you.
 
 ## Right of withdrawal
-You may withdraw within {{days}} days of receiving the goods, without giving a reason. Write to {{email}} or use the return steps in the shop. We refund what you paid, including standard delivery, within 14 days and in the way you paid. Return shipping: [who pays].
+You may withdraw within {{days}} days of receiving the goods, without giving a reason. To do so, {{return_steps}}. We refund what you paid, including standard delivery, within 14 days and in the way you paid.
+
+{{return_fees}}
 
 ## Exceptions
-There is no right of withdrawal for goods made to your specification, goods that spoil quickly, sealed goods unsuitable for return for hygiene reasons once opened, and digital content already delivered. [Adjust to your products]
+There is no right of withdrawal for goods made to your specification, goods that spoil quickly, sealed goods unsuitable for return for hygiene reasons once opened, and digital content already delivered.
 
 ## Complaints and disputes
-Write to {{email}} first. [Competent authority or court]
+Write to {{email}} first. If we cannot settle it, you can turn to the consumer authority or the court where you live.
 `,
   },
   "pre-information": {
@@ -32,19 +45,25 @@ Write to {{email}} first. [Competent authority or court]
     bodyMd: `Please read this before you place the order. The checkout shows the goods, the prices with tax, the delivery cost and the total.
 
 ## Seller
-{{seller}}, {{address}}, {{email}}, [phone number]
+**Company:** {{seller}}
+**Address:** {{address}}
+**E-mail:** {{email}}
+**Phone:** {{phone}}
+**Tax and register numbers:** {{tax_id}}
 
 ## Payment and delivery
-The checkout lists the ways to pay. We deliver within [number of days] days, and in any case within 30 days.
+The checkout lists the ways to pay. We deliver within 30 days at the latest.
 
 ## Right of withdrawal
-You may withdraw within {{days}} days of receiving the goods, without giving a reason, by writing to {{email}} or using the return steps in the shop. We refund you within 14 days. Return shipping: [who pays].
+You may withdraw within {{days}} days of receiving the goods, without giving a reason. To do so, {{return_steps}}. We refund you within 14 days.
+
+{{return_fees}}
 
 ## Goods without a right of withdrawal
-[Name the goods in your shop, such as those made to order, or delete this part]
+Goods made to your specification, goods that spoil quickly, sealed goods unsuitable for return for hygiene reasons once opened, and digital content already delivered.
 
 ## Complaints
-Write to {{email}}. [Authority a consumer can turn to]
+Write to {{email}}. If we cannot settle it, you can turn to the consumer authority or the court where you live.
 `,
   },
   privacy: {
@@ -64,10 +83,10 @@ Write to {{email}}. [Authority a consumer can turn to]
 - To send offers: your consent, which you can withdraw with the link in every e-mail
 
 ## Who we share it with
-Only what they need: the payment provider, carriers, e-mail and hosting services, our accountant and authorities. [Services outside your country and the basis for using them]
+Only what they need: the payment provider, carriers, e-mail and hosting services, our accountant and authorities. Where a service is outside your country, we use the safeguards the law asks for.
 
 ## How long
-Order and invoice records as long as the law asks; the rest while it is needed. [Your retention periods]
+Order and invoice records as long as the law asks; the rest while it is needed. After that we delete it or make it anonymous.
 
 ## Your rights
 You may ask for a copy of your data, have it corrected or deleted, object to its use and complain to the data protection authority. Write to {{email}}.
@@ -79,14 +98,14 @@ You may ask for a copy of your data, have it corrected or deleted, object to its
 You can return goods within {{days}} days of receiving them.
 
 ## How to return
-1. Ask for a return in your account or on your order page, or write to {{email}}.
+1. Tell us first: {{return_steps}}.
 2. Pack the goods safely.
-3. Send them to: {{address}}
+3. Once we approve, send them to: {{address}}
 
-Return shipping: [who pays].
+{{return_fees}}
 
 ## What cannot be returned
-Goods made to order, goods that spoil quickly and opened goods that cannot be returned for hygiene reasons. [Adjust to your products]
+Goods made to order, goods that spoil quickly and opened goods that cannot be returned for hygiene reasons.
 
 ## Refunds
 We refund you within 14 days, in the way you paid. Your bank may need a few more days.
@@ -115,7 +134,7 @@ Texts, pictures and logos belong to {{seller}} or to those who let us use them.
 We work to keep the shop available but are not liable for outages outside our control. Nothing here limits your rights as a consumer.
 
 ## Changes and law
-The text published on the day you order applies to that order. [Applicable law and court]
+The text published on the day you order applies to that order. The law of the country we are based in applies; the protection your own country gives you as a consumer stays.
 
 ## Contact
 {{email}}
@@ -124,10 +143,12 @@ The text published on the day you order applies to that order. [Applicable law a
   shipping: {
     title: "Shipping policy",
     bodyMd: `## Times
-We hand orders to the carrier within [number of days] working days; they usually arrive within [number of days] days.
+We prepare your order and hand it to the carrier. It reaches you within 30 days at the latest.
+
+**We deliver to:** {{shipping_countries}}
 
 ## Cost
-The checkout shows the cost before you pay. [Limit for free shipping, if you have one]
+The checkout shows the cost before you pay.
 
 ## Tracking
 You get the tracking number by e-mail when the order is on its way.
@@ -142,8 +163,8 @@ Note the damage with the carrier and write to {{email}}.
 
 **Address:** {{address}}
 **E-mail:** {{email}}
-**Phone:** [phone number]
-**Hours:** [days and hours]
+**Phone:** {{phone}}
+**Tax and register numbers:** {{tax_id}}
 `,
   },
   "legal-notice": {
@@ -151,10 +172,9 @@ Note the damage with the carrier and write to {{email}}.
     bodyMd: `**Company:** {{seller}}
 **Address:** {{address}}
 **E-mail:** {{email}}
-**Phone:** [phone number]
+**Phone:** {{phone}}
+**Tax and register numbers:** {{tax_id}}
 **Represented by:** [name]
-**Register and number:** [register]
-**Tax number:** [number]
 `,
   },
 }
