@@ -1,5 +1,6 @@
 import { CircleCheck, CircleExclamationPoint, CircleX, Info, X } from "lucide-react"
 import { type ComponentProps, useState } from "react"
+import { m } from "../../paraglide/messages.js"
 import { AlertAction, AlertDescription, Alert as BaseAlert } from "../../ui/alert"
 import { IconButton } from "../icon-button"
 
@@ -30,7 +31,7 @@ export function Alert({ variant = "info", dismissible = false, children, ...rest
             size="2xsmall"
             variant="transparent"
             type="button"
-            aria-label="Dismiss"
+            aria-label={m.dismiss()}
             onClick={() => setDismissed(true)}
           >
             <X aria-hidden="true" />

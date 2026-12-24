@@ -20,6 +20,7 @@ import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import type { ChannelDetail } from "./channelForm"
 
 type Action = "add" | "remove" | "setPrimary"
@@ -38,7 +39,7 @@ export function ChannelDomains({ channel }: { channel: ChannelDetail }) {
     onSuccess: (_result, { action }) => {
       setError(null)
       if (action === "add") setDraft("")
-      toast.success("Domains updated")
+      toast.success(m.domains_updated())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.channels.key() })
     },
     onError: (failure) => setError(toApiError(failure).message),
@@ -51,7 +52,7 @@ export function ChannelDomains({ channel }: { channel: ChannelDetail }) {
 
   return (
     <Container className="flex flex-col gap-3">
-      <Heading level="h3">Domains</Heading>
+      <Heading level="h3">{m.domains()}</Heading>
       {error ? (
         <Alert variant="error" className="mx-6">
           {error}
@@ -60,8 +61,8 @@ export function ChannelDomains({ channel }: { channel: ChannelDetail }) {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHeaderCell>Domain</TableHeaderCell>
-            <TableHeaderCell>Mode</TableHeaderCell>
+            <TableHeaderCell>{m.domain()}</TableHeaderCell>
+            <TableHeaderCell>{m.mode()}</TableHeaderCell>
             {canWrite ? <TableHeaderCell /> : null}
           </TableRow>
         </TableHeader>
@@ -70,7 +71,7 @@ export function ChannelDomains({ channel }: { channel: ChannelDetail }) {
             <TableRow>
               <TableCell colSpan={canWrite ? 3 : 2}>
                 <Text size="small" className="text-muted-foreground">
-                  No domains yet.
+                  {m.no_domains_yet()}
                 </Text>
               </TableCell>
             </TableRow>
@@ -79,7 +80,7 @@ export function ChannelDomains({ channel }: { channel: ChannelDetail }) {
               <TableRow key={d.domain}>
                 <TableCell>{d.domain}</TableCell>
                 <TableCell>
-                  {d.isPrimary ? <Badge color="green">Primary</Badge> : d.secondaryMode}
+                  {d.isPrimary ? <Badge color="green">{m.primary()}</Badge> : d.secondaryMode}
                 </TableCell>
                 {canWrite ? (
                   <TableCell className="flex justify-end gap-2">
@@ -90,17 +91,17 @@ export function ChannelDomains({ channel }: { channel: ChannelDetail }) {
                         disabled={write.isPending}
                         onClick={() => write.mutate({ action: "setPrimary", domain: d.domain })}
                       >
-                        Make primary
+                        {m.make_primary()}
                       </Button>
                     )}
                     <Button
                       size="small"
                       variant="danger"
-                      aria-label={`Remove ${d.domain}`}
+                      aria-label={m.remove_4({ domain: d.domain })}
                       disabled={write.isPending}
                       onClick={() => write.mutate({ action: "remove", domain: d.domain })}
                     >
-                      Remove
+                      {m.remove_2()}
                     </Button>
                   </TableCell>
                 ) : null}
@@ -112,7 +113,7 @@ export function ChannelDomains({ channel }: { channel: ChannelDetail }) {
       {canWrite ? (
         <form className="flex items-end gap-2" onSubmit={add} noValidate>
           <div className="flex flex-1 flex-col gap-1">
-            <Label htmlFor="new-domain">New domain</Label>
+            <Label htmlFor="new-domain">{m.new_domain()}</Label>
             <Input
               id="new-domain"
               placeholder="shop.example.com"
@@ -121,7 +122,7 @@ export function ChannelDomains({ channel }: { channel: ChannelDetail }) {
             />
           </div>
           <Button type="submit" variant="secondary" isLoading={write.isPending}>
-            Add domain
+            {m.add_domain()}
           </Button>
         </form>
       ) : null}

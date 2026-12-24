@@ -10,6 +10,7 @@ import {
 } from "@openmers/ui"
 import { ScaledInput } from "../../components/ScaledInput"
 import { useChannelCurrency } from "../../lib/useChannelCurrency"
+import { m } from "../../paraglide/messages.js"
 import { currencyFractionDigits } from "../prices/money"
 import type { RuleCondition } from "./collectionsForm"
 
@@ -17,23 +18,23 @@ type Field = RuleCondition["field"]
 type Op = RuleCondition["op"]
 
 const FIELDS: { value: Field; label: string }[] = [
-  { value: "name", label: "Product name" },
-  { value: "vendor", label: "Brand" },
-  { value: "type", label: "Product type" },
-  { value: "tag", label: "Tag" },
-  { value: "sku", label: "SKU" },
-  { value: "price", label: "Price" },
+  { value: "name", label: m.product_name() },
+  { value: "vendor", label: m.brand() },
+  { value: "type", label: m.product_type() },
+  { value: "tag", label: m.tag() },
+  { value: "sku", label: m.sku() },
+  { value: "price", label: m.price() },
 ]
 const TEXT_OPS: { value: Op; label: string }[] = [
-  { value: "is", label: "is" },
-  { value: "is_not", label: "is not" },
-  { value: "contains", label: "contains" },
-  { value: "not_contains", label: "does not contain" },
-  { value: "starts_with", label: "starts with" },
+  { value: "is", label: m.is() },
+  { value: "is_not", label: m.is_not() },
+  { value: "contains", label: m.contains() },
+  { value: "not_contains", label: m.does_not_contain() },
+  { value: "starts_with", label: m.starts_with() },
 ]
 const PRICE_OPS: { value: Op; label: string }[] = [
-  { value: "less_than", label: "is less than" },
-  { value: "more_than", label: "is more than" },
+  { value: "less_than", label: m.is_less_than() },
+  { value: "more_than", label: m.is_more_than() },
 ]
 
 function Choice<T extends string>({
@@ -81,16 +82,16 @@ export function RuleConditions({
 
   return (
     <fieldset className="flex flex-col gap-2" disabled={disabled}>
-      <Label>Conditions</Label>
+      <Label>{m.conditions()}</Label>
       {conditions.map((condition, index) => {
         const price = condition.field === "price"
-        const label = `Value of condition ${index + 1}`
+        const label = m.value_of_condition({ index: index + 1 })
         const value = { "aria-label": label, className: "w-48", value: condition.value }
         return (
           // biome-ignore lint/suspicious/noArrayIndexKey: rows have no identity of their own
           <div key={index} className="flex flex-wrap items-center gap-2">
             <Choice
-              label={`Field of condition ${index + 1}`}
+              label={m.field_of_condition({ index: index + 1 })}
               value={condition.field}
               options={FIELDS}
               disabled={disabled}
@@ -103,7 +104,7 @@ export function RuleConditions({
               }}
             />
             <Choice
-              label={`Comparison of condition ${index + 1}`}
+              label={m.comparison_of_condition({ index: index + 1 })}
               value={condition.op}
               options={price ? PRICE_OPS : TEXT_OPS}
               disabled={disabled}
@@ -127,10 +128,10 @@ export function RuleConditions({
               type="button"
               size="small"
               variant="transparent"
-              aria-label={`Remove condition ${index + 1}`}
+              aria-label={m.remove_condition({ index: index + 1 })}
               onClick={() => onChange(conditions.filter((_, at) => at !== index))}
             >
-              Remove
+              {m.remove_2()}
             </Button>
           </div>
         )
@@ -143,7 +144,7 @@ export function RuleConditions({
           className="self-start"
           onClick={() => onChange([...conditions, { field: "tag", op: "is", value: "" }])}
         >
-          Add condition
+          {m.add_condition()}
         </Button>
       )}
     </fieldset>

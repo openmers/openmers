@@ -5,6 +5,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { usePageTitle } from "../shell/usePageTitle"
 import { ReceiveLines } from "./ReceiveLines"
 import { StockOrderActions } from "./StockOrderActions"
@@ -37,9 +38,11 @@ export function StockOrderPage({ id }: { id: string }) {
               <Badge>{statusLabel(order.kind, { status: order.status, done })}</Badge>
             </div>
             <Text size="small" className="text-muted-foreground">
-              {from ? `${from.name} → ${order.location.name}` : `To ${order.location.name}`}
-              {order.sentAt ? ` · sent ${formatDate(order.sentAt)}` : ""}
-              {order.finishedAt ? ` · finished ${formatDate(order.finishedAt)}` : ""}
+              {from
+                ? `${from.name} → ${order.location.name}`
+                : m.to_3({ name: order.location.name })}
+              {order.sentAt ? m.sent_3({ sentAt: formatDate(order.sentAt) }) : ""}
+              {order.finishedAt ? m.finished({ finishedAt: formatDate(order.finishedAt) }) : ""}
             </Text>
           </div>
           {canWrite ? <StockOrderActions order={order} /> : null}

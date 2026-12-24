@@ -1,4 +1,5 @@
 import type { ContractClient, contract } from "@openmers/contract"
+import { m } from "../../paraglide/messages.js"
 
 type Fields = ContractClient<typeof contract>["admin"]["fieldDefinitions"]
 export type FieldDefinition = Awaited<ReturnType<Fields["list"]>>["items"][number]
@@ -13,43 +14,43 @@ export type FieldValues = Record<string, unknown>
 export type RecordEntity = Exclude<FieldEntity, `cty_${string}`>
 
 export const entityLabel: Record<RecordEntity, string> = {
-  product: "Products",
-  variant: "Variants",
-  collection: "Collections",
-  customer: "Customers",
-  order: "Orders",
-  company: "Companies",
-  page: "Pages",
-  post: "Blog posts",
+  product: m.products(),
+  variant: m.variants(),
+  collection: m.collections(),
+  customer: m.customers(),
+  order: m.orders(),
+  company: m.companies(),
+  page: m.pages(),
+  post: m.blog_posts(),
 }
 /** Records without a page in the shop; their fields are for the team only. */
 export const TEAM_ONLY: ReadonlySet<FieldEntity> = new Set(["customer", "order", "company"])
 export const ENTITIES = Object.keys(entityLabel) as RecordEntity[]
 
 export const typeLabel: Record<FieldType, string> = {
-  text: "Single line text",
-  multiline: "Multi-line text",
-  richText: "Rich text",
-  integer: "Whole number",
-  decimal: "Decimal number",
-  boolean: "Yes or no",
-  date: "Date",
-  dateTime: "Date and time",
-  url: "Link",
-  color: "Color",
-  weight: "Weight",
-  dimension: "Dimension",
-  volume: "Volume",
-  rating: "Rating",
-  reference: "Link to a record",
+  text: m.single_line_text(),
+  multiline: m.multi_line_text(),
+  richText: m.rich_text(),
+  integer: m.whole_number(),
+  decimal: m.decimal_number(),
+  boolean: m.yes_or_no(),
+  date: m.date(),
+  dateTime: m.date_and_time(),
+  url: m.link(),
+  color: m.color(),
+  weight: m.weight(),
+  dimension: m.dimension(),
+  volume: m.volume(),
+  rating: m.rating(),
+  reference: m.link_to_a_record(),
 }
 
 export const targetLabel: Record<string, string> = {
-  product: "Product",
-  collection: "Collection",
-  page: "Page",
-  post: "Blog post",
-  file: "File or image",
+  product: m.product(),
+  collection: m.collection(),
+  page: m.page(),
+  post: m.blog_post(),
+  file: m.file_or_image(),
 }
 
 export const UNITS: Partial<Record<FieldType, readonly string[]>> = {

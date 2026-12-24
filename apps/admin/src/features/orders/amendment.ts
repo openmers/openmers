@@ -1,5 +1,6 @@
 import { RpcError } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 /**
  * Pure helpers for the order amendment panel: build contract edits from the local rows, tell a
@@ -131,23 +132,23 @@ export function changedLines(preview: AmendmentPreview): AmendmentLine[] {
 }
 
 const BLOCKER_TEXT: Record<AmendmentBlocker["code"], string> = {
-  ORDER_NOT_PLACED: "Only a placed order can be edited.",
-  LINE_NOT_FOUND: "An edited line no longer exists.",
-  UNKNOWN_VARIANT: "The selected variant is unknown.",
-  INVALID_QUANTITY: "A quantity is outside the allowed range.",
-  LINE_SHIPPED: "A shipped line cannot be changed.",
-  BELOW_SHIPPED: "The quantity is below the shipped quantity.",
-  ORDER_HAS_DISCOUNTS: "The order has discounts; adjust them before editing lines.",
-  TOTAL_BELOW_HELD: "The new total is below the amount already captured or authorized.",
-  EMPTY_ORDER: "An order needs at least one line; cancel the order instead.",
-  ADD_MULTI_UNIT: "A bundle or multi-unit variant cannot be added.",
-  INSUFFICIENT_STOCK: "There is not enough sellable stock.",
-  LINE_HAS_DOWNLOADS: "A line with granted downloads cannot be removed.",
-  MULTIPLE_TAX_ROWS: "A line with several tax rows cannot be changed.",
-  LINE_FULFILLED: "A line with fulfillments cannot be changed.",
-  LINE_MULTI_UNIT: "A bundle or multi-unit line cannot be changed.",
-  STOCK_NOT_RESERVED: "The order's stock is no longer held by its reservation.",
-  RESERVATION_INSUFFICIENT: "The reservation does not cover the change.",
+  ORDER_NOT_PLACED: m.only_a_placed_order_can_be_edited(),
+  LINE_NOT_FOUND: m.an_edited_line_no_longer_exists(),
+  UNKNOWN_VARIANT: m.the_selected_variant_is_unknown(),
+  INVALID_QUANTITY: m.a_quantity_is_outside_the_allowed_range(),
+  LINE_SHIPPED: m.a_shipped_line_cannot_be_changed(),
+  BELOW_SHIPPED: m.the_quantity_is_below_the_shipped_quantity(),
+  ORDER_HAS_DISCOUNTS: m.the_order_has_discounts_adjust_them_before_editing(),
+  TOTAL_BELOW_HELD: m.the_new_total_is_below_the_amount_already(),
+  EMPTY_ORDER: m.an_order_needs_at_least_one_line_cancel(),
+  ADD_MULTI_UNIT: m.a_bundle_or_multi_unit_variant_cannot_be(),
+  INSUFFICIENT_STOCK: m.there_is_not_enough_sellable_stock(),
+  LINE_HAS_DOWNLOADS: m.a_line_with_granted_downloads_cannot_be_removed(),
+  MULTIPLE_TAX_ROWS: m.a_line_with_several_tax_rows_cannot_be(),
+  LINE_FULFILLED: m.a_line_with_fulfillments_cannot_be_changed(),
+  LINE_MULTI_UNIT: m.a_bundle_or_multi_unit_line_cannot_be(),
+  STOCK_NOT_RESERVED: m.the_orders_stock_is_no_longer_held_by(),
+  RESERVATION_INSUFFICIENT: m.the_reservation_does_not_cover_the_change(),
 }
 
 /** Human sentence for one server blocker. */

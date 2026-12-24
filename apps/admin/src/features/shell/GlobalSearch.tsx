@@ -15,6 +15,7 @@ import {
 import { useNavigate } from "@tanstack/react-router"
 import { Fragment, type KeyboardEvent as ReactKeyboardEvent, useEffect, useState } from "react"
 import { type HostMessage, listenBridge } from "../../lib/hostBridge"
+import { m } from "../../paraglide/messages.js"
 import type { SearchResult } from "./globalSearchResults"
 import { useGlobalSearch } from "./useGlobalSearch"
 
@@ -98,13 +99,13 @@ export function GlobalSearch({
   }
 
   const activeResult = results[active]
-  const labels = "Search products, orders, customers, collections and pages"
+  const labels = m.search_products_orders_customers_collections_and_pages()
 
   return (
     <FocusModal open={open} onOpenChange={onOpenChange}>
       <FocusModalContent className="max-w-lg">
         <FocusModalHeader>
-          <FocusModalTitle>Search</FocusModalTitle>
+          <FocusModalTitle>{m.search()}</FocusModalTitle>
         </FocusModalHeader>
         <FocusModalBody className="flex flex-col gap-3">
           <FocusModalDescription className="sr-only">{labels}.</FocusModalDescription>
@@ -136,7 +137,7 @@ export function GlobalSearch({
             <div
               role="listbox"
               id="global-search-results"
-              aria-label="Search results"
+              aria-label={m.search_results()}
               className="flex max-h-96 flex-col gap-1 overflow-y-auto"
             >
               {results.map((result, index) => {
@@ -160,7 +161,7 @@ export function GlobalSearch({
                       onClick={() => openResult(result)}
                       onMouseEnter={() => setActive(index)}
                       className={cn(
-                        "flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left outline-hidden transition-colors",
+                        "flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-start outline-hidden transition-colors",
                         index === active ? "bg-accent text-accent-foreground" : "hover:bg-accent",
                       )}
                     >
@@ -177,7 +178,7 @@ export function GlobalSearch({
             </div>
           ) : trimmed && !errorMessage ? (
             <Text size="small" className="text-muted-foreground">
-              No results for “{trimmed}”.
+              {m.no_results_for({ trimmed })}
             </Text>
           ) : (
             <Text size="small" className="text-muted-foreground">
@@ -186,14 +187,14 @@ export function GlobalSearch({
           )}
           <div className="flex items-center justify-end gap-2 border-t border-border pt-2">
             <Text size="xsmall" className="text-muted-foreground">
-              Move
+              {m.move()}
             </Text>
             <Kbd>↑</Kbd>
             <Kbd>↓</Kbd>
             <Text size="xsmall" className="text-muted-foreground">
-              Open
+              {m.open()}
             </Text>
-            <Kbd>Enter</Kbd>
+            <Kbd>{m.enter()}</Kbd>
           </div>
         </FocusModalBody>
       </FocusModalContent>

@@ -1,5 +1,6 @@
 import { Alert, Button, Container, Heading, Input, Label, Text } from "@openmers/ui"
 import type { FormEvent, ReactNode } from "react"
+import { PanelLanguage } from "../../components/PanelLanguage"
 
 type Field = {
   name: string
@@ -69,6 +70,7 @@ export function AuthCard({
           </Button>
         </form>
         {footer}
+        <PanelLanguage />
       </Container>
     </div>
   )

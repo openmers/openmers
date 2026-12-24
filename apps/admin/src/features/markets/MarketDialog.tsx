@@ -18,6 +18,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useEffect, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import {
   emptyMarket,
   MARKET_LANG_MAX_LENGTH,
@@ -56,7 +57,7 @@ export function MarketDialog({
       return rpc.admin.markets.create(input)
     },
     onSuccess: () => {
-      toast.success(market ? "Market saved" : "Market created")
+      toast.success(market ? m.market_saved() : m.market_created())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.markets.key() })
       onOpenChange(false)
     },
@@ -78,12 +79,12 @@ export function MarketDialog({
       <FocusModalContent>
         <form onSubmit={submit}>
           <FocusModalHeader>
-            <FocusModalTitle>{market ? "Edit market" : "New market"}</FocusModalTitle>
+            <FocusModalTitle>{market ? m.edit_market() : m.new_market()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody className="flex flex-col gap-3">
             {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
             <div className="flex flex-col gap-1">
-              <Label htmlFor="market-name">Name</Label>
+              <Label htmlFor="market-name">{m.name()}</Label>
               <Input
                 id="market-name"
                 maxLength={MARKET_NAME_MAX_LENGTH}
@@ -100,7 +101,7 @@ export function MarketDialog({
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-1">
-                <Label htmlFor="market-currency">Currency</Label>
+                <Label htmlFor="market-currency">{m.currency()}</Label>
                 <Input
                   id="market-currency"
                   placeholder="EUR"
@@ -116,7 +117,7 @@ export function MarketDialog({
                 ) : null}
               </div>
               <div className="flex flex-col gap-1">
-                <Label htmlFor="market-lang">Language</Label>
+                <Label htmlFor="market-lang">{m.language()}</Label>
                 <Input
                   id="market-lang"
                   placeholder="de"
@@ -134,7 +135,7 @@ export function MarketDialog({
               </div>
             </div>
             <div className="flex flex-col gap-1">
-              <Label htmlFor="market-position">Position</Label>
+              <Label htmlFor="market-position">{m.position()}</Label>
               <Input
                 id="market-position"
                 type="number"
@@ -157,17 +158,17 @@ export function MarketDialog({
                 checked={values.enabled}
                 onCheckedChange={(checked) => update("enabled", checked)}
               />
-              <Label htmlFor="market-enabled">Enabled</Label>
+              <Label htmlFor="market-enabled">{m.enabled()}</Label>
             </div>
           </FocusModalBody>
           <FocusModalFooter>
             <FocusModalClose asChild>
               <Button type="button" variant="secondary" disabled={save.isPending}>
-                Cancel
+                {m.cancel()}
               </Button>
             </FocusModalClose>
             <Button type="submit" isLoading={save.isPending}>
-              Save
+              {m.save()}
             </Button>
           </FocusModalFooter>
         </form>

@@ -9,14 +9,15 @@ import {
   Text,
   toDateValue,
 } from "@openmers/ui"
+import { m } from "../../paraglide/messages.js"
 import { type DayRange, type RangePreset, shiftDay } from "./reportMath"
 
 const PRESETS: { value: RangePreset; label: string }[] = [
-  { value: "today", label: "Today" },
-  { value: "yesterday", label: "Yesterday" },
-  { value: "last7", label: "Last 7 days" },
-  { value: "last30", label: "Last 30 days" },
-  { value: "custom", label: "Custom range" },
+  { value: "today", label: m.today() },
+  { value: "yesterday", label: m.yesterday() },
+  { value: "last7", label: m.last_7_days() },
+  { value: "last30", label: m.last_30_days() },
+  { value: "custom", label: m.custom_range() },
 ]
 
 /** Preset picker plus two date fields for a custom range; the parent owns the selected values. */
@@ -40,10 +41,10 @@ export function RangeSelector({
     <div className="flex flex-wrap items-end gap-2">
       <div className="flex flex-col gap-1">
         <Text size="small" className="text-muted-foreground">
-          Date range
+          {m.date_range()}
         </Text>
         <Select value={preset} onValueChange={(value) => onPreset(value as RangePreset)}>
-          <SelectTrigger aria-label="Date range" className="w-44">
+          <SelectTrigger aria-label={m.date_range()} className="w-44">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -59,10 +60,10 @@ export function RangeSelector({
         <>
           <div className="flex flex-col gap-1">
             <Text size="small" className="text-muted-foreground">
-              From
+              {m.from()}
             </Text>
             <DatePicker
-              aria-label="From day"
+              aria-label={m.from_day()}
               value={toDateValue(from, "day")}
               onValueChange={(value) => {
                 const day = fromDateValue(value)?.slice(0, 10)
@@ -74,10 +75,10 @@ export function RangeSelector({
           </div>
           <div className="flex flex-col gap-1">
             <Text size="small" className="text-muted-foreground">
-              To
+              {m.to()}
             </Text>
             <DatePicker
-              aria-label="To day"
+              aria-label={m.to_day()}
               value={toDateValue(to, "day")}
               onValueChange={(value) => {
                 const day = fromDateValue(value)?.slice(0, 10)

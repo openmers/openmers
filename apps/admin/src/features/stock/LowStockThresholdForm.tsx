@@ -4,6 +4,7 @@ import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 
 /** Upper bound shared with the core settings schema. */
 const MAX_LOW_STOCK_THRESHOLD = 10_000
@@ -39,7 +40,7 @@ function LowStockThresholdFields({ lowStockThreshold }: { lowStockThreshold: num
   const save = useMutation({
     mutationFn: () => rpc.admin.stock.settings.update({ lowStockThreshold: threshold }),
     onSuccess: () => {
-      toast.success("Low-stock threshold saved")
+      toast.success(m.low_stock_threshold_saved())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.stock.settings.get.key() })
     },
     onError: (error) => toast.error(toApiError(error).message),
@@ -54,7 +55,7 @@ function LowStockThresholdFields({ lowStockThreshold }: { lowStockThreshold: num
     <form className="flex max-w-lg flex-col gap-3" onSubmit={submit} noValidate>
       <fieldset className="flex flex-col gap-3" disabled={!canSave}>
         <div className="flex flex-col gap-1">
-          <Label htmlFor="low-stock-threshold">Low-stock threshold</Label>
+          <Label htmlFor="low-stock-threshold">{m.low_stock_threshold()}</Label>
           <Input
             id="low-stock-threshold"
             inputMode="numeric"
@@ -65,11 +66,11 @@ function LowStockThresholdFields({ lowStockThreshold }: { lowStockThreshold: num
             onChange={(event) => setValue(event.target.value)}
           />
           <Text size="small" className="text-muted-foreground">
-            Variants at or below this quantity are marked low in this channel.
+            {m.variants_at_or_below_this_quantity_are_marked()}
           </Text>
           {invalid ? (
             <Hint id="low-stock-threshold-error" variant="error">
-              Enter a whole number from 0 to {MAX_LOW_STOCK_THRESHOLD}.
+              {m.enter_a_whole_number_from_0_to({ max: MAX_LOW_STOCK_THRESHOLD })}
             </Hint>
           ) : null}
         </div>
@@ -77,7 +78,7 @@ function LowStockThresholdFields({ lowStockThreshold }: { lowStockThreshold: num
       {canSave ? (
         <div className="flex justify-end">
           <Button type="submit" isLoading={save.isPending} disabled={invalid}>
-            Save
+            {m.save()}
           </Button>
         </div>
       ) : null}

@@ -1,6 +1,7 @@
 import { type Editor, EditorContent, useEditor } from "@tiptap/react"
 import { CodeXml, RemoveFormatting } from "lucide-react"
 import { type RefObject, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react"
+import { m } from "../../paraglide/messages.js"
 import { cn } from "../../utils/cn"
 import { AlignTool, BlockTool, ListTools } from "./BlockTools"
 import { editorExtensions } from "./extensions"
@@ -36,12 +37,12 @@ const NO_VARIABLES: readonly TextVariable[] = []
 
 const TEXT_CLASS = [
   "max-h-[60svh] overflow-y-auto [scrollbar-width:thin] *:min-h-40 *:px-4 *:pt-1 *:pb-4 *:outline-none",
-  "[&_.is-editor-empty:first-child]:before:pointer-events-none [&_.is-editor-empty:first-child]:before:float-left [&_.is-editor-empty:first-child]:before:h-0 [&_.is-editor-empty:first-child]:before:text-placeholder [&_.is-editor-empty:first-child]:before:content-[attr(data-placeholder)]",
+  "[&_.is-editor-empty:first-child]:before:pointer-events-none [&_.is-editor-empty:first-child]:before:float-start [&_.is-editor-empty:first-child]:before:h-0 [&_.is-editor-empty:first-child]:before:text-placeholder [&_.is-editor-empty:first-child]:before:content-[attr(data-placeholder)]",
   "[&_p]:my-1 [&_h1]:mt-3 [&_h1]:text-xl [&_h1]:font-medium [&_h2]:mt-3 [&_h2]:text-lg [&_h2]:font-medium [&_h3]:mt-2 [&_h3]:text-base [&_h3]:font-medium [&_h4]:mt-2 [&_h4]:font-medium",
-  "[&_a]:text-link [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5",
-  "[&_blockquote]:my-2 [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-3 [&_blockquote]:text-muted-foreground",
+  "[&_a]:text-link [&_a]:underline [&_ol]:list-decimal [&_ol]:ps-5 [&_ul]:list-disc [&_ul]:ps-5",
+  "[&_blockquote]:my-2 [&_blockquote]:border-s-2 [&_blockquote]:border-border [&_blockquote]:ps-3 [&_blockquote]:text-muted-foreground",
   "[&_img]:inline [&_img]:max-w-full [&_img]:rounded-lg [&_img.ProseMirror-selectednode]:outline-2 [&_img.ProseMirror-selectednode]:outline-ring",
-  "[&_table]:my-2 [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:border-border [&_td]:px-2 [&_td]:py-0.5 [&_th]:border [&_th]:border-border [&_th]:bg-muted [&_th]:px-2 [&_th]:py-0.5 [&_th]:text-left [&_th]:font-medium [&_.selectedCell]:bg-accent",
+  "[&_table]:my-2 [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:border-border [&_td]:px-2 [&_td]:py-0.5 [&_th]:border [&_th]:border-border [&_th]:bg-muted [&_th]:px-2 [&_th]:py-0.5 [&_th]:text-start [&_th]:font-medium [&_.selectedCell]:bg-accent",
   "[&_[data-variable]]:rounded-md [&_[data-variable]]:bg-info [&_[data-variable]]:px-1.5 [&_[data-variable]]:py-px [&_[data-variable]]:whitespace-nowrap [&_[data-variable]]:text-info-foreground [&_[data-variable].ProseMirror-selectednode]:outline-2 [&_[data-variable].ProseMirror-selectednode]:outline-ring",
 ].join(" ")
 
@@ -142,7 +143,7 @@ export function RichTextEditor({
       >
         <div
           role="toolbar"
-          aria-label="Formatting"
+          aria-label={m.formatting()}
           className="flex min-h-11 flex-wrap items-center gap-0.5 px-3 py-1.5 text-muted-foreground"
         >
           {source ? null : (
@@ -154,10 +155,10 @@ export function RichTextEditor({
             />
           )}
           <Tool
-            label="Edit HTML"
+            label={m.edit_html()}
             active={source}
             disabled={disabled}
-            className="ml-auto"
+            className="ms-auto"
             onClick={() => setSource(!source)}
           >
             <CodeXml />
@@ -165,7 +166,7 @@ export function RichTextEditor({
         </div>
         {source ? (
           <textarea
-            aria-label="HTML"
+            aria-label={m.html()}
             spellCheck={false}
             disabled={disabled}
             value={value}
@@ -210,7 +211,7 @@ function Tools({
       <ListTools {...parts} />
       <ToolDivider />
       <Tool
-        label="Clear formatting"
+        label={m.clear_formatting()}
         disabled={disabled}
         onClick={() => editor.chain().focus().unsetAllMarks().clearNodes().run()}
       >

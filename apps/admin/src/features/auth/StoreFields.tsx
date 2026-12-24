@@ -1,3 +1,4 @@
+import { LOCALES } from "@openmers/contract"
 import { COUNTRY_CODES } from "@openmers/contract/countries"
 import {
   Alert,
@@ -15,14 +16,14 @@ import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { ownLanguageName } from "../../lib/languages"
+import { m } from "../../paraglide/messages.js"
+import { getLocale } from "../../paraglide/runtime.js"
 import { CURRENCIES, currencyOf } from "./currencies"
 
-const languages = [
-  { value: "en", label: "English" },
-  { value: "tr", label: "Türkçe" },
-]
-const regionNames = new Intl.DisplayNames(["en"], { type: "region" })
-const currencyNames = new Intl.DisplayNames(["en"], { type: "currency" })
+const languages = LOCALES.map((code) => ({ value: code, label: ownLanguageName(code) }))
+const regionNames = new Intl.DisplayNames([getLocale()], { type: "region" })
+const currencyNames = new Intl.DisplayNames([getLocale()], { type: "currency" })
 const countries = COUNTRY_CODES.map((code) => ({
   value: code,
   label: regionNames.of(code) ?? code,
@@ -41,7 +42,7 @@ function browserCountry(): string {
 /** The country's main language when the storefront speaks it, else English. */
 function languageOf(country: string): string {
   const main = new Intl.Locale(`und-${country}`).maximize().language
-  return languages.some((language) => language.value === main) ? main : "en"
+  return LOCALES.find((lang) => lang === main) ?? "en"
 }
 
 function timezones(browser: string): string[] {
@@ -103,12 +104,12 @@ export function StoreFields() {
 
   return (
     <div className="flex flex-col gap-3">
-      <Heading level="h3">Store</Heading>
+      <Heading level="h3">{m.store()}</Heading>
       {taxCountries.error ? (
         <Alert variant="error">{toApiError(taxCountries.error).message}</Alert>
       ) : null}
       <div className="flex flex-col gap-1">
-        <Label htmlFor="storeName">Store name</Label>
+        <Label htmlFor="storeName">{m.store_name()}</Label>
         <Input
           id="storeName"
           name="storeName"
@@ -119,28 +120,28 @@ export function StoreFields() {
       </div>
       <StoreSelect
         name="country"
-        label="Country"
+        label={m.country()}
         value={country}
         onValueChange={pickCountry}
         options={countries}
       />
       <StoreSelect
         name="currency"
-        label="Currency"
+        label={m.currency()}
         value={currency}
         onValueChange={setCurrency}
         options={currencies}
       />
       <StoreSelect
         name="lang"
-        label="Language"
+        label={m.language()}
         value={lang}
         onValueChange={setLang}
         options={languages}
       />
       <StoreSelect
         name="timezone"
-        label="Timezone"
+        label={m.timezone()}
         defaultValue={browserZone}
         options={timezones(browserZone).map((tz) => ({ value: tz, label: tz }))}
       />
@@ -152,7 +153,7 @@ export function StoreFields() {
           checked={taxChoice ?? preset?.pricesIncludeTax ?? false}
           onCheckedChange={setTaxChoice}
         />
-        <Label htmlFor="pricesIncludeTax">Prices include tax</Label>
+        <Label htmlFor="pricesIncludeTax">{m.prices_include_tax()}</Label>
       </div>
     </div>
   )

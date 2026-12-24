@@ -17,6 +17,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import { CarrierNames } from "./CarrierNames"
 import type { OrderRow } from "./orderColumns"
 
@@ -68,7 +69,11 @@ export function OrderSendDialog({
     onSuccess: (failed) => {
       void queryClient.invalidateQueries({ queryKey: rpc.admin.orders.key() })
       void queryClient.invalidateQueries({ queryKey: rpc.admin.fulfillments.key() })
-      const done = `${left.length - failed} of ${left.length} orders marked ${mode === "ship" ? "shipped" : "delivered"}`
+      const done = m.of_orders_marked({
+        count: left.length - failed,
+        count2: left.length,
+        detail: mode === "ship" ? "shipped" : "delivered",
+      })
       if (failed > 0) toast.error(done)
       else {
         toast.success(done)
@@ -81,18 +86,20 @@ export function OrderSendDialog({
     <FocusModal open onOpenChange={(open) => (open || send.isPending ? undefined : onClose())}>
       <FocusModalContent>
         <FocusModalHeader>
-          <FocusModalTitle>{mode === "ship" ? "Ship orders" : "Mark as delivered"}</FocusModalTitle>
+          <FocusModalTitle>
+            {mode === "ship" ? m.ship_orders() : m.mark_as_delivered()}
+          </FocusModalTitle>
         </FocusModalHeader>
         <FocusModalBody>
           <div className="flex flex-col gap-4">
             <Text size="small" className="text-muted-foreground">
               {mode === "ship"
-                ? "Everything left on these orders goes out, and each customer gets the shipping e-mail."
-                : "Every parcel of these orders that is on its way is marked as delivered."}
+                ? m.everything_left_on_these_orders_goes_out_and()
+                : m.every_parcel_of_these_orders_that_is_on()}
             </Text>
             {mode === "ship" ? (
               <div className="flex flex-col gap-1">
-                <Label htmlFor="send-carrier">Carrier</Label>
+                <Label htmlFor="send-carrier">{m.carrier()}</Label>
                 <Input
                   id="send-carrier"
                   maxLength={120}
@@ -114,12 +121,12 @@ export function OrderSendDialog({
                         {order.buyer ? ` · ${order.buyer}` : ""}
                       </Text>
                       {result === true ? (
-                        <Text size="small">{mode === "ship" ? "Shipped" : "Delivered"}</Text>
+                        <Text size="small">{mode === "ship" ? m.shipped() : m.delivered()}</Text>
                       ) : mode === "ship" ? (
                         <Input
                           className="w-56"
-                          aria-label={`Tracking number of ${order.number}`}
-                          placeholder="Tracking number"
+                          aria-label={m.tracking_number_of({ number: order.number })}
+                          placeholder={m.tracking_number()}
                           maxLength={120}
                           value={tracking[order.id] ?? ""}
                           onChange={(event) =>
@@ -142,11 +149,11 @@ export function OrderSendDialog({
         <FocusModalFooter>
           <FocusModalClose asChild>
             <Button type="button" variant="secondary" disabled={send.isPending}>
-              Close
+              {m.close()}
             </Button>
           </FocusModalClose>
           <Button type="button" isLoading={send.isPending} onClick={() => send.mutate()}>
-            {mode === "ship" ? "Ship" : "Mark as delivered"} ({left.length})
+            {mode === "ship" ? m.ship_2() : m.mark_as_delivered()} ({left.length})
           </Button>
         </FocusModalFooter>
       </FocusModalContent>

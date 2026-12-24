@@ -25,6 +25,7 @@ import { formatDate } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
 import { useCursorPages } from "../../lib/useCursorPages"
 import { useRowLink } from "../../lib/useRowLink"
+import { m } from "../../paraglide/messages.js"
 import { useCsvExport } from "../reports/useCsvExport"
 import { PromotionChannelsCell } from "./PromotionChannelsCell"
 import type { PromotionListItem } from "./promotionsForm"
@@ -35,35 +36,35 @@ const ALL = "all"
 
 const column = createDataTableColumnHelper<PromotionListItem>()
 const columns = [
-  column.accessor("name", { header: "Name" }),
+  column.accessor("name", { header: m.name() }),
   column.accessor("couponCode", {
-    header: "Coupon code",
+    header: m.coupon_code(),
     cell: ({ row }) =>
-      row.original.couponCode ?? (row.original.uniqueCodes ? "One-time codes" : "—"),
+      row.original.couponCode ?? (row.original.uniqueCodes ? m.one_time_codes() : "—"),
   }),
   column.accessor("enabled", {
-    header: "Enabled",
+    header: m.enabled(),
     cell: ({ row }) => (
       <StatusBadge color={row.original.enabled ? "green" : "grey"}>
-        {row.original.enabled ? "Enabled" : "Disabled"}
+        {row.original.enabled ? m.enabled() : m.disabled()}
       </StatusBadge>
     ),
   }),
   column.accessor("startsAt", {
-    header: "Starts",
+    header: m.starts(),
     cell: ({ row }) => (row.original.startsAt ? formatDate(row.original.startsAt) : "—"),
   }),
   column.accessor("endsAt", {
-    header: "Ends",
+    header: m.ends(),
     cell: ({ row }) => (row.original.endsAt ? formatDate(row.original.endsAt) : "—"),
   }),
   column.accessor("used", {
-    header: "Usage",
+    header: m.usage(),
     cell: ({ row }) => `${row.original.used} / ${row.original.usageLimit ?? "∞"}`,
   }),
   column.display({
     id: "channels",
-    header: "Channels",
+    header: m.channels(),
     cell: ({ row }) => <PromotionChannelsCell publicId={row.original.publicId} />,
   }),
 ]
@@ -110,10 +111,13 @@ export function PromotionsPage() {
   return (
     <DataTable instance={instance}>
       <DataTableToolbar className="flex-wrap gap-2">
-        <Heading level="h2" className="mr-auto">
-          Promotions
+        <Heading level="h2" className="me-auto">
+          {m.promotions()}
         </Heading>
-        <DataTableSearch className="w-64 min-w-0 max-w-full" placeholder="Search name or code" />
+        <DataTableSearch
+          className="w-64 min-w-0 max-w-full"
+          placeholder={m.search_name_or_code()}
+        />
         <Select
           size="small"
           value={enabled === undefined ? ALL : String(enabled)}
@@ -122,13 +126,13 @@ export function PromotionsPage() {
             pages.reset()
           }}
         >
-          <SelectTrigger aria-label="Enabled filter" className="w-36">
+          <SelectTrigger aria-label={m.enabled_filter()} className="w-36">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>All promotions</SelectItem>
-            <SelectItem value="true">Enabled</SelectItem>
-            <SelectItem value="false">Disabled</SelectItem>
+            <SelectItem value={ALL}>{m.all_promotions()}</SelectItem>
+            <SelectItem value="true">{m.enabled()}</SelectItem>
+            <SelectItem value="false">{m.disabled()}</SelectItem>
           </SelectContent>
         </Select>
         {can("reports:read") ? (
@@ -138,7 +142,7 @@ export function PromotionsPage() {
             isLoading={exportCsv.isPending}
             onClick={() => exportCsv.mutate({ kind: "promotions" })}
           >
-            Export CSV
+            {m.export_csv()}
           </Button>
         ) : null}
         {can("promotions:write") ? (
@@ -147,7 +151,7 @@ export function PromotionsPage() {
             variant="secondary"
             onClick={() => navigate({ to: "/promotions/new" })}
           >
-            New promotion
+            {m.new_promotion()}
           </Button>
         ) : null}
       </DataTableToolbar>
@@ -159,8 +163,8 @@ export function PromotionsPage() {
         <DataTableTable
           emptyState={{
             empty: {
-              heading: "No promotions",
-              description: "Promotions for the active channel appear here.",
+              heading: m.no_promotions(),
+              description: m.promotions_for_the_active_channel_appear_here(),
             },
           }}
         />

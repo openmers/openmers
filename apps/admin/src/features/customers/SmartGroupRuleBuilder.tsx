@@ -8,6 +8,7 @@ import {
   SelectValue,
   Text,
 } from "@openmers/ui"
+import { m } from "../../paraglide/messages.js"
 import { SmartRuleConditionCard } from "./SmartRuleConditionCard"
 import {
   countLeaves,
@@ -46,22 +47,22 @@ function ConditionGroup({
     <div className="flex flex-col gap-3 rounded-lg border p-3">
       <div className="flex flex-wrap items-end gap-2">
         <div className="flex flex-col gap-1">
-          <Label>Combine</Label>
+          <Label>{m.combine()}</Label>
           <Select
             value={group.mode}
             onValueChange={(mode) => onChange({ ...group, mode: mode as "all" | "any" })}
           >
-            <SelectTrigger aria-label="Combine conditions" className="w-fit min-w-36">
+            <SelectTrigger aria-label={m.combine_conditions()} className="w-fit min-w-36">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Match all</SelectItem>
-              <SelectItem value="any">Match any</SelectItem>
+              <SelectItem value="all">{m.match_all()}</SelectItem>
+              <SelectItem value="any">{m.match_any()}</SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div className="flex flex-col gap-1">
-          <Label>Add condition</Label>
+          <Label>{m.add_condition()}</Label>
           <Select
             value=""
             disabled={!canAdd}
@@ -72,8 +73,8 @@ function ConditionGroup({
               })
             }
           >
-            <SelectTrigger aria-label="Add condition" className="w-fit min-w-48">
-              <SelectValue placeholder="Choose a field" />
+            <SelectTrigger aria-label={m.add_condition()} className="w-fit min-w-48">
+              <SelectValue placeholder={m.choose_a_field()} />
             </SelectTrigger>
             <SelectContent>
               {RULE_FIELDS.map((field) => (
@@ -91,18 +92,18 @@ function ConditionGroup({
             variant="secondary"
             onClick={() => onChange({ ...group, conditions: [...group.conditions, emptyGroup()] })}
           >
-            Add group
+            {m.add_group()}
           </Button>
         ) : null}
         {onRemove ? (
           <Button type="button" size="small" variant="secondary" onClick={onRemove}>
-            Remove group
+            {m.remove_group()}
           </Button>
         ) : null}
       </div>
       {group.conditions.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
-          Add a condition to this group.
+          {m.add_a_condition_to_this_group()}
         </Text>
       ) : null}
       {group.conditions.map((condition, index) =>

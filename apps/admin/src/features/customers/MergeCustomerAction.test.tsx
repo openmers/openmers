@@ -141,7 +141,7 @@ describe("MergeCustomerAction", () => {
     const api = setup(["customers:read", "customers:write"], false)
     await openPreview()
 
-    expect(await screen.findByText("Blocked: ADDRESS_LIMIT_EXCEEDED")).toBeInTheDocument()
+    expect(await screen.findByText("Blocked: too many addresses together")).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Merge customers" })).toBeDisabled()
     expect(api.callsTo("admin.customers.merge")).toHaveLength(0)
   })

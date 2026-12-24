@@ -17,9 +17,10 @@ import { useMutation } from "@tanstack/react-query"
 import type { FormEvent } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
-const PASSWORD_LENGTH = "Use 8 to 128 characters for the new password."
-const WRONG_CURRENT = "The current password is incorrect."
+const PASSWORD_LENGTH = m.use_8_to_128_characters_for_the_new()
+const WRONG_CURRENT = m.the_current_password_is_incorrect()
 
 /** Changes the signed-in admin's own password; the API ends every other session of the admin. */
 export function ChangePasswordDialog({
@@ -42,7 +43,7 @@ export function ChangePasswordDialog({
       }
     },
     onSuccess: () => {
-      toast.success("Password changed; other sessions were signed out")
+      toast.success(m.password_changed_other_sessions_were_signed_out())
       onOpenChange(false)
     },
   })
@@ -57,7 +58,7 @@ export function ChangePasswordDialog({
   }
 
   const error = change.error
-    ? [PASSWORD_LENGTH, WRONG_CURRENT].includes(change.error.message)
+    ? [PASSWORD_LENGTH, WRONG_CURRENT].some((text) => text === change.error?.message)
       ? change.error.message
       : toApiError(change.error).message
     : undefined
@@ -73,11 +74,11 @@ export function ChangePasswordDialog({
       <FocusModalContent>
         <form onSubmit={submit}>
           <FocusModalHeader>
-            <FocusModalTitle>Change password</FocusModalTitle>
+            <FocusModalTitle>{m.change_password()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody className="flex flex-col gap-3">
             <FocusModalDescription>
-              Your other sessions are signed out after the change.
+              {m.your_other_sessions_are_signed_out_after_the()}
             </FocusModalDescription>
             {error ? (
               <Alert variant="error" role="alert">
@@ -85,7 +86,7 @@ export function ChangePasswordDialog({
               </Alert>
             ) : null}
             <div className="flex flex-col gap-1">
-              <Label htmlFor="current-password">Current password</Label>
+              <Label htmlFor="current-password">{m.current_password()}</Label>
               <Input
                 id="current-password"
                 name="currentPassword"
@@ -96,7 +97,7 @@ export function ChangePasswordDialog({
               />
             </div>
             <div className="flex flex-col gap-1">
-              <Label htmlFor="new-password">New password</Label>
+              <Label htmlFor="new-password">{m.new_password()}</Label>
               <Input
                 id="new-password"
                 name="newPassword"
@@ -110,11 +111,11 @@ export function ChangePasswordDialog({
           <FocusModalFooter>
             <FocusModalClose asChild>
               <Button type="button" variant="secondary" disabled={change.isPending}>
-                Cancel
+                {m.cancel()}
               </Button>
             </FocusModalClose>
             <Button type="submit" isLoading={change.isPending}>
-              Change password
+              {m.change_password()}
             </Button>
           </FocusModalFooter>
         </form>

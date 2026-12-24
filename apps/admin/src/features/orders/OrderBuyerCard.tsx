@@ -2,6 +2,8 @@ import { Button, Container, Copy, Heading, Text } from "@openmers/ui"
 import { Link } from "@tanstack/react-router"
 import { useState } from "react"
 import { usePermissions } from "../../lib/permissions"
+import { lower } from "../../lib/text"
+import { m } from "../../paraglide/messages.js"
 import { addressLines } from "./addressLines"
 import { ShippingAddressDialog } from "./ShippingAddressDialog"
 
@@ -25,7 +27,7 @@ function AddressBlock({ title, address }: { title: string; address: Address }) {
         <Text size="small" weight="plus">
           {title}
         </Text>
-        <Copy content={lines.join("\n")} aria-label={`Copy ${title.toLowerCase()}`} />
+        <Copy content={lines.join("\n")} aria-label={m.copy({ title: lower(title) })} />
       </div>
       <address className="text-sm whitespace-pre-line break-words text-muted-foreground not-italic">
         {lines.join("\n")}
@@ -51,10 +53,10 @@ export function OrderBuyerCard({
   const [editing, setEditing] = useState(false)
   const { can } = usePermissions()
   const shippingName = addressLines(buyer.shippingAddress)[0]
-  const name = buyer.name ?? buyer.email ?? shippingName ?? "Customer"
+  const name = buyer.name ?? buyer.email ?? shippingName ?? m.customer()
   return (
     <Container className="flex flex-col gap-3">
-      <Heading level="h3">Customer</Heading>
+      <Heading level="h3">{m.customer()}</Heading>
       <div className="flex min-w-0 flex-col">
         {can("customers:read") ? (
           <Link
@@ -75,7 +77,7 @@ export function OrderBuyerCard({
           </a>
         ) : null}
       </div>
-      <AddressBlock title="Shipping address" address={buyer.shippingAddress} />
+      <AddressBlock title={m.shipping_address()} address={buyer.shippingAddress} />
       {open && buyer.shippingAddress && can("orders:write") ? (
         <>
           <Button
@@ -85,7 +87,7 @@ export function OrderBuyerCard({
             className="self-start"
             onClick={() => setEditing(true)}
           >
-            Edit address
+            {m.edit_address()}
           </Button>
           <ShippingAddressDialog
             orderId={orderId}
@@ -97,15 +99,15 @@ export function OrderBuyerCard({
       ) : null}
       {buyer.shippingMethod ? (
         <Text size="small" className="text-muted-foreground">
-          Shipping method: {buyer.shippingMethod}
+          {m.shipping_method_2({ shippingMethod: buyer.shippingMethod })}
         </Text>
       ) : null}
-      <AddressBlock title="Billing address" address={buyer.billingAddress} />
+      <AddressBlock title={m.billing_address()} address={buyer.billingAddress} />
       {info.length > 0 ? (
         <dl className="text-sm flex flex-col gap-1">
           {info.map(({ label, value }) => (
             <div key={label} className="flex flex-wrap gap-x-2">
-              <dt className="text-muted-foreground">{label} (shown to the buyer):</dt>
+              <dt className="text-muted-foreground">{m.shown_to_the_buyer({ label })}</dt>
               <dd className="whitespace-pre-line break-words">{value}</dd>
             </div>
           ))}

@@ -1,6 +1,7 @@
 import { Container, cn, Input, Text } from "@openmers/ui"
 import { Link } from "@tanstack/react-router"
 import { useState } from "react"
+import { m } from "../../paraglide/messages.js"
 import { type ProductDetail, variantLabel } from "./productFormState"
 import { findVariants, groupVariants } from "./variantGroups"
 
@@ -15,12 +16,12 @@ export function VariantSideList({ product, current }: { product: ProductDetail; 
       <Input
         type="search"
         size="small"
-        aria-label="Search variants"
-        placeholder="Search variants"
+        aria-label={m.search_variants()}
+        placeholder={m.search_variants()}
         value={q}
         onChange={(event) => setQ(event.target.value)}
       />
-      <nav aria-label="Variants" className="flex max-h-96 flex-col gap-1 overflow-y-auto">
+      <nav aria-label={m.variants()} className="flex max-h-96 flex-col gap-1 overflow-y-auto">
         {groups.map((group) => (
           <div key={group.key} className="flex flex-col gap-1">
             {group.label ? (

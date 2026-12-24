@@ -2,6 +2,7 @@ import { Alert, Container, Heading, Skeleton, Text } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { PageContainer } from "../shell/PageContainer"
 import { ThemeBuilds } from "./ThemeBuilds"
 import { ThemeSettingsEditor } from "./ThemeSettingsEditor"
@@ -22,11 +23,11 @@ export function ThemePage() {
   return (
     <PageContainer>
       <Container className="flex flex-col gap-1">
-        <Heading level="h1">Theme</Heading>
+        <Heading level="h1">{m.theme()}</Heading>
         <Text size="small" className="text-muted-foreground">
           {state.theme
-            ? `${state.theme.name} (${state.theme.source}), active channel`
-            : "No theme is linked to this channel."}
+            ? m.active_channel({ name: state.theme.name, source: state.theme.source })
+            : m.no_theme_is_linked_to_this_channel()}
         </Text>
       </Container>
       <ThemeBuilds state={state} canWrite={canWrite} />

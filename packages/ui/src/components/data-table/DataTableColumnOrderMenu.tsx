@@ -1,5 +1,6 @@
 import { GripVertical, MoveDown, MoveUp } from "lucide-react"
 import { type DragEvent, useState } from "react"
+import { m } from "../../paraglide/messages.js"
 import { cn } from "../../utils/cn"
 import { IconButton } from "../icon-button/IconButton"
 import { Popover, PopoverContent, PopoverTrigger } from "../popover/Popover"
@@ -15,8 +16,8 @@ import { getSortLabel } from "./render-content"
  */
 export function DataTableColumnOrderMenu({
   className,
-  tooltip = "Reorder columns",
-  title = "Reorder columns",
+  tooltip = m.reorder_columns(),
+  title = m.reorder_columns(),
   pinned = PINNED_COLUMNS,
 }: {
   className?: string
@@ -103,8 +104,8 @@ export function DataTableColumnOrderMenu({
                 size="small"
                 type="button"
                 disabled={index === 0}
-                title={`Move ${nameOf(key)} up`}
-                aria-label={`Move ${nameOf(key)} up`}
+                title={m.move_up({ key: nameOf(key) })}
+                aria-label={m.move_up({ key: nameOf(key) })}
                 onClick={() => moveBy(key, -1)}
               >
                 <MoveUp aria-hidden="true" />
@@ -113,8 +114,8 @@ export function DataTableColumnOrderMenu({
                 size="small"
                 type="button"
                 disabled={index === movable.length - 1}
-                title={`Move ${nameOf(key)} down`}
-                aria-label={`Move ${nameOf(key)} down`}
+                title={m.move_down({ key: nameOf(key) })}
+                aria-label={m.move_down({ key: nameOf(key) })}
                 onClick={() => moveBy(key, 1)}
               >
                 <MoveDown aria-hidden="true" />

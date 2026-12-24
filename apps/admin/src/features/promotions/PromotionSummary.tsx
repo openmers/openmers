@@ -1,6 +1,8 @@
 import { Container, Heading, Text } from "@openmers/ui"
 import { formatDate, formatMoney } from "../../lib/format"
+import { lower } from "../../lib/text"
 import { useChannelCurrency } from "../../lib/useChannelCurrency"
+import { m } from "../../paraglide/messages.js"
 import { combinedKinds, DISCOUNT_KINDS } from "./PromotionCombinations"
 import { PROMOTION_KINDS, type PromotionKind } from "./promotionKinds"
 import type { PromotionFormValues } from "./promotionsForm"
@@ -11,31 +13,40 @@ const text = (value: string | boolean | undefined) => (typeof value === "string"
 
 function saving({ code, args }: RuleForm, money: Money): string | null {
   const percent = Number(text(args.bp)) / 100
-  const off = percent ? `${percent}% off` : args.amount ? `${money(text(args.amount))} off` : ""
+  const off = percent
+    ? m.off_2({ percent })
+    : args.amount
+      ? m.off_3({ amount: money(text(args.amount)) })
+      : ""
   if (code === "buyXGetY") {
     const buy = args.buyAmount
-      ? `spend ${money(text(args.buyAmount))}`
-      : `buy ${text(args.buyQuantity)}`
+      ? m.spend({ buyAmount: money(text(args.buyAmount)) })
+      : m.buy({ buyQuantity: text(args.buyQuantity) })
     if (!off || !args.getQuantity || !(args.buyAmount || args.buyQuantity)) return null
-    return `When they ${buy}, they get ${text(args.getQuantity)} ${percent === 100 ? "free" : `at ${off}`}`
+    return m.when_they_they_get({
+      buy,
+      getQuantity: text(args.getQuantity),
+      off: percent === 100 ? "free" : m.at({ off }),
+    })
   }
   if (!off) return null
-  if (code === "shippingPercent") return percent === 100 ? "Free shipping" : `${off} shipping`
-  if (code === "lineAmount") return `${off} each chosen product`
+  if (code === "shippingPercent") return percent === 100 ? m.free_shipping() : m.shipping_2({ off })
+  if (code === "lineAmount") return m.each_chosen_product({ off })
   return args.productIds || args.collectionIds || args.variantIds
-    ? `${off} chosen products`
-    : `${off} the order`
+    ? m.chosen_products({ off })
+    : m.the_order({ off })
 }
 
 function condition(rule: RuleForm, money: Money): string | null {
   const { code, args } = rule
   if (code === "minAmount") {
-    return args.amount ? `Minimum purchase of ${money(text(args.amount))}` : null
+    return args.amount ? m.minimum_purchase_of({ amount: money(text(args.amount)) }) : null
   }
   if (code === "containsProducts" && !args.productIds && !args.collectionIds && !args.variantIds) {
-    return args.minQuantity ? `At least ${text(args.minQuantity)} items` : null
+    return args.minQuantity ? m.at_least_items({ minQuantity: text(args.minQuantity) }) : null
   }
-  if (code === "shipsTo") return args.countries ? `Delivered to ${text(args.countries)}` : null
+  if (code === "shipsTo")
+    return args.countries ? m.delivered_to({ countries: text(args.countries) }) : null
   return findDef(CONDITION_DEFS, code)?.description ?? null
 }
 
@@ -62,27 +73,27 @@ export function PromotionSummary({
   }
   const together = DISCOUNT_KINDS.filter((item) => combinedKinds(values).includes(item.kind))
   const lines = [
-    values.couponCode.trim() || uniqueCodes ? "Needs a code" : "Applies by itself",
+    values.couponCode.trim() || uniqueCodes ? m.needs_a_code() : m.applies_by_itself(),
     ...values.actions.map((rule) => saving(rule, money)),
     ...values.conditions.map((rule) => condition(rule, money)),
-    values.usageLimit ? `${values.usageLimit} uses in total` : null,
-    values.perCustomerLimit ? `${values.perCustomerLimit} per customer` : null,
+    values.usageLimit ? m.uses_in_total({ usageLimit: values.usageLimit }) : null,
+    values.perCustomerLimit ? m.per_customer({ perCustomerLimit: values.perCustomerLimit }) : null,
     together.length > 0
-      ? `Together with ${together.map((item) => item.label.toLowerCase()).join(", ")}`
-      : "Not together with other discounts",
-    isDate(values.startsAt) ? `From ${day(values.startsAt)}` : null,
-    isDate(values.endsAt) ? `Until ${day(values.endsAt)}` : null,
-    used === undefined ? null : `Used ${used} times`,
+      ? m.together_with({ together: together.map((item) => lower(item.label)).join(", ") })
+      : m.not_together_with_other_discounts(),
+    isDate(values.startsAt) ? m.from_4({ startsAt: day(values.startsAt) }) : null,
+    isDate(values.endsAt) ? m.until({ endsAt: day(values.endsAt) }) : null,
+    used === undefined ? null : m.used_times({ used }),
   ].filter((line) => line !== null)
 
   return (
     <Container className="flex flex-col gap-2">
-      <Heading level="h2">{values.couponCode.trim() || values.name.trim() || "Summary"}</Heading>
+      <Heading level="h2">{values.couponCode.trim() || values.name.trim() || m.summary()}</Heading>
       <Text size="small" className="text-muted-foreground">
         {PROMOTION_KINDS.find((item) => item.kind === kind)?.title}
-        {values.enabled ? "" : " · Disabled"}
+        {values.enabled ? "" : m.disabled_2()}
       </Text>
-      <ul className="flex list-disc flex-col gap-1 pl-4">
+      <ul className="flex list-disc flex-col gap-1 ps-4">
         {lines.map((line) => (
           <li key={line} className="text-sm text-foreground">
             {line}

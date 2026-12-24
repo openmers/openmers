@@ -1,3 +1,5 @@
+import { m } from "../../paraglide/messages.js"
+
 // Mirrors `personalizationPatternProblem` in @openmers/core; the admin package cannot import core.
 
 const PATTERN_MAX_LENGTH = 200
@@ -19,7 +21,7 @@ function quantifierEnd(pattern: string, index: number): number {
 
 export function patternProblem(pattern: string): string | null {
   if (pattern.length > PATTERN_MAX_LENGTH) {
-    return `pattern is too long (max ${PATTERN_MAX_LENGTH} characters)`
+    return m.pattern_is_too_long_max_characters({ max: PATTERN_MAX_LENGTH })
   }
   const groups: boolean[] = []
   let i = 0
@@ -28,10 +30,10 @@ export function patternProblem(pattern: string): string | null {
     if (char === "\\") {
       const next = pattern[i + 1]
       if (next !== undefined && next >= "1" && next <= "9") {
-        return "pattern cannot use backreferences"
+        return m.pattern_cannot_use_backreferences()
       }
       if (next === "k" && (pattern[i + 2] === "<" || pattern[i + 2] === "'")) {
-        return "pattern cannot use backreferences"
+        return m.pattern_cannot_use_backreferences()
       }
       i += 2
       continue
@@ -51,7 +53,7 @@ export function patternProblem(pattern: string): string | null {
         pattern.startsWith("(?<=", i) ||
         pattern.startsWith("(?<!", i)
       ) {
-        return "pattern cannot use lookahead or lookbehind"
+        return m.pattern_cannot_use_lookahead_or_lookbehind()
       }
       groups.push(false)
       i += 1
@@ -65,7 +67,7 @@ export function patternProblem(pattern: string): string | null {
           const end = pattern.indexOf(">", i + 3)
           i = end === -1 ? pattern.length : end + 1
         } else {
-          return "pattern is not a valid regular expression"
+          return m.pattern_is_not_a_valid_regular_expression()
         }
       }
       continue
@@ -73,7 +75,7 @@ export function patternProblem(pattern: string): string | null {
     if (char === ")") {
       const innerHasQuantifier = groups.pop() ?? false
       const nextIsQuantifier = isQuantifierAt(pattern, i + 1)
-      if (innerHasQuantifier && nextIsQuantifier) return "pattern cannot use nested quantifiers"
+      if (innerHasQuantifier && nextIsQuantifier) return m.pattern_cannot_use_nested_quantifiers()
       if (groups.length > 0 && (innerHasQuantifier || nextIsQuantifier)) {
         groups[groups.length - 1] = true
       }
@@ -90,7 +92,7 @@ export function patternProblem(pattern: string): string | null {
   try {
     new RegExp(`^(?:${pattern})$`, "u")
   } catch {
-    return "pattern is not a valid regular expression"
+    return m.pattern_is_not_a_valid_regular_expression()
   }
   return null
 }

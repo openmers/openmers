@@ -3,6 +3,7 @@ import { useLocation } from "@tanstack/react-router"
 import type { ReactNode } from "react"
 import { navEntryOf } from "../../lib/breadcrumbs"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 
 /** Says so when the signed-in admin's role does not open this screen, instead of an empty list. */
 export function PageAccess({ children }: { children: ReactNode }) {
@@ -13,8 +14,8 @@ export function PageAccess({ children }: { children: ReactNode }) {
   return (
     <Alert variant="warning">
       {can(entry.item.permission)
-        ? "Requires access to all channels."
-        : `Your role does not include ${entry.item.label}. Ask the shop owner if you need it.`}
+        ? m.requires_access_to_all_channels()
+        : m.your_role_does_not_include_ask_the_shop({ label: entry.item.label })}
     </Alert>
   )
 }

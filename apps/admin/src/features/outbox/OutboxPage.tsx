@@ -29,16 +29,19 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
+import { statusLabel } from "../../lib/statusLabel"
+import { lower } from "../../lib/text"
 import { useCursorPages } from "../../lib/useCursorPages"
+import { m } from "../../paraglide/messages.js"
 
 export const OUTBOX_PAGE_SIZE = 20
 
 type OutboxStatus = "pending" | "failed" | "dead"
 
 const STATUSES: { value: OutboxStatus; label: string }[] = [
-  { value: "pending", label: "Pending" },
-  { value: "failed", label: "Failed" },
-  { value: "dead", label: "Dead" },
+  { value: "pending", label: m.pending() },
+  { value: "failed", label: m.failed_2() },
+  { value: "dead", label: m.dead() },
 ]
 
 type Row = {
@@ -54,22 +57,22 @@ type Row = {
 
 const column = createDataTableColumnHelper<Row>()
 const columns = [
-  column.accessor("kind", { header: "Kind" }),
-  column.accessor("topic", { header: "Topic" }),
+  column.accessor("kind", { header: m.kind() }),
+  column.accessor("topic", { header: m.topic() }),
   column.accessor("status", {
-    header: "Status",
-    cell: ({ row }) => <span className="capitalize">{row.original.status}</span>,
+    header: m.status(),
+    cell: ({ row }) => <span className="capitalize">{statusLabel(row.original.status)}</span>,
   }),
   column.accessor("attempts", {
-    header: "Attempts",
+    header: m.attempts(),
     cell: ({ row }) => <span className="tabular-nums">{row.original.attempts}</span>,
   }),
   column.accessor("lastError", {
-    header: "Last error",
+    header: m.last_error(),
     cell: ({ row }) => row.original.lastError ?? "-",
   }),
   column.accessor("updatedAt", {
-    header: "Updated",
+    header: m.updated(),
     cell: ({ row }) => formatDate(row.original.updatedAt),
   }),
   column.display({
@@ -87,7 +90,7 @@ function RequeueAction({ row }: { row: Row }) {
   const requeue = useMutation({
     mutationFn: () => rpc.admin.outbox.requeue({ id: row.id }),
     onSuccess: () => {
-      toast.success("Job requeued")
+      toast.success(m.job_requeued())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.outbox.key() })
       setOpen(false)
     },
@@ -107,17 +110,16 @@ function RequeueAction({ row }: { row: Row }) {
           setOpen(true)
         }}
       >
-        Requeue
+        {m.requeue()}
       </Button>
       <FocusModal open={open} onOpenChange={setOpen}>
         <FocusModalContent>
           <FocusModalHeader>
-            <FocusModalTitle>Requeue dead job</FocusModalTitle>
+            <FocusModalTitle>{m.requeue_dead_job()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody>
             <FocusModalDescription>
-              This puts the {row.kind} job “{row.topic}” back in the queue; its retry counter
-              restarts.
+              {m.this_puts_the_job_back_in_the_queue({ kind: row.kind, topic: row.topic })}
             </FocusModalDescription>
             {error ? (
               <Alert variant="error" className="mt-3">
@@ -128,11 +130,11 @@ function RequeueAction({ row }: { row: Row }) {
           <FocusModalFooter>
             <FocusModalClose asChild>
               <Button type="button" variant="secondary" disabled={requeue.isPending}>
-                Cancel
+                {m.cancel()}
               </Button>
             </FocusModalClose>
             <Button type="button" isLoading={requeue.isPending} onClick={() => requeue.mutate()}>
-              Requeue
+              {m.requeue()}
             </Button>
           </FocusModalFooter>
         </FocusModalContent>
@@ -167,9 +169,9 @@ export function OutboxPage() {
   if (!canRead) {
     return (
       <Container className="flex flex-col gap-2">
-        <Heading level="h2">Outbox</Heading>
+        <Heading level="h2">{m.outbox()}</Heading>
         <Text size="small" className="text-muted-foreground">
-          Requires access to all channels.
+          {m.requires_access_to_all_channels()}
         </Text>
       </Container>
     )
@@ -178,14 +180,14 @@ export function OutboxPage() {
   return (
     <DataTable instance={instance}>
       <DataTableToolbar className="gap-2">
-        <Heading level="h2">Outbox</Heading>
+        <Heading level="h2">{m.outbox()}</Heading>
         <Tabs
           value={status}
           onValueChange={(value) => {
             setStatus(value as OutboxStatus)
             pages.reset()
           }}
-          className="ml-auto"
+          className="ms-auto"
         >
           <TabsList>
             {STATUSES.map((option) => (
@@ -203,7 +205,10 @@ export function OutboxPage() {
       ) : (
         <DataTableTable
           emptyState={{
-            empty: { heading: `No ${status} jobs`, description: "Outbox jobs appear here." },
+            empty: {
+              heading: m.no_jobs({ status: lower(statusLabel(status)) }),
+              description: m.outbox_jobs_appear_here(),
+            },
           }}
         />
       )}

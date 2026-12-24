@@ -1,11 +1,12 @@
 import { Input, Label, Textarea } from "@openmers/ui"
+import { m } from "../../paraglide/messages.js"
 import type { Details } from "./stockOrderForm"
 
 const FIELDS = [
-  { key: "reference", label: "Reference", type: "text" },
-  { key: "expected", label: "Expected on", type: "date" },
-  { key: "carrier", label: "Carrier", type: "text" },
-  { key: "trackingNumber", label: "Tracking number", type: "text" },
+  { key: "reference", label: m.reference(), type: "text" },
+  { key: "expected", label: m.expected_on(), type: "date" },
+  { key: "carrier", label: m.carrier(), type: "text" },
+  { key: "trackingNumber", label: m.tracking_number(), type: "text" },
 ] as const
 
 /** Reference, expected day, tracking and note of a transfer or purchase order. */
@@ -34,7 +35,7 @@ export function StockOrderDetails({
         </div>
       ))}
       <div className="flex flex-col gap-1 sm:col-span-2">
-        <Label htmlFor="stock-order-note">Note</Label>
+        <Label htmlFor="stock-order-note">{m.note()}</Label>
         <Textarea
           id="stock-order-note"
           maxLength={1000}

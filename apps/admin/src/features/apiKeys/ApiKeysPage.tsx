@@ -16,6 +16,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import {
   type ApiKeyListItem,
   channelsLabel,
@@ -37,34 +38,34 @@ export function ApiKeysPage() {
     enabled: can("channels:read"),
   })
   const columns = [
-    column.accessor("name", { header: "Name", enableSorting: true }),
+    column.accessor("name", { header: m.name(), enableSorting: true }),
     column.accessor("keyPrefix", {
-      header: "Key prefix",
+      header: m.key_prefix(),
       enableSorting: true,
       cell: ({ row }) => <Code>{row.original.keyPrefix}</Code>,
     }),
     column.display({
       id: "permissions",
-      header: "Permissions",
+      header: m.permissions(),
       cell: ({ row }) => row.original.permissions.length,
     }),
     column.display({
       id: "channels",
-      header: "Channels",
+      header: m.channels(),
       cell: ({ row }) => channelsLabel(row.original.channelIds, channels.data),
     }),
     column.accessor("createdAt", {
-      header: "Created",
+      header: m.created(),
       enableSorting: true,
       cell: ({ row }) => formatDate(row.original.createdAt),
     }),
     column.display({
       id: "lastUsedAt",
-      header: "Last used",
+      header: m.last_used(),
       cell: ({ row }) =>
         row.original.lastUsedAt === null ? (
           <Text size="small" className="text-muted-foreground">
-            Never
+            {m.never()}
           </Text>
         ) : (
           formatDate(row.original.lastUsedAt)
@@ -72,11 +73,11 @@ export function ApiKeysPage() {
     }),
     column.display({
       id: "expiresAt",
-      header: "Expires",
+      header: m.expires(),
       cell: ({ row }) =>
         row.original.expiresAt === null ? (
           <Text size="small" className="text-muted-foreground">
-            Never
+            {m.never()}
           </Text>
         ) : (
           formatDate(row.original.expiresAt)
@@ -84,7 +85,7 @@ export function ApiKeysPage() {
     }),
     column.display({
       id: "status",
-      header: "Status",
+      header: m.status(),
       cell: ({ row }) => (
         <StatusBadge color={keyStatusColor(row.original)}>
           {keyStatusLabel(row.original)}
@@ -113,7 +114,7 @@ export function ApiKeysPage() {
   return (
     <DataTable instance={instance}>
       <DataTableToolbar className="flex-wrap gap-2">
-        <Heading level="h2">API keys</Heading>
+        <Heading level="h2">{m.api_keys()}</Heading>
         {can("apiKeys:write") ? <CreateApiKey /> : null}
       </DataTableToolbar>
       {query.error ? (
@@ -124,8 +125,8 @@ export function ApiKeysPage() {
         <DataTableTable
           emptyState={{
             empty: {
-              heading: "No API keys",
-              description: "Create a key to let a script call the store API.",
+              heading: m.no_api_keys(),
+              description: m.create_a_key_to_let_a_script_call(),
             },
           }}
         />

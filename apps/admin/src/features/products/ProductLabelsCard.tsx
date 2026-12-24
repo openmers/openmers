@@ -2,6 +2,7 @@ import { Badge, Button, Container, Heading, Hint, Input, Label } from "@openmers
 import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
+import { m } from "../../paraglide/messages.js"
 import type { ProductFormValues } from "./productFormState"
 
 /** Brand, product type and tags; what other products use is offered while typing. */
@@ -34,9 +35,9 @@ export function ProductLabelsCard({
   return (
     <Container>
       <fieldset className="flex flex-col gap-3" disabled={disabled}>
-        <Heading level="h2">Organization</Heading>
+        <Heading level="h2">{m.organization()}</Heading>
         <div className="flex flex-col gap-1">
-          <Label htmlFor="product-vendor">Brand</Label>
+          <Label htmlFor="product-vendor">{m.brand()}</Label>
           <Input
             id="product-vendor"
             list="used-vendors"
@@ -45,10 +46,10 @@ export function ProductLabelsCard({
             onChange={(event) => onChange({ ...values, vendor: event.target.value })}
           />
           {offers("used-vendors", used?.vendors)}
-          <Hint>Shown on the product page.</Hint>
+          <Hint>{m.shown_on_the_product_page()}</Hint>
         </div>
         <div className="flex flex-col gap-1">
-          <Label htmlFor="product-type">Product type</Label>
+          <Label htmlFor="product-type">{m.product_type()}</Label>
           <Input
             id="product-type"
             list="used-types"
@@ -59,18 +60,18 @@ export function ProductLabelsCard({
           {offers("used-types", used?.types)}
         </div>
         <div className="flex flex-col gap-1">
-          <Label htmlFor="product-google-category">Google product category</Label>
+          <Label htmlFor="product-google-category">{m.google_product_category()}</Label>
           <Input
             id="product-google-category"
             maxLength={200}
-            placeholder="Apparel & Accessories > Clothing"
+            placeholder={m.apparel_accessories_clothing()}
             value={values.googleCategory}
             onChange={(event) => onChange({ ...values, googleCategory: event.target.value })}
           />
-          <Hint>Sent to shopping sites with the product feed. A category number works too.</Hint>
+          <Hint>{m.sent_to_shopping_sites_with_the_product_feed()}</Hint>
         </div>
         <div className="flex flex-col gap-2">
-          <Label htmlFor="product-tag">Tags</Label>
+          <Label htmlFor="product-tag">{m.tags()}</Label>
           <div className="flex gap-2">
             <Input
               id="product-tag"
@@ -86,7 +87,7 @@ export function ProductLabelsCard({
             />
             {offers("used-tags", used?.tags)}
             <Button type="button" variant="secondary" disabled={!tag.trim()} onClick={addTag}>
-              Add
+              {m.add_2()}
             </Button>
           </div>
           {values.tags.length > 0 ? (
@@ -98,7 +99,7 @@ export function ProductLabelsCard({
                     type="button"
                     size="small"
                     variant="transparent"
-                    aria-label={`Remove tag ${item}`}
+                    aria-label={m.remove_tag_3({ item })}
                     onClick={() =>
                       onChange({ ...values, tags: values.tags.filter((other) => other !== item) })
                     }

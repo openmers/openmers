@@ -1,5 +1,6 @@
 import type { ContractClient, contract } from "@openmers/contract"
 import { filledTranslations, mergeLangs } from "../../lib/languages"
+import { m } from "../../paraglide/messages.js"
 
 type Client = ContractClient<typeof contract>
 export type FacetListItem = Awaited<ReturnType<Client["admin"]["facets"]["list"]>>["items"][number]
@@ -81,17 +82,17 @@ function validate(
   errors: FacetErrors,
 ): FacetTranslation[] {
   const trimmed = code.trim()
-  if (trimmed === "") errors.code = "Code is required."
-  else if (trimmed.length > 64) errors.code = "Code must be at most 64 characters."
+  if (trimmed === "") errors.code = m.code_is_required()
+  else if (trimmed.length > 64) errors.code = m.code_must_be_at_most_64_characters()
   if (items.length === 0) {
-    errors.translations = "At least one language is required."
+    errors.translations = m.at_least_one_language_is_required()
     return items
   }
   const missing = items.filter((item) => item.name === "").map((item) => item.lang)
   if (missing.length > 0) {
-    errors.translations = `Name is required for: ${missing.join(", ")}.`
+    errors.translations = m.name_is_required_for({ missing: missing.join(", ") })
   } else if (items.some((item) => item.name.length > 200)) {
-    errors.translations = "Names must be at most 200 characters."
+    errors.translations = m.names_must_be_at_most_200_characters()
   }
   return items
 }

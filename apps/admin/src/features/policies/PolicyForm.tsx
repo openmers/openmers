@@ -20,6 +20,8 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { mergeLangs, useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
+import { serverLabel } from "../../lib/serverText"
+import { m } from "../../paraglide/messages.js"
 import type { PageDetail } from "../pages/pagesForm"
 import { ExistingPageField } from "./ExistingPageField"
 import { PolicyDisclaimer } from "./PolicyDisclaimer"
@@ -84,14 +86,14 @@ export function PolicyForm(props: Props) {
       }
     },
     onSuccess: () => {
-      toast.success("Policy published")
+      toast.success(m.policy_published())
       onDone()
     },
   })
   const remove = useMutation({
     mutationFn: () => rpc.admin.pages.policies.remove({ role }),
     onSuccess: () => {
-      toast.success("Policy removed")
+      toast.success(m.policy_removed())
       onDone()
     },
     onError: (error) => toast.error(toApiError(error).message),
@@ -108,19 +110,18 @@ export function PolicyForm(props: Props) {
     const go =
       blanks.length === 0 ||
       (await prompt({
-        title: "Publish with open blanks?",
-        description: `Customers would find these empty: ${blanks.join(", ")}`,
-        confirmText: "Publish anyway",
+        title: m.publish_with_open_blanks(),
+        description: m.customers_would_find_these_empty({ blanks: blanks.join(", ") }),
+        confirmText: m.publish_anyway(),
       }))
     if (go) save.mutate()
   }
 
   async function askRemove() {
     const ok = await prompt({
-      title: `Remove “${label}”?`,
-      description:
-        "It leaves the footer and the checkout. The text stays under Pages, where you can unpublish or delete it.",
-      confirmText: "Remove",
+      title: m.remove_7({ label }),
+      description: m.it_leaves_the_footer_and_the_checkout_the(),
+      confirmText: m.remove_2(),
     })
     if (ok) remove.mutate()
   }
@@ -135,9 +136,9 @@ export function PolicyForm(props: Props) {
       {role === "legal-notice" ? null : (
         <div className="flex items-center justify-between gap-4 rounded-lg border p-4">
           <div className="flex flex-col">
-            <Label htmlFor="policy-automated">Use automated policy</Label>
+            <Label htmlFor="policy-automated">{m.use_automated_policy()}</Label>
             <Text size="small" className="text-muted-foreground">
-              Keep the text in step with your store settings and our latest templates
+              {m.keep_the_text_in_step_with_your_store()}
             </Text>
           </div>
           <Switch
@@ -179,10 +180,12 @@ export function PolicyForm(props: Props) {
       {unset.length > 0 ? (
         <div className="flex flex-col gap-1">
           <Hint variant="error">
-            Not set in your store yet: {unset.map((item) => item.label).join(", ")}
+            {m.not_set_in_your_store_yet({
+              unset: unset.map((item) => serverLabel(item.label)).join(", "),
+            })}
           </Hint>
           <Link to="/settings/store" target="_blank" className="text-link text-sm">
-            Edit store details
+            {m.edit_store_details()}
           </Link>
         </div>
       ) : null}
@@ -192,19 +195,19 @@ export function PolicyForm(props: Props) {
           <Button
             type="button"
             variant="transparent"
-            className="mr-auto"
+            className="me-auto"
             isLoading={remove.isPending}
             onClick={askRemove}
           >
-            Remove
+            {m.remove_2()}
           </Button>
         ) : null}
         <Button type="button" variant="secondary" onClick={onCancel}>
-          Cancel
+          {m.cancel()}
         </Button>
         {canWrite ? (
           <Button type="submit" isLoading={save.isPending} disabled={!changed || incomplete}>
-            Save
+            {m.save()}
           </Button>
         ) : null}
       </div>

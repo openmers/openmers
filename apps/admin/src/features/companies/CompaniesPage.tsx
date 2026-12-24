@@ -23,6 +23,7 @@ import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
 import { useCursorPages } from "../../lib/useCursorPages"
+import { m } from "../../paraglide/messages.js"
 import { CompanyCreateDialog } from "./CompanyCreateDialog"
 import {
   type CompanyListItem,
@@ -37,17 +38,17 @@ const ALL = "all"
 
 const column = createDataTableColumnHelper<CompanyListItem>()
 const columns = [
-  column.accessor("name", { header: "Company" }),
+  column.accessor("name", { header: m.company() }),
   column.accessor("taxId", {
-    header: "Tax id",
+    header: m.tax_id(),
     cell: ({ row }) => row.original.taxId ?? "—",
   }),
   column.accessor("taxIdType", {
-    header: "Tax id type",
+    header: m.tax_id_type(),
     cell: ({ row }) => row.original.taxIdType ?? "—",
   }),
   column.accessor("status", {
-    header: "Status",
+    header: m.status(),
     cell: ({ row }) => (
       <StatusBadge color={companyStatusColor[row.original.status]}>
         {companyStatusLabel[row.original.status]}
@@ -55,12 +56,14 @@ const columns = [
     ),
   }),
   column.accessor("paymentTermsDays", {
-    header: "Payment terms",
+    header: m.payment_terms(),
     cell: ({ row }) =>
-      row.original.paymentTermsDays === null ? "—" : `${row.original.paymentTermsDays} days`,
+      row.original.paymentTermsDays === null
+        ? "—"
+        : m.days({ paymentTermsDays: row.original.paymentTermsDays }),
   }),
   column.accessor("createdAt", {
-    header: "Created",
+    header: m.created(),
     cell: ({ row }) => formatDate(row.original.createdAt),
   }),
 ]
@@ -98,10 +101,13 @@ export function CompaniesPage() {
   return (
     <DataTable instance={instance}>
       <DataTableToolbar className="flex-wrap gap-2">
-        <Heading level="h2" className="mr-auto">
-          Companies
+        <Heading level="h2" className="me-auto">
+          {m.companies()}
         </Heading>
-        <DataTableSearch className="w-64 min-w-0 max-w-full" placeholder="Search name or tax id" />
+        <DataTableSearch
+          className="w-64 min-w-0 max-w-full"
+          placeholder={m.search_name_or_tax_id()}
+        />
         <Select
           size="small"
           value={status ?? ALL}
@@ -110,11 +116,11 @@ export function CompaniesPage() {
             pages.reset()
           }}
         >
-          <SelectTrigger aria-label="Status filter" className="w-40">
+          <SelectTrigger aria-label={m.status_filter()} className="w-40">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>All statuses</SelectItem>
+            <SelectItem value={ALL}>{m.all_statuses()}</SelectItem>
             {companyStatuses.map((value) => (
               <SelectItem key={value} value={value}>
                 {companyStatusLabel[value]}
@@ -132,8 +138,8 @@ export function CompaniesPage() {
         <DataTableTable
           emptyState={{
             empty: {
-              heading: "No companies",
-              description: "B2B companies appear here.",
+              heading: m.no_companies(),
+              description: m.b2b_companies_appear_here(),
             },
           }}
         />

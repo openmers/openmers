@@ -9,6 +9,8 @@ import {
   TableRow,
   Text,
 } from "@openmers/ui"
+import { serverLabel } from "../../lib/serverText"
+import { m } from "../../paraglide/messages.js"
 import type { ImportResult } from "./productImportChunks"
 
 type Shown = Pick<ImportResult, "counts" | "dryRun"> & {
@@ -20,13 +22,13 @@ export function Counts({ result }: { result: Pick<Shown, "counts" | "dryRun"> })
   return (
     <div className="flex flex-wrap items-center gap-2">
       <Badge color="green">
-        {result.dryRun ? "To create" : "Created"} {created}
+        {result.dryRun ? m.to_create() : m.created()} {created}
       </Badge>
       <Badge color="blue">
-        {result.dryRun ? "To update" : "Updated"} {updated}
+        {result.dryRun ? m.to_update() : m.updated()} {updated}
       </Badge>
-      <Badge color="grey">Unchanged {unchanged}</Badge>
-      <Badge color={failed > 0 ? "red" : "grey"}>Errors {failed}</Badge>
+      <Badge color="grey">{m.unchanged_2({ unchanged })}</Badge>
+      <Badge color={failed > 0 ? "red" : "grey"}>{m.errors({ failed })}</Badge>
     </div>
   )
 }
@@ -38,13 +40,11 @@ export function RowWarnings({ result }: { result: ImportResult }) {
   return (
     <Alert variant="warning">
       {warned.map((row) => (
-        <div key={row.line}>
-          Line {row.line}: {row.warning}
-        </div>
+        <div key={row.line}>{m.line({ line: row.line, warning: row.warning ?? "" })}</div>
       ))}
       {unknown.map((item) => (
         <div key={`tax-${item.line}-${item.code}`}>
-          Line {item.line}: unknown tax category code &quot;{item.code}&quot;
+          {m.line_unknown_tax_category_code({ line: item.line, code: item.code })}
         </div>
       ))}
     </Alert>
@@ -57,14 +57,14 @@ export function RowErrors({ result }: { result: Shown }) {
   return (
     <div className="flex flex-col gap-2">
       <Text size="small" weight="plus">
-        Row errors
+        {m.row_errors()}
       </Text>
       <div className="overflow-x-auto rounded-lg border">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHeaderCell>Line</TableHeaderCell>
-              <TableHeaderCell>Error</TableHeaderCell>
+              <TableHeaderCell>{m.line_2()}</TableHeaderCell>
+              <TableHeaderCell>{m.error()}</TableHeaderCell>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -72,7 +72,9 @@ export function RowErrors({ result }: { result: Shown }) {
               <TableRow key={row.line}>
                 <TableCell>{row.line}</TableCell>
                 <TableCell>
-                  {row.ok ? null : `${row.code}${row.message ? `: ${row.message}` : ""}`}
+                  {row.ok
+                    ? null
+                    : `${row.code}${row.message ? `: ${serverLabel(row.message)}` : ""}`}
                 </TableCell>
               </TableRow>
             ))}

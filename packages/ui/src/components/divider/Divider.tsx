@@ -18,7 +18,7 @@ export function Divider({
       aria-orientation={orientation}
       role="separator"
       className={cn(
-        orientation === "horizontal" ? "w-full border-t" : "h-full border-l",
+        orientation === "horizontal" ? "w-full border-t" : "h-full border-s",
         variant === "dashed" ? "border-dashed border-border" : "border-divider",
         className,
       )}

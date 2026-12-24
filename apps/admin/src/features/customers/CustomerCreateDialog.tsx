@@ -18,12 +18,13 @@ import { useNavigate } from "@tanstack/react-router"
 import { type FormEvent, useState } from "react"
 import { RpcError, rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 const FIELDS = [
-  { name: "email", label: "Email", type: "email", required: true },
-  { name: "firstName", label: "First name", type: "text", required: false },
-  { name: "lastName", label: "Last name", type: "text", required: false },
-  { name: "phone", label: "Phone", type: "tel", required: false },
+  { name: "email", label: m.email(), type: "email", required: true },
+  { name: "firstName", label: m.first_name(), type: "text", required: false },
+  { name: "lastName", label: m.last_name(), type: "text", required: false },
+  { name: "phone", label: m.phone(), type: "tel", required: false },
 ] as const
 
 type FieldName = (typeof FIELDS)[number]["name"]
@@ -40,7 +41,7 @@ function fieldErrorsOf(error: unknown): FieldErrors {
         const path = (issue as { path?: unknown }).path
         const message = (issue as { message?: unknown }).message
         const key = Array.isArray(path) && typeof path[0] === "string" ? path[0] : undefined
-        const text = typeof message === "string" ? message : "Invalid value."
+        const text = typeof message === "string" ? message : m.invalid_value()
         const field = FIELDS.find((item) => item.name === key)
         if (field) errors[field.name] ??= text
         else errors.form ??= text
@@ -50,7 +51,7 @@ function fieldErrorsOf(error: unknown): FieldErrors {
   }
   const api = toApiError(error)
   return {
-    form: api.code === "CONFLICT" ? "A customer with this email already exists." : api.message,
+    form: api.code === "CONFLICT" ? m.a_customer_with_this_email_already_exists() : api.message,
   }
 }
 
@@ -63,7 +64,7 @@ export function CustomerCreateDialog() {
     mutationFn: (input: { email: string; firstName: string; lastName: string; phone: string }) =>
       rpc.admin.customers.create(input),
     onSuccess: ({ id }) => {
-      toast.success("Customer created")
+      toast.success(m.customer_created())
       setOpen(false)
       void queryClient.invalidateQueries({ queryKey: rpc.admin.customers.list.key() })
       void navigate({ to: "/customers/$customerId", params: { customerId: id } })
@@ -87,7 +88,7 @@ export function CustomerCreateDialog() {
   return (
     <>
       <Button variant="secondary" size="small" onClick={() => setOpen(true)}>
-        New customer
+        {m.new_customer()}
       </Button>
       <FocusModal
         open={open}
@@ -99,11 +100,11 @@ export function CustomerCreateDialog() {
         <FocusModalContent>
           <form onSubmit={submit}>
             <FocusModalHeader>
-              <FocusModalTitle>New customer</FocusModalTitle>
+              <FocusModalTitle>{m.new_customer()}</FocusModalTitle>
             </FocusModalHeader>
             <FocusModalBody className="flex flex-col gap-3">
               <FocusModalDescription>
-                No account or invite is sent and no marketing consent is recorded.
+                {m.no_account_or_invite_is_sent_and_no()}
               </FocusModalDescription>
               {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
               {FIELDS.map((field) => (
@@ -135,11 +136,11 @@ export function CustomerCreateDialog() {
             <FocusModalFooter>
               <FocusModalClose asChild>
                 <Button type="button" variant="secondary" disabled={create.isPending}>
-                  Cancel
+                  {m.cancel()}
                 </Button>
               </FocusModalClose>
               <Button type="submit" isLoading={create.isPending}>
-                Create customer
+                {m.create_customer()}
               </Button>
             </FocusModalFooter>
           </form>

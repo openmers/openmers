@@ -14,6 +14,7 @@ import {
 } from "@openmers/ui"
 import { type FormEvent, type ReactNode, useState } from "react"
 import { firstLanguage, useShopLanguages } from "../../lib/languages"
+import { m } from "../../paraglide/messages.js"
 import { type ChannelOption, ChannelsField } from "../channels/ChannelsField"
 import { PageColumns } from "../shell/PageColumns"
 import { PageSeoFields } from "./PageSeoFields"
@@ -83,7 +84,7 @@ export function PageForm({
                 <ChannelsField
                   channels={channels}
                   value={channelIds}
-                  noun="page"
+                  noun={m.page_2()}
                   disabled={!canSave}
                   onChange={onChannelChange}
                 />
@@ -93,7 +94,7 @@ export function PageForm({
                 {children}
                 {canSave ? (
                   <Button type="submit" isLoading={pending}>
-                    {mode === "create" ? "Create" : "Save"}
+                    {mode === "create" ? m.create() : m.save()}
                   </Button>
                 ) : null}
               </div>
@@ -107,7 +108,7 @@ export function PageForm({
           <Container>
             <fieldset className="flex flex-col gap-3" disabled={!canSave}>
               <div className="flex flex-col gap-1">
-                <Label htmlFor="status">Status</Label>
+                <Label htmlFor="status">{m.status()}</Label>
                 <Select
                   value={values.status}
                   onValueChange={(status) => onChange({ ...values, status: status as PageStatus })}
@@ -116,26 +117,26 @@ export function PageForm({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="draft">Draft</SelectItem>
-                    <SelectItem value="published">Published</SelectItem>
+                    <SelectItem value="draft">{m.draft()}</SelectItem>
+                    <SelectItem value="published">{m.published()}</SelectItem>
                   </SelectContent>
                 </Select>
-                <Hint>Only published, dated pages are served on the storefront.</Hint>
+                <Hint>{m.only_published_dated_pages_are_served_on_the()}</Hint>
               </div>
               <div className="flex flex-col gap-1">
-                <Label htmlFor="publishedAt">Published at</Label>
+                <Label htmlFor="publishedAt">{m.published_at()}</Label>
                 <Input
                   id="publishedAt"
                   type="datetime-local"
                   value={values.publishedAt}
                   onChange={(event) => onChange({ ...values, publishedAt: event.target.value })}
                 />
-                <Hint>Your local time. A published page with no date is stamped on save.</Hint>
+                <Hint>{m.your_local_time_a_published_page_with_no()}</Hint>
               </div>
             </fieldset>
           </Container>
           <Container className="flex flex-col gap-3">
-            <Heading level="h2">SEO</Heading>
+            <Heading level="h2">{m.seo()}</Heading>
             <fieldset className="flex flex-col gap-3" disabled={!canSave}>
               <PageSeoFields values={values} onChange={onChange} lang={lang} />
             </fieldset>

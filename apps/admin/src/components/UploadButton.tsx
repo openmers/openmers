@@ -4,12 +4,13 @@ import { useRef } from "react"
 import { rpc } from "../lib/api"
 import { toApiError } from "../lib/apiError"
 import { uploadMedia } from "../lib/uploadMedia"
+import { m } from "../paraglide/messages.js"
 
 /** Sends one file to the media library; images and videos go public, other files private. Needs `media:write`. */
 export function UploadButton({
   accept,
-  label = "Upload file",
-  text = "Upload",
+  label = m.upload_file(),
+  text = m.upload_2(),
   onUploaded,
 }: {
   accept: string
@@ -25,7 +26,7 @@ export function UploadButton({
     mutationFn: (file: File) =>
       uploadMedia(file, /^(image|video)\//.test(file.type) ? "public" : "private"),
     onSuccess: (mediaId) => {
-      toast.success("File uploaded")
+      toast.success(m.file_uploaded())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.media.key() })
       onUploaded?.(mediaId)
     },

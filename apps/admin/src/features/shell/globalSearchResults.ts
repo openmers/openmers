@@ -1,3 +1,5 @@
+import { m } from "../../paraglide/messages.js"
+
 /** Types and pure mapping shared by the global search dialog and its unit test. */
 
 type ProductItem = { publicId: string; name: string; slug: string }
@@ -14,7 +16,7 @@ type PageItem = { publicId: string; title: string; slug: string }
 export type SearchResult =
   | {
       kind: "product"
-      group: "Products"
+      group: string
       id: string
       label: string
       detail: string
@@ -22,7 +24,7 @@ export type SearchResult =
     }
   | {
       kind: "order"
-      group: "Orders"
+      group: string
       id: string
       label: string
       detail: string
@@ -30,7 +32,7 @@ export type SearchResult =
     }
   | {
       kind: "customer"
-      group: "Customers"
+      group: string
       id: string
       label: string
       detail: string
@@ -38,7 +40,7 @@ export type SearchResult =
     }
   | {
       kind: "collection"
-      group: "Collections"
+      group: string
       id: string
       label: string
       detail: string
@@ -46,7 +48,7 @@ export type SearchResult =
     }
   | {
       kind: "page"
-      group: "Pages"
+      group: string
       id: string
       label: string
       detail: string
@@ -65,7 +67,7 @@ export function mapSearchResults(input: {
   for (const product of input.products ?? []) {
     results.push({
       kind: "product",
-      group: "Products",
+      group: m.products(),
       id: product.publicId,
       label: product.name,
       detail: product.slug,
@@ -75,7 +77,7 @@ export function mapSearchResults(input: {
   for (const order of input.orders ?? []) {
     results.push({
       kind: "order",
-      group: "Orders",
+      group: m.orders(),
       id: order.id,
       label: order.number,
       detail: order.state,
@@ -86,7 +88,7 @@ export function mapSearchResults(input: {
     const name = [customer.firstName, customer.lastName].filter(Boolean).join(" ")
     results.push({
       kind: "customer",
-      group: "Customers",
+      group: m.customers(),
       id: customer.id,
       label: name || customer.email,
       detail: name ? customer.email : "",
@@ -96,7 +98,7 @@ export function mapSearchResults(input: {
   for (const collection of input.collections ?? []) {
     results.push({
       kind: "collection",
-      group: "Collections",
+      group: m.collections(),
       id: collection.publicId,
       label: collection.name,
       detail: collection.slug,
@@ -106,7 +108,7 @@ export function mapSearchResults(input: {
   for (const page of input.pages ?? []) {
     results.push({
       kind: "page",
-      group: "Pages",
+      group: m.pages(),
       id: page.publicId,
       label: page.title,
       detail: page.slug,

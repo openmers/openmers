@@ -14,6 +14,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import type { StockLevel, StockLocation } from "./stockForm"
 
 type Option = { id: string; label: string }
@@ -30,7 +31,7 @@ function LocationSelect(props: {
       <Label id={props.id}>{props.label}</Label>
       <Select value={props.value} onValueChange={props.onChange}>
         <SelectTrigger aria-labelledby={props.id}>
-          <SelectValue placeholder="Choose" />
+          <SelectValue placeholder={m.choose()} />
         </SelectTrigger>
         <SelectContent>
           {props.options.map((option) => (
@@ -79,7 +80,7 @@ export function TransferStockForm({
         quantity: amount,
       }),
     onSuccess: () => {
-      toast.success("Stock moved")
+      toast.success(m.stock_moved())
       setQuantity("")
       void queryClient.invalidateQueries({ queryKey: rpc.admin.stock.levels.key() })
     },
@@ -96,24 +97,24 @@ export function TransferStockForm({
       <div className="grid gap-3 sm:grid-cols-2">
         <LocationSelect
           id="transfer-from-label"
-          label="From"
+          label={m.from()}
           value={from}
           onChange={setSource}
           options={sources.map(({ publicId, name }) => ({
             id: publicId,
-            label: `${name} (${free(publicId)} free)`,
+            label: m.free_2({ name, publicId: free(publicId) }),
           }))}
         />
         <LocationSelect
           id="transfer-to-label"
-          label="To"
+          label={m.to()}
           value={to}
           onChange={setTarget}
           options={targets.map(({ publicId, name }) => ({ id: publicId, label: name }))}
         />
       </div>
       <div className="flex flex-col gap-1">
-        <Label htmlFor="transfer-quantity">Quantity</Label>
+        <Label htmlFor="transfer-quantity">{m.quantity()}</Label>
         <Input
           id="transfer-quantity"
           type="number"
@@ -125,7 +126,7 @@ export function TransferStockForm({
       </div>
       <div>
         <Button type="submit" isLoading={transfer.isPending} disabled={!valid}>
-          Move stock
+          {m.move_stock()}
         </Button>
       </div>
     </form>

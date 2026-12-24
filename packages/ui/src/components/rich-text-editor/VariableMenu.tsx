@@ -1,4 +1,5 @@
 import { type CSSProperties, type RefObject, useEffect, useRef, useState } from "react"
+import { m } from "../../paraglide/messages.js"
 import { cn } from "../../utils/cn"
 import type { OpenMenu } from "./variableMenu"
 
@@ -55,7 +56,7 @@ export function VariableMenu({
     <div
       ref={list}
       role="listbox"
-      aria-label="Variables"
+      aria-label={m.variables()}
       data-slot="variable-menu"
       style={place}
       className="squircle absolute top-(--menu-y) left-(--menu-x) z-50 max-h-56 w-64 overflow-y-auto [scrollbar-width:thin] rounded-(--radius-popover) bg-popover p-1 text-popover-foreground shadow-(--elevation-popover)"
@@ -71,7 +72,7 @@ export function VariableMenu({
           onMouseEnter={() => setActive(position)}
           onClick={() => pick(item)}
           className={cn(
-            "squircle block min-h-7 w-full truncate rounded-(--radius-item) px-2 py-1 text-left text-sm",
+            "squircle block min-h-7 w-full truncate rounded-(--radius-item) px-2 py-1 text-start text-sm",
             position === index && "bg-accent",
           )}
         >

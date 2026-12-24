@@ -6,6 +6,7 @@ import { rpc } from "../../lib/api"
 import { $channel } from "../../lib/channel"
 import { languageName } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 
 /** The shop's name, currency and language with the way to change them; they live on the channel. */
 export function StoreIdentity() {
@@ -32,7 +33,7 @@ export function StoreIdentity() {
         params={{ channelId: channel.id }}
         className={buttonVariants({ size: "small", variant: "secondary" })}
       >
-        Edit name, currency and language
+        {m.edit_name_currency_and_language()}
       </Link>
     </div>
   )

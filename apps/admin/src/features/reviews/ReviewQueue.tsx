@@ -21,15 +21,17 @@ import { useState } from "react"
 import { RpcError, rpc } from "../../lib/api"
 import { apiErrorCode, toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { lower } from "../../lib/text"
 import { useCursorPages } from "../../lib/useCursorPages"
+import { m } from "../../paraglide/messages.js"
 import { ReviewRatingSelect } from "./ReviewRatingSelect"
 import {
   columns,
   command,
   FILTERS,
   type ReviewStatus,
+  STATUS_LABELS,
   selectableColumns,
-  statusLabel,
 } from "./reviewQueueColumns"
 
 export const REVIEWS_PAGE_SIZE = 20
@@ -51,7 +53,7 @@ export function ReviewQueue() {
     mutationFn: (next: "approved" | "rejected") =>
       rpc.admin.reviews.moderateMany({ ids: Object.keys(selection), status: next }),
     onSuccess: (result) => {
-      toast.success(`${result.changed} review${result.changed === 1 ? "" : "s"} updated`)
+      toast.success(m.reviews_updated({ count: result.changed }))
       setSelection({})
       void queryClient.invalidateQueries({ queryKey: rpc.admin.reviews.list.key() })
     },
@@ -98,12 +100,12 @@ export function ReviewQueue() {
     commands: canModerate
       ? [
           command({
-            label: "Approve selected",
+            label: m.approve_selected(),
             shortcut: "a",
             action: () => moderateMany.mutate("approved"),
           }),
           command({
-            label: "Reject selected",
+            label: m.reject_selected(),
             shortcut: "r",
             action: () => moderateMany.mutate("rejected"),
           }),
@@ -114,12 +116,12 @@ export function ReviewQueue() {
   return (
     <DataTable instance={instance}>
       <DataTableToolbar className="flex-wrap gap-2">
-        <Heading level="h3" className="mr-auto">
-          Moderation queue
+        <Heading level="h3" className="me-auto">
+          {m.moderation_queue()}
         </Heading>
         <DataTableSearch
           className="w-64 min-w-0 max-w-full"
-          placeholder="Search product, title or text"
+          placeholder={m.search_product_title_or_text()}
         />
         <ReviewRatingSelect
           value={rating}
@@ -136,13 +138,13 @@ export function ReviewQueue() {
             refilter()
           }}
         >
-          <SelectTrigger aria-label="Status filter" className="w-36">
+          <SelectTrigger aria-label={m.status_filter()} className="w-36">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             {FILTERS.map((value) => (
               <SelectItem key={value} value={value}>
-                {statusLabel[value]}
+                {STATUS_LABELS[value]}
               </SelectItem>
             ))}
           </SelectContent>
@@ -151,21 +153,21 @@ export function ReviewQueue() {
       {query.error ? (
         <Alert variant="error" className="m-6">
           {reviewsOff
-            ? "Reviews are turned off. Turn them on above to moderate."
+            ? m.reviews_are_turned_off_turn_them_on_above()
             : toApiError(query.error).message}
         </Alert>
       ) : (
         <DataTableTable
           emptyState={{
             empty: {
-              heading: `No ${status} reviews`,
-              description: "Product reviews appear here.",
+              heading: m.no_reviews({ status: lower(STATUS_LABELS[status]) }),
+              description: m.product_reviews_appear_here(),
             },
           }}
         />
       )}
       <DataTablePagination />
-      <DataTableCommandBar selectedLabel={(count) => `${count} selected`} />
+      <DataTableCommandBar selectedLabel={(count) => m.selected({ count })} />
     </DataTable>
   )
 }

@@ -1,4 +1,5 @@
 import type { ContractClient, contract } from "@openmers/contract"
+import { m } from "../../paraglide/messages.js"
 import { toMajorUnits, toMinorUnits, toScaledInteger } from "../prices/money"
 
 type Drafts = ContractClient<typeof contract>["admin"]["draftOrders"]
@@ -7,17 +8,17 @@ export type DraftOrderRow = Awaited<ReturnType<Drafts["list"]>>["items"][number]
 export type DraftOrderInput = Parameters<Drafts["create"]>[0]
 
 export const statusLabels: Record<DraftOrderRow["status"], string> = {
-  open: "Draft",
-  sent: "Link sent",
-  paying: "Payment under way",
-  ordered: "Ordered",
+  open: m.draft(),
+  sent: m.link_sent(),
+  paying: m.payment_under_way(),
+  ordered: m.ordered(),
 }
 
 export const missingLabels: Record<NonNullable<DraftOrder["missing"]>, string> = {
-  price: "Give every item a price.",
-  address: "Add a delivery address, or let the customer enter it with the payment link.",
-  shipping: "Choose a shipping method, or let the customer choose it with the payment link.",
-  contact: "Choose a customer or enter an e-mail address.",
+  price: m.give_every_item_a_price(),
+  address: m.add_a_delivery_address_or_let_the_customer(),
+  shipping: m.choose_a_shipping_method_or_let_the_customer(),
+  contact: m.choose_a_customer_or_enter_an_e_mail(),
 }
 
 export type Line = {

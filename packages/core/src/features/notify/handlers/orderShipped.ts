@@ -6,6 +6,7 @@ import { and, eq } from "drizzle-orm"
 import type { JobHandler } from "../../../jobs/types"
 import { trackingUrl } from "../../../lib/tracking"
 import { orderPickup } from "../../orders/queries/orderPickup"
+import { loadShopTexts, shopTextIn } from "../../settings"
 import { buildOrderShippedData, toNotificationLang } from "../types"
 import { buildNotifyStatements, customerName, loadOrderRecipient, orderLinkData } from "./shared"
 
@@ -48,6 +49,7 @@ export const orderShippedHandler: JobHandler = async (job, ctx) => {
 
   const lang = toNotificationLang(order.lang)
   const pickup = await orderPickup(p, order.id)
+  const texts = pickup ? await loadShopTexts(p.db, order.channelId) : {}
   const shipped = () =>
     buildOrderShippedData({
       number: order.number,
@@ -61,9 +63,9 @@ export const orderShippedHandler: JobHandler = async (job, ctx) => {
     number: order.number,
     customerName: customerName(customer),
     lines: lines.map(({ name, quantity }) => ({ name, quantity })),
-    place: pickup.name,
+    place: shopTextIn(texts, lang, pickup.name),
     ...(pickup.address ? { address: pickup.address } : {}),
-    ...(pickup.note ? { note: pickup.note } : {}),
+    ...(pickup.note ? { note: shopTextIn(texts, lang, pickup.note) } : {}),
   }
   const data = { ...(ready ?? shipped()), ...orderLinkData(customer, orderPublicId) }
 

@@ -19,6 +19,8 @@ import { RpcError, rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatMoney } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
+import { serverLabel, serverText } from "../../lib/serverText"
+import { m } from "../../paraglide/messages.js"
 
 type Payment = { id: string; amount: number; state: string }
 type OrderActionsProps = {
@@ -35,6 +37,12 @@ type OrderActionsProps = {
 }
 
 type Dialog = { kind: "cancel" } | { kind: "capture"; payment: Payment } | { kind: "complete" }
+
+const TITLES = {
+  cancel: m.cancel_order(),
+  capture: m.capture_payment(),
+  complete: m.complete_order(),
+}
 
 /**
  * Money actions of one order: cancel (only while open) and capture of each `authorized` payment.
@@ -63,11 +71,12 @@ export function OrderActions({ order }: OrderActionsProps) {
     setDialog(next)
   }
 
+  const blocked = order.completeBlockedReason ? serverLabel(order.completeBlockedReason) : undefined
   const isOpen = order.state === "placed"
   const cancel = useMutation({
     mutationFn: () => rpc.admin.orders.cancel({ id: order.id, reason: reason.trim() || undefined }),
     onSuccess: (result) => {
-      toast.success(isOpen ? "Order cancelled" : "Card hold checked")
+      toast.success(isOpen ? m.order_cancelled() : m.card_hold_checked())
       setFailedRefunds(result.failedRefunds.length)
       setFailedReleases(result.failedReleases.length)
       close()
@@ -78,7 +87,7 @@ export function OrderActions({ order }: OrderActionsProps) {
   const capture = useMutation({
     mutationFn: (payment: Payment) => rpc.admin.payments.capture({ id: payment.id }),
     onSuccess: () => {
-      toast.success("Payment captured")
+      toast.success(m.payment_captured())
       close()
       invalidate()
     },
@@ -87,18 +96,23 @@ export function OrderActions({ order }: OrderActionsProps) {
   const complete = useMutation({
     mutationFn: () => rpc.admin.orders.transition({ id: order.id, to: "completed" }),
     onSuccess: () => {
-      toast.success("Order completed")
+      toast.success(m.order_completed())
       close()
       invalidate()
     },
-    // Show the server's refusal text; fall back to the translated code message.
+    // The server's own reason first; else the text of its code.
     onError: (failure) =>
       setError(
-        failure instanceof RpcError && failure.message
-          ? failure.message
-          : toApiError(failure).message,
+        (failure instanceof RpcError && serverText(failure.message)) || toApiError(failure).message,
       ),
   })
+
+  const actions = { cancel, capture, complete }
+  function confirm() {
+    if (dialog?.kind === "cancel") cancel.mutate()
+    if (dialog?.kind === "complete") complete.mutate()
+    if (dialog?.kind === "capture") capture.mutate(dialog.payment)
+  }
 
   if (!can("orders:write")) return null
   // The API refuses once a shipment exists; that shipment is cancelled first.
@@ -108,8 +122,7 @@ export function OrderActions({ order }: OrderActionsProps) {
   const warning =
     failedRefunds > 0 ? (
       <Alert variant="warning" dismissible className="w-full">
-        Order cancelled, but {failedRefunds} refund{failedRefunds === 1 ? "" : "s"} failed: refund
-        manually.
+        {m.order_cancelled_but_refunds_failed_refund_manually({ count: failedRefunds })}
       </Alert>
     ) : null
   if (!isOpen && authorized.length === 0) return warning
@@ -119,8 +132,7 @@ export function OrderActions({ order }: OrderActionsProps) {
       {warning}
       {failedReleases > 0 ? (
         <Alert variant="warning" dismissible className="w-full">
-          The amount held on the card could not be released. Try again, or release it in the payment
-          provider's panel; otherwise the bank lets it go when the hold expires.
+          {m.the_amount_held_on_the_card_could_not()}
         </Alert>
       ) : null}
       {isOpen ? (
@@ -129,14 +141,14 @@ export function OrderActions({ order }: OrderActionsProps) {
             type="button"
             size="small"
             disabled={!order.canComplete}
-            title={order.completeBlockedReason ?? undefined}
+            title={blocked}
             onClick={() => open({ kind: "complete" })}
           >
-            Complete order
+            {m.complete_order()}
           </Button>
-          {!order.canComplete && order.completeBlockedReason ? (
+          {!order.canComplete && blocked ? (
             <Text size="small" className="text-muted-foreground">
-              {order.completeBlockedReason}
+              {blocked}
             </Text>
           ) : null}
         </div>
@@ -148,7 +160,7 @@ export function OrderActions({ order }: OrderActionsProps) {
           variant="secondary"
           onClick={() => open({ kind: "cancel" })}
         >
-          Cancel order
+          {m.cancel_order()}
         </Button>
       ) : null}
       {order.state === "cancelled" ? (
@@ -159,7 +171,7 @@ export function OrderActions({ order }: OrderActionsProps) {
           isLoading={cancel.isPending}
           onClick={() => cancel.mutate()}
         >
-          Release card hold
+          {m.release_card_hold()}
         </Button>
       ) : (
         authorized.map((payment) => (
@@ -169,7 +181,7 @@ export function OrderActions({ order }: OrderActionsProps) {
             size="small"
             onClick={() => open({ kind: "capture", payment })}
           >
-            Capture {formatMoney(payment.amount, order.currency)}
+            {m.capture({ amount: formatMoney(payment.amount, order.currency) })}
           </Button>
         ))
       )}
@@ -177,26 +189,22 @@ export function OrderActions({ order }: OrderActionsProps) {
         <FocusModal open onOpenChange={(next) => (next ? undefined : close())}>
           <FocusModalContent>
             <FocusModalHeader>
-              <FocusModalTitle>
-                {dialog.kind === "cancel"
-                  ? "Cancel order"
-                  : dialog.kind === "complete"
-                    ? "Complete order"
-                    : "Capture payment"}
-              </FocusModalTitle>
+              <FocusModalTitle>{TITLES[dialog.kind]}</FocusModalTitle>
             </FocusModalHeader>
             <FocusModalBody className="flex flex-col gap-3">
               <FocusModalDescription>
                 {dialog.kind === "cancel"
-                  ? "Cancelling releases the reserved stock and refunds any settled amounts; an amount only held on the card is given back. This cannot be undone."
+                  ? m.cancelling_releases_the_reserved_stock_and_refunds_any()
                   : dialog.kind === "complete"
-                    ? `Mark order ${order.number} as completed? This closes the open state and cannot be undone.`
-                    : `Capture ${formatMoney(dialog.payment.amount, order.currency)} from this authorized payment?`}
+                    ? m.mark_order_as_completed_this_closes_the_open({ number: order.number })
+                    : m.capture_from_this_authorized_payment({
+                        amount: formatMoney(dialog.payment.amount, order.currency),
+                      })}
               </FocusModalDescription>
               {dialog.kind === "cancel" ? (
                 <Textarea
-                  aria-label="Cancellation reason"
-                  placeholder="Reason (optional)"
+                  aria-label={m.cancellation_reason()}
+                  placeholder={m.reason_optional()}
                   rows={3}
                   maxLength={500}
                   value={reason}
@@ -206,8 +214,8 @@ export function OrderActions({ order }: OrderActionsProps) {
               {error ? <Alert variant="error">{error}</Alert> : null}
               <Text size="small" className="text-muted-foreground">
                 {dialog.kind === "capture"
-                  ? `Payment ${dialog.payment.id}`
-                  : `Order ${order.number}`}
+                  ? m.payment({ id: dialog.payment.id })
+                  : m.order_2({ number: order.number })}
               </Text>
             </FocusModalBody>
             <FocusModalFooter>
@@ -217,30 +225,12 @@ export function OrderActions({ order }: OrderActionsProps) {
                   variant="secondary"
                   disabled={cancel.isPending || capture.isPending || complete.isPending}
                 >
-                  Keep
+                  {m.keep_2()}
                 </Button>
               </FocusModalClose>
-              {dialog.kind === "cancel" ? (
-                <Button type="button" isLoading={cancel.isPending} onClick={() => cancel.mutate()}>
-                  Cancel order
-                </Button>
-              ) : dialog.kind === "complete" ? (
-                <Button
-                  type="button"
-                  isLoading={complete.isPending}
-                  onClick={() => complete.mutate()}
-                >
-                  Complete order
-                </Button>
-              ) : (
-                <Button
-                  type="button"
-                  isLoading={capture.isPending}
-                  onClick={() => capture.mutate(dialog.payment)}
-                >
-                  Capture payment
-                </Button>
-              )}
+              <Button type="button" isLoading={actions[dialog.kind].isPending} onClick={confirm}>
+                {TITLES[dialog.kind]}
+              </Button>
             </FocusModalFooter>
           </FocusModalContent>
         </FocusModal>

@@ -1,4 +1,5 @@
 import { Checkbox, Hint, Text } from "@openmers/ui"
+import { m } from "../../paraglide/messages.js"
 
 export type ChannelOption = { id: string; code: string; isDefault?: boolean }
 
@@ -29,13 +30,13 @@ export function ChannelsField({
 
   return (
     <fieldset className="flex flex-col gap-2" disabled={disabled}>
-      <legend className="text-sm font-medium text-foreground">Channels</legend>
+      <legend className="text-sm font-medium text-foreground">{m.channels()}</legend>
       <Text size="small" className="text-muted-foreground">
-        An empty selection means the {noun} is offered on no channel.
+        {m.an_empty_selection_means_the_is_offered_on({ noun })}
       </Text>
       {channels.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
-          No channels available.
+          {m.no_channels_available()}
         </Text>
       ) : null}
       <div className="flex flex-wrap gap-4">

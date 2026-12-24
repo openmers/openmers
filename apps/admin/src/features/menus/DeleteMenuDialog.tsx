@@ -15,6 +15,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import type { MenuListItem } from "./menuTypes"
 
 /** Row action: confirms and deletes a menu and all of its items. */
@@ -25,7 +26,7 @@ export function DeleteMenuDialog({ menu }: { menu: MenuListItem }) {
   const remove = useMutation({
     mutationFn: () => rpc.admin.menus.delete({ handle: menu.handle }),
     onSuccess: () => {
-      toast.success("Menu deleted")
+      toast.success(m.menu_deleted())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.menus.key() })
       setOpen(false)
     },
@@ -38,23 +39,25 @@ export function DeleteMenuDialog({ menu }: { menu: MenuListItem }) {
         type="button"
         size="small"
         variant="danger"
-        aria-label={`Delete ${menu.handle}`}
+        aria-label={m.delete_7({ handle: menu.handle })}
         onClick={(event) => {
           event.stopPropagation()
           setError(null)
           setOpen(true)
         }}
       >
-        Delete
+        {m.delete()}
       </Button>
       <FocusModal open={open} onOpenChange={setOpen}>
         <FocusModalContent>
           <FocusModalHeader>
-            <FocusModalTitle>Delete menu</FocusModalTitle>
+            <FocusModalTitle>{m.delete_menu()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody>
             <FocusModalDescription>
-              This permanently deletes “{menu.title || menu.handle}” and all of its items.
+              {m.this_permanently_deletes_and_all_of_its_items({
+                title: menu.title || menu.handle,
+              })}
             </FocusModalDescription>
             {error ? (
               <Alert variant="error" className="mt-3">
@@ -65,7 +68,7 @@ export function DeleteMenuDialog({ menu }: { menu: MenuListItem }) {
           <FocusModalFooter>
             <FocusModalClose asChild>
               <Button type="button" variant="secondary" disabled={remove.isPending}>
-                Cancel
+                {m.cancel()}
               </Button>
             </FocusModalClose>
             <Button
@@ -74,7 +77,7 @@ export function DeleteMenuDialog({ menu }: { menu: MenuListItem }) {
               isLoading={remove.isPending}
               onClick={() => remove.mutate()}
             >
-              Delete
+              {m.delete()}
             </Button>
           </FocusModalFooter>
         </FocusModalContent>

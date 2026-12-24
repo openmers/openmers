@@ -4,6 +4,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { PageContainer } from "../shell/PageContainer"
 import { usePageTitle } from "../shell/usePageTitle"
 import { RoleDelete } from "./RoleDelete"
@@ -59,7 +60,7 @@ function EditForm({ role }: { role: RoleDetail }) {
         description: input.patch.description ?? null,
         permissions,
       }))
-      toast.success("Role saved")
+      toast.success(m.role_saved())
       void refresh()
     },
     onError: (error) => setErrors({ form: toApiError(error).message }),

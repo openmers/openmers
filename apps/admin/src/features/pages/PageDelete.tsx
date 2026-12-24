@@ -16,6 +16,7 @@ import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 /** Confirms and soft-deletes a page. */
 export function PageDelete({ publicId, version }: { publicId: string; version: number }) {
@@ -26,7 +27,7 @@ export function PageDelete({ publicId, version }: { publicId: string; version: n
   const remove = useMutation({
     mutationFn: () => rpc.admin.pages.delete({ publicId, version }),
     onSuccess: () => {
-      toast.success("Page deleted")
+      toast.success(m.page_deleted())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.pages.key() })
       void navigate({ to: "/pages" })
     },
@@ -43,16 +44,16 @@ export function PageDelete({ publicId, version }: { publicId: string; version: n
           setOpen(true)
         }}
       >
-        Delete
+        {m.delete()}
       </Button>
       <FocusModal open={open} onOpenChange={setOpen}>
         <FocusModalContent>
           <FocusModalHeader>
-            <FocusModalTitle>Delete page</FocusModalTitle>
+            <FocusModalTitle>{m.delete_page()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody>
             <FocusModalDescription>
-              This hides the page from the storefront. The record is kept and can be restored later.
+              {m.this_hides_the_page_from_the_storefront_the()}
             </FocusModalDescription>
             {error ? (
               <Alert variant="error" className="mt-3">
@@ -63,7 +64,7 @@ export function PageDelete({ publicId, version }: { publicId: string; version: n
           <FocusModalFooter>
             <FocusModalClose asChild>
               <Button type="button" variant="secondary" disabled={remove.isPending}>
-                Cancel
+                {m.cancel()}
               </Button>
             </FocusModalClose>
             <Button
@@ -72,7 +73,7 @@ export function PageDelete({ publicId, version }: { publicId: string; version: n
               isLoading={remove.isPending}
               onClick={() => remove.mutate()}
             >
-              Delete
+              {m.delete()}
             </Button>
           </FocusModalFooter>
         </FocusModalContent>

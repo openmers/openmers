@@ -8,6 +8,7 @@ import { and, eq, isNotNull } from "drizzle-orm"
 import type { JobHandler } from "../../../jobs/types"
 import { errorReason } from "../../../lib/errorReason"
 import type { Platform } from "../../../platform"
+import { getAdminLanguage } from "../../auth"
 import { canSendMarketing } from "../../customers"
 import type { EmailConfirmSigner } from "../../emailConfirm"
 import { loadStoreBrand } from "../../settings"
@@ -137,8 +138,13 @@ export function createDeliveryHandler(options: DeliveryOptions = {}): JobHandler
       { salesChannelId: channel.id, data: parsed, langPath: channel.langPath(message.lang) },
       options.urls,
     )
-    // The order's language wins; the channel default covers rows without one.
-    const lang = typeof message.lang === "string" ? toNotificationLang(message.lang) : channel.lang
+    // The order's language wins, then the panel's for a mail to an admin, then the channel's.
+    const chosen =
+      message.lang ??
+      (message.salesChannelId === null
+        ? await getAdminLanguage(p.db, { email: message.recipient })
+        : null)
+    const lang = typeof chosen === "string" ? toNotificationLang(chosen) : channel.lang
     const footer = definition.marketing
       ? await marketingFooter(p, {
           signer: options.unsubscribe,

@@ -16,6 +16,7 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
+import { m } from "../../paraglide/messages.js"
 import { ProductOptionsFields } from "./ProductOptionsFields"
 import type { ProductDetail } from "./productFormState"
 import { optionsProblem, toOptionRows, toOptions } from "./productOptionsForm"
@@ -41,7 +42,7 @@ export function EditOptionsDialog({
         createMissing,
       }),
     onSuccess: ({ created }) => {
-      toast.success(created > 0 ? `Options saved, ${created} variants added` : "Options saved")
+      toast.success(created > 0 ? m.options_saved_variants_added({ created }) : m.options_saved())
       setOpen(false)
     },
     onError: (error) => setProblem(variantErrorMessage(error)),
@@ -66,18 +67,17 @@ export function EditOptionsDialog({
   return (
     <>
       <Button size="small" variant="secondary" onClick={() => show(true)}>
-        Edit options
+        {m.edit_options()}
       </Button>
       <FocusModal open={open} onOpenChange={show}>
         <FocusModalContent>
           <form onSubmit={submit}>
             <FocusModalHeader>
-              <FocusModalTitle>Options</FocusModalTitle>
+              <FocusModalTitle>{m.options()}</FocusModalTitle>
             </FocusModalHeader>
             <FocusModalBody className="flex flex-col gap-4">
               <FocusModalDescription>
-                Existing variants get the first value of a new option. A value can be removed once
-                no variant uses it.
+                {m.existing_variants_get_the_first_value_of_a()}
               </FocusModalDescription>
               {problem ? <Alert variant="error">{problem}</Alert> : null}
               <ProductOptionsFields rows={rows} onChange={setRows} />
@@ -88,18 +88,18 @@ export function EditOptionsDialog({
                   onCheckedChange={setCreateMissing}
                 />
                 <Label htmlFor="create-missing">
-                  Add a variant for every missing combination, at the first variant's price
+                  {m.add_a_variant_for_every_missing_combination_at()}
                 </Label>
               </div>
             </FocusModalBody>
             <FocusModalFooter>
               <FocusModalClose asChild>
                 <Button type="button" variant="secondary" disabled={save.isPending}>
-                  Cancel
+                  {m.cancel()}
                 </Button>
               </FocusModalClose>
               <Button type="submit" isLoading={save.isPending}>
-                Save options
+                {m.save_options()}
               </Button>
             </FocusModalFooter>
           </form>

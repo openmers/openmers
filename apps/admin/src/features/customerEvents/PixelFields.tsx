@@ -1,14 +1,15 @@
 import type { Pixel } from "@openmers/contract"
 import { Button, Hint, Input, Label, Switch, Textarea } from "@openmers/ui"
 import { ChoiceField } from "../../components/ChoiceField"
+import { m } from "../../paraglide/messages.js"
 
 const PURPOSES = [
-  { value: "analytics", label: "Analytics" },
-  { value: "marketing", label: "Marketing" },
+  { value: "analytics", label: m.analytics() },
+  { value: "marketing", label: m.marketing() },
 ]
 const TAG = {
-  google: { label: "Google tag ID", placeholder: "G-ABC123DEF4" },
-  meta: { label: "Meta pixel ID", placeholder: "1234567890123456" },
+  google: { label: m.google_tag_id(), placeholder: "G-ABC123DEF4" },
+  meta: { label: m.meta_pixel_id(), placeholder: "1234567890123456" },
 }
 const EXAMPLE = `analytics.subscribe("checkout_completed", (event) => {
   fetch("https://example.com/collect", {
@@ -32,7 +33,7 @@ export function PixelFields({
     <div className="flex flex-col gap-3 rounded-lg border border-border p-4">
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex min-w-48 flex-1 flex-col gap-1">
-          <Label htmlFor={`${id}-name`}>Name</Label>
+          <Label htmlFor={`${id}-name`}>{m.name()}</Label>
           <Input
             id={`${id}-name`}
             required
@@ -47,15 +48,15 @@ export function PixelFields({
             checked={pixel.enabled}
             onCheckedChange={(enabled) => onChange({ ...pixel, enabled })}
           />
-          <Label htmlFor={`${id}-enabled`}>On</Label>
+          <Label htmlFor={`${id}-enabled`}>{m.on()}</Label>
         </div>
         <Button type="button" size="small" variant="secondary" onClick={onRemove}>
-          Remove
+          {m.remove_2()}
         </Button>
       </div>
       {pixel.kind === "custom" ? (
         <div className="flex flex-col gap-1">
-          <Label htmlFor={`${id}-code`}>JavaScript</Label>
+          <Label htmlFor={`${id}-code`}>{m.javascript()}</Label>
           <Textarea
             id={`${id}-code`}
             required
@@ -67,9 +68,7 @@ export function PixelFields({
             value={pixel.code}
             onChange={(event) => onChange({ ...pixel, code: event.target.value })}
           />
-          <Hint>
-            Runs apart from the page: it gets the events below but cannot read or change the shop.
-          </Hint>
+          <Hint>{m.runs_apart_from_the_page_it_gets_the()}</Hint>
         </div>
       ) : (
         <div className="flex flex-col gap-1">
@@ -85,7 +84,7 @@ export function PixelFields({
       )}
       <ChoiceField
         id={`${id}-purpose`}
-        label="Runs once the visitor agrees to"
+        label={m.runs_once_the_visitor_agrees_to()}
         value={pixel.purpose}
         options={PURPOSES}
         disabled={false}

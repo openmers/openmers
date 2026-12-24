@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import type { AmendmentAddition } from "./amendment"
 
 type VariantRow = {
@@ -63,14 +64,14 @@ export function AddLinePicker({
   return (
     <div className="flex flex-col gap-2 rounded-lg border p-3">
       <Text size="small" weight="plus">
-        Add a line
+        {m.add_a_line()}
       </Text>
       <Input
         type="search"
         size="small"
         value={q}
-        placeholder="Search variant by SKU or product"
-        aria-label="Search variants"
+        placeholder={m.search_variant_by_sku_or_product()}
+        aria-label={m.search_variants()}
         disabled={disabled}
         onChange={(event) => setQ(event.currentTarget.value)}
       />
@@ -95,7 +96,7 @@ export function AddLinePicker({
         <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : null}
       {q.trim().length > 0 && !query.error && !query.isPending && results.length === 0 ? (
-        <Hint>No matching variants.</Hint>
+        <Hint>{m.no_matching_variants()}</Hint>
       ) : null}
       {additions.map((addition) => (
         <div key={addition.variantId} className="flex flex-wrap items-center justify-between gap-2">
@@ -108,7 +109,7 @@ export function AddLinePicker({
               min={1}
               max={1_000_000}
               className="w-24"
-              aria-label={`Add quantity for ${addition.name}`}
+              aria-label={m.add_quantity_for({ name: addition.name })}
               disabled={disabled}
               value={addition.quantity}
               onChange={(event) => setQuantity(addition.variantId, Number(event.target.value))}
@@ -120,7 +121,7 @@ export function AddLinePicker({
               disabled={disabled}
               onClick={() => remove(addition.variantId)}
             >
-              Cancel
+              {m.cancel()}
             </Button>
           </div>
         </div>

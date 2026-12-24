@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import type { StockListRow } from "./stockForm"
 
 const COUNT = /^\d{1,9}$/
@@ -46,8 +47,8 @@ export function useStockCount(locationPublicId: string) {
       return { failed, total: typed.length }
     },
     onSuccess: ({ failed, total }) => {
-      if (failed.length < total) toast.success(`Counted ${total - failed.length} variants`)
-      setProblem(failed.length > 0 ? `Not saved, count again: ${failed.join("; ")}` : null)
+      if (failed.length < total) toast.success(m.counted_variants({ total: total - failed.length }))
+      setProblem(failed.length > 0 ? m.not_saved_count_again({ failed: failed.join("; ") }) : null)
       // a refused row is counted against the new quantity, so its old entry goes
       setEntries({})
     },

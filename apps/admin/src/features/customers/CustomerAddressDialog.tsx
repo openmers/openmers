@@ -16,6 +16,7 @@ import { useMutation } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { customerWriteMessage } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import { OrderAddressFields, readOrderAddress } from "../orders/OrderAddressFields"
 import type { ContactAddress } from "./CustomerAddresses"
 
@@ -52,7 +53,7 @@ export function CustomerAddressDialog({
       await onSaved()
     },
     onSuccess: () => {
-      toast.success("Address saved")
+      toast.success(m.address_saved())
       onClose()
     },
   })
@@ -63,8 +64,8 @@ export function CustomerAddressDialog({
   }
 
   const defaults = [
-    ["shipping", "Default shipping address", shipping, setShipping, address?.isDefaultShipping],
-    ["billing", "Default billing address", billing, setBilling, address?.isDefaultBilling],
+    ["shipping", m.default_shipping_address(), shipping, setShipping, address?.isDefaultShipping],
+    ["billing", m.default_billing_address(), billing, setBilling, address?.isDefaultBilling],
   ] as const
 
   return (
@@ -72,7 +73,7 @@ export function CustomerAddressDialog({
       <FocusModalContent>
         <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
           <FocusModalHeader>
-            <FocusModalTitle>{address ? "Edit address" : "New address"}</FocusModalTitle>
+            <FocusModalTitle>{address ? m.edit_address() : m.new_address()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody className="flex flex-col gap-4 overflow-y-auto p-6">
             {save.error ? <Alert variant="error">{customerWriteMessage(save.error)}</Alert> : null}
@@ -97,11 +98,11 @@ export function CustomerAddressDialog({
           <FocusModalFooter>
             <FocusModalClose asChild>
               <Button type="button" variant="secondary" disabled={save.isPending}>
-                Cancel
+                {m.cancel()}
               </Button>
             </FocusModalClose>
             <Button type="submit" isLoading={save.isPending}>
-              Save address
+              {m.save_address()}
             </Button>
           </FocusModalFooter>
         </form>

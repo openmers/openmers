@@ -15,6 +15,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 
 type Kind = "fact" | "rule" | "note"
 type MemoryItem = {
@@ -28,10 +29,16 @@ type MemoryItem = {
 /** Mirrors memoryContentSchema max(500) in packages/contract/src/admin/agentMemory.ts. */
 const MEMORY_CONTENT_MAX = 500
 
+const TEXTS: Record<Kind, { empty: string; add: string; write: string }> = {
+  fact: { empty: m.no_facts_yet(), add: m.add_fact(), write: m.write_a_fact() },
+  rule: { empty: m.no_rules_yet(), add: m.add_rule(), write: m.write_a_rule() },
+  note: { empty: m.no_notes_yet(), add: m.add_note(), write: m.write_a_note() },
+}
+
 const GROUPS: { kind: Kind; title: string; hint: string }[] = [
-  { kind: "fact", title: "Facts", hint: "Background the agent should know about the store." },
-  { kind: "rule", title: "Rules", hint: "Policies the agent must respect when acting." },
-  { kind: "note", title: "Notes", hint: "Anything else the agent should keep in mind." },
+  { kind: "fact", title: m.facts(), hint: m.background_the_agent_should_know_about_the_store() },
+  { kind: "rule", title: m.rules(), hint: m.policies_the_agent_must_respect_when_acting() },
+  { kind: "note", title: m.notes(), hint: m.anything_else_the_agent_should_keep_in_mind() },
 ]
 
 /** Settings → Memory: channel-scoped facts, rules and notes always shown to the chat agent. */
@@ -46,10 +53,9 @@ export function AgentMemoryPage() {
   return (
     <Container className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <Heading level="h2">Memory</Heading>
+        <Heading level="h2">{m.memory()}</Heading>
         <Text size="small" className="text-muted-foreground">
-          Persistent notes the chat agent sees in every session for this channel. Maximum 50
-          entries.
+          {m.persistent_notes_the_chat_agent_sees_in_every()}
         </Text>
       </div>
       {GROUPS.map((group) => (
@@ -88,7 +94,7 @@ function MemoryGroup({
     mutationFn: () => rpc.admin.agentMemory.create({ kind, content: draft }),
     onSuccess: () => {
       setDraft("")
-      toast.success("Memory saved")
+      toast.success(m.memory_saved())
       void invalidate()
     },
     onError: (error) => toast.error(toApiError(error).message),
@@ -104,7 +110,7 @@ function MemoryGroup({
       </div>
       {items.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
-          No {title.toLowerCase()} yet.
+          {TEXTS[kind].empty}
         </Text>
       ) : (
         <ul className="flex flex-col gap-2">
@@ -115,17 +121,17 @@ function MemoryGroup({
       )}
       {canWrite ? (
         <div className="flex flex-col gap-2">
-          <Label htmlFor={`new-${kind}`}>Add {title.toLowerCase().replace(/s$/, "")}</Label>
+          <Label htmlFor={`new-${kind}`}>{TEXTS[kind].add}</Label>
           <Textarea
             id={`new-${kind}`}
             maxLength={MEMORY_CONTENT_MAX}
             aria-describedby={`new-${kind}-hint`}
             value={draft}
-            placeholder={`Write a ${kind}...`}
+            placeholder={TEXTS[kind].write}
             onChange={(event) => setDraft(event.target.value)}
           />
           <Hint id={`new-${kind}-hint`}>
-            {draft.length}/{MEMORY_CONTENT_MAX} characters
+            {m.characters({ count: draft.length, max: MEMORY_CONTENT_MAX })}
           </Hint>
           <div className="flex justify-end">
             <Button
@@ -135,7 +141,7 @@ function MemoryGroup({
               disabled={draft.trim().length === 0}
               onClick={() => create.mutate()}
             >
-              Add
+              {m.add_2()}
             </Button>
           </div>
         </div>
@@ -155,7 +161,7 @@ function MemoryRow({ item, canWrite }: { item: MemoryItem; canWrite: boolean }) 
     mutationFn: () => rpc.admin.agentMemory.update({ publicId: item.publicId, content: text }),
     onSuccess: () => {
       setEditing(false)
-      toast.success("Memory updated")
+      toast.success(m.memory_updated())
       void invalidate()
     },
     onError: (error) => toast.error(toApiError(error).message),
@@ -164,7 +170,7 @@ function MemoryRow({ item, canWrite }: { item: MemoryItem; canWrite: boolean }) 
   const remove = useMutation({
     mutationFn: () => rpc.admin.agentMemory.delete({ publicId: item.publicId }),
     onSuccess: () => {
-      toast.success("Memory deleted")
+      toast.success(m.memory_deleted())
       void invalidate()
     },
     onError: (error) => toast.error(toApiError(error).message),
@@ -175,7 +181,7 @@ function MemoryRow({ item, canWrite }: { item: MemoryItem; canWrite: boolean }) 
       {editing ? (
         <>
           <Textarea
-            aria-label="Edit memory"
+            aria-label={m.edit_memory()}
             maxLength={MEMORY_CONTENT_MAX}
             value={text}
             onChange={(event) => setText(event.target.value)}
@@ -190,7 +196,7 @@ function MemoryRow({ item, canWrite }: { item: MemoryItem; canWrite: boolean }) 
                 setEditing(false)
               }}
             >
-              Cancel
+              {m.cancel()}
             </Button>
             <Button
               type="button"
@@ -199,7 +205,7 @@ function MemoryRow({ item, canWrite }: { item: MemoryItem; canWrite: boolean }) 
               disabled={text.trim().length === 0}
               onClick={() => update.mutate()}
             >
-              Save
+              {m.save()}
             </Button>
           </div>
         </>
@@ -214,7 +220,7 @@ function MemoryRow({ item, canWrite }: { item: MemoryItem; canWrite: boolean }) 
                 variant="secondary"
                 onClick={() => setEditing(true)}
               >
-                Edit
+                {m.edit()}
               </Button>
               <Button
                 type="button"
@@ -223,7 +229,7 @@ function MemoryRow({ item, canWrite }: { item: MemoryItem; canWrite: boolean }) 
                 isLoading={remove.isPending}
                 onClick={() => remove.mutate()}
               >
-                Delete
+                {m.delete()}
               </Button>
             </div>
           ) : null}

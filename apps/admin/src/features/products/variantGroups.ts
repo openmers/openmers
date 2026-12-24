@@ -1,3 +1,4 @@
+import { m } from "../../paraglide/messages.js"
 import { type ProductDetail, variantLabel } from "./productFormState"
 
 type Variant = ProductDetail["variants"][number]
@@ -32,7 +33,7 @@ export function groupVariants(
   }))
   const known = new Set(option.values.map((value) => value.code))
   const rest = variants.filter((variant) => !known.has(chosen(variant) ?? ""))
-  return [...groups, { key: "", label: "Not set", variants: rest }].filter(
+  return [...groups, { key: "", label: m.not_set(), variants: rest }].filter(
     (group) => group.variants.length > 0,
   )
 }

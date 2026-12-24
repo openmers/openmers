@@ -14,6 +14,7 @@ import { Link } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
 import { formatDate } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { permissionsLabel, serverErrorMessage } from "../apps/appsForm"
 import { AppHealth } from "./AppHealth"
 import { VersionHistory } from "./VersionHistory"
@@ -28,16 +29,13 @@ export function StoreAppsList() {
   return (
     <Container className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <Heading level="h2">This shop's own apps</Heading>
+        <Heading level="h2">{m.this_shops_own_apps()}</Heading>
         <Text size="small" className="text-muted-foreground">
-          Written for this shop with the agent. A draft changes nothing until you review and apply
-          it.
+          {m.written_for_this_shop_with_the_agent_a()}
         </Text>
       </div>
       {query.data.available ? null : (
-        <Alert variant="warning">
-          This server is not set up to run apps, so their pages and jobs do not work here.
-        </Alert>
+        <Alert variant="warning">{m.this_server_is_not_set_up_to_run()}</Alert>
       )}
       <ul className="flex flex-col divide-y">
         {query.data.items.map((app) => (
@@ -56,12 +54,12 @@ function AppRow({ app }: { app: StoreApp }) {
         <div className="flex flex-wrap items-center gap-2">
           <Text weight="plus">{app.name}</Text>
           <AppStatus app={app} />
-          {live ? <Badge>Version {app.currentVersion}</Badge> : null}
+          {live ? <Badge>{m.version_2({ currentVersion: app.currentVersion ?? 0 })}</Badge> : null}
         </div>
         {app.description ? <Text size="small">{app.description}</Text> : null}
         {live ? (
           <Text size="small" className="text-muted-foreground">
-            May use: {permissionsLabel(app.permissions)}
+            {m.may_use({ permissions: permissionsLabel(app.permissions) })}
           </Text>
         ) : null}
         <AppHealth app={app} />
@@ -72,7 +70,7 @@ function AppRow({ app }: { app: StoreApp }) {
             params={{ draftId: draft.id }}
             className="text-sm text-link hover:underline"
           >
-            Review draft from {formatDate(draft.updatedAt)}
+            {m.review_draft_from({ updatedAt: formatDate(draft.updatedAt) })}
           </Link>
         ))}
       </div>
@@ -82,7 +80,7 @@ function AppRow({ app }: { app: StoreApp }) {
           params={{ appKey: app.key }}
           className={buttonVariants({ size: "small", variant: "secondary" })}
         >
-          Open
+          {m.open()}
         </Link>
       ) : null}
       {live ? <PauseApp app={app} /> : null}
@@ -92,11 +90,11 @@ function AppRow({ app }: { app: StoreApp }) {
 }
 
 function AppStatus({ app }: { app: StoreApp }) {
-  if (app.currentVersion === null) return <StatusBadge color="grey">Draft</StatusBadge>
-  if (!app.enabled) return <StatusBadge color="orange">Paused</StatusBadge>
-  if (app.health.state === "failing") return <StatusBadge color="red">Failing</StatusBadge>
-  if (app.health.state === "stopped") return <StatusBadge color="red">Stopped</StatusBadge>
-  return <StatusBadge color="green">Live</StatusBadge>
+  if (app.currentVersion === null) return <StatusBadge color="grey">{m.draft()}</StatusBadge>
+  if (!app.enabled) return <StatusBadge color="orange">{m.paused()}</StatusBadge>
+  if (app.health.state === "failing") return <StatusBadge color="red">{m.failing()}</StatusBadge>
+  if (app.health.state === "stopped") return <StatusBadge color="red">{m.stopped()}</StatusBadge>
+  return <StatusBadge color="green">{m.live()}</StatusBadge>
 }
 
 function PauseApp({ app }: { app: StoreApp }) {
@@ -116,7 +114,7 @@ function PauseApp({ app }: { app: StoreApp }) {
       isLoading={change.isPending}
       onClick={() => change.mutate()}
     >
-      {app.enabled ? "Pause" : "Resume"}
+      {app.enabled ? m.pause() : m.resume()}
     </Button>
   )
 }

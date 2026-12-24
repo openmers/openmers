@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { NOTIFICATION_LABELS } from "../notifications/notificationTypes"
 
 type Message = { id: string; type: string; recipient: string; canResend: boolean }
@@ -12,7 +13,7 @@ export function OrderMessage({ orderId, message }: { orderId: string; message: M
   const { can } = usePermissions()
   const resend = useMutation({
     mutationFn: () => rpc.admin.orders.resendMessage({ id: orderId, messageId: message.id }),
-    onSuccess: () => toast.success("The mail is on its way again"),
+    onSuccess: () => toast.success(m.the_mail_is_on_its_way_again()),
     onError: (error) => toast.error(toApiError(error).message),
   })
   const labels: Record<string, string> = NOTIFICATION_LABELS
@@ -29,7 +30,7 @@ export function OrderMessage({ orderId, message }: { orderId: string; message: M
           isLoading={resend.isPending}
           onClick={() => resend.mutate()}
         >
-          Send again
+          {m.send_again()}
         </Button>
       ) : null}
     </div>

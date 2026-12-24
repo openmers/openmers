@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowDownUp, ArrowUp, Columns3, Funnel } from "lucide-react"
+import { m } from "../../paraglide/messages.js"
 import { Checkbox } from "../checkbox/Checkbox"
 import {
   DropdownMenu,
@@ -39,13 +40,13 @@ export function DataTableColumnVisibilityMenu({
           size="small"
           className={className}
           title={tooltip}
-          aria-label={tooltip ?? "Columns"}
+          aria-label={tooltip ?? m.columns()}
         >
           <Columns3 aria-hidden="true" />
         </IconButton>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="max-h-[400px] min-w-[200px] overflow-hidden">
-        <DropdownMenuLabel>Toggle columns</DropdownMenuLabel>
+        <DropdownMenuLabel>{m.toggle_columns()}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onSelect={(event) => {
@@ -59,7 +60,7 @@ export function DataTableColumnVisibilityMenu({
               indeterminate={someVisible && !allVisible}
               className="pointer-events-none"
             />
-            <span>Toggle all</span>
+            <span>{m.toggle_all()}</span>
           </div>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
@@ -98,7 +99,7 @@ export function DataTableSortingMenu({ tooltip }: { tooltip?: string }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <IconButton size="small" title={tooltip} aria-label={tooltip ?? "Sort"}>
+        <IconButton size="small" title={tooltip} aria-label={tooltip ?? m.sort()}>
           <ArrowDownUp aria-hidden="true" />
         </IconButton>
       </DropdownMenuTrigger>
@@ -182,7 +183,7 @@ export function DataTableFilterMenu({
           size="small"
           disabled={filterOptions.length === 0}
           title={tooltip}
-          aria-label={tooltip ?? "Filters"}
+          aria-label={tooltip ?? m.filters()}
         >
           <Funnel aria-hidden="true" />
         </IconButton>

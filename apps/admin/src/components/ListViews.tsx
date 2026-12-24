@@ -17,6 +17,7 @@ import { type FormEvent, useState } from "react"
 import { rpc } from "../lib/api"
 import { toApiError } from "../lib/apiError"
 import type { ListScreen, useListColumns } from "../lib/useListColumns"
+import { m } from "../paraglide/messages.js"
 
 /** Filter values under the screen's own names; an unset filter is left out. */
 export type ViewFilters = Record<string, string | undefined>
@@ -84,15 +85,15 @@ export function ListViews<TData extends DataTableRowData>({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button type="button" size="small" variant="secondary">
-          View
+          {m.view()}
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="flex w-72 flex-col gap-3 p-3">
         {failed ? <Alert variant="error">{toApiError(failed).message}</Alert> : null}
         <Text size="small" weight="plus">
-          Saved views
+          {m.saved_views()}
         </Text>
-        {views.data?.items.length === 0 ? <Hint>None yet.</Hint> : null}
+        {views.data?.items.length === 0 ? <Hint>{m.none_yet()}</Hint> : null}
         {views.data?.items.map((view) => (
           <div key={view.id} className="flex items-center justify-between gap-2">
             <Button
@@ -112,32 +113,32 @@ export function ListViews<TData extends DataTableRowData>({
               type="button"
               size="small"
               variant="transparent"
-              aria-label={`Delete view ${view.name}`}
+              aria-label={m.delete_view({ name: view.name })}
               disabled={remove.isPending}
               onClick={() => remove.mutate(view.id)}
             >
-              Delete
+              {m.delete()}
             </Button>
           </div>
         ))}
         <form className="flex items-end gap-2" onSubmit={submit}>
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <Label htmlFor="view-name">Save the filters as they are now</Label>
+            <Label htmlFor="view-name">{m.save_the_filters_as_they_are_now()}</Label>
             <Input
               id="view-name"
               size="small"
               maxLength={60}
-              placeholder="Name"
+              placeholder={m.name()}
               value={name}
               onChange={(event) => setName(event.target.value)}
             />
           </div>
           <Button type="submit" size="small" isLoading={create.isPending} disabled={!name.trim()}>
-            Save
+            {m.save()}
           </Button>
         </form>
         <Text size="small" weight="plus">
-          Columns
+          {m.columns()}
         </Text>
         {choices.map(({ id, label }) => (
           <div key={id} className="flex items-center gap-2">

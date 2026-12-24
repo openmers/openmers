@@ -16,6 +16,7 @@ import { useMutation } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import { CarrierNames } from "./CarrierNames"
 
 export type Parcel = { id: string; carrier: string | null; trackingNumber: string | null }
@@ -42,7 +43,7 @@ export function TrackingDialog({
         trackingUrl: trackingUrl.trim() || undefined,
       }),
     onSuccess: () => {
-      toast.success("Tracking saved")
+      toast.success(m.tracking_saved())
       onSaved()
     },
     onError: (error) => toast.error(toApiError(error).message),
@@ -52,12 +53,12 @@ export function TrackingDialog({
     <FocusModal open onOpenChange={(open) => (open ? undefined : onClose())}>
       <FocusModalContent>
         <FocusModalHeader>
-          <FocusModalTitle>Edit tracking</FocusModalTitle>
+          <FocusModalTitle>{m.edit_tracking()}</FocusModalTitle>
         </FocusModalHeader>
         <FocusModalBody>
           <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-1">
-              <Label htmlFor="edit-carrier">Carrier</Label>
+              <Label htmlFor="edit-carrier">{m.carrier()}</Label>
               <Input
                 id="edit-carrier"
                 maxLength={120}
@@ -68,7 +69,7 @@ export function TrackingDialog({
               <CarrierNames id="edit-carrier-names" />
             </div>
             <div className="flex flex-col gap-1">
-              <Label htmlFor="edit-tracking">Tracking number</Label>
+              <Label htmlFor="edit-tracking">{m.tracking_number()}</Label>
               <Input
                 id="edit-tracking"
                 maxLength={120}
@@ -77,7 +78,7 @@ export function TrackingDialog({
               />
             </div>
             <div className="flex flex-col gap-1">
-              <Label htmlFor="edit-tracking-url">Tracking link</Label>
+              <Label htmlFor="edit-tracking-url">{m.tracking_link()}</Label>
               <Input
                 id="edit-tracking-url"
                 type="url"
@@ -86,21 +87,18 @@ export function TrackingDialog({
                 value={trackingUrl}
                 onChange={(event) => setPage(event.target.value)}
               />
-              <Hint id="edit-tracking-hint">
-                Only for a carrier that is not in the list. The customer's order page changes at
-                once; to tell them, send the shipping e-mail again from the order's history.
-              </Hint>
+              <Hint id="edit-tracking-hint">{m.only_for_a_carrier_that_is_not_in()}</Hint>
             </div>
           </div>
         </FocusModalBody>
         <FocusModalFooter>
           <FocusModalClose asChild>
             <Button type="button" variant="secondary" disabled={save.isPending}>
-              Cancel
+              {m.cancel()}
             </Button>
           </FocusModalClose>
           <Button type="button" isLoading={save.isPending} onClick={() => save.mutate()}>
-            Save
+            {m.save()}
           </Button>
         </FocusModalFooter>
       </FocusModalContent>

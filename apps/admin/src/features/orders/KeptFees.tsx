@@ -1,4 +1,5 @@
 import { Money, Text } from "@openmers/ui"
+import { m } from "../../paraglide/messages.js"
 
 /** What the shop's return rules keep from this refund; nothing when the full price goes back. */
 export function KeptFees({
@@ -11,8 +12,10 @@ export function KeptFees({
   if (percent === 0 && fee === 0) return null
   return (
     <Text size="small">
-      Kept from the refund: {percent > 0 ? `${percent}% of the price` : null}
-      {percent > 0 && fee > 0 ? " and " : null}
+      {m.kept_from_the_refund({
+        detail: percent > 0 ? m.of_the_price({ percent }) : "",
+        detail2: percent > 0 && fee > 0 ? m.and() : "",
+      })}
       {fee > 0 ? <Money amount={fee} currency={currency} /> : null}
     </Text>
   )

@@ -1,5 +1,7 @@
 import { Badge, Button, cn, Text } from "@openmers/ui"
 import type { ReactNode } from "react"
+import { statusLabel } from "../../lib/statusLabel"
+import { m } from "../../paraglide/messages.js"
 
 // Building blocks of the chat transcript; the agent loop will feed them once it exists.
 
@@ -29,7 +31,7 @@ function Collapsible({ summary, children }: { summary: ReactNode; children: Reac
 
 /** The model's reasoning summary, collapsed by default. */
 export function ReasoningCard({ children }: { children: ReactNode }) {
-  return <Collapsible summary="Reasoning">{children}</Collapsible>
+  return <Collapsible summary={m.reasoning()}>{children}</Collapsible>
 }
 
 type ToolStatus = "running" | "done" | "failed"
@@ -52,7 +54,7 @@ export function ToolCallCard({
       summary={
         <>
           <span className="font-mono">{name}</span>
-          <Badge color={statusColor[status]}>{status}</Badge>
+          <Badge color={statusColor[status]}>{statusLabel(status)}</Badge>
         </>
       }
     >
@@ -103,7 +105,7 @@ export function ElementChip({
   return (
     <div className="flex items-center justify-between gap-2 border-t px-3 py-2">
       <div className="flex min-w-0 items-center gap-2">
-        <Badge color="blue">Element</Badge>
+        <Badge color="blue">{m.element()}</Badge>
         <Text size="small" className="truncate">
           {element.selector}
           {element.text ? ` — ${element.text}` : ""}
@@ -113,10 +115,10 @@ export function ElementChip({
         type="button"
         size="small"
         variant="transparent"
-        aria-label="Remove selected element"
+        aria-label={m.remove_selected_element()}
         onClick={onDismiss}
       >
-        Dismiss
+        {m.dismiss()}
       </Button>
     </div>
   )

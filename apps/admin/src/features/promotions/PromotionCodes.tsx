@@ -15,6 +15,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { downloadCsv } from "../../lib/downloadCsv"
 import { formatDate } from "../../lib/format"
+import { m } from "../../paraglide/messages.js"
 import { DeleteUnusedCodes } from "./DeleteUnusedCodes"
 
 const MAX = 1000
@@ -47,7 +48,7 @@ export function PromotionCodes({ publicId, canSave }: { publicId: string; canSav
         prefix: prefix.trim() || undefined,
       }),
     onSuccess: ({ codes }) => {
-      toast.success(`${codes.length} codes created`)
+      toast.success(m.codes_created({ count: codes.length }))
       void queryClient.invalidateQueries({ queryKey: rpc.admin.promotions.key() })
     },
     onError: (error) => toast.error(toApiError(error).message),
@@ -55,7 +56,7 @@ export function PromotionCodes({ publicId, canSave }: { publicId: string; canSav
   const download = useMutation({
     mutationFn: async () =>
       downloadCsv(
-        [["Code", "Used on", "Order"], ...(await allCodes(publicId))],
+        [[m.code(), m.used_on(), m.order()], ...(await allCodes(publicId))],
         `codes-${publicId}.csv`,
       ),
     onError: (error) => toast.error(toApiError(error).message),
@@ -65,7 +66,7 @@ export function PromotionCodes({ publicId, canSave }: { publicId: string; canSav
   return (
     <Container className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Heading level="h2">One-time codes</Heading>
+        <Heading level="h2">{m.one_time_codes()}</Heading>
         {query.data?.total ? (
           <div className="flex gap-2">
             {canSave && query.data.total > query.data.used ? (
@@ -78,7 +79,7 @@ export function PromotionCodes({ publicId, canSave }: { publicId: string; canSav
               isLoading={download.isPending}
               onClick={() => download.mutate()}
             >
-              Download codes
+              {m.download_codes()}
             </Button>
           </div>
         ) : null}
@@ -88,14 +89,14 @@ export function PromotionCodes({ publicId, canSave }: { publicId: string; canSav
       {query.data ? (
         <Text size="small" className="text-muted-foreground">
           {query.data.total
-            ? `${query.data.used} of ${query.data.total} used`
-            : "Give each customer a code of their own that works for one order. With these, the promotion no longer applies by itself."}
+            ? m.of_used({ used: query.data.used, total: query.data.total })
+            : m.give_each_customer_a_code_of_their_own()}
         </Text>
       ) : null}
       {canSave ? (
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex w-28 flex-col gap-1">
-            <Label htmlFor="codes-count">How many</Label>
+            <Label htmlFor="codes-count">{m.how_many()}</Label>
             <Input
               id="codes-count"
               type="number"
@@ -106,7 +107,7 @@ export function PromotionCodes({ publicId, canSave }: { publicId: string; canSav
             />
           </div>
           <div className="flex w-40 flex-col gap-1">
-            <Label htmlFor="codes-prefix">Starts with</Label>
+            <Label htmlFor="codes-prefix">{m.starts_with_2()}</Label>
             <Input
               id="codes-prefix"
               maxLength={20}
@@ -122,7 +123,7 @@ export function PromotionCodes({ publicId, canSave }: { publicId: string; canSav
             isLoading={create.isPending}
             onClick={() => create.mutate()}
           >
-            Create codes
+            {m.create_codes()}
           </Button>
         </div>
       ) : null}

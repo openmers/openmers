@@ -13,16 +13,17 @@ import { useQuery } from "@tanstack/react-query"
 import { MediaPicker } from "../../components/MediaPicker"
 import { rpc } from "../../lib/api"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { coverMediaOptions } from "../blog/postsForm"
 import type { CollectionFormValues } from "./collectionsForm"
 
 const SORTS: [CollectionFormValues["defaultSort"], string][] = [
-  ["default", "By hand"],
-  ["sales", "Best selling"],
-  ["newest", "Newest"],
-  ["price", "Price, low to high"],
-  ["price_desc", "Price, high to low"],
-  ["name", "Name"],
+  ["default", m.by_hand()],
+  ["sales", m.best_selling()],
+  ["newest", m.newest()],
+  ["price", m.price_low_to_high()],
+  ["price_desc", m.price_high_to_low()],
+  ["name", m.name()],
 ]
 
 /** Image and product order of the collection's storefront page. */
@@ -46,25 +47,25 @@ export function CollectionLook({
   const stored = values.imageMediaId && imageUrl
   return (
     <Container className="flex flex-col gap-3">
-      <Heading level="h2">Storefront page</Heading>
+      <Heading level="h2">{m.storefront_page()}</Heading>
       <fieldset className="flex flex-col gap-3" disabled={!canSave}>
         {can("media:read") ? (
           <MediaPicker
             id="collectionImage"
-            label="Image"
+            label={m.image()}
             value={values.imageMediaId}
             options={coverMediaOptions(
               media.data?.items ?? [],
               stored ? { publicId: values.imageMediaId, url: imageUrl } : null,
             )}
-            noneLabel="No image"
-            hint="Shown on the collection page and when its link is shared."
+            noneLabel={m.no_image()}
+            hint={m.shown_on_the_collection_page_and_when_its()}
             canUpload={can("media:write")}
             onChange={(imageMediaId) => onChange({ ...values, imageMediaId })}
           />
         ) : null}
         <div className="flex flex-col gap-1">
-          <Label htmlFor="collectionSort">Product order</Label>
+          <Label htmlFor="collectionSort">{m.product_order()}</Label>
           <Select
             value={values.defaultSort}
             onValueChange={(next) => {
@@ -83,7 +84,7 @@ export function CollectionLook({
               ))}
             </SelectContent>
           </Select>
-          <Hint>Visitors can still choose another order.</Hint>
+          <Hint>{m.visitors_can_still_choose_another_order()}</Hint>
         </div>
       </fieldset>
     </Container>

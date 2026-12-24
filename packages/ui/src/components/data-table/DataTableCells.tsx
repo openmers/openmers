@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUp } from "lucide-react"
 import { useState } from "react"
+import { m } from "../../paraglide/messages.js"
 import { cn } from "../../utils/cn"
 import { Checkbox } from "../checkbox/Checkbox"
 import { Tooltip } from "../tooltip/Tooltip"
@@ -34,7 +35,7 @@ export function DataTableSortingIcon({
 export function DataTableSelectCell({ row }: { row: DataTableRowType }) {
   return (
     <Checkbox
-      aria-label="Select row"
+      aria-label={m.select_row()}
       checked={row.getIsSelected()}
       disabled={!row.getCanSelect()}
       onCheckedChange={(checked) => row.toggleSelected(checked)}
@@ -45,7 +46,7 @@ export function DataTableSelectCell({ row }: { row: DataTableRowType }) {
 export function DataTableSelectHeader({ ctx }: { ctx: DataTableHeaderContext<DataTableRowData> }) {
   return (
     <Checkbox
-      aria-label="Select all rows"
+      aria-label={m.select_all_rows()}
       checked={ctx.table.getIsAllPageRowsSelected()}
       indeterminate={ctx.table.getIsSomePageRowsSelected()}
       disabled={!ctx.table.getRowModel().rows.some((row) => row.getCanSelect())}

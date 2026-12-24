@@ -1,3 +1,4 @@
+import { m } from "../paraglide/messages.js"
 import { rpc } from "./api"
 
 /**
@@ -24,9 +25,10 @@ export async function uploadMedia(file: File, bucket: "public" | "private"): Pro
     headers: ticket.headers,
     body: file,
   })
-  if (!put.ok) throw new Error("Upload failed")
+  if (!put.ok) throw new Error(m.upload_failed())
   const confirmed = await rpc.admin.media.confirm({ id: ticket.id })
-  if (confirmed.status !== "ready") throw new Error(`File rejected (${confirmed.reason ?? "type"})`)
+  if (confirmed.status !== "ready")
+    throw new Error(m.file_rejected({ reason: confirmed.reason ?? "type" }))
   return ticket.id
 }
 
@@ -34,6 +36,6 @@ export async function uploadMedia(file: File, bucket: "public" | "private"): Pro
 export async function resolveImageUrl(mediaId: string): Promise<string> {
   const page = await rpc.admin.media.list({ limit: 50, mime: "image/" })
   const item = page.items.find((entry) => entry.id === mediaId)
-  if (!item?.image?.url) throw new Error("Uploaded image is not available.")
+  if (!item?.image?.url) throw new Error(m.uploaded_image_is_not_available())
   return item.image.url
 }

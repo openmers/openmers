@@ -60,7 +60,7 @@ function DropdownMenuItem({
       data-inset={inset}
       data-variant={variant}
       className={cn(
-        "group/dropdown-menu-item squircle relative flex min-h-7 cursor-default items-center gap-2 rounded-(--radius-item) px-2 py-1 text-sm outline-hidden select-none focus:bg-accent data-disabled:pointer-events-none data-disabled:text-disabled-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground data-inset:pl-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-critical-surface dark:data-[variant=destructive]:text-critical-foreground data-[variant=destructive]:*:[svg]:text-current",
+        "group/dropdown-menu-item squircle relative flex min-h-7 cursor-default items-center gap-2 rounded-(--radius-item) px-2 py-1 text-sm outline-hidden select-none focus:bg-accent data-disabled:pointer-events-none data-disabled:text-disabled-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground data-inset:ps-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-critical-surface dark:data-[variant=destructive]:text-critical-foreground data-[variant=destructive]:*:[svg]:text-current",
         className,
       )}
       {...props}
@@ -82,14 +82,14 @@ function DropdownMenuCheckboxItem({
       data-slot="dropdown-menu-checkbox-item"
       data-inset={inset}
       className={cn(
-        "squircle relative flex min-h-7 cursor-default items-center gap-2 rounded-(--radius-item) px-2 py-1 text-sm outline-hidden select-none focus:bg-accent data-disabled:pointer-events-none data-disabled:text-disabled-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground pr-3 pl-8 data-[state=checked]:font-medium",
+        "squircle relative flex min-h-7 cursor-default items-center gap-2 rounded-(--radius-item) px-2 py-1 text-sm outline-hidden select-none focus:bg-accent data-disabled:pointer-events-none data-disabled:text-disabled-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground pe-3 ps-8 data-[state=checked]:font-medium",
         className,
       )}
       checked={checked}
       {...props}
     >
       <span
-        className="pointer-events-none absolute left-2 flex size-4 items-center justify-center"
+        className="pointer-events-none absolute start-2 flex size-4 items-center justify-center"
         data-slot="dropdown-menu-checkbox-item-indicator"
       >
         <DropdownMenuPrimitive.ItemIndicator>
@@ -120,13 +120,13 @@ function DropdownMenuRadioItem({
       data-slot="dropdown-menu-radio-item"
       data-inset={inset}
       className={cn(
-        "squircle relative flex min-h-7 cursor-default items-center gap-2 rounded-(--radius-item) px-2 py-1 text-sm outline-hidden select-none focus:bg-accent data-disabled:pointer-events-none data-disabled:text-disabled-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground pr-3 pl-8 data-[state=checked]:font-medium",
+        "squircle relative flex min-h-7 cursor-default items-center gap-2 rounded-(--radius-item) px-2 py-1 text-sm outline-hidden select-none focus:bg-accent data-disabled:pointer-events-none data-disabled:text-disabled-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground pe-3 ps-8 data-[state=checked]:font-medium",
         className,
       )}
       {...props}
     >
       <span
-        className="pointer-events-none absolute left-2 flex size-4 items-center justify-center"
+        className="pointer-events-none absolute start-2 flex size-4 items-center justify-center"
         data-slot="dropdown-menu-radio-item-indicator"
       >
         <DropdownMenuPrimitive.ItemIndicator>
@@ -150,7 +150,7 @@ function DropdownMenuLabel({
       data-slot="dropdown-menu-label"
       data-inset={inset}
       className={cn(
-        "px-2 pt-1.5 pb-1 text-xs font-medium text-muted-foreground data-inset:pl-8",
+        "px-2 pt-1.5 pb-1 text-xs font-medium text-muted-foreground data-inset:ps-8",
         className,
       )}
       {...props}
@@ -175,7 +175,7 @@ function DropdownMenuShortcut({ className, ...props }: React.ComponentProps<"spa
   return (
     <span
       data-slot="dropdown-menu-shortcut"
-      className={cn("ml-auto pl-4 text-xs text-muted-foreground", className)}
+      className={cn("ms-auto ps-4 text-xs text-muted-foreground", className)}
       {...props}
     />
   )

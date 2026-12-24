@@ -1,3 +1,5 @@
+import { m } from "../../paraglide/messages.js"
+import { getLocale } from "../../paraglide/runtime.js"
 import type {
   DataTableBooleanFilterProps,
   DataTableDateComparisonOperator,
@@ -7,11 +9,7 @@ import type {
 } from "./filter-types"
 
 export const DEFAULT_FORMAT_DATE_VALUE = (value: Date) =>
-  value.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })
-
-export const DEFAULT_RANGE_OPTION_LABEL = "Custom"
-export const DEFAULT_RANGE_OPTION_START_LABEL = "Starting"
-export const DEFAULT_RANGE_OPTION_END_LABEL = "Ending"
+  value.toLocaleDateString(getLocale(), { year: "numeric", month: "short", day: "numeric" })
 
 export function isEmptyFilterValue(value: unknown): boolean {
   return (
@@ -66,8 +64,8 @@ export function getFilterDisplayValue(filter: DataTableFilter | null, value: unk
   if (typeof value === "boolean") {
     const booleanFilter = filter as DataTableBooleanFilterProps | null
     displayValue = value
-      ? (booleanFilter?.trueLabel ?? "True")
-      : (booleanFilter?.falseLabel ?? "False")
+      ? (booleanFilter?.trueLabel ?? m.true())
+      : (booleanFilter?.falseLabel ?? m.false())
   }
 
   if (Array.isArray(value)) {
@@ -85,9 +83,9 @@ export function getFilterDisplayValue(filter: DataTableFilter | null, value: unk
       const format = filter.formatDateValue ?? DEFAULT_FORMAT_DATE_VALUE
 
       if (value.$gte && !value.$lte) {
-        displayValue = `${filter.rangeOptionStartLabel ?? DEFAULT_RANGE_OPTION_START_LABEL} ${format(new Date(value.$gte))}`
+        displayValue = `${filter.rangeOptionStartLabel ?? m.starting()} ${format(new Date(value.$gte))}`
       } else if (value.$lte && !value.$gte) {
-        displayValue = `${filter.rangeOptionEndLabel ?? DEFAULT_RANGE_OPTION_END_LABEL} ${format(new Date(value.$lte))}`
+        displayValue = `${filter.rangeOptionEndLabel ?? m.ending()} ${format(new Date(value.$lte))}`
       } else if (value.$gte && value.$lte) {
         displayValue = `${format(new Date(value.$gte))} - ${format(new Date(value.$lte))}`
       }

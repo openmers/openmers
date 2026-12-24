@@ -34,11 +34,13 @@ const root = createRoot(element, {
 let inShop = false
 const show = (content: React.ReactNode) =>
   root.render(
-    <div className={inShop ? undefined : "p-6"}>
-      {content}
-      <ui.Toaster />
-      <ui.PromptHost />
-    </div>,
+    <ui.UiDirection>
+      <div className={inShop ? undefined : "p-6"}>
+        {content}
+        <ui.Toaster />
+        <ui.PromptHost />
+      </div>
+    </ui.UiDirection>,
   )
 
 window.addEventListener("message", async (event: MessageEvent<ToFrame>) => {
@@ -48,6 +50,7 @@ window.addEventListener("message", async (event: MessageEvent<ToFrame>) => {
   try {
     const { look: press, props, shop: around } = event.data
     inShop = around !== undefined
+    if (typeof props?.lang === "string") ui.setUiLanguage(props.lang)
     for (const [name, value] of Object.entries(around?.vars ?? {})) {
       document.documentElement.style.setProperty(name, value)
     }

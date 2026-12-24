@@ -10,6 +10,7 @@ import {
   Skeleton,
   Text,
 } from "@openmers/ui"
+import { m } from "../../paraglide/messages.js"
 
 export type SmartGroupMember = {
   id: string
@@ -35,18 +36,18 @@ export function SmartGroupPreview({
   if (!preview) {
     return (
       <Text size="small" className="text-muted-foreground">
-        Preview the rule to see how many customers match.
+        {m.preview_the_rule_to_see_how_many_customers()}
       </Text>
     )
   }
   return (
     <div className="flex flex-col gap-2">
       <Text size="small" weight="plus">
-        {preview.count} customer{preview.count === 1 ? "" : "s"} match in this view
+        {m.customers_match_in_this_view({ count: preview.count })}
       </Text>
       {preview.sample.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
-          No matching customers visible in this view.
+          {m.no_matching_customers_visible_in_this_view()}
         </Text>
       ) : (
         <ul className="flex flex-col gap-1">
@@ -84,7 +85,7 @@ export function SmartGroupMembersModal({
     <FocusModal open={open} onOpenChange={(next) => !next && onClose()}>
       <FocusModalContent>
         <FocusModalHeader>
-          <FocusModalTitle>{title} members</FocusModalTitle>
+          <FocusModalTitle>{m.members_3({ title })}</FocusModalTitle>
         </FocusModalHeader>
         <FocusModalBody>
           <SmartGroupPreview preview={preview} loading={loading} />
@@ -92,7 +93,7 @@ export function SmartGroupMembersModal({
         <FocusModalFooter>
           <FocusModalClose asChild>
             <Button type="button" variant="secondary">
-              Close
+              {m.close()}
             </Button>
           </FocusModalClose>
         </FocusModalFooter>

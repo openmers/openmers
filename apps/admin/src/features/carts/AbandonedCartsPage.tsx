@@ -17,6 +17,7 @@ import { toApiError } from "../../lib/apiError"
 import { formatDate, formatMoney } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
 import { useCursorPages } from "../../lib/useCursorPages"
+import { m } from "../../paraglide/messages.js"
 
 const PAGE_SIZE = 20
 
@@ -35,15 +36,15 @@ type Row = {
 const column = createDataTableColumnHelper<Row>()
 const columns = [
   column.accessor("updatedAt", {
-    header: "Last activity",
+    header: m.last_activity(),
     cell: ({ row }) => formatDate(row.original.updatedAt),
   }),
   column.accessor("email", {
-    header: "E-mail",
-    cell: ({ row }) => row.original.email ?? "Guest",
+    header: m.e_mail(),
+    cell: ({ row }) => row.original.email ?? m.guest(),
   }),
   column.accessor("lines", {
-    header: "Products",
+    header: m.products(),
     cell: ({ row }) => (
       <span className="block max-w-80 whitespace-normal">
         {row.original.lines.map((line) => `${line.name} × ${line.quantity}`).join(", ")}
@@ -51,13 +52,13 @@ const columns = [
     ),
   }),
   column.accessor("total", {
-    header: "Total",
+    header: m.total(),
     cell: ({ row }) => formatMoney(row.original.total, row.original.currency),
   }),
   column.accessor("reminderSentAt", {
-    header: "Reminder",
+    header: m.reminder(),
     cell: ({ row }) =>
-      row.original.reminderSentAt === null ? "Not sent" : formatDate(row.original.reminderSentAt),
+      row.original.reminderSentAt === null ? m.not_sent() : formatDate(row.original.reminderSentAt),
   }),
 ]
 const remindColumn = column.display({
@@ -71,7 +72,7 @@ function RemindButton({ cart }: { cart: Row }) {
   const queryClient = useQueryClient()
   const remind = useMutation({
     mutationFn: () => rpc.admin.carts.remind({ cartId: cart.cartId }),
-    onSuccess: () => toast.success("Reminder sent"),
+    onSuccess: () => toast.success(m.reminder_sent()),
     onError: (error) => toast.error(toApiError(error).message),
     onSettled: () => queryClient.invalidateQueries({ queryKey: rpc.admin.carts.key() }),
   })
@@ -84,7 +85,7 @@ function RemindButton({ cart }: { cart: Row }) {
       isLoading={remind.isPending}
       onClick={() => remind.mutate()}
     >
-      Send reminder
+      {m.send_reminder()}
     </Button>
   )
 }
@@ -112,8 +113,8 @@ export function AbandonedCartsPage() {
     <DataTable instance={instance}>
       <DataTableToolbar className="gap-2">
         <div>
-          <Heading level="h2">Abandoned carts</Heading>
-          <Hint>A reminder can go to signed-in customers who allowed marketing e-mail.</Hint>
+          <Heading level="h2">{m.abandoned_carts()}</Heading>
+          <Hint>{m.a_reminder_can_go_to_signed_in_customers()}</Hint>
         </div>
       </DataTableToolbar>
       {query.error ? (
@@ -124,8 +125,8 @@ export function AbandonedCartsPage() {
         <DataTableTable
           emptyState={{
             empty: {
-              heading: "No abandoned carts",
-              description: "Carts left idle past the reminder delay appear here.",
+              heading: m.no_abandoned_carts(),
+              description: m.carts_left_idle_past_the_reminder_delay_appear(),
             },
           }}
         />

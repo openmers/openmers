@@ -1,5 +1,6 @@
 import { Button, Hint, Input, Label, Text } from "@openmers/ui"
 import { MoneyField } from "../../components/ScaledInput"
+import { m } from "../../paraglide/messages.js"
 import {
   type CalcDef,
   type CalcFieldDef,
@@ -35,12 +36,12 @@ function TierRows({
   return (
     <div className="flex flex-col gap-2">
       <Text size="small" className="text-muted-foreground">
-        Tiers are matched from the top. Leave the last upper bound empty for no upper limit.
+        {m.tiers_are_matched_from_the_top_leave_the()}
       </Text>
       {rows.map((row, index) => (
         <div key={row.id} className="flex flex-wrap items-end gap-2">
           <div className="flex w-32 flex-col gap-1">
-            <Label htmlFor={`${idPrefix}tier-${index}-upTo`}>Up to</Label>
+            <Label htmlFor={`${idPrefix}tier-${index}-upTo`}>{m.up_to_2()}</Label>
             <Input
               id={`${idPrefix}tier-${index}-upTo`}
               inputMode="numeric"
@@ -53,7 +54,7 @@ function TierRows({
           <div className="flex w-40 flex-col gap-1">
             <MoneyField
               id={`${idPrefix}tier-${index}-amount`}
-              label="Amount"
+              label={m.amount()}
               currency={currency}
               maxLength={INT_INPUT_MAX_LENGTH}
               value={row.amount}
@@ -66,10 +67,10 @@ function TierRows({
               type="button"
               size="small"
               variant="secondary"
-              aria-label={`Remove tier ${index + 1}`}
+              aria-label={m.remove_tier({ index: index + 1 })}
               onClick={() => onChange(rows.filter((_, at) => at !== index))}
             >
-              Remove
+              {m.remove_2()}
             </Button>
           )}
         </div>
@@ -82,7 +83,7 @@ function TierRows({
           className="w-fit"
           onClick={() => onChange([...rows, emptyTier()])}
         >
-          Add tier
+          {m.add_tier()}
         </Button>
       )}
     </div>

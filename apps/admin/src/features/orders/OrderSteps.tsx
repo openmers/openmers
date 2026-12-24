@@ -17,6 +17,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
 import { statusLabel } from "../../lib/statusLabel"
+import { m } from "../../paraglide/messages.js"
 
 type StepStatus = "pending" | "sending" | "sent" | "failed" | "dead"
 
@@ -30,22 +31,22 @@ const STATUS_COLOR: Record<StepStatus, "green" | "red" | "blue" | "orange" | "gr
 
 // Outbox events that can name an order; anything else shows the raw topic.
 const TOPIC_LABELS: Record<string, string> = {
-  "order.created": "Order created",
-  "order.placed": "Order placed",
-  "order.fulfilled": "Order fulfilled",
-  "order.completed": "Order completed",
-  "invoice.issue": "Issue invoice",
-  "notify.send": "Send notification",
-  "fulfillment.shipped": "Fulfillment shipped",
-  "fulfillment.delivered": "Fulfillment delivered",
-  "payment.duplicate": "Duplicate payment",
-  "refund.settled": "Refund settled",
-  "refund.failed": "Refund failed",
-  "return.requested": "Return requested",
-  "return.approved": "Return approved",
-  "return.shipment_updated": "Return details sent",
-  "return.rejected": "Return rejected",
-  "return.refund_requested": "Return refund requested",
+  "order.created": m.order_created_2(),
+  "order.placed": m.order_placed(),
+  "order.fulfilled": m.order_fulfilled(),
+  "order.completed": m.order_completed(),
+  "invoice.issue": m.issue_invoice(),
+  "notify.send": m.send_notification(),
+  "fulfillment.shipped": m.fulfillment_shipped(),
+  "fulfillment.delivered": m.fulfillment_delivered(),
+  "payment.duplicate": m.duplicate_payment(),
+  "refund.settled": m.refund_settled(),
+  "refund.failed": m.refund_failed(),
+  "return.requested": m.return_requested(),
+  "return.approved": m.return_approved(),
+  "return.shipment_updated": m.return_details_sent(),
+  "return.rejected": m.return_rejected(),
+  "return.refund_requested": m.return_refund_requested(),
 }
 
 const topicLabel = (topic: string) =>
@@ -60,20 +61,20 @@ export function OrderSteps({ orderId }: { orderId: string }) {
   const { items } = query.data
   return (
     <Container className="flex flex-col gap-3">
-      <Heading level="h3">Steps</Heading>
+      <Heading level="h3">{m.steps()}</Heading>
       {items.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
-          No outbox steps for this order yet.
+          {m.no_outbox_steps_for_this_order_yet()}
         </Text>
       ) : (
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHeaderCell>Topic</TableHeaderCell>
-              <TableHeaderCell>Status</TableHeaderCell>
-              <TableHeaderCell className="text-right">Attempts</TableHeaderCell>
-              <TableHeaderCell>Last error</TableHeaderCell>
-              <TableHeaderCell>Updated</TableHeaderCell>
+              <TableHeaderCell>{m.topic()}</TableHeaderCell>
+              <TableHeaderCell>{m.status()}</TableHeaderCell>
+              <TableHeaderCell className="text-end">{m.attempts()}</TableHeaderCell>
+              <TableHeaderCell>{m.last_error()}</TableHeaderCell>
+              <TableHeaderCell>{m.updated()}</TableHeaderCell>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -83,7 +84,7 @@ export function OrderSteps({ orderId }: { orderId: string }) {
                 <TableCell>
                   <Badge color={STATUS_COLOR[step.status]}>{statusLabel(step.status)}</Badge>
                 </TableCell>
-                <TableCell className="text-right tabular-nums">{step.attempts}</TableCell>
+                <TableCell className="text-end tabular-nums">{step.attempts}</TableCell>
                 <TableCell>
                   <Text size="small" className="text-muted-foreground">
                     {step.lastError ?? "-"}

@@ -29,6 +29,7 @@ import { toApiError } from "../../lib/apiError"
 import { formatBytes, formatDate } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
 import { uploadMedia } from "../../lib/uploadMedia"
+import { m } from "../../paraglide/messages.js"
 
 /** Mirrors the server's private upload policy; the server checks both again. */
 const ACCEPT =
@@ -62,7 +63,7 @@ export function DigitalFiles({ variantId, sku }: { variantId: string; sku: strin
     onSuccess: async () => {
       setFile(null)
       setLabel("")
-      toast.success("File attached")
+      toast.success(m.file_attached())
       await refresh()
     },
     onError: (e) => setError(toApiError(e).message),
@@ -71,17 +72,17 @@ export function DigitalFiles({ variantId, sku }: { variantId: string; sku: strin
     mutationFn: (mediaId: string) => rpc.admin.products.digital.remove({ variantId, mediaId }),
     onSuccess: async () => {
       setRemoveId(null)
-      toast.success("File removed")
+      toast.success(m.file_removed())
       await refresh()
     },
     onError: (e) => toast.error(toApiError(e).message),
   })
 
   function submit() {
-    if (!file) return setError("Choose a file")
-    if (file.size > MAX_BYTES) return setError("File must be 100 MB or smaller")
+    if (!file) return setError(m.choose_a_file())
+    if (file.size > MAX_BYTES) return setError(m.file_must_be_100_mb_or_smaller())
     if (!/^[^/\\]{1,120}$/.test(label.trim())) {
-      return setError("Name must be 1-120 characters without slashes")
+      return setError(m.name_must_be_1_120_characters_without_slashes())
     }
     setError(null)
     upload.mutate(file)
@@ -89,7 +90,7 @@ export function DigitalFiles({ variantId, sku }: { variantId: string; sku: strin
 
   return (
     <Container className="flex flex-col gap-3">
-      <Heading level="h3">Downloadable files: {sku}</Heading>
+      <Heading level="h3">{m.downloadable_files({ sku })}</Heading>
       {query.error ? (
         <Text role="alert" className="text-destructive">
           {toApiError(query.error).message}
@@ -97,16 +98,16 @@ export function DigitalFiles({ variantId, sku }: { variantId: string; sku: strin
       ) : !query.data ? (
         <Skeleton className="mx-6 h-12" />
       ) : query.data.items.length === 0 ? (
-        <Text className="text-muted-foreground">No file yet; buyers receive nothing.</Text>
+        <Text className="text-muted-foreground">{m.no_file_yet_buyers_receive_nothing()}</Text>
       ) : (
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHeaderCell>Name</TableHeaderCell>
-              <TableHeaderCell>Version</TableHeaderCell>
-              <TableHeaderCell>Type</TableHeaderCell>
-              <TableHeaderCell className="text-right">Size</TableHeaderCell>
-              <TableHeaderCell>Added</TableHeaderCell>
+              <TableHeaderCell>{m.name()}</TableHeaderCell>
+              <TableHeaderCell>{m.version()}</TableHeaderCell>
+              <TableHeaderCell>{m.type()}</TableHeaderCell>
+              <TableHeaderCell className="text-end">{m.size()}</TableHeaderCell>
+              <TableHeaderCell>{m.added_2()}</TableHeaderCell>
               <TableHeaderCell />
             </TableRow>
           </TableHeader>
@@ -116,16 +117,16 @@ export function DigitalFiles({ variantId, sku }: { variantId: string; sku: strin
                 <TableCell>{item.label ?? "-"}</TableCell>
                 <TableCell>{item.version}</TableCell>
                 <TableCell>{item.mime ?? "-"}</TableCell>
-                <TableCell className="text-right">{sizeOf(item.bytes)}</TableCell>
+                <TableCell className="text-end">{sizeOf(item.bytes)}</TableCell>
                 <TableCell>{formatDate(item.createdAt)}</TableCell>
-                <TableCell className="text-right">
+                <TableCell className="text-end">
                   {canWrite ? (
                     <Button
                       variant="secondary"
                       size="small"
                       onClick={() => setRemoveId(item.mediaId)}
                     >
-                      Remove
+                      {m.remove_2()}
                     </Button>
                   ) : null}
                 </TableCell>
@@ -137,7 +138,7 @@ export function DigitalFiles({ variantId, sku }: { variantId: string; sku: strin
       {canWrite ? (
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex flex-col gap-1">
-            <Label htmlFor={`file-${variantId}`}>File (PDF, ZIP, EPUB or image)</Label>
+            <Label htmlFor={`file-${variantId}`}>{m.file_pdf_zip_epub_or_image()}</Label>
             <Input
               id={`file-${variantId}`}
               type="file"
@@ -150,7 +151,7 @@ export function DigitalFiles({ variantId, sku }: { variantId: string; sku: strin
             />
           </div>
           <div className="flex flex-col gap-1">
-            <Label htmlFor={`label-${variantId}`}>Name shown to buyers</Label>
+            <Label htmlFor={`label-${variantId}`}>{m.name_shown_to_buyers()}</Label>
             <Input
               id={`label-${variantId}`}
               value={label}
@@ -159,7 +160,7 @@ export function DigitalFiles({ variantId, sku }: { variantId: string; sku: strin
             />
           </div>
           <Button isLoading={upload.isPending} onClick={submit}>
-            Upload and attach
+            {m.upload_and_attach()}
           </Button>
         </div>
       ) : null}
@@ -171,18 +172,18 @@ export function DigitalFiles({ variantId, sku }: { variantId: string; sku: strin
       <Prompt open={removeId !== null} onOpenChange={(open) => !open && setRemoveId(null)}>
         <PromptContent>
           <PromptHeader>
-            <PromptTitle>Remove file?</PromptTitle>
+            <PromptTitle>{m.remove_file()}</PromptTitle>
             <PromptDescription>
-              New buyers no longer receive it. Existing buyers keep their download.
+              {m.new_buyers_no_longer_receive_it_existing_buyers()}
             </PromptDescription>
           </PromptHeader>
           <PromptFooter>
-            <PromptCancel disabled={remove.isPending}>Keep</PromptCancel>
+            <PromptCancel disabled={remove.isPending}>{m.keep_2()}</PromptCancel>
             <PromptAction
               isLoading={remove.isPending}
               onClick={() => removeId && remove.mutate(removeId)}
             >
-              Remove
+              {m.remove_2()}
             </PromptAction>
           </PromptFooter>
         </PromptContent>

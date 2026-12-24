@@ -17,8 +17,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
-const IN_USE = "This variant has an open reservation or order, so its unit factor cannot change."
+const IN_USE = m.this_variant_has_an_open_reservation_or_order()
 
 /** Changes a variant's bundle factor; the server refuses while the variant has open reservations or orders. */
 export function ChangeUnitFactorDialog({ variantId, sku }: { variantId: string; sku: string }) {
@@ -28,7 +29,7 @@ export function ChangeUnitFactorDialog({ variantId, sku }: { variantId: string; 
     mutationFn: (unitFactor: number) =>
       rpc.admin.products.variants.changeUnitFactor({ variantId, unitFactor }),
     onSuccess: () => {
-      toast.success("Unit factor changed")
+      toast.success(m.unit_factor_changed())
       setOpen(false)
       void queryClient.invalidateQueries({ queryKey: rpc.admin.products.key() })
     },
@@ -49,7 +50,7 @@ export function ChangeUnitFactorDialog({ variantId, sku }: { variantId: string; 
   return (
     <>
       <Button size="small" variant="secondary" onClick={() => setOpen(true)}>
-        Change unit factor
+        {m.change_unit_factor()}
       </Button>
       <FocusModal
         open={open}
@@ -61,12 +62,11 @@ export function ChangeUnitFactorDialog({ variantId, sku }: { variantId: string; 
         <FocusModalContent>
           <form onSubmit={submit}>
             <FocusModalHeader>
-              <FocusModalTitle>Change unit factor: {sku}</FocusModalTitle>
+              <FocusModalTitle>{m.change_unit_factor_2({ sku })}</FocusModalTitle>
             </FocusModalHeader>
             <FocusModalBody className="flex flex-col gap-3">
               <FocusModalDescription>
-                Stock units one sale of this variant uses. Only possible while the variant has no
-                open reservation or order.
+                {m.stock_units_one_sale_of_this_variant_uses()}
               </FocusModalDescription>
               {error ? (
                 <Alert variant="error" role="alert">
@@ -74,18 +74,18 @@ export function ChangeUnitFactorDialog({ variantId, sku }: { variantId: string; 
                 </Alert>
               ) : null}
               <div className="flex flex-col gap-1">
-                <Label htmlFor={inputId}>Unit factor</Label>
+                <Label htmlFor={inputId}>{m.unit_factor()}</Label>
                 <Input id={inputId} name="unitFactor" type="number" min={1} step={1} required />
               </div>
             </FocusModalBody>
             <FocusModalFooter>
               <FocusModalClose asChild>
                 <Button type="button" variant="secondary" disabled={change.isPending}>
-                  Cancel
+                  {m.cancel()}
                 </Button>
               </FocusModalClose>
               <Button type="submit" isLoading={change.isPending}>
-                Change
+                {m.change()}
               </Button>
             </FocusModalFooter>
           </form>

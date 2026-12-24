@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 /** Copies the product as a draft and opens the copy. */
 export function DuplicateProductButton({ publicId }: { publicId: string }) {
@@ -11,7 +12,7 @@ export function DuplicateProductButton({ publicId }: { publicId: string }) {
   const duplicate = useMutation({
     mutationFn: () => rpc.admin.products.duplicate({ publicId }),
     onSuccess: (result) => {
-      toast.success("Draft copy created")
+      toast.success(m.draft_copy_created())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.products.key() })
       void navigate({ to: "/products/$productId", params: { productId: result.publicId } })
     },
@@ -25,7 +26,7 @@ export function DuplicateProductButton({ publicId }: { publicId: string }) {
       isLoading={duplicate.isPending}
       onClick={() => duplicate.mutate()}
     >
-      Duplicate
+      {m.duplicate()}
     </Button>
   )
 }

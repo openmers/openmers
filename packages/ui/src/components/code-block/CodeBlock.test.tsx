@@ -22,7 +22,7 @@ describe("CodeBlock", () => {
     render(<CodeBlock snippets={snippets} />)
 
     const numbers = screen.getByRole("presentation")
-    expect(numbers).toHaveClass("flex", "flex-col", "text-right")
+    expect(numbers).toHaveClass("flex", "flex-col", "text-end")
     expect(numbers.querySelectorAll("span")).toHaveLength(2)
   })
 

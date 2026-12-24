@@ -22,6 +22,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate, formatMoney } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { toMinorUnits } from "../prices/money"
 
 /** Signed major-unit text → minor units; rejects excess decimals via `toMinorUnits`. */
@@ -78,36 +79,36 @@ export function CustomerCredit({
     amountTrimmed === ""
       ? null
       : !Number.isSafeInteger(minorAmount)
-        ? "Enter a valid number, e.g. 12.50 or -5."
+        ? m.enter_a_valid_number_e_g_12_50()
         : minorAmount === 0
-          ? "Amount cannot be zero."
+          ? m.amount_cannot_be_zero()
           : null
   const valid = Number.isSafeInteger(minorAmount) && minorAmount !== 0 && reason.trim() !== ""
 
   return (
     <Container className="flex flex-col gap-3">
-      <Heading level="h3">Store credit</Heading>
+      <Heading level="h3">{m.store_credit()}</Heading>
       <Text size="small">
-        Balance: <span className="tabular-nums">{formatMoney(balance, currency)}</span>
+        {m.balance()} <span className="tabular-nums">{formatMoney(balance, currency)}</span>
       </Text>
       {entries.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
-          No store credit entries yet.
+          {m.no_store_credit_entries_yet()}
         </Text>
       ) : (
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHeaderCell>Date</TableHeaderCell>
-              <TableHeaderCell className="text-right">Amount</TableHeaderCell>
-              <TableHeaderCell>Reason</TableHeaderCell>
+              <TableHeaderCell>{m.date()}</TableHeaderCell>
+              <TableHeaderCell className="text-end">{m.amount()}</TableHeaderCell>
+              <TableHeaderCell>{m.reason()}</TableHeaderCell>
             </TableRow>
           </TableHeader>
           <TableBody>
             {entries.map((entry) => (
               <TableRow key={entry.id}>
                 <TableCell>{formatDate(entry.createdAt)}</TableCell>
-                <TableCell className="text-right tabular-nums">
+                <TableCell className="text-end tabular-nums">
                   {formatMoney(entry.amount, entry.currency)}
                 </TableCell>
                 <TableCell>{entry.reason}</TableCell>
@@ -119,12 +120,12 @@ export function CustomerCredit({
       {canWrite ? (
         <div className="flex flex-wrap items-end gap-2">
           <div className="flex flex-col gap-1">
-            <Label htmlFor="store-credit-amount">Amount (negative to deduct)</Label>
+            <Label htmlFor="store-credit-amount">{m.amount_negative_to_deduct()}</Label>
             <Input
               id="store-credit-amount"
               type="number"
               step="any"
-              placeholder="e.g. 12.50 or -5"
+              placeholder={m.e_g_12_50_or_5()}
               value={amount}
               aria-invalid={amountError ? true : undefined}
               aria-describedby={amountError ? "store-credit-amount-error" : undefined}
@@ -137,10 +138,10 @@ export function CustomerCredit({
             ) : null}
           </div>
           <div className="flex flex-col gap-1">
-            <Label htmlFor="store-credit-reason">Reason</Label>
+            <Label htmlFor="store-credit-reason">{m.reason()}</Label>
             <Input
               id="store-credit-reason"
-              placeholder="e.g. goodwill credit"
+              placeholder={m.e_g_goodwill_credit()}
               maxLength={200}
               value={reason}
               onChange={(event) => setReason(event.target.value)}
@@ -152,7 +153,7 @@ export function CustomerCredit({
             disabled={adjust.isPending || !valid}
             onClick={() => adjust.mutate()}
           >
-            Adjust
+            {m.adjust()}
           </Button>
         </div>
       ) : null}

@@ -70,7 +70,7 @@ describe("OutboxPage", () => {
 
     await user.click(screen.getByRole("tab", { name: "Pending" }))
 
-    expect(await screen.findByRole("cell", { name: "pending" })).toBeInTheDocument()
+    expect(await screen.findByRole("cell", { name: "Pending" })).toBeInTheDocument()
     expect(api.callsTo("admin.outbox.list").at(-1)?.input).toMatchObject({ status: "pending" })
     expect(screen.queryByRole("button", { name: "Requeue" })).not.toBeInTheDocument()
   })

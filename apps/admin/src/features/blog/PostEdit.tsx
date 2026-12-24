@@ -5,6 +5,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { mainTranslation, useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { sameChannels } from "../channels/channelIds"
 import { RecordFieldsCard } from "../customFields/RecordFieldsCard"
 import { usePageTitle } from "../shell/usePageTitle"
@@ -72,7 +73,7 @@ function EditForm({ post }: { post: PostDetail }) {
       return result
     },
     onSuccess: (result) => {
-      toast.success("Post saved")
+      toast.success(m.post_saved())
       setBase((current) => ({ ...current, version: result.version }))
       void queryClient.invalidateQueries({
         queryKey: rpc.admin.posts.get.key({ input: { publicId: result.publicId } }),

@@ -16,6 +16,7 @@ import { useQuery } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
+import { m } from "../../paraglide/messages.js"
 
 type Entitlement = {
   publicId: string
@@ -37,35 +38,35 @@ export function DownloadsSection({ orderId }: { orderId: string }) {
 
   return (
     <Container className="flex flex-col gap-2">
-      <Heading level="h3">Downloads</Heading>
+      <Heading level="h3">{m.downloads()}</Heading>
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHeaderCell>File</TableHeaderCell>
-            <TableHeaderCell className="text-right">Used</TableHeaderCell>
-            <TableHeaderCell className="text-right">Remaining</TableHeaderCell>
-            <TableHeaderCell>Expires</TableHeaderCell>
-            <TableHeaderCell>Status</TableHeaderCell>
+            <TableHeaderCell>{m.file()}</TableHeaderCell>
+            <TableHeaderCell className="text-end">{m.used()}</TableHeaderCell>
+            <TableHeaderCell className="text-end">{m.remaining()}</TableHeaderCell>
+            <TableHeaderCell>{m.expires()}</TableHeaderCell>
+            <TableHeaderCell>{m.status()}</TableHeaderCell>
           </TableRow>
         </TableHeader>
         <TableBody>
           {items.map((item) => (
             <TableRow key={item.publicId}>
               <TableCell>{item.label}</TableCell>
-              <TableCell className="text-right">
+              <TableCell className="text-end">
                 {item.downloads} / {item.downloadLimit}
               </TableCell>
-              <TableCell className="text-right">{item.remaining}</TableCell>
+              <TableCell className="text-end">{item.remaining}</TableCell>
               <TableCell>
                 <Text size="small">{formatDate(item.expiresAt)}</Text>
               </TableCell>
               <TableCell>
                 <Badge>
                   {item.revokedAt !== null
-                    ? "revoked"
+                    ? m.revoked_2()
                     : item.expiresAt <= Date.now()
-                      ? "expired"
-                      : "active"}
+                      ? m.expired_2()
+                      : m.active_2()}
                 </Badge>
               </TableCell>
             </TableRow>

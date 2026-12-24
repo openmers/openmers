@@ -16,6 +16,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { customerWriteMessage } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 
 /**
  * Disable / re-enable one customer account. Only `active <-> disabled`; the button label follows the
@@ -33,7 +34,7 @@ export function CustomerStateAction({ id, state }: { id: string; state: string }
     mutationFn: () =>
       disable ? rpc.admin.customers.disable({ id }) : rpc.admin.customers.enable({ id }),
     onSuccess: () => {
-      toast.success(disable ? "Customer disabled" : "Customer enabled")
+      toast.success(disable ? m.customer_disabled() : m.customer_enabled())
       void queryClient.invalidateQueries({
         queryKey: rpc.admin.customers.get.key({ input: { id } }),
       })
@@ -46,8 +47,8 @@ export function CustomerStateAction({ id, state }: { id: string; state: string }
   if (state === "anonymized") return null
   if (!can("customers:write")) return null
 
-  const label = disable ? "Disable account" : "Enable account"
-  const confirm = disable ? "Disable" : "Enable"
+  const label = disable ? m.disable_account() : m.enable_account()
+  const confirm = disable ? m.disable() : m.enable_2()
 
   return (
     <>
@@ -70,8 +71,8 @@ export function CustomerStateAction({ id, state }: { id: string; state: string }
           <FocusModalBody>
             <FocusModalDescription>
               {disable
-                ? "The customer can no longer sign in and is signed out everywhere. Orders and data are kept."
-                : "The customer can sign in and shop again."}
+                ? m.the_customer_can_no_longer_sign_in_and()
+                : m.the_customer_can_sign_in_and_shop_again()}
             </FocusModalDescription>
             {error ? (
               <Alert variant="error" className="mt-3">
@@ -82,7 +83,7 @@ export function CustomerStateAction({ id, state }: { id: string; state: string }
           <FocusModalFooter>
             <FocusModalClose asChild>
               <Button type="button" variant="secondary" disabled={mutation.isPending}>
-                Cancel
+                {m.cancel()}
               </Button>
             </FocusModalClose>
             <Button

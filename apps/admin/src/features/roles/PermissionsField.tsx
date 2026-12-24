@@ -1,4 +1,5 @@
 import { Checkbox, Text } from "@openmers/ui"
+import { m } from "../../paraglide/messages.js"
 import { groupLabel, permissionLabel } from "./permissionLabels"
 import { groupPermissions } from "./rolesForm"
 
@@ -25,7 +26,7 @@ export function PermissionsField({
   if (groups.length === 0) {
     return (
       <Text size="small" className="text-muted-foreground">
-        No permissions available.
+        {m.no_permissions_available()}
       </Text>
     )
   }

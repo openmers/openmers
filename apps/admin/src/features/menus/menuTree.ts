@@ -1,3 +1,4 @@
+import { m } from "../../paraglide/messages.js"
 import type { MenuItemInput, MenuItemNode, MenuTargetType } from "./menuTypes"
 import {
   MENU_MAX_DEPTH,
@@ -6,6 +7,7 @@ import {
   MENU_MAX_TARGET_LENGTH,
   MENU_MAX_TITLE_LENGTH,
   MENU_MAX_URL_LENGTH,
+  MENU_TARGET_LABELS,
 } from "./menuTypes"
 
 export type DraftItem = {
@@ -139,13 +141,14 @@ export function moveItem(items: readonly DraftItem[], id: string, offset: number
 
 function validateTarget(item: DraftItem): string | undefined {
   const target = item.target.trim()
-  if (target === "") return "Target is required."
+  if (target === "") return m.target_is_required()
   if (item.targetType === "url") {
-    if (target.length > MENU_MAX_URL_LENGTH) return "URL is too long."
-    if (!isAllowedUrl(target)) return "Use https://, http:// or a site-relative path."
+    if (target.length > MENU_MAX_URL_LENGTH) return m.url_is_too_long()
+    if (!isAllowedUrl(target)) return m.use_https_http_or_a_site_relative_path()
     return undefined
   }
-  if (target.length > MENU_MAX_TARGET_LENGTH) return `${item.targetType} id is too long.`
+  if (target.length > MENU_MAX_TARGET_LENGTH)
+    return m.id_is_too_long({ targetType: MENU_TARGET_LABELS[item.targetType] })
   return undefined
 }
 
@@ -156,15 +159,15 @@ function validateItems(
   counter: { count: number },
 ): void {
   if (depth > MENU_MAX_DEPTH) {
-    errors.form ??= `Menus can be at most ${MENU_MAX_DEPTH} levels deep.`
+    errors.form ??= m.menus_can_be_at_most_levels_deep({ max: MENU_MAX_DEPTH })
     return
   }
   for (const item of items) {
     counter.count += 1
     const label = item.label.trim()
     let message: string | undefined
-    if (label === "") message = "Label is required."
-    else if (label.length > MENU_MAX_LABEL_LENGTH) message = "Label is too long."
+    if (label === "") message = m.label_is_required()
+    else if (label.length > MENU_MAX_LABEL_LENGTH) message = m.label_is_too_long()
     else message = validateTarget(item)
     if (message) errors.items[item.id] ??= message
     validateItems(item.children, depth + 1, errors, counter)
@@ -175,12 +178,12 @@ function validateItems(
 export function validateDraft(title: string, items: readonly DraftItem[]): MenuErrors {
   const errors: MenuErrors = { items: {} }
   const trimmed = title.trim()
-  if (trimmed === "") errors.title = "Title is required."
-  else if (trimmed.length > MENU_MAX_TITLE_LENGTH) errors.title = "Title is too long."
+  if (trimmed === "") errors.title = m.title_is_required()
+  else if (trimmed.length > MENU_MAX_TITLE_LENGTH) errors.title = m.title_is_too_long()
   const counter = { count: 0 }
   validateItems(items, 1, errors, counter)
   if (counter.count > MENU_MAX_ITEMS) {
-    errors.form ??= `A menu can have at most ${MENU_MAX_ITEMS} items.`
+    errors.form ??= m.a_menu_can_have_at_most_items({ max: MENU_MAX_ITEMS })
   }
   return errors
 }

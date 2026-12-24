@@ -1,6 +1,7 @@
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { repeatable } from "../../lib/repeatable"
+import { m } from "../../paraglide/messages.js"
 import { splitProductCsv } from "../products/productImportChunks"
 
 export type StockImportResult = Awaited<ReturnType<typeof rpc.admin.stock.levels.importCsv>>
@@ -16,7 +17,10 @@ export async function importStock(csv: string): Promise<StockImportResult> {
     const next = await repeatable(send).catch((failure) => {
       if (result.applied === 0) throw failure
       throw new Error(
-        `Stopped after ${result.applied} rows; importing the file again is safe: ${toApiError(failure).message}`,
+        m.stopped_after_rows_importing_the_file_again_is({
+          applied: result.applied,
+          message: toApiError(failure).message,
+        }),
       )
     })
     result.total += next.total

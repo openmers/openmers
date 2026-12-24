@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 export type VariantSearchPick = {
   publicId: string
@@ -48,14 +49,14 @@ export function VariantSearchPicker({
   return (
     <div className="flex flex-col gap-2 rounded-lg border p-3">
       <Text size="small" weight="plus">
-        Add a variant
+        {m.add_a_variant()}
       </Text>
       <Input
         type="search"
         size="small"
         value={q}
-        placeholder="Search variant by name or SKU"
-        aria-label="Search variants"
+        placeholder={m.search_variant_by_name_or_sku()}
+        aria-label={m.search_variants()}
         onChange={(event) => setQ(event.currentTarget.value)}
       />
       {query.error ? (
@@ -80,7 +81,7 @@ export function VariantSearchPicker({
         </div>
       ) : null}
       {q.trim().length > 0 && !query.isPending && results.length === 0 ? (
-        <Hint>No matching variants.</Hint>
+        <Hint>{m.no_matching_variants()}</Hint>
       ) : null}
       {selected.map((pick) => (
         <Text key={pick.publicId} size="small">

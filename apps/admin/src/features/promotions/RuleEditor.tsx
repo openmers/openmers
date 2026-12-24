@@ -9,6 +9,7 @@ import {
   SelectValue,
   Text,
 } from "@openmers/ui"
+import { m } from "../../paraglide/messages.js"
 import { emptyRule, findDef, type RuleDef, type RuleForm } from "./promotionsRules"
 import { RuleFields } from "./RuleFields"
 
@@ -59,7 +60,7 @@ export function RuleEditor({
           <div key={rule.id} className="flex flex-col gap-3 rounded-lg border bg-card p-3">
             <div className="flex items-end gap-2">
               <div className="flex flex-1 flex-col gap-1">
-                <Label htmlFor={`rule-${rule.id}-code`}>{title} type</Label>
+                <Label htmlFor={`rule-${rule.id}-code`}>{m.type_2({ title })}</Label>
                 <Select
                   value={rule.code}
                   disabled={disabled}
@@ -68,7 +69,7 @@ export function RuleEditor({
                     if (nextDef) replace(index, emptyRule(nextDef))
                   }}
                 >
-                  <SelectTrigger id={`rule-${rule.id}-code`} aria-label={`${title} type`}>
+                  <SelectTrigger id={`rule-${rule.id}-code`} aria-label={m.type_2({ title })}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -85,10 +86,10 @@ export function RuleEditor({
                   type="button"
                   size="small"
                   variant="secondary"
-                  aria-label={`Remove ${def.label} rule`}
+                  aria-label={m.remove_rule({ label: def.label })}
                   onClick={() => onChange(rules.filter((_, at) => at !== index))}
                 >
-                  Remove
+                  {m.remove_2()}
                 </Button>
               )}
             </div>

@@ -1,4 +1,5 @@
 import { Checkbox, Hint, Text } from "@openmers/ui"
+import { m } from "../../paraglide/messages.js"
 import type { FacetValueRef } from "../facets/facetsForm"
 import type { FacetGroup, FacetValueOption } from "./facetValueOptions"
 
@@ -35,7 +36,7 @@ export function FacetValuesField({
   groups,
   value,
   disabled,
-  hint = "Values attached at the product level.",
+  hint = m.values_attached_at_the_product_level(),
   onChange,
 }: {
   groups: FacetGroup[]
@@ -61,13 +62,13 @@ export function FacetValuesField({
 
   return (
     <fieldset className="flex flex-col gap-3" disabled={disabled}>
-      <legend className="text-sm font-medium text-foreground">Facet values</legend>
+      <legend className="text-sm font-medium text-foreground">{m.facet_values()}</legend>
       <Text size="small" className="text-muted-foreground">
         {hint}
       </Text>
       {display.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
-          No facet values are offered in this channel.
+          {m.no_facet_values_are_offered_in_this_channel()}
         </Text>
       ) : null}
       {display.map((group) => (
@@ -87,7 +88,7 @@ export function FacetValuesField({
                   onCheckedChange={(checked) => toggle(option, checked)}
                 />
                 <Text size="small">{option.name}</Text>
-                {option.offered === false ? <Hint>Not offered in this channel</Hint> : null}
+                {option.offered === false ? <Hint>{m.not_offered_in_this_channel()}</Hint> : null}
               </div>
             ))}
           </div>

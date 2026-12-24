@@ -18,6 +18,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { ContentTypeDialog } from "./ContentTypeDialog"
 
 /** Content the shop makes up itself, such as size charts or designers. */
@@ -29,15 +30,14 @@ export function ContentTypesPage() {
     <Container className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <Heading level="h2">Content types</Heading>
+          <Heading level="h2">{m.content_types()}</Heading>
           <Text size="small" className="text-muted-foreground">
-            Content you write once and show in many places, such as size charts. A custom field that
-            points at an entry shows it in the shop.
+            {m.content_you_write_once_and_show_in_many()}
           </Text>
         </div>
         {canWrite ? (
           <Button size="small" variant="secondary" onClick={() => setOpen(true)}>
-            New content type
+            {m.new_content_type()}
           </Button>
         ) : null}
       </div>
@@ -49,15 +49,15 @@ export function ContentTypesPage() {
         <Skeleton className="mx-6 h-24" />
       ) : query.data.items.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
-          No content types yet.
+          {m.no_content_types_yet()}
         </Text>
       ) : (
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHeaderCell>Name</TableHeaderCell>
-              <TableHeaderCell>Handle</TableHeaderCell>
-              <TableHeaderCell>Entries</TableHeaderCell>
+              <TableHeaderCell>{m.name()}</TableHeaderCell>
+              <TableHeaderCell>{m.handle()}</TableHeaderCell>
+              <TableHeaderCell>{m.entries()}</TableHeaderCell>
             </TableRow>
           </TableHeader>
           <TableBody>

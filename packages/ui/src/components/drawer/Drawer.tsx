@@ -1,5 +1,6 @@
 import { X } from "lucide-react"
 import type { ComponentProps, ReactNode } from "react"
+import { m } from "../../paraglide/messages.js"
 import { SheetClose, SheetContent, SheetDescription, SheetFooter, SheetTitle } from "../../ui/sheet"
 import { cn } from "../../utils/cn"
 import { IconButton } from "../icon-button"
@@ -31,10 +32,10 @@ export function DrawerHeader({
   children?: ReactNode
 }) {
   return (
-    <div className="flex items-start justify-between gap-4 p-4 pb-0 pl-5">
+    <div className="flex items-start justify-between gap-4 p-4 pb-0 ps-5">
       <div className={cn("flex min-w-0 flex-col gap-1 pt-1", className)}>{children}</div>
       <SheetClose asChild>
-        <IconButton type="button" aria-label="Close">
+        <IconButton type="button" aria-label={m.close()}>
           <X />
         </IconButton>
       </SheetClose>

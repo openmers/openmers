@@ -12,6 +12,7 @@ import {
 import type { ReactNode } from "react"
 import { MoneyField } from "../../components/ScaledInput"
 import { formatMoney } from "../../lib/format"
+import { m } from "../../paraglide/messages.js"
 import { CompanyPriceListSelect } from "./CompanyPriceListSelect"
 import {
   type CompanyFormValues,
@@ -44,7 +45,7 @@ export function CompanyFields({
   return (
     <Container className="grid max-w-3xl grid-cols-2 gap-4">
       <div className="col-span-2 flex flex-col gap-1">
-        <Label htmlFor="company-name">Name</Label>
+        <Label htmlFor="company-name">{m.name()}</Label>
         <Input
           id="company-name"
           maxLength={200}
@@ -56,7 +57,7 @@ export function CompanyFields({
         {errors.name ? <FieldError id="company-name-error">{errors.name}</FieldError> : null}
       </div>
       <div className="flex flex-col gap-1">
-        <Label htmlFor="company-tax-id">Tax id</Label>
+        <Label htmlFor="company-tax-id">{m.tax_id()}</Label>
         <Input
           id="company-tax-id"
           maxLength={32}
@@ -68,13 +69,13 @@ export function CompanyFields({
         {errors.taxId ? <FieldError id="company-tax-id-error">{errors.taxId}</FieldError> : null}
       </div>
       <div className="flex flex-col gap-1">
-        <Label htmlFor="company-tax-type">Tax id type</Label>
+        <Label htmlFor="company-tax-type">{m.tax_id_type()}</Label>
         <Input
           id="company-tax-type"
           maxLength={16}
           value={values.taxIdType}
           disabled={!canSave}
-          placeholder="e.g. VKN"
+          placeholder={m.e_g_vkn()}
           aria-describedby={errors.taxIdType ? "company-tax-id-type-error" : undefined}
           onChange={(event) => update("taxIdType", event.currentTarget.value)}
         />
@@ -83,7 +84,7 @@ export function CompanyFields({
         ) : null}
       </div>
       <div className="flex flex-col gap-1">
-        <Label htmlFor="company-payment-terms">Payment terms (days)</Label>
+        <Label htmlFor="company-payment-terms">{m.payment_terms_days()}</Label>
         <Input
           id="company-payment-terms"
           type="number"
@@ -101,7 +102,7 @@ export function CompanyFields({
       <div className="flex flex-col gap-1">
         <MoneyField
           id="company-credit-limit"
-          label="Credit limit"
+          label={m.credit_limit()}
           currency={currency}
           value={values.creditLimit}
           disabled={!canSave || currency === undefined}
@@ -109,14 +110,18 @@ export function CompanyFields({
         />
         {errors.creditLimit ? <FieldError>{errors.creditLimit}</FieldError> : null}
         <Hint>
-          {owed.length > 0
-            ? `Owes now: ${owed.map((debt) => formatMoney(debt.amount, debt.currency)).join(", ")}. `
-            : ""}
-          The most it may owe on orders paid later; empty means no limit.
+          {m.the_most_it_may_owe_on_orders_paid({
+            detail:
+              owed.length > 0
+                ? m.owes_now({
+                    owed: owed.map((debt) => formatMoney(debt.amount, debt.currency)).join(", "),
+                  })
+                : "",
+          })}
         </Hint>
       </div>
       <div className="flex flex-col gap-1">
-        <Label htmlFor="company-price-list">Price list</Label>
+        <Label htmlFor="company-price-list">{m.price_list()}</Label>
         <CompanyPriceListSelect
           id="company-price-list"
           value={values.priceListId}
@@ -125,13 +130,13 @@ export function CompanyFields({
         />
       </div>
       <div className="flex flex-col gap-1">
-        <Label htmlFor="company-status">Status</Label>
+        <Label htmlFor="company-status">{m.status()}</Label>
         <Select
           value={values.status}
           disabled={!canSave}
           onValueChange={(value) => update("status", value as CompanyStatus)}
         >
-          <SelectTrigger id="company-status" aria-label="Status">
+          <SelectTrigger id="company-status" aria-label={m.status()}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

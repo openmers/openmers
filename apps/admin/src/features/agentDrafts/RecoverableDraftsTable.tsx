@@ -18,6 +18,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 
 type RecoverableKind = "product" | "page" | "post" | "collection" | "variant"
 type RecoverableDraft = {
@@ -32,13 +33,13 @@ type RecoverableDraft = {
 type RecoverResult = { kind: string; publicId: string; ok: boolean; error?: string }
 
 const KIND_LABEL: Record<string, string> = {
-  product: "Product",
-  promotion: "Promotion",
-  paymentMethod: "Payment method",
-  page: "Page",
-  post: "Post",
-  collection: "Collection",
-  variant: "Variant",
+  product: m.product(),
+  promotion: m.promotion(),
+  paymentMethod: m.payment_method(),
+  page: m.page(),
+  post: m.post(),
+  collection: m.collection(),
+  variant: m.variant(),
 }
 
 const RECOVER_PERMISSION: Record<RecoverableKind, string> = {
@@ -58,10 +59,10 @@ export function RecoverableDraftsTable() {
     mutationFn: (item: { kind: RecoverableKind; publicId: string }) =>
       rpc.admin.agent.drafts.recover({ kind: item.kind, publicId: item.publicId }),
     onSuccess: (result: RecoverResult) => {
-      if (result.ok) toast.success(`${KIND_LABEL[result.kind]} recovered`)
+      if (result.ok) toast.success(m.recovered({ label: KIND_LABEL[result.kind] ?? result.kind }))
       else
         toast.error(
-          `${KIND_LABEL[result.kind]} ${result.publicId}: ${result.error ?? "could not recover"}`,
+          `${KIND_LABEL[result.kind]} ${result.publicId}: ${result.error ?? m.could_not_recover()}`,
         )
       void queryClient.invalidateQueries({
         queryKey: rpc.admin.agent.drafts.recoverable.key(),
@@ -78,26 +79,24 @@ export function RecoverableDraftsTable() {
   return (
     <>
       <div className="flex flex-col gap-1">
-        <Heading level="h3">Recently undone (7 days)</Heading>
+        <Heading level="h3">{m.recently_undone_7_days()}</Heading>
         <Text size="small" className="text-muted-foreground">
-          Drafts removed by a checkpoint undo that still exist as soft-deleted records. Recovering
-          clears the deletion; promotions and payment methods are hard-deleted and cannot be
-          recovered.
+          {m.drafts_removed_by_a_checkpoint_undo_that_still()}
         </Text>
       </div>
       {items.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
-          No undone drafts in the last 7 days.
+          {m.no_undone_drafts_in_the_last_7_days()}
         </Text>
       ) : (
         <div className="overflow-x-auto squircle rounded-(--radius-card) bg-card shadow-(--elevation-card)">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHeaderCell>Kind</TableHeaderCell>
-                <TableHeaderCell>Name</TableHeaderCell>
-                <TableHeaderCell>Session</TableHeaderCell>
-                <TableHeaderCell>Undone</TableHeaderCell>
+                <TableHeaderCell>{m.kind()}</TableHeaderCell>
+                <TableHeaderCell>{m.name()}</TableHeaderCell>
+                <TableHeaderCell>{m.session()}</TableHeaderCell>
+                <TableHeaderCell>{m.undone()}</TableHeaderCell>
                 <TableHeaderCell />
               </TableRow>
             </TableHeader>
@@ -126,7 +125,7 @@ export function RecoverableDraftsTable() {
                       disabled={!can(RECOVER_PERMISSION[item.kind])}
                       onClick={() => recover.mutate(item)}
                     >
-                      Recover
+                      {m.recover()}
                     </Button>
                   </TableCell>
                 </TableRow>

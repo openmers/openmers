@@ -10,6 +10,7 @@ import {
   SelectValue,
   StatusBadge,
 } from "@openmers/ui"
+import { m } from "../../paraglide/messages.js"
 import { MenuRecordPicker } from "./MenuRecordPicker"
 import {
   type DraftItem,
@@ -41,14 +42,14 @@ type Props = {
 /** Whether an item error belongs to the given field (validation emits one message per item). */
 function fieldInvalid(message: string | undefined, field: "label" | "target"): true | undefined {
   if (message === undefined) return undefined
-  const isLabel = message.startsWith("Label")
+  const isLabel = [m.label_is_required(), m.label_is_too_long()].some((text) => text === message)
   return (field === "label" ? isLabel : !isLabel) ? true : undefined
 }
 
 /** Nested, ordered menu items with add/remove/move controls (no drag and drop). */
 export function MenuItemsEditor({ items, errors, canSave, depth = 1, onChange }: Props) {
   if (items.length === 0) {
-    return <Hint>No items yet.</Hint>
+    return <Hint>{m.no_items_yet()}</Hint>
   }
 
   return (
@@ -58,7 +59,7 @@ export function MenuItemsEditor({ items, errors, canSave, depth = 1, onChange }:
           <div className="flex flex-col gap-2">
             <div className="grid gap-2 md:grid-cols-3">
               <div className="flex flex-col gap-1">
-                <Label htmlFor={`label-${item.id}`}>Label</Label>
+                <Label htmlFor={`label-${item.id}`}>{m.label()}</Label>
                 <Input
                   id={`label-${item.id}`}
                   maxLength={MENU_MAX_LABEL_LENGTH}
@@ -71,7 +72,7 @@ export function MenuItemsEditor({ items, errors, canSave, depth = 1, onChange }:
                 />
               </div>
               <div className="flex flex-col gap-1">
-                <Label htmlFor={`type-${item.id}`}>Target type</Label>
+                <Label htmlFor={`type-${item.id}`}>{m.target_type()}</Label>
                 <Select
                   value={item.targetType}
                   disabled={!canSave}
@@ -97,14 +98,14 @@ export function MenuItemsEditor({ items, errors, canSave, depth = 1, onChange }:
                 </Select>
               </div>
               <div className="flex flex-col gap-1">
-                <Label htmlFor={`target-${item.id}`}>Target</Label>
+                <Label htmlFor={`target-${item.id}`}>{m.target()}</Label>
                 {item.targetType === "url" ? (
                   <Input
                     id={`target-${item.id}`}
                     maxLength={MENU_MAX_URL_LENGTH}
                     value={item.target}
                     disabled={!canSave}
-                    placeholder="https://example.com or /path"
+                    placeholder={m.https_example_com_or_path()}
                     aria-invalid={fieldInvalid(errors.items[item.id], "target")}
                     onChange={(event) =>
                       onChange(updateItem(items, item.id, { target: event.target.value }))
@@ -132,7 +133,7 @@ export function MenuItemsEditor({ items, errors, canSave, depth = 1, onChange }:
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              {item.broken ? <StatusBadge color="red">Broken target</StatusBadge> : null}
+              {item.broken ? <StatusBadge color="red">{m.broken_target()}</StatusBadge> : null}
               {errors.items[item.id] ? <Hint variant="error">{errors.items[item.id]}</Hint> : null}
             </div>
 
@@ -145,7 +146,7 @@ export function MenuItemsEditor({ items, errors, canSave, depth = 1, onChange }:
                   disabled={depth >= MENU_MAX_DEPTH}
                   onClick={() => onChange(insertChild(items, item.id, newDraftItem()))}
                 >
-                  Add child
+                  {m.add_child()}
                 </Button>
                 <Button
                   type="button"
@@ -153,7 +154,7 @@ export function MenuItemsEditor({ items, errors, canSave, depth = 1, onChange }:
                   variant="secondary"
                   onClick={() => onChange(insertSibling(items, item.id, newDraftItem()))}
                 >
-                  Add sibling
+                  {m.add_sibling()}
                 </Button>
                 <Button
                   type="button"
@@ -162,7 +163,7 @@ export function MenuItemsEditor({ items, errors, canSave, depth = 1, onChange }:
                   disabled={index === 0}
                   onClick={() => onChange(moveItem(items, item.id, -1))}
                 >
-                  Move up
+                  {m.move_up_2()}
                 </Button>
                 <Button
                   type="button"
@@ -171,7 +172,7 @@ export function MenuItemsEditor({ items, errors, canSave, depth = 1, onChange }:
                   disabled={index === items.length - 1}
                   onClick={() => onChange(moveItem(items, item.id, 1))}
                 >
-                  Move down
+                  {m.move_down_2()}
                 </Button>
                 <Button
                   type="button"
@@ -179,14 +180,14 @@ export function MenuItemsEditor({ items, errors, canSave, depth = 1, onChange }:
                   variant="danger"
                   onClick={() => onChange(removeItem(items, item.id))}
                 >
-                  Remove
+                  {m.remove_2()}
                 </Button>
               </div>
             ) : null}
           </div>
 
           {item.children.length > 0 ? (
-            <div className="mt-3 border-l border-border pl-3">
+            <div className="mt-3 border-s border-border ps-3">
               <MenuItemsEditor
                 items={item.children}
                 errors={errors}

@@ -59,6 +59,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
             context.locals.lang = lang
             context.locals.defaultLang = info?.defaultLang ?? lang
             context.locals.t = t
+            const own = info?.texts?.[lang]
+            context.locals.own = (text) => own?.[text] ?? text
             return requestTimezone.run(info?.timezone ?? "UTC", () =>
               requestLocale.run(localeOf(lang), async () => {
                 const closed = await closedAnswer(context, info, () => next(CLOSED_PATH))

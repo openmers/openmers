@@ -1,5 +1,6 @@
 import { Hint, Input, Label } from "@openmers/ui"
 import type { ReactNode } from "react"
+import { m } from "../../paraglide/messages.js"
 import type { ProductFormValues } from "./productFormState"
 
 /** Status, and for a draft the time it goes live by itself. */
@@ -17,16 +18,14 @@ export function ProductStatusFields({
       {children}
       {values.status === "draft" ? (
         <div className="flex flex-col gap-1">
-          <Label htmlFor="publishAt">Publish at</Label>
+          <Label htmlFor="publishAt">{m.publish_at()}</Label>
           <Input
             id="publishAt"
             type="datetime-local"
             value={values.publishAt}
             onChange={(event) => onChange({ ...values, publishAt: event.target.value })}
           />
-          <Hint>
-            Your local time. The draft becomes active by itself; leave empty to publish by hand.
-          </Hint>
+          <Hint>{m.your_local_time_the_draft_becomes_active_by()}</Hint>
         </div>
       ) : null}
     </>

@@ -4,6 +4,7 @@ import { useState } from "react"
 import { toApiError } from "../lib/apiError"
 import { useShopLanguages } from "../lib/languages"
 import { type NamedRecord, type RecordType, recordName, searchRecords } from "../lib/recordLookup"
+import { m } from "../paraglide/messages.js"
 
 /** Records a rule is limited to, found by name; `value` is their public ids, comma separated. */
 export function RecordListField({
@@ -60,10 +61,10 @@ export function RecordListField({
                 type="button"
                 size="small"
                 variant="transparent"
-                aria-label={`Remove ${name}`}
+                aria-label={m.remove({ name })}
                 onClick={() => onChange(ids.filter((item) => item !== publicId).join(", "))}
               >
-                Remove
+                {m.remove_2()}
               </Button>
             )}
           </div>
@@ -73,7 +74,7 @@ export function RecordListField({
         id={id}
         type="search"
         value={q}
-        placeholder="Search by name"
+        placeholder={m.search_by_name()}
         disabled={disabled}
         onChange={(event) => setQ(event.target.value)}
       />
@@ -94,7 +95,7 @@ export function RecordListField({
           {record.name || record.id}
         </Button>
       ))}
-      {results?.length === 0 ? <Hint>Nothing found.</Hint> : null}
+      {results?.length === 0 ? <Hint>{m.nothing_found()}</Hint> : null}
     </div>
   )
 }

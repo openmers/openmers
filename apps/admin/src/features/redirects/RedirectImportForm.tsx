@@ -1,4 +1,5 @@
 import { Button, Container, Label, Textarea } from "@openmers/ui"
+import { m } from "../../paraglide/messages.js"
 import { parseImport } from "./redirectsForm"
 
 /** Bulk paste: one `from to` pair per line, imported with per-row results in a toast. */
@@ -18,7 +19,7 @@ export function RedirectImportForm({
   const hasItems = parseImport(text).items.length > 0
   return (
     <Container className="flex flex-col gap-2">
-      <Label htmlFor="redirect-import">Import</Label>
+      <Label htmlFor="redirect-import">{m.import()}</Label>
       <Textarea
         id="redirect-import"
         rows={5}
@@ -36,7 +37,7 @@ export function RedirectImportForm({
             disabled={!hasItems}
             onClick={onSubmit}
           >
-            Import
+            {m.import()}
           </Button>
         </div>
       ) : null}

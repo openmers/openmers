@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 /** Copies the list with all its prices and opens the copy. */
 export function DuplicatePriceListButton({ publicId }: { publicId: string }) {
@@ -11,7 +12,7 @@ export function DuplicatePriceListButton({ publicId }: { publicId: string }) {
   const duplicate = useMutation({
     mutationFn: () => rpc.admin.priceLists.duplicate({ publicId }),
     onSuccess: (result) => {
-      toast.success("Copy created")
+      toast.success(m.copy_created())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.priceLists.key() })
       void navigate({
         to: "/settings/prices/$priceListId",
@@ -28,7 +29,7 @@ export function DuplicatePriceListButton({ publicId }: { publicId: string }) {
       isLoading={duplicate.isPending}
       onClick={() => duplicate.mutate()}
     >
-      Duplicate
+      {m.duplicate()}
     </Button>
   )
 }

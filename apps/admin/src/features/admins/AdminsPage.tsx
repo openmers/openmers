@@ -14,6 +14,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { type AdminListItem, assignmentsLabel, statusColor, statusLabel } from "./adminsForm"
 import { InviteAdmin } from "./InviteAdmin"
 
@@ -29,10 +30,10 @@ export function AdminsPage() {
     enabled: can("channels:read"),
   })
   const columns = [
-    column.accessor("name", { header: "Name", enableSorting: true }),
-    column.accessor("email", { header: "Email", enableSorting: true }),
+    column.accessor("name", { header: m.name(), enableSorting: true }),
+    column.accessor("email", { header: m.email(), enableSorting: true }),
     column.accessor("status", {
-      header: "Status",
+      header: m.status(),
       cell: ({ row }) => (
         <StatusBadge color={statusColor(row.original.status)}>
           {statusLabel(row.original.status)}
@@ -40,12 +41,12 @@ export function AdminsPage() {
       ),
     }),
     column.accessor("twoFactor", {
-      header: "Two-step sign-in",
-      cell: ({ row }) => (row.original.twoFactor ? "On" : "Off"),
+      header: m.two_step_sign_in(),
+      cell: ({ row }) => (row.original.twoFactor ? m.on() : m.off()),
     }),
     column.display({
       id: "assignments",
-      header: "Assignments",
+      header: m.assignments(),
       cell: ({ row }) => assignmentsLabel(row.original.assignments, channels.data),
     }),
   ]
@@ -64,7 +65,7 @@ export function AdminsPage() {
   return (
     <DataTable instance={instance}>
       <DataTableToolbar className="flex-wrap gap-2">
-        <Heading level="h2">Admins</Heading>
+        <Heading level="h2">{m.admins()}</Heading>
         {can("admins:write") ? <InviteAdmin /> : null}
       </DataTableToolbar>
       {query.error ? (
@@ -75,8 +76,8 @@ export function AdminsPage() {
         <DataTableTable
           emptyState={{
             empty: {
-              heading: "No admins",
-              description: "Invite a teammate to manage the store.",
+              heading: m.no_admins(),
+              description: m.invite_a_teammate_to_manage_the_store(),
             },
           }}
         />

@@ -21,6 +21,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { customerWriteMessage, toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 
 const listInput = {}
 
@@ -42,8 +43,8 @@ export function CustomerTagManager() {
     onSuccess: (result) => {
       toast.success(
         result.changed > 0
-          ? `Renamed on ${result.changed} customer${result.changed === 1 ? "" : "s"}`
-          : "No customers changed",
+          ? m.renamed_on_customers({ count: result.changed })
+          : m.no_customers_changed(),
       )
       setRenaming(null)
       void queryClient.invalidateQueries({
@@ -62,30 +63,30 @@ export function CustomerTagManager() {
   return (
     <>
       <Button type="button" size="small" variant="secondary" onClick={() => setOpen(true)}>
-        Manage tags
+        {m.manage_tags()}
       </Button>
       <FocusModal open={open} onOpenChange={onOpenChange}>
         <FocusModalContent>
           <FocusModalHeader>
-            <FocusModalTitle>Customer tags</FocusModalTitle>
+            <FocusModalTitle>{m.customer_tags()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody>
             <FocusModalDescription>
-              Renaming a tag updates every customer in this channel; an existing tag is merged.
+              {m.renaming_a_tag_updates_every_customer_in_this()}
             </FocusModalDescription>
             {renaming ? (
               <div className="mt-4 flex flex-col gap-2">
                 <Text size="small">
-                  Rename <Badge>{renaming.from}</Badge> to
+                  {m.rename()} <Badge>{renaming.from}</Badge> {m.to_2()}
                 </Text>
                 <Input
-                  aria-label="New tag name"
+                  aria-label={m.new_tag_name()}
                   maxLength={40}
-                  placeholder="e.g. vip"
+                  placeholder={m.e_g_vip()}
                   value={renaming.to}
                   onChange={(event) => setRenaming({ ...renaming, to: event.target.value })}
                 />
-                <Hint>Customers at the 30-tag limit without the new tag are skipped.</Hint>
+                <Hint>{m.customers_at_the_30_tag_limit_without_the()}</Hint>
               </div>
             ) : query.error ? (
               <Alert variant="error" className="mt-4">
@@ -95,7 +96,7 @@ export function CustomerTagManager() {
               <Skeleton className="mt-4 h-24 w-full" />
             ) : query.data.items.length === 0 ? (
               <Text size="small" className="mt-4 text-muted-foreground">
-                No tags yet.
+                {m.no_tags_yet()}
               </Text>
             ) : (
               <div className="mt-4 flex flex-col gap-2">
@@ -104,7 +105,7 @@ export function CustomerTagManager() {
                     <div className="flex items-center gap-2">
                       <Badge>{item.tag}</Badge>
                       <Text size="small" className="text-muted-foreground">
-                        {item.customerCount} customer{item.customerCount === 1 ? "" : "s"}
+                        {m.customers_2({ count: item.customerCount })}
                       </Text>
                     </div>
                     {canWrite ? (
@@ -112,10 +113,10 @@ export function CustomerTagManager() {
                         type="button"
                         size="small"
                         variant="secondary"
-                        aria-label={`Rename or merge ${item.tag}`}
+                        aria-label={m.rename_or_merge({ tag: item.tag })}
                         onClick={() => setRenaming({ from: item.tag, to: "" })}
                       >
-                        Rename
+                        {m.rename()}
                       </Button>
                     ) : null}
                   </div>
@@ -132,7 +133,7 @@ export function CustomerTagManager() {
                   disabled={rename.isPending}
                   onClick={() => setRenaming(null)}
                 >
-                  Cancel
+                  {m.cancel()}
                 </Button>
                 <Button
                   type="button"
@@ -140,13 +141,13 @@ export function CustomerTagManager() {
                   disabled={renaming.to.trim().length === 0}
                   onClick={() => rename.mutate(renaming)}
                 >
-                  Rename tag
+                  {m.rename_tag()}
                 </Button>
               </>
             ) : (
               <FocusModalClose asChild>
                 <Button type="button" variant="secondary">
-                  Close
+                  {m.close()}
                 </Button>
               </FocusModalClose>
             )}

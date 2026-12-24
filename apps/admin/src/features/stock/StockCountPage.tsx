@@ -21,6 +21,7 @@ import { ChoiceField } from "../../components/ChoiceField"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { useCursorPages } from "../../lib/useCursorPages"
+import { m } from "../../paraglide/messages.js"
 import { useStockCount } from "./useStockCount"
 
 const PAGE_SIZE = 50
@@ -54,18 +55,15 @@ export function StockCountPage() {
     <Container className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <Link to="/stock" className="text-sm font-medium hover:underline">
-          ← Stock
+          {m.stock_2()}
         </Link>
-        <Heading level="h2">Count stock</Heading>
-        <Text className="text-muted-foreground">
-          Leave a row empty if you did not count it. Units sold while you count are not lost: such a
-          row is shown again to recount.
-        </Text>
+        <Heading level="h2">{m.count_stock()}</Heading>
+        <Text className="text-muted-foreground">{m.leave_a_row_empty_if_you_did_not()}</Text>
       </div>
       <div className="flex flex-wrap items-end gap-3">
         <ChoiceField
           id="count-location"
-          label="Location"
+          label={m.location()}
           value={location}
           options={(places.data ?? []).map((item) => ({ value: item.publicId, label: item.name }))}
           disabled={count.typedCount > 0}
@@ -75,13 +73,13 @@ export function StockCountPage() {
           }}
         />
         <div className="flex flex-col gap-1">
-          <Label htmlFor="count-search">Search</Label>
+          <Label htmlFor="count-search">{m.search()}</Label>
           <Input
             id="count-search"
             type="search"
             maxLength={100}
             value={q}
-            placeholder="SKU, barcode or product"
+            placeholder={m.sku_barcode_or_product()}
             onChange={(event) => {
               setQ(event.target.value)
               pages.reset()
@@ -94,17 +92,17 @@ export function StockCountPage() {
       {levels.isPending && !error ? (
         <Skeleton className="h-40" />
       ) : rows.length === 0 ? (
-        <Text className="text-muted-foreground">No stock at this location matches.</Text>
+        <Text className="text-muted-foreground">{m.no_stock_at_this_location_matches()}</Text>
       ) : (
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHeaderCell>Product</TableHeaderCell>
-              <TableHeaderCell>SKU</TableHeaderCell>
-              <TableHeaderCell>Shelf</TableHeaderCell>
-              <TableHeaderCell>Expected</TableHeaderCell>
-              <TableHeaderCell>Counted</TableHeaderCell>
-              <TableHeaderCell>Difference</TableHeaderCell>
+              <TableHeaderCell>{m.product()}</TableHeaderCell>
+              <TableHeaderCell>{m.sku()}</TableHeaderCell>
+              <TableHeaderCell>{m.shelf()}</TableHeaderCell>
+              <TableHeaderCell>{m.expected()}</TableHeaderCell>
+              <TableHeaderCell>{m.counted()}</TableHeaderCell>
+              <TableHeaderCell>{m.difference()}</TableHeaderCell>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -121,7 +119,7 @@ export function StockCountPage() {
                       inputMode="numeric"
                       size="small"
                       className="w-24"
-                      aria-label={`Counted ${row.sku}`}
+                      aria-label={m.counted_2({ sku: row.sku })}
                       aria-invalid={count.invalid(row.variantId) ? true : undefined}
                       value={count.value(row.variantId)}
                       onChange={(event) => count.type(row, event.target.value)}
@@ -144,7 +142,7 @@ export function StockCountPage() {
             disabled={state.pageIndex === 0}
             onClick={() => turn({ pageIndex: state.pageIndex - 1 })}
           >
-            Previous
+            {m.previous()}
           </Button>
           <Button
             variant="secondary"
@@ -152,7 +150,7 @@ export function StockCountPage() {
             disabled={!levels.data?.nextCursor}
             onClick={() => turn({ pageIndex: state.pageIndex + 1 })}
           >
-            Next
+            {m.next()}
           </Button>
         </div>
         <Button
@@ -160,7 +158,7 @@ export function StockCountPage() {
           disabled={count.typedCount === 0 || !count.valid}
           onClick={count.save}
         >
-          {count.typedCount > 0 ? `Save count (${count.typedCount})` : "Save count"}
+          {count.typedCount > 0 ? m.save_count({ typedCount: count.typedCount }) : m.save_count_2()}
         </Button>
       </div>
     </Container>

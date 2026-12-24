@@ -19,21 +19,22 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { useCursorPages } from "../../lib/useCursorPages"
+import { m } from "../../paraglide/messages.js"
 import type { FacetListItem } from "./facetsForm"
 
 export const FACETS_PAGE_SIZE = 20
 
 const column = createDataTableColumnHelper<FacetListItem>()
 const columns = [
-  column.accessor("code", { header: "Code" }),
+  column.accessor("code", { header: m.code() }),
   column.accessor("private", {
-    header: "Visibility",
+    header: m.visibility(),
     cell: ({ row }) =>
       row.original.private ? (
-        <Badge>Private</Badge>
+        <Badge>{m.private()}</Badge>
       ) : (
         <Text size="small" className="text-muted-foreground">
-          Public
+          {m.public()}
         </Text>
       ),
   }),
@@ -75,17 +76,20 @@ export function FacetsPage() {
   return (
     <DataTable instance={instance}>
       <DataTableToolbar className="flex-wrap gap-2">
-        <Heading level="h2" className="mr-auto">
-          Facets
+        <Heading level="h2" className="me-auto">
+          {m.facets()}
         </Heading>
-        <DataTableSearch className="w-64 min-w-0 max-w-full" placeholder="Search name or code" />
+        <DataTableSearch
+          className="w-64 min-w-0 max-w-full"
+          placeholder={m.search_name_or_code()}
+        />
         {can("products:write") ? (
           <Button
             size="small"
             variant="secondary"
             onClick={() => navigate({ to: "/settings/facets/new" })}
           >
-            New facet
+            {m.new_facet()}
           </Button>
         ) : null}
       </DataTableToolbar>
@@ -97,8 +101,8 @@ export function FacetsPage() {
         <DataTableTable
           emptyState={{
             empty: {
-              heading: "No facets",
-              description: "Facets for the active channel appear here.",
+              heading: m.no_facets(),
+              description: m.facets_for_the_active_channel_appear_here(),
             },
           }}
         />

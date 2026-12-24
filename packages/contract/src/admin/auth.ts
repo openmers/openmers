@@ -1,5 +1,7 @@
 import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
+import { agentTool } from "../shared/agentTool"
+import { LOCALES } from "../shared/locales"
 import { adminTwoFactor } from "./authTwoFactor"
 
 // Password limits: the minimum is Better Auth's default (8), the maximum caps hashing cost.
@@ -94,6 +96,18 @@ export const adminAuthChangeEmail = adminProcedure("session")
   .input(z.object({ currentPassword: z.string().min(1).max(128), email: adminEmailSchema }))
   .output(okOutput)
 
+/** `admin.auth.changeLanguage`: session only; the language this admin sees the panel in. */
+export const adminAuthChangeLanguage = adminProcedure("session")
+  .meta(
+    agentTool({
+      risk: "write",
+      summary:
+        "Change the language the signed-in admin sees the panel in (en, tr or ar). It shows once the page is reloaded; the shop and its content stay as they are.",
+    }),
+  )
+  .input(z.object({ lang: z.enum(LOCALES) }))
+  .output(okOutput)
+
 /**
  * `admin.auth.requestPasswordReset`: public; mails a one-hour reset link to an active admin. The
  * response is the same for unknown, invited and suspended accounts (no account enumeration).
@@ -117,6 +131,7 @@ export const adminAuth = {
   acceptInvite: adminAuthAcceptInvite,
   changePassword: adminAuthChangePassword,
   changeEmail: adminAuthChangeEmail,
+  changeLanguage: adminAuthChangeLanguage,
   requestPasswordReset: adminAuthRequestPasswordReset,
   resetPassword: adminAuthResetPassword,
   ...adminTwoFactor,
@@ -125,7 +140,13 @@ export const adminAuth = {
 /** `admin.me`: the session's admin, their permissions and the channel timezone. No internal id is returned. */
 export const adminMe = adminProcedure("session").output(
   z.object({
-    admin: z.object({ id: z.string(), name: z.string(), email: z.string() }),
+    admin: z.object({
+      id: z.string(),
+      name: z.string(),
+      email: z.string(),
+      /** Language chosen for the panel; `null` until then. */
+      lang: z.string().nullable(),
+    }),
     permissions: z.array(z.string()),
     /** Subset of `permissions` held on all channels; installation-wide settings need these. */
     globalPermissions: z.array(z.string()),

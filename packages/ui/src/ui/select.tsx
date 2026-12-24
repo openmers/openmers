@@ -34,7 +34,7 @@ function SelectTrigger({
       data-slot="select-trigger"
       data-size={size}
       className={cn(
-        "group/select-trigger squircle rounded-(--radius-control) bg-background shadow-(--elevation-input) transition-[box-shadow,background-color] duration-100 hover:bg-muted dark:bg-card dark:hover:bg-accent flex w-fit items-center justify-between gap-2 py-1 pr-2 pl-3 text-sm whitespace-nowrap outline-none select-none focus-visible:shadow-(--elevation-input-focus) aria-invalid:shadow-(--elevation-input-error) aria-invalid:focus-visible:shadow-(--elevation-input-error-focus) data-open:shadow-(--elevation-input-focus) disabled:cursor-not-allowed disabled:bg-muted disabled:text-disabled-foreground data-placeholder:text-placeholder data-[size=default]:h-[1.875rem] data-[size=sm]:h-7 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "group/select-trigger squircle rounded-(--radius-control) bg-background shadow-(--elevation-input) transition-[box-shadow,background-color] duration-100 hover:bg-muted dark:bg-card dark:hover:bg-accent flex w-fit items-center justify-between gap-2 py-1 pe-2 ps-3 text-sm whitespace-nowrap outline-none select-none focus-visible:shadow-(--elevation-input-focus) aria-invalid:shadow-(--elevation-input-error) aria-invalid:focus-visible:shadow-(--elevation-input-error-focus) data-open:shadow-(--elevation-input-focus) disabled:cursor-not-allowed disabled:bg-muted disabled:text-disabled-foreground data-placeholder:text-placeholder data-[size=default]:h-[1.875rem] data-[size=sm]:h-7 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}
@@ -104,12 +104,12 @@ function SelectItem({
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        "squircle relative flex min-h-7 cursor-default items-center gap-2 rounded-(--radius-item) px-2 py-1 text-sm outline-hidden select-none focus:bg-accent data-disabled:pointer-events-none data-disabled:text-disabled-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground w-full pr-3 pl-8 data-[state=checked]:font-medium *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
+        "squircle relative flex min-h-7 cursor-default items-center gap-2 rounded-(--radius-item) px-2 py-1 text-sm outline-hidden select-none focus:bg-accent data-disabled:pointer-events-none data-disabled:text-disabled-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground w-full pe-3 ps-8 data-[state=checked]:font-medium *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
         className,
       )}
       {...props}
     >
-      <span className="pointer-events-none absolute left-2 flex size-4 items-center justify-center">
+      <span className="pointer-events-none absolute start-2 flex size-4 items-center justify-center">
         <SelectPrimitive.ItemIndicator>
           <CheckIcon className="pointer-events-none" />
         </SelectPrimitive.ItemIndicator>

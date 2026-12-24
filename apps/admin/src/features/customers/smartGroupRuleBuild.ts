@@ -1,3 +1,4 @@
+import { m } from "../../paraglide/messages.js"
 import {
   countLeaves,
   RULE_MAX_CONDITIONS,
@@ -64,26 +65,28 @@ function conditionErrors(condition: SmartRuleCondition, path: string, depth: num
     case "group":
       return groupErrors(condition, path, depth + 1)
     case "count":
-      return /^\d+$/.test(condition.value.trim()) ? [] : [`${path}: enter a whole number.`]
+      return /^\d+$/.test(condition.value.trim()) ? [] : [m.enter_a_whole_number({ path })]
     case "total_paid": {
-      const errors = /^\d+$/.test(condition.value.trim()) ? [] : [`${path}: enter a valid amount.`]
+      const errors = /^\d+$/.test(condition.value.trim()) ? [] : [m.enter_a_valid_amount({ path })]
       if (!/^[A-Za-z]{3}$/.test(condition.currency.trim()))
-        errors.push(`${path}: enter a three-letter currency code.`)
+        errors.push(m.enter_a_three_letter_currency_code({ path }))
       return errors
     }
     case "date":
-      return /^\d+$/.test(condition.value.trim()) ? [] : [`${path}: enter a whole number of days.`]
+      return /^\d+$/.test(condition.value.trim())
+        ? []
+        : [m.enter_a_whole_number_of_days_2({ path })]
     case "country": {
       const codes = splitList(condition.value)
-      if (codes.length === 0) return [`${path}: add at least one country code.`]
+      if (codes.length === 0) return [m.add_at_least_one_country_code({ path })]
       return codes.filter((code) => !/^[A-Za-z]{2}$/.test(code)).length > 0
-        ? [`${path}: country codes must be two letters.`]
+        ? [m.country_codes_must_be_two_letters({ path })]
         : []
     }
     case "label":
-      return splitList(condition.value).length === 0 ? [`${path}: add at least one value.`] : []
+      return splitList(condition.value).length === 0 ? [m.add_at_least_one_value({ path })] : []
     case "source":
-      return condition.value.length === 0 ? [`${path}: pick at least one source.`] : []
+      return condition.value.length === 0 ? [m.pick_at_least_one_source({ path })] : []
     case "flag":
     case "consent":
       return []
@@ -91,12 +94,12 @@ function conditionErrors(condition: SmartRuleCondition, path: string, depth: num
 }
 
 function groupErrors(group: SmartRuleGroup, path: string, depth: number): string[] {
-  if (group.conditions.length === 0) return [`${path}: add at least one condition.`]
+  if (group.conditions.length === 0) return [m.add_at_least_one_condition({ path })]
   const errors: string[] = []
   group.conditions.forEach((condition, index) => {
     const itemPath = `${path}.${group.mode}[${index}]`
     if (condition.kind === "group" && depth >= RULE_MAX_DEPTH) {
-      errors.push(`${itemPath}: nesting is too deep.`)
+      errors.push(m.nesting_is_too_deep({ itemPath }))
       return
     }
     errors.push(...conditionErrors(condition, itemPath, depth))
@@ -111,6 +114,6 @@ export function buildRule(group: SmartRuleGroup): {
 } {
   const errors = groupErrors(group, "rule", 1)
   if (countLeaves(group) > RULE_MAX_CONDITIONS)
-    errors.push(`rule: at most ${RULE_MAX_CONDITIONS} conditions are allowed.`)
+    errors.push(m.rule_at_most_conditions_are_allowed({ max: RULE_MAX_CONDITIONS }))
   return { rule: toRuleValue(group), errors }
 }

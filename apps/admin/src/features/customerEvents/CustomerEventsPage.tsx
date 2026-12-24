@@ -16,6 +16,7 @@ import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { PixelFields } from "./PixelFields"
 
 const MAX_PIXELS = 10
@@ -23,9 +24,9 @@ const EVENTS =
   "page_viewed, product_viewed, collection_viewed, search_submitted, product_added_to_cart, cart_viewed, checkout_started, checkout_completed"
 
 const KINDS: { kind: Pixel["kind"]; label: string }[] = [
-  { kind: "google", label: "Google tag" },
-  { kind: "meta", label: "Meta pixel" },
-  { kind: "custom", label: "Own code" },
+  { kind: "google", label: m.google_tag() },
+  { kind: "meta", label: m.meta_pixel() },
+  { kind: "custom", label: m.own_code() },
 ]
 
 function newPixel(kind: Pixel["kind"], name: string): Pixel {
@@ -51,7 +52,7 @@ function EventsForm({ saved }: { saved: CustomerEvents }) {
   const save = useMutation({
     mutationFn: () => rpc.admin.customerEvents.update({ askConsent, pixels }),
     onSuccess: () => {
-      toast.success("Customer events saved")
+      toast.success(m.customer_events_saved())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.customerEvents.get.key() })
     },
     onError: (error) => toast.error(toApiError(error).message),
@@ -67,21 +68,20 @@ function EventsForm({ saved }: { saved: CustomerEvents }) {
       <form onSubmit={submit}>
         <fieldset className="flex flex-col gap-4" disabled={!canWrite || save.isPending}>
           <div className="flex flex-col gap-1">
-            <Heading level="h2">Customer events</Heading>
+            <Heading level="h2">{m.customer_events()}</Heading>
             <Text size="small" className="text-muted-foreground">
-              Tell your measuring and advertising services what visitors do in the shop. Events:{" "}
-              {EVENTS}.
+              {m.tell_your_measuring_and_advertising_services_what_visitors({ events: EVENTS })}
             </Text>
           </div>
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-2">
               <Switch id="ask-consent" checked={askConsent} onCheckedChange={setAskConsent} />
-              <Label htmlFor="ask-consent">Ask visitors before anything is measured</Label>
+              <Label htmlFor="ask-consent">{m.ask_visitors_before_anything_is_measured()}</Label>
             </div>
             <Hint variant={askConsent ? "info" : "error"}>
               {askConsent
-                ? "A cookie notice shows once a pixel is on; nothing runs until the visitor agrees."
-                : "Pixels run at once. The law of the EU, the UK, Türkiye and others asks for consent."}
+                ? m.a_cookie_notice_shows_once_a_pixel_is()
+                : m.pixels_run_at_once_the_law_of_the()}
             </Hint>
           </div>
           {pixels.map((pixel) => (
@@ -105,11 +105,11 @@ function EventsForm({ saved }: { saved: CustomerEvents }) {
                   disabled={pixels.length >= MAX_PIXELS}
                   onClick={() => setPixels((current) => [...current, newPixel(kind, label)])}
                 >
-                  Add {label}
+                  {m.add_3({ label })}
                 </Button>
               ))}
-              <Button type="submit" size="small" className="ml-auto" isLoading={save.isPending}>
-                Save
+              <Button type="submit" size="small" className="ms-auto" isLoading={save.isPending}>
+                {m.save()}
               </Button>
             </div>
           ) : null}

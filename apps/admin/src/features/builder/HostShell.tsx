@@ -11,6 +11,7 @@ import { Code, LayoutDashboard, type LucideIcon, Store } from "@openmers/ui/icon
 import { useNavigate, useSearch } from "@tanstack/react-router"
 import { useState } from "react"
 import type { StoreElement } from "../../lib/hostBridge"
+import { m } from "../../paraglide/messages.js"
 import { AdminModeSwitch } from "../shell/AdminModeSwitch"
 import { type AdminPage, AdminTab } from "./AdminTab"
 import { ChatPanel } from "./ChatPanel"
@@ -18,7 +19,11 @@ import { HostTopBar } from "./HostTopBar"
 import { DEFAULT_ADMIN_PATH, WORKSPACE_TABS, type WorkspaceTab } from "./hostSearch"
 import { StoreTab } from "./StoreTab"
 
-const tabLabels: Record<WorkspaceTab, string> = { store: "Store", admin: "Admin", code: "Code" }
+const tabLabels: Record<WorkspaceTab, string> = {
+  store: m.store(),
+  admin: m.admin(),
+  code: m.tab_code(),
+}
 const tabIcons: Record<WorkspaceTab, LucideIcon> = {
   store: Store,
   admin: LayoutDashboard,
@@ -44,7 +49,7 @@ export function HostShell({ sessionId }: { sessionId?: string }) {
 
   const workspace = (
     <Tabs value={tab} onValueChange={selectTab} className="flex min-h-0 flex-1 flex-col">
-      <TabsList aria-label="Workspace" className="mx-3 mt-2">
+      <TabsList aria-label={m.workspace()} className="mx-3 mt-2">
         {WORKSPACE_TABS.map((item) => {
           const Icon = tabIcons[item]
           return (
@@ -72,7 +77,7 @@ export function HostShell({ sessionId }: { sessionId?: string }) {
       <TabsContent value="code" className={panelClass}>
         <div className="flex flex-1 items-center justify-center p-6">
           <Text size="small" className="text-muted-foreground">
-            Connect a theme repository to browse and edit its code here.
+            {m.connect_a_theme_repository_to_browse_and_edit()}
           </Text>
         </div>
       </TabsContent>
@@ -89,13 +94,13 @@ export function HostShell({ sessionId }: { sessionId?: string }) {
           className="md:hidden"
           onClick={() => setNarrowPane(narrowPane === "start" ? "end" : "start")}
         >
-          {narrowPane === "start" ? "Show store" : "Show chat"}
+          {narrowPane === "start" ? m.show_store() : m.show_chat()}
         </Button>
       </HostTopBar>
       <ResizableSplit
         className="flex-1"
         defaultSize={35}
-        handleLabel="Resize chat and workspace"
+        handleLabel={m.resize_chat_and_workspace()}
         narrowPane={narrowPane}
         start={
           <ChatPanel

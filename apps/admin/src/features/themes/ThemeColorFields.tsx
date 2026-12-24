@@ -1,4 +1,5 @@
 import { Hint, Input, Label } from "@openmers/ui"
+import { m } from "../../paraglide/messages.js"
 import {
   COLOR_SETTING_KEYS,
   type ColorSettingKey,
@@ -7,10 +8,10 @@ import {
 } from "./themeForm"
 
 const LABELS: Record<ColorSettingKey, string> = {
-  primaryColor: "Primary color",
-  accentColor: "Accent color",
-  backgroundColor: "Background color",
-  foregroundColor: "Foreground color",
+  primaryColor: m.primary_color(),
+  accentColor: m.accent_color(),
+  backgroundColor: m.background_color(),
+  foregroundColor: m.foreground_color(),
 }
 
 type Props = {

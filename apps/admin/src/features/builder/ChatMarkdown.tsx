@@ -41,10 +41,10 @@ export function ChatMarkdown({ children }: { children: string }) {
         "flex flex-col gap-2 overflow-x-auto break-words",
         "[&_a]:text-info-foreground [&_a]:underline [&_strong]:font-medium",
         "[&_h1]:font-medium [&_h2]:font-medium [&_h3]:font-medium [&_h4]:font-medium",
-        "[&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5",
+        "[&_ul]:list-disc [&_ul]:ps-5 [&_ol]:list-decimal [&_ol]:ps-5",
         "[&_code]:rounded [&_code]:bg-secondary [&_code]:px-1 [&_code]:font-mono",
         "[&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-secondary [&_pre]:p-2",
-        "[&_td]:border [&_td]:px-2 [&_td]:py-1 [&_th]:border [&_th]:px-2 [&_th]:py-1 [&_th]:text-left",
+        "[&_td]:border [&_td]:px-2 [&_td]:py-1 [&_th]:border [&_th]:px-2 [&_th]:py-1 [&_th]:text-start",
       )}
       // biome-ignore lint/security/noDangerouslySetInnerHtml: markdown-it escapes raw HTML (html: false)
       dangerouslySetInnerHTML={{ __html: md.render(children) }}

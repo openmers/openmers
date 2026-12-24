@@ -2,6 +2,7 @@ import { type AppPage, hostAppFrame } from "@openmers/contract/appFrame"
 import { useEffect, useRef } from "react"
 import { rpc } from "../../lib/api"
 import { resolveImageUrl, uploadMedia } from "../../lib/uploadMedia"
+import { m } from "../../paraglide/messages.js"
 import { serverErrorMessage } from "../apps/appsForm"
 
 export type AppTarget = { key: string } | { draft: string }
@@ -39,8 +40,8 @@ export function AppFrame({
       onError,
       onSeen,
       upload: async (file) => {
-        if (!page.uploads) throw new Error("Uploads work once the app is applied")
-        if (!file.type.startsWith("image/")) throw new Error("Only images can be uploaded")
+        if (!page.uploads) throw new Error(m.uploads_work_once_the_app_is_applied())
+        if (!file.type.startsWith("image/")) throw new Error(m.only_images_can_be_uploaded())
         return upload(file).catch((error) => {
           throw new Error(serverErrorMessage(error))
         })
@@ -49,7 +50,7 @@ export function AppFrame({
         const result = await rpc.admin.storeApps.run({ target, run, input }).catch((error) => {
           throw new Error(serverErrorMessage(error))
         })
-        if (!result.ok) throw new Error(result.message ?? "The app stopped")
+        if (!result.ok) throw new Error(result.message ?? m.the_app_stopped())
         return result.output
       },
     })

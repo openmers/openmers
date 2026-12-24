@@ -1,4 +1,5 @@
 import type { rpc } from "../../lib/api"
+import { m } from "../../paraglide/messages.js"
 
 export type ImportResult = Awaited<ReturnType<typeof rpc.admin.products.importCsv>>
 
@@ -117,7 +118,7 @@ export function splitProductCsv(
   if (!header) return [{ text, lines: new Map() }]
   if (header.text.length > maxChars) {
     throw new ProductImportChunkError(
-      `CSV header on line ${header.line} exceeds the ${maxChars}-character import limit`,
+      m.csv_header_on_line_exceeds_the_character_import({ line: header.line, maxChars }),
     )
   }
 
@@ -148,7 +149,7 @@ export function splitProductCsv(
     }
     if (length + addition > maxChars) {
       throw new ProductImportChunkError(
-        `CSV record on line ${record.line} exceeds the ${maxChars}-character import limit`,
+        m.csv_record_on_line_exceeds_the_character_import({ line: record.line, maxChars }),
       )
     }
     lines.set(nextLine, record.line)
@@ -187,7 +188,7 @@ export function mergeProductImportResults(
   }
   const flagged = rows.map((row) => {
     const first = row.ok && row.sku ? firstLines.get(row.sku) : undefined
-    return first === undefined ? row : { ...row, warning: `same SKU as line ${first}` }
+    return first === undefined ? row : { ...row, warning: m.same_sku_as_line({ first }) }
   })
   return {
     dryRun: next.dryRun,

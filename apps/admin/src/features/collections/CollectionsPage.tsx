@@ -19,6 +19,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { useCursorPages } from "../../lib/useCursorPages"
+import { m } from "../../paraglide/messages.js"
 import type { CollectionListItem } from "./collectionsForm"
 
 export const COLLECTIONS_PAGE_SIZE = 100
@@ -28,20 +29,20 @@ type Row = CollectionListItem & { depth: number }
 const column = createDataTableColumnHelper<Row>()
 const columns = [
   column.accessor("name", {
-    header: "Name",
+    header: m.name(),
     cell: ({ row }) => (
-      <span className={row.original.depth === 0 ? undefined : "pl-4"}>
+      <span className={row.original.depth === 0 ? undefined : "ps-4"}>
         {row.original.name || "—"}
       </span>
     ),
   }),
-  column.accessor("slug", { header: "Slug" }),
+  column.accessor("slug", { header: m.slug() }),
   column.accessor("productCount", {
-    header: "Products",
+    header: m.products(),
     cell: ({ row }) => <Badge>{row.original.productCount}</Badge>,
   }),
   column.accessor("parentId", {
-    header: "Parent",
+    header: m.parent(),
     cell: ({ row }) =>
       row.original.parentId ? (
         <Text size="small" className="text-muted-foreground">
@@ -49,7 +50,7 @@ const columns = [
         </Text>
       ) : (
         <Text size="small" className="text-muted-foreground">
-          Root
+          {m.root()}
         </Text>
       ),
   }),
@@ -104,17 +105,20 @@ export function CollectionsPage() {
   return (
     <DataTable instance={instance}>
       <DataTableToolbar className="flex-wrap gap-2">
-        <Heading level="h2" className="mr-auto">
-          Collections
+        <Heading level="h2" className="me-auto">
+          {m.collections()}
         </Heading>
-        <DataTableSearch className="w-64 min-w-0 max-w-full" placeholder="Search name or slug" />
+        <DataTableSearch
+          className="w-64 min-w-0 max-w-full"
+          placeholder={m.search_name_or_slug()}
+        />
         {can("products:write") ? (
           <Button
             size="small"
             variant="secondary"
             onClick={() => navigate({ to: "/collections/new" })}
           >
-            New collection
+            {m.new_collection()}
           </Button>
         ) : null}
       </DataTableToolbar>
@@ -126,8 +130,8 @@ export function CollectionsPage() {
         <DataTableTable
           emptyState={{
             empty: {
-              heading: "No collections",
-              description: "Collections for the active channel appear here.",
+              heading: m.no_collections(),
+              description: m.collections_for_the_active_channel_appear_here(),
             },
           }}
         />

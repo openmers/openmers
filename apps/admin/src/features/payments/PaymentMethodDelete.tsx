@@ -16,6 +16,7 @@ import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { apiErrorCode, toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 /** Confirms and deletes an unused method; a method referenced by a payment must be disabled. */
 export function PaymentMethodDelete({ code }: { code: string }) {
@@ -26,14 +27,14 @@ export function PaymentMethodDelete({ code }: { code: string }) {
   const remove = useMutation({
     mutationFn: () => rpc.admin.paymentMethods.delete({ code }),
     onSuccess: () => {
-      toast.success("Payment method deleted")
+      toast.success(m.payment_method_deleted())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.paymentMethods.key() })
       void navigate({ to: "/settings/payments" })
     },
     onError: (failure) => {
       setError(
         apiErrorCode(failure) === "CONFLICT"
-          ? "This payment method is in use: disable it instead of deleting."
+          ? m.this_payment_method_is_in_use_disable_it()
           : toApiError(failure).message,
       )
     },
@@ -49,17 +50,16 @@ export function PaymentMethodDelete({ code }: { code: string }) {
           setOpen(true)
         }}
       >
-        Delete
+        {m.delete()}
       </Button>
       <FocusModal open={open} onOpenChange={setOpen}>
         <FocusModalContent>
           <FocusModalHeader>
-            <FocusModalTitle>Delete payment method</FocusModalTitle>
+            <FocusModalTitle>{m.delete_payment_method()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody>
             <FocusModalDescription>
-              This permanently deletes the payment method. A method referenced by a payment, pending
-              checkout or reservation cannot be deleted; disable it instead.
+              {m.this_permanently_deletes_the_payment_method_a_method()}
             </FocusModalDescription>
             {error ? (
               <Alert variant="error" className="mt-3">
@@ -70,7 +70,7 @@ export function PaymentMethodDelete({ code }: { code: string }) {
           <FocusModalFooter>
             <FocusModalClose asChild>
               <Button type="button" variant="secondary" disabled={remove.isPending}>
-                Cancel
+                {m.cancel()}
               </Button>
             </FocusModalClose>
             <Button
@@ -79,7 +79,7 @@ export function PaymentMethodDelete({ code }: { code: string }) {
               isLoading={remove.isPending}
               onClick={() => remove.mutate()}
             >
-              Delete
+              {m.delete()}
             </Button>
           </FocusModalFooter>
         </FocusModalContent>

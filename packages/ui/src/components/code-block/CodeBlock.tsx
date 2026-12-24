@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react"
 import { type ComponentProps, useLayoutEffect, useRef, useState } from "react"
+import { m } from "../../paraglide/messages.js"
 import { cn } from "../../utils/cn"
 import { Copy } from "../copy"
 
@@ -51,7 +52,7 @@ export function CodeBlock({ snippets, hideLabels = false, className, children, .
         <div
           className="flex items-start px-4 pt-2.5"
           role={hideLabels ? undefined : "tablist"}
-          aria-label={hideLabels ? undefined : "Code snippets"}
+          aria-label={hideLabels ? undefined : m.code_snippets()}
         >
           {!hideLabels &&
             snippets.map((snippet, idx) => (
@@ -66,7 +67,7 @@ export function CodeBlock({ snippets, hideLabels = false, className, children, .
                 }}
                 onClick={() => setActive(snippet)}
                 className={cn(
-                  "relative text-sm font-medium cursor-pointer pb-[9px] pr-3 text-chrome-muted transition-colors",
+                  "relative text-sm font-medium cursor-pointer pb-[9px] pe-3 text-chrome-muted transition-colors",
                   { "cursor-default text-chrome-foreground": active.label === snippet.label },
                 )}
               >
@@ -105,7 +106,7 @@ export function CodeBlock({ snippets, hideLabels = false, className, children, .
               })}
             >
               {!active.hideLineNumbers && (
-                <div role="presentation" className="flex flex-col text-right">
+                <div role="presentation" className="flex flex-col text-end">
                   {lines.map((_, index) => (
                     // biome-ignore lint/suspicious/noArrayIndexKey: line numbers are positional
                     <span key={index} className="tabular-nums text-chrome-muted">

@@ -20,6 +20,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { useCursorPages } from "../../lib/useCursorPages"
+import { m } from "../../paraglide/messages.js"
 
 const DEMAND_PAGE_SIZE = 50
 
@@ -33,7 +34,7 @@ export function BackInStockSettingsPage() {
 
   return (
     <Container className="flex flex-col gap-4">
-      <Heading level="h2">Back in stock</Heading>
+      <Heading level="h2">{m.back_in_stock()}</Heading>
       {/* Keyed by the saved value so a reload restarts the switch from the server copy. */}
       <BackInStockSettingsForm key={String(query.data.enabled)} enabled={query.data.enabled} />
       {can("stock:read") ? <BackInStockDemand /> : null}
@@ -50,7 +51,7 @@ function BackInStockSettingsForm({ enabled: saved }: { enabled: boolean }) {
   const save = useMutation({
     mutationFn: () => rpc.admin.backInStock.settings.update({ enabled }),
     onSuccess: () => {
-      toast.success("Back-in-stock setting saved")
+      toast.success(m.back_in_stock_setting_saved())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.backInStock.settings.get.key() })
     },
     onError: (error) => toast.error(toApiError(error).message),
@@ -60,16 +61,15 @@ function BackInStockSettingsForm({ enabled: saved }: { enabled: boolean }) {
     <div className="flex max-w-lg flex-col gap-3">
       <div className="flex items-center gap-2">
         <Switch
-          aria-label="Enable back-in-stock alerts"
+          aria-label={m.enable_back_in_stock_alerts()}
           checked={enabled}
           disabled={!canWrite || save.isPending}
           onCheckedChange={setEnabled}
         />
-        <Text size="small">Enable back-in-stock alerts</Text>
+        <Text size="small">{m.enable_back_in_stock_alerts()}</Text>
       </div>
       <Text size="small" className="text-muted-foreground">
-        Lets shoppers leave their e-mail on an out-of-stock variant to hear when it returns. Turning
-        it off hides the sign-up form; existing sign-ups are kept.
+        {m.lets_shoppers_leave_their_e_mail_on_an()}
       </Text>
       {canWrite ? (
         <div className="flex justify-end">
@@ -79,7 +79,7 @@ function BackInStockSettingsForm({ enabled: saved }: { enabled: boolean }) {
             disabled={enabled === saved}
             onClick={() => save.mutate()}
           >
-            Save
+            {m.save()}
           </Button>
         </div>
       ) : null}
@@ -119,19 +119,19 @@ function BackInStockDemand() {
 
   return (
     <div className="flex flex-col gap-2">
-      <Heading level="h3">Waiting shoppers</Heading>
+      <Heading level="h3">{m.waiting_shoppers()}</Heading>
       {items.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
-          No one is waiting for a restock.
+          {m.no_one_is_waiting_for_a_restock()}
         </Text>
       ) : (
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHeaderCell>Product</TableHeaderCell>
-                <TableHeaderCell>SKU</TableHeaderCell>
-                <TableHeaderCell className="text-right">Waiting</TableHeaderCell>
+                <TableHeaderCell>{m.product()}</TableHeaderCell>
+                <TableHeaderCell>{m.sku()}</TableHeaderCell>
+                <TableHeaderCell className="text-end">{m.waiting()}</TableHeaderCell>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -139,7 +139,7 @@ function BackInStockDemand() {
                 <TableRow key={item.variantId}>
                   <TableCell>{item.name}</TableCell>
                   <TableCell>{item.sku}</TableCell>
-                  <TableCell className="text-right tabular-nums">{item.waiting}</TableCell>
+                  <TableCell className="text-end tabular-nums">{item.waiting}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -148,7 +148,7 @@ function BackInStockDemand() {
       )}
       {nextCursor ? (
         <Button type="button" size="small" variant="secondary" onClick={loadMore}>
-          Load more
+          {m.load_more()}
         </Button>
       ) : null}
     </div>

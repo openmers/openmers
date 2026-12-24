@@ -16,6 +16,7 @@ import { useState } from "react"
 import { formatDate, formatMoney } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
 import { statusLabel } from "../../lib/statusLabel"
+import { m } from "../../paraglide/messages.js"
 import { MarkPaidDialog } from "./MarkPaidDialog"
 import { RefundDialog, type RefundTarget } from "./RefundDialog"
 
@@ -58,8 +59,8 @@ export function PaymentsPanel({ order }: PaymentsPanelProps) {
               id: order.id,
               remaining: credit.used - credit.returned,
             },
-            label: `${money(credit.used)} store credit`,
-            state: "Used",
+            label: m.store_credit_2({ used: money(credit.used) }),
+            state: m.used(),
             returned: credit.returned,
           },
         ]
@@ -70,25 +71,27 @@ export function PaymentsPanel({ order }: PaymentsPanelProps) {
   return (
     <Container className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Heading level="h3">Payments</Heading>
+        <Heading level="h3">{m.payments()}</Heading>
         {canWrite && order.payableByHand != null ? (
           <Button type="button" size="small" onClick={() => setMarking(true)}>
-            Mark {money(order.payableByHand)} as paid
+            {m.mark_as_paid_2({ payableByHand: money(order.payableByHand) })}
           </Button>
         ) : null}
       </div>
-      {order.paymentMethod ? <Text size="small">Payment method: {order.paymentMethod}</Text> : null}
+      {order.paymentMethod ? (
+        <Text size="small">{m.payment_method_2({ paymentMethod: order.paymentMethod })}</Text>
+      ) : null}
       {rows.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
-          No payment recorded yet.
+          {m.no_payment_recorded_yet()}
         </Text>
       ) : (
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHeaderCell>Amount</TableHeaderCell>
-              <TableHeaderCell>Status</TableHeaderCell>
-              <TableHeaderCell className="text-right">Refunded</TableHeaderCell>
+              <TableHeaderCell>{m.amount()}</TableHeaderCell>
+              <TableHeaderCell>{m.status()}</TableHeaderCell>
+              <TableHeaderCell className="text-end">{m.refunded()}</TableHeaderCell>
               <TableHeaderCell />
             </TableRow>
           </TableHeader>
@@ -97,10 +100,10 @@ export function PaymentsPanel({ order }: PaymentsPanelProps) {
               <TableRow key={row.target.id}>
                 <TableCell>{row.label}</TableCell>
                 <TableCell>
-                  <Badge>{row.state}</Badge>
+                  <Badge>{statusLabel(row.state)}</Badge>
                 </TableCell>
-                <TableCell className="text-right">{money(row.returned)}</TableCell>
-                <TableCell className="text-right">
+                <TableCell className="text-end">{money(row.returned)}</TableCell>
+                <TableCell className="text-end">
                   {canWrite && row.target.remaining > 0 ? (
                     <Button
                       type="button"
@@ -108,12 +111,15 @@ export function PaymentsPanel({ order }: PaymentsPanelProps) {
                       variant="secondary"
                       aria-label={
                         row.returned > 0
-                          ? `Refund the remaining ${money(row.target.remaining)} of ${row.label}`
-                          : `Refund ${row.label}`
+                          ? m.refund_the_remaining_of({
+                              remaining: money(row.target.remaining),
+                              label: row.label,
+                            })
+                          : m.refund({ label: row.label })
                       }
                       onClick={() => setRefund(row.target)}
                     >
-                      Refund
+                      {m.refund_2()}
                     </Button>
                   ) : null}
                 </TableCell>
@@ -124,10 +130,14 @@ export function PaymentsPanel({ order }: PaymentsPanelProps) {
       )}
       {order.failedRefunds.map((failed) => (
         <Alert key={failed.id} variant={failed.state === "failed" ? "error" : "warning"}>
-          Refund of {money(failed.amount)} on {formatDate(failed.createdAt)}:{" "}
-          {failed.state === "failed"
-            ? "the payment provider refused it and the customer did not get this money."
-            : "the payment provider did not answer. It is checked again automatically."}
+          {m.refund_of_on({
+            amount: money(failed.amount),
+            createdAt: formatDate(failed.createdAt),
+            detail:
+              failed.state === "failed"
+                ? m.the_payment_provider_refused_it_and_the_customer()
+                : m.the_payment_provider_did_not_answer_it_is(),
+          })}
         </Alert>
       ))}
       {refund ? (

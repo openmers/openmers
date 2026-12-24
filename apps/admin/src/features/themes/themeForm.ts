@@ -1,6 +1,7 @@
 import type { ContractClient, contract } from "@openmers/contract"
 import { RpcError } from "../../lib/api"
 import { apiErrorCode, toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 type Client = ContractClient<typeof contract>
 
@@ -21,7 +22,7 @@ export const COLOR_SETTING_KEYS = [
 ] as const
 export type ColorSettingKey = (typeof COLOR_SETTING_KEYS)[number]
 export const HEX_COLOR_PATTERN = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/
-export const INVALID_COLOR_MESSAGE = "Use a hex color such as #RGB or #RRGGBB."
+export const INVALID_COLOR_MESSAGE = m.use_a_hex_color_such_as_rgb_or()
 
 export function isValidHexColor(value: string): boolean {
   return HEX_COLOR_PATTERN.test(value)
@@ -78,10 +79,10 @@ export function parseSettings(text: string): ParsedSettings {
   try {
     parsed = JSON.parse(text)
   } catch {
-    return { ok: false, error: "Settings must be valid JSON." }
+    return { ok: false, error: m.settings_must_be_valid_json() }
   }
   if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
-    return { ok: false, error: "Settings must be a JSON object." }
+    return { ok: false, error: m.settings_must_be_a_json_object() }
   }
   return { ok: true, value: parsed as Record<string, unknown> }
 }

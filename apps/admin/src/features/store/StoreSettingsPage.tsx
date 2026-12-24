@@ -17,6 +17,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { languageName, useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { coverMediaOptions } from "../blog/postsForm"
 import { StoreCompanyFields } from "./StoreCompanyFields"
 import { StoreIdentity } from "./StoreIdentity"
@@ -52,7 +53,7 @@ function StoreDetails() {
 
   return (
     <Container className="flex flex-col gap-4">
-      <Heading level="h2">Store details</Heading>
+      <Heading level="h2">{m.store_details()}</Heading>
       <StoreIdentity />
       {/* Keyed by the server copy: an update reload restarts the form from saved values. */}
       <StoreSettingsForm key={JSON.stringify(query.data)} settings={query.data} />
@@ -111,7 +112,7 @@ function StoreSettingsForm({ settings }: { settings: StoreSettings }) {
           : {}),
       }),
     onSuccess: () => {
-      toast.success("Store details saved")
+      toast.success(m.store_details_saved())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.store.settings.get.key() })
     },
     onError: (error) => toast.error(toApiError(error).message),
@@ -128,7 +129,7 @@ function StoreSettingsForm({ settings }: { settings: StoreSettings }) {
         {languages.map((lang) => (
           <div key={lang} className="flex flex-col gap-1">
             <Label htmlFor={`store-description-${lang}`}>
-              Description{languages.length > 1 ? ` (${languageName(lang)})` : ""}
+              {m.description_2({ detail: languages.length > 1 ? ` (${languageName(lang)})` : "" })}
             </Label>
             <Textarea
               id={`store-description-${lang}`}
@@ -139,12 +140,9 @@ function StoreSettingsForm({ settings }: { settings: StoreSettings }) {
             />
           </div>
         ))}
-        <Hint>
-          What you sell, in a sentence or two. Search engines and shared links show it for your home
-          page.
-        </Hint>
+        <Hint>{m.what_you_sell_in_a_sentence_or_two()}</Hint>
         <div className="flex flex-col gap-1">
-          <Label htmlFor="store-contact-email">Contact email</Label>
+          <Label htmlFor="store-contact-email">{m.contact_email()}</Label>
           <Input
             id="store-contact-email"
             type="email"
@@ -152,13 +150,10 @@ function StoreSettingsForm({ settings }: { settings: StoreSettings }) {
             value={contactEmail}
             onChange={(event) => setContactEmail(event.target.value)}
           />
-          <Hint>
-            Shown at the bottom of your storefront. Replies to e-mails from your store reach it too;
-            without it they go to the sender address, which may have no inbox.
-          </Hint>
+          <Hint>{m.shown_at_the_bottom_of_your_storefront_replies()}</Hint>
         </div>
         <div className="flex flex-col gap-1">
-          <Label htmlFor="store-address">Store address</Label>
+          <Label htmlFor="store-address">{m.store_address()}</Label>
           <Textarea
             id="store-address"
             rows={4}
@@ -166,22 +161,19 @@ function StoreSettingsForm({ settings }: { settings: StoreSettings }) {
             value={address}
             onChange={(event) => setAddress(event.target.value)}
           />
-          <Hint>
-            Shown at the bottom of your storefront and printed on order documents, return labels and
-            e-mails. Leave empty to hide.
-          </Hint>
+          <Hint>{m.shown_at_the_bottom_of_your_storefront_and()}</Hint>
         </div>
         <StoreCompanyFields value={company} onChange={setCompany} />
         {canReadMedia ? (
           <MediaPicker
             id="store-logo"
-            label="Logo"
+            label={m.logo()}
             value={logoMediaId}
             options={options}
-            noneLabel="No logo"
-            previewAlt="Selected logo"
+            noneLabel={m.no_logo()}
+            previewAlt={m.selected_logo()}
             previewClassName="object-contain"
-            hint="Shown at the top of your storefront, in the browser tab, on documents and in e-mails. Upload an image or pick one from the media library."
+            hint={m.shown_at_the_top_of_your_storefront_in()}
             canUpload={can("media:write")}
             onChange={setLogoMediaId}
           />
@@ -190,7 +182,7 @@ function StoreSettingsForm({ settings }: { settings: StoreSettings }) {
       {canSave ? (
         <div className="flex justify-end">
           <Button type="submit" isLoading={save.isPending} disabled={!dirty}>
-            Save
+            {m.save()}
           </Button>
         </div>
       ) : null}

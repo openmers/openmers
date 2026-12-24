@@ -16,30 +16,32 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
+import { lower } from "../../lib/text"
 import { useCursorPages } from "../../lib/useCursorPages"
+import { m } from "../../paraglide/messages.js"
 import { type StockOrderKind, type StockOrderRow, statusLabel, words } from "./stockOrderForm"
 
 const PAGE_SIZE = 20
 const column = createDataTableColumnHelper<StockOrderRow>()
 
 const columnsOf = (kind: StockOrderKind) => [
-  column.accessor("number", { header: "Number" }),
+  column.accessor("number", { header: m.number() }),
   column.accessor("from", {
     header: words[kind].from,
     cell: ({ row }) => row.original.from ?? "—",
   }),
-  column.accessor("location", { header: "To" }),
+  column.accessor("location", { header: m.to() }),
   column.accessor("status", {
-    header: "Status",
+    header: m.status(),
     cell: ({ row }) => statusLabel(kind, row.original),
   }),
   column.display({
     id: "units",
-    header: "Received",
-    cell: ({ row }) => `${row.original.done} of ${row.original.units}`,
+    header: m.received(),
+    cell: ({ row }) => m.of({ done: row.original.done, units: row.original.units }),
   }),
   column.accessor("createdAt", {
-    header: "Created",
+    header: m.created(),
     cell: ({ row }) => formatDate(row.original.createdAt),
   }),
 ]
@@ -83,7 +85,7 @@ export function StockOrdersPage({ kind }: { kind: StockOrderKind }) {
             variant="secondary"
             onClick={() => navigate({ to: "/stock/orders/new", search: { kind } })}
           >
-            New {text.one}
+            {m.new_2({ one: text.one })}
           </Button>
         ) : null}
       </DataTableToolbar>
@@ -94,7 +96,10 @@ export function StockOrdersPage({ kind }: { kind: StockOrderKind }) {
       ) : (
         <DataTableTable
           emptyState={{
-            empty: { heading: `No ${text.title.toLowerCase()} yet`, description: text.about },
+            empty: {
+              heading: m.no_yet_2({ title: lower(text.title) }),
+              description: text.about,
+            },
           }}
         />
       )}

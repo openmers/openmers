@@ -1,6 +1,7 @@
 import { XIcon } from "lucide-react"
 import { Dialog as SheetPrimitive } from "radix-ui"
 import type * as React from "react"
+import { m } from "../paraglide/messages.js"
 import { cn } from "../utils/cn"
 import { Button } from "./button"
 
@@ -61,9 +62,9 @@ function SheetContent({
         {children}
         {showCloseButton && (
           <SheetPrimitive.Close data-slot="sheet-close" asChild>
-            <Button variant="outline" className="absolute top-4 right-4" size="icon">
+            <Button variant="outline" className="absolute top-4 end-4" size="icon">
               <XIcon />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">{m.close()}</span>
             </Button>
           </SheetPrimitive.Close>
         )}
@@ -76,7 +77,7 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="sheet-header"
-      className={cn("flex flex-col gap-1 p-5 pr-14 pb-0", className)}
+      className={cn("flex flex-col gap-1 p-5 pe-14 pb-0", className)}
       {...props}
     />
   )

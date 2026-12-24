@@ -1,5 +1,6 @@
 import { Button, Input, Label, prompt } from "@openmers/ui"
 import { RichTextEditor } from "../../components/RichTextEditor"
+import { m } from "../../paraglide/messages.js"
 import { renderContent } from "../pages/markdown"
 import { PolicyDisclaimer } from "./PolicyDisclaimer"
 import type { PolicyVariable, Template } from "./policyRoles"
@@ -25,9 +26,9 @@ export function PolicyText({
     const replace =
       !bodyMd.trim() ||
       (await prompt({
-        title: "Replace this text?",
-        description: "The template takes the place of what is written here.",
-        confirmText: "Replace",
+        title: m.replace_this_text(),
+        description: m.the_template_takes_the_place_of_what_is(),
+        confirmText: m.replace(),
       }))
     if (replace) onChange({ title: template.title, bodyMd: renderContent(template.bodyMd) })
   }
@@ -38,12 +39,12 @@ export function PolicyText({
         <div className="flex items-start justify-between gap-4 rounded-lg border bg-muted p-3">
           <PolicyDisclaimer />
           <Button type="button" size="small" variant="secondary" onClick={insertTemplate}>
-            Insert template
+            {m.insert_template()}
           </Button>
         </div>
       ) : null}
       <div className="flex flex-col gap-1">
-        <Label htmlFor="policy-title">Title</Label>
+        <Label htmlFor="policy-title">{m.title()}</Label>
         <Input
           id="policy-title"
           maxLength={300}
@@ -54,7 +55,7 @@ export function PolicyText({
       </div>
       <RichTextEditor
         value={renderContent(bodyMd)}
-        placeholder="Write the policy or insert the template"
+        placeholder={m.write_the_policy_or_insert_the_template()}
         disabled={disabled}
         variables={variables}
         onChange={(html) => onChange({ bodyMd: html })}

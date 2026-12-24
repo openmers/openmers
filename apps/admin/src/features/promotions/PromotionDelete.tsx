@@ -16,6 +16,7 @@ import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { apiErrorCode, toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 /** Confirms and deletes an unused promotion; an in-use promotion must be disabled instead. */
 export function PromotionDelete({ publicId }: { publicId: string }) {
@@ -26,14 +27,14 @@ export function PromotionDelete({ publicId }: { publicId: string }) {
   const remove = useMutation({
     mutationFn: () => rpc.admin.promotions.delete({ publicId }),
     onSuccess: () => {
-      toast.success("Promotion deleted")
+      toast.success(m.promotion_deleted())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.promotions.key() })
       void navigate({ to: "/promotions" })
     },
     onError: (failure) => {
       setError(
         apiErrorCode(failure) === "CONFLICT"
-          ? "This promotion is in use and cannot be deleted. Disable it instead."
+          ? m.this_promotion_is_in_use_and_cannot_be()
           : toApiError(failure).message,
       )
     },
@@ -49,17 +50,16 @@ export function PromotionDelete({ publicId }: { publicId: string }) {
           setOpen(true)
         }}
       >
-        Delete
+        {m.delete()}
       </Button>
       <FocusModal open={open} onOpenChange={setOpen}>
         <FocusModalContent>
           <FocusModalHeader>
-            <FocusModalTitle>Delete promotion</FocusModalTitle>
+            <FocusModalTitle>{m.delete_promotion()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody>
             <FocusModalDescription>
-              This permanently deletes the promotion. A promotion that has been used cannot be
-              deleted; disable it instead.
+              {m.this_permanently_deletes_the_promotion_a_promotion_that()}
             </FocusModalDescription>
             {error ? (
               <Alert variant="error" className="mt-3">
@@ -70,7 +70,7 @@ export function PromotionDelete({ publicId }: { publicId: string }) {
           <FocusModalFooter>
             <FocusModalClose asChild>
               <Button type="button" variant="secondary" disabled={remove.isPending}>
-                Cancel
+                {m.cancel()}
               </Button>
             </FocusModalClose>
             <Button
@@ -79,7 +79,7 @@ export function PromotionDelete({ publicId }: { publicId: string }) {
               isLoading={remove.isPending}
               onClick={() => remove.mutate()}
             >
-              Delete
+              {m.delete()}
             </Button>
           </FocusModalFooter>
         </FocusModalContent>

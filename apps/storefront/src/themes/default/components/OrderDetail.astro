@@ -107,7 +107,7 @@ const progress = fulfillmentStatusLabel(waiting ? "unfulfilled" : fulfillmentSta
   </section>
   <section>
     <h2 class="txt-compact-large-plus mb-3">{m.payments()}</h2>
-    {paymentMethod && <p class="mb-2 text-sm">{paymentMethod}</p>}
+    {paymentMethod && <p class="mb-2 text-sm">{Astro.locals.own(paymentMethod)}</p>}
     {payments.length === 0
       ? !paymentMethod && <p class="text-sm text-muted-foreground">{m.no_payments_recorded()}</p>
       : (
@@ -123,7 +123,7 @@ const progress = fulfillmentStatusLabel(waiting ? "unfulfilled" : fulfillmentSta
   </section>
 </div>
 
-{collected && <p class="mb-8 text-sm">{m.pick_up_at({ place: pickup })}</p>}
+{collected && <p class="mb-8 text-sm">{m.pick_up_at({ place: Astro.locals.own(pickup) })}</p>}
 
 {deliveryLines.length > 0 && !collected && (
   <section class="mb-8">

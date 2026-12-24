@@ -10,6 +10,7 @@ import {
   TableHeaderCell,
   TableRow,
 } from "@openmers/ui"
+import { m } from "../../paraglide/messages.js"
 import { VariantSearchPicker } from "../prices/VariantSearchPicker"
 import type { Line } from "./draftOrderForm"
 
@@ -66,22 +67,22 @@ export function DraftLines({
             ])
           }
         >
-          Add an item not in the catalog
+          {m.add_an_item_not_in_the_catalog()}
         </Button>
       </div>
       {lines.length > 0 ? (
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHeaderCell>Item</TableHeaderCell>
-              <TableHeaderCell>Quantity</TableHeaderCell>
-              <TableHeaderCell>Price ({currency})</TableHeaderCell>
+              <TableHeaderCell>{m.item()}</TableHeaderCell>
+              <TableHeaderCell>{m.quantity()}</TableHeaderCell>
+              <TableHeaderCell>{m.price_2({ currency })}</TableHeaderCell>
               <TableHeaderCell />
             </TableRow>
           </TableHeader>
           <TableBody>
             {lines.map((line, index) => {
-              const label = line.sku ?? (line.name || `item ${index + 1}`)
+              const label = line.sku ?? (line.name || m.item_2({ index: index + 1 }))
               return (
                 <TableRow key={line.key}>
                   <TableCell>
@@ -93,8 +94,8 @@ export function DraftLines({
                           size="small"
                           className="w-48"
                           maxLength={200}
-                          placeholder="Name"
-                          aria-label={`Name of item ${index + 1}`}
+                          placeholder={m.name()}
+                          aria-label={m.name_of_item({ index: index + 1 })}
                           value={line.name}
                           onChange={(event) => set(line.key, { name: event.target.value })}
                         />
@@ -105,7 +106,7 @@ export function DraftLines({
                             set(line.key, { physical: checked === true })
                           }
                         />
-                        <Label htmlFor={`physical-${line.key}`}>Needs delivery</Label>
+                        <Label htmlFor={`physical-${line.key}`}>{m.needs_delivery()}</Label>
                       </div>
                     )}
                   </TableCell>
@@ -114,7 +115,7 @@ export function DraftLines({
                       size="small"
                       className="w-20"
                       inputMode="numeric"
-                      aria-label={`Quantity of ${label}`}
+                      aria-label={m.quantity_of({ label })}
                       value={line.quantity}
                       onChange={(event) => set(line.key, { quantity: event.target.value })}
                     />
@@ -124,8 +125,8 @@ export function DraftLines({
                       size="small"
                       className="w-28"
                       inputMode="decimal"
-                      placeholder={line.variant ? "Shop price" : "0.00"}
-                      aria-label={`Price of ${label}`}
+                      placeholder={line.variant ? m.shop_price() : "0.00"}
+                      aria-label={m.price_of({ label })}
                       value={line.price}
                       onChange={(event) => set(line.key, { price: event.target.value })}
                     />
@@ -135,10 +136,10 @@ export function DraftLines({
                       type="button"
                       size="small"
                       variant="transparent"
-                      aria-label={`Remove ${label}`}
+                      aria-label={m.remove_6({ label })}
                       onClick={() => onChange(lines.filter((item) => item.key !== line.key))}
                     >
-                      Remove
+                      {m.remove_2()}
                     </Button>
                   </TableCell>
                 </TableRow>

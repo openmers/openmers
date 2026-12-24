@@ -20,6 +20,7 @@ import { useMutation } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import { Field, LocationFields } from "./CompanyAddressField"
 import {
   buildCompanyAddress,
@@ -92,7 +93,7 @@ function AddressForm({
         : rpc.admin.companies.addAddress({ id: companyId, ...input })
     },
     onSuccess: () => {
-      toast.success(address ? "Address saved" : "Address added")
+      toast.success(address ? m.address_saved() : m.address_added())
       onSaved()
     },
     onError: (error) => setErrors({ form: toApiError(error).message }),
@@ -108,17 +109,17 @@ function AddressForm({
   return (
     <>
       <FocusModalHeader>
-        <FocusModalTitle>{address ? "Edit address" : "New address"}</FocusModalTitle>
+        <FocusModalTitle>{address ? m.edit_address() : m.new_address()}</FocusModalTitle>
       </FocusModalHeader>
       <FocusModalBody className="flex flex-col gap-3">
         {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Type" htmlFor="company-address-type">
+          <Field label={m.type()} htmlFor="company-address-type">
             <Select
               value={values.type}
               onValueChange={(value) => update("type", value as CompanyAddressType)}
             >
-              <SelectTrigger id="company-address-type" aria-label="Address type">
+              <SelectTrigger id="company-address-type" aria-label={m.address_type()}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -130,11 +131,11 @@ function AddressForm({
               </SelectContent>
             </Select>
           </Field>
-          <Field label="Label" htmlFor="company-address-label" error={errors.label}>
+          <Field label={m.label()} htmlFor="company-address-label" error={errors.label}>
             <Input
               id="company-address-label"
               value={values.label}
-              placeholder="e.g. Warehouse"
+              placeholder={m.e_g_warehouse()}
               maxLength={50}
               aria-invalid={errors.label ? true : undefined}
               aria-describedby={errors.label ? "company-address-label-error" : undefined}
@@ -142,7 +143,11 @@ function AddressForm({
             />
           </Field>
         </div>
-        <Field label="Contact name" htmlFor="company-address-contact" error={errors.contactName}>
+        <Field
+          label={m.contact_name()}
+          htmlFor="company-address-contact"
+          error={errors.contactName}
+        >
           <Input
             id="company-address-contact"
             value={values.contactName}
@@ -152,7 +157,11 @@ function AddressForm({
             onChange={(event) => update("contactName", event.currentTarget.value)}
           />
         </Field>
-        <Field label="Address line 1" htmlFor="company-address-line1" error={errors.addressLine1}>
+        <Field
+          label={m.address_line_1()}
+          htmlFor="company-address-line1"
+          error={errors.addressLine1}
+        >
           <Input
             id="company-address-line1"
             value={values.addressLine1}
@@ -162,7 +171,11 @@ function AddressForm({
             onChange={(event) => update("addressLine1", event.currentTarget.value)}
           />
         </Field>
-        <Field label="Address line 2" htmlFor="company-address-line2" error={errors.addressLine2}>
+        <Field
+          label={m.address_line_2()}
+          htmlFor="company-address-line2"
+          error={errors.addressLine2}
+        >
           <Input
             id="company-address-line2"
             value={values.addressLine2}
@@ -173,7 +186,7 @@ function AddressForm({
           />
         </Field>
         <LocationFields values={values} errors={errors} update={update} />
-        <Field label="Phone" htmlFor="company-address-phone" error={errors.phone}>
+        <Field label={m.phone()} htmlFor="company-address-phone" error={errors.phone}>
           <Input
             id="company-address-phone"
             value={values.phone}
@@ -188,11 +201,11 @@ function AddressForm({
       <FocusModalFooter>
         <FocusModalClose asChild>
           <Button type="button" variant="secondary" disabled={save.isPending}>
-            Cancel
+            {m.cancel()}
           </Button>
         </FocusModalClose>
         <Button type="button" isLoading={save.isPending} onClick={submit}>
-          Save
+          {m.save()}
         </Button>
       </FocusModalFooter>
     </>

@@ -4,6 +4,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { printHtml } from "../../lib/printHtml"
+import { m } from "../../paraglide/messages.js"
 import { type OrderBulkTagAction, OrderBulkTagDialog } from "./OrderBulkTagDialog"
 import { OrderSendDialog, type SendMode } from "./OrderSendDialog"
 import type { OrderRow } from "./orderColumns"
@@ -40,7 +41,7 @@ export function OrderBulkActions({
         disabled={disabled || printSlips.isPending}
         onClick={() => printSlips.mutate(ids)}
       >
-        Print packing slips{count}
+        {m.print_packing_slips({ count })}
       </Button>
       {canWrite ? (
         <>
@@ -51,7 +52,7 @@ export function OrderBulkActions({
             disabled={disabled}
             onClick={() => setSending({ mode: "ship", orders })}
           >
-            Ship{count}
+            {m.ship({ count })}
           </Button>
           <Button
             type="button"
@@ -60,7 +61,7 @@ export function OrderBulkActions({
             disabled={disabled}
             onClick={() => setSending({ mode: "deliver", orders })}
           >
-            Mark as delivered
+            {m.mark_as_delivered()}
           </Button>
           <Button
             type="button"
@@ -69,7 +70,7 @@ export function OrderBulkActions({
             disabled={disabled}
             onClick={() => setTagAction("add")}
           >
-            Add tag{count}
+            {m.add_tag_2({ count })}
           </Button>
           <Button
             type="button"
@@ -78,7 +79,7 @@ export function OrderBulkActions({
             disabled={disabled}
             onClick={() => setTagAction("remove")}
           >
-            Remove tag
+            {m.remove_tag()}
           </Button>
         </>
       ) : null}

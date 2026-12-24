@@ -126,6 +126,7 @@ describe("migrations", () => {
       "0108_exchange-wish-credit-limit.sql",
       "0109_campaign-audience.sql",
       "0110_email-automations.sql",
+      "0111_admin-language.sql",
     ])
   })
 
@@ -230,6 +231,7 @@ describe("migrations", () => {
         "0108_exchange-wish-credit-limit.sql",
         "0109_campaign-audience.sql",
         "0110_email-automations.sql",
+        "0111_admin-language.sql",
       ])
       const pairs = (table: string) =>
         old.prepare(`SELECT channel_id FROM ${table} ORDER BY channel_id`).pluck().all()

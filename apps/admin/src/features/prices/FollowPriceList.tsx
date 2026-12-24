@@ -18,6 +18,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import type { PriceList } from "./priceForm"
 
 const NONE = "none"
@@ -34,7 +35,7 @@ export function FollowPriceList({ list, lists }: { list: PriceList; lists: Price
   const save = useMutation({
     mutationFn: rpc.admin.priceLists.follow,
     onSuccess: () => {
-      toast.success("Price rule saved")
+      toast.success(m.price_rule_saved())
       setOverwrite(false)
       void queryClient.invalidateQueries({ queryKey: rpc.admin.priceLists.key() })
       void queryClient.invalidateQueries({ queryKey: rpc.admin.prices.key() })
@@ -51,12 +52,12 @@ export function FollowPriceList({ list, lists }: { list: PriceList; lists: Price
   const problem = !chosen
     ? null
     : !(values.rate > 0)
-      ? "Enter an exchange rate above 0."
+      ? m.enter_an_exchange_rate_above_0()
       : !(values.percent >= -99 && values.percent <= 1000)
-        ? "Enter a percentage from -99 to 1000."
+        ? m.enter_a_percentage_from_99_to_1000()
         : values.ending !== null &&
             !(Number.isInteger(values.ending) && values.ending >= 0 && values.ending <= 99)
-          ? "The price ending is a whole number from 0 to 99."
+          ? m.the_price_ending_is_a_whole_number_from()
           : null
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -71,22 +72,21 @@ export function FollowPriceList({ list, lists }: { list: PriceList; lists: Price
 
   return (
     <form className="flex flex-col gap-3" onSubmit={submit} noValidate>
-      <Heading level="h3">Price rule</Heading>
+      <Heading level="h3">{m.price_rule()}</Heading>
       <Text size="small" className="text-muted-foreground">
-        Take the prices from another list and keep them in step with it. A price you type in below
-        stays as you typed it.
+        {m.take_the_prices_from_another_list_and_keep()}
       </Text>
       {save.error ? <Alert variant="error">{toApiError(save.error).message}</Alert> : null}
       <div className="flex flex-col gap-1">
-        <Label id="follow-source-label">Take prices from</Label>
+        <Label id="follow-source-label">{m.take_prices_from()}</Label>
         <Select value={source} onValueChange={(value) => setSource(String(value))}>
           <SelectTrigger aria-labelledby="follow-source-label">
             <SelectValue>
-              {chosen ? `${chosen.name} (${chosen.currency})` : "No list, prices are typed in"}
+              {chosen ? `${chosen.name} (${chosen.currency})` : m.no_list_prices_are_typed_in()}
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={NONE}>No list, prices are typed in</SelectItem>
+            <SelectItem value={NONE}>{m.no_list_prices_are_typed_in()}</SelectItem>
             {sources.map((other) => (
               <SelectItem key={other.publicId} value={other.publicId}>
                 {other.name} ({other.currency})
@@ -101,7 +101,7 @@ export function FollowPriceList({ list, lists }: { list: PriceList; lists: Price
             {converts ? (
               <div className="flex flex-col gap-1">
                 <Label htmlFor="follow-rate">
-                  1 {chosen.currency} in {list.currency}
+                  {m.n1_in({ currency: chosen.currency, currency2: list.currency })}
                 </Label>
                 <Input
                   id="follow-rate"
@@ -112,17 +112,17 @@ export function FollowPriceList({ list, lists }: { list: PriceList; lists: Price
               </div>
             ) : null}
             <div className="flex flex-col gap-1">
-              <Label htmlFor="follow-percent">Change (%)</Label>
+              <Label htmlFor="follow-percent">{m.change_2()}</Label>
               <Input
                 id="follow-percent"
                 inputMode="decimal"
                 value={percent}
                 onChange={(event) => setPercent(event.target.value)}
               />
-              <Hint>-10 makes everything 10% cheaper.</Hint>
+              <Hint>{m.n10_makes_everything_10_cheaper()}</Hint>
             </div>
             <div className="flex flex-col gap-1">
-              <Label htmlFor="follow-ending">Prices end in</Label>
+              <Label htmlFor="follow-ending">{m.prices_end_in()}</Label>
               <Input
                 id="follow-ending"
                 inputMode="numeric"
@@ -130,7 +130,7 @@ export function FollowPriceList({ list, lists }: { list: PriceList; lists: Price
                 value={ending}
                 onChange={(event) => setEnding(event.target.value)}
               />
-              <Hint>99 gives 24.99. Empty: no rounding.</Hint>
+              <Hint>{m.n99_gives_24_99_empty_no_rounding()}</Hint>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -139,7 +139,7 @@ export function FollowPriceList({ list, lists }: { list: PriceList; lists: Price
               checked={overwrite}
               onCheckedChange={(checked) => setOverwrite(checked === true)}
             />
-            <Label htmlFor="follow-overwrite">Also replace the prices typed in by hand</Label>
+            <Label htmlFor="follow-overwrite">{m.also_replace_the_prices_typed_in_by_hand()}</Label>
           </div>
         </>
       ) : null}
@@ -150,7 +150,7 @@ export function FollowPriceList({ list, lists }: { list: PriceList; lists: Price
       ) : null}
       {chosen || follow ? (
         <Button type="submit" className="self-start" disabled={save.isPending || problem !== null}>
-          Save rule
+          {m.save_rule()}
         </Button>
       ) : null}
     </form>

@@ -1,6 +1,6 @@
-import { ChevronRightIcon } from "lucide-react"
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui"
 import type * as React from "react"
+import { ChevronRight } from "../directionalIcons"
 import { cn } from "../utils/cn"
 
 function DropdownMenuSub({ ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Sub>) {
@@ -20,13 +20,13 @@ function DropdownMenuSubTrigger({
       data-slot="dropdown-menu-sub-trigger"
       data-inset={inset}
       className={cn(
-        "squircle relative flex min-h-7 cursor-default items-center gap-2 rounded-(--radius-item) px-2 py-1 text-sm outline-hidden select-none focus:bg-accent data-disabled:pointer-events-none data-disabled:text-disabled-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground data-inset:pl-8 data-open:bg-accent",
+        "squircle relative flex min-h-7 cursor-default items-center gap-2 rounded-(--radius-item) px-2 py-1 text-sm outline-hidden select-none focus:bg-accent data-disabled:pointer-events-none data-disabled:text-disabled-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground data-inset:ps-8 data-open:bg-accent",
         className,
       )}
       {...props}
     >
       {children}
-      <ChevronRightIcon className="ml-auto" />
+      <ChevronRight className="ms-auto" />
     </DropdownMenuPrimitive.SubTrigger>
   )
 }

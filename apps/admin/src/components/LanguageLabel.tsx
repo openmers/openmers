@@ -42,7 +42,7 @@ import {
   US,
   VN,
 } from "country-flag-icons/react/3x2"
-import { languageName } from "../lib/languages"
+import { languageName, ownLanguageName } from "../lib/languages"
 
 const flags = {
   ...{ AZ, BG, BR, CN, CZ, DE, DK, EE, EG, ES, FI, FR, GB, GE, GR, HR, HU, ID, IL, IN, IR },
@@ -58,13 +58,13 @@ function flagOf(code: string) {
   }
 }
 
-/** A language with its flag before it; one without a flag here shows its name alone. */
-export function LanguageLabel({ code }: { code: string }) {
+/** A language with its flag before it; one without a flag shows its name alone. `own`: in that language. */
+export function LanguageLabel({ code, own = false }: { code: string; own?: boolean }) {
   const Flag = flagOf(code)
   return (
     <>
       {Flag ? <Flag aria-hidden className="size-4" /> : null}
-      {languageName(code)}
+      {own ? ownLanguageName(code) : languageName(code)}
     </>
   )
 }

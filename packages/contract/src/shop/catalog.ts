@@ -116,6 +116,8 @@ export const shopCatalog = {
       country: z.string().nullable(),
       type: z.enum(["b2c", "b2b", "hybrid"]),
       defaultLang: z.string(),
+      /** Language → short merchant text, such as a menu label → its translation. */
+      texts: z.record(z.string(), z.record(z.string(), z.string())),
       langs: z.array(z.string()),
       markets: z.array(
         z.object({ id: z.string(), name: z.string(), currency: z.string(), lang: z.string() }),

@@ -36,8 +36,8 @@ const chosen = options.find((option) => option.selected)
               required
             />
             <span class="flex flex-col">
-              <span>{option.name}</span>
-              {option.description && <span class="text-muted-foreground">{option.description}</span>}
+              <span>{Astro.locals.own(option.name)}</span>
+              {option.description && <span class="text-muted-foreground">{Astro.locals.own(option.description)}</span>}
             </span>
             <span class="text-muted-foreground">{option.amountText}</span>
           </label>

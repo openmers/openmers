@@ -2,6 +2,7 @@ import { Badge, createDataTableColumnHelper } from "@openmers/ui"
 import { FulfillmentBadge, PaymentBadge } from "../../components/OrderBadges"
 import { formatDate, formatMoney } from "../../lib/format"
 import { statusLabel } from "../../lib/statusLabel"
+import { m } from "../../paraglide/messages.js"
 
 export type OrderRow = {
   id: string
@@ -22,30 +23,30 @@ const column = createDataTableColumnHelper<OrderRow>()
 
 export const orderColumns = [
   column.select(),
-  column.accessor("number", { header: "Order" }),
+  column.accessor("number", { header: m.order() }),
   column.accessor("placedAt", {
-    header: "Placed",
+    header: m.placed(),
     cell: ({ row }) => formatDate(row.original.placedAt),
   }),
   column.accessor("buyer", {
-    header: "Customer",
+    header: m.customer(),
     cell: ({ row }) => row.original.buyer ?? "-",
   }),
   column.accessor("state", {
-    header: "Status",
+    header: m.status(),
     cell: ({ row }) => statusLabel(row.original.state),
   }),
   column.accessor("stockException", {
-    header: "Stock",
+    header: m.stock(),
     cell: ({ row }) =>
-      row.original.stockException ? <Badge color="red">Not reserved</Badge> : null,
+      row.original.stockException ? <Badge color="red">{m.not_reserved()}</Badge> : null,
   }),
   column.accessor("paymentStatus", {
-    header: "Payment",
+    header: m.payment_2(),
     cell: ({ row }) => <PaymentBadge order={row.original} />,
   }),
   column.accessor("fulfillmentStatus", {
-    header: "Shipping",
+    header: m.shipping(),
     cell: ({ row }) =>
       row.original.state === "cancelled" ? (
         "-"
@@ -60,7 +61,7 @@ export const orderColumns = [
       ),
   }),
   column.accessor("totalGross", {
-    header: "Total",
+    header: m.total(),
     align: "right",
     headerAlign: "right",
     cell: ({ row }) => formatMoney(row.original.totalGross, row.original.currency),

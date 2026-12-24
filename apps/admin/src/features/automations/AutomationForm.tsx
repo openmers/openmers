@@ -15,6 +15,7 @@ import { type FormEvent, useState } from "react"
 import { RichTextEditor } from "../../components/RichTextEditor"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import { MailPreview } from "../campaigns/MailPreview"
 import { AUTOMATION_KINDS, type Automation, UNIT_HOURS, waitUnit } from "./automationKinds"
 
@@ -49,7 +50,7 @@ export function AutomationForm({
         body: body.trim(),
       }),
     onSuccess: () => {
-      toast.success("Automation saved")
+      toast.success(m.automation_saved())
       onClose()
     },
   })
@@ -57,8 +58,8 @@ export function AutomationForm({
     mutationFn: () => rpc.admin.automations.testSend({ kind }),
     onSuccess: (result) =>
       result.status === "sent"
-        ? toast.success("Test sent to your own address")
-        : toast.error(result.error ?? "The test could not be sent"),
+        ? toast.success(m.test_sent_to_your_own_address())
+        : toast.error(result.error ?? m.the_test_could_not_be_sent()),
     onError: (error) => toast.error(toApiError(error).message),
   })
   const valid = waitOk && subject.trim() !== "" && body.trim() !== ""
@@ -81,16 +82,13 @@ export function AutomationForm({
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2">
             <Switch id="automation-on" checked={enabled} onCheckedChange={setEnabled} />
-            <Label htmlFor="automation-on">Send this e-mail</Label>
+            <Label htmlFor="automation-on">{m.send_this_e_mail()}</Label>
           </div>
-          <Hint>
-            It starts with customers whose turn comes after you turn it on. For everybody before
-            that, send a campaign.
-          </Hint>
+          <Hint>{m.it_starts_with_customers_whose_turn_comes_after()}</Hint>
         </div>
         <div className="flex max-w-xs flex-col gap-1">
           <Label htmlFor="automation-wait">
-            Wait ({unit}) {after}
+            {m.wait({ unit: unit === "days" ? m.unit_days() : m.unit_hours(), after })}
           </Label>
           <Input
             id="automation-wait"
@@ -102,12 +100,12 @@ export function AutomationForm({
           />
           {waitOk ? null : (
             <Hint variant="error" role="alert">
-              Enter a whole number, up to a year.
+              {m.enter_a_whole_number_up_to_a_year()}
             </Hint>
           )}
         </div>
         <div className="flex flex-col gap-1">
-          <Label htmlFor="automation-subject">Subject</Label>
+          <Label htmlFor="automation-subject">{m.subject()}</Label>
           <Input
             id="automation-subject"
             maxLength={200}
@@ -116,16 +114,13 @@ export function AutomationForm({
           />
         </div>
         <div className="flex flex-col gap-1">
-          <Label>Body</Label>
-          <RichTextEditor value={body} placeholder="Write your e-mail" onChange={setBody} />
-          <Hint>
-            Your logo, address and an unsubscribe link are added. To give a discount, make a code
-            under Promotions and write it here.
-          </Hint>
+          <Label>{m.body()}</Label>
+          <RichTextEditor value={body} placeholder={m.write_your_e_mail()} onChange={setBody} />
+          <Hint>{m.your_logo_address_and_an_unsubscribe_link_are()}</Hint>
         </div>
         <div className="flex flex-wrap justify-end gap-2">
           <Button type="button" variant="secondary" disabled={save.isPending} onClick={onClose}>
-            Cancel
+            {m.cancel()}
           </Button>
           <MailPreview subject={subject} body={body} />
           <Button
@@ -133,13 +128,13 @@ export function AutomationForm({
             variant="secondary"
             isLoading={test.isPending}
             disabled={textChanged}
-            title={textChanged ? "Save your changes first" : undefined}
+            title={textChanged ? m.save_your_changes_first() : undefined}
             onClick={() => test.mutate()}
           >
-            Send me a test
+            {m.send_me_a_test()}
           </Button>
           <Button type="submit" isLoading={save.isPending} disabled={!valid}>
-            Save
+            {m.save()}
           </Button>
         </div>
       </form>

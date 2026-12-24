@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { languageName, useShopLanguages } from "../../lib/languages"
+import { m } from "../../paraglide/messages.js"
 import { FieldValueList } from "./FieldValueList"
 import type { FieldDefinition, FieldEntity, FieldValues } from "./fieldTypes"
 
@@ -53,7 +54,7 @@ function Fields({
   if (fields.length === 0) return null
   return (
     <fieldset disabled={disabled} className="flex flex-col gap-4">
-      <Heading level="h2">Custom fields</Heading>
+      <Heading level="h2">{m.custom_fields()}</Heading>
       {fields.map((field) => (
         <FieldRow
           key={field.id}

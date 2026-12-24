@@ -15,6 +15,8 @@ import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { lower } from "../../lib/text"
+import { m } from "../../paraglide/messages.js"
 import type { HandlerDef } from "./paymentHandlers"
 
 type Credential = NonNullable<HandlerDef["credentials"]>[number]
@@ -38,7 +40,7 @@ function CredentialField({
       rpc.admin.paymentCredentials.set({ handlerCode, name: credential.name, value }),
     onSuccess: () => {
       setValue("")
-      toast.success(`${credential.label} saved`)
+      toast.success(m.saved({ label: credential.label }))
       void queryClient.invalidateQueries({
         queryKey: rpc.admin.paymentCredentials.get.key({ input: { handlerCode } }),
       })
@@ -55,7 +57,7 @@ function CredentialField({
     <form className="flex flex-col gap-1" onSubmit={submit}>
       <div className="flex items-center gap-2">
         <Label htmlFor={id}>{credential.label}</Label>
-        <Badge color={isSet ? "green" : "orange"}>{isSet ? "Saved" : "Missing"}</Badge>
+        <Badge color={isSet ? "green" : "orange"}>{isSet ? m.saved_2() : m.missing()}</Badge>
       </div>
       <div className="flex gap-2">
         <Input
@@ -64,17 +66,17 @@ function CredentialField({
           autoComplete="off"
           value={value}
           disabled={disabled}
-          placeholder={isSet ? "Enter a new value to replace it" : ""}
+          placeholder={isSet ? m.enter_a_new_value_to_replace_it() : ""}
           onChange={(event) => setValue(event.target.value)}
         />
         <Button
           type="submit"
           variant="secondary"
-          aria-label={`Save ${credential.label.toLowerCase()}`}
+          aria-label={m.save_2({ label: lower(credential.label) })}
           disabled={disabled || value.trim() === ""}
           isLoading={save.isPending}
         >
-          Save
+          {m.save()}
         </Button>
       </div>
       {credential.hint ? <Hint>{credential.hint}</Hint> : null}
@@ -103,16 +105,14 @@ export function PaymentCredentials({
   return (
     <Container className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <Heading level="h2">{def.label} keys</Heading>
+        <Heading level="h2">{m.keys({ label: def.label })}</Heading>
         <Text size="small" className="text-muted-foreground">
-          Stored encrypted and shared by every channel. A saved key is never shown again.
+          {m.stored_encrypted_and_shared_by_every_channel_a()}
         </Text>
       </div>
       {query.error ? <Alert variant="error">{toApiError(query.error).message}</Alert> : null}
       {data && !data.vaultReady ? (
-        <Alert variant="warning">
-          Keys cannot be stored: OPENMERS_KEK is not set on the server.
-        </Alert>
+        <Alert variant="warning">{m.keys_cannot_be_stored_openmers_kek_is_not()}</Alert>
       ) : null}
       {data
         ? def.credentials.map((credential) => (
@@ -128,14 +128,16 @@ export function PaymentCredentials({
       {def.webhookEvents ? (
         <div className="flex flex-col gap-1">
           <Text size="small" weight="plus">
-            Webhook address
+            {m.webhook_address()}
           </Text>
           <Text size="small" className="break-all">
             {`${window.location.origin}/hooks/payments/${methodCode}`}
           </Text>
           <Hint>
-            {`Add it in your ${def.label} account so payments and refunds arrive here.`}
-            {def.webhookEvents.length > 0 ? ` Events: ${def.webhookEvents.join(", ")}.` : ""}
+            {m.add_it_in_your_account_so_payments_and({ label: def.label })}
+            {def.webhookEvents.length > 0
+              ? m.events({ webhookEvents: def.webhookEvents.join(", ") })
+              : ""}
           </Hint>
         </div>
       ) : null}

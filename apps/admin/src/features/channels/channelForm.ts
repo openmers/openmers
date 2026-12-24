@@ -1,4 +1,5 @@
 import { type ContractClient, channelUpdateInputSchema, type contract } from "@openmers/contract"
+import { m } from "../../paraglide/messages.js"
 
 type Client = ContractClient<typeof contract>
 export type ChannelDetail = Awaited<ReturnType<Client["admin"]["channels"]["get"]>>
@@ -56,14 +57,14 @@ export function validate(input: UpdateInput): FieldErrors {
   for (const issue of parsed.success ? [] : parsed.error.issues) {
     const field = issue.path[0]
     if (typeof field === "string" && field in input) {
-      errors[field as ChannelField] ??= "This value is invalid."
+      errors[field as ChannelField] ??= m.this_value_is_invalid()
     }
   }
   if (!errors.defaultCurrency && !input.currencies.includes(input.defaultCurrency)) {
-    errors.defaultCurrency = "Must be one of the currencies."
+    errors.defaultCurrency = m.must_be_one_of_the_currencies()
   }
   if (!errors.defaultLang && !input.langs.includes(input.defaultLang)) {
-    errors.defaultLang = "Must be one of the languages."
+    errors.defaultLang = m.must_be_one_of_the_languages()
   }
   return errors
 }

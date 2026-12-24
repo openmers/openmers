@@ -1,6 +1,6 @@
 import { cva } from "class-variance-authority"
 
-export const datePickerGroupVariants = cva("pr-1 pl-1", {
+export const datePickerGroupVariants = cva("pe-1 ps-1", {
   variants: {
     size: { small: "h-7", base: "" },
   },

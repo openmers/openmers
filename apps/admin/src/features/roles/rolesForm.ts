@@ -1,4 +1,5 @@
 import type { ContractClient, contract } from "@openmers/contract"
+import { m } from "../../paraglide/messages.js"
 
 type Client = ContractClient<typeof contract>
 export type RoleListItem = Awaited<ReturnType<Client["admin"]["roles"]["list"]>>[number]
@@ -54,16 +55,16 @@ const CODE = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/
 function validate(values: RoleFormValues, isCreate: boolean, errors: FieldErrors): void {
   if (isCreate) {
     const code = values.code.trim()
-    if (code === "") errors.code = "Code is required."
+    if (code === "") errors.code = m.code_is_required()
     else if (!CODE.test(code)) {
-      errors.code = "Use letters, digits, `_` or `-`, starting with a letter (max 64)."
+      errors.code = m.use_letters_digits_or_starting_with_a_letter()
     }
   }
   const name = values.name.trim()
-  if (name === "") errors.name = "Name is required."
-  else if (name.length > 100) errors.name = "Name must be at most 100 characters."
+  if (name === "") errors.name = m.name_is_required()
+  else if (name.length > 100) errors.name = m.name_must_be_at_most_100_characters()
   if (values.description.trim().length > 500) {
-    errors.description = "Description must be at most 500 characters."
+    errors.description = m.description_must_be_at_most_500_characters()
   }
 }
 

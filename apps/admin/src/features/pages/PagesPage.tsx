@@ -28,6 +28,7 @@ import { usePermissions } from "../../lib/permissions"
 import { statusLabel } from "../../lib/statusLabel"
 import { useCursorPages } from "../../lib/useCursorPages"
 import { useRowLink } from "../../lib/useRowLink"
+import { m } from "../../paraglide/messages.js"
 import type { PageListItem } from "./pagesForm"
 
 export const PAGES_PAGE_SIZE = 100
@@ -37,10 +38,10 @@ type PageStatus = (typeof STATUSES)[number]
 
 const column = createDataTableColumnHelper<PageListItem>()
 const columns = [
-  column.accessor("title", { header: "Title", cell: ({ row }) => row.original.title || "—" }),
-  column.accessor("slug", { header: "Slug" }),
+  column.accessor("title", { header: m.title(), cell: ({ row }) => row.original.title || "—" }),
+  column.accessor("slug", { header: m.slug() }),
   column.accessor("status", {
-    header: "Status",
+    header: m.status(),
     cell: ({ row }) => {
       const { status, publishedAt } = row.original
       if (status === "published" && publishedAt && publishedAt > Date.now()) {
@@ -54,7 +55,7 @@ const columns = [
     },
   }),
   column.accessor("publishedAt", {
-    header: "Published",
+    header: m.published(),
     cell: ({ row }) => (
       <Text size="small" className="text-muted-foreground">
         {row.original.publishedAt ? dateInput(row.original.publishedAt).replace("T", " ") : "—"}
@@ -62,7 +63,7 @@ const columns = [
     ),
   }),
   column.accessor("channelIds", {
-    header: "Channel",
+    header: m.channel(),
     cell: ({ row }) => (
       <Text size="small" className="text-muted-foreground">
         {row.original.channelIds.join(", ") || "—"}
@@ -109,10 +110,10 @@ export function PagesPage() {
     <div className="flex flex-col gap-6">
       <DataTable instance={instance}>
         <DataTableToolbar className="flex-wrap gap-2">
-          <Heading level="h2" className="mr-auto">
-            Pages
+          <Heading level="h2" className="me-auto">
+            {m.pages()}
           </Heading>
-          <DataTableSearch className="w-64 min-w-0 max-w-full" placeholder="Search title" />
+          <DataTableSearch className="w-64 min-w-0 max-w-full" placeholder={m.search_title()} />
           <Select
             size="small"
             value={status ?? ALL}
@@ -121,11 +122,11 @@ export function PagesPage() {
               pages.reset()
             }}
           >
-            <SelectTrigger aria-label="Status filter" className="w-36">
+            <SelectTrigger aria-label={m.status_filter()} className="w-36">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL}>All statuses</SelectItem>
+              <SelectItem value={ALL}>{m.all_statuses()}</SelectItem>
               {STATUSES.map((value) => (
                 <SelectItem key={value} value={value}>
                   {statusLabel(value)}
@@ -135,7 +136,7 @@ export function PagesPage() {
           </Select>
           {can("pages:write") ? (
             <Button size="small" variant="secondary" onClick={() => navigate({ to: "/pages/new" })}>
-              New page
+              {m.new_page()}
             </Button>
           ) : null}
         </DataTableToolbar>
@@ -147,8 +148,8 @@ export function PagesPage() {
           <DataTableTable
             emptyState={{
               empty: {
-                heading: "No pages",
-                description: "Content pages for the active channel appear here.",
+                heading: m.no_pages(),
+                description: m.content_pages_for_the_active_channel_appear_here(),
               },
             }}
           />
@@ -156,9 +157,9 @@ export function PagesPage() {
         <DataTablePagination />
       </DataTable>
       <Text size="small" className="text-muted-foreground">
-        Return, privacy and sales texts are written under{" "}
+        {m.return_privacy_and_sales_texts_are_written_under()}{" "}
         <Link to="/settings/policies" className="text-link hover:underline">
-          Settings → Policies
+          {m.settings_policies()}
         </Link>
         .
       </Text>

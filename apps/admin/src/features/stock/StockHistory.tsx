@@ -16,6 +16,7 @@ import { ChoiceField } from "../../components/ChoiceField"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { useCursorPages } from "../../lib/useCursorPages"
+import { m } from "../../paraglide/messages.js"
 import type { StockHistoryRow, StockLevel } from "./stockForm"
 import { activityLabel } from "./stockReasons"
 
@@ -49,10 +50,10 @@ export function StockHistory({
     placeholderData: keepPreviousData,
   })
   const columns = [
-    column.accessor("at", { header: "When", cell: ({ row }) => formatDate(row.original.at) }),
+    column.accessor("at", { header: m.when(), cell: ({ row }) => formatDate(row.original.at) }),
     column.display({
       id: "activity",
-      header: "Activity",
+      header: m.activity(),
       cell: ({ row }) => (
         <span className="flex flex-col">
           <span>
@@ -90,24 +91,24 @@ export function StockHistory({
     }),
     column.display({
       id: "by",
-      header: "By",
+      header: m.by(),
       cell: ({ row }) => row.original.actorName ?? "—",
     }),
     column.display({
       id: "location",
-      header: "Location",
+      header: m.location(),
       cell: ({ row }) => nameOf(row.original.location),
     }),
     column.accessor("onHand", {
-      header: "On hand",
+      header: m.on_hand(),
       cell: ({ row }) => signed(row.original.onHand),
     }),
     column.accessor("reserved", {
-      header: "Reserved",
+      header: m.reserved(),
       cell: ({ row }) => signed(row.original.reserved),
     }),
     column.accessor("unavailable", {
-      header: "Held back",
+      header: m.held_back(),
       cell: ({ row }) => signed(row.original.unavailable),
     }),
   ]
@@ -123,14 +124,14 @@ export function StockHistory({
   return (
     <DataTable instance={instance}>
       <DataTableToolbar className="flex-wrap items-end justify-between gap-2">
-        <Heading level="h2">Stock history</Heading>
+        <Heading level="h2">{m.stock_history()}</Heading>
         {levels.length > 1 ? (
           <ChoiceField
             id="history-location"
-            label="Show location"
+            label={m.show_location()}
             value={location}
             options={[
-              { value: ALL, label: "All locations" },
+              { value: ALL, label: m.all_locations() },
               ...levels.map((item) => ({ value: item.location, label: nameOf(item.location) })),
             ]}
             disabled={false}
@@ -149,8 +150,8 @@ export function StockHistory({
         <DataTableTable
           emptyState={{
             empty: {
-              heading: "No changes yet",
-              description: "Sales, returns, moves and manual changes appear here.",
+              heading: m.no_changes_yet(),
+              description: m.sales_returns_moves_and_manual_changes_appear_here(),
             },
           }}
         />

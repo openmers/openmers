@@ -4,6 +4,7 @@ import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 
 type Options = { packageWeight: number; sameCountryFirst: boolean }
 
@@ -22,7 +23,7 @@ function OptionsForm({ saved }: { saved: Options }) {
   const save = useMutation({
     mutationFn: () => rpc.admin.shippingMethods.optionsUpdate({ packageWeight, sameCountryFirst }),
     onSuccess: () => {
-      toast.success("Shipping settings saved")
+      toast.success(m.shipping_settings_saved())
       void queryClient.invalidateQueries({
         queryKey: rpc.admin.shippingMethods.optionsGet.key(),
       })
@@ -39,9 +40,9 @@ function OptionsForm({ saved }: { saved: Options }) {
     <Container>
       <form onSubmit={submit}>
         <fieldset className="flex flex-col gap-4" disabled={!canWrite || save.isPending}>
-          <Heading level="h2">Packing and sending</Heading>
+          <Heading level="h2">{m.packing_and_sending()}</Heading>
           <div className="flex max-w-lg flex-col gap-1">
-            <Label htmlFor="package-weight">Package weight (g)</Label>
+            <Label htmlFor="package-weight">{m.package_weight_g()}</Label>
             <Input
               id="package-weight"
               type="number"
@@ -51,7 +52,7 @@ function OptionsForm({ saved }: { saved: Options }) {
               value={weight}
               onChange={(event) => setWeight(event.target.value)}
             />
-            <Hint>Box and filling; added to the items when a fee depends on weight.</Hint>
+            <Hint>{m.box_and_filling_added_to_the_items_when()}</Hint>
           </div>
           <div className="flex items-center gap-2">
             <Switch
@@ -59,13 +60,11 @@ function OptionsForm({ saved }: { saved: Options }) {
               checked={sameCountryFirst}
               onCheckedChange={setSameCountryFirst}
             />
-            <Label htmlFor="same-country">
-              Send from a warehouse in the buyer's country first, if one has the items
-            </Label>
+            <Label htmlFor="same-country">{m.send_from_a_warehouse_in_the_buyers_country()}</Label>
           </div>
           {canWrite ? (
             <Button type="submit" className="w-fit" isLoading={save.isPending}>
-              Save
+              {m.save()}
             </Button>
           ) : null}
         </fieldset>

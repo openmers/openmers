@@ -1,6 +1,7 @@
 import { Alert, Button, Container, Heading } from "@openmers/ui"
 import { type FormEvent, type ReactNode, useState } from "react"
 import { firstLanguage, useShopLanguages } from "../../lib/languages"
+import { m } from "../../paraglide/messages.js"
 import { PageColumns } from "../shell/PageColumns"
 import { type FieldDef, ProductFieldRow } from "./ProductFieldRow"
 import { ProductLabelsCard } from "./ProductLabelsCard"
@@ -11,17 +12,17 @@ import type { FieldErrors, ProductField, ProductFormValues } from "./productForm
 import { newVariantsHint } from "./productOptionsForm"
 
 export const productFields: FieldDef[] = [
-  { name: "robots", label: "Robots" },
-  { name: "status", label: "Status", status: true },
+  { name: "robots", label: m.robots() },
+  { name: "status", label: m.status(), status: true },
   {
     name: "sku",
-    label: "SKU",
+    label: m.sku(),
     createOnly: true,
-    hint: "Generated from the title when left empty.",
+    hint: m.generated_from_the_title_when_left_empty(),
   },
-  { name: "taxCategoryCode", label: "Tax category", createOnly: true },
-  { name: "price", label: "Price", createOnly: true },
-  { name: "quantity", label: "In stock", createOnly: true },
+  { name: "taxCategoryCode", label: m.tax_category(), createOnly: true },
+  { name: "price", label: m.price(), createOnly: true },
+  { name: "quantity", label: m.in_stock(), createOnly: true },
 ]
 
 const SEO_FIELDS = new Set<ProductField>(["robots"])
@@ -77,7 +78,9 @@ export function ProductForm({
     .filter((field) => field.name !== "price" || priceCurrency)
     .filter((field) => field.name !== "quantity" || hasStock)
     .map((field) =>
-      field.name === "price" ? { ...field, label: `Price (${priceCurrency})` } : field,
+      field.name === "price"
+        ? { ...field, label: m.price_3({ priceCurrency: priceCurrency ?? "" }) }
+        : field,
     )
   const statusField = shown.find((field) => field.status)
   const seoFields = shown.filter((field) => SEO_FIELDS.has(field.name))
@@ -123,7 +126,7 @@ export function ProductForm({
                 {children}
                 {canSave ? (
                   <Button type="submit" isLoading={pending}>
-                    {mode === "create" ? "Create" : "Save"}
+                    {mode === "create" ? m.create() : m.save()}
                   </Button>
                 ) : null}
               </div>
@@ -145,7 +148,7 @@ export function ProductForm({
           ) : null}
           <ProductLabelsCard values={values} disabled={!canSave} onChange={onChange} />
           <Container className="flex flex-col gap-3">
-            <Heading level="h2">SEO</Heading>
+            <Heading level="h2">{m.seo()}</Heading>
             <fieldset className="flex flex-col gap-3" disabled={!canSave}>
               <ProductSeoFields values={values} onChange={onChange} lang={lang} />
               {seoFields.map(row)}

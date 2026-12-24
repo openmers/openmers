@@ -2,17 +2,18 @@ import { useMutation } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import { AuthCard } from "./AuthCard"
 import { useFragmentToken } from "./useFragmentToken"
 
 const fields = [
-  { name: "password", label: "New password", type: "password", autoComplete: "new-password" },
+  { name: "password", label: m.new_password(), type: "password", autoComplete: "new-password" },
 ]
 
-const MISSING_TOKEN = "This reset link is incomplete. Open the link from the e-mail again."
-const INVALID_LINK = "This reset link is invalid, expired or already used. Ask for a new one."
-const PASSWORD_LENGTH = "Use 8 to 128 characters for the password."
-const LOCAL_MESSAGES = new Set([MISSING_TOKEN, INVALID_LINK, PASSWORD_LENGTH])
+const MISSING_TOKEN = m.this_reset_link_is_incomplete_open_the_link()
+const INVALID_LINK = m.this_reset_link_is_invalid_expired_or_already()
+const PASSWORD_LENGTH = m.use_8_to_128_characters_for_the_password()
+const LOCAL_MESSAGES = new Set<string>([MISSING_TOKEN, INVALID_LINK, PASSWORD_LENGTH])
 
 /**
  * Public reset page: the token arrives in the URL fragment (never sent to a server, so no access
@@ -44,9 +45,9 @@ export function ResetPasswordForm() {
 
   return (
     <AuthCard
-      title="Choose a new password"
+      title={m.choose_a_new_password()}
       fields={fields}
-      submitLabel="Set password"
+      submitLabel={m.set_password()}
       pending={reset.isPending}
       error={error}
       onSubmit={(values) => reset.mutate(values.password ?? "")}

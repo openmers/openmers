@@ -2,6 +2,7 @@ import { Container, Heading } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
+import { m } from "../../paraglide/messages.js"
 
 /** Lists are read one page deep; a longer one reads "50+". */
 const PAGE = 50
@@ -27,18 +28,18 @@ export function ToDoCard() {
   )
   const transfers = useQuery(rpc.admin.payments.pendingTransfers.queryOptions())
 
-  const toShip = countLabel(orders.data, "order to ship", "orders to ship")
-  const toAnswer = countLabel(returns.data, "return to answer", "returns to answer")
+  const toShip = countLabel(orders.data, m.order_to_ship(), m.orders_to_ship())
+  const toAnswer = countLabel(returns.data, m.return_to_answer(), m.returns_to_answer())
   const toConfirm = countLabel(
     transfers.data,
-    "bank transfer to confirm",
-    "bank transfers to confirm",
+    m.bank_transfer_to_confirm(),
+    m.bank_transfers_to_confirm(),
   )
   if (!toShip && !toAnswer && !toConfirm) return null
 
   return (
     <Container className="flex flex-col gap-3">
-      <Heading level="h2">To do</Heading>
+      <Heading level="h2">{m.to_do()}</Heading>
       <ul className="flex flex-col gap-2">
         {toShip ? (
           <li>

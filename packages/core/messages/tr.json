@@ -229,5 +229,9 @@
   "policy_fee_shipping": "iade kargosu için {fee}",
   "policy_return_fees": "Yasal cayma hakkı dışındaki iadelerde {fees} kesilir.",
   "policy_return_steps_write": "{email} adresine yazmak",
-  "policy_return_steps_shop": "sitedeki iade adımlarını kullanmak veya {email} adresine yazmak"
+  "policy_return_steps_shop": "sitedeki iade adımlarını kullanmak veya {email} adresine yazmak",
+  "setup_prices": "Ana fiyatlar",
+  "setup_warehouse": "Depo",
+  "setup_main_menu": "Ana menü",
+  "setup_footer_menu": "Alt menü"
 }

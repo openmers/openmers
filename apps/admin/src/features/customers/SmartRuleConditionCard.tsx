@@ -7,6 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@openmers/ui"
+import { m } from "../../paraglide/messages.js"
 import { SmartRuleValueInput } from "./SmartRuleValueInput"
 import {
   type CountDraft,
@@ -21,13 +22,13 @@ import {
 } from "./smartGroupRule"
 
 const OPERATOR_LABELS: Record<string, string> = {
-  ">=": "at least",
-  "<=": "at most",
+  ">=": m.at_least(),
+  "<=": m.at_most(),
   "=": "exactly",
-  within_days: "in the last (days)",
-  older_than_days: "more than (days) ago",
-  in: "is one of",
-  not_in: "is none of",
+  within_days: m.in_the_last_days(),
+  older_than_days: m.more_than_days_ago(),
+  in: m.is_one_of(),
+  not_in: m.is_none_of(),
 }
 
 export function fieldKeyOf(condition: SmartRuleCondition): RuleFieldKey {
@@ -80,12 +81,12 @@ export function SmartRuleConditionCard({
     <div className="flex flex-col gap-2 rounded-md border bg-card p-3">
       <div className="flex flex-wrap items-end gap-2">
         <div className="flex flex-1 flex-col gap-1">
-          <Label>Field</Label>
+          <Label>{m.field()}</Label>
           <Select
             value={key}
             onValueChange={(next) => onChange(emptyCondition(next as RuleFieldKey))}
           >
-            <SelectTrigger aria-label="Field">
+            <SelectTrigger aria-label={m.field()}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -99,14 +100,14 @@ export function SmartRuleConditionCard({
         </div>
         {operators.length > 0 ? (
           <div className="flex flex-col gap-1">
-            <Label>Operator</Label>
+            <Label>{m.operator()}</Label>
             <Select
               value={
                 (condition as CountDraft | TotalPaidDraft | DateDraft | LabelDraft | SourceDraft).op
               }
               onValueChange={(op) => onChange({ ...condition, op } as SmartRuleCondition)}
             >
-              <SelectTrigger aria-label="Operator" className="w-fit min-w-40">
+              <SelectTrigger aria-label={m.operator()} className="w-fit min-w-40">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -123,10 +124,10 @@ export function SmartRuleConditionCard({
           type="button"
           size="small"
           variant="secondary"
-          aria-label={`Remove ${label} condition`}
+          aria-label={m.remove_condition_2({ label })}
           onClick={onRemove}
         >
-          Remove
+          {m.remove_2()}
         </Button>
       </div>
       <SmartRuleValueInput condition={condition} onChange={onChange} />

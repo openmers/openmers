@@ -57,7 +57,7 @@ describe("PriceListsPage", () => {
     expect(screen.getByRole("cell", { name: "USD" })).toBeInTheDocument()
     expect(screen.getByRole("cell", { name: "EUR" })).toBeInTheDocument()
     expect(screen.getByRole("cell", { name: "Yes" })).toBeInTheDocument()
-    expect(screen.getByRole("cell", { name: "expired" })).toBeInTheDocument()
+    expect(screen.getByRole("cell", { name: "Expired" })).toBeInTheDocument()
     expect(api.callsTo("admin.priceLists.list")).toHaveLength(1)
   })
 

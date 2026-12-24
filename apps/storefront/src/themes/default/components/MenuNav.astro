@@ -33,7 +33,7 @@ const ariaCurrent = (href: string) => {
               aria-current={ariaCurrent(item.href)}
               class="txt-compact-small uppercase text-muted-foreground hover:text-foreground"
             >
-              {item.label}
+              {Astro.locals.own(item.label)}
             </a>
             {item.children.length > 0 && (
               <ul class="mt-2 flex flex-col gap-1">
@@ -44,7 +44,7 @@ const ariaCurrent = (href: string) => {
                       aria-current={ariaCurrent(child.href)}
                       class="txt-compact-small text-muted-foreground hover:text-foreground"
                     >
-                      {child.label}
+                      {Astro.locals.own(child.label)}
                     </a>
                   </li>
                 ))}

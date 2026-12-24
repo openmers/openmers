@@ -1,4 +1,5 @@
 import type { ContractClient, contract } from "@openmers/contract"
+import { m } from "../../paraglide/messages.js"
 import {
   ACTION_DEFS,
   CONDITION_DEFS,
@@ -126,13 +127,13 @@ function checkLimit(raw: string, key: "usageLimit" | "perCustomerLimit", errors:
   if (raw.trim() === "") return
   const value = Number(raw)
   if (!Number.isInteger(value) || value < 0) {
-    errors[key] = "Enter a whole number of 0 or more."
+    errors[key] = m.enter_a_whole_number_of_0_or_more()
   }
 }
 
 function checkDate(raw: string, key: "startsAt" | "endsAt", errors: FieldErrors) {
   if (raw.trim() === "") return
-  if (Number.isNaN(fromLocalInput(raw))) errors[key] = "Enter a valid date and time."
+  if (Number.isNaN(fromLocalInput(raw))) errors[key] = m.enter_a_valid_date_and_time()
 }
 
 /**
@@ -146,24 +147,24 @@ function validateValues(
   errors: FieldErrors,
 ) {
   const name = values.name.trim()
-  if (name === "") errors.name = "Name is required."
-  else if (name.length > 200) errors.name = "Name must be at most 200 characters."
+  if (name === "") errors.name = m.name_is_required()
+  else if (name.length > 200) errors.name = m.name_must_be_at_most_200_characters()
   if (values.couponCode.trim().length > 100) {
-    errors.couponCode = "Coupon code must be at most 100 characters."
+    errors.couponCode = m.coupon_code_must_be_at_most_100_characters()
   }
   checkDate(values.startsAt, "startsAt", errors)
   checkDate(values.endsAt, "endsAt", errors)
-  if (values.priority.trim() === "") errors.priority = "Priority is required."
+  if (values.priority.trim() === "") errors.priority = m.priority_is_required()
   else if (Number.isNaN(parsePriority(values.priority))) {
-    errors.priority = "Priority must be a whole number."
+    errors.priority = m.priority_must_be_a_whole_number()
   }
   checkLimit(values.usageLimit, "usageLimit", errors)
   checkLimit(values.perCustomerLimit, "perCustomerLimit", errors)
   if (conditions.errors.length > 0) errors.conditions = conditions.errors[0]
   if (actions.errors.length > 0) errors.actions = actions.errors[0]
-  if (values.conditions.length > 50) errors.conditions = "At most 50 conditions."
-  if (values.actions.length === 0) errors.actions = "Add at least one action: what the buyer saves."
-  if (values.actions.length > 50) errors.actions = "At most 50 actions."
+  if (values.conditions.length > 50) errors.conditions = m.at_most_50_conditions()
+  if (values.actions.length === 0) errors.actions = m.add_at_least_one_action_what_the_buyer()
+  if (values.actions.length > 50) errors.actions = m.at_most_50_actions()
 }
 
 function toPatch(

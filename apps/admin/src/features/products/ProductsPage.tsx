@@ -25,6 +25,7 @@ import { usePermissions } from "../../lib/permissions"
 import { useCursorPages } from "../../lib/useCursorPages"
 import { useListColumns } from "../../lib/useListColumns"
 import { useRowLink } from "../../lib/useRowLink"
+import { m } from "../../paraglide/messages.js"
 import { ProductBulkDelete } from "./ProductBulkDelete"
 import { ProductBulkEdit } from "./ProductBulkEdit"
 import { ProductExportButton } from "./ProductExportButton"
@@ -96,10 +97,10 @@ export function ProductsPage() {
   return (
     <DataTable instance={instance}>
       <DataTableToolbar className="flex-wrap gap-2">
-        <Heading level="h2" className="mr-auto">
-          Products
+        <Heading level="h2" className="me-auto">
+          {m.products()}
         </Heading>
-        <DataTableSearch className="w-64 min-w-0 max-w-full" placeholder="Search name or SKU" />
+        <DataTableSearch className="w-64 min-w-0 max-w-full" placeholder={m.search_name_or_sku()} />
         <Select
           size="small"
           value={status ?? ALL}
@@ -108,11 +109,11 @@ export function ProductsPage() {
             pages.reset()
           }}
         >
-          <SelectTrigger aria-label="Status filter" className="w-36">
+          <SelectTrigger aria-label={m.status_filter()} className="w-36">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>All statuses</SelectItem>
+            <SelectItem value={ALL}>{m.all_statuses()}</SelectItem>
             {Object.entries(statusLabel).map(([value, label]) => (
               <SelectItem key={value} value={value}>
                 {label}
@@ -162,7 +163,7 @@ export function ProductsPage() {
               variant="secondary"
               onClick={() => navigate({ to: "/products/new" })}
             >
-              New product
+              {m.new_product()}
             </Button>
           </>
         ) : null}
@@ -178,7 +179,9 @@ export function ProductsPage() {
         </Alert>
       ) : (
         <DataTableTable
-          emptyState={{ empty: { heading: "No products", description: "Products appear here." } }}
+          emptyState={{
+            empty: { heading: m.no_products(), description: m.products_appear_here() },
+          }}
         />
       )}
       <DataTablePagination />

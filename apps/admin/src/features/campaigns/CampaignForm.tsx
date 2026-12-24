@@ -4,6 +4,7 @@ import { type FormEvent, useState } from "react"
 import { RichTextEditor } from "../../components/RichTextEditor"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import { AudienceField } from "./AudienceField"
 import type { Campaign } from "./CampaignsPage"
 import { MailPreview } from "./MailPreview"
@@ -16,8 +17,8 @@ export const CAMPAIGN_BODY_MAX = 100_000
 
 function fieldError(value: string, max: number, label: string): string | undefined {
   const text = value.trim()
-  if (text.length === 0) return `${label} is required.`
-  if (text.length > max) return `${label} must be at most ${max} characters.`
+  if (text.length === 0) return m.is_required({ label })
+  if (text.length > max) return m.must_be_at_most_characters({ label, max })
   return undefined
 }
 
@@ -40,9 +41,9 @@ export function CampaignForm({
   const [touched, setTouched] = useState({ name: false, subject: false, body: false })
   const [submitted, setSubmitted] = useState(false)
   const errors = {
-    name: fieldError(name, CAMPAIGN_NAME_MAX, "Name"),
-    subject: fieldError(subject, CAMPAIGN_SUBJECT_MAX, "Subject"),
-    body: fieldError(body, CAMPAIGN_BODY_MAX, "Body"),
+    name: fieldError(name, CAMPAIGN_NAME_MAX, m.name()),
+    subject: fieldError(subject, CAMPAIGN_SUBJECT_MAX, m.subject()),
+    body: fieldError(body, CAMPAIGN_BODY_MAX, m.body()),
   }
   const required = {
     name: name.trim().length === 0,
@@ -75,7 +76,7 @@ export function CampaignForm({
             group,
           }),
     onSuccess: () => {
-      toast.success(campaign ? "Campaign saved" : "Campaign created")
+      toast.success(campaign ? m.campaign_saved() : m.campaign_created())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.campaigns.key() })
       onClose()
     },
@@ -90,10 +91,10 @@ export function CampaignForm({
   return (
     <Container>
       <form onSubmit={submit} noValidate className="flex flex-col gap-3">
-        <Heading level="h2">{campaign ? "Edit campaign" : "New campaign"}</Heading>
+        <Heading level="h2">{campaign ? m.edit_campaign() : m.new_campaign()}</Heading>
         {save.error ? <Alert variant="error">{toApiError(save.error).message}</Alert> : null}
         <div className="flex flex-col gap-1">
-          <Label htmlFor="campaign-name">Name</Label>
+          <Label htmlFor="campaign-name">{m.name()}</Label>
           <Input
             id="campaign-name"
             maxLength={CAMPAIGN_NAME_MAX}
@@ -108,14 +109,12 @@ export function CampaignForm({
               {shown.name}
             </Hint>
           ) : (
-            <Hint>
-              Not shown in the e-mail. It names the campaign here and in the visit reports.
-            </Hint>
+            <Hint>{m.not_shown_in_the_e_mail_it_names()}</Hint>
           )}
         </div>
         <AudienceField value={group} onChange={setGroup} />
         <div className="flex flex-col gap-1">
-          <Label htmlFor="campaign-subject">Subject</Label>
+          <Label htmlFor="campaign-subject">{m.subject()}</Label>
           <Input
             id="campaign-subject"
             maxLength={CAMPAIGN_SUBJECT_MAX}
@@ -132,9 +131,9 @@ export function CampaignForm({
           ) : null}
         </div>
         <div className="flex flex-col gap-1">
-          <Label>Body</Label>
-          <RichTextEditor value={body} placeholder="Write your e-mail" onChange={setBody} />
-          <Hint>Your logo, address and an unsubscribe link are added to every e-mail.</Hint>
+          <Label>{m.body()}</Label>
+          <RichTextEditor value={body} placeholder={m.write_your_e_mail()} onChange={setBody} />
+          <Hint>{m.your_logo_address_and_an_unsubscribe_link_are_2()}</Hint>
           {shown.body ? (
             <Hint id="campaign-body-error" variant="error" role="alert">
               {shown.body}
@@ -143,11 +142,11 @@ export function CampaignForm({
         </div>
         <div className="flex justify-end gap-2">
           <Button type="button" variant="secondary" disabled={save.isPending} onClick={onClose}>
-            Cancel
+            {m.cancel()}
           </Button>
           <MailPreview subject={subject} body={body} />
           <Button type="submit" isLoading={save.isPending} disabled={!valid}>
-            Save
+            {m.save()}
           </Button>
         </div>
       </form>

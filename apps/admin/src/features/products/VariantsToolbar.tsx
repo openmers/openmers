@@ -1,4 +1,5 @@
 import { Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@openmers/ui"
+import { m } from "../../paraglide/messages.js"
 import type { ProductDetail } from "./productFormState"
 
 const NONE = "__none__"
@@ -23,8 +24,8 @@ export function VariantsToolbar({
         type="search"
         size="small"
         className="w-56"
-        aria-label="Search variants"
-        placeholder="Search variants"
+        aria-label={m.search_variants()}
+        placeholder={m.search_variants()}
         value={q}
         onChange={(event) => onSearch(event.target.value)}
       />
@@ -34,14 +35,14 @@ export function VariantsToolbar({
           value={group ?? NONE}
           onValueChange={(value) => onGroup(value === NONE ? null : value)}
         >
-          <SelectTrigger aria-label="Group variants" className="w-44">
+          <SelectTrigger aria-label={m.group_variants()} className="w-44">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={NONE}>Not grouped</SelectItem>
+            <SelectItem value={NONE}>{m.not_grouped()}</SelectItem>
             {options.map((option) => (
               <SelectItem key={option.code} value={option.code}>
-                Group by {option.name}
+                {m.group_by({ name: option.name })}
               </SelectItem>
             ))}
           </SelectContent>

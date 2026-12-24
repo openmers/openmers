@@ -1,5 +1,6 @@
 import { Button, Checkbox, TableCell, TableRow, Text } from "@openmers/ui"
 import { Link } from "@tanstack/react-router"
+import { m } from "../../paraglide/messages.js"
 import { type ProductDetail, variantLabel } from "./productFormState"
 import type { useVariantCells } from "./useVariantCells"
 import { PriceInput, StockInput } from "./VariantCells"
@@ -42,7 +43,7 @@ export function VariantRows({
       {selected ? (
         <TableCell>
           <Checkbox
-            aria-label={`Select ${group.label}`}
+            aria-label={m.select_3({ label: group.label })}
             checked={ids.every((id) => selected.has(id))}
             onCheckedChange={(on) => onSelect(ids, on)}
           />
@@ -58,7 +59,7 @@ export function VariantRows({
         >
           {group.label}
           <Text size="xsmall" className="text-muted-foreground">
-            {ids.length} variants
+            {m.variants_2({ count: ids.length })}
           </Text>
         </Button>
       </TableCell>
@@ -68,7 +69,7 @@ export function VariantRows({
         return (
           <TableCell key={list.publicId}>
             <PriceInput
-              label={`Price of all ${group.label} in ${list.currency}`}
+              label={m.price_of_all_in({ label: group.label, currency: list.currency })}
               list={list}
               disabled={locked}
               value={same ? (prices[0] ?? "") : ""}
@@ -81,14 +82,15 @@ export function VariantRows({
       {cells.locations.map((location) => (
         <TableCell key={location.publicId}>
           <Text size="small" className="text-muted-foreground">
-            {group.variants.reduce(
-              (sum, { publicId, trackInventory }) =>
-                trackInventory
-                  ? sum + (Number(cells.stock(publicId, location.publicId)) || 0)
-                  : sum,
-              0,
-            )}{" "}
-            in total
+            {m.in_total({
+              reduce: group.variants.reduce(
+                (sum, { publicId, trackInventory }) =>
+                  trackInventory
+                    ? sum + (Number(cells.stock(publicId, location.publicId)) || 0)
+                    : sum,
+                0,
+              ),
+            })}
           </Text>
         </TableCell>
       ))}
@@ -104,7 +106,7 @@ export function VariantRows({
               {selected ? (
                 <TableCell>
                   <Checkbox
-                    aria-label={`Select ${variant.sku}`}
+                    aria-label={m.select_4({ sku: variant.sku })}
                     checked={selected.has(variant.publicId)}
                     onCheckedChange={(on) => onSelect([variant.publicId], on)}
                   />
@@ -125,14 +127,18 @@ export function VariantRows({
                 ) : null}
                 {variant.components?.length ? (
                   <Text size="small" className="text-muted-foreground">
-                    Set: {variant.components.map((c) => `${c.quantity} × ${c.sku}`).join(", ")}
+                    {m.set({
+                      components: variant.components
+                        .map((c) => `${c.quantity} × ${c.sku}`)
+                        .join(", "),
+                    })}
                   </Text>
                 ) : null}
               </TableCell>
               {cells.lists.map((list) => (
                 <TableCell key={list.publicId}>
                   <PriceInput
-                    label={`Price of ${variant.sku} in ${list.currency}`}
+                    label={m.price_of_in({ sku: variant.sku, currency: list.currency })}
                     list={list}
                     disabled={locked}
                     value={cells.price(variant.publicId, list)}

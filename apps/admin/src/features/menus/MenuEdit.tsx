@@ -15,6 +15,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { isStaleWrite, toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { PageContainer } from "../shell/PageContainer"
 import { usePageTitle } from "../shell/usePageTitle"
 import { DuplicateMenuButton } from "./DuplicateMenuButton"
@@ -56,7 +57,7 @@ function MenuEditor({ menu }: { menu: MenuDetail }) {
       return rpc.admin.menus.set(toMenuInput(menu.handle, title, version, items))
     },
     onSuccess: (result) => {
-      toast.success("Menu saved")
+      toast.success(m.menu_saved())
       setVersion(result.version)
       setConflict(null)
       setErrors({ items: {} })
@@ -69,7 +70,7 @@ function MenuEditor({ menu }: { menu: MenuDetail }) {
         return
       }
       if (isStaleWrite(error)) {
-        setConflict("This menu was changed by someone else. Reload the page and try again.")
+        setConflict(m.this_menu_was_changed_by_someone_else_reload())
         return
       }
       setErrors({ items: {}, form: toApiError(error).message })
@@ -81,7 +82,7 @@ function MenuEditor({ menu }: { menu: MenuDetail }) {
       <Container className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col gap-1">
           <Link to="/settings/menus" className="text-sm text-muted-foreground hover:underline">
-            Back to menus
+            {m.back_to_menus()}
           </Link>
           <Heading level="h1">{menu.handle}</Heading>
         </div>
@@ -101,7 +102,7 @@ function MenuEditor({ menu }: { menu: MenuDetail }) {
           {conflict ? <Alert variant="warning">{conflict}</Alert> : null}
 
           <fieldset className="flex flex-col gap-2" disabled={!canSave}>
-            <Label htmlFor="menu-title">Title</Label>
+            <Label htmlFor="menu-title">{m.title()}</Label>
             <Input
               id="menu-title"
               maxLength={MENU_MAX_TITLE_LENGTH}
@@ -114,7 +115,7 @@ function MenuEditor({ menu }: { menu: MenuDetail }) {
 
           <div className="flex flex-col gap-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <Label>Items</Label>
+              <Label>{m.items()}</Label>
               {canSave ? (
                 <Button
                   type="button"
@@ -122,7 +123,7 @@ function MenuEditor({ menu }: { menu: MenuDetail }) {
                   variant="secondary"
                   onClick={() => setItems((current) => [...current, newDraftItem()])}
                 >
-                  Add item
+                  {m.add_item()}
                 </Button>
               ) : null}
             </div>
@@ -132,7 +133,7 @@ function MenuEditor({ menu }: { menu: MenuDetail }) {
           {canSave ? (
             <div className="flex justify-end">
               <Button type="submit" isLoading={save.isPending}>
-                Save
+                {m.save()}
               </Button>
             </div>
           ) : null}

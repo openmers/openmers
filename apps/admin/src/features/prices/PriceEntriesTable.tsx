@@ -13,6 +13,8 @@ import { useMemo, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatMoney } from "../../lib/format"
+import { serverLabel } from "../../lib/serverText"
+import { m } from "../../paraglide/messages.js"
 import { currencySymbol, toMajorUnits } from "./money"
 import { buildPriceItems, type PriceEntryItem, type PriceEntryValues } from "./priceEntry"
 import type { PriceRow } from "./priceForm"
@@ -64,11 +66,11 @@ export function PriceEntriesTable({
       for (const entry of result) {
         const variantId = items[entry.index]?.variantPublicId
         if (!variantId) continue
-        next[variantId] = entry.ok ? "Saved" : (entry.message ?? entry.code)
+        next[variantId] = entry.ok ? m.saved_2() : serverLabel(entry.message ?? entry.code)
       }
       setResults(next)
-      if (result.some((entry) => !entry.ok)) toast.error("Some prices were not saved")
-      else toast.success("Prices saved")
+      if (result.some((entry) => !entry.ok)) toast.error(m.some_prices_were_not_saved())
+      else toast.success(m.prices_saved())
       void queryClient.invalidateQueries({
         queryKey: rpc.admin.prices.get.key({
           input: { variantPublicIds: variantIds, priceListPublicIds: [priceListId] },
@@ -90,7 +92,7 @@ export function PriceEntriesTable({
     const built = buildPriceItems(entries, currency)
     setResults({})
     if (built.invalid.length > 0) {
-      setError(`Enter a valid amount for: ${built.invalid.join(", ")}`)
+      setError(m.enter_a_valid_amount_for({ invalid: built.invalid.join(", ") }))
       return
     }
     setError(null)
@@ -99,7 +101,7 @@ export function PriceEntriesTable({
 
   return (
     <div className="flex flex-col gap-3">
-      <Heading level="h3">Prices</Heading>
+      <Heading level="h3">{m.prices()}</Heading>
       {error ? (
         <Text role="alert" className="text-destructive">
           {error}
@@ -107,10 +109,10 @@ export function PriceEntriesTable({
       ) : null}
       <Table>
         <TableRow>
-          <TableCell>Variant</TableCell>
-          <TableCell>Amount</TableCell>
-          <TableCell>Compare at</TableCell>
-          {canWrite ? <TableCell>Result</TableCell> : null}
+          <TableCell>{m.variant()}</TableCell>
+          <TableCell>{m.amount()}</TableCell>
+          <TableCell>{m.compare_at()}</TableCell>
+          {canWrite ? <TableCell>{m.result()}</TableCell> : null}
         </TableRow>
         {variantIds.map((variantId) => {
           const entry = entryFor(variantId)
@@ -124,7 +126,7 @@ export function PriceEntriesTable({
                     size="small"
                     symbol={symbol}
                     code={currency}
-                    aria-label={`Amount ${variantId}`}
+                    aria-label={m.amount_3({ variantId })}
                     value={entry.amount}
                     onChange={(event) => update(variantId, "amount", event.target.value)}
                   />
@@ -138,7 +140,7 @@ export function PriceEntriesTable({
                     size="small"
                     symbol={symbol}
                     code={currency}
-                    aria-label={`Compare at ${variantId}`}
+                    aria-label={m.compare_at_2({ variantId })}
                     value={entry.compareAt}
                     onChange={(event) => update(variantId, "compareAt", event.target.value)}
                   />
@@ -162,7 +164,7 @@ export function PriceEntriesTable({
       {canWrite ? (
         <div className="flex justify-end">
           <Button type="button" isLoading={save.isPending} onClick={submit}>
-            Save prices
+            {m.save_prices()}
           </Button>
         </div>
       ) : null}

@@ -16,6 +16,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatMoney } from "../../lib/format"
+import { m } from "../../paraglide/messages.js"
 
 /**
  * A received return whose payment method cannot refund through the provider: remind the admin to
@@ -46,10 +47,10 @@ export function ManualRefundNotice({
         id: due.paymentId,
         amount: due.amount,
         idempotencyKey: `return:${returnId}:${due.paymentId}`,
-        reason: "return received",
+        reason: m.return_received(),
       }),
     onSuccess: () => {
-      toast.success("Refund recorded")
+      toast.success(m.refund_recorded())
       setOpen(false)
       onRecorded()
       void queryClient.invalidateQueries({
@@ -62,35 +63,33 @@ export function ManualRefundNotice({
   return (
     <div className="flex flex-col gap-2">
       <Alert variant="warning">
-        This payment method cannot refund automatically. Pay {amount} back outside the system, then
-        record it.
+        {m.this_payment_method_cannot_refund_automatically_pay_back({ amount })}
       </Alert>
       {canWrite ? (
         <div>
           <Button type="button" size="small" onClick={() => setOpen(true)}>
-            Record refund
+            {m.record_refund()}
           </Button>
         </div>
       ) : null}
       <FocusModal open={open} onOpenChange={setOpen}>
         <FocusModalContent>
           <FocusModalHeader>
-            <FocusModalTitle>Record refund</FocusModalTitle>
+            <FocusModalTitle>{m.record_refund()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody className="p-6">
             <FocusModalDescription>
-              Record the {amount} paid back outside the system. This does not contact the payment
-              provider.
+              {m.record_the_paid_back_outside_the_system_this({ amount })}
             </FocusModalDescription>
           </FocusModalBody>
           <FocusModalFooter>
             <FocusModalClose asChild>
               <Button type="button" variant="secondary" disabled={record.isPending}>
-                Cancel
+                {m.cancel()}
               </Button>
             </FocusModalClose>
             <Button type="button" isLoading={record.isPending} onClick={() => record.mutate()}>
-              Record refund
+              {m.record_refund()}
             </Button>
           </FocusModalFooter>
         </FocusModalContent>

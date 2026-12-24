@@ -1,4 +1,6 @@
 import type { ContractClient, contract } from "@openmers/contract"
+import { lower } from "../../lib/text"
+import { m } from "../../paraglide/messages.js"
 
 type Client = ContractClient<typeof contract>
 export type AdminListItem = Awaited<ReturnType<Client["admin"]["admins"]["list"]>>[number]
@@ -25,7 +27,7 @@ export function channelCode(
   channels: ChannelOption[] | undefined,
   channelId: string | null,
 ): string {
-  if (!channelId) return "everywhere"
+  if (!channelId) return lower(m.everywhere())
   return channels?.find((channel) => channel.id === channelId)?.code ?? channelId
 }
 
@@ -40,14 +42,14 @@ export function assignmentsLabel(
   assignments: { roleCode: string; channelId: string | null }[],
   channels: ChannelOption[] | undefined,
 ): string {
-  if (assignments.length === 0) return "No assignments"
+  if (assignments.length === 0) return m.no_assignments()
   return assignments.map((assignment) => assignmentLabel(assignment, channels)).join(", ")
 }
 
 export function statusLabel(status: AdminStatus): string {
-  if (status === "invited") return "Invited"
-  if (status === "suspended") return "Suspended"
-  return "Active"
+  if (status === "invited") return m.invited()
+  if (status === "suspended") return m.suspended()
+  return m.active()
 }
 
 export function statusColor(status: AdminStatus): "green" | "red" | "blue" {
@@ -86,20 +88,20 @@ export function buildInvite(values: InviteValues): {
 } {
   const errors: InviteErrors = {}
   const email = values.email.trim()
-  if (email === "") errors.email = "Email is required."
+  if (email === "") errors.email = m.email_is_required()
   else if (email.length > 254 || !EMAIL.test(email)) {
-    errors.email = "Enter a valid email address."
+    errors.email = m.enter_a_valid_email_address()
   }
   const name = values.name.trim()
-  if (name.length > 100) errors.name = "Name must be at most 100 characters."
+  if (name.length > 100) errors.name = m.name_must_be_at_most_100_characters()
 
   const assignments: { roleId: string; channelId: string | null }[] = []
   if (values.assignments.length > MAX_INVITE_ASSIGNMENTS) {
-    errors.assignments = `At most ${MAX_INVITE_ASSIGNMENTS} assignments are allowed.`
+    errors.assignments = m.at_most_assignments_are_allowed({ max: MAX_INVITE_ASSIGNMENTS })
   }
   for (const draft of values.assignments) {
     if (draft.roleId === "") {
-      errors.assignments = "Choose a role for each assignment, or remove the empty one."
+      errors.assignments = m.choose_a_role_for_each_assignment_or_remove()
       break
     }
     assignments.push({ roleId: draft.roleId, channelId: draft.channelId })

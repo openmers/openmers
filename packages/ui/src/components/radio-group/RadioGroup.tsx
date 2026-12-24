@@ -20,7 +20,7 @@ export function RadioGroupChoiceBox({
   return (
     <RadioGroupPrimitive.Item
       className={cn(
-        "group squircle flex items-start gap-2 rounded-xl p-3 text-left shadow-(--elevation-input) transition-shadow outline-none hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring focus-visible:outline-solid disabled:cursor-not-allowed disabled:text-disabled-foreground data-checked:bg-muted data-checked:shadow-[0_0_0_1.5px_var(--primary)]",
+        "group squircle flex items-start gap-2 rounded-xl p-3 text-start shadow-(--elevation-input) transition-shadow outline-none hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring focus-visible:outline-solid disabled:cursor-not-allowed disabled:text-disabled-foreground data-checked:bg-muted data-checked:shadow-[0_0_0_1.5px_var(--primary)]",
         className,
       )}
       id={boxId}
@@ -33,7 +33,7 @@ export function RadioGroupChoiceBox({
       <div className="flex flex-col items-start">
         <span className="text-sm font-medium">{label}</span>
         <span
-          className="text-left text-xs text-muted-foreground group-disabled:text-disabled-foreground"
+          className="text-start text-xs text-muted-foreground group-disabled:text-disabled-foreground"
           id={descriptionId}
         >
           {description}

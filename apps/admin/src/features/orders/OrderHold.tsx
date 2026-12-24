@@ -16,6 +16,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 
 export function HoldDialog({ orderId, onClose }: { orderId: string; onClose: () => void }) {
   const queryClient = useQueryClient()
@@ -23,7 +24,7 @@ export function HoldDialog({ orderId, onClose }: { orderId: string; onClose: () 
   const hold = useMutation({
     mutationFn: () => rpc.admin.orders.hold({ id: orderId, reason: reason.trim() }),
     onSuccess: () => {
-      toast.success("Shipping is on hold")
+      toast.success(m.shipping_is_on_hold())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.orders.key() })
       onClose()
     },
@@ -32,15 +33,15 @@ export function HoldDialog({ orderId, onClose }: { orderId: string; onClose: () 
     <FocusModal open onOpenChange={(next) => (next ? undefined : onClose())}>
       <FocusModalContent>
         <FocusModalHeader>
-          <FocusModalTitle>Put shipping on hold</FocusModalTitle>
+          <FocusModalTitle>{m.put_shipping_on_hold()}</FocusModalTitle>
         </FocusModalHeader>
         <FocusModalBody className="flex flex-col gap-3">
           <FocusModalDescription>
-            No shipment can be made until you release the order. The customer is not told.
+            {m.no_shipment_can_be_made_until_you_release()}
           </FocusModalDescription>
           <Textarea
-            aria-label="Reason for the hold"
-            placeholder="For example: waiting for the customer to confirm the address"
+            aria-label={m.reason_for_the_hold()}
+            placeholder={m.for_example_waiting_for_the_customer_to_confirm()}
             rows={3}
             maxLength={500}
             value={reason}
@@ -50,7 +51,7 @@ export function HoldDialog({ orderId, onClose }: { orderId: string; onClose: () 
         </FocusModalBody>
         <FocusModalFooter>
           <Button type="button" variant="secondary" onClick={onClose}>
-            Cancel
+            {m.cancel()}
           </Button>
           <Button
             type="button"
@@ -58,7 +59,7 @@ export function HoldDialog({ orderId, onClose }: { orderId: string; onClose: () 
             isLoading={hold.isPending}
             onClick={() => hold.mutate()}
           >
-            Put on hold
+            {m.put_on_hold()}
           </Button>
         </FocusModalFooter>
       </FocusModalContent>
@@ -73,7 +74,7 @@ export function HoldNotice({ orderId, reason }: { orderId: string; reason: strin
   const release = useMutation({
     mutationFn: () => rpc.admin.orders.release({ id: orderId }),
     onSuccess: () => {
-      toast.success("The order can be shipped again")
+      toast.success(m.the_order_can_be_shipped_again())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.orders.key() })
     },
     onError: (error) => toast.error(toApiError(error).message),
@@ -81,7 +82,7 @@ export function HoldNotice({ orderId, reason }: { orderId: string; reason: strin
   return (
     <Alert variant="warning">
       <span className="flex flex-wrap items-center gap-3">
-        <span className="break-words">Shipping is on hold: {reason}</span>
+        <span className="break-words">{m.shipping_is_on_hold_2({ reason })}</span>
         {can("orders:write") ? (
           <Button
             type="button"
@@ -90,7 +91,7 @@ export function HoldNotice({ orderId, reason }: { orderId: string; reason: strin
             isLoading={release.isPending}
             onClick={() => release.mutate()}
           >
-            Release
+            {m.release()}
           </Button>
         ) : null}
       </span>

@@ -5,6 +5,7 @@ import {
 } from "@openmers/ui"
 import { Link } from "@tanstack/react-router"
 import { formatDate } from "../../lib/format"
+import { m } from "../../paraglide/messages.js"
 import { ReviewActions } from "./ReviewActions"
 import type { ReviewReply } from "./ReviewReplyControl"
 
@@ -26,11 +27,11 @@ export type Row = {
   reply: ReviewReply
 }
 
-export const statusLabel: Record<ReviewStatus, string> = {
-  pending: "Pending",
-  approved: "Approved",
-  flagged: "Flagged",
-  rejected: "Rejected",
+export const STATUS_LABELS: Record<ReviewStatus, string> = {
+  pending: m.pending(),
+  approved: m.approved(),
+  flagged: m.flagged(),
+  rejected: m.rejected(),
 }
 
 const statusColor: Record<ReviewStatus, "green" | "red" | "orange" | "blue"> = {
@@ -47,19 +48,19 @@ export const command = createDataTableCommandHelper().command
 
 export const columns = [
   column.accessor("rating", {
-    header: "Rating",
+    header: m.rating(),
     cell: ({ row }) => <span className="tabular-nums">{row.original.rating} / 5</span>,
   }),
   column.accessor("title", {
-    header: "Title",
+    header: m.title(),
     cell: ({ row }) => row.original.title ?? "-",
   }),
   column.accessor("body", {
-    header: "Body",
+    header: m.body(),
     cell: ({ row }) => <span className="line-clamp-2">{row.original.body}</span>,
   }),
   column.accessor("productId", {
-    header: "Product",
+    header: m.product(),
     cell: ({ row }) => (
       <Link
         to="/products/$productId"
@@ -71,14 +72,14 @@ export const columns = [
     ),
   }),
   column.accessor("createdAt", {
-    header: "Date",
+    header: m.date(),
     cell: ({ row }) => formatDate(row.original.createdAt),
   }),
   column.accessor("status", {
-    header: "Status",
+    header: m.status(),
     cell: ({ row }) => (
       <StatusBadge color={statusColor[row.original.status]}>
-        {statusLabel[row.original.status]}
+        {STATUS_LABELS[row.original.status]}
       </StatusBadge>
     ),
   }),

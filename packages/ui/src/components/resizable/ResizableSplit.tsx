@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from "react"
+import { m } from "../../paraglide/messages.js"
 import { cn } from "../../utils/cn"
 
 type Props = Omit<ComponentProps<"div">, "children"> & {
@@ -31,7 +32,7 @@ export function ResizableSplit({
   defaultSize = 50,
   minSize = 20,
   maxSize = 80,
-  handleLabel = "Resize panels",
+  handleLabel = m.resize_panels(),
   narrowPane = "start",
   className,
   ...rest

@@ -1,3 +1,4 @@
+import { m } from "../../paraglide/messages.js"
 export type AgentCategory =
   | "Storefront"
   | "Content"
@@ -51,21 +52,23 @@ export type AgentTemplate = {
 
 export const AGENT_EVENT_TOPICS = ["order.placed", "stock.low", "cart.reminder"] as const
 
-export const AGENT_CATEGORIES: AgentCategory[] = [
-  "Storefront",
-  "Content",
-  "Email",
-  "Growth",
-  "Operations",
-  "Reports",
-  "Research",
-  "Support",
-]
+export const CATEGORY_LABELS: Record<AgentCategory, string> = {
+  Storefront: m.storefront(),
+  Content: m.content(),
+  Email: m.email(),
+  Growth: m.growth(),
+  Operations: m.operations(),
+  Reports: m.reports(),
+  Research: m.research(),
+  Support: m.support(),
+}
+
+export const AGENT_CATEGORIES = Object.keys(CATEGORY_LABELS) as AgentCategory[]
 
 export const TRIGGER_LABELS: Record<AgentTriggerKind, string> = {
-  manual: "Manual",
-  schedule: "Schedule",
-  event: "Event",
+  manual: m.manual(),
+  schedule: m.schedule(),
+  event: m.event(),
 }
 
 export function triggerSummary(agent: {
@@ -73,7 +76,7 @@ export function triggerSummary(agent: {
   cron: string | null
   event: string | null
 }): string {
-  if (agent.triggerKind === "schedule") return `Schedule (${agent.cron ?? "—"})`
-  if (agent.triggerKind === "event") return `Event (${agent.event ?? "—"})`
-  return "Manual"
+  if (agent.triggerKind === "schedule") return m.schedule_2({ cron: agent.cron ?? "—" })
+  if (agent.triggerKind === "event") return m.event_2({ event: agent.event ?? "—" })
+  return m.manual()
 }

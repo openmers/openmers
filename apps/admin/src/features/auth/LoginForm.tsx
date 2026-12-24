@@ -4,12 +4,13 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { meQuery, safeRedirect } from "../../lib/session"
+import { m } from "../../paraglide/messages.js"
 import { AuthCard } from "./AuthCard"
 import { TwoStepForm } from "./TwoStepForm"
 
 const fields = [
-  { name: "email", label: "Email", type: "email", autoComplete: "username" },
-  { name: "password", label: "Password", type: "password", autoComplete: "current-password" },
+  { name: "email", label: m.email(), type: "email", autoComplete: "username" },
+  { name: "password", label: m.password(), type: "password", autoComplete: "current-password" },
 ]
 
 export function LoginForm({ redirect }: { redirect?: string }) {
@@ -36,15 +37,15 @@ export function LoginForm({ redirect }: { redirect?: string }) {
 
   return (
     <AuthCard
-      title="Sign in"
+      title={m.sign_in()}
       fields={fields}
-      submitLabel="Sign in"
+      submitLabel={m.sign_in()}
       pending={login.isPending}
       error={login.error ? toApiError(login.error).message : undefined}
       onSubmit={(values) => login.mutate(values)}
       footer={
         <Link to="/forgot-password" className="text-sm self-center hover:underline">
-          Forgot password?
+          {m.forgot_password()}
         </Link>
       }
     />

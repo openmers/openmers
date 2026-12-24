@@ -15,6 +15,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 
 type Settings = { enabled: boolean; delayHours: number }
 
@@ -27,7 +28,7 @@ export function CartReminderSettingsPage() {
 
   return (
     <Container className="flex flex-col gap-4">
-      <Heading level="h2">Abandoned cart reminder</Heading>
+      <Heading level="h2">{m.abandoned_cart_reminder()}</Heading>
       {/* Keyed by the saved values so a reload restarts the form from the server copy. */}
       <CartReminderForm key={`${query.data.enabled}-${query.data.delayHours}`} saved={query.data} />
     </Container>
@@ -48,7 +49,7 @@ function CartReminderForm({ saved }: { saved: Settings }) {
   const save = useMutation({
     mutationFn: () => rpc.admin.carts.reminder.update({ enabled, delayHours }),
     onSuccess: () => {
-      toast.success("Cart reminder settings saved")
+      toast.success(m.cart_reminder_settings_saved())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.carts.reminder.get.key() })
     },
     onError: (error) => toast.error(toApiError(error).message),
@@ -58,15 +59,15 @@ function CartReminderForm({ saved }: { saved: Settings }) {
     <div className="flex max-w-lg flex-col gap-3">
       <div className="flex items-center gap-2">
         <Switch
-          aria-label="Send abandoned cart reminders"
+          aria-label={m.send_abandoned_cart_reminders()}
           checked={enabled}
           disabled={!canWrite || save.isPending}
           onCheckedChange={setEnabled}
         />
-        <Text size="small">Send abandoned cart reminders</Text>
+        <Text size="small">{m.send_abandoned_cart_reminders()}</Text>
       </div>
       <div className="flex flex-col gap-1">
-        <Label htmlFor="cart-reminder-delay">Delay (hours)</Label>
+        <Label htmlFor="cart-reminder-delay">{m.delay_hours()}</Label>
         <Input
           id="cart-reminder-delay"
           type="number"
@@ -85,13 +86,12 @@ function CartReminderForm({ saved }: { saved: Settings }) {
             size="small"
             className="text-destructive"
           >
-            Enter a whole number of hours between 1 and 168.
+            {m.enter_a_whole_number_of_hours_between_1()}
           </Text>
         )}
       </div>
       <Text size="small" className="text-muted-foreground">
-        Sends one e-mail to a customer who left items in the cart, after the delay above. Only
-        customers who agreed to marketing e-mail receive it.
+        {m.sends_one_e_mail_to_a_customer_who()}
       </Text>
       {canWrite ? (
         <div className="flex justify-end">
@@ -101,7 +101,7 @@ function CartReminderForm({ saved }: { saved: Settings }) {
             disabled={!dirty || !delayValid}
             onClick={() => save.mutate()}
           >
-            Save
+            {m.save()}
           </Button>
         </div>
       ) : null}

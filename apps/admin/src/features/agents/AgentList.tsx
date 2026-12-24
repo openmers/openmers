@@ -3,9 +3,10 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import { AgentForm } from "./AgentForm"
 import { AgentRowRuns } from "./AgentRowRuns"
-import { type Agent, triggerSummary } from "./types"
+import { type Agent, CATEGORY_LABELS, triggerSummary } from "./types"
 
 type Props = {
   items: Agent[]
@@ -17,7 +18,7 @@ export function AgentList({ items, onChanged }: Props) {
   if (items.length === 0) {
     return (
       <Text size="small" className="text-muted-foreground">
-        No agents yet.
+        {m.no_agents_yet()}
       </Text>
     )
   }
@@ -55,7 +56,7 @@ function AgentRow({
     mutationFn: (enabled: boolean) =>
       rpc.admin.agents.update({ publicId: agent.publicId, enabled }),
     onSuccess: () => {
-      toast.success(agent.enabled ? "Agent disabled" : "Agent enabled")
+      toast.success(agent.enabled ? m.agent_disabled() : m.agent_enabled())
       onChanged()
     },
     onError: (error) => toast.error(toApiError(error).message),
@@ -63,7 +64,7 @@ function AgentRow({
   const remove = useMutation({
     mutationFn: () => rpc.admin.agents.delete({ publicId: agent.publicId }),
     onSuccess: () => {
-      toast.success("Agent deleted")
+      toast.success(m.agent_deleted())
       onChanged()
     },
     onError: (error) => toast.error(toApiError(error).message),
@@ -71,7 +72,7 @@ function AgentRow({
   const run = useMutation({
     mutationFn: () => rpc.admin.agents.run({ publicId: agent.publicId }),
     onSuccess: () => {
-      toast.success("Agent run started")
+      toast.success(m.agent_run_started())
       void queryClient.invalidateQueries({
         queryKey: rpc.admin.agents.runs.list.key({ input: { publicId: agent.publicId } }),
       })
@@ -100,17 +101,17 @@ function AgentRow({
       <div className="flex min-w-0 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <Text weight="plus">{agent.name}</Text>
-          <Badge color="grey">{agent.category}</Badge>
+          <Badge color="grey">{CATEGORY_LABELS[agent.category]}</Badge>
           <Badge color="grey">{triggerSummary(agent)}</Badge>
         </div>
         <Text size="small" className="text-muted-foreground">
-          {agent.allowedTools.length} allowed tool{agent.allowedTools.length === 1 ? "" : "s"}
+          {m.allowed_tools({ count: agent.allowedTools.length })}
         </Text>
         <AgentRowRuns agentId={agent.publicId} />
       </div>
       <div className="flex items-center gap-2">
         <Switch
-          aria-label={`Enable ${agent.name}`}
+          aria-label={m.enable({ name: agent.name })}
           checked={agent.enabled}
           disabled={toggle.isPending}
           onCheckedChange={(enabled) => toggle.mutate(enabled)}
@@ -123,10 +124,10 @@ function AgentRow({
           disabled={!agent.enabled}
           onClick={() => run.mutate()}
         >
-          Run now
+          {m.run_now()}
         </Button>
         <Button type="button" size="small" variant="secondary" onClick={onEdit}>
-          Edit
+          {m.edit()}
         </Button>
         <Button
           type="button"
@@ -135,7 +136,7 @@ function AgentRow({
           isLoading={remove.isPending}
           onClick={() => remove.mutate()}
         >
-          Delete
+          {m.delete()}
         </Button>
       </div>
     </li>

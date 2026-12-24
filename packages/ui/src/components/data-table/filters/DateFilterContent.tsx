@@ -1,5 +1,6 @@
 import type { DateValue } from "@internationalized/date"
 import { useState } from "react"
+import { m } from "../../../paraglide/messages.js"
 import { DatePicker } from "../../date-picker/DatePicker"
 import { Label } from "../../label/Label"
 import { fromDateValue, toDateValue } from "../date-utils"
@@ -11,9 +12,9 @@ export function DateFilterContent({
   options,
   isCustomRange,
   format = "date",
-  rangeOptionLabel = "Custom",
-  rangeOptionStartLabel = "Starting",
-  rangeOptionEndLabel = "Ending",
+  rangeOptionLabel = m.custom(),
+  rangeOptionStartLabel = m.starting(),
+  rangeOptionEndLabel = m.ending(),
   disableRangeOption = false,
   onUpdate,
 }: {

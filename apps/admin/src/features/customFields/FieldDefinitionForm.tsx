@@ -12,6 +12,7 @@ import {
   Textarea,
 } from "@openmers/ui"
 import { languageName, useShopLanguages } from "../../lib/languages"
+import { m } from "../../paraglide/messages.js"
 import type { FieldForm } from "./fieldForm"
 import {
   canTranslate,
@@ -44,17 +45,17 @@ export function FieldDefinitionForm({
     <>
       <div className="grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-1">
-          <Label htmlFor="field-name">Name</Label>
+          <Label htmlFor="field-name">{m.name()}</Label>
           <Input
             id="field-name"
             value={form.name}
             maxLength={100}
-            placeholder="Material"
+            placeholder={m.material()}
             onChange={(event) => change({ name: event.target.value })}
           />
         </div>
         <div className="flex flex-col gap-1">
-          <Label htmlFor="field-key">Key</Label>
+          <Label htmlFor="field-key">{m.key()}</Label>
           <Input
             id="field-key"
             value={form.key}
@@ -64,12 +65,12 @@ export function FieldDefinitionForm({
             onChange={(event) => change({ key: event.target.value })}
           />
           <Hint id="field-key-hint">
-            {created ? "Cannot change." : "Made from the name when empty; cannot change later."}
+            {created ? m.cannot_change() : m.made_from_the_name_when_empty_cannot_change()}
           </Hint>
         </div>
       </div>
       <div className="flex flex-col gap-1">
-        <Label htmlFor="field-type">Type</Label>
+        <Label htmlFor="field-type">{m.type()}</Label>
         <Select
           value={form.type}
           disabled={created}
@@ -97,7 +98,7 @@ export function FieldDefinitionForm({
           disabled={created}
           onCheckedChange={(list) => change({ list })}
         />
-        <Label htmlFor="field-list">Takes several values</Label>
+        <Label htmlFor="field-list">{m.takes_several_values()}</Label>
       </div>
       {canTranslate(form.type) ? (
         <div className="flex items-center gap-2">
@@ -107,19 +108,19 @@ export function FieldDefinitionForm({
             disabled={created || hasChoices}
             onCheckedChange={(translated) => change({ translated })}
           />
-          <Label htmlFor="field-translated">Written separately for each language</Label>
+          <Label htmlFor="field-translated">{m.written_separately_for_each_language()}</Label>
         </div>
       ) : null}
       {form.type === "text" && !form.translated ? (
         <div className="flex flex-col gap-1">
-          <Label htmlFor="field-choices">Allowed values, one per line</Label>
+          <Label htmlFor="field-choices">{m.allowed_values_one_per_line()}</Label>
           <Textarea
             id="field-choices"
             value={form.choices}
-            placeholder={"Cotton\nLinen"}
+            placeholder={m.cotton_linen()}
             onChange={(event) => change({ choices: event.target.value })}
           />
-          <Hint>Leave empty to allow any text.</Hint>
+          <Hint>{m.leave_empty_to_allow_any_text()}</Hint>
         </div>
       ) : null}
       {limit ? (
@@ -127,7 +128,7 @@ export function FieldDefinitionForm({
           {(["min", "max"] as const).map((side) => (
             <div key={side} className="flex flex-col gap-1">
               <Label htmlFor={`field-${side}`}>
-                {side === "min" ? "Smallest" : "Largest"} {limit}
+                {side === "min" ? m.smallest() : m.largest()} {limit}
               </Label>
               <Input
                 id={`field-${side}`}
@@ -141,7 +142,7 @@ export function FieldDefinitionForm({
         </div>
       ) : null}
       <div className="flex flex-col gap-1">
-        <Label htmlFor="field-description">Help text for your team</Label>
+        <Label htmlFor="field-description">{m.help_text_for_your_team()}</Label>
         <Input
           id="field-description"
           value={form.description}
@@ -156,13 +157,15 @@ export function FieldDefinitionForm({
             checked={form.public}
             onCheckedChange={(shown) => change({ public: shown })}
           />
-          <Label htmlFor="field-public">Show in the shop</Label>
+          <Label htmlFor="field-public">{m.show_in_the_shop()}</Label>
         </div>
       )}
       {form.public && !TEAM_ONLY.has(entity)
         ? languages.map((lang) => (
             <div key={lang} className="flex flex-col gap-1">
-              <Label htmlFor={`field-label-${lang}`}>Name in the shop ({languageName(lang)})</Label>
+              <Label htmlFor={`field-label-${lang}`}>
+                {m.name_in_the_shop({ lang: languageName(lang) })}
+              </Label>
               <Input
                 id={`field-label-${lang}`}
                 value={form.labels[lang] ?? ""}

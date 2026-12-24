@@ -5,6 +5,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { mainTranslation, useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { PageContainer } from "../shell/PageContainer"
 import { TagDelete } from "./TagDelete"
 import { TagForm } from "./TagForm"
@@ -40,7 +41,7 @@ function EditForm({ tag }: { tag: PostTagDetail }) {
       return rpc.admin.postTags.update(input)
     },
     onSuccess: (result) => {
-      toast.success("Tag saved")
+      toast.success(m.tag_saved())
       setBase((current) => ({ ...current, version: result.version }))
       void queryClient.invalidateQueries({
         queryKey: rpc.admin.postTags.get.key({ input: { publicId: result.publicId } }),

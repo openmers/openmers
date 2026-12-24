@@ -2,6 +2,7 @@ import { Text } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { useCallback, useMemo, useRef } from "react"
 import { rpc } from "../../lib/api"
+import { m } from "../../paraglide/messages.js"
 import { AppFrame } from "../storeApps/AppFrame"
 import { useViewProps } from "../storeApps/useViewProps"
 
@@ -55,7 +56,7 @@ function Look({ input }: { input: string }) {
   return (
     <div className="flex h-96 shrink-0 flex-col gap-2">
       <Text size="small" className="text-muted-foreground">
-        The agent is looking at the page it wrote
+        {m.the_agent_is_looking_at_the_page_it()}
       </Text>
       <AppFrame
         page={page.data}

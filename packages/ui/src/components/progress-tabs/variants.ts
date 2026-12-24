@@ -5,7 +5,7 @@ export type ProgressStatus = "not-started" | "in-progress" | "completed"
 export const progressTabsListVariants = cva("flex items-center border-b border-divider")
 
 export const progressTabsTriggerVariants = cva([
-  "group/trigger inline-flex h-11 w-full max-w-[200px] flex-1 items-center gap-2 overflow-hidden border-r border-divider px-4 text-left text-sm font-medium text-ellipsis whitespace-nowrap text-muted-foreground outline-none transition-colors duration-100",
+  "group/trigger inline-flex h-11 w-full max-w-[200px] flex-1 items-center gap-2 overflow-hidden border-e border-divider px-4 text-start text-sm font-medium text-ellipsis whitespace-nowrap text-muted-foreground outline-none transition-colors duration-100",
   "hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid disabled:text-disabled-foreground",
   "data-active:text-foreground",
 ])

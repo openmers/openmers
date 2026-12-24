@@ -18,6 +18,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import { PriceListGroups } from "./PriceListGroups"
 import {
   buildUpdate,
@@ -36,7 +37,7 @@ export function EditPriceListDialog({ list, onClose }: { list: PriceList; onClos
     mutationFn: (input: ReturnType<typeof buildUpdate>["input"]) =>
       rpc.admin.priceLists.update(input),
     onSuccess: () => {
-      toast.success("Price list saved")
+      toast.success(m.price_list_saved())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.priceLists.key() })
       onClose()
     },
@@ -59,12 +60,12 @@ export function EditPriceListDialog({ list, onClose }: { list: PriceList; onClos
       <FocusModalContent>
         <form onSubmit={submit} noValidate>
           <FocusModalHeader>
-            <FocusModalTitle>Edit price list</FocusModalTitle>
+            <FocusModalTitle>{m.edit_price_list()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody className="flex flex-col gap-3">
             {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
             <div className="flex flex-col gap-1">
-              <Label htmlFor="edit-price-list-name">Name</Label>
+              <Label htmlFor="edit-price-list-name">{m.name()}</Label>
               <Input
                 id="edit-price-list-name"
                 value={values.name}
@@ -80,12 +81,12 @@ export function EditPriceListDialog({ list, onClose }: { list: PriceList; onClos
               ) : null}
             </div>
             <div className="flex flex-col gap-1">
-              <Label htmlFor="edit-price-list-currency">Currency</Label>
+              <Label htmlFor="edit-price-list-currency">{m.currency()}</Label>
               <Input id="edit-price-list-currency" value={values.currency} disabled readOnly />
-              <Hint>Currency cannot be changed after creation.</Hint>
+              <Hint>{m.currency_cannot_be_changed_after_creation()}</Hint>
             </div>
             <div className="flex flex-col gap-1">
-              <Label htmlFor="edit-price-list-priority">Priority</Label>
+              <Label htmlFor="edit-price-list-priority">{m.priority()}</Label>
               <Input
                 id="edit-price-list-priority"
                 inputMode="numeric"
@@ -101,7 +102,7 @@ export function EditPriceListDialog({ list, onClose }: { list: PriceList; onClos
               ) : null}
             </div>
             <div className="flex flex-col gap-1">
-              <Label htmlFor="edit-price-list-starts-at">Starts at</Label>
+              <Label htmlFor="edit-price-list-starts-at">{m.starts_at()}</Label>
               <Input
                 id="edit-price-list-starts-at"
                 type="datetime-local"
@@ -117,7 +118,7 @@ export function EditPriceListDialog({ list, onClose }: { list: PriceList; onClos
               ) : null}
             </div>
             <div className="flex flex-col gap-1">
-              <Label htmlFor="edit-price-list-ends-at">Ends at</Label>
+              <Label htmlFor="edit-price-list-ends-at">{m.ends_at()}</Label>
               <Input
                 id="edit-price-list-ends-at"
                 type="datetime-local"
@@ -138,7 +139,7 @@ export function EditPriceListDialog({ list, onClose }: { list: PriceList; onClos
                 checked={values.includesTax}
                 onCheckedChange={(checked) => set("includesTax", checked)}
               />
-              <Label htmlFor="edit-price-list-includes-tax">Prices include tax</Label>
+              <Label htmlFor="edit-price-list-includes-tax">{m.prices_include_tax()}</Label>
             </div>
             {values.type === "contract" ? (
               <PriceListGroups
@@ -150,11 +151,11 @@ export function EditPriceListDialog({ list, onClose }: { list: PriceList; onClos
           <FocusModalFooter>
             <FocusModalClose asChild>
               <Button type="button" variant="secondary" disabled={save.isPending}>
-                Cancel
+                {m.cancel()}
               </Button>
             </FocusModalClose>
             <Button type="submit" isLoading={save.isPending}>
-              Save
+              {m.save()}
             </Button>
           </FocusModalFooter>
         </form>

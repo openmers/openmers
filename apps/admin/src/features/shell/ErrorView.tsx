@@ -1,6 +1,7 @@
 import { Alert, Button } from "@openmers/ui"
 import type { ErrorComponentProps } from "@tanstack/react-router"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 /** Route error boundary: shows the mapped message only; raw server text never reaches the UI. */
 export function ErrorView({ error, reset }: ErrorComponentProps) {
@@ -10,7 +11,7 @@ export function ErrorView({ error, reset }: ErrorComponentProps) {
         {toApiError(error).message}
       </Alert>
       <Button variant="secondary" onClick={reset}>
-        Try again
+        {m.try_again()}
       </Button>
     </div>
   )

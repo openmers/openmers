@@ -5,15 +5,23 @@ import { join } from "node:path"
 import { compile } from "@inlang/paraglide-js"
 
 const root = join(import.meta.dirname, "..")
-const homes = ["apps/storefront", "apps/admin", "packages/core"].map((home) => join(root, home))
+// The admin's language is the browser's own; everywhere else the caller names it.
+const homes = {
+  "apps/storefront": ["globalVariable", "baseLocale"],
+  "apps/admin": ["localStorage", "preferredLanguage", "baseLocale"],
+  "packages/core": ["globalVariable", "baseLocale"],
+  "packages/ui": ["globalVariable", "baseLocale"],
+}
 
-for (const home of homes) {
+for (const [name, strategy] of Object.entries(homes)) {
+  const home = join(root, name)
   const project = join(home, "project.inlang")
   if (!existsSync(project)) continue
   await compile({
     project,
     outdir: join(home, "src/paraglide"),
-    strategy: ["globalVariable", "baseLocale"],
+    strategy,
+    localStorageKey: "openmers-lang",
     outputStructure: "locale-modules",
     emitTsDeclarations: true,
     emitReadme: false,

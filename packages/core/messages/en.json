@@ -229,5 +229,9 @@
   "policy_fee_shipping": "{fee} for return shipping",
   "policy_return_fees": "For returns outside the legal right of withdrawal we keep {fees}.",
   "policy_return_steps_write": "write to {email}",
-  "policy_return_steps_shop": "use the return steps in the shop or write to {email}"
+  "policy_return_steps_shop": "use the return steps in the shop or write to {email}",
+  "setup_prices": "Base",
+  "setup_warehouse": "Warehouse",
+  "setup_main_menu": "Main menu",
+  "setup_footer_menu": "Footer menu"
 }

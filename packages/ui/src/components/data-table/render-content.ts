@@ -1,4 +1,5 @@
 import { isValidElement } from "react"
+import { getLocale } from "../../paraglide/runtime.js"
 import type {
   DataTableCellContext,
   DataTableColumn,
@@ -13,7 +14,7 @@ function normalize(value: unknown): DataTableRenderedContent {
     return value
   }
   if (isValidElement(value)) return value
-  if (value instanceof Date) return value.toLocaleDateString()
+  if (value instanceof Date) return value.toLocaleDateString(getLocale())
   if (Array.isArray(value)) return value.join(", ")
   return String(value)
 }

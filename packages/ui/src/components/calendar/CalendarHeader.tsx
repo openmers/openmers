@@ -1,6 +1,7 @@
 import { DateFormatter, getLocalTimeZone } from "@internationalized/date"
-import { ChevronLeft, ChevronRight } from "lucide-react"
 import type { ComponentProps } from "react"
+import { ChevronLeft, ChevronRight } from "../../directionalIcons"
+import { m } from "../../paraglide/messages.js"
 import { cn } from "../../utils/cn"
 import { IconButton } from "../icon-button"
 import { useCalendar } from "./context"
@@ -34,7 +35,7 @@ function MonthButton({ step, className, ...rest }: ComponentProps<"button"> & { 
       size="small"
       variant="transparent"
       className={cn(calendarButtonVariants(), className)}
-      aria-label={step === 1 ? "Next month" : "Previous month"}
+      aria-label={step === 1 ? m.next_month() : m.previous_month()}
       disabled={isDisabled(edge)}
       onClick={() => setMonth(target)}
       {...rest}

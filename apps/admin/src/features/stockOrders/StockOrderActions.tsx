@@ -2,6 +2,7 @@ import { Button, prompt, toast } from "@openmers/ui"
 import { useMutation } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import { type StockOrder, words } from "./stockOrderForm"
 import { useStockOrderSaved } from "./useStockOrderSaved"
 
@@ -13,7 +14,9 @@ export function StockOrderActions({ order }: { order: StockOrder }) {
     mutationFn: (name: "send" | "close" | "cancel") =>
       rpc.admin.stockOrders[name]({ id: order.id, version: order.version }),
     onSuccess: async (_result, name) => {
-      toast.success({ send: text.sent, close: "Order finished", cancel: "Order cancelled" }[name])
+      toast.success(
+        { send: text.sent, close: m.order_finished(), cancel: m.order_cancelled() }[name],
+      )
       await saved()
     },
     onError: (error) => toast.error(toApiError(error).message),
@@ -36,14 +39,14 @@ export function StockOrderActions({ order }: { order: StockOrder }) {
         onClick={() =>
           ask(
             "cancel",
-            `Cancel ${text.one}?`,
+            m.cancel_2({ one: text.one }),
             order.status === "open" && order.kind === "transfer"
-              ? "Units that did not arrive go back to the source location."
-              : "It stays in the list as cancelled.",
+              ? m.units_that_did_not_arrive_go_back_to()
+              : m.it_stays_in_the_list_as_cancelled(),
           )
         }
       >
-        Cancel {text.one}
+        {m.cancel_3({ one: text.one })}
       </Button>
       {order.status === "open" ? (
         <Button
@@ -52,10 +55,14 @@ export function StockOrderActions({ order }: { order: StockOrder }) {
           variant="secondary"
           disabled={step.isPending}
           onClick={() =>
-            ask("close", "Finish without the rest?", "Missing units are not added to any location.")
+            ask(
+              "close",
+              m.finish_without_the_rest(),
+              m.missing_units_are_not_added_to_any_location(),
+            )
           }
         >
-          Finish without the rest
+          {m.finish_without_the_rest_2()}
         </Button>
       ) : (
         <Button

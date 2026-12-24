@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { customerWriteMessage } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import { CustomerAddressDialog } from "./CustomerAddressDialog"
 import type { Contact } from "./CustomerContact"
 
@@ -38,7 +39,7 @@ export function CustomerAddresses({
       await rpc.admin.customers.deleteAddress({ id, addressId, version: contact.version })
       await onSaved()
     },
-    onSuccess: () => toast.success("Address deleted"),
+    onSuccess: () => toast.success(m.address_deleted()),
     onError: (error) => toast.error(customerWriteMessage(error)),
     onSettled: () => setDeleting(null),
   })
@@ -46,20 +47,20 @@ export function CustomerAddresses({
   return (
     <Container className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
-        <Heading level="h3">Addresses</Heading>
+        <Heading level="h3">{m.addresses()}</Heading>
         {canWrite ? (
           <Button size="small" variant="secondary" onClick={() => setEditing("new")}>
-            Add address
+            {m.add_address()}
           </Button>
         ) : null}
       </div>
-      {contact.addresses.length === 0 ? <Hint>No saved address.</Hint> : null}
+      {contact.addresses.length === 0 ? <Hint>{m.no_saved_address()}</Hint> : null}
       {contact.addresses.map((address) => (
         <div key={address.id} className="flex flex-col gap-1 border-t pt-3">
           <div className="flex flex-wrap gap-1">
             {address.label ? <Badge>{address.label}</Badge> : null}
-            {address.isDefaultShipping ? <Badge>Default shipping</Badge> : null}
-            {address.isDefaultBilling ? <Badge>Default billing</Badge> : null}
+            {address.isDefaultShipping ? <Badge>{m.default_shipping()}</Badge> : null}
+            {address.isDefaultBilling ? <Badge>{m.default_billing()}</Badge> : null}
           </div>
           <Text size="small" className="whitespace-pre-line">
             {lines(address).join("\n")}
@@ -69,10 +70,10 @@ export function CustomerAddresses({
               <Button
                 size="small"
                 variant="secondary"
-                aria-label={`Edit address ${address.addressLine1}`}
+                aria-label={m.edit_address_2({ addressLine1: address.addressLine1 })}
                 onClick={() => setEditing(address)}
               >
-                Edit
+                {m.edit()}
               </Button>
               {deleting === address.id ? (
                 <Button
@@ -81,16 +82,16 @@ export function CustomerAddresses({
                   isLoading={remove.isPending}
                   onClick={() => remove.mutate(address.id)}
                 >
-                  Yes, delete it
+                  {m.yes_delete_it()}
                 </Button>
               ) : (
                 <Button
                   size="small"
                   variant="secondary"
-                  aria-label={`Delete address ${address.addressLine1}`}
+                  aria-label={m.delete_address({ addressLine1: address.addressLine1 })}
                   onClick={() => setDeleting(address.id)}
                 >
-                  Delete
+                  {m.delete()}
                 </Button>
               )}
             </div>

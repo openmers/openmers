@@ -13,6 +13,7 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
+import { m } from "../../paraglide/messages.js"
 import { type VariantDetail, variantErrorMessage } from "./variantFormState"
 
 /** Confirms and soft-deletes one variant; the server refuses the last variant and stale versions. */
@@ -33,7 +34,7 @@ export function DeleteVariantDialog({
         version: variant.version,
       }),
     onSuccess: () => {
-      toast.success("Variant deleted")
+      toast.success(m.variant_deleted())
       setOpen(false)
       // Refresh the product read model; the form above keeps its unsaved edits.
       void queryClient.invalidateQueries({
@@ -49,26 +50,26 @@ export function DeleteVariantDialog({
       <Button
         size="small"
         variant="danger"
-        aria-label={`Delete ${variant.sku}`}
+        aria-label={m.delete_8({ sku: variant.sku })}
         onClick={() => {
           remove.reset()
           setOpen(true)
         }}
       >
-        Delete
+        {m.delete()}
       </Button>
       <Prompt open={open} onOpenChange={setOpen}>
         <PromptContent>
           <PromptHeader>
-            <PromptTitle>Delete variant?</PromptTitle>
+            <PromptTitle>{m.delete_variant()}</PromptTitle>
             <PromptDescription>
-              Delete {variant.sku} from this product. This cannot be undone here.
+              {m.delete_from_this_product_this_cannot_be_undone({ sku: variant.sku })}
             </PromptDescription>
           </PromptHeader>
           <PromptFooter>
-            <PromptCancel disabled={remove.isPending}>Cancel</PromptCancel>
+            <PromptCancel disabled={remove.isPending}>{m.cancel()}</PromptCancel>
             <PromptAction isLoading={remove.isPending} onClick={() => remove.mutate()}>
-              Delete
+              {m.delete()}
             </PromptAction>
           </PromptFooter>
         </PromptContent>

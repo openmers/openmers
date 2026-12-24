@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 /** Copies the menu and its items under a new handle in the same channel and opens the copy. */
 export function DuplicateMenuButton({ handle }: { handle: string }) {
@@ -11,7 +12,7 @@ export function DuplicateMenuButton({ handle }: { handle: string }) {
   const duplicate = useMutation({
     mutationFn: () => rpc.admin.menus.duplicate({ handle }),
     onSuccess: (result) => {
-      toast.success("Menu copy created")
+      toast.success(m.menu_copy_created())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.menus.key() })
       void navigate({ to: "/settings/menus/$handle", params: { handle: result.handle } })
     },
@@ -25,7 +26,7 @@ export function DuplicateMenuButton({ handle }: { handle: string }) {
       isLoading={duplicate.isPending}
       onClick={() => duplicate.mutate()}
     >
-      Duplicate
+      {m.duplicate()}
     </Button>
   )
 }

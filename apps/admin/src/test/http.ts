@@ -75,7 +75,7 @@ export function me(
   timezone = "UTC",
 ) {
   return () => ({
-    admin: { id: "adm_1", name: "Ada", email: "ada@example.com" },
+    admin: { id: "adm_1", name: "Ada", email: "ada@example.com", lang: null },
     permissions,
     globalPermissions,
     timezone,

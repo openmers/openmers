@@ -1,5 +1,6 @@
 import { Alert, Badge, Button, Text } from "@openmers/ui"
 import { type RefObject, useRef, useState } from "react"
+import { m } from "../../paraglide/messages.js"
 
 export const MAX_ATTACHMENT_CSV_CHARS = 200_000
 
@@ -16,13 +17,13 @@ export function useCsvAttachment() {
       const csv = await file.text()
       if (csv.length > MAX_ATTACHMENT_CSV_CHARS) {
         setAttachment(null)
-        setError("The CSV file is larger than 200 KB.")
+        setError(m.the_csv_file_is_larger_than_200_kb())
         return
       }
       setAttachment({ name: file.name.slice(0, 120), csv })
     } catch {
       setAttachment(null)
-      setError("The CSV file could not be read.")
+      setError(m.the_csv_file_could_not_be_read())
     }
   }
 
@@ -49,7 +50,7 @@ export function CsvAttachmentBar({
     <div className="flex flex-col gap-2">
       {attachment && (
         <div className="flex items-center gap-2">
-          <Badge color="blue">CSV</Badge>
+          <Badge color="blue">{m.csv()}</Badge>
           <Text size="small" className="min-w-0 flex-1 truncate">
             {attachment.name}
           </Text>
@@ -57,10 +58,10 @@ export function CsvAttachmentBar({
             type="button"
             size="small"
             variant="transparent"
-            aria-label="Remove attachment"
+            aria-label={m.remove_attachment()}
             onClick={onRemove}
           >
-            Remove
+            {m.remove_2()}
           </Button>
         </div>
       )}
@@ -86,7 +87,7 @@ export function CsvFileInput({
       type="file"
       accept=".csv,text/csv"
       className="hidden"
-      aria-label="Attach CSV file"
+      aria-label={m.attach_csv_file()}
       onChange={(event) => {
         const file = event.target.files?.[0]
         event.target.value = ""

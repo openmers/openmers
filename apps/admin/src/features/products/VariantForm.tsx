@@ -7,6 +7,7 @@ import {
   FocusModalHeader,
   FocusModalTitle,
 } from "@openmers/ui"
+import { m } from "../../paraglide/messages.js"
 import { useVariantForm } from "./useVariantForm"
 import type { TaxCategory, VariantOption } from "./variantFormState"
 
@@ -22,17 +23,17 @@ export function VariantForm(props: {
     <FocusModalContent>
       <form onSubmit={submit}>
         <FocusModalHeader>
-          <FocusModalTitle>Add variant</FocusModalTitle>
+          <FocusModalTitle>{m.add_variant()}</FocusModalTitle>
         </FocusModalHeader>
         <FocusModalBody>{fields}</FocusModalBody>
         <FocusModalFooter>
           <FocusModalClose asChild>
             <Button type="button" variant="secondary" disabled={pending}>
-              Cancel
+              {m.cancel()}
             </Button>
           </FocusModalClose>
           <Button type="submit" isLoading={pending}>
-            Add
+            {m.add_2()}
           </Button>
         </FocusModalFooter>
       </form>

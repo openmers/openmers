@@ -4,12 +4,13 @@ import { type FormEvent, useState } from "react"
 import { ChoiceField } from "../../components/ChoiceField"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import type { StockLevel } from "./stockForm"
 
 const PARTS = [
-  { key: "safety", label: "Safety buffer" },
-  { key: "damaged", label: "Damaged" },
-  { key: "quality", label: "Quality control" },
+  { key: "safety", label: m.safety_buffer() },
+  { key: "damaged", label: m.damaged() },
+  { key: "quality", label: m.quality_control() },
 ] as const
 
 type Values = Record<(typeof PARTS)[number]["key"] | "bin", string>
@@ -40,7 +41,7 @@ export function HeldStockForm({
     <div className="flex flex-col gap-3">
       <ChoiceField
         id="held-location"
-        label="Location of held stock"
+        label={m.location_of_held_stock()}
         value={level.location}
         options={levels.map((item) => ({ value: item.location, label: nameOf(item.location) }))}
         disabled={false}
@@ -67,7 +68,7 @@ function HeldFields({ variantPublicId, level }: { variantPublicId: string; level
         bin: values.bin.trim() || null,
       }),
     onSuccess: async () => {
-      toast.success("Stock saved")
+      toast.success(m.stock_saved())
       await queryClient.invalidateQueries({ queryKey: rpc.admin.stock.levels.key() })
       setTyped({})
     },
@@ -96,7 +97,7 @@ function HeldFields({ variantPublicId, level }: { variantPublicId: string; level
           </div>
         ))}
         <div className="flex flex-col gap-1">
-          <Label htmlFor="held-bin">Shelf or bin</Label>
+          <Label htmlFor="held-bin">{m.shelf_or_bin()}</Label>
           <Input
             id="held-bin"
             value={values.bin}
@@ -106,14 +107,14 @@ function HeldFields({ variantPublicId, level }: { variantPublicId: string; level
           />
         </div>
       </div>
-      <Hint>These units stay on hand but cannot be sold.</Hint>
+      <Hint>{m.these_units_stay_on_hand_but_cannot_be()}</Hint>
       <div>
         <Button
           type="submit"
           isLoading={save.isPending}
           disabled={!valid || Object.keys(typed).length === 0}
         >
-          Save held stock
+          {m.save_held_stock()}
         </Button>
       </div>
     </form>

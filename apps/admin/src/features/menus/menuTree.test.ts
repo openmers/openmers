@@ -74,7 +74,7 @@ describe("validateDraft", () => {
       c: "Target is required.",
       d: "Use https://, http:// or a site-relative path.",
       e: "URL is too long.",
-      f: "product id is too long.",
+      f: "Product id is too long.",
     })
   })
 

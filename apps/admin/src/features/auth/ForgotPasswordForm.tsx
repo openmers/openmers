@@ -3,9 +3,10 @@ import { useMutation } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import { AuthCard } from "./AuthCard"
 
-const fields = [{ name: "email", label: "Email", type: "email", autoComplete: "username" }]
+const fields = [{ name: "email", label: m.email(), type: "email", autoComplete: "username" }]
 
 /**
  * Public page that asks for a reset link. The API answers the same for every address, so the
@@ -18,22 +19,19 @@ export function ForgotPasswordForm() {
 
   return (
     <AuthCard
-      title="Reset your password"
+      title={m.reset_your_password()}
       fields={fields}
-      submitLabel="Send reset link"
+      submitLabel={m.send_reset_link()}
       pending={request.isPending}
       error={request.error ? toApiError(request.error).message : undefined}
       onSubmit={(values) => request.mutate(values.email ?? "")}
       footer={
         <>
           {request.isSuccess ? (
-            <Alert variant="success">
-              If an active admin account uses this address, a reset link is on its way. It works
-              once and expires in one hour.
-            </Alert>
+            <Alert variant="success">{m.if_an_active_admin_account_uses_this_address()}</Alert>
           ) : null}
           <Link to="/login" className="text-sm self-center hover:underline">
-            Back to sign in
+            {m.back_to_sign_in()}
           </Link>
         </>
       }

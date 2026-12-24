@@ -16,6 +16,7 @@ import { type FormEvent, useState } from "react"
 import { ChoiceField } from "../../components/ChoiceField"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import type { StockLevel } from "./stockForm"
 import { reasonOptions, type StockReason } from "./stockReasons"
 
@@ -47,7 +48,7 @@ export function AdjustStockForm({
         note: note.trim() || undefined,
       }),
     onSuccess: () => {
-      toast.success("Stock adjusted")
+      toast.success(m.stock_adjusted())
       setDelta("")
       setNote("")
       setError(null)
@@ -72,7 +73,7 @@ export function AdjustStockForm({
     <form className="flex flex-col gap-3" onSubmit={submit} noValidate>
       {error ? <Alert variant="error">{error}</Alert> : null}
       <div className="flex flex-col gap-1">
-        <Label id="adjust-location-label">Location</Label>
+        <Label id="adjust-location-label">{m.location()}</Label>
         <Select value={selected} onValueChange={setLocation}>
           <SelectTrigger aria-labelledby="adjust-location-label">
             <SelectValue />
@@ -87,32 +88,32 @@ export function AdjustStockForm({
         </Select>
       </div>
       <div className="flex flex-col gap-1">
-        <Label htmlFor="stock-delta">Delta</Label>
+        <Label htmlFor="stock-delta">{m.delta()}</Label>
         <Input
           id="stock-delta"
           type="number"
           value={delta}
-          placeholder="e.g. 10 or -3"
+          placeholder={m.e_g_10_or_3()}
           aria-invalid={invalid ? true : undefined}
           aria-describedby={invalid ? "stock-delta-error" : undefined}
           onChange={(event) => setDelta(event.target.value)}
         />
         {invalid ? (
           <Hint id="stock-delta-error" variant="error">
-            Enter a whole number other than zero.
+            {m.enter_a_whole_number_other_than_zero()}
           </Hint>
         ) : null}
       </div>
       <ChoiceField
         id="stock-reason"
-        label="Reason"
+        label={m.reason()}
         value={reason}
         options={reasonOptions}
         disabled={adjust.isPending}
         onChange={(value) => setReason(value as StockReason)}
       />
       <div className="flex flex-col gap-1">
-        <Label htmlFor="stock-note">Note (optional)</Label>
+        <Label htmlFor="stock-note">{m.note_optional()}</Label>
         <Input
           id="stock-note"
           value={note}
@@ -122,7 +123,7 @@ export function AdjustStockForm({
       </div>
       <div>
         <Button type="submit" isLoading={adjust.isPending} disabled={!valid || selected === ""}>
-          Adjust stock
+          {m.adjust_stock()}
         </Button>
       </div>
     </form>

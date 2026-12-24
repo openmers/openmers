@@ -5,6 +5,7 @@ import {
   type contract,
 } from "@openmers/contract"
 import { filledTranslations, mergeLangs } from "../../lib/languages"
+import { m } from "../../paraglide/messages.js"
 import type { FacetValueRef } from "../facets/facetsForm"
 
 type Client = ContractClient<typeof contract>
@@ -126,7 +127,7 @@ function parsePosition(raw: string): { value?: number; error?: string } {
   if (trimmed === "") return {}
   const parsed = Number(trimmed)
   if (!Number.isInteger(parsed) || parsed < 0) {
-    return { error: "Use a whole number 0 or greater" }
+    return { error: m.use_a_whole_number_0_or_greater() }
   }
   return { value: parsed }
 }

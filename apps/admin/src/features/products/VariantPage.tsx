@@ -5,6 +5,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { mainTranslation, useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { PageColumns } from "../shell/PageColumns"
 import { usePageTitle } from "../shell/usePageTitle"
 import { ChangeUnitFactorDialog } from "./ChangeUnitFactorDialog"
@@ -37,13 +38,13 @@ export function VariantPage({ productId, variantId }: { productId: string; varia
       params={{ productId }}
       className="text-sm text-link hover:underline"
     >
-      Back to {title}
+      {m.back_to({ title })}
     </Link>
   )
   if (!variant) {
     return (
       <Container className="flex flex-col gap-3">
-        <Text>This variant is no longer there.</Text>
+        <Text>{m.this_variant_is_no_longer_there()}</Text>
         {back}
       </Container>
     )
@@ -115,11 +116,11 @@ function Details({
   return (
     <Container>
       <form className="flex flex-col gap-3" onSubmit={form.submit} noValidate>
-        <Heading level="h2">Details</Heading>
+        <Heading level="h2">{m.details()}</Heading>
         {form.fields}
         {disabled ? null : (
           <Button type="submit" className="self-end" isLoading={form.pending}>
-            Save
+            {m.save()}
           </Button>
         )}
       </form>

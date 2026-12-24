@@ -14,16 +14,17 @@ import {
   toDateValue,
 } from "@openmers/ui"
 import { useState } from "react"
+import { m } from "../../paraglide/messages.js"
 import { csvExportErrorMessage, useCsvExport } from "../reports/useCsvExport"
 
 const KINDS = [
-  { value: "orders", label: "Orders" },
-  { value: "order_lines", label: "Order lines" },
-  { value: "customers", label: "Customers" },
-  { value: "stock", label: "Stock" },
-  { value: "low_stock", label: "Low stock" },
-  { value: "top_customers", label: "Top customers" },
-  { value: "promotions", label: "Promotions" },
+  { value: "orders", label: m.orders() },
+  { value: "order_lines", label: m.order_lines() },
+  { value: "customers", label: m.customers() },
+  { value: "stock", label: m.stock() },
+  { value: "low_stock", label: m.low_stock() },
+  { value: "top_customers", label: m.top_customers() },
+  { value: "promotions", label: m.promotions() },
 ] as const
 
 type Kind = (typeof KINDS)[number]["value"]
@@ -40,17 +41,17 @@ export function ExportSection({ today }: { today: string }) {
 
   return (
     <Container className="flex flex-col gap-3">
-      <Heading level="h2">Export data</Heading>
+      <Heading level="h2">{m.export_data()}</Heading>
       <Text size="small" className="text-muted-foreground">
-        Downloads as CSV; very large exports are queued and the link arrives by e-mail.
+        {m.downloads_as_csv_very_large_exports_are_queued()}
       </Text>
       <div className="flex flex-wrap items-end gap-2">
         <div className="flex flex-col gap-1">
           <Text size="small" className="text-muted-foreground">
-            Data
+            {m.data()}
           </Text>
           <Select value={kind} onValueChange={(value) => setKind(value as Kind)}>
-            <SelectTrigger aria-label="Export data" className="w-44">
+            <SelectTrigger aria-label={m.export_data()} className="w-44">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -66,10 +67,10 @@ export function ExportSection({ today }: { today: string }) {
           <>
             <div className="flex flex-col gap-1">
               <Text size="small" className="text-muted-foreground">
-                From
+                {m.from()}
               </Text>
               <DatePicker
-                aria-label="Export from day"
+                aria-label={m.export_from_day()}
                 value={toDateValue(from, "day")}
                 onValueChange={(value) => {
                   const day = fromDateValue(value)?.slice(0, 10)
@@ -81,10 +82,10 @@ export function ExportSection({ today }: { today: string }) {
             </div>
             <div className="flex flex-col gap-1">
               <Text size="small" className="text-muted-foreground">
-                To
+                {m.to()}
               </Text>
               <DatePicker
-                aria-label="Export to day"
+                aria-label={m.export_to_day()}
                 value={toDateValue(to, "day")}
                 onValueChange={(value) => {
                   const day = fromDateValue(value)?.slice(0, 10)
@@ -102,7 +103,7 @@ export function ExportSection({ today }: { today: string }) {
           isLoading={start.isPending}
           onClick={() => start.mutate(needsRange ? { kind, from, to } : { kind })}
         >
-          Export
+          {m.export()}
         </Button>
       </div>
       {start.isError ? (
@@ -110,8 +111,8 @@ export function ExportSection({ today }: { today: string }) {
       ) : start.isSuccess ? (
         <Alert variant="success">
           {start.data === "queued"
-            ? "Export queued. The download link will arrive by e-mail."
-            : "Export downloaded."}
+            ? m.export_queued_the_download_link_will_arrive_by()
+            : m.export_downloaded()}
         </Alert>
       ) : null}
     </Container>

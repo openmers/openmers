@@ -1,5 +1,6 @@
 import { Check, Search, X } from "lucide-react"
 import { type ReactNode, useState } from "react"
+import { m } from "../../../paraglide/messages.js"
 import { cn } from "../../../utils/cn"
 import { Checkbox } from "../../checkbox/Checkbox"
 import type {
@@ -49,8 +50,8 @@ export function BooleanFilterContent({
   onUpdate: (value: unknown) => void
 }) {
   const options = [
-    { value: true, label: labels?.trueLabel ?? "True" },
-    { value: false, label: labels?.falseLabel ?? "False" },
+    { value: true, label: labels?.trueLabel ?? m.true() },
+    { value: false, label: labels?.falseLabel ?? m.false() },
   ]
   return (
     <div className="flex flex-col p-1">
@@ -126,14 +127,14 @@ function SearchableOptions({
           <input
             value={search}
             onChange={(event) => setSearch(event.currentTarget.value)}
-            placeholder="Search..."
-            aria-label="Search options"
+            placeholder={m.search_2()}
+            aria-label={m.search_options()}
             className="h-8 flex-1 bg-transparent text-sm outline-hidden placeholder:text-placeholder"
           />
           {search && (
             <button
               type="button"
-              aria-label="Clear search"
+              aria-label={m.clear_search()}
               className="text-muted-foreground hover:text-foreground"
               onClick={() => setSearch("")}
             >
@@ -144,7 +145,9 @@ function SearchableOptions({
       )}
       <div className="max-h-[300px] overflow-auto p-1">
         {filtered.length === 0 && (
-          <div className="py-6 text-center text-sm text-muted-foreground">No results found</div>
+          <div className="py-6 text-center text-sm text-muted-foreground">
+            {m.no_results_found()}
+          </div>
         )}
         {filtered.map((option) => {
           const selected = value.includes(option.value)
@@ -154,7 +157,7 @@ function SearchableOptions({
               type="button"
               aria-pressed={selected}
               onClick={() => toggle(option.value)}
-              className="flex w-full cursor-pointer items-center gap-x-2 squircle min-h-7 rounded-(--radius-item) px-2 py-1 text-left text-sm hover:bg-accent"
+              className="flex w-full cursor-pointer items-center gap-x-2 squircle min-h-7 rounded-(--radius-item) px-2 py-1 text-start text-sm hover:bg-accent"
             >
               {marker(selected)}
               <span className="min-w-0 truncate">{option.label}</span>

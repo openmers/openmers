@@ -1,5 +1,6 @@
 import { X } from "lucide-react"
 import type { ComponentProps, ReactNode } from "react"
+import { m } from "../../paraglide/messages.js"
 import { DialogClose, DialogContent, DialogDescription, DialogTitle } from "../../ui/dialog"
 import { cn } from "../../utils/cn"
 import { IconButton } from "../icon-button"
@@ -32,12 +33,12 @@ export function FocusModalHeader({
   children?: ReactNode
 }) {
   return (
-    <div className={cn("flex items-start gap-2 p-4 pb-0 pl-5", className)}>
+    <div className={cn("flex items-start gap-2 p-4 pb-0 ps-5", className)}>
       <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2 pt-1">
         {children}
       </div>
       <DialogClose asChild>
-        <IconButton type="button" aria-label="Close">
+        <IconButton type="button" aria-label={m.close()}>
           <X />
         </IconButton>
       </DialogClose>

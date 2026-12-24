@@ -2,6 +2,7 @@ import { Button, prompt, toast } from "@openmers/ui"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
+import { m } from "../../paraglide/messages.js"
 import { serverErrorMessage } from "../apps/appsForm"
 import type { DraftReview } from "./types"
 
@@ -29,20 +30,22 @@ export function DraftActions({
   }
   const apply = useMutation({
     mutationFn: () => drafts.apply({ id: review.id, revision: review.revision, passOnFailure }),
-    onSuccess: ({ version }) => close(`Version ${version} is live`),
+    onSuccess: ({ version }) => close(m.version_is_live({ version })),
     onError,
   })
   const discard = useMutation({
     mutationFn: () => drafts.discard({ id: review.id }),
-    onSuccess: () => close("Draft discarded"),
+    onSuccess: () => close(m.draft_discarded()),
     onError,
   })
   const rebase = useMutation({
     mutationFn: () => drafts.rebase({ id: review.id }),
     onSuccess: ({ conflicts }) => {
-      if (conflicts.length === 0) toast.success("The draft now starts from the live version")
+      if (conflicts.length === 0) toast.success(m.the_draft_now_starts_from_the_live_version())
       else
-        toast.warning(`Changed on both sides, the draft's text was kept: ${conflicts.join(", ")}`)
+        toast.warning(
+          m.changed_on_both_sides_the_drafts_text_was({ conflicts: conflicts.join(", ") }),
+        )
       void refresh()
     },
     onError,
@@ -57,15 +60,15 @@ export function DraftActions({
         variant="danger"
         disabled={busy}
         onClick={async () => {
-          const text = "Its files and the data it saved while being tried are gone for good."
-          if (await ask("Discard this draft?", text, "Discard")) discard.mutate()
+          const text = m.its_files_and_the_data_it_saved_while()
+          if (await ask(m.discard_this_draft(), text, m.discard())) discard.mutate()
         }}
       >
-        Discard
+        {m.discard()}
       </Button>
       {review.outdated ? (
         <Button type="button" disabled={busy} onClick={() => rebase.mutate()}>
-          Move onto the live version
+          {m.move_onto_the_live_version()}
         </Button>
       ) : (
         <Button
@@ -75,12 +78,12 @@ export function DraftActions({
           onClick={async () => {
             const { added } = review.permissions
             const text = added.length
-              ? `It gets new rights in the shop: ${added.join(", ")}.`
-              : "It gets no new rights in the shop."
-            if (await ask(`Apply ${review.app.name}?`, text, "Apply")) apply.mutate()
+              ? m.it_gets_new_rights_in_the_shop({ added: added.join(", ") })
+              : m.it_gets_no_new_rights_in_the_shop()
+            if (await ask(m.apply_2({ name: review.app.name }), text, m.apply())) apply.mutate()
           }}
         >
-          Apply
+          {m.apply()}
         </Button>
       )}
     </div>

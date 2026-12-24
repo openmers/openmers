@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 /** Copies the method as an inactive one (no channels) and opens the copy. */
 export function DuplicateShippingMethodButton({ publicId }: { publicId: string }) {
@@ -11,7 +12,7 @@ export function DuplicateShippingMethodButton({ publicId }: { publicId: string }
   const duplicate = useMutation({
     mutationFn: () => rpc.admin.shippingMethods.duplicate({ publicId }),
     onSuccess: (result) => {
-      toast.success("Inactive copy created")
+      toast.success(m.inactive_copy_created())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.shippingMethods.key() })
       void navigate({
         to: "/settings/shipping/$shippingMethodId",
@@ -28,7 +29,7 @@ export function DuplicateShippingMethodButton({ publicId }: { publicId: string }
       isLoading={duplicate.isPending}
       onClick={() => duplicate.mutate()}
     >
-      Duplicate
+      {m.duplicate()}
     </Button>
   )
 }

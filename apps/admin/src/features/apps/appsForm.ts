@@ -1,6 +1,7 @@
 import type { ContractClient, contract } from "@openmers/contract"
 import { RpcError } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 type Client = ContractClient<typeof contract>
 export type AppListItem = Awaited<ReturnType<Client["admin"]["apps"]["list"]>>["items"][number]
@@ -8,12 +9,12 @@ export type AppListItem = Awaited<ReturnType<Client["admin"]["apps"]["list"]>>["
 export type AppStatus = AppListItem["status"]
 
 export function kindLabel(kind: AppListItem["kind"]): string {
-  return kind === "manifest" ? "Manifest" : "Private"
+  return kind === "manifest" ? m.manifest() : m.private()
 }
 
 export function statusLabel(status: AppStatus): string {
-  if (status === "active") return "Active"
-  return status === "installing" ? "Installing" : "Uninstalled"
+  if (status === "active") return m.active()
+  return status === "installing" ? m.installing() : m.uninstalled()
 }
 
 export function statusColor(status: AppStatus): "green" | "orange" | "grey" {
@@ -22,7 +23,7 @@ export function statusColor(status: AppStatus): "green" | "orange" | "grey" {
 }
 
 export function permissionsLabel(permissions: readonly string[]): string {
-  return permissions.length > 0 ? permissions.join(", ") : "None"
+  return permissions.length > 0 ? permissions.join(", ") : m.none()
 }
 
 export function appVersionLabel(app: AppListItem): string {

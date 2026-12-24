@@ -4,6 +4,7 @@ import { RpcError, rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { channelHeaders } from "../../lib/channel"
 import { saveBlob } from "../../lib/downloadCsv"
+import { m } from "../../paraglide/messages.js"
 
 export type CsvExportKind =
   | "orders"
@@ -62,8 +63,8 @@ export function useCsvExport() {
       return "downloaded"
     },
     onSuccess: (result) => {
-      if (result === "queued") toast.success("Export queued, the link arrives by e-mail")
-      else toast.success("Export downloaded")
+      if (result === "queued") toast.success(m.export_queued_the_link_arrives_by_e_mail())
+      else toast.success(m.export_downloaded_2())
     },
     onError: (error) => toast.error(csvExportErrorMessage(error)),
   })

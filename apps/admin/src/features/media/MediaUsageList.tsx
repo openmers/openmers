@@ -3,20 +3,21 @@ import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 type Usage = Awaited<ReturnType<typeof rpc.admin.media.usage>>["items"][number]
 
 const KIND: Record<Usage["kind"], string> = {
-  product: "Product",
-  variant: "Variant",
-  collection: "Collection",
-  page: "Page",
-  post: "Blog post",
-  entry: "Content entry",
-  digital: "Digital file of",
-  logo: "Logo",
+  product: m.product(),
+  variant: m.variant(),
+  collection: m.collection(),
+  page: m.page(),
+  post: m.blog_post(),
+  entry: m.content_entry(),
+  digital: m.digital_file_of(),
+  logo: m.logo(),
   email: "E-mail",
-  app: "App",
+  app: m.app(),
 }
 
 function UsageLabel({ item: { kind, id, label } }: { item: Usage }) {
@@ -59,11 +60,11 @@ export function MediaUsageList({ id }: { id: string }) {
   const items = query.data?.items ?? []
   return (
     <section className="flex flex-col gap-2">
-      <Heading level="h3">Used in</Heading>
+      <Heading level="h3">{m.used_in()}</Heading>
       {query.error ? <Text size="small">{toApiError(query.error).message}</Text> : null}
       {query.data && items.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
-          Nothing uses this file.
+          {m.nothing_uses_this_file()}
         </Text>
       ) : null}
       <ul className="flex flex-col divide-y">

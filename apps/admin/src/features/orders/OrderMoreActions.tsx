@@ -12,6 +12,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { HoldDialog } from "./OrderHold"
 
 type Order = {
@@ -32,7 +33,7 @@ export function OrderMoreActions({ order }: { order: Order }) {
     mutationFn: () => rpc.admin.draftOrders.fromOrder({ order: order.id }),
     onSuccess: async ({ id }) => {
       void queryClient.invalidateQueries({ queryKey: rpc.admin.draftOrders.key() })
-      toast.success("Draft made from this order")
+      toast.success(m.draft_made_from_this_order())
       await navigate({ to: "/orders/drafts/$draftId", params: { draftId: id } })
     },
     onError,
@@ -45,7 +46,7 @@ export function OrderMoreActions({ order }: { order: Order }) {
         return
       }
       await navigator.clipboard.writeText(url)
-      toast.success("Link copied. Whoever has it sees this order.")
+      toast.success(m.link_copied_whoever_has_it_sees_this_order())
     },
     onError,
   })
@@ -65,23 +66,23 @@ export function OrderMoreActions({ order }: { order: Order }) {
             variant="secondary"
             isLoading={duplicate.isPending || page.isPending}
           >
-            More
+            {m.more()}
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem onSelect={() => duplicate.mutate()}>
-            Duplicate as a draft
+            {m.duplicate_as_a_draft()}
           </DropdownMenuItem>
           {canHold ? (
             <DropdownMenuItem onSelect={() => setHolding(true)}>
-              Put shipping on hold
+              {m.put_shipping_on_hold()}
             </DropdownMenuItem>
           ) : null}
           <DropdownMenuItem onSelect={() => page.mutate("open")}>
-            Open the customer's page
+            {m.open_the_customers_page()}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => page.mutate("copy")}>
-            Copy link to the customer's page
+            {m.copy_link_to_the_customers_page()}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

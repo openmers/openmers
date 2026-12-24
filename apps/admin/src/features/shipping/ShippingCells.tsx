@@ -2,6 +2,7 @@ import { Skeleton, Text } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { ChannelsCell } from "../channels/ChannelsCell"
 
 /** Zone name for a method; "Everywhere" when the method has no zone. */
@@ -11,7 +12,7 @@ export function ShippingZoneCell({ zoneId }: { zoneId: string | null }) {
     ...rpc.admin.tax.categories.list.queryOptions({ input: {} }),
     enabled: can("products:read"),
   })
-  if (zoneId === null) return <Text size="small">Everywhere</Text>
+  if (zoneId === null) return <Text size="small">{m.everywhere()}</Text>
   const name = tax.data?.zones.find((zone) => zone.id === zoneId)?.name ?? zoneId
   return <Text size="small">{name}</Text>
 }

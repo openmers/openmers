@@ -16,6 +16,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { PageContainer } from "../shell/PageContainer"
 import { RoleForm } from "./RoleForm"
 import { fromPreset, rolePresets } from "./rolePresets"
@@ -41,7 +42,7 @@ export function RoleCreate() {
   const create = useMutation({
     mutationFn: (input: RoleCreateInput) => rpc.admin.roles.create(input),
     onSuccess: (result) => {
-      toast.success("Role created")
+      toast.success(m.role_created())
       void navigate({ to: "/settings/roles/$roleId", params: { roleId: result.publicId } })
     },
     onError: (error) => setErrors({ form: toApiError(error).message }),
@@ -63,13 +64,13 @@ export function RoleCreate() {
   return (
     <PageContainer>
       <Container className="flex flex-col gap-4">
-        <Heading level="h1">New role</Heading>
+        <Heading level="h1">{m.new_role()}</Heading>
         {can("roles:write") && permissions.data ? (
           <div className="flex flex-col gap-1">
-            <Label htmlFor="preset">Start from</Label>
+            <Label htmlFor="preset">{m.start_from()}</Label>
             <Select onValueChange={startFrom}>
               <SelectTrigger id="preset">
-                <SelectValue placeholder="An empty role" />
+                <SelectValue placeholder={m.an_empty_role()} />
               </SelectTrigger>
               <SelectContent>
                 {rolePresets.map((preset) => (
@@ -79,7 +80,7 @@ export function RoleCreate() {
                 ))}
               </SelectContent>
             </Select>
-            <Hint>Fills the form below. You can change every box before saving.</Hint>
+            <Hint>{m.fills_the_form_below_you_can_change_every()}</Hint>
           </div>
         ) : null}
       </Container>

@@ -20,6 +20,7 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
+import { m } from "../../paraglide/messages.js"
 import { ThemeColorFields } from "./ThemeColorFields"
 import {
   applyColorField,
@@ -55,7 +56,7 @@ export function ThemeSettingsEditor({ state, canWrite }: Props) {
         expectedVersion: state.settings.version,
       }),
     onSuccess: () => {
-      toast.success("Draft settings saved")
+      toast.success(m.draft_settings_saved())
       setErrors({})
       void refresh()
     },
@@ -82,7 +83,7 @@ export function ThemeSettingsEditor({ state, canWrite }: Props) {
       return
     }
     if (Object.keys(colorFieldErrors(parsed.value)).length > 0) {
-      setErrors({ form: "Fix the invalid color values before saving." })
+      setErrors({ form: m.fix_the_invalid_color_values_before_saving() })
       return
     }
     setErrors({})
@@ -92,25 +93,23 @@ export function ThemeSettingsEditor({ state, canWrite }: Props) {
   return (
     <Container className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
-        <Heading level="h2">Settings</Heading>
+        <Heading level="h2">{m.settings()}</Heading>
         <Text size="small" className="text-muted-foreground">
-          Version {state.settings.version}
+          {m.version_4({ version: state.settings.version })}
         </Text>
       </div>
       <Text size="small" className="text-muted-foreground">
         {pending
-          ? "A draft is saved; publishing replaces the live settings."
-          : "Edit the published settings document to start a draft."}
+          ? m.a_draft_is_saved_publishing_replaces_the_live()
+          : m.edit_the_published_settings_document_to_start_a()}
       </Text>
       {themeId ? null : (
-        <Alert variant="warning">
-          No theme is linked to this channel, so settings cannot be saved.
-        </Alert>
+        <Alert variant="warning">{m.no_theme_is_linked_to_this_channel_so()}</Alert>
       )}
       <form className="flex flex-col gap-3" onSubmit={submit} noValidate>
         <ThemeColorFields settings={settingsObject} onChange={updateColor} />
         <div className="flex flex-col gap-1">
-          <Label htmlFor="theme-settings">Settings JSON</Label>
+          <Label htmlFor="theme-settings">{m.settings_json()}</Label>
           <Textarea
             id="theme-settings"
             className="min-h-64 font-mono"
@@ -125,14 +124,14 @@ export function ThemeSettingsEditor({ state, canWrite }: Props) {
               {errors.json}
             </Hint>
           ) : (
-            <Hint>The API exposes no settings schema, so the document is edited as JSON.</Hint>
+            <Hint>{m.the_api_exposes_no_settings_schema_so_the()}</Hint>
           )}
         </div>
         {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
         {canSave ? (
           <div className="flex justify-end gap-2">
             <Button type="submit" variant="secondary" isLoading={save.isPending}>
-              Save draft
+              {m.save_draft()}
             </Button>
             {pending ? (
               <PublishSettings themeId={themeId} version={state.settings.version} />
@@ -152,7 +151,7 @@ function PublishSettings({ themeId, version }: { themeId: string; version: numbe
   const publish = useMutation({
     mutationFn: () => rpc.admin.themes.publishSettings({ themeId, expectedVersion: version }),
     onSuccess: () => {
-      toast.success("Theme settings published")
+      toast.success(m.theme_settings_published())
       setOpen(false)
       void queryClient.invalidateQueries({ queryKey: rpc.admin.themes.key() })
     },
@@ -168,17 +167,16 @@ function PublishSettings({ themeId, version }: { themeId: string; version: numbe
           setOpen(true)
         }}
       >
-        Publish
+        {m.publish()}
       </Button>
       <FocusModal open={open} onOpenChange={setOpen}>
         <FocusModalContent>
           <FocusModalHeader>
-            <FocusModalTitle>Publish theme settings</FocusModalTitle>
+            <FocusModalTitle>{m.publish_theme_settings()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody>
             <FocusModalDescription>
-              Publishing replaces the live settings with the saved draft. The theme build is not
-              rebuilt.
+              {m.publishing_replaces_the_live_settings_with_the_saved()}
             </FocusModalDescription>
             {error ? (
               <Alert variant="error" className="mt-3">
@@ -189,11 +187,11 @@ function PublishSettings({ themeId, version }: { themeId: string; version: numbe
           <FocusModalFooter>
             <FocusModalClose asChild>
               <Button type="button" variant="secondary" disabled={publish.isPending}>
-                Cancel
+                {m.cancel()}
               </Button>
             </FocusModalClose>
             <Button type="button" isLoading={publish.isPending} onClick={() => publish.mutate()}>
-              Publish settings
+              {m.publish_settings()}
             </Button>
           </FocusModalFooter>
         </FocusModalContent>

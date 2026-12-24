@@ -5,6 +5,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { useDefaultChannel } from "../channels/useDefaultChannel"
 import { PageContainer } from "../shell/PageContainer"
 import { ShippingMethodForm } from "./ShippingMethodForm"
@@ -51,7 +52,7 @@ export function ShippingMethodCreate() {
       return result
     },
     onSuccess: (result) => {
-      toast.success("Shipping method created")
+      toast.success(m.shipping_method_created())
       void navigate({
         to: "/settings/shipping/$shippingMethodId",
         params: { shippingMethodId: result.publicId },
@@ -78,12 +79,10 @@ export function ShippingMethodCreate() {
   return (
     <PageContainer>
       <Container>
-        <Heading level="h1">New shipping method</Heading>
+        <Heading level="h1">{m.new_shipping_method()}</Heading>
       </Container>
       {loadFailed ? (
-        <Alert variant="warning">
-          Could not load zones, tax categories or pickup locations; enter the values by hand.
-        </Alert>
+        <Alert variant="warning">{m.could_not_load_zones_tax_categories_or_pickup()}</Alert>
       ) : null}
       <ShippingMethodForm
         mode="create"

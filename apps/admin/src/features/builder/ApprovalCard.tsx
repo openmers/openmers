@@ -1,5 +1,6 @@
 import { Badge, Button, formatMoney, Text } from "@openmers/ui"
 import { Check, X } from "@openmers/ui/icons"
+import { m } from "../../paraglide/messages.js"
 
 type Risk = "read" | "write" | "destructive" | "money" | "external"
 
@@ -21,15 +22,15 @@ const riskColor = { destructive: "red", money: "orange", external: "purple" } as
 /** What these do in plain words, instead of the general warning. */
 const NOTES: Record<string, { text: string; harmless?: boolean }> = {
   web_get: {
-    text: "The agent wants to read this address, which is new to this chat.",
+    text: m.the_agent_wants_to_read_this_address_which(),
     harmless: true,
   },
   notifications_service_try: {
-    text: "Sends one sample order e-mail to you. Nothing else changes.",
+    text: m.sends_one_sample_order_e_mail_to_you(),
     harmless: true,
   },
   notifications_service_use: {
-    text: "Every e-mail of the shop goes out this way from now on. Approve once the test arrived.",
+    text: m.every_e_mail_of_the_shop_goes_out(),
   },
 }
 
@@ -96,7 +97,7 @@ export function ApprovalCard({
         {amount !== undefined && (
           <div className="flex items-baseline gap-2">
             <Text size="small" className="text-muted-foreground">
-              Amount
+              {m.amount()}
             </Text>
             <Text size="small" weight="plus">
               {currency && typeof amount === "number"
@@ -127,7 +128,7 @@ export function ApprovalCard({
         ))}
       </div>
       <Text size="small" className="text-muted-foreground">
-        {note?.text ?? "This cannot be undone."}
+        {note?.text ?? m.this_cannot_be_undone()}
       </Text>
       {/* shortcut: no bulk preview ("47 products will change") or 2FA re-prompt above a money threshold yet. */}
       <div className="flex gap-2">
@@ -139,7 +140,7 @@ export function ApprovalCard({
           onClick={() => onApprove(call.callId)}
         >
           <Check aria-hidden size={14} />
-          Approve
+          {m.approve()}
         </Button>
         <Button
           type="button"
@@ -149,7 +150,7 @@ export function ApprovalCard({
           onClick={() => onReject(call.callId)}
         >
           <X aria-hidden size={14} />
-          Reject
+          {m.reject()}
         </Button>
       </div>
     </div>

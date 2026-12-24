@@ -1,7 +1,9 @@
 import type { QueryClient } from "@tanstack/react-query"
 import { redirect } from "@tanstack/react-router"
+import { isLocale } from "../paraglide/runtime.js"
 import { rpc } from "./api"
 import { apiErrorCode } from "./apiError"
+import { showPanelIn } from "./languages"
 
 /** `admin.me`: who is signed in and their permissions in the active channel. */
 export const meQuery = () => ({ ...rpc.admin.me.queryOptions(), retry: false, staleTime: 60_000 })
@@ -14,7 +16,11 @@ export type Session = Awaited<ReturnType<typeof loadSession>>
  */
 export async function loadSession(queryClient: QueryClient) {
   try {
-    return await queryClient.ensureQueryData(meQuery())
+    const session = await queryClient.ensureQueryData(meQuery())
+    // The account's language wins over the one this browser started with.
+    const lang = session.admin.lang
+    if (isLocale(lang)) showPanelIn(lang)
+    return session
   } catch (error) {
     const code = apiErrorCode(error)
     if (code === "UNAUTHENTICATED") return null

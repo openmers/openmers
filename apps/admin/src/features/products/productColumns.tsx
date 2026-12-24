@@ -1,6 +1,7 @@
 import { Badge, createDataTableColumnHelper, StatusBadge } from "@openmers/ui"
 import { ScheduledBadge } from "../../components/ScheduledBadge"
 import { formatDate, formatMoney } from "../../lib/format"
+import { m } from "../../paraglide/messages.js"
 import { type ProductStatus, statusColor, statusLabel } from "./productFormState"
 
 export type ProductRow = {
@@ -26,10 +27,10 @@ function priceText({ price }: ProductRow): string {
 
 function stockText({ available, variantCount = 1 }: ProductRow): string {
   if (available === undefined) return ""
-  if (available === null) return "Not tracked"
+  if (available === null) return m.not_tracked()
   return variantCount > 1
-    ? `${available} in stock for ${variantCount} variants`
-    : `${available} in stock`
+    ? m.in_stock_for_variants({ available, variantCount })
+    : m.in_stock_3({ available })
 }
 
 const column = createDataTableColumnHelper<ProductRow>()
@@ -37,7 +38,7 @@ export const productSelect = column.select()
 export const productColumns = [
   column.display({
     id: "thumbnail",
-    header: "Image",
+    header: m.image(),
     cell: ({ row }) => (
       <div className="size-10 overflow-hidden rounded-md border border-border bg-muted">
         {row.original.thumbnailUrl ? (
@@ -51,10 +52,10 @@ export const productColumns = [
       </div>
     ),
   }),
-  column.accessor("name", { header: "Name" }),
-  column.accessor("slug", { header: "Slug" }),
+  column.accessor("name", { header: m.name() }),
+  column.accessor("slug", { header: m.slug() }),
   column.accessor("status", {
-    header: "Status",
+    header: m.status(),
     cell: ({ row }) =>
       row.original.status === "draft" && row.original.publishAt ? (
         <ScheduledBadge at={row.original.publishAt} />
@@ -66,7 +67,7 @@ export const productColumns = [
   }),
   column.display({
     id: "stock",
-    header: "Stock",
+    header: m.stock(),
     cell: ({ row }) => (
       <span className={(row.original.available ?? 1) <= 0 ? "text-destructive" : undefined}>
         {stockText(row.original)}
@@ -75,16 +76,16 @@ export const productColumns = [
   }),
   column.display({
     id: "price",
-    header: "Price",
+    header: m.price(),
     cell: ({ row }) => (
       <span className="flex items-center gap-2 whitespace-nowrap">
         {priceText(row.original)}
-        {row.original.hasUnpricedVariant ? <Badge color="orange">No price</Badge> : null}
+        {row.original.hasUnpricedVariant ? <Badge color="orange">{m.no_price()}</Badge> : null}
       </span>
     ),
   }),
   column.accessor("updatedAt", {
-    header: "Updated",
+    header: m.updated(),
     cell: ({ row }) => formatDate(row.original.updatedAt),
   }),
 ]

@@ -15,6 +15,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 /** Confirms and deletes one redirect by its source path. */
 export function RedirectDelete({ fromPath }: { fromPath: string }) {
@@ -24,7 +25,7 @@ export function RedirectDelete({ fromPath }: { fromPath: string }) {
   const remove = useMutation({
     mutationFn: () => rpc.admin.redirects.delete({ fromPath }),
     onSuccess: () => {
-      toast.success("Redirect deleted")
+      toast.success(m.redirect_deleted())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.redirects.key() })
       setOpen(false)
     },
@@ -42,16 +43,16 @@ export function RedirectDelete({ fromPath }: { fromPath: string }) {
           setOpen(true)
         }}
       >
-        Delete
+        {m.delete()}
       </Button>
       <FocusModal open={open} onOpenChange={setOpen}>
         <FocusModalContent>
           <FocusModalHeader>
-            <FocusModalTitle>Delete redirect</FocusModalTitle>
+            <FocusModalTitle>{m.delete_redirect()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody>
             <FocusModalDescription>
-              This permanently deletes the redirect from {fromPath}.
+              {m.this_permanently_deletes_the_redirect_from({ fromPath })}
             </FocusModalDescription>
             {error ? (
               <Alert variant="error" className="mt-3">
@@ -62,7 +63,7 @@ export function RedirectDelete({ fromPath }: { fromPath: string }) {
           <FocusModalFooter>
             <FocusModalClose asChild>
               <Button type="button" variant="secondary" disabled={remove.isPending}>
-                Cancel
+                {m.cancel()}
               </Button>
             </FocusModalClose>
             <Button
@@ -71,7 +72,7 @@ export function RedirectDelete({ fromPath }: { fromPath: string }) {
               isLoading={remove.isPending}
               onClick={() => remove.mutate()}
             >
-              Delete
+              {m.delete()}
             </Button>
           </FocusModalFooter>
         </FocusModalContent>

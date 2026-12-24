@@ -229,5 +229,9 @@
   "policy_fee_shipping": "{fee} مقابل شحن الإرجاع",
   "policy_return_fees": "في حالات الإرجاع خارج حق العدول القانوني، نخصم {fees}.",
   "policy_return_steps_write": "راسلنا على {email}",
-  "policy_return_steps_shop": "استخدم خطوات الإرجاع في المتجر أو راسلنا على {email}"
+  "policy_return_steps_shop": "استخدم خطوات الإرجاع في المتجر أو راسلنا على {email}",
+  "setup_prices": "الأسعار الأساسية",
+  "setup_warehouse": "المستودع",
+  "setup_main_menu": "القائمة الرئيسية",
+  "setup_footer_menu": "قائمة التذييل"
 }

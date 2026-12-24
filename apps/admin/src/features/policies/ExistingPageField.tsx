@@ -11,6 +11,7 @@ import {
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import type { PolicyRole } from "./policyRoles"
 
 /** For a shop that wrote the policy as an ordinary page before. */
@@ -23,16 +24,16 @@ export function ExistingPageField({ role }: { role: PolicyRole }) {
     mutationFn: async (publicId: string) => {
       if (roles.data) await rpc.admin.pages.legalRoles.set({ ...roles.data, [role]: publicId })
     },
-    onSuccess: () => toast.success("Policy published"),
+    onSuccess: () => toast.success(m.policy_published()),
     onError: (error) => toast.error(toApiError(error).message),
   })
   if (!roles.data || !pages.data?.items.length) return null
   return (
     <Container className="flex flex-col gap-1">
-      <Label htmlFor="policy-page">Or use a page you already have</Label>
+      <Label htmlFor="policy-page">{m.or_use_a_page_you_already_have()}</Label>
       <Select disabled={assign.isPending} onValueChange={(publicId) => assign.mutate(publicId)}>
         <SelectTrigger id="policy-page">
-          <SelectValue placeholder="Choose a published page" />
+          <SelectValue placeholder={m.choose_a_published_page()} />
         </SelectTrigger>
         <SelectContent>
           {pages.data.items.map((page) => (

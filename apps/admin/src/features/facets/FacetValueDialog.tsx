@@ -18,6 +18,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { languageName } from "../../lib/languages"
+import { m } from "../../paraglide/messages.js"
 import { type ChannelOption, ChannelsField } from "../channels/ChannelsField"
 import { sameChannels } from "../channels/channelIds"
 import {
@@ -80,7 +81,7 @@ export function FacetValueDialog({
     },
     onSuccess: (result) => {
       if (!result) return
-      toast.success(value ? "Facet value saved" : "Facet value created")
+      toast.success(value ? m.facet_value_saved() : m.facet_value_created())
       void queryClient.invalidateQueries({
         queryKey: rpc.admin.facets.get.key({ input: { code: facetCode } }),
       })
@@ -103,13 +104,13 @@ export function FacetValueDialog({
     <FocusModal open={open} onOpenChange={onOpenChange}>
       <FocusModalContent>
         <FocusModalHeader>
-          <FocusModalTitle>{value ? "Edit facet value" : "New facet value"}</FocusModalTitle>
+          <FocusModalTitle>{value ? m.edit_facet_value() : m.new_facet_value()}</FocusModalTitle>
         </FocusModalHeader>
         <FocusModalBody>
           <div className="flex flex-col gap-3">
             {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
             <div className="flex flex-col gap-1">
-              <Label htmlFor="value-code">Code</Label>
+              <Label htmlFor="value-code">{m.code()}</Label>
               <Input
                 id="value-code"
                 maxLength={64}
@@ -126,7 +127,9 @@ export function FacetValueDialog({
             </div>
             {values.translations.map((item) => (
               <div key={item.lang} className="flex flex-col gap-1">
-                <Label htmlFor={`value-name-${item.lang}`}>Name ({languageName(item.lang)})</Label>
+                <Label htmlFor={`value-name-${item.lang}`}>
+                  {m.name_2({ lang: languageName(item.lang) })}
+                </Label>
                 <Input
                   id={`value-name-${item.lang}`}
                   maxLength={200}
@@ -146,7 +149,7 @@ export function FacetValueDialog({
               <ChannelsField
                 channels={channels}
                 value={channelIds}
-                noun="facet value"
+                noun={m.facet_value()}
                 disabled={false}
                 onChange={setChannelIds}
               />
@@ -156,11 +159,11 @@ export function FacetValueDialog({
         <FocusModalFooter>
           <FocusModalClose asChild>
             <Button type="button" variant="secondary" disabled={save.isPending}>
-              Cancel
+              {m.cancel()}
             </Button>
           </FocusModalClose>
           <Button type="button" isLoading={save.isPending} onClick={() => save.mutate()}>
-            {value ? "Save" : "Create"}
+            {value ? m.save() : m.create()}
           </Button>
         </FocusModalFooter>
       </FocusModalContent>

@@ -6,6 +6,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { useDefaultChannel } from "../channels/useDefaultChannel"
 import { PostForm } from "./PostForm"
 import {
@@ -68,7 +69,7 @@ export function PostCreate() {
       return result
     },
     onSuccess: (result) => {
-      toast.success("Post created")
+      toast.success(m.post_created())
       void navigate({ to: "/blog/$postId", params: { postId: result.publicId } })
     },
     onError: (error) => {
@@ -99,7 +100,7 @@ export function PostCreate() {
       onSubmit={() => create.mutate()}
       header={
         <Container>
-          <Heading level="h1">New post</Heading>
+          <Heading level="h1">{m.new_post()}</Heading>
         </Container>
       }
     />

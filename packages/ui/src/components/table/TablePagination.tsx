@@ -1,5 +1,6 @@
 import { Minus } from "lucide-react"
 import type { ComponentProps } from "react"
+import { m } from "../../paraglide/messages.js"
 import { cn } from "../../utils/cn"
 import { Button } from "../button"
 
@@ -32,11 +33,11 @@ export function TablePagination({
   nextPage,
   previousPage,
   translations = {
-    of: "of",
-    results: "results",
-    pages: "pages",
-    prev: "Prev",
-    next: "Next",
+    of: m.of(),
+    results: m.results(),
+    pages: m.pages(),
+    prev: m.prev(),
+    next: m.next(),
   },
   ...rest
 }: Props) {

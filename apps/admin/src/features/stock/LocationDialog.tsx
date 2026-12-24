@@ -18,6 +18,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import {
   type CreateLocationInput,
   emptyLocation,
@@ -35,14 +36,14 @@ type TextField = {
 }
 
 const textFields: TextField[] = [
-  { name: "name", label: "Name", placeholder: "Main warehouse" },
-  { name: "addressLine1", label: "Address line 1" },
-  { name: "addressLine2", label: "Address line 2" },
-  { name: "city", label: "City" },
-  { name: "region", label: "Region" },
-  { name: "district", label: "District" },
-  { name: "postalCode", label: "Postal code" },
-  { name: "countryCode", label: "Country code", hint: "Two-letter ISO code, e.g. TR." },
+  { name: "name", label: m.name(), placeholder: m.main_warehouse() },
+  { name: "addressLine1", label: m.address_line_1() },
+  { name: "addressLine2", label: m.address_line_2() },
+  { name: "city", label: m.city() },
+  { name: "region", label: m.region() },
+  { name: "district", label: m.district() },
+  { name: "postalCode", label: m.postal_code() },
+  { name: "countryCode", label: m.country_code(), hint: m.two_letter_iso_code_e_g_tr() },
 ]
 
 /** Adds a warehouse, or changes `location`; mount it with a `key` per location. */
@@ -71,7 +72,7 @@ export function LocationDialog({
       }
     },
     onSuccess: () => {
-      toast.success(location ? "Location saved" : "Location created")
+      toast.success(location ? m.location_saved() : m.location_created())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.stock.locations.key() })
       if (!location) setValues(emptyLocation)
       setError(null)
@@ -86,7 +87,7 @@ export function LocationDialog({
     setValues((current) => ({ ...current, [name]: value }))
 
   const nameError =
-    (touched || submitted) && values.name.trim() === "" ? "Name is required." : undefined
+    (touched || submitted) && values.name.trim() === "" ? m.name_is_required() : undefined
 
   return (
     <FocusModal
@@ -110,7 +111,7 @@ export function LocationDialog({
           }}
         >
           <FocusModalHeader>
-            <FocusModalTitle>{location ? "Edit location" : "Create location"}</FocusModalTitle>
+            <FocusModalTitle>{location ? m.edit_location() : m.create_location()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody className="flex flex-col gap-3">
             {error ? (
@@ -145,16 +146,18 @@ export function LocationDialog({
               )
             })}
             <div className="flex flex-col gap-1">
-              <Label htmlFor="channelPriority">Channel priority</Label>
+              <Label htmlFor="channelPriority">{m.channel_priority()}</Label>
               <Input
                 id="channelPriority"
                 inputMode="numeric"
                 value={values.channelPriority}
-                placeholder="Optional"
+                placeholder={m.optional()}
                 aria-describedby="channelPriority-hint"
                 onChange={(event) => set("channelPriority", event.target.value)}
               />
-              <Hint id="channelPriority-hint">Orders take stock from the lowest number first.</Hint>
+              <Hint id="channelPriority-hint">
+                {m.orders_take_stock_from_the_lowest_number_first()}
+              </Hint>
             </div>
             <div className="flex items-center gap-2">
               <Checkbox
@@ -162,7 +165,7 @@ export function LocationDialog({
                 checked={values.active}
                 onCheckedChange={(checked) => set("active", checked)}
               />
-              <Label htmlFor="active">Active</Label>
+              <Label htmlFor="active">{m.active()}</Label>
             </div>
             <div className="flex items-center gap-2">
               <Checkbox
@@ -170,17 +173,17 @@ export function LocationDialog({
                 checked={values.pickupEnabled}
                 onCheckedChange={(checked) => set("pickupEnabled", checked)}
               />
-              <Label htmlFor="pickupEnabled">Pickup enabled</Label>
+              <Label htmlFor="pickupEnabled">{m.pickup_enabled()}</Label>
             </div>
           </FocusModalBody>
           <FocusModalFooter>
             <FocusModalClose asChild>
               <Button type="button" variant="secondary" disabled={save.isPending}>
-                Cancel
+                {m.cancel()}
               </Button>
             </FocusModalClose>
             <Button type="submit" isLoading={save.isPending} disabled={values.name.trim() === ""}>
-              {location ? "Save" : "Create location"}
+              {location ? m.save() : m.create_location()}
             </Button>
           </FocusModalFooter>
         </form>

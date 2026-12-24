@@ -19,6 +19,7 @@ import { type FormEvent, useState } from "react"
 import { UploadButton } from "../../components/UploadButton"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import type { MediaRow } from "./MediaPage"
 import { MediaUsageList } from "./MediaUsageList"
 
@@ -28,14 +29,14 @@ export function MediaDetails({ file }: { file: MediaRow }) {
   return (
     <Drawer open={open} onOpenChange={setOpen}>
       <DrawerTrigger asChild>
-        <Button size="small" variant="secondary" aria-label={`Edit ${file.id}`}>
-          Edit
+        <Button size="small" variant="secondary" aria-label={m.edit_3({ id: file.id })}>
+          {m.edit()}
         </Button>
       </DrawerTrigger>
       <DrawerContent>
         <DrawerHeader>
           <DrawerTitle>{file.fileName ?? file.id}</DrawerTitle>
-          <DrawerDescription>Name, text and folder of this file.</DrawerDescription>
+          <DrawerDescription>{m.name_text_and_folder_of_this_file()}</DrawerDescription>
         </DrawerHeader>
         <DrawerBody className="flex flex-col gap-6 overflow-y-auto">
           <MediaForm file={file} onDone={() => setOpen(false)} />
@@ -66,11 +67,11 @@ function MediaForm({ file, onDone }: { file: MediaRow; onDone: () => void }) {
         alt: values.alt.trim() || null,
         folder: values.folder.trim() || null,
       }),
-    onSuccess: () => saved("File saved"),
+    onSuccess: () => saved(m.file_saved()),
   })
   const replace = useMutation({
     mutationFn: (withId: string) => rpc.admin.media.replace({ id: file.id, withId }),
-    onSuccess: () => saved("File replaced"),
+    onSuccess: () => saved(m.file_replaced()),
   })
   const error = save.error ?? replace.error
 
@@ -100,7 +101,7 @@ function MediaForm({ file, onDone }: { file: MediaRow; onDone: () => void }) {
       ) : null}
       {error ? <Alert variant="error">{toApiError(error).message}</Alert> : null}
       <div className="flex flex-col gap-1">
-        <Label htmlFor="media-name">File name</Label>
+        <Label htmlFor="media-name">{m.file_name()}</Label>
         <Input
           id="media-name"
           maxLength={200}
@@ -109,21 +110,21 @@ function MediaForm({ file, onDone }: { file: MediaRow; onDone: () => void }) {
         />
       </div>
       <div className="flex flex-col gap-1">
-        <Label htmlFor="media-alt">Alternative text</Label>
+        <Label htmlFor="media-alt">{m.alternative_text()}</Label>
         <Textarea
           id="media-alt"
           maxLength={500}
           value={values.alt}
           onChange={(event) => setValues({ ...values, alt: event.target.value })}
         />
-        <Hint>Read out to people who cannot see the picture. Empty: the product name is used.</Hint>
+        <Hint>{m.read_out_to_people_who_cannot_see_the()}</Hint>
       </div>
       <div className="flex flex-col gap-1">
-        <Label htmlFor="media-folder">Folder</Label>
+        <Label htmlFor="media-folder">{m.folder()}</Label>
         <Input
           id="media-folder"
           maxLength={60}
-          placeholder="Banners"
+          placeholder={m.banners()}
           value={values.folder}
           onChange={(event) => setValues({ ...values, folder: event.target.value })}
         />
@@ -132,13 +133,13 @@ function MediaForm({ file, onDone }: { file: MediaRow; onDone: () => void }) {
         <div className="flex items-center gap-2">
           <UploadButton
             accept={file.mime ?? ""}
-            label="Replace file"
-            text="Replace file"
+            label={m.replace_file()}
+            text={m.replace_file()}
             onUploaded={(withId) => replace.mutate(withId)}
           />
         </div>
         <Button type="submit" size="small" isLoading={save.isPending || replace.isPending}>
-          Save
+          {m.save()}
         </Button>
       </div>
     </form>

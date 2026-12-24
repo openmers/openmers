@@ -1,6 +1,7 @@
 import { Hint, Input, Label, Tabs, TabsContent, TabsList, TabsTrigger } from "@openmers/ui"
 import { LanguageLabel } from "../../components/LanguageLabel"
 import { RichTextEditor } from "../../components/RichTextEditor"
+import { m } from "../../paraglide/messages.js"
 import type { FieldErrors, ProductFormValues, ProductTranslationValues } from "./productFormState"
 
 function renameTranslation(
@@ -33,7 +34,7 @@ export function ProductTranslationFields({
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <Label>Translations</Label>
+      <Label>{m.translations()}</Label>
       <Tabs value={lang} onValueChange={onLangChange}>
         <TabsList>
           {values.translations.map((item) => (
@@ -45,7 +46,7 @@ export function ProductTranslationFields({
         {values.translations.map((item, index) => (
           <TabsContent key={item.lang} value={item.lang} className="flex flex-col gap-2">
             <div className="flex flex-col gap-1">
-              <Label htmlFor={`name-${item.lang}`}>Title</Label>
+              <Label htmlFor={`name-${item.lang}`}>{m.title()}</Label>
               <Input
                 id={`name-${item.lang}`}
                 value={item.name}
@@ -58,7 +59,7 @@ export function ProductTranslationFields({
               />
             </div>
             <div className="flex flex-col gap-1">
-              <Label htmlFor={`slug-${item.lang}`}>Handle</Label>
+              <Label htmlFor={`slug-${item.lang}`}>{m.handle()}</Label>
               <Input
                 id={`slug-${item.lang}`}
                 value={item.slug}
@@ -67,13 +68,13 @@ export function ProductTranslationFields({
                   renameTranslation(values, onChange, index, { slug: event.target.value })
                 }
               />
-              <Hint id="slug-hint">Generated from the title when left empty.</Hint>
+              <Hint id="slug-hint">{m.generated_from_the_title_when_left_empty()}</Hint>
             </div>
             <div className="flex flex-col gap-1">
-              <Label htmlFor={`description-${item.lang}`}>Description</Label>
+              <Label htmlFor={`description-${item.lang}`}>{m.description()}</Label>
               <RichTextEditor
                 value={item.description}
-                placeholder="Write a description"
+                placeholder={m.write_a_description()}
                 onChange={(description) =>
                   renameTranslation(values, onChange, index, { description })
                 }
@@ -107,7 +108,7 @@ export function ProductSeoFields({
   return (
     <>
       <div className="flex flex-col gap-1">
-        <Label htmlFor={`seoTitle-${item.lang}`}>SEO title</Label>
+        <Label htmlFor={`seoTitle-${item.lang}`}>{m.seo_title()}</Label>
         <Input
           id={`seoTitle-${item.lang}`}
           value={item.seoTitle}
@@ -118,7 +119,7 @@ export function ProductSeoFields({
         />
       </div>
       <div className="flex flex-col gap-1">
-        <Label htmlFor={`seoDescription-${item.lang}`}>SEO description</Label>
+        <Label htmlFor={`seoDescription-${item.lang}`}>{m.seo_description()}</Label>
         <Input
           id={`seoDescription-${item.lang}`}
           value={item.seoDescription}

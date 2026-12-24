@@ -15,6 +15,7 @@ import {
 import { useQuery } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 /** New vs returning customers in the selected range: customers, orders and revenue, per currency. */
 export function NewReturningSection({ range }: { range: { from: string; to: string } }) {
@@ -23,9 +24,9 @@ export function NewReturningSection({ range }: { range: { from: string; to: stri
   return (
     <Container className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <Heading level="h2">New vs returning customers</Heading>
+        <Heading level="h2">{m.new_vs_returning_customers()}</Heading>
         <Text size="small" className="text-muted-foreground">
-          Paid orders only.
+          {m.paid_orders_only()}
         </Text>
       </div>
       {query.error ? (
@@ -36,7 +37,7 @@ export function NewReturningSection({ range }: { range: { from: string; to: stri
         <Skeleton className="h-32 w-full" />
       ) : query.data.currencies.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
-          No customer orders in this period.
+          {m.no_customer_orders_in_this_period()}
         </Text>
       ) : (
         query.data.currencies.map((row) => (
@@ -46,17 +47,17 @@ export function NewReturningSection({ range }: { range: { from: string; to: stri
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHeaderCell>Group</TableHeaderCell>
-                    <TableHeaderCell className="text-right">Customers</TableHeaderCell>
-                    <TableHeaderCell className="text-right">Orders</TableHeaderCell>
-                    <TableHeaderCell className="text-right">Revenue</TableHeaderCell>
+                    <TableHeaderCell>{m.group()}</TableHeaderCell>
+                    <TableHeaderCell className="text-end">{m.customers()}</TableHeaderCell>
+                    <TableHeaderCell className="text-end">{m.orders()}</TableHeaderCell>
+                    <TableHeaderCell className="text-end">{m.revenue()}</TableHeaderCell>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {[
-                    ["New", row.newCustomers, row.newOrders, row.newTotal] as const,
+                    [m.new(), row.newCustomers, row.newOrders, row.newTotal] as const,
                     [
-                      "Returning",
+                      m.returning(),
                       row.returningCustomers,
                       row.returningOrders,
                       row.returningTotal,
@@ -64,9 +65,9 @@ export function NewReturningSection({ range }: { range: { from: string; to: stri
                   ].map(([label, customers, orders, total]) => (
                     <TableRow key={label}>
                       <TableCell>{label}</TableCell>
-                      <TableCell className="text-right tabular-nums">{customers}</TableCell>
-                      <TableCell className="text-right tabular-nums">{orders}</TableCell>
-                      <TableCell className="text-right tabular-nums">
+                      <TableCell className="text-end tabular-nums">{customers}</TableCell>
+                      <TableCell className="text-end tabular-nums">{orders}</TableCell>
+                      <TableCell className="text-end tabular-nums">
                         <Money amount={total} currency={row.currency} />
                       </TableCell>
                     </TableRow>

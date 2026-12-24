@@ -4,6 +4,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 
 type ExternalTaxState = { enabled: boolean; configured: boolean }
 
@@ -18,7 +19,7 @@ export function ExternalTaxSection() {
 
   return (
     <div className="flex flex-col gap-2">
-      <Heading level="h3">External tax</Heading>
+      <Heading level="h3">{m.external_tax()}</Heading>
       {/* Keyed by the server copy so a reload restarts the switch from the saved value. */}
       <ExternalTaxForm key={String(query.data.enabled)} state={query.data} />
     </div>
@@ -34,7 +35,7 @@ function ExternalTaxForm({ state }: { state: ExternalTaxState }) {
   const save = useMutation({
     mutationFn: () => rpc.admin.tax.external.update({ enabled }),
     onSuccess: () => {
-      toast.success("External tax setting saved")
+      toast.success(m.external_tax_setting_saved())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.tax.external.get.key() })
     },
     onError: (error) => toast.error(toApiError(error).message),
@@ -44,20 +45,20 @@ function ExternalTaxForm({ state }: { state: ExternalTaxState }) {
     <div className="flex max-w-lg flex-col gap-3">
       <div className="flex items-center gap-2">
         <Switch
-          aria-label="Use external tax service"
+          aria-label={m.use_external_tax_service()}
           checked={enabled}
           disabled={!canWrite || !state.configured || save.isPending}
           onCheckedChange={setEnabled}
         />
-        <Text size="small">Use external tax service</Text>
+        <Text size="small">{m.use_external_tax_service()}</Text>
       </div>
       <Text size="small" className="text-muted-foreground">
         {state.configured
-          ? "This server has an external tax provider configured. Cart tax falls back to the internal rates on any failure."
-          : "No external tax provider is configured on this server. Set the provider URL to enable this option."}
+          ? m.this_server_has_an_external_tax_provider_configured()
+          : m.no_external_tax_provider_is_configured_on_this()}
       </Text>
       {!state.configured ? (
-        <Hint variant="error">Turning this on has no effect until a provider is configured.</Hint>
+        <Hint variant="error">{m.turning_this_on_has_no_effect_until_a()}</Hint>
       ) : null}
       {canWrite ? (
         <div className="flex justify-end">
@@ -67,7 +68,7 @@ function ExternalTaxForm({ state }: { state: ExternalTaxState }) {
             disabled={!state.configured || enabled === state.enabled}
             onClick={() => save.mutate()}
           >
-            Save
+            {m.save()}
           </Button>
         </div>
       ) : null}

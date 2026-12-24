@@ -19,6 +19,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { FieldDefinitionDelete } from "./FieldDefinitionDelete"
 import { FieldDefinitionDialog } from "./FieldDefinitionDialog"
 import { type FieldDefinition, type FieldEntity, typeLabel } from "./fieldTypes"
@@ -53,16 +54,16 @@ export function FieldDefinitionsSection({ entity }: { entity: FieldEntity }) {
         <Skeleton className="mx-6 h-24" />
       ) : fields.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
-          No custom fields here yet.
+          {m.no_custom_fields_here_yet()}
         </Text>
       ) : (
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHeaderCell>Name</TableHeaderCell>
-              <TableHeaderCell>Key</TableHeaderCell>
-              <TableHeaderCell>Type</TableHeaderCell>
-              <TableHeaderCell>In the shop</TableHeaderCell>
+              <TableHeaderCell>{m.name()}</TableHeaderCell>
+              <TableHeaderCell>{m.key()}</TableHeaderCell>
+              <TableHeaderCell>{m.type()}</TableHeaderCell>
+              <TableHeaderCell>{m.in_the_shop()}</TableHeaderCell>
               <TableHeaderCell />
             </TableRow>
           </TableHeader>
@@ -73,15 +74,15 @@ export function FieldDefinitionsSection({ entity }: { entity: FieldEntity }) {
                 <TableCell className="font-mono text-muted-foreground">{field.key}</TableCell>
                 <TableCell>
                   {typeLabel[field.type]}
-                  {field.list ? <Badge className="ml-2">List</Badge> : null}
+                  {field.list ? <Badge className="ms-2">{m.list()}</Badge> : null}
                 </TableCell>
-                <TableCell>{field.public ? "Shown" : "Hidden"}</TableCell>
+                <TableCell>{field.public ? m.shown() : m.hidden()}</TableCell>
                 <TableCell>
                   {canWrite ? (
                     <div className="flex justify-end gap-2">
                       <IconButton
                         size="small"
-                        aria-label={`Move ${field.name} up`}
+                        aria-label={m.move_up({ name: field.name })}
                         disabled={index === 0 || order.isPending}
                         onClick={() => move(index, -1)}
                       >
@@ -89,7 +90,7 @@ export function FieldDefinitionsSection({ entity }: { entity: FieldEntity }) {
                       </IconButton>
                       <IconButton
                         size="small"
-                        aria-label={`Move ${field.name} down`}
+                        aria-label={m.move_down({ name: field.name })}
                         disabled={index === fields.length - 1 || order.isPending}
                         onClick={() => move(index, 1)}
                       >
@@ -98,10 +99,10 @@ export function FieldDefinitionsSection({ entity }: { entity: FieldEntity }) {
                       <Button
                         size="small"
                         variant="secondary"
-                        aria-label={`Edit ${field.name}`}
+                        aria-label={m.edit_2({ name: field.name })}
                         onClick={() => setEditing(field)}
                       >
-                        Edit
+                        {m.edit()}
                       </Button>
                       <FieldDefinitionDelete field={field} />
                     </div>
@@ -119,7 +120,7 @@ export function FieldDefinitionsSection({ entity }: { entity: FieldEntity }) {
           className="mx-6 self-start"
           onClick={() => setEditing("new")}
         >
-          New field
+          {m.new_field()}
         </Button>
       ) : null}
       <FieldDefinitionDialog

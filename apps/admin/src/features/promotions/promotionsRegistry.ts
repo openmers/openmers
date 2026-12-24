@@ -2,6 +2,7 @@
 // The contract only validates `{ code, args }` shapes; the API validates `args` against these.
 
 import type { RecordType } from "../../lib/recordLookup"
+import { m } from "../../paraglide/messages.js"
 
 export type RuleFieldKind = "int" | "records" | "bool"
 
@@ -31,21 +32,21 @@ export type RuleDef = {
 const productFilters: RuleFieldDef[] = [
   {
     name: "productIds",
-    label: "Products",
+    label: m.products(),
     record: "product",
     kind: "records",
     optional: true,
   },
   {
     name: "variantIds",
-    label: "Variants",
+    label: m.variants(),
     record: "variant",
     kind: "records",
     optional: true,
   },
   {
     name: "collectionIds",
-    label: "Collections",
+    label: m.collections(),
     record: "collection",
     kind: "records",
     optional: true,
@@ -54,7 +55,7 @@ const productFilters: RuleFieldDef[] = [
 
 const percentField: RuleFieldDef = {
   name: "bp",
-  label: "Percent",
+  label: m.percent(),
   kind: "int",
   min: 1,
   max: 10_000,
@@ -63,7 +64,7 @@ const percentField: RuleFieldDef = {
 
 const amountField: RuleFieldDef = {
   name: "amount",
-  label: "Amount",
+  label: m.amount(),
   kind: "int",
   min: 1,
   scale: "money",
@@ -80,35 +81,40 @@ const prefixed = (prefix: "buy" | "get", suffix: string): RuleFieldDef[] =>
 export const CONDITION_DEFS: RuleDef[] = [
   {
     code: "minAmount",
-    label: "Minimum amount",
-    description: "The products in the cart cost at least this amount.",
+    label: m.minimum_amount(),
+    description: m.the_products_in_the_cart_cost_at_least(),
     fields: [{ ...amountField, min: 0 }],
   },
   {
     code: "containsProducts",
-    label: "Contains products",
-    description: "The cart contains any of these products, variants or collections.",
+    label: m.contains_products(),
+    description: m.the_cart_contains_any_of_these_products_variants(),
     fields: [
       ...productFilters,
-      { name: "minQuantity", label: "Minimum quantity", kind: "int", optional: true, min: 1 },
+      { name: "minQuantity", label: m.minimum_quantity(), kind: "int", optional: true, min: 1 },
     ],
   },
   {
     code: "customerGroup",
-    label: "Customer group",
-    description: "The customer is in at least one of the groups.",
+    label: m.customer_group(),
+    description: m.the_customer_is_in_at_least_one_of(),
     fields: [
-      { name: "groupIds", label: "Customer groups", kind: "records", record: "customer group" },
+      {
+        name: "groupIds",
+        label: m.customer_groups(),
+        kind: "records",
+        record: "customer group",
+      },
     ],
   },
   {
     code: "company",
-    label: "Company",
-    description: "The cart belongs to one of the companies.",
+    label: m.company(),
+    description: m.the_cart_belongs_to_one_of_the_companies(),
     fields: [
       {
         name: "companyIds",
-        label: "Companies",
+        label: m.companies(),
         record: "company",
         kind: "records",
       },
@@ -116,28 +122,33 @@ export const CONDITION_DEFS: RuleDef[] = [
   },
   {
     code: "customers",
-    label: "Specific customers",
-    description: "The buyer is one of these customers.",
-    fields: [{ name: "customerIds", label: "Customers", kind: "records", record: "customer" }],
+    label: m.specific_customers(),
+    description: m.the_buyer_is_one_of_these_customers(),
+    fields: [{ name: "customerIds", label: m.customers(), kind: "records", record: "customer" }],
   },
   {
     code: "shipsTo",
-    label: "Delivery country",
-    description: "The order is delivered to one of these countries.",
-    fields: [{ name: "countries", label: "Countries", kind: "records", record: "country" }],
+    label: m.delivery_country(),
+    description: m.the_order_is_delivered_to_one_of_these(),
+    fields: [{ name: "countries", label: m.countries(), kind: "records", record: "country" }],
   },
   {
     code: "personalized",
-    label: "Personalized line",
-    description: "The cart has, or has no, personalized line.",
+    label: m.personalized_line(),
+    description: m.the_cart_has_or_has_no_personalized_line(),
     fields: [
-      { name: "required", label: "Require a personalized line", kind: "bool", defaultValue: true },
+      {
+        name: "required",
+        label: m.require_a_personalized_line(),
+        kind: "bool",
+        defaultValue: true,
+      },
     ],
   },
   {
     code: "firstOrder",
-    label: "First order",
-    description: "The customer has not ordered before.",
+    label: m.first_order(),
+    description: m.the_customer_has_not_ordered_before(),
     fields: [],
   },
 ]
@@ -145,50 +156,49 @@ export const CONDITION_DEFS: RuleDef[] = [
 export const ACTION_DEFS: RuleDef[] = [
   {
     code: "linePercent",
-    label: "Percent off products",
-    description: "Percent off the chosen products; every product when none is chosen.",
+    label: m.percent_off_products(),
+    description: m.percent_off_the_chosen_products_every_product_when(),
     fields: [...productFilters, percentField],
   },
   {
     code: "lineAmount",
-    label: "Amount off products",
-    description: "Amount off each unit of the chosen products; every product when none is chosen.",
+    label: m.amount_off_products(),
+    description: m.amount_off_each_unit_of_the_chosen_products(),
     fields: [...productFilters, { ...amountField }],
   },
   {
     code: "orderAmount",
-    label: "Amount off the order",
-    description: "Amount off the order, spread across its lines.",
+    label: m.amount_off_the_order(),
+    description: m.amount_off_the_order_spread_across_its_lines(),
     fields: [{ ...amountField }],
   },
   {
     code: "shippingPercent",
-    label: "Percent off shipping",
-    description: "Percent off the shipping fee.",
+    label: m.percent_off_shipping(),
+    description: m.percent_off_the_shipping_fee(),
     fields: [
       { ...percentField },
       {
         ...amountField,
         name: "maxFee",
-        label: "Only for shipping fees up to",
+        label: m.only_for_shipping_fees_up_to(),
         optional: true,
       },
     ],
   },
   {
     code: "buyXGetY",
-    label: "Buy X get Y",
-    description:
-      "For every set of products bought, others get the discount. Fill in a quantity or an amount to buy, and a percentage or an amount off.",
+    label: m.buy_x_get_y(),
+    description: m.for_every_set_of_products_bought_others_get(),
     fields: [
-      { name: "buyQuantity", label: "Quantity to buy", kind: "int", optional: true, min: 1 },
-      { ...amountField, name: "buyAmount", label: "Amount to spend", optional: true },
-      ...prefixed("buy", "to buy"),
-      { name: "getQuantity", label: "Quantity they get", kind: "int", min: 1 },
-      ...prefixed("get", "they get"),
+      { name: "buyQuantity", label: m.quantity_to_buy(), kind: "int", optional: true, min: 1 },
+      { ...amountField, name: "buyAmount", label: m.amount_to_spend(), optional: true },
+      ...prefixed("buy", m.to_buy()),
+      { name: "getQuantity", label: m.quantity_they_get(), kind: "int", min: 1 },
+      ...prefixed("get", m.they_get()),
       { ...percentField, optional: true },
-      { ...amountField, label: "Amount off each", optional: true },
-      { name: "maxUses", label: "Most uses per order", kind: "int", optional: true, min: 1 },
+      { ...amountField, label: m.amount_off_each(), optional: true },
+      { name: "maxUses", label: m.most_uses_per_order(), kind: "int", optional: true, min: 1 },
     ],
   },
 ]

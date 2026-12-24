@@ -1,3 +1,4 @@
+import { m } from "../../paraglide/messages.js"
 export type MenuTargetType = "url" | "collection" | "product" | "page" | "post"
 
 export type MenuListItem = {
@@ -37,10 +38,10 @@ export const MENU_TARGET_TYPES: readonly MenuTargetType[] = [
 
 export const MENU_TARGET_LABELS: Record<MenuTargetType, string> = {
   url: "URL",
-  collection: "Collection",
-  product: "Product",
-  page: "Page",
-  post: "Post",
+  collection: m.collection(),
+  product: m.product(),
+  page: m.page(),
+  post: m.post(),
 }
 
 /** Mirrors `packages/core/src/features/menus/validation.ts`; the API validates again. */

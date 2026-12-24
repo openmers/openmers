@@ -16,13 +16,14 @@ import { useState } from "react"
 import { RpcError, rpc } from "../../lib/api"
 import { customerWriteMessage } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 
 function anonymizeErrorMessage(error: unknown): string {
   if (error instanceof RpcError && error.code === "LEGAL_HOLD") {
-    return "Customer is under legal hold"
+    return m.customer_is_under_legal_hold()
   }
   if (error instanceof RpcError && error.code === "ANONYMIZE_BLOCKED") {
-    return "Customer has open orders, open returns or a payment in progress; try again once they are closed"
+    return m.customer_has_open_orders_open_returns_or_a()
   }
   return customerWriteMessage(error)
 }
@@ -36,7 +37,7 @@ export function CustomerAnonymizeAction({ id, state = "active" }: { id: string; 
   const anonymize = useMutation({
     mutationFn: () => rpc.admin.customers.anonymize({ id }),
     onSuccess: () => {
-      toast.success("Customer anonymized")
+      toast.success(m.customer_anonymized())
       void queryClient.invalidateQueries({
         queryKey: rpc.admin.customers.get.key({ input: { id } }),
       })
@@ -60,17 +61,16 @@ export function CustomerAnonymizeAction({ id, state = "active" }: { id: string; 
           setOpen(true)
         }}
       >
-        Anonymize customer
+        {m.anonymize_customer()}
       </Button>
       <FocusModal open={open} onOpenChange={setOpen}>
         <FocusModalContent>
           <FocusModalHeader>
-            <FocusModalTitle>Anonymize customer</FocusModalTitle>
+            <FocusModalTitle>{m.anonymize_customer()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody>
             <FocusModalDescription>
-              This permanently erases the customer's personal data and cannot be undone. Orders,
-              payments and documents are kept.
+              {m.this_permanently_erases_the_customers_personal_data_and()}
             </FocusModalDescription>
             {error ? (
               <Alert variant="error" className="mt-3">
@@ -81,7 +81,7 @@ export function CustomerAnonymizeAction({ id, state = "active" }: { id: string; 
           <FocusModalFooter>
             <FocusModalClose asChild>
               <Button type="button" variant="secondary" disabled={anonymize.isPending}>
-                Cancel
+                {m.cancel()}
               </Button>
             </FocusModalClose>
             <Button
@@ -90,7 +90,7 @@ export function CustomerAnonymizeAction({ id, state = "active" }: { id: string; 
               isLoading={anonymize.isPending}
               onClick={() => anonymize.mutate()}
             >
-              Anonymize
+              {m.anonymize()}
             </Button>
           </FocusModalFooter>
         </FocusModalContent>

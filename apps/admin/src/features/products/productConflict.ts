@@ -1,21 +1,22 @@
+import { m } from "../../paraglide/messages.js"
 import type { ProductField, ProductFormValues, ProductTranslationValues } from "./productFormState"
 
 export type ConflictRow = { key: string; label: string; mine: string; server: string }
 
 const PRODUCT_FIELD_LABELS: Partial<Record<ProductField, string>> = {
-  robots: "Robots",
-  status: "Status",
+  robots: m.robots(),
+  status: m.status(),
   sku: "SKU",
-  taxCategoryCode: "Tax category",
+  taxCategoryCode: m.tax_category(),
 }
 
 const TRANSLATION_LABELS: Record<keyof ProductTranslationValues, string> = {
-  lang: "Language",
-  name: "Title",
-  slug: "Handle",
-  description: "Description",
-  seoTitle: "SEO title",
-  seoDescription: "SEO description",
+  lang: m.language(),
+  name: m.title(),
+  slug: m.handle(),
+  description: m.description(),
+  seoTitle: m.seo_title(),
+  seoDescription: m.seo_description(),
 }
 
 /** Fields whose server value differs from the user's, for the version-conflict view. */

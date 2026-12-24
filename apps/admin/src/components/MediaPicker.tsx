@@ -9,6 +9,8 @@ import {
 } from "@openmers/ui"
 import type { ReactNode } from "react"
 import { IMAGE_ACCEPT } from "../lib/richTextImageUpload"
+import { lower } from "../lib/text"
+import { m } from "../paraglide/messages.js"
 import { UploadButton } from "./UploadButton"
 
 export type MediaOption = {
@@ -101,7 +103,7 @@ export function MediaPicker({
         {canUpload ? (
           <UploadButton
             accept={IMAGE_ACCEPT}
-            label={label ? `Upload ${label.toLowerCase()}` : "Upload image"}
+            label={label ? m.upload({ label: lower(label) }) : m.upload_image()}
             onUploaded={onChange}
           />
         ) : null}

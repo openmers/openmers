@@ -2,6 +2,7 @@ import { buttonVariants } from "@openmers/ui"
 import { ChevronRight } from "@openmers/ui/icons"
 import { Link } from "@tanstack/react-router"
 import { useEffect, useRef, useState } from "react"
+import { m } from "../../paraglide/messages.js"
 import { type PolicyVariable, SOURCES } from "./policyRoles"
 
 type Spot = { source: keyof typeof SOURCES; place: { top: number; left: number } }
@@ -43,8 +44,8 @@ export function PolicyPreview({
   return (
     <section
       ref={frame}
-      aria-label="Policy text"
-      className="relative max-h-96 overflow-y-auto rounded-lg border bg-muted p-4 text-sm [&_[data-variable]]:cursor-pointer [&_[data-variable]]:underline [&_[data-variable]]:decoration-dotted [&_[data-variable]]:underline-offset-4 [&_h2]:pt-3 [&_h2]:text-lg [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:py-1.5 [&_ul]:list-disc [&_ul]:pl-5"
+      aria-label={m.policy_text()}
+      className="relative max-h-96 overflow-y-auto rounded-lg border bg-muted p-4 text-sm [&_[data-variable]]:cursor-pointer [&_[data-variable]]:underline [&_[data-variable]]:decoration-dotted [&_[data-variable]]:underline-offset-4 [&_h2]:pt-3 [&_h2]:text-lg [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:ps-5 [&_p]:py-1.5 [&_ul]:list-disc [&_ul]:ps-5"
     >
       {/* biome-ignore lint/security/noDangerouslySetInnerHtml: our own text; the server escapes every value in it */}
       <div dangerouslySetInnerHTML={{ __html: html }} />

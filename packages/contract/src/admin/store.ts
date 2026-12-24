@@ -88,7 +88,54 @@ export const adminStoreLockUpdate = adminProcedure("settings:write")
   )
   .output(storeLockSchema)
 
+const shopTexts = z.object({
+  items: z.array(
+    z.object({
+      kind: z.enum(["menu", "shipping", "pickup", "payment", "market", "product", "closed"]),
+      /** As the merchant wrote it. */
+      text: z.string(),
+      /** Language code → translation, only the ones written so far. */
+      translations: z.record(z.string(), z.string()),
+    }),
+  ),
+})
+
+export const adminStoreTextsList = adminProcedure("settings:read")
+  .meta(
+    agentTool({
+      risk: "read",
+      summary:
+        "List the short shop texts that have no language of their own (menu labels, shipping and payment method names and notes, pickup places, market names, questions a product asks its buyer, the closed shop message) with their translations.",
+    }),
+  )
+  .output(shopTexts)
+
+export const adminStoreTextsSave = adminProcedure("settings:write")
+  .meta(
+    agentTool({
+      risk: "write",
+      summary:
+        "Translate short shop texts into one of the shop's languages. `text` is the original as listed; an empty translation removes it. Renaming the original later needs a new translation.",
+    }),
+  )
+  .input(
+    z.object({
+      lang: z.string().min(2).max(35),
+      items: z
+        .array(
+          z.object({
+            text: z.string().min(1).max(500),
+            translation: z.string().trim().max(500),
+          }),
+        )
+        .min(1)
+        .max(500),
+    }),
+  )
+  .output(shopTexts)
+
 export const adminStore = {
+  texts: { list: adminStoreTextsList, save: adminStoreTextsSave },
   lock: { get: adminStoreLockGet, update: adminStoreLockUpdate },
   settings: { get: adminStoreSettingsGet, update: adminStoreSettingsUpdate },
 }

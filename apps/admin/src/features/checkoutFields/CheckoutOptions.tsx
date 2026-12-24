@@ -17,6 +17,7 @@ import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 
 /** Tips, order numbers and the quantity limit of the channel. */
 export function CheckoutOptions() {
@@ -52,7 +53,7 @@ function OptionsForm({ saved }: { saved: Options }) {
         maxQuantity: form.maxQuantity === "" ? null : Number(form.maxQuantity),
       }),
     onSuccess: () => {
-      toast.success("Checkout settings saved")
+      toast.success(m.checkout_settings_saved())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.checkout.options.get.key() })
     },
     onError: (error) => toast.error(toApiError(error).message),
@@ -68,34 +69,34 @@ function OptionsForm({ saved }: { saved: Options }) {
     <form onSubmit={submit}>
       <fieldset disabled={!canWrite || save.isPending} className="flex flex-col gap-3">
         <Container className="flex flex-col gap-4">
-          <Heading level="h2">Tips</Heading>
+          <Heading level="h2">{m.tips()}</Heading>
           <div className="flex items-center gap-2">
             <Switch
               id="tipping"
               checked={form.tipping}
               onCheckedChange={(tipping) => set({ tipping })}
             />
-            <Label htmlFor="tipping">Let shoppers add a tip at checkout</Label>
+            <Label htmlFor="tipping">{m.let_shoppers_add_a_tip_at_checkout()}</Label>
           </div>
           {form.tipping ? (
             <div className="flex max-w-lg flex-col gap-1">
-              <Label htmlFor="tip-percents">Suggested tips (%)</Label>
+              <Label htmlFor="tip-percents">{m.suggested_tips()}</Label>
               <Input
                 id="tip-percents"
                 value={form.tipPercents}
                 onChange={(event) => set({ tipPercents: event.target.value })}
               />
               <Hint variant={percents ? "info" : "error"}>
-                Up to four whole percents, like 10, 15, 20. A shopper can also type an amount.
+                {m.up_to_four_whole_percents_like_10_15()}
               </Hint>
             </div>
           ) : null}
         </Container>
         <Container className="flex flex-col gap-4">
-          <Heading level="h2">Order numbers</Heading>
+          <Heading level="h2">{m.order_numbers()}</Heading>
           <div className="grid max-w-lg grid-cols-2 gap-3">
             <div className="flex flex-col gap-1">
-              <Label htmlFor="order-prefix">Prefix</Label>
+              <Label htmlFor="order-prefix">{m.prefix()}</Label>
               <Input
                 id="order-prefix"
                 maxLength={16}
@@ -104,7 +105,7 @@ function OptionsForm({ saved }: { saved: Options }) {
               />
             </div>
             <div className="flex flex-col gap-1">
-              <Label htmlFor="order-suffix">Suffix</Label>
+              <Label htmlFor="order-suffix">{m.suffix()}</Label>
               <Input
                 id="order-suffix"
                 maxLength={16}
@@ -119,23 +120,26 @@ function OptionsForm({ saved }: { saved: Options }) {
               checked={form.orderYearly}
               onCheckedChange={(orderYearly) => set({ orderYearly })}
             />
-            <Label htmlFor="order-yearly">Show the year and start again every year</Label>
+            <Label htmlFor="order-yearly">{m.show_the_year_and_start_again_every_year()}</Label>
           </div>
           <Text size="small" className="text-muted-foreground">
-            Next orders look like {form.orderPrefix}
-            {year}000001{form.orderSuffix}. Earlier orders keep their number.
+            {m.next_orders_look_like_000001_earlier_orders_keep({
+              orderPrefix: form.orderPrefix,
+              year,
+              orderSuffix: form.orderSuffix,
+            })}
           </Text>
         </Container>
         <Container className="flex flex-col gap-4">
-          <Heading level="h2">Quantity limit</Heading>
+          <Heading level="h2">{m.quantity_limit()}</Heading>
           <div className="flex max-w-lg flex-col gap-1">
-            <Label htmlFor="max-quantity">Most pieces of one item in a cart</Label>
+            <Label htmlFor="max-quantity">{m.most_pieces_of_one_item_in_a_cart()}</Label>
             <Input
               id="max-quantity"
               type="number"
               min={1}
               max={9999}
-              placeholder="No limit"
+              placeholder={m.no_limit()}
               value={form.maxQuantity}
               onChange={(event) => set({ maxQuantity: event.target.value })}
             />
@@ -144,7 +148,7 @@ function OptionsForm({ saved }: { saved: Options }) {
         {canWrite ? (
           <div className="flex justify-end">
             <Button type="submit" isLoading={save.isPending} disabled={!percents}>
-              Save
+              {m.save()}
             </Button>
           </div>
         ) : null}

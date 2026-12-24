@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 /** Copies the promotion as a disabled one and opens the copy. */
 export function DuplicatePromotionButton({ publicId }: { publicId: string }) {
@@ -11,7 +12,7 @@ export function DuplicatePromotionButton({ publicId }: { publicId: string }) {
   const duplicate = useMutation({
     mutationFn: () => rpc.admin.promotions.duplicate({ publicId }),
     onSuccess: (result) => {
-      toast.success("Disabled copy created")
+      toast.success(m.disabled_copy_created())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.promotions.key() })
       void navigate({ to: "/promotions/$promotionId", params: { promotionId: result.publicId } })
     },
@@ -25,7 +26,7 @@ export function DuplicatePromotionButton({ publicId }: { publicId: string }) {
       isLoading={duplicate.isPending}
       onClick={() => duplicate.mutate()}
     >
-      Duplicate
+      {m.duplicate()}
     </Button>
   )
 }

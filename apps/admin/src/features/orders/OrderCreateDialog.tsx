@@ -25,6 +25,7 @@ import { type FormEvent, useId, useState } from "react"
 import { RpcError, rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatMoney } from "../../lib/format"
+import { m } from "../../paraglide/messages.js"
 import { AddLinePicker } from "./AddLinePicker"
 import type { AmendmentAddition } from "./amendment"
 import { OrderAddressFields, readOrderAddress } from "./OrderAddressFields"
@@ -76,12 +77,15 @@ export function OrderCreateDialog({ forCustomer = null }: { forCustomer?: Picked
       void queryClient.invalidateQueries({ queryKey: rpc.admin.orders.key() })
       void queryClient.invalidateQueries({ queryKey: rpc.admin.payments.key() })
       if (result.order) {
-        toast.success(`Order ${result.order.number} created`)
+        toast.success(m.order_created({ number: result.order.number }))
         void navigate({ to: "/orders/$orderId", params: { orderId: result.order.id } })
       } else {
         const total = formatMoney(result.totals.gross, result.totals.currency)
         toast.success(
-          `Awaiting bank transfer of ${total}, reference ${reference(result.reservation)}`,
+          m.awaiting_bank_transfer_of_reference({
+            total,
+            reservation: reference(result.reservation),
+          }),
         )
       }
     },
@@ -123,7 +127,7 @@ export function OrderCreateDialog({ forCustomer = null }: { forCustomer?: Picked
   return (
     <>
       <Button type="button" variant="secondary" size="small" onClick={() => setOpen(true)}>
-        New order
+        {m.new_order()}
       </Button>
       <FocusModal
         open={open}
@@ -135,19 +139,18 @@ export function OrderCreateDialog({ forCustomer = null }: { forCustomer?: Picked
         <FocusModalContent>
           <form onSubmit={submit}>
             <FocusModalHeader>
-              <FocusModalTitle>New order</FocusModalTitle>
+              <FocusModalTitle>{m.new_order()}</FocusModalTitle>
             </FocusModalHeader>
             <FocusModalBody className="flex flex-col gap-4">
               <FocusModalDescription>
-                Prices, tax and shipping come from the store. Nothing is charged: a bank transfer
-                waits for confirmation, cash on delivery is placed awaiting payment.
+                {m.prices_tax_and_shipping_come_from_the_store()}
               </FocusModalDescription>
               {error ? <Alert variant="error">{error.message}</Alert> : null}
               {options.error ? (
                 <Alert variant="error">{toApiError(options.error).message}</Alert>
               ) : null}
               <div className="flex flex-col gap-1">
-                <Label htmlFor={customerId}>Customer</Label>
+                <Label htmlFor={customerId}>{m.customer()}</Label>
                 <OrderCustomerPicker
                   id={customerId}
                   value={customer}
@@ -169,12 +172,12 @@ export function OrderCreateDialog({ forCustomer = null }: { forCustomer?: Picked
               <div className="flex items-center gap-2">
                 <Switch
                   id="new-order-billing-differs"
-                  aria-label="Billing address differs"
+                  aria-label={m.billing_address_differs()}
                   checked={billingDiffers}
                   onCheckedChange={setBillingDiffers}
                   disabled={busy}
                 />
-                <Label htmlFor="new-order-billing-differs">Billing address differs</Label>
+                <Label htmlFor="new-order-billing-differs">{m.billing_address_differs()}</Label>
               </div>
               {billingDiffers ? (
                 <OrderAddressFields
@@ -185,13 +188,13 @@ export function OrderCreateDialog({ forCustomer = null }: { forCustomer?: Picked
               ) : null}
               <div className="grid grid-cols-2 gap-3">
                 <div className="flex flex-col gap-1">
-                  <Label htmlFor={shippingId_}>Shipping method</Label>
+                  <Label htmlFor={shippingId_}>{m.shipping_method()}</Label>
                   <Select value={shippingId} onValueChange={setShipping} disabled={busy}>
                     <SelectTrigger id={shippingId_}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value={NONE}>No shipping</SelectItem>
+                      <SelectItem value={NONE}>{m.no_shipping()}</SelectItem>
                       {(options.data?.shippingMethods ?? []).map((method) => (
                         <SelectItem key={method.id} value={method.id}>
                           {method.name}
@@ -201,10 +204,10 @@ export function OrderCreateDialog({ forCustomer = null }: { forCustomer?: Picked
                   </Select>
                 </div>
                 <div className="flex flex-col gap-1">
-                  <Label htmlFor={paymentId}>Payment method</Label>
+                  <Label htmlFor={paymentId}>{m.payment_method()}</Label>
                   <Select value={paymentCode} onValueChange={setPayment} disabled={busy}>
                     <SelectTrigger id={paymentId}>
-                      <SelectValue placeholder="Choose" />
+                      <SelectValue placeholder={m.choose()} />
                     </SelectTrigger>
                     <SelectContent>
                       {(options.data?.paymentMethods ?? []).map((method) => (
@@ -220,18 +223,18 @@ export function OrderCreateDialog({ forCustomer = null }: { forCustomer?: Picked
                 </div>
               </div>
               <div className="flex flex-col gap-1">
-                <Label htmlFor="new-order-note">Customer note</Label>
+                <Label htmlFor="new-order-note">{m.customer_note()}</Label>
                 <Textarea id="new-order-note" name="note" maxLength={5000} disabled={busy} />
               </div>
             </FocusModalBody>
             <FocusModalFooter>
               <FocusModalClose asChild>
                 <Button type="button" variant="secondary" disabled={busy}>
-                  Cancel
+                  {m.cancel()}
                 </Button>
               </FocusModalClose>
               <Button type="submit" isLoading={busy} disabled={!ready}>
-                Create order
+                {m.create_order()}
               </Button>
             </FocusModalFooter>
           </form>

@@ -5,6 +5,7 @@ import { Link } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { NotFound } from "../shell/NotFound"
 import { PolicyDialog } from "./PolicyDialog"
 import { POLICIES } from "./policyRoles"
@@ -31,22 +32,22 @@ export function PoliciesPage({ role: openRole }: { role?: string }) {
     <>
       {open ? <PolicyDialog key={open.role} kind={open} /> : null}
       <div inert={open !== undefined} className="mx-auto flex w-full max-w-3xl flex-col gap-8">
-        <Heading level="h1">Policies</Heading>
+        <Heading level="h1">{m.policies()}</Heading>
         {rules.data ? (
           <section className="flex flex-col gap-3">
             <Title
-              title="Return and cancellation rules"
-              text="Set conditions and fees for return requests"
+              title={m.return_and_cancellation_rules()}
+              text={m.set_conditions_and_fees_for_return_requests()}
             />
             <div className={CARD}>
               <Link to="/settings/returns" className={`${ROW} py-4`}>
                 <Text size="small" weight="plus" className="flex-1">
-                  Default rules
+                  {m.default_rules()}
                 </Text>
                 <Badge>
                   {rules.data.customerCanRequest
-                    ? `${rules.data.maxDays} days to return`
-                    : "Customers cannot ask for returns"}
+                    ? m.days_to_return({ maxDays: rules.data.maxDays })
+                    : m.customers_cannot_ask_for_returns()}
                 </Badge>
                 <ChevronRight aria-hidden />
               </Link>
@@ -55,8 +56,8 @@ export function PoliciesPage({ role: openRole }: { role?: string }) {
         ) : null}
         <section className="flex flex-col gap-3">
           <Title
-            title="Written policies"
-            text="Policies appear in the footer of your shop and at the checkout"
+            title={m.written_policies()}
+            text={m.policies_appear_in_the_footer_of_your_shop()}
           />
           <ul className={CARD}>
             {POLICIES.map(({ role, label, icon: Icon }) => {
@@ -71,13 +72,13 @@ export function PoliciesPage({ role: openRole }: { role?: string }) {
                         {label}
                       </Text>
                       {policy?.required && !live ? (
-                        <StatusBadge color="orange">Required</StatusBadge>
+                        <StatusBadge color="orange">{m.required()}</StatusBadge>
                       ) : null}
-                      {policy?.automated ? <Badge>Automated</Badge> : null}
+                      {policy?.automated ? <Badge>{m.automated()}</Badge> : null}
                       {live ? (
-                        <StatusBadge color="green">Published</StatusBadge>
+                        <StatusBadge color="green">{m.published()}</StatusBadge>
                       ) : (
-                        <Badge>{policy?.page ? "Not visible" : "No policy set"}</Badge>
+                        <Badge>{policy?.page ? m.not_visible() : m.no_policy_set()}</Badge>
                       )}
                       <ChevronRight aria-hidden />
                     </span>
@@ -87,8 +88,7 @@ export function PoliciesPage({ role: openRole }: { role?: string }) {
             })}
           </ul>
           <Text size="small" className="text-muted-foreground">
-            The starting texts are not legal advice. You are responsible for making sure your
-            policies are correct and follow the law.
+            {m.the_starting_texts_are_not_legal_advice_you()}
           </Text>
         </section>
       </div>

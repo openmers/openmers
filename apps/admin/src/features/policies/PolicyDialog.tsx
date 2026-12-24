@@ -12,6 +12,7 @@ import { useNavigate } from "@tanstack/react-router"
 import { useRef } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import { PolicyForm } from "./PolicyForm"
 import type { POLICIES } from "./policyRoles"
 
@@ -24,9 +25,9 @@ export function PolicyDialog({ kind }: { kind: (typeof POLICIES)[number] }) {
     const go =
       !changed.current ||
       (await prompt({
-        title: "Discard your changes?",
-        description: "What you changed in this policy has not been saved.",
-        confirmText: "Discard",
+        title: m.discard_your_changes(),
+        description: m.what_you_changed_in_this_policy_has_not(),
+        confirmText: m.discard(),
       }))
     if (go) leave()
   }

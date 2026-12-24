@@ -4,6 +4,7 @@ import { rpc } from "../../lib/api"
 import { customerWriteMessage } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 
 /**
  * Erasure status: the customer's pending deletion request (anonymized 10 days after it unless held)
@@ -26,7 +27,7 @@ export function CustomerErasure({
   const mutation = useMutation({
     mutationFn: (on: boolean) => rpc.admin.customers.setLegalHold({ id, on }),
     onSuccess: (_, on) => {
-      toast.success(on ? "Legal hold set" : "Legal hold cleared")
+      toast.success(on ? m.legal_hold_set() : m.legal_hold_cleared())
       void queryClient.invalidateQueries({
         queryKey: rpc.admin.customers.get.key({ input: { id } }),
       })
@@ -36,24 +37,25 @@ export function CustomerErasure({
 
   return (
     <Container className="flex flex-col gap-2">
-      <Heading level="h3">Data deletion</Heading>
+      <Heading level="h3">{m.data_deletion()}</Heading>
       <Text size="small">
         {deletionRequestedAt === null
-          ? "No deletion request."
-          : `Deletion requested on ${formatDate(deletionRequestedAt)}. ${
-              legalHold
-                ? "On hold: data is kept until the hold is cleared."
-                : "Personal data is erased 10 days after the request."
-            }`}
+          ? m.no_deletion_request()
+          : m.deletion_requested_on({
+              deletionRequestedAt: formatDate(deletionRequestedAt),
+              detail: legalHold
+                ? m.on_hold_data_is_kept_until_the_hold()
+                : m.personal_data_is_erased_10_days_after_the(),
+            })}
       </Text>
       <div className="flex items-center gap-2">
         <Switch
-          aria-label="Legal hold"
+          aria-label={m.legal_hold()}
           checked={legalHold}
           disabled={!can("customers:write") || readOnly || mutation.isPending}
           onCheckedChange={(on) => mutation.mutate(on)}
         />
-        <Text size="small">Legal hold (blocks erasure)</Text>
+        <Text size="small">{m.legal_hold_blocks_erasure()}</Text>
       </div>
     </Container>
   )

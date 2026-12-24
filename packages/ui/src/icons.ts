@@ -6,14 +6,11 @@ export {
   Activity,
   ArrowDown,
   ArrowDownUp,
-  ArrowLeft,
   ArrowUp,
   BadgeDollarSign,
   Bell,
   Calendar,
   Check,
-  ChevronLeft,
-  ChevronRight,
   ChevronsUpDown,
   CircleAlert,
   CircleCheck,
@@ -40,6 +37,7 @@ export {
   Inbox,
   Info,
   Landmark,
+  Languages,
   Layers,
   LayoutDashboard,
   ListFilter,
@@ -67,5 +65,6 @@ export {
   Warehouse,
   X,
 } from "lucide-react"
+export { ArrowLeft, ChevronLeft, ChevronRight } from "./directionalIcons"
 
 export const ICON_SIZE = 20

@@ -15,6 +15,7 @@ import {
 import { useMutation } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
+import { m } from "../../paraglide/messages.js"
 import { serverErrorMessage } from "../apps/appsForm"
 import { TrialReport } from "./TrialReport"
 import type { DraftReview } from "./types"
@@ -38,16 +39,15 @@ export function TryDraft({ review }: { review: DraftReview }) {
   if (review.functions.length === 0) return null
   const result = attempt.data
   const error = attempt.error ?? trial.error
-  const failed = error instanceof SyntaxError ? "The input is not valid JSON" : error
+  const failed = error instanceof SyntaxError ? m.the_input_is_not_valid_json() : error
   return (
     <Container className="flex flex-col gap-3">
-      <Heading level="h2">Try a function</Heading>
+      <Heading level="h2">{m.try_a_function()}</Heading>
       <Text size="small" className="text-muted-foreground">
-        A draft can read the shop but not change it. What it saves is thrown away with the draft. On
-        a copy it may change everything: the copy is deleted afterwards, and nothing leaves it.
+        {m.a_draft_can_read_the_shop_but_not()}
       </Text>
       <div className="flex flex-col gap-1">
-        <Label htmlFor="try-run">Function</Label>
+        <Label htmlFor="try-run">{m.function()}</Label>
         <Select value={run} onValueChange={setRun}>
           <SelectTrigger id="try-run">
             <SelectValue />
@@ -62,7 +62,7 @@ export function TryDraft({ review }: { review: DraftReview }) {
         </Select>
       </div>
       <div className="flex flex-col gap-1">
-        <Label htmlFor="try-input">Input (JSON)</Label>
+        <Label htmlFor="try-input">{m.input_json()}</Label>
         <Textarea
           id="try-input"
           rows={3}
@@ -80,7 +80,7 @@ export function TryDraft({ review }: { review: DraftReview }) {
             trial.mutate()
           }}
         >
-          Run on a copy of the shop
+          {m.run_on_a_copy_of_the_shop()}
         </Button>
         <Button
           type="button"
@@ -91,7 +91,7 @@ export function TryDraft({ review }: { review: DraftReview }) {
             attempt.mutate()
           }}
         >
-          Run
+          {m.run()}
         </Button>
       </div>
       {failed ? (
@@ -101,7 +101,7 @@ export function TryDraft({ review }: { review: DraftReview }) {
       ) : null}
       {result ? (
         <Alert variant={result.ok ? "success" : "error"}>
-          {result.ok ? "It worked" : result.message}
+          {result.ok ? m.it_worked() : result.message}
         </Alert>
       ) : null}
       {result ? (

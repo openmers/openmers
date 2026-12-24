@@ -1,4 +1,5 @@
 import { type FormEvent, type MouseEvent, useRef, useState, useSyncExternalStore } from "react"
+import { m } from "../../paraglide/messages.js"
 import { Input } from "../../ui/input"
 import {
   Prompt,
@@ -28,7 +29,7 @@ export function PromptHost() {
   const validInput = !current?.verificationText || input === current.verificationText
   const instructionParts = current?.verificationInstruction?.includes("{val}")
     ? current.verificationInstruction.split("{val}")
-    : ["Please type", "to confirm:"]
+    : [m.please_type(), m.to_confirm()]
 
   function confirm(event: FormEvent | MouseEvent) {
     // Stops the native submit and the Radix auto close, which would settle the prompt as cancelled.
@@ -74,13 +75,13 @@ export function PromptHost() {
             </div>
           )}
           <PromptFooter>
-            <PromptCancel>{current?.cancelText ?? "Cancel"}</PromptCancel>
+            <PromptCancel>{current?.cancelText ?? m.cancel()}</PromptCancel>
             <PromptAction
               type={current?.verificationText ? "submit" : "button"}
               disabled={!validInput}
               onClick={confirm}
             >
-              {current?.confirmText ?? "Confirm"}
+              {current?.confirmText ?? m.confirm()}
             </PromptAction>
           </PromptFooter>
         </form>

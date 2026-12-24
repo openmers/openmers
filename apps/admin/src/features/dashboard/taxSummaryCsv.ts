@@ -3,6 +3,7 @@
 // guarded against spreadsheet formula injection (a leading `=`, `+`, `-`, `@`, tab or CR).
 
 import { csvCell } from "../../lib/downloadCsv"
+import { m } from "../../paraglide/messages.js"
 
 export type TaxSummaryRateRow = {
   rateBp: number
@@ -37,7 +38,14 @@ export function formatMinorUnits(minor: number, digits: number): string {
  * the same file; the caller turns the string into a `Blob` download.
  */
 export function buildTaxSummaryCsv(currencies: readonly TaxSummaryCurrencyRow[]): string {
-  const header = ["Currency", "Rate (bp)", "Sales base", "Sales tax", "Refund base", "Refund tax"]
+  const header = [
+    m.currency(),
+    m.rate_bp(),
+    m.sales_base(),
+    m.sales_tax(),
+    m.refund_base(),
+    m.refund_tax(),
+  ]
   const lines = [header.map(csvCell).join(",")]
   for (const currency of currencies) {
     const digits = currencyDigits(currency.currency)

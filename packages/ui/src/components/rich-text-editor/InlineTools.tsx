@@ -1,6 +1,7 @@
 import { type Editor, useEditorState } from "@tiptap/react"
 import { Baseline, Bold, Italic, Underline } from "lucide-react"
 import { useState } from "react"
+import { m } from "../../paraglide/messages.js"
 import { Button } from "../../ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "../../ui/popover"
 import { cn } from "../../utils/cn"
@@ -21,7 +22,7 @@ export function MarkTools({ editor, disabled }: Props) {
   return (
     <>
       <Tool
-        label="Bold"
+        label={m.bold()}
         active={state.bold}
         disabled={disabled}
         onClick={() => run().toggleBold().run()}
@@ -29,7 +30,7 @@ export function MarkTools({ editor, disabled }: Props) {
         <Bold />
       </Tool>
       <Tool
-        label="Italic"
+        label={m.italic()}
         active={state.italic}
         disabled={disabled}
         onClick={() => run().toggleItalic().run()}
@@ -37,7 +38,7 @@ export function MarkTools({ editor, disabled }: Props) {
         <Italic />
       </Tool>
       <Tool
-        label="Underline"
+        label={m.underline()}
         active={state.underline}
         disabled={disabled}
         onClick={() => run().toggleUnderline().run()}
@@ -49,14 +50,14 @@ export function MarkTools({ editor, disabled }: Props) {
 }
 
 // Written into the text itself, so these are fixed values and not theme names.
-const COLORS = [
-  { name: "Gray", value: "#606060", className: "bg-[#606060]" },
-  { name: "Red", value: "#d82019", className: "bg-[#d82019]" },
-  { name: "Orange", value: "#c2510a", className: "bg-[#c2510a]" },
-  { name: "Green", value: "#078d4e", className: "bg-[#078d4e]" },
-  { name: "Blue", value: "#1650d0", className: "bg-[#1650d0]" },
-  { name: "Purple", value: "#6a42e9", className: "bg-[#6a42e9]" },
-  { name: "Pink", value: "#c0368f", className: "bg-[#c0368f]" },
+const COLORS = () => [
+  { name: m.gray(), value: "#606060", className: "bg-[#606060]" },
+  { name: m.red(), value: "#d82019", className: "bg-[#d82019]" },
+  { name: m.orange(), value: "#c2510a", className: "bg-[#c2510a]" },
+  { name: m.green(), value: "#078d4e", className: "bg-[#078d4e]" },
+  { name: m.blue(), value: "#1650d0", className: "bg-[#1650d0]" },
+  { name: m.purple(), value: "#6a42e9", className: "bg-[#6a42e9]" },
+  { name: m.pink(), value: "#c0368f", className: "bg-[#c0368f]" },
 ]
 
 export function ColorTool({ editor, disabled }: Props) {
@@ -74,7 +75,7 @@ export function ColorTool({ editor, disabled }: Props) {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Tool label="Text color" active={Boolean(color)} disabled={disabled}>
+        <Tool label={m.text_color()} active={Boolean(color)} disabled={disabled}>
           <Baseline />
         </Tool>
       </PopoverTrigger>
@@ -84,9 +85,9 @@ export function ColorTool({ editor, disabled }: Props) {
         onCloseAutoFocus={(event) => event.preventDefault()}
       >
         <Button type="button" variant="ghost" size="sm" onClick={() => pick(null)}>
-          Default
+          {m.default()}
         </Button>
-        {COLORS.map(({ name, value, className }) => (
+        {COLORS().map(({ name, value, className }) => (
           <button
             key={value}
             type="button"

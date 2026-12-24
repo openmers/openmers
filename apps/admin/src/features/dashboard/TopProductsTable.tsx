@@ -8,6 +8,7 @@ import {
   TableRow,
   Text,
 } from "@openmers/ui"
+import { m } from "../../paraglide/messages.js"
 
 type Item = {
   variantPublicId: string | null
@@ -23,7 +24,7 @@ export function TopProductsTable({ currency, items }: { currency: string; items:
   if (items.length === 0) {
     return (
       <Text size="small" className="text-muted-foreground">
-        No product sales in this period.
+        {m.no_product_sales_in_this_period()}
       </Text>
     )
   }
@@ -33,10 +34,10 @@ export function TopProductsTable({ currency, items }: { currency: string; items:
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHeaderCell>Product</TableHeaderCell>
-            <TableHeaderCell>SKU</TableHeaderCell>
-            <TableHeaderCell className="text-right">Qty</TableHeaderCell>
-            <TableHeaderCell className="text-right">Net</TableHeaderCell>
+            <TableHeaderCell>{m.product()}</TableHeaderCell>
+            <TableHeaderCell>{m.sku()}</TableHeaderCell>
+            <TableHeaderCell className="text-end">{m.qty()}</TableHeaderCell>
+            <TableHeaderCell className="text-end">{m.net()}</TableHeaderCell>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -51,8 +52,8 @@ export function TopProductsTable({ currency, items }: { currency: string; items:
                 </Text>
               </TableCell>
               <TableCell>{item.sku ?? "—"}</TableCell>
-              <TableCell className="text-right tabular-nums">{item.quantity}</TableCell>
-              <TableCell className="text-right tabular-nums">
+              <TableCell className="text-end tabular-nums">{item.quantity}</TableCell>
+              <TableCell className="text-end tabular-nums">
                 <Money amount={item.netAmount} currency={currency} />
               </TableCell>
             </TableRow>

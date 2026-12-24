@@ -17,6 +17,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
 import { useCursorPages } from "../../lib/useCursorPages"
+import { m } from "../../paraglide/messages.js"
 
 export const AUDIT_PAGE_SIZE = 20
 
@@ -33,21 +34,21 @@ type Row = {
 const column = createDataTableColumnHelper<Row>()
 const columns = [
   column.accessor("createdAt", {
-    header: "When",
+    header: m.when(),
     cell: ({ row }) => formatDate(row.original.createdAt),
   }),
   column.display({
     id: "event",
-    header: "Action",
+    header: m.action(),
     cell: ({ row }) => row.original.action,
   }),
   column.display({
     id: "actor",
-    header: "Actor",
+    header: m.actor(),
     cell: ({ row }) => row.original.actor.name ?? row.original.actor.type,
   }),
   column.accessor("entityType", {
-    header: "Entity",
+    header: m.entity(),
     cell: ({ row }) => (
       <AuditEntity
         entityType={row.original.entityType}
@@ -56,7 +57,7 @@ const columns = [
     ),
   }),
   column.accessor("channelId", {
-    header: "Channel",
+    header: m.channel(),
     cell: ({ row }) =>
       row.original.channelId === null ? "global" : String(row.original.channelId),
   }),
@@ -132,14 +133,14 @@ export function AuditPage() {
   return (
     <DataTable instance={instance}>
       <DataTableToolbar className="gap-2">
-        <Heading level="h2">Audit log</Heading>
+        <Heading level="h2">{m.audit_log()}</Heading>
         <Input
           type="search"
           size="small"
           value={action}
-          placeholder="Filter by action"
-          aria-label="Filter by action"
-          className="ml-auto w-56"
+          placeholder={m.filter_by_action()}
+          aria-label={m.filter_by_action()}
+          className="ms-auto w-56"
           onChange={(event) => {
             setAction(event.currentTarget.value)
             pages.reset()
@@ -149,8 +150,8 @@ export function AuditPage() {
           type="search"
           size="small"
           value={entityType}
-          placeholder="Filter by entity type"
-          aria-label="Filter by entity type"
+          placeholder={m.filter_by_entity_type()}
+          aria-label={m.filter_by_entity_type()}
           className="w-56"
           onChange={(event) => {
             setEntityType(event.currentTarget.value)
@@ -165,13 +166,13 @@ export function AuditPage() {
       ) : (
         <DataTableTable
           emptyState={{
-            empty: { heading: "No audit rows", description: "Admin actions appear here." },
+            empty: { heading: m.no_audit_rows(), description: m.admin_actions_appear_here() },
           }}
         />
       )}
       <DataTablePagination />
       <Text size="xsmall" className="px-4 pb-3 text-muted-foreground">
-        Before/after payloads are not shown; they may contain customer data.
+        {m.before_after_payloads_are_not_shown_they_may()}
       </Text>
     </DataTable>
   )

@@ -1,4 +1,5 @@
 import type { ContractClient, contract } from "@openmers/contract"
+import { m } from "../../paraglide/messages.js"
 import {
   emptyHandlerArgs,
   findHandler,
@@ -86,14 +87,14 @@ function newCode(values: PaymentFormValues): string {
 function validate(values: PaymentFormValues, isCreate: boolean, errors: FieldErrors) {
   if (isCreate) {
     const code = newCode(values)
-    if (code.length > 64) errors.code = "Code must be at most 64 characters."
-    else if (code === "new") errors.code = "The code `new` is reserved."
+    if (code.length > 64) errors.code = m.code_must_be_at_most_64_characters()
+    else if (code === "new") errors.code = m.the_code_new_is_reserved()
   }
   const name = values.name.trim()
-  if (name === "") errors.name = "Name is required."
-  else if (name.length > 200) errors.name = "Name must be at most 200 characters."
+  if (name === "") errors.name = m.name_is_required()
+  else if (name.length > 200) errors.name = m.name_must_be_at_most_200_characters()
   if (parsePosition(values.position).error) {
-    errors.position = "Position must be a whole number of 0 or more."
+    errors.position = m.position_must_be_a_whole_number_of_0()
   }
 }
 
@@ -129,7 +130,7 @@ export function buildCreate(
   const errors: FieldErrors = {}
   validate(values, true, errors)
   const handler = handlerArgs(values, findHandler(defs, values.handlerCode), errors)
-  if (!handler.known) errors.handler = "Choose a handler."
+  if (!handler.known) errors.handler = m.choose_a_handler()
   const position = parsePosition(values.position).value
   return {
     input: {

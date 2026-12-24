@@ -20,6 +20,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { statusLabel } from "../../lib/statusLabel"
+import { m } from "../../paraglide/messages.js"
 
 type Group = { id: string; name: string }
 type Member = {
@@ -70,7 +71,7 @@ export function CustomerGroupMembers({
   const add = useMutation({
     mutationFn: (customerId: string) => rpc.admin.customers.groups.members.add({ id, customerId }),
     onSuccess: (result) => {
-      toast.success(result.changed ? "Customer added" : "Already a member")
+      toast.success(result.changed ? m.customer_added() : m.already_a_member())
       setQ("")
       invalidate()
     },
@@ -80,7 +81,7 @@ export function CustomerGroupMembers({
     mutationFn: (customerId: string) =>
       rpc.admin.customers.groups.members.remove({ id, customerId }),
     onSuccess: () => {
-      toast.success("Customer removed")
+      toast.success(m.customer_removed())
       invalidate()
     },
     onError: (error) => toast.error(toApiError(error).message),
@@ -94,16 +95,16 @@ export function CustomerGroupMembers({
     <FocusModal open={open} onOpenChange={(next) => !next && onClose()}>
       <FocusModalContent>
         <FocusModalHeader>
-          <FocusModalTitle>{group?.name ?? "Group"} members</FocusModalTitle>
+          <FocusModalTitle>{m.members_2({ name: group?.name ?? m.group() })}</FocusModalTitle>
         </FocusModalHeader>
         <FocusModalBody>
           {canWrite ? (
             <div className="mb-4 flex flex-col gap-2">
-              <Label htmlFor="member-search">Add a customer</Label>
+              <Label htmlFor="member-search">{m.add_a_customer()}</Label>
               <Input
                 id="member-search"
                 type="search"
-                placeholder="Search email, name or phone"
+                placeholder={m.search_email_name_or_phone()}
                 value={q}
                 onChange={(event) => setQ(event.target.value)}
               />
@@ -111,7 +112,7 @@ export function CustomerGroupMembers({
                 <Alert variant="error">{toApiError(search.error).message}</Alert>
               ) : searchEmpty ? (
                 <Text size="small" className="text-muted-foreground">
-                  No matching customers.
+                  {m.no_matching_customers()}
                 </Text>
               ) : null}
               {searchResults.map((customer) => (
@@ -134,7 +135,7 @@ export function CustomerGroupMembers({
                     isLoading={add.isPending && add.variables === customer.id}
                     onClick={() => add.mutate(customer.id)}
                   >
-                    Add
+                    {m.add_2()}
                   </Button>
                 </div>
               ))}
@@ -146,7 +147,7 @@ export function CustomerGroupMembers({
             <Skeleton className="h-24 w-full" />
           ) : items.length === 0 ? (
             <Text size="small" className="text-muted-foreground">
-              No members visible in this view.
+              {m.no_members_visible_in_this_view()}
             </Text>
           ) : (
             <ul className="flex flex-col gap-2">
@@ -173,7 +174,7 @@ export function CustomerGroupMembers({
                         isLoading={remove.isPending && remove.variables === member.id}
                         onClick={() => remove.mutate(member.id)}
                       >
-                        Remove
+                        {m.remove_2()}
                       </Button>
                     ) : null}
                   </div>
@@ -190,14 +191,14 @@ export function CustomerGroupMembers({
               isLoading={members.isFetchingNextPage}
               onClick={() => members.fetchNextPage()}
             >
-              Load more
+              {m.load_more()}
             </Button>
           ) : null}
         </FocusModalBody>
         <FocusModalFooter>
           <FocusModalClose asChild>
             <Button type="button" variant="secondary">
-              Close
+              {m.close()}
             </Button>
           </FocusModalClose>
         </FocusModalFooter>

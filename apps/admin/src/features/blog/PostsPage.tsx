@@ -26,6 +26,7 @@ import { toApiError } from "../../lib/apiError"
 import { dateInput } from "../../lib/dateInput"
 import { usePermissions } from "../../lib/permissions"
 import { useCursorPages } from "../../lib/useCursorPages"
+import { m } from "../../paraglide/messages.js"
 import type { PostListItem } from "./postsForm"
 
 export const POSTS_PAGE_SIZE = 100
@@ -35,10 +36,10 @@ type PostStatus = "draft" | "published"
 
 const column = createDataTableColumnHelper<PostListItem>()
 const columns = [
-  column.accessor("title", { header: "Title", cell: ({ row }) => row.original.title || "—" }),
-  column.accessor("slug", { header: "Slug" }),
+  column.accessor("title", { header: m.title(), cell: ({ row }) => row.original.title || "—" }),
+  column.accessor("slug", { header: m.slug() }),
   column.accessor("status", {
-    header: "Status",
+    header: m.status(),
     cell: ({ row }) => {
       const scheduled =
         row.original.status === "published" &&
@@ -49,13 +50,13 @@ const columns = [
       }
       return (
         <StatusBadge color={row.original.status === "published" ? "green" : "grey"}>
-          {row.original.status === "published" ? "Published" : "Draft"}
+          {row.original.status === "published" ? m.published() : m.draft()}
         </StatusBadge>
       )
     },
   }),
   column.accessor("publishedAt", {
-    header: "Published",
+    header: m.published(),
     cell: ({ row }) => (
       <Text size="small" className="text-muted-foreground">
         {row.original.publishedAt ? dateInput(row.original.publishedAt).replace("T", " ") : "—"}
@@ -98,10 +99,10 @@ export function PostsPage() {
   return (
     <DataTable instance={instance}>
       <DataTableToolbar className="flex-wrap gap-2">
-        <Heading level="h2" className="mr-auto">
-          Blog
+        <Heading level="h2" className="me-auto">
+          {m.blog()}
         </Heading>
-        <DataTableSearch className="w-64 min-w-0 max-w-full" placeholder="Search title" />
+        <DataTableSearch className="w-64 min-w-0 max-w-full" placeholder={m.search_title()} />
         <Select
           size="small"
           value={status ?? ALL}
@@ -110,18 +111,18 @@ export function PostsPage() {
             posts.reset()
           }}
         >
-          <SelectTrigger aria-label="Status filter" className="w-36">
+          <SelectTrigger aria-label={m.status_filter()} className="w-36">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>All statuses</SelectItem>
-            <SelectItem value="draft">Draft</SelectItem>
-            <SelectItem value="published">Published</SelectItem>
+            <SelectItem value={ALL}>{m.all_statuses()}</SelectItem>
+            <SelectItem value="draft">{m.draft()}</SelectItem>
+            <SelectItem value="published">{m.published()}</SelectItem>
           </SelectContent>
         </Select>
         {can("pages:write") ? (
           <Button size="small" variant="secondary" onClick={() => navigate({ to: "/blog/new" })}>
-            New post
+            {m.new_post()}
           </Button>
         ) : null}
       </DataTableToolbar>
@@ -133,8 +134,8 @@ export function PostsPage() {
         <DataTableTable
           emptyState={{
             empty: {
-              heading: "No posts",
-              description: "Blog posts for the active channel appear here.",
+              heading: m.no_posts(),
+              description: m.blog_posts_for_the_active_channel_appear_here(),
             },
           }}
         />

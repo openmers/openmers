@@ -25,6 +25,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import {
   type CompanyMember,
   type CompanyRole,
@@ -61,7 +62,7 @@ export function CompanyMembers({
     mutationFn: (customerId: string) =>
       rpc.admin.companies.addMember({ id: companyId, customerId, role: "buyer" }),
     onSuccess: () => {
-      toast.success("Customer added")
+      toast.success(m.customer_added())
       setQ("")
       invalidate()
     },
@@ -71,7 +72,7 @@ export function CompanyMembers({
     mutationFn: ({ memberId, role }: { memberId: string; role: CompanyRole }) =>
       rpc.admin.companies.updateMember({ id: companyId, memberId, role }),
     onSuccess: () => {
-      toast.success("Role updated")
+      toast.success(m.role_updated())
       invalidate()
     },
     onError: (error) => toast.error(toApiError(error).message),
@@ -79,7 +80,7 @@ export function CompanyMembers({
   const remove = useMutation({
     mutationFn: (memberId: string) => rpc.admin.companies.removeMember({ id: companyId, memberId }),
     onSuccess: () => {
-      toast.success("Member removed")
+      toast.success(m.member_removed())
       setRemoving(null)
       invalidate()
     },
@@ -90,14 +91,14 @@ export function CompanyMembers({
 
   return (
     <div className="flex flex-col gap-3">
-      <Heading level="h3">Members</Heading>
+      <Heading level="h3">{m.members()}</Heading>
       {canWrite ? (
         <div className="flex max-w-xl flex-col gap-2">
-          <Label htmlFor="company-member-search">Add a customer</Label>
+          <Label htmlFor="company-member-search">{m.add_a_customer()}</Label>
           <Input
             id="company-member-search"
             type="search"
-            placeholder="Search email, name or phone"
+            placeholder={m.search_email_name_or_phone()}
             value={q}
             onChange={(event) => setQ(event.currentTarget.value)}
           />
@@ -122,18 +123,18 @@ export function CompanyMembers({
                 isLoading={add.isPending && add.variables === customer.id}
                 onClick={() => add.mutate(customer.id)}
               >
-                Add
+                {m.add_2()}
               </Button>
             </div>
           ))}
           {q.trim().length > 0 && !search.isPending && candidates.length === 0 ? (
-            <Hint>No matching customers.</Hint>
+            <Hint>{m.no_matching_customers()}</Hint>
           ) : null}
         </div>
       ) : null}
       {members.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
-          No members yet.
+          {m.no_members_yet()}
         </Text>
       ) : (
         <ul className="flex flex-col gap-2">
@@ -156,7 +157,10 @@ export function CompanyMembers({
                       setRole.mutate({ memberId: member.id, role: role as CompanyRole })
                     }
                   >
-                    <SelectTrigger aria-label={`Role for ${member.email}`} className="w-36">
+                    <SelectTrigger
+                      aria-label={m.role_for({ email: member.email })}
+                      className="w-36"
+                    >
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -173,7 +177,7 @@ export function CompanyMembers({
                     variant="danger"
                     onClick={() => setRemoving(member)}
                   >
-                    Remove
+                    {m.remove_2()}
                   </Button>
                 </div>
               ) : (
@@ -191,17 +195,17 @@ export function CompanyMembers({
       >
         <FocusModalContent>
           <FocusModalHeader>
-            <FocusModalTitle>Remove member</FocusModalTitle>
+            <FocusModalTitle>{m.remove_member()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody>
             <FocusModalDescription>
-              {removing ? `${nameOf(removing)} will lose access to this company.` : ""}
+              {removing ? m.will_lose_access_to_this_company({ removing: nameOf(removing) }) : ""}
             </FocusModalDescription>
           </FocusModalBody>
           <FocusModalFooter>
             <FocusModalClose asChild>
               <Button type="button" variant="secondary" disabled={remove.isPending}>
-                Cancel
+                {m.cancel()}
               </Button>
             </FocusModalClose>
             <Button
@@ -210,7 +214,7 @@ export function CompanyMembers({
               isLoading={remove.isPending}
               onClick={() => removing && remove.mutate(removing.id)}
             >
-              Remove
+              {m.remove_2()}
             </Button>
           </FocusModalFooter>
         </FocusModalContent>

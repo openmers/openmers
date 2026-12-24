@@ -19,6 +19,8 @@ import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatMoney } from "../../lib/format"
+import { statusLabel } from "../../lib/statusLabel"
+import { m } from "../../paraglide/messages.js"
 import { toMajorUnits, toMinorUnits } from "../prices/money"
 
 export type RefundTarget = {
@@ -30,9 +32,9 @@ export type RefundTarget = {
 
 /** Provider answers other than `settled` are not a finished refund and must not read as one. */
 const outcome: Record<string, string> = {
-  failed: "The payment provider refused the refund.",
-  unknown: "The payment provider did not answer. The refund is checked again automatically.",
-  pending: "The refund is still being processed.",
+  failed: m.the_payment_provider_refused_the_refund(),
+  unknown: m.the_payment_provider_did_not_answer_the_refund(),
+  pending: m.the_refund_is_still_being_processed(),
 }
 
 /** Full or partial refund of one payment, or of the store credit an order spent. */
@@ -62,11 +64,11 @@ export function RefundDialog({
     onSuccess: (state) => {
       void queryClient.invalidateQueries({ queryKey: rpc.admin.orders.key() })
       if (state === "settled") {
-        toast.success("Refund recorded")
+        toast.success(m.refund_recorded())
         onClose()
         return
       }
-      setError(outcome[state] ?? `Refund state: ${state}`)
+      setError(outcome[state] ?? m.refund_state({ state: statusLabel(state) }))
       // A refused refund is final under its key; the next try is a new refund.
       if (state === "failed") setKey(crypto.randomUUID())
     },
@@ -77,7 +79,7 @@ export function RefundDialog({
     event.preventDefault()
     const amount = toMinorUnits(value, currency)
     if (amount === null || amount < 1 || amount > target.remaining) {
-      setError(`Enter an amount up to ${max}.`)
+      setError(m.enter_an_amount_up_to({ max }))
       return
     }
     setError(null)
@@ -89,14 +91,14 @@ export function RefundDialog({
       <FocusModalContent>
         <FocusModalHeader>
           <FocusModalTitle>
-            {target.kind === "credit" ? "Return store credit" : "Refund payment"}
+            {target.kind === "credit" ? m.return_store_credit() : m.refund_payment()}
           </FocusModalTitle>
         </FocusModalHeader>
         <FocusModalBody className="flex flex-col gap-3">
           <FocusModalDescription>
             {target.kind === "credit"
-              ? "The amount goes back to the customer's store credit balance."
-              : "The amount goes back through the payment provider. For cash, transfers and other manual methods, pay it back yourself; this records it."}
+              ? m.the_amount_goes_back_to_the_customers_store()
+              : m.the_amount_goes_back_through_the_payment_provider()}
           </FocusModalDescription>
           <form
             id="refund-form"
@@ -104,7 +106,7 @@ export function RefundDialog({
             onSubmit={submit}
             noValidate
           >
-            <Label htmlFor="refund-amount">Amount ({currency})</Label>
+            <Label htmlFor="refund-amount">{m.amount_2({ currency })}</Label>
             <Input
               id="refund-amount"
               inputMode="decimal"
@@ -113,18 +115,18 @@ export function RefundDialog({
               value={value}
               onChange={(event) => setValue(event.target.value)}
             />
-            <Hint>Up to {max}.</Hint>
+            <Hint>{m.up_to({ max })}</Hint>
           </form>
           {error ? <Alert variant="error">{error}</Alert> : null}
         </FocusModalBody>
         <FocusModalFooter>
           <FocusModalClose asChild>
             <Button type="button" variant="secondary" disabled={refund.isPending}>
-              Cancel
+              {m.cancel()}
             </Button>
           </FocusModalClose>
           <Button type="submit" form="refund-form" isLoading={refund.isPending}>
-            Refund
+            {m.refund_2()}
           </Button>
         </FocusModalFooter>
       </FocusModalContent>

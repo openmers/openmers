@@ -21,6 +21,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import { type RedirectListItem, type RedirectStatus, validateRedirect } from "./redirectsForm"
 
 /** Row action: retargets one redirect and/or changes its status code. */
@@ -38,7 +39,7 @@ export function RedirectEdit({ redirect }: { redirect: RedirectListItem }) {
         status,
       }),
     onSuccess: () => {
-      toast.success("Redirect updated")
+      toast.success(m.redirect_updated())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.redirects.key() })
       setOpen(false)
     },
@@ -64,12 +65,12 @@ export function RedirectEdit({ redirect }: { redirect: RedirectListItem }) {
           setOpen(true)
         }}
       >
-        Edit
+        {m.edit()}
       </Button>
       <FocusModal open={open} onOpenChange={setOpen}>
         <FocusModalContent>
           <FocusModalHeader>
-            <FocusModalTitle>Edit redirect</FocusModalTitle>
+            <FocusModalTitle>{m.edit_redirect()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody className="flex flex-col gap-3">
             {error ? (
@@ -78,7 +79,7 @@ export function RedirectEdit({ redirect }: { redirect: RedirectListItem }) {
               </Alert>
             ) : null}
             <div className="flex flex-col gap-1">
-              <Label htmlFor="redirect-edit-target">Target</Label>
+              <Label htmlFor="redirect-edit-target">{m.target()}</Label>
               <Input
                 id="redirect-edit-target"
                 value={toPath}
@@ -89,12 +90,16 @@ export function RedirectEdit({ redirect }: { redirect: RedirectListItem }) {
               />
             </div>
             <div className="flex flex-col gap-1">
-              <Label htmlFor="redirect-edit-status">Status code</Label>
+              <Label htmlFor="redirect-edit-status">{m.status_code()}</Label>
               <Select
                 value={String(status)}
                 onValueChange={(value) => setStatus(Number(value) as RedirectStatus)}
               >
-                <SelectTrigger id="redirect-edit-status" aria-label="Status code" className="w-24">
+                <SelectTrigger
+                  id="redirect-edit-status"
+                  aria-label={m.status_code()}
+                  className="w-24"
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -107,11 +112,11 @@ export function RedirectEdit({ redirect }: { redirect: RedirectListItem }) {
           <FocusModalFooter>
             <FocusModalClose asChild>
               <Button type="button" variant="secondary" disabled={update.isPending}>
-                Cancel
+                {m.cancel()}
               </Button>
             </FocusModalClose>
             <Button type="button" isLoading={update.isPending} onClick={submit}>
-              Save
+              {m.save()}
             </Button>
           </FocusModalFooter>
         </FocusModalContent>

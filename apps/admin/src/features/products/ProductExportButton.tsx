@@ -1,5 +1,6 @@
 import { Button } from "@openmers/ui"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { useCsvExport } from "../reports/useCsvExport"
 
 /** Downloads a products CSV export in the product CSV import format; large exports queue by e-mail. */
@@ -16,7 +17,7 @@ export function ProductExportButton() {
       isLoading={start.isPending}
       onClick={() => start.mutate({ kind: "products" })}
     >
-      Export CSV
+      {m.export_csv()}
     </Button>
   )
 }

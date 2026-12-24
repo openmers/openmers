@@ -15,6 +15,7 @@ import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { formatDate } from "../../lib/format"
+import { m } from "../../paraglide/messages.js"
 import { serverErrorMessage } from "../apps/appsForm"
 
 /** Earlier versions of an app; going back opens a draft that is reviewed like any other. */
@@ -38,26 +39,24 @@ export function VersionHistory({ app }: { app: { key: string; currentVersion: nu
     <Drawer open={open} onOpenChange={setOpen}>
       <DrawerTrigger asChild>
         <Button type="button" size="small" variant="transparent">
-          Versions
+          {m.versions()}
         </Button>
       </DrawerTrigger>
       <DrawerContent>
         <DrawerHeader>
-          <DrawerTitle>Versions</DrawerTitle>
-          <DrawerDescription>
-            Going back opens a draft with the older files; the app's data stays as it is.
-          </DrawerDescription>
+          <DrawerTitle>{m.versions()}</DrawerTitle>
+          <DrawerDescription>{m.going_back_opens_a_draft_with_the_older()}</DrawerDescription>
         </DrawerHeader>
         <DrawerBody>
           <ul className="flex flex-col divide-y">
             {versions.data?.items.map(({ number, createdAt }) => (
               <li key={number} className="flex items-center justify-between gap-2 py-3">
                 <Text size="small">
-                  Version {number}, {formatDate(createdAt)}
+                  {m.version_3({ number, createdAt: formatDate(createdAt) })}
                 </Text>
                 {number === app.currentVersion ? (
                   <Text size="small" className="text-muted-foreground">
-                    Live
+                    {m.live()}
                   </Text>
                 ) : (
                   <Button
@@ -67,7 +66,7 @@ export function VersionHistory({ app }: { app: { key: string; currentVersion: nu
                     disabled={restore.isPending}
                     onClick={() => restore.mutate(number)}
                   >
-                    Go back to this
+                    {m.go_back_to_this()}
                   </Button>
                 )}
               </li>

@@ -5,6 +5,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { useDefaultChannel } from "../channels/useDefaultChannel"
 import { PageContainer } from "../shell/PageContainer"
 import { PromotionForm } from "./PromotionForm"
@@ -49,7 +50,7 @@ export function PromotionCreate({ kind }: { kind: PromotionKind }) {
       return result
     },
     onSuccess: (result) => {
-      toast.success("Promotion created")
+      toast.success(m.promotion_created())
       void navigate({ to: "/promotions/$promotionId", params: { promotionId: result.publicId } })
     },
     onError: (error) => setErrors({ form: toApiError(error).message }),

@@ -9,6 +9,7 @@ import {
   Text,
 } from "@openmers/ui"
 import { useChannelCurrency } from "../../lib/useChannelCurrency"
+import { m } from "../../paraglide/messages.js"
 import { CalculatorFields } from "./CalculatorFields"
 import { CurrencyFees } from "./CurrencyFees"
 import {
@@ -51,11 +52,11 @@ export function ShippingCalculatorEditor({
 
   return (
     <fieldset className="flex flex-col gap-3" disabled={disabled}>
-      <legend className="text-sm font-medium text-foreground">Calculator</legend>
+      <legend className="text-sm font-medium text-foreground">{m.calculator()}</legend>
       <div className="flex max-w-sm flex-col gap-1">
-        <Label htmlFor="calculator-code">Calculator type</Label>
+        <Label htmlFor="calculator-code">{m.calculator_type()}</Label>
         <Select value={code} disabled={disabled} onValueChange={changeCode}>
-          <SelectTrigger id="calculator-code" aria-label="Calculator type">
+          <SelectTrigger id="calculator-code" aria-label={m.calculator_type()}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

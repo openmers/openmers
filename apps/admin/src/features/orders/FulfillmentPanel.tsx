@@ -27,6 +27,7 @@ import { FulfillmentBadge } from "../../components/OrderBadges"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { CreateShipmentDialog } from "./CreateShipmentDialog"
 import { type Parcel, TrackingDialog } from "./TrackingDialog"
 
@@ -79,7 +80,7 @@ export function FulfillmentPanel({
       return rpc.admin.fulfillments.cancel({ id: input.id })
     },
     onSuccess: () => {
-      toast.success("Shipment updated")
+      toast.success(m.shipment_updated())
       setCancelId(null)
       invalidate()
     },
@@ -92,26 +93,26 @@ export function FulfillmentPanel({
   return (
     <Container className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
-        <Heading level="h3">{pickup ? `Pickup at ${pickup}` : "Shipments"}</Heading>
+        <Heading level="h3">{pickup ? m.pickup_at({ pickup }) : m.shipments()}</Heading>
         {canWrite && !onHold && toShip.length > 0 ? (
           <Button type="button" size="small" onClick={() => setOpen(true)}>
-            {pickup ? "Prepare for pickup" : "Create shipment"}
+            {pickup ? m.prepare_for_pickup() : m.create_shipment()}
           </Button>
         ) : null}
       </div>
 
       {query.data.items.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
-          {pickup ? "Nothing is prepared yet." : "No shipments yet."}
+          {pickup ? m.nothing_is_prepared_yet() : m.no_shipments_yet()}
         </Text>
       ) : (
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHeaderCell>State</TableHeaderCell>
-              <TableHeaderCell>Carrier</TableHeaderCell>
-              <TableHeaderCell>Tracking</TableHeaderCell>
-              <TableHeaderCell className="text-right">Actions</TableHeaderCell>
+              <TableHeaderCell>{m.state()}</TableHeaderCell>
+              <TableHeaderCell>{m.carrier()}</TableHeaderCell>
+              <TableHeaderCell>{m.tracking()}</TableHeaderCell>
+              <TableHeaderCell className="text-end">{m.actions()}</TableHeaderCell>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -124,7 +125,7 @@ export function FulfillmentPanel({
                 </TableCell>
                 <TableCell>{item.carrier ?? "-"}</TableCell>
                 <TableCell>{item.trackingNumber ?? "-"}</TableCell>
-                <TableCell className="text-right">
+                <TableCell className="text-end">
                   <div className="flex justify-end gap-2">
                     {canWrite && item.state === "pending" ? (
                       <Button
@@ -133,7 +134,7 @@ export function FulfillmentPanel({
                         variant="secondary"
                         onClick={() => action.mutate({ kind: "shipped", id: item.id })}
                       >
-                        {pickup ? "Mark ready" : "Mark shipped"}
+                        {pickup ? m.mark_ready() : m.mark_shipped()}
                       </Button>
                     ) : null}
                     {canWrite && !pickup && item.state === "shipped" ? (
@@ -143,7 +144,7 @@ export function FulfillmentPanel({
                         variant="secondary"
                         onClick={() => setEditing(item)}
                       >
-                        Edit tracking
+                        {m.edit_tracking()}
                       </Button>
                     ) : null}
                     {canWrite && item.state === "shipped" ? (
@@ -152,7 +153,7 @@ export function FulfillmentPanel({
                         size="small"
                         onClick={() => action.mutate({ kind: "delivered", id: item.id })}
                       >
-                        {pickup ? "Mark picked up" : "Mark delivered"}
+                        {pickup ? m.mark_picked_up() : m.mark_delivered()}
                       </Button>
                     ) : null}
                     {canWrite && item.state === "pending" ? (
@@ -162,7 +163,7 @@ export function FulfillmentPanel({
                         variant="danger"
                         onClick={() => setCancelId(item.id)}
                       >
-                        Cancel
+                        {m.cancel()}
                       </Button>
                     ) : null}
                   </div>
@@ -196,18 +197,16 @@ export function FulfillmentPanel({
       <Prompt open={cancelId !== null} onOpenChange={(value) => !value && setCancelId(null)}>
         <PromptContent>
           <PromptHeader>
-            <PromptTitle>Cancel shipment?</PromptTitle>
-            <PromptDescription>
-              The committed stock is put back on hand. This cannot be undone.
-            </PromptDescription>
+            <PromptTitle>{m.cancel_shipment()}</PromptTitle>
+            <PromptDescription>{m.the_committed_stock_is_put_back_on_hand()}</PromptDescription>
           </PromptHeader>
           <PromptFooter>
-            <PromptCancel disabled={action.isPending}>Keep</PromptCancel>
+            <PromptCancel disabled={action.isPending}>{m.keep_2()}</PromptCancel>
             <PromptAction
               isLoading={action.isPending}
               onClick={() => cancelId && action.mutate({ kind: "cancel", id: cancelId })}
             >
-              Cancel shipment
+              {m.cancel_shipment_2()}
             </PromptAction>
           </PromptFooter>
         </PromptContent>

@@ -1,4 +1,5 @@
 import type { ContractClient, contract } from "@openmers/contract"
+import { m } from "../../paraglide/messages.js"
 
 type Client = ContractClient<typeof contract>
 
@@ -73,21 +74,21 @@ export function toValues(list: PriceList): PriceListValues {
 
 function checkDate(value: string, key: "startsAt" | "endsAt", errors: FieldErrors) {
   if (value.trim() !== "" && Number.isNaN(fromLocalInput(value))) {
-    errors[key] = "Enter a valid date and time."
+    errors[key] = m.enter_a_valid_date_and_time()
   }
 }
 
 /** Mirrors the contract's create/update rules; the API validates again. */
 export function validate(values: PriceListValues, errors: FieldErrors) {
   const name = values.name.trim()
-  if (name === "") errors.name = "Name is required."
-  else if (name.length > 200) errors.name = "Name must be at most 200 characters."
+  if (name === "") errors.name = m.name_is_required()
+  else if (name.length > 200) errors.name = m.name_must_be_at_most_200_characters()
   if (!/^[A-Z]{3}$/.test(values.currency.trim().toUpperCase())) {
-    errors.currency = "Use a three-letter currency code, e.g. USD."
+    errors.currency = m.use_a_three_letter_currency_code_e_g()
   }
   const priority = nullableInt(values.priority)
   if (priority !== null && (Number.isNaN(priority) || priority > 2_147_483_647)) {
-    errors.priority = "Enter a whole number."
+    errors.priority = m.enter_a_whole_number_2()
   }
   checkDate(values.startsAt, "startsAt", errors)
   checkDate(values.endsAt, "endsAt", errors)

@@ -17,6 +17,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
 import { useCursorPages } from "../../lib/useCursorPages"
+import { m } from "../../paraglide/messages.js"
 import { ContentEntryDialog } from "./ContentEntryDialog"
 import type { ContentEntry, ContentType } from "./types"
 
@@ -24,18 +25,18 @@ const PAGE_SIZE = 20
 
 const column = createDataTableColumnHelper<ContentEntry>()
 const columns = [
-  column.accessor("name", { header: "Name" }),
-  column.accessor("handle", { header: "Handle" }),
+  column.accessor("name", { header: m.name() }),
+  column.accessor("handle", { header: m.handle() }),
   column.accessor("status", {
-    header: "Status",
+    header: m.status(),
     cell: ({ row }) => (
       <StatusBadge color={row.original.status === "active" ? "green" : "grey"}>
-        {row.original.status === "active" ? "Active" : "Draft"}
+        {row.original.status === "active" ? m.active() : m.draft()}
       </StatusBadge>
     ),
   }),
   column.accessor("updatedAt", {
-    header: "Changed",
+    header: m.changed(),
     cell: ({ row }) => formatDate(row.original.updatedAt),
   }),
 ]
@@ -70,12 +71,12 @@ export function ContentEntriesTable({ type, canWrite }: { type: ContentType; can
   return (
     <DataTable instance={instance}>
       <DataTableToolbar className="flex-wrap gap-2">
-        <Heading level="h2">Entries</Heading>
-        <div className="ml-auto flex items-center gap-2">
-          <DataTableSearch placeholder="Search entries" />
+        <Heading level="h2">{m.entries()}</Heading>
+        <div className="ms-auto flex items-center gap-2">
+          <DataTableSearch placeholder={m.search_entries()} />
           {canWrite ? (
             <Button size="small" variant="secondary" onClick={() => setEditing("new")}>
-              New entry
+              {m.new_entry()}
             </Button>
           ) : null}
         </div>
@@ -87,8 +88,8 @@ export function ContentEntriesTable({ type, canWrite }: { type: ContentType; can
       ) : (
         <DataTableTable
           emptyState={{
-            empty: { heading: "No entries", description: "Add the fields below, then an entry." },
-            filtered: { heading: "Nothing found", description: "Try another name." },
+            empty: { heading: m.no_entries(), description: m.add_the_fields_below_then_an_entry() },
+            filtered: { heading: m.nothing_found_2(), description: m.try_another_name() },
           }}
         />
       )}

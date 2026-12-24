@@ -3,6 +3,7 @@ import { ArrowLeft, ChevronRight } from "@openmers/ui/icons"
 import { Link, useLocation, useNavigate, useRouter } from "@tanstack/react-router"
 import type { ReactNode } from "react"
 import { buildBreadcrumbs } from "../../lib/breadcrumbs"
+import { m } from "../../paraglide/messages.js"
 import { ChannelSelector } from "./ChannelSelector"
 import { UserMenu } from "./UserMenu"
 import { useCurrentPageTitle } from "./usePageTitle"
@@ -34,13 +35,13 @@ export function PageHeader({ embedded = false, menu }: Props) {
       <IconButton
         type="button"
         variant="transparent"
-        aria-label="Go back"
+        aria-label={m.go_back()}
         className="shrink-0"
         onClick={goBack}
       >
         <ArrowLeft />
       </IconButton>
-      <nav aria-label="Breadcrumb" className="min-w-0">
+      <nav aria-label={m.breadcrumb()} className="min-w-0">
         <ol className="flex min-w-0 items-center gap-1.5">
           {crumbs.map((crumb, index) => (
             <li
@@ -66,7 +67,7 @@ export function PageHeader({ embedded = false, menu }: Props) {
           ))}
         </ol>
       </nav>
-      <div className="ml-auto flex shrink-0 items-center gap-3">
+      <div className="ms-auto flex shrink-0 items-center gap-3">
         <ChannelSelector />
         <UserMenu />
       </div>

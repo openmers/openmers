@@ -30,6 +30,7 @@ export const EXPECTED_TOOL_NAMES = [
   "apps_sessionToken",
   "apps_uninstall",
   "audit_list",
+  "auth_changeLanguage",
   "automations_list",
   "automations_testSend",
   "automations_update",

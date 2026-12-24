@@ -1,4 +1,5 @@
 import { Badge, Container, formatMoney, Heading, Text } from "@openmers/ui"
+import { m } from "../../paraglide/messages.js"
 import type { DraftReview } from "./types"
 
 /** What the app may do and when it runs, read from its manifest rather than from anyone's summary. */
@@ -8,56 +9,53 @@ export function DraftRights({ review }: { review: DraftReview }) {
   const none = added.length + removed.length + kept.length === 0 && !orderInfo && !mail && !credit
   return (
     <Container className="flex flex-col gap-3">
-      <Heading level="h2">What it may do</Heading>
-      {none ? <Text size="small">Nothing in the shop; it only keeps its own data.</Text> : null}
-      <Rights label="New" color="orange" permissions={added} />
-      <Rights label="As before" color="grey" permissions={kept} />
-      <Rights label="Given up" color="green" permissions={removed} />
-      {orderInfo ? (
-        <Text size="small">It may write lines on orders that their buyers see.</Text>
-      ) : null}
-      {mail ? <Text size="small">It may send e-mail to buyers in the shop's name.</Text> : null}
+      <Heading level="h2">{m.what_it_may_do()}</Heading>
+      {none ? <Text size="small">{m.nothing_in_the_shop_it_only_keeps_its()}</Text> : null}
+      <Rights label={m.new()} color="orange" permissions={added} />
+      <Rights label={m.as_before()} color="grey" permissions={kept} />
+      <Rights label={m.given_up()} color="green" permissions={removed} />
+      {orderInfo ? <Text size="small">{m.it_may_write_lines_on_orders_that_their()}</Text> : null}
+      {mail ? <Text size="small">{m.it_may_send_e_mail_to_buyers_in()}</Text> : null}
       {credit ? (
         <Text size="small">
-          It may give customers store credit, one customer at most{" "}
-          {formatMoney(credit.dailyMax, credit.currency)} a day.
+          {m.it_may_give_customers_store_credit_one_customer({
+            dailyMax: formatMoney(credit.dailyMax, credit.currency),
+          })}
         </Text>
       ) : null}
       {review.services.length > 0 ? (
         <>
-          <Heading level="h2">Which services it talks to</Heading>
+          <Heading level="h2">{m.which_services_it_talks_to()}</Heading>
           <ul className="text-sm flex flex-col gap-1">
             {review.services.map(({ host, key }) => (
               <li key={`${host} ${key}`}>
                 {host}
-                {key ? `, with your saved key ${key}` : null}
+                {key ? m.with_your_saved_key({ key }) : null}
               </li>
             ))}
           </ul>
         </>
       ) : null}
-      <Heading level="h2">When it runs</Heading>
+      <Heading level="h2">{m.when_it_runs()}</Heading>
       <ul className="text-sm flex flex-col gap-1">
-        {review.hasPage ? <li>When someone opens its page</li> : null}
+        {review.hasPage ? <li>{m.when_someone_opens_its_page()}</li> : null}
         {review.storefront?.functions.map((run) => (
-          <li key={run}>Whenever a visitor of the shop asks for it: {run}</li>
+          <li key={run}>{m.whenever_a_visitor_of_the_shop_asks_for({ run })}</li>
         ))}
         {review.events.map(({ on, run }) => (
-          <li key={`${on} ${run}`}>
-            After {on}: {run}
-          </li>
+          <li key={`${on} ${run}`}>{m.after({ on, run })}</li>
         ))}
         {review.schedules.map(({ cron, run }) => (
-          <li key={`${cron} ${run}`}>
-            On the schedule {cron}, in the shop's time zone: {run}
-          </li>
+          <li key={`${cron} ${run}`}>{m.on_the_schedule_in_the_shops_time_zone({ cron, run })}</li>
         ))}
-        {review.checkout?.rule ? <li>Before every order: {review.checkout.rule}</li> : null}
+        {review.checkout?.rule ? (
+          <li>{m.before_every_order({ rule: review.checkout.rule })}</li>
+        ) : null}
         {!review.hasPage &&
         !review.storefront &&
         !review.checkout?.rule &&
         review.events.length + review.schedules.length === 0 ? (
-          <li>Never yet: it has no page, event or schedule</li>
+          <li>{m.never_yet_it_has_no_page_event_or()}</li>
         ) : null}
       </ul>
     </Container>

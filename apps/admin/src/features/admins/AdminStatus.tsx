@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import { type AdminDetail, statusColor, statusLabel } from "./adminsForm"
 
 /** Active ↔ suspended switch; invited admins become active only by accepting their invite. */
@@ -22,7 +23,7 @@ export function AdminStatus({
       rpc.admin.admins.setStatus({ adminId: admin.publicId, status }),
     onSuccess: () => {
       setError(null)
-      toast.success("Status updated")
+      toast.success(m.status_updated())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.admins.key() })
     },
     onError: (failure) => setError(toApiError(failure).message),
@@ -34,17 +35,17 @@ export function AdminStatus({
       <div className="flex items-center gap-2">
         <StatusBadge color={statusColor(admin.status)}>{statusLabel(admin.status)}</StatusBadge>
         {admin.status === "invited" ? (
-          <Hint>Invited admins become active when they accept the invite.</Hint>
+          <Hint>{m.invited_admins_become_active_when_they_accept_the()}</Hint>
         ) : canWrite ? (
           <>
             <Switch
               id="admin-active"
               checked={admin.status === "active"}
               disabled={self || setStatus.isPending}
-              aria-label="Active"
+              aria-label={m.active()}
               onCheckedChange={(active) => setStatus.mutate(active ? "active" : "suspended")}
             />
-            <Label htmlFor="admin-active">Active</Label>
+            <Label htmlFor="admin-active">{m.active()}</Label>
           </>
         ) : null}
       </div>

@@ -2,6 +2,7 @@ import { Alert, toast } from "@openmers/ui"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
+import { m } from "../../paraglide/messages.js"
 import { CustomFieldsEditor } from "../customFields/CustomFieldsEditor"
 import type { FieldValues } from "../customFields/fieldTypes"
 import type { FacetValueRef } from "../facets/facetsForm"
@@ -67,7 +68,7 @@ export function useVariantForm({
       })
     },
     onSuccess: () => {
-      toast.success(variant ? "Variant saved" : "Variant added")
+      toast.success(variant ? m.variant_saved() : m.variant_added())
       onDone?.()
       // Reload the product read model (variants + versions); the form above keeps its own state.
       void queryClient.invalidateQueries({

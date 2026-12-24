@@ -4,6 +4,7 @@ import { RecordListField } from "../../components/RecordListField"
 import { rpc } from "../../lib/api"
 import { usePermissions } from "../../lib/permissions"
 import type { RecordType } from "../../lib/recordLookup"
+import { m } from "../../paraglide/messages.js"
 
 type Props = {
   id: string
@@ -45,7 +46,7 @@ function FileInput({ id, value, disabled, onChange }: Props) {
         fileName,
         url: image?.url ?? "",
       }))}
-      noneLabel="Not set"
+      noneLabel={m.not_set()}
       canUpload={!disabled && can("media:write")}
       onChange={(next) => onChange(next || null)}
     />

@@ -4,6 +4,7 @@ import { useMemo, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { ReturnItem } from "./ReturnItem"
 import { StartReturnDialog } from "./StartReturnDialog"
 
@@ -56,18 +57,18 @@ export function ReturnsPanel({
   return (
     <Container className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
-        <Heading level="h3">Returns</Heading>
+        <Heading level="h3">{m.returns()}</Heading>
         {canWrite && returnable.length > 0 ? (
           <Button type="button" size="small" onClick={() => setStartOpen(true)}>
-            Start return
+            {m.start_return()}
           </Button>
         ) : null}
       </div>
       {returns.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
           {canWrite && returnable.length === 0
-            ? "No returns yet. Delivered items can be returned."
-            : "No returns yet."}
+            ? m.no_returns_yet_delivered_items_can_be_returned()
+            : m.no_returns_yet()}
         </Text>
       ) : null}
       {returns.map((item) => (
@@ -88,7 +89,7 @@ export function ReturnsPanel({
           isLoading={query.isFetchingNextPage}
           onClick={() => void query.fetchNextPage()}
         >
-          Load more
+          {m.load_more()}
         </Button>
       ) : null}
 

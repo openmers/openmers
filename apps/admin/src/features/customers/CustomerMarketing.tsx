@@ -4,6 +4,7 @@ import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { customerWriteMessage } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
+import { m } from "../../paraglide/messages.js"
 import type { Contact } from "./CustomerContact"
 
 /** Whether marketing mail may go out, and a way to record what the customer said elsewhere. */
@@ -26,7 +27,7 @@ export function CustomerMarketing({
       await onSaved()
     },
     onSuccess: (_, input) => {
-      toast.success(input.granted ? "Marketing emails allowed" : "Marketing emails stopped")
+      toast.success(input.granted ? m.marketing_emails_allowed() : m.marketing_emails_stopped())
       setOpen(false)
     },
     onError: (error) => toast.error(customerWriteMessage(error)),
@@ -41,8 +42,8 @@ export function CustomerMarketing({
   return (
     <div className="flex flex-col gap-2 border-t pt-3">
       <Text size="small">
-        {granted ? "Gets marketing emails" : "Does not get marketing emails"}
-        {marketing ? `, since ${formatDate(marketing.createdAt)}` : ""}
+        {granted ? m.gets_marketing_emails() : m.does_not_get_marketing_emails()}
+        {marketing ? m.since({ createdAt: formatDate(marketing.createdAt) }) : ""}
       </Text>
       {canWrite && !open ? (
         <Button
@@ -51,13 +52,13 @@ export function CustomerMarketing({
           className="self-start"
           onClick={() => setOpen(true)}
         >
-          {granted ? "Stop marketing emails" : "Allow marketing emails"}
+          {granted ? m.stop_marketing_emails() : m.allow_marketing_emails()}
         </Button>
       ) : null}
       {open ? (
         <form onSubmit={submit} className="flex flex-col gap-2">
           <Label htmlFor="marketing-reason">
-            {granted ? "How did they ask to stop?" : "How did they agree?"}
+            {granted ? m.how_did_they_ask_to_stop() : m.how_did_they_agree()}
           </Label>
           <Input
             id="marketing-reason"
@@ -66,16 +67,16 @@ export function CustomerMarketing({
             minLength={3}
             maxLength={300}
             autoComplete="off"
-            placeholder="e.g. signed the form in the store"
+            placeholder={m.e_g_signed_the_form_in_the_store()}
           />
           <Hint>
             {granted
-              ? "Kept as a record of their request."
-              : "Only when the customer really agreed. This is kept as proof."}
+              ? m.kept_as_a_record_of_their_request()
+              : m.only_when_the_customer_really_agreed_this_is()}
           </Hint>
           <div className="flex gap-2">
             <Button type="submit" size="small" isLoading={save.isPending}>
-              Save
+              {m.save()}
             </Button>
             <Button
               type="button"
@@ -84,7 +85,7 @@ export function CustomerMarketing({
               disabled={save.isPending}
               onClick={() => setOpen(false)}
             >
-              Cancel
+              {m.cancel()}
             </Button>
           </div>
         </form>

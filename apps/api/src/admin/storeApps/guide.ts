@@ -41,7 +41,7 @@ Not possible for a small app yet: pages in the customer account, payments, price
 
 ## Ready examples
 Start from one when it fits: storeApps_drafts_create with "example", then read its files and change what the shop needs;
-name the app and word its admin page in the admin's language.
+name the app and word its admin page in the admin's language. The page gets \`lang\` (en, tr, ar) in its props.
 - appointments: a product sold with a time. The buyer picks a free one on the product page, it is held while they check
   out, confirmed by the order, given back when cancelled, and a reminder goes out the day before. Create the
   product with fulfillmentType "digital" when nobody ships it: no delivery is then asked or charged.

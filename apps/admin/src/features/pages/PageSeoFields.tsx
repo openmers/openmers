@@ -1,4 +1,5 @@
 import { Input, Label } from "@openmers/ui"
+import { m } from "../../paraglide/messages.js"
 import type { PageFormValues, PageTranslationValues } from "./pagesForm"
 
 /** Robots and the active language's SEO fields for the page form's aside card. */
@@ -26,7 +27,7 @@ export function PageSeoFields({
   return (
     <>
       <div className="flex flex-col gap-1">
-        <Label htmlFor="robots">Robots</Label>
+        <Label htmlFor="robots">{m.robots()}</Label>
         <Input
           id="robots"
           value={values.robots}
@@ -37,7 +38,7 @@ export function PageSeoFields({
       {active && index >= 0 ? (
         <>
           <div className="flex flex-col gap-1">
-            <Label htmlFor={`seoTitle-${active.lang}`}>SEO title</Label>
+            <Label htmlFor={`seoTitle-${active.lang}`}>{m.seo_title()}</Label>
             <Input
               id={`seoTitle-${active.lang}`}
               value={active.seoTitle}
@@ -45,7 +46,7 @@ export function PageSeoFields({
             />
           </div>
           <div className="flex flex-col gap-1">
-            <Label htmlFor={`seoDescription-${active.lang}`}>SEO description</Label>
+            <Label htmlFor={`seoDescription-${active.lang}`}>{m.seo_description()}</Label>
             <Input
               id={`seoDescription-${active.lang}`}
               value={active.seoDescription}

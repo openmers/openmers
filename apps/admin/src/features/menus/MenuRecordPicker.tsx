@@ -4,7 +4,15 @@ import { useState } from "react"
 import { toApiError } from "../../lib/apiError"
 import { useShopLanguages } from "../../lib/languages"
 import { type NamedRecord, recordName, searchRecords } from "../../lib/recordLookup"
+import { m } from "../../paraglide/messages.js"
 import type { MenuTargetType } from "./menuTypes"
+
+const SEARCH: Record<Exclude<MenuTargetType, "url">, string> = {
+  collection: m.search_collections_by_name(),
+  product: m.search_products_by_name(),
+  page: m.search_pages_by_name(),
+  post: m.search_posts_by_name(),
+}
 
 /** The record a menu item opens, found by name. */
 export function MenuRecordPicker({
@@ -51,7 +59,7 @@ export function MenuRecordPicker({
             variant="secondary"
             onClick={() => onPick({ id: "", name: "" })}
           >
-            Change
+            {m.change()}
           </Button>
         )}
       </div>
@@ -63,7 +71,7 @@ export function MenuRecordPicker({
         id={id}
         type="search"
         value={q}
-        placeholder={`Search ${type}s by name`}
+        placeholder={SEARCH[type]}
         disabled={disabled}
         aria-invalid={invalid}
         onChange={(event) => setQ(event.target.value)}
@@ -81,7 +89,7 @@ export function MenuRecordPicker({
           {record.name || record.id}
         </Button>
       ))}
-      {found.data?.length === 0 ? <Hint>Nothing found.</Hint> : null}
+      {found.data?.length === 0 ? <Hint>{m.nothing_found()}</Hint> : null}
     </div>
   )
 }

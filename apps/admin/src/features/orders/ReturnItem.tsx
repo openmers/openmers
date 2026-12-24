@@ -16,6 +16,7 @@ import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
 import { printHtml } from "../../lib/printHtml"
 import { returnKindLabel, statusLabel } from "../../lib/statusLabel"
+import { m } from "../../paraglide/messages.js"
 import { KeptFees } from "./KeptFees"
 import { ManualRefundNotice } from "./ManualRefundNotice"
 import { ReturnExchange } from "./ReturnExchange"
@@ -77,7 +78,7 @@ export function ReturnItem({
       })
     },
     onSuccess: () => {
-      toast.success("Return updated")
+      toast.success(m.return_updated())
       invalidate()
     },
     onError: (error) => toast.error(toApiError(error).message),
@@ -101,11 +102,11 @@ export function ReturnItem({
           type="button"
           size="small"
           variant="secondary"
-          className="ml-auto"
+          className="ms-auto"
           isLoading={print.isPending}
           onClick={() => print.mutate()}
         >
-          Print label
+          {m.print_label()}
         </Button>
       </div>
 
@@ -113,11 +114,11 @@ export function ReturnItem({
       {!detail.data && !detail.error ? <Skeleton className="h-8 w-full" /> : null}
       {detail.data ? (
         <div className="flex flex-col gap-2">
-          <Text size="small">Reason: {detail.data.return.reason ?? "-"}</Text>
+          <Text size="small">{m.reason_2({ reason: detail.data.return.reason ?? "-" })}</Text>
           <WantsInstead data={detail.data.return} state={item.state} />
           {item.state === "rejected" && detail.data.return.rejectionReason ? (
             <Text size="small" className="whitespace-pre-line">
-              Rejection reason: {detail.data.return.rejectionReason}
+              {m.rejection_reason({ rejectionReason: detail.data.return.rejectionReason })}
             </Text>
           ) : null}
           {detail.data.return.exchange ? null : (
@@ -128,7 +129,7 @@ export function ReturnItem({
               <li key={line.orderLineId} className="flex items-center gap-2">
                 {canWrite && item.state === "approved" ? (
                   <Checkbox
-                    aria-label={`Restock ${names.get(line.orderLineId) ?? "item"}`}
+                    aria-label={m.restock({ orderLineId: names.get(line.orderLineId) ?? "item" })}
                     checked={restock[line.orderLineId] ?? line.restockable}
                     onCheckedChange={(checked) =>
                       setRestock((current) => ({ ...current, [line.orderLineId]: checked }))
@@ -136,7 +137,7 @@ export function ReturnItem({
                   />
                 ) : null}
                 <Text size="small">
-                  {names.get(line.orderLineId) ?? "Unknown item"} × {line.quantity}
+                  {names.get(line.orderLineId) ?? m.unknown_item()} × {line.quantity}
                 </Text>
               </li>
             ))}
@@ -149,14 +150,14 @@ export function ReturnItem({
           <dl className="grid grid-cols-2 gap-x-4 gap-y-1">
             {(
               [
-                ["Return code", detail.data.return.returnCode],
+                [m.return_code(), detail.data.return.returnCode],
                 [
-                  "Shipment",
+                  m.shipment(),
                   detail.data.return.shipmentStatus &&
                     statusLabel(detail.data.return.shipmentStatus),
                 ],
-                ["Carrier", detail.data.return.shipmentCarrier],
-                ["Tracking", detail.data.return.trackingNumber],
+                [m.carrier(), detail.data.return.shipmentCarrier],
+                [m.tracking(), detail.data.return.trackingNumber],
               ] as [string, string | null][]
             ).map(([label, value]) => (
               <div key={label} className="contents">
@@ -185,10 +186,10 @@ export function ReturnItem({
 
       {canWrite && (item.state === "requested" || item.state === "approved") ? (
         <Textarea
-          aria-label="Rejection reason"
+          aria-label={m.rejection_reason_2()}
           rows={2}
           maxLength={1000}
-          placeholder="Rejection reason (optional, sent to the customer)"
+          placeholder={m.rejection_reason_optional_sent_to_the_customer()}
           value={rejectionReason}
           onChange={(event) => setRejectionReason(event.target.value)}
         />
@@ -203,7 +204,7 @@ export function ReturnItem({
               isLoading={action.isPending}
               onClick={() => action.mutate("approve")}
             >
-              Approve
+              {m.approve()}
             </Button>
           ) : null}
           {item.state === "approved" && detail.data ? (
@@ -213,7 +214,7 @@ export function ReturnItem({
               isLoading={action.isPending}
               onClick={() => action.mutate("receive")}
             >
-              Receive
+              {m.receive()}
             </Button>
           ) : null}
           <Button
@@ -223,7 +224,7 @@ export function ReturnItem({
             isLoading={action.isPending}
             onClick={() => action.mutate("reject")}
           >
-            Reject
+            {m.reject()}
           </Button>
         </div>
       ) : null}

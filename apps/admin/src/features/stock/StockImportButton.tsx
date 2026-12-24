@@ -26,6 +26,8 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { serverLabel } from "../../lib/serverText"
+import { m } from "../../paraglide/messages.js"
 import { importStock, type StockImportResult } from "./importStock"
 
 const EXAMPLE = "sku,location,on_hand\nMUG-1,Main warehouse,12"
@@ -45,7 +47,9 @@ export function StockImportButton() {
     onSuccess: (next) => {
       setError(null)
       setResult(next)
-      toast.success(`Stock import: ${next.applied} rows, ${next.errors.length} errors`)
+      toast.success(
+        m.stock_import_rows_errors({ applied: next.applied, count: next.errors.length }),
+      )
       void queryClient.invalidateQueries({ queryKey: rpc.admin.stock.levels.key() })
     },
     onError: (failure) => setError(toApiError(failure).message),
@@ -67,7 +71,7 @@ export function StockImportButton() {
   return (
     <>
       <Button type="button" size="small" variant="secondary" onClick={() => setOpen(true)}>
-        Import stock CSV
+        {m.import_stock_csv()}
       </Button>
       <FocusModal
         open={open}
@@ -81,16 +85,15 @@ export function StockImportButton() {
       >
         <FocusModalContent>
           <FocusModalHeader>
-            <FocusModalTitle>Import stock from CSV</FocusModalTitle>
+            <FocusModalTitle>{m.import_stock_from_csv()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody className="flex flex-col gap-3">
             <FocusModalDescription>
-              Each row sets the absolute on-hand quantity of a SKU at a location (name or ID).
-              Invalid rows are skipped and listed; valid rows are still applied.
+              {m.each_row_sets_the_absolute_on_hand_quantity()}
             </FocusModalDescription>
             {error ? <Alert variant="error">{error}</Alert> : null}
             <div className="flex flex-col gap-1">
-              <Label htmlFor="stock-import-file">CSV file</Label>
+              <Label htmlFor="stock-import-file">{m.csv_file()}</Label>
               <Input
                 id="stock-import-file"
                 type="file"
@@ -100,7 +103,7 @@ export function StockImportButton() {
               {fileName ? <Hint>{fileName}</Hint> : null}
             </div>
             <div className="flex flex-col gap-1">
-              <Label htmlFor="stock-import-text">CSV text</Label>
+              <Label htmlFor="stock-import-text">{m.csv_text()}</Label>
               <Textarea
                 id="stock-import-text"
                 rows={8}
@@ -108,14 +111,14 @@ export function StockImportButton() {
                 value={text}
                 onChange={(event) => changeText(event.target.value)}
               />
-              <Hint>Columns: sku, location, on_hand.</Hint>
+              <Hint>{m.columns_sku_location_on_hand()}</Hint>
             </div>
             {result ? (
               <div className="flex flex-col gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge color="green">Applied {result.applied}</Badge>
+                  <Badge color="green">{m.applied({ applied: result.applied })}</Badge>
                   <Badge color={result.errors.length > 0 ? "red" : "grey"}>
-                    Errors {result.errors.length}
+                    {m.errors_2({ count: result.errors.length })}
                   </Badge>
                 </div>
                 {result.errors.length > 0 ? (
@@ -123,15 +126,15 @@ export function StockImportButton() {
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHeaderCell>Line</TableHeaderCell>
-                          <TableHeaderCell>Error</TableHeaderCell>
+                          <TableHeaderCell>{m.line_2()}</TableHeaderCell>
+                          <TableHeaderCell>{m.error()}</TableHeaderCell>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {result.errors.map((row) => (
                           <TableRow key={row.line}>
                             <TableCell>{row.line}</TableCell>
-                            <TableCell>{row.message}</TableCell>
+                            <TableCell>{serverLabel(row.message)}</TableCell>
                           </TableRow>
                         ))}
                       </TableBody>
@@ -148,7 +151,7 @@ export function StockImportButton() {
               disabled={text.trim() === "" || result !== null}
               onClick={() => run.mutate()}
             >
-              Import
+              {m.import()}
             </Button>
           </FocusModalFooter>
         </FocusModalContent>

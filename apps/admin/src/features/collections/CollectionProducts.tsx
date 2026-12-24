@@ -8,6 +8,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import { CollectionMemberOrder } from "./CollectionMemberOrder"
 import type { CollectionDetail } from "./collectionsForm"
 
@@ -59,7 +60,7 @@ export function CollectionProducts({
       return { result, action: input.action }
     },
     onSuccess: ({ result, action }) => {
-      toast.success(action === "add" ? "Product added" : "Product removed")
+      toast.success(action === "add" ? m.product_added() : m.product_removed())
       const added = new Set([...members, ...result.productPublicIds])
       if (action === "remove") {
         for (const id of result.productPublicIds) added.delete(id)
@@ -74,24 +75,24 @@ export function CollectionProducts({
 
   return (
     <div className="flex flex-col gap-3">
-      <Heading level="h2">Products</Heading>
+      <Heading level="h2">{m.products()}</Heading>
       <Text size="small" className="text-muted-foreground">
         {collection.rule
-          ? "Members follow the membership rule and cannot be added, removed or reordered by hand."
-          : "Membership applies to every variant of a product. Products must be visible on this channel."}
+          ? m.members_follow_the_membership_rule_and_cannot_be()
+          : m.membership_applies_to_every_variant_of_a_product()}
       </Text>
       {products.error ? <Alert variant="error">{toApiError(products.error).message}</Alert> : null}
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="collection-product-search">Search products</Label>
+        <Label htmlFor="collection-product-search">{m.search_products()}</Label>
         <Input
           id="collection-product-search"
           maxLength={100}
           value={search}
-          placeholder="Name or SKU"
+          placeholder={m.name_or_sku()}
           onChange={(event) => setSearch(event.target.value)}
         />
-        <Hint>Searches every product, most recently updated first.</Hint>
+        <Hint>{m.searches_every_product_most_recently_updated_first()}</Hint>
         <div className="flex flex-col gap-2">
           {results.map((product) => {
             const isMember = members.has(product.publicId)
@@ -107,7 +108,7 @@ export function CollectionProducts({
                   </Text>
                 </div>
                 <div className="flex items-center gap-2">
-                  {isMember ? <Badge>Member</Badge> : null}
+                  {isMember ? <Badge>{m.member()}</Badge> : null}
                   {canWrite ? (
                     <Button
                       type="button"
@@ -121,7 +122,7 @@ export function CollectionProducts({
                         })
                       }
                     >
-                      {isMember ? "Remove" : "Add"}
+                      {isMember ? m.remove_2() : m.add_2()}
                     </Button>
                   ) : null}
                 </div>
@@ -130,7 +131,7 @@ export function CollectionProducts({
           })}
           {results.length === 0 && !products.isPending ? (
             <Text size="small" className="text-muted-foreground">
-              No products match the search.
+              {m.no_products_match_the_search()}
             </Text>
           ) : null}
           {products.hasNextPage ? (
@@ -141,7 +142,7 @@ export function CollectionProducts({
               isLoading={products.isFetchingNextPage}
               onClick={() => void products.fetchNextPage()}
             >
-              Load more
+              {m.load_more()}
             </Button>
           ) : null}
         </div>

@@ -1,4 +1,5 @@
 import { Button, Input, Text } from "@openmers/ui"
+import { m } from "../../paraglide/messages.js"
 
 type EditableLine = {
   id: string
@@ -30,7 +31,7 @@ export function EditLineRow({
           {line.name}
         </Text>
         <Text size="small" className="text-muted-foreground">
-          {line.sku ?? "-"} · ordered {line.quantity}
+          {m.ordered_3({ sku: line.sku ?? "-", quantity: line.quantity })}
         </Text>
       </div>
       <div className="flex items-center gap-2">
@@ -39,7 +40,7 @@ export function EditLineRow({
           min={1}
           max={1_000_000}
           className="w-24"
-          aria-label={`Quantity for ${line.name}`}
+          aria-label={m.quantity_for({ name: line.name })}
           disabled={removed || disabled}
           value={quantity}
           onChange={(event) => onQuantity(Number(event.target.value))}
@@ -51,7 +52,7 @@ export function EditLineRow({
           disabled={disabled}
           onClick={onToggleRemoved}
         >
-          {removed ? "Undo" : "Remove"}
+          {removed ? m.undo() : m.remove_2()}
         </Button>
       </div>
     </div>

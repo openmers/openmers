@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 export type ReviewReply = { body: string; repliedAt: number } | null
 
@@ -21,7 +22,7 @@ export function ReviewReplyControl({ reviewId, reply }: Props) {
   const save = useMutation({
     mutationFn: (body: string) => rpc.admin.reviews.reply({ id: reviewId, body }),
     onSuccess: () => {
-      toast.success("Reply saved")
+      toast.success(m.reply_saved())
       setOpen(false)
       void queryClient.invalidateQueries({ queryKey: rpc.admin.reviews.list.key() })
     },
@@ -35,7 +36,7 @@ export function ReviewReplyControl({ reviewId, reply }: Props) {
     <div className="flex flex-col gap-2">
       {reply ? (
         <Text size="small" className="text-muted-foreground">
-          Store reply: {reply.body}
+          {m.store_reply({ body: reply.body })}
         </Text>
       ) : null}
       <div className="flex flex-wrap gap-2">
@@ -48,7 +49,7 @@ export function ReviewReplyControl({ reviewId, reply }: Props) {
             setOpen((value) => !value)
           }}
         >
-          {reply ? "Edit reply" : "Reply"}
+          {reply ? m.edit_reply() : m.reply()}
         </Button>
         {reply ? (
           <Button
@@ -59,17 +60,17 @@ export function ReviewReplyControl({ reviewId, reply }: Props) {
             disabled={save.isPending}
             onClick={() => save.mutate("")}
           >
-            Remove reply
+            {m.remove_reply()}
           </Button>
         ) : null}
       </div>
       {open ? (
         <div className="flex flex-col gap-2">
           <Textarea
-            aria-label="Store reply"
+            aria-label={m.store_reply_2()}
             rows={3}
             maxLength={5000}
-            placeholder="Write a public reply"
+            placeholder={m.write_a_public_reply()}
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
           />
@@ -81,7 +82,7 @@ export function ReviewReplyControl({ reviewId, reply }: Props) {
               disabled={save.isPending || unchanged}
               onClick={() => save.mutate(trimmed)}
             >
-              Save reply
+              {m.save_reply()}
             </Button>
           </div>
         </div>

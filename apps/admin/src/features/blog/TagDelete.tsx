@@ -16,6 +16,7 @@ import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 /** Confirms and soft-deletes a blog tag. */
 export function TagDelete({ publicId, version }: { publicId: string; version: number }) {
@@ -26,7 +27,7 @@ export function TagDelete({ publicId, version }: { publicId: string; version: nu
   const remove = useMutation({
     mutationFn: () => rpc.admin.postTags.delete({ publicId, version }),
     onSuccess: () => {
-      toast.success("Tag deleted")
+      toast.success(m.tag_deleted())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.postTags.key() })
       void navigate({ to: "/blog/tags" })
     },
@@ -43,16 +44,16 @@ export function TagDelete({ publicId, version }: { publicId: string; version: nu
           setOpen(true)
         }}
       >
-        Delete
+        {m.delete()}
       </Button>
       <FocusModal open={open} onOpenChange={setOpen}>
         <FocusModalContent>
           <FocusModalHeader>
-            <FocusModalTitle>Delete tag</FocusModalTitle>
+            <FocusModalTitle>{m.delete_tag()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody>
             <FocusModalDescription>
-              This removes the tag from every post. The record is kept and can be restored later.
+              {m.this_removes_the_tag_from_every_post_the()}
             </FocusModalDescription>
             {error ? (
               <Alert variant="error" className="mt-3">
@@ -63,7 +64,7 @@ export function TagDelete({ publicId, version }: { publicId: string; version: nu
           <FocusModalFooter>
             <FocusModalClose asChild>
               <Button type="button" variant="secondary" disabled={remove.isPending}>
-                Cancel
+                {m.cancel()}
               </Button>
             </FocusModalClose>
             <Button
@@ -72,7 +73,7 @@ export function TagDelete({ publicId, version }: { publicId: string; version: nu
               isLoading={remove.isPending}
               onClick={() => remove.mutate()}
             >
-              Delete
+              {m.delete()}
             </Button>
           </FocusModalFooter>
         </FocusModalContent>

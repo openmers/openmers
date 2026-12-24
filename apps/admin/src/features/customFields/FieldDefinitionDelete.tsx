@@ -14,6 +14,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import type { FieldDefinition } from "./fieldTypes"
 
 export function FieldDefinitionDelete({ field }: { field: FieldDefinition }) {
@@ -22,7 +23,7 @@ export function FieldDefinitionDelete({ field }: { field: FieldDefinition }) {
   const remove = useMutation({
     mutationFn: () => rpc.admin.fieldDefinitions.delete({ id: field.id }),
     onSuccess: () => {
-      toast.success("Custom field deleted")
+      toast.success(m.custom_field_deleted())
       setOpen(false)
       void queryClient.invalidateQueries({ queryKey: rpc.admin.fieldDefinitions.key() })
     },
@@ -33,24 +34,23 @@ export function FieldDefinitionDelete({ field }: { field: FieldDefinition }) {
       <Button
         size="small"
         variant="danger"
-        aria-label={`Delete ${field.name}`}
+        aria-label={m.delete_3({ name: field.name })}
         onClick={() => setOpen(true)}
       >
-        Delete
+        {m.delete()}
       </Button>
       <Prompt open={open} onOpenChange={setOpen}>
         <PromptContent>
           <PromptHeader>
-            <PromptTitle>Delete {field.name}?</PromptTitle>
+            <PromptTitle>{m.delete_4({ name: field.name })}</PromptTitle>
             <PromptDescription>
-              It disappears from every record and from the shop. What was filled in stays stored: a
-              new field with the key {field.key} shows it again.
+              {m.it_disappears_from_every_record_and_from_the({ key: field.key })}
             </PromptDescription>
           </PromptHeader>
           <PromptFooter>
-            <PromptCancel disabled={remove.isPending}>Cancel</PromptCancel>
+            <PromptCancel disabled={remove.isPending}>{m.cancel()}</PromptCancel>
             <PromptAction isLoading={remove.isPending} onClick={() => remove.mutate()}>
-              Delete
+              {m.delete()}
             </PromptAction>
           </PromptFooter>
         </PromptContent>

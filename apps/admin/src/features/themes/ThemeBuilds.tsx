@@ -18,6 +18,8 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
+import { statusLabel } from "../../lib/statusLabel"
+import { m } from "../../paraglide/messages.js"
 import {
   buildColor,
   buildLabel,
@@ -30,9 +32,9 @@ import {
 export function ThemeBuilds({ state, canWrite }: { state: ThemeState; canWrite: boolean }) {
   return (
     <Container className="flex flex-col gap-3">
-      <Heading level="h2">Builds</Heading>
-      <BuildRow label="Published" build={state.publishedBuild} />
-      <BuildRow label="Previous" build={state.previousBuild} />
+      <Heading level="h2">{m.builds()}</Heading>
+      <BuildRow label={m.published()} build={state.publishedBuild} />
+      <BuildRow label={m.previous()} build={state.previousBuild} />
       {canWrite && state.previousBuild ? <Rollback /> : null}
     </Container>
   )
@@ -46,14 +48,14 @@ function BuildRow({ label, build }: { label: string; build: ThemeBuild | null })
       </Text>
       {build ? (
         <>
-          <Badge color={buildColor(build)}>{build.state}</Badge>
+          <Badge color={buildColor(build)}>{statusLabel(build.state)}</Badge>
           <Text size="small" className="text-muted-foreground">
             {buildLabel(build)}
           </Text>
         </>
       ) : (
         <Text size="small" className="text-muted-foreground">
-          None
+          {m.none()}
         </Text>
       )}
     </div>
@@ -68,7 +70,7 @@ function Rollback() {
   const rollback = useMutation({
     mutationFn: () => rpc.admin.themes.rollback(),
     onSuccess: () => {
-      toast.success("Rolled back to the previous build")
+      toast.success(m.rolled_back_to_the_previous_build())
       setOpen(false)
       void queryClient.invalidateQueries({ queryKey: rpc.admin.themes.key() })
     },
@@ -86,18 +88,17 @@ function Rollback() {
             setOpen(true)
           }}
         >
-          Roll back
+          {m.roll_back()}
         </Button>
       </div>
       <FocusModal open={open} onOpenChange={setOpen}>
         <FocusModalContent>
           <FocusModalHeader>
-            <FocusModalTitle>Roll back build</FocusModalTitle>
+            <FocusModalTitle>{m.roll_back_build()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody>
             <FocusModalDescription>
-              The previous build becomes live and the current one becomes the rollback target. Theme
-              settings stay unchanged.
+              {m.the_previous_build_becomes_live_and_the_current()}
             </FocusModalDescription>
             {error ? (
               <Alert variant="error" className="mt-3">
@@ -108,7 +109,7 @@ function Rollback() {
           <FocusModalFooter>
             <FocusModalClose asChild>
               <Button type="button" variant="secondary" disabled={rollback.isPending}>
-                Cancel
+                {m.cancel()}
               </Button>
             </FocusModalClose>
             <Button
@@ -117,7 +118,7 @@ function Rollback() {
               isLoading={rollback.isPending}
               onClick={() => rollback.mutate()}
             >
-              Roll back theme
+              {m.roll_back_theme()}
             </Button>
           </FocusModalFooter>
         </FocusModalContent>

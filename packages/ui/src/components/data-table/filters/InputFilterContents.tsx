@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react"
+import { m } from "../../../paraglide/messages.js"
 import { Input } from "../../input/Input"
 import { Label } from "../../label/Label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../select/Select"
@@ -29,7 +30,7 @@ function useDraft<T>(incoming: T) {
 
 export function StringFilterContent({
   value: initialValue,
-  placeholder = "Enter value...",
+  placeholder = m.enter_value(),
   onUpdate,
 }: {
   value?: string
@@ -60,12 +61,12 @@ export function StringFilterContent({
   )
 }
 
-const OPERATORS = [
-  { value: "eq", label: "Equals" },
-  { value: "gt", label: "Greater than" },
-  { value: "gte", label: "Greater than or equal" },
-  { value: "lt", label: "Less than" },
-  { value: "lte", label: "Less than or equal" },
+const OPERATORS = () => [
+  { value: "eq", label: m.equals() },
+  { value: "gt", label: m.greater_than() },
+  { value: "gte", label: m.greater_than_or_equal() },
+  { value: "lt", label: m.less_than() },
+  { value: "lte", label: m.less_than_or_equal() },
 ]
 
 function parseNumberFilter(filter: unknown) {
@@ -82,7 +83,7 @@ function parseNumberFilter(filter: unknown) {
 
 export function NumberFilterContent({
   filter,
-  placeholder = "Enter number...",
+  placeholder = m.enter_number(),
   includeOperators = true,
   onUpdate,
 }: {
@@ -119,7 +120,7 @@ export function NumberFilterContent({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {OPERATORS.map((entry) => (
+            {OPERATORS().map((entry) => (
               <SelectItem key={entry.value} value={entry.value}>
                 {entry.label}
               </SelectItem>
@@ -147,7 +148,7 @@ export function NumberFilterContent({
 
 export function NumberRangeFilterContent({
   filter,
-  placeholder = "Enter number...",
+  placeholder = m.enter_number(),
   onUpdate,
 }: {
   filter: unknown
@@ -174,7 +175,7 @@ export function NumberRangeFilterContent({
     <div className="flex w-[250px] flex-col gap-3 p-3">
       <div className="flex flex-col gap-1">
         <Label size="xsmall" htmlFor="data-table-range-min">
-          Min
+          {m.min()}
         </Label>
         <Input
           id="data-table-range-min"
@@ -189,7 +190,7 @@ export function NumberRangeFilterContent({
       </div>
       <div className="flex flex-col gap-1">
         <Label size="xsmall" htmlFor="data-table-range-max">
-          Max
+          {m.max()}
         </Label>
         <Input
           id="data-table-range-max"

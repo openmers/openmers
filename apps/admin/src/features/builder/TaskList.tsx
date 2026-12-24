@@ -1,13 +1,14 @@
 import { Heading, StatusBadge, Text } from "@openmers/ui"
+import { m } from "../../paraglide/messages.js"
 
 type Task = { title: string; state: "todo" | "doing" | "done" | "skipped"; note?: string }
 type Call = { name: string; status: string; input: string }
 
 const STATE = {
-  todo: { label: "Waiting", color: "grey" },
-  doing: { label: "Working", color: "blue" },
-  done: { label: "Done", color: "green" },
-  skipped: { label: "Skipped", color: "orange" },
+  todo: { label: m.waiting(), color: "grey" },
+  doing: { label: m.working_2(), color: "blue" },
+  done: { label: m.done(), color: "green" },
+  skipped: { label: m.skipped(), color: "orange" },
 } as const
 
 const isTask = (value: unknown): value is Task =>
@@ -28,8 +29,8 @@ export function TaskList({ calls }: { calls: readonly Call[] }) {
   const tasks = lastTasks(calls)
   if (tasks.length === 0) return null
   return (
-    <section aria-label="Parts" className="flex flex-col gap-2 rounded-lg border bg-card p-3">
-      <Heading level="h3">Parts</Heading>
+    <section aria-label={m.parts()} className="flex flex-col gap-2 rounded-lg border bg-card p-3">
+      <Heading level="h3">{m.parts()}</Heading>
       <ol className="flex flex-col gap-2">
         {tasks.map(({ title, state, note }) => (
           <li key={title} className="flex flex-col gap-1">

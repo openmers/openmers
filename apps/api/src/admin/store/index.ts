@@ -1,5 +1,12 @@
-import { contract } from "@openmers/contract"
-import { getStoreLock, loadStoreBrand, updateStoreBrand, updateStoreLock } from "@openmers/core"
+import { contract, RpcError } from "@openmers/contract"
+import {
+  getStoreLock,
+  listShopTexts,
+  loadStoreBrand,
+  saveShopTexts,
+  updateStoreBrand,
+  updateStoreLock,
+} from "@openmers/core"
 import { Hono } from "hono"
 import { fromContract, guardOf } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
@@ -8,11 +15,25 @@ import { auditActorOf } from "../auditActor"
 
 const settingsGet = guardOf(contract.admin.store.settings.get)
 const settingsUpdate = fromContract(contract.admin.store.settings.update)
+const textsList = guardOf(contract.admin.store.texts.list)
+const textsSave = fromContract(contract.admin.store.texts.save)
 const lockGet = guardOf(contract.admin.store.lock.get)
 const lockUpdate = fromContract(contract.admin.store.lock.update)
 
-/** Store description, address, contact e-mail, logo and closing of the request channel (`/rpc/admin/store/*`). */
+/** Store description, address, contact e-mail, logo, closing and short texts of the request channel (`/rpc/admin/store/*`). */
 export const storeRoutes = new Hono<RpcEnv>()
+  .post("/texts/list", textsList, async (c) =>
+    c.json({ items: await listShopTexts(c.var.rpc.platform.db, c.var.rpc.ctx.channel.id) }, 200),
+  )
+  .post("/texts/save", purgeShell, textsSave.guard, textsSave.input, async (c) => {
+    const { platform, ctx, now } = c.var.rpc
+    const input = c.req.valid("json")
+    if (!ctx.channel.langs.includes(input.lang)) {
+      throw new RpcError("INVALID_INPUT", { message: "lang is not supported by this channel" })
+    }
+    const actor = auditActorOf(ctx.actor)
+    return c.json({ items: await saveShopTexts(platform, ctx.channel.id, input, now, actor) }, 200)
+  })
   .post("/lock/get", lockGet, async (c) =>
     c.json(await getStoreLock(c.var.rpc.platform.db, c.var.rpc.ctx.channel.id), 200),
   )

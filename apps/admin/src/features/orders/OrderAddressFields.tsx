@@ -1,17 +1,18 @@
 import { Input, Label } from "@openmers/ui"
+import { m } from "../../paraglide/messages.js"
 
 export const ADDRESS_FIELDS = [
-  { name: "firstName", label: "First name", required: false },
-  { name: "lastName", label: "Last name", required: false },
-  { name: "company", label: "Company name", required: false },
-  { name: "addressLine1", label: "Address", required: true },
-  { name: "addressLine2", label: "Address line 2", required: false },
-  { name: "city", label: "City", required: true },
-  { name: "district", label: "District", required: false },
-  { name: "region", label: "Region", required: false },
-  { name: "postalCode", label: "Postal code", required: false },
-  { name: "country", label: "Country (2 letters)", required: true },
-  { name: "phone", label: "Phone", required: false },
+  { name: "firstName", label: m.first_name(), required: false },
+  { name: "lastName", label: m.last_name(), required: false },
+  { name: "company", label: m.company_name(), required: false },
+  { name: "addressLine1", label: m.address(), required: true },
+  { name: "addressLine2", label: m.address_line_2(), required: false },
+  { name: "city", label: m.city(), required: true },
+  { name: "district", label: m.district(), required: false },
+  { name: "region", label: m.region(), required: false },
+  { name: "postalCode", label: m.postal_code(), required: false },
+  { name: "country", label: m.country_2_letters(), required: true },
+  { name: "phone", label: m.phone(), required: false },
 ] as const
 
 /** The typed address; empty fields come back `undefined`, so they clear what was there. */

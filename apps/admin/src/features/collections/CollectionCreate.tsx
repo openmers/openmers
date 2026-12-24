@@ -6,6 +6,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { CollectionForm, type ParentOption } from "./CollectionForm"
 import { CollectionRuleEditor } from "./CollectionRuleEditor"
 import {
@@ -36,7 +37,7 @@ export function CollectionCreate() {
     mutationFn: (input: Parameters<typeof rpc.admin.collections.create>[0]) =>
       rpc.admin.collections.create(input),
     onSuccess: (result) => {
-      toast.success("Collection created")
+      toast.success(m.collection_created())
       void navigate({ to: "/collections/$collectionId", params: { collectionId: result.publicId } })
     },
     onError: (error) => setErrors({ form: toApiError(error).message }),
@@ -67,12 +68,12 @@ export function CollectionCreate() {
           conditions={rule.conditions}
           canWrite={can("products:write")}
           onChange={setRule}
-          manualHint="Pick products by hand after creating the collection."
+          manualHint={m.pick_products_by_hand_after_creating_the_collection()}
         />
       }
       header={
         <Container>
-          <Heading level="h1">New collection</Heading>
+          <Heading level="h1">{m.new_collection()}</Heading>
         </Container>
       }
     />

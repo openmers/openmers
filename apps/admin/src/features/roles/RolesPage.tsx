@@ -16,29 +16,30 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import type { RoleListItem } from "./rolesForm"
 
 const column = createDataTableColumnHelper<RoleListItem>()
 const columns = [
-  column.accessor("name", { header: "Name", enableSorting: true }),
-  column.accessor("code", { header: "Code", enableSorting: true }),
+  column.accessor("name", { header: m.name(), enableSorting: true }),
+  column.accessor("code", { header: m.code(), enableSorting: true }),
   column.accessor("isSystem", {
-    header: "Type",
+    header: m.type(),
     cell: ({ row }) =>
       row.original.isSystem ? (
-        <Badge>System</Badge>
+        <Badge>{m.system()}</Badge>
       ) : (
         <Text size="small" className="text-muted-foreground">
-          Custom
+          {m.custom()}
         </Text>
       ),
   }),
   column.display({
     id: "permissions",
-    header: "Permissions",
-    cell: ({ row }) => (row.original.isSystem ? "All" : row.original.permissions.length),
+    header: m.permissions(),
+    cell: ({ row }) => (row.original.isSystem ? m.all() : row.original.permissions.length),
   }),
-  column.accessor("assignmentCount", { header: "Assignments", enableSorting: true }),
+  column.accessor("assignmentCount", { header: m.assignments(), enableSorting: true }),
 ]
 
 /** Every role; a store has few, so the list is not paginated. */
@@ -61,15 +62,15 @@ export function RolesPage() {
   return (
     <DataTable instance={instance}>
       <DataTableToolbar className="flex-wrap gap-2">
-        <Heading level="h2">Roles</Heading>
+        <Heading level="h2">{m.roles()}</Heading>
         {can("roles:write") ? (
           <Button
             size="small"
             variant="secondary"
-            className="ml-auto"
+            className="ms-auto"
             onClick={() => navigate({ to: "/settings/roles/new" })}
           >
-            New role
+            {m.new_role()}
           </Button>
         ) : null}
       </DataTableToolbar>
@@ -81,8 +82,8 @@ export function RolesPage() {
         <DataTableTable
           emptyState={{
             empty: {
-              heading: "No roles",
-              description: "Create a role to group permissions for your team.",
+              heading: m.no_roles(),
+              description: m.create_a_role_to_group_permissions_for_your(),
             },
           }}
         />

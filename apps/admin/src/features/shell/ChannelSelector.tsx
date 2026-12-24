@@ -5,6 +5,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { $channel } from "../../lib/channel"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 
 /** Picks the channel sent as `x-openmers-channel`; every cached query is refetched for the new channel. A shop with one channel has nothing to pick. */
 export function ChannelSelector() {
@@ -33,8 +34,8 @@ export function ChannelSelector() {
         size="small"
         disabled={channels.length === 0}
       >
-        <SelectTrigger aria-label="Channel" className="w-32 md:w-48">
-          <SelectValue placeholder="Default channel" />
+        <SelectTrigger aria-label={m.channel()} className="w-32 md:w-48">
+          <SelectValue placeholder={m.default_channel()} />
         </SelectTrigger>
         <SelectContent>
           {channels.map((item) => (
@@ -51,7 +52,7 @@ export function ChannelSelector() {
           title={error}
           className="text-destructive whitespace-nowrap"
         >
-          Channels unavailable
+          {m.channels_unavailable()}
         </Text>
       )}
     </div>

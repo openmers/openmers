@@ -24,6 +24,8 @@ export const adminUsers = sqliteTable(
     image: text("image"),
     twoFactorEnabled: integer("two_factor_enabled", { mode: "boolean" }).notNull().default(false),
     sessionVersion: integer("session_version").notNull().default(0),
+    /** Language of the panel and of the mails sent to this admin; `null` until chosen. */
+    lang: text("lang"),
     status: text("status", { enum: adminUserStatuses }).notNull(),
     createdAt: baCreatedAt(),
     updatedAt: baUpdatedAt(),

@@ -1,6 +1,6 @@
 import { Badge } from "@openmers/ui"
 import type { ComponentProps } from "react"
-import { orderPaymentLabel, statusLabel } from "../lib/statusLabel"
+import { orderPaymentState, statusLabel } from "../lib/statusLabel"
 
 type Look = Pick<ComponentProps<typeof Badge>, "color" | "progress">
 
@@ -10,9 +10,9 @@ const UNDONE: Look = { progress: "none" }
 const WAITING: Look = { color: "orange", progress: "none" }
 
 const PAYMENT: Record<string, Look> = {
-  Awaiting: WAITING,
-  Overdue: { color: "red", progress: "none" },
-  "Not paid": UNDONE,
+  awaiting: WAITING,
+  overdue: { color: "red", progress: "none" },
+  not_paid: UNDONE,
   authorized: { color: "yellow", progress: "partial" },
   paid: DONE,
   settled: DONE,
@@ -35,9 +35,9 @@ const FULFILLMENT: Record<string, Look> = {
   cancelled: UNDONE,
 }
 
-export function PaymentBadge({ order }: { order: Parameters<typeof orderPaymentLabel>[0] }) {
-  const label = orderPaymentLabel(order)
-  return <Badge {...(PAYMENT[label] ?? PAYMENT[order.paymentStatus])}>{label}</Badge>
+export function PaymentBadge({ order }: { order: Parameters<typeof orderPaymentState>[0] }) {
+  const state = orderPaymentState(order)
+  return <Badge {...PAYMENT[state]}>{statusLabel(state)}</Badge>
 }
 
 /** An order's shipping status or one parcel's state; `label` replaces the usual wording. */

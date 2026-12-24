@@ -13,6 +13,7 @@ import {
 import type { FormEvent, ReactNode } from "react"
 import { LanguageLabel } from "../../components/LanguageLabel"
 import { firstLanguage, useShopLanguages } from "../../lib/languages"
+import { m } from "../../paraglide/messages.js"
 import type { TagErrors, TagFormValues, TagTranslationValues } from "./tagsForm"
 
 /** Controlled tag fields; the caller validates against the mirrored contract rules. */
@@ -67,7 +68,7 @@ export function TagForm({
             {values.translations.map((item, index) => (
               <TabsContent key={item.lang} value={item.lang} className="flex flex-col gap-2">
                 <div className="flex flex-col gap-1">
-                  <Label htmlFor={`name-${item.lang}`}>Name</Label>
+                  <Label htmlFor={`name-${item.lang}`}>{m.name()}</Label>
                   <Input
                     id={`name-${item.lang}`}
                     value={item.name}
@@ -77,16 +78,14 @@ export function TagForm({
                   />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <Label htmlFor={`slug-${item.lang}`}>Slug</Label>
+                  <Label htmlFor={`slug-${item.lang}`}>{m.slug()}</Label>
                   <Input
                     id={`slug-${item.lang}`}
                     value={item.slug}
                     maxLength={200}
                     onChange={(event) => rename(index, { slug: event.target.value })}
                   />
-                  <Hint>
-                    Leave empty to generate from the name; an unchanged stored slug is kept.
-                  </Hint>
+                  <Hint>{m.leave_empty_to_generate_from_the_name_an()}</Hint>
                 </div>
               </TabsContent>
             ))}
@@ -97,7 +96,7 @@ export function TagForm({
           {children}
           {canSave ? (
             <Button type="submit" isLoading={pending}>
-              {mode === "create" ? "Create" : "Save"}
+              {mode === "create" ? m.create() : m.save()}
             </Button>
           ) : null}
         </div>

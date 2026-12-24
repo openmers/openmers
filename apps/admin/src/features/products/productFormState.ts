@@ -6,6 +6,7 @@ import {
 } from "@openmers/contract"
 import { dateInput, dateMs } from "../../lib/dateInput"
 import { filledTranslations, mergeLangs } from "../../lib/languages"
+import { m } from "../../paraglide/messages.js"
 import { type FieldValues, sameValues } from "../customFields/fieldTypes"
 import { type FacetValueRef, sameFacetValues } from "../facets/facetsForm"
 import {
@@ -22,9 +23,9 @@ export type UpdateInput = Parameters<Client["admin"]["products"]["update"]>[0]
 export type ProductStatus = ProductDetail["status"]
 
 export const statusLabel: Record<ProductStatus, string> = {
-  draft: "Draft",
-  active: "Active",
-  archived: "Archived",
+  draft: m.draft(),
+  active: m.active(),
+  archived: m.archived(),
 }
 export const statusColor = { draft: "grey", active: "green", archived: "orange" } as const
 

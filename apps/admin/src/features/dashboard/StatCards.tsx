@@ -1,5 +1,6 @@
 import { Money, Text } from "@openmers/ui"
 import type { ReactNode } from "react"
+import { m } from "../../paraglide/messages.js"
 import { averageOrderValue, changeLabel, percentChange, refundRate } from "./reportMath"
 
 type Totals = { orderCount: number; gross: number; refundedAmount: number }
@@ -24,7 +25,7 @@ function StatCard({
       </Text>
       {labelText ? (
         <Text size="small" className="text-muted-foreground">
-          {labelText} vs previous
+          {m.vs_previous({ labelText })}
         </Text>
       ) : null}
     </div>
@@ -49,17 +50,17 @@ export function StatCards({
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <StatCard
-        label="Revenue"
+        label={m.revenue()}
         value={<Money amount={current.gross} currency={currency} />}
         change={percentChange(current.gross, previous.gross)}
       />
       <StatCard
-        label="Orders"
+        label={m.orders()}
         value={current.orderCount}
         change={percentChange(current.orderCount, previous.orderCount)}
       />
       <StatCard
-        label="Average basket"
+        label={m.average_basket()}
         value={
           currentAverage === null ? "—" : <Money amount={currentAverage} currency={currency} />
         }
@@ -70,7 +71,7 @@ export function StatCards({
         }
       />
       <StatCard
-        label="Refund rate"
+        label={m.refund_rate()}
         value={`${currentRate.toFixed(1)}%`}
         change={percentChange(currentRate, previousRate)}
       />

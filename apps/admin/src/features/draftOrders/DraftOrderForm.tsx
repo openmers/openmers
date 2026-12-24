@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import { OrderAddressFields, readOrderAddress } from "../orders/OrderAddressFields"
 import { OrderCustomerPicker } from "../orders/OrderCustomerPicker"
 import { DraftLines } from "./DraftLines"
@@ -46,7 +47,7 @@ export function DraftOrderForm({
       {error ? <Alert variant="error">{error}</Alert> : null}
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="flex flex-col gap-1">
-          <Label htmlFor="draft-customer">Customer</Label>
+          <Label htmlFor="draft-customer">{m.customer()}</Label>
           <OrderCustomerPicker
             id="draft-customer"
             value={values.customer}
@@ -55,34 +56,34 @@ export function DraftOrderForm({
           />
         </div>
         <div className="flex flex-col gap-1">
-          <Label htmlFor="draft-email">E-mail for the payment link</Label>
+          <Label htmlFor="draft-email">{m.e_mail_for_the_payment_link()}</Label>
           <Input
             id="draft-email"
             type="email"
             maxLength={254}
-            placeholder={values.customer ? "The customer's address" : ""}
+            placeholder={values.customer ? m.the_customers_address() : ""}
             value={values.email}
             onChange={(event) => change({ email: event.target.value })}
           />
         </div>
       </div>
-      <Heading level="h3">Items</Heading>
+      <Heading level="h3">{m.items()}</Heading>
       <DraftLines
         lines={values.lines}
         currency={currency}
         onChange={(lines) => change({ lines })}
       />
-      <Heading level="h3">Discount and delivery</Heading>
+      <Heading level="h3">{m.discount_and_delivery()}</Heading>
       <DraftTerms
         values={values}
         currency={currency}
         methods={options.shippingMethods}
         onChange={change}
       />
-      <Heading level="h3">Delivery address (optional)</Heading>
+      <Heading level="h3">{m.delivery_address_optional()}</Heading>
       <OrderAddressFields idPrefix="draft" disabled={saving} defaults={address ?? {}} anyCountry />
       <div className="flex flex-col gap-1">
-        <Label htmlFor="draft-note">Note for the shop</Label>
+        <Label htmlFor="draft-note">{m.note_for_the_shop()}</Label>
         <Textarea
           id="draft-note"
           maxLength={5000}
@@ -92,7 +93,7 @@ export function DraftOrderForm({
       </div>
       <div>
         <Button type="submit" isLoading={saving} disabled={!input || !options}>
-          Save draft
+          {m.save_draft()}
         </Button>
       </div>
     </form>

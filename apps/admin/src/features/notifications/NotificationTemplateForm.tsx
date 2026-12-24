@@ -21,12 +21,14 @@ import { LanguageLabel } from "../../components/LanguageLabel"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import {
   NOTIFICATION_LABELS,
   type NotificationLang,
   type NotificationType,
   type TemplateDraft,
 } from "./notificationTypes"
+import { TemplatePreview } from "./TemplatePreview"
 import { TestSendResult } from "./TestSendResult"
 
 /** Language tabs, editable subject/HTML, variables, sandboxed preview, save/reset/test-send. */
@@ -66,7 +68,7 @@ export function NotificationTemplateForm({
     onSuccess: (_result, value) => {
       setDrafts((previous) => ({ ...previous, [value]: undefined }))
       invalidate(value)
-      toast.success("Template saved")
+      toast.success(m.template_saved())
     },
     onError: (error) => toast.error(toApiError(error).message),
   })
@@ -77,7 +79,7 @@ export function NotificationTemplateForm({
     onSuccess: (_result, value) => {
       setDrafts((previous) => ({ ...previous, [value]: undefined }))
       invalidate(value)
-      toast.success("Template reset to default")
+      toast.success(m.template_reset_to_default())
     },
     onError: (error) => toast.error(toApiError(error).message),
   })
@@ -94,9 +96,12 @@ export function NotificationTemplateForm({
 
   async function confirmReset() {
     const confirmed = await prompt({
-      title: "Reset template",
-      description: `Reset the ${lang.toUpperCase()} template for ${NOTIFICATION_LABELS[type]} to its built-in default?`,
-      confirmText: "Reset",
+      title: m.reset_template(),
+      description: m.reset_the_template_for_to_its_built_in({
+        lang: lang.toUpperCase(),
+        label: NOTIFICATION_LABELS[type],
+      }),
+      confirmText: m.reset(),
     })
     if (confirmed) reset.mutate(lang)
   }
@@ -105,9 +110,9 @@ export function NotificationTemplateForm({
     const confirmed =
       !Object.values(drafts).some(Boolean) ||
       (await prompt({
-        title: "Discard changes",
-        description: "This template has unsaved changes.",
-        confirmText: "Discard",
+        title: m.discard_changes(),
+        description: m.this_template_has_unsaved_changes(),
+        confirmText: m.discard(),
       }))
     if (confirmed) onBack()
   }
@@ -123,20 +128,20 @@ export function NotificationTemplateForm({
   return (
     <form className="flex max-w-2xl flex-col gap-3" onSubmit={submit} noValidate>
       <div className="flex items-center gap-2">
-        <Heading level="h3">Edit {NOTIFICATION_LABELS[type]}</Heading>
+        <Heading level="h3">{m.edit_4({ label: NOTIFICATION_LABELS[type] })}</Heading>
         <Button
           type="button"
           size="small"
           variant="secondary"
-          className="ml-auto"
+          className="ms-auto"
           onClick={() => void back()}
         >
-          Back
+          {m.back()}
         </Button>
       </div>
 
       <Tabs value={lang} onValueChange={(value) => setLang(value as NotificationLang)}>
-        <TabsList aria-label="Template language">
+        <TabsList aria-label={m.template_language()}>
           {LOCALES.map((value) => (
             <TabsTrigger key={value} value={value}>
               <LanguageLabel code={value} />
@@ -146,7 +151,9 @@ export function NotificationTemplateForm({
         {LOCALES.map((value) => (
           <TabsContent key={value} value={value} className="flex flex-col gap-3">
             <div className="flex flex-col gap-1">
-              <Label htmlFor={`subject-${value}`}>Subject ({value.toUpperCase()})</Label>
+              <Label htmlFor={`subject-${value}`}>
+                {m.subject_2({ value: value.toUpperCase() })}
+              </Label>
               <Input
                 id={`subject-${value}`}
                 maxLength={100_000}
@@ -157,7 +164,7 @@ export function NotificationTemplateForm({
               />
             </div>
             <div className="flex flex-col gap-1">
-              <Label htmlFor={`html-${value}`}>HTML ({value.toUpperCase()})</Label>
+              <Label htmlFor={`html-${value}`}>{m.html({ value: value.toUpperCase() })}</Label>
               <Textarea
                 id={`html-${value}`}
                 maxLength={100_000}
@@ -173,7 +180,7 @@ export function NotificationTemplateForm({
 
       <div className="flex flex-col gap-1">
         <Text size="small" weight="plus">
-          Available variables
+          {m.available_variables()}
         </Text>
         <Text size="small" className="font-mono">
           {variables[lang].map((name) => `{{${name}}}`).join(" ")}
@@ -188,12 +195,12 @@ export function NotificationTemplateForm({
           isLoading={preview.isPending}
           onClick={() => preview.mutate(lang)}
         >
-          Preview
+          {m.preview()}
         </Button>
         {canWrite ? (
           <>
             <Button type="submit" size="small" isLoading={save.isPending}>
-              Save
+              {m.save()}
             </Button>
             <Button
               type="button"
@@ -202,7 +209,7 @@ export function NotificationTemplateForm({
               isLoading={reset.isPending}
               onClick={() => void confirmReset()}
             >
-              Reset to default
+              {m.reset_to_default()}
             </Button>
             <Button
               type="button"
@@ -211,11 +218,11 @@ export function NotificationTemplateForm({
               isLoading={testSend.isPending}
               onClick={() => testSend.mutate(lang)}
             >
-              Send test to me
+              {m.send_test_to_me()}
             </Button>
           </>
         ) : (
-          <Hint>You have read-only access to notification templates.</Hint>
+          <Hint>{m.you_have_read_only_access_to_notification_templates()}</Hint>
         )}
       </div>
 
@@ -229,19 +236,7 @@ export function NotificationTemplateForm({
       )}
       {testData ? <TestSendResult status={testData.status} error={testData.error} /> : null}
 
-      {previewData ? (
-        <div className="flex flex-col gap-2">
-          <Text size="small" weight="plus">
-            Preview subject: {previewData.subject}
-          </Text>
-          <iframe
-            title="Template preview"
-            sandbox=""
-            srcDoc={previewData.html}
-            className="min-h-64 w-full rounded-lg border bg-background"
-          />
-        </div>
-      ) : null}
+      {previewData ? <TemplatePreview {...previewData} /> : null}
     </form>
   )
 }

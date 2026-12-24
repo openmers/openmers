@@ -17,31 +17,32 @@ import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
 import { useCursorPages } from "../../lib/useCursorPages"
+import { m } from "../../paraglide/messages.js"
 import { type DraftOrderRow, statusLabels } from "./draftOrderForm"
 
 const PAGE_SIZE = 20
 const column = createDataTableColumnHelper<DraftOrderRow>()
 const columns = [
-  column.accessor("number", { header: "Draft" }),
+  column.accessor("number", { header: m.draft() }),
   column.display({
     id: "customer",
-    header: "Customer",
+    header: m.customer(),
     cell: ({ row }) => row.original.customer?.name ?? row.original.email ?? "—",
   }),
   column.accessor("status", {
-    header: "Status",
+    header: m.status(),
     cell: ({ row }) =>
       row.original.order
-        ? `Ordered · ${row.original.order.number}`
+        ? m.ordered_2({ number: row.original.order.number })
         : statusLabels[row.original.status],
   }),
-  column.accessor("units", { header: "Items" }),
+  column.accessor("units", { header: m.items() }),
   column.accessor("updatedAt", {
-    header: "Changed",
+    header: m.changed(),
     cell: ({ row }) => formatDate(row.original.updatedAt),
   }),
 ]
-const ABOUT = "Orders you prepare for a customer, with your own prices. They pay by link."
+const ABOUT = m.orders_you_prepare_for_a_customer_with_your()
 
 /** Orders the shop prepares: agreed prices, free items and a payment link. */
 export function DraftOrdersPage() {
@@ -69,7 +70,7 @@ export function DraftOrdersPage() {
     <DataTable instance={instance}>
       <DataTableToolbar className="flex-wrap justify-between gap-2">
         <div className="flex flex-col gap-1">
-          <Heading level="h2">Draft orders</Heading>
+          <Heading level="h2">{m.draft_orders_2()}</Heading>
           <Text size="small" className="text-muted-foreground">
             {ABOUT}
           </Text>
@@ -80,7 +81,7 @@ export function DraftOrdersPage() {
             variant="secondary"
             onClick={() => navigate({ to: "/orders/drafts/new" })}
           >
-            New draft order
+            {m.new_draft_order()}
           </Button>
         ) : null}
       </DataTableToolbar>
@@ -90,7 +91,7 @@ export function DraftOrdersPage() {
         </Alert>
       ) : (
         <DataTableTable
-          emptyState={{ empty: { heading: "No draft orders yet", description: ABOUT } }}
+          emptyState={{ empty: { heading: m.no_draft_orders_yet(), description: ABOUT } }}
         />
       )}
       <DataTablePagination />

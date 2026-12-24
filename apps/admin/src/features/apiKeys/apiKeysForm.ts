@@ -1,4 +1,5 @@
 import type { ContractClient, contract } from "@openmers/contract"
+import { m } from "../../paraglide/messages.js"
 
 type Client = ContractClient<typeof contract>
 export type ApiKeyListItem = Awaited<ReturnType<Client["admin"]["apiKeys"]["list"]>>[number]
@@ -38,8 +39,8 @@ export function isExpired(key: ApiKeyListItem, now = Date.now()): boolean {
 }
 
 export function keyStatusLabel(key: ApiKeyListItem, now = Date.now()): string {
-  if (isRevoked(key)) return "Revoked"
-  return isExpired(key, now) ? "Expired" : "Active"
+  if (isRevoked(key)) return m.revoked()
+  return isExpired(key, now) ? m.expired() : m.active()
 }
 
 export function keyStatusColor(key: ApiKeyListItem, now = Date.now()): "green" | "red" | "grey" {
@@ -56,7 +57,7 @@ export function channelsLabel(
   channelIds: string[] | null,
   channels: ChannelOption[] | undefined,
 ): string {
-  if (!channelIds || channelIds.length === 0) return "All channels"
+  if (!channelIds || channelIds.length === 0) return m.all_channels()
   return channelIds
     .map((id) => channels?.find((channel) => channel.id === id)?.code ?? id)
     .join(", ")
@@ -72,11 +73,11 @@ export function buildCreate(
 } {
   const errors: CreateErrors = {}
   const name = values.name.trim()
-  if (name.length === 0) errors.name = "Name is required."
-  else if (name.length > 100) errors.name = "Use at most 100 characters."
-  if (values.permissions.length === 0) errors.permissions = "Select at least one permission."
+  if (name.length === 0) errors.name = m.name_is_required()
+  else if (name.length > 100) errors.name = m.use_at_most_100_characters()
+  if (values.permissions.length === 0) errors.permissions = m.select_at_least_one_permission()
   const expiresAt = values.expiresOn ? expiryOf(values.expiresOn) : undefined
-  if (expiresAt !== undefined && !(expiresAt > now)) errors.expiresOn = "Pick a future date."
+  if (expiresAt !== undefined && !(expiresAt > now)) errors.expiresOn = m.pick_a_future_date()
   if (Object.keys(errors).length > 0) return { errors }
   return {
     errors,

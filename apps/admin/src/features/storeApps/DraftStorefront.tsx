@@ -1,4 +1,5 @@
 import { Container, Heading, Text } from "@openmers/ui"
+import { m } from "../../paraglide/messages.js"
 import { AppPageView } from "./AppPageView"
 import type { DraftReview } from "./types"
 
@@ -11,16 +12,20 @@ export function DraftStorefront({ review, works }: { review: DraftReview; works:
       view: `page:${path}`,
       title: `${title} — /apps/${review.app.key}${path ? `/${path}` : ""}`,
     })),
-    ...(storefront.product ? [{ view: "product", title: "On every product page" }] : []),
+    ...(storefront.product ? [{ view: "product", title: m.on_every_product_page() }] : []),
   ]
   return (
     <Container className="flex flex-col gap-3">
-      <Heading level="h2">In the shop</Heading>
+      <Heading level="h2">{m.in_the_shop()}</Heading>
       <Text size="small">
-        {storefront.functions.length > 0
-          ? `Anyone who visits the shop can run: ${storefront.functions.join(", ")}. What these answer is public. They learn which signed-in customer asks.`
-          : "Visitors see it but cannot run anything of it."}{" "}
-        It never sees the cart, the checkout or a visitor's cookies.
+        {m.it_never_sees_the_cart_the_checkout_or({
+          detail:
+            storefront.functions.length > 0
+              ? m.anyone_who_visits_the_shop_can_run_what({
+                  functions: storefront.functions.join(", "),
+                })
+              : m.visitors_see_it_but_cannot_run_anything_of(),
+        })}
       </Text>
       {views.map(({ view, title }) => (
         <div key={view} className={works ? "flex h-96 flex-col gap-2" : undefined}>

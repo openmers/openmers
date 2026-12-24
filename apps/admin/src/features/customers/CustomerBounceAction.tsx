@@ -17,6 +17,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 
 /**
  * Shows a hard-bounced address and offers to clear the mark. Clearing only lets delivery try the
@@ -37,7 +38,7 @@ export function CustomerBounceAction({
   const mutation = useMutation({
     mutationFn: () => rpc.admin.customers.clearBounce({ id }),
     onSuccess: () => {
-      toast.success("Bounce mark cleared")
+      toast.success(m.bounce_mark_cleared())
       void queryClient.invalidateQueries({
         queryKey: rpc.admin.customers.get.key({ input: { id } }),
       })
@@ -51,7 +52,7 @@ export function CustomerBounceAction({
 
   return (
     <>
-      <Badge color="orange">Mail bounced</Badge>
+      <Badge color="orange">{m.mail_bounced()}</Badge>
       {can("customers:write") ? (
         <Button
           type="button"
@@ -62,18 +63,17 @@ export function CustomerBounceAction({
             setOpen(true)
           }}
         >
-          Clear bounce mark
+          {m.clear_bounce_mark()}
         </Button>
       ) : null}
       <FocusModal open={open} onOpenChange={setOpen}>
         <FocusModalContent>
           <FocusModalHeader>
-            <FocusModalTitle>Clear bounce mark</FocusModalTitle>
+            <FocusModalTitle>{m.clear_bounce_mark()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody>
             <FocusModalDescription>
-              Delivery will try this address again. A previous bounce opt-out stays in the consent
-              log, so this does not re-grant marketing consent.
+              {m.delivery_will_try_this_address_again_a_previous()}
             </FocusModalDescription>
             {error ? (
               <Alert variant="error" className="mt-3">
@@ -84,7 +84,7 @@ export function CustomerBounceAction({
           <FocusModalFooter>
             <FocusModalClose asChild>
               <Button type="button" variant="secondary" disabled={mutation.isPending}>
-                Cancel
+                {m.cancel()}
               </Button>
             </FocusModalClose>
             <Button
@@ -93,7 +93,7 @@ export function CustomerBounceAction({
               isLoading={mutation.isPending}
               onClick={() => mutation.mutate()}
             >
-              Clear bounce
+              {m.clear_bounce()}
             </Button>
           </FocusModalFooter>
         </FocusModalContent>

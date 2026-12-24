@@ -23,7 +23,7 @@ import type {
 const SELECT_WIDTH = "w-9 min-w-9 max-w-9"
 const ACTION_WIDTH = "w-11 min-w-11 max-w-11"
 const STICKY_EDGE =
-  "after:absolute after:inset-y-0 after:right-0 after:h-full after:w-px after:bg-transparent after:content-['']"
+  "after:absolute after:inset-y-0 after:end-0 after:h-full after:w-px after:bg-transparent after:content-['']"
 
 export function DataTableTable({ emptyState }: { emptyState?: DataTableEmptyStateProps }) {
   const instance = useDataTableContext()
@@ -109,8 +109,8 @@ function stickyClasses(id: string, { index, hasSelect, showStickyBorder }: CellL
     [ACTION_WIDTH]: id === "action",
     [STICKY_EDGE]: isFirstColumn,
     "after:bg-divider": showStickyBorder && isFirstColumn,
-    "left-0": isSelect || (isFirstColumn && !hasSelect),
-    "left-9": isFirstColumn && hasSelect,
+    "start-0": isSelect || (isFirstColumn && !hasSelect),
+    "start-9": isFirstColumn && hasSelect,
     sticky: isFirstColumn || isSelect,
   }
 }

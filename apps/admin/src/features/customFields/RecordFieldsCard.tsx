@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import { CustomFieldsEditor, useFields } from "./CustomFieldsEditor"
 import { type FieldValues, type RecordEntity, sameValues } from "./fieldTypes"
 
@@ -38,7 +39,7 @@ function Form({ entity, id, canWrite, saved }: Props & { saved: FieldValues }) {
     onSuccess: (result) => {
       setBase(result.values)
       setValues(result.values)
-      toast.success("Custom fields saved")
+      toast.success(m.custom_fields_saved())
       void queryClient.invalidateQueries({
         queryKey: rpc.admin.recordFields.get.key({ input: { entity, id } }),
       })
@@ -61,7 +62,7 @@ function Form({ entity, id, canWrite, saved }: Props & { saved: FieldValues }) {
           isLoading={save.isPending}
           onClick={() => save.mutate()}
         >
-          Save custom fields
+          {m.save_custom_fields()}
         </Button>
       ) : null}
     </>

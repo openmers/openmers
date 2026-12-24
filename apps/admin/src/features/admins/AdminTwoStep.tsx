@@ -2,6 +2,7 @@ import { Alert, Button, Container, Heading, Text, toast } from "@openmers/ui"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import type { AdminDetail } from "./adminsForm"
 
 /** Whether a teammate signs in with a second step, and the way back in when their phone is lost. */
@@ -10,18 +11,18 @@ export function AdminTwoStep({ admin, canReset }: { admin: AdminDetail; canReset
   const reset = useMutation({
     mutationFn: () => rpc.admin.admins.resetTwoFactor({ adminId: admin.publicId }),
     onSuccess: () => {
-      toast.success("Two-step sign-in turned off")
+      toast.success(m.two_step_sign_in_turned_off())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.admins.key() })
     },
   })
   return (
     <Container className="flex flex-col gap-3">
-      <Heading level="h3">Two-step sign-in</Heading>
+      <Heading level="h3">{m.two_step_sign_in()}</Heading>
       {reset.error ? <Alert variant="error">{toApiError(reset.error).message}</Alert> : null}
       <Text size="small" className="text-muted-foreground">
         {admin.twoFactor
-          ? "On. If they lost their phone and recovery codes, turn it off so they can sign in with their password and set it up again. They are signed out."
-          : "Off. They can turn it on from their own user menu."}
+          ? m.on_if_they_lost_their_phone_and_recovery()
+          : m.off_they_can_turn_it_on_from_their()}
       </Text>
       {admin.twoFactor && canReset ? (
         <Button
@@ -32,7 +33,7 @@ export function AdminTwoStep({ admin, canReset }: { admin: AdminDetail; canReset
           isLoading={reset.isPending}
           onClick={() => reset.mutate()}
         >
-          Turn off for them
+          {m.turn_off_for_them()}
         </Button>
       ) : null}
     </Container>

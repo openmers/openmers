@@ -5,6 +5,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { FieldDefinitionsSection } from "../customFields/FieldDefinitionsSection"
 import { PageContainer } from "../shell/PageContainer"
 import { usePageTitle } from "../shell/usePageTitle"
@@ -22,7 +23,7 @@ export function ContentTypePage({ id }: { id: string }) {
   usePageTitle(type?.name ?? null)
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
   if (!query.data) return <Skeleton className="h-48 w-full" />
-  if (!type) return <Alert variant="error">The content type was not found.</Alert>
+  if (!type) return <Alert variant="error">{m.the_content_type_was_not_found()}</Alert>
   return (
     <PageContainer>
       <Container className="flex flex-wrap items-center justify-between gap-3">
@@ -30,11 +31,11 @@ export function ContentTypePage({ id }: { id: string }) {
         {canWrite ? (
           <div className="flex items-center gap-2">
             <Button size="small" variant="secondary" onClick={() => setRenaming(true)}>
-              Rename
+              {m.rename()}
             </Button>
             <DeleteContent
               name={type.name}
-              note="Its fields are deleted too. A type that still has entries, or that a custom field points at, stays."
+              note={m.its_fields_are_deleted_too_a_type_that()}
               remove={() => rpc.admin.contentTypes.delete({ id: type.id })}
               onDone={() => void navigate({ to: "/content" })}
             />
@@ -45,9 +46,9 @@ export function ContentTypePage({ id }: { id: string }) {
       <ContentEntriesTable type={type} canWrite={canWrite} />
       <Container className="flex flex-col gap-3">
         <div className="flex flex-col gap-1">
-          <Heading level="h2">Fields</Heading>
+          <Heading level="h2">{m.fields()}</Heading>
           <Text size="small" className="text-muted-foreground">
-            What every entry of this type is made of.
+            {m.what_every_entry_of_this_type_is_made()}
           </Text>
         </div>
         <FieldDefinitionsSection entity={type.id} />

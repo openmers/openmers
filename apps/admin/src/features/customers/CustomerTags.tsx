@@ -4,6 +4,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 
 /** Customer tags: chips with remove, plus an add field. Writes only with `customers:write`. */
 export function CustomerTags({
@@ -41,11 +42,11 @@ export function CustomerTags({
 
   return (
     <Container className="flex flex-col gap-2">
-      <Heading level="h3">Tags</Heading>
+      <Heading level="h3">{m.tags()}</Heading>
       <div className="flex flex-wrap items-center gap-2">
         {tags.length === 0 ? (
           <Text size="small" className="text-muted-foreground">
-            No tags yet.
+            {m.no_tags_yet()}
           </Text>
         ) : null}
         {tags.map((tag) => (
@@ -56,11 +57,11 @@ export function CustomerTags({
                 type="button"
                 size="small"
                 variant="secondary"
-                aria-label={`Remove tag ${tag}`}
+                aria-label={m.remove_tag_2({ tag })}
                 disabled={remove.isPending}
                 onClick={() => remove.mutate(tag)}
               >
-                Remove
+                {m.remove_2()}
               </Button>
             ) : null}
           </div>
@@ -69,9 +70,9 @@ export function CustomerTags({
       {canWrite ? (
         <div className="flex items-end gap-2">
           <Input
-            aria-label="New tag"
+            aria-label={m.new_tag()}
             maxLength={40}
-            placeholder="e.g. vip"
+            placeholder={m.e_g_vip()}
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
           />
@@ -81,7 +82,7 @@ export function CustomerTags({
             disabled={add.isPending || draft.trim().length === 0}
             onClick={() => add.mutate()}
           >
-            Add tag
+            {m.add_tag()}
           </Button>
         </div>
       ) : null}

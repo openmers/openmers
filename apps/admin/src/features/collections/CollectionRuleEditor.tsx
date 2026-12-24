@@ -9,6 +9,7 @@ import {
   SelectValue,
   Text,
 } from "@openmers/ui"
+import { m } from "../../paraglide/messages.js"
 import type { FacetValueRef } from "../facets/facetsForm"
 import { FacetValuesField } from "../products/FacetValuesField"
 import { useFacetValueOptions } from "../products/facetValueOptions"
@@ -16,9 +17,9 @@ import type { CollectionRuleMode, CollectionRuleSelection, RuleCondition } from 
 import { RuleConditions } from "./RuleConditions"
 
 const MODES: { value: CollectionRuleMode; label: string }[] = [
-  { value: "manual", label: "Manual: pick products by hand" },
-  { value: "all", label: "Automatic (rule-based): products that fit everything below" },
-  { value: "any", label: "Automatic (rule-based): products that fit anything below" },
+  { value: "manual", label: m.manual_pick_products_by_hand() },
+  { value: "all", label: m.automatic_rule_based_products_that_fit_everything_below() },
+  { value: "any", label: m.automatic_rule_based_products_that_fit_anything_below() },
 ]
 
 /** Controlled membership editor shared by the create form and the edit screen. */
@@ -30,8 +31,8 @@ export function CollectionRuleEditor({
   onChange,
   onSave,
   pending = false,
-  saveLabel = "Save membership",
-  manualHint = "Turning a rule collection manual keeps its current products.",
+  saveLabel = m.save_membership(),
+  manualHint = m.turning_a_rule_collection_manual_keeps_its_current(),
 }: {
   mode: CollectionRuleMode
   values: FacetValueRef[]
@@ -51,7 +52,7 @@ export function CollectionRuleEditor({
 
   return (
     <div className="flex flex-col gap-3">
-      <Heading level="h2">Membership</Heading>
+      <Heading level="h2">{m.membership()}</Heading>
       <Select
         value={mode}
         disabled={!canWrite}
@@ -59,7 +60,7 @@ export function CollectionRuleEditor({
           onChange({ mode: value as CollectionRuleMode, values, conditions })
         }
       >
-        <SelectTrigger aria-label="Membership" className="w-full max-w-md">
+        <SelectTrigger aria-label={m.membership()} className="w-full max-w-md">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -83,14 +84,14 @@ export function CollectionRuleEditor({
             groups={options.groups}
             value={values}
             disabled={!canWrite}
-            hint="A variant matches with its own and its product's values."
+            hint={m.a_variant_matches_with_its_own_and_its()}
             onChange={(next) => onChange({ mode, values: next, conditions })}
           />
         </>
       )}
       {invalid ? (
         <Text size="small" className="text-muted-foreground">
-          Add a condition with a value or select a facet value.
+          {m.add_a_condition_with_a_value_or_select()}
         </Text>
       ) : null}
       {canWrite && onSave ? (

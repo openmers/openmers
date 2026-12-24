@@ -1,23 +1,24 @@
 import { Badge, Container, cn, Heading, Text } from "@openmers/ui"
+import { m } from "../../paraglide/messages.js"
 import { changedLines } from "./changedLines"
 import type { DraftReview } from "./types"
 
 type Change = DraftReview["changes"][number]
 
 const kind = ({ before, after }: Change) => {
-  if (before === null) return { label: "New", color: "green" } as const
+  if (before === null) return { label: m.new(), color: "green" } as const
   return after === null
-    ? ({ label: "Removed", color: "red" } as const)
-    : ({ label: "Changed", color: "orange" } as const)
+    ? ({ label: m.removed(), color: "red" } as const)
+    : ({ label: m.changed(), color: "orange" } as const)
 }
 
 /** Every file that would differ from the live version, with its changed lines. */
 export function DraftChanges({ changes }: { changes: DraftReview["changes"] }) {
   return (
     <Container className="flex flex-col gap-3">
-      <Heading level="h2">Files</Heading>
+      <Heading level="h2">{m.files()}</Heading>
       {changes.length === 0 ? (
-        <Text size="small">Nothing differs from the live version.</Text>
+        <Text size="small">{m.nothing_differs_from_the_live_version()}</Text>
       ) : null}
       {changes.map((change) => {
         const { label, color } = kind(change)

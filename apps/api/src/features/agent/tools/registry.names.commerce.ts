@@ -193,6 +193,8 @@ export const COMMERCE_TOOL_NAMES = [
   "store_lock_update",
   "store_settings_get",
   "store_settings_update",
+  "store_texts_list",
+  "store_texts_save",
   "storeApps_check",
   "storeApps_drafts_create",
   "storeApps_drafts_files_get",

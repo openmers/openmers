@@ -18,6 +18,7 @@ import { useEffect, useState } from "react"
 import { rpc } from "../../lib/api"
 import { formatMoney } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { AddLinePicker } from "./AddLinePicker"
 import {
   type AmendEdit,
@@ -104,7 +105,7 @@ export function EditItemsPanel({ order }: { order: EditableOrder }) {
         expectedVersion: input.version,
       }),
     onSuccess: () => {
-      toast.success("Order updated")
+      toast.success(m.order_updated())
       setOpen(false)
       invalidate()
     },
@@ -137,17 +138,16 @@ export function EditItemsPanel({ order }: { order: EditableOrder }) {
   return (
     <>
       <Button type="button" size="small" variant="secondary" onClick={() => setOpen(true)}>
-        Edit items
+        {m.edit_items()}
       </Button>
       <FocusModal open={open} onOpenChange={setOpen}>
         <FocusModalContent>
           <FocusModalHeader>
-            <FocusModalTitle>Edit items</FocusModalTitle>
+            <FocusModalTitle>{m.edit_items()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody className="flex flex-col gap-3">
             <FocusModalDescription>
-              Change quantities or remove unshipped lines. Preview first; applying uses the
-              previewed version.
+              {m.change_quantities_or_remove_unshipped_lines_preview_first()}
             </FocusModalDescription>
             {order.lines.map((line) => (
               <EditLineRow
@@ -169,11 +169,11 @@ export function EditItemsPanel({ order }: { order: EditableOrder }) {
             {fresh ? (
               <div className="flex flex-col gap-2 rounded-lg border p-3">
                 <Text size="small" weight="plus">
-                  Preview
+                  {m.preview()}
                 </Text>
                 {changedLines(fresh).length === 0 ? (
                   <Text size="small" className="text-muted-foreground">
-                    No line changes.
+                    {m.no_line_changes()}
                   </Text>
                 ) : (
                   changedLines(fresh).map((line) => (
@@ -189,12 +189,12 @@ export function EditItemsPanel({ order }: { order: EditableOrder }) {
                   ))
                 )}
                 <div className="grid grid-cols-2 gap-x-6 gap-y-1">
-                  <Text size="small">Total before</Text>
-                  <Text size="small" className="text-right">
+                  <Text size="small">{m.total_before()}</Text>
+                  <Text size="small" className="text-end">
                     {money(fresh.totals.before.gross)}
                   </Text>
-                  <Text size="small">Total after</Text>
-                  <Text size="small" weight="plus" className="text-right">
+                  <Text size="small">{m.total_after()}</Text>
+                  <Text size="small" weight="plus" className="text-end">
                     {money(fresh.totals.after.gross)}
                   </Text>
                 </div>
@@ -206,14 +206,14 @@ export function EditItemsPanel({ order }: { order: EditableOrder }) {
               </div>
             ) : null}
 
-            {stale ? <Hint>Inputs changed; preview again before applying.</Hint> : null}
+            {stale ? <Hint>{m.inputs_changed_preview_again_before_applying()}</Hint> : null}
             {previewError ? <Alert variant="error">{previewError}</Alert> : null}
             {applyError ? <Alert variant="error">{applyError}</Alert> : null}
           </FocusModalBody>
           <FocusModalFooter>
             <FocusModalClose asChild>
               <Button type="button" variant="secondary" disabled={apply.isPending}>
-                Close
+                {m.close()}
               </Button>
             </FocusModalClose>
             <Button
@@ -223,7 +223,7 @@ export function EditItemsPanel({ order }: { order: EditableOrder }) {
               disabled={edits.length === 0 || apply.isPending}
               onClick={() => requestPreview.mutate()}
             >
-              Preview
+              {m.preview()}
             </Button>
             <Button
               type="button"
@@ -231,7 +231,7 @@ export function EditItemsPanel({ order }: { order: EditableOrder }) {
               disabled={!ready || requestPreview.isPending}
               onClick={applyNow}
             >
-              Apply
+              {m.apply()}
             </Button>
           </FocusModalFooter>
         </FocusModalContent>

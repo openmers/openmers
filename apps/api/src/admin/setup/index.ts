@@ -6,6 +6,7 @@ import {
   pricesIncludeTaxDefault,
   seedTaxPreset,
   setMenu,
+  starterNames,
   taxPresetCountries,
   updateChannel,
 } from "@openmers/core"
@@ -25,6 +26,7 @@ const PRODUCTS_LINK: Record<string, [label: string, path: string]> & {
   tr: ["Ürünler", "/urunler"],
   de: ["Produkte", "/produkte"],
   fr: ["Produits", "/produits"],
+  ar: ["المنتجات", "/products"],
   es: ["Productos", "/productos"],
 }
 
@@ -72,22 +74,23 @@ export const setupRoutes = new Hono<RpcEnv>()
         undefined,
         taxStatements,
       )
+      const names = starterNames(lang)
       // A product needs a price list and a warehouse before it can be sold.
       await createPriceList(context.ctx, {
-        name: "Base",
+        name: names.prices,
         currency,
         type: "base",
         includesTax: pricesIncludeTax,
       })
-      await createLocation(context.ctx, { name: "Warehouse", countryCode: country || null })
+      await createLocation(context.ctx, { name: names.warehouse, countryCode: country || null })
       // The theme's header and footer read these two; the header starts with the whole catalog.
       const [label, target] = PRODUCTS_LINK[lang.toLowerCase()] ?? PRODUCTS_LINK.en
       await setMenu(context.ctx, {
         handle: "main",
-        title: "Main menu",
+        title: names.mainMenu,
         items: [{ label, targetType: "url", target }],
       })
-      await setMenu(context.ctx, { handle: "footer", title: "Footer menu", items: [] })
+      await setMenu(context.ctx, { handle: "footer", title: names.footerMenu, items: [] })
       context.invalidateChannels()
     } else if (taxStatements.length > 0) {
       // No store step: still seed the fallback category so product creation works.

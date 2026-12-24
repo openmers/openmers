@@ -1,5 +1,6 @@
 import { Container, Heading, Hint } from "@openmers/ui"
 import { ChoiceField } from "../../components/ChoiceField"
+import { m } from "../../paraglide/messages.js"
 import { AUDIENCE, chooseRule, MINIMUM } from "./promotionKinds"
 import type { PromotionFormValues } from "./promotionsForm"
 import { CONDITION_DEFS, findDef } from "./promotionsRules"
@@ -8,23 +9,23 @@ import { RuleFields } from "./RuleFields"
 const NONE = "none"
 
 export const audienceChoice = {
-  title: "Who can use it",
+  title: m.who_can_use_it(),
   codes: AUDIENCE,
   options: [
-    { value: NONE, label: "Everyone" },
-    { value: "customerGroup", label: "Customer groups" },
-    { value: "customers", label: "Specific customers" },
-    { value: "company", label: "Companies" },
-    { value: "firstOrder", label: "First order only" },
+    { value: NONE, label: m.everyone() },
+    { value: "customerGroup", label: m.customer_groups() },
+    { value: "customers", label: m.specific_customers() },
+    { value: "company", label: m.companies() },
+    { value: "firstOrder", label: m.first_order_only() },
   ],
 }
 export const minimumChoice = {
-  title: "Minimum purchase",
+  title: m.minimum_purchase(),
   codes: MINIMUM,
   options: [
-    { value: NONE, label: "No minimum" },
-    { value: "minAmount", label: "Minimum amount" },
-    { value: "containsProducts", label: "Minimum number of items" },
+    { value: NONE, label: m.no_minimum() },
+    { value: "minAmount", label: m.minimum_amount() },
+    { value: "containsProducts", label: m.minimum_number_of_items() },
   ],
 }
 

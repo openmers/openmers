@@ -16,6 +16,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { useCursorPages } from "../../lib/useCursorPages"
+import { m } from "../../paraglide/messages.js"
 import { PaymentMethodChannelsCell } from "./PaymentCells"
 import { findHandler, usePaymentHandlers } from "./paymentHandlers"
 import type { PaymentMethodListItem } from "./paymentsForm"
@@ -29,24 +30,24 @@ function HandlerCell({ code }: { code: string }) {
 
 const column = createDataTableColumnHelper<PaymentMethodListItem>()
 const columns = [
-  column.accessor("name", { header: "Name" }),
-  column.accessor("code", { header: "Code" }),
+  column.accessor("name", { header: m.name() }),
+  column.accessor("code", { header: m.code() }),
   column.accessor("handlerCode", {
-    header: "Handler",
+    header: m.handler(),
     cell: ({ row }) => <HandlerCell code={row.original.handlerCode} />,
   }),
   column.accessor("enabled", {
-    header: "Enabled",
+    header: m.enabled(),
     cell: ({ row }) => (
       <StatusBadge color={row.original.enabled ? "green" : "grey"}>
-        {row.original.enabled ? "Enabled" : "Disabled"}
+        {row.original.enabled ? m.enabled() : m.disabled()}
       </StatusBadge>
     ),
   }),
-  column.accessor("position", { header: "Position" }),
+  column.accessor("position", { header: m.position() }),
   column.display({
     id: "channels",
-    header: "Channels",
+    header: m.channels(),
     cell: ({ row }) => <PaymentMethodChannelsCell code={row.original.code} />,
   }),
 ]
@@ -78,15 +79,15 @@ export function PaymentMethodsPage() {
   return (
     <DataTable instance={instance}>
       <DataTableToolbar className="flex-wrap gap-2">
-        <Heading level="h2">Payment methods</Heading>
+        <Heading level="h2">{m.payment_methods()}</Heading>
         {can("settings:write") ? (
           <Button
             size="small"
             variant="secondary"
-            className="ml-auto"
+            className="ms-auto"
             onClick={() => navigate({ to: "/settings/payments/new" })}
           >
-            New payment method
+            {m.new_payment_method()}
           </Button>
         ) : null}
       </DataTableToolbar>
@@ -98,8 +99,8 @@ export function PaymentMethodsPage() {
         <DataTableTable
           emptyState={{
             empty: {
-              heading: "No payment methods",
-              description: "Methods for the active channel appear here.",
+              heading: m.no_payment_methods(),
+              description: m.methods_for_the_active_channel_appear_here(),
             },
           }}
         />

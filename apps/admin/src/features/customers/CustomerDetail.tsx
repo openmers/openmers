@@ -20,6 +20,7 @@ import { toApiError } from "../../lib/apiError"
 import { formatDate, formatMoney } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
 import { statusLabel } from "../../lib/statusLabel"
+import { m } from "../../paraglide/messages.js"
 import { RecordFieldsCard } from "../customFields/RecordFieldsCard"
 import { OrderCreateDialog } from "../orders/OrderCreateDialog"
 import { PageColumns } from "../shell/PageColumns"
@@ -61,16 +62,16 @@ export function CustomerDetail({ id }: { id: string }) {
     ...(can("customers:read_pii") && customer.state !== "anonymized"
       ? []
       : ([
-          ["Email", customer.email],
-          ["Phone", customer.phone ?? "-"],
+          [m.email(), customer.email],
+          [m.phone(), customer.phone ?? "-"],
         ] satisfies [string, string][])),
-    ["Status", statusLabel(customer.state)],
-    ["Created", formatDate(customer.createdAt)],
-    ["Groups", customer.groups.length > 0 ? customer.groups.join(", ") : "-"],
-    ["Addresses", String(customer.addressCount)],
-    ["Default addresses", String(customer.defaultAddressCount)],
-    ["Orders", String(customer.orderCount)],
-    ["Lifetime paid", money(customer.paidTotal)],
+    [m.status(), statusLabel(customer.state)],
+    [m.created(), formatDate(customer.createdAt)],
+    [m.groups(), customer.groups.length > 0 ? customer.groups.join(", ") : "-"],
+    [m.addresses(), String(customer.addressCount)],
+    [m.default_addresses(), String(customer.defaultAddressCount)],
+    [m.orders(), String(customer.orderCount)],
+    [m.lifetime_paid(), money(customer.paidTotal)],
   ]
 
   return (
@@ -79,7 +80,7 @@ export function CustomerDetail({ id }: { id: string }) {
         <Heading level="h1">{name}</Heading>
         <Badge>{statusLabel(customer.state)}</Badge>
         {customer.state !== "anonymized" ? (
-          <div className="ml-auto flex gap-2">
+          <div className="ms-auto flex gap-2">
             <CustomerExportAction id={customer.id} />
             {manageable ? (
               <>
@@ -99,7 +100,7 @@ export function CustomerDetail({ id }: { id: string }) {
         ) : null}
         {can("customers:write") && !manageable ? (
           <Text size="small" className="w-full text-muted-foreground">
-            This customer also belongs to channels you cannot manage.
+            {m.this_customer_also_belongs_to_channels_you_cannot()}
           </Text>
         ) : null}
       </Container>
@@ -108,32 +109,32 @@ export function CustomerDetail({ id }: { id: string }) {
           <>
             <Container>
               <div className="mb-2 flex flex-wrap items-center gap-3">
-                <Heading level="h3">Last orders</Heading>
+                <Heading level="h3">{m.last_orders()}</Heading>
                 {customer.orderCount > customer.lastOrders.length ? (
                   <Link
                     to="/orders"
                     search={{ customer: customer.id }}
                     className="text-sm hover:underline"
                   >
-                    See all {customer.orderCount}
+                    {m.see_all({ orderCount: customer.orderCount })}
                   </Link>
                 ) : null}
                 {can("orders:write") && customer.state === "active" && !merged ? (
-                  <div className="ml-auto">
+                  <div className="ms-auto">
                     <OrderCreateDialog forCustomer={{ id: customer.id, email: customer.email }} />
                   </div>
                 ) : null}
               </div>
               {customer.lastOrders.length === 0 ? (
-                <Hint>No orders yet.</Hint>
+                <Hint>{m.no_orders_yet()}</Hint>
               ) : (
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHeaderCell>Order</TableHeaderCell>
-                      <TableHeaderCell>Placed</TableHeaderCell>
-                      <TableHeaderCell>Status</TableHeaderCell>
-                      <TableHeaderCell className="text-right">Total</TableHeaderCell>
+                      <TableHeaderCell>{m.order()}</TableHeaderCell>
+                      <TableHeaderCell>{m.placed()}</TableHeaderCell>
+                      <TableHeaderCell>{m.status()}</TableHeaderCell>
+                      <TableHeaderCell className="text-end">{m.total()}</TableHeaderCell>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -150,7 +151,7 @@ export function CustomerDetail({ id }: { id: string }) {
                         </TableCell>
                         <TableCell>{formatDate(order.placedAt)}</TableCell>
                         <TableCell>{statusLabel(order.state)}</TableCell>
-                        <TableCell className="text-right tabular-nums">
+                        <TableCell className="text-end tabular-nums">
                           {money(order.totalGross)}
                         </TableCell>
                       </TableRow>
@@ -176,14 +177,14 @@ export function CustomerDetail({ id }: { id: string }) {
               <CustomerContact id={customer.id} readOnly={!manageable || merged} />
             ) : null}
             <Container className="flex flex-col gap-1">
-              <Heading level="h3">Profile</Heading>
+              <Heading level="h3">{m.profile()}</Heading>
               <dl className="grid grid-cols-2 gap-x-6 gap-y-1">
                 {facts.map(([label, value]) => (
                   <div key={label} className="contents">
                     <dt>
                       <Text size="small">{label}</Text>
                     </dt>
-                    <dd className="text-right">
+                    <dd className="text-end">
                       <Text size="small">{value}</Text>
                     </dd>
                   </div>

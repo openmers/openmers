@@ -13,6 +13,7 @@ import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { toApiError } from "../../lib/apiError"
 import type { StoreElement } from "../../lib/hostBridge"
+import { m } from "../../paraglide/messages.js"
 import { CsvAttachmentBar, CsvFileInput, useCsvAttachment } from "./ChatAttachment"
 import { ElementChip } from "./ChatParts"
 import { DraftLook } from "./DraftLook"
@@ -84,10 +85,10 @@ export function ChatPanel({
   }
 
   return (
-    <section aria-label="Chat" className="flex min-h-0 flex-1 flex-col">
+    <section aria-label={m.chat()} className="flex min-h-0 flex-1 flex-col">
       <div className="flex items-center justify-between border-b px-3 py-2">
         <Text size="small" weight="plus">
-          {current?.title ?? (sessionId ? `Session ${sessionId}` : "New session")}
+          {current?.title ?? (sessionId ? m.session_2({ sessionId }) : m.new_session())}
         </Text>
         <Button
           type="button"
@@ -96,15 +97,18 @@ export function ChatPanel({
           disabled={!configured || agent.create.isPending}
           onClick={() => void newSession()}
         >
-          New
+          {m.new()}
         </Button>
       </div>
       {sessions.length === 0 ? (
         <Text size="small" className="border-b px-3 py-2 text-muted-foreground">
-          No sessions yet.
+          {m.no_sessions_yet()}
         </Text>
       ) : (
-        <nav aria-label="Sessions" className="flex max-h-32 flex-col overflow-y-auto border-b p-1">
+        <nav
+          aria-label={m.sessions()}
+          className="flex max-h-32 flex-col overflow-y-auto border-b p-1"
+        >
           {sessions.map((s) => (
             <Button
               key={s.id}
@@ -128,25 +132,23 @@ export function ChatPanel({
       <div
         {...list}
         role="log"
-        aria-label="Messages"
+        aria-label={m.messages()}
         aria-busy={running}
         className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3"
       >
         {!agent.status.isPending && !configured && (
           <Alert variant="warning">
             <Text size="small" weight="plus">
-              No LLM key configured
+              {m.no_llm_key_configured()}
             </Text>
             <Text size="small" className="text-muted-foreground">
-              The agent needs an OpenAI-compatible endpoint and its API key (bring your own key),
-              set in the server's environment. Sending is off until then; the Store and Admin tabs
-              work without it.
+              {m.the_agent_needs_an_openai_compatible_endpoint_and()}
             </Text>
           </Alert>
         )}
         {configured && !sessionId && (
           <Text size="small" className="text-muted-foreground">
-            Start a new session to ask about your store.
+            {m.start_a_new_session_to_ask_about_your()}
           </Text>
         )}
         {agent.transcript.data && (
@@ -165,17 +167,17 @@ export function ChatPanel({
         ) : null}
         {awaiting && (
           <Text size="small" className="text-muted-foreground">
-            Review the pending action below to continue.
+            {m.review_the_pending_action_below_to_continue()}
           </Text>
         )}
         {agent.transcript.data?.session.status === "error" && (
           <Alert variant="error">
-            <Text size="small">The agent stopped with an error. Send a message to try again.</Text>
+            <Text size="small">{m.the_agent_stopped_with_an_error_send_a()}</Text>
           </Alert>
         )}
         {agent.create.isError && (
           <Alert variant="error">
-            <Text size="small">A new session could not be started.</Text>
+            <Text size="small">{m.a_new_session_could_not_be_started()}</Text>
           </Alert>
         )}
         {agent.send.isError && (
@@ -194,9 +196,9 @@ export function ChatPanel({
       >
         <CsvAttachmentBar attachment={csv.attachment} error={csv.error} onRemove={csv.clear} />
         <Textarea
-          aria-label="Message"
+          aria-label={m.message()}
           maxLength={8000}
-          placeholder="Ask the agent…"
+          placeholder={m.ask_the_agent()}
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           disabled={!configured || !sessionId || awaiting}
@@ -211,7 +213,7 @@ export function ChatPanel({
               disabled={!configured || !sessionId || awaiting}
               onClick={() => csv.inputRef.current?.click()}
             >
-              Attach
+              {m.attach()}
             </Button>
             {models.length > 1 && (
               <Select
@@ -220,7 +222,7 @@ export function ChatPanel({
                 disabled={!sessionId}
                 onValueChange={(next) => setPicked({ sessionId, model: next })}
               >
-                <SelectTrigger aria-label="Model">
+                <SelectTrigger aria-label={m.model()}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -235,10 +237,10 @@ export function ChatPanel({
           </div>
           <div className="flex gap-2">
             <Button type="button" size="small" variant="secondary" disabled>
-              Build
+              {m.build()}
             </Button>
             <Button type="submit" size="small" disabled={!canSend}>
-              {running ? "Working…" : "Send"}
+              {running ? m.working() : m.send()}
             </Button>
           </div>
         </div>

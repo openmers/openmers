@@ -1,5 +1,6 @@
 import { Text } from "@openmers/ui"
 import { ChevronRight } from "@openmers/ui/icons"
+import { m } from "../../paraglide/messages.js"
 
 /** What a ready-made text is and is not. */
 export function PolicyDisclaimer() {
@@ -7,15 +8,13 @@ export function PolicyDisclaimer() {
     <details className="group flex-1">
       <summary className="flex cursor-pointer list-none items-center gap-1 text-sm text-muted-foreground">
         <span>
-          Our texts are not legal advice. By using one you accept the{" "}
-          <span className="text-link">disclaimer</span>
+          {m.our_texts_are_not_legal_advice_by_using()}{" "}
+          <span className="text-link">{m.disclaimer()}</span>
         </span>
         <ChevronRight aria-hidden className="size-4 shrink-0 group-open:rotate-90" />
       </summary>
       <Text size="small" className="pt-2 text-muted-foreground">
-        The text is general information and may not cover your products, your country or the latest
-        change in the law. You are responsible for what you publish: read it, change what does not
-        fit, and have a lawyer check it when in doubt.
+        {m.the_text_is_general_information_and_may_not()}
       </Text>
     </details>
   )

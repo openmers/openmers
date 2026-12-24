@@ -15,6 +15,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { RpcError, rpc } from "../../lib/api"
 import { apiErrorCode, toApiError } from "../../lib/apiError"
+import { serverText } from "../../lib/serverText"
+import { m } from "../../paraglide/messages.js"
 import type { FacetValueDetail } from "./facetsForm"
 
 /** Confirms and deletes one value; the API's 409 means a product or variant still uses it. */
@@ -31,7 +33,7 @@ export function FacetValueDelete({
   const remove = useMutation({
     mutationFn: () => rpc.admin.facets.values.delete({ facetCode, code: value.code }),
     onSuccess: () => {
-      toast.success("Facet value deleted")
+      toast.success(m.facet_value_deleted())
       void queryClient.invalidateQueries({
         queryKey: rpc.admin.facets.get.key({ input: { code: facetCode } }),
       })
@@ -39,11 +41,10 @@ export function FacetValueDelete({
     },
     onError: (failure) => {
       // A 409 carries the server's reason (products, variants or rule collections); the fixed text is the fallback.
-      const serverText = failure instanceof RpcError ? failure.message : ""
+      const reason = failure instanceof RpcError ? serverText(failure.message) : ""
       setError(
         apiErrorCode(failure) === "CONFLICT"
-          ? serverText ||
-              "This value is used by products or variants; remove it from them before deleting."
+          ? reason || m.this_value_is_used_by_products_or_variants()
           : toApiError(failure).message,
       )
     },
@@ -60,17 +61,16 @@ export function FacetValueDelete({
           setOpen(true)
         }}
       >
-        Delete
+        {m.delete()}
       </Button>
       <FocusModal open={open} onOpenChange={setOpen}>
         <FocusModalContent>
           <FocusModalHeader>
-            <FocusModalTitle>Delete facet value</FocusModalTitle>
+            <FocusModalTitle>{m.delete_facet_value()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody>
             <FocusModalDescription>
-              This permanently deletes the value &quot;{value.code}&quot;. A value still used by
-              products or variants cannot be deleted.
+              {m.this_permanently_deletes_the_value_a_value_still({ code: value.code })}
             </FocusModalDescription>
             {error ? (
               <Alert variant="error" className="mt-3">
@@ -81,7 +81,7 @@ export function FacetValueDelete({
           <FocusModalFooter>
             <FocusModalClose asChild>
               <Button type="button" variant="secondary" disabled={remove.isPending}>
-                Cancel
+                {m.cancel()}
               </Button>
             </FocusModalClose>
             <Button
@@ -90,7 +90,7 @@ export function FacetValueDelete({
               isLoading={remove.isPending}
               onClick={() => remove.mutate()}
             >
-              Delete
+              {m.delete()}
             </Button>
           </FocusModalFooter>
         </FocusModalContent>

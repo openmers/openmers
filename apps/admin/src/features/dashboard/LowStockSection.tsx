@@ -15,6 +15,7 @@ import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 const LOW_STOCK_LIMIT = 50
 
@@ -29,11 +30,13 @@ export function LowStockSection() {
   return (
     <Container className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <Heading level="h2">Low stock</Heading>
+        <Heading level="h2">{m.low_stock()}</Heading>
         <Text size="small" className="text-muted-foreground">
           {query.data
-            ? `Variants with ${query.data.threshold} or fewer available in this channel.`
-            : "Variants at or below this channel's low-stock threshold."}
+            ? m.variants_with_or_fewer_available_in_this_channel({
+                threshold: query.data.threshold,
+              })
+            : m.variants_at_or_below_this_channels_low_stock()}
         </Text>
       </div>
       {query.error ? (
@@ -42,16 +45,16 @@ export function LowStockSection() {
         <Skeleton className="h-32 w-full" />
       ) : query.data.items.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
-          No low-stock variants.
+          {m.no_low_stock_variants()}
         </Text>
       ) : (
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHeaderCell>Product</TableHeaderCell>
-                <TableHeaderCell>SKU</TableHeaderCell>
-                <TableHeaderCell className="text-right">Available</TableHeaderCell>
+                <TableHeaderCell>{m.product()}</TableHeaderCell>
+                <TableHeaderCell>{m.sku()}</TableHeaderCell>
+                <TableHeaderCell className="text-end">{m.available()}</TableHeaderCell>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -76,7 +79,7 @@ export function LowStockSection() {
                     ) : null}
                   </TableCell>
                   <TableCell>{item.sku ?? "—"}</TableCell>
-                  <TableCell className="text-right tabular-nums">{item.available}</TableCell>
+                  <TableCell className="text-end tabular-nums">{item.available}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

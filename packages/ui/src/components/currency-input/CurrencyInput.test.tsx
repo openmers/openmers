@@ -8,7 +8,7 @@ describe("CurrencyInput", () => {
     render(<CurrencyInput symbol="$" code="usd" aria-label="Amount" />)
 
     const input = screen.getByRole("textbox", { name: "Amount" })
-    expect(input).toHaveClass("text-right", "bg-transparent", "flex-1")
+    expect(input).toHaveClass("text-end", "bg-transparent", "flex-1")
   })
 
   it("focuses the input when the wrapper is clicked", async () => {

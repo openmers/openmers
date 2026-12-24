@@ -1,12 +1,16 @@
 import "./style.css"
 import { setReadableIssues } from "@openmers/contract"
+import { setUiLanguage } from "@openmers/ui"
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { App } from "./App"
 import { preloadScreens } from "./lib/preloadScreens"
+import { serverLabel } from "./lib/serverText"
+import { getLocale } from "./paraglide/runtime.js"
 import { createAppRouter, createQueryClient } from "./router"
 
-setReadableIssues()
+setReadableIssues(serverLabel)
+setUiLanguage(getLocale())
 const queryClient = createQueryClient()
 const router = createAppRouter(queryClient)
 const root = document.getElementById("app")

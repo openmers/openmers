@@ -20,6 +20,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { DeleteButton, DuplicateButton, StopButton, TestButton } from "./CampaignActions"
 import { CampaignForm } from "./CampaignForm"
 import type { MailTemplate } from "./mailTemplates"
@@ -44,24 +45,24 @@ export type Campaign = {
 }
 
 const STATUS = {
-  draft: "Draft",
-  scheduled: "Scheduled",
-  queued: "Sending",
-  sent: "Sent",
-  stopped: "Stopped",
+  draft: m.draft(),
+  scheduled: m.scheduled(),
+  queued: m.sending(),
+  sent: m.sent(),
+  stopped: m.stopped(),
 } as const
 
 function audience({ group }: Campaign): string {
-  if (!group) return "All e-mail subscribers"
-  return group.name ?? "A deleted group"
+  if (!group) return m.all_e_mail_subscribers()
+  return group.name ?? m.a_deleted_group()
 }
 
 function delivery(item: Campaign): string {
   if (item.status === "draft" || item.status === "scheduled") return "—"
-  const parts = [`${item.sentCount} sent`]
-  if (item.pendingCount) parts.push(`${item.pendingCount} waiting`)
-  if (item.skippedCount) parts.push(`${item.skippedCount} skipped`)
-  if (item.failedCount) parts.push(`${item.failedCount} failed`)
+  const parts = [m.sent_2({ sentCount: item.sentCount })]
+  if (item.pendingCount) parts.push(m.waiting_2({ pendingCount: item.pendingCount }))
+  if (item.skippedCount) parts.push(m.skipped_2({ skippedCount: item.skippedCount }))
+  if (item.failedCount) parts.push(m.failed({ failedCount: item.failedCount }))
   return parts.join(" · ")
 }
 
@@ -98,14 +99,14 @@ export function CampaignsPage() {
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <Heading level="h2">E-mail campaigns</Heading>
+          <Heading level="h2">{m.e_mail_campaigns()}</Heading>
           <Text size="small" className="text-muted-foreground">
-            News and offers for the customers who agreed to marketing e-mail.
+            {m.news_and_offers_for_the_customers_who_agreed()}
           </Text>
         </div>
         {canWrite ? (
           <Button size="small" variant="secondary" onClick={() => setEditing(null)}>
-            New campaign
+            {m.new_campaign()}
           </Button>
         ) : null}
       </div>
@@ -113,27 +114,27 @@ export function CampaignsPage() {
         type="search"
         value={q}
         onChange={(event) => setQ(event.target.value)}
-        placeholder="Search by name or subject"
-        aria-label="Search campaigns"
+        placeholder={m.search_by_name_or_subject()}
+        aria-label={m.search_campaigns()}
         className="max-w-sm"
       />
       {items.length === 0 ? (
         <Container>
           <Text size="small" className="text-muted-foreground">
-            No campaigns yet.
+            {m.no_campaigns_yet()}
           </Text>
         </Container>
       ) : (
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHeaderCell>Name</TableHeaderCell>
-              <TableHeaderCell>Subject</TableHeaderCell>
-              <TableHeaderCell>To</TableHeaderCell>
-              <TableHeaderCell>Status</TableHeaderCell>
-              <TableHeaderCell className="text-right">Recipients</TableHeaderCell>
-              <TableHeaderCell>Delivery</TableHeaderCell>
-              <TableHeaderCell>Updated</TableHeaderCell>
+              <TableHeaderCell>{m.name()}</TableHeaderCell>
+              <TableHeaderCell>{m.subject()}</TableHeaderCell>
+              <TableHeaderCell>{m.to()}</TableHeaderCell>
+              <TableHeaderCell>{m.status()}</TableHeaderCell>
+              <TableHeaderCell className="text-end">{m.recipients()}</TableHeaderCell>
+              <TableHeaderCell>{m.delivery()}</TableHeaderCell>
+              <TableHeaderCell>{m.updated()}</TableHeaderCell>
               {canWrite ? <TableHeaderCell /> : null}
             </TableRow>
           </TableHeader>
@@ -150,7 +151,7 @@ export function CampaignsPage() {
                     STATUS[item.status]
                   )}
                 </TableCell>
-                <TableCell className="text-right tabular-nums">{item.recipientCount}</TableCell>
+                <TableCell className="text-end tabular-nums">{item.recipientCount}</TableCell>
                 <TableCell className="text-xs tabular-nums text-muted-foreground">
                   {delivery(item)}
                 </TableCell>
@@ -165,7 +166,7 @@ export function CampaignsPage() {
                           variant="secondary"
                           onClick={() => setEditing(item)}
                         >
-                          Edit
+                          {m.edit()}
                         </Button>
                         <TestButton campaign={item} />
                         <QueueButton campaign={item} />

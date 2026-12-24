@@ -16,6 +16,7 @@ import { useEffect, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { useCursorPages } from "../../lib/useCursorPages"
+import { m } from "../../paraglide/messages.js"
 
 const PAGE_SIZE = 25
 
@@ -56,10 +57,9 @@ export function NoPriceVariantsSection({ priceListId }: { priceListId?: string }
   return (
     <div className="mx-6 flex flex-col gap-3">
       <div className="flex flex-wrap items-baseline gap-2">
-        <Text className="font-medium">Variants without a price</Text>
+        <Text className="font-medium">{m.variants_without_a_price()}</Text>
         <Text size="small" className="text-muted-foreground">
-          {items.length}
-          {nextCursor ? "+" : ""} in the default price list
+          {m.in_the_default_price_list({ count: items.length, detail: nextCursor ? "+" : "" })}
         </Text>
       </div>
       {query.error ? (
@@ -68,14 +68,14 @@ export function NoPriceVariantsSection({ priceListId }: { priceListId?: string }
         <Skeleton className="h-16" />
       ) : items.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
-          Every active variant has a price.
+          {m.every_active_variant_has_a_price()}
         </Text>
       ) : (
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHeaderCell>SKU</TableHeaderCell>
-              <TableHeaderCell>Product</TableHeaderCell>
+              <TableHeaderCell>{m.sku()}</TableHeaderCell>
+              <TableHeaderCell>{m.product()}</TableHeaderCell>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -104,7 +104,7 @@ export function NoPriceVariantsSection({ priceListId }: { priceListId?: string }
       )}
       {nextCursor ? (
         <Button type="button" size="small" variant="secondary" onClick={loadMore}>
-          Load more
+          {m.load_more()}
         </Button>
       ) : null}
     </div>

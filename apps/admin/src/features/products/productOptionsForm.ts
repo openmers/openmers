@@ -1,3 +1,4 @@
+import { m } from "../../paraglide/messages.js"
 import type { CreateInput, ProductDetail } from "./productFormState"
 
 /** One option as typed: its name and the comma-separated values; `"1,5 L"` keeps its comma. */
@@ -21,7 +22,9 @@ const quoted = (name: string) => (name.includes(",") ? `"${name}"` : name)
 
 /** The typed values; a quoted one may hold commas. */
 const splitValues = (text: string) =>
-  [...text.matchAll(/\s*"([^"]*)"\s*(?:,|$)|([^,]+)/g)].map((m) => (m[1] ?? m[2] ?? "").trim())
+  [...text.matchAll(/\s*"([^"]*)"\s*(?:,|$)|([^,]+)/g)].map((match) =>
+    (match[1] ?? match[2] ?? "").trim(),
+  )
 
 /** Stored options as editable rows. */
 export function toOptionRows(options: ProductDetail["options"]): OptionValues[] {
@@ -71,16 +74,16 @@ export function combinations(options: readonly Option[]): Combination[] {
 
 /** A sentence for the merchant when the rows cannot make variants, otherwise null. */
 export function optionsProblem(options: readonly Option[]): string | null {
-  if (options.some((option) => !option.name)) return "Give every option a name, like Size."
+  if (options.some((option) => !option.name)) return m.give_every_option_a_name_like_size()
   if (options.some((option) => option.values.length === 0)) {
-    return "Give every option at least one value, like Small, Medium."
+    return m.give_every_option_at_least_one_value_like()
   }
   if (new Set(options.map((option) => option.code)).size < options.length) {
-    return "Two options have the same name."
+    return m.two_options_have_the_same_name()
   }
   const count = options.reduce((total, option) => total * option.values.length, 1)
   return count > MAX_NEW_VARIANTS
-    ? `These options make ${count} variants; ${MAX_NEW_VARIANTS} is the most at once.`
+    ? m.these_options_make_variants_is_the_most_at({ count, max: MAX_NEW_VARIANTS })
     : null
 }
 
@@ -89,5 +92,5 @@ export function newVariantsHint(rows: readonly OptionValues[]): string | undefin
   const options = toOptions(rows)
   if (options.length === 0 || optionsProblem(options)) return undefined
   const count = combinations(options).length
-  return `${count} ${count === 1 ? "variant" : "variants"} will be created with the price and stock below.`
+  return m.variants_will_be_created_with_the_price_and({ count })
 }

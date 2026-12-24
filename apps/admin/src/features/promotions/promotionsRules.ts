@@ -1,3 +1,4 @@
+import { m } from "../../paraglide/messages.js"
 import type { RuleDef } from "./promotionsRegistry"
 
 export type { RuleDef, RuleFieldDef, RuleFieldKind } from "./promotionsRegistry"
@@ -46,11 +47,11 @@ export function ruleToForm(code: string, args: Record<string, unknown>, defs: Ru
 }
 
 function rangeOf(field: RuleDef["fields"][number]): string {
-  if (field.scale === "percent") return "more than 0 and at most 100, with up to two decimals"
-  if (field.scale === "money") return "a valid amount"
-  if (field.max !== undefined) return `between ${field.min ?? 0} and ${field.max}`
-  if (field.min !== undefined) return `at least ${field.min}`
-  return "a valid integer"
+  if (field.scale === "percent") return m.more_than_0_and_at_most_100_with()
+  if (field.scale === "money") return m.a_valid_amount()
+  if (field.max !== undefined) return m.between_and({ min: field.min ?? 0, max: field.max })
+  if (field.min !== undefined) return m.at_least_2({ min: field.min })
+  return m.a_valid_integer()
 }
 
 /** One form rule → contract rule, or the first readable error. */
@@ -65,7 +66,7 @@ export function parseRule(rule: RuleForm, def: RuleDef): { rule?: RuleInput; err
     const text = typeof raw === "string" ? raw.trim() : ""
     if (text === "") {
       if (field.optional) continue
-      return { error: `${def.label}: ${field.label} is required.` }
+      return { error: m.is_required_2({ label: def.label, label2: field.label }) }
     }
     if (field.kind === "int") {
       const value = Number(text)
@@ -74,7 +75,9 @@ export function parseRule(rule: RuleForm, def: RuleDef): { rule?: RuleInput; err
         (field.min === undefined || value >= field.min) &&
         (field.max === undefined || value <= field.max)
       if (!inRange) {
-        return { error: `${def.label}: ${field.label} must be ${rangeOf(field)}.` }
+        return {
+          error: m.must_be({ label: def.label, label2: field.label, field: rangeOf(field) }),
+        }
       }
       args[field.name] = value
       continue
@@ -86,7 +89,7 @@ export function parseRule(rule: RuleForm, def: RuleDef): { rule?: RuleInput; err
       .filter(Boolean)
       .map((part) => (/^\d+$/.test(part) ? Number(part) : part))
     if (values.length === 0) {
-      return { error: `${def.label}: ${field.label} is required.` }
+      return { error: m.is_required_2({ label: def.label, label2: field.label }) }
     }
     args[field.name] = values
   }
@@ -103,7 +106,7 @@ export function parseRules(
   rules.forEach((rule, index) => {
     const def = findDef(defs, rule.code)
     if (!def) {
-      errors.push(`Rule ${index + 1} uses an unknown operation.`)
+      errors.push(m.rule_uses_an_unknown_operation({ index: index + 1 }))
       return
     }
     const result = parseRule(rule, def)

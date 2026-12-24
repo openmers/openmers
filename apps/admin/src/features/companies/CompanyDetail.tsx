@@ -5,6 +5,7 @@ import { rpc } from "../../lib/api"
 import { isStaleWrite, toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { useChannelCurrency } from "../../lib/useChannelCurrency"
+import { m } from "../../paraglide/messages.js"
 import { RecordFieldsCard } from "../customFields/RecordFieldsCard"
 import { PageColumns } from "../shell/PageColumns"
 import { usePageTitle } from "../shell/usePageTitle"
@@ -61,7 +62,7 @@ function EditCompany({ company }: { company: Detail }) {
         version: result.version,
       }))
       setConflict(false)
-      toast.success("Company saved")
+      toast.success(m.company_saved())
       void queryClient.invalidateQueries({
         queryKey: rpc.admin.companies.get.key({ input: { id: company.id } }),
       })
@@ -82,7 +83,7 @@ function EditCompany({ company }: { company: Detail }) {
       setBase((current) => ({ ...current, status, version: result.version }))
       setValues((current) => ({ ...current, status }))
       setConflict(false)
-      toast.success(status === "approved" ? "Company approved" : "Company rejected")
+      toast.success(status === "approved" ? m.company_approved() : m.company_rejected())
       void queryClient.invalidateQueries({
         queryKey: rpc.admin.companies.get.key({ input: { id: company.id } }),
       })
@@ -118,7 +119,7 @@ function EditCompany({ company }: { company: Detail }) {
           <Container className="flex flex-wrap items-center gap-3">
             <Heading level="h1">{base.name}</Heading>
             {base.status === "pending" && canSave ? (
-              <div className="ml-auto flex flex-wrap items-center gap-2">
+              <div className="ms-auto flex flex-wrap items-center gap-2">
                 <Button
                   type="button"
                   size="small"
@@ -126,7 +127,7 @@ function EditCompany({ company }: { company: Detail }) {
                   disabled={decision.isPending}
                   onClick={() => decision.mutate("approved")}
                 >
-                  Approve
+                  {m.approve()}
                 </Button>
                 <Button
                   type="button"
@@ -136,30 +137,27 @@ function EditCompany({ company }: { company: Detail }) {
                   disabled={decision.isPending}
                   onClick={() => decision.mutate("suspended")}
                 >
-                  Reject
+                  {m.reject()}
                 </Button>
               </div>
             ) : null}
             {canSave ? (
               <Button
                 type="button"
-                className={base.status === "pending" ? undefined : "ml-auto"}
+                className={base.status === "pending" ? undefined : "ms-auto"}
                 size="small"
                 isLoading={save.isPending}
                 onClick={submit}
               >
-                Save
+                {m.save()}
               </Button>
             ) : null}
           </Container>
           {conflict ? (
             <Container className="flex flex-wrap items-center gap-3">
-              <Alert variant="warning">
-                Someone else saved this company while you were editing. Reload to see the current
-                values.
-              </Alert>
+              <Alert variant="warning">{m.someone_else_saved_this_company_while_you_were()}</Alert>
               <Button type="button" variant="secondary" onClick={() => void reload()}>
-                Reload
+                {m.reload()}
               </Button>
             </Container>
           ) : null}

@@ -6,6 +6,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { useDefaultChannel } from "../channels/useDefaultChannel"
 import { PageForm } from "./PageForm"
 import { buildPageCreate, emptyPage, type PageErrors, type PageFormValues } from "./pagesForm"
@@ -41,7 +42,7 @@ export function PageCreate() {
       return result
     },
     onSuccess: (result) => {
-      toast.success("Page created")
+      toast.success(m.page_created())
       void navigate({ to: "/pages/$pageId", params: { pageId: result.publicId } })
     },
     onError: (error) => {
@@ -67,7 +68,7 @@ export function PageCreate() {
       onSubmit={() => create.mutate()}
       header={
         <Container className="flex flex-col gap-3">
-          <Heading level="h1">New page</Heading>
+          <Heading level="h1">{m.new_page()}</Heading>
         </Container>
       }
     />

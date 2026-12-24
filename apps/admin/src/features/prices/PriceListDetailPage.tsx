@@ -5,6 +5,8 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { statusLabel } from "../../lib/statusLabel"
+import { m } from "../../paraglide/messages.js"
 import { usePageTitle } from "../shell/usePageTitle"
 import { DuplicatePriceListButton } from "./DuplicatePriceListButton"
 import { FollowPriceList } from "./FollowPriceList"
@@ -39,18 +41,18 @@ export function PriceListDetailPage({ priceListId }: { priceListId: string }) {
     <Container className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <Link to="/settings/prices" className="text-sm font-medium hover:underline">
-          ← Price lists
+          {m.price_lists()}
         </Link>
         <div className="flex items-center justify-between gap-2">
-          <Heading level="h2">{list ? list.name : "Price list"}</Heading>
+          <Heading level="h2">{list ? list.name : m.price_list()}</Heading>
           {list && canWrite && list.type !== "base" ? (
             <DuplicatePriceListButton publicId={list.publicId} />
           ) : null}
         </div>
         {list ? (
           <Text size="small" className="text-muted-foreground">
-            {list.type} · {list.currency} · {list.status}
-            {list.includesTax ? " · includes tax" : ""}
+            {statusLabel(list.type)} · {list.currency} · {statusLabel(list.status)}
+            {list.includesTax ? m.includes_tax_2() : ""}
           </Text>
         ) : null}
       </div>
@@ -59,7 +61,7 @@ export function PriceListDetailPage({ priceListId }: { priceListId: string }) {
       ) : !lists.data ? (
         <Skeleton className="h-24" />
       ) : !list ? (
-        <Alert variant="error">This price list was not found.</Alert>
+        <Alert variant="error">{m.this_price_list_was_not_found()}</Alert>
       ) : (
         <>
           {canWrite && !list.isDefault ? (
@@ -67,9 +69,7 @@ export function PriceListDetailPage({ priceListId }: { priceListId: string }) {
           ) : null}
           <VariantSearchPicker selected={variants} onSelect={addVariant} />
           {variantIds.length === 0 ? (
-            <Text className="text-muted-foreground">
-              Add a variant to view and edit its prices.
-            </Text>
+            <Text className="text-muted-foreground">{m.add_a_variant_to_view_and_edit_its()}</Text>
           ) : prices.error ? (
             <Alert variant="error">{toApiError(prices.error).message}</Alert>
           ) : !prices.data ? (

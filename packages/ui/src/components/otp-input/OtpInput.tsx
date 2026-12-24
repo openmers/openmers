@@ -1,4 +1,5 @@
 import { type ComponentProps, Fragment, type ReactNode, useEffect, useRef, useState } from "react"
+import { m } from "../../paraglide/messages.js"
 import { cn } from "../../utils/cn"
 
 type OtpInputProps = Omit<ComponentProps<"div">, "onChange" | "defaultValue"> & {
@@ -30,7 +31,7 @@ export function OtpInput({
   autoFocus = false,
   inputClassName,
   className,
-  "aria-label": ariaLabel = "One-time password",
+  "aria-label": ariaLabel = m.one_time_password(),
   "aria-invalid": ariaInvalid,
   ...rest
 }: OtpInputProps) {

@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from "react"
+import { m } from "../../paraglide/messages.js"
 import { cn } from "../../utils/cn"
 import { Button } from "../button/Button"
 import {
@@ -82,10 +83,10 @@ export function DataTableSearch({
       type="search"
       value={instance.getSearch()}
       onChange={(event) => instance.onSearchChange(event.currentTarget.value)}
-      className={cn({ "pr-8": instance.isLoading }, className)}
+      className={cn({ "pe-8": instance.isLoading }, className)}
       autoFocus={autoFocus}
       placeholder={placeholder}
-      aria-label={placeholder ?? "Search"}
+      aria-label={placeholder ?? m.search()}
     />
   )
 }
@@ -120,7 +121,7 @@ export function DataTablePagination({
           onClick={instance.previousPage}
           disabled={!instance.getCanPreviousPage()}
         >
-          {translations?.prev ?? "Prev"}
+          {translations?.prev ?? m.prev()}
         </Button>
         <Button
           type="button"
@@ -128,7 +129,7 @@ export function DataTablePagination({
           onClick={instance.nextPage}
           disabled={!instance.getCanNextPage()}
         >
-          {translations?.next ?? "Next"}
+          {translations?.next ?? m.next()}
         </Button>
       </div>
     )

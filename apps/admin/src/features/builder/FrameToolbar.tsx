@@ -1,6 +1,7 @@
 import { Button, buttonVariants, Input } from "@openmers/ui"
 import { ArrowLeft, ExternalLink, RotateCw } from "@openmers/ui/icons"
 import { type FormEvent, type ReactNode, useEffect, useState } from "react"
+import { m } from "../../paraglide/messages.js"
 
 type Props = {
   /** Accessible name of the address field. */
@@ -31,12 +32,12 @@ export function FrameToolbar({ label, path, onGo, onReload, onBack, openHref, ch
       {onBack && (
         <Button type="button" size="small" variant="transparent" onClick={onBack}>
           <ArrowLeft aria-hidden className="size-4" />
-          Back
+          {m.back()}
         </Button>
       )}
       <Button type="button" size="small" variant="transparent" onClick={onReload}>
         <RotateCw aria-hidden className="size-4" />
-        Reload
+        {m.reload()}
       </Button>
       <form onSubmit={submit} className="min-w-0 flex-1 max-md:order-last max-md:basis-full">
         <Input
@@ -55,7 +56,7 @@ export function FrameToolbar({ label, path, onGo, onReload, onBack, openHref, ch
         className={buttonVariants({ size: "small", variant: "transparent" })}
       >
         <ExternalLink aria-hidden className="size-4" />
-        Open in new tab
+        {m.open_in_new_tab()}
       </a>
     </div>
   )

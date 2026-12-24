@@ -2,16 +2,17 @@
 // definition as JSON; this module maps it to flat form rows and merges edits back without dropping
 // server-only properties (surcharge, pattern, per-language labels, image limits, ...).
 
+import { m } from "../../paraglide/messages.js"
 import { patternProblem } from "./personalizationPattern"
 
 export const PERSONALIZATION_TYPES = ["text", "select", "image", "boolean"] as const
 export type PersonalizationFieldType = (typeof PERSONALIZATION_TYPES)[number]
 
 export const personalizationTypeLabel: Record<PersonalizationFieldType, string> = {
-  text: "Text",
-  select: "Select",
-  image: "Image",
-  boolean: "Checkbox",
+  text: m.text(),
+  select: m.select_2(),
+  image: m.image(),
+  boolean: m.checkbox(),
 }
 
 let nextId = 0
@@ -178,33 +179,34 @@ export function personalizationChanged(value: PersonalizationValues, base: unkno
 /** Client-side mirror of the stored schema; the first problem is shown under the section. */
 export function personalizationError(value: PersonalizationValues): string | null {
   if (!value.enabled) return null
-  if (value.fields.length === 0) return "Add at least one field."
-  if (value.fields.length > MAX_FIELDS) return `At most ${MAX_FIELDS} fields are allowed.`
+  if (value.fields.length === 0) return m.add_at_least_one_field()
+  if (value.fields.length > MAX_FIELDS) return m.at_most_fields_are_allowed({ max: MAX_FIELDS })
 
   const keys = new Set<string>()
   for (const [index, row] of value.fields.entries()) {
     const position = index + 1
     const key = row.key.trim()
     if (!KEY_PATTERN.test(key)) {
-      return `Field ${position}: key must match ${KEY_PATTERN.source}.`
+      return m.field_key_must_match({ position, source: KEY_PATTERN.source })
     }
-    if (keys.has(key)) return `Field ${position}: keys must be unique.`
+    if (keys.has(key)) return m.field_keys_must_be_unique({ position })
     keys.add(key)
 
     if (row.type === "select") {
       const options = splitOptions(row.options)
-      if (options.length === 0) return `Field ${position}: add at least one option.`
-      if (options.length > MAX_OPTIONS) return `Field ${position}: at most ${MAX_OPTIONS} options.`
+      if (options.length === 0) return m.field_add_at_least_one_option({ position })
+      if (options.length > MAX_OPTIONS)
+        return m.field_at_most_options({ position, max: MAX_OPTIONS })
     }
     if (row.type === "text") {
       const maxLength = Number.parseInt(row.maxLength, 10)
       if (!Number.isInteger(maxLength) || maxLength < 1 || maxLength > 1000) {
-        return `Field ${position}: max length must be between 1 and 1000.`
+        return m.field_max_length_must_be_between_1_and({ position })
       }
       const source = isRecord(row.source) ? row.source : {}
       if (typeof source.pattern === "string") {
         const problem = patternProblem(source.pattern)
-        if (problem) return `Field ${position}: ${problem}.`
+        if (problem) return m.field_3({ position, problem })
       }
     }
   }

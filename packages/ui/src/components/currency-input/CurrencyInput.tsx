@@ -38,7 +38,7 @@ export function CurrencyInput({
         {code}
       </InputGroupAddon>
       <InputGroupInput
-        className="text-right"
+        className="text-end"
         disabled={disabled}
         aria-invalid={ariaInvalid || !valid || undefined}
         onInvalid={handleInvalid}

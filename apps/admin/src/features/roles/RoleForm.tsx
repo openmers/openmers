@@ -1,5 +1,6 @@
 import { Alert, Button, Container, Hint, Input, Label, Text, Textarea } from "@openmers/ui"
 import type { FormEvent, ReactNode } from "react"
+import { m } from "../../paraglide/messages.js"
 import { PermissionsField } from "./PermissionsField"
 import type { FieldErrors, RoleField, RoleFormValues } from "./rolesForm"
 
@@ -51,7 +52,7 @@ export function RoleForm({
         {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
         <fieldset className="flex flex-col gap-3" disabled={!canSave}>
           <div className="flex flex-col gap-1">
-            <Label htmlFor="code">Code</Label>
+            <Label htmlFor="code">{m.code()}</Label>
             <Input
               id="code"
               maxLength={64}
@@ -62,14 +63,12 @@ export function RoleForm({
               aria-describedby={errors.code ? "code-error" : undefined}
               onChange={(event) => onChange({ ...values, code: event.target.value })}
             />
-            {mode === "edit" ? (
-              <Hint>The code identifies the role and cannot be changed.</Hint>
-            ) : null}
+            {mode === "edit" ? <Hint>{m.the_code_identifies_the_role_and_cannot_be()}</Hint> : null}
             <FieldError name="code" errors={errors} />
           </div>
 
           <div className="flex flex-col gap-1">
-            <Label htmlFor="name">Name</Label>
+            <Label htmlFor="name">{m.name()}</Label>
             <Input
               id="name"
               maxLength={100}
@@ -82,7 +81,7 @@ export function RoleForm({
           </div>
 
           <div className="flex flex-col gap-1">
-            <Label htmlFor="description">Description</Label>
+            <Label htmlFor="description">{m.description()}</Label>
             <Textarea
               id="description"
               maxLength={500}
@@ -96,14 +95,14 @@ export function RoleForm({
         </fieldset>
 
         {isSystem ? (
-          <Text size="small">SuperAdmin holds every permission.</Text>
+          <Text size="small">{m.superadmin_holds_every_permission()}</Text>
         ) : (
           <fieldset className="flex flex-col gap-2" disabled={!canSave}>
             <Text size="small" weight="plus">
-              Permissions
+              {m.permissions()}
             </Text>
             {permissionsError ? (
-              <Alert variant="error">Permissions unavailable: {permissionsError}</Alert>
+              <Alert variant="error">{m.permissions_unavailable({ permissionsError })}</Alert>
             ) : null}
             <PermissionsField
               permissions={permissions}
@@ -118,7 +117,7 @@ export function RoleForm({
           {children}
           {canSave ? (
             <Button type="submit" isLoading={pending} disabled={Boolean(permissionsError)}>
-              {mode === "create" ? "Create" : "Save"}
+              {mode === "create" ? m.create() : m.save()}
             </Button>
           ) : null}
         </div>

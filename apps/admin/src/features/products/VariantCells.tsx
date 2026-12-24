@@ -1,4 +1,5 @@
 import { CurrencyInput, Input, Text } from "@openmers/ui"
+import { m } from "../../paraglide/messages.js"
 import { currencySymbol } from "../prices/money"
 import type { ProductDetail } from "./productFormState"
 import type { useVariantCells } from "./useVariantCells"
@@ -47,7 +48,7 @@ export function StockInput({
   if (!variant.trackInventory) {
     return (
       <Text size="small" className="text-muted-foreground">
-        Not tracked
+        {m.not_tracked()}
       </Text>
     )
   }
@@ -56,7 +57,7 @@ export function StockInput({
       type="number"
       min={0}
       step={1}
-      aria-label={`Stock of ${variant.sku} at ${location.name}`}
+      aria-label={m.stock_of_at({ sku: variant.sku, name: location.name })}
       disabled={!cells.canStock || !cells.loaded}
       value={cells.stock(variant.publicId, location.publicId)}
       onChange={(event) => cells.type([variant.publicId], location.publicId, event.target.value)}

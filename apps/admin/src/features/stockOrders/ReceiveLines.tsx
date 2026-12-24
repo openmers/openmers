@@ -15,6 +15,7 @@ import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatMoney } from "../../lib/format"
+import { m } from "../../paraglide/messages.js"
 import { missing, type StockOrder } from "./stockOrderForm"
 import { useStockOrderSaved } from "./useStockOrderSaved"
 
@@ -45,7 +46,7 @@ export function ReceiveLines({ order, canWrite }: { order: StockOrder; canWrite:
     mutationFn: () =>
       rpc.admin.stockOrders.receive({ id: order.id, version: order.version, items }),
     onSuccess: async ({ status }) => {
-      toast.success(status === "closed" ? "Everything received" : "Delivery received")
+      toast.success(status === "closed" ? m.everything_received() : m.delivery_received())
       await saved()
     },
   })
@@ -59,7 +60,7 @@ export function ReceiveLines({ order, canWrite }: { order: StockOrder; canWrite:
       size="small"
       className="w-20"
       inputMode="numeric"
-      aria-label={`${part === "received" ? "Arrived" : "Refused"} ${item.sku}`}
+      aria-label={`${part === "received" ? m.arrived() : m.refused()} ${item.sku}`}
       aria-invalid={fits(item) ? undefined : true}
       disabled={missing(item) === 0}
       value={typed[item.variantId]?.[part] ?? ""}
@@ -78,14 +79,14 @@ export function ReceiveLines({ order, canWrite }: { order: StockOrder; canWrite:
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHeaderCell>Product</TableHeaderCell>
-            <TableHeaderCell>SKU</TableHeaderCell>
-            {order.currency ? <TableHeaderCell>Unit cost</TableHeaderCell> : null}
-            <TableHeaderCell>Ordered</TableHeaderCell>
-            <TableHeaderCell>In stock</TableHeaderCell>
-            <TableHeaderCell>Refused</TableHeaderCell>
-            {receiving ? <TableHeaderCell>Arrived now</TableHeaderCell> : null}
-            {receiving ? <TableHeaderCell>Refuse now</TableHeaderCell> : null}
+            <TableHeaderCell>{m.product()}</TableHeaderCell>
+            <TableHeaderCell>{m.sku()}</TableHeaderCell>
+            {order.currency ? <TableHeaderCell>{m.unit_cost()}</TableHeaderCell> : null}
+            <TableHeaderCell>{m.ordered()}</TableHeaderCell>
+            <TableHeaderCell>{m.in_stock()}</TableHeaderCell>
+            <TableHeaderCell>{m.refused()}</TableHeaderCell>
+            {receiving ? <TableHeaderCell>{m.arrived_now()}</TableHeaderCell> : null}
+            {receiving ? <TableHeaderCell>{m.refuse_now()}</TableHeaderCell> : null}
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -120,10 +121,10 @@ export function ReceiveLines({ order, canWrite }: { order: StockOrder; canWrite:
               )
             }
           >
-            Everything arrived
+            {m.everything_arrived()}
           </Button>
           <Button type="submit" isLoading={receive.isPending} disabled={!valid}>
-            Receive
+            {m.receive()}
           </Button>
         </div>
       ) : null}

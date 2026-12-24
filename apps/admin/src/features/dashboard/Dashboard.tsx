@@ -5,6 +5,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { meQuery } from "../../lib/session"
+import { m } from "../../paraglide/messages.js"
 import { BreakdownSection } from "./BreakdownSection"
 import { ExportSection } from "./ExportSection"
 import { LiveCard } from "./LiveCard"
@@ -63,7 +64,7 @@ export function Dashboard() {
 
   const recentOrders = canOrders ? (
     <Container className="flex flex-col gap-3">
-      <Heading level="h2">Recent orders</Heading>
+      <Heading level="h2">{m.recent_orders()}</Heading>
       <RecentOrders />
     </Container>
   ) : null
@@ -73,8 +74,8 @@ export function Dashboard() {
       <SetupChecklistCard />
       <Container className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <Heading level="h1">Dashboard</Heading>
-          <Text className="text-muted-foreground">Welcome, {me?.admin.name}</Text>
+          <Heading level="h1">{m.dashboard()}</Heading>
+          <Text className="text-muted-foreground">{m.welcome({ name: me?.admin.name ?? "" })}</Text>
         </div>
         {canRead ? (
           <RangeSelector
@@ -98,7 +99,7 @@ export function Dashboard() {
           ) : !overview.data ? (
             <Skeleton className="h-40 w-full" />
           ) : overview.data.currencies.length === 0 ? (
-            <Alert variant="info">No sales in this period.</Alert>
+            <Alert variant="info">{m.no_sales_in_this_period()}</Alert>
           ) : (
             overview.data.currencies.map((row) => (
               <Container key={row.currency} className="flex flex-col gap-4">
@@ -122,7 +123,7 @@ export function Dashboard() {
           {recentOrders}
 
           <Container className="flex flex-col gap-3">
-            <Heading level="h2">Top products</Heading>
+            <Heading level="h2">{m.top_products()}</Heading>
             {topProducts.error ? (
               <Alert variant="error" role="alert">
                 {toApiError(topProducts.error).message}
@@ -131,7 +132,7 @@ export function Dashboard() {
               <Skeleton className="h-32 w-full" />
             ) : topProducts.data.currencies.length === 0 ? (
               <Text size="small" className="text-muted-foreground">
-                No product sales in this period.
+                {m.no_product_sales_in_this_period()}
               </Text>
             ) : (
               topProducts.data.currencies.map((row) => (

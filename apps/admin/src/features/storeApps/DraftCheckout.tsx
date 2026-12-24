@@ -9,9 +9,10 @@ import {
   SelectValue,
   Text,
 } from "@openmers/ui"
+import { m } from "../../paraglide/messages.js"
 import type { DraftReview } from "./types"
 
-const CHOICES = { stop: "Stop the order", pass: "Let the order through" }
+const CHOICES = { stop: m.stop_the_order(), pass: m.let_the_order_through() }
 
 /** What the app adds to the checkout, and what happens to orders when its rule gives no answer. */
 export function DraftCheckout(props: {
@@ -24,24 +25,22 @@ export function DraftCheckout(props: {
   if (!checkout) return null
   return (
     <Container className="flex flex-col gap-3">
-      <Heading level="h2">At the checkout</Heading>
+      <Heading level="h2">{m.at_the_checkout()}</Heading>
       {checkout.fields.length > 0 ? (
         <Text size="small">
-          Buyers are asked for:{" "}
-          {checkout.fields
-            .map(({ label, required }) => (required ? `${label} (required)` : label))
-            .join(", ")}
+          {m.buyers_are_asked_for({
+            fields: checkout.fields
+              .map(({ label, required }) => (required ? m.required_2({ label }) : label))
+              .join(", "),
+          })}
         </Text>
       ) : null}
       {checkout.rule ? (
         <>
-          <Text size="small">
-            It checks every order before it is placed and can refuse it. It sees the buyer's e-mail
-            and addresses.
-          </Text>
+          <Text size="small">{m.it_checks_every_order_before_it_is_placed()}</Text>
           {onChange ? (
             <div className="flex flex-col gap-1">
-              <Label htmlFor="rule-failure">If the check does not answer within a second</Label>
+              <Label htmlFor="rule-failure">{m.if_the_check_does_not_answer_within_a()}</Label>
               <Select
                 value={passOnFailure ? "pass" : "stop"}
                 onValueChange={(value) => onChange(value === "pass")}

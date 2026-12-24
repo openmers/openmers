@@ -144,7 +144,7 @@ const agreementLinks = legalLinks.filter(({ role }) =>
                   {checkout.paymentMethods.map((method) => (
                     <label class="flex items-center gap-2 text-sm">
                       <input type="radio" name="paymentMethod" value={method.code} checked={kept ? kept.paymentMethod === method.code : checkout.paymentMethods.length === 1} required />
-                      <span>{method.name}</span>
+                      <span>{Astro.locals.own(method.name)}</span>
                       {method.feeText && (
                         <span class="text-muted-foreground">{m.service_fee({ amount: method.feeText })}</span>
                       )}

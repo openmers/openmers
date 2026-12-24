@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { serverErrorMessage } from "../apps/appsForm"
 
 type StoreApp = Awaited<ReturnType<typeof rpc.admin.storeApps.list>>["items"][number]
@@ -22,7 +23,7 @@ export function AppHealth({ app }: { app: StoreApp }) {
       return storeApps.check({ key: app.key })
     },
     onSuccess: ({ problems }) => {
-      if (problems.length === 0) toast.success(`Nothing wrong found with ${app.name}`)
+      if (problems.length === 0) toast.success(m.nothing_wrong_found_with({ name: app.name }))
       else toast.error(problems.join("\n"))
       void refresh()
     },
@@ -30,8 +31,8 @@ export function AppHealth({ app }: { app: StoreApp }) {
   })
   const repair = useMutation({
     mutationFn: async () => {
-      const { id } = await agent.sessions.create({ title: `Repair ${app.name}` })
-      const text = `My app "${app.name}" (${app.key}) keeps failing. Find out why and prepare a repair as a draft.`
+      const { id } = await agent.sessions.create({ title: m.repair({ name: app.name }) })
+      const text = m.my_app_keeps_failing_find_out_why_and({ name: app.name, key: app.key })
       await agent.send({ sessionId: id, text })
       return id
     },
@@ -43,16 +44,14 @@ export function AppHealth({ app }: { app: StoreApp }) {
   if (state === "ok") {
     return unused ? (
       <Text size="small" className="text-muted-foreground">
-        Not used for 60 days. If you no longer need it, pause it; its data stays.
+        {m.not_used_for_60_days_if_you_no()}
       </Text>
     ) : null
   }
   return (
     <Alert variant="error">
       <Text size="small" className="break-words">
-        {state === "stopped"
-          ? `It failed ten times in a row, so orders and the clock no longer start it. ${error ?? ""}`
-          : error}
+        {state === "stopped" ? m.it_failed_ten_times_in_a_row_so({ error: error ?? "" }) : error}
       </Text>
       {canGlobal("apps:write") ? (
         <div className="mt-2 flex flex-wrap gap-2">
@@ -63,7 +62,7 @@ export function AppHealth({ app }: { app: StoreApp }) {
               isLoading={repair.isPending}
               onClick={() => repair.mutate()}
             >
-              Ask the agent to repair it
+              {m.ask_the_agent_to_repair_it()}
             </Button>
           ) : null}
           <Button
@@ -73,7 +72,7 @@ export function AppHealth({ app }: { app: StoreApp }) {
             isLoading={again.isPending}
             onClick={() => again.mutate()}
           >
-            {state === "stopped" ? "Resume and check" : "Check now"}
+            {state === "stopped" ? m.resume_and_check() : m.check_now()}
           </Button>
         </div>
       ) : null}

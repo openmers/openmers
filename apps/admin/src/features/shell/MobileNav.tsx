@@ -2,6 +2,7 @@ import { Drawer, DrawerContent, DrawerTitle, DrawerTrigger, IconButton } from "@
 import { Menu } from "@openmers/ui/icons"
 import { useLocation } from "@tanstack/react-router"
 import { useEffect, useRef, useState } from "react"
+import { m } from "../../paraglide/messages.js"
 import { SettingsNav, Sidebar, useInSettings } from "./Sidebar"
 
 const isSettingsPath = (path: string) => path.startsWith("/settings")
@@ -27,7 +28,7 @@ export function MobileNav({ onSearch }: { onSearch: () => void }) {
           type="button"
           variant="transparent"
           size="base"
-          aria-label="Open menu"
+          aria-label={m.open_menu()}
           className="shrink-0 md:hidden"
         >
           <Menu />
@@ -38,7 +39,7 @@ export function MobileNav({ onSearch }: { onSearch: () => void }) {
         side="left"
         className="w-72 overflow-hidden bg-sidebar md:hidden"
       >
-        <DrawerTitle className="sr-only">Menu</DrawerTitle>
+        <DrawerTitle className="sr-only">{m.menu()}</DrawerTitle>
         {inSettings ? (
           <SettingsNav className="min-h-0 w-full flex-1" />
         ) : (

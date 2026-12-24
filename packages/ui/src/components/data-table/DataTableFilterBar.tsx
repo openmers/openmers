@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { m } from "../../paraglide/messages.js"
 import { Button } from "../button/Button"
 import { Skeleton } from "../skeleton"
 import { useDataTableContext } from "./context"
@@ -6,7 +7,7 @@ import { DataTableFilterItem } from "./DataTableFilter"
 import { isEmptyFilterValue } from "./filter-utils"
 
 export function DataTableFilterBar({
-  clearAllFiltersLabel = "Clear all",
+  clearAllFiltersLabel = m.clear_all(),
   alwaysShow = false,
   children,
 }: {

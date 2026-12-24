@@ -13,6 +13,7 @@ export type ChannelInfo = {
   country?: string | null
   type: "b2c" | "b2b" | "hybrid"
   defaultLang: string
+  texts?: Record<string, Record<string, string>>
   langs: string[]
   markets?: { id: string; name: string; currency: string; lang: string }[]
   checkoutFields?: CheckoutFields

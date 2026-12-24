@@ -121,6 +121,7 @@ export const screenReads: Record<string, (may: May) => Read[]> = {
     read(admin.serviceKeys.list.queryOptions({ input: {} })),
   ],
   "/settings/theme": () => [read(admin.themes.state.queryOptions())],
+  "/settings/translations": () => [read(admin.store.texts.list.queryOptions())],
   "/settings/customer-events": () => [read(admin.customerEvents.get.queryOptions())],
   "/settings/checkout-fields": () => [
     read(admin.checkout.fields.get.queryOptions()),

@@ -1,5 +1,6 @@
 import { Button, Hint, IconButton, Input, Label } from "@openmers/ui"
 import { X } from "@openmers/ui/icons"
+import { m } from "../../paraglide/messages.js"
 import type { OptionValues } from "./productOptionsForm"
 
 /** Editable option rows (size, color) with their values. */
@@ -19,34 +20,34 @@ export function ProductOptionsFields({
 
   return (
     <div className="flex flex-col gap-2">
-      <Label>Options</Label>
+      <Label>{m.options()}</Label>
       {rows.map((row, index) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: rows are controlled and have no other identity
         <div key={index} className="flex flex-wrap items-end gap-2">
           <div className="flex w-40 flex-col gap-1">
-            <Label htmlFor={`option-${index}`}>Option name</Label>
+            <Label htmlFor={`option-${index}`}>{m.option_name()}</Label>
             <Input
               id={`option-${index}`}
               value={row.name}
               maxLength={100}
-              placeholder="Size"
+              placeholder={m.size()}
               onChange={(event) => patch(index, { name: event.target.value })}
             />
           </div>
           <div className="flex min-w-48 flex-1 flex-col gap-1">
-            <Label htmlFor={`option-values-${index}`}>Values, separated by commas</Label>
+            <Label htmlFor={`option-values-${index}`}>{m.values_separated_by_commas()}</Label>
             <Input
               id={`option-values-${index}`}
               value={row.values}
               maxLength={2000}
-              placeholder="Small, Medium, Large"
+              placeholder={m.small_medium_large()}
               onChange={(event) => patch(index, { values: event.target.value })}
             />
           </div>
           <IconButton
             type="button"
             variant="transparent"
-            aria-label={`Remove option ${row.name || index + 1}`}
+            aria-label={m.remove_option({ name: row.name || index + 1 })}
             onClick={() => onChange(rows.filter((_, i) => i !== index))}
           >
             <X />
@@ -58,10 +59,7 @@ export function ProductOptionsFields({
           {error}
         </Hint>
       ) : (
-        <Hint>
-          {hint ??
-            'For a product sold in several sizes or colors. Put a value with a comma in quotes: "1,5 L".'}
-        </Hint>
+        <Hint>{hint ?? m.for_a_product_sold_in_several_sizes_or()}</Hint>
       )}
       <Button
         type="button"
@@ -70,7 +68,7 @@ export function ProductOptionsFields({
         className="self-start"
         onClick={() => onChange([...rows, { name: "", values: "" }])}
       >
-        Add option
+        {m.add_option()}
       </Button>
     </div>
   )

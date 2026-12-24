@@ -16,6 +16,7 @@ import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { apiErrorCode, toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { PageContainer } from "../shell/PageContainer"
 import { usePageTitle } from "../shell/usePageTitle"
 import { ChannelDomains } from "./ChannelDomains"
@@ -32,17 +33,20 @@ import {
 type TextField = Exclude<ChannelField, "syncPrices">
 
 const fields: { name: TextField; label: string; hint?: string }[] = [
-  { name: "statementName", label: "Store name", hint: "Shown on the storefront and in e-mails" },
-  { name: "defaultCurrency", label: "Default currency" },
-  { name: "currencies", label: "Currencies", hint: "Comma separated, e.g. USD, EUR" },
-  { name: "defaultLang", label: "Default language" },
-  { name: "langs", label: "Languages", hint: "Comma separated, e.g. en, de" },
-  { name: "timezone", label: "Timezone" },
+  {
+    name: "statementName",
+    label: m.store_name(),
+    hint: m.shown_on_the_storefront_and_in_e_mails(),
+  },
+  { name: "defaultCurrency", label: m.default_currency() },
+  { name: "currencies", label: m.currencies(), hint: m.comma_separated_e_g_usd_eur() },
+  { name: "defaultLang", label: m.default_language() },
+  { name: "langs", label: m.languages(), hint: m.comma_separated_e_g_en_de() },
+  { name: "timezone", label: m.timezone() },
 ]
 
 // The API answers a refused currency change as CONFLICT, like a stale form.
-const CURRENCY_IN_USE =
-  "The default currency cannot change once the store has orders, carts, gift cards, price lists or shipping methods, and a currency in use cannot be removed. You can add another currency."
+const CURRENCY_IN_USE = m.the_default_currency_cannot_change_once_the_store()
 
 export function ChannelEdit({ id }: { id: string }) {
   const query = useQuery(rpc.admin.channels.get.queryOptions({ input: { id } }))
@@ -69,7 +73,7 @@ function SettingsForm({ channel }: { channel: ChannelDetail }) {
   const save = useMutation({
     mutationFn: (input: UpdateInput) => rpc.admin.channels.update(input),
     onSuccess: () => {
-      toast.success("Channel saved")
+      toast.success(m.channel_saved())
       void refresh()
     },
     onError: (error, input) => {
@@ -96,7 +100,7 @@ function SettingsForm({ channel }: { channel: ChannelDetail }) {
       <form className="flex flex-col gap-3" onSubmit={submit} noValidate>
         <div className="flex items-center gap-2">
           <Heading level="h1">{channel.statementName ?? channel.code}</Heading>
-          {channel.isDefault ? <Badge>Default</Badge> : null}
+          {channel.isDefault ? <Badge>{m.default()}</Badge> : null}
         </div>
         {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
         <fieldset className="flex flex-col gap-3" disabled={!canSave}>
@@ -127,19 +131,19 @@ function SettingsForm({ channel }: { channel: ChannelDetail }) {
             <Switch
               id="syncPrices"
               checked={values.syncPrices}
-              aria-label="Sync prices"
+              aria-label={m.sync_prices()}
               onCheckedChange={(checked) => setValues({ ...values, syncPrices: checked })}
             />
             <div className="flex flex-col">
-              <Label htmlFor="syncPrices">Sync prices</Label>
-              <Hint>Copy price list changes to other channels in the same currency.</Hint>
+              <Label htmlFor="syncPrices">{m.sync_prices()}</Label>
+              <Hint>{m.copy_price_list_changes_to_other_channels_in()}</Hint>
             </div>
           </div>
         </fieldset>
         {canSave ? (
           <div className="flex justify-end">
             <Button type="submit" isLoading={save.isPending}>
-              Save
+              {m.save()}
             </Button>
           </div>
         ) : null}

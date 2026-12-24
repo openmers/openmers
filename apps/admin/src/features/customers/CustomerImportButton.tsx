@@ -18,6 +18,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import { Counts, RowErrors } from "../products/ProductImportResult"
 import { splitProductCsv } from "../products/productImportChunks"
 
@@ -55,7 +56,8 @@ export function CustomerImportButton() {
   const run = useMutation({
     mutationFn: (dryRun: boolean) => importAll(text, dryRun),
     onSuccess: ({ dryRun, counts }) => {
-      if (!dryRun) toast.success(`Import: ${counts.created} new, ${counts.updated} updated`)
+      if (!dryRun)
+        toast.success(m.import_new_updated({ created: counts.created, updated: counts.updated }))
     },
     // parts before a failure are written
     onSettled: (_result, _error, dryRun) =>
@@ -72,7 +74,7 @@ export function CustomerImportButton() {
   return (
     <>
       <Button type="button" size="small" variant="secondary" onClick={() => setOpen(true)}>
-        Import CSV
+        {m.import_csv()}
       </Button>
       <FocusModal
         open={open}
@@ -83,16 +85,15 @@ export function CustomerImportButton() {
       >
         <FocusModalContent>
           <FocusModalHeader>
-            <FocusModalTitle>Import customers from CSV</FocusModalTitle>
+            <FocusModalTitle>{m.import_customers_from_csv()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody className="flex flex-col gap-3">
             <FocusModalDescription>
-              Files saved by other shop systems work as they are. A customer you already have keeps
-              everything; only empty fields are filled. Nobody gets an e-mail.
+              {m.files_saved_by_other_shop_systems_work_as()}
             </FocusModalDescription>
             {run.error ? <Alert variant="error">{toApiError(run.error).message}</Alert> : null}
             <div className="flex flex-col gap-1">
-              <Label htmlFor="customer-import-file">CSV file</Label>
+              <Label htmlFor="customer-import-file">{m.csv_file()}</Label>
               <Input
                 id="customer-import-file"
                 type="file"
@@ -104,7 +105,7 @@ export function CustomerImportButton() {
               />
             </div>
             <div className="flex flex-col gap-1">
-              <Label htmlFor="customer-import-text">CSV text</Label>
+              <Label htmlFor="customer-import-text">{m.csv_text()}</Label>
               <Textarea
                 id="customer-import-text"
                 rows={8}
@@ -112,11 +113,7 @@ export function CustomerImportButton() {
                 value={text}
                 onChange={(event) => change(event.target.value)}
               />
-              <Hint>
-                Columns: email (required), first name, last name, phone, tags, accepts marketing
-                (yes only for people who agreed), company, address1, address2, city, state, zip,
-                country (two letters).
-              </Hint>
+              <Hint>{m.columns_email_required_first_name_last_name_phone()}</Hint>
             </div>
             {result ? (
               <div className="flex flex-col gap-2">
@@ -133,7 +130,7 @@ export function CustomerImportButton() {
               disabled={run.isPending || text.trim() === ""}
               onClick={() => run.mutate(true)}
             >
-              Preview
+              {m.preview()}
             </Button>
             <Button
               type="button"
@@ -141,7 +138,7 @@ export function CustomerImportButton() {
               disabled={run.isPending || !ready}
               onClick={() => run.mutate(false)}
             >
-              Import
+              {m.import()}
             </Button>
           </FocusModalFooter>
         </FocusModalContent>

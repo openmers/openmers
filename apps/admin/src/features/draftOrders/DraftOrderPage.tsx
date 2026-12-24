@@ -5,6 +5,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatMoney } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { usePageTitle } from "../shell/usePageTitle"
 import { DraftOrderActions } from "./DraftOrderActions"
 import { DraftOrderForm } from "./DraftOrderForm"
@@ -20,7 +21,7 @@ export function DraftOrderPage({ id }: { id: string }) {
     mutationFn: (input: DraftOrderInput & { version: number }) =>
       rpc.admin.draftOrders.update({ id, ...input }),
     onSuccess: async () => {
-      toast.success("Draft saved")
+      toast.success(m.draft_saved())
       await queryClient.invalidateQueries({ queryKey: rpc.admin.draftOrders.key() })
     },
   })
@@ -34,7 +35,7 @@ export function DraftOrderPage({ id }: { id: string }) {
       <Container className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
           <Link to="/orders/drafts" className="text-sm font-medium hover:underline">
-            ← Draft orders
+            {m.draft_orders()}
           </Link>
           <div className="flex items-center gap-2">
             <Heading level="h2">{draft.number}</Heading>
@@ -45,30 +46,29 @@ export function DraftOrderPage({ id }: { id: string }) {
                 params={{ orderId: draft.order.id }}
                 className="text-sm font-medium hover:underline"
               >
-                Order {draft.order.number}
+                {m.order_2({ number: draft.order.number })}
               </Link>
             ) : null}
           </div>
         </div>
         {draft.exchangeOf ? (
           <Text size="small" className="text-muted-foreground">
-            Replaces goods returned from{" "}
+            {m.replaces_goods_returned_from()}{" "}
             <Link
               to="/orders/$orderId"
               params={{ orderId: draft.exchangeOf.id }}
               className="hover:underline"
             >
-              order {draft.exchangeOf.number}
+              {m.order_3({ number: draft.exchangeOf.number })}
             </Link>
-            . Leave the prices at 0, or enter the difference the customer pays. That return is not
-            refunded; deleting this draft before the goods arrive brings the refund back.
+            {m.leave_the_prices_at_0_or_enter_the()}
           </Text>
         ) : null}
         <Totals draft={draft} />
         {editable ? <DraftOrderActions draft={draft} /> : null}
         {draft.status === "paying" ? (
           <Text size="small" className="text-muted-foreground">
-            A payment is under way, so the draft cannot be changed now.
+            {m.a_payment_is_under_way_so_the_draft()}
           </Text>
         ) : null}
       </Container>
@@ -103,11 +103,11 @@ export function DraftOrderPage({ id }: { id: string }) {
 function Totals({ draft }: { draft: DraftOrder }) {
   const { totals, currency } = draft
   const rows = [
-    ["Items", totals.subtotal],
-    ["Discount", -totals.discount],
-    ["Delivery", totals.shipping],
-    ["Tax", totals.tax],
-    ["Total", totals.gross],
+    [m.items(), totals.subtotal],
+    [m.discount(), -totals.discount],
+    [m.delivery(), totals.shipping],
+    [m.tax(), totals.tax],
+    [m.total(), totals.gross],
   ] as const
   return (
     <dl className="flex flex-wrap gap-6">

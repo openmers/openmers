@@ -1,6 +1,7 @@
 import type { DateValue } from "@internationalized/date"
 import { Calendar as CalendarIcon, X } from "lucide-react"
 import { useState } from "react"
+import { m } from "../../paraglide/messages.js"
 import { InputGroup } from "../../ui/input-group"
 import { cn } from "../../utils/cn"
 import { useLocale } from "../../utils/locale"
@@ -49,7 +50,7 @@ export function DatePicker({
   size = "base",
   disabled = false,
   className,
-  "aria-label": ariaLabel = "Date input",
+  "aria-label": ariaLabel = m.date_input(),
 }: DatePickerProps) {
   const fallbackLocale = useLocale()
   const locale = localeProp ?? fallbackLocale
@@ -92,7 +93,7 @@ export function DatePicker({
               type="button"
               size="xsmall"
               variant="transparent"
-              aria-label="Open calendar"
+              aria-label={m.open_calendar()}
               disabled={disabled}
             >
               <CalendarIcon />
@@ -106,7 +107,7 @@ export function DatePicker({
               type="button"
               size="xsmall"
               variant="transparent"
-              aria-label="Clear date"
+              aria-label={m.clear_date()}
               disabled={disabled}
               onClick={(event) => {
                 event.preventDefault()

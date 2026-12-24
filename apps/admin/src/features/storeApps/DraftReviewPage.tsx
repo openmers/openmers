@@ -3,6 +3,9 @@ import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { usePermissions } from "../../lib/permissions"
+import { statusLabel } from "../../lib/statusLabel"
+import { lower } from "../../lib/text"
+import { m } from "../../paraglide/messages.js"
 import { serverErrorMessage } from "../apps/appsForm"
 import { usePageTitle } from "../shell/usePageTitle"
 import { AppPageView } from "./AppPageView"
@@ -30,14 +33,16 @@ export function DraftReviewPage({ id }: { id: string }) {
         <Heading level="h1">{review.app.name}</Heading>
         <Text size="small" className="text-muted-foreground">
           {review.liveVersion === null
-            ? "A new app. Nothing of it is live yet."
-            : `A change to the live version ${review.liveVersion}.`}
+            ? m.a_new_app_nothing_of_it_is_live()
+            : m.a_change_to_the_live_version({ liveVersion: review.liveVersion })}
         </Text>
-        {open ? null : <Alert variant="info">This draft was {review.status}.</Alert>}
-        {open && review.outdated ? (
-          <Alert variant="warning">
-            A newer version went live since this draft was opened. Move the draft onto it first.
+        {open ? null : (
+          <Alert variant="info">
+            {m.this_draft_was({ status: lower(statusLabel(review.status)) })}
           </Alert>
+        )}
+        {open && review.outdated ? (
+          <Alert variant="warning">{m.a_newer_version_went_live_since_this_draft()}</Alert>
         ) : null}
         {review.problems.map((problem) => (
           <Alert key={problem} variant="error">
@@ -57,7 +62,7 @@ export function DraftReviewPage({ id }: { id: string }) {
       />
       {works && review.hasPage ? (
         <Container className="flex h-144 flex-col gap-3">
-          <Heading level="h2">Its page</Heading>
+          <Heading level="h2">{m.its_page()}</Heading>
           <AppPageView key={review.revision} draft={review.id} />
         </Container>
       ) : null}

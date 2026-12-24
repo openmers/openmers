@@ -16,6 +16,7 @@ import {
 } from "@openmers/ui"
 import { type FormEvent, type ReactNode, useState } from "react"
 import { firstLanguage, useShopLanguages } from "../../lib/languages"
+import { m } from "../../paraglide/messages.js"
 import { type ChannelOption, ChannelsField } from "../channels/ChannelsField"
 import { PageColumns } from "../shell/PageColumns"
 import { CollectionLook } from "./CollectionLook"
@@ -103,7 +104,7 @@ export function CollectionForm({
                 {ruleEditor}
 
                 <div className="flex flex-col gap-1">
-                  <Label htmlFor="parentId">Parent collection</Label>
+                  <Label htmlFor="parentId">{m.parent_collection()}</Label>
                   <Select
                     value={values.parentId === "" ? "__root__" : values.parentId}
                     onValueChange={(parentId) =>
@@ -114,7 +115,7 @@ export function CollectionForm({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="__root__">No parent (root)</SelectItem>
+                      <SelectItem value="__root__">{m.no_parent_root()}</SelectItem>
                       {parents.map((parent) => (
                         <SelectItem key={parent.publicId} value={parent.publicId}>
                           {parent.label}
@@ -134,19 +135,21 @@ export function CollectionForm({
                           onChange({ ...values, inheritFilters: checked })
                         }
                       />
-                      <Label htmlFor="inheritFilters">Inherit filters from parent</Label>
+                      <Label htmlFor="inheritFilters">{m.inherit_filters_from_parent()}</Label>
                     </div>
                     {values.inheritFilters ? (
                       <div className="flex flex-col gap-2 rounded-lg border border-border bg-card p-3">
                         {inherited.length === 0 ? (
-                          <Text size="small">No filters to inherit from this parent chain.</Text>
+                          <Text size="small">
+                            {m.no_filters_to_inherit_from_this_parent_chain()}
+                          </Text>
                         ) : (
                           inherited.map((group) => (
                             <div key={group.parentId} className="flex flex-col gap-1">
                               <Text size="small" weight="plus">
-                                Inherited from {group.parentName}
+                                {m.inherited_from({ parentName: group.parentName })}
                               </Text>
-                              <ul className="list-disc pl-5 text-sm">
+                              <ul className="list-disc ps-5 text-sm">
                                 {group.labels.map((label) => (
                                   <li key={`${group.parentId}-${label}`}>{label}</li>
                                 ))}
@@ -154,17 +157,14 @@ export function CollectionForm({
                             </div>
                           ))
                         )}
-                        <Hint>
-                          Products must match this collection's own filters and every inherited
-                          filter.
-                        </Hint>
+                        <Hint>{m.products_must_match_this_collections_own_filters_and()}</Hint>
                       </div>
                     ) : null}
                   </div>
                 ) : null}
 
                 <div className="flex flex-col gap-1">
-                  <Label htmlFor="position">Position</Label>
+                  <Label htmlFor="position">{m.position()}</Label>
                   <Input
                     id="position"
                     inputMode="numeric"
@@ -175,7 +175,7 @@ export function CollectionForm({
                   {errors.position ? (
                     <Hint variant="error">{errors.position}</Hint>
                   ) : (
-                    <Hint>Lower numbers come first.</Hint>
+                    <Hint>{m.lower_numbers_come_first()}</Hint>
                   )}
                 </div>
               </fieldset>
@@ -184,7 +184,7 @@ export function CollectionForm({
                 <ChannelsField
                   channels={channels}
                   value={channelIds}
-                  noun="collection"
+                  noun={m.collection_2()}
                   disabled={!canSave}
                   onChange={onChannelChange}
                 />
@@ -194,7 +194,7 @@ export function CollectionForm({
                 {children}
                 {canSave ? (
                   <Button type="submit" isLoading={pending}>
-                    {mode === "create" ? "Create" : "Save"}
+                    {mode === "create" ? m.create() : m.save()}
                   </Button>
                 ) : null}
               </div>
@@ -212,7 +212,7 @@ export function CollectionForm({
             onChange={onChange}
           />
           <Container className="flex flex-col gap-3">
-            <Heading level="h2">SEO</Heading>
+            <Heading level="h2">{m.seo()}</Heading>
             <fieldset className="flex flex-col gap-3" disabled={!canSave}>
               <CollectionSeoFields values={values} onChange={onChange} lang={lang} />
             </fieldset>

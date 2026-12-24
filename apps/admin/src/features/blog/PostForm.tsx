@@ -17,6 +17,7 @@ import { type FormEvent, type ReactNode, useState } from "react"
 import { MediaPicker } from "../../components/MediaPicker"
 import { firstLanguage, useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { type ChannelOption, ChannelsField } from "../channels/ChannelsField"
 import { PageColumns } from "../shell/PageColumns"
 import { PostSeoFields, PostTranslationFields } from "./PostTranslationFields"
@@ -95,11 +96,11 @@ export function PostForm({
                 {media ? (
                   <MediaPicker
                     id="coverMediaId"
-                    label="Cover image"
+                    label={m.cover_image()}
                     value={values.coverMediaId}
                     options={media}
-                    noneLabel="No cover"
-                    hint="The latest library images of this channel."
+                    noneLabel={m.no_cover()}
+                    hint={m.the_latest_library_images_of_this_channel()}
                     canUpload={can("media:write")}
                     onChange={(coverMediaId) => onChange({ ...values, coverMediaId })}
                   />
@@ -115,10 +116,10 @@ export function PostForm({
 
                 {tags ? (
                   <div className="flex flex-col gap-1">
-                    <Label>Tags</Label>
+                    <Label>{m.tags()}</Label>
                     <div className="flex flex-wrap gap-2">
                       {tags.length === 0 ? (
-                        <Hint>No tags yet.</Hint>
+                        <Hint>{m.no_tags_yet()}</Hint>
                       ) : (
                         tags.map((tag) => (
                           <label key={tag.publicId} className="flex items-center gap-1 text-sm">
@@ -140,7 +141,7 @@ export function PostForm({
                 <ChannelsField
                   channels={channels}
                   value={channelIds}
-                  noun="post"
+                  noun={m.post_2()}
                   disabled={!canSave}
                   onChange={onChannelChange}
                 />
@@ -150,7 +151,7 @@ export function PostForm({
                 {children}
                 {canSave ? (
                   <Button type="submit" isLoading={pending} disabled={Boolean(queryError)}>
-                    {mode === "create" ? "Create" : "Save"}
+                    {mode === "create" ? m.create() : m.save()}
                   </Button>
                 ) : null}
               </div>
@@ -164,7 +165,7 @@ export function PostForm({
           <Container>
             <fieldset className="flex flex-col gap-3" disabled={!canSave}>
               <div className="flex flex-col gap-1">
-                <Label htmlFor="status">Status</Label>
+                <Label htmlFor="status">{m.status()}</Label>
                 <Select
                   value={values.status}
                   onValueChange={(status) => onChange({ ...values, status: status as PostStatus })}
@@ -173,26 +174,24 @@ export function PostForm({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="draft">Draft</SelectItem>
-                    <SelectItem value="published">Published</SelectItem>
+                    <SelectItem value="draft">{m.draft()}</SelectItem>
+                    <SelectItem value="published">{m.published()}</SelectItem>
                   </SelectContent>
                 </Select>
-                <Hint>Only published, dated posts are served on the storefront.</Hint>
+                <Hint>{m.only_published_dated_posts_are_served_on_the()}</Hint>
               </div>
               <div className="flex flex-col gap-1">
-                <Label htmlFor="publishedAt">Publish at</Label>
+                <Label htmlFor="publishedAt">{m.publish_at()}</Label>
                 <Input
                   id="publishedAt"
                   type="datetime-local"
                   value={values.publishedAt}
                   onChange={(event) => onChange({ ...values, publishedAt: event.target.value })}
                 />
-                <Hint>
-                  Your local time. A future date schedules the post and it goes live then.
-                </Hint>
+                <Hint>{m.your_local_time_a_future_date_schedules_the()}</Hint>
               </div>
               <div className="flex flex-col gap-1">
-                <Label htmlFor="authorName">Author</Label>
+                <Label htmlFor="authorName">{m.author()}</Label>
                 <Input
                   id="authorName"
                   value={values.authorName}
@@ -202,19 +201,19 @@ export function PostForm({
               <div className="flex items-center gap-2">
                 <Switch
                   id="commentsEnabled"
-                  aria-label="Allow comments"
+                  aria-label={m.allow_comments()}
                   checked={values.commentsEnabled}
                   onCheckedChange={(commentsEnabled) => onChange({ ...values, commentsEnabled })}
                 />
-                <Label htmlFor="commentsEnabled">Allow comments</Label>
+                <Label htmlFor="commentsEnabled">{m.allow_comments()}</Label>
               </div>
             </fieldset>
           </Container>
           <Container className="flex flex-col gap-3">
-            <Heading level="h2">SEO</Heading>
+            <Heading level="h2">{m.seo()}</Heading>
             <fieldset className="flex flex-col gap-3" disabled={!canSave}>
               <div className="flex flex-col gap-1">
-                <Label htmlFor="robots">Robots</Label>
+                <Label htmlFor="robots">{m.robots()}</Label>
                 <Input
                   id="robots"
                   value={values.robots}

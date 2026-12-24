@@ -1,5 +1,6 @@
 import { type Editor, useEditorState } from "@tiptap/react"
 import { Table } from "lucide-react"
+import { m } from "../../paraglide/messages.js"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,7 +16,7 @@ export function TableTool({ editor, disabled }: { editor: Editor; disabled: bool
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Tool label="Table" active={inside} disabled={disabled}>
+        <Tool label={m.table()} active={inside} disabled={disabled}>
           <Table />
         </Tool>
       </DropdownMenuTrigger>
@@ -23,29 +24,31 @@ export function TableTool({ editor, disabled }: { editor: Editor; disabled: bool
         {inside ? (
           <>
             <DropdownMenuItem onSelect={() => run().addRowBefore().run()}>
-              Add row above
+              {m.add_row_above()}
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={() => run().addRowAfter().run()}>
-              Add row below
+              {m.add_row_below()}
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={() => run().addColumnBefore().run()}>
-              Add column before
+              {m.add_column_before()}
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={() => run().addColumnAfter().run()}>
-              Add column after
+              {m.add_column_after()}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={() => run().deleteRow().run()}>Delete row</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => run().deleteRow().run()}>
+              {m.delete_row()}
+            </DropdownMenuItem>
             <DropdownMenuItem onSelect={() => run().deleteColumn().run()}>
-              Delete column
+              {m.delete_column()}
             </DropdownMenuItem>
             <DropdownMenuItem variant="destructive" onSelect={() => run().deleteTable().run()}>
-              Delete table
+              {m.delete_table()}
             </DropdownMenuItem>
           </>
         ) : (
           <DropdownMenuItem onSelect={() => run().insertTable({ rows: 3, cols: 3 }).run()}>
-            Insert table
+            {m.insert_table()}
           </DropdownMenuItem>
         )}
       </DropdownMenuContent>

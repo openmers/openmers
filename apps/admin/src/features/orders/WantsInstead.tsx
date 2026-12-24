@@ -1,4 +1,5 @@
 import { Alert } from "@openmers/ui"
+import { m } from "../../paraglide/messages.js"
 
 /** What the customer asked for in place of the money, and how to give it before it is paid back. */
 export function WantsInstead({
@@ -12,8 +13,10 @@ export function WantsInstead({
   const open = !data.exchange && (state === "requested" || state === "approved")
   return (
     <Alert variant="info">
-      The customer wants an exchange: {data.wantsInstead}.
-      {open ? " Start it below; receiving the return without it pays the money back." : ""}
+      {m.the_customer_wants_an_exchange({
+        wantsInstead: data.wantsInstead,
+        detail: open ? m.start_it_below_receiving_the_return_without_it() : "",
+      })}
     </Alert>
   )
 }

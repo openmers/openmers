@@ -20,6 +20,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { repeatable } from "../../lib/repeatable"
+import { m } from "../../paraglide/messages.js"
 import { Counts, RowErrors, RowWarnings } from "./ProductImportResult"
 import {
   type ImportResult,
@@ -74,7 +75,7 @@ export function ProductImportButton() {
       } catch (failure) {
         throw new ImportRunError(
           runId,
-          failure instanceof Error ? failure.message : "Could not split the CSV",
+          failure instanceof Error ? failure.message : m.could_not_split_the_csv(),
           dryRun,
         )
       }
@@ -89,11 +90,11 @@ export function ProductImportButton() {
           )
           merged = mergeProductImportResults(merged, next, chunk)
         } catch (failure) {
-          const part = `Part ${index + 1} of ${chunks.length} failed`
+          const part = m.part_of_failed({ index: index + 1, count: chunks.length })
           const detail =
             dryRun || writtenRows(merged) === 0
               ? part
-              : `${part} after ${writtenRows(merged)} rows were written; re-running is safe (upsert)`
+              : m.after_rows_were_written_re_running_is_safe({ part, merged: writtenRows(merged) })
           throw new ImportRunError(runId, `${detail}: ${toApiError(failure).message}`, dryRun)
         }
       }
@@ -111,7 +112,9 @@ export function ProductImportButton() {
       }
       setPreview(null)
       setImported(result)
-      toast.success(`Import: ${writtenRows(result)} rows, ${result.counts.failed} errors`)
+      toast.success(
+        m.import_rows_errors({ result: writtenRows(result), failed: result.counts.failed }),
+      )
       void queryClient.invalidateQueries({ queryKey: rpc.admin.products.key() })
     },
     onError: (failure) => {
@@ -156,7 +159,7 @@ export function ProductImportButton() {
   return (
     <>
       <Button size="small" variant="secondary" onClick={() => setOpen(true)}>
-        Import CSV
+        {m.import_csv()}
       </Button>
       <FocusModal
         open={open}
@@ -167,21 +170,18 @@ export function ProductImportButton() {
       >
         <FocusModalContent>
           <FocusModalHeader>
-            <FocusModalTitle>Import products from CSV</FocusModalTitle>
+            <FocusModalTitle>{m.import_products_from_csv()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody className="flex flex-col gap-3">
             <FocusModalDescription>
-              Paste CSV text or read a file. Preview first; the import runs through the same upsert
-              path as the bulk API. Empty cells leave stored values unchanged.
+              {m.paste_csv_text_or_read_a_file_preview()}
             </FocusModalDescription>
             {error ? <Alert variant="error">{error}</Alert> : null}
             {run.isPending && progress ? (
-              <Hint>
-                Part {progress.part} of {progress.total}
-              </Hint>
+              <Hint>{m.part_of({ part: progress.part, total: progress.total })}</Hint>
             ) : null}
             <div className="flex flex-col gap-1">
-              <Label htmlFor="product-import-file">CSV file</Label>
+              <Label htmlFor="product-import-file">{m.csv_file()}</Label>
               <Input
                 id="product-import-file"
                 type="file"
@@ -191,7 +191,7 @@ export function ProductImportButton() {
               {fileName ? <Hint>{fileName}</Hint> : null}
             </div>
             <div className="flex flex-col gap-1">
-              <Label htmlFor="product-import-text">CSV text</Label>
+              <Label htmlFor="product-import-text">{m.csv_text()}</Label>
               <Textarea
                 id="product-import-text"
                 rows={8}
@@ -200,11 +200,7 @@ export function ProductImportButton() {
                 value={text}
                 onChange={(event) => changeText(event.target.value)}
               />
-              <Hint>
-                Columns: sku, name, taxCategoryCode, price (in the shop's currency), stock (at the
-                first warehouse), slug, lang, description, seoTitle, seoDescription, status
-                (draft|active|archived), facetValues (facetCode:code|...).
-              </Hint>
+              <Hint>{m.columns_sku_name_taxcategorycode_price_in_the_shops()}</Hint>
             </div>
             {shown ? (
               <div className="flex flex-col gap-2">
@@ -213,7 +209,7 @@ export function ProductImportButton() {
                 <RowWarnings result={shown} />
                 {preview && preview.counts.failed > 0 ? (
                   <Alert variant="warning">
-                    Invalid rows are skipped; the {validRows} valid rows can still be imported.
+                    {m.invalid_rows_are_skipped_the_valid_rows_can({ validRows })}
                   </Alert>
                 ) : null}
               </div>
@@ -227,7 +223,7 @@ export function ProductImportButton() {
               disabled={run.isPending || text.trim() === ""}
               onClick={() => run.mutate(true)}
             >
-              Preview
+              {m.preview()}
             </Button>
             <Button
               type="button"
@@ -235,7 +231,7 @@ export function ProductImportButton() {
               disabled={run.isPending || !preview || validRows === 0}
               onClick={() => run.mutate(false)}
             >
-              {validRows > 0 ? `Import ${validRows} rows` : "Import rows"}
+              {validRows > 0 ? m.import_rows({ validRows }) : m.import_rows_2()}
             </Button>
           </FocusModalFooter>
         </FocusModalContent>

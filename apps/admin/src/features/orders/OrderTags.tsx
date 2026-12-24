@@ -4,6 +4,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 
 /** Order tags: chips with remove, plus an add field. Writes only with `orders:write`. */
 export function OrderTags({ id, tags = [] }: { id: string; tags?: string[] }) {
@@ -35,11 +36,11 @@ export function OrderTags({ id, tags = [] }: { id: string; tags?: string[] }) {
 
   return (
     <Container className="flex flex-col gap-2">
-      <Heading level="h3">Tags</Heading>
+      <Heading level="h3">{m.tags()}</Heading>
       <div className="flex flex-wrap items-center gap-2">
         {tags.length === 0 ? (
           <Text size="small" className="text-muted-foreground">
-            No tags yet.
+            {m.no_tags_yet()}
           </Text>
         ) : null}
         {tags.map((tag) => (
@@ -50,11 +51,11 @@ export function OrderTags({ id, tags = [] }: { id: string; tags?: string[] }) {
                 type="button"
                 size="small"
                 variant="secondary"
-                aria-label={`Remove tag ${tag}`}
+                aria-label={m.remove_tag_2({ tag })}
                 disabled={remove.isPending}
                 onClick={() => remove.mutate(tag)}
               >
-                Remove
+                {m.remove_2()}
               </Button>
             ) : null}
           </div>
@@ -64,8 +65,8 @@ export function OrderTags({ id, tags = [] }: { id: string; tags?: string[] }) {
         <div className="flex flex-col gap-1">
           <div className="flex items-end gap-2">
             <Input
-              aria-label="New order tag"
-              placeholder="e.g. urgent"
+              aria-label={m.new_order_tag()}
+              placeholder={m.e_g_urgent()}
               maxLength={64}
               aria-invalid={draftError ? true : undefined}
               aria-describedby={draftError ? "order-tag-error" : undefined}
@@ -82,7 +83,7 @@ export function OrderTags({ id, tags = [] }: { id: string; tags?: string[] }) {
               disabled={add.isPending || draft.trim().length === 0}
               onClick={() => add.mutate()}
             >
-              Add tag
+              {m.add_tag()}
             </Button>
           </div>
           {draftError ? (

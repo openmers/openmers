@@ -1,5 +1,6 @@
 import { DatePicker, parseDate } from "@openmers/ui"
 import type { ComponentProps } from "react"
+import { m } from "../../paraglide/messages.js"
 
 export type Day = NonNullable<ComponentProps<typeof DatePicker>["value"]>
 export type DayRange = { from?: Day; to?: Day }
@@ -110,7 +111,7 @@ export function OrderDateRange({
   return (
     <>
       <DatePicker
-        aria-label="Placed from"
+        aria-label={m.placed_from()}
         value={value.from}
         maxValue={value.to}
         onValueChange={(from) => onChange({ ...value, from })}
@@ -118,7 +119,7 @@ export function OrderDateRange({
         className="w-40"
       />
       <DatePicker
-        aria-label="Placed to"
+        aria-label={m.placed_to()}
         value={value.to}
         minValue={value.from}
         onValueChange={(to) => onChange({ ...value, to })}

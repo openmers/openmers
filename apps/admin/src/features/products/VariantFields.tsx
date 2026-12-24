@@ -10,6 +10,7 @@ import {
   SelectValue,
 } from "@openmers/ui"
 import type { ReactNode } from "react"
+import { m } from "../../paraglide/messages.js"
 import { VariantGoodsFields } from "./VariantGoodsFields"
 import type {
   TaxCategory,
@@ -22,14 +23,14 @@ import type {
 const NONE = "__none__"
 
 const numbers = [
-  ["weight", "Weight"],
-  ["length", "Length"],
-  ["width", "Width"],
-  ["height", "Height"],
-  ["leadTimeDays", "Lead time (days)"],
-  ["minOrderQty", "Min order qty"],
-  ["orderMultiple", "Order multiple"],
-  ["backorderFloor", "Backorder floor"],
+  ["weight", m.weight()],
+  ["length", m.length()],
+  ["width", m.width()],
+  ["height", m.height()],
+  ["leadTimeDays", m.lead_time_days()],
+  ["minOrderQty", m.min_order_qty()],
+  ["orderMultiple", m.order_multiple()],
+  ["backorderFloor", m.backorder_floor()],
 ] as const
 
 function Field({
@@ -73,7 +74,7 @@ export function VariantFields({
   return (
     <div className="flex flex-col gap-3">
       <div className="grid grid-cols-2 gap-3">
-        <Field id="variant-sku" label="SKU" error={errors.sku}>
+        <Field id="variant-sku" label={m.sku()} error={errors.sku}>
           <Input
             id="variant-sku"
             value={values.sku}
@@ -82,7 +83,7 @@ export function VariantFields({
             onChange={(event) => change({ sku: event.target.value })}
           />
         </Field>
-        <Field id="variant-tax" label="Tax category" error={errors.taxCategoryCode}>
+        <Field id="variant-tax" label={m.tax_category()} error={errors.taxCategoryCode}>
           <Select
             value={values.taxCategoryCode}
             onValueChange={(taxCategoryCode) => change({ taxCategoryCode })}
@@ -92,7 +93,7 @@ export function VariantFields({
               aria-invalid={errors.taxCategoryCode ? true : undefined}
               aria-describedby={errors.taxCategoryCode ? "variant-tax-error" : undefined}
             >
-              <SelectValue placeholder="Select" />
+              <SelectValue placeholder={m.select_2()} />
             </SelectTrigger>
             <SelectContent>
               {taxCategories.map((category) => (
@@ -103,7 +104,7 @@ export function VariantFields({
             </SelectContent>
           </Select>
         </Field>
-        <Field id="variant-fulfillment" label="Fulfillment">
+        <Field id="variant-fulfillment" label={m.fulfillment()}>
           <Select
             value={values.fulfillmentType}
             onValueChange={(next) =>
@@ -114,19 +115,16 @@ export function VariantFields({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="physical">Physical</SelectItem>
-              <SelectItem value="digital">Digital</SelectItem>
-              <SelectItem value="gift_card">Gift card</SelectItem>
+              <SelectItem value="physical">{m.physical()}</SelectItem>
+              <SelectItem value="digital">{m.digital()}</SelectItem>
+              <SelectItem value="gift_card">{m.gift_card()}</SelectItem>
             </SelectContent>
           </Select>
           {values.fulfillmentType === "gift_card" ? (
-            <Hint>
-              The buyer finds one code per piece on the paid order, worth what they paid. Tax is due
-              when the card is spent, not on the card.
-            </Hint>
+            <Hint>{m.the_buyer_finds_one_code_per_piece_on()}</Hint>
           ) : null}
         </Field>
-        <Field id="variant-barcode" label="Barcode" error={errors.barcode}>
+        <Field id="variant-barcode" label={m.barcode()} error={errors.barcode}>
           <Input
             id="variant-barcode"
             value={values.barcode}
@@ -159,7 +157,7 @@ export function VariantFields({
             disabled={values.fulfillmentType === "gift_card"}
             onCheckedChange={(trackInventory) => change({ trackInventory })}
           />
-          <Label htmlFor="variant-track">Track inventory</Label>
+          <Label htmlFor="variant-track">{m.track_inventory()}</Label>
         </div>
         <div className="flex items-center gap-2">
           <Checkbox
@@ -167,7 +165,7 @@ export function VariantFields({
             checked={values.allowBackorder}
             onCheckedChange={(allowBackorder) => change({ allowBackorder })}
           />
-          <Label htmlFor="variant-backorder">Allow backorder</Label>
+          <Label htmlFor="variant-backorder">{m.allow_backorder()}</Label>
         </div>
       </div>
       <VariantGoodsFields values={values} errors={errors} change={change} />
@@ -188,7 +186,7 @@ export function VariantFields({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={NONE}>Not set</SelectItem>
+              <SelectItem value={NONE}>{m.not_set()}</SelectItem>
               {option.values.map((value) => (
                 <SelectItem key={value.code} value={value.code}>
                   {value.name}

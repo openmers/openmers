@@ -1,35 +1,36 @@
 import type { ErrorCode } from "@openmers/contract"
+import { m } from "../paraglide/messages.js"
 import { RpcError } from "./api"
+import { serverText } from "./serverText"
 
 export type ApiErrorCode = ErrorCode | "NETWORK"
 export type ApiError = { code: ApiErrorCode; message: string }
 
-// shortcut: English-only messages, move to Lingui catalogs with admin i18n.
 export const COMPANY_ORDER_NOT_ALLOWED_MESSAGE =
-  "This customer's company cannot place orders (status or role)."
+  m.this_customers_company_cannot_place_orders_status_or()
 
 const messages: Record<ApiErrorCode, string> = {
-  INVALID_INPUT: "Some fields are invalid.",
-  TERMS_REQUIRED: "The terms consent is required.",
-  UNAUTHENTICATED: "Your session has ended or the credentials are wrong.",
-  FORBIDDEN: "You do not have permission for this action.",
-  NOT_FOUND: "The record was not found.",
-  CONFLICT: "The record was changed by someone else. Reload and try again.",
-  RATE_LIMITED: "Too many requests. Wait a moment and try again.",
-  TOO_MANY: "Daily AI limit reached",
-  CHANNEL_UNKNOWN: "The selected channel is unknown.",
-  INSUFFICIENT_STOCK: "Not enough stock.",
-  IDEMPOTENCY_MISMATCH: "This request was already sent with different data.",
-  CART_CHANGED: "The cart changed.",
-  COUPON_EXHAUSTED: "The coupon is no longer available (limit reached, disabled or expired).",
-  INVALID_TRANSITION: "This status change is not allowed.",
-  REFUND_EXCEEDS: "The refund exceeds the captured amount.",
+  INVALID_INPUT: m.some_fields_are_invalid(),
+  TERMS_REQUIRED: m.the_terms_consent_is_required(),
+  UNAUTHENTICATED: m.your_session_has_ended_or_the_credentials_are(),
+  FORBIDDEN: m.you_do_not_have_permission_for_this_action(),
+  NOT_FOUND: m.the_record_was_not_found(),
+  CONFLICT: m.the_record_was_changed_by_someone_else_reload(),
+  RATE_LIMITED: m.too_many_requests_wait_a_moment_and_try(),
+  TOO_MANY: m.daily_ai_limit_reached(),
+  CHANNEL_UNKNOWN: m.the_selected_channel_is_unknown(),
+  INSUFFICIENT_STOCK: m.not_enough_stock(),
+  IDEMPOTENCY_MISMATCH: m.this_request_was_already_sent_with_different_data(),
+  CART_CHANGED: m.the_cart_changed(),
+  COUPON_EXHAUSTED: m.the_coupon_is_no_longer_available_limit_reached(),
+  INVALID_TRANSITION: m.this_status_change_is_not_allowed(),
+  REFUND_EXCEEDS: m.the_refund_exceeds_the_captured_amount(),
   COMPANY_ORDER_NOT_ALLOWED: COMPANY_ORDER_NOT_ALLOWED_MESSAGE,
-  DOMAIN_LOCKED: "This domain keeps the store or this admin reachable and cannot be removed.",
-  SETUP_REQUIRED: "The store is not set up yet.",
-  SETUP_DONE: "Setup is already complete.",
-  INTERNAL: "Something went wrong on the server.",
-  NETWORK: "The server could not be reached.",
+  DOMAIN_LOCKED: m.this_domain_keeps_the_store_or_this_admin(),
+  SETUP_REQUIRED: m.the_store_is_not_set_up_yet(),
+  SETUP_DONE: m.setup_is_already_complete(),
+  INTERNAL: m.something_went_wrong_on_the_server(),
+  NETWORK: m.the_server_could_not_be_reached(),
 }
 
 // Transport-level codes (e.g. input validation's BAD_REQUEST) mapped to contract codes.
@@ -57,8 +58,10 @@ function invalidField(data: unknown): string | undefined {
   if (!issue) return
   const name = String(issue.path.findLast((part) => typeof part === "string") ?? "")
   const words = name.replace(/([A-Z])/g, " $1").toLowerCase()
-  const label = words && `${words.charAt(0).toUpperCase()}${words.slice(1)}: `
-  return `${label}${issue.message}.`
+  const label = words && serverText(`${words.charAt(0).toUpperCase()}${words.slice(1)}`)
+  const reason = serverText(issue.message) ?? serverText(`${issue.message}.`)
+  if (!reason) return
+  return `${label ? `${label}: ` : ""}${reason.replace(/\.$/, "")}.`
 }
 
 /** The server's reason for a refusal (4xx), when it is one readable line; otherwise undefined. */
@@ -71,7 +74,9 @@ function refusalReason(error: RpcError, code: ApiErrorCode): string | undefined 
   if (message.toUpperCase().replaceAll(" ", "_") === error.code) return
   // A lost write race: "Reload and try again" is the useful part.
   if (code === "CONFLICT" && /\bchanged\b/.test(message)) return
-  const text = message.charAt(0).toUpperCase() + message.slice(1)
+  const known = serverText(message)
+  if (!known) return
+  const text = known.charAt(0).toUpperCase() + known.slice(1)
   return /[.!?]$/.test(text) ? text : `${text}.`
 }
 
@@ -89,9 +94,7 @@ export function toApiError(error: unknown): ApiError {
 /** Customer writes are only offered with `customers:write`, so a refusal means a shared record. */
 export function customerWriteMessage(error: unknown): string {
   const { code, message } = toApiError(error)
-  return code === "FORBIDDEN"
-    ? "This customer also belongs to channels you cannot manage."
-    : message
+  return code === "FORBIDDEN" ? m.this_customer_also_belongs_to_channels_you_cannot() : message
 }
 
 export function apiErrorCode(error: unknown): ApiErrorCode {

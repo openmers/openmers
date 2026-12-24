@@ -2,6 +2,7 @@ import { Button, Label, Text, toast } from "@openmers/ui"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 /** Current members in collection order (the storefront's default sort), moved one step at a time. */
 export function CollectionMemberOrder({
@@ -22,7 +23,7 @@ export function CollectionMemberOrder({
     mutationFn: (input: { productPublicId: string; position: number }) =>
       rpc.admin.collections.reorderProducts({ publicId: collectionPublicId, ...input }),
     onSuccess: (result) => {
-      toast.success("Order saved")
+      toast.success(m.order_saved())
       onSaved(result.productPublicIds)
       void queryClient.invalidateQueries({
         queryKey: rpc.admin.collections.get.key({ input: { publicId: collectionPublicId } }),
@@ -33,10 +34,10 @@ export function CollectionMemberOrder({
 
   return (
     <div className="flex flex-col gap-2">
-      <Label id="collection-members-label">Current members</Label>
+      <Label id="collection-members-label">{m.current_members()}</Label>
       {productPublicIds.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
-          No products in this collection.
+          {m.no_products_in_this_collection()}
         </Text>
       ) : (
         <ol aria-labelledby="collection-members-label" className="flex flex-col gap-2">
@@ -54,25 +55,25 @@ export function CollectionMemberOrder({
                       type="button"
                       size="small"
                       variant="secondary"
-                      aria-label={`Move ${name} up`}
+                      aria-label={m.move_up({ name })}
                       disabled={index === 0 || mutation.isPending}
                       onClick={() =>
                         mutation.mutate({ productPublicId: publicId, position: index - 1 })
                       }
                     >
-                      Up
+                      {m.up()}
                     </Button>
                     <Button
                       type="button"
                       size="small"
                       variant="secondary"
-                      aria-label={`Move ${name} down`}
+                      aria-label={m.move_down({ name })}
                       disabled={index === productPublicIds.length - 1 || mutation.isPending}
                       onClick={() =>
                         mutation.mutate({ productPublicId: publicId, position: index + 1 })
                       }
                     >
-                      Down
+                      {m.down()}
                     </Button>
                   </div>
                 ) : null}

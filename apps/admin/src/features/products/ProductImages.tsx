@@ -24,6 +24,7 @@ import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { IMAGE_ACCEPT, VIDEO_ACCEPT } from "../../lib/richTextImageUpload"
 import { uploadMedia } from "../../lib/uploadMedia"
+import { m } from "../../paraglide/messages.js"
 import type { ProductDetail } from "./productFormState"
 
 const ALL = "all"
@@ -68,7 +69,7 @@ export function ProductImages({
     },
     onSuccess: async () => {
       setError(null)
-      toast.success("Images saved")
+      toast.success(m.images_saved())
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: rpc.admin.products.media.get.key({ input }) }),
         queryClient.invalidateQueries({ queryKey: rpc.admin.media.key() }),
@@ -97,7 +98,7 @@ export function ProductImages({
   return (
     <Container className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Heading level="h3">Images</Heading>
+        <Heading level="h3">{m.images()}</Heading>
         {levels.length > 0 ? (
           <Select
             size="small"
@@ -108,11 +109,11 @@ export function ProductImages({
               setLevel(next === ALL ? "" : next)
             }}
           >
-            <SelectTrigger aria-label="Images shown for" className="w-48">
+            <SelectTrigger aria-label={m.images_shown_for()} className="w-48">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL}>All variants</SelectItem>
+              <SelectItem value={ALL}>{m.all_variants()}</SelectItem>
               {levels.map((item) => (
                 <SelectItem key={item.key} value={item.key}>
                   {item.label}
@@ -128,13 +129,13 @@ export function ProductImages({
       {query.data && images.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
           {optionValue
-            ? "No images of its own, so the images of all variants are shown."
-            : "No images yet. The first image is shown in lists and search."}
+            ? m.no_images_of_its_own_so_the_images()
+            : m.no_images_yet_the_first_image_is_shown()}
         </Text>
       ) : null}
       <ul className="flex flex-wrap gap-3">
         {images.map((item, index) => {
-          const name = item.fileName ?? `image ${index + 1}`
+          const name = item.fileName ?? m.image_2({ index: index + 1 })
           return (
             <li key={item.id} className="flex w-32 flex-col gap-2">
               {item.video ? (
@@ -158,7 +159,7 @@ export function ProductImages({
                   <IconButton
                     type="button"
                     size="small"
-                    aria-label={`Move ${name} forward`}
+                    aria-label={m.move_forward({ name })}
                     disabled={index === 0 || save.isPending}
                     onClick={() => moveUp(index)}
                   >
@@ -168,11 +169,11 @@ export function ProductImages({
                     type="button"
                     size="small"
                     variant="secondary"
-                    aria-label={`Remove ${name}`}
+                    aria-label={m.remove({ name })}
                     disabled={save.isPending}
                     onClick={() => set(ids.filter((id) => id !== item.id))}
                   >
-                    Remove
+                    {m.remove_2()}
                   </Button>
                 </div>
               ) : null}
@@ -182,7 +183,7 @@ export function ProductImages({
       </ul>
       {canUpload && query.data ? (
         <div className="flex flex-col gap-1">
-          <Label htmlFor="product-image-upload">Upload images or videos</Label>
+          <Label htmlFor="product-image-upload">{m.upload_images_or_videos()}</Label>
           <Input
             id="product-image-upload"
             type="file"
@@ -195,20 +196,16 @@ export function ProductImages({
               if (files.length > 0) save.mutate({ mediaIds: ids, files })
             }}
           />
-          <Hint>
-            {save.isPending
-              ? "Saving…"
-              : "Pictures up to 20 MB, MP4 or WebM videos up to 100 MB. Videos are shown after the pictures."}
-          </Hint>
+          <Hint>{save.isPending ? m.saving() : m.pictures_up_to_20_mb_mp4_or_webm()}</Hint>
         </div>
       ) : null}
       {canWrite && options.length > 0 ? (
         <MediaPicker
           id="product-image-library"
-          label="Add from the media library"
+          label={m.add_from_the_media_library()}
           value=""
           options={options}
-          noneLabel="Choose an image"
+          noneLabel={m.choose_an_image()}
           onChange={(id) => {
             if (id && !save.isPending) set([...ids, id])
           }}

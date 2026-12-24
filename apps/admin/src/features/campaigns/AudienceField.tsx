@@ -10,6 +10,7 @@ import {
 import { useQuery } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 const EVERYBODY = "everybody"
 
@@ -28,7 +29,7 @@ export function AudienceField({
   const count = reach.data?.count
   return (
     <div className="flex flex-col gap-1">
-      <Label htmlFor="campaign-audience">To</Label>
+      <Label htmlFor="campaign-audience">{m.to()}</Label>
       <Select
         value={value ?? EVERYBODY}
         onValueChange={(next) => onChange(next === EVERYBODY ? null : next)}
@@ -37,7 +38,7 @@ export function AudienceField({
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={EVERYBODY}>All e-mail subscribers</SelectItem>
+          <SelectItem value={EVERYBODY}>{m.all_e_mail_subscribers()}</SelectItem>
           {groups.map((group) => (
             <SelectItem key={group.id} value={group.id}>
               {group.name}
@@ -49,9 +50,9 @@ export function AudienceField({
         <Hint variant="error">{toApiError(reach.error).message}</Hint>
       ) : (
         <Hint>
-          {count === undefined ? "Counting…" : `${count} customer${count === 1 ? "" : "s"} now.`}{" "}
-          Only customers who agreed to marketing e-mail get it. Make groups such as “ordered twice”
-          under Customers → Groups.
+          {m.only_customers_who_agreed_to_marketing_e_mail({
+            count: count === undefined ? m.counting() : m.customers_now({ count }),
+          })}
         </Hint>
       )}
     </div>

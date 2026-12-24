@@ -21,6 +21,7 @@ import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { PermissionsField } from "../roles/PermissionsField"
 import {
   type ApiKeyCreateInput,
@@ -88,57 +89,56 @@ export function CreateApiKey() {
 
   return (
     <>
-      <Button size="small" variant="secondary" className="ml-auto" onClick={openDialog}>
-        Create API key
+      <Button size="small" variant="secondary" className="ms-auto" onClick={openDialog}>
+        {m.create_api_key()}
       </Button>
       <FocusModal open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>
         <FocusModalContent>
           {result ? (
             <>
               <FocusModalHeader>
-                <FocusModalTitle>API key created</FocusModalTitle>
+                <FocusModalTitle>{m.api_key_created()}</FocusModalTitle>
               </FocusModalHeader>
               <FocusModalBody className="flex flex-col gap-3">
-                <Alert variant="warning">This key is shown only once. Copy it now.</Alert>
+                <Alert variant="warning">{m.this_key_is_shown_only_once_copy_it()}</Alert>
                 <div className="flex flex-col gap-1">
-                  <Label htmlFor="api-key-secret">API key</Label>
+                  <Label htmlFor="api-key-secret">{m.api_key()}</Label>
                   <div className="flex items-center gap-2">
                     <Input id="api-key-secret" readOnly value={result.key} />
                     <Copy content={result.key} />
                   </div>
-                  <Hint>Prefix {result.keyPrefix} identifies this key in the list.</Hint>
+                  <Hint>
+                    {m.prefix_identifies_this_key_in_the_list({ keyPrefix: result.keyPrefix })}
+                  </Hint>
                 </div>
                 <div className="flex flex-col gap-1">
-                  <Label htmlFor="api-key-mcp">Address for AI agents (MCP)</Label>
+                  <Label htmlFor="api-key-mcp">{m.address_for_ai_agents_mcp()}</Label>
                   <div className="flex items-center gap-2">
                     <Input id="api-key-mcp" readOnly value={MCP_ADDRESS} />
                     <Copy content={MCP_ADDRESS} />
                   </div>
-                  <Hint>
-                    Add it to your agent with this key as the Bearer token. Deleting, refunding and
-                    sending wait for your approval in the agent chat.
-                  </Hint>
+                  <Hint>{m.add_it_to_your_agent_with_this_key()}</Hint>
                 </div>
               </FocusModalBody>
               <FocusModalFooter>
                 <Button type="button" onClick={close}>
-                  Done
+                  {m.done()}
                 </Button>
               </FocusModalFooter>
             </>
           ) : (
             <form onSubmit={submit} noValidate>
               <FocusModalHeader>
-                <FocusModalTitle>Create API key</FocusModalTitle>
+                <FocusModalTitle>{m.create_api_key()}</FocusModalTitle>
               </FocusModalHeader>
               <FocusModalBody className="flex flex-col gap-3">
                 <FocusModalDescription>
-                  The key acts as this admin, limited to the selected permissions and channels.
+                  {m.the_key_acts_as_this_admin_limited_to()}
                 </FocusModalDescription>
                 {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
 
                 <div className="flex flex-col gap-1">
-                  <Label htmlFor="api-key-name">Name</Label>
+                  <Label htmlFor="api-key-name">{m.name()}</Label>
                   <Input
                     id="api-key-name"
                     value={values.name}
@@ -151,12 +151,12 @@ export function CreateApiKey() {
                       {errors.name}
                     </Hint>
                   ) : (
-                    <Hint>Use a name that says where the key is used.</Hint>
+                    <Hint>{m.use_a_name_that_says_where_the_key()}</Hint>
                   )}
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <Label>Permissions</Label>
+                  <Label>{m.permissions()}</Label>
                   <PermissionsField
                     permissions={permissions}
                     value={values.permissions}
@@ -172,10 +172,10 @@ export function CreateApiKey() {
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <Label>Channels</Label>
+                  <Label>{m.channels()}</Label>
                   {(channels.data ?? []).length === 0 ? (
                     <Text size="small" className="text-muted-foreground">
-                      All channels; channel scoping needs channel access.
+                      {m.all_channels_channel_scoping_needs_channel_access()}
                     </Text>
                   ) : (
                     (channels.data ?? []).map((channel: ChannelOption) => (
@@ -190,11 +190,11 @@ export function CreateApiKey() {
                       </div>
                     ))
                   )}
-                  <Hint>Leave every channel unchecked to allow all channels.</Hint>
+                  <Hint>{m.leave_every_channel_unchecked_to_allow_all_channels()}</Hint>
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <Label htmlFor="api-key-expires">Expires</Label>
+                  <Label htmlFor="api-key-expires">{m.expires()}</Label>
                   <Input
                     id="api-key-expires"
                     type="date"
@@ -209,18 +209,18 @@ export function CreateApiKey() {
                       {errors.expiresOn}
                     </Hint>
                   ) : (
-                    <Hint>Optional. The key stops working after this day.</Hint>
+                    <Hint>{m.optional_the_key_stops_working_after_this_day()}</Hint>
                   )}
                 </div>
               </FocusModalBody>
               <FocusModalFooter>
                 <FocusModalClose asChild>
                   <Button type="button" variant="secondary" disabled={create.isPending}>
-                    Cancel
+                    {m.cancel()}
                   </Button>
                 </FocusModalClose>
                 <Button type="submit" isLoading={create.isPending}>
-                  Create key
+                  {m.create_key()}
                 </Button>
               </FocusModalFooter>
             </form>

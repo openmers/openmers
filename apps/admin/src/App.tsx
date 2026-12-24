@@ -1,4 +1,4 @@
-import { PromptHost, Toaster } from "@openmers/ui"
+import { PromptHost, Toaster, UiDirection } from "@openmers/ui"
 import { type QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { RouterProvider } from "@tanstack/react-router"
 import type { createAppRouter } from "./router"
@@ -12,9 +12,11 @@ export function App({
 }) {
   return (
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-      <Toaster />
-      <PromptHost />
+      <UiDirection>
+        <RouterProvider router={router} />
+        <Toaster />
+        <PromptHost />
+      </UiDirection>
     </QueryClientProvider>
   )
 }

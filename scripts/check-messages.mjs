@@ -11,7 +11,7 @@ const source = readFileSync(join(root, "packages/contract/src/shared/locales.ts"
 const known = source.match(/LOCALES = \[(.*)\]/)?.[1].replace(/[" ]/g, "")
 
 let bad = 0
-for (const home of ["apps/storefront", "apps/admin", "packages/core"]) {
+for (const home of ["apps/storefront", "apps/admin", "packages/core", "packages/ui"]) {
   const settings = join(root, home, "project.inlang/settings.json")
   if (!existsSync(settings)) continue
   const { baseLocale, locales } = JSON.parse(readFileSync(settings, "utf8"))

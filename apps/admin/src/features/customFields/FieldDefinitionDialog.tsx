@@ -14,6 +14,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import { FieldDefinitionForm } from "./FieldDefinitionForm"
 import { emptyField, toFieldCreate, toFieldForm, toFieldPatch } from "./fieldForm"
 import type { FieldDefinition, FieldEntity } from "./fieldTypes"
@@ -37,7 +38,7 @@ function DialogForm({ entity, field, onClose }: Props) {
         ? rpc.admin.fieldDefinitions.update({ id: field.id, patch: toFieldPatch(form) })
         : rpc.admin.fieldDefinitions.create(toFieldCreate(entity, form)),
     onSuccess: () => {
-      toast.success(field ? "Custom field saved" : "Custom field added")
+      toast.success(field ? m.custom_field_saved() : m.custom_field_added())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.fieldDefinitions.key() })
       onClose()
     },
@@ -52,7 +53,9 @@ function DialogForm({ entity, field, onClose }: Props) {
     <FocusModalContent>
       <form onSubmit={submit}>
         <FocusModalHeader>
-          <FocusModalTitle>{field ? `Edit ${field.name}` : "New custom field"}</FocusModalTitle>
+          <FocusModalTitle>
+            {field ? m.edit_2({ name: field.name }) : m.new_custom_field()}
+          </FocusModalTitle>
         </FocusModalHeader>
         <FocusModalBody className="flex flex-col gap-4">
           {save.error ? <Alert variant="error">{toApiError(save.error).message}</Alert> : null}
@@ -66,11 +69,11 @@ function DialogForm({ entity, field, onClose }: Props) {
         <FocusModalFooter>
           <FocusModalClose asChild>
             <Button type="button" variant="secondary" disabled={save.isPending}>
-              Cancel
+              {m.cancel()}
             </Button>
           </FocusModalClose>
           <Button type="submit" isLoading={save.isPending} disabled={form.name.trim() === ""}>
-            Save
+            {m.save()}
           </Button>
         </FocusModalFooter>
       </form>

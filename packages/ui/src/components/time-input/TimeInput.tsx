@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { m } from "../../paraglide/messages.js"
 import { cn } from "../../utils/cn"
 import { useLocale } from "../../utils/locale"
 import { DateSegments } from "../date-segment/DateSegment"
@@ -23,7 +24,7 @@ export function TimeInput({
   locale: localeProp,
   isDisabled = false,
   className,
-  "aria-label": ariaLabel = "Time input",
+  "aria-label": ariaLabel = m.time_input(),
 }: TimeInputProps) {
   const fallbackLocale = useLocale()
   const locale = localeProp ?? fallbackLocale

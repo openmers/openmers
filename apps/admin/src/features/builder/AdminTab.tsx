@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { adminHref } from "../../lib/basePath"
 import { $channel } from "../../lib/channel"
 import { type AdminMessage, listenBridge, sendBridge, withEmbedded } from "../../lib/hostBridge"
+import { m } from "../../paraglide/messages.js"
 import { $adminScreen } from "./adminScreen"
 import { $agentChanges } from "./agentChanges"
 import { FrameToolbar } from "./FrameToolbar"
@@ -137,7 +138,7 @@ export function AdminTab({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <FrameToolbar
-        label="Admin address"
+        label={m.admin_address()}
         path={path}
         onGo={go}
         onReload={reload}
@@ -147,7 +148,7 @@ export function AdminTab({
       <iframe
         key={load.key}
         ref={frame}
-        title="Admin screen"
+        title={m.admin_screen()}
         src={withEmbedded(adminHref(load.src))}
         className="w-full flex-1 border-0"
       />

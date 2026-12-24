@@ -16,13 +16,14 @@ import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 /** Every channel; a store has few, so no pagination. */
 export function ChannelsPage() {
   const query = useQuery(rpc.admin.channels.list.queryOptions())
   return (
     <Container className="flex flex-col gap-3">
-      <Heading level="h2">Channels</Heading>
+      <Heading level="h2">{m.channels()}</Heading>
       {query.error ? (
         <Alert variant="error" className="mx-6">
           {toApiError(query.error).message}
@@ -31,16 +32,16 @@ export function ChannelsPage() {
         <Skeleton className="mx-6 h-24" />
       ) : query.data.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
-          No channels yet.
+          {m.no_channels_yet()}
         </Text>
       ) : (
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHeaderCell>Name</TableHeaderCell>
-              <TableHeaderCell>Code</TableHeaderCell>
-              <TableHeaderCell>Currency</TableHeaderCell>
-              <TableHeaderCell>Language</TableHeaderCell>
+              <TableHeaderCell>{m.name()}</TableHeaderCell>
+              <TableHeaderCell>{m.code()}</TableHeaderCell>
+              <TableHeaderCell>{m.currency()}</TableHeaderCell>
+              <TableHeaderCell>{m.language()}</TableHeaderCell>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -54,7 +55,7 @@ export function ChannelsPage() {
                   >
                     {channel.statementName ?? channel.code}
                   </Link>
-                  {channel.isDefault ? <Badge className="ml-2">Default</Badge> : null}
+                  {channel.isDefault ? <Badge className="ms-2">{m.default()}</Badge> : null}
                 </TableCell>
                 <TableCell>{channel.code}</TableCell>
                 <TableCell>{channel.defaultCurrency}</TableCell>

@@ -14,6 +14,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import { expiryFromDate } from "./CreateGiftCardDialog"
 
 type Card = { publicId: string; note: string | null; expiresAt: number | null }
@@ -34,7 +35,7 @@ export function EditGiftCard({ card }: { card: Card }) {
         ...(expiresOn === dayOf(card.expiresAt) ? {} : { expiresAt: expiryFromDate(expiresOn) }),
       }),
     onSuccess: () => {
-      toast.success("Gift card saved")
+      toast.success(m.gift_card_saved())
       setOpen(false)
       void queryClient.invalidateQueries({ queryKey: rpc.admin.giftCards.key() })
     },
@@ -55,17 +56,17 @@ export function EditGiftCard({ card }: { card: Card }) {
   return (
     <>
       <Button type="button" size="small" variant="secondary" onClick={start}>
-        Edit
+        {m.edit()}
       </Button>
       <FocusModal open={open} onOpenChange={setOpen}>
         <FocusModalContent aria-describedby={undefined}>
           <form onSubmit={submit}>
             <FocusModalHeader>
-              <FocusModalTitle>Edit gift card</FocusModalTitle>
+              <FocusModalTitle>{m.edit_gift_card()}</FocusModalTitle>
             </FocusModalHeader>
             <FocusModalBody className="flex flex-col gap-3">
               <div className="flex flex-col gap-1">
-                <Label htmlFor="edit-gift-card-note">Note</Label>
+                <Label htmlFor="edit-gift-card-note">{m.note()}</Label>
                 <Input
                   id="edit-gift-card-note"
                   maxLength={200}
@@ -74,7 +75,7 @@ export function EditGiftCard({ card }: { card: Card }) {
                 />
               </div>
               <div className="flex flex-col gap-1">
-                <Label htmlFor="edit-gift-card-expires">Expires</Label>
+                <Label htmlFor="edit-gift-card-expires">{m.expires()}</Label>
                 <Input
                   id="edit-gift-card-expires"
                   type="date"
@@ -85,10 +86,10 @@ export function EditGiftCard({ card }: { card: Card }) {
             </FocusModalBody>
             <FocusModalFooter>
               <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-                Cancel
+                {m.cancel()}
               </Button>
               <Button type="submit" isLoading={save.isPending}>
-                Save
+                {m.save()}
               </Button>
             </FocusModalFooter>
           </form>

@@ -49,7 +49,7 @@ export function CommandBarBar({ className, ...rest }: ComponentProps<"div">) {
 export function CommandBarValue({ className, ...rest }: ComponentProps<"div">) {
   return (
     <div
-      className={cn("pr-2 pl-3 whitespace-nowrap text-chrome-muted tabular-nums", className)}
+      className={cn("pe-2 ps-3 whitespace-nowrap text-chrome-muted tabular-nums", className)}
       {...rest}
     />
   )
@@ -105,7 +105,7 @@ export function CommandBarCommand({
   return (
     <button
       className={cn(
-        "flex h-7 items-center gap-2 rounded-full bg-chrome-control pr-1 pl-3 font-medium whitespace-nowrap outline-none transition-[background-color,scale] hover:bg-chrome-control-hover focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid active:scale-97 disabled:opacity-50",
+        "flex h-7 items-center gap-2 rounded-full bg-chrome-control pe-1 ps-3 font-medium whitespace-nowrap outline-none transition-[background-color,scale] hover:bg-chrome-control-hover focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid active:scale-97 disabled:opacity-50",
         className,
       )}
       type={type}

@@ -8,6 +8,7 @@ import {
   SelectValue,
   Text,
 } from "@openmers/ui"
+import { m } from "../../paraglide/messages.js"
 import { CalculatorFields } from "./CalculatorFields"
 import { type CalcDef, type CalcForm, emptyCalculatorArgs } from "./shippingCalculators"
 
@@ -36,13 +37,12 @@ export function CurrencyFees({
   return (
     <div className="flex flex-col gap-3">
       <Text size="small" className="text-muted-foreground">
-        The fees above are in the channel's default currency. Add another currency to offer this
-        method to carts in it; amounts are not converted.
+        {m.the_fees_above_are_in_the_channels_default()}
       </Text>
       {used.map((currency) => (
         <fieldset
           key={currency}
-          aria-label={`${currency} fees`}
+          aria-label={m.fees({ currency })}
           className="flex flex-col gap-3 border-border border-t pt-3"
           disabled={disabled}
         >
@@ -55,10 +55,10 @@ export function CurrencyFees({
                 type="button"
                 size="small"
                 variant="secondary"
-                aria-label={`Remove ${currency} fees`}
+                aria-label={m.remove_fees({ currency })}
                 onClick={() => remove(currency)}
               >
-                Remove
+                {m.remove_2()}
               </Button>
             )}
           </div>
@@ -74,15 +74,15 @@ export function CurrencyFees({
       ))}
       {disabled || free.length === 0 ? null : (
         <div className="flex max-w-sm flex-col gap-1">
-          <Label htmlFor="add-fee-currency">Add fees in another currency</Label>
+          <Label htmlFor="add-fee-currency">{m.add_fees_in_another_currency()}</Label>
           <Select
             value=""
             onValueChange={(currency) =>
               onChange({ ...forms, [currency]: emptyCalculatorArgs(def) })
             }
           >
-            <SelectTrigger id="add-fee-currency" aria-label="Add fees in another currency">
-              <SelectValue placeholder="Select a currency" />
+            <SelectTrigger id="add-fee-currency" aria-label={m.add_fees_in_another_currency()}>
+              <SelectValue placeholder={m.select_a_currency()} />
             </SelectTrigger>
             <SelectContent>
               {free.map((currency) => (

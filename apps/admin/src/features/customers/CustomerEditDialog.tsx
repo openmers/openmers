@@ -17,13 +17,14 @@ import { useMutation } from "@tanstack/react-query"
 import type { FormEvent } from "react"
 import { rpc } from "../../lib/api"
 import { customerWriteMessage } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import type { Contact } from "./CustomerContact"
 
 const FIELDS = [
-  { name: "firstName", label: "First name", type: "text" },
-  { name: "lastName", label: "Last name", type: "text" },
-  { name: "email", label: "Email", type: "email" },
-  { name: "phone", label: "Phone", type: "tel" },
+  { name: "firstName", label: m.first_name(), type: "text" },
+  { name: "lastName", label: m.last_name(), type: "text" },
+  { name: "email", label: m.email(), type: "email" },
+  { name: "phone", label: m.phone(), type: "tel" },
 ] as const
 
 /** Corrects who the customer is; the e-mail stays fixed when they sign in with it. */
@@ -44,7 +45,7 @@ export function CustomerEditDialog({
       await onSaved()
     },
     onSuccess: () => {
-      toast.success("Customer saved")
+      toast.success(m.customer_saved())
       onClose()
     },
   })
@@ -68,7 +69,7 @@ export function CustomerEditDialog({
       <FocusModalContent>
         <form onSubmit={submit}>
           <FocusModalHeader>
-            <FocusModalTitle>Edit customer</FocusModalTitle>
+            <FocusModalTitle>{m.edit_customer()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody className="flex flex-col gap-3">
             {save.error ? <Alert variant="error">{customerWriteMessage(save.error)}</Alert> : null}
@@ -85,7 +86,7 @@ export function CustomerEditDialog({
                   defaultValue={contact[field.name] ?? ""}
                 />
                 {field.name === "email" && contact.hasAccount ? (
-                  <Hint>The customer signs in with this email, so only they can change it.</Hint>
+                  <Hint>{m.the_customer_signs_in_with_this_email_so()}</Hint>
                 ) : null}
               </div>
             ))}
@@ -93,11 +94,11 @@ export function CustomerEditDialog({
           <FocusModalFooter>
             <FocusModalClose asChild>
               <Button type="button" variant="secondary" disabled={save.isPending}>
-                Cancel
+                {m.cancel()}
               </Button>
             </FocusModalClose>
             <Button type="submit" isLoading={save.isPending}>
-              Save
+              {m.save()}
             </Button>
           </FocusModalFooter>
         </form>

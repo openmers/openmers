@@ -1,5 +1,6 @@
 import { Eye, EyeOff, Search } from "lucide-react"
 import { type ComponentProps, useState } from "react"
+import { m } from "../../paraglide/messages.js"
 import { Input as BaseInput } from "../../ui/input"
 import { cn } from "../../utils/cn"
 import { IconButton } from "../icon-button"
@@ -17,8 +18,8 @@ export function Input({ className, type, size = "base", ...rest }: Props) {
         className={cn(
           "user-invalid:shadow-(--elevation-input-error)",
           size === "small" && "h-7",
-          isSearch && "pl-8.5",
-          isPassword && "pr-8.5",
+          isSearch && "ps-8.5",
+          isPassword && "pe-8.5",
           className,
         )}
         {...rest}
@@ -26,7 +27,7 @@ export function Input({ className, type, size = "base", ...rest }: Props) {
       {isSearch ? (
         <Search
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-2.5 my-auto size-4 text-muted-foreground"
+          className="pointer-events-none absolute inset-y-0 start-2.5 my-auto size-4 text-muted-foreground"
         />
       ) : null}
       {isPassword ? (
@@ -34,8 +35,8 @@ export function Input({ className, type, size = "base", ...rest }: Props) {
           type="button"
           size="xsmall"
           variant="transparent"
-          className="absolute inset-y-0 right-1 my-auto"
-          aria-label={shown ? "Hide password" : "Show password"}
+          className="absolute inset-y-0 end-1 my-auto"
+          aria-label={shown ? m.hide_password() : m.show_password()}
           onClick={() => setShown(!shown)}
         >
           {shown ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}

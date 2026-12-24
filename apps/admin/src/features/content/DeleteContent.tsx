@@ -14,6 +14,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 /** Delete button with its question, for a content type and for an entry. */
 export function DeleteContent({
@@ -32,7 +33,7 @@ export function DeleteContent({
   const run = useMutation({
     mutationFn: remove,
     onSuccess: () => {
-      toast.success(`${name} deleted`)
+      toast.success(m.deleted({ name }))
       setOpen(false)
       void queryClient.invalidateQueries({ queryKey: rpc.admin.contentTypes.key() })
       void queryClient.invalidateQueries({ queryKey: rpc.admin.contentEntries.key() })
@@ -45,21 +46,21 @@ export function DeleteContent({
       <Button
         size="small"
         variant="danger"
-        aria-label={`Delete ${name}`}
+        aria-label={m.delete_3({ name })}
         onClick={() => setOpen(true)}
       >
-        Delete
+        {m.delete()}
       </Button>
       <Prompt open={open} onOpenChange={setOpen}>
         <PromptContent>
           <PromptHeader>
-            <PromptTitle>Delete {name}?</PromptTitle>
+            <PromptTitle>{m.delete_4({ name })}</PromptTitle>
             <PromptDescription>{note}</PromptDescription>
           </PromptHeader>
           <PromptFooter>
-            <PromptCancel disabled={run.isPending}>Cancel</PromptCancel>
+            <PromptCancel disabled={run.isPending}>{m.cancel()}</PromptCancel>
             <PromptAction isLoading={run.isPending} onClick={() => run.mutate()}>
-              Delete
+              {m.delete()}
             </PromptAction>
           </PromptFooter>
         </PromptContent>

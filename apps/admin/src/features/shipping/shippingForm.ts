@@ -1,4 +1,5 @@
 import type { ContractClient, contract } from "@openmers/contract"
+import { m } from "../../paraglide/messages.js"
 import {
   type CalcForm,
   calculatorToForm,
@@ -91,19 +92,19 @@ const orNull = (value: string) => (value.trim() === "" ? null : value.trim())
 function checkPublicId(raw: string, key: ShippingField, errors: FieldErrors) {
   const value = raw.trim()
   if (value !== "" && value.length > 64) {
-    errors[key] = "Must be at most 64 characters."
+    errors[key] = m.must_be_at_most_64_characters()
   }
 }
 
 /** Validates the form against the contract's shipping method schemas (the API validates again). */
 function validate(values: ShippingFormValues, errors: FieldErrors) {
   const name = values.name.trim()
-  if (name === "") errors.name = "Name is required."
-  else if (name.length > 200) errors.name = "Name must be at most 200 characters."
+  if (name === "") errors.name = m.name_is_required()
+  else if (name.length > 200) errors.name = m.name_must_be_at_most_200_characters()
   const taxCategoryCode = values.taxCategoryCode.trim()
-  if (taxCategoryCode === "") errors.taxCategoryCode = "Tax category is required."
+  if (taxCategoryCode === "") errors.taxCategoryCode = m.tax_category_is_required()
   else if (taxCategoryCode.length > 100) {
-    errors.taxCategoryCode = "Tax category must be at most 100 characters."
+    errors.taxCategoryCode = m.tax_category_must_be_at_most_100_characters()
   }
   checkPublicId(values.zoneId, "zoneId", errors)
   checkPublicId(values.pickupLocationId, "pickupLocationId", errors)
@@ -113,7 +114,7 @@ function validate(values: ShippingFormValues, errors: FieldErrors) {
 function calculatorArgs(values: ShippingFormValues, errors: FieldErrors): Record<string, unknown> {
   const def = findCalculator(values.calculatorCode)
   if (!def) {
-    errors.calculator = "Choose a calculator."
+    errors.calculator = m.choose_a_calculator()
     return {}
   }
   const parsed = parseCalculatorArgs(def, values.calculator)

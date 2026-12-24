@@ -14,6 +14,7 @@ describe("shop catalog language", () => {
       country: null,
       type: "b2c",
       defaultLang: "en",
+      texts: {},
       langs: ["en", "tr"],
       markets: [],
       tipPercents: null,

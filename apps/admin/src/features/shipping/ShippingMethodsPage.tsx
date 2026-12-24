@@ -15,6 +15,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { useCursorPages } from "../../lib/useCursorPages"
+import { m } from "../../paraglide/messages.js"
 import { ShippingMethodChannelsCell, ShippingZoneCell } from "./ShippingCells"
 import { ShippingOptionsCard } from "./ShippingOptionsCard"
 import { calculatorLabel } from "./shippingCalculators"
@@ -24,19 +25,19 @@ export const SHIPPING_METHODS_PAGE_SIZE = 20
 
 const column = createDataTableColumnHelper<ShippingMethodListItem>()
 const columns = [
-  column.accessor("name", { header: "Name" }),
+  column.accessor("name", { header: m.name() }),
   column.accessor("calculatorCode", {
-    header: "Calculator",
+    header: m.calculator(),
     cell: ({ row }) => calculatorLabel(row.original.calculatorCode),
   }),
   column.display({
     id: "zone",
-    header: "Zone",
+    header: m.zone(),
     cell: ({ row }) => <ShippingZoneCell zoneId={row.original.zoneId} />,
   }),
   column.display({
     id: "channels",
-    header: "Channels",
+    header: m.channels(),
     cell: ({ row }) => <ShippingMethodChannelsCell publicId={row.original.publicId} />,
   }),
 ]
@@ -69,15 +70,15 @@ export function ShippingMethodsPage() {
     <div className="flex flex-col gap-3">
       <DataTable instance={instance}>
         <DataTableToolbar className="flex-wrap gap-2">
-          <Heading level="h2">Shipping methods</Heading>
+          <Heading level="h2">{m.shipping_methods()}</Heading>
           {can("settings:write") ? (
             <Button
               size="small"
               variant="secondary"
-              className="ml-auto"
+              className="ms-auto"
               onClick={() => navigate({ to: "/settings/shipping/new" })}
             >
-              New shipping method
+              {m.new_shipping_method()}
             </Button>
           ) : null}
         </DataTableToolbar>
@@ -89,8 +90,8 @@ export function ShippingMethodsPage() {
           <DataTableTable
             emptyState={{
               empty: {
-                heading: "No shipping methods",
-                description: "Methods for the active channel appear here.",
+                heading: m.no_shipping_methods(),
+                description: m.methods_for_the_active_channel_appear_here(),
               },
             }}
           />

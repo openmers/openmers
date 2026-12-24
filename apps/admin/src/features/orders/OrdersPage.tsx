@@ -27,6 +27,7 @@ import { statusLabel } from "../../lib/statusLabel"
 import { useCursorPages } from "../../lib/useCursorPages"
 import { useListColumns } from "../../lib/useListColumns"
 import { useRowLink } from "../../lib/useRowLink"
+import { m } from "../../paraglide/messages.js"
 import { MethodMismatchesCard } from "./MethodMismatches"
 import { OrderBulkActions } from "./OrderBulkActions"
 import { OrderCreateDialog } from "./OrderCreateDialog"
@@ -109,10 +110,10 @@ export function OrdersPage() {
       <PendingTransfersCard />
       <DataTable instance={instance}>
         <DataTableToolbar className="flex-wrap gap-2">
-          <Heading level="h2">{customer ? "Orders of one customer" : "Orders"}</Heading>
+          <Heading level="h2">{customer ? m.orders_of_one_customer() : m.orders()}</Heading>
           {customer ? (
             <Link to="/orders" className="text-sm hover:underline" onClick={refilter}>
-              Show all orders
+              {m.show_all_orders()}
             </Link>
           ) : null}
           <Select
@@ -123,11 +124,11 @@ export function OrdersPage() {
               refilter()
             }}
           >
-            <SelectTrigger aria-label="Status filter" className="ml-auto w-36">
+            <SelectTrigger aria-label={m.status_filter()} className="ms-auto w-36">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL}>All statuses</SelectItem>
+              <SelectItem value={ALL}>{m.all_statuses()}</SelectItem>
               {STATES.map((value) => (
                 <SelectItem key={value} value={value}>
                   {statusLabel(value)}
@@ -137,9 +138,9 @@ export function OrdersPage() {
           </Select>
           <Input
             className="w-36"
-            aria-label="Tag filter"
+            aria-label={m.tag_filter()}
             maxLength={64}
-            placeholder="Tag"
+            placeholder={m.tag()}
             value={tag}
             onChange={(event) => {
               setTag(event.target.value)
@@ -156,7 +157,7 @@ export function OrdersPage() {
           <DataTableSearch
             className="w-64"
             placeholder={
-              can("customers:read_pii") ? "Search order number or email" : "Search order number"
+              can("customers:read_pii") ? m.search_order_number_or_email() : m.search_order_number()
             }
           />
           <ListViews
@@ -191,7 +192,7 @@ export function OrdersPage() {
           </Alert>
         ) : (
           <DataTableTable
-            emptyState={{ empty: { heading: "No orders", description: "Orders appear here." } }}
+            emptyState={{ empty: { heading: m.no_orders(), description: m.orders_appear_here() } }}
           />
         )}
         <DataTablePagination />

@@ -20,6 +20,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { MarketDialog } from "./MarketDialog"
 import { MissingTranslationsPanel } from "./MissingTranslationsPanel"
 import type { MarketRow } from "./marketForm"
@@ -39,7 +40,7 @@ export function MarketsPage() {
     mutationFn: (market: MarketRow) =>
       rpc.admin.markets.update({ id: market.id, patch: { enabled: !market.enabled } }),
     onSuccess: () => {
-      toast.success("Market updated")
+      toast.success(m.market_updated())
       void refresh()
     },
     onError: (error) => toast.error(toApiError(error).message),
@@ -47,7 +48,7 @@ export function MarketsPage() {
   const remove = useMutation({
     mutationFn: (market: MarketRow) => rpc.admin.markets.delete({ id: market.id }),
     onSuccess: () => {
-      toast.success("Market deleted")
+      toast.success(m.market_deleted())
       void refresh()
     },
     onError: (error) => toast.error(toApiError(error).message),
@@ -61,17 +62,15 @@ export function MarketsPage() {
   return (
     <Container className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <Heading level="h2">Markets</Heading>
+        <Heading level="h2">{m.markets()}</Heading>
         {canWrite ? (
           <Button size="small" variant="secondary" onClick={() => openDialog(null)}>
-            New market
+            {m.new_market()}
           </Button>
         ) : null}
       </div>
       <Text size="small" className="text-muted-foreground">
-        A market is a currency and a language. Its prices can follow your main prices with a rate
-        and a percentage: open its list under Prices. To sell other products in a region, add a
-        channel.
+        {m.a_market_is_a_currency_and_a_language()}
       </Text>
       {query.error ? (
         <Alert variant="error" className="mx-6">
@@ -81,17 +80,17 @@ export function MarketsPage() {
         <Skeleton className="mx-6 h-24" />
       ) : query.data.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
-          No markets yet.
+          {m.no_markets_yet()}
         </Text>
       ) : (
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHeaderCell>Name</TableHeaderCell>
-              <TableHeaderCell>Currency</TableHeaderCell>
-              <TableHeaderCell>Prices</TableHeaderCell>
-              <TableHeaderCell>Language</TableHeaderCell>
-              <TableHeaderCell>Enabled</TableHeaderCell>
+              <TableHeaderCell>{m.name()}</TableHeaderCell>
+              <TableHeaderCell>{m.currency()}</TableHeaderCell>
+              <TableHeaderCell>{m.prices()}</TableHeaderCell>
+              <TableHeaderCell>{m.language()}</TableHeaderCell>
+              <TableHeaderCell>{m.enabled()}</TableHeaderCell>
               <TableHeaderCell />
             </TableRow>
           </TableHeader>
@@ -100,17 +99,19 @@ export function MarketsPage() {
               <TableRow key={market.id}>
                 <TableCell>
                   {market.name}
-                  {market.position === 0 ? <Badge className="ml-2">Primary</Badge> : null}
+                  {market.position === 0 ? <Badge className="ms-2">{m.primary()}</Badge> : null}
                 </TableCell>
                 <TableCell>{market.currency}</TableCell>
                 <TableCell className="text-muted-foreground">
-                  {market.pricedVariantCount} variant{market.pricedVariantCount === 1 ? "" : "s"}{" "}
-                  priced in {market.currency}
+                  {m.variants_priced_in({
+                    count: market.pricedVariantCount,
+                    currency: market.currency,
+                  })}
                 </TableCell>
                 <TableCell>{market.lang}</TableCell>
                 <TableCell>
                   <Switch
-                    aria-label={`Toggle ${market.name}`}
+                    aria-label={m.toggle({ name: market.name })}
                     checked={market.enabled}
                     disabled={!canWrite || toggle.isPending}
                     onCheckedChange={() => toggle.mutate(market)}
@@ -124,12 +125,12 @@ export function MarketsPage() {
                       setMissingMarket((current) => (current?.id === market.id ? null : market))
                     }
                   >
-                    Missing translations
+                    {m.missing_translations()}
                   </Button>
                   {canWrite ? (
                     <div className="mt-2 flex gap-2">
                       <Button size="small" variant="secondary" onClick={() => openDialog(market)}>
-                        Edit
+                        {m.edit()}
                       </Button>
                       <Button
                         size="small"
@@ -137,7 +138,7 @@ export function MarketsPage() {
                         disabled={remove.isPending}
                         onClick={() => remove.mutate(market)}
                       >
-                        Delete
+                        {m.delete()}
                       </Button>
                     </div>
                   ) : null}

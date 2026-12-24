@@ -19,5 +19,6 @@ export {
   resolveChannel,
 } from "./resolveChannel"
 export { type ShopOriginInput, shopOrigin } from "./shopOrigin"
+export { starterNames } from "./starterNames"
 export type { Channel, ChannelDomain, ChannelErrorCode, ChannelRow } from "./types"
 export { ChannelError } from "./types"

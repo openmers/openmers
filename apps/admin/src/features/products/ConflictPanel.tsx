@@ -8,6 +8,7 @@ import {
   TableHeaderCell,
   TableRow,
 } from "@openmers/ui"
+import { m } from "../../paraglide/messages.js"
 import { diffFields } from "./productConflict"
 import type { ProductFormValues } from "./productFormState"
 
@@ -28,15 +29,13 @@ export function ConflictPanel({
   const changed = diffFields(mine, server)
   return (
     <div className="flex flex-col gap-3">
-      <Alert variant="warning">
-        Someone else saved this product while you were editing. Compare the values below.
-      </Alert>
-      <Table aria-label="Conflicting fields">
+      <Alert variant="warning">{m.someone_else_saved_this_product_while_you_were()}</Alert>
+      <Table aria-label={m.conflicting_fields()}>
         <TableHeader>
           <TableRow>
-            <TableHeaderCell>Field</TableHeaderCell>
-            <TableHeaderCell>Your value</TableHeaderCell>
-            <TableHeaderCell>Current value</TableHeaderCell>
+            <TableHeaderCell>{m.field()}</TableHeaderCell>
+            <TableHeaderCell>{m.your_value()}</TableHeaderCell>
+            <TableHeaderCell>{m.current_value()}</TableHeaderCell>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -51,10 +50,10 @@ export function ConflictPanel({
       </Table>
       <div className="flex justify-end gap-2">
         <Button type="button" variant="secondary" onClick={onReload}>
-          Reload
+          {m.reload()}
         </Button>
         <Button type="button" variant="danger" isLoading={pending} onClick={onOverwrite}>
-          Overwrite
+          {m.overwrite()}
         </Button>
       </div>
     </div>

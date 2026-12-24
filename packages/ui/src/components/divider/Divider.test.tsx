@@ -9,7 +9,7 @@ describe("Divider", () => {
     const divider = screen.getByRole("separator")
     expect(divider).toHaveAttribute("aria-orientation", "horizontal")
     expect(divider).toHaveClass("w-full", "border-t")
-    expect(divider).not.toHaveClass("border-l")
+    expect(divider).not.toHaveClass("border-s")
   })
 
   it("renders a vertical solid separator", () => {
@@ -17,7 +17,7 @@ describe("Divider", () => {
 
     const divider = screen.getByRole("separator")
     expect(divider).toHaveAttribute("aria-orientation", "vertical")
-    expect(divider).toHaveClass("h-full", "border-l")
+    expect(divider).toHaveClass("h-full", "border-s")
     expect(divider).not.toHaveClass("border-t")
   })
 })

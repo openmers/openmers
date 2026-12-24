@@ -32,6 +32,7 @@ type Options<T> = {
 
 const PLACEHOLDERS: Record<string, Partial<Record<SegmentPart, string>>> = {
   tr: { year: "yyyy", month: "aa", day: "gg" },
+  ar: { year: "سسسس", month: "شش", day: "يي" },
 }
 const DEFAULT_PLACEHOLDERS: Record<SegmentPart, string> = {
   year: "yyyy",
@@ -161,6 +162,7 @@ export function useDateField<T extends DateValue | TimeValue>({
     if (done) move(1)
   }
 
+  const partNames = new Intl.DisplayNames([locale], { type: "dateTimeField" })
   return order.map(({ type, value: literal }) => {
     if (type === "literal" || !(type in DEFAULT_PLACEHOLDERS))
       return { part: "literal", value: literal }
@@ -181,7 +183,7 @@ export function useDateField<T extends DateValue | TimeValue>({
       value: text,
       props: {
         role: "spinbutton",
-        "aria-label": part,
+        "aria-label": partNames.of(part),
         "aria-valuenow": raw,
         "aria-valuemin": part === "dayPeriod" ? undefined : MIN[part],
         "aria-valuemax": part === "dayPeriod" ? undefined : MAX[part],

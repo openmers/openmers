@@ -1,15 +1,16 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
+import { m } from "../../paraglide/messages.js"
 
 export type ProductLabels = { vendor?: string; productType?: string; tag?: string }
 
 // Leading space: labels are trimmed, so no real one can equal it.
 const ALL = " all"
 const FILTERS = [
-  { key: "vendor", list: "vendors", label: "Vendor filter", all: "All vendors" },
-  { key: "productType", list: "types", label: "Type filter", all: "All types" },
-  { key: "tag", list: "tags", label: "Tag filter", all: "All tags" },
+  { key: "vendor", list: "vendors", label: m.vendor_filter(), all: m.all_vendors() },
+  { key: "productType", list: "types", label: m.type_filter(), all: m.all_types() },
+  { key: "tag", list: "tags", label: m.tag_filter(), all: m.all_tags() },
 ] as const
 
 /** Vendor, type and tag filters; each shows once the shop uses such labels. */

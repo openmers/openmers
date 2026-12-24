@@ -19,6 +19,7 @@ import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { useChannelCurrency } from "../../lib/useChannelCurrency"
+import { m } from "../../paraglide/messages.js"
 import { currencyFractionDigits, toMinorUnits } from "../prices/money"
 import { GiftCardRecipient } from "./GiftCardRecipient"
 
@@ -77,12 +78,12 @@ export function CreateGiftCardDialog() {
   const amountError = amountValid
     ? null
     : digits === 0
-      ? "Enter a whole amount greater than 0."
-      : `Enter an amount greater than 0 with at most ${digits} decimals.`
-  const currencyError = currencyValid ? null : "Use a 3-letter currency code, e.g. USD."
+      ? m.enter_a_whole_amount_greater_than_0()
+      : m.enter_an_amount_greater_than_0_with_at({ digits })
+  const currencyError = currencyValid ? null : m.use_a_3_letter_currency_code_e_g()
   // The expiry is the end of the picked day in UTC, so the earliest valid day is today's UTC date.
   const today = new Date().toISOString().slice(0, 10)
-  const expiryError = expiresOn && expiresOn < today ? "Pick today or a later date." : null
+  const expiryError = expiresOn && expiresOn < today ? m.pick_today_or_a_later_date() : null
   const minor = currencyValid ? parsedMinor : null
   const valid = amountValid && currencyValid && !expiryError
 
@@ -104,50 +105,50 @@ export function CreateGiftCardDialog() {
   return (
     <>
       <Button size="small" variant="secondary" onClick={() => setOpen(true)}>
-        Create gift card
+        {m.create_gift_card()}
       </Button>
       <FocusModal open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>
         <FocusModalContent>
           {code ? (
             <>
               <FocusModalHeader>
-                <FocusModalTitle>Gift card created</FocusModalTitle>
+                <FocusModalTitle>{m.gift_card_created()}</FocusModalTitle>
               </FocusModalHeader>
               <FocusModalBody className="flex flex-col gap-3">
-                <Alert variant="warning">This code is shown only once. Copy it now.</Alert>
+                <Alert variant="warning">{m.this_code_is_shown_only_once_copy_it()}</Alert>
                 <div className="flex flex-col gap-1">
-                  <Label htmlFor="gift-card-code">Gift card code</Label>
+                  <Label htmlFor="gift-card-code">{m.gift_card_code()}</Label>
                   <div className="flex items-center gap-2">
                     <Input id="gift-card-code" readOnly value={code} />
                     <Copy content={code} />
                   </div>
                   <Hint>
                     {email.trim()
-                      ? `It is on its way to ${email.trim()}; it cannot be shown again.`
-                      : "Give the code to the customer; it cannot be shown again."}
+                      ? m.it_is_on_its_way_to_it_cannot({ email: email.trim() })
+                      : m.give_the_code_to_the_customer_it_cannot()}
                   </Hint>
                 </div>
               </FocusModalBody>
               <FocusModalFooter>
                 <Button type="button" onClick={close}>
-                  Done
+                  {m.done()}
                 </Button>
               </FocusModalFooter>
             </>
           ) : (
             <form onSubmit={submit} noValidate>
               <FocusModalHeader>
-                <FocusModalTitle>Create gift card</FocusModalTitle>
+                <FocusModalTitle>{m.create_gift_card()}</FocusModalTitle>
               </FocusModalHeader>
               <FocusModalBody className="flex flex-col gap-3">
                 <FocusModalDescription>
-                  The amount is added to the customer&apos;s store credit when the code is redeemed.
+                  {m.the_amount_is_added_to_the_customers_store()}
                 </FocusModalDescription>
                 {create.error ? (
                   <Alert variant="error">{toApiError(create.error).message}</Alert>
                 ) : null}
                 <div className="flex flex-col gap-1">
-                  <Label htmlFor="gift-card-amount">Amount</Label>
+                  <Label htmlFor="gift-card-amount">{m.amount()}</Label>
                   <Input
                     id="gift-card-amount"
                     type="number"
@@ -166,7 +167,7 @@ export function CreateGiftCardDialog() {
                   ) : null}
                 </div>
                 <div className="flex flex-col gap-1">
-                  <Label htmlFor="gift-card-currency">Currency</Label>
+                  <Label htmlFor="gift-card-currency">{m.currency()}</Label>
                   <Input
                     id="gift-card-currency"
                     maxLength={3}
@@ -183,7 +184,7 @@ export function CreateGiftCardDialog() {
                   ) : null}
                 </div>
                 <div className="flex flex-col gap-1">
-                  <Label htmlFor="gift-card-note">Note (optional)</Label>
+                  <Label htmlFor="gift-card-note">{m.note_optional()}</Label>
                   <Input
                     id="gift-card-note"
                     maxLength={200}
@@ -193,7 +194,7 @@ export function CreateGiftCardDialog() {
                   />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <Label htmlFor="gift-card-expires">Expires (optional)</Label>
+                  <Label htmlFor="gift-card-expires">{m.expires_optional()}</Label>
                   <Input
                     id="gift-card-expires"
                     type="date"
@@ -221,11 +222,11 @@ export function CreateGiftCardDialog() {
               <FocusModalFooter>
                 <FocusModalClose asChild>
                   <Button type="button" variant="secondary" disabled={create.isPending}>
-                    Cancel
+                    {m.cancel()}
                   </Button>
                 </FocusModalClose>
                 <Button type="submit" isLoading={create.isPending} disabled={!valid}>
-                  Create gift card
+                  {m.create_gift_card()}
                 </Button>
               </FocusModalFooter>
             </form>

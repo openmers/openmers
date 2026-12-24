@@ -25,11 +25,13 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
+import { getLocale } from "../../paraglide/runtime.js"
 import { ExternalTaxSection } from "./ExternalTaxSection"
 import { TaxRateDialog, type TaxRateTarget } from "./TaxRateDialog"
 
-const regionNames = new Intl.DisplayNames(["en"], { type: "region" })
-const percentFormat = new Intl.NumberFormat("en", { maximumFractionDigits: 2 })
+const regionNames = new Intl.DisplayNames([getLocale()], { type: "region" })
+const percentFormat = new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 2 })
 
 function percent(rateBp: number): string {
   return `${percentFormat.format(rateBp / 100)}%`
@@ -54,7 +56,11 @@ export function TaxPage() {
     mutationFn: (code: string) => rpc.admin.tax.presets.use({ country: code }),
     onSuccess: (result) => {
       toast.success(
-        `Preset applied: ${result.created} created, ${result.updated} updated, ${result.unchanged} unchanged`,
+        m.preset_applied_created_updated_unchanged({
+          created: result.created,
+          updated: result.updated,
+          unchanged: result.unchanged,
+        }),
       )
       void queryClient.invalidateQueries({ queryKey: rpc.admin.tax.categories.key() })
     },
@@ -78,10 +84,10 @@ export function TaxPage() {
 
   return (
     <Container className="flex flex-col gap-4">
-      <Heading level="h2">Tax</Heading>
+      <Heading level="h2">{m.tax()}</Heading>
       {canWrite ? null : (
         <Text size="small" className="text-muted-foreground">
-          Requires access to all channels.
+          {m.requires_access_to_all_channels()}
         </Text>
       )}
       {categories.error ? (
@@ -92,13 +98,13 @@ export function TaxPage() {
         <Skeleton className="mx-6 h-24" />
       ) : zones.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
-          No tax zones yet. Apply a country preset to create one.
+          {m.no_tax_zones_yet_apply_a_country_preset()}
         </Text>
       ) : (
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHeaderCell>Zone</TableHeaderCell>
+              <TableHeaderCell>{m.zone()}</TableHeaderCell>
               {rows.map((category) => (
                 <TableHeaderCell key={category.code}>{category.name}</TableHeaderCell>
               ))}
@@ -118,7 +124,11 @@ export function TaxPage() {
                           variant="transparent"
                           size="small"
                           className="px-0"
-                          aria-label={`Edit ${zone.name} ${category.name} rate, ${rateBp === undefined ? "not set" : percent(rateBp)}`}
+                          aria-label={m.edit_rate({
+                            name: zone.name,
+                            name2: category.name,
+                            rateBp: rateBp === undefined ? m.not_set_2() : percent(rateBp),
+                          })}
                           onClick={() =>
                             setEditing({
                               zoneId: zone.id,
@@ -146,7 +156,7 @@ export function TaxPage() {
       )}
 
       <div className="flex flex-col gap-3">
-        <Heading level="h3">Apply country preset</Heading>
+        <Heading level="h3">{m.apply_country_preset()}</Heading>
         {presets.error ? (
           <Alert variant="error">{toApiError(presets.error).message}</Alert>
         ) : !presets.data ? (
@@ -154,10 +164,10 @@ export function TaxPage() {
         ) : (
           <>
             <div className="flex max-w-sm flex-col gap-1">
-              <Label id="preset-country-label">Country preset</Label>
+              <Label id="preset-country-label">{m.country_preset()}</Label>
               <Select value={active} onValueChange={setCountry}>
                 <SelectTrigger aria-labelledby="preset-country-label">
-                  <SelectValue placeholder="Select a country" />
+                  <SelectValue placeholder={m.select_a_country()} />
                 </SelectTrigger>
                 <SelectContent>
                   {items.map((item) => (
@@ -185,11 +195,13 @@ export function TaxPage() {
                 onClick={() => apply.mutate(active)}
               >
                 <Percent aria-hidden="true" className="size-4" />
-                Apply
+                {m.apply()}
               </Button>
             ) : null}
             <Text size="small" className="text-muted-foreground">
-              Preset rates reviewed {presets.data.reviewed}. Check them with your tax advisor.
+              {m.preset_rates_reviewed_check_them_with_your_tax({
+                reviewed: presets.data.reviewed,
+              })}
             </Text>
           </>
         )}

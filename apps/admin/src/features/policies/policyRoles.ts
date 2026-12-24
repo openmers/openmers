@@ -10,6 +10,7 @@ import {
   Undo2,
 } from "@openmers/ui/icons"
 import type { rpc } from "../../lib/api"
+import { m } from "../../paraglide/messages.js"
 
 export type Policy = Awaited<ReturnType<typeof rpc.admin.pages.policies.list>>["items"][number]
 export type PolicyRole = Policy["role"]
@@ -29,62 +30,62 @@ type Kind = {
 
 /** The screen that holds what a filled-in value says. */
 export const SOURCES = {
-  store: { label: "Edit store details", to: "/settings/store" },
-  channel: { label: "Edit store name", to: "/settings/channels" },
-  returns: { label: "Edit return rules", to: "/settings/returns" },
-  shipping: { label: "Edit delivery countries", to: "/settings/shipping" },
+  store: { label: m.edit_store_details(), to: "/settings/store" },
+  channel: { label: m.edit_store_name(), to: "/settings/channels" },
+  returns: { label: m.edit_return_rules(), to: "/settings/returns" },
+  shipping: { label: m.edit_delivery_countries(), to: "/settings/shipping" },
 } as const
 
 /** Every written policy in the order the list shows them. */
 export const POLICIES: Kind[] = [
   {
     role: "returns",
-    label: "Return and refund policy",
-    hint: "How customers send goods back and get their money.",
+    label: m.return_and_refund_policy(),
+    hint: m.how_customers_send_goods_back_and_get_their(),
     icon: Undo2,
   },
   {
     role: "privacy",
-    label: "Privacy policy",
-    hint: "What you do with personal data. In Turkey this is also the KVKK notice.",
+    label: m.privacy_policy(),
+    hint: m.what_you_do_with_personal_data_in_turkey(),
     icon: Lock,
   },
   {
     role: "terms",
-    label: "Terms of service",
-    hint: "The rules for using your shop. Customers accept them at the checkout.",
+    label: m.terms_of_service(),
+    hint: m.the_rules_for_using_your_shop_customers_accept(),
     icon: ScrollText,
   },
   {
     role: "distance-sales",
-    label: "Distance sales agreement",
-    hint: "The sales contract for online orders in Turkey. Customers accept it at the checkout and get it with the order e-mail, filled with their order.",
+    label: m.distance_sales_agreement(),
+    hint: m.the_sales_contract_for_online_orders_in_turkey(),
     icon: Handshake,
     perOrder: true,
   },
   {
     role: "pre-information",
-    label: "Pre-contract information",
-    hint: "What a customer in Turkey must be told before ordering. It is accepted at the checkout and sent with the order e-mail.",
+    label: m.pre_contract_information(),
+    hint: m.what_a_customer_in_turkey_must_be_told(),
     icon: FileText,
     perOrder: true,
   },
   {
     role: "shipping",
-    label: "Shipping policy",
-    hint: "Delivery times, costs and tracking.",
+    label: m.shipping_policy(),
+    hint: m.delivery_times_costs_and_tracking(),
     icon: Truck,
   },
   {
     role: "contact",
-    label: "Contact information",
-    hint: "How customers reach you.",
+    label: m.contact_information(),
+    hint: m.how_customers_reach_you(),
     icon: Contact,
   },
   {
     role: "legal-notice",
-    label: "Legal notice",
-    hint: "Who runs the shop: company name, register and tax numbers.",
+    label: m.legal_notice(),
+    hint: m.who_runs_the_shop_company_name_register_and(),
     icon: Landmark,
   },
 ]

@@ -1,6 +1,7 @@
 import { XIcon } from "lucide-react"
 import { Dialog as DialogPrimitive } from "radix-ui"
 import type * as React from "react"
+import { m } from "../paraglide/messages.js"
 import { cn } from "../utils/cn"
 import { Button } from "./button"
 
@@ -58,9 +59,9 @@ function DialogContent({
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close data-slot="dialog-close" asChild>
-            <Button variant="outline" className="absolute top-4 right-4" size="icon">
+            <Button variant="outline" className="absolute top-4 end-4" size="icon">
               <XIcon />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">{m.close()}</span>
             </Button>
           </DialogPrimitive.Close>
         )}
@@ -73,7 +74,7 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-header"
-      className={cn("flex flex-col gap-1 pt-1 pr-10 pl-1", className)}
+      className={cn("flex flex-col gap-1 pt-1 pe-10 ps-1", className)}
       {...props}
     />
   )
@@ -99,7 +100,7 @@ function DialogFooter({
       {children}
       {showCloseButton && (
         <DialogPrimitive.Close asChild>
-          <Button variant="outline">Close</Button>
+          <Button variant="outline">{m.close()}</Button>
         </DialogPrimitive.Close>
       )}
     </div>

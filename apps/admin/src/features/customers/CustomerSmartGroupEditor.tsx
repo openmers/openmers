@@ -11,6 +11,7 @@ import {
   Label,
   Textarea,
 } from "@openmers/ui"
+import { m } from "../../paraglide/messages.js"
 import { SmartGroupPreview, type SmartGroupPreviewResult } from "./CustomerSmartGroupPreview"
 import { SmartGroupRuleBuilder } from "./SmartGroupRuleBuilder"
 import type { SmartGroupDraft } from "./smartGroupRule"
@@ -41,12 +42,14 @@ export function CustomerSmartGroupEditor({
     <FocusModal open={draft !== null} onOpenChange={(open) => !open && onClose()}>
       <FocusModalContent>
         <FocusModalHeader>
-          <FocusModalTitle>{draft?.id ? "Edit smart group" : "New smart group"}</FocusModalTitle>
+          <FocusModalTitle>
+            {draft?.id ? m.edit_smart_group() : m.new_smart_group()}
+          </FocusModalTitle>
         </FocusModalHeader>
         <FocusModalBody>
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-1">
-              <Label htmlFor="smart-group-name">Name</Label>
+              <Label htmlFor="smart-group-name">{m.name()}</Label>
               <Input
                 id="smart-group-name"
                 maxLength={100}
@@ -55,12 +58,12 @@ export function CustomerSmartGroupEditor({
               />
             </div>
             <div className="flex flex-col gap-1">
-              <Label htmlFor="smart-group-description">Description</Label>
+              <Label htmlFor="smart-group-description">{m.description()}</Label>
               <Textarea
                 id="smart-group-description"
                 rows={3}
                 maxLength={500}
-                placeholder="Shown to admins only"
+                placeholder={m.shown_to_admins_only()}
                 value={draft?.description ?? ""}
                 onChange={(event) =>
                   draft && onChange({ ...draft, description: event.target.value })
@@ -68,7 +71,7 @@ export function CustomerSmartGroupEditor({
               />
             </div>
             <div className="flex flex-col gap-2">
-              <Label>Rule</Label>
+              <Label>{m.rule()}</Label>
               <SmartGroupRuleBuilder
                 rule={draft?.rule ?? { kind: "group", mode: "all", conditions: [] }}
                 onChange={(rule) => draft && onChange({ ...draft, rule })}
@@ -79,15 +82,15 @@ export function CustomerSmartGroupEditor({
         </FocusModalBody>
         <FocusModalFooter>
           <Button type="button" variant="secondary" isLoading={previewLoading} onClick={onPreview}>
-            Preview
+            {m.preview()}
           </Button>
           <FocusModalClose asChild>
             <Button type="button" variant="secondary" disabled={saving}>
-              Cancel
+              {m.cancel()}
             </Button>
           </FocusModalClose>
           <Button type="button" isLoading={saving} onClick={onSubmit}>
-            Save
+            {m.save()}
           </Button>
         </FocusModalFooter>
       </FocusModalContent>

@@ -1,5 +1,6 @@
 import { Alert, Button, Container, Hint, Input, Label, Switch } from "@openmers/ui"
 import type { FormEvent, ReactNode } from "react"
+import { m } from "../../paraglide/messages.js"
 import { type ChannelOption, ChannelsField } from "../channels/ChannelsField"
 import { PaymentHandlerEditor } from "./PaymentHandlerEditor"
 import type { HandlerDef } from "./paymentHandlers"
@@ -55,7 +56,7 @@ export function PaymentMethodForm({
         {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
         <fieldset className="flex flex-col gap-3" disabled={!canSave}>
           <div className="flex flex-col gap-1">
-            <Label htmlFor="name">Name</Label>
+            <Label htmlFor="name">{m.name()}</Label>
             <Input
               id="name"
               value={values.name}
@@ -67,7 +68,7 @@ export function PaymentMethodForm({
           </div>
 
           <div className="flex flex-col gap-1">
-            <Label htmlFor="code">Code</Label>
+            <Label htmlFor="code">{m.code()}</Label>
             <Input
               id="code"
               value={values.code}
@@ -79,14 +80,14 @@ export function PaymentMethodForm({
             />
             <Hint>
               {mode === "edit"
-                ? "The code identifies the method and cannot be changed."
-                : "Generated from the name when left empty."}
+                ? m.the_code_identifies_the_method_and_cannot_be()
+                : m.generated_from_the_name_when_left_empty()}
             </Hint>
             {errors.code ? <FieldError name="code" errors={errors} /> : null}
           </div>
 
           <div className="flex flex-col gap-1">
-            <Label htmlFor="position">Position</Label>
+            <Label htmlFor="position">{m.position()}</Label>
             <Input
               id="position"
               inputMode="numeric"
@@ -95,7 +96,7 @@ export function PaymentMethodForm({
               aria-describedby={errors.position ? "position-error" : undefined}
               onChange={(event) => onChange({ ...values, position: event.target.value })}
             />
-            {mode === "create" ? <Hint>Empty means 0.</Hint> : null}
+            {mode === "create" ? <Hint>{m.empty_means_0()}</Hint> : null}
             {errors.position ? <FieldError name="position" errors={errors} /> : null}
           </div>
         </fieldset>
@@ -114,13 +115,13 @@ export function PaymentMethodForm({
             id="enabled"
             checked={values.enabled}
             disabled={!canSave}
-            aria-label="Enabled"
+            aria-label={m.enabled()}
             onCheckedChange={(enabled) => onChange({ ...values, enabled })}
           />
           <div className="flex flex-col">
-            <Label htmlFor="enabled">Enabled</Label>
+            <Label htmlFor="enabled">{m.enabled()}</Label>
             {mode === "create" ? (
-              <Hint>New methods start disabled; enable when the details are ready.</Hint>
+              <Hint>{m.new_methods_start_disabled_enable_when_the_details()}</Hint>
             ) : null}
           </div>
         </div>
@@ -129,7 +130,7 @@ export function PaymentMethodForm({
           <ChannelsField
             channels={channels}
             value={values.channelIds}
-            noun="payment method"
+            noun={m.payment_method_3()}
             disabled={!canSave}
             error={errors.channelIds}
             onChange={(channelIds) => onChange({ ...values, channelIds })}
@@ -140,7 +141,7 @@ export function PaymentMethodForm({
           {children}
           {canSave ? (
             <Button type="submit" isLoading={pending} disabled={Boolean(queryError)}>
-              {mode === "create" ? "Create" : "Save"}
+              {mode === "create" ? m.create() : m.save()}
             </Button>
           ) : null}
         </div>

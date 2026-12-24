@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { type ReviewReply, ReviewReplyControl } from "./ReviewReplyControl"
 
 /** Per-row approve/reject buttons and the store reply control. */
@@ -17,7 +18,7 @@ export function ReviewActions({
     mutationFn: (status: "approved" | "rejected") =>
       rpc.admin.reviews.moderate({ id: review.id, status }),
     onSuccess: () => {
-      toast.success("Review updated")
+      toast.success(m.review_updated())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.reviews.list.key() })
     },
     onError: (error) => toast.error(toApiError(error).message),
@@ -37,7 +38,7 @@ export function ReviewActions({
             isLoading={busy === "approved"}
             onClick={() => moderate.mutate("approved")}
           >
-            Approve
+            {m.approve()}
           </Button>
         ) : null}
         {review.status !== "rejected" ? (
@@ -48,7 +49,7 @@ export function ReviewActions({
             isLoading={busy === "rejected"}
             onClick={() => moderate.mutate("rejected")}
           >
-            Reject
+            {m.reject()}
           </Button>
         ) : null}
       </div>

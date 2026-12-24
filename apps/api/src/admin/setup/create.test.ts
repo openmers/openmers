@@ -78,10 +78,10 @@ describe("admin.setup.create store step", () => {
     const cookie = cookieOf(await h.login())
     const list = async (path: string) => (await h.callPath(path, {}, cookie)).json()
     expect(await list("priceLists/list")).toMatchObject([
-      { name: "Base", currency: "TRY", type: "base", includesTax: true },
+      { name: "Ana fiyatlar", currency: "TRY", type: "base", includesTax: true },
     ])
     expect(await list("stock/locations/list")).toMatchObject([
-      { name: "Warehouse", countryCode: "TR", channelPriority: 0 },
+      { name: "Depo", countryCode: "TR", channelPriority: 0 },
     ])
     const menus = (await list("menus/list")) as { items: { handle: string }[] }
     expect(menus.items.map((menu) => menu.handle).sort()).toEqual(["footer", "main"])

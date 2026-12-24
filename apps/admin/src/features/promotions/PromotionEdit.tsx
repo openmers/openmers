@@ -4,6 +4,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { isStaleWrite, toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { PageContainer } from "../shell/PageContainer"
 import { usePageTitle } from "../shell/usePageTitle"
 import { DuplicatePromotionButton } from "./DuplicatePromotionButton"
@@ -67,7 +68,7 @@ function EditForm({ promotion }: { promotion: PromotionDetail }) {
         channelIds: values.channelIds,
       }))
       setConflict(false)
-      toast.success("Promotion saved")
+      toast.success(m.promotion_saved())
       void queryClient.invalidateQueries({
         queryKey: rpc.admin.promotions.get.key({ input: { publicId: promotion.publicId } }),
       })
@@ -111,7 +112,7 @@ function EditForm({ promotion }: { promotion: PromotionDetail }) {
           <div className="flex items-center gap-2">
             {kind === "custom" ? null : (
               <Button size="small" variant="secondary" onClick={() => setKind("custom")}>
-                Edit as rules
+                {m.edit_as_rules()}
               </Button>
             )}
             <DuplicatePromotionButton publicId={promotion.publicId} />
@@ -121,12 +122,9 @@ function EditForm({ promotion }: { promotion: PromotionDetail }) {
       </Container>
       {conflict ? (
         <Container className="flex flex-wrap items-center gap-3">
-          <Alert variant="warning">
-            Someone else saved this promotion while you were editing. Reload to see the current
-            values.
-          </Alert>
+          <Alert variant="warning">{m.someone_else_saved_this_promotion_while_you_were()}</Alert>
           <Button type="button" variant="secondary" onClick={() => void reload()}>
-            Reload
+            {m.reload()}
           </Button>
         </Container>
       ) : null}

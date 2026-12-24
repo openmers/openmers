@@ -1,5 +1,6 @@
 import type { ContractClient, contract } from "@openmers/contract"
 import { rpc } from "../../lib/api"
+import { m } from "../../paraglide/messages.js"
 
 type Client = ContractClient<typeof contract>
 export type RedirectListItem = Awaited<
@@ -19,10 +20,10 @@ export function emptyRedirect(): RedirectFormValues {
 export function validateRedirect(values: RedirectFormValues): string | null {
   const from = values.fromPath.trim()
   const to = values.toPath.trim()
-  if (from === "" || to === "") return "Both paths are required."
-  if (!from.startsWith("/") || !to.startsWith("/")) return "Paths must start with /."
-  if (from === to) return "Source and target cannot be the same path."
-  if (from.length > 500 || to.length > 500) return "Paths must be at most 500 characters."
+  if (from === "" || to === "") return m.both_paths_are_required()
+  if (!from.startsWith("/") || !to.startsWith("/")) return m.paths_must_start_with()
+  if (from === to) return m.source_and_target_cannot_be_the_same_path()
+  if (from.length > 500 || to.length > 500) return m.paths_must_be_at_most_500_characters()
   return null
 }
 

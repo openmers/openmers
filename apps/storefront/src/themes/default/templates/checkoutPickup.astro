@@ -54,9 +54,9 @@ const inputs = [
       <label class="flex items-center gap-2 text-sm">
         <input type="radio" name="method" value={place.method} checked={place === chosen} required />
         <span class="flex flex-col">
-          <span>{place.name}</span>
+          <span>{Astro.locals.own(place.name)}</span>
           <span class="text-muted-foreground">{place.address}</span>
-          {place.note && <span class="text-muted-foreground">{place.note}</span>}
+          {place.note && <span class="text-muted-foreground">{Astro.locals.own(place.note)}</span>}
         </span>
         <span class="text-muted-foreground">{place.amountText}</span>
       </label>

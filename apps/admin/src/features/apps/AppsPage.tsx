@@ -13,6 +13,7 @@ import { useQuery } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { formatDate } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import {
   type AppListItem,
   appVersionLabel,
@@ -34,15 +35,15 @@ export function AppsPage() {
   const canWrite = canGlobal("apps:write")
   const query = useQuery(rpc.admin.apps.list.queryOptions())
   const columns = [
-    column.accessor("name", { header: "Name" }),
+    column.accessor("name", { header: m.name() }),
     column.display({
       id: "kind",
-      header: "Kind",
+      header: m.kind(),
       cell: ({ row }) => kindLabel(row.original.kind),
     }),
     column.display({
       id: "status",
-      header: "Status",
+      header: m.status(),
       cell: ({ row }) => (
         <StatusBadge color={statusColor(row.original.status)}>
           {statusLabel(row.original.status)}
@@ -51,7 +52,7 @@ export function AppsPage() {
     }),
     column.display({
       id: "permissions",
-      header: "Permissions",
+      header: m.permissions(),
       cell: ({ row }) => (
         <Text size="small" className="text-muted-foreground">
           {permissionsLabel(row.original.permissions)}
@@ -60,19 +61,19 @@ export function AppsPage() {
     }),
     column.display({
       id: "version",
-      header: "Version",
+      header: m.version(),
       cell: ({ row }) => appVersionLabel(row.original),
     }),
     column.accessor("createdAt", {
-      header: "Created",
+      header: m.created(),
       cell: ({ row }) => formatDate(row.original.createdAt),
     }),
     column.display({
       id: "webhooks",
-      header: "Webhooks",
+      header: m.webhooks(),
       cell: ({ row }) =>
         row.original.webhooksSuspended ? (
-          <StatusBadge color="red">Suspended</StatusBadge>
+          <StatusBadge color="red">{m.suspended()}</StatusBadge>
         ) : (
           <Text size="small" className="text-muted-foreground">
             {row.original.webhookUrls.length > 0 ? row.original.webhookUrls.length : "—"}
@@ -106,7 +107,7 @@ export function AppsPage() {
   return (
     <DataTable instance={instance}>
       <DataTableToolbar className="flex-wrap gap-2">
-        <Heading level="h2">Apps</Heading>
+        <Heading level="h2">{m.apps()}</Heading>
       </DataTableToolbar>
       {query.error ? (
         <Alert variant="error" className="m-6">
@@ -116,8 +117,8 @@ export function AppsPage() {
         <DataTableTable
           emptyState={{
             empty: {
-              heading: "No apps installed",
-              description: "Apps you install for this store appear here.",
+              heading: m.no_apps_installed(),
+              description: m.apps_you_install_for_this_store_appear_here(),
             },
           }}
         />

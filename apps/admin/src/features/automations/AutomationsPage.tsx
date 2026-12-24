@@ -20,6 +20,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { AutomationForm } from "./AutomationForm"
 import { AUTOMATION_KINDS, type Automation, waitText } from "./automationKinds"
 
@@ -44,19 +45,18 @@ export function AutomationsPage() {
   return (
     <Container className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <Heading level="h2">Automations</Heading>
+        <Heading level="h2">{m.automations()}</Heading>
         <Text size="small" className="text-muted-foreground">
-          E-mails that go out by themselves when a customer does something. Marketing e-mails reach
-          only customers who agreed to them.
+          {m.e_mails_that_go_out_by_themselves_when()}
         </Text>
       </div>
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHeaderCell>Automation</TableHeaderCell>
-            <TableHeaderCell>When</TableHeaderCell>
-            <TableHeaderCell>Status</TableHeaderCell>
-            <TableHeaderCell className="text-right">Sent</TableHeaderCell>
+            <TableHeaderCell>{m.automation()}</TableHeaderCell>
+            <TableHeaderCell>{m.when()}</TableHeaderCell>
+            <TableHeaderCell>{m.status()}</TableHeaderCell>
+            <TableHeaderCell className="text-end">{m.sent()}</TableHeaderCell>
             <TableHeaderCell />
           </TableRow>
         </TableHeader>
@@ -75,41 +75,41 @@ export function AutomationsPage() {
                   type="button"
                   size="small"
                   variant="secondary"
-                  aria-label={`Edit ${AUTOMATION_KINDS[item.kind].name}`}
+                  aria-label={m.edit_2({ name: AUTOMATION_KINDS[item.kind].name })}
                   onClick={() => setEditing(item.kind)}
                 >
-                  Edit
+                  {m.edit()}
                 </Button>
               ) : null}
             </Row>
           ))}
           {cart.data ? (
             <Row
-              name="Remind of an abandoned cart"
-              description="To customers who left something in their cart."
-              when={`${cart.data.delayHours} hours after the cart was last changed`}
+              name={m.remind_of_an_abandoned_cart()}
+              description={m.to_customers_who_left_something_in_their_cart()}
+              when={m.hours_after_the_cart_was_last_changed({ delayHours: cart.data.delayHours })}
               enabled={cart.data.enabled}
             >
               <Link
                 to="/settings/cart-reminder"
                 className={buttonVariants({ size: "small", variant: "secondary" })}
               >
-                Settings
+                {m.settings()}
               </Link>
             </Row>
           ) : null}
           {stock.data ? (
             <Row
-              name="Say that a product is back"
-              description="To shoppers who asked to be told."
-              when="When it is in stock again"
+              name={m.say_that_a_product_is_back()}
+              description={m.to_shoppers_who_asked_to_be_told()}
+              when={m.when_it_is_in_stock_again()}
               enabled={stock.data.enabled}
             >
               <Link
                 to="/settings/back-in-stock"
                 className={buttonVariants({ size: "small", variant: "secondary" })}
               >
-                Settings
+                {m.settings()}
               </Link>
             </Row>
           ) : null}
@@ -142,11 +142,11 @@ function Row(props: {
       <TableCell>{props.when}</TableCell>
       <TableCell>
         <StatusBadge color={props.enabled ? "green" : "grey"}>
-          {props.enabled ? "On" : "Off"}
+          {props.enabled ? m.on() : m.off()}
         </StatusBadge>
       </TableCell>
-      <TableCell className="text-right tabular-nums">{props.sent ?? "—"}</TableCell>
-      <TableCell className="text-right">{props.children}</TableCell>
+      <TableCell className="text-end tabular-nums">{props.sent ?? "—"}</TableCell>
+      <TableCell className="text-end">{props.children}</TableCell>
     </TableRow>
   )
 }

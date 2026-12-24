@@ -16,6 +16,7 @@ import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { apiErrorCode, toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 /** Confirms and soft-deletes a collection; a 409 means it still has child collections. */
 export function CollectionDelete({ publicId, version }: { publicId: string; version: number }) {
@@ -26,14 +27,14 @@ export function CollectionDelete({ publicId, version }: { publicId: string; vers
   const remove = useMutation({
     mutationFn: () => rpc.admin.collections.delete({ publicId, version }),
     onSuccess: () => {
-      toast.success("Collection deleted")
+      toast.success(m.collection_deleted())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.collections.key() })
       void navigate({ to: "/collections" })
     },
     onError: (failure) => {
       setError(
         apiErrorCode(failure) === "CONFLICT"
-          ? "This collection has child collections; move or delete them first."
+          ? m.this_collection_has_child_collections_move_or_delete()
           : toApiError(failure).message,
       )
     },
@@ -49,17 +50,16 @@ export function CollectionDelete({ publicId, version }: { publicId: string; vers
           setOpen(true)
         }}
       >
-        Delete
+        {m.delete()}
       </Button>
       <FocusModal open={open} onOpenChange={setOpen}>
         <FocusModalContent>
           <FocusModalHeader>
-            <FocusModalTitle>Delete collection</FocusModalTitle>
+            <FocusModalTitle>{m.delete_collection()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody>
             <FocusModalDescription>
-              This hides the collection from the storefront. A collection with child collections
-              cannot be deleted; move or delete them first.
+              {m.this_hides_the_collection_from_the_storefront_a()}
             </FocusModalDescription>
             {error ? (
               <Alert variant="error" className="mt-3">
@@ -70,7 +70,7 @@ export function CollectionDelete({ publicId, version }: { publicId: string; vers
           <FocusModalFooter>
             <FocusModalClose asChild>
               <Button type="button" variant="secondary" disabled={remove.isPending}>
-                Cancel
+                {m.cancel()}
               </Button>
             </FocusModalClose>
             <Button
@@ -79,7 +79,7 @@ export function CollectionDelete({ publicId, version }: { publicId: string; vers
               isLoading={remove.isPending}
               onClick={() => remove.mutate()}
             >
-              Delete
+              {m.delete()}
             </Button>
           </FocusModalFooter>
         </FocusModalContent>

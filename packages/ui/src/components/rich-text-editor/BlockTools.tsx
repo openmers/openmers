@@ -10,6 +10,7 @@ import {
   ListOrdered,
 } from "lucide-react"
 import type { ReactNode } from "react"
+import { m } from "../../paraglide/messages.js"
 import { Button } from "../../ui/button"
 import {
   DropdownMenu,
@@ -22,16 +23,16 @@ import { Tool } from "./Tool"
 
 const LEVELS = [1, 2, 3, 4] as const
 
-const blocks = [
-  { value: "0", label: "Paragraph" },
-  ...LEVELS.map((level) => ({ value: String(level), label: `Heading ${level}` })),
-  { value: "quote", label: "Quote" },
+const blocks = () => [
+  { value: "0", label: m.paragraph() },
+  ...LEVELS.map((level) => ({ value: String(level), label: m.heading({ level }) })),
+  { value: "quote", label: m.quote() },
 ]
 
-const alignments = [
-  { value: "left", label: "Left", icon: AlignLeft },
-  { value: "center", label: "Center", icon: AlignCenter },
-  { value: "right", label: "Right", icon: AlignRight },
+const alignments = () => [
+  { value: "left", label: m.left(), icon: AlignLeft },
+  { value: "center", label: m.center(), icon: AlignCenter },
+  { value: "right", label: m.right(), icon: AlignRight },
 ]
 
 type Props = { editor: Editor; disabled: boolean }
@@ -99,8 +100,14 @@ export function BlockTool({ editor, disabled }: Props) {
     else plain.run()
   }
   return (
-    <Choice label="Text style" value={block} options={blocks} disabled={disabled} onChange={change}>
-      {blocks.find((item) => item.value === block)?.label}
+    <Choice
+      label={m.text_style()}
+      value={block}
+      options={blocks()}
+      disabled={disabled}
+      onChange={change}
+    >
+      {blocks().find((item) => item.value === block)?.label}
     </Choice>
   )
 }
@@ -111,12 +118,12 @@ export function AlignTool({ editor, disabled }: Props) {
     selector: ({ editor }) =>
       ["center", "right"].find((side) => editor.isActive({ textAlign: side })) ?? "left",
   })
-  const Icon = alignments.find((item) => item.value === align)?.icon ?? AlignLeft
+  const Icon = alignments().find((item) => item.value === align)?.icon ?? AlignLeft
   return (
     <Choice
-      label="Alignment"
+      label={m.alignment()}
       value={align}
-      options={alignments}
+      options={alignments()}
       disabled={disabled}
       onChange={(side) => {
         const chain = editor.chain().focus()
@@ -143,7 +150,7 @@ export function ListTools({ editor, disabled }: Props) {
   return (
     <>
       <Tool
-        label="Bulleted list"
+        label={m.bulleted_list()}
         active={state.bullets}
         disabled={disabled}
         onClick={() => run().toggleBulletList().run()}
@@ -151,7 +158,7 @@ export function ListTools({ editor, disabled }: Props) {
         <List />
       </Tool>
       <Tool
-        label="Numbered list"
+        label={m.numbered_list()}
         active={state.numbers}
         disabled={disabled}
         onClick={() => run().toggleOrderedList().run()}
@@ -161,14 +168,14 @@ export function ListTools({ editor, disabled }: Props) {
       {state.bullets || state.numbers ? (
         <>
           <Tool
-            label="Decrease indent"
+            label={m.decrease_indent()}
             disabled={disabled || !state.canOutdent}
             onClick={() => run().liftListItem("listItem").run()}
           >
             <ListIndentDecrease />
           </Tool>
           <Tool
-            label="Increase indent"
+            label={m.increase_indent()}
             disabled={disabled || !state.canIndent}
             onClick={() => run().sinkListItem("listItem").run()}
           >

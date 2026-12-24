@@ -17,6 +17,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 export type TaxRateTarget = {
   zoneId: string
@@ -40,24 +41,24 @@ export type ParsedRate = { rateBp: number } | { error: string }
 export function parseRateBp(value: string): ParsedRate {
   const normalized = value.trim().replaceAll(",", ".")
   if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(normalized)) {
-    return { error: "Enter a rate like 19 or 5.5." }
+    return { error: m.enter_a_rate_like_19_or_5_5() }
   }
   const [whole = "", fraction = ""] = normalized.split(".")
   if (fraction.replace(/0+$/, "").length > 2) {
-    return { error: "Use at most 2 decimal places." }
+    return { error: m.use_at_most_2_decimal_places() }
   }
   const rateBp = Number(whole + fraction.padEnd(2, "0").slice(0, 2))
   if (!Number.isSafeInteger(rateBp) || rateBp > 10000) {
-    return { error: "Enter a rate between 0 and 100." }
+    return { error: m.enter_a_rate_between_0_and_100() }
   }
   return { rateBp }
 }
 
 const changeMessages = {
-  created: "Tax rate created",
-  updated: "Tax rate saved",
-  deleted: "Tax rate cleared",
-  unchanged: "Tax rate unchanged",
+  created: m.tax_rate_created(),
+  updated: m.tax_rate_saved(),
+  deleted: m.tax_rate_cleared(),
+  unchanged: m.tax_rate_unchanged(),
 } as const
 
 /** Dialog for setting or clearing the customer-group-less rate of one zone and category. */
@@ -96,16 +97,18 @@ export function TaxRateDialog({ target, onClose }: { target: TaxRateTarget; onCl
       <FocusModalContent>
         <FocusModalHeader>
           <FocusModalTitle>
-            Edit {target.zoneName} {target.categoryName} rate
+            {m.edit_rate_2({ zoneName: target.zoneName, categoryName: target.categoryName })}
           </FocusModalTitle>
         </FocusModalHeader>
         <FocusModalBody>
           <FocusModalDescription>
-            Set the tax rate for {target.zoneName} · {target.categoryName}. Set 0 to sell without
-            tax; Clear rate works only while no product or shipping method uses it.
+            {m.set_the_tax_rate_for_set_0_to({
+              zoneName: target.zoneName,
+              categoryName: target.categoryName,
+            })}
           </FocusModalDescription>
           <form id="tax-rate-form" className="flex flex-col gap-2" onSubmit={submit} noValidate>
-            <Label htmlFor="tax-rate-percent">Rate (%)</Label>
+            <Label htmlFor="tax-rate-percent">{m.rate_2()}</Label>
             <Input
               id="tax-rate-percent"
               inputMode="decimal"
@@ -121,14 +124,14 @@ export function TaxRateDialog({ target, onClose }: { target: TaxRateTarget; onCl
                 {error}
               </Hint>
             ) : (
-              <Hint>Percent, e.g. 19 or 5.5.</Hint>
+              <Hint>{m.percent_e_g_19_or_5_5()}</Hint>
             )}
           </form>
         </FocusModalBody>
         <FocusModalFooter>
           <FocusModalClose asChild>
             <Button type="button" variant="secondary" disabled={save.isPending}>
-              Cancel
+              {m.cancel()}
             </Button>
           </FocusModalClose>
           <Button
@@ -137,10 +140,10 @@ export function TaxRateDialog({ target, onClose }: { target: TaxRateTarget; onCl
             disabled={save.isPending}
             onClick={() => save.mutate(null)}
           >
-            Clear rate
+            {m.clear_rate()}
           </Button>
           <Button type="submit" form="tax-rate-form" isLoading={save.isPending}>
-            Save
+            {m.save()}
           </Button>
         </FocusModalFooter>
       </FocusModalContent>

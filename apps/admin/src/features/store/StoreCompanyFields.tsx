@@ -1,18 +1,19 @@
 import { Hint, Input, Label } from "@openmers/ui"
+import { m } from "../../paraglide/messages.js"
 
 type Company = { legalName: string; phone: string; taxId: string }
 
 const FIELDS: { name: keyof Company; label: string; hint: string }[] = [
   {
     name: "legalName",
-    label: "Company name",
-    hint: "The company behind the shop. Your policies and sales agreements name it; without it they use the store name.",
+    label: m.company_name(),
+    hint: m.the_company_behind_the_shop_your_policies_and(),
   },
-  { name: "phone", label: "Phone", hint: "Printed in your policies. Leave empty to hide." },
+  { name: "phone", label: m.phone(), hint: m.printed_in_your_policies_leave_empty_to_hide() },
   {
     name: "taxId",
-    label: "Tax and register numbers",
-    hint: "Printed in your policies as you write it, such as the tax office and number or the MERSİS number.",
+    label: m.tax_and_register_numbers(),
+    hint: m.printed_in_your_policies_as_you_write_it(),
   },
 ]
 

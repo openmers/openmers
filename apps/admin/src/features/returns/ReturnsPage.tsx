@@ -21,6 +21,7 @@ import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
 import { returnKindLabel, statusLabel } from "../../lib/statusLabel"
 import { useCursorPages } from "../../lib/useCursorPages"
+import { m } from "../../paraglide/messages.js"
 
 const PAGE_SIZE = 20
 const ALL = "all"
@@ -39,11 +40,11 @@ type Row = {
 const column = createDataTableColumnHelper<Row>()
 const columns = [
   column.accessor("createdAt", {
-    header: "Created",
+    header: m.created(),
     cell: ({ row }) => formatDate(row.original.createdAt),
   }),
   column.accessor("orderNumber", {
-    header: "Order",
+    header: m.order(),
     cell: ({ row }) => (
       <Link
         to="/orders/$orderId"
@@ -56,11 +57,11 @@ const columns = [
     ),
   }),
   column.accessor("kind", {
-    header: "Kind",
+    header: m.kind(),
     cell: ({ row }) => returnKindLabel(row.original.kind),
   }),
   column.accessor("state", {
-    header: "Status",
+    header: m.status(),
     cell: ({ row }) => statusLabel(row.original.state),
   }),
 ]
@@ -92,7 +93,7 @@ export function ReturnsPage() {
   return (
     <DataTable instance={instance}>
       <DataTableToolbar className="gap-2">
-        <Heading level="h2">Returns</Heading>
+        <Heading level="h2">{m.returns()}</Heading>
         <Select
           size="small"
           value={state ?? ALL}
@@ -101,11 +102,11 @@ export function ReturnsPage() {
             pages.reset()
           }}
         >
-          <SelectTrigger aria-label="Status filter" className="ml-auto w-36">
+          <SelectTrigger aria-label={m.status_filter()} className="ms-auto w-36">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>All statuses</SelectItem>
+            <SelectItem value={ALL}>{m.all_statuses()}</SelectItem>
             {STATES.map((value) => (
               <SelectItem key={value} value={value}>
                 {statusLabel(value)}
@@ -121,7 +122,7 @@ export function ReturnsPage() {
       ) : (
         <DataTableTable
           emptyState={{
-            empty: { heading: "No returns", description: "Customer returns appear here." },
+            empty: { heading: m.no_returns(), description: m.customer_returns_appear_here() },
           }}
         />
       )}

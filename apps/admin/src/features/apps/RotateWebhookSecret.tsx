@@ -16,6 +16,7 @@ import { useMutation } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { formatDate } from "../../lib/format"
+import { m } from "../../paraglide/messages.js"
 import { type AppListItem, serverErrorMessage } from "./appsForm"
 
 /** Gives an app a new webhook signing secret and shows it once. */
@@ -35,33 +36,34 @@ export function RotateWebhookSecret({ app }: { app: AppListItem }) {
   return (
     <>
       <Button type="button" size="small" variant="secondary" onClick={() => toggle(true)}>
-        New webhook secret
+        {m.new_webhook_secret()}
       </Button>
       <FocusModal open={open} onOpenChange={toggle}>
         <FocusModalContent>
           <FocusModalHeader>
-            <FocusModalTitle>New webhook secret</FocusModalTitle>
+            <FocusModalTitle>{m.new_webhook_secret()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody className="flex flex-col gap-3">
             {result ? (
               <>
-                <Alert variant="warning">This secret is shown only once. Copy it now.</Alert>
+                <Alert variant="warning">{m.this_secret_is_shown_only_once_copy_it()}</Alert>
                 <div className="flex flex-col gap-1">
-                  <Label htmlFor="webhook-secret">Webhook secret</Label>
+                  <Label htmlFor="webhook-secret">{m.webhook_secret()}</Label>
                   <div className="flex items-center gap-2">
                     <Input id="webhook-secret" readOnly value={result.secret} />
                     <Copy content={result.secret} />
                   </div>
                 </div>
                 <FocusModalDescription>
-                  Put it in {app.name}. The old secret stops working on{" "}
-                  {formatDate(result.previousValidUntil)}.
+                  {m.put_it_in_the_old_secret_stops_working({
+                    name: app.name,
+                    previousValidUntil: formatDate(result.previousValidUntil),
+                  })}
                 </FocusModalDescription>
               </>
             ) : (
               <FocusModalDescription>
-                {app.name} uses this secret to check that events come from your store. The old one
-                keeps working for 24 hours, so you have time to replace it in the app.
+                {m.uses_this_secret_to_check_that_events_come({ name: app.name })}
               </FocusModalDescription>
             )}
             {rotate.error ? (
@@ -71,7 +73,7 @@ export function RotateWebhookSecret({ app }: { app: AppListItem }) {
           <FocusModalFooter>
             {result ? (
               <Button type="button" onClick={() => toggle(false)}>
-                Done
+                {m.done()}
               </Button>
             ) : (
               <>
@@ -81,10 +83,10 @@ export function RotateWebhookSecret({ app }: { app: AppListItem }) {
                   disabled={rotate.isPending}
                   onClick={() => toggle(false)}
                 >
-                  Cancel
+                  {m.cancel()}
                 </Button>
                 <Button type="button" isLoading={rotate.isPending} onClick={() => rotate.mutate()}>
-                  Create new secret
+                  {m.create_new_secret()}
                 </Button>
               </>
             )}

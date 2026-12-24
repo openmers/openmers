@@ -14,6 +14,8 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
+import { getLocale } from "../../paraglide/runtime.js"
 
 /** Settings → AI usage: today's agent token use and the channel's daily limit. */
 export function AgentUsagePage() {
@@ -26,21 +28,24 @@ export function AgentUsagePage() {
   return (
     <Container className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <Heading level="h2">AI usage</Heading>
+        <Heading level="h2">{m.ai_usage()}</Heading>
         <Text size="small" className="text-muted-foreground">
-          Prompt and completion tokens the chat agent has used today (UTC) in this channel.
+          {m.prompt_and_completion_tokens_the_chat_agent_has()}
         </Text>
       </div>
       <section className="flex max-w-lg flex-col gap-3 squircle rounded-(--radius-card) bg-card p-4 shadow-(--elevation-card)">
         <Text>
           {limit > 0
-            ? `${used.toLocaleString()} of ${limit.toLocaleString()} tokens used today`
-            : `${used.toLocaleString()} tokens used today (unlimited)`}
+            ? m.of_tokens_used_today({
+                used: used.toLocaleString(getLocale()),
+                limit: limit.toLocaleString(getLocale()),
+              })
+            : m.tokens_used_today_unlimited({ used: used.toLocaleString(getLocale()) })}
         </Text>
         <Text size="small" className="text-muted-foreground">
           {limit > 0
-            ? `${Math.max(0, limit - used).toLocaleString()} tokens remaining`
-            : "No daily limit is set."}
+            ? m.tokens_remaining({ max: Math.max(0, limit - used).toLocaleString(getLocale()) })
+            : m.no_daily_limit_is_set()}
         </Text>
         <AgentUsageLimitForm key={String(limit)} limit={limit} />
       </section>
@@ -67,7 +72,7 @@ function AgentUsageLimitForm({ limit: saved }: { limit: number }) {
     mutationFn: () => rpc.admin.agent.usage.setLimit({ limit: value ?? 0 }),
     onSuccess: (next) => {
       setDraft(String(next.limit))
-      toast.success("Daily AI limit saved")
+      toast.success(m.daily_ai_limit_saved())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.agent.usage.get.key() })
     },
     onError: (error) => toast.error(toApiError(error).message),
@@ -75,7 +80,7 @@ function AgentUsageLimitForm({ limit: saved }: { limit: number }) {
 
   return (
     <div className="flex flex-col gap-2">
-      <Label htmlFor="agent-daily-token-limit">Daily token limit (0 = unlimited)</Label>
+      <Label htmlFor="agent-daily-token-limit">{m.daily_token_limit_0_unlimited()}</Label>
       <Input
         id="agent-daily-token-limit"
         type="number"
@@ -87,7 +92,7 @@ function AgentUsageLimitForm({ limit: saved }: { limit: number }) {
       />
       {!valid ? (
         <Text size="small" className="text-muted-foreground">
-          Enter a whole number of 0 or more.
+          {m.enter_a_whole_number_of_0_or_more()}
         </Text>
       ) : null}
       {canWrite ? (
@@ -98,7 +103,7 @@ function AgentUsageLimitForm({ limit: saved }: { limit: number }) {
             disabled={!valid || value === saved}
             onClick={() => save.mutate()}
           >
-            Save
+            {m.save()}
           </Button>
         </div>
       ) : null}

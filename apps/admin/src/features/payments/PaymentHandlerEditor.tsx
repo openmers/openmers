@@ -11,6 +11,7 @@ import {
 } from "@openmers/ui"
 import { MoneyField } from "../../components/ScaledInput"
 import { useChannelCurrency } from "../../lib/useChannelCurrency"
+import { m } from "../../paraglide/messages.js"
 import {
   emptyHandlerArgs,
   findHandler,
@@ -107,11 +108,11 @@ export function PaymentHandlerEditor({
 
   return (
     <fieldset className="flex flex-col gap-3" disabled={disabled}>
-      <legend className="text-sm font-medium text-foreground">Handler</legend>
+      <legend className="text-sm font-medium text-foreground">{m.handler()}</legend>
       <div className="flex max-w-sm flex-col gap-1">
-        <Label htmlFor="handler-code">Handler type</Label>
+        <Label htmlFor="handler-code">{m.handler_type()}</Label>
         <Select value={code} disabled={disabled} onValueChange={changeCode}>
-          <SelectTrigger id="handler-code" aria-label="Handler type">
+          <SelectTrigger id="handler-code" aria-label={m.handler_type()}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -134,7 +135,7 @@ export function PaymentHandlerEditor({
         </Text>
       ) : (
         <Text size="small" className="text-muted-foreground">
-          This stored handler is not installed; its existing arguments are left unchanged.
+          {m.this_stored_handler_is_not_installed_its_existing()}
         </Text>
       )}
       {def ? (

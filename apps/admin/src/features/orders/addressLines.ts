@@ -1,4 +1,7 @@
-const regionNames = new Intl.DisplayNames(["en"], { type: "region" })
+import { m } from "../../paraglide/messages.js"
+import { getLocale } from "../../paraglide/runtime.js"
+
+const regionNames = new Intl.DisplayNames([getLocale()], { type: "region" })
 
 function country(code: string): string {
   try {
@@ -25,6 +28,6 @@ export function addressLines(address: Record<string, unknown> | null): string[] 
     join("postalCode", "city", "region"),
     get("country") && country(get("country")),
     get("phone"),
-    get("taxId") && `Tax ID: ${get("taxId")}`,
+    get("taxId") && m.tax_id_2({ get: get("taxId") }),
   ].filter(Boolean)
 }

@@ -5,6 +5,7 @@ import {
   fromScaledInteger,
   toScaledInteger,
 } from "../features/prices/money"
+import { m } from "../paraglide/messages.js"
 
 /** Not a number on purpose, so the form's own integer check refuses it. */
 const INVALID = "invalid"
@@ -58,7 +59,7 @@ export function MoneyField({
 }) {
   return (
     <>
-      <Label htmlFor={props.id}>{`${label} (${currency ?? "minor units"})`}</Label>
+      <Label htmlFor={props.id}>{`${label} (${currency ?? m.minor_units()})`}</Label>
       <ScaledInput
         {...props}
         disabled={props.disabled || currency === null}

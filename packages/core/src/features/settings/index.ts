@@ -38,6 +38,15 @@ export {
 } from "./registry"
 export { resolveSetting, type SettingRow } from "./resolveSetting"
 export {
+  listShopTexts,
+  loadShopTexts,
+  type ShopText,
+  type ShopTextKind,
+  type ShopTexts,
+  saveShopTexts,
+  shopTextIn,
+} from "./shopTexts"
+export {
   loadStoreBrand,
   STORE_ADDRESS_KEY,
   STORE_LOGO_KEY,

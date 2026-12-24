@@ -4,6 +4,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { sameChannels } from "../channels/channelIds"
 import { PageContainer } from "../shell/PageContainer"
 import { usePageTitle } from "../shell/usePageTitle"
@@ -57,7 +58,7 @@ function EditForm({ method, defs }: { method: PaymentMethodDetail; defs: readonl
     },
     onSuccess: () => {
       setBase((current) => ({ ...current, channelIds: values.channelIds }))
-      toast.success("Payment method saved")
+      toast.success(m.payment_method_saved())
       void queryClient.invalidateQueries({
         queryKey: rpc.admin.paymentMethods.get.key({ input: { code: method.code } }),
       })

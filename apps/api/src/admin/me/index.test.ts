@@ -52,6 +52,7 @@ describe("admin me route", () => {
       id: "adm_wholesale",
       name: "Wholesale",
       email: "wholesale@example.com",
+      lang: null,
     })
     expect(body.permissions).toEqual([
       "channels:read",
@@ -72,5 +73,12 @@ describe("admin me route", () => {
     ])
     expect(body.globalPermissions).toEqual([])
     expect(body.timezone).toBe("UTC")
+  })
+  it("keeps the panel language the admin chose", async () => {
+    const t = await twoChannels()
+    expect((await t.asB("auth/changeLanguage", { lang: "xx" })).status).toBe(400)
+    expect((await t.asB("auth/changeLanguage", { lang: "ar" })).status).toBe(200)
+    expect((await t.asB("me", {})).body).toMatchObject({ admin: { lang: "ar" } })
+    expect((await t.asOwner("me", {})).body).toMatchObject({ admin: { lang: null } })
   })
 })

@@ -18,6 +18,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { useCursorPages } from "../../lib/useCursorPages"
+import { m } from "../../paraglide/messages.js"
 import { RedirectCreateForm } from "./RedirectCreateForm"
 import { RedirectDelete } from "./RedirectDelete"
 import { RedirectEdit } from "./RedirectEdit"
@@ -35,14 +36,14 @@ export const REDIRECTS_PAGE_SIZE = 20
 
 const column = createDataTableColumnHelper<RedirectListItem>()
 const columns = [
-  column.accessor("fromPath", { header: "From" }),
-  column.accessor("toPath", { header: "To" }),
+  column.accessor("fromPath", { header: m.from() }),
+  column.accessor("toPath", { header: m.to() }),
   column.accessor("status", {
-    header: "Status",
+    header: m.status(),
     cell: ({ row }) => <Badge>{row.original.status}</Badge>,
   }),
   column.accessor("source", {
-    header: "Source",
+    header: m.source(),
     cell: ({ row }) => (
       <Text size="small" className="text-muted-foreground">
         {row.original.source}
@@ -84,7 +85,7 @@ export function RedirectsPage() {
   const create = useMutation({
     mutationFn: (input: RedirectFormValues) => rpc.admin.redirects.create(toCreateInput(input)),
     onSuccess: () => {
-      toast.success("Redirect added")
+      toast.success(m.redirect_added())
       setValues(emptyRedirect())
       setError(null)
       pages.reset()
@@ -95,7 +96,7 @@ export function RedirectsPage() {
   const importRows = useMutation({
     mutationFn: importRedirectLines,
     onSuccess: (result) => {
-      toast.success(`Import: ${result.created} created, ${result.skipped} skipped`)
+      toast.success(m.import_created_skipped({ created: result.created, skipped: result.skipped }))
       setImportText("")
       pages.reset()
       invalidate()
@@ -123,10 +124,10 @@ export function RedirectsPage() {
     <div className="flex flex-col gap-4">
       <DataTable instance={instance}>
         <DataTableToolbar className="flex-wrap gap-2">
-          <Heading level="h2" className="mr-auto">
-            Redirects
+          <Heading level="h2" className="me-auto">
+            {m.redirects()}
           </Heading>
-          <DataTableSearch className="w-64 min-w-0 max-w-full" placeholder="Search paths" />
+          <DataTableSearch className="w-64 min-w-0 max-w-full" placeholder={m.search_paths()} />
         </DataTableToolbar>
         {query.error ? (
           <Alert variant="error" className="m-6">
@@ -136,8 +137,8 @@ export function RedirectsPage() {
           <DataTableTable
             emptyState={{
               empty: {
-                heading: "No redirects",
-                description: "Manual and imported redirects for the active channel appear here.",
+                heading: m.no_redirects(),
+                description: m.manual_and_imported_redirects_for_the_active_channel(),
               },
             }}
           />

@@ -1,5 +1,6 @@
 import { Input, Label } from "@openmers/ui"
 import type { ReactNode } from "react"
+import { m } from "../../paraglide/messages.js"
 import type { CompanyAddressErrors, CompanyAddressFormValues } from "./companyAddressesForm"
 
 type Update = <K extends keyof CompanyAddressFormValues>(
@@ -43,7 +44,7 @@ export function LocationFields({
   return (
     <>
       <div className="grid grid-cols-2 gap-3">
-        <Field label="City" htmlFor="company-address-city" error={errors.city}>
+        <Field label={m.city()} htmlFor="company-address-city" error={errors.city}>
           <Input
             id="company-address-city"
             value={values.city}
@@ -53,12 +54,12 @@ export function LocationFields({
             onChange={(event) => update("city", event.currentTarget.value)}
           />
         </Field>
-        <Field label="Country (ISO-2)" htmlFor="company-address-country" error={errors.country}>
+        <Field label={m.country_iso_2()} htmlFor="company-address-country" error={errors.country}>
           <Input
             id="company-address-country"
             value={values.country}
             maxLength={2}
-            placeholder="e.g. TR"
+            placeholder={m.e_g_tr()}
             aria-invalid={errors.country ? true : undefined}
             aria-describedby={errors.country ? "company-address-country-error" : undefined}
             onChange={(event) => update("country", event.currentTarget.value)}
@@ -66,7 +67,7 @@ export function LocationFields({
         </Field>
       </div>
       <div className="grid grid-cols-3 gap-3">
-        <Field label="Region" htmlFor="company-address-region" error={errors.region}>
+        <Field label={m.region()} htmlFor="company-address-region" error={errors.region}>
           <Input
             id="company-address-region"
             value={values.region}
@@ -76,7 +77,7 @@ export function LocationFields({
             onChange={(event) => update("region", event.currentTarget.value)}
           />
         </Field>
-        <Field label="District" htmlFor="company-address-district" error={errors.district}>
+        <Field label={m.district()} htmlFor="company-address-district" error={errors.district}>
           <Input
             id="company-address-district"
             value={values.district}
@@ -86,7 +87,7 @@ export function LocationFields({
             onChange={(event) => update("district", event.currentTarget.value)}
           />
         </Field>
-        <Field label="Postal code" htmlFor="company-address-postal" error={errors.postalCode}>
+        <Field label={m.postal_code()} htmlFor="company-address-postal" error={errors.postalCode}>
           <Input
             id="company-address-postal"
             value={values.postalCode}

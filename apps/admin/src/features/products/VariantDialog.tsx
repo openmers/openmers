@@ -1,5 +1,6 @@
 import { Button, FocusModal } from "@openmers/ui"
 import { useState } from "react"
+import { m } from "../../paraglide/messages.js"
 import { VariantForm } from "./VariantForm"
 import type { TaxCategory, VariantOption } from "./variantFormState"
 
@@ -17,7 +18,7 @@ export function VariantDialog({
   return (
     <>
       <Button size="small" disabled={disabled} onClick={() => setOpen(true)}>
-        Add variant
+        {m.add_variant()}
       </Button>
       <FocusModal open={open} onOpenChange={setOpen}>
         {open ? <VariantForm {...form} onDone={() => setOpen(false)} /> : null}

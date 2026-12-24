@@ -10,6 +10,7 @@ import {
   Text,
 } from "@openmers/ui"
 import { ScaledInput } from "../../components/ScaledInput"
+import { m } from "../../paraglide/messages.js"
 import { currencyFractionDigits } from "../prices/money"
 import {
   CONSENT_CHANNELS,
@@ -22,6 +23,7 @@ import {
   type FlagDraft,
   type LabelDraft,
   type SmartRuleCondition,
+  SOURCE_LABELS,
   type SourceDraft,
   type TotalPaidDraft,
 } from "./smartGroupRule"
@@ -39,8 +41,8 @@ function NumberValue({
     <Input
       inputMode="numeric"
       value={draft.value}
-      aria-label={draft.kind === "date" ? "Days" : "Value"}
-      placeholder={draft.kind === "date" ? "Days" : "Value"}
+      aria-label={draft.kind === "date" ? m.days_2() : m.value()}
+      placeholder={draft.kind === "date" ? m.days_2() : m.value()}
       onChange={(event) => onChange({ ...draft, value: event.target.value })}
     />
   )
@@ -58,15 +60,15 @@ function TotalPaidValue({
       <Input
         value={draft.currency}
         maxLength={3}
-        aria-label="Currency"
+        aria-label={m.currency()}
         placeholder="USD"
         onChange={(event) => onChange({ ...draft, currency: event.target.value })}
       />
       <ScaledInput
         digits={currencyFractionDigits(draft.currency.trim())}
         value={draft.value}
-        aria-label="Amount"
-        placeholder="Amount"
+        aria-label={m.amount()}
+        placeholder={m.amount()}
         onChange={(value) => onChange({ ...draft, value })}
       />
     </div>
@@ -87,7 +89,7 @@ function SourceValue({
         return (
           <div key={source} className="flex items-center gap-2">
             <Checkbox
-              aria-label={source}
+              aria-label={SOURCE_LABELS[source]}
               checked={checked}
               onCheckedChange={() =>
                 onChange({
@@ -99,7 +101,7 @@ function SourceValue({
               }
             />
             <Text size="small" className="capitalize">
-              {source}
+              {SOURCE_LABELS[source]}
             </Text>
           </div>
         )
@@ -121,7 +123,7 @@ function ConsentValue({
         value={draft.channel}
         onValueChange={(channel) => onChange({ ...draft, channel } as ConsentDraft)}
       >
-        <SelectTrigger aria-label="Channel">
+        <SelectTrigger aria-label={m.channel()}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -136,7 +138,7 @@ function ConsentValue({
         value={draft.purpose}
         onValueChange={(purpose) => onChange({ ...draft, purpose } as ConsentDraft)}
       >
-        <SelectTrigger aria-label="Purpose">
+        <SelectTrigger aria-label={m.purpose()}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -151,12 +153,12 @@ function ConsentValue({
         value={draft.value}
         onValueChange={(value) => onChange({ ...draft, value } as ConsentDraft)}
       >
-        <SelectTrigger aria-label="Consent state">
+        <SelectTrigger aria-label={m.consent_state()}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="granted">granted</SelectItem>
-          <SelectItem value="withdrawn">withdrawn</SelectItem>
+          <SelectItem value="granted">{m.granted()}</SelectItem>
+          <SelectItem value="withdrawn">{m.withdrawn()}</SelectItem>
         </SelectContent>
       </Select>
     </div>
@@ -184,17 +186,17 @@ export function SmartRuleValueInput({
         <div className="flex items-center gap-2">
           <Switch
             checked={condition.value}
-            aria-label="Value"
+            aria-label={m.value()}
             onCheckedChange={(value) => onChange({ ...condition, value } as FlagDraft)}
           />
-          <Text size="small">{condition.value ? "Yes" : "No"}</Text>
+          <Text size="small">{condition.value ? m.yes() : m.no()}</Text>
         </div>
       )
     case "country":
       return (
         <Input
           value={condition.value}
-          aria-label="Country codes"
+          aria-label={m.country_codes()}
           placeholder="US, DE"
           onChange={(event) =>
             onChange({ ...condition, value: event.target.value } as CountryDraft)
@@ -205,8 +207,8 @@ export function SmartRuleValueInput({
       return (
         <Input
           value={condition.value}
-          aria-label="Values"
-          placeholder={condition.field === "tag" ? "vip, wholesale" : "Group names"}
+          aria-label={m.values()}
+          placeholder={condition.field === "tag" ? "vip, wholesale" : m.group_names()}
           onChange={(event) => onChange({ ...condition, value: event.target.value } as LabelDraft)}
         />
       )

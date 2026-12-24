@@ -3,8 +3,10 @@ import { ChevronLeft, Search, Settings } from "@openmers/ui/icons"
 import { Link, useMatchRoute } from "@tanstack/react-router"
 import { Fragment, useState } from "react"
 import { type NavItem, navItems, SETTINGS_GROUP } from "../../lib/nav"
-import { MORE_SETTINGS_SECTION, settingsSections } from "../../lib/navSettings"
 import { usePermissions } from "../../lib/permissions"
+import { MORE_SETTINGS_SECTION, settingsSections } from "../../lib/settingsSections"
+import { lower } from "../../lib/text"
+import { m } from "../../paraglide/messages.js"
 import { AppsNav } from "./AppsNav"
 
 const isSettings = (item: NavItem) => item.group === SETTINGS_GROUP
@@ -62,10 +64,10 @@ export function Sidebar({ className, onSearch }: NavProps & { onSearch: () => vo
   const label = cn(collapsed && "sr-only")
   return (
     <nav
-      aria-label="Main"
+      aria-label={m.main()}
       className={cn(
         "flex shrink-0 flex-col gap-1 bg-sidebar px-3 py-2 text-sidebar-foreground",
-        collapsed ? "w-15 border-r border-sidebar-border" : "w-55",
+        collapsed ? "w-15 border-e border-sidebar-border" : "w-55",
         className,
       )}
     >
@@ -74,19 +76,19 @@ export function Sidebar({ className, onSearch }: NavProps & { onSearch: () => vo
         weight="plus"
         className={cn("px-2.5 pt-2 pb-1 text-sidebar-accent-foreground", label)}
       >
-        Openmers
+        {m.openmers()}
       </Text>
       <button
         type="button"
-        aria-label="Search"
+        aria-label={m.search()}
         aria-haspopup="dialog"
         onClick={onSearch}
         className="mb-3 flex h-7.5 shrink-0 items-center gap-2 rounded-(--radius-item) bg-sidebar-accent px-2.5 text-sm text-sidebar-muted shadow-(--elevation-nav)"
       >
         <Search />
-        <span className={cn("flex-1 text-left", label)}>Search</span>
+        <span className={cn("flex-1 text-start", label)}>{m.search()}</span>
         <Kbd aria-hidden className={cn("bg-transparent text-sidebar-muted", label)}>
-          Ctrl K
+          {m.ctrl_k()}
         </Kbd>
       </button>
       <div
@@ -120,7 +122,7 @@ export function Sidebar({ className, onSearch }: NavProps & { onSearch: () => vo
                     key={child.to}
                     to={child.to}
                     activeOptions={activeOptions(child.to)}
-                    className={cn(railLink, "pl-8.5", collapsed && "hidden")}
+                    className={cn(railLink, "ps-8.5", collapsed && "hidden")}
                   >
                     <span>{child.label}</span>
                   </Link>
@@ -153,9 +155,9 @@ export function Sidebar({ className, onSearch }: NavProps & { onSearch: () => vo
 export function SettingsNav({ className }: NavProps) {
   const { canOpen: visible } = usePermissions()
   const [filter, setFilter] = useState("")
-  const needle = filter.trim().toLowerCase()
+  const needle = lower(filter.trim())
   const items = navItems.filter(
-    (item) => isSettings(item) && visible(item) && item.label.toLowerCase().includes(needle),
+    (item) => isSettings(item) && visible(item) && lower(item.label).includes(needle),
   )
   return (
     <nav
@@ -167,7 +169,7 @@ export function SettingsNav({ className }: NavProps) {
     >
       <Link
         to="/home"
-        aria-label="Back to home"
+        aria-label={m.back_to_home()}
         className="flex h-9 items-center gap-2 rounded-(--radius-item) px-2.5 text-sm font-medium text-sidebar-accent-foreground hover:bg-sidebar-hover"
       >
         <ChevronLeft />
@@ -178,8 +180,8 @@ export function SettingsNav({ className }: NavProps) {
           type="search"
           size="small"
           className="bg-sidebar-accent text-sidebar-accent-foreground shadow-(--elevation-nav) placeholder:text-sidebar-muted hover:bg-sidebar-accent focus-visible:bg-sidebar-accent focus-visible:shadow-(--elevation-nav)"
-          aria-label="Filter settings"
-          placeholder="Search settings"
+          aria-label={m.filter_settings()}
+          placeholder={m.search_settings()}
           value={filter}
           onChange={(event) => setFilter(event.target.value)}
         />

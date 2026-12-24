@@ -6,6 +6,7 @@ import { ChoiceField } from "../../components/ChoiceField"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { useChannelCurrency } from "../../lib/useChannelCurrency"
+import { m } from "../../paraglide/messages.js"
 import { StockOrderDetails } from "./StockOrderDetails"
 import { StockOrderLines } from "./StockOrderLines"
 import {
@@ -57,7 +58,7 @@ export function StockOrderNewPage({ kind }: { kind: StockOrderKind }) {
         ...toDetails(details),
       }),
     onSuccess: ({ id }) => {
-      toast.success("Draft saved")
+      toast.success(m.draft_saved())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.stockOrders.key() })
       void navigate({ to: "/stock/orders/$stockOrderId", params: { stockOrderId: id } })
     },
@@ -75,14 +76,14 @@ export function StockOrderNewPage({ kind }: { kind: StockOrderKind }) {
           <Link to={text.path} className="text-sm font-medium hover:underline">
             ← {text.title}
           </Link>
-          <Heading level="h2">New {text.one}</Heading>
+          <Heading level="h2">{m.new_2({ one: text.one })}</Heading>
         </div>
         {create.error ? <Alert variant="error">{toApiError(create.error).message}</Alert> : null}
         <div className="flex flex-wrap gap-3">
           {transfer ? (
             <ChoiceField
               id="stock-order-from"
-              label="From"
+              label={m.from()}
               value={from}
               options={options(places)}
               disabled={create.isPending}
@@ -91,10 +92,10 @@ export function StockOrderNewPage({ kind }: { kind: StockOrderKind }) {
           ) : (
             <ChoiceField
               id="stock-order-supplier"
-              label="Supplier"
+              label={m.supplier()}
               value={supplier}
               options={[
-                { value: NONE, label: "No supplier" },
+                { value: NONE, label: m.no_supplier() },
                 ...(suppliers ?? []).map((item) => ({ value: item.id, label: item.name })),
               ]}
               disabled={create.isPending}
@@ -103,7 +104,7 @@ export function StockOrderNewPage({ kind }: { kind: StockOrderKind }) {
           )}
           <ChoiceField
             id="stock-order-to"
-            label="To"
+            label={m.to()}
             value={to ?? ""}
             options={options(targets)}
             disabled={create.isPending}
@@ -111,13 +112,13 @@ export function StockOrderNewPage({ kind }: { kind: StockOrderKind }) {
           />
         </div>
         {transfer && places.length === 1 ? (
-          <Hint>A transfer needs a second location. Add one under Settings, Stock.</Hint>
+          <Hint>{m.a_transfer_needs_a_second_location_add_one()}</Hint>
         ) : null}
         <StockOrderLines lines={lines} currency={currency} onChange={setLines} />
         <StockOrderDetails values={details} disabled={create.isPending} onChange={setDetails} />
         <div>
           <Button type="submit" isLoading={create.isPending} disabled={!items || !to}>
-            Save draft
+            {m.save_draft()}
           </Button>
         </div>
       </form>

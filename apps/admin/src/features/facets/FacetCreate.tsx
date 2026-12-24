@@ -6,6 +6,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { PageContainer } from "../shell/PageContainer"
 import { FacetForm } from "./FacetForm"
 import { buildFacetCreate, emptyFacet, type FacetErrors, type FacetFormValues } from "./facetsForm"
@@ -22,7 +23,7 @@ export function FacetCreate() {
     mutationFn: (input: Parameters<typeof rpc.admin.facets.create>[0]) =>
       rpc.admin.facets.create(input),
     onSuccess: (result) => {
-      toast.success("Facet created")
+      toast.success(m.facet_created())
       void navigate({
         to: "/settings/facets/$facetCode",
         params: { facetCode: result.code },
@@ -40,7 +41,7 @@ export function FacetCreate() {
   return (
     <PageContainer>
       <Container>
-        <Heading level="h1">New facet</Heading>
+        <Heading level="h1">{m.new_facet()}</Heading>
       </Container>
       <FacetForm
         mode="create"

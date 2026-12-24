@@ -21,17 +21,20 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { lower } from "../../lib/text"
+import { m } from "../../paraglide/messages.js"
+import { getLocale } from "../../paraglide/runtime.js"
 
 const GROUPS = [
-  { by: "product", label: "Product", none: "Deleted product" },
-  { by: "collection", label: "Collection", none: "Unnamed" },
-  { by: "vendor", label: "Vendor", none: "No vendor" },
-  { by: "product_type", label: "Product type", none: "No type" },
-  { by: "country", label: "Country", none: "Unknown" },
-  { by: "discount", label: "Discount", none: "Unnamed" },
+  { by: "product", label: m.product(), none: m.deleted_product() },
+  { by: "collection", label: m.collection(), none: m.unnamed() },
+  { by: "vendor", label: m.vendor(), none: m.no_vendor() },
+  { by: "product_type", label: m.product_type(), none: m.no_type() },
+  { by: "country", label: m.country(), none: m.unknown() },
+  { by: "discount", label: m.discount(), none: m.unnamed() },
 ] as const
 
-const countries = new Intl.DisplayNames(["en"], { type: "region" })
+const countries = new Intl.DisplayNames([getLocale()], { type: "region" })
 const countryName = (code: string) => (/^[A-Z]{2}$/.test(code) ? countries.of(code) : code)
 
 /** Sales and returned pieces by what was sold, where it went or the discount that was used. */
@@ -49,9 +52,9 @@ export function BreakdownSection({ range }: { range: { from: string; to: string 
     <Container className="flex flex-col gap-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <Heading level="h2">Sales by {shown.label.toLowerCase()}</Heading>
+          <Heading level="h2">{m.sales_by({ label: lower(shown.label) })}</Heading>
           <Text size="small" className="text-muted-foreground">
-            Goods without tax and shipping, after returns.
+            {m.goods_without_tax_and_shipping_after_returns()}
           </Text>
         </div>
         <Select
@@ -59,7 +62,7 @@ export function BreakdownSection({ range }: { range: { from: string; to: string 
           value={group.by}
           onValueChange={(next) => setGroup(GROUPS.find(({ by }) => by === next) ?? GROUPS[0])}
         >
-          <SelectTrigger aria-label="Group sales by" className="w-40">
+          <SelectTrigger aria-label={m.group_sales_by()} className="w-40">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -80,8 +83,8 @@ export function BreakdownSection({ range }: { range: { from: string; to: string 
       ) : query.data.currencies.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
           {shown.by === "discount"
-            ? "No discount was used in this period."
-            : "No product sales in this period."}
+            ? m.no_discount_was_used_in_this_period()
+            : m.no_product_sales_in_this_period()}
         </Text>
       ) : (
         query.data.currencies.map(({ currency, items }) => (
@@ -90,13 +93,13 @@ export function BreakdownSection({ range }: { range: { from: string; to: string 
               <TableHeader>
                 <TableRow>
                   <TableHeaderCell>{shown.label}</TableHeaderCell>
-                  <TableHeaderCell className="text-right">Orders</TableHeaderCell>
-                  <TableHeaderCell className="text-right">Sold</TableHeaderCell>
-                  <TableHeaderCell className="text-right">Returned</TableHeaderCell>
+                  <TableHeaderCell className="text-end">{m.orders()}</TableHeaderCell>
+                  <TableHeaderCell className="text-end">{m.sold()}</TableHeaderCell>
+                  <TableHeaderCell className="text-end">{m.returned()}</TableHeaderCell>
                   {shown.by === "discount" ? (
-                    <TableHeaderCell className="text-right">Discount</TableHeaderCell>
+                    <TableHeaderCell className="text-end">{m.discount()}</TableHeaderCell>
                   ) : null}
-                  <TableHeaderCell className="text-right">Sales ({currency})</TableHeaderCell>
+                  <TableHeaderCell className="text-end">{m.sales({ currency })}</TableHeaderCell>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -104,15 +107,15 @@ export function BreakdownSection({ range }: { range: { from: string; to: string 
                   // biome-ignore lint/suspicious/noArrayIndexKey: two products can share a name
                   <TableRow key={`${item.name}-${index}`}>
                     <TableCell>{name(item.name)}</TableCell>
-                    <TableCell className="text-right tabular-nums">{item.orders}</TableCell>
-                    <TableCell className="text-right tabular-nums">{item.quantity}</TableCell>
-                    <TableCell className="text-right tabular-nums">{item.returned}</TableCell>
+                    <TableCell className="text-end tabular-nums">{item.orders}</TableCell>
+                    <TableCell className="text-end tabular-nums">{item.quantity}</TableCell>
+                    <TableCell className="text-end tabular-nums">{item.returned}</TableCell>
                     {item.discount === null ? null : (
-                      <TableCell className="text-right tabular-nums">
+                      <TableCell className="text-end tabular-nums">
                         <Money amount={item.discount} currency={currency} />
                       </TableCell>
                     )}
-                    <TableCell className="text-right tabular-nums">
+                    <TableCell className="text-end tabular-nums">
                       <Money amount={item.sales} currency={currency} />
                     </TableCell>
                   </TableRow>

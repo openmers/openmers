@@ -1,4 +1,5 @@
 import { Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@openmers/ui"
+import { m } from "../../paraglide/messages.js"
 import {
   type ChannelOption,
   EVERYWHERE,
@@ -30,7 +31,7 @@ export function RoleChannelPicker({
   return (
     <div className="flex flex-wrap items-end gap-2">
       <div className="flex flex-col gap-1">
-        <Label htmlFor={`${idPrefix}-role`}>Role</Label>
+        <Label htmlFor={`${idPrefix}-role`}>{m.role()}</Label>
         <Select
           value={roleId === "" ? undefined : roleId}
           onValueChange={(value) => onChange({ roleId: value, channelId })}
@@ -42,7 +43,7 @@ export function RoleChannelPicker({
             aria-describedby={describedBy}
             aria-invalid={describedBy ? true : undefined}
           >
-            <SelectValue placeholder="Select role" />
+            <SelectValue placeholder={m.select_role()} />
           </SelectTrigger>
           <SelectContent>
             {roles.map((role) => (
@@ -55,7 +56,7 @@ export function RoleChannelPicker({
       </div>
 
       <div className="flex flex-col gap-1">
-        <Label htmlFor={`${idPrefix}-channel`}>Channel</Label>
+        <Label htmlFor={`${idPrefix}-channel`}>{m.channel()}</Label>
         <Select
           value={toChannelValue(channelId)}
           onValueChange={(value) => onChange({ roleId, channelId: fromChannelValue(value) })}
@@ -65,7 +66,7 @@ export function RoleChannelPicker({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={EVERYWHERE}>Everywhere</SelectItem>
+            <SelectItem value={EVERYWHERE}>{m.everywhere()}</SelectItem>
             {channels.map((channel) => (
               <SelectItem key={channel.id} value={channel.id}>
                 {channel.code}

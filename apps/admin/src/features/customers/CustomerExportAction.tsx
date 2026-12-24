@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 
 /** Downloads the customer's personal data as JSON; the API enforces `customers:read_pii` and audits it. */
 export function CustomerExportAction({ id }: { id: string }) {
@@ -18,7 +19,7 @@ export function CustomerExportAction({ id }: { id: string }) {
       anchor.click()
       URL.revokeObjectURL(url)
       if (data.truncated.length > 0) {
-        toast.warning(`Export truncated: ${data.truncated.join(", ")}`)
+        toast.warning(m.export_truncated({ truncated: data.truncated.join(", ") }))
       }
     },
     onError: (failure) => toast.error(toApiError(failure).message),
@@ -33,7 +34,7 @@ export function CustomerExportAction({ id }: { id: string }) {
       isLoading={mutation.isPending}
       onClick={() => mutation.mutate()}
     >
-      Export data
+      {m.export_data()}
     </Button>
   )
 }

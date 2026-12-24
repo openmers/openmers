@@ -1,3 +1,4 @@
+import { m } from "../../paraglide/messages.js"
 // Shared vocabulary for the smart-group rule builder.
 // Mirrors the closed schema in `packages/core/src/features/customers/groups/smart/ruleSchema.ts`;
 // the admin app cannot import that package, so the limits and enums are repeated here.
@@ -12,6 +13,14 @@ export const LABEL_FIELDS = ["tag", "group"] as const
 export const CONSENT_CHANNELS = ["email", "sms", "call", "push"] as const
 export const CONSENT_PURPOSES = ["marketing", "analytics"] as const
 export const CUSTOMER_SOURCES = ["checkout", "register", "admin", "import", "marketplace"] as const
+
+export const SOURCE_LABELS: Record<CustomerSource, string> = {
+  checkout: m.source_checkout(),
+  register: m.source_register(),
+  admin: m.source_admin(),
+  import: m.source_import(),
+  marketplace: m.source_marketplace(),
+}
 
 export type CountField = (typeof COUNT_FIELDS)[number]
 export type DateField = (typeof DATE_FIELDS)[number]
@@ -32,19 +41,19 @@ export type RuleFieldKey =
   | "consent"
 
 export const RULE_FIELDS: readonly { key: RuleFieldKey; label: string }[] = [
-  { key: "orders_count", label: "Order count" },
-  { key: "paid_orders_count", label: "Paid order count" },
-  { key: "total_paid", label: "Total paid" },
-  { key: "last_order_at", label: "Last order date" },
-  { key: "first_order_at", label: "First order date" },
-  { key: "created_at", label: "Signed up" },
-  { key: "has_account", label: "Has account" },
-  { key: "email_verified", label: "Email verified" },
-  { key: "country", label: "Country" },
-  { key: "tag", label: "Tag" },
-  { key: "group", label: "Group" },
-  { key: "source", label: "Source" },
-  { key: "consent", label: "Consent" },
+  { key: "orders_count", label: m.order_count() },
+  { key: "paid_orders_count", label: m.paid_order_count() },
+  { key: "total_paid", label: m.total_paid() },
+  { key: "last_order_at", label: m.last_order_date() },
+  { key: "first_order_at", label: m.first_order_date() },
+  { key: "created_at", label: m.signed_up() },
+  { key: "has_account", label: m.has_account() },
+  { key: "email_verified", label: m.email_verified() },
+  { key: "country", label: m.country() },
+  { key: "tag", label: m.tag() },
+  { key: "group", label: m.group() },
+  { key: "source", label: m.source() },
+  { key: "consent", label: m.consent() },
 ]
 
 type DraftNode = { id?: string }

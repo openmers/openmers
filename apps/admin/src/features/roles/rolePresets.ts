@@ -1,3 +1,4 @@
+import { m } from "../../paraglide/messages.js"
 import type { RoleFormValues } from "./rolesForm"
 
 const edit = (...areas: string[]) => areas.flatMap((area) => [`${area}:read`, `${area}:write`])
@@ -6,20 +7,20 @@ const edit = (...areas: string[]) => areas.flatMap((area) => [`${area}:read`, `$
 export const rolePresets: RoleFormValues[] = [
   {
     code: "order-staff",
-    name: "Order staff",
-    description: "Prepares and ships orders, handles returns.",
+    name: m.order_staff(),
+    description: m.prepares_and_ships_orders_handles_returns(),
     permissions: [...edit("orders"), "products:read", "stock:read", "customers:read"],
   },
   {
     code: "catalog-staff",
-    name: "Catalog staff",
-    description: "Adds products, prices, stock and pictures.",
+    name: m.catalog_staff(),
+    description: m.adds_products_prices_stock_and_pictures(),
     permissions: edit("products", "prices", "stock", "media"),
   },
   {
     code: "customer-support",
-    name: "Customer support",
-    description: "Answers customers, sees their orders and contact details, moderates reviews.",
+    name: m.customer_support(),
+    description: m.answers_customers_sees_their_orders_and_contact_details(),
     permissions: [
       ...edit("customers"),
       "customers:read_pii",
@@ -30,14 +31,14 @@ export const rolePresets: RoleFormValues[] = [
   },
   {
     code: "marketing",
-    name: "Marketing",
-    description: "Writes pages and blog posts, runs promotions.",
+    name: m.marketing(),
+    description: m.writes_pages_and_blog_posts_runs_promotions(),
     permissions: [...edit("pages", "promotions", "media"), "products:read", "reports:read"],
   },
   {
     code: "store-manager",
-    name: "Store manager",
-    description: "Runs the whole shop except staff accounts, roles and keys.",
+    name: m.store_manager(),
+    description: m.runs_the_whole_shop_except_staff_accounts_roles(),
     permissions: [
       ...edit(
         "orders",

@@ -10,6 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@openmers/ui"
+import { m } from "../../paraglide/messages.js"
 import type { RedirectFormValues, RedirectStatus } from "./redirectsForm"
 
 /** Add-redirect fields; the caller validates and submits. */
@@ -41,7 +42,7 @@ export function RedirectCreateForm({
         {error ? <Alert variant="error">{error}</Alert> : null}
         <div className="grid gap-3 md:grid-cols-4 md:items-end">
           <div className="flex flex-col gap-1">
-            <Label htmlFor="fromPath">From</Label>
+            <Label htmlFor="fromPath">{m.from()}</Label>
             <Input
               id="fromPath"
               maxLength={500}
@@ -52,7 +53,7 @@ export function RedirectCreateForm({
             />
           </div>
           <div className="flex flex-col gap-1">
-            <Label htmlFor="toPath">To</Label>
+            <Label htmlFor="toPath">{m.to()}</Label>
             <Input
               id="toPath"
               maxLength={500}
@@ -63,7 +64,7 @@ export function RedirectCreateForm({
             />
           </div>
           <div className="flex flex-col gap-1">
-            <Label htmlFor="status">Status</Label>
+            <Label htmlFor="status">{m.status()}</Label>
             <Select
               value={String(values.status)}
               disabled={!canSave}
@@ -71,7 +72,7 @@ export function RedirectCreateForm({
                 onChange({ ...values, status: Number(value) as RedirectStatus })
               }
             >
-              <SelectTrigger id="status" aria-label="Status" className="w-24">
+              <SelectTrigger id="status" aria-label={m.status()} className="w-24">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -82,7 +83,7 @@ export function RedirectCreateForm({
           </div>
           {canSave ? (
             <Button type="submit" isLoading={pending}>
-              Add
+              {m.add_2()}
             </Button>
           ) : null}
         </div>

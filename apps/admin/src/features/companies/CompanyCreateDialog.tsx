@@ -22,6 +22,7 @@ import { useNavigate } from "@tanstack/react-router"
 import { type ReactNode, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import { CompanyPriceListSelect } from "./CompanyPriceListSelect"
 import {
   buildCompanyCreate,
@@ -48,7 +49,7 @@ export function CompanyCreateDialog() {
   const create = useMutation({
     mutationFn: () => rpc.admin.companies.create(buildCompanyCreate(values).input),
     onSuccess: (result) => {
-      toast.success("Company created")
+      toast.success(m.company_created())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.companies.list.key() })
       setOpen(false)
       void navigate({ to: "/companies/$companyId", params: { companyId: result.id } })
@@ -72,7 +73,7 @@ export function CompanyCreateDialog() {
   return (
     <>
       <Button variant="secondary" size="small" onClick={() => setOpen(true)}>
-        New company
+        {m.new_company()}
       </Button>
       <FocusModal
         open={open}
@@ -83,11 +84,11 @@ export function CompanyCreateDialog() {
       >
         <FocusModalContent>
           <FocusModalHeader>
-            <FocusModalTitle>New company</FocusModalTitle>
+            <FocusModalTitle>{m.new_company()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody className="flex flex-col gap-3">
             {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
-            <Field label="Name" htmlFor="company-name" error={errors.name}>
+            <Field label={m.name()} htmlFor="company-name" error={errors.name}>
               <Input
                 id="company-name"
                 value={values.name}
@@ -97,7 +98,7 @@ export function CompanyCreateDialog() {
               />
             </Field>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Tax id" htmlFor="company-tax-id" error={errors.taxId}>
+              <Field label={m.tax_id()} htmlFor="company-tax-id" error={errors.taxId}>
                 <Input
                   id="company-tax-id"
                   value={values.taxId}
@@ -106,18 +107,18 @@ export function CompanyCreateDialog() {
                   onChange={(event) => update("taxId", event.currentTarget.value)}
                 />
               </Field>
-              <Field label="Tax id type" htmlFor="company-tax-type" error={errors.taxIdType}>
+              <Field label={m.tax_id_type()} htmlFor="company-tax-type" error={errors.taxIdType}>
                 <Input
                   id="company-tax-type"
                   value={values.taxIdType}
                   maxLength={16}
                   autoComplete="off"
-                  placeholder="e.g. VKN"
+                  placeholder={m.e_g_vkn()}
                   onChange={(event) => update("taxIdType", event.currentTarget.value)}
                 />
               </Field>
             </div>
-            <Field label="Price list" htmlFor="company-price-list">
+            <Field label={m.price_list()} htmlFor="company-price-list">
               <CompanyPriceListSelect
                 id="company-price-list"
                 value={values.priceListId}
@@ -126,7 +127,7 @@ export function CompanyCreateDialog() {
             </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field
-                label="Payment terms (days)"
+                label={m.payment_terms_days()}
                 htmlFor="company-payment-terms"
                 error={errors.paymentTermsDays}
               >
@@ -139,12 +140,12 @@ export function CompanyCreateDialog() {
                   onChange={(event) => update("paymentTermsDays", event.currentTarget.value)}
                 />
               </Field>
-              <Field label="Status" htmlFor="company-status">
+              <Field label={m.status()} htmlFor="company-status">
                 <Select
                   value={values.status}
                   onValueChange={(value) => update("status", value as CompanyStatus)}
                 >
-                  <SelectTrigger id="company-status" aria-label="Status">
+                  <SelectTrigger id="company-status" aria-label={m.status()}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -161,11 +162,11 @@ export function CompanyCreateDialog() {
           <FocusModalFooter>
             <FocusModalClose asChild>
               <Button type="button" variant="secondary" disabled={create.isPending}>
-                Cancel
+                {m.cancel()}
               </Button>
             </FocusModalClose>
             <Button type="button" isLoading={create.isPending} onClick={submit}>
-              Create company
+              {m.create_company()}
             </Button>
           </FocusModalFooter>
         </FocusModalContent>

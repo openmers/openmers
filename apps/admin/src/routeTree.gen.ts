@@ -69,6 +69,7 @@ import { Route as AppSettingsStoreRouteImport } from './routes/_app/settings/sto
 import { Route as AppSettingsSystemRouteImport } from './routes/_app/settings/system'
 import { Route as AppSettingsTaxRouteImport } from './routes/_app/settings/tax'
 import { Route as AppSettingsThemeRouteImport } from './routes/_app/settings/theme'
+import { Route as AppSettingsTranslationsRouteImport } from './routes/_app/settings/translations'
 import { Route as AppSettingsWishlistRouteImport } from './routes/_app/settings/wishlist'
 import { Route as AppStockIndexRouteImport } from './routes/_app/stock/index'
 import { Route as AppStockCountRouteImport } from './routes/_app/stock/count'
@@ -418,6 +419,11 @@ const AppSettingsThemeRoute = AppSettingsThemeRouteImport.update({
   path: '/settings/theme',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsTranslationsRoute = AppSettingsTranslationsRouteImport.update({
+  id: '/settings/translations',
+  path: '/settings/translations',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsWishlistRoute = AppSettingsWishlistRouteImport.update({
   id: '/settings/wishlist',
   path: '/settings/wishlist',
@@ -706,6 +712,7 @@ export interface FileRoutesByFullPath {
   '/settings/system': typeof AppSettingsSystemRoute
   '/settings/tax': typeof AppSettingsTaxRoute
   '/settings/theme': typeof AppSettingsThemeRoute
+  '/settings/translations': typeof AppSettingsTranslationsRoute
   '/settings/wishlist': typeof AppSettingsWishlistRoute
   '/stock/count': typeof AppStockCountRoute
   '/stock/purchases': typeof AppStockPurchasesRoute
@@ -811,6 +818,7 @@ export interface FileRoutesByTo {
   '/settings/system': typeof AppSettingsSystemRoute
   '/settings/tax': typeof AppSettingsTaxRoute
   '/settings/theme': typeof AppSettingsThemeRoute
+  '/settings/translations': typeof AppSettingsTranslationsRoute
   '/settings/wishlist': typeof AppSettingsWishlistRoute
   '/stock/count': typeof AppStockCountRoute
   '/stock/purchases': typeof AppStockPurchasesRoute
@@ -919,6 +927,7 @@ export interface FileRoutesById {
   '/_app/settings/system': typeof AppSettingsSystemRoute
   '/_app/settings/tax': typeof AppSettingsTaxRoute
   '/_app/settings/theme': typeof AppSettingsThemeRoute
+  '/_app/settings/translations': typeof AppSettingsTranslationsRoute
   '/_app/settings/wishlist': typeof AppSettingsWishlistRoute
   '/_app/stock/count': typeof AppStockCountRoute
   '/_app/stock/purchases': typeof AppStockPurchasesRoute
@@ -1026,6 +1035,7 @@ export interface FileRouteTypes {
     | '/settings/system'
     | '/settings/tax'
     | '/settings/theme'
+    | '/settings/translations'
     | '/settings/wishlist'
     | '/stock/count'
     | '/stock/purchases'
@@ -1131,6 +1141,7 @@ export interface FileRouteTypes {
     | '/settings/system'
     | '/settings/tax'
     | '/settings/theme'
+    | '/settings/translations'
     | '/settings/wishlist'
     | '/stock/count'
     | '/stock/purchases'
@@ -1238,6 +1249,7 @@ export interface FileRouteTypes {
     | '/_app/settings/system'
     | '/_app/settings/tax'
     | '/_app/settings/theme'
+    | '/_app/settings/translations'
     | '/_app/settings/wishlist'
     | '/_app/stock/count'
     | '/_app/stock/purchases'
@@ -1729,6 +1741,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsThemeRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/translations': {
+      id: '/_app/settings/translations'
+      path: '/settings/translations'
+      fullPath: '/settings/translations'
+      preLoaderRoute: typeof AppSettingsTranslationsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/wishlist': {
       id: '/_app/settings/wishlist'
       path: '/settings/wishlist'
@@ -2088,6 +2107,7 @@ interface AppRouteChildren {
   AppSettingsSystemRoute: typeof AppSettingsSystemRoute
   AppSettingsTaxRoute: typeof AppSettingsTaxRoute
   AppSettingsThemeRoute: typeof AppSettingsThemeRoute
+  AppSettingsTranslationsRoute: typeof AppSettingsTranslationsRoute
   AppSettingsWishlistRoute: typeof AppSettingsWishlistRoute
   AppStockCountRoute: typeof AppStockCountRoute
   AppStockPurchasesRoute: typeof AppStockPurchasesRoute
@@ -2187,6 +2207,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsSystemRoute: AppSettingsSystemRoute,
   AppSettingsTaxRoute: AppSettingsTaxRoute,
   AppSettingsThemeRoute: AppSettingsThemeRoute,
+  AppSettingsTranslationsRoute: AppSettingsTranslationsRoute,
   AppSettingsWishlistRoute: AppSettingsWishlistRoute,
   AppStockCountRoute: AppStockCountRoute,
   AppStockPurchasesRoute: AppStockPurchasesRoute,

@@ -1,6 +1,7 @@
 import { CircleAlert, CircleCheck, CircleX, Info, LoaderCircle, X } from "lucide-react"
 import type { ReactNode } from "react"
 import { toast as sonnerToast } from "sonner"
+import { m } from "../../paraglide/messages.js"
 import { cn } from "../../utils/cn"
 import type { ToastActionProps, ToastVariant } from "./types"
 
@@ -37,14 +38,14 @@ export function Toast({
       role="status"
       data-variant={variant}
       className={cn(
-        "squircle flex w-fit max-w-[min(26rem,calc(100vw-2rem))] items-center gap-2 rounded-(--radius-control) py-2 pr-2 pl-3 text-sm shadow-(--elevation-toast)",
+        "squircle flex w-fit max-w-[min(26rem,calc(100vw-2rem))] items-center gap-2 rounded-(--radius-control) py-2 pe-2 ps-3 text-sm shadow-(--elevation-toast)",
         variant === "error" ? "bg-destructive text-white" : "bg-chrome text-chrome-foreground",
       )}
     >
       <span className="shrink-0" aria-hidden="true">
         {icon ?? icons[variant]}
       </span>
-      <div className="flex min-w-0 flex-1 flex-col pr-1">
+      <div className="flex min-w-0 flex-1 flex-col pe-1">
         <span className="font-medium">{title}</span>
         {description && <span className="text-xs opacity-70">{description}</span>}
       </div>
@@ -65,7 +66,7 @@ export function Toast({
       {dismissable && (
         <button
           type="button"
-          aria-label="Dismiss notification"
+          aria-label={m.dismiss_notification()}
           className="shrink-0 rounded-full p-1 opacity-70 transition-opacity hover:opacity-100"
           onClick={() => sonnerToast.dismiss(id)}
         >

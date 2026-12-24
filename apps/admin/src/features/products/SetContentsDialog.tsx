@@ -17,6 +17,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import { VariantSearchPicker } from "../prices/VariantSearchPicker"
 import type { ProductDetail } from "./productFormState"
 
@@ -35,7 +36,7 @@ export function SetContentsDialog({ variant }: { variant: Variant }) {
         components: items.map(({ variantId, quantity }) => ({ variantId, quantity })),
       }),
     onSuccess: () => {
-      toast.success("Set contents saved")
+      toast.success(m.set_contents_saved())
       setOpen(false)
       void queryClient.invalidateQueries({ queryKey: rpc.admin.products.key() })
     },
@@ -56,18 +57,16 @@ export function SetContentsDialog({ variant }: { variant: Variant }) {
           setOpen(true)
         }}
       >
-        Set contents
+        {m.set_contents()}
       </Button>
       <FocusModal open={open} onOpenChange={setOpen}>
         <FocusModalContent>
           <FocusModalHeader>
-            <FocusModalTitle>Set contents: {variant.sku}</FocusModalTitle>
+            <FocusModalTitle>{m.set_contents_2({ sku: variant.sku })}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody className="flex flex-col gap-4">
             <FocusModalDescription>
-              Pick the products sold together under this variant's own price. Stock is taken from
-              each of them, and the set sells as many as the scarcest one allows. Leave the list
-              empty to sell it as an ordinary product.
+              {m.pick_the_products_sold_together_under_this_variants()}
             </FocusModalDescription>
             {save.error ? (
               <Alert variant="error" role="alert">
@@ -85,7 +84,7 @@ export function SetContentsDialog({ variant }: { variant: Variant }) {
                 <Input
                   type="number"
                   className="w-20"
-                  aria-label={`Quantity of ${item.sku}`}
+                  aria-label={m.quantity_of_2({ sku: item.sku })}
                   min={1}
                   max={999}
                   step={1}
@@ -96,12 +95,12 @@ export function SetContentsDialog({ variant }: { variant: Variant }) {
                   type="button"
                   size="small"
                   variant="secondary"
-                  aria-label={`Remove ${item.sku}`}
+                  aria-label={m.remove_8({ sku: item.sku })}
                   onClick={() =>
                     setItems((list) => list.filter((row) => row.variantId !== item.variantId))
                   }
                 >
-                  Remove
+                  {m.remove_2()}
                 </Button>
               </div>
             ))}
@@ -127,7 +126,7 @@ export function SetContentsDialog({ variant }: { variant: Variant }) {
           <FocusModalFooter>
             <FocusModalClose asChild>
               <Button type="button" variant="secondary" disabled={save.isPending}>
-                Cancel
+                {m.cancel()}
               </Button>
             </FocusModalClose>
             <Button
@@ -136,7 +135,7 @@ export function SetContentsDialog({ variant }: { variant: Variant }) {
               disabled={items.some((item) => !Number.isInteger(item.quantity) || item.quantity < 1)}
               onClick={() => save.mutate()}
             >
-              Save
+              {m.save()}
             </Button>
           </FocusModalFooter>
         </FocusModalContent>

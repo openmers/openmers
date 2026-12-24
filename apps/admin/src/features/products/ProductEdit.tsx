@@ -5,6 +5,7 @@ import { rpc } from "../../lib/api"
 import { isStaleWrite, toApiError } from "../../lib/apiError"
 import { mainTranslation, useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { CustomFieldsCard } from "../customFields/CustomFieldsEditor"
 import type { FieldValues } from "../customFields/fieldTypes"
 import type { FacetValueRef } from "../facets/facetsForm"
@@ -91,7 +92,7 @@ function EditForm({ product, children }: { product: ProductDetail; children?: Re
       )
       setCustomFields(fresh.customFields ?? {})
       setConflict(null)
-      toast.success("Product saved")
+      toast.success(m.product_saved())
       void queryClient.invalidateQueries({
         queryKey: rpc.admin.products.get.key({ input: { publicId: product.publicId } }),
       })

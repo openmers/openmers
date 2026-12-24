@@ -1,3 +1,4 @@
+import { m } from "../../paraglide/messages.js"
 import type { CompanyAddress } from "./companyAddressesForm"
 
 export const companyStatuses = ["pending", "approved", "suspended"] as const
@@ -7,9 +8,9 @@ export const companyRoles = ["admin", "buyer", "approver", "viewer"] as const
 export type CompanyRole = (typeof companyRoles)[number]
 
 export const companyStatusLabel: Record<CompanyStatus, string> = {
-  pending: "Pending",
-  approved: "Approved",
-  suspended: "Suspended",
+  pending: m.pending(),
+  approved: m.approved(),
+  suspended: m.suspended(),
 }
 
 export const companyStatusColor: Record<CompanyStatus, "green" | "orange" | "red"> = {
@@ -19,10 +20,10 @@ export const companyStatusColor: Record<CompanyStatus, "green" | "orange" | "red
 }
 
 export const companyRoleLabel: Record<CompanyRole, string> = {
-  admin: "Admin",
-  buyer: "Buyer",
-  approver: "Approver",
-  viewer: "Viewer",
+  admin: m.admin(),
+  buyer: m.buyer(),
+  approver: m.approver(),
+  viewer: m.viewer(),
 }
 
 export type CompanyListItem = {
@@ -134,28 +135,28 @@ function parsePaymentTerms(raw: string): number | null {
 /** Mirrors the contract rules locally; the API still validates the same values. */
 function validateValues(values: CompanyFormValues, errors: FieldErrors) {
   const name = trimmed(values.name)
-  if (name === "") errors.name = "Name is required."
-  else if (name.length > 200) errors.name = "Name must be at most 200 characters."
+  if (name === "") errors.name = m.name_is_required()
+  else if (name.length > 200) errors.name = m.name_must_be_at_most_200_characters()
 
   const taxId = trimmed(values.taxId)
   if (taxId !== "" && taxId.length > 32) {
-    errors.taxId = "Tax id must be at most 32 characters."
+    errors.taxId = m.tax_id_must_be_at_most_32_characters()
   }
 
   const taxIdType = trimmed(values.taxIdType)
   if (taxIdType !== "" && taxIdType.length < 2) {
-    errors.taxIdType = "Tax id type must be at least 2 characters."
+    errors.taxIdType = m.tax_id_type_must_be_at_least_2()
   } else if (taxIdType.length > 16) {
-    errors.taxIdType = "Tax id type must be at most 16 characters."
+    errors.taxIdType = m.tax_id_type_must_be_at_most_16()
   }
 
   const terms = parsePaymentTerms(values.paymentTermsDays)
   if (Number.isNaN(terms)) {
-    errors.paymentTermsDays = "Enter a whole number of days."
+    errors.paymentTermsDays = m.enter_a_whole_number_of_days()
   } else if (terms !== null && (terms < 0 || terms > 3650)) {
-    errors.paymentTermsDays = "Payment terms must be between 0 and 3650 days."
+    errors.paymentTermsDays = m.payment_terms_must_be_between_0_and_3650()
   }
-  if (!/^\d*$/.test(values.creditLimit)) errors.creditLimit = "Enter an amount of 0 or more."
+  if (!/^\d*$/.test(values.creditLimit)) errors.creditLimit = m.enter_an_amount_of_0_or_more()
 }
 
 /** Builds a create payload; empty optional fields are omitted so the API applies its defaults. */

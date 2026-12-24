@@ -17,6 +17,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { useCursorPages } from "../../lib/useCursorPages"
+import { m } from "../../paraglide/messages.js"
 import { CreateMenuDialog } from "./CreateMenuDialog"
 import { DeleteMenuDialog } from "./DeleteMenuDialog"
 import { MenuItemsCountCell } from "./MenuItemsCountCell"
@@ -27,17 +28,17 @@ export const MENUS_PAGE_SIZE = 50
 const column = createDataTableColumnHelper<MenuListItem>()
 const baseColumns = [
   column.accessor("handle", {
-    header: "Handle",
+    header: m.handle(),
     cell: ({ row }) => (
       <Text size="small" className="font-mono">
         {row.original.handle}
       </Text>
     ),
   }),
-  column.accessor("title", { header: "Title", cell: ({ row }) => row.original.title || "—" }),
+  column.accessor("title", { header: m.title(), cell: ({ row }) => row.original.title || "—" }),
   column.display({
     id: "items",
-    header: "Items",
+    header: m.items(),
     cell: ({ row }) => <MenuItemsCountCell handle={row.original.handle} />,
   }),
 ]
@@ -76,15 +77,15 @@ export function MenusPage() {
   return (
     <DataTable instance={instance}>
       <DataTableToolbar className="flex-wrap gap-2">
-        <Heading level="h2">Menus</Heading>
+        <Heading level="h2">{m.menus()}</Heading>
         {canWrite ? (
           <Button
             size="small"
             variant="secondary"
-            className="ml-auto"
+            className="ms-auto"
             onClick={() => setCreating(true)}
           >
-            New menu
+            {m.new_menu()}
           </Button>
         ) : null}
       </DataTableToolbar>
@@ -96,8 +97,8 @@ export function MenusPage() {
         <DataTableTable
           emptyState={{
             empty: {
-              heading: "No menus",
-              description: "Navigation menus for the active channel appear here.",
+              heading: m.no_menus(),
+              description: m.navigation_menus_for_the_active_channel_appear_here(),
             },
           }}
         />

@@ -25,6 +25,7 @@ import { useMutation } from "@tanstack/react-query"
 import { useEffect, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 /** `quantity`: delivered units not on a return yet. */
 type Line = { id: string; name: string; quantity: number }
@@ -92,7 +93,7 @@ export function StartReturnDialog({
       })
     },
     onSuccess: () => {
-      toast.success("Return started")
+      toast.success(m.return_started())
       onOpenChange(false)
       onCreated()
     },
@@ -108,19 +109,19 @@ export function StartReturnDialog({
     <FocusModal open={open} onOpenChange={onOpenChange}>
       <FocusModalContent>
         <FocusModalHeader>
-          <FocusModalTitle>Start return</FocusModalTitle>
+          <FocusModalTitle>{m.start_return()}</FocusModalTitle>
         </FocusModalHeader>
         <FocusModalBody>
           <div className="flex flex-col gap-3">
             <Text size="small" className="text-muted-foreground">
-              Pick the order lines the customer sends back.
+              {m.pick_the_order_lines_the_customer_sends_back()}
             </Text>
             {lines.map((line) => (
               <div key={line.id} className="flex flex-col gap-2 rounded-lg border p-3">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Checkbox
-                      aria-label={`Return ${line.name}`}
+                      aria-label={m.return({ name: line.name })}
                       checked={picked[line.id] ?? false}
                       onCheckedChange={(checked) => {
                         setPicked((current) => ({ ...current, [line.id]: checked }))
@@ -130,16 +131,16 @@ export function StartReturnDialog({
                     <Text size="small">{line.name}</Text>
                   </div>
                   <Text size="small" className="text-muted-foreground">
-                    {line.quantity} delivered
+                    {m.delivered_2({ quantity: line.quantity })}
                   </Text>
                 </div>
                 {picked[line.id] ? (
                   <div className="flex items-end gap-3">
                     <div className="flex w-24 flex-col gap-1">
-                      <Label htmlFor={`return-qty-${line.id}`}>Quantity</Label>
+                      <Label htmlFor={`return-qty-${line.id}`}>{m.quantity()}</Label>
                       <Input
                         id={`return-qty-${line.id}`}
-                        aria-label={`Quantity for ${line.name}`}
+                        aria-label={m.quantity_for({ name: line.name })}
                         type="number"
                         min={1}
                         max={line.quantity}
@@ -156,38 +157,38 @@ export function StartReturnDialog({
                       />
                       {returnQuantity(qty[line.id], line.quantity) === null ? (
                         <Hint variant="error" role="alert">
-                          Enter a quantity between 1 and {line.quantity}.
+                          {m.enter_a_quantity_between_1_and({ quantity: line.quantity })}
                         </Hint>
                       ) : null}
                     </div>
                     <div className="flex items-center gap-2 pb-2">
                       <Switch
-                        aria-label={`Restock ${line.name}`}
+                        aria-label={m.restock_2({ name: line.name })}
                         checked={restock[line.id] ?? true}
                         onCheckedChange={(checked) =>
                           setRestock((current) => ({ ...current, [line.id]: checked }))
                         }
                       />
-                      <Text size="small">Restock</Text>
+                      <Text size="small">{m.restock_3()}</Text>
                     </div>
                   </div>
                 ) : null}
               </div>
             ))}
             <div className="flex flex-col gap-1">
-              <Label id="return-kind-label">Kind</Label>
+              <Label id="return-kind-label">{m.kind()}</Label>
               <Select value={kind} onValueChange={(value) => setKind(value as Kind)}>
                 <SelectTrigger aria-labelledby="return-kind-label">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="withdrawal">Withdrawal</SelectItem>
-                  <SelectItem value="other">Other</SelectItem>
+                  <SelectItem value="withdrawal">{m.withdrawal()}</SelectItem>
+                  <SelectItem value="other">{m.other()}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="flex flex-col gap-1">
-              <Label htmlFor="return-reason">Reason</Label>
+              <Label htmlFor="return-reason">{m.reason()}</Label>
               <Textarea
                 id="return-reason"
                 maxLength={500}
@@ -197,15 +198,15 @@ export function StartReturnDialog({
             </div>
             <div className="flex items-center gap-2">
               <Checkbox
-                aria-label="Approve immediately"
+                aria-label={m.approve_immediately()}
                 checked={autoApprove}
                 onCheckedChange={setAutoApprove}
               />
-              <Text size="small">Approve immediately</Text>
+              <Text size="small">{m.approve_immediately()}</Text>
             </div>
             {touched && selectedCount === 0 ? (
               <Hint variant="error" role="alert">
-                Select at least one line.
+                {m.select_at_least_one_line()}
               </Hint>
             ) : null}
           </div>
@@ -213,7 +214,7 @@ export function StartReturnDialog({
         <FocusModalFooter>
           <FocusModalClose asChild>
             <Button type="button" variant="secondary" disabled={create.isPending}>
-              Cancel
+              {m.cancel()}
             </Button>
           </FocusModalClose>
           <Button
@@ -222,7 +223,7 @@ export function StartReturnDialog({
             disabled={selectedCount === 0 || hasInvalidQty}
             onClick={() => create.mutate()}
           >
-            Create return
+            {m.create_return()}
           </Button>
         </FocusModalFooter>
       </FocusModalContent>

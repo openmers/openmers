@@ -22,6 +22,9 @@ import { RpcError, rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
+import { statusLabel } from "../../lib/statusLabel"
+import { lower } from "../../lib/text"
+import { m } from "../../paraglide/messages.js"
 
 type Status = "pending" | "approved" | "spam" | "rejected"
 const STATUSES: Status[] = ["pending", "approved", "spam", "rejected"]
@@ -45,7 +48,7 @@ function Settings() {
     mutationFn: (settings: { enabled: boolean; commentNotify: boolean }) =>
       rpc.admin.blogComments.settings.update(settings),
     onSuccess: () => {
-      toast.success("Blog comments setting saved")
+      toast.success(m.blog_comments_setting_saved())
       void queryClient.invalidateQueries({
         queryKey: rpc.admin.blogComments.settings.get.key(),
       })
@@ -60,24 +63,24 @@ function Settings() {
     <Container className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
         <Switch
-          aria-label="Enable blog comments"
+          aria-label={m.enable_blog_comments()}
           checked={query.data.enabled}
           disabled={!canWrite || save.isPending}
           onCheckedChange={(enabled) => save.mutate({ ...query.data, enabled })}
         />
-        <Text size="small">Enable blog comments</Text>
+        <Text size="small">{m.enable_blog_comments()}</Text>
       </div>
       <div className="flex items-center gap-2">
         <Switch
-          aria-label="Email me about new comments"
+          aria-label={m.email_me_about_new_comments()}
           checked={query.data.commentNotify}
           disabled={!canWrite || save.isPending}
           onCheckedChange={(commentNotify) => save.mutate({ ...query.data, commentNotify })}
         />
-        <Text size="small">Email me about new comments</Text>
+        <Text size="small">{m.email_me_about_new_comments()}</Text>
       </div>
       <Text size="small" className="text-muted-foreground">
-        Shows the comment form and approved comments on blog posts of the active channel.
+        {m.shows_the_comment_form_and_approved_comments_on()}
       </Text>
     </Container>
   )
@@ -106,7 +109,7 @@ function Moderation() {
   const moderate = useMutation({
     mutationFn: (input: { id: string; status: Status }) => rpc.admin.blogComments.moderate(input),
     onSuccess: () => {
-      toast.success("Comment updated")
+      toast.success(m.comment_updated())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.blogComments.list.key() })
     },
     onError: (error) => toast.error(toApiError(error).message),
@@ -114,17 +117,17 @@ function Moderation() {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
-        <Heading level="h3" className="mr-auto">
-          Comments
+        <Heading level="h3" className="me-auto">
+          {m.comments()}
         </Heading>
         <Select size="small" value={status} onValueChange={(v) => setStatus(v as Status)}>
-          <SelectTrigger aria-label="Status filter" className="w-36">
+          <SelectTrigger aria-label={m.status_filter()} className="w-36">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             {STATUSES.map((value) => (
               <SelectItem key={value} value={value}>
-                {value[0]?.toUpperCase() + value.slice(1)}
+                {statusLabel(value)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -134,12 +137,12 @@ function Moderation() {
         type="search"
         value={q}
         onChange={(event) => setQ(event.target.value)}
-        placeholder="Search by name, email or comment"
-        aria-label="Search blog comments"
+        placeholder={m.search_by_name_email_or_comment()}
+        aria-label={m.search_blog_comments()}
         className="max-w-sm"
       />
       {off ? (
-        <Alert variant="info">Blog comments are turned off. Turn them on above to moderate.</Alert>
+        <Alert variant="info">{m.blog_comments_are_turned_off_turn_them_on()}</Alert>
       ) : query.error ? (
         <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : query.isPending ? (
@@ -171,7 +174,7 @@ function Moderation() {
                   · {formatDate(comment.createdAt)}
                 </Text>
                 <StatusBadge color={statusColor[comment.status as Status]}>
-                  {comment.status}
+                  {statusLabel(comment.status)}
                 </StatusBadge>
               </div>
               <Text size="small">{comment.body}</Text>
@@ -188,7 +191,11 @@ function Moderation() {
                         isLoading={moderate.isPending && moderate.variables?.id === comment.id}
                         onClick={() => moderate.mutate({ id: comment.id, status: next })}
                       >
-                        {next === "approved" ? "Approve" : next === "spam" ? "Spam" : "Reject"}
+                        {next === "approved"
+                          ? m.approve()
+                          : next === "spam"
+                            ? m.spam()
+                            : m.reject()}
                       </Button>
                     ))}
                 </div>
@@ -197,7 +204,7 @@ function Moderation() {
           ))}
           {query.data && query.data.items.length === 0 ? (
             <Text size="small" className="text-muted-foreground">
-              No {status} comments.
+              {m.no_comments({ status: lower(statusLabel(status)) })}
             </Text>
           ) : null}
         </div>
@@ -210,7 +217,7 @@ function Moderation() {
 export function BlogCommentsPage() {
   return (
     <div className="flex flex-col gap-4">
-      <Heading level="h2">Blog comments</Heading>
+      <Heading level="h2">{m.blog_comments()}</Heading>
       <Settings />
       <Moderation />
     </div>

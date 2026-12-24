@@ -25,10 +25,10 @@ const buttonVariants = cva(
       },
       size: {
         default:
-          "h-7 gap-1 px-3 has-[>svg:first-child]:pl-2 has-[>svg:last-child]:pr-2 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
+          "h-7 gap-1 px-3 has-[>svg:first-child]:ps-2 has-[>svg:last-child]:pe-2 has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2",
         xs: "h-5 gap-0.5 px-2 text-[0.6875rem]/3.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-6 gap-1 px-2.5 has-[>svg:first-child]:pl-1.5 has-[>svg:last-child]:pr-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-8 gap-1.5 px-3.5 text-sm has-[>svg:first-child]:pl-2.5 has-[>svg:last-child]:pr-2.5",
+        sm: "h-6 gap-1 px-2.5 has-[>svg:first-child]:ps-1.5 has-[>svg:last-child]:pe-1.5 [&_svg:not([class*='size-'])]:size-3.5",
+        lg: "h-8 gap-1.5 px-3.5 text-sm has-[>svg:first-child]:ps-2.5 has-[>svg:last-child]:pe-2.5",
         icon: "size-7",
         "icon-xs": "size-5 [&_svg:not([class*='size-'])]:size-3",
         "icon-sm": "size-6 [&_svg:not([class*='size-'])]:size-3.5",

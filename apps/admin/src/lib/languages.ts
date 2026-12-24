@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query"
+import { getLocale, type Locale, setLocale } from "../paraglide/runtime.js"
 import { meQuery } from "./session"
 
-const names = new Intl.DisplayNames(["en"], { type: "language" })
+const names = new Intl.DisplayNames([getLocale()], { type: "language" })
 
 /** `tr` → `Turkish`; an unknown code is shown as it is. */
 export function languageName(code: string): string {
@@ -10,6 +11,21 @@ export function languageName(code: string): string {
   } catch {
     return code
   }
+}
+
+/** `tr` → `Türkçe`: how its own speakers call a language. */
+export function ownLanguageName(code: string): string {
+  const name = new Intl.DisplayNames([code], { type: "language" }).of(code) ?? code
+  return name.charAt(0).toLocaleUpperCase(code) + name.slice(1)
+}
+
+/** Shows the panel in another language; every text is read anew, so the page starts over. */
+export function showPanelIn(lang: Locale): void {
+  if (lang === getLocale()) return
+  void setLocale(lang, { reload: false })
+  // The panel may run in a frame beside the agent chat; both change together.
+  const page = window.top ?? window
+  page.location.reload()
 }
 
 /** Languages content is written in: the channel's default first, then every other one in use. */

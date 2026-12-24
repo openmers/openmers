@@ -21,6 +21,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { RecoverableDraftsTable } from "./RecoverableDraftsTable"
 
 type DraftKind = "product" | "promotion" | "paymentMethod"
@@ -33,9 +34,9 @@ type Draft = {
 }
 type PublishResult = { kind: DraftKind; publicId: string; ok: boolean; error?: string }
 const KIND_LABEL: Record<DraftKind, string> = {
-  product: "Product",
-  promotion: "Promotion",
-  paymentMethod: "Payment method",
+  product: m.product(),
+  promotion: m.promotion(),
+  paymentMethod: m.payment_method(),
 }
 
 const keyOf = (draft: { kind: DraftKind; publicId: string }) => `${draft.kind}:${draft.publicId}`
@@ -63,7 +64,7 @@ export function AgentDraftsPage() {
         failed.map((item: PublishResult) => `${kindAndId(item)}: ${item.error ?? "failed"}`),
       )
       const okCount = result.items.length - failed.length
-      if (okCount > 0) toast.success(`${okCount} draft${okCount === 1 ? "" : "s"} published`)
+      if (okCount > 0) toast.success(m.drafts_published({ count: okCount }))
       for (const item of failed) toast.error(`${kindAndId(item)}: ${item.error ?? "failed"}`)
       setSelected(new Set())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.agent.drafts.list.key() })
@@ -90,10 +91,9 @@ export function AgentDraftsPage() {
   return (
     <Container className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <Heading level="h2">Agent drafts</Heading>
+        <Heading level="h2">{m.agent_drafts()}</Heading>
         <Text size="small" className="text-muted-foreground">
-          Products, promotions and payment methods the chat agent created as drafts or disabled.
-          Publishing is a human decision.
+          {m.products_promotions_and_payment_methods_the_chat_agent()}
         </Text>
       </div>
       {errors.length > 0 ? (
@@ -109,7 +109,7 @@ export function AgentDraftsPage() {
       ) : null}
       <div className="flex items-center justify-between gap-2">
         <Text size="small" className="text-muted-foreground">
-          {selectedItems.length} selected
+          {m.selected({ count: selectedItems.length })}
         </Text>
         <Button
           type="button"
@@ -120,13 +120,12 @@ export function AgentDraftsPage() {
             publish.mutate(selectedItems.map(({ kind, publicId }) => ({ kind, publicId })))
           }
         >
-          Publish selected
+          {m.publish_selected()}
         </Button>
       </div>
       {items.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
-          No drafts waiting for review. Products and promotions created by the agent appear here
-          until you publish them.
+          {m.no_drafts_waiting_for_review_products_and_promotions()}
         </Text>
       ) : (
         <div className="overflow-x-auto squircle rounded-(--radius-card) bg-card shadow-(--elevation-card)">
@@ -135,16 +134,16 @@ export function AgentDraftsPage() {
               <TableRow>
                 <TableHeaderCell className="w-10">
                   <Checkbox
-                    aria-label="Select all drafts"
+                    aria-label={m.select_all_drafts()}
                     checked={allSelected}
                     indeterminate={someSelected}
                     onCheckedChange={toggleAll}
                   />
                 </TableHeaderCell>
-                <TableHeaderCell>Kind</TableHeaderCell>
-                <TableHeaderCell>Name</TableHeaderCell>
-                <TableHeaderCell>Session</TableHeaderCell>
-                <TableHeaderCell>Created</TableHeaderCell>
+                <TableHeaderCell>{m.kind()}</TableHeaderCell>
+                <TableHeaderCell>{m.name()}</TableHeaderCell>
+                <TableHeaderCell>{m.session()}</TableHeaderCell>
+                <TableHeaderCell>{m.created()}</TableHeaderCell>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -154,7 +153,7 @@ export function AgentDraftsPage() {
                   <TableRow key={key}>
                     <TableCell>
                       <Checkbox
-                        aria-label={`Select ${item.name}`}
+                        aria-label={m.select({ name: item.name })}
                         checked={selected.has(key)}
                         onCheckedChange={() => toggle(key)}
                       />

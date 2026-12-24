@@ -1,3 +1,4 @@
+import { m } from "../../paraglide/messages.js"
 import type { PromotionFormValues } from "./promotionsForm"
 import { ACTION_DEFS, CONDITION_DEFS, emptyRule, findDef, type RuleForm } from "./promotionsRules"
 
@@ -7,28 +8,28 @@ export type PromotionKind = "products" | "buyXGetY" | "order" | "shipping" | "cu
 export const PROMOTION_KINDS: { kind: PromotionKind; title: string; description: string }[] = [
   {
     kind: "products",
-    title: "Amount off products",
-    description: "A percentage or an amount off chosen products or collections.",
+    title: m.amount_off_products(),
+    description: m.a_percentage_or_an_amount_off_chosen_products(),
   },
   {
     kind: "buyXGetY",
-    title: "Buy X get Y",
-    description: "Buying some products makes others free or cheaper.",
+    title: m.buy_x_get_y(),
+    description: m.buying_some_products_makes_others_free_or_cheaper(),
   },
   {
     kind: "order",
-    title: "Amount off order",
-    description: "A percentage or an amount off everything in the cart.",
+    title: m.amount_off_order(),
+    description: m.a_percentage_or_an_amount_off_everything_in(),
   },
   {
     kind: "shipping",
-    title: "Free shipping",
-    description: "Free or cheaper shipping, everywhere or to chosen countries.",
+    title: m.free_shipping(),
+    description: m.free_or_cheaper_shipping_everywhere_or_to_chosen(),
   },
   {
     kind: "custom",
-    title: "Custom rules",
-    description: "Put your own conditions and savings together.",
+    title: m.custom_rules(),
+    description: m.put_your_own_conditions_and_savings_together(),
   },
 ]
 
@@ -105,19 +106,19 @@ export function kindErrors(kind: PromotionKind, values: PromotionFormValues) {
   const [action] = values.actions
   const has = (...names: string[]) => action && names.some((name) => filled(action, name))
   if (kind === "products" && !has(...FILTERS)) {
-    errors.actions = "Choose at least one product or collection."
+    errors.actions = m.choose_at_least_one_product_or_collection()
   }
   if (kind === "buyXGetY") {
-    if (!has("buyQuantity", "buyAmount")) errors.actions = "Enter what the customer has to buy."
+    if (!has("buyQuantity", "buyAmount")) errors.actions = m.enter_what_the_customer_has_to_buy()
     else if (!has("buyProductIds", "buyVariantIds", "buyCollectionIds"))
-      errors.actions = "Choose the products the customer has to buy."
+      errors.actions = m.choose_the_products_the_customer_has_to_buy()
     else if (!has("getProductIds", "getVariantIds", "getCollectionIds"))
-      errors.actions = "Choose the products the customer gets."
-    else if (!has("bp", "amount")) errors.actions = "Enter what the customer saves."
+      errors.actions = m.choose_the_products_the_customer_gets()
+    else if (!has("bp", "amount")) errors.actions = m.enter_what_the_customer_saves()
   }
   const minimum = values.conditions.find(({ code }) => code === "containsProducts")
   if (kind !== "custom" && minimum && !filled(minimum, "minQuantity")) {
-    errors.conditions = "Enter the minimum quantity."
+    errors.conditions = m.enter_the_minimum_quantity()
   }
   return errors
 }

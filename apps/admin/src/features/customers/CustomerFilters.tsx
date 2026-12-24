@@ -2,6 +2,7 @@ import { Alert, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } 
 import { useQuery } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { statusLabel } from "../../lib/statusLabel"
+import { m } from "../../paraglide/messages.js"
 
 // Leading space: tags are trimmed, so no real tag can collide with the "all" sentinel.
 const ALL = " all"
@@ -27,11 +28,11 @@ export function CustomerFilters(props: {
           props.onStateChange(value === ALL ? undefined : (value as CustomerState))
         }
       >
-        <SelectTrigger aria-label="Status filter" className="w-36">
+        <SelectTrigger aria-label={m.status_filter()} className="w-36">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={ALL}>All statuses</SelectItem>
+          <SelectItem value={ALL}>{m.all_statuses()}</SelectItem>
           {STATES.map((value) => (
             <SelectItem key={value} value={value}>
               {statusLabel(value)}
@@ -44,11 +45,11 @@ export function CustomerFilters(props: {
         value={props.tag ?? ALL}
         onValueChange={(value) => props.onTagChange(value === ALL ? undefined : value)}
       >
-        <SelectTrigger aria-label="Tag filter" className="w-36">
+        <SelectTrigger aria-label={m.tag_filter()} className="w-36">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={ALL}>All tags</SelectItem>
+          <SelectItem value={ALL}>{m.all_tags()}</SelectItem>
           {(tags.data?.items ?? []).map((item) => (
             <SelectItem key={item.tag} value={item.tag}>
               {item.tag}
@@ -58,7 +59,7 @@ export function CustomerFilters(props: {
       </Select>
       {tags.error ? (
         <Alert variant="warning" className="w-full">
-          Could not load tags for the filter.
+          {m.could_not_load_tags_for_the_filter()}
         </Alert>
       ) : null}
     </>

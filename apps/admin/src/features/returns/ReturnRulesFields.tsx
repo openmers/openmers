@@ -1,6 +1,7 @@
 import { Heading, Hint, Input, Label } from "@openmers/ui"
 import { MoneyField } from "../../components/ScaledInput"
 import { useChannelCurrency } from "../../lib/useChannelCurrency"
+import { m } from "../../paraglide/messages.js"
 
 export type ReturnRules = { restockingPercent: number; shippingFee: number; finalSaleTag: string }
 type Values = { percent: string; shippingFee: string; tag: string }
@@ -36,12 +37,10 @@ export function ReturnRulesFields({
   const wrong = fromRuleValues({ ...values, shippingFee: "0" }) === null
   return (
     <div className="flex flex-col gap-3">
-      <Heading level="h3">Fees and final sale</Heading>
-      <Hint>
-        Only for returns of the type "Other". A legal withdrawal always gets the full price back.
-      </Hint>
+      <Heading level="h3">{m.fees_and_final_sale()}</Heading>
+      <Hint>{m.only_for_returns_of_the_type_other_a()}</Hint>
       <div className="flex flex-col gap-1">
-        <Label htmlFor="return-restocking">Restocking fee (%)</Label>
+        <Label htmlFor="return-restocking">{m.restocking_fee()}</Label>
         <Input
           id="return-restocking"
           inputMode="numeric"
@@ -49,20 +48,20 @@ export function ReturnRulesFields({
           aria-invalid={wrong ? true : undefined}
           onChange={(event) => onChange({ ...values, percent: event.target.value })}
         />
-        {wrong ? <Hint variant="error">Enter a whole number from 0 to 100.</Hint> : null}
+        {wrong ? <Hint variant="error">{m.enter_a_whole_number_from_0_to_100()}</Hint> : null}
       </div>
       <div className="flex flex-col gap-1">
         <MoneyField
           id="return-shipping-fee"
-          label="Return shipping fee"
+          label={m.return_shipping_fee()}
           currency={currency}
           value={values.shippingFee}
           onChange={(shippingFee) => onChange({ ...values, shippingFee })}
         />
-        <Hint>Kept from orders in this currency.</Hint>
+        <Hint>{m.kept_from_orders_in_this_currency()}</Hint>
       </div>
       <div className="flex flex-col gap-1">
-        <Label htmlFor="return-final-sale">Final sale label</Label>
+        <Label htmlFor="return-final-sale">{m.final_sale_label()}</Label>
         <Input
           id="return-final-sale"
           maxLength={100}
@@ -70,9 +69,7 @@ export function ReturnRulesFields({
           value={values.tag}
           onChange={(event) => onChange({ ...values, tag: event.target.value })}
         />
-        <Hint>
-          Products with this label (tag) cannot be sent back by choice. Say so in their description.
-        </Hint>
+        <Hint>{m.products_with_this_label_tag_cannot_be_sent()}</Hint>
       </div>
     </div>
   )

@@ -17,6 +17,7 @@ import { useNavigate } from "@tanstack/react-router"
 import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import type { ContentType } from "./types"
 
 type Props = { type?: ContentType; onClose: () => void }
@@ -40,7 +41,7 @@ function Form({ type, onClose }: Props) {
         ? rpc.admin.contentTypes.update({ id: type.id, name })
         : rpc.admin.contentTypes.create({ name }),
     onSuccess: ({ item }) => {
-      toast.success(type ? "Content type saved" : "Content type created")
+      toast.success(type ? m.content_type_saved() : m.content_type_created())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.contentTypes.key() })
       onClose()
       if (!type) void navigate({ to: "/content/$typeId", params: { typeId: item.id } })
@@ -54,17 +55,17 @@ function Form({ type, onClose }: Props) {
     <FocusModalContent>
       <form onSubmit={submit}>
         <FocusModalHeader>
-          <FocusModalTitle>{type ? "Rename content type" : "New content type"}</FocusModalTitle>
+          <FocusModalTitle>{type ? m.rename_content_type() : m.new_content_type()}</FocusModalTitle>
         </FocusModalHeader>
         <FocusModalBody className="flex flex-col gap-3">
           {save.error ? <Alert variant="error">{toApiError(save.error).message}</Alert> : null}
           <div className="flex flex-col gap-1">
-            <Label htmlFor="content-type-name">Name</Label>
+            <Label htmlFor="content-type-name">{m.name()}</Label>
             <Input
               id="content-type-name"
               value={name}
               maxLength={200}
-              placeholder="Size chart"
+              placeholder={m.size_chart()}
               onChange={(event) => setName(event.target.value)}
             />
           </div>
@@ -72,11 +73,11 @@ function Form({ type, onClose }: Props) {
         <FocusModalFooter>
           <FocusModalClose asChild>
             <Button type="button" variant="secondary" disabled={save.isPending}>
-              Cancel
+              {m.cancel()}
             </Button>
           </FocusModalClose>
           <Button type="submit" isLoading={save.isPending} disabled={name.trim() === ""}>
-            Save
+            {m.save()}
           </Button>
         </FocusModalFooter>
       </form>

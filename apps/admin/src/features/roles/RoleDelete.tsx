@@ -16,6 +16,7 @@ import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { apiErrorCode, toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 /** Confirms and deletes an unassigned, non-system role. */
 export function RoleDelete({ roleId }: { roleId: string }) {
@@ -26,14 +27,14 @@ export function RoleDelete({ roleId }: { roleId: string }) {
   const remove = useMutation({
     mutationFn: () => rpc.admin.roles.delete({ publicId: roleId }),
     onSuccess: () => {
-      toast.success("Role deleted")
+      toast.success(m.role_deleted())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.roles.key() })
       void navigate({ to: "/settings/roles" })
     },
     onError: (failure) => {
       setError(
         apiErrorCode(failure) === "CONFLICT"
-          ? "This role is assigned to admins. Unassign it before deleting."
+          ? m.this_role_is_assigned_to_admins_unassign_it()
           : toApiError(failure).message,
       )
     },
@@ -49,17 +50,16 @@ export function RoleDelete({ roleId }: { roleId: string }) {
           setOpen(true)
         }}
       >
-        Delete
+        {m.delete()}
       </Button>
       <FocusModal open={open} onOpenChange={setOpen}>
         <FocusModalContent>
           <FocusModalHeader>
-            <FocusModalTitle>Delete role</FocusModalTitle>
+            <FocusModalTitle>{m.delete_role()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody>
             <FocusModalDescription>
-              This permanently deletes the role and its permissions. A role assigned to an admin
-              cannot be deleted; unassign it first.
+              {m.this_permanently_deletes_the_role_and_its_permissions()}
             </FocusModalDescription>
             {error ? (
               <Alert variant="error" className="mt-3">
@@ -70,7 +70,7 @@ export function RoleDelete({ roleId }: { roleId: string }) {
           <FocusModalFooter>
             <FocusModalClose asChild>
               <Button type="button" variant="secondary" disabled={remove.isPending}>
-                Cancel
+                {m.cancel()}
               </Button>
             </FocusModalClose>
             <Button
@@ -79,7 +79,7 @@ export function RoleDelete({ roleId }: { roleId: string }) {
               isLoading={remove.isPending}
               onClick={() => remove.mutate()}
             >
-              Delete
+              {m.delete()}
             </Button>
           </FocusModalFooter>
         </FocusModalContent>

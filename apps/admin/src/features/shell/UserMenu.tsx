@@ -14,9 +14,11 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { meQuery } from "../../lib/session"
+import { m } from "../../paraglide/messages.js"
 import { ChangeEmailDialog } from "../auth/ChangeEmailDialog"
 import { ChangePasswordDialog } from "../auth/ChangePasswordDialog"
 import { TwoStepDialog } from "../auth/TwoStepDialog"
+import { LanguageMenu } from "./LanguageMenu"
 
 export function UserMenu() {
   const { data } = useQuery(meQuery())
@@ -42,7 +44,7 @@ export function UserMenu() {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger
-          aria-label="User menu"
+          aria-label={m.user_menu()}
           className="rounded-lg outline-none focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid"
         >
           <Avatar fallback={name.slice(0, 1).toUpperCase() || "?"} size="small" />
@@ -50,12 +52,17 @@ export function UserMenu() {
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>{data?.admin.email}</DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={() => setChangingEmail(true)}>Change e-mail</DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => setChangingPassword(true)}>
-            Change password
+          <DropdownMenuItem onSelect={() => setChangingEmail(true)}>
+            {m.change_e_mail()}
           </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => setTwoStep(true)}>Two-step sign-in</DropdownMenuItem>
-          <DropdownMenuItem onSelect={logout}>Log out</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setChangingPassword(true)}>
+            {m.change_password()}
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setTwoStep(true)}>
+            {m.two_step_sign_in()}
+          </DropdownMenuItem>
+          <LanguageMenu />
+          <DropdownMenuItem onSelect={logout}>{m.log_out()}</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <ChangeEmailDialog open={changingEmail} onOpenChange={setChangingEmail} />

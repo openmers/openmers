@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 /** Copies the collection as a hidden one (no channels) and opens the copy. */
 export function DuplicateCollectionButton({ publicId }: { publicId: string }) {
@@ -11,7 +12,7 @@ export function DuplicateCollectionButton({ publicId }: { publicId: string }) {
   const duplicate = useMutation({
     mutationFn: () => rpc.admin.collections.duplicate({ publicId }),
     onSuccess: (result) => {
-      toast.success("Hidden copy created")
+      toast.success(m.hidden_copy_created())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.collections.key() })
       void navigate({ to: "/collections/$collectionId", params: { collectionId: result.publicId } })
     },
@@ -25,7 +26,7 @@ export function DuplicateCollectionButton({ publicId }: { publicId: string }) {
       isLoading={duplicate.isPending}
       onClick={() => duplicate.mutate()}
     >
-      Duplicate
+      {m.duplicate()}
     </Button>
   )
 }

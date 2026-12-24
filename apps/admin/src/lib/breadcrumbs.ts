@@ -1,11 +1,12 @@
+import { m } from "../paraglide/messages.js"
 import { type NavItem, navItems, SETTINGS_GROUP } from "./nav"
 
 export type Crumb = { label: string; to?: string }
 
 const ROUTE_LABELS: Record<string, string> = {
-  "/customers/groups": "Customer groups",
-  "/stock/count": "Count stock",
-  "/stock/orders/new": "New",
+  "/customers/groups": m.customer_groups(),
+  "/stock/count": m.count_stock(),
+  "/stock/orders/new": m.new(),
 }
 
 type Entry = { item: NavItem; parent?: NavItem }
@@ -63,7 +64,7 @@ export function buildBreadcrumbs(pathname: string, title?: string): Crumb[] {
   const rest = clean.slice(item.to.length).replace(/^\/+/, "")
   const isDetail = rest.length > 0
   const recordLabel =
-    title?.trim() || ROUTE_LABELS[clean] || (rest === "new" ? "New" : decodeSegment(rest))
+    title?.trim() || ROUTE_LABELS[clean] || (rest === "new" ? m.new() : decodeSegment(rest))
 
   if (parent) {
     if (!isDetail) return [{ label: parent.label, to: parent.to }, { label: item.label }]

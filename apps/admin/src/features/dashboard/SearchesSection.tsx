@@ -14,6 +14,7 @@ import {
 import { useQuery } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 function Terms({
   label,
@@ -37,14 +38,14 @@ function Terms({
         <TableHeader>
           <TableRow>
             <TableHeaderCell>{label}</TableHeaderCell>
-            <TableHeaderCell className="text-right">Searches</TableHeaderCell>
+            <TableHeaderCell className="text-end">{m.searches()}</TableHeaderCell>
           </TableRow>
         </TableHeader>
         <TableBody>
           {rows.map(({ term, count }) => (
             <TableRow key={term}>
               <TableCell>{term}</TableCell>
-              <TableCell className="text-right tabular-nums">{count}</TableCell>
+              <TableCell className="text-end tabular-nums">{count}</TableCell>
             </TableRow>
           ))}
         </TableBody>
@@ -59,9 +60,9 @@ export function SearchesSection({ range }: { range: { from: string; to: string }
   return (
     <Container className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <Heading level="h2">Searches in the store</Heading>
+        <Heading level="h2">{m.searches_in_the_store()}</Heading>
         <Text size="small" className="text-muted-foreground">
-          A search without a result shows what to add, or which word a product name misses.
+          {m.a_search_without_a_result_shows_what_to()}
         </Text>
       </div>
       {query.error ? (
@@ -72,19 +73,19 @@ export function SearchesSection({ range }: { range: { from: string; to: string }
         <Skeleton className="h-32 w-full" />
       ) : query.data.top.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
-          No searches in this period.
+          {m.no_searches_in_this_period()}
         </Text>
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           <Terms
-            label="Most searched"
+            label={m.most_searched()}
             rows={query.data.top.map(({ term, searches }) => ({ term, count: searches }))}
-            empty="No searches in this period."
+            empty={m.no_searches_in_this_period()}
           />
           <Terms
-            label="Found nothing"
+            label={m.found_nothing()}
             rows={query.data.missed.map(({ term, misses }) => ({ term, count: misses }))}
-            empty="Every search found something."
+            empty={m.every_search_found_something()}
           />
         </div>
       )}

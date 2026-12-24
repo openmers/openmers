@@ -22,13 +22,14 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import { CompanyAddressDialog } from "./CompanyAddressDialog"
 import { type CompanyAddress, companyAddressTypeLabel } from "./companyAddressesForm"
 
 const addressText = (address: CompanyAddress) =>
   [address.addressLine1, address.addressLine2, address.city].filter(Boolean).join(", ")
 
-const nameOf = (address: CompanyAddress) => address.label ?? address.contactName ?? "Address"
+const nameOf = (address: CompanyAddress) => address.label ?? address.contactName ?? m.address()
 
 /** Company address book: list from query data, add/edit dialog, remove with confirmation. */
 export function CompanyAddresses({
@@ -52,7 +53,7 @@ export function CompanyAddresses({
     mutationFn: (addressId: string) =>
       rpc.admin.companies.removeAddress({ id: companyId, addressId }),
     onSuccess: () => {
-      toast.success("Address removed")
+      toast.success(m.address_removed())
       setRemoving(null)
       invalidate()
     },
@@ -62,32 +63,32 @@ export function CompanyAddresses({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-3">
-        <Heading level="h3">Addresses</Heading>
+        <Heading level="h3">{m.addresses()}</Heading>
         {canWrite ? (
           <Button
             type="button"
             size="small"
             variant="secondary"
-            className="ml-auto"
+            className="ms-auto"
             onClick={() => setEditing("new")}
           >
-            Add address
+            {m.add_address()}
           </Button>
         ) : null}
       </div>
       {addresses.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
-          No addresses yet.
+          {m.no_addresses_yet()}
         </Text>
       ) : (
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHeaderCell>Type</TableHeaderCell>
-              <TableHeaderCell>Label</TableHeaderCell>
-              <TableHeaderCell>Address</TableHeaderCell>
-              <TableHeaderCell>Country</TableHeaderCell>
-              <TableHeaderCell className="text-right">Actions</TableHeaderCell>
+              <TableHeaderCell>{m.type()}</TableHeaderCell>
+              <TableHeaderCell>{m.label()}</TableHeaderCell>
+              <TableHeaderCell>{m.address()}</TableHeaderCell>
+              <TableHeaderCell>{m.country()}</TableHeaderCell>
+              <TableHeaderCell className="text-end">{m.actions()}</TableHeaderCell>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -97,7 +98,7 @@ export function CompanyAddresses({
                 <TableCell>{nameOf(address)}</TableCell>
                 <TableCell>{addressText(address)}</TableCell>
                 <TableCell>{address.country}</TableCell>
-                <TableCell className="text-right">
+                <TableCell className="text-end">
                   {canWrite ? (
                     <div className="flex justify-end gap-2">
                       <Button
@@ -106,7 +107,7 @@ export function CompanyAddresses({
                         variant="secondary"
                         onClick={() => setEditing(address)}
                       >
-                        Edit
+                        {m.edit()}
                       </Button>
                       <Button
                         type="button"
@@ -114,7 +115,7 @@ export function CompanyAddresses({
                         variant="danger"
                         onClick={() => setRemoving(address)}
                       >
-                        Remove
+                        {m.remove_2()}
                       </Button>
                     </div>
                   ) : null}
@@ -141,17 +142,17 @@ export function CompanyAddresses({
       >
         <FocusModalContent>
           <FocusModalHeader>
-            <FocusModalTitle>Remove address</FocusModalTitle>
+            <FocusModalTitle>{m.remove_address()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody>
             <FocusModalDescription>
-              {removing ? `${nameOf(removing)} will be deleted from this company.` : ""}
+              {removing ? m.will_be_deleted_from_this_company({ removing: nameOf(removing) }) : ""}
             </FocusModalDescription>
           </FocusModalBody>
           <FocusModalFooter>
             <FocusModalClose asChild>
               <Button type="button" variant="secondary" disabled={remove.isPending}>
-                Cancel
+                {m.cancel()}
               </Button>
             </FocusModalClose>
             <Button
@@ -160,7 +161,7 @@ export function CompanyAddresses({
               isLoading={remove.isPending}
               onClick={() => removing && remove.mutate(removing.id)}
             >
-              Remove
+              {m.remove_2()}
             </Button>
           </FocusModalFooter>
         </FocusModalContent>

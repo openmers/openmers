@@ -1,5 +1,6 @@
 import { Container, Heading, Text } from "@openmers/ui"
 import { Link } from "@tanstack/react-router"
+import { m } from "../../paraglide/messages.js"
 import { PageContainer } from "../shell/PageContainer"
 import { PROMOTION_KINDS } from "./promotionKinds"
 
@@ -8,7 +9,7 @@ export function PromotionKindPicker() {
   return (
     <PageContainer>
       <Container className="flex flex-col gap-3">
-        <Heading level="h1">New promotion</Heading>
+        <Heading level="h1">{m.new_promotion()}</Heading>
         <ul className="flex flex-col divide-y">
           {PROMOTION_KINDS.map(({ kind, title, description }) => (
             <li key={kind}>

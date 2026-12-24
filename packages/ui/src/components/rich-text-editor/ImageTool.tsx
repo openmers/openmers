@@ -1,6 +1,7 @@
 import { type Editor, useEditorState } from "@tiptap/react"
 import { ImageIcon } from "lucide-react"
 import { type ChangeEvent, type FormEvent, useRef, useState } from "react"
+import { m } from "../../paraglide/messages.js"
 import { Button } from "../../ui/button"
 import { Input } from "../../ui/input"
 import { Label } from "../../ui/label"
@@ -61,7 +62,7 @@ export function ImageTool({
       }}
     >
       <PopoverTrigger asChild>
-        <Tool label="Image" active={active} disabled={disabled}>
+        <Tool label={m.image()} active={active} disabled={disabled}>
           <ImageIcon />
         </Tool>
       </PopoverTrigger>
@@ -75,7 +76,7 @@ export function ImageTool({
             ref={file}
             type="file"
             accept={accept}
-            aria-label="Image file"
+            aria-label={m.image_file()}
             className="hidden"
             onChange={upload}
           />
@@ -85,10 +86,10 @@ export function ImageTool({
             loading={uploading}
             onClick={() => file.current?.click()}
           >
-            Upload an image
+            {m.upload_an_image()}
           </Button>
           <Label className="flex-col items-start gap-1.5">
-            Address
+            {m.address()}
             <Input
               required
               value={image.src}
@@ -96,14 +97,14 @@ export function ImageTool({
             />
           </Label>
           <Label className="flex-col items-start gap-1.5">
-            Description for screen readers
+            {m.description_for_screen_readers()}
             <Input
               value={image.alt}
               onChange={(event) => setImage({ ...image, alt: event.target.value })}
             />
           </Label>
           <Button type="submit" className="self-end" disabled={uploading || !image.src.trim()}>
-            {active ? "Update" : "Insert"}
+            {active ? m.update() : m.insert()}
           </Button>
         </form>
       </PopoverContent>

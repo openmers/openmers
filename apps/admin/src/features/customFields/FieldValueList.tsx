@@ -1,5 +1,6 @@
 import { Button, IconButton } from "@openmers/ui"
 import { X } from "@openmers/ui/icons"
+import { m } from "../../paraglide/messages.js"
 import { FieldValueInput } from "./FieldValueInput"
 import type { FieldDefinition } from "./fieldTypes"
 
@@ -48,7 +49,7 @@ export function FieldValueList({
           <IconButton
             type="button"
             variant="transparent"
-            aria-label={`Remove ${field.name} ${index + 1}`}
+            aria-label={m.remove_5({ name: field.name, index: index + 1 })}
             onClick={() => onChange(items.filter((_, i) => i !== index))}
           >
             <X />
@@ -60,10 +61,10 @@ export function FieldValueList({
         size="small"
         variant="secondary"
         className="self-start"
-        aria-label={`Add another ${field.name}`}
+        aria-label={m.add_another({ name: field.name })}
         onClick={() => onChange([...items, null])}
       >
-        Add another
+        {m.add_another_2()}
       </Button>
     </div>
   )

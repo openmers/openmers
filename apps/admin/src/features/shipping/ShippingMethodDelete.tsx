@@ -16,6 +16,7 @@ import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { apiErrorCode, toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 /** Confirms and deletes an unused shipping method; an in-use method must be unassigned instead. */
 export function ShippingMethodDelete({ publicId }: { publicId: string }) {
@@ -26,14 +27,14 @@ export function ShippingMethodDelete({ publicId }: { publicId: string }) {
   const remove = useMutation({
     mutationFn: () => rpc.admin.shippingMethods.delete({ publicId }),
     onSuccess: () => {
-      toast.success("Shipping method deleted")
+      toast.success(m.shipping_method_deleted())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.shippingMethods.key() })
       void navigate({ to: "/settings/shipping" })
     },
     onError: (failure) => {
       setError(
         apiErrorCode(failure) === "CONFLICT"
-          ? "This shipping method is in use: remove it from channels instead of deleting."
+          ? m.this_shipping_method_is_in_use_remove_it()
           : toApiError(failure).message,
       )
     },
@@ -49,17 +50,16 @@ export function ShippingMethodDelete({ publicId }: { publicId: string }) {
           setOpen(true)
         }}
       >
-        Delete
+        {m.delete()}
       </Button>
       <FocusModal open={open} onOpenChange={setOpen}>
         <FocusModalContent>
           <FocusModalHeader>
-            <FocusModalTitle>Delete shipping method</FocusModalTitle>
+            <FocusModalTitle>{m.delete_shipping_method()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody>
             <FocusModalDescription>
-              This permanently deletes the shipping method. A method that has been used in a cart or
-              order cannot be deleted; remove it from channels instead.
+              {m.this_permanently_deletes_the_shipping_method_a_method()}
             </FocusModalDescription>
             {error ? (
               <Alert variant="error" className="mt-3">
@@ -70,7 +70,7 @@ export function ShippingMethodDelete({ publicId }: { publicId: string }) {
           <FocusModalFooter>
             <FocusModalClose asChild>
               <Button type="button" variant="secondary" disabled={remove.isPending}>
-                Cancel
+                {m.cancel()}
               </Button>
             </FocusModalClose>
             <Button
@@ -79,7 +79,7 @@ export function ShippingMethodDelete({ publicId }: { publicId: string }) {
               isLoading={remove.isPending}
               onClick={() => remove.mutate()}
             >
-              Delete
+              {m.delete()}
             </Button>
           </FocusModalFooter>
         </FocusModalContent>

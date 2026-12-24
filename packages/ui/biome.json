@@ -1,5 +1,5 @@
 {
   "root": false,
   "extends": "//",
-  "files": { "includes": ["**", "!src/theme.css", "!playground/style.css"] }
+  "files": { "includes": ["**", "!**/paraglide", "!src/theme.css", "!playground/style.css"] }
 }

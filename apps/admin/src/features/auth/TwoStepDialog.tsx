@@ -16,6 +16,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import { RecoveryCodes } from "./RecoveryCodes"
 import { TwoStepSetup } from "./TwoStepSetup"
 
@@ -33,7 +34,7 @@ export function TwoStepDialog({
     <FocusModal open={open} onOpenChange={onOpenChange}>
       <FocusModalContent>
         <FocusModalHeader>
-          <FocusModalTitle>Two-step sign-in</FocusModalTitle>
+          <FocusModalTitle>{m.two_step_sign_in()}</FocusModalTitle>
         </FocusModalHeader>
         <FocusModalBody className="flex flex-col gap-4">
           <TwoStepPanel />
@@ -62,7 +63,7 @@ function TwoStepPanel() {
       } else {
         await rpc.admin.auth.twoFactorStop(input)
         setCodes(null)
-        toast.success("Two-step sign-in is off")
+        toast.success(m.two_step_sign_in_is_off())
         await refresh()
       }
       setPassword("")
@@ -78,7 +79,7 @@ function TwoStepPanel() {
         onDone={async () => {
           await refresh()
           setSetup(null)
-          toast.success("Two-step sign-in is on")
+          toast.success(m.two_step_sign_in_is_on())
         }}
       />
     )
@@ -88,8 +89,8 @@ function TwoStepPanel() {
     <>
       <FocusModalDescription>
         {enabled
-          ? "On. Signing in asks for your password and a code from your authenticator app."
-          : "Protects your account when somebody learns your password: signing in also asks for a code from an app on your phone."}
+          ? m.on_signing_in_asks_for_your_password_and()
+          : m.protects_your_account_when_somebody_learns_your_password()}
       </FocusModalDescription>
       {codes ? <RecoveryCodes codes={codes} /> : null}
       <form
@@ -102,12 +103,12 @@ function TwoStepPanel() {
         {act.error ? (
           <Alert variant="error" role="alert">
             {toApiError(act.error).code === "INVALID_INPUT"
-              ? "The current password is incorrect."
+              ? m.the_current_password_is_incorrect()
               : toApiError(act.error).message}
           </Alert>
         ) : null}
         <div className="flex flex-col gap-1">
-          <Label htmlFor="two-step-password">Current password</Label>
+          <Label htmlFor="two-step-password">{m.current_password()}</Label>
           <Input
             id="two-step-password"
             type="password"
@@ -120,7 +121,7 @@ function TwoStepPanel() {
         </div>
         <div className="flex gap-2">
           <Button type="submit" isLoading={act.isPending}>
-            {enabled ? "New recovery codes" : "Set up"}
+            {enabled ? m.new_recovery_codes() : m.set_up()}
           </Button>
           {enabled ? (
             <Button
@@ -129,7 +130,7 @@ function TwoStepPanel() {
               disabled={act.isPending || password === ""}
               onClick={() => act.mutate("stop")}
             >
-              Turn off
+              {m.turn_off()}
             </Button>
           ) : null}
         </div>

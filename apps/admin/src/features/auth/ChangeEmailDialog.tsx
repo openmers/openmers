@@ -18,10 +18,11 @@ import type { FormEvent } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { meQuery } from "../../lib/session"
+import { m } from "../../paraglide/messages.js"
 
 const REFUSED: Partial<Record<string, string>> = {
-  INVALID_INPUT: "The current password is incorrect.",
-  CONFLICT: "Another admin already uses this e-mail address.",
+  INVALID_INPUT: m.the_current_password_is_incorrect(),
+  CONFLICT: m.another_admin_already_uses_this_e_mail_address(),
 }
 
 /** Changes the signed-in admin's own sign-in address; the API sends a notice to the old one. */
@@ -38,7 +39,7 @@ export function ChangeEmailDialog({
       rpc.admin.auth.changeEmail(input),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: meQuery().queryKey })
-      toast.success("E-mail changed; use the new address the next time you sign in")
+      toast.success(m.e_mail_changed_use_the_new_address_the())
       onOpenChange(false)
     },
   })
@@ -66,11 +67,11 @@ export function ChangeEmailDialog({
       <FocusModalContent>
         <form onSubmit={submit}>
           <FocusModalHeader>
-            <FocusModalTitle>Change e-mail</FocusModalTitle>
+            <FocusModalTitle>{m.change_e_mail()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody className="flex flex-col gap-3">
             <FocusModalDescription>
-              You sign in with the new address from now on. A notice goes to the old one.
+              {m.you_sign_in_with_the_new_address_from()}
             </FocusModalDescription>
             {error ? (
               <Alert variant="error" role="alert">
@@ -79,7 +80,7 @@ export function ChangeEmailDialog({
             ) : null}
             {/* password first: a browser fills the field before it with the saved, old address */}
             <div className="flex flex-col gap-1">
-              <Label htmlFor="current-password">Current password</Label>
+              <Label htmlFor="current-password">{m.current_password()}</Label>
               <Input
                 id="current-password"
                 name="currentPassword"
@@ -90,7 +91,7 @@ export function ChangeEmailDialog({
               />
             </div>
             <div className="flex flex-col gap-1">
-              <Label htmlFor="new-email">New e-mail</Label>
+              <Label htmlFor="new-email">{m.new_e_mail()}</Label>
               <Input
                 id="new-email"
                 name="email"
@@ -104,11 +105,11 @@ export function ChangeEmailDialog({
           <FocusModalFooter>
             <FocusModalClose asChild>
               <Button type="button" variant="secondary" disabled={change.isPending}>
-                Cancel
+                {m.cancel()}
               </Button>
             </FocusModalClose>
             <Button type="submit" isLoading={change.isPending}>
-              Change e-mail
+              {m.change_e_mail()}
             </Button>
           </FocusModalFooter>
         </form>

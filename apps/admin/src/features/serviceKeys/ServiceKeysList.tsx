@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { serverErrorMessage } from "../apps/appsForm"
 import { ServiceKeyForm } from "./ServiceKeyForm"
 
@@ -20,9 +21,9 @@ export function ServiceKeysList() {
   return (
     <Container className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <Heading level="h2">Keys of other services</Heading>
+        <Heading level="h2">{m.keys_of_other_services()}</Heading>
         <Text size="small" className="text-muted-foreground">
-          Given to connect a service in the chat. Each is only ever sent to the addresses beside it.
+          {m.given_to_connect_a_service_in_the_chat()}
         </Text>
       </div>
       <ul className="flex flex-col divide-y">
@@ -40,7 +41,7 @@ function KeyRow({ item }: { item: ServiceKey }) {
   const remove = useMutation({
     mutationFn: () => rpc.admin.serviceKeys.remove({ name: item.name }),
     onSuccess: () => {
-      toast.success("Key deleted")
+      toast.success(m.key_deleted())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.serviceKeys.list.key() })
     },
     onError: (error) => toast.error(serverErrorMessage(error)),
@@ -54,7 +55,7 @@ function KeyRow({ item }: { item: ServiceKey }) {
           </Text>
           <Text size="small" className="break-words text-muted-foreground">
             {item.hosts.join(", ")}
-            {item.ending ? ` · ends in ${item.ending}` : null}
+            {item.ending ? m.ends_in({ ending: item.ending }) : null}
           </Text>
         </div>
         <Button
@@ -63,7 +64,7 @@ function KeyRow({ item }: { item: ServiceKey }) {
           variant="secondary"
           onClick={() => setReplacing(!replacing)}
         >
-          Replace
+          {m.replace()}
         </Button>
         <Button
           type="button"
@@ -72,14 +73,14 @@ function KeyRow({ item }: { item: ServiceKey }) {
           isLoading={remove.isPending}
           onClick={async () => {
             const ok = await prompt({
-              title: `Delete ${item.name}?`,
-              description: "What uses this key stops working until you save it again.",
-              confirmText: "Delete",
+              title: m.delete_4({ name: item.name }),
+              description: m.what_uses_this_key_stops_working_until_you(),
+              confirmText: m.delete(),
             })
             if (ok) remove.mutate()
           }}
         >
-          Delete
+          {m.delete()}
         </Button>
       </div>
       {replacing ? (
@@ -88,7 +89,7 @@ function KeyRow({ item }: { item: ServiceKey }) {
           hosts={item.hosts}
           onSaved={() => {
             setReplacing(false)
-            toast.success("Key replaced")
+            toast.success(m.key_replaced())
           }}
         />
       ) : null}

@@ -19,6 +19,7 @@ import { type FormEvent, useRef, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import {
   buildInvite,
   emptyInvite,
@@ -51,7 +52,7 @@ export function InviteAdmin() {
   const create = useMutation({
     mutationFn: (input: InviteInput) => rpc.admin.invites.create(input),
     onSuccess: () => {
-      toast.success("Invite sent")
+      toast.success(m.invite_sent())
       setValues(emptyInvite)
       setErrors({})
       setOpen(false)
@@ -90,30 +91,30 @@ export function InviteAdmin() {
       <Button
         size="small"
         variant="secondary"
-        className="ml-auto"
+        className="ms-auto"
         onClick={() => {
           setValues(emptyInvite)
           setErrors({})
           setOpen(true)
         }}
       >
-        Invite admin
+        {m.invite_admin()}
       </Button>
       <FocusModal open={open} onOpenChange={setOpen}>
         <FocusModalContent>
           <form onSubmit={submit} noValidate>
             <FocusModalHeader>
-              <FocusModalTitle>Invite admin</FocusModalTitle>
+              <FocusModalTitle>{m.invite_admin()}</FocusModalTitle>
             </FocusModalHeader>
             <FocusModalBody className="flex flex-col gap-3">
               <FocusModalDescription>
-                The invitee sets their first password from the emailed link.
+                {m.the_invitee_sets_their_first_password_from_the()}
               </FocusModalDescription>
               {queryError ? <Alert variant="error">{queryError}</Alert> : null}
               {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
 
               <div className="flex flex-col gap-1">
-                <Label htmlFor="invite-email">Email</Label>
+                <Label htmlFor="invite-email">{m.email()}</Label>
                 <Input
                   id="invite-email"
                   type="email"
@@ -130,7 +131,7 @@ export function InviteAdmin() {
               </div>
 
               <div className="flex flex-col gap-1">
-                <Label htmlFor="invite-name">Name</Label>
+                <Label htmlFor="invite-name">{m.name()}</Label>
                 <Input
                   id="invite-name"
                   value={values.name}
@@ -143,12 +144,12 @@ export function InviteAdmin() {
                     {errors.name}
                   </Hint>
                 ) : (
-                  <Hint>Optional; the email local part is used when omitted.</Hint>
+                  <Hint>{m.optional_the_email_local_part_is_used_when()}</Hint>
                 )}
               </div>
 
               <div className="flex flex-col gap-2">
-                <Label>Initial assignments</Label>
+                <Label>{m.initial_assignments()}</Label>
                 {values.assignments.map((assignment, index) => (
                   <div key={assignment.id} className="flex flex-wrap items-end gap-2">
                     <RoleChannelPicker
@@ -174,7 +175,7 @@ export function InviteAdmin() {
                       variant="secondary"
                       onClick={() => removeRow(index)}
                     >
-                      Remove
+                      {m.remove_2()}
                     </Button>
                   </div>
                 ))}
@@ -183,7 +184,7 @@ export function InviteAdmin() {
                     {errors.assignments}
                   </Hint>
                 ) : (
-                  <Hint>Optional; roles can also be assigned after the invite is accepted.</Hint>
+                  <Hint>{m.optional_roles_can_also_be_assigned_after_the()}</Hint>
                 )}
                 <div>
                   <Button
@@ -193,7 +194,7 @@ export function InviteAdmin() {
                     disabled={values.assignments.length >= MAX_INVITE_ASSIGNMENTS}
                     onClick={addRow}
                   >
-                    Add assignment
+                    {m.add_assignment()}
                   </Button>
                 </div>
               </div>
@@ -201,11 +202,11 @@ export function InviteAdmin() {
             <FocusModalFooter>
               <FocusModalClose asChild>
                 <Button type="button" variant="secondary" disabled={create.isPending}>
-                  Cancel
+                  {m.cancel()}
                 </Button>
               </FocusModalClose>
               <Button type="submit" isLoading={create.isPending} disabled={Boolean(queryError)}>
-                Send invite
+                {m.send_invite()}
               </Button>
             </FocusModalFooter>
           </form>

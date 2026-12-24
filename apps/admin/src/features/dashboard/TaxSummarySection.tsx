@@ -11,10 +11,12 @@ import {
   TableRow,
   Text,
 } from "@openmers/ui"
+import { m } from "../../paraglide/messages.js"
+import { getLocale } from "../../paraglide/runtime.js"
 import { buildTaxSummaryCsv, type TaxSummaryCurrencyRow } from "./taxSummaryCsv"
 
 function rateLabel(rateBp: number): string {
-  return `${(rateBp / 100).toLocaleString("en-US", { maximumFractionDigits: 2 })}%`
+  return `${(rateBp / 100).toLocaleString(getLocale(), { maximumFractionDigits: 2 })}%`
 }
 
 function downloadCsv(currencies: readonly TaxSummaryCurrencyRow[], from: string, to: string) {
@@ -38,7 +40,7 @@ export function TaxSummarySection({
   return (
     <Container className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Heading level="h2">Tax summary</Heading>
+        <Heading level="h2">{m.tax_summary()}</Heading>
         <Button
           variant="secondary"
           size="small"
@@ -46,12 +48,12 @@ export function TaxSummarySection({
           disabled={currencies.length === 0}
           onClick={() => downloadCsv(currencies, range.from, range.to)}
         >
-          Download CSV
+          {m.download_csv()}
         </Button>
       </div>
       {currencies.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
-          No taxed sales or refunds in this period.
+          {m.no_taxed_sales_or_refunds_in_this_period()}
         </Text>
       ) : (
         currencies.map((row) => (
@@ -61,27 +63,27 @@ export function TaxSummarySection({
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHeaderCell>Rate</TableHeaderCell>
-                    <TableHeaderCell className="text-right">Sales base</TableHeaderCell>
-                    <TableHeaderCell className="text-right">Sales tax</TableHeaderCell>
-                    <TableHeaderCell className="text-right">Refund base</TableHeaderCell>
-                    <TableHeaderCell className="text-right">Refund tax</TableHeaderCell>
+                    <TableHeaderCell>{m.rate()}</TableHeaderCell>
+                    <TableHeaderCell className="text-end">{m.sales_base()}</TableHeaderCell>
+                    <TableHeaderCell className="text-end">{m.sales_tax()}</TableHeaderCell>
+                    <TableHeaderCell className="text-end">{m.refund_base()}</TableHeaderCell>
+                    <TableHeaderCell className="text-end">{m.refund_tax()}</TableHeaderCell>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {row.rates.map((rate) => (
                     <TableRow key={rate.rateBp}>
                       <TableCell>{rateLabel(rate.rateBp)}</TableCell>
-                      <TableCell className="text-right tabular-nums">
+                      <TableCell className="text-end tabular-nums">
                         <Money amount={rate.salesBase} currency={row.currency} />
                       </TableCell>
-                      <TableCell className="text-right tabular-nums">
+                      <TableCell className="text-end tabular-nums">
                         <Money amount={rate.salesTax} currency={row.currency} />
                       </TableCell>
-                      <TableCell className="text-right tabular-nums">
+                      <TableCell className="text-end tabular-nums">
                         <Money amount={rate.refundBase} currency={row.currency} />
                       </TableCell>
-                      <TableCell className="text-right tabular-nums">
+                      <TableCell className="text-end tabular-nums">
                         <Money amount={rate.refundTax} currency={row.currency} />
                       </TableCell>
                     </TableRow>

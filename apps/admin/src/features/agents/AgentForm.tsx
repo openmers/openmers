@@ -17,6 +17,7 @@ import { useMutation } from "@tanstack/react-query"
 import { useMemo, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import { AGENT_TOOL_OPTIONS } from "./agentTools"
 import {
   AGENT_CATEGORIES,
@@ -24,6 +25,7 @@ import {
   type Agent,
   type AgentCategory,
   type AgentTriggerKind,
+  CATEGORY_LABELS,
   TRIGGER_LABELS,
 } from "./types"
 
@@ -70,7 +72,7 @@ export function AgentForm({ agent, onCancel, onSaved }: Props) {
         : rpc.admin.agents.create(payload)
     },
     onSuccess: (saved) => {
-      toast.success(agent ? "Agent updated" : "Agent created")
+      toast.success(agent ? m.agent_updated() : m.agent_created())
       onSaved(saved)
     },
     onError: (error) => toast.error(toApiError(error).message),
@@ -90,9 +92,9 @@ export function AgentForm({ agent, onCancel, onSaved }: Props) {
         if (valid) save.mutate()
       }}
     >
-      <Heading level="h3">{agent ? "Edit agent" : "New agent"}</Heading>
+      <Heading level="h3">{agent ? m.edit_agent() : m.new_agent()}</Heading>
       <div className="flex flex-col gap-1">
-        <Label htmlFor="agent-name">Name</Label>
+        <Label htmlFor="agent-name">{m.name()}</Label>
         <Input
           id="agent-name"
           maxLength={120}
@@ -101,7 +103,7 @@ export function AgentForm({ agent, onCancel, onSaved }: Props) {
         />
       </div>
       <div className="flex flex-col gap-1">
-        <Label htmlFor="agent-category">Category</Label>
+        <Label htmlFor="agent-category">{m.category()}</Label>
         <Select value={category} onValueChange={(value) => setCategory(value as AgentCategory)}>
           <SelectTrigger id="agent-category">
             <SelectValue />
@@ -109,14 +111,14 @@ export function AgentForm({ agent, onCancel, onSaved }: Props) {
           <SelectContent>
             {AGENT_CATEGORIES.map((item) => (
               <SelectItem key={item} value={item}>
-                {item}
+                {CATEGORY_LABELS[item]}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
       </div>
       <div className="flex flex-col gap-1">
-        <Label htmlFor="agent-trigger">Trigger</Label>
+        <Label htmlFor="agent-trigger">{m.trigger()}</Label>
         <Select
           value={triggerKind}
           onValueChange={(value) => setTriggerKind(value as AgentTriggerKind)}
@@ -135,7 +137,7 @@ export function AgentForm({ agent, onCancel, onSaved }: Props) {
       </div>
       {triggerKind === "schedule" ? (
         <div className="flex flex-col gap-1">
-          <Label htmlFor="agent-cron">Cron (5 fields)</Label>
+          <Label htmlFor="agent-cron">{m.cron_5_fields()}</Label>
           <Input
             id="agent-cron"
             maxLength={100}
@@ -147,7 +149,7 @@ export function AgentForm({ agent, onCancel, onSaved }: Props) {
       ) : null}
       {triggerKind === "event" ? (
         <div className="flex flex-col gap-1">
-          <Label htmlFor="agent-event">Event</Label>
+          <Label htmlFor="agent-event">{m.event()}</Label>
           <Select value={event} onValueChange={setEvent}>
             <SelectTrigger id="agent-event">
               <SelectValue />
@@ -163,23 +165,25 @@ export function AgentForm({ agent, onCancel, onSaved }: Props) {
         </div>
       ) : null}
       <div className="flex flex-col gap-1">
-        <Label htmlFor="agent-instructions">Instructions</Label>
+        <Label htmlFor="agent-instructions">{m.instructions()}</Label>
         <Textarea
           id="agent-instructions"
           maxLength={4000}
           rows={6}
           value={instructions}
-          placeholder="What should this agent do?"
+          placeholder={m.what_should_this_agent_do()}
           onChange={(input) => setInstructions(input.target.value)}
         />
       </div>
       <div className="flex flex-col gap-2">
-        <Label htmlFor="agent-tool-filter">Allowed tools ({tools.length} selected)</Label>
+        <Label htmlFor="agent-tool-filter">
+          {m.allowed_tools_selected({ count: tools.length })}
+        </Label>
         <Input
           id="agent-tool-filter"
           type="search"
           size="small"
-          placeholder="Filter tools"
+          placeholder={m.filter_tools()}
           value={filter}
           onChange={(input) => setFilter(input.target.value)}
         />
@@ -202,10 +206,10 @@ export function AgentForm({ agent, onCancel, onSaved }: Props) {
       </div>
       <div className="flex justify-end gap-2">
         <Button type="button" size="small" variant="secondary" onClick={onCancel}>
-          Cancel
+          {m.cancel()}
         </Button>
         <Button type="submit" size="small" isLoading={save.isPending} disabled={!valid}>
-          {agent ? "Save" : "Create"}
+          {agent ? m.save() : m.create()}
         </Button>
       </div>
     </form>

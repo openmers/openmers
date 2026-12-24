@@ -14,6 +14,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 /** Takes back every one-time code that was not used yet, after confirmation. */
 export function DeleteUnusedCodes({ publicId, unused }: { publicId: string; unused: number }) {
@@ -22,7 +23,7 @@ export function DeleteUnusedCodes({ publicId, unused }: { publicId: string; unus
   const remove = useMutation({
     mutationFn: () => rpc.admin.promotions.deleteCodes({ publicId }),
     onSuccess: ({ deleted }) => {
-      toast.success(`${deleted} codes deleted`)
+      toast.success(m.codes_deleted({ deleted }))
       setOpen(false)
       void queryClient.invalidateQueries({ queryKey: rpc.admin.promotions.key() })
     },
@@ -31,20 +32,18 @@ export function DeleteUnusedCodes({ publicId, unused }: { publicId: string; unus
   return (
     <>
       <Button type="button" size="small" variant="secondary" onClick={() => setOpen(true)}>
-        Delete unused codes
+        {m.delete_unused_codes()}
       </Button>
       <Prompt variant="danger" open={open} onOpenChange={setOpen}>
         <PromptContent>
           <PromptHeader>
-            <PromptTitle>Delete {unused} unused codes?</PromptTitle>
-            <PromptDescription>
-              Customers who were given one can no longer use it. This cannot be undone.
-            </PromptDescription>
+            <PromptTitle>{m.delete_unused_codes_2({ unused })}</PromptTitle>
+            <PromptDescription>{m.customers_who_were_given_one_can_no_longer()}</PromptDescription>
           </PromptHeader>
           <PromptFooter>
-            <PromptCancel disabled={remove.isPending}>Cancel</PromptCancel>
+            <PromptCancel disabled={remove.isPending}>{m.cancel()}</PromptCancel>
             <PromptAction isLoading={remove.isPending} onClick={() => remove.mutate()}>
-              Delete codes
+              {m.delete_codes()}
             </PromptAction>
           </PromptFooter>
         </PromptContent>

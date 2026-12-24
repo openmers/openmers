@@ -4,6 +4,7 @@ import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 
 /** Who gets the shop's own mails (new order, return request…) besides the owners. */
 export function StaffEmails() {
@@ -20,7 +21,7 @@ function StaffForm({ saved }: { saved: string[] }) {
   const save = useMutation({
     mutationFn: () => rpc.admin.notifications.settings.staff({ emails }),
     onSuccess: () => {
-      toast.success("Staff addresses saved")
+      toast.success(m.staff_addresses_saved())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.notifications.list.key() })
     },
     onError: (error) => toast.error(toApiError(error).message),
@@ -33,7 +34,7 @@ function StaffForm({ saved }: { saved: string[] }) {
 
   return (
     <form className="flex max-w-2xl flex-col gap-2" onSubmit={submit}>
-      <Label htmlFor="staff-emails">Staff who get new order mails</Label>
+      <Label htmlFor="staff-emails">{m.staff_who_get_new_order_mails()}</Label>
       <Textarea
         id="staff-emails"
         rows={3}
@@ -42,13 +43,10 @@ function StaffForm({ saved }: { saved: string[] }) {
         value={text}
         onChange={(event) => setText(event.target.value)}
       />
-      <Hint>
-        Up to 10 addresses, one per line. They also get cancelled order, return request, waiting
-        transfer and low stock mails. The shop's owners always get them.
-      </Hint>
+      <Hint>{m.up_to_10_addresses_one_per_line_they()}</Hint>
       {canWrite ? (
         <Button type="submit" size="small" className="w-fit" isLoading={save.isPending}>
-          Save addresses
+          {m.save_addresses()}
         </Button>
       ) : null}
     </form>

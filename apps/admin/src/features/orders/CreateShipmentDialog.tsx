@@ -17,6 +17,7 @@ import { useMutation } from "@tanstack/react-query"
 import { useEffect, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import { CarrierNames } from "./CarrierNames"
 
 /** `quantity`: what is still to be shipped. */
@@ -68,7 +69,7 @@ export function CreateShipmentDialog({
       })
     },
     onSuccess: () => {
-      toast.success(pickup ? "Packed. Mark it ready to tell the customer." : "Shipment created")
+      toast.success(pickup ? m.packed_mark_it_ready_to_tell_the_customer() : m.shipment_created())
       onOpenChange(false)
       onCreated()
     },
@@ -80,7 +81,7 @@ export function CreateShipmentDialog({
     <FocusModal open={open} onOpenChange={onOpenChange}>
       <FocusModalContent>
         <FocusModalHeader>
-          <FocusModalTitle>{pickup ? "Prepare for pickup" : "Create shipment"}</FocusModalTitle>
+          <FocusModalTitle>{pickup ? m.prepare_for_pickup() : m.create_shipment()}</FocusModalTitle>
         </FocusModalHeader>
         <FocusModalBody>
           <div className="flex flex-col gap-3">
@@ -89,11 +90,11 @@ export function CreateShipmentDialog({
                 <div className="flex-1">
                   <Text size="small">{line.name}</Text>
                   <Text size="small" className="text-muted-foreground">
-                    {line.quantity} {pickup ? "to prepare" : "to ship"}
+                    {line.quantity} {pickup ? m.to_prepare() : m.to_ship()}
                   </Text>
                 </div>
                 <div className="flex w-24 flex-col gap-1">
-                  <Label htmlFor={`qty-${line.id}`}>Qty</Label>
+                  <Label htmlFor={`qty-${line.id}`}>{m.qty()}</Label>
                   <Input
                     id={`qty-${line.id}`}
                     type="number"
@@ -111,7 +112,7 @@ export function CreateShipmentDialog({
             {pickup ? null : (
               <>
                 <div className="flex flex-col gap-1">
-                  <Label htmlFor="carrier">Carrier</Label>
+                  <Label htmlFor="carrier">{m.carrier()}</Label>
                   <Input
                     id="carrier"
                     maxLength={120}
@@ -122,7 +123,7 @@ export function CreateShipmentDialog({
                   <CarrierNames id="carrier-names" />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <Label htmlFor="tracking">Tracking number</Label>
+                  <Label htmlFor="tracking">{m.tracking_number()}</Label>
                   <Input
                     id="tracking"
                     maxLength={120}
@@ -131,7 +132,7 @@ export function CreateShipmentDialog({
                   />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <Label htmlFor="tracking-url">Tracking link</Label>
+                  <Label htmlFor="tracking-url">{m.tracking_link()}</Label>
                   <Input
                     id="tracking-url"
                     type="url"
@@ -141,15 +142,14 @@ export function CreateShipmentDialog({
                     onChange={(e) => setPage(e.target.value)}
                   />
                   <Hint id="tracking-url-hint">
-                    Optional. The carriers in the list have their link ready. For any other, paste
-                    the page of this parcel once; its later parcels get their own link.
+                    {m.optional_the_carriers_in_the_list_have_their()}
                   </Hint>
                 </div>
               </>
             )}
             {touched && selectedUnits === 0 ? (
               <Hint variant="error" role="alert">
-                Select at least one line.
+                {m.select_at_least_one_line()}
               </Hint>
             ) : null}
           </div>
@@ -157,7 +157,7 @@ export function CreateShipmentDialog({
         <FocusModalFooter>
           <FocusModalClose asChild>
             <Button type="button" variant="secondary" disabled={create.isPending}>
-              Cancel
+              {m.cancel()}
             </Button>
           </FocusModalClose>
           <Button
@@ -166,7 +166,7 @@ export function CreateShipmentDialog({
             disabled={selectedUnits === 0}
             onClick={() => create.mutate()}
           >
-            Create
+            {m.create()}
           </Button>
         </FocusModalFooter>
       </FocusModalContent>

@@ -1,6 +1,8 @@
+import { m } from "../paraglide/messages.js"
+
 let lastFrame: HTMLIFrameElement | undefined
 
-const FRAME_CLASS = "fixed bottom-0 right-0 h-0 w-0 border-0"
+const FRAME_CLASS = "fixed bottom-0 end-0 h-0 w-0 border-0"
 
 /**
  * Prints a standalone HTML document through a hidden sandboxed iframe. The frame allows same-origin

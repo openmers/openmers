@@ -4,6 +4,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { sameChannels } from "../channels/channelIds"
 import { PageContainer } from "../shell/PageContainer"
 import { usePageTitle } from "../shell/usePageTitle"
@@ -59,7 +60,7 @@ function EditForm({ method }: { method: ShippingMethodDetail }) {
     },
     onSuccess: () => {
       setBase((current) => ({ ...current, channelIds: values.channelIds }))
-      toast.success("Shipping method saved")
+      toast.success(m.shipping_method_saved())
       void queryClient.invalidateQueries({
         queryKey: rpc.admin.shippingMethods.get.key({ input: { publicId: method.publicId } }),
       })
@@ -87,9 +88,7 @@ function EditForm({ method }: { method: ShippingMethodDetail }) {
         ) : null}
       </Container>
       {loadFailed ? (
-        <Alert variant="warning">
-          Could not load zones, tax categories or pickup locations; enter the values by hand.
-        </Alert>
+        <Alert variant="warning">{m.could_not_load_zones_tax_categories_or_pickup()}</Alert>
       ) : null}
       <ShippingMethodForm
         mode="edit"

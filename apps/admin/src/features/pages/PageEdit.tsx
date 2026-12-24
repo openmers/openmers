@@ -5,6 +5,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { filledTranslations, mainTranslation, useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { sameChannels } from "../channels/channelIds"
 import { RecordFieldsCard } from "../customFields/RecordFieldsCard"
 import { usePageTitle } from "../shell/usePageTitle"
@@ -57,7 +58,7 @@ function EditForm({ page }: { page: PageDetail }) {
       return result
     },
     onSuccess: (result) => {
-      toast.success("Page saved")
+      toast.success(m.page_saved())
       setBase((current) => ({
         ...current,
         version: result.version,

@@ -22,6 +22,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { CustomerGroupMembers } from "./CustomerGroupMembers"
 import { CustomerManualGroupEdit } from "./CustomerManualGroupEdit"
 
@@ -53,7 +54,7 @@ export function CustomerManualGroups() {
   const create = useMutation({
     mutationFn: () => rpc.admin.customers.groups.create({ name, affectsCommerce }),
     onSuccess: () => {
-      toast.success("Group created")
+      toast.success(m.group_created())
       setName("")
       setAffectsCommerce(false)
       invalidate()
@@ -63,7 +64,7 @@ export function CustomerManualGroups() {
   const remove = useMutation({
     mutationFn: (group: Group) => rpc.admin.customers.groups.delete({ id: group.id }),
     onSuccess: () => {
-      toast.success("Group deleted")
+      toast.success(m.group_deleted())
       setRemoving(null)
       invalidate()
     },
@@ -72,15 +73,15 @@ export function CustomerManualGroups() {
 
   return (
     <>
-      <Text weight="plus">Manual groups</Text>
+      <Text weight="plus">{m.manual_groups()}</Text>
       {canWrite ? (
         <div className="flex flex-wrap items-end gap-3 squircle rounded-(--radius-card) bg-card p-4 shadow-(--elevation-card)">
           <div className="flex min-w-60 flex-1 flex-col gap-1">
-            <Label htmlFor="group-name">New group</Label>
+            <Label htmlFor="group-name">{m.new_group()}</Label>
             <Input
               id="group-name"
               maxLength={100}
-              placeholder="e.g. Wholesale VIP"
+              placeholder={m.e_g_wholesale_vip()}
               value={name}
               onChange={(event) => setName(event.target.value)}
             />
@@ -91,7 +92,7 @@ export function CustomerManualGroups() {
               checked={affectsCommerce}
               onCheckedChange={setAffectsCommerce}
             />
-            <Label htmlFor="group-commerce">Affects commerce</Label>
+            <Label htmlFor="group-commerce">{m.affects_commerce()}</Label>
           </div>
           <Button
             type="button"
@@ -99,7 +100,7 @@ export function CustomerManualGroups() {
             isLoading={create.isPending}
             onClick={() => create.mutate()}
           >
-            Create group
+            {m.create_group()}
           </Button>
         </div>
       ) : null}
@@ -109,7 +110,7 @@ export function CustomerManualGroups() {
         <Skeleton className="h-32 w-full" />
       ) : query.data.items.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
-          No manual groups yet.
+          {m.no_manual_groups_yet()}
         </Text>
       ) : (
         <ul className="flex flex-col gap-2">
@@ -121,12 +122,14 @@ export function CustomerManualGroups() {
               <div className="flex min-w-48 flex-1 flex-col">
                 <div className="flex items-center gap-2">
                   <Text weight="plus">{group.name}</Text>
-                  {group.affectsCommerce ? <Badge>Commerce</Badge> : null}
-                  {group.taxExempt ? <Badge>Tax exempt</Badge> : null}
+                  {group.affectsCommerce ? <Badge>{m.commerce()}</Badge> : null}
+                  {group.taxExempt ? <Badge>{m.tax_exempt()}</Badge> : null}
                 </div>
                 <Text size="small" className="text-muted-foreground">
-                  {group.description ? `${group.description} · ` : ""}
-                  {group.memberCount} customer{group.memberCount === 1 ? "" : "s"} in this view
+                  {m.customers_in_this_view({
+                    count: group.memberCount,
+                    detail: group.description ? `${group.description} · ` : "",
+                  })}
                 </Text>
               </div>
               <Button
@@ -135,7 +138,7 @@ export function CustomerManualGroups() {
                 variant="secondary"
                 onClick={() => setMembers(group)}
               >
-                Members
+                {m.members()}
               </Button>
               {canWrite ? (
                 <>
@@ -145,7 +148,7 @@ export function CustomerManualGroups() {
                     variant="secondary"
                     onClick={() => setEditing(group)}
                   >
-                    Edit
+                    {m.edit()}
                   </Button>
                   <Button
                     type="button"
@@ -153,7 +156,7 @@ export function CustomerManualGroups() {
                     variant="danger"
                     onClick={() => setRemoving(group)}
                   >
-                    Delete
+                    {m.delete()}
                   </Button>
                 </>
               ) : null}
@@ -176,19 +179,18 @@ export function CustomerManualGroups() {
       >
         <PromptContent>
           <PromptHeader>
-            <PromptTitle>Delete group</PromptTitle>
+            <PromptTitle>{m.delete_group()}</PromptTitle>
             <PromptDescription>
-              Delete {removing?.name}? Promotions, price lists or tax rates that use it block the
-              deletion.
+              {m.delete_promotions_price_lists_or_tax_rates_that({ name: removing?.name ?? "" })}
             </PromptDescription>
           </PromptHeader>
           <PromptFooter>
-            <PromptCancel disabled={remove.isPending}>Cancel</PromptCancel>
+            <PromptCancel disabled={remove.isPending}>{m.cancel()}</PromptCancel>
             <PromptAction
               disabled={remove.isPending}
               onClick={() => removing && remove.mutate(removing)}
             >
-              Delete
+              {m.delete()}
             </PromptAction>
           </PromptFooter>
         </PromptContent>

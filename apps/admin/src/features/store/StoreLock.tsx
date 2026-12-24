@@ -16,6 +16,7 @@ import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 
 type Lock = { closed: boolean; message: string; hasPassword: boolean }
 
@@ -38,7 +39,7 @@ function LockForm({ saved }: { saved: Lock }) {
     mutationFn: () =>
       rpc.admin.store.lock.update({ closed, message, ...(password === null ? {} : { password }) }),
     onSuccess: (next) => {
-      toast.success(next.closed ? "The store is closed to visitors" : "The store is open")
+      toast.success(next.closed ? m.the_store_is_closed_to_visitors() : m.the_store_is_open())
       setPassword(null)
       queryClient.setQueryData(rpc.admin.store.lock.get.queryOptions().queryKey, next)
     },
@@ -54,43 +55,37 @@ function LockForm({ saved }: { saved: Lock }) {
     <Container>
       <form onSubmit={submit}>
         <fieldset disabled={!canSave || save.isPending} className="flex max-w-lg flex-col gap-4">
-          <Heading level="h2">Close the store</Heading>
+          <Heading level="h2">{m.close_the_store()}</Heading>
           <div className="flex items-center gap-2">
             <Switch id="store-closed" checked={closed} onCheckedChange={setClosed} />
-            <Label htmlFor="store-closed">Closed to visitors</Label>
+            <Label htmlFor="store-closed">{m.closed_to_visitors()}</Label>
           </div>
-          <Hint>
-            For the time before you open, or while you work on the shop. Order pages your customers
-            already have a link to keep working.
-          </Hint>
+          <Hint>{m.for_the_time_before_you_open_or_while()}</Hint>
           {closed ? (
             <>
               <div className="flex flex-col gap-1">
-                <Label htmlFor="store-closed-message">Message (optional)</Label>
+                <Label htmlFor="store-closed-message">{m.message_optional()}</Label>
                 <Textarea
                   id="store-closed-message"
                   rows={3}
                   maxLength={500}
-                  placeholder="We open on Monday."
+                  placeholder={m.we_open_on_monday()}
                   value={message}
                   onChange={(event) => setMessage(event.target.value)}
                 />
               </div>
               <div className="flex flex-col gap-1">
-                <Label htmlFor="store-closed-password">Password for early visitors</Label>
+                <Label htmlFor="store-closed-password">{m.password_for_early_visitors()}</Label>
                 <Input
                   id="store-closed-password"
                   autoComplete="off"
                   minLength={4}
                   maxLength={100}
-                  placeholder={saved.hasPassword ? "Saved. Type to change it." : "None"}
+                  placeholder={saved.hasPassword ? m.saved_type_to_change_it() : m.none()}
                   value={password ?? ""}
                   onChange={(event) => setPassword(event.target.value || null)}
                 />
-                <Hint>
-                  Whoever knows it sees the shop for 30 days. Without one nobody gets in. A new
-                  password shuts everybody out again.
-                </Hint>
+                <Hint>{m.whoever_knows_it_sees_the_shop_for_30()}</Hint>
                 {saved.hasPassword ? (
                   <Button
                     type="button"
@@ -100,7 +95,7 @@ function LockForm({ saved }: { saved: Lock }) {
                     disabled={password === ""}
                     onClick={() => setPassword("")}
                   >
-                    {password === "" ? "Removed when you save" : "Remove the password"}
+                    {password === "" ? m.removed_when_you_save() : m.remove_the_password()}
                   </Button>
                 ) : null}
               </div>
@@ -108,7 +103,7 @@ function LockForm({ saved }: { saved: Lock }) {
           ) : null}
           {canSave ? (
             <Button type="submit" size="small" className="self-end" isLoading={save.isPending}>
-              Save
+              {m.save()}
             </Button>
           ) : null}
         </fieldset>

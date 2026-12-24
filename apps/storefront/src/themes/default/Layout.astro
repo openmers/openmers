@@ -169,7 +169,7 @@ const others = languages
                   lang={market.lang}
                   class="txt-compact-small uppercase text-muted-foreground hover:text-foreground aria-[current=true]:text-foreground aria-[current=true]:underline"
                 >
-                  {market.name} ({market.currency})
+                  {Astro.locals.own(market.name)} ({market.currency})
                 </a>
               ))}
             </nav>

@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate, formatMoney } from "../../lib/format"
+import { m } from "../../paraglide/messages.js"
 
 type MethodMismatch = {
   reservation: string
@@ -18,12 +19,20 @@ type MethodMismatch = {
   at: number
 }
 
+const EVENTS = {
+  capture: m.event_capture(),
+  release: m.event_release(),
+  pending: m.event_pending(),
+}
+
 function cause(item: MethodMismatch): string {
-  if (item.reason === "store_credit") return "store credit no longer covers the checkout"
+  if (item.reason === "store_credit") return m.store_credit_no_longer_covers_the_checkout()
   if (item.reason === "amount" && item.expectedAmount !== null && item.expectedCurrency) {
-    return `wrong amount, checkout expected ${formatMoney(item.expectedAmount, item.expectedCurrency)}`
+    return m.wrong_amount_checkout_expected({
+      expectedAmount: formatMoney(item.expectedAmount, item.expectedCurrency),
+    })
   }
-  return `checkout used ${item.reservationMethod}`
+  return m.checkout_used({ reservationMethod: item.reservationMethod })
 }
 
 /**
@@ -35,22 +44,25 @@ export function MethodMismatchAlert({ items }: { items: readonly MethodMismatch[
   return (
     <Alert variant="warning">
       <Text size="small" weight="plus">
-        Payment events that did not match their checkout were refused
+        {m.payment_events_that_did_not_match_their_checkout()}
       </Text>
-      <Text size="small">
-        Nothing was settled or released by them. A refused capture may still be money taken by that
-        provider: refund or reconcile it there.
-      </Text>
+      <Text size="small">{m.nothing_was_settled_or_released_by_them_a()}</Text>
       <ul className="mt-2 flex flex-col gap-1">
         {items.map((item) => (
           <li key={`${item.reservation}:${item.method}:${item.event}:${item.reference ?? ""}`}>
             <Text size="small">
-              {item.event} from {item.method} ({cause(item)})
-              {item.amount !== null && item.currency
-                ? ` · ${formatMoney(item.amount, item.currency)}`
-                : ""}
-              {item.reference ? ` · ref ${item.reference}` : ""} · {item.reservation} ·{" "}
-              {formatDate(item.at)}
+              {m.from_2({
+                event: EVENTS[item.event],
+                method: item.method,
+                item: cause(item),
+                detail:
+                  item.amount !== null && item.currency
+                    ? ` · ${formatMoney(item.amount, item.currency)}`
+                    : "",
+                detail2: item.reference ? m.ref({ reference: item.reference }) : "",
+                reservation: item.reservation,
+                at: formatDate(item.at),
+              })}
             </Text>
           </li>
         ))}
@@ -65,7 +77,7 @@ export function MethodMismatchesCard() {
   if (query.error) {
     return (
       <Alert variant="error">
-        Refused payment events could not be loaded: {toApiError(query.error).message}
+        {m.refused_payment_events_could_not_be_loaded({ message: toApiError(query.error).message })}
       </Alert>
     )
   }

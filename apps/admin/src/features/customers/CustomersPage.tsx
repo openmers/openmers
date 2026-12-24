@@ -25,6 +25,7 @@ import { statusLabel } from "../../lib/statusLabel"
 import { useCursorPages } from "../../lib/useCursorPages"
 import { useListColumns } from "../../lib/useListColumns"
 import { useRowLink } from "../../lib/useRowLink"
+import { m } from "../../paraglide/messages.js"
 import { type BulkTagAction, CustomerBulkTagDialog } from "./CustomerBulkTagDialog"
 import { CustomerCreateDialog } from "./CustomerCreateDialog"
 import { CustomerFilters, type CustomerState } from "./CustomerFilters"
@@ -47,22 +48,22 @@ const column = createDataTableColumnHelper<Row>()
 const command = createDataTableCommandHelper().command
 const columns = [
   column.select(),
-  column.accessor("email", { header: "Customer" }),
+  column.accessor("email", { header: m.customer() }),
   column.accessor("firstName", {
-    header: "Name",
+    header: m.name(),
     cell: ({ row }) =>
       [row.original.firstName, row.original.lastName].filter(Boolean).join(" ") || "-",
   }),
   column.accessor("phone", {
-    header: "Phone",
+    header: m.phone(),
     cell: ({ row }) => row.original.phone ?? "-",
   }),
   column.accessor("state", {
-    header: "Status",
+    header: m.status(),
     cell: ({ row }) => statusLabel(row.original.state),
   }),
   column.accessor("createdAt", {
-    header: "Created",
+    header: m.created(),
     cell: ({ row }) => formatDate(row.original.createdAt),
   }),
 ]
@@ -102,8 +103,8 @@ export function CustomersPage() {
       : undefined,
     commands: canWrite
       ? [
-          command({ label: "Add tag", shortcut: "t", action: () => setBulkAction("add") }),
-          command({ label: "Remove tag", shortcut: "u", action: () => setBulkAction("remove") }),
+          command({ label: m.add_tag(), shortcut: "t", action: () => setBulkAction("add") }),
+          command({ label: m.remove_tag(), shortcut: "u", action: () => setBulkAction("remove") }),
         ]
       : undefined,
     columnVisibility: listColumns.columnVisibility,
@@ -113,12 +114,12 @@ export function CustomersPage() {
   return (
     <DataTable instance={instance}>
       <DataTableToolbar className="flex-wrap gap-2">
-        <Heading level="h2">Customers</Heading>
+        <Heading level="h2">{m.customers()}</Heading>
         <Link
           to="/customers/groups"
           className={buttonVariants({ variant: "secondary", size: "small" })}
         >
-          Groups
+          {m.groups()}
         </Link>
         {canWrite ? <CustomerImportButton /> : null}
         {canWrite ? <CustomerCreateDialog /> : null}
@@ -151,9 +152,9 @@ export function CustomersPage() {
           type="search"
           size="small"
           value={q}
-          placeholder="Search email, name or phone"
-          aria-label="Search customers"
-          className="ml-auto w-64"
+          placeholder={m.search_email_name_or_phone()}
+          aria-label={m.search_customers()}
+          className="ms-auto w-64"
           onChange={(event) => {
             setQ(event.currentTarget.value)
             refilter()
@@ -167,12 +168,12 @@ export function CustomersPage() {
       ) : (
         <DataTableTable
           emptyState={{
-            empty: { heading: "No customers", description: "Customers appear here." },
+            empty: { heading: m.no_customers(), description: m.customers_appear_here() },
           }}
         />
       )}
       <DataTablePagination />
-      <DataTableCommandBar selectedLabel={(count) => `${count} selected`} />
+      <DataTableCommandBar selectedLabel={(count) => m.selected({ count })} />
       <CustomerBulkTagDialog
         action={bulkAction}
         customerIds={Object.keys(selection)}

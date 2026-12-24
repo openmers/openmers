@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { m } from "../paraglide/messages.js"
 
 export type ListScreen = "products" | "orders" | "customers" | "stock"
 

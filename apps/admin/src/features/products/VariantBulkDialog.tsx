@@ -14,6 +14,8 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
+import { serverLabel } from "../../lib/serverText"
+import { m } from "../../paraglide/messages.js"
 import { usePriceStockColumns } from "./priceStock"
 import { VariantBulkFields } from "./VariantBulkFields"
 import { type BulkValues, bulkPatch, bulkPrice, emptyBulk } from "./variantBulk"
@@ -55,13 +57,16 @@ export function VariantBulkDialog({
         const first = failed[0]
         if (first && !first.ok) {
           throw new Error(
-            `${failed.length} variants were not changed: ${"message" in first ? first.message : first.code}`,
+            m.variants_were_not_changed({
+              count: failed.length,
+              message: serverLabel(("message" in first && first.message) || first.code),
+            }),
           )
         }
       }
     },
     onSuccess: () => {
-      toast.success(`${variants.length} variants saved`)
+      toast.success(m.variants_saved({ count: variants.length }))
       setOpen(false)
       onDone()
     },
@@ -89,16 +94,16 @@ export function VariantBulkDialog({
           setOpen(true)
         }}
       >
-        Edit {variants.length} selected
+        {m.edit_selected({ count: variants.length })}
       </Button>
       <FocusModal open={open} onOpenChange={setOpen}>
         <FocusModalContent>
           <form onSubmit={submit}>
             <FocusModalHeader>
-              <FocusModalTitle>Edit {variants.length} variants</FocusModalTitle>
+              <FocusModalTitle>{m.edit_variants({ count: variants.length })}</FocusModalTitle>
             </FocusModalHeader>
             <FocusModalBody className="flex flex-col gap-3">
-              <FocusModalDescription>Empty fields stay as they are.</FocusModalDescription>
+              <FocusModalDescription>{m.empty_fields_stay_as_they_are()}</FocusModalDescription>
               {save.error ? (
                 <Alert variant="error">
                   {save.error.constructor === Error
@@ -116,11 +121,11 @@ export function VariantBulkDialog({
             <FocusModalFooter>
               <FocusModalClose asChild>
                 <Button type="button" variant="secondary" disabled={save.isPending}>
-                  Cancel
+                  {m.cancel()}
                 </Button>
               </FocusModalClose>
               <Button type="submit" isLoading={save.isPending}>
-                Save
+                {m.save()}
               </Button>
             </FocusModalFooter>
           </form>
@@ -137,7 +142,7 @@ async function savePrices(
   variants: VariantDetail[],
 ) {
   const { amount, before } = bulkPrice(values, list.currency)
-  if (amount === null || before === null) throw new Error("Enter a valid price.")
+  if (amount === null || before === null) throw new Error(m.enter_a_valid_price())
   if (amount === undefined && before === undefined) return
   for (let at = 0; at < variants.length; at += 100) {
     const ids = variants.slice(at, at + 100).map((variant) => variant.publicId)
@@ -154,6 +159,6 @@ async function savePrices(
     if (items.length === 0) continue
     const results = await rpc.admin.prices.set({ priceListPublicId: list.publicId, items })
     const failed = results.find((result) => !result.ok)
-    if (failed && !failed.ok) throw new Error(failed.message ?? failed.code)
+    if (failed && !failed.ok) throw new Error(serverLabel(failed.message ?? failed.code))
   }
 }

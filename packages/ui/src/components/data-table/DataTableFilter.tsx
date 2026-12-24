@@ -1,5 +1,6 @@
 import { X } from "lucide-react"
 import { type ReactNode, useState } from "react"
+import { m } from "../../paraglide/messages.js"
 import { cn } from "../../utils/cn"
 import { Popover, PopoverContent, PopoverTrigger } from "../popover/Popover"
 import { useDataTableContext } from "./context"
@@ -161,14 +162,14 @@ export function DataTableFilterItem({
     <Popover open={open} onOpenChange={handleOpenChange}>
       <div className="flex shrink-0 items-stretch squircle overflow-hidden rounded-(--radius-badge) bg-neutral text-xs/4 font-medium">
         <div
-          className={cn("flex items-center px-2 py-1 text-muted-foreground", { "pr-0": hasValue })}
+          className={cn("flex items-center px-2 py-1 text-muted-foreground", { "pe-0": hasValue })}
         >
           {label}
         </div>
         {hasValue ? (
           <>
             {(meta.type === "select" || meta.type === "multiselect" || meta.type === "radio") && (
-              <div className="flex items-center px-1 py-1 text-muted-foreground">is</div>
+              <div className="flex items-center px-1 py-1 text-muted-foreground">{m.is()}</div>
             )}
             <PopoverTrigger
               className={cn("flex flex-1 items-center px-1 py-1", TRIGGER_BASE, {
@@ -180,7 +181,7 @@ export function DataTableFilterItem({
             </PopoverTrigger>
             <button
               type="button"
-              aria-label={`Remove ${label} filter`}
+              aria-label={m.remove_filter({ label })}
               className={cn(
                 "flex size-6 items-center justify-center text-muted-foreground",
                 TRIGGER_BASE,
@@ -192,7 +193,7 @@ export function DataTableFilterItem({
           </>
         ) : (
           <PopoverTrigger
-            aria-label={`Set ${label} filter`}
+            aria-label={m.set_filter({ label })}
             className={cn(
               "flex min-w-[80px] flex-1 items-center justify-center px-2 py-1 text-muted-foreground",
               TRIGGER_BASE,

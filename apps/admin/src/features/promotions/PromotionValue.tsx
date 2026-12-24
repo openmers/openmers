@@ -1,6 +1,7 @@
 import { Container, Heading, Hint } from "@openmers/ui"
 import { ChoiceField } from "../../components/ChoiceField"
 import { RecordListField } from "../../components/RecordListField"
+import { m } from "../../paraglide/messages.js"
 import { BuyXGetYFields } from "./BuyXGetYFields"
 import { chooseRule, FILTERS, type PromotionKind } from "./promotionKinds"
 import type { PromotionFormValues } from "./promotionsForm"
@@ -8,8 +9,8 @@ import { ACTION_DEFS, findDef, type RuleForm } from "./promotionsRules"
 import { RuleFields } from "./RuleFields"
 
 const VALUE = [
-  { value: "linePercent", label: "Percentage" },
-  { value: "amount", label: "Fixed amount" },
+  { value: "linePercent", label: m.percentage() },
+  { value: "amount", label: m.fixed_amount() },
 ]
 
 /** What the promotion saves, asked the way its kind needs it. */
@@ -55,25 +56,25 @@ export function PromotionValue({
 
   return (
     <Container className="flex flex-col gap-4">
-      <Heading level="h2">{kind === "buyXGetY" ? "Buy X get Y" : "Discount value"}</Heading>
+      <Heading level="h2">{kind === "buyXGetY" ? m.buy_x_get_y() : m.discount_value()}</Heading>
       {kind === "buyXGetY" ? <BuyXGetYFields {...shared} /> : null}
       {kind === "products" || kind === "order" ? (
         <>
           <ChoiceField
             id="value-type"
-            label="Type"
+            label={m.type()}
             value={rule.code === "linePercent" ? "linePercent" : "amount"}
             options={VALUE}
             disabled={disabled}
             onChange={chooseValue}
           />
           <RuleFields {...shared} only={[rule.code === "linePercent" ? "bp" : "amount"]} />
-          {rule.code === "lineAmount" ? <Hint>Taken off each unit.</Hint> : null}
+          {rule.code === "lineAmount" ? <Hint>{m.taken_off_each_unit()}</Hint> : null}
         </>
       ) : null}
       {kind === "products" ? (
         <section className="flex flex-col gap-3">
-          <Heading level="h3">Applies to</Heading>
+          <Heading level="h3">{m.applies_to()}</Heading>
           <RuleFields {...shared} only={FILTERS} />
         </section>
       ) : null}
@@ -83,13 +84,13 @@ export function PromotionValue({
           <div className="flex flex-col gap-1">
             <RecordListField
               id="ships-to"
-              label="Countries"
+              label={m.countries()}
               type="country"
               value={typeof shipsTo?.args.countries === "string" ? shipsTo.args.countries : ""}
               disabled={disabled}
               onChange={chooseCountries}
             />
-            {shipsTo ? null : <Hint>No choice means every country.</Hint>}
+            {shipsTo ? null : <Hint>{m.no_choice_means_every_country()}</Hint>}
           </div>
         </>
       ) : null}

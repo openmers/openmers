@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { NOTIFICATION_LABELS } from "./notificationTypes"
 
 /** Messages to the buyer's phone; the texts are fixed, each can be turned off. */
@@ -25,17 +26,13 @@ export function SmsMessages() {
 
   return (
     <div className="flex max-w-2xl flex-col gap-3">
-      <Heading level="h3">SMS to the buyer</Heading>
+      <Heading level="h3">{m.sms_to_the_buyer()}</Heading>
       {query.data.smsConfigured ? (
         <Text size="small" className="text-muted-foreground">
-          Goes to the phone number of the delivery address. Your SMS provider charges for each
-          message.
+          {m.goes_to_the_phone_number_of_the_delivery()}
         </Text>
       ) : (
-        <Alert variant="info">
-          SMS is not set up, so none is sent. It needs a NetGSM account: set OPENMERS_NETGSM_API_KEY
-          and OPENMERS_SMS_FROM on the server.
-        </Alert>
+        <Alert variant="info">{m.sms_is_not_set_up_so_none_is()}</Alert>
       )}
       {query.data.sms.map(({ type, enabled, sample }) => (
         <div key={type} className="flex items-center gap-3 rounded-lg border bg-card p-4">
@@ -53,14 +50,14 @@ export function SmsMessages() {
               </Text>
             ))}
           </div>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ms-auto flex items-center gap-2">
             <Switch
-              aria-label={`Send SMS: ${NOTIFICATION_LABELS[type]}`}
+              aria-label={m.send_sms({ label: NOTIFICATION_LABELS[type] })}
               checked={enabled}
               disabled={!can("settings:write") || update.isPending}
               onCheckedChange={(checked) => update.mutate({ type, enabled: checked })}
             />
-            <Text size="small">{enabled ? "Enabled" : "Disabled"}</Text>
+            <Text size="small">{enabled ? m.enabled() : m.disabled()}</Text>
           </div>
         </div>
       ))}

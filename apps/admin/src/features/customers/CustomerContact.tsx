@@ -4,6 +4,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { CustomerAddresses } from "./CustomerAddresses"
 import { CustomerEditDialog } from "./CustomerEditDialog"
 import { CustomerMarketing } from "./CustomerMarketing"
@@ -37,20 +38,20 @@ export function CustomerContact({ id, readOnly }: { id: string; readOnly: boolea
     <>
       <Container className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-2">
-          <Heading level="h3">Contact</Heading>
+          <Heading level="h3">{m.contact()}</Heading>
           {canWrite ? (
             <Button size="small" variant="secondary" onClick={() => setEditing(true)}>
-              Edit
+              {m.edit()}
             </Button>
           ) : null}
         </div>
         <Text size="small">
-          {[contact.firstName, contact.lastName].filter(Boolean).join(" ") || "No name"}
+          {[contact.firstName, contact.lastName].filter(Boolean).join(" ") || m.no_name()}
         </Text>
         <Text size="small" className="break-all">
           {contact.email}
         </Text>
-        <Text size="small">{contact.phone ?? "No phone"}</Text>
+        <Text size="small">{contact.phone ?? m.no_phone()}</Text>
         <CustomerMarketing
           id={id}
           marketing={contact.marketing}

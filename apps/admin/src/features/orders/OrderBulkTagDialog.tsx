@@ -14,18 +14,19 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 export type OrderBulkTagAction = "add" | "remove"
 
 type Counts = { changed: number; unchanged: number; missing: number; skipped: number }
 
-const plural = (n: number) => `${n} order${n === 1 ? "" : "s"}`
+const plural = (n: number) => m.orders_2({ count: n })
 
 function summary(action: OrderBulkTagAction, counts: Counts): string {
-  const parts = [`${action === "add" ? "Tagged" : "Untagged"} ${plural(counts.changed)}`]
-  if (counts.unchanged > 0) parts.push(`${counts.unchanged} unchanged`)
-  if (counts.skipped > 0) parts.push(`${counts.skipped} skipped`)
-  if (counts.missing > 0) parts.push(`${counts.missing} not found`)
+  const parts = [`${action === "add" ? m.tagged() : m.untagged()} ${plural(counts.changed)}`]
+  if (counts.unchanged > 0) parts.push(m.unchanged({ unchanged: counts.unchanged }))
+  if (counts.skipped > 0) parts.push(m.skipped_3({ skipped: counts.skipped }))
+  if (counts.missing > 0) parts.push(m.not_found({ missing: counts.missing }))
   return parts.join(", ")
 }
 
@@ -65,27 +66,28 @@ export function OrderBulkTagDialog({
     >
       <PromptContent>
         <PromptHeader>
-          <PromptTitle>{action === "remove" ? "Remove tag" : "Add tag"}</PromptTitle>
+          <PromptTitle>{action === "remove" ? m.remove_tag() : m.add_tag()}</PromptTitle>
           <PromptDescription>
-            {action === "remove" ? "Remove a tag from" : "Add a tag to"} {plural(orderIds.length)}.
+            {action === "remove" ? m.remove_a_tag_from() : m.add_a_tag_to()}{" "}
+            {plural(orderIds.length)}.
           </PromptDescription>
         </PromptHeader>
         <div className="px-5 pb-4">
           <Input
-            aria-label="Order tag"
-            placeholder="e.g. urgent"
+            aria-label={m.order_tag()}
+            placeholder={m.e_g_urgent()}
             maxLength={64}
             value={tag}
             onChange={(event) => setTag(event.target.value)}
           />
         </div>
         <PromptFooter>
-          <PromptCancel>Cancel</PromptCancel>
+          <PromptCancel>{m.cancel()}</PromptCancel>
           <PromptAction
             disabled={tag.trim().length === 0 || bulk.isPending}
             onClick={() => action && bulk.mutate({ action, tag })}
           >
-            {action === "remove" ? "Remove tag" : "Add tag"}
+            {action === "remove" ? m.remove_tag() : m.add_tag()}
           </PromptAction>
         </PromptFooter>
       </PromptContent>

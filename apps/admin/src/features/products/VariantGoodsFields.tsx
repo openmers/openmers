@@ -12,6 +12,7 @@ import {
 import { RecordListField } from "../../components/RecordListField"
 import { MoneyField } from "../../components/ScaledInput"
 import { useChannelCurrency } from "../../lib/useChannelCurrency"
+import { m } from "../../paraglide/messages.js"
 import type { VariantErrors, VariantFormValues } from "./variantFormState"
 
 const UNIT_NAMES: Partial<Record<MeasureUnit, string>> = { m2: "m²", item: "items" }
@@ -66,7 +67,7 @@ export function VariantGoodsFields({
       <div className="flex flex-col gap-1">
         <MoneyField
           id="variant-cost"
-          label="Cost per item"
+          label={m.cost_per_item()}
           currency={foreign ? values.costCurrency : channelCurrency}
           value={values.cost}
           disabled={foreign}
@@ -74,12 +75,14 @@ export function VariantGoodsFields({
         />
         {error(errors.cost) ?? (
           <Hint>
-            {foreign ? "Entered in another channel; change it there." : "Shoppers do not see this."}
+            {foreign
+              ? m.entered_in_another_channel_change_it_there()
+              : m.shoppers_do_not_see_this()}
           </Hint>
         )}
       </div>
       <div className="flex flex-col gap-1">
-        <Label htmlFor="variant-hs">Customs (HS) code</Label>
+        <Label htmlFor="variant-hs">{m.customs_hs_code()}</Label>
         <Input
           id="variant-hs"
           maxLength={20}
@@ -90,7 +93,7 @@ export function VariantGoodsFields({
       </div>
       <RecordListField
         id="variant-origin"
-        label="Country of origin"
+        label={m.country_of_origin()}
         type="country"
         single
         value={values.originCountry}
@@ -98,7 +101,7 @@ export function VariantGoodsFields({
         onChange={(originCountry) => change({ originCountry })}
       />
       <fieldset className="col-span-2 flex flex-col gap-1">
-        <Label htmlFor="variant-measure">Unit price: one item contains</Label>
+        <Label htmlFor="variant-measure">{m.unit_price_one_item_contains()}</Label>
         <div className="flex flex-wrap items-center gap-2">
           <Input
             id="variant-measure"
@@ -108,7 +111,7 @@ export function VariantGoodsFields({
             onChange={(event) => setMeasure({ quantity: event.target.value })}
           />
           <UnitSelect
-            label="Unit of the contents"
+            label={m.unit_of_the_contents()}
             value={measure.unit}
             units={MEASURE_UNITS}
             onChange={(unit) =>
@@ -118,7 +121,7 @@ export function VariantGoodsFields({
               })
             }
           />
-          <Label htmlFor="variant-measure-per">priced per</Label>
+          <Label htmlFor="variant-measure-per">{m.priced_per()}</Label>
           <Input
             id="variant-measure-per"
             type="number"
@@ -128,17 +131,13 @@ export function VariantGoodsFields({
             onChange={(event) => setMeasure({ perQuantity: event.target.value })}
           />
           <UnitSelect
-            label="Unit of the price"
+            label={m.unit_of_the_price()}
             value={measure.perUnit}
             units={MEASURE_UNITS.filter((unit) => sameMeasure(unit, measure.unit))}
             onChange={(perUnit) => setMeasure({ perUnit })}
           />
         </div>
-        {error(errors.measure) ?? (
-          <Hint>
-            For goods sold by weight or volume, e.g. 750 ml priced per 1 l. Empty shows none.
-          </Hint>
-        )}
+        {error(errors.measure) ?? <Hint>{m.for_goods_sold_by_weight_or_volume_e()}</Hint>}
       </fieldset>
     </div>
   )

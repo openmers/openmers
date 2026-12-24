@@ -16,6 +16,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { EditOptionsDialog } from "./EditOptionsDialog"
 import type { ProductDetail } from "./productFormState"
 import { useVariantCells } from "./useVariantCells"
@@ -68,7 +69,7 @@ export function VariantsTable({
   return (
     <Container className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Heading level="h3">Variants</Heading>
+        <Heading level="h3">{m.variants()}</Heading>
         {canWrite ? (
           <div className="flex flex-wrap gap-2">
             {chosen.length > 0 ? (
@@ -101,13 +102,15 @@ export function VariantsTable({
         <TableHeader>
           <TableRow>
             {canWrite && many ? <TableHeaderCell /> : null}
-            <TableHeaderCell>Variant</TableHeaderCell>
+            <TableHeaderCell>{m.variant()}</TableHeaderCell>
             {lists.map((list) => (
-              <TableHeaderCell key={list.publicId}>Price ({list.currency})</TableHeaderCell>
+              <TableHeaderCell key={list.publicId}>
+                {m.price_2({ currency: list.currency })}
+              </TableHeaderCell>
             ))}
             {locations.map((location) => (
               <TableHeaderCell key={location.publicId}>
-                In stock{locations.length > 1 ? ` (${location.name})` : ""}
+                {m.in_stock_2({ detail: locations.length > 1 ? ` (${location.name})` : "" })}
               </TableHeaderCell>
             ))}
           </TableRow>
@@ -130,13 +133,13 @@ export function VariantsTable({
       </Table>
       {found.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
-          No variant matches the search.
+          {m.no_variant_matches_the_search()}
         </Text>
       ) : null}
       <div className="flex justify-end gap-2">
         {found.length > limit && limit < MAX_SHOWN ? (
           <Button type="button" variant="secondary" onClick={() => setLimit(limit + STEP)}>
-            Show more variants
+            {m.show_more_variants()}
           </Button>
         ) : null}
         {(cells.canPrice && lists.length > 0) || (cells.canStock && locations.length > 0) ? (
@@ -146,7 +149,7 @@ export function VariantsTable({
             disabled={!cells.dirty || !cells.loaded}
             onClick={() => save.mutate()}
           >
-            Save prices and stock
+            {m.save_prices_and_stock()}
           </Button>
         ) : null}
       </div>

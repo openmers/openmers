@@ -8,6 +8,7 @@ import {
   Textarea,
 } from "@openmers/ui"
 import { RichTextEditor } from "../../components/RichTextEditor"
+import { m } from "../../paraglide/messages.js"
 import { type FieldDefinition, UNITS } from "./fieldTypes"
 import { ReferenceInput } from "./ReferenceInput"
 
@@ -46,7 +47,7 @@ function Choice({
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value={NONE}>Not set</SelectItem>
+        <SelectItem value={NONE}>{m.not_set()}</SelectItem>
         {options.map((option) => (
           <SelectItem key={option.value} value={option.value}>
             {option.label}
@@ -98,7 +99,7 @@ export function FieldValueInput({
             onChange(measure.value === undefined ? null : { value: measure.value, unit: next })
           }
         >
-          <SelectTrigger aria-label={`${label} unit`} className="w-24">
+          <SelectTrigger aria-label={m.unit({ label })} className="w-24">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -118,8 +119,8 @@ export function FieldValueInput({
         id={id}
         value={typeof value === "boolean" ? String(value) : ""}
         options={[
-          { value: "true", label: "Yes" },
-          { value: "false", label: "No" },
+          { value: "true", label: m.yes() },
+          { value: "false", label: m.no() },
         ]}
         disabled={disabled}
         onChange={(next) => onChange(next === null ? null : next === "true")}
@@ -185,7 +186,7 @@ export function FieldValueInput({
       <div className="flex gap-2">
         <Input
           type="color"
-          aria-label={`${label} picker`}
+          aria-label={m.picker({ label })}
           className="w-14"
           value={/^#[0-9a-f]{6}$/i.test(text) ? text : ""}
           onChange={(event) => onChange(event.target.value)}

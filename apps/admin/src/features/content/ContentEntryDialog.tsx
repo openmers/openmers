@@ -18,6 +18,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import { CustomFieldsEditor } from "../customFields/CustomFieldsEditor"
 import type { FieldValues } from "../customFields/fieldTypes"
 import { DeleteContent } from "./DeleteContent"
@@ -53,7 +54,7 @@ function Form({ typeId, entry, canWrite, onClose }: Props) {
         : rpc.admin.contentEntries.create({ ...values, typeId })
     },
     onSuccess: () => {
-      toast.success(entry ? "Entry saved" : "Entry added")
+      toast.success(entry ? m.entry_saved() : m.entry_added())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.contentEntries.key() })
       void queryClient.invalidateQueries({ queryKey: rpc.admin.contentTypes.key() })
       onClose()
@@ -67,14 +68,14 @@ function Form({ typeId, entry, canWrite, onClose }: Props) {
     <FocusModalContent>
       <form onSubmit={submit}>
         <FocusModalHeader>
-          <FocusModalTitle>{entry ? entry.name : "New entry"}</FocusModalTitle>
+          <FocusModalTitle>{entry ? entry.name : m.new_entry()}</FocusModalTitle>
         </FocusModalHeader>
         <FocusModalBody className="flex flex-col gap-4">
           {save.error ? <Alert variant="error">{toApiError(save.error).message}</Alert> : null}
           <fieldset disabled={!canWrite} className="flex flex-col gap-4">
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-1">
-                <Label htmlFor="entry-name">Name</Label>
+                <Label htmlFor="entry-name">{m.name()}</Label>
                 <Input
                   id="entry-name"
                   value={name}
@@ -83,19 +84,19 @@ function Form({ typeId, entry, canWrite, onClose }: Props) {
                 />
               </div>
               <div className="flex flex-col gap-1">
-                <Label htmlFor="entry-handle">Handle</Label>
+                <Label htmlFor="entry-handle">{m.handle()}</Label>
                 <Input
                   id="entry-handle"
                   value={handle}
                   maxLength={80}
                   onChange={(event) => setHandle(event.target.value)}
                 />
-                <Hint>Made from the name when empty.</Hint>
+                <Hint>{m.made_from_the_name_when_empty()}</Hint>
               </div>
             </div>
             <div className="flex items-center gap-2">
               <Switch id="entry-active" checked={active} onCheckedChange={setActive} />
-              <Label htmlFor="entry-active">Active (shown where it is used)</Label>
+              <Label htmlFor="entry-active">{m.active_shown_where_it_is_used()}</Label>
             </div>
           </fieldset>
           <CustomFieldsEditor
@@ -109,19 +110,19 @@ function Form({ typeId, entry, canWrite, onClose }: Props) {
           {entry && canWrite ? (
             <DeleteContent
               name={entry.name}
-              note="Pages that show it stop showing it. This cannot be undone."
+              note={m.pages_that_show_it_stop_showing_it_this()}
               remove={() => rpc.admin.contentEntries.delete({ id: entry.id })}
               onDone={onClose}
             />
           ) : null}
           <FocusModalClose asChild>
             <Button type="button" variant="secondary" disabled={save.isPending}>
-              {canWrite ? "Cancel" : "Close"}
+              {canWrite ? m.cancel() : m.close()}
             </Button>
           </FocusModalClose>
           {canWrite ? (
             <Button type="submit" isLoading={save.isPending} disabled={name.trim() === ""}>
-              Save
+              {m.save()}
             </Button>
           ) : null}
         </FocusModalFooter>

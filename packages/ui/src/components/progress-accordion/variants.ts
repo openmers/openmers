@@ -11,6 +11,6 @@ export const progressAccordionIndicatorVariants = cva(
 )
 
 export const progressAccordionContentVariants = cva([
-  "overflow-hidden pr-4 pl-15 text-sm",
+  "overflow-hidden pe-4 ps-15 text-sm",
   "data-closed:animate-accordion-up data-open:animate-accordion-down",
 ])

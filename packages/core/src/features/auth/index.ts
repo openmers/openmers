@@ -17,6 +17,7 @@ export {
   withScope,
 } from "./accessPolicies"
 export * from "./admin"
+export { getAdminLanguage, setAdminLanguage } from "./adminLanguage"
 export {
   ADMIN_PASSWORD_RESET_EMAIL_EVENT,
   ADMIN_PASSWORD_RESET_TTL_MS,

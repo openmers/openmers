@@ -20,6 +20,7 @@ import { toApiError } from "../../lib/apiError"
 import { formatDate, formatMoney } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
 import { statusLabel } from "../../lib/statusLabel"
+import { m } from "../../paraglide/messages.js"
 import { RecordFieldsCard } from "../customFields/RecordFieldsCard"
 import { PageColumns } from "../shell/PageColumns"
 import { PageContainer } from "../shell/PageContainer"
@@ -52,21 +53,21 @@ export function OrderDetail({ id }: { id: string }) {
   const money = (minor: number) => formatMoney(minor, order.currency)
   // the first rows add up; tax and discount are already inside those amounts
   const totals: [string, number][] = [
-    ["Subtotal", order.totalGross - order.shippingTotal - order.tip],
-    ["Shipping", order.shippingTotal - order.paymentFee],
-    ...(order.paymentFee ? [["Payment fee", order.paymentFee] satisfies [string, number]] : []),
-    ...(order.tip ? [["Tip", order.tip] satisfies [string, number]] : []),
-    ["Total", order.totalGross],
-    ...(order.taxTotal ? [["Includes tax", order.taxTotal] satisfies [string, number]] : []),
+    [m.subtotal(), order.totalGross - order.shippingTotal - order.tip],
+    [m.shipping(), order.shippingTotal - order.paymentFee],
+    ...(order.paymentFee ? [[m.payment_fee(), order.paymentFee] satisfies [string, number]] : []),
+    ...(order.tip ? [[m.tip(), order.tip] satisfies [string, number]] : []),
+    [m.total(), order.totalGross],
+    ...(order.taxTotal ? [[m.includes_tax(), order.taxTotal] satisfies [string, number]] : []),
     ...(order.discountTotal
-      ? [["Discount already applied", order.discountTotal] satisfies [string, number]]
+      ? [[m.discount_already_applied(), order.discountTotal] satisfies [string, number]]
       : []),
   ]
 
   return (
     <PageContainer>
       <Container className="flex flex-wrap items-center gap-3">
-        <Heading level="h1">Order {order.number}</Heading>
+        <Heading level="h1">{m.order_2({ number: order.number })}</Heading>
         <Badge>{statusLabel(order.state)}</Badge>
         <PaymentBadge order={order} />
         <FulfillmentBadge status={order.fulfillmentStatus} />
@@ -75,7 +76,7 @@ export function OrderDetail({ id }: { id: string }) {
         </Text>
         {order.company ? (
           <Text size="small" className="text-muted-foreground">
-            Company:{" "}
+            {m.company_2()}{" "}
             <Link
               to="/companies/$companyId"
               params={{ companyId: order.company.id }}
@@ -87,8 +88,13 @@ export function OrderDetail({ id }: { id: string }) {
         ) : null}
         {order.paymentTermsDays != null ? (
           <Text size="small" className="text-muted-foreground">
-            Payment terms: Net {order.paymentTermsDays} days
-            {order.paymentDueAt != null ? ` · due ${formatDate(order.paymentDueAt)}` : null}
+            {m.payment_terms_net_days({
+              paymentTermsDays: order.paymentTermsDays,
+              detail:
+                order.paymentDueAt != null
+                  ? m.due({ paymentDueAt: formatDate(order.paymentDueAt) })
+                  : "",
+            })}
           </Text>
         ) : null}
         <OrderActions order={order} />
@@ -98,10 +104,7 @@ export function OrderDetail({ id }: { id: string }) {
         <HoldNotice orderId={order.id} reason={order.hold.reason} />
       ) : null}
       {order.stockException ? (
-        <Alert variant="warning">
-          Stock was not reserved for this order. Checkout could not hold inventory, so nothing is
-          being held; verify availability before completing or fulfilling it.
-        </Alert>
+        <Alert variant="warning">{m.stock_was_not_reserved_for_this_order_checkout()}</Alert>
       ) : null}
       <MethodMismatchAlert items={paymentWarnings} />
       <PageColumns
@@ -111,10 +114,10 @@ export function OrderDetail({ id }: { id: string }) {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHeaderCell>Item</TableHeaderCell>
-                    <TableHeaderCell>SKU</TableHeaderCell>
-                    <TableHeaderCell className="text-right">Qty</TableHeaderCell>
-                    <TableHeaderCell className="text-right">Unit price</TableHeaderCell>
+                    <TableHeaderCell>{m.item()}</TableHeaderCell>
+                    <TableHeaderCell>{m.sku()}</TableHeaderCell>
+                    <TableHeaderCell className="text-end">{m.qty()}</TableHeaderCell>
+                    <TableHeaderCell className="text-end">{m.unit_price()}</TableHeaderCell>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -134,7 +137,7 @@ export function OrderDetail({ id }: { id: string }) {
                             size="small"
                             className="text-muted-foreground"
                           >
-                            {from.units} × {from.sku} from {from.name}
+                            {m.from_3({ units: from.units, sku: from.sku, name: from.name })}
                           </Text>
                         ))}
                         {/* The seller needs these values to produce the item. */}
@@ -149,14 +152,14 @@ export function OrderDetail({ id }: { id: string }) {
                             </a>
                           ) : (
                             <Text key={key} size="small" className="text-muted-foreground">
-                              {key}: {value === true ? "yes" : String(value)}
+                              {key}: {value === true ? m.yes_2() : String(value)}
                             </Text>
                           ),
                         )}
                       </TableCell>
                       <TableCell>{line.sku ?? "-"}</TableCell>
-                      <TableCell className="text-right">{line.quantity}</TableCell>
-                      <TableCell className="text-right">{money(line.unitPriceGross)}</TableCell>
+                      <TableCell className="text-end">{line.quantity}</TableCell>
+                      <TableCell className="text-end">{money(line.unitPriceGross)}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -164,15 +167,15 @@ export function OrderDetail({ id }: { id: string }) {
               <EditItemsPanel order={order} />
             </Container>
             <Container className="flex flex-col gap-1">
-              <Heading level="h3">Summary</Heading>
+              <Heading level="h3">{m.summary()}</Heading>
               <dl className="grid grid-cols-2 gap-x-6 gap-y-1">
                 {totals.map(([label, amount]) => (
                   <div key={label} className="contents">
                     <dt>
                       <Text size="small">{label}</Text>
                     </dt>
-                    <dd className="text-right">
-                      <Text size="small" weight={label === "Total" ? "plus" : "regular"}>
+                    <dd className="text-end">
+                      <Text size="small" weight={label === m.total() ? "plus" : "regular"}>
                         {money(amount)}
                       </Text>
                     </dd>
@@ -185,8 +188,8 @@ export function OrderDetail({ id }: { id: string }) {
                   size="small"
                   className="text-muted-foreground"
                 >
-                  {discount.name ?? "Discount by hand"}
-                  {discount.couponCode ? ` (code ${discount.couponCode})` : ""}:{" "}
+                  {discount.name ?? m.discount_by_hand()}
+                  {discount.couponCode ? m.code_2({ couponCode: discount.couponCode }) : ""}:{" "}
                   {money(discount.amount)}
                 </Text>
               ))}

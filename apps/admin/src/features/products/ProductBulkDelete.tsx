@@ -14,8 +14,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
-const plural = (n: number) => `${n} product${n === 1 ? "" : "s"}`
+const plural = (n: number) => m.products_2({ count: n })
 
 /** Confirms and soft-deletes the selected products; failures are reported through `onError`. */
 export function ProductBulkDelete({
@@ -35,9 +36,10 @@ export function ProductBulkDelete({
     onSuccess: (results) => {
       const failed = results.filter((result) => !result.ok)
       const deleted = results.length - failed.length
-      if (deleted > 0) toast.success(`Deleted ${plural(deleted)}`)
+      if (deleted > 0) toast.success(m.deleted_2({ deleted: plural(deleted) }))
       // Usually a version conflict (changed since the list loaded); the refetch below fixes it.
-      if (failed.length > 0) onError(`${plural(failed.length)} could not be deleted. Try again.`)
+      if (failed.length > 0)
+        onError(m.could_not_be_deleted_try_again({ count: plural(failed.length) }))
       onDone()
       void queryClient.invalidateQueries({ queryKey: rpc.admin.products.list.key() })
     },
@@ -53,19 +55,19 @@ export function ProductBulkDelete({
         disabled={items.length === 0 || remove.isPending}
         onClick={() => setOpen(true)}
       >
-        Delete{items.length > 0 ? ` (${items.length})` : ""}
+        {m.delete_9({ detail: items.length > 0 ? ` (${items.length})` : "" })}
       </Button>
       <Prompt variant="danger" open={open} onOpenChange={setOpen}>
         <PromptContent>
           <PromptHeader>
-            <PromptTitle>Delete products</PromptTitle>
+            <PromptTitle>{m.delete_products()}</PromptTitle>
             <PromptDescription>
-              Delete {plural(items.length)} and their variants? This cannot be undone here.
+              {m.delete_and_their_variants_this_cannot_be_undone({ count: plural(items.length) })}
             </PromptDescription>
           </PromptHeader>
           <PromptFooter>
-            <PromptCancel>Cancel</PromptCancel>
-            <PromptAction onClick={() => remove.mutate()}>Delete</PromptAction>
+            <PromptCancel>{m.cancel()}</PromptCancel>
+            <PromptAction onClick={() => remove.mutate()}>{m.delete()}</PromptAction>
           </PromptFooter>
         </PromptContent>
       </Prompt>

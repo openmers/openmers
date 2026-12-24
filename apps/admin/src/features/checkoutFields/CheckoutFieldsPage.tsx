@@ -17,6 +17,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { CheckoutOptions } from "./CheckoutOptions"
 
 type Mode = "required" | "optional" | "hidden"
@@ -26,19 +27,19 @@ type CheckoutFields = Record<
 >
 
 const FIELDS: { key: keyof CheckoutFields; label: string }[] = [
-  { key: "company", label: "Company" },
-  { key: "addressLine2", label: "Address line 2" },
-  { key: "phone", label: "Phone" },
-  { key: "district", label: "District" },
-  { key: "state", label: "State or region" },
-  { key: "postalCode", label: "Postal code" },
-  { key: "taxId", label: "Tax number" },
+  { key: "company", label: m.company() },
+  { key: "addressLine2", label: m.address_line_2() },
+  { key: "phone", label: m.phone() },
+  { key: "district", label: m.district() },
+  { key: "state", label: m.state_or_region() },
+  { key: "postalCode", label: m.postal_code() },
+  { key: "taxId", label: m.tax_number() },
 ]
 
 const MODES: { value: Mode; label: string }[] = [
-  { value: "required", label: "Required" },
-  { value: "optional", label: "Optional" },
-  { value: "hidden", label: "Hidden" },
+  { value: "required", label: m.required() },
+  { value: "optional", label: m.optional() },
+  { value: "hidden", label: m.hidden() },
 ]
 
 /** Settings → Checkout: address fields, tips, order numbers and the quantity limit of a channel. */
@@ -59,7 +60,7 @@ function AddressFields() {
 
   return (
     <Container className="flex flex-col gap-4">
-      <Heading level="h2">Checkout fields</Heading>
+      <Heading level="h2">{m.checkout_fields()}</Heading>
       <CheckoutFieldsForm key={JSON.stringify(query.data)} saved={query.data} />
     </Container>
   )
@@ -75,7 +76,7 @@ function CheckoutFieldsForm({ saved }: { saved: CheckoutFields }) {
   const save = useMutation({
     mutationFn: () => rpc.admin.checkout.fields.update(fields),
     onSuccess: () => {
-      toast.success("Checkout fields saved")
+      toast.success(m.checkout_fields_saved())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.checkout.fields.get.key() })
     },
     onError: (error) => toast.error(toApiError(error).message),
@@ -84,8 +85,7 @@ function CheckoutFieldsForm({ saved }: { saved: CheckoutFields }) {
   return (
     <div className="flex max-w-lg flex-col gap-3">
       <p className="text-sm text-muted-foreground">
-        Choose which optional address fields shoppers see at checkout in this channel. E-mail,
-        address, city and country stay required.
+        {m.choose_which_optional_address_fields_shoppers_see_at()}
       </p>
       <fieldset className="flex flex-col gap-3" disabled={!canWrite || save.isPending}>
         {FIELDS.map(({ key, label }) => (
@@ -119,7 +119,7 @@ function CheckoutFieldsForm({ saved }: { saved: CheckoutFields }) {
             disabled={!dirty}
             onClick={() => save.mutate()}
           >
-            Save
+            {m.save()}
           </Button>
         </div>
       ) : null}

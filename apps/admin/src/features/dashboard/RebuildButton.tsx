@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 /** Confirmed, audited full summary rebuild; it runs in the background. */
 export function RebuildButton() {
@@ -18,8 +19,8 @@ export function RebuildButton() {
       void queryClient.invalidateQueries({ queryKey: rpc.admin.reports.topCustomers.key() })
       void queryClient.invalidateQueries({ queryKey: rpc.admin.reports.paymentMethods.key() })
       void queryClient.invalidateQueries({ queryKey: rpc.admin.reports.newReturning.key() })
-      setMessage("Rebuild started. Numbers update in the background.")
-      toast.success("Report rebuild started")
+      setMessage(m.rebuild_started_numbers_update_in_the_background())
+      toast.success(m.report_rebuild_started())
     },
     onError: (error) => {
       const text = toApiError(error).message
@@ -30,10 +31,9 @@ export function RebuildButton() {
 
   async function confirm() {
     const ok = await prompt({
-      title: "Rebuild report summaries",
-      description:
-        "Rebuild every report summary row for this channel from order and refund history. This can take a while.",
-      confirmText: "Rebuild",
+      title: m.rebuild_report_summaries(),
+      description: m.rebuild_every_report_summary_row_for_this_channel(),
+      confirmText: m.rebuild(),
     })
     if (ok) rebuild.mutate()
   }
@@ -47,7 +47,7 @@ export function RebuildButton() {
         isLoading={rebuild.isPending}
         onClick={() => void confirm()}
       >
-        Rebuild summaries
+        {m.rebuild_summaries()}
       </Button>
       {message ? (
         <Alert

@@ -1,5 +1,6 @@
 import { Alert, Button, Container, Hint, Input, Label } from "@openmers/ui"
 import type { FormEvent, ReactNode } from "react"
+import { m } from "../../paraglide/messages.js"
 import { type ChannelOption, ChannelsField } from "../channels/ChannelsField"
 import { ShippingCalculatorEditor } from "./ShippingCalculatorEditor"
 import { FieldError, SelectField } from "./ShippingFormFields"
@@ -55,7 +56,7 @@ export function ShippingMethodForm({
         {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
         <fieldset className="flex flex-col gap-3" disabled={!canSave}>
           <div className="flex flex-col gap-1">
-            <Label htmlFor="name">Name</Label>
+            <Label htmlFor="name">{m.name()}</Label>
             <Input
               id="name"
               value={values.name}
@@ -66,32 +67,32 @@ export function ShippingMethodForm({
             {nameError ? <FieldError name="name" errors={errors} /> : null}
           </div>
           <div className="flex flex-col gap-1">
-            <Label htmlFor="description">Note for shoppers</Label>
+            <Label htmlFor="description">{m.note_for_shoppers()}</Label>
             <Input
               id="description"
               maxLength={500}
-              placeholder="2–4 working days"
+              placeholder={m.n2_4_working_days()}
               value={values.description}
               onChange={(event) => onChange({ ...values, description: event.target.value })}
             />
-            <Hint>Shown under the name at checkout, e.g. delivery time or pickup hours.</Hint>
+            <Hint>{m.shown_under_the_name_at_checkout_e_g()}</Hint>
           </div>
 
           {zones ? (
             <SelectField
               id="zoneId"
-              label="Zone"
+              label={m.zone()}
               value={values.zoneId}
-              placeholder="Everywhere"
+              placeholder={m.everywhere()}
               disabled={!canSave}
-              optionalLabel="Everywhere"
+              optionalLabel={m.everywhere()}
               options={zones.map((zone) => ({ value: zone.id, label: zone.name }))}
               error={zoneError}
               onChange={(zoneId) => onChange({ ...values, zoneId })}
             />
           ) : (
             <div className="flex flex-col gap-1">
-              <Label htmlFor="zoneId">Zone ID</Label>
+              <Label htmlFor="zoneId">{m.zone_id()}</Label>
               <Input
                 id="zoneId"
                 value={values.zoneId}
@@ -102,7 +103,7 @@ export function ShippingMethodForm({
               {zoneError ? (
                 <FieldError name="zoneId" errors={errors} />
               ) : (
-                <Hint>Empty means everywhere.</Hint>
+                <Hint>{m.empty_means_everywhere()}</Hint>
               )}
             </div>
           )}
@@ -110,9 +111,9 @@ export function ShippingMethodForm({
           {taxCategories ? (
             <SelectField
               id="taxCategoryCode"
-              label="Tax category"
+              label={m.tax_category()}
               value={values.taxCategoryCode}
-              placeholder="Select a tax category"
+              placeholder={m.select_a_tax_category()}
               disabled={!canSave}
               options={taxCategories.map((category) => ({
                 value: category.code,
@@ -123,7 +124,7 @@ export function ShippingMethodForm({
             />
           ) : (
             <div className="flex flex-col gap-1">
-              <Label htmlFor="taxCategoryCode">Tax category code</Label>
+              <Label htmlFor="taxCategoryCode">{m.tax_category_code()}</Label>
               <Input
                 id="taxCategoryCode"
                 value={values.taxCategoryCode}
@@ -138,11 +139,11 @@ export function ShippingMethodForm({
           {pickupLocations ? (
             <SelectField
               id="pickupLocationId"
-              label="Pickup location"
+              label={m.pickup_location()}
               value={values.pickupLocationId}
-              placeholder="Select a pickup location"
+              placeholder={m.select_a_pickup_location()}
               disabled={!canSave}
-              optionalLabel="Not pickup"
+              optionalLabel={m.not_pickup()}
               options={pickupLocations.map((location) => ({
                 value: location.publicId,
                 label: location.name,
@@ -152,7 +153,7 @@ export function ShippingMethodForm({
             />
           ) : (
             <div className="flex flex-col gap-1">
-              <Label htmlFor="pickupLocationId">Pickup location ID</Label>
+              <Label htmlFor="pickupLocationId">{m.pickup_location_id()}</Label>
               <Input
                 id="pickupLocationId"
                 value={values.pickupLocationId}
@@ -163,7 +164,7 @@ export function ShippingMethodForm({
               {pickupError ? (
                 <FieldError name="pickupLocationId" errors={errors} />
               ) : (
-                <Hint>Empty means not a pickup method.</Hint>
+                <Hint>{m.empty_means_not_a_pickup_method()}</Hint>
               )}
             </div>
           )}
@@ -198,7 +199,7 @@ export function ShippingMethodForm({
           <ChannelsField
             channels={channels}
             value={values.channelIds}
-            noun="shipping method"
+            noun={m.shipping_method_3()}
             disabled={!canSave}
             error={errors.channelIds}
             onChange={(channelIds) => onChange({ ...values, channelIds })}
@@ -209,7 +210,7 @@ export function ShippingMethodForm({
           {children}
           {canSave ? (
             <Button type="submit" isLoading={pending}>
-              {mode === "create" ? "Create" : "Save"}
+              {mode === "create" ? m.create() : m.save()}
             </Button>
           ) : null}
         </div>

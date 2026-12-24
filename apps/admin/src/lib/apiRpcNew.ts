@@ -198,6 +198,10 @@ export const newRpc = {
   },
   store: {
     key: () => [["admin", "store"]],
+    texts: {
+      list: procedure(["admin", "store", "texts", "list"], store.texts.list),
+      save: procedure(["admin", "store", "texts", "save"], store.texts.save),
+    },
     lock: {
       get: procedure(["admin", "store", "lock", "get"], store.lock.get),
       update: procedure(["admin", "store", "lock", "update"], store.lock.update),

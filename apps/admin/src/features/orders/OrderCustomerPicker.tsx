@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 export type PickedCustomer = { id: string; email: string }
 
@@ -38,7 +39,7 @@ export function OrderCustomerPicker({
           disabled={disabled}
           onClick={() => onChange(null)}
         >
-          Change
+          {m.change()}
         </Button>
       </div>
     )
@@ -51,8 +52,8 @@ export function OrderCustomerPicker({
         type="search"
         size="small"
         value={q}
-        placeholder="Search customer by name or email"
-        aria-label="Search customers"
+        placeholder={m.search_customer_by_name_or_email()}
+        aria-label={m.search_customers()}
         disabled={disabled}
         onChange={(event) => setQ(event.currentTarget.value)}
       />
@@ -76,7 +77,7 @@ export function OrderCustomerPicker({
         <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : null}
       {q.trim().length > 0 && !query.error && !query.isPending && results.length === 0 ? (
-        <Hint>No matching customers.</Hint>
+        <Hint>{m.no_matching_customers()}</Hint>
       ) : null}
     </div>
   )

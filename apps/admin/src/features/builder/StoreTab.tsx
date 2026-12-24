@@ -8,6 +8,7 @@ import {
   sendStoreBridge,
 } from "../../lib/hostBridge"
 import { meQuery } from "../../lib/session"
+import { m } from "../../paraglide/messages.js"
 import { FrameToolbar } from "./FrameToolbar"
 
 /** Development only: the storefront's own dev server. A real shop's address comes from the API. */
@@ -77,7 +78,7 @@ export function StoreTab({ onElement }: { onElement?: (element: StoreElement) =>
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <FrameToolbar
-        label="Store address"
+        label={m.store_address()}
         path={load.path}
         onGo={(path) => setLoad((previous) => ({ path, key: previous.key + 1 }))}
         onReload={() => setLoad((previous) => ({ ...previous, key: previous.key + 1 }))}
@@ -93,7 +94,7 @@ export function StoreTab({ onElement }: { onElement?: (element: StoreElement) =>
             className="max-md:hidden"
             onClick={() => setDevice(item)}
           >
-            {item === "desktop" ? "Desktop" : "Mobile"}
+            {item === "desktop" ? m.desktop() : m.mobile()}
           </Button>
         ))}
         <Button
@@ -103,14 +104,14 @@ export function StoreTab({ onElement }: { onElement?: (element: StoreElement) =>
           aria-pressed={pickMode}
           onClick={togglePick}
         >
-          Select element
+          {m.select_element()}
         </Button>
       </FrameToolbar>
       <div className="flex min-h-0 flex-1 justify-center bg-muted">
         <iframe
           key={load.key}
           ref={frame}
-          title="Store preview"
+          title={m.store_preview()}
           src={previewUrl(load.path, shop)}
           onLoad={() => {
             if (pickMode) tellFrame({ type: "openmers:pick:start" })

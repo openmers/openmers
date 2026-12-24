@@ -19,6 +19,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { CustomerSmartGroupEditor, type SmartGroupDraft } from "./CustomerSmartGroupEditor"
 import { SmartGroupMembersModal, type SmartGroupPreviewResult } from "./CustomerSmartGroupPreview"
 import { buildRule, defaultRuleDraft, isEditableRule, parseRule } from "./smartGroupRule"
@@ -65,7 +66,7 @@ export function CustomerSmartGroups() {
       return { ok: true as const }
     },
     onSuccess: () => {
-      toast.success("Smart group saved")
+      toast.success(m.smart_group_saved())
       setDraft(null)
       setPreview(null)
       invalidate()
@@ -75,7 +76,7 @@ export function CustomerSmartGroups() {
   const remove = useMutation({
     mutationFn: (group: SmartGroup) => rpc.admin.customers.groups.smartDelete({ id: group.id }),
     onSuccess: () => {
-      toast.success("Smart group deleted")
+      toast.success(m.smart_group_deleted())
       setRemoving(null)
       invalidate()
     },
@@ -85,15 +86,15 @@ export function CustomerSmartGroups() {
   const submit = () => {
     if (!draft) return
     const name = draft.name.trim()
-    if (!name) return toast.error("A name is required")
+    if (!name) return toast.error(m.a_name_is_required())
     const description = draft.description.trim() === "" ? null : draft.description.trim()
     const { rule, errors } = buildRule(draft.rule)
-    if (errors.length > 0) return toast.error(errors[0] ?? "Invalid rule")
+    if (errors.length > 0) return toast.error(errors[0] ?? m.invalid_rule())
     save.mutate({ id: draft.id, name, description, rule })
   }
   const openEdit = (group: SmartGroup) => {
     if (!isEditableRule(group.rule)) {
-      return toast.error("This rule is too complex for the builder; edit it through the API")
+      return toast.error(m.this_rule_is_too_complex_for_the_builder())
     }
     setPreview(null)
     setDraft({
@@ -112,7 +113,7 @@ export function CustomerSmartGroups() {
   return (
     <>
       <div className="flex items-center justify-between gap-3">
-        <Text weight="plus">Smart groups</Text>
+        <Text weight="plus">{m.smart_groups()}</Text>
         {canWrite ? (
           <Button
             type="button"
@@ -123,7 +124,7 @@ export function CustomerSmartGroups() {
               setDraft({ name: "", description: "", rule: defaultRuleDraft() })
             }}
           >
-            New smart group
+            {m.new_smart_group()}
           </Button>
         ) : null}
       </div>
@@ -133,7 +134,7 @@ export function CustomerSmartGroups() {
         <Skeleton className="h-32 w-full" />
       ) : query.data.items.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
-          No smart groups yet.
+          {m.no_smart_groups_yet()}
         </Text>
       ) : (
         <ul className="flex flex-col gap-2">
@@ -145,7 +146,7 @@ export function CustomerSmartGroups() {
               <div className="flex min-w-48 flex-1 flex-col">
                 <div className="flex items-center gap-2">
                   <Text weight="plus">{group.name}</Text>
-                  <Badge>Rule v{group.ruleVersion}</Badge>
+                  <Badge>{m.rule_v({ ruleVersion: group.ruleVersion })}</Badge>
                 </div>
                 {group.description ? (
                   <Text size="small" className="text-muted-foreground">
@@ -153,8 +154,7 @@ export function CustomerSmartGroups() {
                   </Text>
                 ) : null}
                 <Text size="small" className="text-muted-foreground">
-                  {group.memberCount} customer{group.memberCount === 1 ? "" : "s"} match in this
-                  view
+                  {m.customers_match_in_this_view({ count: group.memberCount })}
                 </Text>
               </div>
               <Button
@@ -163,7 +163,7 @@ export function CustomerSmartGroups() {
                 variant="secondary"
                 onClick={() => openView(group)}
               >
-                Members
+                {m.members()}
               </Button>
               {canWrite ? (
                 <>
@@ -173,7 +173,7 @@ export function CustomerSmartGroups() {
                     variant="secondary"
                     onClick={() => openEdit(group)}
                   >
-                    Edit rule
+                    {m.edit_rule()}
                   </Button>
                   <Button
                     type="button"
@@ -181,7 +181,7 @@ export function CustomerSmartGroups() {
                     variant="danger"
                     onClick={() => setRemoving(group)}
                   >
-                    Delete
+                    {m.delete()}
                   </Button>
                 </>
               ) : null}
@@ -198,7 +198,7 @@ export function CustomerSmartGroups() {
         onPreview={() => {
           if (!draft) return
           const { rule, errors } = buildRule(draft.rule)
-          if (errors.length > 0) return toast.error(errors[0] ?? "Invalid rule")
+          if (errors.length > 0) return toast.error(errors[0] ?? m.invalid_rule())
           previewRule.mutate(rule)
         }}
         preview={preview}
@@ -207,7 +207,7 @@ export function CustomerSmartGroups() {
       />
 
       <SmartGroupMembersModal
-        title={viewing?.name ?? "Smart group"}
+        title={viewing?.name ?? m.smart_group()}
         open={viewing !== null}
         onClose={() => setViewing(null)}
         preview={preview}
@@ -221,19 +221,18 @@ export function CustomerSmartGroups() {
       >
         <PromptContent>
           <PromptHeader>
-            <PromptTitle>Delete smart group</PromptTitle>
+            <PromptTitle>{m.delete_smart_group()}</PromptTitle>
             <PromptDescription>
-              Delete {removing?.name}? Promotions, price lists, tax rates or access policies that
-              use it block the deletion.
+              {m.delete_promotions_price_lists_tax_rates_or_access({ name: removing?.name ?? "" })}
             </PromptDescription>
           </PromptHeader>
           <PromptFooter>
-            <PromptCancel disabled={remove.isPending}>Cancel</PromptCancel>
+            <PromptCancel disabled={remove.isPending}>{m.cancel()}</PromptCancel>
             <PromptAction
               disabled={remove.isPending}
               onClick={() => removing && remove.mutate(removing)}
             >
-              Delete
+              {m.delete()}
             </PromptAction>
           </PromptFooter>
         </PromptContent>

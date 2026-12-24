@@ -13,6 +13,7 @@ import { useMutation } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import { CarrierNames } from "./CarrierNames"
 
 type Status = "awaiting" | "shipped" | "delivered"
@@ -43,7 +44,7 @@ export function ReturnShipmentForm({ data, onSaved }: { data: Shipment; onSaved:
         status,
       }),
     onSuccess: () => {
-      toast.success("Return shipment saved")
+      toast.success(m.return_shipment_saved())
       onSaved()
     },
     onError: (error) => toast.error(toApiError(error).message),
@@ -58,7 +59,7 @@ export function ReturnShipmentForm({ data, onSaved }: { data: Shipment; onSaved:
     <form className="flex flex-col gap-3" onSubmit={submit}>
       <div className="grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-1">
-          <Label htmlFor={field("code")}>Return code</Label>
+          <Label htmlFor={field("code")}>{m.return_code()}</Label>
           <Input
             id={field("code")}
             value={returnCode}
@@ -66,20 +67,20 @@ export function ReturnShipmentForm({ data, onSaved }: { data: Shipment; onSaved:
           />
         </div>
         <div className="flex flex-col gap-1">
-          <Label htmlFor={field("status-label")}>Status</Label>
+          <Label htmlFor={field("status-label")}>{m.status()}</Label>
           <Select value={status} onValueChange={(value) => setStatus(value as Status)}>
             <SelectTrigger aria-labelledby={field("status-label")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="awaiting">Awaiting</SelectItem>
-              <SelectItem value="shipped">Shipped</SelectItem>
-              <SelectItem value="delivered">Delivered</SelectItem>
+              <SelectItem value="awaiting">{m.awaiting()}</SelectItem>
+              <SelectItem value="shipped">{m.shipped()}</SelectItem>
+              <SelectItem value="delivered">{m.delivered()}</SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div className="flex flex-col gap-1">
-          <Label htmlFor={field("carrier")}>Carrier</Label>
+          <Label htmlFor={field("carrier")}>{m.carrier()}</Label>
           <Input
             id={field("carrier")}
             list={field("carrier-names")}
@@ -90,7 +91,7 @@ export function ReturnShipmentForm({ data, onSaved }: { data: Shipment; onSaved:
           <CarrierNames id={field("carrier-names")} />
         </div>
         <div className="flex flex-col gap-1">
-          <Label htmlFor={field("tracking")}>Tracking number</Label>
+          <Label htmlFor={field("tracking")}>{m.tracking_number()}</Label>
           <Input
             id={field("tracking")}
             maxLength={120}
@@ -101,7 +102,7 @@ export function ReturnShipmentForm({ data, onSaved }: { data: Shipment; onSaved:
       </div>
       <div className="flex justify-end">
         <Button type="submit" size="small" isLoading={save.isPending}>
-          Save shipment
+          {m.save_shipment()}
         </Button>
       </div>
     </form>

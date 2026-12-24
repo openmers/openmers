@@ -12,6 +12,7 @@ import {
 import { useState } from "react"
 import { LanguageLabel } from "../../components/LanguageLabel"
 import { RichTextEditor } from "../../components/RichTextEditor"
+import { m } from "../../paraglide/messages.js"
 import { renderContent } from "./markdown"
 import type { PostErrors, PostFormValues, PostTranslationValues } from "./postsForm"
 
@@ -47,7 +48,7 @@ export function PostTranslationFields({
 
   return (
     <div className="flex flex-col gap-2">
-      <Label>Translations</Label>
+      <Label>{m.translations()}</Label>
       <Tabs value={lang} onValueChange={onLangChange}>
         <TabsList>
           {values.translations.map((item) => (
@@ -59,7 +60,7 @@ export function PostTranslationFields({
         {values.translations.map((item, index) => (
           <TabsContent key={item.lang} value={item.lang} className="flex flex-col gap-2">
             <div className="flex flex-col gap-1">
-              <Label htmlFor={`title-${item.lang}`}>Title</Label>
+              <Label htmlFor={`title-${item.lang}`}>{m.title()}</Label>
               <Input
                 id={`title-${item.lang}`}
                 value={item.title}
@@ -70,7 +71,7 @@ export function PostTranslationFields({
               />
             </div>
             <div className="flex flex-col gap-1">
-              <Label htmlFor={`slug-${item.lang}`}>Slug</Label>
+              <Label htmlFor={`slug-${item.lang}`}>{m.slug()}</Label>
               <Input
                 id={`slug-${item.lang}`}
                 value={item.slug}
@@ -78,10 +79,10 @@ export function PostTranslationFields({
                   renameTranslation(values, onChange, index, { slug: event.target.value })
                 }
               />
-              <Hint>Leave empty to generate from the title; an unchanged stored slug is kept.</Hint>
+              <Hint>{m.leave_empty_to_generate_from_the_title_an()}</Hint>
             </div>
             <div className="flex flex-col gap-1">
-              <Label htmlFor={`excerpt-${item.lang}`}>Excerpt</Label>
+              <Label htmlFor={`excerpt-${item.lang}`}>{m.excerpt()}</Label>
               <Textarea
                 id={`excerpt-${item.lang}`}
                 value={item.excerpt}
@@ -92,14 +93,14 @@ export function PostTranslationFields({
             </div>
             <div className="flex flex-col gap-1">
               <div className="flex items-center justify-between">
-                <Label htmlFor={`body-${item.lang}`}>Body</Label>
+                <Label htmlFor={`body-${item.lang}`}>{m.body()}</Label>
                 <Button
                   type="button"
                   size="small"
                   variant="secondary"
                   onClick={() => setPreview((current) => !current)}
                 >
-                  {preview ? "Edit" : "Preview"}
+                  {preview ? m.edit() : m.preview()}
                 </Button>
               </div>
               {preview ? (
@@ -111,7 +112,7 @@ export function PostTranslationFields({
               ) : (
                 <RichTextEditor
                   value={item.bodyMd}
-                  placeholder="Write a post body"
+                  placeholder={m.write_a_post_body()}
                   onChange={(bodyMd) => renameTranslation(values, onChange, index, { bodyMd })}
                 />
               )}
@@ -140,7 +141,7 @@ export function PostSeoFields({
   return (
     <>
       <div className="flex flex-col gap-1">
-        <Label htmlFor={`seoTitle-${item.lang}`}>SEO title</Label>
+        <Label htmlFor={`seoTitle-${item.lang}`}>{m.seo_title()}</Label>
         <Input
           id={`seoTitle-${item.lang}`}
           value={item.seoTitle}
@@ -150,7 +151,7 @@ export function PostSeoFields({
         />
       </div>
       <div className="flex flex-col gap-1">
-        <Label htmlFor={`seoDescription-${item.lang}`}>SEO description</Label>
+        <Label htmlFor={`seoDescription-${item.lang}`}>{m.seo_description()}</Label>
         <Input
           id={`seoDescription-${item.lang}`}
           value={item.seoDescription}

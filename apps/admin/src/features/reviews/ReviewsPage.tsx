@@ -4,6 +4,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { ReviewQueue } from "./ReviewQueue"
 
 function ReviewsSettings() {
@@ -35,7 +36,7 @@ function ReviewsSettingsForm({ enabled: saved }: { enabled: boolean }) {
   const save = useMutation({
     mutationFn: () => rpc.admin.reviews.settings.update({ enabled }),
     onSuccess: () => {
-      toast.success("Reviews setting saved")
+      toast.success(m.reviews_setting_saved())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.reviews.settings.get.key() })
     },
     onError: (error) => toast.error(toApiError(error).message),
@@ -45,21 +46,20 @@ function ReviewsSettingsForm({ enabled: saved }: { enabled: boolean }) {
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
         <Switch
-          aria-label="Enable reviews"
+          aria-label={m.enable_reviews()}
           checked={enabled}
           disabled={!canWrite || save.isPending}
           onCheckedChange={setEnabled}
         />
-        <Text size="small">Enable reviews</Text>
+        <Text size="small">{m.enable_reviews()}</Text>
       </div>
       {canWrite ? null : (
         <Text size="small" className="text-muted-foreground">
-          Requires access to all channels.
+          {m.requires_access_to_all_channels()}
         </Text>
       )}
       <Text size="small" className="text-muted-foreground">
-        Lets signed-in customers rate and review products. Turning it off hides reviews everywhere
-        and answers the API with 404.
+        {m.lets_signed_in_customers_rate_and_review_products()}
       </Text>
       {canWrite ? (
         <div className="flex justify-end">
@@ -69,7 +69,7 @@ function ReviewsSettingsForm({ enabled: saved }: { enabled: boolean }) {
             disabled={enabled === saved}
             onClick={() => save.mutate()}
           >
-            Save
+            {m.save()}
           </Button>
         </div>
       ) : null}
@@ -81,7 +81,7 @@ function ReviewsSettingsForm({ enabled: saved }: { enabled: boolean }) {
 export function ReviewsPage() {
   return (
     <div className="flex flex-col gap-4">
-      <Heading level="h2">Reviews</Heading>
+      <Heading level="h2">{m.reviews()}</Heading>
       <ReviewsSettings />
       <ReviewQueue />
     </div>

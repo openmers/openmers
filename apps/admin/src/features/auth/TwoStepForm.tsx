@@ -2,10 +2,11 @@ import { Button, Checkbox, Label } from "@openmers/ui"
 import { useMutation } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import { AuthCard } from "./AuthCard"
 
 const fields = [
-  { name: "code", label: "Code", type: "text", autoComplete: "one-time-code", autoFocus: true },
+  { name: "code", label: m.code(), type: "text", autoComplete: "one-time-code", autoFocus: true },
 ]
 
 /** Second step of signing in: the authenticator app's code, or a recovery code. */
@@ -28,29 +29,29 @@ export function TwoStepForm({
   const failure = verify.error ? toApiError(verify.error) : null
   const message =
     failure?.code === "INVALID_INPUT"
-      ? "The code is wrong. Check the clock of your phone and try the newest code."
+      ? m.the_code_is_wrong_check_the_clock_of()
       : failure?.code === "UNAUTHENTICATED"
-        ? "This sign-in took too long or had too many wrong codes. Start again."
+        ? m.this_sign_in_took_too_long_or_had()
         : failure?.message
 
   return (
     <AuthCard
-      title="Enter your code"
-      description="Open your authenticator app and type the 6-digit code. No phone? Type one of your recovery codes."
+      title={m.enter_your_code()}
+      description={m.open_your_authenticator_app_and_type_the_6()}
       fields={fields}
-      submitLabel="Continue"
+      submitLabel={m.continue()}
       pending={verify.isPending}
       error={message}
       onSubmit={(values) => verify.mutate(values)}
       footer={
         <Button type="button" variant="transparent" onClick={onRestart}>
-          Back to sign in
+          {m.back_to_sign_in()}
         </Button>
       }
     >
       <div className="flex items-center gap-2">
         <Checkbox id="trust" name="trust" />
-        <Label htmlFor="trust">Don't ask again on this browser for 30 days</Label>
+        <Label htmlFor="trust">{m.dont_ask_again_on_this_browser_for_30()}</Label>
       </div>
     </AuthCard>
   )

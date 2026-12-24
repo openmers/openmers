@@ -1,6 +1,7 @@
 import { Button, Text } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
+import { m } from "../../paraglide/messages.js"
 import { ServiceKeyForm } from "../serviceKeys/ServiceKeyForm"
 import type { ApprovalCall } from "./ApprovalCard"
 
@@ -23,7 +24,7 @@ export function KeyRequestCard(props: {
   )
   return (
     <section
-      aria-label={`Key for ${hosts.join(", ")}`}
+      aria-label={m.key_for({ hosts: hosts.join(", ") })}
       className="flex flex-col gap-3 rounded-lg border bg-card p-3"
     >
       <Text size="small">{String(input.reason ?? "")}</Text>
@@ -41,7 +42,7 @@ export function KeyRequestCard(props: {
             disabled={busy}
             onClick={() => onSaved(call.callId)}
           >
-            {saved.ending ? `Use the saved key (…${saved.ending})` : "Use the saved key"}
+            {saved.ending ? m.use_the_saved_key({ ending: saved.ending }) : m.use_the_saved_key_2()}
           </Button>
         ) : null}
         <Button
@@ -51,7 +52,7 @@ export function KeyRequestCard(props: {
           disabled={busy}
           onClick={() => onRefuse(call.callId)}
         >
-          Do not share
+          {m.do_not_share()}
         </Button>
       </ServiceKeyForm>
     </section>

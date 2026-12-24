@@ -1,17 +1,18 @@
 import { Heading } from "@openmers/ui"
 import { useState } from "react"
 import { ChoiceField } from "../../components/ChoiceField"
+import { m } from "../../paraglide/messages.js"
 import type { RuleDef, RuleForm } from "./promotionsRules"
 import { RuleFields } from "./RuleFields"
 
 const BUY = [
-  { value: "buyQuantity", label: "A number of items" },
-  { value: "buyAmount", label: "An amount of money" },
+  { value: "buyQuantity", label: m.a_number_of_items() },
+  { value: "buyAmount", label: m.an_amount_of_money() },
 ]
 const SAVE = [
-  { value: "free", label: "Free" },
-  { value: "bp", label: "Percentage off" },
-  { value: "amount", label: "Amount off each" },
+  { value: "free", label: m.free() },
+  { value: "bp", label: m.percentage_off() },
+  { value: "amount", label: m.amount_off_each() },
 ]
 
 /** What the customer buys, what they get and what they save on it. */
@@ -38,10 +39,10 @@ export function BuyXGetYFields({
   return (
     <>
       <section className="flex flex-col gap-3">
-        <Heading level="h3">Customer buys</Heading>
+        <Heading level="h3">{m.customer_buys()}</Heading>
         <ChoiceField
           id="buy-what"
-          label="They have to buy"
+          label={m.they_have_to_buy()}
           value={buy}
           options={BUY}
           disabled={disabled}
@@ -56,14 +57,14 @@ export function BuyXGetYFields({
         />
       </section>
       <section className="flex flex-col gap-3">
-        <Heading level="h3">Customer gets</Heading>
+        <Heading level="h3">{m.customer_gets()}</Heading>
         <RuleFields
           {...shared}
           only={["getQuantity", "getProductIds", "getCollectionIds", "getVariantIds"]}
         />
         <ChoiceField
           id="buy-save"
-          label="At this price"
+          label={m.at_this_price()}
           value={save}
           options={SAVE}
           disabled={disabled}

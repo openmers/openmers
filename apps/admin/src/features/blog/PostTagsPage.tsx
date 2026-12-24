@@ -15,14 +15,15 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { useCursorPages } from "../../lib/useCursorPages"
+import { m } from "../../paraglide/messages.js"
 import type { PostTagListItem } from "./tagsForm"
 
 export const TAGS_PAGE_SIZE = 100
 
 const column = createDataTableColumnHelper<PostTagListItem>()
 const columns = [
-  column.accessor("name", { header: "Name", cell: ({ row }) => row.original.name || "—" }),
-  column.accessor("slug", { header: "Slug" }),
+  column.accessor("name", { header: m.name(), cell: ({ row }) => row.original.name || "—" }),
+  column.accessor("slug", { header: m.slug() }),
 ]
 
 /** All blog tags (global). */
@@ -50,15 +51,15 @@ export function PostTagsPage() {
   return (
     <DataTable instance={instance}>
       <DataTableToolbar className="flex-wrap gap-2">
-        <Heading level="h2">Blog tags</Heading>
+        <Heading level="h2">{m.blog_tags()}</Heading>
         {can("pages:write") ? (
           <Button
             size="small"
             variant="secondary"
-            className="ml-auto"
+            className="ms-auto"
             onClick={() => navigate({ to: "/blog/tags/new" })}
           >
-            New tag
+            {m.new_tag()}
           </Button>
         ) : null}
       </DataTableToolbar>
@@ -69,7 +70,7 @@ export function PostTagsPage() {
       ) : (
         <DataTableTable
           emptyState={{
-            empty: { heading: "No tags", description: "Create tags to group blog posts." },
+            empty: { heading: m.no_tags(), description: m.create_tags_to_group_blog_posts() },
           }}
         />
       )}

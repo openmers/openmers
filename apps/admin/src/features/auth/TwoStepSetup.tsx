@@ -4,6 +4,7 @@ import { QRCodeSVG } from "qrcode.react"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import { RecoveryCodes } from "./RecoveryCodes"
 
 /** Scan, keep the recovery codes, then prove the app works; nothing is in force before that. */
@@ -29,20 +30,17 @@ export function TwoStepSetup({
         confirm.mutate()
       }}
     >
-      <Text size="small">
-        1. Scan this with an authenticator app (Google Authenticator, 1Password, Microsoft
-        Authenticator), or type the key into it.
-      </Text>
+      <Text size="small">{m.n1_scan_this_with_an_authenticator_app_google()}</Text>
       <div className="self-center rounded-md bg-white p-3">
-        <QRCodeSVG value={setup.uri} size={176} title="Setup code for your authenticator app" />
+        <QRCodeSVG value={setup.uri} size={176} title={m.setup_code_for_your_authenticator_app()} />
       </div>
       <Text size="small" className="break-all font-mono">
         {new URL(setup.uri).searchParams.get("secret")}
       </Text>
-      <Text size="small">2. Save your recovery codes.</Text>
+      <Text size="small">{m.n2_save_your_recovery_codes()}</Text>
       <RecoveryCodes codes={setup.recoveryCodes} />
       <div className="flex flex-col gap-1">
-        <Label htmlFor="two-step-code">3. Code shown in the app</Label>
+        <Label htmlFor="two-step-code">{m.n3_code_shown_in_the_app()}</Label>
         <Input
           id="two-step-code"
           inputMode="numeric"
@@ -56,12 +54,12 @@ export function TwoStepSetup({
       {confirm.error ? (
         <Alert variant="error" role="alert">
           {toApiError(confirm.error).code === "INVALID_INPUT"
-            ? "The code is wrong. Check the clock of your phone and try the newest code."
+            ? m.the_code_is_wrong_check_the_clock_of()
             : toApiError(confirm.error).message}
         </Alert>
       ) : null}
       <Button type="submit" className="self-start" isLoading={confirm.isPending}>
-        Turn on
+        {m.turn_on()}
       </Button>
     </form>
   )

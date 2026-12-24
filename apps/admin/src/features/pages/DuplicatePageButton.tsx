@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 /** Copies the page as a draft with no channels and opens the copy. */
 export function DuplicatePageButton({ publicId }: { publicId: string }) {
@@ -11,7 +12,7 @@ export function DuplicatePageButton({ publicId }: { publicId: string }) {
   const duplicate = useMutation({
     mutationFn: () => rpc.admin.pages.duplicate({ publicId }),
     onSuccess: (result) => {
-      toast.success("Draft copy created")
+      toast.success(m.draft_copy_created())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.pages.key() })
       void navigate({ to: "/pages/$pageId", params: { pageId: result.publicId } })
     },
@@ -25,7 +26,7 @@ export function DuplicatePageButton({ publicId }: { publicId: string }) {
       isLoading={duplicate.isPending}
       onClick={() => duplicate.mutate()}
     >
-      Duplicate
+      {m.duplicate()}
     </Button>
   )
 }

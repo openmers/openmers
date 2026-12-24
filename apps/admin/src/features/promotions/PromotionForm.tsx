@@ -1,5 +1,6 @@
 import { Alert, Button, Container, Heading, Hint, Label, Switch } from "@openmers/ui"
 import type { FormEvent } from "react"
+import { m } from "../../paraglide/messages.js"
 import { type ChannelOption, ChannelsField } from "../channels/ChannelsField"
 import { PageColumns } from "../shell/PageColumns"
 import { PromotionCombinations } from "./PromotionCombinations"
@@ -13,42 +14,42 @@ import type { FieldErrors, PromotionFormValues } from "./promotionsForm"
 import { ACTION_DEFS, CONDITION_DEFS } from "./promotionsRules"
 import { RuleEditor } from "./RuleEditor"
 
-const nameField: TextField = { name: "name", label: "Name", maxLength: 200 }
+const nameField: TextField = { name: "name", label: m.name(), maxLength: 200 }
 const codeField: TextField = {
   name: "couponCode",
-  label: "Coupon code",
+  label: m.coupon_code(),
   maxLength: 100,
-  hint: "Empty means the discount applies by itself, without a code.",
+  hint: m.empty_means_the_discount_applies_by_itself_without(),
 }
 const useFields: TextField[] = [
   {
     name: "usageLimit",
-    label: "Usage limit",
+    label: m.usage_limit(),
     type: "number",
-    hint: "How many orders can use it in total. Empty means unlimited.",
+    hint: m.how_many_orders_can_use_it_in_total(),
   },
   {
     name: "perCustomerLimit",
-    label: "Per-customer limit",
+    label: m.per_customer_limit(),
     type: "number",
-    hint: "Empty means unlimited.",
+    hint: m.empty_means_unlimited(),
   },
-  { name: "startsAt", label: "Starts at", type: "datetime-local" },
-  { name: "endsAt", label: "Ends at", type: "datetime-local" },
+  { name: "startsAt", label: m.starts_at(), type: "datetime-local" },
+  { name: "endsAt", label: m.ends_at(), type: "datetime-local" },
 ]
 const priorityField: TextField = {
   name: "priority",
-  label: "Priority",
+  label: m.priority(),
   type: "number",
-  hint: "With several promotions, the higher number is applied first.",
+  hint: m.with_several_promotions_the_higher_number_is_applied(),
 }
 
 const toggles: { name: "enabled" | "applyToContract"; label: string; hint?: string }[] = [
-  { name: "enabled", label: "Enabled" },
+  { name: "enabled", label: m.enabled() },
   {
     name: "applyToContract",
-    label: "Apply to contract prices",
-    hint: "Also discount prices agreed with a company.",
+    label: m.apply_to_contract_prices(),
+    hint: m.also_discount_prices_agreed_with_a_company(),
   },
 ]
 
@@ -105,7 +106,7 @@ export function PromotionForm({
               className="self-start"
               onClick={() => onChange({ ...values, couponCode: randomCode() })}
             >
-              Generate a random code
+              {m.generate_a_random_code()}
             </Button>
           ) : null}
         </fieldset>
@@ -113,9 +114,9 @@ export function PromotionForm({
       {kind === "custom" ? (
         <Container className="flex flex-col gap-4">
           <RuleEditor
-            title="Conditions"
-            addLabel="Add condition"
-            empty="No conditions: every cart gets the discount."
+            title={m.conditions()}
+            addLabel={m.add_condition()}
+            empty={m.no_conditions_every_cart_gets_the_discount()}
             defs={CONDITION_DEFS}
             rules={values.conditions}
             disabled={disabled}
@@ -123,9 +124,9 @@ export function PromotionForm({
             onChange={(conditions) => onChange({ ...values, conditions })}
           />
           <RuleEditor
-            title="Actions"
-            addLabel="Add action"
-            empty="Add what the buyer saves."
+            title={m.actions()}
+            addLabel={m.add_action()}
+            empty={m.add_what_the_buyer_saves()}
             defs={ACTION_DEFS}
             rules={values.actions}
             disabled={disabled}
@@ -142,7 +143,7 @@ export function PromotionForm({
       )}
       <Container>
         <fieldset className="flex flex-col gap-3" disabled={disabled}>
-          <Heading level="h2">Limits and dates</Heading>
+          <Heading level="h2">{m.limits_and_dates()}</Heading>
           <div className="grid gap-3 sm:grid-cols-2">
             {useFields.map((field) => (
               <PromotionTextField key={field.name} {...fields} field={field} />
@@ -153,7 +154,7 @@ export function PromotionForm({
       <PromotionCombinations {...rules} />
       <Container>
         <fieldset className="flex flex-col gap-3" disabled={disabled}>
-          <Heading level="h2">More settings</Heading>
+          <Heading level="h2">{m.more_settings()}</Heading>
           {toggles.map((toggle) => (
             <div key={toggle.name} className="flex flex-wrap items-center gap-2">
               <Switch
@@ -171,7 +172,7 @@ export function PromotionForm({
             <ChannelsField
               channels={channels}
               value={values.channelIds}
-              noun="promotion"
+              noun={m.promotion_2()}
               disabled={disabled}
               error={errors.channelIds}
               onChange={(channelIds) => onChange({ ...values, channelIds })}
@@ -182,7 +183,7 @@ export function PromotionForm({
       {canSave ? (
         <div className="flex justify-end">
           <Button type="submit" isLoading={pending}>
-            {mode === "create" ? "Create" : "Save"}
+            {mode === "create" ? m.create() : m.save()}
           </Button>
         </div>
       ) : null}

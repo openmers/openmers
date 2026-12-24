@@ -17,6 +17,7 @@ import { useEffect, useMemo, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { mainTranslation, useShopLanguages } from "../../lib/languages"
+import { m } from "../../paraglide/messages.js"
 
 export const RELATED_LIMIT = 12
 const SEARCH_LIMIT = 10
@@ -29,7 +30,7 @@ function RelatedLabel({ publicId }: { publicId: string }) {
   if (query.error) {
     return (
       <Text size="small" className="text-muted-foreground">
-        Product unavailable
+        {m.product_unavailable()}
       </Text>
     )
   }
@@ -40,7 +41,7 @@ function RelatedLabel({ publicId }: { publicId: string }) {
       params={{ productId: publicId }}
       className="text-sm text-fg hover:underline"
     >
-      {name || "Untitled product"}
+      {name || m.untitled_product()}
     </Link>
   )
 }
@@ -75,7 +76,7 @@ export function ProductRelated({ productId, canWrite }: { productId: string; can
       rpc.admin.products.related.set({ publicId: productId, relatedProductIds }),
     onSuccess: (result) => {
       setIds(result.relatedProductIds)
-      toast.success("Related products saved")
+      toast.success(m.related_products_saved())
       void queryClient.invalidateQueries({
         queryKey: rpc.admin.products.related.get.key({ input }),
       })
@@ -85,10 +86,9 @@ export function ProductRelated({ productId, canWrite }: { productId: string; can
 
   return (
     <Container className="flex flex-col gap-3">
-      <Heading level="h2">Related products</Heading>
+      <Heading level="h2">{m.related_products()}</Heading>
       <Text size="small" className="text-muted-foreground">
-        Shown as &quot;You may also like&quot; on this product&apos;s storefront page. Up to{" "}
-        {RELATED_LIMIT} products, in order.
+        {m.shown_as_you_may_also_like_on_this({ relatedlimit: RELATED_LIMIT })}
       </Text>
       {query.error ? <Alert variant="error">{toApiError(query.error).message}</Alert> : null}
       {!query.data && !query.error ? <Skeleton className="h-12 w-full" /> : null}
@@ -97,7 +97,7 @@ export function ProductRelated({ productId, canWrite }: { productId: string; can
           <div className="flex flex-col gap-2">
             {ids.length === 0 ? (
               <Text size="small" className="text-muted-foreground">
-                No related products yet.
+                {m.no_related_products_yet()}
               </Text>
             ) : (
               ids.map((id) => (
@@ -113,7 +113,7 @@ export function ProductRelated({ productId, canWrite }: { productId: string; can
                       variant="danger"
                       onClick={() => setIds((current) => current.filter((entry) => entry !== id))}
                     >
-                      Remove
+                      {m.remove_2()}
                     </Button>
                   ) : null}
                 </div>
@@ -122,14 +122,14 @@ export function ProductRelated({ productId, canWrite }: { productId: string; can
           </div>
           {canWrite ? (
             <>
-              <Label htmlFor="related-product-search">Search products to relate</Label>
+              <Label htmlFor="related-product-search">{m.search_products_to_relate()}</Label>
               <Input
                 id="related-product-search"
                 value={search}
-                placeholder="Name or SKU"
+                placeholder={m.name_or_sku()}
                 onChange={(event) => setSearch(event.target.value)}
               />
-              <Hint>Searches every product, most recently updated first.</Hint>
+              <Hint>{m.searches_every_product_most_recently_updated_first()}</Hint>
               {list.error ? <Alert variant="error">{toApiError(list.error).message}</Alert> : null}
               <div className="flex flex-col gap-2">
                 {results.map((product) => {
@@ -146,7 +146,7 @@ export function ProductRelated({ productId, canWrite }: { productId: string; can
                         </Text>
                       </div>
                       <div className="flex items-center gap-2">
-                        {isSelected ? <Badge>Related</Badge> : null}
+                        {isSelected ? <Badge>{m.related()}</Badge> : null}
                         <Button
                           type="button"
                           size="small"
@@ -154,7 +154,7 @@ export function ProductRelated({ productId, canWrite }: { productId: string; can
                           disabled={isSelected || ids.length >= RELATED_LIMIT}
                           onClick={() => setIds((current) => [...current, product.publicId])}
                         >
-                          {isSelected ? "Added" : "Add"}
+                          {isSelected ? m.added_2() : m.add_2()}
                         </Button>
                       </div>
                     </div>
@@ -162,7 +162,7 @@ export function ProductRelated({ productId, canWrite }: { productId: string; can
                 })}
                 {list.data && results.length === 0 ? (
                   <Text size="small" className="text-muted-foreground">
-                    No products match the search.
+                    {m.no_products_match_the_search()}
                   </Text>
                 ) : null}
               </div>
@@ -174,7 +174,7 @@ export function ProductRelated({ productId, canWrite }: { productId: string; can
                   disabled={!dirty}
                   onClick={() => save.mutate(ids)}
                 >
-                  Save related products
+                  {m.save_related_products()}
                 </Button>
               </div>
             </>

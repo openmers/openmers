@@ -4,6 +4,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { meQuery } from "../../lib/session"
+import { m } from "../../paraglide/messages.js"
 import { PageColumns } from "../shell/PageColumns"
 import { usePageTitle } from "../shell/usePageTitle"
 import { AdminAssignments } from "./AdminAssignments"
@@ -51,14 +52,14 @@ function DetailView({ admin }: { admin: Detail }) {
 
           {self && canWrite ? (
             <Container>
-              <Hint>You cannot change your own roles or status.</Hint>
+              <Hint>{m.you_cannot_change_your_own_roles_or_status()}</Hint>
             </Container>
           ) : null}
         </>
       }
       aside={
         <Container className="flex flex-col gap-3">
-          <Heading level="h3">Assignments</Heading>
+          <Heading level="h3">{m.assignments()}</Heading>
           <AdminAssignments
             admin={admin}
             roles={roles.data}

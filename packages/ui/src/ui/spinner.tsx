@@ -1,4 +1,5 @@
 import { Loader2Icon } from "lucide-react"
+import { m } from "../paraglide/messages.js"
 import { cn } from "../utils/cn"
 
 function Spinner({ className, ...props }: React.ComponentProps<"svg">) {
@@ -6,7 +7,7 @@ function Spinner({ className, ...props }: React.ComponentProps<"svg">) {
     <Loader2Icon
       data-slot="spinner"
       role="status"
-      aria-label="Loading"
+      aria-label={m.loading()}
       className={cn("size-4 animate-spin", className)}
       {...props}
     />

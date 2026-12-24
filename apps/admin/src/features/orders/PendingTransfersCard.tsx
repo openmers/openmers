@@ -20,6 +20,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate, formatMoney } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 
 type PendingTransfer = {
   id: string
@@ -45,7 +46,9 @@ export function PendingTransfersCard() {
   const confirm = useMutation({
     mutationFn: (reservation: string) => rpc.admin.payments.confirmTransfer({ reservation }),
     onSuccess: (result) => {
-      toast.success(result.created ? `Order ${result.number} created` : "Transfer already settled")
+      toast.success(
+        result.created ? m.order_created({ number: result.number }) : m.transfer_already_settled(),
+      )
       setSelected(null)
       void queryClient.invalidateQueries({
         queryKey: rpc.admin.payments.pendingTransfers.key(),
@@ -63,9 +66,9 @@ export function PendingTransfersCard() {
 
   return (
     <div className="squircle rounded-(--radius-card) bg-card p-6 shadow-(--elevation-card)">
-      <Heading level="h2">Bank transfers</Heading>
+      <Heading level="h2">{m.bank_transfers()}</Heading>
       <Text size="small" className="mt-2 text-muted-foreground">
-        Unpaid manual transfers reserve stock until they are confirmed or expire.
+        {m.unpaid_manual_transfers_reserve_stock_until_they_are()}
       </Text>
       <div className="mt-4 flex flex-col gap-3">
         {items.map((item) => (
@@ -88,12 +91,12 @@ export function PendingTransfersCard() {
                 </Text>
               )}
               <Text size="small" className="text-muted-foreground">
-                {item.email ?? "Guest"} · {formatDate(item.created)}
+                {item.email ?? m.guest()} · {formatDate(item.created)}
               </Text>
             </div>
             <Text size="small">{formatMoney(item.amount, item.currency)}</Text>
             <Text size="small" className="text-muted-foreground">
-              Expires {formatDate(item.expires)}
+              {m.expires_2({ expires: formatDate(item.expires) })}
             </Text>
             {can("orders:write") ? (
               <Button
@@ -105,7 +108,7 @@ export function PendingTransfersCard() {
                   setSelected(item)
                 }}
               >
-                Confirm received
+                {m.confirm_received()}
               </Button>
             ) : null}
           </div>
@@ -115,11 +118,11 @@ export function PendingTransfersCard() {
         <FocusModal open onOpenChange={(next) => (next ? undefined : setSelected(null))}>
           <FocusModalContent>
             <FocusModalHeader>
-              <FocusModalTitle>Confirm bank transfer</FocusModalTitle>
+              <FocusModalTitle>{m.confirm_bank_transfer()}</FocusModalTitle>
             </FocusModalHeader>
             <FocusModalBody>
               <FocusModalDescription>
-                Mark {reference(selected.id)} as received and settle its reservation into an order.
+                {m.mark_as_received_and_settle_its_reservation_into({ id: reference(selected.id) })}
               </FocusModalDescription>
               {error ? (
                 <Alert variant="error" className="mt-3">
@@ -130,7 +133,7 @@ export function PendingTransfersCard() {
             <FocusModalFooter>
               <FocusModalClose asChild>
                 <Button type="button" variant="secondary" disabled={confirm.isPending}>
-                  Cancel
+                  {m.cancel()}
                 </Button>
               </FocusModalClose>
               <Button
@@ -138,7 +141,7 @@ export function PendingTransfersCard() {
                 isLoading={confirm.isPending}
                 onClick={() => confirm.mutate(selected.id)}
               >
-                Confirm received
+                {m.confirm_received()}
               </Button>
             </FocusModalFooter>
           </FocusModalContent>

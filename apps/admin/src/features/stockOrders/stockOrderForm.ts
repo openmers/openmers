@@ -1,4 +1,5 @@
 import type { ContractClient, contract } from "@openmers/contract"
+import { m } from "../../paraglide/messages.js"
 import { toMajorUnits, toMinorUnits } from "../prices/money"
 
 type Orders = ContractClient<typeof contract>["admin"]["stockOrders"]
@@ -9,26 +10,26 @@ export type StockOrderKind = StockOrder["kind"]
 /** Words of the two kinds; everything else on the screens is shared. */
 export const words = {
   transfer: {
-    title: "Transfers",
-    one: "transfer",
+    title: m.transfers(),
+    one: m.stock_transfer_one(),
     path: "/stock/transfers",
-    from: "From",
-    about: "Goods moving from one of your locations to another.",
-    open: "In transit",
-    send: "Send",
-    sent: "Transfer sent",
-    sendHint: "The units leave the source location now.",
+    from: m.from(),
+    about: m.goods_moving_from_one_of_your_locations_to(),
+    open: m.in_transit(),
+    send: m.send(),
+    sent: m.transfer_sent(),
+    sendHint: m.the_units_leave_the_source_location_now(),
   },
   purchase: {
-    title: "Purchase orders",
-    one: "purchase order",
+    title: m.purchase_orders(),
+    one: m.purchase_order(),
     path: "/stock/purchases",
-    from: "Supplier",
-    about: "Goods ordered from your suppliers.",
-    open: "Ordered",
-    send: "Mark as ordered",
-    sent: "Marked as ordered",
-    sendHint: "Send the order to your supplier yourself, e.g. by e-mail.",
+    from: m.supplier(),
+    about: m.goods_ordered_from_your_suppliers(),
+    open: m.ordered(),
+    send: m.mark_as_ordered(),
+    sent: m.marked_as_ordered(),
+    sendHint: m.send_the_order_to_your_supplier_yourself_e(),
   },
 } as const
 
@@ -36,8 +37,8 @@ export function statusLabel(
   kind: StockOrderKind,
   order: { status: StockOrder["status"]; done?: number },
 ): string {
-  if (order.status === "open") return order.done ? "Partly received" : words[kind].open
-  return { draft: "Draft", closed: "Received", cancelled: "Cancelled" }[order.status]
+  if (order.status === "open") return order.done ? m.partly_received() : words[kind].open
+  return { draft: m.draft(), closed: m.received(), cancelled: m.cancelled() }[order.status]
 }
 
 export type Line = {

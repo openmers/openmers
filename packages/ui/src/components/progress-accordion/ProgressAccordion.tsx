@@ -61,7 +61,7 @@ export function ProgressAccordionHeader({
     >
       <ProgressAccordionIndicator status={status} />
       {children}
-      <AccordionPrimitive.Trigger className="ml-auto" asChild>
+      <AccordionPrimitive.Trigger className="ms-auto" asChild>
         <IconButton variant="transparent">
           <Plus className="transform transition-transform group-data-[state=open]:rotate-45" />
         </IconButton>

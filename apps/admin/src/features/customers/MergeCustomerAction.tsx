@@ -18,16 +18,21 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { customerWriteMessage, toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 
+const BLOCKERS: Record<string, string> = {
+  ADDRESS_LIMIT_EXCEEDED: m.blocker_addresses(),
+  OPEN_RESERVATION: m.blocker_open_payment(),
+}
 const COUNT_LABELS: Record<string, string> = {
   orders: "orders",
   carts: "carts",
   addresses: "addresses",
-  groupMemberships: "group memberships",
+  groupMemberships: m.group_memberships(),
   tags: "tags",
   notes: "notes",
   consents: "consents",
-  channelLinks: "channel links",
+  channelLinks: m.channel_links(),
 }
 
 /** Irreversible merge of this customer (the source) into a kept customer found by search. */
@@ -55,7 +60,7 @@ export function MergeCustomerAction({ id }: { id: string }) {
   const merge = useMutation({
     mutationFn: (target: string) => rpc.admin.customers.merge({ keepId: target, mergeId: id }),
     onSuccess: () => {
-      toast.success("Customers merged")
+      toast.success(m.customers_merged())
       // Close first and drop the kept id so the preview is not refetched for a merged pair (409).
       setOpen(false)
       setKeepId(null)
@@ -84,23 +89,22 @@ export function MergeCustomerAction({ id }: { id: string }) {
           setOpen(true)
         }}
       >
-        Merge into another customer
+        {m.merge_into_another_customer()}
       </Button>
       <FocusModal open={open} onOpenChange={setOpen}>
         <FocusModalContent>
           <FocusModalHeader>
-            <FocusModalTitle>Merge into another customer</FocusModalTitle>
+            <FocusModalTitle>{m.merge_into_another_customer()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody className="flex flex-col gap-3">
             <FocusModalDescription>
-              Orders, carts, addresses, notes, consents, tags and groups move to the kept customer.
-              This customer can no longer sign in. This cannot be undone.
+              {m.orders_carts_addresses_notes_consents_tags_and_groups()}
             </FocusModalDescription>
             <Input
               type="search"
               maxLength={100}
-              aria-label="Search the kept customer"
-              placeholder="Search by name, email or phone"
+              aria-label={m.search_the_kept_customer()}
+              placeholder={m.search_by_name_email_or_phone()}
               value={draft}
               onChange={(event) => {
                 setDraft(event.target.value)
@@ -129,23 +133,31 @@ export function MergeCustomerAction({ id }: { id: string }) {
             ) : null}
             {report ? (
               <div className="flex flex-col gap-1">
-                <Text size="small">Keep: {report.keep.email}</Text>
-                <Text size="small">Moves {counts.join(", ")}</Text>
+                <Text size="small">{m.keep({ email: report.keep.email })}</Text>
+                <Text size="small">{m.moves({ counts: counts.join(", ") })}</Text>
                 {report.conflicts.duplicateTags.length > 0 ? (
                   <Text size="small">
-                    Duplicate tags: {report.conflicts.duplicateTags.join(", ")}
+                    {m.duplicate_tags({ duplicateTags: report.conflicts.duplicateTags.join(", ") })}
                   </Text>
                 ) : null}
                 <Text size="small">
-                  Addresses after merge: {report.conflicts.addressesAfterMerge}
+                  {m.addresses_after_merge({
+                    addressesAfterMerge: report.conflicts.addressesAfterMerge,
+                  })}
                 </Text>
                 {report.conflicts.hiddenChannelOrders > 0 ? (
                   <Text size="small">
-                    Orders in other channels: {report.conflicts.hiddenChannelOrders}
+                    {m.orders_in_other_channels({
+                      hiddenChannelOrders: report.conflicts.hiddenChannelOrders,
+                    })}
                   </Text>
                 ) : null}
                 {report.blockers.length > 0 ? (
-                  <Alert variant="error">Blocked: {report.blockers.join(", ")}</Alert>
+                  <Alert variant="error">
+                    {m.blocked({
+                      blockers: report.blockers.map((code) => BLOCKERS[code] ?? code).join(", "),
+                    })}
+                  </Alert>
                 ) : null}
               </div>
             ) : null}
@@ -154,7 +166,7 @@ export function MergeCustomerAction({ id }: { id: string }) {
           <FocusModalFooter>
             <FocusModalClose asChild>
               <Button type="button" variant="secondary" disabled={merge.isPending}>
-                Cancel
+                {m.cancel()}
               </Button>
             </FocusModalClose>
             <Button
@@ -164,7 +176,7 @@ export function MergeCustomerAction({ id }: { id: string }) {
               isLoading={merge.isPending}
               onClick={() => keepId && merge.mutate(keepId)}
             >
-              Merge customers
+              {m.merge_customers()}
             </Button>
           </FocusModalFooter>
         </FocusModalContent>

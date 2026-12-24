@@ -16,6 +16,7 @@ import { Link } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { AdjustStockForm } from "./AdjustStockForm"
 import { HeldStockForm } from "./HeldStockForm"
 import { StockHistory } from "./StockHistory"
@@ -34,7 +35,7 @@ export function VariantStockPage({ variantPublicId }: { variantPublicId: string 
   const locations = list ?? []
   // a level outside the list belongs to a location deleted before these units came back
   const nameOf = (id: string) =>
-    locations.find((item) => item.publicId === id)?.name ?? (list ? "Deleted location" : id)
+    locations.find((item) => item.publicId === id)?.name ?? (list ? m.deleted_location() : id)
   const movable = query.data?.some((level) => level.onHand > level.reserved)
 
   return (
@@ -42,10 +43,10 @@ export function VariantStockPage({ variantPublicId }: { variantPublicId: string 
       <Container className="flex flex-col gap-3">
         <div className="flex flex-col gap-1">
           <Link to="/stock" className="text-sm font-medium hover:underline">
-            ← Stock
+            {m.stock_2()}
           </Link>
           <Heading level="h2">
-            {found ? `${found.productName} · ${found.sku}` : `Stock · ${variantPublicId}`}
+            {found ? `${found.productName} · ${found.sku}` : m.stock_3({ variantPublicId })}
           </Heading>
         </div>
         {query.error ? (
@@ -53,20 +54,20 @@ export function VariantStockPage({ variantPublicId }: { variantPublicId: string 
         ) : !query.data ? (
           <Skeleton className="h-24" />
         ) : query.data.length === 0 ? (
-          <Text className="text-muted-foreground">No stock levels for this variant.</Text>
+          <Text className="text-muted-foreground">{m.no_stock_levels_for_this_variant()}</Text>
         ) : (
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHeaderCell>Location</TableHeaderCell>
-                <TableHeaderCell>On hand</TableHeaderCell>
-                <TableHeaderCell>Reserved</TableHeaderCell>
-                <TableHeaderCell>Safety</TableHeaderCell>
-                <TableHeaderCell>Damaged</TableHeaderCell>
-                <TableHeaderCell>Quality control</TableHeaderCell>
-                <TableHeaderCell>Available</TableHeaderCell>
-                <TableHeaderCell>Incoming</TableHeaderCell>
-                <TableHeaderCell>Shelf</TableHeaderCell>
+                <TableHeaderCell>{m.location()}</TableHeaderCell>
+                <TableHeaderCell>{m.on_hand()}</TableHeaderCell>
+                <TableHeaderCell>{m.reserved()}</TableHeaderCell>
+                <TableHeaderCell>{m.safety()}</TableHeaderCell>
+                <TableHeaderCell>{m.damaged()}</TableHeaderCell>
+                <TableHeaderCell>{m.quality_control()}</TableHeaderCell>
+                <TableHeaderCell>{m.available()}</TableHeaderCell>
+                <TableHeaderCell>{m.incoming()}</TableHeaderCell>
+                <TableHeaderCell>{m.shelf()}</TableHeaderCell>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -88,7 +89,7 @@ export function VariantStockPage({ variantPublicId }: { variantPublicId: string 
         )}
         {can("stock:write") && query.data && query.data.length > 0 ? (
           <div className="flex flex-col gap-3">
-            <Heading level="h3">Adjust stock</Heading>
+            <Heading level="h3">{m.adjust_stock()}</Heading>
             <AdjustStockForm
               variantPublicId={variantPublicId}
               levels={query.data}
@@ -98,13 +99,13 @@ export function VariantStockPage({ variantPublicId }: { variantPublicId: string 
         ) : null}
         {can("stock:write") && query.data && query.data.length > 0 ? (
           <div className="flex flex-col gap-3">
-            <Heading level="h3">Held stock and shelf</Heading>
+            <Heading level="h3">{m.held_stock_and_shelf()}</Heading>
             <HeldStockForm variantPublicId={variantPublicId} levels={query.data} nameOf={nameOf} />
           </div>
         ) : null}
         {can("stock:write") && query.data && movable && locations.length > 1 ? (
           <div className="flex flex-col gap-3">
-            <Heading level="h3">Move stock</Heading>
+            <Heading level="h3">{m.move_stock()}</Heading>
             <TransferStockForm
               variantPublicId={variantPublicId}
               levels={query.data}

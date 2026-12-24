@@ -15,6 +15,7 @@ import { Link } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
+import { m } from "../../paraglide/messages.js"
 
 /** The five newest orders from the indexed order table, each linked to its detail screen. */
 export function RecentOrders() {
@@ -30,7 +31,7 @@ export function RecentOrders() {
   if (query.data.items.length === 0) {
     return (
       <Text size="small" className="text-muted-foreground">
-        No orders yet.
+        {m.no_orders_yet()}
       </Text>
     )
   }
@@ -40,9 +41,9 @@ export function RecentOrders() {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHeaderCell>Order</TableHeaderCell>
-            <TableHeaderCell>Placed</TableHeaderCell>
-            <TableHeaderCell className="text-right">Total</TableHeaderCell>
+            <TableHeaderCell>{m.order()}</TableHeaderCell>
+            <TableHeaderCell>{m.placed()}</TableHeaderCell>
+            <TableHeaderCell className="text-end">{m.total()}</TableHeaderCell>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -58,7 +59,7 @@ export function RecentOrders() {
                 </Link>
               </TableCell>
               <TableCell>{formatDate(order.placedAt)}</TableCell>
-              <TableCell className="text-right tabular-nums">
+              <TableCell className="text-end tabular-nums">
                 <Money amount={order.totalGross} currency={order.currency} />
               </TableCell>
             </TableRow>

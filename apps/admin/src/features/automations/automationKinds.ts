@@ -1,4 +1,5 @@
 import type { rpc } from "../../lib/api"
+import { m } from "../../paraglide/messages.js"
 
 export type Automation = Awaited<ReturnType<typeof rpc.admin.automations.list>>["items"][number]
 
@@ -8,27 +9,27 @@ export const AUTOMATION_KINDS: Record<
   { name: string; description: string; after: string; unit: "hours" | "days" }
 > = {
   welcome: {
-    name: "Welcome new subscribers",
-    description: "To customers who say yes to marketing e-mail for the first time.",
-    after: "after they subscribe",
+    name: m.welcome_new_subscribers(),
+    description: m.to_customers_who_say_yes_to_marketing_e(),
+    after: m.after_they_subscribe(),
     unit: "hours",
   },
   first_order: {
-    name: "Thank customers for their first order",
-    description: "To customers who placed and paid their first order.",
-    after: "after the first order",
+    name: m.thank_customers_for_their_first_order(),
+    description: m.to_customers_who_placed_and_paid_their_first(),
+    after: m.after_the_first_order(),
     unit: "hours",
   },
   second_order: {
-    name: "Invite customers to a second order",
-    description: "To customers who still have only one order.",
-    after: "after the first order",
+    name: m.invite_customers_to_a_second_order(),
+    description: m.to_customers_who_still_have_only_one_order(),
+    after: m.after_the_first_order(),
     unit: "days",
   },
   win_back: {
-    name: "Win customers back",
-    description: "To customers who have not ordered again for a long time.",
-    after: "after the last order",
+    name: m.win_customers_back(),
+    description: m.to_customers_who_have_not_ordered_again_for(),
+    after: m.after_the_last_order(),
     unit: "days",
   },
 }
@@ -43,6 +44,8 @@ export function waitText(automation: Automation): string {
   const unit = waitUnit(automation)
   const amount = automation.delayHours / UNIT_HOURS[unit]
   const { after } = AUTOMATION_KINDS[automation.kind]
-  if (amount === 0) return `Right ${after}`
-  return `${amount} ${amount === 1 ? unit.slice(0, -1) : unit} ${after}`
+  if (amount === 0) return m.right({ after })
+  return unit === "days"
+    ? m.wait_days({ count: amount, after })
+    : m.wait_hours({ count: amount, after })
 }

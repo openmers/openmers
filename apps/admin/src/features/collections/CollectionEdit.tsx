@@ -5,6 +5,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { filledTranslations, mainTranslation, useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { sameChannels } from "../channels/channelIds"
 import { RecordFieldsCard } from "../customFields/RecordFieldsCard"
 import { usePageTitle } from "../shell/usePageTitle"
@@ -80,7 +81,7 @@ function EditForm({ collection }: { collection: CollectionDetail }) {
       return result
     },
     onSuccess: (result) => {
-      toast.success("Collection saved")
+      toast.success(m.collection_saved())
       setBase((current) => ({
         ...current,
         version: result.version,
@@ -118,7 +119,7 @@ function EditForm({ collection }: { collection: CollectionDetail }) {
       return { version: result.version, rule: next }
     },
     onSuccess: ({ version, rule: saved }) => {
-      toast.success(saved ? "Rule saved; members update shortly" : "Collection is manual")
+      toast.success(saved ? m.rule_saved_members_update_shortly() : m.collection_is_manual())
       setBase((current) => ({ ...current, version, rule: saved }))
       void queryClient.invalidateQueries({
         queryKey: rpc.admin.collections.get.key({ input: { publicId: base.publicId } }),

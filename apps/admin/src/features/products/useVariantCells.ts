@@ -3,6 +3,7 @@ import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/rea
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import { toMajorUnits, toMinorUnits } from "../prices/money"
 import { parseCount, usePriceStockColumns } from "./priceStock"
 import type { ProductDetail } from "./productFormState"
@@ -59,7 +60,7 @@ export function useVariantCells(shown: ProductDetail["variants"]) {
           const was = before ?? beforeOf(variantPublicId, list)
           const compareAtAmount = was.trim() === "" ? null : toMinorUnits(was, list.currency)
           if (amount === null || (compareAtAmount === null && was.trim() !== "")) {
-            throw new Error("Enter a valid price in every changed row.")
+            throw new Error(m.enter_a_valid_price_in_every_changed_row())
           }
           return [{ variantPublicId, amount, compareAtAmount }]
         })
@@ -73,7 +74,7 @@ export function useVariantCells(shown: ProductDetail["variants"]) {
           const value = typed[cell(variantPublicId, locationPublicId)]
           if (value === undefined) continue
           const count = parseCount(value)
-          if (count === null) throw new Error("Stock must be a whole number, zero or more.")
+          if (count === null) throw new Error(m.stock_must_be_a_whole_number_zero_or())
           // sent as a difference, so a sale made meanwhile is not overwritten
           const delta = count - onHand(index, locationPublicId)
           if (delta === 0) continue
@@ -83,7 +84,7 @@ export function useVariantCells(shown: ProductDetail["variants"]) {
     },
     onSuccess: () => {
       setProblem(null)
-      toast.success("Prices and stock saved")
+      toast.success(m.prices_and_stock_saved())
     },
     onError: (failure) =>
       setProblem(

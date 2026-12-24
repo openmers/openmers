@@ -1,3 +1,4 @@
+import { m } from "../../paraglide/messages.js"
 import type { FieldErrors, ShippingFormValues, ShippingMethodDetail } from "./shippingForm"
 
 type Limits = { postalCodes?: string[]; minOrder?: number }
@@ -19,9 +20,9 @@ export function parseLimits(values: ShippingFormValues, errors: FieldErrors, had
     .filter(Boolean)
   const minOrder = values.minOrder === "" ? undefined : Number(values.minOrder)
   if (!postalCodes.every((code) => /^[^*]{1,19}\*?$/.test(code)) || postalCodes.length > 500) {
-    errors.limits = "Write postal codes like 34122, or 341* for all that start with 341."
+    errors.limits = m.write_postal_codes_like_34122_or_341_for()
   } else if (minOrder !== undefined && !(Number.isInteger(minOrder) && minOrder >= 0)) {
-    errors.limits = "The least order amount is not a valid amount."
+    errors.limits = m.the_least_order_amount_is_not_a_valid()
   }
   if (postalCodes.length === 0 && minOrder === undefined) {
     return had ? { checkerCode: null, checkerArgs: null } : {}

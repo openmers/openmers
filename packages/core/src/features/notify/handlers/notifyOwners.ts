@@ -5,14 +5,16 @@ import { and, eq, isNull, or } from "drizzle-orm"
 import type { Platform } from "../../../platform"
 import { SUPER_ADMIN_ROLE } from "../../auth"
 import { getStaffEmails } from "../admin/staffEmails"
-import type { NotificationLang, NotificationTypeCode } from "../types"
+import { type NotificationLang, type NotificationTypeCode, toNotificationLang } from "../types"
 import { resolveChannel } from "./message"
 import { buildNotifyStatements } from "./shared"
 
+type Recipient = { email: string; lang: string | null }
+
 /** Active super-admins of this channel: an unscoped assignment, or one for the order's channel. */
-async function superAdminEmails(p: Pick<Platform, "db">, channelId: number): Promise<string[]> {
+async function superAdmins(p: Pick<Platform, "db">, channelId: number): Promise<Recipient[]> {
   const rows = await p.db
-    .selectDistinct({ email: adminUsers.email })
+    .selectDistinct({ email: adminUsers.email, lang: adminUsers.lang })
     .from(adminUsers)
     .innerJoin(adminRoleAssignments, eq(adminRoleAssignments.adminUserId, adminUsers.id))
     .innerJoin(roles, eq(roles.id, adminRoleAssignments.roleId))
@@ -23,12 +25,12 @@ async function superAdminEmails(p: Pick<Platform, "db">, channelId: number): Pro
         or(isNull(adminRoleAssignments.channelId), eq(adminRoleAssignments.channelId, channelId)),
       ),
     )
-  return rows.map((row) => row.email.trim()).filter((email) => email.length > 0)
+  return rows.map((row) => ({ ...row, email: row.email.trim() })).filter((row) => row.email !== "")
 }
 
 /**
- * `build` makes the snapshot in the shop's language, not the buyer's; `null` sends nothing. Nobody to
- * write to means nothing is written. A retried event reuses the deterministic ids and sends nothing twice.
+ * `build` makes the snapshot in the language the admin chose, else the shop's, never the buyer's; `null`
+ * sends nothing. Nobody to write to means nothing is written. A retried event reuses the deterministic ids and sends nothing twice.
  */
 export async function notifyOwners(
   ctx: { platform: Platform; now: number },
@@ -41,27 +43,35 @@ export async function notifyOwners(
 ): Promise<void> {
   const p = ctx.platform
   const [owners, staff] = await Promise.all([
-    superAdminEmails(p, input.channelId),
+    superAdmins(p, input.channelId),
     getStaffEmails(p.db, input.channelId),
   ])
-  const known = new Set(owners.map((email) => email.toLowerCase()))
-  const emails = [...owners, ...staff.filter((email) => !known.has(email))]
-  if (emails.length === 0) return
-  const lang = (await resolveChannel(p, input.channelId))?.lang ?? "en"
-  const data = await input.build(lang)
-  if (!data) return
+  const known = new Set(owners.map((owner) => owner.email.toLowerCase()))
+  const recipients: Recipient[] = [
+    ...owners,
+    ...staff.filter((email) => !known.has(email)).map((email) => ({ email, lang: null })),
+  ]
+  if (recipients.length === 0) return
+  const shopLang = (await resolveChannel(p, input.channelId))?.lang ?? "en"
+  const snapshots = new Map<NotificationLang, ReturnType<typeof input.build>>()
   const rows = await Promise.all(
-    emails.map((recipient) =>
-      buildNotifyStatements(p, {
+    recipients.map(async (recipient) => {
+      const lang = recipient.lang ? toNotificationLang(recipient.lang) : shopLang
+      const snapshot = snapshots.get(lang) ?? input.build(lang)
+      snapshots.set(lang, snapshot)
+      const data = await snapshot
+      if (!data) return []
+      return buildNotifyStatements(p, {
         now: ctx.now,
         sourcePublicId: input.sourcePublicId,
         type: input.type,
         salesChannelId: input.channelId,
         lang,
-        recipient,
+        recipient: recipient.email,
         data,
-      }),
-    ),
+      })
+    }),
   )
-  await p.atomic(rows.flat())
+  const statements = rows.flat()
+  if (statements.length > 0) await p.atomic(statements)
 }

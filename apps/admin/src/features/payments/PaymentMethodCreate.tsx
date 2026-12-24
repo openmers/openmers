@@ -5,6 +5,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { useDefaultChannel } from "../channels/useDefaultChannel"
 import { PageContainer } from "../shell/PageContainer"
 import { PaymentMethodForm } from "./PaymentMethodForm"
@@ -55,7 +56,7 @@ function CreateForm({ defs }: { defs: readonly HandlerDef[] }) {
       return result
     },
     onSuccess: (result) => {
-      toast.success("Payment method created")
+      toast.success(m.payment_method_created())
       void navigate({
         to: "/settings/payments/$paymentMethodCode",
         params: { paymentMethodCode: result.code },
@@ -81,7 +82,7 @@ function CreateForm({ defs }: { defs: readonly HandlerDef[] }) {
   return (
     <PageContainer>
       <Container>
-        <Heading level="h1">New payment method</Heading>
+        <Heading level="h1">{m.new_payment_method()}</Heading>
       </Container>
       <PaymentMethodForm
         mode="create"

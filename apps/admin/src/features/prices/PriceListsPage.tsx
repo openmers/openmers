@@ -19,6 +19,8 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
+import { statusLabel } from "../../lib/statusLabel"
+import { m } from "../../paraglide/messages.js"
 import { CreatePriceListDialog } from "./CreatePriceListDialog"
 import { DeletePriceListDialog } from "./DeletePriceListDialog"
 import { EditPriceListDialog } from "./EditPriceListDialog"
@@ -26,7 +28,7 @@ import { NoPriceVariantsSection } from "./NoPriceVariantsSection"
 import type { PriceList } from "./priceForm"
 
 function windowLabel(startsAt: number | null, endsAt: number | null): string {
-  if (startsAt === null && endsAt === null) return "Always"
+  if (startsAt === null && endsAt === null) return m.always()
   return `${startsAt === null ? "—" : formatDate(startsAt)} – ${endsAt === null ? "—" : formatDate(endsAt)}`
 }
 
@@ -42,10 +44,10 @@ export function PriceListsPage() {
   return (
     <Container className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
-        <Heading level="h2">Price lists</Heading>
+        <Heading level="h2">{m.price_lists_2()}</Heading>
         {canWrite ? (
           <Button type="button" size="small" onClick={() => setCreating(true)}>
-            Create price list
+            {m.create_price_list()}
           </Button>
         ) : null}
       </div>
@@ -56,19 +58,19 @@ export function PriceListsPage() {
       ) : !query.data ? (
         <Skeleton className="mx-6 h-24" />
       ) : query.data.length === 0 ? (
-        <Text className="text-muted-foreground">No price lists yet.</Text>
+        <Text className="text-muted-foreground">{m.no_price_lists_yet()}</Text>
       ) : (
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHeaderCell>Name</TableHeaderCell>
-              <TableHeaderCell>Type</TableHeaderCell>
-              <TableHeaderCell>Currency</TableHeaderCell>
-              <TableHeaderCell>Priority</TableHeaderCell>
-              <TableHeaderCell>Includes tax</TableHeaderCell>
-              <TableHeaderCell>Window</TableHeaderCell>
-              <TableHeaderCell>Status</TableHeaderCell>
-              {canWrite ? <TableHeaderCell>Actions</TableHeaderCell> : null}
+              <TableHeaderCell>{m.name()}</TableHeaderCell>
+              <TableHeaderCell>{m.type()}</TableHeaderCell>
+              <TableHeaderCell>{m.currency()}</TableHeaderCell>
+              <TableHeaderCell>{m.priority()}</TableHeaderCell>
+              <TableHeaderCell>{m.includes_tax()}</TableHeaderCell>
+              <TableHeaderCell>{m.window()}</TableHeaderCell>
+              <TableHeaderCell>{m.status()}</TableHeaderCell>
+              {canWrite ? <TableHeaderCell>{m.actions()}</TableHeaderCell> : null}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -84,7 +86,7 @@ export function PriceListsPage() {
                   </Link>
                 </TableCell>
                 <TableCell>
-                  <span className="capitalize">{list.type}</span>
+                  <span className="capitalize">{statusLabel(list.type)}</span>
                   {list.customerGroups.length > 0 ? (
                     <Text size="small" className="text-muted-foreground">
                       {list.customerGroups.map((group) => group.name).join(", ")}
@@ -93,9 +95,9 @@ export function PriceListsPage() {
                 </TableCell>
                 <TableCell>{list.currency}</TableCell>
                 <TableCell className="tabular-nums">{list.priority}</TableCell>
-                <TableCell>{list.includesTax ? "Yes" : "No"}</TableCell>
+                <TableCell>{list.includesTax ? m.yes() : m.no()}</TableCell>
                 <TableCell>{windowLabel(list.startsAt, list.endsAt)}</TableCell>
-                <TableCell className="capitalize">{list.status}</TableCell>
+                <TableCell className="capitalize">{statusLabel(list.status)}</TableCell>
                 {canWrite ? (
                   <TableCell>
                     <div className="flex items-center gap-2">
@@ -103,20 +105,20 @@ export function PriceListsPage() {
                         type="button"
                         size="small"
                         variant="secondary"
-                        aria-label={`Edit ${list.name}`}
+                        aria-label={m.edit_2({ name: list.name })}
                         onClick={() => setEditing(list)}
                       >
-                        Edit
+                        {m.edit()}
                       </Button>
                       {list.type === "base" ? null : (
                         <Button
                           type="button"
                           size="small"
                           variant="danger"
-                          aria-label={`Delete ${list.name}`}
+                          aria-label={m.delete_3({ name: list.name })}
                           onClick={() => setDeleting(list)}
                         >
-                          Delete
+                          {m.delete()}
                         </Button>
                       )}
                     </div>

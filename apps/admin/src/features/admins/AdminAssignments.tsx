@@ -14,6 +14,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import {
   type AdminAssignment,
   type AdminDetail,
@@ -56,7 +57,7 @@ export function AdminAssignments({
     onSuccess: () => {
       setError(null)
       setDraft({ roleId: "", channelId: null })
-      toast.success("Assignment added")
+      toast.success(m.assignment_added())
       void refresh()
     },
     onError: (failure) => setError(toApiError(failure).message),
@@ -70,7 +71,7 @@ export function AdminAssignments({
       }),
     onSuccess: () => {
       setError(null)
-      toast.success("Assignment removed")
+      toast.success(m.assignment_removed())
       void refresh()
     },
     onError: (failure) => setError(toApiError(failure).message),
@@ -78,7 +79,7 @@ export function AdminAssignments({
 
   function assign() {
     if (draft.roleId === "") {
-      setError("Choose a role before adding an assignment.")
+      setError(m.choose_a_role_before_adding_an_assignment())
       return
     }
     add.mutate()
@@ -90,8 +91,8 @@ export function AdminAssignments({
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHeaderCell>Role</TableHeaderCell>
-            <TableHeaderCell>Channel</TableHeaderCell>
+            <TableHeaderCell>{m.role()}</TableHeaderCell>
+            <TableHeaderCell>{m.channel()}</TableHeaderCell>
             {canWrite ? <TableHeaderCell /> : null}
           </TableRow>
         </TableHeader>
@@ -106,10 +107,10 @@ export function AdminAssignments({
                     size="small"
                     variant="danger"
                     disabled={disabled || remove.isPending}
-                    aria-label={`Remove ${assignment.roleCode}`}
+                    aria-label={m.remove_3({ roleCode: assignment.roleCode })}
                     onClick={() => remove.mutate(assignment)}
                   >
-                    Remove
+                    {m.remove_2()}
                   </Button>
                 </TableCell>
               ) : null}
@@ -118,7 +119,7 @@ export function AdminAssignments({
         </TableBody>
       </Table>
 
-      {admin.assignments.length === 0 ? <Hint>This admin has no assignments.</Hint> : null}
+      {admin.assignments.length === 0 ? <Hint>{m.this_admin_has_no_assignments()}</Hint> : null}
 
       {canWrite ? (
         roles && channels ? (
@@ -140,11 +141,11 @@ export function AdminAssignments({
               isLoading={add.isPending}
               onClick={assign}
             >
-              Add assignment
+              {m.add_assignment()}
             </Button>
           </div>
         ) : (
-          <Hint>Role and channel lists are unavailable.</Hint>
+          <Hint>{m.role_and_channel_lists_are_unavailable()}</Hint>
         )
       ) : null}
     </div>

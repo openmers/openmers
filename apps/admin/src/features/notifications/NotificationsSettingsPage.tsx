@@ -14,6 +14,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { MailService } from "./MailService"
 import { NotificationTemplateEditor } from "./NotificationTemplateEditor"
 import {
@@ -30,7 +31,7 @@ export function NotificationsSettingsPage() {
   const [selected, setSelected] = useState<NotificationType | null>(null)
   return (
     <Container className="flex flex-col gap-4">
-      <Heading level="h2">Notifications</Heading>
+      <Heading level="h2">{m.notifications()}</Heading>
       {selected ? (
         <NotificationTemplateEditor type={selected} onBack={() => setSelected(null)} />
       ) : (
@@ -64,10 +65,7 @@ function NotificationTypeList({ onEdit }: { onEdit: (type: NotificationType) => 
   return (
     <div className="flex max-w-2xl flex-col gap-3">
       {query.data.emailConfigured ? null : (
-        <Alert variant="warning">
-          E-mail is not set up, or its settings are incomplete, so notifications are not delivered.
-          Templates can still be edited.
-        </Alert>
+        <Alert variant="warning">{m.e_mail_is_not_set_up_or_its()}</Alert>
       )}
       {NOTIFICATION_TYPE_ORDER.map((type) => {
         const rows = query.data.items.filter((item) => item.type === type)
@@ -81,30 +79,32 @@ function NotificationTypeList({ onEdit }: { onEdit: (type: NotificationType) => 
                 {rows.map((item) =>
                   item.templateStored ? (
                     <Badge key={item.lang} color="green">
-                      {item.lang.toUpperCase()} customized
+                      {m.customized({ lang: item.lang.toUpperCase() })}
                     </Badge>
                   ) : (
-                    <Badge key={item.lang}>{item.lang.toUpperCase()} default</Badge>
+                    <Badge key={item.lang}>{m.default_2({ lang: item.lang.toUpperCase() })}</Badge>
                   ),
                 )}
               </div>
             </div>
-            <div className="ml-auto flex items-center gap-2">
+            <div className="ms-auto flex items-center gap-2">
               <Switch
-                aria-label={`Enable ${NOTIFICATION_LABELS[type]}`}
+                aria-label={m.enable_3({ label: NOTIFICATION_LABELS[type] })}
                 checked={locked || enabled}
                 disabled={locked || !canWrite || update.isPending}
                 onCheckedChange={(checked) => update.mutate({ type, enabled: checked })}
               />
-              <Text size="small">{locked ? "Always on" : enabled ? "Enabled" : "Disabled"}</Text>
+              <Text size="small">
+                {locked ? m.always_on() : enabled ? m.enabled() : m.disabled()}
+              </Text>
               {canWrite ? (
                 <Button
                   size="small"
                   variant="secondary"
-                  aria-label={`Edit ${NOTIFICATION_LABELS[type]}`}
+                  aria-label={m.edit_4({ label: NOTIFICATION_LABELS[type] })}
                   onClick={() => onEdit(type)}
                 >
-                  Edit
+                  {m.edit()}
                 </Button>
               ) : null}
             </div>

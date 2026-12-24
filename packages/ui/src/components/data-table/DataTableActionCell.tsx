@@ -34,7 +34,7 @@ export function DataTableActionCell({ ctx }: { ctx: DataTableCellContext<DataTab
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <IconButton size="small" variant="transparent" className="ml-1">
+        <IconButton size="small" variant="transparent" className="ms-1">
           <Ellipsis aria-hidden="true" />
         </IconButton>
       </DropdownMenuTrigger>

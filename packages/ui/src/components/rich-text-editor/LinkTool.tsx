@@ -1,6 +1,7 @@
 import { type Editor, useEditorState } from "@tiptap/react"
 import { Link } from "lucide-react"
 import { type FormEvent, useState } from "react"
+import { m } from "../../paraglide/messages.js"
 import { Button } from "../../ui/button"
 import { Input } from "../../ui/input"
 import { Popover, PopoverContent, PopoverTrigger } from "../../ui/popover"
@@ -40,7 +41,7 @@ export function LinkTool({ editor, disabled }: { editor: Editor; disabled: boole
       }}
     >
       <PopoverTrigger asChild>
-        <Tool label="Link" active={active} disabled={disabled}>
+        <Tool label={m.link()} active={active} disabled={disabled}>
           <Link />
         </Tool>
       </PopoverTrigger>
@@ -51,13 +52,13 @@ export function LinkTool({ editor, disabled }: { editor: Editor; disabled: boole
       >
         <form className="flex gap-2" onSubmit={apply}>
           <Input
-            aria-label="Link address"
+            aria-label={m.link_address()}
             placeholder="example.com"
             value={href}
             onChange={(event) => setHref(event.target.value)}
           />
           <Button type="submit" variant="secondary">
-            {active && !href.trim() ? "Remove" : "Apply"}
+            {active && !href.trim() ? m.remove() : m.apply()}
           </Button>
         </form>
       </PopoverContent>

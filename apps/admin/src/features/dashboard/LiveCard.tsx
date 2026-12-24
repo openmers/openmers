@@ -1,6 +1,7 @@
 import { Container, Heading, Text } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
+import { m } from "../../paraglide/messages.js"
 
 const REFRESH_MS = 30_000
 
@@ -12,14 +13,14 @@ export function LiveCard() {
   })
   if (!data) return null
   const counts = [
-    ["In the shop now", data.visitors],
-    ["With a full cart", data.cart],
-    ["In the checkout", data.checkout],
-    ["Just ordered", data.ordered],
+    [m.in_the_shop_now(), data.visitors],
+    [m.with_a_full_cart(), data.cart],
+    [m.in_the_checkout(), data.checkout],
+    [m.just_ordered(), data.ordered],
   ] as const
   return (
     <Container className="flex flex-col gap-4">
-      <Heading level="h2">Right now</Heading>
+      <Heading level="h2">{m.right_now()}</Heading>
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {counts.map(([label, count]) => (
           <div key={label} className="flex flex-col gap-1">

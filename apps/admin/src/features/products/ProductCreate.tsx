@@ -6,6 +6,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { CustomFieldsCard } from "../customFields/CustomFieldsEditor"
 import type { FieldValues } from "../customFields/fieldTypes"
 import { toMinorUnits } from "../prices/money"
@@ -36,14 +37,14 @@ export function ProductCreate() {
   const create = useMutation({
     mutationFn: (input: CreateInput) => rpc.admin.products.create(input),
     onSuccess: async (result) => {
-      toast.success("Product created")
+      toast.success(m.product_created())
       // The product exists now: a failure here is shown, and its page offers both fields again.
       await saveFirstPriceAndStock(result.publicId, {
         price: values.price,
         quantity: values.quantity,
         list,
         location,
-      }).catch(() => toast.error("The price or stock was not saved. Set it on this page."))
+      }).catch(() => toast.error(m.the_price_or_stock_was_not_saved_set()))
       void navigate({ to: "/products/$productId", params: { productId: result.publicId } })
     },
     onError: (error) => setErrors({ form: toApiError(error).message }),
@@ -53,10 +54,10 @@ export function ProductCreate() {
     const input = toCreateInput(values, customFields)
     const found = validate(input, "create")
     if (list && values.price.trim() !== "" && toMinorUnits(values.price, list.currency) === null) {
-      found.price = "Enter a valid price."
+      found.price = m.enter_a_valid_price()
     }
     if (values.quantity.trim() !== "" && parseCount(values.quantity) === null) {
-      found.quantity = "Enter a whole number, zero or more."
+      found.quantity = m.enter_a_whole_number_zero_or_more()
     }
     const optionProblem = optionsProblem(input.options ?? [])
     if (optionProblem) {
@@ -82,7 +83,7 @@ export function ProductCreate() {
       hasStock={location !== undefined}
       header={
         <Container>
-          <Heading level="h1">New product</Heading>
+          <Heading level="h1">{m.new_product()}</Heading>
         </Container>
       }
       mainExtra={

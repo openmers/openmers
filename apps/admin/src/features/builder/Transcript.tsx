@@ -1,6 +1,7 @@
 import { Button } from "@openmers/ui"
 import { Undo2 } from "@openmers/ui/icons"
 import type { rpc } from "../../lib/api"
+import { m } from "../../paraglide/messages.js"
 import { ApprovalCard } from "./ApprovalCard"
 import { ChatMarkdown } from "./ChatMarkdown"
 import { ChatMessage, ReasoningCard, ToolCallCard } from "./ChatParts"
@@ -37,11 +38,11 @@ export function Transcript({
 }) {
   return (
     <>
-      {view.messages.map((m) => (
-        <div key={m.seq} className="flex flex-col gap-2">
-          {m.reasoning && <ReasoningCard>{m.reasoning}</ReasoningCard>}
+      {view.messages.map((message) => (
+        <div key={message.seq} className="flex flex-col gap-2">
+          {message.reasoning && <ReasoningCard>{message.reasoning}</ReasoningCard>}
           {view.toolCalls
-            .filter((call) => call.messageSeq === m.seq)
+            .filter((call) => call.messageSeq === message.seq)
             .map((call) =>
               call.status === "pending_approval" && call.name === "serviceKeys_request" ? (
                 <KeyRequestCard
@@ -70,22 +71,22 @@ export function Transcript({
                 </ToolCallCard>
               ),
             )}
-          {m.text && (
-            <ChatMessage role={m.role === "user" ? "user" : "agent"}>
-              {m.role === "user" ? m.text : <ChatMarkdown>{m.text}</ChatMarkdown>}
+          {message.text && (
+            <ChatMessage role={message.role === "user" ? "user" : "agent"}>
+              {message.role === "user" ? message.text : <ChatMarkdown>{message.text}</ChatMarkdown>}
             </ChatMessage>
           )}
-          {m.role === "user" && m.undoable && onUndo && (
+          {message.role === "user" && message.undoable && onUndo && (
             <Button
               type="button"
               size="small"
               variant="transparent"
               className="self-end"
               disabled={undoPending}
-              onClick={() => onUndo(m.seq)}
+              onClick={() => onUndo(message.seq)}
             >
               <Undo2 aria-hidden size={14} />
-              Undo
+              {m.undo()}
             </Button>
           )}
         </div>

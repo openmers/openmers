@@ -2,6 +2,7 @@ import { Alert, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } 
 import { useQuery } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 const NO_PRICE_LIST = "__none__"
 
@@ -28,11 +29,11 @@ export function CompanyPriceListSelect({
         disabled={disabled}
         onValueChange={(next) => onValueChange(next === NO_PRICE_LIST ? "" : next)}
       >
-        <SelectTrigger id={id} aria-label="Price list">
+        <SelectTrigger id={id} aria-label={m.price_list()}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={NO_PRICE_LIST}>No price list</SelectItem>
+          <SelectItem value={NO_PRICE_LIST}>{m.no_price_list()}</SelectItem>
           {(priceLists.data ?? []).map((list) => (
             <SelectItem key={list.publicId} value={list.publicId}>
               {list.name}

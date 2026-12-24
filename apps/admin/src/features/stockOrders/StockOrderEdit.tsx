@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import { StockOrderDetails } from "./StockOrderDetails"
 import { StockOrderLines } from "./StockOrderLines"
 import { detailsOf, linesOf, type StockOrder, toDetails, toItems } from "./stockOrderForm"
@@ -25,7 +26,7 @@ export function StockOrderEdit({ order, canWrite }: { order: StockOrder; canWrit
         ...(items ? { items } : {}),
       }),
     onSuccess: async () => {
-      toast.success("Saved")
+      toast.success(m.saved_2())
       await saved()
     },
   })
@@ -37,7 +38,7 @@ export function StockOrderEdit({ order, canWrite }: { order: StockOrder; canWrit
 
   return (
     <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
-      <Heading level="h3">{draft ? "Products and details" : "Details"}</Heading>
+      <Heading level="h3">{draft ? m.products_and_details() : m.details()}</Heading>
       {save.error ? <Alert variant="error">{toApiError(save.error).message}</Alert> : null}
       {draft ? (
         <fieldset disabled={!editable} className="contents">
@@ -48,7 +49,7 @@ export function StockOrderEdit({ order, canWrite }: { order: StockOrder; canWrit
       {editable ? (
         <div>
           <Button type="submit" isLoading={save.isPending} disabled={items === null}>
-            Save
+            {m.save()}
           </Button>
         </div>
       ) : null}

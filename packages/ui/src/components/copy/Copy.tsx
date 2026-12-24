@@ -1,5 +1,6 @@
 import { CircleCheck, Copy as CopyIcon } from "lucide-react"
 import { type ComponentProps, type MouseEvent, useEffect, useState } from "react"
+import { m } from "../../paraglide/messages.js"
 import { cn } from "../../utils/cn"
 
 type Props = ComponentProps<"button"> & {
@@ -9,7 +10,7 @@ type Props = ComponentProps<"button"> & {
 
 export function Copy({ children, className, content, variant = "default", ...rest }: Props) {
   const [done, setDone] = useState(false)
-  const text = done ? "Copied" : "Copy"
+  const text = done ? m.copied() : m.copy()
   const iconClass = cn("text-muted-foreground", variant === "default" ? "size-4" : "size-3.5")
 
   useEffect(() => {
@@ -28,7 +29,7 @@ export function Copy({ children, className, content, variant = "default", ...res
 
   return (
     <button
-      aria-label="Copy code snippet"
+      aria-label={m.copy_code_snippet()}
       title={text}
       type="button"
       className={cn(

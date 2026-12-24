@@ -2,6 +2,7 @@ import { Button, Hint, Input, Label, Tabs, TabsContent, TabsList, TabsTrigger } 
 import { useState } from "react"
 import { LanguageLabel } from "../../components/LanguageLabel"
 import { RichTextEditor } from "../../components/RichTextEditor"
+import { m } from "../../paraglide/messages.js"
 import { renderContent } from "./markdown"
 import type { PageErrors, PageFormValues, PageTranslationValues } from "./pagesForm"
 
@@ -32,7 +33,7 @@ export function PageTranslationFields({
 
   return (
     <div className="flex flex-col gap-2">
-      <Label>Translations</Label>
+      <Label>{m.translations()}</Label>
       <Tabs value={lang} onValueChange={onLangChange}>
         <TabsList>
           {values.translations.map((item) => (
@@ -44,7 +45,7 @@ export function PageTranslationFields({
         {values.translations.map((item, index) => (
           <TabsContent key={item.lang} value={item.lang} className="flex flex-col gap-2">
             <div className="flex flex-col gap-1">
-              <Label htmlFor={`title-${item.lang}`}>Title</Label>
+              <Label htmlFor={`title-${item.lang}`}>{m.title()}</Label>
               <Input
                 id={`title-${item.lang}`}
                 value={item.title}
@@ -53,24 +54,24 @@ export function PageTranslationFields({
               />
             </div>
             <div className="flex flex-col gap-1">
-              <Label htmlFor={`slug-${item.lang}`}>Slug</Label>
+              <Label htmlFor={`slug-${item.lang}`}>{m.slug()}</Label>
               <Input
                 id={`slug-${item.lang}`}
                 value={item.slug}
                 onChange={(event) => rename(index, { slug: event.target.value })}
               />
-              <Hint>Leave empty to generate from the title; an unchanged stored slug is kept.</Hint>
+              <Hint>{m.leave_empty_to_generate_from_the_title_an()}</Hint>
             </div>
             <div className="flex flex-col gap-1">
               <div className="flex items-center justify-between">
-                <Label htmlFor={`body-${item.lang}`}>Body</Label>
+                <Label htmlFor={`body-${item.lang}`}>{m.body()}</Label>
                 <Button
                   type="button"
                   size="small"
                   variant="secondary"
                   onClick={() => setPreview((current) => !current)}
                 >
-                  {preview ? "Edit" : "Preview"}
+                  {preview ? m.edit() : m.preview()}
                 </Button>
               </div>
               {preview ? (
@@ -82,7 +83,7 @@ export function PageTranslationFields({
               ) : (
                 <RichTextEditor
                   value={item.bodyMd}
-                  placeholder="Write a page body"
+                  placeholder={m.write_a_page_body()}
                   onChange={(bodyMd) => rename(index, { bodyMd })}
                 />
               )}

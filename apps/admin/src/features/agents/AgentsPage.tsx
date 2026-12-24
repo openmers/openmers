@@ -15,6 +15,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { AgentForm } from "./AgentForm"
 import { AgentList } from "./AgentList"
 import { TemplatesGallery } from "./TemplatesGallery"
@@ -40,7 +41,7 @@ export function AgentsPage() {
   const invalidate = () => queryClient.invalidateQueries({ queryKey: rpc.admin.agents.list.key() })
 
   if (!canUse) {
-    return <Alert variant="error">You do not have permission for this action.</Alert>
+    return <Alert variant="error">{m.you_do_not_have_permission_for_this_action()}</Alert>
   }
   if (listQuery.error) return <Alert variant="error">{toApiError(listQuery.error).message}</Alert>
   if (templatesQuery.error) {
@@ -57,10 +58,9 @@ export function AgentsPage() {
     <Container className="flex flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <Heading level="h2">Agents</Heading>
+          <Heading level="h2">{m.agents()}</Heading>
           <Text size="small" className="text-muted-foreground">
-            Configure store agents for scheduled, event-driven and manual work. Execution comes from
-            triggers; this screen manages their setup.
+            {m.configure_store_agents_for_scheduled_event_driven_and()}
           </Text>
         </div>
         <div className="flex gap-2">
@@ -70,7 +70,7 @@ export function AgentsPage() {
             variant="secondary"
             onClick={() => setTab("templates")}
           >
-            Browse templates
+            {m.browse_templates()}
           </Button>
           <Button
             type="button"
@@ -80,7 +80,7 @@ export function AgentsPage() {
               setTab("custom")
             }}
           >
-            + New agent
+            {m.new_agent_2()}
           </Button>
         </div>
       </div>
@@ -96,11 +96,11 @@ export function AgentsPage() {
       ) : null}
 
       <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)}>
-        <TabsList aria-label="Agents">
-          <TabsTrigger value="outbound">Outbound</TabsTrigger>
-          <TabsTrigger value="inbound">Inbound</TabsTrigger>
-          <TabsTrigger value="custom">Custom</TabsTrigger>
-          <TabsTrigger value="templates">Templates</TabsTrigger>
+        <TabsList aria-label={m.agents()}>
+          <TabsTrigger value="outbound">{m.outbound()}</TabsTrigger>
+          <TabsTrigger value="inbound">{m.inbound()}</TabsTrigger>
+          <TabsTrigger value="custom">{m.custom()}</TabsTrigger>
+          <TabsTrigger value="templates">{m.templates()}</TabsTrigger>
         </TabsList>
         <TabsContent value="outbound" className="pt-3">
           <AgentList items={outbound} onChanged={() => void invalidate()} />

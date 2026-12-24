@@ -1,5 +1,6 @@
 import { Alert, Button, Container, Heading, Label, Skeleton } from "@openmers/ui"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import type { ProductDetail } from "./productFormState"
 import { beforeColumn, useVariantCells } from "./useVariantCells"
 import { PriceInput, StockInput } from "./VariantCells"
@@ -15,7 +16,7 @@ export function VariantPriceCard({ variant }: { variant: ProductDetail["variants
 
   return (
     <Container className="flex flex-col gap-3">
-      <Heading level="h2">Price and stock</Heading>
+      <Heading level="h2">{m.price_and_stock()}</Heading>
       {cells.error || cells.problem ? (
         <Alert variant="error">
           {cells.error ? toApiError(cells.error).message : cells.problem}
@@ -24,9 +25,9 @@ export function VariantPriceCard({ variant }: { variant: ProductDetail["variants
       {lists.map((list) => (
         <div key={list.publicId} className="grid gap-3 sm:grid-cols-2">
           <div className="flex flex-col gap-1">
-            <Label>Price ({list.currency})</Label>
+            <Label>{m.price_2({ currency: list.currency })}</Label>
             <PriceInput
-              label={`Price in ${list.currency}`}
+              label={m.price_in({ currency: list.currency })}
               list={list}
               disabled={locked}
               value={cells.price(id, list)}
@@ -34,9 +35,9 @@ export function VariantPriceCard({ variant }: { variant: ProductDetail["variants
             />
           </div>
           <div className="flex flex-col gap-1">
-            <Label>Price before discount ({list.currency})</Label>
+            <Label>{m.price_before_discount({ currency: list.currency })}</Label>
             <PriceInput
-              label={`Price before discount in ${list.currency}`}
+              label={m.price_before_discount_in({ currency: list.currency })}
               list={list}
               disabled={locked}
               value={cells.before(id, list)}
@@ -47,7 +48,7 @@ export function VariantPriceCard({ variant }: { variant: ProductDetail["variants
       ))}
       {locations.map((location) => (
         <div key={location.publicId} className="flex flex-col gap-1">
-          <Label>In stock at {location.name}</Label>
+          <Label>{m.in_stock_at({ name: location.name })}</Label>
           <StockInput cells={cells} variant={variant} location={location} />
         </div>
       ))}
@@ -59,7 +60,7 @@ export function VariantPriceCard({ variant }: { variant: ProductDetail["variants
           disabled={!cells.dirty || !cells.loaded}
           onClick={() => save.mutate()}
         >
-          Save price and stock
+          {m.save_price_and_stock()}
         </Button>
       ) : null}
     </Container>

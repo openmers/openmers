@@ -19,6 +19,7 @@ import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import { MENU_HANDLE_RE, MENU_MAX_TITLE_LENGTH } from "./menuTypes"
 
 /** Creates an empty menu for the active channel, then opens its editor. */
@@ -39,7 +40,7 @@ export function CreateMenuDialog({
     mutationFn: () =>
       rpc.admin.menus.set({ handle: handle.trim(), title: title.trim(), items: [] }),
     onSuccess: (result) => {
-      toast.success("Menu created")
+      toast.success(m.menu_created())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.menus.key() })
       onOpenChange(false)
       setHandle("")
@@ -54,13 +55,10 @@ export function CreateMenuDialog({
       {" "}
       <FocusModalContent>
         <FocusModalHeader>
-          <FocusModalTitle>New menu</FocusModalTitle>
+          <FocusModalTitle>{m.new_menu()}</FocusModalTitle>
         </FocusModalHeader>
         <FocusModalBody>
-          <FocusModalDescription>
-            The theme shows the menu “main” in the header and “footer” at the bottom. A handle
-            cannot be changed later.
-          </FocusModalDescription>
+          <FocusModalDescription>{m.the_theme_shows_the_menu_main_in_the()}</FocusModalDescription>
           <div className="mt-3 flex flex-col gap-3">
             {error ? (
               <Alert id="menu-create-error" role="alert" variant="error">
@@ -68,7 +66,7 @@ export function CreateMenuDialog({
               </Alert>
             ) : null}
             <div className="flex flex-col gap-1">
-              <Label htmlFor="menu-handle">Handle</Label>
+              <Label htmlFor="menu-handle">{m.handle()}</Label>
               <Input
                 id="menu-handle"
                 value={handle}
@@ -78,14 +76,14 @@ export function CreateMenuDialog({
                 aria-describedby={error ? "menu-create-error" : undefined}
                 onChange={(event) => setHandle(event.target.value)}
               />
-              <Hint>Lowercase letters, digits and hyphens, up to 40 characters.</Hint>
+              <Hint>{m.lowercase_letters_digits_and_hyphens_up_to_40()}</Hint>
             </div>
             <div className="flex flex-col gap-1">
-              <Label htmlFor="menu-title">Title</Label>
+              <Label htmlFor="menu-title">{m.title()}</Label>
               <Input
                 id="menu-title"
                 value={title}
-                placeholder="Main menu"
+                placeholder={m.main_menu()}
                 maxLength={MENU_MAX_TITLE_LENGTH}
                 aria-invalid={error ? true : undefined}
                 aria-describedby={error ? "menu-create-error" : undefined}
@@ -97,7 +95,7 @@ export function CreateMenuDialog({
         <FocusModalFooter>
           <FocusModalClose asChild>
             <Button type="button" variant="secondary" disabled={create.isPending}>
-              Cancel
+              {m.cancel()}
             </Button>
           </FocusModalClose>
           <Button
@@ -106,17 +104,17 @@ export function CreateMenuDialog({
             onClick={() => {
               setError(null)
               if (!MENU_HANDLE_RE.test(handle.trim())) {
-                setError("Handle must be 1-40 lowercase letters, digits or hyphens.")
+                setError(m.handle_must_be_1_40_lowercase_letters_digits())
                 return
               }
               if (title.trim() === "" || title.trim().length > MENU_MAX_TITLE_LENGTH) {
-                setError("Title must be 1-200 characters.")
+                setError(m.title_must_be_1_200_characters())
                 return
               }
               create.mutate()
             }}
           >
-            Create
+            {m.create()}
           </Button>
         </FocusModalFooter>
       </FocusModalContent>

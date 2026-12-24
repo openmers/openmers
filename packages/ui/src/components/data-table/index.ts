@@ -31,9 +31,6 @@ export { type DateGranularity, fromDateValue, toDateValue } from "./date-utils"
 export { type DataTableFeatureSet, dataTableFeatures } from "./features"
 export {
   DEFAULT_FORMAT_DATE_VALUE,
-  DEFAULT_RANGE_OPTION_END_LABEL,
-  DEFAULT_RANGE_OPTION_LABEL,
-  DEFAULT_RANGE_OPTION_START_LABEL,
   getFilterDisplayValue,
   getFilterOptions,
   isDateComparisonOperator,

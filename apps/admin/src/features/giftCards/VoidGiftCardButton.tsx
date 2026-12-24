@@ -14,6 +14,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 
 /** Voids one active gift card after confirmation and refreshes the list. */
 export function VoidGiftCardButton({ id }: { id: string }) {
@@ -22,7 +23,7 @@ export function VoidGiftCardButton({ id }: { id: string }) {
   const voidCard = useMutation({
     mutationFn: () => rpc.admin.giftCards.void({ id }),
     onSuccess: () => {
-      toast.success("Gift card voided")
+      toast.success(m.gift_card_voided())
       setOpen(false)
       void queryClient.invalidateQueries({ queryKey: rpc.admin.giftCards.key() })
     },
@@ -41,20 +42,20 @@ export function VoidGiftCardButton({ id }: { id: string }) {
           setOpen(true)
         }}
       >
-        Void
+        {m.void()}
       </Button>
       <Prompt variant="danger" open={open} onOpenChange={setOpen}>
         <PromptContent>
           <PromptHeader>
-            <PromptTitle>Void gift card?</PromptTitle>
+            <PromptTitle>{m.void_gift_card()}</PromptTitle>
             <PromptDescription>
-              The remaining balance can no longer be redeemed. This cannot be undone.
+              {m.the_remaining_balance_can_no_longer_be_redeemed()}
             </PromptDescription>
           </PromptHeader>
           <PromptFooter>
-            <PromptCancel disabled={voidCard.isPending}>Cancel</PromptCancel>
+            <PromptCancel disabled={voidCard.isPending}>{m.cancel()}</PromptCancel>
             <PromptAction isLoading={voidCard.isPending} onClick={() => voidCard.mutate()}>
-              Void
+              {m.void()}
             </PromptAction>
           </PromptFooter>
         </PromptContent>

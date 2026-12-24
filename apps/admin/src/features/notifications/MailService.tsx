@@ -2,6 +2,7 @@ import { Alert, Button, prompt, Text, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { serverErrorMessage } from "../apps/appsForm"
 import { MailEvents } from "./MailEvents"
 
@@ -19,12 +20,12 @@ export function MailService() {
   const onError = (error: unknown) => toast.error(serverErrorMessage(error))
   const use = useMutation({
     mutationFn: (service: Summary) => rpc.admin.notifications.service.use(service),
-    onSuccess: done("E-mail now goes out through this service"),
+    onSuccess: done(m.e_mail_now_goes_out_through_this_service()),
     onError,
   })
   const stop = useMutation({
     mutationFn: () => rpc.admin.notifications.service.stop({}),
-    onSuccess: done("This service no longer sends your e-mail"),
+    onSuccess: done(m.this_service_no_longer_sends_your_e_mail()),
     onError,
   })
   if (!query.data || !canGlobal("apps:write")) return null
@@ -34,8 +35,11 @@ export function MailService() {
       {tried ? (
         <Alert variant="info">
           <Text size="small">
-            A test e-mail went out through {tried.name} ({tried.host}) from {tried.from}. If it
-            arrived, you can send all e-mail this way.
+            {m.a_test_e_mail_went_out_through_from({
+              name: tried.name,
+              host: tried.host,
+              from: tried.from,
+            })}
           </Text>
           <Button
             type="button"
@@ -44,19 +48,19 @@ export function MailService() {
             isLoading={use.isPending}
             onClick={() => use.mutate(tried)}
           >
-            Send all e-mail through {tried.name}
+            {m.send_all_e_mail_through({ name: tried.name })}
           </Button>
         </Alert>
       ) : null}
       <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-card p-4">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <Text weight="plus">
-            {active ? `E-mail goes out through ${active.name}` : "Sending service"}
+            {active ? m.e_mail_goes_out_through({ name: active.name }) : m.sending_service()}
           </Text>
           <Text size="small" className="break-words text-muted-foreground">
             {active
-              ? `From ${active.from}, sent by ${active.host}`
-              : "To use a service of your own, ask the agent, for example: connect Resend and send our e-mail through it."}
+              ? m.from_sent_by({ from: active.from, host: active.host })
+              : m.to_use_a_service_of_your_own_ask()}
           </Text>
         </div>
         {active ? (
@@ -67,15 +71,14 @@ export function MailService() {
             isLoading={stop.isPending}
             onClick={async () => {
               const ok = await prompt({
-                title: `Stop sending through ${active.name}?`,
-                description:
-                  "E-mail goes back to the sender your server is set up with. Without one, no e-mail is sent.",
-                confirmText: "Stop",
+                title: m.stop_sending_through({ name: active.name }),
+                description: m.e_mail_goes_back_to_the_sender_your(),
+                confirmText: m.stop_2(),
               })
               if (ok) stop.mutate()
             }}
           >
-            Stop
+            {m.stop_2()}
           </Button>
         ) : null}
       </div>

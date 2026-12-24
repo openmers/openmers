@@ -6,6 +6,7 @@ import {
   getCustomerEvents,
   getStoreLock,
   listStorefrontApps,
+  loadShopTexts,
   loadStoreBrand,
   textIn,
   themeSettingsToCssVars,
@@ -26,12 +27,13 @@ export const channelInfoRoute = new Hono<RpcEnv>().get(
   shopQuery(shape),
   async (c) => {
     const { channel, platform } = c.var.rpc.ctx
-    const [theme, { logoMediaId: _, ...brand }, options, events, lock] = await Promise.all([
+    const [theme, { logoMediaId: _, ...brand }, options, events, lock, texts] = await Promise.all([
       themeState(platform, channel.id),
       loadStoreBrand(platform, channel.id),
       getCheckoutOptions(platform.db, channel.id),
       getCustomerEvents(platform.db, channel.id),
       getStoreLock(platform.db, channel.id),
+      loadShopTexts(platform.db, channel.id),
     ])
     const [warehouse] = await platform.db
       .select({ country: stockLocations.countryCode })
@@ -48,6 +50,7 @@ export const channelInfoRoute = new Hono<RpcEnv>().get(
         type: channel.type,
         defaultLang: channel.defaultLang,
         langs: [...channel.langs],
+        texts,
         markets: await platform.db
           .select({
             id: markets.publicId,

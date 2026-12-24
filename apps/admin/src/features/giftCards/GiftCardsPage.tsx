@@ -18,13 +18,15 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate, formatMoney } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
+import { getLocale } from "../../paraglide/runtime.js"
 import { CreateGiftCardDialog } from "./CreateGiftCardDialog"
 import { EditGiftCard } from "./EditGiftCard"
 import { VoidGiftCardButton } from "./VoidGiftCardButton"
 
 // a card runs to the end of its last day in UTC
-const lastDay = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" })
-const STATUS_LABELS = { active: "Unused", redeemed: "Redeemed", void: "Void" } as const
+const lastDay = new Intl.DateTimeFormat(getLocale(), { dateStyle: "medium", timeZone: "UTC" })
+const STATUS_LABELS = { active: m.unused(), redeemed: m.redeemed(), void: m.void() } as const
 
 /** Gift cards: list with last four digits, create and void. The plain code only appears on create. */
 export function GiftCardsPage() {
@@ -43,34 +45,34 @@ export function GiftCardsPage() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-3">
-        <Heading level="h2">Gift cards</Heading>
+        <Heading level="h2">{m.gift_cards()}</Heading>
         {canWrite ? <CreateGiftCardDialog /> : null}
       </div>
       <Input
         type="search"
         value={q}
         onChange={(event) => setQ(event.target.value)}
-        placeholder="Search by code or note"
-        aria-label="Search gift cards"
+        placeholder={m.search_by_code_or_note()}
+        aria-label={m.search_gift_cards()}
         className="max-w-sm"
       />
       {items.length === 0 ? (
         <Container>
           <Text size="small" className="text-muted-foreground">
-            No gift cards yet.
+            {m.no_gift_cards_yet()}
           </Text>
         </Container>
       ) : (
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHeaderCell>Code</TableHeaderCell>
-              <TableHeaderCell className="text-right">Amount</TableHeaderCell>
-              <TableHeaderCell>Status</TableHeaderCell>
-              <TableHeaderCell>Note</TableHeaderCell>
-              <TableHeaderCell>Expires</TableHeaderCell>
-              <TableHeaderCell>Redeemed</TableHeaderCell>
-              <TableHeaderCell>Created</TableHeaderCell>
+              <TableHeaderCell>{m.code()}</TableHeaderCell>
+              <TableHeaderCell className="text-end">{m.amount()}</TableHeaderCell>
+              <TableHeaderCell>{m.status()}</TableHeaderCell>
+              <TableHeaderCell>{m.note()}</TableHeaderCell>
+              <TableHeaderCell>{m.expires()}</TableHeaderCell>
+              <TableHeaderCell>{m.redeemed()}</TableHeaderCell>
+              <TableHeaderCell>{m.created()}</TableHeaderCell>
               {canWrite ? <TableHeaderCell /> : null}
             </TableRow>
           </TableHeader>
@@ -78,7 +80,7 @@ export function GiftCardsPage() {
             {items.map((item) => (
               <TableRow key={item.publicId}>
                 <TableCell className="tabular-nums">••••{item.codeLast4}</TableCell>
-                <TableCell className="text-right tabular-nums">
+                <TableCell className="text-end tabular-nums">
                   {formatMoney(item.amount, item.currency)}
                 </TableCell>
                 <TableCell>{STATUS_LABELS[item.status]}</TableCell>
@@ -91,7 +93,7 @@ export function GiftCardsPage() {
                 </TableCell>
                 <TableCell>{formatDate(item.createdAt)}</TableCell>
                 {canWrite ? (
-                  <TableCell className="text-right">
+                  <TableCell className="text-end">
                     {item.status === "active" ? (
                       <div className="flex justify-end gap-2">
                         <EditGiftCard card={item} />

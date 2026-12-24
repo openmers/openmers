@@ -6,6 +6,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { filledTranslations, useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 import { sameChannels } from "../channels/channelIds"
 import { PageContainer } from "../shell/PageContainer"
 import { usePageTitle } from "../shell/usePageTitle"
@@ -57,7 +58,7 @@ function EditForm({ facet }: { facet: FacetDetail }) {
       return result
     },
     onSuccess: (result) => {
-      toast.success("Facet saved")
+      toast.success(m.facet_saved())
       if (result.code !== base.code) {
         void navigate({
           to: "/settings/facets/$facetCode",

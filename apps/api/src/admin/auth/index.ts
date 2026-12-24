@@ -16,6 +16,7 @@ import { setCredentialPassword } from "../../auth/password"
 import { fromContract, guardOf } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
 import { changeEmailRoutes } from "./changeEmail"
+import { changeLanguageRoutes } from "./changeLanguage"
 import { setCookies } from "./setCookies"
 import { twoFactorRoutes } from "./twoFactor"
 
@@ -51,6 +52,7 @@ export function adminLoginEmailKey(email: string): string {
  */
 export const authRoutes = new Hono<RpcEnv>()
   .route("/", changeEmailRoutes)
+  .route("/", changeLanguageRoutes)
   .route("/", twoFactorRoutes)
   .post("/login", login.guard, login.input, async (c) => {
     const input = c.req.valid("json")

@@ -1,4 +1,5 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@openmers/ui"
+import { m } from "../../paraglide/messages.js"
 
 const RATINGS = ["5", "4", "3", "2", "1"]
 const ANY = "any"
@@ -14,11 +15,11 @@ export function ReviewRatingSelect(props: {
       value={props.value === undefined ? ANY : String(props.value)}
       onValueChange={(value) => props.onChange(value === ANY ? undefined : Number(value))}
     >
-      <SelectTrigger aria-label="Rating filter" className="w-32">
+      <SelectTrigger aria-label={m.rating_filter()} className="w-32">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value={ANY}>Any rating</SelectItem>
+        <SelectItem value={ANY}>{m.any_rating()}</SelectItem>
         {RATINGS.map((value) => (
           <SelectItem key={value} value={value}>
             {value} / 5

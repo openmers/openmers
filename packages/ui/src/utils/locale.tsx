@@ -1,4 +1,5 @@
 import { createContext, type ReactNode, useContext } from "react"
+import { getLocale } from "../paraglide/runtime.js"
 
 const LocaleContext = createContext<string | undefined>(undefined)
 
@@ -7,9 +8,7 @@ export function LocaleProvider({ locale, children }: { locale: string; children:
   return <LocaleContext.Provider value={locale}>{children}</LocaleContext.Provider>
 }
 
-/** Locale from the nearest `LocaleProvider`, else the browser language, else `en`. */
+/** Locale from the nearest `LocaleProvider`, else the kit's own language. */
 export function useLocale(): string {
-  const fromContext = useContext(LocaleContext)
-  if (fromContext) return fromContext
-  return typeof navigator === "undefined" ? "en" : navigator.language || "en"
+  return useContext(LocaleContext) ?? getLocale()
 }

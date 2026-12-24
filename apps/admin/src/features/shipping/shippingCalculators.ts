@@ -1,3 +1,4 @@
+import { m } from "../../paraglide/messages.js"
 // Mirrors the built-in calculator argument schemas in
 // `packages/core/src/features/shipping/calculators/` for the admin form. The admin bundle must not
 // import core; the API still validates every argument against the real schema.
@@ -25,7 +26,7 @@ export type CalcDef = {
 
 const money: CalcFieldDef = {
   name: "amount",
-  label: "Amount",
+  label: m.amount(),
   kind: "int",
   min: 0,
   money: true,
@@ -33,40 +34,40 @@ const money: CalcFieldDef = {
 
 const fallback: CalcFieldDef = {
   name: "fallbackAmount",
-  label: "Fallback amount",
+  label: m.fallback_amount(),
   kind: "optionalInt",
   min: 0,
   money: true,
-  hint: "Used when weight or size is unknown. Empty means not eligible.",
+  hint: m.used_when_weight_or_size_is_unknown_empty(),
 }
 
-const tiers: CalcFieldDef = { name: "tiers", label: "Tiers", kind: "tiers" }
+const tiers: CalcFieldDef = { name: "tiers", label: m.tiers(), kind: "tiers" }
 
 export const CALCULATOR_DEFS: CalcDef[] = [
   {
     code: "flat",
-    label: "Flat fee",
-    description: "One fixed fee for every order.",
+    label: m.flat_fee(),
+    description: m.one_fixed_fee_for_every_order(),
     fields: [{ ...money }],
   },
   {
     code: "freeOver",
-    label: "Free over threshold",
-    description: "Free when the cart subtotal reaches the threshold, otherwise the fee applies.",
-    fields: [{ ...money, name: "threshold", label: "Threshold" }, money],
+    label: m.free_over_threshold(),
+    description: m.free_when_the_cart_subtotal_reaches_the_threshold(),
+    fields: [{ ...money, name: "threshold", label: m.threshold() }, money],
   },
   {
     code: "weightTier",
-    label: "Weight tiers",
-    description: "Fee by the total weight of physical items, in grams.",
+    label: m.weight_tiers(),
+    description: m.fee_by_the_total_weight_of_physical_items(),
     fields: [tiers, fallback],
   },
   {
     code: "desi",
-    label: "Desi tiers",
-    description: "Fee by volumetric weight: volume (cm³) divided by a carrier divisor.",
+    label: m.desi_tiers(),
+    description: m.fee_by_volumetric_weight_volume_cm3_divided_by(),
     fields: [
-      { name: "divisor", label: "Divisor", kind: "int", min: 1, hint: "Volume (cm³) / divisor." },
+      { name: "divisor", label: m.divisor(), kind: "int", min: 1, hint: m.volume_cm3_divisor() },
       tiers,
       fallback,
     ],
@@ -141,27 +142,27 @@ function parseIntField(
 
 function parseTiers(raw: CalcValue | undefined): { tiers?: unknown[]; error?: string } {
   const rows = Array.isArray(raw) ? raw : []
-  if (rows.length === 0) return { error: "Add at least one tier." }
+  if (rows.length === 0) return { error: m.add_at_least_one_tier() }
   const parsed: { upTo: number | null; amount: number }[] = []
   for (let index = 0; index < rows.length; index += 1) {
     const row = rows[index] as TierForm
     const amount = Number(row.amount.trim())
     // `Number("")` is 0, which would silently make the tier free.
     if (row.amount.trim() === "" || !Number.isInteger(amount) || amount < 0) {
-      return { error: `Tier ${index + 1}: amount must be a valid amount of 0 or more.` }
+      return { error: m.tier_amount_must_be_a_valid_amount_of({ index: index + 1 }) }
     }
     const upToText = row.upTo.trim()
     const upTo = upToText === "" ? null : Number(upToText)
     if (upTo !== null && (!Number.isInteger(upTo) || upTo < 1)) {
-      return { error: `Tier ${index + 1}: upper bound must be a positive whole number.` }
+      return { error: m.tier_upper_bound_must_be_a_positive_whole({ index: index + 1 }) }
     }
     const previous = parsed[index - 1]
     if (previous) {
       if (previous.upTo === null) {
-        return { error: "Only the last tier may have an empty upper bound." }
+        return { error: m.only_the_last_tier_may_have_an_empty() }
       }
       if (upTo !== null && upTo <= previous.upTo) {
-        return { error: `Tier ${index + 1}: upper bound must be larger than the previous tier.` }
+        return { error: m.tier_upper_bound_must_be_larger_than_the({ index: index + 1 }) }
       }
     }
     parsed.push({ upTo, amount })
@@ -186,10 +187,12 @@ export function parseCalculatorArgs(
       continue
     }
     const result = parseIntField(form[field.name], field)
-    if (result.error === "required") return { error: `${field.label} is required.` }
+    if (result.error === "required") return { error: m.is_required({ label: field.label }) }
     if (result.error === "invalid") {
-      if (field.money) return { error: `${field.label} must be a valid amount.` }
-      return { error: `${field.label} must be a whole number of ${field.min ?? 0} or more.` }
+      if (field.money) return { error: m.must_be_a_valid_amount({ label: field.label }) }
+      return {
+        error: m.must_be_a_whole_number_of_or_more({ label: field.label, min: field.min ?? 0 }),
+      }
     }
     if (result.value !== undefined) args[field.name] = result.value
   }

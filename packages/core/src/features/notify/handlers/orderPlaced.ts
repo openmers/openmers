@@ -5,6 +5,7 @@
 import { checkoutReservations, orderLines, orders, paymentMethods } from "@openmers/db"
 import { eq } from "drizzle-orm"
 import type { JobHandler } from "../../../jobs/types"
+import { loadShopTexts, shopTextIn } from "../../settings"
 import { buildOrderPlacedData, buildPaymentPendingData, toNotificationLang } from "../types"
 import { buildNotifyStatements, customerName, loadOrderRecipient, orderLinkData } from "./shared"
 
@@ -41,9 +42,15 @@ export const orderPlacedHandler: JobHandler = async (job, ctx) => {
       .leftJoin(paymentMethods, eq(paymentMethods.id, checkoutReservations.paymentMethodId))
       .where(eq(orders.id, order.id)),
   ])
+  const paymentMethod =
+    details?.paymentMethod &&
+    shopTextIn(await loadShopTexts(p.db, order.channelId), lang, details.paymentMethod)
   const build = pendingPayment ? buildPaymentPendingData : buildOrderPlacedData
   const data = {
-    ...build({ ...order, ...details, customerName: customerName(customer), lines }, lang),
+    ...build(
+      { ...order, ...details, paymentMethod, customerName: customerName(customer), lines },
+      lang,
+    ),
     ...orderLinkData(customer, orderPublicId),
     ...(!pendingPayment && lines.some((line) => line.giftCard) ? { giftCards: true } : {}),
   }

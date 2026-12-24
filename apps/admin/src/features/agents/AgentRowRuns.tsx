@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import type { AgentRun } from "./types"
 
 const STATUS_COLOR: Record<AgentRun["status"], "green" | "red" | "orange" | "grey"> = {
@@ -25,7 +26,7 @@ export function AgentRowRuns({ agentId }: { agentId: string }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <Text size="small" className="text-muted-foreground">
-        Last run:
+        {m.last_run()}
       </Text>
       <Badge color={STATUS_COLOR[latest.status]}>{latest.status}</Badge>
       {latest.summary ? (
@@ -39,7 +40,7 @@ export function AgentRowRuns({ agentId }: { agentId: string }) {
           params={{ sessionId: latest.sessionId }}
           className="text-sm font-medium hover:underline"
         >
-          Open chat
+          {m.open_chat()}
         </Link>
       ) : null}
     </div>

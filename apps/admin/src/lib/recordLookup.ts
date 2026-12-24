@@ -1,4 +1,5 @@
 import { COUNTRY_CODES } from "@openmers/contract/countries"
+import { getLocale } from "../paraglide/runtime.js"
 import { rpc } from "./api"
 import { mainTranslation } from "./languages"
 
@@ -18,7 +19,7 @@ export type RecordType =
 export type NamedRecord = { id: string; name: string }
 
 const LIMIT = 6
-const countryNames = new Intl.DisplayNames(["en"], { type: "region" })
+const countryNames = new Intl.DisplayNames([getLocale()], { type: "region" })
 const isContentType = (type: RecordType): type is `cty_${string}` => type.startsWith("cty_")
 
 async function customerGroups(): Promise<NamedRecord[]> {

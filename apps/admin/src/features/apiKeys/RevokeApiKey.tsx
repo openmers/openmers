@@ -15,6 +15,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { m } from "../../paraglide/messages.js"
 import type { ApiKeyListItem } from "./apiKeysForm"
 
 /** Confirms revoking a key; revoking is permanent. */
@@ -25,7 +26,7 @@ export function RevokeApiKey({ apiKey }: { apiKey: ApiKeyListItem }) {
   const revoke = useMutation({
     mutationFn: () => rpc.admin.apiKeys.revoke({ publicId: apiKey.publicId }),
     onSuccess: () => {
-      toast.success("API key revoked")
+      toast.success(m.api_key_revoked())
       setOpen(false)
       void queryClient.invalidateQueries({ queryKey: rpc.admin.apiKeys.key() })
     },
@@ -43,16 +44,16 @@ export function RevokeApiKey({ apiKey }: { apiKey: ApiKeyListItem }) {
           setOpen(true)
         }}
       >
-        Revoke
+        {m.revoke()}
       </Button>
       <FocusModal open={open} onOpenChange={setOpen}>
         <FocusModalContent>
           <FocusModalHeader>
-            <FocusModalTitle>Revoke API key</FocusModalTitle>
+            <FocusModalTitle>{m.revoke_api_key()}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody>
             <FocusModalDescription>
-              Revoking {apiKey.name} stops it for good; this cannot be undone.
+              {m.revoking_stops_it_for_good_this_cannot_be({ name: apiKey.name })}
             </FocusModalDescription>
             {error ? (
               <Alert variant="error" className="mt-3">
@@ -63,7 +64,7 @@ export function RevokeApiKey({ apiKey }: { apiKey: ApiKeyListItem }) {
           <FocusModalFooter>
             <FocusModalClose asChild>
               <Button type="button" variant="secondary" disabled={revoke.isPending}>
-                Cancel
+                {m.cancel()}
               </Button>
             </FocusModalClose>
             <Button
@@ -72,7 +73,7 @@ export function RevokeApiKey({ apiKey }: { apiKey: ApiKeyListItem }) {
               isLoading={revoke.isPending}
               onClick={() => revoke.mutate()}
             >
-              Revoke key
+              {m.revoke_key()}
             </Button>
           </FocusModalFooter>
         </FocusModalContent>

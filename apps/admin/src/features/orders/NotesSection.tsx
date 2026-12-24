@@ -15,6 +15,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
+import { m } from "../../paraglide/messages.js"
 
 type Note = {
   id: number
@@ -76,27 +77,27 @@ export function NotesSection({ orderId }: { orderId: string }) {
 
   return (
     <Container className="flex flex-col gap-3">
-      <Heading level="h3">Notes</Heading>
+      <Heading level="h3">{m.notes()}</Heading>
       {notes.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
-          No notes yet.
+          {m.no_notes_yet()}
         </Text>
       ) : null}
       {notes.map((note) => (
         <Container key={note.id} className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            {note.visibility === "customer" ? <Badge color="blue">Customer</Badge> : null}
-            {note.pinned ? <Badge>Pinned</Badge> : null}
+            {note.visibility === "customer" ? <Badge color="blue">{m.customer()}</Badge> : null}
+            {note.pinned ? <Badge>{m.pinned()}</Badge> : null}
             <Text size="small">{note.authorName}</Text>
             <Text size="small" className="text-muted-foreground">
               {formatDate(note.createdAt)}
-              {note.editedAt ? " (edited)" : ""}
+              {note.editedAt ? m.edited() : ""}
             </Text>
           </div>
           {editing?.id === note.id ? (
             <div className="flex flex-col gap-2">
               <Textarea
-                aria-label="Edit note"
+                aria-label={m.edit_note()}
                 rows={3}
                 maxLength={5000}
                 value={editing.body}
@@ -109,7 +110,7 @@ export function NotesSection({ orderId }: { orderId: string }) {
                   disabled={edit.isPending || editing.body.trim().length === 0}
                   onClick={() => edit.mutate({ id: note.id, body: editing.body })}
                 >
-                  Save
+                  {m.save()}
                 </Button>
                 <Button
                   type="button"
@@ -117,7 +118,7 @@ export function NotesSection({ orderId }: { orderId: string }) {
                   variant="secondary"
                   onClick={() => setEditing(null)}
                 >
-                  Cancel
+                  {m.cancel()}
                 </Button>
               </div>
             </div>
@@ -133,7 +134,7 @@ export function NotesSection({ orderId }: { orderId: string }) {
                 disabled={pin.isPending}
                 onClick={() => pin.mutate(note.id)}
               >
-                {note.pinned ? "Unpin" : "Pin"}
+                {note.pinned ? m.unpin() : m.pin()}
               </Button>
               {note.editable ? (
                 <Button
@@ -142,7 +143,7 @@ export function NotesSection({ orderId }: { orderId: string }) {
                   variant="secondary"
                   onClick={() => setEditing({ id: note.id, body: note.body })}
                 >
-                  Edit
+                  {m.edit()}
                 </Button>
               ) : null}
               <Button
@@ -152,7 +153,7 @@ export function NotesSection({ orderId }: { orderId: string }) {
                 disabled={remove.isPending}
                 onClick={() => remove.mutate(note.id)}
               >
-                Delete
+                {m.delete()}
               </Button>
             </div>
           ) : null}
@@ -161,10 +162,10 @@ export function NotesSection({ orderId }: { orderId: string }) {
       {canWrite ? (
         <div className="flex flex-col gap-2">
           <Textarea
-            aria-label="New note"
+            aria-label={m.new_note()}
             rows={3}
             maxLength={5000}
-            placeholder="Add an internal note"
+            placeholder={m.add_an_internal_note()}
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
           />
@@ -174,7 +175,7 @@ export function NotesSection({ orderId }: { orderId: string }) {
             disabled={add.isPending || draft.trim().length === 0}
             onClick={() => add.mutate()}
           >
-            Add note
+            {m.add_note()}
           </Button>
         </div>
       ) : null}

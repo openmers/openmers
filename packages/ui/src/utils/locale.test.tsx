@@ -7,9 +7,9 @@ function Show() {
 }
 
 describe("useLocale", () => {
-  it("falls back to the browser language", () => {
+  it("falls back to the language of the kit", () => {
     render(<Show />)
-    expect(screen.getByText(navigator.language)).toBeInTheDocument()
+    expect(screen.getByText("en")).toBeInTheDocument()
   })
 
   it("uses the nearest provider", () => {
