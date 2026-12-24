@@ -1,0 +1,55 @@
+---
+title: "How do webhooks tell another system about orders?"
+description: "Install a private app to receive signed events such as order.placed, and check their signature."
+sidebar:
+  label: "Webhooks"
+---
+
+Install a private app with the addresses that should receive events. Openmers then sends a signed `POST` to them whenever such an event happens.
+
+## How do you install one?
+
+Ask the assistant: "Install a private app called Warehouse that may read orders, and send order.placed to https://warehouse.example.com/hook." After you approve it, you get a signing secret and a token, each shown once. The app appears under **Settings → Apps**.
+
+The API does not accept the token yet. To read data, use an [API key](/develop/api).
+
+## Which events are there?
+
+`order.placed`, `order.fulfilled`, `order.completed`, `order.cancelled`, `fulfillment.shipped`, `fulfillment.delivered`, `return.requested`, `return.approved`, `return.rejected`, `refund.settled` and `refund.failed`.
+
+## What does a delivery look like?
+
+| Header | Contents |
+| --- | --- |
+| `X-Openmers-Event` | The event, such as `order.placed` |
+| `X-Openmers-Event-Id` | The same for every try of one event; use it to skip repeats |
+| `X-Openmers-Signature` | `t=<unix seconds>,v1=<signature>` |
+
+The body holds ids and no customer data, for example `{ "order": "ord_..." }`. Ask the [Admin API](/develop/api) for the rest.
+
+## How do you check the signature?
+
+Compute an HMAC-SHA256 of `<t>.<raw body>` with the signing secret and compare it with each `v1`. Refuse a timestamp older than five minutes.
+
+```js
+import { createHmac, timingSafeEqual } from "node:crypto"
+
+export function isGenuine(header, rawBody, secret) {
+  const parts = header.split(",").map((part) => part.split("="))
+  const time = parts.find(([key]) => key === "t")?.[1]
+  if (!time || Math.abs(Date.now() / 1000 - Number(time)) > 300) return false
+  const expected = createHmac("sha256", secret).update(`${time}.${rawBody}`).digest()
+  return parts.some(([key, value]) => {
+    const given = Buffer.from(value ?? "", "hex")
+    return key === "v1" && given.length === expected.length && timingSafeEqual(given, expected)
+  })
+}
+```
+
+## What happens when your server is down?
+
+Answer with a 2xx status within 10 seconds. Otherwise Openmers tries again with growing pauses, up to 10 times. After 20 failures in a row, deliveries to the app pause until you resume them under **Settings → Apps**.
+
+## How do you change the secret?
+
+Create a new one on the same page. The old one keeps working for 24 hours, and both signatures are sent during that time.

@@ -1,0 +1,51 @@
+---
+title: "Openmers'a yeni bir dil nasıl eklenir?"
+description: "Vitrinin, panelin, çekirdeğin ve bileşenlerin mesaj dosyalarını çevirin, sonra eksik kalmadığını kontrol edin."
+sidebar:
+  label: "Çeviriler"
+---
+
+Openmers'ın kendi metinleri her dil için bir mesaj dosyasında durur. Dört yere kendi dilinizin dosyasını ekleyin ve dilin kodunu listeye yazın.
+
+<Steps>
+<Step title="İngilizce dosyaları kopyalayın">
+
+| Klasör | Metinler |
+| --- | --- |
+| `apps/storefront/messages` | Mağaza |
+| `apps/admin/messages` | Yönetim paneli |
+| `packages/core/messages` | E-postalar, SMS ve belgeler |
+| `packages/ui/messages` | Panelin bileşenleri |
+
+`en.json` dosyasını örneğin `es.json` olarak kopyalayıp değerleri çevirin. Anahtarları ve `{name}` gibi süslü parantez içindekileri olduğu gibi bırakın.
+
+</Step>
+<Step title="Dili tanıtın">
+
+Kodu `packages/contract/src/shared/locales.ts` içindeki `LOCALES` listesine ve her `project.inlang/settings.json` dosyasındaki `locales` listesine ekleyin.
+
+</Step>
+<Step title="Politika metinlerini hazırlayın">
+
+Hazır politikalar `packages/core/src/features/pages/legal/templates` klasöründe. Yasa ülkeden ülkeye değiştiği için metni çevirmek tek başına yetmez.
+
+</Step>
+<Step title="Kontrol edin">
+
+```bash
+pnpm messages
+pnpm check:messages
+```
+
+Kontrol, eksik metinleri ve kaybolan yer tutucuları adıyla yazar.
+
+</Step>
+</Steps>
+
+## Nelerin eskidiği nasıl görülür?
+
+`pnpm translations` komutu `dist/translations/index.html` adresinde bir durum sayfası oluşturur.
+
+## Bu belgeler nasıl çevriliyor?
+
+`apps/docs/docs` içindeki her İngilizce sayfanın `apps/docs/docs/tr` altında aynı yolda Türkçesi vardır. Biri eksikse `pnpm check:docs` hata verir.

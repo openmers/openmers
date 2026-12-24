@@ -1,0 +1,48 @@
+---
+title: "What can the chat assistant do?"
+description: "The assistant works in the admin like a colleague. It reads the shop, prepares changes, and waits for your approval on risky steps."
+sidebar:
+  label: "Chat assistant"
+---
+
+The assistant is a chat in the admin that can do nearly everything the admin can, from "Which orders are waiting?" to "Create a summer collection with these five products". Switch between the plain admin and the assistant at the bottom right.
+
+## How do you set it up?
+
+Bring your own model. Any endpoint that speaks the OpenAI chat format works:
+
+```bash title=".env"
+OPENMERS_LLM_BASE_URL=https://api.example.com/v1
+OPENMERS_LLM_API_KEY=
+OPENMERS_LLM_MODEL=model-name
+```
+
+Restart the shop. The model has to support tool calls. Its provider charges you, and it receives what the assistant reads.
+
+## What does it do without asking?
+
+| Kind of step | What happens |
+| --- | --- |
+| Reading | Runs at once |
+| Ordinary changes | Run at once |
+| Deleting, or replacing something live | Waits for your approval |
+| Money, such as refunds and gift cards | Waits for your approval |
+| Sending something out | Waits for your approval |
+
+Products, promotions and payment methods it creates start as drafts or disabled. You find them under **Settings → Agent drafts**.
+
+## What can it never do?
+
+It cannot sign in for you, change roles or staff, see passwords and provider keys, publish its own drafts or apply a small app. Those stay with a person. [Agent tools](/reference/agent-tools) lists everything it can do.
+
+## Can you undo its work?
+
+Yes, you can undo what it did in a session. Drafts removed this way can be recovered for 7 days.
+
+## How does it learn about your shop?
+
+Write facts, rules and notes under **Settings → Memory**. It reads them in every chat, and rules are binding.
+
+## How do you limit the cost?
+
+Set a daily token limit under **Settings → AI usage**.

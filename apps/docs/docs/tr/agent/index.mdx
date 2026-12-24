@@ -1,0 +1,48 @@
+---
+title: "Sohbet asistanı neler yapabilir?"
+description: "Asistan panelde bir iş arkadaşı gibi çalışır. Mağazayı okur, değişiklikleri hazırlar, riskli adımlarda onayınızı bekler."
+sidebar:
+  label: "Sohbet asistanı"
+---
+
+Asistan, paneldeki bir sohbet ekranıdır ve panelde yapılan işlerin neredeyse tamamını yapar. "Hangi siparişler bekliyor?" diye sorabilir veya "Bu beş üründen bir yaz koleksiyonu oluştur" diyebilirsiniz. Düz panel ile asistan arasında sağ alttaki düğmeyle geçersiniz.
+
+## Nasıl kurulur?
+
+Kendi modelinizi bağlarsınız. OpenAI sohbet biçimini konuşan her adres çalışır:
+
+```bash title=".env"
+OPENMERS_LLM_BASE_URL=https://api.example.com/v1
+OPENMERS_LLM_API_KEY=
+OPENMERS_LLM_MODEL=model-adi
+```
+
+Mağazayı yeniden başlatın. Modelin araç çağırmayı desteklemesi gerekir. Ücreti model sağlayıcınız alır ve asistanın okuduğu bilgiler ona gider.
+
+## Hangi adımları sormadan yapar?
+
+| Adım türü | Ne olur |
+| --- | --- |
+| Okuma | Hemen çalışır |
+| Olağan değişiklik | Hemen çalışır |
+| Silme veya yayındaki bir şeyin yerine başkasını koyma | Onayınızı bekler |
+| Para iadesi ve hediye kartı gibi para işlemleri | Onayınızı bekler |
+| Dışarıya bir şey gönderme | Onayınızı bekler |
+
+Oluşturduğu ürünler, promosyonlar ve ödeme yöntemleri taslak veya kapalı başlar. Bunları **Ayarlar → Ajan taslakları** altında bulursunuz.
+
+## Neleri hiçbir zaman yapamaz?
+
+Sizin yerinize giriş yapamaz, rolleri ve ekibi değiştiremez, şifreleri ve sağlayıcı anahtarlarını göremez. Kendi taslaklarını yayınlayamaz ve küçük uygulamaları yürürlüğe koyamaz. Bu işler insanda kalır. Yapabildiği her şey [Ajan araçları](/reference/agent-tools) sayfasında.
+
+## Yaptığı iş geri alınabilir mi?
+
+Bir oturumda yaptıklarını geri alabilirsiniz. Böyle kaldırılan taslaklar 7 gün boyunca kurtarılabilir.
+
+## Mağazanızı nasıl öğrenir?
+
+**Ayarlar → Hafıza** altına bilgi, kural ve not yazın. Asistan bunları her sohbette okur ve kurallara uymak zorundadır.
+
+## Maliyet nasıl sınırlanır?
+
+**Ayarlar → Yapay zekâ kullanımı** altında günlük token sınırı belirleyin.

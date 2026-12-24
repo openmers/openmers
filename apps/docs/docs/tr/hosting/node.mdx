@@ -1,0 +1,48 @@
+---
+title: "Openmers kendi sunucunuzda nasıl çalışır?"
+description: "pnpm start komutunu HTTPS sağlayan bir ters vekil sunucunun arkasında çalıştırın ve mağazanın adresini yazın. S3 ve sağlık kontrolü de burada."
+sidebar:
+  label: "Node.js"
+---
+
+Openmers'ı [hızlı başlangıçtaki](/start/quickstart) gibi kurun ve `.env` dosyasında `OPENMERS_PUBLIC_URL` değerini yazın. Ardından `pnpm start` komutunu HTTPS sağlayan bir ters vekil sunucunun (reverse proxy) arkasında çalıştırın.
+
+## Adres nasıl ayarlanır?
+
+```bash title=".env"
+OPENMERS_PUBLIC_URL=https://magaza.example.com
+```
+
+E-postalardaki bağlantılar, ödeme dönüşleri ve giriş bu adresi kullanır. Uygulama 3000 numaralı portu dinler, `PORT` ile değiştirebilirsiniz.
+
+Caddy ile ayar iki satırdır:
+
+```txt title="Caddyfile"
+magaza.example.com {
+  reverse_proxy localhost:3000
+}
+```
+
+Sunucunuzun önünde Cloudflare varsa `OPENMERS_BEHIND_CLOUDFLARE=1` de yazın. İstek sınırları böylece ziyaretçileri ayrı ayrı sayar. Ziyaretçi adresini hangi vekil sunucuların bildirebileceğini `OPENMERS_TRUSTED_PROXIES` ile sınırlayabilirsiniz.
+
+## Mağaza sürekli nasıl açık kalır?
+
+`pnpm start` her şeyi derler ve ön planda çalışır, bu yüzden onu servis yöneticinizle başlatın. Depodaki `deploy/systemd/openmers.service` dosyası bir systemd örneğidir. Örnek, `/opt/openmers` altındaki derlenmiş kopyayı Litestream ile çalıştırır.
+
+## Dosyalar S3'e yüklenebilir mi?
+
+S3 uyumlu her depoya yüklenebilir:
+
+```bash title=".env"
+OPENMERS_STORAGE=s3
+OPENMERS_S3_ENDPOINT=https://s3.example.com
+OPENMERS_S3_BUCKET=magazam
+OPENMERS_S3_ACCESS_KEY_ID=
+OPENMERS_S3_SECRET_ACCESS_KEY=
+OPENMERS_MEDIA_URL=https://medya.example.com
+```
+
+## Çalıştığı nasıl kontrol edilir?
+
+- `GET /healthz`, veritabanına ulaşılıyorsa `{ "ok": true }` cevabını verir.
+- `GET /readyz` ayrıca iş kuyruğuna ve veritabanı güncellemelerinin tamamlandığına bakar.

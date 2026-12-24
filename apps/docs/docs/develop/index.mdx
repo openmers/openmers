@@ -1,0 +1,38 @@
+---
+title: "How is Openmers built?"
+description: "The structure of the code, the technology behind it, and which part to change for which job."
+sidebar:
+  label: "Architecture"
+---
+
+Openmers is one TypeScript monorepo. The API uses Hono, the admin is a React app, the storefront is an Astro site, and the database is SQLite or Cloudflare D1 through Drizzle.
+
+## Where is what?
+
+| Folder | Contents |
+| --- | --- |
+| `apps/api` | The API, for Node.js and Workers |
+| `apps/admin` | The admin panel |
+| `apps/storefront` | The storefront and its theme |
+| `apps/docs` | This documentation |
+| `packages/core` | The shop's logic, free of any platform code |
+| `packages/contract` | Input and output schemas of every API call |
+| `packages/db` | Tables, migrations and queries |
+| `packages/ui` | Components of the admin |
+| `packages/modules` | Payment, e-mail and SMS providers |
+
+## Which part do you change?
+
+| You want to | Use |
+| --- | --- |
+| Store extra data on products or orders | [Custom fields](/store/custom-fields), no code |
+| Add a page, a check or a schedule for one shop | A [small app](/agent/small-apps) |
+| Change how the shop looks | The [theme](/develop/themes) |
+| Connect a payment, mail or SMS provider | A [module](/develop/modules) |
+| Tell another system about orders | [Webhooks](/develop/webhooks) |
+| Build your own storefront or script | The [API](/develop/api) |
+| Change the shop's logic | `packages/core`, see [Contributing](/develop/contributing) |
+
+## How does a request travel?
+
+The storefront passes `/api`, `/rpc` and `/admin` on to the API, so the whole shop has one address. The API finds the channel from the domain, checks the session and permission, and calls a function in `packages/core`. That function writes its changes together with the jobs they cause, such as an e-mail, in one step. A background worker then runs the jobs and tries failed ones again.

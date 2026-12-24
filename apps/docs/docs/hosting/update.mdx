@@ -1,0 +1,53 @@
+---
+title: "How do you update Openmers?"
+description: "Back up, pull the new version, install and start again. The database updates itself."
+sidebar:
+  label: "Updating"
+---
+
+Back up, pull, install and start. Database migrations run by themselves and only ever add to the database.
+
+<Tabs>
+<Tab title="Node.js">
+
+Stop the shop, then:
+
+```bash
+pnpm backup
+git pull
+pnpm install
+pnpm start
+```
+
+</Tab>
+<Tab title="Docker">
+
+```bash
+git pull
+cd deploy/docker
+docker compose up -d --build
+```
+
+</Tab>
+<Tab title="Cloudflare">
+
+```bash
+git pull
+pnpm install
+pnpm deploy:cloudflare my-shop
+```
+
+</Tab>
+</Tabs>
+
+## How do you see which version is running?
+
+**Settings → System** shows the version, whether every migration is applied, and jobs that failed.
+
+## What if you changed the code?
+
+Commit your changes, so that `git pull` can merge them. Changes in `store.config.ts`, the theme folder and new modules rarely conflict. Changes in `packages/core` often do.
+
+## Can you go back to an older version?
+
+Restore the backup you made before the update together with the older code. An older version is not tested with a newer database.

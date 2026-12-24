@@ -1,0 +1,46 @@
+---
+title: "Mağaza nasıl yedeklenir ve geri yüklenir?"
+description: "Node.js'te pnpm backup, Docker'da Litestream, Cloudflare'de D1 geçmişi kullanılır. OPENMERS_KEK değerinin bir kopyasını mutlaka saklayın."
+sidebar:
+  label: "Yedek ve geri yükleme"
+---
+
+Node.js'te `pnpm backup` veritabanını, dosyaları ve `.env` dosyasını kopyalar. Bunun için mağazayı durdurmanız gerekmez. Docker veritabanını sürekli yedekler, Cloudflare de D1'in geçmişini tutar.
+
+:::danger[OPENMERS_KEK değerini saklayın]
+Bu anahtar kayıtlı ödeme ve servis anahtarlarını şifreler. Anahtar olmadan geri yüklenen veritabanı çalışır ama bütün sağlayıcı anahtarlarını yeniden girmeniz gerekir.
+:::
+
+## Node.js'te yedek nasıl alınır?
+
+```bash
+pnpm backup
+```
+
+Kopya `backups/<zaman>` klasörüne yazılır. İçinde gizli anahtarlarınız ve müşteri verileri bulunur. Kopyayı güvenli bir yerde ve başka bir bilgisayarda tutun.
+
+Geri yüklemek için önce mağazayı durdurun:
+
+```bash
+pnpm restore backups/<klasör>
+```
+
+O anda duran veriler silinmez, kenara alınır.
+
+## Docker'da nasıl geri yüklenir?
+
+Veritabanı dosyasını birimden kaldırın ve konteyneri başlatın. Konteyner en yeni kopyayı `LITESTREAM_REPLICA_URL` adresinden alır. Ayrıntılar [Docker](/hosting/docker) sayfasında.
+
+## Cloudflare'de nasıl geri yüklenir?
+
+D1 en çok 30 gün geriye dönebilir:
+
+```bash
+pnpm exec wrangler d1 time-travel restore magazam --timestamp=<zaman>
+```
+
+Bu komut yalnız veritabanını geri alır. R2'deki dosyalar kapsamın dışındadır.
+
+## Yedeğin çalıştığı nasıl anlaşılır?
+
+Yedeği başka bir bilgisayarda geri yükleyin ve paneli açın. **Ayarlar → Sistem** sürekli kopyanın kurulu olup olmadığını gösterir.

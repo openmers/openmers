@@ -1,0 +1,48 @@
+---
+title: "Ödeme, e-posta veya SMS sağlayıcısı nasıl eklenir?"
+description: "Bir modül paketi yazın, store.config.ts dosyasına ekleyin ve yeniden derleyin. Her modül türünün uyması gereken kurallar burada."
+sidebar:
+  label: "Sağlayıcı modülleri"
+---
+
+Modül, `packages/modules` altında bir dış servisi bağlayan pakettir. Modülü `store.config.ts` ve kökteki `package.json` dosyalarına ekleyip yeniden derleyin. Çekirdekte hiçbir şey değişmez.
+
+```ts title="store.config.ts"
+import { resend } from "@openmers/builtin-email-resend"
+import { stripe } from "@openmers/builtin-payment-stripe"
+import { defineStore } from "@openmers/core"
+
+export default defineStore({
+  payments: [stripe],
+  email: [resend],
+  sms: [],
+})
+```
+
+Yalnız `fetch` ve Web Crypto kullanın ki modül hem Node.js'te hem Cloudflare'de çalışsın.
+
+## Ödeme modülünde neler bulunur?
+
+Modül bir `PaymentHandlerDefinition` dışa aktarır:
+
+| Bölüm | Görevi |
+| --- | --- |
+| `handler` | `createCheckout`, `verifyWebhook` ve sağlayıcı destekliyorsa `fetchStatus`, `capture`, `refund` |
+| `args` | Yöneticinin değiştirebildiği ayarların Zod şeması, gizli değer içermez |
+| `form` | Panelde görünen ad, alanlar, anahtarlar ve webhook olayları |
+| `hostArgs` | Dönüş adresi gibi yalnız sunucunun bildiği ayarlar |
+
+Tam bir örnek `packages/modules/payment-stripe` klasöründe.
+
+## Parayı hangi kurallar korur?
+
+- Tutarlar para biriminin en küçük biriminde tam sayıdır. Yuvarlamanız gereken tutarı reddedin.
+- `verifyWebhook` yanlış imzada `null`, bu mağazayla ilgisi olmayan gerçek bir olayda `{ kind: "ignored" }` döndürür. Diğer olaylarda çekirdek sonucu `fetchStatus` ile doğrular.
+- `refund` yalnız sağlayıcı reddettiğinde `{ ok: false }` döndürür. Cevap kaybolduysa hata fırlatın. İade sonradan sonuçlandırılır ve ikinci kez gönderilmez.
+- Anahtarları hiçbir zaman kayıtlara yazmayın.
+
+Her ödeme modülü, sağlayıcının sahte bir sunucusuyla `providerContract.test.ts` testini geçmek zorundadır.
+
+## E-posta veya SMS modülünde neler bulunur?
+
+Modülü açan ortam değişkeni ve `send` işlevi olan bir sağlayıcı döndüren `create` işlevi bulunur. Gönderim başarısız olursa hata fırlatın. Mesaj aynı `idempotencyKey` ile yeniden denenir. SMS modülü hiçbir zaman ulaşılamayacak bir numara için `{ rejected }` döndürür.

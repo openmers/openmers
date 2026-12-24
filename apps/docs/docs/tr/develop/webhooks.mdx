@@ -1,0 +1,55 @@
+---
+title: "Webhook'lar siparişleri başka bir sisteme nasıl bildirir?"
+description: "order.placed gibi imzalı olayları almak için özel bir uygulama kurun ve imzasını kontrol edin."
+sidebar:
+  label: "Webhook'lar"
+---
+
+Olayları alacak adreslerle özel bir uygulama kurun. Openmers böyle bir olay olduğunda bu adreslere imzalı bir `POST` gönderir.
+
+## Nasıl kurulur?
+
+Asistana "Depo adında, siparişleri okuyabilen özel bir uygulama kur ve order.placed olayını https://depo.example.com/hook adresine gönder" yazın. Onayladığınızda bir imza anahtarı ve bir token alırsınız, ikisi de bir kez gösterilir. Uygulama **Ayarlar → Uygulamalar** altında görünür.
+
+API bu token'ı henüz kabul etmiyor. Veri okumak için bir [API anahtarı](/develop/api) kullanın.
+
+## Hangi olaylar var?
+
+`order.placed`, `order.fulfilled`, `order.completed`, `order.cancelled`, `fulfillment.shipped`, `fulfillment.delivered`, `return.requested`, `return.approved`, `return.rejected`, `refund.settled` ve `refund.failed` olayları var.
+
+## Gelen istek neye benzer?
+
+| Başlık | İçerik |
+| --- | --- |
+| `X-Openmers-Event` | `order.placed` gibi olay adı |
+| `X-Openmers-Event-Id` | Aynı olayın her denemesinde aynıdır, tekrarı atlamak için kullanın |
+| `X-Openmers-Signature` | `t=<unix saniye>,v1=<imza>` |
+
+Gövdede müşteri verisi yerine kimlikler bulunur, örneğin `{ "order": "ord_..." }`. Geri kalanını [Admin API](/develop/api) ile okuyun.
+
+## İmza nasıl kontrol edilir?
+
+`<t>.<ham gövde>` metninin HMAC-SHA256 özetini imza anahtarıyla hesaplayın ve her `v1` değeriyle karşılaştırın. Beş dakikadan eski zamanı reddedin.
+
+```js
+import { createHmac, timingSafeEqual } from "node:crypto"
+
+export function isGenuine(header, rawBody, secret) {
+  const parts = header.split(",").map((part) => part.split("="))
+  const time = parts.find(([key]) => key === "t")?.[1]
+  if (!time || Math.abs(Date.now() / 1000 - Number(time)) > 300) return false
+  const expected = createHmac("sha256", secret).update(`${time}.${rawBody}`).digest()
+  return parts.some(([key, value]) => {
+    const given = Buffer.from(value ?? "", "hex")
+    return key === "v1" && given.length === expected.length && timingSafeEqual(given, expected)
+  })
+}
+```
+
+## Sunucunuz kapalıysa ne olur?
+
+10 saniye içinde 2xx durum koduyla cevap verin. Cevap gelmezse Openmers giderek uzayan aralıklarla en çok 10 kez dener. Art arda 20 hatadan sonra uygulamaya gönderim durur ve siz **Ayarlar → Uygulamalar** altında sürdürene kadar bekler.
+
+## İmza anahtarı nasıl değişir?
+
+Aynı sayfada yeni bir anahtar oluşturun. Eskisi 24 saat daha çalışır ve bu sürede iki imza birden gönderilir.

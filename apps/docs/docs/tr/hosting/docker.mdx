@@ -1,0 +1,63 @@
+---
+title: "Openmers Docker ile nasıl çalışır?"
+description: "deploy/docker klasöründeki compose dosyası mağazayı, Caddy ile otomatik HTTPS'i ve Litestream ile sürekli yedeği birlikte kurar."
+sidebar:
+  label: "Docker"
+---
+
+`deploy/docker` klasöründeki compose dosyası mağazayı, HTTPS için Caddy'yi ve sürekli yedek için Litestream'i birlikte çalıştırır. Bir `.env` yazın, alan adınızı Caddyfile'a ekleyin ve başlatın.
+
+<Steps>
+<Step title="Alan adını sunucuya yönlendirin">
+
+Alan adı için bir A kaydı oluşturun. 80 ve 443 portları açık olmalı, çünkü Caddy sertifikayı bu portlardan alır.
+
+</Step>
+<Step title="Alan adını yazın">
+
+`deploy/Caddyfile` içindeki `shop.example.com` yerine kendi alan adınızı yazın.
+
+</Step>
+<Step title="Ayarları yazın">
+
+`deploy/docker/.env` dosyasını oluşturun:
+
+```bash
+OPENMERS_PUBLIC_URL=https://magaza.example.com
+OPENMERS_AUTH_SECRET=
+OPENMERS_KEK=
+LITESTREAM_REPLICA_URL=s3://kovam/magaza
+LITESTREAM_ACCESS_KEY_ID=
+LITESTREAM_SECRET_ACCESS_KEY=
+```
+
+İki gizli anahtarın her biri için `openssl rand -base64 32` komutunun çıktısını kullanın.
+
+</Step>
+<Step title="Başlatın">
+
+```bash
+cd deploy/docker
+docker compose up -d --build
+```
+
+Ardından alan adınızda `/admin` sayfasını hemen açıp sahip hesabını oluşturun. Sayfayı ilk açan kişi mağazanın sahibi olur.
+
+</Step>
+</Steps>
+
+## Yedek hedefi yazılmazsa ne olur?
+
+Mağaza açılır ve kayıtlara bir uyarı yazar. Bilerek yedeksiz çalışmak için `OPENMERS_BACKUP=off` yazın.
+
+## Geri yükleme nasıl çalışır?
+
+Başlangıçta veritabanı dosyası yoksa konteyner en yeni kopyayı `LITESTREAM_REPLICA_URL` adresinden geri yükler. Kopyalar 7 gün geriye gider. Litestream yalnız veritabanını yedekler. Bu yüzden `openmers-data` biriminde duran dosyaları ayrıca yedekleyin veya [S3'te tutun](/hosting/node).
+
+## Küçük uygulamalar nasıl açılır?
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.apps.yml up -d --build
+```
+
+Küçük uygulamalar kapalı bir alanda çalışır ve Docker'ın kuralları bu alanı engeller. Ek dosya mağazanın konteyneri için bu kuralların bir kısmını kaldırır ve hangileri olduğunu yazar. Ubuntu 23.10 ve sonrası bir adım daha ister, bu adım `openmers-apps.apparmor` dosyasında anlatılıyor.

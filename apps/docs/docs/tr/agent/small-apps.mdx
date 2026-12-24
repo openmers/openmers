@@ -1,0 +1,82 @@
+---
+title: "Küçük uygulama nedir, nasıl yaptırılır?"
+description: "Mağazanın henüz yapamadığı bir işi anlatın, asistan küçük bir uygulama yazsın. Siz inceler, dener ve yürürlüğe koyarsınız."
+sidebar:
+  label: "Küçük uygulamalar"
+---
+
+Küçük uygulama, mağazada olmayan bir özelliği ekler. Paketleme listesi, randevu veya sadakat puanı buna örnektir. İsteğinizi sohbette anlatırsınız, asistan uygulamayı taslak olarak yazar. Siz yürürlüğe koyana kadar mağazada hiçbir şey değişmez.
+
+## Nasıl yaptırılır?
+
+<Steps>
+<Step title="Anlatın">
+
+"Paketlenecek siparişleri gösteren bir sayfa istiyorum. Her siparişte bir düğme olsun ve kimin paketlediği yazsın."
+
+</Step>
+<Step title="Taslağı inceleyin">
+
+İnceleme sayfası uygulamanın neyi okuyup değiştirebileceğini, ne zaman çalıştığını ve hangi servislerle konuştuğunu açık bir dille yazar.
+
+</Step>
+<Step title="Deneyin">
+
+Uygulamayı mağazanın bir kopyasında çalıştırın. Kopya sonra silinir ve dışarıya hiçbir şey gitmez.
+
+</Step>
+<Step title="Yürürlüğe koyun">
+
+Bunu yalnız bir kişi yapabilir. Sonradan eski bir sürüme dönebilirsiniz.
+
+</Step>
+</Steps>
+
+## Uygulama neler yapabilir?
+
+- panelde bir sayfa gösterir
+- mağazada sayfalar ve her ürün sayfasında bir bölüm gösterir
+- olaylardan sonra veya zamanlı çalışır
+- ödeme sayfasında ek soru sorar ve siparişi reddedebilir
+- bir siparişin alıcısına yazar veya günlük sınıra kadar mağaza kredisi verir
+- izin verdiğiniz dış servislerle konuşur
+
+Ödeme alamaz, sepetteki fiyatı değiştiremez ve müşteri hesabına sayfa ekleyemez.
+
+## Güvenli mi?
+
+Kod mağazadan ayrı çalışır, dosyalara ve doğrudan internete erişemez. Yalnız incelemede gördüğünüz yetkileri kullanır. Dış servislerin anahtarlarını hiçbir zaman görmez.
+
+## Sunucuda ne gerekir?
+
+<Tabs>
+<Tab title="Node.js">
+
+`bubblewrap` kurulu bir Linux ve `workerd` programı gerekir:
+
+```bash
+npm i --prefix ~/workerd workerd
+```
+
+Programın tam yolunu `.env` dosyasına yazın. ARM işlemcide `workerd-linux-arm64` kullanın:
+
+```bash title=".env"
+OPENMERS_WORKERD=/home/ben/workerd/node_modules/@cloudflare/workerd-linux-64/bin/workerd
+```
+
+</Tab>
+<Tab title="Docker">
+
+[Ek compose dosyasını](/hosting/docker) kullanın.
+
+</Tab>
+<Tab title="Cloudflare">
+
+Workers Paid planına geçin ve [worker_loaders satırını açın](/hosting/cloudflare).
+
+</Tab>
+</Tabs>
+
+## Uygulama bozulursa ne olur?
+
+Art arda on hatadan sonra uygulamanın olayları ve zamanlı işleri durur, mağaza sahiplerine e-posta gider. Asistandan onarmasını isteyin. Onarım, inceleyeceğiniz yeni bir taslak olarak gelir.

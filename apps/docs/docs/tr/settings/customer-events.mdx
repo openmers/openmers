@@ -1,0 +1,28 @@
+---
+title: "Google, Meta veya kendi izleme kodunuz nasıl eklenir?"
+description: "Ziyaretçilerin ne yaptığını ölçüm ve reklam servislerine bildirin. Çerez bildirimi onay gelene kadar bekler."
+sidebar:
+  label: "Müşteri olayları"
+---
+
+**Ayarlar → Müşteri olayları** altında Google etiketi (`G-` veya `AW-`), Meta pikseli veya kendi JavaScript kodunuzu ekleyin. Bir piksel açıkken ziyaretçi çerez bildirimi görür ve onay vermeden hiçbir kod çalışmaz.
+
+Soruyu kapatabilirsiniz ama AB, Birleşik Krallık, Türkiye ve başka ülkelerin yasaları onay ister.
+
+## Hangi olaylar gönderilir?
+
+`page_viewed`, `product_viewed`, `collection_viewed`, `search_submitted`, `product_added_to_cart`, `cart_viewed`, `checkout_started` ve `checkout_completed` olayları gönderilir.
+
+## Kendi pikselinizi nasıl yazarsınız?
+
+```js
+analytics.subscribe("checkout_completed", (event) => {
+  console.log(event)
+})
+```
+
+Bütün olayları almak için `all_events` yazın. Kod sayfadan ayrı çalışır. Olayları alır ama mağazayı okuyamaz ve değiştiremez.
+
+## Ziyaretçi sayısı için bu gerekli mi?
+
+Gerekli değil. Mağazanın kendi [raporları](/store/reports) ziyaretçileri çerezsiz sayar.

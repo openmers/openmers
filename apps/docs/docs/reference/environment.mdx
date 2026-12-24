@@ -1,0 +1,76 @@
+---
+title: "Which environment variables does Openmers read?"
+description: "Every setting for .env, Docker and Cloudflare, with its default and what it does."
+sidebar:
+  label: "Environment variables"
+---
+
+Set these in `.env` on Node.js and Docker, or as `vars` and secrets on Cloudflare. `pnpm start` creates the two secrets and fills in the paths. An empty value counts as not set.
+
+## Which ones are required?
+
+| Variable | What it does |
+| --- | --- |
+| `OPENMERS_AUTH_SECRET` | Signs sessions; at least 32 characters |
+| `OPENMERS_KEK` | Encrypts stored keys; at least 32 characters. Without it no provider key can be saved |
+| `OPENMERS_DB` | Path of the SQLite file; set by `pnpm start` and Docker |
+
+## Which ones set the address and server?
+
+| Variable | What it does |
+| --- | --- |
+| `OPENMERS_PUBLIC_URL` | The public address, such as `https://shop.example.com` |
+| `OPENMERS_STOREFRONT_URL` | Only when the storefront has another address than the API |
+| `PORT` | Port of the server; `3000` |
+| `OPENMERS_MIGRATIONS_DIR` | Folder of migrations applied at start |
+| `OPENMERS_BEHIND_CLOUDFLARE` | `1` when Cloudflare is in front of a Node.js server |
+| `OPENMERS_TRUSTED_PROXIES` | Addresses that may name the visitor's address; empty means any private one |
+
+## Which ones set the file storage?
+
+| Variable | What it does |
+| --- | --- |
+| `OPENMERS_STORAGE` | `local` or `s3` |
+| `OPENMERS_STORAGE_DIR` | Folder for uploads |
+| `OPENMERS_MEDIA_URL` | Public address of the files; required for S3 |
+| `OPENMERS_S3_ENDPOINT`, `OPENMERS_S3_REGION`, `OPENMERS_S3_BUCKET` | Where the S3 bucket is |
+| `OPENMERS_S3_ACCESS_KEY_ID`, `OPENMERS_S3_SECRET_ACCESS_KEY` | Its keys |
+| `OPENMERS_S3_PATH_STYLE` | `true` for path-style addresses |
+
+## Which ones set e-mail and SMS?
+
+| Variable | What it does |
+| --- | --- |
+| `OPENMERS_EMAIL_FROM` | Sender address |
+| `OPENMERS_RESEND_API_KEY` | Sends through Resend |
+| `OPENMERS_SMTP_URL` | Sends through SMTP, Node.js only |
+| `OPENMERS_NETGSM_API_KEY` | Sends SMS through NetGSM |
+| `OPENMERS_SMS_FROM` | Registered SMS sender name |
+
+## Which ones set the assistant and small apps?
+
+| Variable | What it does |
+| --- | --- |
+| `OPENMERS_LLM_BASE_URL`, `OPENMERS_LLM_API_KEY`, `OPENMERS_LLM_MODEL` | The model; empty turns the assistant off |
+| `AGENT_MODELS` | More model names to choose from in the chat, separated by commas |
+| `OPENMERS_LLM_REASONING_EFFORT` | `low`, `high` or `max` |
+| `OPENMERS_WORKERD` | Full path of `workerd`; empty turns small apps off |
+| `OPENMERS_WORKERD_SANDBOX` | `bwrap`, or `none` only when the shop runs in a container of its own |
+
+## Which ones set tax and backups?
+
+| Variable | What it does |
+| --- | --- |
+| `OPENMERS_EXTERNAL_TAX_URL`, `OPENMERS_EXTERNAL_TAX_TOKEN` | An external tax service |
+| `OPENMERS_BACKUP` | `off` runs the container without backups |
+| `LITESTREAM_REPLICA_URL`, `LITESTREAM_ACCESS_KEY_ID`, `LITESTREAM_SECRET_ACCESS_KEY` | Where the Docker image copies the database |
+
+## Which ones are only for development?
+
+| Variable | What it does |
+| --- | --- |
+| `OPENMERS_API_ORIGIN`, `OPENMERS_ADMIN_ORIGIN` | Addresses of the API and admin for the storefront |
+| `OPENMERS_CHANNEL` | Channel to use when the domain does not tell |
+| `OPENMERS_WEBHOOK_ALLOW_PRIVATE` | `1` allows webhooks to local addresses; never in production |
+| `OPENMERS_SEED_ADMIN_PASSWORD`, `OPENMERS_SEED_IYZICO` | Used by the development seed |
+| `IYZICO_SANDBOX_API_KEY`, `IYZICO_SANDBOX_SECRET_KEY` | Sandbox keys for the seed |

@@ -1,0 +1,35 @@
+---
+title: "Müşteriler nasıl yönetilir?"
+description: "Siparişleri ve iletişim bilgilerini görün, müşterileri gruplayın, etiketleyin, içe aktarın, birleştirin ve kişisel veri isteklerini yanıtlayın."
+sidebar:
+  label: "Müşteriler"
+---
+
+**Müşteriler** sayfası sipariş veren, üye olan veya sizin eklediğiniz herkesi listeler. Müşteri sayfasında siparişler, adresler, gruplar, kredi, notlar ve pazarlama izni bulunur.
+
+## Gruplar nasıl çalışır?
+
+- **Elle yönetilen grup:** Üyeleri siz ekler ve çıkarırsınız.
+- **Akıllı grup:** Üyeleri "iki kez sipariş verdi" gibi bir kural belirler. Üyeler kendiliğinden değişir.
+
+Gruplar fiyatı, promosyonu, vergiyi ve kampanyanın kime gideceğini belirleyebilir. Elle yönetilen grup fiyatları yalnız **Ticareti etkiler** açıkken etkiler. Bu grubun üyeleri vergiden muaf da tutulabilir.
+
+## Müşteriler nasıl içe aktarılır?
+
+`email` sütunu olan bir CSV kullanın. Ad, telefon, etiket, adres ve `accepts marketing` sütunları isteğe bağlıdır. Kayıtlı müşterinin bilgileri korunur, yalnız boş alanlar dolar. Kimseye e-posta gitmez.
+
+`accepts marketing` sütununa yalnız izin vermiş kişiler için yes yazın.
+
+## Aynı kişinin iki kaydı nasıl birleştirilir?
+
+Birini açın, diğerini seçin ve önizlemeye bakın. Siparişler, adresler, notlar, izinler ve etiketler kalan kayda taşınır. Bu işlem geri alınamaz.
+
+## Kişisel veri isteği nasıl yanıtlanır?
+
+- **Dışa aktarma:** Bir müşterinin verilerini JSON olarak indirir.
+- **Silme:** Kişisel verileri kalıcı olarak siler. Yasa istediği için siparişler, ödemeler ve belgeler kalır.
+- **Yasal saklama:** Açık olduğu sürece silmeyi engeller.
+
+## İletişim bilgilerini kimler görür?
+
+Yalnız rolünde `customers:read_pii` yetkisi olan yöneticiler görür. Dış yapay zekâ ajanlarına e-posta ve telefon maskelenerek gösterilir.

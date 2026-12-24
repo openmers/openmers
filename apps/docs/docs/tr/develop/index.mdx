@@ -1,0 +1,38 @@
+---
+title: "Openmers nasıl kurulmuş?"
+description: "Kodun yapısı, kullanılan teknoloji ve hangi iş için hangi bölümün değiştirileceği."
+sidebar:
+  label: "Mimari"
+---
+
+Openmers tek bir TypeScript monorepo'sudur. API Hono ile, yönetim paneli React ile, vitrin Astro ile yazıldı. Veritabanı Drizzle üzerinden SQLite veya Cloudflare D1'dir.
+
+## Ne nerede?
+
+| Klasör | İçerik |
+| --- | --- |
+| `apps/api` | Node.js ve Workers için API |
+| `apps/admin` | Yönetim paneli |
+| `apps/storefront` | Vitrin ve teması |
+| `apps/docs` | Bu belgeler |
+| `packages/core` | Mağazanın mantığı, platform kodu içermez |
+| `packages/contract` | Her API çağrısının giriş ve çıkış şemaları |
+| `packages/db` | Tablolar, veritabanı güncellemeleri ve sorgular |
+| `packages/ui` | Panelin bileşenleri |
+| `packages/modules` | Ödeme, e-posta ve SMS sağlayıcıları |
+
+## Hangi iş için ne değişir?
+
+| İstediğiniz | Kullanacağınız |
+| --- | --- |
+| Ürün veya siparişte ek bilgi saklamak | [Özel alanlar](/store/custom-fields), kod gerekmez |
+| Tek mağazaya sayfa, kontrol veya zamanlı iş eklemek | [Küçük uygulama](/agent/small-apps) |
+| Mağazanın görünümünü değiştirmek | [Tema](/develop/themes) |
+| Ödeme, e-posta veya SMS sağlayıcısı bağlamak | [Modül](/develop/modules) |
+| Siparişleri başka bir sisteme bildirmek | [Webhook'lar](/develop/webhooks) |
+| Kendi vitrininizi veya betiğinizi yazmak | [API](/develop/api) |
+| Mağazanın mantığını değiştirmek | `packages/core`, önce [Katkı](/develop/contributing) sayfasını okuyun |
+
+## Bir istek nasıl işlenir?
+
+Vitrin `/api`, `/rpc` ve `/admin` isteklerini API'ye aktarır, bu yüzden bütün mağaza tek adreste durur. API alan adından kanalı bulur, oturumu ve yetkiyi kontrol eder, sonra `packages/core` içindeki bir işlevi çağırır. İşlev, değişikliği ve onun doğurduğu işleri (örneğin bir e-postayı) tek adımda yazar. Arka plandaki işçi bu işleri yapar ve başarısız olanları yeniden dener.

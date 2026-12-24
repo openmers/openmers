@@ -1,5 +1,7 @@
 packages:
   - "apps/*"
+  # Has its own lockfile, so installing a shop does not download the docs tooling.
+  - "!apps/docs"
   - "packages/*"
   - "packages/modules/*"
   - "packages/plugins/*"

@@ -1,0 +1,82 @@
+---
+title: "What are small apps, and how do you get one?"
+description: "Describe something the shop cannot do yet, and the assistant writes a small app for it. You review it, try it and apply it."
+sidebar:
+  label: "Small apps"
+---
+
+A small app adds something your shop does not have, such as a packing list page, appointment booking or loyalty points. You describe it in the chat, the assistant writes it as a draft, and nothing changes in the shop until you apply it.
+
+## How do you get one?
+
+<Steps>
+<Step title="Describe it">
+
+"I need a page with the orders to pack, a button for each, and who packed it."
+
+</Step>
+<Step title="Review the draft">
+
+The review page says in plain words what the app may read and change, when it runs and which services it talks to.
+
+</Step>
+<Step title="Try it">
+
+Run it on a copy of the shop. The copy is thrown away afterwards, and nothing leaves it.
+
+</Step>
+<Step title="Apply it">
+
+Only a person can do this. You can go back to an earlier version later.
+
+</Step>
+</Steps>
+
+## What can an app do?
+
+- show a page in the admin
+- show pages in the shop, and a part on every product page
+- run after events, or on a schedule
+- ask extra questions at the checkout and refuse an order
+- write to the buyer of an order, or give store credit up to a daily limit
+- talk to outside services you allow
+
+It cannot take payments, change prices in the cart or add pages to the customer account.
+
+## Is it safe?
+
+The code runs apart from the shop, without files and without network access of its own. It can use only the permissions you saw in the review. Keys of outside services are never visible to it.
+
+## What does the server need?
+
+<Tabs>
+<Tab title="Node.js">
+
+Linux with `bubblewrap`, and the `workerd` program:
+
+```bash
+npm i --prefix ~/workerd workerd
+```
+
+Set the full path of the program in `.env` (use `workerd-linux-arm64` on ARM):
+
+```bash title=".env"
+OPENMERS_WORKERD=/home/me/workerd/node_modules/@cloudflare/workerd-linux-64/bin/workerd
+```
+
+</Tab>
+<Tab title="Docker">
+
+Add the [extra compose file](/hosting/docker).
+
+</Tab>
+<Tab title="Cloudflare">
+
+Use the Workers Paid plan and [turn on the worker loader](/hosting/cloudflare).
+
+</Tab>
+</Tabs>
+
+## What if an app breaks?
+
+After ten failures in a row, its events and schedules stop and the owners get an e-mail. Ask the assistant to repair it; the fix is a new draft for you to review.

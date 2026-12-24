@@ -8,6 +8,8 @@
       "!.orkestra",
       "!pnpm-lock.yaml",
       "!**/dist",
+      "!**/.blume",
+      "!apps/docs/openapi.json",
       "!**/paraglide",
       "!**/dist-cloudflare",
       "!**/.wrangler",

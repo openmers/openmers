@@ -1,0 +1,15 @@
+{
+  "name": "@openmers/docs-site",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "blume dev",
+    "build": "blume build",
+    "deploy": "blume build && wrangler deploy"
+  },
+  "devDependencies": {
+    "blume": "2.3.2",
+    "wrangler": "4.176.2"
+  }
+}

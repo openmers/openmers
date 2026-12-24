@@ -1,0 +1,46 @@
+---
+title: "How do you back up and restore a shop?"
+description: "Use pnpm backup on Node.js, Litestream in Docker, and D1 time travel on Cloudflare. Always keep a copy of OPENMERS_KEK."
+sidebar:
+  label: "Backup and restore"
+---
+
+On Node.js, `pnpm backup` copies the database, the uploads and `.env`, also while the shop runs. Docker backs up the database continuously, and Cloudflare keeps a history of D1.
+
+:::danger[Keep OPENMERS_KEK]
+This key encrypts stored payment and service keys. A restored database without it still works, but you have to enter every provider key again.
+:::
+
+## How do you back up on Node.js?
+
+```bash
+pnpm backup
+```
+
+The copy goes to `backups/<time>`. It contains your secrets and customer data, so store it somewhere safe and on another computer.
+
+To restore, stop the shop first:
+
+```bash
+pnpm restore backups/<folder>
+```
+
+The data that was there is kept aside.
+
+## How do you restore in Docker?
+
+Remove the database file from the volume and start the container. It fetches the newest copy from `LITESTREAM_REPLICA_URL`. See [Docker](/hosting/docker).
+
+## How do you restore on Cloudflare?
+
+D1 can go back up to 30 days:
+
+```bash
+pnpm exec wrangler d1 time-travel restore my-shop --timestamp=<time>
+```
+
+This covers the database. Files in R2 are not part of it.
+
+## How do you know a backup works?
+
+Restore it on another computer and open the admin. **Settings → System** shows whether a continuous copy is set up.

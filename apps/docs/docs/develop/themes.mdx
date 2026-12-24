@@ -1,0 +1,43 @@
+---
+title: "How do you change the storefront theme?"
+description: "Edit the Astro templates of the default theme, use its data and translations, and keep to its rules."
+sidebar:
+  label: "Themes"
+---
+
+The theme is the folder `apps/storefront/src/themes/default`. It has a layout, one template per page, shared components and a stylesheet, written in Astro with Tailwind CSS 4.
+
+```txt
+themes/default/
+  Layout.astro
+  components/
+  templates/
+  theme.css
+  theme.json
+```
+
+## Which template belongs to which page?
+
+| Template | Page |
+| --- | --- |
+| `index.astro` | Home |
+| `product.astro` | Product |
+| `collection.astro`, `search.astro` | Lists |
+| `cart.astro`, `checkout.astro` | Cart and checkout |
+| `account*.astro` | Customer account |
+| `page.astro`, `blog.astro`, `post.astro` | Content |
+
+## Which rules does a theme follow?
+
+- No network calls, environment variables or dynamic code in the theme. Data arrives as props from the page.
+- Texts come from the message files, so that they can be translated. See [Translations](/develop/translations).
+- Use logical classes such as `ms-4` and `text-start`, which also work from right to left.
+- The shop works without JavaScript. Scripts only improve it.
+
+## How do you preview your changes?
+
+Run the storefront in [development mode](/develop/setup). Build and start the shop again to use them.
+
+## Can you install a theme as a package?
+
+Not yet. Keep your changes in your own copy of the repository, and merge new versions with git.

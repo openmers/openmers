@@ -42,6 +42,7 @@ pnpm dev:cloudflare      # admin on http://localhost:8787/admin/, storefront on 
 apps/api              API for self-hosted and Workers targets
 apps/admin            React admin SPA
 apps/storefront       Astro storefront
+apps/docs             docs.openmers.com (its own lockfile: run pnpm install inside it)
 packages/core         domain logic (no Node.js APIs, no process.env)
 packages/contract     shared Zod schemas and RPC contract
 packages/db           Drizzle schema, migrations, queries
@@ -62,6 +63,7 @@ Every pull request and push to `main` runs `pnpm install --frozen-lockfile` foll
 - `pnpm check:migrations` — migrations are add-only: applied `.sql` files and snapshots cannot be modified, deleted, or renamed; `_journal.json` only appends.
 - `pnpm check:deps` — feature dependency manifest is declared and acyclic; browser packages contain no server code.
 - `pnpm check:admin-ui` — admin UI contract check.
+- `pnpm check:docs` — generated docs pages match the code, every page has a Turkish version, every setting is described. `pnpm docs:reference` updates the generated ones.
 - `pnpm typecheck` — every workspace package with a `tsconfig.json`.
 - `pnpm build` — workspace build.
 - `pnpm --filter @openmers/ui size-check` — UI package size budget.
@@ -75,6 +77,7 @@ Other useful scripts: `pnpm format` (Biome auto-fix), `pnpm test:e2e` (end-to-en
 - Admin and storefront styling uses Tailwind CSS 4 utility classes only. In admin, use `@openmers/ui` components and theme tokens: no raw colors, arbitrary Tailwind values, inline styles, `<style>` blocks, or other component libraries. No custom CSS; add a missing primitive to `packages/ui` first.
 - Contract changes are additive-only. Add new fields, schemas, or procedures instead of removing or changing the meaning of existing ones.
 - Admin and chat-agent tool parity: every admin procedure must carry `agentTool` metadata or be listed with a reason in `packages/contract/src/admin/agentExempt.ts`. A contract test enforces this; a new admin endpoint cannot merge without one of the two.
+- A change that users, merchants or developers can notice also updates `apps/docs/docs` (English) and `apps/docs/docs/tr` (Turkish), and `changelog.mdx`, in the same commit.
 - Add tests for new logic. Unit tests sit next to the source as `*.test.ts` / `*.spec.ts`; integration tests live under `integration-tests/{api,core,race,contract}`.
 - Keep files small: aim under 150 lines; 250 is the hard limit enforced by `check:size`.
 - Every feature must work on both targets: Node.js + SQLite and Cloudflare Workers + D1. Do not use interactive transactions; use `atomic()`.

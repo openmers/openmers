@@ -1,0 +1,44 @@
+---
+title: "How do you set up a development environment?"
+description: "Run the API, admin and storefront with reload, and use the test and check commands."
+sidebar:
+  label: "Development setup"
+---
+
+Clone the repository, install it with pnpm, seed a database and start the three apps in separate terminals.
+
+```bash
+git clone https://github.com/openmers/openmers.git
+cd openmers
+pnpm install
+cp .env.example .env
+```
+
+Fill `OPENMERS_AUTH_SECRET` and `OPENMERS_KEK` in `.env` with `openssl rand -base64 32`, then:
+
+```bash
+pnpm --filter @openmers/api-app seed:dev
+pnpm --filter @openmers/api-app dev
+pnpm --filter @openmers/admin-app dev
+pnpm --filter @openmers/storefront-app dev
+```
+
+The seed prints a password for the first admin once.
+
+## How do you run it on Cloudflare locally?
+
+```bash
+pnpm build:cloudflare
+pnpm dev:cloudflare
+```
+
+Both Workers then run in the local Workers runtime with a local D1. The admin is on `http://localhost:8787/admin/` and the storefront on `http://localhost:8788`.
+
+## Which commands check your work?
+
+| Command | What it does |
+| --- | --- |
+| `pnpm test` | Unit and integration tests, on SQLite and D1 |
+| `pnpm typecheck` | Checks the types of every package |
+| `pnpm format` | Formats and fixes the code |
+| `pnpm verify` | Everything the pull request check runs |

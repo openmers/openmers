@@ -1,0 +1,64 @@
+---
+title: "Openmers API'si nasıl kullanılır?"
+description: "Kataloğu REST ile okuyun, sepet ve ödeme için Shop API'yi kullanın, Admin API'yi anahtarla çağırın."
+sidebar:
+  label: "API"
+---
+
+Openmers'ın üç API'si var. Herkese açık REST API kataloğu okur, Shop API alıcının yaptığı her işi, Admin API ekibin yaptığı her işi karşılar. Hepsi mağazanın kendi adresinde JSON konuşur.
+
+## Katalog nasıl okunur?
+
+```bash
+curl "https://magazaniz.com/api/catalog/channel-info"
+```
+
+Bu `GET` adresleri anahtar istemez ve önbelleğe alınabilir. Hepsi [Katalog API](/reference/catalog) sayfasında anlatılıyor. Mağazanız aynı OpenAPI belgesini `/api/openapi.json` adresinde de sunar.
+
+## Kendi vitrininiz nasıl yazılır?
+
+Alıcının yaptığı diğer işler `/rpc/shop/<yol>` adresine JSON gövdeli `POST` isteğidir, örneğin `/rpc/shop/cart/addLine`. Depo içinde tipli istemciyi kullanın:
+
+```ts
+import { createShopClient } from "@openmers/contract/client"
+
+const shop = createShopClient({ origin: "https://magazaniz.com", credentials: "include" })
+const channel = await shop.catalog.channelInfo()
+```
+
+Sipariş vermek (`checkout/reserve`) `Idempotency-Key` başlığı ister. Tekrarlanan istek böylece ikinci bir sipariş oluşturmaz.
+
+## Admin API nasıl çağrılır?
+
+**Ayarlar → API anahtarları** altında bir anahtar oluşturun ve Bearer token olarak gönderin. Her çağrı `/rpc/admin/<yol>` adresine `POST` isteğidir:
+
+```bash
+curl -X POST "https://magazaniz.com/rpc/admin/orders/list" \
+  -H "Authorization: Bearer <anahtar>" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+Anahtarda çağrının yetkisi olmalıdır, bu örnekte `orders:read` gerekir. Şemalar `packages/contract/src/admin` klasöründedir. API 0.x sürümleri arasında değişebilir.
+
+## Kanal, dil ve para birimi hangi başlıklarla seçilir?
+
+| Başlık | Örnek |
+| --- | --- |
+| `x-openmers-channel` | `default` |
+| `x-openmers-lang` | `tr` |
+| `x-openmers-currency` | `TRY` |
+
+Bu başlıklar yoksa kanalı alan adı, geri kalanını kanal belirler.
+
+## Hata nasıl görünür?
+
+```json
+{ "code": "NOT_FOUND", "message": "..." }
+```
+
+Mesajlar değişebildiği için `code` alanına bakın. Sık görülen kodlar `INVALID_INPUT`, `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `RATE_LIMITED`, `CART_CHANGED` ve `INSUFFICIENT_STOCK` kodlarıdır.
+
+## Tutarlar ve zamanlar nasıl yazılır?
+
+Tutarlar en küçük birimde tam sayıdır. Kuruşlu bir para biriminde `1990`, 19,90 demektir. Zamanlar 1970'ten beri geçen milisaniyedir ve UTC'dir.

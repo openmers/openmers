@@ -1,0 +1,37 @@
+---
+title: "Durum ve sınırlar: Openmers gerçek bir mağazaya hazır mı?"
+description: "Openmers 0.1 denemek içindir. Nelerin test edildiği, nelerin az denendiği ve nelerin eksik olduğu bu sayfada."
+sidebar:
+  label: "Durum ve sınırlar"
+---
+
+Henüz hazır değil. Openmers 0.1 sürümünde ve üzerinde gerçek bir mağaza çalışmıyor. Şimdilik değerlendirmek, geliştirmek ve denemek için kullanın.
+
+## Neler test edildi?
+
+- Üründen iadeye giden yol, Node.js ile SQLite'ta ve Cloudflare Workers ile D1'de otomatik testlerden geçiyor.
+- Stripe ve iyzico kendi deneme ortamlarında denendi.
+- Resend gerçek bir hesapla denendi.
+
+## Neler az denendi?
+
+- NetGSM ile SMS yalnız sağlayıcının deneme ortamında çalıştırıldı.
+- Küçük uygulamalar yeni bir özellik. Kendi sunucunuzda ek kurulum, Cloudflare'de ücretli Workers planı ister.
+- Arapça metinleri ana dili Arapça olan biri henüz okumadı.
+
+## Neler eksik?
+
+- Gönderi oluşturan ve etiket basan kargo entegrasyonları eksik. Takip numarasını siz girersiniz, Openmers firmanın sayfasına bağlantı verir.
+- E-fatura entegrasyonu yok.
+- Pazaryeri entegrasyonu yok.
+- Dışarıdan tema kurulamıyor. Mağazanın düzenleyebileceğiniz tek bir hazır teması var.
+- Abonelikli satış yok.
+
+## Platform sınırları neler?
+
+| Sınır | Değer |
+| --- | --- |
+| Görsel | Dosya başına 20 MB |
+| Video | Dosya başına 100 MB, MP4 veya WebM |
+| Ücretsiz Cloudflare planı | İstek başına 10 ms işlemci süresi, gerçek mağazaya yetmez |
+| SMTP ile e-posta | Yalnız Node.js |

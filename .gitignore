@@ -1,5 +1,6 @@
 node_modules
 dist
+.blume
 # Typed message functions, made from messages/*.json by scripts/messages.mjs
 paraglide/
 dist-cloudflare

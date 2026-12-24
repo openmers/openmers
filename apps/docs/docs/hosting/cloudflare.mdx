@@ -1,0 +1,68 @@
+---
+title: "How do you deploy Openmers to Cloudflare?"
+description: "One command creates the database, storage and queue in your Cloudflare account and deploys the shop. Run it again to update."
+sidebar:
+  label: "Cloudflare"
+---
+
+Sign in with Wrangler and run `pnpm deploy:cloudflare my-shop`. The command creates a D1 database, a KV namespace, an R2 bucket and a queue, deploys two Workers and prints the shop's addresses.
+
+```bash
+pnpm exec wrangler login
+pnpm deploy:cloudflare my-shop
+```
+
+Open the admin at `/admin` on the shop's address right away. Whoever opens it first creates the owner account.
+
+:::warning[Use the paid plan for a real shop]
+The free plan allows 10 ms of CPU per request, and busy moments end in errors. Use the Workers Paid plan.
+:::
+
+## Where are the secrets?
+
+The first run writes the new secrets to `.wrangler/my-shop/secrets.env`. Keep a copy elsewhere: Cloudflare never shows them again, and without `OPENMERS_KEK` the stored payment keys cannot be read.
+
+## How do you use your own domain?
+
+The domain has to be in the same Cloudflare account.
+
+<Steps>
+<Step title="Add the route">
+
+In `apps/storefront/wrangler.my-shop.jsonc`:
+
+```jsonc
+"routes": [{ "pattern": "shop.example.com", "custom_domain": true }],
+"workers_dev": true
+```
+
+</Step>
+<Step title="Tell the API">
+
+In `apps/api/wrangler.my-shop.jsonc`, set `OPENMERS_PUBLIC_URL` and `OPENMERS_STOREFRONT_URL` to `https://shop.example.com`.
+
+</Step>
+<Step title="Deploy again">
+
+```bash
+pnpm deploy:cloudflare my-shop
+```
+
+</Step>
+</Steps>
+
+Git ignores both files, because they belong to your account.
+
+## How do you change settings later?
+
+Put plain values under `vars` in the API's file and deploy again. Store secrets, such as a Resend key, with Wrangler:
+
+```bash
+pnpm exec wrangler secret put OPENMERS_RESEND_API_KEY -c apps/api/wrangler.my-shop.jsonc
+```
+
+SMTP does not work on Cloudflare. Use Resend or [another service with a web API](/settings/notifications).
+
+## How do you turn on small apps?
+
+Remove the slashes in front of the `worker_loaders` line in the API's file and deploy again. This needs the Workers Paid plan.

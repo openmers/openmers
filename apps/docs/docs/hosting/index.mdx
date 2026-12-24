@@ -1,0 +1,31 @@
+---
+title: "Where can you host Openmers?"
+description: "Openmers runs on your own server with Node.js and SQLite, in Docker, or on Cloudflare Workers with D1. How the three compare."
+sidebar:
+  label: "Overview"
+---
+
+You can run Openmers as a Node.js process, in Docker, or on Cloudflare. All three use the same code and have the same features, apart from the differences below.
+
+| | Node.js | Docker | Cloudflare |
+| --- | --- | --- | --- |
+| Database | SQLite | SQLite | D1 |
+| Uploads | Disk or S3 | Disk or S3 | R2 |
+| HTTPS | Your reverse proxy | Caddy, included | Included |
+| Backups | `pnpm backup` | Continuous, with Litestream | D1 history, up to 30 days |
+| SMTP e-mail | Yes | Yes | No, use Resend or a web API |
+| Small apps | With `workerd` and `bubblewrap` | With an extra compose file | With the paid Workers plan |
+
+## Which one should you choose?
+
+- **Docker** if you have a server and want HTTPS and backups set up for you.
+- **Node.js** if you already run a reverse proxy and services of your own.
+- **Cloudflare** if you do not want to look after a server.
+
+No separate database server is needed on any of them.
+
+<CardGroup cols={3}>
+  <Card title="Node.js" href="/hosting/node" icon="server">Run `pnpm start` behind HTTPS.</Card>
+  <Card title="Docker" href="/hosting/docker" icon="container">With Caddy and Litestream.</Card>
+  <Card title="Cloudflare" href="/hosting/cloudflare" icon="cloud">One command deploys it.</Card>
+</CardGroup>

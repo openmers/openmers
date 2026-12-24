@@ -1,0 +1,37 @@
+---
+title: "Status and limits: is Openmers ready for a real shop?"
+description: "Openmers 0.1 is for trying out. What has been tested, what has not, and what is missing."
+sidebar:
+  label: "Status and limits"
+---
+
+Not yet. Openmers is at version 0.1 and no real shop runs on it. Use it to evaluate, build and test.
+
+## What has been tested?
+
+- The path from product to refund runs in automated tests on Node.js with SQLite and on Cloudflare Workers with D1.
+- Stripe and iyzico have been tried in their sandboxes.
+- Resend has been tried with a real account.
+
+## What has been tried less?
+
+- NetGSM SMS has run only in the provider's sandbox.
+- Small apps are new. They need extra setup on your own server and the paid Workers plan on Cloudflare.
+- The Arabic texts have not been reviewed by a native speaker.
+
+## What is missing?
+
+- Carrier integrations that book shipments and print carrier labels. You enter the tracking number, and Openmers links to the carrier's page.
+- E-invoicing
+- Marketplace integrations
+- Themes installed from outside. The shop has one built-in theme, which you can edit.
+- Subscriptions
+
+## What are the platform limits?
+
+| Limit | Value |
+| --- | --- |
+| Pictures | 20 MB each |
+| Videos | 100 MB each, MP4 or WebM |
+| Free Cloudflare plan | 10 ms of CPU per request; too little for a real shop |
+| SMTP e-mail | Node.js only |

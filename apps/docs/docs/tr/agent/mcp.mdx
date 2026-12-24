@@ -1,0 +1,41 @@
+---
+title: "Kendi yapay zekâ ajanınız MCP ile nasıl bağlanır?"
+description: "Bir API anahtarı oluşturun ve MCP istemcinizi /api/mcp adresine bağlayın. Ajan yalnız anahtarın izin verdiği araçları görür."
+sidebar:
+  label: "MCP"
+---
+
+MCP konuşan her ajan mağazanızda çalışabilir. **Ayarlar → API anahtarları** altında bir anahtar oluşturup yetkilerini seçin. Ajana `https://magazaniz.com/api/mcp` adresini ve Bearer token olarak bu anahtarı verin.
+
+Claude Code için:
+
+```bash
+claude mcp add --transport http magaza https://magazaniz.com/api/mcp \
+  --header "Authorization: Bearer <anahtar>"
+```
+
+JSON dosyası kullanan istemciler için:
+
+```json
+{
+  "mcpServers": {
+    "magaza": {
+      "type": "http",
+      "url": "https://magazaniz.com/api/mcp",
+      "headers": { "Authorization": "Bearer <anahtar>" }
+    }
+  }
+}
+```
+
+## Ajan neleri görür?
+
+Yalnız anahtarın yetkilerine uyan araçları görür. Müşterilerin e-postası ve telefonu maskelenir.
+
+## Silme veya para işlemi yapabilir mi?
+
+Tek başına yapamaz. Silme, para işlemi ve dışarıya gönderim, anahtarı oluşturan yöneticinin sohbetteki onayını bekler. Bunun için [sohbet asistanının](/agent) kurulu olması gerekir. Kurulu değilse bu çağrılar reddedilir.
+
+## OAuth ile giriş destekleniyor mu?
+
+Henüz desteklenmiyor. Yalnız OAuth kabul eden istemciler bağlanamaz.

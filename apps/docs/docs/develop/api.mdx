@@ -1,0 +1,64 @@
+---
+title: "How do you use the Openmers API?"
+description: "Read the catalog over REST, use the Shop API for carts and checkout, and call the Admin API with a key."
+sidebar:
+  label: "API"
+---
+
+Openmers has a public REST API for reading the catalog, a Shop API for everything a shopper does, and an Admin API for everything staff do. All of them speak JSON on the shop's own address.
+
+## How do you read the catalog?
+
+```bash
+curl "https://your-shop.com/api/catalog/channel-info"
+```
+
+These `GET` routes need no key and can be cached. They are described in [Catalog API](/reference/catalog), and your shop serves the same OpenAPI document at `/api/openapi.json`.
+
+## How do you build your own storefront?
+
+Everything else a shopper does is a `POST` to `/rpc/shop/<path>` with a JSON body, for example `/rpc/shop/cart/addLine`. Inside the repository, use the typed client:
+
+```ts
+import { createShopClient } from "@openmers/contract/client"
+
+const shop = createShopClient({ origin: "https://your-shop.com", credentials: "include" })
+const channel = await shop.catalog.channelInfo()
+```
+
+Placing an order (`checkout/reserve`) needs an `Idempotency-Key` header, so that a repeated request cannot order twice.
+
+## How do you call the Admin API?
+
+Create a key under **Settings → API keys** and send it as a Bearer token. Every call is a `POST` to `/rpc/admin/<path>`:
+
+```bash
+curl -X POST "https://your-shop.com/rpc/admin/orders/list" \
+  -H "Authorization: Bearer <key>" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+The key needs the permission of the call, here `orders:read`. The schemas are in `packages/contract/src/admin`. The API can still change between 0.x versions.
+
+## Which headers choose the channel, language and currency?
+
+| Header | Example |
+| --- | --- |
+| `x-openmers-channel` | `default` |
+| `x-openmers-lang` | `en` |
+| `x-openmers-currency` | `EUR` |
+
+Without them, the domain decides the channel and the channel decides the rest.
+
+## What does an error look like?
+
+```json
+{ "code": "NOT_FOUND", "message": "..." }
+```
+
+Check `code`, because messages can change. Common codes are `INVALID_INPUT`, `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `RATE_LIMITED`, `CART_CHANGED` and `INSUFFICIENT_STOCK`.
+
+## How are amounts and times written?
+
+Amounts are whole numbers in the smallest unit: `1990` is 19.90 in a currency with cents. Times are milliseconds since 1970 in UTC.

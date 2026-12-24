@@ -1,0 +1,29 @@
+---
+title: "How do prices and price lists work?"
+description: "Every variant has a base price. Price lists add sale prices, customer group prices and prices in other currencies."
+sidebar:
+  label: "Prices"
+---
+
+Every variant has a price in the base price list. Further lists, under **Settings → Price lists**, hold prices for a sale, a customer group, a company or another currency.
+
+## What can a price list do?
+
+- **Run for a while:** give it a start and an end, for example for a sale.
+- **Belong to customer groups:** signed-in members see and pay its prices.
+- **Belong to a company:** see [Companies](/store/companies).
+- **Follow another list:** with an exchange rate, a percentage and a price ending. Prices you type in yourself stay.
+
+When several lists fit, their priority decides.
+
+## How do you sell in another currency?
+
+Add the currency to the channel, create a [market](/settings/channels) with it, and let its list follow your main prices with a rate. A price ending of `99` gives prices such as 24.99.
+
+## How do customer groups get their own prices?
+
+Under **Customers**, create a group with **Affects commerce** on, then choose the group on the price list. A list without a group is only used by companies that point to it.
+
+## Which variants have no price?
+
+Price lists can show variants without a price in the base list. Those cannot be bought.

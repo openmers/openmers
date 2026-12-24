@@ -1,0 +1,62 @@
+---
+title: "Hızlı başlangıç: Openmers bilgisayarınızda nasıl çalışır?"
+description: "Openmers'ı tek komutla kurun, başlatın ve sahip hesabını oluşturun. Node.js 22 ve git gerekir."
+sidebar:
+  label: "Hızlı başlangıç"
+---
+
+`npm create openmers-app magazam` komutunu çalıştırın, klasöre girin ve `pnpm start` yazın. Mağaza `http://localhost:3000`, yönetim paneli `http://localhost:3000/admin` adresinde açılır.
+
+## Önce neler gerekli?
+
+- Node.js 22 veya daha yenisi
+- git
+- Elle kuracaksanız pnpm 10
+
+## Nasıl kurulur ve başlatılır?
+
+<Steps>
+<Step title="Kaynağı alın">
+
+```bash
+npm create openmers-app magazam
+```
+
+Komut kaynağı git ile indirir, kurar ve nasıl başlatacağınızı söyler. Aynısını elle de yapabilirsiniz:
+
+```bash
+git clone https://github.com/openmers/openmers.git magazam
+cd magazam
+pnpm install
+```
+
+</Step>
+<Step title="Mağazayı başlatın">
+
+```bash
+pnpm start
+```
+
+Komut API'yi, paneli ve vitrini derler, sonra üçünü tek süreçte sunar. İlk çalıştırmada yeni gizli anahtarlarla `.env` dosyasını da oluşturur.
+
+</Step>
+<Step title="Sahip hesabını oluşturun">
+
+`http://localhost:3000/admin` adresini açın. Kurulum ekranı adınızı, e-postanızı ve şifrenizi, ardından mağazanın ülkesini, para birimini ve dilini sorar.
+
+</Step>
+</Steps>
+
+## Veriler nerede durur?
+
+| Ne | Nerede |
+| --- | --- |
+| Veritabanı | `data/shop.sqlite` |
+| Yüklenen dosyalar | `data/uploads` |
+| Gizli anahtarlar ve ayarlar | `.env` |
+
+`.env` dosyasının bir kopyasını saklayın. İçindeki `OPENMERS_KEK` olmadan kayıtlı ödeme anahtarları bir daha okunamaz.
+
+## Sırada ne var?
+
+[İlk satışınız](/start/first-sale) sayfasıyla devam edin veya [mağazayı yayına alın](/hosting).

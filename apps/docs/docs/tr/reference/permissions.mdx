@@ -1,0 +1,44 @@
+---
+title: "Bir rolün veya anahtarın hangi yetkileri olabilir?"
+description: "Rollerin, API anahtarlarının ve küçük uygulamaların kullandığı yetki kodlarının tam listesi."
+sidebar:
+  label: "Yetkiler"
+---
+
+Roller, API anahtarları ve küçük uygulamalar bu kodlardan oluşur. Kod, kaydın türünü ve onunla ne yapılabileceğini söyler. Rolleri **Ayarlar → Roller** altında oluşturursunuz. Ayrıntılar [Ekip ve güvenlik](/settings/access) sayfasında.
+
+| Kayıt | Kodlar |
+| --- | --- |
+| admins | `admins:read`, `admins:write` |
+| agent | `agent:publish`, `agent:use` |
+| apiKeys | `apiKeys:read`, `apiKeys:write` |
+| approvals | `approvals:decide` |
+| apps | `apps:read`, `apps:write` |
+| audit | `audit:export`, `audit:read` |
+| channels | `channels:read`, `channels:write` |
+| companies | `companies:approve`, `companies:read`, `companies:write` |
+| customers | `customers:delete`, `customers:read`, `customers:read_pii`, `customers:write` |
+| media | `media:read`, `media:write` |
+| orders | `orders:delete`, `orders:read`, `orders:write` |
+| outbox | `outbox:read`, `outbox:write` |
+| pages | `pages:read`, `pages:write` |
+| prices | `prices:read`, `prices:write` |
+| products | `products:delete`, `products:read`, `products:write` |
+| promotions | `promotions:read`, `promotions:write` |
+| quotes | `quotes:offer`, `quotes:read`, `quotes:write` |
+| reports | `reports:read` |
+| reviews | `reviews:moderate` |
+| roles | `roles:read`, `roles:write` |
+| secrets | `secrets:write` |
+| settings | `settings:read`, `settings:write` |
+| stock | `stock:read`, `stock:write` |
+| themes | `themes:read`, `themes:write` |
+
+## Hangi yetkilere dikkat etmeli?
+
+- `customers:read_pii` e-posta ve telefonları açık gösterir.
+- `secrets:write` sağlayıcı anahtarı girmeye izin verir.
+- `roles:write` ve `admins:write` başkalarına yetki vermeyi sağlar.
+- `agent:publish` asistanın hazırladıklarını yayınlamaya izin verir.
+
+Bir API anahtarı ekip, rol, anahtar, asistan ve uygulama kurma yetkilerini taşısa bile kullanamaz.

@@ -1,0 +1,33 @@
+---
+title: "Openmers'a nasıl katkı verilir?"
+description: "Bir değişikliğin uyması gereken kurallar: testler, iki platform, ajan eşdeğerliği, küçük dosyalar ve güncel belgeler."
+sidebar:
+  label: "Katkı"
+---
+
+[GitHub](https://github.com/openmers/openmers) üzerinde bir issue veya pull request açın. Pull request `pnpm verify` kontrolünü geçmelidir, aynı kontrol CI'da da çalışır. Önce [geliştirme ortamını](/develop/setup) kurun.
+
+## Değişiklik hangi kurallara uyar?
+
+- **İki platform:** Her özellik Node.js ile SQLite'ta ve Cloudflare ile D1'de çalışır.
+- **Testler:** Yeni mantık testiyle birlikte gelir.
+- **Ajan eşdeğerliği:** Ekibin panelde yaptığını asistan da yapabilir. İstisnaların nedeni `agentExempt.ts` dosyasında yazar.
+- **Sözleşme yalnız büyür:** Alan eklenir, var olan alan silinmez ve anlamı değişmez.
+- **Veritabanı güncellemesi yalnız eklenir:** Var olan güncelleme düzenlenmez.
+- **Küçük dosyalar:** Bir dosya en çok 250 satırdır.
+- **Panel tasarımı:** `@openmers/ui` bileşenleri ve Tailwind sınıfları kullanılır, özel CSS yazılmaz.
+- **Belgeler:** İnsanların fark edeceği bir değişiklik bu sayfaları İngilizce ve Türkçe günceller.
+
+## Belgeler nasıl değiştirilir?
+
+```bash
+cd apps/docs
+pnpm install
+pnpm dev
+```
+
+Sayfalar `apps/docs/docs` klasöründedir. Ajan araçları, yetkiler ve katalog API'si koddan üretilir. Bunları güncellemek için `pnpm docs:reference` çalıştırın.
+
+## Güvenlik sorunu nasıl bildirilir?
+
+[SECURITY.md](https://github.com/openmers/openmers/blob/main/SECURITY.md) dosyasında anlatıldığı gibi gizli olarak bildirin. Lütfen herkese açık bir issue açmayın.

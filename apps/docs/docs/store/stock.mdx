@@ -1,0 +1,34 @@
+---
+title: "How does stock work?"
+description: "Track stock per variant and warehouse, count it, move it between warehouses and order it from suppliers."
+sidebar:
+  label: "Stock"
+---
+
+Openmers keeps stock per variant and per warehouse, under **Products → Stock**. The checkout reserves stock while a buyer pays, so the last piece cannot be sold twice.
+
+## What do the numbers mean?
+
+- **On hand:** what is physically there.
+- **Reserved:** promised to orders and buyers who are paying.
+- **Held back:** there but not for sale, for example damaged.
+
+What the shop sells is on hand, minus reserved, minus held back. A variant can also be sold without tracking, or into backorder down to a limit you set.
+
+## How do you change or count stock?
+
+Adjust one variant, or count a whole warehouse. Leave a row empty if you did not count it. If units are sold while you count, the row is shown again. You can also set stock from CSV with the columns `sku,location,on_hand`.
+
+Every change is in the variant's stock history, with who made it, why, and for which order.
+
+## How do you move stock between warehouses?
+
+Create a transfer under **Products → Transfers**. Sending it takes the units out of the first warehouse, and receiving it adds what arrived to the second. Partial deliveries are fine.
+
+## How do you order from suppliers?
+
+Add the supplier, then create a purchase order with quantities and costs. Receive goods as they come in. Rejected units are not added to stock.
+
+## When are you warned?
+
+Set the low-stock threshold under **Settings → Stock**. The shop's owners get an e-mail when a variant falls to it.

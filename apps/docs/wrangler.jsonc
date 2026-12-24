@@ -1,0 +1,13 @@
+// Static files only: `pnpm run deploy` builds the site and puts it on docs.openmers.com.
+{
+  "name": "openmers-docs",
+  "account_id": "d390480c5e23bfe4894ea6eb388e0ae4",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [{ "pattern": "docs.openmers.com", "custom_domain": true }],
+  "workers_dev": false
+}

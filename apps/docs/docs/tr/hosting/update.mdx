@@ -1,0 +1,53 @@
+---
+title: "Openmers nasıl güncellenir?"
+description: "Yedek alın, yeni sürümü çekin, kurun ve yeniden başlatın. Veritabanı kendini günceller."
+sidebar:
+  label: "Güncelleme"
+---
+
+Yedek alın, yeni sürümü çekin, kurun ve başlatın. Veritabanı güncellemeleri kendiliğinden çalışır ve var olan veriyi silmeden yalnız ekleme yapar.
+
+<Tabs>
+<Tab title="Node.js">
+
+Mağazayı durdurun, sonra şunları çalıştırın:
+
+```bash
+pnpm backup
+git pull
+pnpm install
+pnpm start
+```
+
+</Tab>
+<Tab title="Docker">
+
+```bash
+git pull
+cd deploy/docker
+docker compose up -d --build
+```
+
+</Tab>
+<Tab title="Cloudflare">
+
+```bash
+git pull
+pnpm install
+pnpm deploy:cloudflare magazam
+```
+
+</Tab>
+</Tabs>
+
+## Hangi sürümün çalıştığı nereden görülür?
+
+**Ayarlar → Sistem** sürümü, veritabanı güncellemelerinin durumunu ve başarısız işleri gösterir.
+
+## Kodu değiştirdiyseniz ne yapmalısınız?
+
+Değişikliklerinizi commit edin ki `git pull` onları birleştirebilsin. `store.config.ts`, tema klasörü ve yeni modüller nadiren çakışır. `packages/core` içindeki değişiklikler sık çakışır.
+
+## Eski sürüme dönülebilir mi?
+
+Güncellemeden önce aldığınız yedeği eski kodla birlikte geri yükleyin. Eski sürüm daha yeni bir veritabanıyla test edilmez.

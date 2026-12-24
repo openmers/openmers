@@ -2,6 +2,8 @@
 
 # Openmers
 
+**Belgeler: [docs.openmers.com/tr](https://docs.openmers.com/tr)**
+
 B2C ve B2B için açık kaynak, kendi sunucunda çalıştırabileceğin ticaret altyapısı. Aynı kod kendi sunucunda (Node.js + SQLite) ve Cloudflare Workers'ta (D1, R2) çalışır.
 
 > **Durum: erken geliştirme, v0.1.** Ürün, sepet, ödeme, sipariş, e-posta ve iade akışı iki hedefte de çalışıyor ve CI'da ikisinde de test ediliyor. iyzico ve Stripe kendi test ortamlarında, Resend gerçek bir hesapla denendi. Şimdiye kadar kimse gerçek mağaza çalıştırmadı: dene, ama henüz canlı mağaza açma.
@@ -63,7 +65,7 @@ Komut veritabanını, depolamayı ve kuyruğu oluşturur, mağazayı yayına al�
 ## Depo yapısı
 
 ```
-apps/                 api · storefront · admin
+apps/                 api · storefront · admin · docs
 packages/             core · contract · db · ui · tokens · theme-kit · app-sdk · app-bridge · test-utils
 packages/modules/     ödeme ve e-posta sağlayıcıları
 integration-tests/    api · core · race · contract · para akışı · yük · sohbet ajanı

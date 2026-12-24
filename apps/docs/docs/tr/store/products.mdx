@@ -1,0 +1,47 @@
+---
+title: "Ürünler nasıl eklenir ve yönetilir?"
+description: "Varyantlı ürün ekleyin, görsel, ağırlık ve maliyet girin, CSV ile içe aktarın, set, indirilebilir ve kişiye özel ürün satın."
+sidebar:
+  label: "Ürünler"
+---
+
+**Ürünler** sayfasında adı ve fiyatı olan bir ürün ekleyin, mağazada görünmesi için durumunu **Etkin** yapın. Ürün önce taslak olarak kaydedilir ve onu yalnız siz görürsünüz.
+
+## Beden ve renk nasıl eklenir?
+
+*Beden* gibi bir seçenek ve değerlerini ekleyin. Openmers her birleşim için bir varyant oluşturabilir. Her varyantın kendi SKU'su, barkodu, fiyatı, stoğu, ağırlığı ve maliyeti olur. Birçok varyantı birlikte de değiştirebilirsiniz.
+
+Yeni varyantlar ilk varyantın fiyatıyla ve stoksuz başlar. Bir seçenek değerini, onu kullanan varyant kalmayınca silebilirsiniz.
+
+## Ürüne başka neler eklenir?
+
+- **Görsel ve video:** İlk görsel ana görsel olur. Bazı görsellerin yalnız belli bir renk seçilince görünmesini sağlayabilirsiniz.
+- **Marka, tür ve etiket:** Bulmayı ve filtrelemeyi kolaylaştırır, alışveriş sitelerine de gönderilir.
+- **Arama metinleri:** Başlık, açıklama ve sayfa adresidir. Boş bırakırsanız ürün bilgileri kullanılır.
+- **İlgili ürünler:** En çok 12 ürün "Bunları da beğenebilirsiniz" bölümünde görünür.
+- **Birim fiyatı:** Ağırlıkla veya hacimle satılan ürünlerde litre fiyatı gibi bir bilgi gösterir.
+- **Gümrük bilgileri:** Menşe ülke ve GTİP (HS) kodudur.
+- **Maliyet:** Kâr raporu için gerekir. Girdikten sonraki siparişlerde hesaba katılır.
+- **Özel alanlar:** Ayrıntılar [Özel alanlar](/store/custom-fields) sayfasında.
+
+## Ürün kendiliğinden yayına girebilir mi?
+
+Girebilir. Taslağa bir yayın zamanı verin, ürün o zamandan sonra en geç beş dakika içinde etkin olur.
+
+## Set, indirilebilir ürün veya hediye kartı nasıl satılır?
+
+- **Set:** İçindeki varyantları seçin. Setin kendi fiyatı olur, stok her parçadan düşer. En az stoklu parça kaç sete yetiyorsa o kadar satılır.
+- **İndirilebilir ürün:** *Dijital* teslimatı seçip dosyaları ekleyin. Alıcı dosyaları ödenmiş siparişinde bulur.
+- **Hediye kartı:** Ayrıntılar [Hediye kartları](/store/gift-cards) sayfasında.
+- **Kişiye özel ürün:** Alıcıya kazınacak isim gibi sorular sorun.
+
+## Ürünler nasıl içe aktarılır?
+
+Ürün listesindeki **İçe aktar** ile CSV metni veya dosyası verin. Openmers önce bir önizleme gösterir ve geçersiz satırları atlar. SKU'su kayıtlı olan satır o ürünü günceller, boş hücreler var olan değeri değiştirmez.
+
+```csv
+sku,name,taxCategoryCode,price,stock,status
+TS-S,Tişört S,standard,19.90,25,active
+```
+
+Diğer sütunlar `slug`, `lang`, `description`, `seoTitle`, `seoDescription` ve `facetValues` (`özellik:değer|özellik:değer`) sütunlarıdır. Fiyat mağazanın para birimindedir, stok ilk depoya yazılır.

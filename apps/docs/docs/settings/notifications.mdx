@@ -1,0 +1,57 @@
+---
+title: "How do you set up e-mail and SMS?"
+description: "Connect Resend, SMTP or another mail service, edit the texts customers get, and turn on SMS with NetGSM."
+sidebar:
+  label: "E-mail and SMS"
+---
+
+Set a sender address and one mail provider on the server. Until then, no e-mail goes out. **Settings → Notifications** shows the state and holds the texts.
+
+<Tabs>
+<Tab title="Resend">
+
+```bash title=".env"
+OPENMERS_EMAIL_FROM=shop@example.com
+OPENMERS_RESEND_API_KEY=
+```
+
+</Tab>
+<Tab title="SMTP (Node.js only)">
+
+```bash title=".env"
+OPENMERS_EMAIL_FROM=shop@example.com
+OPENMERS_SMTP_URL=smtps://user:password@mail.example.com
+```
+
+</Tab>
+<Tab title="Another service">
+
+Ask the assistant, for example: "Connect our mail service and send our e-mail through it." It asks for the key in a safe form, sends you a test, and switches over once you confirm that the test arrived.
+
+</Tab>
+</Tabs>
+
+Set only one provider. Restart the shop, then use **Send test to me** on any template.
+
+## Which messages are there?
+
+Order placed, shipped, delivered and cancelled, returns and refunds, bank transfer details, account messages, and messages to your staff about new orders or low stock. Each can be turned off, edited per language and reset to the original.
+
+## Who gets the staff e-mails?
+
+The shop's owners always do. You can add up to 10 more addresses.
+
+## Why should you add the bounce webhook?
+
+If you keep writing to addresses that do not exist, your e-mail ends up in spam folders. Add the webhook address from the page to your mail service. The shop then stops writing to those addresses.
+
+## How do you send SMS?
+
+You need a NetGSM account:
+
+```bash title=".env"
+OPENMERS_NETGSM_API_KEY=
+OPENMERS_SMS_FROM=
+```
+
+Then turn on SMS per message. The provider charges for each one.

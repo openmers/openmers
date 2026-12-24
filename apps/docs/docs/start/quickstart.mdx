@@ -1,0 +1,62 @@
+---
+title: "Quickstart: how do you run Openmers on your computer?"
+description: "Install Openmers with one command, start it, and create the owner account. You need Node.js 22 and git."
+sidebar:
+  label: "Quickstart"
+---
+
+Run `npm create openmers-app my-shop`, go into the folder and run `pnpm start`. The shop opens on `http://localhost:3000` and the admin on `http://localhost:3000/admin`.
+
+## What do you need first?
+
+- Node.js 22 or newer
+- git
+- pnpm 10, if you install by hand
+
+## How do you install and start it?
+
+<Steps>
+<Step title="Get the source">
+
+```bash
+npm create openmers-app my-shop
+```
+
+The command fetches the source with git, installs it and tells you how to start. The same by hand:
+
+```bash
+git clone https://github.com/openmers/openmers.git my-shop
+cd my-shop
+pnpm install
+```
+
+</Step>
+<Step title="Start the shop">
+
+```bash
+pnpm start
+```
+
+This builds the API, the admin and the storefront, then serves all three from one process. The first run also creates `.env` with new secrets.
+
+</Step>
+<Step title="Create the owner account">
+
+Open `http://localhost:3000/admin`. The setup asks for your name, e-mail and password, and for the shop's country, currency and language.
+
+</Step>
+</Steps>
+
+## Where is the data?
+
+| What | Where |
+| --- | --- |
+| Database | `data/shop.sqlite` |
+| Uploads | `data/uploads` |
+| Secrets and settings | `.env` |
+
+Keep a copy of `.env`. Without its `OPENMERS_KEK`, stored payment keys cannot be read again.
+
+## What comes next?
+
+Follow [Your first sale](/start/first-sale), or [put the shop online](/hosting).

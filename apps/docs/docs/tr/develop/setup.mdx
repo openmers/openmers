@@ -1,0 +1,44 @@
+---
+title: "Geliştirme ortamı nasıl kurulur?"
+description: "API'yi, paneli ve vitrini otomatik yenilemeyle çalıştırın, test ve kontrol komutlarını kullanın."
+sidebar:
+  label: "Geliştirme ortamı"
+---
+
+Depoyu indirin, pnpm ile kurun, veritabanını örnek verilerle doldurun ve üç uygulamayı ayrı terminallerde başlatın.
+
+```bash
+git clone https://github.com/openmers/openmers.git
+cd openmers
+pnpm install
+cp .env.example .env
+```
+
+`.env` içindeki `OPENMERS_AUTH_SECRET` ve `OPENMERS_KEK` değerlerini `openssl rand -base64 32` ile doldurun, sonra şunları çalıştırın:
+
+```bash
+pnpm --filter @openmers/api-app seed:dev
+pnpm --filter @openmers/api-app dev
+pnpm --filter @openmers/admin-app dev
+pnpm --filter @openmers/storefront-app dev
+```
+
+İlk komut ilk yöneticinin şifresini bir kez yazar.
+
+## Cloudflare sürümü yerelde nasıl çalışır?
+
+```bash
+pnpm build:cloudflare
+pnpm dev:cloudflare
+```
+
+İki Worker da yerel Workers ortamında ve yerel D1 ile çalışır. Panel `http://localhost:8787/admin/`, vitrin `http://localhost:8788` adresindedir.
+
+## İşinizi hangi komutlar kontrol eder?
+
+| Komut | Ne yapar |
+| --- | --- |
+| `pnpm test` | Birim ve entegrasyon testlerini SQLite ve D1'de çalıştırır |
+| `pnpm typecheck` | Bütün paketlerin tiplerini kontrol eder |
+| `pnpm format` | Kodu biçimlendirir ve düzeltir |
+| `pnpm verify` | Pull request kontrolünün tamamını çalıştırır |

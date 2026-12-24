@@ -1,0 +1,28 @@
+---
+title: "How do you add Google, Meta or your own tracking?"
+description: "Tell measuring and advertising services what visitors do, with a cookie notice that waits for consent."
+sidebar:
+  label: "Customer events"
+---
+
+Under **Settings → Customer events**, add a Google tag (`G-` or `AW-`), a Meta pixel or your own JavaScript. While a pixel is on, visitors see a cookie notice, and nothing runs until they agree.
+
+You can switch the question off, but the law in the EU, the UK, Türkiye and other places requires consent.
+
+## Which events are sent?
+
+`page_viewed`, `product_viewed`, `collection_viewed`, `search_submitted`, `product_added_to_cart`, `cart_viewed`, `checkout_started` and `checkout_completed`.
+
+## How do you write your own pixel?
+
+```js
+analytics.subscribe("checkout_completed", (event) => {
+  console.log(event)
+})
+```
+
+Use `all_events` to receive everything. The code runs apart from the page: it gets the events but cannot read or change the shop.
+
+## Do you need this for visitor numbers?
+
+No. The shop's own [reports](/store/reports) count visitors without cookies.

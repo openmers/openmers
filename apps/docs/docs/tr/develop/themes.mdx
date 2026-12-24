@@ -1,0 +1,43 @@
+---
+title: "Vitrin teması nasıl değiştirilir?"
+description: "Varsayılan temanın Astro şablonlarını düzenleyin, verisini ve çevirilerini kullanın, kurallarına uyun."
+sidebar:
+  label: "Temalar"
+---
+
+Tema `apps/storefront/src/themes/default` klasöründedir. İçinde bir yerleşim dosyası, sayfa başına bir şablon, ortak bileşenler ve bir stil dosyası bulunur. Astro ve Tailwind CSS 4 ile yazıldı.
+
+```txt
+themes/default/
+  Layout.astro
+  components/
+  templates/
+  theme.css
+  theme.json
+```
+
+## Hangi şablon hangi sayfaya ait?
+
+| Şablon | Sayfa |
+| --- | --- |
+| `index.astro` | Ana sayfa |
+| `product.astro` | Ürün |
+| `collection.astro`, `search.astro` | Listeler |
+| `cart.astro`, `checkout.astro` | Sepet ve ödeme sayfası |
+| `account*.astro` | Müşteri hesabı |
+| `page.astro`, `blog.astro`, `post.astro` | İçerik |
+
+## Tema hangi kurallara uyar?
+
+- Temada ağ isteği, ortam değişkeni ve dinamik kod bulunmaz. Veri sayfadan prop olarak gelir.
+- Metinler çevrilebilsin diye mesaj dosyalarından gelir. Ayrıntılar [Çeviriler](/develop/translations) sayfasında.
+- `ms-4` ve `text-start` gibi yöne duyarlı sınıflar kullanılır. Bunlar sağdan sola yazımda da çalışır.
+- Mağaza JavaScript olmadan çalışır, betikler yalnız kullanımı kolaylaştırır.
+
+## Değişiklikler nasıl önizlenir?
+
+Vitrini [geliştirme kipinde](/develop/setup) çalıştırın. Yayına almak için mağazayı yeniden derleyip başlatın.
+
+## Tema paket olarak kurulabilir mi?
+
+Henüz kurulamaz. Değişikliklerinizi deponun kendi kopyanızda tutun ve yeni sürümleri git ile birleştirin.

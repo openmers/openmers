@@ -1,0 +1,5 @@
+# A workspace of its own: whoever installs a shop does not download the docs tooling.
+onlyBuiltDependencies:
+  - esbuild
+  - sharp
+  - workerd

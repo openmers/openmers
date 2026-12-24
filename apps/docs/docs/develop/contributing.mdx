@@ -1,0 +1,33 @@
+---
+title: "How do you contribute to Openmers?"
+description: "The rules a change has to meet: tests, both platforms, agent parity, small files and updated documentation."
+sidebar:
+  label: "Contributing"
+---
+
+Open an issue or a pull request on [GitHub](https://github.com/openmers/openmers). A pull request must pass `pnpm verify`, which runs in CI as well. Set up your computer with [Development setup](/develop/setup) first.
+
+## Which rules does a change follow?
+
+- **Both platforms:** every feature works on Node.js with SQLite and on Cloudflare with D1.
+- **Tests:** new logic comes with tests.
+- **Agent parity:** what staff can do in the admin, the assistant can do too, unless `agentExempt.ts` gives a reason.
+- **Contracts only grow:** add fields, and do not remove them or change their meaning.
+- **Migrations are only added:** never edit one that exists.
+- **Small files:** 250 lines at most.
+- **Admin design:** `@openmers/ui` components and Tailwind classes, without custom CSS.
+- **Docs:** a change people can notice also changes these pages, in English and Turkish.
+
+## How do you change the documentation?
+
+```bash
+cd apps/docs
+pnpm install
+pnpm dev
+```
+
+The pages are in `apps/docs/docs`. The tables of agent tools and permissions and the catalog API come from the code; run `pnpm docs:reference` to update them.
+
+## How do you report a security problem?
+
+Privately, as described in [SECURITY.md](https://github.com/openmers/openmers/blob/main/SECURITY.md). Please do not open a public issue.

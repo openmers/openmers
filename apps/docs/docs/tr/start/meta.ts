@@ -1,0 +1,8 @@
+import { defineMeta } from "blume"
+
+export default defineMeta({
+  title: "Başlangıç",
+  icon: "rocket",
+  order: 1,
+  pages: ["quickstart", "first-sale", "concepts", "status"],
+})

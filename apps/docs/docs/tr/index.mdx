@@ -1,0 +1,44 @@
+---
+title: "Openmers nedir?"
+description: "Openmers kendi sunucunuzda çalıştırdığınız açık kaynaklı bir e-ticaret platformudur. Tüketiciye, şirketlere veya ikisine birden satış yapar."
+sidebar:
+  label: "Giriş"
+  order: 0
+---
+
+Openmers kendi sunucunuzda çalıştırdığınız açık kaynaklı bir e-ticaret platformudur. Vitrin, yönetim paneli, ödeme sayfası ve API tek bir kod tabanından gelir. Platform kendi sunucunuzda (Node.js ve SQLite) veya Cloudflare'de (Workers ve D1) çalışır. MIT lisanslıdır ve ücretsizdir.
+
+:::warning[Erken geliştirme aşaması]
+Openmers 0.1 sürümünde. Üründen sepete, ödemeye, siparişe, e-postaya ve iadeye giden yol iki ortamda da test ediliyor ama üzerinde henüz gerçek bir mağaza çalışmadı. Deneyebilirsiniz ama canlı mağazanızı şimdilik taşımayın.
+:::
+
+<CardGroup cols={2}>
+  <Card title="Bilgisayarınızda deneyin" href="/start/quickstart" icon="rocket">İki komutla mağaza yerel adresinizde açılır.</Card>
+  <Card title="Yayına alın" href="/hosting" icon="cloud-upload">Kendi sunucunuzu, Docker'ı veya Cloudflare'i seçin.</Card>
+  <Card title="Mağazayı yönetin" href="/store/products" icon="store">Ürünler, siparişler, müşteriler ve içerik burada.</Card>
+  <Card title="Asistanla çalışın" href="/agent" icon="bot">Panel işlerini yapar, size küçük uygulamalar yazar.</Card>
+  <Card title="Üzerine geliştirin" href="/develop" icon="code">Tema, sağlayıcı modülü, API ve webhook'lar burada.</Card>
+  <Card title="Bir ayara bakın" href="/reference/environment" icon="list">Ortam değişkenleri, yetkiler ve ajan araçları burada.</Card>
+</CardGroup>
+
+## Openmers kimler için uygun?
+
+Mağazasının koduna ve verisine sahip olmak isteyen satıcılar ve geliştiriciler için uygundur. Bir Node.js uygulamasını veya Cloudflare hesabını yönetebilmeniz gerekir. Tek kurulumla birden çok kanalda, para biriminde ve dilde satış yapabilir, tüketicilere ve şirketlere yan yana hizmet verebilirsiniz.
+
+Openmers barındırma hizmeti sunmaz. Güncellemeleri ve yedekleri siz yönetirsiniz.
+
+## Bugün neler çalışıyor?
+
+| Alan | Durum |
+| --- | --- |
+| Katalog, arama, stok, fiyat, promosyon, sepet, ödeme sayfası, sipariş, iade | Node.js ve Cloudflare |
+| Ödeme | Stripe, iyzico, havale, kapıda ödeme, onaylı şirketlere faturayla sonra ödeme |
+| E-posta | İki ortamda Resend, yalnız Node.js'te SMTP veya web API'si olan başka bir servis |
+| SMS | NetGSM, şimdilik yalnız deneme ortamında denendi |
+| Sohbet asistanı | OpenAI uyumlu kendi model adresinizle |
+| Dış yapay zekâ ajanları (MCP) | API anahtarıyla, riskli adımlar onay bekler |
+| Arayüz dilleri | İngilizce, Türkçe ve Arapça |
+
+## Neler henüz yok?
+
+Kargo firmasında doğrudan gönderi oluşturma, e-fatura ve pazaryeri entegrasyonları henüz yapılmadı. Kargo takibi, firmanın kendi sayfasına bağlantı vererek çalışır. Tam liste [Durum ve sınırlar](/start/status) sayfasında.

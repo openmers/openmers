@@ -1,0 +1,33 @@
+---
+title: "Depoda hangi komutlar var?"
+description: "Openmers'ı çalıştıran, yedekleyen, yayına alan, kontrol eden ve geliştiren pnpm komutları."
+sidebar:
+  label: "Komutlar"
+---
+
+Komutları mağazanın klasöründe çalıştırın.
+
+## Mağazayı hangi komutlar çalıştırır?
+
+| Komut | Ne yapar |
+| --- | --- |
+| `pnpm start` | Mağazayı Node.js'te derler ve başlatır |
+| `pnpm backup` | Veritabanını, dosyaları ve `.env` dosyasını `backups/` klasörüne kopyalar |
+| `pnpm restore backups/<klasör>` | Bir kopyayı geri yükler |
+| `pnpm deploy:cloudflare <ad>` | Mağazayı Cloudflare'de oluşturur veya günceller |
+
+## Geliştirmede hangi komutlar kullanılır?
+
+| Komut | Ne yapar |
+| --- | --- |
+| `pnpm build` | Bütün paketleri derler |
+| `pnpm test` | Testleri çalıştırır |
+| `pnpm typecheck` | Tipleri kontrol eder |
+| `pnpm format` | Kodu biçimlendirir ve düzeltir |
+| `pnpm verify` | Bütün kontrolleri çalıştırır |
+| `pnpm messages` | Çevirileri derler |
+| `pnpm check:messages` | Eksik çevirileri bulur |
+| `pnpm translations` | Çeviri durumu sayfasını oluşturur |
+| `pnpm docs:reference` | Bu belgelerin koddan üretilen sayfalarını günceller |
+| `pnpm check:docs` | Eskiyen veya çevrilmemiş belge sayfalarını bulur |
+| `pnpm build:cloudflare`, `pnpm dev:cloudflare` | İki Worker'ı yerelde derler ve çalıştırır |

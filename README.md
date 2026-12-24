@@ -2,6 +2,8 @@
 
 # Openmers
 
+**Documentation: [docs.openmers.com](https://docs.openmers.com)**
+
 Open-source, self-hostable commerce platform for B2C and B2B. The same code runs on your own server (Node.js + SQLite) and on Cloudflare Workers (D1, R2).
 
 > **Status: early development, v0.1.** The path from product to cart, payment, order, e-mail and refund works on both targets and is tested on both in CI. iyzico and Stripe have been tried in their sandboxes and Resend with a real account. Nobody has run a real shop on it so far: try it, but do not run your live shop on it yet.
@@ -66,7 +68,7 @@ Payment, e-mail and SMS providers are modules listed in `store.config.ts`; each 
 ## Repository layout
 
 ```
-apps/                 api · storefront · admin
+apps/                 api · storefront · admin · docs
 packages/             core · contract · db · ui · tokens · theme-kit · app-sdk · app-bridge · test-utils
 packages/modules/     payment and e-mail providers
 integration-tests/    api · core · race · contract · money path · load · chat agent

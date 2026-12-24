@@ -1,0 +1,68 @@
+---
+title: "Openmers Cloudflare'e nasıl kurulur?"
+description: "Tek komut Cloudflare hesabınızda veritabanını, depoyu ve kuyruğu oluşturur, mağazayı yayına alır. Güncellemek için aynı komutu yeniden çalıştırın."
+sidebar:
+  label: "Cloudflare"
+---
+
+Wrangler ile giriş yapın ve `pnpm deploy:cloudflare magazam` komutunu çalıştırın. Komut bir D1 veritabanı, bir KV alanı, bir R2 kovası ve bir kuyruk oluşturur. Ardından iki Worker'ı yayına alır ve mağazanın adreslerini yazar.
+
+```bash
+pnpm exec wrangler login
+pnpm deploy:cloudflare magazam
+```
+
+Mağaza adresinde `/admin` sayfasını hemen açın. Sayfayı ilk açan kişi sahip hesabını oluşturur.
+
+:::warning[Gerçek mağaza için ücretli planı kullanın]
+Ücretsiz plan istek başına 10 ms işlemci süresi verir ve yoğun anlarda hata çıkar. Workers Paid planını kullanın.
+:::
+
+## Gizli anahtarlar nerede?
+
+İlk çalıştırma yeni anahtarları `.wrangler/magazam/secrets.env` dosyasına yazar. Bir kopyasını başka yerde saklayın. Cloudflare bu değerleri bir daha göstermez ve `OPENMERS_KEK` olmadan kayıtlı ödeme anahtarları okunamaz.
+
+## Kendi alan adınız nasıl bağlanır?
+
+Alan adı aynı Cloudflare hesabında olmalı.
+
+<Steps>
+<Step title="Yönlendirmeyi ekleyin">
+
+`apps/storefront/wrangler.magazam.jsonc` dosyasına yazın:
+
+```jsonc
+"routes": [{ "pattern": "magaza.example.com", "custom_domain": true }],
+"workers_dev": true
+```
+
+</Step>
+<Step title="API'ye bildirin">
+
+`apps/api/wrangler.magazam.jsonc` dosyasında `OPENMERS_PUBLIC_URL` ve `OPENMERS_STOREFRONT_URL` değerlerini `https://magaza.example.com` yapın.
+
+</Step>
+<Step title="Yeniden yayına alın">
+
+```bash
+pnpm deploy:cloudflare magazam
+```
+
+</Step>
+</Steps>
+
+Bu iki dosya hesabınıza özeldir ve git onları yok sayar.
+
+## Ayarlar sonradan nasıl değişir?
+
+Açık değerleri API dosyasında `vars` altına yazıp yeniden yayına alın. Resend anahtarı gibi gizli değerleri Wrangler ile kaydedin:
+
+```bash
+pnpm exec wrangler secret put OPENMERS_RESEND_API_KEY -c apps/api/wrangler.magazam.jsonc
+```
+
+SMTP Cloudflare'de çalışmaz. Resend'i veya [web API'si olan başka bir servisi](/settings/notifications) kullanın.
+
+## Küçük uygulamalar nasıl açılır?
+
+API dosyasındaki `worker_loaders` satırının başındaki eğik çizgileri silin ve yeniden yayına alın. Bunun için Workers Paid planı gerekir.

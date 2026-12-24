@@ -1,0 +1,33 @@
+---
+title: "Which commands does the repository have?"
+description: "The pnpm commands for running, backing up, deploying, checking and developing Openmers."
+sidebar:
+  label: "Commands"
+---
+
+Run these in the shop's folder.
+
+## Which commands run a shop?
+
+| Command | What it does |
+| --- | --- |
+| `pnpm start` | Builds and starts the shop on Node.js |
+| `pnpm backup` | Copies the database, uploads and `.env` to `backups/` |
+| `pnpm restore backups/<folder>` | Puts a copy back |
+| `pnpm deploy:cloudflare <name>` | Creates or updates the shop on Cloudflare |
+
+## Which commands are for development?
+
+| Command | What it does |
+| --- | --- |
+| `pnpm build` | Builds every package |
+| `pnpm test` | Runs the tests |
+| `pnpm typecheck` | Checks the types |
+| `pnpm format` | Formats and fixes the code |
+| `pnpm verify` | Runs every check |
+| `pnpm messages` | Compiles the translations |
+| `pnpm check:messages` | Finds missing translations |
+| `pnpm translations` | Builds the translation status page |
+| `pnpm docs:reference` | Updates the generated pages of these docs |
+| `pnpm check:docs` | Finds outdated or untranslated docs pages |
+| `pnpm build:cloudflare`, `pnpm dev:cloudflare` | Build and run both Workers locally |

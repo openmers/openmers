@@ -1,0 +1,30 @@
+---
+title: "How do you set tax rates?"
+description: "Apply a country's ready rates or enter your own per tax category, and decide whether prices include tax."
+sidebar:
+  label: "Tax"
+---
+
+Under **Settings → Tax**, choose your country's preset. It creates the tax zone and its rates, which you can change afterwards.
+
+:::warning
+The presets are starting values and not tax advice. Check them with your accountant.
+:::
+
+## How do rates reach products?
+
+Every product belongs to a tax category, such as standard or reduced. The rate comes from the category and the buyer's tax zone. Shipping methods have a category as well.
+
+To sell without tax, set the rate to 0. Clearing a rate works only while nothing uses it.
+
+## Which countries have no preset?
+
+Countries with regional sales tax: the United States, Canada, India and Brazil. Enter rates by hand, or connect an external tax service.
+
+## How do you use an external tax service?
+
+Set `OPENMERS_EXTERNAL_TAX_URL` on the server, then turn it on under **Settings → Tax**. If the service fails, the cart uses your own rates.
+
+## Can a customer be free of tax?
+
+Yes. Put them into a manual customer group that is marked as tax exempt.

@@ -1,0 +1,34 @@
+---
+title: "Stok nasıl çalışır?"
+description: "Stoğu varyant ve depo bazında izleyin, sayın, depolar arasında taşıyın ve tedarikçiden sipariş edin."
+sidebar:
+  label: "Stok"
+---
+
+Openmers stoğu her varyant ve her depo için ayrı tutar. Stok sayfası **Ürünler → Stok** altındadır. Alıcı ödeme yaparken ürün onun için ayrılır, bu yüzden son parça iki kez satılamaz.
+
+## Sayılar ne anlama gelir?
+
+- **Elde:** Depoda bulunan adettir.
+- **Ayrılmış:** Siparişlere ve o anda ödeme yapan alıcılara ayrılan adettir.
+- **Satışa kapalı:** Depoda duran ama hasar gibi bir nedenle satılmayan adettir.
+
+Mağazada satılabilen adet, elde olandan ayrılmış ve satışa kapalı olanlar çıkarılarak bulunur. Bir varyantı stok izlemeden veya belirlediğiniz sınıra kadar stok bitse de satabilirsiniz.
+
+## Stok nasıl değiştirilir veya sayılır?
+
+Tek bir varyantı düzeltebilir veya bütün depoyu sayabilirsiniz. Saymadığınız satırı boş bırakın. Siz sayarken satış olursa o satır yeniden önünüze gelir. Stoğu `sku,location,on_hand` sütunlu bir CSV ile de yazabilirsiniz.
+
+Varyantın stok geçmişi her değişikliği kimin, neden ve hangi sipariş için yaptığını gösterir.
+
+## Stok depolar arasında nasıl taşınır?
+
+**Ürünler → Taşımalar** altında bir taşıma oluşturun. Gönderdiğinizde ürünler ilk depodan çıkar, teslim aldığınızda gelen adet ikinci depoya eklenir. Parça parça teslim alabilirsiniz.
+
+## Tedarikçiden nasıl sipariş verilir?
+
+Tedarikçiyi ekleyin, ardından adet ve maliyetle bir satın alma siparişi oluşturun. Ürünler geldikçe teslim alın. Reddettiğiniz parçalar stoğa eklenmez.
+
+## Ne zaman uyarı gelir?
+
+Düşük stok eşiğini **Ayarlar → Stok** altında belirleyin. Bir varyant bu eşiğe düşünce mağaza sahiplerine e-posta gider.

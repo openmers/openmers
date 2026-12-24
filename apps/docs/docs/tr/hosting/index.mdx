@@ -1,0 +1,31 @@
+---
+title: "Openmers nerede barındırılır?"
+description: "Openmers kendi sunucunuzda Node.js ve SQLite ile, Docker'da veya Cloudflare Workers ve D1'de çalışır. Üç yolun karşılaştırması bu sayfada."
+sidebar:
+  label: "Genel bakış"
+---
+
+Openmers'ı Node.js süreci olarak, Docker'da veya Cloudflare'de çalıştırabilirsiniz. Üçü de aynı kodu kullanır. Aşağıdaki farklar dışında özellikleri de aynıdır.
+
+| | Node.js | Docker | Cloudflare |
+| --- | --- | --- | --- |
+| Veritabanı | SQLite | SQLite | D1 |
+| Dosyalar | Disk veya S3 | Disk veya S3 | R2 |
+| HTTPS | Kendi ters vekil sunucunuz | Caddy, içinde gelir | İçinde gelir |
+| Yedek | `pnpm backup` | Litestream ile sürekli | D1 geçmişi, 30 güne kadar |
+| SMTP ile e-posta | Var | Var | Yok, Resend veya web API'si kullanılır |
+| Küçük uygulamalar | `workerd` ve `bubblewrap` ile | Ek compose dosyasıyla | Ücretli Workers planıyla |
+
+## Hangisini seçmelisiniz?
+
+- Sunucunuz varsa ve HTTPS ile yedeğin hazır gelmesini istiyorsanız **Docker** seçin.
+- Kendi ters vekil sunucunuzu ve servislerinizi zaten yönetiyorsanız **Node.js** seçin.
+- Sunucuyla uğraşmak istemiyorsanız **Cloudflare** seçin.
+
+Hiçbirinde ayrı bir veritabanı sunucusu gerekmez.
+
+<CardGroup cols={3}>
+  <Card title="Node.js" href="/hosting/node" icon="server">`pnpm start` komutunu HTTPS arkasında çalıştırın.</Card>
+  <Card title="Docker" href="/hosting/docker" icon="container">Caddy ve Litestream ile birlikte gelir.</Card>
+  <Card title="Cloudflare" href="/hosting/cloudflare" icon="cloud">Tek komutla yayına çıkar.</Card>
+</CardGroup>

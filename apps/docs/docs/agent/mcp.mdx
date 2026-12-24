@@ -1,0 +1,41 @@
+---
+title: "How do you connect your own AI agent with MCP?"
+description: "Create an API key and point any MCP client at /api/mcp. The agent sees only the tools its key allows."
+sidebar:
+  label: "MCP"
+---
+
+Any agent that speaks MCP can work in your shop. Create a key under **Settings → API keys**, choose its permissions, and give the agent the address `https://your-shop.com/api/mcp` with the key as a Bearer token.
+
+For Claude Code:
+
+```bash
+claude mcp add --transport http shop https://your-shop.com/api/mcp \
+  --header "Authorization: Bearer <key>"
+```
+
+For clients that use a JSON file:
+
+```json
+{
+  "mcpServers": {
+    "shop": {
+      "type": "http",
+      "url": "https://your-shop.com/api/mcp",
+      "headers": { "Authorization": "Bearer <key>" }
+    }
+  }
+}
+```
+
+## What does the agent see?
+
+Only the tools the key's permissions allow. Customers' e-mails and phones are masked.
+
+## Can it delete things or move money?
+
+Not by itself. Deleting, moving money and sending things out wait for the admin who made the key, who approves them in the chat. For this, the [chat assistant](/agent) has to be set up; without it, such calls are refused.
+
+## Does it support signing in with OAuth?
+
+Not yet. Clients that accept only OAuth cannot connect.

@@ -1,0 +1,51 @@
+---
+title: "How do you add a language to Openmers itself?"
+description: "Translate the message files of the storefront, admin, core and components, then check that nothing is missing."
+sidebar:
+  label: "Translations"
+---
+
+The texts Openmers brings itself are in message files, one per language. Add a file for your language in four places, and add its code to the list of languages.
+
+<Steps>
+<Step title="Copy the English files">
+
+| Folder | Texts |
+| --- | --- |
+| `apps/storefront/messages` | The shop |
+| `apps/admin/messages` | The admin |
+| `packages/core/messages` | E-mails, SMS and documents |
+| `packages/ui/messages` | Components of the admin |
+
+Copy `en.json` to, for example, `es.json` and translate the values. Leave the keys and anything in braces, such as `{name}`, as they are.
+
+</Step>
+<Step title="Register the language">
+
+Add the code to `LOCALES` in `packages/contract/src/shared/locales.ts` and to `locales` in each `project.inlang/settings.json`.
+
+</Step>
+<Step title="Translate the policy texts">
+
+The ready policies are in `packages/core/src/features/pages/legal/templates`. The law differs between countries, so do not only translate them.
+
+</Step>
+<Step title="Check it">
+
+```bash
+pnpm messages
+pnpm check:messages
+```
+
+The check names every missing text and every lost placeholder.
+
+</Step>
+</Steps>
+
+## How do you see what is out of date?
+
+`pnpm translations` builds a status page at `dist/translations/index.html`.
+
+## How are these docs translated?
+
+Each English page in `apps/docs/docs` has a Turkish one with the same path under `apps/docs/docs/tr`. `pnpm check:docs` fails when one is missing.

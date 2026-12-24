@@ -1,0 +1,63 @@
+---
+title: "How do you run Openmers with Docker?"
+description: "Use the compose file in deploy/docker for a shop with automatic HTTPS from Caddy and continuous SQLite backups from Litestream."
+sidebar:
+  label: "Docker"
+---
+
+The folder `deploy/docker` has a compose file that runs the shop with Caddy for HTTPS and Litestream for continuous backups. Write a `.env`, put your domain in the Caddyfile and start it.
+
+<Steps>
+<Step title="Point your domain at the server">
+
+Create an A record for the domain. Ports 80 and 443 must be open; Caddy uses them to get a certificate.
+
+</Step>
+<Step title="Set the domain">
+
+Replace `shop.example.com` in `deploy/Caddyfile` with your own.
+
+</Step>
+<Step title="Write the settings">
+
+Create `deploy/docker/.env`:
+
+```bash
+OPENMERS_PUBLIC_URL=https://shop.example.com
+OPENMERS_AUTH_SECRET=
+OPENMERS_KEK=
+LITESTREAM_REPLICA_URL=s3://my-bucket/shop
+LITESTREAM_ACCESS_KEY_ID=
+LITESTREAM_SECRET_ACCESS_KEY=
+```
+
+Fill each secret with the output of `openssl rand -base64 32`.
+
+</Step>
+<Step title="Start it">
+
+```bash
+cd deploy/docker
+docker compose up -d --build
+```
+
+Then open `/admin` on your domain and create the owner account right away. Whoever opens it first becomes the owner.
+
+</Step>
+</Steps>
+
+## What happens without a backup target?
+
+The shop starts and logs a warning. Set `OPENMERS_BACKUP=off` to run without backups on purpose.
+
+## How does a restore work?
+
+If the database file is missing at start, the container restores the newest copy from `LITESTREAM_REPLICA_URL`. Copies go back 7 days. Litestream covers only the database, so back up the uploads in the `openmers-data` volume as well, or [keep them in S3](/hosting/node).
+
+## How do you turn on small apps?
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.apps.yml up -d --build
+```
+
+This lifts some of Docker's restrictions for the shop's container, because small apps run in a sandbox that Docker would otherwise block. The file says which ones. Ubuntu 23.10 and newer need one more step, described in `openmers-apps.apparmor`.

@@ -1,0 +1,76 @@
+---
+title: "Openmers hangi ortam değişkenlerini okur?"
+description: ".env, Docker ve Cloudflare için bütün ayarlar, varsayılan değerleri ve görevleri."
+sidebar:
+  label: "Ortam değişkenleri"
+---
+
+Bu değerleri Node.js ve Docker'da `.env` dosyasına, Cloudflare'de `vars` veya gizli değer olarak yazın. `pnpm start` iki gizli anahtarı oluşturur ve yolları doldurur. Boş değer yazılmamış sayılır.
+
+## Hangileri zorunlu?
+
+| Değişken | Ne yapar |
+| --- | --- |
+| `OPENMERS_AUTH_SECRET` | Oturumları imzalar, en az 32 karakterdir |
+| `OPENMERS_KEK` | Kayıtlı anahtarları şifreler, en az 32 karakterdir. Yoksa sağlayıcı anahtarı kaydedilemez |
+| `OPENMERS_DB` | SQLite dosyasının yolu, `pnpm start` ve Docker kendisi yazar |
+
+## Adres ve sunucuyu hangileri ayarlar?
+
+| Değişken | Ne yapar |
+| --- | --- |
+| `OPENMERS_PUBLIC_URL` | `https://magaza.example.com` gibi herkese açık adres |
+| `OPENMERS_STOREFRONT_URL` | Yalnız vitrinin adresi API'den farklıysa yazılır |
+| `PORT` | Sunucunun portu, varsayılanı `3000` |
+| `OPENMERS_MIGRATIONS_DIR` | Başlangıçta uygulanan veritabanı güncellemelerinin klasörü |
+| `OPENMERS_BEHIND_CLOUDFLARE` | Node.js sunucusunun önünde Cloudflare varsa `1` |
+| `OPENMERS_TRUSTED_PROXIES` | Ziyaretçi adresini bildirebilen sunucular, boşsa bütün özel adresler kabul edilir |
+
+## Dosya deposunu hangileri ayarlar?
+
+| Değişken | Ne yapar |
+| --- | --- |
+| `OPENMERS_STORAGE` | `local` veya `s3` |
+| `OPENMERS_STORAGE_DIR` | Yüklenen dosyaların klasörü |
+| `OPENMERS_MEDIA_URL` | Dosyaların herkese açık adresi, S3 için zorunlu |
+| `OPENMERS_S3_ENDPOINT`, `OPENMERS_S3_REGION`, `OPENMERS_S3_BUCKET` | S3 kovasının yeri |
+| `OPENMERS_S3_ACCESS_KEY_ID`, `OPENMERS_S3_SECRET_ACCESS_KEY` | S3 anahtarları |
+| `OPENMERS_S3_PATH_STYLE` | Yol biçimli adresler için `true` |
+
+## E-posta ve SMS'i hangileri ayarlar?
+
+| Değişken | Ne yapar |
+| --- | --- |
+| `OPENMERS_EMAIL_FROM` | Gönderen adresi |
+| `OPENMERS_RESEND_API_KEY` | Resend ile gönderir |
+| `OPENMERS_SMTP_URL` | SMTP ile gönderir, yalnız Node.js'te çalışır |
+| `OPENMERS_NETGSM_API_KEY` | NetGSM ile SMS gönderir |
+| `OPENMERS_SMS_FROM` | Kayıtlı SMS başlığı |
+
+## Asistanı ve küçük uygulamaları hangileri ayarlar?
+
+| Değişken | Ne yapar |
+| --- | --- |
+| `OPENMERS_LLM_BASE_URL`, `OPENMERS_LLM_API_KEY`, `OPENMERS_LLM_MODEL` | Kullanılan model, boşsa asistan kapalıdır |
+| `AGENT_MODELS` | Sohbette seçilebilen ek modeller, virgülle ayrılır |
+| `OPENMERS_LLM_REASONING_EFFORT` | `low`, `high` veya `max` |
+| `OPENMERS_WORKERD` | `workerd` programının tam yolu, boşsa küçük uygulamalar kapalıdır |
+| `OPENMERS_WORKERD_SANDBOX` | `bwrap`. Mağaza kendine ait bir konteynerde çalışıyorsa `none` olabilir |
+
+## Vergi ve yedeği hangileri ayarlar?
+
+| Değişken | Ne yapar |
+| --- | --- |
+| `OPENMERS_EXTERNAL_TAX_URL`, `OPENMERS_EXTERNAL_TAX_TOKEN` | Dış vergi servisi |
+| `OPENMERS_BACKUP` | `off` konteyneri yedeksiz çalıştırır |
+| `LITESTREAM_REPLICA_URL`, `LITESTREAM_ACCESS_KEY_ID`, `LITESTREAM_SECRET_ACCESS_KEY` | Docker imajının veritabanını kopyaladığı yer |
+
+## Hangileri yalnız geliştirme için?
+
+| Değişken | Ne yapar |
+| --- | --- |
+| `OPENMERS_API_ORIGIN`, `OPENMERS_ADMIN_ORIGIN` | Vitrinin kullandığı API ve panel adresleri |
+| `OPENMERS_CHANNEL` | Alan adından anlaşılmadığında kullanılacak kanal |
+| `OPENMERS_WEBHOOK_ALLOW_PRIVATE` | `1` yerel adreslere webhook'a izin verir, canlı ortamda kullanmayın |
+| `OPENMERS_SEED_ADMIN_PASSWORD`, `OPENMERS_SEED_IYZICO` | Örnek veri komutu kullanır |
+| `IYZICO_SANDBOX_API_KEY`, `IYZICO_SANDBOX_SECRET_KEY` | Örnek veri için deneme anahtarları |

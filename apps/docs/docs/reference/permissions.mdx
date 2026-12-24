@@ -1,0 +1,44 @@
+---
+title: "Which permissions can a role or key have?"
+description: "The full list of permission codes used by roles, API keys and small apps."
+sidebar:
+  label: "Permissions"
+---
+
+Roles, API keys and small apps are built from these codes. A code names a kind of record and what may be done with it. Create roles under **Settings → Roles**; see [Staff and security](/settings/access).
+
+| Record | Codes |
+| --- | --- |
+| admins | `admins:read`, `admins:write` |
+| agent | `agent:publish`, `agent:use` |
+| apiKeys | `apiKeys:read`, `apiKeys:write` |
+| approvals | `approvals:decide` |
+| apps | `apps:read`, `apps:write` |
+| audit | `audit:export`, `audit:read` |
+| channels | `channels:read`, `channels:write` |
+| companies | `companies:approve`, `companies:read`, `companies:write` |
+| customers | `customers:delete`, `customers:read`, `customers:read_pii`, `customers:write` |
+| media | `media:read`, `media:write` |
+| orders | `orders:delete`, `orders:read`, `orders:write` |
+| outbox | `outbox:read`, `outbox:write` |
+| pages | `pages:read`, `pages:write` |
+| prices | `prices:read`, `prices:write` |
+| products | `products:delete`, `products:read`, `products:write` |
+| promotions | `promotions:read`, `promotions:write` |
+| quotes | `quotes:offer`, `quotes:read`, `quotes:write` |
+| reports | `reports:read` |
+| reviews | `reviews:moderate` |
+| roles | `roles:read`, `roles:write` |
+| secrets | `secrets:write` |
+| settings | `settings:read`, `settings:write` |
+| stock | `stock:read`, `stock:write` |
+| themes | `themes:read`, `themes:write` |
+
+## Which permissions need care?
+
+- `customers:read_pii` shows full e-mails and phones.
+- `secrets:write` allows entering provider keys.
+- `roles:write` and `admins:write` allow giving rights to others.
+- `agent:publish` allows publishing what the assistant prepared.
+
+An API key never uses the permissions for staff, roles, keys, the assistant or installing apps, even if it has them.

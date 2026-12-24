@@ -1,0 +1,48 @@
+---
+title: "How do you add a payment, e-mail or SMS provider?"
+description: "Write a module package, list it in store.config.ts and rebuild. The contract each kind of module has to meet."
+sidebar:
+  label: "Provider modules"
+---
+
+A module is a package under `packages/modules` that connects one outside service. List it in `store.config.ts`, add it to the root `package.json` and rebuild. Nothing in the core changes.
+
+```ts title="store.config.ts"
+import { resend } from "@openmers/builtin-email-resend"
+import { stripe } from "@openmers/builtin-payment-stripe"
+import { defineStore } from "@openmers/core"
+
+export default defineStore({
+  payments: [stripe],
+  email: [resend],
+  sms: [],
+})
+```
+
+Use only `fetch` and Web Crypto, so that the module runs on Node.js and on Cloudflare.
+
+## What does a payment module contain?
+
+It exports a `PaymentHandlerDefinition`:
+
+| Part | Purpose |
+| --- | --- |
+| `handler` | `createCheckout`, `verifyWebhook` and, if the provider can, `fetchStatus`, `capture`, `refund` |
+| `args` | Zod schema of the settings an admin may edit, without secrets |
+| `form` | Label, fields, keys and webhook events shown in the admin |
+| `hostArgs` | Settings only the server knows, such as the return address |
+
+`packages/modules/payment-stripe` is a complete example.
+
+## Which rules protect the money?
+
+- Amounts are whole numbers in the smallest unit of the currency. Refuse an amount you would have to round.
+- `verifyWebhook` returns `null` for a wrong signature, and `{ kind: "ignored" }` for a genuine event that is not about this shop. The core then asks `fetchStatus` for the truth.
+- `refund` returns `{ ok: false }` only when the provider said no. If the answer was lost, throw. The refund is then settled later and never sent twice.
+- Never log keys.
+
+Every payment module has to pass `providerContract.test.ts` with a fake server of the provider.
+
+## What does an e-mail or SMS module contain?
+
+The environment variable that turns it on, and a `create` function that returns a provider with `send`. Throw when sending fails, and the message is tried again with the same `idempotencyKey`. An SMS module returns `{ rejected }` for a number that can never be reached.
