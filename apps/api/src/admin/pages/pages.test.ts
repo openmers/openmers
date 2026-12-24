@@ -103,6 +103,9 @@ describe("admin page endpoints", () => {
         returns: null,
         shipping: null,
         "distance-sales": null,
+        "pre-information": null,
+        contact: null,
+        "legal-notice": null,
       },
     })
     expect(draft.status).toBe(400)
@@ -120,6 +123,9 @@ describe("admin page endpoints", () => {
         returns: null,
         shipping: null,
         "distance-sales": null,
+        "pre-information": null,
+        contact: null,
+        "legal-notice": null,
       },
     })
     expect(saved.status).toBe(200)
@@ -129,6 +135,9 @@ describe("admin page endpoints", () => {
       returns: null,
       shipping: null,
       "distance-sales": null,
+      "pre-information": null,
+      contact: null,
+      "legal-notice": null,
     })
 
     expect(await (await pages.legalRoles.get.$post({})).json()).toEqual({
@@ -137,6 +146,9 @@ describe("admin page endpoints", () => {
       returns: null,
       shipping: null,
       "distance-sales": null,
+      "pre-information": null,
+      contact: null,
+      "legal-notice": null,
     })
 
     const unknown = await pages.legalRoles.set.$post({
@@ -146,6 +158,9 @@ describe("admin page endpoints", () => {
         returns: null,
         shipping: null,
         "distance-sales": null,
+        "pre-information": null,
+        contact: null,
+        "legal-notice": null,
       },
     })
     expect(unknown.status).toBe(400)

@@ -53,8 +53,8 @@ const NO_STREET = {
   postalCode: "",
 }
 const legalLinks = await loadLegalPages(Astro.request, lang, defaultLang)
-const agreementLinks = legalLinks.filter(
-  ({ role }) => role === "terms" || role === "distance-sales",
+const agreementLinks = legalLinks.filter(({ role }) =>
+  ["terms", "distance-sales", "pre-information"].includes(role),
 )
 ---
 <Layout

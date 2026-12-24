@@ -148,11 +148,13 @@ async function place(context: Context, input: Input, client: string) {
   const expiresAt = now + holdMs(method)
   const legalPages = await legalSnapshot(context.ctx)
   const legalPolicyVersion = legalPolicyVersionFrom(legalPages)
-  // Only a published, channel-linked terms or distance sales page makes the consent mandatory; shops
-  // without one keep checking out without the box, which covers both.
+  // Only a published, channel-linked terms, distance sales or pre-contract information page makes the
+  // consent mandatory; shops without one keep checking out without the box, which covers them all.
   const legalLinks = await getShopLegalPages(context.ctx)
   if (
-    legalLinks.some((page) => page.role === TERMS_CONSENT || page.role === "distance-sales") &&
+    legalLinks.some(({ role }) =>
+      [TERMS_CONSENT, "distance-sales", "pre-information"].includes(role),
+    ) &&
     !input.consents?.includes(TERMS_CONSENT)
   ) {
     throw new RpcError("TERMS_REQUIRED", { message: "terms consent required" })

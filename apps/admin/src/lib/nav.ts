@@ -13,6 +13,7 @@ import {
 import { agentDraftsNavItem } from "./navAgentDrafts"
 import { checkoutFieldsNavItem, customerEventsNavItem } from "./navCheckoutFields"
 import { customFieldsNavItem } from "./navCustomFields"
+import { policiesNavItem } from "./navPolicies"
 import { coreSettingsNavItems } from "./navSettings"
 /** Sidebar entry; `permission` hides it when missing (API enforces); `group` titles a run of entries. */
 export type NavItem = {
@@ -101,4 +102,5 @@ export const navItems: NavItem[] = [
   checkoutFieldsNavItem,
   customerEventsNavItem,
   customFieldsNavItem,
+  policiesNavItem,
 ]

@@ -19,8 +19,16 @@ export {
   legalSnapshot,
   resolveLegalPages,
 } from "./legal/legalRoles"
+export {
+  listPolicies,
+  type PolicyView,
+  policyPage,
+  removePolicy,
+  type SavePolicyInput,
+  savePolicy,
+} from "./legal/policies"
 export { getShopLegalPages, type ShopLegalPageLink } from "./legal/shopLegalPages"
-export { LEGAL_TEMPLATES, type LegalTemplate } from "./legalTemplates"
+export { type LegalTemplate, legalTemplates } from "./legal/templates"
 export { listPages, PAGE_PAGE_DEFAULT, PAGE_PAGE_MAX } from "./listPages"
 export { setPageChannels } from "./setPageChannels"
 export type {

@@ -5,16 +5,17 @@ import type { Platform } from "../../../platform"
 type Accepted = { pageId?: unknown; version?: unknown }
 
 /**
- * The "distance sales" page the order was placed under, in the order's language. `null` when the shop
+ * The page of this legal role the order was placed under, in the order's language. `null` when the shop
  * had none, and also when the page changed since: today's text is not what the buyer accepted.
  */
 export async function acceptedText(
   p: Pick<Platform, "db">,
   legalSnapshot: unknown,
   langs: readonly string[],
+  role: "distance-sales" | "pre-information",
 ): Promise<string | null> {
   const accepted = (legalSnapshot as { legalPages?: Record<string, Accepted> } | null)
-    ?.legalPages?.["distance-sales"]
+    ?.legalPages?.[role]
   if (typeof accepted?.pageId !== "string" || typeof accepted.version !== "number") return null
   const rows = await p.db
     .select({ lang: pageTranslations.lang, body: pageTranslations.bodyMd })

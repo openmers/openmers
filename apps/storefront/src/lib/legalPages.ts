@@ -8,7 +8,10 @@ const LABELS: Record<string, string> = {
   privacy: "Privacy",
   returns: "Returns",
   shipping: "Shipping",
-  "distance-sales": "Distance sales",
+  "distance-sales": "Distance sales agreement",
+  "pre-information": "Pre-contract information",
+  contact: "Contact information",
+  "legal-notice": "Legal notice",
 }
 
 /**

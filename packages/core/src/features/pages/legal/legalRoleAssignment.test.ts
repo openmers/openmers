@@ -31,6 +31,9 @@ describeOnTargets("legal role assignment", (getDb) => {
       returns: null,
       shipping: null,
       "distance-sales": null,
+      "pre-information": null,
+      contact: null,
+      "legal-notice": null,
     })
     expect(await getLegalRoleAssignment(s.ctx)).toEqual(saved)
 
@@ -62,6 +65,9 @@ describeOnTargets("legal role assignment", (getDb) => {
       returns: null,
       shipping: null,
       "distance-sales": null,
+      "pre-information": null,
+      contact: null,
+      "legal-notice": null,
     })
   })
 })

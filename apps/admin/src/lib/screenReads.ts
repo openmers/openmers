@@ -97,6 +97,10 @@ export const screenReads: Record<string, (may: May) => Read[]> = {
     read(admin.tax.categories.list.queryOptions({ input: {} })),
     read(admin.tax.presets.list.queryOptions({ input: {} })),
   ],
+  "/settings/policies": (may) => [
+    read(admin.pages.policies.list.queryOptions()),
+    ...(may("settings:read") ? [read(admin.returns.settings.get.queryOptions())] : []),
+  ],
   "/settings/returns": () => [read(admin.returns.settings.get.queryOptions())],
   "/settings/wishlist": () => [read(admin.wishlist.settings.get.queryOptions())],
   "/settings/agent-memory": () => [read(admin.agentMemory.list.queryOptions())],

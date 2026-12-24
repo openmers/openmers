@@ -17,6 +17,9 @@ export const LEGAL_PAGE_ROLES = [
   "returns",
   "shipping",
   "distance-sales",
+  "pre-information",
+  "contact",
+  "legal-notice",
 ] as const
 
 export type LegalPageRole = (typeof LEGAL_PAGE_ROLES)[number]
@@ -36,6 +39,9 @@ export const legalPagesSchema = z
     returns: pageId.nullable(),
     shipping: pageId.nullable(),
     "distance-sales": pageId.nullable(),
+    "pre-information": pageId.nullable(),
+    contact: pageId.nullable(),
+    "legal-notice": pageId.nullable(),
   })
   .partial()
 

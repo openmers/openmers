@@ -20,6 +20,7 @@ const [termsBefore, termsAfter] = t("I agree to the {terms}.").split("{terms}")
         {agreementLinks.map((link, index) => (
           <>{index > 0 && ", "}<a
             href={link.href}
+            target="_blank"
             class="text-fg-interactive underline hover:text-fg-interactive-hover"
           >{t(link.label)}</a></>
         ))}{termsAfter}

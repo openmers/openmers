@@ -66,11 +66,18 @@ export async function setLegalRoleAssignment(
     }
   }
 
+  return storeAssignment(ctx, input)
+}
+
+export async function storeAssignment(
+  ctx: PageAdminCtx,
+  mapping: LegalPagesSetting,
+): Promise<LegalRoleAssignment> {
   await setSetting(
     ctx.platform,
-    { scope: "channel", scopeId: ctx.channel.id, key: LEGAL_PAGES_KEY, value: input },
+    { scope: "channel", scopeId: ctx.channel.id, key: LEGAL_PAGES_KEY, value: mapping },
     ctx.now,
     auditActorOf(ctx),
   )
-  return normalize(input)
+  return normalize(mapping)
 }

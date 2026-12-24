@@ -11,7 +11,8 @@ export type Agreement = { html: string; filename: string }
 
 /**
  * The order's sales agreement: read back if it was written before, else written now from the order and
- * the legal page the buyer accepted. `null` when the shop had no such page at that time.
+ * the pre-contract information and sales agreement the buyer accepted. `null` when the shop had
+ * neither at that time.
  */
 export async function ensureAgreement(
   ctx: { platform: Platform; now: number },
@@ -51,8 +52,13 @@ export async function ensureAgreement(
   }
   if (row.storageKey) return stored(row.storageKey)
 
-  const text = await acceptedText(p, row.legalSnapshot, [row.lang, row.channel.defaultLang])
-  if (!text) return null
+  const langs = [row.lang, row.channel.defaultLang]
+  const accepted = await Promise.all([
+    acceptedText(p, row.legalSnapshot, langs, "pre-information"),
+    acceptedText(p, row.legalSnapshot, langs, "distance-sales"),
+  ])
+  const texts = accepted.filter((text) => text !== null)
+  if (texts.length === 0) return null
   const order = await getOrder(p, { orderPublicId, channelId: row.channelId })
   if (!order) return null
   const html = salesAgreementHtml({
@@ -64,7 +70,7 @@ export async function ensureAgreement(
       email: row.email,
       billingAddress: row.billingAddress as Record<string, unknown> | null,
     },
-    text,
+    texts,
   })
   const contentHash = await hashToken(html)
   const storageKey = `private/documents/${orderPublicId}/sales_agreement-${contentHash}.html`

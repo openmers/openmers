@@ -46,7 +46,7 @@ export const AGENT_TOOL_NAMES: readonly string[] = `
   orders_steps orders_tags_add orders_tags_bulk orders_tags_remove orders_transition outbox_list
   outbox_listDead outbox_requeue pages_create pages_delete
   pages_duplicate pages_get pages_legalRoles_get pages_legalRoles_set
-  pages_legalTemplates pages_list pages_set_channels pages_update
+  pages_legalTemplates pages_list pages_policies_list pages_policies_remove pages_policies_save pages_set_channels pages_update
   payment_methods_create payment_methods_delete payment_methods_get payment_methods_handlers
   payment_methods_list
   payment_methods_set_channels payment_methods_update payments_capture payments_confirmTransfer

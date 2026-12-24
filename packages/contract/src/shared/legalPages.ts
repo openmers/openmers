@@ -3,7 +3,16 @@ import { z } from "zod"
 // Legal page roles shared by the admin assignment form and the storefront link output. Keep this
 // list in sync with `LEGAL_PAGE_ROLES` in `@openmers/core` (settings/pages feature).
 
-export const legalPageRoles = ["terms", "privacy", "returns", "shipping", "distance-sales"] as const
+export const legalPageRoles = [
+  "terms",
+  "privacy",
+  "returns",
+  "shipping",
+  "distance-sales",
+  "pre-information",
+  "contact",
+  "legal-notice",
+] as const
 
 export const legalPageRoleSchema = z.enum(legalPageRoles)
 
@@ -16,4 +25,7 @@ export const legalPagesMapSchema = z.object({
   returns: publicId.nullable(),
   shipping: publicId.nullable(),
   "distance-sales": publicId.nullable(),
+  "pre-information": publicId.nullable(),
+  contact: publicId.nullable(),
+  "legal-notice": publicId.nullable(),
 })

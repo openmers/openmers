@@ -38,6 +38,7 @@ export const settingsSections: { title: string; labels: readonly string[] }[] = 
       "Shipping",
       "Payments",
       "Returns",
+      "Policies",
       "Checkout",
       "Customer events",
     ],

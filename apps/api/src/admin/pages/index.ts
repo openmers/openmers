@@ -5,8 +5,12 @@ import {
   duplicatePage,
   getLegalRoleAssignment,
   getPage,
-  LEGAL_TEMPLATES,
+  legalTemplates,
   listPages,
+  listPolicies,
+  policyPage,
+  removePolicy,
+  savePolicy,
   setLegalRoleAssignment,
   setPageChannels,
   updatePage,
@@ -25,6 +29,10 @@ const duplicate = fromContract(contract.admin.pages.duplicate)
 const remove = fromContract(contract.admin.pages.delete)
 const setChannels = fromContract(contract.admin.pages.setChannels)
 const legalRolesGet = guardOf(contract.admin.pages.legalRoles.get)
+const { policies } = contract.admin.pages
+const policiesList = guardOf(policies.list)
+const policySave = fromContract(policies.save)
+const policyRemove = fromContract(policies.remove)
 const legalRolesSet = fromContract(contract.admin.pages.legalRoles.set)
 
 /** Admin pages (`/rpc/admin/pages/*`): thin handlers over `core`, scoped to the current channel. */
@@ -43,8 +51,22 @@ export const pagesRoutes = new Hono<RpcEnv>()
     requirePermission("pages:read", {
       agentTool: getAgentTool(contract.admin.pages.legalTemplates as never),
     }),
-    (c) => c.json([...LEGAL_TEMPLATES], 200),
+    async (c) => c.json(await legalTemplates(c.var.rpc.ctx), 200),
   )
+  .post("/policies/list", policiesList, async (c) =>
+    c.json({ items: await listPolicies(c.var.rpc.ctx) }, 200),
+  )
+  .post("/policies/save", purgeShell, policySave.guard, policySave.input, async (c) => {
+    const { ctx } = c.var.rpc
+    const input = c.req.valid("json")
+    const page = await policyPage(ctx, input.role)
+    if (page) await assertRecordAccess(c.var.rpc, policies.save, "pages", page.publicId)
+    return c.json(await savePolicy(ctx, input), 200)
+  })
+  .post("/policies/remove", purgeShell, policyRemove.guard, policyRemove.input, async (c) => {
+    await removePolicy(c.var.rpc.ctx, c.req.valid("json").role)
+    return c.json({ ok: true as const }, 200)
+  })
   .post("/get", get.guard, get.input, async (c) => {
     const { publicId } = c.req.valid("json")
     await assertRecordAccess(c.var.rpc, contract.admin.pages.get, "pages", publicId)

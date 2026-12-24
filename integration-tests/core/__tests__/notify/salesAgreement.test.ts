@@ -54,6 +54,27 @@ describeOnTargets("sales agreement of an order", (getDb) => {
     expect(getDb().prepare("SELECT count(*) FROM order_agreements").pluck().get()).toBe(1)
   })
 
+  it("starts with the pre-contract information the buyer accepted", async () => {
+    const t = await seed()
+    const db = getDb()
+    db.exec(`INSERT INTO pages (public_id, status, published_at, version, created_at, updated_at)
+      VALUES ('pg_0000000002', 'published', 1, 0, 1, 1);
+      INSERT INTO page_translations (page_id, lang, title, slug, body_md, created_at, updated_at)
+      SELECT id, 'en', 'Before', 'before', 'What you should know', 1, 1 FROM pages
+      WHERE public_id = 'pg_0000000002'`)
+    db.prepare("UPDATE orders SET legal_snapshot = ?").run(
+      JSON.stringify({
+        legalPages: {
+          "distance-sales": { pageId: PAGE, version: 3 },
+          "pre-information": { pageId: "pg_0000000002", version: 0 },
+        },
+      }),
+    )
+    const html = (await t.agreement())?.html ?? ""
+    expect(html.indexOf("What you should know")).toBeGreaterThan(0)
+    expect(html.indexOf("What you should know")).toBeLessThan(html.indexOf("Withdrawal"))
+  })
+
   it("does not pass a later text off as the accepted one", async () => {
     const t = await seed()
     editPage()

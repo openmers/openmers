@@ -18,7 +18,7 @@ import {
   useDataTable,
 } from "@openmers/ui"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import { useNavigate } from "@tanstack/react-router"
+import { Link, useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { ScheduledBadge } from "../../components/ScheduledBadge"
 import { rpc } from "../../lib/api"
@@ -28,7 +28,6 @@ import { usePermissions } from "../../lib/permissions"
 import { statusLabel } from "../../lib/statusLabel"
 import { useCursorPages } from "../../lib/useCursorPages"
 import { useRowLink } from "../../lib/useRowLink"
-import { LegalPagesCard } from "./LegalPagesCard"
 import type { PageListItem } from "./pagesForm"
 
 export const PAGES_PAGE_SIZE = 100
@@ -83,16 +82,10 @@ export function PagesPage() {
   const { can } = usePermissions()
   const [q, setQ] = useState("")
   const [status, setStatus] = useState<PageStatus | undefined>(undefined)
-  const unfiltered = { cursor: pages.cursor, limit: PAGES_PAGE_SIZE }
   const query = useQuery({
     ...rpc.admin.pages.list.queryOptions({
-      input: { ...unfiltered, q: q.trim() || undefined, status },
+      input: { cursor: pages.cursor, limit: PAGES_PAGE_SIZE, q: q.trim() || undefined, status },
     }),
-    placeholderData: keepPreviousData,
-  })
-  // Legal role selects need every published page, not the filtered rows; same key when unfiltered.
-  const legal = useQuery({
-    ...rpc.admin.pages.list.queryOptions({ input: unfiltered }),
     placeholderData: keepPreviousData,
   })
   const instance = useDataTable({
@@ -114,7 +107,6 @@ export function PagesPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <LegalPagesCard pages={legal.data?.items ?? []} />
       <DataTable instance={instance} className="rounded-lg bg-card shadow-elevation-card-rest">
         <DataTableToolbar className="flex-wrap gap-2">
           <Heading level="h2" className="mr-auto">
@@ -163,6 +155,13 @@ export function PagesPage() {
         )}
         <DataTablePagination />
       </DataTable>
+      <Text size="small" className="text-muted-foreground">
+        Return, privacy and sales texts are written under{" "}
+        <Link to="/settings/policies" className="text-fg-interactive hover:underline">
+          Settings → Policies
+        </Link>
+        .
+      </Text>
     </div>
   )
 }

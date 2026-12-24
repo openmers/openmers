@@ -56,6 +56,8 @@ describe("agent tool registry", () => {
         "notifications_settings_staff",
         "outbox_requeue",
         "pages_delete",
+        "pages_policies_remove",
+        "pages_policies_save",
         "pages_set_channels",
         "payment_methods_delete",
         "payment_methods_set_channels",

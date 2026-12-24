@@ -97,6 +97,8 @@ import { Route as AppSettingsMenusHandleRouteImport } from './routes/_app/settin
 import { Route as AppSettingsPaymentsIndexRouteImport } from './routes/_app/settings/payments/index'
 import { Route as AppSettingsPaymentsPaymentMethodCodeRouteImport } from './routes/_app/settings/payments/$paymentMethodCode'
 import { Route as AppSettingsPaymentsNewRouteImport } from './routes/_app/settings/payments/new'
+import { Route as AppSettingsPoliciesIndexRouteImport } from './routes/_app/settings/policies/index'
+import { Route as AppSettingsPoliciesRoleRouteImport } from './routes/_app/settings/policies/$role'
 import { Route as AppSettingsPricesIndexRouteImport } from './routes/_app/settings/prices/index'
 import { Route as AppSettingsPricesPriceListIdRouteImport } from './routes/_app/settings/prices/$priceListId'
 import { Route as AppSettingsRedirectsIndexRouteImport } from './routes/_app/settings/redirects/index'
@@ -562,6 +564,17 @@ const AppSettingsPaymentsNewRoute = AppSettingsPaymentsNewRouteImport.update({
   path: '/settings/payments/new',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsPoliciesIndexRoute =
+  AppSettingsPoliciesIndexRouteImport.update({
+    id: '/settings/policies/',
+    path: '/settings/policies/',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppSettingsPoliciesRoleRoute = AppSettingsPoliciesRoleRouteImport.update({
+  id: '/settings/policies/$role',
+  path: '/settings/policies/$role',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsPricesIndexRoute = AppSettingsPricesIndexRouteImport.update({
   id: '/settings/prices/',
   path: '/settings/prices/',
@@ -723,6 +736,7 @@ export interface FileRoutesByFullPath {
   '/settings/menus/$handle': typeof AppSettingsMenusHandleRoute
   '/settings/payments/$paymentMethodCode': typeof AppSettingsPaymentsPaymentMethodCodeRoute
   '/settings/payments/new': typeof AppSettingsPaymentsNewRoute
+  '/settings/policies/$role': typeof AppSettingsPoliciesRoleRoute
   '/settings/prices/$priceListId': typeof AppSettingsPricesPriceListIdRoute
   '/settings/roles/$roleId': typeof AppSettingsRolesRoleIdRoute
   '/settings/roles/new': typeof AppSettingsRolesNewRoute
@@ -741,6 +755,7 @@ export interface FileRoutesByFullPath {
   '/settings/markets/': typeof AppSettingsMarketsIndexRoute
   '/settings/menus/': typeof AppSettingsMenusIndexRoute
   '/settings/payments/': typeof AppSettingsPaymentsIndexRoute
+  '/settings/policies/': typeof AppSettingsPoliciesIndexRoute
   '/settings/prices/': typeof AppSettingsPricesIndexRoute
   '/settings/redirects/': typeof AppSettingsRedirectsIndexRoute
   '/settings/roles/': typeof AppSettingsRolesIndexRoute
@@ -826,6 +841,7 @@ export interface FileRoutesByTo {
   '/settings/menus/$handle': typeof AppSettingsMenusHandleRoute
   '/settings/payments/$paymentMethodCode': typeof AppSettingsPaymentsPaymentMethodCodeRoute
   '/settings/payments/new': typeof AppSettingsPaymentsNewRoute
+  '/settings/policies/$role': typeof AppSettingsPoliciesRoleRoute
   '/settings/prices/$priceListId': typeof AppSettingsPricesPriceListIdRoute
   '/settings/roles/$roleId': typeof AppSettingsRolesRoleIdRoute
   '/settings/roles/new': typeof AppSettingsRolesNewRoute
@@ -844,6 +860,7 @@ export interface FileRoutesByTo {
   '/settings/markets': typeof AppSettingsMarketsIndexRoute
   '/settings/menus': typeof AppSettingsMenusIndexRoute
   '/settings/payments': typeof AppSettingsPaymentsIndexRoute
+  '/settings/policies': typeof AppSettingsPoliciesIndexRoute
   '/settings/prices': typeof AppSettingsPricesIndexRoute
   '/settings/redirects': typeof AppSettingsRedirectsIndexRoute
   '/settings/roles': typeof AppSettingsRolesIndexRoute
@@ -932,6 +949,7 @@ export interface FileRoutesById {
   '/_app/settings/menus/$handle': typeof AppSettingsMenusHandleRoute
   '/_app/settings/payments/$paymentMethodCode': typeof AppSettingsPaymentsPaymentMethodCodeRoute
   '/_app/settings/payments/new': typeof AppSettingsPaymentsNewRoute
+  '/_app/settings/policies/$role': typeof AppSettingsPoliciesRoleRoute
   '/_app/settings/prices/$priceListId': typeof AppSettingsPricesPriceListIdRoute
   '/_app/settings/roles/$roleId': typeof AppSettingsRolesRoleIdRoute
   '/_app/settings/roles/new': typeof AppSettingsRolesNewRoute
@@ -950,6 +968,7 @@ export interface FileRoutesById {
   '/_app/settings/markets/': typeof AppSettingsMarketsIndexRoute
   '/_app/settings/menus/': typeof AppSettingsMenusIndexRoute
   '/_app/settings/payments/': typeof AppSettingsPaymentsIndexRoute
+  '/_app/settings/policies/': typeof AppSettingsPoliciesIndexRoute
   '/_app/settings/prices/': typeof AppSettingsPricesIndexRoute
   '/_app/settings/redirects/': typeof AppSettingsRedirectsIndexRoute
   '/_app/settings/roles/': typeof AppSettingsRolesIndexRoute
@@ -1037,6 +1056,7 @@ export interface FileRouteTypes {
     | '/settings/menus/$handle'
     | '/settings/payments/$paymentMethodCode'
     | '/settings/payments/new'
+    | '/settings/policies/$role'
     | '/settings/prices/$priceListId'
     | '/settings/roles/$roleId'
     | '/settings/roles/new'
@@ -1055,6 +1075,7 @@ export interface FileRouteTypes {
     | '/settings/markets/'
     | '/settings/menus/'
     | '/settings/payments/'
+    | '/settings/policies/'
     | '/settings/prices/'
     | '/settings/redirects/'
     | '/settings/roles/'
@@ -1140,6 +1161,7 @@ export interface FileRouteTypes {
     | '/settings/menus/$handle'
     | '/settings/payments/$paymentMethodCode'
     | '/settings/payments/new'
+    | '/settings/policies/$role'
     | '/settings/prices/$priceListId'
     | '/settings/roles/$roleId'
     | '/settings/roles/new'
@@ -1158,6 +1180,7 @@ export interface FileRouteTypes {
     | '/settings/markets'
     | '/settings/menus'
     | '/settings/payments'
+    | '/settings/policies'
     | '/settings/prices'
     | '/settings/redirects'
     | '/settings/roles'
@@ -1245,6 +1268,7 @@ export interface FileRouteTypes {
     | '/_app/settings/menus/$handle'
     | '/_app/settings/payments/$paymentMethodCode'
     | '/_app/settings/payments/new'
+    | '/_app/settings/policies/$role'
     | '/_app/settings/prices/$priceListId'
     | '/_app/settings/roles/$roleId'
     | '/_app/settings/roles/new'
@@ -1263,6 +1287,7 @@ export interface FileRouteTypes {
     | '/_app/settings/markets/'
     | '/_app/settings/menus/'
     | '/_app/settings/payments/'
+    | '/_app/settings/policies/'
     | '/_app/settings/prices/'
     | '/_app/settings/redirects/'
     | '/_app/settings/roles/'
@@ -1900,6 +1925,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsPaymentsNewRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/policies/': {
+      id: '/_app/settings/policies/'
+      path: '/settings/policies'
+      fullPath: '/settings/policies/'
+      preLoaderRoute: typeof AppSettingsPoliciesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings/policies/$role': {
+      id: '/_app/settings/policies/$role'
+      path: '/settings/policies/$role'
+      fullPath: '/settings/policies/$role'
+      preLoaderRoute: typeof AppSettingsPoliciesRoleRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/prices/': {
       id: '/_app/settings/prices/'
       path: '/settings/prices'
@@ -2078,6 +2117,7 @@ interface AppRouteChildren {
   AppSettingsMenusHandleRoute: typeof AppSettingsMenusHandleRoute
   AppSettingsPaymentsPaymentMethodCodeRoute: typeof AppSettingsPaymentsPaymentMethodCodeRoute
   AppSettingsPaymentsNewRoute: typeof AppSettingsPaymentsNewRoute
+  AppSettingsPoliciesRoleRoute: typeof AppSettingsPoliciesRoleRoute
   AppSettingsPricesPriceListIdRoute: typeof AppSettingsPricesPriceListIdRoute
   AppSettingsRolesRoleIdRoute: typeof AppSettingsRolesRoleIdRoute
   AppSettingsRolesNewRoute: typeof AppSettingsRolesNewRoute
@@ -2096,6 +2136,7 @@ interface AppRouteChildren {
   AppSettingsMarketsIndexRoute: typeof AppSettingsMarketsIndexRoute
   AppSettingsMenusIndexRoute: typeof AppSettingsMenusIndexRoute
   AppSettingsPaymentsIndexRoute: typeof AppSettingsPaymentsIndexRoute
+  AppSettingsPoliciesIndexRoute: typeof AppSettingsPoliciesIndexRoute
   AppSettingsPricesIndexRoute: typeof AppSettingsPricesIndexRoute
   AppSettingsRedirectsIndexRoute: typeof AppSettingsRedirectsIndexRoute
   AppSettingsRolesIndexRoute: typeof AppSettingsRolesIndexRoute
@@ -2176,6 +2217,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsPaymentsPaymentMethodCodeRoute:
     AppSettingsPaymentsPaymentMethodCodeRoute,
   AppSettingsPaymentsNewRoute: AppSettingsPaymentsNewRoute,
+  AppSettingsPoliciesRoleRoute: AppSettingsPoliciesRoleRoute,
   AppSettingsPricesPriceListIdRoute: AppSettingsPricesPriceListIdRoute,
   AppSettingsRolesRoleIdRoute: AppSettingsRolesRoleIdRoute,
   AppSettingsRolesNewRoute: AppSettingsRolesNewRoute,
@@ -2195,6 +2237,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsMarketsIndexRoute: AppSettingsMarketsIndexRoute,
   AppSettingsMenusIndexRoute: AppSettingsMenusIndexRoute,
   AppSettingsPaymentsIndexRoute: AppSettingsPaymentsIndexRoute,
+  AppSettingsPoliciesIndexRoute: AppSettingsPoliciesIndexRoute,
   AppSettingsPricesIndexRoute: AppSettingsPricesIndexRoute,
   AppSettingsRedirectsIndexRoute: AppSettingsRedirectsIndexRoute,
   AppSettingsRolesIndexRoute: AppSettingsRolesIndexRoute,

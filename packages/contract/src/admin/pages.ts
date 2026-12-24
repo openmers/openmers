@@ -1,8 +1,9 @@
 import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
+import { legalPageRoleSchema } from "../shared/legalPages"
 import { cursorInputSchema, pageSchema } from "../shared/pagination"
-import { adminPagesLegalRoles } from "./pagesLegal"
+import { adminPagesLegalRoles, adminPagesPolicies } from "./pagesLegal"
 
 // Admin content pages: a flat, channel-linked record with per-language title/slug, a Markdown body,
 // SEO fields, a draft/published status and a publish date. Identified by `public_id`.
@@ -97,17 +98,25 @@ export const adminPagesList = adminProcedure("pages:read")
   )
   .output(pageSchema(pageListItemSchema))
 
-/** `admin.pages.legalTemplates`: starter drafts (privacy, returns, distance sales); not legal text. */
+/** `admin.pages.legalTemplates`: a starting text for every policy; not legal advice. */
 export const adminPagesLegalTemplates = adminProcedure("pages:read")
   .meta(
     agentTool({
       risk: "read",
       summary:
-        "Read starter drafts for privacy, returns and distance-sales pages. They are not legal text and need review.",
+        "Read starting texts for every written policy, in Turkish and English, filled with what the shop settings say. What is missing stands in [brackets]; they need a legal review.",
     }),
   )
   .output(
-    z.array(z.object({ key: z.string(), title: z.string(), slug: z.string(), bodyMd: z.string() })),
+    z.array(
+      z.object({
+        key: z.string(),
+        role: legalPageRoleSchema,
+        lang: z.enum(["en", "tr"]),
+        title: z.string(),
+        bodyMd: z.string(),
+      }),
+    ),
   )
 
 /** `admin.pages.get`: one page with translations and channels. */
@@ -169,6 +178,7 @@ export const adminPages = {
   get: adminPagesGet,
   legalTemplates: adminPagesLegalTemplates,
   legalRoles: adminPagesLegalRoles,
+  policies: adminPagesPolicies,
   create: adminPagesCreate,
   update: adminPagesUpdate,
   duplicate: adminPagesDuplicate,
