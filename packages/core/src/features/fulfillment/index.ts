@@ -18,6 +18,7 @@ export { cancelFulfillment } from "./state/cancelFulfillment"
 export { markDelivered } from "./state/markDelivered"
 export { markShipped } from "./state/markShipped"
 export { deliverOrder, shipOrder } from "./state/shipOrder"
+export { updateTracking } from "./state/updateTracking"
 export {
   canFulfillmentTransition,
   FULFILLMENT_TRANSITIONS,

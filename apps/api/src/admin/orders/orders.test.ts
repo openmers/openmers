@@ -211,6 +211,7 @@ describe("admin order access policies", () => {
       ["admin/fulfillments/markShipped", { id: made.json.id }],
       ["admin/fulfillments/markDelivered", { id: made.json.id }],
       ["admin/fulfillments/cancel", { id: made.json.id }],
+      ["admin/fulfillments/updateTracking", { id: made.json.id, carrier: "x" }],
       ["admin/fulfillments/shipOrder", { orderId: order.id }],
       ["admin/fulfillments/deliverOrder", { orderId: order.id }],
       ["admin/payments/capture", { id: detail.json.order.payments[0].id }],

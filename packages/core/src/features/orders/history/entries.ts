@@ -41,6 +41,10 @@ export function fromAudit(row: HistoryRow): Found | null {
         text: text(after.tag),
       }
     case "fulfillment":
+      if ("trackingNumber" in after) {
+        const parcel = [after.carrier, after.trackingNumber].filter(Boolean).join(" ")
+        return { kind: "shipment_tracking", text: parcel }
+      }
       // made as `state`, moved on as `from`/`to`
       return { kind: `shipment_${after.to ?? "created"}` }
     case "return": {

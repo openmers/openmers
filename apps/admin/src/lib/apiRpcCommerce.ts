@@ -154,6 +154,10 @@ export const commerceRpc = {
     list: procedure(["admin", "fulfillments", "list"], fulfillments.list),
     create: procedure(["admin", "fulfillments", "create"], fulfillments.create),
     markShipped: procedure(["admin", "fulfillments", "markShipped"], fulfillments.markShipped),
+    updateTracking: procedure(
+      ["admin", "fulfillments", "updateTracking"],
+      fulfillments.updateTracking,
+    ),
     markDelivered: procedure(
       ["admin", "fulfillments", "markDelivered"],
       fulfillments.markDelivered,

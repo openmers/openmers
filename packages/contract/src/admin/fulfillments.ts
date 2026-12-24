@@ -68,6 +68,19 @@ export const adminFulfillmentsMarkShipped = adminProcedure("orders:write")
   )
   .output(z.object({ ok }))
 
+const changedText = z.string().trim().max(120).optional()
+
+export const adminFulfillmentsUpdateTracking = adminProcedure("orders:write")
+  .meta(
+    agentTool({
+      risk: "write",
+      summary:
+        "Correct the carrier or tracking number of a shipment that has not arrived. What is left out stays, an empty text clears it. Sends no mail.",
+    }),
+  )
+  .input(z.object({ id, carrier: changedText, trackingNumber: changedText, trackingUrl }))
+  .output(z.object({ ok }))
+
 export const adminFulfillmentsMarkDelivered = adminProcedure("orders:write")
   .meta(agentTool({ risk: "write", summary: "Mark a shipment as delivered." }))
   .input(z.object({ id }))
@@ -106,6 +119,7 @@ export const adminFulfillments = {
   list: adminFulfillmentsList,
   create: adminFulfillmentsCreate,
   markShipped: adminFulfillmentsMarkShipped,
+  updateTracking: adminFulfillmentsUpdateTracking,
   markDelivered: adminFulfillmentsMarkDelivered,
   cancel: adminFulfillmentsCancel,
   shipOrder: adminFulfillmentsShipOrder,

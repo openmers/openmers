@@ -8,6 +8,7 @@ import {
   markDelivered as markDeliveredCore,
   markShipped as markShippedCore,
   shipOrder as shipOrderCore,
+  updateTracking as updateTrackingCore,
 } from "@openmers/core"
 import { Hono } from "hono"
 import { fromContract } from "../../rpc/adminRoute"
@@ -20,6 +21,7 @@ const list = fromContract(contract.admin.fulfillments.list)
 const create = fromContract(contract.admin.fulfillments.create)
 const markShipped = fromContract(contract.admin.fulfillments.markShipped)
 const markDelivered = fromContract(contract.admin.fulfillments.markDelivered)
+const updateTracking = fromContract(contract.admin.fulfillments.updateTracking)
 const cancel = fromContract(contract.admin.fulfillments.cancel)
 const shipOrder = fromContract(contract.admin.fulfillments.shipOrder)
 const deliverOrder = fromContract(contract.admin.fulfillments.deliverOrder)
@@ -68,6 +70,14 @@ export const fulfillmentsRoutes = new Hono<RpcEnv>()
       trackingNumber: input.trackingNumber,
       trackingUrl: input.trackingUrl,
     })
+    return c.json({ ok: true as const }, 200)
+  })
+  .post("/updateTracking", updateTracking.guard, updateTracking.input, async (c) => {
+    const context = c.var.rpc
+    const { id, ...parcel } = c.req.valid("json")
+    await assertChildOrderAccess(context, "fulfillment", id)
+    const { ctx } = await adminCtx(context)
+    await updateTrackingCore(ctx, { fulfillmentPublicId: id, ...parcel })
     return c.json({ ok: true as const }, 200)
   })
   .post("/markDelivered", markDelivered.guard, markDelivered.input, async (c) => {

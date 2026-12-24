@@ -82,6 +82,9 @@ describe("admin order hold, copy and customer link", () => {
     for (const [path, input] of steps) {
       expect([path, (await a.call(path, input)).status]).toEqual([path, 200])
     }
+    const parcel = (await a.call("admin/fulfillments/list", { orderId: id })).json.items[0].id
+    const fix = { id: parcel, carrier: "UPS", trackingNumber: "T-1" }
+    expect((await a.call("admin/fulfillments/updateTracking", fix)).status).toBe(200)
     const { items } = (await a.call("admin/orders/history", { id })).json
     const seen = Object.fromEntries(
       items.map((e: { kind: string; text: string | null; by: { name: string } | null }) => [
@@ -96,7 +99,8 @@ describe("admin order hold, copy and customer link", () => {
       note: ["Call first", "Ada"],
       held: ["Check address", "Ada"],
       released: [null, "Ada"],
-      shipment_created: ["T-1", "Ada"],
+      shipment_created: ["UPS T-1", "Ada"],
+      shipment_tracking: ["UPS T-1", "Ada"],
       payment_received: [expect.any(String), "Ada"],
     })
     expect((await a.call("admin/orders/history", { id: "ord_none" })).status).toBe(404)

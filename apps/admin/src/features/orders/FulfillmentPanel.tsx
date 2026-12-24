@@ -29,6 +29,7 @@ import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { statusLabel } from "../../lib/statusLabel"
 import { CreateShipmentDialog } from "./CreateShipmentDialog"
+import { type Parcel, TrackingDialog } from "./TrackingDialog"
 
 /** The same steps under another name: the customer gets a "ready" mail instead of "shipped". */
 const PICKUP_STATES: Record<string, string> = { shipped: "ready", delivered: "picked_up" }
@@ -60,6 +61,7 @@ export function FulfillmentPanel({
   )
   const query = useQuery(rpc.admin.fulfillments.list.queryOptions({ input: { orderId } }))
   const [open, setOpen] = useState(false)
+  const [editing, setEditing] = useState<Parcel | null>(null)
   const [cancelId, setCancelId] = useState<string | null>(null)
 
   const invalidate = () => {
@@ -135,6 +137,16 @@ export function FulfillmentPanel({
                         {pickup ? "Mark ready" : "Mark shipped"}
                       </Button>
                     ) : null}
+                    {canWrite && !pickup && item.state === "shipped" ? (
+                      <Button
+                        type="button"
+                        size="small"
+                        variant="secondary"
+                        onClick={() => setEditing(item)}
+                      >
+                        Edit tracking
+                      </Button>
+                    ) : null}
                     {canWrite && item.state === "shipped" ? (
                       <Button
                         type="button"
@@ -170,6 +182,17 @@ export function FulfillmentPanel({
         pickup={pickup !== null}
         onCreated={invalidate}
       />
+
+      {editing ? (
+        <TrackingDialog
+          parcel={editing}
+          onClose={() => setEditing(null)}
+          onSaved={() => {
+            setEditing(null)
+            invalidate()
+          }}
+        />
+      ) : null}
 
       <Prompt open={cancelId !== null} onOpenChange={(value) => !value && setCancelId(null)}>
         <PromptContent>

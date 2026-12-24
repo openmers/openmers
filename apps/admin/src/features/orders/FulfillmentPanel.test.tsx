@@ -75,6 +75,27 @@ describe("FulfillmentPanel", () => {
     await waitFor(() => expect(api.callsTo("admin.fulfillments.markShipped")).toHaveLength(1))
   })
 
+  it("corrects the tracking of a parcel on its way", async () => {
+    const api = mockApi({
+      ...handlers(),
+      "admin.fulfillments.list": () => ({ items: [{ ...shipment, state: "shipped" }] }),
+      "admin.fulfillments.updateTracking": () => ({ ok: true }),
+    })
+    renderApp("/orders/ord_1?embedded=1")
+    await userEvent.click(await screen.findByRole("button", { name: "Edit tracking" }))
+    const number = await screen.findByLabelText("Tracking number")
+    await userEvent.clear(number)
+    await userEvent.type(number, "T-2")
+    await userEvent.click(screen.getByRole("button", { name: "Save" }))
+    await waitFor(() =>
+      expect(api.callsTo("admin.fulfillments.updateTracking")[0]?.input).toEqual({
+        id: "ful_1",
+        carrier: "DHL",
+        trackingNumber: "T-2",
+      }),
+    )
+  })
+
   it("speaks of pickup when the customer collects the order", async () => {
     mockApi({
       ...handlers(),

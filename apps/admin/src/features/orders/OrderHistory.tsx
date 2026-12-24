@@ -22,6 +22,7 @@ const KINDS: Record<string, string> = {
   tag_removed: "Tag removed",
   note: "Note",
   shipment_created: "Shipment created",
+  shipment_tracking: "Tracking changed",
   shipment_shipped: "Shipment sent",
   shipment_delivered: "Shipment delivered",
   shipment_cancelled: "Shipment cancelled",

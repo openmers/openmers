@@ -168,6 +168,7 @@ export const EXPECTED_TOOL_NAMES = [
   "fulfillments_markDelivered",
   "fulfillments_markShipped",
   "fulfillments_shipOrder",
+  "fulfillments_updateTracking",
   "gift_cards_create",
   "gift_cards_list",
   "gift_cards_update",
