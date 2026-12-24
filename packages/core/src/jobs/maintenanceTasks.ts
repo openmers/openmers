@@ -13,6 +13,7 @@ export const MAINTENANCE_TASKS = {
   sweepCartUploads: "media.sweep_cart_uploads",
   purgeExpiredCarts: "carts.purge_expired",
   remindAbandonedCarts: "carts.remind_abandoned",
+  emailAutomations: "email.automations",
   remindDuePayments: "orders.remind_due_payments",
   notifyBackInStock: "back_in_stock.notify",
   publishScheduled: "catalog.publish_scheduled",

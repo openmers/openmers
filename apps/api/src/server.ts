@@ -4,6 +4,7 @@ import { getRequestListener } from "@hono/node-server"
 import {
   catalogIndexHandlers,
   composeJobHandlers,
+  createAutomationHandlers,
   createCampaignHandlers,
   createChannelRegistry,
   createDeliverWebhook,
@@ -119,6 +120,7 @@ const poller = createPoller({
     catalogIndexHandlers,
     createNotifyHandlers({ ...delivery, sms: notifySms?.sms, smsFrom: notifySms?.smsFrom }),
     createCampaignHandlers(delivery),
+    createAutomationHandlers(delivery),
     createReportHandlers(),
     unconsumedEventHandlers,
     defineHandlers({

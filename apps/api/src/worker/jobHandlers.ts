@@ -1,6 +1,7 @@
 import {
   catalogIndexHandlers,
   composeJobHandlers,
+  createAutomationHandlers,
   createCampaignHandlers,
   createDeliverWebhook,
   createEmailConfirmSigner,
@@ -44,6 +45,7 @@ export function workerJobHandlers(
     catalogIndexHandlers,
     createNotifyHandlers(delivery),
     createCampaignHandlers(delivery),
+    createAutomationHandlers(delivery),
     createReportHandlers(),
     unconsumedEventHandlers,
     purgeJobHandlers,

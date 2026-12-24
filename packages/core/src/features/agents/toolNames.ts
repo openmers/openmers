@@ -7,7 +7,7 @@ export const AGENT_TOOL_NAMES: readonly string[] = `
   agents_delete agents_get agents_list agents_run agents_runs agents_templates
   agents_update apiKeys_create apiKeys_list apiKeys_revoke
   apps_installPrivate apps_list apps_resumeWebhooks apps_sessionToken
-  apps_uninstall audit_list backInStock_settings_get backInStock_settings_update
+  apps_uninstall audit_list automations_list automations_testSend automations_update backInStock_settings_get backInStock_settings_update
   backInStock_subscriptions_demand blog_comments_list blog_comments_moderate
   campaigns_audience campaigns_create campaigns_delete campaigns_duplicate campaigns_get campaigns_list
   campaigns_preview campaigns_queue campaigns_stop campaigns_testSend campaigns_update

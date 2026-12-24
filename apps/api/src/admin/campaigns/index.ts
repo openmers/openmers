@@ -2,7 +2,6 @@ import { contract, RpcError } from "@openmers/contract"
 import {
   type CampaignRecipientPreview,
   createCampaign,
-  type DeliveryOptions,
   deleteCampaign,
   duplicateCampaign,
   getCampaign,
@@ -21,6 +20,7 @@ import { fromContract } from "../../rpc/adminRoute"
 import type { ApiContext } from "../../rpc/base"
 import type { RpcEnv } from "../../rpc/context"
 import { seesContacts } from "../contactPrivacy"
+import { deliveryOf } from "./delivery"
 
 const shape = contract.admin.campaigns
 const list = fromContract(shape.list)
@@ -38,13 +38,6 @@ const testSend = fromContract(shape.testSend)
 
 const refOf = (rpc: ApiContext, publicId: string) => ({ channelId: rpc.ctx.channel.id, publicId })
 const auditOf = ({ ctx }: ApiContext) => ({ actor: ctx.actor, requestId: ctx.requestId })
-const deliveryOf = (rpc: ApiContext): DeliveryOptions => ({
-  email: rpc.notify?.email,
-  from: rpc.notify?.from,
-  unsubscribe: rpc.unsubscribeSigner,
-  urls: { publicUrl: rpc.publicUrl, storefrontUrl: rpc.storefrontUrl },
-})
-
 const shown = (rpc: ApiContext, found: CampaignRecipientPreview) => ({
   count: found.count,
   sample: seesContacts(rpc) ? found.sample : found.sample.map(maskEmail),

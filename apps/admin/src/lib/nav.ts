@@ -68,7 +68,10 @@ const coreNavItems: NavItem[] = [
     label: "Promotions",
     permission: "promotions:read",
     icon: Percent,
-    children: [{ to: "/campaigns", label: "E-mail campaigns", permission: "customers:read" }],
+    children: [
+      { to: "/campaigns", label: "E-mail campaigns", permission: "customers:read" },
+      { to: "/automations", label: "Automations", permission: "customers:read" },
+    ],
   },
   {
     to: "/orders",

@@ -38,6 +38,7 @@ export const featureDependencies: Record<string, readonly string[]> = {
   documents: ["ids", "orders", "settings"],
   draftOrders: ["audit", "cart", "catalog", "ids", "notify"],
   emailConfirm: ["ids", "outbox"],
+  emailAutomations: ["audit", "customers", "emailCampaigns", "ids", "notify", "outbox"],
   emailCampaigns: ["audit", "customers", "ids", "notify", "outbox"],
   entitlements: [],
   extend: ["compat"],

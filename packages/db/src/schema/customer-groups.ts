@@ -126,6 +126,7 @@ export const consents = sqliteTable(
   },
   (t) => [
     index("consents_customer_idx").on(t.customerId, t.createdAt),
+    index("consents_created_idx").on(t.createdAt),
     check("consents_channel_ck", sql`${t.channel} IN ('email', 'sms', 'call', 'push')`),
     check("consents_purpose_ck", sql`${t.purpose} IN ('marketing', 'analytics')`),
     check("consents_status_ck", sql`${t.status} IN ('granted', 'withdrawn')`),

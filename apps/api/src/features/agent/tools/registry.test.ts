@@ -21,6 +21,7 @@ describe("agent tool registry", () => {
         "apiKeys_revoke",
         "apps_installPrivate",
         "apps_uninstall",
+        "automations_update",
         "campaigns_delete",
         "campaigns_queue",
         "channels_domains_remove",

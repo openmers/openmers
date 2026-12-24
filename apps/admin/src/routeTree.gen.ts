@@ -18,6 +18,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SetupRouteImport } from './routes/setup'
 import { Route as AppAgentDraftsRouteImport } from './routes/_app/agent-drafts'
 import { Route as AppAgentsRouteImport } from './routes/_app/agents'
+import { Route as AppAutomationsRouteImport } from './routes/_app/automations'
 import { Route as AppCampaignsRouteImport } from './routes/_app/campaigns'
 import { Route as AppGiftCardsRouteImport } from './routes/_app/gift-cards'
 import { Route as AppHomeRouteImport } from './routes/_app/home'
@@ -153,6 +154,11 @@ const AppAgentDraftsRoute = AppAgentDraftsRouteImport.update({
 const AppAgentsRoute = AppAgentsRouteImport.update({
   id: '/agents',
   path: '/agents',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAutomationsRoute = AppAutomationsRouteImport.update({
+  id: '/automations',
+  path: '/automations',
   getParentRoute: () => AppRoute,
 } as any)
 const AppCampaignsRoute = AppCampaignsRouteImport.update({
@@ -649,6 +655,7 @@ export interface FileRoutesByFullPath {
   '/setup': typeof SetupRoute
   '/agent-drafts': typeof AppAgentDraftsRoute
   '/agents': typeof AppAgentsRoute
+  '/automations': typeof AppAutomationsRoute
   '/campaigns': typeof AppCampaignsRoute
   '/gift-cards': typeof AppGiftCardsRoute
   '/home': typeof AppHomeRoute
@@ -751,6 +758,7 @@ export interface FileRoutesByTo {
   '/setup': typeof SetupRoute
   '/agent-drafts': typeof AppAgentDraftsRoute
   '/agents': typeof AppAgentsRoute
+  '/automations': typeof AppAutomationsRoute
   '/campaigns': typeof AppCampaignsRoute
   '/gift-cards': typeof AppGiftCardsRoute
   '/home': typeof AppHomeRoute
@@ -855,6 +863,7 @@ export interface FileRoutesById {
   '/setup': typeof SetupRoute
   '/_app/agent-drafts': typeof AppAgentDraftsRoute
   '/_app/agents': typeof AppAgentsRoute
+  '/_app/automations': typeof AppAutomationsRoute
   '/_app/campaigns': typeof AppCampaignsRoute
   '/_app/gift-cards': typeof AppGiftCardsRoute
   '/_app/home': typeof AppHomeRoute
@@ -960,6 +969,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/agent-drafts'
     | '/agents'
+    | '/automations'
     | '/campaigns'
     | '/gift-cards'
     | '/home'
@@ -1062,6 +1072,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/agent-drafts'
     | '/agents'
+    | '/automations'
     | '/campaigns'
     | '/gift-cards'
     | '/home'
@@ -1165,6 +1176,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/_app/agent-drafts'
     | '/_app/agents'
+    | '/_app/automations'
     | '/_app/campaigns'
     | '/_app/gift-cards'
     | '/_app/home'
@@ -1333,6 +1345,13 @@ declare module '@tanstack/react-router' {
       path: '/agents'
       fullPath: '/agents'
       preLoaderRoute: typeof AppAgentsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/automations': {
+      id: '/_app/automations'
+      path: '/automations'
+      fullPath: '/automations'
+      preLoaderRoute: typeof AppAutomationsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/campaigns': {
@@ -1992,6 +2011,7 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppAgentDraftsRoute: typeof AppAgentDraftsRoute
   AppAgentsRoute: typeof AppAgentsRoute
+  AppAutomationsRoute: typeof AppAutomationsRoute
   AppCampaignsRoute: typeof AppCampaignsRoute
   AppGiftCardsRoute: typeof AppGiftCardsRoute
   AppHomeRoute: typeof AppHomeRoute
@@ -2088,6 +2108,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppAgentDraftsRoute: AppAgentDraftsRoute,
   AppAgentsRoute: AppAgentsRoute,
+  AppAutomationsRoute: AppAutomationsRoute,
   AppCampaignsRoute: AppCampaignsRoute,
   AppGiftCardsRoute: AppGiftCardsRoute,
   AppHomeRoute: AppHomeRoute,

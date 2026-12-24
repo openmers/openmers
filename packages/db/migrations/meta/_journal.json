@@ -771,6 +771,13 @@
       "when": 1798098554142,
       "tag": "0109_campaign-audience",
       "breakpoints": true
+    },
+    {
+      "idx": 110,
+      "version": "6",
+      "when": 1798099088400,
+      "tag": "0110_email-automations",
+      "breakpoints": true
     }
   ]
 }
