@@ -65,6 +65,12 @@ export const agentRpc = {
       auth.requestPasswordReset,
     ),
     resetPassword: procedure(["admin", "auth", "resetPassword"], auth.resetPassword),
+    twoFactorVerify: procedure(["admin", "auth", "twoFactorVerify"], auth.twoFactorVerify),
+    twoFactorStatus: procedure(["admin", "auth", "twoFactorStatus"], auth.twoFactorStatus),
+    twoFactorStart: procedure(["admin", "auth", "twoFactorStart"], auth.twoFactorStart),
+    twoFactorConfirm: procedure(["admin", "auth", "twoFactorConfirm"], auth.twoFactorConfirm),
+    twoFactorStop: procedure(["admin", "auth", "twoFactorStop"], auth.twoFactorStop),
+    twoFactorCodes: procedure(["admin", "auth", "twoFactorCodes"], auth.twoFactorCodes),
   },
   setup: {
     create: procedure(["admin", "setup", "create"], setup.create),

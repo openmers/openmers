@@ -152,6 +152,7 @@ export const newRpc = {
     assign: procedure(["admin", "admins", "assign"], admins.assign),
     unassign: procedure(["admin", "admins", "unassign"], admins.unassign),
     setStatus: procedure(["admin", "admins", "setStatus"], admins.setStatus),
+    resetTwoFactor: procedure(["admin", "admins", "resetTwoFactor"], admins.resetTwoFactor),
   },
   invites: {
     key: () => [["admin", "invites"]],

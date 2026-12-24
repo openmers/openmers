@@ -1,9 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Link, useNavigate } from "@tanstack/react-router"
+import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { meQuery, safeRedirect } from "../../lib/session"
 import { AuthCard } from "./AuthCard"
+import { TwoStepForm } from "./TwoStepForm"
 
 const fields = [
   { name: "email", label: "Email", type: "email", autoComplete: "username" },
@@ -13,15 +15,24 @@ const fields = [
 export function LoginForm({ redirect }: { redirect?: string }) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const [secondStep, setSecondStep] = useState(false)
+  async function enter() {
+    // A fresh session may carry different permissions; reload `me` before entering the app.
+    queryClient.removeQueries({ queryKey: meQuery().queryKey })
+    await queryClient.fetchQuery(meQuery())
+    await navigate({ href: safeRedirect(redirect) })
+  }
   const login = useMutation({
     mutationFn: async (values: Record<string, string>) => {
-      await rpc.admin.auth.login({ email: values.email ?? "", password: values.password ?? "" })
-      // A fresh session may carry different permissions; reload `me` before entering the app.
-      queryClient.removeQueries({ queryKey: meQuery().queryKey })
-      await queryClient.fetchQuery(meQuery())
+      const { twoFactor } = await rpc.admin.auth.login({
+        email: values.email ?? "",
+        password: values.password ?? "",
+      })
+      if (twoFactor) setSecondStep(true)
+      else await enter()
     },
-    onSuccess: () => navigate({ href: safeRedirect(redirect) }),
   })
+  if (secondStep) return <TwoStepForm onDone={enter} onRestart={() => setSecondStep(false)} />
 
   return (
     <AuthCard

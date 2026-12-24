@@ -1,11 +1,18 @@
-import { Alert, Button, Container, Heading, Input, Label } from "@openmers/ui"
+import { Alert, Button, Container, Heading, Input, Label, Text } from "@openmers/ui"
 import type { FormEvent, ReactNode } from "react"
 
-type Field = { name: string; label: string; type: string; autoComplete: string }
+type Field = {
+  name: string
+  label: string
+  type: string
+  autoComplete: string
+  autoFocus?: boolean
+}
 
 /** Centered card with labelled fields; shared by login and first-run setup. */
 export function AuthCard({
   title,
+  description,
   fields,
   submitLabel,
   error,
@@ -15,6 +22,7 @@ export function AuthCard({
   onSubmit,
 }: {
   title: string
+  description?: string
   fields: Field[]
   submitLabel: string
   error?: ReactNode
@@ -35,6 +43,7 @@ export function AuthCard({
     <div className="flex min-h-screen items-center justify-center bg-background p-6">
       <Container className="flex w-full max-w-sm flex-col gap-4">
         <Heading level="h2">{title}</Heading>
+        {description ? <Text size="small">{description}</Text> : null}
         {error ? (
           <Alert variant="error" role="alert">
             {error}
@@ -49,6 +58,7 @@ export function AuthCard({
                 name={field.name}
                 type={field.type}
                 autoComplete={field.autoComplete}
+                autoFocus={field.autoFocus}
                 required
               />
             </div>

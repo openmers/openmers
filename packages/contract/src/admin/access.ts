@@ -33,6 +33,8 @@ const adminSchema = z.object({
   name: z.string(),
   email: z.string(),
   status: z.enum(["invited", "active", "suspended"]),
+  /** Two-step sign-in is on. */
+  twoFactor: z.boolean(),
   assignments: z.array(roleAssignmentInputSchema.extend({ roleCode: z.string() })),
   createdAt: z.number().int(),
 })
@@ -106,6 +108,10 @@ export const adminAdmins = {
   /** `active` ↔ `suspended`; never yourself, never an invited admin. */
   setStatus: adminProcedure("admins:write")
     .input(z.object({ adminId: publicIdSchema, status: z.enum(["active", "suspended"]) }))
+    .output(okSchema),
+  /** Turns two-step sign-in off for a teammate who lost their phone; never yourself. */
+  resetTwoFactor: adminProcedure("admins:write")
+    .input(z.object({ adminId: publicIdSchema }))
     .output(okSchema),
 }
 

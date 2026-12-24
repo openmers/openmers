@@ -18,6 +18,13 @@ export const AGENT_EXEMPT: Record<string, string> = {
   "auth.changeEmail": "Changes the signed-in admin's own sign-in address; human-only.",
   "auth.requestPasswordReset": "Mails a password reset link before login; human-only.",
   "auth.resetPassword": "Sets a new password from a mailed reset token; human-only.",
+  "auth.twoFactorVerify": "Second step of signing in; human-only.",
+  "auth.twoFactorStatus": "The signed-in admin's own sign-in setup; human-only.",
+  "auth.twoFactorStart": "Shows a sign-in secret once; it must never pass through the chat.",
+  "auth.twoFactorConfirm":
+    "Turns on two-step sign-in with a code from the admin's phone; human-only.",
+  "auth.twoFactorStop": "Weakens the admin's own sign-in; human-only.",
+  "auth.twoFactorCodes": "Shows recovery codes once; they must never pass through the chat.",
   me: "Describes the caller's own session and permissions.",
   // The chat surface itself (sessions, streaming, approval, undo) is not a tool for the model.
   "agent.status": "Chat runtime status for the UI, not an admin action.",
@@ -53,6 +60,7 @@ export const AGENT_EXEMPT: Record<string, string> = {
   "admins.assign": "Grants a role to an admin; kept human-only.",
   "admins.unassign": "Revokes an admin's role; kept human-only.",
   "admins.setStatus": "Suspends or restores an admin's access; kept human-only.",
+  "admins.resetTwoFactor": "Weakens a teammate's sign-in; kept human-only.",
   "blogComments.settings.get": "Channel setting read for the admin UI.",
   "blogComments.settings.update": "Channel setting write for the admin UI.",
 }

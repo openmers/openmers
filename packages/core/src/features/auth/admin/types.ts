@@ -63,6 +63,7 @@ export type AdminItem = {
   name: string
   email: string
   status: "invited" | "active" | "suspended"
+  twoFactor: boolean
   assignments: AdminAssignment[]
   createdAt: number
 }

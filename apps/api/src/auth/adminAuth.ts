@@ -2,6 +2,7 @@ import type { Platform } from "@openmers/core"
 import * as schema from "@openmers/db"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
 import { type BetterAuthOptions, betterAuth } from "better-auth/minimal"
+import { twoFactor } from "better-auth/plugins/two-factor"
 import { eq } from "drizzle-orm"
 import { withHashedSessionTokens } from "./hashedSessions"
 
@@ -35,6 +36,14 @@ export function createAdminAuth(opts: AdminAuthOptions) {
     user: { modelName: "adminUsers" },
     account: { modelName: "adminAccounts", fields: { userId: "adminUserId" } },
     verification: { modelName: "adminVerifications" },
+    // Authenticator app + one-time recovery codes; both are encrypted with the auth secret.
+    plugins: [
+      twoFactor({
+        schema: {
+          twoFactor: { modelName: "adminTwoFactors", fields: { userId: "adminUserId" } },
+        },
+      }),
+    ],
     session: {
       modelName: "adminSessions",
       fields: { userId: "adminUserId" },

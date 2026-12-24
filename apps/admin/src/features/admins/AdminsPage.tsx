@@ -39,6 +39,10 @@ export function AdminsPage() {
         </StatusBadge>
       ),
     }),
+    column.accessor("twoFactor", {
+      header: "Two-step sign-in",
+      cell: ({ row }) => (row.original.twoFactor ? "On" : "Off"),
+    }),
     column.display({
       id: "assignments",
       header: "Assignments",

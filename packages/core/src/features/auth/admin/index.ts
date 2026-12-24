@@ -1,6 +1,7 @@
 export { getAdmin, listAdmins } from "./adminQueries"
 export { type AssignmentInput, assignRole, resolveGrants, unassignRole } from "./assignments"
 export { canGrant, heldIn, roleGrants } from "./escalation"
+export { forgetTrustedDevicesStatement, resetTwoFactor } from "./resetTwoFactor"
 export { getRole, listRoles } from "./roleQueries"
 export {
   type CreateRoleInput,

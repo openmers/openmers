@@ -1,5 +1,12 @@
 import { contract, RpcError } from "@openmers/contract"
-import { assignRole, getAdmin, listAdmins, setAdminStatus, unassignRole } from "@openmers/core"
+import {
+  assignRole,
+  getAdmin,
+  listAdmins,
+  resetTwoFactor,
+  setAdminStatus,
+  unassignRole,
+} from "@openmers/core"
 import { Hono } from "hono"
 import { fromContract, guardOf } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
@@ -8,6 +15,7 @@ import { accessCtx } from "./ctx"
 const get = fromContract(contract.admin.admins.get)
 const assign = fromContract(contract.admin.admins.assign)
 const unassign = fromContract(contract.admin.admins.unassign)
+const reset = fromContract(contract.admin.admins.resetTwoFactor)
 const setStatus = fromContract(contract.admin.admins.setStatus)
 
 /** Admin users (`/rpc/admin/admins/*`): role assignment and status changes over `core`. */
@@ -26,6 +34,10 @@ export const adminsRoutes = new Hono<RpcEnv>()
   })
   .post("/unassign", unassign.guard, unassign.input, async (c) => {
     await unassignRole(accessCtx(c.var.rpc), c.req.valid("json"))
+    return c.json({ ok: true as const }, 200)
+  })
+  .post("/resetTwoFactor", reset.guard, reset.input, async (c) => {
+    await resetTwoFactor(accessCtx(c.var.rpc), c.req.valid("json"))
     return c.json({ ok: true as const }, 200)
   })
   .post("/setStatus", setStatus.guard, setStatus.input, async (c) => {

@@ -16,6 +16,7 @@ import { toApiError } from "../../lib/apiError"
 import { meQuery } from "../../lib/session"
 import { ChangeEmailDialog } from "../auth/ChangeEmailDialog"
 import { ChangePasswordDialog } from "../auth/ChangePasswordDialog"
+import { TwoStepDialog } from "../auth/TwoStepDialog"
 
 export function UserMenu() {
   const { data } = useQuery(meQuery())
@@ -23,6 +24,7 @@ export function UserMenu() {
   const navigate = useNavigate()
   const [changingPassword, setChangingPassword] = useState(false)
   const [changingEmail, setChangingEmail] = useState(false)
+  const [twoStep, setTwoStep] = useState(false)
 
   async function logout() {
     try {
@@ -49,11 +51,13 @@ export function UserMenu() {
           <DropdownMenuItem onSelect={() => setChangingPassword(true)}>
             Change password
           </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setTwoStep(true)}>Two-step sign-in</DropdownMenuItem>
           <DropdownMenuItem onSelect={logout}>Log out</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <ChangeEmailDialog open={changingEmail} onOpenChange={setChangingEmail} />
       <ChangePasswordDialog open={changingPassword} onOpenChange={setChangingPassword} />
+      <TwoStepDialog open={twoStep} onOpenChange={setTwoStep} />
     </>
   )
 }

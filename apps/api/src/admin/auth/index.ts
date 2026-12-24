@@ -11,12 +11,13 @@ import { adminInvites, adminUsers } from "@openmers/db"
 import { isAPIError } from "better-auth/api"
 import { hashPassword } from "better-auth/crypto"
 import { and, eq, isNull } from "drizzle-orm"
-import { type Context, Hono } from "hono"
-import { forwardSetCookies } from "../../auth/cookies"
+import { Hono } from "hono"
 import { setCredentialPassword } from "../../auth/password"
 import { fromContract, guardOf } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
 import { changeEmailRoutes } from "./changeEmail"
+import { setCookies } from "./setCookies"
+import { twoFactorRoutes } from "./twoFactor"
 
 const login = fromContract(contract.admin.auth.login)
 const logout = guardOf(contract.admin.auth.logout)
@@ -35,13 +36,6 @@ export function adminLoginEmailKey(email: string): string {
   return `adminLogin:email:${email.trim().toLowerCase()}`
 }
 
-/** Better Auth's `Set-Cookie` headers onto the response (`Secure` added on HTTPS, see `forwardSetCookies`). */
-function setCookies(c: Context<RpcEnv>, from: Headers): void {
-  const out = new Headers()
-  forwardSetCookies(from, out, c.var.rpc.https)
-  for (const cookie of out.getSetCookie()) c.header("set-cookie", cookie, { append: true })
-}
-
 /**
  * Admin auth (`/rpc/admin/auth/*`, public; rate limited as the `login` bucket by path).
  * - `login`: Better Auth `signInEmail`. Wrong password, unknown email and a suspended account all get the
@@ -57,14 +51,16 @@ function setCookies(c: Context<RpcEnv>, from: Headers): void {
  */
 export const authRoutes = new Hono<RpcEnv>()
   .route("/", changeEmailRoutes)
+  .route("/", twoFactorRoutes)
   .post("/login", login.guard, login.input, async (c) => {
     const input = c.req.valid("json")
     // Second limit on top of the per-client one of the middleware: the same address from many IPs.
     const limit = await c.var.rpc.platform.rateLimit(adminLoginEmailKey(input.email))
     if (!limit.ok) throw new RpcError("RATE_LIMITED")
     let headers: Headers
+    let response: object
     try {
-      ;({ headers } = await c.var.rpc.adminAuth.api.signInEmail({
+      ;({ headers, response } = await c.var.rpc.adminAuth.api.signInEmail({
         body: { email: input.email, password: input.password },
         headers: c.var.rpc.reqHeaders,
         returnHeaders: true,
@@ -74,7 +70,8 @@ export const authRoutes = new Hono<RpcEnv>()
       throw error
     }
     setCookies(c, headers)
-    return c.json({ ok: true as const }, 200)
+    const twoFactor = "twoFactorRedirect" in response
+    return c.json({ ok: true as const, ...(twoFactor ? { twoFactor } : {}) }, 200)
   })
   .post("/logout", logout, async (c) => {
     try {

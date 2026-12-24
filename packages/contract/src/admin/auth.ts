@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
+import { adminTwoFactor } from "./authTwoFactor"
 
 // Password limits: the minimum is Better Auth's default (8), the maximum caps hashing cost.
 export const adminPasswordSchema = z.string().min(8).max(128)
@@ -57,7 +58,12 @@ export const adminSetupTaxCountries = adminProcedure("public").output(
 /** `admin.auth.login`: email + password; cookie `om_a`. The error response does not reveal whether the account exists. */
 export const adminAuthLogin = adminProcedure("public")
   .input(z.object({ email: adminEmailSchema, password: adminPasswordSchema }))
-  .output(okOutput)
+  .output(
+    okOutput.extend({
+      /** The password was right but no session exists yet: `twoFactorVerify` finishes the sign-in. */
+      twoFactor: z.boolean().optional(),
+    }),
+  )
 
 /** `admin.auth.logout`: deletes the session row and clears the cookie; returns `ok` even without a session. */
 export const adminAuthLogout = adminProcedure("public").output(okOutput)
@@ -113,6 +119,7 @@ export const adminAuth = {
   changeEmail: adminAuthChangeEmail,
   requestPasswordReset: adminAuthRequestPasswordReset,
   resetPassword: adminAuthResetPassword,
+  ...adminTwoFactor,
 }
 
 /** `admin.me`: the session's admin, their permissions and the channel timezone. No internal id is returned. */

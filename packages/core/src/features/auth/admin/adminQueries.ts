@@ -13,6 +13,7 @@ async function queryAdmins(db: Db, publicId?: string): Promise<AdminItem[]> {
       name: adminUsers.name,
       email: adminUsers.email,
       status: adminUsers.status,
+      twoFactor: adminUsers.twoFactorEnabled,
       createdAt: adminUsers.createdAt,
     })
     .from(adminUsers)

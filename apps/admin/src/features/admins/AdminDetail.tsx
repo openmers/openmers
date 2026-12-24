@@ -7,6 +7,7 @@ import { meQuery } from "../../lib/session"
 import { PageColumns } from "../shell/PageColumns"
 import { AdminAssignments } from "./AdminAssignments"
 import { AdminStatus } from "./AdminStatus"
+import { AdminTwoStep } from "./AdminTwoStep"
 import type { AdminDetail as Detail } from "./adminsForm"
 
 export function AdminDetail({ adminId }: { adminId: string }) {
@@ -43,6 +44,8 @@ function DetailView({ admin }: { admin: Detail }) {
             </div>
             <AdminStatus admin={admin} canWrite={canWrite} self={self} />
           </Container>
+
+          <AdminTwoStep admin={admin} canReset={canWrite && !self} />
 
           {self && canWrite ? (
             <Container>
