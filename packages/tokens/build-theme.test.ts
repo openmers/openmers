@@ -18,6 +18,21 @@ describe("theme.css", () => {
     }
   })
 
+  it("gives the docs site the same values", () => {
+    const docs = readFileSync(new URL("../../apps/docs/theme.css", import.meta.url), "utf8")
+    // The formatter breaks long values over several lines.
+    const bare = (text: string) => text.replace(/\s+/g, "")
+    const [light = "", dark = ""] = docs.split(':root[data-theme="dark"] {')
+    for (const [text, values] of [
+      [light, { ...tokens.colors.light, ...tokens.root }],
+      [dark, { ...tokens.colors.dark, ...tokens.rootDark }],
+    ] as const) {
+      for (const [name, value] of Object.entries(values)) {
+        expect(bare(text)).toContain(bare(`--${name}: ${value};`))
+      }
+    }
+  })
+
   it("maps every color to a Tailwind theme variable", () => {
     for (const name of Object.keys(tokens.colors.light)) {
       expect(css).toContain(`--color-${name}: var(--${name});`)

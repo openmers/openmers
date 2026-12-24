@@ -841,8 +841,6 @@
   "allowed_values_one_per_line": "القيم المسموح بها، واحدة في كل سطر",
   "cotton_linen": "قطن\nكتان",
   "leave_empty_to_allow_any_text": "اتركه فارغًا للسماح بأي نص.",
-  "smallest": "الأصغر",
-  "largest": "الأكبر",
   "help_text_for_your_team": "نص مساعدة لفريقك",
   "show_in_the_shop": "إظهار في المتجر",
   "name_in_the_shop": "الاسم في المتجر ({lang})",
@@ -3803,5 +3801,10 @@
   "not_active": "غير نشط",
   "priority_n": "الأولوية {priority}",
   "redirect_old_path": "المسار القديم",
-  "redirect_new_path": "المسار الجديد"
+  "redirect_new_path": "المسار الجديد",
+  "shortest_length": "أقصر طول",
+  "longest_length": "أطول طول",
+  "lowest_value": "أصغر قيمة",
+  "highest_value": "أكبر قيمة",
+  "build_ready": "جاهز"
 }

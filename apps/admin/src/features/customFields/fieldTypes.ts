@@ -61,11 +61,12 @@ export const UNITS: Partial<Record<FieldType, readonly string[]>> = {
 
 const TEXTS: ReadonlySet<FieldType> = new Set(["text", "multiline", "richText"])
 /** A text counts characters, a number its value; the rest have no limits. */
-export const limitLabel = (type: FieldType): string | null =>
+/** What the lowest and the highest limit of the type are called; null when it has none. */
+export const limitLabel = (type: FieldType): { min: string; max: string } | null =>
   TEXTS.has(type)
-    ? "length"
+    ? { min: m.shortest_length(), max: m.longest_length() }
     : ["integer", "decimal", "rating", "weight", "dimension", "volume"].includes(type)
-      ? "value"
+      ? { min: m.lowest_value(), max: m.highest_value() }
       : null
 export const canTranslate = (type: FieldType) => TEXTS.has(type)
 

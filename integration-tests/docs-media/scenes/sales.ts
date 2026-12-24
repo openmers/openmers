@@ -1,0 +1,112 @@
+import type { Scene } from "../scene"
+
+/** Tasks of the pages about orders, customers and marketing. */
+export const sales: Scene[] = [
+  {
+    id: "order",
+    film: async ({ page, cam, menu, button, id, say }) => {
+      await menu("/orders")
+      await cam.still()
+      await cam.click(page.getByText(say("Emma Weber", "Elif Aydın")).first())
+      await cam.click(button("create_shipment"))
+      await cam.type(id("carrier"), say("DHL", "Yurtiçi Kargo"))
+      await cam.type(id("tracking"), "4590 1287 33")
+      await cam.still(id("tracking"))
+      await cam.click(button("create"), 1500)
+    },
+  },
+  {
+    id: "draft-order",
+    film: async ({ page, cam, menu, button, id, t, say }) => {
+      await menu("/orders")
+      await menu("/orders/drafts")
+      await cam.click(button("new_draft_order"))
+      await cam.type(id("draft-email"), say("lena@example.com", "selin@example.com"))
+      await cam.type(page.getByPlaceholder(t("search_variant_by_name_or_sku")), say("mug", "kupa"))
+      await cam.settle()
+      await cam.click(page.getByText(say("Stoneware mug", "Seramik kupa")).first())
+      await cam.still()
+      await cam.click(button("save_draft"), 1500)
+    },
+  },
+  {
+    id: "customer",
+    film: async ({ cam, menu, button, id, say }) => {
+      await menu("/customers")
+      await cam.click(button("new_customer"))
+      await cam.type(id("new-customer-email"), say("lena@example.com", "selin@example.com"))
+      await cam.type(id("new-customer-firstName"), say("Lena", "Selin"))
+      await cam.type(id("new-customer-lastName"), say("Vogel", "Arslan"))
+      await cam.still(button("create_customer"))
+      await cam.click(button("create_customer"), 1500)
+    },
+  },
+  {
+    id: "company",
+    film: async ({ cam, menu, button, id, say }) => {
+      await menu("/customers")
+      await menu("/companies")
+      await cam.click(button("new_company"))
+      await cam.type(id("company-name"), say("Harbor Café GmbH", "Liman Kafe Ltd. Şti."))
+      await cam.type(id("company-payment-terms"), "30")
+      await cam.still(id("company-payment-terms"))
+      await cam.click(button("create_company"), 1500)
+    },
+  },
+  {
+    id: "promotion",
+    film: async ({ page, cam, menu, button, id, t, say }) => {
+      await menu("/promotions")
+      await cam.click(button("new_promotion"))
+      await cam.still()
+      await cam.click(page.getByRole("link", { name: t("amount_off_order") }).first())
+      await cam.type(id("name"), say("Welcome 10%", "Hoş geldin %10"))
+      await cam.type(id("couponCode"), say("WELCOME10", "HOSGELDIN10"))
+      await cam.type(page.getByLabel(t("percent"), { exact: true }), "10")
+      await cam.still(id("couponCode"))
+      await cam.click(button("create"), 1500)
+    },
+  },
+  {
+    id: "campaign",
+    film: async ({ page, cam, menu, button, id, t, say }) => {
+      await menu("/promotions")
+      await menu("/campaigns")
+      await cam.click(button("new_campaign"))
+      await cam.still()
+      await cam.click(page.getByText(t("new_product"), { exact: true }).first())
+      await cam.type(id("campaign-name"), say("New harvest", "Yeni hasat"))
+      await cam.type(id("campaign-subject"), say("The new harvest is here", "Yeni hasat geldi"))
+      await cam.still(id("campaign-subject"))
+      await cam.click(button("save"), 1500)
+    },
+  },
+  {
+    id: "return",
+    film: async ({ cam, menu, button, id }) => {
+      await menu("/settings/returns")
+      await cam.type(id("return-window"), "30")
+      await cam.still(id("return-window"))
+      await cam.click(button("save"), 1500)
+    },
+  },
+  {
+    id: "reports",
+    film: async ({ page, cam, t }) => {
+      await cam.choose(page.getByRole("combobox").first(), t("last_30_days"))
+      await cam.still()
+    },
+  },
+  {
+    id: "page",
+    film: async ({ page, cam, menu, button, id, lang, say }) => {
+      await menu("/pages")
+      await cam.click(button("new_page"))
+      await cam.type(id(`title-${lang}`), say("About us", "Hakkımızda"))
+      const text = say("We roast in small batches.", "Kahveyi küçük partilerde kavuruyoruz.")
+      await cam.type(page.locator("[contenteditable=true]").first(), text)
+      await cam.still(button("create"))
+      await cam.click(button("create"), 1500)
+    },
+  },
+]

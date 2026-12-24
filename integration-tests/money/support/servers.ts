@@ -69,7 +69,7 @@ async function untilReady(url: string, child: ChildProcess, log: () => string) {
 
 export async function startNode(
   outside: Outside,
-  settings = newSettings(),
+  settings: Record<string, string> = newSettings(),
   database?: string,
 ): Promise<RunningShop> {
   const dir = mkdtempSync(join(tmpdir(), "openmers-money-"))
@@ -84,13 +84,13 @@ export async function startNode(
       env: {
         PATH: process.env.PATH,
         NODE_ENV: "production",
-        ...settings,
         PORT: String(port),
         OPENMERS_DB: database ?? join(dir, "shop.sqlite"),
         OPENMERS_MIGRATIONS_DIR: "../../packages/db/migrations",
         OPENMERS_STORAGE_DIR: join(dir, "uploads"),
         OPENMERS_PUBLIC_URL: url,
         OUTSIDE_PORT: String(world.port),
+        ...settings,
       },
     },
   )

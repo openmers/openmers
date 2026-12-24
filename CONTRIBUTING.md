@@ -78,6 +78,7 @@ Other useful scripts: `pnpm format` (Biome auto-fix), `pnpm test:e2e` (end-to-en
 - Contract changes are additive-only. Add new fields, schemas, or procedures instead of removing or changing the meaning of existing ones.
 - Admin and chat-agent tool parity: every admin procedure must carry `agentTool` metadata or be listed with a reason in `packages/contract/src/admin/agentExempt.ts`. A contract test enforces this; a new admin endpoint cannot merge without one of the two.
 - A change that users, merchants or developers can notice also updates `apps/docs/docs` (English) and `apps/docs/docs/tr` (Turkish), and `changelog.mdx`, in the same commit.
+- A change people can see in the admin also needs new pictures in the docs: run `pnpm docs:media` and commit what it writes. How it works and how to add a task: `apps/docs/MEDIA.md`.
 - Add tests for new logic. Unit tests sit next to the source as `*.test.ts` / `*.spec.ts`; integration tests live under `integration-tests/{api,core,race,contract}`.
 - Keep files small: aim under 150 lines; 250 is the hard limit enforced by `check:size`.
 - Every feature must work on both targets: Node.js + SQLite and Cloudflare Workers + D1. Do not use interactive transactions; use `atomic()`.

@@ -1,0 +1,380 @@
+/* The look of the admin panel on the docs site: a dark frame around a white page. The token block is
+   written by `pnpm --filter @openmers/tokens build:theme`; everything below it is written by hand. */
+/* tokens:start */
+:root {
+  --background: #ffffff;
+  --foreground: #101010;
+  --card: #ffffff;
+  --card-foreground: #101010;
+  --popover: #ffffff;
+  --popover-foreground: #101010;
+  --primary: #101010;
+  --primary-foreground: #ffffff;
+  --primary-hover: #0a0a0a;
+  --secondary: #ebebeb;
+  --secondary-foreground: #101010;
+  --secondary-hover: #dddddd;
+  --secondary-active: #d0d0d0;
+  --muted: #f7f7f7;
+  --muted-foreground: #606060;
+  --subtle: #4a4a4a;
+  --placeholder: #707070;
+  --accent: #f2f2f2;
+  --accent-foreground: #101010;
+  --accent-active: #ebebeb;
+  --destructive: #d82019;
+  --destructive-hover: #ce1f18;
+  --destructive-foreground: #ffffff;
+  --border: #dddddd;
+  --divider: #f2f2f2;
+  --input: #00000021;
+  --ring: #5083f0;
+  --link: #1650d0;
+  --link-hover: #1347b9;
+  --overlay: #000000b5;
+  --chrome: #0a0a0a;
+  --chrome-foreground: #fcfcfc;
+  --chrome-muted: #a6a6a6;
+  --chrome-control: #303030;
+  --chrome-control-hover: #4a4a4a;
+  --disabled: #00000021;
+  --disabled-foreground: #a6a6a6;
+  --neutral: #0000000d;
+  --neutral-foreground: #4a4a4a;
+  --info: #8ce1f8;
+  --info-foreground: #01596f;
+  --info-surface: #d2f6fe;
+  --info-border: #b2e9f6;
+  --info-icon: #009fc8;
+  --success: #b3f782;
+  --success-foreground: #214b03;
+  --success-surface: #e8fcd9;
+  --success-border: #c2f59e;
+  --success-icon: #50ac0e;
+  --caution: #ffe45c;
+  --caution-foreground: #574100;
+  --caution-surface: #fff5c5;
+  --caution-border: #ffef9d;
+  --caution-icon: #ba8f00;
+  --warning: #ffbf80;
+  --warning-foreground: #6f2e01;
+  --warning-surface: #ffeddb;
+  --warning-border: #ffe3c7;
+  --warning-icon: #f26a10;
+  --critical: #ffd0cc;
+  --critical-foreground: #7e100c;
+  --critical-surface: #ffe7e6;
+  --critical-border: #fcb5b1;
+  --critical-icon: #e2221a;
+  --magic: #dacff7;
+  --magic-foreground: #29028d;
+  --magic-surface: #ede6fe;
+  --magic-border: #dacff7;
+  --magic-icon: #7854f6;
+  --chart-1: #13acf0;
+  --chart-2: #6a42e9;
+  --chart-3: #597eed;
+  --chart-4: #d147ac;
+  --chart-5: #23baba;
+  --chart-6: #9b3cdd;
+  --chart-comparison: #9ad4f2;
+  --chart-grid: #ebebeb;
+  --positive: #078d4e;
+  --sidebar: #0a0a0a;
+  --sidebar-foreground: #dddddd;
+  --sidebar-muted: #a6a6a6;
+  --sidebar-primary: #fcfcfc;
+  --sidebar-primary-foreground: #101010;
+  --sidebar-accent: #ffffff1c;
+  --sidebar-accent-foreground: #fcfcfc;
+  --sidebar-hover: #ffffff0f;
+  --sidebar-border: #ffffff1a;
+  --sidebar-ring: #5083f0;
+
+  --radius: 0.75rem;
+  --radius-control: 0.75rem;
+  --radius-inner: 0.5rem;
+  --radius-item: 0.75rem;
+  --radius-badge: 0.5rem;
+  --radius-check: 0.25rem;
+  --radius-day: 0.625rem;
+  --radius-popover: 1rem;
+  --radius-card: 1.25rem;
+  --radius-dialog: 1.5rem;
+  --radius-sheet: 1rem;
+  --elevation-card:
+    0 0 2px 0 #0000003d, 0 2px 12px 0 #00000005, 0 4px 16px 0 #00000005, 0 4px 48px 0 #00000005;
+  --elevation-input: 0 2px 3px -1px #0000000a, 0 3px 4px -1.5px #0000000a, 0 0 0 1px var(--input);
+  --elevation-input-focus:
+    0 2px 3px -1px #0000000a, 0 3px 4px -1.5px #0000000a, 0 4px 5px -2px #0000000a, 0 0 0 1px var(
+      --ring
+    ), 0 0 0 3px #3573f60f, 0 4px 20px 2px #3573f60f, inset 0 0 8px 1px #3573f60d;
+  --elevation-input-error:
+    0 2px 3px -1px #0000000a, 0 3px 4px -1.5px #0000000a, 0 4px 5px -2px #0000000a,
+    0 0 0 1px #eb0014, inset 0 0 8px 1px #e03d500d;
+  --elevation-input-error-focus:
+    0 2px 3px -1px #0000000a, 0 3px 4px -1.5px #0000000a, 0 4px 5px -2px #0000000a, 0 0 0 1px #ff2b3a, 0 0 0 3px #ff2b3a24, inset 0 0 8px 1px #ff2b3a0d;
+  --elevation-choice: 0 2px 3px -1px #0000000a, 0 3px 4px -1.5px #0000000a, 0 0 0 1px #00000033;
+  --elevation-choice-checked:
+    0 1px 1px -0.5px #00000021, inset 0 0 0 0.5px #00000066, inset 0 1.5px 2px -1px #ffffff6b;
+  --elevation-popover:
+    0 2px 2px -1px #0000000f, 0 3px 4px -2px #0000000f, 0 6px 8px -3px #0000000f,
+    0 12px 16px -4px #0000000f, 0 0 0 1px #00000014;
+  --elevation-dialog:
+    0 2px 3px -1px #0000000f, 0 4px 6px -2px #0000000f, 0 8px 12px -4px #0000000f, 0 16px 24px -6px #0000000f, 0 32px 48px -8px #0000000f, 0 0 0 1px #00000014;
+  --elevation-page-button:
+    0 0 0 1px #00000012, 0 2px 20px 0 #00000008, 0 5px 20px 0 #00000008, 0 8px 60px 0 #00000008;
+  --elevation-primary:
+    0 1px 0.5px -0.5px #00000021, 0 1px 2px -0.5px #00000021, 0 4px 6px -2px #00000021, 0 2px 3px -1.5px #00000021, inset 0 0 4px 1px #101010, inset 0 0 4px 2px #ffffff1a, inset 0 0 12px -6px #ffffffbf;
+  --elevation-destructive:
+    0 1px 0.5px -0.5px #e5000029, 0 1px 2px -0.5px #e5000029, 0 4px 6px -2px #e5000029, 0 2px 3px -1.5px #ff00001a, inset 0 0 4px 1px #f50000, inset 0 0 4px 2px #ffffff1a, inset 0 0 12px -6px #ffffffbf;
+  --elevation-pressed:
+    inset 0 2px 6px -1px #00000012, inset 0 3px 2px -2px #0000000d, inset 0 2px 3px -2px #00000008, inset 0 1px 1px -0.5px #0000000f, inset 0 0 0 0.5px #0000000d;
+  --elevation-knob:
+    0 1px 1px -0.5px #0000000f, 0 2px 2px -1px #0000000f, 0 4px 4px -2px #0000000f,
+    0 2px 8px 0 #0000000f;
+  --elevation-track: inset 0 0 0 0.5px #00000005, inset 0 1px 2px 0 #00000005;
+  --elevation-tooltip:
+    0 0 0 1px #dcdcdc2e, 0 1px 2px 0 #00000026, 0 3px 6px -5px #00000026, 0 8px 24px -8px #000000d6;
+  --elevation-save-bar:
+    0 0 0 1px #dcdcdc2e, 0 1px 2px 0 #00000026, 0 3px 6px -3px #00000026,
+    0 24px 56px -12px #000000b8;
+  --elevation-toast:
+    0 2px 4px -1px #00000014, 0 4px 8px -2px #00000014, 0 8px 16px -4px #00000014, 0 16px 32px -8px #00000014, 0 32px 64px -16px #00000014, 0 0 0 1px #00000014;
+  --elevation-nav:
+    inset 0 0 0 1px #ffffff05, inset 0 1px 1px 0 #ffffff0f, inset 0 0 12px 1px #ffffff0f,
+    0 1px 2px 0 #0000001a, 0 0 0 1px #0000001a;
+  --gloss:
+    radial-gradient(50% 50% at 50% 0%, #ffffff33 0%, #ffffff00 100%),
+    radial-gradient(49.59% 37.11% at 50.41% 101.56%, #ffffff26 0%, #ffffff00 66.46%);
+  --ease-emphasized: cubic-bezier(0.2, 0.8, 0, 1);
+  --ease-swift: cubic-bezier(0.19, 0.91, 0.38, 1);
+  --ease-spring: linear(
+    0,
+    0.006 1.4%,
+    0.025 2.8%,
+    0.101 6.1%,
+    0.539 18.9%,
+    0.721 25.3%,
+    0.849 31.5%,
+    0.937 38.1%,
+    0.993 45.7%,
+    1.048 54.5%,
+    1.077 64.8%,
+    1.067 77.2%,
+    1.027 91.1%,
+    1
+  );
+}
+
+:root[data-theme="dark"] {
+  --background: #161616;
+  --foreground: #f2f2f2;
+  --card: #1d1d1d;
+  --card-foreground: #f2f2f2;
+  --popover: #242424;
+  --popover-foreground: #f2f2f2;
+  --primary: #f2f2f2;
+  --primary-foreground: #101010;
+  --primary-hover: #ffffff;
+  --secondary: #303030;
+  --secondary-foreground: #f2f2f2;
+  --secondary-hover: #3c3c3c;
+  --secondary-active: #4a4a4a;
+  --muted: #212121;
+  --muted-foreground: #a6a6a6;
+  --subtle: #c0c0c0;
+  --placeholder: #8c8c8c;
+  --accent: #2d2d2d;
+  --accent-foreground: #f2f2f2;
+  --accent-active: #383838;
+  --destructive: #d82019;
+  --destructive-hover: #e2221a;
+  --destructive-foreground: #ffffff;
+  --border: #3a3a3a;
+  --divider: #2b2b2b;
+  --input: #ffffff29;
+  --ring: #6995f4;
+  --link: #82a7f7;
+  --link-hover: #a7c1f9;
+  --overlay: #000000b5;
+  --chrome: #0a0a0a;
+  --chrome-foreground: #fcfcfc;
+  --chrome-muted: #a6a6a6;
+  --chrome-control: #303030;
+  --chrome-control-hover: #4a4a4a;
+  --disabled: #ffffff1f;
+  --disabled-foreground: #6e6e6e;
+  --neutral: #ffffff17;
+  --neutral-foreground: #c8c8c8;
+  --info: #0a4a5c;
+  --info-foreground: #a0e5f7;
+  --info-surface: #0b2f3a;
+  --info-border: #11475a;
+  --info-icon: #3dbce5;
+  --success: #24520a;
+  --success-foreground: #b3f782;
+  --success-surface: #172f09;
+  --success-border: #26480f;
+  --success-icon: #75d63b;
+  --caution: #574500;
+  --caution-foreground: #ffe45c;
+  --caution-surface: #332a04;
+  --caution-border: #4d3f08;
+  --caution-icon: #ffd607;
+  --warning: #6b3206;
+  --warning-foreground: #ffbf80;
+  --warning-surface: #3a2009;
+  --warning-border: #57300f;
+  --warning-icon: #ff8a3e;
+  --critical: #6e1a16;
+  --critical-foreground: #ffc0bb;
+  --critical-surface: #3b1614;
+  --critical-border: #5c201d;
+  --critical-icon: #ef685e;
+  --magic: #3a2482;
+  --magic-foreground: #dacff7;
+  --magic-surface: #241a45;
+  --magic-border: #392a6b;
+  --magic-icon: #a48af9;
+  --chart-1: #1a9fdd;
+  --chart-2: #7850ec;
+  --chart-3: #7c9cf5;
+  --chart-4: #d147ac;
+  --chart-5: #23baba;
+  --chart-6: #a855e0;
+  --chart-comparison: #33708f;
+  --chart-grid: #303030;
+  --positive: #46c386;
+  --sidebar: #0a0a0a;
+  --sidebar-foreground: #dddddd;
+  --sidebar-muted: #a6a6a6;
+  --sidebar-primary: #fcfcfc;
+  --sidebar-primary-foreground: #101010;
+  --sidebar-accent: #ffffff1c;
+  --sidebar-accent-foreground: #fcfcfc;
+  --sidebar-hover: #ffffff0f;
+  --sidebar-border: #ffffff1a;
+  --sidebar-ring: #6995f4;
+
+  --elevation-card: 0 0 0 1px #ffffff14, 0 2px 12px 0 #00000033;
+  --elevation-input: 0 0 0 1px var(--input), 0 2px 3px -1px #00000040;
+  --elevation-input-focus: 0 0 0 1px var(--ring), 0 0 0 3px #6995f426, 0 4px 20px 2px #3573f61f;
+  --elevation-input-error: 0 0 0 1px #ef685e;
+  --elevation-input-error-focus: 0 0 0 1px #ef685e, 0 0 0 3px #ef685e33;
+  --elevation-choice: 0 0 0 1px #ffffff4d;
+  --elevation-choice-checked: 0 1px 1px -0.5px #00000066;
+  --elevation-popover: 0 0 0 1px #ffffff1a, 0 12px 24px -6px #00000099, 0 4px 8px -2px #00000066;
+  --elevation-dialog: 0 0 0 1px #ffffff1a, 0 32px 64px -12px #000000cc, 0 8px 16px -4px #00000080;
+  --elevation-page-button: 0 0 0 1px #ffffff1f, 0 2px 12px 0 #00000040;
+  --elevation-primary:
+    0 1px 2px -0.5px #00000066, 0 4px 6px -2px #00000066, inset 0 0 0 1px #ffffff;
+  --elevation-pressed: inset 0 2px 6px -1px #00000066, inset 0 0 0 0.5px #ffffff0d;
+  --elevation-knob: 0 1px 2px 0 #00000066, 0 2px 8px 0 #00000040;
+  --elevation-toast: 0 0 0 1px #ffffff24, 0 16px 32px -8px #000000b3;
+}
+/* tokens:end */
+
+/* The search window opens from the dark bar but looks like a page. */
+:root,
+:root[data-theme="dark"],
+dialog[data-blume-search-dialog] {
+  --blume-background: var(--background);
+  --blume-foreground: var(--foreground);
+  --blume-muted: var(--muted);
+  --blume-muted-foreground: var(--muted-foreground);
+  --blume-border: var(--border);
+  --blume-accent: var(--link);
+  --blume-accent-foreground: var(--background);
+  --blume-action: var(--primary);
+  --blume-action-foreground: var(--primary-foreground);
+  --blume-code-background: var(--muted);
+  --blume-radius: var(--radius);
+}
+
+html {
+  background: var(--chrome);
+}
+
+body {
+  letter-spacing: -0.01em;
+  font-feature-settings: "calt", "ss03", "cv02", "cv03", "cv04", "cv09";
+}
+
+/* The bar on top and the menu belong to the frame in both color modes. */
+header[data-blume-header],
+aside[data-blume-nav-drawer] {
+  --blume-background: var(--chrome);
+  --blume-foreground: var(--chrome-foreground);
+  --blume-muted: var(--chrome-control);
+  --blume-muted-foreground: var(--chrome-muted);
+  --blume-border: var(--chrome-control);
+  --blume-accent: var(--chrome-foreground);
+  color-scheme: dark;
+}
+
+aside[data-blume-nav-drawer] {
+  z-index: 35;
+}
+
+header[data-blume-header] {
+  background: var(--chrome);
+  backdrop-filter: none;
+}
+
+dialog[data-blume-search-dialog] {
+  background: var(--background);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] dialog[data-blume-search-dialog] {
+  color-scheme: dark;
+}
+
+.blume-nav-link,
+.blume-nav-summary {
+  border-radius: var(--radius-item);
+}
+
+.blume-nav-link[aria-current="page"] {
+  background: var(--sidebar-accent);
+  box-shadow: var(--elevation-nav);
+}
+
+/* Holds the page like the panel's frame does: rounded corners that stay while the text scrolls. */
+@media (min-width: 64rem) {
+  body::after {
+    position: fixed;
+    inset: 4rem 0.25rem 0.25rem 17.5rem;
+    z-index: 30;
+    border-radius: var(--radius-popover);
+    box-shadow: 0 0 0 100vmax var(--chrome);
+    content: "";
+    pointer-events: none;
+  }
+}
+
+.prose :is(h1, h2, h3, h4) {
+  letter-spacing: -0.02em;
+}
+
+.prose h1 {
+  font-size: 1.875rem;
+  line-height: 2.375rem;
+}
+
+.prose h2 {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+}
+
+.prose h3 {
+  font-size: 1.0625rem;
+  line-height: 1.5rem;
+}
+
+/* Screenshots sit on the page like a card. */
+.prose img {
+  border-radius: var(--radius-card);
+  box-shadow: var(--elevation-card);
+}

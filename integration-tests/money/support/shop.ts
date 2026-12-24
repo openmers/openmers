@@ -31,7 +31,8 @@ export function browser(shop: RunningShop) {
     if (status !== 200) throw new Error(`${path} answered ${status}: ${JSON.stringify(json)}`)
     return json
   }
-  return { call, must }
+  const cookies = () => [...jar].map(([name, value]) => ({ name, value }))
+  return { call, must, cookies }
 }
 
 /** A merchant opens the shop on an empty database, through the admin API only. */

@@ -1,4 +1,5 @@
-// tokens.json -> packages/ui/src/theme.css (Tailwind 4). No dependencies, Node only.
+// tokens.json -> packages/ui/src/theme.css (Tailwind 4) and the token block of apps/docs/theme.css.
+// No dependencies, Node only.
 import { readFileSync, writeFileSync } from "node:fs"
 
 const here = new URL(".", import.meta.url)
@@ -109,4 +110,28 @@ ${vars(tokens.rootDark)}
 `
 
 writeFileSync(out, css)
+
+// The docs site has its own framework and lockfile, so it gets the values instead of the package.
+const docs = new URL("../../apps/docs/theme.css", here)
+const [start, end] = ["/* tokens:start */", "/* tokens:end */"]
+const page = readFileSync(docs, "utf8")
+if (!page.includes(start) || !page.includes(end))
+  throw new Error("apps/docs/theme.css: no token block")
+const block = `${start}
+:root {
+${vars(tokens.colors.light)}
+
+${vars(tokens.root)}
+}
+
+:root[data-theme="dark"] {
+${vars(tokens.colors.dark)}
+
+${vars(tokens.rootDark)}
+}
+${end}`
+writeFileSync(
+  docs,
+  page.slice(0, page.indexOf(start)) + block + page.slice(page.indexOf(end) + end.length),
+)
 console.log(`theme.css written: ${colorNames.length} colours`)

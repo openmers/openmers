@@ -1,6 +1,6 @@
 // `pnpm docs:reference`: writes the parts of the docs that the code already knows (agent tools,
 // permissions, catalog API). `pnpm check:docs` (--check) fails when they are out of date, when a page has no
-// Turkish version, or when a setting of `.env.example` is not described.
+// Turkish version, when a picture of `pnpm docs:media` is missing or unused, or when a setting of `.env.example` is not described.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { restOpenApi } from "../apps/api/src/rpc"
@@ -123,6 +123,27 @@ const turkish = new Set(pages("tr"))
 const english = new Set(pages("").filter((file) => !file.startsWith("tr/")))
 for (const file of english) if (!turkish.has(file)) problems.push(`docs/tr/${file} is missing`)
 for (const file of turkish) if (!english.has(file)) problems.push(`docs/${file} is missing`)
+
+for (const [lang, files] of [
+  ["en", english],
+  ["tr", turkish],
+] as const) {
+  const home = lang === "tr" ? "docs/tr" : "docs"
+  const texts = [...files].map((file) => readFileSync(join(site, home, file), "utf8")).join("\n")
+  const used = new Set(
+    [...texts.matchAll(/media\/((?:en|tr)\/[\w-]+\.webp)/g)].map(([, name]) => name),
+  )
+  for (const name of used) {
+    if (!name?.startsWith(`${lang}/`))
+      problems.push(`${home}: shows ${name}, a picture in the other language`)
+    if (!existsSync(join(site, "docs/media", name ?? "")))
+      problems.push(`docs/media/${name} is missing`)
+  }
+  for (const file of readdirSync(join(site, "docs/media", lang))) {
+    if (!used.has(`${lang}/${file}`))
+      problems.push(`docs/media/${lang}/${file} is not shown on any page`)
+  }
+}
 
 const example = readFileSync(join(site, "../../.env.example"), "utf8")
 for (const lang of ["", "tr/"]) {

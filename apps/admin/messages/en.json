@@ -829,8 +829,6 @@
   "allowed_values_one_per_line": "Allowed values, one per line",
   "cotton_linen": "Cotton\nLinen",
   "leave_empty_to_allow_any_text": "Leave empty to allow any text.",
-  "smallest": "Smallest",
-  "largest": "Largest",
   "help_text_for_your_team": "Help text for your team",
   "show_in_the_shop": "Show in the shop",
   "name_in_the_shop": "Name in the shop ({lang})",
@@ -3743,5 +3741,10 @@
   "not_active": "Not active",
   "priority_n": "Priority {priority}",
   "redirect_old_path": "Old path",
-  "redirect_new_path": "New path"
+  "redirect_new_path": "New path",
+  "shortest_length": "Shortest length",
+  "longest_length": "Longest length",
+  "lowest_value": "Lowest value",
+  "highest_value": "Highest value",
+  "build_ready": "Ready"
 }

@@ -28,6 +28,12 @@ pnpm dev
 
 Sayfalar `apps/docs/docs` klasöründedir. Ajan araçları, yetkiler ve katalog API'si koddan üretilir. Bunları güncellemek için `pnpm docs:reference` çalıştırın.
 
+## Ekran görüntüleri nasıl güncellenir?
+
+Panelde görünen her değişiklikten sonra `pnpm docs:media` çalıştırın. Komut bilgisayarınızda bir deneme mağazası açar, her işi İngilizce ve Türkçe olarak yapar ve görüntüleri yazar. Ekranı değişmeyen işlerin dosyaları olduğu gibi kalır.
+
+Yalnız bazı işleri çekmek için adlarını yazın, örneğin `pnpm docs:media product order`. Her iş `integration-tests/docs-media/scenes` içinde kısa bir betiktir. `ffmpeg` ve `pnpm exec playwright-core install chromium` ile kurulan tarayıcı gerekir.
+
 ## Güvenlik sorunu nasıl bildirilir?
 
 [SECURITY.md](https://github.com/openmers/openmers/blob/main/SECURITY.md) dosyasında anlatıldığı gibi gizli olarak bildirin. Lütfen herkese açık bir issue açmayın.

@@ -28,6 +28,12 @@ pnpm dev
 
 The pages are in `apps/docs/docs`. The tables of agent tools and permissions and the catalog API come from the code; run `pnpm docs:reference` to update them.
 
+## How do you update the screenshots?
+
+Run `pnpm docs:media` after every change people can see in the admin. It opens a demo shop on your computer, does each task in English and in Turkish, and writes the pictures. A task whose screens did not change keeps its files.
+
+Give it names to film only some tasks, for example `pnpm docs:media product order`. Each task is a short script in `integration-tests/docs-media/scenes`. You need `ffmpeg`, and the browser from `pnpm exec playwright-core install chromium`.
+
 ## How do you report a security problem?
 
 Privately, as described in [SECURITY.md](https://github.com/openmers/openmers/blob/main/SECURITY.md). Please do not open a public issue.

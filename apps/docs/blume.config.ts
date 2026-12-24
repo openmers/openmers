@@ -23,7 +23,8 @@ export default defineConfig({
   },
   // The answers would go nowhere: the site has no analytics.
   feedback: false,
-  theme: { accent: { light: "#1f6feb", dark: "#6ea8fe" }, radius: "md", mode: "system" },
+  // Colors, radii and shadows are the panel's own: see theme.css.
+  theme: { mode: "light", fonts: { mono: "jetbrains-mono" } },
   footer: {
     links: [{ label: "GitHub", href: "https://github.com/openmers/openmers" }],
   },

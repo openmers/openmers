@@ -829,8 +829,6 @@
   "allowed_values_one_per_line": "İzin verilen değerler, her satıra bir tane",
   "cotton_linen": "Pamuk\nKeten",
   "leave_empty_to_allow_any_text": "Her metne izin vermek için boş bırakın.",
-  "smallest": "En küçük",
-  "largest": "En büyük",
   "help_text_for_your_team": "Ekibiniz için yardım metni",
   "show_in_the_shop": "Mağazada göster",
   "name_in_the_shop": "Mağazadaki ad ({lang})",
@@ -3743,5 +3741,10 @@
   "not_active": "Etkin değil",
   "priority_n": "Öncelik {priority}",
   "redirect_old_path": "Eski yol",
-  "redirect_new_path": "Yeni yol"
+  "redirect_new_path": "Yeni yol",
+  "shortest_length": "En az uzunluk",
+  "longest_length": "En fazla uzunluk",
+  "lowest_value": "En küçük değer",
+  "highest_value": "En büyük değer",
+  "build_ready": "Hazır"
 }

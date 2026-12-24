@@ -1,0 +1,124 @@
+import type { Scene } from "../scene"
+
+/** Tasks of the pages about settings. */
+export const settings: Scene[] = [
+  {
+    id: "market",
+    film: async ({ cam, menu, link, button, id, say }) => {
+      await menu("/settings/markets")
+      await cam.click(link("new_market"))
+      await cam.type(id("market-name"), say("Türkiye", "Almanya"))
+      await cam.type(id("market-currency"), say("TRY", "EUR"))
+      await cam.type(id("market-lang"), say("tr", "de"))
+      await cam.still(id("market-currency"))
+      await cam.click(button("save"), 1500)
+    },
+  },
+  {
+    id: "language",
+    film: async ({ page, cam, menu, button, say }) => {
+      await menu("/settings/languages")
+      await cam.click(button("add_language"))
+      await cam.type(
+        page.locator("[role=dialog] input, [cmdk-input]").first(),
+        say("French", "Fransızca"),
+      )
+      await cam.still()
+      await cam.click(page.getByText(say("French", "Fransızca"), { exact: true }).last(), 1500)
+    },
+  },
+  {
+    id: "payment",
+    film: async ({ cam, menu, button, id, say }) => {
+      await menu("/settings/payments")
+      await cam.click(button("new_payment_method"))
+      await cam.type(id("name"), say("Bank transfer", "Havale / EFT"))
+      await cam.type(id("code"), "bank-transfer")
+      await cam.still(id("name"))
+    },
+  },
+  {
+    id: "shipping",
+    film: async ({ cam, menu, button, id, say }) => {
+      await menu("/settings/shipping")
+      await cam.click(button("new_shipping_method"))
+      await cam.type(id("name"), say("Express", "Hızlı kargo"))
+      await cam.type(id("description"), say("Next business day", "Ertesi iş günü"))
+      await cam.type(id("calc-amount"), say("9.90", "149"))
+      await cam.still(id("calc-amount"))
+      await cam.click(button("create"), 1500)
+    },
+  },
+  {
+    id: "tax",
+    film: async ({ page, cam, menu, button, id }) => {
+      await menu("/settings/tax")
+      await cam.still(page.locator('a[href*="/settings/tax/"]').first())
+      await cam.click(page.locator('a[href*="/settings/tax/"]').nth(1))
+      await cam.type(id("tax-rate-percent"), "8")
+      await cam.click(button("save"), 1500)
+    },
+  },
+  {
+    id: "checkout",
+    film: async ({ cam, menu, button, id, t }) => {
+      await menu("/settings/checkout-fields")
+      await cam.still(id("checkout-field-phone"))
+      await cam.choose(id("checkout-field-phone"), t("required"))
+      await cam.click(button("save"), 1500)
+    },
+  },
+  {
+    id: "policy",
+    film: async ({ page, cam, menu, button, t }) => {
+      await menu("/settings/policies")
+      await cam.still(page.locator('a[href$="/settings/policies/privacy"]').first())
+      await cam.click(page.locator('a[href$="/settings/policies/privacy"]').first())
+      await cam.click(page.getByRole("switch", { name: t("use_automated_policy") }))
+      await cam.still(button("save"))
+    },
+  },
+  {
+    id: "notification",
+    film: async ({ page, cam, menu, t }) => {
+      await menu("/settings/notifications")
+      await cam.click(page.locator('a[href$="/notifications/customer"]').first())
+      await cam.click(page.locator('a[href*="/notifications/customer/"]').first(), 1200)
+      await cam.still()
+      await cam.click(page.getByRole("tab", { name: t("edit"), exact: true }), 1500)
+    },
+  },
+  {
+    id: "theme",
+    film: async ({ cam, menu, button, id }) => {
+      await menu("/settings/theme")
+      await cam.type(id("theme-setting-primaryColor"), "#7a4a2b")
+      await cam.still(id("theme-setting-primaryColor"))
+      await cam.click(button("save_draft"), 1500)
+    },
+  },
+  {
+    id: "pixel",
+    film: async ({ page, cam, menu, button }) => {
+      await menu("/settings/customer-events")
+      await cam.click(page.locator('a[href$="/customer-events/google"]').first())
+      await cam.type(page.locator("main fieldset input").last(), "G-ABC1234567")
+      await cam.still()
+      await cam.click(button("save"), 1500)
+    },
+  },
+  {
+    id: "invite",
+    film: async ({ page, cam, menu, link, button, id, t, say }) => {
+      await menu("/settings/admins")
+      await cam.still(link("invite_admin"))
+      await cam.click(link("invite_admin"))
+      await cam.type(id("invite-email"), say("sam@example.com", "ece@example.com"))
+      await cam.type(id("invite-name"), say("Sam", "Ece"))
+      await cam.click(button("add_assignment"))
+      await cam.click(page.getByRole("combobox", { name: t("role") }), 500)
+      await cam.click(page.getByRole("option", { name: "order-staff" }))
+      await cam.still(button("send_invite"))
+    },
+  },
+]

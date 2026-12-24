@@ -127,9 +127,7 @@ export function FieldDefinitionForm({
         <div className="grid grid-cols-2 gap-3">
           {(["min", "max"] as const).map((side) => (
             <div key={side} className="flex flex-col gap-1">
-              <Label htmlFor={`field-${side}`}>
-                {side === "min" ? m.smallest() : m.largest()} {limit}
-              </Label>
+              <Label htmlFor={`field-${side}`}>{limit[side]}</Label>
               <Input
                 id={`field-${side}`}
                 type="number"

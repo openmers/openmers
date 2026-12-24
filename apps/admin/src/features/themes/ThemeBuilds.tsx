@@ -49,7 +49,9 @@ function BuildRow({ label, build }: { label: string; build: ThemeBuild | null })
       </Text>
       {build ? (
         <>
-          <Badge color={buildColor(build)}>{statusLabel(build.state)}</Badge>
+          <Badge color={buildColor(build)}>
+            {build.state === "ready" ? m.build_ready() : statusLabel(build.state)}
+          </Badge>
           <Text size="small" className="text-muted-foreground">
             {buildLabel(build)}
           </Text>
