@@ -14,13 +14,13 @@ import {
 } from "@openmers/ui"
 import { Code, Eye } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useBlocker } from "@tanstack/react-router"
 import { type FormEvent, useState } from "react"
 import { rowCardClass } from "../../components/LinkRows"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { hasOwnTexts, languageName } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
+import { useUnsavedGuard } from "../../lib/useUnsavedGuard"
 import { m } from "../../paraglide/messages.js"
 import { NOTIFICATION_LABELS, type NotificationType, type TemplateDraft } from "./notificationTypes"
 import { TemplateFields } from "./TemplateFields"
@@ -51,16 +51,7 @@ export function TemplateEditor({
   const draft = drafts[lang]
   const text = draft ?? stored.data
 
-  useBlocker({
-    disabled: !dirty,
-    enableBeforeUnload: dirty,
-    shouldBlockFn: async () =>
-      !(await prompt({
-        title: m.discard_changes(),
-        description: m.this_template_has_unsaved_changes(),
-        confirmText: m.discard(),
-      })),
-  })
+  useUnsavedGuard(dirty, m.this_template_has_unsaved_changes())
 
   const written =
     (message: string) =>

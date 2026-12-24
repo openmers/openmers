@@ -1,191 +1,130 @@
-import {
-  Alert,
-  Button,
-  Container,
-  Heading,
-  Hint,
-  Input,
-  Label,
-  Skeleton,
-  Textarea,
-  toast,
-} from "@openmers/ui"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { type FormEvent, useState } from "react"
-import { MediaPicker } from "../../components/MediaPicker"
+import { useStore } from "@nanostores/react"
+import { Alert, Heading, Skeleton, StatusBadge } from "@openmers/ui"
+import { Building2, FileText, Image, Lock, MapPin, Settings, Store } from "@openmers/ui/icons"
+import { useQuery } from "@tanstack/react-query"
+import type { ReactNode } from "react"
+import { LinkRow, LinkRows } from "../../components/LinkRows"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { $channel } from "../../lib/channel"
 import { languageName, useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
-import { coverMediaOptions } from "../blog/postsForm"
-import { StoreCompanyFields } from "./StoreCompanyFields"
-import { StoreIdentity } from "./StoreIdentity"
+import { NotFound } from "../shell/NotFound"
+import { PageContainer } from "../shell/PageContainer"
+import { StoreDetailsForm } from "./StoreDetailsForm"
 import { StoreLock } from "./StoreLock"
+import { isStoreSection, STORE_SECTIONS, type StoreSection } from "./storeSections"
 
-type StoreSettings = {
-  description: Record<string, string>
-  address: string
-  contactEmail: string
-  legalName: string
-  phone: string
-  taxId: string
-  logoMediaId: string | null
-  logoUrl: string | null
-}
+const linkTo = (section: StoreSection) => ({
+  to: "/settings/store/$section" as const,
+  params: { section },
+})
 
 /** Settings → Store details: what the shop says about itself, and whether visitors get in. */
-export function StoreSettingsPage() {
-  return (
-    <div className="flex flex-col gap-3">
-      <StoreDetails />
-      <StoreLock />
-    </div>
-  )
-}
-
-/** What the storefront, documents and e-mails say about the shop. */
-function StoreDetails() {
-  const query = useQuery(rpc.admin.store.settings.get.queryOptions())
-
-  if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-48 w-full" />
-
-  return (
-    <Container className="flex flex-col gap-4">
-      <Heading level="h2">{m.store_details()}</Heading>
-      <StoreIdentity />
-      {/* Keyed by the server copy: an update reload restarts the form from saved values. */}
-      <StoreSettingsForm key={JSON.stringify(query.data)} settings={query.data} />
-    </Container>
-  )
-}
-
-function StoreSettingsForm({ settings }: { settings: StoreSettings }) {
-  const queryClient = useQueryClient()
+export function StoreSettingsPage({ section }: { section?: string }) {
   const { can } = usePermissions()
-  const canSave = can("settings:write")
-  const canReadMedia = can("media:read")
-  const languages = useShopLanguages()
-  const [description, setDescription] = useState(settings.description)
-  const [address, setAddress] = useState(settings.address)
-  const [contactEmail, setContactEmail] = useState(settings.contactEmail)
-  const [company, setCompany] = useState({
-    legalName: settings.legalName,
-    phone: settings.phone,
-    taxId: settings.taxId,
+  const code = useStore($channel)
+  const [main = "en"] = useShopLanguages()
+  const query = useQuery(rpc.admin.store.settings.get.queryOptions())
+  const lock = useQuery(rpc.admin.store.lock.get.queryOptions())
+  const channels = useQuery({
+    ...rpc.admin.channels.list.queryOptions(),
+    enabled: can("channels:read"),
   })
-  const [logoMediaId, setLogoMediaId] = useState(settings.logoMediaId ?? "")
-  const described = languages.some(
-    (lang) => (description[lang] ?? "") !== (settings.description[lang] ?? ""),
-  )
-  const dirty =
-    described ||
-    address !== settings.address ||
-    contactEmail !== settings.contactEmail ||
-    company.legalName !== settings.legalName ||
-    company.phone !== settings.phone ||
-    company.taxId !== settings.taxId ||
-    logoMediaId !== (settings.logoMediaId ?? "")
-  const media = useQuery({
-    ...rpc.admin.media.list.queryOptions({ input: { limit: 50, mime: "image/" } }),
-    enabled: canReadMedia,
-  })
-  const current =
-    settings.logoMediaId && settings.logoUrl
-      ? { publicId: settings.logoMediaId, url: settings.logoUrl }
-      : null
-  const options = coverMediaOptions(media.data?.items ?? [], current)
+  // The name, the currency and the language live on the channel.
+  const channel = channels.data?.find((item) => (code ? item.code === code : item.isDefault))
 
-  const save = useMutation({
-    mutationFn: () =>
-      rpc.admin.store.settings.update({
-        ...(described ? { description } : {}),
-        address: address.trim(),
-        contactEmail: contactEmail.trim(),
-        legalName: company.legalName.trim(),
-        phone: company.phone.trim(),
-        taxId: company.taxId.trim(),
-        // Only a changed logo is sent, so an unchanged (maybe since deleted) one is not re-checked.
-        ...(logoMediaId !== (settings.logoMediaId ?? "")
-          ? { logoMediaId: logoMediaId || null }
-          : {}),
-      }),
-    onSuccess: () => {
-      toast.success(m.store_details_saved())
-      void queryClient.invalidateQueries({ queryKey: rpc.admin.store.settings.get.key() })
-    },
-    onError: (error) => toast.error(toApiError(error).message),
-  })
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    save.mutate()
-  }
+  if (section !== undefined && !isStoreSection(section)) return <NotFound />
+  const error = query.error ?? lock.error
+  if (error) return <Alert variant="error">{toApiError(error).message}</Alert>
+  if (!query.data || !lock.data) return <Skeleton className="h-96 w-full" />
+  const settings = query.data
+  const name = channel?.statementName ?? channel?.code
 
   return (
-    <form className="flex max-w-lg flex-col gap-3" onSubmit={submit} noValidate>
-      <fieldset className="flex flex-col gap-3" disabled={!canSave || save.isPending}>
-        {languages.map((lang) => (
-          <div key={lang} className="flex flex-col gap-1">
-            <Label htmlFor={`store-description-${lang}`}>
-              {m.description_2({ detail: languages.length > 1 ? ` (${languageName(lang)})` : "" })}
-            </Label>
-            <Textarea
-              id={`store-description-${lang}`}
-              rows={2}
-              maxLength={300}
-              value={description[lang] ?? ""}
-              onChange={(event) => setDescription({ ...description, [lang]: event.target.value })}
-            />
-          </div>
-        ))}
-        <Hint>{m.what_you_sell_in_a_sentence_or_two()}</Hint>
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="store-contact-email">{m.contact_email()}</Label>
-          <Input
-            id="store-contact-email"
-            type="email"
-            maxLength={254}
-            value={contactEmail}
-            onChange={(event) => setContactEmail(event.target.value)}
-          />
-          <Hint>{m.shown_at_the_bottom_of_your_storefront_replies()}</Hint>
-        </div>
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="store-address">{m.store_address()}</Label>
-          <Textarea
-            id="store-address"
-            rows={4}
-            maxLength={1000}
-            value={address}
-            onChange={(event) => setAddress(event.target.value)}
-          />
-          <Hint>{m.shown_at_the_bottom_of_your_storefront_and()}</Hint>
-        </div>
-        <StoreCompanyFields value={company} onChange={setCompany} />
-        {canReadMedia ? (
-          <MediaPicker
-            id="store-logo"
-            label={m.logo()}
-            value={logoMediaId}
-            options={options}
-            noneLabel={m.no_logo()}
-            previewAlt={m.selected_logo()}
-            previewClassName="object-contain"
-            hint={m.shown_at_the_top_of_your_storefront_in()}
-            canUpload={can("media:write")}
-            onChange={setLogoMediaId}
-          />
-        ) : null}
-      </fieldset>
-      {canSave ? (
-        <div className="flex justify-end">
-          <Button type="submit" isLoading={save.isPending} disabled={!dirty}>
-            {m.save()}
-          </Button>
-        </div>
+    <>
+      {section === "access" ? (
+        <StoreLock saved={lock.data} />
+      ) : section ? (
+        <StoreDetailsForm key={section} section={section} settings={settings} />
       ) : null}
-    </form>
+      <PageContainer inert={section !== undefined} className="gap-8">
+        <Heading level="h1">{name ?? m.store_details()}</Heading>
+        <Section title={m.contact_details()}>
+          <LinkRow
+            link={linkTo("contact")}
+            icon={Store}
+            title={STORE_SECTIONS.contact}
+            hint={`${settings.contactEmail || m.no_e_mail()} · ${settings.phone || m.no_phone_number()}`}
+          />
+          <LinkRow
+            link={linkTo("address")}
+            icon={MapPin}
+            title={STORE_SECTIONS.address}
+            hint={settings.address.split("\n").join(", ") || m.not_set()}
+          />
+          <LinkRow
+            link={linkTo("company")}
+            icon={Building2}
+            title={STORE_SECTIONS.company}
+            hint={[settings.legalName, settings.taxId].filter(Boolean).join(" · ") || m.not_set()}
+          />
+        </Section>
+        <Section title={m.brand()}>
+          {can("media:read") ? (
+            <LinkRow
+              link={linkTo("logo")}
+              icon={Image}
+              title={STORE_SECTIONS.logo}
+              hint={settings.logoMediaId ? m.shown_at_the_top_of_the_storefront() : m.no_logo()}
+              end={
+                settings.logoUrl ? (
+                  <img src={settings.logoUrl} alt="" className="h-8 max-w-24 object-contain" />
+                ) : null
+              }
+            />
+          ) : null}
+          <LinkRow
+            link={linkTo("description")}
+            icon={FileText}
+            title={STORE_SECTIONS.description}
+            hint={settings.description[main] || m.not_set()}
+          />
+        </Section>
+        {channel ? (
+          <Section title={m.store_defaults()}>
+            <LinkRow
+              link={{ to: "/settings/channels/$channelId", params: { channelId: channel.id } }}
+              icon={Settings}
+              title={m.name_currency_and_language()}
+              hint={[name, channel.defaultCurrency, languageName(channel.defaultLang)].join(" · ")}
+            />
+          </Section>
+        ) : null}
+        <Section title={m.store_access()}>
+          <LinkRow
+            link={linkTo("access")}
+            icon={Lock}
+            title={STORE_SECTIONS.access}
+            hint={m.store_access_hint()}
+            end={
+              <StatusBadge color={lock.data.closed ? "orange" : "green"}>
+                {lock.data.closed ? m.closed_to_visitors() : m.open_to_visitors()}
+              </StatusBadge>
+            }
+          />
+        </Section>
+      </PageContainer>
+    </>
+  )
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-3">
+      <Heading level="h2">{title}</Heading>
+      <LinkRows label={title}>{children}</LinkRows>
+    </section>
   )
 }

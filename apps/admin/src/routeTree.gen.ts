@@ -65,7 +65,6 @@ import { Route as AppSettingsCustomerEventsRouteImport } from './routes/_app/set
 import { Route as AppSettingsLanguagesRouteImport } from './routes/_app/settings/languages'
 import { Route as AppSettingsOutboxRouteImport } from './routes/_app/settings/outbox'
 import { Route as AppSettingsReturnsRouteImport } from './routes/_app/settings/returns'
-import { Route as AppSettingsStoreRouteImport } from './routes/_app/settings/store'
 import { Route as AppSettingsSystemRouteImport } from './routes/_app/settings/system'
 import { Route as AppSettingsTaxRouteImport } from './routes/_app/settings/tax'
 import { Route as AppSettingsThemeRouteImport } from './routes/_app/settings/theme'
@@ -112,6 +111,8 @@ import { Route as AppSettingsShippingShippingMethodIdRouteImport } from './route
 import { Route as AppSettingsShippingNewRouteImport } from './routes/_app/settings/shipping/new'
 import { Route as AppSettingsStockIndexRouteImport } from './routes/_app/settings/stock/index'
 import { Route as AppSettingsStockVariantPublicIdRouteImport } from './routes/_app/settings/stock/$variantPublicId'
+import { Route as AppSettingsStoreIndexRouteImport } from './routes/_app/settings/store/index'
+import { Route as AppSettingsStoreSectionRouteImport } from './routes/_app/settings/store/$section'
 import { Route as AppStockOrdersStockOrderIdRouteImport } from './routes/_app/stock/orders/$stockOrderId'
 import { Route as AppStockOrdersNewRouteImport } from './routes/_app/stock/orders/new'
 import { Route as AppProductsProductIdVariantsVariantIdRouteImport } from './routes/_app/products/$productId_/variants/$variantId'
@@ -401,11 +402,6 @@ const AppSettingsReturnsRoute = AppSettingsReturnsRouteImport.update({
   path: '/settings/returns',
   getParentRoute: () => AppRoute,
 } as any)
-const AppSettingsStoreRoute = AppSettingsStoreRouteImport.update({
-  id: '/settings/store',
-  path: '/settings/store',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppSettingsSystemRoute = AppSettingsSystemRouteImport.update({
   id: '/settings/system',
   path: '/settings/system',
@@ -649,6 +645,16 @@ const AppSettingsStockVariantPublicIdRoute =
     path: '/settings/stock/$variantPublicId',
     getParentRoute: () => AppRoute,
   } as any)
+const AppSettingsStoreIndexRoute = AppSettingsStoreIndexRouteImport.update({
+  id: '/settings/store/',
+  path: '/settings/store/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsStoreSectionRoute = AppSettingsStoreSectionRouteImport.update({
+  id: '/settings/store/$section',
+  path: '/settings/store/$section',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppStockOrdersStockOrderIdRoute =
   AppStockOrdersStockOrderIdRouteImport.update({
     id: '/stock/orders/$stockOrderId',
@@ -728,7 +734,6 @@ export interface FileRoutesByFullPath {
   '/settings/languages': typeof AppSettingsLanguagesRoute
   '/settings/outbox': typeof AppSettingsOutboxRoute
   '/settings/returns': typeof AppSettingsReturnsRoute
-  '/settings/store': typeof AppSettingsStoreRoute
   '/settings/system': typeof AppSettingsSystemRoute
   '/settings/tax': typeof AppSettingsTaxRoute
   '/settings/theme': typeof AppSettingsThemeRoute
@@ -770,6 +775,7 @@ export interface FileRoutesByFullPath {
   '/settings/shipping/$shippingMethodId': typeof AppSettingsShippingShippingMethodIdRoute
   '/settings/shipping/new': typeof AppSettingsShippingNewRoute
   '/settings/stock/$variantPublicId': typeof AppSettingsStockVariantPublicIdRoute
+  '/settings/store/$section': typeof AppSettingsStoreSectionRoute
   '/stock/orders/$stockOrderId': typeof AppStockOrdersStockOrderIdRoute
   '/stock/orders/new': typeof AppStockOrdersNewRoute
   '/blog/tags/': typeof AppBlogTagsIndexRoute
@@ -789,6 +795,7 @@ export interface FileRoutesByFullPath {
   '/settings/roles/': typeof AppSettingsRolesIndexRoute
   '/settings/shipping/': typeof AppSettingsShippingIndexRoute
   '/settings/stock/': typeof AppSettingsStockIndexRoute
+  '/settings/store/': typeof AppSettingsStoreIndexRoute
   '/products/$productId/variants/$variantId': typeof AppProductsProductIdVariantsVariantIdRoute
   '/settings/apps/drafts/$draftId': typeof AppSettingsAppsDraftsDraftIdRoute
   '/settings/notifications/$audience/$type': typeof AppSettingsNotificationsAudienceTypeRoute
@@ -837,7 +844,6 @@ export interface FileRoutesByTo {
   '/settings/languages': typeof AppSettingsLanguagesRoute
   '/settings/outbox': typeof AppSettingsOutboxRoute
   '/settings/returns': typeof AppSettingsReturnsRoute
-  '/settings/store': typeof AppSettingsStoreRoute
   '/settings/system': typeof AppSettingsSystemRoute
   '/settings/tax': typeof AppSettingsTaxRoute
   '/settings/theme': typeof AppSettingsThemeRoute
@@ -879,6 +885,7 @@ export interface FileRoutesByTo {
   '/settings/shipping/$shippingMethodId': typeof AppSettingsShippingShippingMethodIdRoute
   '/settings/shipping/new': typeof AppSettingsShippingNewRoute
   '/settings/stock/$variantPublicId': typeof AppSettingsStockVariantPublicIdRoute
+  '/settings/store/$section': typeof AppSettingsStoreSectionRoute
   '/stock/orders/$stockOrderId': typeof AppStockOrdersStockOrderIdRoute
   '/stock/orders/new': typeof AppStockOrdersNewRoute
   '/blog/tags': typeof AppBlogTagsIndexRoute
@@ -898,6 +905,7 @@ export interface FileRoutesByTo {
   '/settings/roles': typeof AppSettingsRolesIndexRoute
   '/settings/shipping': typeof AppSettingsShippingIndexRoute
   '/settings/stock': typeof AppSettingsStockIndexRoute
+  '/settings/store': typeof AppSettingsStoreIndexRoute
   '/products/$productId/variants/$variantId': typeof AppProductsProductIdVariantsVariantIdRoute
   '/settings/apps/drafts/$draftId': typeof AppSettingsAppsDraftsDraftIdRoute
   '/settings/notifications/$audience/$type': typeof AppSettingsNotificationsAudienceTypeRoute
@@ -949,7 +957,6 @@ export interface FileRoutesById {
   '/_app/settings/languages': typeof AppSettingsLanguagesRoute
   '/_app/settings/outbox': typeof AppSettingsOutboxRoute
   '/_app/settings/returns': typeof AppSettingsReturnsRoute
-  '/_app/settings/store': typeof AppSettingsStoreRoute
   '/_app/settings/system': typeof AppSettingsSystemRoute
   '/_app/settings/tax': typeof AppSettingsTaxRoute
   '/_app/settings/theme': typeof AppSettingsThemeRoute
@@ -991,6 +998,7 @@ export interface FileRoutesById {
   '/_app/settings/shipping/$shippingMethodId': typeof AppSettingsShippingShippingMethodIdRoute
   '/_app/settings/shipping/new': typeof AppSettingsShippingNewRoute
   '/_app/settings/stock/$variantPublicId': typeof AppSettingsStockVariantPublicIdRoute
+  '/_app/settings/store/$section': typeof AppSettingsStoreSectionRoute
   '/_app/stock/orders/$stockOrderId': typeof AppStockOrdersStockOrderIdRoute
   '/_app/stock/orders/new': typeof AppStockOrdersNewRoute
   '/_app/blog/tags/': typeof AppBlogTagsIndexRoute
@@ -1010,6 +1018,7 @@ export interface FileRoutesById {
   '/_app/settings/roles/': typeof AppSettingsRolesIndexRoute
   '/_app/settings/shipping/': typeof AppSettingsShippingIndexRoute
   '/_app/settings/stock/': typeof AppSettingsStockIndexRoute
+  '/_app/settings/store/': typeof AppSettingsStoreIndexRoute
   '/_app/products/$productId_/variants/$variantId': typeof AppProductsProductIdVariantsVariantIdRoute
   '/_app/settings/apps/drafts/$draftId': typeof AppSettingsAppsDraftsDraftIdRoute
   '/_app/settings/notifications/$audience/$type': typeof AppSettingsNotificationsAudienceTypeRoute
@@ -1060,7 +1069,6 @@ export interface FileRouteTypes {
     | '/settings/languages'
     | '/settings/outbox'
     | '/settings/returns'
-    | '/settings/store'
     | '/settings/system'
     | '/settings/tax'
     | '/settings/theme'
@@ -1102,6 +1110,7 @@ export interface FileRouteTypes {
     | '/settings/shipping/$shippingMethodId'
     | '/settings/shipping/new'
     | '/settings/stock/$variantPublicId'
+    | '/settings/store/$section'
     | '/stock/orders/$stockOrderId'
     | '/stock/orders/new'
     | '/blog/tags/'
@@ -1121,6 +1130,7 @@ export interface FileRouteTypes {
     | '/settings/roles/'
     | '/settings/shipping/'
     | '/settings/stock/'
+    | '/settings/store/'
     | '/products/$productId/variants/$variantId'
     | '/settings/apps/drafts/$draftId'
     | '/settings/notifications/$audience/$type'
@@ -1169,7 +1179,6 @@ export interface FileRouteTypes {
     | '/settings/languages'
     | '/settings/outbox'
     | '/settings/returns'
-    | '/settings/store'
     | '/settings/system'
     | '/settings/tax'
     | '/settings/theme'
@@ -1211,6 +1220,7 @@ export interface FileRouteTypes {
     | '/settings/shipping/$shippingMethodId'
     | '/settings/shipping/new'
     | '/settings/stock/$variantPublicId'
+    | '/settings/store/$section'
     | '/stock/orders/$stockOrderId'
     | '/stock/orders/new'
     | '/blog/tags'
@@ -1230,6 +1240,7 @@ export interface FileRouteTypes {
     | '/settings/roles'
     | '/settings/shipping'
     | '/settings/stock'
+    | '/settings/store'
     | '/products/$productId/variants/$variantId'
     | '/settings/apps/drafts/$draftId'
     | '/settings/notifications/$audience/$type'
@@ -1280,7 +1291,6 @@ export interface FileRouteTypes {
     | '/_app/settings/languages'
     | '/_app/settings/outbox'
     | '/_app/settings/returns'
-    | '/_app/settings/store'
     | '/_app/settings/system'
     | '/_app/settings/tax'
     | '/_app/settings/theme'
@@ -1322,6 +1332,7 @@ export interface FileRouteTypes {
     | '/_app/settings/shipping/$shippingMethodId'
     | '/_app/settings/shipping/new'
     | '/_app/settings/stock/$variantPublicId'
+    | '/_app/settings/store/$section'
     | '/_app/stock/orders/$stockOrderId'
     | '/_app/stock/orders/new'
     | '/_app/blog/tags/'
@@ -1341,6 +1352,7 @@ export interface FileRouteTypes {
     | '/_app/settings/roles/'
     | '/_app/settings/shipping/'
     | '/_app/settings/stock/'
+    | '/_app/settings/store/'
     | '/_app/products/$productId_/variants/$variantId'
     | '/_app/settings/apps/drafts/$draftId'
     | '/_app/settings/notifications/$audience/$type'
@@ -1751,13 +1763,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsReturnsRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/settings/store': {
-      id: '/_app/settings/store'
-      path: '/settings/store'
-      fullPath: '/settings/store'
-      preLoaderRoute: typeof AppSettingsStoreRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/settings/system': {
       id: '/_app/settings/system'
       path: '/settings/system'
@@ -2080,6 +2085,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsStockVariantPublicIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/store/': {
+      id: '/_app/settings/store/'
+      path: '/settings/store'
+      fullPath: '/settings/store/'
+      preLoaderRoute: typeof AppSettingsStoreIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings/store/$section': {
+      id: '/_app/settings/store/$section'
+      path: '/settings/store/$section'
+      fullPath: '/settings/store/$section'
+      preLoaderRoute: typeof AppSettingsStoreSectionRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/stock/orders/$stockOrderId': {
       id: '/_app/stock/orders/$stockOrderId'
       path: '/stock/orders/$stockOrderId'
@@ -2162,7 +2181,6 @@ interface AppRouteChildren {
   AppSettingsLanguagesRoute: typeof AppSettingsLanguagesRoute
   AppSettingsOutboxRoute: typeof AppSettingsOutboxRoute
   AppSettingsReturnsRoute: typeof AppSettingsReturnsRoute
-  AppSettingsStoreRoute: typeof AppSettingsStoreRoute
   AppSettingsSystemRoute: typeof AppSettingsSystemRoute
   AppSettingsTaxRoute: typeof AppSettingsTaxRoute
   AppSettingsThemeRoute: typeof AppSettingsThemeRoute
@@ -2203,6 +2221,7 @@ interface AppRouteChildren {
   AppSettingsShippingShippingMethodIdRoute: typeof AppSettingsShippingShippingMethodIdRoute
   AppSettingsShippingNewRoute: typeof AppSettingsShippingNewRoute
   AppSettingsStockVariantPublicIdRoute: typeof AppSettingsStockVariantPublicIdRoute
+  AppSettingsStoreSectionRoute: typeof AppSettingsStoreSectionRoute
   AppStockOrdersStockOrderIdRoute: typeof AppStockOrdersStockOrderIdRoute
   AppStockOrdersNewRoute: typeof AppStockOrdersNewRoute
   AppBlogTagsIndexRoute: typeof AppBlogTagsIndexRoute
@@ -2222,6 +2241,7 @@ interface AppRouteChildren {
   AppSettingsRolesIndexRoute: typeof AppSettingsRolesIndexRoute
   AppSettingsShippingIndexRoute: typeof AppSettingsShippingIndexRoute
   AppSettingsStockIndexRoute: typeof AppSettingsStockIndexRoute
+  AppSettingsStoreIndexRoute: typeof AppSettingsStoreIndexRoute
   AppProductsProductIdVariantsVariantIdRoute: typeof AppProductsProductIdVariantsVariantIdRoute
   AppSettingsAppsDraftsDraftIdRoute: typeof AppSettingsAppsDraftsDraftIdRoute
   AppSettingsNotificationsAudienceTypeRoute: typeof AppSettingsNotificationsAudienceTypeRoute
@@ -2265,7 +2285,6 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsLanguagesRoute: AppSettingsLanguagesRoute,
   AppSettingsOutboxRoute: AppSettingsOutboxRoute,
   AppSettingsReturnsRoute: AppSettingsReturnsRoute,
-  AppSettingsStoreRoute: AppSettingsStoreRoute,
   AppSettingsSystemRoute: AppSettingsSystemRoute,
   AppSettingsTaxRoute: AppSettingsTaxRoute,
   AppSettingsThemeRoute: AppSettingsThemeRoute,
@@ -2308,6 +2327,7 @@ const AppRouteChildren: AppRouteChildren = {
     AppSettingsShippingShippingMethodIdRoute,
   AppSettingsShippingNewRoute: AppSettingsShippingNewRoute,
   AppSettingsStockVariantPublicIdRoute: AppSettingsStockVariantPublicIdRoute,
+  AppSettingsStoreSectionRoute: AppSettingsStoreSectionRoute,
   AppStockOrdersStockOrderIdRoute: AppStockOrdersStockOrderIdRoute,
   AppStockOrdersNewRoute: AppStockOrdersNewRoute,
   AppBlogTagsIndexRoute: AppBlogTagsIndexRoute,
@@ -2327,6 +2347,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsRolesIndexRoute: AppSettingsRolesIndexRoute,
   AppSettingsShippingIndexRoute: AppSettingsShippingIndexRoute,
   AppSettingsStockIndexRoute: AppSettingsStockIndexRoute,
+  AppSettingsStoreIndexRoute: AppSettingsStoreIndexRoute,
   AppProductsProductIdVariantsVariantIdRoute:
     AppProductsProductIdVariantsVariantIdRoute,
   AppSettingsAppsDraftsDraftIdRoute: AppSettingsAppsDraftsDraftIdRoute,
