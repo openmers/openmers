@@ -1,5 +1,5 @@
 import type { CalendarDate, DateValue } from "@internationalized/date"
-import { createContext, useContext } from "react"
+import { createContext, use } from "react"
 
 export type CalendarState = {
   locale: string
@@ -18,7 +18,7 @@ export type CalendarState = {
 export const CalendarContext = createContext<CalendarState | null>(null)
 
 export function useCalendar(): CalendarState {
-  const state = useContext(CalendarContext)
+  const state = use(CalendarContext)
   if (!state) throw new Error("Calendar parts must be rendered inside <Calendar>")
   return state
 }

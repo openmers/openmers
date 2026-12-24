@@ -119,4 +119,26 @@ describe("PriceListsPage", () => {
     expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument()
   })
+
+  it("adds the next page of variants without a price, and drops one that got a price", async () => {
+    const row = (sku: string) => ({ variantPublicId: sku, sku, productPublicId: "prod_1" })
+    let first = [row("MUG"), row("CAP")]
+    mockApi({
+      ...handlers(["prices:read", "prices:write"]),
+      "admin.prices.noPrice": (input: unknown) =>
+        (input as { cursor?: string }).cursor === "p2"
+          ? { items: [row("BAG")], nextCursor: null }
+          : { items: first, nextCursor: "p2" },
+    })
+    const user = userEvent.setup()
+    const { router } = renderApp("/settings/prices?embedded=1")
+    await user.click(await screen.findByRole("button", { name: "Load more" }))
+    expect(await screen.findByText("BAG")).toBeInTheDocument()
+    expect(screen.getByText("MUG")).toBeInTheDocument()
+
+    first = [row("CAP")]
+    await router.options.context.queryClient.invalidateQueries()
+    await waitFor(() => expect(screen.queryByText("MUG")).not.toBeInTheDocument())
+    expect(screen.getByText("BAG")).toBeInTheDocument()
+  })
 })

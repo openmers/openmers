@@ -1,23 +1,33 @@
 import type { Query, QueryClient } from "@tanstack/react-query"
 import { navEntryOf } from "./breadcrumbs"
 import { can, canGlobal } from "./permissions"
-import { type Read, recordReads, screenReads } from "./screenReads"
+import { type Pages, type Read, recordReads, screenReads } from "./screenReads"
 import type { Session } from "./session"
 
-/** Answers that came before their screen opened, with the time they came. */
-const early = new WeakMap<object, number>()
+/** Answers that came before their screen opened, with the time they came; or still on their way. */
+const early = new WeakMap<object, number | "asked">()
 
 async function readAhead(queryClient: QueryClient, options: Read) {
-  await queryClient.prefetchQuery(options)
+  const answer =
+    "initialPageParam" in options
+      ? queryClient.prefetchInfiniteQuery(options as Pages)
+      : queryClient.prefetchQuery(options)
   const query = queryClient.getQueryCache().find({ queryKey: options.queryKey, exact: true })
-  if (query?.state.data !== undefined && query.getObserversCount() === 0)
+  if (!query) return
+  // A screen can open between the answer and the lines after `await`.
+  if (query.state.fetchStatus === "fetching") early.set(query, "asked")
+  await answer
+  if (query.state.data !== undefined && query.getObserversCount() === 0)
     early.set(query, query.state.dataUpdatedAt)
+  else if (early.get(query) === "asked") early.delete(query)
 }
 
 /** Default `staleTime`: nothing is kept fresh, but a screen does not ask again for an early answer. */
 // biome-ignore lint/suspicious/noExplicitAny: the default applies to queries of every type
-export const freshFor = (query: Query<any, any, any, any>) =>
-  early.get(query) === query.state.dataUpdatedAt ? 5_000 : 0
+export const freshFor = (query: Query<any, any, any, any>) => {
+  const at = early.get(query)
+  return at === "asked" || at === query.state.dataUpdatedAt ? 5_000 : 0
+}
 
 /**
  * Asks for a screen's data as soon as its link is pointed at or followed, next to loading its code

@@ -1,6 +1,6 @@
-import { Alert, Button, Heading, Skeleton, StatusBadge, Text } from "@openmers/ui"
+import { Alert, buttonVariants, Heading, Skeleton, StatusBadge, Text } from "@openmers/ui"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import { useNavigate } from "@tanstack/react-router"
+import { Link } from "@tanstack/react-router"
 import { CursorPager } from "../../components/CursorPager"
 import { LinkRow, LinkRows } from "../../components/LinkRows"
 import { rpc } from "../../lib/api"
@@ -16,7 +16,6 @@ export const PAYMENT_METHODS_PAGE_SIZE = 20
 /** Settings → Payments: the methods of the active channel in the order buyers see them. */
 export function PaymentMethodsPage() {
   const pages = useCursorPages(PAYMENT_METHODS_PAGE_SIZE)
-  const navigate = useNavigate()
   const { can } = usePermissions()
   const { data: handlers = [] } = usePaymentHandlers()
   const query = useQuery({
@@ -32,9 +31,9 @@ export function PaymentMethodsPage() {
           {m.payment_methods()}
         </Heading>
         {can("settings:write") ? (
-          <Button size="small" onClick={() => navigate({ to: "/settings/payments/new" })}>
+          <Link to="/settings/payments/new" className={buttonVariants({ size: "small" })}>
             {m.new_payment_method()}
-          </Button>
+          </Link>
         ) : null}
       </div>
       {query.error ? (

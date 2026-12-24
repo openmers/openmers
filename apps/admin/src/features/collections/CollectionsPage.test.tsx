@@ -81,6 +81,6 @@ describe("CollectionsPage", () => {
     await waitFor(() =>
       expect(screen.getByText("You do not have permission for this action.")).toBeInTheDocument(),
     )
-    expect(screen.queryByRole("button", { name: "New collection" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "New collection" })).not.toBeInTheDocument()
   })
 })

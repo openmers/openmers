@@ -28,9 +28,9 @@ export function DataTable<TData extends DataTableRowData>({
   children?: ReactNode
 }) {
   return (
-    <DataTableContext.Provider value={instance as unknown as DataTableInstance}>
+    <DataTableContext value={instance as unknown as DataTableInstance}>
       <div className={cn("relative flex min-h-0 flex-1 flex-col", className)}>{children}</div>
-    </DataTableContext.Provider>
+    </DataTableContext>
   )
 }
 

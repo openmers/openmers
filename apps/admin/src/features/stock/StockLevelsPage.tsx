@@ -1,6 +1,6 @@
 import {
   Alert,
-  Button,
+  buttonVariants,
   Checkbox,
   createDataTableColumnHelper,
   DataTable,
@@ -18,7 +18,7 @@ import {
   useDataTable,
 } from "@openmers/ui"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import { useNavigate } from "@tanstack/react-router"
+import { Link, useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { ListViews } from "../../components/ListViews"
 import { rpc } from "../../lib/api"
@@ -132,9 +132,12 @@ export function StockLevelsPage() {
           }}
         />
         {can("stock:write") ? (
-          <Button size="small" variant="secondary" onClick={() => navigate({ to: "/stock/count" })}>
+          <Link
+            to="/stock/count"
+            className={buttonVariants({ size: "small", variant: "secondary" })}
+          >
             {m.count_stock()}
-          </Button>
+          </Link>
         ) : null}
         <Input
           type="search"

@@ -13,10 +13,11 @@ import {
 } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
-import { useEffect, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { mainTranslation, useShopLanguages } from "../../lib/languages"
+import { useDebouncedValue } from "../../lib/useDebouncedValue"
 import { m } from "../../paraglide/messages.js"
 
 export const RELATED_LIMIT = 12
@@ -51,35 +52,31 @@ export function ProductRelated({ productId, canWrite }: { productId: string; can
   const queryClient = useQueryClient()
   const input = { publicId: productId }
   const query = useQuery(rpc.admin.products.related.get.queryOptions({ input }))
-  const [ids, setIds] = useState<string[]>([])
+  // Null until something is changed here: the list then follows the server, and a refetch keeps the changes.
+  const [edited, setEdited] = useState<string[] | null>(null)
+  const saved = query.data?.relatedProductIds ?? []
+  const ids = edited ?? saved
   const [search, setSearch] = useState("")
-  const [q, setQ] = useState("")
-  useEffect(() => {
-    if (query.data) setIds(query.data.relatedProductIds)
-  }, [query.data])
-  useEffect(() => {
-    const timer = setTimeout(() => setQ(search.trim()), SEARCH_DEBOUNCE_MS)
-    return () => clearTimeout(timer)
-  }, [search])
+  const q = useDebouncedValue(search.trim(), SEARCH_DEBOUNCE_MS)
   const list = useQuery(
     rpc.admin.products.list.queryOptions({ input: { limit: SEARCH_LIMIT, q: q || undefined } }),
   )
-  const selected = useMemo(() => new Set(ids), [ids])
+  const selected = new Set(ids)
   const results = useMemo(
     () => (list.data?.items ?? []).filter((item) => item.publicId !== productId),
     [list.data, productId],
   )
-  const saved = query.data?.relatedProductIds ?? []
   const dirty = ids.length !== saved.length || ids.some((id, index) => id !== saved[index])
   const save = useMutation({
     mutationFn: (relatedProductIds: string[]) =>
       rpc.admin.products.related.set({ publicId: productId, relatedProductIds }),
     onSuccess: (result) => {
-      setIds(result.relatedProductIds)
+      queryClient.setQueryData(
+        rpc.admin.products.related.get.queryOptions({ input }).queryKey,
+        result,
+      )
+      setEdited(null)
       toast.success(m.related_products_saved())
-      void queryClient.invalidateQueries({
-        queryKey: rpc.admin.products.related.get.key({ input }),
-      })
     },
     onError: (error) => toast.error(toApiError(error).message),
   })
@@ -111,7 +108,7 @@ export function ProductRelated({ productId, canWrite }: { productId: string; can
                       type="button"
                       size="small"
                       variant="danger"
-                      onClick={() => setIds((current) => current.filter((entry) => entry !== id))}
+                      onClick={() => setEdited(ids.filter((entry) => entry !== id))}
                     >
                       {m.remove_2()}
                     </Button>
@@ -152,7 +149,7 @@ export function ProductRelated({ productId, canWrite }: { productId: string; can
                           size="small"
                           variant="secondary"
                           disabled={isSelected || ids.length >= RELATED_LIMIT}
-                          onClick={() => setIds((current) => [...current, product.publicId])}
+                          onClick={() => setEdited([...ids, product.publicId])}
                         >
                           {isSelected ? m.added_2() : m.add_2()}
                         </Button>

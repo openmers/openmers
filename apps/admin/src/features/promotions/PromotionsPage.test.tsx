@@ -117,6 +117,6 @@ describe("PromotionsPage", () => {
     renderApp("/promotions?embedded=1")
 
     expect(await screen.findByRole("cell", { name: "Promotion 1" })).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "New promotion" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "New promotion" })).not.toBeInTheDocument()
   })
 })

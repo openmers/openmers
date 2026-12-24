@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { render, screen } from "@testing-library/react"
+import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, expect, it, vi } from "vitest"
+import { createQueryClient } from "../../router"
 import { me, mockApi } from "../../test/http"
 import { OrderHistory } from "./OrderHistory"
 
@@ -63,7 +64,7 @@ it("lists the mails to the customer and sends one again", async () => {
     "admin.orders.resendMessage": () => ({ ok: true }),
   })
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={createQueryClient()}>
       <OrderHistory orderId="ord_1" currency="USD" />
     </QueryClientProvider>,
   )
@@ -72,4 +73,6 @@ it("lists the mails to the customer and sends one again", async () => {
   expect(screen.getByText("Order placed · a***@example.com")).toBeInTheDocument()
   await userEvent.click(await screen.findByRole("button", { name: "Send again" }))
   expect(api.callsTo("admin.orders.resendMessage")).toHaveLength(1)
+  // What was just done is an entry of its own.
+  await waitFor(() => expect(api.callsTo("admin.orders.history")).toHaveLength(2))
 })

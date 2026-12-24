@@ -58,13 +58,13 @@ describe("PostTagsPage", () => {
     await waitFor(() =>
       expect(screen.getByText("You do not have permission for this action.")).toBeInTheDocument(),
     )
-    expect(screen.queryByRole("button", { name: "New tag" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "New tag" })).not.toBeInTheDocument()
   })
 
   it("shows the create button with pages:write", async () => {
     mockApi({ "admin.me": me(["pages:read", "pages:write"]), "admin.postTags.list": list })
     renderApp("/blog/tags?embedded=1")
 
-    expect(await screen.findByRole("button", { name: "New tag" })).toBeInTheDocument()
+    expect(await screen.findByRole("link", { name: "New tag" })).toBeInTheDocument()
   })
 })

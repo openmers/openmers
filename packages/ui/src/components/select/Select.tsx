@@ -11,9 +11,9 @@ export function Select({
   ...rest
 }: ComponentProps<typeof SelectPrimitive.Root> & { size?: SelectSize }) {
   return (
-    <SelectSizeContext.Provider value={size}>
+    <SelectSizeContext value={size}>
       <SelectPrimitive.Root {...rest} />
-    </SelectSizeContext.Provider>
+    </SelectSizeContext>
   )
 }
 

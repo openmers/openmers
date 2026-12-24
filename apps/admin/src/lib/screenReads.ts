@@ -1,8 +1,10 @@
-import type { FetchQueryOptions, QueryKey } from "@tanstack/react-query"
+import type { FetchInfiniteQueryOptions, FetchQueryOptions, QueryKey } from "@tanstack/react-query"
 import { rpc } from "./api"
 
 // biome-ignore lint/suspicious/noExplicitAny: one list holds reads of every type
-export type Read = FetchQueryOptions<any, Error, any, any>
+export type Pages = FetchInfiniteQueryOptions<any, Error, any, any, any>
+// biome-ignore lint/suspicious/noExplicitAny: one list holds reads of every type
+export type Read = FetchQueryOptions<any, Error, any, any> | Pages
 type May = (permission: string) => boolean
 
 const read = <T, K extends QueryKey>(options: FetchQueryOptions<T, Error, T, K>): Read => options
@@ -109,7 +111,13 @@ export const screenReads: Record<string, (may: May) => Read[]> = {
   "/settings/back-in-stock": (may) => [
     read(admin.backInStock.settings.get.queryOptions()),
     ...(may("stock:read")
-      ? [read(admin.backInStock.subscriptions.demand.queryOptions({ input: { limit: 50 } }))]
+      ? [
+          admin.backInStock.subscriptions.demand.infiniteOptions({
+            input: () => ({ limit: 50 }),
+            initialPageParam: undefined,
+            getNextPageParam: () => undefined,
+          }),
+        ]
       : []),
   ],
   "/settings/cart-reminder": () => [read(admin.carts.reminder.get.queryOptions())],

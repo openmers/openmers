@@ -1,6 +1,6 @@
 import { Alert, Button, Container, Heading, Skeleton, Text } from "@openmers/ui"
-import { useIsMutating, useQuery } from "@tanstack/react-query"
-import { useEffect, useState } from "react"
+import { useQuery } from "@tanstack/react-query"
+import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate, formatMoney } from "../../lib/format"
@@ -74,12 +74,9 @@ export function OrderHistory({
   pickup?: boolean
 }) {
   const [all, setAll] = useState(false)
-  const { data, error, refetch } = useQuery(
+  const { data, error } = useQuery(
     rpc.admin.orders.history.queryOptions({ input: { id: orderId } }),
   )
-  // anything done on this screen adds an entry
-  const working = useIsMutating() > 0
-  useEffect(() => (working ? () => void refetch() : undefined), [working, refetch])
   if (error) return <Alert variant="error">{toApiError(error).message}</Alert>
   if (!data) return <Skeleton className="h-24 w-full" />
 

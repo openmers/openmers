@@ -1,7 +1,7 @@
 import {
   Alert,
   Badge,
-  Button,
+  buttonVariants,
   createDataTableColumnHelper,
   DataTable,
   DataTablePagination,
@@ -13,7 +13,7 @@ import {
   useDataTable,
 } from "@openmers/ui"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import { useNavigate } from "@tanstack/react-router"
+import { Link, useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
@@ -113,13 +113,12 @@ export function CollectionsPage() {
           placeholder={m.search_name_or_slug()}
         />
         {can("products:write") ? (
-          <Button
-            size="small"
-            variant="secondary"
-            onClick={() => navigate({ to: "/collections/new" })}
+          <Link
+            to="/collections/new"
+            className={buttonVariants({ size: "small", variant: "secondary" })}
           >
             {m.new_collection()}
-          </Button>
+          </Link>
         ) : null}
       </DataTableToolbar>
       {query.error ? (

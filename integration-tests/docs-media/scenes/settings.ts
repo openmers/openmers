@@ -29,9 +29,9 @@ export const settings: Scene[] = [
   },
   {
     id: "payment",
-    film: async ({ cam, menu, button, id, say }) => {
+    film: async ({ cam, menu, link, id, say }) => {
       await menu("/settings/payments")
-      await cam.click(button("new_payment_method"))
+      await cam.click(link("new_payment_method"))
       await cam.type(id("name"), say("Bank transfer", "Havale / EFT"))
       await cam.type(id("code"), "bank-transfer")
       await cam.still(id("name"))
@@ -39,9 +39,9 @@ export const settings: Scene[] = [
   },
   {
     id: "shipping",
-    film: async ({ cam, menu, button, id, say }) => {
+    film: async ({ cam, menu, link, button, id, say }) => {
       await menu("/settings/shipping")
-      await cam.click(button("new_shipping_method"))
+      await cam.click(link("new_shipping_method"))
       await cam.type(id("name"), say("Express", "Hızlı kargo"))
       await cam.type(id("description"), say("Next business day", "Ertesi iş günü"))
       await cam.type(id("calc-amount"), say("9.90", "149"))

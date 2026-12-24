@@ -1,6 +1,6 @@
 import {
   Alert,
-  Button,
+  buttonVariants,
   DataTable,
   DataTablePagination,
   type DataTableRowSelectionState,
@@ -16,7 +16,7 @@ import {
   useDataTable,
 } from "@openmers/ui"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import { useNavigate } from "@tanstack/react-router"
+import { Link } from "@tanstack/react-router"
 import { useState } from "react"
 import { ListViews } from "../../components/ListViews"
 import { rpc } from "../../lib/api"
@@ -42,7 +42,6 @@ const selectableColumns = [productSelect, ...productColumns]
 
 export function ProductsPage() {
   const pages = useCursorPages(PRODUCTS_PAGE_SIZE)
-  const navigate = useNavigate()
   const rowLink = useRowLink<ProductRow>((row) => ({
     to: "/products/$productId",
     params: { productId: row.publicId },
@@ -158,13 +157,12 @@ export function ProductsPage() {
         {canWrite ? (
           <>
             <ProductImportButton />
-            <Button
-              size="small"
-              variant="secondary"
-              onClick={() => navigate({ to: "/products/new" })}
+            <Link
+              to="/products/new"
+              className={buttonVariants({ size: "small", variant: "secondary" })}
             >
               {m.new_product()}
-            </Button>
+            </Link>
           </>
         ) : null}
       </DataTableToolbar>

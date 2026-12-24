@@ -61,7 +61,7 @@ describe("PagesPage", () => {
     await waitFor(() =>
       expect(screen.getByText("You do not have permission for this action.")).toBeInTheDocument(),
     )
-    expect(screen.queryByRole("button", { name: "New page" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "New page" })).not.toBeInTheDocument()
   })
 
   it("searches titles and filters by status, back to the first page", async () => {

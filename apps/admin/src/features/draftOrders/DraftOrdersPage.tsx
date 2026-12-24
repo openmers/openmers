@@ -1,6 +1,6 @@
 import {
   Alert,
-  Button,
+  buttonVariants,
   createDataTableColumnHelper,
   DataTable,
   DataTablePagination,
@@ -11,7 +11,7 @@ import {
   useDataTable,
 } from "@openmers/ui"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import { useNavigate } from "@tanstack/react-router"
+import { Link, useNavigate } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
@@ -76,13 +76,12 @@ export function DraftOrdersPage() {
           </Text>
         </div>
         {can("orders:write") ? (
-          <Button
-            size="small"
-            variant="secondary"
-            onClick={() => navigate({ to: "/orders/drafts/new" })}
+          <Link
+            to="/orders/drafts/new"
+            className={buttonVariants({ size: "small", variant: "secondary" })}
           >
             {m.new_draft_order()}
-          </Button>
+          </Link>
         ) : null}
       </DataTableToolbar>
       {query.error ? (

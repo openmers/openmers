@@ -75,7 +75,7 @@ describe("PostsPage", () => {
     await waitFor(() =>
       expect(screen.getByText("You do not have permission for this action.")).toBeInTheDocument(),
     )
-    expect(screen.queryByRole("button", { name: "New post" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "New post" })).not.toBeInTheDocument()
   })
 
   it("filters by status and resets paging", async () => {

@@ -1,6 +1,6 @@
-import { Alert, Button, Heading, Skeleton, Text } from "@openmers/ui"
+import { Alert, buttonVariants, Heading, Skeleton, Text } from "@openmers/ui"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import { useNavigate } from "@tanstack/react-router"
+import { Link } from "@tanstack/react-router"
 import { CursorPager } from "../../components/CursorPager"
 import { LinkRow, LinkRows } from "../../components/LinkRows"
 import { rpc } from "../../lib/api"
@@ -17,7 +17,6 @@ export const SHIPPING_METHODS_PAGE_SIZE = 20
 /** Settings → Shipping: the methods of the active channel, and how parcels are packed and sent. */
 export function ShippingMethodsPage() {
   const pages = useCursorPages(SHIPPING_METHODS_PAGE_SIZE)
-  const navigate = useNavigate()
   const { can } = usePermissions()
   const query = useQuery({
     ...rpc.admin.shippingMethods.list.queryOptions({
@@ -39,9 +38,9 @@ export function ShippingMethodsPage() {
           {m.shipping_methods()}
         </Heading>
         {can("settings:write") ? (
-          <Button size="small" onClick={() => navigate({ to: "/settings/shipping/new" })}>
+          <Link to="/settings/shipping/new" className={buttonVariants({ size: "small" })}>
             {m.new_shipping_method()}
-          </Button>
+          </Link>
         ) : null}
       </div>
       {query.error ? (

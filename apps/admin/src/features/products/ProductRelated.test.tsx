@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { render, screen, waitFor } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import type { ComponentProps, ReactNode } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { mockApi } from "../../test/http"
@@ -21,13 +22,14 @@ vi.mock("@tanstack/react-router", () => ({
 
 afterEach(() => vi.unstubAllGlobals())
 
-function renderRelated() {
+function renderRelated(canWrite = false) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(
     <QueryClientProvider client={queryClient}>
-      <ProductRelated productId="prod_1" canWrite={false} />
+      <ProductRelated productId="prod_1" canWrite={canWrite} />
     </QueryClientProvider>,
   )
+  return queryClient
 }
 
 describe("ProductRelated", () => {
@@ -55,5 +57,30 @@ describe("ProductRelated", () => {
     const link = await screen.findByRole("link", { name: "Widget" })
     expect(link).toHaveAttribute("href", "/products/prod_2")
     expect(screen.queryByText("prod_2")).toBeNull()
+  })
+
+  it("keeps a product picked but not saved when the page is read again", async () => {
+    const api = mockApi({
+      "admin.products.related.get": () => ({ relatedProductIds: [] }),
+      "admin.products.related.set": (input: unknown) => input,
+      "admin.products.list": () => ({
+        items: [{ publicId: "prod_2", name: "Widget", slug: "widget" }],
+      }),
+      "admin.products.get": () => ({ publicId: "prod_2", translations: [] }),
+    })
+    const user = userEvent.setup()
+    const queryClient = renderRelated(true)
+    await user.click(await screen.findByRole("button", { name: "Add" }))
+    await queryClient.refetchQueries()
+    expect(screen.getByRole("button", { name: "Remove" })).toBeInTheDocument()
+
+    await user.click(screen.getByRole("button", { name: "Save related products" }))
+    await waitFor(() => expect(api.callsTo("admin.products.related.set")).toHaveLength(1))
+    expect(api.callsTo("admin.products.related.set")[0]?.input).toMatchObject({
+      relatedProductIds: ["prod_2"],
+    })
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Save related products" })).toBeDisabled(),
+    )
   })
 })

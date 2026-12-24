@@ -87,7 +87,7 @@ export function Calendar({
   }
 
   return (
-    <CalendarContext.Provider
+    <CalendarContext
       value={{
         locale,
         month,
@@ -105,7 +105,7 @@ export function Calendar({
         <CalendarHeader />
         <CalendarGrid />
       </fieldset>
-    </CalendarContext.Provider>
+    </CalendarContext>
   )
 }
 

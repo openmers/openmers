@@ -49,6 +49,35 @@ describe("CreateShipmentDialog", () => {
   })
 })
 
+describe("an order that is read again while a dialog is open", () => {
+  const fresh = () => lines.map((line) => ({ ...line }))
+  const common = { onOpenChange: () => undefined, orderId: "ord_1", onCreated: () => undefined }
+
+  it.each([
+    ["shipment", CreateShipmentDialog, "Tracking number"],
+    ["return", StartReturnDialog, "Reason"],
+  ] as const)(
+    "keeps what was typed for the %s, and starts empty next time",
+    async (_, Dialog, field) => {
+      mockApi({})
+      const user = userEvent.setup()
+      const client = new QueryClient()
+      const ui = (open: boolean) => (
+        <QueryClientProvider client={client}>
+          <Dialog {...common} open={open} lines={fresh()} />
+        </QueryClientProvider>
+      )
+      const { rerender } = render(ui(true))
+      await user.type(screen.getByLabelText(field), "ABC")
+      rerender(ui(true))
+      expect(screen.getByLabelText(field)).toHaveValue("ABC")
+      rerender(ui(false))
+      rerender(ui(true))
+      expect(screen.getByLabelText(field)).toHaveValue("")
+    },
+  )
+})
+
 describe("StartReturnDialog", () => {
   it("hides the line alert on open and announces it after its controls change", async () => {
     mockApi({})

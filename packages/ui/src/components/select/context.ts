@@ -1,4 +1,4 @@
-import { createContext, useContext } from "react"
+import { createContext, use } from "react"
 
 export type SelectSize = "base" | "small"
 
@@ -6,5 +6,5 @@ export type SelectSize = "base" | "small"
 export const SelectSizeContext = createContext<SelectSize>("base")
 
 export function useSelectSize(): SelectSize {
-  return useContext(SelectSizeContext)
+  return use(SelectSizeContext)
 }

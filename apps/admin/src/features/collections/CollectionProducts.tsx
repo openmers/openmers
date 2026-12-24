@@ -5,9 +5,10 @@ import {
   useMutation,
   useQueryClient,
 } from "@tanstack/react-query"
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useMemo, useRef, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { useDebouncedValue } from "../../lib/useDebouncedValue"
 import { m } from "../../paraglide/messages.js"
 import { CollectionMemberOrder } from "./CollectionMemberOrder"
 import type { CollectionDetail } from "./collectionsForm"
@@ -27,12 +28,7 @@ export function CollectionProducts({
 }) {
   const queryClient = useQueryClient()
   const [search, setSearch] = useState("")
-  const [q, setQ] = useState("")
-  useEffect(() => {
-    // One request per pause in typing, not per keystroke.
-    const timer = setTimeout(() => setQ(search.trim()), SEARCH_DEBOUNCE_MS)
-    return () => clearTimeout(timer)
-  }, [search])
+  const q = useDebouncedValue(search.trim(), SEARCH_DEBOUNCE_MS)
   const products = useInfiniteQuery({
     ...rpc.admin.products.list.infiniteOptions<string | undefined>({
       input: (cursor) => ({ cursor, limit: PRODUCT_PAGE_SIZE, q: q || undefined }),

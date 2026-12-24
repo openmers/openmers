@@ -1,6 +1,7 @@
 import {
   Alert,
   Button,
+  buttonVariants,
   createDataTableColumnHelper,
   DataTable,
   DataTablePagination,
@@ -17,7 +18,7 @@ import {
   useDataTable,
 } from "@openmers/ui"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import { useNavigate } from "@tanstack/react-router"
+import { Link } from "@tanstack/react-router"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
@@ -71,7 +72,6 @@ const columns = [
 
 export function PromotionsPage() {
   const pages = useCursorPages(PROMOTIONS_PAGE_SIZE)
-  const navigate = useNavigate()
   const rowLink = useRowLink<PromotionListItem>((row) => ({
     to: "/promotions/$promotionId",
     params: { promotionId: row.publicId },
@@ -146,13 +146,12 @@ export function PromotionsPage() {
           </Button>
         ) : null}
         {can("promotions:write") ? (
-          <Button
-            size="small"
-            variant="secondary"
-            onClick={() => navigate({ to: "/promotions/new" })}
+          <Link
+            to="/promotions/new"
+            className={buttonVariants({ size: "small", variant: "secondary" })}
           >
             {m.new_promotion()}
-          </Button>
+          </Link>
         ) : null}
       </DataTableToolbar>
       {query.error ? (

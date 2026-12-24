@@ -77,13 +77,13 @@ describe("PaymentMethodsPage", () => {
     renderApp("/settings/payments?embedded=1")
 
     expect(await screen.findByRole("link", { name: "Method 1" })).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "New payment method" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "New payment method" })).not.toBeInTheDocument()
   })
 
   it("shows the create action with settings:write", async () => {
     mockApi(handlers(["settings:read", "settings:write"]))
     renderApp("/settings/payments?embedded=1")
 
-    expect(await screen.findByRole("button", { name: "New payment method" })).toBeInTheDocument()
+    expect(await screen.findByRole("link", { name: "New payment method" })).toBeInTheDocument()
   })
 })

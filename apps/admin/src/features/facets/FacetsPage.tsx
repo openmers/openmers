@@ -1,7 +1,7 @@
 import {
   Alert,
   Badge,
-  Button,
+  buttonVariants,
   Container,
   createDataTableColumnHelper,
   DataTable,
@@ -13,7 +13,7 @@ import {
   useDataTable,
 } from "@openmers/ui"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import { useNavigate } from "@tanstack/react-router"
+import { Link, useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { SettingsPage } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
@@ -84,13 +84,12 @@ export function FacetsPage() {
               placeholder={m.search_name_or_code()}
             />
             {can("products:write") ? (
-              <Button
-                size="small"
-                variant="secondary"
-                onClick={() => navigate({ to: "/settings/facets/new" })}
+              <Link
+                to="/settings/facets/new"
+                className={buttonVariants({ size: "small", variant: "secondary" })}
               >
                 {m.new_facet()}
-              </Button>
+              </Link>
             ) : null}
           </DataTableToolbar>
           {query.error ? (

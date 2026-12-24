@@ -29,8 +29,9 @@ export default function Page() {
   const [services, setServices] = useState<Service[]>([])
   const [problem, setProblem] = useState<string>()
   const load = useCallback(async () => {
-    setBookings((await shop.run("bookings")) as Booking[])
-    setServices((await shop.run("services")) as Service[])
+    const [booked, offered] = await Promise.all([shop.run("bookings"), shop.run("services")])
+    setBookings(booked as Booking[])
+    setServices(offered as Service[])
   }, [])
   useEffect(() => {
     load().catch((error: Error) => setProblem(error.message))

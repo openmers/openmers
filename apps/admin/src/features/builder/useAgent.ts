@@ -51,7 +51,11 @@ export function useAgent(sessionId?: string) {
         // Aborted or dropped: the persisted transcript stays; the next load resumes.
       }
     })()
-    return () => controller.abort()
+    return () => {
+      controller.abort()
+      // Another session must not show what this one was writing.
+      setLive(EMPTY)
+    }
   }, [sessionId, running, queryClient])
 
   const send = useMutation({

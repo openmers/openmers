@@ -10,55 +10,35 @@ import {
   TableHeaderCell,
   TableRow,
 } from "@openmers/ui"
-import { useQuery } from "@tanstack/react-query"
+import { useInfiniteQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
-import { useEffect, useState } from "react"
 import { EmptyCard, SettingsSection } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
-import { useCursorPages } from "../../lib/useCursorPages"
 import { m } from "../../paraglide/messages.js"
 
 const PAGE_SIZE = 25
 
-type NoPriceItem = {
-  variantPublicId: string
-  sku: string
-  productPublicId: string
-}
-
 /**
- * Active variants without a row in the channel's default price list. `useCursorPages` drives the
- * cursor; "Load more" appends the next page, keeping the previously loaded rows on screen.
+ * Active variants without a row in the channel's default price list; "Load more" adds the next page.
  */
 export function NoPriceVariantsSection({ priceListId }: { priceListId?: string }) {
-  const pages = useCursorPages(PAGE_SIZE)
-  const [items, setItems] = useState<NoPriceItem[]>([])
-  const query = useQuery(
-    rpc.admin.prices.noPrice.queryOptions({
-      input: { cursor: pages.cursor, limit: PAGE_SIZE },
+  const query = useInfiniteQuery(
+    rpc.admin.prices.noPrice.infiniteOptions<string | undefined>({
+      input: (cursor) => ({ cursor, limit: PAGE_SIZE }),
+      initialPageParam: undefined,
+      getNextPageParam: (last) => last.nextCursor ?? undefined,
     }),
   )
-
-  useEffect(() => {
-    if (!query.data) return
-    setItems((current) => {
-      const known = new Set(current.map((item) => item.variantPublicId))
-      const added = query.data.items.filter((item) => !known.has(item.variantPublicId))
-      return added.length > 0 ? [...current, ...added] : current
-    })
-  }, [query.data])
-
-  const nextCursor = query.data?.nextCursor ?? null
-  const loadMore = () => {
-    if (!nextCursor) return
-    pages.pagination(nextCursor).onPaginationChange({ pageIndex: Number.MAX_SAFE_INTEGER })
-  }
+  const items = query.data?.pages.flatMap((page) => page.items) ?? []
 
   return (
     <SettingsSection
       title={m.variants_without_a_price()}
-      hint={m.in_the_default_price_list({ count: items.length, detail: nextCursor ? "+" : "" })}
+      hint={m.in_the_default_price_list({
+        count: items.length,
+        detail: query.hasNextPage ? "+" : "",
+      })}
     >
       {query.error ? (
         <Alert variant="error">{toApiError(query.error).message}</Alert>
@@ -100,13 +80,14 @@ export function NoPriceVariantsSection({ priceListId }: { priceListId?: string }
           </Table>
         </Container>
       )}
-      {nextCursor ? (
+      {query.hasNextPage ? (
         <Button
           type="button"
           size="small"
           variant="secondary"
           className="self-start"
-          onClick={loadMore}
+          isLoading={query.isFetchingNextPage}
+          onClick={() => void query.fetchNextPage()}
         >
           {m.load_more()}
         </Button>

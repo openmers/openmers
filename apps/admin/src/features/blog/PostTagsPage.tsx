@@ -1,6 +1,7 @@
 import {
   Alert,
-  Button,
+  buttonVariants,
+  cn,
   createDataTableColumnHelper,
   DataTable,
   DataTablePagination,
@@ -10,7 +11,7 @@ import {
   useDataTable,
 } from "@openmers/ui"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import { useNavigate } from "@tanstack/react-router"
+import { Link, useNavigate } from "@tanstack/react-router"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
@@ -53,14 +54,12 @@ export function PostTagsPage() {
       <DataTableToolbar className="flex-wrap gap-2">
         <Heading level="h2">{m.blog_tags()}</Heading>
         {can("pages:write") ? (
-          <Button
-            size="small"
-            variant="secondary"
-            className="ms-auto"
-            onClick={() => navigate({ to: "/blog/tags/new" })}
+          <Link
+            to="/blog/tags/new"
+            className={cn(buttonVariants({ size: "small", variant: "secondary" }), "ms-auto")}
           >
             {m.new_tag()}
-          </Button>
+          </Link>
         ) : null}
       </DataTableToolbar>
       {query.error ? (

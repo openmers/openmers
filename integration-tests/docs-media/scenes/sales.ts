@@ -17,10 +17,10 @@ export const sales: Scene[] = [
   },
   {
     id: "draft-order",
-    film: async ({ page, cam, menu, button, id, t, say }) => {
+    film: async ({ page, cam, menu, link, button, id, t, say }) => {
       await menu("/orders")
       await menu("/orders/drafts")
-      await cam.click(button("new_draft_order"))
+      await cam.click(link("new_draft_order"))
       await cam.type(id("draft-email"), say("lena@example.com", "selin@example.com"))
       await cam.type(page.getByPlaceholder(t("search_variant_by_name_or_sku")), say("mug", "kupa"))
       await cam.settle()
@@ -55,9 +55,9 @@ export const sales: Scene[] = [
   },
   {
     id: "promotion",
-    film: async ({ page, cam, menu, button, id, t, say }) => {
+    film: async ({ page, cam, menu, link, button, id, t, say }) => {
       await menu("/promotions")
-      await cam.click(button("new_promotion"))
+      await cam.click(link("new_promotion"))
       await cam.still()
       await cam.click(page.getByRole("link", { name: t("amount_off_order") }).first())
       await cam.type(id("name"), say("Welcome 10%", "Hoş geldin %10"))
@@ -125,9 +125,9 @@ export const sales: Scene[] = [
   },
   {
     id: "page",
-    film: async ({ page, cam, menu, button, id, lang, say }) => {
+    film: async ({ page, cam, menu, link, button, id, lang, say }) => {
       await menu("/pages")
-      await cam.click(button("new_page"))
+      await cam.click(link("new_page"))
       await cam.type(id(`title-${lang}`), say("About us", "Hakkımızda"))
       const text = say("We roast in small batches.", "Kahveyi küçük partilerde kavuruyoruz.")
       await cam.type(page.locator("[contenteditable=true]").first(), text)

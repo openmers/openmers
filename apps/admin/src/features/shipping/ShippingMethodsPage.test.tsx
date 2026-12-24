@@ -74,13 +74,13 @@ describe("ShippingMethodsPage", () => {
     renderApp("/settings/shipping?embedded=1")
 
     expect(await screen.findByRole("link", { name: "Method 1" })).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "New shipping method" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "New shipping method" })).not.toBeInTheDocument()
   })
 
   it("shows the create action with settings:write", async () => {
     mockApi(handlers(["settings:read", "settings:write"]))
     renderApp("/settings/shipping?embedded=1")
 
-    expect(await screen.findByRole("button", { name: "New shipping method" })).toBeInTheDocument()
+    expect(await screen.findByRole("link", { name: "New shipping method" })).toBeInTheDocument()
   })
 })

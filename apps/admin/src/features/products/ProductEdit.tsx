@@ -1,6 +1,6 @@
 import { Alert, Container, Heading, Skeleton, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { type ReactNode, useEffect, useState } from "react"
+import { type ReactNode, useState } from "react"
 import { rpc } from "../../lib/api"
 import { isStaleWrite, toApiError } from "../../lib/apiError"
 import { mainTranslation, useShopLanguages } from "../../lib/languages"
@@ -55,6 +55,9 @@ export function ProductEdit({ id }: { id: string }) {
   )
 }
 
+const formFields = (item: ProductDetail) =>
+  JSON.stringify([toValues(item), item.facetValues, item.personalization, item.customFields])
+
 /** Edits against `base` (its `version` is sent); a 409 loads the server copy for comparison. */
 function EditForm({ product, children }: { product: ProductDetail; children?: ReactNode }) {
   const queryClient = useQueryClient()
@@ -73,11 +76,7 @@ function EditForm({ product, children }: { product: ProductDetail; children?: Re
   const [conflict, setConflict] = useState<ProductDetail | null>(null)
 
   // An options change on this page raises the version without touching this form's fields.
-  useEffect(() => {
-    const fields = (item: ProductDetail) =>
-      JSON.stringify([toValues(item), item.facetValues, item.personalization, item.customFields])
-    if (product.version > base.version && fields(product) === fields(base)) setBase(product)
-  }, [product, base])
+  if (product.version > base.version && formFields(product) === formFields(base)) setBase(product)
 
   const save = useMutation({
     mutationFn: (input: UpdateInput) => rpc.admin.products.update(input),

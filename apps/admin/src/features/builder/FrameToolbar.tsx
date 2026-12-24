@@ -1,6 +1,6 @@
 import { Button, buttonVariants, Input } from "@openmers/ui"
 import { ArrowLeft, ExternalLink, RotateCw } from "@openmers/ui/icons"
-import { type FormEvent, type ReactNode, useEffect, useState } from "react"
+import { type FormEvent, type ReactNode, useState } from "react"
 import { m } from "../../paraglide/messages.js"
 
 type Props = {
@@ -19,7 +19,11 @@ type Props = {
 /** Route bar above a workspace iframe: back, reload, address field, open in new tab. */
 export function FrameToolbar({ label, path, onGo, onReload, onBack, openHref, children }: Props) {
   const [draft, setDraft] = useState(path)
-  useEffect(() => setDraft(path), [path])
+  const [shown, setShown] = useState(path)
+  if (shown !== path) {
+    setShown(path)
+    setDraft(path)
+  }
 
   function submit(event: FormEvent) {
     event.preventDefault()

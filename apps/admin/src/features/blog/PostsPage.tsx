@@ -1,6 +1,6 @@
 import {
   Alert,
-  Button,
+  buttonVariants,
   createDataTableColumnHelper,
   DataTable,
   DataTablePagination,
@@ -18,7 +18,7 @@ import {
   useDataTable,
 } from "@openmers/ui"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import { useNavigate } from "@tanstack/react-router"
+import { Link, useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { ScheduledBadge } from "../../components/ScheduledBadge"
 import { rpc } from "../../lib/api"
@@ -121,9 +121,9 @@ export function PostsPage() {
           </SelectContent>
         </Select>
         {can("pages:write") ? (
-          <Button size="small" variant="secondary" onClick={() => navigate({ to: "/blog/new" })}>
+          <Link to="/blog/new" className={buttonVariants({ size: "small", variant: "secondary" })}>
             {m.new_post()}
-          </Button>
+          </Link>
         ) : null}
       </DataTableToolbar>
       {query.error ? (

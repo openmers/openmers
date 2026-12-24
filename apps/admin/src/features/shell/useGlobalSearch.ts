@@ -1,23 +1,15 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import { useEffect, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { useDebouncedValue } from "../../lib/useDebouncedValue"
 import { mapSearchResults } from "./globalSearchResults"
 
 const RESULT_LIMIT = 5
 
-function useDebouncedValue(value: string, delay: number) {
-  const [debounced, setDebounced] = useState(value)
-  useEffect(() => {
-    const timer = setTimeout(() => setDebounced(value), delay)
-    return () => clearTimeout(timer)
-  }, [value, delay])
-  return debounced
-}
-
 /** Global search state: permissions, debounced lists per resource and the merged result rows. */
-export function useGlobalSearch(open: boolean) {
+export function useGlobalSearch() {
   const { can } = usePermissions()
   const [query, setQuery] = useState("")
   const trimmed = query.trim()
@@ -27,7 +19,7 @@ export function useGlobalSearch(open: boolean) {
   const canCustomers = can("customers:read")
   const canCollections = can("products:read")
   const canPages = can("pages:read")
-  const enabled = open && debounced.length > 0
+  const enabled = debounced.length > 0
   const input = { q: debounced, limit: RESULT_LIMIT }
   const queryOptions = { enabled, placeholderData: keepPreviousData }
 

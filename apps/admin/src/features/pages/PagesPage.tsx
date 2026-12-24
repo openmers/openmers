@@ -1,6 +1,6 @@
 import {
   Alert,
-  Button,
+  buttonVariants,
   createDataTableColumnHelper,
   DataTable,
   DataTablePagination,
@@ -18,7 +18,7 @@ import {
   useDataTable,
 } from "@openmers/ui"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import { Link, useNavigate } from "@tanstack/react-router"
+import { Link } from "@tanstack/react-router"
 import { useState } from "react"
 import { ScheduledBadge } from "../../components/ScheduledBadge"
 import { rpc } from "../../lib/api"
@@ -75,7 +75,6 @@ const columns = [
 /** Content pages of the active channel, newest first. */
 export function PagesPage() {
   const pages = useCursorPages(PAGES_PAGE_SIZE)
-  const navigate = useNavigate()
   const rowLink = useRowLink<PageListItem>((row) => ({
     to: "/pages/$pageId",
     params: { pageId: row.publicId },
@@ -135,9 +134,12 @@ export function PagesPage() {
             </SelectContent>
           </Select>
           {can("pages:write") ? (
-            <Button size="small" variant="secondary" onClick={() => navigate({ to: "/pages/new" })}>
+            <Link
+              to="/pages/new"
+              className={buttonVariants({ size: "small", variant: "secondary" })}
+            >
               {m.new_page()}
-            </Button>
+            </Link>
           ) : null}
         </DataTableToolbar>
         {query.error ? (

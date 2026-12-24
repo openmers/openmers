@@ -1,7 +1,7 @@
 import { Drawer, DrawerContent, DrawerTitle, DrawerTrigger, IconButton } from "@openmers/ui"
 import { Menu } from "@openmers/ui/icons"
 import { useLocation } from "@tanstack/react-router"
-import { useEffect, useRef, useState } from "react"
+import { useState } from "react"
 import { m } from "../../paraglide/messages.js"
 import { SettingsNav, Sidebar, useInSettings } from "./Sidebar"
 
@@ -12,14 +12,13 @@ export function MobileNav({ onSearch }: { onSearch: () => void }) {
   const [open, setOpen] = useState(false)
   const pathname = useLocation({ select: (location) => location.pathname })
   const inSettings = useInSettings()
-  const last = useRef(pathname)
+  const [last, setLast] = useState(pathname)
 
   // Moving between the main menu and Settings swaps the list, so the drawer stays open for it.
-  useEffect(() => {
-    const before = last.current
-    last.current = pathname
-    if (before !== pathname && isSettingsPath(before) === isSettingsPath(pathname)) setOpen(false)
-  }, [pathname])
+  if (last !== pathname) {
+    setLast(pathname)
+    if (isSettingsPath(last) === isSettingsPath(pathname)) setOpen(false)
+  }
 
   return (
     <Drawer open={open} onOpenChange={setOpen}>

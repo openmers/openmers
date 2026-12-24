@@ -26,8 +26,9 @@ export default function Page() {
   const [problem, setProblem] = useState<string>()
   useEffect(() => {
     const load = async () => {
-      setRules((await shop.run("settings")) as Rules)
-      setCards((await shop.run("cards")) as Card[])
+      const [settings, found] = await Promise.all([shop.run("settings"), shop.run("cards")])
+      setRules(settings as Rules)
+      setCards(found as Card[])
     }
     load().catch((error: Error) => setProblem(error.message))
   }, [])
