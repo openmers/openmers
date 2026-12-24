@@ -42,6 +42,10 @@ const railDim = "text-nav-muted hover:text-fg-on-color"
 const railTip =
   "txt-compact-small-plus rounded-xl border border-nav-active bg-nav px-3 py-2 text-fg-on-color"
 
+const mainPaths = navItems
+  .flatMap((item) => [item, ...(item.children ?? [])])
+  .map((item) => item.to)
+
 type NavProps = { className?: string }
 
 /** Dark main sidebar; collapses to an icon rail while a Settings screen is open. */
@@ -54,6 +58,10 @@ export function Sidebar({ className, onSearch }: NavProps & { onSearch: () => vo
   const isActive = (to: string) => !!matchRoute({ to, fuzzy: true })
   const isOpen = (item: NavItem) =>
     isActive(item.to) || (item.children?.some((child) => isActive(child.to)) ?? false)
+  // Only the closest entry lights up: "/stock" stays plain while "/stock/transfers" is open.
+  const activeOptions = (to: string) => ({
+    exact: mainPaths.some((path) => path.startsWith(`${to}/`) && isActive(path)),
+  })
   const firstSetting = shown.find(isSettings)
   const label = cn(collapsed && "sr-only")
   return (
@@ -108,7 +116,7 @@ export function Sidebar({ className, onSearch }: NavProps & { onSearch: () => vo
             >
               <Link
                 to={item.to}
-                activeOptions={{ exact: item.to === "/" }}
+                activeOptions={activeOptions(item.to)}
                 className={cn(railLink, collapsed && railDim)}
               >
                 {item.icon ? <item.icon /> : null}
@@ -120,6 +128,7 @@ export function Sidebar({ className, onSearch }: NavProps & { onSearch: () => vo
                   <Link
                     key={child.to}
                     to={child.to}
+                    activeOptions={activeOptions(child.to)}
                     className={cn(railLink, "pl-7", collapsed && "hidden")}
                   >
                     <span>{child.label}</span>
