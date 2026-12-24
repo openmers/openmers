@@ -17,6 +17,7 @@ export * from "./returns"
 export { cancelFulfillment } from "./state/cancelFulfillment"
 export { markDelivered } from "./state/markDelivered"
 export { markShipped } from "./state/markShipped"
+export { deliverOrder, shipOrder } from "./state/shipOrder"
 export {
   canFulfillmentTransition,
   FULFILLMENT_TRANSITIONS,

@@ -2,10 +2,12 @@ import { contract } from "@openmers/contract"
 import {
   cancelFulfillment,
   createFulfillment,
+  deliverOrder as deliverOrderCore,
   type FulfillmentView,
   listFulfillments,
   markDelivered as markDeliveredCore,
   markShipped as markShippedCore,
+  shipOrder as shipOrderCore,
 } from "@openmers/core"
 import { Hono } from "hono"
 import { fromContract } from "../../rpc/adminRoute"
@@ -19,6 +21,8 @@ const create = fromContract(contract.admin.fulfillments.create)
 const markShipped = fromContract(contract.admin.fulfillments.markShipped)
 const markDelivered = fromContract(contract.admin.fulfillments.markDelivered)
 const cancel = fromContract(contract.admin.fulfillments.cancel)
+const shipOrder = fromContract(contract.admin.fulfillments.shipOrder)
+const deliverOrder = fromContract(contract.admin.fulfillments.deliverOrder)
 
 function view({ publicId, ...rest }: FulfillmentView) {
   return {
@@ -81,4 +85,18 @@ export const fulfillmentsRoutes = new Hono<RpcEnv>()
     const { ctx } = await adminCtx(context)
     await cancelFulfillment(ctx, { fulfillmentPublicId: input.id })
     return c.json({ ok: true as const }, 200)
+  })
+  .post("/shipOrder", shipOrder.guard, shipOrder.input, async (c) => {
+    const context = c.var.rpc
+    const { orderId, ...parcel } = c.req.valid("json")
+    const { ctx } = await adminCtx(context)
+    const scope = await adminScope(context, "orders")
+    return c.json(await shipOrderCore(ctx, { orderPublicId: orderId, ...parcel, scope }), 200)
+  })
+  .post("/deliverOrder", deliverOrder.guard, deliverOrder.input, async (c) => {
+    const context = c.var.rpc
+    const { ctx } = await adminCtx(context)
+    const scope = await adminScope(context, "orders")
+    const { orderId } = c.req.valid("json")
+    return c.json(await deliverOrderCore(ctx, { orderPublicId: orderId, scope }), 200)
   })

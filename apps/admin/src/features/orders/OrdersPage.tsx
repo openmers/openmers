@@ -1,6 +1,5 @@
 import {
   Alert,
-  Button,
   DataTable,
   DataTablePagination,
   type DataTableRowSelectionState,
@@ -14,32 +13,28 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  toast,
   useDataTable,
 } from "@openmers/ui"
-import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query"
+import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link, useSearch } from "@tanstack/react-router"
 import { useState } from "react"
 import { ListViews } from "../../components/ListViews"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
-import { printHtml } from "../../lib/printHtml"
 import { meQuery } from "../../lib/session"
 import { statusLabel } from "../../lib/statusLabel"
 import { useCursorPages } from "../../lib/useCursorPages"
 import { useListColumns } from "../../lib/useListColumns"
 import { useRowLink } from "../../lib/useRowLink"
 import { MethodMismatchesCard } from "./MethodMismatches"
-import { type OrderBulkTagAction, OrderBulkTagDialog } from "./OrderBulkTagDialog"
+import { OrderBulkActions } from "./OrderBulkActions"
 import { OrderCreateDialog } from "./OrderCreateDialog"
 import { type DayRange, OrderDateRange, rangeInput, storedDay } from "./OrderDateRange"
 import { orderColumns } from "./orderColumns"
 import { PendingTransfersCard } from "./PendingTransfersCard"
 
 const PAGE_SIZE = 20
-const MAX_BATCH = 50
-const MAX_TAG_BATCH = 100
 const ALL = "all"
 type OrderFilter = (typeof STATES)[number]
 const STATES = ["to_ship", "on_hold", "overdue", "placed", "completed", "cancelled"] as const
@@ -52,14 +47,12 @@ export function OrdersPage() {
   const pages = useCursorPages(PAGE_SIZE)
   const listColumns = useListColumns("orders")
   const [selection, setSelection] = useState<DataTableRowSelectionState>({})
-  const selectedIds = Object.keys(selection)
   const refilter = () => {
     setSelection({})
     pages.reset()
   }
   const [q, setQ] = useState("")
   const [tag, setTag] = useState("")
-  const [bulkAction, setBulkAction] = useState<OrderBulkTagAction | null>(null)
   const { status, customer } = useSearch({ from: "/_app/orders/" })
   const [state, setState] = useState<OrderFilter | undefined>(status)
   const [range, setRange] = useState<DayRange>({})
@@ -86,11 +79,6 @@ export function OrdersPage() {
     }),
     placeholderData: keepPreviousData,
   })
-  const printSlips = useMutation({
-    mutationFn: (orderIds: string[]) => rpc.admin.documents.batch({ orderIds }),
-    onSuccess: (document) => printHtml(document.html),
-    onError: (error) => toast.error(toApiError(error).message),
-  })
   const instance = useDataTable({
     data: query.data?.items ?? [],
     columns: orderColumns,
@@ -113,9 +101,7 @@ export function OrdersPage() {
     columnVisibility: listColumns.columnVisibility,
     ...rowLink,
   })
-  const canPrint = selectedIds.length > 0 && selectedIds.length <= MAX_BATCH
   const canWrite = can("orders:write")
-  const canTag = canWrite && selectedIds.length > 0 && selectedIds.length <= MAX_TAG_BATCH
 
   return (
     <div className="flex flex-col gap-6">
@@ -192,36 +178,11 @@ export function OrdersPage() {
               refilter()
             }}
           />
-          <Button
-            type="button"
-            size="small"
-            disabled={!canPrint || printSlips.isPending}
-            onClick={() => printSlips.mutate(selectedIds)}
-          >
-            Print packing slips{selectedIds.length > 0 ? ` (${selectedIds.length})` : ""}
-          </Button>
-          {canWrite ? (
-            <>
-              <Button
-                type="button"
-                size="small"
-                variant="secondary"
-                disabled={!canTag}
-                onClick={() => setBulkAction("add")}
-              >
-                Add tag{selectedIds.length > 0 ? ` (${selectedIds.length})` : ""}
-              </Button>
-              <Button
-                type="button"
-                size="small"
-                variant="secondary"
-                disabled={!canTag}
-                onClick={() => setBulkAction("remove")}
-              >
-                Remove tag
-              </Button>
-            </>
-          ) : null}
+          <OrderBulkActions
+            orders={(query.data?.items ?? []).filter((order) => selection[order.id])}
+            canWrite={canWrite}
+            onDone={() => setSelection({})}
+          />
           {canWrite ? <OrderCreateDialog /> : null}
         </DataTableToolbar>
         {query.error ? (
@@ -235,12 +196,6 @@ export function OrdersPage() {
         )}
         <DataTablePagination />
       </DataTable>
-      <OrderBulkTagDialog
-        action={bulkAction}
-        orderIds={selectedIds}
-        onClose={() => setBulkAction(null)}
-        onDone={() => setSelection({})}
-      />
     </div>
   )
 }

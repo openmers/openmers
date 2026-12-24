@@ -159,6 +159,8 @@ export const commerceRpc = {
       fulfillments.markDelivered,
     ),
     cancel: procedure(["admin", "fulfillments", "cancel"], fulfillments.cancel),
+    shipOrder: procedure(["admin", "fulfillments", "shipOrder"], fulfillments.shipOrder),
+    deliverOrder: procedure(["admin", "fulfillments", "deliverOrder"], fulfillments.deliverOrder),
   },
   documents: {
     key: () => [["admin", "documents"]],

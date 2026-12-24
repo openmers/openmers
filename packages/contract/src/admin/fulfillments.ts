@@ -73,6 +73,29 @@ export const adminFulfillmentsMarkDelivered = adminProcedure("orders:write")
   .input(z.object({ id }))
   .output(z.object({ ok }))
 
+const count = z.number().int().nonnegative()
+
+export const adminFulfillmentsShipOrder = adminProcedure("orders:write")
+  .meta(
+    agentTool({
+      risk: "write",
+      summary:
+        "Send everything left of one order: creates the shipment when needed and marks it shipped, which mails the customer. Call once per order.",
+    }),
+  )
+  .input(z.object({ orderId: id, carrier: optionalText, trackingNumber: optionalText }))
+  .output(z.object({ shipped: count }))
+
+export const adminFulfillmentsDeliverOrder = adminProcedure("orders:write")
+  .meta(
+    agentTool({
+      risk: "write",
+      summary: "Mark every shipment of one order that is on its way as delivered.",
+    }),
+  )
+  .input(z.object({ orderId: id }))
+  .output(z.object({ delivered: count }))
+
 /** Pending → cancelled restores the committed stock; later states cannot be cancelled. */
 export const adminFulfillmentsCancel = adminProcedure("orders:write")
   .meta(agentTool({ risk: "write", summary: "Cancel a pending shipment and restore stock." }))
@@ -85,4 +108,6 @@ export const adminFulfillments = {
   markShipped: adminFulfillmentsMarkShipped,
   markDelivered: adminFulfillmentsMarkDelivered,
   cancel: adminFulfillmentsCancel,
+  shipOrder: adminFulfillmentsShipOrder,
+  deliverOrder: adminFulfillmentsDeliverOrder,
 }

@@ -122,6 +122,38 @@ describe("admin fulfillments", () => {
     expect(onHand(h)).toBe(restored)
   })
 
+  it("sends a whole order in one call, then delivers it", async () => {
+    const h = await commerceHarness(closers)
+    const { orderId, lineId } = paidOrder(h, 3)
+    const a = await admin(h)
+    // one parcel is already packed under its own number
+    const lines = [{ orderLineId: lineId, quantity: 1 }]
+    const packed = { orderId, lines, trackingNumber: "OLD" }
+    expect((await a.call("admin/fulfillments/create", packed)).status).toBe(200)
+
+    const parcel = { orderId, carrier: "UPS", trackingNumber: "NEW" }
+    h.run("UPDATE orders SET held_at = ?, hold_reason = 'x' WHERE public_id = ?", NOW, orderId)
+    expect((await a.call("admin/fulfillments/shipOrder", parcel)).status).toBe(409)
+    h.run("UPDATE orders SET held_at = NULL, hold_reason = NULL WHERE public_id = ?", orderId)
+
+    const before = onHand(h)
+    expect((await a.call("admin/fulfillments/deliverOrder", { orderId })).status).toBe(409)
+    expect((await a.call("admin/fulfillments/shipOrder", parcel)).json).toEqual({ shipped: 2 })
+    expect(onHand(h)).toBe(before - 2)
+    const { items } = (await a.call("admin/fulfillments/list", { orderId })).json
+    expect(items).toMatchObject([
+      { state: "shipped", trackingNumber: "OLD" },
+      { state: "shipped", trackingNumber: "NEW", carrier: "UPS" },
+    ])
+    expect((await a.call("admin/fulfillments/shipOrder", parcel)).status).toBe(409)
+    expect((await a.call("admin/fulfillments/deliverOrder", { orderId })).json).toEqual({
+      delivered: 2,
+    })
+    expect((await a.call("admin/orders/get", { id: orderId })).json.order.fulfillmentStatus).toBe(
+      "delivered",
+    )
+  })
+
   it("rejects a second shipped call and reads another channel as 404", async () => {
     const h = await commerceHarness(closers)
     const { orderId, lineId } = paidOrder(h, 1)
