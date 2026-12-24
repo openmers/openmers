@@ -1,11 +1,11 @@
 import type { CheckoutFields } from "@openmers/contract"
+import { m } from "../paraglide/messages.js"
 import {
   ADDRESS_FORM_FIELDS,
   type AddressFormField,
   type AddressFormModel,
 } from "./accountAddresses"
 import type { CheckoutAddressModel } from "./checkoutView"
-import { t } from "./i18n"
 
 // Field-level error wiring shared by the storefront address forms. Element ids derive from the
 // field name so an input and its error text stay in sync without per-field markup knowledge.
@@ -66,7 +66,7 @@ function fieldMessage(name: string, raw: string | undefined, required: boolean):
   const rule = RULES[baseName(name) as keyof typeof RULES]
   if (!rule) return null
   if (rule.pattern && !rule.pattern.test(value)) return rule.patternMessage ?? "Invalid value."
-  return value.length > rule.max ? t("Use at most {count} characters.", { count: rule.max }) : null
+  return value.length > rule.max ? m.use_at_most_characters({ count: rule.max }) : null
 }
 
 /** The API checks the number itself; when nothing else is wrong, that is what it refused. */

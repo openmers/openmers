@@ -1,7 +1,7 @@
+import { m } from "../paraglide/messages.js"
 import { accountOrderDocumentPath, accountOrderPath, accountOrdersPath } from "./accountRoutes"
 import type { ShopClient } from "./api"
 import { toAddressModel } from "./checkoutView"
-import { t } from "./i18n"
 import { type OrderTotalsModel, orderTotals } from "./orderTotals"
 import { type PersonalizationLine, personalizationLines } from "./personalizationValues"
 import { formatPrice } from "./present"
@@ -153,7 +153,7 @@ export type OrderDetailModel = {
 
 /** "Net N days" for a payment-terms value; null when the company has no terms. */
 export function paymentTermsText(days: number | null): string | null {
-  return days == null ? null : t("Net {days} days", { days })
+  return days == null ? null : m.net_days({ days })
 }
 
 export function toOrderDetailModel(
@@ -173,10 +173,10 @@ export function toOrderDetailModel(
     documentPath: accountOrderDocumentPath(lang, defaultLang, order.id),
     paymentTermsText:
       order.paymentDueAt != null && order.paymentStatus === "awaiting"
-        ? t("To be paid by {date}", { date: formatOrderDate(order.paymentDueAt, lang) })
+        ? m.to_be_paid_by({ date: formatOrderDate(order.paymentDueAt, lang) })
         : terms == null
           ? null
-          : t("Payment terms: {terms}", { terms }),
+          : m.payment_terms_2({ terms }),
     paymentMethod: order.paymentMethod,
     pickup: order.pickup ?? null,
     deliveryLines: order.shippingAddress

@@ -1,8 +1,10 @@
 ---
+import { m } from "../../paraglide/messages.js"
 import "./theme.css"
 import { accountPath } from "../../lib/accountRoutes"
 import { adminOrigin } from "../../lib/adminOrigin"
 import { getChannelInfo } from "../../lib/api"
+import { directionOf } from "../../lib/i18n"
 import { marketCookie, marketSwitchHref, pageMarket } from "../../lib/market"
 import { type Alternate, buildPath } from "../../lib/routes"
 import { searchPath } from "../../lib/searchPage"
@@ -82,7 +84,7 @@ const others = languages
   }))
 ---
 
-<html lang={lang} style={themeVarsStyle}>
+<html lang={lang} dir={directionOf(lang)} style={themeVarsStyle}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -112,17 +114,17 @@ const others = languages
   <body class="min-h-screen bg-background font-sans text-foreground antialiased">
     <a
       href="#main"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:text-sm focus:shadow"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:text-sm focus:shadow"
     >
-      {t("Skip to content")}
+      {m.skip_to_content()}
     </a>
     <header class="border-b border-border">
       <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-4">
         <a href={buildPath({ lang }, defaultLang)} class="txt-compact-large-plus">
           {logo ? (
-            <img src={logo} alt={siteName ?? t("Store")} class="h-10 w-auto max-w-48 object-contain" />
+            <img src={logo} alt={siteName ?? m.store()} class="h-10 w-auto max-w-48 object-contain" />
           ) : (
-            siteName ?? t("Store")
+            siteName ?? m.store()
           )}
         </a>
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -135,8 +137,8 @@ const others = languages
             <input
               type="search"
               name="q"
-              placeholder={t("Search")}
-              aria-label={t("Search products")}
+              placeholder={m.search()}
+              aria-label={m.search_products()}
               class="w-36 rounded-md border border-input bg-background px-2 py-1 text-sm"
             />
           </form>
@@ -144,25 +146,25 @@ const others = languages
             href={searchPath(lang, defaultLang)}
             class="txt-compact-small uppercase text-muted-foreground hover:text-foreground sm:hidden"
           >
-            {t("Search")}
+            {m.search()}
           </a>
           <a
             href={buildPath({ lang, section: "cart" }, defaultLang)}
             class="txt-compact-small uppercase text-muted-foreground hover:text-foreground"
           >
-            {t("Cart")}
+            {m.cart()}
           </a>
           <a
             href={accountPath(lang, defaultLang)}
             class="txt-compact-small uppercase text-muted-foreground hover:text-foreground"
           >
-            {t("Account")}
+            {m.account()}
           </a>
           {markets.length > 1 && (
-            <nav aria-label={t("Market")} class="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <nav aria-label={m.market()} class="flex flex-wrap items-center gap-x-3 gap-y-2">
               {markets.map((market) => (
                 <a
-                  href={marketSwitchHref(Astro.url.pathname, alternates, market)}
+                  href={marketSwitchHref(Astro.originPathname, alternates, market)}
                   aria-current={market.id === activeMarketId ? "true" : undefined}
                   lang={market.lang}
                   class="txt-compact-small uppercase text-muted-foreground hover:text-foreground aria-[current=true]:text-foreground aria-[current=true]:underline"
@@ -173,7 +175,7 @@ const others = languages
             </nav>
           )}
           {others.length > 0 && (
-            <nav aria-label={t("Language")} class="flex items-center gap-3">
+            <nav aria-label={m.language()} class="flex items-center gap-3">
               {others.map((alternate) => (
                 <a
                   href={alternate.path}
@@ -189,7 +191,7 @@ const others = languages
       </div>
       {menus.main.length > 0 && (
         <div class="mx-auto max-w-6xl px-4 pb-4">
-          <MenuNav items={menus.main} label={t("Main")} />
+          <MenuNav items={menus.main} label={m.main()} />
         </div>
       )}
     </header>
@@ -199,9 +201,9 @@ const others = languages
     {(menus.footer.length > 0 || legalLinks.length > 0 || address || contactEmail) && (
       <footer class="border-t border-border">
         <div class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8">
-          {menus.footer.length > 0 && <MenuNav items={menus.footer} label={t("Footer")} />}
+          {menus.footer.length > 0 && <MenuNav items={menus.footer} label={m.footer()} />}
           {legalLinks.length > 0 && (
-            <nav aria-label={t("Legal")} class="flex flex-wrap gap-4">
+            <nav aria-label={m.legal()} class="flex flex-wrap gap-4">
               {legalLinks.map((link) => (
                 <a
                   href={link.href}

@@ -1,3 +1,4 @@
+import { m } from "../paraglide/messages.js"
 import type { ShopClient } from "./api"
 import { type CardModel, toCard } from "./present"
 
@@ -10,8 +11,7 @@ export type CardRating = { count: number; average: number }
 
 /** Accessible label for the stars, e.g. "4.5 out of 5, 12 reviews". */
 export function ratingLabel(rating: CardRating): string {
-  const reviews = rating.count === 1 ? "review" : "reviews"
-  return `${rating.average} out of 5, ${rating.count} ${reviews}`
+  return m.rating_of_5(rating)
 }
 
 /** One listing page's cards, each carrying its batched rating summary. */

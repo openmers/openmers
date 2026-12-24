@@ -2,6 +2,7 @@
 import type { PageModel } from "../../../lib/presentContent"
 import { type Alternate, buildPath } from "../../../lib/routes"
 import { breadcrumbJsonLd, jsonLdScript } from "../../../lib/structuredData"
+import { m } from "../../../paraglide/messages.js"
 import CustomFields from "../components/CustomFields.astro"
 import RichText from "../components/RichText.astro"
 import Layout from "../Layout.astro"
@@ -28,10 +29,9 @@ const {
   title,
   description,
 } = Astro.props
-const { t } = Astro.locals
 const breadcrumbLd = jsonLdScript(
   breadcrumbJsonLd([
-    { name: t("Home"), url: `${origin}${buildPath({ lang }, defaultLang)}` },
+    { name: m.home(), url: `${origin}${buildPath({ lang }, defaultLang)}` },
     { name: page.title, url: `${origin}${canonicalPath}` },
   ]),
 )

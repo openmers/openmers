@@ -1,5 +1,6 @@
 ---
 import type { QuickOrderProps } from "../../../lib/quickOrderPage"
+import { m } from "../../../paraglide/messages.js"
 import Layout from "../Layout.astro"
 
 type Props = QuickOrderProps
@@ -22,7 +23,7 @@ const buttonClass =
 
   <form method="post" action={canonicalPath} class="mb-8 max-w-2xl rounded-lg border border-border p-4">
     <label class="mb-2 block text-sm font-medium" for="quick-order-csv">
-      {t("One product per line: SKU,quantity")}
+      {m.one_product_per_line_sku_quantity()}
     </label>
     <textarea
       id="quick-order-csv"
@@ -33,14 +34,14 @@ const buttonClass =
       placeholder={"SKU-1,2\nSKU-2,10"}
       class="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-sm"
     >{csv}</textarea>
-    <p class="mt-2 text-xs text-muted-foreground">{t("Up to 500 lines.")}</p>
-    <button type="submit" class={`mt-4 ${buttonClass}`}>{t("Add to cart")}</button>
+    <p class="mt-2 text-xs text-muted-foreground">{m.up_to_500_lines()}</p>
+    <button type="submit" class={`mt-4 ${buttonClass}`}>{m.add_to_cart()}</button>
   </form>
 
   {
     outcome?.failed && (
       <p role="alert" class="mb-6 text-sm text-destructive">
-        {t("The lines could not be added. Please try again in a moment.")}
+        {m.the_lines_could_not_be_added_please_try()}
       </p>
     )
   }
@@ -49,24 +50,24 @@ const buttonClass =
     outcome && !outcome.failed && (
       <section aria-labelledby="quick-order-results" class="max-w-2xl">
         <h2 id="quick-order-results" class="txt-compact-large-plus mb-3">
-          {t("{added} of {total} lines added", { added, total: outcome.results.length })}
+          {m.of_lines_added({ added, total: outcome.results.length })}
         </h2>
         {outcome.errors.length > 0 && (
           <ul role="alert" class="mb-4 text-sm text-destructive">
             {outcome.errors.map((e) => (
               <li>
-                {t("Line {number}:", { number: e.line })} {t(e.message)}
+                {m.line({ number: e.line })} {t(e.message)}
               </li>
             ))}
           </ul>
         )}
         {outcome.results.length > 0 && (
-          <table class="w-full text-left text-sm">
+          <table class="w-full text-start text-sm">
             <thead>
               <tr class="border-b border-border">
                 <th scope="col" class="py-2 font-medium">SKU</th>
-                <th scope="col" class="py-2 font-medium">{t("Quantity")}</th>
-                <th scope="col" class="py-2 font-medium">{t("Result")}</th>
+                <th scope="col" class="py-2 font-medium">{m.quantity()}</th>
+                <th scope="col" class="py-2 font-medium">{m.result()}</th>
               </tr>
             </thead>
             <tbody>
@@ -84,7 +85,7 @@ const buttonClass =
         )}
         {added > 0 && (
           <a href={cartPath} class={`mt-6 inline-block ${buttonClass}`}>
-            {t("Go to cart")}
+            {m.go_to_cart()}
           </a>
         )}
       </section>

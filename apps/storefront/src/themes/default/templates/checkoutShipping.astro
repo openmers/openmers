@@ -1,28 +1,28 @@
 ---
 import type { CheckoutStep } from "../../../lib/checkoutStep"
 import type { CheckoutShippingModel } from "../../../lib/checkoutView"
+import { m } from "../../../paraglide/messages.js"
 import CheckoutSaved from "./checkoutSaved.astro"
 
 type Props = { checkoutPath: string; options: CheckoutShippingModel[]; step: CheckoutStep | null }
 const { checkoutPath, options, step } = Astro.props
-const { t } = Astro.locals
 const chosen = options.find((option) => option.selected)
 ---
 
 {step === "payment" && chosen ? (
   <CheckoutSaved
-    title={t("Shipping")}
+    title={m.shipping()}
     lines={[`${chosen.name} · ${chosen.amountText}`, ...(chosen.description ? [chosen.description] : [])]}
     editHref={options.length > 1 ? `${checkoutPath}?edit=shipping` : null}
   />
 ) : (
 <section id="shipping" class="rounded-lg border border-border p-4">
-  <h2 class="txt-compact-large-plus mb-4">{t("Shipping")}</h2>
+  <h2 class="txt-compact-large-plus mb-4">{m.shipping()}</h2>
   {
     step === "address" ? (
-      <p class="text-sm text-muted-foreground">{t("Save your address first.")}</p>
+      <p class="text-sm text-muted-foreground">{m.save_your_address_first()}</p>
     ) : options.length === 0 ? (
-      <p class="text-sm text-muted-foreground">{t("No shipping options are available.")}</p>
+      <p class="text-sm text-muted-foreground">{m.no_shipping_options_are_available()}</p>
     ) : (
       <form method="post" action={checkoutPath} class="flex flex-col gap-3">
         <input type="hidden" name="action" value="shipping" />
@@ -43,7 +43,7 @@ const chosen = options.find((option) => option.selected)
           </label>
         ))}
         <button type="submit" class="mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90">
-          {t("Save shipping")}
+          {m.save_shipping()}
         </button>
       </form>
     )

@@ -10,6 +10,7 @@ import { productEvent } from "../../../lib/shopEvents"
 import { breadcrumbJsonLd, jsonLdScript, productJsonLd } from "../../../lib/structuredData"
 import { pickVariant } from "../../../lib/variantPicker"
 import type { WishlistToggleModel } from "../../../lib/wishlist"
+import { m } from "../../../paraglide/messages.js"
 import AppView from "../components/AppView.astro"
 import BackInStockForm from "../components/BackInStockForm.astro"
 import CustomFields from "../components/CustomFields.astro"
@@ -64,7 +65,7 @@ const canonicalUrl = `${origin}${canonicalPath}`
 const productLd = jsonLdScript(productJsonLd({ product, canonicalUrl, origin, rating: reviews }))
 const breadcrumbLd = jsonLdScript(
   breadcrumbJsonLd([
-    { name: t("Home"), url: `${origin}${buildPath({ lang }, defaultLang)}` },
+    { name: m.home(), url: `${origin}${buildPath({ lang }, defaultLang)}` },
     { name: product.title },
   ]),
 )
@@ -124,7 +125,7 @@ const breadcrumbLd = jsonLdScript(
       {
         product.finalSale && (
           <p class="text-sm text-muted-foreground">
-            {t("This product is sold without returns; your legal right of withdrawal still stands.")}
+            {m.this_product_is_sold_without_returns_your_legal()}
           </p>
         )
       }
@@ -132,7 +133,7 @@ const breadcrumbLd = jsonLdScript(
       {
         current && current.contents.length > 0 && (
           <div class="flex flex-col gap-1 text-sm">
-            <h2 class="font-medium">{t("In this set")}</h2>
+            <h2 class="font-medium">{m.in_this_set()}</h2>
             <ul class="flex flex-col gap-1 text-muted-foreground">
               {current.contents.map((item) => (
                 <li>
@@ -143,7 +144,7 @@ const breadcrumbLd = jsonLdScript(
           </div>
         )
       }
-      {current && !current.inStock && <p class="text-sm text-fg-error">{t("Out of stock")}</p>}
+      {current && !current.inStock && <p class="text-sm text-fg-error">{m.out_of_stock()}</p>}
       {
         current && !current.inStock && backInStock && (
           <BackInStockForm
@@ -172,7 +173,7 @@ const breadcrumbLd = jsonLdScript(
             )}
             <div class="flex items-end gap-2">
               <label for="quantity" class="flex flex-col gap-1 text-xs text-muted-foreground">
-                {t("Quantity")}
+                {m.quantity()}
                 <input
                   id="quantity"
                   name="quantity"
@@ -187,7 +188,7 @@ const breadcrumbLd = jsonLdScript(
                 type="submit"
                 class="h-10 rounded-md bg-primary px-6 text-sm text-primary-foreground hover:opacity-90"
               >
-                {t("Add to cart")}
+                {m.add_to_cart()}
               </button>
             </div>
           </form>
@@ -208,7 +209,7 @@ const breadcrumbLd = jsonLdScript(
   {
     related.length > 0 && (
       <section class="flex flex-col gap-6 border-t border-border pt-10">
-        <h2 class="text-3xl font-semibold">{t("You may also like")}</h2>
+        <h2 class="text-3xl font-semibold">{m.you_may_also_like()}</h2>
         <div class="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4">
           {related.map((card) => (
             <ProductCard card={card} />

@@ -1,5 +1,6 @@
 ---
 import type { BlogCommentsModel } from "../../../lib/blogComments"
+import { m } from "../../../paraglide/messages.js"
 
 type Props = {
   postId: string
@@ -11,7 +12,7 @@ const { t } = Astro.locals
 ---
 
 <section class="mt-12 border-t border-border pt-8">
-  <h2 class="mb-4 text-2xl font-semibold">{t("Comments")}</h2>
+  <h2 class="mb-4 text-2xl font-semibold">{m.comments()}</h2>
   {comments.notice && <p role={comments.noticeIsError ? "alert" : "status"} class="mb-4 text-sm text-muted-foreground">{t(comments.notice)}</p>}
   {comments.items.length > 0 ? (
     <ul class="mb-8 flex flex-col gap-4">
@@ -24,7 +25,7 @@ const { t } = Astro.locals
       ))}
     </ul>
   ) : (
-    <p class="mb-8 text-sm text-muted-foreground">{t("No comments yet.")}</p>
+    <p class="mb-8 text-sm text-muted-foreground">{m.no_comments_yet()}</p>
   )}
   {commentsEnabled ? (
   <form method="post" class="flex max-w-xl flex-col gap-3">
@@ -34,22 +35,22 @@ const { t } = Astro.locals
       <label>Website <input name="website" tabindex="-1" autocomplete="off" /></label>
     </div>
     <label class="flex flex-col gap-1 text-sm">
-      {t("Name")}
+      {m.name()}
       <input name="authorName" required maxlength="100" class="rounded-lg border border-input bg-background px-3 py-2" />
     </label>
     <label class="flex flex-col gap-1 text-sm">
-      {t("Email (optional)")}
+      {m.email_optional()}
       <input name="authorEmail" type="email" maxlength="254" class="rounded-lg border border-input bg-background px-3 py-2" />
     </label>
     <label class="flex flex-col gap-1 text-sm">
-      {t("Comment")}
+      {m.comment()}
       <textarea name="body" required maxlength="5000" rows="4" class="rounded-lg border border-input bg-background px-3 py-2"></textarea>
     </label>
     <button type="submit" class="self-start rounded-lg border border-border bg-foreground px-5 py-2.5 text-sm text-background">
-      {t("Post comment")}
+      {m.post_comment()}
     </button>
   </form>
   ) : (
-    <p class="text-sm text-muted-foreground">{t("Comments are closed for this post.")}</p>
+    <p class="text-sm text-muted-foreground">{m.comments_are_closed_for_this_post()}</p>
   )}
 </section>

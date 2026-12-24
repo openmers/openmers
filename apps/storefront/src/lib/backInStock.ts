@@ -1,6 +1,7 @@
 import { RpcError } from "@openmers/contract/client"
 import { createShopApi, getChannelInfo, type ShopClient } from "./api"
 import { ownValue } from "./ownValue"
+import { visiblePath } from "./pageAddress"
 import { buildPath, parsePath } from "./routes"
 import { copyResponseCookies, type VisitorContext, visitorFrom } from "./visitor"
 
@@ -87,7 +88,7 @@ export async function handleBackInStockPost(
 ): Promise<Response | null> {
   if (context.request.method !== "POST" || field(formData, "action") !== ACTION) return null
   const info = await getChannelInfo()
-  const parsed = parsePath(context.url.pathname, {
+  const parsed = parsePath(visiblePath(context), {
     defaultLang: info.defaultLang,
     langs: info.langs,
   })

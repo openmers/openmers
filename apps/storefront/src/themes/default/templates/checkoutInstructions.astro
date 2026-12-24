@@ -1,27 +1,27 @@
 ---
 import type { InstructionsModel } from "../../../lib/checkoutInstructions"
+import { m } from "../../../paraglide/messages.js"
 
 type Props = { instructions: InstructionsModel; emailed: boolean }
 const { instructions, emailed } = Astro.props
-const { t } = Astro.locals
 ---
 
 <div class="max-w-xl rounded-lg border border-border p-6">
-  <h2 class="txt-compact-large-plus">{t("Complete your bank transfer")}</h2>
+  <h2 class="txt-compact-large-plus">{m.complete_your_bank_transfer()}</h2>
   <p class="mt-2 text-sm text-muted-foreground">
-    {t("Your order is reserved. Use the reference below so we can match the payment.")}
-    {emailed ? ` ${t("We have also e-mailed you these details.")}` : null}
+    {m.your_order_is_reserved_use_the_reference_below()}
+    {emailed ? ` ${m.we_have_also_e_mailed_you_these_details()}` : null}
   </p>
   <dl class="mt-6 flex flex-col gap-2 text-sm">
     {instructions.bankName && (
       <div class="flex justify-between gap-4">
-        <dt class="text-muted-foreground">{t("Bank")}</dt>
+        <dt class="text-muted-foreground">{m.bank()}</dt>
         <dd>{instructions.bankName}</dd>
       </div>
     )}
     {instructions.accountName && (
       <div class="flex justify-between gap-4">
-        <dt class="text-muted-foreground">{t("Account name")}</dt>
+        <dt class="text-muted-foreground">{m.account_name()}</dt>
         <dd>{instructions.accountName}</dd>
       </div>
     )}
@@ -33,19 +33,19 @@ const { t } = Astro.locals
     )}
     {instructions.reference && (
       <div class="flex justify-between gap-4">
-        <dt class="text-muted-foreground">{t("Reference")}</dt>
+        <dt class="text-muted-foreground">{m.reference()}</dt>
         <dd>{instructions.reference}</dd>
       </div>
     )}
     {instructions.amountText && (
       <div class="flex justify-between gap-4">
-        <dt class="text-muted-foreground">{t("Amount")}</dt>
+        <dt class="text-muted-foreground">{m.amount()}</dt>
         <dd>{instructions.amountText}</dd>
       </div>
     )}
     {instructions.expiresText && (
       <div class="flex justify-between gap-4">
-        <dt class="text-muted-foreground">{t("Reserved until")}</dt>
+        <dt class="text-muted-foreground">{m.reserved_until()}</dt>
         <dd>{instructions.expiresText}</dd>
       </div>
     )}

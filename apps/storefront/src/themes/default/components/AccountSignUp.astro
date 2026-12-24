@@ -1,15 +1,15 @@
 ---
 import { MIN_PASSWORD, passwordHint } from "../../../lib/accountHints"
+import { m } from "../../../paraglide/messages.js"
 
 type Props = { signUpPath: string; signInPath: string }
 const { signUpPath, signInPath } = Astro.props
-const { t } = Astro.locals
 const inputClass = "rounded-md border border-input bg-background px-3 py-1.5 text-sm"
 ---
 
 <form method="post" action={signUpPath} class="flex max-w-sm flex-col gap-3">
   <label for="name" class="txt-compact-small text-muted-foreground">
-    {t("Name")}
+    {m.name()}
   </label>
   <input
     id="name"
@@ -20,7 +20,7 @@ const inputClass = "rounded-md border border-input bg-background px-3 py-1.5 tex
     class={inputClass}
   />
   <label for="email" class="txt-compact-small text-muted-foreground">
-    {t("Email")}
+    {m.email()}
   </label>
   <input
     id="email"
@@ -32,7 +32,7 @@ const inputClass = "rounded-md border border-input bg-background px-3 py-1.5 tex
     class={inputClass}
   />
   <label for="password" class="txt-compact-small text-muted-foreground">
-    {t("Password")}
+    {m.password()}
   </label>
   <input
     id="password"
@@ -47,9 +47,9 @@ const inputClass = "rounded-md border border-input bg-background px-3 py-1.5 tex
   />
   <p id="password-hint" class="txt-compact-small text-muted-foreground">{passwordHint()}</p>
   <button type="submit" class="mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90">
-    {t("Create account")}
+    {m.create_account()}
   </button>
   <a href={signInPath} class="mt-2 text-sm text-fg-interactive hover:text-fg-interactive-hover">
-    {t("Already have an account? Sign in")}
+    {m.already_have_an_account_sign_in()}
   </a>
 </form>

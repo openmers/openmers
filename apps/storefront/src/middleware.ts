@@ -7,8 +7,9 @@ import { CLOSED_PATH, closedAnswer } from "./lib/closedShop"
 import { isCrossSiteRequest } from "./lib/csrfGuard"
 import { primaryLocation } from "./lib/domainRedirect"
 import { errorAnswer } from "./lib/errorAnswer"
-import { pageLang, requestTranslator, translator } from "./lib/i18n"
+import { localeOf, pageLang, requestLocale, t } from "./lib/i18n"
 import { localPath, marketCookieHeader, moveCart, pathInMarket, resolveMarket } from "./lib/market"
+import { pageOf } from "./lib/pageAddress"
 import { requestClient, requestHost, requestMarket, requestTimezone } from "./lib/requestHost"
 import { applyBaseSecurityHeaders } from "./lib/securityHeader"
 import { visitorFrom } from "./lib/visitor"
@@ -57,11 +58,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
             const lang = pageLang(url.pathname, info)
             context.locals.lang = lang
             context.locals.defaultLang = info?.defaultLang ?? lang
-            context.locals.t = translator(lang)
+            context.locals.t = t
             return requestTimezone.run(info?.timezone ?? "UTC", () =>
-              requestTranslator.run(context.locals.t, async () => {
+              requestLocale.run(localeOf(lang), async () => {
                 const closed = await closedAnswer(context, info, () => next(CLOSED_PATH))
-                const answer = closed ?? (await next())
+                const answer =
+                  closed ?? (await next(pageOf(url.pathname, info)?.concat(url.search)))
                 // whoever got in must not leave a page behind for the others
                 if (info?.closed) answer.headers.set("cache-control", "private, no-store")
                 return answer

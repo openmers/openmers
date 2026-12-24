@@ -39,6 +39,7 @@ const variants = states
 const css = `/* GENERATED, do not edit by hand. Source: packages/tokens/src/tokens.json, command: pnpm --filter @openmers/tokens build:theme */
 @import "tw-animate-css";
 @import "inter-ui/inter-variable.css";
+@import "@fontsource-variable/noto-sans-arabic";
 
 @custom-variant dark (&:where(.dark, .dark *, [data-mode="dark"], [data-mode="dark"] *));
 ${variants}

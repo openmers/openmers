@@ -4,6 +4,7 @@ import type { CheckoutProps } from "../../../lib/checkoutView"
 import { loadLegalPages } from "../../../lib/legalPages"
 import { buildPath } from "../../../lib/routes"
 import { savedAddressLines } from "../../../lib/savedAddress"
+import { m } from "../../../paraglide/messages.js"
 import PersonalizationLines from "../components/PersonalizationLines.astro"
 import Layout from "../Layout.astro"
 import CheckoutAddress from "./checkoutAddress.astro"
@@ -66,7 +67,7 @@ const agreementLinks = legalLinks.filter(({ role }) =>
   robots="noindex"
   event={checkout?.event}
 >
-  <h1 class="text-3xl font-semibold mb-6">{t("Checkout")}</h1>
+  <h1 class="text-3xl font-semibold mb-6">{m.checkout()}</h1>
   {
     errorMessage && (
       <p
@@ -107,12 +108,12 @@ const agreementLinks = legalLinks.filter(({ role }) =>
           />
           ) : (
             <CheckoutSaved
-              title={t(collected ? "Collected by" : "Contact and shipping address")}
+              title={collected ? m.collected_by() : m.contact_and_shipping_address()}
               lines={[
                 checkout.email,
                 ...savedAddressLines(checkout.address, lang),
                 ...(checkout.hasBillingAddress
-                  ? [`${t("Billing address")}: ${savedAddressLines(checkout.billing, lang).join(", ")}`]
+                  ? [`${m.billing_address()}: ${savedAddressLines(checkout.billing, lang).join(", ")}`]
                   : []),
               ]}
               editHref={`${checkoutPath}?edit=address`}
@@ -121,14 +122,14 @@ const agreementLinks = legalLinks.filter(({ role }) =>
           <CheckoutShipping checkoutPath={checkoutPath} options={checkout.shippingOptions} step={step} />
           {step === "payment" && Astro.props.tip && <CheckoutTip checkoutPath={checkoutPath} tip={Astro.props.tip} />}
           <section id="payment" class="rounded-lg border border-border p-4">
-            <h2 class="txt-compact-large-plus mb-4">{t("Payment")}</h2>
+            <h2 class="txt-compact-large-plus mb-4">{m.payment()}</h2>
             {
               step !== "payment" ? (
                 <p class="text-sm text-muted-foreground">
-                  {t(step === "address" ? "Save your address first." : "Save your shipping choice first.")}
+                  {step === "address" ? m.save_your_address_first() : m.save_your_shipping_choice_first()}
                 </p>
               ) : checkout.paymentMethods.length === 0 ? (
-                <p class="text-sm text-muted-foreground">{t("No payment methods are available.")}</p>
+                <p class="text-sm text-muted-foreground">{m.no_payment_methods_are_available()}</p>
               ) : (
                 <form method="post" action={checkoutPath} class="flex flex-col gap-3">
                   <input type="hidden" name="action" value="place" />
@@ -145,7 +146,7 @@ const agreementLinks = legalLinks.filter(({ role }) =>
                       <input type="radio" name="paymentMethod" value={method.code} checked={kept ? kept.paymentMethod === method.code : checkout.paymentMethods.length === 1} required />
                       <span>{method.name}</span>
                       {method.feeText && (
-                        <span class="text-muted-foreground">{t("+{amount} service fee", { amount: method.feeText })}</span>
+                        <span class="text-muted-foreground">{m.service_fee({ amount: method.feeText })}</span>
                       )}
                     </label>
                   ))}
@@ -157,7 +158,7 @@ const agreementLinks = legalLinks.filter(({ role }) =>
                   <CheckoutConsents agreementLinks={agreementLinks} ticked={kept?.consents ?? []} marketingEmail={marketingEmail} />
                   {phoneCode && <CheckoutPhoneCode />}
                   <button type="submit" class="mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90">
-                    {t("Place order")}
+                    {m.place_order()}
                   </button>
                 </form>
               )
@@ -165,7 +166,7 @@ const agreementLinks = legalLinks.filter(({ role }) =>
           </section>
         </div>
         <aside class="h-fit rounded-lg border border-border p-4">
-          <h2 class="txt-compact-large-plus mb-3">{t("Order summary")}</h2>
+          <h2 class="txt-compact-large-plus mb-3">{m.order_summary()}</h2>
           <ul class="flex flex-col gap-2 text-sm">
             {checkout.summary.lines.map((line) => (
               <li class="flex justify-between gap-4">
@@ -179,48 +180,48 @@ const agreementLinks = legalLinks.filter(({ role }) =>
           </ul>
           <dl class="mt-4 flex flex-col gap-2 border-t border-border pt-3 text-sm">
             <div class="flex justify-between">
-              <dt class="text-muted-foreground">{t("Subtotal")}</dt>
+              <dt class="text-muted-foreground">{m.subtotal()}</dt>
               <dd>{checkout.summary.totals.subtotalText}</dd>
             </div>
             {checkout.summary.totals.discountMinor > 0 && (
               <div class="flex justify-between">
-                <dt class="text-muted-foreground">{t("Discount")}</dt>
+                <dt class="text-muted-foreground">{m.discount()}</dt>
                 <dd>−{checkout.summary.totals.discountText}</dd>
               </div>
             )}
             <div class="flex justify-between">
-              <dt class="text-muted-foreground">{t("Shipping")}</dt>
+              <dt class="text-muted-foreground">{m.shipping()}</dt>
               <dd>{t(checkout.summary.totals.shippingText)}</dd>
             </div>
             {checkout.summary.totals.taxAddedText && (
               <div class="flex justify-between">
-                <dt class="text-muted-foreground">{t("Tax")}</dt>
+                <dt class="text-muted-foreground">{m.tax()}</dt>
                 <dd>{checkout.summary.totals.taxAddedText}</dd>
               </div>
             )}
             {checkout.summary.totals.tipText && (
               <div class="flex justify-between">
-                <dt class="text-muted-foreground">{t("Tip")}</dt>
+                <dt class="text-muted-foreground">{m.tip()}</dt>
                 <dd>{checkout.summary.totals.tipText}</dd>
               </div>
             )}
             <div class="hidden justify-between" data-checkout-credit-row>
-              <dt class="text-muted-foreground">{t("Store credit")}</dt>
+              <dt class="text-muted-foreground">{m.store_credit()}</dt>
               <dd data-checkout-credit></dd>
             </div>
             <div class="mt-2 flex justify-between border-t border-border pt-2 font-medium">
-              <dt>{t("Total")}</dt>
+              <dt>{m.total()}</dt>
               <dd data-checkout-total data-total-minor={checkout.summary.totals.totalMinor}>{checkout.summary.totals.totalText}</dd>
             </div>
             {checkout.summary.totals.taxIncludedText && (
               <div class="flex justify-between text-muted-foreground">
-                <dt>{t("Includes tax")}</dt>
+                <dt>{m.includes_tax()}</dt>
                 <dd>{checkout.summary.totals.taxIncludedText}</dd>
               </div>
             )}
           </dl>
           <a href={cartPath} class="mt-4 inline-block text-sm text-fg-interactive hover:text-fg-interactive-hover">
-            {t("Back to cart")}
+            {m.back_to_cart()}
           </a>
         </aside>
       </div>
@@ -228,7 +229,7 @@ const agreementLinks = legalLinks.filter(({ role }) =>
   }
   {
     legalLinks.length > 0 && (
-      <nav aria-label={t("Legal")} class="mt-8 flex flex-wrap gap-4 border-t border-border pt-4">
+      <nav aria-label={m.legal()} class="mt-8 flex flex-wrap gap-4 border-t border-border pt-4">
         {legalLinks.map((link) => (
           <a href={link.href} class="text-sm text-muted-foreground hover:text-foreground">
             {t(link.label)}

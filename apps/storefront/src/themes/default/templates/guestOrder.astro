@@ -1,5 +1,6 @@
 ---
 import type { GuestOrderProps } from "../../../lib/guestOrderPage"
+import { m } from "../../../paraglide/messages.js"
 import DownloadSection from "../components/DownloadSection.astro"
 import GiftCardSection from "../components/GiftCardSection.astro"
 import OrderDetail from "../components/OrderDetail.astro"
@@ -50,7 +51,7 @@ const { t } = Astro.locals
   <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
     <div>
       <p class="txt-compact-small text-muted-foreground">{dateText}</p>
-      <h1 class="text-3xl font-semibold">{t("Order {number}", { number })}</h1>
+      <h1 class="text-3xl font-semibold">{m.order({ number })}</h1>
     </div>
     {/* No action: the form posts back to this URL, token included. */}
     <form method="post">
@@ -59,7 +60,7 @@ const { t } = Astro.locals
         type="submit"
         class="rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground hover:opacity-90"
       >
-        {t("Buy again")}
+        {m.buy_again()}
       </button>
     </form>
   </div>

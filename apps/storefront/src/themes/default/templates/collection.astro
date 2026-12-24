@@ -15,6 +15,7 @@ import {
   collectionItemListJsonLd,
   jsonLdScript,
 } from "../../../lib/structuredData"
+import { m } from "../../../paraglide/messages.js"
 import CustomFields from "../components/CustomFields.astro"
 import ProductCard from "../components/ProductCard.astro"
 import RichText from "../components/RichText.astro"
@@ -56,7 +57,7 @@ const ownSort = collection.defaultSort ?? "default"
 const sortOptions = SORT_OPTIONS.filter((o) => o.value !== "default" || ownSort === "default")
 const canonicalUrl = `${origin}${canonicalPath}`
 const crumbs = [
-  { name: t("Home"), url: `${origin}${buildPath({ lang }, defaultLang)}` },
+  { name: m.home(), url: `${origin}${buildPath({ lang }, defaultLang)}` },
   ...(collection.parent
     ? [{ name: collection.parent.name, url: `${origin}${collection.parent.href}` }]
     : []),
@@ -132,7 +133,7 @@ const breadcrumbLd = jsonLdScript([
           ))
         }
         <div class="min-w-40">
-          <label class="mb-2 block text-sm font-medium" for="catalog-sort">{t("Sort")}</label>
+          <label class="mb-2 block text-sm font-medium" for="catalog-sort">{m.sort()}</label>
           <select
             id="catalog-sort"
             name="sort"
@@ -153,12 +154,12 @@ const breadcrumbLd = jsonLdScript([
           type="submit"
           class="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
         >
-          {t("Apply")}
+          {m.apply()}
         </button>
         {
           hasCatalogFilters(filters) && (
             <a href={canonicalPath} class="text-sm text-muted-foreground hover:text-foreground">
-              {t("Clear filters")}
+              {m.clear_filters()}
             </a>
           )
         }
@@ -167,7 +168,7 @@ const breadcrumbLd = jsonLdScript([
   </form>
   {
     collection.children.length > 0 && (
-      <nav aria-label={t("Sub collections")} class="mb-8 flex flex-wrap gap-3">
+      <nav aria-label={m.sub_collections()} class="mb-8 flex flex-wrap gap-3">
         {collection.children.map((child) => (
           <a
             href={child.href}
@@ -183,11 +184,11 @@ const breadcrumbLd = jsonLdScript([
     cards.length === 0 ? (
       <div class="rounded-lg border border-dashed border-border p-12 text-center">
         <p class="txt-compact-large-plus">
-          {filters.facets.length > 0 ? t("No products match these filters") : t("No products yet")}
+          {filters.facets.length > 0 ? m.no_products_match_these_filters() : m.no_products_yet()}
         </p>
         {filters.facets.length === 0 && (
           <p class="mt-2 text-sm text-muted-foreground">
-            {t("Products appear here once they are added.")}
+            {m.products_appear_here_once_they_are_added()}
           </p>
         )}
       </div>
@@ -201,9 +202,9 @@ const breadcrumbLd = jsonLdScript([
   }
   {
     nextPagePath && (
-      <nav class="mt-10 flex justify-center" aria-label={t("Pagination")}>
+      <nav class="mt-10 flex justify-center" aria-label={m.pagination()}>
         <a href={nextPagePath} class="rounded-lg border border-border px-5 py-2.5 text-sm">
-          {t("Next")}
+          {m.next()}
         </a>
       </nav>
     )

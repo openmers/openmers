@@ -1,4 +1,6 @@
 ---
+import { m } from "../../../paraglide/messages.js"
+
 type Props = {
   /** The overview path this form posts back to. */
   path: string
@@ -6,23 +8,22 @@ type Props = {
   requestedAt: string | null
 }
 const { path, requestedAt } = Astro.props
-const { t } = Astro.locals
 const buttonClass = "rounded-md border px-4 py-2 text-sm hover:bg-muted"
 ---
 
 <section class="mt-8 max-w-md rounded-lg border border-border p-6">
-  <h2 class="txt-compact-large-plus">{t("Delete my account")}</h2>
+  <h2 class="txt-compact-large-plus">{m.delete_my_account()}</h2>
   <p class="mt-2 text-sm text-muted-foreground">
-    {t("Your account is erased after 10 days unless you cancel. Open orders may delay the deletion.")}
+    {m.your_account_is_erased_after_10_days_unless()}
   </p>
   {
     requestedAt ? (
       <div class="mt-4">
-        <p class="text-sm text-foreground">{t("Deletion requested on {date}.", { date: requestedAt })}</p>
+        <p class="text-sm text-foreground">{m.deletion_requested_on({ date: requestedAt })}</p>
         <form method="post" action={path} class="mt-4">
           <input type="hidden" name="action" value="cancelDeletion" />
           <button type="submit" class={`${buttonClass} border-border text-foreground`}>
-            {t("Cancel deletion")}
+            {m.cancel_deletion()}
           </button>
         </form>
       </div>
@@ -30,7 +31,7 @@ const buttonClass = "rounded-md border px-4 py-2 text-sm hover:bg-muted"
       <form method="post" action={path} class="mt-4">
         <input type="hidden" name="action" value="requestDeletion" />
         <button type="submit" class={`${buttonClass} border-border-error text-fg-error`}>
-          {t("Delete my account")}
+          {m.delete_my_account()}
         </button>
       </form>
     )

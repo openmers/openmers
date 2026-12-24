@@ -1,5 +1,6 @@
 ---
 import type { PersonalizationFieldModel } from "../../../lib/personalization"
+import { m } from "../../../paraglide/messages.js"
 
 // Personalization inputs of the add-to-cart form. Field names carry the value type
 // (`personalization[text][key]`, …) so the JS-free cart handler rebuilds the object without the
@@ -7,14 +8,13 @@ import type { PersonalizationFieldModel } from "../../../lib/personalization"
 // input; the product template switches its form to multipart so the cart handler can upload it.
 type Props = { fields: PersonalizationFieldModel[]; suffix: string }
 const { fields, suffix } = Astro.props
-const { t } = Astro.locals
 const inputClass = "rounded-md border border-input bg-background px-2 py-1.5 text-sm"
 ---
 
 {
   fields.length > 0 && (
     <fieldset class="flex flex-col gap-3 rounded-md border border-border p-3">
-      <legend class="px-1 text-xs text-muted-foreground">{t("Personalization")}</legend>
+      <legend class="px-1 text-xs text-muted-foreground">{m.personalization()}</legend>
       {fields.map((field) => {
         const id = `personalization-${field.key}-${suffix}`
         const text = `${field.label}${field.required ? " *" : ""}`
@@ -70,7 +70,7 @@ const inputClass = "rounded-md border border-input bg-background px-2 py-1.5 tex
                 required={field.required}
                 class={inputClass}
               >
-                <option value="">{t("Choose…")}</option>
+                <option value="">{m.choose()}</option>
                 {field.options.map((option) => (
                   <option value={option}>{option}</option>
                 ))}

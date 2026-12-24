@@ -1,5 +1,7 @@
 node_modules
 dist
+# Typed message functions, made from messages/*.json by scripts/messages.mjs
+paraglide/
 dist-cloudflare
 .wrangler
 .dev.vars

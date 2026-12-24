@@ -1,4 +1,5 @@
 import { RpcError } from "@openmers/contract/client"
+import { m } from "../paraglide/messages.js"
 import {
   type OrderDetailModel,
   type ReturnSummaryModel,
@@ -7,7 +8,7 @@ import {
 } from "./accountOrders"
 import { createShopApi, getChannelInfo, type ShopClient, type ShopVisitor } from "./api"
 import { type FindOrderProps, submitFindOrder } from "./findOrder"
-import { pageLang, t } from "./i18n"
+import { pageLang } from "./i18n"
 import {
   claimDownload,
   type DownloadModel,
@@ -17,6 +18,7 @@ import {
   toDownloadModels,
 } from "./orderDownloads"
 import { type GiftCardModel, toGiftCardModels } from "./orderGiftCards"
+import { langInPath } from "./pageAddress"
 import {
   parseReturnForm,
   returnableFormLines,
@@ -167,7 +169,7 @@ export async function handleGuestOrderPage(Astro: GuestOrderContext): Promise<Gu
   const info = await getChannelInfo()
   const { defaultLang } = info
   // A language the shop dropped still opens the order: the link in an old mail must keep working.
-  const lang = pageLang(`/${Astro.params.lang ?? ""}`, info)
+  const lang = pageLang(`/${langInPath(Astro) ?? ""}`, info)
   // Visitor headers keep the API's per-visitor rate limit on token guesses.
   const extraHeaders: Record<string, string> = {}
   const visitor = visitorFrom(Astro)
@@ -224,7 +226,7 @@ export async function handleGuestOrderPage(Astro: GuestOrderContext): Promise<Gu
       ...toOrderDetailModel(fresh, lang, defaultLang),
       lang,
       defaultLang,
-      title: t("Order {number}", { number: order.number }),
+      title: m.order({ number: order.number }),
       canonicalPath,
       returnSettings: toReturnSettingsModel(settings, lang),
       returns: toReturnListModel(list.items, lang),

@@ -34,6 +34,7 @@ import {
 } from "./accountView"
 import { createShopApi, getChannelInfo } from "./api"
 import { safeNextPath } from "./nextPath"
+import { langInPath } from "./pageAddress"
 import { formatPrice } from "./present"
 import { copyResponseCookies, type VisitorContext, visitorFrom } from "./visitor"
 import { loadFavourites } from "./wishlist"
@@ -156,7 +157,7 @@ export async function handleAccountPage(
   // `same-origin`, not `no-referrer`: with no-referrer Chrome posts forms with `Origin: null`, which the origin check rejects.
   if (TOKEN_PAGES.has(kind)) Astro.response.headers.set("referrer-policy", "same-origin")
 
-  const resolved = resolveAccountRoute(Astro.params.lang, info)
+  const resolved = resolveAccountRoute(langInPath(Astro), info)
   if (resolved === null) {
     Astro.response.status = MISSING_STATUS
     return { view: "missing", lang: info.defaultLang, defaultLang: info.defaultLang }

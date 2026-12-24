@@ -1,4 +1,6 @@
 ---
+import { m } from "../../../paraglide/messages.js"
+
 type Props = {
   title: string
   lines: string[]
@@ -6,7 +8,6 @@ type Props = {
   editHref: string | null
 }
 const { title, lines, editHref } = Astro.props
-const { t } = Astro.locals
 ---
 
 <section class="rounded-lg border border-border p-4">
@@ -16,10 +17,10 @@ const { t } = Astro.locals
       editHref && (
         <a
           href={editHref}
-          aria-label={`${t("Change")}: ${title}`}
+          aria-label={`${m.change()}: ${title}`}
           class="text-sm text-fg-interactive hover:text-fg-interactive-hover"
         >
-          {t("Change")}
+          {m.change()}
         </a>
       )
     }

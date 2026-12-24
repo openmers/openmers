@@ -1,18 +1,20 @@
 ---
+import { m } from "../../../paraglide/messages.js"
 import "../theme.css"
 import { getChannelInfo } from "../../../lib/api"
 import { CLOSED_PATH, type ClosedShop } from "../../../lib/closedShop"
+import { directionOf } from "../../../lib/i18n"
 import { themeVarsStyle } from "../../../lib/themeVarsStyle"
 
 type Props = ClosedShop
 const { message, password, to, wrong } = Astro.props
-const { t, lang } = Astro.locals
+const { lang } = Astro.locals
 const info = await getChannelInfo().catch(() => null)
-const name = info?.name?.trim() || t("Store")
+const name = info?.name?.trim() || m.store()
 const logo = info?.brand?.logoUrl
 ---
 
-<html lang={lang} style={themeVarsStyle(info?.themeVars)}>
+<html lang={lang} dir={directionOf(lang)} style={themeVarsStyle(info?.themeVars)}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -25,14 +27,14 @@ const logo = info?.brand?.logoUrl
       {logo && <img src={logo} alt="" class="h-12 w-auto max-w-48 object-contain" />}
       <h1 class="text-2xl font-semibold">{name}</h1>
       <p class="whitespace-pre-line text-muted-foreground">
-        {message || t("The store is closed right now. Please come back soon.")}
+        {message || m.the_store_is_closed_right_now_please_come()}
       </p>
       {
         password && (
-          <form method="post" action={CLOSED_PATH} class="flex w-full flex-col gap-3 text-left">
+          <form method="post" action={CLOSED_PATH} class="flex w-full flex-col gap-3 text-start">
             <input type="hidden" name="to" value={to} />
             <label class="flex flex-col gap-1 text-sm">
-              {t("Password")}
+              {m.password()}
               <input
                 type="password"
                 name="password"
@@ -45,14 +47,14 @@ const logo = info?.brand?.logoUrl
             </label>
             {wrong && (
               <p id="password-error" role="alert" class="text-sm text-fg-error">
-                {t("That password is not right.")}
+                {m.that_password_is_not_right()}
               </p>
             )}
             <button
               type="submit"
               class="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
             >
-              {t("Enter")}
+              {m.enter()}
             </button>
           </form>
         )

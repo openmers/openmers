@@ -3,6 +3,7 @@ import { ORDER_DOCUMENT_HEADERS } from "./accountOrdersView"
 import { accountOrderDocumentPath, accountPath, resolveAccountRoute } from "./accountRoutes"
 import { createShopApi, getChannelInfo } from "./api"
 import { signInTo } from "./nextPath"
+import { langInPath } from "./pageAddress"
 import { copyResponseCookies, type VisitorContext, visitorFrom } from "./visitor"
 
 // The printable order summary is a raw HTML response, so it lives apart from the rendered pages.
@@ -31,7 +32,7 @@ export async function handleAccountOrderDocument(
   const id = Astro.params.id ?? ""
   const info = await getChannelInfo()
   Astro.response.headers.set("cache-control", "no-store")
-  const route = resolveAccountRoute(Astro.params.lang, info)
+  const route = resolveAccountRoute(langInPath(Astro), info)
   if (route === null) return noStore(NOT_FOUND)
   if ("redirect" in route) {
     const target = accountOrderDocumentPath(info.defaultLang, info.defaultLang, id)

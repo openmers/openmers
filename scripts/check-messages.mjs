@@ -1,0 +1,39 @@
+// Fails when a language misses a text, has one that is gone, or lost a `{hole}` of the English one.
+import { existsSync, readFileSync } from "node:fs"
+import { join } from "node:path"
+
+const root = join(import.meta.dirname, "..")
+const holes = (text) => new Set(text.match(/\{\w+\}/g) ?? [])
+const forms = (message) =>
+  typeof message === "string" ? [message] : message.flatMap(({ match }) => Object.values(match))
+
+let bad = 0
+for (const home of ["apps/storefront", "apps/admin", "packages/core"]) {
+  const settings = join(root, home, "project.inlang/settings.json")
+  if (!existsSync(settings)) continue
+  const { baseLocale, locales } = JSON.parse(readFileSync(settings, "utf8"))
+  const read = (locale) =>
+    JSON.parse(readFileSync(join(root, home, `messages/${locale}.json`), "utf8"))
+  const base = read(baseLocale)
+  const fail = (locale, key, why) => {
+    bad += 1
+    console.error(`${home}/messages/${locale}.json: ${key} ${why}`)
+  }
+  for (const locale of locales) {
+    const texts = read(locale)
+    for (const key of Object.keys(texts)) if (!(key in base)) fail(locale, key, "is not used")
+    for (const [key, message] of Object.entries(base)) {
+      if (!(key in texts)) fail(locale, key, "is missing")
+      if (!(key in texts) || key === "$schema") continue
+      const allowed = new Set(forms(message).flatMap((text) => [...holes(text)]))
+      const last = forms(texts[key]).at(-1) ?? ""
+      if (!last.trim()) fail(locale, key, "is empty")
+      const got = holes(last)
+      if (got.size !== allowed.size || [...got].some((hole) => !allowed.has(hole))) {
+        fail(locale, key, `needs ${[...allowed].join(" ")}`)
+      }
+    }
+  }
+}
+if (bad > 0) process.exit(1)
+console.log("check:messages ok")

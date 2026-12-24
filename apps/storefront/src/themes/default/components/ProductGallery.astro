@@ -1,10 +1,10 @@
 ---
 import type { ImageModel } from "../../../lib/present"
+import { m } from "../../../paraglide/messages.js"
 
 type Props = { images: ImageModel[]; videos?: string[]; title: string }
 
 const { images, videos = [], title } = Astro.props
-const { t } = Astro.locals
 const [cover, ...rest] = images
 ---
 
@@ -19,7 +19,7 @@ const [cover, ...rest] = images
       />
     ) : (
       <div class="flex aspect-square items-center justify-center rounded-lg bg-muted text-sm text-muted-foreground">
-        {t("No image")}
+        {m.no_image()}
       </div>
     )
   }

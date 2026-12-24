@@ -1,6 +1,7 @@
 ---
 import { emptyCatalogFilters, hasCatalogFilters, SORT_OPTIONS } from "../../../lib/catalogFilters"
 import type { SearchProps } from "../../../lib/searchPage"
+import { m } from "../../../paraglide/messages.js"
 import ProductCard from "../components/ProductCard.astro"
 import Layout from "../Layout.astro"
 
@@ -33,19 +34,19 @@ const inputClass = "w-full rounded-md border border-input bg-background px-3 py-
   description={description}
   robots="noindex,follow"
 >
-  <h1 class="text-3xl font-semibold mb-6">{t("Search")}</h1>
+  <h1 class="text-3xl font-semibold mb-6">{m.search()}</h1>
 
   <form method="get" action={actionPath} role="search" class="mb-8 rounded-lg border border-border p-4">
     <div class="grid grid-cols-1 gap-4 md:grid-cols-[1fr_auto] md:items-end">
       <div class="flex flex-wrap gap-6">
         <div class="min-w-48 flex-1">
-          <label class="mb-2 block text-sm font-medium" for="catalog-search-q">{t("Search")}</label>
+          <label class="mb-2 block text-sm font-medium" for="catalog-search-q">{m.search()}</label>
           <input
             id="catalog-search-q"
             type="search"
             name="q"
             value={query}
-            placeholder={t("Search products")}
+            placeholder={m.search_products()}
             class={inputClass}
           />
         </div>
@@ -72,7 +73,7 @@ const inputClass = "w-full rounded-md border border-input bg-background px-3 py-
           ))
         }
         <div class="min-w-40">
-          <label class="mb-2 block text-sm font-medium" for="catalog-sort">{t("Sort")}</label>
+          <label class="mb-2 block text-sm font-medium" for="catalog-sort">{m.sort()}</label>
           <select
             id="catalog-sort"
             name="sort"
@@ -93,12 +94,12 @@ const inputClass = "w-full rounded-md border border-input bg-background px-3 py-
           type="submit"
           class="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
         >
-          {t("Apply")}
+          {m.apply()}
         </button>
         {
           hasCatalogFilters(filters) && (
             <a href={canonicalPath} class="text-sm text-muted-foreground hover:text-foreground">
-              {t("Clear filters")}
+              {m.clear_filters()}
             </a>
           )
         }
@@ -108,18 +109,18 @@ const inputClass = "w-full rounded-md border border-input bg-background px-3 py-
 
   {
     query.length === 0 ? (
-      <p class="text-muted-foreground">{t("Enter a term to search the catalog.")}</p>
+      <p class="text-muted-foreground">{m.enter_a_term_to_search_the_catalog()}</p>
     ) : cards.length === 0 ? (
       <div class="rounded-lg border border-dashed border-border p-12 text-center">
-        <p class="txt-compact-large-plus">{t("No results for “{query}”", { query })}</p>
+        <p class="txt-compact-large-plus">{m.no_results_for({ query })}</p>
         <p class="mt-2 text-sm text-muted-foreground">
-          {t("Try a different spelling or a broader term.")}
+          {m.try_a_different_spelling_or_a_broader_term()}
         </p>
       </div>
     ) : (
       <>
         <p class="mb-4 text-sm text-muted-foreground">
-          {paged ? t("Results for “{query}”", { query }) : cards.length === 1 ? t("1 result for “{query}”", { query }) : t("{count} results for “{query}”", { count: cards.length, query })}
+          {paged ? m.results_for({ query }) : m.result_count({ count: cards.length, query })}
         </p>
         <div class="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4">
           {cards.map((card) => (
@@ -132,9 +133,9 @@ const inputClass = "w-full rounded-md border border-input bg-background px-3 py-
 
   {
     nextPagePath && (
-      <nav class="mt-10 flex justify-center" aria-label={t("Pagination")}>
+      <nav class="mt-10 flex justify-center" aria-label={m.pagination()}>
         <a href={nextPagePath} class="rounded-lg border border-border px-5 py-2.5 text-sm">
-          {t("Next")}
+          {m.next()}
         </a>
       </nav>
     )

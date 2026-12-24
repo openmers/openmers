@@ -1,10 +1,10 @@
 ---
-const { t } = Astro.locals
+import { m } from "../../../paraglide/messages.js"
 ---
 
 <div class="flex flex-col gap-1">
   <label for="checkout-phone-code" class="txt-compact-small text-muted-foreground">
-    {t("Code from the SMS")}
+    {m.code_from_the_sms()}
   </label>
   <input
     id="checkout-phone-code"
@@ -18,9 +18,7 @@ const { t } = Astro.locals
   />
   <p id="checkout-phone-code-hint" class="txt-compact-small text-muted-foreground">
     {
-      t(
-        "No message after a minute? Leave the code empty and place the order again to get a new one.",
-      )
+      m.no_message_after_a_minute_leave_the_code()
     }
   </p>
 </div>

@@ -1,5 +1,6 @@
 ---
 import type { AccountAddressEditProps } from "../../../lib/accountAddressesView"
+import { m } from "../../../paraglide/messages.js"
 import Layout from "../Layout.astro"
 import AccountAddressFields from "./accountAddressFields.astro"
 
@@ -34,7 +35,7 @@ const actionPath = `${addressesPath}/${encodeURIComponent(id)}`
 >
   <div class="mb-4 flex items-center justify-between gap-4">
     <h1 class="text-3xl font-semibold">{t(title)}</h1>
-    <a href={addressesPath} class={linkClass}>{t("Your addresses")}</a>
+    <a href={addressesPath} class={linkClass}>{m.your_addresses()}</a>
   </div>
 
   {
@@ -59,10 +60,10 @@ const actionPath = `${addressesPath}/${encodeURIComponent(id)}`
       type="submit"
       class="mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
     >
-      {t("Save address")}
+      {m.save_address()}
     </button>
   </form>
 
-  <a href={addressesPath} class={`${linkClass} mt-8 inline-block`}>{t("Back to your addresses")}</a>
-  <a href={accountPath} class={`${linkClass} mt-2 inline-block`}>{t("Back to your account")}</a>
+  <a href={addressesPath} class={`${linkClass} mt-8 inline-block`}>{m.back_to_your_addresses()}</a>
+  <a href={accountPath} class={`${linkClass} mt-2 inline-block`}>{m.back_to_your_account()}</a>
 </Layout>

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest"
 import { loadAccountCredit, toCreditHistoryModel } from "./accountCredit"
 import type { ShopClient } from "./api"
-import { requestTranslator, translator } from "./i18n"
+import { requestLocale } from "./i18n"
 
 describe("toCreditHistoryModel", () => {
   it("keeps the sign and ordering of ledger rows", () => {
@@ -27,7 +27,7 @@ it("says the ledger's own reasons in the shop's language and keeps written ones"
     reason,
     createdAt: 0,
   }))
-  const shown = requestTranslator.run(translator("tr"), () => toCreditHistoryModel(rows, "tr"))
+  const shown = requestLocale.run("tr", () => toCreditHistoryModel(rows, "tr"))
   expect(shown.map((entry) => entry.reason)).toEqual([
     "Hediye kartı ••••YTDM",
     "Sipariş 2026-000007",

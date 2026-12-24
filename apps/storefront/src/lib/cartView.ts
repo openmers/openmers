@@ -1,5 +1,5 @@
+import { m } from "../paraglide/messages.js"
 import type { ShopClient } from "./api"
-import { t } from "./i18n"
 import { wasText } from "./money"
 import { ownValue } from "./ownValue"
 import { type PersonalizationLine, personalizationLines } from "./personalizationValues"
@@ -126,13 +126,8 @@ export function reorderNotice(searchParams: URLSearchParams): string | null {
   if (searchParams.get("reordered") !== "1") return null
   // Only a count travels in the URL: free text there would let a crafted link write the notice.
   const skipped = Number(searchParams.get("skipped"))
-  if (!Number.isInteger(skipped) || skipped < 1)
-    return t("Items from your order were added to your cart.")
-  return skipped === 1
-    ? t("1 item from your order could not be added to your cart.")
-    : t("{count} items from your order could not be added to your cart.", {
-        count: Math.min(skipped, 999),
-      })
+  if (!Number.isInteger(skipped) || skipped < 1) return m.items_from_your_order_were_added_to_your()
+  return m.items_from_your_order_could_not_be_added({ count: Math.min(skipped, 999) })
 }
 
 /** Shown when the selected market currency differs from a cart that keeps its own currency. */
@@ -141,10 +136,7 @@ export function marketCartNotice(
   marketCurrency: string | undefined,
 ): string | null {
   if (!cartCurrency || !marketCurrency || cartCurrency === marketCurrency) return null
-  return t(
-    "Your cart is in {currency}. Pick a market at the top to change it; every item needs a price there.",
-    { currency: cartCurrency },
-  )
+  return m.your_cart_is_in_pick_a_market_at({ currency: cartCurrency })
 }
 
 /** Cart page notice: market currency mismatch, plus any reorder outcome from the URL. */

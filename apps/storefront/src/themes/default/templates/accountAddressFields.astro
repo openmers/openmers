@@ -2,6 +2,7 @@
 import type { AddressFormField, AddressFormModel } from "../../../lib/accountAddresses"
 import { fieldErrorAria, fieldErrorId } from "../../../lib/addressFormErrors"
 import { placeList } from "../../../lib/turkishDistricts"
+import { m } from "../../../paraglide/messages.js"
 import CountrySelect from "./countrySelect.astro"
 import TurkishPlaces from "./turkishPlaces.astro"
 
@@ -73,7 +74,7 @@ const fields: {
 <CountrySelect
   id={`${idPrefix}-country`}
   name="country"
-  label={t("Country")}
+  label={m.country()}
   value={form.country}
   lang={lang}
   required

@@ -1,6 +1,6 @@
 import { RpcError } from "@openmers/contract/client"
+import { m } from "../paraglide/messages.js"
 import type { ShopClient } from "./api"
-import { t } from "./i18n"
 import { ownValue } from "./ownValue"
 import { formatShopDate } from "./shopDate"
 
@@ -38,10 +38,10 @@ export function toDownloadModels(
   return items.map((item) => {
     const expired = item.expiresAt <= now
     const note = expired
-      ? t("Expired")
+      ? m.expired()
       : item.remaining === 0
-        ? t("Download limit reached")
-        : t("{count} downloads left · available until {date}", {
+        ? m.download_limit_reached()
+        : m.downloads_left_available_until({
             count: item.remaining,
             date: formatShopDate(lang, options, item.expiresAt),
           })

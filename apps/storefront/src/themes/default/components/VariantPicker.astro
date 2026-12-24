@@ -1,15 +1,15 @@
 ---
 import type { PickerGroup } from "../../../lib/variantPicker"
+import { m } from "../../../paraglide/messages.js"
 
 type Props = { groups: PickerGroup[] }
 const { groups } = Astro.props
-const { t } = Astro.locals
 ---
 
 <div id="options" class="flex scroll-mt-4 flex-col gap-4">
   {
     groups.map((group) => (
-      <nav aria-label={group.name || t("Options")} class="flex flex-col gap-2">
+      <nav aria-label={group.name || m.options()} class="flex flex-col gap-2">
         {group.name && <p class="text-sm text-muted-foreground">{group.name}</p>}
         <ul class="flex flex-wrap gap-2">
           {group.values.map((value) => (
@@ -27,7 +27,7 @@ const { t } = Astro.locals
                 ]}
               >
                 {value.name}
-                {!value.inStock && <span class="sr-only">({t("Out of stock")})</span>}
+                {!value.inStock && <span class="sr-only">({m.out_of_stock()})</span>}
               </a>
             </li>
           ))}

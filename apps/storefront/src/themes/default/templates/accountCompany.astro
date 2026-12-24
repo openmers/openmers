@@ -1,6 +1,7 @@
 ---
 import { taxIdHint, taxIdTypeHint } from "../../../lib/accountCompany"
 import type { AccountCompanyProps } from "../../../lib/accountCompanyView"
+import { m } from "../../../paraglide/messages.js"
 import Layout from "../Layout.astro"
 
 type Props = AccountCompanyProps
@@ -35,7 +36,7 @@ const labelClass = "txt-compact-small text-muted-foreground"
 >
   <div class="mb-4 flex items-center justify-between gap-4">
     <h1 class="text-3xl font-semibold">{t(title)}</h1>
-    <a href={accountPath} class={linkClass}>{t("Account")}</a>
+    <a href={accountPath} class={linkClass}>{m.account()}</a>
   </div>
 
   {
@@ -61,17 +62,17 @@ const labelClass = "txt-compact-small text-muted-foreground"
             <p class="txt-compact-large-plus">{membership.name}</p>
             <dl class="mt-4 flex flex-col gap-2 text-sm">
               <div class="flex justify-between gap-4">
-                <dt class="text-muted-foreground">{t("Status")}</dt>
+                <dt class="text-muted-foreground">{m.status()}</dt>
                 <dd>{t(membership.statusLabel)}</dd>
               </div>
               <div class="flex justify-between gap-4">
-                <dt class="text-muted-foreground">{t("Role")}</dt>
+                <dt class="text-muted-foreground">{m.role()}</dt>
                 <dd>{t(membership.roleLabel)}</dd>
               </div>
               {
                 membership.paymentTermsText && (
                   <div class="flex justify-between gap-4">
-                    <dt class="text-muted-foreground">{t("Payment terms")}</dt>
+                    <dt class="text-muted-foreground">{m.payment_terms()}</dt>
                     <dd>{membership.paymentTermsText}</dd>
                   </div>
                 )
@@ -79,7 +80,7 @@ const labelClass = "txt-compact-small text-muted-foreground"
               {
                 membership.priceListName && (
                   <div class="flex justify-between gap-4">
-                    <dt class="text-muted-foreground">{t("Price list")}</dt>
+                    <dt class="text-muted-foreground">{m.price_list()}</dt>
                     <dd>{membership.priceListName}</dd>
                   </div>
                 )
@@ -90,10 +91,10 @@ const labelClass = "txt-compact-small text-muted-foreground"
       </div>
     ) : (
       <section class="max-w-md rounded-lg border border-border p-6">
-        <h2 class="txt-compact-large-plus mb-4">{t("Apply for a company account")}</h2>
+        <h2 class="txt-compact-large-plus mb-4">{m.apply_for_a_company_account()}</h2>
         <form method="post" action={companyPath} class="flex flex-col gap-3">
           <input type="hidden" name="action" value="apply" />
-          <label for="company-name" class={labelClass}>{t("Company name")}</label>
+          <label for="company-name" class={labelClass}>{m.company_name()}</label>
           <input
             id="company-name"
             name="name"
@@ -103,7 +104,7 @@ const labelClass = "txt-compact-small text-muted-foreground"
             value={form.name}
             class={inputClass}
           />
-          <label for="company-tax-id" class={labelClass}>{t("Tax id")}</label>
+          <label for="company-tax-id" class={labelClass}>{m.tax_id_2()}</label>
           <input
             id="company-tax-id"
             name="taxId"
@@ -115,7 +116,7 @@ const labelClass = "txt-compact-small text-muted-foreground"
             class={inputClass}
           />
           <p id="company-tax-id-hint" class="txt-compact-small text-muted-foreground">{taxIdHint()}</p>
-          <label for="company-tax-id-type" class={labelClass}>{t("Tax id type")}</label>
+          <label for="company-tax-id-type" class={labelClass}>{m.tax_id_type_2()}</label>
           <input
             id="company-tax-id-type"
             name="taxIdType"
@@ -124,16 +125,16 @@ const labelClass = "txt-compact-small text-muted-foreground"
             minlength={2}
             maxlength={16}
             aria-describedby="company-tax-id-type-hint"
-            placeholder={t("e.g. TR")}
+            placeholder={m.e_g_tr()}
             value={form.taxIdType}
             class={inputClass}
           />
           <p id="company-tax-id-type-hint" class="txt-compact-small text-muted-foreground">{taxIdTypeHint()}</p>
-          <button type="submit" class={buttonClass}>{t("Submit application")}</button>
+          <button type="submit" class={buttonClass}>{m.submit_application()}</button>
         </form>
       </section>
     )
   }
 
-  <a href={accountPath} class={`${linkClass} mt-8 inline-block`}>{t("Back to your account")}</a>
+  <a href={accountPath} class={`${linkClass} mt-8 inline-block`}>{m.back_to_your_account()}</a>
 </Layout>

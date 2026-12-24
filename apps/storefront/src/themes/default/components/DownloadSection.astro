@@ -1,17 +1,17 @@
 ---
 import { DOWNLOAD_FIELD, type DownloadModel } from "../../../lib/orderDownloads"
+import { m } from "../../../paraglide/messages.js"
 
 // Digital downloads of an order. Each button posts the entitlement id; the server answers with a
 // redirect to a short-lived link, so the page itself never holds one. Without `actionPath` the
 // form posts back to the current URL (the guest page keeps its token that way).
 type Props = { downloads: DownloadModel[]; actionPath?: string }
 const { downloads, actionPath } = Astro.props
-const { t } = Astro.locals
 ---
 
 {downloads.length > 0 && (
   <section class="mb-6 rounded-lg border border-border p-4">
-    <h2 class="txt-compact-large-plus mb-2">{t("Downloads")}</h2>
+    <h2 class="txt-compact-large-plus mb-2">{m.downloads()}</h2>
     <ul class="flex flex-col gap-3">
       {downloads.map((item) => (
         <li class="flex flex-wrap items-center justify-between gap-3 text-sm">
@@ -24,14 +24,14 @@ const { t } = Astro.locals
               <input type="hidden" name={DOWNLOAD_FIELD} value={item.id} />
               <button
                 type="submit"
-                aria-label={t("Download {file}", { file: item.label })}
+                aria-label={m.download_2({ file: item.label })}
                 class="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
               >
-                {t("Download")}
+                {m.download()}
               </button>
             </form>
           ) : (
-            <span class="text-muted-foreground">{t("Unavailable")}</span>
+            <span class="text-muted-foreground">{m.unavailable()}</span>
           )}
         </li>
       ))}

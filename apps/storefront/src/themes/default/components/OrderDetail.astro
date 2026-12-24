@@ -7,6 +7,7 @@ import {
   paymentStatusLabel,
   shipmentStateLabel,
 } from "../../../lib/orderLabels"
+import { m } from "../../../paraglide/messages.js"
 import PersonalizationLines from "./PersonalizationLines.astro"
 
 // Order status, lines, totals, payments and shipments; shared by the account and guest order pages.
@@ -47,10 +48,10 @@ const progress = fulfillmentStatusLabel(waiting ? "unfulfilled" : fulfillmentSta
 ---
 
 <dl class="mb-8 grid grid-cols-2 gap-3 rounded-lg border border-border p-4 text-sm md:grid-cols-4">
-  <div><dt class="text-muted-foreground">{t("State")}</dt><dd>{t(orderStateLabel(state))}</dd></div>
-  <div><dt class="text-muted-foreground">{t("Payment")}</dt><dd>{t(paymentStatusLabel(paymentStatus, state))}</dd></div>
-  <div><dt class="text-muted-foreground">{t("Fulfillment")}</dt><dd>{t(progress)}</dd></div>
-  <div><dt class="text-muted-foreground">{t("Total")}</dt><dd>{totals.totalText}</dd></div>
+  <div><dt class="text-muted-foreground">{m.state()}</dt><dd>{t(orderStateLabel(state))}</dd></div>
+  <div><dt class="text-muted-foreground">{m.payment()}</dt><dd>{t(paymentStatusLabel(paymentStatus, state))}</dd></div>
+  <div><dt class="text-muted-foreground">{m.fulfillment()}</dt><dd>{t(progress)}</dd></div>
+  <div><dt class="text-muted-foreground">{m.total()}</dt><dd>{totals.totalText}</dd></div>
 </dl>
 
 {paymentTermsText && <p class="mb-8 text-sm text-muted-foreground">{paymentTermsText}</p>}
@@ -67,7 +68,7 @@ const progress = fulfillmentStatusLabel(waiting ? "unfulfilled" : fulfillmentSta
 )}
 
 <section class="mb-8">
-  <h2 class="txt-compact-large-plus mb-3">{t("Items")}</h2>
+  <h2 class="txt-compact-large-plus mb-3">{m.items()}</h2>
   <ul class="divide-y divide-border rounded-lg border border-border">
     {lines.map((line) => (
       <li class="flex flex-col gap-1 px-4 py-3 md:flex-row md:items-center md:justify-between">
@@ -87,34 +88,34 @@ const progress = fulfillmentStatusLabel(waiting ? "unfulfilled" : fulfillmentSta
 
 <div class="mb-8 grid gap-8 lg:grid-cols-2">
   <section>
-    <h2 class="txt-compact-large-plus mb-3">{t("Totals")}</h2>
+    <h2 class="txt-compact-large-plus mb-3">{m.totals()}</h2>
     <dl class="flex flex-col gap-2 text-sm">
-      <div class="flex justify-between"><dt class="text-muted-foreground">{t("Subtotal")}</dt><dd>{totals.subtotalText}</dd></div>
-      <div class="flex justify-between"><dt class="text-muted-foreground">{t("Shipping")}</dt><dd>{totals.shippingText}</dd></div>
+      <div class="flex justify-between"><dt class="text-muted-foreground">{m.subtotal()}</dt><dd>{totals.subtotalText}</dd></div>
+      <div class="flex justify-between"><dt class="text-muted-foreground">{m.shipping()}</dt><dd>{totals.shippingText}</dd></div>
       {totals.paymentFeeText && (
-        <div class="flex justify-between"><dt class="text-muted-foreground">{t("Payment fee")}</dt><dd>{totals.paymentFeeText}</dd></div>
+        <div class="flex justify-between"><dt class="text-muted-foreground">{m.payment_fee()}</dt><dd>{totals.paymentFeeText}</dd></div>
       )}
       {totals.tipText && (
-        <div class="flex justify-between"><dt class="text-muted-foreground">{t("Tip")}</dt><dd>{totals.tipText}</dd></div>
+        <div class="flex justify-between"><dt class="text-muted-foreground">{m.tip()}</dt><dd>{totals.tipText}</dd></div>
       )}
-      <div class="flex justify-between border-t border-border pt-2 font-medium"><dt>{t("Total")}</dt><dd>{totals.totalText}</dd></div>
-      <div class="flex justify-between text-muted-foreground"><dt>{t("Includes tax")}</dt><dd>{totals.taxText}</dd></div>
+      <div class="flex justify-between border-t border-border pt-2 font-medium"><dt>{m.total()}</dt><dd>{totals.totalText}</dd></div>
+      <div class="flex justify-between text-muted-foreground"><dt>{m.includes_tax()}</dt><dd>{totals.taxText}</dd></div>
       {totals.discountText && (
-        <div class="flex justify-between text-muted-foreground"><dt>{t("Discount already applied")}</dt><dd>{totals.discountText}</dd></div>
+        <div class="flex justify-between text-muted-foreground"><dt>{m.discount_already_applied()}</dt><dd>{totals.discountText}</dd></div>
       )}
     </dl>
   </section>
   <section>
-    <h2 class="txt-compact-large-plus mb-3">{t("Payments")}</h2>
+    <h2 class="txt-compact-large-plus mb-3">{m.payments()}</h2>
     {paymentMethod && <p class="mb-2 text-sm">{paymentMethod}</p>}
     {payments.length === 0
-      ? !paymentMethod && <p class="text-sm text-muted-foreground">{t("No payments recorded.")}</p>
+      ? !paymentMethod && <p class="text-sm text-muted-foreground">{m.no_payments_recorded()}</p>
       : (
         <ul class="flex flex-col gap-2 text-sm">
           {payments.map((payment) => (
             <li class="flex justify-between gap-4">
               <span>{t(paymentStateLabel(payment.state))}</span>
-              <span>{payment.amountText} {payment.refundedText && <span class="text-muted-foreground">({t("refunded {amount}", { amount: payment.refundedText })})</span>}</span>
+              <span>{payment.amountText} {payment.refundedText && <span class="text-muted-foreground">({m.refunded_2({ amount: payment.refundedText })})</span>}</span>
             </li>
           ))}
         </ul>
@@ -122,11 +123,11 @@ const progress = fulfillmentStatusLabel(waiting ? "unfulfilled" : fulfillmentSta
   </section>
 </div>
 
-{collected && <p class="mb-8 text-sm">{t("Pick up at {place}", { place: pickup })}</p>}
+{collected && <p class="mb-8 text-sm">{m.pick_up_at({ place: pickup })}</p>}
 
 {deliveryLines.length > 0 && !collected && (
   <section class="mb-8">
-    <h2 class="txt-compact-large-plus mb-3">{t("Delivery address")}</h2>
+    <h2 class="txt-compact-large-plus mb-3">{m.delivery_address()}</h2>
     <address class="text-sm not-italic">
       {deliveryLines.map((line) => <span class="block">{line}</span>)}
     </address>
@@ -134,9 +135,9 @@ const progress = fulfillmentStatusLabel(waiting ? "unfulfilled" : fulfillmentSta
 )}
 
 <section class="mb-8">
-  <h2 class="txt-compact-large-plus mb-3">{t("Fulfillments")}</h2>
+  <h2 class="txt-compact-large-plus mb-3">{m.fulfillments()}</h2>
   {fulfillments.length === 0
-    ? <p class="text-sm text-muted-foreground">{t("No shipments yet.")}</p>
+    ? <p class="text-sm text-muted-foreground">{m.no_shipments_yet()}</p>
     : (
       <ul class="flex flex-col gap-2 text-sm">
         {fulfillments.map((fulfillment) => (
@@ -148,9 +149,9 @@ const progress = fulfillmentStatusLabel(waiting ? "unfulfilled" : fulfillmentSta
               </span>
             )}
             {fulfillment.trackingUrl && (
-              <a href={fulfillment.trackingUrl} target="_blank" rel="noopener noreferrer" class="text-fg-interactive hover:text-fg-interactive-hover">{t("Track the parcel")}</a>
+              <a href={fulfillment.trackingUrl} target="_blank" rel="noopener noreferrer" class="text-fg-interactive hover:text-fg-interactive-hover">{m.track_the_parcel()}</a>
             )}
-            {fulfillment.deliveredText && <span>{t(collected ? "Picked up {date}" : "Delivered {date}", { date: fulfillment.deliveredText })}</span>}
+            {fulfillment.deliveredText && <span>{collected ? m.picked_up_2({ date: fulfillment.deliveredText }) : m.delivered_2({ date: fulfillment.deliveredText })}</span>}
           </li>
         ))}
       </ul>

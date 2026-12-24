@@ -1,5 +1,6 @@
 ---
 import type { FindOrderProps } from "../../../lib/findOrder"
+import { m } from "../../../paraglide/messages.js"
 import Layout from "../Layout.astro"
 
 type Props = FindOrderProps
@@ -11,14 +12,14 @@ const inputClass = "rounded-md border border-input bg-background px-3 py-1.5 tex
 ---
 
 <Layout
-  title={t("Find your order")}
+  title={m.find_your_order()}
   lang={lang}
   defaultLang={defaultLang}
   canonicalPath={canonicalPath}
-  description={t("Find your order")}
+  description={m.find_your_order()}
   robots="noindex"
 >
-  <h1 class="mb-6 text-3xl font-semibold">{t("Find your order")}</h1>
+  <h1 class="mb-6 text-3xl font-semibold">{m.find_your_order()}</h1>
   {statusMessage && (
     <p role="status" class="mb-6 rounded-lg border border-border bg-muted px-4 py-3 text-sm text-foreground">
       {t(statusMessage)}
@@ -31,16 +32,16 @@ const inputClass = "rounded-md border border-input bg-background px-3 py-1.5 tex
   )}
   {needsEmail ? (
     <p class="max-w-sm text-sm text-muted-foreground">
-      {t("This shop cannot send e-mail yet. Please contact the shop about your order.")}
+      {m.this_shop_cannot_send_e_mail_yet_please()}
     </p>
   ) : (
     <form method="post" action={canonicalPath} class="flex max-w-sm flex-col gap-3">
       <p class="text-sm text-muted-foreground">
-        {t("Enter your order number and the e-mail you ordered with. We send you a link to the order.")}
+        {m.enter_your_order_number_and_the_e_mail()}
       </p>
-      <label for="number" class={labelClass}>{t("Order number")}</label>
+      <label for="number" class={labelClass}>{m.order_number()}</label>
       <input id="number" name="number" maxlength="64" value={number} required class={inputClass} />
-      <label for="email" class={labelClass}>{t("Email")}</label>
+      <label for="email" class={labelClass}>{m.email()}</label>
       <input
         id="email"
         name="email"
@@ -55,7 +56,7 @@ const inputClass = "rounded-md border border-input bg-background px-3 py-1.5 tex
         type="submit"
         class="mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
       >
-        {t("Send the link")}
+        {m.send_the_link()}
       </button>
     </form>
   )}

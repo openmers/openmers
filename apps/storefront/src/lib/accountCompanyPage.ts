@@ -10,6 +10,7 @@ import type { AccountCompanyResult } from "./accountCompanyView"
 import { accountCompanyPath, accountPath, resolveAccountRoute } from "./accountRoutes"
 import { createShopApi, getChannelInfo } from "./api"
 import { signInTo } from "./nextPath"
+import { langInPath } from "./pageAddress"
 import { copyResponseCookies, type VisitorContext, visitorFrom } from "./visitor"
 
 // Request handling for the company application page (root + language-prefixed). Templates only print
@@ -50,7 +51,7 @@ async function resolve(
   Astro.response.headers.set("cache-control", "no-store")
   Astro.response.headers.set("referrer-policy", "same-origin")
   Astro.response.headers.set("x-robots-tag", "noindex")
-  const route = resolveAccountRoute(Astro.params.lang, info)
+  const route = resolveAccountRoute(langInPath(Astro), info)
   if (route === null) {
     Astro.response.status = MISSING_STATUS
     return { view: "missing", lang: info.defaultLang, defaultLang: info.defaultLang }

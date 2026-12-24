@@ -1,4 +1,6 @@
 ---
+import { m } from "../../../paraglide/messages.js"
+
 type Props = {
   agreementLinks: { href: string; label: string }[]
   /** What the shopper ticked before the order needed one more answer. */
@@ -9,7 +11,7 @@ type Props = {
 const { agreementLinks, ticked, marketingEmail } = Astro.props
 const { t } = Astro.locals
 // The link sits inside the sentence, at a different place in each language.
-const [termsBefore, termsAfter] = t("I agree to the {terms}.").split("{terms}")
+const [termsBefore, termsAfter] = m.i_agree_to_the().split("{terms}")
 ---
 {
   agreementLinks.length > 0 && (
@@ -33,10 +35,10 @@ const [termsBefore, termsAfter] = t("I agree to the {terms}.").split("{terms}")
     <label class="flex items-start gap-2 text-sm">
       <input type="checkbox" name="consents" value="marketing_email" checked={ticked.includes("marketing_email")} class="mt-1" />
       <span class="flex flex-col">
-        {t("Send me marketing e-mails")}
+        {m.send_me_marketing_e_mails()}
         {marketingEmail === null && (
           <span class="text-muted-foreground">
-            {t("We will send you a link to confirm your address.")}
+            {m.we_will_send_you_a_link_to_confirm()}
           </span>
         )}
       </span>

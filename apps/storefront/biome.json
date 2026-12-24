@@ -1,7 +1,9 @@
 {
   "root": false,
   "extends": "//",
-  "files": { "includes": ["**", "!.astro", "!dist", "!dist-cloudflare", "!.wrangler"] },
+  "files": {
+    "includes": ["**", "!.astro", "!src/paraglide", "!dist", "!dist-cloudflare", "!.wrangler"]
+  },
   "overrides": [
     {
       "includes": ["**/*.astro"],

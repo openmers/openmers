@@ -1,11 +1,11 @@
 ---
 import type { CardModel } from "../../../lib/present"
 import { ratingLabel } from "../../../lib/ratings"
+import { m } from "../../../paraglide/messages.js"
 import Price from "./Price.astro"
 
 type Props = { card: CardModel }
 const { card } = Astro.props
-const { t } = Astro.locals
 const rating = card.rating
 ---
 
@@ -22,7 +22,7 @@ const rating = card.rating
         />
       ) : (
         <div class="flex size-full items-center justify-center text-sm text-muted-foreground">
-          {t("No image")}
+          {m.no_image()}
         </div>
       )
     }

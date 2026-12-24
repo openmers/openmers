@@ -8,7 +8,7 @@ const file = readFileSync(
 
 describe("ReturnSection", () => {
   it("shows the empty state when returns are allowed but no line is returnable", () => {
-    expect(file).toContain("Nothing left to return.")
+    expect(file).toContain("m.nothing_left_to_return()")
     expect(file).toContain("returnSettings.canRequest && formLines.length === 0")
   })
 })

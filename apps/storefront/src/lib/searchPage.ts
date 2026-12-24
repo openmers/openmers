@@ -1,3 +1,4 @@
+import { m } from "../paraglide/messages.js"
 import { validCursor } from "./accountOrders"
 import { type ChannelInfo, createShopApi, getChannelInfo } from "./api"
 import {
@@ -8,7 +9,7 @@ import {
   parseCatalogFilters,
   withCatalogFilters,
 } from "./catalogFilters"
-import { t } from "./i18n"
+import { langInPath } from "./pageAddress"
 import type { CardModel } from "./present"
 import { loadRatedCards } from "./ratings"
 
@@ -93,7 +94,7 @@ export type SearchPageResult =
 /** Language guard + filtered and sorted catalog search for the shared search page. */
 export async function handleSearchPage(Astro: SearchPageContext): Promise<SearchPageResult> {
   const info = await getChannelInfo()
-  const resolved = resolveSearchLang(Astro.params.lang, info)
+  const resolved = resolveSearchLang(langInPath(Astro), info)
   if (resolved === null) {
     Astro.response.status = 404
     return { view: "missing", lang: info.defaultLang, defaultLang: info.defaultLang }
@@ -153,8 +154,8 @@ export async function handleSearchPage(Astro: SearchPageContext): Promise<Search
       defaultLang,
       // The canonical target is the query-only page: filters and sorting never change it.
       canonicalPath: searchResultsPath(lang, defaultLang, query),
-      title: query.length > 0 ? t("Search: {query}", { query }) : t("Search"),
-      description: t("Search the store catalog."),
+      title: query.length > 0 ? m.search_2({ query }) : m.search(),
+      description: m.search_the_store_catalog(),
       actionPath,
       query,
       cards,

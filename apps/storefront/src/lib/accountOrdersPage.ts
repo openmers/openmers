@@ -1,4 +1,5 @@
 import { RpcError } from "@openmers/contract/client"
+import { m } from "../paraglide/messages.js"
 import { submitCancel, submitReorder, submitReturn } from "./accountOrderActions"
 import {
   toOrderDetailModel,
@@ -14,10 +15,10 @@ import {
   resolveAccountRoute,
 } from "./accountRoutes"
 import { createShopApi, getChannelInfo } from "./api"
-import { t } from "./i18n"
 import { signInTo } from "./nextPath"
 import * as downloads from "./orderDownloads"
 import { toGiftCardModels } from "./orderGiftCards"
+import { langInPath, visiblePath } from "./pageAddress"
 import { returnErrorMessage, returnStatusMessage } from "./returnForm"
 import { toReturnSettingsModel } from "./returnSettings"
 import { buildPath } from "./routes"
@@ -68,7 +69,7 @@ async function resolve(
   const info = await getChannelInfo()
   Astro.response.headers.set("cache-control", "no-store")
   Astro.response.headers.set("x-robots-tag", "noindex")
-  const route = resolveAccountRoute(Astro.params.lang, info)
+  const route = resolveAccountRoute(langInPath(Astro), info)
   if (route === null) {
     Astro.response.status = MISSING_STATUS
     return { view: "missing", lang: info.defaultLang, defaultLang: info.defaultLang }
@@ -123,7 +124,7 @@ export async function handleAccountOrders(
       return {
         response: redirectWithCookies(
           visitor,
-          signInTo(signInFor(lang, defaultLang), Astro.url.pathname),
+          signInTo(signInFor(lang, defaultLang), visiblePath(Astro)),
           302,
         ),
       }
@@ -206,8 +207,8 @@ export async function handleAccountOrder(
       lang,
       defaultLang,
       canonicalPath: actionPath,
-      title: t("Order {number}", { number: order.number }),
-      description: t("Order {number}", { number: order.number }),
+      title: m.order({ number: order.number }),
+      description: m.order({ number: order.number }),
       ordersPath: accountOrdersPath(lang, defaultLang),
       accountPath: accountPath(lang, defaultLang),
       signInPath: signInFor(lang, defaultLang),
@@ -228,7 +229,7 @@ export async function handleAccountOrder(
       return {
         response: redirectWithCookies(
           visitor,
-          signInTo(signInFor(lang, defaultLang), Astro.url.pathname),
+          signInTo(signInFor(lang, defaultLang), visiblePath(Astro)),
           302,
         ),
       }

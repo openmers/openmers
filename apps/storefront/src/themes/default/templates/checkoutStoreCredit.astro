@@ -1,7 +1,8 @@
 ---
+import { m } from "../../../paraglide/messages.js"
+
 type Props = { available: number; availableText: string; currency: string; lang: string }
 const { available, availableText, currency, lang } = Astro.props
-const { t } = Astro.locals
 ---
 
 <label class="flex items-start gap-2 text-sm">
@@ -15,7 +16,7 @@ const { t } = Astro.locals
     data-credit-currency={currency}
     data-credit-lang={lang}
   />
-  <span>{t("Use store credit ({amount} available)", { amount: availableText })}</span>
+  <span>{m.use_store_credit_available({ amount: availableText })}</span>
 </label>
 
 <script>

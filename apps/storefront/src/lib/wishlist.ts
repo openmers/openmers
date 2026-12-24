@@ -2,6 +2,7 @@ import { RpcError } from "@openmers/contract/client"
 import { accountPath } from "./accountRoutes"
 import { createShopApi, getChannelInfo, type ShopClient } from "./api"
 import { signInTo } from "./nextPath"
+import { visiblePath } from "./pageAddress"
 import { buildPath, parsePath } from "./routes"
 import { copyResponseCookies, type VisitorContext, visitorFrom } from "./visitor"
 
@@ -123,7 +124,7 @@ export async function handleWishlistPost(
 ): Promise<Response | null> {
   if (context.request.method !== "POST") return null
   const info = await getChannelInfo()
-  const parsed = parsePath(context.url.pathname, {
+  const parsed = parsePath(visiblePath(context), {
     defaultLang: info.defaultLang,
     langs: info.langs,
   })

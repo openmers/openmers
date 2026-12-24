@@ -1,6 +1,7 @@
 import { RpcError } from "@openmers/contract/client"
 import { accountPath } from "./accountRoutes"
 import { createShopApi, getChannelInfo, type ShopClient } from "./api"
+import { visiblePath } from "./pageAddress"
 import { requestClient } from "./requestHost"
 import { type ReviewsModel, toItem } from "./reviewsModel"
 import { buildPath, parsePath } from "./routes"
@@ -215,7 +216,7 @@ export async function handleReviewPost(
 ): Promise<Response | null> {
   if (context.request.method !== "POST") return null
   const info = await getChannelInfo()
-  const parsed = parsePath(context.url.pathname, {
+  const parsed = parsePath(visiblePath(context), {
     defaultLang: info.defaultLang,
     langs: info.langs,
   })

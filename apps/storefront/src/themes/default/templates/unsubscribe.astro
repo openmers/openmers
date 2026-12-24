@@ -1,5 +1,6 @@
 ---
 import type { UnsubscribeProps } from "../../../lib/unsubscribePage"
+import { m } from "../../../paraglide/messages.js"
 import Layout from "../Layout.astro"
 
 type Props = UnsubscribeProps
@@ -22,17 +23,17 @@ const buttonClass =
     {
       done ? (
         <p role="status" class="mt-2 text-sm text-muted-foreground">
-          {t("You have been unsubscribed from marketing e-mail.")}
+          {m.you_have_been_unsubscribed_from_marketing_e_mail()}
         </p>
       ) : (
         <>
           <p class="mt-2 text-sm text-muted-foreground">
-            {t("Stop receiving marketing e-mail at this address.")}
+            {m.stop_receiving_marketing_e_mail_at_this_address()}
           </p>
           <form method="post" action={canonicalPath} class="mt-4">
             <input type="hidden" name="token" value={token} />
             <button type="submit" class={buttonClass}>
-              {t("Unsubscribe")}
+              {m.unsubscribe()}
             </button>
           </form>
         </>

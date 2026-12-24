@@ -1,7 +1,6 @@
-import { t } from "./i18n"
+import { m } from "../paraglide/messages.js"
 
 const FALLBACK_LOCALE = "en-US"
-export const NO_PRICE = "Price on request"
 
 function moneyFormat(currency: string, lang: string): Intl.NumberFormat {
   try {
@@ -25,9 +24,9 @@ export function priceText(
   currency: string,
   lang: string,
 ): string {
-  if (min === null) return t(NO_PRICE)
+  if (min === null) return m.price_on_request()
   const text = formatPrice(min, currency, lang)
-  return max !== null && max > min ? t("From {price}", { price: text }) : text
+  return max !== null && max > min ? m.from({ price: text }) : text
 }
 
 /** `{ wasText }` for a reduced price, nothing otherwise. */

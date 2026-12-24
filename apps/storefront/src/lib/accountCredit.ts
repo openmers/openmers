@@ -1,3 +1,4 @@
+import { m } from "../paraglide/messages.js"
 import { formatDeletionDate } from "./accountView"
 import type { createShopApi } from "./api"
 import { t } from "./i18n"
@@ -15,9 +16,9 @@ export type AccountCreditLedgerRow = {
 /** The ledger's own reasons in the shopper's language; what the shop or an app wrote stays as written. */
 function creditReason(reason: string): string {
   const card = /^Gift card (••••\w+)$/.exec(reason)?.[1]
-  if (card) return t("Gift card {code}", { code: card })
+  if (card) return m.gift_card({ code: card })
   const number = /^Order (\S*\d)$/.exec(reason)?.[1]
-  if (number) return t("Order {number}", { number })
+  if (number) return m.order({ number })
   return reason === "Order cancelled" || reason === "Order refunded" ? t(reason) : reason
 }
 

@@ -1,12 +1,16 @@
 import type { AstroGlobal } from "astro"
 import { getChannelInfo } from "./api"
 import { appPagePath } from "./appPagePath"
+import { langInPath } from "./pageAddress"
 import { siteOrigin } from "./siteOrigin"
 
 /** A page one of the shop's own apps adds; `null` when no live app has it. */
-export async function loadAppPage(astro: Pick<AstroGlobal, "params" | "url" | "request">) {
+export async function loadAppPage(
+  astro: Pick<AstroGlobal, "params" | "url" | "request"> & { originPathname?: string },
+) {
   const info = await getChannelInfo()
-  const { lang: prefix, slug = "" } = astro.params
+  const prefix = langInPath(astro)
+  const { slug = "" } = astro.params
   const lang = prefix
     ? info.langs.find((known) => known.toLowerCase() === prefix.toLowerCase())
     : info.defaultLang

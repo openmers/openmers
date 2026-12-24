@@ -1,9 +1,10 @@
 import { type UnitMeasure, unitMeasureSchema, unitPrice } from "@openmers/contract/unitMeasure"
 import { z } from "zod"
+import { m } from "../paraglide/messages.js"
 import type { ShopClient } from "./api"
 import { type ShownField, shownFieldsSchema } from "./customFields"
 import { t } from "./i18n"
-import { formatPrice, NO_PRICE, priceText, wasText } from "./money"
+import { formatPrice, priceText, wasText } from "./money"
 import { type PersonalizationModel, toPersonalization } from "./personalization"
 import type { CardRating } from "./ratings"
 import { buildPath } from "./routes"
@@ -220,7 +221,8 @@ export function toProduct(data: Record<string, unknown>, lang = "en"): ProductMo
           Object.entries(v.options)
             .map(([option, value]) => valueName(option, value))
             .join(" / ") || (view.variants.length > 1 ? v.sku : view.name),
-        priceText: amount === null ? t(NO_PRICE) : formatPrice(amount, variantCurrency, lang),
+        priceText:
+          amount === null ? m.price_on_request() : formatPrice(amount, variantCurrency, lang),
         ...wasText(v.prices[0]?.was, variantCurrency, lang),
         price: amount,
         ...(amount !== null && v.unitMeasure

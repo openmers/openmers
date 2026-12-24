@@ -1,5 +1,6 @@
 ---
 import { appFieldName, type CheckoutAppField } from "../../../lib/checkoutAppFields"
+import { m } from "../../../paraglide/messages.js"
 
 type Props = {
   fields: CheckoutAppField[]
@@ -8,7 +9,6 @@ type Props = {
   refused: string | null
 }
 const { fields, values, refused } = Astro.props
-const { t } = Astro.locals
 const inputClass =
   "rounded-md border border-input bg-background px-3 py-1.5 text-sm aria-invalid:border-border-error"
 const invalid = (id: string) => (id === refused ? "true" : undefined)
@@ -40,7 +40,7 @@ const invalid = (id: string) => (id === refused ? "true" : undefined)
     return (
       <div class="flex flex-col gap-1">
         <label for={name} class="txt-compact-small text-muted-foreground">
-          {required ? label : t("{label} (optional)").replace("{label}", () => label)}
+          {required ? label : m.optional().replace("{label}", () => label)}
         </label>
         {type === "choice" ? (
           <select
@@ -51,7 +51,7 @@ const invalid = (id: string) => (id === refused ? "true" : undefined)
             aria-invalid={invalid(id)}
             class={inputClass}
           >
-            <option value="">{t("Choose…")}</option>
+            <option value="">{m.choose()}</option>
             {options.map((option) => (
               <option value={option.value} selected={values[id] === option.value}>
                 {option.label}

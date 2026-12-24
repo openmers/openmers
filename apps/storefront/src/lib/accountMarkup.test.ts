@@ -21,6 +21,6 @@ describe("account orders empty state", () => {
 
   it("links to the storefront home with a Continue shopping link", () => {
     expect(ordersFile).toContain("href={buildPath({ lang }, defaultLang)}")
-    expect(ordersFile).toContain("Continue shopping")
+    expect(ordersFile).toContain("{m.continue_shopping()}")
   })
 })

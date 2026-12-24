@@ -1,6 +1,7 @@
 ---
 import { MIN_PASSWORD, passwordHint } from "../../../lib/accountHints"
 import type { AccountCustomerModel } from "../../../lib/accountView"
+import { m } from "../../../paraglide/messages.js"
 
 type Props = {
   customer: AccountCustomerModel
@@ -11,7 +12,6 @@ type Props = {
   companyPath: string
 }
 const { customer, accountPath, ordersPath, addressesPath, companyPath } = Astro.props
-const { t } = Astro.locals
 const inputClass = "rounded-md border border-input bg-background px-3 py-1.5 text-sm"
 const buttonClass =
   "mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
@@ -23,23 +23,23 @@ const sectionClass = "mt-8 flex max-w-md flex-col gap-3 rounded-lg border border
 <div class="max-w-md rounded-lg border border-border p-6">
   <p class="txt-compact-large-plus">{customer.displayName}</p>
   <p class="mt-1 text-sm text-muted-foreground">{customer.email}</p>
-  <a href={ordersPath} class={`${linkClass} mt-4 inline-block`}>{t("My orders")}</a>
-  <a href={addressesPath} class={`${linkClass} mt-2 block`}>{t("My addresses")}</a>
-  <a href={companyPath} class={`${linkClass} mt-2 block`}>{t("Company account")}</a>
+  <a href={ordersPath} class={`${linkClass} mt-4 inline-block`}>{m.my_orders()}</a>
+  <a href={addressesPath} class={`${linkClass} mt-2 block`}>{m.my_addresses()}</a>
+  <a href={companyPath} class={`${linkClass} mt-2 block`}>{m.company_account()}</a>
   <form method="post" action={accountPath} class="mt-2">
     <input type="hidden" name="action" value="exportData" />
-    <button type="submit" class={linkClass}>{t("Download my data")}</button>
+    <button type="submit" class={linkClass}>{m.download_my_data()}</button>
   </form>
   <form method="post" action={accountPath} class="mt-6">
-    <button type="submit" class={buttonClass}>{t("Sign out")}</button>
+    <button type="submit" class={buttonClass}>{m.sign_out()}</button>
   </form>
 </div>
 
 <form method="post" action={accountPath} class={sectionClass}>
-  <h2 class="txt-compact-large-plus">{t("Your name")}</h2>
+  <h2 class="txt-compact-large-plus">{m.your_name()}</h2>
   <input type="hidden" name="action" value="updateProfile" />
   <input type="hidden" name="version" value={customer.version} />
-  <label for="firstName" class={labelClass}>{t("First name")}</label>
+  <label for="firstName" class={labelClass}>{m.first_name()}</label>
   <input
     id="firstName"
     name="firstName"
@@ -48,7 +48,7 @@ const sectionClass = "mt-8 flex max-w-md flex-col gap-3 rounded-lg border border
     value={customer.firstName}
     class={inputClass}
   />
-  <label for="lastName" class={labelClass}>{t("Last name")}</label>
+  <label for="lastName" class={labelClass}>{m.last_name()}</label>
   <input
     id="lastName"
     name="lastName"
@@ -57,14 +57,14 @@ const sectionClass = "mt-8 flex max-w-md flex-col gap-3 rounded-lg border border
     value={customer.lastName}
     class={inputClass}
   />
-  <button type="submit" class={buttonClass}>{t("Save name")}</button>
+  <button type="submit" class={buttonClass}>{m.save_name()}</button>
 </form>
 
 <form method="post" action={accountPath} class={sectionClass}>
-  <h2 class="txt-compact-large-plus">{t("Change password")}</h2>
+  <h2 class="txt-compact-large-plus">{m.change_password()}</h2>
   <input type="hidden" name="action" value="changePassword" />
   <input type="hidden" name="username" autocomplete="username" value={customer.email} />
-  <label for="currentPassword" class={labelClass}>{t("Current password")}</label>
+  <label for="currentPassword" class={labelClass}>{m.current_password()}</label>
   <input
     id="currentPassword"
     name="currentPassword"
@@ -74,7 +74,7 @@ const sectionClass = "mt-8 flex max-w-md flex-col gap-3 rounded-lg border border
     required
     class={inputClass}
   />
-  <label for="newPassword" class={labelClass}>{t("New password")}</label>
+  <label for="newPassword" class={labelClass}>{m.new_password()}</label>
   <input
     id="newPassword"
     name="newPassword"
@@ -87,6 +87,6 @@ const sectionClass = "mt-8 flex max-w-md flex-col gap-3 rounded-lg border border
     class={inputClass}
   />
   <p id="newPassword-hint" class="txt-compact-small text-muted-foreground">{passwordHint()}</p>
-  <p class="text-sm text-muted-foreground">{t("Other devices will be signed out.")}</p>
-  <button type="submit" class={buttonClass}>{t("Change password")}</button>
+  <p class="text-sm text-muted-foreground">{m.other_devices_will_be_signed_out()}</p>
+  <button type="submit" class={buttonClass}>{m.change_password()}</button>
 </form>

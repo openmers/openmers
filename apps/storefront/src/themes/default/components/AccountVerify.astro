@@ -1,23 +1,24 @@
 ---
+import { m } from "../../../paraglide/messages.js"
+
 type Props = {
   verifyPath: string
   token: string
 }
 
 const { verifyPath, token } = Astro.props
-const { t } = Astro.locals
 const buttonClass =
   "mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
 ---
 
 <div class="max-w-md rounded-lg border border-border p-6">
   <p class="text-sm text-muted-foreground">
-    {t("Confirm that this address belongs to you. Opening this page did not verify it; the button below does.")}
+    {m.confirm_that_this_address_belongs_to_you_opening()}
   </p>
   <form method="post" action={verifyPath} class="mt-4">
     <input type="hidden" name="token" value={token} />
     <button type="submit" class={buttonClass}>
-      {t("Confirm my email")}
+      {m.confirm_my_email()}
     </button>
   </form>
 </div>

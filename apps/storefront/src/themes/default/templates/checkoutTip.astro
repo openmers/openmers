@@ -1,5 +1,6 @@
 ---
 import type { CheckoutTipModel } from "../../../lib/checkoutTip"
+import { m } from "../../../paraglide/messages.js"
 
 type Props = { checkoutPath: string; tip: CheckoutTipModel }
 const { checkoutPath, tip } = Astro.props
@@ -7,8 +8,8 @@ const { t } = Astro.locals
 ---
 
 <section id="tip" class="rounded-lg border border-border p-4">
-  <h2 class="txt-compact-large-plus mb-1">{t("Add a tip")}</h2>
-  <p class="mb-4 text-sm text-muted-foreground">{t("Show your support for the team. It is up to you.")}</p>
+  <h2 class="txt-compact-large-plus mb-1">{m.add_a_tip()}</h2>
+  <p class="mb-4 text-sm text-muted-foreground">{m.show_your_support_for_the_team_it_is()}</p>
   <form method="post" action={checkoutPath} class="flex flex-col gap-3">
     <input type="hidden" name="action" value="tip" />
     <input type="hidden" name="digits" value={tip.digits} />
@@ -19,7 +20,7 @@ const { t } = Astro.locals
       </label>
     ))}
     <label class="flex flex-col gap-1 text-sm">
-      <span class="text-muted-foreground">{t("Amount ({currency})", { currency: tip.currency })}</span>
+      <span class="text-muted-foreground">{m.amount_2({ currency: tip.currency })}</span>
       <input
         name="amount"
         inputmode="decimal"
@@ -28,7 +29,7 @@ const { t } = Astro.locals
       />
     </label>
     <button type="submit" class="mt-2 w-fit rounded-md border border-border px-4 py-2 text-sm hover:bg-muted">
-      {t("Update tip")}
+      {m.update_tip()}
     </button>
   </form>
 </section>

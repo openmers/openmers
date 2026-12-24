@@ -8,6 +8,7 @@
       "!.orkestra",
       "!pnpm-lock.yaml",
       "!**/dist",
+      "!**/paraglide",
       "!**/dist-cloudflare",
       "!**/.wrangler",
       "!**/wrangler.*.jsonc",

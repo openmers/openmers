@@ -31,6 +31,7 @@ import {
   toCheckoutModel,
 } from "./checkoutView"
 import { signInTo } from "./nextPath"
+import { langInPath } from "./pageAddress"
 import {
   copyResponseCookies,
   redirectWithCookies,
@@ -233,7 +234,7 @@ export async function handleCheckoutPage(
 ): Promise<CheckoutPageResult> {
   const info = await getChannelInfo()
   Astro.response.headers.set("cache-control", "no-store")
-  const resolved = resolveCheckoutRoute(Astro.params.lang, info, kind)
+  const resolved = resolveCheckoutRoute(langInPath(Astro), info, kind)
   if (resolved && "redirect" in resolved)
     return { response: Astro.redirect(resolved.redirect, 301) }
   if (!resolved) return missing(Astro, info.defaultLang, info.defaultLang)

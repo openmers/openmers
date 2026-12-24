@@ -1,4 +1,5 @@
 import { RpcError } from "@openmers/contract/client"
+import { m } from "../paraglide/messages.js"
 import { validCursor } from "./accountOrders"
 import type { ChannelInfo, ShopClient } from "./api"
 import {
@@ -9,7 +10,6 @@ import {
   withCatalogFilters,
 } from "./catalogFilters"
 import { htmlToText } from "./htmlText"
-import { t } from "./i18n"
 import type { CardModel } from "./present"
 import { type CollectionModel, toCollection } from "./presentContent"
 import { loadRatedCards } from "./ratings"
@@ -60,7 +60,7 @@ export async function loadListing(
 
 /** The whole catalog shown with the collection page. */
 const allProducts = (): CollectionModel => ({
-  title: t("All products"),
+  title: m.all_products(),
   description: null,
   seoTitle: null,
   seoDescription: null,

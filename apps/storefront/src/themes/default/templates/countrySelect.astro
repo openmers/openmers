@@ -1,6 +1,7 @@
 ---
 import { fieldErrorAria, fieldErrorId } from "../../../lib/addressFormErrors"
 import { countryOptions } from "../../../lib/countries"
+import { m } from "../../../paraglide/messages.js"
 
 type Props = {
   id: string
@@ -39,7 +40,7 @@ const selected = value.trim().toUpperCase()
     class={`${selectClass} ${error ? "border-border-error" : ""}`}
     {...fieldErrorAria(name, error)}
   >
-    <option value="">{t("Select a country")}</option>
+    <option value="">{m.select_a_country()}</option>
     {
       options.map((option) => (
         <option value={option.code} selected={option.code === selected}>

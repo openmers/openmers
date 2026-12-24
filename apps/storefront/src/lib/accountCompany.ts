@@ -1,6 +1,6 @@
+import { m } from "../paraglide/messages.js"
 import { paymentTermsText } from "./accountOrders"
 import type { ShopClient } from "./api"
-import { t } from "./i18n"
 import { ownValue } from "./ownValue"
 
 // Presentation model, form parsing and redirect messages for the JS-free company application page.
@@ -14,11 +14,11 @@ export const TAX_ID_TYPE_MIN_LENGTH = 2
 export const TAX_ID_TYPE_MAX_LENGTH = 16
 
 export function taxIdHint(): string {
-  return t("At most {count} characters", { count: TAX_ID_MAX_LENGTH })
+  return m.at_most_characters({ count: TAX_ID_MAX_LENGTH })
 }
 
 export function taxIdTypeHint(): string {
-  return t("{min} to {max} characters", {
+  return m.to_characters({
     min: TAX_ID_TYPE_MIN_LENGTH,
     max: TAX_ID_TYPE_MAX_LENGTH,
   })

@@ -11,6 +11,7 @@
     "./theme.css": "./src/theme.css"
   },
   "dependencies": {
+    "@fontsource-variable/noto-sans-arabic": "^5.3.1",
     "@internationalized/date": "^3.12.4",
     "@tanstack/table-core": "^9.3.1",
     "@tiptap/core": "^3.35.3",

@@ -1,38 +1,32 @@
 import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
-import tr from "../themes/default/locales/tr.json"
-import { pageLang, requestTranslator, t, translator } from "./i18n"
+import { m } from "../paraglide/messages.js"
+import { locales } from "../paraglide/runtime.js"
+import { directionOf, localeOf, pageLang, requestLocale, t } from "./i18n"
 
 const SRC = join(import.meta.dirname, "..")
 const files = readdirSync(SRC, { recursive: true, encoding: "utf8" })
-  .filter((file) => /\.(ts|astro)$/.test(file) && !file.includes(".test."))
+  .filter((file) => /\.(ts|astro)$/.test(file) && !/\.test\.|^paraglide/.test(file))
   .map((file) => ({ file, text: readFileSync(join(SRC, file), "utf8") }))
 
 /** Texts for machines or for the merchant, not for shoppers. */
 const NOT_THEME = /llmsTxt|robots|structuredData|jsonld|[fF]eed|errorAnswer|middleware|pixelEvents/
 
-/** `t("…")` calls, plus message tables: `code: "Sentence",` and `return "Sentence"`. */
-function shopperTexts(file: string, text: string): string[] {
-  const calls = [...text.matchAll(/\bt\(\s*("(?:[^"\\]|\\.)*")/g)]
-  const tables = /^lib/.test(file)
-    ? [...text.matchAll(/^\s*(?:(?:\w+|"[\w-]+"|\[\w+\]):|return)\s*("[A-Z][a-z][^"\\\n]*"),?$/gm)]
-    : []
-  return [...calls, ...tables].map((match) => JSON.parse(match[1] ?? '""') as string)
-}
+/** Message tables, whose English text goes through `t` later: `code: "Sentence",` and `return "Sentence"`. */
+const tableTexts = (text: string) =>
+  [...text.matchAll(/^\s*(?:(?:\w+|"[\w-]+"|\[\w+\]):|return)\s*("[A-Z][a-z][^"\\\n]*"),?$/gm)].map(
+    (match) => JSON.parse(match[1] ?? '""') as string,
+  )
 
 describe("theme texts", () => {
-  it("has a Turkish text for every text a shopper can see, with the same holes", () => {
-    const texts = tr as Record<string, string>
+  it("knows every text a table hands to the theme", () => {
     const found = files
-      .filter(({ file }) => !NOT_THEME.test(file))
-      .flatMap(({ file, text }) => shopperTexts(file, text))
-    expect(found.length).toBeGreaterThan(300)
-    expect([...new Set(found)].filter((text) => !(text in texts))).toEqual([])
-    const holes = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort()
-    for (const [text, turkish] of Object.entries(texts)) {
-      expect(holes(turkish), text).toEqual(holes(text))
-    }
+      .filter(({ file }) => file.startsWith("lib") && !NOT_THEME.test(file))
+      .flatMap(({ text }) => tableTexts(text))
+    expect(found.length).toBeGreaterThan(100)
+    const known = requestLocale.run("ar", () => found.filter((text) => t(text) === text))
+    expect([...new Set(known)]).toEqual([])
   })
 
   it("leaves no plain sentence in a template", () => {
@@ -49,16 +43,37 @@ describe("theme texts", () => {
   })
 })
 
-describe("translator", () => {
-  it("fills holes, keeps unknown texts and falls back to English", () => {
-    const turkish = translator("tr-TR")
-    expect(turkish("Order {number}", { number: "7" })).toBe("Sipariş 7")
-    expect(turkish("Linen Shirt")).toBe("Linen Shirt")
-    expect(turkish("constructor")).toBe("constructor")
-    expect(turkish(null)).toBe("")
-    expect(translator("de")("Cart")).toBe("Cart")
-    expect(t("Cart")).toBe("Cart")
-    expect(requestTranslator.run(turkish, () => t("Cart"))).toBe("Sepet")
+describe("the page's language", () => {
+  it("reads messages in the request's language, with holes and plurals", () => {
+    const cart = () => [m.cart(), m.order({ number: "7" }), t("Order cancelled"), t("Linen Shirt")]
+    expect(cart()).toEqual(["Cart", "Order 7", "Order cancelled", "Linen Shirt"])
+    expect(requestLocale.run("tr", cart)).toEqual([
+      "Sepet",
+      "Sipariş 7",
+      "Sipariş iptal edildi",
+      "Linen Shirt",
+    ])
+    expect(m.review_count({ count: 1 })).toBe("1 review")
+    expect(requestLocale.run("ar", () => m.review_count({ count: 2 }))).toBe("تقييمان")
+    expect([t(null), t("constructor")]).toEqual(["", "constructor"])
+  })
+
+  it("keeps pages that render at the same time apart", async () => {
+    const page = (locale: (typeof locales)[number]) =>
+      requestLocale.run(locale, async () => {
+        await new Promise((resolve) => setTimeout(resolve, 5))
+        return m.cart()
+      })
+    expect(await Promise.all(locales.map(page))).toEqual(["Cart", "Sepet", "السلة"])
+  })
+
+  it("falls back to English texts and knows which way a language is written", () => {
+    expect([localeOf("tr-TR"), localeOf("AR"), localeOf("de")]).toEqual(["tr", "ar", "en"])
+    expect([directionOf("ar"), directionOf("he-IL"), directionOf("tr")]).toEqual([
+      "rtl",
+      "rtl",
+      "ltr",
+    ])
   })
 
   it("reads the page language from the address", () => {

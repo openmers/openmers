@@ -1,6 +1,7 @@
 ---
 import type { CheckoutReturnProps } from "../../../lib/checkoutView"
 import { buildPath } from "../../../lib/routes"
+import { m } from "../../../paraglide/messages.js"
 import Layout from "../Layout.astro"
 
 type Props = CheckoutReturnProps
@@ -29,46 +30,46 @@ const reloadPath = `${returnPath}?reservation=${encodeURIComponent(reservation)}
   description={description}
   robots="noindex"
 >
-  <h1 class="text-3xl font-semibold mb-6">{t("Payment")}</h1>
+  <h1 class="text-3xl font-semibold mb-6">{m.payment()}</h1>
 
   {
     status === "pending" ? (
       <div class="max-w-xl rounded-lg border border-border p-6">
-        <h2 class="txt-compact-large-plus">{t("Your payment is being confirmed")}</h2>
+        <h2 class="txt-compact-large-plus">{m.your_payment_is_being_confirmed()}</h2>
         <p class="mt-2 text-sm text-muted-foreground">
-          {t("We have your reservation and will place the order as soon as the payment is confirmed. You can reload this page to check again.")}
+          {m.we_have_your_reservation_and_will_place_the()}
         </p>
         <a
           href={reloadPath}
           class="mt-4 inline-block text-fg-interactive hover:text-fg-interactive-hover"
         >
-          {t("Reload")}
+          {m.reload()}
         </a>
       </div>
     ) : status === "failed" ? (
       <div class="max-w-xl rounded-lg border border-border p-6">
-        <h2 class="txt-compact-large-plus">{t("The payment could not be completed")}</h2>
+        <h2 class="txt-compact-large-plus">{m.the_payment_could_not_be_completed()}</h2>
         <p class="mt-2 text-sm text-muted-foreground">
-          {t("Your card or payment provider did not confirm the order. Your cart is unchanged.")}
+          {m.your_card_or_payment_provider_did_not_confirm()}
         </p>
         <a
           href={checkoutPath}
           class="mt-4 inline-block text-fg-interactive hover:text-fg-interactive-hover"
         >
-          {t("Back to checkout")}
+          {m.back_to_checkout()}
         </a>
       </div>
     ) : (
       <div class="rounded-lg border border-dashed border-border p-12 text-center">
-        <h2 class="txt-compact-large-plus">{t("Payment not found")}</h2>
+        <h2 class="txt-compact-large-plus">{m.payment_not_found()}</h2>
         <p class="mt-2 text-muted-foreground">
-          {t("We could not find a payment for this link. If you just paid, check your email for the order confirmation.")}
+          {m.we_could_not_find_a_payment_for_this()}
         </p>
         <a
           href={cartPath}
           class="mt-6 inline-block text-fg-interactive hover:text-fg-interactive-hover"
         >
-          {t("Back to cart")}
+          {m.back_to_cart()}
         </a>
       </div>
     )

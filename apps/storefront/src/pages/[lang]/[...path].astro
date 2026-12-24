@@ -1,33 +1,33 @@
 ---
 import { RpcError } from "@openmers/contract/client"
-import { createShopApi, getChannelInfo } from "../lib/api"
-import type { BackInStockModel } from "../lib/backInStock"
-import type { BlogCommentsModel } from "../lib/blogComments"
-import { loadBlog } from "../lib/blogPage"
-import { type CartModel, cartErrorMessage, cartPageNotice, toCartModel } from "../lib/cartView"
-import { type CatalogFilters, emptyCatalogFilters, type FacetGroup } from "../lib/catalogFilters"
-import { loadListing } from "../lib/collectionPage"
-import { handlePagePost } from "../lib/pagePost"
-import type { CardModel, ProductModel } from "../lib/present"
-import type { PostCardModel, PostModel } from "../lib/presentBlog"
-import { type CollectionModel, type PageModel, toPage } from "../lib/presentContent"
-import { loadProductPage } from "../lib/productPage"
-import { loadRatedCards } from "../lib/ratings"
-import type { ReviewsModel } from "../lib/reviews"
-import { type Alternate, buildPath, parsePath } from "../lib/routes"
-import { loadShell } from "../lib/shell"
-import { siteOrigin } from "../lib/siteOrigin"
-import type { StoreViewName } from "../lib/view"
-import { copyResponseCookies, visitorFrom } from "../lib/visitor"
-import type { WishlistToggleModel } from "../lib/wishlist"
-import StoreView from "../themes/default/View.astro"
+import { createShopApi, getChannelInfo } from "../../lib/api"
+import type { BackInStockModel } from "../../lib/backInStock"
+import type { BlogCommentsModel } from "../../lib/blogComments"
+import { loadBlog } from "../../lib/blogPage"
+import { type CartModel, cartErrorMessage, cartPageNotice, toCartModel } from "../../lib/cartView"
+import { type CatalogFilters, emptyCatalogFilters, type FacetGroup } from "../../lib/catalogFilters"
+import { loadListing } from "../../lib/collectionPage"
+import { handlePagePost } from "../../lib/pagePost"
+import type { CardModel, ProductModel } from "../../lib/present"
+import type { PostCardModel, PostModel } from "../../lib/presentBlog"
+import { type CollectionModel, type PageModel, toPage } from "../../lib/presentContent"
+import { loadProductPage } from "../../lib/productPage"
+import { loadRatedCards } from "../../lib/ratings"
+import type { ReviewsModel } from "../../lib/reviews"
+import { type Alternate, buildPath, parsePath } from "../../lib/routes"
+import { loadShell } from "../../lib/shell"
+import { siteOrigin } from "../../lib/siteOrigin"
+import type { StoreViewName } from "../../lib/view"
+import { copyResponseCookies, visitorFrom } from "../../lib/visitor"
+import type { WishlistToggleModel } from "../../lib/wishlist"
+import StoreView from "../../themes/default/View.astro"
 
 // JS-free mutations: POST → 303 (the action layer copies any API `Set-Cookie` onto the redirect).
 const postResponse = await handlePagePost(Astro)
 if (postResponse) return postResponse
 
 const info = await getChannelInfo()
-const parsed = parsePath(Astro.url.pathname, {
+const parsed = parsePath(Astro.originPathname, {
   defaultLang: info.defaultLang,
   langs: info.langs,
 })
@@ -200,7 +200,7 @@ if (parsed && !("redirect" in parsed)) {
 if (view === "missing") {
   const lang = parsed && !("redirect" in parsed) ? parsed.lang : info.defaultLang
   const redirect = await createShopApi(lang)
-    .catalog.redirect({ path: Astro.url.pathname })
+    .catalog.redirect({ path: Astro.originPathname })
     .catch((error: unknown) => {
       if (error instanceof RpcError && error.code === "NOT_FOUND") return null
       throw error

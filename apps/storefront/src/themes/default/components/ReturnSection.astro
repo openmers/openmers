@@ -3,6 +3,7 @@ import type { OrderLineModel, ReturnSummaryModel } from "../../../lib/accountOrd
 import { MAX_WANTED_LENGTH, returnableLines } from "../../../lib/returnForm"
 import { returnKindLabel, returnStateLabel } from "../../../lib/returnLabels"
 import type { ReturnSettingsModel } from "../../../lib/returnSettings"
+import { m } from "../../../paraglide/messages.js"
 
 // Returns block of an order page: policy, earlier returns and the JS-free request form. Without
 // `actionPath` the form posts back to the current URL.
@@ -22,9 +23,9 @@ const buttonClass =
 ---
 
 <section class="rounded-lg border border-border p-4">
-  <h2 class="txt-compact-large-plus mb-2">{t("Returns")}</h2>
+  <h2 class="txt-compact-large-plus mb-2">{m.returns()}</h2>
   <p class="text-sm text-muted-foreground">{returnSettings.description}</p>
-  <p class="mt-1 text-sm text-muted-foreground">{t("Returns are accepted within {days} days.", { days: returnSettings.maxDays })}</p>
+  <p class="mt-1 text-sm text-muted-foreground">{m.returns_are_accepted_within_days({ days: returnSettings.maxDays })}</p>
 
   {returns.length > 0 && (
     <ul class="mt-4 flex flex-col gap-2 text-sm">
@@ -34,15 +35,15 @@ const buttonClass =
           <span class="text-muted-foreground">{item.dateText}</span>
           {item.rejectionReason && (
             <p class="w-full whitespace-pre-line text-muted-foreground">
-              {t("Reason:")} {item.rejectionReason}
+              {m.reason_2()} {item.rejectionReason}
             </p>
           )}
           {item.state === "approved" && (
             <div class="w-full text-muted-foreground">
-              {item.returnCode && <p>{t("Return code:")} {item.returnCode}</p>}
-              {item.carrier && <p>{t("Carrier:")} {item.carrier}</p>}
+              {item.returnCode && <p>{m.return_code()} {item.returnCode}</p>}
+              {item.carrier && <p>{m.carrier()} {item.carrier}</p>}
               {returnSettings.returnAddress && (
-                <p class="whitespace-pre-line">{t("Send the items to:")}{"\n"}{returnSettings.returnAddress}</p>
+                <p class="whitespace-pre-line">{m.send_the_items_to()}{"\n"}{returnSettings.returnAddress}</p>
               )}
             </div>
           )}
@@ -52,17 +53,17 @@ const buttonClass =
   )}
 
   {returnSettings.canRequest && formLines.length === 0 && (
-    <p class="mt-4 text-sm text-muted-foreground">{t(returns.length > 0 ? "Nothing left to return." : "You can request a return once the items are delivered.")}</p>
+    <p class="mt-4 text-sm text-muted-foreground">{returns.length > 0 ? m.nothing_left_to_return() : m.you_can_request_a_return_once_the_items()}</p>
   )}
 
   {returnSettings.canRequest && formLines.length > 0 && (
     <form method="post" action={actionPath} class="mt-6 flex flex-col gap-4">
       <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
       <fieldset class="flex flex-col gap-2">
-        <legend class="txt-compact-small text-muted-foreground">{t("Items to return")}</legend>
+        <legend class="txt-compact-small text-muted-foreground">{m.items_to_return()}</legend>
         {formLines.map((line) => (
           <label class="flex items-center justify-between gap-4 text-sm">
-            <span>{line.name} ({t("returnable {count}", { count: line.returnableQuantity })})</span>
+            <span>{line.name} ({m.returnable({ count: line.returnableQuantity })})</span>
             <input
               type="number"
               name={`quantity-${line.id}`}
@@ -75,34 +76,34 @@ const buttonClass =
         ))}
       </fieldset>
       <fieldset class="flex flex-col gap-2">
-        <legend class="txt-compact-small text-muted-foreground">{t("Type")}</legend>
+        <legend class="txt-compact-small text-muted-foreground">{m.type()}</legend>
         <label class="flex items-center gap-2 text-sm">
           <input type="radio" name="kind" value="withdrawal" required />
-          <span>{t("Withdrawal")}</span>
+          <span>{m.withdrawal()}</span>
         </label>
         <label class="flex items-center gap-2 text-sm">
           <input type="radio" name="kind" value="other" />
-          <span>{t("Other")}</span>
+          <span>{m.other()}</span>
         </label>
         {(returnSettings.fees?.percent ?? 0) > 0 && (
-          <p class="text-sm text-muted-foreground">{t("For \"Other\", {percent}% of the price is kept.", { percent: returnSettings.fees?.percent ?? 0 })}</p>
+          <p class="text-sm text-muted-foreground">{m.for_other_of_the_price_is_kept({ percent: returnSettings.fees?.percent ?? 0 })}</p>
         )}
         {returnSettings.fees?.shippingText && (
-          <p class="text-sm text-muted-foreground">{t("For \"Other\", {amount} is kept for the return shipping.", { amount: returnSettings.fees.shippingText })}</p>
+          <p class="text-sm text-muted-foreground">{m.for_other_is_kept_for_the_return_shipping({ amount: returnSettings.fees.shippingText })}</p>
         )}
         {returnSettings.finalSale && (
-          <p class="text-sm text-muted-foreground">{t("Some products are sold without returns; your legal right of withdrawal still stands.")}</p>
+          <p class="text-sm text-muted-foreground">{m.some_products_are_sold_without_returns_your_legal()}</p>
         )}
       </fieldset>
       <label class="flex flex-col gap-2">
-        <span class="txt-compact-small text-muted-foreground">{t("Reason (optional)")}</span>
+        <span class="txt-compact-small text-muted-foreground">{m.reason_optional()}</span>
         <textarea name="reason" maxlength="500" rows="3" class={inputClass}></textarea>
       </label>
       <label class="flex flex-col gap-2">
-        <span class="txt-compact-small text-muted-foreground">{t("Want an exchange instead of your money? Write the size, colour or product (optional)")}</span>
+        <span class="txt-compact-small text-muted-foreground">{m.want_an_exchange_instead_of_your_money_write()}</span>
         <input type="text" name="wantsInstead" maxlength={MAX_WANTED_LENGTH} class={inputClass} />
       </label>
-      <button type="submit" class={buttonClass}>{t("Request return")}</button>
+      <button type="submit" class={buttonClass}>{m.request_return()}</button>
     </form>
   )}
 </section>

@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { t } from "./i18n"
+import { m } from "../paraglide/messages.js"
 import { buildPath } from "./routes"
 
 /** A field as the shop's API answers it. */
@@ -37,7 +37,7 @@ function textOf(type: string, value: unknown, lang: string, timeZone?: string): 
     new Intl.NumberFormat(lang, { maximumFractionDigits: 6 }).format(Number(amount))
   switch (type) {
     case "boolean":
-      return value ? t("Yes") : t("No")
+      return value ? m.yes() : m.no()
     case "integer":
     case "decimal":
       return number(value)

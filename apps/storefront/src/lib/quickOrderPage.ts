@@ -1,4 +1,5 @@
 import { createShopApi, getChannelInfo, type ShopClient } from "./api"
+import { langInPath } from "./pageAddress"
 import { buildPath } from "./routes"
 import { resolveSearchLang } from "./searchPage"
 import { copyResponseCookies, type VisitorContext, visitorFrom } from "./visitor"
@@ -82,7 +83,7 @@ export async function handleQuickOrderPage(
     Astro.response.status = 404
     return { view: "missing", lang: info.defaultLang, defaultLang: info.defaultLang }
   }
-  const resolved = resolveSearchLang(Astro.params.lang, info)
+  const resolved = resolveSearchLang(langInPath(Astro), info)
   if (resolved === null) {
     Astro.response.status = 404
     return { view: "missing", lang: info.defaultLang, defaultLang: info.defaultLang }

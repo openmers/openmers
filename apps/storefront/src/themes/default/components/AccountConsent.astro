@@ -1,4 +1,6 @@
 ---
+import { m } from "../../../paraglide/messages.js"
+
 type Props = {
   actionPath: string
   /** Current flag; `null` hides the section when the lookup failed. */
@@ -6,7 +8,6 @@ type Props = {
 }
 
 const { actionPath, marketingEmail } = Astro.props
-const { t } = Astro.locals
 const buttonClass =
   "mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
 ---
@@ -14,9 +15,9 @@ const buttonClass =
 {
   marketingEmail !== null && (
     <section class="mt-6 max-w-md rounded-lg border border-border p-6">
-      <h2 class="txt-compact-large-plus">{t("Marketing e-mails")}</h2>
+      <h2 class="txt-compact-large-plus">{m.marketing_e_mails()}</h2>
       <p class="mt-2 text-sm text-muted-foreground">
-        {t("Choose whether we may send you marketing e-mails. Transactional messages are unaffected.")}
+        {m.choose_whether_we_may_send_you_marketing_e()}
       </p>
       <form method="post" action={actionPath} class="mt-3 flex flex-col gap-2">
         <input type="hidden" name="action" value="setConsent" />
@@ -29,10 +30,10 @@ const buttonClass =
             checked={marketingEmail}
             class="size-4 rounded border border-input"
           />
-          {t("Send me marketing e-mails")}
+          {m.send_me_marketing_e_mails()}
         </label>
         <button type="submit" class={buttonClass}>
-          {t("Save preference")}
+          {m.save_preference()}
         </button>
       </form>
     </section>

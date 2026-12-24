@@ -1,5 +1,6 @@
 ---
 import type { CheckoutAddressModel, CheckoutPickupModel } from "../../../lib/checkoutView"
+import { m } from "../../../paraglide/messages.js"
 
 // Collecting the order asks for a name only; the address form below is for what is sent.
 type Props = {
@@ -46,7 +47,7 @@ const inputs = [
 ---
 
 <details class="rounded-lg border border-border p-4" open={places.some((place) => place.chosen)}>
-  <summary class="txt-compact-large-plus cursor-pointer">{t("Collect it yourself")}</summary>
+  <summary class="txt-compact-large-plus cursor-pointer">{m.collect_it_yourself()}</summary>
   <form method="post" action={checkoutPath} class="mt-4 flex flex-col gap-3">
     <input type="hidden" name="action" value="pickup" />
     {places.map((place) => (
@@ -65,7 +66,7 @@ const inputs = [
       return (
         <div class="flex flex-col gap-1">
           <label for={`pickup-${input.name}`} class="txt-compact-small text-muted-foreground">
-            {required ? t(input.label) : t("{label} (optional)", { label: t(input.label) })}
+            {required ? t(input.label) : m.optional({ label: t(input.label) })}
           </label>
           <input
             id={`pickup-${input.name}`}
@@ -81,7 +82,7 @@ const inputs = [
       )
     })}
     <button type="submit" class="mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90">
-      {t("Collect it here")}
+      {m.collect_it_here()}
     </button>
   </form>
 </details>

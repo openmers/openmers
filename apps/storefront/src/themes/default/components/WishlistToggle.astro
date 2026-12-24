@@ -1,4 +1,6 @@
 ---
+import { m } from "../../../paraglide/messages.js"
+
 type Props = {
   actionPath: string
   signInPath: string
@@ -8,7 +10,6 @@ type Props = {
 }
 
 const { actionPath, signInPath, productId, favourited, signedIn } = Astro.props
-const { t } = Astro.locals
 const buttonClass = "rounded-md border border-border px-3 py-1.5 text-sm hover:border-foreground"
 ---
 
@@ -18,12 +19,12 @@ const buttonClass = "rounded-md border border-border px-3 py-1.5 text-sm hover:b
       <input type="hidden" name="action" value={favourited ? "remove" : "add"} />
       <input type="hidden" name="productId" value={productId} />
       <button type="submit" class={buttonClass}>
-        {favourited ? t("Remove from favourites") : t("Add to favourites")}
+        {favourited ? m.remove_from_favourites() : m.add_to_favourites()}
       </button>
     </form>
   ) : (
     <a href={signInPath} class={buttonClass}>
-      {t("Sign in to save favourites")}
+      {m.sign_in_to_save_favourites()}
     </a>
   )
 }

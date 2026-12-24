@@ -1,24 +1,31 @@
 import { AsyncLocalStorage } from "node:async_hooks"
-import tr from "../themes/default/locales/tr.json"
+import { m } from "../paraglide/messages.js"
+import { baseLocale, type Locale, locales, overwriteGetLocale } from "../paraglide/runtime.js"
 
-export type Translate = (
-  text: string | null | undefined,
-  values?: Record<string, string | number>,
-) => string
+/** The running request's language, set by the middleware; every `m.…()` reads it. */
+export const requestLocale = new AsyncLocalStorage<Locale>()
+overwriteGetLocale(() => requestLocale.getStore() ?? baseLocale)
 
-/** English is the source text and the key; a language file holds the rest. A missing key stays English. */
-const LOCALES: Record<string, Record<string, string>> = { tr }
+/** The language theme texts are shown in: `tr-TR` reads `tr`, one without a message file reads English. */
+export function localeOf(lang: string): Locale {
+  const base = lang.toLowerCase().split("-")[0]
+  return locales.find((locale) => locale === base) ?? baseLocale
+}
 
-/** `t("Order {number}", { number })` in the given language (`tr` also serves `tr-TR`). */
-export function translator(lang: string): Translate {
-  const texts = LOCALES[lang.toLowerCase().split("-")[0] ?? ""] ?? {}
-  return (text, values = {}) => {
-    if (!text) return ""
-    const found = Object.hasOwn(texts, text) ? (texts[text] ?? text) : text
-    return found.replace(/\{(\w+)\}/g, (hole, name: string) =>
-      Object.hasOwn(values, name) ? String(values[name]) : hole,
-    )
-  }
+/** `rtl` for a language written from right to left. */
+export function directionOf(lang: string): "ltr" | "rtl" {
+  return /^(ar|dv|fa|he|ku-arab|ps|sd|ug|ur|yi)\b/i.test(lang) ? "rtl" : "ltr"
+}
+
+const byEnglish = new Map(
+  Object.values(m as unknown as Record<string, (inputs: object, options?: object) => string>).map(
+    (message) => [message({}, { locale: baseLocale }), message],
+  ),
+)
+
+/** For a text that arrives in English, such as the API's: in the page's language when we know it. */
+export function t(text: string | null | undefined): string {
+  return text ? (byEnglish.get(text)?.({}) ?? text) : ""
 }
 
 /** Language of a page address: its first segment when the channel has that language, else the default. */
@@ -29,10 +36,3 @@ export function pageLang(
   const first = pathname.split("/")[1]?.toLowerCase()
   return info?.langs.find((lang) => lang.toLowerCase() === first) ?? info?.defaultLang ?? "en"
 }
-
-/** The running request's translator, set by the middleware; templates read the same one from `Astro.locals.t`. */
-export const requestTranslator = new AsyncLocalStorage<Translate>()
-const english = translator("en")
-
-export const t: Translate = (text, values) =>
-  (requestTranslator.getStore() ?? english)(text, values)

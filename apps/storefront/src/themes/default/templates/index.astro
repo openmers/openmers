@@ -9,6 +9,7 @@ import {
   organizationJsonLd,
   websiteJsonLd,
 } from "../../../lib/structuredData"
+import { m } from "../../../paraglide/messages.js"
 import ProductCard from "../components/ProductCard.astro"
 import Layout from "../Layout.astro"
 
@@ -37,7 +38,6 @@ const {
   description,
   allProductsPath,
 } = Astro.props
-const { t } = Astro.locals
 const brand = (await getChannelInfo().catch(() => null))?.brand
 const canonicalUrl = `${origin}${canonicalPath}`
 const homeJsonLd = jsonLdScript([
@@ -65,13 +65,13 @@ const homeJsonLd = jsonLdScript([
   description={description}
   type="website"
 >
-  <h1 class="text-3xl font-semibold mb-6">{t("Products")}</h1>
+  <h1 class="text-3xl font-semibold mb-6">{m.products()}</h1>
   {
     cards.length === 0 ? (
       <div class="rounded-lg border border-dashed border-border p-12 text-center">
-        <p class="txt-compact-large-plus">{t("No products yet")}</p>
+        <p class="txt-compact-large-plus">{m.no_products_yet()}</p>
         <p class="mt-2 text-sm text-muted-foreground">
-          {t("Products appear here once they are published to this store.")}
+          {m.products_appear_here_once_they_are_published_to()}
         </p>
       </div>
     ) : (
@@ -86,7 +86,7 @@ const homeJsonLd = jsonLdScript([
     allProductsPath && (
       <p class="mt-10 flex justify-center">
         <a href={allProductsPath} class="rounded-lg border border-border px-5 py-2.5 text-sm">
-          {t("All products")}
+          {m.all_products()}
         </a>
       </p>
     )

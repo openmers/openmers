@@ -1,11 +1,11 @@
 ---
 import type { ConfirmEmailProps } from "../../../lib/confirmEmailPage"
+import { m } from "../../../paraglide/messages.js"
 import Layout from "../Layout.astro"
 
 type Props = ConfirmEmailProps
 const { lang, defaultLang, canonicalPath, token, confirmed } = Astro.props
-const { t } = Astro.locals
-const title = t("Confirm your e-mail address")
+const title = m.confirm_your_e_mail_address()
 ---
 
 <Layout title={title} lang={lang} defaultLang={defaultLang} canonicalPath={canonicalPath} description={title} robots="noindex">
@@ -15,7 +15,7 @@ const title = t("Confirm your e-mail address")
       confirmed === null ? (
         <>
           <p class="mt-2 text-sm text-muted-foreground">
-            {t("Press the button to confirm that this address is yours.")}
+            {m.press_the_button_to_confirm_that_this_address()}
           </p>
           <form method="post" action={canonicalPath} class="mt-4">
             <input type="hidden" name="token" value={token} />
@@ -23,15 +23,15 @@ const title = t("Confirm your e-mail address")
               type="submit"
               class="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
             >
-              {t("Confirm")}
+              {m.confirm()}
             </button>
           </form>
         </>
       ) : (
         <p role="status" class="mt-2 text-sm text-muted-foreground">
           {confirmed
-            ? t("Thanks, your e-mail address is confirmed.")
-            : t("This link no longer works. Please make your request again.")}
+            ? m.thanks_your_e_mail_address_is_confirmed()
+            : m.this_link_no_longer_works_please_make_your()}
         </p>
       )
     }
