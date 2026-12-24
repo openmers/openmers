@@ -17,7 +17,7 @@ type Guard = { inUse: SQL; message: string }
 /**
  * Conditions that make a currency patch unsafe. Shipping fees and thresholds are stored as minor
  * units of the default currency, so the default may not change once the channel has commerce
- * data; a currency may not leave `currencies` while rows in it exist.
+ * data; a currency may not leave `currencies` while rows in it exist. An unchanged list always passes.
  */
 function currencyGuards(id: number, patch: ChannelPatch): Guard[] {
   const guards: Guard[] = []
@@ -47,7 +47,7 @@ function currencyGuards(id: number, patch: ChannelPatch): Guard[] {
       sql`EXISTS (SELECT 1 FROM ${prices} JOIN ${priceLists} ON ${priceLists.id} = ${prices.priceListId} WHERE ${priceLists.channelId} = ${id} AND ${prices.currency} NOT IN ${kept})`,
     )
     guards.push({
-      inUse: sql`(${sql.join(used, sql` OR `)})`,
+      inUse: sql`(${channels.currencies} <> ${JSON.stringify(currencies)} AND (${sql.join(used, sql` OR `)}))`,
       message:
         "a currency cannot be removed while orders, carts, gift cards or prices in it exist on the channel",
     })

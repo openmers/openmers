@@ -56,9 +56,10 @@ export async function notifyOwners(
   const snapshots = new Map<NotificationLang, ReturnType<typeof input.build>>()
   const rows = await Promise.all(
     recipients.map(async (recipient) => {
-      const lang = recipient.lang ? toNotificationLang(recipient.lang) : shopLang
-      const snapshot = snapshots.get(lang) ?? input.build(lang)
-      snapshots.set(lang, snapshot)
+      const lang = recipient.lang ?? shopLang
+      const locale = toNotificationLang(lang)
+      const snapshot = snapshots.get(locale) ?? input.build(locale)
+      snapshots.set(locale, snapshot)
       const data = await snapshot
       if (!data) return []
       return buildNotifyStatements(p, {

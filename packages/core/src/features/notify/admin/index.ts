@@ -12,7 +12,6 @@ export {
   renderPair,
   renderPreview,
   requireType,
-  type StoredTemplate,
   type TemplateTarget,
 } from "./template"
 export { variableNames } from "./variables"

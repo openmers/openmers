@@ -20,6 +20,7 @@ const channel = (version = 3) => ({
   isDefault: true,
   currencies: ["USD"],
   langs: ["en"],
+  unpublishedLangs: [],
   timezone: "UTC",
   version,
   domains: [

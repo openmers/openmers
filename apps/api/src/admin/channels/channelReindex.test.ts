@@ -57,4 +57,17 @@ describe("admin.channels.update reindex", () => {
     expect(res.status).toBe(200)
     expect(t.jobs()).toBe(1)
   })
+
+  it("keeps an added language hidden until it is published", async () => {
+    const t = await setup()
+    const langs = async () => (await t.asOwner("channels/get", { id: "chn_main" })).body
+    const before = await t.current()
+    await t.asOwner("channels/update", { ...before, unpublishedLangs: ["es"] })
+    expect(await langs()).toMatchObject({ langs: before.langs, unpublishedLangs: ["es"] })
+    expect(t.jobs()).toBe(0)
+    const published = [...before.langs, "es"]
+    await t.asOwner("channels/update", { ...(await t.current()), langs: published })
+    expect(await langs()).toMatchObject({ langs: published, unpublishedLangs: [] })
+    expect(t.jobs()).toBe(1)
+  })
 })

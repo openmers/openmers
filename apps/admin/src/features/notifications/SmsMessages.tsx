@@ -1,4 +1,3 @@
-import { LOCALES } from "@openmers/contract"
 import { Alert, Heading, Switch, Text, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
@@ -38,7 +37,7 @@ export function SmsMessages() {
         <div key={type} className="flex items-center gap-3 rounded-lg border bg-card p-4">
           <div className="flex min-w-0 flex-col gap-1">
             <Text weight="plus">{NOTIFICATION_LABELS[type]}</Text>
-            {LOCALES.map((lang) => (
+            {Object.entries(sample).map(([lang, text]) => (
               <Text
                 key={lang}
                 size="small"
@@ -46,7 +45,7 @@ export function SmsMessages() {
                 lang={lang}
                 dir="auto"
               >
-                {sample[lang]}
+                {text}
               </Text>
             ))}
           </div>

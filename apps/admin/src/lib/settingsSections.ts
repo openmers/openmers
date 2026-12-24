@@ -11,6 +11,7 @@ export const settingsSections: { title: string; labels: readonly string[] }[] = 
       m.theme(),
       m.channels(),
       m.markets(),
+      m.languages(),
       m.translations(),
       m.tax(),
       m.shipping(),

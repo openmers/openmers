@@ -6,12 +6,7 @@ import { eq, type SQLWrapper, sql } from "drizzle-orm"
 import type { AtomicStatement, Platform } from "../../../platform"
 import { encodeCrockford } from "../../ids"
 import { enqueueStatement } from "../../outbox"
-import {
-  NOTIFICATION_TYPES,
-  type NotificationChannel,
-  type NotificationLang,
-  type NotificationTypeCode,
-} from "../types"
+import { NOTIFICATION_TYPES, type NotificationChannel, type NotificationTypeCode } from "../types"
 
 /** Topic of the delivery rows these handlers write; the delivery handler is registered under it. */
 export const NOTIFY_SEND_TOPIC = "notify.send"
@@ -122,7 +117,7 @@ export type NotifyRowsInput = {
   type: NotificationTypeCode
   salesChannelId: number | null
   /** The buyer's language; without one the mail goes out in the channel's default language. */
-  lang?: NotificationLang
+  lang?: string
   recipient: string
   about?: MessageSubject
   data: unknown

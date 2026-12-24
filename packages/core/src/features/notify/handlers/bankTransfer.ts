@@ -64,7 +64,7 @@ export async function sendBankTransferDetails(
       sourcePublicId: input.reservationPublicId,
       type: "bank_transfer",
       salesChannelId: input.channelId,
-      lang,
+      lang: input.lang,
       recipient: customer.email,
       data,
     })),

@@ -47,7 +47,7 @@ export const refundSettledHandler: JobHandler = async (job, ctx) => {
     sourcePublicId: job.publicId,
     type: "refund_settled",
     salesChannelId: order.channelId,
-    lang,
+    lang: order.lang,
     recipient: email,
     about: { order: orderPublicId },
     data,

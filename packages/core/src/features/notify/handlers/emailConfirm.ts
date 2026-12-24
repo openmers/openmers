@@ -4,7 +4,6 @@ import { sql } from "drizzle-orm"
 import type { JobHandler } from "../../../jobs/types"
 import { sqlStatement } from "../../../platform"
 import type { EmailConfirmRequest, EmailConfirmSigner } from "../../emailConfirm"
-import { toNotificationLang } from "../types"
 import type { EmailConfirmData } from "../types/email_confirm"
 import { type SiteUrls, shopLink } from "./links"
 import { productNameSql } from "./productName"
@@ -36,7 +35,7 @@ export const createEmailConfirmHandler =
       sourcePublicId: job.publicId,
       type: "email_confirm",
       salesChannelId: channelId,
-      lang: toNotificationLang(lang),
+      lang,
       recipient: email,
       data,
     })

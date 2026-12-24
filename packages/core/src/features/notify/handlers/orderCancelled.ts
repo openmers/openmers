@@ -2,7 +2,7 @@
 // shipped. The payment status decides whether the text mentions a refund; a missing recipient,
 // order or e-mail succeeds silently.
 import type { JobHandler } from "../../../jobs/types"
-import { buildOrderCancelledData, toNotificationLang } from "../types"
+import { buildOrderCancelledData } from "../types"
 import { buildNotifyStatements, customerName, loadOrderRecipient } from "./shared"
 
 export const orderCancelledHandler: JobHandler = async (job, ctx) => {
@@ -14,7 +14,6 @@ export const orderCancelledHandler: JobHandler = async (job, ctx) => {
   if (!loaded) return
   const { order, customer, email } = loaded
 
-  const lang = toNotificationLang(order.lang)
   const data = buildOrderCancelledData({
     number: order.number,
     customerName: customerName(customer),
@@ -26,7 +25,7 @@ export const orderCancelledHandler: JobHandler = async (job, ctx) => {
     sourcePublicId: job.publicId,
     type: "order_cancelled",
     salesChannelId: order.channelId,
-    lang,
+    lang: order.lang,
     recipient: email,
     about: { order: orderPublicId },
     data,

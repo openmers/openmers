@@ -44,7 +44,7 @@ export const orderPlacedHandler: JobHandler = async (job, ctx) => {
   ])
   const paymentMethod =
     details?.paymentMethod &&
-    shopTextIn(await loadShopTexts(p.db, order.channelId), lang, details.paymentMethod)
+    shopTextIn(await loadShopTexts(p.db, order.channelId), order.lang, details.paymentMethod)
   const build = pendingPayment ? buildPaymentPendingData : buildOrderPlacedData
   const data = {
     ...build(
@@ -60,7 +60,7 @@ export const orderPlacedHandler: JobHandler = async (job, ctx) => {
     sourcePublicId: job.publicId,
     type,
     salesChannelId: order.channelId,
-    lang,
+    lang: order.lang,
     recipient: email,
     about: { order: orderPublicId },
     data,

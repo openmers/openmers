@@ -9,7 +9,8 @@ export function localeOf(lang: unknown): Locale {
 }
 
 /** `rtl` for a language written from right to left. */
-export const directionOf = (locale: Locale): "ltr" | "rtl" => (locale === "ar" ? "rtl" : "ltr")
+export const directionOf = (lang: string): "ltr" | "rtl" =>
+  /^(ar|dv|fa|he|ku-arab|ps|sd|ug|ur|yi)\b/i.test(lang) ? "rtl" : "ltr"
 
 /** What `write` makes of one language, for every language we have messages in. */
 export function inEveryLanguage<T>(write: (t: { locale: Locale }) => T): Record<Locale, T> {

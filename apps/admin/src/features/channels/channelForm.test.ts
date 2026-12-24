@@ -17,7 +17,6 @@ describe("toValues / toUpdateInput", () => {
   it("joins lists for editing and round-trips to the same input", () => {
     const values = toValues(channel)
     expect(values.currencies).toBe("TRY, USD")
-    expect(values.langs).toBe("tr, en")
     expect(values.statementName).toBe("")
     expect(toUpdateInput(channel, values)).toEqual({
       id: "chn_main",
@@ -38,15 +37,10 @@ describe("toValues / toUpdateInput", () => {
       statementName: "  ACME  ",
       defaultCurrency: " usd ",
       currencies: " usd, ,eur,",
-      defaultLang: " EN ",
-      langs: "EN, ,De-AT ,",
     })
     expect(input.statementName).toBe("ACME")
     expect(input.defaultCurrency).toBe("USD")
     expect(input.currencies).toEqual(["USD", "EUR"])
-    expect(input.defaultLang).toBe("en")
-    // Current behaviour: language tags are lowercased, so region casing is not kept.
-    expect(input.langs).toEqual(["en", "de-at"])
   })
 })
 
@@ -57,19 +51,16 @@ describe("validate", () => {
     expect(validate(base)).toEqual({})
   })
 
-  it("requires the defaults to be in their lists", () => {
-    expect(validate({ ...base, defaultCurrency: "EUR", defaultLang: "de" })).toEqual({
+  it("requires the default currency to be in the list", () => {
+    expect(validate({ ...base, defaultCurrency: "EUR" })).toEqual({
       defaultCurrency: "Must be one of the currencies.",
-      defaultLang: "Must be one of the languages.",
     })
   })
 
   it("reports schema errors per field and skips the list rule for an invalid default", () => {
-    const errors = validate({ ...base, currencies: [], langs: [], timezone: "", defaultLang: "x" })
+    const errors = validate({ ...base, currencies: [], timezone: "" })
     expect(errors.currencies).toBe("This value is invalid.")
-    expect(errors.langs).toBe("This value is invalid.")
     expect(errors.timezone).toBe("This value is invalid.")
-    expect(errors.defaultLang).toBe("This value is invalid.")
     expect(errors.defaultCurrency).toBe("Must be one of the currencies.")
   })
 })

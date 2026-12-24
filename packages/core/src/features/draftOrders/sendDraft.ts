@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm"
 import { sqlStatement } from "../../platform"
 import { auditStatement } from "../audit"
 import { auditActorOf } from "../catalog/products/types"
-import { buildNotifyStatements, type DraftOrderMailData, toNotificationLang } from "../notify"
+import { buildNotifyStatements, type DraftOrderMailData } from "../notify"
 import type { DraftOrderCtx } from "./types"
 
 /** E-mails the payment link of a draft and remembers when. */
@@ -18,7 +18,7 @@ export async function sendDraftOrder(
       sourcePublicId: `${input.id}:${ctx.now}`,
       type: "draft_order",
       salesChannelId: ctx.channel.id,
-      lang: toNotificationLang(input.lang),
+      lang: input.lang,
       recipient: input.to,
       data: input.data,
     })),

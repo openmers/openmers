@@ -7,12 +7,12 @@ import { auditStatement } from "../../audit"
 import { safeError } from "../handlers/deliveryLog"
 import type { EmailProvider } from "../ports/email"
 import { isSmsType } from "../sms/texts"
+import { storedTemplates } from "../template/stored"
 import { auditActorOf } from "./auditActor"
 import { NotificationAdminError } from "./errors"
 import type { NotificationAdminCtx } from "./read"
 import {
   assertLengths,
-  loadStoredTemplate,
   renderPair,
   renderPreview,
   requireType,
@@ -80,7 +80,10 @@ export async function resetTemplate(
   input: TemplateTarget,
 ): Promise<void> {
   requireType(input.type)
-  const existing = await loadStoredTemplate(ctx.platform.db, { ...input, channelId: ctx.channelId })
+  const { own: existing } = await storedTemplates(ctx.platform.db, {
+    ...input,
+    channelId: ctx.channelId,
+  })
   const remove = ctx.platform.db
     .delete(notificationTemplates)
     .where(

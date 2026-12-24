@@ -1,12 +1,11 @@
-import { LOCALES } from "@openmers/contract"
 import { Alert, Skeleton } from "@openmers/ui"
-import { useQueries } from "@tanstack/react-query"
+import { useQueries, useQuery } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { NotificationTemplateForm } from "./NotificationTemplateForm"
-import type { NotificationLang, NotificationType, TemplateDraft } from "./notificationTypes"
+import type { NotificationType, TemplateDraft } from "./notificationTypes"
 
-/** Loads the template of every language, then hands the editable form the effective content. */
+/** Loads the template of each of the shop's languages, then hands the editable form the effective content. */
 export function NotificationTemplateEditor({
   type,
   onBack,
@@ -14,28 +13,39 @@ export function NotificationTemplateEditor({
   type: NotificationType
   onBack: () => void
 }) {
+  const list = useQuery(rpc.admin.notifications.list.queryOptions())
+  const languages = (list.data?.items ?? []).flatMap((item) =>
+    item.type === type ? [item.lang] : [],
+  )
   const loaded = useQueries({
-    queries: LOCALES.map((lang) =>
+    queries: languages.map((lang) =>
       rpc.admin.notifications.templates.get.queryOptions({ input: { type, lang } }),
     ),
   })
 
-  const failed = loaded.find(({ error }) => error)
+  const failed = [list, ...loaded].find(({ error }) => error)
   if (failed) return <Alert variant="error">{toApiError(failed.error).message}</Alert>
-  const templates = LOCALES.flatMap((lang, index) => {
+  const templates = languages.flatMap((lang, index) => {
     const data = loaded[index]?.data
     return data ? [{ lang, data }] : []
   })
-  if (templates.length < LOCALES.length) return <Skeleton className="h-48 w-full" />
+  if (!list.data || templates.length < languages.length) return <Skeleton className="h-48 w-full" />
 
   const views = Object.fromEntries(
     templates.map(({ lang, data }) => [lang, { subject: data.subject, html: data.html }]),
-  ) as Record<NotificationLang, TemplateDraft>
+  ) as Record<string, TemplateDraft>
   const variables = Object.fromEntries(
     templates.map(({ lang, data }) => [lang, data.variables]),
-  ) as Record<NotificationLang, string[]>
+  ) as Record<string, string[]>
 
   return (
-    <NotificationTemplateForm type={type} onBack={onBack} views={views} variables={variables} />
+    <NotificationTemplateForm
+      type={type}
+      onBack={onBack}
+      languages={languages}
+      views={views}
+      variables={variables}
+      customized={templates.filter(({ data }) => data.customized).map(({ lang }) => lang)}
+    />
   )
 }

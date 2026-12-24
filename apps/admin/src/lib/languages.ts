@@ -1,3 +1,4 @@
+import { LOCALES } from "@openmers/contract"
 import { useQuery } from "@tanstack/react-query"
 import { getLocale, type Locale, setLocale } from "../paraglide/runtime.js"
 import { meQuery } from "./session"
@@ -17,6 +18,11 @@ export function languageName(code: string): string {
 export function ownLanguageName(code: string): string {
   const name = new Intl.DisplayNames([code], { type: "language" }).of(code) ?? code
   return name.charAt(0).toLocaleUpperCase(code) + name.slice(1)
+}
+
+/** Openmers has its own texts (buttons, mails) in it; in any other language those are English. */
+export function hasOwnTexts(code: string): boolean {
+  return LOCALES.some((lang) => lang === code.toLowerCase().split("-")[0])
 }
 
 /** Shows the panel in another language; every text is read anew, so the page starts over. */

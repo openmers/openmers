@@ -11,8 +11,6 @@ export type ChannelFormValues = {
   syncPrices: boolean
   defaultCurrency: string
   currencies: string
-  defaultLang: string
-  langs: string
   timezone: string
 }
 export type ChannelField = keyof ChannelFormValues
@@ -24,16 +22,14 @@ export function toValues(channel: ChannelDetail): ChannelFormValues {
     syncPrices: channel.syncPrices,
     defaultCurrency: channel.defaultCurrency,
     currencies: channel.currencies.join(", "),
-    defaultLang: channel.defaultLang,
-    langs: channel.langs.join(", "),
     timezone: channel.timezone,
   }
 }
 
-const list = (text: string, upper: boolean) =>
+const list = (text: string) =>
   text
     .split(",")
-    .map((item) => (upper ? item.trim().toUpperCase() : item.trim().toLowerCase()))
+    .map((item) => item.trim().toUpperCase())
     .filter(Boolean)
 
 export function toUpdateInput(channel: ChannelDetail, values: ChannelFormValues): UpdateInput {
@@ -43,14 +39,14 @@ export function toUpdateInput(channel: ChannelDetail, values: ChannelFormValues)
     statementName: values.statementName.trim() || null,
     syncPrices: values.syncPrices,
     defaultCurrency: values.defaultCurrency.trim().toUpperCase(),
-    currencies: list(values.currencies, true),
-    defaultLang: values.defaultLang.trim().toLowerCase(),
-    langs: list(values.langs, false),
+    currencies: list(values.currencies),
+    defaultLang: channel.defaultLang,
+    langs: channel.langs,
     timezone: values.timezone.trim(),
   }
 }
 
-/** Contract rules plus the cross-field rule the API enforces: defaults must be in their lists. */
+/** Contract rules plus the cross-field rule the API enforces: the default currency must be in the list. */
 export function validate(input: UpdateInput): FieldErrors {
   const errors: FieldErrors = {}
   const parsed = channelUpdateInputSchema.safeParse(input)
@@ -62,9 +58,6 @@ export function validate(input: UpdateInput): FieldErrors {
   }
   if (!errors.defaultCurrency && !input.currencies.includes(input.defaultCurrency)) {
     errors.defaultCurrency = m.must_be_one_of_the_currencies()
-  }
-  if (!errors.defaultLang && !input.langs.includes(input.defaultLang)) {
-    errors.defaultLang = m.must_be_one_of_the_languages()
   }
   return errors
 }

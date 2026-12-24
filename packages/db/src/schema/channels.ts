@@ -27,6 +27,11 @@ export const channels = sqliteTable(
     currencies: text("currencies", { mode: "json" }).$type<string[]>().notNull(),
     defaultLang: text("default_lang").notNull().default("en"),
     langs: text("langs", { mode: "json" }).$type<string[]>().notNull(),
+    // added but not shown to buyers yet; never overlaps `langs`
+    unpublishedLangs: text("unpublished_langs", { mode: "json" })
+      .$type<string[]>()
+      .notNull()
+      .default(sql`'[]'`),
     pricesIncludeTax: integer("prices_include_tax", { mode: "boolean" }).notNull().default(false),
     access: text("access", { enum: ["public", "login_required", "approved_companies_only"] })
       .notNull()

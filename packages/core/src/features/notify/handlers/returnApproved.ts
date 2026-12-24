@@ -4,7 +4,7 @@
 // silently.
 import type { JobHandler } from "../../../jobs/types"
 import { loadStoreBrand } from "../../settings/storeBrand"
-import { buildReturnApprovedData, toNotificationLang } from "../types"
+import { buildReturnApprovedData } from "../types"
 import { loadReturnLines } from "./returnLines"
 import { buildNotifyStatements, customerName, loadOrderRecipient, orderLinkData } from "./shared"
 
@@ -22,7 +22,6 @@ export const returnApprovedHandler: JobHandler = async (job, ctx) => {
   const ret = await loadReturnLines(p, order.id, returnPublicId)
   if (!ret) return
 
-  const lang = toNotificationLang(order.lang)
   const data = {
     ...buildReturnApprovedData({
       number: order.number,
@@ -40,7 +39,7 @@ export const returnApprovedHandler: JobHandler = async (job, ctx) => {
     sourcePublicId: job.publicId,
     type: "return_approved",
     salesChannelId: order.channelId,
-    lang,
+    lang: order.lang,
     recipient: email,
     about: { order: orderPublicId },
     data,

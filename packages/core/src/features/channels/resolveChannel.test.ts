@@ -34,6 +34,7 @@ const channel: Channel = {
   isDefault: true,
   settings: {},
   settingsVersion: 0,
+  unpublishedLangs: [],
   defaultTaxZoneId: null,
   defaultShippingZoneId: null,
   defaultPriceListId: null,

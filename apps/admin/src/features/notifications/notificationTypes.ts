@@ -1,7 +1,6 @@
-import type { AppLocale } from "@openmers/contract"
 import { m } from "../../paraglide/messages.js"
 
-/** Notification types and languages the admin screen edits; the API fixes the same codes. */
+/** Notification types the admin screen edits; the API fixes the same codes. */
 export type NotificationType =
   | "order_placed"
   | "order_cancelled"
@@ -39,8 +38,6 @@ export type NotificationType =
   | "company_approved"
   | "company_rejected"
   | "app_message"
-
-export type NotificationLang = AppLocale
 
 export const NOTIFICATION_TYPE_ORDER: readonly NotificationType[] = [
   "order_placed",

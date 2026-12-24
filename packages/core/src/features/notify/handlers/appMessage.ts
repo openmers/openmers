@@ -88,7 +88,7 @@ export async function queueAppMessage(
     sourcePublicId: `app:${message.app}:${message.key}`,
     type: "app_message",
     salesChannelId: to.channelId,
-    lang,
+    lang: to.lang,
     recipient: to.customer.email,
     data: {
       app: message.app,

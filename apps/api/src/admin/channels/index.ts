@@ -51,6 +51,7 @@ export const channelsRoutes = new Hono<RpcEnv>()
         isDefault: channel.isDefault,
         currencies: channel.currencies,
         langs: channel.langs,
+        unpublishedLangs: channel.unpublishedLangs,
         timezone: channel.timezone,
         version: channel.settingsVersion,
         domains: channel.domains.map((d) => ({
@@ -67,8 +68,10 @@ export const channelsRoutes = new Hono<RpcEnv>()
     const input = c.req.valid("json")
     const channel = targetChannelOr404(c.var.rpc, contract.admin.channels.update, input.id)
     const { id, version, ...rawPatch } = input
+    const unpublished = rawPatch.unpublishedLangs ?? channel.unpublishedLangs
     const patch = {
       ...rawPatch,
+      unpublishedLangs: [...new Set(unpublished)].filter((lang) => !input.langs.includes(lang)),
       ...(rawPatch.statementName !== undefined
         ? { statementName: rawPatch.statementName?.trim() || null }
         : {}),

@@ -21,6 +21,7 @@ const channel = (id: number, domain: string): Channel => ({
   isDefault: id === 1,
   settings: {},
   settingsVersion: 0,
+  unpublishedLangs: [],
   defaultTaxZoneId: null,
   defaultShippingZoneId: null,
   defaultPriceListId: null,

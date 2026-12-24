@@ -1,0 +1,1 @@
+ALTER TABLE `channels` ADD `unpublished_langs` text DEFAULT '[]' NOT NULL;

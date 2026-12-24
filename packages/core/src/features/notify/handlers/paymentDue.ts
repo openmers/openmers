@@ -33,7 +33,7 @@ export const paymentDueHandler: JobHandler = async (job, ctx) => {
       sourcePublicId: job.publicId,
       type: "payment_due",
       salesChannelId: order.channelId,
-      lang,
+      lang: order.lang,
       recipient: email,
       about: { order: orderPublicId },
       data: { ...data, ...orderLinkData(customer, orderPublicId) },

@@ -15,6 +15,7 @@ import { agentDraftsNavItem } from "./navAgentDrafts"
 import {
   checkoutFieldsNavItem,
   customerEventsNavItem,
+  languagesNavItem,
   translationsNavItem,
 } from "./navCheckoutFields"
 import { customFieldsNavItem } from "./navCustomFields"
@@ -107,6 +108,7 @@ export const navItems: NavItem[] = [
   checkoutFieldsNavItem,
   customerEventsNavItem,
   customFieldsNavItem,
+  languagesNavItem,
   translationsNavItem,
   policiesNavItem,
 ]

@@ -1,8 +1,8 @@
 // Reads an outbox payload into a delivery message, resolves the sales channel/language and renders
 // subject/html/text. A stored template overrides the built-in type; its HTML body is reduced to a
 // readable plain-text part so both parts agree, and the built-in text is only the fallback.
-import { channels, notificationTemplates } from "@openmers/db"
-import { and, desc, eq } from "drizzle-orm"
+import { channels } from "@openmers/db"
+import { desc, eq } from "drizzle-orm"
 import type { Platform } from "../../../platform"
 import {
   ADMIN_INVITE_EMAIL_EVENT,
@@ -13,12 +13,12 @@ import {
 import { renderSubject, renderTemplate } from "../template/engine"
 import { layoutForChannel } from "../template/layout"
 import { withPaymentFeeRow } from "../template/paymentFeeRow"
+import { storedTemplates } from "../template/stored"
 import {
   buildAdminInviteData,
   buildPasswordResetData,
   buildVerificationEmailData,
   defaultTemplates,
-  type NotificationLang,
   notificationType,
   toNotificationLang,
 } from "../types"
@@ -111,7 +111,8 @@ export function readMessage(
 
 export type ResolvedChannel = {
   id: number
-  lang: NotificationLang
+  /** The shop's default language, which may be one we have no texts in. */
+  lang: string
   name: string | null
   /** Path prefix of the shop's pages in `lang`; "" for the default or an unknown language. */
   langPath: (lang: unknown) => string
@@ -132,7 +133,7 @@ function toResolved(row: {
 }): ResolvedChannel {
   return {
     id: row.id,
-    lang: toNotificationLang(row.defaultLang),
+    lang: row.defaultLang,
     name: row.name,
     langPath: (lang) => {
       const match = row.langs.find((candidate) => candidate === lang)
@@ -207,7 +208,7 @@ export async function renderMessage(
   p: Pick<Platform, "db" | "storage">,
   input: {
     type: string
-    lang: NotificationLang
+    lang: string
     salesChannelId: number
     data: unknown
     /** Appended after the body (stored or built-in), so a stored template cannot drop it. */
@@ -216,27 +217,22 @@ export async function renderMessage(
 ): Promise<Rendered> {
   const definition = notificationType(input.type)
   if (!definition) throw new Error(`unknown notification type: ${input.type}`)
-  const fallback = defaultTemplates(definition, input.lang)
-  const [stored] = await p.db
-    .select({ subject: notificationTemplates.subject, body: notificationTemplates.body })
-    .from(notificationTemplates)
-    .where(
-      and(
-        eq(notificationTemplates.type, input.type),
-        eq(notificationTemplates.channel, "email"),
-        eq(notificationTemplates.salesChannelId, input.salesChannelId),
-        eq(notificationTemplates.lang, input.lang),
-      ),
-    )
-    .limit(1)
-  const own = stored?.body && withPaymentFeeRow(stored.body, input.lang)
+  const locale = toNotificationLang(input.lang)
+  const fallback = defaultTemplates(definition, locale)
+  const { own: translated, base } = await storedTemplates(p.db, {
+    type: input.type,
+    lang: input.lang,
+    channelId: input.salesChannelId,
+  })
+  const body = translated?.body || base?.body
+  const own = body && withPaymentFeeRow(body, locale)
   return {
-    subject: renderSubject(stored?.subject || fallback.subject, input.data),
+    subject: renderSubject(translated?.subject || base?.subject || fallback.subject, input.data),
     html: await layoutForChannel(
       p,
       input.salesChannelId,
       renderTemplate(own || fallback.html, input.data, "html") + (input.footer?.html ?? ""),
-      input.lang,
+      translated?.body ? input.lang : locale,
     ),
     text:
       (own

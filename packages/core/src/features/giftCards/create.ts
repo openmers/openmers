@@ -5,7 +5,7 @@ import { affected, type Platform } from "../../platform"
 import { auditStatement } from "../audit"
 import { auditActorOf } from "../customers/account/auditActor"
 import { newPublicId, PUBLIC_ID_PREFIXES } from "../ids"
-import { buildNotifyStatements, toNotificationLang } from "../notify"
+import { buildNotifyStatements } from "../notify"
 import {
   generateGiftCardCode,
   giftCardLast4,
@@ -123,7 +123,7 @@ export async function createGiftCard(
         sourcePublicId: publicId,
         type: "gift_card",
         salesChannelId: input.channelId,
-        lang: toNotificationLang(input.sendTo.lang),
+        lang: input.sendTo.lang,
         recipient: input.sendTo.email,
         data: {
           amount: moneyText(input.amount, currency, input.sendTo.lang),

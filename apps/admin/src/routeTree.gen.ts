@@ -62,6 +62,7 @@ import { Route as AppSettingsCartReminderRouteImport } from './routes/_app/setti
 import { Route as AppSettingsCheckoutFieldsRouteImport } from './routes/_app/settings/checkout-fields'
 import { Route as AppSettingsCustomFieldsRouteImport } from './routes/_app/settings/custom-fields'
 import { Route as AppSettingsCustomerEventsRouteImport } from './routes/_app/settings/customer-events'
+import { Route as AppSettingsLanguagesRouteImport } from './routes/_app/settings/languages'
 import { Route as AppSettingsNotificationsRouteImport } from './routes/_app/settings/notifications'
 import { Route as AppSettingsOutboxRouteImport } from './routes/_app/settings/outbox'
 import { Route as AppSettingsReturnsRouteImport } from './routes/_app/settings/returns'
@@ -383,6 +384,11 @@ const AppSettingsCustomerEventsRoute =
     path: '/settings/customer-events',
     getParentRoute: () => AppRoute,
   } as any)
+const AppSettingsLanguagesRoute = AppSettingsLanguagesRouteImport.update({
+  id: '/settings/languages',
+  path: '/settings/languages',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsNotificationsRoute =
   AppSettingsNotificationsRouteImport.update({
     id: '/settings/notifications',
@@ -705,6 +711,7 @@ export interface FileRoutesByFullPath {
   '/settings/checkout-fields': typeof AppSettingsCheckoutFieldsRoute
   '/settings/custom-fields': typeof AppSettingsCustomFieldsRoute
   '/settings/customer-events': typeof AppSettingsCustomerEventsRoute
+  '/settings/languages': typeof AppSettingsLanguagesRoute
   '/settings/notifications': typeof AppSettingsNotificationsRoute
   '/settings/outbox': typeof AppSettingsOutboxRoute
   '/settings/returns': typeof AppSettingsReturnsRoute
@@ -811,6 +818,7 @@ export interface FileRoutesByTo {
   '/settings/checkout-fields': typeof AppSettingsCheckoutFieldsRoute
   '/settings/custom-fields': typeof AppSettingsCustomFieldsRoute
   '/settings/customer-events': typeof AppSettingsCustomerEventsRoute
+  '/settings/languages': typeof AppSettingsLanguagesRoute
   '/settings/notifications': typeof AppSettingsNotificationsRoute
   '/settings/outbox': typeof AppSettingsOutboxRoute
   '/settings/returns': typeof AppSettingsReturnsRoute
@@ -920,6 +928,7 @@ export interface FileRoutesById {
   '/_app/settings/checkout-fields': typeof AppSettingsCheckoutFieldsRoute
   '/_app/settings/custom-fields': typeof AppSettingsCustomFieldsRoute
   '/_app/settings/customer-events': typeof AppSettingsCustomerEventsRoute
+  '/_app/settings/languages': typeof AppSettingsLanguagesRoute
   '/_app/settings/notifications': typeof AppSettingsNotificationsRoute
   '/_app/settings/outbox': typeof AppSettingsOutboxRoute
   '/_app/settings/returns': typeof AppSettingsReturnsRoute
@@ -1028,6 +1037,7 @@ export interface FileRouteTypes {
     | '/settings/checkout-fields'
     | '/settings/custom-fields'
     | '/settings/customer-events'
+    | '/settings/languages'
     | '/settings/notifications'
     | '/settings/outbox'
     | '/settings/returns'
@@ -1134,6 +1144,7 @@ export interface FileRouteTypes {
     | '/settings/checkout-fields'
     | '/settings/custom-fields'
     | '/settings/customer-events'
+    | '/settings/languages'
     | '/settings/notifications'
     | '/settings/outbox'
     | '/settings/returns'
@@ -1242,6 +1253,7 @@ export interface FileRouteTypes {
     | '/_app/settings/checkout-fields'
     | '/_app/settings/custom-fields'
     | '/_app/settings/customer-events'
+    | '/_app/settings/languages'
     | '/_app/settings/notifications'
     | '/_app/settings/outbox'
     | '/_app/settings/returns'
@@ -1692,6 +1704,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsCustomerEventsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/languages': {
+      id: '/_app/settings/languages'
+      path: '/settings/languages'
+      fullPath: '/settings/languages'
+      preLoaderRoute: typeof AppSettingsLanguagesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/notifications': {
       id: '/_app/settings/notifications'
       path: '/settings/notifications'
@@ -2100,6 +2119,7 @@ interface AppRouteChildren {
   AppSettingsCheckoutFieldsRoute: typeof AppSettingsCheckoutFieldsRoute
   AppSettingsCustomFieldsRoute: typeof AppSettingsCustomFieldsRoute
   AppSettingsCustomerEventsRoute: typeof AppSettingsCustomerEventsRoute
+  AppSettingsLanguagesRoute: typeof AppSettingsLanguagesRoute
   AppSettingsNotificationsRoute: typeof AppSettingsNotificationsRoute
   AppSettingsOutboxRoute: typeof AppSettingsOutboxRoute
   AppSettingsReturnsRoute: typeof AppSettingsReturnsRoute
@@ -2200,6 +2220,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsCheckoutFieldsRoute: AppSettingsCheckoutFieldsRoute,
   AppSettingsCustomFieldsRoute: AppSettingsCustomFieldsRoute,
   AppSettingsCustomerEventsRoute: AppSettingsCustomerEventsRoute,
+  AppSettingsLanguagesRoute: AppSettingsLanguagesRoute,
   AppSettingsNotificationsRoute: AppSettingsNotificationsRoute,
   AppSettingsOutboxRoute: AppSettingsOutboxRoute,
   AppSettingsReturnsRoute: AppSettingsReturnsRoute,

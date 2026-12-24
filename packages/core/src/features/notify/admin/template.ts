@@ -1,15 +1,14 @@
 // Shared template rules for the admin notification screen: load the effective (stored or built-in)
 // template, render it with the type's sample data, and reject a template that cannot render.
-import { notificationTemplates } from "@openmers/db"
-import { and, eq } from "drizzle-orm"
 import type { Db, Platform } from "../../../platform"
 import { renderSubject, renderTemplate, TemplateError } from "../template/engine"
 import { layoutForChannel } from "../template/layout"
+import { storedTemplates } from "../template/stored"
 import {
   defaultTemplates,
-  type NotificationLang,
   type NotificationTypeDefinition,
   notificationType,
+  toNotificationLang,
 } from "../types"
 import { NotificationAdminError } from "./errors"
 
@@ -18,7 +17,8 @@ export const HTML_MAX = 20000
 
 export type TemplateTarget = {
   type: string
-  lang: NotificationLang
+  /** Any language of the shop, also one we have no texts in. */
+  lang: string
 }
 
 export type Rendered = { subject: string; html: string; text: string }
@@ -51,7 +51,7 @@ export function assertLengths(subject: string, html: string): void {
 
 function render(
   definition: NotificationTypeDefinition,
-  lang: NotificationLang,
+  lang: string,
   subject: string,
   html: string,
 ): Rendered {
@@ -60,7 +60,11 @@ function render(
     return {
       subject: renderSubject(subject, data),
       html: renderTemplate(html, data, "html"),
-      text: renderTemplate(defaultTemplates(definition, lang).text, data, "text"),
+      text: renderTemplate(
+        defaultTemplates(definition, toNotificationLang(lang)).text,
+        data,
+        "text",
+      ),
     }
   } catch (error) {
     if (error instanceof TemplateError) {
@@ -73,33 +77,12 @@ function render(
 /** Render a subject/html pair against the type's sample; a bad template is a `BAD_REQUEST`. */
 export function renderPair(
   definition: NotificationTypeDefinition,
-  lang: NotificationLang,
+  lang: string,
   subject: string,
   html: string,
 ): Rendered {
   assertSubject(subject)
   return render(definition, lang, subject, html)
-}
-
-export type StoredTemplate = { subject: string | null; body: string }
-
-export async function loadStoredTemplate(
-  db: Pick<Db, "select">,
-  target: TemplateTarget & { channelId: number },
-): Promise<StoredTemplate | undefined> {
-  const [row] = await db
-    .select({ subject: notificationTemplates.subject, body: notificationTemplates.body })
-    .from(notificationTemplates)
-    .where(
-      and(
-        eq(notificationTemplates.type, target.type),
-        eq(notificationTemplates.channel, "email"),
-        eq(notificationTemplates.salesChannelId, target.channelId),
-        eq(notificationTemplates.lang, target.lang),
-      ),
-    )
-    .limit(1)
-  return row
 }
 
 export type EffectiveTemplate = {
@@ -110,20 +93,22 @@ export type EffectiveTemplate = {
   customized: boolean
 }
 
-/** Stored row wins when present; the built-in default is the fallback (same rule as delivery). */
+/** The language's own text wins; what would be sent without it is the default (same rule as delivery). */
 export async function effectiveTemplate(
   db: Pick<Db, "select">,
   target: TemplateTarget & { channelId: number },
 ): Promise<EffectiveTemplate> {
   const definition = requireType(target.type)
-  const fallback = defaultTemplates(definition, target.lang)
-  const stored = await loadStoredTemplate(db, target)
+  const builtIn = defaultTemplates(definition, toNotificationLang(target.lang))
+  const { own, base } = await storedTemplates(db, target)
+  const defaultSubject = base?.subject || builtIn.subject
+  const defaultHtml = base?.body || builtIn.html
   return {
-    subject: stored?.subject ? stored.subject : fallback.subject,
-    html: stored && stored.body.length > 0 ? stored.body : fallback.html,
-    defaultSubject: fallback.subject,
-    defaultHtml: fallback.html,
-    customized: Boolean(stored && (stored.subject !== null || stored.body.length > 0)),
+    subject: own?.subject || defaultSubject,
+    html: own?.body || defaultHtml,
+    defaultSubject,
+    defaultHtml,
+    customized: Boolean(own && (own.subject !== null || own.body.length > 0)),
   }
 }
 
@@ -137,8 +122,11 @@ export async function renderPreview(
   const html = input.html ?? effective.html
   const definition = requireType(input.type)
   const rendered = renderPair(definition, input.lang, subject, html)
+  // the stand-in text is not in the asked language, so it keeps its own direction
+  const written = html !== effective.defaultHtml
+  const lang = written ? input.lang : toNotificationLang(input.lang)
   return {
     ...rendered,
-    html: await layoutForChannel(p, input.channelId, rendered.html, input.lang),
+    html: await layoutForChannel(p, input.channelId, rendered.html, lang),
   }
 }

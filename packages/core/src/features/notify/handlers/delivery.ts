@@ -144,13 +144,13 @@ export function createDeliveryHandler(options: DeliveryOptions = {}): JobHandler
       (message.salesChannelId === null
         ? await getAdminLanguage(p.db, { email: message.recipient })
         : null)
-    const lang = typeof chosen === "string" ? toNotificationLang(chosen) : channel.lang
+    const lang = typeof chosen === "string" ? chosen : channel.lang
     const footer = definition.marketing
       ? await marketingFooter(p, {
           signer: options.unsubscribe,
           salesChannelId: channel.id,
           recipient: message.recipient,
-          lang,
+          lang: toNotificationLang(lang),
           urls: options.urls,
         })
       : null

@@ -95,6 +95,9 @@ describeOnTargets("channel currency guard", (getDb) => {
     await expect(updateChannel(p, other, { currencies: ["TRY"] }, NOW)).rejects.toMatchObject({
       code: "IN_USE",
     })
+    // the same list again passes, or nothing else of this channel could be saved
+    getDb().exec(`UPDATE channels SET currencies = '["TRY"]' WHERE id = ${other}`)
+    expect(await updateChannel(p, other, { currencies: ["TRY"], langs: ["tr"] }, NOW)).toBe(1)
     // unused currency on another channel does not block
     expect(await updateChannel(p, ch, { currencies: ["TRY", "EUR"] }, NOW)).toBe(1)
   })

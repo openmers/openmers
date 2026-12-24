@@ -1,4 +1,4 @@
-import { Activity, Languages, ListFilter } from "@openmers/ui/icons"
+import { Activity, Globe, Languages, ListFilter } from "@openmers/ui/icons"
 import { m } from "../paraglide/messages.js"
 import type { NavItem } from "./nav"
 
@@ -9,6 +9,15 @@ export const checkoutFieldsNavItem: NavItem = {
   permission: "settings:read",
   group: m.settings(),
   icon: ListFilter,
+}
+
+/** Settings entry for the languages the shop is offered in. */
+export const languagesNavItem: NavItem = {
+  to: "/settings/languages",
+  label: m.languages(),
+  permission: "channels:read",
+  group: m.settings(),
+  icon: Globe,
 }
 
 /** Settings entry for the short shop texts in the shop's other languages. */

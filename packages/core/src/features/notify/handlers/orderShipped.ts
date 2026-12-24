@@ -7,7 +7,7 @@ import type { JobHandler } from "../../../jobs/types"
 import { trackingUrl } from "../../../lib/tracking"
 import { orderPickup } from "../../orders/queries/orderPickup"
 import { loadShopTexts, shopTextIn } from "../../settings"
-import { buildOrderShippedData, toNotificationLang } from "../types"
+import { buildOrderShippedData } from "../types"
 import { buildNotifyStatements, customerName, loadOrderRecipient, orderLinkData } from "./shared"
 
 export const orderShippedHandler: JobHandler = async (job, ctx) => {
@@ -47,7 +47,6 @@ export const orderShippedHandler: JobHandler = async (job, ctx) => {
     .where(eq(fulfillmentLines.fulfillmentId, fulfillment.id))
   if (lines.length === 0) return
 
-  const lang = toNotificationLang(order.lang)
   const pickup = await orderPickup(p, order.id)
   const texts = pickup ? await loadShopTexts(p.db, order.channelId) : {}
   const shipped = () =>
@@ -63,9 +62,9 @@ export const orderShippedHandler: JobHandler = async (job, ctx) => {
     number: order.number,
     customerName: customerName(customer),
     lines: lines.map(({ name, quantity }) => ({ name, quantity })),
-    place: shopTextIn(texts, lang, pickup.name),
+    place: shopTextIn(texts, order.lang, pickup.name),
     ...(pickup.address ? { address: pickup.address } : {}),
-    ...(pickup.note ? { note: shopTextIn(texts, lang, pickup.note) } : {}),
+    ...(pickup.note ? { note: shopTextIn(texts, order.lang, pickup.note) } : {}),
   }
   const data = { ...(ready ?? shipped()), ...orderLinkData(customer, orderPublicId) }
 
@@ -74,7 +73,7 @@ export const orderShippedHandler: JobHandler = async (job, ctx) => {
     sourcePublicId: job.publicId,
     type: ready ? "order_ready" : "order_shipped",
     salesChannelId: order.channelId,
-    lang,
+    lang: order.lang,
     recipient: email,
     about: { order: orderPublicId, fulfillment: fulfillmentPublicId },
     data,

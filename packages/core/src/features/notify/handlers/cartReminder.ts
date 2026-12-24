@@ -60,7 +60,7 @@ export const createCartReminderHandler =
       sourcePublicId: job.publicId,
       type: "cart_reminder",
       salesChannelId: Number(cart.channel_id),
-      lang: toNotificationLang(cart.lang),
+      lang: String(cart.lang),
       recipient: email,
       data,
     })

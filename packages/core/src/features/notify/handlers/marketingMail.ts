@@ -87,7 +87,7 @@ export async function sendMarketingMail(
       signer: options.unsubscribe,
       salesChannelId,
       recipient,
-      lang: mail.lang ? toNotificationLang(mail.lang) : channel.lang,
+      lang: toNotificationLang(mail.lang || channel.lang),
       urls: options.urls,
     }))
   if (!sender || !footer || !shop)

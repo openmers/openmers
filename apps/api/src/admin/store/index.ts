@@ -28,7 +28,7 @@ export const storeRoutes = new Hono<RpcEnv>()
   .post("/texts/save", purgeShell, textsSave.guard, textsSave.input, async (c) => {
     const { platform, ctx, now } = c.var.rpc
     const input = c.req.valid("json")
-    if (!ctx.channel.langs.includes(input.lang)) {
+    if (![...ctx.channel.langs, ...ctx.channel.unpublishedLangs].includes(input.lang)) {
       throw new RpcError("INVALID_INPUT", { message: "lang is not supported by this channel" })
     }
     const actor = auditActorOf(ctx.actor)

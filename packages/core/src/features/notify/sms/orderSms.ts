@@ -6,7 +6,6 @@ import { trackingUrl } from "../../../lib/tracking"
 import { orderPickup } from "../../orders/queries/orderPickup"
 import { enqueueStatement } from "../../outbox"
 import { NOTIFY_SEND_TOPIC, notificationPublicId } from "../handlers/shared"
-import { toNotificationLang } from "../types"
 import { smsEnabled } from "./smsEnabled"
 import type { OrderSmsData, SmsType } from "./texts"
 
@@ -74,7 +73,7 @@ async function enqueueOrderSms(event: SmsType, job: OutboxJob, ctx: JobContext):
           type,
           channel: "sms",
           salesChannelId: order.channelId,
-          lang: toNotificationLang(order.lang),
+          lang: order.lang,
           recipient: phone,
           about: { order: text(job.payload.order) },
           data,

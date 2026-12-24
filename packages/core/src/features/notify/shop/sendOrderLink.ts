@@ -6,7 +6,6 @@ import {
   loadOrderRecipient,
   orderLinkData,
 } from "../handlers/shared"
-import { toNotificationLang } from "../types"
 
 /** One order gets at most one such mail in this time, however often it is asked for. */
 const AGAIN_MS = 10 * 60_000
@@ -37,7 +36,7 @@ export async function sendOrderLink(
       sourcePublicId: `order_link:${order}:${Math.floor(now / AGAIN_MS)}`,
       type: "order_link",
       salesChannelId: channelId,
-      lang: toNotificationLang(loaded.order.lang),
+      lang: loaded.order.lang,
       recipient: loaded.email,
       about: { order },
       data: {

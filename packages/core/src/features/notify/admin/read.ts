@@ -1,11 +1,10 @@
 // Read side of the admin notification screen: the type × language matrix and one effective template.
-import { notificationSettings, notificationTemplates } from "@openmers/db"
+import { channels, notificationSettings, notificationTemplates } from "@openmers/db"
 import { eq } from "drizzle-orm"
 import type { CtxActor } from "../../../ctx"
-import { inEveryLanguage, locales } from "../../../lib/locale"
 import type { Platform } from "../../../platform"
 import { SMS_TYPES, type SmsType, smsSample } from "../sms/texts"
-import { NOTIFICATION_TYPES, type NotificationLang, type NotificationTypeCode } from "../types"
+import { NOTIFICATION_TYPES, type NotificationTypeCode, toNotificationLang } from "../types"
 import { type EffectiveTemplate, effectiveTemplate, requireType } from "./template"
 import { variableNames } from "./variables"
 
@@ -19,17 +18,17 @@ export type NotificationAdminCtx = {
 
 export type NotificationListRow = {
   type: NotificationTypeCode
-  lang: NotificationLang
+  lang: string
   channel: "email"
   enabled: boolean
   templateStored: boolean
 }
 
-/** One message to the buyer's phone; `sample` is its text in every language, with example data. */
+/** One message to the buyer's phone; `sample` is its text in each of the shop's languages, with example data. */
 export type SmsListRow = {
   type: SmsType
   enabled: boolean
-  sample: Record<NotificationLang, string>
+  sample: Record<string, string>
 }
 
 export type NotificationList = {
@@ -38,13 +37,25 @@ export type NotificationList = {
   sms: SmsListRow[]
 }
 
-/** Every type × language for the request channel, with settings and stored-template flags. */
+/**
+ * Every type × language of the request channel, its default language first, with settings and
+ * stored-template flags. A language the shop left stays while it has a template of its own.
+ */
 export async function listNotifications(
   p: Pick<Platform, "db">,
   channelId: number,
   emailConfigured: boolean,
 ): Promise<NotificationList> {
-  const [templates, settings] = await Promise.all([
+  const [[channel], templates, settings] = await Promise.all([
+    p.db
+      .select({
+        defaultLang: channels.defaultLang,
+        langs: channels.langs,
+        unpublishedLangs: channels.unpublishedLangs,
+      })
+      .from(channels)
+      .where(eq(channels.id, channelId))
+      .limit(1),
     p.db
       .select({ type: notificationTemplates.type, lang: notificationTemplates.lang })
       .from(notificationTemplates)
@@ -61,9 +72,14 @@ export async function listNotifications(
   const stored = new Set(templates.map((row) => `${row.type}:${row.lang}`))
   const enabled = new Map(settings.map((row) => [`${row.channel}:${row.type}`, row.enabled]))
 
+  const offered = channel
+    ? [...new Set([channel.defaultLang, ...channel.langs, ...channel.unpublishedLangs])]
+    : []
+  const languages = [...new Set([...offered, ...templates.map((row) => row.lang)])]
+
   const items: NotificationListRow[] = []
   for (const definition of Object.values(NOTIFICATION_TYPES)) {
-    for (const lang of locales) {
+    for (const lang of languages) {
       for (const channel of definition.channels) {
         items.push({
           type: definition.code as NotificationTypeCode,
@@ -78,7 +94,9 @@ export async function listNotifications(
   const sms = SMS_TYPES.map((type) => ({
     type,
     enabled: enabled.get(`sms:${type}`) ?? true,
-    sample: inEveryLanguage(({ locale }) => smsSample(type, locale)),
+    sample: Object.fromEntries(
+      offered.map((lang) => [lang, smsSample(type, toNotificationLang(lang))]),
+    ),
   }))
   return { emailConfigured, items, sms }
 }
@@ -94,7 +112,7 @@ export type TemplateView = {
 /** Effective subject/html, the built-in default, customization flag and sample variable names. */
 export async function getTemplate(
   p: Pick<Platform, "db">,
-  input: { type: string; lang: NotificationLang; channelId: number },
+  input: { type: string; lang: string; channelId: number },
 ): Promise<TemplateView> {
   const definition = requireType(input.type)
   const effective: EffectiveTemplate = await effectiveTemplate(p.db, input)

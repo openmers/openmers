@@ -49,7 +49,7 @@ export const createBackInStockHandler =
       sourcePublicId: job.publicId,
       type: "back_in_stock",
       salesChannelId: Number(row.channel_id),
-      lang: toNotificationLang(row.locale),
+      lang: String(row.locale),
       recipient: String(row.email),
       data,
     })

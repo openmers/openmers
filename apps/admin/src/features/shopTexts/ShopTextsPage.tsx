@@ -40,7 +40,7 @@ const KINDS: Record<ShopText["kind"], string> = {
 }
 
 /** Short shop texts with no language tabs of their own, in each of the shop's other languages. */
-export function ShopTextsPage() {
+export function ShopTextsPage({ lang: wanted }: { lang?: string }) {
   const [main = "en", ...others] = useShopLanguages()
   const query = useQuery(rpc.admin.store.texts.list.queryOptions())
   const items = query.data?.items ?? []
@@ -61,7 +61,7 @@ export function ShopTextsPage() {
       ) : items.length === 0 ? (
         <Hint>{m.nothing_found()}</Hint>
       ) : (
-        <Tabs defaultValue={others[0]}>
+        <Tabs defaultValue={others.find((lang) => lang === wanted) ?? others[0]}>
           <TabsList aria-label={m.language()}>
             {others.map((lang) => (
               <TabsTrigger key={lang} value={lang}>

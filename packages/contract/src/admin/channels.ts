@@ -32,6 +32,8 @@ const domainSchema = z
 const channelDetailSchema = channelItemSchema.extend({
   syncPrices: z.boolean(),
   langs: z.array(z.string()),
+  /** Added languages buyers do not see yet; texts can already be written in them. */
+  unpublishedLangs: z.array(z.string()),
   timezone: z.string(),
   version: z.number().int(),
   domains: z.array(
@@ -64,7 +66,14 @@ export const channelUpdateInputSchema = z.object({
   defaultCurrency: currencySchema,
   currencies: z.array(currencySchema).min(1).max(50),
   defaultLang: langSchema,
-  langs: z.array(langSchema).min(1).max(50),
+  langs: z.array(langSchema).min(1).max(50).describe("Languages buyers can choose."),
+  unpublishedLangs: z
+    .array(langSchema)
+    .max(50)
+    .optional()
+    .describe(
+      "Added but hidden from buyers while being translated; one also in langs is dropped here.",
+    ),
   timezone: z.string().trim().min(1).max(64),
 })
 
@@ -73,7 +82,8 @@ export const adminChannelsUpdate = adminProcedure("channels:write")
   .meta(
     agentTool({
       risk: "write",
-      summary: "Update a channel's store name, default currency, languages and timezone.",
+      summary:
+        "Update a channel's store name, default currency, timezone and languages: add, publish, hide or remove one.",
     }),
   )
   .input(channelUpdateInputSchema)

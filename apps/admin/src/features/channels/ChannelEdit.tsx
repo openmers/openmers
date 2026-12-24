@@ -20,6 +20,7 @@ import { m } from "../../paraglide/messages.js"
 import { PageContainer } from "../shell/PageContainer"
 import { usePageTitle } from "../shell/usePageTitle"
 import { ChannelDomains } from "./ChannelDomains"
+import { ChannelLanguages } from "./ChannelLanguages"
 import {
   type ChannelDetail,
   type ChannelField,
@@ -40,8 +41,6 @@ const fields: { name: TextField; label: string; hint?: string }[] = [
   },
   { name: "defaultCurrency", label: m.default_currency() },
   { name: "currencies", label: m.currencies(), hint: m.comma_separated_e_g_usd_eur() },
-  { name: "defaultLang", label: m.default_language() },
-  { name: "langs", label: m.languages(), hint: m.comma_separated_e_g_en_de() },
   { name: "timezone", label: m.timezone() },
 ]
 
@@ -57,6 +56,7 @@ export function ChannelEdit({ id }: { id: string }) {
     <PageContainer>
       {/* Keyed by version: a save or a conflict reload starts the form from the server copy. */}
       <SettingsForm key={query.data.version} channel={query.data} />
+      <ChannelLanguages channel={query.data} />
       <ChannelDomains channel={query.data} />
     </PageContainer>
   )

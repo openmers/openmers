@@ -2,7 +2,7 @@
 // `rejectReturn`. A missing recipient or record succeeds silently. The merchant's optional
 // `returns.rejection_reason` (not `returns.reason`, which is the customer's) fills the reason block.
 import type { JobHandler } from "../../../jobs/types"
-import { buildReturnRejectedData, toNotificationLang } from "../types"
+import { buildReturnRejectedData } from "../types"
 import { loadReturnLines } from "./returnLines"
 import { buildNotifyStatements, customerName, loadOrderRecipient } from "./shared"
 
@@ -32,7 +32,7 @@ export const returnRejectedHandler: JobHandler = async (job, ctx) => {
     sourcePublicId: job.publicId,
     type: "return_rejected",
     salesChannelId: order.channelId,
-    lang: toNotificationLang(order.lang),
+    lang: order.lang,
     recipient: email,
     about: { order: orderPublicId },
     data,

@@ -20,6 +20,7 @@ export const meRoutes = new Hono<RpcEnv>().post("/me", guardOf(contract.admin.me
     channel.defaultLang,
     ...channel.langs,
     ...channels.flatMap((item) => item.langs),
+    ...channels.flatMap((item) => item.unpublishedLangs),
   ])
   return c.json(
     {

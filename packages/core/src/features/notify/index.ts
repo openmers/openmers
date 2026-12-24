@@ -12,7 +12,6 @@ export {
   requireType,
   resetTemplate,
   type SaveTemplateInput,
-  type StoredTemplate,
   saveTemplate,
   sendTest,
   setTypeEnabled,

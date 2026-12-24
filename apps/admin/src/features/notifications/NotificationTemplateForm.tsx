@@ -1,4 +1,3 @@
-import { LOCALES } from "@openmers/contract"
 import {
   Alert,
   Button,
@@ -20,14 +19,10 @@ import { type FormEvent, useState } from "react"
 import { LanguageLabel } from "../../components/LanguageLabel"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { hasOwnTexts, languageName } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
-import {
-  NOTIFICATION_LABELS,
-  type NotificationLang,
-  type NotificationType,
-  type TemplateDraft,
-} from "./notificationTypes"
+import { NOTIFICATION_LABELS, type NotificationType, type TemplateDraft } from "./notificationTypes"
 import { TemplatePreview } from "./TemplatePreview"
 import { TestSendResult } from "./TestSendResult"
 
@@ -35,27 +30,33 @@ import { TestSendResult } from "./TestSendResult"
 export function NotificationTemplateForm({
   type,
   onBack,
+  languages,
   views,
   variables,
+  customized,
 }: {
   type: NotificationType
   onBack: () => void
-  views: Record<NotificationLang, TemplateDraft>
-  variables: Record<NotificationLang, string[]>
+  /** The shop's languages, its main one first. */
+  languages: string[]
+  views: Record<string, TemplateDraft>
+  variables: Record<string, string[]>
+  /** Languages with a text the shop wrote itself. */
+  customized: string[]
 }) {
   const queryClient = useQueryClient()
   const canWrite = usePermissions().can("settings:write")
-  const [lang, setLang] = useState<NotificationLang>("en")
+  const [lang, setLang] = useState(languages[0] ?? "en")
   // Edits are kept per language, so switching tabs never drops an unsaved template.
-  const [drafts, setDrafts] = useState<Partial<Record<NotificationLang, TemplateDraft>>>({})
+  const [drafts, setDrafts] = useState<Partial<Record<string, TemplateDraft>>>({})
 
-  const draftFor = (value: NotificationLang) => drafts[value] ?? views[value]
+  const draftFor = (value: string) => drafts[value] ?? views[value] ?? { subject: "", html: "" }
 
-  function patch(value: NotificationLang, next: Partial<TemplateDraft>) {
+  function patch(value: string, next: Partial<TemplateDraft>) {
     setDrafts((previous) => ({ ...previous, [value]: { ...draftFor(value), ...next } }))
   }
 
-  const invalidate = (value: NotificationLang) => {
+  const invalidate = (value: string) => {
     void queryClient.invalidateQueries({ queryKey: rpc.admin.notifications.list.key() })
     void queryClient.invalidateQueries({
       queryKey: rpc.admin.notifications.templates.get.key({ input: { type, lang: value } }),
@@ -63,7 +64,7 @@ export function NotificationTemplateForm({
   }
 
   const save = useMutation({
-    mutationFn: (value: NotificationLang) =>
+    mutationFn: (value: string) =>
       rpc.admin.notifications.templates.save({ type, lang: value, ...draftFor(value) }),
     onSuccess: (_result, value) => {
       setDrafts((previous) => ({ ...previous, [value]: undefined }))
@@ -74,8 +75,7 @@ export function NotificationTemplateForm({
   })
 
   const reset = useMutation({
-    mutationFn: (value: NotificationLang) =>
-      rpc.admin.notifications.templates.reset({ type, lang: value }),
+    mutationFn: (value: string) => rpc.admin.notifications.templates.reset({ type, lang: value }),
     onSuccess: (_result, value) => {
       setDrafts((previous) => ({ ...previous, [value]: undefined }))
       invalidate(value)
@@ -85,12 +85,12 @@ export function NotificationTemplateForm({
   })
 
   const preview = useMutation({
-    mutationFn: (value: NotificationLang) =>
+    mutationFn: (value: string) =>
       rpc.admin.notifications.preview({ type, lang: value, ...draftFor(value) }),
   })
 
   const testSend = useMutation({
-    mutationFn: (value: NotificationLang) =>
+    mutationFn: (value: string) =>
       rpc.admin.notifications.testSend({ type, lang: value, ...draftFor(value) }),
   })
 
@@ -140,16 +140,23 @@ export function NotificationTemplateForm({
         </Button>
       </div>
 
-      <Tabs value={lang} onValueChange={(value) => setLang(value as NotificationLang)}>
-        <TabsList aria-label={m.template_language()}>
-          {LOCALES.map((value) => (
-            <TabsTrigger key={value} value={value}>
-              <LanguageLabel code={value} />
-            </TabsTrigger>
-          ))}
-        </TabsList>
-        {LOCALES.map((value) => (
+      <Tabs value={lang} onValueChange={(value) => setLang(value)}>
+        {languages.length > 1 ? (
+          <TabsList aria-label={m.template_language()}>
+            {languages.map((value) => (
+              <TabsTrigger key={value} value={value}>
+                <LanguageLabel code={value} />
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        ) : null}
+        {languages.map((value) => (
           <TabsContent key={value} value={value} className="flex flex-col gap-3">
+            {hasOwnTexts(value) || customized.includes(value) ? null : (
+              <Alert variant="info">
+                {m.template_not_translated({ language: languageName(value) })}
+              </Alert>
+            )}
             <div className="flex flex-col gap-1">
               <Label htmlFor={`subject-${value}`}>
                 {m.subject_2({ value: value.toUpperCase() })}
@@ -183,7 +190,7 @@ export function NotificationTemplateForm({
           {m.available_variables()}
         </Text>
         <Text size="small" className="font-mono">
-          {variables[lang].map((name) => `{{${name}}}`).join(" ")}
+          {(variables[lang] ?? []).map((name) => `{{${name}}}`).join(" ")}
         </Text>
       </div>
 
