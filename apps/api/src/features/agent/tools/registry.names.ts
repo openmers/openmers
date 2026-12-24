@@ -46,6 +46,7 @@ export const EXPECTED_TOOL_NAMES = [
   "campaigns_testSend",
   "campaigns_update",
   "carts_abandonedList",
+  "carts_remind",
   "carts_reminder_get",
   "carts_reminder_update",
   "channels_domains_add",

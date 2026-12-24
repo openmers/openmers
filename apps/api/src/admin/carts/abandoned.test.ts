@@ -91,10 +91,14 @@ describe("admin abandoned carts", () => {
           currency: channel.default_currency,
           updatedAt: NOW - 25 * HOUR,
           reminderSentAt: null,
+          canRemind: false,
+          lines: [{ name: "MUG-1", quantity: 2 }],
         },
       ],
       nextCursor: null,
     })
+    // a guest's cart has nobody who allowed e-mail
+    expect((await carts.remind.$post({ json: { cartId: "cart_1" } })).status).toBe(404)
     expect(
       (await rpcTestClient(h.app, HOST).admin.carts.abandonedList.$post({ json: { limit: 20 } }))
         .status,

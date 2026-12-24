@@ -2,6 +2,7 @@ import { contract } from "@openmers/contract"
 import {
   commerceSession,
   listAbandonedCarts,
+  remindCart,
   resolveCartReminderSettings,
   updateCartReminderSettings,
 } from "@openmers/core"
@@ -9,10 +10,13 @@ import { Hono } from "hono"
 import { fromContract, guardOf } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
 import { loadCart } from "../../shop/cart/current"
+import { auditActorOf } from "../auditActor"
+import { adminCtx } from "../commerceCtx"
 import { withContacts } from "../contactPrivacy"
 import { customerCondition, customerScope } from "../customers/access"
 
 const abandonedList = fromContract(contract.admin.carts.abandonedList)
+const remind = fromContract(contract.admin.carts.remind)
 const reminderGet = guardOf(contract.admin.carts.reminder.get)
 const reminderUpdate = fromContract(contract.admin.carts.reminder.update)
 
@@ -34,10 +38,21 @@ export const cartsRoutes = new Hono<RpcEnv>()
           ? { ...owner, ...(await commerceSession(rpc.platform, owner.id)) }
           : undefined
         const loaded = await loadCart({ ...rpc, customer }, row.cartId)
-        return { ...withContacts(rpc, row), total: loaded?.totals.gross ?? 0 }
+        const lines = (loaded?.data.lines ?? []).map(({ name, quantity }) => ({ name, quantity }))
+        return { ...withContacts(rpc, row), total: loaded?.totals.gross ?? 0, lines }
       }),
     )
     return c.json({ items, nextCursor: page.nextCursor }, 200)
+  })
+  .post("/remind", remind.guard, remind.input, async (c) => {
+    const rpc = c.var.rpc
+    const { ctx } = await adminCtx(rpc)
+    await remindCart(ctx, {
+      cartPublicId: c.req.valid("json").cartId,
+      actor: auditActorOf(ctx.actor),
+      scoped: customerCondition(await customerScope(rpc)),
+    })
+    return c.json({ ok: true as const }, 200)
   })
   .post("/reminder/get", reminderGet, async (c) =>
     c.json(await resolveCartReminderSettings(c.var.rpc.platform.db, c.var.rpc.ctx.channel.id), 200),

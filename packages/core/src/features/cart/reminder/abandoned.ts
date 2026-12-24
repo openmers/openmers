@@ -32,6 +32,25 @@ export function abandonedCartSql(channelId: number, now: number, delayMs: number
       AND NOT ${blockingReservationsSql()}`
 }
 
+/**
+ * The owner (alias `cu`) may be reminded: a signed-in, active customer with a deliverable e-mail who
+ * allowed marketing e-mail.
+ */
+export function remindableOwnerSql(): SQL {
+  return sql`(cu."user_id" IS NOT NULL AND cu."state" = 'active' AND trim(cu."email") <> ''
+    AND cu."email_bounced_at" IS NULL AND cu."deletion_requested_at" IS NULL
+    AND EXISTS (SELECT 1 FROM "customer_consent_state" s WHERE s."customer_id" = cu."id"
+      AND s."channel" = 'email' AND s."purpose" = 'marketing' AND s."status" = 'granted'))`
+}
+
+/** Staff may remind again after this long. */
+export const REMIND_AGAIN_MS = 24 * HOUR_MS
+
+/** The owner was not reminded of this cart (alias `c`) in the last day. */
+export function notJustRemindedSql(now: number): SQL {
+  return sql`(c."reminded_at" IS NULL OR c."reminded_at" <= ${now - REMIND_AGAIN_MS})`
+}
+
 export type AbandonedCartRow = {
   cartId: string
   /** The owner (null for a guest cart); lets the caller price the cart with the owner's groups. */
@@ -41,6 +60,8 @@ export type AbandonedCartRow = {
   currency: string
   updatedAt: number
   reminderSentAt: number | null
+  /** Whether `remindCart` would write to the owner now. */
+  canRemind: boolean
 }
 
 const CURSOR_SHAPE = /^(\d{1,16}):(\d{1,16})$/
@@ -76,7 +97,8 @@ export async function listAbandonedCarts(
   const [rows = []] = await p.batch([
     sqlStatement(sql`SELECT c."id", c."public_id", cu."id" AS customer_id, cu."public_id" AS customer_public_id, c."currency", c."updated_at", c."reminded_at",
         coalesce(nullif(trim(c."email"), ''), cu."email") AS email,
-        (SELECT sum(l."quantity") FROM "cart_lines" l WHERE l."cart_id" = c."id") AS item_count
+        (SELECT sum(l."quantity") FROM "cart_lines" l WHERE l."cart_id" = c."id") AS item_count,
+        cu."id" IS NOT NULL AND ${remindableOwnerSql()} AND ${notJustRemindedSql(input.now)} AS can_remind
       FROM "carts" c LEFT JOIN "customers" cu ON cu."id" = c."customer_id"
       WHERE ${abandonedCartSql(input.channelId, input.now, delayHours * HOUR_MS)}${after}${owner}
       ORDER BY c."updated_at" DESC, c."id" DESC LIMIT ${limit + 1}`),
@@ -95,6 +117,7 @@ export async function listAbandonedCarts(
       currency: String(r.currency),
       updatedAt: Number(r.updated_at),
       reminderSentAt: r.reminded_at == null ? null : Number(r.reminded_at),
+      canRemind: Number(r.can_remind) === 1,
     })),
     nextCursor:
       rows.length > limit && last ? `${Number(last.updated_at)}:${Number(last.id)}` : null,

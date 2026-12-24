@@ -226,6 +226,7 @@ export const newRpc = {
   carts: {
     key: () => [["admin", "carts"]],
     abandonedList: procedure(["admin", "carts", "abandonedList"], carts.abandonedList),
+    remind: procedure(["admin", "carts", "remind"], carts.remind),
     reminder: {
       get: procedure(["admin", "carts", "reminder", "get"], carts.reminder.get),
       update: procedure(["admin", "carts", "reminder", "update"], carts.reminder.update),

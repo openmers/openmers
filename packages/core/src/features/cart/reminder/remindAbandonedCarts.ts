@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm"
 import { type AtomicStatement, type Platform, sqlStatement } from "../../../platform"
 import { enqueueStatement } from "../../outbox"
 import { getSettings, type ScopeRef } from "../../settings"
-import { abandonedCartSql, HOUR_MS } from "./abandoned"
+import { abandonedCartSql, HOUR_MS, remindableOwnerSql } from "./abandoned"
 import { readCartReminderSettings } from "./settings"
 
 /** At most this many reminders per run; keeps the atomic batch small. */
@@ -10,17 +10,14 @@ export const CART_REMINDER_LIMIT = 100
 export const CART_REMINDER_EVENT = "cart.reminder"
 
 /**
- * Carts worth one reminder: abandoned (`abandonedCartSql`) and never reminded. The owner is a
- * signed-in, active customer with a deliverable e-mail who granted marketing e-mail consent.
+ * Carts worth one reminder: abandoned (`abandonedCartSql`), never reminded, and owned by someone we
+ * may write to (`remindableOwnerSql`).
  */
 function eligibleSql(channelId: number, now: number, delayMs: number, limit: number) {
   return sql`SELECT c."id", c."public_id" FROM "carts" c
     JOIN "customers" cu ON cu."id" = c."customer_id"
     WHERE ${abandonedCartSql(channelId, now, delayMs)} AND c."reminded_at" IS NULL
-      AND cu."user_id" IS NOT NULL AND cu."state" = 'active' AND trim(cu."email") <> ''
-      AND cu."email_bounced_at" IS NULL AND cu."deletion_requested_at" IS NULL
-      AND EXISTS (SELECT 1 FROM "customer_consent_state" s WHERE s."customer_id" = cu."id"
-        AND s."channel" = 'email' AND s."purpose" = 'marketing' AND s."status" = 'granted')
+      AND ${remindableOwnerSql()}
     ORDER BY c."updated_at", c."id" LIMIT ${limit}`
 }
 

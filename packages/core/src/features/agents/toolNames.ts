@@ -11,7 +11,7 @@ export const AGENT_TOOL_NAMES: readonly string[] = `
   backInStock_subscriptions_demand blog_comments_list blog_comments_moderate
   campaigns_create campaigns_delete campaigns_duplicate campaigns_get campaigns_list
   campaigns_preview campaigns_queue campaigns_stop campaigns_testSend campaigns_update
-  carts_abandonedList carts_reminder_get carts_reminder_update
+  carts_abandonedList carts_remind carts_reminder_get carts_reminder_update
   channels_domains_add channels_domains_remove channels_domains_setPrimary channels_get
   channels_list channels_update checkout_fields_get checkout_fields_update checkout_options_get checkout_options_update
   collections_add_products collections_create

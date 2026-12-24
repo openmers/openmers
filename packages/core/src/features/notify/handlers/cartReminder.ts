@@ -5,7 +5,7 @@ import { sql } from "drizzle-orm"
 import type { JobHandler } from "../../../jobs/types"
 import { optionSuffixSql } from "../../../lib/optionSuffixSql"
 import { sqlStatement } from "../../../platform"
-import { blockingReservationsSql } from "../../cart/reminder/abandoned"
+import { blockingReservationsSql, remindableOwnerSql } from "../../cart/reminder/abandoned"
 import { type CartReminderData, toNotificationLang } from "../types"
 import { type SiteUrls, shopLink } from "./links"
 import { buildNotifyStatements, customerName } from "./shared"
@@ -27,10 +27,7 @@ export const createCartReminderHandler =
       JOIN "channels" ch ON ch."id" = c."channel_id"
       WHERE c."public_id" = ${cartPublicId} AND c."status" = 'active'
         AND NOT ${blockingReservationsSql()}
-        AND cu."user_id" IS NOT NULL AND cu."state" = 'active' AND trim(cu."email") <> ''
-        AND cu."email_bounced_at" IS NULL AND cu."deletion_requested_at" IS NULL
-        AND EXISTS (SELECT 1 FROM "customer_consent_state" s WHERE s."customer_id" = cu."id"
-          AND s."channel" = 'email' AND s."purpose" = 'marketing' AND s."status" = 'granted')`),
+        AND ${remindableOwnerSql()}`),
       sqlStatement(sql`SELECT l."quantity",
         coalesce((SELECT t."name" FROM "product_translations" t
           WHERE t."product_id" = v."product_id" AND t."channel_id" IS NULL

@@ -123,6 +123,7 @@ describeOnTargets("listAbandonedCarts", (getDb) => {
           currency: "USD",
           updatedAt: NOW - 26 * HOUR,
           reminderSentAt: null,
+          canRemind: false,
         },
         {
           cartId: owned,
@@ -132,6 +133,7 @@ describeOnTargets("listAbandonedCarts", (getDb) => {
           currency: "USD",
           updatedAt: NOW - 30 * HOUR,
           reminderSentAt: NOW,
+          canRemind: false,
         },
       ],
       nextCursor: null,
