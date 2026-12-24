@@ -39,6 +39,21 @@ describe("shop returns", () => {
     expect((await b.call("shop/returns/list", { orderId })).status).toBe(404)
   })
 
+  it("tells the shop what the customer wants in place of the money", async () => {
+    const h = await commerceHarness(closers)
+    const a = await signedIn(h, "a@example.com")
+    const owner = await admin(h)
+    const { orderId, lineId } = deliveredOrder(h, await customerId(h, "a@example.com"), 2)
+    const ask = async (wantsInstead: string) => {
+      const lines = [{ orderLineId: lineId, quantity: 1 }]
+      const body = { orderId, lines, kind: "other", wantsInstead }
+      const { id } = (await a.call("shop/returns/request", body, key())).json
+      return (await owner.call("admin/returns/get", { id })).json.return.wantsInstead
+    }
+    expect(await ask(" the large one ")).toBe("the large one")
+    expect(await ask(" ")).toBeNull()
+  })
+
   it("exposes the per-line returnable quantity on the order view", async () => {
     const h = await commerceHarness(closers)
     const a = await signedIn(h, "a@example.com")

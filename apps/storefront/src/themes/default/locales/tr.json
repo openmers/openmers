@@ -481,5 +481,6 @@
   "To be paid by {date}": "Son ödeme günü: {date}",
   "The store is closed right now. Please come back soon.": "Mağaza şu anda kapalı. Yakında tekrar uğra.",
   "That password is not right.": "Şifre doğru değil.",
-  "Enter": "Gir"
+  "Enter": "Gir",
+  "Want an exchange instead of your money? Write the size, colour or product (optional)": "Paran yerine değişim mi istiyorsun? Beden, renk ya da ürünü yaz (isteğe bağlı)"
 }

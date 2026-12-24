@@ -122,12 +122,12 @@ async function place(context: Context, input: Input, client: string) {
     context.customer?.id ?? null,
     input.company,
   )
-  await requireTerms(context, method, companyId)
   // The chosen order company may differ from the customer's single approved company; price with it.
   const priced =
     companyId === null
       ? cart
       : ((await loadCart(context, cart.data.cart.publicId, { companyId })) ?? cart)
+  await requireTerms(context, method, companyId, priced.totals)
   // the order company's price list may differ from the one the page was rendered with
   if (input.total !== undefined && input.total !== priced.totals.gross) {
     throw new RpcError("CART_CHANGED")

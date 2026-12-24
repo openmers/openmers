@@ -84,7 +84,16 @@ export const adminCompanyAddressSchema = z.object({
   updatedAt: z.number().int(),
 })
 
+const creditLimit = z.object({
+  amount: z.number().int().min(0).max(1_000_000_000_000),
+  currency: z.string().regex(/^[A-Z]{3}$/),
+})
+
 const companyDetailSchema = adminCompanySummarySchema.extend({
+  /** Most the company may owe on orders paid later; `null` = no limit. */
+  creditLimit: creditLimit.nullable(),
+  /** What it owes now on orders paid later, per currency. */
+  owed: z.array(z.object({ amount: z.number().int(), currency: z.string() })),
   members: z.array(adminCompanyMemberSchema),
   addresses: z.array(adminCompanyAddressSchema),
 })
@@ -112,7 +121,12 @@ export const adminCompaniesList = adminProcedure("customers:read")
   .output(pageSchema(adminCompanySummarySchema))
 
 export const adminCompaniesGet = adminProcedure("customers:read")
-  .meta(agentTool({ risk: "read", summary: "Read one company with its members." }))
+  .meta(
+    agentTool({
+      risk: "read",
+      summary: "Read one company with its members, credit limit and what it owes.",
+    }),
+  )
   .input(z.object({ id }))
   .output(z.object({ company: companyDetailSchema }))
 
@@ -149,7 +163,7 @@ export const adminCompaniesUpdate = adminProcedure("customers:write")
     agentTool({
       risk: "write",
       summary:
-        "Update a company's name, tax fields, payment terms, price list or status with a version check.",
+        "Update a company's name, tax fields, payment terms, credit limit, price list or status with a version check.",
     }),
   )
   .input(
@@ -161,6 +175,8 @@ export const adminCompaniesUpdate = adminProcedure("customers:write")
         taxId: taxId.nullable().optional(),
         taxIdType: taxIdType.nullable().optional(),
         paymentTermsDays: paymentTermsDays.nullable().optional(),
+        /** Most it may owe on orders paid later, in minor units; `null` removes the limit. */
+        creditLimit: creditLimit.nullable().optional(),
         priceListId: priceListId.nullable().optional(),
         status: status.optional(),
       }),

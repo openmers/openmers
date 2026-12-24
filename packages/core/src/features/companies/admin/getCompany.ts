@@ -1,5 +1,12 @@
-import { companies, companyAddresses, companyMembers, customers, priceLists } from "@openmers/db"
-import { asc, eq } from "drizzle-orm"
+import {
+  companies,
+  companyAddresses,
+  companyMembers,
+  customers,
+  orders,
+  priceLists,
+} from "@openmers/db"
+import { and, asc, eq, isNotNull, ne, sql } from "drizzle-orm"
 import type { Platform } from "../../../platform"
 import type { CompanyAddressSummary, CompanyDetail, CompanyMemberSummary } from "./types"
 
@@ -17,6 +24,8 @@ export async function getCompany(
       taxIdType: companies.taxIdType,
       status: companies.status,
       paymentTermsDays: companies.paymentTermsDays,
+      creditLimit: companies.creditLimit,
+      creditCurrency: companies.creditCurrency,
       priceListId: priceLists.publicId,
       version: companies.version,
       createdAt: companies.createdAt,
@@ -43,6 +52,19 @@ export async function getCompany(
     .innerJoin(customers, eq(customers.id, companyMembers.customerId))
     .where(eq(companyMembers.companyId, row.id))
     .orderBy(asc(companyMembers.createdAt), asc(companyMembers.id))
+
+  const owed = await p.db
+    .select({ currency: orders.currency, amount: sql<number>`sum(${orders.totalGross})` })
+    .from(orders)
+    .where(
+      and(
+        eq(orders.companyId, row.id),
+        eq(orders.paymentStatus, "awaiting"),
+        ne(orders.state, "cancelled"),
+        isNotNull(orders.paymentDueAt),
+      ),
+    )
+    .groupBy(orders.currency)
 
   const addresses = await p.db
     .select({
@@ -72,6 +94,11 @@ export async function getCompany(
     taxIdType: row.taxIdType,
     status: row.status,
     paymentTermsDays: row.paymentTermsDays,
+    creditLimit:
+      row.creditLimit === null || row.creditCurrency === null
+        ? null
+        : { amount: row.creditLimit, currency: row.creditCurrency },
+    owed,
     priceListId: row.priceListId,
     version: row.version,
     createdAt: row.createdAt,

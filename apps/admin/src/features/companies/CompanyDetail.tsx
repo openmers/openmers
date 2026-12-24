@@ -4,6 +4,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { isStaleWrite, toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { useChannelCurrency } from "../../lib/useChannelCurrency"
 import { RecordFieldsCard } from "../customFields/RecordFieldsCard"
 import { PageColumns } from "../shell/PageColumns"
 import { usePageTitle } from "../shell/usePageTitle"
@@ -14,6 +15,7 @@ import {
   buildCompanyUpdate,
   type CompanyFormValues,
   type CompanyStatus,
+  creditLimitOf,
   type CompanyDetail as Detail,
   type FieldErrors,
   toCompanyValues,
@@ -36,12 +38,15 @@ function EditCompany({ company }: { company: Detail }) {
   const [errors, setErrors] = useState<FieldErrors>({})
   const [conflict, setConflict] = useState(false)
   usePageTitle(base.name)
+  const channelCurrency = useChannelCurrency()
+  // A stored limit keeps the currency it was given in.
+  const currency = base.creditLimit?.currency ?? channelCurrency
   function update<K extends keyof CompanyFormValues>(key: K, value: CompanyFormValues[K]) {
     setValues((current) => ({ ...current, [key]: value }))
   }
 
   const save = useMutation({
-    mutationFn: () => rpc.admin.companies.update(buildCompanyUpdate(base, values).input),
+    mutationFn: () => rpc.admin.companies.update(buildCompanyUpdate(base, values, currency).input),
     onSuccess: (result) => {
       const terms = values.paymentTermsDays.trim()
       setBase((current) => ({
@@ -50,6 +55,7 @@ function EditCompany({ company }: { company: Detail }) {
         taxId: values.taxId.trim() === "" ? null : values.taxId.trim(),
         taxIdType: values.taxIdType.trim() === "" ? null : values.taxIdType.trim(),
         paymentTermsDays: terms === "" ? null : Number(terms),
+        creditLimit: currency ? creditLimitOf(values, currency) : current.creditLimit,
         priceListId: values.priceListId.trim() === "" ? null : values.priceListId.trim(),
         status: values.status,
         version: result.version,
@@ -162,7 +168,14 @@ function EditCompany({ company }: { company: Detail }) {
               <Alert variant="error">{errors.form}</Alert>
             </Container>
           ) : null}
-          <CompanyFields values={values} errors={errors} canSave={canSave} update={update} />
+          <CompanyFields
+            values={values}
+            errors={errors}
+            canSave={canSave}
+            currency={currency}
+            owed={base.owed}
+            update={update}
+          />
           <RecordFieldsCard entity="company" id={base.id} canWrite={canSave} />
         </>
       }

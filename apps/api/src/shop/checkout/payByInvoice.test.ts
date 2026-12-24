@@ -74,6 +74,24 @@ describe("paying later by invoice", () => {
     expect(await offered()).toContain("invoice")
   })
 
+  it("stops at the company's credit limit until something is paid", async () => {
+    const { h, c, order, offered } = await setup(30)
+    const price = (await (async () => {
+      await c.call("shop/cart/addLine", { variant: h.variant, quantity: 1 })
+      return (await c.call("shop/cart/get")).json.cart.totals.gross
+    })()) as number
+    h.run("UPDATE companies SET credit_limit = ?, credit_currency = 'USD'", price * 3 - 1)
+    // the cart holds one piece already, `order` adds another
+    expect((await order("0005")).status).toBe(200)
+    await c.call("shop/cart/addLine", { variant: h.variant, quantity: 1 })
+    expect(await offered()).not.toContain("invoice")
+    expect((await order("0006")).status).toBe(400)
+    h.run("UPDATE companies SET credit_limit = ?", price * 4)
+    expect(await offered()).toContain("invoice")
+    h.run("UPDATE companies SET credit_currency = 'EUR'")
+    expect(await offered()).not.toContain("invoice")
+  })
+
   it("is not for a company without terms, nor for a shopper without a company", async () => {
     const { h, c, order, offered } = await setup(null)
     expect((await order("0003")).status).toBe(400)

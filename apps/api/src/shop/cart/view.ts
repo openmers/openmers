@@ -30,7 +30,7 @@ export async function cartView(
       variantPublicIds: data.lines.map((l) => l.variantPublicId),
     }),
     pickupPlaces(ctx, loaded, channelId),
-    withoutTerms(ctx.platform, config.payments.forChannel(channelId), companyId, ctx.now),
+    withoutTerms(ctx.platform, config.payments.forChannel(channelId), companyId, ctx.now, totals),
   ])
   const priced = new Map(totals.lines.map((l) => [l.lineId, l]))
   const unavailable = new Map(totals.unavailable.map((u) => [u.lineId, u.reason]))

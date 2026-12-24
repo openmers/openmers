@@ -18,6 +18,8 @@ export type ReturnView = {
   state: ReturnState
   kind: ReturnKind
   reason: string | null
+  /** What the customer asked for in place of the money. */
+  wantsInstead: string | null
   noticeChannel: string | null
   noticeAt: number | null
   returnCode: string | null
@@ -39,7 +41,7 @@ export async function getReturn(
   returnPublicId: string,
 ): Promise<ReturnView> {
   const [rows = [], lineRows = []] = await ctx.platform.batch([
-    sqlStatement(sql`SELECT r."public_id", r."state", r."kind", r."reason", r."notice_channel",
+    sqlStatement(sql`SELECT r."public_id", r."state", r."kind", r."reason", r."wants_instead", r."notice_channel",
         r."notice_at", r."return_code", r."shipment_status", r."shipment_carrier",
         r."tracking_number", r."rejection_reason", r."created_at", r."lines",
         r."restocking_percent", r."return_shipping_fee",
@@ -64,6 +66,7 @@ export async function getReturn(
     state: String(row.state) as ReturnState,
     kind: String(row.kind) as ReturnKind,
     reason: row.reason == null ? null : String(row.reason),
+    wantsInstead: row.wants_instead == null ? null : String(row.wants_instead),
     noticeChannel: row.notice_channel == null ? null : String(row.notice_channel),
     noticeAt: row.notice_at == null ? null : Number(row.notice_at),
     returnCode: row.return_code == null ? null : String(row.return_code),

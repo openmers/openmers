@@ -40,6 +40,7 @@ export async function submitReturn(
       lines: parsed.lines,
       kind: parsed.kind,
       ...(parsed.reason ? { reason: parsed.reason } : {}),
+      ...(parsed.wantsInstead ? { wantsInstead: parsed.wantsInstead } : {}),
     })
     return redirect(visitor, `${actionPath}?status=return_requested`, 303)
   } catch (error) {

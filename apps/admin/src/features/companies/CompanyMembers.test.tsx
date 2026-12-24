@@ -18,6 +18,8 @@ const company = {
   createdAt: 0,
   updatedAt: 0,
   members: [],
+  creditLimit: null,
+  owed: [],
   addresses: [],
 }
 

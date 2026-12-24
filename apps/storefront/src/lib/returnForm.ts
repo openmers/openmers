@@ -3,6 +3,7 @@ import type { OrderLineModel } from "./accountOrders"
 import { ownValue } from "./ownValue"
 
 const MAX_REASON_LENGTH = 500
+export const MAX_WANTED_LENGTH = 200
 
 /** The order lines the return form may offer: only those with units still returnable. */
 export function returnableLines(lines: OrderLineModel[]): OrderLineModel[] {
@@ -32,6 +33,7 @@ export type ReturnFormResult =
       lines: { orderLineId: string; quantity: number }[]
       kind: ReturnKind
       reason?: string
+      wantsInstead?: string
     }
   | { ok: false; error: ReturnFormError }
 
@@ -51,6 +53,8 @@ export function parseReturnForm(formData: FormData, lines: ReturnFormLine[]): Re
   const reason = field(formData, "reason")
   if (reason.length > MAX_REASON_LENGTH) return { ok: false, error: "reason_too_long" }
 
+  const wantsInstead = field(formData, "wantsInstead").slice(0, MAX_WANTED_LENGTH)
+
   const selected: { orderLineId: string; quantity: number }[] = []
   for (const line of lines) {
     const raw = field(formData, `quantity-${line.id}`)
@@ -61,7 +65,13 @@ export function parseReturnForm(formData: FormData, lines: ReturnFormLine[]): Re
     if (quantity > 0) selected.push({ orderLineId: line.id, quantity })
   }
   if (selected.length === 0) return { ok: false, error: "no_items" }
-  return { ok: true, lines: selected, kind: kindRaw, ...(reason ? { reason } : {}) }
+  return {
+    ok: true,
+    lines: selected,
+    kind: kindRaw,
+    ...(reason ? { reason } : {}),
+    ...(wantsInstead ? { wantsInstead } : {}),
+  }
 }
 
 const RETURN_ERROR_MESSAGES: Record<string, string> = {

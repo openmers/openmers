@@ -41,7 +41,7 @@ export async function placeCart(
   const { cartPublicId, customer, method, companyId, note } = input
   const { ctx } = context
   const { channel } = ctx
-  await requireTerms(context, method, companyId, "admin")
+  await requireTerms(context, method, companyId, null)
   const groups = await commerceSession(context.platform, customer.id)
   const buyer = {
     ...context,

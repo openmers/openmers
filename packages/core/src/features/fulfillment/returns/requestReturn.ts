@@ -28,6 +28,8 @@ export type RequestReturnInput = {
   lines: ReturnLineInput[]
   kind: ReturnKind
   reason?: string
+  /** Another size or product the customer wants in place of the money. */
+  wantsInstead?: string
   noticeChannel?: NoticeChannel
   /** Admin/merchant call: skips the customer request setting and the return window. */
   byMerchant?: boolean
@@ -157,6 +159,7 @@ export async function requestReturn(
         orderId,
         lines,
         reason: input.reason,
+        wantsInstead: input.wantsInstead,
         ...fees,
         state: "requested",
         kind: input.kind,

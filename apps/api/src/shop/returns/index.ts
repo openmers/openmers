@@ -71,11 +71,11 @@ export const returnsRoutes = new Hono<RpcEnv>()
   .use(shopContext)
   .post("/request", shopInput(shape.request), async (c) => {
     const context = c.var.rpc
-    const { lines, kind, reason, ...ref } = c.req.valid("json")
+    const { lines, kind, reason, wantsInstead, ...ref } = c.req.valid("json")
     const key = requireIdempotencyKey(context)
     const owner = await ownerOf(context, ref)
     // The stored request hash covers the resolved order, never the token.
-    const body = { orderId: owner.orderPublicId, lines, kind, reason }
+    const body = { orderId: owner.orderPublicId, lines, kind, reason, wantsInstead }
     const result = await withIdempotency(context, scopeOf(owner, key), body, async () => {
       const ctx: ReturnCtx = {
         platform: context.ctx.platform,
@@ -93,6 +93,7 @@ export const returnsRoutes = new Hono<RpcEnv>()
         })),
         kind,
         reason,
+        wantsInstead: wantsInstead || undefined,
         noticeChannel: "form",
       })
       return { id: created.publicId }

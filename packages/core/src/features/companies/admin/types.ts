@@ -45,6 +45,8 @@ export type CompanySummary = {
   updatedAt: number
 }
 
+export type CreditLimit = { amount: number; currency: string }
+
 export type CompanyMemberSummary = {
   publicId: string
   customerPublicId: string
@@ -74,6 +76,10 @@ export type CompanyAddressSummary = {
 }
 
 export type CompanyDetail = CompanySummary & {
+  /** Most the company may owe on orders paid later; `null` = no limit. */
+  creditLimit: CreditLimit | null
+  /** What it owes now on orders paid later, per currency. */
+  owed: CreditLimit[]
   members: CompanyMemberSummary[]
   addresses: CompanyAddressSummary[]
 }

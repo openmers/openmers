@@ -49,7 +49,12 @@ export type CompanyMember = {
   updatedAt: number
 }
 
+export type CreditLimit = { amount: number; currency: string }
+
 export type CompanyDetail = CompanyListItem & {
+  creditLimit: CreditLimit | null
+  /** What the company owes now on orders paid later, per currency. */
+  owed: CreditLimit[]
   members: CompanyMember[]
   addresses: CompanyAddress[]
 }
@@ -59,6 +64,8 @@ export type CompanyFormValues = {
   taxId: string
   taxIdType: string
   paymentTermsDays: string
+  /** Minor units of the limit's currency; empty = no limit. */
+  creditLimit: string
   priceListId: string
   status: CompanyStatus
 }
@@ -70,6 +77,7 @@ export const emptyCompany: CompanyFormValues = {
   taxId: "",
   taxIdType: "",
   paymentTermsDays: "",
+  creditLimit: "",
   priceListId: "",
   status: "pending",
 }
@@ -88,6 +96,7 @@ export type CompanyUpdatePatch = {
   taxId?: string | null
   taxIdType?: string | null
   paymentTermsDays?: number | null
+  creditLimit?: CreditLimit | null
   priceListId?: string | null
   status?: CompanyStatus
 }
@@ -99,12 +108,13 @@ export type CompanyUpdateInput = {
 }
 
 /** Company row → editable form values; nulls stay empty rather than a placeholder string. */
-export function toCompanyValues(company: CompanyListItem): CompanyFormValues {
+export function toCompanyValues(company: CompanyDetail): CompanyFormValues {
   return {
     name: company.name,
     taxId: company.taxId ?? "",
     taxIdType: company.taxIdType ?? "",
     paymentTermsDays: company.paymentTermsDays === null ? "" : String(company.paymentTermsDays),
+    creditLimit: company.creditLimit ? String(company.creditLimit.amount) : "",
     priceListId: company.priceListId ?? "",
     status: company.status,
   }
@@ -145,6 +155,7 @@ function validateValues(values: CompanyFormValues, errors: FieldErrors) {
   } else if (terms !== null && (terms < 0 || terms > 3650)) {
     errors.paymentTermsDays = "Payment terms must be between 0 and 3650 days."
   }
+  if (!/^\d*$/.test(values.creditLimit)) errors.creditLimit = "Enter an amount of 0 or more."
 }
 
 /** Builds a create payload; empty optional fields are omitted so the API applies its defaults. */
@@ -166,10 +177,16 @@ export function buildCompanyCreate(values: CompanyFormValues): {
   return { input, errors }
 }
 
+export function creditLimitOf(values: CompanyFormValues, currency: string): CreditLimit | null {
+  return values.creditLimit === "" ? null : { amount: Number(values.creditLimit), currency }
+}
+
 /** Builds an update payload from the version the user loaded, so the API can reject stale saves. */
 export function buildCompanyUpdate(
   base: CompanyListItem,
   values: CompanyFormValues,
+  /** Currency of the limit; without one the limit is left as it is. */
+  currency?: string | null,
 ): { input: CompanyUpdateInput; errors: FieldErrors } {
   const errors: FieldErrors = {}
   validateValues(values, errors)
@@ -182,6 +199,7 @@ export function buildCompanyUpdate(
       taxId: orNull(values.taxId),
       taxIdType: orNull(values.taxIdType),
       paymentTermsDays: Number.isNaN(terms) ? null : terms,
+      ...(currency ? { creditLimit: creditLimitOf(values, currency) } : {}),
       priceListId: orNull(values.priceListId),
       status: values.status,
     },

@@ -29,6 +29,8 @@ const company = {
       updatedAt: 0,
     },
   ],
+  creditLimit: null,
+  owed: [],
   addresses: [],
 }
 
@@ -49,6 +51,27 @@ describe("CompanyDetail", () => {
     expect(aside?.contains(screen.getByRole("heading", { name: "Addresses" }))).toBe(true)
     const nav = await screen.findByRole("navigation", { name: "Breadcrumb" })
     expect(within(nav).getByText("Acme")).toBeInTheDocument()
+  })
+
+  it("shows the debt and saves a credit limit in the shop's currency", async () => {
+    const api = mockApi({
+      "admin.me": me(["customers:read", "customers:write", "channels:read"]),
+      "admin.companies.get": () => ({
+        company: { ...company, owed: [{ amount: 12_500, currency: "USD" }] },
+      }),
+      "admin.companies.update": () => ({ ok: true, id: "cmp_1", version: 2 }),
+      "admin.channels.list": () => [{ code: "main", isDefault: true, defaultCurrency: "USD" }],
+      "admin.priceLists.list": () => [],
+    })
+    const user = userEvent.setup()
+    renderApp("/companies/cmp_1")
+    expect(await screen.findByText(/Owes now: \$125\.00/)).toBeInTheDocument()
+    await user.type(await screen.findByLabelText("Credit limit (USD)"), "500")
+    await user.click(screen.getByRole("button", { name: "Save" }))
+    expect(await screen.findByText("Company saved")).toBeInTheDocument()
+    expect(api.callsTo("admin.companies.update")[0]?.input).toMatchObject({
+      patch: { creditLimit: { amount: 50_000, currency: "USD" } },
+    })
   })
 
   it("shows the price list load error instead of only 'No price list'", async () => {

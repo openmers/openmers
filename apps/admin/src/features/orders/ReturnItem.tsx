@@ -20,6 +20,7 @@ import { KeptFees } from "./KeptFees"
 import { ManualRefundNotice } from "./ManualRefundNotice"
 import { ReturnExchange } from "./ReturnExchange"
 import { ReturnShipmentForm } from "./ReturnShipmentForm"
+import { WantsInstead } from "./WantsInstead"
 
 type Line = { id: string; name: string; quantity: number }
 type ReturnRow = {
@@ -113,6 +114,7 @@ export function ReturnItem({
       {detail.data ? (
         <div className="flex flex-col gap-2">
           <Text size="small">Reason: {detail.data.return.reason ?? "-"}</Text>
+          <WantsInstead data={detail.data.return} state={item.state} />
           {item.state === "rejected" && detail.data.return.rejectionReason ? (
             <Text size="small" className="whitespace-pre-line">
               Rejection reason: {detail.data.return.rejectionReason}

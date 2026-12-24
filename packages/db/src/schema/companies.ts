@@ -24,6 +24,9 @@ export const companies = sqliteTable(
     taxIdType: text("tax_id_type"),
     status: text("status", { enum: companyStatuses }).notNull().default("pending"),
     paymentTermsDays: integer("payment_terms_days"),
+    // most the company may owe on orders paid later, in `credit_currency`; empty = no limit
+    creditLimit: integer("credit_limit"),
+    creditCurrency: text("credit_currency"),
     // Company price list; takes precedence over customer-group price lists in cart pricing.
     priceListId: integer("price_list_id").references(() => priceLists.id),
     version: integer("version").notNull().default(0),

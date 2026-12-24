@@ -1,5 +1,6 @@
 import {
   Container,
+  Hint,
   Input,
   Label,
   Select,
@@ -9,10 +10,13 @@ import {
   SelectValue,
 } from "@openmers/ui"
 import type { ReactNode } from "react"
+import { MoneyField } from "../../components/ScaledInput"
+import { formatMoney } from "../../lib/format"
 import { CompanyPriceListSelect } from "./CompanyPriceListSelect"
 import {
   type CompanyFormValues,
   type CompanyStatus,
+  type CreditLimit,
   companyStatuses,
   companyStatusLabel,
   type FieldErrors,
@@ -25,11 +29,16 @@ export function CompanyFields({
   values,
   errors,
   canSave,
+  currency,
+  owed,
   update,
 }: {
   values: CompanyFormValues
   errors: FieldErrors
   canSave: boolean
+  /** Currency of the credit limit. */
+  currency: string | null | undefined
+  owed: CreditLimit[]
   update: UpdateField
 }) {
   return (
@@ -88,6 +97,23 @@ export function CompanyFields({
         {errors.paymentTermsDays ? (
           <FieldError id="company-payment-terms-error">{errors.paymentTermsDays}</FieldError>
         ) : null}
+      </div>
+      <div className="flex flex-col gap-1">
+        <MoneyField
+          id="company-credit-limit"
+          label="Credit limit"
+          currency={currency}
+          value={values.creditLimit}
+          disabled={!canSave || currency === undefined}
+          onChange={(value) => update("creditLimit", value)}
+        />
+        {errors.creditLimit ? <FieldError>{errors.creditLimit}</FieldError> : null}
+        <Hint>
+          {owed.length > 0
+            ? `Owes now: ${owed.map((debt) => formatMoney(debt.amount, debt.currency)).join(", ")}. `
+            : ""}
+          The most it may owe on orders paid later; empty means no limit.
+        </Hint>
       </div>
       <div className="flex flex-col gap-1">
         <Label htmlFor="company-price-list">Price list</Label>

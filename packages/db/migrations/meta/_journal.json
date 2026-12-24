@@ -757,6 +757,13 @@
       "when": 1798084348737,
       "tag": "0107_search-terms",
       "breakpoints": true
+    },
+    {
+      "idx": 108,
+      "version": "6",
+      "when": 1798084828391,
+      "tag": "0108_exchange-wish-credit-limit",
+      "breakpoints": true
     }
   ]
 }

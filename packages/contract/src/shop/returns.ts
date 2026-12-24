@@ -29,6 +29,8 @@ export const returnSummarySchema = z.object({
 
 export const returnViewSchema = returnSummarySchema.extend({
   reason: z.string().nullable(),
+  /** What the customer asked for in place of the money. */
+  wantsInstead: z.string().nullish(),
   noticeChannel: z.string().nullable(),
   shipmentStatus: returnShipmentStatusSchema.nullable(),
   trackingNumber: z.string().nullable(),
@@ -83,6 +85,8 @@ export const shopReturns = {
             .max(100),
           kind: returnKindSchema,
           reason: z.string().trim().max(500).optional(),
+          /** Another size, colour or product to send in place of the money; the shop decides. */
+          wantsInstead: z.string().trim().max(200).optional(),
         }),
       ),
     )

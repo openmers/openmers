@@ -20,6 +20,8 @@ const company: CompanyDetail = {
   updatedAt: 2,
   members: [],
   addresses: [],
+  creditLimit: { amount: 50000, currency: "USD" },
+  owed: [],
 }
 
 describe("company form values", () => {
@@ -29,6 +31,7 @@ describe("company form values", () => {
       taxId: "1234567890",
       taxIdType: "VKN",
       paymentTermsDays: "30",
+      creditLimit: "50000",
       priceListId: "",
       status: "approved",
     })
@@ -61,6 +64,7 @@ describe("buildCompanyCreate", () => {
       taxId: " 123 ",
       taxIdType: " VKN ",
       paymentTermsDays: "45",
+      creditLimit: "",
       priceListId: "",
       status: "approved",
     })
@@ -97,14 +101,16 @@ describe("buildCompanyCreate", () => {
 
 describe("buildCompanyUpdate", () => {
   it("sends the loaded version and clears empty optional fields with null", () => {
-    const { input, errors } = buildCompanyUpdate(company, {
+    const values = {
       name: "Acme Ltd",
       taxId: "",
       taxIdType: "",
       paymentTermsDays: "",
+      creditLimit: "",
       priceListId: "",
-      status: "suspended",
-    })
+      status: "suspended" as const,
+    }
+    const { input, errors } = buildCompanyUpdate(company, values, "USD")
     expect(errors).toEqual({})
     expect(input).toEqual({
       id: "cmp_1",
@@ -114,10 +120,18 @@ describe("buildCompanyUpdate", () => {
         taxId: null,
         taxIdType: null,
         paymentTermsDays: null,
+        creditLimit: null,
         priceListId: null,
         status: "suspended",
       },
     })
+  })
+
+  it("keeps the limit when its currency is not known, and refuses what is no amount", () => {
+    const values = { ...toCompanyValues(company), creditLimit: "invalid" }
+    const { input, errors } = buildCompanyUpdate(company, values)
+    expect(input.patch).not.toHaveProperty("creditLimit")
+    expect(errors.creditLimit).toBeDefined()
   })
 
   it("returns field errors without touching the version", () => {

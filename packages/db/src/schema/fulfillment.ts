@@ -95,6 +95,8 @@ export const returns = sqliteTable(
       .$type<{ order_line_id: number; quantity: number; restockable: boolean }[]>()
       .notNull(),
     reason: text("reason"),
+    // what the customer wants sent in place of the money; empty = the money
+    wantsInstead: text("wants_instead"),
     // what the shop keeps from the refund, by its rules on the day of the request
     restockingPercent: integer("restocking_percent").notNull().default(0),
     returnShippingFee: integer("return_shipping_fee").notNull().default(0),

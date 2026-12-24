@@ -123,6 +123,7 @@ export async function submitGuestReturn(
       lines: parsed.lines,
       kind: parsed.kind,
       ...(parsed.reason ? { reason: parsed.reason } : {}),
+      ...(parsed.wantsInstead ? { wantsInstead: parsed.wantsInstead } : {}),
     })
     return { status: "return_requested", error: null }
   } catch (error) {
