@@ -131,8 +131,8 @@ describe("Notifications settings", () => {
     const subject = await screen.findByLabelText("Subject (EN)")
     await user.clear(subject)
     await user.type(subject, "Draft subject")
-    await user.click(screen.getByRole("tab", { name: "TR" }))
-    await user.click(screen.getByRole("tab", { name: "EN" }))
+    await user.click(screen.getByRole("tab", { name: "Turkish" }))
+    await user.click(screen.getByRole("tab", { name: "English" }))
 
     expect(screen.getByLabelText("Subject (EN)")).toHaveValue("Draft subject")
   })

@@ -27,7 +27,6 @@ import { FulfillmentBadge } from "../../components/OrderBadges"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
-import { statusLabel } from "../../lib/statusLabel"
 import { CreateShipmentDialog } from "./CreateShipmentDialog"
 import { type Parcel, TrackingDialog } from "./TrackingDialog"
 

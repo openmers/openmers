@@ -16,6 +16,7 @@ import {
 } from "@openmers/ui"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
+import { LanguageLabel } from "../../components/LanguageLabel"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
@@ -41,8 +42,7 @@ export function NotificationTemplateForm({
   variables: Record<NotificationLang, string[]>
 }) {
   const queryClient = useQueryClient()
-  const { can } = usePermissions()
-  const canWrite = can("settings:write")
+  const canWrite = usePermissions().can("settings:write")
   const [lang, setLang] = useState<NotificationLang>("en")
   // Edits are kept per language, so switching tabs never drops an unsaved template.
   const [drafts, setDrafts] = useState<Partial<Record<NotificationLang, TemplateDraft>>>({})
@@ -139,7 +139,7 @@ export function NotificationTemplateForm({
         <TabsList aria-label="Template language">
           {NOTIFICATION_LANGS.map((value) => (
             <TabsTrigger key={value} value={value}>
-              {value.toUpperCase()}
+              <LanguageLabel code={value} />
             </TabsTrigger>
           ))}
         </TabsList>

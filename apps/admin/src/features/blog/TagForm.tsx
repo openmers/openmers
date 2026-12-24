@@ -11,7 +11,8 @@ import {
   TabsTrigger,
 } from "@openmers/ui"
 import type { FormEvent, ReactNode } from "react"
-import { firstLanguage, languageName, useShopLanguages } from "../../lib/languages"
+import { LanguageLabel } from "../../components/LanguageLabel"
+import { firstLanguage, useShopLanguages } from "../../lib/languages"
 import type { TagErrors, TagFormValues, TagTranslationValues } from "./tagsForm"
 
 /** Controlled tag fields; the caller validates against the mirrored contract rules. */
@@ -59,7 +60,7 @@ export function TagForm({
             <TabsList>
               {values.translations.map((item) => (
                 <TabsTrigger key={item.lang} value={item.lang}>
-                  {languageName(item.lang)}
+                  <LanguageLabel code={item.lang} />
                 </TabsTrigger>
               ))}
             </TabsList>

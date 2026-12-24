@@ -10,8 +10,8 @@ import {
   Textarea,
 } from "@openmers/ui"
 import { useState } from "react"
+import { LanguageLabel } from "../../components/LanguageLabel"
 import { RichTextEditor } from "../../components/RichTextEditor"
-import { languageName } from "../../lib/languages"
 import { renderContent } from "./markdown"
 import type { PostErrors, PostFormValues, PostTranslationValues } from "./postsForm"
 
@@ -52,7 +52,7 @@ export function PostTranslationFields({
         <TabsList>
           {values.translations.map((item) => (
             <TabsTrigger key={item.lang} value={item.lang}>
-              {languageName(item.lang)}
+              <LanguageLabel code={item.lang} />
             </TabsTrigger>
           ))}
         </TabsList>

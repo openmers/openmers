@@ -15,9 +15,10 @@ import {
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { type FormEvent, useEffect, useMemo, useState } from "react"
+import { LanguageLabel } from "../../components/LanguageLabel"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
-import { languageName, mergeLangs, useShopLanguages } from "../../lib/languages"
+import { mergeLangs, useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 import type { PageDetail } from "../pages/pagesForm"
 import { ExistingPageField } from "./ExistingPageField"
@@ -152,7 +153,7 @@ export function PolicyForm(props: Props) {
           <TabsList>
             {langs.map((code) => (
               <TabsTrigger key={code} value={code}>
-                {languageName(code)}
+                <LanguageLabel code={code} />
               </TabsTrigger>
             ))}
           </TabsList>

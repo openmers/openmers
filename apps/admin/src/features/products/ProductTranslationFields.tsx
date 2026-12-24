@@ -1,6 +1,6 @@
 import { Hint, Input, Label, Tabs, TabsContent, TabsList, TabsTrigger } from "@openmers/ui"
+import { LanguageLabel } from "../../components/LanguageLabel"
 import { RichTextEditor } from "../../components/RichTextEditor"
-import { languageName } from "../../lib/languages"
 import type { FieldErrors, ProductFormValues, ProductTranslationValues } from "./productFormState"
 
 function renameTranslation(
@@ -38,7 +38,7 @@ export function ProductTranslationFields({
         <TabsList>
           {values.translations.map((item) => (
             <TabsTrigger key={item.lang} value={item.lang}>
-              {languageName(item.lang)}
+              <LanguageLabel code={item.lang} />
             </TabsTrigger>
           ))}
         </TabsList>
