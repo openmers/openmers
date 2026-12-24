@@ -23,5 +23,5 @@ export function LanguagesPage() {
   const error = list.error ?? channel.error
   if (error) return <Alert variant="error">{toApiError(error).message}</Alert>
   if (!channel.data) return <Skeleton className="h-48 w-full" />
-  return <ChannelLanguages channel={channel.data} />
+  return <ChannelLanguages page channel={channel.data} />
 }

@@ -35,9 +35,10 @@ describe("StockLocationsPage", () => {
     })
     renderApp("/settings/stock?embedded=1")
 
-    expect(await screen.findByRole("cell", { name: "Istanbul Depot" })).toBeInTheDocument()
-    expect(screen.getByRole("cell", { name: "Berlin Depot" })).toBeInTheDocument()
-    expect(screen.getByRole("cell", { name: "DE" })).toBeInTheDocument()
+    expect(await screen.findByRole("link", { name: "Istanbul Depot" })).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Berlin Depot" })).toBeInTheDocument()
+    expect(screen.getByText("Istanbul · TR · Priority 1")).toBeInTheDocument()
+    expect(screen.getByText("Not active")).toBeInTheDocument()
     expect(api.callsTo("admin.stock.locations.list")).toHaveLength(1)
   })
 
@@ -50,7 +51,7 @@ describe("StockLocationsPage", () => {
     const user = userEvent.setup()
     renderApp("/settings/stock?embedded=1")
 
-    await user.click(await screen.findByRole("button", { name: "Create location" }))
+    await user.click(await screen.findByRole("link", { name: "Create location" }))
     const dialog = await screen.findByRole("dialog", { hidden: true })
     expect(within(dialog).getByLabelText("Name")).toHaveAttribute("maxLength", "200")
     expect(within(dialog).getByLabelText("Address line 1")).toHaveAttribute("maxLength", "200")
@@ -59,7 +60,7 @@ describe("StockLocationsPage", () => {
     await user.type(within(dialog).getByLabelText("Name"), "Ankara Depot")
     await user.type(within(dialog).getByLabelText("City"), "Ankara")
     await user.type(within(dialog).getByLabelText("Country code"), "tr")
-    await user.click(within(dialog).getByRole("button", { name: "Create location" }))
+    await user.click(within(dialog).getByRole("button", { name: "Save" }))
 
     await waitFor(() =>
       expect(api.callsTo("admin.stock.locations.create")[0]?.input).toMatchObject({
@@ -72,7 +73,7 @@ describe("StockLocationsPage", () => {
     )
   })
 
-  it("keeps Create location disabled until a name is entered", async () => {
+  it("keeps Save disabled until a name is entered", async () => {
     mockApi({
       "admin.me": me(["stock:read", "stock:write"]),
       "admin.stock.locations.list": () => locations,
@@ -80,9 +81,9 @@ describe("StockLocationsPage", () => {
     const user = userEvent.setup()
     renderApp("/settings/stock?embedded=1")
 
-    await user.click(await screen.findByRole("button", { name: "Create location" }))
+    await user.click(await screen.findByRole("link", { name: "Create location" }))
     const dialog = await screen.findByRole("dialog", { hidden: true })
-    const submit = within(dialog).getByRole("button", { name: "Create location" })
+    const submit = within(dialog).getByRole("button", { name: "Save" })
     expect(submit).toBeDisabled()
     await user.type(within(dialog).getByLabelText("Name"), "   ")
     expect(submit).toBeDisabled()
@@ -98,7 +99,7 @@ describe("StockLocationsPage", () => {
     const user = userEvent.setup()
     renderApp("/settings/stock?embedded=1")
 
-    await user.click(await screen.findByRole("button", { name: "Create location" }))
+    await user.click(await screen.findByRole("link", { name: "Create location" }))
     const dialog = await screen.findByRole("dialog", { hidden: true })
     const name = within(dialog).getByLabelText("Name")
     expect(within(dialog).queryByText("Name is required.")).not.toBeInTheDocument()
@@ -111,7 +112,7 @@ describe("StockLocationsPage", () => {
     expect(name).toHaveAttribute("aria-describedby", "name-error")
   })
 
-  it("edits a location from the row action", async () => {
+  it("edits a location from its row", async () => {
     const api = mockApi({
       "admin.me": me(["stock:read", "stock:write"]),
       "admin.stock.locations.list": () => locations,
@@ -120,8 +121,7 @@ describe("StockLocationsPage", () => {
     const user = userEvent.setup()
     renderApp("/settings/stock?embedded=1")
 
-    const [first] = await screen.findAllByRole("button", { name: "Edit" })
-    await user.click(first as HTMLElement)
+    await user.click(await screen.findByRole("link", { name: "Istanbul Depot" }))
     const dialog = await screen.findByRole("dialog", { hidden: true })
     const name = within(dialog).getByLabelText("Name")
     expect(name).toHaveValue(locations[0]?.name)
@@ -149,8 +149,8 @@ describe("StockLocationsPage", () => {
     const user = userEvent.setup()
     renderApp("/settings/stock?embedded=1")
 
-    const [first] = await screen.findAllByRole("button", { name: "Delete" })
-    await user.click(first as HTMLElement)
+    await user.click(await screen.findByRole("link", { name: "Istanbul Depot" }))
+    await user.click(await screen.findByRole("button", { name: "Delete" }))
     const dialog = await screen.findByRole("alertdialog", { hidden: true })
     expect(api.callsTo("admin.stock.locations.delete")).toHaveLength(0)
     await user.click(within(dialog).getByRole("button", { name: "Delete" }))
@@ -193,7 +193,7 @@ describe("StockLocationsPage", () => {
     })
     renderApp("/settings/stock?embedded=1")
 
-    expect(await screen.findByRole("cell", { name: "Istanbul Depot" })).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Create location" })).not.toBeInTheDocument()
+    expect(await screen.findByRole("link", { name: "Istanbul Depot" })).toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "Create location" })).not.toBeInTheDocument()
   })
 })

@@ -43,8 +43,8 @@ describe("MarketsPage", () => {
     })
     renderApp("/settings/markets?embedded=1")
     expect(await screen.findByText("Germany")).toBeInTheDocument()
-    expect(screen.getByText("3 variants priced in EUR")).toBeInTheDocument()
-    expect(screen.getByText("1 variant priced in EUR")).toBeInTheDocument()
+    expect(screen.getByText(/3 variants priced in EUR/)).toBeInTheDocument()
+    expect(screen.getByText(/1 variant priced in EUR/)).toBeInTheDocument()
   })
 
   it("links market validation errors to their inputs", async () => {
@@ -55,7 +55,8 @@ describe("MarketsPage", () => {
     const user = userEvent.setup()
     renderApp("/settings/markets?embedded=1")
 
-    await user.click(await screen.findByRole("button", { name: "New market" }))
+    await user.click(await screen.findByRole("link", { name: "New market" }))
+    await user.type(await screen.findByLabelText("Currency"), "x")
     await user.click(screen.getByRole("button", { name: "Save" }))
 
     const labels = { name: "Name", currency: "Currency", lang: "Language" }

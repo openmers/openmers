@@ -54,14 +54,11 @@ import { Route as AppPromotionsPromotionIdRouteImport } from './routes/_app/prom
 import { Route as AppPromotionsNewRouteImport } from './routes/_app/promotions/new'
 import { Route as AppReturnsIndexRouteImport } from './routes/_app/returns/index'
 import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings/index'
-import { Route as AppSettingsAgentMemoryRouteImport } from './routes/_app/settings/agent-memory'
 import { Route as AppSettingsAgentUsageRouteImport } from './routes/_app/settings/agent-usage'
 import { Route as AppSettingsAuditRouteImport } from './routes/_app/settings/audit'
 import { Route as AppSettingsBackInStockRouteImport } from './routes/_app/settings/back-in-stock'
 import { Route as AppSettingsCartReminderRouteImport } from './routes/_app/settings/cart-reminder'
 import { Route as AppSettingsCheckoutFieldsRouteImport } from './routes/_app/settings/checkout-fields'
-import { Route as AppSettingsCustomFieldsRouteImport } from './routes/_app/settings/custom-fields'
-import { Route as AppSettingsCustomerEventsRouteImport } from './routes/_app/settings/customer-events'
 import { Route as AppSettingsLanguagesRouteImport } from './routes/_app/settings/languages'
 import { Route as AppSettingsOutboxRouteImport } from './routes/_app/settings/outbox'
 import { Route as AppSettingsReturnsRouteImport } from './routes/_app/settings/returns'
@@ -84,14 +81,21 @@ import { Route as AppOrdersDraftsDraftIdRouteImport } from './routes/_app/orders
 import { Route as AppOrdersDraftsNewRouteImport } from './routes/_app/orders/drafts/new'
 import { Route as AppSettingsAdminsIndexRouteImport } from './routes/_app/settings/admins/index'
 import { Route as AppSettingsAdminsAdminIdRouteImport } from './routes/_app/settings/admins/$adminId'
+import { Route as AppSettingsAgentMemoryIndexRouteImport } from './routes/_app/settings/agent-memory/index'
+import { Route as AppSettingsAgentMemoryEntryRouteImport } from './routes/_app/settings/agent-memory/$entry'
 import { Route as AppSettingsApiKeysIndexRouteImport } from './routes/_app/settings/api-keys/index'
 import { Route as AppSettingsAppsIndexRouteImport } from './routes/_app/settings/apps/index'
 import { Route as AppSettingsChannelsIndexRouteImport } from './routes/_app/settings/channels/index'
 import { Route as AppSettingsChannelsChannelIdRouteImport } from './routes/_app/settings/channels/$channelId'
+import { Route as AppSettingsCustomFieldsIndexRouteImport } from './routes/_app/settings/custom-fields/index'
+import { Route as AppSettingsCustomFieldsEntityRouteImport } from './routes/_app/settings/custom-fields/$entity'
+import { Route as AppSettingsCustomerEventsIndexRouteImport } from './routes/_app/settings/customer-events/index'
+import { Route as AppSettingsCustomerEventsPixelRouteImport } from './routes/_app/settings/customer-events/$pixel'
 import { Route as AppSettingsFacetsIndexRouteImport } from './routes/_app/settings/facets/index'
 import { Route as AppSettingsFacetsFacetCodeRouteImport } from './routes/_app/settings/facets/$facetCode'
 import { Route as AppSettingsFacetsNewRouteImport } from './routes/_app/settings/facets/new'
 import { Route as AppSettingsMarketsIndexRouteImport } from './routes/_app/settings/markets/index'
+import { Route as AppSettingsMarketsMarketRouteImport } from './routes/_app/settings/markets/$market'
 import { Route as AppSettingsMenusIndexRouteImport } from './routes/_app/settings/menus/index'
 import { Route as AppSettingsMenusHandleRouteImport } from './routes/_app/settings/menus/$handle'
 import { Route as AppSettingsNotificationsIndexRouteImport } from './routes/_app/settings/notifications/index'
@@ -119,6 +123,7 @@ import { Route as AppProductsProductIdVariantsVariantIdRouteImport } from './rou
 import { Route as AppSettingsAppsDraftsDraftIdRouteImport } from './routes/_app/settings/apps/drafts/$draftId'
 import { Route as AppSettingsNotificationsAudienceIndexRouteImport } from './routes/_app/settings/notifications/$audience/index'
 import { Route as AppSettingsNotificationsAudienceTypeRouteImport } from './routes/_app/settings/notifications/$audience/$type'
+import { Route as AppSettingsStockLocationsLocationRouteImport } from './routes/_app/settings/stock/locations/$location'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -345,11 +350,6 @@ const AppSettingsIndexRoute = AppSettingsIndexRouteImport.update({
   path: '/settings/',
   getParentRoute: () => AppRoute,
 } as any)
-const AppSettingsAgentMemoryRoute = AppSettingsAgentMemoryRouteImport.update({
-  id: '/settings/agent-memory',
-  path: '/settings/agent-memory',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppSettingsAgentUsageRoute = AppSettingsAgentUsageRouteImport.update({
   id: '/settings/agent-usage',
   path: '/settings/agent-usage',
@@ -374,17 +374,6 @@ const AppSettingsCheckoutFieldsRoute =
   AppSettingsCheckoutFieldsRouteImport.update({
     id: '/settings/checkout-fields',
     path: '/settings/checkout-fields',
-    getParentRoute: () => AppRoute,
-  } as any)
-const AppSettingsCustomFieldsRoute = AppSettingsCustomFieldsRouteImport.update({
-  id: '/settings/custom-fields',
-  path: '/settings/custom-fields',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppSettingsCustomerEventsRoute =
-  AppSettingsCustomerEventsRouteImport.update({
-    id: '/settings/customer-events',
-    path: '/settings/customer-events',
     getParentRoute: () => AppRoute,
   } as any)
 const AppSettingsLanguagesRoute = AppSettingsLanguagesRouteImport.update({
@@ -498,6 +487,18 @@ const AppSettingsAdminsAdminIdRoute =
     path: '/settings/admins/$adminId',
     getParentRoute: () => AppRoute,
   } as any)
+const AppSettingsAgentMemoryIndexRoute =
+  AppSettingsAgentMemoryIndexRouteImport.update({
+    id: '/settings/agent-memory/',
+    path: '/settings/agent-memory/',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppSettingsAgentMemoryEntryRoute =
+  AppSettingsAgentMemoryEntryRouteImport.update({
+    id: '/settings/agent-memory/$entry',
+    path: '/settings/agent-memory/$entry',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppSettingsApiKeysIndexRoute = AppSettingsApiKeysIndexRouteImport.update({
   id: '/settings/api-keys/',
   path: '/settings/api-keys/',
@@ -518,6 +519,30 @@ const AppSettingsChannelsChannelIdRoute =
   AppSettingsChannelsChannelIdRouteImport.update({
     id: '/settings/channels/$channelId',
     path: '/settings/channels/$channelId',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppSettingsCustomFieldsIndexRoute =
+  AppSettingsCustomFieldsIndexRouteImport.update({
+    id: '/settings/custom-fields/',
+    path: '/settings/custom-fields/',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppSettingsCustomFieldsEntityRoute =
+  AppSettingsCustomFieldsEntityRouteImport.update({
+    id: '/settings/custom-fields/$entity',
+    path: '/settings/custom-fields/$entity',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppSettingsCustomerEventsIndexRoute =
+  AppSettingsCustomerEventsIndexRouteImport.update({
+    id: '/settings/customer-events/',
+    path: '/settings/customer-events/',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppSettingsCustomerEventsPixelRoute =
+  AppSettingsCustomerEventsPixelRouteImport.update({
+    id: '/settings/customer-events/$pixel',
+    path: '/settings/customer-events/$pixel',
     getParentRoute: () => AppRoute,
   } as any)
 const AppSettingsFacetsIndexRoute = AppSettingsFacetsIndexRouteImport.update({
@@ -541,6 +566,12 @@ const AppSettingsMarketsIndexRoute = AppSettingsMarketsIndexRouteImport.update({
   path: '/settings/markets/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsMarketsMarketRoute =
+  AppSettingsMarketsMarketRouteImport.update({
+    id: '/settings/markets/$market',
+    path: '/settings/markets/$market',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppSettingsMenusIndexRoute = AppSettingsMenusIndexRouteImport.update({
   id: '/settings/menus/',
   path: '/settings/menus/',
@@ -690,6 +721,12 @@ const AppSettingsNotificationsAudienceTypeRoute =
     path: '/settings/notifications/$audience/$type',
     getParentRoute: () => AppRoute,
   } as any)
+const AppSettingsStockLocationsLocationRoute =
+  AppSettingsStockLocationsLocationRouteImport.update({
+    id: '/settings/stock/locations/$location',
+    path: '/settings/stock/locations/$location',
+    getParentRoute: () => AppRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof HostIndexRoute
@@ -723,14 +760,11 @@ export interface FileRoutesByFullPath {
   '/products/new': typeof AppProductsNewRoute
   '/promotions/$promotionId': typeof AppPromotionsPromotionIdRoute
   '/promotions/new': typeof AppPromotionsNewRoute
-  '/settings/agent-memory': typeof AppSettingsAgentMemoryRoute
   '/settings/agent-usage': typeof AppSettingsAgentUsageRoute
   '/settings/audit': typeof AppSettingsAuditRoute
   '/settings/back-in-stock': typeof AppSettingsBackInStockRoute
   '/settings/cart-reminder': typeof AppSettingsCartReminderRoute
   '/settings/checkout-fields': typeof AppSettingsCheckoutFieldsRoute
-  '/settings/custom-fields': typeof AppSettingsCustomFieldsRoute
-  '/settings/customer-events': typeof AppSettingsCustomerEventsRoute
   '/settings/languages': typeof AppSettingsLanguagesRoute
   '/settings/outbox': typeof AppSettingsOutboxRoute
   '/settings/returns': typeof AppSettingsReturnsRoute
@@ -762,9 +796,13 @@ export interface FileRoutesByFullPath {
   '/orders/drafts/$draftId': typeof AppOrdersDraftsDraftIdRoute
   '/orders/drafts/new': typeof AppOrdersDraftsNewRoute
   '/settings/admins/$adminId': typeof AppSettingsAdminsAdminIdRoute
+  '/settings/agent-memory/$entry': typeof AppSettingsAgentMemoryEntryRoute
   '/settings/channels/$channelId': typeof AppSettingsChannelsChannelIdRoute
+  '/settings/custom-fields/$entity': typeof AppSettingsCustomFieldsEntityRoute
+  '/settings/customer-events/$pixel': typeof AppSettingsCustomerEventsPixelRoute
   '/settings/facets/$facetCode': typeof AppSettingsFacetsFacetCodeRoute
   '/settings/facets/new': typeof AppSettingsFacetsNewRoute
+  '/settings/markets/$market': typeof AppSettingsMarketsMarketRoute
   '/settings/menus/$handle': typeof AppSettingsMenusHandleRoute
   '/settings/payments/$paymentMethodCode': typeof AppSettingsPaymentsPaymentMethodCodeRoute
   '/settings/payments/new': typeof AppSettingsPaymentsNewRoute
@@ -781,9 +819,12 @@ export interface FileRoutesByFullPath {
   '/blog/tags/': typeof AppBlogTagsIndexRoute
   '/orders/drafts/': typeof AppOrdersDraftsIndexRoute
   '/settings/admins/': typeof AppSettingsAdminsIndexRoute
+  '/settings/agent-memory/': typeof AppSettingsAgentMemoryIndexRoute
   '/settings/api-keys/': typeof AppSettingsApiKeysIndexRoute
   '/settings/apps/': typeof AppSettingsAppsIndexRoute
   '/settings/channels/': typeof AppSettingsChannelsIndexRoute
+  '/settings/custom-fields/': typeof AppSettingsCustomFieldsIndexRoute
+  '/settings/customer-events/': typeof AppSettingsCustomerEventsIndexRoute
   '/settings/facets/': typeof AppSettingsFacetsIndexRoute
   '/settings/markets/': typeof AppSettingsMarketsIndexRoute
   '/settings/menus/': typeof AppSettingsMenusIndexRoute
@@ -799,6 +840,7 @@ export interface FileRoutesByFullPath {
   '/products/$productId/variants/$variantId': typeof AppProductsProductIdVariantsVariantIdRoute
   '/settings/apps/drafts/$draftId': typeof AppSettingsAppsDraftsDraftIdRoute
   '/settings/notifications/$audience/$type': typeof AppSettingsNotificationsAudienceTypeRoute
+  '/settings/stock/locations/$location': typeof AppSettingsStockLocationsLocationRoute
   '/settings/notifications/$audience/': typeof AppSettingsNotificationsAudienceIndexRoute
 }
 export interface FileRoutesByTo {
@@ -833,14 +875,11 @@ export interface FileRoutesByTo {
   '/products/new': typeof AppProductsNewRoute
   '/promotions/$promotionId': typeof AppPromotionsPromotionIdRoute
   '/promotions/new': typeof AppPromotionsNewRoute
-  '/settings/agent-memory': typeof AppSettingsAgentMemoryRoute
   '/settings/agent-usage': typeof AppSettingsAgentUsageRoute
   '/settings/audit': typeof AppSettingsAuditRoute
   '/settings/back-in-stock': typeof AppSettingsBackInStockRoute
   '/settings/cart-reminder': typeof AppSettingsCartReminderRoute
   '/settings/checkout-fields': typeof AppSettingsCheckoutFieldsRoute
-  '/settings/custom-fields': typeof AppSettingsCustomFieldsRoute
-  '/settings/customer-events': typeof AppSettingsCustomerEventsRoute
   '/settings/languages': typeof AppSettingsLanguagesRoute
   '/settings/outbox': typeof AppSettingsOutboxRoute
   '/settings/returns': typeof AppSettingsReturnsRoute
@@ -872,9 +911,13 @@ export interface FileRoutesByTo {
   '/orders/drafts/$draftId': typeof AppOrdersDraftsDraftIdRoute
   '/orders/drafts/new': typeof AppOrdersDraftsNewRoute
   '/settings/admins/$adminId': typeof AppSettingsAdminsAdminIdRoute
+  '/settings/agent-memory/$entry': typeof AppSettingsAgentMemoryEntryRoute
   '/settings/channels/$channelId': typeof AppSettingsChannelsChannelIdRoute
+  '/settings/custom-fields/$entity': typeof AppSettingsCustomFieldsEntityRoute
+  '/settings/customer-events/$pixel': typeof AppSettingsCustomerEventsPixelRoute
   '/settings/facets/$facetCode': typeof AppSettingsFacetsFacetCodeRoute
   '/settings/facets/new': typeof AppSettingsFacetsNewRoute
+  '/settings/markets/$market': typeof AppSettingsMarketsMarketRoute
   '/settings/menus/$handle': typeof AppSettingsMenusHandleRoute
   '/settings/payments/$paymentMethodCode': typeof AppSettingsPaymentsPaymentMethodCodeRoute
   '/settings/payments/new': typeof AppSettingsPaymentsNewRoute
@@ -891,9 +934,12 @@ export interface FileRoutesByTo {
   '/blog/tags': typeof AppBlogTagsIndexRoute
   '/orders/drafts': typeof AppOrdersDraftsIndexRoute
   '/settings/admins': typeof AppSettingsAdminsIndexRoute
+  '/settings/agent-memory': typeof AppSettingsAgentMemoryIndexRoute
   '/settings/api-keys': typeof AppSettingsApiKeysIndexRoute
   '/settings/apps': typeof AppSettingsAppsIndexRoute
   '/settings/channels': typeof AppSettingsChannelsIndexRoute
+  '/settings/custom-fields': typeof AppSettingsCustomFieldsIndexRoute
+  '/settings/customer-events': typeof AppSettingsCustomerEventsIndexRoute
   '/settings/facets': typeof AppSettingsFacetsIndexRoute
   '/settings/markets': typeof AppSettingsMarketsIndexRoute
   '/settings/menus': typeof AppSettingsMenusIndexRoute
@@ -909,6 +955,7 @@ export interface FileRoutesByTo {
   '/products/$productId/variants/$variantId': typeof AppProductsProductIdVariantsVariantIdRoute
   '/settings/apps/drafts/$draftId': typeof AppSettingsAppsDraftsDraftIdRoute
   '/settings/notifications/$audience/$type': typeof AppSettingsNotificationsAudienceTypeRoute
+  '/settings/stock/locations/$location': typeof AppSettingsStockLocationsLocationRoute
   '/settings/notifications/$audience': typeof AppSettingsNotificationsAudienceIndexRoute
 }
 export interface FileRoutesById {
@@ -946,14 +993,11 @@ export interface FileRoutesById {
   '/_app/products/new': typeof AppProductsNewRoute
   '/_app/promotions/$promotionId': typeof AppPromotionsPromotionIdRoute
   '/_app/promotions/new': typeof AppPromotionsNewRoute
-  '/_app/settings/agent-memory': typeof AppSettingsAgentMemoryRoute
   '/_app/settings/agent-usage': typeof AppSettingsAgentUsageRoute
   '/_app/settings/audit': typeof AppSettingsAuditRoute
   '/_app/settings/back-in-stock': typeof AppSettingsBackInStockRoute
   '/_app/settings/cart-reminder': typeof AppSettingsCartReminderRoute
   '/_app/settings/checkout-fields': typeof AppSettingsCheckoutFieldsRoute
-  '/_app/settings/custom-fields': typeof AppSettingsCustomFieldsRoute
-  '/_app/settings/customer-events': typeof AppSettingsCustomerEventsRoute
   '/_app/settings/languages': typeof AppSettingsLanguagesRoute
   '/_app/settings/outbox': typeof AppSettingsOutboxRoute
   '/_app/settings/returns': typeof AppSettingsReturnsRoute
@@ -985,9 +1029,13 @@ export interface FileRoutesById {
   '/_app/orders/drafts/$draftId': typeof AppOrdersDraftsDraftIdRoute
   '/_app/orders/drafts/new': typeof AppOrdersDraftsNewRoute
   '/_app/settings/admins/$adminId': typeof AppSettingsAdminsAdminIdRoute
+  '/_app/settings/agent-memory/$entry': typeof AppSettingsAgentMemoryEntryRoute
   '/_app/settings/channels/$channelId': typeof AppSettingsChannelsChannelIdRoute
+  '/_app/settings/custom-fields/$entity': typeof AppSettingsCustomFieldsEntityRoute
+  '/_app/settings/customer-events/$pixel': typeof AppSettingsCustomerEventsPixelRoute
   '/_app/settings/facets/$facetCode': typeof AppSettingsFacetsFacetCodeRoute
   '/_app/settings/facets/new': typeof AppSettingsFacetsNewRoute
+  '/_app/settings/markets/$market': typeof AppSettingsMarketsMarketRoute
   '/_app/settings/menus/$handle': typeof AppSettingsMenusHandleRoute
   '/_app/settings/payments/$paymentMethodCode': typeof AppSettingsPaymentsPaymentMethodCodeRoute
   '/_app/settings/payments/new': typeof AppSettingsPaymentsNewRoute
@@ -1004,9 +1052,12 @@ export interface FileRoutesById {
   '/_app/blog/tags/': typeof AppBlogTagsIndexRoute
   '/_app/orders/drafts/': typeof AppOrdersDraftsIndexRoute
   '/_app/settings/admins/': typeof AppSettingsAdminsIndexRoute
+  '/_app/settings/agent-memory/': typeof AppSettingsAgentMemoryIndexRoute
   '/_app/settings/api-keys/': typeof AppSettingsApiKeysIndexRoute
   '/_app/settings/apps/': typeof AppSettingsAppsIndexRoute
   '/_app/settings/channels/': typeof AppSettingsChannelsIndexRoute
+  '/_app/settings/custom-fields/': typeof AppSettingsCustomFieldsIndexRoute
+  '/_app/settings/customer-events/': typeof AppSettingsCustomerEventsIndexRoute
   '/_app/settings/facets/': typeof AppSettingsFacetsIndexRoute
   '/_app/settings/markets/': typeof AppSettingsMarketsIndexRoute
   '/_app/settings/menus/': typeof AppSettingsMenusIndexRoute
@@ -1022,6 +1073,7 @@ export interface FileRoutesById {
   '/_app/products/$productId_/variants/$variantId': typeof AppProductsProductIdVariantsVariantIdRoute
   '/_app/settings/apps/drafts/$draftId': typeof AppSettingsAppsDraftsDraftIdRoute
   '/_app/settings/notifications/$audience/$type': typeof AppSettingsNotificationsAudienceTypeRoute
+  '/_app/settings/stock/locations/$location': typeof AppSettingsStockLocationsLocationRoute
   '/_app/settings/notifications/$audience/': typeof AppSettingsNotificationsAudienceIndexRoute
 }
 export interface FileRouteTypes {
@@ -1058,14 +1110,11 @@ export interface FileRouteTypes {
     | '/products/new'
     | '/promotions/$promotionId'
     | '/promotions/new'
-    | '/settings/agent-memory'
     | '/settings/agent-usage'
     | '/settings/audit'
     | '/settings/back-in-stock'
     | '/settings/cart-reminder'
     | '/settings/checkout-fields'
-    | '/settings/custom-fields'
-    | '/settings/customer-events'
     | '/settings/languages'
     | '/settings/outbox'
     | '/settings/returns'
@@ -1097,9 +1146,13 @@ export interface FileRouteTypes {
     | '/orders/drafts/$draftId'
     | '/orders/drafts/new'
     | '/settings/admins/$adminId'
+    | '/settings/agent-memory/$entry'
     | '/settings/channels/$channelId'
+    | '/settings/custom-fields/$entity'
+    | '/settings/customer-events/$pixel'
     | '/settings/facets/$facetCode'
     | '/settings/facets/new'
+    | '/settings/markets/$market'
     | '/settings/menus/$handle'
     | '/settings/payments/$paymentMethodCode'
     | '/settings/payments/new'
@@ -1116,9 +1169,12 @@ export interface FileRouteTypes {
     | '/blog/tags/'
     | '/orders/drafts/'
     | '/settings/admins/'
+    | '/settings/agent-memory/'
     | '/settings/api-keys/'
     | '/settings/apps/'
     | '/settings/channels/'
+    | '/settings/custom-fields/'
+    | '/settings/customer-events/'
     | '/settings/facets/'
     | '/settings/markets/'
     | '/settings/menus/'
@@ -1134,6 +1190,7 @@ export interface FileRouteTypes {
     | '/products/$productId/variants/$variantId'
     | '/settings/apps/drafts/$draftId'
     | '/settings/notifications/$audience/$type'
+    | '/settings/stock/locations/$location'
     | '/settings/notifications/$audience/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -1168,14 +1225,11 @@ export interface FileRouteTypes {
     | '/products/new'
     | '/promotions/$promotionId'
     | '/promotions/new'
-    | '/settings/agent-memory'
     | '/settings/agent-usage'
     | '/settings/audit'
     | '/settings/back-in-stock'
     | '/settings/cart-reminder'
     | '/settings/checkout-fields'
-    | '/settings/custom-fields'
-    | '/settings/customer-events'
     | '/settings/languages'
     | '/settings/outbox'
     | '/settings/returns'
@@ -1207,9 +1261,13 @@ export interface FileRouteTypes {
     | '/orders/drafts/$draftId'
     | '/orders/drafts/new'
     | '/settings/admins/$adminId'
+    | '/settings/agent-memory/$entry'
     | '/settings/channels/$channelId'
+    | '/settings/custom-fields/$entity'
+    | '/settings/customer-events/$pixel'
     | '/settings/facets/$facetCode'
     | '/settings/facets/new'
+    | '/settings/markets/$market'
     | '/settings/menus/$handle'
     | '/settings/payments/$paymentMethodCode'
     | '/settings/payments/new'
@@ -1226,9 +1284,12 @@ export interface FileRouteTypes {
     | '/blog/tags'
     | '/orders/drafts'
     | '/settings/admins'
+    | '/settings/agent-memory'
     | '/settings/api-keys'
     | '/settings/apps'
     | '/settings/channels'
+    | '/settings/custom-fields'
+    | '/settings/customer-events'
     | '/settings/facets'
     | '/settings/markets'
     | '/settings/menus'
@@ -1244,6 +1305,7 @@ export interface FileRouteTypes {
     | '/products/$productId/variants/$variantId'
     | '/settings/apps/drafts/$draftId'
     | '/settings/notifications/$audience/$type'
+    | '/settings/stock/locations/$location'
     | '/settings/notifications/$audience'
   id:
     | '__root__'
@@ -1280,14 +1342,11 @@ export interface FileRouteTypes {
     | '/_app/products/new'
     | '/_app/promotions/$promotionId'
     | '/_app/promotions/new'
-    | '/_app/settings/agent-memory'
     | '/_app/settings/agent-usage'
     | '/_app/settings/audit'
     | '/_app/settings/back-in-stock'
     | '/_app/settings/cart-reminder'
     | '/_app/settings/checkout-fields'
-    | '/_app/settings/custom-fields'
-    | '/_app/settings/customer-events'
     | '/_app/settings/languages'
     | '/_app/settings/outbox'
     | '/_app/settings/returns'
@@ -1319,9 +1378,13 @@ export interface FileRouteTypes {
     | '/_app/orders/drafts/$draftId'
     | '/_app/orders/drafts/new'
     | '/_app/settings/admins/$adminId'
+    | '/_app/settings/agent-memory/$entry'
     | '/_app/settings/channels/$channelId'
+    | '/_app/settings/custom-fields/$entity'
+    | '/_app/settings/customer-events/$pixel'
     | '/_app/settings/facets/$facetCode'
     | '/_app/settings/facets/new'
+    | '/_app/settings/markets/$market'
     | '/_app/settings/menus/$handle'
     | '/_app/settings/payments/$paymentMethodCode'
     | '/_app/settings/payments/new'
@@ -1338,9 +1401,12 @@ export interface FileRouteTypes {
     | '/_app/blog/tags/'
     | '/_app/orders/drafts/'
     | '/_app/settings/admins/'
+    | '/_app/settings/agent-memory/'
     | '/_app/settings/api-keys/'
     | '/_app/settings/apps/'
     | '/_app/settings/channels/'
+    | '/_app/settings/custom-fields/'
+    | '/_app/settings/customer-events/'
     | '/_app/settings/facets/'
     | '/_app/settings/markets/'
     | '/_app/settings/menus/'
@@ -1356,6 +1422,7 @@ export interface FileRouteTypes {
     | '/_app/products/$productId_/variants/$variantId'
     | '/_app/settings/apps/drafts/$draftId'
     | '/_app/settings/notifications/$audience/$type'
+    | '/_app/settings/stock/locations/$location'
     | '/_app/settings/notifications/$audience/'
   fileRoutesById: FileRoutesById
 }
@@ -1686,13 +1753,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/settings/agent-memory': {
-      id: '/_app/settings/agent-memory'
-      path: '/settings/agent-memory'
-      fullPath: '/settings/agent-memory'
-      preLoaderRoute: typeof AppSettingsAgentMemoryRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/settings/agent-usage': {
       id: '/_app/settings/agent-usage'
       path: '/settings/agent-usage'
@@ -1726,20 +1786,6 @@ declare module '@tanstack/react-router' {
       path: '/settings/checkout-fields'
       fullPath: '/settings/checkout-fields'
       preLoaderRoute: typeof AppSettingsCheckoutFieldsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/settings/custom-fields': {
-      id: '/_app/settings/custom-fields'
-      path: '/settings/custom-fields'
-      fullPath: '/settings/custom-fields'
-      preLoaderRoute: typeof AppSettingsCustomFieldsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/settings/customer-events': {
-      id: '/_app/settings/customer-events'
-      path: '/settings/customer-events'
-      fullPath: '/settings/customer-events'
-      preLoaderRoute: typeof AppSettingsCustomerEventsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/settings/languages': {
@@ -1896,6 +1942,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsAdminsAdminIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/agent-memory/': {
+      id: '/_app/settings/agent-memory/'
+      path: '/settings/agent-memory'
+      fullPath: '/settings/agent-memory/'
+      preLoaderRoute: typeof AppSettingsAgentMemoryIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings/agent-memory/$entry': {
+      id: '/_app/settings/agent-memory/$entry'
+      path: '/settings/agent-memory/$entry'
+      fullPath: '/settings/agent-memory/$entry'
+      preLoaderRoute: typeof AppSettingsAgentMemoryEntryRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/api-keys/': {
       id: '/_app/settings/api-keys/'
       path: '/settings/api-keys'
@@ -1924,6 +1984,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsChannelsChannelIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/custom-fields/': {
+      id: '/_app/settings/custom-fields/'
+      path: '/settings/custom-fields'
+      fullPath: '/settings/custom-fields/'
+      preLoaderRoute: typeof AppSettingsCustomFieldsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings/custom-fields/$entity': {
+      id: '/_app/settings/custom-fields/$entity'
+      path: '/settings/custom-fields/$entity'
+      fullPath: '/settings/custom-fields/$entity'
+      preLoaderRoute: typeof AppSettingsCustomFieldsEntityRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings/customer-events/': {
+      id: '/_app/settings/customer-events/'
+      path: '/settings/customer-events'
+      fullPath: '/settings/customer-events/'
+      preLoaderRoute: typeof AppSettingsCustomerEventsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings/customer-events/$pixel': {
+      id: '/_app/settings/customer-events/$pixel'
+      path: '/settings/customer-events/$pixel'
+      fullPath: '/settings/customer-events/$pixel'
+      preLoaderRoute: typeof AppSettingsCustomerEventsPixelRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/facets/': {
       id: '/_app/settings/facets/'
       path: '/settings/facets'
@@ -1950,6 +2038,13 @@ declare module '@tanstack/react-router' {
       path: '/settings/markets'
       fullPath: '/settings/markets/'
       preLoaderRoute: typeof AppSettingsMarketsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings/markets/$market': {
+      id: '/_app/settings/markets/$market'
+      path: '/settings/markets/$market'
+      fullPath: '/settings/markets/$market'
+      preLoaderRoute: typeof AppSettingsMarketsMarketRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/settings/menus/': {
@@ -2141,6 +2236,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsNotificationsAudienceTypeRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/stock/locations/$location': {
+      id: '/_app/settings/stock/locations/$location'
+      path: '/settings/stock/locations/$location'
+      fullPath: '/settings/stock/locations/$location'
+      preLoaderRoute: typeof AppSettingsStockLocationsLocationRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -2170,14 +2272,11 @@ interface AppRouteChildren {
   AppProductsNewRoute: typeof AppProductsNewRoute
   AppPromotionsPromotionIdRoute: typeof AppPromotionsPromotionIdRoute
   AppPromotionsNewRoute: typeof AppPromotionsNewRoute
-  AppSettingsAgentMemoryRoute: typeof AppSettingsAgentMemoryRoute
   AppSettingsAgentUsageRoute: typeof AppSettingsAgentUsageRoute
   AppSettingsAuditRoute: typeof AppSettingsAuditRoute
   AppSettingsBackInStockRoute: typeof AppSettingsBackInStockRoute
   AppSettingsCartReminderRoute: typeof AppSettingsCartReminderRoute
   AppSettingsCheckoutFieldsRoute: typeof AppSettingsCheckoutFieldsRoute
-  AppSettingsCustomFieldsRoute: typeof AppSettingsCustomFieldsRoute
-  AppSettingsCustomerEventsRoute: typeof AppSettingsCustomerEventsRoute
   AppSettingsLanguagesRoute: typeof AppSettingsLanguagesRoute
   AppSettingsOutboxRoute: typeof AppSettingsOutboxRoute
   AppSettingsReturnsRoute: typeof AppSettingsReturnsRoute
@@ -2208,9 +2307,13 @@ interface AppRouteChildren {
   AppOrdersDraftsDraftIdRoute: typeof AppOrdersDraftsDraftIdRoute
   AppOrdersDraftsNewRoute: typeof AppOrdersDraftsNewRoute
   AppSettingsAdminsAdminIdRoute: typeof AppSettingsAdminsAdminIdRoute
+  AppSettingsAgentMemoryEntryRoute: typeof AppSettingsAgentMemoryEntryRoute
   AppSettingsChannelsChannelIdRoute: typeof AppSettingsChannelsChannelIdRoute
+  AppSettingsCustomFieldsEntityRoute: typeof AppSettingsCustomFieldsEntityRoute
+  AppSettingsCustomerEventsPixelRoute: typeof AppSettingsCustomerEventsPixelRoute
   AppSettingsFacetsFacetCodeRoute: typeof AppSettingsFacetsFacetCodeRoute
   AppSettingsFacetsNewRoute: typeof AppSettingsFacetsNewRoute
+  AppSettingsMarketsMarketRoute: typeof AppSettingsMarketsMarketRoute
   AppSettingsMenusHandleRoute: typeof AppSettingsMenusHandleRoute
   AppSettingsPaymentsPaymentMethodCodeRoute: typeof AppSettingsPaymentsPaymentMethodCodeRoute
   AppSettingsPaymentsNewRoute: typeof AppSettingsPaymentsNewRoute
@@ -2227,9 +2330,12 @@ interface AppRouteChildren {
   AppBlogTagsIndexRoute: typeof AppBlogTagsIndexRoute
   AppOrdersDraftsIndexRoute: typeof AppOrdersDraftsIndexRoute
   AppSettingsAdminsIndexRoute: typeof AppSettingsAdminsIndexRoute
+  AppSettingsAgentMemoryIndexRoute: typeof AppSettingsAgentMemoryIndexRoute
   AppSettingsApiKeysIndexRoute: typeof AppSettingsApiKeysIndexRoute
   AppSettingsAppsIndexRoute: typeof AppSettingsAppsIndexRoute
   AppSettingsChannelsIndexRoute: typeof AppSettingsChannelsIndexRoute
+  AppSettingsCustomFieldsIndexRoute: typeof AppSettingsCustomFieldsIndexRoute
+  AppSettingsCustomerEventsIndexRoute: typeof AppSettingsCustomerEventsIndexRoute
   AppSettingsFacetsIndexRoute: typeof AppSettingsFacetsIndexRoute
   AppSettingsMarketsIndexRoute: typeof AppSettingsMarketsIndexRoute
   AppSettingsMenusIndexRoute: typeof AppSettingsMenusIndexRoute
@@ -2245,6 +2351,7 @@ interface AppRouteChildren {
   AppProductsProductIdVariantsVariantIdRoute: typeof AppProductsProductIdVariantsVariantIdRoute
   AppSettingsAppsDraftsDraftIdRoute: typeof AppSettingsAppsDraftsDraftIdRoute
   AppSettingsNotificationsAudienceTypeRoute: typeof AppSettingsNotificationsAudienceTypeRoute
+  AppSettingsStockLocationsLocationRoute: typeof AppSettingsStockLocationsLocationRoute
   AppSettingsNotificationsAudienceIndexRoute: typeof AppSettingsNotificationsAudienceIndexRoute
 }
 
@@ -2274,14 +2381,11 @@ const AppRouteChildren: AppRouteChildren = {
   AppProductsNewRoute: AppProductsNewRoute,
   AppPromotionsPromotionIdRoute: AppPromotionsPromotionIdRoute,
   AppPromotionsNewRoute: AppPromotionsNewRoute,
-  AppSettingsAgentMemoryRoute: AppSettingsAgentMemoryRoute,
   AppSettingsAgentUsageRoute: AppSettingsAgentUsageRoute,
   AppSettingsAuditRoute: AppSettingsAuditRoute,
   AppSettingsBackInStockRoute: AppSettingsBackInStockRoute,
   AppSettingsCartReminderRoute: AppSettingsCartReminderRoute,
   AppSettingsCheckoutFieldsRoute: AppSettingsCheckoutFieldsRoute,
-  AppSettingsCustomFieldsRoute: AppSettingsCustomFieldsRoute,
-  AppSettingsCustomerEventsRoute: AppSettingsCustomerEventsRoute,
   AppSettingsLanguagesRoute: AppSettingsLanguagesRoute,
   AppSettingsOutboxRoute: AppSettingsOutboxRoute,
   AppSettingsReturnsRoute: AppSettingsReturnsRoute,
@@ -2312,9 +2416,13 @@ const AppRouteChildren: AppRouteChildren = {
   AppOrdersDraftsDraftIdRoute: AppOrdersDraftsDraftIdRoute,
   AppOrdersDraftsNewRoute: AppOrdersDraftsNewRoute,
   AppSettingsAdminsAdminIdRoute: AppSettingsAdminsAdminIdRoute,
+  AppSettingsAgentMemoryEntryRoute: AppSettingsAgentMemoryEntryRoute,
   AppSettingsChannelsChannelIdRoute: AppSettingsChannelsChannelIdRoute,
+  AppSettingsCustomFieldsEntityRoute: AppSettingsCustomFieldsEntityRoute,
+  AppSettingsCustomerEventsPixelRoute: AppSettingsCustomerEventsPixelRoute,
   AppSettingsFacetsFacetCodeRoute: AppSettingsFacetsFacetCodeRoute,
   AppSettingsFacetsNewRoute: AppSettingsFacetsNewRoute,
+  AppSettingsMarketsMarketRoute: AppSettingsMarketsMarketRoute,
   AppSettingsMenusHandleRoute: AppSettingsMenusHandleRoute,
   AppSettingsPaymentsPaymentMethodCodeRoute:
     AppSettingsPaymentsPaymentMethodCodeRoute,
@@ -2333,9 +2441,12 @@ const AppRouteChildren: AppRouteChildren = {
   AppBlogTagsIndexRoute: AppBlogTagsIndexRoute,
   AppOrdersDraftsIndexRoute: AppOrdersDraftsIndexRoute,
   AppSettingsAdminsIndexRoute: AppSettingsAdminsIndexRoute,
+  AppSettingsAgentMemoryIndexRoute: AppSettingsAgentMemoryIndexRoute,
   AppSettingsApiKeysIndexRoute: AppSettingsApiKeysIndexRoute,
   AppSettingsAppsIndexRoute: AppSettingsAppsIndexRoute,
   AppSettingsChannelsIndexRoute: AppSettingsChannelsIndexRoute,
+  AppSettingsCustomFieldsIndexRoute: AppSettingsCustomFieldsIndexRoute,
+  AppSettingsCustomerEventsIndexRoute: AppSettingsCustomerEventsIndexRoute,
   AppSettingsFacetsIndexRoute: AppSettingsFacetsIndexRoute,
   AppSettingsMarketsIndexRoute: AppSettingsMarketsIndexRoute,
   AppSettingsMenusIndexRoute: AppSettingsMenusIndexRoute,
@@ -2353,6 +2464,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsAppsDraftsDraftIdRoute: AppSettingsAppsDraftsDraftIdRoute,
   AppSettingsNotificationsAudienceTypeRoute:
     AppSettingsNotificationsAudienceTypeRoute,
+  AppSettingsStockLocationsLocationRoute:
+    AppSettingsStockLocationsLocationRoute,
   AppSettingsNotificationsAudienceIndexRoute:
     AppSettingsNotificationsAudienceIndexRoute,
 }

@@ -1,87 +1,57 @@
-import {
-  Alert,
-  createDataTableColumnHelper,
-  DataTable,
-  DataTableTable,
-  DataTableToolbar,
-  Heading,
-  StatusBadge,
-  useDataTable,
-} from "@openmers/ui"
+import { Alert, Badge, Skeleton, StatusBadge } from "@openmers/ui"
+import { UserCog } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
-import { useNavigate } from "@tanstack/react-router"
-import { useState } from "react"
+import { LinkRow, LinkRows } from "../../components/LinkRows"
+import { EmptyCard, SettingsPage } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
-import { type AdminListItem, assignmentsLabel, statusColor, statusLabel } from "./adminsForm"
+import { assignmentsLabel, statusColor, statusLabel } from "./adminsForm"
 import { InviteAdmin } from "./InviteAdmin"
-
-const column = createDataTableColumnHelper<AdminListItem>()
 
 /** Every admin; a store has few, so the list is not paginated. */
 export function AdminsPage() {
-  const navigate = useNavigate()
   const { can } = usePermissions()
   const query = useQuery(rpc.admin.admins.list.queryOptions())
   const channels = useQuery({
     ...rpc.admin.channels.list.queryOptions(),
     enabled: can("channels:read"),
   })
-  const columns = [
-    column.accessor("name", { header: m.name(), enableSorting: true }),
-    column.accessor("email", { header: m.email(), enableSorting: true }),
-    column.accessor("status", {
-      header: m.status(),
-      cell: ({ row }) => (
-        <StatusBadge color={statusColor(row.original.status)}>
-          {statusLabel(row.original.status)}
-        </StatusBadge>
-      ),
-    }),
-    column.accessor("twoFactor", {
-      header: m.two_step_sign_in(),
-      cell: ({ row }) => (row.original.twoFactor ? m.on() : m.off()),
-    }),
-    column.display({
-      id: "assignments",
-      header: m.assignments(),
-      cell: ({ row }) => assignmentsLabel(row.original.assignments, channels.data),
-    }),
-  ]
-  const [sorting, setSorting] = useState<{ id: string; desc: boolean } | null>(null)
-  const instance = useDataTable({
-    data: query.data ?? [],
-    columns,
-    getRowId: (row) => row.publicId,
-    isLoading: query.isPending,
-    clientSorting: true,
-    sorting: { state: sorting, onSortingChange: setSorting },
-    onRowClick: (_event, row) =>
-      void navigate({ to: "/settings/admins/$adminId", params: { adminId: row.publicId } }),
-  })
 
   return (
-    <DataTable instance={instance}>
-      <DataTableToolbar className="flex-wrap gap-2">
-        <Heading level="h2">{m.admins()}</Heading>
-        {can("admins:write") ? <InviteAdmin /> : null}
-      </DataTableToolbar>
+    <SettingsPage title={m.admins()} action={can("admins:write") ? <InviteAdmin /> : null}>
       {query.error ? (
-        <Alert variant="error" className="m-6">
-          {toApiError(query.error).message}
-        </Alert>
+        <Alert variant="error">{toApiError(query.error).message}</Alert>
+      ) : !query.data ? (
+        <Skeleton className="h-24" />
+      ) : query.data.length === 0 ? (
+        <EmptyCard>{m.invite_a_teammate_to_manage_the_store()}</EmptyCard>
       ) : (
-        <DataTableTable
-          emptyState={{
-            empty: {
-              heading: m.no_admins(),
-              description: m.invite_a_teammate_to_manage_the_store(),
-            },
-          }}
-        />
+        <LinkRows label={m.admins()}>
+          {query.data.map((admin) => (
+            <LinkRow
+              key={admin.publicId}
+              link={{ to: "/settings/admins/$adminId", params: { adminId: admin.publicId } }}
+              icon={UserCog}
+              title={admin.name}
+              hint={
+                <>
+                  {admin.email} · <span>{assignmentsLabel(admin.assignments, channels.data)}</span>
+                </>
+              }
+              end={
+                <>
+                  {admin.twoFactor ? <Badge>{m.two_step_sign_in()}</Badge> : null}
+                  <StatusBadge color={statusColor(admin.status)}>
+                    {statusLabel(admin.status)}
+                  </StatusBadge>
+                </>
+              }
+            />
+          ))}
+        </LinkRows>
       )}
-    </DataTable>
+    </SettingsPage>
   )
 }

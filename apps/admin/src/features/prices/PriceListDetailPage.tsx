@@ -1,16 +1,16 @@
-import { Alert, Container, Heading, Skeleton, Text } from "@openmers/ui"
+import { Alert, Container, Skeleton, Text } from "@openmers/ui"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import { Link } from "@tanstack/react-router"
 import { useState } from "react"
+import { SettingsPage, SettingsSection } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
-import { statusLabel } from "../../lib/statusLabel"
 import { m } from "../../paraglide/messages.js"
 import { usePageTitle } from "../shell/usePageTitle"
-import { DuplicatePriceListButton } from "./DuplicatePriceListButton"
 import { FollowPriceList } from "./FollowPriceList"
 import { PriceEntriesTable } from "./PriceEntriesTable"
+import { PriceListActions } from "./PriceListActions"
+import { priceListFacts } from "./priceListFacts"
 import { type VariantSearchPick, VariantSearchPicker } from "./VariantSearchPicker"
 
 /** Price list detail: pick variants by name or SKU, then edit amount and compare-at in major units. */
@@ -38,24 +38,11 @@ export function PriceListDetailPage({ priceListId }: { priceListId: string }) {
   }
 
   return (
-    <Container className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <Link to="/settings/prices" className="text-sm font-medium hover:underline">
-          {m.price_lists()}
-        </Link>
-        <div className="flex items-center justify-between gap-2">
-          <Heading level="h2">{list ? list.name : m.price_list()}</Heading>
-          {list && canWrite && list.type !== "base" ? (
-            <DuplicatePriceListButton publicId={list.publicId} />
-          ) : null}
-        </div>
-        {list ? (
-          <Text size="small" className="text-muted-foreground">
-            {statusLabel(list.type)} · {list.currency} · {statusLabel(list.status)}
-            {list.includesTax ? m.includes_tax_2() : ""}
-          </Text>
-        ) : null}
-      </div>
+    <SettingsPage
+      title={list ? list.name : m.price_list()}
+      hint={list ? priceListFacts(list) : null}
+      action={list && canWrite ? <PriceListActions list={list} /> : null}
+    >
       {lists.error ? (
         <Alert variant="error">{toApiError(lists.error).message}</Alert>
       ) : !lists.data ? (
@@ -67,24 +54,30 @@ export function PriceListDetailPage({ priceListId }: { priceListId: string }) {
           {canWrite && !list.isDefault ? (
             <FollowPriceList key={list.publicId} list={list} lists={lists.data} />
           ) : null}
-          <VariantSearchPicker selected={variants} onSelect={addVariant} />
-          {variantIds.length === 0 ? (
-            <Text className="text-muted-foreground">{m.add_a_variant_to_view_and_edit_its()}</Text>
-          ) : prices.error ? (
-            <Alert variant="error">{toApiError(prices.error).message}</Alert>
-          ) : !prices.data ? (
-            <Skeleton className="h-24" />
-          ) : (
-            <PriceEntriesTable
-              priceListId={priceListId}
-              currency={list.currency}
-              variantIds={variantIds}
-              rows={prices.data}
-              canWrite={canWrite}
-            />
-          )}
+          <SettingsSection title={m.price_list_prices()}>
+            <Container className="flex flex-col gap-4">
+              <VariantSearchPicker selected={variants} onSelect={addVariant} />
+              {variantIds.length === 0 ? (
+                <Text size="small" className="text-muted-foreground">
+                  {m.add_a_variant_to_view_and_edit_its()}
+                </Text>
+              ) : prices.error ? (
+                <Alert variant="error">{toApiError(prices.error).message}</Alert>
+              ) : !prices.data ? (
+                <Skeleton className="h-24" />
+              ) : (
+                <PriceEntriesTable
+                  priceListId={priceListId}
+                  currency={list.currency}
+                  variantIds={variantIds}
+                  rows={prices.data}
+                  canWrite={canWrite}
+                />
+              )}
+            </Container>
+          </SettingsSection>
         </>
       )}
-    </Container>
+    </SettingsPage>
   )
 }

@@ -2,8 +2,6 @@ import {
   Alert,
   Button,
   Container,
-  Heading,
-  Hint,
   Input,
   Skeleton,
   Table,
@@ -21,6 +19,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { LanguageLabel } from "../../components/LanguageLabel"
+import { EmptyCard, SettingsPage } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { languageName, useShopLanguages } from "../../lib/languages"
@@ -47,11 +46,10 @@ export function ShopTextsPage({ lang: wanted }: { lang?: string }) {
   const missing = (lang: string) => items.filter((item) => !item.translations[lang]).length
 
   return (
-    <Container className="flex flex-col gap-4">
-      <div>
-        <Heading level="h2">{m.translations()}</Heading>
-        <Hint>{m.shop_texts_hint({ language: languageName(main) })}</Hint>
-      </div>
+    <SettingsPage
+      title={m.translations()}
+      hint={m.shop_texts_hint({ language: languageName(main) })}
+    >
       {query.error ? (
         <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : !query.data ? (
@@ -59,25 +57,27 @@ export function ShopTextsPage({ lang: wanted }: { lang?: string }) {
       ) : others.length === 0 ? (
         <Alert variant="info">{m.shop_texts_one_language()}</Alert>
       ) : items.length === 0 ? (
-        <Hint>{m.nothing_found()}</Hint>
+        <EmptyCard>{m.nothing_found()}</EmptyCard>
       ) : (
-        <Tabs defaultValue={others.find((lang) => lang === wanted) ?? others[0]}>
-          <TabsList aria-label={m.language()}>
+        <Container>
+          <Tabs defaultValue={others.find((lang) => lang === wanted) ?? others[0]}>
+            <TabsList aria-label={m.language()}>
+              {others.map((lang) => (
+                <TabsTrigger key={lang} value={lang}>
+                  <LanguageLabel code={lang} />
+                  {missing(lang) > 0 ? ` (${missing(lang)})` : null}
+                </TabsTrigger>
+              ))}
+            </TabsList>
             {others.map((lang) => (
-              <TabsTrigger key={lang} value={lang}>
-                <LanguageLabel code={lang} />
-                {missing(lang) > 0 ? ` (${missing(lang)})` : null}
-              </TabsTrigger>
+              <TabsContent key={lang} value={lang}>
+                <LanguageForm lang={lang} items={items} />
+              </TabsContent>
             ))}
-          </TabsList>
-          {others.map((lang) => (
-            <TabsContent key={lang} value={lang}>
-              <LanguageForm lang={lang} items={items} />
-            </TabsContent>
-          ))}
-        </Tabs>
+          </Tabs>
+        </Container>
       )}
-    </Container>
+    </SettingsPage>
   )
 }
 

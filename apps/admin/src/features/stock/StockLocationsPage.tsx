@@ -1,140 +1,102 @@
-import {
-  Alert,
-  Button,
-  Container,
-  Heading,
-  Input,
-  Skeleton,
-  Table,
-  TableBody,
-  TableCell,
-  TableHeader,
-  TableHeaderCell,
-  TableRow,
-  Text,
-} from "@openmers/ui"
+import { Alert, Badge, buttonVariants, Container, Skeleton, StatusBadge } from "@openmers/ui"
+import { Warehouse } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
-import { useNavigate } from "@tanstack/react-router"
-import { type FormEvent, useState } from "react"
+import { Link } from "@tanstack/react-router"
+import { LinkRow, LinkRows } from "../../components/LinkRows"
+import { EmptyCard, SettingsPage, SettingsSection } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
-import { DeleteLocation } from "./DeleteLocation"
+import { NotFound } from "../shell/NotFound"
 import { LocationDialog } from "./LocationDialog"
 import { LowStockThresholdForm } from "./LowStockThresholdForm"
+import { OpenVariantStock } from "./OpenVariantStock"
 import { StockImportButton } from "./StockImportButton"
-import type { StockLocation } from "./stockForm"
 
-/** Settings → Stock: warehouse list plus a lookup into a variant's stock screen. */
-export function StockLocationsPage() {
-  const navigate = useNavigate()
+const linkTo = (location: string) => ({
+  to: "/settings/stock/locations/$location" as const,
+  params: { location },
+})
+
+/** Settings → Stock: warehouses, the low-stock limit and a way to one variant's stock. */
+export function StockLocationsPage({ location: opened }: { location?: string }) {
   const { can } = usePermissions()
-  const [creating, setCreating] = useState(false)
-  const [editing, setEditing] = useState<StockLocation | null>(null)
-  const [variantId, setVariantId] = useState("")
+  const canWrite = can("stock:write")
   const query = useQuery(rpc.admin.stock.locations.list.queryOptions({ input: {} }))
-
-  function openVariant(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const id = variantId.trim()
-    if (id === "") return
-    void navigate({
-      to: "/settings/stock/$variantPublicId",
-      params: { variantPublicId: id },
-    })
-  }
+  const current = query.data?.find(({ publicId }) => publicId === opened)
+  const adding = opened === "new" && canWrite
+  if (opened && query.data && !current && !adding) return <NotFound />
 
   return (
-    <Container className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-3">
-        <Heading level="h2">{m.stock_locations()}</Heading>
-        {can("stock:write") ? (
-          <Button type="button" size="small" onClick={() => setCreating(true)}>
-            {m.create_location()}
-          </Button>
+    <>
+      {current || adding ? (
+        <LocationDialog key={opened} location={current} canWrite={canWrite} />
+      ) : null}
+      <SettingsPage inert={current !== undefined || adding} title={m.stock()}>
+        <SettingsSection
+          title={m.stock_locations()}
+          action={
+            canWrite ? (
+              <>
+                <StockImportButton />
+                <Link
+                  {...linkTo("new")}
+                  className={buttonVariants({ size: "small", variant: "secondary" })}
+                >
+                  {m.create_location()}
+                </Link>
+              </>
+            ) : null
+          }
+        >
+          {query.error ? (
+            <Alert variant="error">{toApiError(query.error).message}</Alert>
+          ) : !query.data ? (
+            <Skeleton className="h-24" />
+          ) : query.data.length === 0 ? (
+            <EmptyCard>{m.no_locations_yet()}</EmptyCard>
+          ) : (
+            <LinkRows label={m.stock_locations()}>
+              {query.data.map((location) => (
+                <LinkRow
+                  key={location.publicId}
+                  link={linkTo(location.publicId)}
+                  icon={Warehouse}
+                  title={location.name}
+                  hint={[
+                    location.city,
+                    location.countryCode,
+                    location.channelPriority === null
+                      ? null
+                      : m.priority_n({ priority: location.channelPriority }),
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                  end={
+                    <>
+                      {location.pickupEnabled ? <Badge>{m.pickup()}</Badge> : null}
+                      <StatusBadge color={location.active ? "green" : "grey"}>
+                        {location.active ? m.active() : m.not_active()}
+                      </StatusBadge>
+                    </>
+                  }
+                />
+              ))}
+            </LinkRows>
+          )}
+        </SettingsSection>
+        {can("settings:read") ? (
+          <SettingsSection title={m.low_stock_threshold()}>
+            <Container>
+              <LowStockThresholdForm />
+            </Container>
+          </SettingsSection>
         ) : null}
-        <StockImportButton />
-        <form className="ms-auto flex items-end gap-2" onSubmit={openVariant}>
-          <Input
-            aria-label={m.variant_id()}
-            placeholder={m.variant_id()}
-            value={variantId}
-            onChange={(event) => setVariantId(event.target.value)}
-          />
-          <Button type="submit" size="small" variant="secondary">
-            {m.open_variant_stock()}
-          </Button>
-        </form>
-      </div>
-      {can("settings:read") ? (
-        <div>
-          <LowStockThresholdForm />
-        </div>
-      ) : null}
-      {query.error ? (
-        <Alert variant="error" className="mx-6">
-          {toApiError(query.error).message}
-        </Alert>
-      ) : !query.data ? (
-        <Skeleton className="mx-6 h-24" />
-      ) : query.data.length === 0 ? (
-        <Text className="text-muted-foreground">{m.no_locations_yet()}</Text>
-      ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHeaderCell>{m.name()}</TableHeaderCell>
-              <TableHeaderCell>{m.city()}</TableHeaderCell>
-              <TableHeaderCell>{m.country()}</TableHeaderCell>
-              <TableHeaderCell>{m.pickup()}</TableHeaderCell>
-              <TableHeaderCell>{m.active()}</TableHeaderCell>
-              <TableHeaderCell>{m.priority()}</TableHeaderCell>
-              <TableHeaderCell>{""}</TableHeaderCell>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {query.data.map((location) => (
-              <TableRow key={location.publicId}>
-                <TableCell>{location.name}</TableCell>
-                <TableCell>{location.city ?? "-"}</TableCell>
-                <TableCell>{location.countryCode ?? "-"}</TableCell>
-                <TableCell>{location.pickupEnabled ? m.yes() : m.no()}</TableCell>
-                <TableCell>{location.active ? m.yes() : m.no()}</TableCell>
-                <TableCell>{location.channelPriority ?? "-"}</TableCell>
-                <TableCell>
-                  {can("stock:write") ? (
-                    <div className="flex justify-end gap-2">
-                      <Button
-                        type="button"
-                        size="small"
-                        variant="secondary"
-                        onClick={() => setEditing(location)}
-                      >
-                        {m.edit()}
-                      </Button>
-                      <DeleteLocation location={location} />
-                    </div>
-                  ) : null}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      )}
-      {can("stock:write") ? (
-        <>
-          <LocationDialog open={creating} onOpenChange={setCreating} />
-          {editing ? (
-            <LocationDialog
-              key={editing.publicId}
-              location={editing}
-              open
-              onOpenChange={() => setEditing(null)}
-            />
-          ) : null}
-        </>
-      ) : null}
-    </Container>
+        <SettingsSection title={m.variant_stock()} hint={m.variant_stock_hint()}>
+          <OpenVariantStock />
+        </SettingsSection>
+      </SettingsPage>
+    </>
   )
 }

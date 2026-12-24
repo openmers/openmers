@@ -1,6 +1,7 @@
 import { Alert, Container, Heading, Skeleton, Text } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
+import { SettingsPage } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { usePermissions } from "../../lib/permissions"
 import { statusLabel } from "../../lib/statusLabel"
@@ -28,14 +29,15 @@ export function DraftReviewPage({ id }: { id: string }) {
   const open = review.status === "open"
   const works = open && canGlobal("apps:write") && review.problems.length === 0
   return (
-    <div className="flex flex-col gap-4">
-      <Container className="flex flex-col gap-3">
-        <Heading level="h1">{review.app.name}</Heading>
-        <Text size="small" className="text-muted-foreground">
-          {review.liveVersion === null
-            ? m.a_new_app_nothing_of_it_is_live()
-            : m.a_change_to_the_live_version({ liveVersion: review.liveVersion })}
-        </Text>
+    <SettingsPage
+      title={review.app.name}
+      hint={
+        review.liveVersion === null
+          ? m.a_new_app_nothing_of_it_is_live()
+          : m.a_change_to_the_live_version({ liveVersion: review.liveVersion })
+      }
+    >
+      <div className="flex flex-col gap-3">
         {open ? null : (
           <Alert variant="info">
             {m.this_draft_was({ status: lower(statusLabel(review.status)) })}
@@ -52,7 +54,7 @@ export function DraftReviewPage({ id }: { id: string }) {
         {open && canGlobal("apps:write") ? (
           <DraftActions review={review} passOnFailure={passOnFailure} />
         ) : null}
-      </Container>
+      </div>
       <DraftRights review={review} />
       <DraftStorefront review={review} works={works} />
       <DraftCheckout
@@ -68,6 +70,6 @@ export function DraftReviewPage({ id }: { id: string }) {
       ) : null}
       {works ? <TryDraft key={review.functions.join()} review={review} /> : null}
       <DraftChanges changes={review.changes} />
-    </div>
+    </SettingsPage>
   )
 }

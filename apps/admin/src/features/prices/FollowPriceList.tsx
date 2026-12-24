@@ -2,7 +2,7 @@ import {
   Alert,
   Button,
   Checkbox,
-  Heading,
+  Container,
   Hint,
   Input,
   Label,
@@ -11,11 +11,11 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Text,
   toast,
 } from "@openmers/ui"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
+import { SettingsSection } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { m } from "../../paraglide/messages.js"
@@ -71,88 +71,94 @@ export function FollowPriceList({ list, lists }: { list: PriceList; lists: Price
   }
 
   return (
-    <form className="flex flex-col gap-3" onSubmit={submit} noValidate>
-      <Heading level="h3">{m.price_rule()}</Heading>
-      <Text size="small" className="text-muted-foreground">
-        {m.take_the_prices_from_another_list_and_keep()}
-      </Text>
-      {save.error ? <Alert variant="error">{toApiError(save.error).message}</Alert> : null}
-      <div className="flex flex-col gap-1">
-        <Label id="follow-source-label">{m.take_prices_from()}</Label>
-        <Select value={source} onValueChange={(value) => setSource(String(value))}>
-          <SelectTrigger aria-labelledby="follow-source-label">
-            <SelectValue>
-              {chosen ? `${chosen.name} (${chosen.currency})` : m.no_list_prices_are_typed_in()}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={NONE}>{m.no_list_prices_are_typed_in()}</SelectItem>
-            {sources.map((other) => (
-              <SelectItem key={other.publicId} value={other.publicId}>
-                {other.name} ({other.currency})
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-      {chosen ? (
-        <>
-          <div className="grid gap-3 sm:grid-cols-3">
-            {converts ? (
-              <div className="flex flex-col gap-1">
-                <Label htmlFor="follow-rate">
-                  {m.n1_in({ currency: chosen.currency, currency2: list.currency })}
-                </Label>
-                <Input
-                  id="follow-rate"
-                  inputMode="decimal"
-                  value={rate}
-                  onChange={(event) => setRate(event.target.value)}
-                />
+    <SettingsSection title={m.price_rule()} hint={m.take_the_prices_from_another_list_and_keep()}>
+      <Container>
+        <form className="flex flex-col gap-3" onSubmit={submit} noValidate>
+          {save.error ? <Alert variant="error">{toApiError(save.error).message}</Alert> : null}
+          <div className="flex flex-col gap-1">
+            <Label id="follow-source-label">{m.take_prices_from()}</Label>
+            <Select value={source} onValueChange={(value) => setSource(String(value))}>
+              <SelectTrigger aria-labelledby="follow-source-label">
+                <SelectValue>
+                  {chosen ? `${chosen.name} (${chosen.currency})` : m.no_list_prices_are_typed_in()}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={NONE}>{m.no_list_prices_are_typed_in()}</SelectItem>
+                {sources.map((other) => (
+                  <SelectItem key={other.publicId} value={other.publicId}>
+                    {other.name} ({other.currency})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          {chosen ? (
+            <>
+              <div className="grid gap-3 sm:grid-cols-3">
+                {converts ? (
+                  <div className="flex flex-col gap-1">
+                    <Label htmlFor="follow-rate">
+                      {m.n1_in({ currency: chosen.currency, currency2: list.currency })}
+                    </Label>
+                    <Input
+                      id="follow-rate"
+                      inputMode="decimal"
+                      value={rate}
+                      onChange={(event) => setRate(event.target.value)}
+                    />
+                  </div>
+                ) : null}
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="follow-percent">{m.change_2()}</Label>
+                  <Input
+                    id="follow-percent"
+                    inputMode="decimal"
+                    value={percent}
+                    onChange={(event) => setPercent(event.target.value)}
+                  />
+                  <Hint>{m.n10_makes_everything_10_cheaper()}</Hint>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="follow-ending">{m.prices_end_in()}</Label>
+                  <Input
+                    id="follow-ending"
+                    inputMode="numeric"
+                    placeholder="99"
+                    value={ending}
+                    onChange={(event) => setEnding(event.target.value)}
+                  />
+                  <Hint>{m.n99_gives_24_99_empty_no_rounding()}</Hint>
+                </div>
               </div>
-            ) : null}
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="follow-percent">{m.change_2()}</Label>
-              <Input
-                id="follow-percent"
-                inputMode="decimal"
-                value={percent}
-                onChange={(event) => setPercent(event.target.value)}
-              />
-              <Hint>{m.n10_makes_everything_10_cheaper()}</Hint>
-            </div>
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="follow-ending">{m.prices_end_in()}</Label>
-              <Input
-                id="follow-ending"
-                inputMode="numeric"
-                placeholder="99"
-                value={ending}
-                onChange={(event) => setEnding(event.target.value)}
-              />
-              <Hint>{m.n99_gives_24_99_empty_no_rounding()}</Hint>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <Checkbox
-              id="follow-overwrite"
-              checked={overwrite}
-              onCheckedChange={(checked) => setOverwrite(checked === true)}
-            />
-            <Label htmlFor="follow-overwrite">{m.also_replace_the_prices_typed_in_by_hand()}</Label>
-          </div>
-        </>
-      ) : null}
-      {problem ? (
-        <Hint variant="error" role="alert">
-          {problem}
-        </Hint>
-      ) : null}
-      {chosen || follow ? (
-        <Button type="submit" className="self-start" disabled={save.isPending || problem !== null}>
-          {m.save_rule()}
-        </Button>
-      ) : null}
-    </form>
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="follow-overwrite"
+                  checked={overwrite}
+                  onCheckedChange={(checked) => setOverwrite(checked === true)}
+                />
+                <Label htmlFor="follow-overwrite">
+                  {m.also_replace_the_prices_typed_in_by_hand()}
+                </Label>
+              </div>
+            </>
+          ) : null}
+          {problem ? (
+            <Hint variant="error" role="alert">
+              {problem}
+            </Hint>
+          ) : null}
+          {chosen || follow ? (
+            <Button
+              type="submit"
+              className="self-start"
+              disabled={save.isPending || problem !== null}
+            >
+              {m.save_rule()}
+            </Button>
+          ) : null}
+        </form>
+      </Container>
+    </SettingsSection>
   )
 }

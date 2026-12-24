@@ -1,4 +1,5 @@
 import { Button, Container, Label, Textarea } from "@openmers/ui"
+import { SettingsSection } from "../../components/SettingsPage"
 import { m } from "../../paraglide/messages.js"
 import { parseImport } from "./redirectsForm"
 
@@ -18,29 +19,31 @@ export function RedirectImportForm({
 }) {
   const hasItems = parseImport(text).items.length > 0
   return (
-    <Container className="flex flex-col gap-2">
-      <Label htmlFor="redirect-import">{m.import()}</Label>
-      <Textarea
-        id="redirect-import"
-        rows={5}
-        placeholder={"/old /new\n/another /target"}
-        value={text}
-        disabled={!canImport}
-        onChange={(event) => onChange(event.target.value)}
-      />
-      {canImport ? (
-        <div className="flex justify-end">
-          <Button
-            type="button"
-            variant="secondary"
-            isLoading={pending}
-            disabled={!hasItems}
-            onClick={onSubmit}
-          >
-            {m.import()}
-          </Button>
-        </div>
-      ) : null}
-    </Container>
+    <SettingsSection title={m.import_redirects()}>
+      <Container className="flex flex-col gap-2">
+        <Label htmlFor="redirect-import">{m.one_pair_per_line()}</Label>
+        <Textarea
+          id="redirect-import"
+          rows={5}
+          placeholder={"/old /new\n/another /target"}
+          value={text}
+          disabled={!canImport}
+          onChange={(event) => onChange(event.target.value)}
+        />
+        {canImport ? (
+          <div className="flex justify-end">
+            <Button
+              type="button"
+              variant="secondary"
+              isLoading={pending}
+              disabled={!hasItems}
+              onClick={onSubmit}
+            >
+              {m.import()}
+            </Button>
+          </div>
+        ) : null}
+      </Container>
+    </SettingsSection>
   )
 }

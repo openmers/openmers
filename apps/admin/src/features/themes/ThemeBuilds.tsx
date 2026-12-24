@@ -11,12 +11,12 @@ import {
   FocusModalFooter,
   FocusModalHeader,
   FocusModalTitle,
-  Heading,
   Text,
   toast,
 } from "@openmers/ui"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
+import { SettingsSection } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { statusLabel } from "../../lib/statusLabel"
 import { m } from "../../paraglide/messages.js"
@@ -31,12 +31,13 @@ import {
 /** Live and rollback-target builds; rollback swaps builds only, never the settings. */
 export function ThemeBuilds({ state, canWrite }: { state: ThemeState; canWrite: boolean }) {
   return (
-    <Container className="flex flex-col gap-3">
-      <Heading level="h2">{m.builds()}</Heading>
-      <BuildRow label={m.published()} build={state.publishedBuild} />
-      <BuildRow label={m.previous()} build={state.previousBuild} />
-      {canWrite && state.previousBuild ? <Rollback /> : null}
-    </Container>
+    <SettingsSection title={m.builds()}>
+      <Container className="flex flex-col gap-3">
+        <BuildRow label={m.published()} build={state.publishedBuild} />
+        <BuildRow label={m.previous()} build={state.previousBuild} />
+        {canWrite && state.previousBuild ? <Rollback /> : null}
+      </Container>
+    </SettingsSection>
   )
 }
 

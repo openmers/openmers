@@ -63,10 +63,10 @@ describe("MenusPage", () => {
     })
     renderApp("/settings/menus?embedded=1")
 
-    expect(await screen.findByRole("cell", { name: "menu-1" })).toBeInTheDocument()
-    expect(screen.getByRole("cell", { name: "Menu 2" })).toBeInTheDocument()
-    expect(await screen.findByRole("cell", { name: "3" })).toBeInTheDocument()
-    expect(await screen.findByRole("cell", { name: "1" })).toBeInTheDocument()
+    expect(await screen.findByRole("link", { name: "Menu 1" })).toBeInTheDocument()
+    expect(screen.getByText("menu-2")).toBeInTheDocument()
+    expect(await screen.findByText("3")).toBeInTheDocument()
+    expect(await screen.findByText("1")).toBeInTheDocument()
     expect(api.callsTo("admin.menus.list")[0]?.input).toEqual({ limit: MENUS_PAGE_SIZE })
   })
 
@@ -77,7 +77,9 @@ describe("MenusPage", () => {
     })
     renderApp("/settings/menus?embedded=1")
 
-    expect(await screen.findByText("No menus")).toBeInTheDocument()
+    expect(
+      await screen.findByText("Navigation menus for the active channel appear here."),
+    ).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "New menu" })).not.toBeInTheDocument()
     expect(screen.queryByRole("button", { name: /Delete/ })).not.toBeInTheDocument()
   })
@@ -92,6 +94,7 @@ describe("MenusPage", () => {
     const user = userEvent.setup()
     renderApp("/settings/menus?embedded=1")
 
+    await user.click(await screen.findByRole("link", { name: "Menu 1" }))
     await user.click(await screen.findByRole("button", { name: "Delete menu-1" }))
     expect(await screen.findByText("Delete menu")).toBeInTheDocument()
     await user.click(screen.getByRole("button", { name: "Delete" }))

@@ -32,7 +32,7 @@ describe("MissingTranslationsPanel", () => {
     const user = userEvent.setup()
     renderApp("/settings/markets?embedded=1")
 
-    await user.click(await screen.findByRole("button", { name: "Missing translations" }))
+    await user.click(await screen.findByRole("link", { name: "Germany" }))
 
     expect(await screen.findByRole("link", { name: "Aurora Mug" })).toHaveAttribute(
       "href",

@@ -1,17 +1,7 @@
-import {
-  Alert,
-  Button,
-  Container,
-  Heading,
-  Input,
-  Label,
-  Skeleton,
-  Switch,
-  Text,
-  toast,
-} from "@openmers/ui"
+import { Alert, Button, Container, Input, Label, Skeleton, Text, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
+import { SettingsPage, SwitchRow } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
@@ -27,11 +17,10 @@ export function CartReminderSettingsPage() {
   if (!query.data) return <Skeleton className="h-32 w-full" />
 
   return (
-    <Container className="flex flex-col gap-4">
-      <Heading level="h2">{m.abandoned_cart_reminder()}</Heading>
+    <SettingsPage title={m.abandoned_cart_reminder()}>
       {/* Keyed by the saved values so a reload restarts the form from the server copy. */}
       <CartReminderForm key={`${query.data.enabled}-${query.data.delayHours}`} saved={query.data} />
-    </Container>
+    </SettingsPage>
   )
 }
 
@@ -56,16 +45,14 @@ function CartReminderForm({ saved }: { saved: Settings }) {
   })
 
   return (
-    <div className="flex max-w-lg flex-col gap-3">
-      <div className="flex items-center gap-2">
-        <Switch
-          aria-label={m.send_abandoned_cart_reminders()}
-          checked={enabled}
-          disabled={!canWrite || save.isPending}
-          onCheckedChange={setEnabled}
-        />
-        <Text size="small">{m.send_abandoned_cart_reminders()}</Text>
-      </div>
+    <Container className="flex flex-col gap-4">
+      <SwitchRow
+        label={m.send_abandoned_cart_reminders()}
+        hint={m.sends_one_e_mail_to_a_customer_after_delay()}
+        checked={enabled}
+        disabled={!canWrite || save.isPending}
+        onChange={setEnabled}
+      />
       <div className="flex flex-col gap-1">
         <Label htmlFor="cart-reminder-delay">{m.delay_hours()}</Label>
         <Input
@@ -90,9 +77,6 @@ function CartReminderForm({ saved }: { saved: Settings }) {
           </Text>
         )}
       </div>
-      <Text size="small" className="text-muted-foreground">
-        {m.sends_one_e_mail_to_a_customer_who()}
-      </Text>
       {canWrite ? (
         <div className="flex justify-end">
           <Button
@@ -105,6 +89,6 @@ function CartReminderForm({ saved }: { saved: Settings }) {
           </Button>
         </div>
       ) : null}
-    </div>
+    </Container>
   )
 }

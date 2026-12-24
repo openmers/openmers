@@ -52,10 +52,12 @@ function LowStockThresholdFields({ lowStockThreshold }: { lowStockThreshold: num
   }
 
   return (
-    <form className="flex max-w-lg flex-col gap-3" onSubmit={submit} noValidate>
+    <form className="flex flex-col gap-3" onSubmit={submit} noValidate>
       <fieldset className="flex flex-col gap-3" disabled={!canSave}>
         <div className="flex flex-col gap-1">
-          <Label htmlFor="low-stock-threshold">{m.low_stock_threshold()}</Label>
+          <Label htmlFor="low-stock-threshold" className="sr-only">
+            {m.low_stock_threshold()}
+          </Label>
           <Input
             id="low-stock-threshold"
             inputMode="numeric"

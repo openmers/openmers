@@ -91,7 +91,6 @@ export function InviteAdmin() {
       <Button
         size="small"
         variant="secondary"
-        className="ms-auto"
         onClick={() => {
           setValues(emptyInvite)
           setErrors({})

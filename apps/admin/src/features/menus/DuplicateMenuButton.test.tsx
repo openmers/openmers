@@ -42,12 +42,12 @@ describe("DuplicateMenuButton", () => {
     await waitFor(() =>
       expect(api.callsTo("admin.menus.duplicate")[0]?.input).toEqual({ handle: "header" }),
     )
-    expect(await screen.findByRole("heading", { name: "header-copy" })).toBeInTheDocument()
+    expect(await screen.findByText("header-copy")).toBeInTheDocument()
   })
 
   it("is hidden without pages:write", async () => {
     open(["pages:read"])
-    expect(await screen.findByRole("heading", { name: "header" })).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: "Header" })).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Duplicate" })).toBeNull()
   })
 })

@@ -204,7 +204,7 @@ export function SettingsNav({ className }: NavProps) {
             {section.items.map((item) => (
               <Link key={item.to} to={item.to} className={railLink}>
                 {item.icon ? <item.icon /> : null}
-                {item.label}
+                <span className="truncate">{item.label}</span>
               </Link>
             ))}
           </div>

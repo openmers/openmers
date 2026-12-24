@@ -1,6 +1,5 @@
 import {
   Container,
-  Heading,
   Hint,
   Label,
   Select,
@@ -13,11 +12,11 @@ import {
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
+import { SettingsPage } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
-import { PageContainer } from "../shell/PageContainer"
 import { RoleForm } from "./RoleForm"
 import { fromPreset, rolePresets } from "./rolePresets"
 import {
@@ -62,28 +61,25 @@ export function RoleCreate() {
   }
 
   return (
-    <PageContainer>
-      <Container className="flex flex-col gap-4">
-        <Heading level="h1">{m.new_role()}</Heading>
-        {can("roles:write") && permissions.data ? (
-          <div className="flex flex-col gap-1">
-            <Label htmlFor="preset">{m.start_from()}</Label>
-            <Select onValueChange={startFrom}>
-              <SelectTrigger id="preset">
-                <SelectValue placeholder={m.an_empty_role()} />
-              </SelectTrigger>
-              <SelectContent>
-                {rolePresets.map((preset) => (
-                  <SelectItem key={preset.code} value={preset.code}>
-                    {preset.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Hint>{m.fills_the_form_below_you_can_change_every()}</Hint>
-          </div>
-        ) : null}
-      </Container>
+    <SettingsPage title={m.new_role()}>
+      {can("roles:write") && permissions.data ? (
+        <Container className="flex flex-col gap-1">
+          <Label htmlFor="preset">{m.start_from()}</Label>
+          <Select onValueChange={startFrom}>
+            <SelectTrigger id="preset">
+              <SelectValue placeholder={m.an_empty_role()} />
+            </SelectTrigger>
+            <SelectContent>
+              {rolePresets.map((preset) => (
+                <SelectItem key={preset.code} value={preset.code}>
+                  {preset.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Hint>{m.fills_the_form_below_you_can_change_every()}</Hint>
+        </Container>
+      ) : null}
       <RoleForm
         mode="create"
         values={values}
@@ -96,6 +92,6 @@ export function RoleCreate() {
         onChange={setValues}
         onSubmit={submit}
       />
-    </PageContainer>
+    </SettingsPage>
   )
 }

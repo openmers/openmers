@@ -1,13 +1,13 @@
-import { Alert, Container, Heading, Skeleton, toast } from "@openmers/ui"
+import { Alert, Skeleton, toast } from "@openmers/ui"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
+import { SettingsPage } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
 import { useDefaultChannel } from "../channels/useDefaultChannel"
-import { PageContainer } from "../shell/PageContainer"
 import { PaymentMethodForm } from "./PaymentMethodForm"
 import { type HandlerDef, usePaymentHandlers } from "./paymentHandlers"
 import {
@@ -80,10 +80,7 @@ function CreateForm({ defs }: { defs: readonly HandlerDef[] }) {
   }
 
   return (
-    <PageContainer>
-      <Container>
-        <Heading level="h1">{m.new_payment_method()}</Heading>
-      </Container>
+    <SettingsPage title={m.new_payment_method()}>
       <PaymentMethodForm
         mode="create"
         defs={defs}
@@ -96,6 +93,6 @@ function CreateForm({ defs }: { defs: readonly HandlerDef[] }) {
         channels={channelOptions}
         queryError={queryError}
       />
-    </PageContainer>
+    </SettingsPage>
   )
 }

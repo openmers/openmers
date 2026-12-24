@@ -3,7 +3,6 @@ import {
   Badge,
   Button,
   Container,
-  Heading,
   Input,
   Label,
   Table,
@@ -17,6 +16,7 @@ import {
 } from "@openmers/ui"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
+import { SettingsSection } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
@@ -51,81 +51,78 @@ export function ChannelDomains({ channel }: { channel: ChannelDetail }) {
   }
 
   return (
-    <Container className="flex flex-col gap-3">
-      <Heading level="h3">{m.domains()}</Heading>
-      {error ? (
-        <Alert variant="error" className="mx-6">
-          {error}
-        </Alert>
-      ) : null}
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHeaderCell>{m.domain()}</TableHeaderCell>
-            <TableHeaderCell>{m.mode()}</TableHeaderCell>
-            {canWrite ? <TableHeaderCell /> : null}
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {channel.domains.length === 0 ? (
+    <SettingsSection title={m.domains()}>
+      <Container className="flex flex-col gap-3">
+        {error ? <Alert variant="error">{error}</Alert> : null}
+        <Table>
+          <TableHeader>
             <TableRow>
-              <TableCell colSpan={canWrite ? 3 : 2}>
-                <Text size="small" className="text-muted-foreground">
-                  {m.no_domains_yet()}
-                </Text>
-              </TableCell>
+              <TableHeaderCell>{m.domain()}</TableHeaderCell>
+              <TableHeaderCell>{m.mode()}</TableHeaderCell>
+              {canWrite ? <TableHeaderCell /> : null}
             </TableRow>
-          ) : (
-            channel.domains.map((d) => (
-              <TableRow key={d.domain}>
-                <TableCell>{d.domain}</TableCell>
-                <TableCell>
-                  {d.isPrimary ? <Badge color="green">{m.primary()}</Badge> : d.secondaryMode}
+          </TableHeader>
+          <TableBody>
+            {channel.domains.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={canWrite ? 3 : 2}>
+                  <Text size="small" className="text-muted-foreground">
+                    {m.no_domains_yet()}
+                  </Text>
                 </TableCell>
-                {canWrite ? (
-                  <TableCell className="flex justify-end gap-2">
-                    {d.isPrimary ? null : (
+              </TableRow>
+            ) : (
+              channel.domains.map((d) => (
+                <TableRow key={d.domain}>
+                  <TableCell>{d.domain}</TableCell>
+                  <TableCell>
+                    {d.isPrimary ? <Badge color="green">{m.primary()}</Badge> : d.secondaryMode}
+                  </TableCell>
+                  {canWrite ? (
+                    <TableCell className="flex justify-end gap-2">
+                      {d.isPrimary ? null : (
+                        <Button
+                          size="small"
+                          variant="secondary"
+                          disabled={write.isPending}
+                          onClick={() => write.mutate({ action: "setPrimary", domain: d.domain })}
+                        >
+                          {m.make_primary()}
+                        </Button>
+                      )}
                       <Button
                         size="small"
-                        variant="secondary"
+                        variant="danger"
+                        aria-label={m.remove_4({ domain: d.domain })}
                         disabled={write.isPending}
-                        onClick={() => write.mutate({ action: "setPrimary", domain: d.domain })}
+                        onClick={() => write.mutate({ action: "remove", domain: d.domain })}
                       >
-                        {m.make_primary()}
+                        {m.remove_2()}
                       </Button>
-                    )}
-                    <Button
-                      size="small"
-                      variant="danger"
-                      aria-label={m.remove_4({ domain: d.domain })}
-                      disabled={write.isPending}
-                      onClick={() => write.mutate({ action: "remove", domain: d.domain })}
-                    >
-                      {m.remove_2()}
-                    </Button>
-                  </TableCell>
-                ) : null}
-              </TableRow>
-            ))
-          )}
-        </TableBody>
-      </Table>
-      {canWrite ? (
-        <form className="flex items-end gap-2" onSubmit={add} noValidate>
-          <div className="flex flex-1 flex-col gap-1">
-            <Label htmlFor="new-domain">{m.new_domain()}</Label>
-            <Input
-              id="new-domain"
-              placeholder="shop.example.com"
-              value={draft}
-              onChange={(event) => setDraft(event.target.value)}
-            />
-          </div>
-          <Button type="submit" variant="secondary" isLoading={write.isPending}>
-            {m.add_domain()}
-          </Button>
-        </form>
-      ) : null}
-    </Container>
+                    </TableCell>
+                  ) : null}
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+        {canWrite ? (
+          <form className="flex items-end gap-2" onSubmit={add} noValidate>
+            <div className="flex flex-1 flex-col gap-1">
+              <Label htmlFor="new-domain">{m.new_domain()}</Label>
+              <Input
+                id="new-domain"
+                placeholder="shop.example.com"
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+              />
+            </div>
+            <Button type="submit" variant="secondary" isLoading={write.isPending}>
+              {m.add_domain()}
+            </Button>
+          </form>
+        ) : null}
+      </Container>
+    </SettingsSection>
   )
 }

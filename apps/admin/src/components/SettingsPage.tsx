@@ -1,0 +1,77 @@
+import { Container, Heading, Switch, Text } from "@openmers/ui"
+import type { ReactNode } from "react"
+import { PageContainer } from "../features/shell/PageContainer"
+
+type Block = { title: string; hint?: ReactNode; action?: ReactNode; children?: ReactNode }
+
+function Title({ level, title, hint, action }: Block & { level: "h1" | "h2" }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <Heading level={level}>{title}</Heading>
+        {hint ? (
+          <Text size="small" className="text-muted-foreground">
+            {hint}
+          </Text>
+        ) : null}
+      </div>
+      {action ? <div className="flex flex-wrap items-center gap-2">{action}</div> : null}
+    </div>
+  )
+}
+
+/** A settings page: its name on top, then titled sections of cards. `inert` while a dialog is open. */
+export function SettingsPage({ children, inert, ...title }: Block & { inert?: boolean }) {
+  return (
+    <PageContainer className="gap-8" inert={inert}>
+      <Title level="h1" {...title} />
+      {children}
+    </PageContainer>
+  )
+}
+
+/** A titled part of a settings page; the cards are its children. */
+export function SettingsSection({ children, ...title }: Block) {
+  return (
+    <section className="flex flex-col gap-3">
+      <Title level="h2" {...title} />
+      {children}
+    </section>
+  )
+}
+
+/** What a section says while it has no rows. */
+export function EmptyCard({ children }: { children: ReactNode }) {
+  return (
+    <Container>
+      <Text size="small" className="text-muted-foreground">
+        {children}
+      </Text>
+    </Container>
+  )
+}
+
+type SwitchRowProps = {
+  label: string
+  hint?: ReactNode
+  checked: boolean
+  disabled?: boolean
+  onChange: (checked: boolean) => void
+}
+
+/** A setting that is on or off: its name and meaning, with the switch at the end. */
+export function SwitchRow({ label, hint, checked, disabled, onChange }: SwitchRowProps) {
+  return (
+    <div className="flex items-center justify-between gap-4">
+      <div className="flex min-w-0 flex-col">
+        <Text size="small">{label}</Text>
+        {hint ? (
+          <Text size="small" className="text-muted-foreground">
+            {hint}
+          </Text>
+        ) : null}
+      </div>
+      <Switch aria-label={label} checked={checked} disabled={disabled} onCheckedChange={onChange} />
+    </div>
+  )
+}

@@ -55,7 +55,8 @@ describe("PriceListDialogs", () => {
     const user = userEvent.setup()
     renderApp("/settings/prices?embedded=1")
 
-    await user.click(await screen.findByRole("button", { name: "Edit Basic" }))
+    await user.click(await screen.findByRole("link", { name: "Basic" }))
+    await user.click(await screen.findByRole("button", { name: "Edit" }))
     const dialog = await screen.findByRole("dialog", { hidden: true })
     const name = within(dialog).getByLabelText("Name")
     await user.clear(name)
@@ -90,10 +91,13 @@ describe("PriceListDialogs", () => {
     const user = userEvent.setup()
     renderApp("/settings/prices?embedded=1")
 
-    expect(await screen.findByRole("cell", { name: "Basic" })).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Delete Basic" })).not.toBeInTheDocument()
+    await user.click(await screen.findByRole("link", { name: "Basic" }))
+    expect(await screen.findByRole("button", { name: "Edit" })).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole("button", { name: "Delete Seasonal" }))
+    await user.click(screen.getByRole("link", { name: "Price lists" }))
+    await user.click(await screen.findByRole("link", { name: "Seasonal" }))
+    await user.click(await screen.findByRole("button", { name: "Delete" }))
     const dialog = await screen.findByRole("dialog", { hidden: true })
     await user.click(within(dialog).getByRole("button", { name: "Delete" }))
 
@@ -152,8 +156,9 @@ describe("PriceListDialogs", () => {
     const user = userEvent.setup()
     renderApp("/settings/prices?embedded=1")
 
-    expect(await screen.findByText("Old friends")).toBeInTheDocument()
-    await user.click(await screen.findByRole("button", { name: "Edit VIP" }))
+    expect(await screen.findByText(/Old friends/)).toBeInTheDocument()
+    await user.click(await screen.findByRole("link", { name: "VIP" }))
+    await user.click(await screen.findByRole("button", { name: "Edit" }))
     const dialog = await screen.findByRole("dialog", { hidden: true })
     await user.click(await within(dialog).findByRole("checkbox", { name: "Wholesale" }))
     await user.click(within(dialog).getByRole("checkbox", { name: "Old friends" }))

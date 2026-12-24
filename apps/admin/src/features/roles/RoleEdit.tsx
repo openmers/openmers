@@ -1,11 +1,11 @@
-import { Alert, Container, Heading, Skeleton, toast } from "@openmers/ui"
+import { Alert, Skeleton, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
+import { SettingsPage } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
-import { PageContainer } from "../shell/PageContainer"
 import { usePageTitle } from "../shell/usePageTitle"
 import { RoleDelete } from "./RoleDelete"
 import { RoleForm } from "./RoleForm"
@@ -78,11 +78,7 @@ function EditForm({ role }: { role: RoleDetail }) {
   }
 
   return (
-    <PageContainer>
-      <Container className="flex flex-wrap items-center justify-between gap-3">
-        <Heading level="h1">{role.name}</Heading>
-        {canSave ? <RoleDelete roleId={role.publicId} /> : null}
-      </Container>
+    <SettingsPage title={role.name} action={canSave ? <RoleDelete roleId={role.publicId} /> : null}>
       <RoleForm
         mode="edit"
         values={values}
@@ -95,6 +91,6 @@ function EditForm({ role }: { role: RoleDetail }) {
         onChange={setValues}
         onSubmit={submit}
       />
-    </PageContainer>
+    </SettingsPage>
   )
 }

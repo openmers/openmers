@@ -10,7 +10,6 @@ import {
   FocusModalFooter,
   FocusModalHeader,
   FocusModalTitle,
-  Heading,
   Hint,
   Label,
   Text,
@@ -19,6 +18,7 @@ import {
 } from "@openmers/ui"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
+import { SettingsSection } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { m } from "../../paraglide/messages.js"
 import { ThemeColorFields } from "./ThemeColorFields"
@@ -91,55 +91,58 @@ export function ThemeSettingsEditor({ state, canWrite }: Props) {
   }
 
   return (
-    <Container className="flex flex-col gap-3">
-      <div className="flex items-center gap-2">
-        <Heading level="h2">{m.settings()}</Heading>
+    <SettingsSection
+      title={m.settings()}
+      hint={
+        pending
+          ? m.a_draft_is_saved_publishing_replaces_the_live()
+          : m.edit_the_published_settings_document_to_start_a()
+      }
+      action={
         <Text size="small" className="text-muted-foreground">
           {m.version_4({ version: state.settings.version })}
         </Text>
-      </div>
-      <Text size="small" className="text-muted-foreground">
-        {pending
-          ? m.a_draft_is_saved_publishing_replaces_the_live()
-          : m.edit_the_published_settings_document_to_start_a()}
-      </Text>
-      {themeId ? null : (
-        <Alert variant="warning">{m.no_theme_is_linked_to_this_channel_so()}</Alert>
-      )}
-      <form className="flex flex-col gap-3" onSubmit={submit} noValidate>
-        <ThemeColorFields settings={settingsObject} onChange={updateColor} />
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="theme-settings">{m.settings_json()}</Label>
-          <Textarea
-            id="theme-settings"
-            className="min-h-64 font-mono"
-            spellCheck={false}
-            value={text}
-            aria-invalid={errors.json ? true : undefined}
-            aria-describedby={errors.json ? "theme-settings-error" : undefined}
-            onChange={(event) => setText(event.target.value)}
-          />
-          {errors.json ? (
-            <Hint id="theme-settings-error" variant="error">
-              {errors.json}
-            </Hint>
-          ) : (
-            <Hint>{m.the_api_exposes_no_settings_schema_so_the()}</Hint>
-          )}
-        </div>
-        {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
-        {canSave ? (
-          <div className="flex justify-end gap-2">
-            <Button type="submit" variant="secondary" isLoading={save.isPending}>
-              {m.save_draft()}
-            </Button>
-            {pending ? (
-              <PublishSettings themeId={themeId} version={state.settings.version} />
-            ) : null}
+      }
+    >
+      <Container className="flex flex-col gap-3">
+        {themeId ? null : (
+          <Alert variant="warning">{m.no_theme_is_linked_to_this_channel_so()}</Alert>
+        )}
+        <form className="flex flex-col gap-3" onSubmit={submit} noValidate>
+          <ThemeColorFields settings={settingsObject} onChange={updateColor} />
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="theme-settings">{m.settings_json()}</Label>
+            <Textarea
+              id="theme-settings"
+              className="min-h-64 font-mono"
+              spellCheck={false}
+              value={text}
+              aria-invalid={errors.json ? true : undefined}
+              aria-describedby={errors.json ? "theme-settings-error" : undefined}
+              onChange={(event) => setText(event.target.value)}
+            />
+            {errors.json ? (
+              <Hint id="theme-settings-error" variant="error">
+                {errors.json}
+              </Hint>
+            ) : (
+              <Hint>{m.the_api_exposes_no_settings_schema_so_the()}</Hint>
+            )}
           </div>
-        ) : null}
-      </form>
-    </Container>
+          {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
+          {canSave ? (
+            <div className="flex justify-end gap-2">
+              <Button type="submit" variant="secondary" isLoading={save.isPending}>
+                {m.save_draft()}
+              </Button>
+              {pending ? (
+                <PublishSettings themeId={themeId} version={state.settings.version} />
+              ) : null}
+            </div>
+          ) : null}
+        </form>
+      </Container>
+    </SettingsSection>
   )
 }
 

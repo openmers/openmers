@@ -89,7 +89,7 @@ export function CreateApiKey() {
 
   return (
     <>
-      <Button size="small" variant="secondary" className="ms-auto" onClick={openDialog}>
+      <Button size="small" variant="secondary" onClick={openDialog}>
         {m.create_api_key()}
       </Button>
       <FocusModal open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>

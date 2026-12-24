@@ -1,17 +1,17 @@
 import {
   Alert,
   Code,
+  Container,
   createDataTableColumnHelper,
   DataTable,
   DataTableTable,
-  DataTableToolbar,
-  Heading,
   StatusBadge,
   Text,
   useDataTable,
 } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
+import { SettingsPage } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
@@ -112,25 +112,23 @@ export function ApiKeysPage() {
   })
 
   return (
-    <DataTable instance={instance}>
-      <DataTableToolbar className="flex-wrap gap-2">
-        <Heading level="h2">{m.api_keys()}</Heading>
-        {can("apiKeys:write") ? <CreateApiKey /> : null}
-      </DataTableToolbar>
-      {query.error ? (
-        <Alert variant="error" className="m-6">
-          {toApiError(query.error).message}
-        </Alert>
-      ) : (
-        <DataTableTable
-          emptyState={{
-            empty: {
-              heading: m.no_api_keys(),
-              description: m.create_a_key_to_let_a_script_call(),
-            },
-          }}
-        />
-      )}
-    </DataTable>
+    <SettingsPage title={m.api_keys()} action={can("apiKeys:write") ? <CreateApiKey /> : null}>
+      <Container>
+        <DataTable instance={instance}>
+          {query.error ? (
+            <Alert variant="error">{toApiError(query.error).message}</Alert>
+          ) : (
+            <DataTableTable
+              emptyState={{
+                empty: {
+                  heading: m.no_api_keys(),
+                  description: m.create_a_key_to_let_a_script_call(),
+                },
+              }}
+            />
+          )}
+        </DataTable>
+      </Container>
+    </SettingsPage>
   )
 }

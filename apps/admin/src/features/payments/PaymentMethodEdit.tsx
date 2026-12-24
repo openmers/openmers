@@ -1,12 +1,12 @@
-import { Alert, Container, Heading, Skeleton, toast } from "@openmers/ui"
+import { Alert, Skeleton, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
+import { SettingsPage } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
 import { sameChannels } from "../channels/channelIds"
-import { PageContainer } from "../shell/PageContainer"
 import { usePageTitle } from "../shell/usePageTitle"
 import { PaymentCredentials } from "./PaymentCredentials"
 import { PaymentMethodDelete } from "./PaymentMethodDelete"
@@ -75,11 +75,10 @@ function EditForm({ method, defs }: { method: PaymentMethodDetail; defs: readonl
   }
 
   return (
-    <PageContainer>
-      <Container className="flex flex-wrap items-center justify-between gap-3">
-        <Heading level="h1">{method.name}</Heading>
-        {canSave ? <PaymentMethodDelete code={method.code} /> : null}
-      </Container>
+    <SettingsPage
+      title={method.name}
+      action={canSave ? <PaymentMethodDelete code={method.code} /> : null}
+    >
       <PaymentMethodForm
         mode="edit"
         defs={defs}
@@ -92,6 +91,6 @@ function EditForm({ method, defs }: { method: PaymentMethodDetail; defs: readonl
         channels={channelOptions}
       />
       <PaymentCredentials def={findHandler(defs, values.handlerCode)} methodCode={method.code} />
-    </PageContainer>
+    </SettingsPage>
   )
 }

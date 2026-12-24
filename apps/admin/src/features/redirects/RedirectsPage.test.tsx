@@ -126,7 +126,7 @@ describe("RedirectsPage", () => {
 
     const button = await screen.findByRole("button", { name: "Import" })
     expect(button).toBeDisabled()
-    const textarea = screen.getByLabelText("Import")
+    const textarea = screen.getByLabelText("One pair per line: old path, space, new path")
     await user.type(textarea, "# comment")
     expect(button).toBeDisabled()
     await user.type(textarea, "\n/old /new")
@@ -148,10 +148,10 @@ describe("RedirectsPage", () => {
     const user = userEvent.setup()
     renderApp("/settings/redirects?embedded=1")
 
-    expect(await screen.findByLabelText("From")).toHaveAttribute("maxLength", "500")
-    expect(screen.getByLabelText("To")).toHaveAttribute("maxLength", "500")
-    await user.type(screen.getByLabelText("From"), "/from")
-    await user.type(screen.getByLabelText("To"), "/to")
+    expect(await screen.findByLabelText("Old path")).toHaveAttribute("maxLength", "500")
+    expect(screen.getByLabelText("New path")).toHaveAttribute("maxLength", "500")
+    await user.type(screen.getByLabelText("Old path"), "/from")
+    await user.type(screen.getByLabelText("New path"), "/to")
     await user.click(screen.getByRole("button", { name: "Add" }))
     await waitFor(() =>
       expect(api.callsTo("admin.redirects.create")[0]?.input).toEqual({
@@ -161,7 +161,10 @@ describe("RedirectsPage", () => {
       }),
     )
 
-    await user.type(screen.getByLabelText("Import"), "/one /target-one\n/two /target-two")
+    await user.type(
+      screen.getByLabelText("One pair per line: old path, space, new path"),
+      "/one /target-one\n/two /target-two",
+    )
     await user.click(screen.getByRole("button", { name: "Import" }))
     await waitFor(() =>
       expect(api.callsTo("admin.redirects.import")[0]?.input).toEqual({

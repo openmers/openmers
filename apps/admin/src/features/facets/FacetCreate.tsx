@@ -1,13 +1,13 @@
-import { Container, Heading, toast } from "@openmers/ui"
+import { toast } from "@openmers/ui"
 import { useMutation } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
+import { SettingsPage } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
-import { PageContainer } from "../shell/PageContainer"
 import { FacetForm } from "./FacetForm"
 import { buildFacetCreate, emptyFacet, type FacetErrors, type FacetFormValues } from "./facetsForm"
 
@@ -39,10 +39,7 @@ export function FacetCreate() {
   }
 
   return (
-    <PageContainer>
-      <Container>
-        <Heading level="h1">{m.new_facet()}</Heading>
-      </Container>
+    <SettingsPage title={m.new_facet()}>
       <FacetForm
         mode="create"
         values={values}
@@ -54,6 +51,6 @@ export function FacetCreate() {
         onChange={setValues}
         onSubmit={submit}
       />
-    </PageContainer>
+    </SettingsPage>
   )
 }

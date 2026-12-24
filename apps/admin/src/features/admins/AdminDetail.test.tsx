@@ -61,11 +61,8 @@ describe("AdminDetail", () => {
     base(WRITE, admin({ publicId: "adm_1", name: "Ada", assignments: [] }))
     renderApp("/settings/admins/adm_1?embedded=1")
 
-    const heading = await screen.findByRole("heading", { name: "Ada" })
-    expect(heading).toBeInTheDocument()
-    expect(heading.closest(".max-w-5xl")).not.toBeNull()
-    const assignments = await screen.findByRole("heading", { name: "Assignments" })
-    expect(assignments.parentElement?.parentElement).toHaveClass("lg:sticky")
+    expect(await screen.findByRole("heading", { name: "Ada" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Assignments" })).toBeInTheDocument()
     expect(
       await screen.findByText("You cannot change your own roles or status."),
     ).toBeInTheDocument()

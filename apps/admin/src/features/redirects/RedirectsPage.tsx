@@ -1,19 +1,20 @@
 import {
   Alert,
   Badge,
+  Container,
   createDataTableColumnHelper,
   DataTable,
   DataTablePagination,
   DataTableSearch,
   DataTableTable,
   DataTableToolbar,
-  Heading,
   Text,
   toast,
   useDataTable,
 } from "@openmers/ui"
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
+import { SettingsPage } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
@@ -36,8 +37,8 @@ export const REDIRECTS_PAGE_SIZE = 20
 
 const column = createDataTableColumnHelper<RedirectListItem>()
 const columns = [
-  column.accessor("fromPath", { header: m.from() }),
-  column.accessor("toPath", { header: m.to() }),
+  column.accessor("fromPath", { header: m.redirect_old_path() }),
+  column.accessor("toPath", { header: m.redirect_new_path() }),
   column.accessor("status", {
     header: m.status(),
     cell: ({ row }) => <Badge>{row.original.status}</Badge>,
@@ -121,30 +122,27 @@ export function RedirectsPage() {
   })
 
   return (
-    <div className="flex flex-col gap-4">
-      <DataTable instance={instance}>
-        <DataTableToolbar className="flex-wrap gap-2">
-          <Heading level="h2" className="me-auto">
-            {m.redirects()}
-          </Heading>
-          <DataTableSearch className="w-64 min-w-0 max-w-full" placeholder={m.search_paths()} />
-        </DataTableToolbar>
-        {query.error ? (
-          <Alert variant="error" className="m-6">
-            {toApiError(query.error).message}
-          </Alert>
-        ) : (
-          <DataTableTable
-            emptyState={{
-              empty: {
-                heading: m.no_redirects(),
-                description: m.manual_and_imported_redirects_for_the_active_channel(),
-              },
-            }}
-          />
-        )}
-        <DataTablePagination />
-      </DataTable>
+    <SettingsPage title={m.redirects()}>
+      <Container>
+        <DataTable instance={instance}>
+          <DataTableToolbar className="flex-wrap gap-2">
+            <DataTableSearch className="w-64 min-w-0 max-w-full" placeholder={m.search_paths()} />
+          </DataTableToolbar>
+          {query.error ? (
+            <Alert variant="error">{toApiError(query.error).message}</Alert>
+          ) : (
+            <DataTableTable
+              emptyState={{
+                empty: {
+                  heading: m.no_redirects(),
+                  description: m.manual_and_imported_redirects_for_the_active_channel(),
+                },
+              }}
+            />
+          )}
+          <DataTablePagination />
+        </DataTable>
+      </Container>
       <RedirectCreateForm
         values={values}
         error={error}
@@ -166,6 +164,6 @@ export function RedirectsPage() {
           onSubmit={() => importRows.mutate(importText)}
         />
       ) : null}
-    </div>
+    </SettingsPage>
   )
 }

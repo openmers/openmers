@@ -1,5 +1,6 @@
-import { Alert, Button, Container, Heading, Text, toast } from "@openmers/ui"
+import { Alert, Button, Container, Text, toast } from "@openmers/ui"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { SettingsSection } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { m } from "../../paraglide/messages.js"
@@ -16,26 +17,27 @@ export function AdminTwoStep({ admin, canReset }: { admin: AdminDetail; canReset
     },
   })
   return (
-    <Container className="flex flex-col gap-3">
-      <Heading level="h3">{m.two_step_sign_in()}</Heading>
-      {reset.error ? <Alert variant="error">{toApiError(reset.error).message}</Alert> : null}
-      <Text size="small" className="text-muted-foreground">
-        {admin.twoFactor
-          ? m.on_if_they_lost_their_phone_and_recovery()
-          : m.off_they_can_turn_it_on_from_their()}
-      </Text>
-      {admin.twoFactor && canReset ? (
-        <Button
-          type="button"
-          variant="danger"
-          size="small"
-          className="self-start"
-          isLoading={reset.isPending}
-          onClick={() => reset.mutate()}
-        >
-          {m.turn_off_for_them()}
-        </Button>
-      ) : null}
-    </Container>
+    <SettingsSection title={m.two_step_sign_in()}>
+      <Container className="flex flex-col gap-3">
+        {reset.error ? <Alert variant="error">{toApiError(reset.error).message}</Alert> : null}
+        <Text size="small" className="text-muted-foreground">
+          {admin.twoFactor
+            ? m.on_if_they_lost_their_phone_and_recovery()
+            : m.off_they_can_turn_it_on_from_their()}
+        </Text>
+        {admin.twoFactor && canReset ? (
+          <Button
+            type="button"
+            variant="danger"
+            size="small"
+            className="self-start"
+            isLoading={reset.isPending}
+            onClick={() => reset.mutate()}
+          >
+            {m.turn_off_for_them()}
+          </Button>
+        ) : null}
+      </Container>
+    </SettingsSection>
   )
 }

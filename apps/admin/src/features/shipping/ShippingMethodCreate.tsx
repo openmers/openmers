@@ -1,13 +1,13 @@
-import { Alert, Container, Heading, toast } from "@openmers/ui"
+import { Alert, toast } from "@openmers/ui"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
+import { SettingsPage } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
 import { useDefaultChannel } from "../channels/useDefaultChannel"
-import { PageContainer } from "../shell/PageContainer"
 import { ShippingMethodForm } from "./ShippingMethodForm"
 import {
   buildCreate,
@@ -77,10 +77,7 @@ export function ShippingMethodCreate() {
   }
 
   return (
-    <PageContainer>
-      <Container>
-        <Heading level="h1">{m.new_shipping_method()}</Heading>
-      </Container>
+    <SettingsPage title={m.new_shipping_method()}>
       {loadFailed ? (
         <Alert variant="warning">{m.could_not_load_zones_tax_categories_or_pickup()}</Alert>
       ) : null}
@@ -95,6 +92,6 @@ export function ShippingMethodCreate() {
         channels={channelOptions}
         {...options}
       />
-    </PageContainer>
+    </SettingsPage>
   )
 }

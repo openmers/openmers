@@ -31,7 +31,6 @@ describe("Back-in-stock settings", () => {
     const toggle = screen.getByRole("switch", { name: "Enable back-in-stock alerts" })
     expect(toggle).not.toBeChecked()
     await user.click(toggle)
-    await user.click(screen.getByRole("button", { name: "Save" }))
 
     await waitFor(() =>
       expect(api.callsTo("admin.backInStock.settings.update")[0]?.input).toEqual({

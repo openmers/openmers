@@ -1,6 +1,7 @@
 import {
   Alert,
   Button,
+  Container,
   Skeleton,
   Table,
   TableBody,
@@ -8,11 +9,11 @@ import {
   TableHeader,
   TableHeaderCell,
   TableRow,
-  Text,
 } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { useEffect, useState } from "react"
+import { EmptyCard, SettingsSection } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { useCursorPages } from "../../lib/useCursorPages"
@@ -55,58 +56,61 @@ export function NoPriceVariantsSection({ priceListId }: { priceListId?: string }
   }
 
   return (
-    <div className="mx-6 flex flex-col gap-3">
-      <div className="flex flex-wrap items-baseline gap-2">
-        <Text className="font-medium">{m.variants_without_a_price()}</Text>
-        <Text size="small" className="text-muted-foreground">
-          {m.in_the_default_price_list({ count: items.length, detail: nextCursor ? "+" : "" })}
-        </Text>
-      </div>
+    <SettingsSection
+      title={m.variants_without_a_price()}
+      hint={m.in_the_default_price_list({ count: items.length, detail: nextCursor ? "+" : "" })}
+    >
       {query.error ? (
         <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : !query.data && items.length === 0 ? (
         <Skeleton className="h-16" />
       ) : items.length === 0 ? (
-        <Text size="small" className="text-muted-foreground">
-          {m.every_active_variant_has_a_price()}
-        </Text>
+        <EmptyCard>{m.every_active_variant_has_a_price()}</EmptyCard>
       ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHeaderCell>{m.sku()}</TableHeaderCell>
-              <TableHeaderCell>{m.product()}</TableHeaderCell>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {items.map((item) => (
-              <TableRow key={item.variantPublicId}>
-                <TableCell>
-                  {priceListId ? (
-                    <Link
-                      to="/settings/prices/$priceListId"
-                      params={{ priceListId }}
-                      className="hover:underline"
-                    >
-                      {item.sku}
-                    </Link>
-                  ) : (
-                    item.sku
-                  )}
-                </TableCell>
-                <TableCell className="tabular-nums text-muted-foreground">
-                  {item.productPublicId}
-                </TableCell>
+        <Container>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHeaderCell>{m.sku()}</TableHeaderCell>
+                <TableHeaderCell>{m.product()}</TableHeaderCell>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {items.map((item) => (
+                <TableRow key={item.variantPublicId}>
+                  <TableCell>
+                    {priceListId ? (
+                      <Link
+                        to="/settings/prices/$priceListId"
+                        params={{ priceListId }}
+                        className="hover:underline"
+                      >
+                        {item.sku}
+                      </Link>
+                    ) : (
+                      item.sku
+                    )}
+                  </TableCell>
+                  <TableCell className="tabular-nums text-muted-foreground">
+                    {item.productPublicId}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Container>
       )}
       {nextCursor ? (
-        <Button type="button" size="small" variant="secondary" onClick={loadMore}>
+        <Button
+          type="button"
+          size="small"
+          variant="secondary"
+          className="self-start"
+          onClick={loadMore}
+        >
           {m.load_more()}
         </Button>
       ) : null}
-    </div>
+    </SettingsSection>
   )
 }

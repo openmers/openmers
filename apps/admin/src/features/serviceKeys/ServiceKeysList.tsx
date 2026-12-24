@@ -1,6 +1,7 @@
-import { Alert, Button, Container, Heading, prompt, Text, toast } from "@openmers/ui"
+import { Alert, Button, Container, prompt, Text, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
+import { SettingsSection } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
@@ -19,19 +20,18 @@ export function ServiceKeysList() {
   if (query.error) return <Alert variant="error">{serverErrorMessage(query.error)}</Alert>
   if (!query.data || query.data.items.length === 0) return null
   return (
-    <Container className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <Heading level="h2">{m.keys_of_other_services()}</Heading>
-        <Text size="small" className="text-muted-foreground">
-          {m.given_to_connect_a_service_in_the_chat()}
-        </Text>
-      </div>
-      <ul className="flex flex-col divide-y">
-        {query.data.items.map((item) => (
-          <KeyRow key={item.name} item={item} />
-        ))}
-      </ul>
-    </Container>
+    <SettingsSection
+      title={m.keys_of_other_services()}
+      hint={m.given_to_connect_a_service_in_the_chat()}
+    >
+      <Container className="py-1">
+        <ul className="flex flex-col divide-y">
+          {query.data.items.map((item) => (
+            <KeyRow key={item.name} item={item} />
+          ))}
+        </ul>
+      </Container>
+    </SettingsSection>
   )
 }
 

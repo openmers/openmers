@@ -1,16 +1,7 @@
-import {
-  Alert,
-  Button,
-  Container,
-  Heading,
-  Input,
-  Label,
-  Skeleton,
-  Text,
-  toast,
-} from "@openmers/ui"
+import { Alert, Button, Container, Input, Label, Skeleton, Text, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
+import { SettingsPage, SettingsSection } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
@@ -26,30 +17,30 @@ export function AgentUsagePage() {
 
   const { used, limit } = query.data
   return (
-    <Container className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <Heading level="h2">{m.ai_usage()}</Heading>
-        <Text size="small" className="text-muted-foreground">
-          {m.prompt_and_completion_tokens_the_chat_agent_has()}
-        </Text>
-      </div>
-      <section className="flex max-w-lg flex-col gap-3 squircle rounded-(--radius-card) bg-card p-4 shadow-(--elevation-card)">
-        <Text>
-          {limit > 0
-            ? m.of_tokens_used_today({
-                used: used.toLocaleString(getLocale()),
-                limit: limit.toLocaleString(getLocale()),
-              })
-            : m.tokens_used_today_unlimited({ used: used.toLocaleString(getLocale()) })}
-        </Text>
-        <Text size="small" className="text-muted-foreground">
-          {limit > 0
-            ? m.tokens_remaining({ max: Math.max(0, limit - used).toLocaleString(getLocale()) })
-            : m.no_daily_limit_is_set()}
-        </Text>
-        <AgentUsageLimitForm key={String(limit)} limit={limit} />
-      </section>
-    </Container>
+    <SettingsPage title={m.ai_usage()} hint={m.prompt_and_completion_tokens_the_chat_agent_has()}>
+      <SettingsSection title={m.used_today()}>
+        <Container>
+          <Text>
+            {limit > 0
+              ? m.of_tokens_used_today({
+                  used: used.toLocaleString(getLocale()),
+                  limit: limit.toLocaleString(getLocale()),
+                })
+              : m.tokens_used_today_unlimited({ used: used.toLocaleString(getLocale()) })}
+          </Text>
+          <Text size="small" className="text-muted-foreground">
+            {limit > 0
+              ? m.tokens_remaining({ max: Math.max(0, limit - used).toLocaleString(getLocale()) })
+              : m.no_daily_limit_is_set()}
+          </Text>
+        </Container>
+      </SettingsSection>
+      <SettingsSection title={m.daily_limit()}>
+        <Container>
+          <AgentUsageLimitForm key={String(limit)} limit={limit} />
+        </Container>
+      </SettingsSection>
+    </SettingsPage>
   )
 }
 

@@ -60,10 +60,55 @@ describe("AgentMemoryPage", () => {
     mockApi({ "admin.me": me(["agent:use"]), "admin.agentMemory.list": () => ({ items: [] }) })
     const user = userEvent.setup()
     renderApp("/settings/agent-memory?embedded=1")
-    const field = await screen.findByLabelText("Add fact")
+    await user.click(await screen.findByRole("link", { name: "Add fact" }))
+    const field = await screen.findByLabelText("What should the agent remember?")
     expect(field).toHaveAttribute("maxLength", "500")
     expect(field).toHaveAccessibleDescription("0/500 characters")
     await user.type(field, "Hello")
     expect(field).toHaveAccessibleDescription("5/500 characters")
+  })
+
+  it("adds a rule in a dialog and returns to the list", async () => {
+    const items: unknown[] = []
+    const api = mockApi({
+      "admin.me": me(["agent:use"]),
+      "admin.agentMemory.list": () => ({ items: [...items] }),
+      "admin.agentMemory.create": (input) => {
+        const saved = item({ publicId: "mem_3", ...(input as object) })
+        items.push(saved)
+        return saved
+      },
+    })
+    const user = userEvent.setup()
+    renderApp("/settings/agent-memory/rule?embedded=1")
+    await user.type(
+      await screen.findByLabelText("What should the agent remember?"),
+      "Never discount.",
+    )
+    await user.click(screen.getByRole("button", { name: "Save" }))
+    expect(await screen.findByRole("link", { name: "Never discount." })).toBeInTheDocument()
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(api.callsTo("admin.agentMemory.create")[0]?.input).toEqual({
+      kind: "rule",
+      content: "Never discount.",
+    })
+  })
+
+  it("opens a saved entry to delete it", async () => {
+    let items = [item()]
+    const api = mockApi({
+      "admin.me": me(["agent:use"]),
+      "admin.agentMemory.list": () => ({ items }),
+      "admin.agentMemory.delete": () => {
+        items = []
+        return { ok: true }
+      },
+    })
+    const user = userEvent.setup()
+    renderApp("/settings/agent-memory?embedded=1")
+    await user.click(await screen.findByRole("link", { name: "We ship on Mondays." }))
+    await user.click(await screen.findByRole("button", { name: "Delete" }))
+    expect(await screen.findByText("No facts yet.")).toBeInTheDocument()
+    expect(api.callsTo("admin.agentMemory.delete")[0]?.input).toEqual({ publicId: "mem_1" })
   })
 })

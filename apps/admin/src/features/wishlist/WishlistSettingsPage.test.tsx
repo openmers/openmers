@@ -23,7 +23,6 @@ describe("Wishlist settings", () => {
     const toggle = await screen.findByRole("switch", { name: "Enable favourites" })
     expect(toggle).not.toBeChecked()
     await user.click(toggle)
-    await user.click(screen.getByRole("button", { name: "Save" }))
 
     await waitFor(() =>
       expect(api.callsTo("admin.wishlist.settings.update")[0]?.input).toEqual({ enabled: true }),

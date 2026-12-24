@@ -1,5 +1,4 @@
-import { screen, within } from "@testing-library/react"
-import userEvent from "@testing-library/user-event"
+import { screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { me, mockApi } from "../../test/http"
 import { renderApp } from "../../test/renderApp"
@@ -30,51 +29,24 @@ describe("RolesPage", () => {
     mockApi(handlers(["roles:read"]))
     renderApp("/settings/roles?embedded=1")
 
-    expect((await screen.findAllByRole("cell", { name: "SuperAdmin" })).length).toBeGreaterThan(0)
-    expect(await screen.findByRole("cell", { name: "Role 2" })).toBeInTheDocument()
+    expect(await screen.findByRole("link", { name: "SuperAdmin" })).toBeInTheDocument()
+    expect(await screen.findByRole("link", { name: "Role 2" })).toBeInTheDocument()
     expect(await screen.findByText("System")).toBeInTheDocument()
-    expect((await screen.findAllByText("2")).length).toBeGreaterThan(0)
+    expect(screen.getByText("Permissions: 2 · Admins: 2")).toBeInTheDocument()
   })
 
   it("hides the create action without roles:write", async () => {
     mockApi(handlers(["roles:read"]))
     renderApp("/settings/roles?embedded=1")
 
-    expect(await screen.findByRole("cell", { name: "Role 2" })).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "New role" })).not.toBeInTheDocument()
+    expect(await screen.findByRole("link", { name: "Role 2" })).toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "New role" })).not.toBeInTheDocument()
   })
 
   it("shows the create action with roles:write", async () => {
     mockApi(handlers(["roles:read", "roles:write"]))
     renderApp("/settings/roles?embedded=1")
 
-    expect(await screen.findByRole("button", { name: "New role" })).toBeInTheDocument()
-  })
-
-  it("sorts by name on header click", async () => {
-    mockApi(handlers(["roles:read"]))
-    const user = userEvent.setup()
-    renderApp("/settings/roles?embedded=1")
-    await screen.findByRole("cell", { name: "Role 2" })
-
-    const names = () =>
-      screen
-        .getAllByRole("row")
-        .slice(1)
-        .map((row) => within(row).getAllByRole("cell")[0]?.textContent)
-
-    await user.click(screen.getByRole("button", { name: "Name" }))
-    expect(names()).toEqual(["Role 2", "SuperAdmin"])
-    expect(screen.getByRole("columnheader", { name: "Name" })).toHaveAttribute(
-      "aria-sort",
-      "ascending",
-    )
-
-    await user.click(screen.getByRole("button", { name: "Name" }))
-    expect(names()).toEqual(["SuperAdmin", "Role 2"])
-    expect(screen.getByRole("columnheader", { name: "Name" })).toHaveAttribute(
-      "aria-sort",
-      "descending",
-    )
+    expect(await screen.findByRole("link", { name: "New role" })).toBeInTheDocument()
   })
 })

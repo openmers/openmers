@@ -3,7 +3,6 @@ import {
   Badge,
   Button,
   Container,
-  Heading,
   Hint,
   Input,
   Label,
@@ -13,11 +12,11 @@ import {
 } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
+import { SettingsPage } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { apiErrorCode, toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
-import { PageContainer } from "../shell/PageContainer"
 import { usePageTitle } from "../shell/usePageTitle"
 import { ChannelDomains } from "./ChannelDomains"
 import { ChannelLanguages } from "./ChannelLanguages"
@@ -53,12 +52,15 @@ export function ChannelEdit({ id }: { id: string }) {
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
   if (!query.data) return <Skeleton className="h-48 w-full" />
   return (
-    <PageContainer>
+    <SettingsPage
+      title={query.data.statementName ?? query.data.code}
+      action={query.data.isDefault ? <Badge>{m.default()}</Badge> : null}
+    >
       {/* Keyed by version: a save or a conflict reload starts the form from the server copy. */}
       <SettingsForm key={query.data.version} channel={query.data} />
       <ChannelLanguages channel={query.data} />
       <ChannelDomains channel={query.data} />
-    </PageContainer>
+    </SettingsPage>
   )
 }
 
@@ -98,10 +100,6 @@ function SettingsForm({ channel }: { channel: ChannelDetail }) {
   return (
     <Container>
       <form className="flex flex-col gap-3" onSubmit={submit} noValidate>
-        <div className="flex items-center gap-2">
-          <Heading level="h1">{channel.statementName ?? channel.code}</Heading>
-          {channel.isDefault ? <Badge>{m.default()}</Badge> : null}
-        </div>
         {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
         <fieldset className="flex flex-col gap-3" disabled={!canSave}>
           {fields.map((field) => {

@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react"
+import { fireEvent, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { ApiFail, me, mockApi } from "../../test/http"
@@ -55,37 +55,19 @@ describe("AdminsPage", () => {
     mockApi(handlers(["admins:read", "channels:read"]))
     renderApp("/settings/admins?embedded=1")
 
-    expect(await screen.findByRole("cell", { name: "Ada" })).toBeInTheDocument()
-    expect(await screen.findByRole("cell", { name: "Grace" })).toBeInTheDocument()
+    expect(await screen.findByRole("link", { name: "Ada" })).toBeInTheDocument()
+    expect(await screen.findByRole("link", { name: "Grace" })).toBeInTheDocument()
     expect(await screen.findByText("SuperAdmin @ everywhere")).toBeInTheDocument()
     expect(await screen.findByText("editor @ main")).toBeInTheDocument()
     expect(await screen.findByText("Active")).toBeInTheDocument()
     expect(await screen.findByText("Invited")).toBeInTheDocument()
   })
 
-  it("sorts by name on header click", async () => {
-    mockApi(handlers(["admins:read"]))
-    const user = userEvent.setup()
-    renderApp("/settings/admins?embedded=1")
-    await screen.findByRole("cell", { name: "Ada" })
-
-    const names = () =>
-      screen
-        .getAllByRole("row")
-        .slice(1)
-        .map((row) => within(row).getAllByRole("cell")[0]?.textContent)
-
-    await user.click(screen.getByRole("button", { name: "Name" }))
-    expect(names()).toEqual(["Ada", "Grace"])
-    await user.click(screen.getByRole("button", { name: "Name" }))
-    expect(names()).toEqual(["Grace", "Ada"])
-  })
-
   it("hides the invite action without admins:write", async () => {
     mockApi(handlers(["admins:read"]))
     renderApp("/settings/admins?embedded=1")
 
-    expect(await screen.findByRole("cell", { name: "Ada" })).toBeInTheDocument()
+    expect(await screen.findByRole("link", { name: "Ada" })).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Invite admin" })).not.toBeInTheDocument()
   })
 

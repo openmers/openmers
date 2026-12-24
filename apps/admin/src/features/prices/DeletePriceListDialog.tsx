@@ -19,7 +19,15 @@ import { m } from "../../paraglide/messages.js"
 import type { PriceList } from "./priceForm"
 
 /** Confirms deleting a non-base list; the API's 409 for base lists is surfaced in the dialog. */
-export function DeletePriceListDialog({ list, onClose }: { list: PriceList; onClose: () => void }) {
+export function DeletePriceListDialog({
+  list,
+  onClose,
+  onDeleted,
+}: {
+  list: PriceList
+  onClose: () => void
+  onDeleted: () => void
+}) {
   const queryClient = useQueryClient()
   const [error, setError] = useState<string | null>(null)
   const remove = useMutation({
@@ -27,7 +35,7 @@ export function DeletePriceListDialog({ list, onClose }: { list: PriceList; onCl
     onSuccess: () => {
       toast.success(m.price_list_deleted())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.priceLists.key() })
-      onClose()
+      onDeleted()
     },
     onError: (failure) => {
       setError(

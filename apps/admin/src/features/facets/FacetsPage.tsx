@@ -2,19 +2,20 @@ import {
   Alert,
   Badge,
   Button,
+  Container,
   createDataTableColumnHelper,
   DataTable,
   DataTablePagination,
   DataTableSearch,
   DataTableTable,
   DataTableToolbar,
-  Heading,
   Text,
   useDataTable,
 } from "@openmers/ui"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
+import { SettingsPage } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
@@ -74,40 +75,39 @@ export function FacetsPage() {
   })
 
   return (
-    <DataTable instance={instance}>
-      <DataTableToolbar className="flex-wrap gap-2">
-        <Heading level="h2" className="me-auto">
-          {m.facets()}
-        </Heading>
-        <DataTableSearch
-          className="w-64 min-w-0 max-w-full"
-          placeholder={m.search_name_or_code()}
-        />
-        {can("products:write") ? (
-          <Button
-            size="small"
-            variant="secondary"
-            onClick={() => navigate({ to: "/settings/facets/new" })}
-          >
-            {m.new_facet()}
-          </Button>
-        ) : null}
-      </DataTableToolbar>
-      {query.error ? (
-        <Alert variant="error" className="m-6">
-          {toApiError(query.error).message}
-        </Alert>
-      ) : (
-        <DataTableTable
-          emptyState={{
-            empty: {
-              heading: m.no_facets(),
-              description: m.facets_for_the_active_channel_appear_here(),
-            },
-          }}
-        />
-      )}
-      <DataTablePagination />
-    </DataTable>
+    <SettingsPage title={m.facets()}>
+      <Container>
+        <DataTable instance={instance}>
+          <DataTableToolbar className="flex-wrap gap-2">
+            <DataTableSearch
+              className="w-64 min-w-0 max-w-full"
+              placeholder={m.search_name_or_code()}
+            />
+            {can("products:write") ? (
+              <Button
+                size="small"
+                variant="secondary"
+                onClick={() => navigate({ to: "/settings/facets/new" })}
+              >
+                {m.new_facet()}
+              </Button>
+            ) : null}
+          </DataTableToolbar>
+          {query.error ? (
+            <Alert variant="error">{toApiError(query.error).message}</Alert>
+          ) : (
+            <DataTableTable
+              emptyState={{
+                empty: {
+                  heading: m.no_facets(),
+                  description: m.facets_for_the_active_channel_appear_here(),
+                },
+              }}
+            />
+          )}
+          <DataTablePagination />
+        </DataTable>
+      </Container>
+    </SettingsPage>
   )
 }

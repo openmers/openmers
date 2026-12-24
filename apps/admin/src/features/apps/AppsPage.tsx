@@ -1,15 +1,15 @@
 import {
   Alert,
+  Container,
   createDataTableColumnHelper,
   DataTable,
   DataTableTable,
-  DataTableToolbar,
-  Heading,
   StatusBadge,
   Text,
   useDataTable,
 } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
+import { SettingsSection } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { formatDate } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
@@ -105,24 +105,23 @@ export function AppsPage() {
   })
 
   return (
-    <DataTable instance={instance}>
-      <DataTableToolbar className="flex-wrap gap-2">
-        <Heading level="h2">{m.apps()}</Heading>
-      </DataTableToolbar>
-      {query.error ? (
-        <Alert variant="error" className="m-6">
-          {serverErrorMessage(query.error)}
-        </Alert>
-      ) : (
-        <DataTableTable
-          emptyState={{
-            empty: {
-              heading: m.no_apps_installed(),
-              description: m.apps_you_install_for_this_store_appear_here(),
-            },
-          }}
-        />
-      )}
-    </DataTable>
+    <SettingsSection title={m.installed_apps()}>
+      <Container>
+        <DataTable instance={instance}>
+          {query.error ? (
+            <Alert variant="error">{serverErrorMessage(query.error)}</Alert>
+          ) : (
+            <DataTableTable
+              emptyState={{
+                empty: {
+                  heading: m.no_apps_installed(),
+                  description: m.apps_you_install_for_this_store_appear_here(),
+                },
+              }}
+            />
+          )}
+        </DataTable>
+      </Container>
+    </SettingsSection>
   )
 }

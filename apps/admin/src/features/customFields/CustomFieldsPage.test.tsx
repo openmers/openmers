@@ -21,7 +21,7 @@ const field = (id: string, name: string, extra: Record<string, unknown> = {}) =>
   ...extra,
 })
 
-function open(permissions = ["settings:read", "settings:write"]) {
+function open(permissions = ["settings:read", "settings:write"], path = "/product") {
   const api = mockApi({
     "admin.me": me(permissions),
     "admin.fieldDefinitions.list": () => ({
@@ -36,16 +36,17 @@ function open(permissions = ["settings:read", "settings:write"]) {
     "admin.fieldDefinitions.order": () => ({ items: [] }),
     "admin.fieldDefinitions.delete": () => ({ ok: true }),
   })
-  renderApp("/settings/custom-fields?embedded=1")
+  renderApp(`/settings/custom-fields${path}?embedded=1`)
   return api
 }
 
 describe("Custom fields settings", () => {
-  it("shows the fields of one kind of record at a time", async () => {
-    open()
-    expect(await screen.findByText("Material")).toBeInTheDocument()
-    expect(screen.queryByText("Size chart")).not.toBeInTheDocument()
-    await userEvent.click(screen.getByRole("tab", { name: "Variants" }))
+  it("counts the fields of each kind of record and opens one kind", async () => {
+    open(undefined, "")
+    const products = await screen.findByRole("link", { name: "Products" })
+    expect(products.closest("li")).toHaveTextContent("Products2")
+    expect(screen.queryByText("Material")).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole("link", { name: "Variants" }))
     expect(await screen.findByText("Size chart")).toBeInTheDocument()
     expect(screen.getByText("Hidden")).toBeInTheDocument()
   })

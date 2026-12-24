@@ -180,7 +180,7 @@ describe("Tax settings", () => {
       "admin.tax.external.get": () => ({ enabled: false, configured: false }),
     })
     renderApp("/settings/tax?embedded=1")
-    await screen.findByRole("heading", { name: "Apply country preset" })
+    await screen.findByRole("heading", { name: "Tax rates" })
     expect(screen.queryByText("External tax")).toBeNull()
   })
 
@@ -197,7 +197,6 @@ describe("Tax settings", () => {
 
     const toggle = await screen.findByRole("switch", { name: "Use external tax service" })
     await user.click(toggle)
-    await user.click(screen.getByRole("button", { name: "Save" }))
     await waitFor(() => expect(toggle).toBeDisabled())
   })
 
@@ -216,7 +215,6 @@ describe("Tax settings", () => {
     renderApp("/settings/tax?embedded=1")
 
     await user.click(await screen.findByRole("switch", { name: "Use external tax service" }))
-    await user.click(screen.getByRole("button", { name: "Save" }))
     await waitFor(() =>
       expect(api.callsTo("admin.tax.external.update")[0]?.input).toEqual({ enabled: true }),
     )

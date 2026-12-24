@@ -47,11 +47,9 @@ export function FieldDefinitionsSection({ entity }: { entity: FieldEntity }) {
   return (
     <>
       {query.error ? (
-        <Alert variant="error" className="mx-6">
-          {toApiError(query.error).message}
-        </Alert>
+        <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : !query.data ? (
-        <Skeleton className="mx-6 h-24" />
+        <Skeleton className="h-24" />
       ) : fields.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
           {m.no_custom_fields_here_yet()}
@@ -117,7 +115,7 @@ export function FieldDefinitionsSection({ entity }: { entity: FieldEntity }) {
         <Button
           size="small"
           variant="secondary"
-          className="mx-6 self-start"
+          className="self-start"
           onClick={() => setEditing("new")}
         >
           {m.new_field()}

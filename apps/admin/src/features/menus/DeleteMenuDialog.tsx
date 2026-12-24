@@ -12,23 +12,25 @@ import {
   toast,
 } from "@openmers/ui"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { m } from "../../paraglide/messages.js"
 import type { MenuListItem } from "./menuTypes"
 
-/** Row action: confirms and deletes a menu and all of its items. */
-export function DeleteMenuDialog({ menu }: { menu: MenuListItem }) {
+/** Confirms and deletes a menu and all of its items, then returns to the list. */
+export function DeleteMenuDialog({ menu }: { menu: Pick<MenuListItem, "handle" | "title"> }) {
   const [open, setOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const queryClient = useQueryClient()
+  const navigate = useNavigate()
   const remove = useMutation({
     mutationFn: () => rpc.admin.menus.delete({ handle: menu.handle }),
     onSuccess: () => {
       toast.success(m.menu_deleted())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.menus.key() })
-      setOpen(false)
+      void navigate({ to: "/settings/menus" })
     },
     onError: (failure) => setError(toApiError(failure).message),
   })
@@ -40,8 +42,7 @@ export function DeleteMenuDialog({ menu }: { menu: MenuListItem }) {
         size="small"
         variant="danger"
         aria-label={m.delete_7({ handle: menu.handle })}
-        onClick={(event) => {
-          event.stopPropagation()
+        onClick={() => {
           setError(null)
           setOpen(true)
         }}

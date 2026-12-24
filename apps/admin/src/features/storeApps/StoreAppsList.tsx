@@ -4,13 +4,13 @@ import {
   Button,
   buttonVariants,
   Container,
-  Heading,
   StatusBadge,
   Text,
   toast,
 } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
+import { SettingsSection } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { formatDate } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
@@ -27,22 +27,21 @@ export function StoreAppsList() {
   if (query.error) return <Alert variant="error">{serverErrorMessage(query.error)}</Alert>
   if (!query.data || query.data.items.length === 0) return null
   return (
-    <Container className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <Heading level="h2">{m.this_shops_own_apps()}</Heading>
-        <Text size="small" className="text-muted-foreground">
-          {m.written_for_this_shop_with_the_agent_a()}
-        </Text>
-      </div>
+    <SettingsSection
+      title={m.this_shops_own_apps()}
+      hint={m.written_for_this_shop_with_the_agent_a()}
+    >
       {query.data.available ? null : (
         <Alert variant="warning">{m.this_server_is_not_set_up_to_run()}</Alert>
       )}
-      <ul className="flex flex-col divide-y">
-        {query.data.items.map((app) => (
-          <AppRow key={app.key} app={app} />
-        ))}
-      </ul>
-    </Container>
+      <Container className="py-1">
+        <ul className="flex flex-col divide-y">
+          {query.data.items.map((app) => (
+            <AppRow key={app.key} app={app} />
+          ))}
+        </ul>
+      </Container>
+    </SettingsSection>
   )
 }
 

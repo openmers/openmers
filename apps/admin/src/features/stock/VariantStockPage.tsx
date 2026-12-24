@@ -1,7 +1,7 @@
 import {
   Alert,
+  buttonVariants,
   Container,
-  Heading,
   Skeleton,
   Table,
   TableBody,
@@ -13,6 +13,7 @@ import {
 } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
+import { SettingsPage, SettingsSection } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
@@ -39,16 +40,15 @@ export function VariantStockPage({ variantPublicId }: { variantPublicId: string 
   const movable = query.data?.some((level) => level.onHand > level.reserved)
 
   return (
-    <div className="flex flex-col gap-3">
-      <Container className="flex flex-col gap-3">
-        <div className="flex flex-col gap-1">
-          <Link to="/stock" className="text-sm font-medium hover:underline">
-            {m.stock_2()}
-          </Link>
-          <Heading level="h2">
-            {found ? `${found.productName} · ${found.sku}` : m.stock_3({ variantPublicId })}
-          </Heading>
-        </div>
+    <SettingsPage
+      title={found ? `${found.productName} · ${found.sku}` : m.stock_3({ variantPublicId })}
+      action={
+        <Link to="/stock" className={buttonVariants({ size: "small", variant: "secondary" })}>
+          {m.stock_2()}
+        </Link>
+      }
+    >
+      <Container>
         {query.error ? (
           <Alert variant="error">{toApiError(query.error).message}</Alert>
         ) : !query.data ? (
@@ -87,34 +87,37 @@ export function VariantStockPage({ variantPublicId }: { variantPublicId: string 
             </TableBody>
           </Table>
         )}
-        {can("stock:write") && query.data && query.data.length > 0 ? (
-          <div className="flex flex-col gap-3">
-            <Heading level="h3">{m.adjust_stock()}</Heading>
+      </Container>
+      {can("stock:write") && query.data && query.data.length > 0 ? (
+        <SettingsSection title={m.adjust_stock()}>
+          <Container>
             <AdjustStockForm
               variantPublicId={variantPublicId}
               levels={query.data}
               nameOf={nameOf}
             />
-          </div>
-        ) : null}
-        {can("stock:write") && query.data && query.data.length > 0 ? (
-          <div className="flex flex-col gap-3">
-            <Heading level="h3">{m.held_stock_and_shelf()}</Heading>
+          </Container>
+        </SettingsSection>
+      ) : null}
+      {can("stock:write") && query.data && query.data.length > 0 ? (
+        <SettingsSection title={m.held_stock_and_shelf()}>
+          <Container>
             <HeldStockForm variantPublicId={variantPublicId} levels={query.data} nameOf={nameOf} />
-          </div>
-        ) : null}
-        {can("stock:write") && query.data && movable && locations.length > 1 ? (
-          <div className="flex flex-col gap-3">
-            <Heading level="h3">{m.move_stock()}</Heading>
+          </Container>
+        </SettingsSection>
+      ) : null}
+      {can("stock:write") && query.data && movable && locations.length > 1 ? (
+        <SettingsSection title={m.move_stock()}>
+          <Container>
             <TransferStockForm
               variantPublicId={variantPublicId}
               levels={query.data}
               locations={locations}
             />
-          </div>
-        ) : null}
-      </Container>
+          </Container>
+        </SettingsSection>
+      ) : null}
       <StockHistory variantPublicId={variantPublicId} levels={query.data ?? []} nameOf={nameOf} />
-    </div>
+    </SettingsPage>
   )
 }

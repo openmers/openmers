@@ -2,18 +2,17 @@ import {
   Alert,
   Button,
   Container,
-  Heading,
   Hint,
   Input,
   Label,
   Skeleton,
-  Switch,
   Text,
   Textarea,
   toast,
 } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
+import { SettingsPage, SettingsSection, SwitchRow } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
@@ -42,11 +41,10 @@ export function ReturnSettingsPage() {
   if (!query.data) return <Skeleton className="h-48 w-full" />
 
   return (
-    <Container className="flex flex-col gap-4">
-      <Heading level="h2">{m.return_settings()}</Heading>
+    <SettingsPage title={m.return_settings()}>
       {/* Keyed by the server copy: an update reload restarts the form from saved values. */}
       <ReturnSettingsForm key={JSON.stringify(query.data)} settings={query.data} />
-    </Container>
+    </SettingsPage>
   )
 }
 
@@ -90,71 +88,68 @@ function ReturnSettingsForm({ settings }: { settings: ReturnSettings }) {
   }
 
   return (
-    <form className="flex max-w-lg flex-col gap-3" onSubmit={submit} noValidate>
-      <fieldset className="flex flex-col gap-3" disabled={!canSave}>
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="return-window">{m.return_window_days()}</Label>
-          <Input
-            id="return-window"
-            inputMode="numeric"
-            value={days}
-            aria-invalid={invalid ? true : undefined}
-            aria-describedby={invalid ? "return-window-error" : undefined}
-            onChange={(event) => setDays(event.target.value)}
-          />
-          {invalid ? (
-            <Hint id="return-window-error" variant="error">
-              {m.enter_a_whole_number_from_1_to_365()}
-            </Hint>
-          ) : null}
-        </div>
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="return-description">{m.description()}</Label>
-          <Textarea
-            id="return-description"
-            maxLength={4000}
-            value={description}
-            aria-invalid={descriptionTooLong ? true : undefined}
-            aria-describedby={descriptionTooLong ? "return-description-error" : undefined}
-            onChange={(event) => setDescription(event.target.value)}
-          />
-          {descriptionTooLong ? (
-            <Hint id="return-description-error" variant="error" role="alert">
-              {m.description_must_be_at_most_4000_characters()}
-            </Hint>
-          ) : (
-            <Text size="small" className="text-muted-foreground">
-              {m.shown_to_customers_on_the_return_form()}
-            </Text>
-          )}
-        </div>
-        <div className="flex items-center gap-2">
-          <Switch
-            aria-label={m.allow_customer_requests()}
-            checked={customerCanRequest}
-            onCheckedChange={setCustomerCanRequest}
-          />
-          <Text size="small">{m.allow_customer_requests()}</Text>
-        </div>
-        <div className="flex items-center gap-2">
-          <Switch
-            aria-label={m.auto_approve_returns()}
-            checked={autoApprove}
-            onCheckedChange={setAutoApprove}
-          />
-          <Text size="small">{m.auto_approve_returns()}</Text>
-        </div>
-        <div className="flex items-center gap-2">
-          <Switch
-            aria-label={m.auto_complete_delivered_orders()}
-            checked={autoCompleteDelivered}
-            onCheckedChange={setAutoCompleteDelivered}
-          />
-          <Text size="small">{m.auto_complete_delivered_orders()}</Text>
-        </div>
-        <Text size="small" className="text-muted-foreground">
-          {m.completes_delivered_orders_once_the_return_window_closes()}
-        </Text>
+    <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
+      <fieldset className="flex flex-col gap-8" disabled={!canSave}>
+        <SettingsSection title={m.return_window()}>
+          <Container className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="return-window">{m.return_window_days()}</Label>
+              <Input
+                id="return-window"
+                inputMode="numeric"
+                value={days}
+                aria-invalid={invalid ? true : undefined}
+                aria-describedby={invalid ? "return-window-error" : undefined}
+                onChange={(event) => setDays(event.target.value)}
+              />
+              {invalid ? (
+                <Hint id="return-window-error" variant="error">
+                  {m.enter_a_whole_number_from_1_to_365()}
+                </Hint>
+              ) : null}
+            </div>
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="return-description">{m.description()}</Label>
+              <Textarea
+                id="return-description"
+                maxLength={4000}
+                value={description}
+                aria-invalid={descriptionTooLong ? true : undefined}
+                aria-describedby={descriptionTooLong ? "return-description-error" : undefined}
+                onChange={(event) => setDescription(event.target.value)}
+              />
+              {descriptionTooLong ? (
+                <Hint id="return-description-error" variant="error" role="alert">
+                  {m.description_must_be_at_most_4000_characters()}
+                </Hint>
+              ) : (
+                <Text size="small" className="text-muted-foreground">
+                  {m.shown_to_customers_on_the_return_form()}
+                </Text>
+              )}
+            </div>
+          </Container>
+        </SettingsSection>
+        <SettingsSection title={m.return_requests()}>
+          <Container className="flex flex-col gap-4">
+            <SwitchRow
+              label={m.allow_customer_requests()}
+              checked={customerCanRequest}
+              onChange={setCustomerCanRequest}
+            />
+            <SwitchRow
+              label={m.auto_approve_returns()}
+              checked={autoApprove}
+              onChange={setAutoApprove}
+            />
+            <SwitchRow
+              label={m.auto_complete_delivered_orders()}
+              hint={m.completes_delivered_orders_once_the_return_window_closes()}
+              checked={autoCompleteDelivered}
+              onChange={setAutoCompleteDelivered}
+            />
+          </Container>
+        </SettingsSection>
         <ReturnRulesFields values={rules} onChange={setRules} />
       </fieldset>
       {canSave ? (

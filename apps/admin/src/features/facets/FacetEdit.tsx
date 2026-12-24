@@ -1,14 +1,14 @@
-import { Alert, Container, Heading, Skeleton, toast } from "@openmers/ui"
+import { Alert, Container, Skeleton, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
+import { SettingsPage } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { filledTranslations, useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
 import { sameChannels } from "../channels/channelIds"
-import { PageContainer } from "../shell/PageContainer"
 import { usePageTitle } from "../shell/usePageTitle"
 import { FacetDelete } from "./FacetDelete"
 import { FacetForm } from "./FacetForm"
@@ -92,11 +92,7 @@ function EditForm({ facet }: { facet: FacetDetail }) {
   }
 
   return (
-    <PageContainer>
-      <Container className="flex flex-wrap items-center justify-between gap-3">
-        <Heading level="h1">{base.code}</Heading>
-        {canSave ? <FacetDelete code={base.code} /> : null}
-      </Container>
+    <SettingsPage title={base.code} action={canSave ? <FacetDelete code={base.code} /> : null}>
       <FacetForm
         mode="edit"
         values={values}
@@ -117,6 +113,6 @@ function EditForm({ facet }: { facet: FacetDetail }) {
           canWrite={canSave}
         />
       </Container>
-    </PageContainer>
+    </SettingsPage>
   )
 }

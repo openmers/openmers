@@ -1,18 +1,18 @@
 import {
   Alert,
+  Container,
   createDataTableColumnHelper,
   DataTable,
   DataTablePagination,
   DataTableTable,
   DataTableToolbar,
-  Heading,
   Input,
-  Text,
   useDataTable,
 } from "@openmers/ui"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { useState } from "react"
+import { SettingsPage } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
@@ -131,49 +131,47 @@ export function AuditPage() {
   })
 
   return (
-    <DataTable instance={instance}>
-      <DataTableToolbar className="gap-2">
-        <Heading level="h2">{m.audit_log()}</Heading>
-        <Input
-          type="search"
-          size="small"
-          value={action}
-          placeholder={m.filter_by_action()}
-          aria-label={m.filter_by_action()}
-          className="ms-auto w-56"
-          onChange={(event) => {
-            setAction(event.currentTarget.value)
-            pages.reset()
-          }}
-        />
-        <Input
-          type="search"
-          size="small"
-          value={entityType}
-          placeholder={m.filter_by_entity_type()}
-          aria-label={m.filter_by_entity_type()}
-          className="w-56"
-          onChange={(event) => {
-            setEntityType(event.currentTarget.value)
-            pages.reset()
-          }}
-        />
-      </DataTableToolbar>
-      {query.error ? (
-        <Alert variant="error" className="m-6">
-          {toApiError(query.error).message}
-        </Alert>
-      ) : (
-        <DataTableTable
-          emptyState={{
-            empty: { heading: m.no_audit_rows(), description: m.admin_actions_appear_here() },
-          }}
-        />
-      )}
-      <DataTablePagination />
-      <Text size="xsmall" className="px-4 pb-3 text-muted-foreground">
-        {m.before_after_payloads_are_not_shown_they_may()}
-      </Text>
-    </DataTable>
+    <SettingsPage title={m.audit_log()} hint={m.before_after_payloads_are_not_shown_they_may()}>
+      <Container>
+        <DataTable instance={instance}>
+          <DataTableToolbar className="gap-2">
+            <Input
+              type="search"
+              size="small"
+              value={action}
+              placeholder={m.filter_by_action()}
+              aria-label={m.filter_by_action()}
+              className="ms-auto w-56"
+              onChange={(event) => {
+                setAction(event.currentTarget.value)
+                pages.reset()
+              }}
+            />
+            <Input
+              type="search"
+              size="small"
+              value={entityType}
+              placeholder={m.filter_by_entity_type()}
+              aria-label={m.filter_by_entity_type()}
+              className="w-56"
+              onChange={(event) => {
+                setEntityType(event.currentTarget.value)
+                pages.reset()
+              }}
+            />
+          </DataTableToolbar>
+          {query.error ? (
+            <Alert variant="error">{toApiError(query.error).message}</Alert>
+          ) : (
+            <DataTableTable
+              emptyState={{
+                empty: { heading: m.no_audit_rows(), description: m.admin_actions_appear_here() },
+              }}
+            />
+          )}
+          <DataTablePagination />
+        </DataTable>
+      </Container>
+    </SettingsPage>
   )
 }

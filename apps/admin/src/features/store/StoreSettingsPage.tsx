@@ -1,9 +1,10 @@
 import { useStore } from "@nanostores/react"
-import { Alert, Heading, Skeleton, StatusBadge } from "@openmers/ui"
+import { Alert, Skeleton, StatusBadge } from "@openmers/ui"
 import { Building2, FileText, Image, Lock, MapPin, Settings, Store } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import type { ReactNode } from "react"
 import { LinkRow, LinkRows } from "../../components/LinkRows"
+import { SettingsPage, SettingsSection } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { $channel } from "../../lib/channel"
@@ -11,7 +12,6 @@ import { languageName, useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
 import { NotFound } from "../shell/NotFound"
-import { PageContainer } from "../shell/PageContainer"
 import { StoreDetailsForm } from "./StoreDetailsForm"
 import { StoreLock } from "./StoreLock"
 import { isStoreSection, STORE_SECTIONS, type StoreSection } from "./storeSections"
@@ -49,8 +49,7 @@ export function StoreSettingsPage({ section }: { section?: string }) {
       ) : section ? (
         <StoreDetailsForm key={section} section={section} settings={settings} />
       ) : null}
-      <PageContainer inert={section !== undefined} className="gap-8">
-        <Heading level="h1">{name ?? m.store_details()}</Heading>
+      <SettingsPage inert={section !== undefined} title={name ?? m.store_details()}>
         <Section title={m.contact_details()}>
           <LinkRow
             link={linkTo("contact")}
@@ -115,16 +114,15 @@ export function StoreSettingsPage({ section }: { section?: string }) {
             }
           />
         </Section>
-      </PageContainer>
+      </SettingsPage>
     </>
   )
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-3">
-      <Heading level="h2">{title}</Heading>
+    <SettingsSection title={title}>
       <LinkRows label={title}>{children}</LinkRows>
-    </section>
+    </SettingsSection>
   )
 }

@@ -1,6 +1,7 @@
 import type { Pixel } from "@openmers/contract"
-import { Button, Hint, Input, Label, Switch, Textarea } from "@openmers/ui"
+import { Hint, Input, Label, Textarea } from "@openmers/ui"
 import { ChoiceField } from "../../components/ChoiceField"
+import { SwitchRow } from "../../components/SettingsPage"
 import { m } from "../../paraglide/messages.js"
 
 const PURPOSES = [
@@ -22,37 +23,27 @@ const EXAMPLE = `analytics.subscribe("checkout_completed", (event) => {
 export function PixelFields({
   pixel,
   onChange,
-  onRemove,
 }: {
   pixel: Pixel
   onChange: (pixel: Pixel) => void
-  onRemove: () => void
 }) {
   const id = `pixel-${pixel.id}`
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-border p-4">
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="flex min-w-48 flex-1 flex-col gap-1">
-          <Label htmlFor={`${id}-name`}>{m.name()}</Label>
-          <Input
-            id={`${id}-name`}
-            required
-            maxLength={60}
-            value={pixel.name}
-            onChange={(event) => onChange({ ...pixel, name: event.target.value })}
-          />
-        </div>
-        <div className="flex items-center gap-2 py-2">
-          <Switch
-            id={`${id}-enabled`}
-            checked={pixel.enabled}
-            onCheckedChange={(enabled) => onChange({ ...pixel, enabled })}
-          />
-          <Label htmlFor={`${id}-enabled`}>{m.on()}</Label>
-        </div>
-        <Button type="button" size="small" variant="secondary" onClick={onRemove}>
-          {m.remove_2()}
-        </Button>
+    <>
+      <SwitchRow
+        label={m.on()}
+        checked={pixel.enabled}
+        onChange={(enabled) => onChange({ ...pixel, enabled })}
+      />
+      <div className="flex flex-col gap-1">
+        <Label htmlFor={`${id}-name`}>{m.name()}</Label>
+        <Input
+          id={`${id}-name`}
+          required
+          maxLength={60}
+          value={pixel.name}
+          onChange={(event) => onChange({ ...pixel, name: event.target.value })}
+        />
       </div>
       {pixel.kind === "custom" ? (
         <div className="flex flex-col gap-1">
@@ -90,6 +81,6 @@ export function PixelFields({
         disabled={false}
         onChange={(purpose) => onChange({ ...pixel, purpose: purpose as Pixel["purpose"] })}
       />
-    </div>
+    </>
   )
 }

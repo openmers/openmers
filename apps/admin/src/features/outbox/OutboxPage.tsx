@@ -15,16 +15,15 @@ import {
   FocusModalFooter,
   FocusModalHeader,
   FocusModalTitle,
-  Heading,
   Tabs,
   TabsList,
   TabsTrigger,
-  Text,
   toast,
   useDataTable,
 } from "@openmers/ui"
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
+import { EmptyCard, SettingsPage } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
@@ -168,51 +167,49 @@ export function OutboxPage() {
 
   if (!canRead) {
     return (
-      <Container className="flex flex-col gap-2">
-        <Heading level="h2">{m.outbox()}</Heading>
-        <Text size="small" className="text-muted-foreground">
-          {m.requires_access_to_all_channels()}
-        </Text>
-      </Container>
+      <SettingsPage title={m.outbox()}>
+        <EmptyCard>{m.requires_access_to_all_channels()}</EmptyCard>
+      </SettingsPage>
     )
   }
 
   return (
-    <DataTable instance={instance}>
-      <DataTableToolbar className="gap-2">
-        <Heading level="h2">{m.outbox()}</Heading>
-        <Tabs
-          value={status}
-          onValueChange={(value) => {
-            setStatus(value as OutboxStatus)
-            pages.reset()
-          }}
-          className="ms-auto"
-        >
-          <TabsList>
-            {STATUSES.map((option) => (
-              <TabsTrigger key={option.value} value={option.value}>
-                {option.label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
-      </DataTableToolbar>
-      {query.error ? (
-        <Alert variant="error" className="m-6">
-          {toApiError(query.error).message}
-        </Alert>
-      ) : (
-        <DataTableTable
-          emptyState={{
-            empty: {
-              heading: m.no_jobs({ status: lower(statusLabel(status)) }),
-              description: m.outbox_jobs_appear_here(),
-            },
-          }}
-        />
-      )}
-      <DataTablePagination />
-    </DataTable>
+    <SettingsPage title={m.outbox()}>
+      <Container>
+        <DataTable instance={instance}>
+          <DataTableToolbar className="gap-2">
+            <Tabs
+              value={status}
+              onValueChange={(value) => {
+                setStatus(value as OutboxStatus)
+                pages.reset()
+              }}
+              className="ms-auto"
+            >
+              <TabsList>
+                {STATUSES.map((option) => (
+                  <TabsTrigger key={option.value} value={option.value}>
+                    {option.label}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
+          </DataTableToolbar>
+          {query.error ? (
+            <Alert variant="error">{toApiError(query.error).message}</Alert>
+          ) : (
+            <DataTableTable
+              emptyState={{
+                empty: {
+                  heading: m.no_jobs({ status: lower(statusLabel(status)) }),
+                  description: m.outbox_jobs_appear_here(),
+                },
+              }}
+            />
+          )}
+          <DataTablePagination />
+        </DataTable>
+      </Container>
+    </SettingsPage>
   )
 }

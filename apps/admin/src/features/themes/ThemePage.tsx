@@ -1,9 +1,9 @@
-import { Alert, Container, Heading, Skeleton, Text } from "@openmers/ui"
+import { Alert, Skeleton } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
+import { SettingsPage } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
-import { PageContainer } from "../shell/PageContainer"
 import { ThemeBuilds } from "./ThemeBuilds"
 import { ThemeSettingsEditor } from "./ThemeSettingsEditor"
 import { serverErrorMessage } from "./themeForm"
@@ -21,18 +21,17 @@ export function ThemePage() {
 
   const state = query.data
   return (
-    <PageContainer>
-      <Container className="flex flex-col gap-1">
-        <Heading level="h1">{m.theme()}</Heading>
-        <Text size="small" className="text-muted-foreground">
-          {state.theme
-            ? m.active_channel({ name: state.theme.name, source: state.theme.source })
-            : m.no_theme_is_linked_to_this_channel()}
-        </Text>
-      </Container>
+    <SettingsPage
+      title={m.theme()}
+      hint={
+        state.theme
+          ? m.active_channel({ name: state.theme.name, source: state.theme.source })
+          : m.no_theme_is_linked_to_this_channel()
+      }
+    >
       <ThemeBuilds state={state} canWrite={canWrite} />
       {/* Keyed by version: a save, publish or conflict reload starts from the server copy. */}
       <ThemeSettingsEditor key={state.settings.version} state={state} canWrite={canWrite} />
-    </PageContainer>
+    </SettingsPage>
   )
 }

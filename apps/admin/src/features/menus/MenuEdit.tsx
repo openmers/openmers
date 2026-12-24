@@ -1,23 +1,13 @@
-import {
-  Alert,
-  Button,
-  Container,
-  Heading,
-  Hint,
-  Input,
-  Label,
-  Skeleton,
-  toast,
-} from "@openmers/ui"
+import { Alert, Button, Container, Hint, Input, Label, Skeleton, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Link } from "@tanstack/react-router"
 import { useState } from "react"
+import { SettingsPage } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { isStaleWrite, toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
-import { PageContainer } from "../shell/PageContainer"
 import { usePageTitle } from "../shell/usePageTitle"
+import { DeleteMenuDialog } from "./DeleteMenuDialog"
 import { DuplicateMenuButton } from "./DuplicateMenuButton"
 import { MenuItemsEditor } from "./MenuItemsEditor"
 import {
@@ -48,7 +38,7 @@ function MenuEditor({ menu }: { menu: MenuDetail }) {
   const [version, setVersion] = useState(menu.version)
   const [errors, setErrors] = useState<MenuErrors>({ items: {} })
   const [conflict, setConflict] = useState<string | null>(null)
-  usePageTitle(menu.handle)
+  usePageTitle(menu.title || menu.handle)
 
   const save = useMutation({
     mutationFn: async () => {
@@ -78,17 +68,18 @@ function MenuEditor({ menu }: { menu: MenuDetail }) {
   })
 
   return (
-    <PageContainer>
-      <Container className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <Link to="/settings/menus" className="text-sm text-muted-foreground hover:underline">
-            {m.back_to_menus()}
-          </Link>
-          <Heading level="h1">{menu.handle}</Heading>
-        </div>
-        {canSave ? <DuplicateMenuButton handle={menu.handle} /> : null}
-      </Container>
-
+    <SettingsPage
+      title={menu.title || menu.handle}
+      hint={menu.title ? menu.handle : null}
+      action={
+        canSave ? (
+          <>
+            <DuplicateMenuButton handle={menu.handle} />
+            <DeleteMenuDialog menu={menu} />
+          </>
+        ) : null
+      }
+    >
       <Container>
         <form
           className="flex flex-col gap-4"
@@ -139,6 +130,6 @@ function MenuEditor({ menu }: { menu: MenuDetail }) {
           ) : null}
         </form>
       </Container>
-    </PageContainer>
+    </SettingsPage>
   )
 }

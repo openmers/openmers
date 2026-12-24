@@ -3,8 +3,8 @@ import { useQuery } from "@tanstack/react-query"
 import { rpc } from "../../lib/api"
 import { countNodes } from "./menuTree"
 
-/** The list response has no item count, so the cell reads the detail tree. */
-export function MenuItemsCountCell({ handle }: { handle: string }) {
+/** The list response has no item count, so this reads the detail tree. */
+export function MenuItemsCount({ handle }: { handle: string }) {
   const query = useQuery(rpc.admin.menus.get.queryOptions({ input: { handle } }))
   if (query.isPending) return <Skeleton className="h-5 w-8" />
   if (query.error || !query.data) {

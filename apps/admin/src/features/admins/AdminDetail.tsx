@@ -1,11 +1,11 @@
-import { Alert, Container, Heading, Hint, Skeleton, Text } from "@openmers/ui"
+import { Alert, Container, Skeleton } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
+import { SettingsPage, SettingsSection } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { meQuery } from "../../lib/session"
 import { m } from "../../paraglide/messages.js"
-import { PageColumns } from "../shell/PageColumns"
 import { usePageTitle } from "../shell/usePageTitle"
 import { AdminAssignments } from "./AdminAssignments"
 import { AdminStatus } from "./AdminStatus"
@@ -35,31 +35,17 @@ function DetailView({ admin }: { admin: Detail }) {
   })
 
   return (
-    <PageColumns
-      main={
-        <>
-          <Container className="flex flex-wrap items-start justify-between gap-3">
-            <div className="flex flex-col gap-1">
-              <Heading level="h1">{admin.name}</Heading>
-              <Text size="small" className="text-muted-foreground">
-                {admin.email}
-              </Text>
-            </div>
-            <AdminStatus admin={admin} canWrite={canWrite} self={self} />
-          </Container>
-
-          <AdminTwoStep admin={admin} canReset={canWrite && !self} />
-
-          {self && canWrite ? (
-            <Container>
-              <Hint>{m.you_cannot_change_your_own_roles_or_status()}</Hint>
-            </Container>
-          ) : null}
-        </>
-      }
-      aside={
+    <SettingsPage
+      title={admin.name}
+      hint={admin.email}
+      action={<AdminStatus admin={admin} canWrite={canWrite} self={self} />}
+    >
+      <AdminTwoStep admin={admin} canReset={canWrite && !self} />
+      <SettingsSection
+        title={m.assignments()}
+        hint={self && canWrite ? m.you_cannot_change_your_own_roles_or_status() : null}
+      >
         <Container className="flex flex-col gap-3">
-          <Heading level="h3">{m.assignments()}</Heading>
           <AdminAssignments
             admin={admin}
             roles={roles.data}
@@ -68,7 +54,7 @@ function DetailView({ admin }: { admin: Detail }) {
             self={self}
           />
         </Container>
-      }
-    />
+      </SettingsSection>
+    </SettingsPage>
   )
 }

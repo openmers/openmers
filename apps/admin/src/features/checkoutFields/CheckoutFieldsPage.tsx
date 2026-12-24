@@ -2,7 +2,6 @@ import {
   Alert,
   Button,
   Container,
-  Heading,
   Label,
   Select,
   SelectContent,
@@ -14,6 +13,7 @@ import {
 } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
+import { SettingsPage, SettingsSection } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
@@ -45,10 +45,15 @@ const MODES: { value: Mode; label: string }[] = [
 /** Settings → Checkout: address fields, tips, order numbers and the quantity limit of a channel. */
 export function CheckoutFieldsPage() {
   return (
-    <div className="flex flex-col gap-3">
-      <AddressFields />
+    <SettingsPage title={m.checkout()}>
+      <SettingsSection
+        title={m.checkout_fields()}
+        hint={m.choose_which_optional_address_fields_shoppers_see_at()}
+      >
+        <AddressFields />
+      </SettingsSection>
       <CheckoutOptions />
-    </div>
+    </SettingsPage>
   )
 }
 
@@ -58,12 +63,7 @@ function AddressFields() {
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
   if (!query.data) return <Skeleton className="h-48 w-full" />
 
-  return (
-    <Container className="flex flex-col gap-4">
-      <Heading level="h2">{m.checkout_fields()}</Heading>
-      <CheckoutFieldsForm key={JSON.stringify(query.data)} saved={query.data} />
-    </Container>
-  )
+  return <CheckoutFieldsForm key={JSON.stringify(query.data)} saved={query.data} />
 }
 
 function CheckoutFieldsForm({ saved }: { saved: CheckoutFields }) {
@@ -83,13 +83,13 @@ function CheckoutFieldsForm({ saved }: { saved: CheckoutFields }) {
   })
 
   return (
-    <div className="flex max-w-lg flex-col gap-3">
-      <p className="text-sm text-muted-foreground">
-        {m.choose_which_optional_address_fields_shoppers_see_at()}
-      </p>
-      <fieldset className="flex flex-col gap-3" disabled={!canWrite || save.isPending}>
+    <Container className="flex flex-col gap-3 pt-1">
+      <fieldset
+        className="flex flex-col divide-y divide-border"
+        disabled={!canWrite || save.isPending}
+      >
         {FIELDS.map(({ key, label }) => (
-          <div key={key} className="flex items-center justify-between gap-4">
+          <div key={key} className="flex items-center justify-between gap-4 py-3">
             <Label htmlFor={`checkout-field-${key}`}>{label}</Label>
             <Select
               value={fields[key]}
@@ -123,6 +123,6 @@ function CheckoutFieldsForm({ saved }: { saved: CheckoutFields }) {
           </Button>
         </div>
       ) : null}
-    </div>
+    </Container>
   )
 }
