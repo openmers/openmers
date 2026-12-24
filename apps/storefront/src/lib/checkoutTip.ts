@@ -14,6 +14,7 @@ export type CheckoutTipModel = {
 export function toTipModel(
   cart: CartData,
   percents: number[] | null | undefined,
+  lang: string,
 ): CheckoutTipModel | null {
   if (!percents) return null
   const { tip } = cart.totals
@@ -26,7 +27,7 @@ export function toTipModel(
       { value: "none", label: "No tip", selected: tip === 0 },
       ...percents.map((percent) => ({
         value: String(percent),
-        label: `${percent}%`,
+        label: new Intl.NumberFormat(lang, { style: "percent" }).format(percent / 100),
         selected: cart.tipPercent === percent,
       })),
       { value: "amount", label: "Another amount", selected: own },

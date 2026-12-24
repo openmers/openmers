@@ -221,7 +221,7 @@ async function handleCheckout(
           : null,
       refusedField: formError?.refusal?.field ?? null,
       marketingEmail,
-      tip: toTipModel(data.cart, info.tipPercents),
+      tip: toTipModel(data.cart, info.tipPercents, route.lang),
     },
   }
 }

@@ -4,6 +4,8 @@ export type Crumb = { label: string; to?: string }
 
 const ROUTE_LABELS: Record<string, string> = {
   "/customers/groups": "Customer groups",
+  "/stock/count": "Count stock",
+  "/stock/orders/new": "New",
 }
 
 type Entry = { item: NavItem; parent?: NavItem }

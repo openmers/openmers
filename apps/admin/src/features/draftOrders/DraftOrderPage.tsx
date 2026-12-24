@@ -5,6 +5,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatMoney } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
+import { usePageTitle } from "../shell/usePageTitle"
 import { DraftOrderActions } from "./DraftOrderActions"
 import { DraftOrderForm } from "./DraftOrderForm"
 import { type DraftOrder, type DraftOrderInput, statusLabels, valuesOf } from "./draftOrderForm"
@@ -14,6 +15,7 @@ export function DraftOrderPage({ id }: { id: string }) {
   const { can } = usePermissions()
   const queryClient = useQueryClient()
   const query = useQuery(rpc.admin.draftOrders.get.queryOptions({ input: { id } }))
+  usePageTitle(query.data?.number)
   const save = useMutation({
     mutationFn: (input: DraftOrderInput & { version: number }) =>
       rpc.admin.draftOrders.update({ id, ...input }),

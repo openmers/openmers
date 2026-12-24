@@ -5,6 +5,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
+import { usePageTitle } from "../shell/usePageTitle"
 import { ReceiveLines } from "./ReceiveLines"
 import { StockOrderActions } from "./StockOrderActions"
 import { StockOrderEdit } from "./StockOrderEdit"
@@ -14,6 +15,7 @@ import { statusLabel, words } from "./stockOrderForm"
 export function StockOrderPage({ id }: { id: string }) {
   const { can } = usePermissions()
   const query = useQuery(rpc.admin.stockOrders.get.queryOptions({ input: { id } }))
+  usePageTitle(query.data?.number)
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
   const order = query.data
   if (!order) return <Skeleton className="h-40 w-full" />

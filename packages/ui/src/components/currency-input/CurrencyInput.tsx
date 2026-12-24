@@ -69,21 +69,23 @@ export function CurrencyInput({
         ref={innerRef}
         {...rest}
       />
-      <span
-        className={cn(
-          "flex w-fit min-w-[32px] items-center justify-center border-l px-2 text-right",
-          padding,
-        )}
-        role="presentation"
-      >
-        <Text
-          size="small"
-          leading="compact"
-          className={cn("text-fg-muted pointer-events-none select-none", textClass)}
+      {symbol === code ? null : (
+        <span
+          className={cn(
+            "flex w-fit min-w-[32px] items-center justify-center border-l px-2 text-right",
+            padding,
+          )}
+          role="presentation"
         >
-          {symbol}
-        </Text>
-      </span>
+          <Text
+            size="small"
+            leading="compact"
+            className={cn("text-fg-muted pointer-events-none select-none", textClass)}
+          >
+            {symbol}
+          </Text>
+        </span>
+      )}
     </div>
   )
 }

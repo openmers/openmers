@@ -79,7 +79,8 @@ export function orderChildStatements(
           orderId,
           variantId: l.variantId,
           name,
-          sku: variant(l.variantId, "sku"),
+          // the hidden variant behind a free item has a code nobody should read
+          sku: l.customName ? "" : variant(l.variantId, "sku"),
           unitPriceNet: roundLine(l.net / l.quantity),
           unitPriceGross: roundLine(l.gross / l.quantity),
           baseUnitPrice: l.baseUnitPrice,

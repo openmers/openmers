@@ -1,7 +1,8 @@
-import { Alert, Button, Heading, Input, Label, Textarea } from "@openmers/ui"
+import { Alert, Button, Heading, Input, Label, Skeleton, Textarea } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
+import { toApiError } from "../../lib/apiError"
 import { OrderAddressFields, readOrderAddress } from "../orders/OrderAddressFields"
 import { OrderCustomerPicker } from "../orders/OrderCustomerPicker"
 import { DraftLines } from "./DraftLines"
@@ -23,7 +24,8 @@ export function DraftOrderForm({
   onSave: (input: DraftOrderInput) => void
 }) {
   const [values, setValues] = useState(initial)
-  const options = useQuery(rpc.admin.orders.createOptions.queryOptions()).data
+  const query = useQuery(rpc.admin.orders.createOptions.queryOptions())
+  const options = query.data
   const currency = options?.currency ?? "USD"
   const input = toInput(values, currency)
   const change = (patch: Partial<Values>) => setValues((now) => ({ ...now, ...patch }))
@@ -36,6 +38,9 @@ export function DraftOrderForm({
     onSave({ ...input, shippingAddress: typed.addressLine1 ? typed : null })
   }
 
+  if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
+  // amounts are read in the shop's currency, so nothing can be typed before it is known
+  if (!options) return <Skeleton className="h-64" />
   return (
     <form className="flex flex-col gap-5" onSubmit={submit} noValidate>
       {error ? <Alert variant="error">{error}</Alert> : null}
@@ -71,7 +76,7 @@ export function DraftOrderForm({
       <DraftTerms
         values={values}
         currency={currency}
-        methods={options?.shippingMethods ?? []}
+        methods={options.shippingMethods}
         onChange={change}
       />
       <Heading level="h3">Delivery address (optional)</Heading>

@@ -5,6 +5,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { usePageTitle } from "../shell/usePageTitle"
 import { DuplicatePriceListButton } from "./DuplicatePriceListButton"
 import { FollowPriceList } from "./FollowPriceList"
 import { PriceEntriesTable } from "./PriceEntriesTable"
@@ -26,6 +27,7 @@ export function PriceListDetailPage({ priceListId }: { priceListId: string }) {
     placeholderData: keepPreviousData,
   })
   const list = lists.data?.find((item) => item.publicId === priceListId)
+  usePageTitle(list?.name)
 
   function addVariant(pick: VariantSearchPick) {
     setVariants((current) =>

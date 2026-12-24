@@ -5,6 +5,7 @@ import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { meQuery } from "../../lib/session"
 import { PageColumns } from "../shell/PageColumns"
+import { usePageTitle } from "../shell/usePageTitle"
 import { AdminAssignments } from "./AdminAssignments"
 import { AdminStatus } from "./AdminStatus"
 import { AdminTwoStep } from "./AdminTwoStep"
@@ -12,6 +13,7 @@ import type { AdminDetail as Detail } from "./adminsForm"
 
 export function AdminDetail({ adminId }: { adminId: string }) {
   const query = useQuery(rpc.admin.admins.get.queryOptions({ input: { publicId: adminId } }))
+  usePageTitle(query.data?.name)
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
   if (!query.data) return <Skeleton className="h-48 w-full" />
   return <DetailView key={query.data.publicId} admin={query.data} />

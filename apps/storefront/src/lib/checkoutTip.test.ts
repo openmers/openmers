@@ -19,9 +19,10 @@ describe("checkout tip", () => {
 
   it("shows what is chosen, and nothing where the shop takes no tips", () => {
     const cart = { currency: "USD", tipPercent: null, totals: { tip: 250 } } as CartData
-    expect(toTipModel(cart, null)).toBeNull()
-    const model = toTipModel(cart, [10])
+    expect(toTipModel(cart, null, "en")).toBeNull()
+    const model = toTipModel(cart, [10], "tr")
     expect(model?.amountText).toBe("2.50")
+    expect(model?.options[1]?.label).toBe("%10")
     expect(model?.options.find((option) => option.selected)?.value).toBe("amount")
   })
 })
