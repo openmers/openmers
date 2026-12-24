@@ -191,7 +191,7 @@ export type LocationItem = {
   channelPriority: number | null
 }
 
-/** Warehouse list (a table with few rows); the channel link is joined via the PK. */
+/** Warehouse list (a table with few rows), the one orders leave from first; the channel link is joined via the PK. */
 export async function listLocations(ctx: Pick<StockCtx, "platform" | "channel">) {
   const rows: LocationItem[] = await ctx.platform.db
     .select({
@@ -217,6 +217,10 @@ export async function listLocations(ctx: Pick<StockCtx, "platform" | "channel">)
       ),
     )
     .where(isNull(stockLocations.deletedAt))
-    .orderBy(asc(stockLocations.name), asc(stockLocations.publicId))
+    .orderBy(
+      sql`${channelStockLocations.priority} IS NULL`,
+      asc(channelStockLocations.priority),
+      asc(stockLocations.id),
+    )
   return rows
 }

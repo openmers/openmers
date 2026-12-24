@@ -46,6 +46,9 @@ describe("admin draft orders", () => {
       ],
       totals: { subtotal: 2500, discount: 250, gross: 2250 },
     })
+    // what a free item hangs on is no product of the shop
+    const { items } = (await a.call("admin/products/list", {})).json
+    expect(items.map((item: { slug: string }) => item.slug)).not.toContain("custom-item")
     // the shop's price was taken over when the draft was saved
     h.run("UPDATE prices SET amount = 9999")
     expect((await get(id)).totals.gross).toBe(2250)

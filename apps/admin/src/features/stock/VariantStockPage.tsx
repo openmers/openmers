@@ -26,6 +26,10 @@ export function VariantStockPage({ variantPublicId }: { variantPublicId: string 
   const { can } = usePermissions()
   const query = useQuery(rpc.admin.stock.levels.get.queryOptions({ input: { variantPublicId } }))
 
+  const found = useQuery(
+    rpc.admin.stock.levels.list.queryOptions({ input: { q: variantPublicId, limit: 1 } }),
+  ).data?.items[0]
+
   const list = useQuery(rpc.admin.stock.locations.list.queryOptions({ input: {} })).data
   const locations = list ?? []
   // a level outside the list belongs to a location deleted before these units came back
@@ -40,7 +44,9 @@ export function VariantStockPage({ variantPublicId }: { variantPublicId: string 
           <Link to="/stock" className="txt-compact-small-plus hover:underline">
             ← Stock
           </Link>
-          <Heading level="h2">Stock · {variantPublicId}</Heading>
+          <Heading level="h2">
+            {found ? `${found.productName} · ${found.sku}` : `Stock · ${variantPublicId}`}
+          </Heading>
         </div>
         {query.error ? (
           <Alert variant="error">{toApiError(query.error).message}</Alert>

@@ -1,6 +1,6 @@
 import { productVariants, taxCategories } from "@openmers/db"
 import { asc, desc, eq, sql } from "drizzle-orm"
-import { createProduct } from "../catalog"
+import { createProduct, deleteProduct } from "../catalog"
 import { type DraftOrderCtx, DraftOrderError } from "./types"
 
 const SKU = { goods: "CUSTOM-ITEM", service: "CUSTOM-SERVICE" } as const
@@ -18,7 +18,7 @@ const find = async (ctx: DraftOrderCtx, sku: string) => {
 
 /**
  * Variant an item outside the catalog hangs on, so that orders, shipping and returns treat it like
- * any other line. It belongs to one hidden draft product, made the first time it is needed.
+ * any other line. It belongs to one deleted product, made the first time it is needed.
  */
 export async function customItemVariant(ctx: DraftOrderCtx, physical: boolean): Promise<number> {
   const sku = physical ? SKU.goods : SKU.service
@@ -38,7 +38,7 @@ export async function customItemVariant(ctx: DraftOrderCtx, physical: boolean): 
     optionValues: [{ option: "kind", value }],
   })
   try {
-    await createProduct(ctx, {
+    const product = await createProduct(ctx, {
       status: "draft",
       translations: [{ lang: "en", name: "Custom item", slug: "custom-item" }],
       options: [
@@ -56,6 +56,8 @@ export async function customItemVariant(ctx: DraftOrderCtx, physical: boolean): 
         variant("service", SKU.service, "digital"),
       ],
     })
+    // only its variants are used, so it stays out of product lists and pickers
+    await deleteProduct(ctx, product)
   } catch (error) {
     // someone else made it at the same moment
     const made = await find(ctx, sku)

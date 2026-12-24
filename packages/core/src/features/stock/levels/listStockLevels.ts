@@ -86,7 +86,7 @@ export function listStockLevelsQuery(
   if (term) {
     const pattern = `%${escapeLike(term)}%`
     filters.push(sql`(${productVariants.sku} LIKE ${pattern} ESCAPE '\\'
-      OR ${productVariants.barcode} = ${term}
+      OR ${productVariants.barcode} = ${term} OR ${productVariants.publicId} = ${term}
       OR EXISTS (SELECT 1 FROM ${productTranslations}
         WHERE ${productTranslations.productId} = ${productVariants.productId}
           AND ${productTranslations.name} LIKE ${pattern} ESCAPE '\\'))`)

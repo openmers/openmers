@@ -150,6 +150,7 @@ describeOnTargets("listStockLevels", (getDb) => {
     expect(await skus("mug")).toEqual(["MUG_1"])
     expect(await skus("G_1")).toEqual(["MUG_1"])
     expect(await skus("%")).toEqual([])
+    expect(await skus("var_MUG_1")).toEqual(["MUG_1"])
   })
 
   it("keeps only variants at or below the channel low-stock threshold when lowOnly", async () => {
