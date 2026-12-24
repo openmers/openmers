@@ -1,33 +1,21 @@
 import { describe, expect, it } from "vitest"
 import { tokens } from "./index"
 
-describe("tokens", () => {
-  const { light, dark } = tokens.colors
+const { light, dark } = tokens.colors
 
-  it("has 98 colors with equal light and dark key sets", () => {
-    expect(Object.keys(light)).toHaveLength(98)
+describe("tokens", () => {
+  it("has the same colors in light and dark", () => {
     expect(Object.keys(dark).sort()).toEqual(Object.keys(light).sort())
   })
 
-  it("has equal light and dark shadow key sets", () => {
-    expect(Object.keys(tokens.shadows.light)).toHaveLength(23)
-    expect(Object.keys(tokens.shadows.dark).sort()).toEqual(
-      Object.keys(tokens.shadows.light).sort(),
-    )
+  // The e-mail layout writes these straight into inline styles, and mail clients only read hex.
+  it("writes colors in hex", () => {
+    for (const color of [...Object.values(light), ...Object.values(dark)]) {
+      expect(color).toMatch(/^#([0-9a-f]{6}|[0-9a-f]{8})$/)
+    }
   })
 
-  it("has no empty values", () => {
-    const values = [
-      ...Object.values(light),
-      ...Object.values(dark),
-      ...Object.values(tokens.shadows.light),
-      ...Object.values(tokens.shadows.dark),
-      ...Object.values(tokens.typography).flatMap(Object.values),
-    ]
-    for (const v of values) expect(v.trim()).not.toBe("")
-  })
-
-  it("aliases point at existing colors", () => {
-    for (const target of Object.values(tokens.colorAliases)) expect(light).toHaveProperty(target)
+  it("only overrides existing variables in dark", () => {
+    for (const name of Object.keys(tokens.rootDark)) expect(tokens.root).toHaveProperty(name)
   })
 })

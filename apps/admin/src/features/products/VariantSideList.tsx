@@ -35,7 +35,7 @@ export function VariantSideList({ product, current }: { product: ProductDetail; 
                 params={{ productId, variantId: variant.publicId }}
                 aria-current={variant.publicId === current ? "page" : undefined}
                 className={cn(
-                  "txt-compact-small rounded-md px-2 py-1 hover:bg-accent",
+                  "text-sm rounded-md px-2 py-1 hover:bg-accent",
                   variant.publicId === current && "bg-accent",
                 )}
               >

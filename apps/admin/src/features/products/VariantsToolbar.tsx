@@ -18,7 +18,7 @@ export function VariantsToolbar({
   onGroup: (option: string | null) => void
 }) {
   return (
-    <div className="flex flex-wrap gap-2 px-6">
+    <div className="flex flex-wrap gap-2">
       <Input
         type="search"
         size="small"

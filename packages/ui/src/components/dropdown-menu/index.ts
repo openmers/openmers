@@ -14,13 +14,3 @@ export {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "./DropdownMenu"
-export {
-  dropdownMenuCheckboxItemVariants,
-  dropdownMenuContentVariants,
-  dropdownMenuItemVariants,
-  dropdownMenuLabelVariants,
-  dropdownMenuRadioItemVariants,
-  dropdownMenuSeparatorVariants,
-  dropdownMenuShortcutVariants,
-  dropdownMenuSubTriggerVariants,
-} from "./variants"

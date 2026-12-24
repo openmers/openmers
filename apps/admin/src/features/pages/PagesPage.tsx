@@ -107,7 +107,7 @@ export function PagesPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <DataTable instance={instance} className="rounded-lg bg-card shadow-elevation-card-rest">
+      <DataTable instance={instance}>
         <DataTableToolbar className="flex-wrap gap-2">
           <Heading level="h2" className="mr-auto">
             Pages
@@ -157,7 +157,7 @@ export function PagesPage() {
       </DataTable>
       <Text size="small" className="text-muted-foreground">
         Return, privacy and sales texts are written under{" "}
-        <Link to="/settings/policies" className="text-fg-interactive hover:underline">
+        <Link to="/settings/policies" className="text-link hover:underline">
           Settings → Policies
         </Link>
         .

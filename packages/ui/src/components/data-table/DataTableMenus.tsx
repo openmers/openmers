@@ -11,7 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "../dropdown-menu/DropdownMenu"
 import { IconButton } from "../icon-button/IconButton"
-import { Skeleton } from "../skeleton/Skeleton"
+import { Skeleton } from "../skeleton"
 import { useDataTableContext } from "./context"
 import type { DataTableFilterType } from "./filter-types"
 import { getSortDescriptor, getSortLabel } from "./render-content"

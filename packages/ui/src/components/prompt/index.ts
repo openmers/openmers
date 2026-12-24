@@ -17,11 +17,3 @@ export {
   prompt,
   settlePrompt,
 } from "./prompt-state"
-export {
-  promptContentVariants,
-  promptDescriptionVariants,
-  promptFooterVariants,
-  promptHeaderVariants,
-  promptInputVariants,
-  promptOverlayVariants,
-} from "./variants"

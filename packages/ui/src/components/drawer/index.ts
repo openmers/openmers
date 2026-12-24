@@ -9,11 +9,3 @@ export {
   DrawerTitle,
   DrawerTrigger,
 } from "./Drawer"
-export {
-  drawerBodyVariants,
-  drawerContentVariants,
-  drawerFooterVariants,
-  drawerHeaderVariants,
-  drawerKbdVariants,
-  drawerOverlayVariants,
-} from "./variants"

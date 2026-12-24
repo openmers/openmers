@@ -1,10 +1,11 @@
 import type { ComponentProps } from "react"
+import { Label as BaseLabel } from "../../ui/label"
 import { cn } from "../../utils/cn"
-import { type LabelVariants, labelVariants } from "./variants"
 
-type Props = ComponentProps<"label"> & LabelVariants
+const sizes = { xsmall: "text-xs", small: "text-xs", base: "text-sm", large: "text-base" }
 
-export function Label({ className, size = "base", weight = "regular", ...rest }: Props) {
-  // biome-ignore lint/a11y/noLabelWithoutControl: the consumer associates the control via htmlFor or children
-  return <label className={cn(labelVariants({ size, weight }), className)} {...rest} />
+type Props = ComponentProps<typeof BaseLabel> & { size?: keyof typeof sizes }
+
+export function Label({ size = "base", className, ...rest }: Props) {
+  return <BaseLabel className={cn(sizes[size], "leading-5", className)} {...rest} />
 }

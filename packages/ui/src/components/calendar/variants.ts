@@ -1,34 +1,25 @@
 import { cva } from "class-variance-authority"
 
-// Adapted for the Openmers design system. `bg-ui-bg-field` → `bg-bg-field`, `bg-ui-bg-base` → `bg-card`,
-// `bg-ui-bg-interactive` → `bg-bg-interactive`, `bg-ui-bg-base-hover` → `bg-accent`.
-export const calendarVariants = cva("flex flex-col gap-y-2")
+export const calendarVariants = cva("flex w-fit flex-col gap-2")
 
-export const calendarHeaderVariants = cva(
-  "bg-bg-field border-border grid grid-cols-[28px_1fr_28px] items-center gap-1 rounded-md border p-0.5",
-)
+export const calendarHeaderVariants = cva("grid grid-cols-[1.75rem_1fr_1.75rem] items-center gap-1")
 
-export const calendarButtonVariants = cva("rounded-[4px]")
+export const calendarButtonVariants = cva("text-muted-foreground")
 
-export const calendarHeadingVariants = cva("txt-compact-small-plus text-center")
+export const calendarHeadingVariants = cva("text-center text-sm font-medium")
 
 export const calendarHeadCellVariants = cva(
-  "txt-compact-small-plus text-muted-foreground size-8 rounded-md p-1",
+  "size-8 text-center align-middle text-[0.6875rem] font-normal text-subtle select-none",
 )
 
-export const calendarCellVariants = cva("p-1")
+export const calendarCellVariants = cva("p-0")
 
 export const calendarDayVariants = cva([
-  "bg-card txt-compact-small relative flex size-8 items-center justify-center rounded-md border border-transparent outline-hidden transition-fg",
-  "hover:bg-accent",
-  "focus-visible:shadow-borders-focus focus-visible:border-ring",
-  "data-[selected]:!bg-bg-interactive data-[selected]:!text-fg-on-color",
-  "data-[disabled]:text-muted-foreground data-[disabled]:hover:!bg-card data-[disabled]:cursor-default",
-  "data-[unavailable]:text-muted-foreground data-[unavailable]:hover:!bg-card data-[unavailable]:cursor-default",
+  "squircle relative flex size-8 items-center justify-center rounded-(--radius-day) text-sm outline-none transition-colors duration-100 ease-(--ease-swift)",
+  "hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring focus-visible:outline-solid",
+  "data-[today]:font-medium data-[today]:inset-ring data-[today]:inset-ring-border",
+  "data-[outside-month]:text-placeholder",
+  "data-[selected]:bg-primary data-[selected]:font-semibold data-[selected]:text-primary-foreground data-[selected]:inset-ring-0",
+  "data-[disabled]:cursor-default data-[disabled]:text-disabled-foreground data-[disabled]:hover:bg-transparent",
+  "data-[unavailable]:cursor-default data-[unavailable]:text-disabled-foreground data-[unavailable]:hover:bg-transparent",
 ])
-
-export const calendarTodayDotVariants = cva(
-  "bg-bg-interactive absolute bottom-[3px] left-1/2 size-[3px] -translate-x-1/2 rounded-full transition-fg",
-)
-
-export const calendarTodayDotSelectedVariants = cva("bg-fg-on-color")

@@ -46,7 +46,7 @@ export function RuleEditor({
 
   return (
     <fieldset className="flex flex-col gap-3" disabled={disabled}>
-      <legend className="txt-compact-small-plus text-foreground">{title}</legend>
+      <legend className="text-sm font-medium text-foreground">{title}</legend>
       {rules.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
           {empty}

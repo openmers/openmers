@@ -45,8 +45,8 @@ export function StockLocationsPage() {
   }
 
   return (
-    <Container className="flex flex-col gap-3 px-0">
-      <div className="flex flex-wrap items-center gap-3 px-6">
+    <Container className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Heading level="h2">Stock locations</Heading>
         {can("stock:write") ? (
           <Button type="button" size="small" onClick={() => setCreating(true)}>
@@ -67,7 +67,7 @@ export function StockLocationsPage() {
         </form>
       </div>
       {can("settings:read") ? (
-        <div className="px-6">
+        <div>
           <LowStockThresholdForm />
         </div>
       ) : null}
@@ -78,7 +78,7 @@ export function StockLocationsPage() {
       ) : !query.data ? (
         <Skeleton className="mx-6 h-24" />
       ) : query.data.length === 0 ? (
-        <Text className="px-6 text-fg-muted">No locations yet.</Text>
+        <Text className="text-muted-foreground">No locations yet.</Text>
       ) : (
         <Table>
           <TableHeader>

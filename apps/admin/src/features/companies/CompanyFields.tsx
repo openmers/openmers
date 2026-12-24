@@ -149,7 +149,7 @@ export function CompanyFields({
 
 export function FieldError({ id, children }: { id?: string; children: ReactNode }) {
   return (
-    <span id={id} role="alert" className="txt-compact-xsmall text-fg-error">
+    <span id={id} role="alert" className="text-xs text-destructive">
       {children}
     </span>
   )

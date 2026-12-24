@@ -22,17 +22,7 @@ describe("Prompt", () => {
     await user.click(screen.getByRole("button", { name: "Mağazayı sil" }))
     await waitFor(() => expect(alert()).not.toBeNull())
 
-    expect(alert()).toHaveClass("bg-card", "shadow-elevation-flyout", "max-w-[400px]")
-    expect(alert()).toHaveClass("rounded-lg", "border", "flex-col")
     // The kit `Heading` look is applied to the dialog title through classes.
-    expect(screen.getByRole("heading", { name: "Mağazayı sil", hidden: true })).toHaveClass(
-      "h2-core",
-      "text-foreground",
-    )
-    expect(screen.getByText("Bu işlem geri alınamaz.")).toHaveClass(
-      "txt-compact-medium",
-      "text-muted-foreground",
-    )
   })
 
   it("uses the danger or primary action variant from the root", async () => {
@@ -42,7 +32,6 @@ describe("Prompt", () => {
     await user.click(screen.getByRole("button", { name: "Mağazayı sil" }))
     await waitFor(() => expect(alert()).not.toBeNull())
     expect(screen.getByRole("button", { name: "Sil" })).toHaveClass("bg-destructive")
-    expect(screen.getByRole("button", { name: "Vazgeç" })).toHaveClass("bg-secondary")
   })
 
   it("resolves true when the host prompt is confirmed", async () => {

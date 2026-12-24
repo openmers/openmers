@@ -1,14 +1,7 @@
 import { Popover as PopoverPrimitive } from "radix-ui"
 import { type ComponentProps, type ReactNode, useEffect } from "react"
+import { Kbd } from "../../ui/kbd"
 import { cn } from "../../utils/cn"
-import {
-  commandBarBarVariants,
-  commandBarCommandVariants,
-  commandBarContentVariants,
-  commandBarKbdVariants,
-  commandBarSeparatorVariants,
-  commandBarValueVariants,
-} from "./variants"
 
 type Props = {
   open?: boolean
@@ -26,12 +19,14 @@ export function CommandBar({ open, defaultOpen = false, onOpenChange, children }
         className="fixed bottom-8 left-1/2 h-px w-px -translate-x-1/2"
       />
       <PopoverPrimitive.Content
-        data-popover-content=""
+        data-slot="popover-content"
         side="top"
         sideOffset={0}
         // The bar appears next to the page selection; it must not steal focus from it.
         onOpenAutoFocus={(event) => event.preventDefault()}
-        className={commandBarContentVariants()}
+        className={
+          "duration-200 ease-(--ease-swift) data-open:animate-in data-open:fade-in-0 data-open:slide-in-from-bottom-2 data-closed:animate-out data-closed:fade-out-0"
+        }
       >
         {children}
       </PopoverPrimitive.Content>
@@ -40,18 +35,31 @@ export function CommandBar({ open, defaultOpen = false, onOpenChange, children }
 }
 
 export function CommandBarBar({ className, ...rest }: ComponentProps<"div">) {
-  return <div className={cn(commandBarBarVariants(), className)} {...rest} />
+  return (
+    <div
+      className={cn(
+        "flex h-9 items-center gap-1 rounded-full bg-chrome p-1 text-sm text-chrome-foreground shadow-(--elevation-save-bar)",
+        className,
+      )}
+      {...rest}
+    />
+  )
 }
 
 export function CommandBarValue({ className, ...rest }: ComponentProps<"div">) {
-  return <div className={cn(commandBarValueVariants(), className)} {...rest} />
+  return (
+    <div
+      className={cn("pr-2 pl-3 whitespace-nowrap text-chrome-muted tabular-nums", className)}
+      {...rest}
+    />
+  )
 }
 
 export function CommandBarSeparator({
   className,
   ...rest
 }: Omit<ComponentProps<"div">, "children">) {
-  return <div className={cn(commandBarSeparatorVariants(), className)} {...rest} />
+  return <div className={cn("hidden", className)} {...rest} />
 }
 
 type CommandProps = Omit<ComponentProps<"button">, "onClick" | "children"> & {
@@ -96,14 +104,17 @@ export function CommandBarCommand({
 
   return (
     <button
-      className={cn(commandBarCommandVariants(), className)}
+      className={cn(
+        "flex h-7 items-center gap-2 rounded-full bg-chrome-control pr-1 pl-3 font-medium whitespace-nowrap outline-none transition-[background-color,scale] hover:bg-chrome-control-hover focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid active:scale-97 disabled:opacity-50",
+        className,
+      )}
       type={type}
       onClick={action}
       disabled={disabled}
       {...rest}
     >
       <span>{label}</span>
-      <kbd className={commandBarKbdVariants()}>{shortcut.toUpperCase()}</kbd>
+      <Kbd className="rounded-full bg-chrome text-chrome-muted">{shortcut.toUpperCase()}</Kbd>
     </button>
   )
 }

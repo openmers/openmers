@@ -28,16 +28,14 @@ export function DraftChanges({ changes }: { changes: DraftReview["changes"] }) {
               <Text size="small" weight="plus">
                 {change.name}
               </Text>
-              <Badge size="2xsmall" color={color}>
-                {label}
-              </Badge>
+              <Badge color={color}>{label}</Badge>
               <Text size="small" className="text-muted-foreground">
                 +{added.length} −{removed.length}
               </Text>
             </summary>
             <pre className="code-body overflow-x-auto border-t p-3">
-              <Lines sign="-" lines={removed} className="bg-tag-red-bg" />
-              <Lines sign="+" lines={added} className="bg-tag-green-bg" />
+              <Lines sign="-" lines={removed} className="bg-critical" />
+              <Lines sign="+" lines={added} className="bg-success" />
             </pre>
           </details>
         )

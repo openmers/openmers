@@ -41,7 +41,7 @@ export function VariantStockPage({ variantPublicId }: { variantPublicId: string 
     <div className="flex flex-col gap-3">
       <Container className="flex flex-col gap-3">
         <div className="flex flex-col gap-1">
-          <Link to="/stock" className="txt-compact-small-plus hover:underline">
+          <Link to="/stock" className="text-sm font-medium hover:underline">
             ← Stock
           </Link>
           <Heading level="h2">
@@ -53,7 +53,7 @@ export function VariantStockPage({ variantPublicId }: { variantPublicId: string 
         ) : !query.data ? (
           <Skeleton className="h-24" />
         ) : query.data.length === 0 ? (
-          <Text className="text-fg-muted">No stock levels for this variant.</Text>
+          <Text className="text-muted-foreground">No stock levels for this variant.</Text>
         ) : (
           <Table>
             <TableHeader>

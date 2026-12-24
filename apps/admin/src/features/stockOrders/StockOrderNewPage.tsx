@@ -72,7 +72,7 @@ export function StockOrderNewPage({ kind }: { kind: StockOrderKind }) {
     <Container>
       <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
         <div className="flex flex-col gap-1">
-          <Link to={text.path} className="txt-compact-small-plus hover:underline">
+          <Link to={text.path} className="text-sm font-medium hover:underline">
             ← {text.title}
           </Link>
           <Heading level="h2">New {text.one}</Heading>

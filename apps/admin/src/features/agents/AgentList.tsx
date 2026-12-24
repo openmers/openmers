@@ -100,12 +100,8 @@ function AgentRow({
       <div className="flex min-w-0 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <Text weight="plus">{agent.name}</Text>
-          <Badge color="grey" size="2xsmall">
-            {agent.category}
-          </Badge>
-          <Badge color="grey" size="2xsmall">
-            {triggerSummary(agent)}
-          </Badge>
+          <Badge color="grey">{agent.category}</Badge>
+          <Badge color="grey">{triggerSummary(agent)}</Badge>
         </div>
         <Text size="small" className="text-muted-foreground">
           {agent.allowedTools.length} allowed tool{agent.allowedTools.length === 1 ? "" : "s"}

@@ -1,4 +1,4 @@
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "../Tabs"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from ".."
 
 export function TabsExample({
   onValueChange,

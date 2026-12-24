@@ -95,7 +95,7 @@ function MemoryGroup({
   })
 
   return (
-    <section className="flex flex-col gap-3 rounded-lg bg-card p-4 shadow-elevation-card-rest">
+    <section className="flex flex-col gap-3 squircle rounded-(--radius-card) bg-card p-4 shadow-(--elevation-card)">
       <div className="flex flex-col gap-1">
         <Heading level="h3">{title}</Heading>
         <Text size="small" className="text-muted-foreground">

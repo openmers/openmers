@@ -45,7 +45,12 @@ export function ChannelSelector() {
         </SelectContent>
       </Select>
       {error && (
-        <Text size="small" role="alert" title={error} className="text-fg-error whitespace-nowrap">
+        <Text
+          size="small"
+          role="alert"
+          title={error}
+          className="text-destructive whitespace-nowrap"
+        >
           Channels unavailable
         </Text>
       )}

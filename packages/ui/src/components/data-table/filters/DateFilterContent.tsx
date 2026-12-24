@@ -70,15 +70,10 @@ export function DateFilterContent({
       </div>
       {!disableRangeOption && isCustom && (
         <>
-          <div className="flex flex-col py-[3px]">
-            <div className="h-px w-full bg-border-menu-top" />
-            <div className="h-px w-full bg-border-menu-bot" />
-          </div>
+          <div className="my-1 h-px w-full bg-divider" />
           <div className="flex flex-col gap-2 px-2 pb-3 pt-1">
             <div className="flex flex-col gap-1">
-              <Label size="xsmall" weight="plus">
-                {rangeOptionStartLabel}
-              </Label>
+              <Label size="xsmall">{rangeOptionStartLabel}</Label>
               <DatePicker
                 aria-label={rangeOptionStartLabel}
                 granularity={granularity}
@@ -88,9 +83,7 @@ export function DateFilterContent({
               />
             </div>
             <div className="flex flex-col gap-1">
-              <Label size="xsmall" weight="plus">
-                {rangeOptionEndLabel}
-              </Label>
+              <Label size="xsmall">{rangeOptionEndLabel}</Label>
               <DatePicker
                 aria-label={rangeOptionEndLabel}
                 granularity={granularity}

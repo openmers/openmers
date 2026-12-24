@@ -173,7 +173,7 @@ export function NumberRangeFilterContent({
   return (
     <div className="flex w-[250px] flex-col gap-3 p-3">
       <div className="flex flex-col gap-1">
-        <Label size="xsmall" weight="plus" htmlFor="data-table-range-min">
+        <Label size="xsmall" htmlFor="data-table-range-min">
           Min
         </Label>
         <Input
@@ -188,7 +188,7 @@ export function NumberRangeFilterContent({
         />
       </div>
       <div className="flex flex-col gap-1">
-        <Label size="xsmall" weight="plus" htmlFor="data-table-range-max">
+        <Label size="xsmall" htmlFor="data-table-range-max">
           Max
         </Label>
         <Input

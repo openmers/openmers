@@ -107,7 +107,7 @@ export function CollectionProducts({
                   </Text>
                 </div>
                 <div className="flex items-center gap-2">
-                  {isMember ? <Badge size="2xsmall">Member</Badge> : null}
+                  {isMember ? <Badge>Member</Badge> : null}
                   {canWrite ? (
                     <Button
                       type="button"

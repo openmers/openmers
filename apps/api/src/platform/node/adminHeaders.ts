@@ -26,7 +26,7 @@ export function adminHeaders(req: IncomingMessage): Record<string, string> {
 const framePolicy = (media: string): Record<string, string> => ({
   // only this site may load inside, so an app cannot carry data out by moving its frame elsewhere
   "app-frame.html":
-    "default-src 'none'; style-src 'self'; frame-src 'self'; frame-ancestors 'self'",
+    "default-src 'none'; style-src 'self'; font-src 'self'; frame-src 'self'; frame-ancestors 'self'",
   // no origin, no network; the page is evaluated from the text the admin sends
   "app-view.html": `sandbox allow-scripts allow-forms; default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:${media}; font-src 'self' data:; form-action 'none'; base-uri 'none'; frame-ancestors 'self'`,
 })

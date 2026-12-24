@@ -14,11 +14,12 @@ import {
 } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
+import { FulfillmentBadge, PaymentBadge } from "../../components/OrderBadges"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate, formatMoney } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
-import { orderPaymentLabel, statusLabel } from "../../lib/statusLabel"
+import { statusLabel } from "../../lib/statusLabel"
 import { RecordFieldsCard } from "../customFields/RecordFieldsCard"
 import { PageColumns } from "../shell/PageColumns"
 import { PageContainer } from "../shell/PageContainer"
@@ -66,9 +67,9 @@ export function OrderDetail({ id }: { id: string }) {
     <PageContainer>
       <Container className="flex flex-wrap items-center gap-3">
         <Heading level="h1">Order {order.number}</Heading>
-        <Badge size="2xsmall">{statusLabel(order.state)}</Badge>
-        <Badge size="2xsmall">{orderPaymentLabel(order)}</Badge>
-        <Badge size="2xsmall">{statusLabel(order.fulfillmentStatus)}</Badge>
+        <Badge>{statusLabel(order.state)}</Badge>
+        <PaymentBadge order={order} />
+        <FulfillmentBadge status={order.fulfillmentStatus} />
         <Text size="small" className="text-muted-foreground">
           {formatDate(order.placedAt)}
         </Text>

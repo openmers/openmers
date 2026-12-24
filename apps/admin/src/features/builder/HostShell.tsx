@@ -44,7 +44,7 @@ export function HostShell({ sessionId }: { sessionId?: string }) {
 
   const workspace = (
     <Tabs value={tab} onValueChange={selectTab} className="flex min-h-0 flex-1 flex-col">
-      <TabsList aria-label="Workspace" className="border-b px-3 py-2">
+      <TabsList aria-label="Workspace" className="mx-3 mt-2">
         {WORKSPACE_TABS.map((item) => {
           const Icon = tabIcons[item]
           return (

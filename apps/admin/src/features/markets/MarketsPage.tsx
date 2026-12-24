@@ -59,8 +59,8 @@ export function MarketsPage() {
   }
 
   return (
-    <Container className="flex flex-col gap-3 px-0">
-      <div className="flex items-center justify-between px-6">
+    <Container className="flex flex-col gap-3">
+      <div className="flex items-center justify-between">
         <Heading level="h2">Markets</Heading>
         {canWrite ? (
           <Button size="small" variant="secondary" onClick={() => openDialog(null)}>
@@ -68,7 +68,7 @@ export function MarketsPage() {
           </Button>
         ) : null}
       </div>
-      <Text size="small" className="px-6 text-muted-foreground">
+      <Text size="small" className="text-muted-foreground">
         A market is a currency and a language. Its prices can follow your main prices with a rate
         and a percentage: open its list under Prices. To sell other products in a region, add a
         channel.
@@ -80,7 +80,7 @@ export function MarketsPage() {
       ) : !query.data ? (
         <Skeleton className="mx-6 h-24" />
       ) : query.data.length === 0 ? (
-        <Text size="small" className="px-6 text-muted-foreground">
+        <Text size="small" className="text-muted-foreground">
           No markets yet.
         </Text>
       ) : (
@@ -100,11 +100,7 @@ export function MarketsPage() {
               <TableRow key={market.id}>
                 <TableCell>
                   {market.name}
-                  {market.position === 0 ? (
-                    <Badge size="2xsmall" className="ml-2">
-                      Primary
-                    </Badge>
-                  ) : null}
+                  {market.position === 0 ? <Badge className="ml-2">Primary</Badge> : null}
                 </TableCell>
                 <TableCell>{market.currency}</TableCell>
                 <TableCell className="text-muted-foreground">
@@ -152,7 +148,7 @@ export function MarketsPage() {
         </Table>
       )}
       {missingMarket ? (
-        <div className="px-6">
+        <div>
           <MissingTranslationsPanel key={missingMarket.id} market={missingMarket} />
         </div>
       ) : null}

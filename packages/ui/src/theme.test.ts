@@ -18,7 +18,7 @@ beforeAll(() => {
     [
       '@import "tailwindcss";',
       '@import "../src/theme.css";',
-      '@source inline("bg-card text-foreground shadow-buttons-neutral transition-fg dark:bg-card");',
+      '@source inline("bg-card text-foreground squircle animate-in data-open:bg-card group-data-horizontal/tabs:h-8 rounded-(--radius-card) dark:bg-card");',
     ].join("\n"),
   )
   execFileSync(process.execPath, [tailwind, "-i", input, "-o", join(dir, "output.css")], {
@@ -37,11 +37,15 @@ describe("theme.css", () => {
     expect(css).toContain("background-color: var(--card)")
     expect(css).toContain(".text-foreground")
     expect(css).toContain("color: var(--foreground)")
-    expect(css).toContain(".shadow-buttons-neutral")
-    expect(css).toContain(".transition-fg")
-    expect(css).toContain(
-      "transition-property: color, background-color, border-color, box-shadow, opacity",
-    )
+    expect(css).toContain("corner-shape: superellipse(1.333)")
+    expect(css).toContain("border-radius: var(--radius-card)")
+    expect(css).toContain("--radius-card: 1.25rem")
+    expect(css).toContain("@keyframes enter")
+  })
+
+  it("matches the state names Radix writes", () => {
+    expect(css).toContain('[data-state="open"], [data-open]:not([data-open="false"])')
+    expect(css).toMatch(/data-orientation="horizontal"[^{]*group-data-horizontal/)
   })
 
   it("supports both dark mode selectors", () => {

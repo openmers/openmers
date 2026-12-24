@@ -2,20 +2,16 @@ import { cva } from "class-variance-authority"
 
 export type ProgressStatus = "not-started" | "in-progress" | "completed"
 
-// Adapted for the Openmers design system. `bg-ui-bg-subtle` → `bg-background`, `bg-ui-bg-base` → `bg-card`.
-export const progressTabsListVariants = cva("flex items-center")
+export const progressTabsListVariants = cva("flex items-center border-b border-divider")
 
 export const progressTabsTriggerVariants = cva([
-  "txt-compact-small-plus inline-flex h-[52px] w-full max-w-[200px] flex-1 items-center gap-x-2 border-r border-r-border bg-background px-4 text-left text-fg-muted outline-hidden transition-fg",
-  "group/trigger overflow-hidden text-ellipsis whitespace-nowrap",
-  "disabled:bg-muted disabled:text-fg-muted",
-  "hover:bg-bg-subtle-hover",
-  "focus:z-[1] focus-visible:bg-card",
-  "data-[state=active]:bg-card data-[state=active]:text-foreground",
+  "group/trigger inline-flex h-11 w-full max-w-[200px] flex-1 items-center gap-2 overflow-hidden border-r border-divider px-4 text-left text-sm font-medium text-ellipsis whitespace-nowrap text-muted-foreground outline-none transition-colors duration-100",
+  "hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid disabled:text-disabled-foreground",
+  "data-active:text-foreground",
 ])
 
 export const progressTabsIndicatorVariants = cva(
-  "text-fg-muted group-data-[state=active]/trigger:text-fg-interactive",
+  "text-placeholder group-data-active/trigger:text-foreground data-[status=completed]:text-success-icon",
 )
 
-export const progressTabsContentVariants = cva("outline-hidden")
+export const progressTabsContentVariants = cva("outline-none")

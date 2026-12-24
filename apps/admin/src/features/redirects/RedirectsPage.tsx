@@ -39,7 +39,7 @@ const columns = [
   column.accessor("toPath", { header: "To" }),
   column.accessor("status", {
     header: "Status",
-    cell: ({ row }) => <Badge size="2xsmall">{row.original.status}</Badge>,
+    cell: ({ row }) => <Badge>{row.original.status}</Badge>,
   }),
   column.accessor("source", {
     header: "Source",
@@ -121,7 +121,7 @@ export function RedirectsPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <DataTable instance={instance} className="rounded-lg bg-card shadow-elevation-card-rest">
+      <DataTable instance={instance}>
         <DataTableToolbar className="flex-wrap gap-2">
           <Heading level="h2" className="mr-auto">
             Redirects

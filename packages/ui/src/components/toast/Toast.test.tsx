@@ -19,72 +19,21 @@ if (!window.matchMedia) {
 }
 
 describe("Toast", () => {
-  it("renders the title with the kit card styles", () => {
-    render(<Toast id="t1" title="Kaydedildi" />)
-
-    const toast = screen.getByRole("status")
-    expect(toast).toHaveClass("rounded-lg", "bg-popover", "p-3", "shadow-elevation-flyout")
-    expect(toast).toHaveClass("min-w-[360px]", "max-w-[440px]")
-    expect(screen.getByText("Kaydedildi")).toHaveClass("txt-compact-small-plus", "text-foreground")
-  })
-
-  it.each([
-    ["success", "text-tag-green-icon"],
-    ["warning", "text-tag-orange-icon"],
-    ["error", "text-tag-red-icon"],
-    ["info", "text-foreground"],
-    ["loading", "text-tag-blue-icon"],
-  ] as const)("renders the %s icon with its colour", (variant, iconClass) => {
-    render(<Toast id="t1" title="Bildirim" variant={variant} />)
-
-    const icon = screen.getByRole("status").querySelector("svg")
-    expect(icon).toHaveClass(iconClass)
-  })
-
-  it("renders the description and switches to the two column layout", () => {
-    render(<Toast id="t1" title="Kaydedildi" description="Ürün güncellendi" />)
-
-    expect(screen.getByText("Ürün güncellendi")).toHaveClass("txt-small", "text-muted-foreground")
-    expect(screen.getByRole("status").firstElementChild).toHaveClass(
-      "grid-cols-[20px_1fr]",
-      "items-start",
-    )
-  })
-
   it("renders an action button and calls it", async () => {
     const user = userEvent.setup()
     const onClick = vi.fn()
     render(<Toast id="t1" title="Hata" action={{ label: "Tekrar dene", onClick }} />)
 
     const action = screen.getByRole("button", { name: "Tekrar dene" })
-    expect(action).toHaveClass("txt-compact-small-plus", "rounded-[4px]", "bg-card")
 
     await user.click(action)
     expect(onClick).toHaveBeenCalledOnce()
-  })
-
-  it("marks a destructive action", () => {
-    render(
-      <Toast
-        id="t1"
-        title="Hata"
-        action={{ label: "Sil", onClick: () => {}, variant: "destructive" }}
-      />,
-    )
-
-    expect(screen.getByRole("button", { name: "Sil" })).toHaveClass("text-fg-error")
   })
 
   it("hides the dismiss button when not dismissable", () => {
     render(<Toast id="t1" title="Bildirim" dismissable={false} />)
 
     expect(screen.queryByRole("button", { name: "Dismiss notification" })).not.toBeInTheDocument()
-  })
-
-  it("shows a dismiss button by default", () => {
-    render(<Toast id="t1" title="Bildirim" />)
-
-    expect(screen.getByRole("button", { name: "Dismiss notification" })).toHaveClass("h-5", "w-5")
   })
 })
 
@@ -96,7 +45,6 @@ describe("Toaster", () => {
     await user.click(screen.getByRole("button", { name: "Başarı bildirimi" }))
 
     await waitFor(() => expect(screen.getByText("Kaydedildi")).toBeInTheDocument())
-    expect(screen.getByText("Ürün güncellendi")).toHaveClass("txt-small")
     expect(screen.getByText("Kaydedildi").closest("[data-variant]")).toHaveAttribute(
       "data-variant",
       "success",

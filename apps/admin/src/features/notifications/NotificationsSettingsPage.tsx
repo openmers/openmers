@@ -80,13 +80,11 @@ function NotificationTypeList({ onEdit }: { onEdit: (type: NotificationType) => 
               <div className="flex flex-wrap gap-1">
                 {rows.map((item) =>
                   item.templateStored ? (
-                    <Badge key={item.lang} size="2xsmall" color="green">
+                    <Badge key={item.lang} color="green">
                       {item.lang.toUpperCase()} customized
                     </Badge>
                   ) : (
-                    <Badge key={item.lang} size="2xsmall">
-                      {item.lang.toUpperCase()} default
-                    </Badge>
+                    <Badge key={item.lang}>{item.lang.toUpperCase()} default</Badge>
                   ),
                 )}
               </div>

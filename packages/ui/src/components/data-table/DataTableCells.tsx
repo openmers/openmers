@@ -23,8 +23,8 @@ export function DataTableSortingIcon({
   const Icon = effective === "desc" ? ArrowDown : ArrowUp
   return (
     <Icon
-      className={cn("text-fg-muted opacity-0 transition-opacity group-hover:opacity-100", {
-        "text-muted-foreground opacity-100": isSorted,
+      className={cn("size-3.5 opacity-0 transition-opacity group-hover:opacity-50", {
+        "text-foreground opacity-100": isSorted,
       })}
       aria-hidden="true"
     />

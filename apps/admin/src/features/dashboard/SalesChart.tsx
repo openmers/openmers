@@ -22,7 +22,7 @@ export function SalesChart({ currency, days }: { currency: string; days: DayPoin
         aria-label={label}
         viewBox={`0 0 ${width} 100`}
         preserveAspectRatio="none"
-        className="h-32 w-full text-primary"
+        className="h-32 w-full text-chart-1"
       >
         <title>{label}</title>
         {days.map((point, index) => {

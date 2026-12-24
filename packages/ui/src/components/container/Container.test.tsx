@@ -8,14 +8,6 @@ describe("Container", () => {
 
     const container = screen.getByText("Order summary")
     expect(container.tagName).toBe("DIV")
-    expect(container).toHaveClass(
-      "w-full",
-      "rounded-xl",
-      "bg-card",
-      "px-6",
-      "py-4",
-      "shadow-elevation-card-rest",
-    )
   })
 
   it("passes rest props to the underlying div", () => {

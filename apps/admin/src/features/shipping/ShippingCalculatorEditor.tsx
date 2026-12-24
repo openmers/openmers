@@ -51,7 +51,7 @@ export function ShippingCalculatorEditor({
 
   return (
     <fieldset className="flex flex-col gap-3" disabled={disabled}>
-      <legend className="txt-compact-small-plus text-foreground">Calculator</legend>
+      <legend className="text-sm font-medium text-foreground">Calculator</legend>
       <div className="flex max-w-sm flex-col gap-1">
         <Label htmlFor="calculator-code">Calculator type</Label>
         <Select value={code} disabled={disabled} onValueChange={changeCode}>

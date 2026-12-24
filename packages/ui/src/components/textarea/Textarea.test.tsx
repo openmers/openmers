@@ -9,16 +9,6 @@ describe("Textarea", () => {
 
     const textarea = screen.getByRole("textbox", { name: "Note" })
     expect(textarea.tagName).toBe("TEXTAREA")
-    expect(textarea).toHaveClass(
-      "txt-small",
-      "min-h-[60px]",
-      "w-full",
-      "px-2",
-      "py-1.5",
-      "shadow-borders-base",
-      "bg-bg-field",
-      "rounded-lg",
-    )
   })
 
   it("accepts typed text and forwards rows", async () => {

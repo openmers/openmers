@@ -68,7 +68,7 @@ export const productColumns = [
     id: "stock",
     header: "Stock",
     cell: ({ row }) => (
-      <span className={(row.original.available ?? 1) <= 0 ? "text-fg-error" : undefined}>
+      <span className={(row.original.available ?? 1) <= 0 ? "text-destructive" : undefined}>
         {stockText(row.original)}
       </span>
     ),
@@ -79,11 +79,7 @@ export const productColumns = [
     cell: ({ row }) => (
       <span className="flex items-center gap-2 whitespace-nowrap">
         {priceText(row.original)}
-        {row.original.hasUnpricedVariant ? (
-          <Badge color="orange" size="2xsmall">
-            No price
-          </Badge>
-        ) : null}
+        {row.original.hasUnpricedVariant ? <Badge color="orange">No price</Badge> : null}
       </span>
     ),
   }),

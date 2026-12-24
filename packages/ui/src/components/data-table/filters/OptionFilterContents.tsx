@@ -10,7 +10,7 @@ import type {
 import type { DataTableRenderedContent } from "../types"
 
 const OPTION =
-  "txt-compact-small transition-fg flex items-center gap-2 rounded px-2 py-1 hover:bg-bg-component-hover"
+  "squircle flex min-h-7 items-center gap-2 rounded-(--radius-item) px-2 py-1 text-sm outline-none hover:bg-accent focus-visible:bg-accent"
 
 /** One single-choice row with the dot marker, shared by the radio, boolean and date filters. */
 export function ChoiceOption({
@@ -121,20 +121,20 @@ function SearchableOptions({
   return (
     <div className="w-[250px]">
       {searchable && (
-        <div className="flex items-center gap-x-2 border-b px-3 py-1.5">
-          <Search className="size-4 text-fg-muted" aria-hidden="true" />
+        <div className="flex items-center gap-x-2 border-b border-divider px-3 py-1.5">
+          <Search className="size-4 text-muted-foreground" aria-hidden="true" />
           <input
             value={search}
             onChange={(event) => setSearch(event.currentTarget.value)}
             placeholder="Search..."
             aria-label="Search options"
-            className="h-8 flex-1 bg-transparent text-sm outline-hidden placeholder:text-fg-muted"
+            className="h-8 flex-1 bg-transparent text-sm outline-hidden placeholder:text-placeholder"
           />
           {search && (
             <button
               type="button"
               aria-label="Clear search"
-              className="text-fg-muted hover:text-muted-foreground"
+              className="text-muted-foreground hover:text-foreground"
               onClick={() => setSearch("")}
             >
               <X className="size-4" aria-hidden="true" />
@@ -144,7 +144,7 @@ function SearchableOptions({
       )}
       <div className="max-h-[300px] overflow-auto p-1">
         {filtered.length === 0 && (
-          <div className="py-6 text-center text-sm text-fg-muted">No results found</div>
+          <div className="py-6 text-center text-sm text-muted-foreground">No results found</div>
         )}
         {filtered.map((option) => {
           const selected = value.includes(option.value)
@@ -154,7 +154,7 @@ function SearchableOptions({
               type="button"
               aria-pressed={selected}
               onClick={() => toggle(option.value)}
-              className="flex w-full cursor-pointer items-center gap-x-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent"
+              className="flex w-full cursor-pointer items-center gap-x-2 squircle min-h-7 rounded-(--radius-item) px-2 py-1 text-left text-sm hover:bg-accent"
             >
               {marker(selected)}
               <span className="min-w-0 truncate">{option.label}</span>

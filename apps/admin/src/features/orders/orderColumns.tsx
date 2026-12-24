@@ -1,6 +1,7 @@
 import { Badge, createDataTableColumnHelper } from "@openmers/ui"
+import { FulfillmentBadge, PaymentBadge } from "../../components/OrderBadges"
 import { formatDate, formatMoney } from "../../lib/format"
-import { orderPaymentLabel, statusLabel } from "../../lib/statusLabel"
+import { statusLabel } from "../../lib/statusLabel"
 
 export type OrderRow = {
   id: string
@@ -37,26 +38,26 @@ export const orderColumns = [
   column.accessor("stockException", {
     header: "Stock",
     cell: ({ row }) =>
-      row.original.stockException ? (
-        <Badge size="2xsmall" color="red">
-          Not reserved
-        </Badge>
-      ) : null,
+      row.original.stockException ? <Badge color="red">Not reserved</Badge> : null,
   }),
   column.accessor("paymentStatus", {
     header: "Payment",
-    cell: ({ row }) => orderPaymentLabel(row.original),
+    cell: ({ row }) => <PaymentBadge order={row.original} />,
   }),
   column.accessor("fulfillmentStatus", {
     header: "Shipping",
     cell: ({ row }) =>
-      row.original.state === "cancelled"
-        ? "-"
-        : statusLabel(
+      row.original.state === "cancelled" ? (
+        "-"
+      ) : (
+        <FulfillmentBadge
+          status={
             row.original.onHold && row.original.state === "placed"
               ? "on_hold"
-              : row.original.fulfillmentStatus,
-          ),
+              : row.original.fulfillmentStatus
+          }
+        />
+      ),
   }),
   column.accessor("totalGross", {
     header: "Total",

@@ -44,7 +44,7 @@ export function OrderTags({ id, tags = [] }: { id: string; tags?: string[] }) {
         ) : null}
         {tags.map((tag) => (
           <div key={tag} className="flex items-center gap-1">
-            <Badge size="2xsmall">{tag}</Badge>
+            <Badge>{tag}</Badge>
             {canWrite ? (
               <Button
                 type="button"

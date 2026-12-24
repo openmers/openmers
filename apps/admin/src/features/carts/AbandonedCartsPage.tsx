@@ -109,7 +109,7 @@ export function AbandonedCartsPage() {
   })
 
   return (
-    <DataTable instance={instance} className="rounded-lg bg-card shadow-elevation-card-rest">
+    <DataTable instance={instance}>
       <DataTableToolbar className="gap-2">
         <div>
           <Heading level="h2">Abandoned carts</Heading>

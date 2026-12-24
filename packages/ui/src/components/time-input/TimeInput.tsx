@@ -3,7 +3,6 @@ import { cn } from "../../utils/cn"
 import { useLocale } from "../../utils/locale"
 import { DateSegments } from "../date-segment/DateSegment"
 import { type TimeValue, useDateField } from "../date-segment/use-date-field"
-import { timeInputVariants } from "./variants"
 
 type TimeInputProps = {
   value?: TimeValue
@@ -45,7 +44,10 @@ export function TimeInput({
       data-time-field-input=""
       aria-label={ariaLabel}
       aria-disabled={isDisabled || undefined}
-      className={cn(timeInputVariants({ isDisabled }), className)}
+      className={cn(
+        "squircle flex h-7.5 items-center rounded-(--radius-control) bg-background px-3 text-sm shadow-(--elevation-input) focus-within:shadow-(--elevation-input-focus) aria-disabled:bg-muted aria-disabled:text-disabled-foreground dark:bg-card",
+        className,
+      )}
     >
       <DateSegments segments={segments} />
     </fieldset>

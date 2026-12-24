@@ -35,7 +35,7 @@ export function VariantPage({ productId, variantId }: { productId: string; varia
     <Link
       to="/products/$productId"
       params={{ productId }}
-      className="txt-compact-small text-fg-interactive hover:underline"
+      className="text-sm text-link hover:underline"
     >
       Back to {title}
     </Link>

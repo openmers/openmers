@@ -50,10 +50,8 @@ export function ChannelDomains({ channel }: { channel: ChannelDetail }) {
   }
 
   return (
-    <Container className="flex flex-col gap-3 px-0">
-      <Heading level="h3" className="px-6">
-        Domains
-      </Heading>
+    <Container className="flex flex-col gap-3">
+      <Heading level="h3">Domains</Heading>
       {error ? (
         <Alert variant="error" className="mx-6">
           {error}
@@ -81,13 +79,7 @@ export function ChannelDomains({ channel }: { channel: ChannelDetail }) {
               <TableRow key={d.domain}>
                 <TableCell>{d.domain}</TableCell>
                 <TableCell>
-                  {d.isPrimary ? (
-                    <Badge size="2xsmall" color="green">
-                      Primary
-                    </Badge>
-                  ) : (
-                    d.secondaryMode
-                  )}
+                  {d.isPrimary ? <Badge color="green">Primary</Badge> : d.secondaryMode}
                 </TableCell>
                 {canWrite ? (
                   <TableCell className="flex justify-end gap-2">
@@ -118,7 +110,7 @@ export function ChannelDomains({ channel }: { channel: ChannelDetail }) {
         </TableBody>
       </Table>
       {canWrite ? (
-        <form className="flex items-end gap-2 px-6" onSubmit={add} noValidate>
+        <form className="flex items-end gap-2" onSubmit={add} noValidate>
           <div className="flex flex-1 flex-col gap-1">
             <Label htmlFor="new-domain">New domain</Label>
             <Input

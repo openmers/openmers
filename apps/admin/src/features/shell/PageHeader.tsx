@@ -29,14 +29,13 @@ export function PageHeader({ embedded = false, menu }: Props) {
   }
 
   return (
-    <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-border bg-white px-4 py-3 md:px-6">
+    <header className="sticky top-0 z-20 flex min-h-13 items-center gap-2 bg-linear-to-b from-background from-70% to-transparent px-4 py-3">
       {menu}
       <IconButton
         type="button"
         variant="transparent"
-        size="base"
         aria-label="Go back"
-        className="shrink-0 rounded-full"
+        className="shrink-0"
         onClick={goBack}
       >
         <ArrowLeft />
@@ -55,17 +54,11 @@ export function PageHeader({ embedded = false, menu }: Props) {
                 />
               ) : null}
               {crumb.to ? (
-                <Link
-                  to={crumb.to}
-                  className="txt-compact-small text-muted-foreground hover:text-foreground"
-                >
+                <Link to={crumb.to} className="text-sm text-muted-foreground hover:text-foreground">
                   {crumb.label}
                 </Link>
               ) : (
-                <span
-                  aria-current="page"
-                  className="txt-compact-small-plus truncate text-foreground"
-                >
+                <span aria-current="page" className="text-sm font-medium truncate text-foreground">
                   {crumb.label}
                 </span>
               )}

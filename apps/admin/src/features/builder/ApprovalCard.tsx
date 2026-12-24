@@ -89,9 +89,7 @@ export function ApprovalCard({
         <Text size="small" weight="plus" family="mono">
           {call.name}
         </Text>
-        <Badge size="2xsmall" color={riskColor[risk as keyof typeof riskColor] ?? "red"}>
-          {risk}
-        </Badge>
+        <Badge color={riskColor[risk as keyof typeof riskColor] ?? "red"}>{risk}</Badge>
       </div>
       {call.subject ? <Text weight="plus">{call.subject}</Text> : null}
       <div className="flex flex-col gap-1">

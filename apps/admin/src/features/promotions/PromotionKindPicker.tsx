@@ -15,7 +15,7 @@ export function PromotionKindPicker() {
               <Link
                 to="/promotions/new"
                 search={{ kind }}
-                className="flex flex-col gap-1 rounded-md p-3 outline-none hover:bg-accent focus-visible:shadow-borders-focus"
+                className="flex flex-col gap-1 rounded-md p-3 outline-none hover:bg-accent focus-visible:bg-accent"
               >
                 <Text weight="plus">{title}</Text>
                 <Text size="small" className="text-muted-foreground">

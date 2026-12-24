@@ -41,7 +41,7 @@ export function CodeBlock({ snippets, hideLabels = false, className, children, .
   return (
     <div
       className={cn(
-        "flex flex-col overflow-hidden rounded-xl bg-contrast-bg-base shadow-elevation-code-block",
+        "flex flex-col overflow-hidden squircle rounded-(--radius-popover) bg-chrome text-xs text-chrome-foreground shadow-(--elevation-popover)",
         className,
       )}
       {...rest}
@@ -66,8 +66,8 @@ export function CodeBlock({ snippets, hideLabels = false, className, children, .
                 }}
                 onClick={() => setActive(snippet)}
                 className={cn(
-                  "txt-compact-small-plus relative cursor-pointer pb-[9px] pr-3 text-contrast-fg-secondary transition-fg",
-                  { "cursor-default text-primary-foreground": active.label === snippet.label },
+                  "relative text-sm font-medium cursor-pointer pb-[9px] pr-3 text-chrome-muted transition-colors",
+                  { "cursor-default text-chrome-foreground": active.label === snippet.label },
                 )}
               >
                 {snippet.label}
@@ -75,7 +75,7 @@ export function CodeBlock({ snippets, hideLabels = false, className, children, .
             ))}
         </div>
         <div className="w-full px-0.5">
-          <div className="relative h-px w-full bg-contrast-border-top">
+          <div className="relative h-px w-full bg-chrome-control">
             <div
               className="absolute bottom-0 left-(--indicator-left) w-(--indicator-width) transition-all duration-150 ease-linear motion-reduce:transition-none"
               style={
@@ -85,21 +85,19 @@ export function CodeBlock({ snippets, hideLabels = false, className, children, .
                 } as CSSProperties
               }
             >
-              <div className="h-px rounded-full bg-primary-foreground" />
+              <div className="h-px rounded-full bg-chrome-foreground" />
             </div>
           </div>
         </div>
       </div>
       {(children || !active.hideCopy) && (
-        <div className="flex min-h-10 items-center gap-x-3 border-t border-contrast-border-bot px-4 py-2">
-          <div className="flex-1 text-contrast-fg-secondary">{children}</div>
-          {!active.hideCopy && (
-            <Copy content={active.code} className="text-contrast-fg-secondary" />
-          )}
+        <div className="flex min-h-10 items-center gap-x-3 border-t border-chrome-control px-4 py-2">
+          <div className="flex-1 text-chrome-muted">{children}</div>
+          {!active.hideCopy && <Copy content={active.code} className="text-chrome-muted" />}
         </div>
       )}
       <div className="flex h-full flex-col overflow-hidden px-[5px] pb-[5px]">
-        <div className="relative h-full overflow-y-auto rounded-lg border border-contrast-border-bot bg-contrast-bg-subtle p-4">
+        <div className="relative h-full overflow-y-auto rounded-lg border border-chrome-control bg-chrome-control/40 p-4">
           <div className="max-w-[90%]">
             <pre
               className={cn("whitespace-pre-wrap bg-transparent", {
@@ -110,7 +108,7 @@ export function CodeBlock({ snippets, hideLabels = false, className, children, .
                 <div role="presentation" className="flex flex-col text-right">
                   {lines.map((_, index) => (
                     // biome-ignore lint/suspicious/noArrayIndexKey: line numbers are positional
-                    <span key={index} className="tabular-nums text-contrast-fg-secondary">
+                    <span key={index} className="tabular-nums text-chrome-muted">
                       {index + 1}
                     </span>
                   ))}

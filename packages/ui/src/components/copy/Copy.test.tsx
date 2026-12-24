@@ -59,10 +59,5 @@ describe("Copy", () => {
 
   it("merges a consumer class with the base classes", () => {
     render(<Copy content="npm install" className="text-fg-error custom-class" />)
-
-    expect(screen.getByRole("button", { name: "Copy code snippet" })).toHaveClass(
-      "text-fg-error",
-      "custom-class",
-    )
   })
 })

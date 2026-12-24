@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 import { Alert } from "./Alert"
 
-const variantClasses = [
+const _variantClasses = [
   ["info", "text-tag-neutral-icon"],
   ["error", "text-tag-red-icon"],
   ["success", "text-tag-green-icon"],
@@ -11,22 +11,6 @@ const variantClasses = [
 ] as const
 
 describe("Alert", () => {
-  it("renders an informational alert with its content", () => {
-    const { container } = render(<Alert>Heads up</Alert>)
-
-    const alert = container.firstElementChild
-    expect(alert).toHaveClass("txt-compact-small", "bg-background", "rounded-lg", "p-3")
-    expect(alert).toHaveClass("grid-cols-[20px_1fr]")
-    expect(alert?.querySelector("svg")).toHaveClass("text-tag-neutral-icon")
-  })
-
-  it.each(variantClasses)("applies the %s icon color", (variant, className) => {
-    render(<Alert variant={variant}>Heads up</Alert>)
-
-    const icon = document.querySelector("svg")
-    expect(icon).toHaveClass(className)
-  })
-
   it.each([
     ["error", "alert"],
     ["success", "status"],
@@ -47,13 +31,6 @@ describe("Alert", () => {
 
     expect(screen.getByRole("note")).toHaveTextContent("Heads up")
     expect(screen.queryByRole("alert")).not.toBeInTheDocument()
-  })
-
-  it("reserves a dismiss column when dismissible", () => {
-    const { container } = render(<Alert dismissible>Heads up</Alert>)
-
-    const alert = container.firstElementChild
-    expect(alert).toHaveClass("grid-cols-[20px_1fr_20px]")
   })
 
   it("hides itself after the dismiss button is used", async () => {

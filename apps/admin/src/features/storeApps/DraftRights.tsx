@@ -26,7 +26,7 @@ export function DraftRights({ review }: { review: DraftReview }) {
       {review.services.length > 0 ? (
         <>
           <Heading level="h2">Which services it talks to</Heading>
-          <ul className="txt-compact-small flex flex-col gap-1">
+          <ul className="text-sm flex flex-col gap-1">
             {review.services.map(({ host, key }) => (
               <li key={`${host} ${key}`}>
                 {host}
@@ -37,7 +37,7 @@ export function DraftRights({ review }: { review: DraftReview }) {
         </>
       ) : null}
       <Heading level="h2">When it runs</Heading>
-      <ul className="txt-compact-small flex flex-col gap-1">
+      <ul className="text-sm flex flex-col gap-1">
         {review.hasPage ? <li>When someone opens its page</li> : null}
         {review.storefront?.functions.map((run) => (
           <li key={run}>Whenever a visitor of the shop asks for it: {run}</li>
@@ -76,7 +76,7 @@ function Rights(props: {
         {props.label}
       </Text>
       {props.permissions.map((permission) => (
-        <Badge key={permission} size="2xsmall" color={props.color}>
+        <Badge key={permission} color={props.color}>
           {permission}
         </Badge>
       ))}

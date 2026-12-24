@@ -8,15 +8,6 @@ describe("Code", () => {
 
     const code = screen.getByText("npm install")
     expect(code.tagName).toBe("CODE")
-    expect(code).toHaveClass(
-      "txt-compact-small",
-      "inline-flex",
-      "rounded-md",
-      "border-tag-neutral-border",
-      "bg-tag-neutral-bg",
-      "font-mono",
-      "text-tag-neutral-text",
-    )
   })
 
   it("passes rest props to the code element", () => {

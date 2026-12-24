@@ -32,7 +32,7 @@ export function ForgotPasswordForm() {
               once and expires in one hour.
             </Alert>
           ) : null}
-          <Link to="/login" className="txt-compact-small self-center hover:underline">
+          <Link to="/login" className="text-sm self-center hover:underline">
             Back to sign in
           </Link>
         </>

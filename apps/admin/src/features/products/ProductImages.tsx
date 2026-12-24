@@ -4,6 +4,7 @@ import {
   Container,
   Heading,
   Hint,
+  IconButton,
   Input,
   Label,
   Select,
@@ -14,6 +15,7 @@ import {
   Text,
   toast,
 } from "@openmers/ui"
+import { ArrowLeft } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { MediaPicker } from "../../components/MediaPicker"
@@ -153,20 +155,19 @@ export function ProductImages({
               )}
               {canWrite ? (
                 <div className="flex gap-1">
-                  <Button
+                  <IconButton
                     type="button"
                     size="small"
-                    variant="secondary"
                     aria-label={`Move ${name} forward`}
                     disabled={index === 0 || save.isPending}
                     onClick={() => moveUp(index)}
                   >
-                    Forward
-                  </Button>
+                    <ArrowLeft />
+                  </IconButton>
                   <Button
                     type="button"
                     size="small"
-                    variant="danger"
+                    variant="secondary"
                     aria-label={`Remove ${name}`}
                     disabled={save.isPending}
                     onClick={() => set(ids.filter((id) => id !== item.id))}

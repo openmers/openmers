@@ -29,7 +29,7 @@ export function ChannelsField({
 
   return (
     <fieldset className="flex flex-col gap-2" disabled={disabled}>
-      <legend className="txt-compact-small-plus text-foreground">Channels</legend>
+      <legend className="text-sm font-medium text-foreground">Channels</legend>
       <Text size="small" className="text-muted-foreground">
         An empty selection means the {noun} is offered on no channel.
       </Text>

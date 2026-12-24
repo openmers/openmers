@@ -92,7 +92,7 @@ export function ReturnItem({
   return (
     <Container className="flex flex-col gap-2 rounded-lg border p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <Badge size="2xsmall">{statusLabel(item.state)}</Badge>
+        <Badge>{statusLabel(item.state)}</Badge>
         <Text size="small">{returnKindLabel(item.kind)}</Text>
         <Text size="small" className="text-muted-foreground">
           {formatDate(item.createdAt)}

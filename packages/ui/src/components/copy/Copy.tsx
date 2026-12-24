@@ -31,7 +31,10 @@ export function Copy({ children, className, content, variant = "default", ...res
       aria-label="Copy code snippet"
       title={text}
       type="button"
-      className={cn("h-fit w-fit", className)}
+      className={cn(
+        "h-fit w-fit rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid",
+        className,
+      )}
       onClick={copyToClipboard}
       {...rest}
     >

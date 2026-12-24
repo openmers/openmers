@@ -33,7 +33,7 @@ export function DraftOrderPage({ id }: { id: string }) {
     <div className="flex flex-col gap-3">
       <Container className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
-          <Link to="/orders/drafts" className="txt-compact-small-plus hover:underline">
+          <Link to="/orders/drafts" className="text-sm font-medium hover:underline">
             ← Draft orders
           </Link>
           <div className="flex items-center gap-2">
@@ -43,7 +43,7 @@ export function DraftOrderPage({ id }: { id: string }) {
               <Link
                 to="/orders/$orderId"
                 params={{ orderId: draft.order.id }}
-                className="txt-compact-small-plus hover:underline"
+                className="text-sm font-medium hover:underline"
               >
                 Order {draft.order.number}
               </Link>
@@ -51,7 +51,7 @@ export function DraftOrderPage({ id }: { id: string }) {
           </div>
         </div>
         {draft.exchangeOf ? (
-          <Text size="small" className="text-fg-muted">
+          <Text size="small" className="text-muted-foreground">
             Replaces goods returned from{" "}
             <Link
               to="/orders/$orderId"
@@ -67,7 +67,7 @@ export function DraftOrderPage({ id }: { id: string }) {
         <Totals draft={draft} />
         {editable ? <DraftOrderActions draft={draft} /> : null}
         {draft.status === "paying" ? (
-          <Text size="small" className="text-fg-muted">
+          <Text size="small" className="text-muted-foreground">
             A payment is under way, so the draft cannot be changed now.
           </Text>
         ) : null}
@@ -113,7 +113,7 @@ function Totals({ draft }: { draft: DraftOrder }) {
     <dl className="flex flex-wrap gap-6">
       {rows.map(([label, amount]) => (
         <div key={label} className="flex flex-col">
-          <dt className="txt-compact-small text-fg-muted">{label}</dt>
+          <dt className="text-sm text-muted-foreground">{label}</dt>
           <dd className="tabular-nums">{formatMoney(amount, currency)}</dd>
         </div>
       ))}

@@ -3,77 +3,23 @@ import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 import { Button } from "./Button"
 
-const variantClasses = [
-  [
-    "primary",
-    [
-      "bg-primary",
-      "text-primary-foreground",
-      "shadow-buttons-inverted",
-      "hover:bg-button-inverted-hover",
-      "active:bg-button-inverted-pressed",
-      "focus-visible:!shadow-buttons-inverted-focus",
-    ],
-  ],
-  [
-    "secondary",
-    [
-      "bg-secondary",
-      "text-foreground",
-      "shadow-buttons-neutral",
-      "hover:bg-button-neutral-hover",
-      "active:bg-button-neutral-pressed",
-      "focus-visible:shadow-buttons-neutral-focus",
-    ],
-  ],
-  [
-    "transparent",
-    [
-      "bg-button-transparent",
-      "hover:bg-button-transparent-hover",
-      "active:bg-button-transparent-pressed",
-      "disabled:!bg-transparent",
-    ],
-  ],
-  [
-    "danger",
-    [
-      "bg-destructive",
-      "text-fg-on-color",
-      "shadow-buttons-danger",
-      "hover:bg-button-danger-hover",
-      "active:bg-button-danger-pressed",
-      "focus-visible:shadow-buttons-danger-focus",
-    ],
-  ],
-] as const
-
-const sizeClasses = [
-  ["small", ["px-2", "py-1", "txt-compact-small-plus"]],
-  ["base", ["px-3", "py-1.5", "txt-compact-small-plus"]],
-  ["large", ["px-4", "py-2.5", "txt-compact-medium-plus"]],
-  ["xlarge", ["px-5", "py-3.5", "txt-compact-large-plus"]],
-] as const
-
 describe("Button", () => {
+  it.each([
+    ["primary", "default"],
+    ["secondary", "outline"],
+    ["transparent", "ghost"],
+    ["danger", "destructive"],
+  ] as const)("shows %s with the %s look", (variant, look) => {
+    render(<Button variant={variant}>Save</Button>)
+
+    expect(screen.getByRole("button", { name: "Save" })).toHaveAttribute("data-variant", look)
+  })
+
   it("renders a button with its accessible name and default variant", () => {
     render(<Button>Save</Button>)
 
     const button = screen.getByRole("button", { name: "Save" })
     expect(button).toBeInTheDocument()
-    expect(button).toHaveClass("bg-primary", "px-3", "py-1.5")
-  })
-
-  it.each(variantClasses)("applies the %s variant classes", (variant, classes) => {
-    render(<Button variant={variant}>Save</Button>)
-
-    expect(screen.getByRole("button", { name: "Save" })).toHaveClass(...classes)
-  })
-
-  it.each(sizeClasses)("applies the %s size classes", (size, classes) => {
-    render(<Button size={size}>Save</Button>)
-
-    expect(screen.getByRole("button", { name: "Save" })).toHaveClass(...classes)
   })
 
   it("activates with the keyboard", async () => {

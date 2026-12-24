@@ -46,31 +46,29 @@ export function TablePagination({
   return (
     <div
       className={cn(
-        "txt-compact-small-plus flex w-full items-center justify-between px-3 py-4 text-muted-foreground",
+        "flex w-full flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm text-muted-foreground tabular-nums",
         className,
       )}
       {...rest}
     >
-      <div className="inline-flex items-center gap-x-1 px-3 py-[5px]">
+      <div className="inline-flex items-center gap-1">
         <p>{from}</p>
-        <Minus className="text-fg-muted" aria-hidden="true" />
+        <Minus className="size-3" aria-hidden="true" />
         <p>{`${to} ${translations.of} ${count} ${translations.results}`}</p>
       </div>
-      <div className="flex items-center gap-x-2">
-        <div className="inline-flex items-center gap-x-1 px-3 py-[5px]">
-          <p>
-            {`${pageIndex + 1} ${translations.of} ${Math.max(pageCount, 1)} ${translations.pages}`}
-          </p>
-        </div>
+      <div className="flex items-center gap-1.5">
+        <p className="px-1.5">
+          {`${pageIndex + 1} ${translations.of} ${Math.max(pageCount, 1)} ${translations.pages}`}
+        </p>
         <Button
           type="button"
-          variant="transparent"
+          variant="secondary"
           onClick={previousPage}
           disabled={!canPreviousPage}
         >
           {translations.prev}
         </Button>
-        <Button type="button" variant="transparent" onClick={nextPage} disabled={!canNextPage}>
+        <Button type="button" variant="secondary" onClick={nextPage} disabled={!canNextPage}>
           {translations.next}
         </Button>
       </div>

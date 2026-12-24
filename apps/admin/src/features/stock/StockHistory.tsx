@@ -82,7 +82,9 @@ export function StockHistory({
               </>
             ) : null}
           </span>
-          {row.original.note ? <span className="text-fg-muted">{row.original.note}</span> : null}
+          {row.original.note ? (
+            <span className="text-muted-foreground">{row.original.note}</span>
+          ) : null}
         </span>
       ),
     }),
@@ -119,7 +121,7 @@ export function StockHistory({
   })
 
   return (
-    <DataTable instance={instance} className="rounded-lg bg-card shadow-elevation-card-rest">
+    <DataTable instance={instance}>
       <DataTableToolbar className="flex-wrap items-end justify-between gap-2">
         <Heading level="h2">Stock history</Heading>
         {levels.length > 1 ? (

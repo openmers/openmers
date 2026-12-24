@@ -164,7 +164,7 @@ export function CustomerGroupMembers({
                     </Text>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Badge size="2xsmall">{statusLabel(member.state)}</Badge>
+                    <Badge>{statusLabel(member.state)}</Badge>
                     {canWrite ? (
                       <Button
                         type="button"

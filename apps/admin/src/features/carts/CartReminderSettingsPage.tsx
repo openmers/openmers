@@ -79,7 +79,12 @@ function CartReminderForm({ saved }: { saved: Settings }) {
           onChange={(event) => setDelay(event.target.value)}
         />
         {delayValid ? null : (
-          <Text id="cart-reminder-delay-error" role="alert" size="small" className="text-fg-error">
+          <Text
+            id="cart-reminder-delay-error"
+            role="alert"
+            size="small"
+            className="text-destructive"
+          >
             Enter a whole number of hours between 1 and 168.
           </Text>
         )}

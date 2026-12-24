@@ -1,65 +1,42 @@
 import { CircleCheck, CircleExclamationPoint, CircleX, Info, X } from "lucide-react"
 import { type ComponentProps, useState } from "react"
-import { cn } from "../../utils/cn"
+import { AlertAction, AlertDescription, Alert as BaseAlert } from "../../ui/alert"
 import { IconButton } from "../icon-button"
-import { alertIconVariants } from "./variants"
 
 type Props = ComponentProps<"div"> & {
   variant?: "error" | "success" | "warning" | "info"
   dismissible?: boolean
 }
 
-const icons = {
-  info: Info,
-  error: CircleX,
-  success: CircleCheck,
-  warning: CircleExclamationPoint,
-}
-
 // Errors interrupt assistive tech; success and info are polite live updates; warnings stay static.
-const roles = {
-  info: "status",
-  error: "alert",
-  success: "status",
-  warning: undefined,
+const looks = {
+  info: { variant: "info", icon: Info, role: "status" },
+  error: { variant: "destructive", icon: CircleX, role: "alert" },
+  success: { variant: "success", icon: CircleCheck, role: "status" },
+  warning: { variant: "caution", icon: CircleExclamationPoint, role: undefined },
 } as const
 
-export function Alert({
-  variant = "info",
-  dismissible = false,
-  className,
-  children,
-  ...rest
-}: Props) {
+export function Alert({ variant = "info", dismissible = false, children, ...rest }: Props) {
   const [dismissed, setDismissed] = useState(false)
-  if (dismissed) {
-    return null
-  }
-  const Icon = icons[variant]
-
+  if (dismissed) return null
+  const { icon: Icon, ...look } = looks[variant]
   return (
-    <div
-      className={cn(
-        "txt-compact-small grid items-start gap-x-2 text-pretty rounded-lg border bg-background p-3",
-        dismissible ? "grid-cols-[20px_1fr_20px]" : "grid-cols-[20px_1fr]",
-        className,
-      )}
-      role={roles[variant]}
-      {...rest}
-    >
-      <Icon className={alertIconVariants({ variant })} aria-hidden="true" />
-      <div className="w-full">{children}</div>
-      {dismissible && (
-        <IconButton
-          size="2xsmall"
-          variant="transparent"
-          type="button"
-          aria-label="Dismiss"
-          onClick={() => setDismissed(true)}
-        >
-          <X className="text-fg-muted" aria-hidden="true" />
-        </IconButton>
-      )}
-    </div>
+    <BaseAlert {...look} {...rest}>
+      <Icon aria-hidden="true" />
+      <AlertDescription>{children}</AlertDescription>
+      {dismissible ? (
+        <AlertAction>
+          <IconButton
+            size="2xsmall"
+            variant="transparent"
+            type="button"
+            aria-label="Dismiss"
+            onClick={() => setDismissed(true)}
+          >
+            <X aria-hidden="true" />
+          </IconButton>
+        </AlertAction>
+      ) : null}
+    </BaseAlert>
   )
 }

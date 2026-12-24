@@ -38,7 +38,7 @@ const columns = [
   column.accessor("slug", { header: "Slug" }),
   column.accessor("productCount", {
     header: "Products",
-    cell: ({ row }) => <Badge size="2xsmall">{row.original.productCount}</Badge>,
+    cell: ({ row }) => <Badge>{row.original.productCount}</Badge>,
   }),
   column.accessor("parentId", {
     header: "Parent",
@@ -102,7 +102,7 @@ export function CollectionsPage() {
   })
 
   return (
-    <DataTable instance={instance} className="rounded-lg bg-card shadow-elevation-card-rest">
+    <DataTable instance={instance}>
       <DataTableToolbar className="flex-wrap gap-2">
         <Heading level="h2" className="mr-auto">
           Collections

@@ -9,7 +9,7 @@ export function MenuItemsCountCell({ handle }: { handle: string }) {
   if (query.isPending) return <Skeleton className="h-5 w-8" />
   if (query.error || !query.data) {
     return (
-      <Text size="small" className="text-fg-muted">
+      <Text size="small" className="text-muted-foreground">
         —
       </Text>
     )

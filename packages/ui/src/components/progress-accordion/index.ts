@@ -5,9 +5,3 @@ export {
   ProgressAccordionIndicator,
   ProgressAccordionItem,
 } from "./ProgressAccordion"
-export {
-  progressAccordionContentVariants,
-  progressAccordionHeaderVariants,
-  progressAccordionIndicatorVariants,
-  progressAccordionItemVariants,
-} from "./variants"

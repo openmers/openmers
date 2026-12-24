@@ -124,7 +124,7 @@ export function CustomerCreateDialog() {
                     <span
                       id={`new-customer-${field.name}-error`}
                       role="alert"
-                      className="txt-compact-xsmall text-fg-error"
+                      className="text-xs text-destructive"
                     >
                       {errors[field.name]}
                     </span>

@@ -84,7 +84,7 @@ export function PromotionSummary({
       </Text>
       <ul className="flex list-disc flex-col gap-1 pl-4">
         {lines.map((line) => (
-          <li key={line} className="txt-compact-small text-foreground">
+          <li key={line} className="text-sm text-foreground">
             {line}
           </li>
         ))}

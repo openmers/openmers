@@ -6,8 +6,3 @@ export {
   type TimeValue,
   useDateField,
 } from "./use-date-field"
-export {
-  dateSegmentLiteralVariants,
-  dateSegmentPlaceholderVariants,
-  dateSegmentVariants,
-} from "./variants"

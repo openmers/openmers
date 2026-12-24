@@ -26,7 +26,7 @@ function GroupView({
     <div className="flex flex-col gap-1">
       <div className="flex items-center gap-2">
         <span className="font-medium">{title}</span>
-        <Badge size="2xsmall">{group.count}</Badge>
+        <Badge>{group.count}</Badge>
       </div>
       {group.items.length === 0 ? (
         <span className="text-sm text-muted-foreground">None missing</span>

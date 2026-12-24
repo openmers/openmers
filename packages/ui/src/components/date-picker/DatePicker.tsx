@@ -1,19 +1,15 @@
 import type { DateValue } from "@internationalized/date"
 import { Calendar as CalendarIcon, X } from "lucide-react"
 import { useState } from "react"
+import { InputGroup } from "../../ui/input-group"
 import { cn } from "../../utils/cn"
 import { useLocale } from "../../utils/locale"
 import { Calendar } from "../calendar/Calendar"
 import { DateSegments } from "../date-segment/DateSegment"
 import { type Granularity, useDateField } from "../date-segment/use-date-field"
+import { IconButton } from "../icon-button"
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "../popover/Popover"
-import {
-  datePickerButtonVariants,
-  datePickerClearButtonVariants,
-  datePickerContentVariants,
-  datePickerGroupVariants,
-  datePickerPanelVariants,
-} from "./variants"
+import { datePickerContentVariants, datePickerGroupVariants } from "./variants"
 
 type DatePickerProps = {
   value?: DateValue
@@ -83,26 +79,33 @@ export function DatePicker({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverAnchor asChild>
-        <div
+        <InputGroup
           className={cn(
-            datePickerGroupVariants({ size, hasValue: Boolean(value), isOpen: open }),
+            datePickerGroupVariants({ size }),
+            "gap-1 focus-within:shadow-(--elevation-input-focus)",
+            open && "shadow-(--elevation-input-focus)",
             className,
           )}
         >
-          <PopoverTrigger
-            className={datePickerButtonVariants({ size })}
-            aria-label="Open calendar"
-            disabled={disabled}
-          >
-            <CalendarIcon />
+          <PopoverTrigger asChild>
+            <IconButton
+              type="button"
+              size="xsmall"
+              variant="transparent"
+              aria-label="Open calendar"
+              disabled={disabled}
+            >
+              <CalendarIcon />
+            </IconButton>
           </PopoverTrigger>
-          <fieldset data-date-field-input="" aria-label={ariaLabel}>
+          <fieldset data-date-field-input="" aria-label={ariaLabel} className="flex-1 text-sm">
             <DateSegments segments={segments} />
           </fieldset>
           {value && (
-            <button
+            <IconButton
               type="button"
-              className={datePickerClearButtonVariants()}
+              size="xsmall"
+              variant="transparent"
               aria-label="Clear date"
               disabled={disabled}
               onClick={(event) => {
@@ -112,13 +115,12 @@ export function DatePicker({
               }}
             >
               <X />
-            </button>
+            </IconButton>
           )}
-        </div>
+        </InputGroup>
       </PopoverAnchor>
       <PopoverContent className={datePickerContentVariants()}>
         <Calendar
-          className={datePickerPanelVariants()}
           value={value}
           onValueChange={(next) => {
             // Keep the time of day when the field is finer than a day.

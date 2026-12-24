@@ -31,7 +31,7 @@ export function AgentUsagePage() {
           Prompt and completion tokens the chat agent has used today (UTC) in this channel.
         </Text>
       </div>
-      <section className="flex max-w-lg flex-col gap-3 rounded-lg bg-card p-4 shadow-elevation-card-rest">
+      <section className="flex max-w-lg flex-col gap-3 squircle rounded-(--radius-card) bg-card p-4 shadow-(--elevation-card)">
         <Text>
           {limit > 0
             ? `${used.toLocaleString()} of ${limit.toLocaleString()} tokens used today`

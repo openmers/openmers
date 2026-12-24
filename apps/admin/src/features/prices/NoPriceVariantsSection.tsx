@@ -57,7 +57,7 @@ export function NoPriceVariantsSection({ priceListId }: { priceListId?: string }
     <div className="mx-6 flex flex-col gap-3">
       <div className="flex flex-wrap items-baseline gap-2">
         <Text className="font-medium">Variants without a price</Text>
-        <Text size="small" className="text-fg-muted">
+        <Text size="small" className="text-muted-foreground">
           {items.length}
           {nextCursor ? "+" : ""} in the default price list
         </Text>
@@ -67,7 +67,7 @@ export function NoPriceVariantsSection({ priceListId }: { priceListId?: string }
       ) : !query.data && items.length === 0 ? (
         <Skeleton className="h-16" />
       ) : items.length === 0 ? (
-        <Text size="small" className="text-fg-muted">
+        <Text size="small" className="text-muted-foreground">
           Every active variant has a price.
         </Text>
       ) : (
@@ -94,7 +94,9 @@ export function NoPriceVariantsSection({ priceListId }: { priceListId?: string }
                     item.sku
                   )}
                 </TableCell>
-                <TableCell className="tabular-nums text-fg-muted">{item.productPublicId}</TableCell>
+                <TableCell className="tabular-nums text-muted-foreground">
+                  {item.productPublicId}
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>

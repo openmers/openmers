@@ -77,12 +77,10 @@ export function TaxPage() {
   }
 
   return (
-    <Container className="flex flex-col gap-4 px-0">
-      <Heading level="h2" className="px-6">
-        Tax
-      </Heading>
+    <Container className="flex flex-col gap-4">
+      <Heading level="h2">Tax</Heading>
       {canWrite ? null : (
-        <Text size="small" className="px-6 text-muted-foreground">
+        <Text size="small" className="text-muted-foreground">
           Requires access to all channels.
         </Text>
       )}
@@ -93,7 +91,7 @@ export function TaxPage() {
       ) : !categories.data ? (
         <Skeleton className="mx-6 h-24" />
       ) : zones.length === 0 ? (
-        <Text size="small" className="px-6 text-muted-foreground">
+        <Text size="small" className="text-muted-foreground">
           No tax zones yet. Apply a country preset to create one.
         </Text>
       ) : (
@@ -147,7 +145,7 @@ export function TaxPage() {
         </Table>
       )}
 
-      <div className="flex flex-col gap-3 px-6">
+      <div className="flex flex-col gap-3">
         <Heading level="h3">Apply country preset</Heading>
         {presets.error ? (
           <Alert variant="error">{toApiError(presets.error).message}</Alert>

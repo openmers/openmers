@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import { Button } from "../button/Button"
-import { Skeleton } from "../skeleton/Skeleton"
+import { Skeleton } from "../skeleton"
 import { useDataTableContext } from "./context"
 import { DataTableFilterItem } from "./DataTableFilter"
 import { isEmptyFilterValue } from "./filter-utils"
@@ -24,7 +24,7 @@ export function DataTableFilterBar({
 
   if (instance.showSkeleton) {
     return (
-      <div className="flex w-full overflow-x-auto border-t px-6 py-2">
+      <div className="flex w-full overflow-x-auto pb-3">
         <div className="flex min-h-[28px] flex-nowrap items-center gap-2 md:flex-wrap">
           {entries.map((entry) => (
             <Skeleton key={entry.id} className="h-7 w-[180px]" />
@@ -41,7 +41,7 @@ export function DataTableFilterBar({
   }
 
   return (
-    <div className="flex w-full flex-nowrap items-center justify-between gap-2 overflow-x-auto border-t px-6 py-2">
+    <div className="flex w-full flex-nowrap items-center justify-between gap-2 overflow-x-auto pb-3">
       <div className="flex min-h-[28px] flex-nowrap items-center gap-2 md:flex-wrap">
         {entries.map((entry) => (
           <DataTableFilterItem
@@ -58,7 +58,7 @@ export function DataTableFilterBar({
             variant="transparent"
             size="small"
             type="button"
-            className="shrink-0 whitespace-nowrap text-fg-muted hover:text-muted-foreground"
+            className="shrink-0 whitespace-nowrap text-muted-foreground"
             onClick={instance.clearFilters}
           >
             {clearAllFiltersLabel}

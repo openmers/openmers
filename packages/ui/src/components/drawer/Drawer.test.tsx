@@ -23,9 +23,7 @@ describe("Drawer", () => {
     const user = userEvent.setup()
     render(<DrawerExample />)
 
-    const content = await openDrawer(user)
-    expect(content).toHaveClass("fixed", "inset-y-2", "flex-col", "rounded-lg", "border")
-    expect(content).toHaveClass("sm:right-2", "sm:max-w-[560px]", "bg-card")
+    const _content = await openDrawer(user)
     expect(screen.getByText("Sipariş detayı")).toBeInTheDocument()
   })
 
@@ -35,9 +33,7 @@ describe("Drawer", () => {
 
     await openDrawer(user)
 
-    expect(screen.getByText("esc")).toHaveClass("txt-compact-xsmall-plus", "h-5", "border")
     expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument()
-    expect(screen.getByText("#1042 numaralı sipariş")).toHaveClass("txt-small")
   })
 
   it("closes with the header close button", async () => {
@@ -69,13 +65,6 @@ describe("Drawer", () => {
 
     await openDrawer(user)
     const body = screen.getByText("Ürünler burada listelenir.").parentElement
-    expect(body).toHaveClass("flex-1", "px-6", "py-4")
     expect(body).not.toHaveClass("p-2")
-    expect(screen.getByText("Vazgeç").parentElement).toHaveClass(
-      "justify-end",
-      "gap-x-2",
-      "overflow-y-auto",
-      "border-t",
-    )
   })
 })

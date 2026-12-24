@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
-import { Kbd } from "./Kbd"
+import { Kbd } from "."
 
 describe("Kbd", () => {
   it("renders a keyboard key with the neutral tag styles", () => {
@@ -8,14 +8,6 @@ describe("Kbd", () => {
 
     const kbd = screen.getByText("K")
     expect(kbd.tagName).toBe("KBD")
-    expect(kbd).toHaveClass(
-      "h-5",
-      "min-w-[20px]",
-      "rounded-md",
-      "border-tag-neutral-border",
-      "bg-tag-neutral-bg",
-      "txt-compact-xsmall-plus",
-    )
   })
 
   it("passes rest props to the kbd element", () => {

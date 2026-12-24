@@ -5,67 +5,78 @@ const here = new URL(".", import.meta.url)
 const tokens = JSON.parse(readFileSync(new URL("src/tokens.json", here), "utf8"))
 const out = new URL("../ui/src/theme.css", here)
 
-const decls = (obj, indent) =>
-  Object.entries(obj)
-    .map(([k, v]) => `${indent}${k}: ${v};`)
-    .join("\n")
 const vars = (obj, prefix = "") =>
-  decls(Object.fromEntries(Object.entries(obj).map(([k, v]) => [`--${prefix}${k}`, v])), "  ")
-const refs = (prefix, names) => names.map((n) => `  --${prefix}-${n}: var(--${n});`).join("\n")
+  Object.entries(obj)
+    .map(([name, value]) => `  --${prefix}${name}: ${value};`)
+    .join("\n")
 
-const colorNames = [...Object.keys(tokens.colors.light), ...Object.keys(tokens.colorAliases)]
-const aliasVars = Object.fromEntries(
-  Object.entries(tokens.colorAliases).map(([k, v]) => [k, `var(--${v})`]),
-)
-
-const typography = Object.entries(tokens.typography)
+const colorNames = Object.keys(tokens.colors.light)
+const colors = colorNames.map((name) => `  --color-${name}: var(--${name});`).join("\n")
+const text = Object.entries(tokens.text)
   .map(
-    ([name, t]) => `@utility ${name} {
-  font-family: ${tokens.typographyFonts[t.fontFamily]};
-  font-size: ${t.fontSize};
-  line-height: ${t.lineHeight};
-  font-weight: ${t.fontWeight};
-}`,
+    ([name, size]) =>
+      `  --text-${name}: ${size.fontSize};\n  --text-${name}--line-height: ${size.lineHeight};`,
   )
-  .join("\n\n")
+  .join("\n")
 
-const keyframes = Object.entries(tokens.keyframes)
-  .map(([name, steps]) => {
-    const body = Object.entries(steps)
-      .map(([step, props]) => `  ${step} {\n${decls(props, "    ")}\n  }`)
-      .join("\n")
-    return `@keyframes ${name} {\n${body}\n}`
-  })
-  .join("\n\n")
+/** `data-open:` and friends: one name for the state Radix writes and for a plain data attribute. */
+const states = [
+  ["open", '[data-state="open"]'],
+  ["closed", '[data-state="closed"]'],
+  ["checked", '[data-state="checked"]'],
+  ["unchecked", '[data-state="unchecked"]'],
+  ["active", '[data-state="active"]'],
+  ["horizontal", '[data-orientation="horizontal"]'],
+  ["vertical", '[data-orientation="vertical"]'],
+]
+const variants = states
+  .map(
+    ([name, selector]) =>
+      `@custom-variant data-${name} (&:where(${selector}, [data-${name}]:not([data-${name}="false"])));`,
+  )
+  .join("\n")
 
 const css = `/* GENERATED, do not edit by hand. Source: packages/tokens/src/tokens.json, command: pnpm --filter @openmers/tokens build:theme */
-/* Original Openmers design tokens. */
+@import "tw-animate-css";
+@import "inter-ui/inter-variable.css";
 
 @custom-variant dark (&:where(.dark, .dark *, [data-mode="dark"], [data-mode="dark"] *));
+${variants}
 
 @theme inline {
-${refs("color", colorNames)}
-
-${refs("shadow", Object.keys(tokens.shadows.light))}
+${colors}
 
   --font-sans: ${tokens.fonts.sans};
   --font-mono: ${tokens.fonts.mono};
 
-${vars(tokens.radius, "radius-")}
+${text}
 
-${vars(tokens.animation, "animate-")}
+${vars(tokens.radius, "radius-")}
 }
 
 :root {
 ${vars(tokens.colors.light)}
-${vars(aliasVars)}
-${vars(tokens.shadows.light)}
+
+${vars(tokens.root)}
 }
 
 .dark,
 [data-mode="dark"] {
 ${vars(tokens.colors.dark)}
-${vars(tokens.shadows.dark)}
+
+${vars(tokens.rootDark)}
+}
+
+@utility squircle {
+  corner-shape: superellipse(1.333);
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 @layer base {
@@ -73,10 +84,20 @@ ${vars(tokens.shadows.dark)}
     border-color: var(--border);
   }
 
-  /* Icons render at 15px here; lucide defaults to 24px. An explicit size class (size-*) overrides this. */
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    letter-spacing: -0.01em;
+    font-feature-settings: "calt", "ss03", "cv02", "cv03", "cv04", "cv09";
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Icons render at 16px here; lucide defaults to 24px. An explicit size class (size-*) overrides this. */
   svg.lucide {
-    width: 15px;
-    height: 15px;
+    width: 1rem;
+    height: 1rem;
   }
 
   button:not(:disabled),
@@ -84,17 +105,7 @@ ${vars(tokens.shadows.dark)}
     cursor: pointer;
   }
 }
-
-@utility transition-fg {
-  transition-property: ${tokens.transitionProperty.fg};
-  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
-  transition-duration: var(--tw-duration, var(--default-transition-duration));
-}
-
-${typography}
-
-${keyframes}
 `
 
 writeFileSync(out, css)
-console.log(`theme.css yazıldı: ${colorNames.length} renk adı`)
+console.log(`theme.css written: ${colorNames.length} colours`)

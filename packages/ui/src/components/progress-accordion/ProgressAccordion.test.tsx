@@ -11,13 +11,11 @@ describe("ProgressAccordion", () => {
 
     const items = document.querySelectorAll("[data-accordion-item]")
     expect(items).toHaveLength(2)
-    expect(items[0]).toHaveClass("border-border", "border-b", "last-of-type:border-b-0")
   })
 
   it("renders the open item and its content", () => {
     render(<ProgressAccordionExample />)
 
-    expect(screen.getByText("Adres")).toHaveClass("h3-core", "text-foreground", "gap-4", "px-6")
     expect(screen.getByText("Adres bilgileri")).toBeInTheDocument()
     expect(screen.getByText("Adres").closest("[data-accordion-item]")).toHaveAttribute(
       "data-state",
@@ -30,7 +28,6 @@ describe("ProgressAccordion", () => {
 
     const indicators = document.querySelectorAll("[data-status]")
     expect(indicators[0]).toHaveAttribute("data-status", "completed")
-    expect(indicators[0]).toHaveClass("h-12", "w-12", "text-fg-muted")
     expect(indicators[1]).toHaveAttribute("data-status", "in-progress")
   })
 
@@ -68,18 +65,6 @@ describe("ProgressAccordion", () => {
     expect(trigger.querySelector("svg")).toHaveClass(
       "group-data-[state=open]:rotate-45",
       "transition-transform",
-    )
-  })
-
-  it("applies the content animation classes", () => {
-    render(<ProgressAccordionExample />)
-
-    const content = document.querySelector("[data-accordion-content]")
-    expect(content).toHaveClass(
-      "overflow-hidden",
-      "pl-[88px]",
-      "pr-6",
-      "data-[state=open]:animate-accordion-down",
     )
   })
 })

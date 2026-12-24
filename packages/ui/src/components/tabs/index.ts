@@ -1,2 +1,1 @@
-export { Tabs, TabsContent, TabsList, TabsTrigger } from "./Tabs"
-export { tabsContentVariants, tabsListVariants, tabsTriggerVariants } from "./variants"
+export { Tabs, TabsContent, TabsList, TabsTrigger } from "../../ui/tabs"

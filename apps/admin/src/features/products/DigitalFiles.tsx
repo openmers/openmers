@@ -88,18 +88,16 @@ export function DigitalFiles({ variantId, sku }: { variantId: string; sku: strin
   }
 
   return (
-    <Container className="flex flex-col gap-3 px-0">
-      <Heading level="h3" className="px-6">
-        Downloadable files: {sku}
-      </Heading>
+    <Container className="flex flex-col gap-3">
+      <Heading level="h3">Downloadable files: {sku}</Heading>
       {query.error ? (
-        <Text role="alert" className="px-6 text-fg-error">
+        <Text role="alert" className="text-destructive">
           {toApiError(query.error).message}
         </Text>
       ) : !query.data ? (
         <Skeleton className="mx-6 h-12" />
       ) : query.data.items.length === 0 ? (
-        <Text className="px-6 text-fg-muted">No file yet; buyers receive nothing.</Text>
+        <Text className="text-muted-foreground">No file yet; buyers receive nothing.</Text>
       ) : (
         <Table>
           <TableHeader>
@@ -137,7 +135,7 @@ export function DigitalFiles({ variantId, sku }: { variantId: string; sku: strin
         </Table>
       )}
       {canWrite ? (
-        <div className="flex flex-wrap items-end gap-3 px-6">
+        <div className="flex flex-wrap items-end gap-3">
           <div className="flex flex-col gap-1">
             <Label htmlFor={`file-${variantId}`}>File (PDF, ZIP, EPUB or image)</Label>
             <Input
@@ -166,7 +164,7 @@ export function DigitalFiles({ variantId, sku }: { variantId: string; sku: strin
         </div>
       ) : null}
       {error ? (
-        <Text role="alert" className="px-6 text-fg-error">
+        <Text role="alert" className="text-destructive">
           {error}
         </Text>
       ) : null}

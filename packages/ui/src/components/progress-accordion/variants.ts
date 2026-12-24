@@ -1,17 +1,16 @@
 import { cva } from "class-variance-authority"
 
-// Adapted for the Openmers design system. `border-ui-border-base` → `border-border`.
-export const progressAccordionItemVariants = cva("border-border border-b last-of-type:border-b-0")
+export const progressAccordionItemVariants = cva("border-divider not-last:border-b")
 
 export const progressAccordionHeaderVariants = cva(
-  "h3-core text-foreground group flex w-full flex-1 items-center gap-4 px-6",
+  "group flex w-full flex-1 items-center gap-3 px-4 py-1 text-sm font-medium",
 )
 
 export const progressAccordionIndicatorVariants = cva(
-  "text-fg-muted group-data-[state=open]:text-fg-interactive flex h-12 w-12 items-center justify-center",
+  "flex size-8 items-center justify-center text-placeholder group-data-open:text-foreground data-[status=completed]:text-success-icon",
 )
 
 export const progressAccordionContentVariants = cva([
-  "overflow-hidden pl-[88px] pr-6",
-  "data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down",
+  "overflow-hidden pr-4 pl-15 text-sm",
+  "data-closed:animate-accordion-up data-open:animate-accordion-down",
 ])

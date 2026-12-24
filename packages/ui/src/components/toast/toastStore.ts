@@ -22,7 +22,7 @@ export type PromiseToastProps = {
   id?: string | number
 }
 
-const DEFAULT_POSITION = "top-right" as const
+const DEFAULT_POSITION = "bottom-center" as const
 
 function createUniqueId() {
   return Math.random().toString(36).slice(2, 8)

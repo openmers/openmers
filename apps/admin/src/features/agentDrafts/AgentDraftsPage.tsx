@@ -129,7 +129,7 @@ export function AgentDraftsPage() {
           until you publish them.
         </Text>
       ) : (
-        <div className="overflow-x-auto rounded-lg bg-card shadow-elevation-card-rest">
+        <div className="overflow-x-auto squircle rounded-(--radius-card) bg-card shadow-(--elevation-card)">
           <Table>
             <TableHeader>
               <TableRow>

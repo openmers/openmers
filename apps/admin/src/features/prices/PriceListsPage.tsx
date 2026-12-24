@@ -40,8 +40,8 @@ export function PriceListsPage() {
   const query = useQuery(rpc.admin.priceLists.list.queryOptions({ input: {} }))
 
   return (
-    <Container className="flex flex-col gap-3 px-0">
-      <div className="flex flex-wrap items-center gap-3 px-6">
+    <Container className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Heading level="h2">Price lists</Heading>
         {canWrite ? (
           <Button type="button" size="small" onClick={() => setCreating(true)}>
@@ -56,7 +56,7 @@ export function PriceListsPage() {
       ) : !query.data ? (
         <Skeleton className="mx-6 h-24" />
       ) : query.data.length === 0 ? (
-        <Text className="px-6 text-fg-muted">No price lists yet.</Text>
+        <Text className="text-muted-foreground">No price lists yet.</Text>
       ) : (
         <Table>
           <TableHeader>

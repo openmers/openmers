@@ -66,11 +66,11 @@ export function DraftOrdersPage() {
   })
 
   return (
-    <DataTable instance={instance} className="rounded-lg bg-card shadow-elevation-card-rest">
+    <DataTable instance={instance}>
       <DataTableToolbar className="flex-wrap justify-between gap-2">
         <div className="flex flex-col gap-1">
           <Heading level="h2">Draft orders</Heading>
-          <Text size="small" className="text-fg-muted">
+          <Text size="small" className="text-muted-foreground">
             {ABOUT}
           </Text>
         </div>

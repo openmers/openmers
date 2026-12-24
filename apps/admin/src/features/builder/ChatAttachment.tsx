@@ -49,9 +49,7 @@ export function CsvAttachmentBar({
     <div className="flex flex-col gap-2">
       {attachment && (
         <div className="flex items-center gap-2">
-          <Badge size="2xsmall" color="blue">
-            CSV
-          </Badge>
+          <Badge color="blue">CSV</Badge>
           <Text size="small" className="min-w-0 flex-1 truncate">
             {attachment.name}
           </Text>

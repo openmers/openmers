@@ -1,39 +1,22 @@
-import { LoaderCircle } from "lucide-react"
 import type { ComponentProps } from "react"
-import { cn } from "../../utils/cn"
-import { type IconButtonVariants, iconButtonVariants } from "./variants"
+import { Button as BaseButton } from "../../ui/button"
 
-type Props = ComponentProps<"button"> &
-  IconButtonVariants & {
-    isLoading?: boolean
-  }
+const variants = { primary: "outline", transparent: "ghost" } as const
+const sizes = {
+  "2xsmall": "icon-xs",
+  xsmall: "icon-sm",
+  small: "icon",
+  base: "icon",
+  large: "icon-lg",
+  xlarge: "icon-lg",
+} as const
 
-export function IconButton({
-  variant,
-  size,
-  className,
-  isLoading = false,
-  disabled,
-  children,
-  ...rest
-}: Props) {
-  return (
-    <button
-      {...rest}
-      className={cn(iconButtonVariants({ variant, size }), className)}
-      disabled={disabled || isLoading}
-      aria-busy={isLoading ? "true" : undefined}
-    >
-      {isLoading ? (
-        <span className="pointer-events-none">
-          <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-muted">
-            <LoaderCircle className="animate-spin" aria-hidden="true" />
-          </div>
-          {children}
-        </span>
-      ) : (
-        children
-      )}
-    </button>
-  )
+type Props = ComponentProps<"button"> & {
+  variant?: keyof typeof variants
+  size?: keyof typeof sizes
+  isLoading?: boolean
+}
+
+export function IconButton({ variant = "primary", size = "base", isLoading, ...rest }: Props) {
+  return <BaseButton variant={variants[variant]} size={sizes[size]} loading={isLoading} {...rest} />
 }

@@ -6,4 +6,3 @@ export {
   PopoverSeparator,
   PopoverTrigger,
 } from "./Popover"
-export { popoverContentVariants, popoverSeparatorVariants } from "./variants"

@@ -72,7 +72,7 @@ export function FollowPriceList({ list, lists }: { list: PriceList; lists: Price
   return (
     <form className="flex flex-col gap-3" onSubmit={submit} noValidate>
       <Heading level="h3">Price rule</Heading>
-      <Text size="small" className="text-fg-muted">
+      <Text size="small" className="text-muted-foreground">
         Take the prices from another list and keep them in step with it. A price you type in below
         stays as you typed it.
       </Text>

@@ -1,11 +1,5 @@
 import { type ComponentProps, Fragment, type ReactNode, useEffect, useRef, useState } from "react"
 import { cn } from "../../utils/cn"
-import {
-  otpCellVariants,
-  otpGroupVariants,
-  otpInputVariants,
-  otpSeparatorVariants,
-} from "./variants"
 
 type OtpInputProps = Omit<ComponentProps<"div">, "onChange" | "defaultValue"> & {
   value?: string
@@ -68,21 +62,28 @@ export function OtpInput({
   )
 
   return (
-    <div data-pin-input-root="" className={cn(otpInputVariants(), "relative", className)} {...rest}>
+    <div
+      data-pin-input-root=""
+      className={cn("relative flex w-fit items-center gap-3", className)}
+      {...rest}
+    >
       {groups.map((group, groupIndex) => (
         <Fragment key={group[0]}>
           {groupIndex > 0 && separator && (
-            <span className={otpSeparatorVariants()} aria-hidden="true">
+            <span className="text-placeholder" aria-hidden="true">
               {separator}
             </span>
           )}
-          <div className={otpGroupVariants()}>
+          <div className="flex items-center gap-1.5">
             {group.map((index) => (
               <div
                 key={index}
                 data-pin-input-cell=""
                 aria-invalid={ariaInvalid}
-                className={cn(otpCellVariants(), inputClassName)}
+                className={cn(
+                  "squircle flex h-10 w-9 items-center justify-center rounded-(--radius-control) bg-background text-base font-medium shadow-(--elevation-input) transition-shadow duration-100 aria-invalid:shadow-(--elevation-input-error) data-active:shadow-(--elevation-input-focus) data-disabled:bg-muted data-disabled:text-disabled-foreground dark:bg-card",
+                  inputClassName,
+                )}
                 data-active={index === activeIndex ? "" : undefined}
                 data-disabled={disabled ? "" : undefined}
               >

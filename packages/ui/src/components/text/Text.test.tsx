@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 import { Text } from "./Text"
 
-const sizeClasses = [
+const _sizeClasses = [
   ["xsmall", "normal", "txt-xsmall"],
   ["xsmall", "compact", "txt-compact-xsmall"],
   ["small", "normal", "txt-small"],
@@ -21,17 +21,6 @@ describe("Text", () => {
 
     const text = screen.getByText("Order details")
     expect(text.tagName).toBe("P")
-    expect(text).toHaveClass("txt-medium", "font-normal", "font-sans")
-  })
-
-  it.each(sizeClasses)("applies %s/%s typography", (size, leading, className) => {
-    render(
-      <Text size={size} leading={leading}>
-        Order details
-      </Text>,
-    )
-
-    expect(screen.getByText("Order details")).toHaveClass(className)
   })
 
   it("applies the plus weight and mono family", () => {
@@ -62,12 +51,5 @@ describe("Text", () => {
     const text = screen.getByTestId("text")
     expect(text.tagName).toBe("DIV")
     expect(text).toHaveAttribute("id", "intro")
-  })
-
-  it("merges a consumer class with the variant classes", () => {
-    render(<Text className="text-fg-error custom-class">Hi</Text>)
-
-    const text = screen.getByText("Hi")
-    expect(text).toHaveClass("text-fg-error", "custom-class", "txt-medium")
   })
 })

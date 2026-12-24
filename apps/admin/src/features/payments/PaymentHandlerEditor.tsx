@@ -107,7 +107,7 @@ export function PaymentHandlerEditor({
 
   return (
     <fieldset className="flex flex-col gap-3" disabled={disabled}>
-      <legend className="txt-compact-small-plus text-foreground">Handler</legend>
+      <legend className="text-sm font-medium text-foreground">Handler</legend>
       <div className="flex max-w-sm flex-col gap-1">
         <Label htmlFor="handler-code">Handler type</Label>
         <Select value={code} disabled={disabled} onValueChange={changeCode}>

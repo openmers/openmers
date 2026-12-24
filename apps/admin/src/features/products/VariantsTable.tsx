@@ -66,8 +66,8 @@ export function VariantsTable({
   if (cells.isLoading) return <Skeleton className="h-56 w-full" />
   const failure = categories.error ?? cells.error
   return (
-    <Container className="flex flex-col gap-3 px-0">
-      <div className="flex flex-wrap items-center justify-between gap-3 px-6">
+    <Container className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Heading level="h3">Variants</Heading>
         {canWrite ? (
           <div className="flex flex-wrap gap-2">
@@ -129,11 +129,11 @@ export function VariantsTable({
         </TableBody>
       </Table>
       {found.length === 0 ? (
-        <Text size="small" className="px-6 text-muted-foreground">
+        <Text size="small" className="text-muted-foreground">
           No variant matches the search.
         </Text>
       ) : null}
-      <div className="flex justify-end gap-2 px-6">
+      <div className="flex justify-end gap-2">
         {found.length > limit && limit < MAX_SHOWN ? (
           <Button type="button" variant="secondary" onClick={() => setLimit(limit + STEP)}>
             Show more variants

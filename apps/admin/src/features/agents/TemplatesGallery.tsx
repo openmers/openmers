@@ -25,9 +25,7 @@ export function TemplatesGallery({ items, onChanged }: Props) {
         <article key={template.key} className="flex flex-col gap-2 rounded-lg border bg-card p-4">
           <div className="flex items-center justify-between gap-2">
             <Text weight="plus">{template.name}</Text>
-            <Badge color="grey" size="2xsmall">
-              {template.category}
-            </Badge>
+            <Badge color="grey">{template.category}</Badge>
           </div>
           <Text size="small" className="text-muted-foreground">
             {template.description}

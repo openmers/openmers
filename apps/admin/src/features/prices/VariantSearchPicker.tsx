@@ -59,7 +59,7 @@ export function VariantSearchPicker({
         onChange={(event) => setQ(event.currentTarget.value)}
       />
       {query.error ? (
-        <Text role="alert" className="text-fg-error">
+        <Text role="alert" className="text-destructive">
           {toApiError(query.error).message}
         </Text>
       ) : null}

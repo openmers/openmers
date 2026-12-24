@@ -62,7 +62,7 @@ export function PendingTransfersCard() {
   if (items.length === 0) return null
 
   return (
-    <div className="rounded-lg bg-card p-6 shadow-elevation-card-rest">
+    <div className="squircle rounded-(--radius-card) bg-card p-6 shadow-(--elevation-card)">
       <Heading level="h2">Bank transfers</Heading>
       <Text size="small" className="mt-2 text-muted-foreground">
         Unpaid manual transfers reserve stock until they are confirmed or expire.
@@ -78,7 +78,7 @@ export function PendingTransfersCard() {
                 <Link
                   to="/orders/$orderId"
                   params={{ orderId: item.orderId }}
-                  className="txt-compact-small-plus hover:underline"
+                  className="text-sm font-medium hover:underline"
                 >
                   {item.number}
                 </Link>

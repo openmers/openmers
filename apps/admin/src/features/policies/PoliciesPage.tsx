@@ -9,7 +9,7 @@ import { NotFound } from "../shell/NotFound"
 import { PolicyDialog } from "./PolicyDialog"
 import { POLICIES } from "./policyRoles"
 
-const CARD = "overflow-hidden rounded-xl bg-card shadow-elevation-card-rest"
+const CARD = "overflow-hidden squircle rounded-(--radius-card) bg-card shadow-(--elevation-card)"
 const ROW = "flex items-center gap-3 px-4 hover:bg-muted"
 
 /** Settings → Policies: the return rules and every written policy with whether it is published. */
@@ -43,7 +43,7 @@ export function PoliciesPage({ role: openRole }: { role?: string }) {
                 <Text size="small" weight="plus" className="flex-1">
                   Default rules
                 </Text>
-                <Badge size="2xsmall">
+                <Badge>
                   {rules.data.customerCanRequest
                     ? `${rules.data.maxDays} days to return`
                     : "Customers cannot ask for returns"}
@@ -73,13 +73,11 @@ export function PoliciesPage({ role: openRole }: { role?: string }) {
                       {policy?.required && !live ? (
                         <StatusBadge color="orange">Required</StatusBadge>
                       ) : null}
-                      {policy?.automated ? <Badge size="2xsmall">Automated</Badge> : null}
+                      {policy?.automated ? <Badge>Automated</Badge> : null}
                       {live ? (
                         <StatusBadge color="green">Published</StatusBadge>
                       ) : (
-                        <Badge size="2xsmall">
-                          {policy?.page ? "Not visible" : "No policy set"}
-                        </Badge>
+                        <Badge>{policy?.page ? "Not visible" : "No policy set"}</Badge>
                       )}
                       <ChevronRight aria-hidden />
                     </span>

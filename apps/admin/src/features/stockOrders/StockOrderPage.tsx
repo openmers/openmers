@@ -29,14 +29,14 @@ export function StockOrderPage({ id }: { id: string }) {
       <Container className="flex flex-col gap-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex flex-col gap-1">
-            <Link to={text.path} className="txt-compact-small-plus hover:underline">
+            <Link to={text.path} className="text-sm font-medium hover:underline">
               ← {text.title}
             </Link>
             <div className="flex items-center gap-2">
               <Heading level="h2">{order.number}</Heading>
               <Badge>{statusLabel(order.kind, { status: order.status, done })}</Badge>
             </div>
-            <Text size="small" className="text-fg-muted">
+            <Text size="small" className="text-muted-foreground">
               {from ? `${from.name} → ${order.location.name}` : `To ${order.location.name}`}
               {order.sentAt ? ` · sent ${formatDate(order.sentAt)}` : ""}
               {order.finishedAt ? ` · finished ${formatDate(order.finishedAt)}` : ""}

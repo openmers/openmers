@@ -5,10 +5,4 @@ export {
   ProgressTabsList,
   ProgressTabsTrigger,
 } from "./ProgressTabs"
-export {
-  type ProgressStatus,
-  progressTabsContentVariants,
-  progressTabsIndicatorVariants,
-  progressTabsListVariants,
-  progressTabsTriggerVariants,
-} from "./variants"
+export type { ProgressStatus } from "./variants"

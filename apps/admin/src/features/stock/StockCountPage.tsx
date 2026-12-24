@@ -53,11 +53,11 @@ export function StockCountPage() {
   return (
     <Container className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <Link to="/stock" className="txt-compact-small-plus hover:underline">
+        <Link to="/stock" className="text-sm font-medium hover:underline">
           ← Stock
         </Link>
         <Heading level="h2">Count stock</Heading>
-        <Text className="text-fg-muted">
+        <Text className="text-muted-foreground">
           Leave a row empty if you did not count it. Units sold while you count are not lost: such a
           row is shown again to recount.
         </Text>
@@ -94,7 +94,7 @@ export function StockCountPage() {
       {levels.isPending && !error ? (
         <Skeleton className="h-40" />
       ) : rows.length === 0 ? (
-        <Text className="text-fg-muted">No stock at this location matches.</Text>
+        <Text className="text-muted-foreground">No stock at this location matches.</Text>
       ) : (
         <Table>
           <TableHeader>

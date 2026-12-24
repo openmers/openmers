@@ -70,7 +70,7 @@ export function OrderBulkTagDialog({
             {action === "remove" ? "Remove a tag from" : "Add a tag to"} {plural(orderIds.length)}.
           </PromptDescription>
         </PromptHeader>
-        <div className="px-6 pb-4">
+        <div className="px-5 pb-4">
           <Input
             aria-label="Order tag"
             placeholder="e.g. urgent"

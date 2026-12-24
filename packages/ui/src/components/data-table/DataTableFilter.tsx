@@ -41,7 +41,7 @@ function hasFilterValue(filter: unknown) {
   return true
 }
 
-const TRIGGER_BASE = "outline-hidden transition-fg hover:bg-accent active:bg-bg-base-pressed"
+const TRIGGER_BASE = "outline-none transition-colors hover:bg-accent-active"
 
 export function DataTableFilterItem({
   id,
@@ -159,19 +159,21 @@ export function DataTableFilterItem({
 
   return (
     <Popover open={open} onOpenChange={handleOpenChange}>
-      <div className="flex shrink-0 items-stretch overflow-hidden rounded-md bg-bg-field txt-compact-small-plus shadow-borders-base">
-        <div className={cn("flex items-center px-2 py-1 text-fg-muted", { "border-r": hasValue })}>
+      <div className="flex shrink-0 items-stretch squircle overflow-hidden rounded-(--radius-badge) bg-neutral text-xs/4 font-medium">
+        <div
+          className={cn("flex items-center px-2 py-1 text-muted-foreground", { "pr-0": hasValue })}
+        >
           {label}
         </div>
         {hasValue ? (
           <>
             {(meta.type === "select" || meta.type === "multiselect" || meta.type === "radio") && (
-              <div className="flex items-center border-r px-2 py-1 text-fg-muted">is</div>
+              <div className="flex items-center px-1 py-1 text-muted-foreground">is</div>
             )}
             <PopoverTrigger
-              className={cn("flex flex-1 items-center border-r px-2 py-1", TRIGGER_BASE, {
-                "text-muted-foreground": display.displayValue,
-                "text-fg-muted": !display.displayValue,
+              className={cn("flex flex-1 items-center px-1 py-1", TRIGGER_BASE, {
+                "text-foreground": display.displayValue,
+                "text-muted-foreground": !display.displayValue,
               })}
             >
               {display.displayValue ?? " "}
@@ -179,7 +181,10 @@ export function DataTableFilterItem({
             <button
               type="button"
               aria-label={`Remove ${label} filter`}
-              className={cn("flex size-7 items-center justify-center text-fg-muted", TRIGGER_BASE)}
+              className={cn(
+                "flex size-6 items-center justify-center text-muted-foreground",
+                TRIGGER_BASE,
+              )}
               onClick={remove}
             >
               <X aria-hidden="true" />
@@ -189,7 +194,7 @@ export function DataTableFilterItem({
           <PopoverTrigger
             aria-label={`Set ${label} filter`}
             className={cn(
-              "flex min-w-[80px] flex-1 items-center justify-center px-2 py-1 text-fg-muted",
+              "flex min-w-[80px] flex-1 items-center justify-center px-2 py-1 text-muted-foreground",
               TRIGGER_BASE,
             )}
           >
@@ -200,8 +205,7 @@ export function DataTableFilterItem({
       <PopoverContent
         side="bottom"
         align="start"
-        sideOffset={8}
-        className="bg-popover p-0 outline-hidden"
+        className="p-0"
         // The filter menu returns focus to its trigger as a new filter opens; that must not close it.
         onFocusOutside={(event) => event.preventDefault()}
       >

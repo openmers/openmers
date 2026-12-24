@@ -174,7 +174,7 @@ export function PolicyForm(props: Props) {
           <Hint variant="error">
             Not set in your store yet: {unset.map((item) => item.label).join(", ")}
           </Hint>
-          <Link to="/settings/store" target="_blank" className="text-fg-interactive text-sm">
+          <Link to="/settings/store" target="_blank" className="text-link text-sm">
             Edit store details
           </Link>
         </div>

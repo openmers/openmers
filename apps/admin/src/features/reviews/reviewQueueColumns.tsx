@@ -64,7 +64,7 @@ export const columns = [
       <Link
         to="/products/$productId"
         params={{ productId: row.original.productId }}
-        className="txt-compact-small-plus hover:underline"
+        className="text-sm font-medium hover:underline"
       >
         {row.original.productId}
       </Link>

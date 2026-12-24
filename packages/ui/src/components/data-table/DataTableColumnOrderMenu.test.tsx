@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 import { DataTableExample } from "./fixtures/DataTableExample"
 
-const popover = () => document.querySelector<HTMLElement>("[data-popover-content]")
+const popover = () => document.querySelector<HTMLElement>("[data-slot=popover-content]")
 
 function row(key: string) {
   const element = document.querySelector<HTMLElement>(`[data-column-key="${key}"]`)

@@ -6,24 +6,21 @@ const css = readFileSync(new URL("../ui/src/theme.css", import.meta.url), "utf8"
 const block = (selector: string) => css.split(`${selector} {`)[1]?.split("\n}")[0] ?? ""
 
 describe("theme.css", () => {
-  const names = Object.keys(tokens.colors.light)
-
-  it("defines all 98 colors in light and dark blocks with token values", () => {
-    expect(names).toHaveLength(98)
-    const light = block(":root")
-    const dark = block('[data-mode="dark"]')
-    for (const n of names) {
-      expect(light).toContain(
-        `--${n}: ${tokens.colors.light[n as keyof typeof tokens.colors.light]};`,
-      )
-      expect(dark).toContain(`--${n}: ${tokens.colors.dark[n as keyof typeof tokens.colors.dark]};`)
+  it.each([
+    [":root", tokens.colors.light],
+    ['[data-mode="dark"]', tokens.colors.dark],
+    [":root", tokens.root],
+    ['[data-mode="dark"]', tokens.rootDark],
+  ])("writes every value into %s", (selector, values) => {
+    const written = block(selector)
+    for (const [name, value] of Object.entries(values)) {
+      expect(written).toContain(`--${name}: ${value};`)
     }
   })
 
-  it("maps every color and shadow to a Tailwind theme variable", () => {
-    for (const n of names) expect(css).toContain(`--color-${n}: var(--${n});`)
-    for (const n of Object.keys(tokens.shadows.light)) {
-      expect(css).toContain(`--shadow-${n}: var(--${n});`)
+  it("maps every color to a Tailwind theme variable", () => {
+    for (const name of Object.keys(tokens.colors.light)) {
+      expect(css).toContain(`--color-${name}: var(--${name});`)
     }
   })
 

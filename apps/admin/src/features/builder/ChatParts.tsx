@@ -7,7 +7,7 @@ export function ChatMessage({ role, children }: { role: "user" | "agent"; childr
   return (
     <div
       className={cn(
-        "txt-small max-w-4/5 rounded-lg px-3 py-2",
+        "text-sm max-w-4/5 rounded-lg px-3 py-2",
         role === "user" ? "self-end whitespace-pre-wrap bg-secondary" : "self-start bg-card",
       )}
     >
@@ -19,10 +19,10 @@ export function ChatMessage({ role, children }: { role: "user" | "agent"; childr
 function Collapsible({ summary, children }: { summary: ReactNode; children: ReactNode }) {
   return (
     <details className="group rounded-lg border bg-card">
-      <summary className="txt-compact-small-plus flex cursor-pointer items-center gap-2 px-3 py-2 text-muted-foreground">
+      <summary className="text-sm font-medium flex cursor-pointer items-center gap-2 px-3 py-2 text-muted-foreground">
         {summary}
       </summary>
-      <div className="txt-small border-t px-3 py-2">{children}</div>
+      <div className="text-sm border-t px-3 py-2">{children}</div>
     </details>
   )
 }
@@ -52,9 +52,7 @@ export function ToolCallCard({
       summary={
         <>
           <span className="font-mono">{name}</span>
-          <Badge size="2xsmall" color={statusColor[status]}>
-            {status}
-          </Badge>
+          <Badge color={statusColor[status]}>{status}</Badge>
         </>
       }
     >
@@ -105,9 +103,7 @@ export function ElementChip({
   return (
     <div className="flex items-center justify-between gap-2 border-t px-3 py-2">
       <div className="flex min-w-0 items-center gap-2">
-        <Badge size="2xsmall" color="blue">
-          Element
-        </Badge>
+        <Badge color="blue">Element</Badge>
         <Text size="small" className="truncate">
           {element.selector}
           {element.text ? ` — ${element.text}` : ""}

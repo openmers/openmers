@@ -33,14 +33,10 @@ export function useInSettings() {
 }
 
 const railLink =
-  "txt-compact-small-plus flex items-center gap-2 rounded-lg px-2 py-1.5 text-nav-foreground hover:bg-nav-hover data-[status=active]:bg-nav-active data-[status=active]:text-fg-on-color"
+  "flex h-7.5 shrink-0 items-center gap-2 rounded-(--radius-item) px-2.5 text-sm text-sidebar-foreground outline-none transition-colors duration-100 hover:bg-sidebar-hover focus-visible:outline-2 focus-visible:outline-sidebar-ring focus-visible:outline-solid data-[status=active]:bg-sidebar-accent data-[status=active]:font-medium data-[status=active]:text-sidebar-accent-foreground data-[status=active]:shadow-(--elevation-nav) [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-sidebar-muted data-[status=active]:[&_svg]:text-sidebar-accent-foreground"
 
 // Inactive rail icons stay faded while the Settings panel is open.
-const railDim = "text-nav-muted hover:text-fg-on-color"
-
-// Dark flyout shown beside the icon rail on hover.
-const railTip =
-  "txt-compact-small-plus rounded-xl border border-nav-active bg-nav px-3 py-2 text-fg-on-color"
+const railDim = "text-sidebar-muted hover:text-sidebar-accent-foreground"
 
 const mainPaths = navItems
   .flatMap((item) => [item, ...(item.children ?? [])])
@@ -68,12 +64,16 @@ export function Sidebar({ className, onSearch }: NavProps & { onSearch: () => vo
     <nav
       aria-label="Main"
       className={cn(
-        "flex shrink-0 flex-col gap-1 bg-nav p-2 text-nav-foreground",
-        collapsed ? "w-15 border-r border-nav-hover" : "w-55",
+        "flex shrink-0 flex-col gap-1 bg-sidebar px-3 py-2 text-sidebar-foreground",
+        collapsed ? "w-15 border-r border-sidebar-border" : "w-55",
         className,
       )}
     >
-      <Text size="small" weight="plus" className={cn("px-2 py-2 text-fg-on-color", label)}>
+      <Text
+        size="small"
+        weight="plus"
+        className={cn("px-2.5 pt-2 pb-1 text-sidebar-accent-foreground", label)}
+      >
         Openmers
       </Text>
       <button
@@ -81,20 +81,17 @@ export function Sidebar({ className, onSearch }: NavProps & { onSearch: () => vo
         aria-label="Search"
         aria-haspopup="dialog"
         onClick={onSearch}
-        className="txt-compact-small mb-2 flex items-center gap-2 rounded-lg bg-nav-hover px-2 py-1.5 text-nav-muted hover:bg-nav-active"
+        className="mb-3 flex h-7.5 shrink-0 items-center gap-2 rounded-(--radius-item) bg-sidebar-accent px-2.5 text-sm text-sidebar-muted shadow-(--elevation-nav)"
       >
         <Search />
         <span className={cn("flex-1 text-left", label)}>Search</span>
-        <Kbd
-          aria-hidden
-          className={cn("border-transparent bg-nav-hover text-nav-foreground", label)}
-        >
+        <Kbd aria-hidden className={cn("bg-transparent text-sidebar-muted", label)}>
           Ctrl K
         </Kbd>
       </button>
       <div
         data-testid="main-nav-scroll"
-        className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto [scrollbar-width:thin] [scrollbar-color:var(--color-nav-active)_transparent]"
+        className="flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-width:thin] [scrollbar-color:var(--color-sidebar-accent)_transparent]"
       >
         {main.map((item, index) => (
           <Fragment key={item.to}>
@@ -102,18 +99,12 @@ export function Sidebar({ className, onSearch }: NavProps & { onSearch: () => vo
               <Text
                 size="xsmall"
                 weight="plus"
-                className={cn("px-2 pt-4 pb-1 text-nav-muted", label)}
+                className={cn("px-2.5 pt-4 pb-1.5 text-sidebar-muted", label)}
               >
                 {item.group}
               </Text>
             ) : null}
-            <Tooltip
-              content={item.label}
-              side="right"
-              className={railTip}
-              disabled={!collapsed}
-              asChild
-            >
+            <Tooltip content={item.label} side="right" disabled={!collapsed} asChild>
               <Link
                 to={item.to}
                 activeOptions={activeOptions(item.to)}
@@ -129,7 +120,7 @@ export function Sidebar({ className, onSearch }: NavProps & { onSearch: () => vo
                     key={child.to}
                     to={child.to}
                     activeOptions={activeOptions(child.to)}
-                    className={cn(railLink, "pl-7", collapsed && "hidden")}
+                    className={cn(railLink, "pl-8.5", collapsed && "hidden")}
                   >
                     <span>{child.label}</span>
                   </Link>
@@ -139,16 +130,14 @@ export function Sidebar({ className, onSearch }: NavProps & { onSearch: () => vo
         ))}
         {collapsed ? null : <AppsNav linkClass={railLink} />}
         {firstSetting ? (
-          <Tooltip
-            content={SETTINGS_GROUP}
-            side="right"
-            className={railTip}
-            disabled={!collapsed}
-            asChild
-          >
+          <Tooltip content={SETTINGS_GROUP} side="right" disabled={!collapsed} asChild>
             <Link
               to={firstSetting.to}
-              className={cn("mt-auto", railLink, collapsed && "bg-nav-active text-fg-on-color")}
+              className={cn(
+                "mt-auto",
+                railLink,
+                collapsed && "bg-sidebar-accent text-sidebar-accent-foreground",
+              )}
             >
               <Settings />
               <span className={label}>{SETTINGS_GROUP}</span>
@@ -171,12 +160,15 @@ export function SettingsNav({ className }: NavProps) {
   return (
     <nav
       aria-label={SETTINGS_GROUP}
-      className={cn("flex w-60 shrink-0 flex-col gap-1 bg-nav p-2 text-nav-foreground", className)}
+      className={cn(
+        "flex w-60 shrink-0 flex-col gap-1 bg-sidebar px-3 py-2 text-sidebar-foreground",
+        className,
+      )}
     >
       <Link
         to="/home"
         aria-label="Back to home"
-        className="txt-compact-medium-plus flex items-center gap-2 rounded-lg px-2 py-2 text-fg-on-color hover:bg-nav-hover"
+        className="flex h-9 items-center gap-2 rounded-(--radius-item) px-2.5 text-sm font-medium text-sidebar-accent-foreground hover:bg-sidebar-hover"
       >
         <ChevronLeft />
         {SETTINGS_GROUP}
@@ -185,7 +177,7 @@ export function SettingsNav({ className }: NavProps) {
         <Input
           type="search"
           size="small"
-          className="border-transparent bg-nav-hover text-fg-on-color placeholder:text-nav-muted"
+          className="bg-sidebar-accent text-sidebar-accent-foreground shadow-(--elevation-nav) placeholder:text-sidebar-muted hover:bg-sidebar-accent focus-visible:bg-sidebar-accent focus-visible:shadow-(--elevation-nav)"
           aria-label="Filter settings"
           placeholder="Search settings"
           value={filter}
@@ -194,14 +186,14 @@ export function SettingsNav({ className }: NavProps) {
       </div>
       <div
         data-testid="settings-nav-scroll"
-        className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto [scrollbar-width:thin] [scrollbar-color:var(--color-nav-active)_transparent]"
+        className="flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-width:thin] [scrollbar-color:var(--color-sidebar-accent)_transparent]"
       >
         {groupSettings(items).map((section) => (
-          <div key={section.title} className="flex flex-col gap-1">
+          <div key={section.title} className="flex flex-col">
             <Text
               size="xsmall"
               weight="plus"
-              className="px-2 pt-3 pb-0.5 text-nav-muted"
+              className="px-2.5 pt-3 pb-1 text-sidebar-muted"
               role="heading"
               aria-level={2}
             >

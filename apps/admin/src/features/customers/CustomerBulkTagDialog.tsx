@@ -72,7 +72,7 @@ export function CustomerBulkTagDialog({
             {plural(customerIds.length)}.
           </PromptDescription>
         </PromptHeader>
-        <div className="px-6 pb-4">
+        <div className="px-5 pb-4">
           <Input
             aria-label="Tag"
             placeholder="e.g. vip"

@@ -38,7 +38,7 @@ export function PriceListDetailPage({ priceListId }: { priceListId: string }) {
   return (
     <Container className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <Link to="/settings/prices" className="txt-compact-small-plus hover:underline">
+        <Link to="/settings/prices" className="text-sm font-medium hover:underline">
           ← Price lists
         </Link>
         <div className="flex items-center justify-between gap-2">
@@ -48,7 +48,7 @@ export function PriceListDetailPage({ priceListId }: { priceListId: string }) {
           ) : null}
         </div>
         {list ? (
-          <Text size="small" className="text-fg-muted">
+          <Text size="small" className="text-muted-foreground">
             {list.type} · {list.currency} · {list.status}
             {list.includesTax ? " · includes tax" : ""}
           </Text>
@@ -67,7 +67,9 @@ export function PriceListDetailPage({ priceListId }: { priceListId: string }) {
           ) : null}
           <VariantSearchPicker selected={variants} onSelect={addVariant} />
           {variantIds.length === 0 ? (
-            <Text className="text-fg-muted">Add a variant to view and edit its prices.</Text>
+            <Text className="text-muted-foreground">
+              Add a variant to view and edit its prices.
+            </Text>
           ) : prices.error ? (
             <Alert variant="error">{toApiError(prices.error).message}</Alert>
           ) : !prices.data ? (

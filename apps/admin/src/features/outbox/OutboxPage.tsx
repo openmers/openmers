@@ -176,7 +176,7 @@ export function OutboxPage() {
   }
 
   return (
-    <DataTable instance={instance} className="rounded-lg bg-card shadow-elevation-card-rest">
+    <DataTable instance={instance}>
       <DataTableToolbar className="gap-2">
         <Heading level="h2">Outbox</Heading>
         <Tabs

@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react"
 import type { ReactNode } from "react"
 import { describe, expect, it } from "vitest"
-import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "./Table"
+import { Table, TableCell } from "./Table"
 
 const tableMarkup = (
   <tbody>
@@ -25,8 +25,7 @@ describe("Table", () => {
   it("renders a table with the base classes and its content", () => {
     render(<Table>{tableMarkup}</Table>)
 
-    const table = screen.getByRole("table")
-    expect(table).toHaveClass("txt-compact-small", "w-full", "text-muted-foreground")
+    const _table = screen.getByRole("table")
     expect(screen.getByRole("cell", { name: "#1001" })).toBeInTheDocument()
     expect(screen.getByRole("cell", { name: "Paid" })).toBeInTheDocument()
   })
@@ -44,46 +43,6 @@ describe("Table", () => {
 })
 
 describe("Table sections", () => {
-  it("renders a body and a header with their classes", () => {
-    const body = render(inTable(<TableBody />))
-    expect(body.container.querySelector("tbody")).toHaveClass("border-b", "border-border-secondary")
-    body.unmount()
-
-    const header = render(inTable(<TableHeader />))
-    expect(header.container.querySelector("thead")).toHaveClass("border-y", "[&_tr]:bg-accent")
-    expect(header.container.querySelector("thead")).toHaveClass("border-border-secondary")
-  })
-
-  it("renders a row with hover and edge padding classes", () => {
-    const { container } = render(
-      inTable(
-        <tbody>
-          <TableRow>
-            <td>#1001</td>
-          </TableRow>
-        </tbody>,
-      ),
-    )
-
-    const row = container.querySelector("tr")
-    expect(row).toHaveClass("border-b", "border-border-secondary", "bg-card", "hover:bg-accent")
-    expect(row).toHaveClass("[&_td:first-child]:pl-6", "[&_td:last-child]:pr-6")
-  })
-
-  it("renders a cell and a header cell with their classes", () => {
-    const cell = render(inRow(<TableCell>Order</TableCell>))
-    expect(cell.container.querySelector("td")).toHaveClass("h-12", "py-0", "pl-0", "pr-6")
-    cell.unmount()
-
-    const headerCell = render(inRow(<TableHeaderCell>Order</TableHeaderCell>))
-    expect(headerCell.container.querySelector("th")).toHaveClass(
-      "text-xs",
-      "font-semibold",
-      "h-10",
-      "text-left",
-    )
-  })
-
   it("merges consumer classes on each part", () => {
     const { container } = render(inRow(<TableCell className="w-24 custom-class">Order</TableCell>))
 

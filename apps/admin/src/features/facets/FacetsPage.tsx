@@ -30,7 +30,7 @@ const columns = [
     header: "Visibility",
     cell: ({ row }) =>
       row.original.private ? (
-        <Badge size="2xsmall">Private</Badge>
+        <Badge>Private</Badge>
       ) : (
         <Text size="small" className="text-muted-foreground">
           Public
@@ -73,7 +73,7 @@ export function FacetsPage() {
   })
 
   return (
-    <DataTable instance={instance} className="rounded-lg bg-card shadow-elevation-card-rest">
+    <DataTable instance={instance}>
       <DataTableToolbar className="flex-wrap gap-2">
         <Heading level="h2" className="mr-auto">
           Facets

@@ -1,12 +1,11 @@
 import { cva, type VariantProps } from "class-variance-authority"
 
-// Adapted for the Openmers design system.
-export const headingVariants = cva("font-sans font-medium", {
+export const headingVariants = cva("font-medium", {
   variants: {
     level: {
-      h1: "h1-core",
-      h2: "h2-core",
-      h3: "h3-core",
+      h1: "text-xl/7 tracking-[-0.02em]",
+      h2: "text-base/5.5",
+      h3: "text-sm",
     },
   },
   defaultVariants: {

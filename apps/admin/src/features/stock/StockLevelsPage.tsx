@@ -79,7 +79,7 @@ export function StockLevelsPage() {
   })
 
   return (
-    <DataTable instance={instance} className="rounded-lg bg-card shadow-elevation-card-rest">
+    <DataTable instance={instance}>
       <DataTableToolbar className="flex-wrap gap-2">
         <Heading level="h2">Stock</Heading>
         {places.length > 1 ? (

@@ -13,19 +13,6 @@ describe("RadioGroup", () => {
     expect(screen.getByRole("radio", { name: "Kırmızı" })).toBeChecked()
   })
 
-  it("applies the item and indicator classes, including the checked state", () => {
-    render(<RadioGroupExample />)
-
-    const item = screen.getByRole("radio", { name: "Kırmızı" })
-    expect(item).toHaveClass("group", "h-5", "w-5", "outline-hidden")
-    expect(item).toHaveAttribute("data-state", "checked")
-
-    const indicator = item.querySelector("[data-indicator]") as HTMLElement
-    expect(indicator).toHaveClass("bg-card", "rounded-full")
-    expect(indicator).toHaveClass("group-data-[state=checked]:bg-bg-interactive")
-    expect(indicator.querySelector(".h-1\\.5")).toBeInTheDocument()
-  })
-
   it("selects a radio item on click", async () => {
     const user = userEvent.setup()
     const onValueChange = vi.fn()
@@ -56,7 +43,6 @@ describe("RadioGroup", () => {
 
     const disabled = screen.getByRole("radio", { name: "Yeşil" })
     expect(disabled).toHaveAttribute("data-disabled")
-    expect(disabled.querySelector("[data-indicator]")).toHaveClass("group-disabled:opacity-50")
 
     await user.click(disabled)
     expect(onValueChange).not.toHaveBeenCalled()
@@ -66,9 +52,7 @@ describe("RadioGroup", () => {
     render(<RadioGroupExample />)
 
     const choiceBox = screen.getByRole("radio", { name: /Turuncu/ })
-    expect(choiceBox).toHaveClass("rounded-lg", "p-3", "shadow-borders-base")
     expect(choiceBox).toHaveAttribute("aria-describedby")
-    expect(screen.getByText("Sıcak renk")).toHaveClass("txt-small", "text-muted-foreground")
   })
 
   it("merges a consumer class and passes rest props on the root", () => {

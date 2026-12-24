@@ -80,7 +80,7 @@ function MenuEditor({ menu }: { menu: MenuDetail }) {
     <PageContainer>
       <Container className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <Link to="/settings/menus" className="text-sm text-fg-muted hover:underline">
+          <Link to="/settings/menus" className="text-sm text-muted-foreground hover:underline">
             Back to menus
           </Link>
           <Heading level="h1">{menu.handle}</Heading>

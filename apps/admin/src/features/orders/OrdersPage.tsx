@@ -107,11 +107,11 @@ export function OrdersPage() {
     <div className="flex flex-col gap-6">
       <MethodMismatchesCard />
       <PendingTransfersCard />
-      <DataTable instance={instance} className="rounded-lg bg-card shadow-elevation-card-rest">
+      <DataTable instance={instance}>
         <DataTableToolbar className="flex-wrap gap-2">
           <Heading level="h2">{customer ? "Orders of one customer" : "Orders"}</Heading>
           {customer ? (
-            <Link to="/orders" className="txt-compact-small hover:underline" onClick={refilter}>
+            <Link to="/orders" className="text-sm hover:underline" onClick={refilter}>
               Show all orders
             </Link>
           ) : null}

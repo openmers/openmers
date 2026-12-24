@@ -9,11 +9,3 @@ export {
   FocusModalTitle,
   FocusModalTrigger,
 } from "./FocusModal"
-export {
-  focusModalBodyVariants,
-  focusModalContentVariants,
-  focusModalFooterVariants,
-  focusModalHeaderVariants,
-  focusModalKbdVariants,
-  focusModalOverlayVariants,
-} from "./variants"

@@ -7,26 +7,8 @@ describe("Tabs", () => {
   it("renders a tablist with the active tab and its panel", () => {
     render(<TabsExample />)
 
-    expect(screen.getByRole("tablist")).toHaveClass("flex", "items-center", "gap-2")
     expect(screen.getByRole("tab", { name: "Genel" })).toHaveAttribute("aria-selected", "true")
     expect(screen.getByRole("tabpanel")).toHaveTextContent("Genel içerik")
-  })
-
-  it("applies the trigger styles, including the active state", () => {
-    render(<TabsExample />)
-
-    const trigger = screen.getByRole("tab", { name: "Genel" })
-    expect(trigger).toHaveClass(
-      "txt-compact-small-plus",
-      "rounded-full",
-      "px-2.5",
-      "py-1",
-      "text-muted-foreground",
-    )
-    expect(trigger).toHaveClass(
-      "data-[state=active]:bg-card",
-      "data-[state=active]:shadow-elevation-card-rest",
-    )
   })
 
   it("switches the panel when another tab is clicked", async () => {

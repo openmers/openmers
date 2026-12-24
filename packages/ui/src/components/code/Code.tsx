@@ -4,10 +4,7 @@ import { cn } from "../../utils/cn"
 export function Code({ className, ...rest }: ComponentProps<"code">) {
   return (
     <code
-      className={cn(
-        "txt-compact-small inline-flex rounded-md border border-tag-neutral-border bg-tag-neutral-bg px-[6px] font-mono text-tag-neutral-text",
-        className,
-      )}
+      className={cn("inline-flex rounded-md bg-accent px-1.5 font-mono text-xs/5", className)}
       {...rest}
     />
   )

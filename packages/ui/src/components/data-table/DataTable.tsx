@@ -9,7 +9,7 @@ import {
   CommandBarValue,
 } from "../command-bar/CommandBar"
 import { Input } from "../input/Input"
-import { Skeleton } from "../skeleton/Skeleton"
+import { Skeleton } from "../skeleton"
 import { TablePagination } from "../table/TablePagination"
 import { Text } from "../text/Text"
 import { DataTableContext, useDataTableContext } from "./context"
@@ -52,10 +52,8 @@ export function DataTableToolbar({
   alwaysShowFilterBar?: boolean
 }) {
   return (
-    <div className="flex flex-col [&>*+*]:border-t">
-      <div className={cn("flex flex-wrap items-center gap-y-2 px-6 py-4", className)}>
-        {children}
-      </div>
+    <div className="flex flex-col">
+      <div className={cn("flex flex-wrap items-center gap-2 pb-3", className)}>{children}</div>
       <DataTableFilterBar
         clearAllFiltersLabel={translations?.clearAll}
         alwaysShow={alwaysShowFilterBar}
@@ -84,7 +82,7 @@ export function DataTableSearch({
       type="search"
       value={instance.getSearch()}
       onChange={(event) => instance.onSearchChange(event.currentTarget.value)}
-      className={cn({ "pr-[calc(15px+2px+8px)]": instance.isLoading }, className)}
+      className={cn({ "pr-8": instance.isLoading }, className)}
       autoFocus={autoFocus}
       placeholder={placeholder}
       aria-label={placeholder ?? "Search"}
@@ -115,10 +113,10 @@ export function DataTablePagination({
   }
   if (instance.rowCount === undefined) {
     return (
-      <div className="txt-compact-small-plus flex w-full items-center justify-end gap-x-2 px-3 py-4 text-muted-foreground">
+      <div className="flex w-full items-center justify-end gap-1.5 px-3 py-2">
         <Button
           type="button"
-          variant="transparent"
+          variant="secondary"
           onClick={instance.previousPage}
           disabled={!instance.getCanPreviousPage()}
         >
@@ -126,7 +124,7 @@ export function DataTablePagination({
         </Button>
         <Button
           type="button"
-          variant="transparent"
+          variant="secondary"
           onClick={instance.nextPage}
           disabled={!instance.getCanNextPage()}
         >
@@ -198,13 +196,13 @@ export function DataTableEmptyStateDisplay({
   if (state === "POPULATED") return null
   const content = state === "EMPTY" ? props?.empty : props?.filtered
   return (
-    <div className="flex min-h-[250px] w-full flex-1 flex-col items-center justify-center border-y px-6 py-4">
+    <div className="flex min-h-[250px] w-full flex-1 flex-col items-center justify-center p-8 text-center text-balance">
       {content?.custom ?? (
-        <div className="flex size-full flex-col items-center justify-center gap-2">
-          <Text size="base" weight="plus">
+        <div className="flex size-full flex-col items-center justify-center gap-1">
+          <Text size="large" weight="plus">
             {content?.heading}
           </Text>
-          <Text>{content?.description}</Text>
+          <Text className="text-muted-foreground">{content?.description}</Text>
         </div>
       )}
     </div>

@@ -26,8 +26,8 @@ export function ContentTypesPage() {
   const [open, setOpen] = useState(false)
   const query = useQuery(rpc.admin.contentTypes.list.queryOptions())
   return (
-    <Container className="flex flex-col gap-3 px-0">
-      <div className="flex items-center justify-between gap-4 px-6">
+    <Container className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-4">
         <div className="flex flex-col gap-1">
           <Heading level="h2">Content types</Heading>
           <Text size="small" className="text-muted-foreground">
@@ -48,7 +48,7 @@ export function ContentTypesPage() {
       ) : !query.data ? (
         <Skeleton className="mx-6 h-24" />
       ) : query.data.items.length === 0 ? (
-        <Text size="small" className="px-6 text-muted-foreground">
+        <Text size="small" className="text-muted-foreground">
           No content types yet.
         </Text>
       ) : (

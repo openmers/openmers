@@ -10,16 +10,7 @@ describe("OtpInput", () => {
     render(<OtpInput />)
 
     expect(cells()).toHaveLength(6)
-    expect(screen.getByText("-")).toHaveClass("txt-compact-small-plus", "text-muted-foreground")
     expect(screen.getByLabelText("One-time password")).toBeInTheDocument()
-  })
-
-  it("applies the kit cell styles", () => {
-    render(<OtpInput />)
-
-    const cell = cells()[0]
-    expect(cell).toHaveClass("txt-compact-large", "font-mono", "size-10", "bg-bg-field")
-    expect(cell).toHaveClass("first:rounded-l-md", "last:rounded-r-md", "shadow-borders-base")
   })
 
   it("types digits into the cells and reports the value", async () => {
@@ -71,7 +62,6 @@ describe("OtpInput", () => {
 
     await user.click(screen.getByLabelText("One-time password"))
     expect(cells()[0]).toHaveAttribute("data-active")
-    expect(cells()[0]).toHaveClass("data-[active]:shadow-borders-interactive-with-active")
   })
 
   it("does not accept input when disabled", async () => {
@@ -83,7 +73,6 @@ describe("OtpInput", () => {
     await user.keyboard("1")
 
     expect(onChange).not.toHaveBeenCalled()
-    expect(cells()[0]).toHaveClass("data-[disabled]:!bg-muted")
   })
 
   it("merges a consumer class on the root", () => {

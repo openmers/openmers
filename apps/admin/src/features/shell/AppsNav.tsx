@@ -12,7 +12,7 @@ export function AppsNav({ linkClass }: { linkClass: string }) {
   if (!data || data.items.length === 0) return null
   return (
     <>
-      <Text size="xsmall" weight="plus" className="px-2 pt-4 pb-1 text-nav-muted">
+      <Text size="xsmall" weight="plus" className="px-2.5 pt-4 pb-1.5 text-sidebar-muted">
         Apps
       </Text>
       {data.items.map(({ key, name }) => (

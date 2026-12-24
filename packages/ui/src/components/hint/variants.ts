@@ -1,11 +1,10 @@
 import { cva, type VariantProps } from "class-variance-authority"
 
-// Adapted for the Openmers design system.
-export const hintVariants = cva("txt-small", {
+export const hintVariants = cva("text-xs", {
   variants: {
     variant: {
       info: "text-muted-foreground",
-      error: "text-fg-error grid grid-cols-[20px_1fr] gap-1 items-start",
+      error: "text-critical-icon",
     },
   },
   defaultVariants: {

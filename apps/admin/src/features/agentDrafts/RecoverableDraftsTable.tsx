@@ -90,7 +90,7 @@ export function RecoverableDraftsTable() {
           No undone drafts in the last 7 days.
         </Text>
       ) : (
-        <div className="overflow-x-auto rounded-lg bg-card shadow-elevation-card-rest">
+        <div className="overflow-x-auto squircle rounded-(--radius-card) bg-card shadow-(--elevation-card)">
           <Table>
             <TableHeader>
               <TableRow>

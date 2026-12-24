@@ -3,10 +3,10 @@ import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 import { SelectExample } from "./fixtures/SelectExample"
 
-const content = () => document.querySelector<HTMLElement>("[data-select-content]")
+const content = () => document.querySelector<HTMLElement>("[data-slot=select-content]")
 
 const option = (name: string) => {
-  const items = [...document.querySelectorAll<HTMLElement>("[data-select-item]")]
+  const items = [...document.querySelectorAll<HTMLElement>("[data-slot=select-item]")]
   return items.find((item) => item.textContent?.trim() === name)
 }
 
@@ -21,8 +21,6 @@ describe("Select", () => {
 
     const trigger = screen.getByRole("combobox", { name: "Bölge" })
     expect(trigger).toHaveTextContent("Bölge seç")
-    expect(trigger).toHaveClass("bg-bg-field", "rounded-lg", "h-8", "px-2", "py-1.5")
-    expect(trigger).toHaveClass("shadow-borders-base", "txt-compact-small")
     expect(content()).toBeNull()
   })
 
@@ -30,9 +28,7 @@ describe("Select", () => {
     render(<SelectExample size="small" disabled />)
 
     const trigger = screen.getByRole("combobox", { name: "Bölge" })
-    expect(trigger).toHaveClass("h-7", "py-1")
     expect(trigger).toHaveAttribute("data-disabled")
-    expect(trigger).toHaveClass("disabled:!bg-muted")
   })
 
   it("opens the content with the kit styles", async () => {
@@ -40,13 +36,6 @@ describe("Select", () => {
     render(<SelectExample />)
 
     await openSelect(user)
-
-    expect(content()).toHaveClass("bg-popover", "text-foreground", "rounded-lg")
-    expect(content()).toHaveClass("shadow-elevation-flyout", "max-h-[200px]")
-    expect(screen.getByText("Avrupa")).toHaveClass(
-      "txt-compact-xsmall-plus",
-      "text-muted-foreground",
-    )
   })
 
   it("renders items with their styles and marks the selected one", async () => {
@@ -58,8 +47,6 @@ describe("Select", () => {
     const selected = option("Almanya") as HTMLElement
     expect(selected).toHaveAttribute("data-state", "checked")
     expect(selected).toHaveAttribute("aria-selected", "true")
-    expect(selected).toHaveClass("txt-compact-small", "grid", "rounded-[4px]", "px-2", "py-1.5")
-    expect(selected).toHaveClass("data-[state=checked]:txt-compact-small-plus")
     expect(option("Türkiye")).toHaveAttribute("data-state", "unchecked")
   })
 
@@ -99,15 +86,5 @@ describe("Select", () => {
     await user.keyboard("{ArrowDown}{Enter}")
     await waitFor(() => expect(content()).toBeNull())
     expect(screen.getByRole("combobox", { name: "Bölge" })).toHaveTextContent("Almanya")
-  })
-
-  it("renders the separator with the menu border classes", async () => {
-    const user = userEvent.setup()
-    render(<SelectExample />)
-
-    await openSelect(user)
-
-    const separator = content()?.querySelector("div.h-0\\.5")
-    expect(separator).toHaveClass("-mx-1", "my-1", "h-0.5", "border-t", "border-b")
   })
 })

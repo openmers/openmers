@@ -25,7 +25,7 @@ export function AdminModeSwitch({
       size="small"
       variant="secondary"
       className={cn(
-        "fixed right-4 bottom-4 z-50 rounded-full shadow-elevation-card-rest",
+        "fixed right-4 bottom-4 z-50",
         // on a phone the chat's Send button sits in that corner
         mode === "agent" && "max-md:bottom-32",
       )}

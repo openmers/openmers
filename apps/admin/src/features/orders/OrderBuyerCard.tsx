@@ -27,7 +27,7 @@ function AddressBlock({ title, address }: { title: string; address: Address }) {
         </Text>
         <Copy content={lines.join("\n")} aria-label={`Copy ${title.toLowerCase()}`} />
       </div>
-      <address className="txt-small whitespace-pre-line break-words text-muted-foreground not-italic">
+      <address className="text-sm whitespace-pre-line break-words text-muted-foreground not-italic">
         {lines.join("\n")}
       </address>
     </div>
@@ -60,7 +60,7 @@ export function OrderBuyerCard({
           <Link
             to="/customers/$customerId"
             params={{ customerId: buyer.customerId }}
-            className="txt-compact-small-plus break-words hover:underline"
+            className="text-sm font-medium break-words hover:underline"
           >
             {name}
           </Link>
@@ -70,7 +70,7 @@ export function OrderBuyerCard({
           </Text>
         )}
         {buyer.email && buyer.email !== name ? (
-          <a href={`mailto:${buyer.email}`} className="txt-small break-words hover:underline">
+          <a href={`mailto:${buyer.email}`} className="text-sm break-words hover:underline">
             {buyer.email}
           </a>
         ) : null}
@@ -102,7 +102,7 @@ export function OrderBuyerCard({
       ) : null}
       <AddressBlock title="Billing address" address={buyer.billingAddress} />
       {info.length > 0 ? (
-        <dl className="txt-small flex flex-col gap-1">
+        <dl className="text-sm flex flex-col gap-1">
           {info.map(({ label, value }) => (
             <div key={label} className="flex flex-wrap gap-x-2">
               <dt className="text-muted-foreground">{label} (shown to the buyer):</dt>
@@ -112,7 +112,7 @@ export function OrderBuyerCard({
         </dl>
       ) : null}
       {buyer.checkoutFields.length > 0 ? (
-        <dl className="txt-small flex flex-col gap-1">
+        <dl className="text-sm flex flex-col gap-1">
           {buyer.checkoutFields.map(({ app, key, label, value }) => (
             <div key={`${app}.${key}`} className="flex flex-wrap gap-x-2">
               <dt className="text-muted-foreground">{label}:</dt>

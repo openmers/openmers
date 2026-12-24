@@ -9,11 +9,3 @@ export {
   SelectTrigger,
   SelectValue,
 } from "./Select"
-export {
-  selectContentVariants,
-  selectItemVariants,
-  selectLabelVariants,
-  selectSeparatorVariants,
-  selectTriggerVariants,
-  selectViewportVariants,
-} from "./variants"

@@ -2,49 +2,26 @@ import { render, screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 import { Badge } from "./Badge"
 
-const colorClasses = [
-  ["green", ["bg-tag-green-bg", "text-tag-green-text", "border-tag-green-border"]],
-  ["red", ["bg-tag-red-bg", "text-tag-red-text", "border-tag-red-border"]],
-  ["blue", ["bg-tag-blue-bg", "text-tag-blue-text", "border-tag-blue-border"]],
-  ["orange", ["bg-tag-orange-bg", "text-tag-orange-text", "border-tag-orange-border"]],
-  ["grey", ["bg-tag-neutral-bg", "text-tag-neutral-text", "border-tag-neutral-border"]],
-  ["purple", ["bg-tag-purple-bg", "text-tag-purple-text", "border-tag-purple-border"]],
-] as const
-
-const sizeClasses = [
-  ["2xsmall", ["txt-compact-xsmall-plus", "h-5", "px-1"]],
-  ["xsmall", ["txt-compact-xsmall-plus", "h-6", "px-1.5"]],
-  ["small", ["txt-compact-xsmall-plus", "h-7", "px-2"]],
-  ["base", ["txt-compact-small-plus", "h-8", "px-2.5"]],
-  ["large", ["txt-compact-medium-plus", "h-10", "px-3"]],
-] as const
-
 describe("Badge", () => {
-  it("renders its content with the default color, size and rounded corners", () => {
-    render(<Badge>Paid</Badge>)
-
-    const badge = screen.getByText("Paid")
-    expect(badge).toHaveClass("bg-tag-neutral-bg", "txt-compact-small-plus", "rounded-lg", "px-2.5")
-  })
-
-  it.each(colorClasses)("applies the %s color classes", (color, classes) => {
+  it.each([
+    ["grey", "secondary"],
+    ["green", "success"],
+    ["yellow", "caution"],
+    ["orange", "warning"],
+    ["red", "destructive"],
+    ["blue", "info"],
+    ["purple", "magic"],
+  ] as const)("shows %s in the %s tone", (color, tone) => {
     render(<Badge color={color}>Paid</Badge>)
 
-    expect(screen.getByText("Paid")).toHaveClass(...classes)
+    expect(screen.getByText("Paid")).toHaveAttribute("data-variant", tone)
   })
 
-  it.each(sizeClasses)("applies the %s size classes", (size, classes) => {
-    render(<Badge size={size}>Paid</Badge>)
+  it("marks how far along something is before the label", () => {
+    render(<Badge progress="partial">Partially shipped</Badge>)
 
-    expect(screen.getByText("Paid")).toHaveClass(...classes)
-  })
-
-  it("applies full rounding with its size padding", () => {
-    render(<Badge rounded="full">Paid</Badge>)
-
-    const badge = screen.getByText("Paid")
-    expect(badge).toHaveClass("rounded-full", "px-3")
-    expect(badge).not.toHaveClass("rounded-lg")
+    const mark = screen.getByText("Partially shipped").querySelector("[data-progress=partial]")
+    expect(mark).toHaveAttribute("aria-hidden", "true")
   })
 
   it("passes rest props to the underlying span", () => {

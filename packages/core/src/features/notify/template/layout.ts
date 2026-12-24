@@ -1,17 +1,11 @@
 // Shared e-mail layout (15-bildirimler §4): the shop name above one card, colours taken from
-// `packages/tokens`. Mail clients ignore stylesheets, so the styles are inline and in hex.
+// `packages/tokens`. Mail clients ignore stylesheets, so the styles are inline.
 import { channels } from "@openmers/db"
 import { tokens } from "@openmers/tokens"
 import { eq } from "drizzle-orm"
 import { escapeHtml } from "../../../lib/html"
 import type { Platform } from "../../../platform"
 import { loadStoreBrand } from "../../settings"
-
-/** `rgba(r, g, b, 1)` → `#rrggbb`; several mail clients do not read `rgba()`. */
-function hex(color: string): string {
-  const parts = color.match(/\d+/g)?.slice(0, 3) ?? []
-  return `#${parts.map((part) => Number(part).toString(16).padStart(2, "0")).join("")}`
-}
 
 const light = tokens.colors.light
 
@@ -26,7 +20,7 @@ function addressFooter(address: string): string {
     .map((line) => escapeHtml(line))
   if (lines.length === 0) return ""
   return (
-    `<p style="margin:16px 0 0;font-size:12px;color:${hex(light["muted-foreground"])}">` +
+    `<p style="margin:16px 0 0;font-size:12px;color:${light["muted-foreground"]}">` +
     `${lines.join("<br>")}</p>`
   )
 }
@@ -44,11 +38,11 @@ export function wrapEmail(body: string, shopName: string, brand?: EmailBrand): s
   return (
     `<!doctype html><html><head><meta charset="utf-8">` +
     `<meta name="viewport" content="width=device-width,initial-scale=1"></head>` +
-    `<body style="margin:0;padding:24px;background:${hex(light.background)};` +
-    `color:${hex(light.foreground)};font-family:Arial,sans-serif;font-size:14px;line-height:1.5">` +
+    `<body style="margin:0;padding:24px;background:${light.muted};` +
+    `color:${light.foreground};font-family:Arial,sans-serif;font-size:14px;line-height:1.5">` +
     `<div style="max-width:560px;margin:0 auto">${logo}${title}` +
-    `<div style="padding:24px;background:${hex(light.card)};` +
-    `border:1px solid ${hex(light.border)};border-radius:8px">${body}</div>` +
+    `<div style="padding:24px;background:${light.card};` +
+    `border:1px solid ${light.border};border-radius:8px">${body}</div>` +
     `${addressFooter(brand?.address ?? "")}</div></body></html>`
   )
 }

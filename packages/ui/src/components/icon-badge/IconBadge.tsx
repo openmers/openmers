@@ -1,14 +1,13 @@
 import type { ComponentProps } from "react"
 import { cn } from "../../utils/cn"
-import { type BadgeColorVariants, badgeColorVariants } from "../badge/variants"
-import { type IconBadgeVariants, iconBadgeVariants } from "./variants"
+import { Badge } from "../badge"
 
-type Props = Omit<ComponentProps<"span">, "color"> & BadgeColorVariants & IconBadgeVariants
+type Props = ComponentProps<typeof Badge> & { size?: "base" | "large" }
 
-export function IconBadge({ className, color = "grey", size = "base", ...rest }: Props) {
+export function IconBadge({ size = "base", className, ...rest }: Props) {
   return (
-    <span
-      className={cn(badgeColorVariants({ color }), iconBadgeVariants({ size }), className)}
+    <Badge
+      className={cn("px-0 [&>svg]:size-4!", size === "large" ? "size-7" : "size-6", className)}
       {...rest}
     />
   )

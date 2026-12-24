@@ -144,7 +144,11 @@ export function GlobalSearch({
                 return (
                   <Fragment key={`${result.kind}:${result.id}`}>
                     {first ? (
-                      <Text size="xsmall" weight="plus" className="px-3 pt-2 pb-1 text-fg-muted">
+                      <Text
+                        size="xsmall"
+                        weight="plus"
+                        className="px-3 pt-2 pb-1 text-muted-foreground"
+                      >
                         {result.group}
                       </Text>
                     ) : null}
@@ -160,11 +164,9 @@ export function GlobalSearch({
                         index === active ? "bg-accent text-accent-foreground" : "hover:bg-accent",
                       )}
                     >
-                      <span className="txt-compact-small-plus min-w-0 truncate">
-                        {result.label}
-                      </span>
+                      <span className="text-sm font-medium min-w-0 truncate">{result.label}</span>
                       {result.detail ? (
-                        <span className="txt-compact-small shrink-0 text-fg-muted">
+                        <span className="text-sm shrink-0 text-muted-foreground">
                           {result.detail}
                         </span>
                       ) : null}
@@ -174,21 +176,21 @@ export function GlobalSearch({
               })}
             </div>
           ) : trimmed && !errorMessage ? (
-            <Text size="small" className="text-fg-muted">
+            <Text size="small" className="text-muted-foreground">
               No results for “{trimmed}”.
             </Text>
           ) : (
-            <Text size="small" className="text-fg-muted">
+            <Text size="small" className="text-muted-foreground">
               {labels}.
             </Text>
           )}
           <div className="flex items-center justify-end gap-2 border-t border-border pt-2">
-            <Text size="xsmall" className="text-fg-muted">
+            <Text size="xsmall" className="text-muted-foreground">
               Move
             </Text>
             <Kbd>↑</Kbd>
             <Kbd>↓</Kbd>
-            <Text size="xsmall" className="text-fg-muted">
+            <Text size="xsmall" className="text-muted-foreground">
               Open
             </Text>
             <Kbd>Enter</Kbd>

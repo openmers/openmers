@@ -68,7 +68,7 @@ export function ContentEntriesTable({ type, canWrite }: { type: ContentType; can
     onRowClick: (_event, row) => setEditing(row),
   })
   return (
-    <DataTable instance={instance} className="rounded-lg bg-card shadow-elevation-card-rest">
+    <DataTable instance={instance}>
       <DataTableToolbar className="flex-wrap gap-2">
         <Heading level="h2">Entries</Heading>
         <div className="ml-auto flex items-center gap-2">

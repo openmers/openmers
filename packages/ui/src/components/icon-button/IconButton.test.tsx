@@ -5,66 +5,21 @@ import { IconButton } from "./IconButton"
 
 const icon = <svg aria-hidden="true" />
 
-const variantClasses = [
-  [
-    "primary",
-    [
-      "bg-secondary",
-      "text-muted-foreground",
-      "shadow-buttons-neutral",
-      "hover:bg-button-neutral-hover",
-      "active:bg-button-neutral-pressed",
-      "focus-visible:shadow-buttons-neutral-focus",
-    ],
-  ],
-  [
-    "transparent",
-    [
-      "bg-button-transparent",
-      "text-muted-foreground",
-      "hover:bg-button-transparent-hover",
-      "active:bg-button-transparent-pressed",
-      "focus-visible:bg-card",
-    ],
-  ],
-] as const
-
-const sizeClasses = [
-  ["2xsmall", ["h-5", "w-5"]],
-  ["xsmall", ["h-6", "w-6", "p-1"]],
-  ["small", ["h-7", "w-7", "p-1"]],
-  ["base", ["h-8", "w-8", "p-1.5"]],
-  ["large", ["h-10", "w-10", "p-2.5"]],
-  ["xlarge", ["h-12", "w-12", "p-3.5"]],
-] as const
-
 describe("IconButton", () => {
+  it.each([
+    ["primary", "outline"],
+    ["transparent", "ghost"],
+  ] as const)("shows %s with the %s look", (variant, look) => {
+    render(<IconButton variant={variant} aria-label="Save" />)
+
+    expect(screen.getByRole("button", { name: "Save" })).toHaveAttribute("data-variant", look)
+  })
+
   it("renders a button with its accessible name and default variant", () => {
     render(<IconButton aria-label="Close">{icon}</IconButton>)
 
     const button = screen.getByRole("button", { name: "Close" })
     expect(button).toBeInTheDocument()
-    expect(button).toHaveClass("bg-secondary", "h-8", "w-8")
-  })
-
-  it.each(variantClasses)("applies the %s variant classes", (variant, classes) => {
-    render(
-      <IconButton variant={variant} aria-label="Close">
-        {icon}
-      </IconButton>,
-    )
-
-    expect(screen.getByRole("button", { name: "Close" })).toHaveClass(...classes)
-  })
-
-  it.each(sizeClasses)("applies the %s size classes", (size, classes) => {
-    render(
-      <IconButton size={size} aria-label="Close">
-        {icon}
-      </IconButton>,
-    )
-
-    expect(screen.getByRole("button", { name: "Close" })).toHaveClass(...classes)
   })
 
   it("activates with the keyboard", async () => {

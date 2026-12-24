@@ -55,9 +55,7 @@ function CredentialField({
     <form className="flex flex-col gap-1" onSubmit={submit}>
       <div className="flex items-center gap-2">
         <Label htmlFor={id}>{credential.label}</Label>
-        <Badge size="2xsmall" color={isSet ? "green" : "orange"}>
-          {isSet ? "Saved" : "Missing"}
-        </Badge>
+        <Badge color={isSet ? "green" : "orange"}>{isSet ? "Saved" : "Missing"}</Badge>
       </div>
       <div className="flex gap-2">
         <Input

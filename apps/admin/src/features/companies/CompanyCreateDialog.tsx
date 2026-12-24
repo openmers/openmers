@@ -190,7 +190,7 @@ function Field({
       <Label htmlFor={htmlFor}>{label}</Label>
       {children}
       {error ? (
-        <span role="alert" className="txt-compact-xsmall text-fg-error">
+        <span role="alert" className="text-xs text-destructive">
           {error}
         </span>
       ) : null}

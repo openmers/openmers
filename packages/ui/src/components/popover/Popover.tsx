@@ -1,35 +1,27 @@
 import { Popover as PopoverPrimitive } from "radix-ui"
 import type { ComponentProps } from "react"
+import { PopoverContent as BaseContent } from "../../ui/popover"
+import { Separator } from "../../ui/separator"
 import { cn } from "../../utils/cn"
-import { popoverContentVariants, popoverSeparatorVariants } from "./variants"
 
-export const Popover = PopoverPrimitive.Root
-export const PopoverTrigger = PopoverPrimitive.Trigger
+export { Popover, PopoverAnchor, PopoverTrigger } from "../../ui/popover"
 export const PopoverClose = PopoverPrimitive.Close
-/** Positions the content against another element instead of the trigger. */
-export const PopoverAnchor = PopoverPrimitive.Anchor
 
-export function PopoverContent({
-  className,
-  sideOffset = 8,
-  side = "bottom",
-  align = "start",
-  ...rest
-}: ComponentProps<typeof PopoverPrimitive.Content>) {
+/** A plain floating box: no padding or gaps between its parts beyond a thin edge. */
+export function PopoverContent({ className, ...rest }: ComponentProps<typeof BaseContent>) {
   return (
-    <PopoverPrimitive.Portal>
-      <PopoverPrimitive.Content
-        data-popover-content=""
-        sideOffset={sideOffset}
-        side={side}
-        align={align}
-        className={cn(popoverContentVariants(), className)}
-        {...rest}
-      />
-    </PopoverPrimitive.Portal>
+    <BaseContent
+      side="bottom"
+      align="start"
+      className={cn(
+        "block max-h-(--radix-popover-content-available-height) w-auto min-w-55 overflow-x-hidden overflow-y-auto p-1",
+        className,
+      )}
+      {...rest}
+    />
   )
 }
 
-export function PopoverSeparator({ className, ...rest }: ComponentProps<"div">) {
-  return <div className={cn(popoverSeparatorVariants(), className)} {...rest} />
+export function PopoverSeparator({ className, ...rest }: ComponentProps<typeof Separator>) {
+  return <Separator className={cn("-mx-1 my-1 w-auto!", className)} {...rest} />
 }

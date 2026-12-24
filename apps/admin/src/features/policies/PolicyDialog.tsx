@@ -2,16 +2,14 @@ import {
   Alert,
   FocusModal,
   FocusModalContent,
+  FocusModalHeader,
   FocusModalTitle,
-  IconButton,
   prompt,
   Skeleton,
 } from "@openmers/ui"
-import { X } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useRef } from "react"
-import { createPortal } from "react-dom"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { PolicyForm } from "./PolicyForm"
@@ -33,25 +31,16 @@ export function PolicyDialog({ kind }: { kind: (typeof POLICIES)[number] }) {
     if (go) leave()
   }
 
-  // Not modal: the menus and windows of the text editor open outside the dialog and must stay usable.
   return (
-    <FocusModal open modal={false} onOpenChange={(open) => !open && void close()}>
-      {createPortal(<div aria-hidden className="fixed inset-0 bg-bg-overlay" />, document.body)}
+    <FocusModal open onOpenChange={(open) => !open && void close()}>
       <FocusModalContent
-        className="max-w-2xl"
+        className="max-w-3xl"
         aria-describedby={undefined}
         onInteractOutside={(event) => event.preventDefault()}
-        onEscapeKeyDown={(event) => {
-          // The first Escape closes the editor's own menu or window.
-          if (document.querySelector(".tox-menu, .tox-dialog")) event.preventDefault()
-        }}
       >
-        <div className="flex items-center justify-between gap-4 px-5 pt-4">
-          <FocusModalTitle className="h2-core">{kind.label}</FocusModalTitle>
-          <IconButton variant="transparent" aria-label="Close" onClick={close}>
-            <X />
-          </IconButton>
-        </div>
+        <FocusModalHeader>
+          <FocusModalTitle>{kind.label}</FocusModalTitle>
+        </FocusModalHeader>
         <PolicyLoader
           kind={kind}
           onChanged={(value) => {

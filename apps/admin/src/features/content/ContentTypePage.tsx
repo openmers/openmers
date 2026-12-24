@@ -43,8 +43,8 @@ export function ContentTypePage({ id }: { id: string }) {
         <ContentTypeDialog type={type} open={renaming} onClose={() => setRenaming(false)} />
       </Container>
       <ContentEntriesTable type={type} canWrite={canWrite} />
-      <Container className="flex flex-col gap-3 px-0">
-        <div className="flex flex-col gap-1 px-6">
+      <Container className="flex flex-col gap-3">
+        <div className="flex flex-col gap-1">
           <Heading level="h2">Fields</Heading>
           <Text size="small" className="text-muted-foreground">
             What every entry of this type is made of.

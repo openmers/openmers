@@ -112,7 +112,7 @@ export function ReviewQueue() {
   })
 
   return (
-    <DataTable instance={instance} className="rounded-lg bg-card shadow-elevation-card-rest">
+    <DataTable instance={instance}>
       <DataTableToolbar className="flex-wrap gap-2">
         <Heading level="h3" className="mr-auto">
           Moderation queue

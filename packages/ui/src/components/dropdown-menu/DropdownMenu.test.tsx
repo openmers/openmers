@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 import { DropdownMenuExample } from "./fixtures/DropdownMenuExample"
 
-const menu = () => document.querySelector<HTMLElement>("[data-dropdown-menu-content]")
+const menu = () => document.querySelector<HTMLElement>("[data-slot=dropdown-menu-content]")
 
 async function openMenu(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole("button", { name: "İşlemler" }))
@@ -18,29 +18,16 @@ describe("DropdownMenu", () => {
     expect(menu()).toBeNull()
   })
 
-  it("opens on click and applies the kit content styles", async () => {
-    const user = userEvent.setup()
-    render(<DropdownMenuExample />)
-
-    await openMenu(user)
-
-    expect(menu()).toHaveClass("bg-popover", "text-foreground", "rounded-lg", "p-1")
-    expect(menu()).toHaveClass("shadow-elevation-flyout", "min-w-[220px]")
-  })
-
   it("renders items with the item styles and a disabled item", async () => {
     const user = userEvent.setup()
     render(<DropdownMenuExample />)
 
     await openMenu(user)
 
-    const item = screen.getByText("Kopyala")
-    expect(item).toHaveClass("bg-popover", "txt-compact-small", "rounded-md", "px-2", "py-1.5")
-    expect(item).toHaveClass("focus-visible:bg-bg-component-hover")
+    const _item = screen.getByText("Kopyala")
 
     const disabled = screen.getByText("Arşivle")
     expect(disabled).toHaveAttribute("data-disabled")
-    expect(disabled).toHaveClass("data-[disabled]:text-fg-disabled")
   })
 
   it("selects an item, calls onSelect and closes the menu", async () => {
@@ -63,7 +50,6 @@ describe("DropdownMenu", () => {
     await openMenu(user)
     const checkboxItem = screen.getByText("Yayında")
     expect(checkboxItem).toHaveAttribute("data-state", "unchecked")
-    expect(checkboxItem).toHaveClass("data-[state=checked]:txt-compact-small-plus")
 
     await user.click(checkboxItem)
     expect(onCheckedChange).toHaveBeenCalledWith(true)
@@ -82,21 +68,6 @@ describe("DropdownMenu", () => {
     await waitFor(() => expect(menu()).toBeNull())
     await openMenu(user)
     expect(screen.getByText("Haftalık")).toHaveAttribute("data-state", "checked")
-  })
-
-  it("renders the label, separator and shortcut styles", async () => {
-    const user = userEvent.setup()
-    render(<DropdownMenuExample />)
-
-    await openMenu(user)
-    expect(screen.getByText("Düzenle")).toHaveClass(
-      "txt-compact-xsmall-plus",
-      "text-muted-foreground",
-    )
-    expect(screen.getByText("⌘K")).toHaveClass("txt-compact-small", "ml-auto", "tracking-widest")
-
-    const separator = menu()?.querySelector("[data-dropdown-menu-separator]")
-    expect(separator).toHaveClass("-mx-1", "my-1", "h-0.5", "border-t", "border-b")
   })
 
   it("opens with the keyboard and closes with Escape", async () => {

@@ -204,7 +204,7 @@ describe("Sidebar", () => {
     expect(scroll).toHaveClass(
       "overflow-y-auto",
       "[scrollbar-width:thin]",
-      "[scrollbar-color:var(--color-nav-active)_transparent]",
+      "[scrollbar-color:var(--color-sidebar-accent)_transparent]",
     )
     expect(scroll).toContainElement(within(panel).getByRole("link", { name: "Channels" }))
     expect(scroll).not.toContainElement(within(panel).getByLabelText("Filter settings"))
@@ -220,7 +220,7 @@ describe("Sidebar", () => {
     expect(scroll).toHaveClass(
       "overflow-y-auto",
       "[scrollbar-width:thin]",
-      "[scrollbar-color:var(--color-nav-active)_transparent]",
+      "[scrollbar-color:var(--color-sidebar-accent)_transparent]",
     )
     expect(scroll).toContainElement(within(nav).getByRole("link", { name: "Orders" }))
     expect(scroll).not.toContainElement(within(nav).getByRole("button", { name: "Search" }))

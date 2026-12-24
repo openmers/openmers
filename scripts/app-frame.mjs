@@ -27,7 +27,7 @@ export const frameHeaders = (images, inside) => `/admin/assets/*
   Access-Control-Allow-Origin: *
 
 /admin/app-frame*
-  Content-Security-Policy: default-src 'none'; style-src 'self'; frame-src 'self'${inside}
+  Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; frame-src 'self'${inside}
 
 /admin/app-view*
   Content-Security-Policy: ${[

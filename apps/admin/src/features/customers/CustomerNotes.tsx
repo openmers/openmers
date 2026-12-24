@@ -90,7 +90,7 @@ export function CustomerNotes({
       {notes.map((note) => (
         <Container key={note.id} className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            {note.pinned ? <Badge size="2xsmall">Pinned</Badge> : null}
+            {note.pinned ? <Badge>Pinned</Badge> : null}
             <Text size="small">{note.authorName}</Text>
             <Text size="small" className="text-muted-foreground">
               {formatDate(note.createdAt)}

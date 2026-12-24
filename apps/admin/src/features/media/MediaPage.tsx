@@ -89,7 +89,7 @@ export function MediaPage() {
             className="size-10 rounded-md bg-muted object-cover"
           />
         ) : (
-          <span className="txt-compact-small text-fg-subtle">{row.original.mime ?? "File"}</span>
+          <span className="text-sm text-muted-foreground">{row.original.mime ?? "File"}</span>
         ),
     }),
     column.display({
@@ -158,7 +158,7 @@ export function MediaPage() {
   })
 
   return (
-    <DataTable instance={instance} className="rounded-lg bg-card shadow-elevation-card-rest">
+    <DataTable instance={instance}>
       <MediaToolbar
         mime={mime}
         folder={folder}

@@ -5,7 +5,7 @@ import { TooltipCustomTrigger } from "./fixtures/TooltipCustomTrigger"
 import { Tooltip } from "./Tooltip"
 
 // The visible content element; Radix renders `role="tooltip"` on a visually hidden copy.
-const tooltipContent = () => document.querySelector<HTMLElement>("[data-tooltip-content]")
+const tooltipContent = () => document.querySelector<HTMLElement>("[data-slot=tooltip-content]")
 
 describe("Tooltip", () => {
   it("renders a button trigger without the content", () => {
@@ -24,8 +24,6 @@ describe("Tooltip", () => {
     await waitFor(() => expect(tooltipContent()).not.toBeNull())
     const content = tooltipContent() as HTMLElement
     expect(content).toHaveTextContent("Kaydet")
-    expect(content).toHaveClass("bg-card", "text-muted-foreground", "rounded-lg")
-    expect(content).toHaveClass("shadow-elevation-tooltip", "txt-compact-xsmall")
     expect(content).toHaveStyle("--tooltip-max-width: 220px")
   })
 

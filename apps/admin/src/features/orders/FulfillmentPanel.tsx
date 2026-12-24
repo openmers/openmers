@@ -1,6 +1,5 @@
 import {
   Alert,
-  Badge,
   Button,
   Container,
   Heading,
@@ -24,6 +23,7 @@ import {
 } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useMemo, useState } from "react"
+import { FulfillmentBadge } from "../../components/OrderBadges"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
@@ -119,9 +119,9 @@ export function FulfillmentPanel({
             {query.data.items.map((item) => (
               <TableRow key={item.id}>
                 <TableCell>
-                  <Badge size="2xsmall">
-                    {statusLabel(pickup ? (PICKUP_STATES[item.state] ?? item.state) : item.state)}
-                  </Badge>
+                  <FulfillmentBadge
+                    status={pickup ? (PICKUP_STATES[item.state] ?? item.state) : item.state}
+                  />
                 </TableCell>
                 <TableCell>{item.carrier ?? "-"}</TableCell>
                 <TableCell>{item.trackingNumber ?? "-"}</TableCell>

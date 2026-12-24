@@ -52,7 +52,7 @@ export function FieldDefinitionsSection({ entity }: { entity: FieldEntity }) {
       ) : !query.data ? (
         <Skeleton className="mx-6 h-24" />
       ) : fields.length === 0 ? (
-        <Text size="small" className="px-6 text-muted-foreground">
+        <Text size="small" className="text-muted-foreground">
           No custom fields here yet.
         </Text>
       ) : (
@@ -73,11 +73,7 @@ export function FieldDefinitionsSection({ entity }: { entity: FieldEntity }) {
                 <TableCell className="font-mono text-muted-foreground">{field.key}</TableCell>
                 <TableCell>
                   {typeLabel[field.type]}
-                  {field.list ? (
-                    <Badge size="2xsmall" className="ml-2">
-                      List
-                    </Badge>
-                  ) : null}
+                  {field.list ? <Badge className="ml-2">List</Badge> : null}
                 </TableCell>
                 <TableCell>{field.public ? "Shown" : "Hidden"}</TableCell>
                 <TableCell>

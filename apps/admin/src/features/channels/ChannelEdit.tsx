@@ -96,7 +96,7 @@ function SettingsForm({ channel }: { channel: ChannelDetail }) {
       <form className="flex flex-col gap-3" onSubmit={submit} noValidate>
         <div className="flex items-center gap-2">
           <Heading level="h1">{channel.statementName ?? channel.code}</Heading>
-          {channel.isDefault ? <Badge size="2xsmall">Default</Badge> : null}
+          {channel.isDefault ? <Badge>Default</Badge> : null}
         </div>
         {errors.form ? <Alert variant="error">{errors.form}</Alert> : null}
         <fieldset className="flex flex-col gap-3" disabled={!canSave}>

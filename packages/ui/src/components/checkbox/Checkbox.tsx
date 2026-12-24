@@ -1,11 +1,8 @@
-import { Check, Minus } from "lucide-react"
-import { Checkbox as CheckboxPrimitive } from "radix-ui"
 import { type ComponentProps, useState } from "react"
-import { cn } from "../../utils/cn"
-import { checkboxIndicatorVariants, checkboxVariants } from "./variants"
+import { Checkbox as BaseCheckbox } from "../../ui/checkbox"
 
 type Props = Omit<
-  ComponentProps<typeof CheckboxPrimitive.Root>,
+  ComponentProps<typeof BaseCheckbox>,
   "checked" | "defaultChecked" | "onCheckedChange"
 > & {
   checked?: boolean
@@ -16,7 +13,6 @@ type Props = Omit<
 }
 
 export function Checkbox({
-  className,
   checked,
   defaultChecked = false,
   indeterminate = false,
@@ -24,26 +20,15 @@ export function Checkbox({
   ...rest
 }: Props) {
   const [innerChecked, setInnerChecked] = useState(defaultChecked)
-  const isChecked = checked ?? innerChecked
-
   return (
-    <CheckboxPrimitive.Root
-      checked={indeterminate ? "indeterminate" : isChecked}
+    <BaseCheckbox
+      checked={indeterminate ? "indeterminate" : (checked ?? innerChecked)}
       onCheckedChange={(value) => {
         const next = value === true
         setInnerChecked(next)
         onCheckedChange?.(next)
       }}
-      className={cn(checkboxVariants(), className)}
       {...rest}
-    >
-      <div className={checkboxIndicatorVariants()} data-indicator="">
-        {indeterminate ? (
-          <Minus className="size-[15px]" />
-        ) : isChecked ? (
-          <Check className="size-[15px]" />
-        ) : null}
-      </div>
-    </CheckboxPrimitive.Root>
+    />
   )
 }

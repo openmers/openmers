@@ -3,8 +3,8 @@ import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 import { DataTableExample } from "./fixtures/DataTableExample"
 
-const menu = () => document.querySelector<HTMLElement>("[data-dropdown-menu-content]")
-const popover = () => document.querySelector<HTMLElement>("[data-popover-content]")
+const menu = () => document.querySelector<HTMLElement>("[data-slot=dropdown-menu-content]")
+const popover = () => document.querySelector<HTMLElement>("[data-slot=popover-content]")
 
 async function openMenu(user: ReturnType<typeof userEvent.setup>, name: string) {
   await user.click(screen.getByRole("button", { name }))
@@ -92,7 +92,7 @@ describe("DataTable", () => {
     await waitFor(() => expect(screen.getByText("1 selected")).toBeInTheDocument())
     await user.click(
       within(
-        screen.getByText("1 selected").closest("[data-popover-content]") as HTMLElement,
+        screen.getByText("1 selected").closest("[data-slot=popover-content]") as HTMLElement,
       ).getByText("Delete"),
     )
     expect(onCommand).toHaveBeenCalledWith(["1"])

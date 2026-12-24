@@ -9,8 +9,8 @@ describe("cn", () => {
   })
 
   it("keeps non-conflicting custom token classes", () => {
-    expect(cn("text-muted-foreground", "shadow-buttons-neutral", "transition-fg")).toBe(
-      "text-muted-foreground shadow-buttons-neutral transition-fg",
+    expect(cn("text-muted-foreground", "shadow-(--elevation-card)", "squircle")).toBe(
+      "text-muted-foreground shadow-(--elevation-card) squircle",
     )
   })
 })

@@ -12,27 +12,11 @@ describe("ProgressTabs", () => {
     expect(screen.getByRole("tabpanel")).toHaveTextContent("Genel")
   })
 
-  it("applies the trigger styles including the active state", () => {
-    render(<ProgressTabsExample />)
-
-    const trigger = screen.getByRole("tab", { name: /Fiyat/ })
-    expect(trigger).toHaveClass("txt-compact-small-plus", "h-[52px]", "max-w-[200px]", "px-4")
-    expect(trigger).toHaveClass("bg-background", "text-fg-muted", "border-r-border")
-    expect(trigger).toHaveClass(
-      "data-[state=active]:bg-card",
-      "data-[state=active]:text-foreground",
-    )
-  })
-
   it("renders a status indicator per trigger", () => {
     render(<ProgressTabsExample />)
 
     const completed = screen.getByRole("tab", { name: /Genel/ }).querySelector("[data-status]")
     expect(completed).toHaveAttribute("data-status", "completed")
-    expect(completed).toHaveClass(
-      "text-fg-muted",
-      "group-data-[state=active]/trigger:text-fg-interactive",
-    )
 
     expect(
       screen.getByRole("tab", { name: /Fiyat/ }).querySelector("[data-status]"),
@@ -72,6 +56,5 @@ describe("ProgressTabs", () => {
 
     const disabled = screen.getByRole("tab", { name: /Stok/ })
     expect(disabled).toHaveAttribute("data-disabled")
-    expect(disabled).toHaveClass("disabled:bg-muted", "disabled:text-fg-muted")
   })
 })

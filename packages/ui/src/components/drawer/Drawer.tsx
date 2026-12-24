@@ -1,32 +1,25 @@
 import { X } from "lucide-react"
-import { Dialog as DialogPrimitive } from "radix-ui"
 import type { ComponentProps, ReactNode } from "react"
+import { SheetClose, SheetContent, SheetDescription, SheetFooter, SheetTitle } from "../../ui/sheet"
 import { cn } from "../../utils/cn"
 import { IconButton } from "../icon-button"
-import {
-  drawerBodyVariants,
-  drawerContentVariants,
-  drawerFooterVariants,
-  drawerHeaderVariants,
-  drawerKbdVariants,
-  drawerOverlayVariants,
-} from "./variants"
 
-export const Drawer = DialogPrimitive.Root
-export const DrawerTrigger = DialogPrimitive.Trigger
-export const DrawerClose = DialogPrimitive.Close
-export const DrawerTitle = DialogPrimitive.Title
+export {
+  Sheet as Drawer,
+  SheetClose as DrawerClose,
+  SheetTrigger as DrawerTrigger,
+} from "../../ui/sheet"
 
-type ContentProps = ComponentProps<typeof DialogPrimitive.Content> & {
-  overlayProps?: ComponentProps<typeof DialogPrimitive.Overlay>
-}
+export const DrawerTitle = SheetTitle
+export const DrawerDescription = SheetDescription
 
-export function DrawerContent({ className, overlayProps, ...rest }: ContentProps) {
+export function DrawerContent({ className, ...rest }: ComponentProps<typeof SheetContent>) {
   return (
-    <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className={drawerOverlayVariants()} {...overlayProps} />
-      <DialogPrimitive.Content className={cn(drawerContentVariants(), className)} {...rest} />
-    </DialogPrimitive.Portal>
+    <SheetContent
+      showCloseButton={false}
+      className={cn("max-w-140 gap-0 outline-none", className)}
+      {...rest}
+    />
   )
 }
 
@@ -38,32 +31,19 @@ export function DrawerHeader({
   children?: ReactNode
 }) {
   return (
-    <div className={drawerHeaderVariants()}>
-      <div className={cn("flex flex-col gap-y-1", className)}>{children}</div>
-      <div className="flex items-center gap-x-2">
-        <kbd className={drawerKbdVariants()}>esc</kbd>
-        <DialogPrimitive.Close asChild>
-          <IconButton size="small" type="button" variant="transparent" aria-label="Close">
-            <X />
-          </IconButton>
-        </DialogPrimitive.Close>
-      </div>
+    <div className="flex items-start justify-between gap-4 p-4 pb-0 pl-5">
+      <div className={cn("flex min-w-0 flex-col gap-1 pt-1", className)}>{children}</div>
+      <SheetClose asChild>
+        <IconButton type="button" aria-label="Close">
+          <X />
+        </IconButton>
+      </SheetClose>
     </div>
   )
 }
 
-// The kit's default `Text` (size=base) is `txt-small`.
-export function DrawerDescription({
-  className,
-  ...rest
-}: ComponentProps<typeof DialogPrimitive.Description>) {
-  return <DialogPrimitive.Description className={cn("txt-small", className)} {...rest} />
-}
-
 export function DrawerBody({ className, ...rest }: ComponentProps<"div">) {
-  return <div className={cn(drawerBodyVariants(), className)} {...rest} />
+  return <div className={cn("min-h-0 flex-1 overflow-y-auto px-5 py-4", className)} {...rest} />
 }
 
-export function DrawerFooter({ className, ...rest }: ComponentProps<"div">) {
-  return <div className={cn(drawerFooterVariants(), className)} {...rest} />
-}
+export const DrawerFooter = SheetFooter

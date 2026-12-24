@@ -70,7 +70,7 @@ export function SystemPage() {
               <Card label="Dead">{data.outbox.dead}</Card>
             </div>
             <Text size="small">
-              <Link to="/settings/outbox" className="txt-compact-small-plus hover:underline">
+              <Link to="/settings/outbox" className="text-sm font-medium hover:underline">
                 Inspect failed and dead jobs in the outbox
               </Link>
             </Text>

@@ -8,7 +8,7 @@ const PAGE = 50
 
 type Page = { items: unknown[]; nextCursor?: string | null } | undefined
 
-const LINK = "txt-compact-small-plus hover:underline"
+const LINK = "text-sm font-medium hover:underline"
 
 /** "3 orders to ship", "50+ orders to ship"; null when there is nothing to do. */
 function countLabel(page: Page, one: string, many: string): string | null {

@@ -67,7 +67,7 @@ export function ShippingMethodsPage() {
 
   return (
     <div className="flex flex-col gap-3">
-      <DataTable instance={instance} className="rounded-lg bg-card shadow-elevation-card-rest">
+      <DataTable instance={instance}>
         <DataTableToolbar className="flex-wrap gap-2">
           <Heading level="h2">Shipping methods</Heading>
           {can("settings:write") ? (

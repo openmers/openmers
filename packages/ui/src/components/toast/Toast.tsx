@@ -2,17 +2,7 @@ import { CircleAlert, CircleCheck, CircleX, Info, LoaderCircle, X } from "lucide
 import type { ReactNode } from "react"
 import { toast as sonnerToast } from "sonner"
 import { cn } from "../../utils/cn"
-import { IconButton } from "../icon-button"
 import type { ToastActionProps, ToastVariant } from "./types"
-import {
-  toastActionDestructiveVariants,
-  toastActionVariants,
-  toastDescriptionVariants,
-  toastIconVariants,
-  toastInnerVariants,
-  toastTitleVariants,
-  toastVariants,
-} from "./variants"
 
 type Props = {
   id: string | number
@@ -24,12 +14,13 @@ type Props = {
   dismissable?: boolean
 }
 
+// Toasts are dark in both themes, so the marks keep one colour.
 const icons: Record<ToastVariant, ReactNode> = {
-  success: <CircleCheck className="text-tag-green-icon" />,
-  warning: <CircleAlert className="text-tag-orange-icon" />,
-  error: <CircleX className="text-tag-red-icon" />,
-  loading: <LoaderCircle className="animate-spin text-tag-blue-icon" />,
-  info: <Info className="text-foreground" />,
+  success: <CircleCheck className="text-[#8ae156]" />,
+  warning: <CircleAlert className="text-[#ffd607]" />,
+  error: <CircleX />,
+  loading: <LoaderCircle className="animate-spin" />,
+  info: <Info className="text-[#5bc9eb]" />,
 }
 
 export function Toast({
@@ -42,40 +33,44 @@ export function Toast({
   dismissable = true,
 }: Props) {
   return (
-    <div className={toastVariants()} role="status" data-variant={variant}>
-      <div className={toastInnerVariants({ hasIcon: true, hasDescription: Boolean(description) })}>
-        <span className={toastIconVariants()} aria-hidden="true">
-          {icon ?? icons[variant]}
-        </span>
-        <div className="flex flex-col gap-y-3">
-          <div className="flex flex-col">
-            <span className={toastTitleVariants()}>{title}</span>
-            {description && <span className={toastDescriptionVariants()}>{description}</span>}
-          </div>
-          {action && (
-            <button
-              type="button"
-              className={cn(
-                toastActionVariants(),
-                action.variant === "destructive" && toastActionDestructiveVariants(),
-              )}
-              onClick={action.onClick}
-            >
-              {action.label}
-            </button>
-          )}
-        </div>
+    <div
+      role="status"
+      data-variant={variant}
+      className={cn(
+        "squircle flex w-fit max-w-[min(26rem,calc(100vw-2rem))] items-center gap-2 rounded-(--radius-control) py-2 pr-2 pl-3 text-sm shadow-(--elevation-toast)",
+        variant === "error" ? "bg-destructive text-white" : "bg-chrome text-chrome-foreground",
+      )}
+    >
+      <span className="shrink-0" aria-hidden="true">
+        {icon ?? icons[variant]}
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col pr-1">
+        <span className="font-medium">{title}</span>
+        {description && <span className="text-xs opacity-70">{description}</span>}
       </div>
+      {action && (
+        <button
+          type="button"
+          className={cn(
+            "shrink-0 rounded-full px-3 py-1 text-xs font-medium transition-colors",
+            action.variant === "destructive"
+              ? "bg-destructive text-white hover:bg-destructive-hover"
+              : "bg-chrome-control text-chrome-foreground hover:bg-chrome-control-hover",
+          )}
+          onClick={action.onClick}
+        >
+          {action.label}
+        </button>
+      )}
       {dismissable && (
-        <IconButton
-          size="2xsmall"
-          variant="transparent"
+        <button
           type="button"
           aria-label="Dismiss notification"
+          className="shrink-0 rounded-full p-1 opacity-70 transition-opacity hover:opacity-100"
           onClick={() => sonnerToast.dismiss(id)}
         >
-          <X />
-        </IconButton>
+          <X aria-hidden="true" />
+        </button>
       )}
     </div>
   )

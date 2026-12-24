@@ -23,10 +23,6 @@ describe("CodeBlock", () => {
 
     const numbers = screen.getByRole("presentation")
     expect(numbers).toHaveClass("flex", "flex-col", "text-right")
-    expect(numbers.querySelectorAll("span")[0]).toHaveClass(
-      "tabular-nums",
-      "text-contrast-fg-secondary",
-    )
     expect(numbers.querySelectorAll("span")).toHaveLength(2)
   })
 
@@ -67,6 +63,5 @@ describe("CodeBlock", () => {
 
     const block = screen.getByTestId("code-block")
     expect(block).toHaveClass("mt-4", "custom-class")
-    expect(block).toHaveClass("bg-contrast-bg-base", "shadow-elevation-code-block")
   })
 })

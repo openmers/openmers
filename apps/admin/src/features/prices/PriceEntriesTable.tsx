@@ -101,7 +101,7 @@ export function PriceEntriesTable({
     <div className="flex flex-col gap-3">
       <Heading level="h3">Prices</Heading>
       {error ? (
-        <Text role="alert" className="text-fg-error">
+        <Text role="alert" className="text-destructive">
           {error}
         </Text>
       ) : null}

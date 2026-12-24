@@ -81,9 +81,7 @@ export function OrderSteps({ orderId }: { orderId: string }) {
               <TableRow key={step.id}>
                 <TableCell>{topicLabel(step.topic)}</TableCell>
                 <TableCell>
-                  <Badge size="2xsmall" color={STATUS_COLOR[step.status]}>
-                    {statusLabel(step.status)}
-                  </Badge>
+                  <Badge color={STATUS_COLOR[step.status]}>{statusLabel(step.status)}</Badge>
                 </TableCell>
                 <TableCell className="text-right tabular-nums">{step.attempts}</TableCell>
                 <TableCell>

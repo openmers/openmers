@@ -60,7 +60,7 @@ export function AppFrame({
       ref={frame}
       title={title}
       src={`${import.meta.env.BASE_URL}app-frame.html`}
-      className="block min-h-96 w-full flex-1 rounded-lg bg-background shadow-elevation-card-rest"
+      className="block min-h-96 w-full flex-1 rounded-lg bg-background shadow-(--elevation-card)"
     />
   )
 }

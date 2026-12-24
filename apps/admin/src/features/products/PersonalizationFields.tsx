@@ -177,7 +177,7 @@ export function PersonalizationFields({
 
   return (
     <fieldset className="flex flex-col gap-3" disabled={disabled}>
-      <legend className="txt-compact-small-plus text-foreground">Personalization</legend>
+      <legend className="text-sm font-medium text-foreground">Personalization</legend>
       <Text size="small" className="text-muted-foreground">
         Ask the customer for extra input when ordering this product.
       </Text>

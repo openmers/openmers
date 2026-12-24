@@ -140,12 +140,12 @@ export function CustomerSmartGroups() {
           {query.data.items.map((group) => (
             <li
               key={group.id}
-              className="flex flex-wrap items-center gap-3 rounded-lg bg-card p-4 shadow-elevation-card-rest"
+              className="flex flex-wrap items-center gap-3 squircle rounded-(--radius-card) bg-card p-4 shadow-(--elevation-card)"
             >
               <div className="flex min-w-48 flex-1 flex-col">
                 <div className="flex items-center gap-2">
                   <Text weight="plus">{group.name}</Text>
-                  <Badge size="2xsmall">Rule v{group.ruleVersion}</Badge>
+                  <Badge>Rule v{group.ruleVersion}</Badge>
                 </div>
                 {group.description ? (
                   <Text size="small" className="text-muted-foreground">

@@ -1,35 +1,8 @@
 import { RadioGroup as RadioGroupPrimitive } from "radix-ui"
 import { type ComponentProps, useId } from "react"
 import { cn } from "../../utils/cn"
-import {
-  radioGroupChoiceBoxVariants,
-  radioGroupDotVariants,
-  radioGroupIndicatorVariants,
-  radioGroupItemVariants,
-  radioGroupVariants,
-} from "./variants"
 
-export function RadioGroup({
-  className,
-  ...rest
-}: ComponentProps<typeof RadioGroupPrimitive.Root>) {
-  return <RadioGroupPrimitive.Root className={cn(radioGroupVariants(), className)} {...rest} />
-}
-
-export function RadioGroupItem({
-  className,
-  children,
-  ...rest
-}: ComponentProps<typeof RadioGroupPrimitive.Item>) {
-  return (
-    <RadioGroupPrimitive.Item className={cn(radioGroupItemVariants(), className)} {...rest}>
-      <div className={radioGroupIndicatorVariants()} data-indicator="">
-        <RadioGroupPrimitive.Indicator className={radioGroupDotVariants()} />
-        {children && <span className="group-data-[state=checked]:hidden">{children}</span>}
-      </div>
-    </RadioGroupPrimitive.Item>
-  )
-}
+export { RadioGroup, RadioGroupItem } from "../../ui/radio-group"
 
 export function RadioGroupChoiceBox({
   className,
@@ -46,22 +19,21 @@ export function RadioGroupChoiceBox({
   const descriptionId = `${boxId}-description`
   return (
     <RadioGroupPrimitive.Item
-      className={cn(radioGroupChoiceBoxVariants(), className)}
+      className={cn(
+        "group squircle flex items-start gap-2 rounded-xl p-3 text-left shadow-(--elevation-input) transition-shadow outline-none hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring focus-visible:outline-solid disabled:cursor-not-allowed disabled:text-disabled-foreground data-checked:bg-muted data-checked:shadow-[0_0_0_1.5px_var(--primary)]",
+        className,
+      )}
       id={boxId}
       aria-describedby={descriptionId}
       {...rest}
     >
-      <div className="flex h-5 w-5 items-center justify-center">
-        <div className={radioGroupIndicatorVariants()} data-indicator="">
-          <RadioGroupPrimitive.Indicator className={radioGroupDotVariants()} />
-        </div>
-      </div>
+      <span className="my-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-card shadow-(--elevation-choice) group-data-checked:bg-primary group-data-checked:shadow-(--elevation-choice-checked)">
+        <RadioGroupPrimitive.Indicator className="size-2 rounded-full bg-primary-foreground" />
+      </span>
       <div className="flex flex-col items-start">
-        <span className="txt-compact-small font-medium group-disabled:text-fg-disabled">
-          {label}
-        </span>
+        <span className="text-sm font-medium">{label}</span>
         <span
-          className="txt-small text-muted-foreground group-disabled:text-fg-disabled text-left"
+          className="text-left text-xs text-muted-foreground group-disabled:text-disabled-foreground"
           id={descriptionId}
         >
           {description}

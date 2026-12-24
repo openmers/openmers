@@ -39,7 +39,7 @@ export function ChatMarkdown({ children }: { children: string }) {
       onClick={openBeside}
       className={cn(
         "flex flex-col gap-2 overflow-x-auto break-words",
-        "[&_a]:text-tag-blue-text [&_a]:underline [&_strong]:font-medium",
+        "[&_a]:text-info-foreground [&_a]:underline [&_strong]:font-medium",
         "[&_h1]:font-medium [&_h2]:font-medium [&_h3]:font-medium [&_h4]:font-medium",
         "[&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5",
         "[&_code]:rounded [&_code]:bg-secondary [&_code]:px-1 [&_code]:font-mono",

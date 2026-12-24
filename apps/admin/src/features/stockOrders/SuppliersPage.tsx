@@ -68,7 +68,7 @@ export function SuppliersPage() {
       {query.isPending ? (
         <Skeleton className="h-24" />
       ) : query.data?.items.length === 0 ? (
-        <Text className="text-fg-muted">No suppliers.</Text>
+        <Text className="text-muted-foreground">No suppliers.</Text>
       ) : (
         <Table>
           <TableHeader>

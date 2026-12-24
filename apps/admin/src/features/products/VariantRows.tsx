@@ -114,7 +114,7 @@ export function VariantRows({
                 <Link
                   to="/products/$productId/variants/$variantId"
                   params={{ productId, variantId: variant.publicId }}
-                  className="text-fg-interactive hover:underline"
+                  className="text-link hover:underline"
                 >
                   {variantLabel(variant, options) || variant.sku}
                 </Link>

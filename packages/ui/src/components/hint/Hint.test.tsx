@@ -8,16 +8,6 @@ describe("Hint", () => {
 
     const hint = screen.getByText("Use a valid email")
     expect(hint.tagName).toBe("SPAN")
-    expect(hint).toHaveClass("txt-small", "text-muted-foreground")
-    expect(hint.querySelector("svg")).toBeNull()
-  })
-
-  it("renders the error variant with an icon", () => {
-    render(<Hint variant="error">This field is required</Hint>)
-
-    const hint = screen.getByText("This field is required")
-    expect(hint).toHaveClass("text-fg-error", "grid", "grid-cols-[20px_1fr]")
-    expect(hint.querySelector("svg")).toBeInTheDocument()
   })
 
   it("passes rest props to the span", () => {

@@ -1,14 +1,13 @@
 import { cva, type VariantProps } from "class-variance-authority"
 
-// Adapted for the Openmers design system. The size + leading mapping was ported as-is with compoundVariants.
 export const textVariants = cva("", {
   variants: {
     size: {
-      xsmall: "",
-      small: "",
-      base: "",
-      large: "",
-      xlarge: "",
+      xsmall: "text-xs",
+      small: "text-sm",
+      base: "text-sm",
+      large: "text-base",
+      xlarge: "text-lg",
     },
     weight: {
       regular: "font-normal",
@@ -20,7 +19,7 @@ export const textVariants = cva("", {
     },
     leading: {
       normal: "",
-      compact: "",
+      compact: "leading-5",
     },
   },
   defaultVariants: {
@@ -29,18 +28,6 @@ export const textVariants = cva("", {
     weight: "regular",
     leading: "normal",
   },
-  compoundVariants: [
-    { size: "xsmall", leading: "normal", className: "txt-xsmall" },
-    { size: "xsmall", leading: "compact", className: "txt-compact-xsmall" },
-    { size: "small", leading: "normal", className: "txt-small" },
-    { size: "small", leading: "compact", className: "txt-compact-small" },
-    { size: "base", leading: "normal", className: "txt-medium" },
-    { size: "base", leading: "compact", className: "txt-compact-medium" },
-    { size: "large", leading: "normal", className: "txt-large" },
-    { size: "large", leading: "compact", className: "txt-compact-large" },
-    { size: "xlarge", leading: "normal", className: "txt-xlarge" },
-    { size: "xlarge", leading: "compact", className: "txt-compact-xlarge" },
-  ],
 })
 
 export type TextVariants = VariantProps<typeof textVariants>

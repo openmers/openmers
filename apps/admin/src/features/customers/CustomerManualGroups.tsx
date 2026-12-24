@@ -74,7 +74,7 @@ export function CustomerManualGroups() {
     <>
       <Text weight="plus">Manual groups</Text>
       {canWrite ? (
-        <div className="flex flex-wrap items-end gap-3 rounded-lg bg-card p-4 shadow-elevation-card-rest">
+        <div className="flex flex-wrap items-end gap-3 squircle rounded-(--radius-card) bg-card p-4 shadow-(--elevation-card)">
           <div className="flex min-w-60 flex-1 flex-col gap-1">
             <Label htmlFor="group-name">New group</Label>
             <Input
@@ -116,13 +116,13 @@ export function CustomerManualGroups() {
           {query.data.items.map((group) => (
             <li
               key={group.id}
-              className="flex flex-wrap items-center gap-3 rounded-lg bg-card p-4 shadow-elevation-card-rest"
+              className="flex flex-wrap items-center gap-3 squircle rounded-(--radius-card) bg-card p-4 shadow-(--elevation-card)"
             >
               <div className="flex min-w-48 flex-1 flex-col">
                 <div className="flex items-center gap-2">
                   <Text weight="plus">{group.name}</Text>
-                  {group.affectsCommerce ? <Badge size="2xsmall">Commerce</Badge> : null}
-                  {group.taxExempt ? <Badge size="2xsmall">Tax exempt</Badge> : null}
+                  {group.affectsCommerce ? <Badge>Commerce</Badge> : null}
+                  {group.taxExempt ? <Badge>Tax exempt</Badge> : null}
                 </div>
                 <Text size="small" className="text-muted-foreground">
                   {group.description ? `${group.description} · ` : ""}

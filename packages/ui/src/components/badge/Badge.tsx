@@ -1,19 +1,24 @@
 import type { ComponentProps } from "react"
-import { cn } from "../../utils/cn"
-import {
-  type BadgeColorVariants,
-  type BadgeSizeVariants,
-  badgeColorVariants,
-  badgeSizeVariants,
-} from "./variants"
+import { Badge as BaseBadge } from "../../ui/badge"
 
-type Props = Omit<ComponentProps<"span">, "color"> & BadgeColorVariants & BadgeSizeVariants
+export const BADGE_COLORS = {
+  grey: "secondary",
+  green: "success",
+  yellow: "caution",
+  orange: "warning",
+  red: "destructive",
+  blue: "info",
+  purple: "magic",
+} as const
 
-export function Badge({ size, rounded, color, className, ...rest }: Props) {
-  return (
-    <span
-      className={cn(badgeColorVariants({ color }), badgeSizeVariants({ size, rounded }), className)}
-      {...rest}
-    />
-  )
+export type BadgeColor = keyof typeof BADGE_COLORS
+
+type Props = Omit<ComponentProps<"span">, "color"> & {
+  color?: BadgeColor
+  /** An empty, half or full mark before the label: how far along the thing is. */
+  progress?: ComponentProps<typeof BaseBadge>["progress"]
+}
+
+export function Badge({ color = "grey", ...rest }: Props) {
+  return <BaseBadge variant={BADGE_COLORS[color]} {...rest} />
 }

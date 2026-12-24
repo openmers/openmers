@@ -56,7 +56,7 @@ function AppRow({ app }: { app: StoreApp }) {
         <div className="flex flex-wrap items-center gap-2">
           <Text weight="plus">{app.name}</Text>
           <AppStatus app={app} />
-          {live ? <Badge size="2xsmall">Version {app.currentVersion}</Badge> : null}
+          {live ? <Badge>Version {app.currentVersion}</Badge> : null}
         </div>
         {app.description ? <Text size="small">{app.description}</Text> : null}
         {live ? (
@@ -70,7 +70,7 @@ function AppRow({ app }: { app: StoreApp }) {
             key={draft.id}
             to="/settings/apps/drafts/$draftId"
             params={{ draftId: draft.id }}
-            className="txt-compact-small text-fg-interactive hover:underline"
+            className="text-sm text-link hover:underline"
           >
             Review draft from {formatDate(draft.updatedAt)}
           </Link>

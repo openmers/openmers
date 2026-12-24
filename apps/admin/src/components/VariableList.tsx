@@ -1,5 +1,5 @@
 import { Button, Text } from "@openmers/ui"
-import type { TextVariable } from "./variableChips"
+import type { TextVariable } from "@openmers/ui/rich-text-editor"
 
 /** Above the editor: a click puts the variable where the cursor is. */
 export function VariableList({

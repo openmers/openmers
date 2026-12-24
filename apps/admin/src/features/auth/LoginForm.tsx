@@ -43,7 +43,7 @@ export function LoginForm({ redirect }: { redirect?: string }) {
       error={login.error ? toApiError(login.error).message : undefined}
       onSubmit={(values) => login.mutate(values)}
       footer={
-        <Link to="/forgot-password" className="txt-compact-small self-center hover:underline">
+        <Link to="/forgot-password" className="text-sm self-center hover:underline">
           Forgot password?
         </Link>
       }

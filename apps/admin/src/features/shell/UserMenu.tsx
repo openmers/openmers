@@ -41,8 +41,11 @@ export function UserMenu() {
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger aria-label="User menu" className="rounded-full">
-          <Avatar fallback={name.slice(0, 1).toUpperCase() || "?"} variant="rounded" size="small" />
+        <DropdownMenuTrigger
+          aria-label="User menu"
+          className="rounded-lg outline-none focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid"
+        >
+          <Avatar fallback={name.slice(0, 1).toUpperCase() || "?"} size="small" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>{data?.admin.email}</DropdownMenuLabel>

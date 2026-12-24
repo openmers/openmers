@@ -1,4 +1,5 @@
 import { type FormEvent, type MouseEvent, useRef, useState, useSyncExternalStore } from "react"
+import { Input } from "../../ui/input"
 import {
   Prompt,
   PromptAction,
@@ -10,7 +11,6 @@ import {
   PromptTitle,
 } from "./Prompt"
 import { getPromptRequest, settlePrompt, subscribePrompt } from "./prompt-state"
-import { promptInputVariants } from "./variants"
 
 // The kit's `hooks/use-prompt`: a confirmation dialog that returns a promise. One `<PromptHost />` in the root layout.
 export function PromptHost() {
@@ -51,28 +51,22 @@ export function PromptHost() {
           inputRef.current.focus()
         }}
       >
-        <form onSubmit={confirm}>
+        <form onSubmit={confirm} className="grid gap-3">
           <PromptHeader>
             <PromptTitle>{current?.title}</PromptTitle>
             <PromptDescription>{current?.description}</PromptDescription>
           </PromptHeader>
           {current?.verificationText && (
-            <div className="border-border mt-6 flex flex-col gap-y-4 border-y p-6">
-              <label
-                className="text-muted-foreground txt-compact-small"
-                htmlFor="prompt-verification"
-              >
+            <div className="flex flex-col gap-2">
+              <label className="text-sm text-muted-foreground" htmlFor="prompt-verification">
                 {instructionParts[0]}{" "}
-                <span className="txt-compact-medium-plus text-foreground">
-                  {current.verificationText}
-                </span>{" "}
+                <span className="font-medium text-foreground">{current.verificationText}</span>{" "}
                 {instructionParts[1]}
               </label>
-              <input
+              <Input
                 ref={inputRef}
                 autoComplete="off"
                 id="prompt-verification"
-                className={promptInputVariants()}
                 placeholder={current.verificationText}
                 value={input}
                 onChange={(event) => setInput(event.currentTarget.value)}

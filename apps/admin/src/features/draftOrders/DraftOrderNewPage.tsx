@@ -20,7 +20,7 @@ export function DraftOrderNewPage() {
   return (
     <Container className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <Link to="/orders/drafts" className="txt-compact-small-plus hover:underline">
+        <Link to="/orders/drafts" className="text-sm font-medium hover:underline">
           ← Draft orders
         </Link>
         <Heading level="h2">New draft order</Heading>

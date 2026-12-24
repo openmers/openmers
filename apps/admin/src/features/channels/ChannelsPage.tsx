@@ -21,10 +21,8 @@ import { toApiError } from "../../lib/apiError"
 export function ChannelsPage() {
   const query = useQuery(rpc.admin.channels.list.queryOptions())
   return (
-    <Container className="flex flex-col gap-3 px-0">
-      <Heading level="h2" className="px-6">
-        Channels
-      </Heading>
+    <Container className="flex flex-col gap-3">
+      <Heading level="h2">Channels</Heading>
       {query.error ? (
         <Alert variant="error" className="mx-6">
           {toApiError(query.error).message}
@@ -32,7 +30,7 @@ export function ChannelsPage() {
       ) : !query.data ? (
         <Skeleton className="mx-6 h-24" />
       ) : query.data.length === 0 ? (
-        <Text size="small" className="px-6 text-muted-foreground">
+        <Text size="small" className="text-muted-foreground">
           No channels yet.
         </Text>
       ) : (
@@ -52,15 +50,11 @@ export function ChannelsPage() {
                   <Link
                     to="/settings/channels/$channelId"
                     params={{ channelId: channel.id }}
-                    className="txt-compact-small-plus hover:underline"
+                    className="text-sm font-medium hover:underline"
                   >
                     {channel.statementName ?? channel.code}
                   </Link>
-                  {channel.isDefault ? (
-                    <Badge size="2xsmall" className="ml-2">
-                      Default
-                    </Badge>
-                  ) : null}
+                  {channel.isDefault ? <Badge className="ml-2">Default</Badge> : null}
                 </TableCell>
                 <TableCell>{channel.code}</TableCell>
                 <TableCell>{channel.defaultCurrency}</TableCell>

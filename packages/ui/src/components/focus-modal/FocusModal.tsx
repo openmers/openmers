@@ -1,35 +1,29 @@
 import { X } from "lucide-react"
-import { Dialog as DialogPrimitive } from "radix-ui"
 import type { ComponentProps, ReactNode } from "react"
+import { DialogClose, DialogContent, DialogDescription, DialogTitle } from "../../ui/dialog"
 import { cn } from "../../utils/cn"
 import { IconButton } from "../icon-button"
-import {
-  focusModalBodyVariants,
-  focusModalContentVariants,
-  focusModalFooterVariants,
-  focusModalHeaderVariants,
-  focusModalKbdVariants,
-  focusModalOverlayVariants,
-} from "./variants"
 
-export const FocusModal = DialogPrimitive.Root
-export const FocusModalTrigger = DialogPrimitive.Trigger
-export const FocusModalClose = DialogPrimitive.Close
-export const FocusModalTitle = DialogPrimitive.Title
+export {
+  Dialog as FocusModal,
+  DialogClose as FocusModalClose,
+  DialogTrigger as FocusModalTrigger,
+} from "../../ui/dialog"
 
-type ContentProps = ComponentProps<typeof DialogPrimitive.Content> & {
-  overlayProps?: ComponentProps<typeof DialogPrimitive.Overlay>
-}
+export const FocusModalTitle = DialogTitle
+export const FocusModalDescription = DialogDescription
 
-export function FocusModalContent({ className, overlayProps, ...rest }: ContentProps) {
+export function FocusModalContent({ className, ...rest }: ComponentProps<typeof DialogContent>) {
   return (
-    <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className={focusModalOverlayVariants()} {...overlayProps} />
-      <DialogPrimitive.Content className={cn(focusModalContentVariants(), className)} {...rest} />
-    </DialogPrimitive.Portal>
+    <DialogContent
+      showCloseButton={false}
+      className={cn("flex max-w-xl flex-col gap-0 p-0", className)}
+      {...rest}
+    />
   )
 }
 
+/** The title and anything beside it, with the close button at the end. */
 export function FocusModalHeader({
   className,
   children,
@@ -38,31 +32,28 @@ export function FocusModalHeader({
   children?: ReactNode
 }) {
   return (
-    <div className={cn(focusModalHeaderVariants(), className)}>
-      <div className="flex items-center gap-x-2">
-        <DialogPrimitive.Close asChild>
-          <IconButton size="small" type="button" variant="transparent" aria-label="Close">
-            <X />
-          </IconButton>
-        </DialogPrimitive.Close>
-        <kbd className={focusModalKbdVariants()}>esc</kbd>
+    <div className={cn("flex items-start gap-2 p-4 pb-0 pl-5", className)}>
+      <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2 pt-1">
+        {children}
       </div>
-      {children}
+      <DialogClose asChild>
+        <IconButton type="button" aria-label="Close">
+          <X />
+        </IconButton>
+      </DialogClose>
     </div>
   )
 }
 
-export function FocusModalDescription({
-  className,
-  ...rest
-}: ComponentProps<typeof DialogPrimitive.Description>) {
-  return <DialogPrimitive.Description className={cn("txt-small", className)} {...rest} />
-}
-
 export function FocusModalBody({ className, ...rest }: ComponentProps<"div">) {
-  return <div className={cn(focusModalBodyVariants(), className)} {...rest} />
+  return <div className={cn("flex-1 px-5 py-4", className)} {...rest} />
 }
 
 export function FocusModalFooter({ className, ...rest }: ComponentProps<"div">) {
-  return <div className={cn(focusModalFooterVariants(), className)} {...rest} />
+  return (
+    <div
+      className={cn("flex items-center justify-end gap-2 px-5 pt-0 pb-5", className)}
+      {...rest}
+    />
+  )
 }

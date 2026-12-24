@@ -63,7 +63,7 @@ export function TopCustomersSection({ range }: { range: { from: string; to: stri
                             <Link
                               to="/customers/$customerId"
                               params={{ customerId: item.customerPublicId }}
-                              className="txt-compact-small-plus hover:underline"
+                              className="text-sm font-medium hover:underline"
                             >
                               {item.displayName}
                             </Link>

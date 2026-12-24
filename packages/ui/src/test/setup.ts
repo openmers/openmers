@@ -15,3 +15,9 @@ globalThis.ResizeObserver ??= ResizeObserverStub as unknown as typeof ResizeObse
 Element.prototype.scrollIntoView ??= () => {}
 Element.prototype.hasPointerCapture ??= () => false
 Element.prototype.releasePointerCapture ??= () => {}
+
+// The text editor asks where its text is on the screen; jsdom has no layout to answer with.
+const nowhere = () => new DOMRect()
+Range.prototype.getBoundingClientRect = nowhere
+Range.prototype.getClientRects = () => [] as unknown as DOMRectList
+document.elementFromPoint = () => null

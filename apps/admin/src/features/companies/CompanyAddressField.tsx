@@ -23,7 +23,7 @@ export function Field({
       <Label htmlFor={htmlFor}>{label}</Label>
       {children}
       {error ? (
-        <span id={`${htmlFor}-error`} role="alert" className="txt-compact-xsmall text-fg-error">
+        <span id={`${htmlFor}-error`} role="alert" className="text-xs text-destructive">
           {error}
         </span>
       ) : null}

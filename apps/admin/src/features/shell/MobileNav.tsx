@@ -35,7 +35,8 @@ export function MobileNav({ onSearch }: { onSearch: () => void }) {
       </DrawerTrigger>
       <DrawerContent
         aria-describedby={undefined}
-        className="overflow-hidden bg-nav max-sm:right-auto max-sm:w-72 sm:right-auto sm:left-2 sm:w-72 md:hidden"
+        side="left"
+        className="w-72 overflow-hidden bg-sidebar md:hidden"
       >
         <DrawerTitle className="sr-only">Menu</DrawerTitle>
         {inSettings ? (

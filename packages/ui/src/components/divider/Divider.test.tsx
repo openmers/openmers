@@ -20,29 +20,4 @@ describe("Divider", () => {
     expect(divider).toHaveClass("h-full", "border-l")
     expect(divider).not.toHaveClass("border-t")
   })
-
-  it("renders a horizontal dashed separator with a gradient", () => {
-    render(<Divider variant="dashed" />)
-
-    const divider = screen.getByRole("separator")
-    expect(divider).toHaveClass("bg-transparent", "h-px", "bg-[length:4px_1px]")
-    expect(divider).not.toHaveClass("border-t")
-  })
-
-  it("renders a vertical dashed separator with a gradient", () => {
-    render(<Divider variant="dashed" orientation="vertical" />)
-
-    expect(screen.getByRole("separator")).toHaveClass(
-      "bg-transparent",
-      "w-px",
-      "bg-[length:1px_4px]",
-    )
-  })
-
-  it("passes rest props and merges a consumer class", () => {
-    render(<Divider data-testid="divider" className="my-4 custom-class" />)
-
-    const divider = screen.getByTestId("divider")
-    expect(divider).toHaveClass("my-4", "custom-class", "border-border")
-  })
 })

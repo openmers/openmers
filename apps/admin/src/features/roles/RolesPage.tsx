@@ -26,7 +26,7 @@ const columns = [
     header: "Type",
     cell: ({ row }) =>
       row.original.isSystem ? (
-        <Badge size="2xsmall">System</Badge>
+        <Badge>System</Badge>
       ) : (
         <Text size="small" className="text-muted-foreground">
           Custom
@@ -59,7 +59,7 @@ export function RolesPage() {
   })
 
   return (
-    <DataTable instance={instance} className="rounded-lg bg-card shadow-elevation-card-rest">
+    <DataTable instance={instance}>
       <DataTableToolbar className="flex-wrap gap-2">
         <Heading level="h2">Roles</Heading>
         {can("roles:write") ? (

@@ -97,7 +97,7 @@ export function PaymentsPanel({ order }: PaymentsPanelProps) {
               <TableRow key={row.target.id}>
                 <TableCell>{row.label}</TableCell>
                 <TableCell>
-                  <Badge size="2xsmall">{row.state}</Badge>
+                  <Badge>{row.state}</Badge>
                 </TableCell>
                 <TableCell className="text-right">{money(row.returned)}</TableCell>
                 <TableCell className="text-right">

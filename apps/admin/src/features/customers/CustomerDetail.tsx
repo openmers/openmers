@@ -77,7 +77,7 @@ export function CustomerDetail({ id }: { id: string }) {
     <PageContainer>
       <Container className="flex flex-wrap items-center gap-3">
         <Heading level="h1">{name}</Heading>
-        <Badge size="2xsmall">{statusLabel(customer.state)}</Badge>
+        <Badge>{statusLabel(customer.state)}</Badge>
         {customer.state !== "anonymized" ? (
           <div className="ml-auto flex gap-2">
             <CustomerExportAction id={customer.id} />
@@ -113,7 +113,7 @@ export function CustomerDetail({ id }: { id: string }) {
                   <Link
                     to="/orders"
                     search={{ customer: customer.id }}
-                    className="txt-compact-small hover:underline"
+                    className="text-sm hover:underline"
                   >
                     See all {customer.orderCount}
                   </Link>
@@ -143,7 +143,7 @@ export function CustomerDetail({ id }: { id: string }) {
                           <Link
                             to="/orders/$orderId"
                             params={{ orderId: order.id }}
-                            className="txt-compact-small-plus hover:underline"
+                            className="text-sm font-medium hover:underline"
                           >
                             {order.number}
                           </Link>

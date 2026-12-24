@@ -9,7 +9,7 @@ type Props = Omit<
 }
 
 export function Toaster({
-  position = "bottom-right",
+  position = "bottom-center",
   gap = 12,
   offset = 24,
   duration,

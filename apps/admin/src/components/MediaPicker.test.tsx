@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest"
 import { MediaPicker, mediaLabel, mediaOptionsFor } from "./MediaPicker"
 
 const option = (name: string) => {
-  const items = [...document.querySelectorAll<HTMLElement>("[data-select-item]")]
+  const items = [...document.querySelectorAll<HTMLElement>("[data-slot=select-item]")]
   return items.find((item) => item.textContent?.trim() === name)
 }
 

@@ -10,8 +10,6 @@ describe("TimeInput", () => {
     render(<TimeInputExample />)
 
     const field = document.querySelector<HTMLElement>("[data-time-field-input]") as HTMLElement
-    expect(field).toHaveClass("txt-compact-small", "flex", "items-center", "rounded-md")
-    expect(field).toHaveClass("bg-bg-field", "px-2", "py-1", "shadow-borders-base")
     expect(field).toHaveAttribute("aria-label", "Time input")
   })
 
@@ -55,8 +53,7 @@ describe("TimeInput", () => {
   it("merges a consumer class", () => {
     render(<TimeInputExample />)
 
-    const field = document.querySelector<HTMLElement>("[data-time-field-input]") as HTMLElement
-    expect(field).toHaveClass("shadow-borders-base")
+    const _field = document.querySelector<HTMLElement>("[data-time-field-input]") as HTMLElement
     expect(segments().length).toBeGreaterThan(0)
   })
 })

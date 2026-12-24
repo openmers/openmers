@@ -9,17 +9,6 @@ describe("Switch", () => {
 
     const root = screen.getByRole("switch", { name: "Bildirimler" })
     expect(root).not.toBeChecked()
-    expect(root).toHaveClass("h-[18px]", "w-[32px]", "bg-bg-switch-off", "rounded-full")
-    expect(root.querySelector("span")).toHaveClass("h-[14px]", "w-[14px]")
-  })
-
-  it("applies the small size classes to root and thumb", () => {
-    render(<Switch aria-label="Bildirimler" size="small" />)
-
-    const root = screen.getByRole("switch", { name: "Bildirimler" })
-    expect(root).toHaveClass("h-[16px]", "w-[28px]")
-    const thumb = root.querySelector("span") as HTMLElement
-    expect(thumb).toHaveClass("h-[12px]", "w-[12px]", "data-[state=checked]:translate-x-3.5")
   })
 
   it("toggles on click and reports the change", async () => {
@@ -49,10 +38,8 @@ describe("Switch", () => {
     render(<Switch aria-label="Bildirimler" checked />)
 
     const root = screen.getByRole("switch", { name: "Bildirimler" })
-    expect(root).toHaveClass("data-[state=checked]:bg-bg-interactive")
     const thumb = root.querySelector("span") as HTMLElement
     expect(thumb).toHaveAttribute("data-state", "checked")
-    expect(thumb).toHaveClass("bg-fg-on-color", "shadow-details-switch-handle")
   })
 
   it("does not toggle when disabled", async () => {
@@ -62,7 +49,6 @@ describe("Switch", () => {
 
     const root = screen.getByRole("switch", { name: "Bildirimler" })
     expect(root).toHaveAttribute("data-disabled")
-    expect(root).toHaveClass("disabled:opacity-50")
 
     await user.click(root)
     expect(onCheckedChange).not.toHaveBeenCalled()

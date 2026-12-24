@@ -48,7 +48,7 @@ const columns = [
       <Link
         to="/orders/$orderId"
         params={{ orderId: row.original.orderId }}
-        className="txt-compact-small-plus hover:underline"
+        className="text-sm font-medium hover:underline"
         onClick={(event) => event.stopPropagation()}
       >
         {row.original.orderNumber}
@@ -90,7 +90,7 @@ export function ReturnsPage() {
   })
 
   return (
-    <DataTable instance={instance} className="rounded-lg bg-card shadow-elevation-card-rest">
+    <DataTable instance={instance}>
       <DataTableToolbar className="gap-2">
         <Heading level="h2">Returns</Heading>
         <Select

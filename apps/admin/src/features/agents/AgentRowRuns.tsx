@@ -27,9 +27,7 @@ export function AgentRowRuns({ agentId }: { agentId: string }) {
       <Text size="small" className="text-muted-foreground">
         Last run:
       </Text>
-      <Badge color={STATUS_COLOR[latest.status]} size="2xsmall">
-        {latest.status}
-      </Badge>
+      <Badge color={STATUS_COLOR[latest.status]}>{latest.status}</Badge>
       {latest.summary ? (
         <Text size="small" className="max-w-80 truncate text-muted-foreground">
           {latest.summary}

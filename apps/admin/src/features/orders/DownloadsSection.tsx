@@ -60,7 +60,7 @@ export function DownloadsSection({ orderId }: { orderId: string }) {
                 <Text size="small">{formatDate(item.expiresAt)}</Text>
               </TableCell>
               <TableCell>
-                <Badge size="2xsmall">
+                <Badge>
                   {item.revokedAt !== null
                     ? "revoked"
                     : item.expiresAt <= Date.now()

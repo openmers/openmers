@@ -73,7 +73,7 @@ export function SetupChecklistCard() {
           return (
             <li key={key}>
               {step ? (
-                <Link to={step.to} className="txt-compact-small-plus hover:underline">
+                <Link to={step.to} className="text-sm font-medium hover:underline">
                   {step.label}
                 </Link>
               ) : (

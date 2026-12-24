@@ -8,7 +8,7 @@ export function PolicyDisclaimer() {
       <summary className="flex cursor-pointer list-none items-center gap-1 text-sm text-muted-foreground">
         <span>
           Our texts are not legal advice. By using one you accept the{" "}
-          <span className="text-fg-interactive">disclaimer</span>
+          <span className="text-link">disclaimer</span>
         </span>
         <ChevronRight aria-hidden className="size-4 shrink-0 group-open:rotate-90" />
       </summary>

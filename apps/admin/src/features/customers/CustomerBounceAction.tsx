@@ -51,9 +51,7 @@ export function CustomerBounceAction({
 
   return (
     <>
-      <Badge size="2xsmall" color="orange">
-        Mail bounced
-      </Badge>
+      <Badge color="orange">Mail bounced</Badge>
       {can("customers:write") ? (
         <Button
           type="button"

@@ -122,7 +122,7 @@ function serializeTag(name: string, attrs: ParsedAttrs, selfClosing: boolean): s
       const raw = attrs[dimension]
       if (raw !== undefined && /^\d{1,5}$/.test(raw.trim())) push(dimension, raw.trim())
     }
-  } else if (name === "span" || name === "p") {
+  } else if (/^(span|p|h[1-6])$/.test(name)) {
     if (attrs.style !== undefined) {
       const style = safeStyle(attrs.style)
       if (style !== null) push("style", style)

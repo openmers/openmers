@@ -61,7 +61,7 @@ export function FacetValuesField({
 
   return (
     <fieldset className="flex flex-col gap-3" disabled={disabled}>
-      <legend className="txt-compact-small-plus text-foreground">Facet values</legend>
+      <legend className="text-sm font-medium text-foreground">Facet values</legend>
       <Text size="small" className="text-muted-foreground">
         {hint}
       </Text>

@@ -146,7 +146,7 @@ export function ProductRelated({ productId, canWrite }: { productId: string; can
                         </Text>
                       </div>
                       <div className="flex items-center gap-2">
-                        {isSelected ? <Badge size="2xsmall">Related</Badge> : null}
+                        {isSelected ? <Badge>Related</Badge> : null}
                         <Button
                           type="button"
                           size="small"

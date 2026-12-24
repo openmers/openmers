@@ -17,7 +17,7 @@ export function ExternalTaxSection() {
   if (!query.data.configured && !query.data.enabled) return null
 
   return (
-    <div className="flex flex-col gap-2 px-6">
+    <div className="flex flex-col gap-2">
       <Heading level="h3">External tax</Heading>
       {/* Keyed by the server copy so a reload restarts the switch from the saved value. */}
       <ExternalTaxForm key={String(query.data.enabled)} state={query.data} />

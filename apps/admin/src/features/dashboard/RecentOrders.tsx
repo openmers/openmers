@@ -52,7 +52,7 @@ export function RecentOrders() {
                 <Link
                   to="/orders/$orderId"
                   params={{ orderId: order.id }}
-                  className="txt-compact-small-plus hover:underline"
+                  className="text-sm font-medium hover:underline"
                 >
                   {order.number}
                 </Link>

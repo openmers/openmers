@@ -57,9 +57,9 @@ export function CustomerAddresses({
       {contact.addresses.map((address) => (
         <div key={address.id} className="flex flex-col gap-1 border-t pt-3">
           <div className="flex flex-wrap gap-1">
-            {address.label ? <Badge size="2xsmall">{address.label}</Badge> : null}
-            {address.isDefaultShipping ? <Badge size="2xsmall">Default shipping</Badge> : null}
-            {address.isDefaultBilling ? <Badge size="2xsmall">Default billing</Badge> : null}
+            {address.label ? <Badge>{address.label}</Badge> : null}
+            {address.isDefaultShipping ? <Badge>Default shipping</Badge> : null}
+            {address.isDefaultBilling ? <Badge>Default billing</Badge> : null}
           </div>
           <Text size="small" className="whitespace-pre-line">
             {lines(address).join("\n")}

@@ -21,8 +21,6 @@ import {
   calendarCellVariants,
   calendarDayVariants,
   calendarHeadCellVariants,
-  calendarTodayDotSelectedVariants,
-  calendarTodayDotVariants,
   calendarVariants,
 } from "./variants"
 
@@ -197,12 +195,6 @@ export function CalendarDay({ date, className }: { date: CalendarDate; className
       onKeyDown={onKeyDown}
     >
       {date.day}
-      {current && (
-        <div
-          role="none"
-          className={cn(calendarTodayDotVariants(), selected && calendarTodayDotSelectedVariants())}
-        />
-      )}
     </button>
   )
 }

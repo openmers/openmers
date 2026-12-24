@@ -16,24 +16,15 @@ describe("DateSegment", () => {
     render(<DateSegmentExample />)
 
     const day = segments()[1] as HTMLElement
-    expect(day).toHaveClass("outline-hidden", "transition-fg")
-    expect(day).toHaveClass("focus-visible:bg-bg-interactive", "focus-visible:text-fg-on-color")
     expect(day).toHaveTextContent("12")
   })
 
-  it("renders spacing literals as margin spans", () => {
+  it("renders spacing literals between the parts", () => {
     const { container } = render(<DateSegmentExample />)
 
-    const literals = [...container.querySelectorAll<HTMLElement>("span.mx-1")]
+    const literals = [...container.querySelectorAll<HTMLElement>("span.text-muted-foreground")]
     expect(literals).toHaveLength(2)
     expect(literals[0]).toHaveTextContent("/")
-  })
-
-  it("marks empty segments as placeholders", () => {
-    render(<DateSegmentExample empty />)
-
-    const day = segments()[1] as HTMLElement
-    expect(day.querySelector("span")).toHaveClass("uppercase", "text-muted-foreground")
   })
 
   it("keeps the segments editable with the keyboard", async () => {

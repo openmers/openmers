@@ -76,7 +76,7 @@ export function CustomerTagManager() {
             {renaming ? (
               <div className="mt-4 flex flex-col gap-2">
                 <Text size="small">
-                  Rename <Badge size="2xsmall">{renaming.from}</Badge> to
+                  Rename <Badge>{renaming.from}</Badge> to
                 </Text>
                 <Input
                   aria-label="New tag name"
@@ -102,7 +102,7 @@ export function CustomerTagManager() {
                 {query.data.items.map((item) => (
                   <div key={item.tag} className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
-                      <Badge size="2xsmall">{item.tag}</Badge>
+                      <Badge>{item.tag}</Badge>
                       <Text size="small" className="text-muted-foreground">
                         {item.customerCount} customer{item.customerCount === 1 ? "" : "s"}
                       </Text>
