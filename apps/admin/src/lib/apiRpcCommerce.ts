@@ -71,6 +71,7 @@ export const commerceRpc = {
     hold: procedure(["admin", "orders", "hold"], orders.hold),
     release: procedure(["admin", "orders", "release"], orders.release),
     history: procedure(["admin", "orders", "history"], orders.history),
+    resendMessage: procedure(["admin", "orders", "resendMessage"], orders.resendMessage),
     customerLink: procedure(["admin", "orders", "customerLink"], orders.customerLink),
     steps: procedure(["admin", "orders", "steps"], orders.steps),
     amendPreview: procedure(["admin", "orders", "amendPreview"], orders.amendPreview),

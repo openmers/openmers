@@ -1,5 +1,13 @@
 import { contract, RpcError } from "@openmers/contract"
-import { issueGuestToken, orderAudit, orderHistory, setOrderHold, shopOrigin } from "@openmers/core"
+import {
+  issueGuestToken,
+  orderAudit,
+  orderHistory,
+  RESENDABLE_MAILS,
+  resendOrderMessage,
+  setOrderHold,
+  shopOrigin,
+} from "@openmers/core"
 import { sql } from "drizzle-orm"
 import { Hono } from "hono"
 import { fromContract } from "../../rpc/adminRoute"
@@ -12,10 +20,11 @@ const hold = fromContract(orders.hold)
 const release = fromContract(orders.release)
 const link = fromContract(orders.customerLink)
 const history = fromContract(orders.history)
+const resend = fromContract(orders.resendMessage)
 
 const OK = { ok: true as const }
 
-/** `/rpc/admin/orders/{hold,release,history,customerLink}`. */
+/** `/rpc/admin/orders/{hold,release,history,resendMessage,customerLink}`. */
 export const orderHoldRoutes = new Hono<RpcEnv>()
   .post("/hold", hold.guard, hold.input, async (c) => {
     const { id, reason } = c.req.valid("json")
@@ -34,7 +43,22 @@ export const orderHoldRoutes = new Hono<RpcEnv>()
   .post("/history", history.guard, history.input, async (c) => {
     const { id } = c.req.valid("json")
     await assertOrderAccess(c.var.rpc, id)
-    return c.json({ items: await orderHistory(c.var.rpc.platform, id) }, 200)
+    const items = (await orderHistory(c.var.rpc.platform, id)).map(({ message, ...item }) => ({
+      ...item,
+      message: message && {
+        ...message,
+        canResend: message.channel === "email" && RESENDABLE_MAILS.includes(message.type),
+      },
+    }))
+    return c.json({ items }, 200)
+  })
+  .post("/resendMessage", resend.guard, resend.input, async (c) => {
+    const { id, messageId } = c.req.valid("json")
+    await assertOrderAccess(c.var.rpc, id)
+    const { type } = await resendOrderMessage(c.var.rpc, { orderPublicId: id, messageId })
+    const { ctx } = await adminCtx(c.var.rpc)
+    await ctx.platform.atomic([orderAudit(ctx, id, { mailAgain: type }, sql`1 = 1`)])
+    return c.json(OK, 200)
   })
   .post("/customerLink", link.guard, link.input, async (c) => {
     const context = c.var.rpc

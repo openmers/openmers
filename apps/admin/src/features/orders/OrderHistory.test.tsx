@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, expect, it, vi } from "vitest"
-import { mockApi } from "../../test/http"
+import { me, mockApi } from "../../test/http"
 import { OrderHistory } from "./OrderHistory"
 
 afterEach(() => vi.unstubAllGlobals())
@@ -41,4 +41,35 @@ it("tells who did what, and shows older entries on request", async () => {
   expect(screen.queryByText("tag 5")).not.toBeInTheDocument()
   await userEvent.click(screen.getByRole("button", { name: "Show all (9)" }))
   expect(screen.getByText("tag 5")).toBeInTheDocument()
+})
+
+it("lists the mails to the customer and sends one again", async () => {
+  const message = {
+    id: "evt_1",
+    type: "order_placed",
+    channel: "email",
+    recipient: "a***@example.com",
+  }
+  const api = mockApi({
+    "admin.me": me(["orders:read", "orders:write"]),
+    "admin.orders.history": () => ({
+      items: [
+        entry("m1", "message_sent", { message: { ...message, canResend: true } }),
+        entry("m2", "message_failed", {
+          message: { ...message, id: "evt_2", type: "refund_settled", canResend: false },
+        }),
+      ],
+    }),
+    "admin.orders.resendMessage": () => ({ ok: true }),
+  })
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <OrderHistory orderId="ord_1" currency="USD" />
+    </QueryClientProvider>,
+  )
+  expect(await screen.findByText("E-mail sent")).toBeInTheDocument()
+  expect(screen.getByText("E-mail could not be delivered")).toBeInTheDocument()
+  expect(screen.getByText("Order placed · a***@example.com")).toBeInTheDocument()
+  await userEvent.click(await screen.findByRole("button", { name: "Send again" }))
+  expect(api.callsTo("admin.orders.resendMessage")).toHaveLength(1)
 })

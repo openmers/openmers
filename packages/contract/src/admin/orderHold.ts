@@ -26,12 +26,23 @@ export const adminOrdersCustomerLink = adminProcedure("orders:write")
   .input(z.object({ id }))
   .output(z.object({ url: z.string() }))
 
+export const adminOrdersResendMessage = adminProcedure("orders:write")
+  .meta(
+    agentTool({
+      risk: "external",
+      summary:
+        "Send a mail from the order's history to the customer again, with the order's present content; take messageId from the history entry's message.id where canResend is true.",
+    }),
+  )
+  .input(z.object({ id, messageId: id }))
+  .output(ok)
+
 export const adminOrdersHistory = adminProcedure("orders:read")
   .meta(
     agentTool({
       risk: "read",
       summary:
-        "Read what happened to an order and who did it, newest first: state, items, shipments, payments, refunds, returns, tags and notes.",
+        "Read what happened to an order and who did it, newest first: state, items, shipments, payments, refunds, returns, tags, notes and the mails and SMS the customer got.",
     }),
   )
   .input(z.object({ id }))
@@ -51,6 +62,16 @@ export const adminOrdersHistory = adminProcedure("orders:read")
             .nullable(),
           amount: z.number().int().nullable(),
           text: z.string().nullable(),
+          /** A mail or SMS to the customer; the address is masked. */
+          message: z
+            .object({
+              id: z.string(),
+              type: z.string(),
+              channel: z.enum(["email", "sms"]),
+              recipient: z.string(),
+              canResend: z.boolean(),
+            })
+            .optional(),
         }),
       ),
     }),

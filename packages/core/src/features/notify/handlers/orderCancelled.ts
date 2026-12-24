@@ -28,6 +28,7 @@ export const orderCancelledHandler: JobHandler = async (job, ctx) => {
     salesChannelId: order.channelId,
     lang,
     recipient: email,
+    about: { order: orderPublicId },
     data,
   })
   if (statements.length > 0) await p.atomic(statements)

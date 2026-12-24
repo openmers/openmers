@@ -70,9 +70,15 @@ export const notificationLog = sqliteTable(
     providerId: text("provider_id"),
     outboxPublicId: text("outbox_public_id").notNull(),
     error: text("error"),
+    // the order and shipment a customer was written to about; public ids, as the log outlives both
+    orderPublicId: text("order_public_id"),
+    fulfillmentPublicId: text("fulfillment_public_id"),
     createdAt: createdAt(),
   },
   (t) => [
+    index("notification_log_order_idx")
+      .on(t.orderPublicId, t.id)
+      .where(sql`${t.orderPublicId} IS NOT NULL`),
     uniqueIndex("notification_log_outbox_uq").on(t.outboxPublicId),
     index("notification_log_channel_created_idx").on(t.salesChannelId, t.createdAt),
     check("notification_log_channel_ck", sql`${t.channel} IN ('email', 'sms')`),

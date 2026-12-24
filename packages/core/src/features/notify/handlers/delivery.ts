@@ -62,7 +62,7 @@ async function withExportLink(
 }
 
 /** A hard-bounced customer address (`applyBounce`) gets no further mail; other recipients pass. */
-async function isBounced(p: Pick<Platform, "db">, recipient: string): Promise<boolean> {
+export async function isBounced(p: Pick<Platform, "db">, recipient: string): Promise<boolean> {
   // same normalization as customers.email_normalized
   const normalized = recipient.normalize("NFC").trim().toLowerCase()
   const [row] = await p.db
@@ -122,6 +122,7 @@ export function createDeliveryHandler(options: DeliveryOptions = {}): JobHandler
       salesChannelId: channel.id,
       recipient: message.recipient,
       outboxPublicId: job.publicId,
+      payload: job.payload,
       now: ctx.now,
     }
     const sender = await currentSender(p, options)

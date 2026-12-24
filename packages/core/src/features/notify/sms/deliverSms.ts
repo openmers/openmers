@@ -46,6 +46,7 @@ export const deliverSms =
       salesChannelId: channel.id,
       recipient,
       outboxPublicId: job.publicId,
+      payload: job.payload,
       now: ctx.now,
       providerId: null,
       error: null,

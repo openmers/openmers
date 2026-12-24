@@ -35,6 +35,7 @@ export const paymentDueHandler: JobHandler = async (job, ctx) => {
       salesChannelId: order.channelId,
       lang,
       recipient: email,
+      about: { order: orderPublicId },
       data: { ...data, ...orderLinkData(customer, orderPublicId) },
     }),
   )

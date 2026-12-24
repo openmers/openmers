@@ -18,6 +18,8 @@ export type LogInput = {
   providerId: string | null
   error: string | null
   outboxPublicId: string
+  /** Payload of the delivery row; its `about` ties the message to an order. */
+  payload?: Record<string, unknown>
   now: number
 }
 
@@ -33,8 +35,11 @@ export function safeError(error: unknown, secrets: readonly string[]): string {
   return message.slice(0, MAX_ERROR_LENGTH)
 }
 
+const idOf = (value: unknown) => (typeof value === "string" ? value : null)
+
 /** One row per outbox id; a retried delivery overwrites the earlier failure. */
 export function logStatement(p: Pick<Platform, "db">, input: LogInput): AtomicStatement {
+  const about = (input.payload?.about ?? {}) as Record<string, unknown>
   const row = {
     type: input.type,
     channel: input.channel,
@@ -44,6 +49,8 @@ export function logStatement(p: Pick<Platform, "db">, input: LogInput): AtomicSt
     providerId: input.providerId,
     error: input.error,
     outboxPublicId: input.outboxPublicId,
+    orderPublicId: idOf(about.order),
+    fulfillmentPublicId: idOf(about.fulfillment),
     createdAt: input.now,
   }
   return p.db

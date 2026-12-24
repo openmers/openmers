@@ -2,11 +2,12 @@
 // `BAD_REQUEST`/`NOT_FOUND`; the status is declared here so the domain error is self-contained.
 import { DomainError } from "../../../errors"
 
-export type NotificationAdminErrorCode = "BAD_REQUEST" | "NOT_FOUND"
+export type NotificationAdminErrorCode = "BAD_REQUEST" | "NOT_FOUND" | "CONFLICT"
 
 const STATUS: Record<NotificationAdminErrorCode, number> = {
   BAD_REQUEST: 400,
   NOT_FOUND: 404,
+  CONFLICT: 409,
 }
 
 export class NotificationAdminError extends DomainError<NotificationAdminErrorCode> {

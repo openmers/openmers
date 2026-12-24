@@ -12,6 +12,7 @@ import {
   adminOrdersHistory,
   adminOrdersHold,
   adminOrdersRelease,
+  adminOrdersResendMessage,
 } from "./orderHold"
 import { methodMismatchSchema, orderStepSchema } from "./orderSchemas"
 import { adminOrderSummarySchema, adminOrdersTags, adminOrderViewSchema } from "./orderTags"
@@ -181,6 +182,7 @@ export const adminOrders = {
   release: adminOrdersRelease,
   customerLink: adminOrdersCustomerLink,
   history: adminOrdersHistory,
+  resendMessage: adminOrdersResendMessage,
   steps: adminOrdersSteps,
   amendPreview: adminOrdersAmendPreview,
   amend: adminOrdersAmend,

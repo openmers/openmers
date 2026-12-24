@@ -13,6 +13,8 @@ export type OrderHistoryEntry = {
   amount: number | null
   /** Reason, note, tag or tracking number. */
   text: string | null
+  /** A mail or SMS to the customer; the address is masked. */
+  message?: { id: string; type: string; channel: "email" | "sms"; recipient: string }
 }
 
 /** Entries of one order that are read at most, per source. */
@@ -32,8 +34,8 @@ function byOf(row: HistoryRow): OrderHistoryEntry["by"] {
 
 /**
  * Everything that happened to an order, newest first: its events, the audit rows of the order and of
- * its shipments, payments and returns, its notes, payments and refunds. The caller has checked that
- * the admin may read the order. Mails are not here: a sent mail no longer names its order.
+ * its shipments, payments and returns, its notes, payments and refunds, and the messages to its customer. The caller has checked that
+ * the admin may read the order.
  */
 export async function orderHistory(
   p: Pick<Platform, "batch">,
@@ -45,13 +47,20 @@ export async function orderHistory(
       a."entity_type", a."entity_public_id", a."after", a."actor_type",
       ${nameOf(sql`a."actor_type"`, sql`a."actor_id"`)} AS "actor_name"
     FROM "audit_log" a WHERE a."entity_type" IN (${types}) AND a."entity_public_id" IN (${ids})`
-  const [events = [], audits = [], notes = [], payments = [], refunds = [], parcels = []] =
-    await p.batch([
-      sqlStatement(sql`SELECT e."id", e."created_at", e."kind", e."to_state", e."data",
+  const [
+    events = [],
+    audits = [],
+    notes = [],
+    payments = [],
+    refunds = [],
+    parcels = [],
+    messages = [],
+  ] = await p.batch([
+    sqlStatement(sql`SELECT e."id", e."created_at", e."kind", e."to_state", e."data",
           ${actorType} AS "actor_type",
           ${nameOf(actorType, sql`json_extract(e."actor", '$.id')`)} AS "actor_name"
         FROM "order_events" e WHERE e."order_id" = ${order} ORDER BY e."id" DESC LIMIT ${LIMIT}`),
-      sqlStatement(sql`SELECT * FROM (
+    sqlStatement(sql`SELECT * FROM (
           ${audited(sql`'order', 'order_tag'`, sql`${orderPublicId}`)}
           UNION ALL ${audited(
             sql`'fulfillment'`,
@@ -66,17 +75,20 @@ export async function orderHistory(
             sql`SELECT "public_id" FROM "returns" WHERE "order_id" = ${order}`,
           )}
         ) ORDER BY "seq" DESC LIMIT ${LIMIT}`),
-      sqlStatement(sql`SELECT "id", "created_at", "body", "visibility", "author_name"
+    sqlStatement(sql`SELECT "id", "created_at", "body", "visibility", "author_name"
         FROM "order_notes" WHERE "order_id" = ${order} AND "deleted_at" IS NULL
         ORDER BY "id" DESC LIMIT ${LIMIT}`),
-      sqlStatement(sql`SELECT p."public_id", p."created_at", p."amount", p."state", m."name"
+    sqlStatement(sql`SELECT p."public_id", p."created_at", p."amount", p."state", m."name"
         FROM "payments" p JOIN "payment_methods" m ON m."id" = p."payment_method_id"
         WHERE p."order_id" = ${order} ORDER BY p."id" DESC LIMIT ${LIMIT}`),
-      sqlStatement(sql`SELECT "public_id", "created_at", "amount", "state", "reason"
+    sqlStatement(sql`SELECT "public_id", "created_at", "amount", "state", "reason"
         FROM "refunds" WHERE "order_id" = ${order} ORDER BY "id" DESC LIMIT ${LIMIT}`),
-      sqlStatement(sql`SELECT "public_id", "carrier", "tracking_number" FROM "fulfillments"
+    sqlStatement(sql`SELECT "public_id", "carrier", "tracking_number" FROM "fulfillments"
         WHERE "order_id" = ${order}`),
-    ])
+    sqlStatement(sql`SELECT "outbox_public_id", "created_at", "type", "channel", "recipient",
+          "status" FROM "notification_log" WHERE "order_public_id" = ${orderPublicId}
+        ORDER BY "id" DESC LIMIT ${LIMIT}`),
+  ])
 
   const entry = (
     id: string,
@@ -156,6 +168,18 @@ export async function orderHistory(
         by: doneBy.get(String(row.public_id)) ?? null,
       }),
     ),
+    ...messages.map((row) => {
+      const id = String(row.outbox_public_id)
+      const status = row.status === "skipped_no_provider" ? "skipped" : String(row.status)
+      return entry(`message-${id}`, row, `message_${status}`, {
+        message: {
+          id,
+          type: String(row.type),
+          channel: row.channel === "sms" ? "sms" : "email",
+          recipient: String(row.recipient),
+        },
+      })
+    }),
   ]
   return all.sort((a, b) => b.at - a.at)
 }

@@ -113,6 +113,9 @@ export function orderLinkData(customer: NotificationCustomer, orderPublicId: str
   return customer.userId == null ? { order: orderPublicId } : { accountOrder: orderPublicId }
 }
 
+/** What a message to a customer is about; kept with the delivery log for the order's history. */
+export type MessageSubject = { order: string; fulfillment?: string }
+
 export type NotifyRowsInput = {
   now: number
   sourcePublicId: string
@@ -121,6 +124,7 @@ export type NotifyRowsInput = {
   /** The buyer's language; without one the mail goes out in the channel's default language. */
   lang?: NotificationLang
   recipient: string
+  about?: MessageSubject
   data: unknown
 }
 
@@ -150,6 +154,7 @@ export async function buildNotifyStatements(
             salesChannelId: input.salesChannelId,
             lang: input.lang,
             recipient: input.recipient,
+            ...(input.about ? { about: input.about } : {}),
             data: input.data,
           },
           // Same value as the id; the pending-row index is the second guard on concurrent ticks.

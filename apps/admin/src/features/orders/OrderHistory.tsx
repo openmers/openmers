@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { formatDate, formatMoney } from "../../lib/format"
+import { OrderMessage } from "./OrderMessage"
 
 const SHORT = 8
 
@@ -39,6 +40,9 @@ const KINDS: Record<string, string> = {
   return_approved: "Return approved",
   return_received: "Return received",
   return_rejected: "Return rejected",
+  message_sent: "sent",
+  message_failed: "could not be delivered",
+  message_skipped: "not sent, no service is set up",
 }
 
 // an order the customer collects goes through the same steps
@@ -48,6 +52,7 @@ const PICKUP_KINDS: Record<string, string> = {
   shipment_delivered: "Picked up",
 }
 
+const MESSAGE = { email: "E-mail", sms: "SMS" }
 const WHO = { admin: "Staff", customer: "Customer", app: "App", apiKey: "API key", agent: "Agent" }
 
 /** What happened to the order and who did it, newest first. */
@@ -78,6 +83,7 @@ export function OrderHistory({
         {items.map((item) => (
           <li key={item.id} className="flex flex-col border-border border-l-2 pl-3">
             <Text size="small" weight="plus">
+              {item.message ? `${MESSAGE[item.message.channel]} ` : null}
               {(pickup && PICKUP_KINDS[item.kind]) || (KINDS[item.kind] ?? item.kind)}
               {item.amount === null ? "" : `: ${formatMoney(item.amount, currency)}`}
             </Text>
@@ -86,6 +92,7 @@ export function OrderHistory({
                 {item.text}
               </Text>
             ) : null}
+            {item.message ? <OrderMessage orderId={orderId} message={item.message} /> : null}
             <Text size="small" className="text-muted-foreground">
               {formatDate(item.at)}
               {item.by ? ` · ${item.by.name ?? WHO[item.by.type]}` : ""}

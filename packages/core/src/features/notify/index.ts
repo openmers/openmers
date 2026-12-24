@@ -22,6 +22,7 @@ export {
   type TestSendResult,
   variableNames,
 } from "./admin"
+export { RESENDABLE_MAILS, resendOrderMessage } from "./admin/resendOrderMessage"
 export { getStaffEmails, setStaffEmails } from "./admin/staffEmails"
 export { type ChangeAdminEmailResult, changeAdminEmail } from "./changeAdminEmail"
 export { createNotifyHandlers } from "./handlers"

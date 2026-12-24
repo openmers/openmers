@@ -17,6 +17,7 @@ export const COMMERCE_TOOL_NAMES = [
   "orders_notes_list",
   "orders_notes_pin",
   "orders_release",
+  "orders_resendMessage",
   "orders_searchVariants",
   "orders_setShippingAddress",
   "orders_steps",

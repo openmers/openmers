@@ -76,6 +76,7 @@ async function enqueueOrderSms(event: SmsType, job: OutboxJob, ctx: JobContext):
           salesChannelId: order.channelId,
           lang: toNotificationLang(order.lang),
           recipient: phone,
+          about: { order: text(job.payload.order) },
           data,
         },
         dedupeKey: `notify:${publicId}`,

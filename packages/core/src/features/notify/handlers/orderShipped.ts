@@ -74,6 +74,7 @@ export const orderShippedHandler: JobHandler = async (job, ctx) => {
     salesChannelId: order.channelId,
     lang,
     recipient: email,
+    about: { order: orderPublicId, fulfillment: fulfillmentPublicId },
     data,
   })
   if (statements.length > 0) await p.atomic(statements)
