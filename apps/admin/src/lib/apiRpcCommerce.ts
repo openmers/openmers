@@ -104,6 +104,8 @@ export const commerceRpc = {
     visits: procedure(["admin", "reports", "visits"], reports.visits),
     live: procedure(["admin", "reports", "live"], reports.live),
     profit: procedure(["admin", "reports", "profit"], reports.profit),
+    breakdown: procedure(["admin", "reports", "breakdown"], reports.breakdown),
+    searches: procedure(["admin", "reports", "searches"], reports.searches),
     rebuild: procedure(["admin", "reports", "rebuild"], reports.rebuild),
     export: procedure(["admin", "reports", "export"], reports.export),
   },

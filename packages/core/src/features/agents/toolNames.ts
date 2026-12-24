@@ -67,7 +67,7 @@ export const AGENT_TOOL_NAMES: readonly string[] = `
   promotions_get promotions_list promotions_set_channels promotions_update
   recordFields_get recordFields_set redirects_create redirects_delete redirects_import redirects_list
   redirects_update reports_export reports_live reports_lowStock reports_newReturning
-  reports_overview reports_paymentMethods reports_profit reports_rebuild reports_taxSummary
+  reports_overview reports_paymentMethods reports_breakdown reports_profit reports_rebuild reports_searches reports_taxSummary
   reports_topCustomers reports_topProducts reports_visits returns_approve returns_create returns_exchange
   returns_get returns_list returns_receive returns_reject
   returns_setShipment returns_settings_get returns_settings_update reviews_list

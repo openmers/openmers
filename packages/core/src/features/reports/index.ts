@@ -44,4 +44,11 @@ export {
   type VisitInput,
   type VisitStep,
 } from "./visits/recordVisit"
-export { type LiveVisits, liveVisits, reportVisits, type VisitReport } from "./visits/visitReports"
+export {
+  type LiveVisits,
+  liveVisits,
+  reportSearches,
+  reportVisits,
+  type SearchReport,
+  type VisitReport,
+} from "./visits/visitReports"

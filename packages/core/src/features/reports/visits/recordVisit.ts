@@ -18,6 +18,8 @@ export type VisitInput = {
   /** `utm_campaign` of the link. */
   campaign?: string
   country: string | null
+  /** What was typed in the shop's search, and whether it found anything. */
+  search?: { term: string; found: boolean }
 }
 
 const ROBOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|curl|wget|python|axios/i
@@ -56,6 +58,12 @@ async function hash(text: string): Promise<string> {
     .join("")
 }
 
+/** The term as it is counted; `null` for one that tells who is asking. */
+export function searchTerm(typed: string): string | null {
+  const term = typed.trim().replace(/\s+/g, " ").toLowerCase().slice(0, 100)
+  return term === "" || /\S@\S/.test(term) || /^\+[\d\s()-]{7,}$/.test(term) ? null : term
+}
+
 /** Counts one opened page. Robots and visitors without an address are left out. */
 export async function recordVisit(
   p: Pick<Platform, "db" | "atomic">,
@@ -69,6 +77,7 @@ export async function recordVisit(
   const salt = await saltOf(p, new Date(now).toISOString().slice(0, 10))
   const visitor = await hash([salt, id, day, input.client, input.agent].join("|"))
   const step = VISIT_STEPS.indexOf(input.step)
+  const term = input.search ? searchTerm(input.search.term) : null
   const device = PHONE.test(input.agent) ? "mobile" : "desktop"
   await p.atomic([
     sqlStatement(sql`INSERT INTO "visits" ("channel_id", "day", "visitor", "step", "page_views", "path",
@@ -79,6 +88,14 @@ export async function recordVisit(
         "step" = max("step", excluded."step"), "page_views" = "page_views" + 1,
         "campaign" = CASE WHEN "campaign" = '' THEN excluded."campaign" ELSE "campaign" END,
         "path" = excluded."path", "last_seen_at" = excluded."last_seen_at"`),
+    ...(term === null
+      ? []
+      : [
+          sqlStatement(sql`INSERT INTO "search_terms" ("channel_id", "day", "term", "searches", "misses")
+            VALUES (${id}, ${day}, ${term}, 1, ${input.search?.found ? 0 : 1})
+            ON CONFLICT ("channel_id", "day", "term") DO UPDATE SET
+              "searches" = "searches" + 1, "misses" = "misses" + excluded."misses"`),
+        ]),
   ])
   return true
 }
@@ -91,6 +108,7 @@ export async function purgeVisits(p: Pick<Platform, "atomic">, now: number): Pro
   const dayAt = (at: number) => new Date(at).toISOString().slice(0, 10)
   await p.atomic([
     sqlStatement(sql`DELETE FROM "visit_salts" WHERE "day" < ${dayAt(now - DAY_MS)}`),
+    sqlStatement(sql`DELETE FROM "search_terms" WHERE "day" < ${dayAt(now - KEEP_DAYS * DAY_MS)}`),
     sqlStatement(sql`DELETE FROM "visits" WHERE "last_seen_at" < ${now - KEEP_DAYS * DAY_MS}`),
   ])
   return 0

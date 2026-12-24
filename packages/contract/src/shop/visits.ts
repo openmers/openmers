@@ -16,6 +16,8 @@ export const shopVisits = {
           .string()
           .regex(/^[A-Z]{2}$/)
           .nullable(),
+        /** Set on the first page of a search. */
+        search: z.object({ term: z.string().min(1).max(200), found: z.boolean() }).optional(),
       }),
     )
     .output(z.object({ ok: z.literal(true) })),

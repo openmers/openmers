@@ -120,3 +120,36 @@ export async function liveVisits(p: Reader, channelId: number, now: number): Pro
     countries: countries.map((item) => ({ country: String(item.key), visitors: Number(item.n) })),
   }
 }
+
+export type SearchTerm = { term: string; searches: number; misses: number }
+export type SearchReport = {
+  from: string
+  to: string
+  /** Most searched first. */
+  top: SearchTerm[]
+  /** Searches that found nothing, most often first. */
+  missed: SearchTerm[]
+}
+
+/** What visitors looked for, and what the shop could not show them. */
+export async function reportSearches(
+  p: Reader,
+  channelId: number,
+  input: { from: string; to: string },
+): Promise<SearchReport> {
+  const { from, to } = validateRange(input)
+  const list = (order: string) =>
+    sqlStatement(sql`SELECT "term", sum("searches") AS searches, sum("misses") AS misses
+      FROM "search_terms" WHERE "channel_id" = ${channelId} AND "day" BETWEEN ${from} AND ${to}
+      GROUP BY "term" HAVING ${sql.identifier(order)} > 0
+      ORDER BY ${sql.identifier(order)} DESC, "term" LIMIT 20`)
+  const rows = await p.batch([list("searches"), list("misses")])
+  const [top = [], missed = []] = rows.map((terms) =>
+    terms.map((row) => ({
+      term: String(row.term),
+      searches: Number(row.searches),
+      misses: Number(row.misses),
+    })),
+  )
+  return { from, to, top, missed }
+}

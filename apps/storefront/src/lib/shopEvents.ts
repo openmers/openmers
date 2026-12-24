@@ -16,7 +16,7 @@ export type EventItem = {
 export type ShopEvent =
   | { name: "product_viewed"; data: { currency: string; item: EventItem; vendor: string | null } }
   | { name: "collection_viewed"; data: { title: string } }
-  | { name: "search_submitted"; data: { query: string } }
+  | { name: "search_submitted"; data: { query: string; found?: boolean } }
   | {
       name: "cart_viewed" | "checkout_started" | "product_added_to_cart"
       data: { currency: string; total: number; items: EventItem[] }

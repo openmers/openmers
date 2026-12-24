@@ -1,3 +1,10 @@
+export {
+  BREAKDOWNS,
+  type Breakdown,
+  type BreakdownItem,
+  type BreakdownReport,
+  reportBreakdown,
+} from "./breakdown"
 export { reportLowStock } from "./lowStock"
 export { reportNewReturning } from "./newReturning"
 export { reportOverview } from "./overview"

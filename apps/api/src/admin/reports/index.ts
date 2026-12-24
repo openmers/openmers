@@ -29,6 +29,7 @@ import type { ApiContext } from "../../rpc/base"
 import type { RpcEnv } from "../../rpc/context"
 import { adminScope } from "../accessScope"
 import { customerCondition, customerScope } from "../customers/access"
+import { breakdownRoutes } from "./breakdown"
 
 const overview = fromContract(contract.admin.reports.overview)
 const topProducts = fromContract(contract.admin.reports.topProducts)
@@ -103,6 +104,7 @@ export const reportsRoutes = new Hono<RpcEnv>()
     const { platform, ctx } = c.var.rpc
     return c.json(await liveVisits(platform, ctx.channel.id, ctx.now), 200)
   })
+  .route("/", breakdownRoutes)
   .post("/profit", profit.guard, profit.input, async (c) => {
     const context = c.var.rpc
     const scoped = await orderCondition(context)

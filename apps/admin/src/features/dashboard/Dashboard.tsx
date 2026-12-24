@@ -5,6 +5,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { meQuery } from "../../lib/session"
+import { BreakdownSection } from "./BreakdownSection"
 import { ExportSection } from "./ExportSection"
 import { LiveCard } from "./LiveCard"
 import { LowStockSection } from "./LowStockSection"
@@ -22,6 +23,7 @@ import {
   shiftDay,
 } from "./reportMath"
 import { SalesChart } from "./SalesChart"
+import { SearchesSection } from "./SearchesSection"
 import { SetupChecklistCard } from "./SetupChecklistCard"
 import { StatCards } from "./StatCards"
 import { TaxSummarySection } from "./TaxSummarySection"
@@ -111,7 +113,11 @@ export function Dashboard() {
 
           <VisitsSection range={range} />
 
+          <SearchesSection range={range} />
+
           <ProfitSection range={range} />
+
+          <BreakdownSection range={range} />
 
           {recentOrders}
 

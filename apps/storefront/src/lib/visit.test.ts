@@ -28,6 +28,11 @@ it("refuses what is not a visit and keeps the country Cloudflare gives", () => {
     agent: "Browser",
     country: "TR",
   })
+  const search = { term: ` ${"m".repeat(300)}`, found: "x" }
+  expect(visitFrom({ path: "/search", step: "page", search }, headers)?.search).toEqual({
+    term: "m".repeat(200),
+    found: false,
+  })
   expect(visitFrom({ path: "https://x.test", step: "page" }, headers)).toBeNull()
   expect(visitFrom({ path: "/", step: "admin" }, headers)).toBeNull()
   expect(visitFrom(null, headers)).toBeNull()

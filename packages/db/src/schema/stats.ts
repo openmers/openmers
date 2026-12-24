@@ -91,6 +91,22 @@ export const visits = sqliteTable(
   ],
 )
 
+// what visitors typed in the shop's search, counted per day; no visitor is kept with it
+export const searchTerms = sqliteTable(
+  "search_terms",
+  {
+    channelId: integer("channel_id")
+      .notNull()
+      .references(() => channels.id),
+    day: text("day").notNull(),
+    term: text("term").notNull(),
+    searches: integer("searches").notNull().default(1),
+    // searches of the day that found nothing
+    misses: integer("misses").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.channelId, t.day, t.term] })],
+)
+
 export const visitSalts = sqliteTable("visit_salts", {
   day: text("day").primaryKey(),
   salt: text("salt").notNull(),

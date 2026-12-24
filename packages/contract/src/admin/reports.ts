@@ -1,6 +1,7 @@
 import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
+import { adminReportsBreakdown, adminReportsSearches } from "./reportsBreakdown"
 import { adminReportsExport } from "./reportsExport"
 import { adminReportsLive, adminReportsProfit, adminReportsVisits } from "./reportsVisits"
 
@@ -232,6 +233,8 @@ export const adminReports = {
   visits: adminReportsVisits,
   live: adminReportsLive,
   profit: adminReportsProfit,
+  breakdown: adminReportsBreakdown,
+  searches: adminReportsSearches,
   rebuild: adminReportsRebuild,
   export: adminReportsExport,
 }

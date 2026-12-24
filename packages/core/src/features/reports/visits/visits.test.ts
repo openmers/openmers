@@ -4,7 +4,7 @@ import { sqlitePlatform } from "../../__testing__/sqlitePlatform"
 import { DAY, NOW, placeOrder, seed } from "../__testing__/fixtures"
 import { reportProfit } from "../admin/profit"
 import { purgeVisits, recordVisit, type VisitInput } from "./recordVisit"
-import { liveVisits, reportVisits } from "./visitReports"
+import { liveVisits, reportSearches, reportVisits } from "./visitReports"
 
 describeOnTargets("visits and profit", (getDb) => {
   it("counts a visitor once a day with the furthest step, without keeping who it was", async () => {
@@ -56,6 +56,43 @@ describeOnTargets("visits and profit", (getDb) => {
     expect(db.prepare("SELECT count(*) FROM visits").pluck().get()).toBe(2)
     await purgeVisits(p, NOW + 401 * DAY_MS)
     expect(db.prepare("SELECT count(*) FROM visits").pluck().get()).toBe(0)
+  })
+
+  it("counts what was searched, without contacts typed by mistake", async () => {
+    const db = getDb()
+    const s = seed(db)
+    const p = sqlitePlatform(db)
+    const typed = (term: string, found: boolean) =>
+      recordVisit(
+        p,
+        {
+          channel: { id: s.channel, timezone: "Europe/Istanbul" },
+          client: "203.0.113.7",
+          agent: "Mozilla/5.0",
+          path: "/search",
+          step: "page",
+          source: "",
+          country: null,
+          search: { term, found },
+        },
+        NOW,
+      )
+    await typed("Red  Mug", true)
+    await typed("red mug ", true)
+    await typed("teapot", false)
+    await typed("ada@example.com", false)
+    await typed("+90 555 111 22 33", false)
+    expect(await reportSearches(p, s.channel, { from: DAY, to: DAY })).toEqual({
+      from: DAY,
+      to: DAY,
+      top: [
+        { term: "red mug", searches: 2, misses: 0 },
+        { term: "teapot", searches: 1, misses: 1 },
+      ],
+      missed: [{ term: "teapot", searches: 1, misses: 1 }],
+    })
+    await purgeVisits(p, NOW + 402 * 86_400_000)
+    expect(db.prepare("SELECT count(*) FROM search_terms").pluck().get()).toBe(0)
   })
 
   it("takes the cost at the time of sale and tells what has none", async () => {

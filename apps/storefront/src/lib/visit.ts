@@ -20,9 +20,15 @@ const isStep = (value: unknown): value is VisitStep =>
 const label = (value: unknown) =>
   typeof value === "string" ? value.trim().slice(0, 100).toLowerCase() : ""
 
+function searched(value: unknown) {
+  const { term, found } = (value ?? {}) as Record<string, unknown>
+  if (typeof term !== "string" || !term.trim()) return {}
+  return { search: { term: term.trim().slice(0, 200), found: found === true } }
+}
+
 /** What the browser told, checked, with what only the server sees; `null` when it is not a visit. */
 export function visitFrom(body: unknown, headers: Headers) {
-  const { path, step, source, campaign } = (body ?? {}) as Record<string, unknown>
+  const { path, step, source, campaign, search } = (body ?? {}) as Record<string, unknown>
   if (typeof path !== "string" || !path.startsWith("/") || !isStep(step)) return null
   const country = headers.get("cf-ipcountry") ?? ""
   return {
@@ -33,6 +39,7 @@ export function visitFrom(body: unknown, headers: Headers) {
     agent: (headers.get("user-agent") ?? "").slice(0, 500),
     // Cloudflare says XX when it does not know
     country: /^[A-Z]{2}$/.test(country) && country !== "XX" ? country : null,
+    ...searched(search),
   }
 }
 
@@ -47,9 +54,13 @@ export function visitSource(href: string, referrer: string): string {
 }
 
 /** Browser side: reports the opened page to the shop's own server; a failure is of no interest. */
-export function sendVisit(step: string): void {
+export function sendVisit(step: string, found?: string): void {
   const source = visitSource(location.href, document.referrer)
-  const campaign = new URL(location.href).searchParams.get("utm_campaign") ?? ""
-  const body = JSON.stringify({ path: location.pathname, step, source, campaign })
+  const params = new URL(location.href).searchParams
+  const campaign = params.get("utm_campaign") ?? ""
+  // a second page or a filter is still the same search
+  const again = ["page", "facet", "sort"].some((name) => params.has(name))
+  const search = found && !again ? { term: params.get("q"), found: found === "yes" } : undefined
+  const body = JSON.stringify({ path: location.pathname, step, source, campaign, search })
   void fetch("/visit", { method: "POST", body, keepalive: true }).catch(() => undefined)
 }
