@@ -105,6 +105,9 @@ const productPatchSchema = z.object({
   robots: z.string().max(200).nullish(),
   vendor: labelOrNull.describe("Brand or maker; shown to shoppers and sent to shopping sites."),
   productType: labelOrNull.describe("What kind of product it is, e.g. T-shirt."),
+  googleCategory: labelOrNull.describe(
+    "Google product category for shopping sites: its number or full path, e.g. 212 or Apparel & Accessories > Clothing.",
+  ),
   tags: z
     .array(z.string().trim().min(1).max(100))
     .max(100)

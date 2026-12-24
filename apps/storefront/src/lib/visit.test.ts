@@ -18,10 +18,13 @@ it("tells where a visitor came from", () => {
 
 it("refuses what is not a visit and keeps the country Cloudflare gives", () => {
   const headers = new Headers({ "user-agent": "Browser", "cf-ipcountry": "TR" })
-  expect(visitFrom({ path: "/", step: "page", source: "News" }, headers)).toEqual({
+  expect(
+    visitFrom({ path: "/", step: "page", source: "News", campaign: " Spring " }, headers),
+  ).toEqual({
     path: "/",
     step: "page",
     source: "news",
+    campaign: "spring",
     agent: "Browser",
     country: "TR",
   })

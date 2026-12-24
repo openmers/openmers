@@ -44,6 +44,7 @@ const COLUMNS = new Set([
   "facetvalues",
   "vendor",
   "producttype",
+  "googlecategory",
   "tags",
   "price",
   "stock",
@@ -145,6 +146,8 @@ function toEntry(
   if (vendor) entry.input.vendor = vendor
   const productType = cells.get("producttype")
   if (productType) entry.input.productType = productType
+  const googleCategory = cells.get("googlecategory")
+  if (googleCategory) entry.input.googleCategory = googleCategory
   const tags = cells.get("tags")
   if (tags) entry.input.tags = tags.split("|").flatMap((tag) => tag.trim() || [])
 

@@ -28,18 +28,20 @@ describeOnTargets("visits and profit", (getDb) => {
       )
     await visit({})
     await visit({ step: "checkout", path: "/checkout", source: "" })
-    await visit({ step: "product", path: "/products/mug" })
+    await visit({ step: "product", path: "/products/mug", campaign: "spring" })
+    await visit({ campaign: "later" })
     await visit({ client: "203.0.113.8", agent: "Mozilla/5.0 (X11)", source: "", country: null })
     expect(await visit({ agent: "Googlebot/2.1" })).toBe(false)
     expect(await visit({ client: "unknown" })).toBe(false)
 
     const report = await reportVisits(p, s.channel, { from: DAY, to: DAY })
     expect(report).toMatchObject({
-      current: { visitors: 2, pageViews: 4, product: 1, cart: 1, checkout: 1, ordered: 0 },
+      current: { visitors: 2, pageViews: 5, product: 1, cart: 1, checkout: 1, ordered: 0 },
       previous: { visitors: 0 },
       days: [{ day: DAY, visitors: 2, ordered: 0 }],
     })
     expect(report.sources).toContainEqual({ source: "search.test", visitors: 1, ordered: 0 })
+    expect(report.campaigns).toEqual([{ campaign: "spring", visitors: 1, ordered: 0 }])
     expect(await liveVisits(p, s.channel, NOW + 1000)).toMatchObject({
       visitors: 2,
       checkout: 1,

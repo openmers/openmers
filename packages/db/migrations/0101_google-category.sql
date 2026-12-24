@@ -1,0 +1,1 @@
+ALTER TABLE `products` ADD `google_category` text;

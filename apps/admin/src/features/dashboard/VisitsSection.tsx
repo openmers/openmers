@@ -2,6 +2,7 @@ import {
   Alert,
   Container,
   Heading,
+  Hint,
   Skeleton,
   Table,
   TableBody,
@@ -18,6 +19,40 @@ import { changeLabel, percentChange } from "./reportMath"
 
 const share = (part: number, all: number) =>
   all === 0 ? "—" : `${((part / all) * 100).toFixed(1)}%`
+
+/** Visitors and orders by where they came from. */
+function Origins({
+  label,
+  rows,
+}: {
+  label: string
+  rows: { name: string; visitors: number; ordered: number }[]
+}) {
+  return (
+    <div className="overflow-x-auto">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHeaderCell>{label}</TableHeaderCell>
+            <TableHeaderCell className="text-right">Visitors</TableHeaderCell>
+            <TableHeaderCell className="text-right">Ordered</TableHeaderCell>
+            <TableHeaderCell className="text-right">Conversion</TableHeaderCell>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map(({ name, visitors, ordered }) => (
+            <TableRow key={name}>
+              <TableCell>{name}</TableCell>
+              <TableCell className="text-right tabular-nums">{visitors}</TableCell>
+              <TableCell className="text-right tabular-nums">{ordered}</TableCell>
+              <TableCell className="text-right tabular-nums">{share(ordered, visitors)}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  )
+}
 
 /** How many people came, how far they got and where they came from. */
 export function VisitsSection({ range }: { range: { from: string; to: string } }) {
@@ -70,30 +105,20 @@ export function VisitsSection({ range }: { range: { from: string; to: string } }
               </li>
             ))}
           </ol>
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHeaderCell>Came from</TableHeaderCell>
-                  <TableHeaderCell className="text-right">Visitors</TableHeaderCell>
-                  <TableHeaderCell className="text-right">Ordered</TableHeaderCell>
-                  <TableHeaderCell className="text-right">Conversion</TableHeaderCell>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {data.sources.map(({ source, visitors, ordered }) => (
-                  <TableRow key={source}>
-                    <TableCell>{source || "Direct"}</TableCell>
-                    <TableCell className="text-right tabular-nums">{visitors}</TableCell>
-                    <TableCell className="text-right tabular-nums">{ordered}</TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {share(ordered, visitors)}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+          <Origins
+            label="Came from"
+            rows={data.sources.map(({ source, ...row }) => ({ ...row, name: source || "Direct" }))}
+          />
+          {data.campaigns.length > 0 ? (
+            <Origins
+              label="Campaign link"
+              rows={data.campaigns.map(({ campaign, ...row }) => ({ ...row, name: campaign }))}
+            />
+          ) : (
+            <Hint>
+              Add ?utm_source=newsletter&utm_campaign=spring to a link to see here what it brought.
+            </Hint>
+          )}
         </>
       )}
     </Container>

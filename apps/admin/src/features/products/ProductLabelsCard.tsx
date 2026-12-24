@@ -58,6 +58,17 @@ export function ProductLabelsCard({
           />
           {offers("used-types", used?.types)}
         </div>
+        <div className="flex flex-col gap-1">
+          <Label htmlFor="product-google-category">Google product category</Label>
+          <Input
+            id="product-google-category"
+            maxLength={200}
+            placeholder="Apparel & Accessories > Clothing"
+            value={values.googleCategory}
+            onChange={(event) => onChange({ ...values, googleCategory: event.target.value })}
+          />
+          <Hint>Sent to shopping sites with the product feed. A category number works too.</Hint>
+        </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="product-tag">Tags</Label>
           <div className="flex gap-2">

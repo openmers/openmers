@@ -75,6 +75,7 @@ export async function createProduct(
           robots: input.robots ?? null,
           vendor: input.vendor ?? null,
           productType: input.productType ?? null,
+          googleCategory: input.googleCategory ?? null,
           tags: input.tags ?? null,
           personalization: input.personalization ?? null,
           withdrawalExemptKind: input.withdrawalExemptKind ?? null,

@@ -25,7 +25,12 @@ function item(overrides: Partial<ProductFeedItem> = {}): ProductFeedItem {
     name: "Masa Lambası",
     imageUrl: "https://cdn.test/lamp.jpg",
     brand: null,
+    description: null,
+    productType: null,
+    googleCategory: null,
+    barcode: null,
     price: 1234,
+    was: null,
     currency: "TRY",
     stockBucket: "in_stock",
     ...overrides,
@@ -48,6 +53,31 @@ describe("buildProductFeed", () => {
     expect(xml).toContain("<description>Products &lt;all&gt;</description>")
     expect(xml).toContain("<g:condition>new</g:condition>")
     expect(xml).toContain("<g:price>12.34 TRY</g:price>")
+  })
+
+  it("names the barcode, categories, description and the price before a discount", () => {
+    const xml = buildProductFeed(
+      [
+        item({
+          description: "<p>Warm <b>light</b></p>",
+          productType: "Lamp",
+          googleCategory: "Home & Garden > Lighting",
+          barcode: "4006381333931",
+          was: 2000,
+        }),
+      ],
+      options,
+    )
+    expect(xml).toContain("<g:description>Warm light</g:description>")
+    expect(xml).toContain("<g:product_type>Lamp</g:product_type>")
+    expect(xml).toContain("Home &amp; Garden &gt; Lighting</g:google_product_category>")
+    expect(xml).toContain("<g:gtin>4006381333931</g:gtin>")
+    expect(xml).toContain("<g:price>20.00 TRY</g:price>")
+    expect(xml).toContain("<g:sale_price>12.34 TRY</g:sale_price>")
+    // an own number, or one with a typing mistake, is no barcode
+    for (const barcode of ["MUG-1", "4006381333930"]) {
+      expect(buildProductFeed([item({ barcode })], options)).not.toContain("g:gtin")
+    }
   })
 
   it("escapes text and strips invalid XML control characters", () => {

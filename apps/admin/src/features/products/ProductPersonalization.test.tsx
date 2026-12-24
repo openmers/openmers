@@ -37,6 +37,7 @@ function product(personalization: unknown = null) {
     robots: null,
     vendor: null,
     productType: null,
+    googleCategory: null,
     tags: [],
     personalization,
     withdrawalExemptKind: null,

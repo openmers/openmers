@@ -1,5 +1,6 @@
 import {
   type CatalogPage,
+  type FeedItem,
   getPrices,
   type PriceCandidate,
   type PricingCtx,
@@ -148,6 +149,22 @@ export async function withProductPrices(
     price: { ...price, ...range, currency: range.min === null ? price.currency : preferred },
     variants: nextVariants,
   }
+}
+
+/** Lays a running sale over the variants of the product feed. */
+export async function withFeedPrices(
+  ctx: ReadCtx,
+  items: FeedItem[],
+  priceLists: readonly string[],
+  now: number,
+): Promise<FeedItem[]> {
+  const ids = items.map((item) => item.variant)
+  const rows = await getPrices(ctx, { variantPublicIds: ids, priceListPublicIds: priceLists })
+  const candidates = groupByVariant(rows)
+  return items.map((item) => {
+    const hit = unitPrice(candidates.get(item.variant) ?? [], priceLists, item.currency, now)
+    return { ...item, price: hit?.amount ?? null, was: hit?.was ?? null }
+  })
 }
 
 /** Overlay session/company prices and optional market prices on list/search cards. */

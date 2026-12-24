@@ -93,6 +93,7 @@ export type ProductPatch = {
   robots?: string | null
   vendor?: string | null
   productType?: string | null
+  googleCategory?: string | null
   tags?: string[] | null
   personalization?: Record<string, unknown> | null
   withdrawalExemptKind?: string | null

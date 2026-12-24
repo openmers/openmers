@@ -34,6 +34,7 @@ export const product = (version: number, variants = [variant()]) => ({
   robots: null,
   vendor: null,
   productType: null,
+  googleCategory: null,
   tags: [],
   personalization: null,
   withdrawalExemptKind: null,

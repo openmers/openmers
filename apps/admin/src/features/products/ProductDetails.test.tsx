@@ -27,6 +27,7 @@ it("creates a product with a brand, type and tags", async () => {
   expect(api.callsTo("admin.products.create")[0]?.input).toMatchObject({
     vendor: "Acme",
     productType: "Mug",
+    googleCategory: null,
     tags: ["gift", "new"],
   })
 })

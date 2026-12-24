@@ -708,6 +708,20 @@
       "when": 1798077764151,
       "tag": "0100_price-was",
       "breakpoints": true
+    },
+    {
+      "idx": 101,
+      "version": "6",
+      "when": 1798078176028,
+      "tag": "0101_google-category",
+      "breakpoints": true
+    },
+    {
+      "idx": 102,
+      "version": "6",
+      "when": 1798078383620,
+      "tag": "0102_visit-campaign",
+      "breakpoints": true
     }
   ]
 }

@@ -1,3 +1,4 @@
+import { htmlToText } from "./htmlText"
 import { buildPath } from "./routes"
 import { xmlEscape } from "./sitemap"
 
@@ -18,8 +19,15 @@ export type ProductFeedItem = {
   name: string
   imageUrl: string | null
   brand: string | null
+  /** HTML of the product page. */
+  description: string | null
+  productType: string | null
+  googleCategory: string | null
+  barcode: string | null
   /** Integer minor units, or `null` for price on request. */
   price: number | null
+  /** Price before the discount; `null` when it is not reduced. */
+  was: number | null
   currency: string
   stockBucket: ProductStockBucket
 }
@@ -74,6 +82,14 @@ function absoluteUrl(origin: string, url: string): string {
   return `${origin}${url.startsWith("/") ? "" : "/"}${url}`
 }
 
+/** 8, 12, 13 or 14 digits whose last one checks the rest; a wrong one gets a product refused. */
+export function isGtin(code: string): boolean {
+  if (!/^(\d{8}|\d{12,14})$/.test(code)) return false
+  const digits = [...code].map(Number).reverse()
+  const sum = digits.reduce((total, digit, i) => total + digit * (i % 2 === 0 ? 1 : 3), 0)
+  return sum % 10 === 0
+}
+
 function availability(bucket: ProductStockBucket): string {
   return bucket === "out" ? "out_of_stock" : "in_stock"
 }
@@ -102,7 +118,8 @@ export function buildProductFeed(
       lines.push(`      <g:item_group_id>${text(item.product)}</g:item_group_id>`)
     }
     lines.push(`      <g:title>${text(title)}</g:title>`)
-    lines.push(`      <g:description>${text(item.name, MAX_DESCRIPTION)}</g:description>`)
+    const description = htmlToText(item.description ?? "") || item.name
+    lines.push(`      <g:description>${text(description, MAX_DESCRIPTION)}</g:description>`)
     lines.push(`      <g:link>${text(link)}</g:link>`)
     if (item.imageUrl) {
       lines.push(
@@ -110,7 +127,18 @@ export function buildProductFeed(
       )
     }
     if (item.brand) lines.push(`      <g:brand>${text(item.brand)}</g:brand>`)
-    lines.push(`      <g:price>${text(formatPrice(item.price, item.currency))}</g:price>`)
+    if (item.barcode && isGtin(item.barcode)) lines.push(`      <g:gtin>${item.barcode}</g:gtin>`)
+    if (item.googleCategory) {
+      lines.push(
+        `      <g:google_product_category>${text(item.googleCategory)}</g:google_product_category>`,
+      )
+    }
+    if (item.productType) {
+      lines.push(`      <g:product_type>${text(item.productType)}</g:product_type>`)
+    }
+    const money = (amount: number) => text(formatPrice(amount, item.currency))
+    lines.push(`      <g:price>${money(item.was ?? item.price)}</g:price>`)
+    if (item.was !== null) lines.push(`      <g:sale_price>${money(item.price)}</g:sale_price>`)
     lines.push(`      <g:availability>${availability(item.stockBucket)}</g:availability>`)
     lines.push("      <g:condition>new</g:condition>")
     lines.push("    </item>")

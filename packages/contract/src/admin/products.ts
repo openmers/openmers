@@ -47,6 +47,7 @@ const productDetailSchema = z.object({
   robots: z.string().nullable(),
   vendor: z.string().nullable(),
   productType: z.string().nullable(),
+  googleCategory: z.string().nullable(),
   tags: z.array(z.string()),
   personalization: z.record(z.string(), z.unknown()).nullable(),
   withdrawalExemptKind: z.string().nullable(),

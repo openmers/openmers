@@ -57,6 +57,7 @@ export type ProductDetail = {
   robots: string | null
   vendor: string | null
   productType: string | null
+  googleCategory: string | null
   tags: string[]
   personalization: Record<string, unknown> | null
   withdrawalExemptKind: string | null

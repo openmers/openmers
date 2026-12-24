@@ -136,6 +136,7 @@ export async function getProduct(
     robots: row.robots,
     vendor: row.vendor,
     productType: row.productType,
+    googleCategory: row.googleCategory,
     tags: row.tags ?? [],
     personalization: row.personalization ?? null,
     withdrawalExemptKind: row.withdrawalExemptKind,

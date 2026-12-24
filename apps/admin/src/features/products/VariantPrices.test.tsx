@@ -36,6 +36,7 @@ const product = {
   robots: null,
   vendor: null,
   productType: null,
+  googleCategory: null,
   tags: [],
   personalization: null,
   translations: [{ lang: "en", name: "Mug", slug: "mug", description: null }],

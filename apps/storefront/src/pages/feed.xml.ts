@@ -38,7 +38,12 @@ export const GET: APIRoute = async ({ url, request }) => {
         name: item.name,
         imageUrl: item.image?.url ?? null,
         brand: item.brand,
+        description: item.description,
+        productType: item.productType,
+        googleCategory: item.googleCategory,
+        barcode: item.barcode,
         price: item.price,
+        was: item.was,
         currency: item.currency,
         stockBucket: item.stockBucket,
       })

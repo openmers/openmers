@@ -9,6 +9,7 @@ export const shopVisits = {
         path: z.string().min(1).max(300),
         step: z.enum(["page", "product", "cart", "checkout", "order"]),
         source: z.string().max(100),
+        campaign: z.string().max(100).optional(),
         /** The visitor's browser, told by the storefront server. */
         agent: z.string().max(500),
         country: z

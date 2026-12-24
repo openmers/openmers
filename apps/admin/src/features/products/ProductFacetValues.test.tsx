@@ -17,6 +17,7 @@ const product = (facetValues: { facetCode: string; code: string }[] = []) => ({
   robots: null,
   vendor: null,
   productType: null,
+  googleCategory: null,
   tags: [],
   personalization: null,
   withdrawalExemptKind: null,

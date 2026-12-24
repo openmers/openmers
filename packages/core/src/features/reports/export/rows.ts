@@ -68,6 +68,7 @@ export const HEADERS: Record<ExportKind, string[]> = {
     "facetValues",
     "vendor",
     "productType",
+    "googleCategory",
     "tags",
     "price",
   ],

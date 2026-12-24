@@ -20,7 +20,7 @@ export const adminReportsVisits = adminProcedure("reports:read")
     agentTool({
       risk: "read",
       summary:
-        "Read visitors per day, how many reached a product, cart, checkout and order, and where they came from.",
+        "Read visitors per day, how many reached a product, cart, checkout and order, where they came from and which campaign link (utm_campaign) they followed.",
     }),
   )
   .input(range)
@@ -31,6 +31,8 @@ export const adminReportsVisits = adminProcedure("reports:read")
       days: z.array(z.object({ day, visitors: count, ordered: count })),
       /** An empty source is a direct visit. */
       sources: z.array(z.object({ source: z.string(), visitors: count, ordered: count })),
+      /** By the `utm_campaign` of the link they followed. */
+      campaigns: z.array(z.object({ campaign: z.string(), visitors: count, ordered: count })),
       devices: z.array(z.object({ device: z.string(), visitors: count, ordered: count })),
     }),
   )

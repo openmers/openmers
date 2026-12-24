@@ -17,15 +17,19 @@ export function visitStep(event: ShopEvent | null): VisitStep {
 const isStep = (value: unknown): value is VisitStep =>
   ["page", "product", "cart", "checkout", "order"].includes(String(value))
 
+const label = (value: unknown) =>
+  typeof value === "string" ? value.trim().slice(0, 100).toLowerCase() : ""
+
 /** What the browser told, checked, with what only the server sees; `null` when it is not a visit. */
 export function visitFrom(body: unknown, headers: Headers) {
-  const { path, step, source } = (body ?? {}) as Record<string, unknown>
+  const { path, step, source, campaign } = (body ?? {}) as Record<string, unknown>
   if (typeof path !== "string" || !path.startsWith("/") || !isStep(step)) return null
   const country = headers.get("cf-ipcountry") ?? ""
   return {
     path: path.slice(0, 300),
     step,
-    source: typeof source === "string" ? source.slice(0, 100).toLowerCase() : "",
+    source: label(source),
+    campaign: label(campaign),
     agent: (headers.get("user-agent") ?? "").slice(0, 500),
     // Cloudflare says XX when it does not know
     country: /^[A-Z]{2}$/.test(country) && country !== "XX" ? country : null,
@@ -45,6 +49,7 @@ export function visitSource(href: string, referrer: string): string {
 /** Browser side: reports the opened page to the shop's own server; a failure is of no interest. */
 export function sendVisit(step: string): void {
   const source = visitSource(location.href, document.referrer)
-  const body = JSON.stringify({ path: location.pathname, step, source })
+  const campaign = new URL(location.href).searchParams.get("utm_campaign") ?? ""
+  const body = JSON.stringify({ path: location.pathname, step, source, campaign })
   void fetch("/visit", { method: "POST", body, keepalive: true }).catch(() => undefined)
 }

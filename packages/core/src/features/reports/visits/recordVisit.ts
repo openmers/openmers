@@ -15,6 +15,8 @@ export type VisitInput = {
   step: VisitStep
   /** `utm_source`, or the site the visitor came from. */
   source: string
+  /** `utm_campaign` of the link. */
+  campaign?: string
   country: string | null
 }
 
@@ -70,11 +72,12 @@ export async function recordVisit(
   const device = PHONE.test(input.agent) ? "mobile" : "desktop"
   await p.atomic([
     sqlStatement(sql`INSERT INTO "visits" ("channel_id", "day", "visitor", "step", "page_views", "path",
-        "source", "country", "device", "last_seen_at")
+        "source", "campaign", "country", "device", "last_seen_at")
       VALUES (${id}, ${day}, ${visitor}, ${step}, 1, ${input.path}, ${input.source},
-        ${input.country}, ${device}, ${now})
+        ${input.campaign ?? ""}, ${input.country}, ${device}, ${now})
       ON CONFLICT ("channel_id", "day", "visitor") DO UPDATE SET
         "step" = max("step", excluded."step"), "page_views" = "page_views" + 1,
+        "campaign" = CASE WHEN "campaign" = '' THEN excluded."campaign" ELSE "campaign" END,
         "path" = excluded."path", "last_seen_at" = excluded."last_seen_at"`),
   ])
   return true

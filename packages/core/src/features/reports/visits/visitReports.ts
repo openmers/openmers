@@ -22,6 +22,8 @@ export type VisitReport = {
   days: { day: string; visitors: number; ordered: number }[]
   /** Where visitors came from; an empty source is a direct visit. */
   sources: { source: string; visitors: number; ordered: number }[]
+  /** Named campaign links that brought someone. */
+  campaigns: { campaign: string; visitors: number; ordered: number }[]
   devices: { device: string; visitors: number; ordered: number }[]
 }
 
@@ -48,18 +50,20 @@ export async function reportVisits(
   const within = (from: string, to: string) =>
     sql`FROM "visits" WHERE "channel_id" = ${channelId} AND "day" BETWEEN ${from} AND ${to}`
   const now = within(range.from, range.to)
-  const by = (column: string) => {
+  const by = (column: string, when = sql``) => {
     const name = sql.identifier(column)
-    return sqlStatement(sql`SELECT ${name} AS key, ${FUNNEL} ${now}
+    return sqlStatement(sql`SELECT ${name} AS key, ${FUNNEL} ${now} ${when}
       GROUP BY ${name} ORDER BY visitors DESC LIMIT 10`)
   }
-  const [current = [], previous = [], days = [], sources = [], devices = []] = await p.batch([
-    sqlStatement(sql`SELECT ${FUNNEL} ${now}`),
-    sqlStatement(sql`SELECT ${FUNNEL} ${within(range.previousFrom, range.previousTo)}`),
-    sqlStatement(sql`SELECT "day", ${FUNNEL} ${now} GROUP BY "day"`),
-    by("source"),
-    by("device"),
-  ])
+  const [current = [], previous = [], days = [], sources = [], devices = [], campaigns = []] =
+    await p.batch([
+      sqlStatement(sql`SELECT ${FUNNEL} ${now}`),
+      sqlStatement(sql`SELECT ${FUNNEL} ${within(range.previousFrom, range.previousTo)}`),
+      sqlStatement(sql`SELECT "day", ${FUNNEL} ${now} GROUP BY "day"`),
+      by("source"),
+      by("device"),
+      by("campaign", sql`AND "campaign" <> ''`),
+    ])
   const ofDay = new Map(days.map((row) => [String(row.day), totals(row)]))
   const short = (row: Record<string, unknown>) => {
     const { visitors, ordered } = totals(row)
@@ -76,6 +80,7 @@ export async function reportVisits(
       ordered: ofDay.get(day)?.ordered ?? 0,
     })),
     sources: sources.map((row) => ({ source: String(row.key), ...short(row) })),
+    campaigns: campaigns.map((row) => ({ campaign: String(row.key), ...short(row) })),
     devices: devices.map((row) => ({ device: String(row.key), ...short(row) })),
   }
 }

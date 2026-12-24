@@ -83,6 +83,7 @@ export async function duplicateProduct(
           robots: source.robots,
           vendor: source.vendor,
           productType: source.productType,
+          googleCategory: source.googleCategory,
           tags: source.tags,
           personalization: source.personalization,
           withdrawalExemptKind: source.withdrawalExemptKind,

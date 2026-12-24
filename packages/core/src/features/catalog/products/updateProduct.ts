@@ -37,6 +37,7 @@ export const PRODUCT_PATCH_FIELDS = [
   "robots",
   "vendor",
   "productType",
+  "googleCategory",
   "tags",
   "personalization",
   "withdrawalExemptKind",

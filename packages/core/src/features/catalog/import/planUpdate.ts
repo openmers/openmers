@@ -25,6 +25,7 @@ type LoadedProduct = {
   robots: string | null
   vendor: string | null
   productType: string | null
+  googleCategory: string | null
   tags: string[] | null
   personalization: Record<string, unknown> | null
   withdrawalExemptKind: string | null
@@ -51,6 +52,7 @@ const LOADED_FIELDS = {
   robots: products.robots,
   vendor: products.vendor,
   productType: products.productType,
+  googleCategory: products.googleCategory,
   tags: products.tags,
   personalization: products.personalization,
   withdrawalExemptKind: products.withdrawalExemptKind,

@@ -78,6 +78,8 @@ export const visits = sqliteTable(
     path: text("path").notNull(),
     // campaign source or the site the visitor came from; empty = direct
     source: text("source").notNull().default(""),
+    // name in the campaign link the visitor followed; empty = none
+    campaign: text("campaign").notNull().default(""),
     country: text("country"),
     device: text("device", { enum: ["desktop", "mobile"] }).notNull(),
     lastSeenAt: integer("last_seen_at").notNull(),

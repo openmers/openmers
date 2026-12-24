@@ -42,6 +42,7 @@ export type ProductFormValues = {
   robots: string
   vendor: string
   productType: string
+  googleCategory: string
   tags: string[]
   status: ProductStatus
   /** `datetime-local` text; a draft goes live by itself then. */
@@ -72,6 +73,7 @@ export function emptyProduct(languages: readonly string[]): ProductFormValues {
     robots: "",
     vendor: "",
     productType: "",
+    googleCategory: "",
     tags: [],
     status: "active",
     publishAt: "",
@@ -103,6 +105,7 @@ export function toValues(
     robots: product.robots ?? "",
     vendor: product.vendor ?? "",
     productType: product.productType ?? "",
+    googleCategory: product.googleCategory ?? "",
     tags: product.tags,
     status: product.status,
     publishAt: dateInput(product.publishAt),
@@ -129,9 +132,10 @@ export function variantLabel(
 
 const orNull = (value: string) => (value.trim() === "" ? null : value)
 
-const labels = ({ vendor, productType, tags }: ProductFormValues) => ({
+const labels = ({ vendor, productType, googleCategory, tags }: ProductFormValues) => ({
   vendor: orNull(vendor),
   productType: orNull(productType),
+  googleCategory: orNull(googleCategory),
   tags,
 })
 

@@ -1,5 +1,6 @@
-import { catalogIndex, products, productView } from "@openmers/db"
-import { and, asc, eq, gt } from "drizzle-orm"
+import { catalogIndex, products, productVariants, productView } from "@openmers/db"
+import { and, asc, eq, gt, inArray, isNotNull } from "drizzle-orm"
+import { inChunks } from "../../../platform"
 import { type ImageView, imageView, type StoredImage } from "../../media"
 import type { StockBucket } from "../../stock"
 import { type CatalogIndexCtx, pageSize } from "./shared"
@@ -16,8 +17,15 @@ export type FeedItem = {
   options: string
   sku: string
   brand: string | null
+  /** HTML of the product page. */
+  description: string | null
+  productType: string | null
+  googleCategory: string | null
+  barcode: string | null
   /** Single-unit price of the default list; `null` for price on request. */
   price: number | null
+  /** Price before the discount; `null` when it is not reduced. */
+  was: number | null
   currency: string
   stockBucket: StockBucket
   image: ImageView | null
@@ -29,6 +37,7 @@ type View = {
   /** Missing in pages built before products had one. */
   vendor?: string | null
   slug: string
+  description?: string | null
   images: StoredImage[]
   options: { code: string; values: { code: string; name: string }[] }[]
   price: { currency: string }
@@ -36,7 +45,7 @@ type View = {
     id: string
     sku: string
     options: Record<string, string>
-    prices: { amount: number }[]
+    prices: { amount: number; was?: number }[]
     stock: StockBucket
     images: StoredImage[]
   }[]
@@ -54,7 +63,13 @@ export async function productFeed(
   const after = decodeCursor(input.cursor)
   const limit = pageSize(input.limit)
   const rows = await ctx.platform.db
-    .select({ id: catalogIndex.variantId, data: productView.data })
+    .select({
+      id: catalogIndex.variantId,
+      data: productView.data,
+      productId: products.id,
+      productType: products.productType,
+      googleCategory: products.googleCategory,
+    })
     .from(catalogIndex)
     .innerJoin(products, eq(products.id, catalogIndex.productId))
     .innerJoin(
@@ -79,13 +94,32 @@ export async function productFeed(
     .limit(limit + 1)
   const page = rows.slice(0, limit)
   const last = page.at(-1)
+  const codes = await barcodes(
+    ctx,
+    page.map((row) => row.productId),
+  )
   return {
-    items: page.flatMap((row) => variantItems(ctx, row.data as View)),
+    items: page.flatMap((row) => variantItems(ctx, row, codes)),
     nextCursor: rows.length > limit && last ? String(last.id) : null,
   }
 }
 
-function variantItems(ctx: CatalogIndexCtx, view: View): FeedItem[] {
+async function barcodes(ctx: CatalogIndexCtx, productIds: number[]) {
+  const rows = await inChunks(productIds, (ids) =>
+    ctx.platform.db
+      .select({ id: productVariants.publicId, barcode: productVariants.barcode })
+      .from(productVariants)
+      .where(and(inArray(productVariants.productId, ids), isNotNull(productVariants.barcode))),
+  )
+  return new Map(rows.map((row) => [row.id, row.barcode]))
+}
+
+function variantItems(
+  ctx: CatalogIndexCtx,
+  row: { data: unknown; productType: string | null; googleCategory: string | null },
+  codes: ReadonlyMap<string, string | null>,
+): FeedItem[] {
+  const view = row.data as View
   const valueName = (option: string, value: string) =>
     view.options.find((o) => o.code === option)?.values.find((v) => v.code === value)?.name ?? value
   return view.variants.map((v) => {
@@ -103,7 +137,12 @@ function variantItems(ctx: CatalogIndexCtx, view: View): FeedItem[] {
           : "",
       sku: v.sku,
       brand: view.vendor ?? null,
+      description: view.description ?? null,
+      productType: row.productType,
+      googleCategory: row.googleCategory,
+      barcode: codes.get(v.id) ?? null,
       price: v.prices[0]?.amount ?? null,
+      was: v.prices[0]?.was ?? null,
       currency: view.price.currency,
       stockBucket: v.stock,
       image: image ? imageView(ctx.platform.storage, image) : null,

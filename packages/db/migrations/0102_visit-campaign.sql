@@ -1,0 +1,1 @@
+ALTER TABLE `visits` ADD `campaign` text DEFAULT '' NOT NULL;

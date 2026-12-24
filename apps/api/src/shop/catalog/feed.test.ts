@@ -24,6 +24,17 @@ describe("shop catalog feed", () => {
     }
   })
 
+  it("carries the barcode and the categories of the product", async () => {
+    const h = await harness()
+    h.sqlite.write.prepare("UPDATE products SET google_category = '212'").run()
+    h.sqlite.write.prepare("UPDATE product_variants SET barcode = '4006381333931'").run()
+    expect((await h.call("feed", {})).json.items[0]).toMatchObject({
+      googleCategory: "212",
+      barcode: "4006381333931",
+      was: null,
+    })
+  })
+
   it("leaves out a product kept from search engines", async () => {
     const h = await harness()
     const [first] = (await h.call("feed", {})).json.items as { product: string }[]

@@ -39,6 +39,8 @@ export const products = sqliteTable(
     robots: text("robots"),
     vendor: text("vendor"),
     productType: text("product_type"),
+    // number or path of Google's product taxonomy, for shopping sites
+    googleCategory: text("google_category"),
     // free labels for finding and grouping products; shoppers do not see them
     tags: text("tags", { mode: "json" }).$type<string[]>(),
     // SHA-256 hex of the imported canonical content
