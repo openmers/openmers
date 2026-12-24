@@ -4,6 +4,7 @@ import { sqlitePlatform } from "../../__testing__/sqlitePlatform"
 import type { CatalogCtx } from "../../catalog"
 import { createDefaultChannel, loadChannels } from "../../channels"
 import { setPrices } from "../prices/setPrices"
+import { listPriceLists } from "../queries/listPriceLists"
 import { createPriceList } from "./createPriceList"
 import { deletePriceList } from "./deletePriceList"
 import { followPriceList } from "./followList"
@@ -119,5 +120,23 @@ describeOnTargets("followPriceList", (getDb) => {
     await expect(link(a, c)).rejects.toMatchObject(invalid)
     await expect(link(c, c)).rejects.toMatchObject(invalid)
     await expect(link(c, a, 2)).rejects.toMatchObject(invalid)
+  })
+
+  it("lists the shop's own prices first, with the rule of the others", async () => {
+    const { ctx, list } = await setup()
+    const [euro, own] = [await list("Europe", "EUR"), await list("Own", "USD")]
+    await followPriceList(ctx, { publicId: euro, follow: { sourcePublicId: own, ...rule } })
+    const id = getDb().prepare("SELECT id FROM price_lists WHERE public_id = ?").pluck().get(own)
+    const channel = { ...ctx.channel, defaultPriceListId: Number(id) }
+    expect(await listPriceLists({ ...ctx, channel })).toMatchObject([
+      { publicId: own, isDefault: true, follow: null },
+      { publicId: euro, isDefault: false, follow: { sourcePublicId: own, rate: 1 } },
+    ])
+    await expect(
+      followPriceList(
+        { ...ctx, channel },
+        { publicId: own, follow: { sourcePublicId: euro, ...rule } },
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_INPUT" })
   })
 })

@@ -17,15 +17,15 @@ export const fieldView = (row: typeof fieldDefinitions.$inferSelect): FieldDefin
   labels: row.labels,
 })
 
-/** Definitions of the given kinds of records, in the order the shop put them. */
+/** Definitions of the given kinds of records (all, content types too, when omitted) in the shop's order. */
 export async function listFieldDefinitions(
   db: Db,
-  entities: readonly FieldEntity[],
+  entities?: readonly FieldEntity[],
 ): Promise<FieldDefinition[]> {
   const rows = await db
     .select()
     .from(fieldDefinitions)
-    .where(inArray(fieldDefinitions.entity, [...entities]))
+    .where(entities ? inArray(fieldDefinitions.entity, [...entities]) : undefined)
     .orderBy(asc(fieldDefinitions.position), asc(fieldDefinitions.id))
   return rows.map(fieldView)
 }

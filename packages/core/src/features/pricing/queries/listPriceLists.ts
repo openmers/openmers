@@ -55,7 +55,7 @@ export async function listPriceLists(ctx: Pick<PricingCtx, "platform" | "channel
     listPriceListsQuery(db, ctx.channel.id),
     listGroupTargets(db, ctx.channel.id),
   ])
-  return rows.map(
+  const lists = rows.map(
     ({ id, followRule, sourcePublicId, ...row }): PriceListItem => ({
       ...row,
       customerGroups: groups.get(row.publicId) ?? [],
@@ -63,4 +63,6 @@ export async function listPriceLists(ctx: Pick<PricingCtx, "platform" | "channel
       follow: followRule && sourcePublicId ? { ...followRule, sourcePublicId } : null,
     }),
   )
+  // clients take the first list of a type; for `base` that has to be the shop's own prices
+  return lists.sort((a, b) => Number(b.isDefault) - Number(a.isDefault))
 }

@@ -11,16 +11,20 @@ import {
 } from "@openmers/ui"
 import type { ImportResult } from "./productImportChunks"
 
-type Shown = Pick<ImportResult, "counts"> & {
+type Shown = Pick<ImportResult, "counts" | "dryRun"> & {
   rows: { line: number; ok: boolean; code?: string | undefined; message?: string | undefined }[]
 }
 
-export function Counts({ result }: { result: Pick<Shown, "counts"> }) {
+export function Counts({ result }: { result: Pick<Shown, "counts" | "dryRun"> }) {
   const { created, updated, unchanged, failed } = result.counts
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Badge color="green">Created {created}</Badge>
-      <Badge color="blue">Updated {updated}</Badge>
+      <Badge color="green">
+        {result.dryRun ? "To create" : "Created"} {created}
+      </Badge>
+      <Badge color="blue">
+        {result.dryRun ? "To update" : "Updated"} {updated}
+      </Badge>
       <Badge color="grey">Unchanged {unchanged}</Badge>
       <Badge color={failed > 0 ? "red" : "grey"}>Errors {failed}</Badge>
     </div>

@@ -33,4 +33,20 @@ describe("admin custom field endpoints", () => {
     expect((await fields.delete.$post({ json: { id: item.id } })).status).toBe(200)
     expect(await list()).toEqual(["care"])
   })
+
+  it("lists the fields of content types together with the rest", async () => {
+    const h = await harness()
+    const { admin } = rpcTestClient(h.app, HOST, await setupAndLogin(h))
+    const { item: type } = (await (
+      await admin.contentTypes.create.$post({ json: { name: "Size chart" } })
+    ).json()) as { item: { id: `cty_${string}` } }
+    const made = await admin.fieldDefinitions.create.$post({
+      json: { entity: type.id, name: "Note", type: "text" },
+    })
+    expect(made.status).toBe(200)
+    const { items } = (await (await admin.fieldDefinitions.list.$post({ json: {} })).json()) as {
+      items: { entity: string; key: string }[]
+    }
+    expect(items).toMatchObject([{ entity: type.id, key: "note" }])
+  })
 })

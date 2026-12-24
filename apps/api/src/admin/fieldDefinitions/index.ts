@@ -2,7 +2,6 @@ import { contract } from "@openmers/contract"
 import {
   createFieldDefinition,
   deleteFieldDefinition,
-  FIELD_ENTITIES,
   listFieldDefinitions,
   orderFieldDefinitions,
   updateFieldDefinition,
@@ -24,7 +23,7 @@ export const fieldDefinitionsRoutes = new Hono<RpcEnv>()
   .post("/list", list.guard, list.input, async (c) => {
     const { entity } = c.req.valid("json")
     const { db } = c.var.rpc.platform
-    return c.json({ items: await listFieldDefinitions(db, entity ? [entity] : FIELD_ENTITIES) })
+    return c.json({ items: await listFieldDefinitions(db, entity ? [entity] : undefined) })
   })
   .post("/create", create.guard, create.input, async (c) => {
     assertGlobalAccess(c.var.rpc, shape.create)
