@@ -58,6 +58,8 @@ describe("admin campaigns routes", () => {
       ["campaigns/queue", { publicId: "cmp_x" }],
       ["campaigns/preview", { publicId: "cmp_x" }],
       ["campaigns/testSend", { publicId: "cmp_x" }],
+      ["campaigns/audience", { group: null }],
+      ["campaigns/render", { body: "x" }],
     ] as const) {
       expect((await t.send(path, input)).status, path).toBe(401)
     }
@@ -105,6 +107,15 @@ describe("admin campaigns routes", () => {
       count: 0,
       sample: [],
     })
+
+    expect((await t.asOwner("campaigns/audience", { group: null })).body).toEqual({
+      count: 0,
+      sample: [],
+    })
+    expect((await t.asOwner("campaigns/audience", { group: "grp_none" })).status).toBe(404)
+    const drawn = await t.asOwner("campaigns/render", { body: "<p>Hi</p><script>1</script>" })
+    expect((drawn.body as { html: string }).html).toContain("<p>Hi</p>")
+    expect((drawn.body as { html: string }).html).not.toContain("<script")
 
     // No e-mail service in this harness: the send does not start, the draft stays.
     expect((await t.asOwner("campaigns/queue", { publicId })).status).toBe(409)

@@ -35,6 +35,7 @@ export const EXPECTED_TOOL_NAMES = [
   "backInStock_subscriptions_demand",
   "blog_comments_list",
   "blog_comments_moderate",
+  "campaigns_audience",
   "campaigns_create",
   "campaigns_delete",
   "campaigns_duplicate",

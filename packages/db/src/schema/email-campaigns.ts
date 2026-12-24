@@ -18,6 +18,11 @@ export const emailCampaigns = sqliteTable(
     status: text("status", { enum: emailCampaignStatuses }).notNull().default("draft"),
     /** The shop that sends it; only its customers get it. */
     channelId: integer("channel_id").references(() => channels.id),
+    /** Only members of this customer group get it; without one, everybody who agreed. No foreign key:
+     * a sent campaign must not hold a group back, and one whose group is gone reaches nobody. */
+    groupId: integer("group_id"),
+    /** Set when it was queued for a later time. */
+    scheduledAt: integer("scheduled_at"),
     recipientCount: integer("recipient_count").notNull().default(0),
     /** Recipients handed to the outbox so far, and the last customer id among them. */
     queuedCount: integer("queued_count").notNull().default(0),

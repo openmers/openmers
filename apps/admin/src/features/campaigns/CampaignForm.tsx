@@ -4,7 +4,10 @@ import { type FormEvent, useState } from "react"
 import { RichTextEditor } from "../../components/RichTextEditor"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { AudienceField } from "./AudienceField"
 import type { Campaign } from "./CampaignsPage"
+import { MailPreview } from "./MailPreview"
+import type { MailTemplate } from "./mailTemplates"
 
 /** Mirrors `campaignFields` in packages/contract/src/admin/emailCampaigns.ts; the API validates again. */
 export const CAMPAIGN_NAME_MAX = 200
@@ -21,15 +24,19 @@ function fieldError(value: string, max: number, label: string): string | undefin
 /** Takes the place of the list: the editor's own link and image windows do not work inside a modal. */
 export function CampaignForm({
   campaign,
+  template,
   onClose,
 }: {
   campaign: Campaign | null
+  /** What a new campaign starts from. */
+  template?: MailTemplate
   onClose: () => void
 }) {
   const queryClient = useQueryClient()
   const [name, setName] = useState(campaign?.name ?? "")
-  const [subject, setSubject] = useState(campaign?.subject ?? "")
-  const [body, setBody] = useState(campaign?.body ?? "")
+  const [subject, setSubject] = useState(campaign?.subject ?? template?.subject ?? "")
+  const [body, setBody] = useState(campaign?.body ?? template?.body ?? "")
+  const [group, setGroup] = useState(campaign?.group?.id ?? null)
   const [touched, setTouched] = useState({ name: false, subject: false, body: false })
   const [submitted, setSubmitted] = useState(false)
   const errors = {
@@ -59,11 +66,13 @@ export function CampaignForm({
             name: name.trim(),
             subject: subject.trim(),
             body: body.trim(),
+            group,
           })
         : rpc.admin.campaigns.create({
             name: name.trim(),
             subject: subject.trim(),
             body: body.trim(),
+            group,
           }),
     onSuccess: () => {
       toast.success(campaign ? "Campaign saved" : "Campaign created")
@@ -98,8 +107,11 @@ export function CampaignForm({
             <Hint id="campaign-name-error" variant="error" role="alert">
               {shown.name}
             </Hint>
-          ) : null}
+          ) : (
+            <Hint>Only you see it, here and in the visit reports.</Hint>
+          )}
         </div>
+        <AudienceField value={group} onChange={setGroup} />
         <div className="flex flex-col gap-1">
           <Label htmlFor="campaign-subject">Subject</Label>
           <Input
@@ -131,6 +143,7 @@ export function CampaignForm({
           <Button type="button" variant="secondary" disabled={save.isPending} onClick={onClose}>
             Cancel
           </Button>
+          <MailPreview subject={subject} body={body} />
           <Button type="submit" isLoading={save.isPending} disabled={!valid}>
             Save
           </Button>

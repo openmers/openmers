@@ -1,5 +1,5 @@
-import { emailCampaigns, outbox } from "@openmers/db"
-import { and, desc, eq, type SQL, sql } from "drizzle-orm"
+import { customerGroups, emailCampaigns, outbox } from "@openmers/db"
+import { and, desc, eq, getTableColumns, type SQL, sql } from "drizzle-orm"
 import { escapeLike } from "../../lib/like"
 import {
   type CampaignRef,
@@ -8,8 +8,19 @@ import {
   type EmailCampaignView,
 } from "./types"
 
-export type CampaignRow = typeof emailCampaigns.$inferSelect
+type StoredCampaign = typeof emailCampaigns.$inferSelect
+export type CampaignRow = StoredCampaign & {
+  groupPublicId: string | null
+  groupName: string | null
+}
 type P = Pick<EmailCampaignPlatform, "db">
+
+/** Queued for later and not started yet; it can still go back to being a draft. */
+export const isWaiting = (row: StoredCampaign) =>
+  row.status === "queued" &&
+  row.scheduledAt !== null &&
+  row.queuedCount === 0 &&
+  row.recipientCount > 0
 
 export const EMAIL_CAMPAIGN_SEND_EVENT = "email_campaign.send"
 
@@ -26,7 +37,12 @@ export function toCampaignView(row: CampaignRow, failed = 0): EmailCampaignView 
     name: row.name,
     subject: row.subject,
     body: row.body,
-    status: stopped ? "stopped" : done ? "sent" : row.status,
+    status: stopped ? "stopped" : isWaiting(row) ? "scheduled" : done ? "sent" : row.status,
+    group:
+      row.groupId === null
+        ? null
+        : { id: row.groupPublicId ?? String(row.groupId), name: row.groupName },
+    scheduledAt: row.scheduledAt,
     recipientCount: row.recipientCount,
     pendingCount: pending,
     sentCount: row.sentCount,
@@ -37,10 +53,18 @@ export function toCampaignView(row: CampaignRow, failed = 0): EmailCampaignView 
   }
 }
 
-export async function loadCampaign(p: P, ref: CampaignRef): Promise<CampaignRow> {
-  const [row] = await p.db
-    .select()
+const selectCampaigns = (p: P) =>
+  p.db
+    .select({
+      ...getTableColumns(emailCampaigns),
+      groupPublicId: customerGroups.publicId,
+      groupName: customerGroups.name,
+    })
     .from(emailCampaigns)
+    .leftJoin(customerGroups, eq(customerGroups.id, emailCampaigns.groupId))
+
+export async function loadCampaign(p: P, ref: CampaignRef): Promise<CampaignRow> {
+  const [row] = await selectCampaigns(p)
     .where(
       and(eq(emailCampaigns.publicId, ref.publicId), eq(emailCampaigns.channelId, ref.channelId)),
     )
@@ -86,9 +110,7 @@ export async function listCampaigns(
         OR ${emailCampaigns.subject} LIKE ${pattern} ESCAPE '\\')`,
     )
   }
-  const rows = await p.db
-    .select()
-    .from(emailCampaigns)
+  const rows = await selectCampaigns(p)
     .where(and(...filters))
     .orderBy(desc(emailCampaigns.createdAt), desc(emailCampaigns.id))
     .limit(200)

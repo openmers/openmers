@@ -1,4 +1,10 @@
-import { accessPolicies, priceListTargets, promotions, taxRates } from "@openmers/db"
+import {
+  accessPolicies,
+  emailCampaigns,
+  priceListTargets,
+  promotions,
+  taxRates,
+} from "@openmers/db"
 import { eq, sql } from "drizzle-orm"
 import type { Platform } from "../../../../platform"
 
@@ -46,5 +52,13 @@ export async function groupReferenceBlocker(
     )`)
     .limit(1)
   if (promotion) return "a promotion"
+  const [campaign] = await db
+    .select({ one: sql<number>`1` })
+    .from(emailCampaigns)
+    .where(sql`${emailCampaigns.groupId} = ${groupId} AND ${emailCampaigns.stoppedAt} IS NULL
+      AND (${emailCampaigns.status} = 'draft'
+        OR ${emailCampaigns.queuedCount} < ${emailCampaigns.recipientCount})`)
+    .limit(1)
+  if (campaign) return "an e-mail campaign that has not gone out yet"
   return null
 }

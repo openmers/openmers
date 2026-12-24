@@ -19,6 +19,8 @@ export type MarketingMail = {
   lang: unknown
   subject: string
   html: string
+  /** Named in the links to the shop, so its visits show up in the reports. */
+  campaign?: string
   idempotencyKey: string
 }
 
@@ -41,6 +43,28 @@ export async function marketingMailBlocker(
 /** A mail has no page to resolve `/path` against. */
 function withOrigin(html: string, origin: string): string {
   return html.replace(/\b(src|href)="\/(?!\/)/gi, `$1="${origin}/`)
+}
+
+/** Marks the links into the shop; a link the author marked already stays as written. */
+function withCampaign(html: string, origin: string, campaign: string): string {
+  return html.replace(/\bhref="([^"]+)"/gi, (whole, raw: string) => {
+    const url = URL.canParse(raw) ? new URL(raw.replaceAll("&amp;", "&")) : null
+    if (url?.origin !== origin || url.searchParams.has("utm_source")) return whole
+    url.searchParams.set("utm_source", "email")
+    url.searchParams.set("utm_campaign", campaign)
+    return `href="${url.toString().replaceAll("&", "&amp;")}"`
+  })
+}
+
+/** The mail as a customer sees it, without the unsubscribe line that is personal to each. */
+export async function previewMarketingMail(
+  p: Pick<Platform, "db" | "storage">,
+  input: { salesChannelId: number; html: string },
+  urls: DeliveryOptions["urls"],
+): Promise<string> {
+  const shop = await shopLink(p, urls ?? {}, input.salesChannelId, "/")
+  const html = shop ? withOrigin(input.html, shop.origin) : input.html
+  return layoutForChannel(p, input.salesChannelId, html)
 }
 
 export async function sendMarketingMail(
@@ -66,7 +90,8 @@ export async function sendMarketingMail(
   if (!sender || !footer || !shop)
     throw new Error("marketing mail needs a sender and a shop address")
   const { contactEmail } = await loadStoreBrand(p, salesChannelId)
-  const html = withOrigin(mail.html, shop.origin)
+  const absolute = withOrigin(mail.html, shop.origin)
+  const html = mail.campaign ? withCampaign(absolute, shop.origin, mail.campaign) : absolute
   return sender.email.send({
     to: recipient,
     from: namedSender(sender.from ?? "no-reply@localhost", channel.name),

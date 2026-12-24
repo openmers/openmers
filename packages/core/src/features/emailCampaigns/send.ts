@@ -36,10 +36,11 @@ async function queuedCampaign(p: CampaignSendPlatform, publicId: unknown) {
 /** Hands one page of recipients to the outbox and comes back a minute later for the next one. */
 const fanOut: JobHandler = async (job, { platform: p, now }) => {
   const campaign = await queuedCampaign(p, job.payload.campaign)
-  if (!campaign) return
+  // A job left from a schedule that was taken back must not start the campaign early.
+  if (!campaign || (job.payload.at ?? null) !== campaign.scheduledAt) return
   const page = await campaignRecipientsAfter(
     p,
-    campaign.channelId,
+    { ...campaign, now },
     campaign.queuedTo,
     CAMPAIGN_PAGE,
   )
@@ -64,7 +65,13 @@ const fanOut: JobHandler = async (job, { platform: p, now }) => {
       }),
     ),
     ...(last
-      ? [enqueue(EMAIL_CAMPAIGN_FANOUT_EVENT, { campaign: campaign.publicId }, now + MINUTE_MS)]
+      ? [
+          enqueue(
+            EMAIL_CAMPAIGN_FANOUT_EVENT,
+            { campaign: campaign.publicId, at: job.payload.at },
+            now + MINUTE_MS,
+          ),
+        ]
       : []),
     // The last page knows the true number; until then the count taken at the start stands.
     sqlStatement(sql`UPDATE ${emailCampaigns} SET queued_count = ${queued},
@@ -89,7 +96,7 @@ const sendOne =
       sqlStatement(sql`UPDATE ${emailCampaigns} SET ${sql.raw(column)} = ${sql.raw(column)} + 1
         WHERE ${emailCampaigns.id} = ${campaign.id}`)
 
-    const customer = await campaignRecipient(p, campaign.channelId, job.payload.customer)
+    const customer = await campaignRecipient(p, { ...campaign, now }, job.payload.customer)
     if (!customer) {
       await p.atomic([count("skipped_count")])
       return
@@ -113,6 +120,7 @@ const sendOne =
           lang: customer.locale,
           subject: campaign.subject,
           html: campaign.body,
+          campaign: campaign.name,
           idempotencyKey: job.publicId,
         },
         delivery,

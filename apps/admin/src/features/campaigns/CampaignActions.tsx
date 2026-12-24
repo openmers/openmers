@@ -59,11 +59,12 @@ export function DeleteButton({ campaign }: Props) {
 }
 
 export function StopButton({ campaign }: Props) {
+  const scheduled = campaign.status === "scheduled"
   const queryClient = useQueryClient()
   const stop = useMutation({
     mutationFn: () => rpc.admin.campaigns.stop({ publicId: campaign.publicId }),
     onSuccess: () => {
-      toast.success("Campaign stopped")
+      toast.success(scheduled ? "The campaign is a draft again" : "Campaign stopped")
       void queryClient.invalidateQueries({ queryKey: rpc.admin.campaigns.key() })
     },
     onError: (error) => toast.error(toApiError(error).message),
@@ -76,15 +77,16 @@ export function StopButton({ campaign }: Props) {
       isLoading={stop.isPending}
       onClick={async () => {
         const ok = await prompt({
-          title: `Stop “${campaign.name}”?`,
-          description:
-            "Customers who have not been mailed yet get nothing. It cannot be started again.",
-          confirmText: "Stop",
+          title: scheduled ? `Unschedule “${campaign.name}”?` : `Stop “${campaign.name}”?`,
+          description: scheduled
+            ? "Nothing is sent, and it becomes a draft again."
+            : "Customers who have not been mailed yet get nothing. It cannot be started again.",
+          confirmText: scheduled ? "Unschedule" : "Stop",
         })
         if (ok) stop.mutate()
       }}
     >
-      Stop
+      {scheduled ? "Unschedule" : "Stop"}
     </Button>
   )
 }

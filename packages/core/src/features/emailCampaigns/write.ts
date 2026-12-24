@@ -2,8 +2,9 @@ import { emailCampaigns } from "@openmers/db"
 import { and, eq, sql } from "drizzle-orm"
 import { sqlStatement } from "../../platform"
 import { newPublicId, PUBLIC_ID_PREFIXES } from "../ids"
+import { groupIdOf } from "./audience"
 import { type CampaignAuditInfo, campaignAuditStatement } from "./audit"
-import { loadCampaign, toCampaignView } from "./read"
+import { getCampaign, loadCampaign } from "./read"
 import {
   CAMPAIGN_LIMITS,
   type CampaignRef,
@@ -16,10 +17,18 @@ import {
 type P = Pick<EmailCampaignPlatform, "db">
 type Fields = { name: string; subject: string; body: string }
 
-export type CreateCampaignInput = Fields & { channelId: number; now: number }
-export type UpdateCampaignInput = Partial<Fields> & { now: number }
+/** `group`: public id of the only customer group that gets it; null for everybody who agreed. */
+export type CreateCampaignInput = Fields & {
+  channelId: number
+  group?: string | null
+  now: number
+}
+export type UpdateCampaignInput = Partial<Fields> & { group?: string | null; now: number }
 
-async function insertDraft(p: P, { now, ...input }: CreateCampaignInput) {
+async function insertDraft(
+  p: P,
+  { now, ...input }: Fields & { channelId: number; groupId: number | null; now: number },
+) {
   const [row] = await p.db
     .insert(emailCampaigns)
     .values({
@@ -29,14 +38,15 @@ async function insertDraft(p: P, { now, ...input }: CreateCampaignInput) {
       createdAt: now,
       updatedAt: now,
     })
-    .returning()
+    .returning({ publicId: emailCampaigns.publicId })
   if (!row) throw new Error("campaign insert returned no row")
-  return toCampaignView(row)
+  return getCampaign(p, { channelId: input.channelId, publicId: row.publicId })
 }
 
 export async function createCampaign(p: P, input: CreateCampaignInput): Promise<EmailCampaignView> {
   const fields = validateCampaignFields(input) as Fields
-  return insertDraft(p, { ...fields, channelId: input.channelId, now: input.now })
+  const groupId = await groupIdOf(p, input.group ?? null)
+  return insertDraft(p, { ...fields, groupId, channelId: input.channelId, now: input.now })
 }
 
 export async function updateCampaign(
@@ -48,13 +58,14 @@ export async function updateCampaign(
   const existing = await loadCampaign(p, ref)
   if (existing.status !== "draft")
     throw new EmailCampaignError("INVALID_STATE", "only draft campaigns can be updated")
+  const groupId = input.group === undefined ? existing.groupId : await groupIdOf(p, input.group)
   const [updated] = await p.db
     .update(emailCampaigns)
-    .set({ ...fields, updatedAt: input.now })
+    .set({ ...fields, groupId, updatedAt: input.now })
     .where(and(eq(emailCampaigns.id, existing.id), eq(emailCampaigns.status, "draft")))
-    .returning()
+    .returning({ id: emailCampaigns.id })
   if (!updated) throw new EmailCampaignError("INVALID_STATE", "campaign was queued concurrently")
-  return toCampaignView(updated)
+  return getCampaign(p, ref)
 }
 
 /** Copies a campaign as a new draft with the same subject and body; recipients reset to 0. */
@@ -66,8 +77,10 @@ export async function duplicateCampaign(
   const source = await loadCampaign(p, ref)
   const suffix = " (copy)"
   const name = `${source.name.slice(0, CAMPAIGN_LIMITS.name - suffix.length).trimEnd()}${suffix}`
-  const { subject, body } = source
-  return insertDraft(p, { name, subject, body, channelId: ref.channelId, now })
+  const { subject, body, groupId, groupName } = source
+  // A deleted group reaches nobody, so its copy starts over with everybody in view.
+  const group = groupName === null ? null : groupId
+  return insertDraft(p, { name, subject, body, groupId: group, channelId: ref.channelId, now })
 }
 
 export async function deleteCampaign(

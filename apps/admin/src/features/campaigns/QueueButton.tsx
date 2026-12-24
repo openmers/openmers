@@ -9,12 +9,15 @@ import {
   FocusModalFooter,
   FocusModalHeader,
   FocusModalTitle,
+  Input,
+  Label,
   toast,
 } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { dateMs } from "../../lib/dateInput"
 import type { Campaign } from "./CampaignsPage"
 
 /** Shows who will get the campaign, then sends it to all of them. */
@@ -22,14 +25,16 @@ export function QueueButton({ campaign }: { campaign: Campaign }) {
   const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [when, setWhen] = useState("")
+  const at = dateMs(when) ?? undefined
   const preview = useQuery({
     ...rpc.admin.campaigns.preview.queryOptions({ input: { publicId: campaign.publicId } }),
     enabled: open,
   })
   const queue = useMutation({
-    mutationFn: () => rpc.admin.campaigns.queue({ publicId: campaign.publicId }),
+    mutationFn: () => rpc.admin.campaigns.queue({ publicId: campaign.publicId, at }),
     onSuccess: (result) => {
-      toast.success(`Sending to ${result.queued} customer(s)`)
+      toast.success(at ? "Campaign scheduled" : `Sending to ${result.queued} customer(s)`)
       void queryClient.invalidateQueries({ queryKey: rpc.admin.campaigns.key() })
       setOpen(false)
     },
@@ -56,9 +61,12 @@ export function QueueButton({ campaign }: { campaign: Campaign }) {
           </FocusModalHeader>
           <FocusModalBody>
             <FocusModalDescription>
-              “{campaign.name}” goes to every customer of this shop who agreed to marketing e-mail.
-              A large list takes a while and can be stopped, but a mail that has gone out cannot be
-              taken back.
+              “{campaign.name}” goes to{" "}
+              {campaign.group
+                ? `the customers in “${campaign.group.name ?? "a deleted group"}”`
+                : "every customer of this shop"}{" "}
+              who agreed to marketing e-mail. A large list takes a while and can be stopped, but a
+              mail that has gone out cannot be taken back.
             </FocusModalDescription>
             {preview.isPending ? (
               <p className="mt-3 text-sm text-muted-foreground">Loading recipients…</p>
@@ -80,6 +88,15 @@ export function QueueButton({ campaign }: { campaign: Campaign }) {
                 ) : null}
               </div>
             ) : null}
+            <div className="mt-4 flex max-w-xs flex-col gap-1">
+              <Label htmlFor="campaign-when">Send later (leave empty to send now)</Label>
+              <Input
+                id="campaign-when"
+                type="datetime-local"
+                value={when}
+                onChange={(event) => setWhen(event.target.value)}
+              />
+            </div>
             {error ? (
               <Alert variant="error" className="mt-3">
                 {error}
@@ -98,7 +115,7 @@ export function QueueButton({ campaign }: { campaign: Campaign }) {
               disabled={!preview.data || preview.data.count === 0}
               onClick={() => queue.mutate()}
             >
-              Send
+              {at ? "Schedule" : "Send"}
             </Button>
           </FocusModalFooter>
         </FocusModalContent>

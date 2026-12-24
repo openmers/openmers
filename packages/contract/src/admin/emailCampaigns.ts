@@ -3,9 +3,9 @@ import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
 
 // Admin marketing e-mail campaigns: written as a draft, then sent in the background to every customer
-// of the current sales channel who agreed to marketing mail.
+// of the current sales channel who agreed to marketing mail, or to those of one customer group.
 
-const campaignStatusSchema = z.enum(["draft", "queued", "sent", "stopped"])
+const campaignStatusSchema = z.enum(["draft", "scheduled", "queued", "sent", "stopped"])
 
 export const campaignSchema = z.object({
   publicId: z.string(),
@@ -14,6 +14,10 @@ export const campaignSchema = z.object({
   body: z.string(),
   /** `queued`: on its way. */
   status: campaignStatusSchema,
+  /** The only customer group that gets it (`name` null: deleted since); null for everybody who agreed. */
+  group: z.object({ id: z.string(), name: z.string().nullable() }).nullable(),
+  /** When a `scheduled` campaign goes out. */
+  scheduledAt: z.number().int().nullable(),
   recipientCount: z.number().int(),
   pendingCount: z.number().int(),
   sentCount: z.number().int(),
@@ -30,6 +34,9 @@ const campaignFields = {
   /** HTML; the shop's logo, address and unsubscribe link are added when it is sent. */
   body: z.string().min(1).max(100_000),
 }
+/** Public id of a manual or smart customer group; null for everybody who agreed. */
+const audienceGroup = z.string().min(1).max(64).nullable()
+const recipientsSchema = z.object({ count: z.number().int(), sample: z.array(z.string()) })
 const refSchema = z.object({ publicId: z.string().min(1).max(64) })
 
 export const adminCampaigns = {
@@ -51,10 +58,10 @@ export const adminCampaigns = {
       agentTool({
         risk: "write",
         summary:
-          "Write a marketing e-mail campaign as a draft; nothing is sent. `body` is simple HTML without logo, address or unsubscribe link, which are added.",
+          "Write a marketing e-mail campaign as a draft; nothing is sent. `body` is simple HTML without logo, address or unsubscribe link, which are added. `group` limits it to one customer group.",
       }),
     )
-    .input(z.object(campaignFields))
+    .input(z.object({ ...campaignFields, group: audienceGroup.optional() }))
     .output(campaignSchema),
   update: adminProcedure("customers:write")
     .meta(agentTool({ risk: "write", summary: "Change a draft e-mail campaign." }))
@@ -63,6 +70,7 @@ export const adminCampaigns = {
         name: campaignFields.name.optional(),
         subject: campaignFields.subject.optional(),
         body: campaignFields.body.optional(),
+        group: audienceGroup.optional(),
       }),
     )
     .output(campaignSchema),
@@ -82,7 +90,21 @@ export const adminCampaigns = {
       }),
     )
     .input(refSchema)
-    .output(z.object({ count: z.number().int(), sample: z.array(z.string()) })),
+    .output(recipientsSchema),
+  audience: adminProcedure("customers:read")
+    .meta(
+      agentTool({
+        risk: "read",
+        summary:
+          "How many customers a marketing e-mail to a customer group (null: everybody who agreed) would reach now, and the first few of them.",
+      }),
+    )
+    .input(z.object({ group: audienceGroup }))
+    .output(recipientsSchema),
+  /** The body inside the shop's e-mail layout, for a look before it is saved. */
+  render: adminProcedure("customers:read")
+    .input(z.object({ body: z.string().max(100_000) }))
+    .output(z.object({ html: z.string() })),
   testSend: adminProcedure("customers:write")
     .meta(
       agentTool({
@@ -97,16 +119,17 @@ export const adminCampaigns = {
       agentTool({
         risk: "destructive",
         summary:
-          "Send the campaign to every customer of this shop who agreed to marketing e-mail. Mails already sent cannot be taken back.",
+          "Send the campaign to its customers who agreed to marketing e-mail, now or at the time `at` (epoch ms). Mails already sent cannot be taken back.",
       }),
     )
-    .input(refSchema)
+    .input(refSchema.extend({ at: z.number().int().positive().optional() }))
     .output(z.object({ campaign: campaignSchema, queued: z.number().int() })),
   stop: adminProcedure("customers:write")
     .meta(
       agentTool({
         risk: "write",
-        summary: "Stop a campaign on its way; whoever has not been mailed yet gets nothing.",
+        summary:
+          "Stop a campaign on its way; whoever has not been mailed yet gets nothing. A scheduled one becomes a draft again.",
       }),
     )
     .input(refSchema)

@@ -14,6 +14,8 @@ import {
   type EmailCampaignView,
 } from "./types"
 
+const MAX_AHEAD_MS = 366 * 86_400_000
+
 export type QueueCampaignResult = { campaign: EmailCampaignView; queued: number }
 
 /** Starts the send: the campaign is locked and a background job hands the recipients out in pages. */
@@ -23,17 +25,28 @@ export async function queueCampaign(
   now: number,
   delivery: DeliveryOptions,
   audit?: CampaignAuditInfo,
+  /** Later than now: it waits until then. */
+  at?: number,
 ): Promise<QueueCampaignResult> {
   const campaign = await loadCampaign(p, ref)
   if (campaign.status !== "draft")
     throw new EmailCampaignError("INVALID_STATE", "only draft campaigns can be queued")
   const blocker = await marketingMailBlocker(p, ref.channelId, delivery)
   if (blocker) throw new EmailCampaignError("INVALID_STATE", blocker)
-  const recipientCount = await countCampaignRecipients(p, ref.channelId)
+  if (at !== undefined && (at <= now || at > now + MAX_AHEAD_MS))
+    throw new EmailCampaignError("INVALID_INPUT", "choose a time within the next year")
+  const { groupId } = campaign
+  const recipientCount = await countCampaignRecipients(p, {
+    channelId: ref.channelId,
+    groupId,
+    now,
+  })
   if (recipientCount === 0)
     throw new EmailCampaignError(
       "INVALID_STATE",
-      "no customer of this shop agreed to marketing mail",
+      groupId === null
+        ? "no customer of this shop agreed to marketing mail"
+        : "nobody in this customer group agreed to marketing mail",
     )
 
   const draft = sql`EXISTS (SELECT 1 FROM ${emailCampaigns}
@@ -44,8 +57,9 @@ export async function queueCampaign(
       {
         kind: "notify",
         event: EMAIL_CAMPAIGN_FANOUT_EVENT,
-        payload: { campaign: campaign.publicId },
+        payload: { campaign: campaign.publicId, at },
         priority: CAMPAIGN_PRIORITY,
+        availableAt: at ?? now,
       },
       now,
       draft,
@@ -57,13 +71,13 @@ export async function queueCampaign(
         action: "emailCampaigns:queue",
         ...ref,
         before: { status: "draft" },
-        after: { status: "queued", recipientCount },
+        after: { status: "queued", recipientCount, at },
       },
       now,
       draft,
     ),
     sqlStatement(
-      sql`UPDATE ${emailCampaigns} SET status = 'queued', recipient_count = ${recipientCount},
+      sql`UPDATE ${emailCampaigns} SET status = 'queued', scheduled_at = ${at ?? null}, recipient_count = ${recipientCount},
           updated_at = ${now}
         WHERE ${emailCampaigns.id} = ${campaign.id} AND ${emailCampaigns.status} = 'draft'`,
     ),

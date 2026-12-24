@@ -14,6 +14,8 @@ export const campaignsRpc = {
     queue: procedure(["admin", "campaigns", "queue"], campaigns.queue),
     stop: procedure(["admin", "campaigns", "stop"], campaigns.stop),
     testSend: procedure(["admin", "campaigns", "testSend"], campaigns.testSend),
+    audience: procedure(["admin", "campaigns", "audience"], campaigns.audience),
+    render: procedure(["admin", "campaigns", "render"], campaigns.render),
     preview: procedure(["admin", "campaigns", "preview"], campaigns.preview),
   },
 }

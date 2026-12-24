@@ -1,5 +1,6 @@
 import { contract, RpcError } from "@openmers/contract"
 import {
+  type CampaignRecipientPreview,
   createCampaign,
   type DeliveryOptions,
   deleteCampaign,
@@ -7,8 +8,10 @@ import {
   getCampaign,
   listCampaigns,
   maskEmail,
+  previewAudience,
   previewCampaignRecipients,
   queueCampaign,
+  renderCampaignBody,
   sendCampaignTest,
   stopCampaign,
   updateCampaign,
@@ -29,6 +32,8 @@ const queue = fromContract(shape.queue)
 const stop = fromContract(shape.stop)
 const duplicate = fromContract(shape.duplicate)
 const preview = fromContract(shape.preview)
+const audience = fromContract(shape.audience)
+const render = fromContract(shape.render)
 const testSend = fromContract(shape.testSend)
 
 const refOf = (rpc: ApiContext, publicId: string) => ({ channelId: rpc.ctx.channel.id, publicId })
@@ -38,6 +43,11 @@ const deliveryOf = (rpc: ApiContext): DeliveryOptions => ({
   from: rpc.notify?.from,
   unsubscribe: rpc.unsubscribeSigner,
   urls: { publicUrl: rpc.publicUrl, storefrontUrl: rpc.storefrontUrl },
+})
+
+const shown = (rpc: ApiContext, found: CampaignRecipientPreview) => ({
+  count: found.count,
+  sample: seesContacts(rpc) ? found.sample : found.sample.map(maskEmail),
 })
 
 /** Admin marketing e-mail campaigns (`/rpc/admin/campaigns/*`) of the request's sales channel. */
@@ -75,9 +85,10 @@ export const campaignsRoutes = new Hono<RpcEnv>()
   })
   .post("/queue", queue.guard, queue.input, async (c) => {
     const rpc = c.var.rpc
-    const ref = refOf(rpc, c.req.valid("json").publicId)
+    const { publicId, at } = c.req.valid("json")
+    const ref = refOf(rpc, publicId)
     return c.json(
-      await queueCampaign(rpc.platform, ref, rpc.now, deliveryOf(rpc), auditOf(rpc)),
+      await queueCampaign(rpc.platform, ref, rpc.now, deliveryOf(rpc), auditOf(rpc), at),
       200,
     )
   })
@@ -96,6 +107,19 @@ export const campaignsRoutes = new Hono<RpcEnv>()
   .post("/preview", preview.guard, preview.input, async (c) => {
     const rpc = c.var.rpc
     const ref = refOf(rpc, c.req.valid("json").publicId)
-    const { count, sample } = await previewCampaignRecipients(rpc.platform, ref)
-    return c.json({ count, sample: seesContacts(rpc) ? sample : sample.map(maskEmail) }, 200)
+    return c.json(shown(rpc, await previewCampaignRecipients(rpc.platform, ref, rpc.now)), 200)
+  })
+  .post("/audience", audience.guard, audience.input, async (c) => {
+    const rpc = c.var.rpc
+    const input = { ...c.req.valid("json"), channelId: rpc.ctx.channel.id, now: rpc.now }
+    return c.json(shown(rpc, await previewAudience(rpc.platform, input)), 200)
+  })
+  .post("/render", render.guard, render.input, async (c) => {
+    const rpc = c.var.rpc
+    const { body } = c.req.valid("json")
+    const { urls } = deliveryOf(rpc)
+    return c.json(
+      { html: await renderCampaignBody(rpc.platform, rpc.ctx.channel.id, body, urls) },
+      200,
+    )
   })

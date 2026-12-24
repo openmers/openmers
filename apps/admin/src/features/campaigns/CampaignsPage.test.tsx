@@ -6,12 +6,14 @@ import { renderApp } from "../../test/renderApp"
 
 afterEach(() => vi.unstubAllGlobals())
 
-const row = (publicId: string, name: string, status: "draft" | "queued") => ({
+const row = (publicId: string, name: string, status: "draft" | "scheduled" | "queued") => ({
   publicId,
   name,
   subject: "Hello",
   body: "Body",
   status,
+  group: null,
+  scheduledAt: status === "scheduled" ? 1_900_000_000_000 : null,
   recipientCount: status === "queued" ? 3 : 0,
   pendingCount: status === "queued" ? 1 : 0,
   sentCount: status === "queued" ? 2 : 0,
@@ -106,6 +108,7 @@ describe("CampaignsPage", () => {
     renderApp("/campaigns?embedded=1")
 
     await user.click(await screen.findByRole("button", { name: "New campaign" }))
+    await user.click(await screen.findByRole("button", { name: /^Blank/ }))
     expect(screen.getByLabelText("Name")).toHaveAttribute("maxLength", "200")
     expect(screen.getByLabelText("Subject")).toHaveAttribute("maxLength", "200")
     expect(screen.getByRole("button", { name: "Save" })).toBeDisabled()

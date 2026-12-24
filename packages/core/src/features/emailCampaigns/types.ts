@@ -2,7 +2,7 @@ import { DomainError, registerDomainStatus } from "../../errors"
 import { sanitizeHtml } from "../../lib/sanitize"
 import type { Platform } from "../../platform"
 
-export type EmailCampaignStatus = "draft" | "queued" | "sent" | "stopped"
+export type EmailCampaignStatus = "draft" | "scheduled" | "queued" | "sent" | "stopped"
 
 export type EmailCampaignView = {
   publicId: string
@@ -10,6 +10,10 @@ export type EmailCampaignView = {
   subject: string
   body: string
   status: EmailCampaignStatus
+  /** Only this group gets it; `name` is null once the group was deleted. */
+  group: { id: string; name: string | null } | null
+  /** When it was told to go out, if later than right away. */
+  scheduledAt: number | null
   recipientCount: number
   pendingCount: number
   sentCount: number

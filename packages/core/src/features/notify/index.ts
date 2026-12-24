@@ -35,6 +35,7 @@ export { logStatement, safeError } from "./handlers/deliveryLog"
 export {
   type MarketingMail,
   marketingMailBlocker,
+  previewMarketingMail,
   sendMarketingMail,
 } from "./handlers/marketingMail"
 export { orderCancelledHandler } from "./handlers/orderCancelled"

@@ -1,12 +1,10 @@
 import { describeOnTargets } from "@openmers/test-utils"
 import { expect, it } from "vitest"
 import { runOutboxOnce } from "../../jobs"
-import { createUnsubscribeSigner } from "../customers"
-import type { EmailMessage } from "../notify"
-import { base, NOW, one, run } from "../notify/__testing__/notifyHarness"
+import { NOW, one, run } from "../notify/__testing__/notifyHarness"
+import { campaignSetup } from "./__testing__/campaignSetup"
 import {
   CAMPAIGN_PAGE,
-  createCampaign,
   createCampaignHandlers,
   deleteCampaign,
   getCampaign,
@@ -19,66 +17,16 @@ import {
 
 const MINUTE = 60_000
 
-async function setup(getDb: Parameters<typeof base>[0], customers: number) {
-  const { db, platform, s } = base(getDb)
-  run(
-    db,
-    `WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ?)
-     INSERT INTO customers (public_id, email, email_normalized, source, created_at, updated_at)
-     SELECT 'cus_mail' || i, 'm' || i || '@x.test', 'm' || i || '@x.test', 'import', 1, 1 FROM n`,
-    customers,
-  )
-  const mailed = "SELECT id FROM customers WHERE public_id LIKE 'cus_mail%'"
-  run(
-    db,
-    `INSERT INTO customer_channels (customer_id, channel_id, created_at)
-     SELECT id, ?, 1 FROM (${mailed})`,
-    s.channel,
-  )
-  run(
-    db,
-    `INSERT INTO customer_consent_state (customer_id, channel, purpose, status, updated_at)
-     SELECT id, 'email', 'marketing', 'granted', 1 FROM (${mailed})`,
-  )
-  const sent: EmailMessage[] = []
-  const dead = new Set<string>()
-  const delivery = {
-    from: "hello@shop.example",
-    email: {
-      send: async (message: EmailMessage) => {
-        if (dead.has(message.to)) throw new Error(`refused ${message.to}`)
-        sent.push(message)
-        return { providerId: "p" }
-      },
-    },
-    unsubscribe: createUnsubscribeSigner("test-auth-secret-0123456789abcdef0123"),
-    urls: { publicUrl: "https://shop.example" },
-  }
-  const draft = await createCampaign(platform, {
-    channelId: s.channel,
-    name: "Spring",
-    subject: "Spring sale",
-    body: '<p>Hi <a href="/c/spring">see</a></p><img src="/media/a.png">',
-    now: NOW,
-  })
-  const ref = { channelId: s.channel, publicId: draft.publicId }
-  const handlers = createCampaignHandlers(delivery)
-  const tick = async (now: number) => {
-    while ((await runOutboxOnce(platform, handlers, { now, limit: 200 })).claimed > 0);
-  }
-  return { db, platform, ref, sent, dead, delivery, tick }
-}
-
 describeOnTargets("sending an e-mail campaign", (getDb) => {
   it("sends page by page to those who agreed and are still reachable", async () => {
-    const t = await setup(getDb, CAMPAIGN_PAGE + 5)
+    const t = await campaignSetup(getDb, CAMPAIGN_PAGE + 5)
     run(t.db, "UPDATE customers SET email_bounced_at = 1 WHERE public_id = 'cus_mail1'")
     run(
       t.db,
       `DELETE FROM customer_channels
        WHERE customer_id = (SELECT id FROM customers WHERE public_id = 'cus_mail2')`,
     )
-    expect(await previewCampaignRecipients(t.platform, t.ref)).toMatchObject({ count: 103 })
+    expect(await previewCampaignRecipients(t.platform, t.ref, NOW)).toMatchObject({ count: 103 })
 
     const started = await queueCampaign(t.platform, t.ref, NOW, t.delivery)
     expect(started).toMatchObject({
@@ -116,7 +64,9 @@ describeOnTargets("sending an e-mail campaign", (getDb) => {
     )
 
     const [mail] = t.sent
-    expect(mail?.html).toContain('href="https://shop.example/c/spring"')
+    expect(mail?.html).toContain(
+      'href="https://shop.example/c/spring?utm_source=email&amp;utm_campaign=Spring"',
+    )
     expect(mail?.html).toContain('src="https://shop.example/media/a.png"')
     expect(mail?.html).toContain("https://shop.example/unsubscribe?token=")
     expect(mail?.text).toContain("Unsubscribe")
@@ -124,7 +74,7 @@ describeOnTargets("sending an e-mail campaign", (getDb) => {
   })
 
   it("hands nobody out twice and counts skipped and given-up mails", async () => {
-    const t = await setup(getDb, 3)
+    const t = await campaignSetup(getDb, 3)
     await queueCampaign(t.platform, t.ref, NOW, t.delivery)
     // the first job stops half-way and runs again
     await runOutboxOnce(t.platform, createCampaignHandlers(t.delivery), { now: NOW, limit: 1 })
@@ -155,7 +105,7 @@ describeOnTargets("sending an e-mail campaign", (getDb) => {
   })
 
   it("mails nobody else once it is stopped", async () => {
-    const t = await setup(getDb, CAMPAIGN_PAGE + 5)
+    const t = await campaignSetup(getDb, CAMPAIGN_PAGE + 5)
     const refused = { code: "INVALID_STATE" }
     await expect(stopCampaign(t.platform, t.ref, NOW)).rejects.toMatchObject(refused)
     await queueCampaign(t.platform, t.ref, NOW, t.delivery)
@@ -172,7 +122,7 @@ describeOnTargets("sending an e-mail campaign", (getDb) => {
   })
 
   it("does not start without a sender, an address or anyone to write to", async () => {
-    const t = await setup(getDb, 1)
+    const t = await campaignSetup(getDb, 1)
     const { email: _, ...noSender } = t.delivery
     const refused = { code: "INVALID_STATE" }
     await expect(queueCampaign(t.platform, t.ref, NOW, noSender)).rejects.toMatchObject(refused)
