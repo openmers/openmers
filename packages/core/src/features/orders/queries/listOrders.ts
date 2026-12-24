@@ -29,6 +29,8 @@ export type ListOrdersInput = {
   channelId: number
   /** Shop: own orders only (`orders_customer_placed_idx`); admin: whole channel. */
   customerId?: number
+  /** One customer by public id; the admin list asked for from the customer page. */
+  customer?: string
   state?: OrderState
   personalized?: boolean
   /** Only open orders with something left to ship. */
@@ -105,6 +107,11 @@ export function listOrdersQuery(input: ListOrdersInput): AtomicStatement {
       ? sql`"customer_id" = ${input.customerId} AND "channel_id" = ${input.channelId}`
       : sql`"channel_id" = ${input.channelId}`,
   ]
+  if (input.customer) {
+    where.push(
+      sql`"customer_id" = (SELECT "id" FROM "customers" WHERE "public_id" = ${input.customer})`,
+    )
+  }
   if (input.state) where.push(sql`"state" = ${input.state}`)
   if (input.personalized !== undefined) {
     where.push(sql`"has_personalization" = ${input.personalized ? 1 : 0}`)

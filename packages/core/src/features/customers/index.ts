@@ -29,7 +29,16 @@ export {
 } from "./admin/anonymizePreconditions"
 export type { ReservationReleaser } from "./admin/anonymizeReservations"
 export { type ClearBounceInput, clearBounce } from "./admin/clearBounce"
+export { type CustomerContact, type CustomerRef, getCustomerContact } from "./admin/contact"
 export { type CreateAdminCustomerInput, createAdminCustomer } from "./admin/createCustomer"
+export {
+  deleteCustomerAddress,
+  type SaveCustomerAddressInput,
+  saveCustomerAddress,
+  setCustomerMarketing,
+  type UpdateAdminCustomerInput,
+  updateAdminCustomer,
+} from "./admin/editCustomer"
 export {
   type AdminCustomerOrder,
   type AdminCustomerProfile,

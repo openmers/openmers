@@ -35,9 +35,9 @@ import { reference } from "./PendingTransfersCard"
 const NONE = "none"
 
 /** "New order" action: a phone or bank-transfer order priced by the server; nothing is charged. */
-export function OrderCreateDialog() {
+export function OrderCreateDialog({ forCustomer = null }: { forCustomer?: PickedCustomer | null }) {
   const [open, setOpen] = useState(false)
-  const [customer, setCustomer] = useState<PickedCustomer | null>(null)
+  const [customer, setCustomer] = useState(forCustomer)
   const [lines, setLines] = useState<AmendmentAddition[]>([])
   const [payment, setPayment] = useState("")
   const [shipping, setShipping] = useState("")
@@ -69,7 +69,7 @@ export function OrderCreateDialog() {
     onSuccess: (result) => {
       setOpen(false)
       setKey(crypto.randomUUID())
-      setCustomer(null)
+      setCustomer(forCustomer)
       setCompany("")
       setBillingDiffers(false)
       setLines([])

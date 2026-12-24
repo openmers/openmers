@@ -21,11 +21,13 @@ import { formatDate, formatMoney } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
 import { statusLabel } from "../../lib/statusLabel"
 import { RecordFieldsCard } from "../customFields/RecordFieldsCard"
+import { OrderCreateDialog } from "../orders/OrderCreateDialog"
 import { PageColumns } from "../shell/PageColumns"
 import { PageContainer } from "../shell/PageContainer"
 import { usePageTitle } from "../shell/usePageTitle"
 import { CustomerAnonymizeAction } from "./CustomerAnonymizeAction"
 import { CustomerBounceAction } from "./CustomerBounceAction"
+import { CustomerContact } from "./CustomerContact"
 import { CustomerCredit } from "./CustomerCredit"
 import { CustomerErasure } from "./CustomerErasure"
 import { CustomerExportAction } from "./CustomerExportAction"
@@ -55,8 +57,13 @@ export function CustomerDetail({ id }: { id: string }) {
   const name = [customer.firstName, customer.lastName].filter(Boolean).join(" ") || customer.email
   const money = (minor: number) => formatMoney(minor, customer.currency)
   const facts: [string, string][] = [
-    ["Email", customer.email],
-    ["Phone", customer.phone ?? "-"],
+    // The contact card shows these in full.
+    ...(can("customers:read_pii") && customer.state !== "anonymized"
+      ? []
+      : ([
+          ["Email", customer.email],
+          ["Phone", customer.phone ?? "-"],
+        ] satisfies [string, string][])),
     ["Status", statusLabel(customer.state)],
     ["Created", formatDate(customer.createdAt)],
     ["Groups", customer.groups.length > 0 ? customer.groups.join(", ") : "-"],
@@ -100,9 +107,23 @@ export function CustomerDetail({ id }: { id: string }) {
         main={
           <>
             <Container>
-              <Heading level="h3" className="mb-2">
-                Last orders
-              </Heading>
+              <div className="mb-2 flex flex-wrap items-center gap-3">
+                <Heading level="h3">Last orders</Heading>
+                {customer.orderCount > customer.lastOrders.length ? (
+                  <Link
+                    to="/orders"
+                    search={{ customer: customer.id }}
+                    className="txt-compact-small hover:underline"
+                  >
+                    See all {customer.orderCount}
+                  </Link>
+                ) : null}
+                {can("orders:write") && customer.state === "active" && !merged ? (
+                  <div className="ml-auto">
+                    <OrderCreateDialog forCustomer={{ id: customer.id, email: customer.email }} />
+                  </div>
+                ) : null}
+              </div>
               {customer.lastOrders.length === 0 ? (
                 <Hint>No orders yet.</Hint>
               ) : (
@@ -151,6 +172,9 @@ export function CustomerDetail({ id }: { id: string }) {
         }
         aside={
           <>
+            {customer.state !== "anonymized" ? (
+              <CustomerContact id={customer.id} readOnly={!manageable || merged} />
+            ) : null}
             <Container className="flex flex-col gap-1">
               <Heading level="h3">Profile</Heading>
               <dl className="grid grid-cols-2 gap-x-6 gap-y-1">

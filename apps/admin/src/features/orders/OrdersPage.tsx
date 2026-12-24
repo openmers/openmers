@@ -18,7 +18,7 @@ import {
   useDataTable,
 } from "@openmers/ui"
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query"
-import { useSearch } from "@tanstack/react-router"
+import { Link, useSearch } from "@tanstack/react-router"
 import { useState } from "react"
 import { ListViews } from "../../components/ListViews"
 import { rpc } from "../../lib/api"
@@ -44,8 +44,6 @@ const ALL = "all"
 type OrderFilter = (typeof STATES)[number]
 const STATES = ["to_ship", "on_hold", "overdue", "placed", "completed", "cancelled"] as const
 
-const columns = orderColumns
-
 export function OrdersPage() {
   const rowLink = useRowLink<{ id: string }>((row) => ({
     to: "/orders/$orderId",
@@ -62,9 +60,8 @@ export function OrdersPage() {
   const [q, setQ] = useState("")
   const [tag, setTag] = useState("")
   const [bulkAction, setBulkAction] = useState<OrderBulkTagAction | null>(null)
-  const [state, setState] = useState<OrderFilter | undefined>(
-    useSearch({ from: "/_app/orders/" }).status,
-  )
+  const { status, customer } = useSearch({ from: "/_app/orders/" })
+  const [state, setState] = useState<OrderFilter | undefined>(status)
   const [range, setRange] = useState<DayRange>({})
   const { can } = usePermissions()
   const { data: me } = useQuery(meQuery())
@@ -74,6 +71,7 @@ export function OrdersPage() {
       input: {
         cursor: pages.cursor,
         limit: PAGE_SIZE,
+        customer,
         q: q.trim() || undefined,
         ...(state === "to_ship"
           ? { toShip: true }
@@ -95,7 +93,7 @@ export function OrdersPage() {
   })
   const instance = useDataTable({
     data: query.data?.items ?? [],
-    columns,
+    columns: orderColumns,
     getRowId: (row) => row.id,
     isLoading: query.isPending,
     pagination: pages.pagination(query.data?.nextCursor, () => setSelection({})),
@@ -125,7 +123,12 @@ export function OrdersPage() {
       <PendingTransfersCard />
       <DataTable instance={instance} className="rounded-lg bg-card shadow-elevation-card-rest">
         <DataTableToolbar className="flex-wrap gap-2">
-          <Heading level="h2">Orders</Heading>
+          <Heading level="h2">{customer ? "Orders of one customer" : "Orders"}</Heading>
+          {customer ? (
+            <Link to="/orders" className="txt-compact-small hover:underline" onClick={refilter}>
+              Show all orders
+            </Link>
+          ) : null}
           <Select
             size="small"
             value={state ?? ALL}

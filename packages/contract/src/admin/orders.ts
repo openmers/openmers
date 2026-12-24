@@ -36,7 +36,7 @@ export const adminOrdersList = adminProcedure("orders:read")
     agentTool({
       risk: "read",
       summary:
-        "List orders, newest first; filter by state and placed-at range (from/to epoch ms), by updatedSince (orders changed since an epoch ms), by toShip (open orders with lines still to be shipped and not on hold), by onHold, by overdue (paid later and past the due date), or search by order number or customer e-mail.",
+        "List orders, newest first; filter by customer id, by state and placed-at range (from/to epoch ms), by updatedSince (orders changed since an epoch ms), by toShip (open orders with lines still to be shipped and not on hold), by onHold, by overdue (paid later and past the due date), or search by order number or customer e-mail.",
     }),
   )
   .input(
@@ -44,6 +44,8 @@ export const adminOrdersList = adminProcedure("orders:read")
       .extend({
         state: z.enum(["placed", "completed", "cancelled"]).optional(),
         personalized: z.boolean().optional(),
+        /** Only the orders of this customer id. */
+        customer: id.optional(),
         /** Only open orders with something left to ship. */
         toShip: z.boolean().optional(),
         /** Only open orders whose shipping is on hold. */

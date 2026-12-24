@@ -2,6 +2,13 @@ import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
 import { pageSchema } from "../shared/pagination"
+import {
+  adminCustomersContact,
+  adminCustomersDeleteAddress,
+  adminCustomersSaveAddress,
+  adminCustomersSetMarketing,
+  adminCustomersUpdate,
+} from "./customerContact"
 import { adminCustomersCreate } from "./customerCreate"
 import { adminCustomersExportData } from "./customerExport"
 import { adminCustomersImportCsv } from "./customerImport"
@@ -185,6 +192,11 @@ export const adminCustomers = {
   list: adminCustomersList,
   get: adminCustomersGet,
   create: adminCustomersCreate,
+  contact: adminCustomersContact,
+  update: adminCustomersUpdate,
+  saveAddress: adminCustomersSaveAddress,
+  deleteAddress: adminCustomersDeleteAddress,
+  setMarketing: adminCustomersSetMarketing,
   importCsv: adminCustomersImportCsv,
   mergePreview: adminCustomersMergePreview,
   merge: adminCustomersMerge,
