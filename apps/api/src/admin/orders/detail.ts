@@ -5,6 +5,7 @@ import {
   listMethodMismatches,
   orderBuyer,
   orderDiscounts,
+  orderHold,
   orderMoney,
 } from "@openmers/core"
 import type { ApiContext } from "../../rpc/base"
@@ -32,5 +33,6 @@ export async function orderDetail(context: ApiContext, orderPublicId: string) {
     withEmail: context.ctx.actor.permissions.has("customers:read_pii"),
   })
   const discounts = await orderDiscounts(platform, orderPublicId)
-  return { order: { ...view, ...completion, ...money, buyer, discounts }, paymentWarnings }
+  const hold = await orderHold(platform, orderPublicId)
+  return { order: { ...view, ...completion, ...money, buyer, discounts, hold }, paymentWarnings }
 }

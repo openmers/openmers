@@ -30,6 +30,7 @@ import { orderAddressRoutes } from "./address"
 import { orderCreateRoutes } from "./create"
 import { assertAddedVariants } from "./createAccess"
 import { orderDetail } from "./detail"
+import { orderHoldRoutes } from "./hold"
 import { orderTagsRoutes } from "./tags"
 import { orderVariantSearchRoutes } from "./variantSearch"
 
@@ -73,6 +74,7 @@ export const ordersRoutes = new Hono<RpcEnv>()
     return c.json({ items: page.items.map(orderSummary), nextCursor: page.nextCursor }, 200)
   })
   .route("/", orderAddressRoutes)
+  .route("/", orderHoldRoutes)
   .post("/get", get.guard, get.input, async (c) =>
     c.json(await orderDetail(c.var.rpc, c.req.valid("json").id), 200),
   )

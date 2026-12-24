@@ -52,6 +52,49 @@ describe("admin product bulk endpoints", () => {
   })
 })
 
+describe("admin product updateMany", () => {
+  it("makes one change on every product, keeps other tags and reports a stale version", async () => {
+    const h = await harness()
+    const products = rpcTestClient(h.app, HOST, await setupAndLogin(h)).admin.products
+    h.setup()
+    const add = async (name: string, tags: string[]) => {
+      const res = await products.create.$post({
+        json: {
+          status: "draft",
+          tags,
+          translations: [{ lang: "en", name }],
+          variants: [{ sku: name, taxCategoryCode: "standard" }],
+        },
+      })
+      return ((await res.json()) as { publicId: string }).publicId
+    }
+    const [a, b] = [await add("One", ["old", "keep"]), await add("Two", [])]
+    const res = await products.updateMany.$post({
+      json: {
+        items: [
+          { publicId: a, version: 0 },
+          { publicId: b, version: 7 },
+          { publicId: b, version: 0 },
+        ],
+        patch: { status: "active", vendor: "Acme", addTags: ["new", "keep"], removeTags: ["old"] },
+      },
+    })
+    expect(((await res.json()) as { ok: boolean }[]).map((row) => row.ok)).toEqual([
+      true,
+      false,
+      true,
+    ])
+    const get = async (publicId: string) =>
+      (await products.get.$post({ json: { publicId } })).json()
+    expect(await get(a)).toMatchObject({ status: "active", vendor: "Acme", tags: ["keep", "new"] })
+    expect(await get(b)).toMatchObject({ status: "active", tags: ["new", "keep"] })
+    const empty = await products.updateMany.$post({
+      json: { items: [{ publicId: a, version: 1 }], patch: {} },
+    })
+    expect(empty.status).toBe(400)
+  })
+})
+
 describe("admin product createMany slug generation", () => {
   it("same-named entries in one call get distinct generated slugs", async () => {
     const h = await harness()

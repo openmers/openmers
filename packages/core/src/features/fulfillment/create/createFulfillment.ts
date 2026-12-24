@@ -79,7 +79,7 @@ export async function createFulfillment(
   }).where
   const [orderRows = [], lineRows = []] = await ctx.platform.batch([
     sqlStatement(sql`SELECT "orders"."id", "orders"."state", ${fulfillablePaymentSql} AS "payable",
-        "orders"."reservation_id", "orders"."stock_exception" FROM "orders" WHERE ${where ?? sql`1 = 1`}`),
+        "orders"."reservation_id", "orders"."stock_exception", "orders"."held_at" FROM "orders" WHERE ${where ?? sql`1 = 1`}`),
     // one row per stock row behind a line: a set has one per component
     sqlStatement(sql`SELECT l."id", l."public_id", ${lineStock.locationId} AS "location_id",
         l."quantity", ${lineStock.variantId} AS "variant_id", ${lineStock.units} AS "stock_units",
@@ -95,6 +95,7 @@ export async function createFulfillment(
   if (order.state === "cancelled" || !Number(order.payable)) {
     throw new FulfillmentError("NOT_FULFILLABLE", "order is not paid or is cancelled")
   }
+  if (order.held_at != null) throw new FulfillmentError("NOT_FULFILLABLE", "order is on hold")
   const byId = new Map<number, LineRow>()
   for (const row of lineRows as LineRow[]) byId.set(Number(row.id), { ...row, id: Number(row.id) })
   const requested = aggregate(input.lines, byId)
@@ -108,7 +109,7 @@ export async function createFulfillment(
   const exception = Number(order.stock_exception) === 1
   const locationId = input.locationId ?? allocation[0]?.locationId ?? null
   const orderGuard = sql`EXISTS (SELECT 1 FROM "orders" WHERE "id" = ${orderId}
-    AND "state" <> 'cancelled' AND "stock_exception" = ${exception ? 1 : 0} AND ${fulfillablePaymentSql})`
+    AND "state" <> 'cancelled' AND "held_at" IS NULL AND "stock_exception" = ${exception ? 1 : 0} AND ${fulfillablePaymentSql})`
   // The shipment row only exists when its stock commit holds and every line still fits, so a
   // shortage or a concurrent shipment of the same lines writes nothing; later writes hang on `won`.
   const holds = commitStockHolds(allocation, exception)

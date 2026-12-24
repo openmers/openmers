@@ -135,6 +135,7 @@ export const EXPECTED_TOOL_NAMES = [
   "draftOrders_complete",
   "draftOrders_create",
   "draftOrders_delete",
+  "draftOrders_fromOrder",
   "draftOrders_get",
   "draftOrders_list",
   "draftOrders_send",

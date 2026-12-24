@@ -33,7 +33,15 @@ import { CreateShipmentDialog } from "./CreateShipmentDialog"
 type Line = { id: string; name: string; shippableQuantity: number }
 
 /** Shipments of one order: list, create, and the state buttons; writes need `orders:write`. */
-export function FulfillmentPanel({ orderId, lines }: { orderId: string; lines: Line[] }) {
+export function FulfillmentPanel({
+  orderId,
+  lines,
+  onHold = false,
+}: {
+  orderId: string
+  lines: Line[]
+  onHold?: boolean
+}) {
   const queryClient = useQueryClient()
   const { can } = usePermissions()
   const canWrite = can("orders:write")
@@ -78,7 +86,7 @@ export function FulfillmentPanel({ orderId, lines }: { orderId: string; lines: L
     <Container className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
         <Heading level="h3">Shipments</Heading>
-        {canWrite && toShip.length > 0 ? (
+        {canWrite && !onHold && toShip.length > 0 ? (
           <Button type="button" size="small" onClick={() => setOpen(true)}>
             Create shipment
           </Button>

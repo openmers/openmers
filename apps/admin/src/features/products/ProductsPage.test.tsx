@@ -192,4 +192,29 @@ describe("ProductsPage", () => {
     ).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Delete" })).toBeDisabled()
   })
+
+  it("changes the selected products together", async () => {
+    const api = mockApi({
+      "admin.me": me(["products:read", "products:write"]),
+      "admin.products.list": list,
+      "admin.products.updateMany": () => [
+        { ok: true, index: 0, value: { ok: true, publicId: "prod_1", version: 2 } },
+      ],
+    })
+    const user = userEvent.setup()
+    renderApp("/products?embedded=1")
+    await screen.findByRole("cell", { name: "Product 1" })
+    await user.click(screen.getAllByRole("checkbox", { name: "Select row" })[0] as HTMLElement)
+    await user.click(screen.getByRole("button", { name: "Edit (1)" }))
+    await user.type(await screen.findByLabelText("Add tags"), "summer, sale")
+    await user.click(screen.getByRole("combobox", { name: "Status" }))
+    await user.click(await screen.findByRole("option", { name: "Draft" }))
+    await user.click(screen.getByRole("button", { name: "Save" }))
+    await waitFor(() =>
+      expect(api.callsTo("admin.products.updateMany")[0]?.input).toEqual({
+        items: [{ publicId: "prod_1", version: 1 }],
+        patch: { status: "draft", addTags: ["summer", "sale"] },
+      }),
+    )
+  })
 })

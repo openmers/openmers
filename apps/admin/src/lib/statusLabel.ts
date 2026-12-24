@@ -3,6 +3,7 @@
 const LABELS: Record<string, string> = {
   placed: "Placed",
   to_ship: "To ship",
+  on_hold: "On hold",
   completed: "Completed",
   cancelled: "Cancelled",
   awaiting: "Awaiting",

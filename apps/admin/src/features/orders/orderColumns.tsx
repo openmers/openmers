@@ -13,6 +13,7 @@ export type OrderRow = {
   stockException: boolean
   placedAt: number
   buyer?: string | null
+  onHold?: boolean
 }
 
 const column = createDataTableColumnHelper<OrderRow>()
@@ -48,7 +49,13 @@ export const orderColumns = [
   column.accessor("fulfillmentStatus", {
     header: "Shipping",
     cell: ({ row }) =>
-      row.original.state === "cancelled" ? "-" : statusLabel(row.original.fulfillmentStatus),
+      row.original.state === "cancelled"
+        ? "-"
+        : statusLabel(
+            row.original.onHold && row.original.state === "placed"
+              ? "on_hold"
+              : row.original.fulfillmentStatus,
+          ),
   }),
   column.accessor("totalGross", {
     header: "Total",

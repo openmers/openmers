@@ -6,6 +6,7 @@ import {
   adminProductsCreateMany,
   adminProductsDeleteMany,
   adminProductsImportCsv,
+  adminProductsUpdateMany,
   adminProductsUpsertMany,
   PRODUCT_IMPORT_MAX_CSV_CHARS,
   productImportResultSchema,
@@ -207,6 +208,7 @@ export const adminProducts = {
   duplicate: adminProductsDuplicate,
   delete: adminProductsDelete,
   deleteMany: adminProductsDeleteMany,
+  updateMany: adminProductsUpdateMany,
   variants: {
     create: adminVariantsCreate,
     update: adminVariantsUpdate,

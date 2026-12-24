@@ -15,6 +15,7 @@ import type { ApiContext } from "../../rpc/base"
 import type { RpcEnv } from "../../rpc/context"
 import { assertOrderInScope, orderCustomer } from "../orders/createAccess"
 import { manualMethods, placeCart } from "../orders/placeCart"
+import { copyOrder } from "./copyOrder"
 import { draftInput } from "./draftInput"
 import { draftLink, draftView, pricedDraft } from "./readDraft"
 
@@ -22,6 +23,7 @@ const drafts = contract.admin.draftOrders
 const list = fromContract(drafts.list)
 const get = fromContract(drafts.get)
 const create = fromContract(drafts.create)
+const fromOrder = fromContract(drafts.fromOrder)
 const update = fromContract(drafts.update)
 const remove = fromContract(drafts.delete)
 const send = fromContract(drafts.send)
@@ -100,6 +102,15 @@ export const draftOrdersRoutes = new Hono<RpcEnv>()
     const { id } = await createDraftOrder(
       context.ctx,
       await draftInput(context, c.req.valid("json")),
+    )
+    await agreePrices(context, id)
+    return c.json({ ...OK, id }, 200)
+  })
+  .post("/fromOrder", fromOrder.guard, fromOrder.input, async (c) => {
+    const context = c.var.rpc
+    const { id } = await createDraftOrder(
+      context.ctx,
+      await copyOrder(context, c.req.valid("json").order),
     )
     await agreePrices(context, id)
     return c.json({ ...OK, id }, 200)

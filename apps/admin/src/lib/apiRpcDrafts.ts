@@ -9,6 +9,7 @@ export const draftOrdersRpc = {
     list: procedure(["admin", "draftOrders", "list"], drafts.list),
     get: procedure(["admin", "draftOrders", "get"], drafts.get),
     create: procedure(["admin", "draftOrders", "create"], drafts.create),
+    fromOrder: procedure(["admin", "draftOrders", "fromOrder"], drafts.fromOrder),
     update: procedure(["admin", "draftOrders", "update"], drafts.update),
     delete: procedure(["admin", "draftOrders", "delete"], drafts.delete),
     send: procedure(["admin", "draftOrders", "send"], drafts.send),

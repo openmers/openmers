@@ -26,6 +26,7 @@ import { useCursorPages } from "../../lib/useCursorPages"
 import { useListColumns } from "../../lib/useListColumns"
 import { useRowLink } from "../../lib/useRowLink"
 import { ProductBulkDelete } from "./ProductBulkDelete"
+import { ProductBulkEdit } from "./ProductBulkEdit"
 import { ProductExportButton } from "./ProductExportButton"
 import { ProductImportButton } from "./ProductImportButton"
 import { ProductLabelFilters, type ProductLabels } from "./ProductLabelFilters"
@@ -53,6 +54,8 @@ export function ProductsPage() {
   const [selection, setSelection] = useState<DataTableRowSelectionState>({})
   const [bulkError, setBulkError] = useState<string | null>(null)
   const canDelete = can("products:delete")
+  const canWrite = can("products:write")
+  const canSelect = canDelete || canWrite
   const query = useQuery({
     ...rpc.admin.products.list.queryOptions({
       input: {
@@ -71,7 +74,7 @@ export function ProductsPage() {
     .map(({ publicId, version }) => ({ publicId, version }))
   const instance = useDataTable({
     data: rows,
-    columns: canDelete ? selectableColumns : productColumns,
+    columns: canSelect ? selectableColumns : productColumns,
     getRowId: (row) => row.publicId,
     isLoading: query.isPending,
     pagination: pages.pagination(query.data?.nextCursor),
@@ -83,7 +86,7 @@ export function ProductsPage() {
         pages.reset()
       },
     },
-    rowSelection: canDelete
+    rowSelection: canSelect
       ? { state: selection, onRowSelectionChange: setSelection, enableRowSelection: true }
       : undefined,
     columnVisibility: listColumns.columnVisibility,
@@ -137,6 +140,13 @@ export function ProductsPage() {
           }}
         />
         <ProductExportButton />
+        {canWrite ? (
+          <ProductBulkEdit
+            items={selected}
+            onDone={() => setSelection({})}
+            onError={setBulkError}
+          />
+        ) : null}
         {canDelete ? (
           <ProductBulkDelete
             items={selected}
@@ -144,7 +154,7 @@ export function ProductsPage() {
             onError={setBulkError}
           />
         ) : null}
-        {can("products:write") ? (
+        {canWrite ? (
           <>
             <ProductImportButton />
             <Button

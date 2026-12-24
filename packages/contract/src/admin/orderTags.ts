@@ -14,6 +14,8 @@ export const adminOrderSummarySchema = orderSummarySchema.extend({
   tags: z.array(z.string()),
   /** Name on the parcel, else on the customer record. */
   buyer: z.string().nullable().optional(),
+  /** No shipment can be made for now. */
+  onHold: z.boolean().optional(),
 })
 export const adminOrderViewSchema = orderViewSchema.extend({
   lines: z.array(
@@ -27,6 +29,8 @@ export const adminOrderViewSchema = orderViewSchema.extend({
     }),
   ),
   tags: z.array(z.string()),
+  /** Set while no shipment can be made. */
+  hold: z.object({ reason: z.string(), at: z.number().int() }).nullable(),
   /** Company the order belongs to; `null` for personal and ambiguous-membership orders. */
   company: z.object({ id: z.string(), name: z.string() }).nullable(),
   /** Snapshotted company payment terms in days; `null` when not set or no company. */

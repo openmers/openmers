@@ -687,6 +687,13 @@
       "when": 1798071405540,
       "tag": "0097_price-list-follow",
       "breakpoints": true
+    },
+    {
+      "idx": 98,
+      "version": "6",
+      "when": 1798074486856,
+      "tag": "0098_order-hold",
+      "breakpoints": true
     }
   ]
 }

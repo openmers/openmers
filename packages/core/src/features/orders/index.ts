@@ -34,6 +34,8 @@ export {
 } from "./edit/buildAmendment"
 export { type LoadAmendmentInput, loadAmendmentInput } from "./edit/loadAmendmentInput"
 export { setShippingAddress } from "./edit/setShippingAddress"
+export { type OrderHistoryEntry, orderHistory } from "./history/orderHistory"
+export { type OrderHold, orderHold, setOrderHold } from "./hold/orderHold"
 export { type OrderInfoLine, orderInfoOf, setOrderInfo } from "./info/orderInfo"
 export {
   type AddOrderNoteInput,
@@ -79,6 +81,7 @@ export {
 } from "./queries/listOrders"
 export { type OrderBuyer, orderBuyer } from "./queries/orderBuyer"
 export { type OrderDiscount, orderDiscounts } from "./queries/orderDiscounts"
+export { type OrderForCopy, orderForCopy } from "./queries/orderForCopy"
 export {
   type OrderVariantSearchItem,
   type SearchOrderVariantsInput,
@@ -117,6 +120,7 @@ export {
 } from "./transitions/completionGuard"
 export {
   type OrderAdminCtx,
+  orderAudit,
   readOrderState,
   transitionOrder,
 } from "./transitions/transitionOrder"

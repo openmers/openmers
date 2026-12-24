@@ -3,7 +3,13 @@ import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
 import { bulkInput, bulkResults } from "../shared/bulk"
 import { errorCodeSchema } from "../shared/errors"
-import { productCreateInputSchema, productRefSchema, writeResultSchema } from "./productSchemas"
+import {
+  labelOrNull,
+  productCreateInputSchema,
+  productRefSchema,
+  productStatusSchema,
+  writeResultSchema,
+} from "./productSchemas"
 
 // Bulk catalog writes (07-istemciler/05-agentic-builder §4): one request, one result per entry, so the
 // agent does not make 500 single calls. Each entry runs the same single-product core function.
@@ -28,6 +34,32 @@ export const adminProductsDeleteMany = adminProcedure("products:delete")
     }),
   )
   .input(bulkInput(productRefSchema))
+  .output(bulkResults(writeResultSchema))
+
+/** `admin.products.updateMany`: the same change on up to 100 products, one result per product. */
+export const adminProductsUpdateMany = adminProcedure("products:write")
+  .meta(
+    agentTool({
+      risk: "write",
+      summary:
+        "Make the same change on up to 100 products: status, brand, product type, tags to add or remove; per-entry results. Changes to active products are live at once.",
+    }),
+  )
+  .input(
+    bulkInput(productRefSchema).extend({
+      patch: z
+        .object({
+          status: productStatusSchema.optional(),
+          vendor: labelOrNull,
+          productType: labelOrNull,
+          addTags: z.array(z.string().trim().min(1).max(100)).max(20).optional(),
+          removeTags: z.array(z.string().trim().min(1).max(100)).max(20).optional(),
+        })
+        .refine((patch) => Object.values(patch).some((value) => value !== undefined), {
+          message: "give at least one change",
+        }),
+    }),
+  )
   .output(bulkResults(writeResultSchema))
 
 /** One upsert entry's value: what happened and which product it hit. */

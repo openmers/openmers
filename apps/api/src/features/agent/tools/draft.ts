@@ -45,7 +45,9 @@ export function publishes(name: string, input: unknown, now = Date.now()): boole
   if (name === "products_upsertMany") {
     return itemsOf(args).some((item) => item.status === "active")
   }
-  if (name === "products_update") return patchOf(args).status === "active"
+  if (name === "products_update" || name === "products_updateMany") {
+    return patchOf(args).status === "active"
+  }
   if (name === "products_importCsv") return csvPublishes(args)
   if (name === "promotions_create" || name === "payment_methods_create") {
     return args.enabled === true

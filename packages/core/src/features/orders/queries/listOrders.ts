@@ -19,6 +19,8 @@ export type OrderSummary = {
   placedAt: number
   /** Name on the parcel or on the customer record; admin lists only (`withBuyer`). */
   buyer?: string | null
+  /** Shipping is stopped for now; admin lists only (`withBuyer`). */
+  onHold?: boolean
 }
 
 export type ListOrdersInput = {
@@ -29,6 +31,8 @@ export type ListOrdersInput = {
   personalized?: boolean
   /** Only open orders with something left to ship. */
   toShip?: boolean
+  /** Only orders whose shipping is stopped for now. */
+  onHold?: boolean
   /** Order number prefix; also a customer e-mail substring when `searchEmail` is set. */
   q?: string
   /** Admin holds `customers:read_pii`; without it `q` never touches customer e-mails. */
@@ -104,9 +108,10 @@ export function listOrdersQuery(input: ListOrdersInput): AtomicStatement {
   if (input.toShip) {
     where.push(
       sql`"state" = 'placed' AND "payment_status" <> 'refunded'
-        AND "fulfillment_status" IN ('unfulfilled', 'partially_fulfilled')`,
+        AND "fulfillment_status" IN ('unfulfilled', 'partially_fulfilled') AND "held_at" IS NULL`,
     )
   }
+  if (input.onHold) where.push(sql`"state" = 'placed' AND "held_at" IS NOT NULL`)
   if (input.from !== undefined) where.push(sql`"placed_at" >= ${input.from}`)
   if (input.to !== undefined) where.push(sql`"placed_at" < ${input.to}`)
   if (input.updatedSince !== undefined) where.push(sql`"updated_at" >= ${input.updatedSince}`)
@@ -135,7 +140,7 @@ export function listOrdersQuery(input: ListOrdersInput): AtomicStatement {
   const scoped = withScope(input.scope ?? allowAllScope(), { table: orders, where: filters })
   return sqlStatement(sql`SELECT "id", "public_id", "number", "state", "payment_status",
       "fulfillment_status", "currency", "total_gross", "has_personalization", "stock_exception",
-      "placed_at"${input.withBuyer ? buyerSql : sql``}
+      "placed_at", "held_at"${input.withBuyer ? buyerSql : sql``}
     FROM "orders" WHERE ${scoped.where ?? sql`1 = 1`}
     ORDER BY "placed_at" DESC, "id" DESC LIMIT ${limit + 1}`)
 }
@@ -177,7 +182,9 @@ export async function listOrders(
       hasPersonalization: Number(r.has_personalization) === 1,
       stockException: Number(r.stock_exception) === 1,
       placedAt: Number(r.placed_at),
-      ...(input.withBuyer ? { buyer: r.buyer == null ? null : String(r.buyer) } : {}),
+      ...(input.withBuyer
+        ? { buyer: r.buyer == null ? null : String(r.buyer), onHold: r.held_at != null }
+        : {}),
       tags: tagsByOrder.get(Number(r.id)) ?? [],
     })),
     nextCursor:

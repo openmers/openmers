@@ -21,6 +21,7 @@ export const productsRpc = {
     duplicate: procedure(["admin", "products", "duplicate"], products.duplicate),
     delete: procedure(["admin", "products", "delete"], products.delete),
     deleteMany: procedure(["admin", "products", "deleteMany"], products.deleteMany),
+    updateMany: procedure(["admin", "products", "updateMany"], products.updateMany),
     variants: {
       create: procedure(["admin", "products", "variants", "create"], products.variants.create),
       update: procedure(["admin", "products", "variants", "update"], products.variants.update),

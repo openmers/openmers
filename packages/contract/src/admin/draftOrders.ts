@@ -125,6 +125,16 @@ export const adminDraftOrders = {
     )
     .input(input)
     .output(ok.extend({ id: z.string() })),
+  fromOrder: adminProcedure("orders:write")
+    .meta(
+      agentTool({
+        risk: "write",
+        summary:
+          "Start a draft order with the items, customer, addresses and delivery of an existing order, at today's prices. Personalization is not taken over.",
+      }),
+    )
+    .input(z.object({ order: id }))
+    .output(ok.extend({ id: z.string() })),
   update: adminProcedure("orders:write")
     .meta(agentTool({ risk: "write", summary: "Replace everything a draft order holds." }))
     .input(input.extend(ref.shape))

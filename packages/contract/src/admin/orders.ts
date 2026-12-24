@@ -7,6 +7,12 @@ import { adminOrdersSetShippingAddress } from "./orderAddress"
 import { adminOrdersAmend, adminOrdersAmendPreview } from "./orderAmendment"
 import { adminOrdersCreate, adminOrdersCreateOptions } from "./orderCreate"
 import { adminOrdersEntitlementsList } from "./orderEntitlements"
+import {
+  adminOrdersCustomerLink,
+  adminOrdersHistory,
+  adminOrdersHold,
+  adminOrdersRelease,
+} from "./orderHold"
 import { methodMismatchSchema, orderStepSchema } from "./orderSchemas"
 import { adminOrderSummarySchema, adminOrdersTags, adminOrderViewSchema } from "./orderTags"
 import { adminOrdersSearchVariants } from "./orderVariantSearch"
@@ -15,6 +21,7 @@ export * from "./orderAddress"
 export * from "./orderAmendment"
 export * from "./orderCreate"
 export * from "./orderEntitlements"
+export * from "./orderHold"
 export * from "./orderSchemas"
 export * from "./orderVariantSearch"
 
@@ -28,7 +35,7 @@ export const adminOrdersList = adminProcedure("orders:read")
     agentTool({
       risk: "read",
       summary:
-        "List orders, newest first; filter by state and placed-at range (from/to epoch ms), by updatedSince (orders changed since an epoch ms), by toShip (open orders with lines still to be shipped), or search by order number or customer e-mail.",
+        "List orders, newest first; filter by state and placed-at range (from/to epoch ms), by updatedSince (orders changed since an epoch ms), by toShip (open orders with lines still to be shipped and not on hold), by onHold, or search by order number or customer e-mail.",
     }),
   )
   .input(
@@ -38,6 +45,8 @@ export const adminOrdersList = adminProcedure("orders:read")
         personalized: z.boolean().optional(),
         /** Only open orders with something left to ship. */
         toShip: z.boolean().optional(),
+        /** Only open orders whose shipping is on hold. */
+        onHold: z.boolean().optional(),
         /** Order number prefix, or customer e-mail substring when the admin may read PII. */
         q: z.string().trim().max(100).optional(),
         /** Placed-at range in epoch ms: `from` inclusive, `to` exclusive. */
@@ -166,6 +175,10 @@ export const adminOrders = {
   createOptions: adminOrdersCreateOptions,
   transition: adminOrdersTransition,
   cancel: adminOrdersCancel,
+  hold: adminOrdersHold,
+  release: adminOrdersRelease,
+  customerLink: adminOrdersCustomerLink,
+  history: adminOrdersHistory,
   steps: adminOrdersSteps,
   amendPreview: adminOrdersAmendPreview,
   amend: adminOrdersAmend,

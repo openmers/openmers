@@ -31,6 +31,9 @@ import { MethodMismatchAlert } from "./MethodMismatches"
 import { NotesSection } from "./NotesSection"
 import { OrderActions } from "./OrderActions"
 import { OrderBuyerCard } from "./OrderBuyerCard"
+import { OrderHistory } from "./OrderHistory"
+import { HoldNotice } from "./OrderHold"
+import { OrderMoreActions } from "./OrderMoreActions"
 import { OrderSteps } from "./OrderSteps"
 import { OrderTags } from "./OrderTags"
 import { PaymentsPanel } from "./PaymentsPanel"
@@ -87,7 +90,11 @@ export function OrderDetail({ id }: { id: string }) {
           </Text>
         ) : null}
         <OrderActions order={order} />
+        <OrderMoreActions order={order} />
       </Container>
+      {order.hold && order.state === "placed" ? (
+        <HoldNotice orderId={order.id} reason={order.hold.reason} />
+      ) : null}
       {order.stockException ? (
         <Alert variant="warning">
           Stock was not reserved for this order. Checkout could not hold inventory, so nothing is
@@ -185,8 +192,9 @@ export function OrderDetail({ id }: { id: string }) {
             <PaymentsPanel order={order} />
             <DocumentsSection orderId={order.id} />
             <DownloadsSection orderId={order.id} />
-            <FulfillmentPanel orderId={order.id} lines={order.lines} />
+            <FulfillmentPanel orderId={order.id} lines={order.lines} onHold={Boolean(order.hold)} />
             <ReturnsPanel orderId={order.id} lines={order.lines} currency={order.currency} />
+            <OrderHistory orderId={order.id} currency={order.currency} />
             <OrderSteps orderId={order.id} />
           </>
         }

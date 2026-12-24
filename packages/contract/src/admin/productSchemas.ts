@@ -91,7 +91,7 @@ export const variantInputSchema = z.object({
   facetValues: facetValuesSchema,
 })
 
-const labelOrNull = z.string().trim().min(1).max(200).nullish()
+export const labelOrNull = z.string().trim().min(1).max(200).nullish()
 
 const productPatchSchema = z.object({
   status: productStatusSchema.optional(),

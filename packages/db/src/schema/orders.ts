@@ -97,6 +97,9 @@ export const orders = sqliteTable(
       .notNull()
       .default(false),
     customFields: text("custom_fields", { mode: "json" }).$type<Json>(),
+    // nothing more is shipped while set
+    heldAt: integer("held_at"),
+    holdReason: text("hold_reason"),
     placedAt: integer("placed_at").notNull(),
     updatedAt: updatedAt(),
   },
