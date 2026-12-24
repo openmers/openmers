@@ -10,6 +10,7 @@ import {
 } from "./buildIndexRows"
 import { shownFields } from "../../fieldDefinitions/shownFields"
 import type { FieldEntity } from "../../fieldDefinitions/types"
+import { reducedFrom } from "../../pricing"
 import type { BucketThresholds } from "../../stock"
 import { DEFAULT_BUCKET_THRESHOLDS } from "../../stock"
 import { productGallery, resolveVariantImages } from "./resolveVariantImages"
@@ -87,7 +88,7 @@ export function buildProductView(
     images: productGallery(source.assets),
     ...(source.videos?.length ? { videos: source.videos } : {}),
     collections,
-    price: { min: range.min, max: range.max, currency: channel.currency },
+    price: { ...range, currency: channel.currency },
     variants: variants.map((v) => ({
       id: v.publicId,
       sku: v.sku,
@@ -100,7 +101,10 @@ export function buildProductView(
       prices: source.prices
         .filter((p) => p.channelId === channel.id && p.variantId === v.id)
         .sort((a, b) => a.minQty - b.minQty)
-        .map((p) => ({ minQty: p.minQty, amount: p.amount })),
+        .map((p) => {
+          const was = reducedFrom(p)
+          return { minQty: p.minQty, amount: p.amount, ...(was === null ? {} : { was }) }
+        }),
       stock: variantBucket(source, channel.id, v, thresholds),
       leadTimeDays: v.leadTimeDays,
       ...(v.unitMeasure ? { unitMeasure: v.unitMeasure } : {}),

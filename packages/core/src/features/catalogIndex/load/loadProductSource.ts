@@ -72,6 +72,7 @@ async function loadPrices(
             variantId: prices.variantId,
             minQty: prices.minQty,
             amount: prices.amount,
+            compareAtAmount: prices.compareAtAmount,
           })
           .from(channels)
           .innerJoin(

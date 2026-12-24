@@ -33,6 +33,8 @@ export type CatalogCard = {
   thumb: ImageView | null
   priceMin: number | null
   priceMax: number | null
+  /** Price before the discount of the lowest price; `null` when it is not reduced. */
+  priceWas: number | null
   currency: string
   stockBucket: StockBucket
   leadTimeDays: number | null
@@ -48,7 +50,7 @@ export const pageSize = (limit: number | undefined) =>
 
 /** Card columns of `catalog_index ci` plus the keyset values (`k`, `v`) of the row. */
 export const CARD_COLUMNS = sql.raw(`ci.product_public_id, ci.slug, ci.name, ci.sku, ci.thumb,
-  ci.price_min, ci.price_max, ci.currency, ci.stock_bucket, ci.lead_time_days, ci.variant_id AS v`)
+  ci.price_min, ci.price_max, ci.price_was, ci.currency, ci.stock_bucket, ci.lead_time_days, ci.variant_id AS v`)
 
 // a corrupt thumb drops the image, not the whole listing
 function thumbOf(storage: Pick<Storage, "url">, raw: unknown): ImageView | null {
@@ -65,6 +67,7 @@ export function toCard(storage: Pick<Storage, "url">, row: Record<string, unknow
     thumb: thumbOf(storage, row.thumb),
     priceMin: (row.price_min as number | null) ?? null,
     priceMax: (row.price_max as number | null) ?? null,
+    priceWas: (row.price_was as number | null) ?? null,
     currency: row.currency as string,
     stockBucket: row.stock_bucket as StockBucket,
     leadTimeDays: (row.lead_time_days as number | null) ?? null,

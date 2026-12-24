@@ -28,6 +28,8 @@ export const shopCatalogCard = z.object({
   thumb: shopImage.nullable(),
   priceMin: z.number().int().nullable(),
   priceMax: z.number().int().nullable(),
+  /** Price before the discount of `priceMin`; `null` when it is not reduced. */
+  priceWas: z.number().int().nullable(),
   currency: z.string(),
   stockBucket: z.enum(["out", "low", "in_stock"]),
   leadTimeDays: z.number().int().nullable(),

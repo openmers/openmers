@@ -44,6 +44,7 @@ export {
 } from "./queries/listPriceLists"
 export { convertAmount, type MinorDigits, RATE_SCALE } from "./rates/convertAmount"
 export { type CurrencyRateInput, getRate, setRate } from "./rates/rates"
+export { reducedFrom } from "./resolve/reducedFrom"
 export {
   type PriceCandidate,
   type ResolvePriceInput,

@@ -14,6 +14,7 @@ import AppView from "../components/AppView.astro"
 import BackInStockForm from "../components/BackInStockForm.astro"
 import CustomFields from "../components/CustomFields.astro"
 import PersonalizationFields from "../components/PersonalizationFields.astro"
+import Price from "../components/Price.astro"
 import ProductCard from "../components/ProductCard.astro"
 import ProductGallery from "../components/ProductGallery.astro"
 import ReviewsSection from "../components/ReviewsSection.astro"
@@ -88,7 +89,10 @@ const breadcrumbLd = jsonLdScript(
         <h1 class="text-3xl font-semibold">{product.title}</h1>
       </div>
       <div>
-        <p class="txt-compact-xlarge">{current?.priceText ?? product.priceText}</p>
+        <p class="txt-compact-xlarge"><Price
+            priceText={(current ?? product).priceText}
+            wasText={(current ?? product).wasText}
+          /></p>
         {current?.unitPriceText && (
           <p class="txt-compact-small text-muted-foreground">{current.unitPriceText}</p>
         )}

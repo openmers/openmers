@@ -1,6 +1,7 @@
 ---
 import type { CardModel } from "../../../lib/present"
 import { ratingLabel } from "../../../lib/ratings"
+import Price from "./Price.astro"
 
 type Props = { card: CardModel }
 const { card } = Astro.props
@@ -43,5 +44,5 @@ const rating = card.rating
       </span>
     )
   }
-  <span class="txt-compact-small text-muted-foreground">{card.priceText}</span>
+  <span class="txt-compact-small text-muted-foreground"><Price priceText={card.priceText} wasText={card.wasText} /></span>
 </a>

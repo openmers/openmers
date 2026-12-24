@@ -1,0 +1,15 @@
+---
+type Props = { priceText: string; wasText?: string }
+const { priceText, wasText } = Astro.props
+const { t } = Astro.locals
+---
+
+<span>{priceText}</span>
+{
+  wasText && (
+    <s class="ml-1 text-[0.9em] font-normal text-muted-foreground">
+      <span class="sr-only">{t("Price before discount:")} </span>
+      {wasText}
+    </s>
+  )
+}

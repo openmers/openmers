@@ -18,10 +18,10 @@ export const productRoute = new Hono<RpcEnv>().get("/product", shopQuery(shape),
   const product = await withReferences(ctx, stored, context.now)
   const publicId = product.product
   if (typeof publicId === "string") context.cacheParams.products.push(publicId)
-  const { lists, ownLists } = await catalogPriceLists({ ...context, ctx }, c.req.query("company"))
+  const { lists, overlay } = await catalogPriceLists({ ...context, ctx }, c.req.query("company"))
   const marketCurrency = ctx.currency !== ctx.channel.defaultCurrency ? ctx.currency : undefined
   const view =
-    marketCurrency !== undefined || ownLists
+    marketCurrency !== undefined || overlay
       ? await withProductPrices(ctx, product, lists, context.now, marketCurrency)
       : product
   return c.json(out({ product: view }), 200)

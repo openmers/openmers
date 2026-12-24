@@ -37,6 +37,8 @@ export const catalogIndex = sqliteTable(
     // group_first row: range over all channel variants; other rows: the variant's own tier range
     priceMin: integer("price_min"),
     priceMax: integer("price_max"),
+    // price before a discount of what `price_min` is about; null when it is not reduced
+    priceWas: integer("price_was"),
     currency: text("currency").notNull(),
     stockBucket: text("stock_bucket", { enum: stockBuckets }).notNull(),
     leadTimeDays: integer("lead_time_days"),

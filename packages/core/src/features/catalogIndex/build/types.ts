@@ -84,7 +84,13 @@ export type SourceChannel = {
 }
 
 /** A tier of the channel's default price list. */
-export type SourcePrice = { channelId: number; variantId: number; minQty: number; amount: number }
+export type SourcePrice = {
+  channelId: number
+  variantId: number
+  minQty: number
+  amount: number
+  compareAtAmount?: number | null
+}
 
 export type ProductSource = {
   id: number
@@ -133,6 +139,7 @@ export type IndexRow = {
   facetValueIds: number[]
   priceMin: number | null
   priceMax: number | null
+  priceWas: number | null
   currency: string
   stockBucket: StockBucket
   leadTimeDays: number | null

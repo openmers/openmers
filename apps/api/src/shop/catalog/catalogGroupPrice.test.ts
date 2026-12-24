@@ -102,3 +102,36 @@ it("gives a contract list to the signed-in members of its customer groups only",
   await deletePriceList(ctx, copy)
   expect(db.prepare("SELECT count(*) FROM price_list_targets").pluck().get()).toBe(1)
 })
+
+it("shows every shopper a running sale with the usual price beside it", async () => {
+  const h = await harness()
+  const ctx = {
+    platform: h.platform,
+    channel: h.channel,
+    actor: { type: "admin" as const, id: 1, permissions: new Set<string>() },
+    now: NOW,
+    requestId: "req_sale",
+    lang: "en",
+  }
+  const variantPublicId = h.sqlite.write
+    .prepare("SELECT public_id FROM product_variants LIMIT 1")
+    .pluck()
+    .get() as string
+  const list = async (type: "base" | "sale", amount: number) => {
+    const { publicId } = await createPriceList(ctx, {
+      name: type,
+      currency: "USD",
+      type,
+      includesTax: false,
+    })
+    await setPrices(ctx, { priceListPublicId: publicId, items: [{ variantPublicId, amount }] })
+  }
+  await list("base", 1000)
+  await list("sale", 750)
+  await reindexProduct(h.platform, h.product)
+  const { product } = await (await h.get("product?slug=desk-lamp")).json()
+  expect(product.price).toMatchObject({ min: 750, was: 1000 })
+  expect(product.variants[0].prices).toMatchObject([{ amount: 750, was: 1000 }])
+  const page = await (await h.get("list?limit=2")).json()
+  expect(page.items[0]).toMatchObject({ priceMin: 750, priceWas: 1000 })
+})

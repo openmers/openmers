@@ -60,6 +60,24 @@ function source(over: Partial<ProductSource> = {}): ProductSource {
 }
 
 describe("buildIndexRows", () => {
+  it("carries the price before a discount of the lowest price, not of a dearer one", () => {
+    const channel = { id: 1, langs: ["en"], defaultLang: "en", currency: "USD" }
+    const price = (variantId: number, amount: number, compareAtAmount: number | null) => ({
+      channelId: 1, variantId, minQty: 1, amount, compareAtAmount,
+    })
+    const was = (...prices: ProductSource["prices"]) =>
+      buildIndexRows(source({ prices }), channel).rows.map((row) => row.priceWas)
+    expect(was(price(10, 500, 800), price(11, 900, 1000))).toEqual([800, 1000])
+    expect(was(price(10, 500, null), price(11, 900, 1000))).toEqual([null, 1000])
+    // not above the price: no discount
+    expect(was(price(10, 500, 500), price(11, 900, 100))).toEqual([null, null])
+    const view = buildProductView(source({ prices: [price(10, 500, 800)] }), channel, "en")
+    expect(view?.data).toMatchObject({
+      price: { min: 500, was: 800 },
+      variants: [{ prices: [{ amount: 500, was: 800 }] }, { prices: [] }],
+    })
+  })
+
   it("one row per channel variant and language, borrowed texts included; group_first on the lowest id", () => {
     const { rows } = buildIndexRows(source(), { id: 1, langs: ["tr", "en", "de"], defaultLang: "tr", currency: "TRY" })
     expect(rows.map((r) => [r.lang, r.variantId, r.groupFirst])).toEqual([

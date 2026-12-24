@@ -1,3 +1,4 @@
+import { reducedFrom } from "../../pricing"
 import { type BucketThresholds, DEFAULT_BUCKET_THRESHOLDS, type StockBucket, stockBucket } from "../../stock"
 import { foldText } from "../text/fold"
 import { resolveVariantImages } from "./resolveVariantImages"
@@ -61,13 +62,14 @@ export function priceRange(
   source: ProductSource,
   channelId: number,
   variantIds: readonly number[],
-): { min: number | null; max: number | null } {
+): { min: number | null; max: number | null; was: number | null } {
   const ids = new Set(variantIds)
-  const amounts = source.prices
-    .filter((p) => p.channelId === channelId && ids.has(p.variantId))
-    .map((p) => p.amount)
-  if (amounts.length === 0) return { min: null, max: null }
-  return { min: Math.min(...amounts), max: Math.max(...amounts) }
+  const rows = source.prices.filter((p) => p.channelId === channelId && ids.has(p.variantId))
+  if (rows.length === 0) return { min: null, max: null, was: null }
+  const amounts = rows.map((p) => p.amount)
+  const min = Math.min(...amounts)
+  const lowest = rows.find((p) => p.amount === min && reducedFrom(p) !== null)
+  return { min, max: Math.max(...amounts), was: lowest ? reducedFrom(lowest) : null }
 }
 
 /** Public facet values of the product and the given variants attached to the channel (private facets excluded). */
@@ -158,6 +160,7 @@ export function buildIndexRows(
         facetValueIds: groupFirst ? productFacets : publicFacetValueIds(source, channel.id, [v]),
         priceMin: groupFirst ? range.min : own.min,
         priceMax: groupFirst ? range.max : own.max,
+        priceWas: groupFirst ? range.was : own.was,
         currency: channel.currency,
         stockBucket: variantBucket(source, channel.id, v, thresholds),
         leadTimeDays: v.leadTimeDays,

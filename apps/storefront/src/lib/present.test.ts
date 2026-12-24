@@ -9,6 +9,7 @@ const card = {
   thumb: null,
   priceMin: 1999,
   priceMax: 1999,
+  priceWas: null,
   currency: "USD",
   stockBucket: "in_stock" as const,
   leadTimeDays: null,
@@ -37,6 +38,8 @@ describe("toCard", () => {
     expect(model.href).toBe("/products/red%20shirt")
     expect(model.image).toBeNull()
     expect(model.priceText).toBe("$19.99")
+    expect(model.wasText).toBeUndefined()
+    expect(toCard({ ...card, priceWas: 2500 }, "en", "en").wasText).toBe("$25.00")
   })
 
   it("passes the ready image src and srcset through", () => {

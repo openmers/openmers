@@ -3,9 +3,12 @@ import { z } from "zod"
 import type { ShopClient } from "./api"
 import { type ShownField, shownFieldsSchema } from "./customFields"
 import { t } from "./i18n"
+import { formatPrice, NO_PRICE, priceText, wasText } from "./money"
 import { type PersonalizationModel, toPersonalization } from "./personalization"
 import type { CardRating } from "./ratings"
 import { buildPath } from "./routes"
+
+export { formatPrice, priceText } from "./money"
 
 type Card = Awaited<ReturnType<ShopClient["catalog"]["list"]>>["items"][number]
 
@@ -16,6 +19,8 @@ export type CardModel = {
   href: string
   name: string
   priceText: string
+  /** Price before the discount; only for a reduced price. */
+  wasText?: string
   image: ImageModel | null
   /** Approved rating aggregate for the card stars; null when there are none. */
   rating: CardRating | null
@@ -26,6 +31,8 @@ export type VariantModel = {
   sku: string
   label: string
   priceText: string
+  /** Price before the discount; only for a reduced price. */
+  wasText?: string
   /** Minor units; `null` without a price. */
   price?: number | null
   /** Price per litre, kilogram…; only for a variant with a unit measure. */
@@ -52,6 +59,7 @@ export type ProductModel = {
   id?: string | null
   title: string
   priceText: string
+  wasText?: string
   /** Brand or maker. */
   vendor?: string | null
   description: string | null
@@ -76,36 +84,6 @@ export type ProductModel = {
   fields?: ShownField[]
 }
 
-const FALLBACK_LOCALE = "en-US"
-const NO_PRICE = "Price on request"
-
-function moneyFormat(currency: string, lang: string): Intl.NumberFormat {
-  try {
-    return new Intl.NumberFormat(lang, { style: "currency", currency })
-  } catch {
-    return new Intl.NumberFormat(FALLBACK_LOCALE, { style: "currency", currency })
-  }
-}
-
-/** Amounts are integers in the currency's minor unit, rendered in the page language. */
-export function formatPrice(minor: number, currency: string, lang: string): string {
-  const format = moneyFormat(currency, lang)
-  const digits = format.resolvedOptions().maximumFractionDigits ?? 2
-  return format.format(minor / 10 ** digits)
-}
-
-/** "€10.00", "From €10.00" for a range, a fixed text when there is no price. */
-export function priceText(
-  min: number | null,
-  max: number | null,
-  currency: string,
-  lang: string,
-): string {
-  if (min === null) return t(NO_PRICE)
-  const text = formatPrice(min, currency, lang)
-  return max !== null && max > min ? t("From {price}", { price: text }) : text
-}
-
 function image(img: Card["thumb"], alt: string): ImageModel | null {
   return img ? { src: img.url, srcset: img.srcset, alt } : null
 }
@@ -120,6 +98,7 @@ export function toCard(
     href: buildPath({ lang, section: "products", slug: card.slug }, defaultLang),
     name: card.name,
     priceText: priceText(card.priceMin, card.priceMax, card.currency, lang),
+    ...wasText(card.priceWas, card.currency, lang),
     image: image(card.thumb, card.name),
     rating,
   }
@@ -160,6 +139,7 @@ const productViewSchema = z.object({
   price: z.object({
     min: z.number().nullable(),
     max: z.number().nullable(),
+    was: z.number().nullish().catch(null),
     currency: z.string(),
   }),
   variants: z
@@ -169,7 +149,13 @@ const productViewSchema = z.object({
         sku: z.string(),
         options: z.record(z.string(), z.string()).catch({}),
         prices: z
-          .array(z.object({ amount: z.number(), currency: z.string().optional() }))
+          .array(
+            z.object({
+              amount: z.number(),
+              was: z.number().optional().catch(undefined),
+              currency: z.string().optional(),
+            }),
+          )
           .catch([]),
         stock: z.string(),
         images: z.array(imageSchema).catch([]),
@@ -206,6 +192,7 @@ export function toProduct(data: Record<string, unknown>, lang = "en"): ProductMo
     id: view.product ?? null,
     title: view.name,
     priceText: priceText(view.price.min, view.price.max, currency, lang),
+    ...wasText(view.price.was, currency, lang),
     vendor: view.vendor,
     description: view.description,
     seo: view.seo,
@@ -230,6 +217,7 @@ export function toProduct(data: Record<string, unknown>, lang = "en"): ProductMo
             .map(([option, value]) => valueName(option, value))
             .join(" / ") || (view.variants.length > 1 ? v.sku : view.name),
         priceText: amount === null ? t(NO_PRICE) : formatPrice(amount, variantCurrency, lang),
+        ...wasText(v.prices[0]?.was, variantCurrency, lang),
         price: amount,
         ...(amount !== null && v.unitMeasure
           ? { unitPriceText: unitPriceText(amount, v.unitMeasure, variantCurrency, lang) }

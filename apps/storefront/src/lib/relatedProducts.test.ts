@@ -10,6 +10,7 @@ const item = (id: string, slug = id) => ({
   thumb: null,
   priceMin: 1000,
   priceMax: 1000,
+  priceWas: null,
   currency: "USD",
   stockBucket: "in_stock" as const,
   leadTimeDays: null,

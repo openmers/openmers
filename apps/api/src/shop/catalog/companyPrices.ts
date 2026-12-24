@@ -3,6 +3,7 @@ import {
   getPrices,
   type PriceCandidate,
   type PricingCtx,
+  reducedFrom,
   resolveCompanyPriceListId,
   resolveOrderCompany,
   resolvePrice,
@@ -18,7 +19,8 @@ type ReadCtx = Pick<PricingCtx, "platform" | "channel">
 type Row = PriceCandidate & { variant: string }
 
 /**
- * Price lists the session may read and whether any of them is the customer's own (company or group). Guests get the channel's
+ * Price lists the session may read, and whether prices can differ from the read model's (the customer's
+ * own company or group list, or a sale). Guests get the channel's
  * non-contract lists so a market currency can still be priced without a login. `company` is the
  * chosen company public id (same resolution as the cart/checkout), needed when a customer belongs
  * to several companies.
@@ -26,7 +28,7 @@ type Row = PriceCandidate & { variant: string }
 export async function catalogPriceLists(
   ctx: Ctx,
   company?: string,
-): Promise<{ lists: string[]; ownLists: boolean }> {
+): Promise<{ lists: string[]; overlay: boolean }> {
   const customer = ctx.customer
   // Without a chosen company the single-company fallback applies (a multi-company customer would
   // make `resolveOrderCompany` demand one, which a plain catalog read must not).
@@ -38,13 +40,15 @@ export async function catalogPriceLists(
     ? await resolveCompanyPriceListId(ctx.ctx.platform, { customerId: customer.id, companyId })
     : null
   const lists = await ctx.commerce.priceLists(ctx.now)
+  const channelId = ctx.ctx.channel.id
   const own = selectPriceLists({
     companyPriceListId,
     groupPriceListIds: customer?.priceListIds ?? [],
   })
   return {
-    lists: sessionPriceLists(lists, ctx.ctx.channel.id, own),
-    ownLists: own.length > 0,
+    lists: sessionPriceLists(lists, channelId, own),
+    // the read model holds the default list only, so a running sale is laid over it as well
+    overlay: own.length > 0 || lists.some((l) => l.channelId === channelId && l.type === "sale"),
   }
 }
 
@@ -58,15 +62,29 @@ function groupByVariant(rows: readonly Row[]): Map<string, PriceCandidate[]> {
   return out
 }
 
-/** Unit price (quantity 1) from `resolvePrice`; `null` when no list fits. */
+type Shown = { amount: number; was: number | null }
+
+/** Unit price (quantity 1) from `resolvePrice` and what it was reduced from; `null` when no list fits. */
 function unitPrice(
   candidates: readonly PriceCandidate[],
   priceLists: readonly string[],
   currency: string,
   now: number,
-): number | null {
-  const resolved = resolvePrice({ candidates, priceLists, quantity: 1, currency, now })
-  return resolved.ok ? resolved.price.amount : null
+): Shown | null {
+  const input = { priceLists, quantity: 1, currency, now }
+  const resolved = resolvePrice({ ...input, candidates })
+  if (!resolved.ok) return null
+  const { price } = resolved
+  let was = reducedFrom(price)
+  if (was === null && price.type === "sale") {
+    // a sale list without its own "before" is a discount from the usual price
+    const usual = resolvePrice({
+      ...input,
+      candidates: candidates.filter((c) => c.type === "base"),
+    })
+    if (usual.ok) was = reducedFrom({ amount: price.amount, compareAtAmount: usual.price.amount })
+  }
+  return { amount: price.amount, was }
 }
 
 /** Requested currency price, falling back to the channel currency price; never converts. */
@@ -76,13 +94,23 @@ function displayPrice(
   requested: string | undefined,
   channelCurrency: string,
   now: number,
-): { amount: number; currency: string } | null {
+): (Shown & { currency: string }) | null {
   if (requested && requested !== channelCurrency) {
-    const amount = unitPrice(candidates, priceLists, requested, now)
-    if (amount !== null) return { amount, currency: requested }
+    const price = unitPrice(candidates, priceLists, requested, now)
+    if (price) return { ...price, currency: requested }
   }
   const fallback = unitPrice(candidates, priceLists, channelCurrency, now)
-  return fallback === null ? null : { amount: fallback, currency: channelCurrency }
+  return fallback && { ...fallback, currency: channelCurrency }
+}
+
+/** Range of the prices in one currency; `was` belongs to the lowest. */
+function rangeOf(priced: (Shown & { currency: string })[], currency: string) {
+  const shown = priced.filter((p) => p.currency === currency)
+  if (shown.length === 0) return { min: null, max: null, was: null }
+  const amounts = shown.map((p) => p.amount)
+  const min = Math.min(...amounts)
+  const was = shown.find((p) => p.amount === min && p.was !== null)?.was ?? null
+  return { min, max: Math.max(...amounts), was }
 }
 
 type VariantView = { id?: unknown; prices?: unknown }
@@ -103,25 +131,21 @@ export async function withProductPrices(
   const rows = await getPrices(ctx, { variantPublicIds: ids, priceListPublicIds: priceLists })
   const byVariant = groupByVariant(rows)
   const channelCurrency = price.currency
-  const priced: { amount: number; currency: string }[] = []
+  const priced: (Shown & { currency: string })[] = []
   const nextVariants = variants.map((v) => {
     if (typeof v.id !== "string") return v
     const hit = displayPrice(byVariant.get(v.id) ?? [], priceLists, requested, channelCurrency, now)
     if (!hit) return { ...v, prices: [] }
     priced.push(hit)
-    return { ...v, prices: [{ minQty: 1, amount: hit.amount, currency: hit.currency }] }
+    const { was, ...shown } = hit
+    return { ...v, prices: [{ minQty: 1, ...shown, ...(was === null ? {} : { was }) }] }
   })
   const preferred =
     requested && priced.some((p) => p.currency === requested) ? requested : channelCurrency
-  const amounts = priced.filter((p) => p.currency === preferred).map((p) => p.amount)
+  const range = rangeOf(priced, preferred)
   return {
     ...product,
-    price: {
-      ...price,
-      currency: amounts.length > 0 ? preferred : price.currency,
-      min: amounts.length > 0 ? Math.min(...amounts) : null,
-      max: amounts.length > 0 ? Math.max(...amounts) : null,
-    },
+    price: { ...price, ...range, currency: range.min === null ? price.currency : preferred },
     variants: nextVariants,
   }
 }
@@ -176,12 +200,13 @@ export async function withCardPrices(
       })
       const preferred =
         requested && priced.some((p) => p.currency === requested) ? requested : card.currency
-      const amounts = priced.filter((p) => p.currency === preferred).map((p) => p.amount)
+      const { min, max, was } = rangeOf(priced, preferred)
       return {
         ...card,
-        currency: amounts.length > 0 ? preferred : card.currency,
-        priceMin: amounts.length > 0 ? Math.min(...amounts) : null,
-        priceMax: amounts.length > 0 ? Math.max(...amounts) : null,
+        currency: min === null ? card.currency : preferred,
+        priceMin: min,
+        priceMax: max,
+        priceWas: was,
       }
     }),
   }
