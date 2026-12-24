@@ -63,9 +63,11 @@ function noteView(note: OrderNoteView, adminId: number | undefined, now: number)
 export const ordersRoutes = new Hono<RpcEnv>()
   .post("/list", list.guard, list.input, async (c) => {
     const context = c.var.rpc
+    const { overdue, ...filters } = c.req.valid("json")
     const page = await listOrders(context.platform, {
       channelId: context.ctx.channel.id,
-      ...c.req.valid("json"),
+      ...filters,
+      ...(overdue ? { dueBefore: context.now } : {}),
       withBuyer: true,
       searchEmail: context.ctx.actor.permissions.has("customers:read_pii"),
       customerScoped: customerCondition(await customerScope(context)),

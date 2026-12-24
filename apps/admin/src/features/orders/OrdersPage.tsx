@@ -42,7 +42,7 @@ const MAX_BATCH = 50
 const MAX_TAG_BATCH = 100
 const ALL = "all"
 type OrderFilter = (typeof STATES)[number]
-const STATES = ["to_ship", "on_hold", "placed", "completed", "cancelled"] as const
+const STATES = ["to_ship", "on_hold", "overdue", "placed", "completed", "cancelled"] as const
 
 const columns = orderColumns
 
@@ -79,7 +79,9 @@ export function OrdersPage() {
           ? { toShip: true }
           : state === "on_hold"
             ? { onHold: true }
-            : { state }),
+            : state === "overdue"
+              ? { overdue: true }
+              : { state }),
         tag: tag.trim() || undefined,
         ...rangeInput(range, timezone),
       },

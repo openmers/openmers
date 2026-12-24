@@ -171,7 +171,12 @@ export function toOrderDetailModel(
     paymentStatus: order.paymentStatus,
     fulfillmentStatus: order.fulfillmentStatus,
     documentPath: accountOrderDocumentPath(lang, defaultLang, order.id),
-    paymentTermsText: terms == null ? null : t("Payment terms: {terms}", { terms }),
+    paymentTermsText:
+      order.paymentDueAt != null && order.paymentStatus === "awaiting"
+        ? t("To be paid by {date}", { date: formatOrderDate(order.paymentDueAt, lang) })
+        : terms == null
+          ? null
+          : t("Payment terms: {terms}", { terms }),
     paymentMethod: order.paymentMethod,
     pickup: order.pickup ?? null,
     deliveryLines: order.shippingAddress

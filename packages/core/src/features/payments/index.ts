@@ -45,6 +45,8 @@ export { updatePaymentMethod } from "./admin/updatePaymentMethod"
 export { bankTransfer, bankTransferArgs } from "./handlers/bankTransfer"
 export { cashOnDelivery, cashOnDeliveryArgs } from "./handlers/cashOnDelivery"
 export { fakePayment, fakePaymentArgs } from "./handlers/fakePayment"
+export { payByInvoice, payByInvoiceArgs } from "./handlers/payByInvoice"
+export { companyTerms, withoutTerms } from "./handlers/terms/companyTerms"
 export type {
   BillingCapabilities,
   CheckoutStart,

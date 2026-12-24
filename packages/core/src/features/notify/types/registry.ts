@@ -25,6 +25,7 @@ import { orderPlacedType } from "./order_placed"
 import { orderReadyType } from "./order_ready"
 import { orderShippedType } from "./order_shipped"
 import { passwordResetType } from "./password_reset"
+import { paymentDueType } from "./payment_due"
 import { paymentPendingType } from "./payment_pending"
 import { refundFailedAdminType } from "./refund_failed_admin"
 import { refundSettledType } from "./refund_settled"
@@ -67,6 +68,7 @@ export const NOTIFICATION_TYPES = {
   return_approved: returnApprovedType,
   return_rejected: returnRejectedType,
   payment_pending: paymentPendingType,
+  payment_due: paymentDueType,
   bank_transfer: bankTransferType,
   new_order_admin: newOrderAdminType,
   order_cancelled_admin: orderCancelledAdminType,

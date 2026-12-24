@@ -36,6 +36,7 @@ export const checkoutRoutes = new Hono<RpcEnv>()
       await currentCart(context, { companyId }),
       context.ctx.channel.id,
       context.ctx.lang,
+      companyId,
     )
     return c.json(shopOutput(shape.cart)(view), 200)
   })

@@ -15,6 +15,7 @@ import {
   type PaymentHandler,
   type PaymentRegistry,
   type Platform,
+  payByInvoice,
   registerPaymentHandler,
   type ShippingMethod,
   sqlStatement,
@@ -50,6 +51,7 @@ export type CommerceConfigSource = {
 export const BUILT_IN_PAYMENT_HANDLERS: Readonly<Record<string, PaymentHandler>> = {
   bankTransfer,
   cashOnDelivery,
+  payByInvoice,
 }
 
 /** Makes admin writes accept the store's payment modules; safe to call more than once. */

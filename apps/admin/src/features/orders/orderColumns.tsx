@@ -14,6 +14,7 @@ export type OrderRow = {
   placedAt: number
   buyer?: string | null
   onHold?: boolean
+  paymentDueAt?: number | null
 }
 
 const column = createDataTableColumnHelper<OrderRow>()

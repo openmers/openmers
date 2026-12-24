@@ -34,6 +34,7 @@ import { pickupPlaces } from "../cart/pickup"
 import { passAppRules } from "./appRules"
 import { holdMs } from "./holdMs"
 import { requireConfirmedPhone } from "./phoneCode"
+import { requireTerms } from "./requireTerms"
 
 type Context = Parameters<typeof currentCart>[0] &
   ShopOriginInput &
@@ -121,6 +122,7 @@ async function place(context: Context, input: Input, client: string) {
     context.customer?.id ?? null,
     input.company,
   )
+  await requireTerms(context, method, companyId)
   // The chosen order company may differ from the customer's single approved company; price with it.
   const priced =
     companyId === null

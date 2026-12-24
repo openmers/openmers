@@ -70,6 +70,8 @@ export type OrderView = {
   company?: { publicId: string; name: string } | null
   /** Snapshotted company payment terms in days; `null` when the order has no fixed terms. */
   paymentTermsDays: number | null
+  /** Set for an order that is paid later; epoch ms. */
+  paymentDueAt?: number | null
   /** Order language; documents fall back to `en`. */
   lang: string
   /** Address snapshot copied at checkout; `null` when the order has no shipping address. */
@@ -169,6 +171,7 @@ export async function getOrder(
         ? null
         : { publicId: String(o.company_public_id), name: String(o.company_name) },
     paymentTermsDays: o.payment_terms_days == null ? null : Number(o.payment_terms_days),
+    paymentDueAt: o.payment_due_at == null ? null : Number(o.payment_due_at),
     lang: String(o.lang),
     shippingAddress: jsonRecord(o.shipping_address),
     paymentMethod: o.payment_method == null ? null : String(o.payment_method),

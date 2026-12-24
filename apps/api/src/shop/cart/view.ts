@@ -6,6 +6,7 @@ import {
   type Platform,
   paymentFee,
   variantCards,
+  withoutTerms,
 } from "@openmers/core"
 import type { LoadedCart } from "./current"
 import { pickupPlaces } from "./pickup"
@@ -16,10 +17,12 @@ export async function cartView(
   loaded: LoadedCart | null,
   channelId: number,
   lang: string,
+  /** Company the order would be for; decides whether paying later is offered. */
+  companyId: number | null = null,
 ) {
   if (!loaded) return { cart: null }
   const { config, data, totals } = loaded
-  const [links, cards, places] = await Promise.all([
+  const [links, cards, places, methods] = await Promise.all([
     cartImageLinks(ctx, { id: data.cart.id, lines: data.lines }),
     variantCards(ctx.platform, {
       channelId,
@@ -27,6 +30,7 @@ export async function cartView(
       variantPublicIds: data.lines.map((l) => l.variantPublicId),
     }),
     pickupPlaces(ctx, loaded, channelId),
+    withoutTerms(ctx.platform, config.payments.forChannel(channelId), companyId, ctx.now),
   ])
   const priced = new Map(totals.lines.map((l) => [l.lineId, l]))
   const unavailable = new Map(totals.unavailable.map((u) => [u.lineId, u.reason]))
@@ -77,7 +81,7 @@ export async function cartView(
       deliveryCountries: totals.shipping.needsShipping
         ? deliveryCountries(config.shippingMethods, channelId, config.tax.zones)
         : null,
-      paymentMethods: offeredIn(config.payments.forChannel(channelId), {
+      paymentMethods: offeredIn(methods, {
         currency: data.cart.currency,
         defaultCurrency: data.defaultCurrency,
       }).map((m) => ({ code: m.code, name: m.name, fee: paymentFee(m) })),

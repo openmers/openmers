@@ -17,7 +17,7 @@ import { linkedLowStockConfig } from "../../stock"
 import { CheckoutError, OPEN_RESERVATION_STATUSES } from "../types"
 import { refuseCreditShortfall } from "./checkPayment"
 import { LATE_RESERVATION_STATUSES, lateStock } from "./lateSettlement"
-import { orderCompanyTermsDays } from "./orderCompanyTerms"
+import { orderCompanyTermsDays, orderPaymentDueAt } from "./orderCompanyTerms"
 import { orderChildStatements } from "./orderStatements"
 import type { SettleCtx, SettleInput } from "./settle"
 import { orderLegalRecord, parseSnapshot, type SettleSnapshot } from "./snapshot"
@@ -152,6 +152,7 @@ export async function buildSettlement(
       customerId,
       companyId: snap.companyId,
       paymentTermsDays: orderCompanyTermsDays(snap.companyId),
+      paymentDueAt: orderPaymentDueAt(snap.companyId, res.methodId, now),
       reservationId: R,
       source: sql`(SELECT "source" FROM "checkout_reservations" WHERE "id" = ${R})`,
       settlementToken: token,

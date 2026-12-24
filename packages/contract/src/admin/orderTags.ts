@@ -16,6 +16,8 @@ export const adminOrderSummarySchema = orderSummarySchema.extend({
   buyer: z.string().nullable().optional(),
   /** No shipment can be made for now. */
   onHold: z.boolean().optional(),
+  /** Set for an order that is paid later; epoch ms. */
+  paymentDueAt: z.number().int().nullish(),
 })
 export const adminOrderViewSchema = orderViewSchema.extend({
   lines: z.array(
@@ -35,6 +37,8 @@ export const adminOrderViewSchema = orderViewSchema.extend({
   company: z.object({ id: z.string(), name: z.string() }).nullable(),
   /** Snapshotted company payment terms in days; `null` when not set or no company. */
   paymentTermsDays: z.number().int().nullable(),
+  /** Set for an order that is paid later; epoch ms. */
+  paymentDueAt: z.number().int().nullish(),
   /** Who the order goes to; `email` is `null` without `customers:read_pii`. */
   buyer: z
     .object({

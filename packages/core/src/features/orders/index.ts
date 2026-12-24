@@ -8,6 +8,7 @@ export {
   refreshDerivedState,
   refreshFulfillmentState,
 } from "./derived/refreshDerivedState"
+export { remindDuePayments } from "./due/remindDuePayments"
 export { type AmendmentFacts, loadAmendmentFacts } from "./edit/amendmentFacts"
 export {
   type AmendmentEvaluation,

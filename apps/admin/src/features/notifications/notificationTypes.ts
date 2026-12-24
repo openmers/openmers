@@ -8,6 +8,7 @@ export type NotificationType =
   | "return_approved"
   | "return_rejected"
   | "payment_pending"
+  | "payment_due"
   | "bank_transfer"
   | "new_order_admin"
   | "order_cancelled_admin"
@@ -44,6 +45,7 @@ export const NOTIFICATION_TYPE_ORDER: readonly NotificationType[] = [
   "return_approved",
   "return_rejected",
   "payment_pending",
+  "payment_due",
   "bank_transfer",
   "new_order_admin",
   "order_cancelled_admin",
@@ -81,6 +83,7 @@ export const NOTIFICATION_LABELS: Record<NotificationType, string> = {
   return_approved: "Return approved",
   return_rejected: "Return rejected",
   payment_pending: "Order placed, payment due",
+  payment_due: "Reminder to pay (orders on terms)",
   bank_transfer: "Bank transfer details",
   new_order_admin: "New order (admin)",
   order_cancelled_admin: "Order cancelled by customer (admin)",

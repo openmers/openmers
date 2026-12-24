@@ -34,6 +34,8 @@ export const orderViewSchema = orderSummarySchema.extend({
   tip: money,
   /** Snapshotted company payment terms in days; `null` when the order has no fixed terms. */
   paymentTermsDays: z.number().int().nullable(),
+  /** Set for an order that is paid later; epoch ms. */
+  paymentDueAt: z.number().int().nullish(),
   /** Address copied at checkout; `null` when nothing ships. */
   shippingAddress: z.record(z.string(), z.unknown()).nullable(),
   /** Name of the payment method chosen at checkout. */

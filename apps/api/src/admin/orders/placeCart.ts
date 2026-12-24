@@ -10,6 +10,7 @@ import {
 import type { ApiContext } from "../../rpc/base"
 import { loadCart } from "../../shop/cart/current"
 import { holdMs } from "../../shop/checkout/holdMs"
+import { requireTerms } from "../../shop/checkout/requireTerms"
 import { auditActorOf } from "../auditActor"
 
 /** Only manual methods: a manual order never starts a card or hosted payment. */
@@ -40,6 +41,7 @@ export async function placeCart(
   const { cartPublicId, customer, method, companyId, note } = input
   const { ctx } = context
   const { channel } = ctx
+  await requireTerms(context, method, companyId, "admin")
   const groups = await commerceSession(context.platform, customer.id)
   const buyer = {
     ...context,

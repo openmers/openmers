@@ -1,6 +1,7 @@
 import type { z } from "zod"
 import { bankTransfer, bankTransferArgs, bankTransferForm } from "../handlers/bankTransfer"
 import { cashOnDelivery, cashOnDeliveryArgs, cashOnDeliveryForm } from "../handlers/cashOnDelivery"
+import { payByInvoice, payByInvoiceArgs, payByInvoiceForm } from "../handlers/payByInvoice"
 import type { HandlerArgs, PaymentHandler } from "../port/paymentHandler"
 import type { HandlerForm } from "./handlerForm"
 
@@ -26,6 +27,7 @@ const handlers = new Map<string, PaymentHandlerDefinition>(
   [
     { handler: bankTransfer, args: bankTransferArgs, form: bankTransferForm },
     { handler: cashOnDelivery, args: cashOnDeliveryArgs, form: cashOnDeliveryForm },
+    { handler: payByInvoice, args: payByInvoiceArgs, form: payByInvoiceForm },
   ].map((def) => [def.handler.code, def] as const),
 )
 

@@ -10,6 +10,7 @@ import {
 } from "../../auth"
 import { ensureAgreement } from "../../documents"
 import { EMAIL_CONFIRM_EVENT } from "../../emailConfirm"
+import { PAYMENT_DUE_EVENT } from "../../orders/due/remindDuePayments"
 import { deliverSms, type SmsOptions } from "../sms/deliverSms"
 import { withOrderSms } from "../sms/orderSms"
 import { createBackInStockHandler } from "./backInStock"
@@ -25,6 +26,7 @@ import { createOrderCancelledFanout } from "./orderCancelledAdmin"
 import { orderDeliveredHandler } from "./orderDelivered"
 import { NOTIFY_SEND_TOPIC, orderPlacedHandler } from "./orderPlaced"
 import { orderShippedHandler } from "./orderShipped"
+import { paymentDueHandler } from "./paymentDue"
 import { createRefundFailedAdminHandler } from "./refundFailedAdmin"
 import { refundSettledHandler } from "./refundSettled"
 import { returnApprovedHandler } from "./returnApproved"
@@ -69,6 +71,7 @@ export function createNotifyHandlers(options: DeliveryOptions & SmsOptions = {})
     "return.shipment_updated": returnApprovedHandler,
     "return.rejected": returnRejectedHandler,
     "refund.settled": refundSettledHandler,
+    [PAYMENT_DUE_EVENT]: paymentDueHandler,
     "refund.failed": createRefundFailedAdminHandler(urls),
     "storeApp.failing": createStoreAppFailingAdminHandler(urls),
     "review.pending": createReviewPendingAdminHandler(urls),

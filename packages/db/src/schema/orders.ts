@@ -88,6 +88,8 @@ export const orders = sqliteTable(
     paymentTerms: text("payment_terms"),
     // last due day for credit/invoice payment (decision 7)
     paymentDueAt: integer("payment_due_at"),
+    // reminders sent about it: 1 = it is due soon, 2 = it is overdue
+    paymentReminders: integer("payment_reminders").notNull().default(0),
     lang: text("lang").notNull(),
     // { base, quote, rate_e9, day }
     fxRate: text("fx_rate", { mode: "json" }).$type<Json>(),

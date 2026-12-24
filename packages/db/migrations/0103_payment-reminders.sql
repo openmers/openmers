@@ -1,0 +1,1 @@
+ALTER TABLE `orders` ADD `payment_reminders` integer DEFAULT 0 NOT NULL;

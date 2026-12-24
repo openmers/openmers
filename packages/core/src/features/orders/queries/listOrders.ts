@@ -21,6 +21,8 @@ export type OrderSummary = {
   buyer?: string | null
   /** Shipping is stopped for now; admin lists only (`withBuyer`). */
   onHold?: boolean
+  /** Set for an order that is paid later; admin lists only (`withBuyer`). */
+  paymentDueAt?: number | null
 }
 
 export type ListOrdersInput = {
@@ -33,6 +35,8 @@ export type ListOrdersInput = {
   toShip?: boolean
   /** Only orders whose shipping is stopped for now. */
   onHold?: boolean
+  /** Only unpaid orders that were due before this epoch ms. */
+  dueBefore?: number
   /** Order number prefix; also a customer e-mail substring when `searchEmail` is set. */
   q?: string
   /** Admin holds `customers:read_pii`; without it `q` never touches customer e-mails. */
@@ -112,6 +116,10 @@ export function listOrdersQuery(input: ListOrdersInput): AtomicStatement {
     )
   }
   if (input.onHold) where.push(sql`"state" = 'placed' AND "held_at" IS NOT NULL`)
+  if (input.dueBefore !== undefined) {
+    where.push(sql`"payment_due_at" < ${input.dueBefore}
+      AND "payment_status" = 'awaiting' AND "state" <> 'cancelled'`)
+  }
   if (input.from !== undefined) where.push(sql`"placed_at" >= ${input.from}`)
   if (input.to !== undefined) where.push(sql`"placed_at" < ${input.to}`)
   if (input.updatedSince !== undefined) where.push(sql`"updated_at" >= ${input.updatedSince}`)
@@ -140,7 +148,7 @@ export function listOrdersQuery(input: ListOrdersInput): AtomicStatement {
   const scoped = withScope(input.scope ?? allowAllScope(), { table: orders, where: filters })
   return sqlStatement(sql`SELECT "id", "public_id", "number", "state", "payment_status",
       "fulfillment_status", "currency", "total_gross", "has_personalization", "stock_exception",
-      "placed_at", "held_at"${input.withBuyer ? buyerSql : sql``}
+      "placed_at", "held_at", "payment_due_at"${input.withBuyer ? buyerSql : sql``}
     FROM "orders" WHERE ${scoped.where ?? sql`1 = 1`}
     ORDER BY "placed_at" DESC, "id" DESC LIMIT ${limit + 1}`)
 }
@@ -183,7 +191,11 @@ export async function listOrders(
       stockException: Number(r.stock_exception) === 1,
       placedAt: Number(r.placed_at),
       ...(input.withBuyer
-        ? { buyer: r.buyer == null ? null : String(r.buyer), onHold: r.held_at != null }
+        ? {
+            buyer: r.buyer == null ? null : String(r.buyer),
+            onHold: r.held_at != null,
+            paymentDueAt: r.payment_due_at == null ? null : Number(r.payment_due_at),
+          }
         : {}),
       tags: tagsByOrder.get(Number(r.id)) ?? [],
     })),

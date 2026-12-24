@@ -87,6 +87,7 @@ export function OrderDetail({ id }: { id: string }) {
         {order.paymentTermsDays != null ? (
           <Text size="small" className="text-muted-foreground">
             Payment terms: Net {order.paymentTermsDays} days
+            {order.paymentDueAt != null ? ` · due ${formatDate(order.paymentDueAt)}` : null}
           </Text>
         ) : null}
         <OrderActions order={order} />

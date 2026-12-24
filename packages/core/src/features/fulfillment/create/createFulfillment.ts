@@ -15,6 +15,7 @@ import { newPublicId } from "../../ids"
 import { refreshFulfillmentState } from "../../orders"
 import { enqueueStatement } from "../../outbox"
 import { cashOnDelivery } from "../../payments/handlers/cashOnDelivery"
+import { payByInvoice } from "../../payments/handlers/payByInvoice"
 import { lowStockConfig, StockError, type StockLine } from "../../stock"
 import { getFulfillmentHandler } from "../handlers/registry"
 import { type FulfillmentCtx, FulfillmentError } from "../types"
@@ -56,12 +57,12 @@ type LineRow = {
   shipped: unknown
 }
 
-// Paid orders ship; a cash-on-delivery order ships while `awaiting`, the money comes at delivery.
+// Paid orders ship; a cash-on-delivery order or one paid later by invoice ships while `awaiting`.
 // Reads the row aliased `"orders"`, so it fits the read query and the write guard alike.
 const fulfillablePaymentSql = sql`("orders"."payment_status" IN ('paid', 'partially_refunded')
   OR ("orders"."payment_status" = 'awaiting' AND EXISTS (SELECT 1 FROM "checkout_reservations" r
     JOIN "payment_methods" m ON m."id" = r."payment_method_id"
-    WHERE r."id" = "orders"."reservation_id" AND m."handler_code" = ${cashOnDelivery.code})))`
+    WHERE r."id" = "orders"."reservation_id" AND m."handler_code" IN (${cashOnDelivery.code}, ${payByInvoice.code}))))`
 
 /**
  * Shipment creation (10-kargo §2), one `atomic()`: fulfillment + lines, committed stock

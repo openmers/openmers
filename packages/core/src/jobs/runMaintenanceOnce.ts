@@ -17,6 +17,7 @@ import { autoCompleteDelivered } from "../features/fulfillment/jobs/autoComplete
 import { purgeExpired } from "../features/idempotency"
 import { sweepCartUploads, sweepPending } from "../features/media"
 import { runDeadManSwitch } from "../features/observability"
+import { remindDuePayments } from "../features/orders/due/remindDuePayments"
 import { purgeSent, requeueStuck } from "../features/outbox"
 import { OUTBOX_LIMITS, type OutboxLimits } from "../features/outbox/types"
 import type { PaymentRegistry } from "../features/payments"
@@ -198,6 +199,9 @@ export async function runMaintenanceOnce(
     ),
     remindAbandonedCarts: await run(MAINTENANCE_TASKS.remindAbandonedCarts, () =>
       remindAbandonedCarts(platform, { now: input.now }),
+    ),
+    remindDuePayments: await run(MAINTENANCE_TASKS.remindDuePayments, () =>
+      remindDuePayments(platform, input.now),
     ),
     notifyBackInStock: await run(MAINTENANCE_TASKS.notifyBackInStock, () =>
       notifyBackInStock(platform, { now: input.now }),

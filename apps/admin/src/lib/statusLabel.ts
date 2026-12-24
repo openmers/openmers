@@ -4,6 +4,7 @@ const LABELS: Record<string, string> = {
   placed: "Placed",
   to_ship: "To ship",
   on_hold: "On hold",
+  overdue: "Overdue",
   completed: "Completed",
   cancelled: "Cancelled",
   awaiting: "Awaiting",
@@ -53,8 +54,12 @@ export function returnKindLabel(kind: string): string {
 }
 
 /** Payment badge of an order; nothing is awaited any more once an unpaid order is cancelled. */
-export function orderPaymentLabel(order: { state: string; paymentStatus: string }): string {
-  return order.state === "cancelled" && order.paymentStatus === "awaiting"
-    ? "Not paid"
-    : statusLabel(order.paymentStatus)
+export function orderPaymentLabel(order: {
+  state: string
+  paymentStatus: string
+  paymentDueAt?: number | null
+}): string {
+  if (order.paymentStatus !== "awaiting") return statusLabel(order.paymentStatus)
+  if (order.state === "cancelled") return "Not paid"
+  return order.paymentDueAt != null && order.paymentDueAt < Date.now() ? "Overdue" : "Awaiting"
 }
