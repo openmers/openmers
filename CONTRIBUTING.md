@@ -76,6 +76,7 @@ Other useful scripts: `pnpm format` (Biome auto-fix), `pnpm test:e2e` (end-to-en
 - Write comments and commit messages in English. Keep code identifiers and existing strings unchanged unless the change requires it.
 - Admin and storefront styling uses Tailwind CSS 4 utility classes only. In admin, use `@openmers/ui` components and theme tokens: no raw colors, arbitrary Tailwind values, inline styles, `<style>` blocks, or other component libraries. No custom CSS; add a missing primitive to `packages/ui` first.
 - Contract changes are additive-only. Add new fields, schemas, or procedures instead of removing or changing the meaning of existing ones.
+- Before adding or changing an admin screen, read `apps/admin/REACT.md`: forms, effects, loading data and links.
 - Admin and chat-agent tool parity: every admin procedure must carry `agentTool` metadata or be listed with a reason in `packages/contract/src/admin/agentExempt.ts`. A contract test enforces this; a new admin endpoint cannot merge without one of the two.
 - A change that users, merchants or developers can notice also updates `apps/docs/docs` (English) and `apps/docs/docs/tr` (Turkish), and `changelog.mdx`, in the same commit.
 - A change people can see in the admin also needs new pictures in the docs: run `pnpm docs:media` and commit what it writes. How it works and how to add a task: `apps/docs/MEDIA.md`.
