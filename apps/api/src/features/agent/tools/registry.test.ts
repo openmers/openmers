@@ -8,7 +8,7 @@ const tools = agentTools(admin)
 describe("agent tool registry", () => {
   it("exposes read, write and risky tools generated from the contract", () => {
     expect(tools.map((t) => t.name)).toEqual(EXPECTED_TOOL_NAMES)
-    expect(tools.filter((t) => t.risk === "write")).toHaveLength(172)
+    expect(tools.filter((t) => t.risk === "write")).toHaveLength(175)
     const risky = (risk: string) => tools.filter((t) => t.risk === risk).map((t) => t.name)
     expect({ destructive: risky("destructive"), money: risky("money") }).toEqual({
       destructive: [
@@ -47,6 +47,9 @@ describe("agent tool registry", () => {
         "facets_values_set_channels",
         "fieldDefinitions_delete",
         "gift_cards_void",
+        "launches_delete",
+        "launches_end",
+        "launches_schedule",
         "markets_delete",
         "media_delete",
         "media_replace",

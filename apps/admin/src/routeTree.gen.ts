@@ -39,6 +39,9 @@ import { Route as AppContentIndexRouteImport } from './routes/_app/content/index
 import { Route as AppCustomersIndexRouteImport } from './routes/_app/customers/index'
 import { Route as AppCustomersCustomerIdRouteImport } from './routes/_app/customers/$customerId'
 import { Route as AppCustomersGroupsRouteImport } from './routes/_app/customers/groups'
+import { Route as AppLaunchesIndexRouteImport } from './routes/_app/launches/index'
+import { Route as AppLaunchesLaunchIdRouteImport } from './routes/_app/launches/$launchId'
+import { Route as AppLaunchesNewRouteImport } from './routes/_app/launches/new'
 import { Route as AppMediaIndexRouteImport } from './routes/_app/media/index'
 import { Route as AppOrdersIndexRouteImport } from './routes/_app/orders/index'
 import { Route as AppOrdersOrderIdRouteImport } from './routes/_app/orders/$orderId'
@@ -286,6 +289,21 @@ const AppCustomersCustomerIdRoute = AppCustomersCustomerIdRouteImport.update({
 const AppCustomersGroupsRoute = AppCustomersGroupsRouteImport.update({
   id: '/customers/groups',
   path: '/customers/groups',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppLaunchesIndexRoute = AppLaunchesIndexRouteImport.update({
+  id: '/launches/',
+  path: '/launches/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppLaunchesLaunchIdRoute = AppLaunchesLaunchIdRouteImport.update({
+  id: '/launches/$launchId',
+  path: '/launches/$launchId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppLaunchesNewRoute = AppLaunchesNewRouteImport.update({
+  id: '/launches/new',
+  path: '/launches/new',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMediaIndexRoute = AppMediaIndexRouteImport.update({
@@ -844,6 +862,8 @@ export interface FileRoutesByFullPath {
   '/companies/$companyId': typeof AppCompaniesCompanyIdRoute
   '/customers/$customerId': typeof AppCustomersCustomerIdRoute
   '/customers/groups': typeof AppCustomersGroupsRoute
+  '/launches/$launchId': typeof AppLaunchesLaunchIdRoute
+  '/launches/new': typeof AppLaunchesNewRoute
   '/orders/$orderId': typeof AppOrdersOrderIdRoute
   '/pages/$pageId': typeof AppPagesPageIdRoute
   '/pages/new': typeof AppPagesNewRoute
@@ -873,6 +893,7 @@ export interface FileRoutesByFullPath {
   '/companies/': typeof AppCompaniesIndexRoute
   '/content/': typeof AppContentIndexRoute
   '/customers/': typeof AppCustomersIndexRoute
+  '/launches/': typeof AppLaunchesIndexRoute
   '/media/': typeof AppMediaIndexRoute
   '/orders/': typeof AppOrdersIndexRoute
   '/pages/': typeof AppPagesIndexRoute
@@ -973,6 +994,8 @@ export interface FileRoutesByTo {
   '/companies/$companyId': typeof AppCompaniesCompanyIdRoute
   '/customers/$customerId': typeof AppCustomersCustomerIdRoute
   '/customers/groups': typeof AppCustomersGroupsRoute
+  '/launches/$launchId': typeof AppLaunchesLaunchIdRoute
+  '/launches/new': typeof AppLaunchesNewRoute
   '/orders/$orderId': typeof AppOrdersOrderIdRoute
   '/pages/$pageId': typeof AppPagesPageIdRoute
   '/pages/new': typeof AppPagesNewRoute
@@ -1002,6 +1025,7 @@ export interface FileRoutesByTo {
   '/companies': typeof AppCompaniesIndexRoute
   '/content': typeof AppContentIndexRoute
   '/customers': typeof AppCustomersIndexRoute
+  '/launches': typeof AppLaunchesIndexRoute
   '/media': typeof AppMediaIndexRoute
   '/orders': typeof AppOrdersIndexRoute
   '/pages': typeof AppPagesIndexRoute
@@ -1105,6 +1129,8 @@ export interface FileRoutesById {
   '/_app/companies/$companyId': typeof AppCompaniesCompanyIdRoute
   '/_app/customers/$customerId': typeof AppCustomersCustomerIdRoute
   '/_app/customers/groups': typeof AppCustomersGroupsRoute
+  '/_app/launches/$launchId': typeof AppLaunchesLaunchIdRoute
+  '/_app/launches/new': typeof AppLaunchesNewRoute
   '/_app/orders/$orderId': typeof AppOrdersOrderIdRoute
   '/_app/pages/$pageId': typeof AppPagesPageIdRoute
   '/_app/pages/new': typeof AppPagesNewRoute
@@ -1134,6 +1160,7 @@ export interface FileRoutesById {
   '/_app/companies/': typeof AppCompaniesIndexRoute
   '/_app/content/': typeof AppContentIndexRoute
   '/_app/customers/': typeof AppCustomersIndexRoute
+  '/_app/launches/': typeof AppLaunchesIndexRoute
   '/_app/media/': typeof AppMediaIndexRoute
   '/_app/orders/': typeof AppOrdersIndexRoute
   '/_app/pages/': typeof AppPagesIndexRoute
@@ -1236,6 +1263,8 @@ export interface FileRouteTypes {
     | '/companies/$companyId'
     | '/customers/$customerId'
     | '/customers/groups'
+    | '/launches/$launchId'
+    | '/launches/new'
     | '/orders/$orderId'
     | '/pages/$pageId'
     | '/pages/new'
@@ -1265,6 +1294,7 @@ export interface FileRouteTypes {
     | '/companies/'
     | '/content/'
     | '/customers/'
+    | '/launches/'
     | '/media/'
     | '/orders/'
     | '/pages/'
@@ -1365,6 +1395,8 @@ export interface FileRouteTypes {
     | '/companies/$companyId'
     | '/customers/$customerId'
     | '/customers/groups'
+    | '/launches/$launchId'
+    | '/launches/new'
     | '/orders/$orderId'
     | '/pages/$pageId'
     | '/pages/new'
@@ -1394,6 +1426,7 @@ export interface FileRouteTypes {
     | '/companies'
     | '/content'
     | '/customers'
+    | '/launches'
     | '/media'
     | '/orders'
     | '/pages'
@@ -1496,6 +1529,8 @@ export interface FileRouteTypes {
     | '/_app/companies/$companyId'
     | '/_app/customers/$customerId'
     | '/_app/customers/groups'
+    | '/_app/launches/$launchId'
+    | '/_app/launches/new'
     | '/_app/orders/$orderId'
     | '/_app/pages/$pageId'
     | '/_app/pages/new'
@@ -1525,6 +1560,7 @@ export interface FileRouteTypes {
     | '/_app/companies/'
     | '/_app/content/'
     | '/_app/customers/'
+    | '/_app/launches/'
     | '/_app/media/'
     | '/_app/orders/'
     | '/_app/pages/'
@@ -1822,6 +1858,27 @@ declare module '@tanstack/react-router' {
       path: '/customers/groups'
       fullPath: '/customers/groups'
       preLoaderRoute: typeof AppCustomersGroupsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/launches/': {
+      id: '/_app/launches/'
+      path: '/launches'
+      fullPath: '/launches/'
+      preLoaderRoute: typeof AppLaunchesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/launches/$launchId': {
+      id: '/_app/launches/$launchId'
+      path: '/launches/$launchId'
+      fullPath: '/launches/$launchId'
+      preLoaderRoute: typeof AppLaunchesLaunchIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/launches/new': {
+      id: '/_app/launches/new'
+      path: '/launches/new'
+      fullPath: '/launches/new'
+      preLoaderRoute: typeof AppLaunchesNewRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/media/': {
@@ -2538,6 +2595,8 @@ interface AppRouteChildren {
   AppCompaniesCompanyIdRoute: typeof AppCompaniesCompanyIdRoute
   AppCustomersCustomerIdRoute: typeof AppCustomersCustomerIdRoute
   AppCustomersGroupsRoute: typeof AppCustomersGroupsRoute
+  AppLaunchesLaunchIdRoute: typeof AppLaunchesLaunchIdRoute
+  AppLaunchesNewRoute: typeof AppLaunchesNewRoute
   AppOrdersOrderIdRoute: typeof AppOrdersOrderIdRoute
   AppPagesPageIdRoute: typeof AppPagesPageIdRoute
   AppPagesNewRoute: typeof AppPagesNewRoute
@@ -2566,6 +2625,7 @@ interface AppRouteChildren {
   AppCompaniesIndexRoute: typeof AppCompaniesIndexRoute
   AppContentIndexRoute: typeof AppContentIndexRoute
   AppCustomersIndexRoute: typeof AppCustomersIndexRoute
+  AppLaunchesIndexRoute: typeof AppLaunchesIndexRoute
   AppMediaIndexRoute: typeof AppMediaIndexRoute
   AppOrdersIndexRoute: typeof AppOrdersIndexRoute
   AppPagesIndexRoute: typeof AppPagesIndexRoute
@@ -2661,6 +2721,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppCompaniesCompanyIdRoute: AppCompaniesCompanyIdRoute,
   AppCustomersCustomerIdRoute: AppCustomersCustomerIdRoute,
   AppCustomersGroupsRoute: AppCustomersGroupsRoute,
+  AppLaunchesLaunchIdRoute: AppLaunchesLaunchIdRoute,
+  AppLaunchesNewRoute: AppLaunchesNewRoute,
   AppOrdersOrderIdRoute: AppOrdersOrderIdRoute,
   AppPagesPageIdRoute: AppPagesPageIdRoute,
   AppPagesNewRoute: AppPagesNewRoute,
@@ -2689,6 +2751,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCompaniesIndexRoute: AppCompaniesIndexRoute,
   AppContentIndexRoute: AppContentIndexRoute,
   AppCustomersIndexRoute: AppCustomersIndexRoute,
+  AppLaunchesIndexRoute: AppLaunchesIndexRoute,
   AppMediaIndexRoute: AppMediaIndexRoute,
   AppOrdersIndexRoute: AppOrdersIndexRoute,
   AppPagesIndexRoute: AppPagesIndexRoute,

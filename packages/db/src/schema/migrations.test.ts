@@ -128,6 +128,7 @@ describe("migrations", () => {
       "0110_email-automations.sql",
       "0111_admin-language.sql",
       "0112_unpublished-languages.sql",
+      "0113_launches.sql",
     ])
   })
 
@@ -234,6 +235,7 @@ describe("migrations", () => {
         "0110_email-automations.sql",
         "0111_admin-language.sql",
         "0112_unpublished-languages.sql",
+        "0113_launches.sql",
       ])
       const pairs = (table: string) =>
         old.prepare(`SELECT channel_id FROM ${table} ORDER BY channel_id`).pluck().all()

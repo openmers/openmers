@@ -184,6 +184,11 @@ export async function openDemoShop(shop: RunningShop, lang: Lang, canvas: Page) 
       "idempotency-key": randomBytes(8).toString("hex"),
     })
   }
+  await admin.must("admin/promotions/create", {
+    name: lang === "tr" ? "Kış indirimi %15" : "Winter 15% off",
+    enabled: false,
+    actions: [{ code: "linePercent", args: { bp: 1500 } }],
+  })
   await reportsCount(admin, demo.people.length)
   return admin.cookies()
 }

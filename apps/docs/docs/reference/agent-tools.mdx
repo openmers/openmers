@@ -5,7 +5,7 @@ sidebar:
   label: "Agent tools"
 ---
 
-The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with these 439 tools. Tools marked `read` and `write` run at once. `destructive`, `money` and `external` ones wait for a person's approval.
+The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with these 447 tools. Tools marked `read` and `write` run at once. `destructive`, `money` and `external` ones wait for a person's approval.
 
 ## Admins
 
@@ -319,6 +319,19 @@ The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with th
 | `gift_cards_list` | read | `customers:read` | List gift cards in the current channel with status and last four code digits; optionally filter by text in code_last4 or note. |
 | `gift_cards_update` | write | `customers:write` | Change the note or the expiry of an unused gift card; null clears it. |
 | `gift_cards_void` | destructive | `customers:write` | Void an active gift card so it can no longer be redeemed. |
+
+## Launches
+
+| Tool | Risk | Permission | What it does |
+| --- | --- | --- | --- |
+| `launches_list` | read | `promotions:read` | List launches: promotions, price lists and theme settings that start and end together. |
+| `launches_get` | read | `promotions:read` | Read one launch. |
+| `launches_create` | write | `promotions:write` | Prepare a launch as a draft; nothing goes live before it is scheduled. |
+| `launches_update` | write | `promotions:write` | Change a draft launch. |
+| `launches_schedule` | destructive | `promotions:write` | Schedule a draft launch: its promotions and price lists get its dates and go live at its start (at once without one). |
+| `launches_unschedule` | write | `promotions:write` | Turn a launch that has not started back into a draft; its promotions and price lists stay off. |
+| `launches_end` | destructive | `promotions:write` | End an active launch now and take its changes back, or keep them for good. |
+| `launches_delete` | destructive | `promotions:write` | Delete a draft or past launch. |
 
 ## Markets
 

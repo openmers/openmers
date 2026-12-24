@@ -1,6 +1,6 @@
 import { client, procedure } from "./apiRpcShared"
 
-const { automations, campaigns } = client.admin
+const { automations, campaigns, launches } = client.admin
 
 export const campaignsRpc = {
   automations: {
@@ -8,6 +8,17 @@ export const campaignsRpc = {
     list: procedure(["admin", "automations", "list"], automations.list),
     update: procedure(["admin", "automations", "update"], automations.update),
     testSend: procedure(["admin", "automations", "testSend"], automations.testSend),
+  },
+  launches: {
+    key: () => [["admin", "launches"]],
+    list: procedure(["admin", "launches", "list"], launches.list),
+    get: procedure(["admin", "launches", "get"], launches.get),
+    create: procedure(["admin", "launches", "create"], launches.create),
+    update: procedure(["admin", "launches", "update"], launches.update),
+    schedule: procedure(["admin", "launches", "schedule"], launches.schedule),
+    unschedule: procedure(["admin", "launches", "unschedule"], launches.unschedule),
+    end: procedure(["admin", "launches", "end"], launches.end),
+    delete: procedure(["admin", "launches", "delete"], launches.delete),
   },
   campaigns: {
     key: () => [["admin", "campaigns"]],

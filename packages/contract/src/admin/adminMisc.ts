@@ -3,6 +3,7 @@ import { adminCustomerEvents } from "./customerEvents"
 import { adminDraftOrders } from "./draftOrders"
 import { adminAutomations } from "./emailAutomations"
 import { adminCampaigns } from "./emailCampaigns"
+import { adminLaunches } from "./launches"
 import { adminReviews } from "./reviews"
 import { adminSavedViews } from "./savedViews"
 import { adminWishlist } from "./wishlist"
@@ -16,4 +17,5 @@ export const adminMisc = {
   backInStock: adminBackInStock,
   automations: adminAutomations,
   campaigns: adminCampaigns,
+  launches: adminLaunches,
 }

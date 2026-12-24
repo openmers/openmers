@@ -16,6 +16,7 @@ import { runEmailAutomations } from "../features/emailAutomations"
 import { withTimeout } from "../features/extend"
 import { autoCompleteDelivered } from "../features/fulfillment/jobs/autoCompleteDelivered"
 import { purgeExpired } from "../features/idempotency"
+import { runDueLaunches } from "../features/launches"
 import { sweepCartUploads, sweepPending } from "../features/media"
 import { runDeadManSwitch } from "../features/observability"
 import { remindDuePayments } from "../features/orders/due/remindDuePayments"
@@ -129,9 +130,6 @@ export async function runMaintenanceOnce(
   const sent = await run(MAINTENANCE_TASKS.purgeSent, () =>
     purgeSent(platform, { now: input.now, limits }),
   )
-  const idempotency = await run(MAINTENANCE_TASKS.purgeIdempotency, () =>
-    purgeExpired(platform, input.now),
-  )
   // Chain first, anchor second: the daily anchor must point at a sealed tail. The KEK comes from the
   // platform (audit does not read the vault); without it the anchor is skipped in demo mode.
   const seal = await run(MAINTENANCE_TASKS.sealAudit, async () => {
@@ -168,18 +166,15 @@ export async function runMaintenanceOnce(
       releaseReservation: releaseReservationStatements,
     }),
   )
-  // Delivered orders move to `completed` after the channel's return window, through the normal
-  // transition (event row and audit).
-  const autoComplete = await run(MAINTENANCE_TASKS.autoCompleteDelivered, () =>
-    autoCompleteDelivered(platform, { now: input.now }),
-  )
   const tasks: MaintenanceResult["tasks"] = {
     requeueStuck: requeue,
     releaseStuckAgents: await run(MAINTENANCE_TASKS.releaseStuckAgents, () =>
       releaseStuckAgents(platform, input.now),
     ),
     purgeSent: sent,
-    purgeIdempotency: idempotency,
+    purgeIdempotency: await run(MAINTENANCE_TASKS.purgeIdempotency, () =>
+      purgeExpired(platform, input.now),
+    ),
     purgeExpiredAuth: await run(MAINTENANCE_TASKS.purgeExpiredAuth, () =>
       purgeExpiredAuth(platform, input.now),
     ),
@@ -188,7 +183,11 @@ export async function runMaintenanceOnce(
     retainAudit: retain,
     verifyReports: reports,
     retentionSweep: retention,
-    autoCompleteDelivered: autoComplete,
+    // Delivered orders move to `completed` after the channel's return window, through the normal
+    // transition (event row and audit).
+    autoCompleteDelivered: await run(MAINTENANCE_TASKS.autoCompleteDelivered, () =>
+      autoCompleteDelivered(platform, { now: input.now }),
+    ),
     purgeVisits: await daily(MAINTENANCE_TASKS.purgeVisits, () => purgeVisits(platform, input.now)),
     refreshCatalogSales: await daily(MAINTENANCE_TASKS.refreshCatalogSales, () =>
       refreshSalesRanks(platform).then(() => 0),
@@ -215,6 +214,7 @@ export async function runMaintenanceOnce(
       const since = await lastDoneRunAt(platform, MAINTENANCE_TASKS.expirePriceLists)
       return maintainPriceLists({ platform, now: input.now }, since)
     }),
+    launches: await run(MAINTENANCE_TASKS.launches, () => runDueLaunches(platform, input.now)),
     publishScheduled: await run(MAINTENANCE_TASKS.publishScheduled, async () => {
       const since = await lastDoneRunAt(platform, MAINTENANCE_TASKS.publishScheduled)
       return runScheduledPublishing(platform, input.now, since)

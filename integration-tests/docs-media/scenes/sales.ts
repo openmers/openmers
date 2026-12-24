@@ -68,6 +68,32 @@ export const sales: Scene[] = [
     },
   },
   {
+    id: "launch",
+    film: async ({ page, cam, menu, button, link, id, t, say }) => {
+      const date = async (field: string, value: string) => {
+        await cam.click(id(field), 120)
+        await id(field).fill(value)
+      }
+      await menu("/promotions")
+      await menu("/launches")
+      await cam.still(link("new_launch"))
+      await cam.click(link("new_launch"))
+      await cam.type(id("launch-name"), say("Winter sale", "Kış kampanyası"))
+      await date("launch-startsAt", "2027-01-09T09:00")
+      await date("launch-endsAt", "2027-01-16T23:59")
+      await cam.click(
+        page.getByRole("checkbox", { name: say("Winter 15% off", "Kış indirimi %15") }),
+      )
+      await cam.still()
+      await cam.type(page.getByLabel(t("primary_color"), { exact: true }), "#1d4ed8")
+      await cam.click(button("save_draft"), 1200)
+      await cam.click(button("schedule_launch"))
+      const ask = page.getByRole("alertdialog")
+      await cam.still(ask)
+      await cam.click(ask.getByRole("button", { name: t("schedule_launch"), exact: true }), 1500)
+    },
+  },
+  {
     id: "campaign",
     film: async ({ page, cam, menu, button, id, t, say }) => {
       await menu("/promotions")

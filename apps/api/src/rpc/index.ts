@@ -27,6 +27,7 @@ import { fieldDefinitionsRoutes } from "../admin/fieldDefinitions"
 import { fulfillmentsRoutes } from "../admin/fulfillments"
 import { giftCardsRoutes as adminGiftCardsRoutes } from "../admin/gift-cards"
 import { invitesRoutes } from "../admin/invites"
+import { launchesRoutes } from "../admin/launches"
 import { marketsRoutes } from "../admin/markets"
 import { meRoutes } from "../admin/me"
 import { mediaRoutes } from "../admin/media"
@@ -113,6 +114,7 @@ export const rpcApp = new Hono<RpcEnv>()
   .route("/admin/companies", companiesRoutes)
   .route("/admin/automations", automationsRoutes)
   .route("/admin/campaigns", campaignsRoutes)
+  .route("/admin/launches", launchesRoutes)
   .route("/admin/customers", customersRoutes)
   .route("/admin/invites", invitesRoutes)
   .route("/admin/apiKeys", apiKeysRoutes)

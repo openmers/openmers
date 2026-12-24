@@ -35,6 +35,8 @@ export const AGENT_TOOL_NAMES: readonly string[] = `
   facets_values_delete facets_values_set_channels facets_values_update fieldDefinitions_create fieldDefinitions_delete fieldDefinitions_list fieldDefinitions_order fieldDefinitions_update fulfillments_cancel
   fulfillments_create fulfillments_deliverOrder fulfillments_list fulfillments_markDelivered fulfillments_markShipped fulfillments_shipOrder fulfillments_updateTracking
   gift_cards_create gift_cards_list gift_cards_update gift_cards_void
+  launches_create launches_delete launches_end launches_get launches_list
+  launches_schedule launches_unschedule launches_update
   markets_create markets_delete markets_list markets_missingTranslations markets_update
   media_confirm media_create media_delete media_folders media_list media_replace media_update media_usage
   menus_delete menus_duplicate menus_get menus_list

@@ -1,4 +1,5 @@
 export { type EnsureDefaultThemeResult, ensureDefaultTheme } from "./ensureDefaultTheme"
+export { themeOverlay } from "./overlay"
 export { type PublishBuildInput, publishBuild } from "./publishBuild"
 export { themeState } from "./queries/themeState"
 export { type RollbackInput, rollback } from "./rollback"

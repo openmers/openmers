@@ -9,6 +9,8 @@ import { SettingsPage } from "./SettingsPage"
 type Props = {
   title: string
   hint?: ReactNode
+  /** What can be done with the record besides saving it, next to the title. */
+  action?: ReactNode
   /** The page it was opened from. */
   closeTo: string
   /** What that page is called in the breadcrumb, unless the menu names it already. */
@@ -31,6 +33,7 @@ type Props = {
 export function SettingsForm({
   title,
   hint,
+  action,
   closeTo,
   parent,
   canSave,
@@ -53,7 +56,7 @@ export function SettingsForm({
   }
 
   return (
-    <SettingsPage title={title} hint={hint}>
+    <SettingsPage title={title} hint={hint} action={action}>
       <form onSubmit={submit} noValidate={noValidate} className="flex flex-col gap-4">
         <Container>
           <fieldset className="flex min-w-0 flex-col gap-4" disabled={!canSave || isPending}>

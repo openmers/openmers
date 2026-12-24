@@ -10,6 +10,7 @@ export default defineMeta({
     "stock",
     "prices",
     "promotions",
+    "launches",
     "gift-cards",
     "orders",
     "draft-orders",

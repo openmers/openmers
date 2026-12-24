@@ -11,6 +11,7 @@ export {
   Bell,
   Building2,
   Calendar,
+  CalendarClock,
   Check,
   ChevronsUpDown,
   CircleAlert,
