@@ -108,7 +108,9 @@ export function CampaignForm({
               {shown.name}
             </Hint>
           ) : (
-            <Hint>Only you see it, here and in the visit reports.</Hint>
+            <Hint>
+              Not shown in the e-mail. It names the campaign here and in the visit reports.
+            </Hint>
           )}
         </div>
         <AudienceField value={group} onChange={setGroup} />
