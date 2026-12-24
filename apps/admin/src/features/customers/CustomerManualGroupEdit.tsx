@@ -8,8 +8,10 @@ import {
   FocusModalFooter,
   FocusModalHeader,
   FocusModalTitle,
+  Hint,
   Input,
   Label,
+  Switch,
   Textarea,
   toast,
 } from "@openmers/ui"
@@ -18,9 +20,15 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 
-export type EditableManualGroup = { id: string; name: string; description: string | null }
+export type EditableManualGroup = {
+  id: string
+  name: string
+  description: string | null
+  affectsCommerce: boolean
+  taxExempt: boolean
+}
 
-/** Edits a manual group's name and description; mount with a `key` per group to reset state. */
+/** Edits a manual group's name, description and tax exemption; mount with a `key` per group to reset state. */
 export function CustomerManualGroupEdit({
   group,
   canWrite,
@@ -33,6 +41,7 @@ export function CustomerManualGroupEdit({
   const queryClient = useQueryClient()
   const [name, setName] = useState(group?.name ?? "")
   const [description, setDescription] = useState(group?.description ?? "")
+  const [taxExempt, setTaxExempt] = useState(group?.taxExempt ?? false)
   const [error, setError] = useState<string | null>(null)
   const save = useMutation({
     mutationFn: () =>
@@ -40,6 +49,7 @@ export function CustomerManualGroupEdit({
         id: group?.id ?? "",
         name: name.trim(),
         description: description.trim() === "" ? null : description.trim(),
+        taxExempt,
       }),
     onSuccess: () => {
       toast.success("Group updated")
@@ -76,6 +86,22 @@ export function CustomerManualGroupEdit({
               value={description}
               onChange={(event) => setDescription(event.target.value)}
             />
+          </div>
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-2">
+              <Switch
+                id="group-edit-exempt"
+                checked={taxExempt}
+                disabled={!group?.affectsCommerce}
+                onCheckedChange={setTaxExempt}
+              />
+              <Label htmlFor="group-edit-exempt">Tax exempt</Label>
+            </div>
+            <Hint>
+              {group?.affectsCommerce
+                ? "Members pay no tax at checkout. A price that includes tax stays as it is."
+                : "Only a group created with “Affects commerce” can be tax exempt."}
+            </Hint>
           </div>
         </FocusModalBody>
         <FocusModalFooter>

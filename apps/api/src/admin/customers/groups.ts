@@ -72,6 +72,7 @@ export const groupsRoutes = new Hono<RpcEnv>()
           name: group.name,
           description: group.description,
           affectsCommerce: group.affectsCommerce,
+          taxExempt: group.taxExempt,
           memberCount: group.memberCount,
           createdAt: group.createdAt,
           updatedAt: group.updatedAt,
@@ -87,6 +88,7 @@ export const groupsRoutes = new Hono<RpcEnv>()
       name: input.name,
       description: input.description ?? null,
       affectsCommerce: input.affectsCommerce,
+      taxExempt: input.taxExempt,
     })
     return c.json({ ok: true as const, id: publicId }, 200)
   })
@@ -97,7 +99,10 @@ export const groupsRoutes = new Hono<RpcEnv>()
       groupPublicId: input.id,
       name: input.name,
       description: input.description,
+      taxExempt: input.taxExempt,
     })
+    // carts read who is exempt from the kept configuration
+    if (input.taxExempt !== undefined) c.var.rpc.invalidateCommerce?.()
     return c.json({ ok: true as const, changed }, 200)
   })
   .post("/delete", remove.guard, remove.input, async (c) => {

@@ -111,35 +111,29 @@ describe("StockLocationsPage", () => {
     expect(name).toHaveAttribute("aria-describedby", "name-error")
   })
 
-  it("renames a location from the row action", async () => {
+  it("edits a location from the row action", async () => {
     const api = mockApi({
       "admin.me": me(["stock:read", "stock:write"]),
       "admin.stock.locations.list": () => locations,
-      "admin.stock.locations.rename": () => ({ ok: true, changed: true }),
+      "admin.stock.locations.update": () => ({ ok: true, changed: true }),
     })
     const user = userEvent.setup()
     renderApp("/settings/stock?embedded=1")
 
-    const buttons = await screen.findAllByRole("button", { name: "Rename" })
-    const first = buttons[0]
-    if (!first) throw new Error("expected a rename button")
-    await user.click(first)
+    const [first] = await screen.findAllByRole("button", { name: "Edit" })
+    await user.click(first as HTMLElement)
     const dialog = await screen.findByRole("dialog", { hidden: true })
     const name = within(dialog).getByLabelText("Name")
-    expect(name).toHaveAttribute("maxLength", "200")
-    expect(within(dialog).queryByText("Name is required.")).not.toBeInTheDocument()
+    expect(name).toHaveValue(locations[0]?.name)
     await user.clear(name)
-    await user.tab()
-    expect(await within(dialog).findByRole("alert")).toHaveTextContent("Name is required.")
-    expect(name).toHaveAttribute("aria-invalid", "true")
-    expect(name).toHaveAttribute("aria-describedby", "location-rename-error")
     await user.type(name, "Ankara Depot")
+    await user.type(within(dialog).getByLabelText("Address line 1"), "1 Main St")
     await user.click(within(dialog).getByRole("button", { name: "Save" }))
 
     await waitFor(() =>
-      expect(api.callsTo("admin.stock.locations.rename")[0]?.input).toEqual({
+      expect(api.callsTo("admin.stock.locations.update")[0]?.input).toMatchObject({
         publicId: "loc_1",
-        name: "Ankara Depot",
+        patch: { name: "Ankara Depot", addressLine1: "1 Main St", pickupEnabled: true },
       }),
     )
   })

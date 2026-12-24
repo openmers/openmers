@@ -6,9 +6,16 @@ export type TaxLineInput = {
   taxCategoryId: number
   /** The session's customer groups (a company is also placed in a group). */
   customerGroupIds?: readonly number[]
+  exemptGroupIds?: readonly number[]
 }
 
 export type TaxLineRate = { taxRateId: number; rateBp: number }
+
+/** One of the customer's groups pays no tax. */
+export const taxExempt = (
+  groups: readonly number[] | undefined,
+  exempt: readonly number[] | undefined,
+): boolean => (groups ?? []).some((id) => exempt?.includes(id))
 
 /**
  * Default `taxLine` strategy (09-vergi §2.2, pure): zone + category rate. If one of the customer's
@@ -17,7 +24,7 @@ export type TaxLineRate = { taxRateId: number; rateBp: number }
  * an empty array (untaxed line). Returns an array: strategies like reverse charge add multiple lines.
  */
 export function taxLine(input: TaxLineInput): TaxLineRate[] {
-  if (input.zoneId === null) return []
+  if (input.zoneId === null || taxExempt(input.customerGroupIds, input.exemptGroupIds)) return []
   const groups = new Set(input.customerGroupIds ?? [])
   let general: TaxRate | undefined
   let group: TaxRate | undefined

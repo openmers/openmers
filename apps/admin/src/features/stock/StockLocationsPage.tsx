@@ -19,17 +19,18 @@ import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
-import { CreateLocationDialog } from "./CreateLocationDialog"
 import { DeleteLocation } from "./DeleteLocation"
+import { LocationDialog } from "./LocationDialog"
 import { LowStockThresholdForm } from "./LowStockThresholdForm"
-import { RenameLocation } from "./RenameLocation"
 import { StockImportButton } from "./StockImportButton"
+import type { StockLocation } from "./stockForm"
 
 /** Settings → Stock: warehouse list plus a lookup into a variant's stock screen. */
 export function StockLocationsPage() {
   const navigate = useNavigate()
   const { can } = usePermissions()
   const [creating, setCreating] = useState(false)
+  const [editing, setEditing] = useState<StockLocation | null>(null)
   const [variantId, setVariantId] = useState("")
   const query = useQuery(rpc.admin.stock.locations.list.queryOptions({ input: {} }))
 
@@ -103,7 +104,14 @@ export function StockLocationsPage() {
                 <TableCell>
                   {can("stock:write") ? (
                     <div className="flex justify-end gap-2">
-                      <RenameLocation location={location} />
+                      <Button
+                        type="button"
+                        size="small"
+                        variant="secondary"
+                        onClick={() => setEditing(location)}
+                      >
+                        Edit
+                      </Button>
                       <DeleteLocation location={location} />
                     </div>
                   ) : null}
@@ -114,7 +122,17 @@ export function StockLocationsPage() {
         </Table>
       )}
       {can("stock:write") ? (
-        <CreateLocationDialog open={creating} onOpenChange={setCreating} />
+        <>
+          <LocationDialog open={creating} onOpenChange={setCreating} />
+          {editing ? (
+            <LocationDialog
+              key={editing.publicId}
+              location={editing}
+              open
+              onOpenChange={() => setEditing(null)}
+            />
+          ) : null}
+        </>
       ) : null}
     </Container>
   )

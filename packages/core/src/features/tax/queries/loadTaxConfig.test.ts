@@ -9,7 +9,12 @@ describeOnTargets("loadTaxConfig", (getDb) => {
   it("empty on an empty DB; zone members and rates in one round trip", async () => {
     const db = getDb()
     const p = sqlitePlatform(db)
-    expect(await loadTaxConfig(p)).toEqual({ zones: [], categories: [], rates: [] })
+    expect(await loadTaxConfig(p)).toEqual({
+      zones: [],
+      categories: [],
+      rates: [],
+      exemptGroupIds: [],
+    })
 
     const run = (sql: string, ...args: unknown[]) =>
       Number(db.prepare(sql).run(...args).lastInsertRowid)

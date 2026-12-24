@@ -3,8 +3,8 @@ import {
   createLocation,
   deleteLocation,
   listLocations,
-  renameLocation,
   resolveStockSettings,
+  updateLocation,
   updateStockSettings,
 } from "@openmers/core"
 import { Hono } from "hono"
@@ -17,7 +17,7 @@ const settingsGet = guardOf(contract.admin.stock.settings.get)
 const settingsUpdate = fromContract(contract.admin.stock.settings.update)
 const locationsList = fromContract(contract.admin.stock.locations.list)
 const locationsCreate = fromContract(contract.admin.stock.locations.create)
-const locationsRename = fromContract(contract.admin.stock.locations.rename)
+const locationsUpdate = fromContract(contract.admin.stock.locations.update)
 const locationsDelete = fromContract(contract.admin.stock.locations.delete)
 
 /** Admin stock (`/rpc/admin/stock/*`): warehouse list/create and variant stock reads/writes. */
@@ -35,18 +35,18 @@ export const stockRoutes = new Hono<RpcEnv>()
     const created = await createLocation(c.var.rpc.ctx, c.req.valid("json"))
     return c.json({ ok: true as const, ...created }, 200)
   })
-  .post("/locations/rename", locationsRename.guard, locationsRename.input, async (c) => {
+  .post("/locations/update", locationsUpdate.guard, locationsUpdate.input, async (c) => {
     const input = c.req.valid("json")
     const context = c.var.rpc
     await assertRecordAccess(
       context,
-      contract.admin.stock.locations.rename,
+      contract.admin.stock.locations.update,
       "locations",
       input.publicId,
     )
-    const { changed } = await renameLocation(context.ctx, {
+    const { changed } = await updateLocation(context.ctx, {
       locationPublicId: input.publicId,
-      name: input.name,
+      patch: input.patch,
     })
     return c.json({ ok: true as const, changed }, 200)
   })

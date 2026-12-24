@@ -9,7 +9,11 @@ export type CreateManualGroupInput = {
   description?: string | null
   /** Price list / promotion / tax / payment target: the group enters the customer session. */
   affectsCommerce: boolean
+  /** Members pay no tax; needs `affectsCommerce`. */
+  taxExempt?: boolean
 }
+
+export const EXEMPT_NEEDS_COMMERCE = "only a group that affects commerce can be tax exempt"
 
 /** Manual customer group (11-musteriler §5); smart groups are a separate path. */
 export async function createManualGroup(
@@ -18,6 +22,9 @@ export async function createManualGroup(
 ): Promise<{ publicId: string }> {
   const name = input.name.trim()
   if (!name) throw new CustomerError("INVALID_INPUT", "group name is required")
+  if (input.taxExempt && !input.affectsCommerce) {
+    throw new CustomerError("INVALID_INPUT", EXEMPT_NEEDS_COMMERCE)
+  }
   const p = ctx.platform
   const publicId = await insertWithPublicId(
     p,
@@ -30,6 +37,7 @@ export async function createManualGroup(
           description: input.description ?? null,
           kind: "manual",
           affectsCommerce: input.affectsCommerce,
+          taxExempt: input.taxExempt ?? false,
           createdAt: ctx.now,
           updatedAt: ctx.now,
         })
@@ -41,7 +49,11 @@ export async function createManualGroup(
           action: "customers:write",
           entityType: "customer_group",
           entityPublicId: id,
-          after: { name, affectsCommerce: input.affectsCommerce },
+          after: {
+            name,
+            affectsCommerce: input.affectsCommerce,
+            taxExempt: input.taxExempt ?? false,
+          },
           requestId: ctx.requestId,
         },
         ctx.now,

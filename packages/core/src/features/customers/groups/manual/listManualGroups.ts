@@ -7,6 +7,7 @@ export type ManualGroupSummary = {
   name: string
   description: string | null
   affectsCommerce: boolean
+  taxExempt: boolean
   memberCount: number
   createdAt: number
   updatedAt: number
@@ -33,6 +34,7 @@ export async function listManualGroups(
       name: customerGroups.name,
       description: customerGroups.description,
       affectsCommerce: customerGroups.affectsCommerce,
+      taxExempt: customerGroups.taxExempt,
       createdAt: customerGroups.createdAt,
       updatedAt: customerGroups.updatedAt,
       memberCount: sql<number>`(SELECT count(*) FROM "customer_group_members" AS member
@@ -50,6 +52,7 @@ export async function listManualGroups(
     name: row.name,
     description: row.description,
     affectsCommerce: row.affectsCommerce,
+    taxExempt: row.taxExempt,
     memberCount: Number(row.memberCount),
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,

@@ -15,6 +15,8 @@ const group = z.object({
   name: z.string(),
   description: z.string().nullable(),
   affectsCommerce: z.boolean(),
+  /** Members pay no tax. */
+  taxExempt: z.boolean(),
   memberCount: z.number().int().nonnegative(),
   createdAt: z.number().int(),
   updatedAt: z.number().int(),
@@ -59,15 +61,7 @@ export const adminCustomerGroupsPreviewRule = adminProcedure("customers:read")
         "Preview a smart customer group rule: how many channel customers match and a newest-first sample of up to 10.",
     }),
   )
-  .input(
-    z.object({
-      rule: z
-        .record(z.string(), z.unknown())
-        .describe(
-          'Rule as { all?: Cond[], any?: Cond[] } (nesting depth <= 5, <= 12 conditions); a Cond is a nested group or a leaf such as { field: "orders_count", op: ">=", value: 5 }, { field: "total_paid", currency: "USD", op: ">=", value: 100000 } (minor units), { field: "last_order_at", op: "within_days", value: 30 }, { field: "tag", op: "in", value: ["vip"] }.',
-        ),
-    }),
-  )
+  .input(z.object({ rule: ruleInput }))
   .output(
     z.object({
       count: z.number().int().nonnegative(),
@@ -89,7 +83,8 @@ export const adminCustomerGroupsCreate = adminProcedure("customers:write")
   .meta(
     agentTool({
       risk: "write",
-      summary: "Create a manual customer group; `affectsCommerce` enters the customer session.",
+      summary:
+        "Create a manual customer group; `affectsCommerce` lets prices, promotions and tax look at it, `taxExempt` frees its members from tax.",
     }),
   )
   .input(
@@ -97,6 +92,8 @@ export const adminCustomerGroupsCreate = adminProcedure("customers:write")
       name: groupName,
       description: z.string().trim().max(500).nullish(),
       affectsCommerce: z.boolean(),
+      /** Members pay no tax; needs `affectsCommerce`. */
+      taxExempt: z.boolean().optional(),
     }),
   )
   .output(z.object({ ok: z.literal(true), id: groupId }))
@@ -106,7 +103,7 @@ export const adminCustomerGroupsRename = adminProcedure("customers:write")
     agentTool({
       risk: "write",
       summary:
-        "Rename a manual group or update its description; refused for a channel-bound or record-scoped admin because it is store-wide.",
+        "Rename a manual group, update its description or make its members tax exempt; refused for a channel-bound or record-scoped admin because it is store-wide.",
     }),
   )
   .input(
@@ -115,10 +112,12 @@ export const adminCustomerGroupsRename = adminProcedure("customers:write")
         id: groupId,
         name: groupName.optional(),
         description: z.string().trim().max(500).nullish(),
+        taxExempt: z.boolean().optional(),
       })
       .refine(
-        (value) => value.name !== undefined || value.description !== undefined,
-        "name or description is required",
+        ({ name, description, taxExempt }) =>
+          name !== undefined || description !== undefined || taxExempt !== undefined,
+        "name, description or taxExempt is required",
       ),
   )
   .output(z.object({ ok: z.literal(true), changed: z.boolean() }))

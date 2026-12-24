@@ -1,6 +1,6 @@
 import { channelStockLocations, stockLocations } from "@openmers/db"
 import { and, asc, eq, isNull, sql } from "drizzle-orm"
-import { affected, guardedInsertStatement } from "../../../platform"
+import { type AtomicStatement, affected, guardedInsertStatement } from "../../../platform"
 import { auditStatement } from "../../audit"
 import { auditActorOf } from "../../catalog/products/types"
 import { insertWithPublicId, PUBLIC_ID_PREFIXES } from "../../ids"
@@ -23,6 +23,16 @@ export type CreateLocationInput = {
   channelPriority?: number
 }
 
+function checkedLocation<T extends Partial<CreateLocationInput>>(input: T): T {
+  const name = input.name?.trim()
+  if (name === "") throw new StockError("INVALID_INPUT", "location name cannot be empty")
+  if (input.countryCode != null && !/^[A-Z]{2}$/.test(input.countryCode)) {
+    throw new StockError("INVALID_INPUT", "country code must be two uppercase letters")
+  }
+  if (input.channelPriority !== undefined) assertCount(input.channelPriority, "priority")
+  return name === undefined ? input : { ...input, name }
+}
+
 /**
  * Warehouse + its `ctx.channel` link + audit in one `atomic()`. The link is always written so the
  * location never lands outside every channel's scope; `linkLocationToChannel` changes the priority.
@@ -31,20 +41,15 @@ export async function createLocation(
   ctx: StockCtx,
   input: CreateLocationInput,
 ): Promise<{ publicId: string }> {
-  const name = input.name.trim()
-  if (name.length === 0) throw new StockError("INVALID_INPUT", "location name cannot be empty")
-  if (input.countryCode != null && !/^[A-Z]{2}$/.test(input.countryCode)) {
-    throw new StockError("INVALID_INPUT", "country code must be two uppercase letters")
-  }
-  const { channelPriority = 0, ...location } = input
-  assertCount(channelPriority, "priority")
+  const { channelPriority = 0, ...location } = checkedLocation(input)
+  const { name } = location
   const p = ctx.platform
   const publicId = await insertWithPublicId(
     p,
     (publicId) => [
       p.db
         .insert(stockLocations)
-        .values({ ...location, publicId, name, createdAt: ctx.now, updatedAt: ctx.now })
+        .values({ ...location, publicId, createdAt: ctx.now, updatedAt: ctx.now })
         .toSQL(),
       p.db
         .insert(channelStockLocations)
@@ -75,47 +80,87 @@ export async function createLocation(
   return { publicId }
 }
 
-export type RenameLocationInput = { locationPublicId: string; name: string }
+/** `channelPriority` changes the order of `ctx.channel`; what is left out stays as it is. */
+export type UpdateLocationInput = { locationPublicId: string; patch: Partial<CreateLocationInput> }
 
-/** Renames a warehouse + audit in one `atomic()`; `NOT_FOUND` when the id is unknown. */
-export async function renameLocation(
+/** Changes a warehouse, its place in the channel and writes the audit row in one `atomic()`. */
+export async function updateLocation(
   ctx: StockCtx,
-  input: RenameLocationInput,
+  { locationPublicId, patch }: UpdateLocationInput,
 ): Promise<{ changed: boolean }> {
-  const name = input.name.trim()
-  if (name.length === 0) throw new StockError("INVALID_INPUT", "location name cannot be empty")
+  const { channelPriority, ...fields } = checkedLocation(patch)
   const p = ctx.platform
-  const [location] = await p.db
-    .select({ id: stockLocations.id, name: stockLocations.name })
+  const [current] = await p.db
+    .select()
     .from(stockLocations)
-    .where(
-      and(eq(stockLocations.publicId, input.locationPublicId), isNull(stockLocations.deletedAt)),
-    )
+    .where(and(eq(stockLocations.publicId, locationPublicId), isNull(stockLocations.deletedAt)))
     .limit(1)
-  if (!location) throw new StockError("NOT_FOUND", "location not found")
-  if (location.name === name) return { changed: false }
-  const result = await p.atomic([
+  if (!current) throw new StockError("NOT_FOUND", "location not found")
+  const keys = (Object.keys(fields) as (keyof typeof fields)[]).filter(
+    (key) => fields[key] !== undefined && fields[key] !== current[key],
+  )
+  const [link] =
+    channelPriority === undefined
+      ? []
+      : await p.db
+          .select({ priority: channelStockLocations.priority })
+          .from(channelStockLocations)
+          .where(
+            and(
+              eq(channelStockLocations.locationId, current.id),
+              eq(channelStockLocations.channelId, ctx.channel.id),
+            ),
+          )
+  const ranked = channelPriority !== undefined && link?.priority !== channelPriority
+  if (keys.length === 0 && !ranked) return { changed: false }
+  const pick = (from: Partial<CreateLocationInput>) =>
+    Object.fromEntries(keys.map((key) => [key, from[key]]))
+  await p.atomic([
     auditStatement(
       p.db,
       {
         actor: auditActorOf(ctx),
         action: "stock:write",
         entityType: "stock_location",
-        entityPublicId: input.locationPublicId,
+        entityPublicId: locationPublicId,
         channelId: ctx.channel.id,
-        before: { name: location.name },
-        after: { name },
+        before: {
+          ...pick(current),
+          ...(ranked ? { channelPriority: link?.priority ?? null } : {}),
+        },
+        after: { ...pick(fields), ...(ranked ? { channelPriority } : {}) },
         requestId: ctx.requestId,
       },
       ctx.now,
     ),
     p.db
       .update(stockLocations)
-      .set({ name, updatedAt: ctx.now })
-      .where(eq(stockLocations.id, location.id))
+      .set({ ...pick(fields), updatedAt: ctx.now })
+      .where(eq(stockLocations.id, current.id))
       .toSQL(),
+    ...(ranked ? [channelLink(ctx, locationPublicId, channelPriority)] : []),
   ])
-  return { changed: affected(result, 1) }
+  return { changed: true }
+}
+
+function channelLink(ctx: StockCtx, locationPublicId: string, priority: number): AtomicStatement {
+  const insert = guardedInsertStatement(
+    channelStockLocations,
+    {
+      channelId: ctx.channel.id,
+      locationId: locationIdByPublicId(locationPublicId),
+      priority,
+      createdAt: ctx.now,
+      updatedAt: ctx.now,
+    },
+    sql`EXISTS (SELECT 1 FROM ${stockLocations} WHERE ${stockLocations.publicId} = ${locationPublicId}
+      AND ${stockLocations.deletedAt} IS NULL)`,
+  )
+  return {
+    ...insert,
+    sql: `${insert.sql} on conflict ("channel_id", "location_id") do update set
+      "priority" = excluded."priority", "updated_at" = excluded."updated_at"`,
+  }
 }
 
 /** Links the warehouse to `ctx.channel` or updates its priority (lower first); `NOT_FOUND` if the warehouse is missing. */
@@ -124,25 +169,8 @@ export async function linkLocationToChannel(
   input: { locationPublicId: string; priority: number },
 ): Promise<void> {
   assertCount(input.priority, "priority")
-  const p = ctx.platform
-  const insert = guardedInsertStatement(
-    channelStockLocations,
-    {
-      channelId: ctx.channel.id,
-      locationId: locationIdByPublicId(input.locationPublicId),
-      priority: input.priority,
-      createdAt: ctx.now,
-      updatedAt: ctx.now,
-    },
-    sql`EXISTS (SELECT 1 FROM ${stockLocations} WHERE ${stockLocations.publicId} = ${input.locationPublicId}
-      AND ${stockLocations.deletedAt} IS NULL)`,
-  )
-  const result = await p.atomic([
-    {
-      ...insert,
-      sql: `${insert.sql} on conflict ("channel_id", "location_id") do update set
-        "priority" = excluded."priority", "updated_at" = excluded."updated_at"`,
-    },
+  const result = await ctx.platform.atomic([
+    channelLink(ctx, input.locationPublicId, input.priority),
   ])
   if (!affected(result, 0)) throw new StockError("NOT_FOUND", "location not found")
 }
@@ -150,7 +178,12 @@ export async function linkLocationToChannel(
 export type LocationItem = {
   publicId: string
   name: string
+  addressLine1: string | null
+  addressLine2: string | null
   city: string | null
+  region: string | null
+  district: string | null
+  postalCode: string | null
   countryCode: string | null
   active: boolean
   pickupEnabled: boolean
@@ -164,7 +197,12 @@ export async function listLocations(ctx: Pick<StockCtx, "platform" | "channel">)
     .select({
       publicId: stockLocations.publicId,
       name: stockLocations.name,
+      addressLine1: stockLocations.addressLine1,
+      addressLine2: stockLocations.addressLine2,
       city: stockLocations.city,
+      region: stockLocations.region,
+      district: stockLocations.district,
+      postalCode: stockLocations.postalCode,
       countryCode: stockLocations.countryCode,
       active: stockLocations.active,
       pickupEnabled: stockLocations.pickupEnabled,

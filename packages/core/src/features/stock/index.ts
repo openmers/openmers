@@ -57,8 +57,8 @@ export {
   type LocationItem,
   linkLocationToChannel,
   listLocations,
-  type RenameLocationInput,
-  renameLocation,
+  type UpdateLocationInput,
+  updateLocation,
 } from "./locations/locations"
 export {
   type LowStockConfig,

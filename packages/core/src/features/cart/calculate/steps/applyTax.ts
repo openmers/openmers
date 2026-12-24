@@ -9,6 +9,7 @@ function rateFor(config: CalcConfig, zoneId: number | null, taxCategoryId: numbe
     zoneId,
     taxCategoryId,
     customerGroupIds: config.customerGroupIds,
+    exemptGroupIds: config.tax.exemptGroupIds,
   })
   return {
     rateBp: rates.reduce((n, r) => n + r.rateBp, 0),

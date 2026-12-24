@@ -30,6 +30,7 @@ type Group = {
   name: string
   description: string | null
   affectsCommerce: boolean
+  taxExempt: boolean
   memberCount: number
   createdAt: number
   updatedAt: number
@@ -121,6 +122,7 @@ export function CustomerManualGroups() {
                 <div className="flex items-center gap-2">
                   <Text weight="plus">{group.name}</Text>
                   {group.affectsCommerce ? <Badge size="2xsmall">Commerce</Badge> : null}
+                  {group.taxExempt ? <Badge size="2xsmall">Tax exempt</Badge> : null}
                 </div>
                 <Text size="small" className="text-muted-foreground">
                   {group.description ? `${group.description} · ` : ""}

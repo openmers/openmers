@@ -67,6 +67,34 @@ describe("admin draft orders", () => {
     expect((await a.call("admin/draftOrders/delete", { id, version: 0 })).status).toBe(409)
   })
 
+  it("charges no tax to a member of a tax exempt group", async () => {
+    const { h, a, customer, create, get } = await setup()
+    h.run("DELETE FROM tax_rates")
+    h.run(
+      `INSERT INTO zones (public_id, name, created_at, updated_at) VALUES ('zon_us', 'US', 0, 0)`,
+    )
+    h.run(
+      `INSERT INTO zone_members (zone_id, country)
+       SELECT id, 'US' FROM zones WHERE public_id = 'zon_us'`,
+    )
+    h.run(
+      `INSERT INTO tax_rates (public_id, zone_id, tax_category_id, rate_bp, created_at, updated_at)
+       SELECT 'txr_all_' || z.id || '_' || c.id, z.id, c.id, 1000, 0, 0 FROM zones z, tax_categories c`,
+    )
+    h.commerce.invalidate?.()
+    expect((await get(await create())).totals.tax).toBeGreaterThan(0)
+    const groups = "admin/customers/groups"
+    const plain = { name: "Marketing", affectsCommerce: false, taxExempt: true }
+    expect((await a.call(`${groups}/create`, plain)).status).toBe(400)
+    const made = await a.call(`${groups}/create`, { name: "Schools", affectsCommerce: true })
+    const { id } = made.json
+    expect((await a.call(`${groups}/members/add`, { id, customerId: customer })).status).toBe(200)
+    expect((await get(await create())).totals.tax).toBeGreaterThan(0)
+    expect((await a.call(`${groups}/rename`, { id, taxExempt: true })).json.changed).toBe(true)
+    expect((await a.call(`${groups}/list`, {})).json.items[0].taxExempt).toBe(true)
+    expect((await get(await create())).totals.tax).toBe(0)
+  })
+
   it("lets the holder of the link pay the draft but not change it", async () => {
     const { h, customer, create, get } = await setup()
     const id = await create()

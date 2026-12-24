@@ -1,20 +1,27 @@
-import { taxCategories, taxRates, zoneMembers, zones } from "@openmers/db"
+import { customerGroups, taxCategories, taxRates, zoneMembers, zones } from "@openmers/db"
+import { eq } from "drizzle-orm"
 import type { Platform } from "../../../platform"
 import { mapRow } from "../../channels/queries/loadChannels"
 import type { TaxConfig, Zone } from "../types"
 
 /** Zones + members + categories + rates, in one round trip via `batch` (09-vergi §1). */
 export async function loadTaxConfig(p: Pick<Platform, "db" | "batch">): Promise<TaxConfig> {
-  const [zoneRows = [], memberRows = [], categoryRows = [], rateRows = []] = await p.batch([
-    p.db.select().from(zones).orderBy(zones.id).toSQL(),
-    p.db
-      .select()
-      .from(zoneMembers)
-      .orderBy(zoneMembers.zoneId, zoneMembers.country, zoneMembers.region)
-      .toSQL(),
-    p.db.select().from(taxCategories).orderBy(taxCategories.id).toSQL(),
-    p.db.select().from(taxRates).orderBy(taxRates.id).toSQL(),
-  ])
+  const [zoneRows = [], memberRows = [], categoryRows = [], rateRows = [], exemptRows = []] =
+    await p.batch([
+      p.db.select().from(zones).orderBy(zones.id).toSQL(),
+      p.db
+        .select()
+        .from(zoneMembers)
+        .orderBy(zoneMembers.zoneId, zoneMembers.country, zoneMembers.region)
+        .toSQL(),
+      p.db.select().from(taxCategories).orderBy(taxCategories.id).toSQL(),
+      p.db.select().from(taxRates).orderBy(taxRates.id).toSQL(),
+      p.db
+        .select({ id: customerGroups.id })
+        .from(customerGroups)
+        .where(eq(customerGroups.taxExempt, true))
+        .toSQL(),
+    ])
   const byId = new Map<number, Zone>()
   for (const row of zoneRows) {
     const z = mapRow(zones, row)
@@ -30,6 +37,7 @@ export async function loadTaxConfig(p: Pick<Platform, "db" | "batch">): Promise<
       const c = mapRow(taxCategories, row)
       return { id: c.id, code: c.code, name: c.name }
     }),
+    exemptGroupIds: exemptRows.map((row) => Number(row.id)),
     rates: rateRows.map((row) => {
       const r = mapRow(taxRates, row)
       return {

@@ -202,6 +202,7 @@ async function addedVariants(
       zoneId,
       taxCategoryId: Number(row.tax_category_id),
       customerGroupIds: input.customerGroupIds,
+      exemptGroupIds: tax.exemptGroupIds,
     }).reduce((sum, rate) => sum + rate.rateBp, 0)
     const split = splitGrossNet({ amount: price.price.amount, rateBp, includesTax })
     out.push({

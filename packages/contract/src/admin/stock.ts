@@ -23,7 +23,12 @@ const text = z.string().trim().max(200).nullish()
 const locationSchema = z.object({
   publicId: z.string(),
   name: z.string(),
+  addressLine1: z.string().nullable(),
+  addressLine2: z.string().nullable(),
   city: z.string().nullable(),
+  region: z.string().nullable(),
+  district: z.string().nullable(),
+  postalCode: z.string().nullable(),
   countryCode: z.string().nullable(),
   active: z.boolean(),
   pickupEnabled: z.boolean(),
@@ -35,33 +40,39 @@ export const adminStockLocationsList = adminProcedure("stock:read")
   .input(z.object({}))
   .output(z.array(locationSchema))
 
+const locationInput = z.object({
+  name: z.string().trim().min(1).max(200),
+  addressLine1: text,
+  addressLine2: text,
+  city: text,
+  region: text,
+  district: text,
+  postalCode: z.string().trim().max(20).nullish(),
+  countryCode: z
+    .string()
+    .regex(/^[A-Z]{2}$/)
+    .nullish(),
+  active: z.boolean().optional(),
+  pickupEnabled: z.boolean().optional(),
+  channelPriority: z.number().int().min(0).optional(),
+})
+
 /** Creates a warehouse; if `channelPriority` is given, also links it to `ctx.channel`. */
 export const adminStockLocationsCreate = adminProcedure("stock:write")
   .meta(agentTool({ risk: "write", summary: "Create a stock location and optionally link it." }))
-  .input(
-    z.object({
-      name: z.string().trim().min(1).max(200),
-      addressLine1: text,
-      addressLine2: text,
-      city: text,
-      region: text,
-      district: text,
-      postalCode: z.string().trim().max(20).nullish(),
-      countryCode: z
-        .string()
-        .regex(/^[A-Z]{2}$/)
-        .nullish(),
-      active: z.boolean().optional(),
-      pickupEnabled: z.boolean().optional(),
-      channelPriority: z.number().int().min(0).optional(),
-    }),
-  )
+  .input(locationInput)
   .output(z.object({ ok: z.literal(true), publicId: z.string() }))
 
-/** Renames an existing warehouse; `changed` is false when the name is already the same. */
-export const adminStockLocationsRename = adminProcedure("stock:write")
-  .meta(agentTool({ risk: "write", summary: "Rename a stock location (warehouse)." }))
-  .input(z.object({ publicId: publicIdSchema, name: z.string().trim().min(1).max(200) }))
+/** Changes what is given of a warehouse; `changed` is false when all of it is the same already. */
+export const adminStockLocationsUpdate = adminProcedure("stock:write")
+  .meta(
+    agentTool({
+      risk: "write",
+      summary:
+        "Change a stock location: name, address, whether it is active or offers pickup, and its priority in this channel (lower is used first).",
+    }),
+  )
+  .input(z.object({ publicId: publicIdSchema, patch: locationInput.partial() }))
   .output(z.object({ ok: z.literal(true), changed: z.boolean() }))
 
 /** Deletes an empty warehouse; 409 while it holds stock, serves pickup or is the only one. */
@@ -95,7 +106,7 @@ export const adminStock = {
   locations: {
     list: adminStockLocationsList,
     create: adminStockLocationsCreate,
-    rename: adminStockLocationsRename,
+    update: adminStockLocationsUpdate,
     delete: adminStockLocationsDelete,
   },
   levels: {

@@ -43,6 +43,8 @@ export const customerGroups = sqliteTable(
     // closed schema; at most 12 conditions, 2 levels
     rule: text("rule", { mode: "json" }).$type<Record<string, unknown>>(),
     affectsCommerce: integer("affects_commerce", { mode: "boolean" }).notNull(),
+    // its members pay no tax; only for a group that affects commerce
+    taxExempt: integer("tax_exempt", { mode: "boolean" }).notNull().default(false),
     ruleVersion: integer("rule_version").notNull().default(0),
     lastEvaluatedAt: integer("last_evaluated_at"),
     metadata: text("metadata", { mode: "json" }).$type<Record<string, unknown>>(),

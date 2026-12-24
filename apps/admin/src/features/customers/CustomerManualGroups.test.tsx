@@ -11,6 +11,7 @@ const group = {
   name: "VIP",
   description: null,
   affectsCommerce: true,
+  taxExempt: false,
   memberCount: 2,
   createdAt: 0,
   updatedAt: 1_700_000_000_000,
@@ -30,6 +31,7 @@ describe("CustomerManualGroups", () => {
     await user.click(await screen.findByRole("button", { name: "Edit" }))
     const dialog = await screen.findByRole("dialog", { hidden: true })
     await user.type(within(dialog).getByLabelText("Description"), "Wholesale buyers")
+    await user.click(within(dialog).getByLabelText("Tax exempt"))
     await user.click(within(dialog).getByRole("button", { name: "Save" }))
 
     await waitFor(() =>
@@ -37,6 +39,7 @@ describe("CustomerManualGroups", () => {
         id: "grp_1",
         name: "VIP",
         description: "Wholesale buyers",
+        taxExempt: true,
       }),
     )
   })

@@ -67,6 +67,14 @@ describe("taxLine", () => {
     ])
   })
 
+  it("a member of an exempt group pays none of the rates", () => {
+    const rates = [rate(1, { rateBp: 2000 })]
+    const input = { rates, zoneId: 1, taxCategoryId: 10, exemptGroupIds: [7] }
+    expect(taxLine({ ...input, customerGroupIds: [7, 8] })).toEqual([])
+    expect(taxLine({ ...input, customerGroupIds: [8] })).toHaveLength(1)
+    expect(taxLine(input)).toHaveLength(1)
+  })
+
   it("a group exemption replaces the general rate; lowest across multiple groups", () => {
     expect(taxLine({ rates, zoneId: 1, taxCategoryId: 10, customerGroupIds: [8] })).toEqual([
       { taxRateId: 3, rateBp: 500 },

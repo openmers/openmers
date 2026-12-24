@@ -3,6 +3,7 @@ import {
   type ExternalTaxPort,
   type QuoteWithFallbackOptions,
   quoteWithFallback,
+  taxExempt,
 } from "../../tax"
 import { type CartData, UNTAXED } from "../queries/cartData"
 import { calculate } from "./calculate"
@@ -64,7 +65,8 @@ export async function calculateWithExternalTax(
   const address = toAddress(data.cart.shippingAddress)
   // no address: an external service cannot place the sale, the channel default zone applies
   const taxable = internal.lines.filter((l) => l.taxCategoryId !== UNTAXED)
-  if (!port || !address || taxable.length === 0) {
+  const exempt = taxExempt(config.customerGroupIds, config.tax.exemptGroupIds)
+  if (!port || !address || exempt || taxable.length === 0) {
     return { ...internal, taxSource: "internal" }
   }
   const category = (id: number) =>

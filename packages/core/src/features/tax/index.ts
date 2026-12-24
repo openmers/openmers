@@ -37,7 +37,7 @@ export {
 export { loadTaxConfig } from "./queries/loadTaxConfig"
 export { createTaxRegistry, type TaxRegistry, type TaxSnapshot } from "./registry/taxRegistry"
 export { type SetTaxRateInput, type SetTaxRateResult, setTaxRate } from "./setTaxRate"
-export { type TaxLineInput, type TaxLineRate, taxLine } from "./strategies/taxLine"
+export { type TaxLineInput, type TaxLineRate, taxExempt, taxLine } from "./strategies/taxLine"
 export { type TaxZoneInput, taxZone, zoneMatch } from "./strategies/taxZone"
 export {
   type Address,

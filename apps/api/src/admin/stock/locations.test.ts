@@ -14,8 +14,8 @@ describe("admin stock locations", () => {
     const { publicId } = (await created.json()) as { publicId: string }
 
     const renamed = await h.call(
-      "stock/locations/rename",
-      { publicId, name: "  Main depot  " },
+      "stock/locations/update",
+      { publicId, patch: { name: "  Main depot  " } },
       cookie,
     )
     expect(renamed.status).toBe(200)
@@ -31,18 +31,36 @@ describe("admin stock locations", () => {
     const all = (await (await h.call("stock/locations/list", {}, cookie)).json()) as Location[]
     expect(all.find((item) => item.publicId === second)).toMatchObject({ channelPriority: 3 })
 
-    const same = await h.call("stock/locations/rename", { publicId, name: "Main depot" }, cookie)
+    const same = await h.call(
+      "stock/locations/update",
+      { publicId, patch: { name: "Main depot" } },
+      cookie,
+    )
     expect(await same.json()).toEqual({ ok: true, changed: false })
+
+    const patch = { addressLine1: "1 Main St", city: "Springfield", pickupEnabled: true }
+    const moved = { ...patch, channelPriority: 5 }
+    await h.call("stock/locations/update", { publicId, patch: moved }, cookie)
+    const now = (await (await h.call("stock/locations/list", {}, cookie)).json()) as Location[]
+    expect(now.find((item) => item.publicId === publicId)).toMatchObject({
+      name: "Main depot",
+      ...moved,
+    })
+    expect(now.find((item) => item.publicId === second)).toMatchObject({ channelPriority: 3 })
   })
 
   it("rejects a blank name and an unknown warehouse", async () => {
     const h = await harness()
     const cookie = await setupAndLogin(h)
-    const blank = await h.call("stock/locations/rename", { publicId: "loc_x", name: "   " }, cookie)
+    const blank = await h.call(
+      "stock/locations/update",
+      { publicId: "loc_x", patch: { name: "   " } },
+      cookie,
+    )
     expect(blank.status).toBe(400)
     const missing = await h.call(
-      "stock/locations/rename",
-      { publicId: "loc_missing", name: "Depot" },
+      "stock/locations/update",
+      { publicId: "loc_missing", patch: { name: "Depot" } },
       cookie,
     )
     expect(missing.status).toBe(404)
@@ -130,13 +148,17 @@ describe("admin stock locations", () => {
     const stock = rpcTestClient(h.app, HOST, pair(cookieOf(login))).admin.stock
     expect((await stock.locations.list.$post({ json: {} })).status).toBe(200)
     expect(
-      (await stock.locations.rename.$post({ json: { publicId: "loc_x", name: "Depot" } })).status,
+      (
+        await stock.locations.update.$post({
+          json: { publicId: "loc_x", patch: { name: "Depot" } },
+        })
+      ).status,
     ).toBe(403)
 
     const owner = rpcTestClient(h.app, HOST, ownerCookie).admin.stock
     const created = await owner.locations.create.$post({ json: { name: "Depot" } })
     const { publicId } = (await created.json()) as { publicId: string }
-    await owner.locations.rename.$post({ json: { publicId, name: "Renamed depot" } })
+    await owner.locations.update.$post({ json: { publicId, patch: { name: "Renamed depot" } } })
     const audit = h.sqlite.read
       .prepare(
         "SELECT action, entity_type, entity_public_id FROM audit_log WHERE entity_public_id = ?",

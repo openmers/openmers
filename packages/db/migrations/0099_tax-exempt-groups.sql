@@ -1,0 +1,1 @@
+ALTER TABLE `customer_groups` ADD `tax_exempt` integer DEFAULT false NOT NULL;

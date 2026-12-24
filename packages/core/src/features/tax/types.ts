@@ -39,4 +39,10 @@ export type TaxRate = {
 }
 
 /** In-memory tax table (09-vergi §1: all in memory). */
-export type TaxConfig = { zones: Zone[]; categories: TaxCategory[]; rates: TaxRate[] }
+export type TaxConfig = {
+  zones: Zone[]
+  categories: TaxCategory[]
+  rates: TaxRate[]
+  /** Customer groups whose members pay no tax. */
+  exemptGroupIds?: readonly number[]
+}

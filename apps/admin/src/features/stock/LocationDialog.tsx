@@ -22,6 +22,8 @@ import {
   type CreateLocationInput,
   emptyLocation,
   type LocationValues,
+  locationValues,
+  type StockLocation,
   toCreateInput,
 } from "./stockForm"
 
@@ -43,25 +45,35 @@ const textFields: TextField[] = [
   { name: "countryCode", label: "Country code", hint: "Two-letter ISO code, e.g. TR." },
 ]
 
-/** Create a warehouse with the exact `admin.stock.locations.create` fields. */
-export function CreateLocationDialog({
+/** Adds a warehouse, or changes `location`; mount it with a `key` per location. */
+export function LocationDialog({
+  location,
   open,
   onOpenChange,
 }: {
+  location?: StockLocation
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
   const queryClient = useQueryClient()
-  const [values, setValues] = useState<LocationValues>(emptyLocation)
+  const [values, setValues] = useState<LocationValues>(
+    location ? locationValues(location) : emptyLocation,
+  )
   const [error, setError] = useState<string | null>(null)
   const [touched, setTouched] = useState(false)
   const [submitted, setSubmitted] = useState(false)
-  const create = useMutation({
-    mutationFn: (input: CreateLocationInput) => rpc.admin.stock.locations.create(input),
+  const save = useMutation({
+    mutationFn: async (input: CreateLocationInput) => {
+      if (location) {
+        await rpc.admin.stock.locations.update({ publicId: location.publicId, patch: input })
+      } else {
+        await rpc.admin.stock.locations.create(input)
+      }
+    },
     onSuccess: () => {
-      toast.success("Location created")
+      toast.success(location ? "Location saved" : "Location created")
       void queryClient.invalidateQueries({ queryKey: rpc.admin.stock.locations.key() })
-      setValues(emptyLocation)
+      if (!location) setValues(emptyLocation)
       setError(null)
       setTouched(false)
       setSubmitted(false)
@@ -94,11 +106,11 @@ export function CreateLocationDialog({
           onSubmit={(event) => {
             event.preventDefault()
             setSubmitted(true)
-            if (values.name.trim() !== "") create.mutate(toCreateInput(values))
+            if (values.name.trim() !== "") save.mutate(toCreateInput(values))
           }}
         >
           <FocusModalHeader>
-            <FocusModalTitle>Create location</FocusModalTitle>
+            <FocusModalTitle>{location ? "Edit location" : "Create location"}</FocusModalTitle>
           </FocusModalHeader>
           <FocusModalBody className="flex flex-col gap-3">
             {error ? (
@@ -139,8 +151,10 @@ export function CreateLocationDialog({
                 inputMode="numeric"
                 value={values.channelPriority}
                 placeholder="Optional"
+                aria-describedby="channelPriority-hint"
                 onChange={(event) => set("channelPriority", event.target.value)}
               />
+              <Hint id="channelPriority-hint">Orders take stock from the lowest number first.</Hint>
             </div>
             <div className="flex items-center gap-2">
               <Checkbox
@@ -161,12 +175,12 @@ export function CreateLocationDialog({
           </FocusModalBody>
           <FocusModalFooter>
             <FocusModalClose asChild>
-              <Button type="button" variant="secondary" disabled={create.isPending}>
+              <Button type="button" variant="secondary" disabled={save.isPending}>
                 Cancel
               </Button>
             </FocusModalClose>
-            <Button type="submit" isLoading={create.isPending} disabled={values.name.trim() === ""}>
-              Create location
+            <Button type="submit" isLoading={save.isPending} disabled={values.name.trim() === ""}>
+              {location ? "Save" : "Create location"}
             </Button>
           </FocusModalFooter>
         </form>

@@ -43,6 +43,21 @@ export const emptyLocation: LocationValues = {
   channelPriority: "",
 }
 
+/** The form of a location that exists already. */
+export const locationValues = (location: StockLocation): LocationValues => ({
+  name: location.name,
+  addressLine1: location.addressLine1 ?? "",
+  addressLine2: location.addressLine2 ?? "",
+  city: location.city ?? "",
+  region: location.region ?? "",
+  district: location.district ?? "",
+  postalCode: location.postalCode ?? "",
+  countryCode: location.countryCode ?? "",
+  active: location.active,
+  pickupEnabled: location.pickupEnabled,
+  channelPriority: location.channelPriority?.toString() ?? "",
+})
+
 const text = (value: string) => {
   const trimmed = value.trim()
   return trimmed === "" ? null : trimmed
