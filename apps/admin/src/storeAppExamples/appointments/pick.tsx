@@ -1,6 +1,6 @@
 import { shop } from "@openmers/app"
 import { Alert, Button, Text } from "@openmers/ui"
-import { useCallback, useEffect, useState } from "react"
+import { useEffect, useState } from "react"
 
 type Free = { minutes: number; starts: string[] } | null
 type Held = { value: string } | { taken: true }
@@ -20,6 +20,8 @@ const TEXTS = {
   },
 }
 
+const freeTimes = (product: string) => shop.run("free", { product }) as Promise<Free>
+
 export default function Pick({ lang, product }: { lang: string; product: { id: string } }) {
   const t = lang.startsWith("tr") ? TEXTS.tr : TEXTS.en
   const [free, setFree] = useState<Free>(null)
@@ -27,13 +29,16 @@ export default function Pick({ lang, product }: { lang: string; product: { id: s
   const [value, setValue] = useState<string>()
   const [problem, setProblem] = useState<string>()
   const [busy, setBusy] = useState(false)
-  const load = useCallback(
-    () => shop.run("free", { product: product.id }).then((found) => setFree(found as Free)),
-    [product.id],
-  )
   useEffect(() => {
-    load().catch((error: Error) => setProblem(error.message))
-  }, [load])
+    // an answer for the product shown before is not used
+    let left = false
+    freeTimes(product.id)
+      .then((found) => !left && setFree(found))
+      .catch((error: Error) => !left && setProblem(error.message))
+    return () => {
+      left = true
+    }
+  }, [product.id])
 
   async function pick(start: string) {
     setBusy(true)
@@ -44,7 +49,7 @@ export default function Pick({ lang, product }: { lang: string; product: { id: s
         setValue(held.value)
         shop.answer("slot", held.value)
       } else setProblem(t.taken)
-      await load()
+      setFree(await freeTimes(product.id))
     } catch (error) {
       setProblem((error as Error).message)
     } finally {

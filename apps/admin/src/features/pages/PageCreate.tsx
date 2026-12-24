@@ -16,7 +16,6 @@ export function PageCreate() {
   const { can } = usePermissions()
   const languages = useShopLanguages()
   const [values, setValues] = useState<PageFormValues>(() => emptyPage(languages))
-  const [channelIds, setChannelIds] = useState<string[]>([])
   const [errors, setErrors] = useState<PageErrors>({})
   const canReadChannels = can("channels:read")
   const channels = useQuery({
@@ -24,11 +23,7 @@ export function PageCreate() {
     enabled: canReadChannels,
   })
 
-  const selection = useDefaultChannel({
-    channels: canReadChannels ? channels.data : undefined,
-    value: channelIds,
-    onChange: setChannelIds,
-  })
+  const selection = useDefaultChannel(canReadChannels ? channels.data : undefined)
 
   const create = useMutation({
     mutationFn: async () => {
@@ -36,8 +31,11 @@ export function PageCreate() {
       if (Object.keys(found).length > 0) throw Object.assign(new Error("invalid"), { found })
       const result = await rpc.admin.pages.create(input)
       // Untouched: the API already linked the request channel.
-      if (canReadChannels && selection.isTouched()) {
-        await rpc.admin.pages.setChannels({ publicId: result.publicId, channelIds })
+      if (canReadChannels && selection.chosen) {
+        await rpc.admin.pages.setChannels({
+          publicId: result.publicId,
+          channelIds: selection.chosen,
+        })
       }
       return result
     },
@@ -59,11 +57,8 @@ export function PageCreate() {
       canSave={can("pages:write")}
       pending={create.isPending}
       channels={canReadChannels ? channels.data : undefined}
-      channelIds={channelIds}
-      onChannelChange={(next) => {
-        selection.markTouched()
-        setChannelIds(next)
-      }}
+      channelIds={selection.channelIds}
+      onChannelChange={selection.choose}
       onChange={setValues}
       onSubmit={() => create.mutate()}
       header={

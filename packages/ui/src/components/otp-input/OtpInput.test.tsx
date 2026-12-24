@@ -84,4 +84,9 @@ describe("OtpInput", () => {
     // `aria-label` goes to the hidden input that receives the typing.
     expect(screen.getByLabelText("Kod")).toBeInTheDocument()
   })
+
+  it("takes the focus when asked to", () => {
+    render(<OtpInput autoFocus aria-label="Code" />)
+    expect(screen.getByLabelText("Code")).toHaveFocus()
+  })
 })

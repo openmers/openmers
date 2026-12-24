@@ -1,3 +1,4 @@
+// oxlint-disable react-you-might-not-need-an-effect/no-event-handler -- the end of a turn arrives from the server
 import { useEffect, useRef } from "react"
 import type { rpc } from "../../lib/api"
 import { showAdminScreen } from "./adminScreen"

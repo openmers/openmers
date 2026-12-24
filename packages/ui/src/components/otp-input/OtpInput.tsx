@@ -1,4 +1,4 @@
-import { type ComponentProps, Fragment, type ReactNode, useEffect, useRef, useState } from "react"
+import { type ComponentProps, Fragment, type ReactNode, useState } from "react"
 import { m } from "../../paraglide/messages.js"
 import { cn } from "../../utils/cn"
 
@@ -39,12 +39,7 @@ export function OtpInput({
   const safeGroupSize = Math.max(1, groupSize)
   const [internal, setInternal] = useState(defaultValue)
   const [focused, setFocused] = useState(false)
-  const inputRef = useRef<HTMLInputElement>(null)
   const value = valueProp ?? internal
-
-  useEffect(() => {
-    if (autoFocus) inputRef.current?.focus()
-  }, [autoFocus])
 
   function handleChange(raw: string) {
     const next = raw.replace(/\D/g, "").slice(0, codeLength)
@@ -95,7 +90,8 @@ export function OtpInput({
         </Fragment>
       ))}
       <input
-        ref={inputRef}
+        // biome-ignore lint/a11y/noAutofocus: only when the page asks for it, as `Input` does
+        autoFocus={autoFocus}
         value={value}
         onChange={(event) => handleChange(event.target.value)}
         onFocus={() => setFocused(true)}

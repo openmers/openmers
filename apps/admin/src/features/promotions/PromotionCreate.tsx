@@ -24,7 +24,7 @@ type Submit = { input: CreateInput; channelIds?: string[] }
 export function PromotionCreate({ kind }: { kind: PromotionKind }) {
   const navigate = useNavigate()
   const { can } = usePermissions()
-  const [values, setValues] = useState<PromotionFormValues>(() => ({
+  const [entered, setValues] = useState<PromotionFormValues>(() => ({
     ...emptyPromotion,
     actions: startActions(kind),
   }))
@@ -35,11 +35,8 @@ export function PromotionCreate({ kind }: { kind: PromotionKind }) {
     enabled: canReadChannels,
   })
   const channelOptions = canReadChannels ? channels.data : undefined
-  const selection = useDefaultChannel({
-    channels: channelOptions,
-    value: values.channelIds,
-    onChange: (channelIds) => setValues((current) => ({ ...current, channelIds })),
-  })
+  const selection = useDefaultChannel(channelOptions)
+  const values = { ...entered, channelIds: selection.channelIds }
 
   const create = useMutation({
     mutationFn: async ({ input, channelIds }: Submit) => {
@@ -57,7 +54,7 @@ export function PromotionCreate({ kind }: { kind: PromotionKind }) {
   })
 
   function changeValues(next: PromotionFormValues) {
-    if (next.channelIds !== values.channelIds) selection.markTouched()
+    if (next.channelIds !== values.channelIds) selection.choose(next.channelIds)
     setValues(next)
   }
 
@@ -67,7 +64,7 @@ export function PromotionCreate({ kind }: { kind: PromotionKind }) {
     setErrors(found)
     if (Object.keys(found).length > 0) return
     // Untouched: the API already linked the request channel, so do not replace that link.
-    const channelIds = channelOptions && selection.isTouched() ? values.channelIds : undefined
+    const channelIds = channelOptions && selection.chosen ? selection.chosen : undefined
     create.mutate({ input, channelIds })
   }
 

@@ -1,5 +1,33 @@
 {
   "root": false,
   "extends": "//",
-  "files": { "includes": ["**", "!**/paraglide", "!src/theme.css", "!playground/style.css"] }
+  "files": {
+    "includes": ["**", "!**/paraglide", "!src/theme.css", "!playground/style.css"]
+  },
+  "linter": {
+    "rules": {
+      "style": {
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "paths": {
+              "react": {
+                "importNames": ["forwardRef", "useContext"],
+                "message": "React 19: ref is a prop, and use(Context) reads a context. See apps/admin/REACT.md."
+              }
+            }
+          }
+        },
+        "noRestrictedGlobals": {
+          "level": "error",
+          "options": {
+            "deniedGlobals": {
+              "localStorage": "It throws where storage is blocked: the app keeps choices, not the kit.",
+              "sessionStorage": "It throws where storage is blocked: the app keeps choices, not the kit."
+            }
+          }
+        }
+      }
+    }
+  }
 }

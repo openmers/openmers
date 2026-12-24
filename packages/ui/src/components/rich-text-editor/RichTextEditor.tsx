@@ -113,6 +113,7 @@ export function RichTextEditor({
 
   // Follow changes made from outside, such as a template or a reset form.
   useEffect(() => {
+    // oxlint-disable-next-line react-you-might-not-need-an-effect/no-event-handler -- the editor keeps its own document
     if (value === sent.current) return
     sent.current = value
     editor.commands.setContent(toEditor(value, variables), { emitUpdate: false })

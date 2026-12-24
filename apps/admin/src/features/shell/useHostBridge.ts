@@ -35,6 +35,7 @@ export function useHostBridge(enabled: boolean) {
   }, [enabled, router, queryClient])
 
   useEffect(() => {
+    // oxlint-disable-next-line react-you-might-not-need-an-effect/no-event-handler -- tells the window around this frame
     if (enabled && window.parent !== window) {
       const path = stripAdminBase(withoutEmbedded(href))
       sendBridge(window.parent, { type: "routeChanged", path })

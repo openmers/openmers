@@ -1,6 +1,6 @@
 import { shop } from "@openmers/app"
 import { Alert, Button, Text } from "@openmers/ui"
-import { useCallback, useEffect, useState } from "react"
+import { useEffect, useState } from "react"
 
 type Mine = { points: number; step: number; credit: number; spend: number; currency: string } | null
 
@@ -23,23 +23,26 @@ const TEXTS = {
   },
 }
 
+const myPoints = () => shop.run("mine") as Promise<Mine>
+
 export default function MyPoints({ lang }: { lang: string }) {
   const t = lang.startsWith("tr") ? TEXTS.tr : TEXTS.en
   const [mine, setMine] = useState<Mine>()
   const [given, setGiven] = useState<number>()
   const [problem, setProblem] = useState<string>()
   const [busy, setBusy] = useState(false)
-  const load = useCallback(() => shop.run("mine").then((found) => setMine(found as Mine)), [])
   useEffect(() => {
-    load().catch((error: Error) => setProblem(error.message))
-  }, [load])
+    myPoints()
+      .then(setMine)
+      .catch((error: Error) => setProblem(error.message))
+  }, [])
 
   async function redeem() {
     setBusy(true)
     setProblem(undefined)
     try {
       setGiven(((await shop.run("redeem")) as { given: number }).given)
-      await load()
+      setMine(await myPoints())
     } catch (error) {
       setProblem((error as Error).message)
     } finally {

@@ -22,7 +22,6 @@ export function PostCreate() {
   const { can } = usePermissions()
   const languages = useShopLanguages()
   const [values, setValues] = useState<PostFormValues>(() => emptyPost(languages))
-  const [channelIds, setChannelIds] = useState<string[]>([])
   const [tagIds, setTagIds] = useState<string[]>([])
   const [errors, setErrors] = useState<PostErrors>({})
   const canReadChannels = can("channels:read")
@@ -48,11 +47,7 @@ export function PostCreate() {
   ].find((error) => error !== null)
   const queryError = failed ? toApiError(failed).message : undefined
 
-  const selection = useDefaultChannel({
-    channels: canReadChannels ? channels.data : undefined,
-    value: channelIds,
-    onChange: setChannelIds,
-  })
+  const selection = useDefaultChannel(canReadChannels ? channels.data : undefined)
 
   const create = useMutation({
     mutationFn: async () => {
@@ -60,8 +55,11 @@ export function PostCreate() {
       if (Object.keys(found).length > 0) throw Object.assign(new Error("invalid"), { found })
       const result = await rpc.admin.posts.create(input)
       // Untouched: the API already linked the request channel.
-      if (canReadChannels && selection.isTouched()) {
-        await rpc.admin.posts.setChannels({ publicId: result.publicId, channelIds })
+      if (canReadChannels && selection.chosen) {
+        await rpc.admin.posts.setChannels({
+          publicId: result.publicId,
+          channelIds: selection.chosen,
+        })
       }
       if (tagIds.length > 0) {
         await rpc.admin.posts.setTags({ publicId: result.publicId, tagIds })
@@ -86,15 +84,12 @@ export function PostCreate() {
       canSave={can("pages:write")}
       pending={create.isPending}
       channels={canReadChannels ? channels.data : undefined}
-      channelIds={channelIds}
+      channelIds={selection.channelIds}
       tags={canReadTags ? tags.data?.items : undefined}
       tagIds={tagIds}
       media={canReadMedia ? coverMediaOptions(media.data?.items ?? []) : undefined}
       queryError={queryError}
-      onChannelChange={(next) => {
-        selection.markTouched()
-        setChannelIds(next)
-      }}
+      onChannelChange={selection.choose}
       onTagChange={setTagIds}
       onChange={setValues}
       onSubmit={() => create.mutate()}

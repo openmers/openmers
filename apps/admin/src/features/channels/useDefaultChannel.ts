@@ -1,37 +1,15 @@
-import { useEffect, useRef } from "react"
+import { useState } from "react"
 import { $channel } from "../../lib/channel"
 import type { ChannelOption } from "./ChannelsField"
 
 /**
- * On create the API links the request channel; tick it once options arrive unless the user already
- * touched the field. `isTouched` then decides whether `setChannels` should run at submit.
+ * Channels of a new record. The API links the request channel by itself, so that one shows as ticked until
+ * somebody chooses; `chosen` stays null until then, and only a choice has to be sent with `setChannels`.
  */
-export function useDefaultChannel({
-  channels,
-  value,
-  onChange,
-}: {
-  channels: ChannelOption[] | undefined
-  value: string[]
-  onChange: (channelIds: string[]) => void
-}) {
-  const touched = useRef(false)
-  const activeCode = $channel.get()
-
-  useEffect(() => {
-    if (!channels || touched.current) return
-    // No stored choice: the API resolves the channel from Host, shown here as the default one.
-    const active = channels.find((channel) =>
-      activeCode ? channel.code === activeCode : channel.isDefault,
-    )
-    if (!active) return
-    if (value.length === 0) onChange([active.id])
-  }, [channels, activeCode, value.length, onChange])
-
-  return {
-    markTouched: () => {
-      touched.current = true
-    },
-    isTouched: () => touched.current,
-  }
+export function useDefaultChannel(channels: ChannelOption[] | undefined) {
+  const [chosen, choose] = useState<string[] | null>(null)
+  const code = $channel.get()
+  // No stored choice: the API resolves the channel from Host, shown here as the default one.
+  const active = channels?.find((channel) => (code ? channel.code === code : channel.isDefault))
+  return { channelIds: chosen ?? (active ? [active.id] : []), chosen, choose }
 }

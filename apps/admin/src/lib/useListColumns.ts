@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { m } from "../paraglide/messages.js"
+import { readStored, writeStored } from "./storage"
 
 export type ListScreen = "products" | "orders" | "customers" | "stock"
 
@@ -7,7 +8,7 @@ const keyOf = (screen: ListScreen) => `openmers-hidden-columns:${screen}`
 
 function stored(screen: ListScreen): string[] {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(keyOf(screen)) ?? "[]")
+    const value: unknown = JSON.parse(readStored(keyOf(screen)) ?? "[]")
     return Array.isArray(value) ? value.filter((id) => typeof id === "string") : []
   } catch {
     return []
@@ -19,11 +20,7 @@ export function useListColumns(screen: ListScreen) {
   const [hidden, set] = useState(() => stored(screen))
   const setHidden = (next: string[]) => {
     set(next)
-    try {
-      localStorage.setItem(keyOf(screen), JSON.stringify(next))
-    } catch {
-      // storage blocked: the choice lasts until the page is left
-    }
+    writeStored(keyOf(screen), JSON.stringify(next))
   }
   return {
     hidden,

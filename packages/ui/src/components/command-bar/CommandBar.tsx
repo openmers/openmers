@@ -1,5 +1,5 @@
 import { Popover as PopoverPrimitive } from "radix-ui"
-import { type ComponentProps, type ReactNode, useEffect } from "react"
+import { type ComponentProps, type ReactNode, useEffect, useEffectEvent } from "react"
 import { Kbd } from "../../ui/kbd"
 import { cn } from "../../utils/cn"
 
@@ -88,6 +88,7 @@ export function CommandBarCommand({
   disabled,
   ...rest
 }: CommandProps) {
+  const run = useEffectEvent(action)
   useEffect(() => {
     if (disabled) return
     function handleKeyDown(event: KeyboardEvent) {
@@ -95,12 +96,12 @@ export function CommandBarCommand({
       if (event.key.toLowerCase() === shortcut.toLowerCase()) {
         event.preventDefault()
         event.stopPropagation()
-        action()
+        run()
       }
     }
     document.addEventListener("keydown", handleKeyDown)
     return () => document.removeEventListener("keydown", handleKeyDown)
-  }, [action, shortcut, disabled])
+  }, [shortcut, disabled])
 
   return (
     <button

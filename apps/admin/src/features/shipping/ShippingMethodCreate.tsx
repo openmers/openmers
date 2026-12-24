@@ -38,12 +38,12 @@ export function ShippingMethodCreate() {
   const { loadFailed, ...options } = useShippingOptions()
   // A new shop has one zone, its own country; shipping worldwide at a home fee must be a choice.
   const onlyZone = options.zones?.length === 1 ? options.zones[0]?.id : undefined
-  const values = zoneChosen || !onlyZone ? entered : { ...entered, zoneId: onlyZone }
-  const selection = useDefaultChannel({
-    channels: channelOptions,
-    value: values.channelIds,
-    onChange: (channelIds) => setValues((current) => ({ ...current, channelIds })),
-  })
+  const selection = useDefaultChannel(channelOptions)
+  const values = {
+    ...entered,
+    channelIds: selection.channelIds,
+    zoneId: zoneChosen || !onlyZone ? entered.zoneId : onlyZone,
+  }
 
   const create = useMutation({
     mutationFn: async ({ input, channelIds }: Submit) => {
@@ -64,7 +64,7 @@ export function ShippingMethodCreate() {
   })
 
   function changeValues(next: ShippingFormValues) {
-    if (next.channelIds !== values.channelIds) selection.markTouched()
+    if (next.channelIds !== values.channelIds) selection.choose(next.channelIds)
     if (next.zoneId !== values.zoneId) setZoneChosen(true)
     setValues(next)
   }
@@ -74,7 +74,7 @@ export function ShippingMethodCreate() {
     setErrors(found)
     if (Object.keys(found).length > 0) return
     // Untouched: the API already linked the request channel, so do not replace that link.
-    const channelIds = channelOptions && selection.isTouched() ? values.channelIds : undefined
+    const channelIds = channelOptions && selection.chosen ? selection.chosen : undefined
     create.mutate({ input, channelIds })
   }
 

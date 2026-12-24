@@ -1,5 +1,5 @@
 import { useStore } from "@nanostores/react"
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react"
 import { adminHref } from "../../lib/basePath"
 import { $channel } from "../../lib/channel"
 import { type AdminMessage, listenBridge, sendBridge, withEmbedded } from "../../lib/hostBridge"
@@ -34,8 +34,6 @@ export function AdminTab({
   const [path, setPath] = useState(initialPath)
   // `src` only changes on an explicit (re)load; in-frame navigation never touches it.
   const [load, setLoad] = useState({ src: initialPath, key: 0 })
-  const channel = useStore($channel)
-  const loadedChannel = useRef(channel)
   const agentChanges = useStore($agentChanges)
   const seenChanges = useRef(agentChanges)
   const refetch = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -76,6 +74,8 @@ export function AdminTab({
     [track, onPage],
   )
 
+  const activate = useEffectEvent(onActivate)
+
   // Ctrl/Cmd+K outside the iframe opens the embedded search, switching to Admin first when hidden.
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -83,25 +83,22 @@ export function AdminTab({
         return
       if (event.defaultPrevented) return
       event.preventDefault()
-      if (!active) onActivate()
+      if (!active) activate()
       if (ready.current) sendBridge(frame.current?.contentWindow, { type: "openSearch" })
       else pendingSearch.current = true
     }
     window.addEventListener("keydown", onKeyDown)
     return () => window.removeEventListener("keydown", onKeyDown)
-  }, [active, onActivate])
+  }, [active])
 
   // The embedded admin reads the channel once at start-up; a host channel switch reloads it in place.
-  useEffect(() => {
-    if (loadedChannel.current === channel) return
-    loadedChannel.current = channel
-    reload()
-  }, [channel, reload])
+  useEffect(() => $channel.listen(reload), [reload])
 
   // Agent writes land outside this frame; refetch its data in place so unsaved form input survives. A working
   // agent reports a step every second or two and a screen may load a dozen lists, so the steps in between wait
   // for one refetch, and a hidden screen for the moment it is opened.
   useEffect(() => {
+    // oxlint-disable-next-line react-you-might-not-need-an-effect/no-event-handler -- follows writes made by the agent, not a click
     if (!active || refetch.current !== undefined || seenChanges.current === agentChanges) return
     refetch.current = setTimeout(
       () => {
@@ -129,10 +126,10 @@ export function AdminTab({
     () =>
       $adminScreen.listen((screen) => {
         if (!screen) return
-        onActivate()
+        activate()
         go(screen.path)
       }),
-    [go, onActivate],
+    [go],
   )
 
   return (

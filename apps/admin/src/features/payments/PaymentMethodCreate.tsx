@@ -33,7 +33,7 @@ export function PaymentMethodCreate() {
 function CreateForm({ defs }: { defs: readonly HandlerDef[] }) {
   const navigate = useNavigate()
   const { can } = usePermissions()
-  const [values, setValues] = useState<PaymentFormValues>(() => emptyPayment(defs))
+  const [entered, setValues] = useState<PaymentFormValues>(() => emptyPayment(defs))
   const [errors, setErrors] = useState<FieldErrors>({})
   const canReadChannels = can("channels:read")
   const channels = useQuery({
@@ -43,11 +43,8 @@ function CreateForm({ defs }: { defs: readonly HandlerDef[] }) {
   const channelOptions = canReadChannels ? channels.data : undefined
   const queryError =
     canReadChannels && channels.error ? toApiError(channels.error).message : undefined
-  const selection = useDefaultChannel({
-    channels: channelOptions,
-    value: values.channelIds,
-    onChange: (channelIds) => setValues((current) => ({ ...current, channelIds })),
-  })
+  const selection = useDefaultChannel(channelOptions)
+  const values = { ...entered, channelIds: selection.channelIds }
 
   const create = useMutation({
     mutationFn: async ({ input, channelIds }: Submit) => {
@@ -68,7 +65,7 @@ function CreateForm({ defs }: { defs: readonly HandlerDef[] }) {
   })
 
   function changeValues(next: PaymentFormValues) {
-    if (next.channelIds !== values.channelIds) selection.markTouched()
+    if (next.channelIds !== values.channelIds) selection.choose(next.channelIds)
     setValues(next)
   }
 
@@ -77,7 +74,7 @@ function CreateForm({ defs }: { defs: readonly HandlerDef[] }) {
     setErrors(found)
     if (Object.keys(found).length > 0) return
     // Untouched: the API already linked the request channel, so do not replace that link.
-    const channelIds = channelOptions && selection.isTouched() ? values.channelIds : undefined
+    const channelIds = channelOptions && selection.chosen ? selection.chosen : undefined
     create.mutate({ input, channelIds })
   }
 
