@@ -1,3 +1,5 @@
+import { getLocale } from "../paraglide/runtime.js"
+
 // ISO 4217 currencies in use, each with the countries it is the everyday currency of.
 const CURRENCY_COUNTRIES: Record<string, string> = {
   AED: "AE",
@@ -160,4 +162,24 @@ export const CURRENCIES: readonly string[] = Object.keys(CURRENCY_COUNTRIES)
 /** Everyday currency of a country; `USD` where there is none (Antarctica). */
 export function currencyOf(country: string): string {
   return CURRENCIES.find((code) => CURRENCY_COUNTRIES[code]?.split(" ").includes(country)) ?? "USD"
+}
+
+const names = new Intl.DisplayNames([getLocale()], { type: "currency" })
+
+/** "Canadian Dollar (CAD)" in the language of the admin. */
+export function currencyLabel(code: string): string {
+  const name = CURRENCIES.includes(code) ? names.of(code) : undefined
+  return name && name !== code ? `${name} (${code})` : code
+}
+
+/** The short sign people know a currency by ("₺", "$"); empty when it has none. */
+export function currencySign(code: string): string {
+  if (!CURRENCIES.includes(code)) return ""
+  const parts = new Intl.NumberFormat("en", {
+    style: "currency",
+    currency: code,
+    currencyDisplay: "narrowSymbol",
+  }).formatToParts(0)
+  const sign = parts.find((part) => part.type === "currency")?.value ?? ""
+  return sign === code ? "" : sign
 }

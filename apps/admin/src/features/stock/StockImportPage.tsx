@@ -1,25 +1,11 @@
-import {
-  Alert,
-  Badge,
-  Hint,
-  Input,
-  Label,
-  Table,
-  TableBody,
-  TableCell,
-  TableHeader,
-  TableHeaderCell,
-  TableRow,
-  Textarea,
-  toast,
-} from "@openmers/ui"
+import { Alert, toast } from "@openmers/ui"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
+import { CsvFields, CsvResult } from "../../components/CsvImport"
 import { SettingsForm } from "../../components/SettingsForm"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
-import { serverLabel } from "../../lib/serverText"
 import { m } from "../../paraglide/messages.js"
 import { NotFound } from "../shell/NotFound"
 import { importStock, type StockImportResult } from "./importStock"
@@ -31,7 +17,6 @@ export function StockImportPage() {
   const { can } = usePermissions()
   const queryClient = useQueryClient()
   const [text, setText] = useState("")
-  const [fileName, setFileName] = useState<string | null>(null)
   const [result, setResult] = useState<StockImportResult | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -55,11 +40,6 @@ export function StockImportPage() {
     setResult(null)
     setError(null)
   }
-  async function readFile(file: File | undefined) {
-    if (!file) return
-    setFileName(file.name)
-    changeText(await file.text())
-  }
 
   return (
     <SettingsForm
@@ -73,57 +53,14 @@ export function StockImportPage() {
       onSave={() => run.mutate()}
     >
       {error ? <Alert variant="error">{error}</Alert> : null}
-      <div className="flex flex-col gap-1">
-        <Label htmlFor="stock-import-file">{m.csv_file()}</Label>
-        <Input
-          id="stock-import-file"
-          type="file"
-          accept=".csv,text/csv"
-          onChange={(event) => void readFile(event.target.files?.[0])}
-        />
-        {fileName ? <Hint>{fileName}</Hint> : null}
-      </div>
-      <div className="flex flex-col gap-1">
-        <Label htmlFor="stock-import-text">{m.csv_text()}</Label>
-        <Textarea
-          id="stock-import-text"
-          rows={8}
-          placeholder={EXAMPLE}
-          value={text}
-          onChange={(event) => changeText(event.target.value)}
-        />
-        <Hint>{m.columns_sku_location_on_hand()}</Hint>
-      </div>
-      {result ? (
-        <div className="flex flex-col gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge color="green">{m.applied({ applied: result.applied })}</Badge>
-            <Badge color={result.errors.length > 0 ? "red" : "grey"}>
-              {m.errors_2({ count: result.errors.length })}
-            </Badge>
-          </div>
-          {result.errors.length > 0 ? (
-            <div className="overflow-x-auto rounded-lg border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHeaderCell>{m.line_2()}</TableHeaderCell>
-                    <TableHeaderCell>{m.error()}</TableHeaderCell>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {result.errors.map((row) => (
-                    <TableRow key={row.line}>
-                      <TableCell>{row.line}</TableCell>
-                      <TableCell>{serverLabel(row.message)}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          ) : null}
-        </div>
-      ) : null}
+      <CsvFields
+        id="stock-import"
+        value={text}
+        example={EXAMPLE}
+        hint={m.columns_sku_location_on_hand()}
+        onChange={changeText}
+      />
+      {result ? <CsvResult applied={result.applied} errors={result.errors} /> : null}
     </SettingsForm>
   )
 }

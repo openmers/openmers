@@ -23,29 +23,28 @@ const baseList = {
   customerGroups: [],
 }
 
+const priced = (id: string, productName: string, amount: number | null, origin: string) => ({
+  variantPublicId: id,
+  productPublicId: "prod_1",
+  productName,
+  variantName: "",
+  sku: `${productName.toUpperCase()}-1`,
+  thumbnailUrl: null,
+  origin,
+  amount,
+  compareAtAmount: null,
+  mainAmount: 1000,
+})
+
 function handlers(permissions: string[]) {
   return {
     "admin.me": me(permissions),
     "admin.priceLists.list": () => [baseList],
-    "admin.prices.get": () => [],
-    "admin.orders.searchVariants": () => ({
-      items: [
-        {
-          publicId: "var_1",
-          sku: "MUG-1",
-          productName: "Mug",
-          variantName: "",
-          price: null,
-          currency: "USD",
-        },
-      ],
+    "admin.prices.list": () => ({
+      items: [priced("var_1", "Mug", 900, "fixed"), priced("var_2", "Cup", 1330, "rule")],
+      nextCursor: null,
     }),
   }
-}
-
-async function addVariant(user: ReturnType<typeof userEvent.setup>) {
-  await user.type(await screen.findByRole("searchbox", { name: "Search variants" }), "mug")
-  await user.click(await screen.findByRole("button", { name: "Mug · MUG-1" }))
 }
 
 describe("PriceListDetailPage", () => {
@@ -63,103 +62,115 @@ describe("PriceListDetailPage", () => {
     const rate = await screen.findByLabelText("1 USD in EUR")
     await user.clear(rate)
     await user.type(rate, "0")
+    expect(screen.getByText("Enter an exchange rate above 0.")).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Save rule" })).toBeDisabled()
     await user.clear(rate)
     await user.type(rate, "0.9")
+    const percent = screen.getByLabelText("Price adjustment (%)")
+    await user.clear(percent)
+    await user.type(percent, "5")
     await user.type(screen.getByLabelText("Prices end in"), "99")
+    expect(screen.getByText(/^Example: .*100\.00.* becomes .*85\.99/)).toBeInTheDocument()
+    await user.click(screen.getByRole("switch", { name: "Include the price before discount" }))
     await user.click(screen.getByRole("button", { name: "Save rule" }))
     await waitFor(() =>
       expect(api.callsTo("admin.priceLists.follow").map((call) => call.input)).toEqual([
         {
           publicId: "pl_eur",
-          follow: { sourcePublicId: "pl_base", rate: 0.9, percent: 0, ending: 99 },
+          follow: {
+            sourcePublicId: "pl_base",
+            rate: 0.9,
+            percent: -5,
+            ending: 99,
+            compareAt: false,
+          },
           overwrite: false,
         },
       ]),
     )
   })
 
-  it("converts major-unit inputs to minor units and calls prices.set", async () => {
+  it("writes the changed prices and clears the emptied ones", async () => {
     const api = mockApi({
       ...handlers(["prices:read", "prices:write"]),
-      "admin.prices.set": () => [
-        { ok: true, index: 0, value: { variantPublicId: "var_1", minQty: 1 } },
-      ],
+      "admin.prices.set": () => [{ ok: true, index: 0, value: {} }],
+      "admin.prices.clear": () => ({ cleared: 1 }),
     })
     const user = userEvent.setup()
     renderApp("/settings/prices/pl_base?embedded=1")
 
-    expect(await screen.findByRole("heading", { name: "Basic" })).toBeInTheDocument()
-    await addVariant(user)
-
-    const amount = await screen.findByLabelText("Amount var_1")
-    await user.clear(amount)
-    await user.type(amount, "12.34")
-    const compareAt = screen.getByLabelText("Compare at var_1")
-    await user.clear(compareAt)
-    await user.type(compareAt, "15")
+    const mug = await screen.findByLabelText("Price of Mug")
+    expect(mug).toHaveValue("9.00")
+    expect(screen.queryByRole("button", { name: "Save prices" })).not.toBeInTheDocument()
+    await user.clear(mug)
+    await user.type(mug, "12.34")
+    await user.type(screen.getByLabelText("Price before discount of Mug"), "15")
+    await user.clear(screen.getByLabelText("Price of Cup"))
     await user.click(screen.getByRole("button", { name: "Save prices" }))
 
     await waitFor(() =>
-      expect(api.callsTo("admin.prices.set")[0]?.input).toEqual({
+      expect(api.callsTo("admin.prices.clear")[0]?.input).toEqual({
         priceListPublicId: "pl_base",
-        items: [{ variantPublicId: "var_1", amount: 1234, compareAtAmount: 1500 }],
+        variantPublicIds: ["var_2"],
       }),
     )
-    expect(await screen.findByText("Saved")).toBeInTheDocument()
+    expect(api.callsTo("admin.prices.set").map((call) => call.input)).toEqual([
+      {
+        priceListPublicId: "pl_base",
+        items: [{ variantPublicId: "var_1", amount: 1234, compareAtAmount: 1500 }],
+      },
+    ])
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Save prices" })).not.toBeInTheDocument(),
+    )
   })
 
-  it("keeps typed prices when another variant is added", async () => {
-    const mug = handlers([])["admin.orders.searchVariants"]().items[0]
-    mockApi({
-      ...handlers(["prices:read", "prices:write"]),
-      "admin.orders.searchVariants": () => ({
-        items: [mug, { ...mug, publicId: "var_2", sku: "CUP-1", productName: "Cup" }],
-      }),
-    })
-    const user = userEvent.setup()
-    renderApp("/settings/prices/pl_base?embedded=1")
-
-    expect(await screen.findByRole("heading", { name: "Basic" })).toBeInTheDocument()
-    await addVariant(user)
-    await user.type(await screen.findByLabelText("Amount var_1"), "9.5")
-    await user.type(screen.getByRole("searchbox", { name: "Search variants" }), "cup")
-    await user.click(await screen.findByRole("button", { name: "Cup · CUP-1" }))
-
-    expect(await screen.findByLabelText("Amount var_2")).toBeInTheDocument()
-    expect(screen.getByLabelText("Amount var_1")).toHaveValue("9.5")
-  })
-
-  it("searches variants by name or SKU and shows the picked name and SKU", async () => {
+  it("keeps typed prices while searching and points at one it cannot read", async () => {
     const api = mockApi(handlers(["prices:read", "prices:write"]))
     const user = userEvent.setup()
     renderApp("/settings/prices/pl_base?embedded=1")
 
-    expect(await screen.findByRole("heading", { name: "Basic" })).toBeInTheDocument()
-    await user.type(screen.getByRole("searchbox", { name: "Search variants" }), "mug")
-
-    const option = await screen.findByRole("button", { name: "Mug · MUG-1" })
-    await user.click(option)
-
+    const mug = await screen.findByLabelText("Price of Mug")
+    await user.clear(mug)
+    await user.type(mug, "x")
+    await user.type(screen.getByRole("searchbox", { name: "Search by name or SKU" }), "mu")
     await waitFor(() =>
-      expect(api.callsTo("admin.orders.searchVariants").at(-1)?.input).toEqual({
-        limit: 8,
-        q: "mug",
-      }),
+      expect(api.callsTo("admin.prices.list").at(-1)?.input).toMatchObject({ q: "mu" }),
     )
-    expect(await screen.findByText("Mug · MUG-1")).toBeInTheDocument()
+    expect(screen.getByLabelText("Price of Mug")).toHaveValue("x")
+    await user.click(screen.getByRole("button", { name: "Save prices" }))
+    expect(await screen.findByText("Enter a valid price.")).toHaveAttribute("role", "alert")
+    expect(api.callsTo("admin.prices.set")).toHaveLength(0)
   })
 
-  it("hides the save action and price inputs without prices:write", async () => {
-    mockApi(handlers(["prices:read"]))
+  it("imports a file and lists the rows it could not use", async () => {
+    const api = mockApi({
+      ...handlers(["prices:read", "prices:write"]),
+      "admin.prices.importCsv": () => ({
+        total: 3,
+        applied: 1,
+        unchanged: 1,
+        errors: [{ line: 4, message: 'sku "NOPE" not found' }],
+      }),
+    })
     const user = userEvent.setup()
     renderApp("/settings/prices/pl_base?embedded=1")
+    await user.click(await screen.findByRole("link", { name: "Import" }))
+    await user.type(await screen.findByLabelText("CSV text"), "sku,price{enter}MUG-1,5")
+    await user.click(screen.getByRole("button", { name: "Import" }))
+    expect(await screen.findByText("Unchanged: 1")).toBeInTheDocument()
+    expect(screen.getByRole("cell", { name: "4" })).toBeInTheDocument()
+    expect(api.callsTo("admin.prices.importCsv")[0]?.input).toEqual({
+      priceListPublicId: "pl_base",
+      csv: "sku,price\nMUG-1,5",
+    })
+  })
 
-    expect(await screen.findByRole("heading", { name: "Basic" })).toBeInTheDocument()
-    await addVariant(user)
-
-    expect(await screen.findByRole("cell", { name: "var_1" })).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Save prices" })).not.toBeInTheDocument()
-    expect(screen.queryByLabelText("Amount var_1")).not.toBeInTheDocument()
+  it("shows prices as text without prices:write", async () => {
+    mockApi(handlers(["prices:read"]))
+    renderApp("/settings/prices/pl_base?embedded=1")
+    expect(await screen.findByText("MUG-1")).toBeInTheDocument()
+    expect(screen.queryByLabelText("Price of Mug")).not.toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "Import" })).not.toBeInTheDocument()
   })
 })

@@ -40,14 +40,23 @@ export const catalog: Scene[] = [
   },
   {
     id: "price-list",
-    film: async ({ cam, menu, link, button, id, say }) => {
+    film: async ({ page, cam, menu, link, button, id, say, t }) => {
       await menu("/settings/prices")
       await cam.still(link("create_price_list"))
       await cam.click(link("create_price_list"))
-      await cam.type(id("price-list-name"), say("Members", "Üyeler"))
-      await cam.type(id("price-list-currency"), say("EUR", "TRY"))
-      await cam.still(id("price-list-name"))
+      await cam.type(id("price-list-name"), say("United States", "Avrupa"))
+      await cam.choose(id("price-list-currency"), say("US Dollar", "Euro"))
+      await cam.type(id("rule-rate"), say("1.08", "0.021"))
+      await cam.type(id("rule-percent"), "5")
+      await cam.type(id("rule-ending"), "99")
+      await cam.still(id("rule-percent"))
       await cam.click(button("create_price_list"), 1500)
+      await cam.type(
+        page.getByLabel(t("price_for", { name: say("Moka pot", "Moka pot") })),
+        say("39", "20"),
+      )
+      await cam.still(button("save_prices"))
+      await cam.click(button("save_prices"), 1500)
     },
   },
   {
@@ -80,7 +89,6 @@ export const catalog: Scene[] = [
       await menu("/gift-cards")
       await cam.click(button("create_gift_card"))
       await cam.type(id("gift-card-amount"), say("50", "1000"))
-      await cam.type(id("gift-card-currency"), say("EUR", "TRY"))
       await cam.type(id("gift-card-note"), say("Prize draw", "Çekiliş hediyesi"))
       await cam.still(id("gift-card-amount"))
     },

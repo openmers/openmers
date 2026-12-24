@@ -16,21 +16,20 @@ import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { CURRENCIES, currencyLabel, currencyOf, currencySign } from "../../lib/currencies"
 import { ownLanguageName } from "../../lib/languages"
 import { m } from "../../paraglide/messages.js"
 import { getLocale } from "../../paraglide/runtime.js"
-import { CURRENCIES, currencyOf } from "./currencies"
 
 const languages = LOCALES.map((code) => ({ value: code, label: ownLanguageName(code) }))
 const regionNames = new Intl.DisplayNames([getLocale()], { type: "region" })
-const currencyNames = new Intl.DisplayNames([getLocale()], { type: "currency" })
 const countries = COUNTRY_CODES.map((code) => ({
   value: code,
   label: regionNames.of(code) ?? code,
 })).sort((a, b) => a.label.localeCompare(b.label))
 const currencies = CURRENCIES.map((code) => ({
   value: code,
-  label: `${code} (${currencyNames.of(code) ?? code})`,
+  label: [currencySign(code), currencyLabel(code)].filter(Boolean).join(" "),
 }))
 
 /** Country of the browser's language setting, e.g. `US` for `en-US`: a first guess to correct. */

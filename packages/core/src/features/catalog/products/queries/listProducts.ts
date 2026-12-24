@@ -143,7 +143,7 @@ export function unpricedVariantProductIdsQuery(
  * First ready, public asset key per product for the page's ids, one query per chunk. Channel-linked
  * media only, mirroring the admin media library; ordered by position, then id.
  */
-async function firstAssetKeys(
+export async function firstAssetKeys(
   db: Db,
   channelId: number,
   productIds: number[],

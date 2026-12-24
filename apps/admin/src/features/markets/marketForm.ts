@@ -50,9 +50,9 @@ export function validateMarket(values: MarketValues): MarketErrors {
   const name = values.name.trim()
   if (!name) errors.name = m.name_is_required_2()
   else if (name.length > MARKET_NAME_MAX_LENGTH) errors.name = m.name_is_too_long()
-  if (!/^[A-Z]{3}$/.test(values.currency.trim())) errors.currency = m.use_a_3_letter_code()
+  if (!/^[A-Z]{3}$/.test(values.currency.trim())) errors.currency = m.choose_a_currency()
   const lang = values.lang.trim()
-  if (lang.length < MARKET_LANG_MIN_LENGTH) errors.lang = m.language_code_is_required()
+  if (lang.length < MARKET_LANG_MIN_LENGTH) errors.lang = m.choose_a_language()
   else if (lang.length > MARKET_LANG_MAX_LENGTH) errors.lang = m.language_code_is_too_long()
   const position = Number(values.position)
   if (!Number.isInteger(position) || position < 0 || position > MARKET_POSITION_MAX) {

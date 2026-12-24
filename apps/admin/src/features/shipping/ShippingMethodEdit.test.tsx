@@ -142,7 +142,7 @@ describe("ShippingMethodCreate", () => {
     await user.type(await screen.findByLabelText("Name"), "Post")
     await user.type(await screen.findByLabelText("Amount (USD)"), "5,00")
     await user.click(await screen.findByRole("combobox", { name: "Add fees in another currency" }))
-    await user.click(await screen.findByRole("option", { name: "EUR" }))
+    await user.click(await screen.findByRole("option", { name: "Euro (EUR)" }))
     const eur = within(await screen.findByRole("group", { name: "EUR fees" }))
     await user.type(eur.getByLabelText("Amount (EUR)"), "4.50")
     await user.click(screen.getByRole("button", { name: "Create" }))

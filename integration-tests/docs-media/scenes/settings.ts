@@ -7,9 +7,9 @@ export const settings: Scene[] = [
     film: async ({ cam, menu, link, button, id, say }) => {
       await menu("/settings/markets")
       await cam.click(link("new_market"))
-      await cam.type(id("market-name"), say("Türkiye", "Almanya"))
-      await cam.type(id("market-currency"), say("TRY", "EUR"))
-      await cam.type(id("market-lang"), say("tr", "de"))
+      await cam.type(id("market-name"), say("United States", "Avrupa"))
+      await cam.choose(id("market-currency"), say("US Dollar", "Euro"))
+      await cam.choose(id("market-lang"), say("English", "Türkçe"))
       await cam.still(id("market-currency"))
       await cam.click(button("save"), 1500)
     },

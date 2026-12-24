@@ -123,10 +123,7 @@ describe("PriceListDialogs", () => {
     const currency = screen.getByLabelText("Currency")
     expect(currency).toHaveAttribute("aria-invalid", "true")
     expect(currency).toHaveAttribute("aria-describedby", "currency-error")
-    expect(screen.getByText("Use a three-letter currency code, e.g. USD.")).toHaveAttribute(
-      "role",
-      "alert",
-    )
+    expect(screen.getByText("Choose a currency.")).toHaveAttribute("role", "alert")
   })
   it("gives a contract list to the groups that affect prices", async () => {
     const contract = { ...saleList, publicId: "pl_vip", name: "VIP", type: "contract" }

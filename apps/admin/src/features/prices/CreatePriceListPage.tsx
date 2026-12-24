@@ -11,24 +11,29 @@ import {
   SelectValue,
   toast,
 } from "@openmers/ui"
-import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
+import { CurrencySelect } from "../../components/CurrencySelect"
 import { SettingsForm } from "../../components/SettingsForm"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import { useActiveChannel } from "../../lib/useChannelCurrency"
 import { m } from "../../paraglide/messages.js"
 import { NotFound } from "../shell/NotFound"
 import { PriceListGroups } from "./PriceListGroups"
+import { PriceRuleFields } from "./PriceRuleFields"
 import {
   buildCreate,
+  type CreatePriceListInput,
   emptyPriceList,
   type FieldErrors,
   type PriceListType,
   type PriceListValues,
   priceListTypes,
 } from "./priceForm"
+import { type Rule, type RuleValues, readRule, toRuleValues } from "./priceRule"
 
 const typeLabels: Record<PriceListType, string> = {
   base: m.base(),
@@ -53,13 +58,37 @@ export function CreatePriceListPage() {
   const queryClient = useQueryClient()
   const [values, setValues] = useState<PriceListValues>(emptyPriceList)
   const [errors, setErrors] = useState<FieldErrors>({})
+  const lists = useQuery(rpc.admin.priceLists.list.queryOptions({ input: {} })).data ?? []
+  const main = lists.find((list) => list.isDefault)
+  // null = not touched: the new list starts from the shop's own prices
+  const [ruleChoice, setRule] = useState<RuleValues | null>(null)
+  const rule = ruleChoice ?? toRuleValues(null, main?.publicId)
+  const sources = lists.filter((list) => !list.follow)
+  const source = sources.find((list) => list.publicId === rule.source)
+  const channel = useActiveChannel()
+  // One list of base prices per currency; further ones are sales or contracts.
+  const hasBase = lists.some((list) => list.type === "base" && list.currency === values.currency)
+  const type = hasBase && values.type === "base" ? "sale" : values.type
   const create = useMutation({
-    mutationFn: (input: ReturnType<typeof buildCreate>["input"]) =>
-      rpc.admin.priceLists.create(input),
-    onSuccess: () => {
-      toast.success(m.price_list_created())
+    mutationFn: async ({ input, follow }: { input: CreatePriceListInput; follow: Rule | null }) => {
+      const { publicId } = await rpc.admin.priceLists.create(input)
+      const failed = follow
+        ? await rpc.admin.priceLists.follow({ publicId, follow }).then(
+            () => null,
+            (error: unknown) => toApiError(error).message,
+          )
+        : null
+      return { publicId, failed }
+    },
+    onSuccess: ({ publicId, failed }) => {
+      if (failed) toast.error(m.list_created_rule_failed({ message: failed }))
+      else toast.success(m.price_list_created())
       void queryClient.invalidateQueries({ queryKey: rpc.admin.priceLists.key() })
-      void navigate({ to: "/settings/prices", ignoreBlocker: true })
+      void navigate({
+        to: "/settings/prices/$priceListId",
+        params: { priceListId: publicId },
+        ignoreBlocker: true,
+      })
     },
     onError: (failure) => setErrors({ form: toApiError(failure).message }),
   })
@@ -68,10 +97,13 @@ export function CreatePriceListPage() {
     setValues((current) => ({ ...current, [name]: value }))
 
   function submit() {
-    const built = buildCreate(values)
+    // Both lists have to treat tax the same way.
+    const includesTax = source && values.currency ? source.includesTax : values.includesTax
+    const built = buildCreate({ ...values, type, includesTax })
+    const follow = source ? readRule(rule, source, values.currency) : null
     setErrors(built.errors)
-    if (Object.keys(built.errors).length > 0) return
-    create.mutate(built.input)
+    if (Object.keys(built.errors).length > 0 || follow?.problem) return
+    create.mutate({ input: built.input, follow: follow?.rule ?? null })
   }
 
   if (!canWrite) return <NotFound />
@@ -101,37 +133,47 @@ export function CreatePriceListPage() {
       </div>
       <div className="flex flex-col gap-1">
         <Label htmlFor="price-list-currency">{m.currency()}</Label>
-        <Input
+        <CurrencySelect
           id="price-list-currency"
           value={values.currency}
-          placeholder="USD"
-          maxLength={3}
           aria-invalid={errors.currency ? true : undefined}
           aria-describedby={errors.currency ? "currency-error" : undefined}
-          onChange={(event) => set("currency", event.target.value.toUpperCase())}
+          onChange={(currency) => set("currency", currency)}
         />
         {errors.currency ? (
           <FieldError name="currency" errors={errors} />
         ) : (
-          <Hint>{m.three_letter_code_cannot_be_changed_later()}</Hint>
+          <Hint>
+            {values.currency && channel && !channel.currencies.includes(values.currency)
+              ? m.currency_not_sold_yet()
+              : m.new_list_currency_hint()}
+          </Hint>
         )}
       </div>
       <div className="flex flex-col gap-1">
         <Label id="price-list-type-label">{m.type()}</Label>
-        <Select value={values.type} onValueChange={(value) => set("type", value as PriceListType)}>
+        <Select value={type} onValueChange={(value) => set("type", value as PriceListType)}>
           <SelectTrigger aria-labelledby="price-list-type-label">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {priceListTypes.map((type) => (
-              <SelectItem key={type} value={type}>
-                {typeLabels[type]}
+            {priceListTypes.map((option) => (
+              <SelectItem key={option} value={option} disabled={hasBase && option === "base"}>
+                {typeLabels[option]}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
-        <Hint>{m.cannot_be_changed_later()}</Hint>
+        <Hint>{hasBase ? m.a_list_with_this_currency_exists() : m.cannot_be_changed_later()}</Hint>
       </div>
+      {values.currency && sources.length > 0 ? (
+        <PriceRuleFields
+          value={rule}
+          sources={sources}
+          currency={values.currency}
+          onChange={setRule}
+        />
+      ) : null}
       <div className="flex flex-col gap-1">
         <Label htmlFor="price-list-priority">{m.priority()}</Label>
         <Input
@@ -168,15 +210,17 @@ export function CreatePriceListPage() {
         />
         <FieldError name="endsAt" errors={errors} />
       </div>
-      <div className="flex items-center gap-2">
-        <Checkbox
-          id="price-list-includes-tax"
-          checked={values.includesTax}
-          onCheckedChange={(checked) => set("includesTax", checked)}
-        />
-        <Label htmlFor="price-list-includes-tax">{m.prices_include_tax()}</Label>
-      </div>
-      {values.type === "contract" ? (
+      {source && values.currency ? null : (
+        <div className="flex items-center gap-2">
+          <Checkbox
+            id="price-list-includes-tax"
+            checked={values.includesTax}
+            onCheckedChange={(checked) => set("includesTax", checked)}
+          />
+          <Label htmlFor="price-list-includes-tax">{m.prices_include_tax()}</Label>
+        </div>
+      )}
+      {type === "contract" ? (
         <PriceListGroups
           value={values.customerGroupIds}
           onChange={(ids) => set("customerGroupIds", ids)}

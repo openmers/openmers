@@ -111,7 +111,7 @@ export async function openDemoShop(shop: RunningShop, lang: Lang, canvas: Page) 
     version,
     statementName: demo.name,
     defaultCurrency: currency,
-    currencies: [currency],
+    currencies: [currency, lang === "tr" ? "EUR" : "USD"],
     defaultLang: main,
     langs: [main],
     timezone,

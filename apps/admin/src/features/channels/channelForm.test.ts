@@ -14,9 +14,9 @@ const channel = {
 } as unknown as ChannelDetail
 
 describe("toValues / toUpdateInput", () => {
-  it("joins lists for editing and round-trips to the same input", () => {
+  it("round-trips to the same input", () => {
     const values = toValues(channel)
-    expect(values.currencies).toBe("TRY, USD")
+    expect(values.currencies).toEqual(["TRY", "USD"])
     expect(values.statementName).toBe("")
     expect(toUpdateInput(channel, values)).toEqual({
       id: "chn_main",
@@ -31,16 +31,9 @@ describe("toValues / toUpdateInput", () => {
     })
   })
 
-  it("trims, drops empty list items and normalizes case", () => {
-    const input = toUpdateInput(channel, {
-      ...toValues(channel),
-      statementName: "  ACME  ",
-      defaultCurrency: " usd ",
-      currencies: " usd, ,eur,",
-    })
+  it("trims the name", () => {
+    const input = toUpdateInput(channel, { ...toValues(channel), statementName: "  ACME  " })
     expect(input.statementName).toBe("ACME")
-    expect(input.defaultCurrency).toBe("USD")
-    expect(input.currencies).toEqual(["USD", "EUR"])
   })
 })
 

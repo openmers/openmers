@@ -134,6 +134,7 @@ import { Route as AppSettingsNotificationsAudienceIndexRouteImport } from './rou
 import { Route as AppSettingsNotificationsAudienceTypeRouteImport } from './routes/_app/settings/notifications/$audience/$type'
 import { Route as AppSettingsPricesPriceListIdIndexRouteImport } from './routes/_app/settings/prices/$priceListId/index'
 import { Route as AppSettingsPricesPriceListIdEditRouteImport } from './routes/_app/settings/prices/$priceListId/edit'
+import { Route as AppSettingsPricesPriceListIdImportRouteImport } from './routes/_app/settings/prices/$priceListId/import'
 import { Route as AppSettingsStockLocationsLocationRouteImport } from './routes/_app/settings/stock/locations/$location'
 import { Route as AppSettingsTaxZoneIdCategoryCodeRouteImport } from './routes/_app/settings/tax/$zoneId.$categoryCode'
 import { Route as AppSettingsFacetsFacetCodeValuesCodeRouteImport } from './routes/_app/settings/facets/$facetCode/values/$code'
@@ -794,6 +795,12 @@ const AppSettingsPricesPriceListIdEditRoute =
     path: '/settings/prices/$priceListId/edit',
     getParentRoute: () => AppRoute,
   } as any)
+const AppSettingsPricesPriceListIdImportRoute =
+  AppSettingsPricesPriceListIdImportRouteImport.update({
+    id: '/settings/prices/$priceListId/import',
+    path: '/settings/prices/$priceListId/import',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppSettingsStockLocationsLocationRoute =
   AppSettingsStockLocationsLocationRouteImport.update({
     id: '/settings/stock/locations/$location',
@@ -933,6 +940,7 @@ export interface FileRoutesByFullPath {
   '/settings/facets/$facetCode/new-value': typeof AppSettingsFacetsFacetCodeNewValueRoute
   '/settings/notifications/$audience/$type': typeof AppSettingsNotificationsAudienceTypeRoute
   '/settings/prices/$priceListId/edit': typeof AppSettingsPricesPriceListIdEditRoute
+  '/settings/prices/$priceListId/import': typeof AppSettingsPricesPriceListIdImportRoute
   '/settings/stock/locations/$location': typeof AppSettingsStockLocationsLocationRoute
   '/settings/tax/$zoneId/$categoryCode': typeof AppSettingsTaxZoneIdCategoryCodeRoute
   '/settings/custom-fields/$entity/': typeof AppSettingsCustomFieldsEntityIndexRoute
@@ -1061,6 +1069,7 @@ export interface FileRoutesByTo {
   '/settings/facets/$facetCode/new-value': typeof AppSettingsFacetsFacetCodeNewValueRoute
   '/settings/notifications/$audience/$type': typeof AppSettingsNotificationsAudienceTypeRoute
   '/settings/prices/$priceListId/edit': typeof AppSettingsPricesPriceListIdEditRoute
+  '/settings/prices/$priceListId/import': typeof AppSettingsPricesPriceListIdImportRoute
   '/settings/stock/locations/$location': typeof AppSettingsStockLocationsLocationRoute
   '/settings/tax/$zoneId/$categoryCode': typeof AppSettingsTaxZoneIdCategoryCodeRoute
   '/settings/custom-fields/$entity': typeof AppSettingsCustomFieldsEntityIndexRoute
@@ -1192,6 +1201,7 @@ export interface FileRoutesById {
   '/_app/settings/facets/$facetCode/new-value': typeof AppSettingsFacetsFacetCodeNewValueRoute
   '/_app/settings/notifications/$audience/$type': typeof AppSettingsNotificationsAudienceTypeRoute
   '/_app/settings/prices/$priceListId/edit': typeof AppSettingsPricesPriceListIdEditRoute
+  '/_app/settings/prices/$priceListId/import': typeof AppSettingsPricesPriceListIdImportRoute
   '/_app/settings/stock/locations/$location': typeof AppSettingsStockLocationsLocationRoute
   '/_app/settings/tax/$zoneId/$categoryCode': typeof AppSettingsTaxZoneIdCategoryCodeRoute
   '/_app/settings/custom-fields/$entity/': typeof AppSettingsCustomFieldsEntityIndexRoute
@@ -1322,6 +1332,7 @@ export interface FileRouteTypes {
     | '/settings/facets/$facetCode/new-value'
     | '/settings/notifications/$audience/$type'
     | '/settings/prices/$priceListId/edit'
+    | '/settings/prices/$priceListId/import'
     | '/settings/stock/locations/$location'
     | '/settings/tax/$zoneId/$categoryCode'
     | '/settings/custom-fields/$entity/'
@@ -1450,6 +1461,7 @@ export interface FileRouteTypes {
     | '/settings/facets/$facetCode/new-value'
     | '/settings/notifications/$audience/$type'
     | '/settings/prices/$priceListId/edit'
+    | '/settings/prices/$priceListId/import'
     | '/settings/stock/locations/$location'
     | '/settings/tax/$zoneId/$categoryCode'
     | '/settings/custom-fields/$entity'
@@ -1580,6 +1592,7 @@ export interface FileRouteTypes {
     | '/_app/settings/facets/$facetCode/new-value'
     | '/_app/settings/notifications/$audience/$type'
     | '/_app/settings/prices/$priceListId/edit'
+    | '/_app/settings/prices/$priceListId/import'
     | '/_app/settings/stock/locations/$location'
     | '/_app/settings/tax/$zoneId/$categoryCode'
     | '/_app/settings/custom-fields/$entity/'
@@ -2476,6 +2489,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsPricesPriceListIdEditRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/prices/$priceListId/import': {
+      id: '/_app/settings/prices/$priceListId/import'
+      path: '/settings/prices/$priceListId/import'
+      fullPath: '/settings/prices/$priceListId/import'
+      preLoaderRoute: typeof AppSettingsPricesPriceListIdImportRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/stock/locations/$location': {
       id: '/_app/settings/stock/locations/$location'
       path: '/settings/stock/locations/$location'
@@ -2613,6 +2633,7 @@ interface AppRouteChildren {
   AppSettingsFacetsFacetCodeNewValueRoute: typeof AppSettingsFacetsFacetCodeNewValueRoute
   AppSettingsNotificationsAudienceTypeRoute: typeof AppSettingsNotificationsAudienceTypeRoute
   AppSettingsPricesPriceListIdEditRoute: typeof AppSettingsPricesPriceListIdEditRoute
+  AppSettingsPricesPriceListIdImportRoute: typeof AppSettingsPricesPriceListIdImportRoute
   AppSettingsStockLocationsLocationRoute: typeof AppSettingsStockLocationsLocationRoute
   AppSettingsTaxZoneIdCategoryCodeRoute: typeof AppSettingsTaxZoneIdCategoryCodeRoute
   AppSettingsCustomFieldsEntityIndexRoute: typeof AppSettingsCustomFieldsEntityIndexRoute
@@ -2741,6 +2762,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsNotificationsAudienceTypeRoute:
     AppSettingsNotificationsAudienceTypeRoute,
   AppSettingsPricesPriceListIdEditRoute: AppSettingsPricesPriceListIdEditRoute,
+  AppSettingsPricesPriceListIdImportRoute:
+    AppSettingsPricesPriceListIdImportRoute,
   AppSettingsStockLocationsLocationRoute:
     AppSettingsStockLocationsLocationRoute,
   AppSettingsTaxZoneIdCategoryCodeRoute: AppSettingsTaxZoneIdCategoryCodeRoute,

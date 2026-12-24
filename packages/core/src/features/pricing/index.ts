@@ -14,6 +14,8 @@ export { deletePriceList } from "./priceLists/deletePriceList"
 export { duplicatePriceList } from "./priceLists/duplicatePriceList"
 export { type FollowInput, followPriceList } from "./priceLists/followList"
 export { type PriceListPatch, updatePriceList } from "./priceLists/updatePriceList"
+export { clearPrices } from "./prices/clearPrices"
+export { importPrices, type PriceImportResult } from "./prices/importPrices"
 export {
   SET_PRICES_MAX,
   type SetPriceItem,
@@ -42,6 +44,12 @@ export {
   listPriceListsQuery,
   type PriceListItem,
 } from "./queries/listPriceLists"
+export {
+  type ListedPrice,
+  type ListPricesInput,
+  listPrices,
+  type PriceOrigin,
+} from "./queries/listPrices"
 export { convertAmount, type MinorDigits, RATE_SCALE } from "./rates/convertAmount"
 export { type CurrencyRateInput, getRate, setRate } from "./rates/rates"
 export { priceBefore, reducedFrom } from "./resolve/reducedFrom"

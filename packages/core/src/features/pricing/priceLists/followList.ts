@@ -1,6 +1,7 @@
 import type { FollowRule } from "@openmers/db"
 import { priceLists } from "@openmers/db"
 import { and, eq, inArray, isNotNull, type SQL, sql } from "drizzle-orm"
+import { alias } from "drizzle-orm/sqlite-core"
 import { type AtomicStatement, type Platform, sqlStatement } from "../../../platform"
 import { auditStatement } from "../../audit"
 import { auditActorOf } from "../../catalog/products/types"
@@ -47,7 +48,7 @@ function followStatements(
     sqlStatement(sql`INSERT INTO "prices" ("price_list_id", "variant_id", "min_qty", "amount",
         "compare_at_amount", "currency", "derived", "created_at", "updated_at")
       SELECT ${target.id}, "variant_id", "min_qty", ${followed(sql`"amount"`, factor, rule.ending)},
-        ${followed(sql`"compare_at_amount"`, factor, rule.ending)}, ${target.currency}, 1, ${now}, ${now}
+        ${rule.compareAt === false ? sql`NULL` : followed(sql`"compare_at_amount"`, factor, rule.ending)}, ${target.currency}, 1, ${now}, ${now}
       FROM "prices" WHERE "price_list_id" = ${source.id} ${only}
       ON CONFLICT ("price_list_id", "variant_id", "min_qty") DO UPDATE SET
         "amount" = excluded."amount", "compare_at_amount" = excluded."compare_at_amount",
@@ -58,6 +59,25 @@ function followStatements(
       AND NOT EXISTS (SELECT 1 FROM "prices" s WHERE s."price_list_id" = ${source.id}
         AND s."variant_id" = "prices"."variant_id" AND s."min_qty" = "prices"."min_qty")`),
   ]
+}
+
+/** Prices the rule of this list gives these variants again; nothing when it follows no list. */
+export async function refollowStatements(
+  db: Platform["db"],
+  list: List,
+  variants: readonly string[],
+  now: number,
+): Promise<AtomicStatement[]> {
+  const source = alias(priceLists, "source")
+  const [row] = await db
+    .select({
+      rule: priceLists.followRule,
+      source: { id: source.id, publicId: source.publicId, currency: source.currency },
+    })
+    .from(priceLists)
+    .innerJoin(source, eq(source.id, priceLists.fxSourcePriceListId))
+    .where(eq(priceLists.id, list.id))
+  return row?.rule ? followStatements(row.source, list, row.rule, now, variants) : []
 }
 
 /** After prices of these lists changed: the lists that follow them change too. */

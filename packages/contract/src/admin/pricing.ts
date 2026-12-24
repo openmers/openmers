@@ -2,6 +2,7 @@ import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
 import { bulkInput, bulkResults } from "../shared/bulk"
+import { adminPricesClear, adminPricesImportCsv, adminPricesList } from "./priceTable"
 
 // Admin pricing surface (roadmap 16): list CRUD + reading/writing variant prices.
 // Money is an integer in minor units; the currency comes from the list, not from the client per entry.
@@ -26,6 +27,10 @@ const followSchema = z.object({
     .max(99)
     .nullable()
     .describe("Last two digits of every price, e.g. 99 for x.99; null = no rounding."),
+  compareAt: z
+    .boolean()
+    .optional()
+    .describe("false = without the price before the discount; default true."),
 })
 
 const priceListSchema = z.object({
@@ -222,4 +227,11 @@ export const adminPricesNoPrice = adminProcedure("prices:read")
     }),
   )
 
-export const adminPrices = { get: adminPricesGet, noPrice: adminPricesNoPrice, set: adminPricesSet }
+export const adminPrices = {
+  get: adminPricesGet,
+  list: adminPricesList,
+  noPrice: adminPricesNoPrice,
+  set: adminPricesSet,
+  clear: adminPricesClear,
+  importCsv: adminPricesImportCsv,
+}

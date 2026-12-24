@@ -8,6 +8,7 @@ import {
   SelectValue,
   Text,
 } from "@openmers/ui"
+import { currencyLabel } from "../../lib/currencies"
 import { m } from "../../paraglide/messages.js"
 import { CalculatorFields } from "./CalculatorFields"
 import { type CalcDef, type CalcForm, emptyCalculatorArgs } from "./shippingCalculators"
@@ -87,7 +88,7 @@ export function CurrencyFees({
             <SelectContent>
               {free.map((currency) => (
                 <SelectItem key={currency} value={currency}>
-                  {currency}
+                  {currencyLabel(currency)}
                 </SelectItem>
               ))}
             </SelectContent>

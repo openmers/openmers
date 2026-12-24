@@ -60,27 +60,51 @@ describe("PriceListsPage", () => {
     expect(api.callsTo("admin.priceLists.list")).toHaveLength(1)
   })
 
-  it("creates a price list with the contract fields", async () => {
+  it("creates a list in another currency that follows the main prices", async () => {
     const api = mockApi({
       ...handlers(["prices:read", "prices:write"]),
+      "admin.priceLists.list": () => [{ ...baseList, isDefault: true }, saleList],
       "admin.priceLists.create": () => ({ ok: true, publicId: "pl_new" }),
+      "admin.priceLists.follow": () => ({ ok: true, publicId: "pl_new" }),
     })
     const user = userEvent.setup()
     renderApp("/settings/prices?embedded=1")
 
     await user.click(await screen.findByRole("link", { name: "Create price list" }))
-    await user.type(screen.getByLabelText("Name"), "Wholesale")
-    await user.type(screen.getByLabelText("Currency"), "usd")
-    await user.click(screen.getByRole("checkbox", { name: "Prices include tax" }))
+    await user.type(screen.getByLabelText("Name"), "Canada")
+    await user.click(screen.getByRole("combobox", { name: "Currency" }))
+    await user.click(await screen.findByRole("option", { name: "Canadian Dollar (CAD)" }))
+    await user.type(await screen.findByLabelText("1 USD in CAD"), "1.4")
     await user.click(screen.getByRole("button", { name: "Create price list" }))
 
     await waitFor(() =>
-      expect(api.callsTo("admin.priceLists.create")[0]?.input).toMatchObject({
-        name: "Wholesale",
-        currency: "USD",
-        type: "base",
-        includesTax: true,
+      expect(api.callsTo("admin.priceLists.follow")[0]?.input).toEqual({
+        publicId: "pl_new",
+        follow: { sourcePublicId: "pl_base", rate: 1.4, percent: 0, ending: null, compareAt: true },
       }),
+    )
+    // The tax setting comes from the list it follows.
+    expect(api.callsTo("admin.priceLists.create")[0]?.input).toMatchObject({
+      name: "Canada",
+      currency: "CAD",
+      type: "base",
+      includesTax: true,
+    })
+  })
+
+  it("makes a second list in the shop's currency a sale", async () => {
+    const api = mockApi({
+      ...handlers(["prices:read", "prices:write"]),
+      "admin.priceLists.create": () => ({ ok: true, publicId: "pl_new" }),
+    })
+    const user = userEvent.setup()
+    renderApp("/settings/prices/new?embedded=1")
+    await user.type(await screen.findByLabelText("Name"), "Winter")
+    await user.click(screen.getByRole("combobox", { name: "Currency" }))
+    await user.click(await screen.findByRole("option", { name: "US Dollar (USD)" }))
+    await user.click(screen.getByRole("button", { name: "Create price list" }))
+    await waitFor(() =>
+      expect(api.callsTo("admin.priceLists.create")[0]?.input).toMatchObject({ type: "sale" }),
     )
   })
 

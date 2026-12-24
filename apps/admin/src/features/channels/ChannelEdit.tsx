@@ -12,6 +12,8 @@ import {
 } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
+import { CurrencyListField } from "../../components/CurrencyListField"
+import { CurrencySelect } from "../../components/CurrencySelect"
 import { SettingsPage } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { apiErrorCode, toApiError } from "../../lib/apiError"
@@ -30,7 +32,7 @@ import {
   validate,
 } from "./channelForm"
 
-type TextField = Exclude<ChannelField, "syncPrices">
+type TextField = "statementName" | "timezone"
 
 const fields: { name: TextField; label: string; hint?: string }[] = [
   {
@@ -38,8 +40,6 @@ const fields: { name: TextField; label: string; hint?: string }[] = [
     label: m.store_name(),
     hint: m.shown_on_the_storefront_and_in_e_mails(),
   },
-  { name: "defaultCurrency", label: m.default_currency() },
-  { name: "currencies", label: m.currencies(), hint: m.comma_separated_e_g_usd_eur() },
   { name: "timezone", label: m.timezone() },
 ]
 
@@ -125,6 +125,25 @@ function SettingsForm({ channel }: { channel: ChannelDetail }) {
               </div>
             )
           })}
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="defaultCurrency">{m.default_currency()}</Label>
+            <CurrencySelect
+              id="defaultCurrency"
+              value={values.defaultCurrency}
+              only={values.currencies}
+              aria-invalid={errors.defaultCurrency ? true : undefined}
+              onChange={(defaultCurrency) => setValues({ ...values, defaultCurrency })}
+            />
+            {errors.defaultCurrency ? <Hint variant="error">{errors.defaultCurrency}</Hint> : null}
+          </div>
+          <CurrencyListField
+            id="currencies"
+            label={m.currencies()}
+            error={errors.currencies}
+            value={values.currencies}
+            fixed={values.defaultCurrency}
+            onChange={(currencies) => setValues({ ...values, currencies })}
+          />
           <div className="flex items-center gap-2">
             <Switch
               id="syncPrices"

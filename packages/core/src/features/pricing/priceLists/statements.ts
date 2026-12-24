@@ -22,10 +22,15 @@ export async function findPriceList(
   db: Db,
   publicId: string,
   channelId: number,
-): Promise<{ type: PriceListType }> {
+): Promise<{ id: number; publicId: string; currency: string; type: PriceListType }> {
   const row = (
     await db
-      .select({ type: priceLists.type })
+      .select({
+        id: priceLists.id,
+        publicId: priceLists.publicId,
+        currency: priceLists.currency,
+        type: priceLists.type,
+      })
       .from(priceLists)
       .where(and(eq(priceLists.publicId, publicId), eq(priceLists.channelId, channelId)))
       .limit(1)

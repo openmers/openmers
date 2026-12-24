@@ -5,6 +5,7 @@ import { useState } from "react"
 import { SettingsForm } from "../../components/SettingsForm"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { currencyLabel } from "../../lib/currencies"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
 import { NotFound } from "../shell/NotFound"
@@ -86,7 +87,12 @@ function EditForm({ list }: { list: PriceList }) {
       </div>
       <div className="flex flex-col gap-1">
         <Label htmlFor="edit-price-list-currency">{m.currency()}</Label>
-        <Input id="edit-price-list-currency" value={values.currency} disabled readOnly />
+        <Input
+          id="edit-price-list-currency"
+          value={currencyLabel(values.currency)}
+          disabled
+          readOnly
+        />
         <Hint>{m.currency_cannot_be_changed_after_creation()}</Hint>
       </div>
       <div className="flex flex-col gap-1">

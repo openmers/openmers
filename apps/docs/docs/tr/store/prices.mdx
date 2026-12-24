@@ -15,24 +15,33 @@ Her varyantın temel fiyat listesinde bir fiyatı vardır. **Ayarlar → Fiyat l
 
    ![Ayarlar → Fiyat listeleri sayfasını açın ve Fiyat listesi oluştur düğmesine basın](../../media/tr/price-list-1.webp)
 
-2. Adı ve para birimini girin. Para birimi ve tür sonradan değişmez.
+2. Adı yazıp para birimini seçin. Yeni liste ana fiyatlarınızdan başlar: kuru, yüzde kaç artırıp azaltacağınızı ve fiyat sonunu girin. Para birimi ve tür sonradan değişmez.
 
-   ![Adı ve para birimini girin](../../media/tr/price-list-2.webp)
+   ![Para birimini ve fiyatların nasıl değişeceğini seçin](../../media/tr/price-list-2.webp)
 
-3. **Fiyat listesi oluştur** düğmesine basın. Listeyi açıp varyantları ve fiyatlarını ekleyin.
+3. **Fiyat listesi oluştur** düğmesine basın. Liste her varyantın fiyatıyla açılır. Bir varyanta özel fiyat vermek için üstüne yazıp **Fiyatları kaydet** düğmesine basın.
+
+   ![Tabloda kendi fiyatınızı yazın](../../media/tr/price-list-3.webp)
+
+Bütün fiyatları kendiniz yazmak isterseniz **Fiyatları şuradan al** alanında liste seçmeyin.
 
 ## Fiyat listesi neler yapabilir?
 
 - **Belli bir süre geçerli olur:** İndirim için başlangıç ve bitiş tarihi verin.
 - **Müşteri gruplarına bağlanır:** Giriş yapan üyeler bu fiyatları görür ve öder.
 - **Şirkete bağlanır:** Ayrıntılar [Şirketler](/store/companies) sayfasında.
-- **Başka bir listeyi izler:** Kur, yüzde ve fiyat sonu verirsiniz. Elle yazdığınız fiyatlar yerinde kalır.
+- **Başka bir listeyi izler:** Kur, yüzde ve fiyat sonu verirsiniz. Elle yazdığınız fiyatlar yerinde kalır. Boşalttığınız fiyat yine kurala uyar.
+- **İndirimsiz fiyatı dışarıda bırakır:** Kuralda **İndirimsiz fiyatı da al** anahtarını kapatırsanız yalnız satış fiyatı alınır.
 
 Birden çok liste uyarsa öncelik sırası belirler. Listeyi düzenlemek, kopyalamak veya silmek için açın.
 
+## Çok sayıda fiyat bir kerede nasıl değiştirilir?
+
+Tabloda ad veya SKU ile arayın. Yalnız elle girilenleri, kuraldan gelenleri veya fiyatı olmayanları da gösterebilirsiniz. Elektronik tabloda çalışmak için **Dışa aktar** düğmesine basın, `price` ve `compare_at` sütunlarını değiştirip **İçe aktar** ile geri yükleyin. Dosyada kuralın hesapladığı fiyatlar da son hâliyle bulunur. Yalnız değiştirdiğiniz fiyatlar yazılır, diğerleri kuralı izlemeye devam eder.
+
 ## Başka bir para biriminde nasıl satılır?
 
-Para birimini kanala ekleyin, onunla bir [pazar](/settings/channels) oluşturun ve listesinin ana fiyatlarınızı bir kurla izlemesini sağlayın. Fiyat sonuna `99` yazarsanız 24,99 gibi fiyatlar çıkar.
+Para birimini kanala ekleyin, onunla bir [pazar](/settings/channels) oluşturun ve o para biriminde bir fiyat listesi ekleyin. Kuru siz yazarsınız, kendiliğinden değişmez. Fiyat sonuna `99` yazarsanız 24,99 gibi fiyatlar çıkar.
 
 ## Müşteri gruplarına özel fiyat nasıl verilir?
 

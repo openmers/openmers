@@ -84,7 +84,7 @@ export function validate(values: PriceListValues, errors: FieldErrors) {
   if (name === "") errors.name = m.name_is_required()
   else if (name.length > 200) errors.name = m.name_must_be_at_most_200_characters()
   if (!/^[A-Z]{3}$/.test(values.currency.trim().toUpperCase())) {
-    errors.currency = m.use_a_three_letter_currency_code_e_g()
+    errors.currency = m.choose_a_currency()
   }
   const priority = nullableInt(values.priority)
   if (priority !== null && (Number.isNaN(priority) || priority > 2_147_483_647)) {

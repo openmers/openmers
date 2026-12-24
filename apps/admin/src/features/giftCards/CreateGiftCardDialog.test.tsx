@@ -16,7 +16,9 @@ async function openDialog(create?: () => unknown) {
   const api = mockApi({
     "admin.me": me(PERMS),
     "admin.giftCards.list": () => ({ items: [] }),
-    "admin.channels.list": () => [{ code: "main", isDefault: true, defaultCurrency: "USD" }],
+    "admin.channels.list": () => [
+      { code: "main", isDefault: true, defaultCurrency: "USD", currencies: ["USD"] },
+    ],
     "admin.giftCards.create":
       create ??
       (() => ({
@@ -38,12 +40,14 @@ async function openDialog(create?: () => unknown) {
   const user = userEvent.setup()
   await user.click(await screen.findByRole("button", { name: "Create gift card" }))
   const dialog = within(await screen.findByRole("dialog"))
-  await waitFor(() => expect(dialog.getByLabelText("Currency")).toHaveValue("USD"))
+  await waitFor(() =>
+    expect(dialog.getByLabelText("Currency")).toHaveTextContent("US Dollar (USD)"),
+  )
   return { api, user, dialog }
 }
 
 describe("CreateGiftCardDialog", () => {
-  it("explains why the button is disabled for invalid amount and currency", async () => {
+  it("explains why the button is disabled for an invalid amount", async () => {
     const { user, dialog } = await openDialog()
     const button = dialog.getByRole("button", { name: "Create gift card" })
 
@@ -54,12 +58,6 @@ describe("CreateGiftCardDialog", () => {
     ).toBeInTheDocument()
     await user.type(dialog.getByLabelText("Amount"), "1.005")
     expect(button).toBeDisabled()
-
-    const currency = dialog.getByLabelText("Currency")
-    await user.clear(currency)
-    await user.type(currency, "US")
-    expect(currency).toHaveAttribute("aria-invalid", "true")
-    expect(dialog.getByText("Use a 3-letter currency code, e.g. USD.")).toBeInTheDocument()
   })
 
   it("submits a valid gift card and shows the code once", async () => {

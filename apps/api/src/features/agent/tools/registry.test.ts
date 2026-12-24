@@ -68,6 +68,8 @@ describe("agent tool registry", () => {
         "postTags_delete",
         "priceLists_delete",
         "priceLists_follow",
+        "prices_clear",
+        "prices_importCsv",
         "prices_set",
         "products_delete",
         "products_deleteMany",

@@ -16,8 +16,16 @@ import { createdAt, publicId, updatedAt } from "./columns"
 // 02-ticaret.md section 4 (price lists, targets, prices, `currency_rates` decision 10), 0008.
 // `price_list_targets` targets open later (`customer_groups` 0011, `companies` 0023): no FK.
 
-/** Source price × `rate`, changed by `percent`, then moved to the nearest `ending` (99 = x.99). */
-export type FollowRule = { rate: number; percent: number; ending: number | null }
+/**
+ * Source price × `rate`, changed by `percent`, then moved to the nearest `ending` (99 = x.99).
+ * `compareAt: false` leaves the price before the discount out; unset takes it along.
+ */
+export type FollowRule = {
+  rate: number
+  percent: number
+  ending: number | null
+  compareAt?: boolean
+}
 
 export const priceLists = sqliteTable(
   "price_lists",
@@ -44,7 +52,7 @@ export const priceLists = sqliteTable(
     ),
     // e.g. { "mode": "ceil", "step": 100, "ending": 99 }
     fxRounding: text("fx_rounding", { mode: "json" }).$type<Record<string, unknown>>(),
-    // the list follows its source list: `{ rate, percent, ending }`; empty = every price is typed in
+    // the list follows its source list: `{ rate, percent, ending, compareAt }`; empty = every price is typed in
     followRule: text("follow_rule", { mode: "json" }).$type<FollowRule>(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

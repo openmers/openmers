@@ -58,7 +58,7 @@ export const AGENT_TOOL_NAMES: readonly string[] = `
   posts_set_channels posts_set_tags posts_update postTags_create
   postTags_delete postTags_get postTags_list postTags_update
   priceLists_create priceLists_delete priceLists_duplicate priceLists_follow priceLists_list
-  priceLists_update prices_get prices_noPrice prices_set
+  priceLists_update prices_clear prices_get prices_importCsv prices_list prices_noPrice prices_set
   products_create products_createMany products_delete products_deleteMany
   products_digital_attach products_digital_list products_digital_remove products_duplicate
   products_get products_importCsv products_labels products_list products_media_get products_media_set

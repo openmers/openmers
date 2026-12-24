@@ -1,16 +1,32 @@
-import { Alert, Button, Hint, Input, Label, toast } from "@openmers/ui"
-import { type QueryKey, useMutation, useQueryClient } from "@tanstack/react-query"
+import {
+  Alert,
+  Button,
+  Hint,
+  Input,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  toast,
+} from "@openmers/ui"
+import { type QueryKey, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
+import { CurrencySelect } from "../../components/CurrencySelect"
+import { LanguageLabel } from "../../components/LanguageLabel"
 import { SettingsForm } from "../../components/SettingsForm"
 import { SwitchRow } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { LANGUAGE_CODES } from "../../lib/languageCodes"
+import { languageName } from "../../lib/languages"
+import { useActiveChannel } from "../../lib/useChannelCurrency"
 import { m } from "../../paraglide/messages.js"
 import { MissingTranslationsPanel } from "./MissingTranslationsPanel"
 import {
   emptyMarket,
-  MARKET_LANG_MAX_LENGTH,
   MARKET_NAME_MAX_LENGTH,
   MARKET_POSITION_MAX,
   type MarketErrors,
@@ -27,6 +43,13 @@ export function MarketPage({ market, canWrite }: { market?: MarketRow; canWrite:
   const navigate = useNavigate()
   const [start] = useState(() => (market ? toMarketValues(market) : emptyMarket))
   const [values, setValues] = useState(start)
+  const channel = useActiveChannel()
+  const languagesOf = useQuery({
+    ...rpc.admin.channels.get.queryOptions({ input: { id: channel?.id ?? "" } }),
+    enabled: Boolean(channel),
+  }).data?.langs
+  // A market keeps its language while the channel cannot be read.
+  const languages = [...new Set([...(languagesOf ?? LANGUAGE_CODES), values.lang])].filter(Boolean)
   const [errors, setErrors] = useState<MarketErrors>({})
 
   const finish = (message: string, queryKey: QueryKey = rpc.admin.markets.key()) => {
@@ -96,31 +119,40 @@ export function MarketPage({ market, canWrite }: { market?: MarketRow; canWrite:
       <div className="grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-1">
           <Label htmlFor="market-currency">{m.currency()}</Label>
-          <Input
+          <CurrencySelect
             id="market-currency"
-            placeholder="EUR"
             value={values.currency}
+            only={channel?.currencies}
             aria-invalid={errors.currency ? true : undefined}
             aria-describedby={errors.currency ? "market-currency-error" : undefined}
-            onChange={(e) => update("currency", e.target.value.toUpperCase())}
+            onChange={(currency) => update("currency", currency)}
           />
           {errors.currency ? (
             <Hint id="market-currency-error" variant="error" role="alert">
               {errors.currency}
             </Hint>
-          ) : null}
+          ) : (
+            <Hint>{m.market_currency_hint()}</Hint>
+          )}
         </div>
         <div className="flex flex-col gap-1">
           <Label htmlFor="market-lang">{m.language()}</Label>
-          <Input
-            id="market-lang"
-            placeholder="de"
-            maxLength={MARKET_LANG_MAX_LENGTH}
-            value={values.lang}
-            aria-invalid={errors.lang ? true : undefined}
-            aria-describedby={errors.lang ? "market-lang-error" : undefined}
-            onChange={(e) => update("lang", e.target.value)}
-          />
+          <Select value={values.lang} onValueChange={(lang) => update("lang", lang)}>
+            <SelectTrigger
+              id="market-lang"
+              aria-invalid={errors.lang ? true : undefined}
+              aria-describedby={errors.lang ? "market-lang-error" : undefined}
+            >
+              <SelectValue placeholder={m.language()} />
+            </SelectTrigger>
+            <SelectContent>
+              {languages.map((code) => (
+                <SelectItem key={code} value={code} textValue={languageName(code)}>
+                  <LanguageLabel code={code} />
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           {errors.lang ? (
             <Hint id="market-lang-error" variant="error" role="alert">
               {errors.lang}

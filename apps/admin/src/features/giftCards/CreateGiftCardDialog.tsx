@@ -16,6 +16,7 @@ import {
 } from "@openmers/ui"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
+import { CurrencySelect } from "../../components/CurrencySelect"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { useChannelCurrency } from "../../lib/useChannelCurrency"
@@ -69,9 +70,8 @@ export function CreateGiftCardDialog() {
     create.reset()
   }
 
-  const shown = currency ?? shopCurrency ?? ""
-  const codeCurrency = shown.trim().toUpperCase()
-  const currencyValid = /^[A-Z]{3}$/.test(codeCurrency)
+  const codeCurrency = currency ?? shopCurrency ?? ""
+  const currencyValid = codeCurrency !== ""
   const parsedMinor = toMinorUnits(amount, codeCurrency)
   const amountValid = parsedMinor !== null && parsedMinor > 0
   const digits = currencyFractionDigits(codeCurrency)
@@ -80,7 +80,7 @@ export function CreateGiftCardDialog() {
     : digits === 0
       ? m.enter_a_whole_amount_greater_than_0()
       : m.enter_an_amount_greater_than_0_with_at({ digits })
-  const currencyError = currencyValid ? null : m.use_a_3_letter_currency_code_e_g()
+  const currencyError = currencyValid ? null : m.choose_a_currency()
   // The expiry is the end of the picked day in UTC, so the earliest valid day is today's UTC date.
   const today = new Date().toISOString().slice(0, 10)
   const expiryError = expiresOn && expiresOn < today ? m.pick_today_or_a_later_date() : null
@@ -168,14 +168,12 @@ export function CreateGiftCardDialog() {
                 </div>
                 <div className="flex flex-col gap-1">
                   <Label htmlFor="gift-card-currency">{m.currency()}</Label>
-                  <Input
+                  <CurrencySelect
                     id="gift-card-currency"
-                    maxLength={3}
-                    value={shown}
-                    disabled={create.isPending}
+                    value={codeCurrency}
                     aria-invalid={currencyError ? true : undefined}
                     aria-describedby={currencyError ? "gift-card-currency-error" : undefined}
-                    onChange={(event) => setCurrency(event.target.value)}
+                    onChange={setCurrency}
                   />
                   {currencyError ? (
                     <Hint id="gift-card-currency-error" variant="error">

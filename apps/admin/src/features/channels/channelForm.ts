@@ -5,12 +5,11 @@ type Client = ContractClient<typeof contract>
 export type ChannelDetail = Awaited<ReturnType<Client["admin"]["channels"]["get"]>>
 export type UpdateInput = Parameters<Client["admin"]["channels"]["update"]>[0]
 
-/** Form state: lists are edited as comma-separated text. */
 export type ChannelFormValues = {
   statementName: string
   syncPrices: boolean
   defaultCurrency: string
-  currencies: string
+  currencies: string[]
   timezone: string
 }
 export type ChannelField = keyof ChannelFormValues
@@ -21,16 +20,10 @@ export function toValues(channel: ChannelDetail): ChannelFormValues {
     statementName: channel.statementName ?? "",
     syncPrices: channel.syncPrices,
     defaultCurrency: channel.defaultCurrency,
-    currencies: channel.currencies.join(", "),
+    currencies: channel.currencies,
     timezone: channel.timezone,
   }
 }
-
-const list = (text: string) =>
-  text
-    .split(",")
-    .map((item) => item.trim().toUpperCase())
-    .filter(Boolean)
 
 export function toUpdateInput(channel: ChannelDetail, values: ChannelFormValues): UpdateInput {
   return {
@@ -38,8 +31,8 @@ export function toUpdateInput(channel: ChannelDetail, values: ChannelFormValues)
     version: channel.version,
     statementName: values.statementName.trim() || null,
     syncPrices: values.syncPrices,
-    defaultCurrency: values.defaultCurrency.trim().toUpperCase(),
-    currencies: list(values.currencies),
+    defaultCurrency: values.defaultCurrency,
+    currencies: values.currencies,
     defaultLang: channel.defaultLang,
     langs: channel.langs,
     timezone: values.timezone.trim(),

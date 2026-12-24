@@ -15,24 +15,33 @@ Every variant has a price in the base price list. Further lists, under **Setting
 
    ![Open Settings → Price lists and choose Create price list](../media/en/price-list-1.webp)
 
-2. Enter a name and the currency. The currency and the type cannot change later.
+2. Enter a name and choose the currency. A new list takes your main prices: enter what one unit of your currency is worth, how much to add or take off, and how prices should end. The currency and the type cannot change later.
 
-   ![Enter a name and the currency](../media/en/price-list-2.webp)
+   ![Choose the currency and how the prices change](../media/en/price-list-2.webp)
 
-3. Choose **Create price list**, then open the list and add variants with their prices.
+3. Choose **Create price list**. The list opens with a price for every variant. Type over a price to set your own for that variant, then choose **Save prices**.
+
+   ![Set a price of your own in the table](../media/en/price-list-3.webp)
+
+To type in every price yourself, choose **No list** under **Take prices from**.
 
 ## What can a price list do?
 
 - **Run for a while:** give it a start and an end, for example for a sale.
 - **Belong to customer groups:** signed-in members see and pay its prices.
 - **Belong to a company:** see [Companies](/store/companies).
-- **Follow another list:** with an exchange rate, a percentage and a price ending. Prices you type in yourself stay.
+- **Follow another list:** with an exchange rate, a percentage and a price ending. Prices you type in yourself stay. Empty one to use the rule again.
+- **Leave out the price before discount:** switch off **Include the price before discount** in the rule, and only the sale price is taken.
 
 When several lists fit, their priority decides. Open a list to edit, copy or delete it.
 
+## How do you change many prices at once?
+
+Search the table by name or SKU, or show only the prices typed in, those from the rule, or the variants without one. For a spreadsheet, choose **Export**, change the `price` and `compare_at` columns and choose **Import**. The file holds the final prices, also those the rule calculated. Only prices you changed are written, so the others keep following the rule.
+
 ## How do you sell in another currency?
 
-Add the currency to the channel, create a [market](/settings/channels) with it, and let its list follow your main prices with a rate. A price ending of `99` gives prices such as 24.99.
+Add the currency to the channel, create a [market](/settings/channels) with it, and create a price list in that currency. The rate is typed in and does not change by itself. A price ending of `99` gives prices such as 24.99.
 
 ## How do customer groups get their own prices?
 

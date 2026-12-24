@@ -9,6 +9,7 @@ import {
   Switch,
   Text,
 } from "@openmers/ui"
+import { CurrencySelect } from "../../components/CurrencySelect"
 import { ScaledInput } from "../../components/ScaledInput"
 import { m } from "../../paraglide/messages.js"
 import { currencyFractionDigits } from "../prices/money"
@@ -57,12 +58,10 @@ function TotalPaidValue({
 }) {
   return (
     <div className="grid gap-2 sm:grid-cols-2">
-      <Input
+      <CurrencySelect
         value={draft.currency}
-        maxLength={3}
         aria-label={m.currency()}
-        placeholder="USD"
-        onChange={(event) => onChange({ ...draft, currency: event.target.value })}
+        onChange={(currency) => onChange({ ...draft, currency })}
       />
       <ScaledInput
         digits={currencyFractionDigits(draft.currency.trim())}

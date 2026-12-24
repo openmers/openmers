@@ -5,7 +5,7 @@ sidebar:
   label: "Agent tools"
 ---
 
-The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with these 436 tools. Tools marked `read` and `write` run at once. `destructive`, `money` and `external` ones wait for a person's approval.
+The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with these 439 tools. Tools marked `read` and `write` run at once. `destructive`, `money` and `external` ones wait for a person's approval.
 
 ## Admins
 
@@ -496,8 +496,11 @@ The [assistant](/agent) and [agents connected over MCP](/agent/mcp) work with th
 | Tool | Risk | Permission | What it does |
 | --- | --- | --- | --- |
 | `prices_get` | read | `prices:read` | Read variant price rows across price lists. |
+| `prices_list` | read | `prices:read` | List all variants with their price in one price list: typed in (fixed), from the list's rule, or none. |
 | `prices_noPrice` | read | `prices:read` | List variants with no price in the default price list. |
 | `prices_set` | destructive | `prices:write` | Set up to 500 variant prices in one list; per-entry results. |
+| `prices_clear` | destructive | `prices:write` | Remove variants' prices from a list; where the list follows another one, its rule prices them again. |
+| `prices_importCsv` | destructive | `prices:write` | Set prices of one list from CSV (sku, price, compare_at); up to 200 rows a call. |
 
 ## Products
 

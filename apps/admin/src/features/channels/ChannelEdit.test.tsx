@@ -31,6 +31,14 @@ const channel = (version = 3) => ({
 
 const WRITE = ["channels:read", "channels:write"]
 
+/** Euros can become the default once the store sells in them. */
+async function makeEuroDefault(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByRole("combobox", { name: "Currencies" }))
+  await user.click(await screen.findByRole("option", { name: "Euro (EUR)" }))
+  await user.click(screen.getByRole("combobox", { name: "Default currency" }))
+  await user.click(await screen.findByRole("option", { name: "Euro (EUR)" }))
+}
+
 describe("Channels settings", () => {
   it("lists channels in Settings and opens one", async () => {
     mockApi({
@@ -57,7 +65,7 @@ describe("Channels settings", () => {
     expect(await screen.findByLabelText("Timezone")).toHaveValue("UTC")
   })
 
-  it("saves settings with the loaded version and checks defaults against the lists", async () => {
+  it("saves settings with the loaded version, and a default out of the currencies", async () => {
     const api = mockApi({
       "admin.me": me(WRITE),
       "admin.channels.get": () => channel(),
@@ -67,16 +75,9 @@ describe("Channels settings", () => {
     renderApp("/settings/channels/chn_main?embedded=1")
 
     await user.type(await screen.findByLabelText("Store name"), "Acme Store")
-    const currency = await screen.findByLabelText("Default currency")
-    await user.clear(currency)
-    await user.type(currency, "eur")
-    await user.click(screen.getByRole("button", { name: "Save" }))
-    expect(await screen.findByText("Must be one of the currencies.")).toBeInTheDocument()
-    expect(api.callsTo("admin.channels.update")).toHaveLength(0)
-
-    const currencies = screen.getByLabelText("Currencies")
-    await user.clear(currencies)
-    await user.type(currencies, "usd, eur")
+    expect(await screen.findByRole("button", { name: "Remove USD" })).toBeDisabled()
+    await makeEuroDefault(user)
+    expect(screen.getByRole("button", { name: "Remove USD" })).toBeEnabled()
     await user.click(screen.getByRole("button", { name: "Save" }))
     expect(await screen.findByText("Channel saved")).toBeInTheDocument()
     expect(api.callsTo("admin.channels.update")[0]?.input).toEqual({
@@ -106,10 +107,7 @@ describe("Channels settings", () => {
     const save = await screen.findByRole("button", { name: "Save" })
     await user.click(save)
     expect(await screen.findByText(/changed by someone else/)).toBeInTheDocument()
-    const currency = screen.getByLabelText("Default currency")
-    await user.clear(currency)
-    await user.type(currency, "EUR")
-    await user.type(screen.getByLabelText("Currencies"), ", EUR")
+    await makeEuroDefault(user)
     await user.click(save)
     expect(await screen.findByText(/default currency cannot change/)).toBeInTheDocument()
   })

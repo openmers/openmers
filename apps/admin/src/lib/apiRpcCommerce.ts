@@ -146,6 +146,9 @@ export const commerceRpc = {
   prices: {
     key: () => [["admin", "prices"]],
     get: procedure(["admin", "prices", "get"], prices.get),
+    list: procedure(["admin", "prices", "list"], prices.list),
+    clear: procedure(["admin", "prices", "clear"], prices.clear),
+    importCsv: procedure(["admin", "prices", "importCsv"], prices.importCsv),
     noPrice: procedure(["admin", "prices", "noPrice"], prices.noPrice),
     set: procedure(["admin", "prices", "set"], prices.set),
   },

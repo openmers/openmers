@@ -56,7 +56,8 @@ describe("MarketsPage", () => {
     renderApp("/settings/markets?embedded=1")
 
     await user.click(await screen.findByRole("link", { name: "New market" }))
-    await user.type(await screen.findByLabelText("Currency"), "x")
+    await screen.findByLabelText("Currency")
+    await user.type(screen.getByLabelText("Position"), "1")
     await user.click(screen.getByRole("button", { name: "Save" }))
 
     const labels = { name: "Name", currency: "Currency", lang: "Language" }
