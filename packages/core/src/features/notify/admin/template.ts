@@ -137,5 +137,8 @@ export async function renderPreview(
   const html = input.html ?? effective.html
   const definition = requireType(input.type)
   const rendered = renderPair(definition, input.lang, subject, html)
-  return { ...rendered, html: await layoutForChannel(p, input.channelId, rendered.html) }
+  return {
+    ...rendered,
+    html: await layoutForChannel(p, input.channelId, rendered.html, input.lang),
+  }
 }

@@ -1,9 +1,12 @@
 // `order_placed` notification (15-bildirimler §2): the snapshot is taken from the settled order, so a
 // late e-mail still shows the amount that was actually charged. Money is formatted once, at snapshot
 // time, because the template language has no formatting helpers.
+
 import { z } from "zod"
 import { addressTextLines } from "../../../lib/address"
+import { inEveryLanguage } from "../../../lib/locale"
 import { formatPrice } from "../../../lib/money"
+import { m } from "../../../paraglide/messages.js"
 import { orderSummaryTemplates } from "./orderSummary"
 import { personalizationRows } from "./personalization"
 import type { NotificationLang, NotificationTypeDefinition } from "./registry"
@@ -74,15 +77,12 @@ export type OrderPlacedSource = {
   }[]
 }
 
-const LOCALES: Record<NotificationLang, string> = { en: "en-US", tr: "tr-TR" }
-
 /** Formats every amount in the snapshot with the order currency and the notification language. */
 export function buildOrderPlacedData(
   source: OrderPlacedSource,
   lang: NotificationLang,
 ): OrderPlacedData {
-  const locale = LOCALES[lang]
-  const money = (minor: number) => formatPrice(minor, source.currency, locale)
+  const money = (minor: number) => formatPrice(minor, source.currency, lang)
   const address = addressTextLines(source.shippingAddress ?? null, lang)
   const lineGross = source.lines.map((line) => line.unitPriceGross * line.quantity)
   return {
@@ -99,10 +99,7 @@ export function buildOrderPlacedData(
     ...(source.discountTotal ? { discount: money(source.discountTotal) } : {}),
     ...(source.paymentTermsDays != null
       ? {
-          paymentTerms:
-            lang === "tr"
-              ? `${source.paymentTermsDays} gün vade`
-              : `Net ${source.paymentTermsDays} days`,
+          paymentTerms: m.net_days({ days: source.paymentTermsDays }, { locale: lang }),
         }
       : {}),
     ...(source.paymentMethod ? { paymentMethod: source.paymentMethod } : {}),
@@ -120,33 +117,20 @@ export function buildOrderPlacedData(
   }
 }
 
-const en = {
-  subject: "Your order {{ number }} is confirmed",
+const defaultTemplates = inEveryLanguage((t) => ({
+  subject: m.mail_your_order_is_confirmed({ number: "{{ number }}" }, t),
   html:
-    "<p>Hi {{ customerName }},</p>" +
-    "<p>Thanks for your order <strong>{{ number }}</strong>.</p>" +
-    "{{#if giftCards}}<p>Your gift card codes are on your order page.</p>{{/if}}" +
-    orderSummaryTemplates.en.html,
+    `<p>${m.mail_hi({ customerName: "{{ customerName }}" }, t)}</p>` +
+    `<p>${m.mail_thanks_for_your_order({ number: "<strong>{{ number }}</strong>" }, t)}</p>` +
+    `{{#if giftCards}}<p>${m.mail_your_gift_card_codes_are_on_your_order({}, t)}</p>{{/if}}` +
+    orderSummaryTemplates[t.locale].html,
   text:
-    "Hi {{ customerName }},\n\n" +
-    "Thanks for your order {{ number }}.\n" +
-    "{{#if giftCards}}\nYour gift card codes are on your order page.\n{{/if}}" +
-    orderSummaryTemplates.en.text,
-}
-
-const tr = {
-  subject: "{{ number }} numaralı siparişiniz alındı",
-  html:
-    "<p>Merhaba {{ customerName }},</p>" +
-    "<p><strong>{{ number }}</strong> numaralı siparişiniz için teşekkürler.</p>" +
-    "{{#if giftCards}}<p>Hediye kartı kodlarınız sipariş sayfanızda.</p>{{/if}}" +
-    orderSummaryTemplates.tr.html,
-  text:
-    "Merhaba {{ customerName }},\n\n" +
-    "{{ number }} numaralı siparişiniz için teşekkürler.\n" +
-    "{{#if giftCards}}\nHediye kartı kodlarınız sipariş sayfanızda.\n{{/if}}" +
-    orderSummaryTemplates.tr.text,
-}
+    `${m.mail_hi({ customerName: "{{ customerName }}" }, t)}\n\n` +
+    `${m.mail_thanks_for_your_order({ number: "{{ number }}" }, t)}\n` +
+    "{{#if giftCards}}\n" +
+    `${m.mail_your_gift_card_codes_are_on_your_order({}, t)}\n{{/if}}` +
+    orderSummaryTemplates[t.locale].text,
+}))
 
 /** Data used by admin previews and test sends; satisfies `orderPlacedDataSchema`. */
 export const orderPlacedSample: OrderPlacedData = {
@@ -174,6 +158,6 @@ export const orderPlacedType = {
   code: "order_placed",
   channels: ["email"] as const,
   dataSchema: orderPlacedDataSchema,
-  defaultTemplates: { en, tr },
+  defaultTemplates,
   sample: orderPlacedSample,
 } satisfies NotificationTypeDefinition

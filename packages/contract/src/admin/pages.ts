@@ -2,6 +2,7 @@ import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
 import { legalPageRoleSchema } from "../shared/legalPages"
+import { LOCALES } from "../shared/locales"
 import { cursorInputSchema, pageSchema } from "../shared/pagination"
 import { adminPagesLegalRoles, adminPagesPolicies } from "./pagesLegal"
 
@@ -104,7 +105,7 @@ export const adminPagesLegalTemplates = adminProcedure("pages:read")
     agentTool({
       risk: "read",
       summary:
-        "Read starting texts for every written policy, in Turkish and English. `{{variables}}` in them are filled from the shop settings whenever a customer reads the page; `previewHtml` shows how it reads now, with [brackets] for what is missing. They need a legal review.",
+        "Read starting texts for every written policy, in every language Openmers has texts in. `{{variables}}` in them are filled from the shop settings whenever a customer reads the page; `previewHtml` shows how it reads now, with [brackets] for what is missing. They need a legal review.",
     }),
   )
   .output(
@@ -112,7 +113,7 @@ export const adminPagesLegalTemplates = adminProcedure("pages:read")
       z.object({
         key: z.string(),
         role: legalPageRoleSchema,
-        lang: z.enum(["en", "tr"]),
+        lang: z.enum(LOCALES),
         title: z.string(),
         bodyMd: z.string(),
         previewHtml: z.string(),

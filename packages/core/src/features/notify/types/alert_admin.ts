@@ -1,7 +1,10 @@
 // `alert_admin` notification: global admins learn that a symptom rule fired during the alert check.
 // The message carries only the rule code, its severity and the metric value; no customer, order or
 // other personal data is ever included.
+
 import { z } from "zod"
+import { inEveryLanguage } from "../../../lib/locale"
+import { m } from "../../../paraglide/messages.js"
 import type { NotificationTypeDefinition } from "./registry"
 
 export const alertAdminDataSchema = z.object({
@@ -29,25 +32,17 @@ export function buildAlertAdminData(source: AlertAdminSource): AlertAdminData {
   }
 }
 
-const en = {
-  subject: "Alert: {{ severity }} {{ code }}",
+const defaultTemplates = inEveryLanguage((t) => ({
+  subject: m.mail_alert({ severity: "{{ severity }}", code: "{{ code }}" }, t),
   html:
-    "<p>The alert rule <strong>{{ code }}</strong> fired with severity {{ severity }}.</p>" +
-    "<p>Observed value: {{ value }}<br>Threshold: {{ threshold }}</p>",
+    `<p>${m.mail_the_alert_rule_fired_with_severity({ code: "<strong>{{ code }}</strong>", severity: "{{ severity }}" }, t)}</p>` +
+    `<p>${m.mail_observed_value({ value: "{{ value }}" }, t)}<br>` +
+    `${m.mail_threshold({ threshold: "{{ threshold }}" }, t)}</p>`,
   text:
-    "The alert rule {{ code }} fired with severity {{ severity }}.\n\n" +
-    "Observed value: {{ value }}\nThreshold: {{ threshold }}\n",
-}
-
-const tr = {
-  subject: "Uyarı: {{ severity }} {{ code }}",
-  html:
-    "<p><strong>{{ code }}</strong> uyarı kuralı {{ severity }} düzeyinde tetiklendi.</p>" +
-    "<p>Ölçülen değer: {{ value }}<br>Eşik: {{ threshold }}</p>",
-  text:
-    "{{ code }} uyarı kuralı {{ severity }} düzeyinde tetiklendi.\n\n" +
-    "Ölçülen değer: {{ value }}\nEşik: {{ threshold }}\n",
-}
+    `${m.mail_the_alert_rule_fired_with_severity({ code: "{{ code }}", severity: "{{ severity }}" }, t)}\n\n` +
+    `${m.mail_observed_value({ value: "{{ value }}" }, t)}\n` +
+    `${m.mail_threshold({ threshold: "{{ threshold }}" }, t)}\n`,
+}))
 
 /** Data used by admin previews and test sends; satisfies `alertAdminDataSchema`. */
 export const alertAdminSample: AlertAdminData = {
@@ -61,6 +56,6 @@ export const alertAdminType = {
   code: "alert_admin",
   channels: ["email"] as const,
   dataSchema: alertAdminDataSchema,
-  defaultTemplates: { en, tr },
+  defaultTemplates,
   sample: alertAdminSample,
 } satisfies NotificationTypeDefinition

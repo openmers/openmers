@@ -1,7 +1,10 @@
 // `admin_invite` notification (08-kimlik-dogrulama §4): the invite link carries a one-time secret
 // in its fragment. It travels only in the outbox payload and the rendered message; it is never
 // written to `notification_log`, and the payload is scrubbed once the row is sent or dead.
+
 import { z } from "zod"
+import { inEveryLanguage } from "../../../lib/locale"
+import { m } from "../../../paraglide/messages.js"
 import type { NotificationTypeDefinition } from "./registry"
 
 export const adminInviteDataSchema = z.object({
@@ -21,29 +24,19 @@ export function buildAdminInviteData(payload: Record<string, unknown>): AdminInv
   }
 }
 
-const en = {
-  subject: "You have been invited to the store admin",
+const defaultTemplates = inEveryLanguage((t) => ({
+  subject: m.mail_you_have_been_invited_to_the_store_admin({}, t),
   html:
-    "<p>Hello {{ name }},</p><p>You have been invited to manage the store.</p>" +
-    '{{#if url}}<p><a href="{{ url }}">Accept the invite and set your password</a></p>{{/if}}' +
-    "<p>The link works once and expires in seven days.</p>",
+    `<p>${m.mail_hello_2({ name: "{{ name }}" }, t)}</p>` +
+    `<p>${m.mail_you_have_been_invited_to_manage_the_store({}, t)}</p>` +
+    `{{#if url}}<p><a href="{{ url }}">${m.mail_accept_the_invite_and_set_your_password({}, t)}</a></p>{{/if}}` +
+    `<p>${m.mail_the_link_works_once_and_expires_in_seven({}, t)}</p>`,
   text:
-    "Hello {{ name }},\nYou have been invited to manage the store.\n" +
-    "{{#if url}}Accept the invite and set your password: {{ url }}\n{{/if}}" +
-    "The link works once and expires in seven days.\n",
-}
-
-const tr = {
-  subject: "Mağaza yönetimine davet edildiniz",
-  html:
-    "<p>Merhaba {{ name }},</p><p>Mağazayı yönetmeniz için davet edildiniz.</p>" +
-    '{{#if url}}<p><a href="{{ url }}">Daveti kabul edip şifrenizi belirleyin</a></p>{{/if}}' +
-    "<p>Bağlantı bir kez kullanılabilir ve yedi gün sonra geçersiz olur.</p>",
-  text:
-    "Merhaba {{ name }},\nMağazayı yönetmeniz için davet edildiniz.\n" +
-    "{{#if url}}Daveti kabul edip şifrenizi belirleyin: {{ url }}\n{{/if}}" +
-    "Bağlantı bir kez kullanılabilir ve yedi gün sonra geçersiz olur.\n",
-}
+    `${m.mail_hello_2({ name: "{{ name }}" }, t)}\n` +
+    `${m.mail_you_have_been_invited_to_manage_the_store({}, t)}\n` +
+    `{{#if url}}${m.mail_accept_the_invite_and_set_your_password_2({ url: "{{ url }}" }, t)}\n{{/if}}` +
+    `${m.mail_the_link_works_once_and_expires_in_seven({}, t)}\n`,
+}))
 
 /** Data used by admin previews and test sends; satisfies `adminInviteDataSchema`. */
 export const adminInviteSample: AdminInviteData = {
@@ -56,6 +49,6 @@ export const adminInviteType = {
   code: "admin_invite",
   channels: ["email"] as const,
   dataSchema: adminInviteDataSchema,
-  defaultTemplates: { en, tr },
+  defaultTemplates,
   sample: adminInviteSample,
 } satisfies NotificationTypeDefinition

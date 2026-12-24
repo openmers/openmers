@@ -1,3 +1,4 @@
+import { m } from "../../../paraglide/messages.js"
 import type { NotificationLang } from "../types"
 
 export type OrderSmsData = {
@@ -9,13 +10,7 @@ export type OrderSmsData = {
   place?: string
 }
 
-/** One-time code of the checkout; it is always on. */
-const CODE_TEXTS: Record<NotificationLang, (code: string) => string> = {
-  en: (code) => `Your confirmation code is ${code}. Do not share it.`,
-  tr: (code) => `Onay kodunuz ${code}. Kimseyle paylaşmayın.`,
-}
-
-type Text = (order: OrderSmsData) => string
+type Text = (order: OrderSmsData, t: { locale: NotificationLang }) => string
 
 // Written short: a message over about 155 characters is billed as two.
 const parcel = ({ carrier, trackingNumber, trackingUrl }: OrderSmsData) =>
@@ -23,24 +18,12 @@ const parcel = ({ carrier, trackingNumber, trackingUrl }: OrderSmsData) =>
 
 /** Events a buyer hears about by SMS. */
 export const SMS_TEXTS = {
-  order_placed: {
-    en: ({ number }) => `We received your order ${number}. Thank you!`,
-    tr: ({ number }) => `${number} numaralı siparişinizi aldık. Teşekkür ederiz!`,
-  },
-  order_shipped: {
-    en: (order) => `Your order ${order.number} is on its way. ${parcel(order)}`,
-    tr: (order) => `${order.number} numaralı siparişiniz kargoya verildi. ${parcel(order)}`,
-  },
-  order_ready: {
-    en: ({ number, place }) => `Your order ${number} is ready for pickup at ${place}.`,
-    tr: ({ number, place }) =>
-      `${number} numaralı siparişiniz hazır, buradan alabilirsiniz: ${place}`,
-  },
-  order_delivered: {
-    en: ({ number }) => `Your order ${number} was delivered.`,
-    tr: ({ number }) => `${number} numaralı siparişiniz teslim edildi.`,
-  },
-} as const satisfies Record<string, Record<NotificationLang, Text>>
+  order_placed: ({ number }, t) => m.sms_order_placed({ number }, t),
+  order_shipped: (order, t) =>
+    m.sms_order_shipped({ number: order.number, parcel: parcel(order) }, t),
+  order_ready: ({ number, place }, t) => m.sms_order_ready({ number, place: place ?? "" }, t),
+  order_delivered: ({ number }, t) => m.sms_order_delivered({ number }, t),
+} as const satisfies Record<string, Text>
 
 export type SmsType = keyof typeof SMS_TEXTS
 
@@ -55,11 +38,11 @@ export function smsText(
   shop: string | null,
   order: OrderSmsData,
 ): string {
-  return withShop(shop, SMS_TEXTS[type][lang](order))
+  return withShop(shop, SMS_TEXTS[type](order, { locale: lang }))
 }
 
 export const codeText = (lang: NotificationLang, shop: string | null, code: string): string =>
-  withShop(shop, CODE_TEXTS[lang](code))
+  withShop(shop, m.sms_code({ code }, { locale: lang }))
 
 const withShop = (shop: string | null, text: string) =>
   shop?.trim() ? `${shop.trim()}: ${text.trim()}` : text.trim()

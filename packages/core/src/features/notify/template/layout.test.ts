@@ -23,6 +23,13 @@ describe("wrapEmail", () => {
     )
   })
 
+  it("reads from right to left in Arabic", () => {
+    const html = wrapEmail("<p>مرحبًا</p>", "Shop", undefined, "ar")
+    expect(html).toContain('<html lang="ar" dir="rtl">')
+    expect(html).toContain('<body dir="rtl"')
+    expect(wrapEmail("<p>Hi</p>", "Shop")).toContain('<body dir="ltr"')
+  })
+
   it("leaves a full document untouched", () => {
     const own = "<html><body>mine</body></html>"
     expect(wrapEmail(own, "Shop")).toBe(own)

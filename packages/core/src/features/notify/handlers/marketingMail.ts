@@ -62,9 +62,12 @@ export async function previewMarketingMail(
   input: { salesChannelId: number; html: string },
   urls: DeliveryOptions["urls"],
 ): Promise<string> {
-  const shop = await shopLink(p, urls ?? {}, input.salesChannelId, "/")
+  const [channel, shop] = await Promise.all([
+    resolveChannel(p, input.salesChannelId),
+    shopLink(p, urls ?? {}, input.salesChannelId, "/"),
+  ])
   const html = shop ? withOrigin(input.html, shop.origin) : input.html
-  return layoutForChannel(p, input.salesChannelId, html)
+  return layoutForChannel(p, input.salesChannelId, html, channel?.lang ?? "en")
 }
 
 export async function sendMarketingMail(
@@ -97,7 +100,7 @@ export async function sendMarketingMail(
     from: namedSender(sender.from ?? "no-reply@localhost", channel.name),
     ...(contactEmail ? { replyTo: contactEmail } : {}),
     subject: mail.subject,
-    html: await layoutForChannel(p, salesChannelId, html + footer.html),
+    html: await layoutForChannel(p, salesChannelId, html + footer.html, channel.lang),
     text: htmlToText(html) + footer.text,
     idempotencyKey: mail.idempotencyKey,
     headers: footer.headers,

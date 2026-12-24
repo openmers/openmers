@@ -1,7 +1,10 @@
 // `export_ready` notification (05-ticaret/16-raporlama.md section 5): a queued CSV export finished
 // and the requesting admin gets a short-lived download link. The link is signed at delivery time from
 // the stored object key, never written to the outbox payload or `notification_log`.
+
 import { z } from "zod"
+import { inEveryLanguage } from "../../../lib/locale"
+import { m } from "../../../paraglide/messages.js"
 import type { NotificationTypeDefinition } from "./registry"
 
 /** A download link stays valid as long as the export object lives. */
@@ -25,35 +28,19 @@ export function exportObjectKeyOf(data: unknown): string | null {
   return typeof key === "string" && key.length > 0 ? key : null
 }
 
-const en = {
-  subject: "Your {{ filename }} export is ready",
+const defaultTemplates = inEveryLanguage((t) => ({
+  subject: m.mail_your_export_is_ready({ filename: "{{ filename }}" }, t),
   html:
-    "<p>Your export <strong>{{ filename }}</strong> is ready ({{ rows }} rows).</p>" +
-    "{{#if truncated}}<p>Only the first {{ rows }} rows are included; narrow the range for a " +
-    "complete file.</p>{{/if}}" +
-    '{{#if url}}<p><a href="{{ url }}">Download the CSV</a> (valid for 24 hours).</p>{{/if}}' +
-    "<p>Scope: {{ scope }}</p>",
+    `<p>${m.mail_your_export_is_ready_rows({ filename: "<strong>{{ filename }}</strong>", rows: "{{ rows }}" }, t)}</p>` +
+    `{{#if truncated}}<p>${m.mail_only_the_first_rows_are_included_narrow_the({ rows: "{{ rows }}" }, t)}</p>{{/if}}` +
+    `{{#if url}}<p><a href="{{ url }}">${m.mail_download_the_csv({}, t)}</a> ${m.mail_valid_for_24_hours({}, t)}</p>{{/if}}` +
+    `<p>${m.mail_scope({ scope: "{{ scope }}" }, t)}</p>`,
   text:
-    "Your export {{ filename }} is ready ({{ rows }} rows).\n" +
-    "{{#if truncated}}Only the first {{ rows }} rows are included; narrow the range for a complete file.\n{{/if}}" +
-    "{{#if url}}Download the CSV (valid for 24 hours): {{ url }}\n{{/if}}" +
-    "Scope: {{ scope }}\n",
-}
-
-const tr = {
-  subject: "{{ filename }} dışa aktarımınız hazır",
-  html:
-    "<p><strong>{{ filename }}</strong> dışa aktarımınız hazır ({{ rows }} satır).</p>" +
-    "{{#if truncated}}<p>Yalnızca ilk {{ rows }} satır eklenmiştir; tam dosya için aralığı " +
-    "daraltın.</p>{{/if}}" +
-    '{{#if url}}<p><a href="{{ url }}">CSV dosyasını indirin</a> (24 saat geçerli).</p>{{/if}}' +
-    "<p>Kapsam: {{ scope }}</p>",
-  text:
-    "{{ filename }} dışa aktarımınız hazır ({{ rows }} satır).\n" +
-    "{{#if truncated}}Yalnızca ilk {{ rows }} satır eklenmiştir; tam dosya için aralığı daraltın.\n{{/if}}" +
-    "{{#if url}}CSV dosyasını indirin (24 saat geçerli): {{ url }}\n{{/if}}" +
-    "Kapsam: {{ scope }}\n",
-}
+    `${m.mail_your_export_is_ready_rows({ filename: "{{ filename }}", rows: "{{ rows }}" }, t)}\n` +
+    `{{#if truncated}}${m.mail_only_the_first_rows_are_included_narrow_the({ rows: "{{ rows }}" }, t)}\n{{/if}}` +
+    `{{#if url}}${m.mail_download_the_csv_valid_for_24_hours({ url: "{{ url }}" }, t)}\n{{/if}}` +
+    `${m.mail_scope({ scope: "{{ scope }}" }, t)}\n`,
+}))
 
 /** Data used by admin previews and test sends; satisfies `exportReadyDataSchema`. */
 export const exportReadySample: ExportReadyData = {
@@ -69,6 +56,6 @@ export const exportReadyType = {
   code: "export_ready",
   channels: ["email"] as const,
   dataSchema: exportReadyDataSchema,
-  defaultTemplates: { en, tr },
+  defaultTemplates,
   sample: exportReadySample,
 } satisfies NotificationTypeDefinition

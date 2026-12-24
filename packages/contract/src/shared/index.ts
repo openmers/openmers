@@ -25,6 +25,7 @@ export {
   errorCodes,
   errorResultSchema,
 } from "./errors"
+export { type AppLocale, LOCALES } from "./locales"
 export {
   type CursorInput,
   cursorInputSchema,

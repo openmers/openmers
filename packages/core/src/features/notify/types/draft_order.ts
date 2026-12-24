@@ -1,5 +1,8 @@
 // `draft_order` notification: the shop prepared an order for the customer; the link opens its checkout.
+
 import { z } from "zod"
+import { inEveryLanguage } from "../../../lib/locale"
+import { m } from "../../../paraglide/messages.js"
 import type { NotificationTypeDefinition } from "./registry"
 
 export const draftOrderDataSchema = z.object({
@@ -13,39 +16,24 @@ export const draftOrderDataSchema = z.object({
 
 export type DraftOrderMailData = z.infer<typeof draftOrderDataSchema>
 
-const en = {
-  subject: "Your order {{ number }} is ready to pay",
+const defaultTemplates = inEveryLanguage((t) => ({
+  subject: m.mail_your_order_is_ready_to_pay({ number: "{{ number }}" }, t),
   html:
-    "<p>Hi {{ customerName }},</p>" +
+    `<p>${m.mail_hi({ customerName: "{{ customerName }}" }, t)}</p>` +
     "{{#if message}}<p>{{ message }}</p>{{/if}}" +
-    "<p>We prepared this order for you:</p>" +
+    `<p>${m.mail_we_prepared_this_order_for_you({}, t)}</p>` +
     "<ul>{{#each lines}}<li>{{ name }} &times; {{ quantity }}</li>{{/each}}</ul>" +
-    "<p>Total: {{ total }}</p>" +
-    '<p><a href="{{ url }}">Review and pay</a></p>',
+    `<p>${m.mail_total({ total: "{{ total }}" }, t)}</p>` +
+    `<p><a href="{{ url }}">${m.mail_review_and_pay({}, t)}</a></p>`,
   text:
-    "Hi {{ customerName }},\n\n" +
+    `${m.mail_hi({ customerName: "{{ customerName }}" }, t)}\n\n` +
     "{{#if message}}{{ message }}\n\n{{/if}}" +
-    "We prepared this order for you:\n" +
+    `${m.mail_we_prepared_this_order_for_you({}, t)}\n` +
     "{{#each lines}}- {{ name }} x {{ quantity }}\n{{/each}}" +
-    "\nTotal: {{ total }}\nReview and pay: {{ url }}\n",
-}
-
-const tr = {
-  subject: "{{ number }} numaralı siparişiniz ödemeye hazır",
-  html:
-    "<p>Merhaba {{ customerName }},</p>" +
-    "{{#if message}}<p>{{ message }}</p>{{/if}}" +
-    "<p>Bu siparişi sizin için hazırladık:</p>" +
-    "<ul>{{#each lines}}<li>{{ name }} &times; {{ quantity }}</li>{{/each}}</ul>" +
-    "<p>Toplam: {{ total }}</p>" +
-    '<p><a href="{{ url }}">Siparişi görün ve ödeyin</a></p>',
-  text:
-    "Merhaba {{ customerName }},\n\n" +
-    "{{#if message}}{{ message }}\n\n{{/if}}" +
-    "Bu siparişi sizin için hazırladık:\n" +
-    "{{#each lines}}- {{ name }} x {{ quantity }}\n{{/each}}" +
-    "\nToplam: {{ total }}\nSiparişi görün ve ödeyin: {{ url }}\n",
-}
+    "\n" +
+    `${m.mail_total({ total: "{{ total }}" }, t)}\n` +
+    `${m.mail_review_and_pay_2({ url: "{{ url }}" }, t)}\n`,
+}))
 
 /** Data used by admin previews and test sends; satisfies `draftOrderDataSchema`. */
 export const draftOrderSample: DraftOrderMailData = {
@@ -60,6 +48,6 @@ export const draftOrderType = {
   code: "draft_order",
   channels: ["email"] as const,
   dataSchema: draftOrderDataSchema,
-  defaultTemplates: { en, tr },
+  defaultTemplates,
   sample: draftOrderSample,
 } satisfies NotificationTypeDefinition

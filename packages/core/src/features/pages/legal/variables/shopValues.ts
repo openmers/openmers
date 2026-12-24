@@ -1,7 +1,9 @@
 import { channels } from "@openmers/db"
 import { eq } from "drizzle-orm"
 import { resolvePolicy } from "../../../../config/legal-policy"
+import { type Locale, localeOf } from "../../../../lib/locale"
 import { formatPrice } from "../../../../lib/money"
+import { m } from "../../../../paraglide/messages.js"
 import type { Platform } from "../../../../platform"
 import { loadStoreBrand } from "../../../settings"
 import type { ReturnRules } from "../../../settings/returnRules"
@@ -9,26 +11,20 @@ import { resolveReturnSettings } from "../../../settings/returnSettings"
 import { deliveryCountries } from "../../../shipping/eligibility/countries"
 import { loadShippingMethods } from "../../../shipping/queries/loadShippingMethods"
 import { loadTaxConfig } from "../../../tax/queries/loadTaxConfig"
-import { blank, longDay, textLang } from "./fill"
+import { blank, longDay } from "./fill"
 import type { ShopValues } from "./names"
 
-const LOCALE = { en: "en-US", tr: "tr-TR" }
-
-function returnFees(rules: ReturnRules, currency: string, lang: "en" | "tr"): string | null {
+function returnFees(rules: ReturnRules, currency: string, locale: Locale): string | null {
   const { restockingPercent: percent, shippingFee } = rules
-  const fee = shippingFee > 0 ? formatPrice(shippingFee, currency, LOCALE[lang]) : null
-  if (!fee && percent === 0) return null
-  const parts =
-    lang === "tr"
-      ? [percent > 0 && `ürün bedelinin %${percent}'i`, fee && `iade kargosu için ${fee}`]
-      : [
-          percent > 0 && `${percent}% of the price of the goods`,
-          fee && `${fee} for return shipping`,
-        ]
-  const list = parts.filter(Boolean).join(lang === "tr" ? " ve " : " and ")
-  return lang === "tr"
-    ? `Yasal cayma hakkı dışındaki iadelerde ${list} kesilir.`
-    : `For returns outside the legal right of withdrawal we keep ${list}.`
+  if (shippingFee === 0 && percent === 0) return null
+  const t = { locale }
+  const fees = [
+    ...(percent > 0 ? [m.policy_fee_percent({ percent }, t)] : []),
+    ...(shippingFee > 0
+      ? [m.policy_fee_shipping({ fee: formatPrice(shippingFee, currency, locale) }, t)]
+      : []),
+  ]
+  return m.policy_return_fees({ fees: new Intl.ListFormat(locale).format(fees) }, t)
 }
 
 /** What the shop's settings say now, in the language of the text. */
@@ -55,15 +51,11 @@ export async function loadShopValues(
       .where(eq(channels.id, channelId))
       .limit(1),
   ])
-  const text = textLang(lang)
+  const locale = localeOf(lang)
   const shopName = channel?.name?.trim() || channel?.code || ""
   const email = brand.contactEmail || blank("email", lang)
   const countries = deliveryCountries(methods, channelId, tax.zones)
   const country = new Intl.DisplayNames([lang, "en"], { type: "region" })
-  const steps = {
-    en: [`write to ${email}`, "use the return steps in the shop or "],
-    tr: [`${email} adresine yazmak`, "sitedeki iade adımlarını kullanmak veya "],
-  }[text]
   return {
     seller: brand.legalName || shopName,
     shop_name: shopName,
@@ -73,8 +65,10 @@ export async function loadShopValues(
     tax_id: brand.taxId || null,
     // A shorter window in the settings does not shorten the legal one.
     days: String(Math.max(returns.maxDays, policy.withdrawalWindowDays)),
-    return_steps: `${returns.customerCanRequest ? steps[1] : ""}${steps[0]}`,
-    return_fees: returnFees(returns.rules, channel?.currency ?? "USD", text),
+    return_steps: (returns.customerCanRequest
+      ? m.policy_return_steps_shop
+      : m.policy_return_steps_write)({ email }, { locale }),
+    return_fees: returnFees(returns.rules, channel?.currency ?? "USD", locale),
     shipping_countries:
       countries && countries.length > 0
         ? new Intl.ListFormat(lang, { type: "conjunction" }).format(

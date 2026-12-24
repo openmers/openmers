@@ -1,6 +1,9 @@
 // `company_rejected` notification: the store declined a pending company application; its admin
 // members learn that the account was not approved.
+
 import { z } from "zod"
+import { inEveryLanguage } from "../../../lib/locale"
+import { m } from "../../../paraglide/messages.js"
 import type { NotificationTypeDefinition } from "./registry"
 
 export const companyRejectedDataSchema = z.object({
@@ -9,23 +12,15 @@ export const companyRejectedDataSchema = z.object({
 
 export type CompanyRejectedData = z.infer<typeof companyRejectedDataSchema>
 
-const en = {
-  subject: "Your company account was not approved",
+const defaultTemplates = inEveryLanguage((t) => ({
+  subject: m.mail_your_company_account_was_not_approved({}, t),
   html:
-    "<p>Hello,</p>" +
-    "<p>The application for the company account <strong>{{ companyName }}</strong> " +
-    "was not approved.</p>",
+    `<p>${m.mail_hello({}, t)}</p>` +
+    `<p>${m.mail_the_application_for_the_company_account_was_not({ companyName: "<strong>{{ companyName }}</strong>" }, t)}</p>`,
   text:
-    "Hello,\n" + "The application for the company account {{ companyName }} was not approved.\n",
-}
-
-const tr = {
-  subject: "Şirket hesabınız onaylanmadı",
-  html:
-    "<p>Merhaba,</p>" +
-    "<p><strong>{{ companyName }}</strong> şirket hesabı başvurusu onaylanmadı.</p>",
-  text: "Merhaba,\n{{ companyName }} şirket hesabı başvurusu onaylanmadı.\n",
-}
+    `${m.mail_hello({}, t)}\n` +
+    `${m.mail_the_application_for_the_company_account_was_not({ companyName: "{{ companyName }}" }, t)}\n`,
+}))
 
 export const companyRejectedSample: CompanyRejectedData = { companyName: "Example Co" }
 
@@ -33,6 +28,6 @@ export const companyRejectedType = {
   code: "company_rejected",
   channels: ["email"] as const,
   dataSchema: companyRejectedDataSchema,
-  defaultTemplates: { en, tr },
+  defaultTemplates,
   sample: companyRejectedSample,
 } satisfies NotificationTypeDefinition

@@ -1,6 +1,9 @@
 // `email_confirm` notification: the owner of an address typed into a form agrees to what was asked for,
 // a back-in-stock notice or marketing mail. The link's signed token is never logged.
+
 import { z } from "zod"
+import { inEveryLanguage } from "../../../lib/locale"
+import { m } from "../../../paraglide/messages.js"
 import type { NotificationTypeDefinition } from "./registry"
 
 export const emailConfirmDataSchema = z.object({
@@ -11,33 +14,19 @@ export const emailConfirmDataSchema = z.object({
 
 export type EmailConfirmData = z.infer<typeof emailConfirmDataSchema>
 
-const en = {
-  subject: "Please confirm your e-mail address",
+const defaultTemplates = inEveryLanguage((t) => ({
+  subject: m.mail_please_confirm_your_e_mail_address({}, t),
   html:
-    "{{#if productName}}<p>You asked us to write to you when <strong>{{ productName }}</strong> is " +
-    "back in stock.</p>{{else}}<p>You asked to receive our news and offers by e-mail.</p>{{/if}}" +
-    '<p><a href="{{ url }}">Yes, this is my address</a></p>' +
-    "<p>The link works for 7 days. If this was not you, ignore this e-mail and we will not write again.</p>",
+    `{{#if productName}}<p>${m.mail_you_asked_us_to_write_to_you_when({ productName: "<strong>{{ productName }}</strong>" }, t)}</p>` +
+    `{{else}}<p>${m.mail_you_asked_to_receive_our_news_and_offers({}, t)}</p>{{/if}}` +
+    `<p><a href="{{ url }}">${m.mail_yes_this_is_my_address({}, t)}</a></p>` +
+    `<p>${m.mail_the_link_works_for_7_days_if_this({}, t)}</p>`,
   text:
-    "{{#if productName}}You asked us to write to you when {{ productName }} is back in stock." +
-    "{{else}}You asked to receive our news and offers by e-mail.{{/if}}\n\n" +
-    "Yes, this is my address: {{ url }}\n\n" +
-    "The link works for 7 days. If this was not you, ignore this e-mail and we will not write again.\n",
-}
-
-const tr = {
-  subject: "E-posta adresinizi onaylayın",
-  html:
-    "{{#if productName}}<p><strong>{{ productName }}</strong> yeniden stoğa girince size yazmamızı " +
-    "istediniz.</p>{{else}}<p>Haber ve kampanyalarımızı e-postayla almak istediniz.</p>{{/if}}" +
-    '<p><a href="{{ url }}">Evet, bu adres benim</a></p>' +
-    "<p>Bağlantı 7 gün geçerlidir. Bunu siz istemediyseniz bu e-postayı yok sayın; size bir daha yazmayız.</p>",
-  text:
-    "{{#if productName}}{{ productName }} yeniden stoğa girince size yazmamızı istediniz." +
-    "{{else}}Haber ve kampanyalarımızı e-postayla almak istediniz.{{/if}}\n\n" +
-    "Evet, bu adres benim: {{ url }}\n\n" +
-    "Bağlantı 7 gün geçerlidir. Bunu siz istemediyseniz bu e-postayı yok sayın; size bir daha yazmayız.\n",
-}
+    `{{#if productName}}${m.mail_you_asked_us_to_write_to_you_when({ productName: "{{ productName }}" }, t)}{{else}}${m.mail_you_asked_to_receive_our_news_and_offers({}, t)}{{/if}}` +
+    "\n\n" +
+    `${m.mail_yes_this_is_my_address_2({ url: "{{ url }}" }, t)}\n\n` +
+    `${m.mail_the_link_works_for_7_days_if_this({}, t)}\n`,
+}))
 
 /** Data used by admin previews and test sends; satisfies `emailConfirmDataSchema`. */
 export const emailConfirmSample: EmailConfirmData = {
@@ -49,6 +38,6 @@ export const emailConfirmType = {
   code: "email_confirm",
   channels: ["email"] as const,
   dataSchema: emailConfirmDataSchema,
-  defaultTemplates: { en, tr },
+  defaultTemplates,
   sample: emailConfirmSample,
 } satisfies NotificationTypeDefinition

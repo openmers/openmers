@@ -2,32 +2,25 @@
 // secret in its fragment. It travels only in the outbox payload and the rendered message; it is
 // never written to `notification_log`, and the payload is scrubbed once the row is sent or dead.
 // The payload has the same fields as an invite, so the invite data schema and builder are reused.
+
+import { inEveryLanguage } from "../../../lib/locale"
+import { m } from "../../../paraglide/messages.js"
 import { type AdminInviteData, adminInviteDataSchema } from "./admin_invite"
 import type { NotificationTypeDefinition } from "./registry"
 
-const en = {
-  subject: "Reset your store admin password",
+const defaultTemplates = inEveryLanguage((t) => ({
+  subject: m.mail_reset_your_store_admin_password({}, t),
   html:
-    "<p>Hello {{ name }},</p><p>We received a request to reset your store admin password.</p>" +
-    '{{#if url}}<p><a href="{{ url }}">Choose a new password</a></p>{{/if}}' +
-    "<p>The link works once and expires in one hour. If you did not request this, you can ignore this e-mail.</p>",
+    `<p>${m.mail_hello_2({ name: "{{ name }}" }, t)}</p>` +
+    `<p>${m.mail_we_received_a_request_to_reset_your_store({}, t)}</p>` +
+    `{{#if url}}<p><a href="{{ url }}">${m.mail_choose_a_new_password({}, t)}</a></p>{{/if}}` +
+    `<p>${m.mail_the_link_works_once_and_expires_in_one({}, t)}</p>`,
   text:
-    "Hello {{ name }},\nWe received a request to reset your store admin password.\n" +
-    "{{#if url}}Choose a new password: {{ url }}\n{{/if}}" +
-    "The link works once and expires in one hour. If you did not request this, you can ignore this e-mail.\n",
-}
-
-const tr = {
-  subject: "Mağaza yönetimi şifrenizi sıfırlayın",
-  html:
-    "<p>Merhaba {{ name }},</p><p>Mağaza yönetimi şifreniz için sıfırlama isteği aldık.</p>" +
-    '{{#if url}}<p><a href="{{ url }}">Yeni şifre belirleyin</a></p>{{/if}}' +
-    "<p>Bağlantı bir kez kullanılabilir ve bir saat sonra geçersiz olur. Bu isteği siz yapmadıysanız bu e-postayı yok sayabilirsiniz.</p>",
-  text:
-    "Merhaba {{ name }},\nMağaza yönetimi şifreniz için sıfırlama isteği aldık.\n" +
-    "{{#if url}}Yeni şifre belirleyin: {{ url }}\n{{/if}}" +
-    "Bağlantı bir kez kullanılabilir ve bir saat sonra geçersiz olur. Bu isteği siz yapmadıysanız bu e-postayı yok sayabilirsiniz.\n",
-}
+    `${m.mail_hello_2({ name: "{{ name }}" }, t)}\n` +
+    `${m.mail_we_received_a_request_to_reset_your_store({}, t)}\n` +
+    `{{#if url}}${m.mail_choose_a_new_password_2({ url: "{{ url }}" }, t)}\n{{/if}}` +
+    `${m.mail_the_link_works_once_and_expires_in_one({}, t)}\n`,
+}))
 
 /** Data used by admin previews and test sends; satisfies `adminInviteDataSchema`. */
 export const adminPasswordResetSample: AdminInviteData = {
@@ -40,6 +33,6 @@ export const adminPasswordResetType = {
   code: "admin_password_reset",
   channels: ["email"] as const,
   dataSchema: adminInviteDataSchema,
-  defaultTemplates: { en, tr },
+  defaultTemplates,
   sample: adminPasswordResetSample,
 } satisfies NotificationTypeDefinition

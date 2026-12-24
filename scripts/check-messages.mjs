@@ -7,11 +7,18 @@ const holes = (text) => new Set(text.match(/\{\w+\}/g) ?? [])
 const forms = (message) =>
   typeof message === "string" ? [message] : message.flatMap(({ match }) => Object.values(match))
 
+const source = readFileSync(join(root, "packages/contract/src/shared/locales.ts"), "utf8")
+const known = source.match(/LOCALES = \[(.*)\]/)?.[1].replace(/[" ]/g, "")
+
 let bad = 0
 for (const home of ["apps/storefront", "apps/admin", "packages/core"]) {
   const settings = join(root, home, "project.inlang/settings.json")
   if (!existsSync(settings)) continue
   const { baseLocale, locales } = JSON.parse(readFileSync(settings, "utf8"))
+  if (locales.join() !== known) {
+    bad += 1
+    console.error(`${home}: its languages differ from LOCALES in packages/contract`)
+  }
   const read = (locale) =>
     JSON.parse(readFileSync(join(root, home, `messages/${locale}.json`), "utf8"))
   const base = read(baseLocale)

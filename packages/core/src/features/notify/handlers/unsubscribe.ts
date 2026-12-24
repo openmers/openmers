@@ -3,6 +3,7 @@
 // time, so it lands in neither the outbox payload nor `notification_log`. Without a signer, a
 // shop address or a signable address there is no link, and the caller does not send the mail.
 import { escapeHtml } from "../../../lib/html"
+import { m } from "../../../paraglide/messages.js"
 import type { Platform } from "../../../platform"
 import type { NotificationLang } from "../types"
 import { type SiteUrls, shopLink } from "./links"
@@ -17,17 +18,6 @@ export type MarketingFooter = {
   html: string
   text: string
   headers: Readonly<Record<string, string>>
-}
-
-const LABEL: Record<NotificationLang, { note: string; action: string }> = {
-  en: {
-    note: "You receive this e-mail because you agreed to marketing mail.",
-    action: "Unsubscribe",
-  },
-  tr: {
-    note: "Bu e-postayı pazarlama iletilerine izin verdiğiniz için alıyorsunuz.",
-    action: "Abonelikten çık",
-  },
 }
 
 export async function marketingFooter(
@@ -51,7 +41,8 @@ export async function marketingFooter(
   }
   url.searchParams.set("token", token)
   const href = url.toString()
-  const label = LABEL[input.lang]
+  const t = { locale: input.lang }
+  const label = { note: m.mail_why_marketing({}, t), action: m.mail_unsubscribe({}, t) }
   return {
     html:
       `<p style="margin:24px 0 0;font-size:12px">${escapeHtml(label.note)} ` +

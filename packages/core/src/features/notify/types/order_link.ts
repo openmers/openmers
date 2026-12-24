@@ -1,5 +1,8 @@
 // `order_link` notification: someone who lost the order mail asked for the link to the order's page.
+
 import { z } from "zod"
+import { inEveryLanguage } from "../../../lib/locale"
+import { m } from "../../../paraglide/messages.js"
 import type { NotificationTypeDefinition } from "./registry"
 
 const orderLinkDataSchema = z.object({
@@ -11,39 +14,27 @@ const orderLinkDataSchema = z.object({
   url: z.string().optional(),
 })
 
-const en = {
-  subject: "Your order {{ number }}",
+const defaultTemplates = inEveryLanguage((t) => ({
+  subject: m.mail_your_order({ number: "{{ number }}" }, t),
   html:
-    "<p>Hi {{ customerName }},</p>" +
-    "<p>You asked for the page of your order <strong>{{ number }}</strong>.</p>" +
-    '{{#if url}}<p><a href="{{ url }}">View your order</a></p>{{/if}}' +
-    "<p>If it was not you, you can ignore this e-mail.</p>",
+    `<p>${m.mail_hi({ customerName: "{{ customerName }}" }, t)}</p>` +
+    `<p>${m.mail_you_asked_for_the_page_of_your_order({ number: "<strong>{{ number }}</strong>" }, t)}</p>` +
+    `{{#if url}}<p><a href="{{ url }}">${m.mail_view_your_order({}, t)}</a></p>{{/if}}` +
+    `<p>${m.mail_if_it_was_not_you_you_can_ignore({}, t)}</p>`,
   text:
-    "Hi {{ customerName }},\n\n" +
-    "You asked for the page of your order {{ number }}.\n" +
-    "{{#if url}}\nView your order: {{ url }}\n{{/if}}" +
-    "\nIf it was not you, you can ignore this e-mail.\n",
-}
-
-const tr = {
-  subject: "{{ number }} numaralı siparişiniz",
-  html:
-    "<p>Merhaba {{ customerName }},</p>" +
-    "<p><strong>{{ number }}</strong> numaralı siparişinizin sayfasını istediniz.</p>" +
-    '{{#if url}}<p><a href="{{ url }}">Siparişinizi görüntüleyin</a></p>{{/if}}' +
-    "<p>Bunu siz istemediyseniz bu e-postayı dikkate almayın.</p>",
-  text:
-    "Merhaba {{ customerName }},\n\n" +
-    "{{ number }} numaralı siparişinizin sayfasını istediniz.\n" +
-    "{{#if url}}\nSiparişinizi görüntüleyin: {{ url }}\n{{/if}}" +
-    "\nBunu siz istemediyseniz bu e-postayı dikkate almayın.\n",
-}
+    `${m.mail_hi({ customerName: "{{ customerName }}" }, t)}\n\n` +
+    `${m.mail_you_asked_for_the_page_of_your_order({ number: "{{ number }}" }, t)}\n` +
+    "{{#if url}}\n" +
+    `${m.mail_view_your_order_2({ url: "{{ url }}" }, t)}\n{{/if}}` +
+    "\n" +
+    `${m.mail_if_it_was_not_you_you_can_ignore({}, t)}\n`,
+}))
 
 export const orderLinkType = {
   code: "order_link",
   channels: ["email"] as const,
   dataSchema: orderLinkDataSchema,
-  defaultTemplates: { en, tr },
+  defaultTemplates,
   sample: {
     number: "ORD-1001",
     customerName: "Ada Lovelace",

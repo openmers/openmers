@@ -1,8 +1,11 @@
 // `refund_settled` notification (15-bildirimler §2, 06-payments §5): money is formatted once, at
 // snapshot time, because the template language has no formatting helpers. The locale follows the
 // order's notification language.
+
 import { z } from "zod"
+import { inEveryLanguage } from "../../../lib/locale"
 import { formatPrice } from "../../../lib/money"
+import { m } from "../../../paraglide/messages.js"
 import type { NotificationLang, NotificationTypeDefinition } from "./registry"
 
 export const refundSettledDataSchema = z.object({
@@ -21,8 +24,6 @@ export type RefundSettledSource = {
   amount: number
 }
 
-const LOCALES: Record<NotificationLang, string> = { en: "en-US", tr: "tr-TR" }
-
 /** Formats the refunded amount with the refund currency and the notification language. */
 export function buildRefundSettledData(
   source: RefundSettledSource,
@@ -32,27 +33,19 @@ export function buildRefundSettledData(
     number: source.number,
     customerName: source.customerName,
     currency: source.currency,
-    amount: formatPrice(source.amount, source.currency, LOCALES[lang]),
+    amount: formatPrice(source.amount, source.currency, lang),
   }
 }
 
-const en = {
-  subject: "Refund issued for order {{ number }}",
+const defaultTemplates = inEveryLanguage((t) => ({
+  subject: m.mail_refund_issued_for_order({ number: "{{ number }}" }, t),
   html:
-    "<p>Hi {{ customerName }},</p>" +
-    "<p>We refunded <strong>{{ amount }}</strong> for order <strong>{{ number }}</strong>.</p>",
-  text: "Hi {{ customerName }},\n\n" + "We refunded {{ amount }} for order {{ number }}.\n",
-}
-
-const tr = {
-  subject: "{{ number }} numaralı siparişiniz için iade yapıldı",
-  html:
-    "<p>Merhaba {{ customerName }},</p>" +
-    "<p><strong>{{ number }}</strong> numaralı siparişiniz için <strong>{{ amount }}</strong> iade ettik.</p>",
+    `<p>${m.mail_hi({ customerName: "{{ customerName }}" }, t)}</p>` +
+    `<p>${m.mail_we_refunded_for_order({ amount: "<strong>{{ amount }}</strong>", number: "<strong>{{ number }}</strong>" }, t)}</p>`,
   text:
-    "Merhaba {{ customerName }},\n\n" +
-    "{{ number }} numaralı siparişiniz için {{ amount }} iade ettik.\n",
-}
+    `${m.mail_hi({ customerName: "{{ customerName }}" }, t)}\n\n` +
+    `${m.mail_we_refunded_for_order({ amount: "{{ amount }}", number: "{{ number }}" }, t)}\n`,
+}))
 
 /** Data used by admin previews and test sends; satisfies `refundSettledDataSchema`. */
 export const refundSettledSample: RefundSettledData = {
@@ -66,6 +59,6 @@ export const refundSettledType = {
   code: "refund_settled",
   channels: ["email"] as const,
   dataSchema: refundSettledDataSchema,
-  defaultTemplates: { en, tr },
+  defaultTemplates,
   sample: refundSettledSample,
 } satisfies NotificationTypeDefinition

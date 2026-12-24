@@ -1,7 +1,10 @@
 // `return_approved` notification (15-bildirimler §2, 10-kargo §3): the merchant accepted a return.
 // Lists the returned lines and where to send them, plus the return shipping barcode and carrier once
 // the record carries them; it is mailed again when those are filled in after the approval.
+
 import { z } from "zod"
+import { inEveryLanguage } from "../../../lib/locale"
+import { m } from "../../../paraglide/messages.js"
 import { personalizationRows } from "./personalization"
 import type { NotificationTypeDefinition } from "./registry"
 
@@ -66,51 +69,33 @@ export function buildReturnApprovedData(source: ReturnApprovedSource): ReturnApp
   }
 }
 
-const en = {
-  subject: "Your return for order {{ number }} is approved",
+const defaultTemplates = inEveryLanguage((t) => ({
+  subject: m.mail_your_return_for_order_is_approved({ number: "{{ number }}" }, t),
   html:
-    "<p>Hi {{ customerName }},</p>" +
-    "<p>Your return for order <strong>{{ number }}</strong> is approved.</p>" +
-    "<ul>{{#each lines}}<li>{{ name }} &times; {{ quantity }}" +
-    "{{#each personalization}}<br><small>{{ label }}: {{ value }}</small>{{/each}}</li>" +
-    "{{/each}}</ul>" +
-    "{{#if returnCode}}<p>Return code: {{ returnCode }}</p>{{/if}}" +
-    "{{#if carrier}}<p>Carrier: {{ carrier }}</p>{{/if}}" +
-    "{{#if returnTo}}<p>Send the items to:{{#each returnTo}}<br>{{ line }}{{/each}}</p>{{/if}}" +
-    '{{#if url}}<p><a href="{{ url }}">View your order</a></p>{{/if}}',
+    `<p>${m.mail_hi({ customerName: "{{ customerName }}" }, t)}</p>` +
+    `<p>${m.mail_your_return_for_order_is_approved_2({ number: "<strong>{{ number }}</strong>" }, t)}</p>` +
+    "<ul>{{#each lines}}<li>{{ name }} &times; {{ quantity }}{{#each personalization}}<br>" +
+    "<small>{{ label }}: {{ value }}</small>{{/each}}</li>{{/each}}</ul>" +
+    `{{#if returnCode}}<p>${m.mail_return_code({ returnCode: "{{ returnCode }}" }, t)}</p>{{/if}}` +
+    `{{#if carrier}}<p>${m.mail_carrier({ carrier: "{{ carrier }}" }, t)}</p>{{/if}}` +
+    `{{#if returnTo}}<p>${m.mail_send_the_items_to({}, t)}{{#each returnTo}}<br>` +
+    "{{ line }}{{/each}}" +
+    "</p>{{/if}}" +
+    `{{#if url}}<p><a href="{{ url }}">${m.mail_view_your_order({}, t)}</a></p>{{/if}}`,
   text:
-    "Hi {{ customerName }},\n\n" +
-    "Your return for order {{ number }} is approved.\n" +
-    "{{#each lines}}- {{ name }} x {{ quantity }}" +
-    "{{#each personalization}}\n  {{ label }}: {{ value }}{{/each}}\n{{/each}}" +
-    "{{#if returnCode}}Return code: {{ returnCode }}\n{{/if}}" +
-    "{{#if carrier}}Carrier: {{ carrier }}\n{{/if}}" +
-    "{{#if returnTo}}\nSend the items to:\n{{#each returnTo}}{{ line }}\n{{/each}}{{/if}}" +
-    "{{#if url}}\nView your order: {{ url }}\n{{/if}}",
-}
-
-const tr = {
-  subject: "{{ number }} numaralı sipariş iadeniz onaylandı",
-  html:
-    "<p>Merhaba {{ customerName }},</p>" +
-    "<p><strong>{{ number }}</strong> numaralı siparişiniz için iadeniz onaylandı.</p>" +
-    "<ul>{{#each lines}}<li>{{ name }} &times; {{ quantity }}" +
-    "{{#each personalization}}<br><small>{{ label }}: {{ value }}</small>{{/each}}</li>" +
-    "{{/each}}</ul>" +
-    "{{#if returnCode}}<p>İade kodu: {{ returnCode }}</p>{{/if}}" +
-    "{{#if carrier}}<p>Kargo firması: {{ carrier }}</p>{{/if}}" +
-    "{{#if returnTo}}<p>Ürünleri şu adrese gönderin:{{#each returnTo}}<br>{{ line }}{{/each}}</p>{{/if}}" +
-    '{{#if url}}<p><a href="{{ url }}">Siparişinizi görüntüleyin</a></p>{{/if}}',
-  text:
-    "Merhaba {{ customerName }},\n\n" +
-    "{{ number }} numaralı siparişiniz için iadeniz onaylandı.\n" +
-    "{{#each lines}}- {{ name }} x {{ quantity }}" +
-    "{{#each personalization}}\n  {{ label }}: {{ value }}{{/each}}\n{{/each}}" +
-    "{{#if returnCode}}İade kodu: {{ returnCode }}\n{{/if}}" +
-    "{{#if carrier}}Kargo firması: {{ carrier }}\n{{/if}}" +
-    "{{#if returnTo}}\nÜrünleri şu adrese gönderin:\n{{#each returnTo}}{{ line }}\n{{/each}}{{/if}}" +
-    "{{#if url}}\nSiparişinizi görüntüleyin: {{ url }}\n{{/if}}",
-}
+    `${m.mail_hi({ customerName: "{{ customerName }}" }, t)}\n\n` +
+    `${m.mail_your_return_for_order_is_approved_2({ number: "{{ number }}" }, t)}\n` +
+    "{{#each lines}}- {{ name }} x {{ quantity }}{{#each personalization}}\n" +
+    "  {{ label }}: {{ value }}{{/each}}" +
+    "\n{{/each}}" +
+    `{{#if returnCode}}${m.mail_return_code({ returnCode: "{{ returnCode }}" }, t)}\n{{/if}}` +
+    `{{#if carrier}}${m.mail_carrier({ carrier: "{{ carrier }}" }, t)}\n{{/if}}` +
+    "{{#if returnTo}}\n" +
+    `${m.mail_send_the_items_to({}, t)}\n` +
+    "{{#each returnTo}}{{ line }}\n{{/each}}{{/if}}" +
+    "{{#if url}}\n" +
+    `${m.mail_view_your_order_2({ url: "{{ url }}" }, t)}\n{{/if}}`,
+}))
 
 /** Data used by admin previews and test sends; satisfies `returnApprovedDataSchema`. */
 export const returnApprovedSample: ReturnApprovedData = {
@@ -126,6 +111,6 @@ export const returnApprovedType = {
   code: "return_approved",
   channels: ["email"] as const,
   dataSchema: returnApprovedDataSchema,
-  defaultTemplates: { en, tr },
+  defaultTemplates,
   sample: returnApprovedSample,
 } satisfies NotificationTypeDefinition

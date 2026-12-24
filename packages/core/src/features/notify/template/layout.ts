@@ -4,6 +4,7 @@ import { channels } from "@openmers/db"
 import { tokens } from "@openmers/tokens"
 import { eq } from "drizzle-orm"
 import { escapeHtml } from "../../../lib/html"
+import { directionOf, type Locale } from "../../../lib/locale"
 import type { Platform } from "../../../platform"
 import { loadStoreBrand } from "../../settings"
 
@@ -26,7 +27,12 @@ function addressFooter(address: string): string {
 }
 
 /** Wraps a rendered body. A template that is already a full document is left as written. */
-export function wrapEmail(body: string, shopName: string, brand?: EmailBrand): string {
+export function wrapEmail(
+  body: string,
+  shopName: string,
+  brand?: EmailBrand,
+  lang: Locale = "en",
+): string {
   if (/<html[\s>]/i.test(body)) return body
   const logo = brand?.logoUrl
     ? `<img src="${escapeHtml(brand.logoUrl)}" alt="${escapeHtml(shopName)}" height="48" ` +
@@ -36,9 +42,9 @@ export function wrapEmail(body: string, shopName: string, brand?: EmailBrand): s
     ? `<p style="margin:0 0 16px;font-weight:600">${escapeHtml(shopName)}</p>`
     : ""
   return (
-    `<!doctype html><html><head><meta charset="utf-8">` +
+    `<!doctype html><html lang="${lang}" dir="${directionOf(lang)}"><head><meta charset="utf-8">` +
     `<meta name="viewport" content="width=device-width,initial-scale=1"></head>` +
-    `<body style="margin:0;padding:24px;background:${light.muted};` +
+    `<body dir="${directionOf(lang)}" style="margin:0;padding:24px;background:${light.muted};` +
     `color:${light.foreground};font-family:Arial,sans-serif;font-size:14px;line-height:1.5">` +
     `<div style="max-width:560px;margin:0 auto">${logo}${title}` +
     `<div style="padding:24px;background:${light.card};` +
@@ -52,11 +58,12 @@ export async function layoutForChannel(
   p: Pick<Platform, "db" | "storage">,
   channelId: number,
   body: string,
+  lang: Locale,
 ): Promise<string> {
   const [channel] = await p.db
     .select({ name: channels.statementName })
     .from(channels)
     .where(eq(channels.id, channelId))
     .limit(1)
-  return wrapEmail(body, channel?.name ?? "", await loadStoreBrand(p, channelId))
+  return wrapEmail(body, channel?.name ?? "", await loadStoreBrand(p, channelId), lang)
 }

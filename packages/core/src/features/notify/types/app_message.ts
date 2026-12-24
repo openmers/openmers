@@ -1,5 +1,8 @@
 // `app_message` notification: one of the shop's own small apps writes to a buyer about their order or booking.
+
 import { z } from "zod"
+import { inEveryLanguage } from "../../../lib/locale"
+import { m } from "../../../paraglide/messages.js"
 import type { NotificationTypeDefinition } from "./registry"
 
 const dataSchema = z.object({
@@ -14,24 +17,21 @@ const dataSchema = z.object({
   url: z.string().optional(),
 })
 
-const set = (hello: string, view: string) => ({
+const defaultTemplates = inEveryLanguage((t) => ({
   subject: "{{ subject }}",
   html:
-    `<p>${hello} {{ customerName }},</p>{{#each paragraphs}}<p>{{ text }}</p>{{/each}}` +
-    `{{#if url}}<p><a href="{{ url }}">${view}</a></p>{{/if}}`,
+    `<p>${m.mail_hi({ customerName: "{{ customerName }}" }, t)}</p>{{#each paragraphs}}<p>{{ text }}</p>{{/each}}` +
+    `{{#if url}}<p><a href="{{ url }}">${m.mail_view_your_order({}, t)}</a></p>{{/if}}`,
   text:
-    `${hello} {{ customerName }},\n\n{{#each paragraphs}}{{ text }}\n\n{{/each}}` +
-    `{{#if url}}${view}: {{ url }}\n{{/if}}`,
-})
+    `${m.mail_hi({ customerName: "{{ customerName }}" }, t)}\n\n{{#each paragraphs}}{{ text }}\n\n{{/each}}` +
+    `{{#if url}}${m.mail_view_your_order_2({ url: "{{ url }}" }, t)}\n{{/if}}`,
+}))
 
 export const appMessageType = {
   code: "app_message",
   channels: ["email"] as const,
   dataSchema,
-  defaultTemplates: {
-    en: set("Hi", "View your order"),
-    tr: set("Merhaba", "Siparişinizi görüntüleyin"),
-  },
+  defaultTemplates,
   sample: {
     customerName: "Ada Lovelace",
     subject: "Your licence",

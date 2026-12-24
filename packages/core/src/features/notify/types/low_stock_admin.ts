@@ -1,7 +1,10 @@
 // `low_stock_admin` notification (SIRA 238): admins learn that a variant's sellable quantity
 // crossed from above the channel threshold to at-or-below it. The threshold crossing is detected
 // once at the stock write.
+
 import { z } from "zod"
+import { inEveryLanguage } from "../../../lib/locale"
+import { m } from "../../../paraglide/messages.js"
 import type { NotificationTypeDefinition } from "./registry"
 
 export const lowStockAdminDataSchema = z.object({
@@ -32,29 +35,21 @@ export function buildLowStockAdminData(source: LowStockAdminSource): LowStockAdm
   }
 }
 
-const en = {
-  subject: "Low stock: {{ productName }}",
+const defaultTemplates = inEveryLanguage((t) => ({
+  subject: m.mail_low_stock({ productName: "{{ productName }}" }, t),
   html:
-    "<p><strong>{{ productName }}</strong> is at or below its low-stock threshold.</p>" +
-    "<p>Variant: {{ variantName }}<br>Available: {{ available }}<br>Threshold: {{ threshold }}</p>" +
-    '<p><a href="{{ link }}">Open stock</a></p>',
+    `<p>${m.mail_is_at_or_below_its_low_stock_threshold({ productName: "<strong>{{ productName }}</strong>" }, t)}</p>` +
+    `<p>${m.mail_variant({ variantName: "{{ variantName }}" }, t)}<br>` +
+    `${m.mail_available({ available: "{{ available }}" }, t)}<br>` +
+    `${m.mail_threshold({ threshold: "{{ threshold }}" }, t)}</p>` +
+    `<p><a href="{{ link }}">${m.mail_open_stock({}, t)}</a></p>`,
   text:
-    "{{ productName }} is at or below its low-stock threshold.\n\n" +
-    "Variant: {{ variantName }}\nAvailable: {{ available }}\nThreshold: {{ threshold }}\n\n" +
-    "Open stock: {{ link }}\n",
-}
-
-const tr = {
-  subject: "Stok azaldı: {{ productName }}",
-  html:
-    "<p><strong>{{ productName }}</strong> ürününün stoğu uyarı eşiğine indi.</p>" +
-    "<p>Varyant: {{ variantName }}<br>Satılabilir: {{ available }}<br>Eşik: {{ threshold }}</p>" +
-    '<p><a href="{{ link }}">Stoğu açın</a></p>',
-  text:
-    "{{ productName }} ürününün stoğu uyarı eşiğine indi.\n\n" +
-    "Varyant: {{ variantName }}\nSatılabilir: {{ available }}\nEşik: {{ threshold }}\n\n" +
-    "Stoğu açın: {{ link }}\n",
-}
+    `${m.mail_is_at_or_below_its_low_stock_threshold({ productName: "{{ productName }}" }, t)}\n\n` +
+    `${m.mail_variant({ variantName: "{{ variantName }}" }, t)}\n` +
+    `${m.mail_available({ available: "{{ available }}" }, t)}\n` +
+    `${m.mail_threshold({ threshold: "{{ threshold }}" }, t)}\n\n` +
+    `${m.mail_open_stock_2({ link: "{{ link }}" }, t)}\n`,
+}))
 
 /** Data used by admin previews and test sends; satisfies `lowStockAdminDataSchema`. */
 export const lowStockAdminSample: LowStockAdminData = {
@@ -69,6 +64,6 @@ export const lowStockAdminType = {
   code: "low_stock_admin",
   channels: ["email"] as const,
   dataSchema: lowStockAdminDataSchema,
-  defaultTemplates: { en, tr },
+  defaultTemplates,
   sample: lowStockAdminSample,
 } satisfies NotificationTypeDefinition

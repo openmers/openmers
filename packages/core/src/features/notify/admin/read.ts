@@ -2,6 +2,7 @@
 import { notificationSettings, notificationTemplates } from "@openmers/db"
 import { eq } from "drizzle-orm"
 import type { CtxActor } from "../../../ctx"
+import { inEveryLanguage, locales } from "../../../lib/locale"
 import type { Platform } from "../../../platform"
 import { SMS_TYPES, type SmsType, smsSample } from "../sms/texts"
 import { NOTIFICATION_TYPES, type NotificationLang, type NotificationTypeCode } from "../types"
@@ -24,7 +25,7 @@ export type NotificationListRow = {
   templateStored: boolean
 }
 
-/** One message to the buyer's phone; `sample` is its text in both languages, with example data. */
+/** One message to the buyer's phone; `sample` is its text in every language, with example data. */
 export type SmsListRow = {
   type: SmsType
   enabled: boolean
@@ -36,8 +37,6 @@ export type NotificationList = {
   items: NotificationListRow[]
   sms: SmsListRow[]
 }
-
-const LANGS: readonly NotificationLang[] = ["en", "tr"]
 
 /** Every type × language for the request channel, with settings and stored-template flags. */
 export async function listNotifications(
@@ -64,7 +63,7 @@ export async function listNotifications(
 
   const items: NotificationListRow[] = []
   for (const definition of Object.values(NOTIFICATION_TYPES)) {
-    for (const lang of LANGS) {
+    for (const lang of locales) {
       for (const channel of definition.channels) {
         items.push({
           type: definition.code as NotificationTypeCode,
@@ -79,7 +78,7 @@ export async function listNotifications(
   const sms = SMS_TYPES.map((type) => ({
     type,
     enabled: enabled.get(`sms:${type}`) ?? true,
-    sample: { en: smsSample(type, "en"), tr: smsSample(type, "tr") },
+    sample: inEveryLanguage(({ locale }) => smsSample(type, locale)),
   }))
   return { emailConfigured, items, sms }
 }

@@ -1,6 +1,9 @@
 // `payment_due` notification: an order that is paid later is due soon, or its due date has passed.
+
 import { z } from "zod"
+import { inEveryLanguage } from "../../../lib/locale"
 import { formatPrice } from "../../../lib/money"
+import { m } from "../../../paraglide/messages.js"
 import type { NotificationLang, NotificationTypeDefinition } from "./registry"
 
 const paymentDueDataSchema = z.object({
@@ -18,8 +21,6 @@ const paymentDueDataSchema = z.object({
 
 export type PaymentDueData = z.infer<typeof paymentDueDataSchema>
 
-const LOCALES = { en: "en-US", tr: "tr-TR" } as const
-
 export function buildPaymentDueData(
   source: {
     number: string
@@ -35,8 +36,8 @@ export function buildPaymentDueData(
   return {
     number: source.number,
     customerName: source.customerName,
-    total: formatPrice(source.totalGross, source.currency, LOCALES[lang]),
-    dueDate: new Intl.DateTimeFormat(LOCALES[lang], {
+    total: formatPrice(source.totalGross, source.currency, lang),
+    dueDate: new Intl.DateTimeFormat(lang, {
       dateStyle: "long",
       timeZone: source.timeZone,
     }).format(source.dueAt),
@@ -44,47 +45,34 @@ export function buildPaymentDueData(
   }
 }
 
-const en = {
-  subject: "{{#if overdue}}Overdue: {{/if}}payment for order {{ number }}",
+const defaultTemplates = inEveryLanguage((t) => ({
+  subject:
+    `{{#if overdue}}${m.mail_overdue({}, t)} {{/if}}` +
+    m.mail_payment_for_order({ number: "{{ number }}" }, t),
   html:
-    "<p>Hi {{ customerName }},</p>" +
-    "<p>{{#if overdue}}The payment for your order was due on {{ dueDate }} and has not reached us yet." +
-    "{{else}}The payment for your order is due on {{ dueDate }}.{{/if}}</p>" +
-    "<p>Order <strong>{{ number }}</strong><br>Amount: <strong>{{ total }}</strong></p>" +
-    "<p>If you have paid in the meantime, there is nothing left to do.</p>" +
-    '{{#if url}}<p><a href="{{ url }}">View your order</a></p>{{/if}}',
+    `<p>${m.mail_hi({ customerName: "{{ customerName }}" }, t)}</p>` +
+    `<p>{{#if overdue}}${m.mail_the_payment_for_your_order_was_due_on({ dueDate: "{{ dueDate }}" }, t)}{{else}}${m.mail_the_payment_for_your_order_is_due_on({ dueDate: "{{ dueDate }}" }, t)}{{/if}}` +
+    "</p>" +
+    `<p>${m.mail_order({ number: "<strong>{{ number }}</strong>" }, t)}<br>` +
+    `${m.mail_amount({ total: "<strong>{{ total }}</strong>" }, t)}</p>` +
+    `<p>${m.mail_if_you_have_paid_in_the_meantime_there({}, t)}</p>` +
+    `{{#if url}}<p><a href="{{ url }}">${m.mail_view_your_order({}, t)}</a></p>{{/if}}`,
   text:
-    "Hi {{ customerName }},\n\n" +
-    "{{#if overdue}}The payment for your order was due on {{ dueDate }} and has not reached us yet." +
-    "{{else}}The payment for your order is due on {{ dueDate }}.{{/if}}\n\n" +
-    "Order {{ number }}\nAmount: {{ total }}\n\n" +
-    "If you have paid in the meantime, there is nothing left to do.\n" +
-    "{{#if url}}\nView your order: {{ url }}\n{{/if}}",
-}
-
-const tr = {
-  subject: "{{#if overdue}}Vadesi geçti: {{/if}}{{ number }} numaralı siparişin ödemesi",
-  html:
-    "<p>Merhaba {{ customerName }},</p>" +
-    "<p>{{#if overdue}}Siparişinizin son ödeme günü {{ dueDate }} idi, ödeme henüz bize ulaşmadı." +
-    "{{else}}Siparişinizin son ödeme günü {{ dueDate }}.{{/if}}</p>" +
-    "<p>Sipariş <strong>{{ number }}</strong><br>Tutar: <strong>{{ total }}</strong></p>" +
-    "<p>Bu arada ödediyseniz yapmanız gereken bir şey yok.</p>" +
-    '{{#if url}}<p><a href="{{ url }}">Siparişinizi görüntüleyin</a></p>{{/if}}',
-  text:
-    "Merhaba {{ customerName }},\n\n" +
-    "{{#if overdue}}Siparişinizin son ödeme günü {{ dueDate }} idi, ödeme henüz bize ulaşmadı." +
-    "{{else}}Siparişinizin son ödeme günü {{ dueDate }}.{{/if}}\n\n" +
-    "Sipariş {{ number }}\nTutar: {{ total }}\n\n" +
-    "Bu arada ödediyseniz yapmanız gereken bir şey yok.\n" +
-    "{{#if url}}\nSiparişinizi görüntüleyin: {{ url }}\n{{/if}}",
-}
+    `${m.mail_hi({ customerName: "{{ customerName }}" }, t)}\n\n` +
+    `{{#if overdue}}${m.mail_the_payment_for_your_order_was_due_on({ dueDate: "{{ dueDate }}" }, t)}{{else}}${m.mail_the_payment_for_your_order_is_due_on({ dueDate: "{{ dueDate }}" }, t)}{{/if}}` +
+    "\n\n" +
+    `${m.mail_order({ number: "{{ number }}" }, t)}\n` +
+    `${m.mail_amount({ total: "{{ total }}" }, t)}\n\n` +
+    `${m.mail_if_you_have_paid_in_the_meantime_there({}, t)}\n` +
+    "{{#if url}}\n" +
+    `${m.mail_view_your_order_2({ url: "{{ url }}" }, t)}\n{{/if}}`,
+}))
 
 export const paymentDueType = {
   code: "payment_due",
   channels: ["email"] as const,
   dataSchema: paymentDueDataSchema,
-  defaultTemplates: { en, tr },
+  defaultTemplates,
   sample: {
     number: "ORD-1001",
     customerName: "Ada Lovelace",

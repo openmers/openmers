@@ -1,7 +1,10 @@
 // `verification_email` notification (15-bildirimler §2, 08-kimlik-dogrulama §1): the verification
 // link carries a one-time secret. It travels only in the outbox payload and the rendered message;
 // it is never written to `notification_log`, and the payload is scrubbed once the row is sent or dead.
+
 import { z } from "zod"
+import { inEveryLanguage } from "../../../lib/locale"
+import { m } from "../../../paraglide/messages.js"
 import type { NotificationTypeDefinition } from "./registry"
 
 export const verificationEmailDataSchema = z.object({
@@ -21,29 +24,17 @@ export function buildVerificationEmailData(
   }
 }
 
-const en = {
-  subject: "Verify your e-mail address",
+const defaultTemplates = inEveryLanguage((t) => ({
+  subject: m.mail_verify_your_e_mail_address({}, t),
   html:
-    "<p>Please confirm your e-mail address to finish creating your account.</p>" +
-    '{{#if url}}<p><a href="{{ url }}">Verify my e-mail</a></p>{{/if}}' +
-    "<p>If you did not create an account, you can ignore this e-mail.</p>",
+    `<p>${m.mail_please_confirm_your_e_mail_address_to_finish({}, t)}</p>` +
+    `{{#if url}}<p><a href="{{ url }}">${m.mail_verify_my_e_mail({}, t)}</a></p>{{/if}}` +
+    `<p>${m.mail_if_you_did_not_create_an_account_you({}, t)}</p>`,
   text:
-    "Please confirm your e-mail address to finish creating your account.\n" +
-    "{{#if url}}Verify my e-mail: {{ url }}\n{{/if}}" +
-    "If you did not create an account, you can ignore this e-mail.\n",
-}
-
-const tr = {
-  subject: "E-posta adresinizi doğrulayın",
-  html:
-    "<p>Hesabınızı oluşturmayı tamamlamak için e-posta adresinizi doğrulayın.</p>" +
-    '{{#if url}}<p><a href="{{ url }}">E-postamı doğrula</a></p>{{/if}}' +
-    "<p>Bir hesap oluşturmadıysanız bu e-postayı yok sayabilirsiniz.</p>",
-  text:
-    "Hesabınızı oluşturmayı tamamlamak için e-posta adresinizi doğrulayın.\n" +
-    "{{#if url}}E-postamı doğrula: {{ url }}\n{{/if}}" +
-    "Bir hesap oluşturmadıysanız bu e-postayı yok sayabilirsiniz.\n",
-}
+    `${m.mail_please_confirm_your_e_mail_address_to_finish({}, t)}\n` +
+    `{{#if url}}${m.mail_verify_my_e_mail_2({ url: "{{ url }}" }, t)}\n{{/if}}` +
+    `${m.mail_if_you_did_not_create_an_account_you({}, t)}\n`,
+}))
 
 /** Data used by admin previews and test sends; satisfies `verificationEmailDataSchema`. */
 export const verificationEmailSample: VerificationEmailData = {
@@ -55,6 +46,6 @@ export const verificationEmailType = {
   code: "verification_email",
   channels: ["email"] as const,
   dataSchema: verificationEmailDataSchema,
-  defaultTemplates: { en, tr },
+  defaultTemplates,
   sample: verificationEmailSample,
 } satisfies NotificationTypeDefinition

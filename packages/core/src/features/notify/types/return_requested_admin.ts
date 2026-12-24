@@ -1,5 +1,8 @@
 // `return_requested_admin` notification: a buyer asked for a return, and the merchant has to answer it.
+
 import { z } from "zod"
+import { inEveryLanguage } from "../../../lib/locale"
+import { m } from "../../../paraglide/messages.js"
 import type { NotificationTypeDefinition } from "./registry"
 
 export const returnRequestedAdminDataSchema = z.object({
@@ -12,33 +15,21 @@ export const returnRequestedAdminDataSchema = z.object({
 
 export type ReturnRequestedAdminData = z.infer<typeof returnRequestedAdminDataSchema>
 
-const en = {
-  subject: "Return requested for order {{ number }}",
+const defaultTemplates = inEveryLanguage((t) => ({
+  subject: m.mail_return_requested_for_order({ number: "{{ number }}" }, t),
   html:
-    "<p>{{ customerName }} wants to return items of order <strong>{{ number }}</strong>.</p>" +
+    `<p>${m.mail_wants_to_return_items_of_order({ customerName: "{{ customerName }}", number: "<strong>{{ number }}</strong>" }, t)}</p>` +
     "<ul>{{#each lines}}<li>{{ name }} &times; {{ quantity }}</li>{{/each}}</ul>" +
-    "{{#if reason}}<p>Reason: {{ reason }}</p>{{/if}}" +
-    '<p><a href="{{ link }}">Open the order</a></p>',
+    `{{#if reason}}<p>${m.mail_reason_2({ reason: "{{ reason }}" }, t)}</p>{{/if}}` +
+    `<p><a href="{{ link }}">${m.mail_open_the_order({}, t)}</a></p>`,
   text:
-    "{{ customerName }} wants to return items of order {{ number }}.\n\n" +
+    `${m.mail_wants_to_return_items_of_order({ customerName: "{{ customerName }}", number: "{{ number }}" }, t)}\n\n` +
     "{{#each lines}}- {{ name }} x {{ quantity }}\n{{/each}}" +
-    "{{#if reason}}\nReason: {{ reason }}\n{{/if}}" +
-    "\nOpen the order: {{ link }}\n",
-}
-
-const tr = {
-  subject: "{{ number }} numaralı sipariş için iade talebi",
-  html:
-    "<p>{{ customerName }}, <strong>{{ number }}</strong> numaralı siparişten ürün iade etmek istiyor.</p>" +
-    "<ul>{{#each lines}}<li>{{ name }} &times; {{ quantity }}</li>{{/each}}</ul>" +
-    "{{#if reason}}<p>Neden: {{ reason }}</p>{{/if}}" +
-    '<p><a href="{{ link }}">Siparişi açın</a></p>',
-  text:
-    "{{ customerName }}, {{ number }} numaralı siparişten ürün iade etmek istiyor.\n\n" +
-    "{{#each lines}}- {{ name }} x {{ quantity }}\n{{/each}}" +
-    "{{#if reason}}\nNeden: {{ reason }}\n{{/if}}" +
-    "\nSiparişi açın: {{ link }}\n",
-}
+    "{{#if reason}}\n" +
+    `${m.mail_reason_2({ reason: "{{ reason }}" }, t)}\n{{/if}}` +
+    "\n" +
+    `${m.mail_open_the_order_2({ link: "{{ link }}" }, t)}\n`,
+}))
 
 /** Data used by admin previews and test sends; satisfies `returnRequestedAdminDataSchema`. */
 export const returnRequestedAdminSample: ReturnRequestedAdminData = {
@@ -53,6 +44,6 @@ export const returnRequestedAdminType = {
   code: "return_requested_admin",
   channels: ["email"] as const,
   dataSchema: returnRequestedAdminDataSchema,
-  defaultTemplates: { en, tr },
+  defaultTemplates,
   sample: returnRequestedAdminSample,
 } satisfies NotificationTypeDefinition

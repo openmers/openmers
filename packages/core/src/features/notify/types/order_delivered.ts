@@ -1,7 +1,10 @@
 // `order_delivered` notification (15-bildirimler §2, 10-kargo §6): a physical shipment reached the
 // customer. The snapshot lists the lines in that shipment; a missing recipient or a digital shipment
 // emits nothing.
+
 import { z } from "zod"
+import { inEveryLanguage } from "../../../lib/locale"
+import { m } from "../../../paraglide/messages.js"
 import { personalizationRows } from "./personalization"
 import type { NotificationTypeDefinition } from "./registry"
 
@@ -45,41 +48,24 @@ export function buildOrderDeliveredData(source: OrderDeliveredSource): OrderDeli
   }
 }
 
-const en = {
-  subject: "Your order {{ number }} has been delivered",
+const defaultTemplates = inEveryLanguage((t) => ({
+  subject: m.mail_your_order_has_been_delivered({ number: "{{ number }}" }, t),
   html:
-    "<p>Hi {{ customerName }},</p>" +
-    "<p>Your order <strong>{{ number }}</strong> has been delivered.</p>" +
-    "<ul>{{#each lines}}<li>{{ name }} &times; {{ quantity }}" +
-    "{{#each personalization}}<br><small>{{ label }}: {{ value }}</small>{{/each}}</li>" +
-    "{{/each}}</ul>" +
-    "<p>We hope you enjoy it.</p>" +
-    '{{#if url}}<p><a href="{{ url }}">View your order or request a return</a></p>{{/if}}',
+    `<p>${m.mail_hi({ customerName: "{{ customerName }}" }, t)}</p>` +
+    `<p>${m.mail_your_order_has_been_delivered_2({ number: "<strong>{{ number }}</strong>" }, t)}</p>` +
+    "<ul>{{#each lines}}<li>{{ name }} &times; {{ quantity }}{{#each personalization}}<br>" +
+    "<small>{{ label }}: {{ value }}</small>{{/each}}</li>{{/each}}</ul>" +
+    `<p>${m.mail_we_hope_you_enjoy_it({}, t)}</p>` +
+    `{{#if url}}<p><a href="{{ url }}">${m.mail_view_your_order_or_request_a_return({}, t)}</a></p>{{/if}}`,
   text:
-    "Hi {{ customerName }},\n\n" +
-    "Your order {{ number }} has been delivered.\n" +
-    "{{#each lines}}- {{ name }} x {{ quantity }}" +
-    "{{#each personalization}}\n  {{ label }}: {{ value }}{{/each}}\n{{/each}}" +
-    "{{#if url}}\nView your order or request a return: {{ url }}\n{{/if}}",
-}
-
-const tr = {
-  subject: "{{ number }} numaralı siparişiniz teslim edildi",
-  html:
-    "<p>Merhaba {{ customerName }},</p>" +
-    "<p><strong>{{ number }}</strong> numaralı siparişiniz teslim edildi.</p>" +
-    "<ul>{{#each lines}}<li>{{ name }} &times; {{ quantity }}" +
-    "{{#each personalization}}<br><small>{{ label }}: {{ value }}</small>{{/each}}</li>" +
-    "{{/each}}</ul>" +
-    "<p>İyi günlerde kullanmanızı dileriz.</p>" +
-    '{{#if url}}<p><a href="{{ url }}">Siparişinizi görüntüleyin ya da iade isteyin</a></p>{{/if}}',
-  text:
-    "Merhaba {{ customerName }},\n\n" +
-    "{{ number }} numaralı siparişiniz teslim edildi.\n" +
-    "{{#each lines}}- {{ name }} x {{ quantity }}" +
-    "{{#each personalization}}\n  {{ label }}: {{ value }}{{/each}}\n{{/each}}" +
-    "{{#if url}}\nSiparişinizi görüntüleyin ya da iade isteyin: {{ url }}\n{{/if}}",
-}
+    `${m.mail_hi({ customerName: "{{ customerName }}" }, t)}\n\n` +
+    `${m.mail_your_order_has_been_delivered_2({ number: "{{ number }}" }, t)}\n` +
+    "{{#each lines}}- {{ name }} x {{ quantity }}{{#each personalization}}\n" +
+    "  {{ label }}: {{ value }}{{/each}}" +
+    "\n{{/each}}" +
+    "{{#if url}}\n" +
+    `${m.mail_view_your_order_or_request_a_return_2({ url: "{{ url }}" }, t)}\n{{/if}}`,
+}))
 
 /** Data used by admin previews and test sends; satisfies `orderDeliveredDataSchema`. */
 export const orderDeliveredSample: OrderDeliveredData = {
@@ -92,6 +78,6 @@ export const orderDeliveredType = {
   code: "order_delivered",
   channels: ["email"] as const,
   dataSchema: orderDeliveredDataSchema,
-  defaultTemplates: { en, tr },
+  defaultTemplates,
   sample: orderDeliveredSample,
 } satisfies NotificationTypeDefinition

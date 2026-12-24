@@ -1,6 +1,9 @@
 // `return_rejected` notification (15-bildirimler §2, 10-kargo §3): the merchant declined a return.
 // The snapshot lists the returned lines; a rejection reason is shown only when one is supplied.
+
 import { z } from "zod"
+import { inEveryLanguage } from "../../../lib/locale"
+import { m } from "../../../paraglide/messages.js"
 import { personalizationRows } from "./personalization"
 import type { NotificationTypeDefinition } from "./registry"
 
@@ -44,39 +47,22 @@ export function buildReturnRejectedData(source: ReturnRejectedSource): ReturnRej
   }
 }
 
-const en = {
-  subject: "Your return for order {{ number }} was not accepted",
+const defaultTemplates = inEveryLanguage((t) => ({
+  subject: m.mail_your_return_for_order_was_not_accepted({ number: "{{ number }}" }, t),
   html:
-    "<p>Hi {{ customerName }},</p>" +
-    "<p>Your return for order <strong>{{ number }}</strong> was not accepted.</p>" +
-    "<ul>{{#each lines}}<li>{{ name }} &times; {{ quantity }}" +
-    "{{#each personalization}}<br><small>{{ label }}: {{ value }}</small>{{/each}}</li>" +
-    "{{/each}}</ul>" +
-    "{{#if rejectionReason}}<p>Reason: {{ rejectionReason }}</p>{{/if}}",
+    `<p>${m.mail_hi({ customerName: "{{ customerName }}" }, t)}</p>` +
+    `<p>${m.mail_your_return_for_order_was_not_accepted_2({ number: "<strong>{{ number }}</strong>" }, t)}</p>` +
+    "<ul>{{#each lines}}<li>{{ name }} &times; {{ quantity }}{{#each personalization}}<br>" +
+    "<small>{{ label }}: {{ value }}</small>{{/each}}</li>{{/each}}</ul>" +
+    `{{#if rejectionReason}}<p>${m.mail_reason({ rejectionReason: "{{ rejectionReason }}" }, t)}</p>{{/if}}`,
   text:
-    "Hi {{ customerName }},\n\n" +
-    "Your return for order {{ number }} was not accepted.\n" +
-    "{{#each lines}}- {{ name }} x {{ quantity }}" +
-    "{{#each personalization}}\n  {{ label }}: {{ value }}{{/each}}\n{{/each}}" +
-    "{{#if rejectionReason}}Reason: {{ rejectionReason }}\n{{/if}}",
-}
-
-const tr = {
-  subject: "{{ number }} numaralı sipariş iadeniz kabul edilmedi",
-  html:
-    "<p>Merhaba {{ customerName }},</p>" +
-    "<p><strong>{{ number }}</strong> numaralı siparişiniz için iadeniz kabul edilmedi.</p>" +
-    "<ul>{{#each lines}}<li>{{ name }} &times; {{ quantity }}" +
-    "{{#each personalization}}<br><small>{{ label }}: {{ value }}</small>{{/each}}</li>" +
-    "{{/each}}</ul>" +
-    "{{#if rejectionReason}}<p>Gerekçe: {{ rejectionReason }}</p>{{/if}}",
-  text:
-    "Merhaba {{ customerName }},\n\n" +
-    "{{ number }} numaralı siparişiniz için iadeniz kabul edilmedi.\n" +
-    "{{#each lines}}- {{ name }} x {{ quantity }}" +
-    "{{#each personalization}}\n  {{ label }}: {{ value }}{{/each}}\n{{/each}}" +
-    "{{#if rejectionReason}}Gerekçe: {{ rejectionReason }}\n{{/if}}",
-}
+    `${m.mail_hi({ customerName: "{{ customerName }}" }, t)}\n\n` +
+    `${m.mail_your_return_for_order_was_not_accepted_2({ number: "{{ number }}" }, t)}\n` +
+    "{{#each lines}}- {{ name }} x {{ quantity }}{{#each personalization}}\n" +
+    "  {{ label }}: {{ value }}{{/each}}" +
+    "\n{{/each}}" +
+    `{{#if rejectionReason}}${m.mail_reason({ rejectionReason: "{{ rejectionReason }}" }, t)}\n{{/if}}`,
+}))
 
 /** Data used by admin previews and test sends; satisfies `returnRejectedDataSchema`. */
 export const returnRejectedSample: ReturnRejectedData = {
@@ -90,6 +76,6 @@ export const returnRejectedType = {
   code: "return_rejected",
   channels: ["email"] as const,
   dataSchema: returnRejectedDataSchema,
-  defaultTemplates: { en, tr },
+  defaultTemplates,
   sample: returnRejectedSample,
 } satisfies NotificationTypeDefinition

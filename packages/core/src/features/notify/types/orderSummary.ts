@@ -2,66 +2,49 @@
 // order. Shared by `order_placed` and `payment_pending`. Every block is optional, so a row queued
 // before a field was added still renders.
 
-const en = {
-  html:
-    "{{#if lines}}<ul>{{#each lines}}<li>{{ name }} &times; {{ quantity }} — {{ total }}" +
-    "{{#each contents}}<br><small>{{ quantity }} &times; {{ name }}</small>{{/each}}" +
-    "{{#each personalization}}<br><small>{{ label }}: {{ value }}</small>{{/each}}</li>" +
-    "{{/each}}</ul>" +
-    "<p>Subtotal: {{ subtotal }}<br>" +
-    "Shipping: {{ shipping }}<br>" +
-    "{{#if paymentFee}}Payment fee: {{ paymentFee }}<br>{{/if}}{{#if tip}}Tip: {{ tip }}<br>{{/if}}" +
-    "<strong>Total: {{ total }}</strong>" +
-    "{{#if tax}}<br>Includes tax: {{ tax }}{{/if}}" +
-    "{{#if discount}}<br>Discount already applied: {{ discount }}{{/if}}</p>{{/if}}" +
-    "{{#if paymentMethod}}<p>Payment: {{ paymentMethod }}</p>{{/if}}" +
-    "{{#if paymentTerms}}<p>Payment terms: {{ paymentTerms }}</p>{{/if}}" +
-    "{{#if address}}<p>Delivery address:{{#each address}}<br>{{ line }}{{/each}}</p>{{/if}}" +
-    '{{#if url}}<p><a href="{{ url }}">View your order</a></p>{{/if}}',
-  text:
-    "{{#if lines}}{{#each lines}}- {{ name }} x {{ quantity }} - {{ total }}" +
-    "{{#each contents}}\n  {{ quantity }} x {{ name }}{{/each}}" +
-    "{{#each personalization}}\n  {{ label }}: {{ value }}{{/each}}\n{{/each}}" +
-    "\nSubtotal: {{ subtotal }}\n" +
-    "Shipping: {{ shipping }}\n{{#if paymentFee}}Payment fee: {{ paymentFee }}\n{{/if}}{{#if tip}}Tip: {{ tip }}\n{{/if}}" +
-    "Total: {{ total }}\n" +
-    "{{#if tax}}Includes tax: {{ tax }}\n{{/if}}" +
-    "{{#if discount}}Discount already applied: {{ discount }}\n{{/if}}{{/if}}" +
-    "{{#if paymentMethod}}Payment: {{ paymentMethod }}\n{{/if}}" +
-    "{{#if paymentTerms}}Payment terms: {{ paymentTerms }}\n{{/if}}" +
-    "{{#if address}}\nDelivery address:\n{{#each address}}{{ line }}\n{{/each}}{{/if}}" +
-    "{{#if url}}\nView your order: {{ url }}\n{{/if}}",
-}
+import { inEveryLanguage } from "../../../lib/locale"
+import { m } from "../../../paraglide/messages.js"
 
-const tr = {
+export const orderSummaryTemplates = inEveryLanguage((t) => ({
   html:
-    "{{#if lines}}<ul>{{#each lines}}<li>{{ name }} &times; {{ quantity }} — {{ total }}" +
-    "{{#each contents}}<br><small>{{ quantity }} &times; {{ name }}</small>{{/each}}" +
-    "{{#each personalization}}<br><small>{{ label }}: {{ value }}</small>{{/each}}</li>" +
-    "{{/each}}</ul>" +
-    "<p>Ara toplam: {{ subtotal }}<br>" +
-    "Kargo: {{ shipping }}<br>" +
-    "{{#if paymentFee}}Ödeme ücreti: {{ paymentFee }}<br>{{/if}}{{#if tip}}Bahşiş: {{ tip }}<br>{{/if}}" +
-    "<strong>Toplam: {{ total }}</strong>" +
-    "{{#if tax}}<br>Dahil olan vergi: {{ tax }}{{/if}}" +
-    "{{#if discount}}<br>Uygulanan indirim: {{ discount }}{{/if}}</p>{{/if}}" +
-    "{{#if paymentMethod}}<p>Ödeme: {{ paymentMethod }}</p>{{/if}}" +
-    "{{#if paymentTerms}}<p>Ödeme koşulları: {{ paymentTerms }}</p>{{/if}}" +
-    "{{#if address}}<p>Teslimat adresi:{{#each address}}<br>{{ line }}{{/each}}</p>{{/if}}" +
-    '{{#if url}}<p><a href="{{ url }}">Siparişinizi görüntüleyin</a></p>{{/if}}',
+    "{{#if lines}}<ul>{{#each lines}}<li>{{ name }} &times; {{ quantity }} — {{ total }}{{#each contents}}<br>" +
+    "<small>{{ quantity }} &times; {{ name }}</small>{{/each}}" +
+    "{{#each personalization}}<br>" +
+    "<small>{{ label }}: {{ value }}</small>{{/each}}</li>{{/each}}</ul>" +
+    `<p>${m.mail_subtotal({ subtotal: "{{ subtotal }}" }, t)}<br>` +
+    `${m.mail_shipping({ shipping: "{{ shipping }}" }, t)}<br>` +
+    `{{#if paymentFee}}${m.mail_payment_fee({ paymentFee: "{{ paymentFee }}" }, t)}<br>{{/if}}` +
+    `{{#if tip}}${m.mail_tip({ tip: "{{ tip }}" }, t)}<br>{{/if}}` +
+    `<strong>${m.mail_total({ total: "{{ total }}" }, t)}</strong>{{#if tax}}<br>` +
+    `${m.mail_includes_tax({ tax: "{{ tax }}" }, t)}{{/if}}` +
+    "{{#if discount}}<br>" +
+    `${m.mail_discount_already_applied({ discount: "{{ discount }}" }, t)}{{/if}}` +
+    "</p>{{/if}}" +
+    `{{#if paymentMethod}}<p>${m.mail_payment({ paymentMethod: "{{ paymentMethod }}" }, t)}</p>{{/if}}` +
+    `{{#if paymentTerms}}<p>${m.mail_payment_terms({ paymentTerms: "{{ paymentTerms }}" }, t)}</p>{{/if}}` +
+    `{{#if address}}<p>${m.mail_delivery_address({}, t)}{{#each address}}<br>` +
+    "{{ line }}{{/each}}" +
+    "</p>{{/if}}" +
+    `{{#if url}}<p><a href="{{ url }}">${m.mail_view_your_order({}, t)}</a></p>{{/if}}`,
   text:
-    "{{#if lines}}{{#each lines}}- {{ name }} x {{ quantity }} - {{ total }}" +
-    "{{#each contents}}\n  {{ quantity }} x {{ name }}{{/each}}" +
-    "{{#each personalization}}\n  {{ label }}: {{ value }}{{/each}}\n{{/each}}" +
-    "\nAra toplam: {{ subtotal }}\n" +
-    "Kargo: {{ shipping }}\n{{#if paymentFee}}Ödeme ücreti: {{ paymentFee }}\n{{/if}}{{#if tip}}Bahşiş: {{ tip }}\n{{/if}}" +
-    "Toplam: {{ total }}\n" +
-    "{{#if tax}}Dahil olan vergi: {{ tax }}\n{{/if}}" +
-    "{{#if discount}}Uygulanan indirim: {{ discount }}\n{{/if}}{{/if}}" +
-    "{{#if paymentMethod}}Ödeme: {{ paymentMethod }}\n{{/if}}" +
-    "{{#if paymentTerms}}Ödeme koşulları: {{ paymentTerms }}\n{{/if}}" +
-    "{{#if address}}\nTeslimat adresi:\n{{#each address}}{{ line }}\n{{/each}}{{/if}}" +
-    "{{#if url}}\nSiparişinizi görüntüleyin: {{ url }}\n{{/if}}",
-}
-
-export const orderSummaryTemplates = { en, tr }
+    "{{#if lines}}{{#each lines}}- {{ name }} x {{ quantity }} - {{ total }}{{#each contents}}\n" +
+    "  {{ quantity }} x {{ name }}{{/each}}" +
+    "{{#each personalization}}\n" +
+    "  {{ label }}: {{ value }}{{/each}}" +
+    "\n{{/each}}" +
+    "\n" +
+    `${m.mail_subtotal({ subtotal: "{{ subtotal }}" }, t)}\n` +
+    `${m.mail_shipping({ shipping: "{{ shipping }}" }, t)}\n` +
+    `{{#if paymentFee}}${m.mail_payment_fee({ paymentFee: "{{ paymentFee }}" }, t)}\n{{/if}}` +
+    `{{#if tip}}${m.mail_tip({ tip: "{{ tip }}" }, t)}\n{{/if}}` +
+    `${m.mail_total({ total: "{{ total }}" }, t)}\n` +
+    `{{#if tax}}${m.mail_includes_tax({ tax: "{{ tax }}" }, t)}\n{{/if}}` +
+    `{{#if discount}}${m.mail_discount_already_applied({ discount: "{{ discount }}" }, t)}\n{{/if}}{{/if}}` +
+    `{{#if paymentMethod}}${m.mail_payment({ paymentMethod: "{{ paymentMethod }}" }, t)}\n{{/if}}` +
+    `{{#if paymentTerms}}${m.mail_payment_terms({ paymentTerms: "{{ paymentTerms }}" }, t)}\n{{/if}}` +
+    "{{#if address}}\n" +
+    `${m.mail_delivery_address({}, t)}\n` +
+    "{{#each address}}{{ line }}\n{{/each}}{{/if}}" +
+    "{{#if url}}\n" +
+    `${m.mail_view_your_order_2({ url: "{{ url }}" }, t)}\n{{/if}}`,
+}))

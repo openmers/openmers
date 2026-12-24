@@ -236,6 +236,7 @@ export async function renderMessage(
       p,
       input.salesChannelId,
       renderTemplate(own || fallback.html, input.data, "html") + (input.footer?.html ?? ""),
+      input.lang,
     ),
     text:
       (own

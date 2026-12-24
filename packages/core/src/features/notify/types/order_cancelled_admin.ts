@@ -1,5 +1,8 @@
 // `order_cancelled_admin` notification: a buyer cancelled an unpaid order that was not shipped yet.
+
 import { z } from "zod"
+import { inEveryLanguage } from "../../../lib/locale"
+import { m } from "../../../paraglide/messages.js"
 import type { NotificationTypeDefinition } from "./registry"
 
 export const orderCancelledAdminDataSchema = z.object({
@@ -10,27 +13,15 @@ export const orderCancelledAdminDataSchema = z.object({
 
 export type OrderCancelledAdminData = z.infer<typeof orderCancelledAdminDataSchema>
 
-const en = {
-  subject: "Order {{ number }} was cancelled by the customer",
+const defaultTemplates = inEveryLanguage((t) => ({
+  subject: m.mail_order_was_cancelled_by_the_customer({ number: "{{ number }}" }, t),
   html:
-    "<p>{{ customerName }} cancelled order <strong>{{ number }}</strong>. Do not ship it; its items " +
-    "are back in stock.</p>" +
-    '<p><a href="{{ link }}">Open the order</a></p>',
+    `<p>${m.mail_cancelled_order_do_not_ship_it_its_items({ customerName: "{{ customerName }}", number: "<strong>{{ number }}</strong>" }, t)}</p>` +
+    `<p><a href="{{ link }}">${m.mail_open_the_order({}, t)}</a></p>`,
   text:
-    "{{ customerName }} cancelled order {{ number }}. Do not ship it; its items are back in stock.\n\n" +
-    "Open the order: {{ link }}\n",
-}
-
-const tr = {
-  subject: "Müşteri {{ number }} numaralı siparişi iptal etti",
-  html:
-    "<p>{{ customerName }}, <strong>{{ number }}</strong> numaralı siparişi iptal etti. Siparişi " +
-    "göndermeyin; ürünler stoğa geri alındı.</p>" +
-    '<p><a href="{{ link }}">Siparişi açın</a></p>',
-  text:
-    "{{ customerName }}, {{ number }} numaralı siparişi iptal etti. Siparişi göndermeyin; ürünler stoğa " +
-    "geri alındı.\n\nSiparişi açın: {{ link }}\n",
-}
+    `${m.mail_cancelled_order_do_not_ship_it_its_items({ customerName: "{{ customerName }}", number: "{{ number }}" }, t)}\n\n` +
+    `${m.mail_open_the_order_2({ link: "{{ link }}" }, t)}\n`,
+}))
 
 /** Data used by admin previews and test sends; satisfies `orderCancelledAdminDataSchema`. */
 export const orderCancelledAdminSample: OrderCancelledAdminData = {
@@ -43,6 +34,6 @@ export const orderCancelledAdminType = {
   code: "order_cancelled_admin",
   channels: ["email"] as const,
   dataSchema: orderCancelledAdminDataSchema,
-  defaultTemplates: { en, tr },
+  defaultTemplates,
   sample: orderCancelledAdminSample,
 } satisfies NotificationTypeDefinition

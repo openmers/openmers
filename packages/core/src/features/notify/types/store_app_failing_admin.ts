@@ -1,37 +1,31 @@
 // `store_app_failing_admin` notification: one of the shop's own small apps keeps failing. Nobody else looks
 // after such an app, so the owners hear of it before its buyers or staff do.
+
 import { z } from "zod"
+import { inEveryLanguage } from "../../../lib/locale"
+import { m } from "../../../paraglide/messages.js"
 import type { NotificationTypeDefinition } from "./registry"
 
 const dataSchema = z.object({ name: z.string(), error: z.string(), link: z.string() })
 
-const en = {
-  subject: "{{ name }} is not working",
+const defaultTemplates = inEveryLanguage((t) => ({
+  subject: m.mail_is_not_working({ name: "{{ name }}" }, t),
   html:
-    "<p>Your shop's own app <strong>{{ name }}</strong> keeps failing.</p>" +
-    "<p>What went wrong: {{ error }}</p>" +
-    '<p><a href="{{ link }}">Open your apps</a>: the agent can prepare a repair, or you can pause the app.</p>',
+    `<p>${m.mail_your_shops_own_app_keeps_failing({ name: "<strong>{{ name }}</strong>" }, t)}</p>` +
+    `<p>${m.mail_what_went_wrong({ error: "{{ error }}" }, t)}</p>` +
+    `<p><a href="{{ link }}">${m.mail_open_your_apps({}, t)}</a>${m.mail_the_agent_can_prepare_a_repair_or_you({}, t)}</p>`,
   text:
-    "Your shop's own app {{ name }} keeps failing.\n\nWhat went wrong: {{ error }}\n\n" +
-    "Open your apps: {{ link }}\nThe agent can prepare a repair, or you can pause the app.\n",
-}
-
-const tr = {
-  subject: "{{ name }} çalışmıyor",
-  html:
-    "<p>Mağazanızın kendi uygulaması <strong>{{ name }}</strong> üst üste hata veriyor.</p>" +
-    "<p>Hata: {{ error }}</p>" +
-    '<p><a href="{{ link }}">Uygulamalarınızı açın</a>: ajan onarım hazırlayabilir ya da uygulamayı durdurabilirsiniz.</p>',
-  text:
-    "Mağazanızın kendi uygulaması {{ name }} üst üste hata veriyor.\n\nHata: {{ error }}\n\n" +
-    "Uygulamalarınızı açın: {{ link }}\nAjan onarım hazırlayabilir ya da uygulamayı durdurabilirsiniz.\n",
-}
+    `${m.mail_your_shops_own_app_keeps_failing({ name: "{{ name }}" }, t)}\n\n` +
+    `${m.mail_what_went_wrong({ error: "{{ error }}" }, t)}\n\n` +
+    `${m.mail_open_your_apps_2({ link: "{{ link }}" }, t)}\n` +
+    `${m.mail_the_agent_can_prepare_a_repair_or_you_2({}, t)}\n`,
+}))
 
 export const storeAppFailingAdminType = {
   code: "store_app_failing_admin",
   channels: ["email"] as const,
   dataSchema,
-  defaultTemplates: { en, tr },
+  defaultTemplates,
   sample: {
     name: "Parcel tracking",
     error: "api.example.com: could not be reached",

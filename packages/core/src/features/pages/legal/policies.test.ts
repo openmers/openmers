@@ -1,5 +1,6 @@
 import { describeOnTargets } from "@openmers/test-utils"
 import { expect, it } from "vitest"
+import { locales } from "../../../lib/locale"
 import { getShopPage } from "../../catalogIndex"
 import { updateReturnSettings } from "../../fulfillment/returns/settings"
 import { updateStoreBrand } from "../../settings"
@@ -87,7 +88,7 @@ describeOnTargets("written policies", (getDb) => {
     const s = await pageHarness(getDb())
     const find = async (key: string) =>
       need((await legalTemplates(s.ctx)).find((item) => item.key === key))
-    expect(await legalTemplates(s.ctx)).toHaveLength(16)
+    expect(await legalTemplates(s.ctx)).toHaveLength(8 * locales.length)
     expect((await find("distance-sales-tr")).previewHtml).toContain("[adres]")
     getDb().exec("UPDATE channels SET statement_name = 'Pamuk <Ltd>' WHERE code = 'main'")
     const agreement = await find("distance-sales-tr")

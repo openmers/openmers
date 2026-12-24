@@ -1,19 +1,18 @@
 import { addressTextLines } from "../../../lib/address"
 import { channelDay } from "../../../lib/channelDay"
 import { escapeHtml } from "../../../lib/html"
+import { directionOf } from "../../../lib/locale"
 import { formatPrice } from "../../../lib/money"
 import type { OrderView } from "../../orders"
 import type { DocumentLang, Labels } from "../labels"
 import type { DocumentStore } from "../types"
-
-const LOCALE: Record<DocumentLang, string> = { en: "en-US", tr: "tr-TR" }
 
 export { escapeHtml }
 
 /** Standalone print document: its own `@page`/table CSS, not the admin app's stylesheet. */
 export function shell(lang: DocumentLang, title: string, body: string, extraCss = ""): string {
   return (
-    `<!doctype html><html lang="${lang}"><head><meta charset="utf-8">` +
+    `<!doctype html><html lang="${lang}" dir="${directionOf(lang)}"><head><meta charset="utf-8">` +
     `<meta name="viewport" content="width=device-width,initial-scale=1">` +
     `<title>${escapeHtml(title)}</title><style>` +
     `@page{margin:16mm}*{box-sizing:border-box}` +
@@ -23,12 +22,12 @@ export function shell(lang: DocumentLang, title: string, body: string, extraCss 
     `.meta{color:#444;margin-top:4px}h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;` +
     `color:#555;margin:0 0 6px}.address{margin-bottom:24px}` +
     `table{width:100%;border-collapse:collapse;margin-bottom:24px}` +
-    `th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #ddd;vertical-align:top}` +
+    `th,td{text-align:start;padding:6px 8px;border-bottom:1px solid #ddd;vertical-align:top}` +
     `th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#555}` +
-    `td.num,th.num{text-align:right;white-space:nowrap}` +
+    `td.num,th.num{text-align:end;white-space:nowrap}` +
     `.personalization{color:#555;font-size:12px;margin-top:2px}` +
-    `dl{margin:0;width:auto;margin-left:auto}dt{float:left;clear:both;width:9em;color:#555}` +
-    `dd{margin:0 0 4px 9em;text-align:right}` +
+    `dl{margin:0;width:auto;margin-inline-start:auto}dt{float:inline-start;clear:both;width:9em;color:#555}` +
+    `dd{margin:0 0 4px;margin-inline-start:9em;text-align:end}` +
     `.sign{display:flex;gap:48px;margin-top:48px}.sign div{flex:1;border-top:1px solid #111;padding-top:6px}` +
     extraCss +
     `</style></head><body>${body}</body></html>`
@@ -36,7 +35,7 @@ export function shell(lang: DocumentLang, title: string, body: string, extraCss 
 }
 
 export function money(lang: DocumentLang, currency: string): (minor: number) => string {
-  return (minor) => formatPrice(minor, currency, LOCALE[lang])
+  return (minor) => formatPrice(minor, currency, lang)
 }
 
 /** Calendar date in the channel's IANA time zone, so a reprint on another machine shows the same day. */

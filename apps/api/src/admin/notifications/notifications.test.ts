@@ -1,3 +1,4 @@
+import { LOCALES } from "@openmers/contract"
 import { createAdminUser } from "@openmers/test-utils"
 import { describe, expect, it } from "vitest"
 import { rpcTestClient } from "../../rpc/__testing__/hc"
@@ -60,8 +61,8 @@ describe("admin notifications", () => {
     const cookie = await setupAndLogin(h)
     const list = await body<ListBody>(await client(h, cookie).list.$post({ json: {} }))
     expect(list.emailConfigured).toBe(false)
-    expect(list.items).toHaveLength(72)
-    expect(list.items.filter((row) => row.channel === "email")).toHaveLength(72)
+    expect(list.items).toHaveLength(36 * LOCALES.length)
+    expect(list.items.filter((row) => row.channel === "email")).toHaveLength(36 * LOCALES.length)
     expect(list.items.find((row) => row.type === "order_cancelled" && row.lang === "en")).toEqual({
       type: "order_cancelled",
       lang: "en",

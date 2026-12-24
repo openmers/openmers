@@ -1,3 +1,4 @@
+import { LOCALES } from "@openmers/contract"
 import {
   Alert,
   Button,
@@ -22,7 +23,6 @@ import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import {
   NOTIFICATION_LABELS,
-  NOTIFICATION_LANGS,
   type NotificationLang,
   type NotificationType,
   type TemplateDraft,
@@ -137,19 +137,20 @@ export function NotificationTemplateForm({
 
       <Tabs value={lang} onValueChange={(value) => setLang(value as NotificationLang)}>
         <TabsList aria-label="Template language">
-          {NOTIFICATION_LANGS.map((value) => (
+          {LOCALES.map((value) => (
             <TabsTrigger key={value} value={value}>
               <LanguageLabel code={value} />
             </TabsTrigger>
           ))}
         </TabsList>
-        {NOTIFICATION_LANGS.map((value) => (
+        {LOCALES.map((value) => (
           <TabsContent key={value} value={value} className="flex flex-col gap-3">
             <div className="flex flex-col gap-1">
               <Label htmlFor={`subject-${value}`}>Subject ({value.toUpperCase()})</Label>
               <Input
                 id={`subject-${value}`}
                 maxLength={100_000}
+                dir="auto"
                 value={draftFor(value).subject}
                 disabled={!canWrite}
                 onChange={(event) => patch(value, { subject: event.target.value })}
@@ -174,13 +175,9 @@ export function NotificationTemplateForm({
         <Text size="small" weight="plus">
           Available variables
         </Text>
-        <div className="flex flex-wrap gap-1">
-          {variables[lang].map((name) => (
-            <Text key={name} size="small" className="font-mono">
-              {`{{${name}}}`}
-            </Text>
-          ))}
-        </div>
+        <Text size="small" className="font-mono">
+          {variables[lang].map((name) => `{{${name}}}`).join(" ")}
+        </Text>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">

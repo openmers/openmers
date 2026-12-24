@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { locales } from "../../../lib/locale"
 import type { Platform } from "../../../platform"
 import { loadChannels } from "../../channels"
 import { getSettings, registerSetting, resolveSetting, setSetting } from "../../settings"
@@ -59,11 +60,12 @@ export async function setAutomated(
   )
 }
 
-/** Our text in Turkish and English as far as the shop sells in them, and always in its own language. */
+/** Our text in every language of the shop we have it in, and always in its own language. */
 function texts(ctx: Read, role: LegalPageRole, page: PageDetail | null): PageTranslationInput[] {
   const { defaultLang, langs } = ctx.channel
   const ours = [...new Set([defaultLang, ...langs])].filter(
-    (lang) => lang === defaultLang || /^(en|tr)\b/i.test(lang),
+    (lang) =>
+      lang === defaultLang || locales.some((locale) => locale === lang.toLowerCase().split("-")[0]),
   )
   return [
     ...(page?.translations ?? []).filter(({ lang }) => !ours.includes(lang)),

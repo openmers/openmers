@@ -1,7 +1,10 @@
 // `password_reset` notification (15-bildirimler §2, 08-kimlik-dogrulama §2): the reset link is a
 // one-time secret. It travels only in the outbox payload and the rendered message; it is never
 // written to `notification_log`, and the payload is scrubbed once the row is sent or dead.
+
 import { z } from "zod"
+import { inEveryLanguage } from "../../../lib/locale"
+import { m } from "../../../paraglide/messages.js"
 import type { NotificationTypeDefinition } from "./registry"
 
 export const passwordResetDataSchema = z.object({
@@ -19,29 +22,17 @@ export function buildPasswordResetData(payload: Record<string, unknown>): Passwo
   }
 }
 
-const en = {
-  subject: "Reset your password",
+const defaultTemplates = inEveryLanguage((t) => ({
+  subject: m.mail_reset_your_password({}, t),
   html:
-    "<p>We received a request to reset your password.</p>" +
-    '{{#if url}}<p><a href="{{ url }}">Choose a new password</a></p>{{/if}}' +
-    "<p>If you did not request this, you can ignore this e-mail.</p>",
+    `<p>${m.mail_we_received_a_request_to_reset_your_password({}, t)}</p>` +
+    `{{#if url}}<p><a href="{{ url }}">${m.mail_choose_a_new_password({}, t)}</a></p>{{/if}}` +
+    `<p>${m.mail_if_you_did_not_request_this_you_can({}, t)}</p>`,
   text:
-    "We received a request to reset your password.\n" +
-    "{{#if url}}Choose a new password: {{ url }}\n{{/if}}" +
-    "If you did not request this, you can ignore this e-mail.\n",
-}
-
-const tr = {
-  subject: "Şifrenizi sıfırlayın",
-  html:
-    "<p>Şifre sıfırlama isteğinizi aldık.</p>" +
-    '{{#if url}}<p><a href="{{ url }}">Yeni şifre belirleyin</a></p>{{/if}}' +
-    "<p>Bu isteği siz yapmadıysanız bu e-postayı yok sayabilirsiniz.</p>",
-  text:
-    "Şifre sıfırlama isteğinizi aldık.\n" +
-    "{{#if url}}Yeni şifre belirleyin: {{ url }}\n{{/if}}" +
-    "Bu isteği siz yapmadıysanız bu e-postayı yok sayabilirsiniz.\n",
-}
+    `${m.mail_we_received_a_request_to_reset_your_password({}, t)}\n` +
+    `{{#if url}}${m.mail_choose_a_new_password_2({ url: "{{ url }}" }, t)}\n{{/if}}` +
+    `${m.mail_if_you_did_not_request_this_you_can({}, t)}\n`,
+}))
 
 /** Data used by admin previews and test sends; satisfies `passwordResetDataSchema`. */
 export const passwordResetSample: PasswordResetData = {
@@ -53,6 +44,6 @@ export const passwordResetType = {
   code: "password_reset",
   channels: ["email"] as const,
   dataSchema: passwordResetDataSchema,
-  defaultTemplates: { en, tr },
+  defaultTemplates,
   sample: passwordResetSample,
 } satisfies NotificationTypeDefinition

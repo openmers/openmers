@@ -1,3 +1,5 @@
+import type { AppLocale } from "@openmers/contract"
+
 /** Notification types and languages the admin screen edits; the API fixes the same codes. */
 export type NotificationType =
   | "order_placed"
@@ -37,7 +39,7 @@ export type NotificationType =
   | "company_rejected"
   | "app_message"
 
-export type NotificationLang = "en" | "tr"
+export type NotificationLang = AppLocale
 
 export const NOTIFICATION_TYPE_ORDER: readonly NotificationType[] = [
   "order_placed",
@@ -77,8 +79,6 @@ export const NOTIFICATION_TYPE_ORDER: readonly NotificationType[] = [
   "company_rejected",
   "app_message",
 ]
-
-export const NOTIFICATION_LANGS: readonly NotificationLang[] = ["en", "tr"]
 
 export const NOTIFICATION_LABELS: Record<NotificationType, string> = {
   order_placed: "Order placed",

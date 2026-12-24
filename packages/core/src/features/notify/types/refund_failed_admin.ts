@@ -1,7 +1,10 @@
 // `refund_failed_admin` notification: the provider rejected a refund it had accepted, so the
 // customer was told about money that never came. The customer's `refund_settled` data plus the
 // order's admin page.
+
 import { z } from "zod"
+import { inEveryLanguage } from "../../../lib/locale"
+import { m } from "../../../paraglide/messages.js"
 import {
   type RefundSettledData,
   refundSettledDataSchema,
@@ -14,35 +17,23 @@ const dataSchema = refundSettledDataSchema.extend({
   link: z.string().default(""),
 })
 
-const en = {
-  subject: "Refund failed for order {{ number }}",
+const defaultTemplates = inEveryLanguage((t) => ({
+  subject: m.mail_refund_failed_for_order({ number: "{{ number }}" }, t),
   html:
-    "<p>The payment provider rejected the refund of <strong>{{ amount }}</strong> for order <strong>{{ number }}</strong>.</p>" +
-    "<p>{{ customerName }} did not get this money. Refund it again from the order page or pay it back another way.</p>" +
-    '<p><a href="{{ link }}">Open the order</a></p>',
+    `<p>${m.mail_the_payment_provider_rejected_the_refund_of_for({ amount: "<strong>{{ amount }}</strong>", number: "<strong>{{ number }}</strong>" }, t)}</p>` +
+    `<p>${m.mail_did_not_get_this_money_refund_it_again({ customerName: "{{ customerName }}" }, t)}</p>` +
+    `<p><a href="{{ link }}">${m.mail_open_the_order({}, t)}</a></p>`,
   text:
-    "The payment provider rejected the refund of {{ amount }} for order {{ number }}.\n\n" +
-    "{{ customerName }} did not get this money. Refund it again from the order page or pay it back another way.\n\n" +
-    "Open the order: {{ link }}\n",
-}
-
-const tr = {
-  subject: "{{ number }} numaralı siparişin iadesi gerçekleşmedi",
-  html:
-    "<p>Ödeme sağlayıcısı <strong>{{ number }}</strong> numaralı siparişin <strong>{{ amount }}</strong> tutarındaki iadesini reddetti.</p>" +
-    "<p>Para müşteriye ulaşmadı ({{ customerName }}). Sipariş sayfasından yeniden iade edin ya da başka bir yoldan geri ödeyin.</p>" +
-    '<p><a href="{{ link }}">Siparişi açın</a></p>',
-  text:
-    "Ödeme sağlayıcısı {{ number }} numaralı siparişin {{ amount }} tutarındaki iadesini reddetti.\n\n" +
-    "Para müşteriye ulaşmadı ({{ customerName }}). Sipariş sayfasından yeniden iade edin ya da başka bir yoldan geri ödeyin.\n\n" +
-    "Siparişi açın: {{ link }}\n",
-}
+    `${m.mail_the_payment_provider_rejected_the_refund_of_for({ amount: "{{ amount }}", number: "{{ number }}" }, t)}\n\n` +
+    `${m.mail_did_not_get_this_money_refund_it_again({ customerName: "{{ customerName }}" }, t)}\n\n` +
+    `${m.mail_open_the_order_2({ link: "{{ link }}" }, t)}\n`,
+}))
 
 export const refundFailedAdminType = {
   code: "refund_failed_admin",
   channels: ["email"] as const,
   dataSchema,
-  defaultTemplates: { en, tr },
+  defaultTemplates,
   sample: {
     ...(refundSettledSample satisfies RefundSettledData),
     link: "https://example.com/admin/orders/ord_1001",

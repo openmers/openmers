@@ -1,6 +1,9 @@
 // `company_approved` notification: the store approved a company application; its admin members
 // learn that the account can place orders.
+
 import { z } from "zod"
+import { inEveryLanguage } from "../../../lib/locale"
+import { m } from "../../../paraglide/messages.js"
 import type { NotificationTypeDefinition } from "./registry"
 
 export const companyApprovedDataSchema = z.object({
@@ -9,29 +12,15 @@ export const companyApprovedDataSchema = z.object({
 
 export type CompanyApprovedData = z.infer<typeof companyApprovedDataSchema>
 
-const en = {
-  subject: "Your company account was approved",
+const defaultTemplates = inEveryLanguage((t) => ({
+  subject: m.mail_your_company_account_was_approved({}, t),
   html:
-    "<p>Hello,</p>" +
-    "<p>The company account <strong>{{ companyName }}</strong> has been approved. " +
-    "You can now place orders with this company.</p>",
+    `<p>${m.mail_hello({}, t)}</p>` +
+    `<p>${m.mail_the_company_account_has_been_approved_you_can({ companyName: "<strong>{{ companyName }}</strong>" }, t)}</p>`,
   text:
-    "Hello,\n" +
-    "The company account {{ companyName }} has been approved. " +
-    "You can now place orders with this company.\n",
-}
-
-const tr = {
-  subject: "Şirket hesabınız onaylandı",
-  html:
-    "<p>Merhaba,</p>" +
-    "<p><strong>{{ companyName }}</strong> şirket hesabı onaylandı. " +
-    "Artık bu şirketle sipariş verebilirsiniz.</p>",
-  text:
-    "Merhaba,\n" +
-    "{{ companyName }} şirket hesabı onaylandı. " +
-    "Artık bu şirketle sipariş verebilirsiniz.\n",
-}
+    `${m.mail_hello({}, t)}\n` +
+    `${m.mail_the_company_account_has_been_approved_you_can({ companyName: "{{ companyName }}" }, t)}\n`,
+}))
 
 export const companyApprovedSample: CompanyApprovedData = { companyName: "Example Co" }
 
@@ -39,6 +28,6 @@ export const companyApprovedType = {
   code: "company_approved",
   channels: ["email"] as const,
   dataSchema: companyApprovedDataSchema,
-  defaultTemplates: { en, tr },
+  defaultTemplates,
   sample: companyApprovedSample,
 } satisfies NotificationTypeDefinition

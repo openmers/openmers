@@ -1,6 +1,9 @@
 // `order_ready` notification: an order the customer collects is waiting for them. It goes out instead
 // of `order_shipped`, with the place and the pickup note of the shipping method.
+
 import { z } from "zod"
+import { inEveryLanguage } from "../../../lib/locale"
+import { m } from "../../../paraglide/messages.js"
 import type { NotificationTypeDefinition } from "./registry"
 
 const orderReadyDataSchema = z.object({
@@ -18,45 +21,34 @@ const orderReadyDataSchema = z.object({
 
 const lines = "{{#each lines}}<li>{{ name }} &times; {{ quantity }}</li>{{/each}}"
 
-const en = {
-  subject: "Your order {{ number }} is ready for pickup",
+const defaultTemplates = inEveryLanguage((t) => ({
+  subject: m.mail_your_order_is_ready_for_pickup({ number: "{{ number }}" }, t),
   html:
-    "<p>Hi {{ customerName }},</p>" +
-    "<p>Your order <strong>{{ number }}</strong> is ready. You can collect it here:</p>" +
-    "<p><strong>{{ place }}</strong>{{#if address}}<br>{{ address }}{{/if}}</p>" +
+    `<p>${m.mail_hi({ customerName: "{{ customerName }}" }, t)}</p>` +
+    `<p>${m.mail_your_order_is_ready_you_can_collect_it({ number: "<strong>{{ number }}</strong>" }, t)}</p>` +
+    "<p><strong>{{ place }}</strong>{{#if address}}<br>" +
+    "{{ address }}{{/if}}" +
+    "</p>" +
     "{{#if note}}<p>{{ note }}</p>{{/if}}" +
-    `<ul>${lines}</ul>` +
-    '{{#if url}}<p><a href="{{ url }}">View your order</a></p>{{/if}}',
+    "<ul>{{#each lines}}<li>{{ name }} &times; {{ quantity }}</li>{{/each}}</ul>" +
+    `{{#if url}}<p><a href="{{ url }}">${m.mail_view_your_order({}, t)}</a></p>{{/if}}`,
   text:
-    "Hi {{ customerName }},\n\n" +
-    "Your order {{ number }} is ready. You can collect it here:\n" +
-    "{{ place }}\n{{#if address}}{{ address }}\n{{/if}}{{#if note}}{{ note }}\n{{/if}}\n" +
+    `${m.mail_hi({ customerName: "{{ customerName }}" }, t)}\n\n` +
+    `${m.mail_your_order_is_ready_you_can_collect_it({ number: "{{ number }}" }, t)}\n` +
+    "{{ place }}\n" +
+    "{{#if address}}{{ address }}\n{{/if}}" +
+    "{{#if note}}{{ note }}\n{{/if}}" +
+    "\n" +
     "{{#each lines}}- {{ name }} x {{ quantity }}\n{{/each}}" +
-    "{{#if url}}\nView your order: {{ url }}\n{{/if}}",
-}
-
-const tr = {
-  subject: "{{ number }} numaralı siparişiniz teslim almaya hazır",
-  html:
-    "<p>Merhaba {{ customerName }},</p>" +
-    "<p><strong>{{ number }}</strong> numaralı siparişiniz hazır. Buradan alabilirsiniz:</p>" +
-    "<p><strong>{{ place }}</strong>{{#if address}}<br>{{ address }}{{/if}}</p>" +
-    "{{#if note}}<p>{{ note }}</p>{{/if}}" +
-    `<ul>${lines}</ul>` +
-    '{{#if url}}<p><a href="{{ url }}">Siparişinizi görüntüleyin</a></p>{{/if}}',
-  text:
-    "Merhaba {{ customerName }},\n\n" +
-    "{{ number }} numaralı siparişiniz hazır. Buradan alabilirsiniz:\n" +
-    "{{ place }}\n{{#if address}}{{ address }}\n{{/if}}{{#if note}}{{ note }}\n{{/if}}\n" +
-    "{{#each lines}}- {{ name }} x {{ quantity }}\n{{/each}}" +
-    "{{#if url}}\nSiparişinizi görüntüleyin: {{ url }}\n{{/if}}",
-}
+    "{{#if url}}\n" +
+    `${m.mail_view_your_order_2({ url: "{{ url }}" }, t)}\n{{/if}}`,
+}))
 
 export const orderReadyType = {
   code: "order_ready",
   channels: ["email"] as const,
   dataSchema: orderReadyDataSchema,
-  defaultTemplates: { en, tr },
+  defaultTemplates,
   sample: {
     number: "ORD-1001",
     customerName: "Ada Lovelace",

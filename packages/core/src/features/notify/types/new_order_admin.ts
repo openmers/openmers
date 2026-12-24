@@ -1,8 +1,11 @@
 // `new_order_admin` notification (15-bildirimler §2, 02-ticaret §8): every active super admin is
 // told about a new order. The order`order.placed` handler fans this out next to the customer e-mail;
 // the deterministic rows keep a retried event from sending twice.
+
 import { z } from "zod"
+import { inEveryLanguage } from "../../../lib/locale"
 import { formatPrice } from "../../../lib/money"
+import { m } from "../../../paraglide/messages.js"
 import type { NotificationLang, NotificationTypeDefinition } from "./registry"
 
 export const newOrderAdminDataSchema = z.object({
@@ -27,8 +30,6 @@ export type NewOrderAdminSource = {
   link: string
 }
 
-const LOCALES: Record<NotificationLang, string> = { en: "en-US", tr: "tr-TR" }
-
 export function buildNewOrderAdminData(
   source: NewOrderAdminSource,
   lang: NotificationLang,
@@ -37,35 +38,29 @@ export function buildNewOrderAdminData(
     number: source.number,
     customerName: source.customerName,
     currency: source.currency,
-    total: formatPrice(source.totalGross, source.currency, LOCALES[lang]),
+    total: formatPrice(source.totalGross, source.currency, lang),
     ...(source.paymentMethod ? { paymentMethod: source.paymentMethod } : {}),
     link: source.link,
   }
 }
 
-const en = {
-  subject: "New order {{ number }}",
+const defaultTemplates = inEveryLanguage((t) => ({
+  subject: m.mail_new_order({ number: "{{ number }}" }, t),
   html:
-    "<p>A new order <strong>{{ number }}</strong> was placed.</p>" +
-    "<p>Customer: {{ customerName }}<br>Total: <strong>{{ total }}</strong>{{#if paymentMethod}}<br>Payment: {{ paymentMethod }}{{/if}}</p>" +
-    '<p><a href="{{ link }}">Open the order</a></p>',
+    `<p>${m.mail_a_new_order_was_placed({ number: "<strong>{{ number }}</strong>" }, t)}</p>` +
+    `<p>${m.mail_customer({ customerName: "{{ customerName }}" }, t)}<br>` +
+    `${m.mail_total({ total: "<strong>{{ total }}</strong>" }, t)}{{#if paymentMethod}}<br>` +
+    `${m.mail_payment({ paymentMethod: "{{ paymentMethod }}" }, t)}{{/if}}` +
+    "</p>" +
+    `<p><a href="{{ link }}">${m.mail_open_the_order({}, t)}</a></p>`,
   text:
-    "A new order {{ number }} was placed.\n\n" +
-    "Customer: {{ customerName }}\nTotal: {{ total }}\n{{#if paymentMethod}}Payment: {{ paymentMethod }}\n{{/if}}\n" +
-    "Open the order: {{ link }}\n",
-}
-
-const tr = {
-  subject: "Yeni sipariş {{ number }}",
-  html:
-    "<p><strong>{{ number }}</strong> numaralı yeni bir sipariş alındı.</p>" +
-    "<p>Müşteri: {{ customerName }}<br>Toplam: <strong>{{ total }}</strong>{{#if paymentMethod}}<br>Ödeme: {{ paymentMethod }}{{/if}}</p>" +
-    '<p><a href="{{ link }}">Siparişi açın</a></p>',
-  text:
-    "{{ number }} numaralı yeni bir sipariş alındı.\n\n" +
-    "Müşteri: {{ customerName }}\nToplam: {{ total }}\n{{#if paymentMethod}}Ödeme: {{ paymentMethod }}\n{{/if}}\n" +
-    "Siparişi açın: {{ link }}\n",
-}
+    `${m.mail_a_new_order_was_placed({ number: "{{ number }}" }, t)}\n\n` +
+    `${m.mail_customer({ customerName: "{{ customerName }}" }, t)}\n` +
+    `${m.mail_total({ total: "{{ total }}" }, t)}\n` +
+    `{{#if paymentMethod}}${m.mail_payment({ paymentMethod: "{{ paymentMethod }}" }, t)}\n{{/if}}` +
+    "\n" +
+    `${m.mail_open_the_order_2({ link: "{{ link }}" }, t)}\n`,
+}))
 
 /** Data used by admin previews and test sends; satisfies `newOrderAdminDataSchema`. */
 export const newOrderAdminSample: NewOrderAdminData = {
@@ -81,6 +76,6 @@ export const newOrderAdminType = {
   code: "new_order_admin",
   channels: ["email"] as const,
   dataSchema: newOrderAdminDataSchema,
-  defaultTemplates: { en, tr },
+  defaultTemplates,
   sample: newOrderAdminSample,
 } satisfies NotificationTypeDefinition

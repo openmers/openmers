@@ -1,6 +1,9 @@
 // `blog_comment_admin` notification: moderators learn that a blog comment awaits moderation.
 // The comment body is plain text and is escaped by the template engine when the HTML part renders.
+
 import { z } from "zod"
+import { inEveryLanguage } from "../../../lib/locale"
+import { m } from "../../../paraglide/messages.js"
 import type { NotificationTypeDefinition } from "./registry"
 
 export const blogCommentAdminDataSchema = z.object({
@@ -28,33 +31,19 @@ export function buildBlogCommentAdminData(source: BlogCommentAdminSource): BlogC
   }
 }
 
-const en = {
-  subject: "New blog comment awaiting moderation",
+const defaultTemplates = inEveryLanguage((t) => ({
+  subject: m.mail_new_blog_comment_awaiting_moderation({}, t),
   html:
-    "<p>A new comment on <strong>{{ postTitle }}</strong> is awaiting moderation.</p>" +
-    "<p>Author: {{ authorName }}</p>" +
+    `<p>${m.mail_a_new_comment_on_is_awaiting_moderation({ postTitle: "<strong>{{ postTitle }}</strong>" }, t)}</p>` +
+    `<p>${m.mail_author_2({ authorName: "{{ authorName }}" }, t)}</p>` +
     "<p>{{ excerpt }}</p>" +
-    '<p><a href="{{ link }}">Open the comment queue</a></p>',
+    `<p><a href="{{ link }}">${m.mail_open_the_comment_queue({}, t)}</a></p>`,
   text:
-    "A new comment on {{ postTitle }} is awaiting moderation.\n\n" +
-    "Author: {{ authorName }}\n\n" +
+    `${m.mail_a_new_comment_on_is_awaiting_moderation({ postTitle: "{{ postTitle }}" }, t)}\n\n` +
+    `${m.mail_author_2({ authorName: "{{ authorName }}" }, t)}\n\n` +
     "{{ excerpt }}\n\n" +
-    "Open the comment queue: {{ link }}\n",
-}
-
-const tr = {
-  subject: "Onay bekleyen yeni blog yorumu",
-  html:
-    "<p><strong>{{ postTitle }}</strong> yazısına gelen yeni bir yorum onay bekliyor.</p>" +
-    "<p>Yazan: {{ authorName }}</p>" +
-    "<p>{{ excerpt }}</p>" +
-    '<p><a href="{{ link }}">Yorumları açın</a></p>',
-  text:
-    "{{ postTitle }} yazısına gelen yeni bir yorum onay bekliyor.\n\n" +
-    "Yazan: {{ authorName }}\n\n" +
-    "{{ excerpt }}\n\n" +
-    "Yorumları açın: {{ link }}\n",
-}
+    `${m.mail_open_the_comment_queue_2({ link: "{{ link }}" }, t)}\n`,
+}))
 
 /** Data used by admin previews and test sends; satisfies `blogCommentAdminDataSchema`. */
 export const blogCommentAdminSample: BlogCommentAdminData = {
@@ -68,6 +57,6 @@ export const blogCommentAdminType = {
   code: "blog_comment_admin",
   channels: ["email"] as const,
   dataSchema: blogCommentAdminDataSchema,
-  defaultTemplates: { en, tr },
+  defaultTemplates,
   sample: blogCommentAdminSample,
 } satisfies NotificationTypeDefinition

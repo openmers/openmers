@@ -1,7 +1,10 @@
 // `review_pending_admin` notification (SIRA 227): moderators learn that a storefront review is
 // waiting for approval. The review body is plain text and is escaped by the template engine when the
 // HTML part renders.
+
 import { z } from "zod"
+import { inEveryLanguage } from "../../../lib/locale"
+import { m } from "../../../paraglide/messages.js"
 import type { NotificationTypeDefinition } from "./registry"
 
 export const reviewPendingAdminDataSchema = z.object({
@@ -34,33 +37,21 @@ export function buildReviewPendingAdminData(
   }
 }
 
-const en = {
-  subject: "New review awaiting moderation",
+const defaultTemplates = inEveryLanguage((t) => ({
+  subject: m.mail_new_review_awaiting_moderation({}, t),
   html:
-    "<p>A new review for <strong>{{ productName }}</strong> is awaiting moderation.</p>" +
-    "<p>Rating: {{ rating }}<br>Author: {{ author }}</p>" +
+    `<p>${m.mail_a_new_review_for_is_awaiting_moderation({ productName: "<strong>{{ productName }}</strong>" }, t)}</p>` +
+    `<p>${m.mail_rating({ rating: "{{ rating }}" }, t)}<br>` +
+    `${m.mail_author({ author: "{{ author }}" }, t)}</p>` +
     "<p>{{ excerpt }}</p>" +
-    '<p><a href="{{ link }}">Open the review queue</a></p>',
+    `<p><a href="{{ link }}">${m.mail_open_the_review_queue({}, t)}</a></p>`,
   text:
-    "A new review for {{ productName }} is awaiting moderation.\n\n" +
-    "Rating: {{ rating }}\nAuthor: {{ author }}\n\n" +
+    `${m.mail_a_new_review_for_is_awaiting_moderation({ productName: "{{ productName }}" }, t)}\n\n` +
+    `${m.mail_rating({ rating: "{{ rating }}" }, t)}\n` +
+    `${m.mail_author({ author: "{{ author }}" }, t)}\n\n` +
     "{{ excerpt }}\n\n" +
-    "Open the review queue: {{ link }}\n",
-}
-
-const tr = {
-  subject: "Onay bekleyen yeni değerlendirme",
-  html:
-    "<p><strong>{{ productName }}</strong> için gelen yeni bir değerlendirme onay bekliyor.</p>" +
-    "<p>Puan: {{ rating }}<br>Yazan: {{ author }}</p>" +
-    "<p>{{ excerpt }}</p>" +
-    '<p><a href="{{ link }}">Değerlendirmeleri açın</a></p>',
-  text:
-    "{{ productName }} için gelen yeni bir değerlendirme onay bekliyor.\n\n" +
-    "Puan: {{ rating }}\nYazan: {{ author }}\n\n" +
-    "{{ excerpt }}\n\n" +
-    "Değerlendirmeleri açın: {{ link }}\n",
-}
+    `${m.mail_open_the_review_queue_2({ link: "{{ link }}" }, t)}\n`,
+}))
 
 /** Data used by admin previews and test sends; satisfies `reviewPendingAdminDataSchema`. */
 export const reviewPendingAdminSample: ReviewPendingAdminData = {
@@ -75,6 +66,6 @@ export const reviewPendingAdminType = {
   code: "review_pending_admin",
   channels: ["email"] as const,
   dataSchema: reviewPendingAdminDataSchema,
-  defaultTemplates: { en, tr },
+  defaultTemplates,
   sample: reviewPendingAdminSample,
 } satisfies NotificationTypeDefinition

@@ -1,6 +1,9 @@
 // `transfer_waiting_admin` notification: a checkout waits for a bank transfer. Only the merchant can see
 // the money arrive, and the reservation ends if nobody confirms it.
+
 import { z } from "zod"
+import { inEveryLanguage } from "../../../lib/locale"
+import { m } from "../../../paraglide/messages.js"
 import type { NotificationTypeDefinition } from "./registry"
 
 export const transferWaitingAdminDataSchema = z.object({
@@ -14,33 +17,21 @@ export const transferWaitingAdminDataSchema = z.object({
 
 export type TransferWaitingAdminData = z.infer<typeof transferWaitingAdminDataSchema>
 
-const en = {
-  subject: "Bank transfer expected: {{ amount }}",
+const defaultTemplates = inEveryLanguage((t) => ({
+  subject: m.mail_bank_transfer_expected({ amount: "{{ amount }}" }, t),
   html:
-    "<p>{{ customerName }} chose to pay <strong>{{ amount }}</strong> by bank transfer.</p>" +
-    "<p>Reference: <strong>{{ reference }}</strong><br>Reserved until: {{ payBy }}</p>" +
-    "<p>The order is placed once you confirm that the money has arrived.</p>" +
-    '<p><a href="{{ link }}">Open the waiting transfers</a></p>',
+    `<p>${m.mail_chose_to_pay_by_bank_transfer({ customerName: "{{ customerName }}", amount: "<strong>{{ amount }}</strong>" }, t)}</p>` +
+    `<p>${m.mail_reference({ reference: "<strong>{{ reference }}</strong>" }, t)}<br>` +
+    `${m.mail_reserved_until({ payBy: "{{ payBy }}" }, t)}</p>` +
+    `<p>${m.mail_the_order_is_placed_once_you_confirm_that({}, t)}</p>` +
+    `<p><a href="{{ link }}">${m.mail_open_the_waiting_transfers({}, t)}</a></p>`,
   text:
-    "{{ customerName }} chose to pay {{ amount }} by bank transfer.\n\n" +
-    "Reference: {{ reference }}\nReserved until: {{ payBy }}\n\n" +
-    "The order is placed once you confirm that the money has arrived.\n\n" +
-    "Open the waiting transfers: {{ link }}\n",
-}
-
-const tr = {
-  subject: "Havale bekleniyor: {{ amount }}",
-  html:
-    "<p>{{ customerName }}, <strong>{{ amount }}</strong> tutarını havaleyle ödemeyi seçti.</p>" +
-    "<p>Referans: <strong>{{ reference }}</strong><br>Ürünler şu tarihe kadar ayrıldı: {{ payBy }}</p>" +
-    "<p>Paranın geldiğini onayladığınızda sipariş oluşur.</p>" +
-    '<p><a href="{{ link }}">Bekleyen havaleleri açın</a></p>',
-  text:
-    "{{ customerName }}, {{ amount }} tutarını havaleyle ödemeyi seçti.\n\n" +
-    "Referans: {{ reference }}\nÜrünler şu tarihe kadar ayrıldı: {{ payBy }}\n\n" +
-    "Paranın geldiğini onayladığınızda sipariş oluşur.\n\n" +
-    "Bekleyen havaleleri açın: {{ link }}\n",
-}
+    `${m.mail_chose_to_pay_by_bank_transfer({ customerName: "{{ customerName }}", amount: "{{ amount }}" }, t)}\n\n` +
+    `${m.mail_reference({ reference: "{{ reference }}" }, t)}\n` +
+    `${m.mail_reserved_until({ payBy: "{{ payBy }}" }, t)}\n\n` +
+    `${m.mail_the_order_is_placed_once_you_confirm_that({}, t)}\n\n` +
+    `${m.mail_open_the_waiting_transfers_2({ link: "{{ link }}" }, t)}\n`,
+}))
 
 /** Data used by admin previews and test sends; satisfies `transferWaitingAdminDataSchema`. */
 export const transferWaitingAdminSample: TransferWaitingAdminData = {
@@ -55,6 +46,6 @@ export const transferWaitingAdminType = {
   code: "transfer_waiting_admin",
   channels: ["email"] as const,
   dataSchema: transferWaitingAdminDataSchema,
-  defaultTemplates: { en, tr },
+  defaultTemplates,
   sample: transferWaitingAdminSample,
 } satisfies NotificationTypeDefinition

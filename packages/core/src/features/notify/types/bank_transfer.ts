@@ -1,7 +1,10 @@
 // `bank_transfer` notification: the account to pay into, sent when a checkout is reserved for a bank
 // transfer. The order itself is placed (and confirmed by its own mail) once the money has arrived.
+
 import { z } from "zod"
+import { inEveryLanguage } from "../../../lib/locale"
 import { formatPrice } from "../../../lib/money"
+import { m } from "../../../paraglide/messages.js"
 import type { NotificationLang, NotificationTypeDefinition } from "./registry"
 
 export const bankTransferDataSchema = z.object({
@@ -28,8 +31,6 @@ const instructionsSchema = z.object({
   expiresAt: z.number().int(),
 })
 
-const LOCALES: Record<NotificationLang, string> = { en: "en-US", tr: "tr-TR" }
-
 /** `null` when the payment method's instructions are not those of a bank transfer. */
 export function buildBankTransferData(
   source: { customerName: string; timezone: string; instructions: unknown },
@@ -40,12 +41,12 @@ export function buildBankTransferData(
   const { accountName, iban, bankName, reference, amount, currency, expiresAt } = parsed.data
   return {
     customerName: source.customerName,
-    amount: formatPrice(amount, currency, LOCALES[lang]),
+    amount: formatPrice(amount, currency, lang),
     accountName,
     iban,
     ...(bankName ? { bankName } : {}),
     reference,
-    payBy: new Intl.DateTimeFormat(LOCALES[lang], {
+    payBy: new Intl.DateTimeFormat(lang, {
       dateStyle: "long",
       timeStyle: "short",
       timeZone: source.timezone,
@@ -53,45 +54,25 @@ export function buildBankTransferData(
   }
 }
 
-const en = {
-  subject: "How to pay for your order: {{ amount }}",
+const defaultTemplates = inEveryLanguage((t) => ({
+  subject: m.mail_how_to_pay_for_your_order({ amount: "{{ amount }}" }, t),
   html:
-    "<p>Hi {{ customerName }},</p>" +
-    "<p>Your items are reserved until {{ payBy }}. Send <strong>{{ amount }}</strong> to this " +
-    "account and write the reference on the transfer:</p>" +
-    "<p>{{#if bankName}}Bank: {{ bankName }}<br>{{/if}}" +
-    "Account name: {{ accountName }}<br>" +
-    "IBAN: <strong>{{ iban }}</strong><br>" +
-    "Reference: <strong>{{ reference }}</strong></p>" +
-    "<p>We confirm your order by e-mail once the payment arrives.</p>",
+    `<p>${m.mail_hi({ customerName: "{{ customerName }}" }, t)}</p>` +
+    `<p>${m.mail_your_items_are_reserved_until_send_to_this({ payBy: "{{ payBy }}", amount: "<strong>{{ amount }}</strong>" }, t)}</p>` +
+    `<p>{{#if bankName}}${m.mail_bank({ bankName: "{{ bankName }}" }, t)}<br>{{/if}}` +
+    `${m.mail_account_name({ accountName: "{{ accountName }}" }, t)}<br>` +
+    `${m.mail_iban({ iban: "<strong>{{ iban }}</strong>" }, t)}<br>` +
+    `${m.mail_reference({ reference: "<strong>{{ reference }}</strong>" }, t)}</p>` +
+    `<p>${m.mail_we_confirm_your_order_by_e_mail_once({}, t)}</p>`,
   text:
-    "Hi {{ customerName }},\n\n" +
-    "Your items are reserved until {{ payBy }}. Send {{ amount }} to this account and write the " +
-    "reference on the transfer:\n\n" +
-    "{{#if bankName}}Bank: {{ bankName }}\n{{/if}}" +
-    "Account name: {{ accountName }}\nIBAN: {{ iban }}\nReference: {{ reference }}\n\n" +
-    "We confirm your order by e-mail once the payment arrives.\n",
-}
-
-const tr = {
-  subject: "Siparişinizin ödeme bilgileri: {{ amount }}",
-  html:
-    "<p>Merhaba {{ customerName }},</p>" +
-    "<p>Ürünleriniz {{ payBy }} tarihine kadar ayrıldı. <strong>{{ amount }}</strong> tutarını " +
-    "aşağıdaki hesaba gönderin ve açıklamaya referansı yazın:</p>" +
-    "<p>{{#if bankName}}Banka: {{ bankName }}<br>{{/if}}" +
-    "Hesap adı: {{ accountName }}<br>" +
-    "IBAN: <strong>{{ iban }}</strong><br>" +
-    "Referans: <strong>{{ reference }}</strong></p>" +
-    "<p>Ödemeniz ulaştığında siparişinizi e-postayla onaylarız.</p>",
-  text:
-    "Merhaba {{ customerName }},\n\n" +
-    "Ürünleriniz {{ payBy }} tarihine kadar ayrıldı. {{ amount }} tutarını aşağıdaki hesaba " +
-    "gönderin ve açıklamaya referansı yazın:\n\n" +
-    "{{#if bankName}}Banka: {{ bankName }}\n{{/if}}" +
-    "Hesap adı: {{ accountName }}\nIBAN: {{ iban }}\nReferans: {{ reference }}\n\n" +
-    "Ödemeniz ulaştığında siparişinizi e-postayla onaylarız.\n",
-}
+    `${m.mail_hi({ customerName: "{{ customerName }}" }, t)}\n\n` +
+    `${m.mail_your_items_are_reserved_until_send_to_this({ payBy: "{{ payBy }}", amount: "{{ amount }}" }, t)}\n\n` +
+    `{{#if bankName}}${m.mail_bank({ bankName: "{{ bankName }}" }, t)}\n{{/if}}` +
+    `${m.mail_account_name({ accountName: "{{ accountName }}" }, t)}\n` +
+    `${m.mail_iban({ iban: "{{ iban }}" }, t)}\n` +
+    `${m.mail_reference({ reference: "{{ reference }}" }, t)}\n\n` +
+    `${m.mail_we_confirm_your_order_by_e_mail_once({}, t)}\n`,
+}))
 
 /** Data used by admin previews and test sends; satisfies `bankTransferDataSchema`. */
 export const bankTransferSample: BankTransferData = {
@@ -107,6 +88,6 @@ export const bankTransferType = {
   code: "bank_transfer",
   channels: ["email"] as const,
   dataSchema: bankTransferDataSchema,
-  defaultTemplates: { en, tr },
+  defaultTemplates,
   sample: bankTransferSample,
 } satisfies NotificationTypeDefinition

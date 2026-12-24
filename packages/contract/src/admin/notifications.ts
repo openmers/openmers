@@ -1,6 +1,7 @@
 import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
+import { LOCALES } from "../shared/locales"
 import { adminMailService, mailServiceSummarySchema } from "./mailService"
 
 // Admin notification screen (15-bildirimler): type registry lives in code, so the codes are fixed
@@ -44,7 +45,7 @@ const notificationTypeSchema = z.enum([
   "company_rejected",
   "app_message",
 ])
-const langSchema = z.enum(["en", "tr"])
+const langSchema = z.enum(LOCALES)
 
 const templateTarget = z.object({ type: notificationTypeSchema, lang: langSchema })
 const templateContent = z.object({
@@ -90,7 +91,7 @@ export const adminNotificationsList = adminProcedure("settings:read")
         z.object({
           type: z.enum(["order_placed", "order_shipped", "order_ready", "order_delivered"]),
           enabled: z.boolean(),
-          sample: z.object({ en: z.string(), tr: z.string() }),
+          sample: z.record(langSchema, z.string()),
         }),
       ),
     }),
