@@ -100,3 +100,24 @@ it("finds blanks but not links", () => {
     openBlanks("<p>[phone number] [see](https://x.test) [phone number] [ka&ccedil; g&uuml;n]</p>"),
   ).toEqual(["[phone number]", "[kaç gün]"])
 })
+
+it("closes on a click beside it, and asks first when something was changed", async () => {
+  api()
+  const user = userEvent.setup()
+  const beside = () => document.querySelector('[data-slot="dialog-overlay"]') as Element
+  renderApp("/settings/policies/distance-sales?embedded=1")
+  await user.click(await screen.findByRole("button", { name: "Insert template" }))
+  await user.click(beside())
+  const ask = within(await screen.findByRole("alertdialog"))
+  await user.click(ask.getByRole("button", { name: "Cancel" }))
+  expect(screen.getByLabelText("Title")).toHaveValue("Distance sales agreement")
+
+  await user.click(beside())
+  await user.click(await screen.findByRole("button", { name: "Discard" }))
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
+
+  await user.click(screen.getByRole("link", { name: /^Distance sales agreement/ }))
+  await screen.findByRole("button", { name: "Insert template" })
+  await user.click(beside())
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
+})

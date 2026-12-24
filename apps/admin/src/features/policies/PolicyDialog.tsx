@@ -33,11 +33,7 @@ export function PolicyDialog({ kind }: { kind: (typeof POLICIES)[number] }) {
 
   return (
     <FocusModal open onOpenChange={(open) => !open && void close()}>
-      <FocusModalContent
-        className="max-w-3xl"
-        aria-describedby={undefined}
-        onInteractOutside={(event) => event.preventDefault()}
-      >
+      <FocusModalContent className="max-w-3xl" aria-describedby={undefined}>
         <FocusModalHeader>
           <FocusModalTitle>{kind.label}</FocusModalTitle>
         </FocusModalHeader>
