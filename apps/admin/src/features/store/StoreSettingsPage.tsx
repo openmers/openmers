@@ -42,80 +42,76 @@ export function StoreSettingsPage({ section }: { section?: string }) {
   const settings = query.data
   const name = channel?.statementName ?? channel?.code
 
+  if (section === "access") return <StoreLock saved={lock.data} />
+  if (section) return <StoreDetailsForm key={section} section={section} settings={settings} />
+
   return (
-    <>
-      {section === "access" ? (
-        <StoreLock saved={lock.data} />
-      ) : section ? (
-        <StoreDetailsForm key={section} section={section} settings={settings} />
-      ) : null}
-      <SettingsPage inert={section !== undefined} title={name ?? m.store_details()}>
-        <Section title={m.contact_details()}>
+    <SettingsPage title={name ?? m.store_details()}>
+      <Section title={m.contact_details()}>
+        <LinkRow
+          link={linkTo("contact")}
+          icon={Store}
+          title={STORE_SECTIONS.contact}
+          hint={`${settings.contactEmail || m.no_e_mail()} · ${settings.phone || m.no_phone_number()}`}
+        />
+        <LinkRow
+          link={linkTo("address")}
+          icon={MapPin}
+          title={STORE_SECTIONS.address}
+          hint={settings.address.split("\n").join(", ") || m.not_set()}
+        />
+        <LinkRow
+          link={linkTo("company")}
+          icon={Building2}
+          title={STORE_SECTIONS.company}
+          hint={[settings.legalName, settings.taxId].filter(Boolean).join(" · ") || m.not_set()}
+        />
+      </Section>
+      <Section title={m.brand()}>
+        {can("media:read") ? (
           <LinkRow
-            link={linkTo("contact")}
-            icon={Store}
-            title={STORE_SECTIONS.contact}
-            hint={`${settings.contactEmail || m.no_e_mail()} · ${settings.phone || m.no_phone_number()}`}
-          />
-          <LinkRow
-            link={linkTo("address")}
-            icon={MapPin}
-            title={STORE_SECTIONS.address}
-            hint={settings.address.split("\n").join(", ") || m.not_set()}
-          />
-          <LinkRow
-            link={linkTo("company")}
-            icon={Building2}
-            title={STORE_SECTIONS.company}
-            hint={[settings.legalName, settings.taxId].filter(Boolean).join(" · ") || m.not_set()}
-          />
-        </Section>
-        <Section title={m.brand()}>
-          {can("media:read") ? (
-            <LinkRow
-              link={linkTo("logo")}
-              icon={Image}
-              title={STORE_SECTIONS.logo}
-              hint={settings.logoMediaId ? m.shown_at_the_top_of_the_storefront() : m.no_logo()}
-              end={
-                settings.logoUrl ? (
-                  <img src={settings.logoUrl} alt="" className="h-8 max-w-24 object-contain" />
-                ) : null
-              }
-            />
-          ) : null}
-          <LinkRow
-            link={linkTo("description")}
-            icon={FileText}
-            title={STORE_SECTIONS.description}
-            hint={settings.description[main] || m.not_set()}
-          />
-        </Section>
-        {channel ? (
-          <Section title={m.store_defaults()}>
-            <LinkRow
-              link={{ to: "/settings/channels/$channelId", params: { channelId: channel.id } }}
-              icon={Settings}
-              title={m.name_currency_and_language()}
-              hint={[name, channel.defaultCurrency, languageName(channel.defaultLang)].join(" · ")}
-            />
-          </Section>
-        ) : null}
-        <Section title={m.store_access()}>
-          <LinkRow
-            link={linkTo("access")}
-            icon={Lock}
-            title={STORE_SECTIONS.access}
-            hint={m.store_access_hint()}
+            link={linkTo("logo")}
+            icon={Image}
+            title={STORE_SECTIONS.logo}
+            hint={settings.logoMediaId ? m.shown_at_the_top_of_the_storefront() : m.no_logo()}
             end={
-              <StatusBadge color={lock.data.closed ? "orange" : "green"}>
-                {lock.data.closed ? m.closed_to_visitors() : m.open_to_visitors()}
-              </StatusBadge>
+              settings.logoUrl ? (
+                <img src={settings.logoUrl} alt="" className="h-8 max-w-24 object-contain" />
+              ) : null
             }
           />
+        ) : null}
+        <LinkRow
+          link={linkTo("description")}
+          icon={FileText}
+          title={STORE_SECTIONS.description}
+          hint={settings.description[main] || m.not_set()}
+        />
+      </Section>
+      {channel ? (
+        <Section title={m.store_defaults()}>
+          <LinkRow
+            link={{ to: "/settings/channels/$channelId", params: { channelId: channel.id } }}
+            icon={Settings}
+            title={m.name_currency_and_language()}
+            hint={[name, channel.defaultCurrency, languageName(channel.defaultLang)].join(" · ")}
+          />
         </Section>
-      </SettingsPage>
-    </>
+      ) : null}
+      <Section title={m.store_access()}>
+        <LinkRow
+          link={linkTo("access")}
+          icon={Lock}
+          title={STORE_SECTIONS.access}
+          hint={m.store_access_hint()}
+          end={
+            <StatusBadge color={lock.data.closed ? "orange" : "green"}>
+              {lock.data.closed ? m.closed_to_visitors() : m.open_to_visitors()}
+            </StatusBadge>
+          }
+        />
+      </Section>
+    </SettingsPage>
   )
 }
 

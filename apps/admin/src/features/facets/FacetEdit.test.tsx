@@ -149,7 +149,7 @@ describe("FacetEdit", () => {
     expect(await screen.findByLabelText("Code")).toBeDisabled()
     expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Add value" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "Add value" })).not.toBeInTheDocument()
   })
 })
 
@@ -175,7 +175,7 @@ describe("facet length limits", () => {
     const user = userEvent.setup()
     renderApp("/settings/facets/color?embedded=1")
 
-    await user.click(await screen.findByRole("button", { name: "Add value" }))
+    await user.click(await screen.findByRole("link", { name: "Add value" }))
     const code = await waitFor(() => {
       const element = document.getElementById("value-code")
       if (!element) throw new Error("value-code not rendered")
@@ -198,5 +198,37 @@ describe("facet length limits", () => {
     expect(nameAlert).toHaveAttribute("role", "alert")
     expect(name).toHaveAttribute("aria-invalid", "true")
     expect(name).toHaveAttribute("aria-describedby", "value-names-error")
+  })
+
+  it("opens a value from its row, changes its name and shows the new one", async () => {
+    let saved = "Red"
+    const api = mockApi({
+      "admin.me": me(WRITE),
+      "admin.channels.list": channels,
+      "admin.facets.get": () =>
+        detail({
+          values: [
+            { code: "red", translations: [{ lang: "en", name: saved }], channelIds: ["chn_main"] },
+          ],
+        }),
+      "admin.facets.values.update": () => {
+        saved = "Reddish"
+        return { ok: true, code: "red" }
+      },
+    })
+    const user = userEvent.setup()
+    renderApp("/settings/facets/color?embedded=1")
+    await user.click(await screen.findByRole("link", { name: "Red" }))
+    const name = await screen.findByLabelText("Name (English)")
+    await user.type(name, "dish")
+    await user.click(screen.getByRole("button", { name: "Save" }))
+    await waitFor(() =>
+      expect(api.callsTo("admin.facets.values.update")[0]?.input).toMatchObject({
+        facetCode: "color",
+        code: "red",
+      }),
+    )
+    expect(api.callsTo("admin.facets.values.setChannels")).toHaveLength(0)
+    expect(await screen.findByRole("link", { name: "Reddish" })).toBeInTheDocument()
   })
 })

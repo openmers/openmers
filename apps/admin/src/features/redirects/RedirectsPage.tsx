@@ -1,6 +1,7 @@
 import {
   Alert,
   Badge,
+  buttonVariants,
   Container,
   createDataTableColumnHelper,
   DataTable,
@@ -13,6 +14,7 @@ import {
   useDataTable,
 } from "@openmers/ui"
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { Link } from "@tanstack/react-router"
 import { useState } from "react"
 import { SettingsPage } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
@@ -22,7 +24,6 @@ import { useCursorPages } from "../../lib/useCursorPages"
 import { m } from "../../paraglide/messages.js"
 import { RedirectCreateForm } from "./RedirectCreateForm"
 import { RedirectDelete } from "./RedirectDelete"
-import { RedirectEdit } from "./RedirectEdit"
 import { RedirectImportForm } from "./RedirectImportForm"
 import {
   emptyRedirect,
@@ -56,7 +57,13 @@ const columns = [
     header: "",
     cell: ({ row }) => (
       <div className="flex items-center justify-end gap-2">
-        <RedirectEdit redirect={row.original} />
+        <Link
+          to="/settings/redirects/edit"
+          search={{ from: row.original.fromPath }}
+          className={buttonVariants({ size: "small", variant: "secondary" })}
+        >
+          {m.edit()}
+        </Link>
         <RedirectDelete fromPath={row.original.fromPath} />
       </div>
     ),

@@ -1,4 +1,4 @@
-import { Alert, Container, Skeleton, toast } from "@openmers/ui"
+import { Alert, Skeleton, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
@@ -12,7 +12,7 @@ import { sameChannels } from "../channels/channelIds"
 import { usePageTitle } from "../shell/usePageTitle"
 import { FacetDelete } from "./FacetDelete"
 import { FacetForm } from "./FacetForm"
-import { FacetValuesTable } from "./FacetValuesTable"
+import { FacetValues } from "./FacetValues"
 import {
   buildFacetUpdate,
   type FacetDetail,
@@ -105,14 +105,7 @@ function EditForm({ facet }: { facet: FacetDetail }) {
         onChange={setValues}
         onSubmit={submit}
       />
-      <Container>
-        <FacetValuesTable
-          facet={base}
-          languages={languages}
-          channels={channelOptions}
-          canWrite={canSave}
-        />
-      </Container>
+      <FacetValues facet={facet} languages={languages} canWrite={canSave} />
     </SettingsPage>
   )
 }

@@ -8,7 +8,7 @@ import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
 import { NotFound } from "../shell/NotFound"
-import { MemoryDialog } from "./MemoryDialog"
+import { MemoryEntry } from "./MemoryEntry"
 import { isMemoryKind, MEMORY_KINDS, type MemoryItem, type MemoryKind } from "./memoryKinds"
 
 const linkTo = (entry: string) => ({
@@ -28,24 +28,19 @@ export function AgentMemoryPage({ entry }: { entry?: string }) {
   const kind = item?.kind ?? (entry && canWrite && isMemoryKind(entry) ? entry : undefined)
   if (entry && !kind) return <NotFound />
 
+  if (kind) return <MemoryEntry key={entry} kind={kind} item={item} canWrite={canWrite} />
+
   return (
-    <>
-      {kind ? <MemoryDialog key={entry} kind={kind} item={item} canWrite={canWrite} /> : null}
-      <SettingsPage
-        inert={kind !== undefined}
-        title={m.memory()}
-        hint={m.persistent_notes_the_chat_agent_sees_in_every()}
-      >
-        {(Object.keys(MEMORY_KINDS) as MemoryKind[]).map((group) => (
-          <MemorySection
-            key={group}
-            kind={group}
-            items={items.filter((saved) => saved.kind === group)}
-            canWrite={canWrite}
-          />
-        ))}
-      </SettingsPage>
-    </>
+    <SettingsPage title={m.memory()} hint={m.persistent_notes_the_chat_agent_sees_in_every()}>
+      {(Object.keys(MEMORY_KINDS) as MemoryKind[]).map((group) => (
+        <MemorySection
+          key={group}
+          kind={group}
+          items={items.filter((saved) => saved.kind === group)}
+          canWrite={canWrite}
+        />
+      ))}
+    </SettingsPage>
   )
 }
 

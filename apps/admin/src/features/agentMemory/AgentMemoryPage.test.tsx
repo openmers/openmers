@@ -68,7 +68,7 @@ describe("AgentMemoryPage", () => {
     expect(field).toHaveAccessibleDescription("5/500 characters")
   })
 
-  it("adds a rule in a dialog and returns to the list", async () => {
+  it("adds a rule on its own page and returns to the list", async () => {
     const items: unknown[] = []
     const api = mockApi({
       "admin.me": me(["agent:use"]),
@@ -87,7 +87,6 @@ describe("AgentMemoryPage", () => {
     )
     await user.click(screen.getByRole("button", { name: "Save" }))
     expect(await screen.findByRole("link", { name: "Never discount." })).toBeInTheDocument()
-    expect(screen.queryByRole("dialog")).toBeNull()
     expect(api.callsTo("admin.agentMemory.create")[0]?.input).toEqual({
       kind: "rule",
       content: "Never discount.",

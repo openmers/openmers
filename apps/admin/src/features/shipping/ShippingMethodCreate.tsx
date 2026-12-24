@@ -8,6 +8,7 @@ import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
 import { useDefaultChannel } from "../channels/useDefaultChannel"
+import { usePageTitle } from "../shell/usePageTitle"
 import { ShippingMethodForm } from "./ShippingMethodForm"
 import {
   buildCreate,
@@ -22,6 +23,7 @@ type Submit = { input: CreateInput; channelIds?: string[] }
 
 /** New shipping method; the API links the caller's channel, then `setChannels` applies the selection. */
 export function ShippingMethodCreate() {
+  usePageTitle(m.new_shipping_method())
   const navigate = useNavigate()
   const { can } = usePermissions()
   const [entered, setValues] = useState<ShippingFormValues>(emptyShipping)

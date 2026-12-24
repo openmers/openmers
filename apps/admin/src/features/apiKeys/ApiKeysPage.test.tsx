@@ -68,7 +68,7 @@ describe("ApiKeysPage", () => {
     renderApp("/settings/api-keys?embedded=1")
 
     expect(await screen.findByRole("cell", { name: "Deploy bot" })).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Create API key" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "Create API key" })).not.toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Revoke" })).not.toBeInTheDocument()
   })
 
@@ -85,7 +85,7 @@ describe("ApiKeysPage", () => {
     const user = userEvent.setup()
     renderApp("/settings/api-keys?embedded=1")
 
-    await user.click(await screen.findByRole("button", { name: "Create API key" }))
+    await user.click(await screen.findByRole("link", { name: "Create API key" }))
     await user.type(await screen.findByLabelText("Name"), "Deploy bot")
     await user.click(await screen.findByRole("checkbox", { name: "Products: View" }))
     await user.click(screen.getByRole("button", { name: "Create key" }))
@@ -99,7 +99,7 @@ describe("ApiKeysPage", () => {
     expect(screen.getByText("This key is shown only once. Copy it now.")).toBeInTheDocument()
     expect(screen.getByDisplayValue(`${window.location.origin}/api/mcp`)).toBeInTheDocument()
 
-    await user.click(screen.getByRole("button", { name: "Done" }))
+    await user.click(screen.getByRole("link", { name: "Done" }))
     expect(screen.queryByDisplayValue("om_live_secret_value")).not.toBeInTheDocument()
   })
 
@@ -110,7 +110,7 @@ describe("ApiKeysPage", () => {
     const user = userEvent.setup()
     renderApp("/settings/api-keys?embedded=1")
 
-    await user.click(await screen.findByRole("button", { name: "Create API key" }))
+    await user.click(await screen.findByRole("link", { name: "Create API key" }))
     await user.type(await screen.findByLabelText("Name"), "Deploy bot")
     await user.click(screen.getByRole("button", { name: "Create key" }))
 
@@ -134,7 +134,7 @@ describe("ApiKeysPage", () => {
     const user = userEvent.setup()
     renderApp("/settings/api-keys?embedded=1")
 
-    await user.click(await screen.findByRole("button", { name: "Create API key" }))
+    await user.click(await screen.findByRole("link", { name: "Create API key" }))
     await user.type(await screen.findByLabelText("Name"), "Temp")
     await user.click(await screen.findByRole("checkbox", { name: "Products: View" }))
     await user.type(screen.getByLabelText("Expires"), "2000-01-01")

@@ -1,6 +1,7 @@
-import { Alert, Badge, Skeleton, StatusBadge } from "@openmers/ui"
+import { Alert, Badge, buttonVariants, Skeleton, StatusBadge } from "@openmers/ui"
 import { UserCog } from "@openmers/ui/icons"
 import { useQuery } from "@tanstack/react-query"
+import { Link } from "@tanstack/react-router"
 import { LinkRow, LinkRows } from "../../components/LinkRows"
 import { EmptyCard, SettingsPage } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
@@ -8,7 +9,6 @@ import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
 import { assignmentsLabel, statusColor, statusLabel } from "./adminsForm"
-import { InviteAdmin } from "./InviteAdmin"
 
 /** Every admin; a store has few, so the list is not paginated. */
 export function AdminsPage() {
@@ -20,7 +20,19 @@ export function AdminsPage() {
   })
 
   return (
-    <SettingsPage title={m.admins()} action={can("admins:write") ? <InviteAdmin /> : null}>
+    <SettingsPage
+      title={m.admins()}
+      action={
+        can("admins:write") ? (
+          <Link
+            to="/settings/admins/invite"
+            className={buttonVariants({ size: "small", variant: "secondary" })}
+          >
+            {m.invite_admin()}
+          </Link>
+        ) : null
+      }
+    >
       {query.error ? (
         <Alert variant="error">{toApiError(query.error).message}</Alert>
       ) : !query.data ? (

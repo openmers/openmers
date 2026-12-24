@@ -20,10 +20,10 @@ function Title({ level, title, hint, action }: Block & { level: "h1" | "h2" }) {
   )
 }
 
-/** A settings page: its name on top, then titled sections of cards. `inert` while a dialog is open. */
-export function SettingsPage({ children, inert, ...title }: Block & { inert?: boolean }) {
+/** A settings page: its name on top, then titled sections of cards. */
+export function SettingsPage({ children, ...title }: Block) {
   return (
-    <PageContainer className="gap-8" inert={inert}>
+    <PageContainer className="gap-8">
       <Title level="h1" {...title} />
       {children}
     </PageContainer>

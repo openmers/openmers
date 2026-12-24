@@ -10,7 +10,7 @@ import { languageName } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
 import { NotFound } from "../shell/NotFound"
-import { MarketDialog } from "./MarketDialog"
+import { MarketPage } from "./MarketPage"
 import type { MarketRow } from "./marketForm"
 
 const linkTo = (market: string) => ({
@@ -38,58 +38,56 @@ export function MarketsPage({ market: opened }: { market?: string }) {
   const current = query.data.find(({ id }) => id === opened)
   if (opened && !current && !(opened === "new" && canWrite)) return <NotFound />
 
+  if (opened) return <MarketPage key={opened} market={current} canWrite={canWrite} />
+
   return (
-    <>
-      {opened ? <MarketDialog key={opened} market={current} canWrite={canWrite} /> : null}
-      <SettingsPage
-        inert={opened !== undefined}
-        title={m.markets()}
-        hint={m.a_market_is_a_currency_and_a_language()}
-        action={
-          canWrite ? (
-            <Link
-              {...linkTo("new")}
-              className={buttonVariants({ size: "small", variant: "secondary" })}
-            >
-              {m.new_market()}
-            </Link>
-          ) : null
-        }
-      >
-        {query.data.length === 0 ? (
-          <EmptyCard>{m.no_markets_yet()}</EmptyCard>
-        ) : (
-          <LinkRows label={m.markets()}>
-            {query.data.map((market) => (
-              <LinkRow
-                key={market.id}
-                link={linkTo(market.id)}
-                icon={Globe}
-                title={market.name}
-                hint={[
-                  market.currency,
-                  languageName(market.lang),
-                  m.variants_priced_in({
-                    count: market.pricedVariantCount,
-                    currency: market.currency,
-                  }),
-                ].join(" · ")}
-                end={
-                  <>
-                    {market.position === 0 ? <Badge>{m.primary()}</Badge> : null}
-                    <Switch
-                      aria-label={m.toggle({ name: market.name })}
-                      checked={market.enabled}
-                      disabled={!canWrite || toggle.isPending}
-                      onCheckedChange={() => toggle.mutate(market)}
-                    />
-                  </>
-                }
-              />
-            ))}
-          </LinkRows>
-        )}
-      </SettingsPage>
-    </>
+    <SettingsPage
+      title={m.markets()}
+      hint={m.a_market_is_a_currency_and_a_language()}
+      action={
+        canWrite ? (
+          <Link
+            {...linkTo("new")}
+            className={buttonVariants({ size: "small", variant: "secondary" })}
+          >
+            {m.new_market()}
+          </Link>
+        ) : null
+      }
+    >
+      {query.data.length === 0 ? (
+        <EmptyCard>{m.no_markets_yet()}</EmptyCard>
+      ) : (
+        <LinkRows label={m.markets()}>
+          {query.data.map((market) => (
+            <LinkRow
+              key={market.id}
+              link={linkTo(market.id)}
+              icon={Globe}
+              title={market.name}
+              hint={[
+                market.currency,
+                languageName(market.lang),
+                m.variants_priced_in({
+                  count: market.pricedVariantCount,
+                  currency: market.currency,
+                }),
+              ].join(" · ")}
+              end={
+                <>
+                  {market.position === 0 ? <Badge>{m.primary()}</Badge> : null}
+                  <Switch
+                    aria-label={m.toggle({ name: market.name })}
+                    checked={market.enabled}
+                    disabled={!canWrite || toggle.isPending}
+                    onCheckedChange={() => toggle.mutate(market)}
+                  />
+                </>
+              }
+            />
+          ))}
+        </LinkRows>
+      )}
+    </SettingsPage>
   )
 }

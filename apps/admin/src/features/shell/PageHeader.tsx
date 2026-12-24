@@ -19,10 +19,10 @@ export function PageHeader({ embedded = false, menu }: Props) {
   const pathname = useLocation({ select: (location) => location.pathname })
   const router = useRouter()
   const navigate = useNavigate()
-  const title = useCurrentPageTitle()
+  const page = useCurrentPageTitle()
   if (embedded) return menu ? <div className="px-4 pt-3 md:hidden">{menu}</div> : null
 
-  const crumbs = buildBreadcrumbs(pathname, title ?? undefined)
+  const crumbs = buildBreadcrumbs(pathname, page?.title, page?.parent)
   const fallback = crumbs.find((crumb) => crumb.to)?.to ?? "/home"
   const goBack = () => {
     if (router.history.canGoBack()) router.history.back()

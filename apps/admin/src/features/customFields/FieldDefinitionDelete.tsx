@@ -17,7 +17,13 @@ import { toApiError } from "../../lib/apiError"
 import { m } from "../../paraglide/messages.js"
 import type { FieldDefinition } from "./fieldTypes"
 
-export function FieldDefinitionDelete({ field }: { field: FieldDefinition }) {
+export function FieldDefinitionDelete({
+  field,
+  onDeleted,
+}: {
+  field: FieldDefinition
+  onDeleted: () => void
+}) {
   const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)
   const remove = useMutation({
@@ -25,6 +31,7 @@ export function FieldDefinitionDelete({ field }: { field: FieldDefinition }) {
     onSuccess: () => {
       toast.success(m.custom_field_deleted())
       setOpen(false)
+      onDeleted()
       void queryClient.invalidateQueries({ queryKey: rpc.admin.fieldDefinitions.key() })
     },
     onError: (error) => toast.error(toApiError(error).message),
@@ -32,7 +39,7 @@ export function FieldDefinitionDelete({ field }: { field: FieldDefinition }) {
   return (
     <>
       <Button
-        size="small"
+        type="button"
         variant="danger"
         aria-label={m.delete_3({ name: field.name })}
         onClick={() => setOpen(true)}

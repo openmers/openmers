@@ -68,12 +68,11 @@ describe("PriceListsPage", () => {
     const user = userEvent.setup()
     renderApp("/settings/prices?embedded=1")
 
-    await user.click(await screen.findByRole("button", { name: "Create price list" }))
-    const dialog = await screen.findByRole("dialog", { hidden: true })
-    await user.type(within(dialog).getByLabelText("Name"), "Wholesale")
-    await user.type(within(dialog).getByLabelText("Currency"), "usd")
-    await user.click(within(dialog).getByRole("checkbox", { name: "Prices include tax" }))
-    await user.click(within(dialog).getByRole("button", { name: "Create price list" }))
+    await user.click(await screen.findByRole("link", { name: "Create price list" }))
+    await user.type(screen.getByLabelText("Name"), "Wholesale")
+    await user.type(screen.getByLabelText("Currency"), "usd")
+    await user.click(screen.getByRole("checkbox", { name: "Prices include tax" }))
+    await user.click(screen.getByRole("button", { name: "Create price list" }))
 
     await waitFor(() =>
       expect(api.callsTo("admin.priceLists.create")[0]?.input).toMatchObject({
@@ -90,7 +89,7 @@ describe("PriceListsPage", () => {
     renderApp("/settings/prices?embedded=1")
 
     expect(await screen.findByRole("link", { name: "Basic" })).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Create price list" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "Create price list" })).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole("link", { name: "Seasonal" }))
     expect(await screen.findByRole("heading", { name: "Seasonal" })).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument()

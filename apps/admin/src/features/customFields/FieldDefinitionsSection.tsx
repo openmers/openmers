@@ -1,34 +1,25 @@
-import {
-  Alert,
-  Badge,
-  Button,
-  IconButton,
-  Skeleton,
-  Table,
-  TableBody,
-  TableCell,
-  TableHeader,
-  TableHeaderCell,
-  TableRow,
-  Text,
-  toast,
-} from "@openmers/ui"
+import { Alert, buttonVariants, cn, IconButton, Skeleton, toast } from "@openmers/ui"
 import { ArrowDown, ArrowUp } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useState } from "react"
+import { Link, type LinkProps } from "@tanstack/react-router"
+import { LinkRow, LinkRows } from "../../components/LinkRows"
+import { EmptyCard } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
-import { FieldDefinitionDelete } from "./FieldDefinitionDelete"
-import { FieldDefinitionDialog } from "./FieldDefinitionDialog"
-import { type FieldDefinition, type FieldEntity, typeLabel } from "./fieldTypes"
+import { type FieldEntity, typeLabel } from "./fieldTypes"
 
-/** The fields of one kind of record: list, order, add, edit and delete. */
-export function FieldDefinitionsSection({ entity }: { entity: FieldEntity }) {
+/** The fields of one kind of record: a row opens the field, the arrows move it. */
+export function FieldDefinitionsSection({
+  entity,
+  linkTo,
+}: {
+  entity: FieldEntity
+  linkTo: (field: string) => LinkProps
+}) {
   const queryClient = useQueryClient()
   const canWrite = usePermissions().can("settings:write")
-  const [editing, setEditing] = useState<FieldDefinition | "new" | null>(null)
   const query = useQuery(rpc.admin.fieldDefinitions.list.queryOptions({ input: {} }))
   const fields = query.data?.items.filter((field) => field.entity === entity) ?? []
 
@@ -44,89 +35,65 @@ export function FieldDefinitionsSection({ entity }: { entity: FieldEntity }) {
     order.mutate(ids)
   }
 
+  if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
+  if (!query.data) return <Skeleton className="h-24" />
   return (
     <>
-      {query.error ? (
-        <Alert variant="error">{toApiError(query.error).message}</Alert>
-      ) : !query.data ? (
-        <Skeleton className="h-24" />
-      ) : fields.length === 0 ? (
-        <Text size="small" className="text-muted-foreground">
-          {m.no_custom_fields_here_yet()}
-        </Text>
+      {fields.length === 0 ? (
+        <EmptyCard>{m.no_custom_fields_here_yet()}</EmptyCard>
       ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHeaderCell>{m.name()}</TableHeaderCell>
-              <TableHeaderCell>{m.key()}</TableHeaderCell>
-              <TableHeaderCell>{m.type()}</TableHeaderCell>
-              <TableHeaderCell>{m.in_the_shop()}</TableHeaderCell>
-              <TableHeaderCell />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {fields.map((field, index) => (
-              <TableRow key={field.id}>
-                <TableCell>{field.name}</TableCell>
-                <TableCell className="font-mono text-muted-foreground">{field.key}</TableCell>
-                <TableCell>
-                  {typeLabel[field.type]}
-                  {field.list ? <Badge className="ms-2">{m.list()}</Badge> : null}
-                </TableCell>
-                <TableCell>{field.public ? m.shown() : m.hidden()}</TableCell>
-                <TableCell>
-                  {canWrite ? (
-                    <div className="flex justify-end gap-2">
-                      <IconButton
-                        size="small"
-                        aria-label={m.move_up({ name: field.name })}
-                        disabled={index === 0 || order.isPending}
-                        onClick={() => move(index, -1)}
-                      >
-                        <ArrowUp />
-                      </IconButton>
-                      <IconButton
-                        size="small"
-                        aria-label={m.move_down({ name: field.name })}
-                        disabled={index === fields.length - 1 || order.isPending}
-                        onClick={() => move(index, 1)}
-                      >
-                        <ArrowDown />
-                      </IconButton>
-                      <Button
-                        size="small"
-                        variant="secondary"
-                        aria-label={m.edit_2({ name: field.name })}
-                        onClick={() => setEditing(field)}
-                      >
-                        {m.edit()}
-                      </Button>
-                      <FieldDefinitionDelete field={field} />
-                    </div>
-                  ) : null}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <LinkRows label={m.fields()}>
+          {fields.map((field, index) => (
+            <LinkRow
+              key={field.id}
+              link={linkTo(field.id)}
+              title={field.name}
+              hint={[
+                field.key,
+                typeLabel[field.type],
+                ...(field.list ? [m.list()] : []),
+                `${m.in_the_shop()}: ${field.public ? m.shown() : m.hidden()}`,
+              ].join(" · ")}
+              end={
+                canWrite ? (
+                  <>
+                    <IconButton
+                      size="small"
+                      aria-label={m.move_up({ name: field.name })}
+                      disabled={index === 0 || order.isPending}
+                      onClick={() => move(index, -1)}
+                    >
+                      <ArrowUp />
+                    </IconButton>
+                    <IconButton
+                      size="small"
+                      aria-label={m.move_down({ name: field.name })}
+                      disabled={index === fields.length - 1 || order.isPending}
+                      onClick={() => move(index, 1)}
+                    >
+                      <ArrowDown />
+                    </IconButton>
+                  </>
+                ) : null
+              }
+            />
+          ))}
+        </LinkRows>
       )}
       {canWrite ? (
-        <Button
-          size="small"
-          variant="secondary"
-          className="self-start"
-          onClick={() => setEditing("new")}
+        <Link
+          {...linkTo("new")}
+          className={cn(
+            buttonVariants({
+              size: "small",
+              variant: "secondary",
+            }),
+            "self-start",
+          )}
         >
           {m.new_field()}
-        </Button>
+        </Link>
       ) : null}
-      <FieldDefinitionDialog
-        entity={entity}
-        field={editing === "new" ? undefined : (editing ?? undefined)}
-        open={editing !== null}
-        onClose={() => setEditing(null)}
-      />
     </>
   )
 }

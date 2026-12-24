@@ -48,17 +48,16 @@ describe("Custom fields settings", () => {
     expect(screen.queryByText("Material")).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole("link", { name: "Variants" }))
     expect(await screen.findByText("Size chart")).toBeInTheDocument()
-    expect(screen.getByText("Hidden")).toBeInTheDocument()
+    expect(screen.getByText(/In the shop: Hidden/)).toBeInTheDocument()
   })
 
   it("creates a field with allowed values", async () => {
     const api = open()
     const user = userEvent.setup()
-    await user.click(await screen.findByRole("button", { name: "New field" }))
-    const dialog = await screen.findByRole("dialog")
-    await user.type(within(dialog).getByLabelText("Name"), "Fabric")
-    await user.type(within(dialog).getByLabelText("Allowed values, one per line"), "Cotton\nLinen")
-    await user.click(within(dialog).getByRole("button", { name: "Save" }))
+    await user.click(await screen.findByRole("link", { name: "New field" }))
+    await user.type(await screen.findByLabelText("Name"), "Fabric")
+    await user.type(screen.getByLabelText("Allowed values, one per line"), "Cotton\nLinen")
+    await user.click(screen.getByRole("button", { name: "Save" }))
     await waitFor(() =>
       expect(api.callsTo("admin.fieldDefinitions.create")[0]?.input).toMatchObject({
         entity: "product",
@@ -68,7 +67,7 @@ describe("Custom fields settings", () => {
         rules: { choices: ["Cotton", "Linen"] },
       }),
     )
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
+    expect(await screen.findByRole("link", { name: "New field" })).toBeInTheDocument()
   })
 
   it("moves a field and asks before deleting", async () => {
@@ -81,7 +80,8 @@ describe("Custom fields settings", () => {
         ids: ["fld_2", "fld_1"],
       }),
     )
-    await user.click(screen.getByRole("button", { name: "Delete Material" }))
+    await user.click(screen.getByRole("link", { name: "Material" }))
+    await user.click(await screen.findByRole("button", { name: "Delete Material" }))
     expect(api.callsTo("admin.fieldDefinitions.delete")).toHaveLength(0)
     await user.click(
       within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Delete" }),
@@ -94,7 +94,9 @@ describe("Custom fields settings", () => {
   it("only shows them without the write permission", async () => {
     open(["settings:read"])
     expect(await screen.findByText("Material")).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "New field" })).not.toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Edit Material" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "New field" })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole("link", { name: "Material" }))
+    expect(await screen.findByLabelText("Name")).toBeDisabled()
+    expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument()
   })
 })

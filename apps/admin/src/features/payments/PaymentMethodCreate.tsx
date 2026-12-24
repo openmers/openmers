@@ -8,6 +8,7 @@ import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
 import { useDefaultChannel } from "../channels/useDefaultChannel"
+import { usePageTitle } from "../shell/usePageTitle"
 import { PaymentMethodForm } from "./PaymentMethodForm"
 import { type HandlerDef, usePaymentHandlers } from "./paymentHandlers"
 import {
@@ -21,6 +22,7 @@ import {
 type Submit = { input: CreateInput; channelIds?: string[] }
 
 export function PaymentMethodCreate() {
+  usePageTitle(m.new_payment_method())
   const handlers = usePaymentHandlers()
   if (handlers.error) return <Alert variant="error">{toApiError(handlers.error).message}</Alert>
   if (!handlers.data) return <Skeleton className="h-48 w-full" />

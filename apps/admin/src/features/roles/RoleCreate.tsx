@@ -17,6 +17,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
+import { usePageTitle } from "../shell/usePageTitle"
 import { RoleForm } from "./RoleForm"
 import { fromPreset, rolePresets } from "./rolePresets"
 import {
@@ -29,6 +30,7 @@ import {
 
 /** New role; `create` carries the initial permission set in the same call. */
 export function RoleCreate() {
+  usePageTitle(m.new_role())
   const navigate = useNavigate()
   const { can } = usePermissions()
   const [values, setValues] = useState<RoleFormValues>(emptyRole)

@@ -1,32 +1,34 @@
-import { Button } from "@openmers/ui"
-import { useNavigate } from "@tanstack/react-router"
+import { Button, buttonVariants } from "@openmers/ui"
+import { Link, useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { m } from "../../paraglide/messages.js"
 import { DeletePriceListDialog } from "./DeletePriceListDialog"
 import { DuplicatePriceListButton } from "./DuplicatePriceListButton"
-import { EditPriceListDialog } from "./EditPriceListDialog"
 import type { PriceList } from "./priceForm"
 
 /** Changing the settings of a list; the base list is neither copied nor deleted. */
 export function PriceListActions({ list }: { list: PriceList }) {
   const navigate = useNavigate()
-  const [open, setOpen] = useState<"edit" | "delete" | null>(null)
-  const close = () => setOpen(null)
+  const [deleting, setDeleting] = useState(false)
+  const close = () => setDeleting(false)
   return (
     <>
-      <Button type="button" size="small" variant="secondary" onClick={() => setOpen("edit")}>
+      <Link
+        to="/settings/prices/$priceListId/edit"
+        params={{ priceListId: list.publicId }}
+        className={buttonVariants({ size: "small", variant: "secondary" })}
+      >
         {m.edit()}
-      </Button>
+      </Link>
       {list.type === "base" ? null : (
         <>
           <DuplicatePriceListButton publicId={list.publicId} />
-          <Button type="button" size="small" variant="danger" onClick={() => setOpen("delete")}>
+          <Button type="button" size="small" variant="danger" onClick={() => setDeleting(true)}>
             {m.delete()}
           </Button>
         </>
       )}
-      {open === "edit" ? <EditPriceListDialog list={list} onClose={close} /> : null}
-      {open === "delete" ? (
+      {deleting ? (
         <DeletePriceListDialog
           list={list}
           onClose={close}

@@ -56,16 +56,15 @@ describe("PriceListDialogs", () => {
     renderApp("/settings/prices?embedded=1")
 
     await user.click(await screen.findByRole("link", { name: "Basic" }))
-    await user.click(await screen.findByRole("button", { name: "Edit" }))
-    const dialog = await screen.findByRole("dialog", { hidden: true })
-    const name = within(dialog).getByLabelText("Name")
+    await user.click(await screen.findByRole("link", { name: "Edit" }))
+    const name = screen.getByLabelText("Name")
     await user.clear(name)
     await user.type(name, "Basic Plus")
-    const priority = within(dialog).getByLabelText("Priority")
+    const priority = screen.getByLabelText("Priority")
     await user.clear(priority)
     await user.type(priority, "7")
-    await user.click(within(dialog).getByRole("checkbox", { name: "Prices include tax" }))
-    await user.click(within(dialog).getByRole("button", { name: "Save" }))
+    await user.click(screen.getByRole("checkbox", { name: "Prices include tax" }))
+    await user.click(screen.getByRole("button", { name: "Save" }))
 
     await waitFor(() =>
       expect(api.callsTo("admin.priceLists.update")[0]?.input).toEqual({
@@ -92,7 +91,7 @@ describe("PriceListDialogs", () => {
     renderApp("/settings/prices?embedded=1")
 
     await user.click(await screen.findByRole("link", { name: "Basic" }))
-    expect(await screen.findByRole("button", { name: "Edit" })).toBeInTheDocument()
+    expect(await screen.findByRole("link", { name: "Edit" })).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument()
 
     await user.click(screen.getByRole("link", { name: "Price lists" }))
@@ -113,19 +112,18 @@ describe("PriceListDialogs", () => {
     const user = userEvent.setup()
     renderApp("/settings/prices?embedded=1")
 
-    await user.click(await screen.findByRole("button", { name: "Create price list" }))
-    const dialog = await screen.findByRole("dialog", { hidden: true })
-    await user.click(within(dialog).getByRole("button", { name: "Create price list" }))
+    await user.click(await screen.findByRole("link", { name: "Create price list" }))
+    await user.click(screen.getByRole("button", { name: "Create price list" }))
 
-    const name = within(dialog).getByLabelText("Name")
+    const name = screen.getByLabelText("Name")
     expect(name).toHaveAttribute("aria-invalid", "true")
     expect(name).toHaveAttribute("aria-describedby", "name-error")
-    expect(within(dialog).getByText("Name is required.")).toHaveAttribute("role", "alert")
+    expect(screen.getByText("Name is required.")).toHaveAttribute("role", "alert")
 
-    const currency = within(dialog).getByLabelText("Currency")
+    const currency = screen.getByLabelText("Currency")
     expect(currency).toHaveAttribute("aria-invalid", "true")
     expect(currency).toHaveAttribute("aria-describedby", "currency-error")
-    expect(within(dialog).getByText("Use a three-letter currency code, e.g. USD.")).toHaveAttribute(
+    expect(screen.getByText("Use a three-letter currency code, e.g. USD.")).toHaveAttribute(
       "role",
       "alert",
     )
@@ -158,12 +156,11 @@ describe("PriceListDialogs", () => {
 
     expect(await screen.findByText(/Old friends/)).toBeInTheDocument()
     await user.click(await screen.findByRole("link", { name: "VIP" }))
-    await user.click(await screen.findByRole("button", { name: "Edit" }))
-    const dialog = await screen.findByRole("dialog", { hidden: true })
-    await user.click(await within(dialog).findByRole("checkbox", { name: "Wholesale" }))
-    await user.click(within(dialog).getByRole("checkbox", { name: "Old friends" }))
-    expect(within(dialog).queryByRole("checkbox", { name: "Newsletter" })).toBeNull()
-    await user.click(within(dialog).getByRole("button", { name: "Save" }))
+    await user.click(await screen.findByRole("link", { name: "Edit" }))
+    await user.click(await screen.findByRole("checkbox", { name: "Wholesale" }))
+    await user.click(screen.getByRole("checkbox", { name: "Old friends" }))
+    expect(screen.queryByRole("checkbox", { name: "Newsletter" })).toBeNull()
+    await user.click(screen.getByRole("button", { name: "Save" }))
     await waitFor(() =>
       expect(api.callsTo("admin.priceLists.update")[0]?.input).toMatchObject({
         patch: { customerGroupIds: ["grp_new"] },

@@ -13,14 +13,15 @@ import {
   toast,
 } from "@openmers/ui"
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query"
-import { Link } from "@tanstack/react-router"
-import { type FormEvent, useEffect, useMemo, useState } from "react"
+import { Link, useNavigate } from "@tanstack/react-router"
+import { type FormEvent, useMemo, useState } from "react"
 import { LanguageLabel } from "../../components/LanguageLabel"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { mergeLangs, useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 import { serverLabel } from "../../lib/serverText"
+import { useUnsavedGuard } from "../../lib/useUnsavedGuard"
 import { m } from "../../paraglide/messages.js"
 import type { PageDetail } from "../pages/pagesForm"
 import { ExistingPageField } from "./ExistingPageField"
@@ -34,14 +35,12 @@ type Props = {
   automated: boolean
   page: PageDetail | null
   templates: Template[]
-  onChanged: (changed: boolean) => void
-  onCancel: () => void
-  onDone: () => void
 }
 
 export function PolicyForm(props: Props) {
-  const { kind, page, templates, onChanged, onCancel, onDone } = props
-  const { role, label, hint } = kind
+  const { kind, page, templates } = props
+  const { role, label } = kind
+  const navigate = useNavigate()
   const canWrite = usePermissions().can("pages:write")
   const langs = mergeLangs(page?.translations ?? [], useShopLanguages())
   const [lang, setLang] = useState(langs[0] ?? "en")
@@ -66,7 +65,8 @@ export function PolicyForm(props: Props) {
   }
   const draft = written(lang)
   const changed = automated !== props.automated || (!automated && Object.keys(drafts).length > 0)
-  useEffect(() => onChanged(changed), [onChanged, changed])
+  useUnsavedGuard(changed, m.what_you_changed_in_this_policy_has_not())
+  const onDone = () => void navigate({ to: "/settings/policies", ignoreBlocker: true })
 
   const save = useMutation({
     mutationFn: async () => {
@@ -126,12 +126,9 @@ export function PolicyForm(props: Props) {
     if (ok) remove.mutate()
   }
 
-  if (!variables) return <Skeleton className="m-5 flex-1" />
+  if (!variables) return <Skeleton className="h-96" />
   return (
-    <form onSubmit={submit} noValidate className="flex flex-1 flex-col gap-4 p-5">
-      <Text size="small" className="text-muted-foreground">
-        {hint}
-      </Text>
+    <form onSubmit={submit} noValidate className="flex flex-col gap-4">
       {save.error ? <Alert variant="error">{toApiError(save.error).message}</Alert> : null}
       {role === "legal-notice" ? null : (
         <div className="flex items-center justify-between gap-4 rounded-lg border p-4">
@@ -190,7 +187,7 @@ export function PolicyForm(props: Props) {
         </div>
       ) : null}
       {canWrite && !page && !automated ? <ExistingPageField role={role} /> : null}
-      <div className="mt-auto flex justify-end gap-2">
+      <div className="flex justify-end gap-2">
         {canWrite && page ? (
           <Button
             type="button"
@@ -202,7 +199,11 @@ export function PolicyForm(props: Props) {
             {m.remove_2()}
           </Button>
         ) : null}
-        <Button type="button" variant="secondary" onClick={onCancel}>
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => void navigate({ to: "/settings/policies" })}
+        >
           {m.cancel()}
         </Button>
         {canWrite ? (

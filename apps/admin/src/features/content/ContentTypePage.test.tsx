@@ -81,4 +81,13 @@ describe("Content types", () => {
       }),
     )
   })
+
+  it("opens a field on a page of its own and leads back to the type", async () => {
+    open("/content/cty_1")
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole("link", { name: "Small" }))
+    expect(await screen.findByLabelText("Name")).toHaveValue("Small")
+    await user.click(screen.getByRole("button", { name: "Cancel" }))
+    expect(await screen.findByRole("heading", { name: "Entries" })).toBeInTheDocument()
+  })
 })

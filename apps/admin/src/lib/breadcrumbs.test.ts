@@ -34,6 +34,20 @@ describe("buildBreadcrumbs", () => {
     ])
   })
 
+  it("names the record a page was opened from", () => {
+    const parent = { label: "Color", to: "/settings/facets/color" }
+    expect(buildBreadcrumbs("/settings/facets/color/values/red", "Red", parent).slice(1)).toEqual([
+      { label: "Facets", to: "/settings/facets" },
+      parent,
+      { label: "Red" },
+    ])
+    const type = { label: "Size chart", to: "/content/cty_1" }
+    expect(buildBreadcrumbs("/content/cty_1/fld_1", "Small", type).slice(-2)).toEqual([
+      type,
+      { label: "Small" },
+    ])
+  })
+
   it("falls back to the unknown route param when no title is set", () => {
     expect(buildBreadcrumbs("/orders/ord_missing")).toEqual([
       { label: "Orders", to: "/orders" },

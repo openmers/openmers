@@ -80,7 +80,7 @@ describe("MenusPage", () => {
     expect(
       await screen.findByText("Navigation menus for the active channel appear here."),
     ).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "New menu" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "New menu" })).not.toBeInTheDocument()
     expect(screen.queryByRole("button", { name: /Delete/ })).not.toBeInTheDocument()
   })
 
@@ -111,7 +111,7 @@ describe("MenusPage", () => {
     const user = userEvent.setup()
     renderApp("/settings/menus?embedded=1")
 
-    await user.click(await screen.findByRole("button", { name: "New menu" }))
+    await user.click(await screen.findByRole("link", { name: "New menu" }))
     const handle = await screen.findByLabelText("Handle")
     const title = screen.getByLabelText("Title")
     expect(handle).toHaveAttribute("maxLength", "40")

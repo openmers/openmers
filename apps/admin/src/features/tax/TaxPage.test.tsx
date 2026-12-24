@@ -73,9 +73,9 @@ describe("Tax settings", () => {
     const user = userEvent.setup()
     renderApp("/settings/tax?embedded=1")
 
-    expect(
-      await screen.findByRole("button", { name: /^Edit TR Standard rate,/ }),
-    ).toHaveTextContent("20%")
+    expect(await screen.findByRole("link", { name: /^Edit TR Standard rate,/ })).toHaveTextContent(
+      "20%",
+    )
     expect(screen.getByText(/Preset rates reviewed 2026-12/)).toBeInTheDocument()
 
     expect(screen.getByRole("button", { name: "Apply" })).toBeDisabled()
@@ -102,9 +102,7 @@ describe("Tax settings", () => {
     renderApp("/settings/tax?embedded=1")
 
     expect(await screen.findByText("Requires access to all channels.")).toBeInTheDocument()
-    expect(
-      screen.queryByRole("button", { name: /^Edit TR Standard rate,/ }),
-    ).not.toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: /^Edit TR Standard rate,/ })).not.toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Apply" })).not.toBeInTheDocument()
   })
 
@@ -134,7 +132,7 @@ describe("Tax settings", () => {
     const user = userEvent.setup()
     renderApp("/settings/tax?embedded=1")
 
-    await user.click(await screen.findByRole("button", { name: /^Edit FR Standard rate,/ }))
+    await user.click(await screen.findByRole("link", { name: /^Edit FR Standard rate,/ }))
     const input = await screen.findByLabelText("Rate (%)")
     expect(input).toHaveAttribute("maxLength", "6")
     await user.clear(input)
@@ -148,7 +146,7 @@ describe("Tax settings", () => {
       }),
     )
 
-    await user.click(await screen.findByRole("button", { name: /^Edit FR Standard rate,/ }))
+    await user.click(await screen.findByRole("link", { name: /^Edit FR Standard rate,/ }))
     await user.click(await screen.findByRole("button", { name: "Clear rate" }))
     await waitFor(() =>
       expect(api.callsTo("admin.tax.rates.set")[1]?.input).toEqual({
@@ -169,9 +167,7 @@ describe("Tax settings", () => {
     renderApp("/settings/tax?embedded=1")
 
     expect(await screen.findByText(/reviewed 2026-12/)).toBeInTheDocument()
-    expect(
-      screen.queryByRole("button", { name: /^Edit FR Standard rate,/ }),
-    ).not.toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: /^Edit FR Standard rate,/ })).not.toBeInTheDocument()
     expect(screen.getAllByRole("cell", { name: "20%" }).length).toBeGreaterThan(0)
   })
   it("hides the external service on a server that has none", async () => {

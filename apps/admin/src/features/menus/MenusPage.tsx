@@ -1,7 +1,7 @@
-import { Alert, Button, Skeleton } from "@openmers/ui"
+import { Alert, buttonVariants, Skeleton } from "@openmers/ui"
 import { Menu } from "@openmers/ui/icons"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import { useState } from "react"
+import { Link } from "@tanstack/react-router"
 import { CursorPager } from "../../components/CursorPager"
 import { LinkRow, LinkRows } from "../../components/LinkRows"
 import { EmptyCard, SettingsPage } from "../../components/SettingsPage"
@@ -10,7 +10,6 @@ import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { useCursorPages } from "../../lib/useCursorPages"
 import { m } from "../../paraglide/messages.js"
-import { CreateMenuDialog } from "./CreateMenuDialog"
 import { MenuItemsCount } from "./MenuItemsCount"
 
 export const MENUS_PAGE_SIZE = 50
@@ -19,7 +18,6 @@ export const MENUS_PAGE_SIZE = 50
 export function MenusPage() {
   const pages = useCursorPages(MENUS_PAGE_SIZE)
   const canWrite = usePermissions().can("pages:write")
-  const [creating, setCreating] = useState(false)
   const query = useQuery({
     ...rpc.admin.menus.list.queryOptions({
       input: { cursor: pages.cursor, limit: MENUS_PAGE_SIZE },
@@ -32,9 +30,12 @@ export function MenusPage() {
       title={m.menus()}
       action={
         canWrite ? (
-          <Button size="small" variant="secondary" onClick={() => setCreating(true)}>
+          <Link
+            to="/settings/menus/new"
+            className={buttonVariants({ size: "small", variant: "secondary" })}
+          >
             {m.new_menu()}
-          </Button>
+          </Link>
         ) : null
       }
     >
@@ -59,7 +60,6 @@ export function MenusPage() {
         </LinkRows>
       )}
       <CursorPager pages={pages} nextCursor={query.data?.nextCursor} />
-      {canWrite ? <CreateMenuDialog open={creating} onOpenChange={setCreating} /> : null}
     </SettingsPage>
   )
 }

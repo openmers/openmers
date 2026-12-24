@@ -1,5 +1,6 @@
 import {
   Alert,
+  buttonVariants,
   Code,
   Container,
   createDataTableColumnHelper,
@@ -10,6 +11,7 @@ import {
   useDataTable,
 } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
+import { Link } from "@tanstack/react-router"
 import { useState } from "react"
 import { SettingsPage } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
@@ -24,7 +26,6 @@ import {
   keyStatusColor,
   keyStatusLabel,
 } from "./apiKeysForm"
-import { CreateApiKey } from "./CreateApiKey"
 import { RevokeApiKey } from "./RevokeApiKey"
 
 const column = createDataTableColumnHelper<ApiKeyListItem>()
@@ -112,7 +113,19 @@ export function ApiKeysPage() {
   })
 
   return (
-    <SettingsPage title={m.api_keys()} action={can("apiKeys:write") ? <CreateApiKey /> : null}>
+    <SettingsPage
+      title={m.api_keys()}
+      action={
+        can("apiKeys:write") ? (
+          <Link
+            to="/settings/api-keys/new"
+            className={buttonVariants({ size: "small", variant: "secondary" })}
+          >
+            {m.create_api_key()}
+          </Link>
+        ) : null
+      }
+    >
       <Container>
         <DataTable instance={instance}>
           {query.error ? (

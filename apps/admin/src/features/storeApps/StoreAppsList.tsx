@@ -17,7 +17,6 @@ import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
 import { permissionsLabel, serverErrorMessage } from "../apps/appsForm"
 import { AppHealth } from "./AppHealth"
-import { VersionHistory } from "./VersionHistory"
 
 type StoreApp = Awaited<ReturnType<typeof rpc.admin.storeApps.list>>["items"][number]
 
@@ -83,7 +82,15 @@ function AppRow({ app }: { app: StoreApp }) {
         </Link>
       ) : null}
       {live ? <PauseApp app={app} /> : null}
-      {live ? <VersionHistory app={app} /> : null}
+      {live ? (
+        <Link
+          to="/settings/apps/$appKey/versions"
+          params={{ appKey: app.key }}
+          className={buttonVariants({ size: "small", variant: "transparent" })}
+        >
+          {m.versions()}
+        </Link>
+      ) : null}
     </li>
   )
 }

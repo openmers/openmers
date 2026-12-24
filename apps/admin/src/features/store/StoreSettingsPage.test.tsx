@@ -72,7 +72,6 @@ describe("Store details", () => {
     expect(calls.callsTo("admin.store.settings.update")[0]?.input).toEqual({
       contactEmail: "help@shop.test",
     })
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
     expect(router.state.location.pathname).toBe("/settings/store")
   })
 
@@ -147,7 +146,6 @@ describe("Store details", () => {
     renderApp("/settings/store/access")
     await user.click(await screen.findByRole("switch", { name: "Closed to visitors" }))
     await user.click(screen.getByRole("button", { name: "Save" }))
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
     expect(calls.callsTo("admin.store.lock.update")[0]?.input).toEqual({
       closed: true,
       message: "",

@@ -43,7 +43,7 @@ const pixel = {
   enabled: true,
 }
 
-it("turns a pixel off from its row and removes it in its dialog", async () => {
+it("turns a pixel off from its row and removes it on its page", async () => {
   let events: Record<string, unknown> = { askConsent: true, pixels: [pixel] }
   const api = mockApi({
     "admin.me": me(["settings:read", "settings:write"]),

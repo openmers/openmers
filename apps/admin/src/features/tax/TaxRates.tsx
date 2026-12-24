@@ -1,6 +1,5 @@
 import {
   Alert,
-  Button,
   Container,
   Skeleton,
   Table,
@@ -11,17 +10,15 @@ import {
   TableRow,
 } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
-import { useState } from "react"
+import { Link } from "@tanstack/react-router"
 import { EmptyCard } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { m } from "../../paraglide/messages.js"
 import { percent } from "./percent"
-import { TaxRateDialog, type TaxRateTarget } from "./TaxRateDialog"
 
-/** The rate of every tax category in every zone; a rate opens its own small form. */
+/** The rate of every tax category in every zone; a rate opens its own page. */
 export function TaxRates({ canWrite }: { canWrite: boolean }) {
-  const [editing, setEditing] = useState<TaxRateTarget | null>(null)
   const categories = useQuery(rpc.admin.tax.categories.list.queryOptions({ input: {} }))
   if (categories.error) {
     return <Alert variant="error">{toApiError(categories.error).message}</Alert>
@@ -38,68 +35,49 @@ export function TaxRates({ canWrite }: { canWrite: boolean }) {
   }
 
   return (
-    <>
-      <Container className="overflow-x-auto">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHeaderCell>{m.zone()}</TableHeaderCell>
-              {rows.map((category) => (
-                <TableHeaderCell key={category.code}>{category.name}</TableHeaderCell>
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {zones.map((zone) => (
-              <TableRow key={zone.id}>
-                <TableCell>{zone.name}</TableCell>
-                {rows.map((category) => {
-                  const rateBp = rateOf(zone.id, category.code)
-                  return (
-                    <TableCell key={category.code}>
-                      {canWrite ? (
-                        <Button
-                          type="button"
-                          variant="transparent"
-                          size="small"
-                          className="px-0"
-                          aria-label={m.edit_rate({
-                            name: zone.name,
-                            name2: category.name,
-                            rateBp: rateBp === undefined ? m.not_set_2() : percent(rateBp),
-                          })}
-                          onClick={() =>
-                            setEditing({
-                              zoneId: zone.id,
-                              zoneName: zone.name,
-                              categoryCode: category.code,
-                              categoryName: category.name,
-                              rateBp,
-                            })
-                          }
-                        >
-                          {rateBp === undefined ? "—" : percent(rateBp)}
-                        </Button>
-                      ) : rateBp === undefined ? (
-                        "—"
-                      ) : (
-                        percent(rateBp)
-                      )}
-                    </TableCell>
-                  )
-                })}
-              </TableRow>
+    <Container className="overflow-x-auto">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHeaderCell>{m.zone()}</TableHeaderCell>
+            {rows.map((category) => (
+              <TableHeaderCell key={category.code}>{category.name}</TableHeaderCell>
             ))}
-          </TableBody>
-        </Table>
-      </Container>
-      {editing ? (
-        <TaxRateDialog
-          key={`${editing.zoneId}:${editing.categoryCode}`}
-          target={editing}
-          onClose={() => setEditing(null)}
-        />
-      ) : null}
-    </>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {zones.map((zone) => (
+            <TableRow key={zone.id}>
+              <TableCell>{zone.name}</TableCell>
+              {rows.map((category) => {
+                const rateBp = rateOf(zone.id, category.code)
+                return (
+                  <TableCell key={category.code}>
+                    {canWrite ? (
+                      <Link
+                        to="/settings/tax/$zoneId/$categoryCode"
+                        params={{ zoneId: zone.id, categoryCode: category.code }}
+                        className="text-link hover:underline"
+                        aria-label={m.edit_rate({
+                          name: zone.name,
+                          name2: category.name,
+                          rateBp: rateBp === undefined ? m.not_set_2() : percent(rateBp),
+                        })}
+                      >
+                        {rateBp === undefined ? "—" : percent(rateBp)}
+                      </Link>
+                    ) : rateBp === undefined ? (
+                      "—"
+                    ) : (
+                      percent(rateBp)
+                    )}
+                  </TableCell>
+                )
+              })}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </Container>
   )
 }

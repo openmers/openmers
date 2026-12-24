@@ -68,7 +68,7 @@ describe("AdminsPage", () => {
     renderApp("/settings/admins?embedded=1")
 
     expect(await screen.findByRole("link", { name: "Ada" })).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Invite admin" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "Invite admin" })).not.toBeInTheDocument()
   })
 
   it("invites an admin with an optional initial assignment", async () => {
@@ -79,7 +79,7 @@ describe("AdminsPage", () => {
     const user = userEvent.setup()
     renderApp("/settings/admins?embedded=1")
 
-    await user.click(await screen.findByRole("button", { name: "Invite admin" }))
+    await user.click(await screen.findByRole("link", { name: "Invite admin" }))
     await user.type(await screen.findByLabelText("Email"), "new@example.com")
     await user.type(screen.getByLabelText("Name"), "New Admin")
     await user.click(screen.getByRole("button", { name: "Add assignment" }))
@@ -100,7 +100,7 @@ describe("AdminsPage", () => {
     const user = userEvent.setup()
     renderApp("/settings/admins?embedded=1")
 
-    await user.click(await screen.findByRole("button", { name: "Invite admin" }))
+    await user.click(await screen.findByRole("link", { name: "Invite admin" }))
     await user.click(screen.getByRole("button", { name: "Send invite" }))
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Email is required.")
@@ -119,7 +119,7 @@ describe("AdminsPage", () => {
     const user = userEvent.setup()
     renderApp("/settings/admins?embedded=1")
 
-    await user.click(await screen.findByRole("button", { name: "Invite admin" }))
+    await user.click(await screen.findByRole("link", { name: "Invite admin" }))
     expect(await screen.findByText("Something went wrong on the server.")).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Send invite" })).toBeDisabled()
   })
@@ -129,7 +129,7 @@ describe("AdminsPage", () => {
     const user = userEvent.setup()
     renderApp("/settings/admins?embedded=1")
 
-    await user.click(await screen.findByRole("button", { name: "Invite admin" }))
+    await user.click(await screen.findByRole("link", { name: "Invite admin" }))
     const add = await screen.findByRole("button", { name: "Add assignment" })
     for (let index = 0; index < 50; index++) fireEvent.click(add)
 
@@ -141,7 +141,7 @@ describe("AdminsPage", () => {
     const user = userEvent.setup()
     renderApp("/settings/admins?embedded=1")
 
-    await user.click(await screen.findByRole("button", { name: "Invite admin" }))
+    await user.click(await screen.findByRole("link", { name: "Invite admin" }))
     await user.type(await screen.findByLabelText("Email"), "new@example.com")
     await user.click(screen.getByRole("button", { name: "Add assignment" }))
     await user.click(screen.getByRole("button", { name: "Send invite" }))

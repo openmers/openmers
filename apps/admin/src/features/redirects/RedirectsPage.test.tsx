@@ -82,18 +82,17 @@ describe("RedirectsPage", () => {
     const user = userEvent.setup()
     renderApp("/settings/redirects?embedded=1")
 
-    await user.click(await screen.findByRole("button", { name: "Edit" }))
-    const dialog = await screen.findByRole("dialog", { hidden: true })
-    const target = within(dialog).getByLabelText("Target")
+    await user.click(await screen.findByRole("link", { name: "Edit" }))
+    const target = screen.getByLabelText("Target")
     expect(target).toHaveAttribute("maxLength", "500")
     expect(target).not.toHaveAttribute("aria-invalid")
     await user.clear(target)
-    await user.click(within(dialog).getByRole("button", { name: "Save" }))
+    await user.click(screen.getByRole("button", { name: "Save" }))
     expect(target).toHaveAttribute("aria-invalid", "true")
     expect(target).toHaveAttribute("aria-describedby", "redirect-edit-error")
     expect(document.getElementById("redirect-edit-error")).toHaveAttribute("role", "alert")
     await user.type(target, "/new-target")
-    await user.click(within(dialog).getByRole("button", { name: "Save" }))
+    await user.click(screen.getByRole("button", { name: "Save" }))
 
     await waitFor(() =>
       expect(api.callsTo("admin.redirects.update")[0]?.input).toEqual({

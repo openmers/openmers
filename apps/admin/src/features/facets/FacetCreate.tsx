@@ -8,11 +8,13 @@ import { toApiError } from "../../lib/apiError"
 import { useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
+import { usePageTitle } from "../shell/usePageTitle"
 import { FacetForm } from "./FacetForm"
 import { buildFacetCreate, emptyFacet, type FacetErrors, type FacetFormValues } from "./facetsForm"
 
 /** New facet; names are collected for every language the channels use. */
 export function FacetCreate() {
+  usePageTitle(m.new_facet())
   const navigate = useNavigate()
   const { can } = usePermissions()
   const languages = useShopLanguages()

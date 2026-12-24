@@ -23,9 +23,11 @@ import type { FacetValueDetail } from "./facetsForm"
 export function FacetValueDelete({
   facetCode,
   value,
+  onDeleted,
 }: {
   facetCode: string
   value: FacetValueDetail
+  onDeleted: () => void
 }) {
   const [open, setOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -34,10 +36,10 @@ export function FacetValueDelete({
     mutationFn: () => rpc.admin.facets.values.delete({ facetCode, code: value.code }),
     onSuccess: () => {
       toast.success(m.facet_value_deleted())
+      onDeleted()
       void queryClient.invalidateQueries({
         queryKey: rpc.admin.facets.get.key({ input: { code: facetCode } }),
       })
-      setOpen(false)
     },
     onError: (failure) => {
       // A 409 carries the server's reason (products, variants or rule collections); the fixed text is the fallback.
@@ -54,7 +56,6 @@ export function FacetValueDelete({
     <>
       <Button
         type="button"
-        size="small"
         variant="danger"
         onClick={() => {
           setError(null)

@@ -42,8 +42,8 @@ export function navEntryOf(pathname: string): Entry | undefined {
   return best
 }
 
-/** Breadcrumb trail for the current path, using the nav tree and an optional page title for detail records. */
-export function buildBreadcrumbs(pathname: string, title?: string): Crumb[] {
+/** Breadcrumb trail for the current path, using the nav tree and an optional page title for detail records, with the record page above it. */
+export function buildBreadcrumbs(pathname: string, title?: string, parentPage?: Crumb): Crumb[] {
   const clean = (pathname.split(/[?#]/)[0] || "/").replace(/\/+$/, "") || "/"
   const best = navEntryOf(clean)
 
@@ -55,10 +55,11 @@ export function buildBreadcrumbs(pathname: string, title?: string): Crumb[] {
     if (!record) return [root, { label: best.item.label }]
     const above = clean.slice(0, clean.lastIndexOf("/"))
     const between = ROUTE_LABELS[above]
+    const middle = parentPage ?? (between ? { label: between, to: above } : undefined)
     return [
       root,
       { label: best.item.label, to: best.item.to },
-      ...(between ? [{ label: between, to: above }] : []),
+      ...(middle ? [middle] : []),
       { label: record },
     ]
   }
@@ -74,15 +75,17 @@ export function buildBreadcrumbs(pathname: string, title?: string): Crumb[] {
   const recordLabel =
     title?.trim() || ROUTE_LABELS[clean] || (rest === "new" ? m.new() : decodeSegment(rest))
 
+  const middle = parentPage ? [parentPage] : []
   if (parent) {
     if (!isDetail) return [{ label: parent.label, to: parent.to }, { label: item.label }]
     return [
       { label: parent.label, to: parent.to },
       { label: item.label, to: item.to },
+      ...middle,
       { label: recordLabel },
     ]
   }
 
   if (!isDetail) return [{ label: item.label }]
-  return [{ label: item.label, to: item.to }, { label: recordLabel }]
+  return [{ label: item.label, to: item.to }, ...middle, { label: recordLabel }]
 }

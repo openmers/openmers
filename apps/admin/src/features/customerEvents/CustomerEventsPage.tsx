@@ -10,7 +10,7 @@ import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
 import { NotFound } from "../shell/NotFound"
-import { PixelDialog } from "./PixelDialog"
+import { PixelPage } from "./PixelPage"
 import { isPixelKind, PIXEL_KINDS } from "./pixelKinds"
 import { useSaveEvents } from "./useSaveEvents"
 
@@ -36,43 +36,41 @@ export function CustomerEventsPage({ pixel }: { pixel?: string }) {
   const kind = pixel && canAdd && isPixelKind(pixel) ? pixel : undefined
   if (pixel && !saved && !kind) return <NotFound />
 
+  if (pixel) {
+    return <PixelPage key={pixel} events={events} saved={saved} kind={kind} canWrite={canWrite} />
+  }
+
   return (
-    <>
-      {saved || kind ? (
-        <PixelDialog key={pixel} events={events} saved={saved} kind={kind} canWrite={canWrite} />
-      ) : null}
-      <SettingsPage
-        inert={pixel !== undefined}
-        title={m.customer_events()}
-        hint={m.tell_your_measuring_and_advertising_services_what_visitors({ events: EVENTS })}
+    <SettingsPage
+      title={m.customer_events()}
+      hint={m.tell_your_measuring_and_advertising_services_what_visitors({ events: EVENTS })}
+    >
+      <SettingsSection title={m.visitor_consent()}>
+        <Consent events={events} canWrite={canWrite} />
+      </SettingsSection>
+      <SettingsSection
+        title={m.pixels()}
+        action={
+          canAdd
+            ? (Object.keys(PIXEL_KINDS) as Pixel["kind"][]).map((item) => (
+                <Link
+                  key={item}
+                  {...linkTo(item)}
+                  className={buttonVariants({ size: "small", variant: "secondary" })}
+                >
+                  {m.add_3({ label: PIXEL_KINDS[item] })}
+                </Link>
+              ))
+            : null
+        }
       >
-        <SettingsSection title={m.visitor_consent()}>
-          <Consent events={events} canWrite={canWrite} />
-        </SettingsSection>
-        <SettingsSection
-          title={m.pixels()}
-          action={
-            canAdd
-              ? (Object.keys(PIXEL_KINDS) as Pixel["kind"][]).map((item) => (
-                  <Link
-                    key={item}
-                    {...linkTo(item)}
-                    className={buttonVariants({ size: "small", variant: "secondary" })}
-                  >
-                    {m.add_3({ label: PIXEL_KINDS[item] })}
-                  </Link>
-                ))
-              : null
-          }
-        >
-          {pixels.length === 0 ? (
-            <EmptyCard>{m.no_pixels_yet()}</EmptyCard>
-          ) : (
-            <PixelRows events={events} pixels={pixels} canWrite={canWrite} />
-          )}
-        </SettingsSection>
-      </SettingsPage>
-    </>
+        {pixels.length === 0 ? (
+          <EmptyCard>{m.no_pixels_yet()}</EmptyCard>
+        ) : (
+          <PixelRows events={events} pixels={pixels} canWrite={canWrite} />
+        )}
+      </SettingsSection>
+    </SettingsPage>
   )
 }
 

@@ -6,8 +6,8 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { languageName, useShopLanguages } from "../../lib/languages"
 import { m } from "../../paraglide/messages.js"
-import { StoreDialog } from "./StoreDialog"
 import { StoreLogoField } from "./StoreLogoField"
+import { StoreSectionForm } from "./StoreSectionForm"
 import type { StoreSection, StoreSettings } from "./storeSections"
 
 type TextName = "contactEmail" | "phone" | "address" | "legalName" | "taxId"
@@ -80,7 +80,7 @@ export function StoreDetailsForm({
   const description = draft.description ?? settings.description
 
   return (
-    <StoreDialog
+    <StoreSectionForm
       section={section}
       dirty={dirty}
       isPending={save.isPending}
@@ -130,6 +130,6 @@ export function StoreDetailsForm({
           onChange={(logoMediaId) => setDraft({ logoMediaId })}
         />
       ) : null}
-    </StoreDialog>
+    </StoreSectionForm>
   )
 }

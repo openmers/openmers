@@ -51,7 +51,7 @@ export function PolicyPreview({
       <div dangerouslySetInnerHTML={{ __html: html }} />
       {spot ? (
         <div className="absolute z-10" style={spot.place}>
-          {/* A new tab, so that an unsaved choice in the dialog is kept. */}
+          {/* A new tab, so that an unsaved choice on this page is kept. */}
           <Link
             to={SOURCES[spot.source].to}
             target="_blank"

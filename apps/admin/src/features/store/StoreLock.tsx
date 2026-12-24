@@ -5,7 +5,7 @@ import { useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { m } from "../../paraglide/messages.js"
-import { StoreDialog } from "./StoreDialog"
+import { StoreSectionForm } from "./StoreSectionForm"
 
 type Lock = { closed: boolean; message: string; hasPassword: boolean }
 
@@ -31,7 +31,7 @@ export function StoreLock({ saved }: { saved: Lock }) {
   const dirty = closed !== saved.closed || message !== saved.message || password !== null
 
   return (
-    <StoreDialog
+    <StoreSectionForm
       section="access"
       dirty={dirty}
       isPending={save.isPending}
@@ -82,6 +82,6 @@ export function StoreLock({ saved }: { saved: Lock }) {
           </div>
         </>
       ) : null}
-    </StoreDialog>
+    </StoreSectionForm>
   )
 }
