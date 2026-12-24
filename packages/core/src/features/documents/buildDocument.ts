@@ -8,8 +8,8 @@ import type { DocumentInput, DocumentKind, DocumentResult, DocumentStore } from 
 const RENDERERS: Record<DocumentKind, (input: DocumentInput) => string> = {
   order_summary: ({ order, channelName, timezone, store }) =>
     orderSummaryHtml(order, channelName, timezone ?? "", store),
-  packing_slip: ({ order, channelName, timezone, store }) =>
-    packingSlipHtml(order, channelName, timezone ?? "", store),
+  packing_slip: ({ order, channelName, timezone, store, bins }) =>
+    packingSlipHtml(order, channelName, timezone ?? "", store, bins),
   delivery_note: ({ order, channelName, timezone, store }) =>
     deliveryNoteHtml(order, channelName, timezone ?? "", store),
 }

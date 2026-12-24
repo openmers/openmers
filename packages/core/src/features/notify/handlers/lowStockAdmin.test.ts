@@ -13,6 +13,7 @@ import {
   one,
   run,
 } from "../__testing__/notifyHarness"
+import { setStaffEmails } from "../admin/staffEmails"
 import { createNotifyHandlers } from "./index"
 
 function insertAdmin(db: Database.Database, id: string, email: string, status = "active"): number {
@@ -126,14 +127,19 @@ describeOnTargets("stock.low notifications", (getDb) => {
     assign(db, insertAdmin(db, "adm_off", "off@example.com", "suspended"), writer, null)
     assign(db, insertAdmin(db, "adm_other", "other@example.com"), other, null)
 
+    // one is new, the other already hears of it by role
+    const staff = ["shelf@example.com", "reader@example.com"]
+    await setStaffEmails(platform, s.channel, staff, NOW, { type: "system" })
+
     const handlers = createNotifyHandlers({ urls: { publicUrl: "https://api.test" } })
     const job = eventJob(db, "stock.low")
     await handlerFor(handlers, "stock.low")(job, { platform, now: NOW })
     await handlerFor(handlers, "stock.low")(job, { platform, now: NOW })
 
-    expect(notifyCount(db, "low_stock_admin")).toBe(2)
+    expect(notifyCount(db, "low_stock_admin")).toBe(3)
     expect(notifyRecipients(db, "low_stock_admin").sort()).toEqual([
       "reader@example.com",
+      "shelf@example.com",
       "writer@example.com",
     ])
     const payload = JSON.parse(

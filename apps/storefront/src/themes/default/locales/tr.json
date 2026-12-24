@@ -473,6 +473,7 @@
   "For \"Other\", {percent}% of the price is kept.": "\"Diğer\" seçilirse ürün bedelinin %{percent} kadarı kesilir.",
   "For \"Other\", {amount} is kept for the return shipping.": "\"Diğer\" seçilirse iade kargosu için {amount} kesilir.",
   "Some products are sold without returns; your legal right of withdrawal still stands.": "Bazı ürünler iadesiz satılır; yasal cayma hakkın saklıdır.",
+  "This product is sold without returns; your legal right of withdrawal still stands.": "Bu ürün iadesiz satılır; yasal cayma hakkın saklıdır.",
   "One of these products is sold without returns.": "Bu ürünlerden biri iadesiz satılıyor.",
   "Price before discount:": "İndirimden önceki fiyat:",
   "To be paid by {date}": "Son ödeme günü: {date}"

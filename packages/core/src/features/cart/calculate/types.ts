@@ -31,6 +31,8 @@ export type PricedLine = {
   /** Personalization surcharge (per unit); takes the line's tax category. */
   surcharge: number
   unitPrice: number
+  /** What `unitPrice` was reduced from; shown only, never counted. */
+  unitPriceBefore?: number
   amount: number
   taxCategoryId: number
   personalized: boolean

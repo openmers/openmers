@@ -1,4 +1,4 @@
-import { resolvePrice } from "../../../pricing"
+import { priceBefore, resolvePrice } from "../../../pricing"
 import { effectiveDefinition } from "../../personalization/schema"
 import { surchargePerUnit } from "../../personalization/surcharge"
 import type { CartData, CartLineData } from "../../queries/cartData"
@@ -26,13 +26,14 @@ export function priceLines(
       continue
     }
     const candidates = data.prices.filter((p) => p.variantId === line.variantId)
-    const resolved = resolvePrice({
+    const selection = {
       candidates,
       priceLists: config.priceLists,
       quantity: line.quantity,
       currency: data.cart.currency,
       now: config.now,
-    })
+    }
+    const resolved = resolvePrice(selection)
     const def = effectiveDefinition(line.productPersonalization, line.variantPersonalization)
     const surcharge = resolved.ok
       ? surchargePerUnit(def, line.personalization, resolved.price.amount, data.cart.currency)
@@ -46,6 +47,7 @@ export function priceLines(
     const amount = unitPrice * line.quantity
     if (!Number.isSafeInteger(amount))
       throw new CartError("INVALID_INPUT", "line amount is too large")
+    const before = priceBefore(price, selection)
     lines.push({
       key: String(line.id),
       lineId: line.id,
@@ -60,6 +62,7 @@ export function priceLines(
         config.channel.pricesIncludeTax,
       baseUnitPrice: price.amount,
       surcharge,
+      ...(before === null ? {} : { unitPriceBefore: before + surcharge }),
       unitPrice,
       amount,
       taxCategoryId: line.taxCategoryId,

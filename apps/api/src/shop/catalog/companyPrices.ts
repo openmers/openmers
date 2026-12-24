@@ -4,7 +4,7 @@ import {
   getPrices,
   type PriceCandidate,
   type PricingCtx,
-  reducedFrom,
+  priceBefore,
   resolveCompanyPriceListId,
   resolveOrderCompany,
   resolvePrice,
@@ -72,20 +72,10 @@ function unitPrice(
   currency: string,
   now: number,
 ): Shown | null {
-  const input = { priceLists, quantity: 1, currency, now }
-  const resolved = resolvePrice({ ...input, candidates })
+  const input = { candidates, priceLists, quantity: 1, currency, now }
+  const resolved = resolvePrice(input)
   if (!resolved.ok) return null
-  const { price } = resolved
-  let was = reducedFrom(price)
-  if (was === null && price.type === "sale") {
-    // a sale list without its own "before" is a discount from the usual price
-    const usual = resolvePrice({
-      ...input,
-      candidates: candidates.filter((c) => c.type === "base"),
-    })
-    if (usual.ok) was = reducedFrom({ amount: price.amount, compareAtAmount: usual.price.amount })
-  }
-  return { amount: price.amount, was }
+  return { amount: resolved.price.amount, was: priceBefore(resolved.price, input) }
 }
 
 /** Requested currency price, falling back to the channel currency price; never converts. */

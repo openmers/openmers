@@ -108,7 +108,7 @@ export function createReturnRefundHandler(
 /**
  * What an admin still has to pay back by hand for a received return: the first settled payment
  * whose method cannot refund through the provider, capped by its remaining amount. `null` when
- * the return is not received, nothing is owed, or a refund-capable payment covers it.
+ * the return is not received, its goods are replaced, nothing is owed, or a refund-capable payment covers it.
  */
 export async function manualRefundDue(
   platform: Pick<Platform, "batch">,
@@ -119,6 +119,7 @@ export async function manualRefundDue(
 ): Promise<ManualRefundDue | null> {
   const [retRows = [], received = [], orderLines = []] = await platform.batch([
     sqlStatement(sql`SELECT r."id", r."state", r."kind", r."lines", r."updated_at",
+        EXISTS (SELECT 1 FROM "draft_orders" d WHERE d."return_id" = r."id") AS "replaced",
         o."public_id" AS "order_public_id"
       FROM "returns" r JOIN "orders" o ON o."id" = r."order_id"
       WHERE r."public_id" = ${input.returnPublicId}`),
@@ -130,7 +131,7 @@ export async function manualRefundDue(
       WHERE r."public_id" = ${input.returnPublicId}`),
   ])
   const ret = retRows[0]
-  if (!ret || String(ret.state) !== "received") return null
+  if (!ret || String(ret.state) !== "received" || Number(ret.replaced) === 1) return null
 
   const ordered = new Map(orderLines.map((l) => [Number(l.id), Number(l.quantity)]))
   const returned = new Map<number, number>()

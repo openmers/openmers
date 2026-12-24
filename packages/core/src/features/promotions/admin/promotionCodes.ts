@@ -57,6 +57,40 @@ export async function createPromotionCodes(
   return { codes: [...codes] }
 }
 
+/** Takes back one-time codes no order or running checkout uses: the given ones, or every unused one. */
+export async function deletePromotionCodes(
+  ctx: PromotionAdminCtx,
+  input: { publicId: string; codes?: readonly string[] },
+): Promise<{ deleted: number }> {
+  const { platform: p, now } = ctx
+  const chosen = input.codes
+    ? sql`AND "code" IN (SELECT "value" FROM json_each(${JSON.stringify(input.codes.map(oneTimeCode))}))`
+    : sql``
+  const unused = sql`"promotion_id" = (SELECT "id" FROM "promotions" WHERE "public_id" = ${input.publicId})
+    AND NOT EXISTS (SELECT 1 FROM "promotion_usage" u WHERE u."code_id" = "promotion_codes"."id")
+    ${chosen}`
+  const some = sql`EXISTS (SELECT 1 FROM "promotion_codes" WHERE ${unused})`
+  const [, , removed] = await p.atomic([
+    auditStatement(
+      p.db,
+      {
+        actor: auditActorOf(ctx),
+        action: "promotions:write",
+        entityType: "promotion",
+        entityPublicId: input.publicId,
+        channelId: ctx.channel.id,
+        after: { publicId: input.publicId, codesDeleted: input.codes?.length ?? "unused" },
+        requestId: ctx.requestId,
+      },
+      now,
+      some,
+    ),
+    enqueueStatement(p.db, promotionChangedJob(input.publicId, ctx.requestId), now, some),
+    sqlStatement(sql`DELETE FROM "promotion_codes" WHERE ${unused}`),
+  ])
+  return { deleted: removed ?? 0 }
+}
+
 export type PromotionCodesPage = {
   items: { code: string; usedAt: number | null; orderNumber: string | null }[]
   total: number

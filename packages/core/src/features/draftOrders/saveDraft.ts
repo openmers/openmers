@@ -6,6 +6,7 @@ import { CART_TTL_MS } from "../cart"
 import { auditActorOf } from "../catalog/products/types"
 import { newPublicId } from "../ids"
 import { customItemVariant } from "./customItem"
+import { receivedReturn, replacesReceived } from "./receivedReturn"
 import {
   DRAFT_ORDER_MAX_LINES,
   type DraftLineInput,
@@ -174,7 +175,16 @@ export async function updateDraftOrder(ctx: DraftOrderCtx, input: DraftOrderInpu
 
 /** Deletes a draft that did not become an order; its payment link stops working. */
 export async function deleteDraftOrder(ctx: DraftOrderCtx, ref: Ref): Promise<void> {
-  const { cartId, current, when } = await openCart(ctx, ref)
+  const open = await openCart(ctx, ref)
+  const { cartId } = open
+  if (await replacesReceived(ctx.platform, ref.id)) {
+    throw new DraftOrderError(
+      "CONFLICT",
+      "the returned goods are already here and were not refunded; order this replacement instead",
+    )
+  }
+  const current = sql`${open.current} AND NOT ${receivedReturn(sql`d."cart_id" = ${cartId}`)}`
+  const when = sql`EXISTS (SELECT 1 FROM "carts" WHERE ${current})`
   const stmts = [
     audit(ctx, ref.id, { deleted: true }, when),
     sqlStatement(sql`DELETE FROM "draft_orders" WHERE "public_id" = ${ref.id} AND ${when}`),

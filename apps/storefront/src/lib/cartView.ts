@@ -1,5 +1,6 @@
 import type { ShopClient } from "./api"
 import { t } from "./i18n"
+import { wasText } from "./money"
 import { ownValue } from "./ownValue"
 import { type PersonalizationLine, personalizationLines } from "./personalizationValues"
 import { formatPrice, type ImageModel } from "./present"
@@ -22,6 +23,8 @@ export type CartLineModel = {
   quantity: number
   personalization: PersonalizationLine[]
   unitPriceText: string
+  /** The price before a discount. */
+  wasText?: string
   lineTotalText: string
   available: boolean
 }
@@ -71,6 +74,7 @@ export function toCartModel(
       quantity: line.quantity,
       personalization: personalizationLines(line.personalization, line.images),
       unitPriceText: line.available && line.unitPrice !== null ? money(line.unitPrice) : "—",
+      ...wasText(line.unitPriceBefore, data.currency, lang),
       lineTotalText: line.available && line.amount !== null ? money(line.amount) : "—",
       available: line.available,
     })),

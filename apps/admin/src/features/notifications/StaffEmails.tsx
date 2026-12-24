@@ -43,8 +43,8 @@ function StaffForm({ saved }: { saved: string[] }) {
         onChange={(event) => setText(event.target.value)}
       />
       <Hint>
-        Up to 10 addresses, one per line. They also get cancelled order, return request and waiting
-        transfer mails. The shop's owners always get them.
+        Up to 10 addresses, one per line. They also get cancelled order, return request, waiting
+        transfer and low stock mails. The shop's owners always get them.
       </Hint>
       {canWrite ? (
         <Button type="submit" size="small" className="w-fit" isLoading={save.isPending}>

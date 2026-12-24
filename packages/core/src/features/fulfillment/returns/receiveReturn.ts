@@ -33,7 +33,8 @@ type LineStock = {
 
 /**
  * approved → received, one `atomic()`: restockable lines go back to `on_hand` with a `return`
- * movement (`ref_type = 'return'`), then the refund is queued as a separate outbox step.
+ * movement (`ref_type = 'return'`), then the refund is queued as a separate outbox step,
+ * unless a replacement is sent for the goods.
  * `completesOrder`: with this one, the received returns cover every order line in full. It is
  * decided in SQL inside the same `atomic()` (two guarded inserts, exactly one writes), so of
  * two concurrent receives only the later one sees the other as received and carries the flag.
@@ -68,6 +69,8 @@ export async function receiveReturn(ctx: ReturnCtx, input: ReceiveReturnInput): 
       SELECT SUM(json_extract(j.value, '$.quantity')) FROM "returns" r, json_each(r."lines") j
       WHERE r."order_id" = ${ret.orderId} AND (r."state" = 'received' OR r."id" = ${ret.id})
         AND json_extract(j.value, '$.order_line_id') = l."id"), 0))`
+  // goods that are replaced are not paid back as well
+  const refunds = sql`NOT EXISTS (SELECT 1 FROM "draft_orders" WHERE "return_id" = ${ret.id})`
   const refundEvent = (completesOrder: boolean, when: SQL) =>
     enqueueStatement(
       ctx.platform.db,
@@ -105,8 +108,8 @@ export async function receiveReturn(ctx: ReturnCtx, input: ReceiveReturnInput): 
     to: "received",
     extra: (won) => [
       ...restockStatements(ret, rows as LineStock[], overrides, restock, won),
-      refundEvent(true, sql`${won} AND ${completes}`),
-      refundEvent(false, sql`${won} AND NOT ${completes}`),
+      refundEvent(true, sql`${won} AND ${refunds} AND ${completes}`),
+      refundEvent(false, sql`${won} AND ${refunds} AND NOT ${completes}`),
     ],
   })
 }

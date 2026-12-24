@@ -4,6 +4,7 @@ import { derivePaymentState } from "./derivePaymentState"
 describe("derivePaymentState", () => {
   it("no payments is awaiting", () => {
     expect(derivePaymentState(1000, [])).toBe("awaiting")
+    expect(derivePaymentState(0, [])).toBe("paid")
   })
 
   it("authorization covering the total is authorized, partial is awaiting", () => {

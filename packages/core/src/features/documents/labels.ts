@@ -9,6 +9,7 @@ export type Labels = {
   date: string
   item: string
   sku: string
+  shelf: string
   qty: string
   unitPrice: string
   lineTotal: string
@@ -43,6 +44,7 @@ const EN: Labels = {
   date: "Date",
   item: "Item",
   sku: "SKU",
+  shelf: "Shelf",
   qty: "Qty",
   unitPrice: "Unit price",
   lineTotal: "Line total",
@@ -77,6 +79,7 @@ const TR: Labels = {
   date: "Tarih",
   item: "Ürün",
   sku: "Stok kodu",
+  shelf: "Raf",
   qty: "Adet",
   unitPrice: "Birim fiyat",
   lineTotal: "Satır tutarı",

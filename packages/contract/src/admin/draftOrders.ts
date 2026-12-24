@@ -30,6 +30,8 @@ const summary = z.object({
   customer: z.object({ id: z.string(), name: z.string() }).nullable(),
   email: z.string().nullable(),
   order: z.object({ id: z.string(), number: z.string() }).nullable(),
+  /** The order whose returned goods this draft replaces. */
+  exchangeOf: z.object({ id: z.string(), number: z.string() }).nullish(),
   units: z.number().int(),
   sentAt: z.number().int().nullable(),
   createdAt: z.number().int(),

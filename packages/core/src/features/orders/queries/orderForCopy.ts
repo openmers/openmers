@@ -11,6 +11,7 @@ export type OrderForCopy = {
   billingAddress: Record<string, unknown> | null
   shippingMethodId: number | null
   lines: {
+    id: string
     variantId: number
     /** Sold in this channel now, so the shop has a price for it. */
     onSale: boolean
@@ -36,7 +37,7 @@ export async function orderForCopy(
           WHERE s."order_id" = "orders"."id" ORDER BY s."id" LIMIT 1) AS "method"
       FROM "orders" JOIN "customers" c ON c."id" = "orders"."customer_id" WHERE ${where}`),
     // free items hang on a hidden product and carry their own name and price
-    sqlStatement(sql`SELECT l."variant_id", l."name", l."quantity", l."fulfillment_type",
+    sqlStatement(sql`SELECT l."public_id", l."variant_id", l."name", l."quantity", l."fulfillment_type",
         CASE WHEN h."prices_include_tax" = 1 THEN l."unit_price_gross" ELSE l."unit_price_net" END
           AS "price",
         EXISTS (SELECT 1 FROM "product_variants" v JOIN "products" p ON p."id" = v."product_id"
@@ -59,6 +60,7 @@ export async function orderForCopy(
     billingAddress: jsonRecord(o.billing_address),
     shippingMethodId: o.method == null ? null : Number(o.method),
     lines: lines.map((l) => ({
+      id: String(l.public_id),
       variantId: Number(l.variant_id),
       onSale: Number(l.on_sale) === 1,
       name: String(l.name),

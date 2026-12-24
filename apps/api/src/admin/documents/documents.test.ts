@@ -54,6 +54,18 @@ describe("admin documents", () => {
     expect(docRows(h)).toHaveLength(1)
   })
 
+  it("prints the shelf on the packing slip once the warehouse names one", async () => {
+    const h = await commerceHarness(closers)
+    const { order } = await guestPurchase(h)
+    const a = await admin(h)
+    const slip = async () =>
+      (await a.call("admin/documents/get", { orderId: order.id, kind: "packing_slip" })).json.html
+    expect(await slip()).not.toContain("Shelf")
+    h.run("UPDATE stock_levels SET bin = 'A-<3>'")
+    expect(await slip()).toContain("<th>Shelf</th>")
+    expect(await slip()).toContain("<td>A-&lt;3&gt;</td>")
+  })
+
   it("stores one row and one object when the content is unchanged", async () => {
     const h = await commerceHarness(closers)
     const { order } = await guestPurchase(h)

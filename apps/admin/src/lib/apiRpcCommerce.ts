@@ -52,6 +52,7 @@ export const commerceRpc = {
     approve: procedure(["admin", "returns", "approve"], returns.approve),
     reject: procedure(["admin", "returns", "reject"], returns.reject),
     receive: procedure(["admin", "returns", "receive"], returns.receive),
+    exchange: procedure(["admin", "returns", "exchange"], returns.exchange),
     setShipment: procedure(["admin", "returns", "setShipment"], returns.setShipment),
   },
   orders: {

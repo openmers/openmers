@@ -57,3 +57,21 @@ export const adminPromotionsCreateCodes = adminProcedure("promotions:write")
     }),
   )
   .output(z.object({ ok: z.literal(true), codes: z.array(z.string()) }))
+
+/** `admin.promotions.deleteCodes`: unused codes stop working; the ones an order used stay. */
+export const adminPromotionsDeleteCodes = adminProcedure("promotions:write")
+  .meta(
+    agentTool({
+      risk: "destructive",
+      name: "promotions_delete_codes",
+      summary:
+        "Delete one-time codes that no order used: the given codes, or every unused one when none is given.",
+    }),
+  )
+  .input(
+    z.object({
+      publicId,
+      codes: z.array(z.string().trim().min(1).max(64)).min(1).max(500).optional(),
+    }),
+  )
+  .output(z.object({ ok: z.literal(true), deleted: z.number().int() }))

@@ -62,6 +62,8 @@ export type ProductModel = {
   wasText?: string
   /** Brand or maker. */
   vendor?: string | null
+  /** Not taken back by the shop. */
+  finalSale?: boolean
   description: string | null
   seo: ProductSeo
   robots?: string | null
@@ -114,6 +116,7 @@ const productViewSchema = z.object({
   product: z.string().optional(),
   name: z.string(),
   vendor: z.string().nullable().catch(null),
+  finalSale: z.boolean().catch(false),
   description: z.string().nullable().catch(null),
   seo: z
     .object({
@@ -194,6 +197,7 @@ export function toProduct(data: Record<string, unknown>, lang = "en"): ProductMo
     priceText: priceText(view.price.min, view.price.max, currency, lang),
     ...wasText(view.price.was, currency, lang),
     vendor: view.vendor,
+    finalSale: view.finalSale,
     description: view.description,
     seo: view.seo,
     robots: view.robots,

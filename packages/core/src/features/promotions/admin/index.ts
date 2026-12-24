@@ -10,6 +10,7 @@ export {
 } from "./listPromotions"
 export {
   createPromotionCodes,
+  deletePromotionCodes,
   listPromotionCodes,
   PROMOTION_CODES_MAX,
   type PromotionCodesPage,

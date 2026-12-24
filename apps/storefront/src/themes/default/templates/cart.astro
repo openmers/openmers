@@ -3,6 +3,7 @@ import type { CartModel } from "../../../lib/cartView"
 import { checkoutPath } from "../../../lib/checkoutRoutes"
 import { type Alternate, buildPath } from "../../../lib/routes"
 import PersonalizationLines from "../components/PersonalizationLines.astro"
+import Price from "../components/Price.astro"
 import Layout from "../Layout.astro"
 
 type Props = {
@@ -103,7 +104,7 @@ const empty = !cart || cart.lines.length === 0
                   )}
                   <PersonalizationLines name={line.name} entries={line.personalization} />
                   <span class="txt-compact-small text-muted-foreground">{line.sku}</span>
-                  <span class="txt-compact-small">{line.unitPriceText}</span>
+                  <span class="txt-compact-small"><Price priceText={line.unitPriceText} wasText={line.wasText} /></span>
                   {!line.available && <span class="text-sm text-fg-error">{t("Unavailable")}</span>}
                   </div>
                 </div>

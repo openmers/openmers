@@ -1,5 +1,5 @@
 import { contract, RpcError } from "@openmers/contract"
-import { getProductView, withReferences } from "@openmers/core"
+import { getProductView, isFinalSale, withReferences } from "@openmers/core"
 import { Hono } from "hono"
 import type { RpcEnv } from "../../rpc/context"
 import { shopOutput, shopQuery } from "../../rpc/shopRoute"
@@ -18,11 +18,15 @@ export const productRoute = new Hono<RpcEnv>().get("/product", shopQuery(shape),
   const product = await withReferences(ctx, stored, context.now)
   const publicId = product.product
   if (typeof publicId === "string") context.cacheParams.products.push(publicId)
-  const { lists, overlay } = await catalogPriceLists({ ...context, ctx }, c.req.query("company"))
+  const [{ lists, overlay }, finalSale] = await Promise.all([
+    catalogPriceLists({ ...context, ctx }, c.req.query("company")),
+    typeof publicId === "string" &&
+      isFinalSale(ctx.platform, { productPublicId: publicId, channelId: ctx.channel.id }),
+  ])
   const marketCurrency = ctx.currency !== ctx.channel.defaultCurrency ? ctx.currency : undefined
   const view =
     marketCurrency !== undefined || overlay
       ? await withProductPrices(ctx, product, lists, context.now, marketCurrency)
       : product
-  return c.json(out({ product: view }), 200)
+  return c.json(out({ product: finalSale ? { ...view, finalSale } : view }), 200)
 })

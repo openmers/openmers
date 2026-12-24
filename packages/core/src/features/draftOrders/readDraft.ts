@@ -10,12 +10,15 @@ export type DraftOrderStatus = "open" | "sent" | "paying" | "ordered"
 const FROM = sql`"draft_orders" d JOIN "carts" k ON k."id" = d."cart_id"
   LEFT JOIN "customers" c ON c."id" = k."customer_id"
   LEFT JOIN "orders" o ON o."id" = (SELECT x."id" FROM "orders" x
-    JOIN "checkout_reservations" r ON r."id" = x."reservation_id" WHERE r."cart_id" = k."id" LIMIT 1)`
+    JOIN "checkout_reservations" r ON r."id" = x."reservation_id" WHERE r."cart_id" = k."id" LIMIT 1)
+  LEFT JOIN "returns" b ON b."id" = d."return_id"
+  LEFT JOIN "orders" e ON e."id" = b."order_id"`
 
 const COLUMNS = sql`d."public_id", d."seq", d."note", d."sent_at", d."created_at", d."updated_at",
   k."public_id" AS cart, k."version", k."status", k."email", k."currency",
   c."public_id" AS customer_id, c."email" AS customer_email, c."first_name", c."last_name",
   o."public_id" AS order_id, o."number" AS order_number,
+  e."public_id" AS exchange_id, e."number" AS exchange_number,
   EXISTS (SELECT 1 FROM "checkout_reservations" r WHERE r."cart_id" = k."id"
     AND r."status" IN ('active', 'payment_pending')) AS paying,
   (SELECT coalesce(sum(l."quantity"), 0) FROM "cart_lines" l WHERE l."cart_id" = k."id") AS units`
@@ -44,6 +47,10 @@ function toDraft(row: Record<string, unknown>) {
       : null,
     email: text(row.email),
     order: row.order_id ? { id: String(row.order_id), number: String(row.order_number) } : null,
+    /** The order whose return this draft replaces. */
+    exchangeOf: row.exchange_id
+      ? { id: String(row.exchange_id), number: String(row.exchange_number) }
+      : null,
     units: Number(row.units),
     sentAt: row.sent_at == null ? null : Number(row.sent_at),
     createdAt: Number(row.created_at),

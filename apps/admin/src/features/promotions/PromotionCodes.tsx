@@ -15,6 +15,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { downloadCsv } from "../../lib/downloadCsv"
 import { formatDate } from "../../lib/format"
+import { DeleteUnusedCodes } from "./DeleteUnusedCodes"
 
 const MAX = 1000
 
@@ -66,15 +67,20 @@ export function PromotionCodes({ publicId, canSave }: { publicId: string; canSav
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Heading level="h2">One-time codes</Heading>
         {query.data?.total ? (
-          <Button
-            type="button"
-            size="small"
-            variant="secondary"
-            isLoading={download.isPending}
-            onClick={() => download.mutate()}
-          >
-            Download codes
-          </Button>
+          <div className="flex gap-2">
+            {canSave && query.data.total > query.data.used ? (
+              <DeleteUnusedCodes publicId={publicId} unused={query.data.total - query.data.used} />
+            ) : null}
+            <Button
+              type="button"
+              size="small"
+              variant="secondary"
+              isLoading={download.isPending}
+              onClick={() => download.mutate()}
+            >
+              Download codes
+            </Button>
+          </div>
         ) : null}
       </div>
       {query.error ? <Alert variant="error">{toApiError(query.error).message}</Alert> : null}

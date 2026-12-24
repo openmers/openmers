@@ -3,6 +3,7 @@ import {
   createPromotion,
   createPromotionCodes,
   deletePromotion,
+  deletePromotionCodes,
   duplicatePromotion,
   getPromotion,
   listPromotionCodes,
@@ -23,6 +24,7 @@ const duplicate = fromContract(contract.admin.promotions.duplicate)
 const remove = fromContract(contract.admin.promotions.delete)
 const codes = fromContract(contract.admin.promotions.codes)
 const createCodes = fromContract(contract.admin.promotions.createCodes)
+const deleteCodes = fromContract(contract.admin.promotions.deleteCodes)
 const setChannels = fromContract(contract.admin.promotions.setChannels)
 
 /** Admin promotions (`/rpc/admin/promotions/*`): thin handlers over `core`, scoped to the current channel. */
@@ -94,6 +96,16 @@ export const promotionsRoutes = new Hono<RpcEnv>()
     const created = await createPromotionCodes(c.var.rpc.ctx, input)
     c.var.rpc.invalidateCommerce?.()
     return c.json({ ok: true as const, ...created }, 200)
+  })
+  .post("/deleteCodes", deleteCodes.guard, deleteCodes.input, async (c) => {
+    const input = c.req.valid("json")
+    await assertRecordAccess(
+      c.var.rpc,
+      contract.admin.promotions.deleteCodes,
+      "promotions",
+      input.publicId,
+    )
+    return c.json({ ok: true as const, ...(await deletePromotionCodes(c.var.rpc.ctx, input)) }, 200)
   })
   .post("/setChannels", setChannels.guard, setChannels.input, async (c) => {
     const input = c.req.valid("json")

@@ -2,7 +2,11 @@ import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
 import { cursorInputSchema, pageSchema } from "../shared/pagination"
-import { adminPromotionsCodes, adminPromotionsCreateCodes } from "./promotionCodes"
+import {
+  adminPromotionsCodes,
+  adminPromotionsCreateCodes,
+  adminPromotionsDeleteCodes,
+} from "./promotionCodes"
 
 // Admin promotions surface (roadmap stage 2, 14.11): full write + list/get CRUD and per-channel
 // assignment. Condition/action codes are validated against the operation registries in `core`.
@@ -181,4 +185,5 @@ export const adminPromotions = {
   setChannels: adminPromotionsSetChannels,
   codes: adminPromotionsCodes,
   createCodes: adminPromotionsCreateCodes,
+  deleteCodes: adminPromotionsDeleteCodes,
 }

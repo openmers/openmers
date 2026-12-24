@@ -1,4 +1,5 @@
 export { approveReturn } from "./approveReturn"
+export { isFinalSale } from "./finalSale"
 export { getReturn, type ReturnLineView, type ReturnView } from "./queries/getReturn"
 export {
   type ListReturnsInput,

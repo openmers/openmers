@@ -5,6 +5,7 @@ import type { Platform } from "../../../platform"
 import { hashToken } from "../../ids"
 import { buildDocument } from "../buildDocument"
 import type { DocumentInput, DocumentKind } from "../types"
+import { lineBins } from "./lineBins"
 
 /** Object namespace from the storage port; the order public id keeps one order's objects together. */
 const KEY_PREFIX = "private/documents"
@@ -64,7 +65,8 @@ export async function generateDocument(
   input: DocumentInput,
 ): Promise<GeneratedDocument> {
   const p = ctx.platform
-  const { html, filename } = buildDocument(input)
+  const bins = input.kind === "packing_slip" ? await lineBins(p, input.order.publicId) : undefined
+  const { html, filename } = buildDocument({ ...input, bins })
   const contentHash = await hashToken(html)
   const orderId = await orderIdOf(p, input.order.publicId)
   const r2Key = objectKey(input.order.publicId, input.kind, contentHash)

@@ -1,5 +1,5 @@
 // `stock.low` fan-out (SIRA 238): active admins with stock read/write permission (or SuperAdmin)
-// who cover the channel get one `low_stock_admin` row. The event carries the variant and channel;
+// who cover the channel, and the addresses the shop added for its staff, get one `low_stock_admin` row. The event carries the variant and channel;
 // the current sellable quantity and threshold are read back here, so a restock before the job runs
 // sends nothing.
 import {
@@ -16,6 +16,7 @@ import type { JobHandler } from "../../../jobs/types"
 import type { Platform } from "../../../platform"
 import { SUPER_ADMIN_ROLE } from "../../auth"
 import { channelAvailableSql, loadLowStockThreshold } from "../../stock"
+import { getStaffEmails } from "../admin/staffEmails"
 import { buildLowStockAdminData } from "../types"
 import { adminLink, type SiteUrls } from "./links"
 import { buildNotifyStatements, channelLangFirst } from "./shared"
@@ -96,7 +97,12 @@ export const createLowStockAdminHandler =
       )
       .limit(1)
 
-    const emails = await stockAdminEmails(p, channelId)
+    const [admins, staff] = await Promise.all([
+      stockAdminEmails(p, channelId),
+      getStaffEmails(p.db, channelId),
+    ])
+    const known = new Set(admins.map((email) => email.toLowerCase()))
+    const emails = [...admins, ...staff.filter((email) => !known.has(email))]
     if (emails.length === 0) return
 
     const data = buildLowStockAdminData({

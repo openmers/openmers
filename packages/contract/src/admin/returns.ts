@@ -77,7 +77,12 @@ export const adminReturnsGet = adminProcedure("orders:read")
   .input(z.object({ id }))
   .output(
     z.object({
-      return: returnViewSchema,
+      return: returnViewSchema.extend({
+        /** The draft that replaces the goods, and the order once it is made; no refund then. */
+        exchange: z
+          .object({ draft: z.string(), number: z.string(), order: z.string().nullable() })
+          .nullish(),
+      }),
       manualRefund: z.object({ paymentId: z.string(), amount: z.number().int() }).nullable(),
     }),
   )
@@ -151,6 +156,18 @@ export const adminReturnsReceive = adminProcedure("orders:write")
   )
   .output(z.object({ ok }))
 
+export const adminReturnsExchange = adminProcedure("orders:write")
+  .meta(
+    agentTool({
+      // money: the customer is no longer paid back for the goods
+      risk: "money",
+      summary:
+        "Send a replacement instead of a refund: starts a free draft order with the goods of a return that was not received yet. Change its items or prices with the draft order tools; deleting the draft brings the refund back.",
+    }),
+  )
+  .input(z.object({ id }))
+  .output(z.object({ ok, draft: z.string() }))
+
 /** The seller-paid return shipment, filled by hand; its status moves awaiting → shipped → delivered. */
 export const adminReturnsSetShipment = adminProcedure("orders:write")
   .meta(
@@ -175,5 +192,6 @@ export const adminReturns = {
   approve: adminReturnsApprove,
   reject: adminReturnsReject,
   receive: adminReturnsReceive,
+  exchange: adminReturnsExchange,
   setShipment: adminReturnsSetShipment,
 }

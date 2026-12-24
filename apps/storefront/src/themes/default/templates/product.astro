@@ -121,6 +121,13 @@ const breadcrumbLd = jsonLdScript(
           </p>
         )
       }
+      {
+        product.finalSale && (
+          <p class="text-sm text-muted-foreground">
+            {t("This product is sold without returns; your legal right of withdrawal still stands.")}
+          </p>
+        )
+      }
       {picker.groups.length > 0 && <VariantPicker groups={picker.groups} />}
       {
         current && current.contents.length > 0 && (

@@ -90,7 +90,7 @@ describe("checkout store credit", () => {
     expect(order).toMatchObject({
       total_gross: 0,
       discount_total: 1000,
-      payment_status: "awaiting",
+      payment_status: "paid",
     })
     expect(h.one<number>("SELECT count(*) FROM payments")).toBe(0)
     expect(h.one<number>("SELECT coalesce(sum(amount), 0) FROM store_credit_entries")).toBe(500)

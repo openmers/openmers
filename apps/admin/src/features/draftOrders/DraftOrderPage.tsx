@@ -50,6 +50,20 @@ export function DraftOrderPage({ id }: { id: string }) {
             ) : null}
           </div>
         </div>
+        {draft.exchangeOf ? (
+          <Text size="small" className="text-fg-muted">
+            Replaces goods returned from{" "}
+            <Link
+              to="/orders/$orderId"
+              params={{ orderId: draft.exchangeOf.id }}
+              className="hover:underline"
+            >
+              order {draft.exchangeOf.number}
+            </Link>
+            . Leave the prices at 0, or enter the difference the customer pays. That return is not
+            refunded; deleting this draft before the goods arrive brings the refund back.
+          </Text>
+        ) : null}
         <Totals draft={draft} />
         {editable ? <DraftOrderActions draft={draft} /> : null}
         {draft.status === "paying" ? (

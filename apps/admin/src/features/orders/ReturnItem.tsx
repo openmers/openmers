@@ -18,6 +18,7 @@ import { printHtml } from "../../lib/printHtml"
 import { returnKindLabel, statusLabel } from "../../lib/statusLabel"
 import { KeptFees } from "./KeptFees"
 import { ManualRefundNotice } from "./ManualRefundNotice"
+import { ReturnExchange } from "./ReturnExchange"
 import { ReturnShipmentForm } from "./ReturnShipmentForm"
 
 type Line = { id: string; name: string; quantity: number }
@@ -117,7 +118,9 @@ export function ReturnItem({
               Rejection reason: {detail.data.return.rejectionReason}
             </Text>
           ) : null}
-          <KeptFees data={detail.data.return} currency={currency} />
+          {detail.data.return.exchange ? null : (
+            <KeptFees data={detail.data.return} currency={currency} />
+          )}
           <ul className="flex flex-col gap-1">
             {detail.data.return.lines.map((line) => (
               <li key={line.orderLineId} className="flex items-center gap-2">
@@ -169,6 +172,12 @@ export function ReturnItem({
           {canWrite && item.state === "approved" ? (
             <ReturnShipmentForm data={detail.data.return} onSaved={invalidate} />
           ) : null}
+          <ReturnExchange
+            returnId={item.id}
+            exchange={detail.data.return.exchange}
+            canStart={canWrite && (item.state === "requested" || item.state === "approved")}
+            onStarted={invalidate}
+          />
         </div>
       ) : null}
 

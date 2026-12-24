@@ -31,7 +31,8 @@ export function derivePaymentState(
   }
   if (settled > 0 && refunded >= settled) return "refunded"
   if (refunded > 0) return "partially_refunded"
-  if (settled > 0 && settled >= total) return "paid"
+  // an order that costs nothing (a gift, or covered by store credit) is paid as it is
+  if (settled >= total) return "paid"
   if (authorized > 0 && settled + authorized >= total) return "authorized"
   return "awaiting"
 }
@@ -41,7 +42,7 @@ export function paymentStatusSql(orderId: number | SQL): SQL {
   return sql`(SELECT CASE
       WHEN s > 0 AND r >= s THEN 'refunded'
       WHEN r > 0 THEN 'partially_refunded'
-      WHEN s > 0 AND s >= t THEN 'paid'
+      WHEN s >= t THEN 'paid'
       WHEN a > 0 AND s + a >= t THEN 'authorized'
       ELSE 'awaiting' END
     FROM (SELECT

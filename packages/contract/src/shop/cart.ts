@@ -50,6 +50,8 @@ export const shopCartView = z.object({
           /** Why an unavailable line could not be priced. */
           reason: z.enum(["NO_PRICE", "NOT_SELLABLE"]).nullable().optional(),
           unitPrice: money.nullable(),
+          /** The price before a discount, for a reduced one. */
+          unitPriceBefore: money.nullish(),
           amount: money.nullable(),
           discount: money.nullable(),
           tax: money.nullable(),

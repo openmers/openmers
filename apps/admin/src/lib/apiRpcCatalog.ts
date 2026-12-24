@@ -145,5 +145,6 @@ export const catalogRpc = {
     setChannels: procedure(["admin", "promotions", "setChannels"], promotions.setChannels),
     codes: procedure(["admin", "promotions", "codes"], promotions.codes),
     createCodes: procedure(["admin", "promotions", "createCodes"], promotions.createCodes),
+    deleteCodes: procedure(["admin", "promotions", "deleteCodes"], promotions.deleteCodes),
   },
 }

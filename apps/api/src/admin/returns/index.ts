@@ -1,6 +1,7 @@
 import { contract } from "@openmers/contract"
 import {
   approveReturn,
+  createExchangeDraft,
   getReturn,
   listReturns,
   manualRefundDue,
@@ -19,6 +20,7 @@ import type { ApiContext } from "../../rpc/base"
 import type { RpcEnv } from "../../rpc/context"
 import { adminScope } from "../accessScope"
 import { adminCtx } from "../commerceCtx"
+import { copyOrder } from "../draft-orders/copyOrder"
 import { assertOrderAccess } from "../orderAccess"
 
 const settingsGet = guardOf(contract.admin.returns.settings.get)
@@ -29,6 +31,7 @@ const create = fromContract(contract.admin.returns.create)
 const approve = fromContract(contract.admin.returns.approve)
 const reject = fromContract(contract.admin.returns.reject)
 const receive = fromContract(contract.admin.returns.receive)
+const exchange = fromContract(contract.admin.returns.exchange)
 const setShipment = fromContract(contract.admin.returns.setShipment)
 
 function summary({ publicId, orderPublicId, ...rest }: ReturnSummary) {
@@ -160,6 +163,16 @@ export const returnsRoutes = new Hono<RpcEnv>()
       })),
     })
     return c.json({ ok: true as const }, 200)
+  })
+  .post("/exchange", exchange.guard, exchange.input, async (c) => {
+    const context = c.var.rpc
+    const item = await visibleReturn(context, c.req.valid("json").id)
+    const { id } = await createExchangeDraft(
+      context.ctx,
+      item.publicId,
+      await copyOrder(context, item.orderPublicId, item),
+    )
+    return c.json({ ok: true as const, draft: id }, 200)
   })
   .post("/setShipment", setShipment.guard, setShipment.input, async (c) => {
     const context = c.var.rpc

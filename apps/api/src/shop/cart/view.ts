@@ -64,6 +64,7 @@ export async function cartView(
           available: p !== undefined,
           reason: p === undefined ? (unavailable.get(l.id) ?? "NO_PRICE") : null,
           unitPrice: p?.unitPrice ?? null,
+          unitPriceBefore: p?.unitPriceBefore ?? null,
           amount: p?.amount ?? null,
           discount: p?.discount ?? null,
           tax: p?.tax ?? null,
