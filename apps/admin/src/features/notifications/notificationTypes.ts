@@ -27,6 +27,7 @@ export type NotificationType =
   | "admin_email_changed"
   | "review_pending_admin"
   | "low_stock_admin"
+  | "blog_comment_admin"
   | "cart_reminder"
   | "draft_order"
   | "gift_card"
@@ -66,6 +67,7 @@ export const NOTIFICATION_TYPE_ORDER: readonly NotificationType[] = [
   "admin_email_changed",
   "review_pending_admin",
   "low_stock_admin",
+  "blog_comment_admin",
   "cart_reminder",
   "draft_order",
   "gift_card",
@@ -106,6 +108,7 @@ export const NOTIFICATION_LABELS: Record<NotificationType, string> = {
   admin_email_changed: "Admin e-mail changed",
   review_pending_admin: "Review pending (admin)",
   low_stock_admin: "Low stock (admin)",
+  blog_comment_admin: "Blog comment to review (admin)",
   cart_reminder: "Abandoned cart reminder",
   draft_order: "Prepared order with payment link",
   gift_card: "Gift card from the shop",

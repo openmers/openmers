@@ -18,12 +18,6 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Table,
-  TableBody,
-  TableCell,
-  TableHeader,
-  TableHeaderCell,
-  TableRow,
   Text,
   toast,
 } from "@openmers/ui"
@@ -142,60 +136,52 @@ export function CompanyMembers({
           No members yet.
         </Text>
       ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHeaderCell>Customer</TableHeaderCell>
-              <TableHeaderCell>Email</TableHeaderCell>
-              <TableHeaderCell>Role</TableHeaderCell>
-              <TableHeaderCell className="text-right">Actions</TableHeaderCell>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {members.map((member) => (
-              <TableRow key={member.id}>
-                <TableCell>{nameOf(member)}</TableCell>
-                <TableCell>{member.email}</TableCell>
-                <TableCell>
-                  {canWrite ? (
-                    <Select
-                      size="small"
-                      value={member.role}
-                      onValueChange={(role) =>
-                        setRole.mutate({ memberId: member.id, role: role as CompanyRole })
-                      }
-                    >
-                      <SelectTrigger aria-label={`Role for ${member.email}`} className="w-36">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {companyRoles.map((role) => (
-                          <SelectItem key={role} value={role}>
-                            {companyRoleLabel[role]}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  ) : (
-                    companyRoleLabel[member.role]
-                  )}
-                </TableCell>
-                <TableCell className="text-right">
-                  {canWrite ? (
-                    <Button
-                      type="button"
-                      size="small"
-                      variant="danger"
-                      onClick={() => setRemoving(member)}
-                    >
-                      Remove
-                    </Button>
-                  ) : null}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <ul className="flex flex-col gap-2">
+          {members.map((member) => (
+            <li key={member.id} className="flex flex-col gap-2 rounded-md border p-2">
+              <div className="flex min-w-0 flex-col">
+                <Text size="small" weight="plus" className="truncate">
+                  {nameOf(member)}
+                </Text>
+                <Text size="small" className="truncate text-muted-foreground">
+                  {member.email}
+                </Text>
+              </div>
+              {canWrite ? (
+                <div className="flex items-center justify-between gap-3">
+                  <Select
+                    size="small"
+                    value={member.role}
+                    onValueChange={(role) =>
+                      setRole.mutate({ memberId: member.id, role: role as CompanyRole })
+                    }
+                  >
+                    <SelectTrigger aria-label={`Role for ${member.email}`} className="w-36">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {companyRoles.map((role) => (
+                        <SelectItem key={role} value={role}>
+                          {companyRoleLabel[role]}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Button
+                    type="button"
+                    size="small"
+                    variant="danger"
+                    onClick={() => setRemoving(member)}
+                  >
+                    Remove
+                  </Button>
+                </div>
+              ) : (
+                <Text size="small">{companyRoleLabel[member.role]}</Text>
+              )}
+            </li>
+          ))}
+        </ul>
       )}
       <FocusModal
         open={removing !== null}
