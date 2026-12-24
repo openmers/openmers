@@ -12,7 +12,7 @@ import {
   Text,
   toast,
 } from "@openmers/ui"
-import { useMutation, useQuery } from "@tanstack/react-query"
+import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { type FormEvent, useEffect, useMemo, useState } from "react"
 import { rpc } from "../../lib/api"
@@ -44,7 +44,11 @@ export function PolicyForm(props: Props) {
   const [lang, setLang] = useState(langs[0] ?? "en")
   const [automated, setAutomated] = useState(props.automated)
   const [drafts, setDrafts] = useState<Record<string, Draft>>({})
-  const all = useQuery(rpc.admin.pages.policies.variables.queryOptions({ input: { lang } }))
+  // the last language's list stays until the next one is here, so the form does not vanish in between
+  const all = useQuery({
+    ...rpc.admin.pages.policies.variables.queryOptions({ input: { lang } }),
+    placeholderData: keepPreviousData,
+  })
   const variables = useMemo(
     () => all.data?.items.filter((item) => item.group === "shop" || kind.perOrder),
     [all.data, kind.perOrder],
@@ -120,9 +124,9 @@ export function PolicyForm(props: Props) {
     if (ok) remove.mutate()
   }
 
-  if (!variables) return <Skeleton className="m-5 h-96" />
+  if (!variables) return <Skeleton className="m-5 flex-1" />
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-4 p-5">
+    <form onSubmit={submit} noValidate className="flex flex-1 flex-col gap-4 p-5">
       <Text size="small" className="text-muted-foreground">
         {hint}
       </Text>
@@ -157,7 +161,9 @@ export function PolicyForm(props: Props) {
       {automated ? (
         <>
           <PolicyPreview key={lang} html={template?.previewHtml ?? ""} variables={variables} />
-          <PolicyDisclaimer />
+          <div className="flex">
+            <PolicyDisclaimer />
+          </div>
         </>
       ) : (
         <PolicyText
@@ -180,7 +186,7 @@ export function PolicyForm(props: Props) {
         </div>
       ) : null}
       {canWrite && !page && !automated ? <ExistingPageField role={role} /> : null}
-      <div className="flex justify-end gap-2">
+      <div className="mt-auto flex justify-end gap-2">
         {canWrite && page ? (
           <Button
             type="button"

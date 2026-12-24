@@ -33,7 +33,7 @@ export function PolicyDialog({ kind }: { kind: (typeof POLICIES)[number] }) {
 
   return (
     <FocusModal open onOpenChange={(open) => !open && void close()}>
-      <FocusModalContent className="max-w-3xl" aria-describedby={undefined}>
+      <FocusModalContent className="h-220 max-w-3xl" aria-describedby={undefined}>
         <FocusModalHeader>
           <FocusModalTitle>{kind.label}</FocusModalTitle>
         </FocusModalHeader>
@@ -76,7 +76,7 @@ function PolicyLoader({ kind, ...actions }: LoaderProps) {
     )
   }
   if (!policies.data || !templates.data || (pageId && !page.data)) {
-    return <Skeleton className="m-5 h-96" />
+    return <Skeleton className="m-5 flex-1" />
   }
   return (
     <PolicyForm

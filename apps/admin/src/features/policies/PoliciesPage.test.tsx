@@ -11,7 +11,7 @@ vi.mock("../../components/RichTextEditor", () => ({
 afterEach(() => vi.unstubAllGlobals())
 
 const page = { publicId: "pg_1", version: 0, title: "Privacy", live: true }
-const api = () =>
+const api = (more: Parameters<typeof mockApi>[0] = {}) =>
   mockApi({
     "admin.me": me(["pages:read", "pages:write", "settings:read"]),
     "admin.pages.policies.list": () => ({
@@ -40,6 +40,7 @@ const api = () =>
     "admin.pages.policies.automate": () => ({ publicId: "pg_2", version: 0 }),
     "admin.pages.policies.save": () => ({ publicId: "pg_2", version: 0 }),
     "admin.returns.settings.get": () => ({ maxDays: 14, customerCanRequest: true }),
+    ...more,
   })
 
 it("shows which policies are published and which are still required", async () => {
@@ -120,4 +121,16 @@ it("closes on a click beside it, and asks first when something was changed", asy
   await screen.findByRole("button", { name: "Insert template" })
   await user.click(beside())
   await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
+})
+
+it("keeps the form in place while the next language loads", async () => {
+  const { callsTo } = api({
+    "admin.pages.policies.variables": (input) =>
+      (input as { lang: string }).lang === "en" ? { items: [] } : new Promise(() => {}),
+  })
+  const user = userEvent.setup()
+  renderApp("/settings/policies/distance-sales?embedded=1")
+  await user.click(await screen.findByRole("tab", { name: "Turkish" }))
+  await waitFor(() => expect(callsTo("admin.pages.policies.variables")).toHaveLength(2))
+  expect(screen.getByLabelText("Title")).toBeInTheDocument()
 })
