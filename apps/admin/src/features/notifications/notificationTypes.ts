@@ -3,6 +3,7 @@ export type NotificationType =
   | "order_placed"
   | "order_cancelled"
   | "order_shipped"
+  | "order_ready"
   | "order_delivered"
   | "return_approved"
   | "return_rejected"
@@ -38,6 +39,7 @@ export const NOTIFICATION_TYPE_ORDER: readonly NotificationType[] = [
   "order_placed",
   "order_cancelled",
   "order_shipped",
+  "order_ready",
   "order_delivered",
   "return_approved",
   "return_rejected",
@@ -74,6 +76,7 @@ export const NOTIFICATION_LABELS: Record<NotificationType, string> = {
   order_placed: "Order placed",
   order_cancelled: "Order cancelled",
   order_shipped: "Order shipped",
+  order_ready: "Order ready for pickup",
   order_delivered: "Order delivered",
   return_approved: "Return approved",
   return_rejected: "Return rejected",

@@ -37,6 +37,15 @@ const SHIPMENT_STATE_LABELS: Record<string, string> = {
   cancelled: "Cancelled",
 }
 
+// An order the customer collects is never sent.
+const PICKUP_LABELS: Record<string, string> = {
+  unfulfilled: "Preparing",
+  partially_fulfilled: "Partly ready for pickup",
+  fulfilled: "Ready for pickup",
+  shipped: "Ready for pickup",
+  delivered: "Picked up",
+}
+
 function label(map: Record<string, string>, value: string): string {
   return (Object.hasOwn(map, value) && map[value]) || value
 }
@@ -47,6 +56,11 @@ export const paymentStatusLabel = (status: string, orderState?: string) =>
   orderState === "cancelled" && status === "awaiting"
     ? "Not paid"
     : label(PAYMENT_STATUS_LABELS, status)
-export const fulfillmentStatusLabel = (status: string) => label(FULFILLMENT_STATUS_LABELS, status)
+export const fulfillmentStatusLabel = (status: string, pickup = false) =>
+  label(
+    pickup ? { ...FULFILLMENT_STATUS_LABELS, ...PICKUP_LABELS } : FULFILLMENT_STATUS_LABELS,
+    status,
+  )
 export const paymentStateLabel = (state: string) => label(PAYMENT_STATE_LABELS, state)
-export const shipmentStateLabel = (state: string) => label(SHIPMENT_STATE_LABELS, state)
+export const shipmentStateLabel = (state: string, pickup = false) =>
+  label(pickup ? { ...SHIPMENT_STATE_LABELS, ...PICKUP_LABELS } : SHIPMENT_STATE_LABELS, state)

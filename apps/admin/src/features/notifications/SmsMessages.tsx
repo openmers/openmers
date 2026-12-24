@@ -12,7 +12,7 @@ export function SmsMessages() {
   const query = useQuery(rpc.admin.notifications.list.queryOptions())
   const update = useMutation({
     mutationFn: (input: {
-      type: "order_placed" | "order_shipped" | "order_delivered"
+      type: "order_placed" | "order_shipped" | "order_ready" | "order_delivered"
       enabled: boolean
     }) => rpc.admin.notifications.settings.update({ ...input, channel: "sms" }),
     onSuccess: () =>

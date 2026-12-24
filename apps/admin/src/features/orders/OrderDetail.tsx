@@ -192,9 +192,18 @@ export function OrderDetail({ id }: { id: string }) {
             <PaymentsPanel order={order} />
             <DocumentsSection orderId={order.id} />
             <DownloadsSection orderId={order.id} />
-            <FulfillmentPanel orderId={order.id} lines={order.lines} onHold={Boolean(order.hold)} />
+            <FulfillmentPanel
+              orderId={order.id}
+              lines={order.lines}
+              onHold={Boolean(order.hold)}
+              pickup={order.pickup}
+            />
             <ReturnsPanel orderId={order.id} lines={order.lines} currency={order.currency} />
-            <OrderHistory orderId={order.id} currency={order.currency} />
+            <OrderHistory
+              orderId={order.id}
+              currency={order.currency}
+              pickup={Boolean(order.pickup)}
+            />
             <OrderSteps orderId={order.id} />
           </>
         }

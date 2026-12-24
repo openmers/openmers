@@ -3,6 +3,7 @@ import { and, eq } from "drizzle-orm"
 import type { JobContext, JobHandler, OutboxJob } from "../../../jobs/types"
 import { toE164 } from "../../../lib/phone"
 import { trackingUrl } from "../../../lib/tracking"
+import { orderPickup } from "../../orders/queries/orderPickup"
 import { enqueueStatement } from "../../outbox"
 import { NOTIFY_SEND_TOPIC, notificationPublicId } from "../handlers/shared"
 import { toNotificationLang } from "../types"
@@ -20,7 +21,7 @@ export const withOrderSms =
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "")
 
 /** No usable phone number on the delivery address, or a digital shipment: nobody to write to. */
-async function enqueueOrderSms(type: SmsType, job: OutboxJob, ctx: JobContext): Promise<void> {
+async function enqueueOrderSms(event: SmsType, job: OutboxJob, ctx: JobContext): Promise<void> {
   const { db } = ctx.platform
   const [order] = await db
     .select({
@@ -37,9 +38,13 @@ async function enqueueOrderSms(type: SmsType, job: OutboxJob, ctx: JobContext): 
   const address = (order.address ?? {}) as Record<string, unknown>
   const phone = toE164(text(address.phone), text(address.country))
   if (!/^\+[1-9]\d{7,14}$/.test(phone)) return
+  const pickup = event === "order_placed" ? null : await orderPickup(ctx.platform, order.id)
+  // whoever collected the order knows it
+  if (pickup && event === "order_delivered") return
+  const type = pickup ? "order_ready" : event
   if (!(await smsEnabled(ctx.platform, order.channelId, type))) return
 
-  const data: OrderSmsData = { number: order.number }
+  const data: OrderSmsData = { number: order.number, place: pickup?.name }
   if (type !== "order_placed") {
     const [parcel] = await db
       .select()

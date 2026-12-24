@@ -75,6 +75,22 @@ describe("FulfillmentPanel", () => {
     await waitFor(() => expect(api.callsTo("admin.fulfillments.markShipped")).toHaveLength(1))
   })
 
+  it("speaks of pickup when the customer collects the order", async () => {
+    mockApi({
+      ...handlers(),
+      "admin.orders.get": () => ({ order: { ...order, pickup: "Main Street" } }),
+      "admin.fulfillments.list": () => ({ items: [{ ...shipment, state: "shipped" }] }),
+    })
+    renderApp("/orders/ord_1?embedded=1")
+
+    expect(await screen.findByRole("heading", { name: "Pickup at Main Street" })).toBeVisible()
+    expect(screen.getByText("Ready for pickup")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Mark picked up" })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Prepare for pickup" }))
+    expect(screen.getByLabelText("Qty")).toHaveValue(1)
+    expect(screen.queryByLabelText("Carrier")).not.toBeInTheDocument()
+  })
+
   it("creates a shipment with what is left to ship", async () => {
     const api = mockApi(handlers())
     renderApp("/orders/ord_1?embedded=1")

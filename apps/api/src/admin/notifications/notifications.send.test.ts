@@ -101,6 +101,7 @@ describe("admin notification send and settings", () => {
     expect(list.sms.map((row) => [row.type, row.enabled])).toEqual([
       ["order_placed", false],
       ["order_shipped", true],
+      ["order_ready", true],
       ["order_delivered", true],
     ])
     expect(list.items.find((row) => row.type === "order_placed")?.enabled).toBe(true)

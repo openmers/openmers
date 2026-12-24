@@ -20,6 +20,8 @@ const LABELS: Record<string, string> = {
   returned: "Returned",
   pending: "Pending",
   shipped: "Shipped",
+  ready: "Ready for pickup",
+  picked_up: "Picked up",
   requested: "Requested",
   approved: "Approved",
   received: "Received",

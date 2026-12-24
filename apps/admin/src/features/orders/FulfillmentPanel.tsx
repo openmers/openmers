@@ -30,6 +30,9 @@ import { usePermissions } from "../../lib/permissions"
 import { statusLabel } from "../../lib/statusLabel"
 import { CreateShipmentDialog } from "./CreateShipmentDialog"
 
+/** The same steps under another name: the customer gets a "ready" mail instead of "shipped". */
+const PICKUP_STATES: Record<string, string> = { shipped: "ready", delivered: "picked_up" }
+
 type Line = { id: string; name: string; shippableQuantity: number }
 
 /** Shipments of one order: list, create, and the state buttons; writes need `orders:write`. */
@@ -37,10 +40,13 @@ export function FulfillmentPanel({
   orderId,
   lines,
   onHold = false,
+  pickup = null,
 }: {
   orderId: string
   lines: Line[]
   onHold?: boolean
+  /** Where the customer collects the order; it is never sent. */
+  pickup?: string | null
 }) {
   const queryClient = useQueryClient()
   const { can } = usePermissions()
@@ -85,17 +91,17 @@ export function FulfillmentPanel({
   return (
     <Container className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
-        <Heading level="h3">Shipments</Heading>
+        <Heading level="h3">{pickup ? `Pickup at ${pickup}` : "Shipments"}</Heading>
         {canWrite && !onHold && toShip.length > 0 ? (
           <Button type="button" size="small" onClick={() => setOpen(true)}>
-            Create shipment
+            {pickup ? "Prepare for pickup" : "Create shipment"}
           </Button>
         ) : null}
       </div>
 
       {query.data.items.length === 0 ? (
         <Text size="small" className="text-muted-foreground">
-          No shipments yet.
+          {pickup ? "Nothing is prepared yet." : "No shipments yet."}
         </Text>
       ) : (
         <Table>
@@ -111,7 +117,9 @@ export function FulfillmentPanel({
             {query.data.items.map((item) => (
               <TableRow key={item.id}>
                 <TableCell>
-                  <Badge size="2xsmall">{statusLabel(item.state)}</Badge>
+                  <Badge size="2xsmall">
+                    {statusLabel(pickup ? (PICKUP_STATES[item.state] ?? item.state) : item.state)}
+                  </Badge>
                 </TableCell>
                 <TableCell>{item.carrier ?? "-"}</TableCell>
                 <TableCell>{item.trackingNumber ?? "-"}</TableCell>
@@ -124,7 +132,7 @@ export function FulfillmentPanel({
                         variant="secondary"
                         onClick={() => action.mutate({ kind: "shipped", id: item.id })}
                       >
-                        Mark shipped
+                        {pickup ? "Mark ready" : "Mark shipped"}
                       </Button>
                     ) : null}
                     {canWrite && item.state === "shipped" ? (
@@ -133,7 +141,7 @@ export function FulfillmentPanel({
                         size="small"
                         onClick={() => action.mutate({ kind: "delivered", id: item.id })}
                       >
-                        Mark delivered
+                        {pickup ? "Mark picked up" : "Mark delivered"}
                       </Button>
                     ) : null}
                     {canWrite && item.state === "pending" ? (
@@ -159,6 +167,7 @@ export function FulfillmentPanel({
         onOpenChange={setOpen}
         orderId={orderId}
         lines={toShip}
+        pickup={pickup !== null}
         onCreated={invalidate}
       />
 

@@ -10,6 +10,7 @@ const notificationTypeSchema = z.enum([
   "order_placed",
   "order_cancelled",
   "order_shipped",
+  "order_ready",
   "order_delivered",
   "return_approved",
   "return_rejected",
@@ -84,7 +85,7 @@ export const adminNotificationsList = adminProcedure("settings:read")
       /** Messages to the buyer's phone. */
       sms: z.array(
         z.object({
-          type: z.enum(["order_placed", "order_shipped", "order_delivered"]),
+          type: z.enum(["order_placed", "order_shipped", "order_ready", "order_delivered"]),
           enabled: z.boolean(),
           sample: z.object({ en: z.string(), tr: z.string() }),
         }),
@@ -161,7 +162,9 @@ export const adminNotificationsSettingsUpdate = adminProcedure("settings:write")
       channel: z
         .enum(["email", "sms"])
         .optional()
-        .describe("Default email. By SMS go only order_placed, order_shipped, order_delivered."),
+        .describe(
+          "Default email. By SMS go only order_placed, order_shipped, order_ready, order_delivered.",
+        ),
     }),
   )
   .output(z.object({ enabled: z.boolean() }))

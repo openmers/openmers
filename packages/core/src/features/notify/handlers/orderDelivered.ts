@@ -1,8 +1,9 @@
 // `fulfillment.delivered` consumer (15-bildirimler §6, 10-kargo §6): a shipment reached the customer.
-// Only a physical shipment is a delivery notice; a missing recipient or record succeeds silently.
+// Only a physical shipment that was sent is a delivery notice, not one the customer collected; a missing recipient or record succeeds silently.
 import { fulfillmentLines, fulfillments, orderLines } from "@openmers/db"
 import { and, eq } from "drizzle-orm"
 import type { JobHandler } from "../../../jobs/types"
+import { orderPickup } from "../../orders/queries/orderPickup"
 import { buildOrderDeliveredData, toNotificationLang } from "../types"
 import { buildNotifyStatements, customerName, loadOrderRecipient, orderLinkData } from "./shared"
 
@@ -22,7 +23,7 @@ export const orderDeliveredHandler: JobHandler = async (job, ctx) => {
     .from(fulfillments)
     .where(and(eq(fulfillments.publicId, fulfillmentPublicId), eq(fulfillments.orderId, order.id)))
     .limit(1)
-  if (fulfillment?.kind !== "physical") return
+  if (fulfillment?.kind !== "physical" || (await orderPickup(p, order.id))) return
 
   const lines = await p.db
     .select({

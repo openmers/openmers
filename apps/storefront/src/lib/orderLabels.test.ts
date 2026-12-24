@@ -26,6 +26,14 @@ describe("order labels", () => {
     expect(shipmentStateLabel("delivered")).toBe("Delivered")
   })
 
+  it("never calls an order that is collected shipped", () => {
+    expect(fulfillmentStatusLabel("unfulfilled", true)).toBe("Preparing")
+    expect(fulfillmentStatusLabel("fulfilled", true)).toBe("Ready for pickup")
+    expect(shipmentStateLabel("shipped", true)).toBe("Ready for pickup")
+    expect(shipmentStateLabel("delivered", true)).toBe("Picked up")
+    expect(shipmentStateLabel("cancelled", true)).toBe("Cancelled")
+  })
+
   it("falls back to the raw value", () => {
     expect(orderStateLabel("archived")).toBe("archived")
     expect(paymentStatusLabel("toString")).toBe("toString")

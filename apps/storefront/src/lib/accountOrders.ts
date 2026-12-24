@@ -137,6 +137,8 @@ export type OrderDetailModel = {
   /** "Payment terms: Net N days" when the order has company terms; otherwise null. */
   paymentTermsText: string | null
   paymentMethod: string | null
+  /** Where the shopper collects the order; null when it is sent. */
+  pickup: string | null
   deliveryLines: string[]
   info: { label: string; value: string }[]
   lines: OrderLineModel[]
@@ -171,6 +173,7 @@ export function toOrderDetailModel(
     documentPath: accountOrderDocumentPath(lang, defaultLang, order.id),
     paymentTermsText: terms == null ? null : t("Payment terms: {terms}", { terms }),
     paymentMethod: order.paymentMethod,
+    pickup: order.pickup ?? null,
     deliveryLines: order.shippingAddress
       ? savedAddressLines(toAddressModel(order.shippingAddress), lang)
       : [],

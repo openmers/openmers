@@ -5,6 +5,8 @@ export type OrderSmsData = {
   carrier?: string
   trackingNumber?: string
   trackingUrl?: string
+  /** Where an order that is not sent is collected. */
+  place?: string
 }
 
 /** One-time code of the checkout; it is always on. */
@@ -28,6 +30,11 @@ export const SMS_TEXTS = {
   order_shipped: {
     en: (order) => `Your order ${order.number} is on its way. ${parcel(order)}`,
     tr: (order) => `${order.number} numaralı siparişiniz kargoya verildi. ${parcel(order)}`,
+  },
+  order_ready: {
+    en: ({ number, place }) => `Your order ${number} is ready for pickup at ${place}.`,
+    tr: ({ number, place }) =>
+      `${number} numaralı siparişiniz hazır, buradan alabilirsiniz: ${place}`,
   },
   order_delivered: {
     en: ({ number }) => `Your order ${number} was delivered.`,
@@ -60,6 +67,7 @@ const withShop = (shop: string | null, text: string) =>
 const SAMPLE: OrderSmsData = {
   number: "1001",
   carrier: "UPS",
+  place: "Main Street store",
   trackingUrl: "https://www.ups.com/track?tracknum=1Z999",
 }
 

@@ -68,6 +68,8 @@ export const orderViewSchema = orderSummarySchema.extend({
       refunded: money,
     }),
   ),
+  /** Name of the place where the buyer collects the order; `null` when it is sent. */
+  pickup: z.string().nullable().optional(),
   fulfillments: z.array(
     z.object({
       state: z.string(),

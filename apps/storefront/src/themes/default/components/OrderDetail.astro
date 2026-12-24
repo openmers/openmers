@@ -17,6 +17,7 @@ type Props = Pick<
   | "fulfillmentStatus"
   | "paymentTermsText"
   | "paymentMethod"
+  | "pickup"
   | "deliveryLines"
   | "info"
   | "lines"
@@ -30,6 +31,7 @@ const {
   fulfillmentStatus,
   paymentTermsText,
   paymentMethod,
+  pickup,
   deliveryLines,
   info,
   lines,
@@ -38,12 +40,16 @@ const {
   fulfillments,
 } = Astro.props
 const { t } = Astro.locals
+const collected = pickup !== null
+// a parcel that is packed but not marked ready yet
+const waiting = collected && fulfillments.some((fulfillment) => fulfillment.state === "pending")
+const progress = fulfillmentStatusLabel(waiting ? "unfulfilled" : fulfillmentStatus, collected)
 ---
 
 <dl class="mb-8 grid grid-cols-2 gap-3 rounded-lg border border-border p-4 text-sm md:grid-cols-4">
   <div><dt class="text-muted-foreground">{t("State")}</dt><dd>{t(orderStateLabel(state))}</dd></div>
   <div><dt class="text-muted-foreground">{t("Payment")}</dt><dd>{t(paymentStatusLabel(paymentStatus, state))}</dd></div>
-  <div><dt class="text-muted-foreground">{t("Fulfillment")}</dt><dd>{t(fulfillmentStatusLabel(fulfillmentStatus))}</dd></div>
+  <div><dt class="text-muted-foreground">{t("Fulfillment")}</dt><dd>{t(progress)}</dd></div>
   <div><dt class="text-muted-foreground">{t("Total")}</dt><dd>{totals.totalText}</dd></div>
 </dl>
 
@@ -116,7 +122,9 @@ const { t } = Astro.locals
   </section>
 </div>
 
-{deliveryLines.length > 0 && (
+{collected && <p class="mb-8 text-sm">{t("Pick up at {place}", { place: pickup })}</p>}
+
+{deliveryLines.length > 0 && !collected && (
   <section class="mb-8">
     <h2 class="txt-compact-large-plus mb-3">{t("Delivery address")}</h2>
     <address class="text-sm not-italic">
@@ -133,14 +141,16 @@ const { t } = Astro.locals
       <ul class="flex flex-col gap-2 text-sm">
         {fulfillments.map((fulfillment) => (
           <li class="flex flex-wrap justify-between gap-2 rounded-lg border border-border px-4 py-3">
-            <span>{t(shipmentStateLabel(fulfillment.state))}</span>
-            <span class="text-muted-foreground">
-              {fulfillment.carrier ?? "—"} {fulfillment.trackingNumber ?? ""}
-            </span>
+            <span>{t(shipmentStateLabel(fulfillment.state, collected))}</span>
+            {!collected && (
+              <span class="text-muted-foreground">
+                {fulfillment.carrier ?? "—"} {fulfillment.trackingNumber ?? ""}
+              </span>
+            )}
             {fulfillment.trackingUrl && (
               <a href={fulfillment.trackingUrl} target="_blank" rel="noopener noreferrer" class="text-fg-interactive hover:text-fg-interactive-hover">{t("Track the parcel")}</a>
             )}
-            {fulfillment.deliveredText && <span>{t("Delivered {date}", { date: fulfillment.deliveredText })}</span>}
+            {fulfillment.deliveredText && <span>{t(collected ? "Picked up {date}" : "Delivered {date}", { date: fulfillment.deliveredText })}</span>}
           </li>
         ))}
       </ul>

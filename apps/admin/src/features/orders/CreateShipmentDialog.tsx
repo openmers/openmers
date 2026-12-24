@@ -29,12 +29,15 @@ export function CreateShipmentDialog({
   orderId,
   lines,
   onCreated,
+  pickup = false,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   orderId: string
   lines: Line[]
   onCreated: () => void
+  /** The customer collects it, so there is no carrier. */
+  pickup?: boolean
 }) {
   const [qty, setQty] = useState<Record<string, number>>({})
   const [carrier, setCarrier] = useState("")
@@ -65,7 +68,7 @@ export function CreateShipmentDialog({
       })
     },
     onSuccess: () => {
-      toast.success("Shipment created")
+      toast.success(pickup ? "Packed. Mark it ready to tell the customer." : "Shipment created")
       onOpenChange(false)
       onCreated()
     },
@@ -77,7 +80,7 @@ export function CreateShipmentDialog({
     <FocusModal open={open} onOpenChange={onOpenChange}>
       <FocusModalContent>
         <FocusModalHeader>
-          <FocusModalTitle>Create shipment</FocusModalTitle>
+          <FocusModalTitle>{pickup ? "Prepare for pickup" : "Create shipment"}</FocusModalTitle>
         </FocusModalHeader>
         <FocusModalBody>
           <div className="flex flex-col gap-3">
@@ -86,7 +89,7 @@ export function CreateShipmentDialog({
                 <div className="flex-1">
                   <Text size="small">{line.name}</Text>
                   <Text size="small" className="text-muted-foreground">
-                    {line.quantity} to ship
+                    {line.quantity} {pickup ? "to prepare" : "to ship"}
                   </Text>
                 </div>
                 <div className="flex w-24 flex-col gap-1">
@@ -105,41 +108,45 @@ export function CreateShipmentDialog({
                 </div>
               </div>
             ))}
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="carrier">Carrier</Label>
-              <Input
-                id="carrier"
-                maxLength={120}
-                list="carrier-names"
-                value={carrier}
-                onChange={(e) => setCarrier(e.target.value)}
-              />
-              <CarrierNames id="carrier-names" />
-            </div>
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="tracking">Tracking number</Label>
-              <Input
-                id="tracking"
-                maxLength={120}
-                value={tracking}
-                onChange={(e) => setTracking(e.target.value)}
-              />
-            </div>
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="tracking-url">Tracking link</Label>
-              <Input
-                id="tracking-url"
-                type="url"
-                maxLength={500}
-                aria-describedby="tracking-url-hint"
-                value={page}
-                onChange={(e) => setPage(e.target.value)}
-              />
-              <Hint id="tracking-url-hint">
-                Optional. The carriers in the list have their link ready. For any other, paste the
-                page of this parcel once; its later parcels get their own link.
-              </Hint>
-            </div>
+            {pickup ? null : (
+              <>
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="carrier">Carrier</Label>
+                  <Input
+                    id="carrier"
+                    maxLength={120}
+                    list="carrier-names"
+                    value={carrier}
+                    onChange={(e) => setCarrier(e.target.value)}
+                  />
+                  <CarrierNames id="carrier-names" />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="tracking">Tracking number</Label>
+                  <Input
+                    id="tracking"
+                    maxLength={120}
+                    value={tracking}
+                    onChange={(e) => setTracking(e.target.value)}
+                  />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="tracking-url">Tracking link</Label>
+                  <Input
+                    id="tracking-url"
+                    type="url"
+                    maxLength={500}
+                    aria-describedby="tracking-url-hint"
+                    value={page}
+                    onChange={(e) => setPage(e.target.value)}
+                  />
+                  <Hint id="tracking-url-hint">
+                    Optional. The carriers in the list have their link ready. For any other, paste
+                    the page of this parcel once; its later parcels get their own link.
+                  </Hint>
+                </div>
+              </>
+            )}
             {touched && selectedUnits === 0 ? (
               <Hint variant="error" role="alert">
                 Select at least one line.

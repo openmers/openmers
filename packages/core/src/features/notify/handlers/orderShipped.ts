@@ -1,10 +1,11 @@
 // `fulfillment.shipped` consumer (15-bildirimler §6, 10-kargo §6): one shipment left the warehouse.
 // Only a physical shipment is a customer shipping notice; a digital or since cancelled one succeeds
-// silently, as does a missing recipient or record.
+// silently, as does a missing recipient or record. An order the customer collects is "ready" instead.
 import { fulfillmentLines, fulfillments, orderLines } from "@openmers/db"
 import { and, eq } from "drizzle-orm"
 import type { JobHandler } from "../../../jobs/types"
 import { trackingUrl } from "../../../lib/tracking"
+import { orderPickup } from "../../orders/queries/orderPickup"
 import { buildOrderShippedData, toNotificationLang } from "../types"
 import { buildNotifyStatements, customerName, loadOrderRecipient, orderLinkData } from "./shared"
 
@@ -46,22 +47,30 @@ export const orderShippedHandler: JobHandler = async (job, ctx) => {
   if (lines.length === 0) return
 
   const lang = toNotificationLang(order.lang)
-  const data = {
-    ...buildOrderShippedData({
+  const pickup = await orderPickup(p, order.id)
+  const shipped = () =>
+    buildOrderShippedData({
       number: order.number,
       customerName: customerName(customer),
       lines,
       carrier: fulfillment.carrier,
       trackingNumber: fulfillment.trackingNumber,
       trackingUrl: trackingUrl(fulfillment.trackingUrlTemplate, fulfillment.trackingNumber),
-    }),
-    ...orderLinkData(customer, orderPublicId),
+    })
+  const ready = pickup && {
+    number: order.number,
+    customerName: customerName(customer),
+    lines: lines.map(({ name, quantity }) => ({ name, quantity })),
+    place: pickup.name,
+    ...(pickup.address ? { address: pickup.address } : {}),
+    ...(pickup.note ? { note: pickup.note } : {}),
   }
+  const data = { ...(ready ?? shipped()), ...orderLinkData(customer, orderPublicId) }
 
   const statements = await buildNotifyStatements(p, {
     now: ctx.now,
     sourcePublicId: job.publicId,
-    type: "order_shipped",
+    type: ready ? "order_ready" : "order_shipped",
     salesChannelId: order.channelId,
     lang,
     recipient: email,

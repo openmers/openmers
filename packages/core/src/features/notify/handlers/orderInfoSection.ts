@@ -4,7 +4,13 @@ import { escapeHtml } from "../../../lib/html"
 import type { Platform } from "../../../platform"
 import { orderInfoOf } from "../../orders/info/orderInfo"
 
-const WITH_INFO = new Set(["order_placed", "payment_pending", "order_shipped", "order_delivered"])
+const WITH_INFO = new Set([
+  "order_placed",
+  "payment_pending",
+  "order_shipped",
+  "order_ready",
+  "order_delivered",
+])
 
 /** What the shop's own apps wrote on the order, under the mails about it. */
 export async function orderInfoSection(

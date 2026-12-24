@@ -41,10 +41,25 @@ const KINDS: Record<string, string> = {
   return_rejected: "Return rejected",
 }
 
+// an order the customer collects goes through the same steps
+const PICKUP_KINDS: Record<string, string> = {
+  shipment_created: "Packed for pickup",
+  shipment_shipped: "Ready for pickup",
+  shipment_delivered: "Picked up",
+}
+
 const WHO = { admin: "Staff", customer: "Customer", app: "App", apiKey: "API key", agent: "Agent" }
 
 /** What happened to the order and who did it, newest first. */
-export function OrderHistory({ orderId, currency }: { orderId: string; currency: string }) {
+export function OrderHistory({
+  orderId,
+  currency,
+  pickup = false,
+}: {
+  orderId: string
+  currency: string
+  pickup?: boolean
+}) {
   const [all, setAll] = useState(false)
   const { data, error, refetch } = useQuery(
     rpc.admin.orders.history.queryOptions({ input: { id: orderId } }),
@@ -63,7 +78,7 @@ export function OrderHistory({ orderId, currency }: { orderId: string; currency:
         {items.map((item) => (
           <li key={item.id} className="flex flex-col border-border border-l-2 pl-3">
             <Text size="small" weight="plus">
-              {KINDS[item.kind] ?? item.kind}
+              {(pickup && PICKUP_KINDS[item.kind]) || (KINDS[item.kind] ?? item.kind)}
               {item.amount === null ? "" : `: ${formatMoney(item.amount, currency)}`}
             </Text>
             {item.text ? (
