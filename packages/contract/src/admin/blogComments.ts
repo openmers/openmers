@@ -20,10 +20,24 @@ export const adminBlogCommentSchema = z.object({
   createdAt: z.number().int(),
 })
 
-export const adminBlogCommentsSettingsGet = adminProcedure("settings:read").output(
-  blogCommentsSettingsSchema,
-)
+export const adminBlogCommentsSettingsGet = adminProcedure("settings:read")
+  .meta(
+    agentTool({
+      risk: "read",
+      name: "blog_comments_settings_get",
+      summary: "Read whether visitors may comment on blog posts and whether staff are mailed.",
+    }),
+  )
+  .output(blogCommentsSettingsSchema)
 export const adminBlogCommentsSettingsUpdate = adminProcedure("settings:write")
+  .meta(
+    agentTool({
+      risk: "write",
+      name: "blog_comments_settings_update",
+      summary:
+        "Turn blog comments on or off (`enabled`) and the staff e-mail about a new comment (`commentNotify`); send both.",
+    }),
+  )
   .input(blogCommentsSettingsSchema)
   .output(blogCommentsSettingsSchema)
 

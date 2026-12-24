@@ -9,6 +9,7 @@ export const AGENT_TOOL_NAMES: readonly string[] = `
   apps_installPrivate apps_list apps_resumeWebhooks apps_sessionToken
   apps_uninstall audit_list automations_list automations_testSend automations_update backInStock_settings_get backInStock_settings_update
   backInStock_subscriptions_demand blog_comments_list blog_comments_moderate
+  blog_comments_settings_get blog_comments_settings_update
   campaigns_audience campaigns_create campaigns_delete campaigns_duplicate campaigns_get campaigns_list
   campaigns_preview campaigns_queue campaigns_stop campaigns_testSend campaigns_update
   carts_abandonedList carts_remind carts_reminder_get carts_reminder_update
