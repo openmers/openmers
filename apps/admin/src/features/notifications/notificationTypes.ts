@@ -28,6 +28,7 @@ export type NotificationType =
   | "low_stock_admin"
   | "cart_reminder"
   | "draft_order"
+  | "gift_card"
   | "back_in_stock"
   | "alert_admin"
   | "company_approved"
@@ -65,6 +66,7 @@ export const NOTIFICATION_TYPE_ORDER: readonly NotificationType[] = [
   "low_stock_admin",
   "cart_reminder",
   "draft_order",
+  "gift_card",
   "back_in_stock",
   "alert_admin",
   "company_approved",
@@ -103,6 +105,7 @@ export const NOTIFICATION_LABELS: Record<NotificationType, string> = {
   low_stock_admin: "Low stock (admin)",
   cart_reminder: "Abandoned cart reminder",
   draft_order: "Prepared order with payment link",
+  gift_card: "Gift card from the shop",
   back_in_stock: "Back in stock",
   alert_admin: "System alert (admin)",
   company_approved: "Company approved",

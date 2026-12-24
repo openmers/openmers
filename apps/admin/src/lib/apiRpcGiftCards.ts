@@ -7,6 +7,7 @@ export const giftCardsRpc = {
     key: () => [["admin", "giftCards"]],
     list: procedure(["admin", "giftCards", "list"], giftCards.list),
     create: procedure(["admin", "giftCards", "create"], giftCards.create),
+    update: procedure(["admin", "giftCards", "update"], giftCards.update),
     void: procedure(["admin", "giftCards", "void"], giftCards.void),
   },
 }

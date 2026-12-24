@@ -18,9 +18,11 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { useChannelCurrency } from "../../lib/useChannelCurrency"
 import { currencyFractionDigits, toMinorUnits } from "../prices/money"
+import { GiftCardRecipient } from "./GiftCardRecipient"
 
-function expiryFromDate(value: string): number | null {
+export function expiryFromDate(value: string): number | null {
   if (!value) return null
   const [year, month, day] = value.split("-").map(Number)
   if (!year || !month || !day) return null
@@ -31,10 +33,13 @@ function expiryFromDate(value: string): number | null {
 export function CreateGiftCardDialog() {
   const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)
+  const shopCurrency = useChannelCurrency()
   const [amount, setAmount] = useState("")
-  const [currency, setCurrency] = useState("USD")
+  const [currency, setCurrency] = useState<string | null>(null)
   const [note, setNote] = useState("")
   const [expiresOn, setExpiresOn] = useState("")
+  const [email, setEmail] = useState("")
+  const [message, setMessage] = useState("")
   const [code, setCode] = useState<string | null>(null)
 
   const create = useMutation({
@@ -43,6 +48,7 @@ export function CreateGiftCardDialog() {
       currency: string
       note?: string
       expiresAt: number | null
+      sendTo?: { email: string; message?: string }
     }) => rpc.admin.giftCards.create(input),
     onSuccess: (result) => {
       setCode(result.code)
@@ -53,14 +59,17 @@ export function CreateGiftCardDialog() {
   function close() {
     setOpen(false)
     setAmount("")
-    setCurrency("USD")
+    setCurrency(null)
     setNote("")
     setExpiresOn("")
+    setEmail("")
+    setMessage("")
     setCode(null)
     create.reset()
   }
 
-  const codeCurrency = currency.trim().toUpperCase()
+  const shown = currency ?? shopCurrency ?? ""
+  const codeCurrency = shown.trim().toUpperCase()
   const currencyValid = /^[A-Z]{3}$/.test(codeCurrency)
   const parsedMinor = toMinorUnits(amount, codeCurrency)
   const amountValid = parsedMinor !== null && parsedMinor > 0
@@ -86,6 +95,9 @@ export function CreateGiftCardDialog() {
       currency: codeCurrency,
       ...(trimmedNote ? { note: trimmedNote } : {}),
       expiresAt: expiryFromDate(expiresOn),
+      ...(email.trim()
+        ? { sendTo: { email: email.trim(), message: message.trim() || undefined } }
+        : {}),
     })
   }
 
@@ -109,7 +121,11 @@ export function CreateGiftCardDialog() {
                     <Input id="gift-card-code" readOnly value={code} />
                     <Copy content={code} />
                   </div>
-                  <Hint>Give the code to the customer; it cannot be shown again.</Hint>
+                  <Hint>
+                    {email.trim()
+                      ? `It is on its way to ${email.trim()}; it cannot be shown again.`
+                      : "Give the code to the customer; it cannot be shown again."}
+                  </Hint>
                 </div>
               </FocusModalBody>
               <FocusModalFooter>
@@ -154,7 +170,7 @@ export function CreateGiftCardDialog() {
                   <Input
                     id="gift-card-currency"
                     maxLength={3}
-                    value={currency}
+                    value={shown}
                     disabled={create.isPending}
                     aria-invalid={currencyError ? true : undefined}
                     aria-describedby={currencyError ? "gift-card-currency-error" : undefined}
@@ -194,6 +210,13 @@ export function CreateGiftCardDialog() {
                     </Hint>
                   ) : null}
                 </div>
+                <GiftCardRecipient
+                  email={email}
+                  message={message}
+                  disabled={create.isPending}
+                  onEmail={setEmail}
+                  onMessage={setMessage}
+                />
               </FocusModalBody>
               <FocusModalFooter>
                 <FocusModalClose asChild>

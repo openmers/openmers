@@ -29,4 +29,5 @@ export {
   type GiftCardStatus,
   type GiftCardView,
 } from "./types"
+export { updateGiftCard } from "./update"
 export { type VoidGiftCardInput, voidGiftCard } from "./void"

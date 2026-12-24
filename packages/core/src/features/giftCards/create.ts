@@ -5,6 +5,7 @@ import { affected, type Platform } from "../../platform"
 import { auditStatement } from "../audit"
 import { auditActorOf } from "../customers/account/auditActor"
 import { newPublicId, PUBLIC_ID_PREFIXES } from "../ids"
+import { buildNotifyStatements, toNotificationLang } from "../notify"
 import {
   generateGiftCardCode,
   giftCardLast4,
@@ -28,6 +29,8 @@ export type CreateGiftCardInput = {
   actor?: CtxActor
   now?: number
   requestId?: string
+  /** Mails the code; the plain code leaves the shop only this way or by hand. */
+  sendTo?: { email: string; message?: string; lang: string; url?: string }
 }
 
 export type CreateGiftCardResult = { code: string; giftCard: GiftCardView }
@@ -40,7 +43,7 @@ function normalizeCurrency(currency: string): string {
   return value
 }
 
-function normalizeNote(note: string | null | undefined): string | null {
+export function normalizeNote(note: string | null | undefined): string | null {
   if (note === null || note === undefined) return null
   const trimmed = note.trim()
   if (trimmed.length === 0) return null
@@ -50,7 +53,10 @@ function normalizeNote(note: string | null | undefined): string | null {
   return trimmed
 }
 
-function normalizeExpiresAt(expiresAt: number | null | undefined, now: number): number | null {
+export function normalizeExpiresAt(
+  expiresAt: number | null | undefined,
+  now: number,
+): number | null {
   if (expiresAt === null || expiresAt === undefined) return null
   if (!Number.isSafeInteger(expiresAt) || expiresAt <= 0) {
     throw new GiftCardError(
@@ -60,6 +66,11 @@ function normalizeExpiresAt(expiresAt: number | null | undefined, now: number): 
   }
   if (expiresAt <= now) throw new GiftCardError("INVALID_INPUT", "expiresAt must be in the future")
   return expiresAt
+}
+
+function moneyText(amount: number, currency: string, lang: string): string {
+  const format = new Intl.NumberFormat(lang, { style: "currency", currency })
+  return format.format(amount / 10 ** (format.resolvedOptions().maximumFractionDigits ?? 2))
 }
 
 /**
@@ -106,6 +117,30 @@ export async function createGiftCard(
   const codeLast4 = giftCardLast4(normalized)
   const publicId = newPublicId(PUBLIC_ID_PREFIXES.gift_cards)
 
+  const mail = input.sendTo
+    ? await buildNotifyStatements(platform, {
+        now,
+        sourcePublicId: publicId,
+        type: "gift_card",
+        salesChannelId: input.channelId,
+        lang: toNotificationLang(input.sendTo.lang),
+        recipient: input.sendTo.email,
+        data: {
+          amount: moneyText(input.amount, currency, input.sendTo.lang),
+          code,
+          message: input.sendTo.message?.trim() || undefined,
+          expires:
+            expiresAt === null
+              ? undefined
+              : new Intl.DateTimeFormat(input.sendTo.lang, {
+                  dateStyle: "long",
+                  timeZone: "UTC",
+                }).format(expiresAt),
+          url: input.sendTo.url,
+        },
+      })
+    : []
+
   const result = await platform.atomic([
     platform.db
       .insert(giftCards)
@@ -140,11 +175,13 @@ export async function createGiftCard(
           codeLast4,
           note,
           expiresAt,
+          ...(input.sendTo ? { mailed: true } : {}),
         },
         requestId: input.requestId,
       },
       now,
     ),
+    ...mail,
   ])
   if (!affected(result, 0)) throw new GiftCardError("CONFLICT", "gift card could not be created")
 

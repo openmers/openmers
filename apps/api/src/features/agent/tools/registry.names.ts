@@ -162,6 +162,7 @@ export const EXPECTED_TOOL_NAMES = [
   "fulfillments_markShipped",
   "gift_cards_create",
   "gift_cards_list",
+  "gift_cards_update",
   "gift_cards_void",
   "markets_create",
   "markets_delete",

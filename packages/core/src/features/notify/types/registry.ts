@@ -16,6 +16,7 @@ import { companyRejectedType } from "./company_rejected"
 import { draftOrderType } from "./draft_order"
 import { emailConfirmType } from "./email_confirm"
 import { exportReadyType } from "./export_ready"
+import { giftCardType } from "./gift_card"
 import { lowStockAdminType } from "./low_stock_admin"
 import { newOrderAdminType } from "./new_order_admin"
 import { orderCancelledType } from "./order_cancelled"
@@ -69,6 +70,7 @@ export const NOTIFICATION_TYPES = {
   return_rejected: returnRejectedType,
   payment_pending: paymentPendingType,
   payment_due: paymentDueType,
+  gift_card: giftCardType,
   bank_transfer: bankTransferType,
   new_order_admin: newOrderAdminType,
   order_cancelled_admin: orderCancelledAdminType,

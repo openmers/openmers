@@ -10,12 +10,13 @@ afterEach(() => {
   toast.dismiss()
 })
 
-const PERMS = ["customers:read", "customers:write"]
+const PERMS = ["customers:read", "customers:write", "channels:read"]
 
 async function openDialog(create?: () => unknown) {
   const api = mockApi({
     "admin.me": me(PERMS),
     "admin.giftCards.list": () => ({ items: [] }),
+    "admin.channels.list": () => [{ code: "main", isDefault: true, defaultCurrency: "USD" }],
     "admin.giftCards.create":
       create ??
       (() => ({
@@ -37,6 +38,7 @@ async function openDialog(create?: () => unknown) {
   const user = userEvent.setup()
   await user.click(await screen.findByRole("button", { name: "Create gift card" }))
   const dialog = within(await screen.findByRole("dialog"))
+  await waitFor(() => expect(dialog.getByLabelText("Currency")).toHaveValue("USD"))
   return { api, user, dialog }
 }
 
@@ -78,6 +80,20 @@ describe("CreateGiftCardDialog", () => {
     ).toBeInTheDocument()
     expect(screen.getByLabelText("Gift card code")).toHaveValue("ABCD-EFGH-IJKL-MNOP")
   })
+
+  it("mails the code with a message", async () => {
+    const { api, user, dialog } = await openDialog()
+    await user.type(dialog.getByLabelText("Amount"), "5")
+    expect(dialog.queryByLabelText("Message in the mail (optional)")).not.toBeInTheDocument()
+    await user.type(dialog.getByLabelText("E-mail it to (optional)"), "ada@example.com")
+    await user.type(dialog.getByLabelText("Message in the mail (optional)"), "Enjoy")
+    await user.click(dialog.getByRole("button", { name: "Create gift card" }))
+    expect(await screen.findByText(/on its way to ada@example.com/)).toBeInTheDocument()
+    expect(api.callsTo("admin.giftCards.create")[0]?.input).toMatchObject({
+      sendTo: { email: "ada@example.com", message: "Enjoy" },
+    })
+  })
+
   it("limits the expiry to today or later and blocks a past date", async () => {
     const { user, dialog } = await openDialog()
     const expires = dialog.getByLabelText("Expires (optional)")

@@ -19,8 +19,11 @@ import { toApiError } from "../../lib/apiError"
 import { formatDate, formatMoney } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
 import { CreateGiftCardDialog } from "./CreateGiftCardDialog"
+import { EditGiftCard } from "./EditGiftCard"
 import { VoidGiftCardButton } from "./VoidGiftCardButton"
 
+// a card runs to the end of its last day in UTC
+const lastDay = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" })
 const STATUS_LABELS = { active: "Unused", redeemed: "Redeemed", void: "Void" } as const
 
 /** Gift cards: list with last four digits, create and void. The plain code only appears on create. */
@@ -80,14 +83,21 @@ export function GiftCardsPage() {
                 </TableCell>
                 <TableCell>{STATUS_LABELS[item.status]}</TableCell>
                 <TableCell>{item.note ?? "—"}</TableCell>
-                <TableCell>{item.expiresAt === null ? "—" : formatDate(item.expiresAt)}</TableCell>
+                <TableCell>
+                  {item.expiresAt === null ? "—" : lastDay.format(item.expiresAt)}
+                </TableCell>
                 <TableCell>
                   {item.redeemedAt === null ? "—" : formatDate(item.redeemedAt)}
                 </TableCell>
                 <TableCell>{formatDate(item.createdAt)}</TableCell>
                 {canWrite ? (
                   <TableCell className="text-right">
-                    {item.status === "active" ? <VoidGiftCardButton id={item.publicId} /> : null}
+                    {item.status === "active" ? (
+                      <div className="flex justify-end gap-2">
+                        <EditGiftCard card={item} />
+                        <VoidGiftCardButton id={item.publicId} />
+                      </div>
+                    ) : null}
                   </TableCell>
                 ) : null}
               </TableRow>
