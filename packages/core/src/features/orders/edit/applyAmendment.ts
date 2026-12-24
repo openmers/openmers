@@ -45,15 +45,13 @@ const lineIdOf = (publicId: string) =>
   sql`(SELECT "id" FROM "order_lines" WHERE "public_id" = ${publicId})`
 
 /**
- * Applies an amendment (07-siparis §4) in one `atomic()`: line quantities/removals/additions, their
- * tax lines, the reserved stock, the order totals and one `orders:amend` audit row plus an
- * `amended` order event.
+ * Applies an amendment (07-siparis §4) in one `atomic()`: lines, their tax lines, the reserved stock,
+ * the order totals, one `orders:amend` audit row and one `amended` order event.
  *
- * The write is optimistic: the audit row is written first, bound to `orders.updated_at =
- * expectedVersion` and to enough stock; every other statement follows that row, so a concurrent
- * change or short stock writes nothing and reports a conflict. The same `requestId` is idempotent
- * (`applied: false`, no second row). Line-level blockers come from `buildAmendment`; cases whose
- * totals or stock would go wrong are refused by `planAmendment`. Shipping is kept as charged.
+ * The audit row is written first, bound to `orders.updated_at = expectedVersion` and to enough stock;
+ * every other statement follows it, so a concurrent change or short stock writes nothing and reports a
+ * conflict. The same `requestId` is idempotent (`applied: false`, no second row). Line-level blockers
+ * come from `buildAmendment`, the rest from `planAmendment`. Shipping is kept as charged.
  */
 export async function applyAmendment(
   ctx: OrderAdminCtx,
@@ -155,6 +153,8 @@ export async function applyAmendment(
             unitPriceGross: line.after.unitPriceGross,
             baseUnitPrice: line.after.unitPriceGross,
             surcharge: 0,
+            unitCost: sql`(SELECT v."cost" FROM "product_variants" v WHERE v."public_id" = ${line.variantId}
+              AND v."cost_currency" = (SELECT "currency" FROM "orders" WHERE "id" = ${orderId}))`,
             quantity: line.after.quantity,
             stockUnits: sql`${line.after.quantity} * ${ofVariant("unit_factor")}`,
             locationId: sources[0]?.locationId ?? null,

@@ -58,6 +58,16 @@ export function sniffFile(b: Uint8Array): FileMime | null {
   return ascii(b, 30, "mimetypeapplication/epub+zip") ? "application/epub+zip" : "application/zip"
 }
 
+export type VideoMime = "video/mp4" | "video/webm"
+
+/** `null` = not an accepted video. A QuickTime file has the same box layout but browsers do not play it. */
+export function sniffVideo(b: Uint8Array): VideoMime | null {
+  if (ascii(b, 4, "ftyp") && !ascii(b, 8, "qt  ")) return "video/mp4"
+  const ebml = b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3
+  if (!ebml) return null
+  return new TextDecoder("latin1").decode(b.subarray(0, 64)).includes("webm") ? "video/webm" : null
+}
+
 /** `null` = not an accepted image (unknown, truncated, SVG/HTML, zero size). */
 export function sniffMagic(b: Uint8Array): Sniffed | null {
   let out: Sniffed | null = null

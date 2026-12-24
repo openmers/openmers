@@ -35,7 +35,7 @@ export const AGENT_TOOL_NAMES: readonly string[] = `
   fulfillments_create fulfillments_list fulfillments_markDelivered fulfillments_markShipped
   gift_cards_create gift_cards_list gift_cards_void
   markets_create markets_delete markets_list markets_missingTranslations markets_update
-  media_confirm media_create media_delete media_list
+  media_confirm media_create media_delete media_folders media_list media_replace media_update media_usage
   menus_delete menus_duplicate menus_get menus_list
   menus_set notifications_list notifications_preview notifications_service_events notifications_service_stop notifications_service_try notifications_service_use notifications_settings_staff notifications_settings_update
   notifications_templates_get notifications_templates_reset notifications_templates_save notifications_testSend
@@ -55,7 +55,7 @@ export const AGENT_TOOL_NAMES: readonly string[] = `
   posts_delete posts_duplicate posts_get posts_list
   posts_set_channels posts_set_tags posts_update postTags_create
   postTags_delete postTags_get postTags_list postTags_update
-  priceLists_create priceLists_delete priceLists_duplicate priceLists_list
+  priceLists_create priceLists_delete priceLists_duplicate priceLists_follow priceLists_list
   priceLists_update prices_get prices_noPrice prices_set
   products_create products_createMany products_delete products_deleteMany
   products_digital_attach products_digital_list products_digital_remove products_duplicate
@@ -66,9 +66,9 @@ export const AGENT_TOOL_NAMES: readonly string[] = `
   products_variants_update products_variants_updateMany promotions_codes promotions_create promotions_create_codes promotions_delete promotions_duplicate
   promotions_get promotions_list promotions_set_channels promotions_update
   recordFields_get recordFields_set redirects_create redirects_delete redirects_import redirects_list
-  redirects_update reports_export reports_lowStock reports_newReturning
-  reports_overview reports_paymentMethods reports_rebuild reports_taxSummary
-  reports_topCustomers reports_topProducts returns_approve returns_create
+  redirects_update reports_export reports_live reports_lowStock reports_newReturning
+  reports_overview reports_paymentMethods reports_profit reports_rebuild reports_taxSummary
+  reports_topCustomers reports_topProducts reports_visits returns_approve returns_create
   returns_get returns_list returns_receive returns_reject
   returns_setShipment returns_settings_get returns_settings_update reviews_list
   reviews_moderate reviews_moderateMany reviews_reply reviews_settings_get

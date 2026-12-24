@@ -2,6 +2,7 @@ import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
 import { adminReportsExport } from "./reportsExport"
+import { adminReportsLive, adminReportsProfit, adminReportsVisits } from "./reportsVisits"
 
 // Admin reports (05-ticaret/16-raporlama.md sections 4 and 6). Every read is scoped to the request
 // channel; the input never carries a channel. Money stays integer minor units per currency.
@@ -228,6 +229,9 @@ export const adminReports = {
   paymentMethods: adminReportsPaymentMethods,
   newReturning: adminReportsNewReturning,
   taxSummary: adminReportsTaxSummary,
+  visits: adminReportsVisits,
+  live: adminReportsLive,
+  profit: adminReportsProfit,
   rebuild: adminReportsRebuild,
   export: adminReportsExport,
 }

@@ -41,7 +41,7 @@ it("reorders and removes images, saving the whole list each time", async () => {
     </QueryClientProvider>,
   )
   const user = userEvent.setup()
-  expect(await screen.findByLabelText("Upload images")).toBeEnabled()
+  expect(await screen.findByLabelText("Upload images or videos")).toBeEnabled()
   await user.click(await screen.findByRole("button", { name: "Move b.jpg forward" }))
   await waitFor(() => expect(ids).toEqual(["b", "a"]))
   await waitFor(() => expect(screen.getByRole("button", { name: "Remove b.jpg" })).toBeEnabled())

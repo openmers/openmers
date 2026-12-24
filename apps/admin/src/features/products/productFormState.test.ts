@@ -12,6 +12,7 @@ const detail: ProductDetail = {
   publicId: "prod_1",
   version: 3,
   status: "draft",
+  publishAt: null,
   robots: null,
   vendor: null,
   productType: null,

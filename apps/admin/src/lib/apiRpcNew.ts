@@ -112,6 +112,10 @@ export const newRpc = {
     confirm: procedure(["admin", "media", "confirm"], media.confirm),
     list: procedure(["admin", "media", "list"], media.list),
     delete: procedure(["admin", "media", "delete"], media.delete),
+    update: procedure(["admin", "media", "update"], media.update),
+    replace: procedure(["admin", "media", "replace"], media.replace),
+    usage: procedure(["admin", "media", "usage"], media.usage),
+    folders: procedure(["admin", "media", "folders"], media.folders),
   },
   channels: {
     key: () => [["admin", "channels"]],

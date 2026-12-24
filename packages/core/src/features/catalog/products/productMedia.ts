@@ -6,7 +6,7 @@ import {
   productOptions,
   products,
 } from "@openmers/db"
-import { and, asc, eq, inArray, isNull, like } from "drizzle-orm"
+import { and, asc, eq, inArray, isNull, like, or } from "drizzle-orm"
 import type { AtomicStatement } from "../../../platform"
 import { auditStatement } from "../../audit"
 import { enqueueStatement } from "../../outbox"
@@ -20,6 +20,8 @@ export type ProductMediaItem = {
   width: number | null
   height: number | null
   sizes: number[]
+  alt: string | null
+  mime: string | null
 }
 
 const view = {
@@ -29,6 +31,8 @@ const view = {
   width: media.width,
   height: media.height,
   sizes: media.sizes,
+  alt: media.alt,
+  mime: media.mime,
 }
 /** What the storefront can show; the same rule as the catalog index. */
 const shown = and(eq(media.status, "ready"), eq(media.bucket, "public"))
@@ -119,7 +123,7 @@ export async function setProductMedia(
               inArray(media.publicId, [...mediaIds]),
               eq(mediaChannels.channelId, ctx.channel.id),
               isNull(media.ownerKind),
-              like(media.mime, "image/%"),
+              or(like(media.mime, "image/%"), like(media.mime, "video/%")),
               shown,
             ),
           )
@@ -127,7 +131,7 @@ export async function setProductMedia(
   const assets = mediaIds.map((id, position) => {
     const assetId = rowIds.get(id)
     if (assetId === undefined) {
-      throw new CatalogError("INVALID_INPUT", `${id} is not an image of the media library`)
+      throw new CatalogError("INVALID_INPUT", `${id} is not an image or video of the media library`)
     }
     return { productId, optionValueId, assetId, position, createdAt: ctx.now }
   })

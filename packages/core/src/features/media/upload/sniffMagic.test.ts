@@ -1,6 +1,6 @@
 import { gif, jpeg, png, webpExtended, webpLossless, webpLossy } from "@openmers/test-utils"
 import { describe, expect, it } from "vitest"
-import { sniffFile, sniffMagic } from "./sniffMagic"
+import { sniffFile, sniffMagic, sniffVideo } from "./sniffMagic"
 
 const text = (s: string) => new TextEncoder().encode(s)
 
@@ -47,5 +47,14 @@ describe("sniffMagic", () => {
     expect(sniffFile(text(`${zipHead}mimetypeapplication/epub+zip`))).toBe("application/epub+zip")
     expect(sniffFile(text("<html></html>"))).toBeNull()
     expect(sniffFile(png(10, 10))).toBeNull()
+  })
+
+  it("sniffVideo accepts what browsers play and refuses QuickTime", () => {
+    expect(sniffVideo(text("\0\0\0\x18ftypisom"))).toBe("video/mp4")
+    expect(sniffVideo(text("\0\0\0\x14ftypqt  "))).toBeNull()
+    expect(sniffVideo(new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, ...text("..webm")]))).toBe(
+      "video/webm",
+    )
+    expect(sniffVideo(new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, ...text("matroska")]))).toBeNull()
   })
 })

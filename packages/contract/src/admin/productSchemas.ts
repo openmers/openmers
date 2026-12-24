@@ -95,6 +95,13 @@ const labelOrNull = z.string().trim().min(1).max(200).nullish()
 
 const productPatchSchema = z.object({
   status: productStatusSchema.optional(),
+  publishAt: z
+    .number()
+    .int()
+    .nullish()
+    .describe(
+      "Epoch ms at which a draft goes live by itself (within five minutes); null clears it.",
+    ),
   robots: z.string().max(200).nullish(),
   vendor: labelOrNull.describe("Brand or maker; shown to shoppers and sent to shopping sites."),
   productType: labelOrNull.describe("What kind of product it is, e.g. T-shirt."),

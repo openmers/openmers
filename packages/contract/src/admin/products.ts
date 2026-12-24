@@ -42,6 +42,7 @@ const productDetailSchema = z.object({
   publicId: z.string(),
   version: z.number().int(),
   status: productStatusSchema,
+  publishAt: z.number().int().nullable(),
   robots: z.string().nullable(),
   vendor: z.string().nullable(),
   productType: z.string().nullable(),

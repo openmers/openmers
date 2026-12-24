@@ -1,4 +1,5 @@
 export const IMAGE_ACCEPT = "image/png,image/jpeg,image/webp,image/gif"
+export const VIDEO_ACCEPT = "video/mp4,video/webm"
 
 export type EditorImageDeps = {
   upload: (file: File) => Promise<string>

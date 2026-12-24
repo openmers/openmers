@@ -132,4 +132,28 @@ describe("MediaPage", () => {
     expect(screen.getByRole("cell", { name: "med_pdf" })).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Upload" })).not.toBeInTheDocument()
   })
+
+  it("edits a file and shows where it is used", async () => {
+    const api = mockApi({
+      "admin.me": me(["media:read", "media:write"]),
+      "admin.media.list": () => ({ items, nextCursor: null }),
+      "admin.media.folders": () => ({ items: ["Banners"] }),
+      "admin.media.usage": () => ({ items: [{ kind: "product", id: "prod_1", label: "Mug" }] }),
+      "admin.media.update": () => ({ ok: true }),
+    })
+    const user = userEvent.setup()
+    renderApp("/media?embedded=1")
+    await user.click(await screen.findByRole("button", { name: "Edit med_img" }))
+    expect(await screen.findByRole("link", { name: "Mug" })).toBeInTheDocument()
+    await user.type(screen.getByLabelText("Alternative text"), "Our logo")
+    await user.click(screen.getByRole("button", { name: "Save" }))
+    await waitFor(() =>
+      expect(api.callsTo("admin.media.update").at(-1)?.input).toEqual({
+        id: "med_img",
+        fileName: "logo.png",
+        alt: "Our logo",
+        folder: null,
+      }),
+    )
+  })
 })

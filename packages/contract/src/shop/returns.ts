@@ -33,6 +33,9 @@ export const returnViewSchema = returnSummarySchema.extend({
   shipmentStatus: returnShipmentStatusSchema.nullable(),
   trackingNumber: z.string().nullable(),
   lines: z.array(returnLineSchema),
+  /** Kept from the refund: a share of the price and a fixed amount in the order's currency. */
+  restockingPercent: z.number().int().optional(),
+  returnShippingFee: z.number().int().optional(),
 })
 
 const orderId = z.string().min(1).max(64)
@@ -51,6 +54,16 @@ export const shopReturnSettingsSchema = z.object({
   customerCanRequest: z.boolean(),
   /** Store address the goods go back to; empty when the store has none. */
   returnAddress: z.string(),
+  /** What is kept unless it is a legal withdrawal; missing = nothing. */
+  fees: z
+    .object({
+      restockingPercent: z.number().int(),
+      shippingFee: z.number().int(),
+      currency: z.string(),
+    })
+    .nullish(),
+  /** Some products are sold without returns. */
+  finalSale: z.boolean().optional(),
 })
 
 export const shopReturns = {

@@ -158,11 +158,12 @@ describeOnTargets("return refund job", (getDb) => {
     expect(one("SELECT refunded_amount FROM payments WHERE public_id = 'pay_1'")).toBe(4100)
   })
 
-  it("kind other never refunds shipping, even when it completes the order", async () => {
+  it("kind other never refunds shipping and keeps the fees written on the return", async () => {
     const { receive } = await setup(getDb(), "settled")
     const { run, amount } = await receive(3, "other")
+    getDb().prepare("UPDATE returns SET restocking_percent = 10, return_shipping_fee = 300").run()
     await run()
-    expect(amount()).toBe(3600)
+    expect(amount()).toBe(3600 - 360 - 300)
   })
 })
 

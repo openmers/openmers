@@ -95,6 +95,9 @@ export const returns = sqliteTable(
       .$type<{ order_line_id: number; quantity: number; restockable: boolean }[]>()
       .notNull(),
     reason: text("reason"),
+    // what the shop keeps from the refund, by its rules on the day of the request
+    restockingPercent: integer("restocking_percent").notNull().default(0),
+    returnShippingFee: integer("return_shipping_fee").notNull().default(0),
     // the merchant's note when rejecting; plain text, at most 1000 chars (enforced in core)
     rejectionReason: text("rejection_reason"),
     state: text("state", { enum: returnStates }).notNull().default("requested"),

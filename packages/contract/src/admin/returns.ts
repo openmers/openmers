@@ -22,6 +22,21 @@ export const returnSettingsSchema = z.object({
   customerCanRequest: z.boolean(),
   autoApprove: z.boolean(),
   autoCompleteDelivered: z.boolean(),
+  /** For returns that are not a legal withdrawal, which always gets the full price back. */
+  rules: z.object({
+    restockingPercent: z.number().int().min(0).max(100).describe("Share of the price kept."),
+    shippingFee: z
+      .number()
+      .int()
+      .min(0)
+      .max(100_000_000)
+      .describe("Kept for sending back; minor units of the channel's default currency."),
+    finalSaleTag: z
+      .string()
+      .trim()
+      .max(100)
+      .describe("Products with this label are not taken back; empty = none."),
+  }),
 })
 
 export const adminReturnsSettingsGet = adminProcedure("settings:read")
@@ -33,7 +48,7 @@ export const adminReturnsSettingsUpdate = adminProcedure("settings:write")
     agentTool({
       risk: "write",
       summary:
-        "Update the current channel's return window, text, request policy and delivered-order auto-completion.",
+        "Update the current channel's return window, text, request policy, fees, final-sale label and delivered-order auto-completion.",
     }),
   )
   .input(returnSettingsSchema.partial())
@@ -100,6 +115,7 @@ export const adminReturnsCreate = adminProcedure("orders:write")
       reason: z.string().trim().max(500).optional(),
       noticeChannel: noticeChannelSchema.optional(),
       autoApprove: z.boolean().optional(),
+      waiveFees: z.boolean().optional().describe("Give the full price back despite the fees."),
     }),
   )
   .output(z.object({ id: z.string() }))

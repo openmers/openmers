@@ -21,13 +21,14 @@ import { purgeSent, requeueStuck } from "../features/outbox"
 import { OUTBOX_LIMITS, type OutboxLimits } from "../features/outbox/types"
 import type { PaymentRegistry } from "../features/payments"
 import { maintainPriceLists } from "../features/pricing"
-import { verifyRecentDays } from "../features/reports"
+import { purgeVisits, verifyRecentDays } from "../features/reports"
 import { claimRun, finishRun, lastDoneRunAt } from "../features/scheduled"
 import { getSettings, resolveSetting } from "../features/settings"
 import type { Platform } from "../platform"
 import { CHECKOUT_TASKS, MAINTENANCE_TASKS } from "./maintenanceTasks"
 import { purgeExpiredAuth } from "./purgeExpiredAuth"
 import { runAlertCheck } from "./runAlertCheck"
+import { runScheduledPublishing } from "./runScheduledPublishing"
 import { runStockAudit } from "./runStockAudit"
 
 /** 04-olaylar-isler-outbox "5 min sweep": the period key is also 5 minutes. */
@@ -185,6 +186,7 @@ export async function runMaintenanceOnce(
     verifyReports: reports,
     retentionSweep: retention,
     autoCompleteDelivered: autoComplete,
+    purgeVisits: await daily(MAINTENANCE_TASKS.purgeVisits, () => purgeVisits(platform, input.now)),
     refreshCatalogSales: await daily(MAINTENANCE_TASKS.refreshCatalogSales, () =>
       refreshSalesRanks(platform).then(() => 0),
     ),
@@ -203,6 +205,10 @@ export async function runMaintenanceOnce(
     expirePriceLists: await run(MAINTENANCE_TASKS.expirePriceLists, async () => {
       const since = await lastDoneRunAt(platform, MAINTENANCE_TASKS.expirePriceLists)
       return maintainPriceLists({ platform, now: input.now }, since)
+    }),
+    publishScheduled: await run(MAINTENANCE_TASKS.publishScheduled, async () => {
+      const since = await lastDoneRunAt(platform, MAINTENANCE_TASKS.publishScheduled)
+      return runScheduledPublishing(platform, input.now, since)
     }),
     deadManSwitch: await run(MAINTENANCE_TASKS.deadManSwitch, async () => {
       const result = await runDeadManSwitch(platform, { now: input.now })

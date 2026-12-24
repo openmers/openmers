@@ -1,5 +1,5 @@
 import { priceLists, priceListTargets, prices } from "@openmers/db"
-import { and, eq, ne, sql } from "drizzle-orm"
+import { and, eq, isNotNull, ne, sql } from "drizzle-orm"
 import { type AtomicStatement, affected } from "../../../platform"
 import { auditStatement } from "../../audit"
 import { auditActorOf } from "../../catalog/products/types"
@@ -19,6 +19,14 @@ export async function deletePriceList(
   const notBase = sql`${priceLists.type} <> 'base'`
   const guard = priceListGuard(input.publicId, channelId, notBase)
   const listId = priceListIdByPublicId(input.publicId, channelId)
+  const follower = await p.db
+    .select({ name: priceLists.name })
+    .from(priceLists)
+    .where(and(eq(priceLists.fxSourcePriceListId, listId), isNotNull(priceLists.followRule)))
+    .limit(1)
+  if (follower[0]) {
+    throw new PricingError("CONFLICT", `"${follower[0].name}" takes its prices from this list`)
+  }
 
   const stmts: AtomicStatement[] = [
     auditStatement(

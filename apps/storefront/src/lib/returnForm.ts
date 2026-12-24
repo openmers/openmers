@@ -71,6 +71,7 @@ const RETURN_ERROR_MESSAGES: Record<string, string> = {
   invalid_kind: "Choose a return type.",
   reason_too_long: "Keep the reason under 500 characters.",
   window_closed: "The return window for this order has closed.",
+  final_sale: "One of these products is sold without returns.",
   returns_disabled: "Returns are not available for this order.",
   invalid_return: "This return does not match the order.",
   request_failed: "Something went wrong. Please try again in a moment.",
@@ -94,6 +95,7 @@ export function returnStatusMessage(code: string | null): string | null {
 /** API return errors keep their domain codes; anything unexpected becomes one generic message. */
 export function returnErrorCode(code: string | undefined): string {
   if (code === "WINDOW_CLOSED") return "window_closed"
+  if (code === "FINAL_SALE") return "final_sale"
   if (code === "CUSTOMER_RETURNS_DISABLED") return "returns_disabled"
   if (code === "INVALID_INPUT" || code === "CONFLICT" || code === "NOT_FOUND")
     return "invalid_return"

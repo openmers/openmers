@@ -4,8 +4,8 @@ import {
   pageCreateInputSchema,
   pageUpdateInputSchema,
 } from "@openmers/contract"
+import { dateInput, dateMs } from "../../lib/dateInput"
 import { filledTranslations, mergeLangs } from "../../lib/languages"
-import { dateInput, dateMs } from "../blog/postsForm"
 
 type Client = ContractClient<typeof contract>
 export type PageListItem = Awaited<ReturnType<Client["admin"]["pages"]["list"]>>["items"][number]

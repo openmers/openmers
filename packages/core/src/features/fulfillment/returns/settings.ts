@@ -9,6 +9,13 @@ import {
   type SettingRow,
   setSetting,
 } from "../../settings"
+import {
+  NO_RETURN_RULES,
+  RETURN_RULES_KEY,
+  type ReturnRules,
+  readReturnRules,
+  returnRulesSchema,
+} from "./rules"
 import type { ReturnCtx } from "./types"
 
 /** Per-channel return settings (10-kargo §3); values fall back to these documented defaults. */
@@ -23,6 +30,7 @@ export type ReturnSettings = {
   autoApprove: boolean
   /** Move delivered orders to `completed` once the return window closes. */
   autoCompleteDelivered: boolean
+  rules: ReturnRules
 }
 
 export const RETURN_SETTINGS_DEFAULTS: ReturnSettings = {
@@ -31,6 +39,7 @@ export const RETURN_SETTINGS_DEFAULTS: ReturnSettings = {
   customerCanRequest: true,
   autoApprove: false,
   autoCompleteDelivered: true,
+  rules: NO_RETURN_RULES,
 }
 
 export const RETURN_MAX_DAYS_KEY = "returns.maxDays"
@@ -76,6 +85,7 @@ export const returnSettingsPatchSchema = z.object({
   customerCanRequest: flagSchema.optional(),
   autoApprove: flagSchema.optional(),
   autoCompleteDelivered: flagSchema.optional(),
+  rules: returnRulesSchema.optional(),
 })
 
 export type ReturnSettingsPatch = z.infer<typeof returnSettingsPatchSchema>
@@ -151,6 +161,7 @@ export async function loadReturnSettings(
         rows,
         channelId,
       ),
+      rules: readReturnRules(rows, channelId),
     },
     maxDaysConfigured: isConfigured(RETURN_MAX_DAYS_KEY, rows, channelId),
   }
@@ -179,6 +190,7 @@ export async function updateReturnSettings(
   if (patch.autoCompleteDelivered !== undefined) {
     entries.push([RETURN_AUTO_COMPLETE_DELIVERED_KEY, patch.autoCompleteDelivered])
   }
+  if (patch.rules !== undefined) entries.push([RETURN_RULES_KEY, patch.rules])
   for (const [key, value] of entries) {
     await setSetting(
       ctx.platform,

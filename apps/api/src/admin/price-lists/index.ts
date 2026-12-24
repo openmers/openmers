@@ -3,6 +3,7 @@ import {
   createPriceList,
   deletePriceList,
   duplicatePriceList,
+  followPriceList,
   listPriceLists,
   updatePriceList,
 } from "@openmers/core"
@@ -14,6 +15,7 @@ const list = fromContract(contract.admin.priceLists.list)
 const create = fromContract(contract.admin.priceLists.create)
 const update = fromContract(contract.admin.priceLists.update)
 const duplicate = fromContract(contract.admin.priceLists.duplicate)
+const follow = fromContract(contract.admin.priceLists.follow)
 const remove = fromContract(contract.admin.priceLists.delete)
 
 /** Admin price lists (`/rpc/admin/priceLists/*`): one `base` list per channel × currency (409). */
@@ -35,6 +37,12 @@ export const priceListsRoutes = new Hono<RpcEnv>()
     const copy = await duplicatePriceList(c.var.rpc.ctx, c.req.valid("json"))
     c.var.rpc.invalidateCommerce?.()
     return c.json({ ok: true as const, ...copy }, 200)
+  })
+  .post("/follow", follow.guard, follow.input, async (c) => {
+    const input = c.req.valid("json")
+    await followPriceList(c.var.rpc.ctx, input)
+    c.var.rpc.invalidateCommerce?.()
+    return c.json({ ok: true as const, publicId: input.publicId }, 200)
   })
   .post("/delete", remove.guard, remove.input, async (c) => {
     const removed = await deletePriceList(c.var.rpc.ctx, c.req.valid("json"))

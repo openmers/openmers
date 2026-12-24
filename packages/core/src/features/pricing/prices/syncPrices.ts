@@ -121,7 +121,7 @@ function copyStatement(
     ...upsert,
     sql: `${upsert.sql} on conflict ("price_list_id", "variant_id", "min_qty") do update set
       "amount" = excluded."amount", "compare_at_amount" = excluded."compare_at_amount",
-      "currency" = excluded."currency", "updated_at" = excluded."updated_at"`,
+      "currency" = excluded."currency", "derived" = 0, "updated_at" = excluded."updated_at"`,
   }
 }
 

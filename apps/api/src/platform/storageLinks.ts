@@ -5,6 +5,8 @@ export const STORAGE_ROUTE = "/storage/"
 
 /** A driver whose objects and signed links the API itself serves under `/storage/<key>`. */
 export type ServedStorage = Storage & {
+  /** Bytes `start..end` (both included): a browser asks for a video piece by piece. */
+  getRange(key: string, start: number, end: number): Promise<ReadableStream<Uint8Array> | null>
   /** Signature check of a `/storage/<key>?expires=&sig=` request. */
   verify(
     method: string,
@@ -21,6 +23,8 @@ const TYPES: Record<string, string> = {
   jpeg: "image/jpeg",
   webp: "image/webp",
   gif: "image/gif",
+  mp4: "video/mp4",
+  webm: "video/webm",
   csv: "text/csv;charset=utf-8",
   pdf: "application/pdf",
   zip: "application/zip",

@@ -20,12 +20,13 @@ import {
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
+import { ScheduledBadge } from "../../components/ScheduledBadge"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { dateInput } from "../../lib/dateInput"
 import { usePermissions } from "../../lib/permissions"
 import { useCursorPages } from "../../lib/useCursorPages"
 import type { PostListItem } from "./postsForm"
-import { dateInput } from "./postsForm"
 
 export const POSTS_PAGE_SIZE = 100
 
@@ -44,14 +45,7 @@ const columns = [
         row.original.publishedAt !== null &&
         row.original.publishedAt > Date.now()
       if (scheduled) {
-        return (
-          <div className="flex items-center gap-2">
-            <StatusBadge color="orange">Scheduled</StatusBadge>
-            <Text size="small" className="text-muted-foreground">
-              {dateInput(row.original.publishedAt).replace("T", " ")}
-            </Text>
-          </div>
-        )
+        return <ScheduledBadge at={row.original.publishedAt ?? 0} />
       }
       return (
         <StatusBadge color={row.original.status === "published" ? "green" : "grey"}>

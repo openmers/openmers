@@ -96,7 +96,10 @@ export type R2Bucket = {
     value: ReadableStream<Uint8Array> | ArrayBuffer | ArrayBufferView | string,
     options?: { httpMetadata?: R2HttpMetadata },
   ): Promise<unknown>
-  get(key: string): Promise<R2ObjectBody | null>
+  get(
+    key: string,
+    options?: { range: { offset: number; length: number } },
+  ): Promise<R2ObjectBody | null>
   delete(key: string | string[]): Promise<void>
   head(key: string): Promise<R2Object | null>
 }

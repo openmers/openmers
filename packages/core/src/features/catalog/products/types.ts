@@ -88,6 +88,8 @@ export type ProductStatus = "draft" | "active" | "archived"
 export type ProductPatch = {
   /** Only `active` products reach the read model (shop); create defaults to `draft`. */
   status?: ProductStatus
+  /** When a draft goes live by itself; any other status clears it. */
+  publishAt?: number | null
   robots?: string | null
   vendor?: string | null
   productType?: string | null

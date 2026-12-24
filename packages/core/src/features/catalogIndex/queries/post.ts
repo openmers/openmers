@@ -25,9 +25,10 @@ export type ShopCoverColumns = {
   coverWidth: number | null
   coverHeight: number | null
   coverSizes: number[] | null
+  coverAlt: string | null
 }
 
-/** Stored cover ref → ready URL; the alt falls back to the post title in the displayed language. */
+/** Stored cover ref → ready URL; the alt is the file's own text, else falls back to the post title in the displayed language. */
 export function shopCoverOf(
   storage: Pick<Storage, "url">,
   row: ShopCoverColumns,
@@ -41,7 +42,7 @@ export function shopCoverOf(
       height: row.coverHeight,
       sizes: row.coverSizes ?? [],
     }).url,
-    alt,
+    alt: row.coverAlt ?? alt,
   }
 }
 
@@ -156,6 +157,7 @@ export async function getShopPost(
         coverWidth: media.width,
         coverHeight: media.height,
         coverSizes: media.sizes,
+        coverAlt: media.alt,
       })
       .from(posts)
       .innerJoin(postTranslations, eq(postTranslations.postId, posts.id))

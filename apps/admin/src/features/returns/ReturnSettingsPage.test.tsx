@@ -12,6 +12,7 @@ const settings = {
   customerCanRequest: true,
   autoApprove: false,
   autoCompleteDelivered: true,
+  rules: { restockingPercent: 0, shippingFee: 0, finalSaleTag: "" },
 }
 
 describe("Return settings", () => {
@@ -32,6 +33,9 @@ describe("Return settings", () => {
     await user.clear(days)
     await user.type(days, "30")
     await user.click(screen.getByRole("switch", { name: "Auto-approve returns" }))
+    await user.clear(screen.getByLabelText("Restocking fee (%)"))
+    await user.type(screen.getByLabelText("Restocking fee (%)"), "15")
+    await user.type(screen.getByLabelText("Final sale label"), "final-sale")
     await user.click(screen.getByRole("button", { name: "Save" }))
 
     await waitFor(() =>
@@ -41,6 +45,7 @@ describe("Return settings", () => {
         customerCanRequest: true,
         autoApprove: true,
         autoCompleteDelivered: true,
+        rules: { restockingPercent: 15, shippingFee: 0, finalSaleTag: "final-sale" },
       }),
     )
   })

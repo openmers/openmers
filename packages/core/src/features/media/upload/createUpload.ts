@@ -7,6 +7,7 @@ import {
   LINK_TTL_SECONDS,
   type MediaCtx,
   MediaError,
+  maxBytesOf,
   type UploadPolicy,
 } from "../types"
 import { sanitizeFileName } from "./fileName"
@@ -44,12 +45,9 @@ export async function createUpload(
 ): Promise<CreatedUpload> {
   const mime = input.policy.mimes.find((m) => m === input.mime)
   if (!mime) throw new MediaError("INVALID_INPUT", "file type not allowed")
-  if (
-    !Number.isSafeInteger(input.bytes) ||
-    input.bytes < 1 ||
-    input.bytes > input.policy.maxBytes
-  ) {
-    throw new MediaError("INVALID_INPUT", `file must be 1..${input.policy.maxBytes} bytes`)
+  const maxBytes = maxBytesOf(input.policy, mime)
+  if (!Number.isSafeInteger(input.bytes) || input.bytes < 1 || input.bytes > maxBytes) {
+    throw new MediaError("INVALID_INPUT", `file must be 1..${maxBytes} bytes`)
   }
   if (!/^[a-z0-9_-]+(\/[a-z0-9_-]+)*$/i.test(input.prefix)) {
     throw new MediaError("INVALID_INPUT", "invalid key prefix")

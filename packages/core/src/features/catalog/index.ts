@@ -30,6 +30,7 @@ export {
   type ProductMediaItem,
   setProductMedia,
 } from "./products/productMedia"
+export { publishDueProducts } from "./products/publishDueProducts"
 export {
   getProduct,
   type ProductDetail,

@@ -60,3 +60,36 @@ export const statsAppliedEvents = sqliteTable("stats_applied_events", {
   // `outbox.public_id` of the delivered event.
   eventPublicId: text("event_public_id").primaryKey(),
 })
+
+// One row per visitor and day. `visitor` is a hash under that day's random salt; the salt is deleted
+// afterwards, so nobody can tell who it was or that the same person came back. No cookie is set.
+export const visits = sqliteTable(
+  "visits",
+  {
+    channelId: integer("channel_id")
+      .notNull()
+      .references(() => channels.id),
+    day: text("day").notNull(),
+    visitor: text("visitor").notNull(),
+    // furthest step of the day: 0 any page, 1 product, 2 cart, 3 checkout, 4 order
+    step: integer("step").notNull().default(0),
+    pageViews: integer("page_views").notNull().default(1),
+    // page open last, without its query
+    path: text("path").notNull(),
+    // campaign source or the site the visitor came from; empty = direct
+    source: text("source").notNull().default(""),
+    country: text("country"),
+    device: text("device", { enum: ["desktop", "mobile"] }).notNull(),
+    lastSeenAt: integer("last_seen_at").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.channelId, t.day, t.visitor] }),
+    index("visits_channel_seen_idx").on(t.channelId, t.lastSeenAt),
+    check("visits_step_ck", sql`${t.step} BETWEEN 0 AND 4`),
+  ],
+)
+
+export const visitSalts = sqliteTable("visit_salts", {
+  day: text("day").primaryKey(),
+  salt: text("salt").notNull(),
+})

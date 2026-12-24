@@ -1,6 +1,6 @@
 import { DomainError, registerDomainStatus } from "../../errors"
 import type { Platform } from "../../platform"
-import type { FileMime, SniffedMime } from "./upload/sniffMagic"
+import type { FileMime, SniffedMime, VideoMime } from "./upload/sniffMagic"
 
 /** `channel`: the caller's channel; library rows are visible only in channels they are attached to. */
 export type MediaCtx = { platform: Platform; now: number; channel?: { id: number } }
@@ -32,8 +32,10 @@ export class MediaError extends DomainError<MediaErrorCode> {
 
 /** Server-side limits; the client-declared type and size are checked again on confirm. */
 export type UploadPolicy = {
-  mimes: readonly (SniffedMime | FileMime)[]
+  mimes: readonly (SniffedMime | FileMime | VideoMime)[]
   maxBytes: number
+  /** Limit for videos; `maxBytes` when missing. */
+  maxVideoBytes?: number
   maxPixels: number
 }
 
@@ -44,10 +46,13 @@ export const CUSTOMER_UPLOADS: UploadPolicy = {
   maxPixels: 8000,
 }
 
-/** Admin media: raster images including GIF. */
+const ADMIN_IMAGES = ["image/png", "image/jpeg", "image/webp", "image/gif"] as const
+
+/** Admin media: raster images including GIF, and videos the browser plays as they are. */
 export const ADMIN_UPLOADS: UploadPolicy = {
-  mimes: ["image/png", "image/jpeg", "image/webp", "image/gif"],
+  mimes: [...ADMIN_IMAGES, "video/mp4", "video/webm"],
   maxBytes: 20 * 1024 * 1024,
+  maxVideoBytes: 100 * 1024 * 1024,
   maxPixels: 8000,
 }
 
@@ -58,16 +63,22 @@ export const ADMIN_UPLOADS: UploadPolicy = {
  * once that route streams to disk.
  */
 export const PRIVATE_ADMIN_UPLOADS: UploadPolicy = {
-  mimes: [...ADMIN_UPLOADS.mimes, "application/pdf", "application/zip", "application/epub+zip"],
+  mimes: [...ADMIN_IMAGES, "application/pdf", "application/zip", "application/epub+zip"],
   maxBytes: 100 * 1024 * 1024,
   maxPixels: ADMIN_UPLOADS.maxPixels,
 }
 
-export const EXTENSIONS: Record<SniffedMime | FileMime, string> = {
+/** Largest file of this type the policy takes. */
+export const maxBytesOf = (policy: UploadPolicy, mime: string | null) =>
+  mime?.startsWith("video/") ? (policy.maxVideoBytes ?? policy.maxBytes) : policy.maxBytes
+
+export const EXTENSIONS: Record<SniffedMime | FileMime | VideoMime, string> = {
   "image/png": "png",
   "image/jpeg": "jpg",
   "image/webp": "webp",
   "image/gif": "gif",
+  "video/mp4": "mp4",
+  "video/webm": "webm",
   "application/pdf": "pdf",
   "application/zip": "zip",
   "application/epub+zip": "epub",

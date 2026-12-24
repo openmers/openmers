@@ -4,6 +4,7 @@ import {
   productCreateInputSchema,
   productUpdateInputSchema,
 } from "@openmers/contract"
+import { dateInput, dateMs } from "../../lib/dateInput"
 import { filledTranslations, mergeLangs } from "../../lib/languages"
 import { type FieldValues, sameValues } from "../customFields/fieldTypes"
 import { type FacetValueRef, sameFacetValues } from "../facets/facetsForm"
@@ -43,6 +44,8 @@ export type ProductFormValues = {
   productType: string
   tags: string[]
   status: ProductStatus
+  /** `datetime-local` text; a draft goes live by itself then. */
+  publishAt: string
   /** Create only: the first variant (a product needs at least one). */
   sku: string
   taxCategoryCode: string
@@ -71,6 +74,7 @@ export function emptyProduct(languages: readonly string[]): ProductFormValues {
     productType: "",
     tags: [],
     status: "active",
+    publishAt: "",
     sku: "",
     taxCategoryCode: "standard",
     options: [],
@@ -101,6 +105,7 @@ export function toValues(
     productType: product.productType ?? "",
     tags: product.tags,
     status: product.status,
+    publishAt: dateInput(product.publishAt),
     sku: "",
     taxCategoryCode: "standard",
     options: [],
@@ -130,6 +135,11 @@ const labels = ({ vendor, productType, tags }: ProductFormValues) => ({
   tags,
 })
 
+const status = ({ status, publishAt }: ProductFormValues) => ({
+  status,
+  publishAt: status === "draft" ? dateMs(publishAt) : null,
+})
+
 function translations(values: ProductFormValues, stored?: readonly { lang: string }[]) {
   return filledTranslations(values.translations, stored).map((item) => ({
     lang: item.lang.trim(),
@@ -156,7 +166,7 @@ export function toUpdateInput(
     patch: {
       robots: orNull(values.robots),
       ...labels(values),
-      status: values.status,
+      ...status(values),
       ...(sameValues(customFields, base.customFields) ? {} : { customFields }),
     },
   }
@@ -192,7 +202,7 @@ export function toCreateInput(
     })),
     robots: orNull(values.robots),
     ...labels(values),
-    status: values.status,
+    ...status(values),
     customFields: Object.keys(customFields).length > 0 ? customFields : undefined,
   }
 }

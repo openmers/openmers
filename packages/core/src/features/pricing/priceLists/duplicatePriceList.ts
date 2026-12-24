@@ -52,6 +52,7 @@ export async function duplicatePriceList(
           status: source.status,
           fxSourcePriceListId: source.fxSourcePriceListId,
           fxRounding: source.fxRounding,
+          followRule: source.followRule,
           createdAt: ctx.now,
           updatedAt: ctx.now,
         })
@@ -62,9 +63,9 @@ export async function duplicatePriceList(
         FROM "price_list_targets" WHERE "price_list_id" = ${source.id}`),
       sqlStatement(sql`INSERT INTO "prices"
         ("price_list_id", "variant_id", "min_qty", "amount", "compare_at_amount", "currency",
-         "created_at", "updated_at")
+         "derived", "created_at", "updated_at")
         SELECT ${copyId}, "variant_id", "min_qty", "amount", "compare_at_amount", "currency",
-          ${ctx.now}, ${ctx.now}
+          "derived", ${ctx.now}, ${ctx.now}
         FROM "prices" WHERE "price_list_id" = ${source.id}`),
       auditStatement(
         p.db,

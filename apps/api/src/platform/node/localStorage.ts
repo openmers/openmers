@@ -52,6 +52,10 @@ export function localStorage(opts: LocalStorageOptions): ServedStorage {
       const body = Readable.toWeb(createReadStream(pathOf(key))) as ReadableStream<Uint8Array>
       return { ...m, body }
     },
+    async getRange(key, start, end) {
+      const file = createReadStream(pathOf(key), { start, end })
+      return Readable.toWeb(file) as ReadableStream<Uint8Array>
+    },
     async delete(key) {
       await rm(pathOf(key), { force: true })
     },

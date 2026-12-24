@@ -6,9 +6,11 @@ import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { meQuery } from "../../lib/session"
 import { ExportSection } from "./ExportSection"
+import { LiveCard } from "./LiveCard"
 import { LowStockSection } from "./LowStockSection"
 import { NewReturningSection } from "./NewReturningSection"
 import { PaymentMethodsSection } from "./PaymentMethodsSection"
+import { ProfitSection } from "./ProfitSection"
 import { RangeSelector } from "./RangeSelector"
 import { RebuildButton } from "./RebuildButton"
 import { RecentOrders } from "./RecentOrders"
@@ -26,6 +28,7 @@ import { TaxSummarySection } from "./TaxSummarySection"
 import { ToDoCard } from "./ToDoCard"
 import { TopCustomersSection } from "./TopCustomersSection"
 import { TopProductsTable } from "./TopProductsTable"
+import { VisitsSection } from "./VisitsSection"
 
 /** `/home`: channel-scoped sales overview, top products, recent orders and a summary rebuild. */
 export function Dashboard() {
@@ -103,6 +106,12 @@ export function Dashboard() {
               </Container>
             ))
           )}
+
+          <LiveCard />
+
+          <VisitsSection range={range} />
+
+          <ProfitSection range={range} />
 
           {recentOrders}
 

@@ -1,0 +1,50 @@
+import type { ShopEvent } from "./shopEvents"
+
+export type VisitStep = "page" | "product" | "cart" | "checkout" | "order"
+
+const STEPS: Partial<Record<ShopEvent["name"], VisitStep>> = {
+  product_viewed: "product",
+  checkout_started: "checkout",
+  checkout_completed: "order",
+}
+
+/** How far the visitor got, by what the page is; an empty cart is just a page. */
+export function visitStep(event: ShopEvent | null): VisitStep {
+  if (event?.name === "cart_viewed") return event.data.items.length > 0 ? "cart" : "page"
+  return (event && STEPS[event.name]) ?? "page"
+}
+
+const isStep = (value: unknown): value is VisitStep =>
+  ["page", "product", "cart", "checkout", "order"].includes(String(value))
+
+/** What the browser told, checked, with what only the server sees; `null` when it is not a visit. */
+export function visitFrom(body: unknown, headers: Headers) {
+  const { path, step, source } = (body ?? {}) as Record<string, unknown>
+  if (typeof path !== "string" || !path.startsWith("/") || !isStep(step)) return null
+  const country = headers.get("cf-ipcountry") ?? ""
+  return {
+    path: path.slice(0, 300),
+    step,
+    source: typeof source === "string" ? source.slice(0, 100).toLowerCase() : "",
+    agent: (headers.get("user-agent") ?? "").slice(0, 500),
+    // Cloudflare says XX when it does not know
+    country: /^[A-Z]{2}$/.test(country) && country !== "XX" ? country : null,
+  }
+}
+
+/** Campaign name, else the other site's host, else empty: the visitor came by themselves. */
+export function visitSource(href: string, referrer: string): string {
+  const url = new URL(href)
+  const campaign = url.searchParams.get("utm_source")
+  if (campaign) return campaign
+  if (!URL.canParse(referrer)) return ""
+  const { host } = new URL(referrer)
+  return host === url.host ? "" : host.replace(/^www\./, "")
+}
+
+/** Browser side: reports the opened page to the shop's own server; a failure is of no interest. */
+export function sendVisit(step: string): void {
+  const source = visitSource(location.href, document.referrer)
+  const body = JSON.stringify({ path: location.pathname, step, source })
+  void fetch("/visit", { method: "POST", body, keepalive: true }).catch(() => undefined)
+}

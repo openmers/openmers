@@ -61,6 +61,8 @@ export type ProductModel = {
   /** Public ids of the channel-visible collections, first = primary for related products. */
   collections: string[]
   images: ImageModel[]
+  /** Addresses of the product's videos, shown after the pictures. */
+  videos?: string[]
   variants: VariantModel[]
   /** Options in shop order with translated names. */
   options: OptionModel[]
@@ -123,7 +125,11 @@ export function toCard(
   }
 }
 
-const imageSchema = z.object({ url: z.string(), srcset: z.string().nullable().catch(null) })
+const imageSchema = z.object({
+  url: z.string(),
+  srcset: z.string().nullable().catch(null),
+  alt: z.string().optional().catch(undefined),
+})
 // Only the fields the default theme renders; the rest of the read model is ignored.
 const productViewSchema = z.object({
   product: z.string().optional(),
@@ -141,6 +147,7 @@ const productViewSchema = z.object({
   fields: shownFieldsSchema,
   collections: z.array(z.string()).catch([]),
   images: z.array(imageSchema).catch([]),
+  videos: z.array(z.object({ url: z.string() })).catch([]),
   options: z
     .array(
       z.object({
@@ -194,7 +201,7 @@ export function toProduct(data: Record<string, unknown>, lang = "en"): ProductMo
   const valueName = (option: string, value: string) =>
     view.options.find((o) => o.code === option)?.values.find((v) => v.code === value)?.name ?? value
   const images = (list: typeof view.images): ImageModel[] =>
-    list.map((img) => ({ src: img.url, srcset: img.srcset, alt: view.name }))
+    list.map((img) => ({ src: img.url, srcset: img.srcset, alt: img.alt ?? view.name }))
   return {
     id: view.product ?? null,
     title: view.name,
@@ -206,6 +213,7 @@ export function toProduct(data: Record<string, unknown>, lang = "en"): ProductMo
     hreflang: view.hreflang,
     collections: view.collections,
     images: images(view.images),
+    videos: view.videos.map((video) => video.url),
     price: { min: view.price.min, max: view.price.max, currency },
     stockBucket,
     personalization: toPersonalization(data.personalization, lang),

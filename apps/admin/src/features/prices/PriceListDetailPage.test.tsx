@@ -49,6 +49,36 @@ async function addVariant(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe("PriceListDetailPage", () => {
+  it("saves a rule that takes the prices from another list", async () => {
+    const euro = { ...baseList, publicId: "pl_eur", name: "Europe", currency: "EUR" }
+    const api = mockApi({
+      ...handlers(["prices:read", "prices:write"]),
+      "admin.priceLists.list": () => [{ ...baseList, isDefault: true }, euro],
+      "admin.priceLists.follow": () => ({ ok: true, publicId: "pl_eur" }),
+    })
+    const user = userEvent.setup()
+    renderApp("/settings/prices/pl_eur?embedded=1")
+    await user.click(await screen.findByRole("combobox", { name: "Take prices from" }))
+    await user.click(await screen.findByRole("option", { name: "Basic (USD)" }))
+    const rate = await screen.findByLabelText("1 USD in EUR")
+    await user.clear(rate)
+    await user.type(rate, "0")
+    expect(screen.getByRole("button", { name: "Save rule" })).toBeDisabled()
+    await user.clear(rate)
+    await user.type(rate, "0.9")
+    await user.type(screen.getByLabelText("Prices end in"), "99")
+    await user.click(screen.getByRole("button", { name: "Save rule" }))
+    await waitFor(() =>
+      expect(api.callsTo("admin.priceLists.follow").map((call) => call.input)).toEqual([
+        {
+          publicId: "pl_eur",
+          follow: { sourcePublicId: "pl_base", rate: 0.9, percent: 0, ending: 99 },
+          overwrite: false,
+        },
+      ]),
+    )
+  })
+
   it("converts major-unit inputs to minor units and calls prices.set", async () => {
     const api = mockApi({
       ...handlers(["prices:read", "prices:write"]),

@@ -135,7 +135,10 @@ export async function loadFacetValues(db: Db, ids: number[]): Promise<SourceFace
 }
 
 /** Assets whose media is ready and public; private or pending media never reaches the storefront. */
-export async function loadAssets(db: Db, productId: number): Promise<SourceAsset[]> {
+export async function loadAssets(
+  db: Db,
+  productId: number,
+): Promise<{ assets: SourceAsset[]; videos: string[] }> {
   const rows = await db
     .select({
       variantId: productAssets.variantId,
@@ -145,6 +148,8 @@ export async function loadAssets(db: Db, productId: number): Promise<SourceAsset
       width: media.width,
       height: media.height,
       sizes: media.sizes,
+      alt: media.alt,
+      mime: media.mime,
     })
     .from(productAssets)
     .innerJoin(media, eq(media.id, productAssets.assetId))
@@ -155,12 +160,28 @@ export async function loadAssets(db: Db, productId: number): Promise<SourceAsset
         eq(media.bucket, "public"),
       ),
     )
-  return rows.map((r) => ({
-    variantId: r.variantId,
-    optionValueId: r.optionValueId,
-    position: r.position,
-    image: { key: r.key, width: r.width, height: r.height, sizes: r.sizes ?? [] },
-  }))
+  const isVideo = (r: (typeof rows)[number]) => r.mime?.startsWith("video/")
+  return {
+    // Videos stand after the pictures of the product, whatever variant is chosen.
+    videos: rows
+      .filter(isVideo)
+      .sort((a, b) => a.position - b.position)
+      .map((r) => r.key),
+    assets: rows
+      .filter((r) => !isVideo(r))
+      .map((r) => ({
+        variantId: r.variantId,
+        optionValueId: r.optionValueId,
+        position: r.position,
+        image: {
+          key: r.key,
+          width: r.width,
+          height: r.height,
+          sizes: r.sizes ?? [],
+          ...(r.alt ? { alt: r.alt } : {}),
+        },
+      })),
+  }
 }
 
 /** Variant → collections (not deleted), collection → visible channels and public id. */

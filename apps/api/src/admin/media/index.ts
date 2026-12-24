@@ -5,7 +5,11 @@ import {
   createUpload,
   deleteMedia,
   listMedia,
+  mediaFolders,
+  mediaUsage,
   PRIVATE_ADMIN_UPLOADS,
+  replaceMedia,
+  updateMedia,
 } from "@openmers/core"
 import { Hono } from "hono"
 import { fromContract } from "../../rpc/adminRoute"
@@ -16,6 +20,10 @@ import { auditActorOf } from "../auditActor"
 const create = fromContract(contract.admin.media.create)
 const confirm = fromContract(contract.admin.media.confirm)
 const list = fromContract(contract.admin.media.list)
+const folders = fromContract(contract.admin.media.folders)
+const usage = fromContract(contract.admin.media.usage)
+const update = fromContract(contract.admin.media.update)
+const replace = fromContract(contract.admin.media.replace)
 const remove = fromContract(contract.admin.media.delete)
 
 /** Admin media (`/rpc/admin/media/*`): thin handlers over `core`. */
@@ -55,7 +63,13 @@ export const mediaRoutes = new Hono<RpcEnv>()
     ) {
       throw new RpcError("INVALID_INPUT", { message: "invalid cursor" })
     }
-    const page = await listMedia(c.var.rpc.ctx, { cursor, limit: input.limit, mime: input.mime })
+    const page = await listMedia(c.var.rpc.ctx, {
+      cursor,
+      limit: input.limit,
+      mime: input.mime,
+      q: input.q,
+      folder: input.folder,
+    })
     return c.json(
       {
         items: page.items,
@@ -63,6 +77,27 @@ export const mediaRoutes = new Hono<RpcEnv>()
       },
       200,
     )
+  })
+  .post("/folders", folders.guard, folders.input, async (c) =>
+    c.json({ items: await mediaFolders(c.var.rpc.ctx) }, 200),
+  )
+  .post("/usage", usage.guard, usage.input, async (c) =>
+    c.json({ items: await mediaUsage(c.var.rpc.ctx, c.req.valid("json")) }, 200),
+  )
+  .post("/update", update.guard, update.input, async (c) => {
+    const input = c.req.valid("json")
+    await assertRecordAccess(c.var.rpc, contract.admin.media.update, "media", input.id)
+    const { ctx } = c.var.rpc
+    await updateMedia(ctx, input, { actor: auditActorOf(ctx.actor), requestId: ctx.requestId })
+    return c.json({ ok: true as const }, 200)
+  })
+  .post("/replace", replace.guard, replace.input, async (c) => {
+    const input = c.req.valid("json")
+    await assertRecordAccess(c.var.rpc, contract.admin.media.replace, "media", input.id)
+    await assertRecordAccess(c.var.rpc, contract.admin.media.replace, "media", input.withId)
+    const { ctx } = c.var.rpc
+    await replaceMedia(ctx, input, { actor: auditActorOf(ctx.actor), requestId: ctx.requestId })
+    return c.json({ ok: true as const }, 200)
   })
   .post("/delete", remove.guard, remove.input, async (c) => {
     const { id } = c.req.valid("json")

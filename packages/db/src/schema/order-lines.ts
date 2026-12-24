@@ -49,6 +49,8 @@ export const orderLines = sqliteTable(
     baseUnitPrice: integer("base_unit_price").notNull(),
     // personalization surcharge
     surcharge: integer("surcharge").notNull().default(0),
+    // cost of one piece when it was sold, in the order's currency; empty when unknown
+    unitCost: integer("unit_cost"),
     quantity: integer("quantity").notNull(),
     // quantity × unit_factor
     stockUnits: integer("stock_units").notNull(),

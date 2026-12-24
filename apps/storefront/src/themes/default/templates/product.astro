@@ -15,6 +15,7 @@ import BackInStockForm from "../components/BackInStockForm.astro"
 import CustomFields from "../components/CustomFields.astro"
 import PersonalizationFields from "../components/PersonalizationFields.astro"
 import ProductCard from "../components/ProductCard.astro"
+import ProductGallery from "../components/ProductGallery.astro"
 import ReviewsSection from "../components/ReviewsSection.astro"
 import RichText from "../components/RichText.astro"
 import VariantPicker from "../components/VariantPicker.astro"
@@ -57,7 +58,7 @@ const { t } = Astro.locals
 const productApps = ((await getChannelInfo()).apps ?? []).filter((app) => app.product)
 const picker = pickVariant(product, Astro.url.searchParams.get("variant"))
 const { current } = picker
-const [cover, ...rest] = current?.images.length ? current.images : product.images
+const gallery = current?.images.length ? current.images : product.images
 const canonicalUrl = `${origin}${canonicalPath}`
 const productLd = jsonLdScript(productJsonLd({ product, canonicalUrl, origin, rating: reviews }))
 const breadcrumbLd = jsonLdScript(
@@ -80,37 +81,7 @@ const breadcrumbLd = jsonLdScript(
   type="product" image={product.images[0]?.src ?? null}
 >
   <div class="grid gap-8 md:grid-cols-2">
-    <div class="flex flex-col gap-4">
-      {
-        cover ? (
-          <img
-            src={cover.src}
-            srcset={cover.srcset ?? undefined}
-            alt={cover.alt}
-            class="w-full rounded-lg bg-muted object-cover"
-          />
-        ) : (
-          <div class="flex aspect-square items-center justify-center rounded-lg bg-muted text-sm text-muted-foreground">
-            {t("No image")}
-          </div>
-        )
-      }
-      {
-        rest.length > 0 && (
-          <div class="grid grid-cols-4 gap-2">
-            {rest.map((img) => (
-              <img
-                src={img.src}
-                srcset={img.srcset ?? undefined}
-                alt={img.alt}
-                loading="lazy"
-                class="aspect-square rounded-md object-cover"
-              />
-            ))}
-          </div>
-        )
-      }
-    </div>
+    <ProductGallery images={gallery} videos={product.videos} title={product.title} />
     <div class="flex flex-col gap-4">
       <div class="flex flex-col gap-1">
         {product.vendor && <p class="txt-compact-small text-muted-foreground">{product.vendor}</p>}

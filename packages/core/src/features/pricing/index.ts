@@ -12,6 +12,7 @@ export { maintainPriceLists, reindexStartedPriceLists } from "./jobs/reindexStar
 export { type CreatePriceListInput, createPriceList } from "./priceLists/createPriceList"
 export { deletePriceList } from "./priceLists/deletePriceList"
 export { duplicatePriceList } from "./priceLists/duplicatePriceList"
+export { type FollowInput, followPriceList } from "./priceLists/followList"
 export { type PriceListPatch, updatePriceList } from "./priceLists/updatePriceList"
 export {
   SET_PRICES_MAX,

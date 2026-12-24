@@ -11,6 +11,23 @@ const money = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER)
 const timestamp = z.number().int().min(0).nullish()
 const listType = z.enum(["base", "sale", "contract"])
 
+const followSchema = z.object({
+  sourcePublicId: z.string().min(1).max(64).describe("The list whose prices are taken."),
+  rate: z
+    .number()
+    .positive()
+    .max(1_000_000)
+    .describe("One unit of the source currency in this list's currency; 1 within one currency."),
+  percent: z.number().min(-99).max(1000).describe("Added to (or, negative, taken off) the price."),
+  ending: z
+    .number()
+    .int()
+    .min(0)
+    .max(99)
+    .nullable()
+    .describe("Last two digits of every price, e.g. 99 for x.99; null = no rounding."),
+})
+
 const priceListSchema = z.object({
   publicId: z.string(),
   name: z.string(),
@@ -24,6 +41,10 @@ const priceListSchema = z.object({
   createdAt: z.number().int(),
   updatedAt: z.number().int(),
   customerGroups: z.array(z.object({ id: z.string(), name: z.string() })),
+  /** The shop's own prices. */
+  isDefault: z.boolean().optional(),
+  /** Set while the list takes its prices from another one. */
+  follow: followSchema.nullable().optional(),
 })
 
 /** Commerce groups a `contract` list is for; their members buy at its prices. */
@@ -76,6 +97,24 @@ export const adminPriceListsUpdate = adminProcedure("prices:write")
     }),
   )
   .input(z.object({ publicId: publicIdSchema, patch: patchSchema }))
+  .output(okResult)
+
+/** `admin.priceLists.follow`: prices typed into the list by hand win over the rule. */
+export const adminPriceListsFollow = adminProcedure("prices:write")
+  .meta(
+    agentTool({
+      risk: "destructive",
+      summary:
+        "Make a price list take its prices from another list with a rate, a percentage and a price ending, now and after every change; null stops it.",
+    }),
+  )
+  .input(
+    z.object({
+      publicId: publicIdSchema,
+      follow: followSchema.nullable(),
+      overwrite: z.boolean().optional().describe("Also replace prices typed in by hand."),
+    }),
+  )
   .output(okResult)
 
 /** `admin.priceLists.duplicate`: copies settings, targets and prices; a `base` list is refused (409). */
@@ -152,6 +191,7 @@ export const adminPriceLists = {
   create: adminPriceListsCreate,
   update: adminPriceListsUpdate,
   duplicate: adminPriceListsDuplicate,
+  follow: adminPriceListsFollow,
   delete: adminPriceListsDelete,
 }
 

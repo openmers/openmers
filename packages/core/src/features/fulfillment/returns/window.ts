@@ -10,6 +10,7 @@ export type WindowLine = {
   exempt_kind: string | null
   customizes_goods: number
   digital_used: number
+  final_sale: number
 }
 
 export type AssertWindowInput = {
@@ -31,6 +32,9 @@ export async function assertReturnWindow(ctx: ReturnCtx, input: AssertWindowInpu
     const closesAt = storeWindowEnd(input)
     if (closesAt !== null && ctx.now > closesAt) {
       throw new ReturnError("WINDOW_CLOSED", "return window is closed")
+    }
+    if (input.lines.some((line) => line.final_sale && input.requested.has(line.id))) {
+      throw new ReturnError("FINAL_SALE", "the product is sold without returns")
     }
     return
   }

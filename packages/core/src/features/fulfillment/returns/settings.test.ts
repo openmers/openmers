@@ -53,6 +53,7 @@ describeOnTargets("return settings", (getDb) => {
       customerCanRequest: true,
       autoApprove: false,
       autoCompleteDelivered: true,
+      rules: { restockingPercent: 0, shippingFee: 0, finalSaleTag: "" },
     })
   })
 
@@ -101,5 +102,29 @@ describeOnTargets("return settings", (getDb) => {
       kind: "other",
     })
     expect(one<string>("SELECT state FROM returns WHERE public_id = ?", publicId)).toBe("approved")
+  })
+
+  it("writes the fees on a voluntary return only and refuses a final-sale product", async () => {
+    const { s, db, ctx, one, orderPublicId, linePublicId } = setup(getDb)
+    const rules = { restockingPercent: 10, shippingFee: 300, finalSaleTag: "final-sale" }
+    await updateReturnSettings(ctx, { rules })
+    const request = (kind: "other" | "withdrawal", waiveFees?: boolean) =>
+      requestReturn(ctx, {
+        orderPublicId,
+        lines: [{ orderLinePublicId: linePublicId, quantity: 1 }],
+        kind,
+        waiveFees,
+      })
+    const fees = ({ publicId }: { publicId: string }) =>
+      db
+        .prepare("SELECT restocking_percent, return_shipping_fee FROM returns WHERE public_id = ?")
+        .raw()
+        .get(publicId)
+    expect(fees(await request("other"))).toEqual([10, 300])
+    expect(fees(await request("other", true))).toEqual([0, 0])
+    db.prepare("UPDATE products SET tags = ?").run(JSON.stringify(["Sale", "final-sale"]))
+    await expect(request("other")).rejects.toMatchObject({ code: "FINAL_SALE" })
+    expect(fees(await request("withdrawal"))).toEqual([0, 0])
+    expect(one("SELECT count(*) FROM returns WHERE order_id = ?", s.order)).toBe(3)
   })
 })

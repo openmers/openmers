@@ -33,6 +33,7 @@ import {
 /** Patch fields of a product write; the import path reuses the list to hash the same content. */
 export const PRODUCT_PATCH_FIELDS = [
   "status",
+  "publishAt",
   "robots",
   "vendor",
   "productType",
@@ -76,6 +77,7 @@ function productPatch(input: UpdateProductInput["patch"]): Partial<typeof produc
     const value = input[field]
     if (value !== undefined) target[field] = value
   }
+  if (patch.status && patch.status !== "draft") patch.publishAt = null
   return patch
 }
 

@@ -57,6 +57,10 @@ export function r2Storage(bucket: R2Bucket, opts: R2StorageOptions = {}): Served
         body: object.body,
       }
     },
+    async getRange(key, start, end) {
+      const object = await bucket.get(key, { range: { offset: start, length: end - start + 1 } })
+      return object?.body ?? null
+    },
     async delete(key) {
       await bucket.delete(key)
     },

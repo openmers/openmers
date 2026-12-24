@@ -17,6 +17,12 @@ import { type FormEvent, useState } from "react"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
+import {
+  fromRuleValues,
+  type ReturnRules,
+  ReturnRulesFields,
+  toRuleValues,
+} from "./ReturnRulesFields"
 
 type ReturnSettings = {
   maxDays: number
@@ -24,6 +30,7 @@ type ReturnSettings = {
   customerCanRequest: boolean
   autoApprove: boolean
   autoCompleteDelivered: boolean
+  rules: ReturnRules
 }
 
 /** Settings → Returns: the channel's return window, policy text and request behaviour. */
@@ -52,6 +59,9 @@ function ReturnSettingsForm({ settings }: { settings: ReturnSettings }) {
   const [autoApprove, setAutoApprove] = useState(settings.autoApprove)
   const [autoCompleteDelivered, setAutoCompleteDelivered] = useState(settings.autoCompleteDelivered)
 
+  const [rules, setRules] = useState(() => toRuleValues(settings.rules))
+  const parsedRules = fromRuleValues(rules)
+
   const maxDays = Number(days)
   const invalid = !Number.isInteger(maxDays) || maxDays < 1 || maxDays > 365
   const descriptionTooLong = description.length > 4000
@@ -64,6 +74,7 @@ function ReturnSettingsForm({ settings }: { settings: ReturnSettings }) {
         customerCanRequest,
         autoApprove,
         autoCompleteDelivered,
+        ...(parsedRules ? { rules: parsedRules } : {}),
       }),
     onSuccess: () => {
       toast.success("Return settings saved")
@@ -74,7 +85,7 @@ function ReturnSettingsForm({ settings }: { settings: ReturnSettings }) {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!invalid && !descriptionTooLong) save.mutate()
+    if (!invalid && !descriptionTooLong && parsedRules) save.mutate()
   }
 
   return (
@@ -143,10 +154,15 @@ function ReturnSettingsForm({ settings }: { settings: ReturnSettings }) {
         <Text size="small" className="text-muted-foreground">
           Completes delivered orders once the return window closes.
         </Text>
+        <ReturnRulesFields values={rules} onChange={setRules} />
       </fieldset>
       {canSave ? (
         <div className="flex justify-end">
-          <Button type="submit" isLoading={save.isPending} disabled={invalid || descriptionTooLong}>
+          <Button
+            type="submit"
+            isLoading={save.isPending}
+            disabled={invalid || descriptionTooLong || !parsedRules}
+          >
             Save
           </Button>
         </div>

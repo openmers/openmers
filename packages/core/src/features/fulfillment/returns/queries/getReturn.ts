@@ -25,6 +25,8 @@ export type ReturnView = {
   trackingNumber: string | null
   rejectionReason: string | null
   createdAt: number
+  restockingPercent: number
+  returnShippingFee: number
   lines: ReturnLineView[]
 }
 
@@ -37,6 +39,7 @@ export async function getReturn(
     sqlStatement(sql`SELECT r."public_id", r."state", r."kind", r."reason", r."notice_channel",
         r."notice_at", r."return_code", r."shipment_status", r."shipment_carrier",
         r."tracking_number", r."rejection_reason", r."created_at", r."lines",
+        r."restocking_percent", r."return_shipping_fee",
         o."public_id" AS "order_public_id"
       FROM "returns" r JOIN "orders" o ON o."id" = r."order_id"
       WHERE r."public_id" = ${returnPublicId} AND o."channel_id" = ${ctx.channelId}`),
@@ -63,6 +66,8 @@ export async function getReturn(
     trackingNumber: row.tracking_number == null ? null : String(row.tracking_number),
     rejectionReason: row.rejection_reason == null ? null : String(row.rejection_reason),
     createdAt: Number(row.created_at),
+    restockingPercent: Number(row.restocking_percent),
+    returnShippingFee: Number(row.return_shipping_fee),
     lines: parseStoredLines(row.lines).map((line) => ({
       orderLinePublicId: publicById.get(line.orderLineId) ?? "",
       quantity: line.quantity,

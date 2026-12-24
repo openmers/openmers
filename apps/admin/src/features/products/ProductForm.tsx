@@ -5,6 +5,7 @@ import { PageColumns } from "../shell/PageColumns"
 import { type FieldDef, ProductFieldRow } from "./ProductFieldRow"
 import { ProductLabelsCard } from "./ProductLabelsCard"
 import { ProductOptionsFields } from "./ProductOptionsFields"
+import { ProductStatusFields } from "./ProductStatusFields"
 import { ProductSeoFields, ProductTranslationFields } from "./ProductTranslationFields"
 import type { FieldErrors, ProductField, ProductFormValues } from "./productFormState"
 import { newVariantsHint } from "./productOptionsForm"
@@ -136,7 +137,9 @@ export function ProductForm({
           {statusField ? (
             <Container>
               <fieldset className="flex flex-col gap-3" disabled={!canSave}>
-                {row(statusField)}
+                <ProductStatusFields values={values} onChange={onChange}>
+                  {row(statusField)}
+                </ProductStatusFields>
               </fieldset>
             </Container>
           ) : null}

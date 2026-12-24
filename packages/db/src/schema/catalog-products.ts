@@ -32,6 +32,8 @@ export const products = sqliteTable(
       .default("active"),
     // closed schema, at most 10 fields (validated in code)
     personalization: text("personalization", { mode: "json" }).$type<Json>(),
+    // a draft goes live by itself at this time; ignored for other statuses
+    publishAt: integer("publish_at"),
     // empty = no exception; value comes from the selected legal_policy list
     withdrawalExemptKind: text("withdrawal_exempt_kind"),
     robots: text("robots"),
@@ -52,6 +54,7 @@ export const products = sqliteTable(
   (t) => [
     uniqueIndex("products_public_id_uq").on(t.publicId),
     index("products_deleted_updated_idx").on(t.deletedAt, t.updatedAt),
+    index("products_publish_at_idx").on(t.publishAt).where(sql`${t.publishAt} IS NOT NULL`),
   ],
 )
 

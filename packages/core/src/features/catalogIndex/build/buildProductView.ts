@@ -85,6 +85,7 @@ export function buildProductView(
         name: name(f.names, f.code),
       })),
     images: productGallery(source.assets),
+    ...(source.videos?.length ? { videos: source.videos } : {}),
     collections,
     price: { min: range.min, max: range.max, currency: channel.currency },
     variants: variants.map((v) => ({

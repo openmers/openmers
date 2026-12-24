@@ -23,6 +23,16 @@ export const notUsed: SQL = sql`NOT EXISTS (SELECT 1 FROM "product_assets" WHERE
 /** Path of the file without its ending, so an address of a smaller size is found too. */
 const stem = sql`substr("media"."key", 1, instr("media"."key" || '.', '.') - 1)`
 
+/** Records whose own fields can point at a library file. */
+export const FIELD_TABLES = [
+  "products",
+  "product_variants",
+  "collections",
+  "pages",
+  "posts",
+  "content_entries",
+]
+
 /**
  * No live text, e-mail template or record of a shop's own app shows the file; its address stands inside
  * the text there. Only for library items: customer uploads never appear in such texts.
@@ -41,6 +51,10 @@ const notInTexts: SQL = sql.join(
         JOIN ${sql.identifier(`${kind}s`)} o ON o."id" = t.${owner} AND o."deleted_at" IS NULL
         WHERE instr(t.${sql.identifier(String(column))}, ${stem}) > 0)`
     }),
+    ...FIELD_TABLES.map(
+      (table) => sql`NOT EXISTS (SELECT 1 FROM ${sql.identifier(table)} t
+        WHERE instr(t."custom_fields", "media"."public_id") > 0)`,
+    ),
     sql`NOT EXISTS (SELECT 1 FROM "notification_templates" t WHERE instr(t."body", ${stem}) > 0)`,
     sql`NOT EXISTS (SELECT 1 FROM "store_app_records" t WHERE instr(t."data", ${stem}) > 0)`,
   ],

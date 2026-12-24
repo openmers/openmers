@@ -21,6 +21,7 @@ type LoadedProduct = {
   publicId: string
   version: number
   status: ProductStatus
+  publishAt: number | null
   robots: string | null
   vendor: string | null
   productType: string | null
@@ -46,6 +47,7 @@ const LOADED_FIELDS = {
   publicId: products.publicId,
   version: products.version,
   status: products.status,
+  publishAt: products.publishAt,
   robots: products.robots,
   vendor: products.vendor,
   productType: products.productType,

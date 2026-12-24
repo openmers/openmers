@@ -68,6 +68,11 @@ export function MarketsPage() {
           </Button>
         ) : null}
       </div>
+      <Text size="small" className="px-6 text-muted-foreground">
+        A market is a currency and a language. Its prices can follow your main prices with a rate
+        and a percentage: open its list under Prices. To sell other products in a region, add a
+        channel.
+      </Text>
       {query.error ? (
         <Alert variant="error" className="mx-6">
           {toApiError(query.error).message}

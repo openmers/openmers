@@ -19,6 +19,8 @@ export function getProductViewQuery(input: {
 type View = Record<string, unknown> & {
   description?: string | null
   images?: StoredImage[]
+  /** Storage keys. */
+  videos?: string[]
   variants?: { images?: StoredImage[] }[]
   hreflang?: { lang: string }[]
 }
@@ -29,6 +31,7 @@ function withImageUrls(storage: Pick<Storage, "url">, view: View): Record<string
   return {
     ...view,
     images: urls(view.images),
+    videos: (view.videos ?? []).map((key) => ({ url: storage.url(key) })),
     variants: (view.variants ?? []).map((v) => ({ ...v, images: urls(v.images) })),
   }
 }

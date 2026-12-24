@@ -1,11 +1,9 @@
 import { RpcError } from "@openmers/contract/client"
 import {
   type OrderDetailModel,
-  type ReturnSettingsModel,
   type ReturnSummaryModel,
   toOrderDetailModel,
   toReturnListModel,
-  toReturnSettingsModel,
 } from "./accountOrders"
 import { createShopApi, getChannelInfo, type ShopClient, type ShopVisitor } from "./api"
 import { pageLang, t } from "./i18n"
@@ -25,6 +23,7 @@ import {
   returnErrorMessage,
   returnStatusMessage,
 } from "./returnForm"
+import { type ReturnSettingsModel, toReturnSettingsModel } from "./returnSettings"
 import { buildPath } from "./routes"
 import { copyResponseCookies, type VisitorContext, visitorFrom } from "./visitor"
 
@@ -211,7 +210,7 @@ export async function handleGuestOrderPage(Astro: GuestOrderContext): Promise<Gu
       defaultLang,
       title: t("Order {number}", { number: order.number }),
       canonicalPath: `${lang === defaultLang ? "" : `/${lang}`}${GUEST_ORDER_PATH}`,
-      returnSettings: toReturnSettingsModel(settings),
+      returnSettings: toReturnSettingsModel(settings, lang),
       returns: toReturnListModel(list.items, lang),
       downloads: toDownloadModels(downloads.items, lang, Date.now()),
       giftCards: toGiftCardModels(downloads.giftCards, lang),

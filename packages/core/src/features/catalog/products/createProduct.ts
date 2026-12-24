@@ -71,6 +71,7 @@ export async function createProduct(
         .values({
           publicId: productPublicId,
           status: input.status ?? "draft",
+          publishAt: (input.status ?? "draft") === "draft" ? (input.publishAt ?? null) : null,
           robots: input.robots ?? null,
           vendor: input.vendor ?? null,
           productType: input.productType ?? null,

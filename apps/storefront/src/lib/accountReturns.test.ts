@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
-import { toReturnListModel, toReturnSettingsModel } from "./accountOrders"
+import { toReturnListModel } from "./accountOrders"
 import { returnErrorCode, returnErrorMessage, returnStatusMessage } from "./returnForm"
+import { toReturnSettingsModel } from "./returnSettings"
 
 describe("return presentation and error mapping", () => {
   it("maps return settings and summaries", () => {

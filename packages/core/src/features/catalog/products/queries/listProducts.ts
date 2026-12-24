@@ -32,6 +32,7 @@ export type ProductListItem = {
   publicId: string
   version: number
   status: ProductStatus
+  publishAt: number | null
   createdAt: number
   updatedAt: number
   name: string
@@ -93,6 +94,7 @@ export function listProductsQuery(db: Db, input: ListProductsInput = {}) {
       publicId: products.publicId,
       version: products.version,
       status: products.status,
+      publishAt: products.publishAt,
       createdAt: products.createdAt,
       updatedAt: products.updatedAt,
     })
@@ -159,6 +161,7 @@ async function firstAssetKeys(
         and(
           inArray(productAssets.productId, chunk),
           eq(media.status, "ready"),
+          sql`coalesce(${media.mime}, '') NOT LIKE 'video/%'`,
           eq(media.bucket, "public"),
         ),
       )
@@ -215,6 +218,7 @@ export async function listProducts(
       publicId: row.publicId,
       version: row.version,
       status: row.status,
+      publishAt: row.publishAt,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
       name: chosen?.name ?? "",

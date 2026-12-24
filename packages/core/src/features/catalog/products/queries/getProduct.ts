@@ -132,6 +132,7 @@ export async function getProduct(
     publicId: row.publicId,
     version: row.version,
     status: row.status,
+    publishAt: row.publishAt,
     robots: row.robots,
     vendor: row.vendor,
     productType: row.productType,

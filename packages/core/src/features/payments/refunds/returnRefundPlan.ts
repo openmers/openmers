@@ -36,7 +36,7 @@ export type ManualRefundDue = { paymentPublicId: string; amount: number }
 /**
  * Shared money rule for a return: per-line gross (`unit_price_gross`, after line and allocated
  * order discounts), plus the order's `shipping_total` for a withdrawal that completes the order,
- * minus refunds already recorded under `return:<ret>:<payment>`. `shipping` is decided by the
+ * minus what the return keeps by the shop's rules and the refunds already recorded under `return:<ret>:<payment>`. `shipping` is decided by the
  * caller (the job trusts its payload; the read recomputes it from the received returns).
  */
 export async function loadRefundBase(
@@ -60,9 +60,9 @@ export async function loadRefundBase(
           WHERE r."idempotency_key" = ${prefix} || p."public_id") AS "prior"
       FROM "payments" p JOIN "orders" o ON o."id" = p."order_id"
       WHERE o."public_id" = ${input.orderPublicId} AND p."state" = 'settled' ORDER BY p."id"`),
-    sqlStatement(
-      sql`SELECT "shipping_total" FROM "orders" WHERE "public_id" = ${input.orderPublicId}`,
-    ),
+    sqlStatement(sql`SELECT o."shipping_total", r."restocking_percent", r."return_shipping_fee"
+      FROM "orders" o LEFT JOIN "returns" r ON r."public_id" = ${input.returnPublicId}
+      WHERE o."public_id" = ${input.orderPublicId}`),
   ])
   const gross = new Map(orderLines.map((l) => [Number(l.id), Number(l.unit_price_gross)]))
   let due = input.shipping ? Number(orders[0]?.shipping_total ?? 0) : 0
@@ -71,6 +71,10 @@ export async function loadRefundBase(
     if (unit === undefined) throw new PaymentError("NOT_FOUND", "return line not in order")
     due += unit * line.quantity
   }
+  const kept =
+    Math.round((due * Number(orders[0]?.restocking_percent ?? 0)) / 100) +
+    Number(orders[0]?.return_shipping_fee ?? 0)
+  due = Math.max(0, due - kept)
   const rows = payments.map((p) => ({
     publicId: String(p.public_id),
     methodId: Number(p.payment_method_id),

@@ -1,11 +1,7 @@
-import type {
-  OrderDetailModel,
-  OrderListModel,
-  ReturnSettingsModel,
-  ReturnSummaryModel,
-} from "./accountOrders"
+import type { OrderDetailModel, OrderListModel, ReturnSummaryModel } from "./accountOrders"
 import type { DownloadModel } from "./orderDownloads"
 import type { GiftCardModel } from "./orderGiftCards"
+import type { ReturnSettingsModel } from "./returnSettings"
 
 // Props and fixed response metadata for the order pages. Kept apart so the request handling stays
 // small and templates get one stable shape.

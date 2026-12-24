@@ -652,6 +652,41 @@
       "when": 1798067680946,
       "tag": "0092_delivery-notes",
       "breakpoints": true
+    },
+    {
+      "idx": 93,
+      "version": "6",
+      "when": 1798069506293,
+      "tag": "0093_product-publish-at",
+      "breakpoints": true
+    },
+    {
+      "idx": 94,
+      "version": "6",
+      "when": 1798069798518,
+      "tag": "0094_media-alt-folder",
+      "breakpoints": true
+    },
+    {
+      "idx": 95,
+      "version": "6",
+      "when": 1798070748955,
+      "tag": "0095_visits-profit",
+      "breakpoints": true
+    },
+    {
+      "idx": 96,
+      "version": "6",
+      "when": 1798070992621,
+      "tag": "0096_return-fees",
+      "breakpoints": true
+    },
+    {
+      "idx": 97,
+      "version": "6",
+      "when": 1798071405540,
+      "tag": "0097_price-list-follow",
+      "breakpoints": true
     }
   ]
 }

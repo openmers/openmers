@@ -12,6 +12,7 @@ import { siteOrigin } from "../../lib/siteOrigin"
 import { themeVarsStyle as buildThemeVarsStyle } from "../../lib/themeVarsStyle"
 import CustomerEvents from "./components/CustomerEvents.astro"
 import MenuNav from "./components/MenuNav.astro"
+import VisitBeacon from "./components/VisitBeacon.astro"
 
 type Props = {
   title: string
@@ -224,6 +225,7 @@ const others = languages
         </div>
       </footer>
     )}
+    {!pickEnabled && <VisitBeacon event={event} />}
     {(info?.customerEvents?.pixels.length ?? 0) > 0 && !pickEnabled && (
       <CustomerEvents events={info.customerEvents} event={event} privacyHref={legalLinks.find(({ role }) => role === "privacy")?.href ?? null} />
     )}

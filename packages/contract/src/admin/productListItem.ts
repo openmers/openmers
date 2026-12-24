@@ -6,6 +6,8 @@ export const productListItemSchema = z.object({
   publicId: z.string(),
   version: z.number().int(),
   status: productStatusSchema,
+  /** When the draft goes live by itself; null without a plan. */
+  publishAt: z.number().int().nullable().optional(),
   createdAt: z.number().int(),
   updatedAt: z.number().int(),
   name: z.string(),

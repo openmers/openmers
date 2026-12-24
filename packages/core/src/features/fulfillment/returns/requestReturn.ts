@@ -31,6 +31,8 @@ export type RequestReturnInput = {
   noticeChannel?: NoticeChannel
   /** Admin/merchant call: skips the customer request setting and the return window. */
   byMerchant?: boolean
+  /** Give the full price back although the shop's rules keep a part. */
+  waiveFees?: boolean
   /** Approve the new return right away, on top of the channel's `autoApprove`. */
   autoApprove?: boolean
 }
@@ -49,6 +51,7 @@ type LineRow = {
   returnable: number
   exempt_kind: string | null
   digital_used: number
+  final_sale: number
 }
 
 /**
@@ -70,6 +73,8 @@ export async function requestReturn(
     input.customerId === undefined ? sql`` : sql` AND "customer_id" = ${input.customerId}`
   const [orderRows = [], lineRows = []] = await ctx.platform.batch([
     sqlStatement(sql`SELECT "id", "state",
+        "currency" = (SELECT "default_currency" FROM "channels" WHERE "id" = "channel_id")
+          AS "own_currency",
         (SELECT max(f."delivered_at") FROM "fulfillments" f
           WHERE f."order_id" = "orders"."id" AND f."state" = 'delivered') AS "delivered_at"
       FROM "orders" WHERE "public_id" = ${input.orderPublicId}
@@ -79,7 +84,9 @@ export async function requestReturn(
         ${returnableQuantitySql} AS "returnable",
         coalesce(v."withdrawal_exempt_kind", p."withdrawal_exempt_kind") AS "exempt_kind",
         (SELECT count(*) FROM "digital_entitlements" de
-          WHERE de."order_line_id" = l."id" AND de."downloads" > 0) AS "digital_used"
+          WHERE de."order_line_id" = l."id" AND de."downloads" > 0) AS "digital_used",
+        EXISTS (SELECT 1 FROM json_each(p."tags") t
+          WHERE t.value = ${settings.rules.finalSaleTag}) AS "final_sale"
       FROM "order_lines" l
       JOIN "product_variants" v ON v."id" = l."variant_id"
       JOIN "products" p ON p."id" = v."product_id"
@@ -114,6 +121,15 @@ export async function requestReturn(
     })
   }
 
+  // The law gives the full price back on a withdrawal; the fee is an amount of the shop's own currency.
+  const { rules } = settings
+  const fees =
+    input.kind === "withdrawal" || input.waiveFees
+      ? {}
+      : {
+          restockingPercent: rules.restockingPercent,
+          returnShippingFee: Number(order.own_currency) === 1 ? rules.shippingFee : 0,
+        }
   const overrides = restockOverrides(input.lines, byPublic)
   const publicId = newPublicId("ret_")
   const orderId = Number(order.id)
@@ -141,6 +157,7 @@ export async function requestReturn(
         orderId,
         lines,
         reason: input.reason,
+        ...fees,
         state: "requested",
         kind: input.kind,
         noticeChannel: input.noticeChannel,

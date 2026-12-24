@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest"
+import { dateInput } from "../../lib/dateInput"
 import {
   buildPostCreate,
   buildPostUpdate,
   coverMediaOptions,
-  dateInput,
   emptyPost,
   type PostDetail,
   type PostFormValues,

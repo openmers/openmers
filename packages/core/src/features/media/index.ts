@@ -1,4 +1,6 @@
 export { deleteMedia, notUsed } from "./delete/deleteMedia"
+export { replaceMedia } from "./edit/replaceMedia"
+export { type UpdateMediaInput, updateMedia } from "./edit/updateMedia"
 export { generateLadder, type ImageProcessor } from "./images/port"
 export { SIZE_LADDER, sizedKey, sizeLadder, srcset } from "./images/sizeLadder"
 export { sweepCartUploads } from "./jobs/sweepCartUploads"
@@ -8,7 +10,8 @@ export { type ImageView, imageView, type StoredImage } from "./links/mediaUrl"
 export { orderImageLinks } from "./links/orderImageLinks"
 export { privateLink } from "./links/signedUrl"
 export { type MediaOwner, type OwnedMedia, ownedMedia } from "./ownership/assertOwner"
-export { listMedia, MEDIA_PAGE_MAX, type MediaListItem } from "./queries/listMedia"
+export { listMedia, MEDIA_PAGE_MAX, type MediaListItem, mediaFolders } from "./queries/listMedia"
+export { type MediaUsage, type MediaUsageKind, mediaUsage } from "./queries/mediaUsage"
 export { memoryStorage } from "./storage/drivers/memory"
 export { PUBLIC_CACHE_CONTROL, type S3StorageOptions, s3Storage } from "./storage/drivers/s3"
 export { objectUrl, type PresignInput, presign, type S3Credentials } from "./storage/presign"
@@ -19,6 +22,7 @@ export {
   type MediaCtx,
   MediaError,
   type MediaErrorCode,
+  maxBytesOf,
   PENDING_TTL_MS,
   PRIVATE_ADMIN_UPLOADS,
   type UploadPolicy,
@@ -37,4 +41,6 @@ export {
   type SniffedMime,
   sniffFile,
   sniffMagic,
+  sniffVideo,
+  type VideoMime,
 } from "./upload/sniffMagic"

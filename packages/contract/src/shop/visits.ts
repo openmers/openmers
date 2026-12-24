@@ -1,0 +1,21 @@
+import { z } from "zod"
+import { procedure } from "../shared/procedure"
+
+/** Counts one opened page for the shop's reports; nothing that names the visitor is kept. */
+export const shopVisits = {
+  record: procedure
+    .input(
+      z.object({
+        path: z.string().min(1).max(300),
+        step: z.enum(["page", "product", "cart", "checkout", "order"]),
+        source: z.string().max(100),
+        /** The visitor's browser, told by the storefront server. */
+        agent: z.string().max(500),
+        country: z
+          .string()
+          .regex(/^[A-Z]{2}$/)
+          .nullable(),
+      }),
+    )
+    .output(z.object({ ok: z.literal(true) })),
+}

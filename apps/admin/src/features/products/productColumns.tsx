@@ -1,4 +1,5 @@
 import { Badge, createDataTableColumnHelper, StatusBadge } from "@openmers/ui"
+import { ScheduledBadge } from "../../components/ScheduledBadge"
 import { formatDate, formatMoney } from "../../lib/format"
 import { type ProductStatus, statusColor, statusLabel } from "./productFormState"
 
@@ -8,6 +9,7 @@ export type ProductRow = {
   name: string
   slug: string
   status: ProductStatus
+  publishAt?: number | null
   updatedAt: number
   hasUnpricedVariant?: boolean
   thumbnailUrl?: string | null
@@ -53,11 +55,14 @@ export const productColumns = [
   column.accessor("slug", { header: "Slug" }),
   column.accessor("status", {
     header: "Status",
-    cell: ({ row }) => (
-      <StatusBadge color={statusColor[row.original.status]}>
-        {statusLabel[row.original.status]}
-      </StatusBadge>
-    ),
+    cell: ({ row }) =>
+      row.original.status === "draft" && row.original.publishAt ? (
+        <ScheduledBadge at={row.original.publishAt} />
+      ) : (
+        <StatusBadge color={statusColor[row.original.status]}>
+          {statusLabel[row.original.status]}
+        </StatusBadge>
+      ),
   }),
   column.display({
     id: "stock",

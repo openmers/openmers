@@ -1,0 +1,16 @@
+---
+import type { ShopEvent } from "../../../lib/shopEvents"
+import { visitStep } from "../../../lib/visit"
+
+// Tells the shop's own reports that a page was opened. No cookie, nothing stored in the browser.
+type Props = { event: ShopEvent | null }
+const step = visitStep(Astro.props.event)
+---
+
+<meta name="om-visit" content={step} />
+<script>
+  import { sendVisit } from "../../../lib/visit"
+  const step = document.querySelector<HTMLMetaElement>('meta[name="om-visit"]')?.content
+  // a page shown inside the admin is not a visit
+  if (step && window.top === window) sendVisit(step)
+</script>

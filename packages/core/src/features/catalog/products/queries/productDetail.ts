@@ -53,6 +53,7 @@ export type ProductDetail = {
   publicId: string
   version: number
   status: ProductStatus
+  publishAt: number | null
   robots: string | null
   vendor: string | null
   productType: string | null

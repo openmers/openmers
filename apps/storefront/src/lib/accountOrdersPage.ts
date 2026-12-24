@@ -4,7 +4,6 @@ import {
   toOrderDetailModel,
   toOrderListModel,
   toReturnListModel,
-  toReturnSettingsModel,
   validCursor,
 } from "./accountOrders"
 import type { AccountOrderDetailProps, AccountOrdersResult } from "./accountOrdersView"
@@ -20,6 +19,7 @@ import { signInTo } from "./nextPath"
 import * as downloads from "./orderDownloads"
 import { toGiftCardModels } from "./orderGiftCards"
 import { returnErrorMessage, returnStatusMessage } from "./returnForm"
+import { toReturnSettingsModel } from "./returnSettings"
 import { buildPath } from "./routes"
 import {
   copyResponseCookies,
@@ -211,7 +211,7 @@ export async function handleAccountOrder(
       ordersPath: accountOrdersPath(lang, defaultLang),
       accountPath: accountPath(lang, defaultLang),
       signInPath: signInFor(lang, defaultLang),
-      returnSettings: toReturnSettingsModel(settings),
+      returnSettings: toReturnSettingsModel(settings, lang),
       returns: toReturnListModel(list.items, lang),
       returnActionPath: actionPath,
       downloads: downloads.toDownloadModels(owned.items, lang, Date.now()),

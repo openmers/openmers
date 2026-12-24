@@ -5,22 +5,25 @@ import { rpc } from "../lib/api"
 import { toApiError } from "../lib/apiError"
 import { uploadMedia } from "../lib/uploadMedia"
 
-/** Sends one file to the media library; images go public, other files private. Needs `media:write`. */
+/** Sends one file to the media library; images and videos go public, other files private. Needs `media:write`. */
 export function UploadButton({
   accept,
   label = "Upload file",
+  text = "Upload",
   onUploaded,
 }: {
   accept: string
   /** Accessible name of the file field. */
   label?: string
+  /** Text on the button. */
+  text?: string
   onUploaded?: (mediaId: string) => void
 }) {
   const queryClient = useQueryClient()
   const input = useRef<HTMLInputElement>(null)
   const upload = useMutation({
     mutationFn: (file: File) =>
-      uploadMedia(file, file.type.startsWith("image/") ? "public" : "private"),
+      uploadMedia(file, /^(image|video)\//.test(file.type) ? "public" : "private"),
     onSuccess: (mediaId) => {
       toast.success("File uploaded")
       void queryClient.invalidateQueries({ queryKey: rpc.admin.media.key() })
@@ -50,7 +53,7 @@ export function UploadButton({
         isLoading={upload.isPending}
         onClick={() => input.current?.click()}
       >
-        Upload
+        {text}
       </Button>
     </>
   )

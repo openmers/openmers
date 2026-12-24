@@ -2,8 +2,8 @@ import { sql } from "drizzle-orm"
 import { affected, type Storage, sqlStatement } from "../../../platform"
 import { inChannel } from "../delete/deleteMedia"
 import { generateLadder } from "../images/port"
-import { type MediaCtx, MediaError, type UploadPolicy } from "../types"
-import { SNIFF_BYTES, sniffFile, sniffMagic } from "./sniffMagic"
+import { type MediaCtx, MediaError, maxBytesOf, type UploadPolicy } from "../types"
+import { SNIFF_BYTES, sniffFile, sniffMagic, sniffVideo } from "./sniffMagic"
 
 export type ConfirmUploadInput = {
   id: string
@@ -92,10 +92,10 @@ export async function confirmUpload(
     return { ...current, status: "rejected" as const, reason }
   }
   const policy = row.bucket === "private" ? (input.privatePolicy ?? input.policy) : input.policy
-  if (meta.size > policy.maxBytes) return reject("too_large")
+  if (meta.size > maxBytesOf(policy, current.mime)) return reject("too_large")
   const head = (await readHead(p.storage, key, SNIFF_BYTES)) ?? new Uint8Array()
   const image = sniffMagic(head)
-  const mime = image?.mime ?? sniffFile(head)
+  const mime = image?.mime ?? sniffVideo(head) ?? sniffFile(head)
   if (!mime || !policy.mimes.includes(mime) || mime !== current.mime) return reject("type")
   const max = policy.maxPixels
   if (image && (image.width > max || image.height > max)) return reject("dimensions")

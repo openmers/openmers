@@ -1,0 +1,53 @@
+---
+import type { ImageModel } from "../../../lib/present"
+
+type Props = { images: ImageModel[]; videos?: string[]; title: string }
+
+const { images, videos = [], title } = Astro.props
+const { t } = Astro.locals
+const [cover, ...rest] = images
+---
+
+<div class="flex flex-col gap-4">
+  {
+    cover ? (
+      <img
+        src={cover.src}
+        srcset={cover.srcset ?? undefined}
+        alt={cover.alt}
+        class="w-full rounded-lg bg-muted object-cover"
+      />
+    ) : (
+      <div class="flex aspect-square items-center justify-center rounded-lg bg-muted text-sm text-muted-foreground">
+        {t("No image")}
+      </div>
+    )
+  }
+  {
+    rest.length > 0 && (
+      <div class="grid grid-cols-4 gap-2">
+        {rest.map((img) => (
+          <img
+            src={img.src}
+            srcset={img.srcset ?? undefined}
+            alt={img.alt}
+            loading="lazy"
+            class="aspect-square rounded-md object-cover"
+          />
+        ))}
+      </div>
+    )
+  }
+  {
+    videos.map((src) => (
+      <video
+        src={src}
+        controls
+        playsinline
+        preload="metadata"
+        aria-label={title}
+        class="w-full rounded-lg bg-muted"
+      />
+    ))
+  }
+</div>

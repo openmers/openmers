@@ -108,6 +108,11 @@ describe("migrations", () => {
       "0090_saved-views.sql",
       "0091_tips.sql",
       "0092_delivery-notes.sql",
+      "0093_product-publish-at.sql",
+      "0094_media-alt-folder.sql",
+      "0095_visits-profit.sql",
+      "0096_return-fees.sql",
+      "0097_price-list-follow.sql",
     ])
   })
 
@@ -194,6 +199,11 @@ describe("migrations", () => {
         "0090_saved-views.sql",
         "0091_tips.sql",
         "0092_delivery-notes.sql",
+        "0093_product-publish-at.sql",
+        "0094_media-alt-folder.sql",
+        "0095_visits-profit.sql",
+        "0096_return-fees.sql",
+        "0097_price-list-follow.sql",
       ])
       const pairs = (table: string) =>
         old.prepare(`SELECT channel_id FROM ${table} ORDER BY channel_id`).pluck().all()

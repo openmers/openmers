@@ -110,9 +110,24 @@ export const returnsRoutes = new Hono<RpcEnv>()
   })
   .post("/settings", async (c) => {
     const { platform, ctx } = c.var.rpc
-    const [{ maxDays, description, customerCanRequest }, { address }] = await Promise.all([
+    const [{ maxDays, description, customerCanRequest, rules }, { address }] = await Promise.all([
       resolveReturnSettings(platform.db, ctx.channel.id),
       loadStoreBrand(platform, ctx.channel.id),
     ])
-    return c.json({ maxDays, description, customerCanRequest, returnAddress: address }, 200)
+    const { restockingPercent, shippingFee, finalSaleTag } = rules
+    const fees =
+      restockingPercent > 0 || shippingFee > 0
+        ? { restockingPercent, shippingFee, currency: ctx.channel.defaultCurrency }
+        : null
+    return c.json(
+      {
+        maxDays,
+        description,
+        customerCanRequest,
+        returnAddress: address,
+        fees,
+        finalSale: finalSaleTag !== "",
+      },
+      200,
+    )
   })

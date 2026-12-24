@@ -4,6 +4,7 @@ import {
   downloadReportCsv,
   type ExportKind,
   isExportKind,
+  liveVisits,
   loadLowStockThreshold,
   REPORT_EXPORT_DOWNLOAD_MAX_ROWS,
   ReportExportError,
@@ -12,9 +13,11 @@ import {
   reportNewReturning,
   reportOverview,
   reportPaymentMethods,
+  reportProfit,
   reportTaxSummary,
   reportTopCustomers,
   reportTopProducts,
+  reportVisits,
   startReportExport,
   withScope,
 } from "@openmers/core"
@@ -34,6 +37,9 @@ const topCustomers = fromContract(contract.admin.reports.topCustomers)
 const paymentMethods = fromContract(contract.admin.reports.paymentMethods)
 const newReturning = fromContract(contract.admin.reports.newReturning)
 const taxSummary = fromContract(contract.admin.reports.taxSummary)
+const visits = fromContract(contract.admin.reports.visits)
+const live = fromContract(contract.admin.reports.live)
+const profit = fromContract(contract.admin.reports.profit)
 const rebuild = fromContract(contract.admin.reports.rebuild)
 const exportReport = fromContract(contract.admin.reports.export)
 
@@ -86,6 +92,22 @@ export const reportsRoutes = new Hono<RpcEnv>()
         ...c.req.valid("json"),
         lang: context.ctx.lang,
       }),
+      200,
+    )
+  })
+  .post("/visits", visits.guard, visits.input, async (c) => {
+    const { platform, ctx } = c.var.rpc
+    return c.json(await reportVisits(platform, ctx.channel.id, c.req.valid("json")), 200)
+  })
+  .post("/live", live.guard, live.input, async (c) => {
+    const { platform, ctx } = c.var.rpc
+    return c.json(await liveVisits(platform, ctx.channel.id, ctx.now), 200)
+  })
+  .post("/profit", profit.guard, profit.input, async (c) => {
+    const context = c.var.rpc
+    const scoped = await orderCondition(context)
+    return c.json(
+      await reportProfit(context.platform, context.ctx.channel.id, c.req.valid("json"), scoped),
       200,
     )
   })

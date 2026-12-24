@@ -12,9 +12,10 @@ const set = fromContract(procedures.set)
 
 const view = (rpc: ApiContext, publicId: string, items: ProductMediaItem[]) => ({
   publicId,
-  images: items.map(({ id, fileName, ...image }) => ({
+  images: items.map(({ id, fileName, mime, ...image }) => ({
     id,
     fileName,
+    video: mime?.startsWith("video/") ?? false,
     image: imageView(rpc.platform.storage, image),
   })),
 })

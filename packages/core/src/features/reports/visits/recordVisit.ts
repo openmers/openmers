@@ -1,0 +1,94 @@
+import { visitSalts } from "@openmers/db"
+import { eq, sql } from "drizzle-orm"
+import { channelDay } from "../../../lib/channelDay"
+import { type Platform, sqlStatement } from "../../../platform"
+
+export const VISIT_STEPS = ["page", "product", "cart", "checkout", "order"] as const
+export type VisitStep = (typeof VISIT_STEPS)[number]
+
+export type VisitInput = {
+  channel: { id: number; timezone: string }
+  /** Address and browser of the visitor; only hashed, never stored. */
+  client: string
+  agent: string
+  path: string
+  step: VisitStep
+  /** `utm_source`, or the site the visitor came from. */
+  source: string
+  country: string | null
+}
+
+const ROBOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|curl|wget|python|axios/i
+const PHONE = /mobi|android|iphone|ipad/i
+
+type Salt = { day: string; salt: Promise<string> }
+const salts = new WeakMap<object, Salt>()
+
+async function readSalt(p: Pick<Platform, "db" | "atomic">, day: string): Promise<string> {
+  await p.atomic([
+    p.db
+      .insert(visitSalts)
+      .values({ day, salt: crypto.randomUUID() })
+      .onConflictDoNothing()
+      .toSQL(),
+  ])
+  const [row] = await p.db.select().from(visitSalts).where(eq(visitSalts.day, day)).limit(1)
+  if (!row) throw new Error("missing visit salt")
+  return row.salt
+}
+
+/** The day's random salt, read once per process and day. */
+function saltOf(p: Pick<Platform, "db" | "atomic">, day: string): Promise<string> {
+  const known = salts.get(p.db)
+  if (known?.day === day) return known.salt
+  const salt = readSalt(p, day)
+  salts.set(p.db, { day, salt })
+  salt.catch(() => salts.delete(p.db))
+  return salt
+}
+
+async function hash(text: string): Promise<string> {
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))
+  return [...new Uint8Array(bytes).slice(0, 12)]
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("")
+}
+
+/** Counts one opened page. Robots and visitors without an address are left out. */
+export async function recordVisit(
+  p: Pick<Platform, "db" | "atomic">,
+  input: VisitInput,
+  now: number,
+): Promise<boolean> {
+  if (input.client === "unknown" || !input.agent || ROBOT.test(input.agent)) return false
+  const { id, timezone } = input.channel
+  const day = channelDay(now, timezone)
+  // the salt follows the UTC day, so channels in other time zones share it
+  const salt = await saltOf(p, new Date(now).toISOString().slice(0, 10))
+  const visitor = await hash([salt, id, day, input.client, input.agent].join("|"))
+  const step = VISIT_STEPS.indexOf(input.step)
+  const device = PHONE.test(input.agent) ? "mobile" : "desktop"
+  await p.atomic([
+    sqlStatement(sql`INSERT INTO "visits" ("channel_id", "day", "visitor", "step", "page_views", "path",
+        "source", "country", "device", "last_seen_at")
+      VALUES (${id}, ${day}, ${visitor}, ${step}, 1, ${input.path}, ${input.source},
+        ${input.country}, ${device}, ${now})
+      ON CONFLICT ("channel_id", "day", "visitor") DO UPDATE SET
+        "step" = max("step", excluded."step"), "page_views" = "page_views" + 1,
+        "path" = excluded."path", "last_seen_at" = excluded."last_seen_at"`),
+  ])
+  return true
+}
+
+const KEEP_DAYS = 400
+const DAY_MS = 86_400_000
+
+/** Drops old visits, and the salts no running day needs any more. */
+export async function purgeVisits(p: Pick<Platform, "atomic">, now: number): Promise<number> {
+  const dayAt = (at: number) => new Date(at).toISOString().slice(0, 10)
+  await p.atomic([
+    sqlStatement(sql`DELETE FROM "visit_salts" WHERE "day" < ${dayAt(now - DAY_MS)}`),
+    sqlStatement(sql`DELETE FROM "visits" WHERE "last_seen_at" < ${now - KEEP_DAYS * DAY_MS}`),
+  ])
+  return 0
+}

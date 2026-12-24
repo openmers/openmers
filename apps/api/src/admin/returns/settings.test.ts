@@ -17,6 +17,7 @@ const DEFAULTS = {
   customerCanRequest: true,
   autoApprove: false,
   autoCompleteDelivered: true,
+  rules: { restockingPercent: 0, shippingFee: 0, finalSaleTag: "" },
 }
 
 describe("admin return settings", () => {

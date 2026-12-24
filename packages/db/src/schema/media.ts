@@ -27,6 +27,10 @@ export const media = sqliteTable(
     key: text("key").notNull(),
     // sanitized basename of the uploaded file; null for rows created before the column existed
     fileName: text("file_name"),
+    // describes the picture for screen readers and search engines; one text for every language
+    alt: text("alt"),
+    // the merchant's own grouping in the library, e.g. "Banners"
+    folder: text("folder"),
     mime: text("mime"),
     bytes: integer("bytes"),
     width: integer("width"),

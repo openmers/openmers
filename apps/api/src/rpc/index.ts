@@ -77,6 +77,7 @@ import { reorderRoutes } from "../shop/reorder"
 import { returnsRoutes as shopReturnsRoutes } from "../shop/returns"
 import { reviewsRoutes } from "../shop/reviews"
 import { uploadsRoutes } from "../shop/uploads"
+import { visitsRoutes } from "../shop/visits"
 import { wishlistRoutes } from "../shop/wishlist"
 import { adminRouteMetas } from "./adminRoute"
 import type { ApiContext } from "./base"
@@ -101,6 +102,7 @@ export const rpcApp = new Hono<RpcEnv>()
   .route("/shop/apps", shopAppsRoutes)
   .route("/shop/backInStock", backInStockRoutes)
   .route("/shop/blogComments", blogCommentsRoutes)
+  .route("/shop/visits", visitsRoutes)
   .route("/admin/admins", adminsRoutes)
   .route("/admin/audit", auditRoutes)
   .route("/admin/channels", channelsRoutes)

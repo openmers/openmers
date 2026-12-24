@@ -15,6 +15,8 @@ export type ReturnErrorCode =
   | "NOT_FOUND"
   | "CONFLICT"
   | "WINDOW_CLOSED"
+  /** The product is sold without returns. */
+  | "FINAL_SALE"
   | "CUSTOMER_RETURNS_DISABLED"
 
 const RETURN_STATUS = {
@@ -22,6 +24,7 @@ const RETURN_STATUS = {
   NOT_FOUND: 404,
   CONFLICT: 409,
   WINDOW_CLOSED: 409,
+  FINAL_SALE: 409,
   CUSTOMER_RETURNS_DISABLED: 403,
 } as const satisfies Record<ReturnErrorCode, number>
 registerDomainStatus(RETURN_STATUS)

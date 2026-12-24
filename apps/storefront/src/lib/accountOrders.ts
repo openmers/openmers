@@ -16,7 +16,6 @@ export const MAX_CURSOR_LENGTH = 512
 
 type OrderListData = Awaited<ReturnType<ShopClient["orders"]["list"]>>
 type OrderData = Awaited<ReturnType<ShopClient["orders"]["get"]>>["order"]
-type ReturnSettingsData = Awaited<ReturnType<ShopClient["returns"]["settings"]>>
 type ReturnItemData = Awaited<ReturnType<ShopClient["returns"]["list"]>>["items"][number]
 
 function decodeCursorArray(cursor: string): unknown[] | undefined {
@@ -127,12 +126,6 @@ export type ReturnSummaryModel = {
   returnCode: string | null
   carrier: string | null
 }
-export type ReturnSettingsModel = {
-  canRequest: boolean
-  description: string
-  maxDays: number
-  returnAddress: string
-}
 export type OrderDetailModel = {
   id: string
   number: string
@@ -215,15 +208,6 @@ export function toOrderDetailModel(
       deliveredText:
         fulfillment.deliveredAt === null ? null : formatOrderDate(fulfillment.deliveredAt, lang),
     })),
-  }
-}
-
-export function toReturnSettingsModel(settings: ReturnSettingsData): ReturnSettingsModel {
-  return {
-    canRequest: settings.customerCanRequest,
-    description: settings.description,
-    maxDays: settings.maxDays,
-    returnAddress: settings.returnAddress,
   }
 }
 

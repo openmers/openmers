@@ -12,6 +12,7 @@ import { shopReorder } from "./reorder"
 import { shopReturns } from "./returns"
 import { shopReviews } from "./reviews"
 import { shopUploads } from "./uploads"
+import { shopVisits } from "./visits"
 import { shopWishlist } from "./wishlist"
 
 /** Shop API contract; one file per resource (`shop/<resource>.ts`). */
@@ -31,6 +32,7 @@ export const shop = {
   wishlist: shopWishlist,
   backInStock: shopBackInStock,
   blogComments: shopBlogComments,
+  visits: shopVisits,
 }
 
 export {

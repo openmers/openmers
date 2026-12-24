@@ -6,6 +6,7 @@ import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
 import { DuplicatePriceListButton } from "./DuplicatePriceListButton"
+import { FollowPriceList } from "./FollowPriceList"
 import { PriceEntriesTable } from "./PriceEntriesTable"
 import { type VariantSearchPick, VariantSearchPicker } from "./VariantSearchPicker"
 
@@ -59,6 +60,9 @@ export function PriceListDetailPage({ priceListId }: { priceListId: string }) {
         <Alert variant="error">This price list was not found.</Alert>
       ) : (
         <>
+          {canWrite && !list.isDefault ? (
+            <FollowPriceList key={list.publicId} list={list} lists={lists.data} />
+          ) : null}
           <VariantSearchPicker selected={variants} onSelect={addVariant} />
           {variantIds.length === 0 ? (
             <Text className="text-fg-muted">Add a variant to view and edit its prices.</Text>

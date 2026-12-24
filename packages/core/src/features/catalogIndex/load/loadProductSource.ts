@@ -176,17 +176,15 @@ export async function loadProductSource(
   const bases = variants.flatMap((v) => (v.baseVariantId === null ? [] : [v.baseVariantId]))
   const channelIds = channelRows.map((c) => c.id)
   const facetIds = [...new Set([...pFacets, ...vFacets].map((f) => f.facetValueId))]
-  const [options, facetValues, assets, collections, priceRows, available, sets] = await Promise.all(
-    [
-      loadOptions(db, product.id),
-      loadFacetValues(db, facetIds),
-      loadAssets(db, product.id),
-      loadCollections(db, ids),
-      loadPrices(db, channelIds, ids, now),
-      loadAvailable(db, channelIds, [...new Set([...ids, ...bases])]),
-      loadSets(db, channelIds, product.id),
-    ],
-  )
+  const [options, facetValues, shown, collections, priceRows, available, sets] = await Promise.all([
+    loadOptions(db, product.id),
+    loadFacetValues(db, facetIds),
+    loadAssets(db, product.id),
+    loadCollections(db, ids),
+    loadPrices(db, channelIds, ids, now),
+    loadAvailable(db, channelIds, [...new Set([...ids, ...bases])]),
+    loadSets(db, channelIds, product.id),
+  ])
 
   const byVariant = {
     channels: group(vChannels, (r) => r.variantId),
@@ -230,7 +228,7 @@ export async function loadProductSource(
     productFacetValueIds: pFacets.map((f) => f.facetValueId),
     facetValues,
     options,
-    assets,
+    ...shown,
     channels: channelRows,
     prices: priceRows,
     available: withSets(available, sets.sellable),

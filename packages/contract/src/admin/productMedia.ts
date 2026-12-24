@@ -11,7 +11,15 @@ const optionValue = z
 const output = z.object({
   publicId: z.string(),
   /** Display order; the first image is the one lists and search show. */
-  images: z.array(z.object({ id: z.string(), fileName: z.string().nullable(), image: shopImage })),
+  images: z.array(
+    z.object({
+      id: z.string(),
+      fileName: z.string().nullable(),
+      /** A video; `image.url` is its address. The storefront shows videos after the pictures. */
+      video: z.boolean().optional(),
+      image: shopImage,
+    }),
+  ),
 })
 
 /** `admin.products.media.get`: the product's own images, or those of one option value. */
@@ -32,7 +40,7 @@ export const adminProductsMediaSet = adminProcedure("products:write")
     agentTool({
       risk: "write",
       summary:
-        "Replace a product's images with media library image ids, in display order; the first is the main image. With optionValue they replace the images shown when that value (a color) is chosen.",
+        "Replace a product's images and videos with media library ids, in display order; the first is the main image. With optionValue they replace the images shown when that value (a color) is chosen.",
     }),
   )
   .input(z.object({ publicId: id, optionValue, mediaIds: z.array(id).max(50) }))

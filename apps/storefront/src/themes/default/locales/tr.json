@@ -460,5 +460,9 @@
   "Privacy policy": "Gizlilik politikası",
   "Accept all": "Tümünü kabul et",
   "Decline": "Reddet",
-  "Save my choice": "Seçimimi kaydet"
+  "Save my choice": "Seçimimi kaydet",
+  "For \"Other\", {percent}% of the price is kept.": "\"Diğer\" seçilirse ürün bedelinin %{percent} kadarı kesilir.",
+  "For \"Other\", {amount} is kept for the return shipping.": "\"Diğer\" seçilirse iade kargosu için {amount} kesilir.",
+  "Some products are sold without returns; your legal right of withdrawal still stands.": "Bazı ürünler iadesiz satılır; yasal cayma hakkınız saklıdır.",
+  "One of these products is sold without returns.": "Bu ürünlerden biri iadesiz satılıyor."
 }

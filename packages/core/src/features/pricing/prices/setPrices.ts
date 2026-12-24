@@ -5,6 +5,7 @@ import { auditStatement } from "../../audit"
 import { reindexForVariantStatement } from "../../catalog/products/reindexForVariant"
 import { variantExistsGuard, variantIdByPublicId } from "../../catalog/products/statements"
 import { auditActorOf } from "../../catalog/products/types"
+import { updateFollowers } from "../priceLists/followList"
 import { findPriceList, priceListGuard, priceListIdByPublicId } from "../priceLists/statements"
 import { isMoney, type PricingCtx, PricingError } from "../types"
 import {
@@ -119,7 +120,7 @@ export async function setPrices(
       ...upsert,
       sql: `${upsert.sql} on conflict ("price_list_id", "variant_id", "min_qty") do update set
         "amount" = excluded."amount", "compare_at_amount" = excluded."compare_at_amount",
-        "updated_at" = excluded."updated_at"`,
+        "derived" = 0, "updated_at" = excluded."updated_at"`,
     })
     stmts.push(
       reindexForVariantStatement(variantId, ctx.now, and(guard, isDefault) as SQL, ctx.requestId),
@@ -145,6 +146,7 @@ export async function setPrices(
     ),
   )
 
+  const changedLists: number[] = []
   const purgeTags = [`pl:${input.priceListPublicId}`]
   const sourceRow = (
     await p.db
@@ -193,6 +195,7 @@ export async function setPrices(
       })
       stmts.push(...sync.statements)
       purgeTags.push(...sync.purgeTags)
+      changedLists.push(...candidates.map((candidate) => candidate.priceListId))
     }
   }
 
@@ -208,5 +211,8 @@ export async function setPrices(
       : { ok: false, index, code: "NOT_FOUND", message: "variant not found" }
   }
   await p.purge(purgeTags)
+  if (sourceRow) changedLists.push(sourceRow.id)
+  const variants = written.map(({ index }) => (items[index] as SetPriceItem).variantPublicId)
+  await updateFollowers(p, changedLists, variants, ctx.now)
   return results
 }

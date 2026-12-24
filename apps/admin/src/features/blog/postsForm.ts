@@ -4,6 +4,7 @@ import {
   postCreateInputSchema,
   postUpdateInputSchema,
 } from "@openmers/contract"
+import { dateInput, dateMs } from "../../lib/dateInput"
 import { filledTranslations, mergeLangs } from "../../lib/languages"
 
 type Client = ContractClient<typeof contract>
@@ -87,20 +88,6 @@ export function emptyPost(languages: readonly string[]): PostFormValues {
     coverMediaId: "",
     commentsEnabled: true,
   }
-}
-
-/** Local `YYYY-MM-DDTHH:mm` for a datetime-local input; empty for an unset date. */
-export function dateInput(ms: number | null): string {
-  if (ms === null) return ""
-  const local = ms - new Date(ms).getTimezoneOffset() * 60_000
-  return new Date(local).toISOString().slice(0, 16)
-}
-
-export function dateMs(value: string): number | null {
-  const trimmed = value.trim()
-  if (trimmed === "") return null
-  const parsed = Date.parse(trimmed)
-  return Number.isNaN(parsed) ? null : parsed
 }
 
 export function toPostValues(detail: PostDetail, languages: readonly string[]): PostFormValues {

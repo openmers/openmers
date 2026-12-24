@@ -16,6 +16,7 @@ import { toApiError } from "../../lib/apiError"
 import { formatDate } from "../../lib/format"
 import { printHtml } from "../../lib/printHtml"
 import { returnKindLabel, statusLabel } from "../../lib/statusLabel"
+import { KeptFees } from "./KeptFees"
 import { ManualRefundNotice } from "./ManualRefundNotice"
 import { ReturnShipmentForm } from "./ReturnShipmentForm"
 
@@ -116,6 +117,7 @@ export function ReturnItem({
               Rejection reason: {detail.data.return.rejectionReason}
             </Text>
           ) : null}
+          <KeptFees data={detail.data.return} currency={currency} />
           <ul className="flex flex-col gap-1">
             {detail.data.return.lines.map((line) => (
               <li key={line.orderLineId} className="flex items-center gap-2">

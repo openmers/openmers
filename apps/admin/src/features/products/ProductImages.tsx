@@ -20,7 +20,7 @@ import { MediaPicker } from "../../components/MediaPicker"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
-import { IMAGE_ACCEPT } from "../../lib/richTextImageUpload"
+import { IMAGE_ACCEPT, VIDEO_ACCEPT } from "../../lib/richTextImageUpload"
 import { uploadMedia } from "../../lib/uploadMedia"
 import type { ProductDetail } from "./productFormState"
 
@@ -135,11 +135,22 @@ export function ProductImages({
           const name = item.fileName ?? `image ${index + 1}`
           return (
             <li key={item.id} className="flex w-32 flex-col gap-2">
-              <img
-                src={item.image.url}
-                alt={name}
-                className="h-32 w-32 rounded-md border border-border object-cover"
-              />
+              {item.video ? (
+                <video
+                  src={item.image.url}
+                  aria-label={name}
+                  controls
+                  muted
+                  preload="metadata"
+                  className="h-32 w-32 rounded-md border border-border object-cover"
+                />
+              ) : (
+                <img
+                  src={item.image.url}
+                  alt={name}
+                  className="h-32 w-32 rounded-md border border-border object-cover"
+                />
+              )}
               {canWrite ? (
                 <div className="flex gap-1">
                   <Button
@@ -170,11 +181,11 @@ export function ProductImages({
       </ul>
       {canUpload && query.data ? (
         <div className="flex flex-col gap-1">
-          <Label htmlFor="product-image-upload">Upload images</Label>
+          <Label htmlFor="product-image-upload">Upload images or videos</Label>
           <Input
             id="product-image-upload"
             type="file"
-            accept={IMAGE_ACCEPT}
+            accept={`${IMAGE_ACCEPT},${VIDEO_ACCEPT}`}
             multiple
             disabled={save.isPending}
             onChange={(event) => {
@@ -183,7 +194,11 @@ export function ProductImages({
               if (files.length > 0) save.mutate({ mediaIds: ids, files })
             }}
           />
-          <Hint>{save.isPending ? "Saving…" : "They are added after the existing ones."}</Hint>
+          <Hint>
+            {save.isPending
+              ? "Saving…"
+              : "Pictures up to 20 MB, MP4 or WebM videos up to 100 MB. Videos are shown after the pictures."}
+          </Hint>
         </div>
       ) : null}
       {canWrite && options.length > 0 ? (

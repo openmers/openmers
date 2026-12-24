@@ -128,6 +128,7 @@ export const returnsRoutes = new Hono<RpcEnv>()
       noticeChannel: input.noticeChannel,
       byMerchant: true,
       autoApprove: input.autoApprove,
+      waiveFees: input.waiveFees,
     })
     return c.json({ id: result.publicId }, 200)
   })

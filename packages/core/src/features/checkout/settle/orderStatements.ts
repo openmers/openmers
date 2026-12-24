@@ -84,6 +84,8 @@ export function orderChildStatements(
           unitPriceGross: roundLine(l.gross / l.quantity),
           baseUnitPrice: l.baseUnitPrice,
           surcharge: l.surcharge,
+          unitCost: sql`(SELECT "cost" FROM "product_variants"
+            WHERE "id" = ${l.variantId} AND "cost_currency" = ${snap.currency})`,
           quantity: l.quantity,
           // the factor the allocation reserved with, so releases and commits match it
           stockUnits:

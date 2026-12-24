@@ -84,6 +84,7 @@ export async function listShopPosts(
       coverWidth: media.width,
       coverHeight: media.height,
       coverSizes: media.sizes,
+      coverAlt: media.alt,
     })
     .from(posts)
     .leftJoin(media, eq(media.id, posts.coverMediaId))

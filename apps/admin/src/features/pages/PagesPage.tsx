@@ -20,13 +20,14 @@ import {
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
+import { ScheduledBadge } from "../../components/ScheduledBadge"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
+import { dateInput } from "../../lib/dateInput"
 import { usePermissions } from "../../lib/permissions"
 import { statusLabel } from "../../lib/statusLabel"
 import { useCursorPages } from "../../lib/useCursorPages"
 import { useRowLink } from "../../lib/useRowLink"
-import { dateInput } from "../blog/postsForm"
 import { LegalPagesCard } from "./LegalPagesCard"
 import type { PageListItem } from "./pagesForm"
 
@@ -41,11 +42,17 @@ const columns = [
   column.accessor("slug", { header: "Slug" }),
   column.accessor("status", {
     header: "Status",
-    cell: ({ row }) => (
-      <StatusBadge color={row.original.status === "published" ? "green" : "grey"}>
-        {statusLabel(row.original.status)}
-      </StatusBadge>
-    ),
+    cell: ({ row }) => {
+      const { status, publishedAt } = row.original
+      if (status === "published" && publishedAt && publishedAt > Date.now()) {
+        return <ScheduledBadge at={publishedAt} />
+      }
+      return (
+        <StatusBadge color={status === "published" ? "green" : "grey"}>
+          {statusLabel(status)}
+        </StatusBadge>
+      )
+    },
   }),
   column.accessor("publishedAt", {
     header: "Published",

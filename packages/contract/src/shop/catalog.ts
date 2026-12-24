@@ -16,6 +16,8 @@ export const shopImage = z.object({
   width: z.number().int().nullable(),
   height: z.number().int().nullable(),
   srcset: z.string().nullable(),
+  /** The file's own text; missing = use the record's name. */
+  alt: z.string().optional(),
 })
 
 export const shopCatalogCard = z.object({

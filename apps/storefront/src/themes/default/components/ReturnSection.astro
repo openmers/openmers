@@ -1,11 +1,8 @@
 ---
-import type {
-  OrderLineModel,
-  ReturnSettingsModel,
-  ReturnSummaryModel,
-} from "../../../lib/accountOrders"
+import type { OrderLineModel, ReturnSummaryModel } from "../../../lib/accountOrders"
 import { returnableLines } from "../../../lib/returnForm"
 import { returnKindLabel, returnStateLabel } from "../../../lib/returnLabels"
+import type { ReturnSettingsModel } from "../../../lib/returnSettings"
 
 // Returns block of an order page: policy, earlier returns and the JS-free request form. Without
 // `actionPath` the form posts back to the current URL.
@@ -87,6 +84,15 @@ const buttonClass =
           <input type="radio" name="kind" value="other" />
           <span>{t("Other")}</span>
         </label>
+        {(returnSettings.fees?.percent ?? 0) > 0 && (
+          <p class="text-sm text-muted-foreground">{t("For \"Other\", {percent}% of the price is kept.", { percent: returnSettings.fees?.percent ?? 0 })}</p>
+        )}
+        {returnSettings.fees?.shippingText && (
+          <p class="text-sm text-muted-foreground">{t("For \"Other\", {amount} is kept for the return shipping.", { amount: returnSettings.fees.shippingText })}</p>
+        )}
+        {returnSettings.finalSale && (
+          <p class="text-sm text-muted-foreground">{t("Some products are sold without returns; your legal right of withdrawal still stands.")}</p>
+        )}
       </fieldset>
       <label class="flex flex-col gap-2">
         <span class="txt-compact-small text-muted-foreground">{t("Reason (optional)")}</span>

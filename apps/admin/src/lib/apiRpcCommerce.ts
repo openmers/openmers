@@ -95,6 +95,9 @@ export const commerceRpc = {
     taxSummary: procedure(["admin", "reports", "taxSummary"], reports.taxSummary),
     paymentMethods: procedure(["admin", "reports", "paymentMethods"], reports.paymentMethods),
     newReturning: procedure(["admin", "reports", "newReturning"], reports.newReturning),
+    visits: procedure(["admin", "reports", "visits"], reports.visits),
+    live: procedure(["admin", "reports", "live"], reports.live),
+    profit: procedure(["admin", "reports", "profit"], reports.profit),
     rebuild: procedure(["admin", "reports", "rebuild"], reports.rebuild),
     export: procedure(["admin", "reports", "export"], reports.export),
   },
@@ -129,6 +132,7 @@ export const commerceRpc = {
     create: procedure(["admin", "priceLists", "create"], priceLists.create),
     update: procedure(["admin", "priceLists", "update"], priceLists.update),
     duplicate: procedure(["admin", "priceLists", "duplicate"], priceLists.duplicate),
+    follow: procedure(["admin", "priceLists", "follow"], priceLists.follow),
     delete: procedure(["admin", "priceLists", "delete"], priceLists.delete),
   },
   prices: {

@@ -7,7 +7,13 @@ import type { StockBucket } from "../../stock"
 /** Language → name; missing languages fall back to the code. */
 export type Names = Readonly<Record<string, string>>
 
-export type ImageRef = { key: string; width: number | null; height: number | null; sizes: number[] }
+export type ImageRef = {
+  key: string
+  width: number | null
+  height: number | null
+  sizes: number[]
+  alt?: string
+}
 
 export type SourceTranslation = {
   lang: string
@@ -96,6 +102,8 @@ export type ProductSource = {
   facetValues: SourceFacetValue[]
   options: SourceOption[]
   assets: SourceAsset[]
+  /** Storage keys of the product's videos, in order. */
+  videos?: string[]
   /** Channels the product is assigned to (`product_channels`). */
   channels: SourceChannel[]
   prices: SourcePrice[]

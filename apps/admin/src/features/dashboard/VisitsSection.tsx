@@ -1,0 +1,101 @@
+import {
+  Alert,
+  Container,
+  Heading,
+  Skeleton,
+  Table,
+  TableBody,
+  TableCell,
+  TableHeader,
+  TableHeaderCell,
+  TableRow,
+  Text,
+} from "@openmers/ui"
+import { useQuery } from "@tanstack/react-query"
+import { rpc } from "../../lib/api"
+import { toApiError } from "../../lib/apiError"
+import { changeLabel, percentChange } from "./reportMath"
+
+const share = (part: number, all: number) =>
+  all === 0 ? "—" : `${((part / all) * 100).toFixed(1)}%`
+
+/** How many people came, how far they got and where they came from. */
+export function VisitsSection({ range }: { range: { from: string; to: string } }) {
+  const query = useQuery(rpc.admin.reports.visits.queryOptions({ input: range }))
+  const data = query.data
+  const all = data?.current.visitors ?? 0
+  const change = data ? changeLabel(percentChange(all, data.previous.visitors)) : null
+  const steps = data
+    ? ([
+        ["Visitors", data.current.visitors],
+        ["Opened a product", data.current.product],
+        ["Filled the cart", data.current.cart],
+        ["Reached the checkout", data.current.checkout],
+        ["Ordered", data.current.ordered],
+      ] as const)
+    : []
+  return (
+    <Container className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1">
+        <Heading level="h2">Visitors and conversion</Heading>
+        <Text size="small" className="text-muted-foreground">
+          Counted without cookies: the same person on another day counts again.
+          {change ? ` Visitors: ${change} vs previous.` : null}
+        </Text>
+      </div>
+      {query.error ? (
+        <Alert variant="error" role="alert">
+          {toApiError(query.error).message}
+        </Alert>
+      ) : !data ? (
+        <Skeleton className="h-32 w-full" />
+      ) : all === 0 ? (
+        <Text size="small" className="text-muted-foreground">
+          No visitors in this period.
+        </Text>
+      ) : (
+        <>
+          <ol className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+            {steps.map(([label, count]) => (
+              <li key={label} className="flex flex-col gap-1 rounded-lg border bg-background p-4">
+                <Text size="small" className="text-muted-foreground">
+                  {label}
+                </Text>
+                <Text weight="plus" className="text-xl tabular-nums">
+                  {count}
+                </Text>
+                <Text size="small" className="text-muted-foreground">
+                  {share(count, all)}
+                </Text>
+              </li>
+            ))}
+          </ol>
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHeaderCell>Came from</TableHeaderCell>
+                  <TableHeaderCell className="text-right">Visitors</TableHeaderCell>
+                  <TableHeaderCell className="text-right">Ordered</TableHeaderCell>
+                  <TableHeaderCell className="text-right">Conversion</TableHeaderCell>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {data.sources.map(({ source, visitors, ordered }) => (
+                  <TableRow key={source}>
+                    <TableCell>{source || "Direct"}</TableCell>
+                    <TableCell className="text-right tabular-nums">{visitors}</TableCell>
+                    <TableCell className="text-right tabular-nums">{ordered}</TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {share(ordered, visitors)}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </>
+      )}
+    </Container>
+  )
+}

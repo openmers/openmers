@@ -37,3 +37,11 @@ export {
 } from "./rebuild/rebuildEvent"
 export { addDays, dayBounds } from "./time/dayBounds"
 export { type VerifyRecentDaysInput, verifyRecentDays } from "./verify/verifyRecentDays"
+export {
+  purgeVisits,
+  recordVisit,
+  VISIT_STEPS,
+  type VisitInput,
+  type VisitStep,
+} from "./visits/recordVisit"
+export { type LiveVisits, liveVisits, reportVisits, type VisitReport } from "./visits/visitReports"

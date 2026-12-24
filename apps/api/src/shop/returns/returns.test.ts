@@ -168,6 +168,8 @@ describe("shop returns", () => {
       description: "",
       customerCanRequest: true,
       returnAddress: "",
+      fees: null,
+      finalSale: false,
     })
 
     const adm = await admin(h)
@@ -182,6 +184,8 @@ describe("shop returns", () => {
       description: "21 days to return",
       customerCanRequest: false,
       returnAddress: "",
+      fees: null,
+      finalSale: false,
     })
   })
 })
