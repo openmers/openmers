@@ -1,5 +1,5 @@
 import { contract } from "@openmers/contract"
-import { loadStoreBrand, updateStoreBrand } from "@openmers/core"
+import { getStoreLock, loadStoreBrand, updateStoreBrand, updateStoreLock } from "@openmers/core"
 import { Hono } from "hono"
 import { fromContract, guardOf } from "../../rpc/adminRoute"
 import type { RpcEnv } from "../../rpc/context"
@@ -8,9 +8,22 @@ import { auditActorOf } from "../auditActor"
 
 const settingsGet = guardOf(contract.admin.store.settings.get)
 const settingsUpdate = fromContract(contract.admin.store.settings.update)
+const lockGet = guardOf(contract.admin.store.lock.get)
+const lockUpdate = fromContract(contract.admin.store.lock.update)
 
-/** Store description, address, contact e-mail and logo of the request channel (`/rpc/admin/store/*`). */
+/** Store description, address, contact e-mail, logo and closing of the request channel (`/rpc/admin/store/*`). */
 export const storeRoutes = new Hono<RpcEnv>()
+  .post("/lock/get", lockGet, async (c) =>
+    c.json(await getStoreLock(c.var.rpc.platform.db, c.var.rpc.ctx.channel.id), 200),
+  )
+  .post("/lock/update", purgeShell, lockUpdate.guard, lockUpdate.input, async (c) => {
+    const { platform, ctx, now } = c.var.rpc
+    const actor = auditActorOf(ctx.actor)
+    return c.json(
+      await updateStoreLock(platform, ctx.channel.id, c.req.valid("json"), now, actor),
+      200,
+    )
+  })
   .post("/settings/get", settingsGet, async (c) =>
     c.json(await loadStoreBrand(c.var.rpc.platform, c.var.rpc.ctx.channel.id), 200),
   )

@@ -7,6 +7,7 @@ import { shopCatalog } from "./catalog"
 import { shopCheckout } from "./checkout"
 import { shopDownloads } from "./downloads"
 import { shopHealth } from "./health"
+import { shopLock } from "./lock"
 import { shopOrders } from "./orders"
 import { shopReorder } from "./reorder"
 import { shopReturns } from "./returns"
@@ -33,6 +34,7 @@ export const shop = {
   backInStock: shopBackInStock,
   blogComments: shopBlogComments,
   visits: shopVisits,
+  lock: shopLock,
 }
 
 export {

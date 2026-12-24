@@ -45,3 +45,10 @@ export {
   type StoreBrandPatch,
   updateStoreBrand,
 } from "./storeBrand"
+export {
+  getStoreLock,
+  isStorePass,
+  openStoreLock,
+  type StoreLock,
+  updateStoreLock,
+} from "./storeLock"

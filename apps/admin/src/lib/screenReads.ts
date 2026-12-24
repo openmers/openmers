@@ -56,7 +56,10 @@ export const screenReads: Record<string, (may: May) => Read[]> = {
     read(admin.customers.tags.list.queryOptions({ input: {} })),
   ],
   "/companies": () => [read(admin.companies.list.queryOptions({ input: { limit: 20 } }))],
-  "/settings/store": () => [read(admin.store.settings.get.queryOptions())],
+  "/settings/store": () => [
+    read(admin.store.settings.get.queryOptions()),
+    read(admin.store.lock.get.queryOptions()),
+  ],
   "/settings/channels": () => [read(admin.channels.list.queryOptions())],
   "/settings/custom-fields": () => [read(admin.fieldDefinitions.list.queryOptions({ input: {} }))],
   "/settings/markets": () => [read(admin.markets.list.queryOptions())],

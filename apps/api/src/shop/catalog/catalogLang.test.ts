@@ -28,6 +28,7 @@ describe("shop catalog language", () => {
         taxId: "optional",
       },
       timezone: "UTC",
+      closed: null,
       apps: [],
       themeVars: {},
       sendsEmail: false,

@@ -72,6 +72,7 @@ import { catalogRoutes } from "../shop/catalog"
 import { checkoutRoutes } from "../shop/checkout"
 import { downloadsRoutes } from "../shop/downloads"
 import { getHealth } from "../shop/health/get"
+import { lockRoutes } from "../shop/lock"
 import { ordersRoutes as shopOrdersRoutes } from "../shop/orders"
 import { reorderRoutes } from "../shop/reorder"
 import { returnsRoutes as shopReturnsRoutes } from "../shop/returns"
@@ -103,6 +104,7 @@ export const rpcApp = new Hono<RpcEnv>()
   .route("/shop/backInStock", backInStockRoutes)
   .route("/shop/blogComments", blogCommentsRoutes)
   .route("/shop/visits", visitsRoutes)
+  .route("/shop/lock", lockRoutes)
   .route("/admin/admins", adminsRoutes)
   .route("/admin/audit", auditRoutes)
   .route("/admin/channels", channelsRoutes)

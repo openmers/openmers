@@ -77,14 +77,19 @@ export {
   getCheckoutOptions,
   getCustomerEvents,
   getSettingsVersion,
+  getStoreLock,
+  isStorePass,
   loadStoreBrand,
   missingRequiredCheckoutFields,
+  openStoreLock,
   type StoreBrand,
+  type StoreLock,
   stripHiddenCheckoutFields,
   updateCheckoutFields,
   updateCheckoutOptions,
   updateCustomerEvents,
   updateStoreBrand,
+  updateStoreLock,
 } from "./features/settings"
 export * from "./features/shipping"
 export * from "./features/stock"

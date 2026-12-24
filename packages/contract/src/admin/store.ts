@@ -50,6 +50,35 @@ export const adminStoreSettingsUpdate = adminProcedure("settings:write")
   )
   .output(storeSettingsSchema)
 
+const storeLockSchema = z.object({
+  closed: z.boolean(),
+  /** What a visitor reads instead of the shop; "" shows a plain sentence. */
+  message: z.string(),
+  hasPassword: z.boolean(),
+})
+
+export const adminStoreLockGet = adminProcedure("settings:read")
+  .meta(agentTool({ risk: "read", summary: "Read whether the storefront is closed to visitors." }))
+  .output(storeLockSchema)
+
+export const adminStoreLockUpdate = adminProcedure("settings:write")
+  .meta(
+    agentTool({
+      risk: "destructive",
+      summary:
+        "Close the storefront to visitors or open it. A closed shop shows the message; whoever types the password still gets in, and without one nobody does. An empty password removes it.",
+    }),
+  )
+  .input(
+    z.object({
+      closed: z.boolean().optional(),
+      message: z.string().trim().max(500).optional(),
+      password: z.union([z.literal(""), z.string().min(4).max(100)]).optional(),
+    }),
+  )
+  .output(storeLockSchema)
+
 export const adminStore = {
+  lock: { get: adminStoreLockGet, update: adminStoreLockUpdate },
   settings: { get: adminStoreSettingsGet, update: adminStoreSettingsUpdate },
 }

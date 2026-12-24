@@ -3,6 +3,7 @@ import { adminOrigin } from "./lib/adminOrigin"
 import { forwardToApi } from "./lib/apiFetch"
 import { isApiPath } from "./lib/apiPath"
 import { needsNoStore } from "./lib/cacheHeader"
+import { CLOSED_PATH, closedAnswer } from "./lib/closedShop"
 import { isCrossSiteRequest } from "./lib/csrfGuard"
 import { primaryLocation } from "./lib/domainRedirect"
 import { errorAnswer } from "./lib/errorAnswer"
@@ -58,7 +59,13 @@ export const onRequest = defineMiddleware(async (context, next) => {
             context.locals.defaultLang = info?.defaultLang ?? lang
             context.locals.t = translator(lang)
             return requestTimezone.run(info?.timezone ?? "UTC", () =>
-              requestTranslator.run(context.locals.t, () => next()),
+              requestTranslator.run(context.locals.t, async () => {
+                const closed = await closedAnswer(context, info, () => next(CLOSED_PATH))
+                const answer = closed ?? (await next())
+                // whoever got in must not leave a page behind for the others
+                if (info?.closed) answer.headers.set("cache-control", "private, no-store")
+                return answer
+              }),
             )
           },
         )

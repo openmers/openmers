@@ -21,6 +21,7 @@ export type ChannelInfo = {
   timezone?: string
   themeVars?: Record<string, string>
   sendsEmail?: boolean
+  closed?: { message: string; password: boolean } | null
   apps?: {
     key: string
     pages: { path: string; title: Record<string, string> }[]

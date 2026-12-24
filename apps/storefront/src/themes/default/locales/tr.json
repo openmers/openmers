@@ -476,5 +476,8 @@
   "This product is sold without returns; your legal right of withdrawal still stands.": "Bu ürün iadesiz satılır; yasal cayma hakkın saklıdır.",
   "One of these products is sold without returns.": "Bu ürünlerden biri iadesiz satılıyor.",
   "Price before discount:": "İndirimden önceki fiyat:",
-  "To be paid by {date}": "Son ödeme günü: {date}"
+  "To be paid by {date}": "Son ödeme günü: {date}",
+  "The store is closed right now. Please come back soon.": "Mağaza şu anda kapalı. Yakında tekrar uğra.",
+  "That password is not right.": "Şifre doğru değil.",
+  "Enter": "Gir"
 }

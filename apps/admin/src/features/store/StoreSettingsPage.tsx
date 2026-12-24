@@ -19,6 +19,7 @@ import { languageName, useShopLanguages } from "../../lib/languages"
 import { usePermissions } from "../../lib/permissions"
 import { coverMediaOptions } from "../blog/postsForm"
 import { StoreIdentity } from "./StoreIdentity"
+import { StoreLock } from "./StoreLock"
 
 type StoreSettings = {
   description: Record<string, string>
@@ -28,8 +29,18 @@ type StoreSettings = {
   logoUrl: string | null
 }
 
-/** Settings → Store details: what the storefront, documents and e-mails say about the shop. */
+/** Settings → Store details: what the shop says about itself, and whether visitors get in. */
 export function StoreSettingsPage() {
+  return (
+    <div className="flex flex-col gap-3">
+      <StoreDetails />
+      <StoreLock />
+    </div>
+  )
+}
+
+/** What the storefront, documents and e-mails say about the shop. */
+function StoreDetails() {
   const query = useQuery(rpc.admin.store.settings.get.queryOptions())
 
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
