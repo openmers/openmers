@@ -1,8 +1,8 @@
-import { screen } from "@testing-library/react"
+import { fireEvent, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { ApiFail, mockApi } from "../../test/http"
 import { renderApp } from "../../test/renderApp"
-import { base } from "./reviewsTestHelpers"
+import { base, row } from "./reviewsTestHelpers"
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -19,6 +19,28 @@ describe("ReviewsPage errors", () => {
     expect(
       await screen.findByText("Reviews are turned off. Turn them on above to moderate."),
     ).toBeInTheDocument()
+  })
+
+  it("opens the queue as soon as reviews are turned on", async () => {
+    let enabled = false
+    mockApi({
+      ...base(["reviews:moderate", "settings:read", "settings:write"]),
+      "admin.reviews.settings.get": () => ({ enabled }),
+      "admin.reviews.settings.update": () => {
+        enabled = true
+        return { enabled }
+      },
+      "admin.reviews.list": () => {
+        if (!enabled) throw new ApiFail("NOT_FOUND", 404)
+        return { items: [row], nextCursor: null }
+      },
+    })
+    renderApp("/reviews?embedded=1")
+
+    await screen.findByText("Reviews are turned off. Turn them on above to moderate.")
+    fireEvent.click(screen.getByRole("switch", { name: "Enable reviews" }))
+    fireEvent.click(screen.getByRole("button", { name: "Save" }))
+    expect(await screen.findByText("Lovely")).toBeInTheDocument()
   })
 
   it("shows the API error message for a 404 while reviews are on", async () => {
