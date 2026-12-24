@@ -29,6 +29,9 @@ export type CollectionFormValues = {
   parentId: string
   position: string
   inheritFilters: boolean
+  /** Library image `public_id`, or empty for none. */
+  imageMediaId: string
+  defaultSort: CollectionDetail["defaultSort"]
 }
 
 export type InheritedFilterGroup = CollectionDetail["inheritedFilters"][number]
@@ -75,6 +78,8 @@ export function emptyCollection(languages: readonly string[]): CollectionFormVal
     parentId: "",
     position: "",
     inheritFilters: true,
+    imageMediaId: "",
+    defaultSort: "default",
   }
 }
 
@@ -98,6 +103,8 @@ export function toCollectionValues(
     parentId: detail.parentId ?? "",
     position: String(detail.position),
     inheritFilters: detail.inheritFilters,
+    imageMediaId: detail.imageMediaId ?? "",
+    defaultSort: detail.defaultSort,
   }
 }
 
@@ -143,6 +150,8 @@ export function buildCollectionCreate(
     parentId: values.parentId === "" ? null : values.parentId,
     position: position.value,
     inheritFilters: values.inheritFilters,
+    imageMediaId: values.imageMediaId || null,
+    defaultSort: values.defaultSort,
     translations: translations(values),
     rule: ruleFromSelection(rule),
   }
@@ -161,10 +170,15 @@ export function buildCollectionUpdate(
     publicId: base.publicId,
     version: base.version,
     translations: translations(values, base.translations),
-    patch:
-      values.inheritFilters === base.inheritFilters
+    patch: {
+      ...(values.inheritFilters === base.inheritFilters
         ? {}
-        : { inheritFilters: values.inheritFilters },
+        : { inheritFilters: values.inheritFilters }),
+      ...(values.imageMediaId === (base.imageMediaId ?? "")
+        ? {}
+        : { imageMediaId: values.imageMediaId || null }),
+      ...(values.defaultSort === base.defaultSort ? {} : { defaultSort: values.defaultSort }),
+    },
   }
   const result = collectionUpdateInputSchema.safeParse(input)
   const errors = result.success ? {} : collect(result.error.issues)

@@ -18,6 +18,7 @@ import { type FormEvent, type ReactNode, useState } from "react"
 import { firstLanguage, useShopLanguages } from "../../lib/languages"
 import { type ChannelOption, ChannelsField } from "../channels/ChannelsField"
 import { PageColumns } from "../shell/PageColumns"
+import { CollectionLook } from "./CollectionLook"
 import { CollectionSeoFields, CollectionTranslationFields } from "./CollectionTranslationFields"
 import type {
   CollectionErrors,
@@ -33,6 +34,7 @@ export function CollectionForm({
   mode,
   values,
   errors,
+  imageUrl,
   canSave,
   pending,
   parents,
@@ -50,6 +52,8 @@ export function CollectionForm({
   mode: "create" | "edit"
   values: CollectionFormValues
   errors: CollectionErrors
+  /** Address of the stored image. */
+  imageUrl?: string | null
   canSave: boolean
   pending: boolean
   parents: ParentOption[]
@@ -200,12 +204,20 @@ export function CollectionForm({
         </>
       }
       aside={
-        <Container className="flex flex-col gap-3">
-          <Heading level="h2">SEO</Heading>
-          <fieldset className="flex flex-col gap-3" disabled={!canSave}>
-            <CollectionSeoFields values={values} onChange={onChange} lang={lang} />
-          </fieldset>
-        </Container>
+        <>
+          <CollectionLook
+            values={values}
+            imageUrl={imageUrl}
+            canSave={canSave}
+            onChange={onChange}
+          />
+          <Container className="flex flex-col gap-3">
+            <Heading level="h2">SEO</Heading>
+            <fieldset className="flex flex-col gap-3" disabled={!canSave}>
+              <CollectionSeoFields values={values} onChange={onChange} lang={lang} />
+            </fieldset>
+          </Container>
+        </>
       }
     />
   )

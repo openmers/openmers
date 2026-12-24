@@ -1,8 +1,15 @@
-import { collectionChannels, collections, collectionTranslations } from "@openmers/db"
+import {
+  type CatalogSort,
+  collectionChannels,
+  collections,
+  collectionTranslations,
+  media,
+} from "@openmers/db"
 import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm"
 import { safeDescription } from "../../../lib/sanitize"
 import { type AtomicStatement, type Db, sqlStatement } from "../../../platform"
 import type { ShownField } from "../../fieldDefinitions/shownFields"
+import { type ShopCover, shopCoverOf } from "./post"
 import { shopRecordFields } from "./recordFields"
 import type { CatalogIndexCtx } from "./shared"
 
@@ -19,6 +26,9 @@ export type ShopCollection = {
   slug: string
   parent: ShopCollectionLink | null
   children: ShopCollectionLink[]
+  image: ShopCover | null
+  /** Order of the page until the visitor picks one. */
+  defaultSort: CatalogSort
   alternates: ShopCollectionAlternate[]
   /** Public custom fields that are filled in. */
   fields: ShownField[]
@@ -87,10 +97,17 @@ export async function getShopCollection(
         parentId: collections.parentId,
         robots: collections.robots,
         customFields: collections.customFields,
+        defaultSort: collections.defaultSort,
+        coverKey: media.key,
+        coverWidth: media.width,
+        coverHeight: media.height,
+        coverSizes: media.sizes,
+        coverAlt: media.alt,
       })
       .from(collections)
       .innerJoin(collectionTranslations, eq(collectionTranslations.collectionId, collections.id))
       .innerJoin(collectionChannels, eq(collectionChannels.collectionId, collections.id))
+      .leftJoin(media, eq(media.id, collections.imageMediaId))
       .where(
         and(
           isNull(collections.deletedAt),
@@ -167,6 +184,8 @@ export async function getShopCollection(
     slug: display.slug,
     parent: parentRow ? link(parentRow) : null,
     children: childRows.map(link),
+    image: shopCoverOf(ctx.platform.storage, row, display.name),
+    defaultSort: row.defaultSort,
     alternates,
     fields: await shopRecordFields(ctx, "collection", row.customFields),
   }

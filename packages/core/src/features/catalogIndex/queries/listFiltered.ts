@@ -1,3 +1,4 @@
+import type { CatalogSort } from "@openmers/db"
 import { type SQL, sql } from "drizzle-orm"
 import { type AtomicStatement, sqlStatement } from "../../../platform"
 import {
@@ -21,7 +22,7 @@ import {
  * `default` = a collection's manual order, else match-table order (variant id); the others read a
  * `catalog_index` sort index. `sales` orders by `sales_rank` (best first, unsold last).
  */
-export type CatalogSort = "default" | "name" | "newest" | "price" | "sales"
+export type { CatalogSort }
 
 export type ListFilteredInput = FilterInput & {
   sort?: CatalogSort
@@ -40,10 +41,11 @@ export type ListQueryInput = {
 
 type NamedSort = Exclude<CatalogSort, "default" | "sales">
 
-const SORT_KEY: Record<NamedSort, { column: SQL; desc: boolean }> = {
+export const SORT_KEY: Record<NamedSort, { column: SQL; desc: boolean }> = {
   name: { column: sql.raw("ci.sort_name"), desc: false },
   newest: { column: sql.raw("ci.created_at"), desc: true },
   price: { column: sql.raw("ci.price_min"), desc: false },
+  price_desc: { column: sql.raw("ci.price_min"), desc: true },
 }
 
 /** Best-seller order: ranked products first, then unsold cards (`sales_rank IS NULL`) by variant id. */
@@ -114,7 +116,7 @@ export function listFilteredQuery(input: ListQueryInput): AtomicStatement {
       : sql` AND (${column}, ci.variant_id) > (${cursor[1]}, ${cursor[2]})`
     : sql``
   // shortcut: unpriced cards are left out of the price sort (they cannot be sold, 01-kanallar no_price)
-  const priced = input.sort === "price" ? sql` AND ci.price_min IS NOT NULL` : sql``
+  const priced = input.sort.startsWith("price") ? sql` AND ci.price_min IS NOT NULL` : sql``
   const order = desc ? sql`${column} DESC, ci.variant_id DESC` : sql`${column}, ci.variant_id`
   return sqlStatement(sql`SELECT ${CARD_COLUMNS}, ${column} AS k FROM catalog_index ci
     WHERE ci.channel_id = ${channelId} AND ci.lang = ${lang} AND ci.group_first = 1${priced}${keyset}${sql.join(exists(filters))}

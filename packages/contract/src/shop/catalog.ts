@@ -1,11 +1,12 @@
 import { z } from "zod"
+import { catalogSortSchema } from "../shared/catalogSort"
 import { checkoutFieldsSchema } from "../shared/checkoutFields"
 import { customerEventsSchema } from "../shared/customerEvents"
 import { legalPageRoleSchema } from "../shared/legalPages"
 import { procedure } from "../shared/procedure"
 import { shownFieldSchema } from "../shared/shownField"
 import { storefrontAppSchema } from "./apps"
-import { shopBlog } from "./blog"
+import { shopBlog, shopCover } from "./blog"
 
 // Storefront catalog (02-katalog §4): reads only the read model (`catalog_index`, `product_view`).
 // Public, no internal id; cursors are opaque strings.
@@ -65,6 +66,9 @@ export const shopCollection = z.object({
   slug: z.string(),
   parent: shopCollectionLink.nullable(),
   children: z.array(shopCollectionLink),
+  image: shopCover.nullable(),
+  /** Order to list the products in until the visitor picks one. */
+  defaultSort: catalogSortSchema,
   alternates: z.array(z.object({ lang: z.string(), slug: z.string() })),
   /** Public custom fields that are filled in. */
   fields: z.array(shownFieldSchema),
@@ -92,7 +96,7 @@ export const shopMenu = z.object({
 
 const cursor = z.string().max(512).optional()
 const limit = z.number().int().min(1).max(100).optional()
-const sort = z.enum(["default", "name", "newest", "price", "sales"]).optional()
+const sort = catalogSortSchema.optional()
 const searchTerm = z.string().trim().min(1).max(200)
 const filters = {
   /** Collection public id. */

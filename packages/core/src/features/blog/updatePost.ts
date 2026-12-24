@@ -8,6 +8,7 @@ import {
   sqlStatement,
 } from "../../platform"
 import { auditStatement } from "../audit"
+import { publicImageId } from "../media"
 import { resolveUpdateSlug } from "./slug"
 import {
   mapPostWriteError,
@@ -15,7 +16,6 @@ import {
   postIdByPublicId,
   postVersionGuard,
   purgeBlog,
-  resolveCoverMediaId,
 } from "./statements"
 import {
   auditActorOf,
@@ -77,7 +77,7 @@ export async function updatePost(
     patch.coverMediaId =
       input.patch.coverMediaId === null
         ? null
-        : await resolveCoverMediaId(p.db, ctx.channel.id, input.patch.coverMediaId)
+        : await publicImageId(p.db, ctx.channel.id, input.patch.coverMediaId)
   }
   const status = input.patch.status ?? row.status
   patch.publishedAt = resolvePublishedAt(status, row.publishedAt, input.patch.publishedAt, ctx.now)

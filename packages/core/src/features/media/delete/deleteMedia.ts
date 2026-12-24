@@ -15,6 +15,7 @@ export const notUsed: SQL = sql`NOT EXISTS (SELECT 1 FROM "product_assets" WHERE
   AND NOT EXISTS (SELECT 1 FROM "fulfillments" WHERE "label_media_id" = "media"."id")
   AND NOT EXISTS (SELECT 1 FROM "media" m2 WHERE m2."poster_media_id" = "media"."id")
   AND NOT EXISTS (SELECT 1 FROM "posts" WHERE "cover_media_id" = "media"."id")
+  AND NOT EXISTS (SELECT 1 FROM "collections" WHERE "image_media_id" = "media"."id")
   AND NOT EXISTS (SELECT 1 FROM "settings" s
     WHERE s."key" = 'store.logo_media_id'
       AND s."scope" IN ('global', 'channel')

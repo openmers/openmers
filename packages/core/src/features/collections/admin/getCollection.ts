@@ -4,10 +4,12 @@ import {
   collections,
   collectionTranslations,
   collectionVariants,
+  media,
   products,
   productVariants,
 } from "@openmers/db"
 import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm"
+import { imageView } from "../../media"
 import { effectiveVariantIds } from "./effectiveMembership"
 import { loadFilterNodes } from "./filterNodes"
 import { inheritedAncestorIds } from "./resolveFilters"
@@ -84,6 +86,7 @@ export async function getCollection(
     ancestorRows,
     ancestorTranslations,
     rule,
+    images,
   ] = await Promise.all([
     db
       .select({
@@ -129,6 +132,9 @@ export async function getCollection(
           .where(inArray(collectionTranslations.collectionId, ancestorIds))
           .orderBy(asc(collectionTranslations.lang)),
     describeRule(db, row.filters),
+    row.imageMediaId === null
+      ? Promise.resolve([])
+      : db.select().from(media).where(eq(media.id, row.imageMediaId)).limit(1),
   ])
 
   const ancestorPublicId = new Map(ancestorRows.map((entry) => [entry.id, entry.publicId]))
@@ -151,6 +157,11 @@ export async function getCollection(
     inheritedFilters,
     rule,
     robots: row.robots,
+    imageMediaId: images[0]?.publicId ?? null,
+    imageUrl: images[0]
+      ? imageView(ctx.platform.storage, { ...images[0], sizes: images[0].sizes ?? [] }).url
+      : null,
+    defaultSort: row.defaultSort,
     translations: translations.map((entry) => ({
       lang: entry.lang,
       name: entry.name,

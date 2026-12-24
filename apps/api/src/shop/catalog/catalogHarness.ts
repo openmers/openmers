@@ -3,6 +3,7 @@ import {
   createDefaultChannel,
   createProduct,
   loadChannels,
+  memoryStorage,
   reindexProduct,
   updateChannel,
   updateProduct,
@@ -46,7 +47,12 @@ export async function harness() {
   }
   countPrepare(sqlite.read, "read")
   countPrepare(sqlite.write, "write")
-  const platform = createNodePlatform({ sqlite, now: () => NOW, kek: "test-kek" })
+  const platform = createNodePlatform({
+    sqlite,
+    now: () => NOW,
+    kek: "test-kek",
+    storage: memoryStorage(),
+  })
   closers.push(() => {
     platform.close()
     file.close()

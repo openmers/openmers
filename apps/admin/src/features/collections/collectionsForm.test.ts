@@ -27,6 +27,9 @@ const detail: CollectionDetail = {
   ],
   rule: null,
   robots: null,
+  imageMediaId: null,
+  imageUrl: null,
+  defaultSort: "default",
   translations: [
     {
       lang: "en",
@@ -94,6 +97,14 @@ describe("collections form", () => {
     const toggled = buildCollectionUpdate(detail, { ...values, inheritFilters: false })
     expect(toggled.errors).toEqual({})
     expect(toggled.input.patch).toEqual({ inheritFilters: false })
+
+    const look = { imageMediaId: "med_1", defaultSort: "newest" as const }
+    const stored = { ...detail, ...look }
+    expect(buildCollectionUpdate(detail, { ...values, ...look }).input.patch).toEqual(look)
+    expect(buildCollectionUpdate(stored, values).input.patch).toEqual({
+      imageMediaId: null,
+      defaultSort: "default",
+    })
   })
 
   it("sends a create rule and rejects a rule without values", () => {

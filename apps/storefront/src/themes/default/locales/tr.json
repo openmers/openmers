@@ -242,6 +242,8 @@
   "Preparing": "Hazırlanıyor",
   "Press the button to confirm that this address is yours.": "Bu adresin sana ait olduğunu onaylamak için düğmeye bas.",
   "Price": "Fiyat",
+  "Price, high to low": "Fiyat: yüksekten düşüğe",
+  "Price, low to high": "Fiyat: düşükten yükseğe",
   "Price list": "Fiyat listesi",
   "Price on request": "Fiyat için bize ulaşın",
   "Print / download order summary": "Sipariş özetini yazdır / indir",

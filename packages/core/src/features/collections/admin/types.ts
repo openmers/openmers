@@ -1,3 +1,4 @@
+import type { CatalogSort } from "@openmers/db"
 import type { Ctx } from "../../../ctx"
 import { DomainError, registerDomainStatus } from "../../../errors"
 import type { AuditActor } from "../../audit"
@@ -52,6 +53,9 @@ export type CollectionInheritedFilters = {
 export type CollectionPatch = {
   robots?: string | null
   inheritFilters?: boolean
+  /** Library image `public_id`; `null` removes it. */
+  imageMediaId?: string | null
+  defaultSort?: CatalogSort
 }
 
 export type CreateCollectionInput = {
@@ -61,6 +65,9 @@ export type CreateCollectionInput = {
   translations: readonly CollectionTranslationInput[]
   robots?: string | null
   inheritFilters?: boolean
+  /** Library image `public_id`; `null` removes it. */
+  imageMediaId?: string | null
+  defaultSort?: CatalogSort
   /** Raw filter operations are not accepted; a non-empty list is rejected (use `rule`). */
   filters?: readonly unknown[]
   /** Facet value rule; the collection's members then follow it. Missing or `null` = manual. */
@@ -104,6 +111,9 @@ export type CollectionDetail = {
   /** `null` for a manual collection. */
   rule: Required<CollectionRule> | null
   robots: string | null
+  imageMediaId: string | null
+  imageUrl: string | null
+  defaultSort: CatalogSort
   translations: CollectionTranslation[]
   channelIds: string[]
   productPublicIds: string[]

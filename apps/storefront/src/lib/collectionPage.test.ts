@@ -40,6 +40,21 @@ describe("loadCollectionPage cursor", () => {
   })
 })
 
+describe("the collection's own order", () => {
+  it("applies until the visitor picks another, and is no filter itself", async () => {
+    const open = async (query: string) => {
+      const { client, catalog } = fakeClient()
+      const own = { ...DATA, defaultSort: "newest" } as typeof DATA
+      const url = new URL(`https://shop.test/collections/lamps${query}`)
+      const page = await loadCollectionPage(client, own, "en", "en", "/collections/lamps", url)
+      return [catalog.list.mock.calls[0]?.[0]?.sort, page.filters.sort]
+    }
+    expect(await open("")).toEqual(["newest", null])
+    expect(await open("?sort=newest")).toEqual(["newest", null])
+    expect(await open("?sort=price_desc")).toEqual(["price_desc", "price_desc"])
+  })
+})
+
 describe("loadListing", () => {
   const info = { defaultLang: "en", langs: ["en", "tr"] }
 

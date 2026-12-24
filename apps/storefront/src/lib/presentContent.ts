@@ -1,4 +1,5 @@
 import type { ShopClient } from "./api"
+import type { CatalogSort } from "./catalogFilters"
 import type { ShownField } from "./customFields"
 import { renderContent } from "./markdown"
 import { buildPath } from "./routes"
@@ -14,6 +15,9 @@ export type CollectionModel = {
   robots: string | null
   parent: CollectionLinkModel | null
   children: CollectionLinkModel[]
+  image?: { url: string; alt?: string } | null
+  /** Order the products are in until the visitor picks one. */
+  defaultSort?: CatalogSort
   hreflang: { lang: string; slug: string }[]
   /** The shop's own fields. */
   fields?: ShownField[]
@@ -37,6 +41,8 @@ export function toCollection(
     robots: collection.robots,
     parent: collection.parent ? link(collection.parent) : null,
     children: collection.children.map(link),
+    image: collection.image,
+    defaultSort: collection.defaultSort,
     hreflang: collection.alternates,
     fields: collection.fields,
   }

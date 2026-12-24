@@ -7,6 +7,7 @@ import {
   sqlStatement,
 } from "../../../platform"
 import { auditStatement } from "../../audit"
+import { publicImageId } from "../../media"
 import { collectionRulesJob } from "./ruleMembership"
 import { resolveRuleFilters } from "./rules"
 import { resolveUpdateSlug } from "./slug"
@@ -77,6 +78,12 @@ export async function updateCollection(
   const patch: Partial<typeof collections.$inferInsert> = {}
   if (input.patch.robots !== undefined) patch.robots = input.patch.robots
   if (input.patch.inheritFilters !== undefined) patch.inheritFilters = input.patch.inheritFilters
+  if (input.patch.defaultSort !== undefined) patch.defaultSort = input.patch.defaultSort
+  if (input.patch.imageMediaId !== undefined) {
+    patch.imageMediaId = input.patch.imageMediaId
+      ? await publicImageId(p.db, ctx.channel.id, input.patch.imageMediaId)
+      : null
+  }
   const filters = await resolveRuleFilters(p.db, input.rule)
   if (filters !== undefined) patch.filters = filters
   const translations =

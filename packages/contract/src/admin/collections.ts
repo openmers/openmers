@@ -2,6 +2,7 @@ import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
 import { cursorInputSchema, pageSchema } from "../shared/pagination"
+import { collectionListItemSchema, collectionLook, collectionLookOutput } from "./collectionLook"
 import { adminCollectionsReorderProducts } from "./collectionOrder"
 import {
   collectionRuleOutputSchema,
@@ -43,6 +44,7 @@ export const collectionCreateInputSchema = z.object({
   translations: translationsSchema,
   robots: z.string().max(200).nullish(),
   inheritFilters: z.boolean().optional(),
+  ...collectionLook,
   /** Rejected by the core when non-empty; rule-based membership is set with `rule`. */
   filters: z.array(z.unknown()).max(0).optional(),
   rule: collectionRuleSchema.nullish(),
@@ -55,6 +57,7 @@ export const collectionUpdateInputSchema = z.object({
   patch: z.object({
     robots: z.string().max(200).nullish(),
     inheritFilters: z.boolean().optional(),
+    ...collectionLook,
   }),
   filters: z.array(z.unknown()).max(0).optional(),
   /** Missing keeps the mode; `null` turns a rule collection manual and keeps its members. */
@@ -77,18 +80,6 @@ export const collectionSetProductsInputSchema = z.object({
   productPublicIds: productIdsSchema,
 })
 
-const collectionListItemSchema = z.object({
-  publicId: z.string(),
-  version: z.number().int(),
-  parentId: z.string().nullable(),
-  position: z.number().int(),
-  name: z.string(),
-  slug: z.string(),
-  productCount: z.number().int(),
-  createdAt: z.number().int(),
-  updatedAt: z.number().int(),
-})
-
 const collectionDetailSchema = z.object({
   publicId: z.string(),
   version: z.number().int(),
@@ -100,6 +91,7 @@ const collectionDetailSchema = z.object({
   /** `null` for a manual collection. */
   rule: collectionRuleOutputSchema.nullable(),
   robots: z.string().nullable(),
+  ...collectionLookOutput,
   translations: z.array(storedTranslationSchema),
   channelIds: z.array(z.string()),
   productPublicIds: z.array(z.string()),

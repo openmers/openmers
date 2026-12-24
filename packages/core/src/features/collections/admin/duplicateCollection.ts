@@ -78,6 +78,8 @@ export async function duplicateCollection(
           indexableFilters: source.indexableFilters,
           robots: source.robots,
           customFields: source.customFields,
+          imageMediaId: source.imageMediaId,
+          defaultSort: source.defaultSort,
           version: 0,
           createdAt: ctx.now,
           updatedAt: ctx.now,

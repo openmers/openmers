@@ -743,6 +743,13 @@
       "when": 1798081347259,
       "tag": "0105_message-history",
       "breakpoints": true
+    },
+    {
+      "idx": 106,
+      "version": "6",
+      "when": 1798083533599,
+      "tag": "0106_collection-look",
+      "breakpoints": true
     }
   ]
 }

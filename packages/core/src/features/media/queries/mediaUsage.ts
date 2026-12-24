@@ -63,7 +63,7 @@ export async function mediaUsage(
     sqlStatement(sql`SELECT 'variant' AS kind, p."public_id" AS id, v."sku" AS label
       FROM "product_variants" v JOIN "products" p ON p."id" = v."product_id"
       WHERE v."deleted_at" IS NULL AND ${field("v")} LIMIT ${LIMIT}`),
-    text("collection", "name", ["description"]),
+    text("collection", "name", ["description"], sql`o."image_media_id" = ${id}`),
     text("page", "title", ["body_md"]),
     text("post", "title", ["body_md", "excerpt"], sql`o."cover_media_id" = ${id}`),
     sqlStatement(sql`SELECT 'entry' AS kind, e."public_id" AS id, e."name" AS label

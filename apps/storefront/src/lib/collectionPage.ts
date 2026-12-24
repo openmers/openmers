@@ -80,6 +80,10 @@ export async function loadCollectionPage(
   url: URL,
 ): Promise<CollectionPageData> {
   const filters = parseCatalogFilters(url.searchParams)
+  const own = data?.defaultSort ?? "default"
+  // The page's own order is not a choice of the visitor, so it keeps the plain address.
+  if (filters.sort === own) filters.sort = null
+  const sort = filters.sort ?? own
   const facetInput = {
     ...(data ? { collection: data.publicId } : {}),
     ...(filters.facets.length > 0 ? { facets: filters.facets } : {}),
@@ -88,9 +92,9 @@ export async function loadCollectionPage(
     api.catalog.list({
       ...facetInput,
       // A malformed cursor falls back to the first page instead of an API error.
-      cursor: validCursor(url.searchParams.get("page"), filters.sort ?? "default"),
+      cursor: validCursor(url.searchParams.get("page"), sort),
       limit: PAGE_SIZE,
-      ...(filters.sort ? { sort: filters.sort } : {}),
+      ...(sort === "default" ? {} : { sort }),
     }),
     api.catalog.facets(facetInput),
   ])

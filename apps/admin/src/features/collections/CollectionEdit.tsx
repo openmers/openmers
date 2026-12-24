@@ -87,6 +87,9 @@ function EditForm({ collection }: { collection: CollectionDetail }) {
         parentId: values.parentId === "" ? null : values.parentId,
         position: values.position.trim() === "" ? current.position : Number(values.position),
         channelIds,
+        inheritFilters: values.inheritFilters,
+        imageMediaId: values.imageMediaId || null,
+        defaultSort: values.defaultSort,
         translations: filledTranslations(values.translations, current.translations).map((item) => ({
           lang: item.lang,
           name: item.name.trim(),
@@ -135,6 +138,7 @@ function EditForm({ collection }: { collection: CollectionDetail }) {
       mode="edit"
       values={values}
       errors={errors}
+      imageUrl={values.imageMediaId === collection.imageMediaId ? collection.imageUrl : null}
       canSave={canSave}
       pending={save.isPending}
       parents={parents}

@@ -4,6 +4,7 @@ import { resolvePublishedAt } from "../../lib/publishDate"
 import { type AtomicStatement, guardedInsertStatement } from "../../platform"
 import { auditStatement } from "../audit"
 import { insertWithPublicId, PUBLIC_ID_PREFIXES } from "../ids"
+import { publicImageId } from "../media"
 import { resolveCreateSlug } from "./slug"
 import {
   mapPostWriteError,
@@ -11,7 +12,6 @@ import {
   normalizeTranslations,
   postIdByPublicId,
   purgeBlog,
-  resolveCoverMediaId,
 } from "./statements"
 import { auditActorOf, type CreatePostInput, type PostAdminCtx, type PostStatus } from "./types"
 
@@ -30,7 +30,7 @@ export async function createPost(
   const scheduled = publishedAt !== null && publishedAt > ctx.now
   const status: PostStatus = scheduled ? "published" : (input.status ?? "draft")
   const coverMediaId = input.coverMediaId
-    ? await resolveCoverMediaId(p.db, ctx.channel.id, input.coverMediaId)
+    ? await publicImageId(p.db, ctx.channel.id, input.coverMediaId)
     : null
 
   const resolved = await Promise.all(

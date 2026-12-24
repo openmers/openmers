@@ -51,6 +51,9 @@ const {
   facets = [],
 } = Astro.props
 const { t } = Astro.locals
+// "Featured" is the order set by hand, which this page shows only when it is the page's own.
+const ownSort = collection.defaultSort ?? "default"
+const sortOptions = SORT_OPTIONS.filter((o) => o.value !== "default" || ownSort === "default")
 const canonicalUrl = `${origin}${canonicalPath}`
 const crumbs = [
   { name: t("Home"), url: `${origin}${buildPath({ lang }, defaultLang)}` },
@@ -76,6 +79,7 @@ const breadcrumbLd = jsonLdScript([
   description={description}
   robots={filteredRobots(collection.robots, filters)}
   type="website"
+  image={collection.image?.url}
 >
   {
     collection.parent && (
@@ -84,6 +88,15 @@ const breadcrumbLd = jsonLdScript([
           {collection.parent.name}
         </a>
       </nav>
+    )
+  }
+  {
+    collection.image && (
+      <img
+        src={collection.image.url}
+        alt={collection.image.alt ?? collection.title}
+        class="mb-6 aspect-[3/1] w-full rounded-lg border border-border object-cover"
+      />
     )
   }
   <h1 class="text-3xl font-semibold mb-3">{collection.title}</h1>
@@ -126,8 +139,8 @@ const breadcrumbLd = jsonLdScript([
             class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
           >
             {
-              SORT_OPTIONS.map((option) => (
-                <option value={option.value} selected={option.value === (filters.sort ?? "default")}>
+              sortOptions.map((option) => (
+                <option value={option.value} selected={option.value === (filters.sort ?? ownSort)}>
                   {t(option.label)}
                 </option>
               ))

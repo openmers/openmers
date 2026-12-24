@@ -3,6 +3,7 @@ import { and, eq, isNull, sql } from "drizzle-orm"
 import { type AtomicStatement, guardedInsertStatement } from "../../../platform"
 import { auditStatement } from "../../audit"
 import { insertWithPublicId, PUBLIC_ID_PREFIXES } from "../../ids"
+import { publicImageId } from "../../media"
 import { collectionRulesJob } from "./ruleMembership"
 import { resolveRuleFilters } from "./rules"
 import { resolveCreateSlug } from "./slug"
@@ -68,6 +69,9 @@ export async function createCollection(
   const translations = normalizeTranslations(input.translations)
   const filters = (await resolveRuleFilters(p.db, input.rule)) ?? null
   const parent = await resolveParent(ctx, input.parentId)
+  const imageMediaId = input.imageMediaId
+    ? await publicImageId(p.db, ctx.channel.id, input.imageMediaId)
+    : null
   const position = input.position ?? parent.position
   if (position < 0) throw new CollectionError("INVALID_INPUT", "position cannot be negative")
 
@@ -90,6 +94,8 @@ export async function createCollection(
           filters,
           inheritFilters: input.inheritFilters ?? true,
           robots: input.robots ?? null,
+          imageMediaId,
+          defaultSort: input.defaultSort,
           version: 0,
           createdAt: ctx.now,
           updatedAt: ctx.now,

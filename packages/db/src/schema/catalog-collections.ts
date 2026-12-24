@@ -10,10 +10,15 @@ import {
 import { productVariants } from "./catalog-products"
 import { channels } from "./channels"
 import { createdAt, publicId, updatedAt } from "./columns"
+import { media } from "./media"
 
 // 02-ticaret.md sections 1-2 (`collections`, membership, translation, channel link), 0006.
 
 type Json = Record<string, unknown>
+
+/** Orders of a product list; `default` is the one set by hand. */
+export const catalogSorts = ["default", "name", "newest", "price", "price_desc", "sales"] as const
+export type CatalogSort = (typeof catalogSorts)[number]
 
 export const collections = sqliteTable(
   "collections",
@@ -27,6 +32,9 @@ export const collections = sqliteTable(
     inheritFilters: integer("inherit_filters", { mode: "boolean" }).notNull().default(true),
     indexableFilters: text("indexable_filters", { mode: "json" }).$type<unknown[]>(),
     robots: text("robots"),
+    imageMediaId: integer("image_media_id").references(() => media.id),
+    // order of the storefront page until the visitor picks another (`default` = by hand)
+    defaultSort: text("default_sort", { enum: catalogSorts }).notNull().default("default"),
     version: integer("version").notNull().default(0),
     deletedAt: integer("deleted_at"),
     // values of the shop's own fields, by key (`field_definitions`)

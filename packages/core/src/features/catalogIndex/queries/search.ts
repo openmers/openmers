@@ -2,7 +2,7 @@ import { type SQL, sql } from "drizzle-orm"
 import { type AtomicStatement, sqlStatement } from "../../../platform"
 import { toMatchQuery } from "../text/fold"
 import { existsFilter, type FilterInput, type MatchFilter, resolveFilters } from "./filters"
-import { type CatalogSort, SALES_ORDER, salesKeyset } from "./listFiltered"
+import { type CatalogSort, SALES_ORDER, SORT_KEY, salesKeyset } from "./listFiltered"
 import {
   CARD_COLUMNS,
   type CatalogIndexCtx,
@@ -23,14 +23,6 @@ export type SearchInput = FilterInput & {
 
 /** Deepest result reachable by paging; relevance pages past it are not useful. */
 export const SEARCH_MAX_OFFSET = 1000
-
-type NamedSort = Exclude<CatalogSort, "default" | "sales">
-
-const SORT_KEY: Record<NamedSort, { column: SQL; desc: boolean }> = {
-  name: { column: sql.raw("ci.sort_name"), desc: false },
-  newest: { column: sql.raw("ci.created_at"), desc: true },
-  price: { column: sql.raw("ci.price_min"), desc: false },
-}
 
 /** Same keyset predicate as the filtered list, over the search hits only. */
 function keyset(sort: Exclude<CatalogSort, "default">, cursor: Cursor | undefined): SQL {
@@ -86,7 +78,7 @@ function sortedQuery(input: {
   }
   const { column, desc } = SORT_KEY[input.sort]
   // unpriced cards are left out of the price sort (they cannot be sold, 01-kanallar no_price)
-  const priced = input.sort === "price" ? sql` AND ci.price_min IS NOT NULL` : sql``
+  const priced = input.sort.startsWith("price") ? sql` AND ci.price_min IS NOT NULL` : sql``
   const order = desc ? sql`${column} DESC, ci.variant_id DESC` : sql`${column}, ci.variant_id`
   return sqlStatement(sql`SELECT ${CARD_COLUMNS}, ${column} AS k FROM catalog_index ci
     WHERE ci.channel_id = ${input.channelId} AND ci.lang = ${input.lang}
