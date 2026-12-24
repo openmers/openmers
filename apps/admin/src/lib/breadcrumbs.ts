@@ -5,6 +5,8 @@ export type Crumb = { label: string; to?: string }
 
 const ROUTE_LABELS: Record<string, string> = {
   "/customers/groups": m.customer_groups(),
+  "/settings/notifications/customer": m.customer_notifications(),
+  "/settings/notifications/staff": m.staff_notifications(),
   "/stock/count": m.count_stock(),
   "/stock/orders/new": m.new(),
 }
@@ -50,9 +52,15 @@ export function buildBreadcrumbs(pathname: string, title?: string): Crumb[] {
     const root = { label: SETTINGS_GROUP, to: firstSettings?.to ?? "/settings/store" }
     // A record page names its record and leads back to its list.
     const record = clean === best.item.to ? "" : title?.trim()
-    return record
-      ? [root, { label: best.item.label, to: best.item.to }, { label: record }]
-      : [root, { label: best.item.label }]
+    if (!record) return [root, { label: best.item.label }]
+    const above = clean.slice(0, clean.lastIndexOf("/"))
+    const between = ROUTE_LABELS[above]
+    return [
+      root,
+      { label: best.item.label, to: best.item.to },
+      ...(between ? [{ label: between, to: above }] : []),
+      { label: record },
+    ]
   }
 
   if (!best) {

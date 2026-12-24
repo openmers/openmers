@@ -63,7 +63,6 @@ import { Route as AppSettingsCheckoutFieldsRouteImport } from './routes/_app/set
 import { Route as AppSettingsCustomFieldsRouteImport } from './routes/_app/settings/custom-fields'
 import { Route as AppSettingsCustomerEventsRouteImport } from './routes/_app/settings/customer-events'
 import { Route as AppSettingsLanguagesRouteImport } from './routes/_app/settings/languages'
-import { Route as AppSettingsNotificationsRouteImport } from './routes/_app/settings/notifications'
 import { Route as AppSettingsOutboxRouteImport } from './routes/_app/settings/outbox'
 import { Route as AppSettingsReturnsRouteImport } from './routes/_app/settings/returns'
 import { Route as AppSettingsStoreRouteImport } from './routes/_app/settings/store'
@@ -96,6 +95,7 @@ import { Route as AppSettingsFacetsNewRouteImport } from './routes/_app/settings
 import { Route as AppSettingsMarketsIndexRouteImport } from './routes/_app/settings/markets/index'
 import { Route as AppSettingsMenusIndexRouteImport } from './routes/_app/settings/menus/index'
 import { Route as AppSettingsMenusHandleRouteImport } from './routes/_app/settings/menus/$handle'
+import { Route as AppSettingsNotificationsIndexRouteImport } from './routes/_app/settings/notifications/index'
 import { Route as AppSettingsPaymentsIndexRouteImport } from './routes/_app/settings/payments/index'
 import { Route as AppSettingsPaymentsPaymentMethodCodeRouteImport } from './routes/_app/settings/payments/$paymentMethodCode'
 import { Route as AppSettingsPaymentsNewRouteImport } from './routes/_app/settings/payments/new'
@@ -116,6 +116,8 @@ import { Route as AppStockOrdersStockOrderIdRouteImport } from './routes/_app/st
 import { Route as AppStockOrdersNewRouteImport } from './routes/_app/stock/orders/new'
 import { Route as AppProductsProductIdVariantsVariantIdRouteImport } from './routes/_app/products/$productId_/variants/$variantId'
 import { Route as AppSettingsAppsDraftsDraftIdRouteImport } from './routes/_app/settings/apps/drafts/$draftId'
+import { Route as AppSettingsNotificationsAudienceIndexRouteImport } from './routes/_app/settings/notifications/$audience/index'
+import { Route as AppSettingsNotificationsAudienceTypeRouteImport } from './routes/_app/settings/notifications/$audience/$type'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -389,12 +391,6 @@ const AppSettingsLanguagesRoute = AppSettingsLanguagesRouteImport.update({
   path: '/settings/languages',
   getParentRoute: () => AppRoute,
 } as any)
-const AppSettingsNotificationsRoute =
-  AppSettingsNotificationsRouteImport.update({
-    id: '/settings/notifications',
-    path: '/settings/notifications',
-    getParentRoute: () => AppRoute,
-  } as any)
 const AppSettingsOutboxRoute = AppSettingsOutboxRouteImport.update({
   id: '/settings/outbox',
   path: '/settings/outbox',
@@ -559,6 +555,12 @@ const AppSettingsMenusHandleRoute = AppSettingsMenusHandleRouteImport.update({
   path: '/settings/menus/$handle',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsNotificationsIndexRoute =
+  AppSettingsNotificationsIndexRouteImport.update({
+    id: '/settings/notifications/',
+    path: '/settings/notifications/',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppSettingsPaymentsIndexRoute =
   AppSettingsPaymentsIndexRouteImport.update({
     id: '/settings/payments/',
@@ -670,6 +672,18 @@ const AppSettingsAppsDraftsDraftIdRoute =
     path: '/settings/apps/drafts/$draftId',
     getParentRoute: () => AppRoute,
   } as any)
+const AppSettingsNotificationsAudienceIndexRoute =
+  AppSettingsNotificationsAudienceIndexRouteImport.update({
+    id: '/settings/notifications/$audience/',
+    path: '/settings/notifications/$audience/',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppSettingsNotificationsAudienceTypeRoute =
+  AppSettingsNotificationsAudienceTypeRouteImport.update({
+    id: '/settings/notifications/$audience/$type',
+    path: '/settings/notifications/$audience/$type',
+    getParentRoute: () => AppRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof HostIndexRoute
@@ -712,7 +726,6 @@ export interface FileRoutesByFullPath {
   '/settings/custom-fields': typeof AppSettingsCustomFieldsRoute
   '/settings/customer-events': typeof AppSettingsCustomerEventsRoute
   '/settings/languages': typeof AppSettingsLanguagesRoute
-  '/settings/notifications': typeof AppSettingsNotificationsRoute
   '/settings/outbox': typeof AppSettingsOutboxRoute
   '/settings/returns': typeof AppSettingsReturnsRoute
   '/settings/store': typeof AppSettingsStoreRoute
@@ -768,6 +781,7 @@ export interface FileRoutesByFullPath {
   '/settings/facets/': typeof AppSettingsFacetsIndexRoute
   '/settings/markets/': typeof AppSettingsMarketsIndexRoute
   '/settings/menus/': typeof AppSettingsMenusIndexRoute
+  '/settings/notifications/': typeof AppSettingsNotificationsIndexRoute
   '/settings/payments/': typeof AppSettingsPaymentsIndexRoute
   '/settings/policies/': typeof AppSettingsPoliciesIndexRoute
   '/settings/prices/': typeof AppSettingsPricesIndexRoute
@@ -777,6 +791,8 @@ export interface FileRoutesByFullPath {
   '/settings/stock/': typeof AppSettingsStockIndexRoute
   '/products/$productId/variants/$variantId': typeof AppProductsProductIdVariantsVariantIdRoute
   '/settings/apps/drafts/$draftId': typeof AppSettingsAppsDraftsDraftIdRoute
+  '/settings/notifications/$audience/$type': typeof AppSettingsNotificationsAudienceTypeRoute
+  '/settings/notifications/$audience/': typeof AppSettingsNotificationsAudienceIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof HostIndexRoute
@@ -819,7 +835,6 @@ export interface FileRoutesByTo {
   '/settings/custom-fields': typeof AppSettingsCustomFieldsRoute
   '/settings/customer-events': typeof AppSettingsCustomerEventsRoute
   '/settings/languages': typeof AppSettingsLanguagesRoute
-  '/settings/notifications': typeof AppSettingsNotificationsRoute
   '/settings/outbox': typeof AppSettingsOutboxRoute
   '/settings/returns': typeof AppSettingsReturnsRoute
   '/settings/store': typeof AppSettingsStoreRoute
@@ -875,6 +890,7 @@ export interface FileRoutesByTo {
   '/settings/facets': typeof AppSettingsFacetsIndexRoute
   '/settings/markets': typeof AppSettingsMarketsIndexRoute
   '/settings/menus': typeof AppSettingsMenusIndexRoute
+  '/settings/notifications': typeof AppSettingsNotificationsIndexRoute
   '/settings/payments': typeof AppSettingsPaymentsIndexRoute
   '/settings/policies': typeof AppSettingsPoliciesIndexRoute
   '/settings/prices': typeof AppSettingsPricesIndexRoute
@@ -884,6 +900,8 @@ export interface FileRoutesByTo {
   '/settings/stock': typeof AppSettingsStockIndexRoute
   '/products/$productId/variants/$variantId': typeof AppProductsProductIdVariantsVariantIdRoute
   '/settings/apps/drafts/$draftId': typeof AppSettingsAppsDraftsDraftIdRoute
+  '/settings/notifications/$audience/$type': typeof AppSettingsNotificationsAudienceTypeRoute
+  '/settings/notifications/$audience': typeof AppSettingsNotificationsAudienceIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -929,7 +947,6 @@ export interface FileRoutesById {
   '/_app/settings/custom-fields': typeof AppSettingsCustomFieldsRoute
   '/_app/settings/customer-events': typeof AppSettingsCustomerEventsRoute
   '/_app/settings/languages': typeof AppSettingsLanguagesRoute
-  '/_app/settings/notifications': typeof AppSettingsNotificationsRoute
   '/_app/settings/outbox': typeof AppSettingsOutboxRoute
   '/_app/settings/returns': typeof AppSettingsReturnsRoute
   '/_app/settings/store': typeof AppSettingsStoreRoute
@@ -985,6 +1002,7 @@ export interface FileRoutesById {
   '/_app/settings/facets/': typeof AppSettingsFacetsIndexRoute
   '/_app/settings/markets/': typeof AppSettingsMarketsIndexRoute
   '/_app/settings/menus/': typeof AppSettingsMenusIndexRoute
+  '/_app/settings/notifications/': typeof AppSettingsNotificationsIndexRoute
   '/_app/settings/payments/': typeof AppSettingsPaymentsIndexRoute
   '/_app/settings/policies/': typeof AppSettingsPoliciesIndexRoute
   '/_app/settings/prices/': typeof AppSettingsPricesIndexRoute
@@ -994,6 +1012,8 @@ export interface FileRoutesById {
   '/_app/settings/stock/': typeof AppSettingsStockIndexRoute
   '/_app/products/$productId_/variants/$variantId': typeof AppProductsProductIdVariantsVariantIdRoute
   '/_app/settings/apps/drafts/$draftId': typeof AppSettingsAppsDraftsDraftIdRoute
+  '/_app/settings/notifications/$audience/$type': typeof AppSettingsNotificationsAudienceTypeRoute
+  '/_app/settings/notifications/$audience/': typeof AppSettingsNotificationsAudienceIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1038,7 +1058,6 @@ export interface FileRouteTypes {
     | '/settings/custom-fields'
     | '/settings/customer-events'
     | '/settings/languages'
-    | '/settings/notifications'
     | '/settings/outbox'
     | '/settings/returns'
     | '/settings/store'
@@ -1094,6 +1113,7 @@ export interface FileRouteTypes {
     | '/settings/facets/'
     | '/settings/markets/'
     | '/settings/menus/'
+    | '/settings/notifications/'
     | '/settings/payments/'
     | '/settings/policies/'
     | '/settings/prices/'
@@ -1103,6 +1123,8 @@ export interface FileRouteTypes {
     | '/settings/stock/'
     | '/products/$productId/variants/$variantId'
     | '/settings/apps/drafts/$draftId'
+    | '/settings/notifications/$audience/$type'
+    | '/settings/notifications/$audience/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1145,7 +1167,6 @@ export interface FileRouteTypes {
     | '/settings/custom-fields'
     | '/settings/customer-events'
     | '/settings/languages'
-    | '/settings/notifications'
     | '/settings/outbox'
     | '/settings/returns'
     | '/settings/store'
@@ -1201,6 +1222,7 @@ export interface FileRouteTypes {
     | '/settings/facets'
     | '/settings/markets'
     | '/settings/menus'
+    | '/settings/notifications'
     | '/settings/payments'
     | '/settings/policies'
     | '/settings/prices'
@@ -1210,6 +1232,8 @@ export interface FileRouteTypes {
     | '/settings/stock'
     | '/products/$productId/variants/$variantId'
     | '/settings/apps/drafts/$draftId'
+    | '/settings/notifications/$audience/$type'
+    | '/settings/notifications/$audience'
   id:
     | '__root__'
     | '/_app'
@@ -1254,7 +1278,6 @@ export interface FileRouteTypes {
     | '/_app/settings/custom-fields'
     | '/_app/settings/customer-events'
     | '/_app/settings/languages'
-    | '/_app/settings/notifications'
     | '/_app/settings/outbox'
     | '/_app/settings/returns'
     | '/_app/settings/store'
@@ -1310,6 +1333,7 @@ export interface FileRouteTypes {
     | '/_app/settings/facets/'
     | '/_app/settings/markets/'
     | '/_app/settings/menus/'
+    | '/_app/settings/notifications/'
     | '/_app/settings/payments/'
     | '/_app/settings/policies/'
     | '/_app/settings/prices/'
@@ -1319,6 +1343,8 @@ export interface FileRouteTypes {
     | '/_app/settings/stock/'
     | '/_app/products/$productId_/variants/$variantId'
     | '/_app/settings/apps/drafts/$draftId'
+    | '/_app/settings/notifications/$audience/$type'
+    | '/_app/settings/notifications/$audience/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1711,13 +1737,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsLanguagesRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/settings/notifications': {
-      id: '/_app/settings/notifications'
-      path: '/settings/notifications'
-      fullPath: '/settings/notifications'
-      preLoaderRoute: typeof AppSettingsNotificationsRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/settings/outbox': {
       id: '/_app/settings/outbox'
       path: '/settings/outbox'
@@ -1942,6 +1961,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsMenusHandleRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/notifications/': {
+      id: '/_app/settings/notifications/'
+      path: '/settings/notifications'
+      fullPath: '/settings/notifications/'
+      preLoaderRoute: typeof AppSettingsNotificationsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/payments/': {
       id: '/_app/settings/payments/'
       path: '/settings/payments'
@@ -2082,6 +2108,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsAppsDraftsDraftIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/notifications/$audience/': {
+      id: '/_app/settings/notifications/$audience/'
+      path: '/settings/notifications/$audience'
+      fullPath: '/settings/notifications/$audience/'
+      preLoaderRoute: typeof AppSettingsNotificationsAudienceIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings/notifications/$audience/$type': {
+      id: '/_app/settings/notifications/$audience/$type'
+      path: '/settings/notifications/$audience/$type'
+      fullPath: '/settings/notifications/$audience/$type'
+      preLoaderRoute: typeof AppSettingsNotificationsAudienceTypeRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -2120,7 +2160,6 @@ interface AppRouteChildren {
   AppSettingsCustomFieldsRoute: typeof AppSettingsCustomFieldsRoute
   AppSettingsCustomerEventsRoute: typeof AppSettingsCustomerEventsRoute
   AppSettingsLanguagesRoute: typeof AppSettingsLanguagesRoute
-  AppSettingsNotificationsRoute: typeof AppSettingsNotificationsRoute
   AppSettingsOutboxRoute: typeof AppSettingsOutboxRoute
   AppSettingsReturnsRoute: typeof AppSettingsReturnsRoute
   AppSettingsStoreRoute: typeof AppSettingsStoreRoute
@@ -2175,6 +2214,7 @@ interface AppRouteChildren {
   AppSettingsFacetsIndexRoute: typeof AppSettingsFacetsIndexRoute
   AppSettingsMarketsIndexRoute: typeof AppSettingsMarketsIndexRoute
   AppSettingsMenusIndexRoute: typeof AppSettingsMenusIndexRoute
+  AppSettingsNotificationsIndexRoute: typeof AppSettingsNotificationsIndexRoute
   AppSettingsPaymentsIndexRoute: typeof AppSettingsPaymentsIndexRoute
   AppSettingsPoliciesIndexRoute: typeof AppSettingsPoliciesIndexRoute
   AppSettingsPricesIndexRoute: typeof AppSettingsPricesIndexRoute
@@ -2184,6 +2224,8 @@ interface AppRouteChildren {
   AppSettingsStockIndexRoute: typeof AppSettingsStockIndexRoute
   AppProductsProductIdVariantsVariantIdRoute: typeof AppProductsProductIdVariantsVariantIdRoute
   AppSettingsAppsDraftsDraftIdRoute: typeof AppSettingsAppsDraftsDraftIdRoute
+  AppSettingsNotificationsAudienceTypeRoute: typeof AppSettingsNotificationsAudienceTypeRoute
+  AppSettingsNotificationsAudienceIndexRoute: typeof AppSettingsNotificationsAudienceIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -2221,7 +2263,6 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsCustomFieldsRoute: AppSettingsCustomFieldsRoute,
   AppSettingsCustomerEventsRoute: AppSettingsCustomerEventsRoute,
   AppSettingsLanguagesRoute: AppSettingsLanguagesRoute,
-  AppSettingsNotificationsRoute: AppSettingsNotificationsRoute,
   AppSettingsOutboxRoute: AppSettingsOutboxRoute,
   AppSettingsReturnsRoute: AppSettingsReturnsRoute,
   AppSettingsStoreRoute: AppSettingsStoreRoute,
@@ -2278,6 +2319,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsFacetsIndexRoute: AppSettingsFacetsIndexRoute,
   AppSettingsMarketsIndexRoute: AppSettingsMarketsIndexRoute,
   AppSettingsMenusIndexRoute: AppSettingsMenusIndexRoute,
+  AppSettingsNotificationsIndexRoute: AppSettingsNotificationsIndexRoute,
   AppSettingsPaymentsIndexRoute: AppSettingsPaymentsIndexRoute,
   AppSettingsPoliciesIndexRoute: AppSettingsPoliciesIndexRoute,
   AppSettingsPricesIndexRoute: AppSettingsPricesIndexRoute,
@@ -2288,6 +2330,10 @@ const AppRouteChildren: AppRouteChildren = {
   AppProductsProductIdVariantsVariantIdRoute:
     AppProductsProductIdVariantsVariantIdRoute,
   AppSettingsAppsDraftsDraftIdRoute: AppSettingsAppsDraftsDraftIdRoute,
+  AppSettingsNotificationsAudienceTypeRoute:
+    AppSettingsNotificationsAudienceTypeRoute,
+  AppSettingsNotificationsAudienceIndexRoute:
+    AppSettingsNotificationsAudienceIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

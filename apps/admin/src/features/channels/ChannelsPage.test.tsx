@@ -24,18 +24,18 @@ describe("ChannelsPage", () => {
 
     const link = await screen.findByRole("link", { name: "Acme Store" })
     expect(link).toHaveAttribute("href", expect.stringContaining("/settings/channels/chn_main"))
-    expect(screen.getByRole("cell", { name: "main" })).toBeInTheDocument()
+    expect(screen.getByText("main · USD · English")).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "de" })).toBeInTheDocument()
     expect(screen.getByText("Default")).toBeInTheDocument()
-    expect(screen.getByRole("cell", { name: "EUR" })).toBeInTheDocument()
+    expect(screen.getByText("de · EUR · German")).toBeInTheDocument()
   })
 
-  it("shows an empty state instead of a table when there are no channels", async () => {
+  it("shows an empty state instead of a list when there are no channels", async () => {
     mockApi({ "admin.me": me(["channels:read"]), "admin.channels.list": () => [] })
     renderApp("/settings/channels?embedded=1")
 
     expect(await screen.findByText("No channels yet.")).toBeInTheDocument()
-    expect(screen.queryByRole("table")).not.toBeInTheDocument()
+    expect(screen.queryByRole("list")).not.toBeInTheDocument()
   })
 
   it("shows the mapped error", async () => {

@@ -5,7 +5,7 @@ sidebar:
   label: "E-posta ve SMS"
 ---
 
-Sunucuda gönderen adresini ve bir e-posta sağlayıcısını yazın. Bunlar olmadan e-posta gitmez. **Ayarlar → Bildirimler** durumu gösterir ve metinleri tutar.
+Sunucuda gönderen adresini ve bir e-posta sağlayıcısını yazın. Bunlar olmadan e-posta gitmez. **Ayarlar → Bildirimler** göndereni gösterir ve mesajlara götürür.
 
 <Tabs>
 <Tab title="Resend">
@@ -31,21 +31,23 @@ Asistana örneğin "E-posta servisimizi bağla ve e-postalarımızı oradan gön
 </Tab>
 </Tabs>
 
-Yalnız bir sağlayıcı yazın. Mağazayı yeniden başlatın, sonra herhangi bir şablonda kendinize deneme gönderin.
+Yalnız bir sağlayıcı yazın. Mağazayı yeniden başlatın, sonra herhangi bir mesajı açıp **Bana deneme gönder** düğmesine basın.
 
 ## Hangi mesajlar var?
 
-Sipariş alındı, gönderildi, teslim edildi ve iptal edildi mesajları, iade bilgileri, havale bilgileri ve hesap mesajları vardır. Ekibinize de yeni sipariş ve düşük stok gibi mesajlar gider. Her birini kapatabilir, her dil için düzenleyebilir ve ilk hâline döndürebilirsiniz.
+Sipariş alındı, gönderildi, teslim edildi ve iptal edildi mesajları, iade bilgileri, havale bilgileri ve hesap mesajları vardır. Ekibinize de yeni sipariş ve düşük stok gibi mesajlar gider. Mesajlar **Müşteri bildirimleri** ve **Ekip bildirimleri** sayfalarındadır. Her satır mesajın ne zaman gittiğini yazar.
+
+Satırdaki anahtar mesajı kapatır. Şifre sıfırlama gibi anahtarı olmayan mesajlar her zaman gider. Satırı açınca mesajı örnek verilerle görürsünüz. Orada dili seçebilir, kod görünümüne geçip konuyu ve HTML'i düzenleyebilirsiniz. **Varsayılana dön** ilk metni geri getirir.
 
 ## E-posta hangi dilde gider?
 
-Alıcının dilinde gider. Almanca verilen siparişin e-postaları Almanca olur. Her şablonda, henüz yayınlamadıklarınız dahil mağazanın her dili için bir sekme vardır. İngilizce, Türkçe ve Arapça metinler hazır gelir. Başka bir dilde, siz o sekmede kendi metninizi kaydedene kadar e-posta İngilizce gider.
+Alıcının dilinde gider. Almanca verilen siparişin e-postaları Almanca olur. Mesajın dil menüsünde, henüz yayınlamadıklarınız dahil mağazanın bütün dilleri vardır. İngilizce, Türkçe ve Arapça metinler hazır gelir. Başka bir dilde, siz o dilde kendi metninizi kaydedene kadar e-posta İngilizce gider.
 
 SMS metinleri değiştirilemez. Bu üç dil dışında SMS de İngilizce gider.
 
 ## Ekip e-postaları kimlere gider?
 
-Mağaza sahiplerine her zaman gider. En çok 10 adres daha ekleyebilirsiniz.
+Mağaza sahiplerine her zaman gider. **Ekip bildirimleri** sayfasında en çok 10 adres daha ekleyebilirsiniz.
 
 ## Geri dönen e-posta webhook'u neden gerekli?
 
@@ -60,4 +62,4 @@ OPENMERS_NETGSM_API_KEY=
 OPENMERS_SMS_FROM=
 ```
 
-Ardından SMS'i her mesaj için ayrı ayrı açın. Sağlayıcı her mesaj için ücret alır.
+Ardından **Sipariş alındı** gibi bir mesajı açıp e-postanın altındaki **Alıcıya SMS** anahtarını açın. Sağlayıcı her mesaj için ücret alır.

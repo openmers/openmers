@@ -1,18 +1,34 @@
-import { Text } from "@openmers/ui"
+import { Alert, Skeleton, Text } from "@openmers/ui"
+import { useQuery } from "@tanstack/react-query"
+import { rpc } from "../../lib/api"
+import { toApiError } from "../../lib/apiError"
 import { m } from "../../paraglide/messages.js"
+import type { NotificationType, TemplateDraft } from "./notificationTypes"
 
-/** The mail as the customer gets it, in a frame that runs nothing. */
-export function TemplatePreview({ subject, html }: { subject: string; html: string }) {
+/** The mail with example data, unsaved edits included, in a frame that runs nothing. */
+export function TemplatePreview({
+  type,
+  lang,
+  draft,
+}: {
+  type: NotificationType
+  lang: string
+  draft: TemplateDraft | undefined
+}) {
+  const input = { type, lang, ...draft }
+  const { data, error } = useQuery(rpc.admin.notifications.preview.queryOptions({ input }))
+  if (error) return <Alert variant="error">{toApiError(error).message}</Alert>
+  if (!data) return <Skeleton className="h-160 w-full" />
   return (
-    <div className="flex flex-col gap-2">
-      <Text size="small" weight="plus">
-        {m.preview_subject({ subject })}
+    <div className="overflow-hidden rounded-lg border border-border">
+      <Text size="small" className="border-b border-border p-4" dir="auto">
+        {m.preview_subject({ subject: data.subject })}
       </Text>
       <iframe
         title={m.template_preview()}
         sandbox=""
-        srcDoc={html}
-        className="min-h-64 w-full rounded-lg border bg-background"
+        srcDoc={data.html}
+        className="h-160 w-full bg-background"
       />
     </div>
   )

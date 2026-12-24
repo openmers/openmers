@@ -1,6 +1,7 @@
-import { Button, Hint, Label, Textarea, toast } from "@openmers/ui"
+import { Button, cn, Hint, Label, Textarea, toast } from "@openmers/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useState } from "react"
+import { rowCardClass } from "../../components/LinkRows"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
 import { usePermissions } from "../../lib/permissions"
@@ -33,7 +34,7 @@ function StaffForm({ saved }: { saved: string[] }) {
   }
 
   return (
-    <form className="flex max-w-2xl flex-col gap-2" onSubmit={submit}>
+    <form className={cn(rowCardClass, "flex flex-col gap-2 p-4")} onSubmit={submit}>
       <Label htmlFor="staff-emails">{m.staff_who_get_new_order_mails()}</Label>
       <Textarea
         id="staff-emails"

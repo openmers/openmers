@@ -47,23 +47,25 @@ function handlers(permissions: string[]) {
 }
 
 describe("PaymentMethodsPage", () => {
-  it("renders rows with handler, enabled, position and channels, and pages with the cursor", async () => {
+  it("opens each method from a row with its handler and state, and pages with the cursor", async () => {
     const api = mockApi(handlers(["settings:read", "channels:read"]))
     const user = userEvent.setup()
     renderApp("/settings/payments?embedded=1")
 
-    expect(await screen.findByRole("cell", { name: "Method 1" })).toBeInTheDocument()
+    expect(await screen.findByRole("link", { name: "Method 1" })).toBeInTheDocument()
     expect(api.callsTo("admin.paymentMethods.list")[0]?.input).toEqual({
       limit: PAYMENT_METHODS_PAGE_SIZE,
     })
     expect((await screen.findAllByText("Bank transfer")).length).toBeGreaterThan(0)
     expect((await screen.findAllByText("Enabled")).length).toBeGreaterThan(0)
     expect((await screen.findAllByText("Disabled")).length).toBeGreaterThan(0)
-    expect((await screen.findAllByText("main")).length).toBeGreaterThan(0)
-    expect((await screen.findAllByText("pm_1")).length).toBeGreaterThan(0)
+    expect(screen.getByRole("link", { name: "Method 1" })).toHaveAttribute(
+      "href",
+      expect.stringContaining("/settings/payments/pm_1"),
+    )
 
     await user.click(screen.getByRole("button", { name: "Next" }))
-    expect(await screen.findByRole("cell", { name: "Method 99" })).toBeInTheDocument()
+    expect(await screen.findByRole("link", { name: "Method 99" })).toBeInTheDocument()
     expect(api.callsTo("admin.paymentMethods.list")[1]?.input).toEqual({
       cursor: "c2",
       limit: PAYMENT_METHODS_PAGE_SIZE,
@@ -74,7 +76,7 @@ describe("PaymentMethodsPage", () => {
     mockApi(handlers(["settings:read"]))
     renderApp("/settings/payments?embedded=1")
 
-    expect(await screen.findByRole("cell", { name: "Method 1" })).toBeInTheDocument()
+    expect(await screen.findByRole("link", { name: "Method 1" })).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "New payment method" })).not.toBeInTheDocument()
   })
 

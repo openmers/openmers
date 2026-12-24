@@ -25,6 +25,15 @@ describe("buildBreadcrumbs", () => {
     ])
   })
 
+  it("leads back through a page between a settings page and its record", () => {
+    expect(buildBreadcrumbs("/settings/notifications/staff/low_stock_admin", "Low stock")).toEqual([
+      { label: "Settings", to: "/settings/store" },
+      { label: "Notifications", to: "/settings/notifications" },
+      { label: "Staff notifications", to: "/settings/notifications/staff" },
+      { label: "Low stock" },
+    ])
+  })
+
   it("falls back to the unknown route param when no title is set", () => {
     expect(buildBreadcrumbs("/orders/ord_missing")).toEqual([
       { label: "Orders", to: "/orders" },

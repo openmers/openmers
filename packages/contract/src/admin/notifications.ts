@@ -72,6 +72,8 @@ export const adminNotificationsList = adminProcedure("settings:read")
   .output(
     z.object({
       emailConfigured: z.boolean(),
+      /** Address the shop's e-mail goes out from; `null` while nothing can send. */
+      sender: z.string().nullable(),
       /** Get the shop's own mails besides the owners. */
       staffEmails: z.array(z.string()),
       smsConfigured: z.boolean(),

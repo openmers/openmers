@@ -1,116 +1,46 @@
-import {
-  Alert,
-  Badge,
-  Button,
-  Container,
-  Heading,
-  Skeleton,
-  Switch,
-  Text,
-  toast,
-} from "@openmers/ui"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useState } from "react"
+import { Alert, Heading, Skeleton, Text } from "@openmers/ui"
+import { UserCog, Users } from "@openmers/ui/icons"
+import { useQuery } from "@tanstack/react-query"
+import { LinkRow, LinkRows } from "../../components/LinkRows"
 import { rpc } from "../../lib/api"
 import { toApiError } from "../../lib/apiError"
-import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
+import { PageContainer } from "../shell/PageContainer"
 import { MailService } from "./MailService"
-import { NotificationTemplateEditor } from "./NotificationTemplateEditor"
-import {
-  isTypeLocked,
-  NOTIFICATION_LABELS,
-  NOTIFICATION_TYPE_ORDER,
-  type NotificationType,
-} from "./notificationTypes"
-import { SmsMessages } from "./SmsMessages"
-import { StaffEmails } from "./StaffEmails"
 
-/** Settings → Notifications: enable/disable types and edit per-language e-mail templates. */
+/** Settings → Notifications: who sends the shop's mail, and the way to the mails themselves. */
 export function NotificationsSettingsPage() {
-  const [selected, setSelected] = useState<NotificationType | null>(null)
-  return (
-    <Container className="flex flex-col gap-4">
-      <Heading level="h2">{m.notifications()}</Heading>
-      {selected ? (
-        <NotificationTemplateEditor type={selected} onBack={() => setSelected(null)} />
-      ) : (
-        <>
-          <MailService />
-          <StaffEmails />
-          <NotificationTypeList onEdit={setSelected} />
-          <SmsMessages />
-        </>
-      )}
-    </Container>
-  )
-}
-
-function NotificationTypeList({ onEdit }: { onEdit: (type: NotificationType) => void }) {
-  const queryClient = useQueryClient()
-  const { can } = usePermissions()
-  const canWrite = can("settings:write")
   const query = useQuery(rpc.admin.notifications.list.queryOptions())
-  const update = useMutation({
-    mutationFn: (input: { type: NotificationType; enabled: boolean }) =>
-      rpc.admin.notifications.settings.update(input),
-    onSuccess: () =>
-      void queryClient.invalidateQueries({ queryKey: rpc.admin.notifications.list.key() }),
-    onError: (error) => toast.error(toApiError(error).message),
-  })
-
   if (query.error) return <Alert variant="error">{toApiError(query.error).message}</Alert>
-  if (!query.data) return <Skeleton className="h-48 w-full" />
-
+  if (!query.data) return <Skeleton className="h-96 w-full" />
   return (
-    <div className="flex max-w-2xl flex-col gap-3">
+    <PageContainer>
+      <Heading level="h1">{m.notifications()}</Heading>
+      <div className="flex flex-col gap-1">
+        <Heading level="h2">{m.sender_e_mail()}</Heading>
+        <Text size="small" className="text-muted-foreground">
+          {m.sender_e_mail_hint()}
+        </Text>
+      </div>
       {query.data.emailConfigured ? null : (
         <Alert variant="warning">{m.e_mail_is_not_set_up_or_its()}</Alert>
       )}
-      {NOTIFICATION_TYPE_ORDER.map((type) => {
-        const rows = query.data.items.filter((item) => item.type === type)
-        const enabled = rows[0]?.enabled ?? true
-        const locked = isTypeLocked(type)
-        return (
-          <div key={type} className="flex items-center gap-3 rounded-lg border bg-card p-4">
-            <div className="flex min-w-0 flex-col gap-1">
-              <Text weight="plus">{NOTIFICATION_LABELS[type]}</Text>
-              <div className="flex flex-wrap gap-1">
-                {rows.map((item) =>
-                  item.templateStored ? (
-                    <Badge key={item.lang} color="green">
-                      {m.customized({ lang: item.lang.toUpperCase() })}
-                    </Badge>
-                  ) : (
-                    <Badge key={item.lang}>{m.default_2({ lang: item.lang.toUpperCase() })}</Badge>
-                  ),
-                )}
-              </div>
-            </div>
-            <div className="ms-auto flex items-center gap-2">
-              <Switch
-                aria-label={m.enable_3({ label: NOTIFICATION_LABELS[type] })}
-                checked={locked || enabled}
-                disabled={locked || !canWrite || update.isPending}
-                onCheckedChange={(checked) => update.mutate({ type, enabled: checked })}
-              />
-              <Text size="small">
-                {locked ? m.always_on() : enabled ? m.enabled() : m.disabled()}
-              </Text>
-              {canWrite ? (
-                <Button
-                  size="small"
-                  variant="secondary"
-                  aria-label={m.edit_4({ label: NOTIFICATION_LABELS[type] })}
-                  onClick={() => onEdit(type)}
-                >
-                  {m.edit()}
-                </Button>
-              ) : null}
-            </div>
-          </div>
-        )
-      })}
-    </div>
+      <MailService data={query.data}>
+        <LinkRows>
+          <LinkRow
+            link={{ to: "/settings/notifications/$audience", params: { audience: "customer" } }}
+            icon={Users}
+            title={m.customer_notifications()}
+            hint={m.customer_notifications_hint()}
+          />
+          <LinkRow
+            link={{ to: "/settings/notifications/$audience", params: { audience: "staff" } }}
+            icon={UserCog}
+            title={m.staff_notifications()}
+            hint={m.staff_notifications_hint()}
+          />
+        </LinkRows>
+      </MailService>
+    </PageContainer>
   )
 }

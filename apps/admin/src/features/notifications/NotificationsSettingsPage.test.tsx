@@ -1,9 +1,9 @@
-import { screen, waitFor } from "@testing-library/react"
+import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { me, mockApi } from "../../test/http"
 import { renderApp } from "../../test/renderApp"
-import { NOTIFICATION_TYPE_ORDER } from "./notificationTypes"
+import { NOTIFICATION_LABELS } from "./notificationTypes"
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -14,6 +14,7 @@ type Service = { active: Summary | null; tried: Summary | null }
 
 const list = (emailConfigured: boolean, smsConfigured = true) => ({
   emailConfigured,
+  sender: emailConfigured ? "shop@example.test" : null,
   smsConfigured,
   service: { active: null, tried: null } as Service,
   sms: (["order_placed", "order_shipped", "order_delivered"] as const).map((type) => ({
@@ -21,7 +22,7 @@ const list = (emailConfigured: boolean, smsConfigured = true) => ({
     enabled: true,
     sample: { en: `${type} text`, tr: `${type} metni` },
   })),
-  items: NOTIFICATION_TYPE_ORDER.flatMap((type) =>
+  items: Object.keys(NOTIFICATION_LABELS).flatMap((type) =>
     langs.map((lang) => ({
       type,
       lang,
@@ -45,10 +46,10 @@ const base = {
   "admin.notifications.list": () => list(true),
   "admin.notifications.templates.get": (input: unknown) =>
     template(input as { type: string; lang: string }),
-  "admin.notifications.preview": (input: unknown) => ({
-    subject: `Preview ${(input as { type: string }).type}`,
-    html: "<p>Preview body</p>",
-  }),
+  "admin.notifications.preview": (input: unknown) => {
+    const { type, lang } = input as { type: string; lang: string }
+    return { subject: `${type} ${lang}`, html: `<p>Body ${lang}</p>` }
+  },
   "admin.notifications.settings.update": (input: unknown) => ({
     enabled: (input as { enabled: boolean }).enabled,
   }),
@@ -65,21 +66,38 @@ describe("Notifications settings", () => {
     expect(await screen.findByText("https://shop.test/hooks/email/k1")).toBeInTheDocument()
   })
 
-  it("toggles a notification type through the API", async () => {
-    const api = mockApi(base)
+  it("shows the sender and opens the mails to customers and to staff", async () => {
+    mockApi(base)
     const user = userEvent.setup()
     renderApp("/settings/notifications?embedded=1")
+    expect(await screen.findByText("shop@example.test")).toBeInTheDocument()
+    await user.click(screen.getByRole("link", { name: "Customer notifications" }))
+    await user.click(await screen.findByRole("link", { name: "Order placed" }))
+    expect(await screen.findByRole("heading", { level: 1, name: "Order placed" })).toBeVisible()
+  })
 
-    const toggle = await screen.findByRole("switch", { name: "Enable Order placed" })
-    await user.click(toggle)
+  it("lists the mails to staff with the addresses that get them", async () => {
+    mockApi({ ...base, "admin.notifications.list": () => ({ ...list(true), staffEmails: [] }) })
+    renderApp("/settings/notifications/staff?embedded=1")
+    expect(await screen.findByLabelText("Staff who get new order mails")).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Low stock" })).toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "Order placed" })).not.toBeInTheDocument()
+  })
 
+  it("turns a mail off without opening it; one with no other way through has no switch", async () => {
+    const api = mockApi(base)
+    const user = userEvent.setup()
+    renderApp("/settings/notifications/customer?embedded=1")
+
+    await user.click(await screen.findByRole("switch", { name: "Enable Order placed" }))
     await waitFor(() =>
       expect(api.callsTo("admin.notifications.settings.update")[0]?.input).toEqual({
         type: "order_placed",
         enabled: false,
       }),
     )
-    expect(screen.getByRole("switch", { name: "Enable Password reset" })).toBeDisabled()
+    expect(screen.getByRole("link", { name: "Password reset" })).toBeInTheDocument()
+    expect(screen.queryByRole("switch", { name: "Enable Password reset" })).not.toBeInTheDocument()
   })
 
   it("switches to the service that was tried, exactly as shown", async () => {
@@ -99,19 +117,38 @@ describe("Notifications settings", () => {
     )
   })
 
-  it("saves the edited template for the active language", async () => {
+  it("shows the mail in the shop's main language, then in another one", async () => {
+    mockApi(base)
+    const user = userEvent.setup()
+    renderApp("/settings/notifications/customer/order_placed?embedded=1")
+
+    const frame = await screen.findByTitle("Template preview")
+    expect(frame).toHaveAttribute("sandbox", "")
+    expect(frame).toHaveAttribute("srcdoc", "<p>Body en</p>")
+    await user.click(screen.getByRole("combobox", { name: "Template language" }))
+    await user.click(await screen.findByRole("option", { name: "Turkish" }))
+    await waitFor(() =>
+      expect(screen.getByTitle("Template preview")).toHaveAttribute("srcdoc", "<p>Body tr</p>"),
+    )
+  })
+
+  it("saves the edited text of the chosen language and keeps it while switching", async () => {
     const api = mockApi(base)
     const user = userEvent.setup()
-    renderApp("/settings/notifications?embedded=1")
+    renderApp("/settings/notifications/customer/order_placed?embedded=1")
 
-    await user.click(await screen.findByRole("button", { name: "Edit Order placed" }))
+    await user.click(await screen.findByRole("tab", { name: "Edit" }))
     const subject = await screen.findByLabelText("Subject (EN)")
     expect(subject).toHaveAttribute("maxLength", "100000")
-    expect(screen.getByLabelText("HTML (EN)")).toHaveAttribute("maxLength", "100000")
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled()
     await user.clear(subject)
     await user.type(subject, "Welcome aboard")
+    for (const name of ["Turkish", "English"]) {
+      await user.click(screen.getByRole("combobox", { name: "Template language" }))
+      await user.click(await screen.findByRole("option", { name }))
+    }
+    expect(await screen.findByLabelText("Subject (EN)")).toHaveValue("Welcome aboard")
     await user.click(screen.getByRole("button", { name: "Save" }))
-
     await waitFor(() =>
       expect(api.callsTo("admin.notifications.templates.save")[0]?.input).toEqual({
         type: "order_placed",
@@ -122,38 +159,27 @@ describe("Notifications settings", () => {
     )
   })
 
-  it("keeps unsaved edits when switching language", async () => {
-    const user = userEvent.setup()
+  it("asks before unsaved edits are left behind", async () => {
     mockApi(base)
-    renderApp("/settings/notifications?embedded=1")
-
-    await user.click(await screen.findByRole("button", { name: "Edit Order placed" }))
-    const subject = await screen.findByLabelText("Subject (EN)")
-    await user.clear(subject)
-    await user.type(subject, "Draft subject")
-    await user.click(screen.getByRole("tab", { name: "Turkish" }))
-    await user.click(screen.getByRole("tab", { name: "English" }))
-
-    expect(screen.getByLabelText("Subject (EN)")).toHaveValue("Draft subject")
-  })
-
-  it("renders the preview in a sandboxed iframe", async () => {
     const user = userEvent.setup()
-    mockApi(base)
-    renderApp("/settings/notifications?embedded=1")
+    const { router } = renderApp("/settings/notifications/customer/order_placed?embedded=1")
 
-    await user.click(await screen.findByRole("button", { name: "Edit Order placed" }))
-    await user.click(await screen.findByRole("button", { name: "Preview" }))
-
-    const frame = await screen.findByTitle("Template preview")
-    expect(frame).toHaveAttribute("sandbox", "")
-    expect(frame).toHaveAttribute("srcdoc", "<p>Preview body</p>")
+    await user.click(await screen.findByRole("tab", { name: "Edit" }))
+    await user.type(await screen.findByLabelText("Subject (EN)"), "!")
+    void router.navigate({ to: "/settings/notifications" })
+    const dialog = within(await screen.findByRole("alertdialog"))
+    await user.click(dialog.getByRole("button", { name: "Cancel" }))
+    expect(screen.getByLabelText("Subject (EN)")).toBeInTheDocument()
+    void router.navigate({ to: "/settings/notifications" })
+    const again = within(await screen.findByRole("alertdialog"))
+    await user.click(again.getByRole("button", { name: "Discard" }))
+    expect(await screen.findByRole("link", { name: "Staff notifications" })).toBeInTheDocument()
   })
 
   it("turns one SMS off and says when SMS is not set up", async () => {
     const api = mockApi({ ...base, "admin.notifications.list": () => list(true, false) })
     const user = userEvent.setup()
-    renderApp("/settings/notifications?embedded=1")
+    renderApp("/settings/notifications/customer/order_shipped?embedded=1")
 
     await user.click(await screen.findByRole("switch", { name: "Send SMS: Order shipped" }))
     await waitFor(() =>
@@ -174,14 +200,17 @@ describe("Notifications settings", () => {
   })
 
   it("does not offer editing without settings:write", async () => {
-    mockApi({
-      ...base,
-      "admin.me": me(["settings:read"]),
-      "admin.notifications.list": () => list(true),
-    })
-    renderApp("/settings/notifications?embedded=1")
+    mockApi({ ...base, "admin.me": me(["settings:read"]) })
+    renderApp("/settings/notifications/customer/order_placed?embedded=1")
 
-    expect(await screen.findByRole("switch", { name: "Enable Order placed" })).toBeDisabled()
-    expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument()
+    await screen.findByTitle("Template preview")
+    expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Send test to me" })).not.toBeInTheDocument()
+  })
+
+  it("says so when there is no such mail", async () => {
+    mockApi(base)
+    renderApp("/settings/notifications/customer/nothing?embedded=1")
+    expect(await screen.findByText(/not found/i)).toBeInTheDocument()
   })
 })

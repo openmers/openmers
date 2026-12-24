@@ -1,5 +1,6 @@
-import { Alert, Copy, Skeleton, Text } from "@openmers/ui"
+import { Alert, Copy, cn, Skeleton, Text } from "@openmers/ui"
 import { useQuery } from "@tanstack/react-query"
+import { rowCardClass } from "../../components/LinkRows"
 import { rpc } from "../../lib/api"
 import { m } from "../../paraglide/messages.js"
 import { serverErrorMessage } from "../apps/appsForm"
@@ -8,7 +9,7 @@ import { serverErrorMessage } from "../apps/appsForm"
 export function MailEvents({ service }: { service: string | null }) {
   const query = useQuery(rpc.admin.notifications.service.events.queryOptions({ input: {} }))
   return (
-    <div className="flex flex-col gap-2 rounded-lg border bg-card p-4">
+    <div className={cn(rowCardClass, "flex flex-col gap-2 p-4")}>
       <Text weight="plus">{m.addresses_that_no_longer_exist()}</Text>
       <Text size="small" className="text-muted-foreground">
         {m.add_this_address_as_a_webhook_in_for({ service: service ?? m.your_e_mail_service() })}

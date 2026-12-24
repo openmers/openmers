@@ -50,21 +50,19 @@ async function serviceView({ platform }: ApiContext) {
 /** Admin notifications (`/rpc/admin/notifications/*`): templates and per-type settings over `core`. */
 export const notificationsRoutes = new Hono<RpcEnv>()
   .route("/service", mailServiceRoutes)
-  .post("/list", guardOf(contract.admin.notifications.list), async (c) =>
-    c.json(
+  .post("/list", guardOf(contract.admin.notifications.list), async (c) => {
+    const sender = await currentSender(c.var.rpc.platform, c.var.rpc.notify)
+    return c.json(
       {
-        ...(await listNotifications(
-          c.var.rpc.platform,
-          c.var.rpc.ctx.channel.id,
-          Boolean(await currentSender(c.var.rpc.platform, c.var.rpc.notify)),
-        )),
+        ...(await listNotifications(c.var.rpc.platform, c.var.rpc.ctx.channel.id, Boolean(sender))),
+        sender: sender?.from ?? null,
         staffEmails: await getStaffEmails(c.var.rpc.platform.db, c.var.rpc.ctx.channel.id),
         smsConfigured: Boolean(c.var.rpc.notify?.sms),
         service: await serviceView(c.var.rpc),
       },
       200,
-    ),
-  )
+    )
+  })
   .post("/templates/get", get.guard, get.input, async (c) => {
     const input = c.req.valid("json")
     return c.json(

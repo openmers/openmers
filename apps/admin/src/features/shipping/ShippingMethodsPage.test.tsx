@@ -48,22 +48,21 @@ function handlers(permissions: string[]) {
 }
 
 describe("ShippingMethodsPage", () => {
-  it("renders rows with calculator, zone and channels, and pages with the cursor", async () => {
+  it("opens each method from a row with its zone and calculator, and pages with the cursor", async () => {
     const api = mockApi(handlers(["settings:read", "channels:read", "products:read"]))
     const user = userEvent.setup()
     renderApp("/settings/shipping?embedded=1")
 
-    expect(await screen.findByRole("cell", { name: "Method 1" })).toBeInTheDocument()
+    expect(await screen.findByRole("link", { name: "Method 1" })).toBeInTheDocument()
     expect(api.callsTo("admin.shippingMethods.list")[0]?.input).toEqual({
       limit: SHIPPING_METHODS_PAGE_SIZE,
     })
-    expect((await screen.findAllByText("Flat fee")).length).toBeGreaterThan(0)
-    expect((await screen.findAllByText("Europe")).length).toBeGreaterThan(0)
-    expect(await screen.findByText("Everywhere")).toBeInTheDocument()
-    expect((await screen.findAllByText("chn_main")).length).toBeGreaterThan(0)
+    expect((await screen.findAllByText(/Flat fee/)).length).toBeGreaterThan(0)
+    expect((await screen.findAllByText(/^Europe ·/)).length).toBeGreaterThan(0)
+    expect(await screen.findByText(/^Everywhere ·/)).toBeInTheDocument()
 
     await user.click(screen.getByRole("button", { name: "Next" }))
-    expect(await screen.findByRole("cell", { name: "Method 99" })).toBeInTheDocument()
+    expect(await screen.findByRole("link", { name: "Method 99" })).toBeInTheDocument()
     expect(api.callsTo("admin.shippingMethods.list")[1]?.input).toEqual({
       cursor: "c2",
       limit: SHIPPING_METHODS_PAGE_SIZE,
@@ -74,7 +73,7 @@ describe("ShippingMethodsPage", () => {
     mockApi(handlers(["settings:read"]))
     renderApp("/settings/shipping?embedded=1")
 
-    expect(await screen.findByRole("cell", { name: "Method 1" })).toBeInTheDocument()
+    expect(await screen.findByRole("link", { name: "Method 1" })).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "New shipping method" })).not.toBeInTheDocument()
   })
 
