@@ -6,6 +6,7 @@ import {
   toReturnListModel,
 } from "./accountOrders"
 import { createShopApi, getChannelInfo, type ShopClient, type ShopVisitor } from "./api"
+import { type FindOrderProps, submitFindOrder } from "./findOrder"
 import { pageLang, t } from "./i18n"
 import {
   claimDownload,
@@ -33,6 +34,9 @@ import { copyResponseCookies, type VisitorContext, visitorFrom } from "./visitor
 
 /** Public path; the order mail builds the same path on the channel's primary domain. */
 export const GUEST_ORDER_PATH = "/order"
+
+export const guestOrderPath = (lang: string, defaultLang: string) =>
+  `${lang === defaultLang ? "" : `/${lang}`}${GUEST_ORDER_PATH}`
 
 export const GUEST_ORDER_HEADERS = {
   "cache-control": "no-store",
@@ -95,6 +99,7 @@ export type GuestOrderProps = OrderDetailModel & {
 
 export type GuestOrderResult =
   | { view: "missing" }
+  | { view: "find"; props: FindOrderProps }
   | { view: "order"; props: GuestOrderProps }
   | { response: Response }
 
@@ -167,6 +172,16 @@ export async function handleGuestOrderPage(Astro: GuestOrderContext): Promise<Gu
   const extraHeaders: Record<string, string> = {}
   const visitor = visitorFrom(Astro)
   const api = createShopApi(lang, visitor, extraHeaders)
+  const canonicalPath = guestOrderPath(lang, defaultLang)
+  // without a link the buyer asks for a new one
+  if (!Astro.url.searchParams.has("token")) {
+    const found =
+      Astro.request.method === "POST"
+        ? await submitFindOrder(api, await Astro.request.formData())
+        : { number: "", email: "", statusMessage: null, errorMessage: null }
+    const needsEmail = info.sendsEmail === false
+    return { view: "find", props: { ...found, lang, defaultLang, canonicalPath, needsEmail } }
+  }
   const token = guestOrderToken(Astro.url)
   const order = await loadGuestOrder(api, token)
   if (!order || token === null) {
@@ -210,7 +225,7 @@ export async function handleGuestOrderPage(Astro: GuestOrderContext): Promise<Gu
       lang,
       defaultLang,
       title: t("Order {number}", { number: order.number }),
-      canonicalPath: `${lang === defaultLang ? "" : `/${lang}`}${GUEST_ORDER_PATH}`,
+      canonicalPath,
       returnSettings: toReturnSettingsModel(settings, lang),
       returns: toReturnListModel(list.items, lang),
       downloads: toDownloadModels(downloads.items, lang, Date.now()),

@@ -482,5 +482,14 @@
   "The store is closed right now. Please come back soon.": "Mağaza şu anda kapalı. Yakında tekrar uğra.",
   "That password is not right.": "Şifre doğru değil.",
   "Enter": "Gir",
-  "Want an exchange instead of your money? Write the size, colour or product (optional)": "Paran yerine değişim mi istiyorsun? Beden, renk ya da ürünü yaz (isteğe bağlı)"
+  "Want an exchange instead of your money? Write the size, colour or product (optional)": "Paran yerine değişim mi istiyorsun? Beden, renk ya da ürünü yaz (isteğe bağlı)",
+  "Find your order": "Siparişini bul",
+  "If the order number and e-mail belong together, the link is on its way to you.": "Sipariş numarası ve e-posta birbirini tutuyorsa bağlantı sana gönderildi.",
+  "Too many attempts. Please wait a moment and try again.": "Çok fazla deneme yaptın. Biraz bekleyip yeniden dene.",
+  "Check the order number and e-mail.": "Sipariş numarasını ve e-postayı kontrol et.",
+  "This shop cannot send e-mail yet. Please contact the shop about your order.": "Bu mağaza henüz e-posta gönderemiyor. Siparişin için mağazayla iletişime geç.",
+  "Enter your order number and the e-mail you ordered with. We send you a link to the order.": "Sipariş numaranı ve sipariş verirken yazdığın e-postayı gir. Sana siparişin bağlantısını gönderelim.",
+  "Order number": "Sipariş numarası",
+  "Send the link": "Bağlantıyı gönder",
+  "Ordered without an account? Find your order": "Üye olmadan mı sipariş verdin? Siparişini bul"
 }

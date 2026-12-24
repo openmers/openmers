@@ -5,6 +5,7 @@ export type NotificationType =
   | "order_shipped"
   | "order_ready"
   | "order_delivered"
+  | "order_link"
   | "return_approved"
   | "return_rejected"
   | "payment_pending"
@@ -43,6 +44,7 @@ export const NOTIFICATION_TYPE_ORDER: readonly NotificationType[] = [
   "order_shipped",
   "order_ready",
   "order_delivered",
+  "order_link",
   "return_approved",
   "return_rejected",
   "payment_pending",
@@ -82,6 +84,7 @@ export const NOTIFICATION_LABELS: Record<NotificationType, string> = {
   order_shipped: "Order shipped",
   order_ready: "Order ready for pickup",
   order_delivered: "Order delivered",
+  order_link: "Link to the order, asked for by the customer",
   return_approved: "Return approved",
   return_rejected: "Return rejected",
   payment_pending: "Order placed, payment due",
@@ -113,12 +116,13 @@ export const NOTIFICATION_LABELS: Record<NotificationType, string> = {
   app_message: "Messages of your own apps",
 }
 
-/** Password resets, admin invites and export links have no other delivery route. */
+/** Password resets, order links, admin invites and export links have no other delivery route. */
 export function isTypeLocked(type: NotificationType): boolean {
   return (
     type === "password_reset" ||
     type === "verification_email" ||
     type === "email_confirm" ||
+    type === "order_link" ||
     type === "export_ready" ||
     type === "admin_invite" ||
     type === "admin_password_reset" ||

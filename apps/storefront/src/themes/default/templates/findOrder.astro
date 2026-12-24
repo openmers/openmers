@@ -1,0 +1,62 @@
+---
+import type { FindOrderProps } from "../../../lib/findOrder"
+import Layout from "../Layout.astro"
+
+type Props = FindOrderProps
+const { lang, defaultLang, canonicalPath, needsEmail, number, email, statusMessage, errorMessage } =
+  Astro.props
+const { t } = Astro.locals
+const labelClass = "txt-compact-small text-muted-foreground"
+const inputClass = "rounded-md border border-input bg-background px-3 py-1.5 text-sm"
+---
+
+<Layout
+  title={t("Find your order")}
+  lang={lang}
+  defaultLang={defaultLang}
+  canonicalPath={canonicalPath}
+  description={t("Find your order")}
+  robots="noindex"
+>
+  <h1 class="mb-6 text-3xl font-semibold">{t("Find your order")}</h1>
+  {statusMessage && (
+    <p role="status" class="mb-6 rounded-lg border border-border bg-muted px-4 py-3 text-sm text-foreground">
+      {t(statusMessage)}
+    </p>
+  )}
+  {errorMessage && (
+    <p role="alert" class="mb-6 rounded-lg border border-border-error bg-muted px-4 py-3 text-sm text-fg-error">
+      {t(errorMessage)}
+    </p>
+  )}
+  {needsEmail ? (
+    <p class="max-w-sm text-sm text-muted-foreground">
+      {t("This shop cannot send e-mail yet. Please contact the shop about your order.")}
+    </p>
+  ) : (
+    <form method="post" action={canonicalPath} class="flex max-w-sm flex-col gap-3">
+      <p class="text-sm text-muted-foreground">
+        {t("Enter your order number and the e-mail you ordered with. We send you a link to the order.")}
+      </p>
+      <label for="number" class={labelClass}>{t("Order number")}</label>
+      <input id="number" name="number" maxlength="64" value={number} required class={inputClass} />
+      <label for="email" class={labelClass}>{t("Email")}</label>
+      <input
+        id="email"
+        name="email"
+        type="email"
+        autocomplete="email"
+        maxlength="254"
+        value={email}
+        required
+        class={inputClass}
+      />
+      <button
+        type="submit"
+        class="mt-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
+      >
+        {t("Send the link")}
+      </button>
+    </form>
+  )}
+</Layout>

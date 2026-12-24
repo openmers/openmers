@@ -65,6 +65,7 @@ export {
   tryMailService,
   useMailService,
 } from "./service"
+export { sendOrderLink } from "./shop/sendOrderLink"
 export type { TemplateErrorCode, TemplateMode } from "./template/engine"
 export { renderTemplate, TemplateError } from "./template/engine"
 export {

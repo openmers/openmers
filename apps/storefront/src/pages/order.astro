@@ -1,6 +1,7 @@
 ---
 import { handleGuestOrderPage } from "../lib/guestOrderPage"
 import NotFound from "../themes/default/templates/404.astro"
+import FindOrderView from "../themes/default/templates/findOrder.astro"
 import GuestOrderView from "../themes/default/templates/guestOrder.astro"
 
 const result = await handleGuestOrderPage(Astro)
@@ -9,3 +10,4 @@ if ("response" in result) return result.response
 
 {result.view === "order" && <GuestOrderView {...result.props} />}
 {result.view === "missing" && <NotFound />}
+{result.view === "find" && <FindOrderView {...result.props} />}

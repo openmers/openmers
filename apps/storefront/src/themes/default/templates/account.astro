@@ -1,6 +1,7 @@
 ---
 import { MIN_PASSWORD, passwordHint } from "../../../lib/accountHints"
 import type { AccountProps } from "../../../lib/accountView"
+import { guestOrderPath } from "../../../lib/guestOrderPage"
 import AccountConsent from "../components/AccountConsent.astro"
 import AccountDeletion from "../components/AccountDeletion.astro"
 import AccountGiftCard from "../components/AccountGiftCard.astro"
@@ -141,6 +142,9 @@ const linkClass = "text-sm text-fg-interactive hover:text-fg-interactive-hover"
           </a>
           <a href={forgotPath} class={linkClass}>
             {t("Forgot your password?")}
+          </a>
+          <a href={guestOrderPath(lang, defaultLang)} class={linkClass}>
+            {t("Ordered without an account? Find your order")}
           </a>
         </div>
       </form>

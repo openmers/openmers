@@ -6,6 +6,7 @@ import {
   getOrder,
   listOrders,
   loadStoreBrand,
+  sendOrderLink,
 } from "@openmers/core"
 import { Hono } from "hono"
 import { type RpcEnv, shopContext } from "../../rpc/context"
@@ -75,6 +76,15 @@ export const ordersRoutes = new Hono<RpcEnv>()
     })
     if (!order) throw new RpcError("NOT_FOUND")
     return c.json(orderOut({ order: await orderView(context, order) }), 200)
+  })
+  .post("/sendLink", shopInput(shape.sendLink), async (c) => {
+    const { platform, ctx } = c.var.rpc
+    if (!(await platform.rateLimit(`orderLink:ip:${c.get("client")}`)).ok) {
+      throw new RpcError("RATE_LIMITED", { message: "too many requests" })
+    }
+    const at = { platform, now: ctx.now, channelId: ctx.channel.id }
+    await sendOrderLink(at, c.req.valid("json"))
+    return c.json({ ok: true as const }, 200)
   })
   .post("/document", shopInput(shape.document), async (c) => {
     const context = c.var.rpc

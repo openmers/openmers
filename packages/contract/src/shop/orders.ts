@@ -97,6 +97,10 @@ export const shopOrders = {
   guest: procedure
     .input(z.object({ token: z.string().min(5).max(200) }))
     .output(z.object({ order: orderViewSchema })),
+  /** Mails the buyer the link of an order; the answer is the same when nothing matches. */
+  sendLink: procedure
+    .input(z.object({ number: z.string().trim().min(1).max(64), email: z.email().max(254) }))
+    .output(z.object({ ok: z.literal(true) })),
   /** Own unpaid, unshipped order only; another customer's is 404, a paid or shipped one 409. */
   cancel: procedure
     .input(z.object({ id: z.string().min(1).max(64) }))

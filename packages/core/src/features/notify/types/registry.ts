@@ -22,6 +22,7 @@ import { newOrderAdminType } from "./new_order_admin"
 import { orderCancelledType } from "./order_cancelled"
 import { orderCancelledAdminType } from "./order_cancelled_admin"
 import { orderDeliveredType } from "./order_delivered"
+import { orderLinkType } from "./order_link"
 import { orderPlacedType } from "./order_placed"
 import { orderReadyType } from "./order_ready"
 import { orderShippedType } from "./order_shipped"
@@ -66,6 +67,7 @@ export const NOTIFICATION_TYPES = {
   order_shipped: orderShippedType,
   order_ready: orderReadyType,
   order_delivered: orderDeliveredType,
+  order_link: orderLinkType,
   return_approved: returnApprovedType,
   return_rejected: returnRejectedType,
   payment_pending: paymentPendingType,

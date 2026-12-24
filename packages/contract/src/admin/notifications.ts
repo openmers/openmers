@@ -12,6 +12,7 @@ const notificationTypeSchema = z.enum([
   "order_shipped",
   "order_ready",
   "order_delivered",
+  "order_link",
   "return_approved",
   "return_rejected",
   "payment_pending",

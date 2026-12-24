@@ -5,6 +5,7 @@ const LOCKED = [
   "password_reset",
   "verification_email",
   "email_confirm",
+  "order_link",
   "export_ready",
   "admin_invite",
   "admin_password_reset",
