@@ -1,0 +1,116 @@
+---
+title: "How do you build a page?"
+description: "Components, first data, forms, languages, images and libraries for the pages of an app in the admin and the shop."
+sidebar:
+  label: "Pages"
+---
+
+A page is a React component in a `.tsx` file. The shop compiles it, so there is no build step. It runs in a closed frame without network, cookies or storage, and `shop.run` is its way to your functions.
+
+```json title="app.json"
+"page": { "file": "admin/page.tsx", "load": "list" }
+```
+
+## How does the page get its first data?
+
+Name a function under `load`. It runs while the code is still on its way, and the component gets the answer as `loaded`:
+
+```tsx title="admin/page.tsx"
+import type { AppRecord } from "@openmers/app"
+import { Container, Empty, Heading, Text } from "@openmers/ui"
+import { ClipboardList } from "@openmers/ui/icons"
+import type { Note } from "../lib/note"
+
+export default function Page({ loaded }: { loaded: AppRecord<Note>[] }) {
+  return (
+    <Container className="flex flex-col gap-3">
+      <Heading level="h1">Notes</Heading>
+      {loaded.length === 0 ? <Empty icon={ClipboardList} title="No notes yet" /> : null}
+      {loaded.map(({ key, data }) => <Text key={key}>{data.text}</Text>)}
+    </Container>
+  )
+}
+```
+
+If the function fails, its message is shown in place of the page. `load` works for [parts in the shop](/develop/storefront-apps) too, and gets the component's props as input.
+
+## How does a button change something?
+
+Run a function, then ask for the new data. Show a problem where the person looks:
+
+```tsx
+const [notes, setNotes] = useState(loaded)
+const [problem, setProblem] = useState<string>()
+
+async function add(text: string) {
+  setProblem(undefined)
+  try {
+    await shop.run("add", text)
+    setNotes(await shop.run<AppRecord<Note>[]>("list"))
+    toast.success("Added")
+  } catch (error) {
+    setProblem((error as Error).message)
+  }
+}
+```
+
+## Which components are there?
+
+`@openmers/ui` has everything the admin is made of:
+
+| For | Components |
+| --- | --- |
+| Layout | `Container`, `Heading`, `Text`, `Divider`, `Tabs` |
+| Forms | `Input`, `NumberInput`, `CurrencyInput`, `Textarea`, `Select`, `Checkbox`, `Switch`, `RadioGroup`, `DatePicker`, `Label`, `Hint` |
+| Actions | `Button`, `IconButton`, `DropdownMenu`, `Copy` |
+| Data | `Table`, `Badge`, `StatusBadge`, `Money`, `MetricsBar`, `Avatar` |
+| Messages | `Alert`, `Empty`, `Skeleton`, `toast`, `prompt`, `Tooltip` |
+| Windows | `FocusModal`, `Drawer`, `Popover` |
+
+Icons come from `@openmers/ui/icons`. Arrange things with `<div>` and Tailwind classes such as `flex`, `grid`, `gap-4` and `p-4`. A draft with plain `<button>`, `<input>`, `<select>`, `<textarea>`, `<table>`, `<h1>` or `<style>` cannot be applied.
+
+The frame loads only the components your code names, so import them one by one. `import * as ui` loads them all.
+
+## How do you support several languages?
+
+Every component gets `lang`. Keep the words in one file:
+
+```ts title="admin/words.ts"
+const en = { title: "Notes", none: "No notes yet" }
+const tr: typeof en = { title: "Notlar", none: "Henüz not yok" }
+
+export const wordsOf = (lang: string) => (lang.startsWith("tr") ? tr : en)
+```
+
+`typeof en` makes your editor complain about a missing word. Format numbers and dates with `lang` as well: `new Date(at).toLocaleString(lang)`.
+
+## How do you show money?
+
+Amounts are whole numbers in the smallest unit, 1250 for 12.50. `Intl.NumberFormat` knows how many digits a currency has:
+
+```ts
+export function money(minor: number, currency: string, lang: string): string {
+  const format = new Intl.NumberFormat(lang, { style: "currency", currency })
+  return format.format(minor / 10 ** (format.resolvedOptions().maximumFractionDigits ?? 2))
+}
+```
+
+## How do you take an image?
+
+`shop.upload(file)` puts it into the media library and answers `{ id, url }`. Keep the `url` in a record. It needs `media:write`, works in the admin only, and only once the app is live.
+
+## Which libraries can you use?
+
+`recharts` for charts, `qrcode.react` for QR codes and Editor.js for a block editor. Each is loaded only by a page that imports it. Other packages cannot be installed.
+
+## What can `shop` do?
+
+| Call | Where | What it does |
+| --- | --- | --- |
+| `run(name, input)` | Everywhere | Runs a function of the app |
+| `open(path)` | Shop | Leads to a page of the shop |
+| `items(variants)` | Shop | Up to 50 variants with name, price and image as this visitor sees them |
+| `addToCart(lines)` | Shop, with a `cart` part | Adds to the visitor's cart, after a press |
+| `share({ path, text, by })` | Shop | Passes a page on, after a press |
+| `answer(key, value)` | Shop | Fills a [hidden checkout field](/develop/app-checkout) |
+| `upload(file)` | Admin | Puts an image into the media library |

@@ -1,8 +1,9 @@
 import { execFileSync } from "node:child_process"
-import { readdirSync, readFileSync } from "node:fs"
+import { readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { getBalance, parseManifest } from "@openmers/core"
 import { afterAll, afterEach, describe, expect, it } from "vitest"
+import { readAppFolder } from "../../appKit/folder"
 import { rpcAdminRoutes } from "../../rpc"
 import { signedIn } from "../../shop/checkout/testHarness"
 import { testCodeRunner } from "./__testing__/codeRunner"
@@ -26,12 +27,9 @@ it("hands out the examples as they are in the admin, and they hold every rule", 
   execFileSync("node", [script])
   expect(readFileSync(file, "utf8")).toBe(before)
   // the apps that the docs build step by step
-  const lessons = ["packing-list", "delivery-note"].map((name) => {
-    const lesson = new URL(`../../../../../integration-tests/docs-media/${name}/`, import.meta.url)
-    return Object.fromEntries(
-      readdirSync(lesson).map((file) => [file, readFileSync(new URL(file, lesson), "utf8")]),
-    )
-  })
+  const lessons = ["packing-list", "licence-check", "app"].map((name) =>
+    readAppFolder(fileURLToPath(new URL(`../../../../../templates/${name}`, import.meta.url))),
+  )
   for (const files of [
     ...Object.values(examples),
     ...lessons.map((files) => ({ "app.json": "", ...files })),
@@ -67,9 +65,11 @@ describe("appointments", () => {
       await signedIn(h, "jane@example.com"),
       await signedIn(h, "eve@example.com"),
     ]
-    expect((await h.visitor(jane)("free", { product })).output).toBeNull()
+    expect((await h.visitor(jane)("free", { product: { id: product } })).output).toBeNull()
     await h.admin("save", { product, minutes: 60, hours: always })
-    const { starts } = (await h.visitor(jane)("free", { product })).output as { starts: string[] }
+    const { starts } = (await h.visitor(jane)("free", { product: { id: product } })).output as {
+      starts: string[]
+    }
     expect(starts.length).toBeGreaterThan(100)
     const [first, second] = [starts[20], starts[21]]
 
@@ -82,7 +82,8 @@ describe("appointments", () => {
     const moved = await h.visitor(jane)("hold", { product, start: second, before: held })
     const value = moved.output.value as string
     const free = async () =>
-      ((await h.visitor(eve)("free", { product })).output as { starts: string[] }).starts
+      ((await h.visitor(eve)("free", { product: { id: product } })).output as { starts: string[] })
+        .starts
     expect(await free()).toContain(first)
     expect(await free()).not.toContain(second)
 

@@ -1,0 +1,166 @@
+---
+title: "Bir uygulamanın dosyalarında neler olabilir?"
+description: "app.json dosyasının bütün bölümleri, işlevlerin yapabildiği çağrılar, sayfaların kullanabildikleri ve sınırlar."
+sidebar:
+  label: "Uygulama başvurusu"
+---
+
+Uygulama, içinde `app.json`, `.ts` uzantılı [işlevler](/develop/app-functions) ve `.tsx` uzantılı [sayfalar](/develop/app-pages) olan tek bir klasördür. Bu sayfa hepsini kısaca listeler. Adım adım öğrenmek için [İlk uygulamanız](/develop/first-app) sayfasından başlayın.
+
+## app.json içinde ne olur?
+
+Yalnız `name` zorunludur. Bu dosya tam bir [örnek uygulamadan](https://github.com/openmers/openmers/tree/main/templates/licence-check):
+
+```json title="app.json"
+{
+  "name": "Licence check",
+  "description": "Asks for a licence number at the checkout, checks it with the register and reminds the buyer when it ends.",
+  "icon": { "glyph": "shield", "color": "blue" },
+  "permissions": ["orders:read", "customers:read_pii"],
+  "records": ["sale"],
+  "functions": {
+    "check": { "file": "functions/check.ts" },
+    "keep": { "file": "functions/keep.ts" },
+    "remind": { "file": "functions/remind.ts" },
+    "list": { "file": "functions/list.ts" }
+  },
+  "page": { "file": "admin/page.tsx", "load": "list" },
+  "events": [{ "on": "order.placed", "run": "keep" }],
+  "schedules": [{ "cron": "0 9 * * 1", "run": "remind" }],
+  "checkout": {
+    "fields": [
+      {
+        "key": "licence",
+        "label": { "en": "Licence number", "tr": "Lisans numarası" },
+        "required": true
+      }
+    ],
+    "rule": "check"
+  },
+  "buyers": { "mail": true },
+  "services": [{ "host": "register.example.com", "key": "REGISTER_KEY" }]
+}
+```
+
+| Bölüm | Anlamı |
+| --- | --- |
+| `icon` | Menüdeki [simge](#simge-nasıl-seçilir) |
+| `permissions` | Mağazadaki [yetkiler](/reference/permissions). Ekip, rol, anahtar ve uygulama yetkileri hiç verilmez |
+| `records` | Uygulamanın sakladığı veri türleri |
+| `functions` | Her işlevin adı ve `file` ile dosyası, `.ts` veya `.js` |
+| `page` | Paneldeki sayfa: `file` ve ilk verisini veren işlev `load` |
+| `events` | Bir olaydan sonra ne çalışacağı |
+| `schedules` | Neyin ne zaman çalışacağı, mağazanın saat diliminde beş alanlı cron ifadesiyle |
+| `checkout` | Sipariş formunun ek alanları ve siparişi reddedebilen işlev |
+| `storefront` | `/apps/<ad>` adresindeki sayfalar, [mağaza sayfalarındaki](/develop/storefront-apps) bölümler (`home`, `collection`, `product`, `cart`, `order`, `footer`), her biri `file` ve `load` ile. Ayrıca ziyaretçilerin çalıştırabildiği `functions` |
+| `buyers` | `orderInfo`, `mail` veya `dailyMax` ile birlikte `credit` |
+| `services` | Dış adresler ve her birinin istediği anahtarın adı |
+| `health` | Uygulamanın hâlâ çalıştığını her gün denetleyen işlev |
+
+## Simge nasıl seçilir?
+
+Bir `glyph` (şekil) ve bir `color` (renk) seçin. Parlak kutuyu panel kendisi çizer, böylece bütün uygulamalar aynı tarzda görünür. Menüde yalnız şekil, gri olarak durur. Seçim yapmazsanız gri bloklar kullanılır.
+
+- şekiller: `bell`, `blocks`, `book`, `calendar`, `camera`, `chart`, `checklist`, `clipboard`, `clock`, `file`, `gift`, `globe`, `heart`, `image`, `key`, `mail`, `message`, `package`, `percent`, `phone`, `pin`, `qr`, `shield`, `sparkles`, `star`, `store`, `tag`, `ticket`, `truck`, `users`, `wrench`
+- renkler: `orange`, `red`, `pink`, `purple`, `blue`, `teal`, `green`, `yellow`, `gray`
+
+## Bir işlev neleri çağırabilir?
+
+İşlevin dışarıya tek yolu `await store(çağrı, girdi)` satırıdır. Bir sorun olursa hata fırlatır.
+
+| Çağrı | Ne yapar |
+| --- | --- |
+| `records.get`, `list`, `put`, `remove` | Uygulamanın kendi verisi, `type` ve `key` ile |
+| `records.claim` | Yalnız bir kişinin alabileceği bir anahtarı tutar, koltuk ve randevu saati için |
+| `records.update` | Kaydı yalnız sürümü hâlâ `ifVersion` ise değiştirir, bakiyeler için |
+| `fetch` | `services` içindeki bir servise sorar |
+| `mail.send` | Siparişin alıcısına veya bir müşteriye yazar |
+| `orderInfo.put` | Alıcının siparişte gördüğü satırlar ekler |
+| `credit.give` | Müşteriye mağaza kredisi verir |
+| `shop` | Para birimi, dil ve saat dilimi |
+| `me`, `customer` | Sayfayı panelde veya mağazada kullanan kişi |
+| `orders.get`, `products.list` ve diğerleri | [Admin API](/develop/api) çağrıları, her biri kendi yetkisiyle |
+
+Her Admin API çağrısının alanları [`packages/contract/src/admin`](https://github.com/openmers/openmers/tree/main/packages/contract/src/admin) klasöründe. [Skill dosyası](https://docs.openmers.com/skills.md) bütün çağrıları yetkiye göre listeler.
+
+## Hangi olaylar var?
+
+`order.placed`, `order.amended`, `order.fulfilled`, `order.completed`, `order.cancelled`, `fulfillment.shipped`, `fulfillment.delivered`, `return.requested`, `return.approved`, `return.rejected`, `refund.settled`, `refund.failed`, `review.pending` ve `stock.low`.
+
+İşlev `{ id, event, data }` alır. `data` içinde `{ "order": "ord_..." }` gibi kimlikler bulunur. Bir olay iki kez gelebilir, bu yüzden kaydınızın anahtarı olarak bu kimliği kullanın.
+
+## Dış servis nasıl çağrılır?
+
+Adresini ve anahtarının adını `services` altına yazın, anahtarın geleceği yere adı çift süslü parantezle koyun. Taslağın sayfası anahtarı sorar. Kod anahtarı hiç görmez.
+
+```js
+const answer = await store("fetch", {
+  url: "https://api.example.com/licences/42",
+  headers: { authorization: "Bearer {{EXAMPLE_KEY}}" },
+})
+if (answer.status !== 200) throw new Error("The licence service did not answer.")
+const licence = JSON.parse(answer.text)
+```
+
+## Bir sipariş nasıl reddedilir?
+
+`checkout.rule` altındaki işlev sipariş verilmeden hemen önce çalışır. Geçirmek için `null`, reddetmek için alıcının dilinde bir mesaj döndürün. Bir saniyesi vardır ve mağazayı yalnız okuyabilir.
+
+```ts title="functions/check.ts"
+import type { AppFunction, CheckoutInput, CheckoutVerdict } from "@openmers/app"
+import { licenceOf } from "../lib/register"
+
+/** Right before an order: only a licence the register knows lets it through. */
+const check: AppFunction<CheckoutInput<"licence">, CheckoutVerdict> = async (order, { store }) => {
+  const { fields, lang } = order
+  if (await licenceOf(store, fields.licence ?? "")) return null
+  const message = lang === "tr" ? "Bu lisans bulunamadı." : "This licence was not found."
+  return { message, field: "licence" }
+}
+
+export default check
+```
+
+Ayrıntılar [Ödeme adımı](/develop/app-checkout) sayfasında.
+
+## Bir sayfa neleri kullanabilir?
+
+- `react`, `@openmers/ui` ve `@openmers/ui/icons`
+- `@openmers/app` içinden `shop`: `run`, görseller için `upload`, mağazanın bir sayfasına gitmek için `open`, gizli ödeme alanını doldurmak için `answer`
+- `recharts`, `qrcode.react` ve Editor.js
+- kendi dosyalarınız
+
+Her düğme, alan, tablo ve başlık `@openmers/ui` içinden gelmek zorundadır. Düz `<button>`, `<input>`, `<select>`, `<textarea>`, `<table>`, `<h1>` veya `<style>` içeren taslak uygulanamaz, sayfası yerine ne kullanılacağını yazar. Yerleşim için Tailwind sınıflı `<div>` kullanın.
+
+Sayfanın kendi ağı, çerezi ve deposu yoktur. Mağazadaki sayfalar `lang` ve `query`, bölümler `lang`, `path` ve [bulundukları yerin bilgisini](/develop/storefront-apps) alır.
+
+`storefront.functions` altındaki işlevleri herkes istediği girdiyle çalıştırabilir. Girdiyi orada denetleyin ve başkasının verisini asla döndürmeyin.
+
+## Uygulama sepetle nasıl çalışır?
+
+Mağazadaki görünümler en çok 50 varyantın bilgisini alabilir, ziyaretçinin sepetine ürün ekleyebilir ve bir sayfayı paylaşabilir:
+
+```tsx
+const items = await shop.items(["var_..."]) // name, options, price, image as this visitor sees them
+const { refused, cart } = await shop.addToCart([{ variant: "var_...", quantity: 2 }])
+const how = await shop.share({ path: "/apps/cart-share?c=abc", text: "My cart", by: "whatsapp" })
+```
+
+- `addToCart` için `app.json` içinde `cart` bölümü gerekir. Sepettekiler silinmez, eklenemeyen varyantlar `refused` içinde döner.
+- `share` için `whatsapp`, `copy` veya telefonun paylaşım menüsü olan `device` seçilir. Menü yoksa bağlantı kopyalanır.
+- İkisi de yalnız ziyaretçi bir yere bastıktan hemen sonra çalışır.
+- Ad ve fiyatı `shop.items` ile alın, ziyaretçinin gönderdiğine güvenmeyin.
+
+## Sınırlar neler?
+
+| | |
+| --- | --- |
+| Dosya | 50 dosya, toplam 512 KB |
+| Süre | İşlev için 10, ziyaretçinin çalıştırdığı işlev için 5, ödeme kuralı için 1 saniye |
+| Ziyaretçi | Kişi başına dakikada 60 çalıştırma |
+| Zamanlama | 10 tane, en sık beş dakikada bir |
+| Paket | Yukarıdakilerin dışında npm paketi yok |
+
+## Tam örnek var mı?
+
+Evet. Testleriyle birlikte [paketleme listesi ve lisans denetimi](https://github.com/openmers/openmers/tree/main/templates) ile [ekip görevleri, randevu, sadakat puanı ve sepet paylaşımı](https://github.com/openmers/openmers/tree/main/apps/admin/src/storeAppExamples) hazır. Asistan da bunlardan birinden taslak açabilir.

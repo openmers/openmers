@@ -1,0 +1,63 @@
+---
+title: "How does an app use an outside service?"
+description: "Call the API of a carrier, an ERP or any other service with a key that your code never sees."
+sidebar:
+  label: "Outside services"
+---
+
+Functions have no network of their own. `store("fetch", ...)` asks a service you listed, and the shop fills in the key.
+
+```json title="app.json"
+"services": [{ "host": "api.example.com", "key": "EXAMPLE_KEY" }]
+```
+
+```ts title="lib/track.ts"
+import type { AppStore } from "@openmers/app"
+
+export async function track(store: AppStore, number: string): Promise<{ state: string }> {
+  const answer = await store("fetch", {
+    url: `https://api.example.com/parcels/${encodeURIComponent(number)}`,
+    headers: { authorization: "Bearer {{EXAMPLE_KEY}}" },
+  })
+  if (answer.status !== 200) throw new Error("The carrier did not answer. Please try again later.")
+  return JSON.parse(answer.text)
+}
+```
+
+## Where does the key come from?
+
+The page of the draft asks for it before the app can be applied. It is stored encrypted, bound to that address, and put in the place of `{{EXAMPLE_KEY}}` only when the request leaves. Your code and its logs never contain it. For basic authentication write `{{base64:EXAMPLE_KEY}}`.
+
+All keys are under **Settings → Service keys and passwords**.
+
+## What can you send?
+
+| Field | |
+| --- | --- |
+| `url` | `https`, on a host from `services`. `*.example.com` covers its subdomains |
+| `method` | `GET` (default), `POST`, `PUT`, `PATCH` or `DELETE` |
+| `headers` | Any |
+| `body` | An object is sent as JSON, a text as it is |
+
+The answer is `{ status, contentType, location, text, cut }`. Redirects are not followed. `cut` says that the answer was too long and only its start was read. A service has ten seconds.
+
+## Why does it not work in a draft?
+
+A draft nobody reviewed can only read (`GET`), and only from a host with a saved key. Sending works in a run on a copy of the shop and once the app is live.
+
+## How do you test it?
+
+Answer in the place of the service. No request leaves your computer:
+
+```ts
+const shop = await openShop()
+await shop.service("api.example.com", ({ url, headers }) => {
+  expect(headers.authorization).toBe("Bearer fake-EXAMPLE_KEY")
+  return url.endsWith("/42") ? { body: { state: "delivered" } } : { status: 404 }
+})
+expect(await shop.admin("track", "42")).toEqual({ state: "delivered" })
+```
+
+## What if the service calls you?
+
+An app cannot receive requests from outside. Ask the service on a [schedule](/develop/app-events), or build an [outside app](/develop/outside-apps) with a server of its own.

@@ -14,7 +14,7 @@ export const GET: APIRoute = async ({ url }) => {
   try {
     const code = await createShopApi().apps.code({ app, view })
     const kept = url.searchParams.get("v") === String(code.version)
-    return Response.json(code, { headers: { "cache-control": kept ? YEAR : "public, max-age=60" } })
+    return Response.json(code, { headers: { "cache-control": kept ? YEAR : "no-store" } })
   } catch (error) {
     if (error instanceof RpcError && (error.status ?? 500) < 500)
       return new Response(null, { status: 404 })

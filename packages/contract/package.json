@@ -9,6 +9,7 @@
     "./appCatalog": "./src/shared/appCatalog.ts",
     "./appFiles": "./src/shared/appFiles.ts",
     "./appPlaces": "./src/shared/appPlaces.ts",
+    "./appFunction": "./src/shared/appFunction.ts",
     "./appFrame": "./src/shared/appFrame.ts",
     "./appIcon": "./src/shared/appIcon.ts",
     "./appLibraries": "./src/shared/appLibraries.ts",

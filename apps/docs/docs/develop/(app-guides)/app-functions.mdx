@@ -1,0 +1,98 @@
+---
+title: "How do you write a function?"
+description: "Input, output, the store, types, errors and logs of the server code of an app."
+sidebar:
+  label: "Functions"
+---
+
+A function is a TypeScript file with one default export. It runs on the server in a closed runtime and reaches the shop only through `store`.
+
+```ts title="functions/greet.ts"
+import type { AppFunction } from "@openmers/app"
+
+const greet: AppFunction<{ name: string }, string> = async (input, { store, log }) => {
+  const { lang } = await store("shop")
+  log("greeting", input.name)
+  return lang === "tr" ? `Merhaba ${input.name}` : `Hello ${input.name}`
+}
+
+export default greet
+```
+
+Give it a name in `app.json`. That name is what pages, events and schedules use:
+
+```json title="app.json"
+"functions": { "greet": { "file": "functions/greet.ts" } }
+```
+
+## Who can start a function?
+
+| Started by | Input | `store("me")` | `store("customer")` |
+| --- | --- | --- | --- |
+| The page in the admin, with `shop.run` | What the page sends | The person | `null` |
+| A visitor's page, when listed in `storefront.functions` | Anything a visitor sends | `null` | The signed-in customer or `null` |
+| An [event or schedule](/develop/app-events) | `{ id, event, data }` | `null` | `null` |
+| The [checkout](/develop/app-checkout) | The order about to be placed | `null` | `null` |
+
+## How do you call the shop?
+
+`await store(call, input)`. Your editor knows the input and the answer of every call:
+
+```ts
+const { order } = await store("orders.get", { id: "ord_..." })
+const { items } = await store("products.list", { limit: 20 })
+```
+
+Every call of the [Admin API](/develop/api) works, with two conditions. `app.json` must list its permission, and the person who applied the app must have it too. `pnpm app check` names a missing permission. All calls with their permissions are in [skills.md](https://docs.openmers.com/skills.md).
+
+There are also calls for the app itself: [its data](/develop/app-data), [outside services](/develop/app-services), and e-mail, order lines and store credit for [buyers](/develop/app-events#how-do-you-write-to-a-buyer).
+
+## How do you share code?
+
+Import your own files by path. Endings are optional:
+
+```ts
+import { MAX_LENGTH } from "../lib/note"
+```
+
+There are no npm packages. The web standards of the browser are there: `crypto`, `URL`, `Intl`, `TextEncoder`, `atob` and so on. `fetch` is not; use `store("fetch", ...)`.
+
+## What happens with errors?
+
+Throw an `Error` with a sentence for people. A page shows it, a visitor reads it, and an event run is tried again:
+
+```ts
+if (!task) throw new Error("This order is no longer on the list.")
+```
+
+A refused call throws as well. Catch it only when you can go on without it.
+
+## What must you check in the input?
+
+Types are gone when the code runs. Everything a visitor can start gets whatever they send, so check it:
+
+```ts
+const save: AppFunction = async (text, { store }) => {
+  if (typeof text !== "string" || text.length > 200) throw new Error("Write at most 200 characters.")
+  // ...
+}
+```
+
+Never take a customer's id from the input. `store("customer")` says who really asks.
+
+## What about time?
+
+The code runs in UTC. `store("shop")` answers the shop's `timeZone`:
+
+```ts
+const { timeZone } = await store("shop")
+const today = new Date().toLocaleDateString("sv-SE", { timeZone }) // 2026-12-26
+```
+
+## Where do logs go?
+
+`log(...)` keeps up to 100 lines for one run. You see them when you run a function on the page of a draft.
+
+## What are the limits?
+
+A function has 10 seconds, or 5 when a visitor started it and 1 as a checkout rule. One run can call the shop 200 times. Nothing stays in memory between two runs: keep it in [records](/develop/app-data).

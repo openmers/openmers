@@ -1,5 +1,6 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": { "jsx": "react-jsx", "types": ["vite/client"] },
-  "include": ["src", "*.ts"]
+  "include": ["src", "*.ts"],
+  "exclude": ["src/storeAppExamples"]
 }

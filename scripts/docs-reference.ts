@@ -150,12 +150,19 @@ for (const [lang, files] of [
 }
 
 // The app that is built step by step is a real one, which `examples.test.ts` checks.
-const lesson = join(site, "../../integration-tests/docs-media/packing-list")
-for (const file of readdirSync(lesson)) {
-  const text = readFileSync(join(lesson, file), "utf8")
-  for (const page of ["docs/develop/first-app.mdx", "docs/tr/develop/first-app.mdx"]) {
-    if (!readFileSync(join(site, page), "utf8").includes(`title="${file}"\n${text}\`\`\``)) {
-      problems.push(`${page}: ${file} differs from integration-tests/docs-media/packing-list`)
+const lessons = {
+  "packing-list": "develop/(build-apps)/first-app.mdx",
+  app: "develop/(build-apps)/storefront-apps.mdx",
+}
+for (const [name, page] of Object.entries(lessons)) {
+  const lesson = join(site, "../../templates", name)
+  for (const file of readdirSync(lesson, { recursive: true, encoding: "utf8" })) {
+    if (!/\.(json|tsx?)$/.test(file) || file === "tsconfig.json") continue
+    const text = readFileSync(join(lesson, file), "utf8")
+    for (const home of ["docs", "docs/tr"]) {
+      const shown = `title="${file.replaceAll("\\", "/")}"\n${text}\`\`\``
+      if (readFileSync(join(site, home, page), "utf8").includes(shown)) continue
+      problems.push(`${home}/${page}: ${file} differs from templates/${name}`)
     }
   }
 }

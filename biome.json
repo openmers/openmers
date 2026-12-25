@@ -6,6 +6,7 @@
       "!docs",
       "!.claude",
       "!graphify-out",
+      "!my-apps",
       "!.orkestra",
       "!pnpm-lock.yaml",
       "!**/dist",

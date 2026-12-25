@@ -1,0 +1,91 @@
+---
+title: "How do you start a new app?"
+description: "Create an app from the starter, see every change live in a shop on your computer, and learn what belongs in which folder."
+sidebar:
+  label: "Start a new app"
+---
+
+One command makes an app that already works. It has a page for the staff, a part on the product page, two functions and three tests. You change it into your own.
+
+## What do you need?
+
+- Node.js 22 or newer
+- a shop on your computer. If you have none yet:
+
+```bash
+npm create openmers-app my-shop
+cd my-shop
+pnpm start --apps
+```
+
+`--apps` switches small apps on. It has no sandbox around them, so use it on your own computer only. Open `http://localhost:3000/admin` and create the owner account.
+
+## How do you create the app?
+
+Open a second terminal in the folder of the shop. In a shop you set up earlier, run `git pull` and `pnpm install` first.
+
+```bash
+pnpm app new delivery-note
+pnpm app dev my-apps/delivery-note
+```
+
+The first command writes the files. The second puts the app live in the shop on your computer and stays open. Every time you save a file, the new version is live and you reload the page. If something is wrong, it says what and where, and the last good version stays.
+
+```text
+14:02:11 live as version 1
+Page: http://localhost:3000/admin/apps/delivery-note  Stop with Ctrl+C.
+14:03:40 not live:
+  - functions/read.ts: orders.get needs "orders:read" in app.json permissions
+14:04:02 live as version 2
+```
+
+The name of the folder becomes the key of the app and part of its addresses. Use small letters, digits and dashes.
+
+## What is in the folder?
+
+```text
+delivery-note/
+├── app.json              what the app is called, may do and shows
+├── functions/            runs on the server, one file for each function
+│   ├── read.ts
+│   └── save.ts
+├── admin/                the page for the staff
+│   └── page.tsx
+├── storefront/           what visitors of the shop see
+│   └── note.tsx
+├── lib/                  types and code that several files share
+│   └── note.ts
+├── tests/                never uploaded
+│   └── note.test.ts
+├── tsconfig.json         types for your editor
+└── README.md
+```
+
+Only `app.json` has a fixed name and place. The other folders are a convention that all our examples follow. `app.json` names each file by its path, so you can add folders of your own.
+
+| Runs where? | Folder | May use |
+| --- | --- | --- |
+| On the server, closed off | `functions/`, `lib/` | `store` and your own files |
+| In the browser, in a closed frame | `admin/`, `storefront/`, `lib/` | React, `@openmers/ui` and your own files |
+| On your computer | `tests/` | Everything |
+
+A file in `lib/` can be used by both sides. That is the place for types, limits and texts.
+
+## Which commands are there?
+
+| Command | What it does |
+| --- | --- |
+| `pnpm app new <name>` | Makes an app in `my-apps/<name>` |
+| `pnpm app dev <folder>` | Puts every saved change live in the shop on your computer |
+| `pnpm app test <folder>` | Runs the [tests](/develop/app-testing). Add `--watch` to repeat them on every change |
+| `pnpm app check <folder>` | Says what a shop would refuse, without running anything |
+
+## Where do you keep the code?
+
+Git ignores `my-apps/` in the shop, so each app can have a repository of its own. Run `git init` in the folder of the app. An app anywhere else on your computer works too: give the commands its path, and correct the path under `extends` in `tsconfig.json`.
+
+## How does it get into a real shop?
+
+Open **Settings → Apps** there and choose **Upload app**. The tests, the README and the settings of your editor stay behind. The draft shows what the app may do, and somebody presses **Apply**. For the shops of others, [publish it](/develop/publish-apps).
+
+Next, build [your first app](/develop/first-app) step by step.

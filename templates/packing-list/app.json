@@ -1,0 +1,15 @@
+{
+  "name": "Packing list",
+  "description": "Every new order waits here until someone packs it.",
+  "icon": { "glyph": "package", "color": "orange" },
+  "permissions": ["orders:read"],
+  "records": ["task"],
+  "functions": {
+    "add": { "file": "functions/add.ts" },
+    "remove": { "file": "functions/remove.ts" },
+    "list": { "file": "functions/list.ts" },
+    "pack": { "file": "functions/pack.ts" }
+  },
+  "page": { "file": "admin/page.tsx", "load": "list" },
+  "events": [{ "on": "order.placed", "run": "add" }, { "on": "order.cancelled", "run": "remove" }]
+}

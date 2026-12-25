@@ -1,0 +1,63 @@
+---
+title: "Bir uygulama dış servisi nasıl kullanır?"
+description: "Kargo firmasının, ERP'nin veya başka bir servisin API'sini, kodunuzun hiç görmediği bir anahtarla çağırın."
+sidebar:
+  label: "Dış servisler"
+---
+
+İşlevlerin kendi ağı yoktur. `store("fetch", ...)` listelediğiniz bir servise sorar ve anahtarı mağaza doldurur.
+
+```json title="app.json"
+"services": [{ "host": "api.example.com", "key": "EXAMPLE_KEY" }]
+```
+
+```ts title="lib/track.ts"
+import type { AppStore } from "@openmers/app"
+
+export async function track(store: AppStore, number: string): Promise<{ state: string }> {
+  const answer = await store("fetch", {
+    url: `https://api.example.com/parcels/${encodeURIComponent(number)}`,
+    headers: { authorization: "Bearer {{EXAMPLE_KEY}}" },
+  })
+  if (answer.status !== 200) throw new Error("The carrier did not answer. Please try again later.")
+  return JSON.parse(answer.text)
+}
+```
+
+## Anahtar nereden gelir?
+
+Uygulama yayına alınmadan önce taslağın sayfası anahtarı ister. Anahtar şifreli saklanır, o adrese bağlanır ve `{{EXAMPLE_KEY}}` yerine yalnız istek çıkarken konur. Kodunuzda ve günlüklerinde hiç görünmez. Temel kimlik doğrulama için `{{base64:EXAMPLE_KEY}}` yazın.
+
+Bütün anahtarlar **Ayarlar → Hizmet anahtarları ve şifreler** sayfasındadır.
+
+## Neler gönderebilirsiniz?
+
+| Alan | |
+| --- | --- |
+| `url` | `services` içindeki bir adreste `https`. `*.example.com` alt alan adlarını da kapsar |
+| `method` | `GET` (varsayılan), `POST`, `PUT`, `PATCH` veya `DELETE` |
+| `headers` | Serbest |
+| `body` | Nesne JSON olarak, metin olduğu gibi gider |
+
+Yanıt `{ status, contentType, location, text, cut }` biçimindedir. Yönlendirmeler izlenmez. `cut`, yanıtın çok uzun olduğunu ve yalnız başının okunduğunu söyler. Bir servisin on saniyesi vardır.
+
+## Taslakta neden çalışmıyor?
+
+Kimsenin incelemediği bir taslak yalnız okuyabilir (`GET`) ve yalnız anahtarı kayıtlı bir adresten. Göndermek, mağazanın kopyasında çalıştırırken ve uygulama yayına girdikten sonra mümkündür.
+
+## Nasıl test edilir?
+
+Servisin yerine siz yanıt verin. Bilgisayarınızdan hiçbir istek çıkmaz:
+
+```ts
+const shop = await openShop()
+await shop.service("api.example.com", ({ url, headers }) => {
+  expect(headers.authorization).toBe("Bearer fake-EXAMPLE_KEY")
+  return url.endsWith("/42") ? { body: { state: "delivered" } } : { status: 404 }
+})
+expect(await shop.admin("track", "42")).toEqual({ state: "delivered" })
+```
+
+## Servis sizi arıyorsa ne yaparsınız?
+
+Uygulama dışarıdan istek alamaz. Servise bir [zamanlı işle](/develop/app-events) sorun ya da kendi sunucusu olan bir [dış uygulama](/develop/outside-apps) yapın.

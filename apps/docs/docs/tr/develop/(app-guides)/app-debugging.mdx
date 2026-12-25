@@ -1,0 +1,56 @@
+---
+title: "Uygulama çalışmayınca ne yaparsınız?"
+description: "Önce nereye bakacağınız, her mesajın ne anlama geldiği ve nasıl düzeltileceği."
+sidebar:
+  label: "Hata bulmak"
+---
+
+`pnpm app check <klasör>` ile başlayın. Bu komut yanlış adları, eksik yetkileri ve yasak içe aktarmaları hiçbir şey çalıştırmadan bulur. Sonra hatayı gösteren küçük bir [test](/develop/app-testing) yazın.
+
+## Ne olduğunu nerede görürsünüz?
+
+| Nerede? | Ne gösterir? |
+| --- | --- |
+| `pnpm app dev` çalışan terminal | Kaydettiğiniz değişikliğin neden yayına girmediğini |
+| Taslağın sayfası | Sorunları kırmızıyla. **Çalıştır** yanıtı, hatayı ve `log` satırlarınızı gösterir |
+| **Ayarlar → Uygulamalar** | Bir olayın veya zamanlı işin son hatasını ve uygulamanın durdurulup durdurulmadığını |
+| Uygulamanın kendi sayfası | Bir işlevin fırlattığı mesajı |
+
+## Bu mesaj ne anlama geliyor?
+
+| Mesaj | Ne yapmalı? |
+| --- | --- |
+| `... needs "orders:read" in app.json permissions` | Yetkiyi ekleyin ya da çağrıyı kaldırın |
+| `the shop has no call ...` | Adı [skills.md](https://docs.openmers.com/skills.md) içinde kontrol edin |
+| `app.json lists no records "..."` | Türü `records` altına ekleyin |
+| `app.json lists no service ...` | Adresi `services` altına ekleyin |
+| `no file for import "..."` | Yol yanlış. Yol, içe aktaran dosyadan başlar |
+| `a function can import only the app's own files` | npm paketleri işlevlerde çalışmaz. O birkaç satırı kendiniz yazın |
+| `"..." is not available; use ...` | Bir sayfa yalnız listelenen kitaplıkları kullanabilir |
+| `use Button of @openmers/ui instead of <button>` | Öğeyi değiştirin |
+| `... has no default export` | `export default` ekleyin |
+| `invalid input: ...` | Adı geçen alan eksik veya yanlış biçimde |
+| `... changed; read it again` | Başkası daha hızlıydı. Kaydı yeniden okuyun ve [tekrarlayın](/develop/app-data#bakiye-nasıl-güvenle-değiştirilir) |
+| `... is taken` | `claim` ile istenen anahtar kullanımda |
+| `stopped after 10000 ms` | Çok yavaş. Daha az kayıt okuyun veya işi birkaç çalıştırmaya bölün |
+| `more than 200 calls in one run` | Bir döngü her öğe için mağazaya soruyor. Yerine liste isteyin |
+| `a draft and a checkout rule can only read it` | **Mağazanın bir kopyasında çalıştır** düğmesini kullanın veya uygulamayı yayına alın |
+| `cart loads "...", so it has to be in storefront.functions` | İşlevi ziyaretçilere açılanlar arasında listeleyin |
+
+## Mağazada neden hiçbir şey görünmüyor?
+
+1. Uygulama yayında mı? Taslaktaki önizleme henüz mağazada değildir.
+2. Duraklatılmış mı? **Ayarlar → Uygulamalar** listesi bunu söyler.
+3. Bileşen `null` mı veriyor? Söyleyecek bir şeyi yoksa, örneğin ilk kayıttan önce, bu doğrudur.
+4. Temada o yer var mı? Değiştirilmiş bir şablonda [ilgili satır eksik olabilir](/develop/storefront-apps#temayı-değiştirdiyseniz-ne-olur).
+5. Beklediniz mi? Yeni bir yer yaklaşık on saniye içinde görünür.
+
+## Bir olay neden gelmiyor?
+
+Olaylar, onları dinleyen sürümle başlar. Önceki siparişler sayılmaz. Art arda on hatadan sonra uygulamanın olayları durur. Uygulamayı onarın, sonra listede **Sürdür** düğmesine basın.
+
+## Testte çalışan şey mağazada neden çalışmıyor?
+
+- Mağazanın verisi farklıdır. Ürünlerin SKU'su, siparişlerin adresi olmayabilir, adlar başka dillerde olabilir.
+- Uygulamayı yayına alan kişide uygulamanın istediği bir yetki yoktur ya da o kişi ekipten ayrılmıştır. Başka biri yeniden yayına almalıdır.
+- Saat dilimi farklıdır. `store("shop")` içindekini kullanın.

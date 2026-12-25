@@ -84,7 +84,8 @@ function walk(dir, out = []) {
     return out
   }
   for (const name of entries) {
-    if (name === "node_modules" || name === "dist" || name === "build") continue
+    // `functions` of an example app run on the server and draw nothing.
+    if (["node_modules", "dist", "build", "functions"].includes(name)) continue
     const path = join(dir, name)
     if (statSync(path).isDirectory()) walk(path, out)
     else if (SOURCE.test(name) && !TEST.test(name)) out.push(path)

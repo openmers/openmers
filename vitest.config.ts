@@ -1,11 +1,21 @@
 import react from "@vitejs/plugin-react"
 import { defineConfig } from "vitest/config"
+import { appAlias } from "./templates/vitest.app.config.ts"
 
 // Birim testleri dosyanın yanında (*.test.ts). Entegrasyon testleri integration-tests/ altında kendi yapılandırmasıyla.
 // `packages/ui` React components are tested in jsdom; other packages stay in Node.
 export default defineConfig({
   test: {
     projects: [
+      // Small apps, each in a real shop: the starter and the examples.
+      {
+        resolve: { alias: appAlias },
+        test: {
+          name: "apps",
+          testTimeout: 20_000,
+          include: ["{templates/*,apps/admin/src/storeAppExamples/*}/tests/**/*.test.ts"],
+        },
+      },
       {
         test: {
           name: "unit",
@@ -62,7 +72,7 @@ export default defineConfig({
           // Full-app renders pass 5s on a loaded machine when the whole suite runs in parallel.
           testTimeout: 20_000,
           include: ["apps/admin/**/*.test.{ts,tsx}"],
-          exclude: ["**/node_modules/**", "**/dist/**"],
+          exclude: ["**/node_modules/**", "**/dist/**", "apps/admin/src/storeAppExamples/**"],
           setupFiles: ["apps/admin/src/test/setup.ts"],
         },
       },

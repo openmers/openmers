@@ -1,0 +1,110 @@
+---
+title: "How do you test an app?"
+description: "Run your app in a real shop in memory: as staff, as a visitor, through the real checkout and with made-up services."
+sidebar:
+  label: "Tests"
+---
+
+`openShop()` opens a whole shop in memory with your app live in it. Functions run in the same closed runtime as in a real shop, and orders go through the real checkout. You need no database, no server and no Docker.
+
+```ts title="tests/packing.test.ts"
+import { openShop } from "@openmers/app/testing"
+import { expect, it } from "vitest"
+
+it("puts a new order on the list", async () => {
+  const shop = await openShop()
+  const order = await shop.visitor().order({ quantity: 2 })
+  expect(await shop.admin("list")).toMatchObject([{ key: order.id }])
+})
+```
+
+```bash
+pnpm app test my-apps/packing-list
+pnpm app test my-apps/packing-list --watch
+```
+
+Tests are files that end in `.test.ts` in the folder `tests/`. They use [Vitest](https://vitest.dev). They are never uploaded with the app.
+
+## What is in the shop?
+
+One product, a pen for 10.00 USD with 5 in stock, that nobody ships. Payment on delivery is on. The clock is today's. Every `openShop()` is a new shop, so tests cannot disturb each other, and it closes when the test ends.
+
+`openShop()` first checks the app like a real shop does. A missing permission or a wrong import fails the test with the same words.
+
+## What can you do in it?
+
+| Call | What it does |
+| --- | --- |
+| `shop.admin(name, input)` | Runs a function as the page in the admin does |
+| `shop.visitor()` | Someone new, with a cart of their own |
+| `await shop.customer(email)` | The same, signed in |
+| `visitor.run(name, input)` | Runs a function as this visitor. Throws when it is not in `storefront.functions` |
+| `visitor.order({ quantity, fields })` | Buys the pen. `fields` are your checkout fields |
+| `shop.unattended(name, input)` | Runs a function as a schedule does, with nobody there |
+| `shop.event(name, data)` | Something happened, for example `event("order.cancelled", { order: order.id })` |
+| `shop.call(call, input)` | Any call of the Admin API with every right |
+| `shop.service(host, answer)` | Answers in the place of an [outside service](/develop/app-services) |
+| `shop.mails()` | E-mails the app sent, with `to`, `subject` and `text` |
+| `shop.product` | `id`, `variant`, `sku` and `title` of the pen |
+
+A function that throws makes the call throw the same message.
+
+## How do you test a rule at the checkout?
+
+Place an order and look at what happens:
+
+```ts
+it("refuses an unknown licence", async () => {
+  const shop = await openShop()
+  await shop.admin("add", "TR-42")
+  const visitor = shop.visitor()
+  await expect(visitor.order({ fields: { licence: "TR-1" } })).rejects.toThrow("not found")
+  await visitor.order({ fields: { licence: "TR-42" } })
+})
+```
+
+## How do you test two people at once?
+
+Start both and count who won:
+
+```ts
+const [jane, eve] = [shop.visitor(), shop.visitor()]
+const tries = await Promise.all([jane, eve].map((who) => who.run<{ taken?: true }>("hold", { start })))
+expect(tries.filter(({ taken }) => taken)).toHaveLength(1)
+```
+
+## How do you test that a repeated event is harmless?
+
+`visitor.order()` already lets the app answer `order.placed`. Send it once more:
+
+```ts
+const order = await shop.visitor().order()
+await shop.event("order.placed", { order: order.id })
+expect(await shop.admin("list")).toHaveLength(1)
+```
+
+## What about the pages?
+
+Keep the thinking in functions and `lib/`, where tests reach it. Look at the pages with `pnpm app dev`. On the page of a draft you can try every view, and **Run on a copy of the shop** plays through a whole story with your own data.
+
+## How do you run the tests on GitHub?
+
+The tests need the source of Openmers beside the app:
+
+```yaml title=".github/workflows/test.yml"
+name: test
+on: push
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - run: git clone --depth 1 https://github.com/openmers/openmers.git .
+      - uses: actions/checkout@v4
+        with: { path: my-apps/packing-list }
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pnpm install
+      - run: pnpm app check my-apps/packing-list
+      - run: pnpm app test my-apps/packing-list
+```

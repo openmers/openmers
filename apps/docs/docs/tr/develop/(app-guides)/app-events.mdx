@@ -1,0 +1,92 @@
+---
+title: "Bir uygulama olaylara ve zamana nasıl tepki verir?"
+description: "Siparişten, para iadesinden veya ürün iadesinden sonra, her sabah ya da haftada bir işlev çalıştırın ve alıcıya yazın."
+sidebar:
+  label: "Olaylar ve zamanlı işler"
+---
+
+`app.json`, olan bir şeyi bir işleve bağlar. Kimsenin uygulamayı açık tutması gerekmez.
+
+```json title="app.json"
+"events": [{ "on": "order.placed", "run": "note" }],
+"schedules": [{ "cron": "0 9 * * 1", "run": "report" }]
+```
+
+## Hangi olaylar var?
+
+| Olay | Ne zaman? | `data` |
+| --- | --- | --- |
+| `order.placed` | Sipariş verildi | `order` |
+| `order.amended` | Satırları değişti | `order` |
+| `order.fulfilled` | Sipariş için gönderi oluşturuldu | `order`, `fulfillment` |
+| `order.completed` | Sipariş tamamlandı | `order` |
+| `order.cancelled` | Sipariş iptal edildi | `order` |
+| `fulfillment.shipped`, `fulfillment.delivered` | Paket yola çıktı veya ulaştı | `order`, `fulfillment` |
+| `return.requested`, `return.approved`, `return.rejected` | İade ilerledi | `order`, `return` |
+| `refund.settled`, `refund.failed` | Para geri gitti ya da gidemedi | `order`, `payment`, `refund` |
+| `review.pending` | Bir yorum onay bekliyor | `review` |
+| `stock.low` | Bir ürün sınırına indi | Boş. Stoğu kendiniz okuyun |
+
+`data` kimlikleri taşır. Gerisini mağazadan okuyun, böylece hep son durumu görürsünüz:
+
+```ts title="functions/note.ts"
+import type { AppEvent, AppFunction } from "@openmers/app"
+
+const note: AppFunction<AppEvent> = async ({ data }, { store }) => {
+  const { order } = await store("orders.get", { id: data.order })
+  await store("records.put", { type: "note", key: order.id, data: { number: order.number } })
+}
+
+export default note
+```
+
+## Bir çalıştırma neden tekrarlanabilir olmalı?
+
+Bir olay iki kez gelebilir ve yarıda kalan bir çalıştırma yeniden denenir. İkinci seferde yeni bir not eklenmemeli, ikinci bir e-posta gitmemeli, puan iki kez verilmemelidir. Üç yol işe yarar:
+
+- `data` içindeki kimliği kaydın anahtarı yapın
+- değere eklemek yerine değeri yazın: "25 puan ekle" değil, "bu sipariş 25 puan verdi"
+- `mail.send` ve `credit.give` çağrılarına kimlikten oluşan bir `key` verin. Aynı anahtar bir kez işlem yapar
+
+Çalıştırma tekrarlandığında girdideki `id` aynı kalır.
+
+## Zamanlı iş nasıl kurulur?
+
+`cron` beş alandan oluşur: dakika, saat, ayın günü, ay ve haftanın günü. Mağazanın kendi saat dilimi geçerlidir. En sık aralık beş dakikadır.
+
+| `cron` | Ne zaman? |
+| --- | --- |
+| `0 9 * * *` | Her gün 9.00 |
+| `0 9 * * 1` | Pazartesi 9.00 |
+| `*/15 * * * *` | 15 dakikada bir |
+| `0 8 1 * *` | Ayın ilk günü 8.00 |
+
+## Alıcıya nasıl yazılır?
+
+`app.json` içinde uygulamanın bunu yaptığını söyleyin, sonra siparişi veya müşteriyi belirtin. Adresi hiç görmezsiniz ve ona ihtiyacınız olmaz:
+
+```json title="app.json"
+"buyers": { "mail": true, "orderInfo": true }
+```
+
+```ts
+await store("mail.send", {
+  key: `pickup:${order.id}`,
+  order: order.id,
+  subject: { en: "Your order is ready", tr: "Siparişiniz hazır" },
+  text: { en: "You can pick it up today until 18:00.", tr: "Bugün 18.00'e kadar alabilirsiniz." },
+})
+await store("orderInfo.put", { order: order.id, info: [{ label: "Pickup code", value: "4821" }] })
+```
+
+`orderInfo` satırları alıcının sipariş sayfasında ve o siparişle ilgili sonraki e-postalarda görünür. Yalnız sipariş veya randevu hakkında yazın, reklam yapmayın.
+
+`credit.give` mağaza kredisi verir. Bir müşterinin bir günde alabileceği en yüksek tutarı `app.json` belirler: `"credit": { "dailyMax": 10000 }`.
+
+## Çalıştırma başarısız olursa ne olur?
+
+Giderek uzayan aralarla yeniden denenir. Art arda ikinci hatadan sonra mağaza sahiplerine e-posta gider. Onuncudan sonra uygulamanın olayları ve zamanlı işleri durur. Biri **Ayarlar → Uygulamalar** sayfasında devam ettirene kadar durmuş kalır.
+
+## Uygulama bir servisin değiştiğini nasıl fark eder?
+
+`"health": "check"` günde bir kez çalışan bir işlevin adıdır. İşlev, uygulamanın dayandığı şeyi okusun ve sorun varsa sade bir cümleyle hata fırlatsın. Mağaza sahipleri bunu müşteriden önce öğrenir.

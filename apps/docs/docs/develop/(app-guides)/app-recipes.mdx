@@ -1,0 +1,149 @@
+---
+title: "How do you build this with an app?"
+description: "Short, complete answers to common wishes, ready to copy."
+sidebar:
+  label: "Recipes"
+---
+
+Each recipe is the part of an app that matters. Put it into an app from the [starter](/develop/app-starter).
+
+## How do you send a report every Monday?
+
+An app writes to buyers only, never to staff. So keep the report on the app's page:
+
+```json title="app.json"
+"permissions": ["orders:read"],
+"records": ["report"],
+"schedules": [{ "cron": "0 7 * * 1", "run": "report" }]
+```
+
+```ts title="functions/report.ts"
+import type { AppFunction } from "@openmers/app"
+
+const report: AppFunction = async (_input, { store }) => {
+  const { items } = await store("orders.list", { limit: 100 })
+  const since = Date.now() - 7 * 86_400_000
+  const week = items.filter(({ placedAt }) => placedAt >= since)
+  const { timeZone } = await store("shop")
+  const day = new Date().toLocaleDateString("sv-SE", { timeZone })
+  await store("records.put", { type: "report", key: day, data: { orders: week.length } })
+}
+
+export default report
+```
+
+## How do you limit how much one buyer can order?
+
+```json title="app.json"
+"checkout": { "rule": "limit" }
+```
+
+```ts title="functions/limit.ts"
+import type { AppFunction, CheckoutInput, CheckoutVerdict } from "@openmers/app"
+
+const MOST = 3
+
+const limit: AppFunction<CheckoutInput, CheckoutVerdict> = ({ lines }) => {
+  const tooMany = lines.find(({ quantity }) => quantity > MOST)
+  return tooMany ? { message: `${tooMany.name}: at most ${MOST} for each order.` } : null
+}
+
+export default limit
+```
+
+## How do you ask for a gift message?
+
+No function is needed. The answer is on the order's page:
+
+```json title="app.json"
+"checkout": {
+  "fields": [{ "key": "gift", "label": { "en": "Gift message", "tr": "Hediye notu" } }]
+}
+```
+
+## How do you show a countdown on the product page?
+
+```tsx title="storefront/countdown.tsx"
+import { Text } from "@openmers/ui"
+import { useEffect, useState } from "react"
+
+/** `loaded` is the end in milliseconds, or null. */
+export default function Countdown({ loaded }: { loaded: number | null }) {
+  const [now, setNow] = useState(Date.now)
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(timer)
+  }, [])
+  if (!loaded || loaded <= now) return null
+  const left = Math.floor((loaded - now) / 1000)
+  const two = (value: number) => String(value).padStart(2, "0")
+  return (
+    <Text weight="plus">
+      {Math.floor(left / 3600)}:{two(Math.floor(left / 60) % 60)}:{two(left % 60)}
+    </Text>
+  )
+}
+```
+
+## How do you offer products that go well together?
+
+Keep the variants in a record and let the shop say what they cost right now:
+
+```tsx title="storefront/together.tsx"
+import { type ShopItem, shop } from "@openmers/app"
+import { Button, Text } from "@openmers/ui"
+import { useEffect, useState } from "react"
+
+export default function Together({ loaded }: { loaded: string[] }) {
+  const [items, setItems] = useState<ShopItem[]>([])
+  useEffect(() => {
+    if (loaded.length > 0) shop.items(loaded).then(setItems).catch(() => undefined)
+  }, [loaded])
+
+  async function add(variant: string) {
+    const { cart } = await shop.addToCart([{ variant, quantity: 1 }])
+    shop.open(cart)
+  }
+
+  return items.map(({ variant, name }) => (
+    <div key={variant} className="flex items-center justify-between gap-3">
+      <Text>{name}</Text>
+      <Button size="small" onClick={() => add(variant)}>Add</Button>
+    </div>
+  ))
+}
+```
+
+`addToCart` needs a `cart` part in `app.json`. It can be a component that returns `null`.
+
+## How do you give each order a number of your own?
+
+`claim` makes sure that two orders at the same moment do not get the same one:
+
+```ts title="functions/number.ts"
+import type { AppEvent, AppFunction } from "@openmers/app"
+
+const number: AppFunction<AppEvent> = async ({ data }, { store }) => {
+  if (await store("records.get", { type: "number", key: data.order })) return
+  const last = await store<number>("records.get", { type: "last", key: "last" })
+  const next = (last?.data ?? 0) + 1
+  if (last) {
+    await store("records.update", { type: "last", key: "last", data: next, ifVersion: last.version })
+  } else await store("records.claim", { type: "last", key: "last", data: next })
+  await store("records.put", { type: "number", key: data.order, data: next })
+}
+
+export default number
+```
+
+A run that loses the race throws and is tried again by itself.
+
+## Are there bigger examples?
+
+| App | Shows how to |
+| --- | --- |
+| [Team tasks](https://github.com/openmers/openmers/tree/main/apps/admin/src/storeAppExamples/team-tasks) | Keep a list in the admin |
+| [Cart sharing](https://github.com/openmers/openmers/tree/main/apps/admin/src/storeAppExamples/cart-share) | Work with the cart, make links, count |
+| [Appointments](https://github.com/openmers/openmers/tree/main/apps/admin/src/storeAppExamples/appointments) | Hold a time, use a hidden field, a rule and a reminder |
+| [Loyalty points](https://github.com/openmers/openmers/tree/main/apps/admin/src/storeAppExamples/loyalty-points) | Keep a balance and give store credit |
+| [Packing list](https://github.com/openmers/openmers/tree/main/templates/packing-list) | React to orders, with tests |

@@ -218,18 +218,20 @@ describe("the guide for writing apps", () => {
     expect(text).toMatch(/orders\.cancel\*/)
     expect(text).not.toMatch(/apiKeys|admins\.|roles\./)
 
-    const example = text.slice(text.indexOf("## Example"), text.indexOf("## Events"))
+    const example = text.slice(text.indexOf("## Example"), text.indexOf("## On a computer"))
     const part = (name: string, next?: string) =>
       example.slice(
         example.indexOf(`${name} `) + name.length + 1,
         next ? example.indexOf(`\n${next} `) : undefined,
       )
-    const files = {
-      "app.json": part("app.json", "add.js"),
-      "add.js": part("add.js", "list.js"),
-      "list.js": part("list.js", "page.tsx"),
-      "page.tsx": part("page.tsx"),
-    }
+    const names = [
+      "app.json",
+      "lib/note.ts",
+      "functions/add.ts",
+      "functions/list.ts",
+      "admin/page.tsx",
+    ]
+    const files = Object.fromEntries(names.map((name, at) => [name, part(name, names[at + 1])]))
     const { id } = (await h.call("storeApps/drafts/create", { key: "example" })).body
     const written = await h.call("storeApps/drafts/files/write", { id, files: asList(files) })
     expect(written.body.problems).toEqual([])

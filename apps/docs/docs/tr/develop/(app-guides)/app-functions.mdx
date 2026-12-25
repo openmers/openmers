@@ -1,0 +1,98 @@
+---
+title: "Bir işlev nasıl yazılır?"
+description: "Uygulamanın sunucu kodunda girdi, çıktı, store, tipler, hatalar ve günlük."
+sidebar:
+  label: "İşlevler"
+---
+
+İşlev, tek bir varsayılan dışa aktarımı olan TypeScript dosyasıdır. Sunucuda kapalı bir ortamda çalışır ve mağazaya yalnız `store` ile ulaşır.
+
+```ts title="functions/greet.ts"
+import type { AppFunction } from "@openmers/app"
+
+const greet: AppFunction<{ name: string }, string> = async (input, { store, log }) => {
+  const { lang } = await store("shop")
+  log("greeting", input.name)
+  return lang === "tr" ? `Merhaba ${input.name}` : `Hello ${input.name}`
+}
+
+export default greet
+```
+
+`app.json` içinde ona bir ad verin. Sayfalar, olaylar ve zamanlı işler bu adı kullanır:
+
+```json title="app.json"
+"functions": { "greet": { "file": "functions/greet.ts" } }
+```
+
+## Bir işlevi kim başlatabilir?
+
+| Başlatan | Girdi | `store("me")` | `store("customer")` |
+| --- | --- | --- | --- |
+| Paneldeki sayfa, `shop.run` ile | Sayfanın gönderdiği | O kişi | `null` |
+| Ziyaretçinin sayfası, işlev `storefront.functions` içindeyse | Ziyaretçinin gönderdiği herhangi bir şey | `null` | Giriş yapmış müşteri ya da `null` |
+| Bir [olay veya zamanlı iş](/develop/app-events) | `{ id, event, data }` | `null` | `null` |
+| [Ödeme adımı](/develop/app-checkout) | Verilmek üzere olan sipariş | `null` | `null` |
+
+## Mağaza nasıl çağrılır?
+
+`await store(çağrı, girdi)` yazın. Düzenleyiciniz her çağrının girdisini ve yanıtını bilir:
+
+```ts
+const { order } = await store("orders.get", { id: "ord_..." })
+const { items } = await store("products.list", { limit: 20 })
+```
+
+[Yönetim API'sinin](/develop/api) bütün çağrıları iki koşulla çalışır. `app.json` o çağrının yetkisini listelemelidir ve uygulamayı yayına alan kişide de aynı yetki olmalıdır. Eksik yetkiyi `pnpm app check` söyler. Bütün çağrılar ve yetkileri [skills.md](https://docs.openmers.com/skills.md) dosyasında.
+
+Uygulamanın kendisi için de çağrılar var: [verisi](/develop/app-data), [dış servisler](/develop/app-services) ve [alıcılar](/develop/app-events#alıcıya-nasıl-yazılır) için e-posta, sipariş satırı ve mağaza kredisi.
+
+## Kod nasıl paylaşılır?
+
+Kendi dosyalarınızı yoluyla içe aktarın. Uzantı yazmanız gerekmez:
+
+```ts
+import { MAX_LENGTH } from "../lib/note"
+```
+
+npm paketleri yoktur. Tarayıcının web standartları vardır: `crypto`, `URL`, `Intl`, `TextEncoder`, `atob` ve benzerleri. `fetch` yoktur, yerine `store("fetch", ...)` kullanın.
+
+## Hata olunca ne olur?
+
+İnsanların okuyacağı bir cümleyle `Error` fırlatın. Sayfa onu gösterir, ziyaretçi onu okur, olayın çalıştırdığı iş yeniden denenir:
+
+```ts
+if (!task) throw new Error("This order is no longer on the list.")
+```
+
+Reddedilen bir çağrı da hata fırlatır. Onu yalnız onsuz devam edebiliyorsanız yakalayın.
+
+## Girdide neyi denetlemelisiniz?
+
+Kod çalışırken tipler artık yoktur. Ziyaretçinin başlatabildiği her işlev, ziyaretçi ne gönderirse onu alır. Bu yüzden denetleyin:
+
+```ts
+const save: AppFunction = async (text, { store }) => {
+  if (typeof text !== "string" || text.length > 200) throw new Error("Write at most 200 characters.")
+  // ...
+}
+```
+
+Müşterinin kimliğini hiçbir zaman girdiden almayın. Gerçekte kimin sorduğunu `store("customer")` söyler.
+
+## Zamanla nasıl çalışılır?
+
+Kod UTC saatinde çalışır. `store("shop")` mağazanın saat dilimini `timeZone` olarak verir:
+
+```ts
+const { timeZone } = await store("shop")
+const today = new Date().toLocaleDateString("sv-SE", { timeZone }) // 2026-12-26
+```
+
+## Günlük nereye yazılır?
+
+`log(...)` bir çalıştırma için 100 satıra kadar tutar. Satırları, taslağın sayfasında bir işlevi çalıştırınca görürsünüz.
+
+## Sınırlar neler?
+
+Bir işlevin 10 saniyesi vardır. Ziyaretçi başlattıysa 5, ödeme kuralıysa 1 saniyedir. Bir çalıştırma mağazayı 200 kez çağırabilir. İki çalıştırma arasında bellekte hiçbir şey kalmaz. Saklamak istediğinizi [kayıtlara](/develop/app-data) yazın.

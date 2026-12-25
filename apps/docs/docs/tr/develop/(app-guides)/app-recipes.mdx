@@ -1,0 +1,149 @@
+---
+title: "Bunu bir uygulamayla nasıl yaparsınız?"
+description: "Sık istenen işler için kısa ve kopyalamaya hazır yanıtlar."
+sidebar:
+  label: "Tarifler"
+---
+
+Her tarif bir uygulamanın önemli kısmıdır. Onu [başlangıç şablonundan](/develop/app-starter) oluşturduğunuz bir uygulamaya koyun.
+
+## Her pazartesi nasıl rapor hazırlanır?
+
+Uygulama yalnız alıcılara yazar, ekibe yazmaz. Bu yüzden rapor uygulamanın sayfasında dursun:
+
+```json title="app.json"
+"permissions": ["orders:read"],
+"records": ["report"],
+"schedules": [{ "cron": "0 7 * * 1", "run": "report" }]
+```
+
+```ts title="functions/report.ts"
+import type { AppFunction } from "@openmers/app"
+
+const report: AppFunction = async (_input, { store }) => {
+  const { items } = await store("orders.list", { limit: 100 })
+  const since = Date.now() - 7 * 86_400_000
+  const week = items.filter(({ placedAt }) => placedAt >= since)
+  const { timeZone } = await store("shop")
+  const day = new Date().toLocaleDateString("sv-SE", { timeZone })
+  await store("records.put", { type: "report", key: day, data: { orders: week.length } })
+}
+
+export default report
+```
+
+## Bir alıcının sipariş miktarı nasıl sınırlanır?
+
+```json title="app.json"
+"checkout": { "rule": "limit" }
+```
+
+```ts title="functions/limit.ts"
+import type { AppFunction, CheckoutInput, CheckoutVerdict } from "@openmers/app"
+
+const MOST = 3
+
+const limit: AppFunction<CheckoutInput, CheckoutVerdict> = ({ lines }) => {
+  const tooMany = lines.find(({ quantity }) => quantity > MOST)
+  return tooMany ? { message: `${tooMany.name}: at most ${MOST} for each order.` } : null
+}
+
+export default limit
+```
+
+## Hediye notu nasıl sorulur?
+
+İşlev gerekmez. Yanıt siparişin sayfasında durur:
+
+```json title="app.json"
+"checkout": {
+  "fields": [{ "key": "gift", "label": { "en": "Gift message", "tr": "Hediye notu" } }]
+}
+```
+
+## Ürün sayfasında geri sayım nasıl gösterilir?
+
+```tsx title="storefront/countdown.tsx"
+import { Text } from "@openmers/ui"
+import { useEffect, useState } from "react"
+
+/** `loaded` is the end in milliseconds, or null. */
+export default function Countdown({ loaded }: { loaded: number | null }) {
+  const [now, setNow] = useState(Date.now)
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(timer)
+  }, [])
+  if (!loaded || loaded <= now) return null
+  const left = Math.floor((loaded - now) / 1000)
+  const two = (value: number) => String(value).padStart(2, "0")
+  return (
+    <Text weight="plus">
+      {Math.floor(left / 3600)}:{two(Math.floor(left / 60) % 60)}:{two(left % 60)}
+    </Text>
+  )
+}
+```
+
+## Birbirine yakışan ürünler nasıl önerilir?
+
+Varyantları bir kayıtta tutun, güncel fiyatı mağaza söylesin:
+
+```tsx title="storefront/together.tsx"
+import { type ShopItem, shop } from "@openmers/app"
+import { Button, Text } from "@openmers/ui"
+import { useEffect, useState } from "react"
+
+export default function Together({ loaded }: { loaded: string[] }) {
+  const [items, setItems] = useState<ShopItem[]>([])
+  useEffect(() => {
+    if (loaded.length > 0) shop.items(loaded).then(setItems).catch(() => undefined)
+  }, [loaded])
+
+  async function add(variant: string) {
+    const { cart } = await shop.addToCart([{ variant, quantity: 1 }])
+    shop.open(cart)
+  }
+
+  return items.map(({ variant, name }) => (
+    <div key={variant} className="flex items-center justify-between gap-3">
+      <Text>{name}</Text>
+      <Button size="small" onClick={() => add(variant)}>Add</Button>
+    </div>
+  ))
+}
+```
+
+`addToCart`, `app.json` içinde bir `cart` bölümü ister. Bu bölüm `null` veren bir bileşen olabilir.
+
+## Her siparişe kendi numaranız nasıl verilir?
+
+`claim`, aynı anda gelen iki siparişin aynı numarayı almasını önler:
+
+```ts title="functions/number.ts"
+import type { AppEvent, AppFunction } from "@openmers/app"
+
+const number: AppFunction<AppEvent> = async ({ data }, { store }) => {
+  if (await store("records.get", { type: "number", key: data.order })) return
+  const last = await store<number>("records.get", { type: "last", key: "last" })
+  const next = (last?.data ?? 0) + 1
+  if (last) {
+    await store("records.update", { type: "last", key: "last", data: next, ifVersion: last.version })
+  } else await store("records.claim", { type: "last", key: "last", data: next })
+  await store("records.put", { type: "number", key: data.order, data: next })
+}
+
+export default number
+```
+
+Yarışı kaybeden çalıştırma hata fırlatır ve kendiliğinden yeniden denenir.
+
+## Daha büyük örnekler var mı?
+
+| Uygulama | Neyi gösterir? |
+| --- | --- |
+| [Ekip görevleri](https://github.com/openmers/openmers/tree/main/apps/admin/src/storeAppExamples/team-tasks) | Panelde liste tutmayı |
+| [Sepet paylaşımı](https://github.com/openmers/openmers/tree/main/apps/admin/src/storeAppExamples/cart-share) | Sepetle çalışmayı, bağlantı oluşturmayı ve saymayı |
+| [Randevu](https://github.com/openmers/openmers/tree/main/apps/admin/src/storeAppExamples/appointments) | Saat ayırmayı, gizli alanı, kuralı ve hatırlatmayı |
+| [Sadakat puanı](https://github.com/openmers/openmers/tree/main/apps/admin/src/storeAppExamples/loyalty-points) | Bakiye tutmayı ve mağaza kredisi vermeyi |
+| [Paketleme listesi](https://github.com/openmers/openmers/tree/main/templates/packing-list) | Siparişlere tepki vermeyi, testleriyle birlikte |

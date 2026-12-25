@@ -1,0 +1,56 @@
+---
+title: "What do you do when an app does not work?"
+description: "Where to look first, what each message means and how to repair it."
+sidebar:
+  label: "Finding errors"
+---
+
+Start with `pnpm app check <folder>`. It finds wrong names, missing permissions and forbidden imports without running anything. Then write a small [test](/develop/app-testing) that shows the error.
+
+## Where do you see what happened?
+
+| Where | What it shows |
+| --- | --- |
+| The terminal with `pnpm app dev` | Why a saved change did not go live |
+| The page of a draft | Problems in red. **Run** shows the answer, the error and your `log` lines |
+| **Settings → Apps** | The last error of an event or schedule, and whether the app was stopped |
+| The app's own page | The message a function threw |
+
+## What does this message mean?
+
+| Message | What to do |
+| --- | --- |
+| `... needs "orders:read" in app.json permissions` | Add the permission, or leave the call out |
+| `the shop has no call ...` | Check the name in [skills.md](https://docs.openmers.com/skills.md) |
+| `app.json lists no records "..."` | Add the type under `records` |
+| `app.json lists no service ...` | Add the host under `services` |
+| `no file for import "..."` | The path is wrong. It starts from the file that imports |
+| `a function can import only the app's own files` | npm packages do not work in functions. Write the few lines yourself |
+| `"..." is not available; use ...` | A page can import only the listed libraries |
+| `use Button of @openmers/ui instead of <button>` | Replace the element |
+| `... has no default export` | Add `export default` |
+| `invalid input: ...` | The named field is missing or has the wrong form |
+| `... changed; read it again` | Somebody else was faster. Read the record again and [repeat](/develop/app-data#how-do-you-change-a-balance-safely) |
+| `... is taken` | The key of a `claim` is in use |
+| `stopped after 10000 ms` | Too slow. Read fewer records, or split the work over several runs |
+| `more than 200 calls in one run` | A loop asks the shop for each item. Ask for a list instead |
+| `a draft and a checkout rule can only read it` | Use **Run on a copy of the shop**, or apply the app |
+| `cart loads "...", so it has to be in storefront.functions` | List the function for visitors |
+
+## Why does nothing appear in the shop?
+
+1. Is the app live? A preview in the draft is not in the shop yet.
+2. Is it paused? The list under **Settings → Apps** says so.
+3. Does the component return `null`? That is right when it has nothing to say, for example before the first save.
+4. Does the theme have the place? A changed template can [lack its line](/develop/storefront-apps#what-if-you-changed-the-theme).
+5. Did you wait? A new place appears within about ten seconds.
+
+## Why does an event not arrive?
+
+Events start with the version that listens to them. Orders from before do not count. After ten failures in a row the app's events stop: repair it, then choose **Resume** in the list.
+
+## Why does it work in the test but not in the shop?
+
+- The shop has other data. Products can have no SKU, orders no address, names other languages.
+- The person who applied the app lacks a right that the app needs, or has left. Someone else applies it again.
+- The time zone is different. Use the one from `store("shop")`.

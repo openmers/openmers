@@ -1,0 +1,16 @@
+{
+  "name": "Delivery note",
+  "description": "A sentence about delivery on every product page and in the cart.",
+  "icon": { "glyph": "truck", "color": "blue" },
+  "records": ["note"],
+  "functions": {
+    "read": { "file": "functions/read.ts" },
+    "save": { "file": "functions/save.ts" }
+  },
+  "page": { "file": "admin/page.tsx", "load": "read" },
+  "storefront": {
+    "product": { "file": "storefront/note.tsx", "load": "read" },
+    "cart": { "file": "storefront/note.tsx", "load": "read" },
+    "functions": ["read"]
+  }
+}

@@ -1,0 +1,261 @@
+---
+title: "İlk uygulamanızı nasıl yazarsınız?"
+description: "Adım adım bir paketleme listesi: TypeScript işlevleri, bir sayfa, bir test ve yayına alan düğme."
+sidebar:
+  label: "İlk uygulamanız"
+---
+
+Bu derste bir paketleme listesi yapacaksınız. Her yeni sipariş panelde bir sayfada görünür, paketleyen kişi düğmeye basar.
+
+## Neye ihtiyacınız var?
+
+Bilgisayarınızda bir mağaza ve boş bir uygulama gerekir. İkisi de [Yeni uygulama başlatmak](/develop/app-starter) sayfasında anlatılıyor:
+
+```bash
+pnpm app new packing-list
+pnpm app dev my-apps/packing-list
+```
+
+İkinci komut açık kalsın. Sonra `functions/`, `admin/`, `storefront/`, `lib/` ve `tests/` klasörlerinin içini silin, çünkü bu dosyaları şimdi kendiniz yazacaksınız. Hepsi tamamlanana kadar terminal neyin eksik olduğunu söyler.
+
+## Uygulama ne ister?
+
+`app.json` uygulamanın adını, neler yapabileceğini ve ne zaman çalışacağını söyler.
+
+```json title="app.json"
+{
+  "name": "Packing list",
+  "description": "Every new order waits here until someone packs it.",
+  "icon": { "glyph": "package", "color": "orange" },
+  "permissions": ["orders:read"],
+  "records": ["task"],
+  "functions": {
+    "add": { "file": "functions/add.ts" },
+    "remove": { "file": "functions/remove.ts" },
+    "list": { "file": "functions/list.ts" },
+    "pack": { "file": "functions/pack.ts" }
+  },
+  "page": { "file": "admin/page.tsx", "load": "list" },
+  "events": [{ "on": "order.placed", "run": "add" }, { "on": "order.cancelled", "run": "remove" }]
+}
+```
+
+`icon` uygulamanın menüdeki simgesidir. `permissions` uygulamanın mağazadaki yetkileridir, tam liste [Yetkiler](/reference/permissions) sayfasında. `records` sakladığı veri türleridir. `events` bir olayı bir işleve bağlar. `load`, sayfaya ilk veriyi veren işlevin adıdır.
+
+## Uygulama neyi hatırlar?
+
+Her sipariş için bir kayıt tutar. Kaydın tipi `lib/` içinde durur, çünkü hem işlevler hem sayfa onu kullanır:
+
+```ts title="lib/task.ts"
+/** An order that waits, as the app keeps it. */
+export type Task = {
+  number: string
+  lines: { name: string; quantity: number }[]
+  packedBy: string | null
+}
+```
+
+## İşlevler nasıl yazılır?
+
+İşlev, tek bir varsayılan dışa aktarımı olan dosyadır. Bir girdi ve `store` alır. Mağazaya tek yolu `store` işlevidir. Bu işlev her siparişten sonra çalışır:
+
+```ts title="functions/add.ts"
+import type { AppEvent, AppFunction } from "@openmers/app"
+import type { Task } from "../lib/task"
+
+const add: AppFunction<AppEvent> = async ({ data }, { store }) => {
+  if (await store("records.get", { type: "task", key: data.order })) return
+  const { order } = await store("orders.get", { id: data.order })
+  const task: Task = {
+    number: order.number,
+    lines: order.lines.map(({ name, quantity }) => ({ name, quantity })),
+    packedBy: null,
+  }
+  await store("records.put", { type: "task", key: order.id, data: task })
+}
+
+export default add
+```
+
+İlk satır önemli: bir olay iki kez gelebilir ve ikincisi hiçbir şeyi değiştirmemelidir. `store` mağazanın çağrılarını tanır, bu yüzden düzenleyiciniz `order.` yazınca alanları tamamlar. Diğer üçü daha kısa:
+
+```ts title="functions/remove.ts"
+import type { AppEvent, AppFunction } from "@openmers/app"
+
+const remove: AppFunction<AppEvent> = ({ data }, { store }) =>
+  store("records.remove", { type: "task", key: data.order })
+
+export default remove
+```
+
+```ts title="functions/list.ts"
+import type { AppFunction } from "@openmers/app"
+import type { Task } from "../lib/task"
+
+const list: AppFunction = (_input, { store }) => store<Task>("records.list", { type: "task" })
+
+export default list
+```
+
+```ts title="functions/pack.ts"
+import type { AppFunction } from "@openmers/app"
+import type { Task } from "../lib/task"
+
+const pack: AppFunction<string> = async (key, { store }) => {
+  const task = await store<Task>("records.get", { type: "task", key })
+  if (!task) throw new Error("This order is no longer on the list.")
+  const me = await store("me")
+  await store("records.update", {
+    type: "task",
+    key,
+    data: { ...task.data, packedBy: me?.name ?? null },
+    ifVersion: task.version,
+  })
+}
+
+export default pack
+```
+
+`ifVersion`, kaydı bu arada başkası değiştirdiyse değişikliği reddeder. `Error` içindeki metni kullanıcı görür. Ayrıntılar [İşlevler](/develop/app-functions) ve [Veri](/develop/app-data) sayfalarında.
+
+## Sayfa nasıl yazılır?
+
+Sayfa bir React bileşenidir. `list` işlevinin yanıtını `loaded` olarak alır. `shop.run` işlevlerinizi çağırır, `@openmers/ui` paneldeki düğme ve kutuların aynısını verir.
+
+```tsx title="admin/page.tsx"
+import { type AppRecord, shop } from "@openmers/app"
+import { Alert, Button, Container, Heading, Text } from "@openmers/ui"
+import { useState } from "react"
+import type { Task } from "../lib/task"
+
+type Tasks = AppRecord<Task>[]
+
+export default function Page({ loaded }: { loaded: Tasks }) {
+  const [tasks, setTasks] = useState(loaded)
+  const [problem, setProblem] = useState<string>()
+
+  async function pack(key: string) {
+    setProblem(undefined)
+    try {
+      await shop.run("pack", key)
+      setTasks(await shop.run<Tasks>("list"))
+    } catch (error) {
+      setProblem((error as Error).message)
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <Heading level="h1">Packing list</Heading>
+      {problem ? <Alert variant="error">{problem}</Alert> : null}
+      {tasks.length === 0 ? <Text>Nothing to pack.</Text> : null}
+      {tasks.map(({ key, data }) => (
+        <Container key={key} className="flex items-center justify-between gap-4">
+          <div>
+            <Text weight="plus">{data.number}</Text>
+            {data.lines.map((line) => (
+              <Text key={line.name}>
+                {line.quantity} × {line.name}
+              </Text>
+            ))}
+          </div>
+          {data.packedBy ? (
+            <Text>Packed by {data.packedBy}</Text>
+          ) : (
+            <Button onClick={() => pack(key)}>Packed</Button>
+          )}
+        </Container>
+      ))}
+    </div>
+  )
+}
+```
+
+Kurulacak ya da derlenecek bir şey yok. Sayfayı mağaza kendisi derler. Terminal artık `live as version 1` yazar. Mağazanızda bir sipariş verin ve menüden uygulamayı açın.
+
+## Nasıl test edilir?
+
+Test bellekte bütün bir mağaza açar, bir şey satın alır ve listeye bakar:
+
+```ts title="tests/packing.test.ts"
+import type { AppRecord } from "@openmers/app"
+import { openShop } from "@openmers/app/testing"
+import { expect, it } from "vitest"
+import type { Task } from "../lib/task"
+
+it("puts a new order on the list until someone packs it", async () => {
+  const shop = await openShop()
+  const order = await shop.visitor().order({ quantity: 2 })
+  const [task] = await shop.admin<AppRecord<Task>[]>("list")
+  expect(task).toMatchObject({
+    key: order.id,
+    data: { number: order.number, lines: [{ name: "Pen", quantity: 2 }], packedBy: null },
+  })
+
+  await shop.admin("pack", order.id)
+  // the same event once more changes nothing
+  await shop.event("order.placed", { order: order.id })
+  expect(await shop.admin("list")).toMatchObject([{ data: { packedBy: "App" } }])
+})
+
+it("takes a cancelled order off the list", async () => {
+  const shop = await openShop()
+  const order = await shop.visitor().order()
+  await shop.event("order.cancelled", { order: order.id })
+  expect(await shop.admin("list")).toEqual([])
+  await expect(shop.admin("pack", order.id)).rejects.toThrow("no longer on the list")
+})
+```
+
+```bash
+pnpm app test my-apps/packing-list
+```
+
+Bir testin yapabildiği her şey [Testler](/develop/app-testing) sayfasında.
+
+## Gerçek bir mağazada nasıl denersiniz?
+
+![Klasör yüklenir ve taslağı açılır](../../../media/tr/app.webp)
+
+<Steps>
+<Step title="Klasörü yükleyin">
+
+**Ayarlar → Uygulamalar** sayfasını açın, **Uygulama yükle** düğmesine basın ve `packing-list` klasörünü seçin. Testler ve notlar yüklenmez.
+
+![Uygulamalar sayfasındaki düğme](../../../media/tr/app-1.webp)
+
+</Step>
+<Step title="Taslağı okuyun">
+
+Taslağın sayfası uygulamanın neler yapabileceğini ve ne zaman çalışacağını listeler. Yanlış bir şey varsa kırmızıyla yazar. Dosyayı bilgisayarınızda düzeltip **Dosyaları değiştir** düğmesine basın.
+
+![Taslağın sayfası](../../../media/tr/app-2.webp)
+
+</Step>
+<Step title="Bir işlevi çalıştırın">
+
+`add` işlevini seçin ve olayın yaptığı gibi mağazanızdan bir sipariş verin. Kimlik, sipariş sayfasının adresinin sonundadır.
+
+```json
+{ "data": { "order": "ord_..." } }
+```
+
+**Çalıştır** gerçek mağazayı okur ama içinde hiçbir şeyi değiştirmez. **Mağazanın bir kopyasında çalıştır** her şeyi değiştirebilir, çünkü kopya sonra silinir.
+
+</Step>
+<Step title="Sayfaya bakın">
+
+Sipariş, taslağın içindeki sayfada görünür. **Packed** düğmesine basın.
+
+</Step>
+</Steps>
+
+## Nasıl yayına girer?
+
+**Uygula** düğmesine basın. Uygulama menüde yerini alır ve bir sonraki sipariş kendiliğinden listeye düşer. Taslakta denedikleriniz silinir, yayındaki uygulama boş başlar.
+
+## Sonradan nasıl değiştirilir?
+
+Dosyaları değiştirip aynı klasörü yeniden yükleyin. Bu, sonraki sürümün taslağını açar ve neyin değiştiğini satır satır gösterir. Uygulamanın verisi kalır. **Ayrıntılar → Sürümler** altından eski bir sürüme dönebilirsiniz.
+
+Sırada [vitrinde bir şey göstermek](/develop/storefront-apps) ve kısa [tarifler](/develop/app-recipes) var. Bir sonraki uygulamayı bir [kodlama ajanına](/develop/coding-agents) da yazdırabilirsiniz.

@@ -1,0 +1,261 @@
+---
+title: "How does an app appear in the storefront?"
+description: "Put a part of your app on the product page, the cart and other pages of the shop, from the first file to the live shop."
+sidebar:
+  label: "Apps in the storefront"
+---
+
+An app names the pages of the shop where it wants a part, and gives a component for each. The theme already has a spot for it on those pages, so the shop's owner changes no theme code.
+
+![A sentence from an app on a product page](../../media/en/app-in-shop-2.webp)
+
+## Where can an app show something?
+
+| Under `storefront` | Where it appears | What the component gets |
+| --- | --- | --- |
+| `home` | Home page, below the products | |
+| `collection` | Every collection page, below the products | `collection.slug`, `collection.title` |
+| `product` | Every product page, below the cart button | `product.id`, `product.title` |
+| `cart` | Cart page, below the checkout button | `cart.lines` with `variant`, `name`, `quantity`, `personalized` |
+| `order` | Page of an order, also right after buying | `order.number` |
+| `footer` | Bottom of every page | |
+| `pages` | A page of its own at `/apps/<name>` | `query` |
+
+Every component also gets `lang`. Parts get `path`, the address of the app's own page. Questions on the order form are not a component: list them under [`checkout.fields`](/develop/app-files).
+
+## How do the pieces connect?
+
+1. A visitor opens a page. The storefront asks the shop which live apps have a part there.
+2. Each part loads in a closed frame, once it comes near the visible part of the page.
+3. At the same moment the storefront runs the function named under `load`, on the server. It reads the app's records or the shop.
+4. The component gets the answer as `loaded`. Later it calls `shop.run` to do more, for example after a press.
+
+The frame keeps an app away from the page around it, its cookies and the checkout. It also means that a part cannot float over the page or change the look of the theme.
+
+## How do you build one?
+
+This app shows a sentence about delivery on every product page and in the cart. The staff write it in the admin. It is the app that [`pnpm app new`](/develop/app-starter) makes, so you have it already:
+
+```bash
+pnpm app new delivery-note
+pnpm app dev my-apps/delivery-note
+```
+
+```json title="app.json"
+{
+  "name": "Delivery note",
+  "description": "A sentence about delivery on every product page and in the cart.",
+  "icon": { "glyph": "truck", "color": "blue" },
+  "records": ["note"],
+  "functions": {
+    "read": { "file": "functions/read.ts" },
+    "save": { "file": "functions/save.ts" }
+  },
+  "page": { "file": "admin/page.tsx", "load": "read" },
+  "storefront": {
+    "product": { "file": "storefront/note.tsx", "load": "read" },
+    "cart": { "file": "storefront/note.tsx", "load": "read" },
+    "functions": ["read"]
+  }
+}
+```
+
+`product` and `cart` may use the same component. `storefront.functions` lists what visitors may run. `save` is not in it, so only the staff can run it.
+
+```ts title="functions/read.ts"
+import type { AppFunction } from "@openmers/app"
+
+/** The note, or nothing. Visitors run this too. */
+const read: AppFunction<unknown, string> = async (_input, { store }) => {
+  const note = await store<string>("records.get", { type: "note", key: "delivery" })
+  return note?.data ?? ""
+}
+
+export default read
+```
+
+```ts title="functions/save.ts"
+import type { AppFunction } from "@openmers/app"
+import { MAX_LENGTH } from "../lib/note"
+
+/** Only the page in the admin runs this: it is not listed under `storefront.functions`. */
+const save: AppFunction = async (text, { store }) => {
+  if (typeof text !== "string" || text.length > MAX_LENGTH) {
+    throw new Error(`Write at most ${MAX_LENGTH} characters.`)
+  }
+  await store("records.put", { type: "note", key: "delivery", data: text.trim() })
+}
+
+export default save
+```
+
+The page and the function share the limit:
+
+```ts title="lib/note.ts"
+/** Used by the functions and by the page, so both know the same limit. */
+export const MAX_LENGTH = 200
+```
+
+The component for the shop shows nothing until there is a note:
+
+```tsx title="storefront/note.tsx"
+import { Alert } from "@openmers/ui"
+
+/** `loaded` is what the function named under `load` in app.json answered. */
+export default function Note({ loaded }: { loaded: string }) {
+  return loaded ? <Alert variant="info">{loaded}</Alert> : null
+}
+```
+
+The page for the staff saves it:
+
+```tsx title="admin/page.tsx"
+import { shop } from "@openmers/app"
+import { Alert, Button, Container, Heading, Input, toast } from "@openmers/ui"
+import { useState } from "react"
+import { MAX_LENGTH } from "../lib/note"
+
+export default function Page({ loaded }: { loaded: string }) {
+  const [text, setText] = useState(loaded)
+  const [problem, setProblem] = useState<string>()
+
+  async function save() {
+    setProblem(undefined)
+    try {
+      await shop.run("save", text)
+      toast.success("Saved")
+    } catch (error) {
+      setProblem((error as Error).message)
+    }
+  }
+
+  return (
+    <Container className="flex flex-col gap-3">
+      <Heading level="h1">Delivery note</Heading>
+      {problem ? <Alert variant="error">{problem}</Alert> : null}
+      <Input
+        aria-label="Note"
+        placeholder="Order before 2 pm and it ships today."
+        maxLength={MAX_LENGTH}
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+      />
+      <div>
+        <Button onClick={save}>Save</Button>
+      </div>
+    </Container>
+  )
+}
+```
+
+The test plays both sides:
+
+```ts title="tests/note.test.ts"
+import { openShop } from "@openmers/app/testing"
+import { expect, it } from "vitest"
+
+it("shows visitors what the staff wrote", async () => {
+  const shop = await openShop()
+  const visitor = shop.visitor()
+  expect(await visitor.run("read")).toBe("")
+
+  await shop.admin("save", "  Order before 2 pm and it ships today. ")
+  expect(await visitor.run("read")).toBe("Order before 2 pm and it ships today.")
+})
+
+it("refuses a text that is too long", async () => {
+  const shop = await openShop()
+  await expect(shop.admin("save", "x".repeat(201))).rejects.toThrow("at most 200")
+})
+
+it("lets only the staff change it", async () => {
+  const shop = await openShop()
+  await expect(shop.visitor().run("save", "Free delivery!")).rejects.toThrow("cannot run save")
+})
+```
+
+## How do you put it live?
+
+<Steps>
+<Step title="Upload the folder">
+
+Open **Settings → Apps** and choose **Upload app**. The draft shows a preview of every part. A preview is not in the shop yet.
+
+</Step>
+<Step title="Apply it">
+
+Choose **Apply**. Within about ten seconds the shop knows the app.
+
+</Step>
+<Step title="Write the note and look at the shop">
+
+Open the app, save a sentence, then open a product in the shop.
+
+![The app is uploaded, applied and seen in the shop](../../media/en/app-in-shop.webp)
+
+![The page of the app in the admin](../../media/en/app-in-shop-1.webp)
+
+</Step>
+</Steps>
+
+## How does a part show products or fill the cart?
+
+Use `shop.items`, `shop.addToCart` and `shop.share`. They are described under [How does an app work with the cart?](/develop/app-files#how-does-an-app-work-with-the-cart). A complete example is [cart sharing](https://github.com/openmers/openmers/tree/main/apps/admin/src/storeAppExamples/cart-share).
+
+## How do you make a part appear fast?
+
+A component that asks for its first data in `useEffect` makes the visitor wait twice, for the code and then for the data. Name a function under `load` instead. The storefront runs it while the code is on its way and gives the answer to the component as `loaded`:
+
+```json
+"product": { "file": "storefront/note.tsx", "load": "read" }
+```
+
+```tsx
+export default function Note({ loaded }: { loaded: string }) {
+  return loaded ? <Alert variant="info">{loaded}</Alert> : null
+}
+```
+
+The function gets the component's props as input, for example `product.id`. For parts and pages of the shop it has to be in `storefront.functions`. `page` of the admin takes `load` too. When the function fails, its message appears in place of the component.
+
+## What if you changed the theme?
+
+The spots are one line each in the templates. Keep it when you change a template, or move it to where apps should appear:
+
+```astro
+<AppParts place="product" lang={lang} defaultLang={defaultLang} title={title} data={{ product: { id: product.id, title: product.title } }} />
+```
+
+A place that no template has simply shows nothing.
+
+## What if you built your own storefront?
+
+`channelInfo` lists the live apps and their `places`. Get the code of a view and give it to the frame. This uses the [typed client](/develop/api) as `shop`:
+
+```ts
+import { hostAppFrame } from "@openmers/contract/appFrame"
+
+const { apps } = await shop.catalog.channelInfo()
+for (const { key, loads } of apps.filter(({ places }) => places.includes("product"))) {
+  const run = async (name, input) => {
+    const { ok, output, message } = await shop.apps.run({ app: key, run: name, input })
+    if (!ok) throw new Error(message ?? "")
+    return output
+  }
+  hostAppFrame(iframe, {
+    page: shop.apps.code({ app: key, view: "product" }),
+    props: { lang: "en", path: `/apps/${key}`, product: { id, title } },
+    load: loads.product,
+    shop: { vars: {} },
+    onSize: (height) => { iframe.style.height = `${height}px` },
+    onOpen: (path) => location.assign(path),
+    run,
+  })
+}
+```
+
+`iframe` starts with `src="/admin/app-frame"`, on the same address as your storefront. Give `items`, `addToCart` and `share` too if your apps use them, as [the default storefront does](https://github.com/openmers/openmers/blob/main/apps/storefront/src/lib/appFrames.ts).
+
+## What is not possible?
+
+Apps cannot take payments, change prices, add pages to the customer account or put scripts into the theme. For those, change the [theme](/develop/themes) or write a [module](/develop/modules).

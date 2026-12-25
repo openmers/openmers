@@ -1,0 +1,92 @@
+---
+title: "How does an app react to events and time?"
+description: "Run a function after an order, a refund or a return, every morning, or once a week, and write to the buyer."
+sidebar:
+  label: "Events and schedules"
+---
+
+`app.json` connects something that happens to a function. Nobody has to have the app open.
+
+```json title="app.json"
+"events": [{ "on": "order.placed", "run": "note" }],
+"schedules": [{ "cron": "0 9 * * 1", "run": "report" }]
+```
+
+## Which events are there?
+
+| Event | When | `data` |
+| --- | --- | --- |
+| `order.placed` | An order was placed | `order` |
+| `order.amended` | Its lines were changed | `order` |
+| `order.fulfilled` | A shipment was created for it | `order`, `fulfillment` |
+| `order.completed` | It is finished | `order` |
+| `order.cancelled` | It was cancelled | `order` |
+| `fulfillment.shipped`, `fulfillment.delivered` | A parcel left or arrived | `order`, `fulfillment` |
+| `return.requested`, `return.approved`, `return.rejected` | A return moved on | `order`, `return` |
+| `refund.settled`, `refund.failed` | Money went back, or did not | `order`, `payment`, `refund` |
+| `review.pending` | A review waits for approval | `review` |
+| `stock.low` | A product fell to its limit | Nothing. Read the stock yourself |
+
+`data` holds ids. Read the rest from the shop, so you always see its newest state:
+
+```ts title="functions/note.ts"
+import type { AppEvent, AppFunction } from "@openmers/app"
+
+const note: AppFunction<AppEvent> = async ({ data }, { store }) => {
+  const { order } = await store("orders.get", { id: data.order })
+  await store("records.put", { type: "note", key: order.id, data: { number: order.number } })
+}
+
+export default note
+```
+
+## Why must a run be repeatable?
+
+An event can arrive twice, and a run that failed half way is tried again. The second time must not add a second note, send a second e-mail or give points twice. Three ways that work:
+
+- use the id from `data` as the key of the record
+- set a value instead of adding to it: "this order gave 25 points", not "plus 25"
+- give `mail.send` and `credit.give` a `key` made from the id. The same key acts once
+
+`id` in the input stays the same when a run is repeated.
+
+## How do you plan a schedule?
+
+`cron` has five fields: minute, hour, day of the month, month and day of the week, in the shop's own time zone. Five minutes is the finest step.
+
+| `cron` | When |
+| --- | --- |
+| `0 9 * * *` | Every day at 9:00 |
+| `0 9 * * 1` | Mondays at 9:00 |
+| `*/15 * * * *` | Every 15 minutes |
+| `0 8 1 * *` | On the first of the month at 8:00 |
+
+## How do you write to a buyer?
+
+Say in `app.json` that the app does it, then name the order or the customer. You never see or need the address:
+
+```json title="app.json"
+"buyers": { "mail": true, "orderInfo": true }
+```
+
+```ts
+await store("mail.send", {
+  key: `pickup:${order.id}`,
+  order: order.id,
+  subject: { en: "Your order is ready", tr: "Siparişiniz hazır" },
+  text: { en: "You can pick it up today until 18:00.", tr: "Bugün 18.00'e kadar alabilirsiniz." },
+})
+await store("orderInfo.put", { order: order.id, info: [{ label: "Pickup code", value: "4821" }] })
+```
+
+`orderInfo` lines appear on the buyer's order page and in later e-mails about it. Write only about the order or booking, not to advertise.
+
+`credit.give` gives store credit. `app.json` sets the most one customer can get in a day: `"credit": { "dailyMax": 10000 }`.
+
+## What if a run fails?
+
+It is tried again after a growing pause. The owners get an e-mail after the second failure in a row. After ten, the app's events and schedules stop until someone resumes it under **Settings → Apps**.
+
+## How does an app notice that a service changed?
+
+`"health": "check"` names a function that runs once a day. Let it read what the app depends on and throw a plain sentence when something is wrong. The owners hear of it before a customer does.

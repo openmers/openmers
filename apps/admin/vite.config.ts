@@ -3,7 +3,7 @@ import tailwindcss from "@tailwindcss/vite"
 import { tanstackRouter } from "@tanstack/router-plugin/vite"
 import react from "@vitejs/plugin-react"
 import { defineConfig, loadEnv } from "vite"
-import { uiParts } from "./uiParts"
+import { uiParts } from "./uiParts.ts"
 
 // Static SPA: one HTML shell, no SSR. In dev, `/rpc` is proxied to the API so session cookies stay same-origin.
 export default defineConfig(({ mode }) => {

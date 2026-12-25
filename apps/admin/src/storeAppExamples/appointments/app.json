@@ -5,18 +5,18 @@
   "permissions": ["products:read", "orders:read", "customers:read_pii"],
   "records": ["service", "slot"],
   "functions": {
-    "products": { "file": "products.js" },
-    "services": { "file": "services.js" },
-    "save": { "file": "save.js" },
-    "bookings": { "file": "bookings.js" },
-    "free": { "file": "free.js" },
-    "hold": { "file": "hold.js" },
-    "check": { "file": "check.js" },
-    "confirm": { "file": "confirm.js" },
-    "cancel": { "file": "cancel.js" },
-    "remind": { "file": "remind.js" }
+    "products": { "file": "functions/products.ts" },
+    "services": { "file": "functions/services.ts" },
+    "save": { "file": "functions/save.ts" },
+    "bookings": { "file": "functions/bookings.ts" },
+    "free": { "file": "functions/free.ts" },
+    "hold": { "file": "functions/hold.ts" },
+    "check": { "file": "functions/check.ts" },
+    "confirm": { "file": "functions/confirm.ts" },
+    "cancel": { "file": "functions/cancel.ts" },
+    "remind": { "file": "functions/remind.ts" }
   },
-  "page": { "file": "page.tsx" },
+  "page": { "file": "admin/page.tsx" },
   "events": [
     { "on": "order.placed", "run": "confirm" },
     { "on": "order.cancelled", "run": "cancel" }
@@ -28,6 +28,9 @@
     ],
     "rule": "check"
   },
-  "storefront": { "product": { "file": "pick.tsx" }, "functions": ["free", "hold"] },
+  "storefront": {
+    "product": { "file": "storefront/pick.tsx", "load": "free" },
+    "functions": ["free", "hold"]
+  },
   "buyers": { "orderInfo": true, "mail": true }
 }

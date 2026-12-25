@@ -1,0 +1,91 @@
+---
+title: "Yeni bir uygulama nasıl başlatılır?"
+description: "Başlangıç şablonundan bir uygulama oluşturun, her değişikliği bilgisayarınızdaki mağazada canlı görün ve hangi dosyanın hangi klasöre girdiğini öğrenin."
+sidebar:
+  label: "Yeni uygulama başlatmak"
+---
+
+Tek bir komut, çalışan bir uygulama oluşturur. İçinde ekip için bir sayfa, ürün sayfasında bir bölüm, iki işlev ve üç test vardır. Siz onu kendi uygulamanıza çevirirsiniz.
+
+## Neye ihtiyacınız var?
+
+- Node.js 22 veya daha yenisi
+- bilgisayarınızda bir mağaza. Henüz yoksa:
+
+```bash
+npm create openmers-app my-shop
+cd my-shop
+pnpm start --apps
+```
+
+`--apps` küçük uygulamaları açar. Bu kipte uygulamaların çevresinde koruma alanı yoktur, bu yüzden yalnız kendi bilgisayarınızda kullanın. `http://localhost:3000/admin` adresini açın ve mağaza sahibi hesabını oluşturun.
+
+## Uygulama nasıl oluşturulur?
+
+Mağazanın klasöründe ikinci bir terminal açın. Daha önce kurduğunuz bir mağazada önce `git pull` ve `pnpm install` çalıştırın.
+
+```bash
+pnpm app new delivery-note
+pnpm app dev my-apps/delivery-note
+```
+
+İlk komut dosyaları yazar. İkincisi uygulamayı bilgisayarınızdaki mağazada yayına alır ve açık kalır. Bir dosyayı her kaydettiğinizde yeni sürüm yayına girer, siz sayfayı yenilersiniz. Bir şey yanlışsa komut neyin nerede yanlış olduğunu söyler, son çalışan sürüm yayında kalır.
+
+```text
+14:02:11 live as version 1
+Page: http://localhost:3000/admin/apps/delivery-note  Stop with Ctrl+C.
+14:03:40 not live:
+  - functions/read.ts: orders.get needs "orders:read" in app.json permissions
+14:04:02 live as version 2
+```
+
+Klasörün adı uygulamanın anahtarı olur ve adreslerinde geçer. Küçük harf, rakam ve tire kullanın.
+
+## Klasörde ne var?
+
+```text
+delivery-note/
+├── app.json              uygulamanın adı, yetkileri ve gösterdikleri
+├── functions/            sunucuda çalışır, her işlev bir dosya
+│   ├── read.ts
+│   └── save.ts
+├── admin/                ekibin sayfası
+│   └── page.tsx
+├── storefront/           mağaza ziyaretçisinin gördükleri
+│   └── note.tsx
+├── lib/                  birkaç dosyanın paylaştığı tipler ve kod
+│   └── note.ts
+├── tests/                hiç yüklenmez
+│   └── note.test.ts
+├── tsconfig.json         düzenleyiciniz için tipler
+└── README.md
+```
+
+Yalnız `app.json` dosyasının adı ve yeri sabittir. Diğer klasörler bütün örneklerimizin uyduğu bir düzendir. `app.json` her dosyayı yoluyla söyler, yani kendi klasörlerinizi ekleyebilirsiniz.
+
+| Nerede çalışır? | Klasör | Neyi kullanabilir? |
+| --- | --- | --- |
+| Sunucuda, kapalı bir ortamda | `functions/`, `lib/` | `store` ve kendi dosyalarınız |
+| Tarayıcıda, kapalı bir çerçevede | `admin/`, `storefront/`, `lib/` | React, `@openmers/ui` ve kendi dosyalarınız |
+| Bilgisayarınızda | `tests/` | Her şey |
+
+`lib/` içindeki bir dosyayı iki taraf da kullanabilir. Tiplerin, sınırların ve metinlerin yeri orasıdır.
+
+## Hangi komutlar var?
+
+| Komut | Ne yapar? |
+| --- | --- |
+| `pnpm app new <ad>` | `my-apps/<ad>` içinde bir uygulama oluşturur |
+| `pnpm app dev <klasör>` | Kaydettiğiniz her değişikliği bilgisayarınızdaki mağazada yayına alır |
+| `pnpm app test <klasör>` | [Testleri](/develop/app-testing) çalıştırır. `--watch` eklerseniz her değişiklikte tekrarlar |
+| `pnpm app check <klasör>` | Hiçbir şey çalıştırmadan bir mağazanın neyi reddedeceğini söyler |
+
+## Kod nerede durur?
+
+Git, mağazadaki `my-apps/` klasörünü yok sayar. Böylece her uygulamanın kendi deposu olabilir. Uygulamanın klasöründe `git init` çalıştırın. Uygulama bilgisayarınızda başka bir yerde de durabilir. O zaman komutlara yolunu verin ve `tsconfig.json` içindeki `extends` yolunu düzeltin.
+
+## Gerçek bir mağazaya nasıl girer?
+
+O mağazada **Ayarlar → Uygulamalar** sayfasını açın ve **Uygulama yükle** düğmesine basın. Testler, README ve düzenleyici ayarları yüklenmez. Taslak, uygulamanın neler yapabileceğini gösterir ve bir insan **Uygula** düğmesine basar. Başkalarının mağazaları için [uygulamayı yayınlayın](/develop/publish-apps).
+
+Sırada [ilk uygulamanızı](/develop/first-app) adım adım yapmak var.

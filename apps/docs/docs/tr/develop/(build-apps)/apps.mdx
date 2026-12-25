@@ -1,0 +1,68 @@
+---
+title: "Openmers için nasıl uygulama yapılır?"
+description: "Üç tür uygulama, hangisinin fikrinize uyduğu ve her birine nereden başlanacağı."
+sidebar:
+  label: "Uygulamalar"
+---
+
+Uygulama, mağazada olmayan bir şeyi ekler. Kendi düzenleyicinizde yazabilir, bir [kodlama ajanına](/develop/coding-agents) yazdırabilir ya da [mağazanın asistanına](/agent/small-apps) anlatabilirsiniz.
+
+## Hangi tür size uygun?
+
+| Fikriniz | Tür | Başlangıç |
+| --- | --- | --- |
+| Panelde veya mağazada bir sayfa, siparişe tepki, zamanlanmış iş, ödeme sayfasında soru | Küçük uygulama, mağazanın içinde çalışır | [Yeni uygulama başlatmak](/develop/app-starter) |
+| ERP veya depo gibi var olan bir yazılımı bağlamak | Dış uygulama, kendi sunucunuzda çalışır | [Dış uygulamalar](/develop/outside-apps) |
+| Ödeme, e-posta veya SMS servisi | Modül, kaynak kodun parçasıdır | [Sağlayıcı modülleri](/develop/modules) |
+
+Emin değilseniz küçük uygulamayı seçin. Sunucu, derleme adımı ve ayrı giriş istemez.
+
+## Nereden başlarsınız?
+
+```bash
+pnpm app new my-idea
+pnpm app dev my-apps/my-idea
+```
+
+Klasörleri ve komutları [Yeni uygulama başlatmak](/develop/app-starter) anlatır. [İlk uygulamanız](/develop/first-app) bir uygulamayı satır satır kurar. Sonra her parçanın kendi rehberi var:
+
+| Ne istiyorsunuz? | Rehber |
+| --- | --- |
+| TypeScript ile sunucu kodu yazmak | [İşlevler](/develop/app-functions) |
+| Bir şeyi saklamak | [Veri](/develop/app-data) |
+| Panel veya mağaza için sayfa yapmak | [Sayfalar](/develop/app-pages) |
+| Siparişe tepki vermek veya her sabah çalışmak | [Olaylar ve zamanlı işler](/develop/app-events) |
+| Ödeme adımında soru sormak veya reddetmek | [Ödeme adımı](/develop/app-checkout) |
+| Başka bir şirketin API'sini çağırmak | [Dış servisler](/develop/app-services) |
+| Çalıştığından emin olmak | [Testler](/develop/app-testing) ve [hata bulmak](/develop/app-debugging) |
+| Kısa bir örneği kopyalamak | [Tarifler](/develop/app-recipes) |
+
+## Küçük uygulama neler yapabilir?
+
+- panelde sayfa gösterir
+- mağazada `/apps/<ad>` adresinde sayfa, [ana sayfa, koleksiyon, ürün, sepet ve sipariş sayfalarında da bölüm](/develop/storefront-apps) gösterir
+- ziyaretçi düğmesine basınca sepete ürün ekler
+- `order.placed` gibi olaylardan sonra ya da belirli saatlerde çalışır
+- ödeme sayfasında ek soru sorar ve siparişi reddedebilir
+- siparişin alıcısına yazar, günlük sınıra kadar mağaza kredisi verir
+- dış servisleri, kodunun hiç görmediği bir anahtarla çağırır
+
+Ödeme alamaz, sepetteki fiyatı değiştiremez ve müşteri hesabına sayfa ekleyemez.
+
+## Neyin yayına gireceğine kim karar verir?
+
+Bir insan. Her yükleme bir taslaktır. Taslağın sayfası kodu, yetkileri ve olayları gösterir. Uygulama yönetme yetkisi olan biri **Uygula** düğmesine basana kadar mağazada hiçbir şey çalışmaz.
+
+## Uygulama mağazası var mı?
+
+Evet, [apps.openmers.com](https://apps.openmers.com/tr) adresinde ve panelde **Ayarlar → Uygulamalar → Uygulama mağazası** altında. İçindeki her sürümü bir insan okuyup onayladı.
+
+![Uygulama mağazasından bir uygulama seçilir ve taslak olarak açılır](../../../media/tr/app-store.webp)
+
+![Paneldeki uygulama mağazası](../../../media/tr/app-store-1.webp)
+
+**Ekle**'ye basın, uygulamanın neler yapabileceğini taslakta okuyun, sonra **Uygula**'ya basın.
+
+![Mağazadan gelen uygulamanın taslağı](../../../media/tr/app-store-2.webp)
+
+Kendi mağazanız için yazdığınız uygulama oraya girmek zorunda değil. Klasörünü yükleyebilir veya asistana yazdırabilirsiniz. Uygulamanızı başka mağazalara vermek için [yayınlayın](/develop/publish-apps).

@@ -4,10 +4,10 @@
   "icon": { "glyph": "checklist", "color": "orange" },
   "records": ["task"],
   "functions": {
-    "list": { "file": "list.js" },
-    "add": { "file": "add.js" },
-    "finish": { "file": "finish.js" },
-    "remove": { "file": "remove.js" }
+    "list": { "file": "functions/list.ts" },
+    "add": { "file": "functions/add.ts" },
+    "finish": { "file": "functions/finish.ts" },
+    "remove": { "file": "functions/remove.ts" }
   },
-  "page": { "file": "page.tsx" }
+  "page": { "file": "admin/page.tsx", "load": "list" }
 }

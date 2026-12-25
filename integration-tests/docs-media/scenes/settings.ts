@@ -1,3 +1,5 @@
+import { cpSync, mkdtempSync } from "node:fs"
+import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { slug } from "../demo"
 import type { Scene } from "../scene"
@@ -143,7 +145,7 @@ export const settings: Scene[] = [
     film: async ({ page, cam, menu, button }) => {
       await menu("/settings/apps")
       await cam.still(button("upload_app"))
-      const folder = join(import.meta.dirname, "../packing-list")
+      const folder = join(import.meta.dirname, "../../../templates/packing-list")
       page.once("filechooser", (chooser) => chooser.setFiles(folder))
       await cam.click(button("upload_app"), 2500)
       await cam.still(button("apply"))
@@ -153,7 +155,9 @@ export const settings: Scene[] = [
     id: "app-in-shop",
     film: async ({ page, cam, menu, button, say, t }) => {
       await menu("/settings/apps")
-      const folder = join(import.meta.dirname, "../delivery-note")
+      // the name of the folder is the key of the app
+      const folder = join(mkdtempSync(join(tmpdir(), "openmers-docs-")), "delivery-note")
+      cpSync(join(import.meta.dirname, "../../../templates/app"), folder, { recursive: true })
       page.once("filechooser", (chooser) => chooser.setFiles(folder))
       await cam.click(button("upload_app"), 2500)
       await cam.click(button("apply"), 800)

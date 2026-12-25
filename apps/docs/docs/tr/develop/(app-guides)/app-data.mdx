@@ -1,0 +1,106 @@
+---
+title: "Bir uygulama verisini nasıl saklar?"
+description: "Kayıtlar: kaydetme, bulma, sayfa sayfa okuma ve iki kişi aynı anda yaparken bile güvenle değiştirme."
+sidebar:
+  label: "Veri"
+---
+
+Uygulama verisini kayıtlarda saklar. Bir kaydın `type` değeri, sizin seçtiğiniz bir `key` değeri ve `data` alanı vardır. `data`, 64 KB'a kadar her türlü JSON olabilir. Tablo ve veritabanı geçişi yoktur.
+
+Türleri `app.json` içinde listeleyin. Uygulamayı yayına alan kişi onları görür.
+
+```json title="app.json"
+"records": ["card", "settings"]
+```
+
+## Hangi çağrılar var?
+
+| Çağrı | Ne yapar? |
+| --- | --- |
+| `records.get` `{ type, key }` | Kaydı ya da `null` verir |
+| `records.list` `{ type, prefix?, after?, limit? }` | Anahtar sırasıyla en çok 100 kayıt verir |
+| `records.put` `{ type, key, data, expiresAt? }` | Orada ne varsa üstüne yazar |
+| `records.claim` `{ type, key, data, expiresAt? }` | Yalnız anahtar boşsa yazar, doluysa hata fırlatır |
+| `records.update` `{ type, key, data, ifVersion, expiresAt? }` | Yalnız siz okuduktan sonra kimse değiştirmediyse yazar |
+| `records.remove` `{ type, key }` | Siler |
+
+Bir kayıt `{ key, data, version, expiresAt }` biçimindedir. `data` içinde ne olduğunu bir kez söyleyin, düzenleyiciniz gerisini bilir:
+
+```ts title="lib/card.ts"
+export type Card = { points: number }
+```
+
+```ts
+const card = await store<Card>("records.get", { type: "card", key: customer.id })
+const points = card?.data.points ?? 0
+```
+
+## Anahtar nasıl seçilir?
+
+Kayıt neyle ilgiliyse anahtar o olsun. Böylece aramadan bulursunuz.
+
+- Her sipariş için bir kayıt: `key: order.id`. İki kez gelen bir olay o zaman aynı kaydı yazar.
+- Bütün uygulama için bir kayıt: `key: "settings"`.
+- Bir ürün için zaman sırasıyla birkaç kayıt: `key: \`${product}/2026-12-24 09:00\``. `prefix` tek bir ürünün kayıtlarını bulur.
+
+`data` içindeki bir alana göre arama yoktur. Bir şeyi ikinci bir yoldan bulmanız gerekiyorsa o anahtarla küçük bir kayıt daha yazın.
+
+## 100'den fazla kayıt nasıl okunur?
+
+Son anahtardan sonrasını isteyin:
+
+```ts
+const all: AppRecord<Card>[] = []
+for (let after: string | undefined; ; after = all.at(-1)?.key) {
+  const page = await store<Card>("records.list", { type: "card", after })
+  all.push(...page)
+  if (page.length < 100) break
+}
+```
+
+## Bakiye nasıl güvenle değiştirilir?
+
+İki çalıştırma aynı anda `10` okuyabilir ve iki eklemeden biri kaybolur. `ifVersion` bunu önler. İkinci çalıştırma hata alır, yeniden okur ve yeni değere ekler:
+
+```ts title="lib/addPoints.ts"
+import type { AppStore } from "@openmers/app"
+import type { Card } from "./card"
+
+export async function addPoints(store: AppStore, customer: string, points: number) {
+  for (let turn = 0; ; turn += 1) {
+    const card = await store<Card>("records.get", { type: "card", key: customer })
+    try {
+      if (!card) {
+        await store("records.claim", { type: "card", key: customer, data: { points } })
+      } else {
+        const data = { points: card.data.points + points }
+        await store("records.update", { type: "card", key: customer, data, ifVersion: card.version })
+      }
+      return
+    } catch (error) {
+      if (turn === 4) throw error
+    }
+  }
+}
+```
+
+## Bir şey yalnız bir kişiye nasıl verilir?
+
+Koltuk, saat veya kupon numarası için `claim` kullanın. Aynı anda kaç kişi isterse istesin anahtarı biri alır:
+
+```ts
+try {
+  await store("records.claim", { type: "slot", key: "2026-12-24 09:00", data: { code }, expiresAt: Date.now() + 15 * 60_000 })
+} catch {
+  return { taken: true }
+}
+```
+
+`expiresAt` verirseniz anahtar kendiliğinden yeniden boşalır. Buradaki örnekte 15 dakika sonra.
+
+## Veri sonradan ne olur?
+
+- Uygulamanın yeni sürümü eski kayıtları bulur. Biçimleri değişirse kod ikisini de okusun: `data.name ?? ""`.
+- Taslakta denedikleriniz ayrı tutulur ve taslakla birlikte silinir.
+- Uygulamayı duraklatmak her şeyi korur.
+- Kayıtlar mağazanın [yedeğine](/hosting/backup) girer.

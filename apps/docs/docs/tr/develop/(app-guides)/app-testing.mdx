@@ -1,0 +1,110 @@
+---
+title: "Bir uygulama nasıl test edilir?"
+description: "Uygulamanızı bellekteki gerçek bir mağazada çalıştırın: ekip olarak, ziyaretçi olarak, gerçek ödeme adımından geçerek ve uydurma servislerle."
+sidebar:
+  label: "Testler"
+---
+
+`openShop()`, uygulamanızın yayında olduğu bütün bir mağazayı bellekte açar. İşlevler gerçek mağazadaki kapalı ortamda çalışır, siparişler gerçek ödeme adımından geçer. Veritabanı, sunucu veya Docker gerekmez.
+
+```ts title="tests/packing.test.ts"
+import { openShop } from "@openmers/app/testing"
+import { expect, it } from "vitest"
+
+it("puts a new order on the list", async () => {
+  const shop = await openShop()
+  const order = await shop.visitor().order({ quantity: 2 })
+  expect(await shop.admin("list")).toMatchObject([{ key: order.id }])
+})
+```
+
+```bash
+pnpm app test my-apps/packing-list
+pnpm app test my-apps/packing-list --watch
+```
+
+Testler `tests/` klasöründe `.test.ts` ile biten dosyalardır ve [Vitest](https://vitest.dev) kullanır. Uygulamayla birlikte hiç yüklenmezler.
+
+## Mağazada ne var?
+
+10,00 USD'lik, stokta 5 tane olan ve kargolanmayan bir kalem var. Kapıda ödeme açıktır. Saat bugünün saatidir. Her `openShop()` yeni bir mağazadır, bu yüzden testler birbirini bozamaz. Test bitince mağaza kapanır.
+
+`openShop()` önce uygulamayı gerçek bir mağaza gibi denetler. Eksik bir yetki veya yanlış bir içe aktarma, testi aynı sözlerle başarısız yapar.
+
+## İçinde neler yapabilirsiniz?
+
+| Çağrı | Ne yapar? |
+| --- | --- |
+| `shop.admin(ad, girdi)` | Bir işlevi paneldeki sayfa gibi çalıştırır |
+| `shop.visitor()` | Kendi sepeti olan yeni biri |
+| `await shop.customer(eposta)` | Aynısı, giriş yapmış olarak |
+| `visitor.run(ad, girdi)` | Bir işlevi bu ziyaretçi olarak çalıştırır. İşlev `storefront.functions` içinde değilse hata fırlatır |
+| `visitor.order({ quantity, fields })` | Kalemi satın alır. `fields` ödeme alanlarınızdır |
+| `shop.unattended(ad, girdi)` | Bir işlevi zamanlı iş gibi, kimse yokken çalıştırır |
+| `shop.event(ad, veri)` | Bir şey oldu, örneğin `event("order.cancelled", { order: order.id })` |
+| `shop.call(çağrı, girdi)` | Yönetim API'sinin herhangi bir çağrısı, bütün yetkilerle |
+| `shop.service(adres, yanıt)` | Bir [dış servisin](/develop/app-services) yerine yanıt verir |
+| `shop.mails()` | Uygulamanın gönderdiği e-postalar, `to`, `subject` ve `text` ile |
+| `shop.product` | Kalemin `id`, `variant`, `sku` ve `title` değerleri |
+
+Hata fırlatan bir işlev, çağrının da aynı mesajla hata fırlatmasına yol açar.
+
+## Ödeme adımındaki bir kural nasıl test edilir?
+
+Sipariş verin ve ne olduğuna bakın:
+
+```ts
+it("refuses an unknown licence", async () => {
+  const shop = await openShop()
+  await shop.admin("add", "TR-42")
+  const visitor = shop.visitor()
+  await expect(visitor.order({ fields: { licence: "TR-1" } })).rejects.toThrow("not found")
+  await visitor.order({ fields: { licence: "TR-42" } })
+})
+```
+
+## Aynı anda iki kişi nasıl test edilir?
+
+İkisini birden başlatın ve kaç kişinin kazandığını sayın:
+
+```ts
+const [jane, eve] = [shop.visitor(), shop.visitor()]
+const tries = await Promise.all([jane, eve].map((who) => who.run<{ taken?: true }>("hold", { start })))
+expect(tries.filter(({ taken }) => taken)).toHaveLength(1)
+```
+
+## Tekrarlanan bir olayın zararsız olduğu nasıl test edilir?
+
+`visitor.order()` uygulamanın `order.placed` olayına yanıt vermesini zaten sağlar. Olayı bir kez daha gönderin:
+
+```ts
+const order = await shop.visitor().order()
+await shop.event("order.placed", { order: order.id })
+expect(await shop.admin("list")).toHaveLength(1)
+```
+
+## Sayfalar ne olacak?
+
+Mantığı, testlerin ulaşabildiği işlevlerde ve `lib/` içinde tutun. Sayfalara `pnpm app dev` ile bakın. Taslağın sayfasında her görünümü deneyebilirsiniz. **Mağazanın bir kopyasında çalıştır** düğmesi, bütün bir senaryoyu kendi verinizle oynatır.
+
+## Testler GitHub'da nasıl çalışır?
+
+Testler, uygulamanın yanında Openmers kaynak kodunu ister:
+
+```yaml title=".github/workflows/test.yml"
+name: test
+on: push
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - run: git clone --depth 1 https://github.com/openmers/openmers.git .
+      - uses: actions/checkout@v4
+        with: { path: my-apps/packing-list }
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pnpm install
+      - run: pnpm app check my-apps/packing-list
+      - run: pnpm app test my-apps/packing-list
+```

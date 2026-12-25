@@ -4,23 +4,24 @@
   "icon": { "glyph": "message", "color": "green" },
   "records": ["link", "settings"],
   "functions": {
-    "look": { "file": "look.js" },
-    "share": { "file": "share.js" },
-    "opened": { "file": "opened.js" },
-    "taken": { "file": "taken.js" },
-    "links": { "file": "links.js" },
-    "save": { "file": "save.js" }
+    "look": { "file": "functions/look.ts" },
+    "share": { "file": "functions/share.ts" },
+    "opened": { "file": "functions/opened.ts" },
+    "taken": { "file": "functions/taken.ts" },
+    "links": { "file": "functions/links.ts" },
+    "save": { "file": "functions/save.ts" }
   },
-  "page": { "file": "page.tsx" },
+  "page": { "file": "admin/page.tsx" },
   "storefront": {
     "pages": [
       {
         "path": "",
         "title": { "en": "Shared cart", "tr": "Paylaşılan sepet" },
-        "file": "shared.tsx"
+        "file": "storefront/shared.tsx",
+        "load": "opened"
       }
     ],
-    "cart": { "file": "cart.tsx", "load": "look" },
+    "cart": { "file": "storefront/cart.tsx", "load": "look" },
     "functions": ["look", "share", "opened", "taken"]
   }
 }

@@ -1,0 +1,66 @@
+---
+title: "Bir uygulama ödeme adımında nasıl soru sorar veya siparişi reddeder?"
+description: "Sipariş formuna alan ekleyin, bir siparişi nedeniyle reddedin ve alıcı öderken bir şeyi ayırın."
+sidebar:
+  label: "Ödeme adımı"
+---
+
+Bir uygulama sipariş formuna on alana kadar ekleyebilir ve her siparişi verilmeden hemen önce denetleyebilir. Bu örnek bir lisans numarası sorar ve tanımadığını reddeder.
+
+```json title="app.json"
+"checkout": {
+  "fields": [
+    { "key": "licence", "label": { "en": "Licence number", "tr": "Lisans numarası" }, "required": true }
+  ],
+  "rule": "check"
+}
+```
+
+## Hangi alan türleri var?
+
+| `type` | Alıcı ne görür? | Değer |
+| --- | --- | --- |
+| `text` (varsayılan) | En çok 200 karakterlik metin alanı | Metin |
+| `checkbox` | İşaretlenecek bir kutu | `yes` ya da boş |
+| `choice` | `options: [{ value, label }]` listesi | Seçilen `value` |
+| `hidden` | Hiçbir şey. Mağazadaki bölümünüz `shop.answer(anahtar, değer)` ile doldurur | Gönderdiğiniz değer |
+
+`required`, alan dolana kadar siparişi durdurur. Gizli alan zorunlu olamaz, onu kural istesin.
+
+Yanıtlar siparişle birlikte saklanır. Ekip onları siparişin sayfasında görür, işlevler de okuyabilir:
+
+```ts
+const { order } = await store("orders.get", { id: data.order })
+const licence = order.buyer?.checkoutFields.find(({ key }) => key === "licence")?.value
+```
+
+Bunun için `orders:read` ve `customers:read_pii` yetkileri gerekir.
+
+## Sipariş nasıl reddedilir?
+
+`rule` altındaki işlev, verilmek üzere olan siparişi alır. `null` siparişi geçirir. Mesaj siparişi durdurur, `field` mesajı o alanın yanında gösterir:
+
+```ts title="functions/check.ts"
+import type { AppFunction, CheckoutInput, CheckoutVerdict } from "@openmers/app"
+
+const check: AppFunction<CheckoutInput<"licence">, CheckoutVerdict> = async (order, { store }) => {
+  const { fields, lang } = order
+  if (await store("records.get", { type: "licence", key: fields.licence ?? "-" })) return null
+  const message = lang === "tr" ? "Bu lisans bulunamadı." : "This licence was not found."
+  return { message, field: "licence" }
+}
+
+export default check
+```
+
+Kural `cart`, `lang`, `currency`, `total`, `paymentMethod`, `email`, iki adres, `holdUntil`, `variant`, `sku`, `name` ve `quantity` içeren `lines` ile uygulamanın kendi `fields` değerlerini görür. Hiçbir sayfa veya doğrudan çağrı kuralın çevresinden dolaşamaz.
+
+## Kural yazarken nelere dikkat edilir?
+
+- Bir saniyesi vardır ve mağazayı yalnız okuyabilir. Kendi kayıtlarını yazabilir.
+- Aynı sipariş için iki kez sorulabilir, bu yüzden hiçbir şey saymamalıdır.
+- Hata verir veya geç kalırsa hiçbir sipariş geçmez. Uygulamayı yayına alan kişi, bu durumda siparişlerin geçmesini seçebilir.
+
+## Alıcı öderken bir şey nasıl ayrılır?
+
+Ziyaretçi seçtiği anda birkaç dakika sonrasına ayarlı bir `expiresAt` ile `claim` çağırın. Kuralda bitiş zamanını `holdUntil` değerine taşıyın. Sipariş o zamana kadar ödenebilir. `order.placed` olayından sonra bitiş zamanını kaldırın. [Randevu](https://github.com/openmers/openmers/tree/main/apps/admin/src/storeAppExamples/appointments) örneği bunların hepsini yapar.

@@ -23,6 +23,9 @@ graphify-out
 # Local storage driver output
 apps/api/data/
 
+# Small apps made with `pnpm app new`; each can have a repository of its own
+/my-apps/
+
 # Database and uploads of `pnpm start`
 /data/
 /data.restoring/

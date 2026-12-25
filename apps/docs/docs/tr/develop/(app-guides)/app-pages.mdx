@@ -1,0 +1,116 @@
+---
+title: "Bir sayfa nasıl yapılır?"
+description: "Paneldeki ve mağazadaki uygulama sayfaları için bileşenler, ilk veri, formlar, diller, görseller ve kitaplıklar."
+sidebar:
+  label: "Sayfalar"
+---
+
+Sayfa, `.tsx` dosyasındaki bir React bileşenidir. Onu mağaza derler, yani derleme adımı yoktur. Ağ, çerez ve depolama olmayan kapalı bir çerçevede çalışır. İşlevlerinize `shop.run` ile ulaşır.
+
+```json title="app.json"
+"page": { "file": "admin/page.tsx", "load": "list" }
+```
+
+## Sayfa ilk veriyi nasıl alır?
+
+`load` altına bir işlev yazın. İşlev, kod daha yoldayken çalışır ve bileşen yanıtı `loaded` olarak alır:
+
+```tsx title="admin/page.tsx"
+import type { AppRecord } from "@openmers/app"
+import { Container, Empty, Heading, Text } from "@openmers/ui"
+import { ClipboardList } from "@openmers/ui/icons"
+import type { Note } from "../lib/note"
+
+export default function Page({ loaded }: { loaded: AppRecord<Note>[] }) {
+  return (
+    <Container className="flex flex-col gap-3">
+      <Heading level="h1">Notes</Heading>
+      {loaded.length === 0 ? <Empty icon={ClipboardList} title="No notes yet" /> : null}
+      {loaded.map(({ key, data }) => <Text key={key}>{data.text}</Text>)}
+    </Container>
+  )
+}
+```
+
+İşlev başarısız olursa sayfanın yerinde onun mesajı görünür. `load` [mağazadaki bölümler](/develop/storefront-apps) için de çalışır ve girdi olarak bileşenin özelliklerini alır.
+
+## Bir düğme bir şeyi nasıl değiştirir?
+
+Bir işlev çalıştırın, sonra yeni veriyi isteyin. Sorunu kişinin baktığı yerde gösterin:
+
+```tsx
+const [notes, setNotes] = useState(loaded)
+const [problem, setProblem] = useState<string>()
+
+async function add(text: string) {
+  setProblem(undefined)
+  try {
+    await shop.run("add", text)
+    setNotes(await shop.run<AppRecord<Note>[]>("list"))
+    toast.success("Added")
+  } catch (error) {
+    setProblem((error as Error).message)
+  }
+}
+```
+
+## Hangi bileşenler var?
+
+`@openmers/ui` içinde panelin yapıldığı her şey vardır:
+
+| Ne için? | Bileşenler |
+| --- | --- |
+| Düzen | `Container`, `Heading`, `Text`, `Divider`, `Tabs` |
+| Form | `Input`, `NumberInput`, `CurrencyInput`, `Textarea`, `Select`, `Checkbox`, `Switch`, `RadioGroup`, `DatePicker`, `Label`, `Hint` |
+| Eylem | `Button`, `IconButton`, `DropdownMenu`, `Copy` |
+| Veri | `Table`, `Badge`, `StatusBadge`, `Money`, `MetricsBar`, `Avatar` |
+| Mesaj | `Alert`, `Empty`, `Skeleton`, `toast`, `prompt`, `Tooltip` |
+| Pencere | `FocusModal`, `Drawer`, `Popover` |
+
+Simgeler `@openmers/ui/icons` içinden gelir. Yerleşimi `<div>` ve `flex`, `grid`, `gap-4`, `p-4` gibi Tailwind sınıflarıyla yapın. İçinde düz `<button>`, `<input>`, `<select>`, `<textarea>`, `<table>`, `<h1>` veya `<style>` olan bir taslak yayına alınamaz.
+
+Çerçeve yalnız kodunuzda adı geçen bileşenleri yükler. Bu yüzden onları tek tek içe aktarın. `import * as ui` hepsini yükler.
+
+## Birkaç dil nasıl desteklenir?
+
+Her bileşen `lang` alır. Sözcükleri tek dosyada tutun:
+
+```ts title="admin/words.ts"
+const en = { title: "Notes", none: "No notes yet" }
+const tr: typeof en = { title: "Notlar", none: "Henüz not yok" }
+
+export const wordsOf = (lang: string) => (lang.startsWith("tr") ? tr : en)
+```
+
+`typeof en` sayesinde düzenleyiciniz eksik sözcüğü bildirir. Sayı ve tarihleri de `lang` ile biçimlendirin: `new Date(at).toLocaleString(lang)`.
+
+## Para nasıl gösterilir?
+
+Tutarlar en küçük birimle tam sayıdır, 12,50 için 1250. Bir para biriminin kaç basamağı olduğunu `Intl.NumberFormat` bilir:
+
+```ts
+export function money(minor: number, currency: string, lang: string): string {
+  const format = new Intl.NumberFormat(lang, { style: "currency", currency })
+  return format.format(minor / 10 ** (format.resolvedOptions().maximumFractionDigits ?? 2))
+}
+```
+
+## Görsel nasıl alınır?
+
+`shop.upload(file)` görseli medya kitaplığına koyar ve `{ id, url }` yanıtını verir. `url` değerini bir kayıtta saklayın. Bunun için `media:write` yetkisi gerekir. Yalnız panelde ve uygulama yayına girdikten sonra çalışır.
+
+## Hangi kitaplıkları kullanabilirsiniz?
+
+Grafik için `recharts`, karekod için `qrcode.react`, blok düzenleyici için Editor.js var. Her biri yalnız onu içe aktaran sayfada yüklenir. Başka paket kurulamaz.
+
+## `shop` neler yapabilir?
+
+| Çağrı | Nerede? | Ne yapar? |
+| --- | --- | --- |
+| `run(ad, girdi)` | Her yerde | Uygulamanın bir işlevini çalıştırır |
+| `open(yol)` | Mağaza | Mağazanın bir sayfasına götürür |
+| `items(varyantlar)` | Mağaza | En çok 50 varyantı, bu ziyaretçinin gördüğü ad, fiyat ve görselle verir |
+| `addToCart(satırlar)` | Mağaza, `cart` bölümü varsa | Bir düğmeye basılınca ziyaretçinin sepetine ekler |
+| `share({ path, text, by })` | Mağaza | Bir düğmeye basılınca sayfayı paylaşır |
+| `answer(anahtar, değer)` | Mağaza | [Gizli ödeme alanını](/develop/app-checkout) doldurur |
+| `upload(dosya)` | Panel | Medya kitaplığına görsel koyar |

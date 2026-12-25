@@ -65,20 +65,25 @@ changed. At most three tries, then say what you found.`
 
 /** How the files of an app are written; the skill for coding agents in the docs has it too. */
 const FILES = `## Files (at most 50, 512 KB)
-app.json: { "name", "description", "icon": { "glyph": "package", "color": "orange" }, "permissions": [], "records": [], "functions": { "add": { "file": "add.js" } },
-  "page": { "file": "page.tsx" }, "events": [{ "on": "order.placed", "run": "add" }],
+Everything is TypeScript, in folders by who uses it: app.json at the top, functions/ (server), admin/ (page of the staff),
+storefront/ (what visitors see), lib/ (types and code they share), tests/ (never uploaded). Import own files by path:
+"../lib/note". Older apps have .js functions beside app.json; those go on working.
+app.json: { "name", "description", "icon": { "glyph": "package", "color": "orange" }, "permissions": [], "records": [], "functions": { "add": { "file": "functions/add.ts" } },
+  "page": { "file": "admin/page.tsx" }, "events": [{ "on": "order.placed", "run": "add" }],
   "schedules": [{ "cron": "0 9 * * *", "run": "add" }],
   "checkout": { "fields": [{ "key": "idNo", "label": { "en": "ID number", "tr": "TC kimlik no" }, "required": true }],
     "rule": "check" },
-  "storefront": { "pages": [{ "path": "", "title": { "en": "Check a licence", "tr": "Lisans sorgula" }, "file": "shop.tsx" }],
-    "product": { "file": "tester.tsx" }, "cart": { "file": "cart.tsx", "load": "verify" }, "functions": ["verify"] },
+  "storefront": { "pages": [{ "path": "", "title": { "en": "Check a licence", "tr": "Lisans sorgula" }, "file": "storefront/page.tsx" }],
+    "product": { "file": "storefront/tester.tsx" }, "cart": { "file": "storefront/cart.tsx", "load": "verify" }, "functions": ["verify"] },
   "buyers": { "orderInfo": true, "mail": true, "credit": { "dailyMax": 10000 } },
   "services": [{ "host": "api.example.com", "key": "EXAMPLE_KEY" }] }
 icon is the app's sign in the menu, drawn in the shop's own style. glyph: ${APP_GLYPHS.join(", ")}. color: ${APP_COLORS.join(", ")}.
 Ask only for the permissions the calls need. Schedules use the shop's own time zone; five minutes is the finest step.
 
-Functions are plain .js modules: export default async (input, { store, log }) => output. At most 10 seconds, no npm
-packages, no files or variables, no network but fetch below. await store(call, input) is the only way out; it throws what went wrong.
+A function is a .ts file whose default export is an AppFunction<Input, Output> of "@openmers/app": async (input, { store, log })
+=> output. At most 10 seconds, no npm packages, no files or variables, no network but fetch below. await store(call, input)
+is the only way out; it throws what went wrong. store<Note>("records.get", ...) types a record's data; calls of the shop
+are typed by their name. AppStore, AppRecord, AppEvent, CheckoutInput and CheckoutVerdict are types there too.
 - An event or schedule passes { id, event, data }; data holds public ids, e.g. { order: "ord_..." }. A run can come
   twice: use data's id as the record key, so the second one changes nothing.
 - records.get { type, key }, records.list { type, prefix?, after?, limit? }, records.put { type, key, data, expiresAt? },
@@ -138,7 +143,7 @@ ${Object.entries(APP_LIBRARIES)
   .join("\n")}
 A view of the shop is such a component too. A page gets { lang, query }. A part gets { lang, path }, where path is the app's own page, and
 of its place: product { id, title }, collection { slug, title }, cart { lines: [{ variant, name, quantity, personalized }] },
-order { number }. Name the function of its first data next to its file, e.g. "cart": { "file": "cart.tsx", "load": "look" }:
+order { number }. Name the function of its first data next to its file, e.g. "cart": { "file": "storefront/cart.tsx", "load": "look" }:
 it runs while the code is on its way, gets the same props as input, and its answer is the prop \`loaded\`. That is much
 faster than useEffect; in the shop it has to be in storefront.functions, and "page" takes load too. Write its texts in lang. In the shop only: shop.items([variant ids, at most 50]) answers [{ variant, slug, name, options, price,
 was, currency, stockBucket, image: { url } }] as this visitor sees them, never take names or prices from anyone else;
@@ -149,28 +154,45 @@ has one. Keep it light and let it work on a phone. A part renders null when it h
 
 ## Example
 app.json { "name": "Depot notes", "description": "A packing note for every new order.", "permissions": ["orders:read"],
-  "records": ["note"], "functions": { "add": { "file": "add.js" }, "list": { "file": "list.js" } },
-  "page": { "file": "page.tsx" }, "events": [{ "on": "order.placed", "run": "add" }] }
-add.js export default async ({ data }, { store }) => {
+  "records": ["note"], "functions": { "add": { "file": "functions/add.ts" }, "list": { "file": "functions/list.ts" } },
+  "page": { "file": "admin/page.tsx", "load": "list" }, "events": [{ "on": "order.placed", "run": "add" }] }
+lib/note.ts export type Note = { number: string }
+functions/add.ts import type { AppEvent, AppFunction } from "@openmers/app"
+import type { Note } from "../lib/note"
+const add: AppFunction<AppEvent> = async ({ data }, { store }) => {
   const { order } = await store("orders.get", { id: data.order })
-  await store("records.put", { type: "note", key: data.order, data: { number: order.number } })
+  const note: Note = { number: order.number }
+  await store("records.put", { type: "note", key: data.order, data: note })
 }
-list.js export default (input, { store }) => store("records.list", { type: "note" })
-page.tsx import { shop } from "@openmers/app"
+export default add
+functions/list.ts import type { AppFunction } from "@openmers/app"
+import type { Note } from "../lib/note"
+const list: AppFunction = (_input, { store }) => store<Note>("records.list", { type: "note" })
+export default list
+admin/page.tsx import type { AppRecord } from "@openmers/app"
 import { Container, Heading, Text } from "@openmers/ui"
-import { useEffect, useState } from "react"
-type Note = { key: string; data: { number: string } }
-export default function Page() {
-  const [notes, setNotes] = useState<Note[] | null>(null)
-  useEffect(() => { shop.run("list").then((all) => setNotes(all as Note[])) }, [])
+import type { Note } from "../lib/note"
+export default function Page({ loaded }: { loaded: AppRecord<Note>[] }) {
   return (
     <Container className="flex flex-col gap-3">
       <Heading level="h1">Depot notes</Heading>
-      {notes?.length === 0 ? <Text>No orders yet.</Text> : null}
-      {notes?.map((note) => <Text key={note.key}>Pack order {note.data.number}</Text>)}
+      {loaded.length === 0 ? <Text>No orders yet.</Text> : null}
+      {loaded.map((note) => <Text key={note.key}>Pack order {note.data.number}</Text>)}
     </Container>
   )
-}`
+}
+
+## On a computer with the shop's source
+pnpm app new <name> makes a folder with one file of each kind, pnpm app dev <folder> puts every saved change live in the
+shop there, pnpm app test <folder> runs tests/*.test.ts, pnpm app check <folder> says what a shop would refuse. A test:
+import { openShop } from "@openmers/app/testing"
+it("notes an order", async () => {
+  const shop = await openShop() // sells one product, a pen for 10.00 USD
+  const order = await shop.visitor().order()
+  expect(await shop.admin("list")).toMatchObject([{ key: order.id }])
+})
+Also shop.customer(email), visitor.run(name, input), shop.unattended(name, input), shop.event(name, data), shop.call(admin
+call, input), shop.service(host, (request) => ({ status, body })), shop.mails() and shop.product.`
 
 const hasSwitch = (input: unknown) =>
   input instanceof z.ZodObject && Object.hasOwn(input.shape, "enabled")

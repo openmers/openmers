@@ -1,0 +1,28 @@
+{
+  "name": "Licence check",
+  "description": "Asks for a licence number at the checkout, checks it with the register and reminds the buyer when it ends.",
+  "icon": { "glyph": "shield", "color": "blue" },
+  "permissions": ["orders:read", "customers:read_pii"],
+  "records": ["sale"],
+  "functions": {
+    "check": { "file": "functions/check.ts" },
+    "keep": { "file": "functions/keep.ts" },
+    "remind": { "file": "functions/remind.ts" },
+    "list": { "file": "functions/list.ts" }
+  },
+  "page": { "file": "admin/page.tsx", "load": "list" },
+  "events": [{ "on": "order.placed", "run": "keep" }],
+  "schedules": [{ "cron": "0 9 * * 1", "run": "remind" }],
+  "checkout": {
+    "fields": [
+      {
+        "key": "licence",
+        "label": { "en": "Licence number", "tr": "Lisans numarası" },
+        "required": true
+      }
+    ],
+    "rule": "check"
+  },
+  "buyers": { "mail": true },
+  "services": [{ "host": "register.example.com", "key": "REGISTER_KEY" }]
+}

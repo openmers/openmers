@@ -1,0 +1,17 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "resolveJsonModule": true,
+    "types": ["vite/client"],
+    "paths": {
+      "@openmers/app": ["../apps/admin/src/appFrame/app.ts"],
+      "@openmers/app/testing": ["../apps/api/src/appKit/testing.ts"],
+      "@openmers/ui": ["../packages/ui/src/index.ts"],
+      "@openmers/ui/icons": ["../packages/ui/src/icons.ts"],
+      "react": ["../node_modules/@types/react/index.d.ts"],
+      "react/jsx-runtime": ["../node_modules/@types/react/jsx-runtime.d.ts"],
+      "vitest": ["../node_modules/vitest"]
+    }
+  }
+}

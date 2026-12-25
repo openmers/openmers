@@ -1,0 +1,66 @@
+---
+title: "How does an app ask or refuse something at the checkout?"
+description: "Add fields to the order form, refuse an order with a reason, and hold something while the buyer pays."
+sidebar:
+  label: "Checkout"
+---
+
+An app can add up to ten fields to the order form and check every order right before it is placed. This one asks for a licence number and refuses an unknown one.
+
+```json title="app.json"
+"checkout": {
+  "fields": [
+    { "key": "licence", "label": { "en": "Licence number", "tr": "Lisans numarası" }, "required": true }
+  ],
+  "rule": "check"
+}
+```
+
+## Which kinds of fields are there?
+
+| `type` | What the buyer sees | Value |
+| --- | --- | --- |
+| `text` (default) | A text field, up to 200 characters | The text |
+| `checkbox` | A box to tick | `yes`, or nothing |
+| `choice` | A list from `options: [{ value, label }]` | The chosen `value` |
+| `hidden` | Nothing. Your part in the shop fills it with `shop.answer(key, value)` | What you sent |
+
+`required` stops the order until the field has a value. A hidden field cannot be required, so let the rule ask for it.
+
+The answers stay with the order. Staff see them on its page, and functions read them:
+
+```ts
+const { order } = await store("orders.get", { id: data.order })
+const licence = order.buyer?.checkoutFields.find(({ key }) => key === "licence")?.value
+```
+
+This needs `orders:read` and `customers:read_pii`.
+
+## How do you refuse an order?
+
+The function under `rule` gets the order as it is about to be placed. `null` lets it through. A message stops it, and `field` puts the message at that field:
+
+```ts title="functions/check.ts"
+import type { AppFunction, CheckoutInput, CheckoutVerdict } from "@openmers/app"
+
+const check: AppFunction<CheckoutInput<"licence">, CheckoutVerdict> = async (order, { store }) => {
+  const { fields, lang } = order
+  if (await store("records.get", { type: "licence", key: fields.licence ?? "-" })) return null
+  const message = lang === "tr" ? "Bu lisans bulunamadı." : "This licence was not found."
+  return { message, field: "licence" }
+}
+
+export default check
+```
+
+The rule sees `cart`, `lang`, `currency`, `total`, `paymentMethod`, `email`, both addresses, `holdUntil`, `lines` with `variant`, `sku`, `name` and `quantity`, and the app's own `fields`. No page or direct call goes around it.
+
+## What must a rule keep in mind?
+
+- It has one second and can only read the shop. It can write its own records.
+- It can be asked twice for one order, so it must not count anything.
+- When it fails or takes too long, no order goes through. The person who applies the app can choose to let orders pass in that case.
+
+## How do you hold something while the buyer pays?
+
+Claim it when the visitor picks it, with an `expiresAt` a few minutes away. In the rule, move the end to `holdUntil`, as long as the order can still be paid. After `order.placed`, remove the end. The [appointments](https://github.com/openmers/openmers/tree/main/apps/admin/src/storeAppExamples/appointments) example does all of this.

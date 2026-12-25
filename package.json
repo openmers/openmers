@@ -10,6 +10,7 @@
     "bundle-size": "sh scripts/bundle-size.sh",
     "check:bundle": "sh scripts/bundle-size.sh",
     "start": "node scripts/start.mjs",
+    "app": "apps/api/node_modules/.bin/tsx apps/api/src/appKit/cli.ts",
     "messages": "node scripts/messages.mjs",
     "translations": "lunaria build",
     "postinstall": "node scripts/messages.mjs",

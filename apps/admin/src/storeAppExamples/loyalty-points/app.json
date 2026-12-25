@@ -5,18 +5,23 @@
   "permissions": ["orders:read"],
   "records": ["settings", "card"],
   "functions": {
-    "settings": { "file": "settings.js" },
-    "save": { "file": "save.js" },
-    "cards": { "file": "cards.js" },
-    "earn": { "file": "earn.js" },
-    "mine": { "file": "mine.js" },
-    "redeem": { "file": "redeem.js" }
+    "settings": { "file": "functions/settings.ts" },
+    "save": { "file": "functions/save.ts" },
+    "cards": { "file": "functions/cards.ts" },
+    "earn": { "file": "functions/earn.ts" },
+    "mine": { "file": "functions/mine.ts" },
+    "redeem": { "file": "functions/redeem.ts" }
   },
-  "page": { "file": "page.tsx" },
+  "page": { "file": "admin/page.tsx" },
   "events": [{ "on": "order.completed", "run": "earn" }, { "on": "refund.settled", "run": "earn" }],
   "storefront": {
     "pages": [
-      { "path": "", "title": { "en": "My points", "tr": "Puanlarım" }, "file": "mine.tsx" }
+      {
+        "path": "",
+        "title": { "en": "My points", "tr": "Puanlarım" },
+        "file": "storefront/mine.tsx",
+        "load": "mine"
+      }
     ],
     "functions": ["mine", "redeem"]
   },

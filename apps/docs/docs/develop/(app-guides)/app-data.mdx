@@ -1,0 +1,106 @@
+---
+title: "How does an app keep data?"
+description: "Records: save, find, page through and change data, also when two people do it at the same moment."
+sidebar:
+  label: "Data"
+---
+
+An app keeps its data in records. A record has a `type`, a `key` you choose and `data`, any JSON up to 64 KB. There are no tables and no migrations.
+
+List the types in `app.json`. The person who applies the app sees them.
+
+```json title="app.json"
+"records": ["card", "settings"]
+```
+
+## Which calls are there?
+
+| Call | What it does |
+| --- | --- |
+| `records.get` `{ type, key }` | The record, or `null` |
+| `records.list` `{ type, prefix?, after?, limit? }` | Up to 100 in the order of their keys |
+| `records.put` `{ type, key, data, expiresAt? }` | Writes it, whatever was there |
+| `records.claim` `{ type, key, data, expiresAt? }` | Writes it only if the key is free, else throws |
+| `records.update` `{ type, key, data, ifVersion, expiresAt? }` | Writes it only if nobody changed it since you read it |
+| `records.remove` `{ type, key }` | Deletes it |
+
+A record is `{ key, data, version, expiresAt }`. Say what `data` holds and your editor knows it from then on:
+
+```ts title="lib/card.ts"
+export type Card = { points: number }
+```
+
+```ts
+const card = await store<Card>("records.get", { type: "card", key: customer.id })
+const points = card?.data.points ?? 0
+```
+
+## How do you choose the key?
+
+Make it the thing the record is about, so that you find it without searching.
+
+- One for each order: `key: order.id`. An event that comes twice then writes the same record.
+- One for the whole app: `key: "settings"`.
+- Several for one product, in the order of time: `key: \`${product}/2026-12-24 09:00\``. `prefix` then finds those of one product.
+
+There is no search by a field in `data`. When you need a second way to find something, write a second small record with that key.
+
+## How do you read more than 100?
+
+Go on after the last key:
+
+```ts
+const all: AppRecord<Card>[] = []
+for (let after: string | undefined; ; after = all.at(-1)?.key) {
+  const page = await store<Card>("records.list", { type: "card", after })
+  all.push(...page)
+  if (page.length < 100) break
+}
+```
+
+## How do you change a balance safely?
+
+Two runs can read `10` at the same moment, and one of the two additions would be lost. `ifVersion` prevents that. The second one throws, reads again and adds to the new value:
+
+```ts title="lib/addPoints.ts"
+import type { AppStore } from "@openmers/app"
+import type { Card } from "./card"
+
+export async function addPoints(store: AppStore, customer: string, points: number) {
+  for (let turn = 0; ; turn += 1) {
+    const card = await store<Card>("records.get", { type: "card", key: customer })
+    try {
+      if (!card) {
+        await store("records.claim", { type: "card", key: customer, data: { points } })
+      } else {
+        const data = { points: card.data.points + points }
+        await store("records.update", { type: "card", key: customer, data, ifVersion: card.version })
+      }
+      return
+    } catch (error) {
+      if (turn === 4) throw error
+    }
+  }
+}
+```
+
+## How do you give something to one person only?
+
+For a seat, a time or a coupon number, use `claim`. Of any number of callers at the same moment, one gets the key:
+
+```ts
+try {
+  await store("records.claim", { type: "slot", key: "2026-12-24 09:00", data: { code }, expiresAt: Date.now() + 15 * 60_000 })
+} catch {
+  return { taken: true }
+}
+```
+
+With `expiresAt` the key is free again by itself, here after 15 minutes.
+
+## What happens to the data later?
+
+- A new version of the app finds the old records. When their shape changes, let the code read both: `data.name ?? ""`.
+- What you try in a draft is kept apart and thrown away with the draft.
+- Pausing the app keeps everything.
+- Records are part of the shop's [backup](/hosting/backup).

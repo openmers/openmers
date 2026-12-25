@@ -3,6 +3,7 @@
 import { spawn, spawnSync } from "node:child_process"
 import { randomBytes } from "node:crypto"
 import { existsSync, mkdirSync, writeFileSync } from "node:fs"
+import { createRequire } from "node:module"
 import { join } from "node:path"
 import { loadEnvFile } from "node:process"
 
@@ -55,6 +56,15 @@ const defaults = {
   OPENMERS_STOREFRONT_DIR: join(root, "apps/storefront/dist"),
   OPENMERS_API_ORIGIN: `http://127.0.0.1:${port}`,
   OPENMERS_PUBLIC_URL: `http://localhost:${port}`,
+}
+if (process.argv.includes("--apps")) {
+  // The runtime of small apps comes with the tools of the tests. No sandbox is around it here, so this is for apps
+  // you write yourself; https://docs.openmers.com/agent/small-apps has the setup for a shop on the internet.
+  const below = (file, name) => createRequire(file).resolve(name)
+  const tools = below(below(join(root, "apps/api/x.js"), "@openmers/test-utils"), "miniflare")
+  defaults.OPENMERS_WORKERD = createRequire(tools)("workerd").default
+  defaults.OPENMERS_WORKERD_SANDBOX = "none"
+  console.log("Small apps are on, for developing on this computer only.")
 }
 // An empty value in `.env` means "not set", as in `.env.example`.
 const set = Object.fromEntries(Object.entries(process.env).filter(([, value]) => value !== ""))

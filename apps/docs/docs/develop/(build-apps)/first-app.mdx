@@ -1,0 +1,261 @@
+---
+title: "How do you write your first app?"
+description: "Build a packing list step by step: functions in TypeScript, a page, a test, and the button that puts it live."
+sidebar:
+  label: "Your first app"
+---
+
+In this lesson you build a packing list. Every new order appears on a page in the admin, and whoever packs it presses a button.
+
+## What do you need?
+
+A shop on your computer and an empty app. [Start a new app](/develop/app-starter) explains both:
+
+```bash
+pnpm app new packing-list
+pnpm app dev my-apps/packing-list
+```
+
+Keep the second command running. Then delete what is in `functions/`, `admin/`, `storefront/`, `lib/` and `tests/`: you write these files yourself now. Until all of them are there, the terminal says what is missing.
+
+## What does the app ask for?
+
+`app.json` says what the app is called, what it may do and when it runs.
+
+```json title="app.json"
+{
+  "name": "Packing list",
+  "description": "Every new order waits here until someone packs it.",
+  "icon": { "glyph": "package", "color": "orange" },
+  "permissions": ["orders:read"],
+  "records": ["task"],
+  "functions": {
+    "add": { "file": "functions/add.ts" },
+    "remove": { "file": "functions/remove.ts" },
+    "list": { "file": "functions/list.ts" },
+    "pack": { "file": "functions/pack.ts" }
+  },
+  "page": { "file": "admin/page.tsx", "load": "list" },
+  "events": [{ "on": "order.placed", "run": "add" }, { "on": "order.cancelled", "run": "remove" }]
+}
+```
+
+`icon` is the sign of the app in the menu. `permissions` are the rights of the app in the shop; the full list is under [Permissions](/reference/permissions). `records` are the kinds of data it keeps. `events` connects something that happened to a function. `load` names the function that gives the page its first data.
+
+## What does the app remember?
+
+One record for each order. Its type is in `lib/`, because the functions and the page both need it:
+
+```ts title="lib/task.ts"
+/** An order that waits, as the app keeps it. */
+export type Task = {
+  number: string
+  lines: { name: string; quantity: number }[]
+  packedBy: string | null
+}
+```
+
+## How do you write the functions?
+
+A function is a file with one default export. It gets an input and `store`, its only way to the shop. This one runs after every order:
+
+```ts title="functions/add.ts"
+import type { AppEvent, AppFunction } from "@openmers/app"
+import type { Task } from "../lib/task"
+
+const add: AppFunction<AppEvent> = async ({ data }, { store }) => {
+  if (await store("records.get", { type: "task", key: data.order })) return
+  const { order } = await store("orders.get", { id: data.order })
+  const task: Task = {
+    number: order.number,
+    lines: order.lines.map(({ name, quantity }) => ({ name, quantity })),
+    packedBy: null,
+  }
+  await store("records.put", { type: "task", key: order.id, data: task })
+}
+
+export default add
+```
+
+The first line matters: an event can arrive twice, and the second time must change nothing. `store` knows the calls of the shop, so your editor completes `order.` for you. The other three are shorter:
+
+```ts title="functions/remove.ts"
+import type { AppEvent, AppFunction } from "@openmers/app"
+
+const remove: AppFunction<AppEvent> = ({ data }, { store }) =>
+  store("records.remove", { type: "task", key: data.order })
+
+export default remove
+```
+
+```ts title="functions/list.ts"
+import type { AppFunction } from "@openmers/app"
+import type { Task } from "../lib/task"
+
+const list: AppFunction = (_input, { store }) => store<Task>("records.list", { type: "task" })
+
+export default list
+```
+
+```ts title="functions/pack.ts"
+import type { AppFunction } from "@openmers/app"
+import type { Task } from "../lib/task"
+
+const pack: AppFunction<string> = async (key, { store }) => {
+  const task = await store<Task>("records.get", { type: "task", key })
+  if (!task) throw new Error("This order is no longer on the list.")
+  const me = await store("me")
+  await store("records.update", {
+    type: "task",
+    key,
+    data: { ...task.data, packedBy: me?.name ?? null },
+    ifVersion: task.version,
+  })
+}
+
+export default pack
+```
+
+`ifVersion` refuses the change if somebody else changed the record in the meantime. The text of an `Error` is what people see. More under [Functions](/develop/app-functions) and [Data](/develop/app-data).
+
+## How do you write the page?
+
+A page is a React component. It gets the answer of `list` as `loaded`. `shop.run` calls your functions, and `@openmers/ui` has the same buttons and boxes as the admin.
+
+```tsx title="admin/page.tsx"
+import { type AppRecord, shop } from "@openmers/app"
+import { Alert, Button, Container, Heading, Text } from "@openmers/ui"
+import { useState } from "react"
+import type { Task } from "../lib/task"
+
+type Tasks = AppRecord<Task>[]
+
+export default function Page({ loaded }: { loaded: Tasks }) {
+  const [tasks, setTasks] = useState(loaded)
+  const [problem, setProblem] = useState<string>()
+
+  async function pack(key: string) {
+    setProblem(undefined)
+    try {
+      await shop.run("pack", key)
+      setTasks(await shop.run<Tasks>("list"))
+    } catch (error) {
+      setProblem((error as Error).message)
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <Heading level="h1">Packing list</Heading>
+      {problem ? <Alert variant="error">{problem}</Alert> : null}
+      {tasks.length === 0 ? <Text>Nothing to pack.</Text> : null}
+      {tasks.map(({ key, data }) => (
+        <Container key={key} className="flex items-center justify-between gap-4">
+          <div>
+            <Text weight="plus">{data.number}</Text>
+            {data.lines.map((line) => (
+              <Text key={line.name}>
+                {line.quantity} × {line.name}
+              </Text>
+            ))}
+          </div>
+          {data.packedBy ? (
+            <Text>Packed by {data.packedBy}</Text>
+          ) : (
+            <Button onClick={() => pack(key)}>Packed</Button>
+          )}
+        </Container>
+      ))}
+    </div>
+  )
+}
+```
+
+There is nothing to install or build. The shop compiles the page itself. The terminal now says `live as version 1`. Place an order in your shop and open the app in the menu.
+
+## How do you test it?
+
+A test opens a whole shop in memory, buys something and looks at the list:
+
+```ts title="tests/packing.test.ts"
+import type { AppRecord } from "@openmers/app"
+import { openShop } from "@openmers/app/testing"
+import { expect, it } from "vitest"
+import type { Task } from "../lib/task"
+
+it("puts a new order on the list until someone packs it", async () => {
+  const shop = await openShop()
+  const order = await shop.visitor().order({ quantity: 2 })
+  const [task] = await shop.admin<AppRecord<Task>[]>("list")
+  expect(task).toMatchObject({
+    key: order.id,
+    data: { number: order.number, lines: [{ name: "Pen", quantity: 2 }], packedBy: null },
+  })
+
+  await shop.admin("pack", order.id)
+  // the same event once more changes nothing
+  await shop.event("order.placed", { order: order.id })
+  expect(await shop.admin("list")).toMatchObject([{ data: { packedBy: "App" } }])
+})
+
+it("takes a cancelled order off the list", async () => {
+  const shop = await openShop()
+  const order = await shop.visitor().order()
+  await shop.event("order.cancelled", { order: order.id })
+  expect(await shop.admin("list")).toEqual([])
+  await expect(shop.admin("pack", order.id)).rejects.toThrow("no longer on the list")
+})
+```
+
+```bash
+pnpm app test my-apps/packing-list
+```
+
+[Tests](/develop/app-testing) has everything a test can do.
+
+## How do you try it in a real shop?
+
+![The folder is uploaded and its draft opens](../../media/en/app.webp)
+
+<Steps>
+<Step title="Upload the folder">
+
+Open **Settings → Apps**, choose **Upload app** and pick the folder `packing-list`. Tests and notes stay behind.
+
+![The button on the apps page](../../media/en/app-1.webp)
+
+</Step>
+<Step title="Read the draft">
+
+The page of the draft lists what the app may do and when it runs. If something is wrong, it says so in red. Correct the file on your computer and choose **Replace files**.
+
+![The page of the draft](../../media/en/app-2.webp)
+
+</Step>
+<Step title="Run a function">
+
+Choose `add` and give it an order of your shop, the way the event does. The id is at the end of the address of the order's page.
+
+```json
+{ "data": { "order": "ord_..." } }
+```
+
+**Run** reads the real shop but changes nothing in it. **Run on a copy of the shop** may change everything, because the copy is thrown away.
+
+</Step>
+<Step title="Look at the page">
+
+The order is on the page inside the draft. Press **Packed**.
+
+</Step>
+</Steps>
+
+## How does it go live?
+
+Press **Apply**. The app gets an entry in the menu, and the next order appears on it by itself. What you tried in the draft is thrown away, so the live app starts empty.
+
+## How do you change it later?
+
+Change the files and upload the same folder again. That makes a draft of the next version, which shows line by line what is different. The data of the app stays. Under **Details → Versions** you can go back to an older one.
+
+Next, [show something in the shop](/develop/storefront-apps), look into the [recipes](/develop/app-recipes), or let a [coding agent](/develop/coding-agents) write the next one.

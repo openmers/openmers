@@ -1,0 +1,261 @@
+---
+title: "Uygulama vitrinde nasıl görünür?"
+description: "Uygulamanızın bir bölümünü ürün sayfasına, sepete ve mağazanın diğer sayfalarına koyun. İlk dosyadan canlı mağazaya kadar bütün adımlar."
+sidebar:
+  label: "Vitrinde uygulamalar"
+---
+
+Uygulama, mağazanın hangi sayfalarında bölüm istediğini yazar ve her biri için bir bileşen verir. Temada bu sayfaların her birinde hazır bir yer vardır, bu yüzden mağaza sahibi tema kodunu değiştirmez.
+
+![Ürün sayfasında bir uygulamanın yazısı](../../../media/tr/app-in-shop-2.webp)
+
+## Uygulama nerelerde görünebilir?
+
+| `storefront` altında | Göründüğü yer | Bileşenin aldığı bilgi |
+| --- | --- | --- |
+| `home` | Ana sayfa, ürünlerin altı | |
+| `collection` | Her koleksiyon sayfası, ürünlerin altı | `collection.slug`, `collection.title` |
+| `product` | Her ürün sayfası, sepete ekle düğmesinin altı | `product.id`, `product.title` |
+| `cart` | Sepet sayfası, ödeme düğmesinin altı | `cart.lines` içinde `variant`, `name`, `quantity`, `personalized` |
+| `order` | Sipariş sayfası, satın aldıktan hemen sonra da | `order.number` |
+| `footer` | Her sayfanın altı | |
+| `pages` | `/apps/<ad>` adresinde kendi sayfası | `query` |
+
+Her bileşen ayrıca `lang` alır. Bölümler `path` da alır, bu uygulamanın kendi sayfasının adresidir. Sipariş formundaki sorular bileşen değildir, onları [`checkout.fields`](/develop/app-files) altına yazın.
+
+## Parçalar birbirine nasıl bağlanır?
+
+1. Ziyaretçi bir sayfa açar. Vitrin, orada bölümü olan canlı uygulamaları mağazaya sorar.
+2. Her bölüm, ekrana yaklaşınca kapalı bir çerçevede yüklenir.
+3. Vitrin aynı anda `load` altında yazan işlevi sunucuda çalıştırır. İşlev uygulamanın kayıtlarını veya mağazayı okur.
+4. Bileşen yanıtı `loaded` olarak alır. Sonradan bir şey yapmak için, örneğin bir düğmeye basılınca, `shop.run` çağırır.
+
+Çerçeve uygulamayı çevresindeki sayfadan, çerezlerden ve ödemeden uzak tutar. Bu yüzden bölüm sayfanın üzerinde yüzemez ve temanın görünümünü değiştiremez.
+
+## Nasıl yapılır?
+
+Bu uygulama her ürün sayfasında ve sepette teslimatla ilgili bir cümle gösterir. Cümleyi ekip panelde yazar. [`pnpm app new`](/develop/app-starter) komutunun oluşturduğu uygulama budur, yani dosyalar hazır gelir:
+
+```bash
+pnpm app new delivery-note
+pnpm app dev my-apps/delivery-note
+```
+
+```json title="app.json"
+{
+  "name": "Delivery note",
+  "description": "A sentence about delivery on every product page and in the cart.",
+  "icon": { "glyph": "truck", "color": "blue" },
+  "records": ["note"],
+  "functions": {
+    "read": { "file": "functions/read.ts" },
+    "save": { "file": "functions/save.ts" }
+  },
+  "page": { "file": "admin/page.tsx", "load": "read" },
+  "storefront": {
+    "product": { "file": "storefront/note.tsx", "load": "read" },
+    "cart": { "file": "storefront/note.tsx", "load": "read" },
+    "functions": ["read"]
+  }
+}
+```
+
+`product` ve `cart` aynı bileşeni kullanabilir. `storefront.functions`, ziyaretçilerin çalıştırabildiği işlevleri sayar. `save` orada olmadığı için onu yalnız ekip çalıştırır.
+
+```ts title="functions/read.ts"
+import type { AppFunction } from "@openmers/app"
+
+/** The note, or nothing. Visitors run this too. */
+const read: AppFunction<unknown, string> = async (_input, { store }) => {
+  const note = await store<string>("records.get", { type: "note", key: "delivery" })
+  return note?.data ?? ""
+}
+
+export default read
+```
+
+```ts title="functions/save.ts"
+import type { AppFunction } from "@openmers/app"
+import { MAX_LENGTH } from "../lib/note"
+
+/** Only the page in the admin runs this: it is not listed under `storefront.functions`. */
+const save: AppFunction = async (text, { store }) => {
+  if (typeof text !== "string" || text.length > MAX_LENGTH) {
+    throw new Error(`Write at most ${MAX_LENGTH} characters.`)
+  }
+  await store("records.put", { type: "note", key: "delivery", data: text.trim() })
+}
+
+export default save
+```
+
+Sayfa ve işlev aynı sınırı kullanır:
+
+```ts title="lib/note.ts"
+/** Used by the functions and by the page, so both know the same limit. */
+export const MAX_LENGTH = 200
+```
+
+Mağazadaki bileşen, not yazılana kadar hiçbir şey göstermez:
+
+```tsx title="storefront/note.tsx"
+import { Alert } from "@openmers/ui"
+
+/** `loaded` is what the function named under `load` in app.json answered. */
+export default function Note({ loaded }: { loaded: string }) {
+  return loaded ? <Alert variant="info">{loaded}</Alert> : null
+}
+```
+
+Ekibin sayfası notu kaydeder:
+
+```tsx title="admin/page.tsx"
+import { shop } from "@openmers/app"
+import { Alert, Button, Container, Heading, Input, toast } from "@openmers/ui"
+import { useState } from "react"
+import { MAX_LENGTH } from "../lib/note"
+
+export default function Page({ loaded }: { loaded: string }) {
+  const [text, setText] = useState(loaded)
+  const [problem, setProblem] = useState<string>()
+
+  async function save() {
+    setProblem(undefined)
+    try {
+      await shop.run("save", text)
+      toast.success("Saved")
+    } catch (error) {
+      setProblem((error as Error).message)
+    }
+  }
+
+  return (
+    <Container className="flex flex-col gap-3">
+      <Heading level="h1">Delivery note</Heading>
+      {problem ? <Alert variant="error">{problem}</Alert> : null}
+      <Input
+        aria-label="Note"
+        placeholder="Order before 2 pm and it ships today."
+        maxLength={MAX_LENGTH}
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+      />
+      <div>
+        <Button onClick={save}>Save</Button>
+      </div>
+    </Container>
+  )
+}
+```
+
+Test iki tarafı da dener:
+
+```ts title="tests/note.test.ts"
+import { openShop } from "@openmers/app/testing"
+import { expect, it } from "vitest"
+
+it("shows visitors what the staff wrote", async () => {
+  const shop = await openShop()
+  const visitor = shop.visitor()
+  expect(await visitor.run("read")).toBe("")
+
+  await shop.admin("save", "  Order before 2 pm and it ships today. ")
+  expect(await visitor.run("read")).toBe("Order before 2 pm and it ships today.")
+})
+
+it("refuses a text that is too long", async () => {
+  const shop = await openShop()
+  await expect(shop.admin("save", "x".repeat(201))).rejects.toThrow("at most 200")
+})
+
+it("lets only the staff change it", async () => {
+  const shop = await openShop()
+  await expect(shop.visitor().run("save", "Free delivery!")).rejects.toThrow("cannot run save")
+})
+```
+
+## Nasıl yayına alınır?
+
+<Steps>
+<Step title="Klasörü yükleyin">
+
+**Ayarlar → Uygulamalar** sayfasında **Uygulama yükle**'yi seçin. Taslak her bölümün önizlemesini gösterir. Önizleme henüz mağazada değildir.
+
+</Step>
+<Step title="Uygulayın">
+
+**Uygula**'ya basın. Mağaza uygulamayı yaklaşık on saniye içinde tanır.
+
+</Step>
+<Step title="Notu yazıp mağazaya bakın">
+
+Uygulamayı açın, bir cümle kaydedin, sonra mağazada bir ürün açın.
+
+![Uygulama yüklenir, uygulanır ve mağazada görünür](../../../media/tr/app-in-shop.webp)
+
+![Uygulamanın paneldeki sayfası](../../../media/tr/app-in-shop-1.webp)
+
+</Step>
+</Steps>
+
+## Bölüm nasıl ürün gösterir veya sepeti doldurur?
+
+`shop.items`, `shop.addToCart` ve `shop.share` kullanın. Ayrıntıları [uygulama başvurusunda](/develop/app-files). Tam örnek [sepet paylaşımı](https://github.com/openmers/openmers/tree/main/apps/admin/src/storeAppExamples/cart-share) uygulamasıdır.
+
+## Bölüm nasıl hızlı açılır?
+
+Bileşen ilk verisini `useEffect` içinde isterse ziyaretçi iki kez bekler: önce kod, sonra veri gelir. `load` ile bir işlevin adını verin. Vitrin onu kodla aynı anda çalıştırır ve yanıtı bileşene `loaded` olarak verir:
+
+```json
+"product": { "file": "storefront/note.tsx", "load": "read" }
+```
+
+```tsx
+export default function Note({ loaded }: { loaded: string }) {
+  return loaded ? <Alert variant="info">{loaded}</Alert> : null
+}
+```
+
+İşlev girdi olarak bileşenin aldıklarını alır, örneğin `product.id`. Bölümlerde ve sayfalarda bu işlev `storefront.functions` içinde olmalı. Panel sayfası için `page` içine de yazılabilir. İşlev hata verirse bileşenin yerinde hata iletisi görünür.
+
+## Temayı değiştirdiyseniz ne olur?
+
+Yerler şablonlarda birer satırdır. Şablonu değiştirirken bu satırı koruyun veya uygulamaların görünmesini istediğiniz yere taşıyın:
+
+```astro
+<AppParts place="product" lang={lang} defaultLang={defaultLang} title={title} data={{ product: { id: product.id, title: product.title } }} />
+```
+
+Hiçbir şablonda bulunmayan yer boş kalır.
+
+## Kendi vitrininizi yaptıysanız ne yapmalısınız?
+
+`channelInfo` canlı uygulamaları ve `places` listesini verir. Görünümün kodunu alıp çerçeveye verin. Örnekte `shop`, [tipli istemcidir](/develop/api):
+
+```ts
+import { hostAppFrame } from "@openmers/contract/appFrame"
+
+const { apps } = await shop.catalog.channelInfo()
+for (const { key, loads } of apps.filter(({ places }) => places.includes("product"))) {
+  const run = async (name, input) => {
+    const { ok, output, message } = await shop.apps.run({ app: key, run: name, input })
+    if (!ok) throw new Error(message ?? "")
+    return output
+  }
+  hostAppFrame(iframe, {
+    page: shop.apps.code({ app: key, view: "product" }),
+    props: { lang: "en", path: `/apps/${key}`, product: { id, title } },
+    load: loads.product,
+    shop: { vars: {} },
+    onSize: (height) => { iframe.style.height = `${height}px` },
+    onOpen: (path) => location.assign(path),
+    run,
+  })
+}
+```
+
+`iframe` öğesinin `src` değeri `/admin/app-frame` olmalı ve vitrininizle aynı adreste durmalı. Uygulamalarınız kullanıyorsa `items`, `addToCart` ve `share` da verin. [Varsayılan vitrin](https://github.com/openmers/openmers/blob/main/apps/storefront/src/lib/appFrames.ts) bunu böyle yapıyor.
+
+## Neler yapılamaz?
+
+Uygulama ödeme alamaz, fiyat değiştiremez, müşteri hesabına sayfa ekleyemez ve temaya betik koyamaz. Bunlar için [temayı](/develop/themes) değiştirin veya [modül](/develop/modules) yazın.
