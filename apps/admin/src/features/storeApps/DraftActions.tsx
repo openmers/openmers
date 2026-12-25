@@ -5,6 +5,7 @@ import { rpc } from "../../lib/api"
 import { m } from "../../paraglide/messages.js"
 import { serverErrorMessage } from "../apps/appsForm"
 import type { DraftReview } from "./types"
+import { UploadApp } from "./UploadApp"
 
 /** Only a person applies or discards a draft; what goes live is the revision on the screen. */
 export function DraftActions({
@@ -55,6 +56,7 @@ export function DraftActions({
     prompt({ title, description, confirmText })
   return (
     <div className="flex flex-wrap justify-end gap-2">
+      <UploadApp draft={review.id} />
       <Button
         type="button"
         variant="danger"

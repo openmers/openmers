@@ -51,9 +51,10 @@ They also show how to write a race-free booking (records.claim) and a balance (r
 ## Repairing an app that fails
 storeApps_list shows its error, storeApps_check checks it now. Open a draft of it, read its files and, for a service,
 its current documentation; change only what broke, try it, and give the draft's link with what broke and what you
-changed. At most three tries, then say what you found.
+changed. At most three tries, then say what you found.`
 
-## Files (at most 50, 512 KB)
+/** How the files of an app are written; the skill for coding agents in the docs has it too. */
+const FILES = `## Files (at most 50, 512 KB)
 app.json: { "name", "description", "permissions": [], "records": [], "functions": { "add": { "file": "add.js" } },
   "page": { "file": "page.tsx" }, "events": [{ "on": "order.placed", "run": "add" }],
   "schedules": [{ "cron": "0 9 * * *", "run": "add" }],
@@ -130,7 +131,7 @@ app.json { "name": "Depot notes", "description": "A packing note for every new o
   "records": ["note"], "functions": { "add": { "file": "add.js" }, "list": { "file": "list.js" } },
   "page": { "file": "page.tsx" }, "events": [{ "on": "order.placed", "run": "add" }] }
 add.js export default async ({ data }, { store }) => {
-  const order = await store("orders.get", { id: data.order })
+  const { order } = await store("orders.get", { id: data.order })
   await store("records.put", { type: "note", key: data.order, data: { number: order.number } })
 }
 list.js export default (input, { store }) => store("records.list", { type: "note" })
@@ -153,27 +154,36 @@ export default function Page() {
 const hasSwitch = (input: unknown) =>
   input instanceof z.ZodObject && Object.hasOwn(input.shape, "enabled")
 
-/** How to write an app for this shop. Calls, events and built-in features are read from the code. */
-export function appGuide(routes: ReadonlyMap<string, AdminRouteMeta>): string {
+type Routes = ReadonlyMap<string, AdminRouteMeta>
+
+/** The files, events and shop calls of an app, the last two read from the code. */
+export function appReference(routes: Routes): string {
   const calls = new Map<string, string[]>()
-  const builtIn: string[] = []
-  for (const [route, { access, agentTool, input }] of routes) {
+  for (const [route, { access, agentTool }] of routes) {
     if (!agentTool) continue
-    const path = route.replace("POST /admin/", "").split("/")
-    const name = path.join(".")
-    if (path[0] !== "storeApps" && path[0] !== "agents" && hasSwitch(input)) {
-      builtIn.push(`- ${agentTool.name ?? path.join("_")}: ${agentTool.summary}`)
-    }
+    const name = route.replace("POST /admin/", "").replaceAll("/", ".")
     if (!APP_PERMISSIONS.includes(access as (typeof APP_PERMISSIONS)[number])) continue
     const list = calls.get(access) ?? []
     calls.set(access, [...list, agentTool.risk === "read" ? name : `${name}*`])
   }
   return [
-    RULES,
-    `## Built in, with a switch\n${builtIn.join("\n")}`,
+    FILES,
     `## Events\n${STORE_APP_EVENTS.join(", ")}`,
     "## Shop calls by permission (* changes the shop)",
     "Input and output are those of the agent tool for the same call: load its area to see the fields.",
     ...[...calls].map(([permission, names]) => `- ${permission}: ${names.join(", ")}`),
   ].join("\n")
+}
+
+/** How the shop's own assistant makes an app; built-in features are read from the code. */
+export function appGuide(routes: Routes): string {
+  const builtIn: string[] = []
+  for (const [route, { agentTool, input }] of routes) {
+    const path = route.replace("POST /admin/", "").split("/")
+    if (!agentTool || path[0] === "storeApps" || path[0] === "agents" || !hasSwitch(input)) continue
+    builtIn.push(`- ${agentTool.name ?? path.join("_")}: ${agentTool.summary}`)
+  }
+  return [RULES, `## Built in, with a switch\n${builtIn.join("\n")}`, appReference(routes)].join(
+    "\n\n",
+  )
 }

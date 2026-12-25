@@ -2,6 +2,7 @@
   "files": {
     "includes": [
       "**",
+      "!apps/docs/public/skills.md",
       "!docs",
       "!.claude",
       "!graphify-out",

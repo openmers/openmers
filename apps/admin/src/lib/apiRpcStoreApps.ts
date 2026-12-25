@@ -23,6 +23,9 @@ export const storeAppsRpc = {
     drafts: {
       create: procedure(["admin", "storeApps", "drafts", "create"], drafts.create),
       review: procedure(["admin", "storeApps", "drafts", "review"], drafts.review),
+      files: {
+        write: procedure(["admin", "storeApps", "drafts", "files", "write"], drafts.files.write),
+      },
       try: procedure(["admin", "storeApps", "drafts", "try"], drafts.try),
       rehearse: procedure(["admin", "storeApps", "drafts", "rehearse"], drafts.rehearse),
       seen: procedure(["admin", "storeApps", "drafts", "seen"], drafts.seen),

@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process"
-import { readFileSync } from "node:fs"
+import { readdirSync, readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import {
   applyDraft,
@@ -89,7 +89,15 @@ it("hands out the examples as they are in the admin, and they hold every rule", 
   const before = readFileSync(file, "utf8")
   execFileSync("node", [script])
   expect(readFileSync(file, "utf8")).toBe(before)
-  for (const files of Object.values(examples)) {
+  // the app that the docs build step by step
+  const lesson = new URL(
+    "../../../../../integration-tests/docs-media/packing-list/",
+    import.meta.url,
+  )
+  const taught = Object.fromEntries(
+    readdirSync(lesson).map((name) => [name, readFileSync(new URL(name, lesson), "utf8")]),
+  )
+  for (const files of [...Object.values(examples), { "app.json": "", ...taught }]) {
     const manifest = parseManifest(files["app.json"], Object.keys(files))
     expect(draftProblems({ files, manifest, problem: null }, rpcAdminRoutes)).toEqual([])
   }

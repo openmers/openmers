@@ -13,6 +13,7 @@ import {
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { type Browser, chromium } from "playwright-core"
+import { testWorkerd } from "../../apps/api/src/admin/storeApps/__testing__/codeRunner"
 import { createOutside } from "../money/support/outside"
 import { newSettings, startNode } from "../money/support/servers"
 import { Camera } from "./camera"
@@ -46,6 +47,8 @@ const settings = {
   NODE_OPTIONS: `--import=${new URL("clock.mjs", import.meta.url).href}`,
   OPENMERS_ADMIN_DIR: join(root, "apps/admin/dist"),
   OPENMERS_BACKUP: "off",
+  OPENMERS_WORKERD: testWorkerd,
+  OPENMERS_WORKERD_SANDBOX: "none",
 }
 const at = (name: string) => ({ database: join(dir, `${name}.sqlite`), files: join(dir, name) })
 

@@ -8,9 +8,11 @@ const inMiniflare = createRequire(
   ),
 )
 
+export const testWorkerd = (inMiniflare("workerd") as { default: string }).default
+
 /** The real runner; whoever opens it calls `close()`. */
 export const testCodeRunner = () =>
   nodeCodeRunner({
-    workerd: (inMiniflare("workerd") as { default: string }).default,
+    workerd: testWorkerd,
     sandbox: "none",
   })

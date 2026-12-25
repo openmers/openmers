@@ -203,7 +203,7 @@ describe("the guide for writing apps", () => {
     expect(text).toMatch(/orders\.cancel\*/)
     expect(text).not.toMatch(/apiKeys|admins\.|roles\./)
 
-    const example = text.slice(text.indexOf("## Example"), text.indexOf("## Built in"))
+    const example = text.slice(text.indexOf("## Example"), text.indexOf("## Events"))
     const part = (name: string, next?: string) =>
       example.slice(
         example.indexOf(`${name} `) + name.length + 1,

@@ -1,0 +1,37 @@
+---
+title: "Openmers için nasıl uygulama yapılır?"
+description: "Üç tür uygulama, hangisinin fikrinize uyduğu ve her birine nereden başlanacağı."
+sidebar:
+  label: "Uygulamalar"
+---
+
+Uygulama, mağazada olmayan bir şeyi ekler. Kendi düzenleyicinizde yazabilir, bir [kodlama ajanına](/develop/coding-agents) yazdırabilir ya da [mağazanın asistanına](/agent/small-apps) anlatabilirsiniz.
+
+## Hangi tür size uygun?
+
+| Fikriniz | Tür | Başlangıç |
+| --- | --- | --- |
+| Panelde veya mağazada bir sayfa, siparişe tepki, zamanlanmış iş, ödeme sayfasında soru | Küçük uygulama, mağazanın içinde çalışır | [İlk uygulamanız](/develop/first-app) |
+| ERP veya depo gibi var olan bir yazılımı bağlamak | Dış uygulama, kendi sunucunuzda çalışır | [Dış uygulamalar](/develop/outside-apps) |
+| Ödeme, e-posta veya SMS servisi | Modül, kaynak kodun parçasıdır | [Sağlayıcı modülleri](/develop/modules) |
+
+Emin değilseniz küçük uygulamayı seçin. Sunucu, derleme adımı ve ayrı giriş istemez.
+
+## Küçük uygulama neler yapabilir?
+
+- panelde sayfa gösterir
+- mağazada `/apps/<ad>` adresinde sayfa, her ürün sayfasında da bir bölüm gösterir
+- `order.placed` gibi olaylardan sonra ya da belirli saatlerde çalışır
+- ödeme sayfasında ek soru sorar ve siparişi reddedebilir
+- siparişin alıcısına yazar, günlük sınıra kadar mağaza kredisi verir
+- dış servisleri, kodunun hiç görmediği bir anahtarla çağırır
+
+Ödeme alamaz, sepetteki fiyatı değiştiremez ve müşteri hesabına sayfa ekleyemez.
+
+## Neyin yayına gireceğine kim karar verir?
+
+Bir insan. Her yükleme bir taslaktır. Taslağın sayfası kodu, yetkileri ve olayları gösterir. Uygulama yönetme yetkisi olan biri **Uygula** düğmesine basana kadar mağazada hiçbir şey çalışmaz.
+
+## Uygulama mağazası var mı?
+
+Henüz yok. Uygulamanızın klasörünü mağaza sahibine verirsiniz ya da depo olarak paylaşırsınız. Mağaza sahibi klasörü **Ayarlar → Uygulamalar** altından yükler.

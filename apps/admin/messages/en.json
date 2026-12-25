@@ -2882,7 +2882,7 @@
   "visitors_see_it_but_cannot_run_anything_of": "Visitors see it but cannot run anything of it.",
   "it_never_sees_the_cart_the_checkout_or": "{detail} It never sees the cart, the checkout or a visitor's cookies.",
   "this_shops_own_apps": "This shop's own apps",
-  "written_for_this_shop_with_the_agent_a": "Written for this shop with the agent. A draft changes nothing until you review and apply it.",
+  "written_for_this_shop_with_the_agent_a": "Written for this shop, by the agent or by you. A draft changes nothing until you review and apply it.",
   "this_server_is_not_set_up_to_run": "This server is not set up to run apps, so their pages and jobs do not work here.",
   "version_2": "Version {currentVersion}",
   "may_use": "May use: {permissions}",
@@ -3984,5 +3984,12 @@
   "setup_tax_about": "Pick the tax rates your products are sold with.",
   "setup_price_list_about": "Prices live in a list; the shop needs one to sell from.",
   "setup_domain_about": "Connect the address your customers will type.",
-  "setup_email_about": "Order confirmations and invitations go out from this address."
+  "setup_email_about": "Order confirmations and invitations go out from this address.",
+  "upload_app": "Upload app",
+  "replace_files": "Replace files",
+  "folder_of_the_app": "Folder of the app",
+  "this_folder_has_no_app_json": "This folder has no app.json.",
+  "files_are_in_the_draft": "The files are in the draft. Review it, then apply.",
+  "no_own_apps_yet": "No apps of your own yet",
+  "describe_an_app_to_the_assistant_or_upload": "Describe one to the agent, or upload the folder of an app you wrote."
 }

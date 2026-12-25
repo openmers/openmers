@@ -2934,7 +2934,7 @@
   "visitors_see_it_but_cannot_run_anything_of": "يراه الزوار لكن لا يمكنهم تشغيل أي شيء منه.",
   "it_never_sees_the_cart_the_checkout_or": "{detail} لا يرى أبدًا السلة أو إتمام الشراء أو ملفات تعريف ارتباط الزائر.",
   "this_shops_own_apps": "تطبيقات هذا المتجر الخاصة",
-  "written_for_this_shop_with_the_agent_a": "كُتبت لهذا المتجر مع الوكيل. لا تغيّر المسودة شيئًا حتى تراجعها وتطبقها.",
+  "written_for_this_shop_with_the_agent_a": "كتبها الوكيل أو أنت لهذا المتجر. لا تغيّر المسودة شيئًا حتى تراجعها وتطبقها.",
   "this_server_is_not_set_up_to_run": "هذا الخادم غير معد لتشغيل التطبيقات، فلا تعمل صفحاتها ومهامها هنا.",
   "version_2": "الإصدار {currentVersion}",
   "may_use": "يمكنه استخدام: {permissions}",
@@ -4044,5 +4044,12 @@
   "setup_tax_about": "اختر نسب الضريبة التي تُباع بها منتجاتك.",
   "setup_price_list_about": "الأسعار محفوظة في قائمة، ويحتاج المتجر إلى واحدة للبيع.",
   "setup_domain_about": "اربط العنوان الذي سيكتبه عملاؤك.",
-  "setup_email_about": "تُرسل تأكيدات الطلبات والدعوات من هذا العنوان."
+  "setup_email_about": "تُرسل تأكيدات الطلبات والدعوات من هذا العنوان.",
+  "upload_app": "رفع تطبيق",
+  "replace_files": "استبدال الملفات",
+  "folder_of_the_app": "مجلد التطبيق",
+  "this_folder_has_no_app_json": "لا يحتوي هذا المجلد على app.json.",
+  "files_are_in_the_draft": "الملفات في المسودة. راجعها ثم طبّقها.",
+  "no_own_apps_yet": "لا توجد تطبيقات خاصة بك بعد",
+  "describe_an_app_to_the_assistant_or_upload": "صف للوكيل ما تريده، أو ارفع مجلد تطبيق كتبته."
 }

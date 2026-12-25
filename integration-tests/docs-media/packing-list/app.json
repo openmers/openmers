@@ -1,0 +1,14 @@
+{
+  "name": "Packing list",
+  "description": "Every new order waits here until someone packs it.",
+  "permissions": ["orders:read"],
+  "records": ["task"],
+  "functions": {
+    "add": { "file": "add.js" },
+    "remove": { "file": "remove.js" },
+    "list": { "file": "list.js" },
+    "pack": { "file": "pack.js" }
+  },
+  "page": { "file": "page.tsx" },
+  "events": [{ "on": "order.placed", "run": "add" }, { "on": "order.cancelled", "run": "remove" }]
+}

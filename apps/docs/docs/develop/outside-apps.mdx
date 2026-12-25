@@ -1,0 +1,94 @@
+---
+title: "How do you connect your own software to a shop?"
+description: "An API key to read and write, webhooks to hear about orders, and a small server that uses both."
+sidebar:
+  label: "Outside apps"
+---
+
+An outside app runs on your own server. It hears about orders through [webhooks](/develop/webhooks) and reads or changes the shop through the [Admin API](/develop/api). You can write it in any language.
+
+## What do you need?
+
+<Steps>
+<Step title="Create an API key">
+
+Open **Settings → API keys** and give the key only the permissions it needs, such as `orders:read`. The key is shown once.
+
+</Step>
+<Step title="Install a private app for the webhooks">
+
+Ask the assistant: "Install a private app called Warehouse that may read orders, and send order.placed to https://warehouse.example.com/hook." Approve it and keep the signing secret, which is shown once.
+
+</Step>
+</Steps>
+
+Keep both in the environment of your server, never in the code.
+
+## What does the server look like?
+
+This one runs on Node.js without any package. Save the function `isGenuine` from [Webhooks](/develop/webhooks) as `signature.mjs` next to it.
+
+```js title="server.mjs"
+import { createServer } from "node:http"
+import { isGenuine } from "./signature.mjs"
+
+const { SHOP, API_KEY, WEBHOOK_SECRET } = process.env
+const seen = new Set()
+
+async function shop(path, input) {
+  const response = await fetch(`${SHOP}/rpc/admin/${path}`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${API_KEY}`, "content-type": "application/json" },
+    body: JSON.stringify(input),
+  })
+  if (!response.ok) throw new Error(`${path}: ${response.status} ${await response.text()}`)
+  return response.json()
+}
+
+async function handle(request) {
+  const chunks = []
+  for await (const chunk of request) chunks.push(chunk)
+  const body = Buffer.concat(chunks).toString()
+  if (!isGenuine(request.headers["x-openmers-signature"] ?? "", body, WEBHOOK_SECRET)) return 401
+  const event = request.headers["x-openmers-event-id"]
+  if (seen.has(event)) return 204
+  const { order } = await shop("orders/get", { id: JSON.parse(body).order })
+  console.log(order.number, order.lines.map(({ sku, quantity }) => `${quantity} x ${sku}`))
+  seen.add(event)
+  return 204
+}
+
+createServer(async (request, response) => {
+  const status = await handle(request).catch((error) => {
+    console.error(error)
+    return 500
+  })
+  response.writeHead(status).end()
+}).listen(4000)
+```
+
+```bash
+SHOP=https://your-shop.com API_KEY=omk_... WEBHOOK_SECRET=... node server.mjs
+```
+
+It answers 401 to a wrong signature. If the shop cannot be reached it answers 500, and the event is sent again later. Keep the ids of events you have seen in your database, because a restart forgets this list.
+
+## How do you write something back?
+
+Give the key the permission of the call. This marks an order as shipped and mails the customer. It needs `orders:write`:
+
+```js
+await shop("fulfillments/shipOrder", {
+  orderId: "ord_...",
+  carrier: "DHL",
+  trackingNumber: "00340434161094000000",
+})
+```
+
+## What can an API key not do?
+
+It cannot manage staff, roles, keys or apps. An outside app has no page in the admin yet. If you need one, add a [small app](/develop/first-app) that calls your server.
+
+## What if you cannot receive webhooks?
+
+Ask `orders/list` every few minutes and remember the last order you have seen.

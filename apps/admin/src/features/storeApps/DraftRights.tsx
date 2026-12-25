@@ -1,5 +1,9 @@
 import { Badge, Container, formatMoney, Heading, Text } from "@openmers/ui"
+import { useQueryClient } from "@tanstack/react-query"
+import { rpc } from "../../lib/api"
+import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
+import { ServiceKeyForm } from "../serviceKeys/ServiceKeyForm"
 import type { DraftReview } from "./types"
 
 /** What the app may do and when it runs, read from its manifest rather than from anyone's summary. */
@@ -34,6 +38,7 @@ export function DraftRights({ review }: { review: DraftReview }) {
               </li>
             ))}
           </ul>
+          <MissingKeys review={review} />
         </>
       ) : null}
       <Heading level="h2">{m.when_it_runs()}</Heading>
@@ -80,4 +85,20 @@ function Rights(props: {
       ))}
     </div>
   )
+}
+
+/** Asks for the keys its services still need; each may go only to the hosts the draft names for it. */
+function MissingKeys({ review }: { review: DraftReview }) {
+  const { canGlobal } = usePermissions()
+  const queryClient = useQueryClient()
+  if (review.status !== "open" || !canGlobal("apps:write")) return null
+  const missing = review.services.flatMap(({ key, ready }) => (key && !ready ? [key] : []))
+  return [...new Set(missing)].map((name) => (
+    <ServiceKeyForm
+      key={name}
+      name={name}
+      hosts={review.services.filter(({ key }) => key === name).map(({ host }) => host)}
+      onSaved={() => queryClient.invalidateQueries({ queryKey: rpc.admin.storeApps.key() })}
+    />
+  ))
 }

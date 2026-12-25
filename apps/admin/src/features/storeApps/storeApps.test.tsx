@@ -162,6 +162,22 @@ describe("the shop's own apps", () => {
     expect(screen.getByText(/store credit.* \$50\.00 a day/)).toBeInTheDocument()
   })
 
+  it("takes a key that a service still needs", async () => {
+    const service = (host: string) => ({ host, key: "PTT_KEY", ready: false })
+    const { callsTo } = draftPage({ services: [service("a.test"), service("b.test")] }, WRITE, {
+      "admin.serviceKeys.save": () => ({ name: "PTT_KEY" }),
+    })
+    await userEvent.type(await screen.findByLabelText("PTT_KEY"), "secret")
+    await userEvent.click(screen.getByRole("button", { name: "Save key" }))
+    await waitFor(() =>
+      expect(callsTo("admin.serviceKeys.save")[0]?.input).toEqual({
+        name: "PTT_KEY",
+        hosts: ["a.test", "b.test"],
+        value: "secret",
+      }),
+    )
+  })
+
   it("does not offer to apply a draft with problems", async () => {
     draftPage({ problems: ["run.js: broken"] })
     expect(await screen.findByText("run.js: broken")).toBeInTheDocument()

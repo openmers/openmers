@@ -1,0 +1,94 @@
+---
+title: "Kendi yazılımınızı mağazaya nasıl bağlarsınız?"
+description: "Okuyup yazmak için bir API anahtarı, siparişleri duymak için webhook ve ikisini kullanan küçük bir sunucu."
+sidebar:
+  label: "Dış uygulamalar"
+---
+
+Dış uygulama kendi sunucunuzda çalışır. Siparişleri [webhook](/develop/webhooks) ile duyar, mağazayı [Admin API](/develop/api) ile okur ve değiştirir. İstediğiniz dilde yazabilirsiniz.
+
+## Neye ihtiyacınız var?
+
+<Steps>
+<Step title="API anahtarı oluşturun">
+
+**Ayarlar → API anahtarları** sayfasını açın ve anahtara yalnız gereken yetkileri verin, örneğin `orders:read`. Anahtar bir kez gösterilir.
+
+</Step>
+<Step title="Webhook için özel uygulama kurun">
+
+Asistana "Depo adında, siparişleri okuyabilen özel bir uygulama kur ve order.placed olayını https://depo.example.com/hook adresine gönder" yazın. Onaylayın ve bir kez gösterilen imza anahtarını saklayın.
+
+</Step>
+</Steps>
+
+İkisini de sunucunuzun ortam değişkenlerinde tutun, koda yazmayın.
+
+## Sunucu neye benzer?
+
+Bu örnek Node.js üzerinde hiçbir paket olmadan çalışır. [Webhook'lar](/develop/webhooks) sayfasındaki `isGenuine` işlevini yanına `signature.mjs` adıyla kaydedin.
+
+```js title="server.mjs"
+import { createServer } from "node:http"
+import { isGenuine } from "./signature.mjs"
+
+const { SHOP, API_KEY, WEBHOOK_SECRET } = process.env
+const seen = new Set()
+
+async function shop(path, input) {
+  const response = await fetch(`${SHOP}/rpc/admin/${path}`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${API_KEY}`, "content-type": "application/json" },
+    body: JSON.stringify(input),
+  })
+  if (!response.ok) throw new Error(`${path}: ${response.status} ${await response.text()}`)
+  return response.json()
+}
+
+async function handle(request) {
+  const chunks = []
+  for await (const chunk of request) chunks.push(chunk)
+  const body = Buffer.concat(chunks).toString()
+  if (!isGenuine(request.headers["x-openmers-signature"] ?? "", body, WEBHOOK_SECRET)) return 401
+  const event = request.headers["x-openmers-event-id"]
+  if (seen.has(event)) return 204
+  const { order } = await shop("orders/get", { id: JSON.parse(body).order })
+  console.log(order.number, order.lines.map(({ sku, quantity }) => `${quantity} x ${sku}`))
+  seen.add(event)
+  return 204
+}
+
+createServer(async (request, response) => {
+  const status = await handle(request).catch((error) => {
+    console.error(error)
+    return 500
+  })
+  response.writeHead(status).end()
+}).listen(4000)
+```
+
+```bash
+SHOP=https://your-shop.com API_KEY=omk_... WEBHOOK_SECRET=... node server.mjs
+```
+
+Yanlış imzaya 401 yanıtı verir. Mağazaya ulaşamazsa 500 yanıtı verir ve olay sonra yeniden gönderilir. Gördüğünüz olayların kimliklerini veritabanınızda saklayın, çünkü sunucu yeniden başlayınca bu liste silinir.
+
+## Mağazaya nasıl yazarsınız?
+
+Anahtara o çağrının yetkisini verin. Bu çağrı siparişi kargoya verildi olarak işaretler ve müşteriye e-posta gönderir. `orders:write` yetkisi ister:
+
+```js
+await shop("fulfillments/shipOrder", {
+  orderId: "ord_...",
+  carrier: "DHL",
+  trackingNumber: "00340434161094000000",
+})
+```
+
+## API anahtarı neyi yapamaz?
+
+Ekibi, rolleri, anahtarları ve uygulamaları yönetemez. Dış uygulamanın panelde henüz bir sayfası olmaz. Sayfa gerekiyorsa sunucunuzu çağıran bir [küçük uygulama](/develop/first-app) ekleyin.
+
+## Webhook alamıyorsanız ne yaparsınız?
+
+Birkaç dakikada bir `orders/list` çağırın ve gördüğünüz son siparişi aklınızda tutun.

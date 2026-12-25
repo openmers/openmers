@@ -1,0 +1,52 @@
+---
+title: "Kodlama ajanınız Openmers uygulaması yazmayı nasıl öğrenir?"
+description: "Ona skills.md dosyasını verin. Kurallar, olaylar ve mağazanın bütün çağrıları tek dosyada."
+sidebar:
+  label: "Kodlama ajanları"
+---
+
+[**skills.md**](https://docs.openmers.com/skills.md) bir kodlama ajanına Openmers uygulaması yazmayı öğretir. İçinde kurallar, çalışan bir örnek, bütün olaylar ve mağazanın bütün çağrıları var. Mağazanın kendi asistanının okuduğu metinden üretilir, bu yüzden ikisi de aynı şeyi bilir. Dosya İngilizcedir.
+
+## Nasıl kurulur?
+
+Claude Code için, uygulamalarınızı tuttuğunuz klasörde şunu çalıştırın:
+
+```bash
+mkdir -p .claude/skills/openmers-apps
+curl -o .claude/skills/openmers-apps/SKILL.md https://docs.openmers.com/skills.md
+```
+
+Diğer ajanlarda dosyayı skill'lerin durduğu yere kaydedin ya da mesajınızda `https://docs.openmers.com/skills.md` adresini verin.
+
+## Nasıl kullanılır?
+
+<Steps>
+<Step title="Uygulamayı anlatın">
+
+"Yeni siparişleri paketleme listesinde gösteren bir Openmers uygulaması yaz. Paketleyen kişi bir düğmeye bassın."
+
+</Step>
+<Step title="Klasörü yükleyin">
+
+**Ayarlar → Uygulamalar** sayfasını açın, **Uygulama yükle** düğmesine basın ve ajanın yazdığı klasörü seçin.
+
+</Step>
+<Step title="Sorunları geri verin">
+
+Taslakta sorun görünürse metni ajanınızla sohbete yapıştırın. Sonra **Dosyaları değiştir** düğmesine basın.
+
+</Step>
+<Step title="İnceleyin ve uygulayın">
+
+Uygulamanın neler yapabileceğini okuyun, deneyin ve **Uygula** düğmesine basın.
+
+</Step>
+</Steps>
+
+## Ajan uygulamayı kendisi yükleyebilir mi?
+
+Hayır. API anahtarı uygulama kuramaz ve değiştiremez, böylece koda önce hep bir insan bakar. Ajanınız anahtarla yine de [mağazayı MCP üzerinden okuyup yönetebilir](/agent/mcp).
+
+## Belgelerin geri kalanını nerede bulur?
+
+Bütün sayfalar tek bir metin dosyasında: [llms-full.txt](https://docs.openmers.com/llms-full.txt).

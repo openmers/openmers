@@ -1,0 +1,128 @@
+---
+title: "Bir uygulamanın dosyalarında neler olabilir?"
+description: "app.json dosyasının bütün bölümleri, işlevlerin yapabildiği çağrılar, sayfaların kullanabildikleri ve sınırlar."
+sidebar:
+  label: "Uygulama başvurusu"
+---
+
+Uygulama, içinde `app.json`, `.js` uzantılı işlevler ve `.tsx` uzantılı sayfalar olan tek bir klasördür. Henüz yapmadıysanız [İlk uygulamanız](/develop/first-app) sayfasından başlayın.
+
+## app.json içinde ne olur?
+
+Yalnız `name` zorunludur. Bu örnek hemen her bölümü kullanıyor:
+
+```json title="app.json"
+{
+  "name": "Licence check",
+  "description": "Asks for a licence number and checks it.",
+  "permissions": ["orders:read"],
+  "records": ["licence"],
+  "functions": {
+    "check": { "file": "check.js" },
+    "verify": { "file": "verify.js" },
+    "remind": { "file": "remind.js" }
+  },
+  "page": { "file": "page.tsx" },
+  "events": [{ "on": "order.completed", "run": "remind" }],
+  "schedules": [{ "cron": "0 9 * * 1", "run": "remind" }],
+  "checkout": {
+    "fields": [{ "key": "licence", "label": { "en": "Licence number", "tr": "Lisans numarası" }, "required": true }],
+    "rule": "check"
+  },
+  "storefront": {
+    "pages": [{ "path": "", "title": { "en": "Check a licence", "tr": "Lisans sorgula" }, "file": "shop.tsx" }],
+    "functions": ["verify"]
+  },
+  "buyers": { "mail": true },
+  "services": [{ "host": "api.example.com", "key": "EXAMPLE_KEY" }]
+}
+```
+
+| Bölüm | Anlamı |
+| --- | --- |
+| `permissions` | Mağazadaki [yetkiler](/reference/permissions). Ekip, rol, anahtar ve uygulama yetkileri hiç verilmez |
+| `records` | Uygulamanın sakladığı veri türleri |
+| `functions` | Her işlevin adı ve dosyası |
+| `page` | Paneldeki sayfa |
+| `events` | Bir olaydan sonra ne çalışacağı |
+| `schedules` | Neyin ne zaman çalışacağı, mağazanın saat diliminde beş alanlı cron ifadesiyle |
+| `checkout` | Sipariş formunun ek alanları ve siparişi reddedebilen işlev |
+| `storefront` | `/apps/<ad>` adresindeki sayfalar, `product` bölümü ve ziyaretçilerin çalıştırabildiği işlevler |
+| `buyers` | `orderInfo`, `mail` veya `dailyMax` ile birlikte `credit` |
+| `services` | Dış adresler ve her birinin istediği anahtarın adı |
+| `health` | Uygulamanın hâlâ çalıştığını her gün denetleyen işlev |
+
+## Bir işlev neleri çağırabilir?
+
+İşlevin dışarıya tek yolu `await store(çağrı, girdi)` satırıdır. Bir sorun olursa hata fırlatır.
+
+| Çağrı | Ne yapar |
+| --- | --- |
+| `records.get`, `list`, `put`, `remove` | Uygulamanın kendi verisi, `type` ve `key` ile |
+| `records.claim` | Yalnız bir kişinin alabileceği bir anahtarı tutar, koltuk ve randevu saati için |
+| `records.update` | Kaydı yalnız sürümü hâlâ `ifVersion` ise değiştirir, bakiyeler için |
+| `fetch` | `services` içindeki bir servise sorar |
+| `mail.send` | Siparişin alıcısına veya bir müşteriye yazar |
+| `orderInfo.put` | Alıcının siparişte gördüğü satırlar ekler |
+| `credit.give` | Müşteriye mağaza kredisi verir |
+| `shop` | Para birimi, dil ve saat dilimi |
+| `me`, `customer` | Sayfayı panelde veya mağazada kullanan kişi |
+| `orders.get`, `products.list` ve diğerleri | [Admin API](/develop/api) çağrıları, her biri kendi yetkisiyle |
+
+Her Admin API çağrısının alanları [`packages/contract/src/admin`](https://github.com/openmers/openmers/tree/main/packages/contract/src/admin) klasöründe. [Skill dosyası](https://docs.openmers.com/skills.md) bütün çağrıları yetkiye göre listeler.
+
+## Hangi olaylar var?
+
+`order.placed`, `order.amended`, `order.fulfilled`, `order.completed`, `order.cancelled`, `fulfillment.shipped`, `fulfillment.delivered`, `return.requested`, `return.approved`, `return.rejected`, `refund.settled`, `refund.failed`, `review.pending` ve `stock.low`.
+
+İşlev `{ id, event, data }` alır. `data` içinde `{ "order": "ord_..." }` gibi kimlikler bulunur. Bir olay iki kez gelebilir, bu yüzden kaydınızın anahtarı olarak bu kimliği kullanın.
+
+## Dış servis nasıl çağrılır?
+
+Adresini ve anahtarının adını `services` altına yazın, anahtarın geleceği yere adı çift süslü parantezle koyun. Taslağın sayfası anahtarı sorar. Kod anahtarı hiç görmez.
+
+```js
+const answer = await store("fetch", {
+  url: "https://api.example.com/licences/42",
+  headers: { authorization: "Bearer {{EXAMPLE_KEY}}" },
+})
+if (answer.status !== 200) throw new Error("The licence service did not answer.")
+const licence = JSON.parse(answer.text)
+```
+
+## Bir sipariş nasıl reddedilir?
+
+`checkout.rule` altındaki işlev sipariş verilmeden hemen önce çalışır. Geçirmek için `null`, reddetmek için alıcının dilinde bir mesaj döndürün. Bir saniyesi vardır ve mağazayı yalnız okuyabilir.
+
+```js title="check.js"
+export default async ({ fields, lang }, { store }) => {
+  if (await store("records.get", { type: "licence", key: fields.licence })) return null
+  const message = lang === "tr" ? "Bu lisans bulunamadı." : "This licence was not found."
+  return { message, field: "licence" }
+}
+```
+
+## Bir sayfa neleri kullanabilir?
+
+- `react`, `@openmers/ui` ve `@openmers/ui/icons`
+- `@openmers/app` içinden `shop`: `run`, görseller için `upload`, mağazanın bir sayfasına gitmek için `open`, gizli ödeme alanını doldurmak için `answer`
+- `recharts`, `qrcode.react` ve Editor.js
+- kendi dosyalarınız
+
+Sayfanın kendi ağı, çerezi ve deposu yoktur. Mağazadaki sayfalar `lang` ve `query`, ürün bölümü `lang` ve `product` alır.
+
+`storefront.functions` altındaki işlevleri herkes istediği girdiyle çalıştırabilir. Girdiyi orada denetleyin ve başkasının verisini asla döndürmeyin.
+
+## Sınırlar neler?
+
+| | |
+| --- | --- |
+| Dosya | 50 dosya, toplam 512 KB |
+| Süre | İşlev için 10, ziyaretçinin çalıştırdığı işlev için 5, ödeme kuralı için 1 saniye |
+| Ziyaretçi | Kişi başına dakikada 60 çalıştırma |
+| Zamanlama | 10 tane, en sık beş dakikada bir |
+| Paket | Yukarıdakilerin dışında npm paketi yok |
+
+## Tam örnek var mı?
+
+Evet, [randevu ve sadakat puanı](https://github.com/openmers/openmers/tree/main/apps/admin/src/storeAppExamples). Asistan da bunlardan birinden taslak açabilir.

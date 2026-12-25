@@ -1,3 +1,4 @@
+import { join } from "node:path"
 import type { Scene } from "../scene"
 
 /** Tasks of the pages about settings. */
@@ -134,6 +135,17 @@ export const settings: Scene[] = [
       await cam.type(page.locator("main fieldset input").last(), "G-ABC1234567")
       await cam.still()
       await cam.click(button("save"), 1500)
+    },
+  },
+  {
+    id: "app",
+    film: async ({ page, cam, menu, button }) => {
+      await menu("/settings/apps")
+      await cam.still(button("upload_app"))
+      const folder = join(import.meta.dirname, "../packing-list")
+      page.once("filechooser", (chooser) => chooser.setFiles(folder))
+      await cam.click(button("upload_app"), 2500)
+      await cam.still(button("apply"))
     },
   },
   {

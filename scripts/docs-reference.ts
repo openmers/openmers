@@ -3,10 +3,12 @@
 // Turkish version, when a picture of `pnpm docs:media` is missing or unused, or when a setting of `.env.example` is not described.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { restOpenApi } from "../apps/api/src/rpc"
+import { appReference } from "../apps/api/src/admin/storeApps/guide"
+import { restOpenApi, rpcAdminRoutes } from "../apps/api/src/rpc"
 import { contract } from "../packages/contract/src"
 import { type AnyProcedure, isProcedure } from "../packages/contract/src/shared/procedure"
 import { allPermissions } from "../packages/core/src"
+import { SKILL } from "./docs-skill"
 
 const site = join(import.meta.dirname, "../apps/docs")
 const check = process.argv.includes("--check")
@@ -100,6 +102,8 @@ put(
   ),
 )
 
+put("public/skills.md", `${SKILL}\n\n${appReference(rpcAdminRoutes)}\n`)
+
 const document = restOpenApi()
 const paths = Object.fromEntries(
   Object.entries(document.paths).map(([path, item]) => {
@@ -142,6 +146,17 @@ for (const [lang, files] of [
   for (const file of readdirSync(join(site, "docs/media", lang))) {
     if (!used.has(`${lang}/${file}`))
       problems.push(`docs/media/${lang}/${file} is not shown on any page`)
+  }
+}
+
+// The app that is built step by step is a real one, which `examples.test.ts` checks.
+const lesson = join(site, "../../integration-tests/docs-media/packing-list")
+for (const file of readdirSync(lesson)) {
+  const text = readFileSync(join(lesson, file), "utf8")
+  for (const page of ["docs/develop/first-app.mdx", "docs/tr/develop/first-app.mdx"]) {
+    if (!readFileSync(join(site, page), "utf8").includes(`title="${file}"\n${text}\`\`\``)) {
+      problems.push(`${page}: ${file} differs from integration-tests/docs-media/packing-list`)
+    }
   }
 }
 

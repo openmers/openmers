@@ -1,0 +1,37 @@
+---
+title: "How do you build an app for Openmers?"
+description: "Three kinds of apps, which one fits your idea, and where to start with each."
+sidebar:
+  label: "Apps"
+---
+
+An app adds something the shop does not have. You can write one in your own editor, have a [coding agent](/develop/coding-agents) write it, or describe it to the [shop's assistant](/agent/small-apps).
+
+## Which kind do you need?
+
+| Your idea | Kind | Start here |
+| --- | --- | --- |
+| A page in the admin or the shop, a reaction to an order, a schedule, a question at the checkout | Small app, runs inside the shop | [Your first app](/develop/first-app) |
+| Connect software that already exists, such as an ERP or a warehouse | Outside app, runs on your own server | [Outside apps](/develop/outside-apps) |
+| A payment, e-mail or SMS service | Module, part of the source code | [Provider modules](/develop/modules) |
+
+If you are not sure, take the small app. It needs no server, no build step and no login of its own.
+
+## What can a small app do?
+
+- show a page in the admin
+- show pages at `/apps/<name>` in the shop, and a part on every product page
+- run after events such as `order.placed`, or on a schedule
+- ask extra questions at the checkout and refuse an order
+- write to the buyer of an order, or give store credit up to a daily limit
+- call outside services with a key that its code never sees
+
+It cannot take payments, change prices in the cart or add pages to the customer account.
+
+## Who decides what goes live?
+
+A person. Every upload is a draft with a page that shows the code, the permissions and the events. Nothing runs in the shop until someone with the right to manage apps presses **Apply**.
+
+## Is there an app store?
+
+Not yet. You give the folder of your app to the shop owner, or share it as a repository, and they upload it under **Settings → Apps**.

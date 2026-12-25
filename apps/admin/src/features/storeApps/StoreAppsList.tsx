@@ -8,23 +8,27 @@ import {
   Text,
   toast,
 } from "@openmers/ui"
+import { Blocks } from "@openmers/ui/icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
-import { SettingsSection } from "../../components/SettingsPage"
+import { EmptyCard, SettingsSection } from "../../components/SettingsPage"
 import { rpc } from "../../lib/api"
 import { formatDate } from "../../lib/format"
 import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
 import { permissionsLabel, serverErrorMessage } from "../apps/appsForm"
 import { AppHealth } from "./AppHealth"
+import { UploadApp } from "./UploadApp"
 
 type StoreApp = Awaited<ReturnType<typeof rpc.admin.storeApps.list>>["items"][number]
 
-/** Small apps written for this shop, with their open drafts; absent while there are none. */
+/** Small apps written for this shop, with their open drafts; those who may add one always see it. */
 export function StoreAppsList() {
+  const { canGlobal } = usePermissions()
+  const canWrite = canGlobal("apps:write")
   const query = useQuery(rpc.admin.storeApps.list.queryOptions())
   if (query.error) return <Alert variant="error">{serverErrorMessage(query.error)}</Alert>
-  if (!query.data || query.data.items.length === 0) return null
+  if (!query.data || (query.data.items.length === 0 && !canWrite)) return null
   return (
     <SettingsSection
       title={m.this_shops_own_apps()}
@@ -33,13 +37,30 @@ export function StoreAppsList() {
       {query.data.available ? null : (
         <Alert variant="warning">{m.this_server_is_not_set_up_to_run()}</Alert>
       )}
-      <Container className="py-1">
-        <ul className="flex flex-col divide-y">
-          {query.data.items.map((app) => (
-            <AppRow key={app.key} app={app} />
-          ))}
-        </ul>
-      </Container>
+      {query.data.items.length === 0 ? (
+        <EmptyCard
+          icon={Blocks}
+          title={m.no_own_apps_yet()}
+          description={m.describe_an_app_to_the_assistant_or_upload()}
+        >
+          <UploadApp />
+        </EmptyCard>
+      ) : (
+        <>
+          <Container className="py-1">
+            <ul className="flex flex-col divide-y">
+              {query.data.items.map((app) => (
+                <AppRow key={app.key} app={app} />
+              ))}
+            </ul>
+          </Container>
+          {canWrite ? (
+            <div className="flex justify-end">
+              <UploadApp />
+            </div>
+          ) : null}
+        </>
+      )}
     </SettingsSection>
   )
 }
