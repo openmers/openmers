@@ -1,6 +1,14 @@
 import { z } from "zod"
 import { appIconSchema } from "../shared/appIconSchema"
 
+/** Where files were read on GitHub; `ref` NULL is the default branch, `folder` empty the root. */
+export const sourceSchema = z.object({
+  repo: z.string(),
+  ref: z.string().nullable(),
+  folder: z.string(),
+  commit: z.string(),
+})
+
 /** What a person reads before a draft of a small app goes live. */
 export const reviewSchema = z.object({
   id: z.string(),
@@ -10,6 +18,8 @@ export const reviewSchema = z.object({
   revision: z.number().int(),
   liveVersion: z.number().int().nullable(),
   outdated: z.boolean(),
+  /** NULL for files written here or uploaded. */
+  source: sourceSchema.nullable(),
   /** What has to be fixed before the draft can go live. */
   problems: z.array(z.string()),
   files: z.array(z.object({ name: z.string(), bytes: z.number().int() })),

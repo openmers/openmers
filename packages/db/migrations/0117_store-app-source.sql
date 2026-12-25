@@ -1,0 +1,1 @@
+ALTER TABLE `store_app_drafts` ADD `source` text;

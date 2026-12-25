@@ -10,6 +10,7 @@ import {
   runResultSchema,
   viewName,
 } from "./storeAppsDrafts"
+import { sourceSchema } from "./storeAppsReview"
 
 export { STORE_APP_EXAMPLES } from "./storeAppsDrafts"
 
@@ -31,7 +32,15 @@ const appSchema = z.object({
     error: z.string().nullable(),
     unused: z.boolean(),
   }),
-  drafts: z.array(z.object({ id: z.string(), updatedAt: z.number().int() })),
+  /** Where the live version came from; NULL for one written here or uploaded. */
+  source: sourceSchema.nullable(),
+  drafts: z.array(
+    z.object({
+      id: z.string(),
+      updatedAt: z.number().int(),
+      source: sourceSchema.nullable(),
+    }),
+  ),
 })
 
 /** The live app, or one of its drafts while it is being tried. */

@@ -1,6 +1,6 @@
 import { type AppIconChoice, DEFAULT_APP_ICON } from "@openmers/contract/appIcon"
-import { storeAppDrafts, storeApps, storeAppVersions } from "@openmers/db"
-import { and, asc, desc, eq, sql } from "drizzle-orm"
+import { type StoreAppSource, storeAppDrafts, storeApps, storeAppVersions } from "@openmers/db"
+import { and, asc, desc, eq, ne, sql } from "drizzle-orm"
 import { affected, type Platform } from "../../platform"
 import { auditStatement } from "../audit"
 import { healthOf, type StoreAppHealth } from "./health"
@@ -17,7 +17,9 @@ export type StoreAppSummary = {
   permissions: string[]
   hasPage: boolean
   health: StoreAppHealth
-  drafts: { id: string; updatedAt: number }[]
+  /** Where the live version came from; NULL for one written here or uploaded. */
+  source: StoreAppSource | null
+  drafts: { id: string; updatedAt: number; source: StoreAppSource | null }[]
 }
 
 /** Every app that is live or being drafted, oldest first. */
@@ -44,15 +46,18 @@ export async function listStoreApps(
     .select({
       id: storeAppDrafts.publicId,
       appId: storeAppDrafts.appId,
+      status: storeAppDrafts.status,
       updatedAt: storeAppDrafts.updatedAt,
+      source: storeAppDrafts.source,
     })
     .from(storeAppDrafts)
-    .where(eq(storeAppDrafts.status, "open"))
-    .orderBy(desc(storeAppDrafts.updatedAt))
+    .where(ne(storeAppDrafts.status, "discarded"))
+    .orderBy(desc(storeAppDrafts.updatedAt), desc(storeAppDrafts.id))
   return (
     rows
       .map(({ app, manifest, since }) => {
         const live = manifest as StoreAppManifest | null
+        const own = drafts.filter((draft) => draft.appId === app.id)
         return {
           key: app.key,
           name: app.name,
@@ -63,9 +68,10 @@ export async function listStoreApps(
           permissions: live?.permissions ?? [],
           hasPage: live?.page !== undefined,
           health: healthOf(app, live && since !== null ? { manifest: live, since } : null, now),
-          drafts: drafts
-            .filter((draft) => draft.appId === app.id)
-            .map(({ id, updatedAt }) => ({ id, updatedAt })),
+          source: own.find((draft) => draft.status === "applied")?.source ?? null,
+          drafts: own
+            .filter((draft) => draft.status === "open")
+            .map(({ id, updatedAt, source }) => ({ id, updatedAt, source })),
         }
       })
       // a discarded first draft leaves an app that never was

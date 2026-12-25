@@ -20,6 +20,7 @@ export function reviewView(
     revision: draft.revision,
     liveVersion: draft.app.currentVersion,
     outdated: review.outdated,
+    source: draft.source,
     problems,
     files: Object.entries(review.files).map(([name, text]) => ({
       name,

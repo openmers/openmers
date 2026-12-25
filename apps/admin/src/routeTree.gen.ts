@@ -94,6 +94,7 @@ import { Route as AppSettingsAgentMemoryEntryRouteImport } from './routes/_app/s
 import { Route as AppSettingsApiKeysIndexRouteImport } from './routes/_app/settings/api-keys/index'
 import { Route as AppSettingsApiKeysNewRouteImport } from './routes/_app/settings/api-keys/new'
 import { Route as AppSettingsAppsIndexRouteImport } from './routes/_app/settings/apps/index'
+import { Route as AppSettingsAppsGithubRouteImport } from './routes/_app/settings/apps/github'
 import { Route as AppSettingsChannelsIndexRouteImport } from './routes/_app/settings/channels/index'
 import { Route as AppSettingsChannelsChannelIdRouteImport } from './routes/_app/settings/channels/$channelId'
 import { Route as AppSettingsCustomFieldsIndexRouteImport } from './routes/_app/settings/custom-fields/index'
@@ -579,6 +580,11 @@ const AppSettingsAppsIndexRoute = AppSettingsAppsIndexRouteImport.update({
   path: '/settings/apps/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsAppsGithubRoute = AppSettingsAppsGithubRouteImport.update({
+  id: '/settings/apps/github',
+  path: '/settings/apps/github',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsChannelsIndexRoute =
   AppSettingsChannelsIndexRouteImport.update({
     id: '/settings/channels/',
@@ -967,6 +973,7 @@ export interface FileRoutesByFullPath {
   '/settings/admins/invite': typeof AppSettingsAdminsInviteRoute
   '/settings/agent-memory/$entry': typeof AppSettingsAgentMemoryEntryRoute
   '/settings/api-keys/new': typeof AppSettingsApiKeysNewRoute
+  '/settings/apps/github': typeof AppSettingsAppsGithubRoute
   '/settings/channels/$channelId': typeof AppSettingsChannelsChannelIdRoute
   '/settings/customer-events/$pixel': typeof AppSettingsCustomerEventsPixelRoute
   '/settings/facets/new': typeof AppSettingsFacetsNewRoute
@@ -1107,6 +1114,7 @@ export interface FileRoutesByTo {
   '/settings/admins/invite': typeof AppSettingsAdminsInviteRoute
   '/settings/agent-memory/$entry': typeof AppSettingsAgentMemoryEntryRoute
   '/settings/api-keys/new': typeof AppSettingsApiKeysNewRoute
+  '/settings/apps/github': typeof AppSettingsAppsGithubRoute
   '/settings/channels/$channelId': typeof AppSettingsChannelsChannelIdRoute
   '/settings/customer-events/$pixel': typeof AppSettingsCustomerEventsPixelRoute
   '/settings/facets/new': typeof AppSettingsFacetsNewRoute
@@ -1250,6 +1258,7 @@ export interface FileRoutesById {
   '/_app/settings/admins/invite': typeof AppSettingsAdminsInviteRoute
   '/_app/settings/agent-memory/$entry': typeof AppSettingsAgentMemoryEntryRoute
   '/_app/settings/api-keys/new': typeof AppSettingsApiKeysNewRoute
+  '/_app/settings/apps/github': typeof AppSettingsAppsGithubRoute
   '/_app/settings/channels/$channelId': typeof AppSettingsChannelsChannelIdRoute
   '/_app/settings/customer-events/$pixel': typeof AppSettingsCustomerEventsPixelRoute
   '/_app/settings/facets/new': typeof AppSettingsFacetsNewRoute
@@ -1392,6 +1401,7 @@ export interface FileRouteTypes {
     | '/settings/admins/invite'
     | '/settings/agent-memory/$entry'
     | '/settings/api-keys/new'
+    | '/settings/apps/github'
     | '/settings/channels/$channelId'
     | '/settings/customer-events/$pixel'
     | '/settings/facets/new'
@@ -1532,6 +1542,7 @@ export interface FileRouteTypes {
     | '/settings/admins/invite'
     | '/settings/agent-memory/$entry'
     | '/settings/api-keys/new'
+    | '/settings/apps/github'
     | '/settings/channels/$channelId'
     | '/settings/customer-events/$pixel'
     | '/settings/facets/new'
@@ -1674,6 +1685,7 @@ export interface FileRouteTypes {
     | '/_app/settings/admins/invite'
     | '/_app/settings/agent-memory/$entry'
     | '/_app/settings/api-keys/new'
+    | '/_app/settings/apps/github'
     | '/_app/settings/channels/$channelId'
     | '/_app/settings/customer-events/$pixel'
     | '/_app/settings/facets/new'
@@ -2345,6 +2357,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsAppsIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/apps/github': {
+      id: '/_app/settings/apps/github'
+      path: '/settings/apps/github'
+      fullPath: '/settings/apps/github'
+      preLoaderRoute: typeof AppSettingsAppsGithubRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/channels/': {
       id: '/_app/settings/channels/'
       path: '/settings/channels'
@@ -2803,6 +2822,7 @@ interface AppRouteChildren {
   AppSettingsAdminsInviteRoute: typeof AppSettingsAdminsInviteRoute
   AppSettingsAgentMemoryEntryRoute: typeof AppSettingsAgentMemoryEntryRoute
   AppSettingsApiKeysNewRoute: typeof AppSettingsApiKeysNewRoute
+  AppSettingsAppsGithubRoute: typeof AppSettingsAppsGithubRoute
   AppSettingsChannelsChannelIdRoute: typeof AppSettingsChannelsChannelIdRoute
   AppSettingsCustomerEventsPixelRoute: typeof AppSettingsCustomerEventsPixelRoute
   AppSettingsFacetsNewRoute: typeof AppSettingsFacetsNewRoute
@@ -2937,6 +2957,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsAdminsInviteRoute: AppSettingsAdminsInviteRoute,
   AppSettingsAgentMemoryEntryRoute: AppSettingsAgentMemoryEntryRoute,
   AppSettingsApiKeysNewRoute: AppSettingsApiKeysNewRoute,
+  AppSettingsAppsGithubRoute: AppSettingsAppsGithubRoute,
   AppSettingsChannelsChannelIdRoute: AppSettingsChannelsChannelIdRoute,
   AppSettingsCustomerEventsPixelRoute: AppSettingsCustomerEventsPixelRoute,
   AppSettingsFacetsNewRoute: AppSettingsFacetsNewRoute,

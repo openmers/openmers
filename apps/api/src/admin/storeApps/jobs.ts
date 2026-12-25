@@ -1,9 +1,11 @@
 import {
   defineHandlers,
+  draftOfUpdate,
   type JobHandler,
   type JobHandlers,
   loadChannels,
   loadLiveCode,
+  logError,
   noteFailedRun,
   noteGoodRun,
   type Platform,
@@ -61,6 +63,11 @@ const runQueued =
       throw new Error(`${key}: who applied this app has no access any more; apply it again`)
     }
     if (run === STORE_APP_CHECK) {
+      const ctx = { platform, now, actor: { type: "system" as const } }
+      // tomorrow is soon enough when GitHub does not answer
+      await draftOfUpdate(ctx, { key, unattended: true }, fetch).catch((error) =>
+        logError(`${key}: could not look for an update`, error),
+      )
       const [problem] = await checkApp(context, app)
       // once more in a minute, as a single failure may pass; then not before tomorrow
       if (problem && job.attempts === 0) throw new Error(`${key}: ${problem}`)

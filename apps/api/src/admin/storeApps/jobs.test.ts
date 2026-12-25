@@ -6,7 +6,7 @@ import {
   runOutboxOnce,
   setStoreAppEnabled,
 } from "@openmers/core"
-import { afterAll, afterEach, describe, expect, it } from "vitest"
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest"
 import { closeAll, harness, NOW } from "../agent/__testing__/harness"
 import { testCodeRunner } from "./__testing__/codeRunner"
 import { storeAppClock, storeAppHandlers } from "./jobs"
@@ -117,6 +117,25 @@ describe("runs of small apps from the outbox", () => {
       .run()
     await work(early + 3_600_000)
     expect(health(sqlite)).toEqual({ failures: 0, last_error: null, alerted_at: null })
+  })
+
+  it("looks at GitHub once a day for an app from there, and goes on when it does not answer", async () => {
+    const { platform, sqlite, work, jobs } = await setup("return 1", {})
+    const source = JSON.stringify({ repo: "acme/log", ref: null, folder: "", commit: "a1" })
+    sqlite.write.prepare("UPDATE store_app_drafts SET source = ?").run(source)
+    const asked = vi.fn(async () => new Response("busy", { status: 503 }))
+    vi.stubGlobal("fetch", asked)
+    const quiet = vi.spyOn(console, "error").mockReturnValue()
+    const early = Date.UTC(2023, 10, 15, 5, 17)
+    await storeAppClock(platform, early)
+    await work(early)
+    vi.unstubAllGlobals()
+    quiet.mockRestore()
+    expect(asked).toHaveBeenCalledExactlyOnceWith(
+      "https://codeload.github.com/acme/log/tar.gz/HEAD",
+      expect.anything(),
+    )
+    expect(jobs()).toEqual([{ status: "sent", last_error: null }])
   })
 
   it("stops when the person who applied it is gone", async () => {

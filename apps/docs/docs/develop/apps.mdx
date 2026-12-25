@@ -34,4 +34,29 @@ A person. Every upload is a draft with a page that shows the code, the permissio
 
 ## Is there an app store?
 
-Not yet. You give the folder of your app to the shop owner, or share it as a repository, and they upload it under **Settings → Apps**.
+Not yet. Put your app into a public GitHub repository and give its address to the shop owner. They add it under **Settings → Apps → Add from GitHub**. Without a repository, they can upload its folder.
+
+## How do shops add an app from GitHub?
+
+![Add from GitHub opens and takes an address](../media/en/app-github.webp)
+
+`app.json` has to be at the top of the repository or of the folder you link to. These addresses work:
+
+| Address | What is taken |
+| --- | --- |
+| `https://github.com/owner/app` | The default branch |
+| `https://github.com/owner/app/tree/v1` | A branch or a tag |
+| `https://github.com/owner/apps/tree/main/packing-list` | One folder of a repository with several apps |
+
+![The address of a repository in Add from GitHub](../media/en/app-github-1.webp)
+
+Openmers takes the scripts and `app.json`, and leaves out tests, `package.json` and hidden files. There is nothing to publish or build. Private repositories do not work yet.
+
+## How do updates reach the shop?
+
+Every morning the shop looks at the repository of each live app. When the app's files changed, it opens a draft and the app shows **Update available**. **Check for updates** looks right away. The version that is live keeps running until someone applies the draft.
+
+- Every commit to the branch counts as an update. Work on another branch, and merge when it is ready for shops.
+- An app added from a tag stays at that tag.
+- A discarded update is not offered again until the next commit.
+- When a version written or uploaded in the shop goes live, or an older version is brought back, the shop stops looking. Add the address again with the key of the app to go back to the repository.

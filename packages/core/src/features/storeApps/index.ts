@@ -9,6 +9,7 @@ export {
 export { type LocalText, textIn } from "./checkoutManifest"
 export { createDraft, type DraftRow, discardDraft, editDraft, loadDraft } from "./drafts"
 export { readFiles } from "./files"
+export { draftFromGithub, draftOfUpdate } from "./fromGithub"
 export {
   healthOf,
   liveAppFiles,

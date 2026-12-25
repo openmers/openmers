@@ -4,6 +4,8 @@ import {
   createDraft,
   type DraftReview,
   discardDraft,
+  draftFromGithub,
+  draftOfUpdate,
   editDraft,
   listStoreApps,
   listStoreAppVersions,
@@ -47,6 +49,8 @@ const versions = fromContract(shape.versions)
 const check = fromContract(shape.check)
 const setEnabled = fromContract(shape.setEnabled)
 const create = fromContract(shape.drafts.create)
+const fromGithub = fromContract(shape.drafts.fromGithub)
+const update = fromContract(shape.drafts.update)
 const review = fromContract(shape.drafts.review)
 const getFile = fromContract(shape.drafts.files.get)
 const write = fromContract(shape.drafts.files.write)
@@ -146,6 +150,14 @@ export const storeAppsRoutes = new Hono<RpcEnv>()
     const files = example && examples[example]
     const { publicId } = await createDraft(writeCtx(c.var.rpc), { ...input, files })
     return c.json({ id: publicId }, 200)
+  })
+  .post("/drafts/fromGithub", fromGithub.guard, fromGithub.input, async (c) => {
+    const { publicId } = await draftFromGithub(writeCtx(c.var.rpc), c.req.valid("json"), fetch)
+    return c.json({ id: publicId }, 200)
+  })
+  .post("/drafts/update", update.guard, update.input, async (c) => {
+    const draft = await draftOfUpdate(writeCtx(c.var.rpc), c.req.valid("json"), fetch)
+    return c.json({ id: draft?.publicId ?? null }, 200)
   })
   .post("/drafts/review", review.guard, review.input, async (c) => {
     const { platform, ctx } = c.var.rpc

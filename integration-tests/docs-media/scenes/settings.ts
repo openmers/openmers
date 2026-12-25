@@ -149,6 +149,15 @@ export const settings: Scene[] = [
     },
   },
   {
+    id: "app-github",
+    film: async ({ cam, menu, link, button, id }) => {
+      await menu("/settings/apps")
+      await cam.click(link("add_from_github"))
+      await cam.type(id("github-address"), "https://github.com/owner/packing-list")
+      await cam.still(button("open_as_draft"))
+    },
+  },
+  {
     id: "invite",
     film: async ({ page, cam, menu, link, button, id, t, say }) => {
       await menu("/settings/admins")

@@ -18,6 +18,7 @@ import { usePermissions } from "../../lib/permissions"
 import { m } from "../../paraglide/messages.js"
 import { permissionsLabel, serverErrorMessage } from "../apps/appsForm"
 import { AppHealth } from "./AppHealth"
+import { CheckForUpdate, SourceLink } from "./AppSource"
 import { StoreAppIcon } from "./StoreAppIcon"
 import { UploadApp } from "./UploadApp"
 
@@ -44,7 +45,7 @@ export function StoreAppsList() {
           title={m.no_own_apps_yet()}
           description={m.describe_an_app_to_the_assistant_or_upload()}
         >
-          <UploadApp />
+          <AddApp />
         </EmptyCard>
       ) : (
         <>
@@ -57,7 +58,7 @@ export function StoreAppsList() {
           </Container>
           {canWrite ? (
             <div className="flex justify-end">
-              <UploadApp />
+              <AddApp />
             </div>
           ) : null}
         </>
@@ -66,16 +67,30 @@ export function StoreAppsList() {
   )
 }
 
+function AddApp() {
+  return (
+    <div className="flex flex-wrap justify-center gap-2">
+      <Link to="/settings/apps/github" className={buttonVariants({ variant: "secondary" })}>
+        {m.add_from_github()}
+      </Link>
+      <UploadApp />
+    </div>
+  )
+}
+
 function AppRow({ app }: { app: StoreApp }) {
   const live = app.currentVersion !== null
   return (
     <li className="flex flex-wrap items-center gap-3 py-3">
       <StoreAppIcon icon={app.icon} />
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
+      <div className="flex min-w-56 flex-1 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <Text weight="plus">{app.name}</Text>
           <AppStatus app={app} />
           {live ? <Badge>{m.version_2({ currentVersion: app.currentVersion ?? 0 })}</Badge> : null}
+          {live && app.drafts.some((draft) => draft.source) ? (
+            <Badge color="blue">{m.update_available()}</Badge>
+          ) : null}
         </div>
         {app.description ? <Text size="small">{app.description}</Text> : null}
         {live ? (
@@ -83,6 +98,7 @@ function AppRow({ app }: { app: StoreApp }) {
             {m.may_use({ permissions: permissionsLabel(app.permissions) })}
           </Text>
         ) : null}
+        {app.source ? <SourceLink source={app.source} /> : null}
         <AppHealth app={app} />
         {app.drafts.map((draft) => (
           <Link
@@ -91,7 +107,9 @@ function AppRow({ app }: { app: StoreApp }) {
             params={{ draftId: draft.id }}
             className="text-sm text-link hover:underline"
           >
-            {m.review_draft_from({ updatedAt: formatDate(draft.updatedAt) })}
+            {live && draft.source
+              ? m.review_update_from({ updatedAt: formatDate(draft.updatedAt) })
+              : m.review_draft_from({ updatedAt: formatDate(draft.updatedAt) })}
           </Link>
         ))}
       </div>
@@ -104,6 +122,7 @@ function AppRow({ app }: { app: StoreApp }) {
           {m.open()}
         </Link>
       ) : null}
+      {app.source ? <CheckForUpdate appKey={app.key} /> : null}
       {live ? <PauseApp app={app} /> : null}
       {live ? (
         <Link

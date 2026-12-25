@@ -20,7 +20,7 @@ const app = {
   permissions: ["orders:read"],
   hasPage: true,
   health: { state: "ok", error: null, unused: false },
-  drafts: [{ id: "sad_1", updatedAt: 0 }],
+  drafts: [{ id: "sad_1", updatedAt: 0, source: null }],
 }
 const review = (more: object = {}) => ({
   id: "sad_1",

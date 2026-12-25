@@ -1,4 +1,4 @@
-import { storeAppDrafts, storeApps, storeAppVersions } from "@openmers/db"
+import { type StoreAppSource, storeAppDrafts, storeApps, storeAppVersions } from "@openmers/db"
 import { and, eq, sql } from "drizzle-orm"
 import { affected, sqlStatement } from "../../platform"
 import { newPublicId } from "../ids"
@@ -14,6 +14,7 @@ export type DraftRow = {
   baseVersion: number | null
   files: FileMap
   revision: number
+  source: StoreAppSource | null
   app: Pick<
     typeof storeApps.$inferSelect,
     "id" | "key" | "name" | "currentVersion" | "enabled" | "passOnFailure"
@@ -60,6 +61,8 @@ export async function createDraft(
     version?: number
     /** First files of a new app. */
     files?: Readonly<Record<string, string>>
+    /** The files come from GitHub; these also take the place of those of a live app. */
+    source?: StoreAppSource
   },
 ): Promise<{ publicId: string }> {
   const { db } = ctx.platform
@@ -80,7 +83,7 @@ export async function createDraft(
   ])
   const [app] = await db.select().from(storeApps).where(eq(storeApps.key, input.key)).limit(1)
   if (!app) throw new StoreAppError("NOT_FOUND", `no app ${input.key}`)
-  if (input.files && app.currentVersion !== null) {
+  if (input.files && !input.source && app.currentVersion !== null) {
     throw new StoreAppError("INVALID_INPUT", `there is an app ${input.key} already; use a new key`)
   }
   const from = input.version ?? app.currentVersion
@@ -96,6 +99,7 @@ export async function createDraft(
         appId: app.id,
         baseVersion: app.currentVersion,
         files: start.files,
+        source: input.source,
         status: "open",
         createdAt: ctx.now,
         updatedAt: ctx.now,

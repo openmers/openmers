@@ -42,6 +42,26 @@ export const adminStoreAppDrafts = {
       }),
     )
     .output(z.object({ id: z.string() })),
+  fromGithub: adminProcedure("apps:write")
+    .meta(
+      agentTool({
+        risk: "write",
+        summary:
+          "Open a draft of an app from a public GitHub repository, or a branch, tag or folder of it. The key comes from its name; give one to choose it or to replace a live app.",
+      }),
+    )
+    .input(z.object({ address: z.string().trim().min(1).max(300), key: appKey.optional() }))
+    .output(z.object({ id: z.string() })),
+  update: adminProcedure("apps:write")
+    .meta(
+      agentTool({
+        risk: "write",
+        summary:
+          "Look for a newer version of a live app that came from GitHub; opens a draft of it, or answers null.",
+      }),
+    )
+    .input(z.object({ key: appKey }))
+    .output(z.object({ id: z.string().nullable() })),
   review: adminProcedure("apps:read")
     .meta(
       agentTool({

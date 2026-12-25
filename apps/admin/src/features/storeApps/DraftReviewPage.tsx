@@ -10,6 +10,7 @@ import { m } from "../../paraglide/messages.js"
 import { serverErrorMessage } from "../apps/appsForm"
 import { usePageTitle } from "../shell/usePageTitle"
 import { AppPageView } from "./AppPageView"
+import { DraftSource } from "./AppSource"
 import { DraftActions } from "./DraftActions"
 import { DraftChanges } from "./DraftChanges"
 import { DraftCheckout } from "./DraftCheckout"
@@ -45,6 +46,7 @@ export function DraftReviewPage({ id }: { id: string }) {
             {m.this_draft_was({ status: lower(statusLabel(review.status)) })}
           </Alert>
         )}
+        {open ? <DraftSource review={review} /> : null}
         {open && review.outdated ? (
           <Alert variant="warning">{m.a_newer_version_went_live_since_this_draft()}</Alert>
         ) : null}

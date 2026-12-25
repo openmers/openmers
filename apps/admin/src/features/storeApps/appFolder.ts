@@ -1,6 +1,4 @@
-/** Kept out: what an editor or a package manager adds beside the app's own files. */
-const EXTRA =
-  /(^|\/)(\.|node_modules\/)|\.d\.ts$|\.test\.[jt]sx?$|(^|\/)(package(-lock)?|tsconfig)\.json$/
+import { isAppFile } from "@openmers/contract/appFiles"
 
 export type AppFolder = { key: string; files: { name: string; text: string }[] }
 
@@ -9,7 +7,7 @@ export async function readAppFolder(chosen: readonly File[]): Promise<AppFolder>
   const files = chosen
     .map((file) => ({ file, path: file.webkitRelativePath }))
     .map(({ file, path }) => ({ file, name: path.slice(path.indexOf("/") + 1) }))
-    .filter(({ name }) => /\.(json|[jt]sx?)$/.test(name) && !EXTRA.test(name))
+    .filter(({ name }) => isAppFile(name))
   return {
     key: (chosen[0]?.webkitRelativePath.split("/")[0] ?? "").toLowerCase().replace(/[ _]+/g, "-"),
     files: await Promise.all(
