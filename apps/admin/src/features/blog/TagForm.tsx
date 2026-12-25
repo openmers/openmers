@@ -12,7 +12,7 @@ import {
 } from "@openmers/ui"
 import type { FormEvent, ReactNode } from "react"
 import { LanguageLabel } from "../../components/LanguageLabel"
-import { SlugField } from "../../components/SlugField"
+import { SlugField, useSlugs } from "../../components/SlugField"
 import { firstLanguage, shownTranslations, useShopLanguages } from "../../lib/languages"
 import { m } from "../../paraglide/messages.js"
 import type { TagErrors, TagFormValues, TagTranslationValues } from "./tagsForm"
@@ -39,6 +39,10 @@ export function TagForm({
 }) {
   const languages = useShopLanguages()
   const shown = shownTranslations(values.translations, languages)
+  const slugs = useSlugs(
+    values.translations,
+    values.translations.map((item) => item.name),
+  )
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -76,13 +80,19 @@ export function TagForm({
                     value={item.name}
                     maxLength={200}
                     aria-invalid={errors.translations ? true : undefined}
-                    onChange={(event) => rename(index, { name: event.target.value })}
+                    onChange={(event) =>
+                      rename(index, {
+                        name: event.target.value,
+                        slug: slugs.follow(item.lang, event.target.value, item.slug),
+                      })
+                    }
                   />
                 </div>
                 <SlugField
                   lang={item.lang}
                   value={item.slug}
                   name={item.name}
+                  slugs={slugs}
                   onChange={(slug) => rename(index, { slug })}
                 />
               </TabsContent>

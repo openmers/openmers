@@ -39,6 +39,8 @@ export type CloudflareEnv = {
   RATE_LIMITER_TIGHT?: RateLimitBinding
   /** Worker Loader (Workers Paid) behind `codeRunner`; without it the shop's own small apps are off. */
   LOADER?: WorkerLoaderBinding
+  /** VPC service of a model on a private network; without it the model is asked over the internet. */
+  LLM?: { fetch: typeof fetch }
   /** Cache purge REST API credentials; without both, tag purge is a no-op. */
   CF_ZONE_ID?: string
   CF_API_TOKEN?: string

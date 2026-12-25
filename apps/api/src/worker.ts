@@ -160,7 +160,7 @@ async function handleRequest(
       externalTax: httpExternalTaxPort(config),
       notify: { ...workingEmail(emailConfig(env)), sms: smsWorks(smsConfig(env)) },
       // Without its Durable Object the chat could start a turn but never finish or show it.
-      agent: env.AGENT ? agentRuntimeFromEnv(config) : undefined,
+      agent: env.AGENT ? agentRuntimeFromEnv(config, env.LLM) : undefined,
       keepAlive: (turn) => keepAlive?.(turn.then(wake, wake)),
       edge: cache
         ? {
@@ -185,7 +185,7 @@ async function tick(kind: "scheduled" | "queue", env: WorkerEnv, now: number): P
   try {
     const config = readWorkerEnv(env)
     const platform = platformFor(env, config, storageFor(env, config))
-    const configured = agentRuntimeFromEnv(config)
+    const configured = agentRuntimeFromEnv(config, env.LLM)
     // Agent runs take minutes: they start once the batch and maintenance are done.
     const agentRuns: (() => Promise<unknown>)[] = []
     const runtime = configured && {

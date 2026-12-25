@@ -17,6 +17,14 @@ OPENMERS_LLM_API_KEY=
 OPENMERS_LLM_MODEL=model-name
 ```
 
+A model on your own computer also works on Cloudflare, without opening it to the internet. Run a Cloudflare Tunnel on that computer, create a VPC service that leads to the model and add it to `apps/api/wrangler.jsonc`:
+
+```jsonc title="apps/api/wrangler.jsonc"
+"vpc_services": [{ "binding": "LLM", "service_id": "your-service-id" }]
+```
+
+Set `OPENMERS_LLM_BASE_URL` to the address on that computer, such as `http://localhost:11434/v1`. The assistant works while the computer and the tunnel are on.
+
 Restart the shop. The model has to support tool calls. Its provider charges you, and it receives what the assistant reads.
 
 ## What does it do without asking?

@@ -115,7 +115,7 @@ describe("ProductEdit", () => {
       publicId: "prod_1",
       version: 3,
       translations: [
-        { lang: "en", name: "Shirt", slug: "tshirt" },
+        { lang: "en", name: "Shirt", slug: "" },
         { lang: "tr", name: "Tişört", slug: "tisort" },
       ],
     })
@@ -227,7 +227,7 @@ describe("ProductCreate", () => {
     const { router } = renderApp("/products/new?embedded=1")
 
     await user.type(await screen.findByLabelText("Title"), "Mug")
-    await user.type(screen.getByLabelText("Address ending (slug)"), "mug")
+    expect(screen.getByLabelText("Address ending (slug)")).toHaveValue("mug")
     await user.type(screen.getByLabelText("SKU"), "MUG-1")
     await user.click(screen.getByRole("combobox", { name: "Tax category" }))
     await user.click(await screen.findByRole("option", { name: "Reduced" }))
@@ -238,7 +238,7 @@ describe("ProductCreate", () => {
     expect(router.state.location.search).toEqual({ embedded: 1 })
     expect(created).toBe(true)
     expect(api.callsTo("admin.products.create")[0]?.input).toMatchObject({
-      translations: [{ lang: "en", name: "Mug", slug: "mug" }],
+      translations: [{ lang: "en", name: "Mug" }],
       variants: [{ sku: "MUG-1", taxCategoryCode: "reduced" }],
     })
   })

@@ -3954,5 +3954,6 @@
   "rate_tax_note_in": "Your {from} prices are without tax, {to} prices include it. The rate does not add the tax: to add it, enter it as a percentage in the rule of the {to} price list.",
   "rate_tax_note_out": "Your {from} prices include tax, {to} prices are without it. The rate does not take the tax out: to do that, enter a decrease in the rule of the {to} price list.",
   "address_ending": "Address ending (slug)",
-  "address_ending_hint": "The end of its web address. Change it as you like: letters, spaces and signs become a proper address. Left empty, it comes from the name. The old address leads to the new one."
+  "address_ending_hint": "Follows the title and changes with it. To write your own, choose Edit. The old address leads to the new one.",
+  "edit_address_ending": "Edit the address ending"
 }

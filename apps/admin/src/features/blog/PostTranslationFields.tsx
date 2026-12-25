@@ -12,7 +12,7 @@ import {
 import { useState } from "react"
 import { LanguageLabel } from "../../components/LanguageLabel"
 import { RichTextEditor } from "../../components/RichTextEditor"
-import { SlugField } from "../../components/SlugField"
+import { SlugField, useSlugs } from "../../components/SlugField"
 import { shownTranslations, useShopLanguages } from "../../lib/languages"
 import { m } from "../../paraglide/messages.js"
 import { renderContent } from "./markdown"
@@ -47,6 +47,10 @@ export function PostTranslationFields({
   onLangChange: (lang: string) => void
 }) {
   const shown = shownTranslations(values.translations, useShopLanguages())
+  const slugs = useSlugs(
+    values.translations,
+    values.translations.map((item) => item.title),
+  )
   const [preview, setPreview] = useState(false)
 
   return (
@@ -69,7 +73,10 @@ export function PostTranslationFields({
                 value={item.title}
                 aria-invalid={errors.translations ? true : undefined}
                 onChange={(event) =>
-                  renameTranslation(values, onChange, index, { title: event.target.value })
+                  renameTranslation(values, onChange, index, {
+                    title: event.target.value,
+                    slug: slugs.follow(item.lang, event.target.value, item.slug),
+                  })
                 }
               />
             </div>
@@ -77,6 +84,7 @@ export function PostTranslationFields({
               lang={item.lang}
               value={item.slug}
               name={item.title}
+              slugs={slugs}
               onChange={(slug) => renameTranslation(values, onChange, index, { slug })}
             />
             <div className="flex flex-col gap-1">

@@ -17,6 +17,14 @@ OPENMERS_LLM_API_KEY=
 OPENMERS_LLM_MODEL=model-adi
 ```
 
+Kendi bilgisayarınızdaki bir model de Cloudflare'da çalışır ve internete açılmaz. O bilgisayarda bir Cloudflare Tunnel çalıştırın, modele giden bir VPC servisi oluşturun ve `apps/api/wrangler.jsonc` dosyasına ekleyin:
+
+```jsonc title="apps/api/wrangler.jsonc"
+"vpc_services": [{ "binding": "LLM", "service_id": "servis-kimliginiz" }]
+```
+
+`OPENMERS_LLM_BASE_URL` için modelin o bilgisayardaki adresini yazın, örneğin `http://localhost:11434/v1`. Asistan, bilgisayar ve tünel açık olduğu sürece çalışır.
+
 Mağazayı yeniden başlatın. Modelin araç çağırmayı desteklemesi gerekir. Ücreti model sağlayıcınız alır ve asistanın okuduğu bilgiler ona gider.
 
 ## Hangi adımları sormadan yapar?

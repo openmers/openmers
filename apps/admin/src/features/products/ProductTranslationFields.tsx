@@ -1,7 +1,7 @@
 import { Hint, Input, Label, Tabs, TabsContent, TabsList, TabsTrigger } from "@openmers/ui"
 import { LanguageLabel } from "../../components/LanguageLabel"
 import { RichTextEditor } from "../../components/RichTextEditor"
-import { SlugField } from "../../components/SlugField"
+import { SlugField, useSlugs } from "../../components/SlugField"
 import { shownTranslations, useShopLanguages } from "../../lib/languages"
 import { m } from "../../paraglide/messages.js"
 import type { FieldErrors, ProductFormValues, ProductTranslationValues } from "./productFormState"
@@ -35,6 +35,10 @@ export function ProductTranslationFields({
   onLangChange: (lang: string) => void
 }) {
   const shown = shownTranslations(values.translations, useShopLanguages())
+  const slugs = useSlugs(
+    values.translations,
+    values.translations.map((item) => item.name),
+  )
   return (
     <div className="flex flex-col gap-2">
       <Label>{m.translations()}</Label>
@@ -57,7 +61,10 @@ export function ProductTranslationFields({
                 aria-invalid={errors.translations ? true : undefined}
                 aria-describedby={errors.translations ? "translations-error" : undefined}
                 onChange={(event) =>
-                  renameTranslation(values, onChange, index, { name: event.target.value })
+                  renameTranslation(values, onChange, index, {
+                    name: event.target.value,
+                    slug: slugs.follow(item.lang, event.target.value, item.slug),
+                  })
                 }
               />
             </div>
@@ -65,6 +72,7 @@ export function ProductTranslationFields({
               lang={item.lang}
               value={item.slug}
               name={item.name}
+              slugs={slugs}
               onChange={(slug) => renameTranslation(values, onChange, index, { slug })}
             />
             <div className="flex flex-col gap-1">

@@ -73,7 +73,9 @@
   },
   // The admin chat: one object per chat session keeps its turn running (`src/worker/agentRoom.ts`). It is
   // on once the vars OPENMERS_LLM_BASE_URL and OPENMERS_LLM_MODEL are set (any OpenAI-compatible API),
-  // with the secret OPENMERS_LLM_API_KEY.
+  // with the secret OPENMERS_LLM_API_KEY. A model on your own machine: run a Cloudflare Tunnel there, make
+  // a VPC service for it (`wrangler vpc service create`) and add the binding; nothing else can reach it.
+  // "vpc_services": [{ "binding": "LLM", "service_id": "REPLACE_ME" }],
   "durable_objects": { "bindings": [{ "name": "AGENT", "class_name": "AgentRoom" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["AgentRoom"] }],
   // The shop's own small apps run in Workers of their own. Needs Workers Paid: take the slashes off there.

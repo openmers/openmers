@@ -3954,5 +3954,6 @@
   "rate_tax_note_in": "{from} fiyatlarınız vergi hariç, {to} fiyatlarınız vergi dahil. Kur vergiyi eklemez. Eklemek için {to} fiyat listesinin kuralına vergi oranını artış yüzdesi olarak yazın.",
   "rate_tax_note_out": "{from} fiyatlarınız vergi dahil, {to} fiyatlarınız vergi hariç. Kur vergiyi düşmez. Düşmek için {to} fiyat listesinin kuralına azaltma yüzdesi yazın.",
   "address_ending": "Adres sonu (slug)",
-  "address_ending_hint": "Web adresinin sonu. İstediğiniz gibi değiştirin, harf, boşluk ve işaretler adrese uygun hâle gelir. Boş bırakırsanız addan üretilir. Eski adres yenisine yönlenir."
+  "address_ending_hint": "Başlıktan üretilir ve başlıkla birlikte değişir. Kendiniz yazmak için Düzenle'ye basın. Eski adres yenisine yönlenir.",
+  "edit_address_ending": "Adres sonunu düzenle"
 }

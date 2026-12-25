@@ -1,7 +1,7 @@
 import { Hint, Input, Label, Tabs, TabsContent, TabsList, TabsTrigger } from "@openmers/ui"
 import { LanguageLabel } from "../../components/LanguageLabel"
 import { RichTextEditor } from "../../components/RichTextEditor"
-import { SlugField } from "../../components/SlugField"
+import { SlugField, useSlugs } from "../../components/SlugField"
 import { shownTranslations, useShopLanguages } from "../../lib/languages"
 import { m } from "../../paraglide/messages.js"
 import type {
@@ -39,6 +39,10 @@ export function CollectionTranslationFields({
   onLangChange: (lang: string) => void
 }) {
   const shown = shownTranslations(values.translations, useShopLanguages())
+  const slugs = useSlugs(
+    values.translations,
+    values.translations.map((item) => item.name),
+  )
   return (
     <div className="flex flex-col gap-2">
       <Label>{m.names_and_slugs()}</Label>
@@ -59,7 +63,10 @@ export function CollectionTranslationFields({
                 value={item.name}
                 aria-invalid={errors.translations ? true : undefined}
                 onChange={(event) =>
-                  renameTranslation(values, onChange, index, { name: event.target.value })
+                  renameTranslation(values, onChange, index, {
+                    name: event.target.value,
+                    slug: slugs.follow(item.lang, event.target.value, item.slug),
+                  })
                 }
               />
             </div>
@@ -67,6 +74,7 @@ export function CollectionTranslationFields({
               lang={item.lang}
               value={item.slug}
               name={item.name}
+              slugs={slugs}
               onChange={(slug) => renameTranslation(values, onChange, index, { slug })}
             />
             <div className="flex flex-col gap-1">

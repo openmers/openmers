@@ -32,14 +32,20 @@ export function runtimeDefaultModel(
   return runtime.defaultModel ?? runtime.provider.model
 }
 
-/** Built from env at startup; `undefined` unless both base URL and model are set. */
-export function agentRuntimeFromEnv(env: {
-  OPENMERS_LLM_BASE_URL?: string
-  OPENMERS_LLM_API_KEY?: string
-  OPENMERS_LLM_MODEL?: string
-  OPENMERS_LLM_REASONING_EFFORT: Effort
-  AGENT_MODELS?: string
-}): AgentRuntime | undefined {
+/**
+ * Built from env at startup; `undefined` unless both base URL and model are set. `privateLlm` reaches
+ * a model the internet cannot (the Worker's `LLM` binding).
+ */
+export function agentRuntimeFromEnv(
+  env: {
+    OPENMERS_LLM_BASE_URL?: string
+    OPENMERS_LLM_API_KEY?: string
+    OPENMERS_LLM_MODEL?: string
+    OPENMERS_LLM_REASONING_EFFORT: Effort
+    AGENT_MODELS?: string
+  },
+  privateLlm?: { fetch: typeof fetch },
+): AgentRuntime | undefined {
   if (!env.OPENMERS_LLM_BASE_URL || !env.OPENMERS_LLM_MODEL) return undefined
   const defaultModel = env.OPENMERS_LLM_MODEL
   const extra = (env.AGENT_MODELS ?? "")
@@ -52,6 +58,7 @@ export function agentRuntimeFromEnv(env: {
       baseUrl: env.OPENMERS_LLM_BASE_URL,
       apiKey: env.OPENMERS_LLM_API_KEY,
       model: defaultModel,
+      fetch: privateLlm && ((input, init) => privateLlm.fetch(input, init)),
     }),
     effort: env.OPENMERS_LLM_REASONING_EFFORT,
     models,
