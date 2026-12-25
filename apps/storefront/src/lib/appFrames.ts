@@ -1,17 +1,37 @@
 import { hostAppFrame } from "@openmers/contract/appFrame"
+import { shareAppPage } from "./appShare"
 import { appFieldName } from "./checkoutAppFields"
 
 type Shown = {
   app: string
   view: string
+  /** The app may put items into the cart. */
+  cart: boolean
   vars: Record<string, string>
   props: Record<string, unknown>
 }
 
+/** Something the visitor pressed just now, so an app cannot change the cart or open windows by itself. */
+function pressed(): void {
+  if (navigator.userActivation?.isActive === false) throw new Error("Press a button first.")
+}
+
+async function post(path: string, body: Record<string, unknown>): Promise<unknown> {
+  const response = await fetch(path, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ ...body, lang: document.documentElement.lang }),
+  })
+  if (!response.ok) throw new Error(FAILED)
+  return response.json()
+}
+
+const FAILED = "This did not work. Please try again."
+
 type RunAnswer = { ok: boolean; output: unknown; message: string | null }
 
 async function start(iframe: HTMLIFrameElement, shown: Shown): Promise<void> {
-  const { app, view, vars, props } = shown
+  const { app, view, vars, props, cart } = shown
   const code = await fetch(`/app-code?${new URLSearchParams({ app, view })}`)
   // an app that was switched off meanwhile just is not there
   if (!code.ok) return iframe.remove()
@@ -24,15 +44,23 @@ async function start(iframe: HTMLIFrameElement, shown: Shown): Promise<void> {
     onAnswer: (key, value) => sessionStorage.setItem(appFieldName(`${app}.${key}`), value),
     onOpen: (path) => location.assign(path),
     run: async (run, input) => {
-      const response = await fetch("/app-run", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ app, run, input, lang: document.documentElement.lang }),
-      })
-      const answer: RunAnswer | null = response.ok ? await response.json() : null
-      if (!answer?.ok) throw new Error(answer?.message ?? "This did not work. Please try again.")
+      const answer = (await post("/app-run", { app, run, input })) as RunAnswer
+      if (!answer.ok) throw new Error(answer.message ?? FAILED)
       return answer.output
     },
+    items: (variants) => post("/app-items", { variants }),
+    share: async (what) => {
+      pressed()
+      return shareAppPage(what)
+    },
+    ...(cart
+      ? {
+          addToCart: async (lines) => {
+            pressed()
+            return post("/app-add", { lines })
+          },
+        }
+      : {}),
   })
   // only now: the frame asks for its page as soon as it has loaded
   iframe.src = "/admin/app-frame.html"

@@ -1,7 +1,6 @@
 import { contract, RpcError } from "@openmers/contract"
 import {
   addLine,
-  addMany,
   getCheckoutOptions,
   parseQuickOrderCsv,
   removeLine,
@@ -11,18 +10,17 @@ import {
 import { Hono } from "hono"
 import { type RpcEnv, shopContext } from "../../rpc/context"
 import { shopInput, shopOutput } from "../../rpc/shopRoute"
+import { addRows } from "./addRows"
 import { channelAddressChecker, shareTaxId } from "./checkoutAddress"
 import { couponRoutes } from "./coupons"
 import { currentCart, followMarketCurrency } from "./current"
-import { type Context, mutate, viewOut } from "./mutate"
+import { maxQuantity, mutate, viewOut } from "./mutate"
 import { choosePickup, pickupPlaces } from "./pickup"
 import { cartView } from "./view"
 
 const shape = contract.shop.cart
 const addManyOut = shopOutput(shape.addMany)
-
-const maxQuantity = async ({ ctx }: Context) =>
-  (await getCheckoutOptions(ctx.platform.db, ctx.channel.id)).maxQuantity
+const addLinesOut = shopOutput(shape.addLines)
 
 /**
  * Shop cart (`/rpc/shop/cart/*`): every write returns the recalculated view. Coupons must belong to a
@@ -64,34 +62,23 @@ export const cartRoutes = new Hono<RpcEnv>()
     return c.json(view, 200)
   })
   .post("/addMany", shopInput(shape.addMany), async (c) => {
-    const context = c.var.rpc
     const input = c.req.valid("json")
-    // Cookie-less requests get a fresh cart every time, so the per-cart key alone never trips.
-    const ip = await context.platform.rateLimit(`quickOrder:ip:${c.get("client")}`)
-    if (!ip.ok) throw new RpcError("RATE_LIMITED", { message: "too many quick orders" })
     const parsed = parseQuickOrderCsv(input.csv)
-    let results: { sku: string; quantity: number; status: string; code?: string }[] = []
-    const view = await mutate(
-      context,
-      async (cart) => {
-        // One request writes up to 500 lines, so it gets its own per-cart budget on top of the IP one.
-        const limit = await context.platform.rateLimit(`quickOrder:cart:${cart.data.cart.publicId}`)
-        if (!limit.ok) throw new RpcError("RATE_LIMITED", { message: "too many quick orders" })
-        const done = await addMany(context.ctx, {
-          max: await maxQuantity(context),
-          cartPublicId: cart.data.cart.publicId,
-          channelId: context.ctx.channel.id,
-          rows: parsed.rows,
-          version: input.version,
-        })
-        // Shoppers must not learn that a sku exists in another channel.
-        results = done.lines.map((line) =>
-          line.status === "not_in_channel" ? { ...line, status: "not_found" } : line,
-        )
-      },
-      true,
-    )
+    const { view, results } = await addRows(c.var.rpc, c.get("client"), {
+      rows: parsed.rows,
+      version: input.version,
+    })
     return c.json(addManyOut({ ...view, results, errors: parsed.errors }), 200)
+  })
+  .post("/addLines", shopInput(shape.addLines), async (c) => {
+    const { lines, version } = c.req.valid("json")
+    const { view, results } = await addRows(c.var.rpc, c.get("client"), {
+      rows: lines.map(({ variant, quantity }) => ({ sku: variant, quantity })),
+      by: "public_id",
+      version,
+    })
+    const named = results.map(({ sku, ...line }) => ({ variant: sku, ...line }))
+    return c.json(addLinesOut({ ...view, results: named }), 200)
   })
   .post("/updateLine", shopInput(shape.updateLine), async (c) => {
     const context = c.var.rpc

@@ -104,6 +104,30 @@ export async function productFeed(
   }
 }
 
+/** The given variants as the shop shows them, in the order asked; one that left the shop is left out. */
+export async function shopItems(
+  ctx: CatalogIndexCtx,
+  variantPublicIds: readonly string[],
+): Promise<FeedItem[]> {
+  const rows = await inChunks([...new Set(variantPublicIds)], (ids) =>
+    ctx.platform.db
+      .selectDistinct({ productId: productView.productId, data: productView.data })
+      .from(productVariants)
+      .innerJoin(productView, eq(productView.productId, productVariants.productId))
+      .where(
+        and(
+          inArray(productVariants.publicId, ids),
+          eq(productView.channelId, ctx.channel.id),
+          eq(productView.lang, ctx.lang),
+        ),
+      ),
+  )
+  const bare = { productType: null, googleCategory: null }
+  const all = rows.flatMap(({ data }) => variantItems(ctx, { data, ...bare }, new Map()))
+  const byId = new Map(all.map((item) => [item.variant, item]))
+  return variantPublicIds.flatMap((id) => byId.get(id) ?? [])
+}
+
 async function barcodes(ctx: CatalogIndexCtx, productIds: number[]) {
   const rows = await inChunks(productIds, (ids) =>
     ctx.platform.db

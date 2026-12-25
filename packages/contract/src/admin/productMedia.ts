@@ -1,7 +1,7 @@
 import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
-import { shopImage } from "../shop/catalog"
+import { shopImage } from "../shop/image"
 
 const id = z.string().trim().min(1).max(64)
 /** Whose images: those of one option value (`color`, `red`), or the product's own when missing. */

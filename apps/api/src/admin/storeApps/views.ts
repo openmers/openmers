@@ -45,6 +45,7 @@ export function reviewView(
             title: textIn(title, ["en"]),
           })),
           product: manifest.storefront.product !== undefined,
+          cart: manifest.storefront.cart !== undefined,
           functions: manifest.storefront.functions,
         }
       : null,

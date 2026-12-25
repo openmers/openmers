@@ -4,6 +4,9 @@ import { shopBackInStock } from "./backInStock"
 import { shopBlogComments } from "./blog"
 import { shopCart } from "./cart"
 import { shopCatalog } from "./catalog"
+
+export { shopImage } from "./image"
+
 import { shopCheckout } from "./checkout"
 import { shopDownloads } from "./downloads"
 import { shopHealth } from "./health"
@@ -64,7 +67,6 @@ export {
   shopCatalogCard,
   shopCatalogPage,
   shopCollection,
-  shopImage,
   shopMenu,
   shopPage,
 } from "./catalog"

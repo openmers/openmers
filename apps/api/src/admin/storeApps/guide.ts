@@ -47,6 +47,7 @@ name the app and word its admin page in the admin's language. The page gets \`la
   out, confirmed by the order, given back when cancelled, and a reminder goes out the day before. Create the
   product with fulfillmentType "digital" when nobody ships it: no delivery is then asked or charged.
 - loyalty-points: points for completed orders, taken back on refunds, which customers turn into store credit at /apps/<key>.
+- cart-share: a button on the cart page makes a link of the cart; who opens it puts everything into their own cart.
 - team-tasks: a shared to-do list in the admin; the simplest start for a page that keeps records.
 They also show how to write a race-free booking (records.claim) and a balance (records.update).
 
@@ -69,7 +70,7 @@ app.json: { "name", "description", "icon": { "glyph": "package", "color": "orang
   "checkout": { "fields": [{ "key": "idNo", "label": { "en": "ID number", "tr": "TC kimlik no" }, "required": true }],
     "rule": "check" },
   "storefront": { "pages": [{ "path": "", "title": { "en": "Check a licence", "tr": "Lisans sorgula" }, "file": "shop.tsx" }],
-    "product": { "file": "tester.tsx" }, "functions": ["verify"] },
+    "product": { "file": "tester.tsx" }, "cart": { "file": "cart.tsx" }, "functions": ["verify"] },
   "buyers": { "orderInfo": true, "mail": true, "credit": { "dailyMax": 10000 } },
   "services": [{ "host": "api.example.com", "key": "EXAMPLE_KEY" }] }
 icon is the app's sign in the menu, drawn in the shop's own style. glyph: ${APP_GLYPHS.join(", ")}. color: ${APP_COLORS.join(", ")}.
@@ -91,11 +92,11 @@ packages, no files or variables, no network but fetch below. await store(call, i
 - "health": "check" in app.json names a function for the daily check of an app that depends on others: it reads
   (a harmless fetch), compares the fields it needs and throws a plain sentence when they changed. The owners are told
   after two failures in a row; after ten the app's events and schedules stop until someone resumes it.
-- storefront shows views to everyone who visits the shop: pages at /apps/<key> (or /apps/<key>/<path>), and one part on
-  every product page. Only the functions listed there can be run by visitors, sixty times a minute each, five seconds at
+- storefront shows views to everyone who visits the shop: pages at /apps/<key> (or /apps/<key>/<path>), one part on
+  every product page and one on the cart page. Only the functions listed there can be run by visitors, sixty times a minute each, five seconds at
   most. Anyone can call them with any input: check it, answer only what is public, never list records or other people's
   data. customer answers { id } of the signed-in customer or null; take who asks from there, never from the input. To try
-  that in a draft give storeApps_drafts_try a customer. Look with view "page:" or "product". Offer a menu link to the page.
+  that in a draft give storeApps_drafts_try a customer. Look with view "page:", "product" or "cart". Offer a menu link to the page.
 - orderInfo.put { order, info: [{ label, value }] } (needs buyers.orderInfo) keeps lines on an order that its buyer sees
   in the account and in the e-mails sent about it later: a licence number, a pickup code. It replaces the app's own
   lines. mail.send { key, order | customer, subject, text } (needs buyers.mail) writes to the buyer of an order or to a
@@ -133,8 +134,13 @@ Libraries (only those a page imports are loaded; use one instead of writing its 
 ${Object.entries(APP_LIBRARIES)
   .map(([name, use]) => `- ${name}: ${use}`)
   .join("\n")}
-A view of the shop is such a component too. A page gets { lang, query }, the product part { lang, product: { id, title } };
-write its texts in lang. shop.open("/cart") leads to a page of the shop; plain links do not work. No heading: the page
+A view of the shop is such a component too. A page gets { lang, query }, the product part { lang, product: { id, title } }, the cart
+part { lang, path, cart: { lines: [{ variant, name, quantity, personalized }] } } where path is the app's own page; write
+its texts in lang. In the shop only: shop.items([variant ids, at most 50]) answers [{ variant, slug, name, options, price,
+was, currency, stockBucket, image: { url } }] as this visitor sees them, never take names or prices from anyone else;
+shop.addToCart([{ variant, quantity }]) adds to the visitor's cart and answers { added, refused: [variant], cart: path },
+only in an app with a cart part; shop.share({ path, text, by: "device" | "whatsapp" | "copy" }) passes a page of the shop
+on and answers "shared", "opened", "copied" or "cancelled". The last two work only right after a press. shop.open("/cart") leads to a page of the shop; plain links do not work. No heading: the page
 has one. Keep it light and let it work on a phone. The product part renders null when it has nothing for that product.
 
 ## Example

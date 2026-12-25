@@ -141,19 +141,22 @@ export async function withProductPrices(
   }
 }
 
-/** Lays a running sale over the variants of the product feed. */
+/** Lays the prices of the lists over single variants, in `requested` where there is such a price. */
 export async function withFeedPrices(
   ctx: ReadCtx,
   items: FeedItem[],
   priceLists: readonly string[],
   now: number,
+  requested?: string,
 ): Promise<FeedItem[]> {
   const ids = items.map((item) => item.variant)
   const rows = await getPrices(ctx, { variantPublicIds: ids, priceListPublicIds: priceLists })
   const candidates = groupByVariant(rows)
   return items.map((item) => {
-    const hit = unitPrice(candidates.get(item.variant) ?? [], priceLists, item.currency, now)
-    return { ...item, price: hit?.amount ?? null, was: hit?.was ?? null }
+    const own = candidates.get(item.variant) ?? []
+    const hit = displayPrice(own, priceLists, requested, item.currency, now)
+    const { amount: price, was, currency } = hit ?? { ...item, amount: null, was: null }
+    return { ...item, price, was, currency }
   })
 }
 

@@ -1,4 +1,10 @@
-import type { FromFrame, ToFrame } from "@openmers/contract/appFrame"
+import type {
+  AppCartLine,
+  AppShare,
+  AppShared,
+  FromFrame,
+  ToFrame,
+} from "@openmers/contract/appFrame"
 
 /** app-view.html sits in app-frame.html, which sits in a page of the admin or the shop. */
 export const admin = window.parent.parent
@@ -19,9 +25,21 @@ export function settle(message: Extract<ToFrame, { type: "openmers:app:result" }
 /** Calls the page still waits for. */
 export const openCalls = () => waiting.size
 
-type Question =
-  | Omit<Extract<FromFrame, { type: "openmers:app:run" }>, "id">
-  | Omit<Extract<FromFrame, { type: "openmers:app:upload" }>, "id">
+type WithoutId<T> = T extends { id: number } ? Omit<T, "id"> : never
+type Question = WithoutId<FromFrame>
+
+/** A variant as the visitor sees it; `price` is in minor units, `null` when it has none. */
+export type ShopItem = {
+  variant: string
+  slug: string
+  name: string
+  options: string
+  price: number | null
+  was: number | null
+  currency: string
+  stockBucket: "out" | "low" | "in_stock"
+  image: { url: string } | null
+}
 
 function ask(question: Question): Promise<unknown> {
   last += 1
@@ -40,6 +58,18 @@ export const shop = {
   /** Puts an image into the shop's media library; its address goes into the app's records. */
   upload: (file: File) =>
     ask({ type: "openmers:app:upload", file }) as Promise<{ id: string; url: string }>,
+  /** Up to 50 variants by id as this visitor sees them; those no longer sold are left out. */
+  items: (variants: string[]) =>
+    ask({ type: "openmers:app:items", variants }) as Promise<ShopItem[]>,
+  /** Adds to what is in the visitor's cart, after they pressed a button; `cart` is the path of the cart page. */
+  addToCart: (lines: AppCartLine[]) =>
+    ask({ type: "openmers:app:add", lines }) as Promise<{
+      added: number
+      refused: string[]
+      cart: string
+    }>,
+  /** Passes a page of the shop on, after a press; `device` copies the link where there is no share menu. */
+  share: (what: AppShare) => ask({ type: "openmers:app:share", ...what }) as Promise<AppShared>,
   /** Fills one of the app's hidden checkout fields for this visitor. */
   answer: (key: string, value: string): void => send({ type: "openmers:app:answer", key, value }),
   /** Leads the visitor to a page of the shop, e.g. `/cart`. */

@@ -114,7 +114,8 @@ export function parseManifest(text: string, files: readonly string[]): StoreAppM
     }
   }
   const { events, schedules, checkout, health, storefront } = parsed.data
-  for (const view of [parsed.data.page, storefront?.product, ...(storefront?.pages ?? [])]) {
+  const parts = [storefront?.product, storefront?.cart, ...(storefront?.pages ?? [])]
+  for (const view of [parsed.data.page, ...parts]) {
     if (view && !files.includes(view.file)) {
       throw new StoreAppError("INVALID_INPUT", `page: no file ${view.file}`)
     }

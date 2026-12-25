@@ -1,7 +1,7 @@
 import { z } from "zod"
 import { procedure } from "../shared/procedure"
 import { customerEmailSchema, shopAddressInput } from "./account"
-import { shopImage } from "./catalog"
+import { shopImage } from "./image"
 
 // Shop cart (05-sepet §1-2): RPC only (POST), `no-store`. The cart comes from the signed `om_c`
 // cookie (guest) or the `om_s` session; amounts are never stored, every response is recalculated.
@@ -144,6 +144,29 @@ export const shopCart = {
       errors: z.array(z.object({ line: z.number().int(), message: z.string() })),
     }),
   ),
+  /** The same for variants by id, such as a cart someone shared. */
+  addLines: procedure
+    .input(
+      z.object({
+        lines: z
+          .array(z.object({ variant: publicId, quantity: z.number().int().min(1).max(9999) }))
+          .min(1)
+          .max(50),
+        version,
+      }),
+    )
+    .output(
+      shopCartView.extend({
+        results: z.array(
+          z.object({
+            variant: z.string(),
+            quantity: z.number().int(),
+            status: z.enum(["added", "not_found", "multiple_error", "rejected"]),
+            code: z.string().optional(),
+          }),
+        ),
+      }),
+    ),
   updateLine: procedure
     .input(
       z.object({

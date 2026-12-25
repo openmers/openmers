@@ -49,7 +49,7 @@ Yalnız `name` zorunludur. Bu örnek hemen her bölümü kullanıyor:
 | `events` | Bir olaydan sonra ne çalışacağı |
 | `schedules` | Neyin ne zaman çalışacağı, mağazanın saat diliminde beş alanlı cron ifadesiyle |
 | `checkout` | Sipariş formunun ek alanları ve siparişi reddedebilen işlev |
-| `storefront` | `/apps/<ad>` adresindeki sayfalar, `product` bölümü ve ziyaretçilerin çalıştırabildiği işlevler |
+| `storefront` | `/apps/<ad>` adresindeki sayfalar, ürün sayfaları için `product` bölümü, sepet sayfası için `cart` bölümü ve ziyaretçilerin çalıştırabildiği işlevler |
 | `buyers` | `orderInfo`, `mail` veya `dailyMax` ile birlikte `credit` |
 | `services` | Dış adresler ve her birinin istediği anahtarın adı |
 | `health` | Uygulamanın hâlâ çalıştığını her gün denetleyen işlev |
@@ -120,9 +120,24 @@ export default async ({ fields, lang }, { store }) => {
 
 Her düğme, alan, tablo ve başlık `@openmers/ui` içinden gelmek zorundadır. Düz `<button>`, `<input>`, `<select>`, `<textarea>`, `<table>`, `<h1>` veya `<style>` içeren taslak uygulanamaz, sayfası yerine ne kullanılacağını yazar. Yerleşim için Tailwind sınıflı `<div>` kullanın.
 
-Sayfanın kendi ağı, çerezi ve deposu yoktur. Mağazadaki sayfalar `lang` ve `query`, ürün bölümü `lang` ve `product` alır.
+Sayfanın kendi ağı, çerezi ve deposu yoktur. Mağazadaki sayfalar `lang` ve `query`, ürün bölümü `lang` ve `product` alır. Sepet bölümü `lang`, `path` (uygulamanın kendi sayfasının adresi) ve `cart.lines` alır. Her satırda `variant`, `name`, `quantity` ve `personalized` bulunur.
 
 `storefront.functions` altındaki işlevleri herkes istediği girdiyle çalıştırabilir. Girdiyi orada denetleyin ve başkasının verisini asla döndürmeyin.
+
+## Uygulama sepetle nasıl çalışır?
+
+Mağazadaki görünümler en çok 50 varyantın bilgisini alabilir, ziyaretçinin sepetine ürün ekleyebilir ve bir sayfayı paylaşabilir:
+
+```tsx
+const items = await shop.items(["var_..."]) // name, options, price, image as this visitor sees them
+const { refused, cart } = await shop.addToCart([{ variant: "var_...", quantity: 2 }])
+const how = await shop.share({ path: "/apps/cart-share?c=abc", text: "My cart", by: "whatsapp" })
+```
+
+- `addToCart` için `app.json` içinde `cart` bölümü gerekir. Sepettekiler silinmez, eklenemeyen varyantlar `refused` içinde döner.
+- `share` için `whatsapp`, `copy` veya telefonun paylaşım menüsü olan `device` seçilir. Menü yoksa bağlantı kopyalanır.
+- İkisi de yalnız ziyaretçi bir yere bastıktan hemen sonra çalışır.
+- Ad ve fiyatı `shop.items` ile alın, ziyaretçinin gönderdiğine güvenmeyin.
 
 ## Sınırlar neler?
 
@@ -136,4 +151,4 @@ Sayfanın kendi ağı, çerezi ve deposu yoktur. Mağazadaki sayfalar `lang` ve 
 
 ## Tam örnek var mı?
 
-Evet, [ekip görevleri, randevu ve sadakat puanı](https://github.com/openmers/openmers/tree/main/apps/admin/src/storeAppExamples). Asistan da bunlardan birinden taslak açabilir.
+Evet, [ekip görevleri, randevu, sadakat puanı ve sepet paylaşımı](https://github.com/openmers/openmers/tree/main/apps/admin/src/storeAppExamples). Asistan da bunlardan birinden taslak açabilir.

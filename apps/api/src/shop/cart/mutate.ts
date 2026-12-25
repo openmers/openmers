@@ -1,5 +1,5 @@
 import { contract, RpcError } from "@openmers/contract"
-import type { CartDraft } from "@openmers/core"
+import { type CartDraft, getCheckoutOptions } from "@openmers/core"
 import { shopOutput } from "../../rpc/shopRoute"
 import { currentCart, type LoadedCart, loadCart } from "./current"
 import { cartView } from "./view"
@@ -7,6 +7,10 @@ import { cartView } from "./view"
 export const viewOut = shopOutput(contract.shop.cart.get)
 
 export type Context = Parameters<typeof currentCart>[0]
+
+/** Most pieces of one variant a cart of this channel may hold. */
+export const maxQuantity = async ({ ctx }: Context) =>
+  (await getCheckoutOptions(ctx.platform.db, ctx.channel.id)).maxQuantity
 
 /** Runs a write against the caller's cart, then returns the recalculated view. */
 export async function mutate(

@@ -14,7 +14,7 @@ const json = (raw: unknown): unknown => {
 }
 
 /**
- * Sku → variants carrying it, with the same filters as a single add (variant and product not
+ * Sku, or public id with `by`, → variants carrying it, with the same filters as a single add (variant and product not
  * deleted, product `active`). `inChannel` mirrors the storefront: both the product and the variant
  * are linked to the channel. One `IN` per chunk (D1 parameter cap), all in one batch round trip.
  */
@@ -22,6 +22,7 @@ export async function resolveSkus(
   platform: Pick<Platform, "batch">,
   channelId: number,
   skus: readonly string[],
+  by: "sku" | "public_id" = "sku",
 ): Promise<Map<string, ResolvedSku[]>> {
   const out = new Map<string, ResolvedSku[]>()
   const unique = [...new Set(skus)]
@@ -38,12 +39,12 @@ export async function resolveSkus(
           AND EXISTS (SELECT 1 FROM "variant_channels" vc
             WHERE vc."variant_id" = v."id" AND vc."channel_id" = ${channelId})) AS "in_channel"
       FROM "product_variants" v JOIN "products" p ON p."id" = v."product_id"
-      WHERE v."sku" IN (${list}) AND v."deleted_at" IS NULL
+      WHERE v.${sql.identifier(by)} IN (${list}) AND v."deleted_at" IS NULL
         AND p."deleted_at" IS NULL AND p."status" = 'active'`)
   })
   for (const rows of await platform.batch(queries)) {
     for (const r of rows) {
-      const sku = String(r.sku)
+      const sku = String(r[by])
       const found = out.get(sku) ?? []
       found.push({
         variantId: Number(r.id),

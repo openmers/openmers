@@ -72,7 +72,7 @@ export {
   type ShopPostTagAlternate,
   type ShopPostTagDetail,
 } from "./queries/postTag"
-export { type FeedItem, productFeed } from "./queries/productFeed"
+export { type FeedItem, productFeed, shopItems } from "./queries/productFeed"
 export { type ShownReference, withReferences } from "./queries/references"
 export {
   listRelatedProducts,

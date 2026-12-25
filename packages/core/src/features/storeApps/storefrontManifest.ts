@@ -25,15 +25,18 @@ export const storefrontSchema = z.strictObject({
     .default([]),
   /** Shown on every product page. */
   product: z.strictObject({ file: view }).optional(),
+  /** Shown on the cart page. With it the app's views may also put items into the visitor's cart. */
+  cart: z.strictObject({ file: view }).optional(),
   functions: z.array(z.string()).max(20).default([]),
 })
 
-/** `product`, or `page:` and the page's path. */
+/** `product`, `cart`, or `page:` and the page's path. */
 export type StorefrontView = string
 
 /** The component file of a view, or `null` when the app has none of that name. */
 export function storefrontFile(manifest: StoreAppManifest, name: StorefrontView): string | null {
   if (name === "product") return manifest.storefront?.product?.file ?? null
+  if (name === "cart") return manifest.storefront?.cart?.file ?? null
   const page = manifest.storefront?.pages.find(({ path }) => `page:${path}` === name)
   return page?.file ?? null
 }
@@ -42,4 +45,5 @@ export type StorefrontApp = {
   key: string
   pages: { path: string; title: LocalText }[]
   product: boolean
+  cart: boolean
 }

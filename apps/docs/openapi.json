@@ -1365,12 +1365,16 @@
                 },
                 "product": {
                   "type": "boolean"
+                },
+                "cart": {
+                  "type": "boolean"
                 }
               },
               "required": [
                 "key",
                 "pages",
-                "product"
+                "product",
+                "cart"
               ],
               "additionalProperties": false
             }

@@ -2,7 +2,7 @@ import { z } from "zod"
 import { adminProcedure } from "../shared/adminProcedure"
 import { agentTool } from "../shared/agentTool"
 import { cursorInputSchema, pageSchema } from "../shared/pagination"
-import { shopImage } from "../shop/catalog"
+import { shopImage } from "../shop/image"
 import { uploadCreateInput, uploadResultSchema, uploadTicketSchema } from "../shop/uploads"
 
 // Admin media library (12-medya): upload with a signed URL, confirm, list, delete. Delete is

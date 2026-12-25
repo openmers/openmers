@@ -5,7 +5,12 @@ import { reviewSchema } from "./storeAppsReview"
 
 // Drafts of the shop's own small apps: written, tried and reviewed before a person applies them.
 
-export const STORE_APP_EXAMPLES = ["appointments", "loyalty-points", "team-tasks"] as const
+export const STORE_APP_EXAMPLES = [
+  "appointments",
+  "cart-share",
+  "loyalty-points",
+  "team-tasks",
+] as const
 
 export const appKey = z.string().min(1).max(40)
 export const draftId = z.string().min(1).max(64)

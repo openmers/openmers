@@ -4013,5 +4013,7 @@
   "from_app_store": "App store: {publisher}, {version}",
   "draft_from_app_store": "Version {version} by {publisher}, as approved in the app store. Still read what it may do and which services it talks to.",
   "draft_changed_since_store": "This draft started from version {version} by {publisher} in the app store, but its files were changed here. Nobody approved the changes.",
-  "server_app_withdrawn": "{a} was taken out of the app store: {b}"
+  "server_app_withdrawn": "{a} was taken out of the app store: {b}",
+  "on_the_cart_page": "On the cart page",
+  "it_sees_the_items_in_the_cart": "{detail} It sees which items are in the cart and can add more when a visitor presses its button. It never sees the checkout, personalization or a visitor's cookies."
 }

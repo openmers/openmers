@@ -4,19 +4,20 @@ import { getChannelInfo } from "../../../lib/api"
 /** A view of one of the shop's own apps, in a frame that can reach neither the page nor its cookies. */
 type Props = {
   app: string
-  /** `product`, or `page:` and the path. */
+  /** `product`, `cart`, or `page:` and the path. */
   view: string
   title: string
   /** What the app's component is given. */
   data: Record<string, unknown>
 }
 const { app, view, title, data } = Astro.props
-const { themeVars = {} } = await getChannelInfo()
+const { themeVars = {}, apps } = await getChannelInfo()
+const cart = apps?.find(({ key }) => key === app)?.cart === true
 ---
 
 <iframe
   title={title}
-  data-app-view={JSON.stringify({ app, view, vars: themeVars, props: data })}
+  data-app-view={JSON.stringify({ app, view, cart, vars: themeVars, props: data })}
   class="block h-40 w-full"></iframe>
 <script>
   import { installAppFrames } from "../../../lib/appFrames"

@@ -29,6 +29,7 @@ export async function listStorefrontApps(p: Pick<Platform, "db">): Promise<Store
       key,
       pages: (storefront?.pages ?? []).map(({ path, title }) => ({ path, title })),
       product: storefront?.product !== undefined,
+      cart: storefront?.cart !== undefined,
     }
   })
 }

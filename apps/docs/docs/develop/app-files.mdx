@@ -49,7 +49,7 @@ Only `name` is required. This one uses almost everything:
 | `events` | What to run after something happened |
 | `schedules` | What to run when, as a five-field cron expression in the shop's time zone |
 | `checkout` | Extra fields of the order form, and a function that may refuse the order |
-| `storefront` | Pages at `/apps/<name>`, a `product` part, and the functions visitors may run |
+| `storefront` | Pages at `/apps/<name>`, a `product` part for product pages, a `cart` part for the cart page, and the functions visitors may run |
 | `buyers` | `orderInfo`, `mail`, or `credit` with a `dailyMax` |
 | `services` | Outside addresses and the name of the key each one needs |
 | `health` | A function that checks every day whether the app still works |
@@ -120,9 +120,24 @@ export default async ({ fields, lang }, { store }) => {
 
 Every button, field, table and heading has to come from `@openmers/ui`. A draft with plain `<button>`, `<input>`, `<select>`, `<textarea>`, `<table>`, `<h1>` or `<style>` cannot be applied, and its page says what to use instead. For the layout, use `<div>` with Tailwind classes.
 
-A page has no network, cookies or storage of its own. Pages in the shop get `lang` and `query`, the product part gets `lang` and `product`.
+A page has no network, cookies or storage of its own. Pages in the shop get `lang` and `query`, the product part gets `lang` and `product`. The cart part gets `lang`, `path` (the address of the app's own page) and `cart.lines`, each with `variant`, `name`, `quantity` and `personalized`.
 
 Anyone can run the functions listed under `storefront.functions` with any input. Check the input there, and never return other people's data.
+
+## How does an app work with the cart?
+
+Views in the shop can ask for up to 50 variants, add items to the visitor's cart and pass a page on:
+
+```tsx
+const items = await shop.items(["var_..."]) // name, options, price, image as this visitor sees them
+const { refused, cart } = await shop.addToCart([{ variant: "var_...", quantity: 2 }])
+const how = await shop.share({ path: "/apps/cart-share?c=abc", text: "My cart", by: "whatsapp" })
+```
+
+- `addToCart` needs a `cart` part in `app.json`. What is in the cart stays, and `refused` names the variants that could not be added.
+- `share` takes `whatsapp`, `copy` or `device`, the share menu of a phone. Without such a menu the link is copied.
+- Both work only right after the visitor pressed something.
+- Take names and prices from `shop.items`, never from what a visitor sent.
 
 ## What are the limits?
 
@@ -136,4 +151,4 @@ Anyone can run the functions listed under `storefront.functions` with any input.
 
 ## Are there complete examples?
 
-Yes, [team tasks, appointments and loyalty points](https://github.com/openmers/openmers/tree/main/apps/admin/src/storeAppExamples). The assistant can also start a draft from one of them.
+Yes, [team tasks, appointments, loyalty points and cart sharing](https://github.com/openmers/openmers/tree/main/apps/admin/src/storeAppExamples). The assistant can also start a draft from one of them.

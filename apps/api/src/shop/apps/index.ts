@@ -1,13 +1,15 @@
 import { contract, RpcError } from "@openmers/contract"
-import { loadLiveCode, noteGoodRun, StoreAppError, storefrontFile } from "@openmers/core"
+import { loadLiveCode, noteGoodRun, StoreAppError, shopItems, storefrontFile } from "@openmers/core"
 import { Hono } from "hono"
 import { viewCode } from "../../admin/storeApps/compile"
 import { runFunction } from "../../admin/storeApps/runFunction"
 import { backgroundAdminContext } from "../../rpc/background"
 import { type RpcEnv, shopContext } from "../../rpc/context"
-import { shopInput } from "../../rpc/shopRoute"
+import { shopInput, shopOutput } from "../../rpc/shopRoute"
+import { catalogPriceLists, withFeedPrices } from "../catalog/companyPrices"
 
 const shape = contract.shop.apps
+const itemsOut = shopOutput(shape.items)
 const RUN_MS = 5000
 const MAX_INPUT_CHARS = 20_000
 
@@ -24,6 +26,16 @@ export const shopAppsRoutes = new Hono<RpcEnv>()
     const entry = storefrontFile(code.manifest, view)
     if (!entry) throw new StoreAppError("NOT_FOUND", "the app does not show this")
     return c.json(viewCode(code.files, entry), 200)
+  })
+  .post("/items", shopInput(shape.items), async (c) => {
+    const context = c.var.rpc
+    const { ctx, now } = context
+    const items = await shopItems(ctx, c.req.valid("json").variants)
+    const { lists, overlay } = await catalogPriceLists(context)
+    const other = ctx.currency !== ctx.channel.defaultCurrency
+    const priced =
+      overlay || other ? await withFeedPrices(ctx, items, lists, now, ctx.currency) : items
+    return c.json(itemsOut({ items: priced }), 200)
   })
   .post("/run", shopInput(shape.run), async (c) => {
     const { platform, ctx, commerce, customer } = c.var.rpc

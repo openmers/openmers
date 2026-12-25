@@ -52,6 +52,7 @@ export const reviewSchema = z.object({
     .object({
       pages: z.array(z.object({ path: z.string(), title: z.string() })),
       product: z.boolean(),
+      cart: z.boolean(),
       functions: z.array(z.string()),
     })
     .nullable(),

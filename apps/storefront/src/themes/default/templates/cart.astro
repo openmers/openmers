@@ -1,8 +1,8 @@
 ---
 import type { CartModel } from "../../../lib/cartView"
-import { checkoutPath } from "../../../lib/checkoutRoutes"
 import { type Alternate, buildPath } from "../../../lib/routes"
 import { m } from "../../../paraglide/messages.js"
+import CartSummary from "../components/CartSummary.astro"
 import PersonalizationLines from "../components/PersonalizationLines.astro"
 import Price from "../components/Price.astro"
 import Layout from "../Layout.astro"
@@ -204,46 +204,7 @@ const empty = !cart || cart.lines.length === 0
           }
         </div>
 
-        <aside class="h-fit rounded-lg border border-border p-4">
-          <dl class="flex flex-col gap-2 text-sm">
-            <div class="flex justify-between">
-              <dt class="text-muted-foreground">{m.subtotal()}</dt>
-              <dd>{cart.totals.subtotalText}</dd>
-            </div>
-            {cart.totals.discountMinor > 0 && (
-              <div class="flex justify-between">
-                <dt class="text-muted-foreground">{m.discount()}</dt>
-                <dd>−{cart.totals.discountText}</dd>
-              </div>
-            )}
-            <div class="flex justify-between">
-              <dt class="text-muted-foreground">{m.shipping()}</dt>
-              <dd>{t(cart.totals.shippingText)}</dd>
-            </div>
-            {cart.totals.taxAddedText && (
-              <div class="flex justify-between">
-                <dt class="text-muted-foreground">{m.tax()}</dt>
-                <dd>{cart.totals.taxAddedText}</dd>
-              </div>
-            )}
-            <div class="mt-2 flex justify-between border-t border-border pt-2 font-medium">
-              <dt>{m.total()}</dt>
-              <dd>{cart.totals.totalText}</dd>
-            </div>
-            {cart.totals.taxIncludedText && (
-              <div class="flex justify-between text-muted-foreground">
-                <dt>{m.includes_tax()}</dt>
-                <dd>{cart.totals.taxIncludedText}</dd>
-              </div>
-            )}
-          </dl>
-          <a
-            href={checkoutPath(lang, defaultLang)}
-            class="mt-4 block rounded-md bg-primary px-4 py-2 text-center text-sm text-primary-foreground hover:opacity-90"
-          >
-            {m.checkout()}
-          </a>
-        </aside>
+        <CartSummary cart={cart} lang={lang} defaultLang={defaultLang} />
       </div>
     )
   }

@@ -4013,5 +4013,7 @@
   "from_app_store": "Uygulama mağazası: {publisher}, {version}",
   "draft_from_app_store": "{publisher} hesabının {version} sürümü, uygulama mağazasında onaylandığı gibi. Yine de neler yapabileceğini ve hangi servislerle konuştuğunu okuyun.",
   "draft_changed_since_store": "Bu taslak uygulama mağazasındaki {publisher} hesabının {version} sürümünden başladı ama dosyaları burada değiştirildi. Değişiklikleri kimse onaylamadı.",
-  "server_app_withdrawn": "{a} uygulama mağazasından çekildi: {b}"
+  "server_app_withdrawn": "{a} uygulama mağazasından çekildi: {b}",
+  "on_the_cart_page": "Sepet sayfasında",
+  "it_sees_the_items_in_the_cart": "{detail} Sepette hangi ürünlerin olduğunu görür ve ziyaretçi düğmesine basınca sepete ürün ekleyebilir. Ödemeyi, kişiselleştirme bilgilerini ve ziyaretçinin çerezlerini hiç görmez."
 }

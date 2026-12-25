@@ -3,6 +3,11 @@
 
 export type AppPage = { entry: string; modules: Record<string, string> }
 
+/** A page of the shop to pass on; `device` is the share menu of a phone. */
+export type AppShare = { path: string; text: string; by: "device" | "whatsapp" | "copy" }
+export type AppShared = "shared" | "copied" | "opened" | "cancelled"
+export type AppCartLine = { variant: string; quantity: number }
+
 export type ToFrame =
   /** With `look` the frame answers what the page shows, after pressing the named buttons. */
   | ({
@@ -25,6 +30,24 @@ export type FromFrame =
   | { type: "openmers:app:open"; path: string }
   | { type: "openmers:app:answer"; key: string; value: string }
   | { type: "openmers:app:upload"; id: number; file: File }
+  | { type: "openmers:app:items"; id: number; variants: string[] }
+  | { type: "openmers:app:add"; id: number; lines: AppCartLine[] }
+  | ({ type: "openmers:app:share"; id: number } & AppShare)
+
+const isSitePath = (path: unknown): path is string =>
+  typeof path === "string" && /^\/(?![/\\])/.test(path)
+
+/** What a view of the shop asks of the page around it. */
+function fromShopView(message: Record<string, unknown>): FromFrame | null {
+  const { type, id, variants, lines, path, text, by } = message
+  if (typeof id !== "number") return null
+  // the server checks what is in the lists
+  if (type === "openmers:app:items" && Array.isArray(variants)) return { type, id, variants }
+  if (type === "openmers:app:add" && Array.isArray(lines)) return { type, id, lines }
+  if (type !== "openmers:app:share" || !isSitePath(path) || typeof text !== "string") return null
+  if (by !== "device" && by !== "whatsapp" && by !== "copy") return null
+  return { type, id, path: path.slice(0, 2000), text: text.slice(0, 500), by }
+}
 
 /** What came from the frame, or `null`: the app's own code can post anything. */
 export function fromFrame(data: unknown): FromFrame | null {
@@ -42,8 +65,8 @@ export function fromFrame(data: unknown): FromFrame | null {
     return { type: "openmers:app:size", height }
   }
   // a path of this site only, so an app cannot lead a visitor away
-  if (message.type === "openmers:app:open" && /^\/(?![/\\])/.test(String(message.path))) {
-    return { type: "openmers:app:open", path: String(message.path).slice(0, 2000) }
+  if (message.type === "openmers:app:open" && isSitePath(message.path)) {
+    return { type: "openmers:app:open", path: message.path.slice(0, 2000) }
   }
   const { key, value } = message
   if (message.type === "openmers:app:answer" && typeof key === "string") {
@@ -57,7 +80,7 @@ export function fromFrame(data: unknown): FromFrame | null {
   if (message.type === "openmers:app:run" && typeof id === "number" && typeof run === "string") {
     return { type: "openmers:app:run", id, run, input }
   }
-  return null
+  return fromShopView(message)
 }
 
 export type AppFrameHost = {
@@ -66,6 +89,10 @@ export type AppFrameHost = {
   run(name: string, input: unknown): Promise<unknown>
   /** Puts an image the person picked into the media library; a page of the shop has none. */
   upload?(file: File): Promise<{ id: string; url: string }>
+  /** Only a page of the shop has these: variants as the visitor sees them, their cart, passing a page on. */
+  items?(variants: string[]): Promise<unknown>
+  addToCart?(lines: AppCartLine[]): Promise<unknown>
+  share?(what: AppShare): Promise<AppShared>
   onError?(message: string): void
   onSeen?(text: string): void
   onSize?(height: number): void
@@ -79,14 +106,29 @@ export function hostAppFrame(iframe: HTMLIFrameElement, host: AppFrameHost): () 
   // app-frame.html holds the closed frame the app itself runs in
   const view = () => iframe.contentWindow?.[0]
   const send = (message: ToFrame) => view()?.postMessage(message, "*")
-  const upload = (file: File) => {
-    if (!host.upload) throw new Error("Files can only be uploaded in the admin")
-    return host.upload(file)
+  const answerTo = (message: Extract<FromFrame, { id: number }>): Promise<unknown> => {
+    switch (message.type) {
+      case "openmers:app:run":
+        return host.run(message.run, message.input)
+      case "openmers:app:upload":
+        if (!host.upload) throw new Error("Files can only be uploaded in the admin")
+        return host.upload(message.file)
+      case "openmers:app:items":
+        if (!host.items) throw new Error("Items can only be shown in the shop")
+        return host.items(message.variants)
+      case "openmers:app:add":
+        if (!host.addToCart) throw new Error('This needs a "cart" part and works in the shop only')
+        return host.addToCart(message.lines)
+      case "openmers:app:share":
+        if (!host.share) throw new Error("Sharing works in the shop only")
+        return host.share(message)
+    }
   }
   const listen = async (event: MessageEvent) => {
     if (!event.source || event.source !== view()) return
     const message = fromFrame(event.data)
-    switch (message?.type) {
+    if (!message) return
+    switch (message.type) {
       case "openmers:app:ready":
         return send({ type: "openmers:app:load", ...host.page })
       case "openmers:app:seen":
@@ -99,15 +141,10 @@ export function hostAppFrame(iframe: HTMLIFrameElement, host: AppFrameHost): () 
         return host.onOpen?.(message.path)
       case "openmers:app:answer":
         return host.onAnswer?.(message.key, message.value)
-      case "openmers:app:upload":
-      case "openmers:app:run": {
+      default: {
         const reply = { type: "openmers:app:result", id: message.id } as const
         try {
-          const output =
-            message.type === "openmers:app:run"
-              ? await host.run(message.run, message.input)
-              : await upload(message.file)
-          send({ ...reply, ok: true, output })
+          send({ ...reply, ok: true, output: await answerTo(message) })
         } catch (error) {
           const text = error instanceof Error ? error.message : "The app stopped"
           send({ ...reply, ok: false, message: text })

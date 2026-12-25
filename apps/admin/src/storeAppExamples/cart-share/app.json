@@ -1,0 +1,26 @@
+{
+  "name": "Share cart",
+  "description": "A button on the cart page makes a link of the cart. Whoever opens it puts everything into their own cart.",
+  "icon": { "glyph": "message", "color": "green" },
+  "records": ["link", "settings"],
+  "functions": {
+    "look": { "file": "look.js" },
+    "share": { "file": "share.js" },
+    "opened": { "file": "opened.js" },
+    "taken": { "file": "taken.js" },
+    "links": { "file": "links.js" },
+    "save": { "file": "save.js" }
+  },
+  "page": { "file": "page.tsx" },
+  "storefront": {
+    "pages": [
+      {
+        "path": "",
+        "title": { "en": "Shared cart", "tr": "Paylaşılan sepet" },
+        "file": "shared.tsx"
+      }
+    ],
+    "cart": { "file": "cart.tsx" },
+    "functions": ["look", "share", "opened", "taken"]
+  }
+}

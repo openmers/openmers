@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { procedure } from "../shared/procedure"
+import { shopImage } from "./image"
 
 // What the shop's own small apps show in the storefront; which ones there are is in `catalog.channelInfo`.
 
@@ -11,13 +12,37 @@ export const storefrontAppSchema = z.object({
   pages: z.array(z.object({ path: z.string(), title: z.record(z.string(), z.string()) })),
   /** It has a part for every product page. */
   product: z.boolean(),
+  /** It has a part for the cart page, and its views may put items into the cart. */
+  cart: z.boolean(),
 })
 
 export const shopApps = {
-  /** Scripts of one view (`product`, or `page:` and its path) for the closed frame it is shown in. */
+  /** Scripts of one view (`product`, `cart`, or `page:` and its path) for the closed frame it is shown in. */
   code: procedure
     .input(z.object({ app, view: z.string().min(1).max(80) }))
     .output(z.object({ entry: z.string(), modules: z.record(z.string(), z.string()) })),
+  /** Variants as the visitor's shop shows them now, in the order asked; those no longer sold are left out. */
+  items: procedure
+    .input(z.object({ variants: z.array(z.string().min(1).max(64)).min(1).max(50) }))
+    .output(
+      z.object({
+        items: z.array(
+          z.object({
+            variant: z.string(),
+            slug: z.string(),
+            name: z.string(),
+            /** Chosen option values, e.g. `Red / M`. */
+            options: z.string(),
+            price: z.number().int().nullable(),
+            /** Price before the discount; `null` when it is not reduced. */
+            was: z.number().int().nullable(),
+            currency: z.string(),
+            stockBucket: z.enum(["out", "low", "in_stock"]),
+            image: shopImage.nullable(),
+          }),
+        ),
+      }),
+    ),
   /** Runs a function the app lists for visitors; it learns who the signed-in customer is, nothing else. */
   run: procedure
     .input(z.object({ app, run: z.string().min(1).max(40), input: z.unknown().optional() }))

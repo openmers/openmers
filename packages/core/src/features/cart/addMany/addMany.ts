@@ -10,7 +10,9 @@ import type { QuickOrderRow } from "./parseQuickOrderCsv"
 export type AddManyInput = {
   cartPublicId: string
   channelId: number
+  /** `sku` holds the variant's public id when `by` says so. */
   rows: readonly QuickOrderRow[]
+  by?: "sku" | "public_id"
   /** Cart version the caller saw; defaults to the one read. */
   version?: number
   /** Most pieces of one variant the cart may hold. */
@@ -46,6 +48,7 @@ export async function addMany(
       ctx.platform,
       input.channelId,
       input.rows.map((row) => row.sku),
+      input.by,
     ),
   ])
   const c = cartRows[0]

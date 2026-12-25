@@ -1,4 +1,4 @@
-import { applyDraft, createDraft, editDraft } from "@openmers/core"
+import { applyDraft, createDraft, editDraft, reindexProduct } from "@openmers/core"
 import { afterAll, afterEach, expect, it, vi } from "vitest"
 import { testCodeRunner } from "../../admin/storeApps/__testing__/codeRunner"
 import { routeGroup } from "../../middleware/rateLimit"
@@ -67,6 +67,7 @@ it("tells the storefront what there is, and gives visitors only the code of a vi
       key: "licences",
       pages: [{ path: "", title: expect.objectContaining({ en: "Check a licence" }) }],
       product: true,
+      cart: false,
     },
   ])
   const code = await h.client().call("shop/apps/code", { app: "licences", view: "page:" })
@@ -110,4 +111,28 @@ it("runs only what the app lists for visitors, and says which customer asks", as
   // visitors cannot stop an app by making it fail
   expect(h.one("SELECT failures FROM store_apps")).toBe(0)
   expect(routeGroup("/rpc/shop/apps/run")).toBe("appRun")
+})
+
+it("shows items as the shop sells them and adds them to what is in the cart", async () => {
+  const h = await commerceHarness(closers)
+  const variant = h.one<string>("SELECT public_id FROM product_variants WHERE sku = 'PEN-1'")
+  await reindexProduct(h.platform, h.one<string>("SELECT public_id FROM products"), NOW)
+  const shown = await h.client().call("shop/apps/items", { variants: ["var_none", variant] })
+  expect(shown.json.items).toMatchObject([{ variant, price: 1000, options: "" }])
+  const client = h.client()
+  await client.call("shop/cart/addMany", { csv: "PEN-1,1" })
+  const lines = [
+    { variant, quantity: 2 },
+    { variant: "var_none", quantity: 1 },
+  ]
+  const { json, status } = await client.call("shop/cart/addLines", { lines })
+  expect(status).toBe(200)
+  expect(json.results).toEqual([
+    { variant, quantity: 2, status: "added" },
+    { variant: "var_none", quantity: 1, status: "not_found" },
+  ])
+  expect(json.cart.lines).toMatchObject([{ variant, quantity: 3 }])
+  for (const bad of [[], [{ variant, quantity: 0 }], Array(51).fill(lines[0])]) {
+    expect((await client.call("shop/cart/addLines", { lines: bad })).status).toBe(400)
+  }
 })

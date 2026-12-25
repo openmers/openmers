@@ -1,0 +1,12 @@
+/** Saves how the button looks. */
+export default async (input, { store }) => {
+  const text = String(input?.text ?? "").trim()
+  if (text.length > 40) throw new Error("The text of the button has at most 40 characters")
+  const style = ["filled", "outline", "plain"].find((known) => known === input?.style)
+  if (!style) throw new Error("Unknown style")
+  const color = input.color ?? null
+  if (color !== null && !/^#[0-9a-f]{6}$/i.test(color)) throw new Error("Unknown color")
+  const data = { text, style, color }
+  await store("records.put", { type: "settings", key: "look", data })
+  return data
+}
